@@ -7,6 +7,21 @@ import { readBotGroup } from './bot-group-delivery'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { BotGroupStore } from './bot-group-store'
 import { readBotGroupTurnSource } from '../runtime/orchestration/db/reader-worker/bot-group-turn-source'
+import type * as ReaderClientModule from '../runtime/orchestration/db/reader-worker/orchestration-reader-client'
+
+vi.mock(
+  '../runtime/orchestration/db/reader-worker/orchestration-reader-client',
+  async (importOriginal) => {
+    const actual = await importOriginal<typeof ReaderClientModule>()
+    const { inMemoryBotGroupReads } = await import('./bot-group-in-memory-reader.test-fixture')
+    const reader = new actual.OrchestrationReaderClient(
+      undefined,
+      undefined,
+      inMemoryBotGroupReads()
+    )
+    return { ...actual, orchestrationReader: () => reader }
+  }
+)
 
 // #47176: a matching room notice only carries preview bodies the reader does not hold.
 it('recovers the page with zero repeated reply bodies and one changed body at both sizes', async () => {

@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import {
   BOT_GROUP_PAGE_REPLY_MAX,
   botGroupPageReply,
@@ -12,6 +12,21 @@ import { readBotGroup } from './bot-group-delivery'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { BotGroupStore } from './bot-group-store'
 import { settledGroupRoomReply } from './bot-group-turn-end'
+import type * as ReaderClientModule from '../runtime/orchestration/db/reader-worker/orchestration-reader-client'
+
+vi.mock(
+  '../runtime/orchestration/db/reader-worker/orchestration-reader-client',
+  async (importOriginal) => {
+    const actual = await importOriginal<typeof ReaderClientModule>()
+    const { inMemoryBotGroupReads } = await import('./bot-group-in-memory-reader.test-fixture')
+    const reader = new actual.OrchestrationReaderClient(
+      undefined,
+      undefined,
+      inMemoryBotGroupReads()
+    )
+    return { ...actual, orchestrationReader: () => reader }
+  }
+)
 
 // A long member turn pushes its own send off the member chat's loaded page; once it ended the room
 // draws it from what its post saved, never "Starting…" (#46084).

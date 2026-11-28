@@ -45,9 +45,9 @@ const IN_PLACE: {
   botGroupTurnSource: () => {
     throw new Error('Group turn detail reads need an injected in-memory reader.')
   },
-  // Loaded on first in-memory read (tests) so the worker's schemas stay off main's startup.
-  botGroupPosts: async (connection, args) =>
-    (await import('./bot-group-post-read')).readBotGroupPosts(connection.db, args)
+  botGroupPosts: () => {
+    throw new Error('Group post reads need an injected in-memory reader.')
+  }
 }
 
 /** The file a connection reads; empty for an in-memory database. */
