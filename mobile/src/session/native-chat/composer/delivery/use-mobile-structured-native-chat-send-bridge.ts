@@ -43,6 +43,8 @@ export function useMobileStructuredNativeChatSendBridge(args: {
   ) => void
   holdUnconfirmed: MobileStructuredSends['holdUnconfirmed']
   onSendError: (message: string) => void
+  /** A message the host took; commands and goal changes mint no message and never call it. */
+  onMessageAccepted?: () => void
 }): {
   send: (text: string, images?: string[]) => Promise<boolean>
   sendWithOutcome: (
@@ -59,6 +61,7 @@ export function useMobileStructuredNativeChatSendBridge(args: {
     captureSendOrigin,
     clearDraftForSend,
     holdUnconfirmed,
+    onMessageAccepted,
     onSendError,
     restoreRejectedDraft,
     sendStructured,
@@ -92,9 +95,11 @@ export function useMobileStructuredNativeChatSendBridge(args: {
             }
             // Saved, journal id included, in the same write as the clear, so a kill mid-send can be checked against the journal.
             const clientMessageId = structuredSessionOperationId()
+            // Picked skills travel beside the text, so only a typed command or a goal counts here.
+            const command = intent?.goal === true || isSlashCommandDraft(text)
             const inFlightId = beginMobileNativeChatInFlightSend(origin, 'structured', text, {
               clientMessageId,
-              command: intent?.goal === true || isSlashCommandDraft(text),
+              command,
               intent
             })
             const created: { clientMessageId?: string } = {}
@@ -136,6 +141,8 @@ export function useMobileStructuredNativeChatSendBridge(args: {
             settleMobileNativeChatInFlightSend(inFlightId, outcome === 'rejected' ? 'kept' : 'sent')
             if (outcome === 'rejected') {
               handBack()
+            } else if (outcome === 'accepted' && created.clientMessageId && !command) {
+              onMessageAccepted?.()
             }
             return outcome
           }
@@ -145,6 +152,7 @@ export function useMobileStructuredNativeChatSendBridge(args: {
       captureSendOrigin,
       clearDraftForSend,
       holdUnconfirmed,
+      onMessageAccepted,
       onSendError,
       restoreRejectedDraft,
       sendStructured,
