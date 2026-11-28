@@ -560,7 +560,6 @@
     },
     "sessionOptionPickers": {
       "appliesAfterTurn": "このターンが完了すると適用されます",
-      "backToModels": "モデル一覧に戻る",
       "dispatchUnconfirmed": "Agent に送信済み — 未確認",
       "heldPickFailed": "ターン中に選んだ設定は適用されませんでした。",
       "modelFullAccessLabel": "モデル、{{value}}、フルアクセス",
@@ -570,8 +569,7 @@
       "onAttach": "チャットの接続時に適用されます",
       "heldPickRefused": "このチャットでは {{picked}} を利用できません。{{kept}} のままにしました。",
       "permissionsLabel": "権限、{{value}}",
-      "settingsLocked": "このターンが完了すると、モデル設定を変更できます。",
-      "workingAnnouncement": "Agent が作業中です。このターンが完了すると、モデル設定を変更できます。"
+      "settingsLocked": "このターンが完了すると、モデル設定を変更できます。"
     },
     "sessionOptionRows": {
       "defaultMarker": "既定",

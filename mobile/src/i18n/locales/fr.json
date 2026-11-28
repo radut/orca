@@ -570,7 +570,6 @@
     },
     "sessionOptionPickers": {
       "appliesAfterTurn": "S'applique à la fin de ce tour",
-      "backToModels": "Retour aux modèles",
       "dispatchUnconfirmed": "Envoyé à l'agent — non confirmé",
       "heldPickFailed": "Un réglage choisi pendant le tour n'a pas été appliqué.",
       "modelFullAccessLabel": "Modèle, {{value}}, accès complet",
@@ -580,8 +579,7 @@
       "onAttach": "S'applique quand le chat se connecte",
       "heldPickRefused": "{{picked}} n'est pas disponible dans ce chat. {{kept}} est conservé.",
       "permissionsLabel": "Autorisations, {{value}}",
-      "settingsLocked": "Les paramètres du modèle seront déverrouillés à la fin de ce tour.",
-      "workingAnnouncement": "L'agent travaille. Les paramètres du modèle seront déverrouillés à la fin de ce tour."
+      "settingsLocked": "Les paramètres du modèle seront déverrouillés à la fin de ce tour."
     },
     "sessionOptionRows": {
       "defaultMarker": "Par défaut",

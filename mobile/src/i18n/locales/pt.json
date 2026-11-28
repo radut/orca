@@ -569,7 +569,6 @@
       "ultracode": "Ultracode"
     },
     "sessionOptionPickers": {
-      "backToModels": "Voltar aos modelos",
       "dispatchUnconfirmed": "Enviado ao agente — não confirmado",
       "modelFullAccessLabel": "Modelo, {{value}}, acesso total",
       "modelLabel": "Modelo, {{value}}",
