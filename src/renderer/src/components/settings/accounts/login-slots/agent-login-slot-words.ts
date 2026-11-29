@@ -21,7 +21,7 @@ function windowName(kind: AgentLoginUsageWindow['kind'], t: Translate): string {
       return t('agentLogins.window.weekly', 'Week')
     case 'monthly':
       return t('agentLogins.window.monthly', 'Month')
-    default:
+    case 'other':
       return t('agentLogins.window.other', 'Limit')
   }
 }
@@ -73,7 +73,7 @@ export function agentLoginUnsupportedText(slot: AgentLoginSlotView, t: Translate
         'agentLogins.reason.followsClaude',
         'Uses the Claude Code login, so it switches with Claude.'
       )
-    default:
+    case 'unknown-location':
       return t(
         'agentLogins.reason.unknownLocation',
         'No single login file is known for it; if you know it, add it below by its path.'
