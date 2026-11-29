@@ -19,6 +19,7 @@ import {
 } from './agent-login-link'
 import {
   emptyAgentLoginRecord,
+  loadAgentLoginStateAtStartup,
   readAgentLoginState,
   writeAgentLoginState,
   type AgentLoginRecord,
@@ -52,11 +53,12 @@ export class AgentLoginSlotService {
   private queue: Promise<unknown> = Promise.resolve()
   private readonly listeners = new Set<() => void>()
   readonly statePath: string
-  private cached: AgentLoginStateFile = { version: 1, agents: {}, custom: [] }
+  private cached: AgentLoginStateFile
   private saveRevision = 0
 
   constructor(readonly deps: AgentLoginSlotDeps) {
     this.statePath = join(deps.root, 'state.json')
+    this.cached = loadAgentLoginStateAtStartup(this.statePath)
   }
 
   onChange(listener: () => void): () => void {

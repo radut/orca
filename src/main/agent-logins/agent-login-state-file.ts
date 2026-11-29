@@ -1,6 +1,7 @@
 // The login switching record: which agents are converted, their stored logins and the selection.
 // Every write goes through one file so the desktop and a headless host on this machine agree.
 import { mkdir, readFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
@@ -62,12 +63,22 @@ export type AgentLoginStateFile = z.infer<typeof StateFile>
 const EMPTY: AgentLoginStateFile = { version: 1, agents: {}, custom: [] }
 
 export async function readAgentLoginState(path: string): Promise<AgentLoginStateFile> {
-  let text: string
   try {
-    text = await readFile(path, 'utf8')
+    return parseAgentLoginState(await readFile(path, 'utf8'))
   } catch {
     return EMPTY
   }
+}
+
+export function loadAgentLoginStateAtStartup(path: string): AgentLoginStateFile {
+  try {
+    return parseAgentLoginState(readFileSync(path, 'utf8'))
+  } catch {
+    return EMPTY
+  }
+}
+
+function parseAgentLoginState(text: string): AgentLoginStateFile {
   try {
     const parsed = StateFile.safeParse(JSON.parse(text))
     if (parsed.success) {
