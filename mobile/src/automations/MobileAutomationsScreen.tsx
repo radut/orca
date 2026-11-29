@@ -17,6 +17,7 @@ import { PickerModal, type PickerOption } from '../components/sheets/PickerModal
 import { useBottomDrawerFollowUp } from '../components/bottom-drawer/use-bottom-drawer-follow-up'
 import { useReachableServerClients } from '../worktree/execution-hosts/use-reachable-server-clients'
 import { useHostPickerSearch } from '../host-catalog/selection/use-connected-host-picker'
+import { useAutomationServer } from './use-automation-server'
 import { AutomationManager } from './AutomationManager'
 import { leaveThrough, type AutomationLeaveGuard } from './AutomationEditorNavigation'
 import { automationStylesSheet } from './automation-styles'
@@ -45,9 +46,15 @@ export function MobileAutomationsScreen() {
   const leaveGuard = useRef<AutomationLeaveGuard | null>(null)
   // A discard prompt may follow, so switch once the picker's sheet is gone.
   const hostPicker = useBottomDrawerFollowUp(() => setPickingHost(false))
-  const selected = servers?.find((server) => server.hostId === authority)
-  const selectedClient =
-    authority === 'paired' ? client : selected ? (serverClients.get(selected.hostId) ?? null) : null
+  const automationServer = useAutomationServer({
+    client,
+    hostCapabilities,
+    authority,
+    listed: servers,
+    listedClients: serverClients
+  })
+  const selected = automationServer.server
+  const selectedClient = authority === 'paired' ? client : automationServer.client
   const router = useRouteHandoff()
   const insets = useSafeAreaInsets()
   const hostOptions: PickerOption[] = [
@@ -67,13 +74,15 @@ export function MobileAutomationsScreen() {
           }
         ]
       : []),
-    ...(servers ?? []).map((server) => ({
-      value: server.hostId,
-      label: server.label,
-      subtitle:
-        server.relay === 'ready' ? undefined : t('automations.mobile.unavailable', 'Unavailable'),
-      disabled: server.relay !== 'ready'
-    }))
+    ...[...(automationServer.hidden && selected ? [selected] : []), ...(servers ?? [])].map(
+      (server) => ({
+        value: server.hostId,
+        label: server.label,
+        subtitle:
+          server.relay === 'ready' ? undefined : t('automations.mobile.unavailable', 'Unavailable'),
+        disabled: server.relay !== 'ready'
+      })
+    )
   ]
   const hostSearch = useHostPickerSearch(hostOptions.length)
   const title = t('automations.mobile.automations', 'Automations')
