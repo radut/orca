@@ -141,7 +141,9 @@ function watchLoginFiles(slots: AgentLoginSlotService): () => void {
   return sync
 }
 
-export function installAgentLoginSlots(wiring: AgentLoginSlotWiring): AgentLoginSlotService {
+export async function installAgentLoginSlots(
+  wiring: AgentLoginSlotWiring
+): Promise<AgentLoginSlotService> {
   const userData = getAppEnvironment().getPath('userData')
   service = new AgentLoginSlotService({
     root: join(userData, 'agent-logins'),
@@ -173,6 +175,7 @@ export function installAgentLoginSlots(wiring: AgentLoginSlotWiring): AgentLogin
     afterSwitch: afterSwitch(wiring)
   })
   const created = service
+  const initial = await created.read()
   autoSwitch = new AgentLoginAutoSwitch(created, {
     notify: (notice) => notify?.(notice),
     translate: () =>
@@ -241,6 +244,13 @@ export function installAgentLoginSlots(wiring: AgentLoginSlotWiring): AgentLogin
     },
     (agent) => created.current().agents[agent]?.adopted === true
   )
+  if (initial.agents.claude?.adopted) {
+    await wiring.claudeRuntimeAuth
+      .syncForCurrentSelection({ runtime: 'host' })
+      .catch((error: unknown) =>
+        console.warn('[agent-logins] Could not initialize the Claude route:', error)
+      )
+  }
   // Read the record once, then relink and watch what it converted.
   // Older converts kept the default login as an unnamed row: place it among the accounts first.
   void placeOlderOriginals(created)

@@ -29,13 +29,13 @@ export type ProviderAccountServices = {
   claudeAccounts: ClaudeAccountService
 }
 
-export function createProviderAccountServices(
+export async function createProviderAccountServices(
   store: Store,
   options: {
     codexAccountLifecycle?: ConstructorParameters<typeof CodexAccountService>[3]
     setClaudeStatusLineListener: (listener: (event: ClaudeStatusLineRateLimits) => void) => void
   }
-): ProviderAccountServices {
+): Promise<ProviderAccountServices> {
   const agentView = getClaudeAgentViewService()
   void agentView.reconcile(store.getSettings())
   const rateLimits = new RateLimitService()
@@ -224,7 +224,7 @@ export function createProviderAccountServices(
   )
   // Every host runs the poll timer; ticks fetch only while a window or remote reader watches.
   rateLimits.start({ fetchImmediately: false })
-  installAgentLoginSlots({
+  await installAgentLoginSlots({
     store,
     rateLimits,
     claudeRuntimeAuth,
