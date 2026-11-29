@@ -10,9 +10,11 @@ import { AgentLoginSlotRow } from './AgentLoginSlotRow'
 
 /** Login switching for every agent whose login is one file on this host. */
 export function AgentLoginSlotsSection({
-  target
+  target,
+  query
 }: {
   target: RuntimeClientTarget
+  query?: string
 }): React.JSX.Element | null {
   const t = useTranslate()
   const { state } = useAgentLoginSlots(target)
