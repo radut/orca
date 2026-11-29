@@ -231,7 +231,7 @@ export async function spawnAndPublishSession(
   } else if (command && shellReadySupported) {
     // The zsh wrapper runs the command from its first line editor; an rc file that execs tmux or another shell never gets there.
     // Stage for the program that replaced zsh: fish has no `.` builtin.
-    session.armStartupCommandExecFallback((foregroundShell) =>
+    session.shellReady.setExecFallback((foregroundShell) =>
       buildStagedSubmission(command, foregroundShell)
     )
   }
