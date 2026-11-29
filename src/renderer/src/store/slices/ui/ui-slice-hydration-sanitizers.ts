@@ -4,7 +4,6 @@ import type { AppState } from '../../types'
 import type { PersistedTrustedOrcaHooks } from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import type {
-  ActivityBarPosition,
   TopLevelView,
   VisibleWorkspaceHostIds
 } from '../../../../../shared/ui-chrome/ui-chrome-types'
@@ -20,28 +19,21 @@ import { persistedUIValuesEqual } from '../../../../../shared/collections/persis
 import { NO_WORKSPACE_ROW_FILTERS } from '../../../../../shared/workspace-view/workspace-row-filters'
 import '../../../../../shared/orca-profiles/constants'
 import type { UISlice } from './ui-slice-contract'
+import { isSafePersistedRecordKey } from '../../../../../shared/agent-session/view/pane-key-timestamp-record'
+
+export {
+  sanitizeActivityBarArrangement,
+  sanitizeActivityBarPosition
+} from './ui-slice-hydration-activity-bar'
+export { preserveStringArrayIdentity } from './ui-slice-hydration-array-identity'
 
 const MIN_SIDEBAR_WIDTH = 220
-
-export function preserveStringArrayIdentity<T extends string>(
-  current: readonly T[] | null,
-  next: T[] | null
-): T[] | null {
-  if (!current || !next) {
-    return next
-  }
-  return current.length === next.length && current.every((value, index) => value === next[index])
-    ? (current as T[])
-    : next
-}
 
 export function isPlainPersistedRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }
 
-export function isSafePersistedRecordKey(key: string): boolean {
-  return key !== '__proto__' && key !== 'constructor' && key !== 'prototype'
-}
+export { isSafePersistedRecordKey }
 
 export function sanitizePersistedRepoIds(value: unknown): string[] {
   if (!Array.isArray(value)) {
@@ -104,38 +96,6 @@ export function sanitizePersistedSidebarWidth(
     return fallback
   }
   return Math.min(maxWidth, Math.max(MIN_SIDEBAR_WIDTH, width))
-}
-
-// Any other value would hide the activity bar entirely, since the layout renders only Top or Side.
-export function sanitizeActivityBarPosition(position: unknown): ActivityBarPosition {
-  return position === 'side' ? 'side' : 'top'
-}
-
-// Agent rows hydrate at any age (structured chats, and terminal panes still placed), so pane-keyed
-// read state is never age-pruned; the newest entries bound growth instead.
-const PANE_KEY_TIMESTAMP_MAX_ENTRIES = 500
-
-export function sanitizePaneKeyTimestampRecord(value: unknown): Record<string, number> {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    return {}
-  }
-  const out: Record<string, number> = {}
-  for (const [key, at] of Object.entries(value as Record<string, unknown>)) {
-    if (!isSafePersistedRecordKey(key)) {
-      continue
-    }
-    if (typeof at !== 'number' || !Number.isFinite(at) || at <= 0) {
-      continue
-    }
-    out[key] = at
-  }
-  const entries = Object.entries(out)
-  if (entries.length <= PANE_KEY_TIMESTAMP_MAX_ENTRIES) {
-    return out
-  }
-  return Object.fromEntries(
-    entries.toSorted(([, left], [, right]) => right - left).slice(0, PANE_KEY_TIMESTAMP_MAX_ENTRIES)
-  )
 }
 
 export function sanitizeWorkspaceCleanupDismissals(
@@ -280,34 +240,3 @@ export function sanitizeWorkspaceKindAndStatusFilters(
   }
 }
 
-export function sanitizeActivityBarArrangement(
-  ui: {
-    activityBarOrder?: unknown
-    activityBarBotOrder?: unknown
-    activityBarHidden?: unknown
-    activityBarPosition?: unknown
-  },
-  current: {
-    activityBarOrder: string[]
-    activityBarBotOrder: string[]
-    activityBarHidden: string[]
-  }
-): {
-  activityBarOrder: string[]
-  activityBarBotOrder: string[]
-  activityBarHidden: string[]
-  activityBarPosition: ActivityBarPosition
-} {
-  const strings = (value: unknown): string[] =>
-    Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
-  return {
-    activityBarPosition: sanitizeActivityBarPosition(ui.activityBarPosition),
-    activityBarOrder:
-      preserveStringArrayIdentity(current.activityBarOrder, strings(ui.activityBarOrder)) ?? [],
-    activityBarBotOrder:
-      preserveStringArrayIdentity(current.activityBarBotOrder, strings(ui.activityBarBotOrder)) ??
-      [],
-    activityBarHidden:
-      preserveStringArrayIdentity(current.activityBarHidden, strings(ui.activityBarHidden)) ?? []
-  }
-}
