@@ -63,6 +63,16 @@
       "enterCodeStep": "Ввести этот код",
       "waitingForPage": "Ожидание завершения на странице",
       "signedInAs": "Вход выполнен: {{email}}"
+    },
+    "loginSlots": {
+      "notSignedIn": "Вход ещё не выполнен",
+      "exhaustedUntil": "Исчерпан до {{time}}",
+      "exhausted": "Исчерпан",
+      "convert": "Сделать {{agent}} переключаемым",
+      "original": "Вход, бывший до преобразования",
+      "autoSwitch": "Переключаться, когда вход исчерпан",
+      "failed": "Не удалось переключить вход",
+      "header": "Переключение входа {{agent}}"
     }
   },
   "agentHistory": {

@@ -1,3 +1,4 @@
+import { AgentLoginSlotsSection } from './agent-login-slots-section'
 import { useEffect, useState, useCallback } from 'react'
 import { View, ScrollView, ActivityIndicator } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -384,6 +385,11 @@ export function MobileAccountsScreen() {
               onSwitched={refresh}
               onNotice={setNotice}
               onToast={showToast}
+            />
+            <AgentLoginSlotsSection
+              client={client}
+              reloadKey={providerAccountsReload}
+              onNotice={setNotice}
             />
             {signIn.supported ? null : <ManageOnDesktopHint />}
           </>

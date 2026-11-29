@@ -63,6 +63,16 @@
       "enterCodeStep": "이 코드 입력",
       "waitingForPage": "페이지에서 완료하기를 기다리는 중",
       "signedInAs": "{{email}}(으)로 로그인됨"
+    },
+    "loginSlots": {
+      "notSignedIn": "아직 로그인하지 않음",
+      "exhaustedUntil": "{{time}}까지 소진",
+      "exhausted": "소진됨",
+      "convert": "{{agent}} 전환 가능하게 만들기",
+      "original": "변환 전 로그인",
+      "autoSwitch": "로그인 사용량이 소진되면 전환",
+      "failed": "로그인을 전환하지 못했습니다",
+      "header": "{{agent}} 로그인 전환"
     }
   },
   "agentHistory": {

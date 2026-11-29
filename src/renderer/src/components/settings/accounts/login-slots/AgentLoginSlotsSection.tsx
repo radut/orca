@@ -1,0 +1,83 @@
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { useTranslate } from '@/i18n/use-translate'
+import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { Button } from '../../../ui/button'
+import { Input } from '../../../ui/input'
+import { SettingsGroup } from '../../section-layout/SettingsGroup'
+import { changeAgentLoginSlots, useAgentLoginSlots } from './agent-login-slots-client'
+import { AgentLoginSlotRow } from './AgentLoginSlotRow'
+
+/** Login switching for every agent whose login is one file on this host. */
+export function AgentLoginSlotsSection({
+  target
+}: {
+  target: RuntimeClientTarget
+}): React.JSX.Element | null {
+  const t = useTranslate()
+  const { state } = useAgentLoginSlots(target)
+  const [draft, setDraft] = useState<{ name: string; loginPath: string } | null>(null)
+  // Hosts without login switching answer nothing; the section stays out of the way.
+  if (!state || (query && !/login|switch|claude|codex|account/i.test(query))) {
+    return null
+  }
+  return (
+    <SettingsGroup
+      title={t('agentLogins.title', 'Login switching')}
+      description={t(
+        'agentLogins.description',
+        "Convert turns an agent's login file into a link to the login you pick, so switching changes the link: terminals keep running, and plain sessions outside Orca follow too. Convert back puts a normal file there again."
+      )}
+    >
+      {state.slots.map((slot) => (
+        <AgentLoginSlotRow key={slot.agent} slot={slot} target={target} />
+      ))}
+      <div className="py-3">
+        {draft === null ? (
+          <Button variant="ghost" size="xs" onClick={() => setDraft({ name: '', loginPath: '' })}>
+            {t('agentLogins.addAgent', 'Add another agent by its login file')}
+          </Button>
+        ) : (
+          <form
+            className="flex flex-wrap items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault()
+              void changeAgentLoginSlots(target, 'loginSlotsAddAgent', {
+                name: draft.name.trim(),
+                loginPath: draft.loginPath.trim()
+              })
+                .then(() => setDraft(null))
+                .catch((cause: unknown) =>
+                  toast.error(cause instanceof Error ? cause.message : String(cause))
+                )
+            }}
+          >
+            <Input
+              autoFocus
+              value={draft.name}
+              placeholder={t('agentLogins.agentName', 'Agent name')}
+              onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+              className="h-7 w-40 text-xs"
+            />
+            <Input
+              value={draft.loginPath}
+              placeholder={t('agentLogins.agentLoginPath', 'Full path of its login file')}
+              onChange={(event) => setDraft({ ...draft, loginPath: event.target.value })}
+              className="h-7 min-w-0 flex-1 font-mono text-xs"
+            />
+            <Button
+              type="submit"
+              size="xs"
+              disabled={!draft.name.trim() || !draft.loginPath.trim()}
+            >
+              {t('agentLogins.addAgentSubmit', 'Add')}
+            </Button>
+            <Button type="button" variant="ghost" size="xs" onClick={() => setDraft(null)}>
+              {t('agentLogins.cancel', 'Cancel')}
+            </Button>
+          </form>
+        )}
+      </div>
+    </SettingsGroup>
+  )
+}

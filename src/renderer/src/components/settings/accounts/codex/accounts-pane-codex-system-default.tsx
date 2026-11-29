@@ -1,3 +1,4 @@
+import { AgentLoginSystemDefaultName } from '../login-slots/AgentLoginSystemDefaultName'
 import type { Translate } from '@/i18n/use-translate'
 import { selectCodexProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
 import { Badge } from '../../../ui/badge'
@@ -59,7 +60,11 @@ export function renderCodexSystemDefaultButton(
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate text-sm font-medium">
-            {t('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')}
+            <AgentLoginSystemDefaultName
+              agent="codex"
+              target={accountOwner}
+              fallback={t('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')}
+            />
           </span>
           {systemCodexActive ? (
             <Badge

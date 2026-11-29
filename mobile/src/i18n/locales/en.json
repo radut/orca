@@ -511,6 +511,16 @@
       "copyCode": "Copy code",
       "waitingForPage": "Waiting for you to finish on the page",
       "signedInAs": "Signed in as {{email}}"
+    },
+    "loginSlots": {
+      "notSignedIn": "Not signed in yet",
+      "exhaustedUntil": "Used up until {{time}}",
+      "exhausted": "Used up",
+      "convert": "Make {{agent}} switchable",
+      "original": "Login from before converting",
+      "autoSwitch": "Switch when a login is used up",
+      "failed": "Could not switch the login",
+      "header": "{{agent}} login switching"
     }
   },
   "agentHistory": {

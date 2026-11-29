@@ -31619,5 +31619,58 @@
     "itemNeedsYou": "Te necesita",
     "accessContextExpires": "Solicitud de acceso · {{source}} · Caduca en {{left}}",
     "toDo": "Pendiente"
+  },
+  "agentLogins": {
+    "converted": "Intercambiable",
+    "convertBack": "Revertir",
+    "convert": "Convertir",
+    "removeAgent": "Quitar",
+    "allExhausted": "Todos los inicios de sesión están agotados; Orca cambia cuando uno vuelva a tener uso.",
+    "autoSwitch": "Cambiar al siguiente inicio de sesión cuando uno se agote y continuar el trabajo detenido",
+    "inUse": "En uso",
+    "use": "Usar",
+    "removeLogin": "Quitar",
+    "addLogin": "Añadir un inicio de sesión",
+    "addLoginNext": "Ahora inicia sesión en {{agent}} como siempre; Orca guarda ese inicio de sesión aquí.",
+    "addLoginName": "Nombre de este inicio de sesión",
+    "addLoginSubmit": "Añadir",
+    "cancel": "Cancelar",
+    "originalLogin": "Inicio de sesión de antes de convertir",
+    "window": {
+      "session": "Sesión",
+      "weekly": "Semana",
+      "monthly": "Mes",
+      "other": "Límite"
+    },
+    "notSignedIn": "Aún sin iniciar sesión",
+    "exhaustedUntil": "Agotado hasta las {{time}}",
+    "exhausted": "Agotado",
+    "unsupported": {
+      "keychain": "{{agent}} guarda aquí su inicio de sesión en el llavero del sistema, no en un archivo, así que solo cambia con sesiones nuevas.",
+      "other": "El cambio de inicio de sesión no está disponible para {{agent}} aquí."
+    },
+    "reach": {
+      "live": "Las sesiones de {{agent}} en curso toman el cambio en su próxima solicitud, sin reiniciar.",
+      "nextSession": "Las sesiones de {{agent}} en curso conservan su inicio de sesión; los chats inactivos y las sesiones nuevas usan el nuevo."
+    },
+    "title": "Cambio de inicio de sesión",
+    "description": "Convertir hace que el archivo de inicio de sesión de un agente sea un enlace al inicio de sesión que elijas, así que cambiar solo modifica el enlace: las terminales siguen funcionando y las sesiones fuera de Orca también lo siguen. Revertir vuelve a poner un archivo normal.",
+    "addAgent": "Añadir otro agente por su archivo de inicio de sesión",
+    "agentName": "Nombre del agente",
+    "agentLoginPath": "Ruta completa de su archivo de inicio de sesión",
+    "addAgentSubmit": "Añadir",
+    "systemDefaultLinked": "Predeterminado del sistema — {{login}}",
+    "notices": {
+      "allExhaustedTitle": "Todos los inicios de sesión de {{agent}} están agotados",
+      "allExhaustedAt": "El primero vuelve a tener uso a las {{time}}; Orca cambia a él y continúa entonces.",
+      "allExhaustedUnknown": "Orca cambia al primer inicio de sesión que vuelva a tener uso y continúa entonces.",
+      "switchedTitle": "{{agent}} cambió a {{login}}",
+      "switchedBody": "{{from}} alcanzó su límite de uso; el trabajo detenido continúa con {{login}}.",
+      "originalLogin": "Inicio de sesión de antes de convertir"
+    },
+    "picker": {
+      "title": "Usar otro inicio de sesión",
+      "heading": "Inicios de sesión de {{agent}}"
+    }
   }
 }

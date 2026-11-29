@@ -63,6 +63,16 @@
       "enterCodeStep": "Bu kodu gir",
       "waitingForPage": "Sayfada bitirmen bekleniyor",
       "signedInAs": "{{email}} olarak oturum açıldı"
+    },
+    "loginSlots": {
+      "notSignedIn": "Henüz giriş yapılmadı",
+      "exhaustedUntil": "{{time}} saatine kadar bitti",
+      "exhausted": "Bitti",
+      "convert": "{{agent}} oturumunu değiştirilebilir yap",
+      "original": "Dönüştürmeden önceki oturum",
+      "autoSwitch": "Bir oturum bittiğinde değiştir",
+      "failed": "Oturum değiştirilemedi",
+      "header": "{{agent}} oturum değiştirme"
     }
   },
   "agentHistory": {

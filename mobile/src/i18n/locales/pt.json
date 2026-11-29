@@ -63,6 +63,16 @@
       "enterCodeStep": "Digitar este código",
       "waitingForPage": "Aguardando você concluir na página",
       "signedInAs": "Conectado como {{email}}"
+    },
+    "loginSlots": {
+      "notSignedIn": "Ainda sem login",
+      "exhaustedUntil": "Esgotado até {{time}}",
+      "exhausted": "Esgotado",
+      "convert": "Tornar o {{agent}} alternável",
+      "original": "Login de antes de converter",
+      "autoSwitch": "Trocar quando um login se esgotar",
+      "failed": "Não foi possível trocar o login",
+      "header": "Troca de login do {{agent}}"
     }
   },
   "agentHistory": {

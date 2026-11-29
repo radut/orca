@@ -1,0 +1,222 @@
+// Convert an agent's default login file into a link, switch it between logins, and convert back.
+import { join } from 'node:path'
+import type { RateLimitState } from '../../shared/agent-usage/rate-limits/rate-limit-types'
+import {
+  AGENT_LOGIN_ADAPTERS,
+  customAgentLoginAdapter,
+  type AgentLoginAdapter
+} from './agent-login-adapters'
+import {
+  agentLoginEntries,
+  type AgentLoginAccount,
+  type AgentLoginEntry
+} from './agent-login-catalog'
+import {
+  agentLoginLinkState,
+  pointAgentLoginAt,
+  reconcileAgentLogin,
+  withAgentLoginLock
+} from './agent-login-link'
+import {
+  emptyAgentLoginRecord,
+  readAgentLoginState,
+  writeAgentLoginState,
+  type AgentLoginRecord,
+  type AgentLoginStateFile
+} from './agent-login-state-file'
+import { agentLoginReadings, type AgentLoginReading } from './agent-login-usage'
+
+export type AgentLoginSwitchReason = 'manual' | 'auto' | 'convert'
+
+export type AgentLoginSlotDeps = {
+  root: string
+  env: () => NodeJS.ProcessEnv
+  platform: NodeJS.Platform
+  accounts: (agent: string) => AgentLoginAccount[]
+  /** The saved account new launches use now; Convert keeps the person on it. */
+  selectedAccountId: (agent: string) => string | null
+  /** Route new launches through the default path (no per-account home) once converted. */
+  selectSystemDefault: (agent: string) => Promise<void>
+  rateLimits: () => Promise<RateLimitState> | null
+  /** After the link moved: carry the login's identity, refresh usage, move idle chats. */
+  afterSwitch: (args: {
+    agent: string
+    adapter: AgentLoginAdapter
+    from: AgentLoginEntry | undefined
+    to: AgentLoginEntry
+    reason: AgentLoginSwitchReason
+  }) => Promise<Record<string, unknown> | undefined>
+}
+
+export class AgentLoginSlotService {
+  private queue: Promise<unknown> = Promise.resolve()
+  private readonly listeners = new Set<() => void>()
+  readonly statePath: string
+
+  constructor(readonly deps: AgentLoginSlotDeps) {
+    this.statePath = join(deps.root, 'state.json')
+  }
+
+  onChange(listener: () => void): () => void {
+    this.listeners.add(listener)
+    return () => this.listeners.delete(listener)
+  }
+
+  read(): AgentLoginStateFile {
+    return readAgentLoginState(this.statePath)
+  }
+
+  isAdopted(agent: string): boolean {
+    return this.read().agents[agent]?.adopted === true
+  }
+
+  adapters(state = this.read()): AgentLoginAdapter[] {
+    return [...AGENT_LOGIN_ADAPTERS, ...state.custom.map(customAgentLoginAdapter)]
+  }
+
+  adapter(agent: string, state = this.read()): AgentLoginAdapter {
+    const adapter = this.adapters(state).find((candidate) => candidate.agent === agent)
+    if (!adapter) {
+      throw new Error(`Orca can't switch logins for ${agent}.`)
+    }
+    return adapter
+  }
+
+  async entries(
+    agent: string,
+    state = this.read(),
+    options: { usage: boolean } = { usage: true }
+  ): Promise<AgentLoginEntry[]> {
+    const adapter = this.adapter(agent, state)
+    const record = state.agents[agent] ?? emptyAgentLoginRecord()
+    let readings = new Map<string, AgentLoginReading>()
+    if (adapter.usage && options.usage) {
+      const limits = await this.deps.rateLimits()
+      readings = limits
+        ? agentLoginReadings(limits, adapter.usage, record.activeLoginId, record.switchedAt)
+        : readings
+    }
+    return agentLoginEntries({
+      root: this.deps.root,
+      agent,
+      loginPath: adapter.loginPath(this.deps.env()),
+      record,
+      accounts: this.deps.accounts(agent),
+      readings,
+      now: Date.now()
+    })
+  }
+
+  /** One mutation at a time here, and across processes through the state lock. Listeners hear
+   *  only a change of the record, so a check that changes nothing stays quiet. */
+  mutate<T>(
+    run: (state: AgentLoginStateFile) => Promise<{ state?: AgentLoginStateFile; result: T }>
+  ): Promise<T> {
+    let changed = false
+    const next = this.queue.then(() =>
+      withAgentLoginLock(join(this.deps.root, '.state.lock'), async () => {
+        const before = this.read()
+        const outcome = await run(before)
+        const after = outcome.state ?? this.read()
+        if (outcome.state) {
+          writeAgentLoginState(this.statePath, outcome.state)
+        }
+        changed = JSON.stringify(after) !== JSON.stringify(before)
+        return outcome.result
+      })
+    )
+    this.queue = next.catch(() => undefined)
+    return next.finally(() => {
+      if (changed) {
+        for (const listener of this.listeners) {
+          listener()
+        }
+      }
+    })
+  }
+
+  switchTo(
+    agent: string,
+    loginId: string,
+    reason: AgentLoginSwitchReason = 'manual'
+  ): Promise<void> {
+    return this.mutate(async (state) => {
+      if (!state.agents[agent]?.adopted) {
+        throw new Error('Convert this agent before switching its login.')
+      }
+      return { state: await this.switchNow(state, agent, loginId, reason), result: undefined }
+    })
+  }
+
+  loginPath(agent: string, state = this.read()): string {
+    return this.adapter(agent, state).loginPath(this.deps.env())
+  }
+
+  /** Inside a mutation: save what the agent wrote, link the new login, record it. */
+  async switchNow(
+    state: AgentLoginStateFile,
+    agent: string,
+    loginId: string,
+    reason: AgentLoginSwitchReason
+  ): Promise<AgentLoginStateFile> {
+    const adapter = this.adapter(agent, state)
+    const record = state.agents[agent] ?? emptyAgentLoginRecord()
+    const entries = await this.entries(agent, state)
+    const to = entries.find((login) => login.id === loginId)
+    if (!to) {
+      throw new Error('That login is no longer on this host.')
+    }
+    const from = entries.find((login) => login.id === record.activeLoginId)
+    const loginPath = adapter.loginPath(this.deps.env())
+    await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, () => {
+      if (from) {
+        reconcileAgentLogin(loginPath, from.loginFile)
+      }
+      pointAgentLoginAt(loginPath, to.loginFile)
+    })
+    const fromIdentity = await this.deps.afterSwitch({ agent, adapter, from, to, reason })
+    const logins = record.logins.map((login) =>
+      login.id === from?.id && fromIdentity ? { ...login, identity: fromIdentity } : login
+    )
+    const next = withRecord(state, agent, {
+      ...record,
+      activeLoginId: to.id,
+      switchedAt: Date.now(),
+      logins
+    })
+    writeAgentLoginState(this.statePath, next)
+    return next
+  }
+
+  /** Save logins an agent wrote over its link and link the path again. */
+  async reconcileAll(): Promise<void> {
+    const state = this.read()
+    for (const [agent, record] of Object.entries(state.agents)) {
+      if (!record.adopted) {
+        continue
+      }
+      try {
+        const adapter = this.adapter(agent, state)
+        const loginPath = adapter.loginPath(this.deps.env())
+        const active = (await this.entries(agent, state, { usage: false })).find(
+          (login) => login.id === record.activeLoginId
+        )
+        if (active && agentLoginLinkState(loginPath, active.loginFile) === 'detached') {
+          await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, () =>
+            reconcileAgentLogin(loginPath, active.loginFile)
+          )
+        }
+      } catch (error) {
+        console.warn(`[agent-logins] Could not relink ${agent}'s login:`, error)
+      }
+    }
+  }
+}
+
+export function withRecord(
+  state: AgentLoginStateFile,
+  agent: string,
+  record: AgentLoginRecord
+): AgentLoginStateFile {
+  return { ...state, agents: { ...state.agents, [agent]: record } }
+}

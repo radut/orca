@@ -31609,5 +31609,58 @@
     "itemNeedsYou": "À traiter",
     "accessContextExpires": "Demande d’accès · {{source}} · Expire dans {{left}}",
     "toDo": "À faire"
+  },
+  "agentLogins": {
+    "converted": "Commutable",
+    "convertBack": "Rétablir",
+    "convert": "Convertir",
+    "removeAgent": "Retirer",
+    "allExhausted": "Toutes les connexions sont épuisées ; Orca bascule dès que l’une a de nouveau de l’usage.",
+    "autoSwitch": "Passer à la connexion suivante quand l’une est épuisée, et reprendre le travail arrêté",
+    "inUse": "Utilisée",
+    "use": "Utiliser",
+    "removeLogin": "Retirer",
+    "addLogin": "Ajouter une connexion",
+    "addLoginNext": "Connectez-vous maintenant à {{agent}} comme d’habitude ; Orca conserve cette connexion ici.",
+    "addLoginName": "Nom de cette connexion",
+    "addLoginSubmit": "Ajouter",
+    "cancel": "Annuler",
+    "originalLogin": "Connexion d’avant la conversion",
+    "window": {
+      "session": "Session",
+      "weekly": "Semaine",
+      "monthly": "Mois",
+      "other": "Limite"
+    },
+    "notSignedIn": "Pas encore connecté",
+    "exhaustedUntil": "Épuisée jusqu’à {{time}}",
+    "exhausted": "Épuisée",
+    "unsupported": {
+      "keychain": "{{agent}} garde ici sa connexion dans le trousseau du système, pas dans un fichier ; il ne change donc qu’avec les nouvelles sessions.",
+      "other": "Le changement de connexion n’est pas disponible pour {{agent}} ici."
+    },
+    "reach": {
+      "live": "Les sessions {{agent}} en cours prennent le changement à leur prochaine requête, sans redémarrage.",
+      "nextSession": "Les sessions {{agent}} en cours gardent leur connexion ; les chats inactifs et les nouvelles sessions utilisent la nouvelle."
+    },
+    "title": "Changement de connexion",
+    "description": "Convertir fait du fichier de connexion d’un agent un lien vers la connexion choisie : changer ne modifie que le lien, les terminaux continuent de tourner et les sessions hors d’Orca suivent aussi. Rétablir remet un fichier normal.",
+    "addAgent": "Ajouter un autre agent par son fichier de connexion",
+    "agentName": "Nom de l’agent",
+    "agentLoginPath": "Chemin complet de son fichier de connexion",
+    "addAgentSubmit": "Ajouter",
+    "systemDefaultLinked": "Par défaut du système — {{login}}",
+    "notices": {
+      "allExhaustedTitle": "Toutes les connexions {{agent}} sont épuisées",
+      "allExhaustedAt": "La première a de nouveau de l’usage à {{time}} ; Orca y bascule et reprend alors.",
+      "allExhaustedUnknown": "Orca bascule vers la première connexion qui a de nouveau de l’usage et reprend alors.",
+      "switchedTitle": "{{agent}} est passé à {{login}}",
+      "switchedBody": "{{from}} a atteint sa limite d’usage ; le travail arrêté reprend avec {{login}}.",
+      "originalLogin": "Connexion d’avant la conversion"
+    },
+    "picker": {
+      "title": "Utiliser une autre connexion",
+      "heading": "Connexions {{agent}}"
+    }
   }
 }

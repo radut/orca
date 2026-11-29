@@ -63,6 +63,16 @@
       "enterCodeStep": "输入此代码",
       "waitingForPage": "正在等待你在页面上完成",
       "signedInAs": "已登录为 {{email}}"
+    },
+    "loginSlots": {
+      "notSignedIn": "尚未登录",
+      "exhaustedUntil": "已用完，{{time}} 恢复",
+      "exhausted": "已用完",
+      "convert": "让 {{agent}} 可切换",
+      "original": "转换前的登录",
+      "autoSwitch": "登录用完时自动切换",
+      "failed": "无法切换登录",
+      "header": "{{agent}} 登录切换"
     }
   },
   "agentHistory": {

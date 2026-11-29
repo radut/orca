@@ -1,3 +1,4 @@
+import { AgentLoginSystemDefaultName } from '../login-slots/AgentLoginSystemDefaultName'
 import { Loader2, Plus, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -212,11 +213,17 @@ export function renderClaudeAccountsSection(
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="truncate text-sm font-medium">
-                    {systemDefaultEmail
-                      ? t('accounts.claude.systemDefaultNamed', 'System default: {{value0}}', {
-                          value0: systemDefaultEmail
-                        })
-                      : t('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')}
+                    <AgentLoginSystemDefaultName
+                      agent="claude"
+                      target={accountOwner}
+                      fallback={
+                        systemDefaultEmail
+                          ? t('accounts.claude.systemDefaultNamed', 'System default: {{value0}}', {
+                              value0: systemDefaultEmail
+                            })
+                          : t('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')
+                      }
+                    />
                   </span>
                   {systemClaudeActive ? (
                     <Badge

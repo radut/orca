@@ -199,6 +199,10 @@ export async function activateBackendRuntime(
     }
   })
   profileShutdown.paneGrids = runtime
+  const { bindAgentLoginNotices } = await import('../agent-logins/agent-login-slot-registry')
+  bindAgentLoginNotices((notice) =>
+    runtime.dispatchOwnerNotice(notice, profileStore.getSettings().notifications)
+  )
   profileShutdown.paintLedger = runtime
   runtime.beginStructuredAgentSessionStartupOpen(chatJournal.maintenanceAfter, chatJournal.open)
   const relay = await attachOrcadRuntimeServices({

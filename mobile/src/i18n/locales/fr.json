@@ -63,6 +63,16 @@
       "enterCodeStep": "Saisir ce code",
       "waitingForPage": "En attente de la fin sur la page",
       "signedInAs": "Connecté en tant que {{email}}"
+    },
+    "loginSlots": {
+      "notSignedIn": "Pas encore connecté",
+      "exhaustedUntil": "Épuisée jusqu’à {{time}}",
+      "exhausted": "Épuisée",
+      "convert": "Rendre {{agent}} commutable",
+      "original": "Connexion d’avant la conversion",
+      "autoSwitch": "Changer quand une connexion est épuisée",
+      "failed": "Impossible de changer de connexion",
+      "header": "Changement de connexion {{agent}}"
     }
   },
   "agentHistory": {

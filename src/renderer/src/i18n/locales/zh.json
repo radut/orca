@@ -31162,5 +31162,58 @@
     "itemNeedsYou": "需要你",
     "accessContextExpires": "访问请求 · {{source}} · {{left}} 后过期",
     "toDo": "待办"
+  },
+  "agentLogins": {
+    "converted": "可切换",
+    "convertBack": "转换回去",
+    "convert": "转换",
+    "removeAgent": "移除",
+    "allExhausted": "所有登录的用量都已用完；有登录恢复用量时 Orca 会切换过去。",
+    "autoSwitch": "某个登录用完时切换到下一个，并继续已停止的工作",
+    "inUse": "使用中",
+    "use": "使用",
+    "removeLogin": "移除",
+    "addLogin": "添加登录",
+    "addLoginNext": "现在像平常一样登录 {{agent}}；Orca 会把这个登录保存在这里。",
+    "addLoginName": "此登录的名称",
+    "addLoginSubmit": "添加",
+    "cancel": "取消",
+    "originalLogin": "转换前的登录",
+    "window": {
+      "session": "会话",
+      "weekly": "每周",
+      "monthly": "每月",
+      "other": "限额"
+    },
+    "notSignedIn": "尚未登录",
+    "exhaustedUntil": "已用完，{{time}} 恢复",
+    "exhausted": "已用完",
+    "unsupported": {
+      "keychain": "{{agent}} 在这里把登录保存在系统钥匙串中而不是文件里，因此只能随新会话切换。",
+      "other": "此处无法为 {{agent}} 切换登录。"
+    },
+    "reach": {
+      "live": "正在运行的 {{agent}} 会话会在下一次请求时采用新登录，无需重启。",
+      "nextSession": "正在运行的 {{agent}} 会话保留原登录；空闲的聊天和新会话使用切换后的登录。"
+    },
+    "title": "登录切换",
+    "description": "转换会把智能体的登录文件变成指向所选登录的链接，切换时只改链接：终端继续运行，Orca 之外的会话也会跟随。转换回去会重新放一个普通文件。",
+    "addAgent": "按登录文件添加其他智能体",
+    "agentName": "智能体名称",
+    "agentLoginPath": "登录文件的完整路径",
+    "addAgentSubmit": "添加",
+    "systemDefaultLinked": "系统默认 — {{login}}",
+    "notices": {
+      "allExhaustedTitle": "{{agent}} 的所有登录都已用完",
+      "allExhaustedAt": "第一个登录将在 {{time}} 恢复用量；届时 Orca 会切换过去并继续。",
+      "allExhaustedUnknown": "Orca 会切换到第一个恢复用量的登录并继续。",
+      "switchedTitle": "{{agent}} 已切换到 {{login}}",
+      "switchedBody": "{{from}} 已达到用量上限；已停止的工作在 {{login}} 上继续。",
+      "originalLogin": "转换前的登录"
+    },
+    "picker": {
+      "title": "使用其他登录",
+      "heading": "{{agent}} 登录"
+    }
   }
 }

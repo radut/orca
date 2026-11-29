@@ -26,14 +26,24 @@ import {
   hostShellEnvironmentRevision
 } from '../environment/structured-agent-shell-environment'
 import { usageLimitAccountSources } from './usage-limit-account-usage'
+import {
+  agentLoginWitness,
+  subscribeAgentLoginSwitches
+} from '../../../agent-logins/agent-login-slot-registry'
 
-/** agy's saved accounts share one home, so a hold also reads which one a start would use. */
+/** agy's saved accounts share one home, so a hold also reads which one a start would use; a
+ *  converted agent's login link moving makes holds attribute again too. */
 function withSavedAccounts(sources: ReturnType<typeof usageLimitAccountSources>) {
-  const { witness, ...accounts } = AGY_USAGE_LIMIT_ACCOUNTS
+  const { witness, subscribeAccounts, ...accounts } = AGY_USAGE_LIMIT_ACCOUNTS
   return {
     ...sources,
     ...accounts,
-    accountWitness: (provider: string) => sources.accountWitness(provider) + witness(provider)
+    subscribeAccounts: (changed: () => void) => {
+      const stops = [subscribeAccounts(changed), subscribeAgentLoginSwitches(changed)]
+      return () => stops.forEach((stop) => stop())
+    },
+    accountWitness: (provider: string) =>
+      sources.accountWitness(provider) + witness(provider) + agentLoginWitness(provider)
   }
 }
 

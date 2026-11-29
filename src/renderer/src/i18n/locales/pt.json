@@ -32041,5 +32041,58 @@
     "itemNeedsYou": "Precisa de você",
     "accessContextExpires": "Solicitação de acesso · {{source}} · Expira em {{left}}",
     "toDo": "A fazer"
+  },
+  "agentLogins": {
+    "converted": "Alternável",
+    "convertBack": "Reverter",
+    "convert": "Converter",
+    "removeAgent": "Remover",
+    "allExhausted": "Todos os logins estão esgotados; o Orca troca quando um voltar a ter uso.",
+    "autoSwitch": "Trocar para o próximo login quando um se esgotar e continuar o trabalho parado",
+    "inUse": "Em uso",
+    "use": "Usar",
+    "removeLogin": "Remover",
+    "addLogin": "Adicionar um login",
+    "addLoginNext": "Agora entre no {{agent}} como de costume; o Orca guarda esse login aqui.",
+    "addLoginName": "Nome deste login",
+    "addLoginSubmit": "Adicionar",
+    "cancel": "Cancelar",
+    "originalLogin": "Login de antes de converter",
+    "window": {
+      "session": "Sessão",
+      "weekly": "Semana",
+      "monthly": "Mês",
+      "other": "Limite"
+    },
+    "notSignedIn": "Ainda sem login",
+    "exhaustedUntil": "Esgotado até {{time}}",
+    "exhausted": "Esgotado",
+    "unsupported": {
+      "keychain": "Aqui o {{agent}} guarda o login no chaveiro do sistema, não em um arquivo, então só troca com sessões novas.",
+      "other": "A troca de login não está disponível para o {{agent}} aqui."
+    },
+    "reach": {
+      "live": "Sessões do {{agent}} em execução adotam a troca na próxima solicitação, sem reiniciar.",
+      "nextSession": "Sessões do {{agent}} em execução mantêm o login; chats ociosos e sessões novas usam o novo."
+    },
+    "title": "Troca de login",
+    "description": "Converter transforma o arquivo de login de um agente em um link para o login escolhido, então trocar só muda o link: os terminais continuam rodando e sessões fora do Orca também acompanham. Reverter coloca um arquivo normal de novo.",
+    "addAgent": "Adicionar outro agente pelo arquivo de login",
+    "agentName": "Nome do agente",
+    "agentLoginPath": "Caminho completo do arquivo de login",
+    "addAgentSubmit": "Adicionar",
+    "systemDefaultLinked": "Padrão do sistema — {{login}}",
+    "notices": {
+      "allExhaustedTitle": "Todos os logins do {{agent}} estão esgotados",
+      "allExhaustedAt": "O primeiro volta a ter uso às {{time}}; o Orca troca para ele e continua então.",
+      "allExhaustedUnknown": "O Orca troca para o primeiro login que voltar a ter uso e continua então.",
+      "switchedTitle": "{{agent}} trocou para {{login}}",
+      "switchedBody": "{{from}} atingiu o limite de uso; o trabalho parado continua com {{login}}.",
+      "originalLogin": "Login de antes de converter"
+    },
+    "picker": {
+      "title": "Usar outro login",
+      "heading": "Logins do {{agent}}"
+    }
   }
 }

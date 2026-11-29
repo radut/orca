@@ -30717,5 +30717,58 @@
     "itemNeedsYou": "要対応",
     "accessContextExpires": "アクセスリクエスト · {{source}} · 残り {{left}}",
     "toDo": "要対応"
+  },
+  "agentLogins": {
+    "converted": "切り替え可能",
+    "convertBack": "元に戻す",
+    "convert": "変換",
+    "removeAgent": "削除",
+    "allExhausted": "すべてのログインが上限に達しています。いずれかが再び使えるようになると Orca が切り替えます。",
+    "autoSwitch": "上限に達したら次のログインに切り替え、止まった作業を続ける",
+    "inUse": "使用中",
+    "use": "使う",
+    "removeLogin": "削除",
+    "addLogin": "ログインを追加",
+    "addLoginNext": "いつもどおり {{agent}} にサインインしてください。Orca がそのログインをここに保存します。",
+    "addLoginName": "このログインの名前",
+    "addLoginSubmit": "追加",
+    "cancel": "キャンセル",
+    "originalLogin": "変換前のログイン",
+    "window": {
+      "session": "セッション",
+      "weekly": "週",
+      "monthly": "月",
+      "other": "上限"
+    },
+    "notSignedIn": "まだサインインしていません",
+    "exhaustedUntil": "{{time}} まで上限",
+    "exhausted": "上限に達しました",
+    "unsupported": {
+      "keychain": "ここでは {{agent}} はログインをファイルではなくシステムのキーチェーンに保存するため、新しいセッションでのみ切り替わります。",
+      "other": "ここでは {{agent}} のログイン切り替えは使えません。"
+    },
+    "reach": {
+      "live": "実行中の {{agent}} セッションは、再起動せずに次のリクエストで切り替えを反映します。",
+      "nextSession": "実行中の {{agent}} セッションは元のログインのままです。待機中のチャットと新しいセッションは切り替え後のログインを使います。"
+    },
+    "title": "ログインの切り替え",
+    "description": "変換すると、Agent のログインファイルが選んだログインへのリンクになり、切り替えはリンクを変えるだけになります。ターミナルは動き続け、Orca 外のセッションも追従します。元に戻すと通常のファイルに戻ります。",
+    "addAgent": "ログインファイルを指定して別の Agent を追加",
+    "agentName": "Agent 名",
+    "agentLoginPath": "ログインファイルのフルパス",
+    "addAgentSubmit": "追加",
+    "systemDefaultLinked": "システムのデフォルト — {{login}}",
+    "notices": {
+      "allExhaustedTitle": "{{agent}} のすべてのログインが上限に達しました",
+      "allExhaustedAt": "最初のログインは {{time}} に再び使えます。そのとき Orca が切り替えて続けます。",
+      "allExhaustedUnknown": "再び使えるようになった最初のログインに Orca が切り替えて続けます。",
+      "switchedTitle": "{{agent}} を {{login}} に切り替えました",
+      "switchedBody": "{{from}} が使用上限に達しました。止まった作業は {{login}} で続きます。",
+      "originalLogin": "変換前のログイン"
+    },
+    "picker": {
+      "title": "別のログインを使う",
+      "heading": "{{agent}} のログイン"
+    }
   }
 }

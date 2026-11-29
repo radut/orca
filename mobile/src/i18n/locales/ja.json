@@ -63,6 +63,16 @@
       "enterCodeStep": "このコードを入力",
       "waitingForPage": "ページでの操作が終わるのを待っています",
       "signedInAs": "{{email}} としてサインインしました"
+    },
+    "loginSlots": {
+      "notSignedIn": "まだサインインしていません",
+      "exhaustedUntil": "{{time}} まで上限",
+      "exhausted": "上限に達しました",
+      "convert": "{{agent}} を切り替え可能にする",
+      "original": "変換前のログイン",
+      "autoSwitch": "上限に達したらログインを切り替える",
+      "failed": "ログインを切り替えられませんでした",
+      "header": "{{agent}} のログイン切り替え"
     }
   },
   "agentHistory": {

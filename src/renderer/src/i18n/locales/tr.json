@@ -31545,5 +31545,58 @@
     "itemNeedsYou": "Sizi bekliyor",
     "accessContextExpires": "Erişim isteği · {{source}} · {{left}} içinde sona erer",
     "toDo": "Yapılacak"
+  },
+  "agentLogins": {
+    "converted": "Değiştirilebilir",
+    "convertBack": "Geri dönüştür",
+    "convert": "Dönüştür",
+    "removeAgent": "Kaldır",
+    "allExhausted": "Tüm oturumların kullanımı bitti; biri yeniden kullanılabilir olduğunda Orca geçiş yapar.",
+    "autoSwitch": "Biri bittiğinde sonraki oturuma geç ve durmuş işi sürdür",
+    "inUse": "Kullanımda",
+    "use": "Kullan",
+    "removeLogin": "Kaldır",
+    "addLogin": "Oturum ekle",
+    "addLoginNext": "Şimdi {{agent}} uygulamasına her zamanki gibi giriş yapın; Orca bu oturumu burada tutar.",
+    "addLoginName": "Bu oturumun adı",
+    "addLoginSubmit": "Ekle",
+    "cancel": "İptal",
+    "originalLogin": "Dönüştürmeden önceki oturum",
+    "window": {
+      "session": "Oturum",
+      "weekly": "Hafta",
+      "monthly": "Ay",
+      "other": "Sınır"
+    },
+    "notSignedIn": "Henüz giriş yapılmadı",
+    "exhaustedUntil": "{{time}} saatine kadar bitti",
+    "exhausted": "Bitti",
+    "unsupported": {
+      "keychain": "{{agent}} burada oturumunu bir dosyada değil sistem anahtarlığında tutar, bu yüzden yalnızca yeni oturumlarla değişir.",
+      "other": "{{agent}} için oturum değiştirme burada kullanılamıyor."
+    },
+    "reach": {
+      "live": "Çalışan {{agent}} oturumları değişikliği yeniden başlatmadan bir sonraki istekte alır.",
+      "nextSession": "Çalışan {{agent}} oturumları kendi oturumlarını korur; boştaki sohbetler ve yeni oturumlar yenisini kullanır."
+    },
+    "title": "Oturum değiştirme",
+    "description": "Dönüştür, bir ajanın oturum dosyasını seçtiğiniz oturuma giden bir bağlantıya çevirir; böylece geçiş yalnızca bağlantıyı değiştirir: terminaller çalışmaya devam eder, Orca dışındaki oturumlar da izler. Geri dönüştür oraya yeniden normal bir dosya koyar.",
+    "addAgent": "Oturum dosyasıyla başka bir ajan ekle",
+    "agentName": "Ajan adı",
+    "agentLoginPath": "Oturum dosyasının tam yolu",
+    "addAgentSubmit": "Ekle",
+    "systemDefaultLinked": "Sistem varsayılanı — {{login}}",
+    "notices": {
+      "allExhaustedTitle": "Tüm {{agent}} oturumlarının kullanımı bitti",
+      "allExhaustedAt": "İlki {{time}} saatinde yeniden kullanılabilir; Orca o zaman ona geçip sürdürür.",
+      "allExhaustedUnknown": "Orca yeniden kullanılabilir olan ilk oturuma geçip sürdürür.",
+      "switchedTitle": "{{agent}}, {{login}} oturumuna geçti",
+      "switchedBody": "{{from}} kullanım sınırına ulaştı; durmuş iş {{login}} ile sürüyor.",
+      "originalLogin": "Dönüştürmeden önceki oturum"
+    },
+    "picker": {
+      "title": "Başka bir oturum kullan",
+      "heading": "{{agent}} oturumları"
+    }
   }
 }

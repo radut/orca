@@ -31123,5 +31123,58 @@
     "itemNeedsYou": "Braucht dich",
     "accessContextExpires": "Zugriffsanfrage · {{source}} · Läuft ab in {{left}}",
     "toDo": "Offen"
+  },
+  "agentLogins": {
+    "converted": "Umschaltbar",
+    "convertBack": "Zurückwandeln",
+    "convert": "Umwandeln",
+    "removeAgent": "Entfernen",
+    "allExhausted": "Alle Anmeldungen sind aufgebraucht; Orca wechselt, sobald eine wieder Nutzung hat.",
+    "autoSwitch": "Zur nächsten Anmeldung wechseln, wenn eine aufgebraucht ist, und angehaltene Arbeit fortsetzen",
+    "inUse": "In Verwendung",
+    "use": "Verwenden",
+    "removeLogin": "Entfernen",
+    "addLogin": "Anmeldung hinzufügen",
+    "addLoginNext": "Jetzt wie gewohnt bei {{agent}} anmelden; Orca behält diese Anmeldung hier.",
+    "addLoginName": "Name für diese Anmeldung",
+    "addLoginSubmit": "Hinzufügen",
+    "cancel": "Abbrechen",
+    "originalLogin": "Anmeldung von vor dem Umwandeln",
+    "window": {
+      "session": "Sitzung",
+      "weekly": "Woche",
+      "monthly": "Monat",
+      "other": "Limit"
+    },
+    "notSignedIn": "Noch nicht angemeldet",
+    "exhaustedUntil": "Aufgebraucht bis {{time}}",
+    "exhausted": "Aufgebraucht",
+    "unsupported": {
+      "keychain": "{{agent}} speichert seine Anmeldung hier im Schlüsselbund des Systems, nicht in einer Datei, und wechselt deshalb nur mit neuen Sitzungen.",
+      "other": "Anmeldungswechsel ist für {{agent}} hier nicht verfügbar."
+    },
+    "reach": {
+      "live": "Laufende {{agent}}-Sitzungen übernehmen einen Wechsel bei ihrer nächsten Anfrage, ohne Neustart.",
+      "nextSession": "Laufende {{agent}}-Sitzungen behalten ihre Anmeldung; untätige Chats und neue Sitzungen nutzen die gewechselte."
+    },
+    "title": "Anmeldungswechsel",
+    "description": "Umwandeln macht die Anmeldedatei eines Agenten zu einem Link auf die gewählte Anmeldung, sodass ein Wechsel nur den Link ändert: Terminals laufen weiter, und auch Sitzungen außerhalb von Orca folgen. Zurückwandeln legt dort wieder eine normale Datei ab.",
+    "addAgent": "Weiteren Agenten über seine Anmeldedatei hinzufügen",
+    "agentName": "Name des Agenten",
+    "agentLoginPath": "Vollständiger Pfad seiner Anmeldedatei",
+    "addAgentSubmit": "Hinzufügen",
+    "systemDefaultLinked": "Systemstandard — {{login}}",
+    "notices": {
+      "allExhaustedTitle": "Alle {{agent}}-Anmeldungen sind aufgebraucht",
+      "allExhaustedAt": "Die erste hat um {{time}} wieder Nutzung; Orca wechselt dann zu ihr und setzt fort.",
+      "allExhaustedUnknown": "Orca wechselt zur ersten Anmeldung, die wieder Nutzung hat, und setzt dann fort.",
+      "switchedTitle": "{{agent}} auf {{login}} gewechselt",
+      "switchedBody": "{{from}} hat sein Nutzungslimit erreicht; angehaltene Arbeit geht mit {{login}} weiter.",
+      "originalLogin": "Anmeldung von vor dem Umwandeln"
+    },
+    "picker": {
+      "title": "Andere Anmeldung verwenden",
+      "heading": "{{agent}}-Anmeldungen"
+    }
   }
 }

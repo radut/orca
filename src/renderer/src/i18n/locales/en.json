@@ -31577,5 +31577,58 @@
     "itemNeedsYou": "Needs you",
     "accessContextExpires": "Access request · {{source}} · Expires in {{left}}",
     "toDo": "To do"
+  },
+  "agentLogins": {
+    "converted": "Switchable",
+    "convertBack": "Convert back",
+    "convert": "Convert",
+    "removeAgent": "Remove",
+    "allExhausted": "Every login is used up; Orca switches when one has usage again.",
+    "autoSwitch": "Switch to the next login when one is used up, and continue stopped work",
+    "inUse": "In use",
+    "use": "Use",
+    "removeLogin": "Remove",
+    "addLogin": "Add a login",
+    "addLoginNext": "Now sign in to {{agent}} as usual; Orca keeps that login here.",
+    "addLoginName": "Name for this login",
+    "addLoginSubmit": "Add",
+    "cancel": "Cancel",
+    "originalLogin": "Login from before converting",
+    "window": {
+      "session": "Session",
+      "weekly": "Week",
+      "monthly": "Month",
+      "other": "Limit"
+    },
+    "notSignedIn": "Not signed in yet",
+    "exhaustedUntil": "Used up until {{time}}",
+    "exhausted": "Used up",
+    "unsupported": {
+      "keychain": "{{agent}} keeps its login in the system keychain here, not in a file, so it switches with new sessions only.",
+      "other": "Login switching isn't available for {{agent}} here."
+    },
+    "reach": {
+      "live": "Running {{agent}} sessions pick up a switch on their next request, without a restart.",
+      "nextSession": "Running {{agent}} sessions keep their login; idle chats and new sessions use the switched one."
+    },
+    "title": "Login switching",
+    "description": "Convert turns an agent's login file into a link to the login you pick, so switching changes the link: terminals keep running, and plain sessions outside Orca follow too. Convert back puts a normal file there again.",
+    "addAgent": "Add another agent by its login file",
+    "agentName": "Agent name",
+    "agentLoginPath": "Full path of its login file",
+    "addAgentSubmit": "Add",
+    "systemDefaultLinked": "System default — {{login}}",
+    "notices": {
+      "allExhaustedTitle": "All {{agent}} logins are used up",
+      "allExhaustedAt": "The first has usage again at {{time}}; Orca switches to it and continues then.",
+      "allExhaustedUnknown": "Orca switches to the first login that has usage again and continues then.",
+      "switchedTitle": "{{agent}} switched to {{login}}",
+      "switchedBody": "{{from}} reached its usage limit; stopped work continues on {{login}}.",
+      "originalLogin": "Login from before converting"
+    },
+    "picker": {
+      "title": "Use another login",
+      "heading": "{{agent}} logins"
+    }
   }
 }

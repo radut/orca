@@ -1,0 +1,108 @@
+// Every login an agent can switch to: its stored logins (the original file, ones added here) and,
+// for Claude and Codex, Orca's saved accounts, whose own login file is the link target.
+import { existsSync } from 'node:fs'
+import { basename, join } from 'node:path'
+import {
+  AGENT_LOGIN_ORIGINAL_ID,
+  type AgentLoginView
+} from '../../shared/agent-logins/agent-login-slot-types'
+import type { AgentLoginRecord } from './agent-login-state-file'
+import { isAgentLoginExhausted, type AgentLoginReading } from './agent-login-usage'
+
+/** A saved account whose login file Orca already keeps in its own folder. */
+export type AgentLoginAccount = {
+  id: string
+  label: string
+  loginFile: string
+  /** Claude's global config beside the login, which names the signed-in person. */
+  identityFile?: string
+}
+
+export type AgentLoginEntry = AgentLoginView & {
+  loginFile: string
+  identityFile?: string
+  identity?: Record<string, unknown>
+}
+
+export function storedLoginFile(
+  root: string,
+  agent: string,
+  loginId: string,
+  loginPath: string
+): string {
+  return join(root, agent, loginId, basename(loginPath))
+}
+
+export function agentLoginEntries(args: {
+  root: string
+  agent: string
+  loginPath: string
+  record: AgentLoginRecord
+  accounts: readonly AgentLoginAccount[]
+  readings: ReadonlyMap<string, AgentLoginReading>
+  now: number
+}): AgentLoginEntry[] {
+  const { record, readings, now } = args
+  const exhausted = (id: string, stored: number | null | undefined) => {
+    const reading = readings.get(id)
+    const until = reading ? reading.exhaustedUntil : stored
+    return isAgentLoginExhausted(until, now) ? { exhaustedUntil: until ?? null } : {}
+  }
+  const stored: AgentLoginEntry[] = record.logins.map((login) => {
+    const loginFile = storedLoginFile(args.root, args.agent, login.id, args.loginPath)
+    return {
+      id: login.id,
+      label: login.label,
+      source: login.source,
+      signedIn: existsSync(loginFile),
+      usage: readings.get(login.id)?.windows ?? [],
+      ...exhausted(login.id, login.exhaustedUntil),
+      loginFile,
+      ...(login.identity ? { identity: login.identity } : {})
+    }
+  })
+  const accounts: AgentLoginEntry[] = args.accounts.map((account) => ({
+    id: account.id,
+    label: account.label,
+    source: 'account',
+    signedIn: existsSync(account.loginFile),
+    usage: readings.get(account.id)?.windows ?? [],
+    ...exhausted(account.id, record.accountExhaustedUntil[account.id]),
+    loginFile: account.loginFile,
+    ...(account.identityFile ? { identityFile: account.identityFile } : {})
+  }))
+  // The original first: it is the login the person had before converting.
+  return [
+    ...stored.filter((login) => login.id === AGENT_LOGIN_ORIGINAL_ID),
+    ...accounts,
+    ...stored.filter((login) => login.id !== AGENT_LOGIN_ORIGINAL_ID)
+  ]
+}
+
+/** The next login with usage after `fromId`, in list order, wrapping around. */
+export function nextAgentLoginWithUsage(
+  logins: readonly AgentLoginEntry[],
+  fromId: string | null
+): AgentLoginEntry | null {
+  const start = Math.max(
+    0,
+    logins.findIndex((login) => login.id === fromId)
+  )
+  for (let step = 1; step <= logins.length; step++) {
+    const login = logins.at((start + step) % logins.length)
+    if (login && login.id !== fromId && login.signedIn && !('exhaustedUntil' in login)) {
+      return login
+    }
+  }
+  return null
+}
+
+/** When the first used-up login has usage again; null when no reset time is known. */
+export function earliestAgentLoginReset(
+  logins: readonly { exhaustedUntil?: number | null }[]
+): number | null {
+  const resets = logins
+    .map((login) => login.exhaustedUntil)
+    .filter((until): until is number => typeof until === 'number')
+  return resets.length > 0 ? Math.min(...resets) : null
+}

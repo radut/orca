@@ -18,6 +18,7 @@ import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../shared/agent-accounts/ho
 import type { ClaudeStatusLineRateLimits } from '../../../shared/agent-usage/rate-limits/claude-statusline-rate-limits'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { AGY_HOST_SELECTION } from '../../antigravity/agy-account-selection'
+import { installAgentLoginSlots } from '../../agent-logins/agent-login-slot-registry'
 
 export type ProviderAccountServices = {
   rateLimits: RateLimitService
@@ -218,5 +219,13 @@ export function createProviderAccountServices(
   )
   // Every host runs the poll timer; ticks fetch only while a window or remote reader watches.
   rateLimits.start({ fetchImmediately: false })
+  installAgentLoginSlots({
+    store,
+    rateLimits,
+    claudeRuntimeAuth,
+    claudeAccounts,
+    codexAccounts,
+    codexRuntimeHome
+  })
   return { rateLimits, codexRuntimeHome, codexAccounts, claudeRuntimeAuth, claudeAccounts }
 }
