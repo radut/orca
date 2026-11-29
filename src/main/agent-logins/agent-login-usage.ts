@@ -39,6 +39,9 @@ export function agentLoginReading(
     return null
   }
   const windows = windowsOf(limits)
+  if (windows.length === 0) {
+    return null
+  }
   // A spent window whose reset already passed says nothing about now.
   const spent = windows.filter(
     (window) => window.usedPercent >= 100 && (window.resetsAt === null || window.resetsAt > now)
@@ -53,27 +56,38 @@ export function agentLoginReading(
   }
 }
 
-/** Readings per login: the selected login reads as the provider's current account; saved
- *  accounts read by id. */
+/** The current reading can outlive a switch, so only its recorded account owns it. */
 export function agentLoginReadings(
   state: RateLimitState,
-  provider: 'claude' | 'codex',
-  activeLoginId: string | null,
-  switchedAt = 0
+  provider: 'claude' | 'codex'
 ): Map<string, AgentLoginReading> {
   const readings = new Map<string, AgentLoginReading>()
+  const updatedAt = new Map<string, number>()
+  const record = (id: string, limits: ProviderRateLimits): void => {
+    const owner = limits.usageMetadata?.readingAccount
+    if (
+      (owner && (owner.runtime !== 'host' || owner.accountId !== id)) ||
+      (updatedAt.get(id) ?? -Infinity) > limits.updatedAt
+    ) {
+      return
+    }
+    const reading = agentLoginReading(limits)
+    if (reading) {
+      updatedAt.set(id, limits.updatedAt)
+      readings.set(id, reading)
+    }
+  }
   const inactive =
     provider === 'claude' ? state.inactiveClaudeAccounts : state.inactiveCodexAccounts
   for (const entry of inactive) {
-    const reading = agentLoginReading(entry.rateLimits)
-    if (reading) {
-      readings.set(entry.accountId, reading)
+    if (entry.rateLimits) {
+      record(entry.accountId, entry.rateLimits)
     }
   }
   const current = state[provider]
-  const active = current && current.updatedAt >= switchedAt ? agentLoginReading(current) : null
-  if (activeLoginId && active) {
-    readings.set(activeLoginId, active)
+  const owner = current?.usageMetadata?.readingAccount
+  if (current && owner?.runtime === 'host') {
+    record(owner.accountId, current)
   }
   return readings
 }

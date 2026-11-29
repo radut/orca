@@ -202,6 +202,7 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
               fetchCodexRateLimits({
                 codexHomePath,
                 readingAccount: codexHome.readingAccount,
+                backendUsageOnly: codexHome.backendUsageOnly,
                 networkProxySettings: this.networkProxySettingsResolver?.(),
                 signal
               })

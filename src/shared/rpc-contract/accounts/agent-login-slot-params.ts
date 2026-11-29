@@ -6,7 +6,11 @@ const agentName = () => z.string().trim().min(1).max(64)
 export const AgentLoginSlotParams = lazyZodSchema(() => z.object({ agent: agentName() }))
 
 export const AgentLoginSwitchParams = lazyZodSchema(() =>
-  z.object({ agent: agentName(), loginId: z.string().min(1).max(128) })
+  z.object({
+    agent: agentName(),
+    loginId: z.string().min(1).max(128),
+    forUsageLimit: z.literal(true).optional()
+  })
 )
 
 export const AgentLoginAutoSwitchParams = lazyZodSchema(() =>

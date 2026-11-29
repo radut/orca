@@ -2,6 +2,7 @@
 import { watch, type FSWatcher } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { CLAUDE_INJECTED_CONFIG_DIR_ENV } from '../../shared/agent-accounts/claude/claude-profile-routing'
 import type { Store } from '../persistence/loading-store/store'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
 import type { ClaudeRuntimeAuthService } from '../claude-accounts/runtime-auth-service'
@@ -24,6 +25,7 @@ let autoSwitch: AgentLoginAutoSwitch | null = null
 let notify: ((notice: AgentLoginNotice) => void) | null = null
 const switchListeners = new Set<() => void>()
 const changeListeners = new Set<() => void>()
+const linkedUsageAgents: readonly ('claude' | 'codex')[] = ['claude', 'codex']
 let slotRevision = 0
 
 export function getAgentLoginSlotRevision(): number {
@@ -75,13 +77,9 @@ async function accountsFor(
 
 function afterSwitch(wiring: AgentLoginSlotWiring): AgentLoginSlotDeps['afterSwitch'] {
   return async ({ agent }) => {
-    if (agent === 'claude') {
-      wiring.rateLimits.requestUsageReading('claude')
-    }
     if (agent === 'codex') {
       // Codex keeps a launch copy of the default login; refresh it, then idle chats restart on it.
       wiring.codexRuntimeHome.syncForCurrentSelection()
-      wiring.rateLimits.requestUsageReading('codex')
       const { releaseIdleChatsOnOtherAccount } =
         await import('../native-chat/agent-session-wire/host/structured-agent-session-account-switch')
       await releaseIdleChatsOnOtherAccount(getStructuredAgentSessionHost(), 'codex', () => true)
@@ -89,7 +87,6 @@ function afterSwitch(wiring: AgentLoginSlotWiring): AgentLoginSlotDeps['afterSwi
     for (const listener of switchListeners) {
       listener()
     }
-    return undefined
   }
 }
 
@@ -148,7 +145,11 @@ export function installAgentLoginSlots(wiring: AgentLoginSlotWiring): AgentLogin
   const userData = getAppEnvironment().getPath('userData')
   service = new AgentLoginSlotService({
     root: join(userData, 'agent-logins'),
-    env: () => process.env,
+    env: () => ({
+      ...process.env,
+      CLAUDE_CONFIG_DIR: wiring.claudeRuntimeAuth.router.userConfigDir(),
+      [CLAUDE_INJECTED_CONFIG_DIR_ENV]: undefined
+    }),
     platform: process.platform,
     accounts: (agent) => accountsFor(wiring, agent),
     selectedAccountId: (agent) => {
@@ -192,8 +193,17 @@ export function installAgentLoginSlots(wiring: AgentLoginSlotWiring): AgentLogin
   }
   wiring.rateLimits.onStateChange(() => void check.check())
   let wasAutoSwitching = isAutoSwitching(created)
+  const usageSelection = new Map<string, string | null>()
   created.onChange(() => {
     slotRevision++
+    for (const agent of linkedUsageAgents) {
+      const record = created.current().agents[agent]
+      const next = record?.adopted ? (record.activeLoginId ?? '') : null
+      if (next !== (usageSelection.get(agent) ?? null)) {
+        usageSelection.set(agent, next)
+        wiring.rateLimits.refreshAfterLinkedAccountChange(agent)
+      }
+    }
     for (const listener of changeListeners) {
       listener()
     }

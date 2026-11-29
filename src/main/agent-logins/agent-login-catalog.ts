@@ -47,7 +47,7 @@ export async function agentLoginEntries(args: {
   const { record, readings, now } = args
   const exhausted = (id: string, stored: number | null | undefined) => {
     const reading = readings.get(id)
-    const until = reading ? reading.exhaustedUntil : stored
+    const until = reading && 'exhaustedUntil' in reading ? reading.exhaustedUntil : stored
     return isAgentLoginExhausted(until, now) ? { exhaustedUntil: until ?? null } : {}
   }
   const stored: AgentLoginEntry[] = await Promise.all(
@@ -84,7 +84,8 @@ export async function agentLoginEntries(args: {
 /** The next login with usage after `fromId`, in list order, wrapping around. */
 export function nextAgentLoginWithUsage(
   logins: readonly AgentLoginEntry[],
-  fromId: string | null
+  fromId: string | null,
+  now = Date.now()
 ): AgentLoginEntry | null {
   const start = Math.max(
     0,
@@ -92,7 +93,15 @@ export function nextAgentLoginWithUsage(
   )
   for (let step = 1; step <= logins.length; step++) {
     const login = logins.at((start + step) % logins.length)
-    if (login && login.id !== fromId && login.signedIn && !('exhaustedUntil' in login)) {
+    if (
+      login &&
+      login.id !== fromId &&
+      login.signedIn &&
+      login.usage.some(
+        (window) => window.usedPercent < 100 || (window.resetsAt !== null && window.resetsAt <= now)
+      ) &&
+      !('exhaustedUntil' in login)
+    ) {
       return login
     }
   }

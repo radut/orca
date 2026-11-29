@@ -264,7 +264,7 @@ export class ClaudeProfileRouter {
   }
 
   launchEnv(): ClaudeEnvPatch {
-    const home = this.routedHome()
+    const home = usesLinkedLogin('claude') ? this.systemDefaultHome() : this.routedHome()
     return {
       [CLAUDE_PROFILE_POINTER_ENV]: this.pointerPath,
       // Preserve the user's inherited CLAUDE_CONFIG_DIR for System default.

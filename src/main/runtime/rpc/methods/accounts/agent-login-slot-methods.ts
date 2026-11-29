@@ -60,8 +60,10 @@ export const AGENT_LOGIN_SLOT_METHODS = [
     name: 'accounts.loginSlotsSwitch',
     permission: 'accounts-admin',
     params: AgentLoginSwitchParams,
-    handler: async ({ agent, loginId }) =>
-      afterChange((service) => service.switchTo(agent, loginId))
+    handler: async ({ agent, loginId, forUsageLimit }) =>
+      afterChange((service) =>
+        service.switchTo(agent, loginId, forUsageLimit ? 'usage-limit' : 'manual')
+      )
   }),
   defineMethod({
     name: 'accounts.loginSlotsAutoSwitch',

@@ -26,7 +26,7 @@ import {
 } from './agent-login-state-file'
 import { agentLoginReadings, type AgentLoginReading } from './agent-login-usage'
 
-export type AgentLoginSwitchReason = 'manual' | 'auto' | 'convert'
+export type AgentLoginSwitchReason = 'manual' | 'auto' | 'convert' | 'usage-limit'
 
 export type AgentLoginSlotDeps = {
   root: string
@@ -53,6 +53,7 @@ export class AgentLoginSlotService {
   private readonly listeners = new Set<() => void>()
   readonly statePath: string
   private cached: AgentLoginStateFile = { version: 1, agents: {}, custom: [] }
+  private saveRevision = 0
 
   constructor(readonly deps: AgentLoginSlotDeps) {
     this.statePath = join(deps.root, 'state.json')
@@ -65,7 +66,11 @@ export class AgentLoginSlotService {
 
   /** The record on disk, which another Orca process on this host may have changed. */
   async read(): Promise<AgentLoginStateFile> {
-    this.cached = await readAgentLoginState(this.statePath)
+    const revision = this.saveRevision
+    const state = await readAgentLoginState(this.statePath)
+    if (revision === this.saveRevision) {
+      this.cached = state
+    }
     return this.cached
   }
 
@@ -80,6 +85,7 @@ export class AgentLoginSlotService {
 
   async save(state: AgentLoginStateFile): Promise<void> {
     await writeAgentLoginState(this.statePath, state)
+    this.saveRevision++
     this.cached = state
   }
 
@@ -106,9 +112,7 @@ export class AgentLoginSlotService {
     let readings = new Map<string, AgentLoginReading>()
     if (adapter.usage && options.usage) {
       const limits = await this.deps.rateLimits()
-      readings = limits
-        ? agentLoginReadings(limits, adapter.usage, record.activeLoginId, record.switchedAt)
-        : readings
+      readings = limits ? agentLoginReadings(limits, adapter.usage) : readings
     }
     return agentLoginEntries({
       root: this.deps.root,
@@ -180,6 +184,9 @@ export class AgentLoginSlotService {
     if (!to) {
       throw new Error('That account is no longer on this host.')
     }
+    if ((reason === 'usage-limit' || reason === 'auto') && 'exhaustedUntil' in to) {
+      throw new Error('That account is still out of usage.')
+    }
     const from = entries.find((login) => login.id === record.activeLoginId)
     const loginPath = adapter.loginPath(this.deps.env())
     await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
@@ -203,27 +210,29 @@ export class AgentLoginSlotService {
   }
 
   /** Save logins an agent wrote over its link and link the path again. */
-  async reconcileAll(): Promise<void> {
-    const state = await this.read()
-    for (const [agent, record] of Object.entries(state.agents)) {
-      if (!record.adopted) {
-        continue
-      }
-      try {
-        const adapter = this.adapter(agent, state)
-        const loginPath = adapter.loginPath(this.deps.env())
-        const active = (await this.entries(agent, state, { usage: false })).find(
-          (login) => login.id === record.activeLoginId
-        )
-        if (active && (await agentLoginLinkState(loginPath, active.loginFile)) === 'detached') {
-          await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, () =>
-            reconcileAgentLogin(loginPath, active.loginFile)
-          )
+  reconcileAll(): Promise<void> {
+    return this.mutate(async (state) => {
+      for (const [agent, record] of Object.entries(state.agents)) {
+        if (!record.adopted) {
+          continue
         }
-      } catch (error) {
-        console.warn(`[agent-logins] Could not relink ${agent}'s login:`, error)
+        try {
+          const adapter = this.adapter(agent, state)
+          const loginPath = adapter.loginPath(this.deps.env())
+          const active = (await this.entries(agent, state, { usage: false })).find(
+            (login) => login.id === record.activeLoginId
+          )
+          if (active && (await agentLoginLinkState(loginPath, active.loginFile)) === 'detached') {
+            await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, () =>
+              reconcileAgentLogin(loginPath, active.loginFile)
+            )
+          }
+        } catch (error) {
+          console.warn(`[agent-logins] Could not relink ${agent}'s login:`, error)
+        }
       }
-    }
+      return { result: undefined }
+    })
   }
 }
 

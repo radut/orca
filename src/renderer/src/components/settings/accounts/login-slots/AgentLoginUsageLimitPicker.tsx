@@ -28,7 +28,6 @@ export function AgentLoginUsageLimitPicker({
 }): React.JSX.Element {
   const t = useTranslate()
   const [busy, setBusy] = useState(false)
-  const current = slot.logins.find((login) => login.id === slot.activeLoginId)
   const label = t('agentLogins.picker.title', 'Use another account')
   return (
     <DropdownMenu>
@@ -40,7 +39,7 @@ export function AgentLoginUsageLimitPicker({
       <DropdownMenuContent align="end" className="max-w-72">
         <DropdownMenuLabel>
           {t('agentLogins.picker.heading', 'Usage ran out on {{account}}. Continue with:', {
-            account: current ? agentLoginLabel(current, t) : slot.name
+            account: slot.name
           })}
         </DropdownMenuLabel>
         {slot.logins.map((login) => {
@@ -48,12 +47,13 @@ export function AgentLoginUsageLimitPicker({
           return (
             <DropdownMenuItem
               key={login.id}
-              disabled={active || !login.signedIn}
+              disabled={active || !login.signedIn || 'exhaustedUntil' in login}
               onSelect={() => {
                 setBusy(true)
                 void changeAgentLoginSlots(target, 'loginSlotsSwitch', {
                   agent: slot.agent,
-                  loginId: login.id
+                  loginId: login.id,
+                  forUsageLimit: true
                 })
                   .then(onSwitched)
                   .catch((cause: unknown) =>

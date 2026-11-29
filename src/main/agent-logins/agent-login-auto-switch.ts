@@ -104,17 +104,17 @@ export class AgentLoginAutoSwitch {
   /** Returns when to look again: the earliest reset among used-up logins. */
   private async checkAgent(agent: string): Promise<number | null> {
     const now = this.now()
-    const entries = await this.service.entries(agent)
     const adapter = this.service.adapter(agent)
     return this.service.mutate(async (state) => {
       const record = state.agents[agent]
       if (!record?.adopted) {
         return { result: null }
       }
+      const entries = await this.service.entries(agent, state)
       let next = withRecord(state, agent, remember(record, entries, now))
       const active = entries.find((login) => login.id === record.activeLoginId)
       const exhausted = active && 'exhaustedUntil' in active
-      const candidate = nextAgentLoginWithUsage(entries, record.activeLoginId)
+      const candidate = nextAgentLoginWithUsage(entries, record.activeLoginId, now)
       if (exhausted && candidate && record.autoSwitch) {
         next = await this.service.switchNow(next, agent, candidate.id, 'auto')
         const login = this.label(candidate)
@@ -126,7 +126,10 @@ export class AgentLoginAutoSwitch {
         return { state: next, result: earliestAgentLoginReset(entries) }
       }
       const current = next.agents[agent] ?? record
-      if (exhausted && !candidate) {
+      if (
+        exhausted &&
+        entries.filter((login) => login.signedIn).every((login) => 'exhaustedUntil' in login)
+      ) {
         const until = earliestAgentLoginReset(entries)
         if (current.allExhaustedNotifiedAt === undefined) {
           this.deps.notify({
