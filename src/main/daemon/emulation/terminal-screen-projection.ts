@@ -1,5 +1,6 @@
 import {
   detectTerminalComposerDraft,
+  hasTerminalComposerPlaceholder,
   readTerminalComposerTypedText
 } from '../../../shared/terminal/input/terminal-composer-draft'
 import type { HeadlessEmulator } from './headless-emulator'
@@ -56,7 +57,12 @@ function projectedComposer(
   const context = emulator.getCursorLineContext(undefined, options)
   const region = detectTerminalComposerDraft(context)
   // Why region: typed text matching a stock placeholder has no blanked box, so it stays in `lines`.
-  const typed = region ? readTerminalComposerTypedText(context) : null
+  // A box scrolled past its first rows has no whole typed text but still shows the held brief's tail (#51750);
+  // only a dim suggestion right of the caret is left out.
+  const typed = region
+    ? (readTerminalComposerTypedText(context) ??
+      (hasTerminalComposerPlaceholder(context) ? null : region.text))
+    : null
   return { region, typed: typed || undefined }
 }
 
