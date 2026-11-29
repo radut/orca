@@ -42,7 +42,7 @@ async function slotView(
 export async function agentLoginSlotsView(
   service: AgentLoginSlotService
 ): Promise<AgentLoginSlotsState> {
-  const state = service.read()
+  const state = await service.read()
   const linked = await Promise.all(
     service.adapters(state).map((adapter) => slotView(service, adapter, state))
   )

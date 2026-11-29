@@ -1,7 +1,7 @@
 // Convert, convert back, and the person's edits to a converted agent's logins.
 import { randomUUID } from 'node:crypto'
 import { isAbsolute, join } from 'node:path'
-import { rmSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { AGENT_LOGIN_ORIGINAL_ID } from '../../shared/agent-logins/agent-login-slot-types'
 import { AGENT_LOGIN_ADAPTERS } from './agent-login-adapters'
 import { storedLoginFile } from './agent-login-catalog'
@@ -14,11 +14,7 @@ import {
   withAgentLoginLock
 } from './agent-login-link'
 import { withRecord, type AgentLoginSlotService } from './agent-login-slot-service'
-import {
-  emptyAgentLoginRecord,
-  writeAgentLoginState,
-  type AgentLoginRecord
-} from './agent-login-state-file'
+import { emptyAgentLoginRecord, type AgentLoginRecord } from './agent-login-state-file'
 
 /** The default file becomes a link to a copy of itself, so nothing logs out; a person already on a
  *  saved account stays on it, now through the link. */
@@ -37,7 +33,7 @@ export async function convertAgentLogins(
     }
     const loginPath = service.loginPath(agent, state)
     const original = storedLoginFile(service.deps.root, agent, AGENT_LOGIN_ORIGINAL_ID, loginPath)
-    if (agentLoginLinkState(loginPath, original) === 'foreign-link') {
+    if ((await agentLoginLinkState(loginPath, original)) === 'foreign-link') {
       throw new Error(`${loginPath} is already a link Orca didn't make; Orca leaves it alone.`)
     }
     const previous = state.agents[agent] ?? emptyAgentLoginRecord()
@@ -52,11 +48,11 @@ export async function convertAgentLogins(
       ]
     }
     let next = withRecord(state, agent, record)
-    await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, () => {
-      captureAgentLogin(loginPath, original)
-      pointAgentLoginAt(loginPath, original)
+    await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
+      await captureAgentLogin(loginPath, original)
+      await pointAgentLoginAt(loginPath, original)
     })
-    writeAgentLoginState(service.statePath, next)
+    await service.save(next)
     const selected = service.deps.selectedAccountId(agent)
     if (selected) {
       next = await service.switchNow(next, agent, selected, 'convert')
@@ -80,11 +76,11 @@ export function revertAgentLogins(service: AgentLoginSlotService, agent: string)
     const active = (await service.entries(agent, state, { usage: false })).find(
       (login) => login.id === record.activeLoginId
     )
-    await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, () => {
+    await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
       if (active) {
-        reconcileAgentLogin(loginPath, active.loginFile)
+        await reconcileAgentLogin(loginPath, active.loginFile)
       }
-      restoreAgentLoginFile(loginPath, active?.loginFile ?? null)
+      await restoreAgentLoginFile(loginPath, active?.loginFile ?? null)
     })
     return {
       state: withRecord(state, agent, { ...record, adopted: false, autoSwitch: false }),
@@ -93,21 +89,19 @@ export function revertAgentLogins(service: AgentLoginSlotService, agent: string)
   })
 }
 
-function adoptedRecord(service: AgentLoginSlotService, agent: string): AgentLoginRecord {
-  const record = service.read().agents[agent]
-  if (!record?.adopted) {
+async function assertAdopted(service: AgentLoginSlotService, agent: string): Promise<void> {
+  if (!(await service.isAdopted(agent))) {
     throw new Error('Convert this agent first.')
   }
-  return record
 }
 
 /** A new empty login, selected so the agent's own sign-in fills it. */
-export function addAgentLogin(
+export async function addAgentLogin(
   service: AgentLoginSlotService,
   agent: string,
   label: string
 ): Promise<string> {
-  adoptedRecord(service, agent)
+  await assertAdopted(service, agent)
   return service.mutate(async (state) => {
     const record = state.agents[agent] ?? emptyAgentLoginRecord()
     const id = randomUUID()
@@ -119,12 +113,12 @@ export function addAgentLogin(
   })
 }
 
-export function removeAgentLogin(
+export async function removeAgentLogin(
   service: AgentLoginSlotService,
   agent: string,
   loginId: string
 ): Promise<void> {
-  adoptedRecord(service, agent)
+  await assertAdopted(service, agent)
   return service.mutate(async (state) => {
     const record = state.agents[agent] ?? emptyAgentLoginRecord()
     if (record.activeLoginId === loginId) {
@@ -133,7 +127,7 @@ export function removeAgentLogin(
     if (!record.logins.some((login) => login.id === loginId)) {
       throw new Error('Saved accounts are removed from their own account list.')
     }
-    rmSync(join(service.deps.root, agent, loginId), { recursive: true, force: true })
+    await rm(join(service.deps.root, agent, loginId), { recursive: true, force: true })
     return {
       state: withRecord(state, agent, {
         ...record,
@@ -144,12 +138,12 @@ export function removeAgentLogin(
   })
 }
 
-export function setAgentLoginAutoSwitch(
+export async function setAgentLoginAutoSwitch(
   service: AgentLoginSlotService,
   agent: string,
   enabled: boolean
 ): Promise<void> {
-  adoptedRecord(service, agent)
+  await assertAdopted(service, agent)
   return service.mutate(async (state) => ({
     state: withRecord(state, agent, {
       ...(state.agents[agent] ?? emptyAgentLoginRecord()),

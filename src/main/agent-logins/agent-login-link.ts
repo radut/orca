@@ -1,25 +1,24 @@
 // The default login file as a link to one login's copy. Agents save their login by writing a temp
 // file and renaming it over the path, which replaces the link with a plain file: `reconcile` moves
 // that file's contents back into the selected copy and links the path again.
+import type { Stats } from 'node:fs'
 import {
-  copyFileSync,
-  existsSync,
-  linkSync,
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  readlinkSync,
-  renameSync,
-  rmdirSync,
-  rmSync,
-  statSync,
-  symlinkSync,
-  utimesSync,
-  type Stats
-} from 'node:fs'
+  copyFile,
+  link,
+  lstat,
+  mkdir,
+  readFile,
+  readlink,
+  rename,
+  rm,
+  rmdir,
+  stat,
+  symlink,
+  utimes
+} from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, join, resolve } from 'node:path'
-import { writeFileAtomically } from '../filesystem/atomic-file-publication'
+import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 
 export type AgentLoginLinkState =
   /** The path resolves to the login's copy. */
@@ -30,113 +29,113 @@ export type AgentLoginLinkState =
   | 'foreign-link'
   | 'missing'
 
-function lstatOrNull(path: string): Stats | null {
-  try {
-    return lstatSync(path)
-  } catch {
-    return null
-  }
-}
-
-function statOrNull(path: string): Stats | null {
-  try {
-    return statSync(path)
-  } catch {
-    return null
-  }
-}
+const lstatOrNull = (path: string): Promise<Stats | null> => lstat(path).catch(() => null)
+const statOrNull = (path: string): Promise<Stats | null> => stat(path).catch(() => null)
 
 function isSameFile(a: Stats, b: Stats): boolean {
   return a.ino === b.ino && a.dev === b.dev
 }
 
-export function agentLoginLinkState(path: string, loginFile: string): AgentLoginLinkState {
-  const entry = lstatOrNull(path)
+export async function agentLoginLinkState(
+  path: string,
+  loginFile: string
+): Promise<AgentLoginLinkState> {
+  const entry = await lstatOrNull(path)
   if (!entry) {
     return 'missing'
   }
   if (entry.isSymbolicLink()) {
-    return resolve(dirname(path), readlinkSync(path)) === resolve(loginFile)
+    return resolve(dirname(path), await readlink(path)) === resolve(loginFile)
       ? 'linked'
       : 'foreign-link'
   }
-  const target = statOrNull(loginFile)
+  const target = await statOrNull(loginFile)
   // Windows without symlink rights links by hard link: the same file is still linked.
   return target && isSameFile(entry, target) ? 'linked' : 'detached'
+}
+
+async function saveLoginCopy(loginFile: string, contents: Uint8Array): Promise<void> {
+  await mkdir(dirname(loginFile), { recursive: true, mode: 0o700 })
+  await writeFileDurable(durableWriteTempPath(loginFile), loginFile, contents, 0o600)
 }
 
 /** Atomically point `path` at `loginFile`: a temp link renamed over the path, so a reader sees the
  *  old login or the new one, never neither. Windows without symlink rights falls back to a hard
  *  link, which needs the copy to exist. */
-export function pointAgentLoginAt(path: string, loginFile: string): 'symlink' | 'hardlink' {
-  mkdirSync(dirname(path), { recursive: true })
-  mkdirSync(dirname(loginFile), { recursive: true, mode: 0o700 })
+export async function pointAgentLoginAt(
+  path: string,
+  loginFile: string
+): Promise<'symlink' | 'hardlink'> {
+  await mkdir(dirname(path), { recursive: true })
+  await mkdir(dirname(loginFile), { recursive: true, mode: 0o700 })
   const temp = join(dirname(path), `.${basename(path)}.orca-link-${process.pid}-${randomUUID()}`)
   let kind: 'symlink' | 'hardlink' = 'symlink'
   try {
     try {
-      symlinkSync(loginFile, temp, 'file')
+      await symlink(loginFile, temp, 'file')
     } catch (error) {
-      if (process.platform !== 'win32' || !existsSync(loginFile)) {
+      if (process.platform !== 'win32' || !(await statOrNull(loginFile))) {
         throw error
       }
-      linkSync(loginFile, temp)
+      await link(loginFile, temp)
       kind = 'hardlink'
     }
-    renameSync(temp, path)
+    await rename(temp, path)
   } finally {
-    rmSync(temp, { force: true })
+    await rm(temp, { force: true })
   }
   // A new modification time is how a running agent notices its login file changed.
-  if (existsSync(loginFile)) {
+  if (await statOrNull(loginFile)) {
     const now = new Date()
-    utimesSync(loginFile, now, now)
+    await utimes(loginFile, now, now)
   }
   return kind
 }
 
 /** Save a plain file the agent wrote at `path` into `loginFile`, then link the path again. On
  *  Windows hard links a newer copy means the copy's own rename broke the link, so it wins. */
-export function reconcileAgentLogin(path: string, loginFile: string): AgentLoginLinkState {
-  const state = agentLoginLinkState(path, loginFile)
+export async function reconcileAgentLogin(
+  path: string,
+  loginFile: string
+): Promise<AgentLoginLinkState> {
+  const state = await agentLoginLinkState(path, loginFile)
   if (state !== 'detached') {
     return state
   }
-  const saved = statOrNull(path)
-  const copy = statOrNull(loginFile)
+  const saved = await statOrNull(path)
+  const copy = await statOrNull(loginFile)
   const copyWins = process.platform === 'win32' && copy && saved && copy.mtimeMs > saved.mtimeMs
   if (saved && !copyWins) {
-    mkdirSync(dirname(loginFile), { recursive: true, mode: 0o700 })
-    writeFileAtomically(loginFile, readFileSync(path), { mode: 0o600 })
+    await saveLoginCopy(loginFile, await readFile(path))
   }
-  pointAgentLoginAt(path, loginFile)
+  await pointAgentLoginAt(path, loginFile)
   return 'linked'
 }
 
 /** Copy an existing default file into a login's copy, keeping the original untouched. */
-export function captureAgentLogin(path: string, loginFile: string): boolean {
-  const entry = lstatOrNull(path)
+export async function captureAgentLogin(path: string, loginFile: string): Promise<boolean> {
+  const entry = await lstatOrNull(path)
   if (!entry?.isFile()) {
     return false
   }
-  mkdirSync(dirname(loginFile), { recursive: true, mode: 0o700 })
-  copyFileSync(path, `${loginFile}.orca-capture`)
-  renameSync(`${loginFile}.orca-capture`, loginFile)
+  await mkdir(dirname(loginFile), { recursive: true, mode: 0o700 })
+  await copyFile(path, `${loginFile}.orca-capture`)
+  await rename(`${loginFile}.orca-capture`, loginFile)
   return true
 }
 
 /** Replace the link with a plain copy of the selected login: the agent's own file again. */
-export function restoreAgentLoginFile(path: string, loginFile: string | null): void {
-  const entry = lstatOrNull(path)
+export async function restoreAgentLoginFile(path: string, loginFile: string | null): Promise<void> {
+  const entry = await lstatOrNull(path)
   if (entry && !entry.isSymbolicLink() && !entry.isFile()) {
     throw new Error(`${path} is not a file`)
   }
-  if (loginFile && existsSync(loginFile)) {
-    writeFileAtomically(path, readFileSync(loginFile), { mode: 0o600 })
+  if (loginFile && (await statOrNull(loginFile))) {
+    await writeFileDurable(durableWriteTempPath(path), path, await readFile(loginFile), 0o600)
     return
   }
   if (entry?.isSymbolicLink()) {
-    rmSync(path, { force: true })
+    await rm(path, { force: true })
   }
 }
 
@@ -151,16 +150,16 @@ export async function withAgentLoginLock<T>(
   if (!lockDir) {
     return run()
   }
-  mkdirSync(dirname(lockDir), { recursive: true })
+  await mkdir(dirname(lockDir), { recursive: true })
   const deadline = Date.now() + 3_000
   for (;;) {
     try {
-      mkdirSync(lockDir)
+      await mkdir(lockDir)
       break
     } catch (error) {
-      const held = statOrNull(lockDir)
+      const held = await statOrNull(lockDir)
       if (held && Date.now() - held.mtimeMs > LOCK_STALE_MS) {
-        rmSync(lockDir, { recursive: true, force: true })
+        await rm(lockDir, { recursive: true, force: true })
         continue
       }
       if (Date.now() > deadline) {
@@ -172,10 +171,8 @@ export async function withAgentLoginLock<T>(
   try {
     return await run()
   } finally {
-    try {
-      rmdirSync(lockDir)
-    } catch {
+    await rmdir(lockDir).catch(() => {
       // Already released as stale by its owner.
-    }
+    })
   }
 }

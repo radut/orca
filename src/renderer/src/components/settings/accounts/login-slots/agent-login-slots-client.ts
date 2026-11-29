@@ -1,6 +1,7 @@
 // One host's agent login links, shared by every view of them so a change shows everywhere at once.
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { AgentLoginSlotsState } from '../../../../../../shared/agent-logins/agent-login-slot-types'
 
@@ -79,8 +80,11 @@ export function useAgentLoginSlots(
       return
     }
     // Usage moves on its own; keep the meters and the selected login current while shown.
-    const timer = setInterval(() => void refreshAgentLoginSlots(requestTarget), 30_000)
-    return () => clearInterval(timer)
+    return installWindowVisibilityInterval({
+      run: () => void refreshAgentLoginSlots(requestTarget),
+      intervalMs: 30_000,
+      slowWhileUnfocused: true
+    })
   }, [environmentId, enabled, poll])
   return entry
 }

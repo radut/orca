@@ -32,7 +32,7 @@ export type AgentLoginSlotDeps = {
   root: string
   env: () => NodeJS.ProcessEnv
   platform: NodeJS.Platform
-  accounts: (agent: string) => AgentLoginAccount[]
+  accounts: (agent: string) => Promise<AgentLoginAccount[]>
   /** The saved account new launches use now; Convert keeps the person on it. */
   selectedAccountId: (agent: string) => string | null
   /** Route new launches through the default path (no per-account home) once converted. */
@@ -52,6 +52,7 @@ export class AgentLoginSlotService {
   private queue: Promise<unknown> = Promise.resolve()
   private readonly listeners = new Set<() => void>()
   readonly statePath: string
+  private cached: AgentLoginStateFile = { version: 1, agents: {}, custom: [] }
 
   constructor(readonly deps: AgentLoginSlotDeps) {
     this.statePath = join(deps.root, 'state.json')
@@ -62,19 +63,31 @@ export class AgentLoginSlotService {
     return () => this.listeners.delete(listener)
   }
 
-  read(): AgentLoginStateFile {
-    return readAgentLoginState(this.statePath)
+  /** The record on disk, which another Orca process on this host may have changed. */
+  async read(): Promise<AgentLoginStateFile> {
+    this.cached = await readAgentLoginState(this.statePath)
+    return this.cached
   }
 
-  isAdopted(agent: string): boolean {
-    return this.read().agents[agent]?.adopted === true
+  /** The record as last read or written here, for callers that can't wait. */
+  current(): AgentLoginStateFile {
+    return this.cached
   }
 
-  adapters(state = this.read()): AgentLoginAdapter[] {
+  async isAdopted(agent: string): Promise<boolean> {
+    return (await this.read()).agents[agent]?.adopted === true
+  }
+
+  async save(state: AgentLoginStateFile): Promise<void> {
+    await writeAgentLoginState(this.statePath, state)
+    this.cached = state
+  }
+
+  adapters(state = this.cached): AgentLoginAdapter[] {
     return [...AGENT_LOGIN_ADAPTERS, ...state.custom.map(customAgentLoginAdapter)]
   }
 
-  adapter(agent: string, state = this.read()): AgentLoginAdapter {
+  adapter(agent: string, state = this.cached): AgentLoginAdapter {
     const adapter = this.adapters(state).find((candidate) => candidate.agent === agent)
     if (!adapter) {
       throw new Error(`Orca can't switch logins for ${agent}.`)
@@ -84,9 +97,10 @@ export class AgentLoginSlotService {
 
   async entries(
     agent: string,
-    state = this.read(),
+    known?: AgentLoginStateFile,
     options: { usage: boolean } = { usage: true }
   ): Promise<AgentLoginEntry[]> {
+    const state = known ?? (await this.read())
     const adapter = this.adapter(agent, state)
     const record = state.agents[agent] ?? emptyAgentLoginRecord()
     let readings = new Map<string, AgentLoginReading>()
@@ -101,7 +115,7 @@ export class AgentLoginSlotService {
       agent,
       loginPath: adapter.loginPath(this.deps.env()),
       record,
-      accounts: this.deps.accounts(agent),
+      accounts: await this.deps.accounts(agent),
       readings,
       now: Date.now()
     })
@@ -115,12 +129,12 @@ export class AgentLoginSlotService {
     let changed = false
     const next = this.queue.then(() =>
       withAgentLoginLock(join(this.deps.root, '.state.lock'), async () => {
-        const before = this.read()
+        const before = await this.read()
         const outcome = await run(before)
-        const after = outcome.state ?? this.read()
         if (outcome.state) {
-          writeAgentLoginState(this.statePath, outcome.state)
+          await this.save(outcome.state)
         }
+        const after = outcome.state ?? (await this.read())
         changed = JSON.stringify(after) !== JSON.stringify(before)
         return outcome.result
       })
@@ -148,7 +162,7 @@ export class AgentLoginSlotService {
     })
   }
 
-  loginPath(agent: string, state = this.read()): string {
+  loginPath(agent: string, state = this.cached): string {
     return this.adapter(agent, state).loginPath(this.deps.env())
   }
 
@@ -168,11 +182,11 @@ export class AgentLoginSlotService {
     }
     const from = entries.find((login) => login.id === record.activeLoginId)
     const loginPath = adapter.loginPath(this.deps.env())
-    await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, () => {
+    await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
       if (from) {
-        reconcileAgentLogin(loginPath, from.loginFile)
+        await reconcileAgentLogin(loginPath, from.loginFile)
       }
-      pointAgentLoginAt(loginPath, to.loginFile)
+      await pointAgentLoginAt(loginPath, to.loginFile)
     })
     const fromIdentity = await this.deps.afterSwitch({ agent, adapter, from, to, reason })
     const logins = record.logins.map((login) =>
@@ -184,13 +198,13 @@ export class AgentLoginSlotService {
       switchedAt: Date.now(),
       logins
     })
-    writeAgentLoginState(this.statePath, next)
+    await this.save(next)
     return next
   }
 
   /** Save logins an agent wrote over its link and link the path again. */
   async reconcileAll(): Promise<void> {
-    const state = this.read()
+    const state = await this.read()
     for (const [agent, record] of Object.entries(state.agents)) {
       if (!record.adopted) {
         continue
@@ -201,7 +215,7 @@ export class AgentLoginSlotService {
         const active = (await this.entries(agent, state, { usage: false })).find(
           (login) => login.id === record.activeLoginId
         )
-        if (active && agentLoginLinkState(loginPath, active.loginFile) === 'detached') {
+        if (active && (await agentLoginLinkState(loginPath, active.loginFile)) === 'detached') {
           await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, () =>
             reconcileAgentLogin(loginPath, active.loginFile)
           )

@@ -84,7 +84,7 @@ export class AgentLoginAutoSwitch {
 
   private async run(): Promise<void> {
     let wakeAt: number | null = null
-    for (const [agent, record] of Object.entries(this.service.read().agents)) {
+    for (const [agent, record] of Object.entries((await this.service.read()).agents)) {
       if (!record.adopted || !this.service.adapter(agent).usage) {
         continue
       }

@@ -1,5 +1,6 @@
 // The process's login switching service, wired to Orca's accounts, usage readings and chats.
-import { join } from 'node:path'
+import { watch, type FSWatcher } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import type { Store } from '../persistence/loading-store/store'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
@@ -7,13 +8,11 @@ import type { ClaudeRuntimeAuthService } from '../claude-accounts/runtime-auth-s
 import type { ClaudeAccountService } from '../claude-accounts/service'
 import type { CodexAccountService } from '../codex-accounts/service'
 import type { CodexRuntimeHomeService } from '../codex-accounts/runtime-home-service'
-import { claudeStateFile } from '../claude-accounts/sign-in/claude-account-folder'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 import { AgentLoginSlotService, type AgentLoginSlotDeps } from './agent-login-slot-service'
 import { AgentLoginAutoSwitch, type AgentLoginNotice } from './agent-login-auto-switch'
 import type { AgentLoginAccount } from './agent-login-catalog'
-import { readClaudeIdentity, writeClaudeIdentity } from './agent-login-claude-identity'
 import { installAgentLoginSelectionRoute } from './agent-login-selection-route'
 import { normalizeClaudeRuntimeSelection } from '../claude-accounts/selection/runtime-selection'
 import { normalizeCodexRuntimeSelection } from '../codex-accounts/account-management/runtime-selection'
@@ -32,7 +31,10 @@ export type AgentLoginSlotWiring = {
   codexRuntimeHome: CodexRuntimeHomeService
 }
 
-function accountsFor(wiring: AgentLoginSlotWiring, agent: string): AgentLoginAccount[] {
+async function accountsFor(
+  wiring: AgentLoginSlotWiring,
+  agent: string
+): Promise<AgentLoginAccount[]> {
   const settings = wiring.store.getSettings()
   const names = settings.managedAccountDisplayNames ?? {}
   if (agent === 'claude') {
@@ -40,12 +42,10 @@ function accountsFor(wiring: AgentLoginSlotWiring, agent: string): AgentLoginAcc
     return settings.claudeManagedAccounts
       .filter((account) => (account.managedAuthRuntime ?? 'host') === 'host')
       .map((account) => {
-        const home = router.accountHome(account.id)
         return {
           id: account.id,
           label: names.claude?.[account.id] || account.email,
-          loginFile: join(home, '.credentials.json'),
-          identityFile: claudeStateFile(home, router.userHome)
+          loginFile: join(router.accountHome(account.id), '.credentials.json')
         }
       })
   }
@@ -62,14 +62,8 @@ function accountsFor(wiring: AgentLoginSlotWiring, agent: string): AgentLoginAcc
 }
 
 function afterSwitch(wiring: AgentLoginSlotWiring): AgentLoginSlotDeps['afterSwitch'] {
-  return async ({ agent, from, to }) => {
-    let fromIdentity: Record<string, unknown> | undefined
+  return async ({ agent }) => {
     if (agent === 'claude') {
-      const stateFile = claudeStateFile(wiring.claudeRuntimeAuth.router.userConfigDir())
-      fromIdentity = from?.source === 'account' ? undefined : readClaudeIdentity(stateFile)
-      const identity =
-        to.identity ?? (to.identityFile ? readClaudeIdentity(to.identityFile) : undefined)
-      await writeClaudeIdentity(stateFile, identity)
       wiring.rateLimits.requestUsageReading('claude')
     }
     if (agent === 'codex') {
@@ -83,12 +77,56 @@ function afterSwitch(wiring: AgentLoginSlotWiring): AgentLoginSlotDeps['afterSwi
     for (const listener of switchListeners) {
       listener()
     }
-    return fromIdentity
+    return undefined
   }
 }
 
 function isAutoSwitching(slots: AgentLoginSlotService): boolean {
-  return Object.values(slots.read().agents).some((record) => record.adopted && record.autoSwitch)
+  return Object.values(slots.current().agents).some((record) => record.adopted && record.autoSwitch)
+}
+
+/** Agents save a refreshed login by renaming over the link: watch each converted agent's login
+ *  folder and relink when its file changes, instead of polling. */
+function watchLoginFiles(slots: AgentLoginSlotService): () => void {
+  const watchers = new Map<string, FSWatcher>()
+  let pending: ReturnType<typeof setTimeout> | undefined
+  const relink = (): void => {
+    clearTimeout(pending)
+    pending = setTimeout(() => void slots.reconcileAll(), 250)
+  }
+  const sync = (): void => {
+    const wanted = new Map<string, string>()
+    for (const [agent, record] of Object.entries(slots.current().agents)) {
+      if (record.adopted) {
+        const path = slots.loginPath(agent)
+        wanted.set(dirname(path), basename(path))
+      }
+    }
+    for (const [dir, watcher] of watchers) {
+      if (!wanted.has(dir)) {
+        watcher.close()
+        watchers.delete(dir)
+      }
+    }
+    for (const [dir, name] of wanted) {
+      if (watchers.has(dir)) {
+        continue
+      }
+      try {
+        const watcher = watch(dir, (_event, file) => {
+          if (!file || file.toString() === name) {
+            relink()
+          }
+        })
+        watcher.on('error', () => watchers.delete(dir))
+        watchers.set(dir, watcher)
+      } catch (error) {
+        console.warn('[agent-logins] Could not watch a login folder:', error)
+      }
+    }
+  }
+  sync()
+  return sync
 }
 
 export function installAgentLoginSlots(wiring: AgentLoginSlotWiring): AgentLoginSlotService {
@@ -125,6 +163,7 @@ export function installAgentLoginSlots(wiring: AgentLoginSlotWiring): AgentLogin
       getRuntimeDesktopSurface().translateNotification?.bind(getRuntimeDesktopSurface())
   })
   const check = autoSwitch
+  const syncWatchers = watchLoginFiles(created)
   let stopViewer: (() => void) | null = null
   const keepUsageFresh = (): void => {
     const watching = isAutoSwitching(created)
@@ -149,30 +188,25 @@ export function installAgentLoginSlots(wiring: AgentLoginSlotWiring): AgentLogin
     }
     wasAutoSwitching = autoSwitching
     keepUsageFresh()
-    installAgentLoginSelectionRoute(async (agent, accountId) => {
-      if (!created.isAdopted(agent)) {
-        return false
-      }
-      if (accountId) {
-        await created.switchTo(agent, accountId)
-      }
-      return true
-    })
+    syncWatchers()
     void check.check()
   })
   keepUsageFresh()
   installAgentLoginSelectionRoute(async (agent, accountId) => {
     // System default saves normally: it is the link itself.
-    if (!accountId || !created.isAdopted(agent)) {
+    if (!accountId || !(await created.isAdopted(agent))) {
       return false
     }
     await created.switchTo(agent, accountId)
     return true
   })
-  // Agents save a refreshed login over the link; put it back where the selected login lives.
-  const relink = setInterval(() => void created.reconcileAll(), 15_000)
-  relink.unref?.()
-  void created.reconcileAll()
+  // Read the record once, then relink and watch what it converted.
+  void created.reconcileAll().then(() => {
+    wasAutoSwitching = isAutoSwitching(created)
+    keepUsageFresh()
+    syncWatchers()
+    void check.check()
+  })
   return created
 }
 
@@ -187,7 +221,7 @@ export function bindAgentLoginNotices(send: (notice: AgentLoginNotice) => void):
 
 /** Moves whenever a converted agent's link moves, so usage-limit holds attribute again. */
 export function agentLoginWitness(provider: string): string {
-  const record = service?.read().agents[provider]
+  const record = service?.current().agents[provider]
   return record?.adopted ? `:login:${record.activeLoginId ?? ''}:${record.switchedAt ?? 0}` : ''
 }
 

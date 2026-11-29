@@ -1,6 +1,6 @@
 // Every login an agent can switch to: its stored logins (the original file, ones added here) and,
 // for Claude and Codex, Orca's saved accounts, whose own login file is the link target.
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import {
   AGENT_LOGIN_ORIGINAL_ID,
@@ -33,7 +33,13 @@ export function storedLoginFile(
   return join(root, agent, loginId, basename(loginPath))
 }
 
-export function agentLoginEntries(args: {
+const fileExists = (path: string): Promise<boolean> =>
+  access(path).then(
+    () => true,
+    () => false
+  )
+
+export async function agentLoginEntries(args: {
   root: string
   agent: string
   loginPath: string
@@ -41,36 +47,40 @@ export function agentLoginEntries(args: {
   accounts: readonly AgentLoginAccount[]
   readings: ReadonlyMap<string, AgentLoginReading>
   now: number
-}): AgentLoginEntry[] {
+}): Promise<AgentLoginEntry[]> {
   const { record, readings, now } = args
   const exhausted = (id: string, stored: number | null | undefined) => {
     const reading = readings.get(id)
     const until = reading ? reading.exhaustedUntil : stored
     return isAgentLoginExhausted(until, now) ? { exhaustedUntil: until ?? null } : {}
   }
-  const stored: AgentLoginEntry[] = record.logins.map((login) => {
-    const loginFile = storedLoginFile(args.root, args.agent, login.id, args.loginPath)
-    return {
-      id: login.id,
-      label: login.label,
-      source: login.source,
-      signedIn: existsSync(loginFile),
-      usage: readings.get(login.id)?.windows ?? [],
-      ...exhausted(login.id, login.exhaustedUntil),
-      loginFile,
-      ...(login.identity ? { identity: login.identity } : {})
-    }
-  })
-  const accounts: AgentLoginEntry[] = args.accounts.map((account) => ({
-    id: account.id,
-    label: account.label,
-    source: 'account',
-    signedIn: existsSync(account.loginFile),
-    usage: readings.get(account.id)?.windows ?? [],
-    ...exhausted(account.id, record.accountExhaustedUntil[account.id]),
-    loginFile: account.loginFile,
-    ...(account.identityFile ? { identityFile: account.identityFile } : {})
-  }))
+  const stored: AgentLoginEntry[] = await Promise.all(
+    record.logins.map(async (login) => {
+      const loginFile = storedLoginFile(args.root, args.agent, login.id, args.loginPath)
+      return {
+        id: login.id,
+        label: login.label,
+        source: login.source,
+        signedIn: await fileExists(loginFile),
+        usage: readings.get(login.id)?.windows ?? [],
+        ...exhausted(login.id, login.exhaustedUntil),
+        loginFile,
+        ...(login.identity ? { identity: login.identity } : {})
+      }
+    })
+  )
+  const accounts: AgentLoginEntry[] = await Promise.all(
+    args.accounts.map(async (account): Promise<AgentLoginEntry> => ({
+      id: account.id,
+      label: account.label,
+      source: 'account',
+      signedIn: await fileExists(account.loginFile),
+      usage: readings.get(account.id)?.windows ?? [],
+      ...exhausted(account.id, record.accountExhaustedUntil[account.id]),
+      loginFile: account.loginFile,
+      ...(account.identityFile ? { identityFile: account.identityFile } : {})
+    }))
+  )
   // The original first: it is the login the person had before converting.
   return [
     ...stored.filter((login) => login.id === AGENT_LOGIN_ORIGINAL_ID),

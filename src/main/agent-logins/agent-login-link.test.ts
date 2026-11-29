@@ -13,7 +13,7 @@ afterEach(() => {
 
 // An agent saves a refreshed login by renaming a temp file over the link; losing that file loses
 // the only valid refresh token, so the relink must keep it in the selected login's copy.
-it.skipIf(process.platform === 'win32')('keeps a login the agent saved over the link', () => {
+it.skipIf(process.platform === 'win32')('keeps a login the agent saved over the link', async () => {
   const root = mkdtempSync(join(tmpdir(), 'agent-login-'))
   roots.push(root)
   const path = join(root, 'home', 'login.json')
@@ -21,12 +21,12 @@ it.skipIf(process.platform === 'win32')('keeps a login the agent saved over the 
   mkdirSync(join(root, 'home'), { recursive: true })
   mkdirSync(join(root, 'logins', 'a'), { recursive: true })
   writeFileSync(copy, 'first')
-  pointAgentLoginAt(path, copy)
+  await pointAgentLoginAt(path, copy)
   writeFileSync(join(root, 'home', 'temp'), 'refreshed')
   renameSync(join(root, 'home', 'temp'), path)
 
-  expect(agentLoginLinkState(path, copy)).toBe('detached')
-  expect(reconcileAgentLogin(path, copy)).toBe('linked')
+  expect(await agentLoginLinkState(path, copy)).toBe('detached')
+  expect(await reconcileAgentLogin(path, copy)).toBe('linked')
   expect(readFileSync(copy, 'utf8')).toBe('refreshed')
-  expect(agentLoginLinkState(path, copy)).toBe('linked')
+  expect(await agentLoginLinkState(path, copy)).toBe('linked')
 })

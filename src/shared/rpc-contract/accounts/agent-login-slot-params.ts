@@ -1,20 +1,20 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
-const AgentName = z.string().trim().min(1).max(64)
+const agentName = () => z.string().trim().min(1).max(64)
 
-export const AgentLoginSlotParams = lazyZodSchema(() => z.object({ agent: AgentName }))
+export const AgentLoginSlotParams = lazyZodSchema(() => z.object({ agent: agentName() }))
 
 export const AgentLoginSwitchParams = lazyZodSchema(() =>
-  z.object({ agent: AgentName, loginId: z.string().min(1).max(128) })
+  z.object({ agent: agentName(), loginId: z.string().min(1).max(128) })
 )
 
 export const AgentLoginAutoSwitchParams = lazyZodSchema(() =>
-  z.object({ agent: AgentName, enabled: z.boolean() })
+  z.object({ agent: agentName(), enabled: z.boolean() })
 )
 
 export const AgentLoginAddParams = lazyZodSchema(() =>
-  z.object({ agent: AgentName, label: z.string().trim().min(1).max(120) })
+  z.object({ agent: agentName(), label: z.string().trim().min(1).max(120) })
 )
 
 export const AgentLoginCustomAgentParams = lazyZodSchema(() =>
