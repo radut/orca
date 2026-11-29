@@ -10,6 +10,8 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import { translate } from '@/i18n/i18n'
 import { followLocalLinkedSelection } from './local-linked-selection-follow'
 import { refreshAgentLoginSlots } from '@/components/settings/accounts/login-slots/agent-login-slots-client'
+import { subscribeRuntimeEnvironment } from '../../rpc/environment-revisions/runtime-environment-pairing-refresh'
+import { getRuntimeEnvironmentRevision } from '../../rpc/environment-revisions/runtime-environment-revision'
 
 // Mirrors OrcaRuntime.getAccountsSnapshot() / the accounts.subscribe payload.
 export type ProviderAccountsSnapshot = {
@@ -137,50 +139,50 @@ export function watchProviderAccounts(
     }
   }, REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS)
 
-  void window.api.runtimeEnvironments
-    .subscribe(
-      {
-        selector: target.environmentId,
-        method: 'accounts.subscribe',
-        timeoutMs: REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS
+  void subscribeRuntimeEnvironment(
+    {
+      selector: target.environmentId,
+      method: 'accounts.subscribe',
+      timeoutMs: REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS,
+      expectedEnvironmentPairingRevision: getRuntimeEnvironmentRevision(target.environmentId)
+    },
+    {
+      onResponse: (response) => {
+        if (closed) {
+          return
+        }
+        const typed = response as RuntimeRpcResponse<ProviderAccountsSubscriptionMessage>
+        if (typed.ok === false) {
+          handlers.onError(new RuntimeRpcCallError(typed))
+          return
+        }
+        const message = typed.result
+        if ((message.type === 'ready' || message.type === 'snapshot') && message.snapshot) {
+          receivedSnapshot = true
+          if (message.snapshot.loginSlotRevision !== slotRevision) {
+            slotRevision = message.snapshot.loginSlotRevision
+            void refreshAgentLoginSlots(target)
+          }
+          handlers.onSnapshot(message.snapshot)
+        }
       },
-      {
-        onResponse: (response) => {
-          if (closed) {
-            return
-          }
-          const typed = response as RuntimeRpcResponse<ProviderAccountsSubscriptionMessage>
-          if (typed.ok === false) {
-            handlers.onError(new RuntimeRpcCallError(typed))
-            return
-          }
-          const message = typed.result
-          if ((message.type === 'ready' || message.type === 'snapshot') && message.snapshot) {
-            receivedSnapshot = true
-            if (message.snapshot.loginSlotRevision !== slotRevision) {
-              slotRevision = message.snapshot.loginSlotRevision
-              void refreshAgentLoginSlots(target)
-            }
-            handlers.onSnapshot(message.snapshot)
-          }
-        },
-        onError: (error) => {
-          if (!closed) {
-            handlers.onError(new Error(error.message))
-          }
-        },
-        onClose: () => {
-          if (closed) {
-            return
-          }
-          if (!receivedSnapshot) {
-            handlers.onError(new Error('Remote provider account subscription closed.'))
-          } else {
-            handlers.onClosedAfterSnapshot?.()
-          }
+      onError: (error) => {
+        if (!closed) {
+          handlers.onError(new Error(error.message))
+        }
+      },
+      onClose: () => {
+        if (closed) {
+          return
+        }
+        if (!receivedSnapshot) {
+          handlers.onError(new Error('Remote provider account subscription closed.'))
+        } else {
+          handlers.onClosedAfterSnapshot?.()
         }
       }
-    )
+    }
+  )
     .then((handle) => {
       unsubscribe = handle.unsubscribe
       if (closed) {
