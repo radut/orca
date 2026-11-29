@@ -66,13 +66,13 @@
     },
     "loginSlots": {
       "notSignedIn": "尚未登入",
-      "exhaustedUntil": "已用完，{{time}} 恢復",
-      "exhausted": "已用完",
-      "convert": "讓 {{agent}} 可切換",
-      "original": "轉換前的登入",
-      "autoSwitch": "登入用完時自動切換",
-      "failed": "無法切換登入",
-      "header": "{{agent}} 登入切換"
+      "exhaustedUntil": "用量已用完，{{time}} 恢復",
+      "exhausted": "用量已用完",
+      "convert": "讓 Orca 更換 {{agent}} 的帳號",
+      "original": "轉換前的帳號",
+      "autoSwitch": "用量用完時更換帳號",
+      "failed": "無法更換帳號",
+      "header": "{{agent}} 帳號切換"
     }
   },
   "agentHistory": {

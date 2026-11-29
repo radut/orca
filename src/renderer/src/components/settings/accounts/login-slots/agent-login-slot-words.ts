@@ -9,7 +9,7 @@ import type {
 
 export function agentLoginLabel(login: AgentLoginView, t: Translate): string {
   return login.source === 'original'
-    ? t('agentLogins.originalLogin', 'Login from before converting')
+    ? t('agentLogins.originalLogin', 'Account from before converting')
     : login.label
 }
 
@@ -33,10 +33,10 @@ export function agentLoginUsageSummary(login: AgentLoginView, t: Translate): str
   }
   if ('exhaustedUntil' in login) {
     return typeof login.exhaustedUntil === 'number'
-      ? t('agentLogins.exhaustedUntil', 'Used up until {{time}}', {
+      ? t('agentLogins.exhaustedUntil', 'Usage used up until {{time}}', {
           time: formatUsageLimitResetClock(login.exhaustedUntil)
         })
-      : t('agentLogins.exhausted', 'Used up')
+      : t('agentLogins.exhausted', 'Usage used up')
   }
   if (login.usage.length === 0) {
     return ''
@@ -54,14 +54,14 @@ export function agentLoginUnsupportedText(slot: AgentLoginSlotView, t: Translate
     case 'keychain':
       return t(
         'agentLogins.reason.keychain',
-        'Its login is in the system keychain, which a file link can’t switch; sign in again to change it.'
+        'Its sign-in is in the system keychain, which a file link can’t change; sign in again to change the account.'
       )
     case 'own-accounts':
-      return t('agentLogins.reason.ownAccounts', 'Switch it with its saved accounts in this page.')
+      return t('agentLogins.reason.ownAccounts', 'Change it with its saved accounts on this page.')
     case 'database':
       return t(
         'agentLogins.reason.database',
-        'Its login is in a database with its other data; sign in again to change it.'
+        'Its sign-in is in a database with its other data; sign in again to change the account.'
       )
     case 'mixed-config':
       return t(
@@ -71,12 +71,12 @@ export function agentLoginUnsupportedText(slot: AgentLoginSlotView, t: Translate
     case 'follows-claude':
       return t(
         'agentLogins.reason.followsClaude',
-        'Uses the Claude Code login, so it switches with Claude.'
+        'Uses the Claude Code account, so it changes with Claude.'
       )
     case 'unknown-location':
       return t(
         'agentLogins.reason.unknownLocation',
-        'No single login file is known for it; if you know it, add it below by its path.'
+        'No single sign-in file is known for it; if you know it, add it below by its path.'
       )
   }
 }
@@ -85,12 +85,12 @@ export function agentLoginReachText(slot: AgentLoginSlotView, t: Translate): str
   return slot.reach === 'live'
     ? t(
         'agentLogins.reach.live',
-        'Running {{agent}} sessions pick up a switch on their next request, without a restart.',
+        'Running {{agent}} sessions use the new account on their next request, without a restart.',
         { agent: slot.name }
       )
     : t(
         'agentLogins.reach.nextSession',
-        'Running {{agent}} sessions keep their login; idle chats and new sessions use the switched one.',
+        'Running {{agent}} sessions keep their account; idle chats and new sessions use the new one.',
         { agent: slot.name }
       )
 }

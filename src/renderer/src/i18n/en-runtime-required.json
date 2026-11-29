@@ -70,12 +70,12 @@
   },
   "agentLogins": {
     "notices": {
-      "allExhaustedAt": "The first has usage again at {{time}}; Orca switches to it and continues then.",
-      "allExhaustedTitle": "All {{agent}} logins are used up",
-      "allExhaustedUnknown": "Orca switches to the first login that has usage again and continues then.",
-      "originalLogin": "Login from before converting",
-      "switchedBody": "{{from}} reached its usage limit; stopped work continues on {{login}}.",
-      "switchedTitle": "{{agent}} switched to {{login}}"
+      "allExhaustedAt": "Next reset: {{time}}. Orca changes to that account and continues then.",
+      "allExhaustedTitle": "Every {{agent}} account has used up its usage",
+      "allExhaustedUnknown": "Orca changes to the first account with usage again and continues then.",
+      "originalLogin": "Account from before converting",
+      "switchedBody": "Usage ran out on {{from}}; stopped work continues on {{account}}.",
+      "switchedTitle": "{{agent}} now uses {{account}}"
     }
   },
   "aiVault": {

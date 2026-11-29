@@ -514,13 +514,13 @@
     },
     "loginSlots": {
       "notSignedIn": "Not signed in yet",
-      "exhaustedUntil": "Used up until {{time}}",
-      "exhausted": "Used up",
-      "convert": "Make {{agent}} switchable",
-      "original": "Login from before converting",
-      "autoSwitch": "Switch when a login is used up",
-      "failed": "Could not switch the login",
-      "header": "{{agent}} login switching"
+      "exhaustedUntil": "Usage used up until {{time}}",
+      "exhausted": "Usage used up",
+      "convert": "Let Orca change the {{agent}} account",
+      "original": "Account from before converting",
+      "autoSwitch": "Change account when usage runs out",
+      "failed": "Could not change the account",
+      "header": "{{agent}} account switching"
     }
   },
   "agentHistory": {

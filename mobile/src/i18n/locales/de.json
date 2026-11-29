@@ -66,13 +66,13 @@
     },
     "loginSlots": {
       "notSignedIn": "Noch nicht angemeldet",
-      "exhaustedUntil": "Aufgebraucht bis {{time}}",
-      "exhausted": "Aufgebraucht",
-      "convert": "{{agent}} umschaltbar machen",
-      "original": "Anmeldung von vor dem Umwandeln",
-      "autoSwitch": "Wechseln, wenn eine Anmeldung aufgebraucht ist",
-      "failed": "Anmeldung konnte nicht gewechselt werden",
-      "header": "{{agent}}-Anmeldungswechsel"
+      "exhaustedUntil": "Nutzung aufgebraucht bis {{time}}",
+      "exhausted": "Nutzung aufgebraucht",
+      "convert": "Orca das {{agent}}-Konto wechseln lassen",
+      "original": "Konto von vor dem Umwandeln",
+      "autoSwitch": "Konto wechseln, wenn die Nutzung aufgebraucht ist",
+      "failed": "Konto konnte nicht gewechselt werden",
+      "header": "{{agent}}-Kontowechsel"
     }
   },
   "agentHistory": {

@@ -26,10 +26,10 @@ export function AgentLoginSlotsSection({
   }
   return (
     <SettingsGroup
-      title={t('agentLogins.title', 'Login switching')}
+      title={t('agentLogins.title', 'Account switching')}
       description={t(
         'agentLogins.description',
-        "Convert turns an agent's login file into a link to the login you pick, so switching changes the link: terminals keep running, and plain sessions outside Orca follow too. Convert back puts a normal file there again."
+        "Convert lets Orca change the account an agent uses without restarting it: the agent's sign-in file becomes a link to the account you pick, so terminals keep running and sessions outside Orca follow too. Convert back puts a normal file there again."
       )}
     >
       {state.slots
@@ -41,7 +41,7 @@ export function AgentLoginSlotsSection({
       <div className="py-3">
         {draft === null ? (
           <Button variant="ghost" size="xs" onClick={() => setDraft({ name: '', loginPath: '' })}>
-            {t('agentLogins.addAgent', 'Add another agent by its login file')}
+            {t('agentLogins.addAgent', 'Add another agent by its sign-in file')}
           </Button>
         ) : (
           <form
@@ -67,7 +67,7 @@ export function AgentLoginSlotsSection({
             />
             <Input
               value={draft.loginPath}
-              placeholder={t('agentLogins.agentLoginPath', 'Full path of its login file')}
+              placeholder={t('agentLogins.agentLoginPath', 'Full path of its sign-in file')}
               onChange={(event) => setDraft({ ...draft, loginPath: event.target.value })}
               variant="code"
               className="h-7 min-w-0 flex-1"

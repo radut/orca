@@ -15,7 +15,7 @@ export function AgentLoginManualList({
   return (
     <div data-settings-row="" className="space-y-1.5 py-3">
       <p className="text-xs font-medium">
-        {t('agentLogins.manualTitle', 'Switched by signing in again')}
+        {t('agentLogins.manualTitle', 'Changed by signing in again')}
       </p>
       <ul className="space-y-1">
         {slots.map((slot) => (

@@ -66,13 +66,13 @@
     },
     "loginSlots": {
       "notSignedIn": "아직 로그인하지 않음",
-      "exhaustedUntil": "{{time}}까지 소진",
-      "exhausted": "소진됨",
-      "convert": "{{agent}} 전환 가능하게 만들기",
-      "original": "변환 전 로그인",
-      "autoSwitch": "로그인 사용량이 소진되면 전환",
-      "failed": "로그인을 전환하지 못했습니다",
-      "header": "{{agent}} 로그인 전환"
+      "exhaustedUntil": "{{time}}까지 사용량 소진",
+      "exhausted": "사용량 소진",
+      "convert": "Orca가 {{agent}} 계정을 바꿀 수 있게 하기",
+      "original": "변환 전 계정",
+      "autoSwitch": "사용량이 소진되면 계정 바꾸기",
+      "failed": "계정을 바꾸지 못했습니다",
+      "header": "{{agent}} 계정 전환"
     }
   },
   "agentHistory": {

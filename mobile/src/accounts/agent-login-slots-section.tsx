@@ -42,10 +42,10 @@ function loginSubtitle(login: AgentLoginView, t: Translate): string | undefined 
   }
   if ('exhaustedUntil' in login) {
     return typeof login.exhaustedUntil === 'number'
-      ? t('accounts.loginSlots.exhaustedUntil', 'Used up until {{time}}', {
+      ? t('accounts.loginSlots.exhaustedUntil', 'Usage used up until {{time}}', {
           time: formatUsageLimitResetClock(login.exhaustedUntil)
         })
-      : t('accounts.loginSlots.exhausted', 'Used up')
+      : t('accounts.loginSlots.exhausted', 'Usage used up')
   }
   const used = login.usage.map((window) => `${Math.round(window.usedPercent)}%`).join(' · ')
   return used || undefined
@@ -65,7 +65,7 @@ function SlotGroup({
     return (
       <ListGroup>
         <ListRow
-          title={t('accounts.loginSlots.convert', 'Make {{agent}} switchable', {
+          title={t('accounts.loginSlots.convert', 'Let Orca change the {{agent}} account', {
             agent: slot.name
           })}
           subtitle={slot.loginPath ?? undefined}
@@ -85,7 +85,7 @@ function SlotGroup({
             key={login.id}
             title={
               login.source === 'original'
-                ? t('accounts.loginSlots.original', 'Login from before converting')
+                ? t('accounts.loginSlots.original', 'Account from before converting')
                 : login.label
             }
             subtitle={loginSubtitle(login, t)}
@@ -100,14 +100,14 @@ function SlotGroup({
         )
       })}
       <ListRow
-        title={t('accounts.loginSlots.autoSwitch', 'Switch when a login is used up')}
+        title={t('accounts.loginSlots.autoSwitch', 'Change account when usage runs out')}
         accessory={
           <MobileSwitch
             value={slot.autoSwitch}
             disabled={busy}
             accessibilityLabel={t(
               'accounts.loginSlots.autoSwitch',
-              'Switch when a login is used up'
+              'Change account when usage runs out'
             )}
             onValueChange={(enabled: boolean) =>
               onRun('loginSlotsAutoSwitch', { agent: slot.agent, enabled })
@@ -154,14 +154,14 @@ export function AgentLoginSlotsSection({
           setState(slotsState(res.result))
         } else {
           onNotice({
-            title: t('accounts.loginSlots.failed', 'Could not switch the login'),
+            title: t('accounts.loginSlots.failed', 'Could not change the account'),
             message: res.error.message
           })
         }
       })
       .catch((cause: unknown) =>
         onNotice({
-          title: t('accounts.loginSlots.failed', 'Could not switch the login'),
+          title: t('accounts.loginSlots.failed', 'Could not change the account'),
           message: cause instanceof Error ? cause.message : String(cause)
         })
       )
@@ -174,7 +174,7 @@ export function AgentLoginSlotsSection({
       {slots.map((slot) => (
         <View key={slot.agent}>
           <SectionHeader
-            title={t('accounts.loginSlots.header', '{{agent}} login switching', {
+            title={t('accounts.loginSlots.header', '{{agent}} account switching', {
               agent: slot.name
             })}
           />

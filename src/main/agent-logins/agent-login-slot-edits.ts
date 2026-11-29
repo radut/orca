@@ -26,7 +26,9 @@ export async function convertAgentLogins(
     const adapter = service.adapter(agent, state)
     const unsupported = adapter.unsupported?.(service.deps.platform)
     if (unsupported) {
-      throw new Error(`Login switching for ${adapter.name} isn't available here (${unsupported}).`)
+      throw new Error(
+        `Account switching for ${adapter.name} isn't available here (${unsupported}).`
+      )
     }
     if (state.agents[agent]?.adopted) {
       return { result: undefined }
@@ -122,7 +124,7 @@ export async function removeAgentLogin(
   return service.mutate(async (state) => {
     const record = state.agents[agent] ?? emptyAgentLoginRecord()
     if (record.activeLoginId === loginId) {
-      throw new Error('Switch to another login before removing this one.')
+      throw new Error('Change to another account before removing this one.')
     }
     if (!record.logins.some((login) => login.id === loginId)) {
       throw new Error('Saved accounts are removed from their own account list.')
@@ -160,7 +162,7 @@ export function addCustomAgentLogin(
   loginPath: string
 ): Promise<void> {
   if (!isAbsolute(loginPath)) {
-    throw new Error('Choose the login file by its full path.')
+    throw new Error('Choose the sign-in file by its full path.')
   }
   return service.mutate(async (state) => {
     const taken = [...AGENT_LOGIN_ADAPTERS, ...state.custom].some(

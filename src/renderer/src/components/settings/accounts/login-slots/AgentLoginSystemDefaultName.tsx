@@ -23,8 +23,8 @@ export function AgentLoginSystemDefaultName({
   return (
     <>
       {login
-        ? t('agentLogins.systemDefaultLinked', 'System default — {{login}}', {
-            login: agentLoginLabel(login, t)
+        ? t('agentLogins.systemDefaultLinked', 'System default — {{account}}', {
+            account: agentLoginLabel(login, t)
           })
         : fallback}
     </>

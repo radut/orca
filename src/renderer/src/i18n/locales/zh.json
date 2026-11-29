@@ -31168,17 +31168,17 @@
     "convertBack": "转换回去",
     "convert": "转换",
     "removeAgent": "移除",
-    "allExhausted": "所有登录的用量都已用完；有登录恢复用量时 Orca 会切换过去。",
-    "autoSwitch": "某个登录用完时切换到下一个，并继续已停止的工作",
+    "allExhausted": "所有账户的用量都已用完；有账户恢复用量时 Orca 会更换账户。",
+    "autoSwitch": "用量用完时更换账户，并继续已停止的工作",
     "inUse": "使用中",
     "use": "使用",
     "removeLogin": "移除",
-    "addLogin": "添加登录",
-    "addLoginNext": "现在像平常一样登录 {{agent}}；Orca 会把这个登录保存在这里。",
-    "addLoginName": "此登录的名称",
+    "addLogin": "添加账户",
+    "addLoginNext": "现在像平常一样登录 {{agent}}；Orca 会把这个账户保存在这里。",
+    "addLoginName": "此账户的名称",
     "addLoginSubmit": "添加",
     "cancel": "取消",
-    "originalLogin": "转换前的登录",
+    "originalLogin": "转换前的账户",
     "window": {
       "session": "会话",
       "weekly": "每周",
@@ -31186,38 +31186,38 @@
       "other": "限额"
     },
     "notSignedIn": "尚未登录",
-    "exhaustedUntil": "已用完，{{time}} 恢复",
-    "exhausted": "已用完",
+    "exhaustedUntil": "用量已用完，{{time}} 恢复",
+    "exhausted": "用量已用完",
     "reach": {
-      "live": "正在运行的 {{agent}} 会话会在下一次请求时采用新登录，无需重启。",
-      "nextSession": "正在运行的 {{agent}} 会话保留原登录；空闲的聊天和新会话使用切换后的登录。"
+      "live": "正在运行的 {{agent}} 会话会在下一次请求时使用新账户，无需重启。",
+      "nextSession": "正在运行的 {{agent}} 会话保留原账户；空闲的聊天和新会话使用新账户。"
     },
-    "title": "登录切换",
-    "description": "转换会把智能体的登录文件变成指向所选登录的链接，切换时只改链接：终端继续运行，Orca 之外的会话也会跟随。转换回去会重新放一个普通文件。",
+    "title": "账户切换",
+    "description": "转换后，Orca 可以在不重启智能体的情况下更换它使用的账户：智能体的登录文件会变成指向所选账户的链接，终端继续运行，Orca 之外的会话也会跟随。转换回去会重新放一个普通文件。",
     "addAgent": "按登录文件添加其他智能体",
     "agentName": "智能体名称",
     "agentLoginPath": "登录文件的完整路径",
     "addAgentSubmit": "添加",
-    "systemDefaultLinked": "系统默认 — {{login}}",
+    "systemDefaultLinked": "系统默认 — {{account}}",
     "notices": {
-      "allExhaustedTitle": "{{agent}} 的所有登录都已用完",
-      "allExhaustedAt": "第一个登录将在 {{time}} 恢复用量；届时 Orca 会切换过去并继续。",
-      "allExhaustedUnknown": "Orca 会切换到第一个恢复用量的登录并继续。",
-      "switchedTitle": "{{agent}} 已切换到 {{login}}",
-      "switchedBody": "{{from}} 已达到用量上限；已停止的工作在 {{login}} 上继续。",
-      "originalLogin": "转换前的登录"
+      "allExhaustedTitle": "{{agent}} 的所有账户用量都已用完",
+      "allExhaustedAt": "下次重置：{{time}}。届时 Orca 会切换到该账户并继续。",
+      "allExhaustedUnknown": "Orca 会切换到第一个恢复用量的账户并继续。",
+      "switchedTitle": "{{agent}} 现在使用 {{account}}",
+      "switchedBody": "{{from}} 的用量已用完；已停止的工作在 {{account}} 上继续。",
+      "originalLogin": "转换前的账户"
     },
     "picker": {
-      "title": "使用其他登录",
-      "heading": "{{agent}} 登录"
+      "title": "使用其他账户",
+      "heading": "{{account}} 的用量已用完。继续使用："
     },
-    "manualTitle": "通过重新登录切换",
+    "manualTitle": "通过重新登录更换",
     "reason": {
-      "keychain": "它的登录保存在系统钥匙串中，文件链接无法切换；请重新登录来更换。",
-      "ownAccounts": "用本页中它的已保存账户来切换。",
-      "database": "它的登录与其他数据一起保存在数据库中；请重新登录来更换。",
+      "keychain": "它的登录保存在系统钥匙串中，文件链接无法更改；请重新登录来更换账户。",
+      "ownAccounts": "用本页中它的已保存账户来更换。",
+      "database": "它的登录与其他数据一起保存在数据库中；请重新登录来更换账户。",
       "mixedConfig": "它的密钥在设置文件里；请在那里修改或重新登录。",
-      "followsClaude": "使用 Claude Code 的登录，因此随 Claude 一起切换。",
+      "followsClaude": "使用 Claude Code 的账户，因此随 Claude 一起更换。",
       "unknownLocation": "尚不知道它的单一登录文件；如果你知道，请在下方按路径添加。"
     }
   }

@@ -30723,17 +30723,17 @@
     "convertBack": "元に戻す",
     "convert": "変換",
     "removeAgent": "削除",
-    "allExhausted": "すべてのログインが上限に達しています。いずれかが再び使えるようになると Orca が切り替えます。",
-    "autoSwitch": "上限に達したら次のログインに切り替え、止まった作業を続ける",
+    "allExhausted": "すべてのアカウントの使用量が上限に達しました。いずれかが再び使えるようになると Orca がアカウントを切り替えます。",
+    "autoSwitch": "使用量が上限に達したらアカウントを切り替え、止まった作業を続ける",
     "inUse": "使用中",
     "use": "使う",
     "removeLogin": "削除",
-    "addLogin": "ログインを追加",
-    "addLoginNext": "いつもどおり {{agent}} にサインインしてください。Orca がそのログインをここに保存します。",
-    "addLoginName": "このログインの名前",
+    "addLogin": "アカウントを追加",
+    "addLoginNext": "いつもどおり {{agent}} にサインインしてください。Orca がそのアカウントをここに保存します。",
+    "addLoginName": "このアカウントの名前",
     "addLoginSubmit": "追加",
     "cancel": "キャンセル",
-    "originalLogin": "変換前のログイン",
+    "originalLogin": "変換前のアカウント",
     "window": {
       "session": "セッション",
       "weekly": "週",
@@ -30741,39 +30741,39 @@
       "other": "上限"
     },
     "notSignedIn": "まだサインインしていません",
-    "exhaustedUntil": "{{time}} まで上限",
-    "exhausted": "上限に達しました",
+    "exhaustedUntil": "{{time}} まで使用量の上限",
+    "exhausted": "使用量の上限",
     "reach": {
-      "live": "実行中の {{agent}} セッションは、再起動せずに次のリクエストで切り替えを反映します。",
-      "nextSession": "実行中の {{agent}} セッションは元のログインのままです。待機中のチャットと新しいセッションは切り替え後のログインを使います。"
+      "live": "実行中の {{agent}} セッションは、再起動せずに次のリクエストで新しいアカウントを使います。",
+      "nextSession": "実行中の {{agent}} セッションは元のアカウントのままです。待機中のチャットと新しいセッションは新しいアカウントを使います。"
     },
-    "title": "ログインの切り替え",
-    "description": "変換すると、Agent のログインファイルが選んだログインへのリンクになり、切り替えはリンクを変えるだけになります。ターミナルは動き続け、Orca 外のセッションも追従します。元に戻すと通常のファイルに戻ります。",
-    "addAgent": "ログインファイルを指定して別の Agent を追加",
+    "title": "アカウントの切り替え",
+    "description": "変換すると、Orca は Agent を再起動せずにアカウントを切り替えられます。Agent のサインインファイルが選んだアカウントへのリンクになり、ターミナルは動き続け、Orca 外のセッションも追従します。元に戻すと通常のファイルに戻ります。",
+    "addAgent": "サインインファイルを指定して別の Agent を追加",
     "agentName": "Agent 名",
-    "agentLoginPath": "ログインファイルのフルパス",
+    "agentLoginPath": "サインインファイルのフルパス",
     "addAgentSubmit": "追加",
-    "systemDefaultLinked": "システムのデフォルト — {{login}}",
+    "systemDefaultLinked": "システムのデフォルト — {{account}}",
     "notices": {
-      "allExhaustedTitle": "{{agent}} のすべてのログインが上限に達しました",
-      "allExhaustedAt": "最初のログインは {{time}} に再び使えます。そのとき Orca が切り替えて続けます。",
-      "allExhaustedUnknown": "再び使えるようになった最初のログインに Orca が切り替えて続けます。",
-      "switchedTitle": "{{agent}} を {{login}} に切り替えました",
-      "switchedBody": "{{from}} が使用上限に達しました。止まった作業は {{login}} で続きます。",
-      "originalLogin": "変換前のログイン"
+      "allExhaustedTitle": "{{agent}} のすべてのアカウントの使用量が上限に達しました",
+      "allExhaustedAt": "次のリセット: {{time}}。そのとき Orca がそのアカウントに切り替えて続けます。",
+      "allExhaustedUnknown": "再び使えるようになった最初のアカウントに Orca が切り替えて続けます。",
+      "switchedTitle": "{{agent}} は {{account}} を使用中です",
+      "switchedBody": "{{from}} の使用量が上限に達しました。止まった作業は {{account}} で続きます。",
+      "originalLogin": "変換前のアカウント"
     },
     "picker": {
-      "title": "別のログインを使う",
-      "heading": "{{agent}} のログイン"
+      "title": "別のアカウントを使う",
+      "heading": "{{account}} の使用量が上限に達しました。続けるアカウント:"
     },
     "manualTitle": "再サインインで切り替え",
     "reason": {
-      "keychain": "ログインはシステムのキーチェーンにあり、ファイルのリンクでは切り替えられません。変更するには再サインインしてください。",
+      "keychain": "サインインはシステムのキーチェーンにあり、ファイルのリンクでは変えられません。アカウントを変えるには再サインインしてください。",
       "ownAccounts": "このページの保存済みアカウントで切り替えてください。",
-      "database": "ログインは他のデータと一緒にデータベースにあります。変更するには再サインインしてください。",
+      "database": "サインインは他のデータと一緒にデータベースにあります。アカウントを変えるには再サインインしてください。",
       "mixedConfig": "キーは設定ファイルの中にあります。そこで変更するか、再サインインしてください。",
-      "followsClaude": "Claude Code のログインを使うため、Claude と一緒に切り替わります。",
-      "unknownLocation": "単一のログインファイルは分かっていません。分かる場合は下でパスを指定して追加してください。"
+      "followsClaude": "Claude Code のアカウントを使うため、Claude と一緒に切り替わります。",
+      "unknownLocation": "単一のサインインファイルは分かっていません。分かる場合は下でパスを指定して追加してください。"
     }
   }
 }

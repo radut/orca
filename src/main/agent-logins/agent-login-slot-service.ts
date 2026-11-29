@@ -90,7 +90,7 @@ export class AgentLoginSlotService {
   adapter(agent: string, state = this.cached): AgentLoginAdapter {
     const adapter = this.adapters(state).find((candidate) => candidate.agent === agent)
     if (!adapter) {
-      throw new Error(`Orca can't switch logins for ${agent}.`)
+      throw new Error(`Orca can't change the account of ${agent}.`)
     }
     return adapter
   }
@@ -156,7 +156,7 @@ export class AgentLoginSlotService {
   ): Promise<void> {
     return this.mutate(async (state) => {
       if (!state.agents[agent]?.adopted) {
-        throw new Error('Convert this agent before switching its login.')
+        throw new Error('Convert this agent before changing its account.')
       }
       return { state: await this.switchNow(state, agent, loginId, reason), result: undefined }
     })
@@ -178,7 +178,7 @@ export class AgentLoginSlotService {
     const entries = await this.entries(agent, state)
     const to = entries.find((login) => login.id === loginId)
     if (!to) {
-      throw new Error('That login is no longer on this host.')
+      throw new Error('That account is no longer on this host.')
     }
     const from = entries.find((login) => login.id === record.activeLoginId)
     const loginPath = adapter.loginPath(this.deps.env())

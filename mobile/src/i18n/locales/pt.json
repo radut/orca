@@ -66,13 +66,13 @@
     },
     "loginSlots": {
       "notSignedIn": "Ainda sem login",
-      "exhaustedUntil": "Esgotado até {{time}}",
-      "exhausted": "Esgotado",
-      "convert": "Tornar o {{agent}} alternável",
-      "original": "Login de antes de converter",
-      "autoSwitch": "Trocar quando um login se esgotar",
-      "failed": "Não foi possível trocar o login",
-      "header": "Troca de login do {{agent}}"
+      "exhaustedUntil": "Uso esgotado até {{time}}",
+      "exhausted": "Uso esgotado",
+      "convert": "Deixar o Orca trocar a conta do {{agent}}",
+      "original": "Conta de antes de converter",
+      "autoSwitch": "Trocar de conta quando o uso acabar",
+      "failed": "Não foi possível trocar a conta",
+      "header": "Troca de conta do {{agent}}"
     }
   },
   "agentHistory": {

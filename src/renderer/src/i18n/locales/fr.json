@@ -31615,17 +31615,17 @@
     "convertBack": "Rétablir",
     "convert": "Convertir",
     "removeAgent": "Retirer",
-    "allExhausted": "Toutes les connexions sont épuisées ; Orca bascule dès que l’une a de nouveau de l’usage.",
-    "autoSwitch": "Passer à la connexion suivante quand l’une est épuisée, et reprendre le travail arrêté",
+    "allExhausted": "Tous les comptes ont épuisé leur usage ; Orca change de compte dès que l’un a de nouveau de l’usage.",
+    "autoSwitch": "Changer de compte quand l’usage est épuisé, et reprendre le travail arrêté",
     "inUse": "Utilisée",
     "use": "Utiliser",
     "removeLogin": "Retirer",
-    "addLogin": "Ajouter une connexion",
-    "addLoginNext": "Connectez-vous maintenant à {{agent}} comme d’habitude ; Orca conserve cette connexion ici.",
-    "addLoginName": "Nom de cette connexion",
+    "addLogin": "Ajouter un compte",
+    "addLoginNext": "Connectez-vous maintenant à {{agent}} comme d’habitude ; Orca conserve ce compte ici.",
+    "addLoginName": "Nom de ce compte",
     "addLoginSubmit": "Ajouter",
     "cancel": "Annuler",
-    "originalLogin": "Connexion d’avant la conversion",
+    "originalLogin": "Compte d’avant la conversion",
     "window": {
       "session": "Session",
       "weekly": "Semaine",
@@ -31633,38 +31633,38 @@
       "other": "Limite"
     },
     "notSignedIn": "Pas encore connecté",
-    "exhaustedUntil": "Épuisée jusqu’à {{time}}",
-    "exhausted": "Épuisée",
+    "exhaustedUntil": "Usage épuisé jusqu’à {{time}}",
+    "exhausted": "Usage épuisé",
     "reach": {
-      "live": "Les sessions {{agent}} en cours prennent le changement à leur prochaine requête, sans redémarrage.",
-      "nextSession": "Les sessions {{agent}} en cours gardent leur connexion ; les chats inactifs et les nouvelles sessions utilisent la nouvelle."
+      "live": "Les sessions {{agent}} en cours utilisent le nouveau compte à leur prochaine requête, sans redémarrage.",
+      "nextSession": "Les sessions {{agent}} en cours gardent leur compte ; les chats inactifs et les nouvelles sessions utilisent le nouveau."
     },
-    "title": "Changement de connexion",
-    "description": "Convertir fait du fichier de connexion d’un agent un lien vers la connexion choisie : changer ne modifie que le lien, les terminaux continuent de tourner et les sessions hors d’Orca suivent aussi. Rétablir remet un fichier normal.",
+    "title": "Changement de compte",
+    "description": "Convertir permet à Orca de changer le compte d’un agent sans le redémarrer : le fichier de connexion de l’agent devient un lien vers le compte choisi, les terminaux continuent de tourner et les sessions hors d’Orca suivent aussi. Rétablir remet un fichier normal.",
     "addAgent": "Ajouter un autre agent par son fichier de connexion",
     "agentName": "Nom de l’agent",
     "agentLoginPath": "Chemin complet de son fichier de connexion",
     "addAgentSubmit": "Ajouter",
-    "systemDefaultLinked": "Par défaut du système — {{login}}",
+    "systemDefaultLinked": "Par défaut du système — {{account}}",
     "notices": {
-      "allExhaustedTitle": "Toutes les connexions {{agent}} sont épuisées",
-      "allExhaustedAt": "La première a de nouveau de l’usage à {{time}} ; Orca y bascule et reprend alors.",
-      "allExhaustedUnknown": "Orca bascule vers la première connexion qui a de nouveau de l’usage et reprend alors.",
-      "switchedTitle": "{{agent}} est passé à {{login}}",
-      "switchedBody": "{{from}} a atteint sa limite d’usage ; le travail arrêté reprend avec {{login}}.",
-      "originalLogin": "Connexion d’avant la conversion"
+      "allExhaustedTitle": "Tous les comptes {{agent}} ont épuisé leur usage",
+      "allExhaustedAt": "Prochaine réinitialisation : {{time}}. Orca passe alors à ce compte et reprend.",
+      "allExhaustedUnknown": "Orca passe au premier compte qui a de nouveau de l’usage et reprend alors.",
+      "switchedTitle": "{{agent}} utilise maintenant {{account}}",
+      "switchedBody": "L’usage de {{from}} est épuisé ; le travail arrêté reprend avec {{account}}.",
+      "originalLogin": "Compte d’avant la conversion"
     },
     "picker": {
-      "title": "Utiliser une autre connexion",
-      "heading": "Connexions {{agent}}"
+      "title": "Utiliser un autre compte",
+      "heading": "L’usage de {{account}} est épuisé. Continuer avec :"
     },
     "manualTitle": "Changé en se reconnectant",
     "reason": {
-      "keychain": "Sa connexion est dans le trousseau du système, qu’un lien de fichier ne peut pas changer ; reconnectez-vous pour la changer.",
-      "ownAccounts": "Changez-la avec ses comptes enregistrés sur cette page.",
-      "database": "Sa connexion est dans une base de données avec ses autres données ; reconnectez-vous pour la changer.",
+      "keychain": "Sa connexion est dans le trousseau du système, qu’un lien de fichier ne peut pas changer ; reconnectez-vous pour changer de compte.",
+      "ownAccounts": "Changez-le avec ses comptes enregistrés sur cette page.",
+      "database": "Sa connexion est dans une base de données avec ses autres données ; reconnectez-vous pour changer de compte.",
       "mixedConfig": "Ses clés sont dans son fichier de réglages ; changez-les là ou reconnectez-vous.",
-      "followsClaude": "Utilise la connexion de Claude Code, donc change avec Claude.",
+      "followsClaude": "Utilise le compte Claude Code, donc change avec Claude.",
       "unknownLocation": "Aucun fichier de connexion unique n’est connu ; si vous le connaissez, ajoutez-le ci-dessous par son chemin."
     }
   }

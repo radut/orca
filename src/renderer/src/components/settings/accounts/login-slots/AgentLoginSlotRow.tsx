@@ -92,7 +92,7 @@ export function AgentLoginSlotRow({ slot, target }: Props): React.JSX.Element {
             <p role="status" className="text-xs text-destructive">
               {t(
                 'agentLogins.allExhausted',
-                'Every login is used up; Orca switches when one has usage again.'
+                'Every account has used up its usage; Orca changes account when one has usage again.'
               )}
             </p>
           ) : null}
@@ -100,7 +100,7 @@ export function AgentLoginSlotRow({ slot, target }: Props): React.JSX.Element {
             <Label htmlFor={`agent-login-auto-${slot.agent}`} variant="settings">
               {t(
                 'agentLogins.autoSwitch',
-                'Switch to the next login when one is used up, and continue stopped work'
+                'Change account when usage runs out, and continue stopped work'
               )}
             </Label>
             <Switch
@@ -154,7 +154,7 @@ export function AgentLoginSlotRow({ slot, target }: Props): React.JSX.Element {
           </ul>
           {newLabel === null ? (
             <Button variant="ghost" size="xs" disabled={busy} onClick={() => setNewLabel('')}>
-              {t('agentLogins.addLogin', 'Add a login')}
+              {t('agentLogins.addLogin', 'Add an account')}
             </Button>
           ) : (
             <form
@@ -167,7 +167,7 @@ export function AgentLoginSlotRow({ slot, target }: Props): React.JSX.Element {
                     toast.message(
                       t(
                         'agentLogins.addLoginNext',
-                        'Now sign in to {{agent}} as usual; Orca keeps that login here.',
+                        'Now sign in to {{agent}} as usual; Orca keeps that account here.',
                         {
                           agent: slot.name
                         }
@@ -180,7 +180,7 @@ export function AgentLoginSlotRow({ slot, target }: Props): React.JSX.Element {
               <Input
                 autoFocus
                 value={newLabel}
-                placeholder={t('agentLogins.addLoginName', 'Name for this login')}
+                placeholder={t('agentLogins.addLoginName', 'Name for this account')}
                 onChange={(event) => setNewLabel(event.target.value)}
                 className="h-7"
               />

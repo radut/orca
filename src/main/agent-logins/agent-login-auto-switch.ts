@@ -17,12 +17,12 @@ export type AgentLoginNotice = { id: string; title: string; body: string }
 const UNKNOWN_RESET_RETRY_MS = 30 * 60_000
 
 export const AGENT_LOGIN_NOTICE_COPY = {
-  allExhaustedTitle: 'All {{agent}} logins are used up',
-  allExhaustedAt: 'The first has usage again at {{time}}; Orca switches to it and continues then.',
-  allExhaustedUnknown: 'Orca switches to the first login that has usage again and continues then.',
-  originalLogin: 'Login from before converting',
-  switchedTitle: '{{agent}} switched to {{login}}',
-  switchedBody: '{{from}} reached its usage limit; stopped work continues on {{login}}.'
+  allExhaustedTitle: 'Every {{agent}} account has used up its usage',
+  allExhaustedAt: 'Next reset: {{time}}. Orca changes to that account and continues then.',
+  allExhaustedUnknown: 'Orca changes to the first account with usage again and continues then.',
+  originalLogin: 'Account from before converting',
+  switchedTitle: '{{agent}} now uses {{account}}',
+  switchedBody: 'Usage ran out on {{from}}; stopped work continues on {{account}}.'
 } as const
 
 type Translate = (key: string, fallback: string, values?: Record<string, unknown>) => string
@@ -120,8 +120,8 @@ export class AgentLoginAutoSwitch {
         const login = this.label(candidate)
         this.deps.notify({
           id: `agent-logins:switched:${agent}:${candidate.id}:${now}`,
-          title: this.text('switchedTitle', { agent: adapter.name, login }),
-          body: this.text('switchedBody', { from: this.label(active), login })
+          title: this.text('switchedTitle', { agent: adapter.name, account: login }),
+          body: this.text('switchedBody', { from: this.label(active), account: login })
         })
         return { state: next, result: earliestAgentLoginReset(entries) }
       }

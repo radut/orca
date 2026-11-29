@@ -66,13 +66,13 @@
     },
     "loginSlots": {
       "notSignedIn": "Henüz giriş yapılmadı",
-      "exhaustedUntil": "{{time}} saatine kadar bitti",
-      "exhausted": "Bitti",
-      "convert": "{{agent}} oturumunu değiştirilebilir yap",
-      "original": "Dönüştürmeden önceki oturum",
-      "autoSwitch": "Bir oturum bittiğinde değiştir",
-      "failed": "Oturum değiştirilemedi",
-      "header": "{{agent}} oturum değiştirme"
+      "exhaustedUntil": "{{time}} saatine kadar kullanım bitti",
+      "exhausted": "Kullanım bitti",
+      "convert": "Orca {{agent}} hesabını değiştirebilsin",
+      "original": "Dönüştürmeden önceki hesap",
+      "autoSwitch": "Kullanım bittiğinde hesabı değiştir",
+      "failed": "Hesap değiştirilemedi",
+      "header": "{{agent}} hesap değiştirme"
     }
   },
   "agentHistory": {

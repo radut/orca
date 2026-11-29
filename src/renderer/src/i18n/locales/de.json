@@ -31129,17 +31129,17 @@
     "convertBack": "Zurückwandeln",
     "convert": "Umwandeln",
     "removeAgent": "Entfernen",
-    "allExhausted": "Alle Anmeldungen sind aufgebraucht; Orca wechselt, sobald eine wieder Nutzung hat.",
-    "autoSwitch": "Zur nächsten Anmeldung wechseln, wenn eine aufgebraucht ist, und angehaltene Arbeit fortsetzen",
+    "allExhausted": "Alle Konten haben ihre Nutzung aufgebraucht; Orca wechselt das Konto, sobald eines wieder Nutzung hat.",
+    "autoSwitch": "Konto wechseln, wenn die Nutzung aufgebraucht ist, und angehaltene Arbeit fortsetzen",
     "inUse": "In Verwendung",
     "use": "Verwenden",
     "removeLogin": "Entfernen",
-    "addLogin": "Anmeldung hinzufügen",
-    "addLoginNext": "Jetzt wie gewohnt bei {{agent}} anmelden; Orca behält diese Anmeldung hier.",
-    "addLoginName": "Name für diese Anmeldung",
+    "addLogin": "Konto hinzufügen",
+    "addLoginNext": "Jetzt wie gewohnt bei {{agent}} anmelden; Orca behält dieses Konto hier.",
+    "addLoginName": "Name für dieses Konto",
     "addLoginSubmit": "Hinzufügen",
     "cancel": "Abbrechen",
-    "originalLogin": "Anmeldung von vor dem Umwandeln",
+    "originalLogin": "Konto von vor dem Umwandeln",
     "window": {
       "session": "Sitzung",
       "weekly": "Woche",
@@ -31147,38 +31147,38 @@
       "other": "Limit"
     },
     "notSignedIn": "Noch nicht angemeldet",
-    "exhaustedUntil": "Aufgebraucht bis {{time}}",
-    "exhausted": "Aufgebraucht",
+    "exhaustedUntil": "Nutzung aufgebraucht bis {{time}}",
+    "exhausted": "Nutzung aufgebraucht",
     "reach": {
-      "live": "Laufende {{agent}}-Sitzungen übernehmen einen Wechsel bei ihrer nächsten Anfrage, ohne Neustart.",
-      "nextSession": "Laufende {{agent}}-Sitzungen behalten ihre Anmeldung; untätige Chats und neue Sitzungen nutzen die gewechselte."
+      "live": "Laufende {{agent}}-Sitzungen nutzen das neue Konto bei ihrer nächsten Anfrage, ohne Neustart.",
+      "nextSession": "Laufende {{agent}}-Sitzungen behalten ihr Konto; untätige Chats und neue Sitzungen nutzen das neue."
     },
-    "title": "Anmeldungswechsel",
-    "description": "Umwandeln macht die Anmeldedatei eines Agenten zu einem Link auf die gewählte Anmeldung, sodass ein Wechsel nur den Link ändert: Terminals laufen weiter, und auch Sitzungen außerhalb von Orca folgen. Zurückwandeln legt dort wieder eine normale Datei ab.",
+    "title": "Kontowechsel",
+    "description": "Umwandeln lässt Orca das Konto eines Agenten wechseln, ohne ihn neu zu starten: Die Anmeldedatei des Agenten wird zu einem Link auf das gewählte Konto, sodass Terminals weiterlaufen und auch Sitzungen außerhalb von Orca folgen. Zurückwandeln legt dort wieder eine normale Datei ab.",
     "addAgent": "Weiteren Agenten über seine Anmeldedatei hinzufügen",
     "agentName": "Name des Agenten",
     "agentLoginPath": "Vollständiger Pfad seiner Anmeldedatei",
     "addAgentSubmit": "Hinzufügen",
-    "systemDefaultLinked": "Systemstandard — {{login}}",
+    "systemDefaultLinked": "Systemstandard — {{account}}",
     "notices": {
-      "allExhaustedTitle": "Alle {{agent}}-Anmeldungen sind aufgebraucht",
-      "allExhaustedAt": "Die erste hat um {{time}} wieder Nutzung; Orca wechselt dann zu ihr und setzt fort.",
-      "allExhaustedUnknown": "Orca wechselt zur ersten Anmeldung, die wieder Nutzung hat, und setzt dann fort.",
-      "switchedTitle": "{{agent}} auf {{login}} gewechselt",
-      "switchedBody": "{{from}} hat sein Nutzungslimit erreicht; angehaltene Arbeit geht mit {{login}} weiter.",
-      "originalLogin": "Anmeldung von vor dem Umwandeln"
+      "allExhaustedTitle": "Alle {{agent}}-Konten haben ihre Nutzung aufgebraucht",
+      "allExhaustedAt": "Nächste Zurücksetzung: {{time}}. Orca wechselt dann zu diesem Konto und setzt fort.",
+      "allExhaustedUnknown": "Orca wechselt zum ersten Konto, das wieder Nutzung hat, und setzt dann fort.",
+      "switchedTitle": "{{agent}} nutzt jetzt {{account}}",
+      "switchedBody": "Die Nutzung von {{from}} ist aufgebraucht; angehaltene Arbeit geht mit {{account}} weiter.",
+      "originalLogin": "Konto von vor dem Umwandeln"
     },
     "picker": {
-      "title": "Andere Anmeldung verwenden",
-      "heading": "{{agent}}-Anmeldungen"
+      "title": "Anderes Konto verwenden",
+      "heading": "Die Nutzung von {{account}} ist aufgebraucht. Weiter mit:"
     },
     "manualTitle": "Wird durch erneutes Anmelden gewechselt",
     "reason": {
-      "keychain": "Die Anmeldung liegt im Schlüsselbund des Systems, den ein Dateilink nicht umschalten kann; zum Wechseln erneut anmelden.",
+      "keychain": "Die Anmeldung liegt im Schlüsselbund des Systems, den ein Dateilink nicht ändern kann; zum Kontowechsel erneut anmelden.",
       "ownAccounts": "Über die gespeicherten Konten auf dieser Seite wechseln.",
-      "database": "Die Anmeldung liegt in einer Datenbank mit den übrigen Daten; zum Wechseln erneut anmelden.",
+      "database": "Die Anmeldung liegt in einer Datenbank mit den übrigen Daten; zum Kontowechsel erneut anmelden.",
       "mixedConfig": "Die Schlüssel stehen in der Einstellungsdatei; dort ändern oder erneut anmelden.",
-      "followsClaude": "Nutzt die Claude-Code-Anmeldung und wechselt daher mit Claude.",
+      "followsClaude": "Nutzt das Claude-Code-Konto und wechselt daher mit Claude.",
       "unknownLocation": "Keine einzelne Anmeldedatei bekannt; wer sie kennt, fügt sie unten über ihren Pfad hinzu."
     }
   }

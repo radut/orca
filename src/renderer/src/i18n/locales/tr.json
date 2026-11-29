@@ -31551,17 +31551,17 @@
     "convertBack": "Geri dönüştür",
     "convert": "Dönüştür",
     "removeAgent": "Kaldır",
-    "allExhausted": "Tüm oturumların kullanımı bitti; biri yeniden kullanılabilir olduğunda Orca geçiş yapar.",
-    "autoSwitch": "Biri bittiğinde sonraki oturuma geç ve durmuş işi sürdür",
+    "allExhausted": "Tüm hesapların kullanımı bitti; biri yeniden kullanılabilir olduğunda Orca hesabı değiştirir.",
+    "autoSwitch": "Kullanım bittiğinde hesabı değiştir ve durmuş işi sürdür",
     "inUse": "Kullanımda",
     "use": "Kullan",
     "removeLogin": "Kaldır",
-    "addLogin": "Oturum ekle",
-    "addLoginNext": "Şimdi {{agent}} uygulamasına her zamanki gibi giriş yapın; Orca bu oturumu burada tutar.",
-    "addLoginName": "Bu oturumun adı",
+    "addLogin": "Hesap ekle",
+    "addLoginNext": "Şimdi {{agent}} uygulamasına her zamanki gibi giriş yapın; Orca bu hesabı burada tutar.",
+    "addLoginName": "Bu hesabın adı",
     "addLoginSubmit": "Ekle",
     "cancel": "İptal",
-    "originalLogin": "Dönüştürmeden önceki oturum",
+    "originalLogin": "Dönüştürmeden önceki hesap",
     "window": {
       "session": "Oturum",
       "weekly": "Hafta",
@@ -31569,38 +31569,38 @@
       "other": "Sınır"
     },
     "notSignedIn": "Henüz giriş yapılmadı",
-    "exhaustedUntil": "{{time}} saatine kadar bitti",
-    "exhausted": "Bitti",
+    "exhaustedUntil": "{{time}} saatine kadar kullanım bitti",
+    "exhausted": "Kullanım bitti",
     "reach": {
-      "live": "Çalışan {{agent}} oturumları değişikliği yeniden başlatmadan bir sonraki istekte alır.",
-      "nextSession": "Çalışan {{agent}} oturumları kendi oturumlarını korur; boştaki sohbetler ve yeni oturumlar yenisini kullanır."
+      "live": "Çalışan {{agent}} oturumları yeni hesabı yeniden başlatmadan bir sonraki istekte kullanır.",
+      "nextSession": "Çalışan {{agent}} oturumları kendi hesaplarını korur; boştaki sohbetler ve yeni oturumlar yenisini kullanır."
     },
-    "title": "Oturum değiştirme",
-    "description": "Dönüştür, bir ajanın oturum dosyasını seçtiğiniz oturuma giden bir bağlantıya çevirir; böylece geçiş yalnızca bağlantıyı değiştirir: terminaller çalışmaya devam eder, Orca dışındaki oturumlar da izler. Geri dönüştür oraya yeniden normal bir dosya koyar.",
+    "title": "Hesap değiştirme",
+    "description": "Dönüştür, Orca’nın bir ajanın hesabını yeniden başlatmadan değiştirmesini sağlar: ajanın oturum dosyası seçtiğiniz hesaba giden bir bağlantı olur; terminaller çalışmaya devam eder, Orca dışındaki oturumlar da izler. Geri dönüştür oraya yeniden normal bir dosya koyar.",
     "addAgent": "Oturum dosyasıyla başka bir ajan ekle",
     "agentName": "Ajan adı",
     "agentLoginPath": "Oturum dosyasının tam yolu",
     "addAgentSubmit": "Ekle",
-    "systemDefaultLinked": "Sistem varsayılanı — {{login}}",
+    "systemDefaultLinked": "Sistem varsayılanı — {{account}}",
     "notices": {
-      "allExhaustedTitle": "Tüm {{agent}} oturumlarının kullanımı bitti",
-      "allExhaustedAt": "İlki {{time}} saatinde yeniden kullanılabilir; Orca o zaman ona geçip sürdürür.",
-      "allExhaustedUnknown": "Orca yeniden kullanılabilir olan ilk oturuma geçip sürdürür.",
-      "switchedTitle": "{{agent}}, {{login}} oturumuna geçti",
-      "switchedBody": "{{from}} kullanım sınırına ulaştı; durmuş iş {{login}} ile sürüyor.",
-      "originalLogin": "Dönüştürmeden önceki oturum"
+      "allExhaustedTitle": "Tüm {{agent}} hesaplarının kullanımı bitti",
+      "allExhaustedAt": "Sonraki sıfırlama: {{time}}. Orca o zaman bu hesaba geçip sürdürür.",
+      "allExhaustedUnknown": "Orca kullanımı yeniden açılan ilk hesaba geçip sürdürür.",
+      "switchedTitle": "{{agent}} artık {{account}} kullanıyor",
+      "switchedBody": "{{from}} hesabının kullanımı bitti; durmuş iş {{account}} ile sürüyor.",
+      "originalLogin": "Dönüştürmeden önceki hesap"
     },
     "picker": {
-      "title": "Başka bir oturum kullan",
-      "heading": "{{agent}} oturumları"
+      "title": "Başka bir hesap kullan",
+      "heading": "{{account}} hesabının kullanımı bitti. Şununla devam et:"
     },
     "manualTitle": "Yeniden giriş yaparak değiştirilir",
     "reason": {
-      "keychain": "Oturumu sistem anahtarlığında; bir dosya bağlantısı bunu değiştiremez, değiştirmek için yeniden giriş yapın.",
+      "keychain": "Oturumu sistem anahtarlığında; bir dosya bağlantısı bunu değiştiremez, hesabı değiştirmek için yeniden giriş yapın.",
       "ownAccounts": "Bu sayfadaki kayıtlı hesaplarıyla değiştirin.",
-      "database": "Oturumu diğer verileriyle birlikte bir veritabanında; değiştirmek için yeniden giriş yapın.",
+      "database": "Oturumu diğer verileriyle birlikte bir veritabanında; hesabı değiştirmek için yeniden giriş yapın.",
       "mixedConfig": "Anahtarları ayar dosyasında; orada değiştirin veya yeniden giriş yapın.",
-      "followsClaude": "Claude Code oturumunu kullanır, bu yüzden Claude ile birlikte değişir.",
+      "followsClaude": "Claude Code hesabını kullanır, bu yüzden Claude ile birlikte değişir.",
       "unknownLocation": "Tek bir oturum dosyası bilinmiyor; biliyorsanız aşağıya yoluyla ekleyin."
     }
   }

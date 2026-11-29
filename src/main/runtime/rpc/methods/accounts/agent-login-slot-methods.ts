@@ -24,7 +24,7 @@ import {
 function slots(): AgentLoginSlotService {
   const service = getAgentLoginSlots()
   if (!service) {
-    throw new Error('Login switching is not available on this host.')
+    throw new Error('Account switching is not available on this host.')
   }
   return service
 }
