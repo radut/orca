@@ -30774,6 +30774,8 @@
       "followsClaude": "Claude Code のアカウントを使うため、Claude と一緒に切り替わります。",
       "unknownLocation": "単一のサインインファイルは分かっていません。分かる場合は下でパスを指定して追加してください。"
     },
-    "accountNumber": "アカウント {{n}}"
+    "accountNumber": "アカウント {{n}}",
+    "cardConvert": "変換すると、実行中のセッションを再起動せずに Orca がアカウントを切り替えられます。",
+    "active": "使用中"
   }
 }

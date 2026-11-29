@@ -32098,6 +32098,8 @@
       "followsClaude": "Usa a conta do Claude Code, então troca junto com o Claude.",
       "unknownLocation": "Não há um arquivo de login único conhecido; se souber qual é, adicione abaixo pelo caminho."
     },
-    "accountNumber": "Conta {{n}}"
+    "accountNumber": "Conta {{n}}",
+    "cardConvert": "Converter permite que o Orca troque de conta sem reiniciar as sessões em execução.",
+    "active": "Ativa"
   }
 }

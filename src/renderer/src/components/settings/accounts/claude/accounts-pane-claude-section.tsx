@@ -1,3 +1,4 @@
+import { AgentLoginCardControls } from '../login-slots/AgentLoginCardControls'
 import { AgentLoginSystemDefaultName } from '../login-slots/AgentLoginSystemDefaultName'
 import { Loader2, Plus, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
@@ -296,6 +297,11 @@ export function renderClaudeAccountsSection(
               )
             )}
           </div>
+          <AgentLoginCardControls
+            agent="claude"
+            target={accountOwner}
+            savedAccountIds={visibleClaudeAccounts.map((account) => account.id)}
+          />
         </SearchableSetting>
         {isRemoteAccountScope ? null : (
           <ClaudeOAuthUsageSetting

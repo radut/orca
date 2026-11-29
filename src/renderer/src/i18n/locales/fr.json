@@ -31666,6 +31666,8 @@
       "followsClaude": "Utilise le compte Claude Code, donc change avec Claude.",
       "unknownLocation": "Aucun fichier de connexion unique n’est connu ; si vous le connaissez, ajoutez-le ci-dessous par son chemin."
     },
-    "accountNumber": "Compte {{n}}"
+    "accountNumber": "Compte {{n}}",
+    "cardConvert": "Convertir permet à Orca de changer de compte sans redémarrer les sessions en cours.",
+    "active": "Actif"
   }
 }

@@ -520,7 +520,8 @@
       "autoSwitch": "Change account when usage runs out",
       "failed": "Could not change the account",
       "header": "{{agent}} account switching",
-      "accountNumber": "Account {{n}}"
+      "accountNumber": "Account {{n}}",
+      "convertHelp": "Changes the account without restarting running sessions."
     }
   },
   "agentHistory": {

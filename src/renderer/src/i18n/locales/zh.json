@@ -31219,6 +31219,8 @@
       "followsClaude": "使用 Claude Code 的账户，因此随 Claude 一起更换。",
       "unknownLocation": "尚不知道它的单一登录文件；如果你知道，请在下方按路径添加。"
     },
-    "accountNumber": "账户 {{n}}"
+    "accountNumber": "账户 {{n}}",
+    "cardConvert": "转换后，Orca 可以在不重启正在运行的会话的情况下更换账户。",
+    "active": "使用中"
   }
 }

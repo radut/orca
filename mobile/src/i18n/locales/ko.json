@@ -72,7 +72,8 @@
       "autoSwitch": "사용량이 소진되면 계정 바꾸기",
       "failed": "계정을 바꾸지 못했습니다",
       "header": "{{agent}} 계정 전환",
-      "accountNumber": "계정 {{n}}"
+      "accountNumber": "계정 {{n}}",
+      "convertHelp": "실행 중인 세션을 다시 시작하지 않고 계정을 바꿉니다."
     }
   },
   "agentHistory": {

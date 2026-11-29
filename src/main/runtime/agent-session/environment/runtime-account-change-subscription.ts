@@ -1,4 +1,5 @@
 import { withLinkedAccountView } from '../../../agent-logins/agent-login-account-view'
+import { subscribeAgentLoginChanges } from '../../../agent-logins/agent-login-slot-registry'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { getManagedDataAccountService } from '../../../managed-data-accounts/service'
 import type { AccountsSnapshot, RuntimeAccountServices } from './runtime-account-controller'
@@ -79,11 +80,14 @@ export function subscribeRuntimeAccountChanges(
   const unsubscribeRenames = [services.claudeAccounts, services.codexAccounts].map((accounts) =>
     accounts.onAccountRenamed(() => publish())
   )
+  // A converted agent's switch moves its link, not the services' selection, so say so here too.
+  const unsubscribeLinks = subscribeAgentLoginChanges(() => publish())
   return () => {
     active = false
     pending = undefined
     unsubscribeData()
     unsubscribeUsage()
     unsubscribeRenames.forEach((unsubscribe) => unsubscribe())
+    unsubscribeLinks()
   }
 }

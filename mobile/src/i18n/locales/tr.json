@@ -72,7 +72,8 @@
       "autoSwitch": "Kullanım bittiğinde hesabı değiştir",
       "failed": "Hesap değiştirilemedi",
       "header": "{{agent}} hesap değiştirme",
-      "accountNumber": "Hesap {{n}}"
+      "accountNumber": "Hesap {{n}}",
+      "convertHelp": "Çalışan oturumları yeniden başlatmadan hesabı değiştirir."
     }
   },
   "agentHistory": {

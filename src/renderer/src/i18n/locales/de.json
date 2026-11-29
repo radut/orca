@@ -31180,6 +31180,8 @@
       "followsClaude": "Nutzt das Claude-Code-Konto und wechselt daher mit Claude.",
       "unknownLocation": "Keine einzelne Anmeldedatei bekannt; wer sie kennt, fügt sie unten über ihren Pfad hinzu."
     },
-    "accountNumber": "Konto {{n}}"
+    "accountNumber": "Konto {{n}}",
+    "cardConvert": "Umwandeln lässt Orca das Konto wechseln, ohne laufende Sitzungen neu zu starten.",
+    "active": "Aktiv"
   }
 }

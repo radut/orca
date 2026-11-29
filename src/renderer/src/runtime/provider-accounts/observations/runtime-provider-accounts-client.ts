@@ -8,6 +8,7 @@ import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { translate } from '@/i18n/i18n'
+import { followLocalLinkedSelection } from './local-linked-selection-follow'
 
 // Mirrors OrcaRuntime.getAccountsSnapshot() / the accounts.subscribe payload.
 export type ProviderAccountsSnapshot = {
@@ -62,6 +63,7 @@ export function watchProviderAccounts(
 ): ProviderAccountsWatcher {
   if (target.kind === 'local') {
     let closed = false
+    let stopFollow: (() => void) | null = null
     void Promise.allSettled([
       window.api.claudeAccounts.list(),
       window.api.codexAccounts.list()
@@ -91,13 +93,21 @@ export function watchProviderAccounts(
       if (codexError) {
         failedProviders.push('codex')
       }
-      handlers.onSnapshot({
+      const lists = {
         claude:
           claudeResult.status === 'fulfilled' ? claudeResult.value : emptyClaudeAccountsState(),
-        codex: codexResult.status === 'fulfilled' ? codexResult.value : emptyCodexAccountsState(),
+        codex: codexResult.status === 'fulfilled' ? codexResult.value : emptyCodexAccountsState()
+      }
+      handlers.onSnapshot({
+        ...lists,
         rateLimits: null,
         ...(failedProviders.length > 0 ? { failedProviders } : {})
       })
+      if (!closed && failedProviders.length === 0) {
+        stopFollow = followLocalLinkedSelection(lists, (next) =>
+          handlers.onSnapshot({ ...next, rateLimits: null })
+        )
+      }
       // Publish healthy provider before failure, then recheck closed because snapshot handlers may dispose watcher.
       for (const error of [claudeError, codexError]) {
         if (error && !closed) {
@@ -108,6 +118,7 @@ export function watchProviderAccounts(
     return {
       close: () => {
         closed = true
+        stopFollow?.()
       }
     }
   }

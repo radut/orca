@@ -31602,6 +31602,8 @@
       "followsClaude": "Claude Code hesabını kullanır, bu yüzden Claude ile birlikte değişir.",
       "unknownLocation": "Tek bir oturum dosyası bilinmiyor; biliyorsanız aşağıya yoluyla ekleyin."
     },
-    "accountNumber": "Hesap {{n}}"
+    "accountNumber": "Hesap {{n}}",
+    "cardConvert": "Dönüştür, Orca’nın çalışan oturumları yeniden başlatmadan hesabı değiştirmesini sağlar.",
+    "active": "Etkin"
   }
 }

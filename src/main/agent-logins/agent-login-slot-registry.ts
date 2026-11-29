@@ -23,6 +23,7 @@ let service: AgentLoginSlotService | null = null
 let autoSwitch: AgentLoginAutoSwitch | null = null
 let notify: ((notice: AgentLoginNotice) => void) | null = null
 const switchListeners = new Set<() => void>()
+const changeListeners = new Set<() => void>()
 
 export type AgentLoginSlotWiring = {
   store: Store
@@ -187,6 +188,9 @@ export function installAgentLoginSlots(wiring: AgentLoginSlotWiring): AgentLogin
   wiring.rateLimits.onStateChange(() => void check.check())
   let wasAutoSwitching = isAutoSwitching(created)
   created.onChange(() => {
+    for (const listener of changeListeners) {
+      listener()
+    }
     // Turning switching on also turns on auto-continue, which resumes the stopped work.
     const autoSwitching = isAutoSwitching(created)
     if (autoSwitching && !wasAutoSwitching) {
@@ -237,6 +241,13 @@ export function bindAgentLoginNotices(send: (notice: AgentLoginNotice) => void):
 export function agentLoginWitness(provider: string): string {
   const record = service?.current().agents[provider]
   return record?.adopted ? `:login:${record.activeLoginId ?? ''}:${record.switchedAt ?? 0}` : ''
+}
+
+/** Any change of the switching record (a switch, Convert, a new account), even before the service
+ *  exists; account lists that show the linked selection republish on it. */
+export function subscribeAgentLoginChanges(changed: () => void): () => void {
+  changeListeners.add(changed)
+  return () => changeListeners.delete(changed)
 }
 
 export function subscribeAgentLoginSwitches(changed: () => void): () => void {

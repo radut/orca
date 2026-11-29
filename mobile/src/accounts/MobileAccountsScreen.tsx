@@ -1,4 +1,5 @@
 import { AgentLoginSlotsSection } from './agent-login-slots-section'
+import { AgentLoginCardRows } from './agent-login-card-rows'
 import { SystemDefaultAccountRow } from './system-default-account-row'
 import { useEffect, useState, useCallback } from 'react'
 import { View, ScrollView, ActivityIndicator } from 'react-native'
@@ -294,6 +295,14 @@ export function MobileAccountsScreen() {
               />
             )
           })}
+          <AgentLoginCardRows
+            agent={provider}
+            client={client}
+            reloadKey={providerAccountsReload}
+            savedAccountIds={state.accounts.map((account) => account.id)}
+            onNotice={setNotice}
+            onChanged={() => void refresh()}
+          />
           {signIn.addRow(provider, state.accounts)}
           {resetCredit && codexResetSupported && resetScope && connState === 'connected' ? (
             <CodexResetCreditAction

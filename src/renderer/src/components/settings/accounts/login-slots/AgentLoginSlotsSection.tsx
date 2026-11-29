@@ -9,6 +9,8 @@ import { changeAgentLoginSlots, useAgentLoginSlots } from './agent-login-slots-c
 import { AgentLoginSlotRow } from './AgentLoginSlotRow'
 import { AgentLoginManualList } from './AgentLoginManualList'
 
+const CARD_AGENTS: ReadonlySet<string> = new Set(['claude', 'codex'])
+
 /** Login switching for every agent whose login is one file on this host. */
 export function AgentLoginSlotsSection({
   target,
@@ -33,7 +35,8 @@ export function AgentLoginSlotsSection({
       )}
     >
       {state.slots
-        .filter((slot) => slot.loginPath !== null)
+        // Claude and Codex switch inside their own accounts cards.
+        .filter((slot) => slot.loginPath !== null && !CARD_AGENTS.has(slot.agent))
         .map((slot) => (
           <AgentLoginSlotRow key={slot.agent} slot={slot} target={target} />
         ))}

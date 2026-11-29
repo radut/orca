@@ -15,8 +15,13 @@ export function withLinkedAccountView<T extends AccountList>(
 ): T & { systemDefaultLinked?: true } {
   const record = getAgentLoginSlots()?.current().agents[agent]
   const active = record?.adopted ? record.activeLoginId : null
-  if (!active || !state.accounts.some((account) => account.id === active)) {
+  if (!record?.adopted) {
     return state
+  }
+  // Converted: the link is System default. A saved account it points at reads as active; one kept
+  // only by the switching record shows in the card's own rows.
+  if (!active || !state.accounts.some((account) => account.id === active)) {
+    return { ...state, systemDefaultLinked: true }
   }
   return {
     ...state,

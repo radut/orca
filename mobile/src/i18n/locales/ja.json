@@ -72,7 +72,8 @@
       "autoSwitch": "使用量が上限に達したらアカウントを切り替える",
       "failed": "アカウントを切り替えられませんでした",
       "header": "{{agent}} のアカウント切り替え",
-      "accountNumber": "アカウント {{n}}"
+      "accountNumber": "アカウント {{n}}",
+      "convertHelp": "実行中のセッションを再起動せずにアカウントを切り替えます。"
     }
   },
   "agentHistory": {

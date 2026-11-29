@@ -31558,6 +31558,8 @@
       "followsClaude": "Claude Code 계정을 사용하므로 Claude와 함께 바뀝니다.",
       "unknownLocation": "알려진 단일 로그인 파일이 없습니다. 알고 있다면 아래에 경로로 추가하세요."
     },
-    "accountNumber": "계정 {{n}}"
+    "accountNumber": "계정 {{n}}",
+    "cardConvert": "변환하면 Orca가 실행 중인 세션을 다시 시작하지 않고 계정을 바꿀 수 있습니다.",
+    "active": "사용 중"
   }
 }

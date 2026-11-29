@@ -31634,6 +31634,8 @@
       "followsClaude": "Uses the Claude Code account, so it changes with Claude.",
       "unknownLocation": "No single sign-in file is known for it; if you know it, add it below by its path."
     },
-    "accountNumber": "Account {{n}}"
+    "accountNumber": "Account {{n}}",
+    "cardConvert": "Convert lets Orca change the account without restarting running sessions.",
+    "active": "Active"
   }
 }

@@ -72,7 +72,8 @@
       "autoSwitch": "Cambiar de cuenta cuando se agote el uso",
       "failed": "No se pudo cambiar la cuenta",
       "header": "Cambio de cuenta de {{agent}}",
-      "accountNumber": "Cuenta {{n}}"
+      "accountNumber": "Cuenta {{n}}",
+      "convertHelp": "Cambia de cuenta sin reiniciar las sesiones en curso."
     }
   },
   "agentHistory": {

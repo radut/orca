@@ -72,7 +72,8 @@
       "autoSwitch": "Konto wechseln, wenn die Nutzung aufgebraucht ist",
       "failed": "Konto konnte nicht gewechselt werden",
       "header": "{{agent}}-Kontowechsel",
-      "accountNumber": "Konto {{n}}"
+      "accountNumber": "Konto {{n}}",
+      "convertHelp": "Wechselt das Konto, ohne laufende Sitzungen neu zu starten."
     }
   },
   "agentHistory": {

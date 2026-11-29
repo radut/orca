@@ -30777,6 +30777,8 @@
       "followsClaude": "使用 Claude Code 的帳號，因此隨 Claude 一起更換。",
       "unknownLocation": "尚不知道它的單一登入檔；如果你知道，請在下方依路徑新增。"
     },
-    "accountNumber": "帳號 {{n}}"
+    "accountNumber": "帳號 {{n}}",
+    "cardConvert": "轉換後，Orca 可以在不重新啟動正在執行的工作階段的情況下更換帳號。",
+    "active": "使用中"
   }
 }
