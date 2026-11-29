@@ -46,23 +46,37 @@ export function agentLoginUsageSummary(login: AgentLoginView, t: Translate): str
     .join(' · ')
 }
 
+/** Why an agent is switched by signing in again instead of by Convert; null when it converts. */
 export function agentLoginUnsupportedText(slot: AgentLoginSlotView, t: Translate): string | null {
   switch (slot.unsupported) {
-    case 'keychain':
-      return t(
-        'agentLogins.unsupported.keychain',
-        '{{agent}} keeps its login in the system keychain here, not in a file, so it switches with new sessions only.',
-        { agent: slot.name }
-      )
     case undefined:
       return null
+    case 'keychain':
+      return t(
+        'agentLogins.reason.keychain',
+        'Its login is in the system keychain, which a file link can’t switch; sign in again to change it.'
+      )
+    case 'own-accounts':
+      return t('agentLogins.reason.ownAccounts', 'Switch it with its saved accounts in this page.')
+    case 'database':
+      return t(
+        'agentLogins.reason.database',
+        'Its login is in a database with its other data; sign in again to change it.'
+      )
+    case 'mixed-config':
+      return t(
+        'agentLogins.reason.mixedConfig',
+        'Its keys are inside its settings file; change them there or sign in again.'
+      )
+    case 'follows-claude':
+      return t(
+        'agentLogins.reason.followsClaude',
+        'Uses the Claude Code login, so it switches with Claude.'
+      )
     default:
       return t(
-        'agentLogins.unsupported.other',
-        "Login switching isn't available for {{agent}} here.",
-        {
-          agent: slot.name
-        }
+        'agentLogins.reason.unknownLocation',
+        'No single login file is known for it; if you know it, add it below by its path.'
       )
   }
 }

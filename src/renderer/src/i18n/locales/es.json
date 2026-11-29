@@ -31645,10 +31645,6 @@
     "notSignedIn": "Aún sin iniciar sesión",
     "exhaustedUntil": "Agotado hasta las {{time}}",
     "exhausted": "Agotado",
-    "unsupported": {
-      "keychain": "{{agent}} guarda aquí su inicio de sesión en el llavero del sistema, no en un archivo, así que solo cambia con sesiones nuevas.",
-      "other": "El cambio de inicio de sesión no está disponible para {{agent}} aquí."
-    },
     "reach": {
       "live": "Las sesiones de {{agent}} en curso toman el cambio en su próxima solicitud, sin reiniciar.",
       "nextSession": "Las sesiones de {{agent}} en curso conservan su inicio de sesión; los chats inactivos y las sesiones nuevas usan el nuevo."
@@ -31671,6 +31667,15 @@
     "picker": {
       "title": "Usar otro inicio de sesión",
       "heading": "Inicios de sesión de {{agent}}"
+    },
+    "manualTitle": "Se cambia volviendo a iniciar sesión",
+    "reason": {
+      "keychain": "Su inicio de sesión está en el llavero del sistema, que un enlace de archivo no puede cambiar; vuelve a iniciar sesión para cambiarlo.",
+      "ownAccounts": "Cámbialo con sus cuentas guardadas en esta página.",
+      "database": "Su inicio de sesión está en una base de datos con sus otros datos; vuelve a iniciar sesión para cambiarlo.",
+      "mixedConfig": "Sus claves están en su archivo de configuración; cámbialas ahí o vuelve a iniciar sesión.",
+      "followsClaude": "Usa el inicio de sesión de Claude Code, así que cambia con Claude.",
+      "unknownLocation": "No se conoce un único archivo de inicio de sesión; si lo conoces, añádelo abajo por su ruta."
     }
   }
 }

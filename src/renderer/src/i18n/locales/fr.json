@@ -31635,10 +31635,6 @@
     "notSignedIn": "Pas encore connecté",
     "exhaustedUntil": "Épuisée jusqu’à {{time}}",
     "exhausted": "Épuisée",
-    "unsupported": {
-      "keychain": "{{agent}} garde ici sa connexion dans le trousseau du système, pas dans un fichier ; il ne change donc qu’avec les nouvelles sessions.",
-      "other": "Le changement de connexion n’est pas disponible pour {{agent}} ici."
-    },
     "reach": {
       "live": "Les sessions {{agent}} en cours prennent le changement à leur prochaine requête, sans redémarrage.",
       "nextSession": "Les sessions {{agent}} en cours gardent leur connexion ; les chats inactifs et les nouvelles sessions utilisent la nouvelle."
@@ -31661,6 +31657,15 @@
     "picker": {
       "title": "Utiliser une autre connexion",
       "heading": "Connexions {{agent}}"
+    },
+    "manualTitle": "Changé en se reconnectant",
+    "reason": {
+      "keychain": "Sa connexion est dans le trousseau du système, qu’un lien de fichier ne peut pas changer ; reconnectez-vous pour la changer.",
+      "ownAccounts": "Changez-la avec ses comptes enregistrés sur cette page.",
+      "database": "Sa connexion est dans une base de données avec ses autres données ; reconnectez-vous pour la changer.",
+      "mixedConfig": "Ses clés sont dans son fichier de réglages ; changez-les là ou reconnectez-vous.",
+      "followsClaude": "Utilise la connexion de Claude Code, donc change avec Claude.",
+      "unknownLocation": "Aucun fichier de connexion unique n’est connu ; si vous le connaissez, ajoutez-le ci-dessous par son chemin."
     }
   }
 }

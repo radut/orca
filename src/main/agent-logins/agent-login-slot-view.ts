@@ -4,6 +4,7 @@ import type {
   AgentLoginSlotsState
 } from '../../shared/agent-logins/agent-login-slot-types'
 import type { AgentLoginAdapter } from './agent-login-adapters'
+import { AGENT_LOGIN_MANUAL_AGENTS } from './agent-login-manual-agents'
 import { earliestAgentLoginReset } from './agent-login-catalog'
 import type { AgentLoginSlotService } from './agent-login-slot-service'
 import { emptyAgentLoginRecord, type AgentLoginStateFile } from './agent-login-state-file'
@@ -42,9 +43,19 @@ export async function agentLoginSlotsView(
   service: AgentLoginSlotService
 ): Promise<AgentLoginSlotsState> {
   const state = service.read()
-  return {
-    slots: await Promise.all(
-      service.adapters(state).map((adapter) => slotView(service, adapter, state))
-    )
-  }
+  const linked = await Promise.all(
+    service.adapters(state).map((adapter) => slotView(service, adapter, state))
+  )
+  const manual: AgentLoginSlotView[] = AGENT_LOGIN_MANUAL_AGENTS.map((entry) => ({
+    agent: entry.agent,
+    name: entry.name,
+    loginPath: null,
+    unsupported: entry.reason,
+    reach: 'next-session',
+    adopted: false,
+    autoSwitch: false,
+    activeLoginId: null,
+    logins: []
+  }))
+  return { slots: [...linked, ...manual] }
 }

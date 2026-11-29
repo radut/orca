@@ -7,6 +7,7 @@ import { Input } from '../../../ui/input'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { changeAgentLoginSlots, useAgentLoginSlots } from './agent-login-slots-client'
 import { AgentLoginSlotRow } from './AgentLoginSlotRow'
+import { AgentLoginManualList } from './AgentLoginManualList'
 
 /** Login switching for every agent whose login is one file on this host. */
 export function AgentLoginSlotsSection({
@@ -31,9 +32,12 @@ export function AgentLoginSlotsSection({
         "Convert turns an agent's login file into a link to the login you pick, so switching changes the link: terminals keep running, and plain sessions outside Orca follow too. Convert back puts a normal file there again."
       )}
     >
-      {state.slots.map((slot) => (
-        <AgentLoginSlotRow key={slot.agent} slot={slot} target={target} />
-      ))}
+      {state.slots
+        .filter((slot) => slot.loginPath !== null)
+        .map((slot) => (
+          <AgentLoginSlotRow key={slot.agent} slot={slot} target={target} />
+        ))}
+      <AgentLoginManualList slots={state.slots.filter((slot) => slot.loginPath === null)} />
       <div className="py-3">
         {draft === null ? (
           <Button variant="ghost" size="xs" onClick={() => setDraft({ name: '', loginPath: '' })}>

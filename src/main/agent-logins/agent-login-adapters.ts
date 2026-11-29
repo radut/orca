@@ -13,6 +13,7 @@ import {
 import { getSystemCodexHomePath } from '../codex/configuration/homes/codex-home-paths'
 import { getOpenCodeAuthFilePath } from '../rate-limits/providers/opencode-go/opencode-go-api-key-source'
 import { getGrokAuthPath } from '../rate-limits/providers/grok/grok-auth'
+import { AGENT_LOGIN_FILE_ADAPTERS } from './agent-login-file-adapters'
 
 export type AgentLoginAdapter = {
   agent: string
@@ -26,7 +27,7 @@ export type AgentLoginAdapter = {
   usage?: 'claude' | 'codex'
 }
 
-export const AGENT_LOGIN_ADAPTERS: readonly AgentLoginAdapter[] = [
+const FIRST_ADAPTERS: readonly AgentLoginAdapter[] = [
   {
     agent: 'claude',
     name: 'Claude Code',
@@ -72,6 +73,11 @@ export const AGENT_LOGIN_ADAPTERS: readonly AgentLoginAdapter[] = [
     loginPath: () => join(homedir(), '.qwen', 'oauth_creds.json'),
     reach: 'next-session'
   }
+]
+
+export const AGENT_LOGIN_ADAPTERS: readonly AgentLoginAdapter[] = [
+  ...FIRST_ADAPTERS,
+  ...AGENT_LOGIN_FILE_ADAPTERS
 ]
 
 export function customAgentLoginAdapter(entry: {

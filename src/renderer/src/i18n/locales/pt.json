@@ -32067,10 +32067,6 @@
     "notSignedIn": "Ainda sem login",
     "exhaustedUntil": "Esgotado até {{time}}",
     "exhausted": "Esgotado",
-    "unsupported": {
-      "keychain": "Aqui o {{agent}} guarda o login no chaveiro do sistema, não em um arquivo, então só troca com sessões novas.",
-      "other": "A troca de login não está disponível para o {{agent}} aqui."
-    },
     "reach": {
       "live": "Sessões do {{agent}} em execução adotam a troca na próxima solicitação, sem reiniciar.",
       "nextSession": "Sessões do {{agent}} em execução mantêm o login; chats ociosos e sessões novas usam o novo."
@@ -32093,6 +32089,15 @@
     "picker": {
       "title": "Usar outro login",
       "heading": "Logins do {{agent}}"
+    },
+    "manualTitle": "Troca ao entrar de novo",
+    "reason": {
+      "keychain": "O login fica no chaveiro do sistema, que um link de arquivo não troca; entre de novo para mudar.",
+      "ownAccounts": "Troque com as contas salvas nesta página.",
+      "database": "O login fica em um banco de dados com os outros dados; entre de novo para mudar.",
+      "mixedConfig": "As chaves ficam no arquivo de configurações; mude lá ou entre de novo.",
+      "followsClaude": "Usa o login do Claude Code, então troca junto com o Claude.",
+      "unknownLocation": "Não há um arquivo de login único conhecido; se souber qual é, adicione abaixo pelo caminho."
     }
   }
 }

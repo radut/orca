@@ -31149,10 +31149,6 @@
     "notSignedIn": "Noch nicht angemeldet",
     "exhaustedUntil": "Aufgebraucht bis {{time}}",
     "exhausted": "Aufgebraucht",
-    "unsupported": {
-      "keychain": "{{agent}} speichert seine Anmeldung hier im Schlüsselbund des Systems, nicht in einer Datei, und wechselt deshalb nur mit neuen Sitzungen.",
-      "other": "Anmeldungswechsel ist für {{agent}} hier nicht verfügbar."
-    },
     "reach": {
       "live": "Laufende {{agent}}-Sitzungen übernehmen einen Wechsel bei ihrer nächsten Anfrage, ohne Neustart.",
       "nextSession": "Laufende {{agent}}-Sitzungen behalten ihre Anmeldung; untätige Chats und neue Sitzungen nutzen die gewechselte."
@@ -31175,6 +31171,15 @@
     "picker": {
       "title": "Andere Anmeldung verwenden",
       "heading": "{{agent}}-Anmeldungen"
+    },
+    "manualTitle": "Wird durch erneutes Anmelden gewechselt",
+    "reason": {
+      "keychain": "Die Anmeldung liegt im Schlüsselbund des Systems, den ein Dateilink nicht umschalten kann; zum Wechseln erneut anmelden.",
+      "ownAccounts": "Über die gespeicherten Konten auf dieser Seite wechseln.",
+      "database": "Die Anmeldung liegt in einer Datenbank mit den übrigen Daten; zum Wechseln erneut anmelden.",
+      "mixedConfig": "Die Schlüssel stehen in der Einstellungsdatei; dort ändern oder erneut anmelden.",
+      "followsClaude": "Nutzt die Claude-Code-Anmeldung und wechselt daher mit Claude.",
+      "unknownLocation": "Keine einzelne Anmeldedatei bekannt; wer sie kennt, fügt sie unten über ihren Pfad hinzu."
     }
   }
 }

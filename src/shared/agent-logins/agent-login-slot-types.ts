@@ -7,11 +7,18 @@ export type AgentLoginSwitchReach = 'live' | 'next-session'
 
 /** Why an agent can't use a linked login file on this host. */
 export type AgentLoginUnsupportedReason =
+  /** The login lives in the OS keychain, which a file link can't redirect. */
   | 'keychain'
-  | 'wsl'
-  | 'remote-only'
-  | 'user-owned-link'
-  | 'no-login-file'
+  /** Orca's own saved accounts for this agent switch it already. */
+  | 'own-accounts'
+  /** The login sits in a database with the agent's other data. */
+  | 'database'
+  /** The keys sit inside the agent's general configuration. */
+  | 'mixed-config'
+  /** No single login file is documented for this host. */
+  | 'unknown-location'
+  /** Shares another agent's login (Claude Agent Teams runs Claude Code). */
+  | 'follows-claude'
 
 export type AgentLoginUsageWindow = {
   kind: 'session' | 'weekly' | 'monthly' | 'other'

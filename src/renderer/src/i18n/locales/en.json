@@ -31603,10 +31603,6 @@
     "notSignedIn": "Not signed in yet",
     "exhaustedUntil": "Used up until {{time}}",
     "exhausted": "Used up",
-    "unsupported": {
-      "keychain": "{{agent}} keeps its login in the system keychain here, not in a file, so it switches with new sessions only.",
-      "other": "Login switching isn't available for {{agent}} here."
-    },
     "reach": {
       "live": "Running {{agent}} sessions pick up a switch on their next request, without a restart.",
       "nextSession": "Running {{agent}} sessions keep their login; idle chats and new sessions use the switched one."
@@ -31629,6 +31625,15 @@
     "picker": {
       "title": "Use another login",
       "heading": "{{agent}} logins"
+    },
+    "manualTitle": "Switched by signing in again",
+    "reason": {
+      "keychain": "Its login is in the system keychain, which a file link can’t switch; sign in again to change it.",
+      "ownAccounts": "Switch it with its saved accounts in this page.",
+      "database": "Its login is in a database with its other data; sign in again to change it.",
+      "mixedConfig": "Its keys are inside its settings file; change them there or sign in again.",
+      "followsClaude": "Uses the Claude Code login, so it switches with Claude.",
+      "unknownLocation": "No single login file is known for it; if you know it, add it below by its path."
     }
   }
 }

@@ -30746,10 +30746,6 @@
     "notSignedIn": "尚未登入",
     "exhaustedUntil": "已用完，{{time}} 恢復",
     "exhausted": "已用完",
-    "unsupported": {
-      "keychain": "{{agent}} 在這裡把登入保存在系統鑰匙圈中而不是檔案裡，因此只能隨新工作階段切換。",
-      "other": "此處無法為 {{agent}} 切換登入。"
-    },
     "reach": {
       "live": "正在執行的 {{agent}} 工作階段會在下一次請求時採用新登入，無需重新啟動。",
       "nextSession": "正在執行的 {{agent}} 工作階段保留原登入；閒置的聊天和新工作階段使用切換後的登入。"
@@ -30772,6 +30768,15 @@
     "picker": {
       "title": "使用其他登入",
       "heading": "{{agent}} 登入"
+    },
+    "manualTitle": "透過重新登入切換",
+    "reason": {
+      "keychain": "它的登入保存在系統鑰匙圈中，檔案連結無法切換；請重新登入來更換。",
+      "ownAccounts": "用本頁中它的已儲存帳號來切換。",
+      "database": "它的登入與其他資料一起保存在資料庫中；請重新登入來更換。",
+      "mixedConfig": "它的金鑰在設定檔裡；請在那裡修改或重新登入。",
+      "followsClaude": "使用 Claude Code 的登入，因此隨 Claude 一起切換。",
+      "unknownLocation": "尚不知道它的單一登入檔；如果你知道，請在下方依路徑新增。"
     }
   }
 }

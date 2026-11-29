@@ -31188,10 +31188,6 @@
     "notSignedIn": "尚未登录",
     "exhaustedUntil": "已用完，{{time}} 恢复",
     "exhausted": "已用完",
-    "unsupported": {
-      "keychain": "{{agent}} 在这里把登录保存在系统钥匙串中而不是文件里，因此只能随新会话切换。",
-      "other": "此处无法为 {{agent}} 切换登录。"
-    },
     "reach": {
       "live": "正在运行的 {{agent}} 会话会在下一次请求时采用新登录，无需重启。",
       "nextSession": "正在运行的 {{agent}} 会话保留原登录；空闲的聊天和新会话使用切换后的登录。"
@@ -31214,6 +31210,15 @@
     "picker": {
       "title": "使用其他登录",
       "heading": "{{agent}} 登录"
+    },
+    "manualTitle": "通过重新登录切换",
+    "reason": {
+      "keychain": "它的登录保存在系统钥匙串中，文件链接无法切换；请重新登录来更换。",
+      "ownAccounts": "用本页中它的已保存账户来切换。",
+      "database": "它的登录与其他数据一起保存在数据库中；请重新登录来更换。",
+      "mixedConfig": "它的密钥在设置文件里；请在那里修改或重新登录。",
+      "followsClaude": "使用 Claude Code 的登录，因此随 Claude 一起切换。",
+      "unknownLocation": "尚不知道它的单一登录文件；如果你知道，请在下方按路径添加。"
     }
   }
 }

@@ -31571,10 +31571,6 @@
     "notSignedIn": "Henüz giriş yapılmadı",
     "exhaustedUntil": "{{time}} saatine kadar bitti",
     "exhausted": "Bitti",
-    "unsupported": {
-      "keychain": "{{agent}} burada oturumunu bir dosyada değil sistem anahtarlığında tutar, bu yüzden yalnızca yeni oturumlarla değişir.",
-      "other": "{{agent}} için oturum değiştirme burada kullanılamıyor."
-    },
     "reach": {
       "live": "Çalışan {{agent}} oturumları değişikliği yeniden başlatmadan bir sonraki istekte alır.",
       "nextSession": "Çalışan {{agent}} oturumları kendi oturumlarını korur; boştaki sohbetler ve yeni oturumlar yenisini kullanır."
@@ -31597,6 +31593,15 @@
     "picker": {
       "title": "Başka bir oturum kullan",
       "heading": "{{agent}} oturumları"
+    },
+    "manualTitle": "Yeniden giriş yaparak değiştirilir",
+    "reason": {
+      "keychain": "Oturumu sistem anahtarlığında; bir dosya bağlantısı bunu değiştiremez, değiştirmek için yeniden giriş yapın.",
+      "ownAccounts": "Bu sayfadaki kayıtlı hesaplarıyla değiştirin.",
+      "database": "Oturumu diğer verileriyle birlikte bir veritabanında; değiştirmek için yeniden giriş yapın.",
+      "mixedConfig": "Anahtarları ayar dosyasında; orada değiştirin veya yeniden giriş yapın.",
+      "followsClaude": "Claude Code oturumunu kullanır, bu yüzden Claude ile birlikte değişir.",
+      "unknownLocation": "Tek bir oturum dosyası bilinmiyor; biliyorsanız aşağıya yoluyla ekleyin."
     }
   }
 }
