@@ -51,7 +51,7 @@ export function parseTerminalChoicePrompt(screen: string | null | undefined): Ch
   }
   // The block above the question (the command and why it needs a yes) ends at the first blank line.
   const context: string[] = []
-  for (let index = questionIndex - 1; index >= 0 && context.length < 24; index -= 1) {
+  for (let index = questionIndex - 1; index >= 0; index -= 1) {
     const line = lines[index] ?? ''
     if (!line.trim() && context.some((entry) => entry.trim())) {
       break
@@ -60,11 +60,13 @@ export function parseTerminalChoicePrompt(screen: string | null | undefined): Ch
       context.unshift(line.replace(BORDER, ''))
     }
   }
-  const detail = context.join('\n').trim()
+  // The key covers the whole block; only the shown detail is capped.
+  const fullContext = context.join('\n').trim()
+  const detail = context.slice(-24).join('\n').trim()
   return {
     title: question,
     ...(detail ? { detail } : {}),
     options: options.map((option) => ({ label: option.label, send: option.number })),
-    screenMenu: JSON.stringify([question, detail, ...options.map((option) => option.label)])
+    screenMenu: JSON.stringify([question, fullContext, ...options.map((option) => option.label)])
   }
 }
