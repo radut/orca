@@ -31593,7 +31593,6 @@
     "addLoginName": "Name for this account",
     "addLoginSubmit": "Add",
     "cancel": "Cancel",
-    "originalLogin": "Account from before converting",
     "window": {
       "session": "Session",
       "weekly": "Week",
@@ -31620,7 +31619,7 @@
       "allExhaustedUnknown": "Orca changes to the first account with usage again and continues then.",
       "switchedTitle": "{{agent}} now uses {{account}}",
       "switchedBody": "Usage ran out on {{from}}; stopped work continues on {{account}}.",
-      "originalLogin": "Account from before converting"
+      "accountNumber": "Account {{n}}"
     },
     "picker": {
       "title": "Use another account",
@@ -31634,6 +31633,7 @@
       "mixedConfig": "Its keys are inside its settings file; change them there or sign in again.",
       "followsClaude": "Uses the Claude Code account, so it changes with Claude.",
       "unknownLocation": "No single sign-in file is known for it; if you know it, add it below by its path."
-    }
+    },
+    "accountNumber": "Account {{n}}"
   }
 }

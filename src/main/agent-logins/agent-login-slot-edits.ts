@@ -2,7 +2,6 @@
 import { randomUUID } from 'node:crypto'
 import { isAbsolute, join } from 'node:path'
 import { rm } from 'node:fs/promises'
-import { AGENT_LOGIN_ORIGINAL_ID } from '../../shared/agent-logins/agent-login-slot-types'
 import { AGENT_LOGIN_ADAPTERS } from './agent-login-adapters'
 import { storedLoginFile } from './agent-login-catalog'
 import {
@@ -14,6 +13,7 @@ import {
   withAgentLoginLock
 } from './agent-login-link'
 import { withRecord, type AgentLoginSlotService } from './agent-login-slot-service'
+import { placeConvertedLogin, storedLoginIdentity } from './agent-login-placement'
 import { emptyAgentLoginRecord, type AgentLoginRecord } from './agent-login-state-file'
 
 /** The default file becomes a link to a copy of itself, so nothing logs out; a person already on a
@@ -34,29 +34,30 @@ export async function convertAgentLogins(
       return { result: undefined }
     }
     const loginPath = service.loginPath(agent, state)
-    const original = storedLoginFile(service.deps.root, agent, AGENT_LOGIN_ORIGINAL_ID, loginPath)
-    if ((await agentLoginLinkState(loginPath, original)) === 'foreign-link') {
+    const convertedId = randomUUID()
+    const converted = storedLoginFile(service.deps.root, agent, convertedId, loginPath)
+    if ((await agentLoginLinkState(loginPath, converted)) === 'foreign-link') {
       throw new Error(`${loginPath} is already a link Orca didn't make; Orca leaves it alone.`)
     }
     const previous = state.agents[agent] ?? emptyAgentLoginRecord()
     const record: AgentLoginRecord = {
       ...previous,
       adopted: true,
-      activeLoginId: AGENT_LOGIN_ORIGINAL_ID,
+      activeLoginId: convertedId,
       switchedAt: Date.now(),
-      logins: [
-        { id: AGENT_LOGIN_ORIGINAL_ID, label: 'original', source: 'original' },
-        ...previous.logins.filter((login) => login.id !== AGENT_LOGIN_ORIGINAL_ID)
-      ]
+      logins: [...previous.logins, { id: convertedId, label: '', source: 'added' }]
     }
     let next = withRecord(state, agent, record)
     await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
-      await captureAgentLogin(loginPath, original)
-      await pointAgentLoginAt(loginPath, original)
+      await captureAgentLogin(loginPath, converted)
+      await pointAgentLoginAt(loginPath, converted)
     })
+    // The default login joins the accounts: merged into the saved one it signs in as, or named.
+    const who = await storedLoginIdentity(service, next, agent, convertedId)
+    next = await placeConvertedLogin(service, next, agent, convertedId, who)
     await service.save(next)
     const selected = service.deps.selectedAccountId(agent)
-    if (selected) {
+    if (selected && selected !== next.agents[agent]?.activeLoginId) {
       next = await service.switchNow(next, agent, selected, 'convert')
     }
     return { state: next, result: undefined }

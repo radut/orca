@@ -31517,7 +31517,6 @@
     "addLoginName": "이 계정의 이름",
     "addLoginSubmit": "추가",
     "cancel": "취소",
-    "originalLogin": "변환 전 계정",
     "window": {
       "session": "세션",
       "weekly": "주",
@@ -31544,7 +31543,7 @@
       "allExhaustedUnknown": "Orca가 다시 사용할 수 있게 된 첫 계정으로 바꾸고 계속합니다.",
       "switchedTitle": "{{agent}}가 이제 {{account}}을(를) 사용합니다",
       "switchedBody": "{{from}}의 사용량이 소진되었습니다. 멈춘 작업은 {{account}}에서 계속됩니다.",
-      "originalLogin": "변환 전 계정"
+      "accountNumber": "계정 {{n}}"
     },
     "picker": {
       "title": "다른 계정 사용",
@@ -31558,6 +31557,7 @@
       "mixedConfig": "키가 설정 파일 안에 있습니다. 거기서 바꾸거나 다시 로그인하세요.",
       "followsClaude": "Claude Code 계정을 사용하므로 Claude와 함께 바뀝니다.",
       "unknownLocation": "알려진 단일 로그인 파일이 없습니다. 알고 있다면 아래에 경로로 추가하세요."
-    }
+    },
+    "accountNumber": "계정 {{n}}"
   }
 }

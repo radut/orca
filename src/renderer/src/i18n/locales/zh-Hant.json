@@ -30736,7 +30736,6 @@
     "addLoginName": "此帳號的名稱",
     "addLoginSubmit": "新增",
     "cancel": "取消",
-    "originalLogin": "轉換前的帳號",
     "window": {
       "session": "工作階段",
       "weekly": "每週",
@@ -30763,7 +30762,7 @@
       "allExhaustedUnknown": "Orca 會切換到第一個恢復用量的帳號並繼續。",
       "switchedTitle": "{{agent}} 現在使用 {{account}}",
       "switchedBody": "{{from}} 的用量已用完；已停止的工作在 {{account}} 上繼續。",
-      "originalLogin": "轉換前的帳號"
+      "accountNumber": "帳號 {{n}}"
     },
     "picker": {
       "title": "使用其他帳號",
@@ -30777,6 +30776,7 @@
       "mixedConfig": "它的金鑰在設定檔裡；請在那裡修改或重新登入。",
       "followsClaude": "使用 Claude Code 的帳號，因此隨 Claude 一起更換。",
       "unknownLocation": "尚不知道它的單一登入檔；如果你知道，請在下方依路徑新增。"
-    }
+    },
+    "accountNumber": "帳號 {{n}}"
   }
 }

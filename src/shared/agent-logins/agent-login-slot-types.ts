@@ -35,6 +35,8 @@ export type AgentLoginView = {
   /** The login file holds a sign-in; false for a new login that still waits for one. */
   signedIn: boolean
   usage: AgentLoginUsageWindow[]
+  /** An account that names no person, shown as "Account N"; the label is then empty. */
+  ordinal?: number
   /** Set while the login's usage is used up; null when that is unknown. */
   exhaustedUntil?: number | null
 }
@@ -61,5 +63,3 @@ export type AgentLoginSlotView = {
 export type AgentLoginSlotsState = {
   slots: AgentLoginSlotView[]
 }
-
-export const AGENT_LOGIN_ORIGINAL_ID = 'original'

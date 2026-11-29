@@ -84,9 +84,8 @@ function SlotGroup({
           <ListRow
             key={login.id}
             title={
-              login.source === 'original'
-                ? t('accounts.loginSlots.original', 'Account from before converting')
-                : login.label
+              login.label ||
+              t('accounts.loginSlots.accountNumber', 'Account {{n}}', { n: login.ordinal ?? 1 })
             }
             subtitle={loginSubtitle(login, t)}
             selected={selected}

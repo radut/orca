@@ -14,6 +14,8 @@ import { AgentLoginSlotService, type AgentLoginSlotDeps } from './agent-login-sl
 import { AgentLoginAutoSwitch, type AgentLoginNotice } from './agent-login-auto-switch'
 import type { AgentLoginAccount } from './agent-login-catalog'
 import { installAgentLoginSelectionRoute } from './agent-login-selection-route'
+import { claudeGlobalConfigPath } from './agent-login-identity'
+import { placeOlderOriginals } from './agent-login-placement'
 import { normalizeClaudeRuntimeSelection } from '../claude-accounts/selection/runtime-selection'
 import { normalizeCodexRuntimeSelection } from '../codex-accounts/account-management/runtime-selection'
 
@@ -39,15 +41,19 @@ async function accountsFor(
   const names = settings.managedAccountDisplayNames ?? {}
   if (agent === 'claude') {
     const router = wiring.claudeRuntimeAuth.router
-    return settings.claudeManagedAccounts
-      .filter((account) => (account.managedAuthRuntime ?? 'host') === 'host')
-      .map((account) => {
-        return {
-          id: account.id,
-          label: names.claude?.[account.id] || account.email,
-          loginFile: join(router.accountHome(account.id), '.credentials.json')
-        }
-      })
+    return Promise.all(
+      settings.claudeManagedAccounts
+        .filter((account) => (account.managedAuthRuntime ?? 'host') === 'host')
+        .map(async (account) => {
+          const home = router.accountHome(account.id)
+          return {
+            id: account.id,
+            label: names.claude?.[account.id] || account.email,
+            loginFile: join(home, '.credentials.json'),
+            claudeConfigFile: await claudeGlobalConfigPath(home, router.userHome)
+          }
+        })
+    )
   }
   if (agent === 'codex') {
     return settings.codexManagedAccounts
@@ -201,12 +207,16 @@ export function installAgentLoginSlots(wiring: AgentLoginSlotWiring): AgentLogin
     return true
   })
   // Read the record once, then relink and watch what it converted.
-  void created.reconcileAll().then(() => {
-    wasAutoSwitching = isAutoSwitching(created)
-    keepUsageFresh()
-    syncWatchers()
-    void check.check()
-  })
+  // Older converts kept the default login as an unnamed row: place it among the accounts first.
+  void placeOlderOriginals(created)
+    .catch((error: unknown) => console.warn('[agent-logins] Could not place older rows:', error))
+    .then(() => created.reconcileAll())
+    .then(() => {
+      wasAutoSwitching = isAutoSwitching(created)
+      keepUsageFresh()
+      syncWatchers()
+      void check.check()
+    })
   return created
 }
 

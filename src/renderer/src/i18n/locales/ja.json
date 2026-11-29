@@ -30733,7 +30733,6 @@
     "addLoginName": "このアカウントの名前",
     "addLoginSubmit": "追加",
     "cancel": "キャンセル",
-    "originalLogin": "変換前のアカウント",
     "window": {
       "session": "セッション",
       "weekly": "週",
@@ -30760,7 +30759,7 @@
       "allExhaustedUnknown": "再び使えるようになった最初のアカウントに Orca が切り替えて続けます。",
       "switchedTitle": "{{agent}} は {{account}} を使用中です",
       "switchedBody": "{{from}} の使用量が上限に達しました。止まった作業は {{account}} で続きます。",
-      "originalLogin": "変換前のアカウント"
+      "accountNumber": "アカウント {{n}}"
     },
     "picker": {
       "title": "別のアカウントを使う",
@@ -30774,6 +30773,7 @@
       "mixedConfig": "キーは設定ファイルの中にあります。そこで変更するか、再サインインしてください。",
       "followsClaude": "Claude Code のアカウントを使うため、Claude と一緒に切り替わります。",
       "unknownLocation": "単一のサインインファイルは分かっていません。分かる場合は下でパスを指定して追加してください。"
-    }
+    },
+    "accountNumber": "アカウント {{n}}"
   }
 }

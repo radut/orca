@@ -7,10 +7,9 @@ import type {
   AgentLoginView
 } from '../../../../../../shared/agent-logins/agent-login-slot-types'
 
+/** The account's sign-in name; "Account N" only when the agent's login names no one. */
 export function agentLoginLabel(login: AgentLoginView, t: Translate): string {
-  return login.source === 'original'
-    ? t('agentLogins.originalLogin', 'Account from before converting')
-    : login.label
+  return login.label || t('agentLogins.accountNumber', 'Account {{n}}', { n: login.ordinal ?? 1 })
 }
 
 function windowName(kind: AgentLoginUsageWindow['kind'], t: Translate): string {

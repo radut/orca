@@ -31139,7 +31139,6 @@
     "addLoginName": "Name für dieses Konto",
     "addLoginSubmit": "Hinzufügen",
     "cancel": "Abbrechen",
-    "originalLogin": "Konto von vor dem Umwandeln",
     "window": {
       "session": "Sitzung",
       "weekly": "Woche",
@@ -31166,7 +31165,7 @@
       "allExhaustedUnknown": "Orca wechselt zum ersten Konto, das wieder Nutzung hat, und setzt dann fort.",
       "switchedTitle": "{{agent}} nutzt jetzt {{account}}",
       "switchedBody": "Die Nutzung von {{from}} ist aufgebraucht; angehaltene Arbeit geht mit {{account}} weiter.",
-      "originalLogin": "Konto von vor dem Umwandeln"
+      "accountNumber": "Konto {{n}}"
     },
     "picker": {
       "title": "Anderes Konto verwenden",
@@ -31180,6 +31179,7 @@
       "mixedConfig": "Die Schlüssel stehen in der Einstellungsdatei; dort ändern oder erneut anmelden.",
       "followsClaude": "Nutzt das Claude-Code-Konto und wechselt daher mit Claude.",
       "unknownLocation": "Keine einzelne Anmeldedatei bekannt; wer sie kennt, fügt sie unten über ihren Pfad hinzu."
-    }
+    },
+    "accountNumber": "Konto {{n}}"
   }
 }

@@ -31635,7 +31635,6 @@
     "addLoginName": "Nombre de esta cuenta",
     "addLoginSubmit": "Añadir",
     "cancel": "Cancelar",
-    "originalLogin": "Cuenta de antes de convertir",
     "window": {
       "session": "Sesión",
       "weekly": "Semana",
@@ -31662,7 +31661,7 @@
       "allExhaustedUnknown": "Orca cambia a la primera cuenta que vuelva a tener uso y continúa entonces.",
       "switchedTitle": "{{agent}} ahora usa {{account}}",
       "switchedBody": "Se agotó el uso de {{from}}; el trabajo detenido continúa con {{account}}.",
-      "originalLogin": "Cuenta de antes de convertir"
+      "accountNumber": "Cuenta {{n}}"
     },
     "picker": {
       "title": "Usar otra cuenta",
@@ -31676,6 +31675,7 @@
       "mixedConfig": "Sus claves están en su archivo de configuración; cámbialas ahí o vuelve a iniciar sesión.",
       "followsClaude": "Usa la cuenta de Claude Code, así que cambia con Claude.",
       "unknownLocation": "No se conoce un único archivo de inicio de sesión; si lo conoces, añádelo abajo por su ruta."
-    }
+    },
+    "accountNumber": "Cuenta {{n}}"
   }
 }

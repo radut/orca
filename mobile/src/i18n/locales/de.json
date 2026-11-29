@@ -69,10 +69,10 @@
       "exhaustedUntil": "Nutzung aufgebraucht bis {{time}}",
       "exhausted": "Nutzung aufgebraucht",
       "convert": "Orca das {{agent}}-Konto wechseln lassen",
-      "original": "Konto von vor dem Umwandeln",
       "autoSwitch": "Konto wechseln, wenn die Nutzung aufgebraucht ist",
       "failed": "Konto konnte nicht gewechselt werden",
-      "header": "{{agent}}-Kontowechsel"
+      "header": "{{agent}}-Kontowechsel",
+      "accountNumber": "Konto {{n}}"
     }
   },
   "agentHistory": {

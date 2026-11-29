@@ -18,7 +18,7 @@ async function slotView(
   const unsupported = adapter.unsupported?.(service.deps.platform)
   const logins = record.adopted
     ? (await service.entries(adapter.agent, state)).map(
-        ({ loginFile: _file, identityFile: _identity, identity: _who, ...view }) => view
+        ({ loginFile: _file, claudeConfigFile: _config, ...view }) => view
       )
     : []
   const allExhausted = logins.length > 0 && logins.every((login) => 'exhaustedUntil' in login)

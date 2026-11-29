@@ -14,6 +14,7 @@ import { getSystemCodexHomePath } from '../codex/configuration/homes/codex-home-
 import { getOpenCodeAuthFilePath } from '../rate-limits/providers/opencode-go/opencode-go-api-key-source'
 import { getGrokAuthPath } from '../rate-limits/providers/grok/grok-auth'
 import { AGENT_LOGIN_FILE_ADAPTERS } from './agent-login-file-adapters'
+import { claudeGlobalConfigPath } from './agent-login-identity'
 
 export type AgentLoginAdapter = {
   agent: string
@@ -25,6 +26,10 @@ export type AgentLoginAdapter = {
   unsupported?: (platform: NodeJS.Platform) => AgentLoginUnsupportedReason | undefined
   /** Usage meters Orca reads for this agent's logins. */
   usage?: 'claude' | 'codex'
+  /** How a login file names its account; others compare by bytes. */
+  identity?: 'claude' | 'codex'
+  /** Claude's global config for the default home, which names the default login's account. */
+  claudeConfigFile?: (env: NodeJS.ProcessEnv) => Promise<string>
 }
 
 const FIRST_ADAPTERS: readonly AgentLoginAdapter[] = [
@@ -38,7 +43,9 @@ const FIRST_ADAPTERS: readonly AgentLoginAdapter[] = [
     lockDir: (loginPath) => join(loginPath, '..', '.storage-write.lock'),
     // macOS keeps Claude's login in the Keychain, not in the file.
     unsupported: (platform) => (platform === 'darwin' ? 'keychain' : undefined),
-    usage: 'claude'
+    usage: 'claude',
+    identity: 'claude',
+    claudeConfigFile: (env) => claudeGlobalConfigPath(readUserClaudeConfigDir(env), homedir())
   },
   {
     agent: 'codex',
@@ -46,7 +53,8 @@ const FIRST_ADAPTERS: readonly AgentLoginAdapter[] = [
     loginPath: () => join(getSystemCodexHomePath(), 'auth.json'),
     // A running Codex reloads auth.json only for the account it started with.
     reach: 'next-session',
-    usage: 'codex'
+    usage: 'codex',
+    identity: 'codex'
   },
   {
     agent: 'opencode',

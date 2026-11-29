@@ -517,10 +517,10 @@
       "exhaustedUntil": "Usage used up until {{time}}",
       "exhausted": "Usage used up",
       "convert": "Let Orca change the {{agent}} account",
-      "original": "Account from before converting",
       "autoSwitch": "Change account when usage runs out",
       "failed": "Could not change the account",
-      "header": "{{agent}} account switching"
+      "header": "{{agent}} account switching",
+      "accountNumber": "Account {{n}}"
     }
   },
   "agentHistory": {

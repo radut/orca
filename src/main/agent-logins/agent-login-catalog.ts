@@ -1,11 +1,8 @@
-// Every login an agent can switch to: its stored logins (the original file, ones added here) and,
+// Every login an agent can switch to: its stored logins (the converted default, ones added here) and,
 // for Claude and Codex, Orca's saved accounts, whose own login file is the link target.
 import { access } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import {
-  AGENT_LOGIN_ORIGINAL_ID,
-  type AgentLoginView
-} from '../../shared/agent-logins/agent-login-slot-types'
+import type { AgentLoginView } from '../../shared/agent-logins/agent-login-slot-types'
 import type { AgentLoginRecord } from './agent-login-state-file'
 import { isAgentLoginExhausted, type AgentLoginReading } from './agent-login-usage'
 
@@ -15,13 +12,12 @@ export type AgentLoginAccount = {
   label: string
   loginFile: string
   /** Claude's global config beside the login, which names the signed-in person. */
-  identityFile?: string
+  claudeConfigFile?: string
 }
 
 export type AgentLoginEntry = AgentLoginView & {
   loginFile: string
-  identityFile?: string
-  identity?: Record<string, unknown>
+  claudeConfigFile?: string
 }
 
 export function storedLoginFile(
@@ -64,8 +60,8 @@ export async function agentLoginEntries(args: {
         signedIn: await fileExists(loginFile),
         usage: readings.get(login.id)?.windows ?? [],
         ...exhausted(login.id, login.exhaustedUntil),
-        loginFile,
-        ...(login.identity ? { identity: login.identity } : {})
+        ...(login.ordinal !== undefined ? { ordinal: login.ordinal } : {}),
+        loginFile
       }
     })
   )
@@ -78,15 +74,11 @@ export async function agentLoginEntries(args: {
       usage: readings.get(account.id)?.windows ?? [],
       ...exhausted(account.id, record.accountExhaustedUntil[account.id]),
       loginFile: account.loginFile,
-      ...(account.identityFile ? { identityFile: account.identityFile } : {})
+      ...(account.claudeConfigFile ? { claudeConfigFile: account.claudeConfigFile } : {})
     }))
   )
-  // The original first: it is the login the person had before converting.
-  return [
-    ...stored.filter((login) => login.id === AGENT_LOGIN_ORIGINAL_ID),
-    ...accounts,
-    ...stored.filter((login) => login.id !== AGENT_LOGIN_ORIGINAL_ID)
-  ]
+  // Saved accounts first, then the ones kept here, in the order they came.
+  return [...accounts, ...stored]
 }
 
 /** The next login with usage after `fromId`, in list order, wrapping around. */

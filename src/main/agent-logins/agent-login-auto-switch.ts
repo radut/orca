@@ -20,7 +20,7 @@ export const AGENT_LOGIN_NOTICE_COPY = {
   allExhaustedTitle: 'Every {{agent}} account has used up its usage',
   allExhaustedAt: 'Next reset: {{time}}. Orca changes to that account and continues then.',
   allExhaustedUnknown: 'Orca changes to the first account with usage again and continues then.',
-  originalLogin: 'Account from before converting',
+  accountNumber: 'Account {{n}}',
   switchedTitle: '{{agent}} now uses {{account}}',
   switchedBody: 'Usage ran out on {{from}}; stopped work continues on {{account}}.'
 } as const
@@ -57,7 +57,7 @@ export class AgentLoginAutoSwitch {
   }
 
   private label(login: AgentLoginEntry): string {
-    return login.source === 'original' ? this.text('originalLogin', {}) : login.label
+    return login.label || this.text('accountNumber', { n: login.ordinal ?? 1 })
   }
 
   /** Coalesced: a check asked for while one runs runs once more after it. */

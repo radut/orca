@@ -69,10 +69,10 @@
       "exhaustedUntil": "{{time}} saatine kadar kullanım bitti",
       "exhausted": "Kullanım bitti",
       "convert": "Orca {{agent}} hesabını değiştirebilsin",
-      "original": "Dönüştürmeden önceki hesap",
       "autoSwitch": "Kullanım bittiğinde hesabı değiştir",
       "failed": "Hesap değiştirilemedi",
-      "header": "{{agent}} hesap değiştirme"
+      "header": "{{agent}} hesap değiştirme",
+      "accountNumber": "Hesap {{n}}"
     }
   },
   "agentHistory": {

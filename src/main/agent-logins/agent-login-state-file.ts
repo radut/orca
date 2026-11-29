@@ -10,9 +10,15 @@ const StoredLogin = lazyZodSchema(() =>
   z.object({
     id: z.string().min(1),
     label: z.string(),
+    /** `original` is how older versions stored the converted default login; it is renamed on read. */
     source: z.enum(['original', 'added']),
-    /** Claude's `oauthAccount`, restored to its global config while this login is selected. */
     identity: z.record(z.string(), z.unknown()).optional(),
+    /** Who the login signs in as, when the agent says so. */
+    accountId: z.string().optional(),
+    organizationId: z.string().optional(),
+    email: z.string().optional(),
+    /** Its place among unnamed accounts: shown as "Account N". */
+    ordinal: z.number().optional(),
     exhaustedUntil: z.number().nullable().optional()
   })
 )

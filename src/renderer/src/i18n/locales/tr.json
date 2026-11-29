@@ -31561,7 +31561,6 @@
     "addLoginName": "Bu hesabın adı",
     "addLoginSubmit": "Ekle",
     "cancel": "İptal",
-    "originalLogin": "Dönüştürmeden önceki hesap",
     "window": {
       "session": "Oturum",
       "weekly": "Hafta",
@@ -31588,7 +31587,7 @@
       "allExhaustedUnknown": "Orca kullanımı yeniden açılan ilk hesaba geçip sürdürür.",
       "switchedTitle": "{{agent}} artık {{account}} kullanıyor",
       "switchedBody": "{{from}} hesabının kullanımı bitti; durmuş iş {{account}} ile sürüyor.",
-      "originalLogin": "Dönüştürmeden önceki hesap"
+      "accountNumber": "Hesap {{n}}"
     },
     "picker": {
       "title": "Başka bir hesap kullan",
@@ -31602,6 +31601,7 @@
       "mixedConfig": "Anahtarları ayar dosyasında; orada değiştirin veya yeniden giriş yapın.",
       "followsClaude": "Claude Code hesabını kullanır, bu yüzden Claude ile birlikte değişir.",
       "unknownLocation": "Tek bir oturum dosyası bilinmiyor; biliyorsanız aşağıya yoluyla ekleyin."
-    }
+    },
+    "accountNumber": "Hesap {{n}}"
   }
 }
