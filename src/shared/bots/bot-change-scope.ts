@@ -28,6 +28,8 @@ export type BotNeedsYouCounts = {
   counts: Readonly<Record<string, number>>
   at: number
   staleInMs?: number
+  /** Each counted bot's newest event by anyone but the owner among those items; absent from an older host. */
+  othersLast?: Readonly<Record<string, number>>
 }
 
 /** A notice's scope. No `botIds`: every bot (an older host says nothing more). No `kinds`: anything.
@@ -329,4 +331,8 @@ function namedRooms(groupIds: readonly unknown[]): ReadonlySet<string> {
   return rooms
 }
 
-export { readBotChangeScope, readBotChangeScopeWithItems } from './bot-change-scope-wire'
+export {
+  readBotChangeScope,
+  readBotChangeScopeWithItems,
+  readNumbers
+} from './bot-change-scope-wire'
