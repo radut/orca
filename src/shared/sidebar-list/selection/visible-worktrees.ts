@@ -7,7 +7,6 @@ import { isListedByFolderWorkspace } from '../../project/catalog/hidden-projects
 import { isWorktreeRetiredByRemoval } from '../../worktree/removal/removal-visibility'
 import {
   filterWorkspaceRows,
-  isHiddenByWorkspaceStatus,
   type WorkspaceRowFactReader,
   type WorkspaceRowFilters
 } from '../../workspace-view/workspace-row-filters'
@@ -15,6 +14,7 @@ import {
   getSidebarLineageParentsByIdentity,
   type SidebarLineageParentIdentities
 } from '../lineage/worktree-lineage-projection'
+import { withoutHiddenStatusLanes } from './hidden-status-lanes'
 
 export type VisibleSidebarWorktreeInputs = {
   /** Every catalog row, one per host-qualified identity. */
@@ -70,13 +70,14 @@ export function selectVisibleSidebarWorktreesMarkingHidden({
   // Hidden projects are no filter: neither a reveal nor a child's lineage brings their rows back;
   // only a folder workspace above them lists them.
   const ancestorByIdentity = withoutHiddenProjectRows(everyAncestorByIdentity, facts)
-  const isExcludedAncestor = (row: Worktree): boolean =>
-    isHiddenByWorkspaceStatus(filters, facts, row)
-
-  let all = filterWorkspaceRows(rows, filters, {
-    ...facts,
-    isArchived: (row) => facts.isArchived(row) || isWorktreeRetiredByRemoval(row)
-  })
+  let all = filterWorkspaceRows(
+    rows,
+    { ...filters, hideWorkspacesByStatus: false },
+    {
+      ...facts,
+      isArchived: (row) => facts.isArchived(row) || isWorktreeRetiredByRemoval(row)
+    }
+  )
 
   if (forcedVisibleWorktreeIds && forcedVisibleWorktreeIds.length > 0) {
     const includedIds = new Set(all.map((worktree) => worktree.id))
@@ -104,8 +105,7 @@ export function selectVisibleSidebarWorktreesMarkingHidden({
       ancestorByIdentity,
       worktreeLineageById,
       selectedRepoIds,
-      lineageParentIdentities,
-      isExcludedAncestor
+      lineageParentIdentities
     )
   }
   all = all
@@ -121,10 +121,23 @@ export function selectVisibleSidebarWorktreesMarkingHidden({
           ancestorByIdentity,
           worktreeLineageById,
           selectedRepoIds,
-          lineageParentIdentities,
-          isExcludedAncestor
+          lineageParentIdentities
         )
-  return { worktrees, filterHiddenIdentities }
+  return {
+    worktrees: withoutHiddenStatusLanes(worktrees, {
+      filters,
+      facts,
+      parentByIdentity: getSidebarLineageParentsByIdentity(
+        worktreeLineageById,
+        ancestorByIdentity,
+        lineageParentIdentities
+      ),
+      selectedRepoIds,
+      forcedIds: new Set(forcedVisibleWorktreeIds),
+      forcedIdentities: filterHiddenIdentities
+    }),
+    filterHiddenIdentities
+  }
 }
 
 /** Appends each forced row the filters left out (never archived or in a hidden project). */
@@ -184,8 +197,7 @@ function addVisibleLineageAncestors(
   ancestorByIdentity: ReadonlyMap<string, Worktree>,
   lineageById: Record<string, WorktreeLineage>,
   selectedRepoIds: ReadonlySet<string> | null,
-  lineageParentIdentities: SidebarLineageParentIdentities | undefined,
-  isExcludedAncestor: (row: Worktree) => boolean
+  lineageParentIdentities: SidebarLineageParentIdentities | undefined
 ): Worktree[] {
   const result: Worktree[] = []
   const included = new Set<string>()
@@ -208,12 +220,9 @@ function addVisibleLineageAncestors(
     }
     visiting.add(identity)
     const parent = parentByIdentity.get(identity)
-    // Repository and status filters are hard boundaries; ordinary filters may retain ancestors.
-    if (
-      parent &&
-      (!selectedRepoIds || selectedRepoIds.has(parent.repoId)) &&
-      !isExcludedAncestor(parent)
-    ) {
+    // Repository filters are a hard boundary; ordinary filters may retain ancestors. Status is
+    // judged on the lane a family is drawn in (withoutHiddenStatusLanes).
+    if (parent && (!selectedRepoIds || selectedRepoIds.has(parent.repoId))) {
       addWithAncestors(parent)
     }
     if (!included.has(identity)) {
