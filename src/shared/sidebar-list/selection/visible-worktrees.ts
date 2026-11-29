@@ -70,13 +70,17 @@ export function selectVisibleSidebarWorktreesMarkingHidden({
   // Hidden projects are no filter: neither a reveal nor a child's lineage brings their rows back;
   // only a folder workspace above them lists them.
   const ancestorByIdentity = withoutHiddenProjectRows(everyAncestorByIdentity, facts)
-  const isExcludedAncestor = (row: Worktree): boolean =>
-    isHiddenByWorkspaceStatus(filters, facts, row)
+  // Status is judged on the lane a family is drawn in (its root's), so no ancestor is excluded here.
+  const isExcludedAncestor = (): boolean => false
 
-  let all = filterWorkspaceRows(rows, filters, {
-    ...facts,
-    isArchived: (row) => facts.isArchived(row) || isWorktreeRetiredByRemoval(row)
-  })
+  let all = filterWorkspaceRows(
+    rows,
+    { ...filters, hideWorkspacesByStatus: false },
+    {
+      ...facts,
+      isArchived: (row) => facts.isArchived(row) || isWorktreeRetiredByRemoval(row)
+    }
+  )
 
   if (forcedVisibleWorktreeIds && forcedVisibleWorktreeIds.length > 0) {
     const includedIds = new Set(all.map((worktree) => worktree.id))
@@ -124,7 +128,61 @@ export function selectVisibleSidebarWorktreesMarkingHidden({
           lineageParentIdentities,
           isExcludedAncestor
         )
-  return { worktrees, filterHiddenIdentities }
+  return {
+    worktrees: filters.hideWorkspacesByStatus
+      ? withoutHiddenStatusLanes(
+          worktrees,
+          (root) => isHiddenByWorkspaceStatus(filters, facts, root),
+          {
+            parentByIdentity: getSidebarLineageParentsByIdentity(
+              worktreeLineageById,
+              ancestorByIdentity,
+              lineageParentIdentities
+            ),
+            selectedRepoIds,
+            forcedIds: new Set(forcedVisibleWorktreeIds),
+            forcedIdentities: filterHiddenIdentities
+          }
+        )
+      : worktrees,
+    filterHiddenIdentities
+  }
+}
+
+/** "Hide by status" hides a family with its root: every row is drawn in its root's status lane. */
+function withoutHiddenStatusLanes(
+  worktrees: Worktree[],
+  isHiddenRoot: (root: Worktree) => boolean,
+  lineage: {
+    parentByIdentity: ReadonlyMap<string, Worktree>
+    selectedRepoIds: ReadonlySet<string> | null
+    forcedIds: ReadonlySet<string>
+    forcedIdentities: ReadonlySet<string>
+  }
+): Worktree[] {
+  const rootOf = (row: Worktree): Worktree => {
+    const seen = new Set<string>()
+    let root = row
+    for (;;) {
+      const identity = getWorktreeHostIdentity(root)
+      const parent = lineage.parentByIdentity.get(identity)
+      if (
+        !parent ||
+        seen.has(identity) ||
+        (lineage.selectedRepoIds && !lineage.selectedRepoIds.has(parent.repoId))
+      ) {
+        return root
+      }
+      seen.add(identity)
+      root = parent
+    }
+  }
+  return worktrees.filter(
+    (row) =>
+      lineage.forcedIds.has(row.id) ||
+      lineage.forcedIdentities.has(getWorktreeHostIdentity(row)) ||
+      !isHiddenRoot(rootOf(row))
+  )
 }
 
 /** Appends each forced row the filters left out (never archived or in a hidden project). */
