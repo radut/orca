@@ -2872,6 +2872,8 @@
       "workspaceOptions": "Параметры рабочих пространств",
       "done": "Готово",
       "reset": "Сбросить",
+      "hideByStatus": "Скрыть по статусу",
+      "hideStatus": "Скрыть рабочие области со статусом «{{status}}»",
       "computers": "Компьютеры",
       "hideAutomationWorkspaces": "Скрыть созданные автоматизацией",
       "hideCliWorkspaces": "Скрыть созданные через CLI",
