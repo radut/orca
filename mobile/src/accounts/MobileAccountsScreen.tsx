@@ -1,4 +1,5 @@
 import { AgentLoginSlotsSection } from './agent-login-slots-section'
+import { SystemDefaultAccountRow } from './system-default-account-row'
 import { useEffect, useState, useCallback } from 'react'
 import { View, ScrollView, ActivityIndicator } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -24,8 +25,7 @@ import {
   type ProviderKey,
   getActiveProviderRateLimits,
   getInactiveProviderUsage,
-  getSystemDefaultProviderUsage,
-  hasActiveProviderUsage
+  getSystemDefaultProviderUsage
 } from './usage/usage-selectors'
 import { getProviderDisplayName } from '../../../src/shared/agent-usage/display/usage-provider-windows'
 import { ProviderUsageWindows } from './ProviderUsageWindows'
@@ -227,25 +227,17 @@ export function MobileAccountsScreen() {
           first={provider === 'claude'}
         />
         <ListGroup>
-          {/* A blocked row drops its press instead of dimming, so the picked one keeps full contrast. */}
-          <ListRow
-            key="default"
-            title={t('accounts.screen.default', 'System default')}
-            subtitle={t('accounts.screen.agentLogin', "Use the agent's own login")}
-            detail={
-              hasActiveProviderUsage(systemDefaultUsage.limits) ? (
-                <ProviderUsageWindows
-                  limits={systemDefaultUsage.limits}
-                  now={now}
-                  isFetching={systemDefaultUsage.isFetching}
-                  showEmptyWindows
-                />
-              ) : undefined
-            }
-            accessory={busyAccountId === `${provider}:default` ? spinner : undefined}
-            selected={activeAccountId === null}
-            onPress={switchBlocked ? undefined : () => void selectAccount(provider, null)}
-          />
+          {/* A blocked row drops its press instead of dimming, so the picked one keeps full contrast.
+              Converted: System default is the selected account's link, shown on its row. */}
+          {state.systemDefaultLinked === true ? null : (
+            <SystemDefaultAccountRow
+              usage={systemDefaultUsage}
+              now={now}
+              accessory={busyAccountId === `${provider}:default` ? spinner : undefined}
+              selected={activeAccountId === null}
+              onPress={switchBlocked ? undefined : () => void selectAccount(provider, null)}
+            />
+          )}
           {state.accounts.map((account) => {
             const isActive = activeAccountId === account.id
             const inactiveEntry = !isActive

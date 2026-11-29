@@ -1,3 +1,4 @@
+import { withLinkedAccountView } from '../../../agent-logins/agent-login-account-view'
 import type { ClaudeAccountSwitchRunningSessions } from '../../../../shared/agent-accounts/claude/claude-account-switch-settings'
 import type { ClaudeAccountService } from '../../../claude-accounts/service'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
@@ -233,18 +234,25 @@ export class RuntimeAccountController {
       ...(options.answersAsk ? { answersAskFor: accountId } : {}),
       ...(options.answersAsk && options.answersAskId ? { answersAskId: options.answersAskId } : {})
     })
-    return runningSessions ? { ...after, runningSessions } : after
+    const shown = withLinkedAccountView('claude', after)
+    return runningSessions ? { ...shown, runningSessions } : shown
   }
 
-  selectCodex(accountId: string | null): Promise<CodexRateLimitAccountsState> {
-    return this.requireServices().codexAccounts.selectAccount(accountId)
+  async selectCodex(accountId: string | null): Promise<CodexRateLimitAccountsState> {
+    return withLinkedAccountView(
+      'codex',
+      await this.requireServices().codexAccounts.selectAccount(accountId)
+    )
   }
 
-  selectCodexForTarget(
+  async selectCodexForTarget(
     accountId: string | null,
     target: CodexAccountSelectionTarget
   ): Promise<CodexRateLimitAccountsState> {
-    return this.requireServices().codexAccounts.selectAccountForTarget(accountId, target)
+    return withLinkedAccountView(
+      'codex',
+      await this.requireServices().codexAccounts.selectAccountForTarget(accountId, target)
+    )
   }
 
   async consumeCodexResetCredit(

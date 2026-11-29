@@ -1,3 +1,4 @@
+import { withLinkedAccountView } from '../../../agent-logins/agent-login-account-view'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { getManagedDataAccountService } from '../../../managed-data-accounts/service'
 import type { AccountsSnapshot, RuntimeAccountServices } from './runtime-account-controller'
@@ -43,8 +44,11 @@ export function subscribeRuntimeAccountChanges(
             const snapshot = change.usage
               ? {
                   ...snapshots.dataAccounts(),
-                  claude: services.claudeAccounts.listAccounts(),
-                  codex: await services.codexAccounts.listAccounts(),
+                  claude: withLinkedAccountView('claude', services.claudeAccounts.listAccounts()),
+                  codex: withLinkedAccountView(
+                    'codex',
+                    await services.codexAccounts.listAccounts()
+                  ),
                   rateLimits: change.usage
                 }
               : await snapshots.stream()

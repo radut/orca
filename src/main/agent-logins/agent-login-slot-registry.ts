@@ -15,7 +15,7 @@ import { AgentLoginAutoSwitch, type AgentLoginNotice } from './agent-login-auto-
 import type { AgentLoginAccount } from './agent-login-catalog'
 import { installAgentLoginSelectionRoute } from './agent-login-selection-route'
 import { claudeGlobalConfigPath } from './agent-login-identity'
-import { placeOlderOriginals } from './agent-login-placement'
+import { claimDefaultSignIns, placeOlderOriginals } from './agent-login-placement'
 import { normalizeClaudeRuntimeSelection } from '../claude-accounts/selection/runtime-selection'
 import { normalizeCodexRuntimeSelection } from '../codex-accounts/account-management/runtime-selection'
 
@@ -98,7 +98,10 @@ function watchLoginFiles(slots: AgentLoginSlotService): () => void {
   let pending: ReturnType<typeof setTimeout> | undefined
   const relink = (): void => {
     clearTimeout(pending)
-    pending = setTimeout(() => void slots.reconcileAll(), 250)
+    pending = setTimeout(
+      () => void slots.reconcileAll().then(() => claimDefaultSignIns(slots)),
+      250
+    )
   }
   const sync = (): void => {
     const wanted = new Map<string, string>()
@@ -211,6 +214,7 @@ export function installAgentLoginSlots(wiring: AgentLoginSlotWiring): AgentLogin
   void placeOlderOriginals(created)
     .catch((error: unknown) => console.warn('[agent-logins] Could not place older rows:', error))
     .then(() => created.reconcileAll())
+    .then(() => claimDefaultSignIns(created))
     .then(() => {
       wasAutoSwitching = isAutoSwitching(created)
       keepUsageFresh()

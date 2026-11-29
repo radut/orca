@@ -14,7 +14,7 @@ import type { AccountsPaneSectionModel } from '../accounts-pane-types'
 export function renderCodexSystemDefaultButton(
   model: AccountsPaneSectionModel,
   t: Translate
-): React.JSX.Element {
+): React.JSX.Element | null {
   const {
     accountOwner,
     accountRuntime,
@@ -31,6 +31,10 @@ export function renderCodexSystemDefaultButton(
     systemCodexNeedsSignIn,
     visibleCodexAccounts
   } = model
+  // Converted: System default is the selected account's link, shown on its row.
+  if (codexAccounts.systemDefaultLinked) {
+    return null
+  }
   const systemDefaultLanes = getSystemDefaultLanes(
     accountRuntime,
     systemDefaultCandidates(codexAccounts.accounts, visibleCodexAccounts, accountVisibilityOptions),

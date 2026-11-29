@@ -12,6 +12,8 @@ export type AgentLoginIdentity = {
   /** Claude's organization, which tells two seats of one email apart. */
   organizationId?: string
   email?: string
+  /** SHA-256 of the login's refresh token: the same until either side refreshes. */
+  tokenDigest?: string
   /** SHA-256 of the login file, for agents that name no account. */
   digest?: string
 }
@@ -68,14 +70,36 @@ export async function readAgentLoginIdentity(
   claudeConfigFile?: string
 ): Promise<AgentLoginIdentity> {
   const bytes = await readFile(loginFile).catch(() => null)
-  const digest = bytes ? createHash('sha256').update(bytes).digest('hex') : undefined
+  const digest = bytes ? sha256(bytes) : undefined
+  const refresh = bytes ? refreshToken(bytes.toString('utf8')) : undefined
+  const tokenDigest = refresh ? sha256(Buffer.from(refresh)) : undefined
   const named: AgentLoginIdentity =
     kind === 'claude' && claudeConfigFile
       ? await claudeIdentity(claudeConfigFile)
       : kind === 'codex' && bytes
         ? codexIdentity(bytes.toString('utf8'))
         : {}
-  return { ...named, ...(digest ? { digest } : {}) }
+  return { ...named, ...(tokenDigest ? { tokenDigest } : {}), ...(digest ? { digest } : {}) }
+}
+
+const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex')
+
+/** The refresh token at the top level or one level down (Claude's `claudeAiOauth`, Codex's
+ *  `tokens`); never logged, only hashed. */
+function refreshToken(contents: string): string | undefined {
+  let value: unknown
+  try {
+    value = JSON.parse(contents)
+  } catch {
+    return undefined
+  }
+  if (!isRecord(value)) {
+    return undefined
+  }
+  const pick = (record: Record<string, unknown>) =>
+    text(record.refreshToken) ?? text(record.refresh_token)
+  const nested = Object.values(value).filter(isRecord).map(pick)
+  return pick(value) ?? nested.find(Boolean)
 }
 
 function codexIdentity(contents: string): AgentLoginIdentity {
@@ -96,6 +120,9 @@ export function isSameAgentLogin(a: AgentLoginIdentity, b: AgentLoginIdentity): 
       a.email.toLowerCase() === b.email.toLowerCase() &&
       (!a.organizationId || !b.organizationId || a.organizationId === b.organizationId)
     )
+  }
+  if (a.tokenDigest && b.tokenDigest && a.tokenDigest === b.tokenDigest) {
+    return true
   }
   return Boolean(a.digest && b.digest && a.digest === b.digest)
 }

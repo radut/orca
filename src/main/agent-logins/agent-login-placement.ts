@@ -1,7 +1,8 @@
 // Where a converted default login belongs: on the saved account it already signs in as, or as an
 // account of its own named by its email. Older records kept it as an unnamed "original" row.
-import { readFile, rm, stat } from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { access, lstat, mkdir, readFile, rename, rm, stat } from 'node:fs/promises'
+import { basename, join } from 'node:path'
 import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 import { storedLoginFile } from './agent-login-catalog'
 import {
@@ -9,7 +10,12 @@ import {
   readAgentLoginIdentity,
   type AgentLoginIdentity
 } from './agent-login-identity'
-import { pointAgentLoginAt, reconcileAgentLogin, withAgentLoginLock } from './agent-login-link'
+import {
+  captureAgentLogin,
+  pointAgentLoginAt,
+  reconcileAgentLogin,
+  withAgentLoginLock
+} from './agent-login-link'
 import { withRecord, type AgentLoginSlotService } from './agent-login-slot-service'
 import {
   emptyAgentLoginRecord,
@@ -55,6 +61,26 @@ async function candidates(
     }))
   return [...saved, ...kept]
 }
+
+/** Merged or dropped logins move aside instead of being deleted, in case the match was wrong. */
+async function retire(
+  service: AgentLoginSlotService,
+  agent: string,
+  loginId: string
+): Promise<void> {
+  const dir = join(service.deps.root, agent, loginId)
+  const aside = join(service.deps.root, agent, '.retired')
+  await mkdir(aside, { recursive: true, mode: 0o700 })
+  await rename(dir, join(aside, `${basename(dir)}-${Date.now()}`)).catch(() =>
+    rm(dir, { recursive: true, force: true })
+  )
+}
+
+const exists = (path: string): Promise<boolean> =>
+  access(path).then(
+    () => true,
+    () => false
+  )
 
 const mtime = (path: string): Promise<number> =>
   stat(path).then(
@@ -116,7 +142,7 @@ export async function placeConvertedLogin(
       await pointAgentLoginAt(loginPath, match.loginFile)
     }
   })
-  await rm(dirname(storedFile), { recursive: true, force: true })
+  await retire(service, agent, loginId)
   const exhausted = stored.exhaustedUntil
   return withRecord(state, agent, {
     ...record,
@@ -156,10 +182,74 @@ export async function placeOlderOriginals(service: AgentLoginSlotService): Promi
         continue
       }
       try {
+        const file = storedLoginFile(
+          service.deps.root,
+          agent,
+          original.id,
+          service.loginPath(agent, next)
+        )
+        if (!(await exists(file))) {
+          // Never signed in: nothing to keep, and the list shows accounts only.
+          await retire(service, agent, original.id)
+          const current = next.agents[agent] ?? record
+          next = withRecord(next, agent, {
+            ...current,
+            activeLoginId: current.activeLoginId === original.id ? null : current.activeLoginId,
+            logins: current.logins.filter((login) => login.id !== original.id)
+          })
+          continue
+        }
         const who = await storedLoginIdentity(service, next, agent, original.id)
         next = await placeConvertedLogin(service, next, agent, original.id, who)
       } catch (error) {
         console.warn(`[agent-logins] Could not place ${agent}'s converted account:`, error)
+      }
+    }
+    return next === state ? { result: undefined } : { state: next, result: undefined }
+  })
+}
+
+/** A converted agent with no account selected that signed in at its default path: that sign-in
+ *  becomes an account (merged or named) and the path links to it. */
+export async function claimDefaultSignIns(service: AgentLoginSlotService): Promise<void> {
+  await service.mutate(async (state) => {
+    let next = state
+    for (const [agent, record] of Object.entries(state.agents)) {
+      if (!record.adopted || record.activeLoginId !== null) {
+        continue
+      }
+      try {
+        const loginPath = service.loginPath(agent, next)
+        const id = randomUUID()
+        const file = storedLoginFile(service.deps.root, agent, id, loginPath)
+        const adapter = service.adapter(agent, next)
+        let captured = false
+        await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
+          const plain = await lstat(loginPath).catch(() => null)
+          if (plain?.isFile() && (await captureAgentLogin(loginPath, file))) {
+            await pointAgentLoginAt(loginPath, file)
+            captured = true
+          }
+        })
+        if (!captured) {
+          continue
+        }
+        const current = next.agents[agent] ?? record
+        next = withRecord(next, agent, {
+          ...current,
+          activeLoginId: id,
+          switchedAt: Date.now(),
+          logins: [...current.logins, { id, label: '', source: 'added' }]
+        })
+        next = await placeConvertedLogin(
+          service,
+          next,
+          agent,
+          id,
+          await storedLoginIdentity(service, next, agent, id)
+        )
+      } catch (error) {
+        console.warn(`[agent-logins] Could not take ${agent}'s new sign-in:`, error)
       }
     }
     return next === state ? { result: undefined } : { state: next, result: undefined }
