@@ -48,13 +48,21 @@ export async function convertAgentLogins(
       logins: [...previous.logins, { id: convertedId, label: '', source: 'added' }]
     }
     let next = withRecord(state, agent, record)
+    let signedIn = false
     await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
-      await captureAgentLogin(loginPath, converted)
-      await pointAgentLoginAt(loginPath, converted)
+      signedIn = await captureAgentLogin(loginPath, converted)
+      if (signedIn) {
+        await pointAgentLoginAt(loginPath, converted)
+      }
     })
-    // The default login joins the accounts: merged into the saved one it signs in as, or named.
-    const who = await storedLoginIdentity(service, next, agent, convertedId)
-    next = await placeConvertedLogin(service, next, agent, convertedId, who)
+    if (signedIn) {
+      // The default login joins the accounts: merged into the saved one it signs in as, or named.
+      const who = await storedLoginIdentity(service, next, agent, convertedId)
+      next = await placeConvertedLogin(service, next, agent, convertedId, who)
+    } else {
+      // Never signed in: no empty row; a later sign-in at the default path becomes an account.
+      next = withRecord(next, agent, { ...record, activeLoginId: null, logins: previous.logins })
+    }
     await service.save(next)
     const selected = service.deps.selectedAccountId(agent)
     if (selected && selected !== next.agents[agent]?.activeLoginId) {
