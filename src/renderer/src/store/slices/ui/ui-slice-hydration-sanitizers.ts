@@ -239,4 +239,3 @@ export function sanitizeWorkspaceKindAndStatusFilters(
       : NO_WORKSPACE_ROW_FILTERS.hiddenWorkspaceStatusIds
   }
 }
-
