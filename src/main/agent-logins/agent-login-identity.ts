@@ -71,7 +71,7 @@ export async function readAgentLoginIdentity(
 ): Promise<AgentLoginIdentity> {
   const bytes = await readFile(loginFile).catch(() => null)
   const digest = bytes ? sha256(bytes) : undefined
-  const refresh = bytes ? refreshToken(bytes.toString('utf8')) : undefined
+  const refresh = kind && bytes ? refreshToken(bytes.toString('utf8')) : undefined
   const tokenDigest = refresh ? sha256(Buffer.from(refresh)) : undefined
   const named: AgentLoginIdentity =
     kind === 'claude' && claudeConfigFile

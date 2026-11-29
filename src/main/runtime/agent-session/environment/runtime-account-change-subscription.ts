@@ -1,5 +1,8 @@
 import { withLinkedAccountView } from '../../../agent-logins/agent-login-account-view'
-import { subscribeAgentLoginChanges } from '../../../agent-logins/agent-login-slot-registry'
+import {
+  getAgentLoginSlotRevision,
+  subscribeAgentLoginChanges
+} from '../../../agent-logins/agent-login-slot-registry'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { getManagedDataAccountService } from '../../../managed-data-accounts/service'
 import type { AccountsSnapshot, RuntimeAccountServices } from './runtime-account-controller'
@@ -45,6 +48,7 @@ export function subscribeRuntimeAccountChanges(
             const snapshot = change.usage
               ? {
                   ...snapshots.dataAccounts(),
+                  loginSlotRevision: getAgentLoginSlotRevision(),
                   claude: withLinkedAccountView('claude', services.claudeAccounts.listAccounts()),
                   codex: withLinkedAccountView(
                     'codex',

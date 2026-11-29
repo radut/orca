@@ -22,10 +22,7 @@ import type {
   HostAccountSignInProvider,
   HostAccountSignInStatus
 } from '../../../../shared/agent-accounts/host-account-sign-in-types'
-import type {
-  CodexRateLimitResetOutcome,
-  RateLimitState
-} from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { CodexRateLimitResetOutcome } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { CodexResetCreditExpectedScope } from '../../../../shared/agent-accounts/codex/codex-reset-credit-scope'
 import type { CommitMessageAgentEnvironmentResolvers } from '../../../text-generation/execution/commit-message-agent-environment'
 import {
@@ -40,7 +37,7 @@ import {
 import type { HostClaudeProfileRefresh } from './host-claude-profile-refresh'
 import { HostAccountLaunchEnvState } from './host-account-launch-env-state'
 import { subscribeRuntimeAccountChanges } from './runtime-account-change-subscription'
-import { readRuntimeAccountsSnapshot } from './runtime-account-snapshot'
+import { readRuntimeAccountsSnapshot, type AccountsSnapshot } from './runtime-account-snapshot'
 import type { ManagedAccountNameProvider } from '../../../../shared/agent-accounts/managed-account-display-names'
 
 export type RuntimeAccountServices = {
@@ -49,13 +46,7 @@ export type RuntimeAccountServices = {
   rateLimits: RateLimitService
 }
 
-export type AccountsSnapshot = {
-  opencode?: ManagedDataAccountsState
-  devin?: ManagedDataAccountsState
-  claude: ClaudeRateLimitAccountsState
-  codex: CodexRateLimitAccountsState
-  rateLimits: RateLimitState
-}
+export type { AccountsSnapshot } from './runtime-account-snapshot'
 
 export type CodexRateLimitResetRpcResult = {
   scope: CodexResetCreditExpectedScope
@@ -217,7 +208,7 @@ export class RuntimeAccountController {
   ): Promise<ClaudeAccountSelectResult> {
     const { claudeAccounts } = this.requireServices()
     if (options.movesRunningSessions) {
-      return claudeAccounts.selectAccount(accountId)
+      return withLinkedAccountView('claude', await claudeAccounts.selectAccount(accountId))
     }
     const before = claudeAccounts.listAccounts()
     // An answer to Ask selects nothing, so it can never undo a later switch.

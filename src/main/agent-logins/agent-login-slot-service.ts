@@ -38,14 +38,14 @@ export type AgentLoginSlotDeps = {
   /** Route new launches through the default path (no per-account home) once converted. */
   selectSystemDefault: (agent: string) => Promise<void>
   rateLimits: () => Promise<RateLimitState> | null
-  /** After the link moved: carry the login's identity, refresh usage, move idle chats. */
+  /** After the new selection is saved: refresh usage and move idle chats. */
   afterSwitch: (args: {
     agent: string
     adapter: AgentLoginAdapter
     from: AgentLoginEntry | undefined
     to: AgentLoginEntry
     reason: AgentLoginSwitchReason
-  }) => Promise<Record<string, unknown> | undefined>
+  }) => Promise<void>
 }
 
 export class AgentLoginSlotService {
@@ -188,17 +188,17 @@ export class AgentLoginSlotService {
       }
       await pointAgentLoginAt(loginPath, to.loginFile)
     })
-    const fromIdentity = await this.deps.afterSwitch({ agent, adapter, from, to, reason })
-    const logins = record.logins.map((login) =>
-      login.id === from?.id && fromIdentity ? { ...login, identity: fromIdentity } : login
-    )
     const next = withRecord(state, agent, {
       ...record,
       activeLoginId: to.id,
-      switchedAt: Date.now(),
-      logins
+      switchedAt: Date.now()
     })
     await this.save(next)
+    try {
+      await this.deps.afterSwitch({ agent, adapter, from, to, reason })
+    } catch (error) {
+      console.warn('[agent-logins] Could not refresh after switching accounts:', error)
+    }
     return next
   }
 

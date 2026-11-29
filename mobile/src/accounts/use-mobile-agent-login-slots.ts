@@ -49,7 +49,7 @@ export function agentLoginSubtitle(login: AgentLoginView, t: Translate): string 
 
 export function useMobileAgentLoginSlots(
   client: RpcClient | null,
-  reloadKey: number,
+  reloadKey: number | string,
   onNotice: (notice: { title: string; message: string }) => void,
   onChanged?: () => void
 ): {

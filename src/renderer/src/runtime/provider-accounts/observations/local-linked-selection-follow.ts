@@ -7,7 +7,11 @@ import type {
 } from '../../../../../shared/agent-accounts/managed-account-types'
 import { subscribeRuntimeRpc } from '../../rpc/subscriptions/runtime-rpc-subscribe'
 
-type Lists = { claude: ClaudeRateLimitAccountsState; codex: CodexRateLimitAccountsState }
+type Lists = {
+  claude: ClaudeRateLimitAccountsState
+  codex: CodexRateLimitAccountsState
+  loginSlotRevision?: number
+}
 
 function isLists(value: unknown): value is Lists {
   return (
@@ -25,7 +29,8 @@ const selectionKey = (lists: Lists): string =>
     lists.claude.activeAccountId,
     lists.claude.systemDefaultLinked,
     lists.codex.activeAccountId,
-    lists.codex.systemDefaultLinked
+    lists.codex.systemDefaultLinked,
+    lists.loginSlotRevision ?? 0
   ])
 
 export function followLocalLinkedSelection(

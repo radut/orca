@@ -9,9 +9,11 @@ import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { translate } from '@/i18n/i18n'
 import { followLocalLinkedSelection } from './local-linked-selection-follow'
+import { refreshAgentLoginSlots } from '@/components/settings/accounts/login-slots/agent-login-slots-client'
 
 // Mirrors OrcaRuntime.getAccountsSnapshot() / the accounts.subscribe payload.
 export type ProviderAccountsSnapshot = {
+  loginSlotRevision?: number
   claude: ClaudeRateLimitAccountsState
   codex: CodexRateLimitAccountsState
   rateLimits: RateLimitState | null
@@ -104,9 +106,10 @@ export function watchProviderAccounts(
         ...(failedProviders.length > 0 ? { failedProviders } : {})
       })
       if (!closed && failedProviders.length === 0) {
-        stopFollow = followLocalLinkedSelection(lists, (next) =>
+        stopFollow = followLocalLinkedSelection(lists, (next) => {
+          void refreshAgentLoginSlots(target)
           handlers.onSnapshot({ ...next, rateLimits: null })
-        )
+        })
       }
       // Publish healthy provider before failure, then recheck closed because snapshot handlers may dispose watcher.
       for (const error of [claudeError, codexError]) {
@@ -126,6 +129,7 @@ export function watchProviderAccounts(
   let closed = false
   let unsubscribe: (() => void) | null = null
   let receivedSnapshot = false
+  let slotRevision: number | undefined
   // Missing first snapshot otherwise looks perpetually loading; surface an error.
   const firstSnapshotTimer = window.setTimeout(() => {
     if (!closed && !receivedSnapshot) {
@@ -153,6 +157,10 @@ export function watchProviderAccounts(
           const message = typed.result
           if ((message.type === 'ready' || message.type === 'snapshot') && message.snapshot) {
             receivedSnapshot = true
+            if (message.snapshot.loginSlotRevision !== slotRevision) {
+              slotRevision = message.snapshot.loginSlotRevision
+              void refreshAgentLoginSlots(target)
+            }
             handlers.onSnapshot(message.snapshot)
           }
         },

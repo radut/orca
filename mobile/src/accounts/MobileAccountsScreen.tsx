@@ -29,13 +29,12 @@ import {
   getSystemDefaultProviderUsage
 } from './usage/usage-selectors'
 import { getProviderDisplayName } from '../../../src/shared/agent-usage/display/usage-provider-windows'
-import { ProviderUsageWindows } from './ProviderUsageWindows'
+import { AccountUsageDetail } from './usage/AccountUsageDetail'
 import {
   getActiveCodexAccountIdForRateLimitTarget,
   getCodexResetCreditSummary
 } from './usage/codex-reset-credit'
 import { CodexResetCreditAction } from './usage/CodexResetCreditAction'
-import { UsageStatusNote } from './usage/UsageStatusNote'
 import { useCodexResetCreditAction } from './usage/use-codex-reset-credit-action'
 import { ConfirmModal } from '../components/sheets/ConfirmModal'
 import { TransientToast, useTransientToast } from '../components/feedback/TransientToast'
@@ -89,6 +88,7 @@ export function MobileAccountsScreen() {
   })
   const { snapshot, live, refreshing, acceptSnapshot } = accounts
   const [providerAccountsReload, setProviderAccountsReload] = useState(0)
+  const loginSlotsReload = `${providerAccountsReload}:${snapshot?.loginSlotRevision ?? 0}`
   const refresh = useCallback(async () => {
     setProviderAccountsReload((value) => value + 1)
     await accounts.refresh()
@@ -272,15 +272,7 @@ export function MobileAccountsScreen() {
                 // A signed-out account has no usage to show until it signs in again.
                 detail={
                   signedOut ? undefined : (
-                    <>
-                      <ProviderUsageWindows
-                        limits={usage}
-                        now={now}
-                        isFetching={isFetching}
-                        showEmptyWindows
-                      />
-                      {usage ? <UsageStatusNote limits={usage} /> : null}
-                    </>
+                    <AccountUsageDetail usage={usage} now={now} isFetching={isFetching} />
                   )
                 }
                 accessory={busyAccountId === account.id ? spinner : undefined}
@@ -298,8 +290,10 @@ export function MobileAccountsScreen() {
           <AgentLoginCardRows
             agent={provider}
             client={client}
-            reloadKey={providerAccountsReload}
+            reloadKey={loginSlotsReload}
             savedAccountIds={state.accounts.map((account) => account.id)}
+            activeUsage={activeUsage}
+            now={now}
             onNotice={setNotice}
             onChanged={() => void refresh()}
           />
@@ -389,7 +383,7 @@ export function MobileAccountsScreen() {
             />
             <AgentLoginSlotsSection
               client={client}
-              reloadKey={providerAccountsReload}
+              reloadKey={loginSlotsReload}
               onNotice={setNotice}
             />
             {signIn.supported ? null : <ManageOnDesktopHint />}

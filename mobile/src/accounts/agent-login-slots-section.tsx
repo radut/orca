@@ -81,7 +81,7 @@ export function AgentLoginSlotsSection({
   onNotice
 }: {
   client: RpcClient | null
-  reloadKey: number
+  reloadKey: string
   onNotice: (notice: { title: string; message: string }) => void
 }) {
   const t = useMobileTranslation()

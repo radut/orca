@@ -24,6 +24,11 @@ let autoSwitch: AgentLoginAutoSwitch | null = null
 let notify: ((notice: AgentLoginNotice) => void) | null = null
 const switchListeners = new Set<() => void>()
 const changeListeners = new Set<() => void>()
+let slotRevision = 0
+
+export function getAgentLoginSlotRevision(): number {
+  return slotRevision
+}
 
 export type AgentLoginSlotWiring = {
   store: Store
@@ -188,6 +193,7 @@ export function installAgentLoginSlots(wiring: AgentLoginSlotWiring): AgentLogin
   wiring.rateLimits.onStateChange(() => void check.check())
   let wasAutoSwitching = isAutoSwitching(created)
   created.onChange(() => {
+    slotRevision++
     for (const listener of changeListeners) {
       listener()
     }
@@ -205,14 +211,26 @@ export function installAgentLoginSlots(wiring: AgentLoginSlotWiring): AgentLogin
     void check.check()
   })
   keepUsageFresh()
-  installAgentLoginSelectionRoute(async (agent, accountId) => {
-    // System default saves normally: it is the link itself.
-    if (!accountId || !(await created.isAdopted(agent))) {
-      return false
-    }
-    await created.switchTo(agent, accountId)
-    return true
-  })
+  installAgentLoginSelectionRoute(
+    async (agent, accountId) => {
+      if (!accountId || !(await created.isAdopted(agent))) {
+        return false
+      }
+      const settings = wiring.store.getSettings()
+      const wsl =
+        agent === 'claude'
+          ? settings.claudeManagedAccounts.find((account) => account.id === accountId)
+              ?.managedAuthRuntime === 'wsl'
+          : settings.codexManagedAccounts.find((account) => account.id === accountId)
+              ?.managedHomeRuntime === 'wsl'
+      if (wsl) {
+        return false
+      }
+      await created.switchTo(agent, accountId)
+      return true
+    },
+    (agent) => created.current().agents[agent]?.adopted === true
+  )
   // Read the record once, then relink and watch what it converted.
   // Older converts kept the default login as an unnamed row: place it among the accounts first.
   void placeOlderOriginals(created)

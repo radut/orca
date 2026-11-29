@@ -1,7 +1,7 @@
 // Where a converted default login belongs: on the saved account it already signs in as, or as an
 // account of its own named by its email. Older records kept it as an unnamed "original" row.
 import { randomUUID } from 'node:crypto'
-import { access, lstat, mkdir, readFile, rename, rm, stat } from 'node:fs/promises'
+import { access, lstat, mkdir, readFile, rename, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 import { storedLoginFile } from './agent-login-catalog'
@@ -49,17 +49,21 @@ async function candidates(
   )
   const kept = record.logins
     .filter((login) => login.id !== exceptId)
-    .map((login) => ({
-      id: login.id,
-      loginFile: storedLoginFile(service.deps.root, agent, login.id, loginPath),
-      account: false,
-      who: {
-        ...(login.accountId ? { accountId: login.accountId } : {}),
-        ...(login.organizationId ? { organizationId: login.organizationId } : {}),
-        ...(login.email ? { email: login.email } : {})
+    .map(async (login) => {
+      const loginFile = storedLoginFile(service.deps.root, agent, login.id, loginPath)
+      return {
+        id: login.id,
+        loginFile,
+        account: false,
+        who: {
+          ...(await readAgentLoginIdentity(adapter.identity, loginFile)),
+          ...(login.accountId ? { accountId: login.accountId } : {}),
+          ...(login.organizationId ? { organizationId: login.organizationId } : {}),
+          ...(login.email ? { email: login.email } : {})
+        }
       }
-    }))
-  return [...saved, ...kept]
+    })
+  return [...saved, ...(await Promise.all(kept))]
 }
 
 /** Merged or dropped logins move aside instead of being deleted, in case the match was wrong. */
@@ -71,9 +75,9 @@ async function retire(
   const dir = join(service.deps.root, agent, loginId)
   const aside = join(service.deps.root, agent, '.retired')
   await mkdir(aside, { recursive: true, mode: 0o700 })
-  await rename(dir, join(aside, `${basename(dir)}-${Date.now()}`)).catch(() =>
-    rm(dir, { recursive: true, force: true })
-  )
+  await rename(dir, join(aside, `${basename(dir)}-${randomUUID()}`)).catch((error: unknown) => {
+    console.warn('[agent-logins] Could not archive an old account:', error)
+  })
 }
 
 const exists = (path: string): Promise<boolean> =>

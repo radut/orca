@@ -6,19 +6,25 @@ import { ListRow } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { agentLoginSubtitle, useMobileAgentLoginSlots } from './use-mobile-agent-login-slots'
+import { AccountUsageDetail } from './usage/AccountUsageDetail'
+import type { ProviderRateLimits } from './accounts-snapshot'
 
 export function AgentLoginCardRows({
   agent,
   client,
   reloadKey,
   savedAccountIds,
+  activeUsage,
+  now,
   onNotice,
   onChanged
 }: {
   agent: 'claude' | 'codex'
   client: RpcClient | null
-  reloadKey: number
+  reloadKey: string
   savedAccountIds: readonly string[]
+  activeUsage: ProviderRateLimits | null
+  now: number
   onNotice: (notice: { title: string; message: string }) => void
   onChanged: () => void
 }) {
@@ -55,7 +61,12 @@ export function AgentLoginCardRows({
               login.label ||
               t('accounts.loginSlots.accountNumber', 'Account {{n}}', { n: login.ordinal ?? 1 })
             }
-            subtitle={agentLoginSubtitle(login, t)}
+            subtitle={selected && activeUsage ? undefined : agentLoginSubtitle(login, t)}
+            detail={
+              login.signedIn ? (
+                <AccountUsageDetail usage={selected ? activeUsage : null} now={now} />
+              ) : undefined
+            }
             selected={selected}
             disabled={busy || !login.signedIn}
             onPress={
