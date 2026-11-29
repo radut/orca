@@ -21,7 +21,6 @@ import { playPageHaptic } from './native-capabilities/page-haptics'
 import { useMobileWebShellBridge } from './page-document/use-mobile-web-shell-bridge'
 import type { MobileWebShellRuntime } from './session/mobile-web-shell-runtime'
 import { useKeyboardOcclusion } from '../platform/keyboard/keyboard-occlusion'
-import { useNativeHostFileVerbs } from '../platform/host-file-handoff/use-native-host-file-verbs'
 import { useNativeImageActions } from '../platform/image-actions/native-image-actions'
 import { processDeviceStore } from '../device-store/device-store'
 import { serveDeviceStoreVerb } from './native-capabilities/device-store-verb-server'
@@ -165,19 +164,16 @@ export function MobileWebShellScreen({
   } = usePageHostSnapshot(hostId, route.pathname, ownsHostArea)
   // Create the media registry before the bridge; staged files belong to this page session.
   const { serve: serveDeviceVerb, sheet: forkSheet } = useShellDeviceVerbs(hostId, readySessionId)
-  const serveHostFile = useNativeHostFileVerbs(hostId, readySessionId)
   const serveImageAction = useNativeImageActions(readySessionId)
   // Read the shell's storage for this host.
   const serveNativeVerb = (verb: BridgeNativeVerb, params: unknown): Promise<unknown> =>
     verb === 'native.storage.read'
       ? readWorkspaceKey(storageReadParamsSchema.parse(params).key).then((value) => ({ value }))
-      : verb === 'native.pdf.view' || verb === 'native.file.share'
-        ? serveHostFile(verb, params)
-        : verb === 'native.image.act'
-          ? serveImageAction(params)
-          : verb === BRIDGE_STORE_VERB
-            ? serveDeviceStoreVerb(processDeviceStore(), hostId, params)
-            : serveDeviceVerb(verb, params)
+      : verb === 'native.image.act'
+        ? serveImageAction(params)
+        : verb === BRIDGE_STORE_VERB
+          ? serveDeviceStoreVerb(processDeviceStore(), hostId, params)
+          : serveDeviceVerb(verb, params)
   // Both externalLink and cancelled navigation use this filtered opener. Report device-handler failure without throwing from a native frame callback; neither path has a reply.
   const openUrlForPage = (url: string) => {
     void Linking.openURL(url).catch((error: unknown) => {

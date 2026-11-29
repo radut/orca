@@ -225,10 +225,7 @@ export function useNativeChatFork(input: {
   useLayoutEffect(() => {
     forkableRef.current = forkableItemIds
   }, [forkableItemIds])
-  const latestForkItemId = useCallback(
-    (): string | undefined => nativeChatForkPoint(latest.current),
-    []
-  )
+  const latestForkItemId = useCallback(() => nativeChatForkPoint(latest.current), [])
   const forkPointBefore = useCallback(
     (messageItemId: string): string | undefined =>
       nativeChatUserForkPoint(latest.current, messageItemId),
