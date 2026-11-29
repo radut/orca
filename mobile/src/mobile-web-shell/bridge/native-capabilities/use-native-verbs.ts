@@ -21,18 +21,20 @@ import {
   a11yAnnounceResultSchema,
   clipboardWriteResultSchema,
   pdfViewResultSchema,
-  browserLocalResultSchema,
-  browserViewResultSchema,
   fileShareResultSchema,
-  type BridgeBrowserLocalParams,
-  type BridgeBrowserViewResult,
-  type BridgeBrowserViewFrame,
-  type BridgeBrowserViewShowParams,
   type BridgeFileShareParams,
   type BridgeClipboardMime,
   type BridgeNativeVerb,
   type BridgePdfOpenParams
 } from './bridge-native-verbs'
+import {
+  browserLocalResultSchema,
+  browserViewResultSchema,
+  type BridgeBrowserLocalParams,
+  type BridgeBrowserViewResult,
+  type BridgeBrowserViewFrame,
+  type BridgeBrowserViewShowParams
+} from './bridge-browser-verbs'
 import { imageResultSchema, type BridgeImageRunParams } from './bridge-image-verbs'
 import {
   BRIDGE_SPEECH_VERB,
