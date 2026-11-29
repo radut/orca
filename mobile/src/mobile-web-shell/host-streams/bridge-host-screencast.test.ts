@@ -28,6 +28,7 @@ describe('the binary lane is served only to a route granted it', () => {
           'hostCatalogs',
           'sessionPaneReturn',
           'chatVisualFrame',
+          'externalLinkLong',
           'navigate',
           'storage',
           'native.browser.local',
