@@ -16,11 +16,14 @@ import { serveNativeLinkOpenVerb } from './external-links/native-link-open-verb'
 import { createNativeMediaVerbServer } from './media-picking/native-media'
 import { discardStagedMedia, nativeMediaDeviceDeps } from './media-picking/native-media-device'
 import { recomputeOn } from '../hooks/recompute-on'
+import { BRIDGE_DIRECT_PAIRINGS_VERB } from '../mobile-web-shell/bridge/native-capabilities/bridge-direct-pairings-verb'
+import { directPairingInstallationIds } from '../host-descriptors/direct-pairing-installations'
 
 export type NativeDeviceVerb = Exclude<
   BridgeNativeVerb,
   | 'native.storage.read'
   | 'native.pdf.view'
+  | 'native.file.share'
   | 'native.image.act'
   | typeof BRIDGE_STORE_VERB
   | typeof BRIDGE_CHAT_FORK_VERB
@@ -28,7 +31,9 @@ export type NativeDeviceVerb = Exclude<
 
 // Tie stateful audio/media handlers to the page session so replacement documents cannot inherit abandoned microphones or staged handles.
 export function useNativeDeviceVerbs(
-  sessionId: string | null
+  sessionId: string | null,
+  // The page's own host: a direct pairing counts only if it reaches as far as this host relays.
+  hostId: string
 ): (verb: NativeDeviceVerb, params: unknown) => Promise<unknown> {
   const registry = useMediaHandleRegistry({ sessionId, discard: discardStagedMedia })
   const serveMedia = useMemo(
@@ -60,6 +65,9 @@ export function useNativeDeviceVerbs(
       if (verb === 'native.link.open') {
         return serveNativeLinkOpenVerb(params)
       }
+      if (verb === BRIDGE_DIRECT_PAIRINGS_VERB) {
+        return Promise.resolve({ installationIds: directPairingInstallationIds(hostId) })
+      }
       if (verb === 'native.audio.start') {
         return speech.mayCapture().then((may) =>
           may
@@ -73,6 +81,6 @@ export function useNativeDeviceVerbs(
       }
       return verb.startsWith('native.audio.') ? audio.serve(verb, params) : serveMedia(verb, params)
     },
-    [audio, serveMedia, speech]
+    [audio, hostId, serveMedia, speech]
   )
 }
