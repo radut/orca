@@ -37,7 +37,7 @@ export function AgentLoginUsageLimitPicker({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-w-72">
-        <DropdownMenuLabel className="text-xs">
+        <DropdownMenuLabel>
           {t('agentLogins.picker.heading', '{{agent}} logins', { agent: slot.name })}
         </DropdownMenuLabel>
         {slot.logins.map((login) => {

@@ -97,7 +97,7 @@ export function AgentLoginSlotRow({ slot, target }: Props): React.JSX.Element {
             </p>
           ) : null}
           <div className="flex items-center justify-between gap-3">
-            <Label htmlFor={`agent-login-auto-${slot.agent}`} className="text-xs">
+            <Label htmlFor={`agent-login-auto-${slot.agent}`} variant="settings">
               {t(
                 'agentLogins.autoSwitch',
                 'Switch to the next login when one is used up, and continue stopped work'
@@ -182,7 +182,7 @@ export function AgentLoginSlotRow({ slot, target }: Props): React.JSX.Element {
                 value={newLabel}
                 placeholder={t('agentLogins.addLoginName', 'Name for this login')}
                 onChange={(event) => setNewLabel(event.target.value)}
-                className="h-7 text-xs"
+                className="h-7"
               />
               <Button type="submit" size="xs" disabled={busy || newLabel.trim() === ''}>
                 {t('agentLogins.addLoginSubmit', 'Add')}

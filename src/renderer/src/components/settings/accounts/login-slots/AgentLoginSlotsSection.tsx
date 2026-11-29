@@ -63,13 +63,14 @@ export function AgentLoginSlotsSection({
               value={draft.name}
               placeholder={t('agentLogins.agentName', 'Agent name')}
               onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-              className="h-7 w-40 text-xs"
+              className="h-7 w-40"
             />
             <Input
               value={draft.loginPath}
               placeholder={t('agentLogins.agentLoginPath', 'Full path of its login file')}
               onChange={(event) => setDraft({ ...draft, loginPath: event.target.value })}
-              className="h-7 min-w-0 flex-1 font-mono text-xs"
+              variant="code"
+              className="h-7 min-w-0 flex-1"
             />
             <Button
               type="submit"
