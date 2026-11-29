@@ -33,7 +33,7 @@ import { LazyEditorFileTabContextMenu } from './editor-file-tab-context-menu-laz
 import { useTranslate } from '@/i18n/use-translate'
 import { TAB_LABEL_WIDTH_CLASSES } from '../strip/tab-width-rules'
 import { useTabStripSlotProps } from '../strip/use-tab-strip-slot-props'
-import { EditorFileTabTrailingSlot } from './EditorFileTabCloseButton'
+import { EditorFileTabStatusSlot } from './EditorFileTabCloseButton'
 import { useTabStripPointerActivation } from '../strip/tab-strip-pointer-activation'
 import { useTabContextMenuOpening } from '../strip/tab-context-menu-opening'
 import { editorTabDocumentFolderAccess } from '@/lib/files/access/local-file-access'
@@ -351,8 +351,8 @@ export default function EditorFileTab({
           </span>
         )}
       </span>
-      <EditorFileTabTrailingSlot
-        fileIsDirty={file.isDirty}
+      <EditorFileTabStatusSlot
+        isDirty={file.isDirty}
         isPinned={isPinned}
         showsSelectionChrome={isActive}
         onClose={onClose}
