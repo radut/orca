@@ -226,6 +226,8 @@ export const EXECUTION_HOST_METHODS = [
   'review.cancel',
   'review.findings',
   'review.subscribe',
+  // A coordinator asks the host that owns a worktree to review it now.
+  'reviewBot.hostRun',
   'linear.resolveCurrentIssue',
   'markdown.readTab',
   'markdown.saveTab',

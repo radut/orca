@@ -11,7 +11,9 @@ export const ReviewBotSettingsSchema = lazyZodSchema(() =>
     /** Reviews per day across opted-in workspaces; over it, unattended reviews wait for the next day. */
     dailyReviews: z.number().int().min(1).max(10_000).nullable().catch(null),
     /** Unattended reviews pause between `from` and `to` (coordinator's local time); manual ones run. */
-    quietHours: z.object({ from: Clock(), to: Clock() }).nullable().catch(null)
+    quietHours: z.object({ from: Clock(), to: Clock() }).nullable().catch(null),
+    /** The bot (made from the review template) that triages and summarises; none = notices only. */
+    botName: z.string().min(1).max(80).nullable().catch(null)
   })
 )
 export type ReviewBotSettings = z.infer<typeof ReviewBotSettingsSchema>
@@ -19,7 +21,8 @@ export type ReviewBotSettings = z.infer<typeof ReviewBotSettingsSchema>
 export const DEFAULT_REVIEW_BOT_SETTINGS: ReviewBotSettings = {
   autoFixRounds: null,
   dailyReviews: null,
-  quietHours: null
+  quietHours: null,
+  botName: null
 }
 
 export function parseReviewBotSettings(text: string | null): ReviewBotSettings {

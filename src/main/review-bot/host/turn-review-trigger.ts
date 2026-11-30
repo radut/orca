@@ -3,6 +3,7 @@
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { AiReviewRunStatus } from '../../../shared/ai-review/ai-review-types'
 import type { AiReviewStartResult } from '../../ai-review/ai-review-start'
+import type { AiReviewAgentEnv } from '../../ai-review/ai-review-runner'
 import type { TurnSnapshot } from '../../runtime/orchestration/workers/session-archive/turn-snapshot-hooks'
 import { onTurnSnapshot } from '../../runtime/orchestration/workers/session-archive/turn-snapshot-hooks'
 import { REVIEW_BOT_ORIGIN, type ReviewTrigger } from '../../../shared/review-bot/review-bot-report'
@@ -74,6 +75,21 @@ async function autoReviewers(
   return state.enabled && state.reviewers.length > 0 ? state.reviewers : null
 }
 
+/** A coordinator's worker reviews on the review grants it was handed, never the host's own logins. */
+async function reviewTokenEnv(
+  runtime: OrcaRuntimeService,
+  dispatchId: string
+): Promise<AiReviewAgentEnv | null> {
+  const { dispatchReviewPolicy } =
+    await import('../../runtime/orchestration/worker-accounts/worker-review-policy-host')
+  const policy = dispatchReviewPolicy(runtime.getOrchestrationDb(), dispatchId)
+  if (!policy) {
+    return null
+  }
+  return (agentId) =>
+    agentId === 'claude' || agentId === 'codex' ? policy.launchEnv(agentId) : undefined
+}
+
 export async function runTurnReview(
   runtime: OrcaRuntimeService,
   job: TurnReviewJob
@@ -85,6 +101,7 @@ export async function runTurnReview(
     import('../../ai-review/ai-review-diff')
   ])
   const host = runtimeAiReviewHost(runtime)
+  const agentEnv = await reviewTokenEnv(runtime, snapshot.dispatchId)
   let started: AiReviewStartResult
   try {
     started = await startAiReview(host, {
@@ -97,7 +114,8 @@ export async function runTurnReview(
       reviewers: job.reviewers,
       origin: REVIEW_BOT_ORIGIN,
       supersede: true,
-      skipIfSameDiff: true
+      skipIfSameDiff: true,
+      ...(agentEnv ? { agentEnv } : {})
     })
   } catch (error) {
     if (error instanceof AiReviewDiffError) {

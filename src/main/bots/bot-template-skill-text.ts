@@ -7,6 +7,7 @@ import { SKILL as feedbackThemes } from './bot-template-skills/feedback-themes'
 import { SKILL as incidentTimeline } from './bot-template-skills/incident-timeline'
 import { SKILL as issueTriage } from './bot-template-skills/issue-triage'
 import { SKILL as prReviewChecklist } from './bot-template-skills/pr-review-checklist'
+import { SKILL as reviewTriage } from './bot-template-skills/review-triage'
 import { SKILL as releaseNotesStyle } from './bot-template-skills/release-notes-style'
 import { SKILL as releaseReadiness } from './bot-template-skills/release-readiness'
 import { SKILL as securityChecklist } from './bot-template-skills/security-checklist'
@@ -27,5 +28,6 @@ export const BOT_TEMPLATE_SKILL_TEXT: Record<BotTemplateSkill, string> = {
   'security-checklist': securityChecklist,
   'spec-format': specFormat,
   'status-brief': statusBrief,
-  'workspace-hygiene': workspaceHygiene
+  'workspace-hygiene': workspaceHygiene,
+  'review-triage': reviewTriage
 }

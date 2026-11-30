@@ -893,6 +893,14 @@ import {
   RepoUpdate
 } from './projects/repo-params'
 import { ReferenceFind, ReferenceList } from './references/reference-params'
+import {
+  ReviewBotHostRunParams,
+  ReviewBotRunParams,
+  ReviewBotSettingsParams,
+  ReviewBotStatusParams,
+  ReviewBotWatchParams,
+  ReviewBotWorkspaceParams
+} from './review-bot/review-bot-params'
 import { BrowserTarget, ExpectUrlBrowserTarget } from './rpc-param-primitives'
 import {
   SessionTabsSubscribeAllParams,
@@ -923,7 +931,6 @@ import {
   AiReviewAutoReviewSetParams,
   AiReviewCancelParams,
   AiReviewFindingsParams,
-  AiReviewReviewersParams,
   AiReviewRunParams,
   AiReviewStatusParams
 } from './source-control/ai-review-params'
@@ -946,8 +953,7 @@ import {
   GitResolveConflict,
   GitSequencer,
   GitStatusParams,
-  GitSubmoduleStatus,
-  WorktreeSelector as WorktreeSelectorOfGitCoreParams
+  GitSubmoduleStatus
 } from './source-control/git-core-params'
 import {
   GitBulkPaths,
@@ -1745,23 +1751,23 @@ export const RPC_PARAMS_BY_METHOD = {
   'folderWorkspace.update': FolderWorkspaceUpdate,
   'git.abortMerge': GitAbortOperation,
   'git.abortRebase': GitAbortOperation,
-  'git.atRiskLocalFiles': WorktreeSelectorOfGitCoreParams,
+  'git.atRiskLocalFiles': AiReviewAutoReviewGetParams,
   'git.blame': GitBlame,
   'git.branchCompare': GitBranchCompare,
   'git.branchDiff': GitBranchDiff,
   'git.bulkDiscard': GitBulkPaths,
   'git.bulkStage': GitBulkStage,
   'git.bulkUnstage': GitBulkPaths,
-  'git.cancelGenerateCommitMessage': WorktreeSelectorOfGitCoreParams,
-  'git.cancelGeneratePullRequestFields': WorktreeSelectorOfGitCoreParams,
+  'git.cancelGenerateCommitMessage': AiReviewAutoReviewGetParams,
+  'git.cancelGeneratePullRequestFields': AiReviewAutoReviewGetParams,
   'git.checkIgnored': GitCheckIgnored,
   'git.checkout': GitCheckout,
   'git.cherryPick': GitCommitAction,
   'git.commit': GitCommit,
   'git.commitCompare': GitCommitCompare,
   'git.commitDiff': GitCommitDiff,
-  'git.completeMerge': WorktreeSelectorOfGitCoreParams,
-  'git.conflictOperation': WorktreeSelectorOfGitCoreParams,
+  'git.completeMerge': AiReviewAutoReviewGetParams,
+  'git.conflictOperation': AiReviewAutoReviewGetParams,
   'git.continueRebase': GitContinueRebase,
   'git.createBranch': GitCreateBranch,
   'git.diff': GitDiff,
@@ -1773,11 +1779,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.generateCommitMessage': GitGenerateCommitMessage,
   'git.generatePullRequestFields': GitGeneratePullRequestFields,
   'git.history': GitHistory,
-  'git.localBranches': WorktreeSelectorOfGitCoreParams,
-  'git.mutationInFlight': WorktreeSelectorOfGitCoreParams,
+  'git.localBranches': AiReviewAutoReviewGetParams,
+  'git.mutationInFlight': AiReviewAutoReviewGetParams,
   'git.pull': GitTargetedRemote,
   'git.push': GitPush,
-  'git.rebaseAutoStash': WorktreeSelectorOfGitCoreParams,
+  'git.rebaseAutoStash': AiReviewAutoReviewGetParams,
   'git.rebaseFromBase': GitRebaseFromBase,
   'git.refs': GitRefs,
   'git.remoteCommitUrl': GitRemoteCommitUrl,
@@ -2270,10 +2276,17 @@ export const RPC_PARAMS_BY_METHOD = {
   'review.autoReview.set': AiReviewAutoReviewSetParams,
   'review.cancel': AiReviewCancelParams,
   'review.findings': AiReviewFindingsParams,
-  'review.reviewers': AiReviewReviewersParams,
+  'review.reviewers': AiReviewAutoReviewGetParams,
   'review.run': AiReviewRunParams,
   'review.status': AiReviewStatusParams,
   'review.subscribe': AiReviewStatusParams,
+  'reviewBot.hostRun': ReviewBotHostRunParams,
+  'reviewBot.resume': ReviewBotWorkspaceParams,
+  'reviewBot.run': ReviewBotRunParams,
+  'reviewBot.settings': ReviewBotSettingsParams,
+  'reviewBot.status': ReviewBotStatusParams,
+  'reviewBot.unwatch': ReviewBotWorkspaceParams,
+  'reviewBot.watch': ReviewBotWatchParams,
   'runtime.automaticWork.resume': null,
   'runtime.automaticWork.status': null,
   'runtime.clientCapabilities.update': ClientCapabilitiesUpdate,

@@ -6079,6 +6079,22 @@
           }
         }
       },
+      "fleet-review": {
+        "name": "Review after each change",
+        "line": "Reviews each agent turn that changes a watched workspace, wherever its agent runs.",
+        "firstChat": "Asks which workspaces to watch. After that, the host running each one reviews every turn that changes it, the agent gets the findings when it rests, and this chat gets a summary and anything that needs your call.",
+        "watches": "The workspaces you turn it on for, on any host this Orca coordinates",
+        "does": "Triages each review: merges duplicates, ranks by severity, starts a fix worker or asks you.",
+        "reports": "Here, after each review with findings, and when it stops to ask you",
+        "example1": "api-retry at 4f2a9c1e07: 2 findings (1 blocker, 1 nit), 2 sent to the worker.",
+        "example2": "Stopped in api-retry: the fix round left the blocker unchanged. Go on, or start a fix worker?",
+        "events": {
+          "pr-updated": {
+            "trigger": "When a pull request gets new commits",
+            "action": "Review its workspace"
+          }
+        }
+      },
       "release": {
         "name": "Release readiness",
         "line": "Tracks what’s blocking the next release.",
@@ -6872,7 +6888,8 @@
         "status-brief": "Changed, blocked, needs a decision: a brief in under ten lines.",
         "spec-format": "A one-page spec: problem, decision, scope, open questions.",
         "incident-timeline": "Keep a timestamped timeline, then draft a blameless write-up.",
-        "workspace-hygiene": "When a workspace is done or abandoned, and what to check before removing it."
+        "workspace-hygiene": "When a workspace is done or abandoned, and what to check before removing it.",
+        "review-triage": "Merge duplicate findings, rank them, then mail the worker, start a fix worker or ask the owner."
       }
     },
     "waits": {

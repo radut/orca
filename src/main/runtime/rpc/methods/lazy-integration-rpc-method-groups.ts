@@ -54,6 +54,10 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     async () => (await import('./source-control/reviews/ai-review')).AI_REVIEW_METHODS,
     { streamingNames: ['review.subscribe'] }
   ),
+  prefixRpcMethodGroup(
+    ['reviewBot.'],
+    async () => (await import('./review-bot/review-bot-methods')).REVIEW_BOT_METHODS
+  ),
   prefixRpcMethodGroup(['linear.'], async () => {
     const [{ LINEAR_METHODS }, { LINEAR_AGENT_ACCESS_METHODS }] = await Promise.all([
       import('./integrations/linear/linear'),

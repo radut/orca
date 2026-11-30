@@ -183,5 +183,34 @@ export const BOT_TEMPLATES_CODING: readonly BotTemplate[] = [
       '#4133 logs the full request headers, including the auth token.',
       'Nothing else this week.'
     ]
+  },
+  {
+    id: 'fleet-review',
+    category: 'coding',
+    name: 'Review after each change',
+    line: 'Reviews each agent turn that changes a watched workspace, wherever its agent runs.',
+    firstChat:
+      'Asks which workspaces to watch. After that, the host running each one reviews every turn that changes it, the agent gets the findings when it rests, and this chat gets a summary and anything that needs your call.',
+    mascot: 'D1',
+    watches: 'The workspaces you turn it on for, on any host this Orca coordinates',
+    does: 'Triages each review: merges duplicates, ranks by severity, starts a fix worker or asks you.',
+    reports: 'Here, after each review with findings, and when it stops to ask you',
+    connectors: [],
+    schedules: [],
+    events: [
+      {
+        id: 'pr-updated',
+        name: 'When a pull request gets new commits: review its workspace',
+        source: 'github',
+        event: 'pr_pushed',
+        prompt:
+          'A pull request got new commits. If its branch is a workspace that `orca review-bot status` lists as watched, run `orca review-bot run` for it (with --dispatch for a worker). Otherwise do nothing.'
+      }
+    ],
+    skills: ['review-triage'],
+    example: [
+      'api-retry at 4f2a9c1e07: 2 findings (1 blocker, 1 nit), 2 sent to the worker.',
+      'Stopped in api-retry: the fix round left the blocker unchanged. Go on, or start a fix worker?'
+    ]
   }
 ]

@@ -90,4 +90,8 @@ export function wireFleetPieces(runtime: OrcaRuntimeService): void {
   // runner goes through the relay once that is set.
   installRelayClientMaterial(() => relayClientMaterial())
   void applyRelayGitToHostProcess().catch(() => false)
+  // Review right after code changes: host trigger, coordinator ledger, review policies at start.
+  void import('../../review-bot/review-bot-wiring')
+    .then(({ wireReviewBot }) => wireReviewBot(runtime))
+    .catch((error: unknown) => console.warn('[review-bot] wiring failed', error))
 }

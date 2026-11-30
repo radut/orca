@@ -1,6 +1,7 @@
 import type { CommandHandler } from './dispatch'
 import { AUTH_HANDLER_GROUP } from '../accounts/auth-handler-group'
 import { ORCHESTRATION_FLEET_HANDLER_GROUP } from './orchestration-fleet-handler-group'
+import { REVIEW_HANDLER_GROUPS } from '../review-bot/review-handler-groups'
 import { BOT_HANDLER_GROUPS } from '../bots/bot-handler-groups'
 import { BROWSER_HANDLER_GROUPS } from '../browser/browser-handler-groups'
 import { JIRA_HANDLER_GROUP } from '../jira/jira-handler-group'
@@ -109,18 +110,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     keys: ['file open', 'file diff', 'file open-changed'],
     load: async () => (await import('../files/file.js')).FILE_HANDLERS
   },
-  {
-    name: 'review',
-    keys: [
-      'review run',
-      'review findings',
-      'review auto',
-      'review reviewers',
-      'review status',
-      'review cancel'
-    ],
-    load: async () => (await import('../review/review.js')).REVIEW_HANDLERS
-  },
+  ...REVIEW_HANDLER_GROUPS,
   {
     name: 'terminal',
     keys: [

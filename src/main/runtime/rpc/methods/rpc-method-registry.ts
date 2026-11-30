@@ -20,6 +20,7 @@ import { GITLAB_METHODS } from './source-control/gitlab/gitlab'
 import { BITBUCKET_METHODS } from './source-control/bitbucket/bitbucket'
 import { HOSTED_REVIEW_METHODS } from './source-control/reviews/hosted-review'
 import { AI_REVIEW_METHODS } from './source-control/reviews/ai-review'
+import { REVIEW_BOT_METHODS } from './review-bot/review-bot-methods'
 import { LINEAR_METHODS } from './integrations/linear/linear'
 import { LINEAR_AGENT_ACCESS_METHODS } from './integrations/linear/linear-agent-access'
 import { JIRA_METHODS } from './integrations/jira/jira'
@@ -141,6 +142,7 @@ const SERVICE_RPC_METHODS = [
   ...BITBUCKET_METHODS,
   ...HOSTED_REVIEW_METHODS,
   ...AI_REVIEW_METHODS,
+  ...REVIEW_BOT_METHODS,
   ...LINEAR_METHODS,
   ...LINEAR_AGENT_ACCESS_METHODS,
   ...JIRA_METHODS,

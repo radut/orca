@@ -1,7 +1,7 @@
 // A finished turn review's findings, read on the host that ran it: fingerprinted against the reviewed
 // snapshot, and checked against the live files so only findings whose lines still exist reach the agent.
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { lstat, readFile } from 'node:fs/promises'
+import { isAbsolute, relative, resolve } from 'node:path'
 import type { DiffComment } from '../../../shared/file-review/diff-comment-types'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import {
@@ -46,9 +46,22 @@ async function snapshotText(cwd: string, commit: string, path: string): Promise<
   }
 }
 
+const MAX_LIVE_FILE_BYTES = 16 * 1024 * 1024
+
+/** A reviewer names the path: read it only inside the worktree, only a regular file under the cap. */
 async function liveText(cwd: string, path: string): Promise<string | null> {
+  const root = resolve(cwd)
+  const full = resolve(root, path)
+  const inside = relative(root, full)
+  if (isAbsolute(path) || inside === '' || inside.startsWith('..') || isAbsolute(inside)) {
+    return null
+  }
   try {
-    return await readFile(join(cwd, path), 'utf8')
+    const stat = await lstat(full)
+    if (!stat.isFile() || stat.size > MAX_LIVE_FILE_BYTES) {
+      return null
+    }
+    return await readFile(full, 'utf8')
   } catch {
     return null
   }
