@@ -73,7 +73,7 @@ export async function sweepWorkerAccountGrants(
       continue
     }
     const dir = join(grantsPeersDir(userDataPath), peerDir, 'grants')
-    const names = await readdir(dir).catch(() => [] as string[])
+    const names = await readdir(dir).catch((): string[] => [])
     for (const name of names.filter((entry) => entry.endsWith('.json'))) {
       const grantId = name.slice(0, -'.json'.length)
       if (await isSpent(db, join(dir, name), peer, grantId, now)) {

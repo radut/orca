@@ -11,7 +11,7 @@ import { OrchestrationError } from '../orchestration-error'
 export async function localWorkerAccountPinEnv(
   agent: WorkerAccountAgent,
   accountId: string,
-  settings: Pick<GlobalSettings, 'codexManagedAccounts'> | undefined
+  settings: Partial<Pick<GlobalSettings, 'codexManagedAccounts'>> | undefined
 ): Promise<Record<string, string>> {
   if (agent === 'claude') {
     const router = getClaudeProfileRouter()
@@ -24,7 +24,7 @@ export async function localWorkerAccountPinEnv(
       : await router.prepareAccount(accountId)
     return { [CLAUDE_LAUNCH_ACCOUNT_PIN_ENV]: home }
   }
-  const account = settings?.codexManagedAccounts.find((saved) => saved.id === accountId)
+  const account = settings?.codexManagedAccounts?.find((saved) => saved.id === accountId)
   // Each host account refreshes in its own home, so a pinned launch races no other account.
   if (!account || account.managedHomeRuntime === 'wsl') {
     throw refusal(`No saved Codex account ${accountId} on this computer.`)

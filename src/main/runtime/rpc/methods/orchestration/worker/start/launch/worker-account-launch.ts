@@ -12,7 +12,7 @@ import { pickWorkerAccount } from '../../../../../../orchestration/worker-accoun
 type AccountStart = Pick<WorkerStartInput, 'account' | 'accountGrant' | 'agent' | 'terminal'>
 
 /** Enough of the caller to tell a paired coordinator, and which one, from anyone else. */
-export type WorkerAccountCaller = { kind: string; peerRun?: { peer_fingerprint: string } }
+export type WorkerAccountCaller = { kind?: string; peerRun?: { peer_fingerprint: string } }
 
 /**
  * The account env for this start's launch, or undefined to keep this host's own selection.
@@ -80,7 +80,7 @@ export function workerModeForAccount(
 /** A login grant comes only from the paired Orca coordinating the Run. */
 export function refuseAccountGrantFromNonPeer(
   params: Pick<WorkerStartInput, 'account' | 'accountGrant'>,
-  caller: { kind: string } | undefined
+  caller: { kind?: string } | undefined
 ): void {
   // A paired coordinator names the login it put here, never one of this host's own accounts.
   if (params.account !== undefined && caller?.kind === 'peer') {

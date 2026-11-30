@@ -1,3 +1,5 @@
+import { z } from 'zod'
+import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { createHash } from 'node:crypto'
 import { readClaudeWorkerToken } from '../../../claude-accounts/worker-tokens/claude-worker-token-store'
 import { WORKER_ACCOUNT_SPREAD } from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
@@ -42,32 +44,38 @@ function parseJson(value: unknown): unknown {
   }
 }
 
-function field(value: unknown, key: string): unknown {
-  return value && typeof value === 'object' ? Reflect.get(value, key) : undefined
-}
+const SwitchAnswer = lazyZodSchema(() => z.object({ state: z.string() }))
+
+const LimitMail = lazyZodSchema(() =>
+  z.object({
+    dispatchId: z.string().nullish(),
+    message: z.object({ payload: z.string().nullish() })
+  })
+)
+
+const LimitFacts = lazyZodSchema(() =>
+  z.object({
+    dispatchId: z.string().optional(),
+    failureKind: z.literal('usageLimitReached'),
+    resetsAt: z.string().optional(),
+    restGeneration: z.number().int().nonnegative(),
+    account: z.object({ agent: z.literal('claude'), accountId: z.string().min(1) })
+  })
+)
 
 /** A usage-limit report on a Claude account; the Dispatch comes from the item, never its text. */
 export function readClaudeLimitReport(item: SwitchItem): LimitReport | null {
-  const mail = parseJson(item.payload)
-  const facts = parseJson(field(field(mail, 'message'), 'payload'))
-  const dispatchId = item.dispatchId ?? field(mail, 'dispatchId')
-  const account = field(facts, 'account')
-  const accountId = field(account, 'accountId')
-  const resetsAt = Date.parse(String(field(facts, 'resetsAt') ?? ''))
-  const restGeneration = field(facts, 'restGeneration')
-  if (
-    field(facts, 'failureKind') !== 'usageLimitReached' ||
-    field(account, 'agent') !== 'claude' ||
-    typeof dispatchId !== 'string' ||
-    typeof accountId !== 'string' ||
-    typeof restGeneration !== 'number'
-  ) {
+  const mail = LimitMail.safeParse(parseJson(item.payload))
+  const facts = mail.success ? LimitFacts.safeParse(parseJson(mail.data.message.payload)) : null
+  const dispatchId = item.dispatchId ?? (mail.success ? mail.data.dispatchId : undefined)
+  if (!facts?.success || !dispatchId) {
     return null
   }
+  const resetsAt = Date.parse(facts.data.resetsAt ?? '')
   return {
     dispatchId,
-    accountId,
-    restGeneration,
+    accountId: facts.data.account.accountId,
+    restGeneration: facts.data.restGeneration,
     resetsAt: Number.isNaN(resetsAt) ? null : resetsAt
   }
 }
@@ -165,7 +173,8 @@ export async function switchAccountAfterUsageLimit(
       timeoutMs: SWITCH_TIMEOUT_MS,
       whileLink: ['open']
     }).catch(() => ({ state: 'failed' }))
-    state = String(field(answer, 'state') ?? 'failed')
+    const parsed = SwitchAnswer.safeParse(answer)
+    state = parsed.success ? parsed.data.state : 'failed'
     if (state === 'switched') {
       recordWorkerAccountHandout(db, {
         grant_id: grantId,
