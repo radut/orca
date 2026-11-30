@@ -21,3 +21,11 @@ export const DispatchLeaseResolveParams = lazyZodSchema(() =>
 export const ServerLeaseSetAwayParams = lazyZodSchema(() =>
   z.object({ server: requiredString('Missing --server'), expected: z.boolean() })
 )
+
+export const WakeAnswerParams = lazyZodSchema(() =>
+  z.object({
+    dispatch: requiredString('Missing --dispatch'),
+    generation: z.number().int().min(0),
+    verdict: z.enum(['go', 'superseded'])
+  })
+)

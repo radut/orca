@@ -5,6 +5,7 @@ import { ORCHESTRATION_RUN_METHODS } from './runs/runs'
 import { ORCHESTRATION_WORKER_METHODS } from './worker/worker-methods'
 import { ORCHESTRATION_FEDERATION_METHODS } from './federation/federation-methods'
 import { ORCHESTRATION_FEDERATION_LEASE_METHODS } from './federation/federation-lease-methods'
+import { ORCHESTRATION_WAKE_ANSWER_METHODS } from './federation/wake-answer-method'
 import { ORCHESTRATION_MUTATION_REQUEST_METHODS } from './runs/mutation-request-show'
 import { ORCHESTRATION_SEND_METHODS } from './messaging/send-methods'
 import { ORCHESTRATION_CHECK_METHODS } from './messaging/check-methods'
@@ -24,6 +25,7 @@ export const ORCHESTRATION_METHODS = requiringOrcadFeature('orchestration', [
   ...ORCHESTRATION_WORKER_METHODS,
   ...ORCHESTRATION_FEDERATION_METHODS,
   ...ORCHESTRATION_FEDERATION_LEASE_METHODS,
+  ...ORCHESTRATION_WAKE_ANSWER_METHODS,
   ...ORCHESTRATION_MUTATION_REQUEST_METHODS,
   ...ORCHESTRATION_SEND_METHODS,
   ...ORCHESTRATION_CHECK_METHODS,

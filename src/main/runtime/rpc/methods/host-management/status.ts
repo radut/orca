@@ -1,5 +1,6 @@
 import { defineMethod } from '../../core'
 import { readHostIncarnation } from '../../../hosts/host-incarnation'
+import { runtimeWakeHolds } from '../../../orchestration/federation/wake/runtime-host-wake-freeze'
 import { getRemoteServerUpdaterSnapshot } from '../../../hosts/management/remote-server-updater'
 import { getPublishedHostDescriptor } from '../../../hosts/platform-probe/host-descriptor'
 import { StatusGetParams } from '../../../../../shared/rpc-contract/host-management/status-params'
@@ -34,9 +35,16 @@ export const STATUS_METHODS = [
         ...(hostDescriptor ? { hostDescriptor } : {}),
         ...(hostMachine ? { hostMachine } : {}),
         ...(pairedDeviceId ? { pairedDeviceId } : {}),
+        ...wakeHoldsField(runtime),
         appVersion: snapshot.appVersion,
         remoteUpdateSupport: snapshot.support
       }
     }
   })
 ]
+
+/** Work this host froze after a sleep, for its homes to answer; absent when none is held. */
+function wakeHoldsField(runtime: Parameters<typeof runtimeWakeHolds>[0]) {
+  const wakeHolds = runtimeWakeHolds(runtime)
+  return wakeHolds.length > 0 ? { wakeHolds } : {}
+}

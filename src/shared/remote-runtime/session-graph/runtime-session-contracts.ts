@@ -94,6 +94,8 @@ export type RuntimeStatus = {
   machineName?: string
   /** Changes when the host or container restarts (terminals gone), not when Orca restarts. Absent on older hosts. */
   hostIncarnation?: string
+  /** Work a remote home owns that this host froze after waking, until the home answers. */
+  wakeHolds?: { dispatchId: string; wokeAt: string }[]
   /** Absent from older hosts and from hosts whose profile could not persist an installation id. */
   hostDescriptor?: RuntimeHostDescriptor
   terminalWindowsShell?: string | null

@@ -18,6 +18,13 @@ export function replayLeaseEvents(
   const active = new Set(work.map((facts) => facts.dispatchId))
   const unresolved = (id: string) => readDispatchLease(db, id)?.resolution == null
   const events: FederationLeaseEvent[] = []
+  for (const server of servers.filter((lease) => lease.wakeHolds.length > 0)) {
+    events.push({
+      kind: 'server_woke',
+      lease: server,
+      dispatchIds: server.wakeHolds.map((hold) => hold.dispatchId)
+    })
+  }
   for (const server of servers.filter((lease) => lease.state === 'away')) {
     const dispatchIds = work
       .filter((f) => f.environmentId === server.environmentId && unresolved(f.dispatchId))

@@ -4,9 +4,20 @@ import { commandEvidenceProvider } from './federation-lease-evidence'
 import { evidenceNamePattern } from './federation-lease-providers'
 import { FederationLeaseMonitor } from './federation-lease-monitor'
 import { federationLeaseConfig } from './federation-lease-probe'
+import { runtimeHostWakeFreeze } from '../wake/runtime-host-wake-freeze'
 
 type LeaseRuntime = {
   getOrchestrationDb(): OrchestrationDb
+}
+
+/** Starts both halves of liveness: leases on the servers running this Orca's work, and the freeze of
+ *  work remote homes run here after this host wakes. */
+export function ensureFederationLiveness(
+  runtime: LeaseRuntime & Parameters<typeof runtimeHostWakeFreeze>[0],
+  transport: () => OrchestrationEnvironmentTransport | null | undefined
+): void {
+  runtimeFederationLeases(runtime, transport).ensure()
+  runtimeHostWakeFreeze(runtime)
 }
 
 const monitors = new WeakMap<LeaseRuntime, FederationLeaseMonitor>()

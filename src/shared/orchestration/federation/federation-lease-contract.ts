@@ -49,6 +49,8 @@ export type FederationServerLease = {
   awayReason: FederationAwayReason | null
   /** The owner said this host may go away (e.g. a laptop about to close): silence then means away. */
   awayExpected: boolean
+  /** Work the host froze after waking and still holds for this Orca's answer (wakeAnswer). */
+  wakeHolds: { dispatchId: string; wokeAt: string }[]
   evidence: FederationLeaseEvidence | null
 }
 
@@ -96,6 +98,8 @@ export type FederationLeaseEvent =
   /** dispatchIds: its work, which may move now (owner policy for a sleeping host); the zombie rule covers a wake. */
   | { kind: 'server_away'; lease: FederationServerLease; dispatchIds: string[] }
   | { kind: 'server_left'; lease: FederationServerLease }
+  /** The host woke and froze this work: answer each with orchestration.wakeAnswer (go | superseded). */
+  | { kind: 'server_woke'; lease: FederationServerLease; dispatchIds: string[] }
   | { kind: 'server_restarted'; lease: FederationServerLease; previousRuntimeId: string }
   | { kind: 'dispatch_restarted'; lease: FederationDispatchLease }
   | { kind: 'dispatch_lost'; lease: FederationDispatchLease }

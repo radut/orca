@@ -113,7 +113,7 @@ class OrcaRuntimeService extends OrcaRuntimeWithRelayHostNotices {
   ensureOrchestrationPeerMailRelay(environmentId?: string): void {
     this.peerMailRelay ??= new LazyPeerMailRelay(this, () => this.orchestrationEnvironmentTransport)
     this.peerMailRelay.ensure(environmentId)
-    this.getFederationLeases().ensure()
+    leases.ensureFederationLiveness(this, () => this.orchestrationEnvironmentTransport)
   }
 
   /** Leases on the paired servers that run this Orca's work: list, subscribe to lost/restarted, resolve. */

@@ -9,7 +9,13 @@ import type {
 
 /** What one probe of a paired server found, or what the owner decided about it. */
 export type FederationProbeOutcome =
-  | { kind: 'answered'; runtimeId: string; hostIncarnation: string | null; peerFingerprint: string }
+  | {
+      kind: 'answered'
+      runtimeId: string
+      hostIncarnation: string | null
+      peerFingerprint: string
+      wakeHolds?: { dispatchId: string; wokeAt: string }[]
+    }
   /** condition: the server was unpaired here; still only silence until evidence or the user says lost. */
   | { kind: 'unreachable'; condition?: FederationServerCondition }
   | { kind: 'lost'; reason: FederationLostReason }
@@ -69,6 +75,7 @@ export function emptyServerLease(
     awaySince: null,
     awayReason: null,
     awayExpected: false,
+    wakeHolds: [],
     evidence: null
   }
 }
@@ -169,9 +176,16 @@ function answeredStep(
     awayReason: null,
     // An owner's mark covers one away period; a later silence is judged afresh.
     awayExpected: prev.state === 'away' ? false : prev.awayExpected,
+    wakeHolds: outcome.wakeHolds ?? [],
     evidence: null
   }
+  const { wakeHolds } = lease
   const events: FederationLeaseEvent[] = []
+  const known = new Set(prev.wakeHolds.map((hold) => `${hold.dispatchId}@${hold.wokeAt}`))
+  const fresh = wakeHolds.filter((hold) => !known.has(`${hold.dispatchId}@${hold.wokeAt}`))
+  if (fresh.length > 0) {
+    events.push({ kind: 'server_woke', lease, dispatchIds: fresh.map((hold) => hold.dispatchId) })
+  }
   if (prev.state !== 'live') {
     events.push({ kind: 'server_recovered', lease })
   }

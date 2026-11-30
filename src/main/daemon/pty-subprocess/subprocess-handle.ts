@@ -4,6 +4,7 @@ import type * as pty from 'node-pty'
 import type { RecognizedAgentProcess } from '../../../shared/agent-status/process/agent-process-recognition'
 import { readPtySlavePath } from '../../../shared/terminal/pty/native-process/pty-slave-line-discipline-echo'
 import { signalPosixPtyForegroundGroup } from '../../pty/process-retirement/posix-pty-foreground-group'
+import { signalPosixPtyProcessGroups } from '../../pty/process-retirement/posix-pty-process-groups'
 import {
   observePtyForeground,
   readPtyForegroundGroup,
@@ -243,6 +244,13 @@ export function createDaemonPtySubprocessHandle(args: {
         try {
           process.kill(proc.pid, sig)
         } catch {}
+      }
+      // Pausing must reach the agent, not only its shell: every group of this PTY stops and resumes together.
+      if (sig === 'SIGSTOP' || sig === 'SIGCONT') {
+        void signalPosixPtyProcessGroups(proc.pid, sig, signalRootPid, {
+          ownsRoot: () => !physical.hasExited()
+        })
+        return
       }
       // SIGWINCH belongs to the tty foreground group; destructive signals keep the root-pid target.
       if (sig === 'SIGWINCH') {

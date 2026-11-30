@@ -61,7 +61,8 @@ export async function probeLeasedServer(
       kind: 'answered',
       runtimeId: response._meta.runtimeId,
       hostIncarnation: typeof status?.hostIncarnation === 'string' ? status.hostIncarnation : null,
-      peerFingerprint: server.peerFingerprint
+      peerFingerprint: server.peerFingerprint,
+      wakeHolds: Array.isArray(status?.wakeHolds) ? status.wakeHolds : []
     }
   } catch {
     return { kind: 'unreachable' }
