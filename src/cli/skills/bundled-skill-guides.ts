@@ -2800,13 +2800,14 @@ const ORCA_PER_WORKSPACE_ENV_MARKDOWN = [
   "this guide plus every reference from the same CLI build, so read only the named one. If `--full` is",
   "rejected too, keep these rules, use the command's `--help`, and do not guess flags.",
   "",
-  "| Action gate                                                                               | Bundled reference               |",
-  "| ----------------------------------------------------------------------------------------- | ------------------------------- |",
-  "| Writing the base-snapshot, auth, or create script for a snapshot-capable cloud provider   | `references/provider-vercel.md` |",
-  "| The recipe connects over SSH instead of starting `orca serve`, including provisioned root | `references/ssh-host.md`        |",
-  "| The environment is a local Docker container reached over SSH                              | `references/docker-ssh.md`      |",
-  "| The user's desktop is Windows and you are scaffolding local-side scripts                  | `references/windows-scripts.md` |",
-  "| A doctor, provision, clone, login, or snapshot step failed                                | `references/failure-modes.md`   |",
+  "| Action gate                                                                               | Bundled reference                        |",
+  "| ----------------------------------------------------------------------------------------- | ---------------------------------------- |",
+  "| Writing the base-snapshot, auth, or create script for a snapshot-capable cloud provider   | `references/provider-vercel.md`          |",
+  "| The recipe connects over SSH instead of starting `orca serve`, including provisioned root | `references/ssh-host.md`                 |",
+  "| The environment is a local Docker container reached over SSH                              | `references/docker-ssh.md`               |",
+  "| The environment is a pod on a Kubernetes cluster (agent-sandbox)                          | `references/kubernetes-agent-sandbox.md` |",
+  "| The user's desktop is Windows and you are scaffolding local-side scripts                  | `references/windows-scripts.md`          |",
+  "| A doctor, provision, clone, login, or snapshot step failed                                | `references/failure-modes.md`            |",
   "",
 ].join('\n')
 
@@ -2929,6 +2930,33 @@ const ORCA_PER_WORKSPACE_ENV_FAILURE_MODES_REFERENCE_MARKDOWN = [
   "  `docker logs`. An image committed from an interactive shell keeps that shell as its entrypoint.",
   "- **A paid resource leaked.** A long script created an environment and then failed without a trap",
   "  that removes it.",
+  "",
+].join('\n')
+
+// oxfmt-ignore
+const ORCA_PER_WORKSPACE_ENV_KUBERNETES_AGENT_SANDBOX_REFERENCE_MARKDOWN = [
+  "# Kubernetes with agent-sandbox",
+  "",
+  "Load this when the environment is a pod on a Kubernetes cluster. The full example (SandboxTemplate,",
+  "RBAC, the `k8s-sandbox.sh` recipe and worker pools) is the docs page \"Run workers on Kubernetes\"",
+  "(`docs/site/content/docs/recipes/kubernetes-workers.mdx`); adapt it instead of writing a new one.",
+  "",
+  "- Use kubernetes-sigs/agent-sandbox: a `SandboxClaim` against a `SandboxWarmPool` gives one pod plus",
+  "  a persistent volume per instance. Name the claim from `ORCA_VM_INSTANCE_ID` (lowercase, `[a-z0-9-]`,",
+  "  63 characters) so `create` is idempotent.",
+  "- The pod runs `orca-ide serve --bind 0.0.0.0 --port 6768 --pairing-address \"$POD_IP\" --no-pairing`;",
+  "  `create` and `resume` ask it for a link with `kubectl exec <pod> -- orca-ide pair --address <pod IP> --json`",
+  "  and print `.result.pairingUrl` as `connection.pairingCode` with `connection.type:\"orca-server\"`.",
+  "- Set `ORCA_INSTANCE_ID` from the pod name (stable across suspend and resume for a sandbox) and keep",
+  "  Orca's user data on the volume; never bake an Orca identity into the image.",
+  "- `suspend` patches `spec.operatingMode: Suspended` (pod deleted, volume kept); `resume` patches",
+  "  `Running`, waits for Ready and prints a fresh link because the pod IP changes. `destroy` deletes the",
+  "  claim. Store the claim and sandbox names in `userData` and read them back from the stdin payload.",
+  "- Exit 75 from `create` or `resume` when the namespace quota or the scheduler has no room; Orca worker",
+  "  pools queue the start instead of failing it.",
+  "- The coordinator needs a kubeconfig for a service account scoped to the namespace, and network reach to",
+  "  pod IPs on 6768. Let agent logins live on the volume, written once per pod, never a read-only Secret",
+  "  mount of a refreshable login.",
   "",
 ].join('\n')
 
@@ -5315,7 +5343,7 @@ export const BUNDLED_SKILL_GUIDES = [
     description: "Set up, review, debug, or validate an Orca per-workspace environment recipe: the on-demand, disposable runtime (cloud sandbox, VM, SSH host, or local container) Orca creates fresh for each workspace. Use to stand up a new recipe end to end, fix an `environmentRecipes` entry in `orca.yaml`, scaffold provider lifecycle scripts, or resolve an `orca vm recipe doctor` failure. Use `orca-cli` for ordinary worktree and workspace creation with no recipe involved.",
     markdown: ORCA_PER_WORKSPACE_ENV_MARKDOWN,
     aliases: [],
-    references: [{ name: "docker-ssh", markdown: ORCA_PER_WORKSPACE_ENV_DOCKER_SSH_REFERENCE_MARKDOWN }, { name: "failure-modes", markdown: ORCA_PER_WORKSPACE_ENV_FAILURE_MODES_REFERENCE_MARKDOWN }, { name: "provider-vercel", markdown: ORCA_PER_WORKSPACE_ENV_PROVIDER_VERCEL_REFERENCE_MARKDOWN }, { name: "ssh-host", markdown: ORCA_PER_WORKSPACE_ENV_SSH_HOST_REFERENCE_MARKDOWN }, { name: "windows-scripts", markdown: ORCA_PER_WORKSPACE_ENV_WINDOWS_SCRIPTS_REFERENCE_MARKDOWN }]
+    references: [{ name: "docker-ssh", markdown: ORCA_PER_WORKSPACE_ENV_DOCKER_SSH_REFERENCE_MARKDOWN }, { name: "failure-modes", markdown: ORCA_PER_WORKSPACE_ENV_FAILURE_MODES_REFERENCE_MARKDOWN }, { name: "kubernetes-agent-sandbox", markdown: ORCA_PER_WORKSPACE_ENV_KUBERNETES_AGENT_SANDBOX_REFERENCE_MARKDOWN }, { name: "provider-vercel", markdown: ORCA_PER_WORKSPACE_ENV_PROVIDER_VERCEL_REFERENCE_MARKDOWN }, { name: "ssh-host", markdown: ORCA_PER_WORKSPACE_ENV_SSH_HOST_REFERENCE_MARKDOWN }, { name: "windows-scripts", markdown: ORCA_PER_WORKSPACE_ENV_WINDOWS_SCRIPTS_REFERENCE_MARKDOWN }]
   },
   {
     name: "orca-plugin-authoring",
