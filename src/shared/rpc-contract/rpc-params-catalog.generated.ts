@@ -783,6 +783,7 @@ import {
 } from './orchestration/orchestration-worker-release-schemas-params'
 import { WorkerStartParams } from './orchestration/orchestration-worker-start-params'
 import { WorkerDispatchParams as WorkerDispatchParamsOfOrchestrationWorkerStopParams } from './orchestration/orchestration-worker-stop-params'
+import { RelayClientCertPutParams, RelayClientCsrParams } from './orchestration/relay-client-params'
 import {
   PairedServerAllowParams,
   PairedServerAllowancesParams,
@@ -2167,6 +2168,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'projectHostSetup.update': ProjectHostSetupUpdate,
   'reference.find': ReferenceFind,
   'reference.list': ReferenceList,
+  'relayClient.certPut': RelayClientCertPutParams,
+  'relayClient.csr': RelayClientCsrParams,
   'repo.add': RepoPath,
   'repo.addRemote': RepoAddRemote,
   'repo.baseRefDefault': RepoSelector,
