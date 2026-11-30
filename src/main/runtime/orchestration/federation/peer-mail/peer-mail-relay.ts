@@ -300,9 +300,9 @@ export class PeerMailRelay {
         notify: (handle, type) => this.runtime.notifyMessageArrived(handle, type),
         deletedChat: deletedCoordinatorChat
       })
-      pullRemoteTurnAfterMail(this.runtime, item.conversationId, item.payload),
-      if (imported) {,
-      afterWorkerItemImported(this.runtime, db, item),
+      pullRemoteTurnAfterMail(this.runtime, item.conversationId, item.payload)
+      if (imported) {
+        afterWorkerItemImported(this.runtime, db, item)
       }
       return imported
     }
