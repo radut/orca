@@ -160,6 +160,8 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'orchestration reset',
       'orchestration host-list',
       'orchestration host-set',
+      'orchestration host-repo-link',
+      'orchestration host-repo-links',
       'orchestration job-start',
       'orchestration job-show',
       'orchestration job-list',

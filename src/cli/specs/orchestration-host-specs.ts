@@ -39,5 +39,24 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
       'orca orchestration host-set --host build-box --label pool=home --class server --max-workers 3',
       'orca orchestration worker-start --on pool=home --spec "run the tests" --agent claude'
     ]
+  },
+  {
+    path: ['orchestration', 'host-repo-link'],
+    summary: 'Link a host’s repository to this Orca’s checkout of it, for git through the relay',
+    usage:
+      'orca orchestration host-repo-link --host <name> --host-repo <selector on the host> (--repo <repo here> | --remove) [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'host', 'host-repo', 'repo', 'remove'],
+    booleanFlags: ['remove'],
+    notes: [
+      'Work started on the host with --repo <selector> gets git through the coordinator only from the linked checkout here: fetch from its remotes (and submodules), push only to its push remote. Without a link that work has no git through the relay.',
+      '--host-repo is compared without case, a trailing slash or .git; --repo is this Orca’s repository by ID, path or exact name.'
+    ],
+    examples: ['orca orchestration host-repo-link --host build-box --host-repo app --repo app']
+  },
+  {
+    path: ['orchestration', 'host-repo-links'],
+    summary: 'List host repo links',
+    usage: 'orca orchestration host-repo-links [--host <name>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'host']
   }
 ]

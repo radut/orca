@@ -738,7 +738,12 @@ import {
   PoolRemoveParams,
   PoolSetParams
 } from './orchestration/orchestration-host-pool-params'
-import { HostListParams, HostSetParams } from './orchestration/orchestration-host-registry-params'
+import {
+  HostListParams,
+  HostRepoLinkListParams,
+  HostRepoLinkParams,
+  HostSetParams
+} from './orchestration/orchestration-host-registry-params'
 import {
   AskParams,
   CheckParams,
@@ -2052,6 +2057,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.gateList': GateListParams,
   'orchestration.gateResolve': GateResolveParams,
   'orchestration.hostList': HostListParams,
+  'orchestration.hostRepoLink': HostRepoLinkParams,
+  'orchestration.hostRepoLinks': HostRepoLinkListParams,
   'orchestration.hostSet': HostSetParams,
   'orchestration.inbox': InboxParams,
   'orchestration.jobList': JobListParams,
