@@ -1,8 +1,7 @@
 import { mkdir, rm } from 'node:fs/promises'
-import { basename, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
 import { gitExecFileAsync } from '../../../../git/command-runner/git-exec-file'
 import { captureWorktree } from '../session-archive/session-archive-git'
 
@@ -20,8 +19,10 @@ export type ReviewerSnapshot = {
 
 const REVIEWS_GROUP = 'Reviews'
 
-function reviewsRoot(): string {
-  return join(getAppEnvironment().getPath('userData'), 'attached-reviews')
+/** Next to the worker's worktree, so the clone lands on the same volume (a pod's workspace
+ *  volume, not its small home). */
+function reviewsRoot(sourcePath: string): string {
+  return join(dirname(sourcePath), '.orca-reviews')
 }
 
 async function reviewsGroupId(runtime: OrcaRuntimeService, root: string): Promise<string> {
@@ -61,7 +62,7 @@ export async function makeReviewerSnapshot(
   const id = randomUUID().slice(0, 8)
   const ref = `refs/orca/snapshots/${id}`
   await git(sourcePath, ['update-ref', ref, commit])
-  const root = reviewsRoot()
+  const root = reviewsRoot(sourcePath)
   await mkdir(root, { recursive: true })
   const path = join(root, `${basename(sourcePath)}-review-${id}`)
   try {

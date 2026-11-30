@@ -52,9 +52,30 @@ const CODEX_POLICY_FLAGS = new Set([
   '--full-auto',
   '--yolo'
 ])
-const CODEX_POLICY_OPTIONS = new Set(['--sandbox', '-s', '--ask-for-approval', '-a'])
+// Options whose value sets the policy outright, or through a named profile.
+const CODEX_POLICY_OPTIONS = new Set([
+  '--sandbox',
+  '-s',
+  '--ask-for-approval',
+  '-a',
+  '--profile',
+  '-p'
+])
+// Config keys (-c / --config key=value) that set the same policy.
+const CODEX_POLICY_KEYS =
+  /^(sandbox_mode|approval_policy|sandbox_workspace_write|sandbox_permissions)\b/
 
-function withoutCodexPolicy(tokens: readonly string[]): string[] {
+function optionValue(tokens: readonly string[], i: number): { value: string; width: number } {
+  const token = tokens[i]
+  const eq = token.indexOf('=')
+  return eq > 0
+    ? { value: token.slice(eq + 1), width: 1 }
+    : { value: tokens[i + 1] ?? '', width: 2 }
+}
+
+/** The arguments without anything that sets Codex's sandbox or approvals (flags, options,
+ *  profiles, config overrides). */
+export function withoutCodexPolicy(tokens: readonly string[]): string[] {
   const kept: string[] = []
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i]
@@ -63,18 +84,64 @@ function withoutCodexPolicy(tokens: readonly string[]): string[] {
       continue
     }
     if (CODEX_POLICY_OPTIONS.has(name)) {
-      i += token.includes('=') ? 0 : 1
+      i += optionValue(tokens, i).width - 1
       continue
+    }
+    if (name === '-c' || name === '--config') {
+      const { value, width } = optionValue(tokens, i)
+      if (CODEX_POLICY_KEYS.test(value.trim())) {
+        i += width - 1
+        continue
+      }
     }
     kept.push(token)
   }
   return kept
 }
 
+/** Claude's own --settings taken out of the arguments: its inline JSON (merged into the role's),
+ *  or null when it named a file (replaced for this launch). */
+function withoutClaudeSettings(tokens: readonly string[]): { tokens: string[]; inline: unknown } {
+  const kept: string[] = []
+  let inline: unknown = null
+  for (let i = 0; i < tokens.length; i++) {
+    const name = tokens[i].split('=')[0]
+    if (name !== '--settings') {
+      kept.push(tokens[i])
+      continue
+    }
+    const { value, width } = optionValue(tokens, i)
+    i += width - 1
+    try {
+      inline = JSON.parse(value)
+    } catch {
+      inline = null
+    }
+  }
+  return { tokens: kept, inline }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/** The role's deny rules added to the agent's own inline settings. */
+function claudeRoleSettings(role: AttachedLaunchRole, own: unknown): string {
+  const base = isRecord(own) ? own : {}
+  const permissions = isRecord(base.permissions) ? base.permissions : {}
+  const deny = Array.isArray(permissions.deny) ? permissions.deny : []
+  return JSON.stringify({
+    ...base,
+    permissions: { ...permissions, deny: [...deny, ...claudeRoleDenyRules(role)] }
+  })
+}
+
 /**
  * The launch arguments an attached agent runs with, from its resolved ones (arch §10): Claude gets
- * per-launch settings whose deny rules refuse git writes (and, for a reviewer, file edits); a Codex
- * reviewer runs in Codex's OS sandbox read-only, never asking (its bypass or auto flags removed). A
+ * per-launch settings whose deny rules refuse git writes (and, for a reviewer, file edits), merged
+ * into its own inline --settings (a settings file it named is replaced for this launch); a Codex
+ * reviewer runs in Codex's OS sandbox read-only, never asking, with every flag, option, profile
+ * and config override that set its sandbox or approvals removed. A
  * Codex tester keeps its arguments (a workspace-write sandbox would not protect tracked files).
  * Other agents get nothing here: the git guard in their env is what holds them.
  */
@@ -90,8 +157,8 @@ export function withAttachedRoleArgs(
   }
   const quote = (token: string) => quoteStartupArg(token, shell)
   if (agent === 'claude' || agent === 'claude-agent-teams') {
-    const settings = JSON.stringify({ permissions: { deny: claudeRoleDenyRules(role) } })
-    return [...tokenized.tokens, '--settings', settings].map(quote).join(' ')
+    const own = withoutClaudeSettings(tokenized.tokens)
+    return [...own.tokens, '--settings', claudeRoleSettings(role, own.inline)].map(quote).join(' ')
   }
   if (agent === 'codex' && role === 'reviewer') {
     const tokens = withoutCodexPolicy(tokenized.tokens)
