@@ -23008,6 +23008,7 @@
         "retry": "Erneut versuchen",
         "dismiss": "Ausblenden",
         "remoteOwner": "Auf dem Computer stoppen oder entfernen, auf dem dies läuft",
+        "placedOn": "Platziert auf {{host}}: {{why}}",
         "alreadyStopped": "Bereits gestoppt",
         "cantStop": "Stoppen derzeit nicht möglich",
         "clearAllLabel_one": "Fehlgeschlagenen Worker entfernen",

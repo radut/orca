@@ -22893,6 +22893,7 @@
         "retry": "Réessayer",
         "dismiss": "Ignorer",
         "remoteOwner": "Arrêtez ou effacez-le depuis l’ordinateur sur lequel il s’exécute",
+        "placedOn": "Placé sur {{host}} : {{why}}",
         "alreadyStopped": "Déjà arrêté",
         "cantStop": "Arrêt impossible pour le moment",
         "clearAllLabel_one": "Effacer le worker en échec",

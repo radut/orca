@@ -1840,7 +1840,9 @@
         "needsYouCount": "{{count}} needs you",
         "runningCount": "{{count}} running",
         "workersRegion": "Workers",
-        "stopOnComputer": "Stop or clear workers on the computer they run on"
+        "stopOnComputer": "Stop or clear workers on the computer they run on",
+        "stateOnHost": "{{state}} · on {{host}}",
+        "onHost": "On {{host}}"
       }
     },
     "hostOfflineBanner": {

@@ -21567,6 +21567,7 @@
         "retry": "重试",
         "dismiss": "关闭",
         "remoteOwner": "请在运行它的计算机上停止或清除",
+        "placedOn": "已放置在 {{host}}：{{why}}",
         "alreadyStopped": "已停止",
         "cantStop": "暂时无法停止",
         "clearAllLabel_other": "清除 {{count}} 个失败的工作者",
