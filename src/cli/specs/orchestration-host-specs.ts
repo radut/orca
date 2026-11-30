@@ -39,5 +39,14 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
       'orca orchestration host-set --host build-box --label pool=home --class server --max-workers 3',
       'orca orchestration worker-start --on pool=home --spec "run the tests" --agent claude'
     ]
+  },
+  {
+    path: ['orchestration', 'relay-client-reset'],
+    summary: 'Forget which coordinator set this host’s model relay, and its certificate',
+    usage: 'orca orchestration relay-client-reset [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      'Run on the host itself (its app or its own CLI), after it moved to another coordinator or was paired again: the next coordinator to issue its relay certificate becomes its relay. The host key stays.'
+    ]
   }
 ]

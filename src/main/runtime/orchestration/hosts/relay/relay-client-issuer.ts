@@ -2,8 +2,12 @@ import { spawn } from 'node:child_process'
 import { X509Certificate } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import { hostSettings } from '../../db/hosts/host-registry-store'
-import { getIssuedRelayCert, recordIssuedRelayCert } from '../../db/hosts/host-relay-cert-store'
+import {
+  forgetIssuedRelayCert,
+  getIssuedRelayCert,
+  listIssuedRelayCerts,
+  recordIssuedRelayCert
+} from '../../db/hosts/host-relay-cert-store'
 import { readHostLeaseStates } from '../host-lease-states'
 import { relayUrlFor } from './relay-host-address'
 
@@ -111,9 +115,7 @@ async function issueRelayClientCert(
 ): Promise<RelayCertOutcome> {
   const db = runtime.getOrchestrationDb()
   const server = await runtime.resolveOrchestrationWorkerServer(environmentId)
-  if (hostSettings(db, environmentId, server.peerFingerprint).trust === 'none') {
-    return { ok: false, reason: `${server.name} has no trust, so it gets no relay identity.` }
-  }
+  // Every joined host gets an identity: the relay decides by its trust what it may use (§6.8).
   const lease = readHostLeaseStates(runtime).get(environmentId)
   if (lease === 'left' || lease === 'lost') {
     // Not renewed again: the short lifetime ends its access.
@@ -133,6 +135,12 @@ async function issueRelayClientCert(
   )
   if (!caPath || !relayUrl) {
     return { ok: false, reason: 'The model relay is not configured on this coordinator.' }
+  }
+  if (!relayUrl.startsWith('https://')) {
+    return {
+      ok: false,
+      reason: 'The model relay serves no TLS yet; hosts get no certificate for it.'
+    }
   }
   const pinned = { expectedEnvironmentPairingRevision: server.pairingRevision }
   const request = await runtime.callOrchestrationWorkerServer(
@@ -165,5 +173,47 @@ async function issueRelayClientCert(
     notAfter: new Date(cert.validTo).toISOString(),
     relayUrl
   })
+  armRelayCertRenewal(runtime)
   return { ok: true, notAfter: new Date(cert.validTo).toISOString(), renewed: true }
+}
+
+let renewalTimer: ReturnType<typeof setTimeout> | null = null
+const RENEW_MIN_MS = 60_000
+
+/**
+ * Renews issued certificates when a third of their life is left, so a host's agents keep reaching
+ * the relay between grants. One timer for the earliest renewal; it stops when nothing is issued.
+ */
+export function armRelayCertRenewal(runtime: IssuerRuntime): void {
+  if (renewalTimer) {
+    return
+  }
+  const issued = listIssuedRelayCerts(runtime.getOrchestrationDb())
+  if (issued.length === 0) {
+    return
+  }
+  const due = Math.min(
+    ...issued.map((cert) => {
+      const start = Date.parse(cert.notBefore)
+      const end = Date.parse(cert.notAfter)
+      return end - (end - start) / 3
+    })
+  )
+  renewalTimer = setTimeout(
+    () => {
+      renewalTimer = null
+      void Promise.all(
+        listIssuedRelayCerts(runtime.getOrchestrationDb()).map((cert) =>
+          ensureRelayClientCert(runtime, cert.environmentId).catch((error: unknown) => {
+            console.warn(
+              `[orchestration] Relay certificate renewal for ${cert.environmentId} failed:`,
+              error
+            )
+          })
+        )
+      ).finally(() => armRelayCertRenewal(runtime))
+    },
+    Math.max(RENEW_MIN_MS, due - Date.now())
+  )
+  renewalTimer.unref?.()
 }

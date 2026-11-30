@@ -40,6 +40,17 @@ export function getIssuedRelayCert(
   }
 }
 
+export function listIssuedRelayCerts(db: OrchestrationDb): IssuedRelayCert[] {
+  return db.db
+    .prepare('SELECT environment_id FROM host_relay_certs')
+    .all()
+    .flatMap((row) =>
+      typeof row.environment_id === 'string'
+        ? (getIssuedRelayCert(db, row.environment_id) ?? [])
+        : []
+    )
+}
+
 export function recordIssuedRelayCert(db: OrchestrationDb, cert: IssuedRelayCert): void {
   db.db
     .prepare(
