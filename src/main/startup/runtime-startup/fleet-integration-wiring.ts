@@ -2,7 +2,11 @@ import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { hostAccountIdentities } from '../../runtime/agent-session/environment/host-account-identities'
 import { installLocalAccountIdentities } from '../../runtime/orchestration/hosts/host-logins'
 import { hostTrustTier } from '../../runtime/orchestration/hosts/host-settings-update'
-import { installWorkerAccountTrust } from '../../runtime/orchestration/worker-accounts/worker-account-trust'
+import {
+  installHostLiveness,
+  installWorkerAccountTrust
+} from '../../runtime/orchestration/worker-accounts/worker-account-trust'
+import { isServerUsable } from '../../runtime/orchestration/federation/lease/runtime-federation-leases'
 import { revokeRelayTokensOfDispatch } from '../../runtime/orchestration/worker-accounts/worker-account-limit-switch'
 import { installRelayHostPreparation } from '../../model-relay/model-relay-runtime'
 import { installRelayClientMaterial } from '../../model-relay/model-relay-host-forwarder'
@@ -32,6 +36,8 @@ export function wireFleetPieces(runtime: OrcaRuntimeService): void {
     const relayUrl = await runtime.relayUrlFor(environmentId, peerFingerprint)
     return relayUrl ? { relayUrl } : { refused: 'No relay address for this host.' }
   })
+  // The relay refuses, on every request, a host the lease says left or was lost.
+  installHostLiveness((environmentId) => isServerUsable(runtime, environmentId))
   // Host: its forwarder reads the client material a coordinator set at join.
   installRelayClientMaterial(() => relayClientMaterial())
 }
