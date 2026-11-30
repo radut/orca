@@ -40,12 +40,7 @@ export function runtimeHostWakeFreeze(runtime: WakeFreezeRuntime): HostWakeFreez
       stopSuperseded: async (dispatchId) => {
         const { stopWorkerAndHelpers } =
           await import('../../../rpc/methods/orchestration/worker/worker-stop')
-        // SAFETY of the widening: only the full runtime ever starts a freeze (orca-runtime's liveness hook).
-        const stop = await stopWorkerAndHelpers(
-          runtime as OrcaRuntimeService,
-          dispatchId,
-          undefined
-        )
+        const stop = await stopWorkerAndHelpers(runtime, dispatchId, undefined)
         return isConfirmedStop(stop)
       }
     })
