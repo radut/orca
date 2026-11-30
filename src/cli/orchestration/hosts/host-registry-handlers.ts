@@ -73,13 +73,5 @@ export const ORCHESTRATION_HOST_HANDLERS: Record<string, CommandHandler> = {
       maxWorkers: getOptionalNullableNumberFlag(flags, 'max-workers')
     })
     printResult(result, json, () => 'Host settings saved.')
-  },
-  'orchestration relay-client-reset': async ({ client, json }) => {
-    const result = await client.call<{ reset: boolean }>('relayClient.reset', {})
-    printResult(
-      result,
-      json,
-      () => 'This host forgot its relay coordinator and certificate; its key stays.'
-    )
   }
 }
