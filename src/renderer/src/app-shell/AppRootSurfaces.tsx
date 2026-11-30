@@ -28,6 +28,7 @@ import { useAppStore } from '../store/index'
 import { shouldMountUpdateCardForStatus } from './root-surfaces/update-notification-visibility'
 import { useLazyModalMounts } from './root-surfaces/use-lazy-modal-mounts'
 import { AppNotificationCards } from './root-surfaces/AppNotificationCards'
+import { WorktreeDeletionModals } from './root-surfaces/WorktreeDeletionModals'
 import {
   usePreloadWorktreeJumpPalette,
   WorktreeJumpPalette
@@ -72,12 +73,6 @@ const NodeDistMirrorDialog = lazy(
 )
 const NativeChatAccountUsageDialog = lazy(
   () => import('../components/native-chat/usage/NativeChatAccountUsageDialog')
-)
-const DeleteWorktreeDialog = lazy(
-  () => import('../components/sidebar/workspace-actions/deletion/DeleteWorktreeDialog')
-)
-const PreservedBranchBatchReviewModal = lazy(
-  () => import('../components/sidebar/workspace-actions/deletion/PreservedBranchBatchReviewModal')
 )
 const DictationController = lazy(() =>
   import('../components/dictation/DictationController').then((module) => ({
@@ -322,18 +317,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
       <OverlayBoundary boundaryId="overlay.zoom" resetKey={activeView}>
         <ZoomOverlay />
       </OverlayBoundary>
-      <Suspense fallback={null}>
-        {activeModal === 'delete-worktree' ? (
-          <ModalBoundary boundaryId="modal.delete-worktree" resetKey>
-            <DeleteWorktreeDialog />
-          </ModalBoundary>
-        ) : null}
-        {activeModal === 'preserved-branch-review' ? (
-          <ModalBoundary boundaryId="modal.preserved-branch-review" resetKey>
-            <PreservedBranchBatchReviewModal />
-          </ModalBoundary>
-        ) : null}
-      </Suspense>
+      <WorktreeDeletionModals />
       {hasSshCredentialRequest ? (
         <Suspense fallback={null}>
           <ModalBoundary boundaryId="modal.ssh-passphrase" resetKey={activeModal}>
