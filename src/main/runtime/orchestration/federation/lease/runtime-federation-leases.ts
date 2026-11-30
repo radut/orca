@@ -1,4 +1,5 @@
 import type { OrchestrationDb } from '../../db/orchestration-db'
+import { readServerLease } from '../../db/federation/federation-lease-store'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
 import { commandEvidenceProvider } from './federation-lease-evidence'
 import { evidenceNamePattern } from './federation-lease-providers'
@@ -67,5 +68,16 @@ export function withDispatchLeases<T extends { workers: readonly { dispatchId: s
           }
         : worker
     })
+  }
+}
+
+/** One row read, for per-request gates such as the relay: a host is usable unless it left or was lost.
+ *  A host with no lease (never watched) is usable. */
+export function isServerUsable(runtime: LeaseRuntime, environmentId: string): boolean {
+  try {
+    const state = readServerLease(runtime.getOrchestrationDb(), environmentId)?.state
+    return state !== 'left' && state !== 'lost'
+  } catch {
+    return false
   }
 }

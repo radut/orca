@@ -261,6 +261,16 @@ export class FederationLeaseMonitor {
         servers.set(environmentId, readServerLease(db, environmentId)?.environmentName ?? null)
       }
     }
+    // A server judged suspect or lost is probed until it answers, work or not, so a host that came
+    // back is usable again instead of staying lost for want of a probe.
+    for (const lease of listServerLeases(db)) {
+      if (
+        (lease.state === 'suspect' || lease.state === 'lost') &&
+        !servers.has(lease.environmentId)
+      ) {
+        servers.set(lease.environmentId, lease.environmentName)
+      }
+    }
     await mapWithConcurrency([...servers], PROBE_CONCURRENCY, async ([environmentId, name]) => {
       const timeoutMs = this.deps.config.probeTimeoutMs
       const away = this.providers.awayFor(environmentId)
