@@ -197,8 +197,8 @@ export class WorkerAutoResume {
     const db = runtime.getOrchestrationDb()
     const record = getRemoteDispatch(db, dispatchId)
     const link = record ? getRemoteRunLink(db, record.conversation_id) : undefined
-    // Only a worker placed on the host that woke is answered for it.
-    if (!record || !link || record.environment_id !== environmentId) {
+    // Only a worker placed on the host that woke, for a hold the event named, is answered.
+    if (!record || !link || record.environment_id !== environmentId || !wokeAt) {
       return
     }
     const move = getTaskMoveGeneration(db, record.task_id)
@@ -225,7 +225,7 @@ export class WorkerAutoResume {
         generation,
         verdict: movedOn ? 'superseded' : 'go',
         // Binds the answer to this hold; a later wake is answered on its own.
-        ...(wokeAt ? { wokeAt } : {})
+        wokeAt
       })
     } catch (error) {
       console.warn('[orchestration] answering a woken worker failed', dispatchId, error)
