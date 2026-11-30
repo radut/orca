@@ -188,7 +188,16 @@ export async function startModelRelayFromEnvironment(
     log: (line) => console.info('[model-relay]', line)
   }
   // One server per address (tailnet for paired machines, LAN for pods), one set of tokens.
-  const servers = await Promise.all(listen.map((address) => startModelRelayServer(address, deps)))
+  const started = await Promise.allSettled(
+    listen.map((address) => startModelRelayServer(address, deps))
+  )
+  const servers = started.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))
+  const failed = started.find((result) => result.status === 'rejected')
+  if (failed) {
+    // All or none: a relay on only some of its addresses would leave some hosts unanswered.
+    await Promise.all(servers.map((server) => server.close()))
+    throw failed.reason
+  }
   active = { servers, url: servers[0].url, tokens, accounting }
   console.info('[model-relay] listening', servers.map((server) => server.url).join(', '))
   return async () => {
