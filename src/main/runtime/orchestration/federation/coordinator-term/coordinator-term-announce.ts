@@ -9,7 +9,11 @@ import {
 } from '../../../../../shared/remote-runtime/rpc/coordinator-epoch'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
-import { coordinatorLeaseHeld, selfFenceCoordinator } from './coordinator-term-config'
+import {
+  coordinatorLeaseHeld,
+  requestCoordinatorLeaseRecheck,
+  selfFenceCoordinator
+} from './coordinator-term-config'
 
 const ANNOUNCE_TIMEOUT_MS = 5_000
 
@@ -34,22 +38,27 @@ function reportedHigherTerm(
 }
 
 /**
- * A host follows a newer term of this identity: stop, unless this replica's lease is still valid (then the election
- * says it leads, and a host's claim alone must not take the leader down; a really lost lease fences on its own).
+ * A host follows a newer term of this identity: stop, unless this replica's lease is still valid. Then either our view
+ * of the Lease is behind (split brain) or the host is wrong: the election re-reads the Lease at once and fences us if
+ * we lost it; if we still lead, the host's claim is logged as a security warning and changes nothing.
  */
-export function observeCoordinatorTermResponse(response: RuntimeRpcResponse<unknown>): void {
+export function observeCoordinatorTermResponse(
+  response: RuntimeRpcResponse<unknown>,
+  host: string
+): void {
   const epoch = configuredCoordinatorEpoch()
   const higher = epoch === undefined ? undefined : reportedHigherTerm(response, epoch)
   if (higher === undefined) {
     return
   }
   if (coordinatorLeaseHeld()) {
-    console.error(
-      `[orchestration] A host reports coordinator term ${higher} while this replica holds the lease for term ${epoch}; not stepping down on its word.`
+    console.warn(
+      `[orchestration] SECURITY: host ${host} claims coordinator term ${higher} while this replica holds the lease for term ${epoch}; re-checking the Lease, not stepping down on a host's word.`
     )
+    requestCoordinatorLeaseRecheck()
     return
   }
-  selfFenceCoordinator(`a host follows term ${higher}`)
+  selfFenceCoordinator(`host ${host} follows term ${higher}`)
 }
 
 function announceOutcome(response: RuntimeRpcResponse<unknown>): CoordinatorTermAnnounceOutcome {

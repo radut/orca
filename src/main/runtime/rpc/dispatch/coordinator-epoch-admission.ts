@@ -24,8 +24,11 @@ function followedTermsOf(runtime: OrcaRuntimeService): Map<string, number> {
   return terms
 }
 
-/** Read once per identity and process; a host that can't read it admits term-less calls as before. */
-function knownHighestTerm(runtime: OrcaRuntimeService, homeFingerprint: string): number {
+/** Read once per identity and process; undefined when the record can't be read (the call is refused). */
+function knownHighestTerm(
+  runtime: OrcaRuntimeService,
+  homeFingerprint: string
+): number | undefined {
   const terms = followedTermsOf(runtime)
   const cached = terms.get(homeFingerprint)
   if (cached !== undefined) {
@@ -37,8 +40,17 @@ function knownHighestTerm(runtime: OrcaRuntimeService, homeFingerprint: string):
     return highest
   } catch (error) {
     console.error('[orchestration] Could not read recorded coordinator terms', error)
-    return 0
+    return undefined
   }
+}
+
+function unverifiableTermResponse(request: RpcRequest, meta: RpcEnvelopeMeta): RpcResponse {
+  return errorResponse(
+    request.id,
+    meta,
+    'coordinator_epoch_unverifiable',
+    'This host could not check the coordinator term, so it ran nothing. Retry shortly.'
+  )
 }
 
 function staleTermResponse(
@@ -78,6 +90,9 @@ export function coordinatorEpochFence(
       return null
     }
     const highest = knownHighestTerm(runtime, homeFingerprint)
+    if (highest === undefined) {
+      return unverifiableTermResponse(request, meta)
+    }
     return highest > 0 ? staleTermResponse(request, meta, highest, 'a call without a term') : null
   }
   if (!homeFingerprint || !isCoordinatorEpoch(request.coordinatorEpoch)) {
@@ -103,12 +118,7 @@ export function coordinatorEpochFence(
     )
   } catch (error) {
     console.error('[orchestration] Could not record the coordinator term', error)
-    return errorResponse(
-      request.id,
-      meta,
-      'coordinator_epoch_unverifiable',
-      'This host could not check the coordinator term, so it ran nothing. Retry shortly.'
-    )
+    return unverifiableTermResponse(request, meta)
   }
   followedTermsOf(runtime).set(homeFingerprint, admission.highestEpoch)
   if (!admission.admitted) {

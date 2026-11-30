@@ -73,7 +73,7 @@ export function createOrchestrationEnvironmentTransport(): OrchestrationEnvironm
             : {})
         }
       )
-      observeCoordinatorTermResponse(response)
+      observeCoordinatorTermResponse(response, selector)
       return response
     }
   }

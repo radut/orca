@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { z } from 'zod'
 import {
   COORDINATOR_SELF_FENCE_EXIT_CODE,
@@ -48,22 +48,23 @@ export function readCoordinatorTermSettings(
   return { epoch, leaseFile, announceFile }
 }
 
-type LeaseReading = { deadlineUnixMs: number } | { refusal: string }
+/** `unreadable`: missing or half-written; a refresh keeps the last good reading, whose deadline still expires. */
+type LeaseReading = { deadlineUnixMs: number } | { refusal: string } | { unreadable: string }
 
 /** What the lease file says about `epoch`: its renew deadline, or why this process may not act for it. */
 export function readLeaseText(text: string | undefined, epoch: number): LeaseReading {
   if (text === undefined) {
-    return { refusal: 'the lease file is missing' }
+    return { unreadable: 'the lease file is missing' }
   }
   let parsed: z.infer<typeof LeaseFile>
   try {
     const result = LeaseFile.safeParse(JSON.parse(text))
     if (!result.success) {
-      return { refusal: 'the lease file is malformed' }
+      return { unreadable: 'the lease file is malformed' }
     }
     parsed = result.data
   } catch {
-    return { refusal: 'the lease file is malformed' }
+    return { unreadable: 'the lease file is malformed' }
   }
   return parsed.epoch === epoch
     ? { deadlineUnixMs: parsed.renewDeadlineUnixMs }
@@ -75,11 +76,24 @@ export function leaseRefusal(reading: LeaseReading, nowUnixMs: number): string |
   if ('refusal' in reading) {
     return reading.refusal
   }
+  if ('unreadable' in reading) {
+    return reading.unreadable
+  }
   return nowUnixMs < reading.deadlineUnixMs ? undefined : 'the lease renew deadline passed'
 }
 
 let selfFenceExit: Exit = (code) => process.exit(code)
 let leaseHeldNow: (() => boolean) | undefined
+let leaseRecheckFile: string | undefined
+
+/** Asks the election to re-read the Lease now (it watches this file) instead of at its next renew. */
+export function requestCoordinatorLeaseRecheck(): void {
+  if (leaseRecheckFile) {
+    writeFile(leaseRecheckFile, `${Date.now()}\n`).catch((error: unknown) => {
+      console.error('[orchestration] Could not ask for a lease re-check', error)
+    })
+  }
+}
 
 /** True while an elected replica's lease is still valid: the election, not a host's word, decides who leads. */
 export function coordinatorLeaseHeld(): boolean {
@@ -125,18 +139,18 @@ export function installCoordinatorTermFromEnv(
   // Once at startup; afterwards the file is re-read off the request path and sends compare against the cache.
   let reading = leaseFile ? readLeaseText(readTextSync(leaseFile), epoch) : undefined
   if (leaseFile) {
+    const refresh = (next: LeaseReading) => {
+      reading = 'unreadable' in next && reading && 'deadlineUnixMs' in reading ? reading : next
+    }
     const timer = setInterval(() => {
       readFile(leaseFile, 'utf8').then(
-        (text) => {
-          reading = readLeaseText(text, epoch)
-        },
-        () => {
-          reading = readLeaseText(undefined, epoch)
-        }
+        (text) => refresh(readLeaseText(text, epoch)),
+        () => refresh(readLeaseText(undefined, epoch))
       )
     }, LEASE_REFRESH_MS)
     timer.unref()
   }
+  leaseRecheckFile = leaseFile ? `${leaseFile}.recheck` : undefined
   leaseHeldNow = () => reading !== undefined && leaseRefusal(reading, now()) === undefined
   configureCoordinatorTerm({
     epoch,
