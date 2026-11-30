@@ -30,7 +30,7 @@ import { replayLeaseEvents } from './federation-lease-replay'
 import type { FederationLeaseEvidenceProvider } from './federation-lease-evidence'
 import { probeLeasedServer, type FederationLeaseConfig } from './federation-lease-probe'
 import { presentDispatchLease, type FederationProbeOutcome } from './federation-lease-transitions'
-import { emptyServerLease } from './federation-server-lease-step'
+import { awayMarkedLease, unsettledWorkCount } from './federation-lease-decisions'
 import { FederationLeaseProviders } from './federation-lease-providers'
 
 const PROBE_CONCURRENCY = 4
@@ -110,8 +110,15 @@ export class FederationLeaseMonitor {
 
   list(): FederationLeaseList {
     const db = this.deps.db()
+    const watched = new Set([
+      ...listActiveLeasedDispatches(db).map((facts) => facts.environmentId),
+      ...this.providers.busyServerIds()
+    ])
     return {
-      servers: listServerLeases(db),
+      servers: listServerLeases(db).map((lease) => ({
+        ...lease,
+        watched: watched.has(lease.environmentId)
+      })),
       dispatches: listDispatchLeases(db).map((stored) =>
         presentDispatchLease(stored, readLeasedDispatchFacts(db, stored.dispatchId))
       )
@@ -158,38 +165,19 @@ export class FederationLeaseMonitor {
 
   /** The owner removes a host from the fleet; refused while it still runs work nobody settled. */
   markServerLeft(environmentId: string): FederationServerLease | null {
-    const db = this.deps.db()
-    const unsettled = listActiveLeasedDispatches(db).filter((facts) => {
-      const kind = readDispatchLease(db, facts.dispatchId)?.resolution?.kind
-      return facts.environmentId === environmentId && (kind === undefined || kind === 'moving')
-    })
-    if (unsettled.length > 0) {
+    const unsettled = unsettledWorkCount(this.deps.db(), environmentId)
+    if (unsettled > 0) {
       throw new Error(
-        `${unsettled.length} dispatch(es) still run there; move or abandon them before it leaves.`
+        `${unsettled} dispatch(es) still run there; move or abandon them before it leaves.`
       )
     }
     return this.decide(environmentId, { kind: 'left' })
   }
 
-  /** The owner says this host may go away (a laptop about to sleep): its silence then means away. */
-  /** expected: the host's next silence means away, once. Not expected ('back'): the owner rejoins it,
-   *  ending an away period (and its time limit) or a leave; probes judge it from here on. */
+  /** The owner says this host may go away (expected) or is back / rejoins (not expected). */
   setAwayExpected(environmentId: string, expected: boolean): FederationServerLease {
     const db = this.deps.db()
-    const prev = readServerLease(db, environmentId) ?? emptyServerLease(environmentId)
-    const back = !expected && (prev.state === 'away' || prev.state === 'left')
-    const lease: FederationServerLease = {
-      ...prev,
-      awayExpected: expected,
-      ...(back
-        ? {
-            state: 'live',
-            awaySince: null,
-            awayReason: null,
-            lastSeenAt: new Date(this.now()).toISOString()
-          }
-        : {})
-    }
+    const lease = awayMarkedLease(db, environmentId, expected, new Date(this.now()).toISOString())
     writeServerLease(db, lease)
     this.ensure()
     return lease

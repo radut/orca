@@ -22,6 +22,7 @@ function serverLine(server: ServerLeaseListResult['servers'][number]): string {
     return `${server.name} (${server.environmentId}) unwatched: no work of this Orca runs there`
   }
   const seen = lease.lastSeenAt ? ` last seen ${lease.lastSeenAt}` : ''
+  const unwatched = lease.watched === false ? ' (not watched: no work of this Orca runs there)' : ''
   const lost = lease.state === 'lost' ? ` lost ${lease.lostAt} (${lease.lostReason})` : ''
   const away =
     lease.state === 'away'
@@ -30,7 +31,7 @@ function serverLine(server: ServerLeaseListResult['servers'][number]): string {
   const condition = lease.condition
     ? ` [${lease.condition}: re-pair or remove it, or run server-lost]`
     : ''
-  return `${server.name} (${server.environmentId}) ${lease.state}${lease.relayPaused ? ' (paused: no relay)' : ''}${away}${seen}${lost}${condition}, ${server.dispatchCount} dispatch(es)`
+  return `${server.name} (${server.environmentId}) ${lease.state}${unwatched}${lease.relayPaused ? ' (paused: no relay)' : ''}${away}${seen}${lost}${condition}, ${server.dispatchCount} dispatch(es)`
 }
 
 function dispatchLine(lease: FederationDispatchLease): string {

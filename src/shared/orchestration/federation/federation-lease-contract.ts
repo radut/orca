@@ -53,6 +53,8 @@ export type FederationServerLease = {
   wakeHolds: { dispatchId: string; wokeAt: string }[]
   /** It answers but paused its work: it lost the relay (live, not suspect; nothing to move). */
   relayPaused: boolean
+  /** Probed now (it runs this Orca's work); false means state and lastSeenAt are as last seen. */
+  watched?: boolean
   evidence: FederationLeaseEvidence | null
 }
 
