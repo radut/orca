@@ -26,3 +26,18 @@ export function hostMayUseCoordinatorAccounts(
 ): boolean {
   return RELAY_TIERS.has(lookup(environmentId, peerFingerprint))
 }
+
+/** Whether a host still takes part (not left, not lost), checked on every relayed request. */
+type HostLiveness = (environmentId: string) => boolean
+
+// Until the lease monitor installs its own, a paired host counts as present.
+let hostLive: HostLiveness = () => true
+
+export function installHostLiveness(next: HostLiveness | null): void {
+  hostLive = next ?? (() => true)
+}
+
+/** Trust and presence together: an unjoined, left or lost host stops getting answers at once. */
+export function hostMayRelayNow(environmentId: string, peerFingerprint: string): boolean {
+  return hostLive(environmentId) && hostMayUseCoordinatorAccounts(environmentId, peerFingerprint)
+}
