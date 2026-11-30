@@ -11,6 +11,7 @@ import { OrchestrationError } from '../orchestration-error'
 import { workerAccountCandidates } from './worker-account-candidates'
 import { pickWorkerAccount } from './worker-account-pick'
 import { recordWorkerAccountHandout } from './worker-account-handouts'
+import { hostTakesWorkerLogins } from './worker-account-trust'
 import { ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
 import type { RemoteRunLinkRow } from '../db/remote-owned/remote-run-links'
@@ -32,6 +33,8 @@ export async function grantWorkerAccountOnServer(args: {
   serverName: string
   /** Stable per start, so a retried start re-puts the same grant instead of leaving another. */
   grantId: string
+  /** Owner trust tier: only such a host is ever handed a login. */
+  hostTrusted: boolean
   serverTakesGrants: boolean
   send: SendGrant
 }): Promise<WorkerAccountGrantRefValue | undefined> {
@@ -44,6 +47,14 @@ export async function grantWorkerAccountOnServer(args: {
     return undefined
   }
   const agent = params.agent
+  if (!args.hostTrusted) {
+    if (explicit) {
+      throw refusal(
+        `${args.serverName} is not trusted with logins; its agents run on accounts added on it.`
+      )
+    }
+    return undefined
+  }
   if (!args.serverTakesGrants) {
     if (explicit) {
       throw refusal(`${args.serverName} is too old to run a worker on an account it is given.`)
@@ -110,6 +121,7 @@ export async function grantRemoteOwnedWorkerAccount(
     params,
     serverName: server.name,
     grantId: grantIdFor(requestKey),
+    hostTrusted: hostTakesWorkerLogins(server.environmentId),
     serverTakesGrants: await serverSupports(
       runtime,
       server,

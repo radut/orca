@@ -9,6 +9,7 @@ import { noteAccountExhausted, workerAccountCandidates } from './worker-account-
 import { grantIdFor } from './worker-account-grant-send'
 import { currentWorkerAccountHandout, recordWorkerAccountHandout } from './worker-account-handouts'
 import { pickWorkerAccount } from './worker-account-pick'
+import { hostTakesWorkerLogins } from './worker-account-trust'
 
 type LimitReport = {
   dispatchId: string
@@ -119,6 +120,9 @@ export async function switchAccountAfterUsageLimit(
   const link = report ? getRemoteRunLink(db, item.conversationId) : undefined
   if (!report || !link || link.state !== 'open') {
     return 'not_a_limit'
+  }
+  if (!hostTakesWorkerLogins(link.environment_id)) {
+    return 'host_not_trusted'
   }
   const handout = currentWorkerAccountHandout(
     db,

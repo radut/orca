@@ -1,0 +1,16 @@
+/** A host's trust tier for logins: only `owner` hosts are handed Claude or Codex logins. */
+export type WorkerAccountTrustTier = 'owner' | 'restricted' | 'none'
+
+type TrustLookup = (environmentId: string) => WorkerAccountTrustTier
+
+// Until the host registry installs its lookup, every paired host is `none`: nothing is handed out.
+let lookup: TrustLookup = () => 'none'
+
+/** The host registry (placement) installs its trust lookup here; null restores the default. */
+export function installWorkerAccountTrust(next: TrustLookup | null): void {
+  lookup = next ?? (() => 'none')
+}
+
+export function hostTakesWorkerLogins(environmentId: string): boolean {
+  return lookup(environmentId) === 'owner'
+}
