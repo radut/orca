@@ -16,10 +16,6 @@ export function startRestoredWorkerMailLazy(
       }
     })
     .catch((error) => console.warn('[orchestration] Restored worker mail startup failed:', error))
-  // Worker pools sweep with the coordinator's DB: idle suspend and queued starts.
-  void import('./worker-pools/worker-pool-startup')
-    .then(({ startWorkerPoolScheduler }) => startWorkerPoolScheduler(runtime))
-    .catch((error) => console.warn('[orchestration] Worker pool startup failed:', error))
 }
 
 export async function notifyAgentQuestionLazy(

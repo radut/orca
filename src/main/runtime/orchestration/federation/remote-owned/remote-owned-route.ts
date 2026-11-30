@@ -34,7 +34,6 @@ import { latestRunLink, repairedListError } from './re-paired-run-list'
 import { explainRemoteServerFailure } from './remote-server-unreachable'
 import { serverOwnsPlacedWorkers, startRemoteOwnedWorker } from './remote-owned-start'
 import { settleUnansweredAbandon, stopRemoteWorker } from './remote-owned-stop'
-import { routeViaWorkerPool } from '../../worker-pools/worker-pool-routing'
 
 type Routed = { handled: false } | { handled: true; result: unknown }
 
@@ -76,9 +75,7 @@ export async function routeRemoteOwnedCall(
     request.method === 'orchestration.workerStart' ? undefined : remoteSubject(db, access, values)
   if (!subject) {
     const on = access.server && stringField(values, access.server)
-    return on === undefined
-      ? LOCAL
-      : routeViaWorkerPool(routeServerCall, runtime, request, access, values, ctx, on)
+    return on === undefined ? LOCAL : routeServerCall(runtime, request, access, values, ctx, on)
   }
   checkDeclaredOrchestrationAccess(access, params, ctx)
   // The forward carries the ordinary contract, so the server would run a missing receipt anew.

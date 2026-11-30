@@ -760,7 +760,6 @@ import {
   WorkerDispatchParams,
   WorkerReadParams
 } from './orchestration/orchestration-worker-control-params'
-import { WorkerPoolStatusParams } from './orchestration/orchestration-worker-pool-params'
 import {
   OrchestrationWorkerKeepOpenParams,
   OrchestrationWorkerSubjectParams
@@ -2074,7 +2073,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerDockSubscribe': WorkerDockSubscribe,
   'orchestration.workerKeepOpen': OrchestrationWorkerKeepOpenParams,
   'orchestration.workerList': WorkerListParams,
-  'orchestration.workerPoolStatus': WorkerPoolStatusParams,
   'orchestration.workerRead': WorkerReadParams,
   'orchestration.workerRelease': WorkerDispatchParamsOfOrchestrationWorkerReleaseSchemasParams,
   'orchestration.workerRetain': WorkerRetainParams,
