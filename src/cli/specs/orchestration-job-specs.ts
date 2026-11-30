@@ -23,7 +23,7 @@ export const ORCHESTRATION_JOB_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       'Placement is the same as worker-start --on: live hosts only, that accept the --weight (heavy by default) and have room; no agent login is needed. A worktree lives on one host, so with a selector the job goes to the best matching host where --worktree resolves. The command runs non-interactively (`sh -c`) in a new terminal there, and the terminal ends with its status.',
       '--wait follows the job until it ends, prints its last output lines and exits with its status. Without it, read it later with job-show; the full output stays in the terminal (`orca terminal read --environment <host> --terminal <handle>`).',
-      'A retry with the same --retry-request returns the same job instead of starting another. Windows hosts are not supported yet. --queue-ms lets a job on a full pool wait that long for room.',
+      'A retry with the same --retry-request returns the same job instead of starting another. Windows hosts are not supported yet. --queue-ms (up to 600000, 10 min) lets a job on a full pool wait that long for room; a coordinator restart ends the wait.',
       'On a host whose relay is set, the job reaches github.com, gitlab.com and the npm registry only through the coordinator, with a fetch-only token of its own (revoked when it ends): git for --repo (linked with host-repo-link), npm for anyone. Other forges and registries, and tools that call a forge API directly (gh, glab), fail there.'
     ],
     examples: [

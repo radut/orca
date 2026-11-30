@@ -18,6 +18,8 @@ export type RelayHostToolConfig = {
   gitConfig: [key: string, value: string][]
   /** For NPM_CONFIG_USERCONFIG: the registry and a token read from ORCA_MODEL_RELAY_TOKEN. */
   npmrcPath: string
+  /** This host's forwarder, which a launch's Authorization header is scoped to. */
+  forwarderBase: string
 }
 
 /**
@@ -45,14 +47,17 @@ export async function relayHostToolConfig(): Promise<RelayHostToolConfig | null>
   await writeRelayClientFile('npmrc', npmrc)
   return {
     gitConfig,
-    npmrcPath: join(getAppEnvironment().getPath('userData'), 'relay-client', 'npmrc')
+    npmrcPath: join(getAppEnvironment().getPath('userData'), 'relay-client', 'npmrc'),
+    forwarderBase: base
   }
 }
 
 /**
  * Points the git this Orca itself runs on a relay host (worktree creation, restore fetches) at the
  * relay too, through the loopback forwarder that presents the host's certificate. Only Orca's own
- * git runner gets the rules; the owner's terminals and other children keep their environment.
+ * git runner gets the rules; the owner's terminals and other children keep their environment. It
+ * covers all of this Orca's git, so a relay host's Orca is a dedicated worker (its own OS user),
+ * not someone's daily app, whose github.com/gitlab.com remotes would then go to the relay too.
  * A no-op until a coordinator has set this host's relay.
  */
 export async function applyRelayGitToHostProcess(): Promise<boolean> {

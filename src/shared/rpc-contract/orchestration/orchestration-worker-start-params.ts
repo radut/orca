@@ -23,8 +23,8 @@ export const WorkerStartParams = lazyZodSchema(() =>
       on: OptionalString,
       /** What placement by selector needs: light work may run on the coordinator, heavy never does. */
       weight: z.enum(['light', 'heavy']).optional(),
-      /** How long a start on a full pool waits for room (ms, up to 30 min); refused at once without. */
-      queueMs: z.number().int().min(0).max(1_800_000).optional(),
+      /** How long a start on a full pool waits for room (ms, up to 10 min); refused at once without. */
+      queueMs: z.number().int().min(0).max(600_000).optional(),
       run: OptionalString,
       from: requiredString('Missing --from'),
       worktree: OptionalString,

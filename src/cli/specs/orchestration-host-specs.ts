@@ -49,7 +49,8 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
     booleanFlags: ['remove'],
     notes: [
       'Work started on the host with --repo <selector> gets git through the coordinator only from the linked checkout here: fetch from its remotes (and submodules), push only to its push remote. Without a link that work has no git through the relay.',
-      '--host-repo is compared without case, a trailing slash or .git; --repo is this Orca’s repository by ID, path or exact name.'
+      '--host-repo is compared without case, a trailing slash or .git; --repo is this Orca’s repository by ID, path or exact name.',
+      'Adding a link is done by a person in the Orca app or on a paired phone (the CLI may only --remove), like raising trust.'
     ],
     examples: ['orca orchestration host-repo-link --host build-box --host-repo app --repo app']
   },

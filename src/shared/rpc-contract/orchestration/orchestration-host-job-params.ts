@@ -10,7 +10,7 @@ export const JobStartParams = lazyZodSchema(() =>
       command: z.string().min(1).max(8192),
       weight: z.enum(WORK_WEIGHTS).optional(),
       repo: z.string().min(1).max(4096).optional(),
-      queueMs: z.number().int().min(0).max(1_800_000).optional(),
+      queueMs: z.number().int().min(0).max(600_000).optional(),
       request: z.string().min(1).max(128),
       from: z.string().min(1).max(512).optional()
     })

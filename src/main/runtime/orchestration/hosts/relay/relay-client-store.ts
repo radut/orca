@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
 import { buildRelayClientCsr } from './relay-client-csr'
+import { setRelayGitRewrites } from '../../../../git/command-runner/git-environment/relay-git-rewrites'
 
 /** Where this host keeps its relay client identity: a key that never leaves it, the coordinator's
  *  certificate for it, the CA the relay's own certificate chains to, and the relay address. */
@@ -135,4 +136,6 @@ export async function relayClientMaterial(): Promise<{
 export async function resetRelayClient(): Promise<void> {
   const dir = storeDir()
   await Promise.all([META, CERT, CA].map((name) => rm(join(dir, name), { force: true })))
+  // Orca's own git goes direct again.
+  setRelayGitRewrites(null)
 }
