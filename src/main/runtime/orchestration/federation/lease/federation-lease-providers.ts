@@ -12,7 +12,7 @@ export class FederationLeaseProviders {
     return () => this.away.delete(provider)
   }
 
-  /** namePattern: hosts whose paired name matches may be judged by evidence before any registry scopes them. */
+  /** namePattern: hosts whose paired name matches may be judged by evidence (the owner's setting). */
   constructor(private readonly namePattern: RegExp | null = null) {}
 
   /** Servers running work the lease cannot see as dispatches (e.g. command jobs): leased like the rest. */
@@ -47,10 +47,11 @@ export class FederationLeaseProviders {
     return null
   }
 
-  /** The name pattern only bootstraps: once a registry scopes hosts, its scopes alone decide. */
+  /** A host in a registered scope, or one the owner's name pattern names: the pattern is an explicit
+   *  setting, so a registry that scopes other hosts (a pool) does not take it away. */
   evidenceAllowed(environmentId: string, environmentName: string | null): boolean {
-    if (this.evidenceScopes.size === 0) {
-      return environmentName !== null && this.namePattern?.test(environmentName) === true
+    if (environmentName !== null && this.namePattern?.test(environmentName) === true) {
+      return true
     }
     return [...this.evidenceScopes].some((scope) => readSafely(() => scope().has(environmentId)))
   }

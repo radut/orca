@@ -42,7 +42,7 @@ export type FederationLeaseDeps = {
   transport: () => OrchestrationEnvironmentTransport | null
   evidence: FederationLeaseEvidenceProvider | null
   config: FederationLeaseConfig
-  /** Paired server names the evidence command may judge before a registry scopes them. */
+  /** Paired server names the evidence command may judge, beside any registry's scopes. */
   evidenceNames?: RegExp | null
   now?: () => number
 }
