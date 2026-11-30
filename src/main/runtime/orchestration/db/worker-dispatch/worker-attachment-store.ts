@@ -1,4 +1,5 @@
 import type { OrchestrationDb } from '../orchestration-db'
+import { readDispatchPlacement } from '../hosts/host-work-needs-store'
 import {
   WORKER_ATTACH_ROLES,
   type WorkerAttachment,
@@ -85,4 +86,25 @@ export function getWorkerAttachment(
     .prepare('SELECT * FROM worker_attachments WHERE dispatch_id = ?')
     .get(dispatchId)
   return row ? fromRow(row) : null
+}
+
+/** worker-show's view: what this Dispatch is attached to, and the agents attached to it. */
+export function workerAttachmentFields(
+  db: OrchestrationDb,
+  dispatchId: string
+): { attachedTo?: WorkerAttachment; attachments?: WorkerAttachment[] } {
+  const attachedTo = getWorkerAttachment(db, dispatchId)
+  const attachments = listWorkerAttachments(db, dispatchId)
+  return {
+    ...(attachedTo ? { attachedTo } : {}),
+    ...(attachments.length > 0 ? { attachments } : {})
+  }
+}
+
+/** worker-show's fleet fields: why placement chose its host, and its attachments. */
+export function workerShowFleetFields(db: OrchestrationDb, dispatchId: string) {
+  return {
+    placement: readDispatchPlacement(db, dispatchId),
+    ...workerAttachmentFields(db, dispatchId)
+  }
 }

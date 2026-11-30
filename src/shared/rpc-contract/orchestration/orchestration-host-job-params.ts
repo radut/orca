@@ -5,8 +5,11 @@ import { WORK_WEIGHTS } from '../../orchestration/hosts/host-registry-contract'
 export const JobStartParams = lazyZodSchema(() =>
   z
     .object({
-      on: z.string().min(1).max(512),
-      worktree: z.string().min(1).max(4096),
+      on: z.string().min(1).max(512).optional(),
+      worktree: z.string().min(1).max(4096).optional(),
+      /** Run in this worker's worktree on its host, as a tester (read-only git); in place of --on
+       *  and --worktree. */
+      with: z.string().min(1).max(128).optional(),
       command: z.string().min(1).max(8192),
       weight: z.enum(WORK_WEIGHTS).optional(),
       repo: z.string().min(1).max(4096).optional(),
@@ -15,6 +18,9 @@ export const JobStartParams = lazyZodSchema(() =>
       from: z.string().min(1).max(512).optional()
     })
     .strict()
+    .refine((p) => (p.with ? !p.on && !p.worktree : !!p.on && !!p.worktree), {
+      message: 'job-start takes --with <dispatch>, or --on and --worktree'
+    })
 )
 
 export const JobShowParams = lazyZodSchema(() =>

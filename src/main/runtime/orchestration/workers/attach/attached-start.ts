@@ -37,7 +37,7 @@ function refused(message: string): OrchestrationError {
 }
 
 /** The worktree the parent worker runs in on this host. */
-function parentWorktreeId(db: OrchestrationDb, parentId: string): string {
+export function parentWorktreeId(db: OrchestrationDb, parentId: string): string {
   const row = db.db
     .prepare(
       `SELECT ${WORKER_DISPATCH_WORKTREE_EXPR} AS worktree_id FROM worker_dispatches WHERE dispatch_id = ?`

@@ -25,7 +25,7 @@ function refused(message: string): OrchestrationError {
 }
 
 /** The host that owns a worker's worktree: the paired server running it, or this Orca. */
-function parentHost(runtime: OrcaRuntimeService, parentId: string): string {
+export function parentHost(runtime: OrcaRuntimeService, parentId: string): string {
   const db = runtime.getOrchestrationDb()
   const remote = getRemoteDispatch(db, parentId)
   if (remote) {

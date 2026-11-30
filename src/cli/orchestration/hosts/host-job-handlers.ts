@@ -36,11 +36,18 @@ function exitWith(show: HostJobShow): void {
   }
 }
 
+/** --with names the worker whose host and worktree the job runs in; else --on and --worktree. */
+function jobWhere(flags: Map<string, string | boolean>) {
+  const attachTo = getOptionalStringFlag(flags, 'with')
+  return attachTo
+    ? { with: attachTo }
+    : { on: getRequiredStringFlag(flags, 'on'), worktree: getRequiredStringFlag(flags, 'worktree') }
+}
+
 export const ORCHESTRATION_JOB_HANDLERS: Record<string, CommandHandler> = {
   'orchestration job-start': async ({ flags, client, json }) => {
     let response = await client.call<HostJobShow>('orchestration.jobStart', {
-      on: getRequiredStringFlag(flags, 'on'),
-      worktree: getRequiredStringFlag(flags, 'worktree'),
+      ...jobWhere(flags),
       command: getRequiredStringFlag(flags, 'command'),
       weight: getOptionalStringFlag(flags, 'weight'),
       repo: getOptionalStringFlag(flags, 'repo'),
