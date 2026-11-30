@@ -21,6 +21,15 @@ export type ArchivedWorkerResume = {
   movedNotice: string
   /** Appended instead when the agent cannot resume and a fresh one starts. */
   replay: string
+  /** The branch the restored worktree is on: the archived one, or `<it>-resumed-<n>` when taken. */
+  branch: string
+}
+
+/** A resumed start names the branch it continues on, so its pushes can be bound to it. */
+export function withRestoredBranch(receipt: unknown, branch: string | undefined): unknown {
+  return branch && receipt && typeof receipt === 'object'
+    ? { ...receipt, restoredBranch: branch }
+    : receipt
 }
 
 /**
@@ -80,7 +89,8 @@ export async function withArchiveResume<T extends WorkerStartInput>(
       session,
       generation: from.generation,
       movedNotice: movedNotice(manifest, restored.cwd, restored.branch),
-      replay: await transcriptReplay(restored.transcriptPath)
+      replay: await transcriptReplay(restored.transcriptPath),
+      branch: restored.branch
     }
   }
 }
