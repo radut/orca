@@ -7,7 +7,7 @@ import {
   workerAccountCandidates
 } from '../runtime/orchestration/worker-accounts/worker-account-candidates'
 import { pickWorkerAccount } from '../runtime/orchestration/worker-accounts/worker-account-pick'
-import { hostMayUseCoordinatorAccounts } from '../runtime/orchestration/worker-accounts/worker-account-trust'
+import { hostMayRelayNow } from '../runtime/orchestration/worker-accounts/worker-account-trust'
 import { WORKER_ACCOUNT_SPREAD } from '../../shared/orchestration/worker-accounts/worker-account-grant'
 import { ModelRelayAccounting } from './model-relay-accounting'
 import { loadModelRelayUsage, saveModelRelayUsage } from './model-relay-usage-store'
@@ -231,11 +231,11 @@ export async function startModelRelayFromEnvironment(
     ownsRefresh: env[MODEL_RELAY_OWNS_REFRESH_ENV] === '1',
     accountHome: (agent, accountId) => modelRelayAccountHome(runtime, agent, accountId),
     onUsageLimit: (launch, resetsAt) => nextRelayAccount(runtime, launch, resetsAt),
-    // A host whose trust dropped to none since its launch stops getting answers at once.
+    // Checked on every request: a host whose trust dropped, or that left or was lost, stops at once.
     launchAllowed: (launch) =>
       launch.environmentId === null ||
       launch.peerFingerprint === null ||
-      hostMayUseCoordinatorAccounts(launch.environmentId, launch.peerFingerprint),
+      hostMayRelayNow(launch.environmentId, launch.peerFingerprint),
     onLoginWaiting: loginWaitingWarning(),
     log: (line) => console.info('[model-relay]', line)
   }
