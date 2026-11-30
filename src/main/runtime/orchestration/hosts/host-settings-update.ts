@@ -2,9 +2,13 @@ import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RpcContext } from '../../rpc/core'
 import { OrchestrationError } from '../orchestration-error'
 import { isPersonCaller } from '../../rpc/methods/orchestration/access/worker-approval-access'
-import { hostSettings, writeHostSettings } from '../db/hosts/host-registry-store'
+import { getStoredHost, hostSettings, writeHostSettings } from '../db/hosts/host-registry-store'
 import { readResourcePolicy, writeResourcePolicy } from '../db/hosts/host-work-needs-store'
-import type { HostResourcePolicy } from '../../../../shared/orchestration/hosts/host-resources-contract'
+import {
+  hostDiskFloorMib,
+  hostRamReserveMib,
+  type HostResourcePolicy
+} from '../../../../shared/orchestration/hosts/host-resources-contract'
 import {
   COORDINATOR_HOST_ID,
   HOST_TRUST_TIERS,
@@ -31,17 +35,26 @@ async function resolveHost(
   return { environmentId: server.environmentId, peerFingerprint: server.peerFingerprint }
 }
 
-/** A cap above the old one or removed, or a reserve or floor below the old one (a default counts
- *  as its smallest value: 1.5 GiB of RAM, 4 GiB of disk). */
-function loosensResources(before: HostResourcePolicy, after: HostResourcePolicy): boolean {
+/**
+ * A cap above the old one or removed, or a reserve or floor below the old one, each compared as
+ * placement reads it: a default reserve is max(1.5 GiB, 10% of the host's last reported RAM); with
+ * no report, the default counts as the largest it could be, so any explicit value loosens it.
+ */
+function loosensResources(
+  before: HostResourcePolicy,
+  after: HostResourcePolicy,
+  ramTotalMib: number | null
+): boolean {
   const cap = (b: number | null, a: number | null) => b !== null && (a === null || a > b)
-  const floor = (b: number | null, a: number | null, byDefault: number) =>
-    (a ?? byDefault) < (b ?? byDefault)
+  const reserve = (p: HostResourcePolicy) =>
+    ramTotalMib === null
+      ? (p.ramReserveMib ?? Number.POSITIVE_INFINITY)
+      : hostRamReserveMib(ramTotalMib, p)
   return (
     cap(before.workerRamMib, after.workerRamMib) ||
     cap(before.workerCpu, after.workerCpu) ||
-    floor(before.ramReserveMib, after.ramReserveMib, 1536) ||
-    floor(before.diskFloorMib, after.diskFloorMib, 4096)
+    reserve(after) < reserve(before) ||
+    hostDiskFloorMib(after) < hostDiskFloorMib(before)
   )
 }
 
@@ -89,7 +102,14 @@ export async function updateHostSettings(
     workerRamMib: params.workerRamMib === undefined ? stored.workerRamMib : params.workerRamMib,
     workerCpu: params.workerCpu === undefined ? stored.workerCpu : params.workerCpu
   }
-  if (ctx.orchestrationCaller && loosensResources(stored, resourcePolicy)) {
+  if (
+    ctx.orchestrationCaller &&
+    loosensResources(
+      stored,
+      resourcePolicy,
+      getStoredHost(db, environmentId)?.facts?.resources?.ramTotalMib ?? null
+    )
+  ) {
     throw new OrchestrationError(
       'forbidden',
       `An agent session can only tighten ${params.host}’s worker budget and reserves; loosening them is done by you outside an agent session. No effects were applied.`,

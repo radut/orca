@@ -74,8 +74,8 @@ export type SelectorPlacement = {
   waitMs?: number
   /** A host a spread plan picked; taken when it still fits, else the next best. */
   prefer?: string
-  /** The project a per-project worker limit counts the start under; null: none. */
-  projectKey?: string | null
+  /** The project keys a per-project worker limit counts the start under. */
+  projectKeys?: readonly string[]
 }
 
 export type SelectorPlaced = {
@@ -108,7 +108,7 @@ export async function placeBySelector(
       needsLogins ? readLocalLogins() : Promise.resolve(null)
     ])
     return serializedPlacement(async () => {
-      const projectFull = projectLimitRefusal(db, placement.projectKey ?? null)
+      const projectFull = projectLimitRefusal(db, placement.projectKeys ?? [])
       if (projectFull) {
         throw placementRefused(`${projectFull}.`, undefined, true)
       }
@@ -158,14 +158,19 @@ export async function placeBySelector(
         recordWorkNeeds(
           db,
           key,
-          { environmentId: placed.environmentId, weight, needs, projectKey: placement.projectKey },
+          {
+            environmentId: placed.environmentId,
+            weight,
+            needs,
+            projectKeys: placement.projectKeys
+          },
           explanation
         )
       }
       const release = holdHost(placed.environmentId, {
         key,
         needs,
-        projectKey: placement.projectKey
+        projectKeys: placement.projectKeys
       })
       return { pin: placed, release, note: grown?.note, explanation }
     })

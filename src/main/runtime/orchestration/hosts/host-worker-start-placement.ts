@@ -27,7 +27,7 @@ import { checkStartTarget } from './host-start-target'
 import { placementRefused } from './host-pool-placement'
 import { placeBySelector } from './host-start-placement'
 import { startNeeds } from './host-start-needs'
-import { projectKeyOf, projectLimitRefusal } from './project-worker-limit'
+import { projectKeysOf, projectLimitRefusal } from './project-worker-limit'
 
 type Values = Record<string, unknown>
 
@@ -85,7 +85,7 @@ type NamedPlacement = {
   needs: WorkNeeds
   key: string | undefined
   waitMs: number
-  projectKey: string | null
+  projectKeys: readonly string[]
 }
 
 /**
@@ -101,7 +101,7 @@ async function placeOnNamedHost(
   const db = runtime.getOrchestrationDb()
   const attempt = () =>
     serializedPlacement(async () => {
-      const projectFull = projectLimitRefusal(db, target.projectKey)
+      const projectFull = projectLimitRefusal(db, target.projectKeys)
       if (projectFull) {
         throw placementRefused(`${projectFull}.`, undefined, true)
       }
@@ -141,7 +141,7 @@ async function placeOnNamedHost(
             environmentId: target.environmentId,
             weight: target.weight,
             needs: target.needs,
-            projectKey: target.projectKey
+            projectKeys: target.projectKeys
           },
           explanation
         )
@@ -150,7 +150,7 @@ async function placeOnNamedHost(
         release: holdHost(target.environmentId, {
           key: target.key,
           needs: target.needs,
-          projectKey: target.projectKey
+          projectKeys: target.projectKeys
         }),
         explanation
       }
@@ -194,7 +194,7 @@ export async function placeWorkerStart(
       needs,
       key,
       waitMs,
-      projectKey: projectKeyOf(runtime.getOrchestrationDb(), values)
+      projectKeys: projectKeysOf(runtime.getOrchestrationDb(), values)
     })
     return { values: paramsFor(values, environmentId), ...named, key }
   }
@@ -213,7 +213,7 @@ export async function placeWorkerStart(
         key,
         waitMs,
         prefer: typeof values.prefer === 'string' ? values.prefer : undefined,
-        projectKey: projectKeyOf(runtime.getOrchestrationDb(), values)
+        projectKeys: projectKeysOf(runtime.getOrchestrationDb(), values)
       })
   try {
     if (placed.pin.environmentId !== COORDINATOR_HOST_ID) {

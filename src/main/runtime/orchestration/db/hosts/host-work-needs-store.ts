@@ -17,8 +17,6 @@ CREATE TABLE IF NOT EXISTS host_work_needs (
   ram_mib          INTEGER NOT NULL,
   disk_mib         INTEGER NOT NULL,
   cpu              REAL NOT NULL,
-  -- The project (its --repo, normalized) a per-project worker limit counts it under; null: none.
-  project_key      TEXT,
   -- Set once the start answered; links the needs to the work it became.
   dispatch_id      TEXT,
   job_id           TEXT,
@@ -28,7 +26,13 @@ CREATE TABLE IF NOT EXISTS host_work_needs (
 );
 CREATE INDEX IF NOT EXISTS idx_host_work_needs_env ON host_work_needs(environment_id);
 CREATE INDEX IF NOT EXISTS idx_host_work_needs_dispatch ON host_work_needs(dispatch_id);
-CREATE INDEX IF NOT EXISTS idx_host_work_needs_project ON host_work_needs(project_key);
+-- Every project key a start counts under (its --repo as named, and the checkout it is linked to).
+CREATE TABLE IF NOT EXISTS host_work_projects (
+  request_key      TEXT NOT NULL,
+  project_key      TEXT NOT NULL,
+  PRIMARY KEY (request_key, project_key)
+);
+CREATE INDEX IF NOT EXISTS idx_host_work_projects_key ON host_work_projects(project_key);
 -- The owner's cap on how many workers one project runs at once, on every host and pool together.
 CREATE TABLE IF NOT EXISTS project_worker_limits (
   project_key      TEXT PRIMARY KEY,
@@ -51,7 +55,7 @@ export type RecordedNeeds = {
   environmentId: string
   weight: WorkWeight
   needs: WorkNeeds
-  projectKey?: string | null
+  projectKeys?: readonly string[]
 }
 
 /** Records the needs of a placed start under its request key; a retry keeps the first record. */
@@ -71,13 +75,17 @@ export function recordWorkNeeds(
            UNION SELECT id FROM dispatch_contexts WHERE status IN ('pending', 'dispatched')))`
     )
     .run(`-${NEEDS_KEEP_DAYS} days`)
+  db.db
+    .prepare(
+      'DELETE FROM host_work_projects WHERE request_key NOT IN (SELECT request_key FROM host_work_needs)'
+    )
+    .run()
   const { needs } = recorded
   db.db
     .prepare(
       `INSERT INTO host_work_needs
-         (request_key, environment_id, weight, profile, ram_mib, disk_mib, cpu, project_key,
-          explanation)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`
+         (request_key, environment_id, weight, profile, ram_mib, disk_mib, cpu, explanation)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`
     )
     .run(
       requestKey,
@@ -87,9 +95,15 @@ export function recordWorkNeeds(
       needs.ramMib,
       needs.diskMib,
       needs.cpu,
-      recorded.projectKey ?? null,
       explanation === undefined ? null : JSON.stringify(explanation)
     )
+  for (const projectKey of recorded.projectKeys ?? []) {
+    db.db
+      .prepare(
+        'INSERT INTO host_work_projects (request_key, project_key) VALUES (?, ?) ON CONFLICT DO NOTHING'
+      )
+      .run(requestKey, projectKey)
+  }
 }
 
 /** Links recorded needs to the Dispatch or job the start became. */
@@ -212,7 +226,8 @@ export function listProjectNeeds(
 ): { environmentId: string; requestKey: string; dispatchId: string | null }[] {
   return db.db
     .prepare(
-      'SELECT environment_id, request_key, dispatch_id FROM host_work_needs WHERE project_key = ?'
+      `SELECT n.environment_id, n.request_key, n.dispatch_id FROM host_work_needs n
+         JOIN host_work_projects p ON p.request_key = n.request_key WHERE p.project_key = ?`
     )
     .all(projectKey)
     .flatMap((row) =>
