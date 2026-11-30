@@ -34,6 +34,8 @@ import { awayMarkedLease, unsettledWorkCount } from './federation-lease-decision
 import { FederationLeaseProviders } from './federation-lease-providers'
 
 const PROBE_CONCURRENCY = 4
+/** How often a monitor with no work checks whether some appeared without anyone waking it. */
+const IDLE_CHECK_MS = 30_000
 
 export type FederationLeaseDeps = {
   db: () => OrchestrationDb
@@ -235,8 +237,9 @@ export class FederationLeaseMonitor {
     if (this.rearm) {
       this.rearm = false
       this.schedule(0)
-    } else if (hasWork && generation === this.generation) {
-      this.schedule(this.deps.config.probeIntervalMs)
+    } else if (generation === this.generation) {
+      // With no work it still looks again now and then: a start can wake it before its row exists.
+      this.schedule(hasWork ? this.deps.config.probeIntervalMs : IDLE_CHECK_MS)
     }
   }
 
