@@ -15,7 +15,7 @@ import {
 } from '../runtime/orchestration/worker-accounts/worker-account-trust'
 import { WORKER_ACCOUNT_SPREAD } from '../../shared/orchestration/worker-accounts/worker-account-grant'
 import { ModelRelayAccounting } from './model-relay-accounting'
-import { hostGitReadScope, relayReadScopeFor } from './model-relay-host-git'
+import { hostGitReadScope, relayReadScopeOfCheckout } from './model-relay-host-git'
 import { loadModelRelayUsage, saveModelRelayUsage } from './model-relay-usage-store'
 import { deleteStoredRelayLaunches, modelRelayLaunchStore } from './model-relay-launch-store'
 import type { ModelRelayAccountHome } from './model-relay-credentials'
@@ -291,23 +291,20 @@ export function bindRelayLaunchBranch(grantIds: readonly string[], branch: strin
 
 /**
  * A relay token for one command job on a host (job-start): fetches of the job's project and package
- * downloads only, no model, no account, no push. The host gets it with the job and loses it when the
- * job ends (revokeRelayJobToken). Null when the relay is off or the project has no repositories here.
+ * downloads only, no model, no account, no push. `repo` is this coordinator's checkout the job's
+ * repository is linked to; null gives package downloads only. Revoked when the job ends.
  */
 export async function issueRelayJobToken(params: {
   environmentId: string
   peerFingerprint: string
   jobId: string
-  repo: string
+  repo: string | null
 }): Promise<{ token: string; relayUrl: string } | { refused: string }> {
   const relay = active
   if (!relay) {
     return { refused: 'The relay is not running.' }
   }
-  const git = await relayReadScopeFor(params.environmentId, params.repo)
-  if (!git) {
-    return { refused: 'The coordinator has no checkout of this project.' }
-  }
+  const git = params.repo ? await relayReadScopeOfCheckout(params.repo) : null
   const address = await relayHostAddress(params.environmentId, params.peerFingerprint)
   if ('refused' in address) {
     return address
