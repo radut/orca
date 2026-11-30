@@ -64,6 +64,7 @@ export class WorkerAutoResume {
     // under it (shutdown, tests) leaves auto-resume off rather than throwing.
     try {
       this.unsubscribe = leases.subscribe((event) => this.observe(event), { replayLost: true })
+      console.info('[orchestration] auto-resume watches worker leases')
     } catch (error) {
       console.warn('[orchestration] auto-resume could not subscribe to leases', error)
       return false
@@ -172,6 +173,7 @@ export class WorkerAutoResume {
     const candidates = (await this.deps.candidates(event)).filter(
       (server) => server !== event.environmentId
     )
+    console.info('[orchestration] resuming a lost worker', event.dispatchId, { candidates })
     for (const target of candidates) {
       try {
         // Loaded on use: the move pulls in the whole start path.
