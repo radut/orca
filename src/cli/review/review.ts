@@ -1,7 +1,8 @@
-import type {
-  AiReviewRange,
-  AiReviewReviewer,
-  AiReviewRunStatus
+import {
+  aiReviewRangeLabel,
+  type AiReviewRange,
+  type AiReviewReviewer,
+  type AiReviewRunStatus
 } from '../../shared/ai-review/ai-review-types'
 import type { DiffComment } from '../../shared/file-review/diff-comment-types'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
@@ -38,10 +39,20 @@ function readRange(flags: Map<string, string | boolean>): AiReviewRange {
   if (range === 'uncommitted') {
     return { kind: 'uncommitted' }
   }
-  if (range !== 'branch') {
-    throw new RuntimeClientError('invalid_argument', 'Invalid --range. Use uncommitted or branch.')
-  }
   const baseRef = getOptionalStringFlag(flags, 'base')
+  if (range === 'snapshot') {
+    const treeish = getOptionalStringFlag(flags, 'snapshot')
+    if (!treeish) {
+      throw new RuntimeClientError('invalid_argument', '--range snapshot needs --snapshot <oid>.')
+    }
+    return { kind: 'snapshot', treeish, ...(baseRef ? { base: baseRef } : {}) }
+  }
+  if (range !== 'branch') {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      'Invalid --range. Use uncommitted, branch or snapshot.'
+    )
+  }
   if (!baseRef) {
     throw new RuntimeClientError('invalid_argument', '--range branch needs --base <ref>.')
   }
@@ -74,7 +85,7 @@ export function formatAiReviewRun(run: AiReviewRunStatus | null, interrupted?: b
   if (!run) {
     return interrupted ? 'That review was interrupted.' : 'No AI review has run in this workspace.'
   }
-  const header = `Review ${run.runId} (${run.range.kind === 'branch' ? `branch vs ${run.range.baseRef}` : 'uncommitted'}): ${interrupted ? 'interrupted' : run.state}`
+  const header = `Review ${run.runId} (${aiReviewRangeLabel(run.range)}): ${interrupted ? 'interrupted' : run.state}`
   const rows = run.reviewers.map((reviewer) => {
     const detail =
       reviewer.state === 'done'
@@ -123,13 +134,18 @@ export const REVIEW_HANDLERS: Record<string, CommandHandler> = {
     const range = readRange(ctx.flags)
     const reviewers = await pickReviewers(ctx, worktree)
     const origin = getOptionalStringFlag(ctx.flags, 'origin')
-    const started = await ctx.client.call<{ run: AiReviewRunStatus }>('review.run', {
-      worktree,
-      range,
-      reviewers,
-      ...(origin ? { origin } : {})
-    })
-    if (ctx.flags.get('no-wait') === true) {
+    const started = await ctx.client.call<{ run: AiReviewRunStatus; skipped?: true }>(
+      'review.run',
+      {
+        worktree,
+        range,
+        reviewers,
+        ...(origin ? { origin } : {}),
+        ...(ctx.flags.get('supersede') === true ? { supersede: true } : {}),
+        ...(ctx.flags.get('skip-if-same-diff') === true ? { skipIfSameDiff: true } : {})
+      }
+    )
+    if (ctx.flags.get('no-wait') === true || started.result.skipped) {
       printResult(started, ctx.json, ({ run }) => formatAiReviewRun(run))
       return
     }
@@ -149,6 +165,31 @@ export const REVIEW_HANDLERS: Record<string, CommandHandler> = {
       ...(ctx.flags.get('include-sent') === true ? { includeSent: true } : {})
     })
     printResult(listed, ctx.json, ({ findings }) => formatFindings(findings))
+  },
+  'review auto': async (ctx) => {
+    const worktree = await worktreeSelector(ctx)
+    const enable = ctx.flags.get('enable') === true
+    const disable = ctx.flags.get('disable') === true
+    if (enable && disable) {
+      throw new RuntimeClientError('invalid_argument', 'Pass --enable or --disable, not both.')
+    }
+    const reviewerFlag = getOptionalStringFlag(ctx.flags, 'reviewer')
+    const reviewers = reviewerFlag
+      ?.split(',')
+      .map((id) => id.trim())
+      .filter(Boolean)
+    type AutoReview = { enabled: boolean; reviewers: string[] }
+    const result =
+      enable || disable
+        ? await ctx.client.call<AutoReview>('review.autoReview.set', {
+            worktree,
+            enabled: enable,
+            ...(reviewers?.length ? { reviewers } : {})
+          })
+        : await ctx.client.call<AutoReview>('review.autoReview.get', { worktree })
+    printResult(result, ctx.json, ({ enabled, reviewers: picked }) =>
+      enabled ? `Automatic review is on (${picked.join(', ')}).` : 'Automatic review is off.'
+    )
   },
   'review reviewers': async (ctx) => {
     const worktree = await worktreeSelector(ctx)

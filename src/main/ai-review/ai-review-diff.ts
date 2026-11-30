@@ -13,6 +13,8 @@ export type AiReviewDiff = {
   patch: string
   /** Branch findings belong to the branch diff; uncommitted ones show for staged and unstaged files alike. */
   scope?: DiffReviewScope
+  /** The tree oid a snapshot review covers; it is the run's diff hash. */
+  treeOid?: string
 }
 
 export class AiReviewDiffError extends Error {}
@@ -73,6 +75,29 @@ async function branchDiff(
   return { files: lines(names), untracked: [], patch, scope: 'branch' }
 }
 
+async function snapshotDiff(
+  cwd: string,
+  treeish: string,
+  base: string | undefined,
+  options: GitRuntimeOptions
+): Promise<AiReviewDiff> {
+  let kind: string
+  let treeOid: string
+  try {
+    kind = (await git(cwd, ['cat-file', '-t', treeish], options)).trim()
+    treeOid = (await git(cwd, ['rev-parse', '--verify', `${treeish}^{tree}`], options)).trim()
+  } catch {
+    throw new AiReviewDiffError(`Snapshot ${treeish} is not in this repository.`)
+  }
+  // A commit is reviewed against its parent; a captured tree against the checked-out HEAD.
+  const from = base ?? (kind === 'commit' ? `${treeish}^` : 'HEAD')
+  const [patch, names] = await Promise.all([
+    git(cwd, ['diff', ...DIFF_FLAGS, from, treeish], options),
+    git(cwd, ['diff', '--name-only', ...DIFF_FLAGS, from, treeish], options)
+  ])
+  return { files: lines(names), untracked: [], patch, treeOid }
+}
+
 export async function collectAiReviewDiff(
   cwd: string,
   range: AiReviewRange,
@@ -81,12 +106,16 @@ export async function collectAiReviewDiff(
   const diff =
     range.kind === 'branch'
       ? await branchDiff(cwd, range.baseRef, options)
-      : await uncommittedDiff(cwd, options)
+      : range.kind === 'snapshot'
+        ? await snapshotDiff(cwd, range.treeish, range.base, options)
+        : await uncommittedDiff(cwd, options)
   if (diff.files.length === 0 && diff.untracked.length === 0) {
     throw new AiReviewDiffError(
       range.kind === 'branch'
         ? `No changes on this branch compared with ${range.baseRef}.`
-        : 'No uncommitted changes to review.'
+        : range.kind === 'snapshot'
+          ? `Snapshot ${range.treeish} has no changes to review.`
+          : 'No uncommitted changes to review.'
     )
   }
   return diff

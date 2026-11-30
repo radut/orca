@@ -1,5 +1,7 @@
 // Review with AI: reviewers run on the host that owns the worktree; findings land as tagged diff notes.
 import {
+  AiReviewAutoReviewGetParams,
+  AiReviewAutoReviewSetParams,
   AiReviewCancelParams,
   AiReviewFindingsParams,
   AiReviewReviewersParams,
@@ -50,15 +52,16 @@ export const AI_REVIEW_METHODS = [
     permission: 'workspace',
     params: AiReviewRunParams,
     handler: async (params, { runtime }) => {
-      const { startAiReview } = await import('../../../../../ai-review/ai-review-runner')
-      const run = await startAiReview(aiReviewHost(runtime), {
+      const { startAiReview } = await import('../../../../../ai-review/ai-review-start')
+      return startAiReview(aiReviewHost(runtime), {
         worktree: params.worktree,
         range: params.range,
         reviewers: params.reviewers,
         ...(params.promptTemplate !== undefined ? { promptTemplate: params.promptTemplate } : {}),
-        ...(params.origin ? { origin: params.origin } : {})
+        ...(params.origin ? { origin: params.origin } : {}),
+        ...(params.supersede ? { supersede: true } : {}),
+        ...(params.skipIfSameDiff ? { skipIfSameDiff: true } : {})
       })
-      return { run }
     }
   }),
   defineMethod({
@@ -96,6 +99,43 @@ export const AI_REVIEW_METHODS = [
         )
       })
       return { worktreeId: target.worktreeId, findings }
+    }
+  }),
+  // Per-workspace opt-in for review after agent turns, kept in this host's settings; a trigger reads it.
+  defineMethod({
+    name: 'review.autoReview.get',
+    permission: 'workspace',
+    params: AiReviewAutoReviewGetParams,
+    handler: async (params, { runtime }) => {
+      const target = await runtime.resolveAiReviewTarget(params.worktree)
+      const entry = target.hostSettings?.autoReview?.[target.worktreeId]
+      return {
+        worktreeId: target.worktreeId,
+        enabled: entry !== undefined,
+        reviewers: entry?.reviewers ?? []
+      }
+    }
+  }),
+  defineMethod({
+    name: 'review.autoReview.set',
+    permission: 'workspace',
+    params: AiReviewAutoReviewSetParams,
+    handler: async (params, { runtime }) => {
+      const target = await runtime.resolveAiReviewTarget(params.worktree)
+      const store = runtime.requireStore()
+      const saved = store.getSettings().aiReview ?? {}
+      const { [target.worktreeId]: previous, ...others } = saved.autoReview ?? {}
+      const reviewers = params.reviewers ?? previous?.reviewers ?? ['claude']
+      const autoReview = params.enabled ? { ...others, [target.worktreeId]: { reviewers } } : others
+      if (!store.updateSettings) {
+        throw new Error('This host cannot save settings.')
+      }
+      store.updateSettings({ aiReview: { ...saved, autoReview } })
+      return {
+        worktreeId: target.worktreeId,
+        enabled: params.enabled,
+        reviewers: params.enabled ? reviewers : []
+      }
     }
   }),
   defineMethod({
