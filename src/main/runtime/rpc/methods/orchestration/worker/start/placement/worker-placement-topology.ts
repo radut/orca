@@ -20,6 +20,8 @@ export type WorkerEffect = {
   id?: string
   /** A created worktree's name, so the coordinator can tell the user where the worker runs. */
   name?: string
+  /** A created worktree's branch, so a coordinator relaying its pushes can bind them to it. */
+  branch?: string
   state?: string
   tabId?: string
   leafId?: string

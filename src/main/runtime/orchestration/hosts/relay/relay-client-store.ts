@@ -30,6 +30,11 @@ async function writePrivate(name: string, text: string): Promise<void> {
   await rename(temp, join(dir, name))
 }
 
+/** Writes a non-secret config file beside the relay identity (owner-only like the rest). */
+export function writeRelayClientFile(name: 'npmrc', text: string): Promise<void> {
+  return writePrivate(name, text)
+}
+
 const generate = promisify(generateKeyPair)
 
 /** This host's key, made once (EC P-256). */
