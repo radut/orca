@@ -729,6 +729,12 @@ import {
   RunStopParams
 } from './orchestration/orchestration-gates-params'
 import {
+  JobListParams,
+  JobShowParams,
+  JobStartParams
+} from './orchestration/orchestration-host-job-params'
+import { HostListParams, HostSetParams } from './orchestration/orchestration-host-registry-params'
+import {
   AskParams,
   CheckParams,
   DispatchParams,
@@ -760,7 +766,6 @@ import {
   WorkerDispatchParams,
   WorkerReadParams
 } from './orchestration/orchestration-worker-control-params'
-import { HostListParams, HostSetParams } from './orchestration/orchestration-host-registry-params'
 import {
   OrchestrationWorkerKeepOpenParams,
   OrchestrationWorkerSubjectParams
@@ -2043,6 +2048,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.hostList': HostListParams,
   'orchestration.hostSet': HostSetParams,
   'orchestration.inbox': InboxParams,
+  'orchestration.jobList': JobListParams,
+  'orchestration.jobShow': JobShowParams,
+  'orchestration.jobStart': JobStartParams,
   'orchestration.partyLocation': PartyLocationParams,
   'orchestration.partyOpen': PartyLocationParams,
   'orchestration.peerMailAck': PeerMailAckParams,

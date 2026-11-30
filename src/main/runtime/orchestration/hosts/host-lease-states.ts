@@ -6,13 +6,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+/** A runtime that may carry the liveness lease monitor (absent in builds without it). */
+export type LeaseSourceRuntime = { getFederationLeases?: () => unknown }
+
 /**
  * Each paired server's lease state, read live from the runtime's lease monitor when this build has
  * one; an empty map otherwise, so placement falls back to asking the host directly.
  */
-export function readHostLeaseStates(runtime: object): Map<string, HostLeaseState> {
+export function readHostLeaseStates(runtime: LeaseSourceRuntime): Map<string, HostLeaseState> {
   const states = new Map<string, HostLeaseState>()
-  if (!('getFederationLeases' in runtime) || typeof runtime.getFederationLeases !== 'function') {
+  if (typeof runtime.getFederationLeases !== 'function') {
     return states
   }
   const monitor: unknown = runtime.getFederationLeases()

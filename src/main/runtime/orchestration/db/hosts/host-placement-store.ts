@@ -1,5 +1,4 @@
 import type { OrchestrationDb } from '../orchestration-db'
-import { runLifecycleWriteTransaction } from '../lifecycle-write-transaction-runner'
 
 /** Which host a start with a request ID was placed on, under which pairing, so its retry goes to
  *  the same host and never to whatever answers under that ID after a re-pair. */
@@ -42,16 +41,15 @@ export function claimHostPlacement(
   requestKey: string,
   pin: HostPlacementPin
 ): HostPlacementPin {
-  return runLifecycleWriteTransaction(db.db, 'host_placement_claim', () => {
-    db.db
-      .prepare(`DELETE FROM host_placements WHERE created_at < datetime('now', ?)`)
-      .run(`-${PLACEMENT_KEEP_DAYS} days`)
-    db.db
-      .prepare(
-        `INSERT INTO host_placements (request_key, environment_id, peer_fingerprint)
-         VALUES (?, ?, ?) ON CONFLICT DO NOTHING`
-      )
-      .run(requestKey, pin.environmentId, pin.peerFingerprint)
-    return findHostPlacement(db, requestKey) ?? pin
-  })
+  // Synchronous statements with no await between them: nothing else writes in between.
+  db.db
+    .prepare(`DELETE FROM host_placements WHERE created_at < datetime('now', ?)`)
+    .run(`-${PLACEMENT_KEEP_DAYS} days`)
+  db.db
+    .prepare(
+      `INSERT INTO host_placements (request_key, environment_id, peer_fingerprint)
+       VALUES (?, ?, ?) ON CONFLICT DO NOTHING`
+    )
+    .run(requestKey, pin.environmentId, pin.peerFingerprint)
+  return findHostPlacement(db, requestKey) ?? pin
 }

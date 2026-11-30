@@ -7,6 +7,7 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
     summary: 'List the hosts work can be placed on, with their settings, lease and load',
     usage: 'orca orchestration host-list [--refresh] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'refresh'],
+    booleanFlags: ['refresh'],
     notes: [
       'Every paired server plus this Orca itself (`local`). Settings are yours; facts (os, Orca version, agent CLIs) are what each host last said about itself; the lease state is read live from liveness.',
       '--refresh asks every host whose lease is live (or unknown) about itself now.'
@@ -28,6 +29,7 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
       'unlabel',
       'max-workers'
     ],
+    repeatableFlags: ['label'],
     notes: [
       'Only the fields given change. A new host starts as class=server, accepts=light,heavy, trust=none; this Orca (`local`) as class=coordinator, accepts=light.',
       'Raising trust is refused from an agent session: run it yourself. A host that later reports another installation drops to trust=none.',

@@ -53,7 +53,7 @@ function paramsFor(values: Values, environmentId: string): Values {
   return environmentId === COORDINATOR_HOST_ID ? rest : { ...rest, on: environmentId }
 }
 
-async function placeBySelector(
+export async function placeBySelector(
   runtime: OrcaRuntimeService,
   selector: HostSelector,
   weight: WorkWeight,

@@ -9,31 +9,40 @@ function count(db: OrchestrationDb, sql: string, ...params: string[]): number {
 }
 
 /**
- * Workers this coordinator runs on each host now: starts not yet answered, Dispatches a server owns
- * that have not settled, and workers attached the older way. A retained worker that finished is idle.
+ * Work this coordinator runs on each host now: starts not yet answered, Dispatches a server owns
+ * that have not settled, workers attached the older way, and command jobs still running. A
+ * retained worker that finished is idle.
  */
 export function countHostLoads(db: OrchestrationDb, environmentIds: readonly string[]) {
   const loads = new Map<string, number>()
   for (const environmentId of environmentIds) {
+    const jobs = count(
+      db,
+      `SELECT COUNT(*) AS count FROM host_jobs
+        WHERE environment_id = ? AND state IN ('starting', 'running')`,
+      environmentId
+    )
     if (environmentId === COORDINATOR_HOST_ID) {
       loads.set(
         environmentId,
-        count(
-          db,
-          `SELECT COUNT(*) AS count FROM dispatch_contexts
-            WHERE ${ACTIVE_LOCAL} AND id NOT IN (SELECT dispatch_id FROM federated_dispatches)`
-        )
+        jobs +
+          count(
+            db,
+            `SELECT COUNT(*) AS count FROM dispatch_contexts
+              WHERE ${ACTIVE_LOCAL} AND id NOT IN (SELECT dispatch_id FROM federated_dispatches)`
+          )
       )
       continue
     }
     loads.set(
       environmentId,
-      count(
-        db,
-        `SELECT COUNT(*) AS count FROM remote_placements
+      jobs +
+        count(
+          db,
+          `SELECT COUNT(*) AS count FROM remote_placements
           WHERE environment_id = ? AND state = 'reserved'`,
-        environmentId
-      ) +
+          environmentId
+        ) +
         count(
           db,
           `SELECT COUNT(*) AS count FROM remote_dispatches

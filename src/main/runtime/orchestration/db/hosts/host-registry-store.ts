@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { OrchestrationDb } from '../orchestration-db'
-import { runLifecycleWriteTransaction } from '../lifecycle-write-transaction-runner'
+import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import {
   HOST_CLASSES,
   HOST_TRUST_TIERS,
@@ -50,17 +50,22 @@ export type StoredHost = HostSettings & {
   facts: HostFacts | null
 }
 
-const Labels = z.record(z.string(), z.string())
-const Facts = z.object({
-  os: z.string().nullable(),
-  appVersion: z.string().nullable(),
-  machineName: z.string().nullable(),
-  installationId: z.string().nullable(),
-  agents: z.array(z.string()).nullable(),
-  observedAt: z.string()
-})
+const Labels = lazyZodSchema(() => z.record(z.string(), z.string()))
+const Facts = lazyZodSchema(() =>
+  z.object({
+    os: z.string().nullable(),
+    appVersion: z.string().nullable(),
+    machineName: z.string().nullable(),
+    installationId: z.string().nullable(),
+    agents: z.array(z.string()).nullable(),
+    observedAt: z.string()
+  })
+)
 
-function parseJson<T>(schema: z.ZodType<T>, text: string | null): T | null {
+function parseJson<T>(
+  schema: { safeParse(value: unknown): z.ZodSafeParseResult<T> },
+  text: string | null
+): T | null {
   if (text === null) {
     return null
   }
@@ -162,24 +167,23 @@ export function recordHostFacts(
   facts: HostFacts,
   peerFingerprint: string | null
 ): { identityChanged: boolean } {
-  return runLifecycleWriteTransaction(db.db, 'host_registry_facts', () => {
-    const stored = getStoredHost(db, environmentId)
-    if (!stored) {
-      writeHostSettings(db, environmentId, defaultHostSettings(environmentId), peerFingerprint)
-    }
-    const changed =
-      !!stored?.installationId &&
-      !!facts.installationId &&
-      stored.installationId !== facts.installationId
-    db.db
-      .prepare(
-        `UPDATE host_registry SET facts = ?1,
-           trust = CASE WHEN ?2 THEN 'none' ELSE trust END,
-           installation_id = CASE WHEN ?2 THEN ?3 ELSE COALESCE(installation_id, ?3) END,
-           identity_changed_at = CASE WHEN ?2 THEN datetime('now') ELSE identity_changed_at END
-         WHERE environment_id = ?4`
-      )
-      .run(JSON.stringify(facts), changed ? 1 : 0, facts.installationId, environmentId)
-    return { identityChanged: changed }
-  })
+  // Synchronous statements with no await between them: nothing else writes in between.
+  const stored = getStoredHost(db, environmentId)
+  if (!stored) {
+    writeHostSettings(db, environmentId, defaultHostSettings(environmentId), peerFingerprint)
+  }
+  const changed =
+    !!stored?.installationId &&
+    !!facts.installationId &&
+    stored.installationId !== facts.installationId
+  db.db
+    .prepare(
+      `UPDATE host_registry SET facts = ?1,
+         trust = CASE WHEN ?2 THEN 'none' ELSE trust END,
+         installation_id = CASE WHEN ?2 THEN ?3 ELSE COALESCE(installation_id, ?3) END,
+         identity_changed_at = CASE WHEN ?2 THEN datetime('now') ELSE identity_changed_at END
+       WHERE environment_id = ?4`
+    )
+    .run(JSON.stringify(facts), changed ? 1 : 0, facts.installationId, environmentId)
+  return { identityChanged: changed }
 }
