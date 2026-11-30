@@ -70,7 +70,8 @@ export async function grantReviewLaunches(args: {
     const grantId = reviewGrantIdFor(args.requestKey, agent)
     const ref = await grantRelayLaunch({
       runtime: args.runtime,
-      params: { agent },
+      // No `account`: the coordinator's selected account, as for the worker's own start.
+      params: {},
       serverName: server.name,
       grantId,
       hostMayRelay: true,
