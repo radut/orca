@@ -21,8 +21,8 @@
       "run": "レビューを実行"
     },
     "auto": {
-      "hint": "エージェントがファイルの変更を終えたら、選んだレビュアーをこのワークスペースで実行します。",
-      "label": "エージェントのターンごとにレビュー"
+      "hint": "Agent がファイルの変更を終えたら、選んだレビュアーをこのワークスペースで実行します。",
+      "label": "Agent のターンごとにレビュー"
     },
     "button": {
       "idle": "AI でレビュー",
@@ -32,8 +32,8 @@
       "hostTooOld": "AI でレビューするには、このワークスペースが動くホストの Orca を更新してください。"
     },
     "notification": {
-      "body": "指摘: {{count}}",
-      "bodyWithFailures": "指摘: {{count}}。失敗したレビュアー: {{failed}}",
+      "body": "指摘: {{total}}",
+      "bodyWithFailures": "指摘: {{total}}。失敗したレビュアー: {{failed}}",
       "title": "AI レビューが完了しました"
     },
     "popover": {
@@ -59,7 +59,11 @@
       "promptHint": "空欄で既定を使います。レビュアーは既定が求める JSON の指摘リストで答える必要があります。プレースホルダー:",
       "promptLabel": "レビュープロンプト",
       "removeReviewer": "{{label}} を削除",
-      "title": "AI でレビュー"
+      "title": "AI でレビュー",
+      "keywordReview": "レビュー",
+      "keywordReviewer": "レビュアー",
+      "keywordPrompt": "プロンプト",
+      "keywordFindings": "指摘"
     },
     "severity": {
       "blocker": "ブロッカー",
@@ -75,14 +79,14 @@
       "running": "レビュー中…"
     },
     "status": {
-      "findings": "指摘: {{count}}",
+      "findings": "指摘: {{total}}",
       "generalNote": "返答が指摘リストではなかったため、1 件の全般メモとして残しました。"
     },
     "tag": {
       "reviewersWithOthers": "{{reviewer}}、ほかに {{others}}"
     },
     "toast": {
-      "finished": "AI レビューが完了しました。指摘: {{count}}"
+      "finished": "AI レビューが完了しました。指摘: {{total}}"
     }
   },
   "app": {

@@ -4912,10 +4912,10 @@
       "versusBase": "對比 {{base}}"
     },
     "aiReview": {
-      "auto": "每次代理回合後審查",
+      "auto": "每次代理程式回合後審查",
       "branch": "分支對比 {{baseRef}}",
       "failed": "無法使用 AI 審查。請更新此工作區所在主機上的 Orca。",
-      "findingCount": "發現：{{count}}",
+      "findingCount": "發現：{{total}}",
       "findings": "發現",
       "interrupted": "審查已中斷",
       "reviewers": "審查者",

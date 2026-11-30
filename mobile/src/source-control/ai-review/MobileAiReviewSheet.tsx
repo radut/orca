@@ -139,8 +139,8 @@ export function MobileAiReviewSheet({
                 <Text style={styles.rowLabel}>{reviewer.label}</Text>
                 <Text style={styles.muted}>
                   {reviewer.state === 'done'
-                    ? t('sourceControl.aiReview.findingCount', 'Findings: {{count}}', {
-                        count: reviewer.findingCount ?? 0
+                    ? t('sourceControl.aiReview.findingCount', 'Findings: {{total}}', {
+                        total: reviewer.findingCount ?? 0
                       })
                     : mobileAiReviewerStateLabel(reviewer.state, t)}
                 </Text>

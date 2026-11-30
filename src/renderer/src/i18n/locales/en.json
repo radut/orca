@@ -32,8 +32,8 @@
       "hostTooOld": "Update Orca on the host this workspace runs on to review with AI."
     },
     "notification": {
-      "body": "Findings: {{count}}",
-      "bodyWithFailures": "Findings: {{count}}. Reviewers that failed: {{failed}}",
+      "body": "Findings: {{total}}",
+      "bodyWithFailures": "Findings: {{total}}. Reviewers that failed: {{failed}}",
       "title": "AI review finished"
     },
     "popover": {
@@ -59,7 +59,11 @@
       "promptHint": "Leave empty for the default. Reviewers must answer with the JSON findings list the default asks for. Placeholders:",
       "promptLabel": "Review prompt",
       "removeReviewer": "Remove {{label}}",
-      "title": "Review with AI"
+      "title": "Review with AI",
+      "keywordReview": "review",
+      "keywordReviewer": "reviewer",
+      "keywordPrompt": "prompt",
+      "keywordFindings": "findings"
     },
     "severity": {
       "blocker": "Blocker",
@@ -75,14 +79,14 @@
       "running": "Reviewing…"
     },
     "status": {
-      "findings": "Findings: {{count}}",
+      "findings": "Findings: {{total}}",
       "generalNote": "Its reply was not a findings list; kept as one general note."
     },
     "tag": {
       "reviewersWithOthers": "{{reviewer}}, also {{others}}"
     },
     "toast": {
-      "finished": "AI review finished. Findings: {{count}}"
+      "finished": "AI review finished. Findings: {{total}}"
     }
   },
   "csv": {

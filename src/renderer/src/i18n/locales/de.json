@@ -32,8 +32,8 @@
       "hostTooOld": "Aktualisiere Orca auf dem Host dieses Workspaces, um mit KI zu prüfen."
     },
     "notification": {
-      "body": "Befunde: {{count}}",
-      "bodyWithFailures": "Befunde: {{count}}. Fehlgeschlagene Reviewer: {{failed}}",
+      "body": "Befunde: {{total}}",
+      "bodyWithFailures": "Befunde: {{total}}. Fehlgeschlagene Reviewer: {{failed}}",
       "title": "KI-Review abgeschlossen"
     },
     "popover": {
@@ -59,7 +59,11 @@
       "promptHint": "Leer lassen für den Standard. Reviewer müssen mit der JSON-Befundliste antworten, die der Standard verlangt. Platzhalter:",
       "promptLabel": "Review-Prompt",
       "removeReviewer": "{{label}} entfernen",
-      "title": "Mit KI prüfen"
+      "title": "Mit KI prüfen",
+      "keywordReview": "Review",
+      "keywordReviewer": "Reviewer",
+      "keywordPrompt": "Prompt",
+      "keywordFindings": "Befunde"
     },
     "severity": {
       "blocker": "Blocker",
@@ -75,14 +79,14 @@
       "running": "Prüft…"
     },
     "status": {
-      "findings": "Befunde: {{count}}",
+      "findings": "Befunde: {{total}}",
       "generalNote": "Die Antwort war keine Befundliste; als ein allgemeiner Hinweis behalten."
     },
     "tag": {
       "reviewersWithOthers": "{{reviewer}}, auch {{others}}"
     },
     "toast": {
-      "finished": "KI-Review abgeschlossen. Befunde: {{count}}"
+      "finished": "KI-Review abgeschlossen. Befunde: {{total}}"
     }
   },
   "csv": {

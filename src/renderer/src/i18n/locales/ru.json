@@ -32,8 +32,8 @@
       "hostTooOld": "Обновите Orca на хосте этого рабочего пространства, чтобы проводить ревью с ИИ."
     },
     "notification": {
-      "body": "Замечания: {{count}}",
-      "bodyWithFailures": "Замечания: {{count}}. Ревьюеры с ошибкой: {{failed}}",
+      "body": "Замечания: {{total}}",
+      "bodyWithFailures": "Замечания: {{total}}. Ревьюеры с ошибкой: {{failed}}",
       "title": "Ревью с ИИ завершено"
     },
     "popover": {
@@ -59,7 +59,11 @@
       "promptHint": "Оставьте пустым для варианта по умолчанию. Ревьюеры должны ответить JSON-списком замечаний, который требует вариант по умолчанию. Подстановки:",
       "promptLabel": "Промпт ревью",
       "removeReviewer": "Убрать {{label}}",
-      "title": "Ревью с ИИ"
+      "title": "Ревью с ИИ",
+      "keywordReview": "ревью",
+      "keywordReviewer": "ревьюер",
+      "keywordPrompt": "промпт",
+      "keywordFindings": "замечания"
     },
     "severity": {
       "blocker": "Блокер",
@@ -75,14 +79,14 @@
       "running": "Идёт ревью…"
     },
     "status": {
-      "findings": "Замечания: {{count}}",
+      "findings": "Замечания: {{total}}",
       "generalNote": "Ответ не был списком замечаний; сохранён как одна общая заметка."
     },
     "tag": {
       "reviewersWithOthers": "{{reviewer}}, также {{others}}"
     },
     "toast": {
-      "finished": "Ревью с ИИ завершено. Замечания: {{count}}"
+      "finished": "Ревью с ИИ завершено. Замечания: {{total}}"
     }
   },
   "csv": {

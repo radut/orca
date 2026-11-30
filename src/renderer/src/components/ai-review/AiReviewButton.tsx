@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 import { AiReviewPopoverBody } from './AiReviewPopoverBody'
 import { useAiReview } from './use-ai-review'
 
@@ -33,9 +32,9 @@ export function AiReviewButton({
       <PopoverTrigger asChild>
         <Button
           type="button"
-          variant="ghost"
+          variant="ghost-muted"
           size="xs"
-          className={cn('text-muted-foreground', className)}
+          className={className}
           aria-label={label}
           data-testid="ai-review-button"
         >
@@ -43,7 +42,7 @@ export function AiReviewButton({
           {label}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-72 p-3" data-testid="ai-review-popover">
+      <PopoverContent align="end" className="w-72" data-testid="ai-review-popover">
         <AiReviewPopoverBody
           review={review}
           branchBaseRef={branchBaseRef}

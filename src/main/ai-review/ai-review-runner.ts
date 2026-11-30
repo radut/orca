@@ -157,21 +157,22 @@ async function runReviewer(
 }
 
 function describeFinished(status: AiReviewRunStatus): { title: string; body: string } {
-  const translate = getRuntimeDesktopSurface().translateNotification
+  const surface = getRuntimeDesktopSurface()
   const t = (key: string, fallback: string, values?: Record<string, unknown>): string =>
-    translate
-      ? translate(`aiReview.notification.${key}`, fallback, values)
+    surface.translateNotification
+      ? surface.translateNotification(key, fallback, values)
       : fallback.replace(/\{\{(\w+)\}\}/g, (_m, name: string) => String(values?.[name] ?? ''))
-  const count = status.reviewers.reduce((sum, reviewer) => sum + (reviewer.findingCount ?? 0), 0)
+  const total = status.reviewers.reduce((sum, reviewer) => sum + (reviewer.findingCount ?? 0), 0)
   const failed = status.reviewers.filter((reviewer) => reviewer.state === 'failed').length
   return {
-    title: t('title', 'AI review finished'),
+    title: t('aiReview.notification.title', 'AI review finished'),
     body: failed
-      ? t('bodyWithFailures', 'Findings: {{count}}. Reviewers that failed: {{failed}}', {
-          count,
-          failed
-        })
-      : t('body', 'Findings: {{count}}', { count })
+      ? t(
+          'aiReview.notification.bodyWithFailures',
+          'Findings: {{total}}. Reviewers that failed: {{failed}}',
+          { total, failed }
+        )
+      : t('aiReview.notification.body', 'Findings: {{total}}', { total })
   }
 }
 

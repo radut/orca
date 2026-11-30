@@ -3,14 +3,14 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { AiReviewOriginSchema, AiReviewRangeSchema } from '../../ai-review/ai-review-schema'
 import { WorktreeSelector } from './git-core-params'
 
-const REVIEWER_ID = z.string().min(1).max(80)
-
-export const AiReviewReviewersParams = WorktreeSelector
+function reviewerId(): z.ZodString {
+  return z.string().min(1).max(80)
+}
 
 export const AiReviewRunParams = lazyZodSchema(() =>
   WorktreeSelector.extend({
     range: AiReviewRangeSchema,
-    reviewers: z.array(REVIEWER_ID).min(1).max(8),
+    reviewers: z.array(reviewerId()).min(1).max(8),
     promptTemplate: z.string().max(20_000).optional(),
     origin: AiReviewOriginSchema.optional(),
     supersede: z.boolean().optional(),
@@ -32,19 +32,17 @@ export const AiReviewCancelParams = lazyZodSchema(() =>
 export const AiReviewFindingsParams = lazyZodSchema(() =>
   WorktreeSelector.extend({
     runId: z.string().min(1).max(80).optional(),
-    reviewerId: REVIEWER_ID.optional(),
+    reviewerId: reviewerId().optional(),
     origin: AiReviewOriginSchema.optional(),
     /** Findings already sent to an agent are left out unless asked for. */
     includeSent: z.boolean().optional()
   })
 )
 
-export const AiReviewAutoReviewGetParams = WorktreeSelector
-
 export const AiReviewAutoReviewSetParams = lazyZodSchema(() =>
   WorktreeSelector.extend({
     enabled: z.boolean(),
-    reviewers: z.array(REVIEWER_ID).min(1).max(8).optional(),
+    reviewers: z.array(reviewerId()).min(1).max(8).optional(),
     /** Why it is turned off (e.g. a loop guard); kept so the owner can see it. */
     reason: z.string().max(500).optional()
   })

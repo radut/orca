@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
@@ -65,16 +64,16 @@ export function AiReviewPopoverBody({
         onValueChange={(value) => setRangeKind(value === 'branch' ? 'branch' : 'uncommitted')}
         disabled={running}
       >
-        <Label className="flex items-center gap-2 text-xs font-normal">
+        <label className="flex items-center gap-2 text-xs">
           <RadioGroupItem value="uncommitted" />
           {t('aiReview.range.uncommitted', 'Uncommitted changes')}
-        </Label>
-        <Label className="flex items-center gap-2 text-xs font-normal">
+        </label>
+        <label className="flex items-center gap-2 text-xs">
           <RadioGroupItem value="branch" disabled={!branchBaseRef} />
           {branchBaseRef
             ? t('aiReview.range.branch', 'Branch vs {{baseRef}}', { baseRef: branchBaseRef })
             : t('aiReview.range.branchUnavailable', 'Branch (no compare base)')}
-        </Label>
+        </label>
       </RadioGroup>
       <div className="flex flex-col gap-1.5">
         <div className="text-muted-foreground">{t('aiReview.popover.reviewers', 'Reviewers')}</div>
@@ -82,7 +81,7 @@ export function AiReviewPopoverBody({
           <LoadingSpinner className="size-3.5" />
         ) : (
           reviewers.map((reviewer) => (
-            <Label key={reviewer.id} className="flex items-start gap-2 text-xs font-normal">
+            <label key={reviewer.id} className="flex items-start gap-2 text-xs">
               <Checkbox
                 checked={selection.includes(reviewer.id)}
                 disabled={!reviewer.available || running}
@@ -94,12 +93,12 @@ export function AiReviewPopoverBody({
                   <span className="text-muted-foreground">{reviewer.unavailableReason}</span>
                 ) : null}
               </span>
-            </Label>
+            </label>
           ))
         )}
       </div>
       {review.autoReview ? (
-        <Label className="flex items-start gap-2 text-xs font-normal">
+        <label className="flex items-start gap-2 text-xs">
           <Checkbox
             checked={review.autoReview.enabled}
             onCheckedChange={(checked) => review.setAutoReview(checked === true, selection)}
@@ -113,7 +112,7 @@ export function AiReviewPopoverBody({
               )}
             </span>
           </span>
-        </Label>
+        </label>
       ) : null}
       {run ? (
         <div className="flex flex-col gap-1 border-t border-border pt-2">
@@ -124,8 +123,8 @@ export function AiReviewPopoverBody({
                 <span>{reviewer.label}</span>
                 <span className="text-muted-foreground">
                   {reviewer.state === 'done'
-                    ? t('aiReview.status.findings', 'Findings: {{count}}', {
-                        count: reviewer.findingCount ?? 0
+                    ? t('aiReview.status.findings', 'Findings: {{total}}', {
+                        total: reviewer.findingCount ?? 0
                       })
                     : aiReviewerStateLabel(reviewer.state, t)}
                 </span>

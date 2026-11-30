@@ -1,13 +1,12 @@
 // Review with AI: reviewers run on the host that owns the worktree; findings land as tagged diff notes.
 import {
-  AiReviewAutoReviewGetParams,
   AiReviewAutoReviewSetParams,
   AiReviewCancelParams,
   AiReviewFindingsParams,
-  AiReviewReviewersParams,
   AiReviewRunParams,
   AiReviewStatusParams
 } from '../../../../../../shared/rpc-contract/source-control/ai-review-params'
+import { WorktreeSelector } from '../../../../../../shared/rpc-contract/source-control/git-core-params'
 import type { AiReviewRunStatus } from '../../../../../../shared/ai-review/ai-review-types'
 import { defineMethod, defineStreamingMethod } from '../../../core'
 import { bindStructuredAgentSessionStream } from '../../structured-sessions/subscriptions/structured-agent-session-status-stream'
@@ -18,7 +17,7 @@ export const AI_REVIEW_METHODS = [
   defineMethod({
     name: 'review.reviewers',
     permission: 'workspace',
-    params: AiReviewReviewersParams,
+    params: WorktreeSelector,
     handler: async (params, { runtime }) => {
       const target = await runtime.resolveAiReviewTarget(params.worktree)
       const { listAiReviewReviewers, readHostCustomReviewers } =
@@ -93,7 +92,7 @@ export const AI_REVIEW_METHODS = [
   defineMethod({
     name: 'review.autoReview.get',
     permission: 'workspace',
-    params: AiReviewAutoReviewGetParams,
+    params: WorktreeSelector,
     handler: async (params, { runtime }) => {
       const { readAiAutoReview } = await import('../../../../../ai-review/ai-review-runtime-host')
       return readAiAutoReview(runtime, params.worktree)

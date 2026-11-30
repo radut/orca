@@ -33,7 +33,7 @@ export async function listAiReviewReviewers(ctx: AiReviewHostContext): Promise<A
   const context = ctx.wslDistro ? { wslDistro: ctx.wslDistro } : undefined
   const [installed, commands] = await Promise.all([
     detectInstalledAgents(context, { agentCmdOverrides: ctx.agentCmdOverrides }).catch(
-      () => [] as string[]
+      (): string[] => []
     ),
     detectAgentCommandsOnHost([CODERABBIT_BINARY], { context }).catch(() => new Set<string>())
   ])

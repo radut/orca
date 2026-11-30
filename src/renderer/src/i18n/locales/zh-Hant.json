@@ -32,8 +32,8 @@
       "hostTooOld": "請更新此工作區所在主機上的 Orca，才能用 AI 審查。"
     },
     "notification": {
-      "body": "發現：{{count}}",
-      "bodyWithFailures": "發現：{{count}}。失敗的審查者：{{failed}}",
+      "body": "發現：{{total}}",
+      "bodyWithFailures": "發現：{{total}}。失敗的審查者：{{failed}}",
       "title": "AI 審查已完成"
     },
     "popover": {
@@ -59,7 +59,11 @@
       "promptHint": "留空使用預設值。審查者必須依預設值要求回傳 JSON 發現清單。預留位置：",
       "promptLabel": "審查提示詞",
       "removeReviewer": "移除 {{label}}",
-      "title": "用 AI 審查"
+      "title": "用 AI 審查",
+      "keywordReview": "審查",
+      "keywordReviewer": "審查者",
+      "keywordPrompt": "提示詞",
+      "keywordFindings": "發現"
     },
     "severity": {
       "blocker": "阻擋",
@@ -75,14 +79,14 @@
       "running": "審查中…"
     },
     "status": {
-      "findings": "發現：{{count}}",
+      "findings": "發現：{{total}}",
       "generalNote": "其回覆不是發現清單；已保留為一則整體備註。"
     },
     "tag": {
       "reviewersWithOthers": "{{reviewer}}，以及 {{others}}"
     },
     "toast": {
-      "finished": "AI 審查已完成。發現：{{count}}"
+      "finished": "AI 審查已完成。發現：{{total}}"
     }
   },
   "csv": {

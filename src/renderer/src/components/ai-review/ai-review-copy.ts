@@ -51,7 +51,8 @@ export function aiReviewSeverityClassName(severity: AiReviewSeverity): string {
       return 'text-destructive'
     case 'should-fix':
       return 'text-status-warning-text'
-    default:
+    case 'nit':
+    case 'note':
       return 'text-muted-foreground'
   }
 }

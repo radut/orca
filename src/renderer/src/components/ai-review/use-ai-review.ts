@@ -30,10 +30,10 @@ function announceFinished(run: AiReviewRunStatus): void {
     return
   }
   announcedRuns.add(run.runId)
-  const count = run.reviewers.reduce((sum, reviewer) => sum + (reviewer.findingCount ?? 0), 0)
+  const total = run.reviewers.reduce((sum, reviewer) => sum + (reviewer.findingCount ?? 0), 0)
   const failed = run.reviewers.filter((reviewer) => reviewer.state === 'failed')
-  const title = translate('aiReview.toast.finished', 'AI review finished. Findings: {{count}}', {
-    count
+  const title = translate('aiReview.toast.finished', 'AI review finished. Findings: {{total}}', {
+    total
   })
   if (failed.length > 0) {
     toast.warning(title, {

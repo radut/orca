@@ -2,14 +2,16 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { AI_REVIEW_SEVERITIES } from './ai-review-types'
 
-const SeveritySchema = z.enum(AI_REVIEW_SEVERITIES)
+function severity() {
+  return z.enum(AI_REVIEW_SEVERITIES)
+}
 
 export const AiReviewNoteTagSchema = lazyZodSchema(() =>
   z.object({
     runId: z.string().min(1),
     reviewerId: z.string().min(1),
     reviewerLabel: z.string(),
-    severity: SeveritySchema,
+    severity: severity(),
     title: z.string(),
     origin: z.string().max(64).optional(),
     also: z
@@ -17,7 +19,7 @@ export const AiReviewNoteTagSchema = lazyZodSchema(() =>
         z.object({
           reviewerId: z.string().min(1),
           reviewerLabel: z.string(),
-          severity: SeveritySchema,
+          severity: severity(),
           title: z.string(),
           body: z.string()
         })

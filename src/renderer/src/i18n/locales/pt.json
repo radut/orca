@@ -32,8 +32,8 @@
       "hostTooOld": "Atualize o Orca no host deste espaço de trabalho para revisar com IA."
     },
     "notification": {
-      "body": "Achados: {{count}}",
-      "bodyWithFailures": "Achados: {{count}}. Revisores que falharam: {{failed}}",
+      "body": "Achados: {{total}}",
+      "bodyWithFailures": "Achados: {{total}}. Revisores que falharam: {{failed}}",
       "title": "Revisão com IA concluída"
     },
     "popover": {
@@ -59,7 +59,11 @@
       "promptHint": "Deixe vazio para usar o padrão. Os revisores devem responder com a lista JSON de achados que o padrão pede. Marcadores:",
       "promptLabel": "Prompt de revisão",
       "removeReviewer": "Remover {{label}}",
-      "title": "Revisar com IA"
+      "title": "Revisar com IA",
+      "keywordReview": "revisão",
+      "keywordReviewer": "revisor",
+      "keywordPrompt": "prompt",
+      "keywordFindings": "achados"
     },
     "severity": {
       "blocker": "Bloqueante",
@@ -75,14 +79,14 @@
       "running": "Revisando…"
     },
     "status": {
-      "findings": "Achados: {{count}}",
+      "findings": "Achados: {{total}}",
       "generalNote": "A resposta não era uma lista de achados; mantida como uma nota geral."
     },
     "tag": {
       "reviewersWithOthers": "{{reviewer}}, também {{others}}"
     },
     "toast": {
-      "finished": "Revisão com IA concluída. Achados: {{count}}"
+      "finished": "Revisão com IA concluída. Achados: {{total}}"
     }
   },
   "common": {
