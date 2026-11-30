@@ -1,18 +1,38 @@
+import { z } from 'zod'
+import { lazyZodSchema } from '../../../../../../../shared/schema/lazy-zod-schema'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
-import { federationLeases, type DispatchLeaseEvent } from './worker-move-leases'
+import { federationLeases, type DispatchLeaseEvent, type LeaseHost } from './worker-move-leases'
+
+/** What placement is asked for a lost worker's new host. */
+export type WorkerTargetRequest = {
+  taskId: string
+  agent?: string
+  exclude: string[]
+  needs: 'resume'
+}
+
+/** The runtime as resume sees it: placement's chooser when this build has one. */
+export type ResumeHost = LeaseHost &
+  Pick<OrcaRuntimeService, 'listOrchestrationWorkerServers'> & {
+    pickWorkerTarget?: (request: WorkerTargetRequest) => Promise<unknown>
+  }
+
+const PickedTargets = lazyZodSchema(() =>
+  z.object({ ok: z.literal(true), targets: z.array(z.string().nullable()) })
+)
 
 /**
- * Until placement owns the choice: every paired server whose lease is live, or that has no lease
- * (nothing ran there yet). Away, suspect, lost and left servers never take a resume.
+ * Where a lost worker may resume, best first (`here` is this coordinator): placement's choice when
+ * present, else every paired server whose lease is live or absent (nothing ran there yet). Away,
+ * suspect, lost and left servers never take a resume.
  */
 export async function resumeCandidates(
-  runtime: OrcaRuntimeService,
+  runtime: ResumeHost,
   event: DispatchLeaseEvent
 ): Promise<string[]> {
-  const picked = await placementTargets(runtime, event)
-  if (picked) {
-    return picked
+  if (runtime.pickWorkerTarget) {
+    return placementTargets(runtime, runtime.pickWorkerTarget, event)
   }
   const servers = await runtime.listOrchestrationWorkerServers().catch(() => [])
   const states = serverLeaseStates(runtime)
@@ -24,65 +44,31 @@ export async function resumeCandidates(
     .map((server) => server.environmentId)
 }
 
-export function serverLeaseStates(runtime: OrcaRuntimeService): Map<string, unknown> {
-  const getLeases: unknown = Reflect.get(runtime, 'getFederationLeases')
-  const leases: unknown =
-    typeof getLeases === 'function' ? Reflect.apply(getLeases, runtime, []) : null
-  const list: unknown = leases && typeof leases === 'object' ? Reflect.get(leases, 'list') : null
-  const listed: unknown =
-    typeof list === 'function'
-      ? Reflect.get(Reflect.apply(list, leases, []) ?? {}, 'servers')
-      : null
-  const states = new Map<string, unknown>()
-  for (const server of Array.isArray(listed) ? listed : []) {
-    const id: unknown =
-      typeof server === 'object' && server ? Reflect.get(server, 'environmentId') : null
-    if (typeof id === 'string') {
-      states.set(id, Reflect.get(server, 'state'))
-    }
-  }
-  return states
-}
-
-export function stillLost(runtime: OrcaRuntimeService, dispatchId: string): boolean {
-  const lease = federationLeases(runtime)?.getDispatchLease(dispatchId)
-  return (
-    typeof lease === 'object' &&
-    lease !== null &&
-    Reflect.get(lease, 'state') === 'lost' &&
-    Reflect.get(lease, 'resolution') === null
-  )
-}
-
-/**
- * Placement's choice when this build has it (`pickWorkerTarget`): live hosts that accept the work,
- * run the agent and share no login, in its order; null leaves the interim rule.
- */
-export async function placementTargets(
-  runtime: OrcaRuntimeService,
+/** Placement's live hosts that accept the work, run the agent and share no login, in its order. */
+async function placementTargets(
+  runtime: ResumeHost,
+  pick: (request: WorkerTargetRequest) => Promise<unknown>,
   event: DispatchLeaseEvent
-): Promise<string[] | null> {
-  const pick: unknown = Reflect.get(runtime, 'pickWorkerTarget')
-  if (typeof pick !== 'function') {
-    return null
-  }
+): Promise<string[]> {
   const record = getRemoteDispatch(runtime.getOrchestrationDb(), event.dispatchId)
-  const answer: unknown = await Promise.resolve(
-    Reflect.apply(pick, runtime, [
-      {
-        taskId: event.taskId,
-        ...(record?.agent ? { agent: record.agent } : {}),
-        exclude: [event.environmentId],
-        needs: 'resume'
-      }
-    ])
-  ).catch(() => null)
-  const targets = answer && typeof answer === 'object' ? Reflect.get(answer, 'targets') : null
-  if (!Array.isArray(targets)) {
-    // A refusal names why nothing fits; the next try asks again.
-    return []
-  }
-  return targets.flatMap((target: unknown) =>
-    target === null ? ['here'] : typeof target === 'string' ? [target] : []
-  )
+  const answer = await pick({
+    taskId: event.taskId,
+    ...(record?.agent ? { agent: record.agent } : {}),
+    exclude: [event.environmentId],
+    needs: 'resume'
+  }).catch(() => null)
+  const parsed = PickedTargets.safeParse(answer)
+  // A refusal names why nothing fits; the next try asks again.
+  return parsed.success ? parsed.data.targets.map((target) => target ?? 'here') : []
+}
+
+export function serverLeaseStates(runtime: LeaseHost): Map<string, string> {
+  const servers = federationLeases(runtime)?.list().servers ?? []
+  return new Map(servers.map((server) => [server.environmentId, server.state]))
+}
+
+/** Still lost and unresolved: nothing came back or re-placed it meanwhile. */
+export function stillLost(runtime: LeaseHost, dispatchId: string): boolean {
+  const lease = federationLeases(runtime)?.getDispatchLease(dispatchId)
+  return lease?.state === 'lost' && lease.resolution === null
 }

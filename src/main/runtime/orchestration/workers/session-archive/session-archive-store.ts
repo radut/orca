@@ -171,7 +171,7 @@ async function removeStaleStaging(dispatchDir: string): Promise<void> {
 }
 
 function isErrno(error: unknown, code: string): boolean {
-  return typeof error === 'object' && error !== null && Reflect.get(error, 'code') === code
+  return error instanceof Error && 'code' in error && error.code === code
 }
 
 async function pruneTurns(dispatchDir: string): Promise<void> {

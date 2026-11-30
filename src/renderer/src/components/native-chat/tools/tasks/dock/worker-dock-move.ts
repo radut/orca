@@ -1,4 +1,6 @@
 import { createContext } from 'react'
+import { z } from 'zod'
+import { lazyZodSchema } from '../../../../../../../shared/schema/lazy-zod-schema'
 import type { WorkerDockRowView } from './WorkerDockRow'
 
 /** A computer a worker can move to: this one (`here`) or a paired server. */
@@ -12,14 +14,11 @@ export type WorkerDockMove = {
 
 export const WorkerDockMoveContext = createContext<WorkerDockMove | null>(null)
 
+const MoveTargetsAnswer = lazyZodSchema(() =>
+  z.object({ targets: z.array(z.object({ id: z.string(), name: z.string().nullable() })) })
+)
+
 export function readWorkerDockMoveTargets(answer: unknown): WorkerDockMoveTarget[] {
-  const targets = answer && typeof answer === 'object' ? Reflect.get(answer, 'targets') : undefined
-  if (!Array.isArray(targets)) {
-    return []
-  }
-  return targets.flatMap((target: unknown) => {
-    const id = target && typeof target === 'object' ? Reflect.get(target, 'id') : null
-    const name = target && typeof target === 'object' ? Reflect.get(target, 'name') : null
-    return typeof id === 'string' ? [{ id, name: typeof name === 'string' ? name : null }] : []
-  })
+  const parsed = MoveTargetsAnswer.safeParse(answer)
+  return parsed.success ? parsed.data.targets : []
 }

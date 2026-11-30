@@ -1,73 +1,67 @@
 import { useContext, useState } from 'react'
-import { ArrowRightLeft } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
+import { HostCombobox, type HostComboboxOption } from '@/components/host-picker/HostCombobox'
 import type { WorkerDockRowView } from './WorkerDockRow'
 import { WorkerDockMoveContext, type WorkerDockMoveTarget } from './worker-dock-move'
 
-/** A running worker's "Move to…": another paired computer, or this one. */
+/** A running worker's "Move to…": another paired computer, or this one, from a bounded list. */
 export function WorkerDockMoveMenu({ row, pending }: { row: WorkerDockRowView; pending: boolean }) {
   const t = useTranslate()
   const mover = useContext(WorkerDockMoveContext)
-  const [targets, setTargets] = useState<WorkerDockMoveTarget[] | null>(null)
+  const [choices, setChoices] = useState<readonly WorkerDockMoveTarget[] | null>(null)
   if (!mover) {
     return null
   }
-  const label = t(
-    'components.native-chat.workerDock.moveName',
-    'Move {{name}} to another computer',
-    {
-      name: row.name
-    }
-  )
+  const here = t('components.native-chat.workerDock.moveHere', 'This computer')
+  const options: HostComboboxOption[] =
+    choices === null
+      ? [
+          {
+            id: '',
+            label: t('components.native-chat.workerDock.moveLoading', 'Loading computers…'),
+            disabled: true
+          }
+        ]
+      : choices.length === 0
+        ? [
+            {
+              id: '',
+              label: t(
+                'components.native-chat.workerDock.moveNoTargets',
+                'No other computer is paired'
+              ),
+              disabled: true
+            }
+          ]
+        : toOptions(choices, here)
   return (
-    <DropdownMenu
+    <HostCombobox
+      value=""
+      size="xs"
+      disabled={pending}
+      placeholder={t('components.native-chat.workerDock.moveTo', 'Move to…')}
+      ariaLabel={t(
+        'components.native-chat.workerDock.moveName',
+        'Move {{name}} to another computer',
+        { name: row.name }
+      )}
+      options={options}
       onOpenChange={(open) => {
         if (open) {
-          setTargets(null)
-          void mover.loadTargets().then(setTargets, () => setTargets([]))
+          setChoices(null)
+          void mover.loadTargets().then(setChoices, () => setChoices([]))
         }
       }}
-    >
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost-on-accent-inset"
-          size="icon-xs"
-          className="size-5 [@media(pointer:coarse)]:size-7"
-          aria-label={label}
-          disabled={pending}
-        >
-          <ArrowRightLeft className="size-3.5" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuLabel>
-          {t('components.native-chat.workerDock.moveTo', 'Move to…')}
-        </DropdownMenuLabel>
-        {targets === null ? (
-          <DropdownMenuItem disabled>
-            {t('components.native-chat.workerDock.moveLoading', 'Loading computers…')}
-          </DropdownMenuItem>
-        ) : targets.length === 0 ? (
-          <DropdownMenuItem disabled>
-            {t('components.native-chat.workerDock.moveNoTargets', 'No other computer is paired')}
-          </DropdownMenuItem>
-        ) : (
-          targets.map((target) => (
-            <DropdownMenuItem key={target.id} onSelect={() => mover.move(row, target)}>
-              {target.name ?? t('components.native-chat.workerDock.moveHere', 'This computer')}
-            </DropdownMenuItem>
-          ))
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      onChange={(id) => {
+        const chosen = choices?.find((choice) => choice.id === id)
+        if (chosen) {
+          mover.move(row, chosen)
+        }
+      }}
+    />
   )
+}
+
+function toOptions(choices: readonly WorkerDockMoveTarget[], here: string): HostComboboxOption[] {
+  return choices.map((choice) => ({ id: choice.id, label: choice.name ?? here }))
 }

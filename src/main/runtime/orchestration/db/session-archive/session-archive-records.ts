@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import { z } from 'zod'
+import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import type { OrchestrationDb } from '../orchestration-db'
 
 export type SessionArchiveDispatchState = 'active' | 'sealed' | 'superseded'
@@ -261,10 +263,12 @@ export function isTaskMovingFrom(db: OrchestrationDb, dispatchId: string): boole
   )
 }
 
+const IntegerColumns = lazyZodSchema(() =>
+  z.record(z.string(), z.unknown()).transform((row) => row)
+)
+
 function integerColumn(row: unknown, column: string): number | null {
-  if (typeof row !== 'object' || row === null || !(column in row)) {
-    return null
-  }
-  const value: unknown = Reflect.get(row, column)
+  const parsed = IntegerColumns.safeParse(row)
+  const value = parsed.success ? parsed.data[column] : undefined
   return typeof value === 'number' && Number.isSafeInteger(value) ? value : null
 }

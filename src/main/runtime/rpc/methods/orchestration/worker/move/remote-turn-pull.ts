@@ -1,3 +1,5 @@
+import { z } from 'zod'
+import { lazyZodSchema } from '../../../../../../../shared/schema/lazy-zod-schema'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import {
   getRemoteRunLink,
@@ -78,15 +80,14 @@ async function pullUntilNewer(
   }
 }
 
+const MailOfWorker = lazyZodSchema(() =>
+  z.object({ dispatchId: z.string().min(1), taskId: z.string().min(1) })
+)
+
 function workerOf(payload: string): { taskId: string; dispatchId: string } | null {
   try {
-    const parsed: unknown = JSON.parse(payload)
-    const dispatchId =
-      parsed && typeof parsed === 'object' ? Reflect.get(parsed, 'dispatchId') : null
-    const taskId = parsed && typeof parsed === 'object' ? Reflect.get(parsed, 'taskId') : null
-    return typeof dispatchId === 'string' && typeof taskId === 'string'
-      ? { taskId, dispatchId }
-      : null
+    const parsed = MailOfWorker.safeParse(JSON.parse(payload))
+    return parsed.success ? parsed.data : null
   } catch {
     return null
   }

@@ -1,5 +1,7 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { z } from 'zod'
+import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { readWorkerResumeSession } from '../../db/dispatch-context/worker-follow-up-lineage'
 import {
@@ -79,11 +81,17 @@ export async function archiveTurnAtFence(
   })
 }
 
+const RecordedPlacement = lazyZodSchema(() =>
+  z.object({
+    baseBranch: z.string().min(1).nullable().optional().catch(null),
+    repo: z.string().min(1).nullable().optional().catch(null)
+  })
+)
+
 function recordedStartOption(raw: string, key: 'baseBranch' | 'repo'): string | null {
   try {
-    const parsed: unknown = JSON.parse(raw)
-    const value = parsed && typeof parsed === 'object' ? Reflect.get(parsed, key) : null
-    return typeof value === 'string' && value !== '' ? value : null
+    const parsed = RecordedPlacement.safeParse(JSON.parse(raw))
+    return parsed.success ? (parsed.data[key] ?? null) : null
   } catch {
     return null
   }

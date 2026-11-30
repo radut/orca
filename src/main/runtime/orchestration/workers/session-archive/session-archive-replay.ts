@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises'
+import { z } from 'zod'
+import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 
 // A fresh agent reads this as part of its Task; enough for the thread, not the whole history.
 const REPLAY_MAX_CHARS = 24_000
@@ -32,6 +34,16 @@ export async function transcriptReplay(transcriptPath: string): Promise<string> 
   return kept.toReversed().join('\n\n')
 }
 
+const ContentPart = lazyZodSchema(() => z.object({ type: z.string(), text: z.string().optional() }))
+// Claude keeps a turn under `message`, Codex under `payload`.
+const TranscriptLine = lazyZodSchema(() => {
+  const holder = z.object({
+    role: z.string().optional(),
+    content: z.union([z.string(), z.array(z.unknown())]).optional()
+  })
+  return z.object({ message: holder.optional(), payload: holder.optional() })
+})
+
 function parseLine(line: string): ReplayLine | null {
   if (!line.trim()) {
     return null
@@ -42,37 +54,29 @@ function parseLine(line: string): ReplayLine | null {
   } catch {
     return null
   }
-  const holder = field(value, 'message') ?? field(value, 'payload')
-  const role = field(holder, 'role')
+  const parsed = TranscriptLine.safeParse(value)
+  const holder = parsed.success ? (parsed.data.message ?? parsed.data.payload) : undefined
+  const role = holder?.role
   if (role !== 'user' && role !== 'assistant') {
     return null
   }
-  const text = contentText(field(holder, 'content')).trim()
+  const text = contentText(holder?.content).trim()
   return text ? { role, text } : null
 }
 
-function contentText(content: unknown): string {
+function contentText(content: string | unknown[] | undefined): string {
   if (typeof content === 'string') {
     return content
   }
-  if (!Array.isArray(content)) {
-    return ''
-  }
-  return content
+  return (content ?? [])
     .map((part) => {
-      const type = field(part, 'type')
-      const text = field(part, 'text')
-      return (type === 'text' || type === 'input_text' || type === 'output_text') &&
-        typeof text === 'string'
-        ? text
+      const parsed = ContentPart.safeParse(part)
+      return parsed.success &&
+        ['text', 'input_text', 'output_text'].includes(parsed.data.type) &&
+        parsed.data.text
+        ? parsed.data.text
         : ''
     })
     .filter(Boolean)
     .join('\n')
-}
-
-function field(value: unknown, key: string): unknown {
-  return typeof value === 'object' && value !== null && key in value
-    ? Reflect.get(value, key)
-    : undefined
 }

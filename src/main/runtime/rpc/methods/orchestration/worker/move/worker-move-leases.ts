@@ -1,12 +1,40 @@
-// The liveness side's lease monitor (`runtime.getFederationLeases()`), used here only where the
-// runtime has it, so moves and resumes work on builds without lease monitoring.
+import { z } from 'zod'
+import { lazyZodSchema } from '../../../../../../../shared/schema/lazy-zod-schema'
+import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 
-// Mirrors FederationLeaseResolution of the lease contract; replaced by it where both branches meet.
+// The liveness side's lease monitor (`getFederationLeases`), used only where the runtime has it, so
+// moves and resumes work on builds without lease monitoring. Mirrors its contract; replaced by the
+// contract's own types where both branches meet.
+
 export type LeaseResolution =
   | { kind: 'moving'; operationId: string; at: string }
   | { kind: 'replaced'; replacementDispatchId: string; at: string }
   | { kind: 'resumed'; at: string }
   | { kind: 'abandoned'; at: string }
+
+export type LeasedServer = { environmentId: string; state: string }
+export type DispatchLease = { state: string; resolution: unknown }
+
+export type FederationLeases = {
+  /** Compare-and-set; a `moving` lease is settled only with the operation id that took it. */
+  resolve: (
+    dispatchId: string,
+    resolution: LeaseResolution,
+    options?: { movingOperationId?: string }
+  ) => boolean
+  subscribe: (listener: (event: unknown) => void, options?: { replayLost?: boolean }) => () => void
+  getDispatchLease: (dispatchId: string) => DispatchLease | null | undefined
+  list: () => { servers: readonly LeasedServer[] }
+}
+
+/** The runtime as move and resume see it: the lease monitor when this build has one. */
+export type LeaseHost = Pick<OrcaRuntimeService, 'getOrchestrationDb'> & {
+  getFederationLeases?: () => FederationLeases
+}
+
+export function federationLeases(runtime: LeaseHost): FederationLeases | null {
+  return runtime.getFederationLeases?.() ?? null
+}
 
 export type LeaseEventKind =
   | 'dispatch_lost'
@@ -22,77 +50,26 @@ export type DispatchLeaseEvent = {
   environmentId: string
 }
 
-export type FederationLeases = {
-  /** Compare-and-set; a `moving` lease is settled only with the operation id that took it. */
-  resolve: (
-    dispatchId: string,
-    resolution: LeaseResolution,
-    options?: { movingOperationId?: string }
-  ) => boolean
-  subscribe: (listener: (event: unknown) => void, options?: { replayLost?: boolean }) => () => void
-  getDispatchLease: (dispatchId: string) => unknown
-}
+const DispatchEvent = lazyZodSchema(() =>
+  z.object({
+    kind: z.enum([
+      'dispatch_lost',
+      'dispatch_restarted',
+      'dispatch_recovered',
+      'dispatch_zombie_seen'
+    ]),
+    lease: z.object({
+      dispatchId: z.string().min(1),
+      taskId: z.string().min(1),
+      environmentId: z.string().min(1)
+    })
+  })
+)
 
-export function federationLeases(runtime: object): FederationLeases | null {
-  const get: unknown = Reflect.get(runtime, 'getFederationLeases')
-  if (typeof get !== 'function') {
-    return null
-  }
-  const leases: unknown = get.call(runtime)
-  return isFederationLeases(leases) ? leases : null
-}
-
-function isFederationLeases(value: unknown): value is FederationLeases {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    typeof Reflect.get(value, 'resolve') === 'function' &&
-    typeof Reflect.get(value, 'subscribe') === 'function' &&
-    typeof Reflect.get(value, 'getDispatchLease') === 'function'
-  )
-}
-
-const EVENT_KINDS: ReadonlySet<string> = new Set([
-  'dispatch_lost',
-  'dispatch_restarted',
-  'dispatch_recovered',
-  'dispatch_zombie_seen'
-])
-
-/** Reads a lease event's kind and its lease's ids; anything else (server events) is null. */
+/** Reads a lease event about one dispatch; anything else (server events) is null. */
 export function readDispatchLeaseEvent(event: unknown): DispatchLeaseEvent | null {
-  const kind = field(event, 'kind')
-  const lease = field(event, 'lease')
-  const dispatchId = field(lease, 'dispatchId')
-  const taskId = field(lease, 'taskId')
-  const environmentId = field(lease, 'environmentId')
-  if (
-    typeof kind !== 'string' ||
-    !EVENT_KINDS.has(kind) ||
-    typeof dispatchId !== 'string' ||
-    typeof taskId !== 'string' ||
-    typeof environmentId !== 'string'
-  ) {
-    return null
-  }
-  return { kind: leaseEventKind(kind), dispatchId, taskId, environmentId }
-}
-
-function leaseEventKind(kind: string): LeaseEventKind {
-  switch (kind) {
-    case 'dispatch_restarted':
-      return 'dispatch_restarted'
-    case 'dispatch_recovered':
-      return 'dispatch_recovered'
-    case 'dispatch_zombie_seen':
-      return 'dispatch_zombie_seen'
-    default:
-      return 'dispatch_lost'
-  }
-}
-
-function field(value: unknown, key: string): unknown {
-  return typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined
+  const parsed = DispatchEvent.safeParse(event)
+  return parsed.success ? { kind: parsed.data.kind, ...parsed.data.lease } : null
 }
 
 /**
@@ -118,43 +95,51 @@ export type ServerAwayEvent = {
   dispatchIds: string[]
 }
 
+const AwayEvent = lazyZodSchema(() =>
+  z.object({
+    kind: z.literal('server_away'),
+    lease: z.object({
+      environmentId: z.string().min(1),
+      awayReason: z.string().nullable().optional()
+    }),
+    dispatchIds: z.array(z.string()).optional()
+  })
+)
+
 export function readServerAwayEvent(event: unknown): ServerAwayEvent | null {
-  const lease = field(event, 'lease')
-  const environmentId = field(lease, 'environmentId')
-  const ids = field(event, 'dispatchIds')
-  if (field(event, 'kind') !== 'server_away' || typeof environmentId !== 'string') {
-    return null
-  }
-  const awayReason = field(lease, 'awayReason')
-  return {
-    environmentId,
-    awayReason: typeof awayReason === 'string' ? awayReason : null,
-    dispatchIds: Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : []
-  }
+  const parsed = AwayEvent.safeParse(event)
+  return parsed.success
+    ? {
+        environmentId: parsed.data.lease.environmentId,
+        awayReason: parsed.data.lease.awayReason ?? null,
+        dispatchIds: parsed.data.dispatchIds ?? []
+      }
+    : null
 }
+
+const WokeEvent = lazyZodSchema(() =>
+  z.object({
+    kind: z.literal('server_woke'),
+    lease: z.object({
+      environmentId: z.string().min(1),
+      wakeHolds: z.array(z.object({ dispatchId: z.string(), wokeAt: z.string() })).optional()
+    }),
+    dispatchIds: z.array(z.string()).optional()
+  })
+)
 
 /** A host that woke with its agents frozen until the coordinator answers each one. */
 export function readServerWokeEvent(
   event: unknown
 ): { environmentId: string; dispatchIds: string[]; wokeAt: Map<string, string> } | null {
-  const lease = field(event, 'lease')
-  const environmentId = field(lease, 'environmentId')
-  const ids = field(event, 'dispatchIds')
-  if (field(event, 'kind') !== 'server_woke' || typeof environmentId !== 'string') {
+  const parsed = WokeEvent.safeParse(event)
+  if (!parsed.success) {
     return null
   }
-  const holds = field(lease, 'wakeHolds')
-  const wokeAt = new Map<string, string>()
-  for (const hold of Array.isArray(holds) ? holds : []) {
-    const id = field(hold, 'dispatchId')
-    const at = field(hold, 'wokeAt')
-    if (typeof id === 'string' && typeof at === 'string') {
-      wokeAt.set(id, at)
-    }
-  }
+  const holds = parsed.data.lease.wakeHolds ?? []
   return {
-    environmentId,
-    dispatchIds: Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [],
-    wokeAt
+    environmentId: parsed.data.lease.environmentId,
+    dispatchIds: parsed.data.dispatchIds ?? [],
+    wokeAt: new Map(holds.map((hold) => [hold.dispatchId, hold.wokeAt]))
   }
 }

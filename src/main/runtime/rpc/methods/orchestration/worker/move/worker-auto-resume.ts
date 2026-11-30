@@ -3,7 +3,6 @@ import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/
 import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/remote-run-links'
 import { getTaskMoveGeneration } from '../../../../../orchestration/db/session-archive/session-archive-records'
 import { callRemoteOwnedServer } from '../../../../../orchestration/federation/remote-owned/remote-owned-calls'
-import { moveWorker } from './worker-move'
 import { resumeCandidates, serverLeaseStates, stillLost } from './resume-candidates'
 import {
   federationLeases,
@@ -25,6 +24,14 @@ const AWAY_GRACE_MS: ReadonlyMap<string, number> = new Map([
 const AUTO_RESUME_CALLER = 'orca:auto-resume'
 
 type Timer = { cancel: () => void }
+
+/** What a woken worker's host is told: fence it, or let it go on under its hold. */
+type WakeCallParams = {
+  dispatch: string
+  generation: number
+  verdict?: 'go' | 'superseded'
+  wokeAt?: string
+}
 
 export type WorkerAutoResumeDeps = {
   runtime: OrcaRuntimeService
@@ -160,6 +167,8 @@ export class WorkerAutoResume {
     )
     for (const target of candidates) {
       try {
+        // Loaded on use: the move pulls in the whole start path.
+        const { moveWorker } = await import('./worker-move')
         await moveWorker(
           {
             dispatch: event.dispatchId,
@@ -209,7 +218,7 @@ export class WorkerAutoResume {
     if (!movedOn) {
       this.cancel(dispatchId)
     }
-    const call = (method: string, params: object) =>
+    const call = (method: string, params: WakeCallParams) =>
       callRemoteOwnedServer(runtime, link, {
         method,
         params,

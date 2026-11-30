@@ -29,17 +29,18 @@ export const SessionArchiveSupersedeParams = lazyZodSchema(() =>
   z.object({ dispatch: z.string().min(1), generation: z.number().int().nonnegative() })
 )
 
-const ArchiveRef = {
+// Built inside each schema's factory, so nothing is constructed at module load.
+const archiveRef = () => ({
   taskId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
   dispatchId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/)
-}
+})
 
 /** The newest whole archived turn of a Dispatch on this host, and the archive root it is in. */
-export const SessionArchiveDescribeParams = lazyZodSchema(() => z.object(ArchiveRef))
+export const SessionArchiveDescribeParams = lazyZodSchema(() => z.object(archiveRef()))
 
 export const SessionArchiveReadParams = lazyZodSchema(() =>
   z.object({
-    ...ArchiveRef,
+    ...archiveRef(),
     turn: z.number().int().nonnegative(),
     path: z.string().min(1).max(512),
     offset: z.number().int().nonnegative()
@@ -48,16 +49,16 @@ export const SessionArchiveReadParams = lazyZodSchema(() =>
 
 /** Declares the whole turn up front: its manifest names every file and size the import may hold. */
 export const SessionArchiveImportBeginParams = lazyZodSchema(() =>
-  z.object({ ...ArchiveRef, manifest: z.unknown() })
+  z.object({ ...archiveRef(), manifest: z.unknown() })
 )
 
 export const SessionArchiveImportAbortParams = lazyZodSchema(() =>
-  z.object({ ...ArchiveRef, importId: z.uuid() })
+  z.object({ ...archiveRef(), importId: z.uuid() })
 )
 
 export const SessionArchiveImportChunkParams = lazyZodSchema(() =>
   z.object({
-    ...ArchiveRef,
+    ...archiveRef(),
     importId: z.uuid(),
     path: z.string().min(1).max(512),
     offset: z.number().int().nonnegative(),
@@ -66,7 +67,7 @@ export const SessionArchiveImportChunkParams = lazyZodSchema(() =>
 )
 
 export const SessionArchiveImportCommitParams = lazyZodSchema(() =>
-  z.object({ ...ArchiveRef, importId: z.uuid(), manifest: z.unknown() })
+  z.object({ ...archiveRef(), importId: z.uuid(), manifest: z.unknown() })
 )
 
 /** Where a worker can move: this computer and every paired server. */

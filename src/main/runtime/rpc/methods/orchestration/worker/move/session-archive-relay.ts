@@ -27,6 +27,16 @@ const LOCAL_OWNER = 'local'
 export type ArchiveHost = { kind: 'here' } | { kind: 'server'; link: RemoteRunLinkRow }
 export const ARCHIVE_HERE: ArchiveHost = { kind: 'here' }
 
+/** The parameters of one archive step: the Dispatch's archive, and what the step reads or writes. */
+type ArchiveStepParams = ArchiveTurnRef & {
+  turn?: number
+  path?: string
+  offset?: number
+  importId?: string
+  manifest?: SessionArchiveManifest
+  contentBase64?: string
+}
+
 type Described = { rootId: string; manifest: SessionArchiveManifest | null }
 type Step = 'Describe' | 'Read' | 'ImportBegin' | 'ImportChunk' | 'ImportCommit' | 'ImportAbort'
 
@@ -168,7 +178,7 @@ async function call<T>(
   runtime: OrcaRuntimeService,
   host: ArchiveHost,
   step: Step,
-  params: object,
+  params: ArchiveStepParams,
   local: () => Promise<unknown>
 ): Promise<T> {
   const answer: unknown =
