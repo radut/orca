@@ -15,6 +15,10 @@ export const WORKER_RESTART_RESUMED_STAGE = 'restart_resumed'
 /** A lost worker whose resume waits on a person, as a cut chat does with Resume work on restart off. */
 export const WORKER_RESTART_OFFERED_STAGE = 'restart_offered'
 
+// No release begun: a kept-open worker (as every remote-owned one is) resumes like any other.
+const RESUMABLE_RELEASE_STATES: readonly string[] = ['not_requested', 'retained']
+const RESUMABLE_RELEASE_SQL = "('not_requested', 'retained')"
+
 export type WorkerRestartStage =
   | typeof WORKER_RESTART_RESUMED_STAGE
   | typeof WORKER_RESTART_OFFERED_STAGE
@@ -92,7 +96,7 @@ function readClaimable(db: OrchestrationDb, dispatchId: string): WorkerRestartRe
     worker.stage === WORKER_RESTART_RESUMED_STAGE ||
     !resource?.worktree_id ||
     resource.ownership_state !== 'owned' ||
-    resource.release_state !== 'not_requested' ||
+    !RESUMABLE_RELEASE_STATES.includes(resource.release_state) ||
     !session ||
     !isResumableTuiAgent(session.agent) ||
     // A transcript is readable only on the host that recorded it.
@@ -142,7 +146,7 @@ export function listWorkerRestartOffers(db: OrchestrationDb): WorkerRestartOffer
          LEFT JOIN worker_presence p ON p.dispatch_id = w.dispatch_id
         WHERE w.state = 'ready' AND w.stage = ?
           AND c.status IN ('pending', 'dispatched')
-          AND r.ownership_state = 'owned' AND r.release_state = 'not_requested'
+          AND r.ownership_state = 'owned' AND r.release_state IN ${RESUMABLE_RELEASE_SQL}
           AND (p.presence IS NULL OR p.presence != 'gone')`
     )
     .all(WORKER_RESTART_OFFERED_STAGE)
@@ -177,7 +181,7 @@ export function isWorkerRestartResumeOpen(db: OrchestrationDb, dispatchId: strin
     (dispatch?.status === 'pending' || dispatch?.status === 'dispatched') &&
     db.getWorkerDispatch(dispatchId)?.state === 'ready' &&
     resource?.ownership_state === 'owned' &&
-    resource.release_state === 'not_requested'
+    RESUMABLE_RELEASE_STATES.includes(resource.release_state)
   )
 }
 
@@ -231,7 +235,7 @@ export function rebindRestartedWorkerTerminal(
                 endpoint_incarnation = ?, host_scope = COALESCE(?, host_scope),
                 updated_at = datetime('now')
           WHERE owner_dispatch_id = ? AND ownership_state = 'owned'
-            AND release_state = 'not_requested'`
+            AND release_state IN ${RESUMABLE_RELEASE_SQL}`
       )
       .run(
         params.handle,
