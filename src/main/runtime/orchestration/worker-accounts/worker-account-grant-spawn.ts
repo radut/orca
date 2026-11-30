@@ -1,6 +1,7 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { LAUNCH_ACCOUNT_GRANT_ENV } from '../../../../shared/agent-accounts/launch-account-pin'
+import { relayForwarderUrl } from '../../../model-relay/model-relay-host-forwarder'
 import { CLAUDE_AUTH_ENV_VARS } from '../../../claude-accounts/runtime-auth/environment'
 import {
   parseGrantMarker,
@@ -34,9 +35,22 @@ export async function applyGrantedLaunchLogin(
   await rm(join(workerClaudeHome(userDataPath, stored.peer), '.credentials.json'), { force: true })
   if (!stored.relayUrl) {
     env.CLAUDE_CODE_OAUTH_TOKEN = stored.token
-  } else if (stored.agent === 'claude') {
-    env.ANTHROPIC_AUTH_TOKEN = stored.token
-  } else {
-    env[RELAY_CODEX_TOKEN_ENV] = stored.token
+    return
   }
+  if (stored.agent === 'claude') {
+    env.ANTHROPIC_AUTH_TOKEN = stored.token
+  }
+  // Codex's provider key, and what the host's npm config reads the registry token from.
+  env[RELAY_CODEX_TOKEN_ENV] = stored.token
+  addRelayGitHeader(env, (await relayForwarderUrl()) ?? stored.relayUrl, stored.token)
+}
+
+/** git in this process tree presents the launch's token to the relay, and only to the relay:
+ *  appended to any GIT_CONFIG_* entries the env already has, never written to a file. */
+function addRelayGitHeader(env: Record<string, string>, relayBase: string, token: string): void {
+  const count = Number(env.GIT_CONFIG_COUNT ?? '0')
+  const next = Number.isInteger(count) && count >= 0 ? count : 0
+  env[`GIT_CONFIG_KEY_${next}`] = `http.${relayBase}/.extraHeader`
+  env[`GIT_CONFIG_VALUE_${next}`] = `Authorization: Bearer ${token}`
+  env.GIT_CONFIG_COUNT = String(next + 1)
 }
