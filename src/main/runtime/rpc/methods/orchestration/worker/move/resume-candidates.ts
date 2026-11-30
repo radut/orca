@@ -58,8 +58,12 @@ async function placementTargets(
     needs: 'resume'
   }).catch(() => null)
   const parsed = PickedTargets.safeParse(answer)
-  // A refusal names why nothing fits; the next try asks again.
-  return parsed.success ? parsed.data.targets.map((target) => target ?? 'here') : []
+  if (!parsed.success) {
+    // A refusal names why nothing fits; the next try asks again.
+    console.warn('[orchestration] no host to resume a lost worker on', event.dispatchId, answer)
+    return []
+  }
+  return parsed.data.targets.map((target) => target ?? 'here')
 }
 
 export function serverLeaseStates(runtime: LeaseHost): Map<string, string> {
