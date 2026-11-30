@@ -1,31 +1,22 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../../../shared/schema/lazy-zod-schema'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import type {
+  FederationDispatchLease,
+  FederationLeaseResolution,
+  FederationServerLease
+} from '../../../../../../../shared/orchestration/federation/federation-lease-contract'
+import type { FederationLeaseMonitor } from '../../../../../orchestration/federation/lease/federation-lease-monitor'
 
-// The liveness side's lease monitor (`getFederationLeases`), used only where the runtime has it, so
-// moves and resumes work on builds without lease monitoring. Mirrors its contract; replaced by the
-// contract's own types where both branches meet.
+// The liveness side's lease monitor (`getFederationLeases`), typed by its own contract.
 
-export type LeaseResolution =
-  | { kind: 'moving'; operationId: string; at: string }
-  | { kind: 'replaced'; replacementDispatchId: string; at: string }
-  | { kind: 'resumed'; at: string }
-  | { kind: 'abandoned'; at: string }
-
-export type LeasedServer = { environmentId: string; state: string }
-export type DispatchLease = { state: string; resolution: unknown }
-
-export type FederationLeases = {
-  /** Compare-and-set; a `moving` lease is settled only with the operation id that took it. */
-  resolve: (
-    dispatchId: string,
-    resolution: LeaseResolution,
-    options?: { movingOperationId?: string }
-  ) => boolean
-  subscribe: (listener: (event: unknown) => void, options?: { replayLost?: boolean }) => () => void
-  getDispatchLease: (dispatchId: string) => DispatchLease | null | undefined
-  list: () => { servers: readonly LeasedServer[] }
-}
+export type LeaseResolution = FederationLeaseResolution
+export type LeasedServer = FederationServerLease
+export type DispatchLease = FederationDispatchLease
+export type FederationLeases = Pick<
+  FederationLeaseMonitor,
+  'resolve' | 'subscribe' | 'getDispatchLease' | 'list'
+>
 
 /** The runtime as move and resume see it: the lease monitor when this build has one. */
 export type LeaseHost = Pick<OrcaRuntimeService, 'getOrchestrationDb'> & {

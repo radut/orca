@@ -3,6 +3,7 @@ import {
   installDesktopWorkspaceVmWaker,
   configureDesktopCloudServices
 } from '../../runtime/construction/desktop-workspace-services'
+import { wireFleetPieces } from './fleet-integration-wiring'
 import { setBeforeRuntimeEnvironmentRemoval } from '../../ipc/runtime-environments/catalog/runtime-environment-removal-hooks'
 import { wireRecipeWorkspaceRemoval } from '../../ephemeral-vm/recipe-workspace-removal-wiring'
 import { wireGitHubIssueLinkTitleFill } from '../../github/workspace-links/github-issue-link-title-wiring'
@@ -186,6 +187,7 @@ export function initializeMainProcessRuntime(
       await import('../../runtime/orchestration/federation/paired-server-asks/paired-server-ask-removal')
     return settlePairedServerAsksOnRemoval(runtime, environmentId)
   })
+  wireFleetPieces(runtime)
   // Off unless ORCA_MODEL_RELAY_LISTEN names where workers' model traffic comes in.
   void import('../../model-relay/model-relay-runtime')
     .then(({ startModelRelayFromEnvironment }) => startModelRelayFromEnvironment(runtime))
