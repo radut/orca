@@ -23,3 +23,12 @@ export type WorkerReviewPolicyValue = z.infer<typeof WorkerReviewPolicy>
 export type WorkerReviewChoice = {
   reviewers: readonly { id: string; agent: 'claude' | 'codex' | null }[]
 }
+
+/** `orchestration.workerReviewPolicySet`: the coordinating peer changes a running worker's review
+ *  policy here (new reviewers and grants), or ends it with null (opt-out). */
+export const WorkerReviewPolicySetParams = lazyZodSchema(() =>
+  z.object({
+    dispatchId: z.string().min(1).max(200),
+    review: WorkerReviewPolicy.nullable()
+  })
+)

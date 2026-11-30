@@ -192,6 +192,11 @@ export class ModelRelayLaunchTokens {
     return bound
   }
 
+  /** The repositories a live launch of this grant may use; null when it has none or is gone. */
+  gitScopeOfGrant(grantId: string): ModelRelayGitScope | null {
+    return [...this.launches.values()].find((launch) => launch.grantId === grantId)?.git ?? null
+  }
+
   /** Whether any live launch still stands for this grant (its mirror namespace is kept). */
   hasGrant(grantId: string): boolean {
     return [...this.launches.values()].some((launch) => launch.grantId === grantId)
