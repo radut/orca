@@ -13,7 +13,10 @@ import type {
   OrchestrationLegacyCompatibility
 } from './compatibility/orchestration-legacy-compatibility'
 
-type RemoteOwnedRouteResult = { handled: false } | { handled: true; result: unknown }
+/** Not handled: the call runs here, with `params` when placement rewrote its `--on`. */
+type RemoteOwnedRouteResult =
+  | { handled: false; params?: Record<string, unknown>; release?: () => void }
+  | { handled: true; result: unknown }
 
 /** Lazy-loads orchestration compatibility, remote-owned forwarding, and durable mutation tracking on first use. */
 export class OrchestrationDispatchRouting {

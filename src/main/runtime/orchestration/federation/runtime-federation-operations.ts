@@ -3,6 +3,7 @@ import type {
   OrchestrationWorkerServer
 } from './environment-transport'
 import type { RuntimeOrchestrationEnvelope } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { WorkerTargetPick, WorkerTargetRequest } from '../hosts/host-target-pick'
 import { OrcaRuntimeWithHasExactPersistedTerminalSurfaceIdentity } from '../../workspaces/persisted-surfaces/has-exact-persisted-terminal-surface-identity'
 
 export abstract class RuntimeFederationOperations extends OrcaRuntimeWithHasExactPersistedTerminalSurfaceIdentity {
@@ -13,6 +14,12 @@ export abstract class RuntimeFederationOperations extends OrcaRuntimeWithHasExac
   /** Every server paired to this host; none in a runtime that can't dial servers. */
   listOrchestrationWorkerServers(): Promise<readonly { environmentId: string; name: string }[]> {
     return this.orchestrationFederation.listWorkerServers()
+  }
+
+  /** Where a worker may be (re)started, best first, by the host registry's placement filters. */
+  async pickWorkerTarget(request: WorkerTargetRequest): Promise<WorkerTargetPick> {
+    const { pickWorkerTarget } = await import('../hosts/host-target-pick')
+    return pickWorkerTarget(this, request)
   }
 
   callOrchestrationWorkerServer(

@@ -1,0 +1,66 @@
+import type { HostFacts } from '../../../../shared/orchestration/hosts/host-registry-contract'
+
+export type HostFactsRuntime = {
+  callOrchestrationWorkerServer(
+    selector: string,
+    method: string,
+    params: unknown,
+    timeoutMs?: number
+  ): Promise<unknown>
+}
+
+// A host that cannot answer this fast is no place for new work right now.
+const FACTS_TIMEOUT_MS = 5_000
+/** Facts older than this are asked again before a placement reads them. */
+export const HOST_FACTS_MAX_AGE_MS = 10 * 60_000
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function stringOrNull(value: unknown): string | null {
+  return typeof value === 'string' && value.length > 0 ? value : null
+}
+
+async function readAgents(runtime: HostFactsRuntime, environmentId: string) {
+  try {
+    const agents = await runtime.callOrchestrationWorkerServer(
+      environmentId,
+      'preflight.detectAgents',
+      {},
+      FACTS_TIMEOUT_MS
+    )
+    return Array.isArray(agents) ? agents.filter((a): a is string => typeof a === 'string') : null
+  } catch {
+    // An older host or one that cannot detect: unknown, never "none installed".
+    return null
+  }
+}
+
+/** Asks a paired host about itself; throws when it does not answer. */
+export async function probeHostFacts(
+  runtime: HostFactsRuntime,
+  environmentId: string,
+  now: () => Date = () => new Date()
+): Promise<HostFacts> {
+  const status = await runtime.callOrchestrationWorkerServer(
+    environmentId,
+    'status.get',
+    undefined,
+    FACTS_TIMEOUT_MS
+  )
+  const record = isRecord(status) ? status : {}
+  const descriptor = isRecord(record.hostDescriptor) ? record.hostDescriptor : {}
+  return {
+    os: stringOrNull(record.hostPlatform),
+    appVersion: stringOrNull(record.appVersion),
+    machineName: stringOrNull(record.machineName),
+    installationId: stringOrNull(descriptor.installationId),
+    agents: await readAgents(runtime, environmentId),
+    observedAt: now().toISOString()
+  }
+}
+
+export function hostFactsAreFresh(facts: HostFacts | null, nowMs: number): boolean {
+  return !!facts && nowMs - Date.parse(facts.observedAt) < HOST_FACTS_MAX_AGE_MS
+}

@@ -1,0 +1,194 @@
+import { randomUUID } from 'node:crypto'
+import {
+  deletePoolMember,
+  getPoolMember,
+  insertPoolMember,
+  listPoolMembers,
+  moveMember,
+  type StoredPoolMember
+} from '../../db/hosts/host-pool-store'
+import { writeHostSettings } from '../../db/hosts/host-registry-store'
+import type { HostPool } from '../../../../../shared/orchestration/hosts/host-pool-contract'
+import {
+  hostPoolRecipes,
+  PoolCapacityError,
+  type HostPoolRecipePort,
+  type PoolRuntime
+} from './host-pool-recipe-port'
+import { ensureHostLeases } from '../host-liveness-hooks'
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+function recipes(): HostPoolRecipePort {
+  const port = hostPoolRecipes()
+  if (!port) {
+    throw new Error(
+      'This Orca cannot run pool recipes (no desktop or headless host installed them).'
+    )
+  }
+  return port
+}
+
+/** A new member joins the registry as the pool says: its labels plus pool=<name>, no trust. */
+async function registerMember(runtime: PoolRuntime, pool: HostPool, environmentId: string) {
+  const server = await runtime.resolveOrchestrationWorkerServer(environmentId)
+  writeHostSettings(
+    runtime.getOrchestrationDb(),
+    environmentId,
+    {
+      hostClass: 'ephemeral',
+      accepts: pool.accepts,
+      trust: pool.trust,
+      labels: { ...pool.labels, pool: pool.name },
+      maxWorkers: pool.memberMaxWorkers
+    },
+    server.peerFingerprint
+  )
+}
+
+/** Runs create for a member row in `creating` (again after a restart: create is keyed by the
+ *  instance ID, so the recipe returns the same server). */
+export async function finishCreate(
+  runtime: PoolRuntime,
+  pool: HostPool,
+  member: StoredPoolMember
+): Promise<string> {
+  const db = runtime.getOrchestrationDb()
+  try {
+    const made = await recipes().create(pool, member.instanceId)
+    if (!moveMember(db, member.instanceId, ['creating'], 'ready', made)) {
+      // Removed while it was being made: nothing may use it, so it goes again at once.
+      await recipes()
+        .destroy(pool, member.instanceId, made.environmentId, made.recipeResult)
+        .catch((error) =>
+          console.warn('[orchestration] Orphaned pool member cleanup failed:', error)
+        )
+      throw new Error(
+        `Pool ${pool.name}: member ${member.instanceId} was removed while it was made.`
+      )
+    }
+    await registerMember(runtime, pool, made.environmentId)
+    ensureHostLeases(runtime)
+    return made.environmentId
+  } catch (error) {
+    if (error instanceof PoolCapacityError || recipes().isCapacityError(error)) {
+      // Nothing was made: the place stays free for the next try.
+      deletePoolMember(db, member.instanceId)
+    } else {
+      moveMember(db, member.instanceId, ['creating'], 'failed', { error: errorText(error) })
+    }
+    throw error
+  }
+}
+
+export async function createMember(runtime: PoolRuntime, pool: HostPool): Promise<string> {
+  const db = runtime.getOrchestrationDb()
+  const instanceId = `${pool.name}-${randomUUID().replaceAll('-', '').slice(0, 8)}`
+  insertPoolMember(db, pool.name, instanceId)
+  return finishCreate(runtime, pool, getPoolMember(db, instanceId)!)
+}
+
+const resuming = new Map<string, Promise<string | null>>()
+
+/** The resume of this member already under way here, to wait on instead of starting another. */
+export function resumeInFlight(instanceId: string): Promise<string | null> | undefined {
+  return resuming.get(instanceId)
+}
+
+/** Resumes a suspended member; null when another step took it first. */
+export function resumeMember(
+  runtime: PoolRuntime,
+  pool: HostPool,
+  member: StoredPoolMember,
+  alreadyResuming = false
+): Promise<string | null> {
+  const running = resuming.get(member.instanceId)
+  if (running) {
+    return running
+  }
+  const step = runResume(runtime, pool, member, alreadyResuming).finally(() =>
+    resuming.delete(member.instanceId)
+  )
+  resuming.set(member.instanceId, step)
+  return step
+}
+
+async function runResume(
+  runtime: PoolRuntime,
+  pool: HostPool,
+  member: StoredPoolMember,
+  alreadyResuming = false
+): Promise<string | null> {
+  const db = runtime.getOrchestrationDb()
+  if (!member.environmentId) {
+    return null
+  }
+  if (!alreadyResuming && !moveMember(db, member.instanceId, ['suspended'], 'resuming')) {
+    return null
+  }
+  try {
+    const recipeResult = await recipes().resume(
+      pool,
+      member.instanceId,
+      member.environmentId,
+      member.recipeResult
+    )
+    moveMember(db, member.instanceId, ['resuming'], 'ready', { recipeResult })
+    ensureHostLeases(runtime)
+    return member.environmentId
+  } catch (error) {
+    const capacity = recipes().isCapacityError(error)
+    moveMember(db, member.instanceId, ['resuming'], capacity ? 'suspended' : 'failed', {
+      error: errorText(error)
+    })
+    throw error
+  }
+}
+
+export async function suspendMember(
+  runtime: PoolRuntime,
+  pool: HostPool,
+  member: StoredPoolMember,
+  alreadySuspending = false
+): Promise<void> {
+  const db = runtime.getOrchestrationDb()
+  if (!alreadySuspending && !moveMember(db, member.instanceId, ['ready'], 'suspending')) {
+    return
+  }
+  try {
+    await recipes().suspend(pool, member.instanceId, member.recipeResult)
+    moveMember(db, member.instanceId, ['suspending'], 'suspended')
+  } catch (error) {
+    // Still running: it stays a member with room, and the next idle pass tries again.
+    moveMember(db, member.instanceId, ['suspending'], 'ready', { error: errorText(error) })
+  }
+}
+
+export async function destroyMember(
+  runtime: PoolRuntime,
+  pool: HostPool,
+  member: StoredPoolMember
+): Promise<void> {
+  const db = runtime.getOrchestrationDb()
+  if (!moveMember(db, member.instanceId, [member.state], 'destroying')) {
+    throw new Error(
+      `Pool ${pool.name}: member ${member.instanceId} changed state while it was being removed; try again.`
+    )
+  }
+  try {
+    await recipes().destroy(pool, member.instanceId, member.environmentId, member.recipeResult)
+    deletePoolMember(db, member.instanceId)
+  } catch (error) {
+    moveMember(db, member.instanceId, ['destroying'], 'failed', { error: errorText(error) })
+    throw error
+  }
+}
+
+/** Members a pool counts against its maximum: every one that is not failed. */
+export function activeMembers(runtime: PoolRuntime, pool: HostPool): StoredPoolMember[] {
+  return listPoolMembers(runtime.getOrchestrationDb(), pool.name).filter(
+    (member) => member.state !== 'failed'
+  )
+}
