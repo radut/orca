@@ -58,7 +58,12 @@ export const WORKER_LOGIN_METHODS = [
     name: 'accounts.identities',
     permission: 'workspace',
     params: WorkerLoginListParams,
-    handler: async (_params, { runtime }) =>
-      hostAccountIdentities(await runtime.getAccountsSnapshot())
+    handler: async (_params, { runtime, clientKind }) => {
+      // Only a paired Orca (a coordinator placing work) or this host's own CLI; never a phone.
+      if (clientKind !== undefined && clientKind !== 'runtime') {
+        throw new Error('Only a coordinator paired with this host reads who its agents run as.')
+      }
+      return hostAccountIdentities(await runtime.getAccountsSnapshot())
+    }
   })
 ]
