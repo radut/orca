@@ -185,7 +185,7 @@ orca orchestration pool-set --pool k8s --repo /path/to/the/repo/with/orca.yaml -
   --max-members 3 --member-workers 1 --idle-suspend-min 15
 ```
 
-Each server the recipe makes joins the host registry (`orca orchestration host-list`) as `class=ephemeral` with the label `pool=k8s` and the pool's trust (`--trust`, none by default). Declaring and removing a pool is your own act, outside an agent session: the recipe is read and pinned when you run `pool-set`, and an edited recipe does not run until you run it again. Start work on the pool with a selector:
+Each server the recipe makes joins the host registry (`orca orchestration host-list`) as `class=ephemeral` with the label `pool=k8s` and the pool's trust (`--trust`, none by default). Declaring and removing a pool is your own act, outside an agent session: the recipe is read and pinned when you run `pool-set` (its `orca.yaml` entry and the scripts its commands name directly in the checkout; files those scripts read are not covered), and an edited recipe does not run until you run it again. A changed recipe resets the pool's trust to none unless a person sets it in the app. Start work on the pool with a selector:
 
 ```bash
 orca orchestration worker-start --on pool=k8s --spec "run the e2e suite" --agent claude

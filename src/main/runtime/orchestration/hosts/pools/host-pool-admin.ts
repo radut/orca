@@ -60,7 +60,12 @@ export async function setHostPool(
       `A new pool needs --repo (the checkout whose orca.yaml declares the recipe) and --recipe.`
     )
   }
-  const trust = params.trust ?? current?.trust ?? 'none'
+  const sourceChanged =
+    !!current && (current.repoPath !== repoPath || current.recipeId !== recipeId)
+  // Trust was given to what the pool ran then; another repo or recipe starts from none again
+  // unless a person gives it.
+  const kept = sourceChanged && !isPersonCaller(ctx) ? 'none' : current?.trust
+  const trust = params.trust ?? kept ?? 'none'
   if (trust !== 'none' && trust !== current?.trust && !isPersonCaller(ctx)) {
     throw new OrchestrationError(
       'forbidden',
@@ -72,13 +77,18 @@ export async function setHostPool(
   if (!port) {
     throw new OrchestrationError('unsupported', 'This Orca cannot run pool recipes.')
   }
+  const recipeFingerprint = await port.recipeFingerprint({ name: params.pool, repoPath, recipeId })
+  const effectiveTrust =
+    current && current.recipeFingerprint !== recipeFingerprint && !isPersonCaller(ctx)
+      ? 'none'
+      : trust
   const pool: HostPool = {
     name: params.pool,
     repoPath,
     recipeId,
     // The recipe is read now and pinned: what runs later is what you declared.
-    recipeFingerprint: await port.recipeFingerprint({ name: params.pool, repoPath, recipeId }),
-    trust,
+    recipeFingerprint,
+    trust: effectiveTrust,
     maxMembers: params.maxMembers ?? current?.maxMembers ?? 2,
     memberMaxWorkers: params.memberMaxWorkers ?? current?.memberMaxWorkers ?? 1,
     idleSuspendSeconds: params.idleSuspendSeconds ?? current?.idleSuspendSeconds ?? 900,

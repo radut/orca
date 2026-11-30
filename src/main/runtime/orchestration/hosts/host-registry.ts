@@ -112,7 +112,8 @@ export async function listRegisteredHosts(
         asked.set(server.environmentId, { probeError: `pool member is ${member}`, logins: null })
         return
       }
-      if (lease !== null && lease !== 'live') {
+      // A host asked by name (a pool member just woken) is asked whatever its lease still says.
+      if (lease !== null && lease !== 'live' && options.only === undefined) {
         return
       }
       const stale = !hostFactsAreFresh(

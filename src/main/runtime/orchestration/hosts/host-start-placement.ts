@@ -22,6 +22,7 @@ import {
   type PlacementRequest
 } from '../../../../shared/orchestration/hosts/host-placement'
 import { growPool, selectorPool } from './pools/host-pool-growth'
+import { hostFactsAreFresh } from './host-facts'
 import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { listRegisteredHosts } from './host-registry'
 import { readLocalLogins } from './host-logins'
@@ -121,9 +122,14 @@ async function grownHostFits(
   if (!host) {
     return 'it is not paired here'
   }
-  // It answered just now; a lease not yet back from the pool's own "away" is not a refusal.
+  // Asked just now (its probe would have failed otherwise): a lease not yet back from the pool's own
+  // "away" is not a refusal; any other lease state is.
+  const answered = host.probeError === null && hostFactsAreFresh(host.facts, Date.now())
   const leaseState =
-    host.leaseState === null || host.leaseState === 'away' ? 'live' : host.leaseState
+    answered && (host.leaseState === null || host.leaseState === 'away') ? 'live' : host.leaseState
+  if (!answered) {
+    return 'it did not answer after it was started'
+  }
   const verdict = placeOnHosts([{ ...host, leaseState }], request)
   if (!verdict.ok) {
     return verdict.reason
