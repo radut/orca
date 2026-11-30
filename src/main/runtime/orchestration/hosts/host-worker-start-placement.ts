@@ -79,7 +79,7 @@ function newChildWorkspace(values: Values, ctx: RpcContext): string | null {
     : null
 }
 
-type NamedPlacement = {
+export type NamedPlacement = {
   environmentId: string
   name: string
   weight: WorkWeight
@@ -95,7 +95,7 @@ type NamedPlacement = {
  * as selector placements and held until the start settled. Its lease is not judged here (named
  * starts keep going the way they always did); only room is.
  */
-async function placeOnNamedHost(
+export async function placeOnNamedHost(
   runtime: OrcaRuntimeService,
   target: NamedPlacement
 ): Promise<{ release: () => void; explanation: PlacementExplanation }> {

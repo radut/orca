@@ -15,9 +15,9 @@ import {
   type HostSelector
 } from '../../../../shared/orchestration/hosts/host-selector'
 import { placeBySelector } from './host-start-placement'
+import { placeOnNamedHost } from './host-worker-start-placement'
 import { workNeeds } from '../../../../shared/orchestration/hosts/host-resources-contract'
 import { checkStartTarget } from './host-start-target'
-import { NO_HOLD } from './host-placement-holds'
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
 import type { JobTarget } from './host-job-terminal'
 import { jobShellCommand, jobTerminalCalls } from './host-job-terminal'
@@ -105,12 +105,26 @@ async function placeJob(
   } catch (error) {
     throw error instanceof HostSelectorError ? invalid(`--on ${on}: ${error.message}`) : error
   }
+  // A job named to one host still needs room there (its cap, worker budget, RAM, disk), held
+  // until the job is recorded, as a named worker start does.
+  const named = (environmentId: string, name: string) =>
+    placeOnNamedHost(runtime, {
+      environmentId,
+      name,
+      weight,
+      needs: workNeeds({ weight }),
+      key: wait.key,
+      waitMs: wait.queueMs,
+      projectKeys: []
+    })
   if (selector.kind === 'host' && selector.name === COORDINATOR_HOST_ID) {
-    return { ...LOCAL_TARGET, name: COORDINATOR_HOST_ID, release: NO_HOLD }
+    const { release } = await named(COORDINATOR_HOST_ID, COORDINATOR_HOST_ID)
+    return { ...LOCAL_TARGET, name: COORDINATOR_HOST_ID, release }
   }
   if (selector.kind === 'host') {
     const server = await checkStartTarget(runtime, selector.name, {})
-    return { ...serverTarget(server), name: server.name, release: NO_HOLD }
+    const { release } = await named(server.environmentId, server.name)
+    return { ...serverTarget(server), name: server.name, release }
   }
   const { pin, release } = await placeBySelector(runtime, {
     selector,
