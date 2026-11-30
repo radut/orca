@@ -77,10 +77,14 @@ function createTerminalWorkerRestartResume(
     getDb: () => runtime.getExistingOrchestrationDb(),
     closeTerminal: (handle) => runtime.closeTerminal(handle),
     setTimer: unrefTimer,
-    reopen: async (worktreeId, session, mutationId) => {
+    reopen: async (worktreeId, session, mutationId, dispatchId) => {
       const { reopenWorkerTerminal } =
         await import('../rpc/methods/orchestration/worker/follow-up/worker-follow-up-placement')
-      return reopenWorkerTerminal(runtime, worktreeId, session, mutationId)
+      const { withDispatchAccount } =
+        await import('../orchestration/worker-accounts/worker-account-dispatch-env')
+      const db = runtime.getExistingOrchestrationDb()
+      const resumed = await withDispatchAccount(db, dispatchId, session)
+      return reopenWorkerTerminal(runtime, worktreeId, resumed, mutationId)
     },
     terminalAuthority: (handle) => {
       const authority = runtime.getOrchestrationDispatchAuthority(handle)
