@@ -1,10 +1,8 @@
-/** Who an agent CLI on a host is signed in as: identity only, never a credential. */
+/** Who an agent CLI on a host is signed in as, as a comparable key: no email, id or credential. */
 export type HostAccountIdentity = {
   agent: 'claude' | 'codex'
-  /** The sign-in email, lowercased; the key two hosts are compared on. */
-  email: string
-  /** The provider's own account or organization id, when known. */
-  providerAccountId: string | null
+  /** sha256 of agent and lowercased sign-in email: equal on two hosts exactly when the login is. */
+  key: string
   /** Orca's saved account, or the CLI's own sign-in outside Orca (`system`). */
   source: 'managed' | 'system'
   /** New launches on that host use it. */
@@ -18,7 +16,6 @@ export function sharedAccountIdentities(
   here: readonly HostAccountIdentity[],
   there: readonly HostAccountIdentity[]
 ): HostAccountIdentity[] {
-  const key = (identity: HostAccountIdentity): string => `${identity.agent}\n${identity.email}`
-  const local = new Set(here.map(key))
-  return there.filter((identity) => local.has(key(identity)))
+  const local = new Set(here.map((identity) => identity.key))
+  return there.filter((identity) => local.has(identity.key))
 }
