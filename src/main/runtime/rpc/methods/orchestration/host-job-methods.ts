@@ -44,6 +44,7 @@ export const ORCHESTRATION_HOST_JOB_METHODS = [
             pairingRevision: _pairingRevision,
             hostIncarnation: _hostIncarnation,
             notifyTo: _notifyTo,
+            createSent: _createSent,
             ...job
           }) => job
         )

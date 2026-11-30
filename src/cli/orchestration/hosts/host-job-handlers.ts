@@ -31,7 +31,7 @@ function settled(show: HostJobShow): boolean {
 function exitWith(show: HostJobShow): void {
   if (show.job.state === 'exited' && show.job.exitCode !== null && show.job.exitCode !== 0) {
     process.exitCode = show.job.exitCode
-  } else if (show.job.state === 'failed' || show.job.state === 'lost') {
+  } else if (show.job.state !== 'exited') {
     process.exitCode = 1
   }
 }

@@ -1,5 +1,7 @@
-/** A command run in a terminal on a placed host: builds, tests and checks that need no agent. */
-export type HostJobState = 'starting' | 'running' | 'exited' | 'failed' | 'lost'
+/** A command run in a terminal on a placed host: builds, tests and checks that need no agent.
+ *  uncertain: its start was sent but never confirmed, so it may or may not have run; it is never
+ *  started again on its own. */
+export type HostJobState = 'starting' | 'running' | 'exited' | 'failed' | 'lost' | 'uncertain'
 
 export type HostJob = {
   jobId: string

@@ -67,7 +67,7 @@ export function settleHostJob(
 }
 
 /** The job's host is gone for it: lost or left, or restarted under another incarnation. */
-function hostGoneReason(runtime: OrcaRuntimeService, job: StoredHostJob): string | null {
+export function hostGoneReason(runtime: OrcaRuntimeService, job: StoredHostJob): string | null {
   const lease = readHostLeases(runtime).get(job.environmentId)
   if (!lease) {
     return null
@@ -95,6 +95,16 @@ export async function checkHostJob(
   if (gone) {
     settleHostJob(runtime, job.jobId, { state: 'lost', error: gone })
     return 'settled'
+  }
+  if (job.hostIncarnation === null) {
+    // The first incarnation liveness saw after the create is the one the terminal lives in.
+    const incarnation = readHostLeases(runtime).get(job.environmentId)?.hostIncarnation
+    if (incarnation) {
+      updateHostJob(runtime.getOrchestrationDb(), job.jobId, {
+        state: 'running',
+        hostIncarnation: incarnation
+      })
+    }
   }
   try {
     const exit = await jobTerminalCalls(runtime, job).waitExit(job.terminal, Math.max(1, waitMs))

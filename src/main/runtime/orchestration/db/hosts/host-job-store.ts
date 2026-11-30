@@ -22,7 +22,9 @@ CREATE TABLE IF NOT EXISTS host_jobs (
   command           TEXT NOT NULL,
   terminal          TEXT,
   state             TEXT NOT NULL
-    CHECK(state IN ('starting', 'running', 'exited', 'failed', 'lost')),
+    CHECK(state IN ('starting', 'running', 'exited', 'failed', 'lost', 'uncertain')),
+  -- Set just before the create is sent; a starting job with it set may already run there.
+  create_sent       INTEGER NOT NULL DEFAULT 0,
   exit_code         INTEGER,
   error             TEXT,
   created_at        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
@@ -32,7 +34,14 @@ CREATE INDEX IF NOT EXISTS idx_host_jobs_active ON host_jobs(environment_id)
   WHERE state IN ('starting', 'running');
 `
 
-const STATES: readonly HostJobState[] = ['starting', 'running', 'exited', 'failed', 'lost']
+const STATES: readonly HostJobState[] = [
+  'starting',
+  'running',
+  'exited',
+  'failed',
+  'lost',
+  'uncertain'
+]
 
 function text(row: Record<string, unknown>, key: string): string | null {
   const value = row[key]
@@ -40,6 +49,7 @@ function text(row: Record<string, unknown>, key: string): string | null {
 }
 
 export type StoredHostJob = HostJob & {
+  createSent: boolean
   peerFingerprint: string | null
   pairingRevision: number | null
   hostIncarnation: string | null
@@ -57,6 +67,7 @@ function fromRow(row: Record<string, unknown> | undefined): StoredHostJob | null
     peerFingerprint: text(row, 'peer_fingerprint'),
     pairingRevision: typeof row.pairing_revision === 'number' ? row.pairing_revision : null,
     hostIncarnation: text(row, 'host_incarnation'),
+    createSent: row.create_sent === 1,
     notifyTo: text(row, 'notify_to'),
     hostName: text(row, 'host_name') ?? '',
     worktree: text(row, 'worktree') ?? '',
@@ -94,7 +105,14 @@ export function claimHostJob(
   requestKey: string,
   job: Omit<
     StoredHostJob,
-    'state' | 'terminal' | 'exitCode' | 'error' | 'createdAt' | 'endedAt' | 'hostIncarnation'
+    | 'state'
+    | 'terminal'
+    | 'exitCode'
+    | 'error'
+    | 'createdAt'
+    | 'endedAt'
+    | 'hostIncarnation'
+    | 'createSent'
   >
 ): { job: StoredHostJob; created: boolean } {
   // Synchronous statements with no await between them: nothing else writes in between.
@@ -169,4 +187,11 @@ export function noteHostJobError(db: OrchestrationDb, jobId: string, error: stri
   db.db
     .prepare(`UPDATE host_jobs SET error = ? WHERE job_id = ? AND state IN ('starting', 'running')`)
     .run(error, jobId)
+}
+
+/** Records that the create is about to be sent (true) or provably was not (false). */
+export function markHostJobCreateSent(db: OrchestrationDb, jobId: string, sent: boolean): void {
+  db.db
+    .prepare(`UPDATE host_jobs SET create_sent = ? WHERE job_id = ? AND state = 'starting'`)
+    .run(sent ? 1 : 0, jobId)
 }
