@@ -1,22 +1,29 @@
 import type { OrchestrationDb } from '../orchestration-db'
 
-/** Work a remote home owns that this host froze after it woke, until that home says go or superseded.
- *  Kept on disk: an Orca restart must not leave a frozen agent with nobody to release it. Created with
- *  the tables on open, so no version step is needed. */
+/** Work a remote home owns that this host froze after it woke. verdict: null until the home answers;
+ *  'go' while its resume is delivered; 'superseded' until the work settles (never released before its
+ *  stop is confirmed). Kept on disk: an Orca restart must not leave a frozen agent with nobody to release
+ *  it. Created with the tables on open, so no version step is needed. */
 export const WAKE_HOLD_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS wake_holds (
   dispatch_id      TEXT PRIMARY KEY,
   terminal_handle  TEXT NOT NULL,
   woke_at          TEXT NOT NULL,
-  last_generation  INTEGER
+  last_generation  INTEGER,
+  verdict          TEXT CHECK(verdict IN ('go', 'superseded')),
+  resume_sends     INTEGER NOT NULL DEFAULT 0
 );
 `
+
+export type WakeHoldVerdict = 'go' | 'superseded'
 
 export type WakeHold = {
   dispatchId: string
   terminalHandle: string
   wokeAt: string
   lastGeneration: number | null
+  verdict: WakeHoldVerdict | null
+  resumeSends: number
 }
 
 type WakeHoldRow = {
@@ -24,13 +31,18 @@ type WakeHoldRow = {
   terminal_handle: string
   woke_at: string
   last_generation: number | null
+  verdict: string | null
+  resume_sends: number
 }
 
 const toHold = (row: WakeHoldRow): WakeHold => ({
   dispatchId: row.dispatch_id,
   terminalHandle: row.terminal_handle,
   wokeAt: row.woke_at,
-  lastGeneration: row.last_generation
+  lastGeneration: row.last_generation,
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the CHECK constraint bounds verdict.
+  verdict: row.verdict as WakeHoldVerdict | null,
+  resumeSends: Number(row.resume_sends)
 })
 
 /** Running work of Runs a remote home coordinates here, with the terminal its agent runs in. */
@@ -63,34 +75,48 @@ export function readWakeHold(db: OrchestrationDb, dispatchId: string): WakeHold 
   return row ? toHold(row) : null
 }
 
-/** A second wake while held keeps the first: the work has been frozen since then. */
-export function addWakeHold(db: OrchestrationDb, hold: Omit<WakeHold, 'lastGeneration'>): void {
+/** A new wake turns a hold being released (go) into a fresh one; an unanswered or superseded one stays. */
+export function addWakeHold(
+  db: OrchestrationDb,
+  hold: Pick<WakeHold, 'dispatchId' | 'terminalHandle' | 'wokeAt'>
+): void {
   db.db
     .prepare(
-      `INSERT OR IGNORE INTO wake_holds (dispatch_id, terminal_handle, woke_at) VALUES (?, ?, ?)`
+      `INSERT INTO wake_holds (dispatch_id, terminal_handle, woke_at) VALUES (?, ?, ?)
+       ON CONFLICT(dispatch_id) DO UPDATE SET
+         woke_at = excluded.woke_at, verdict = NULL, resume_sends = 0
+       WHERE wake_holds.verdict = 'go'`
     )
     .run(hold.dispatchId, hold.terminalHandle, hold.wokeAt)
 }
 
-/** Records an answer's generation once its effect is done; an equal one may repeat a failed attempt. */
-export function noteWakeAnswerGeneration(
+/** Records the home's verdict with its generation; true when it now stands. Superseded never turns go. */
+export function recordWakeVerdict(
   db: OrchestrationDb,
   dispatchId: string,
+  verdict: WakeHoldVerdict,
   generation: number
-): void {
-  db.db
+): boolean {
+  const result = db.db
     .prepare(
-      `UPDATE wake_holds SET last_generation = ?
-        WHERE dispatch_id = ? AND (last_generation IS NULL OR last_generation < ?)`
+      `UPDATE wake_holds SET verdict = ?, last_generation = MAX(COALESCE(last_generation, ?), ?)
+        WHERE dispatch_id = ? AND (verdict IS NULL OR verdict = ?)`
     )
-    .run(generation, dispatchId, generation)
+    .run(verdict, generation, generation, dispatchId, verdict)
+  return result.changes === 1
+}
+
+export function countWakeResumeSend(db: OrchestrationDb, dispatchId: string): void {
+  db.db
+    .prepare('UPDATE wake_holds SET resume_sends = resume_sends + 1 WHERE dispatch_id = ?')
+    .run(dispatchId)
 }
 
 export function removeWakeHold(db: OrchestrationDb, dispatchId: string): void {
   db.db.prepare('DELETE FROM wake_holds WHERE dispatch_id = ?').run(dispatchId)
 }
 
-/** Holds whose work settled: nothing is left to release. */
+/** Holds whose work settled: nothing is left to release or keep frozen. */
 export function pruneSettledWakeHolds(db: OrchestrationDb): void {
   db.db.exec(
     `DELETE FROM wake_holds WHERE dispatch_id NOT IN (
@@ -98,7 +124,7 @@ export function pruneSettledWakeHolds(db: OrchestrationDb): void {
   )
 }
 
-/** Holds of work in Runs the given home coordinates here: one home never sees another's. */
+/** Unanswered holds of work in Runs the given home coordinates here: one home never sees another's. */
 export function listWakeHoldsForHome(db: OrchestrationDb, homeFingerprint: string): WakeHold[] {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: wh.* over this table returns its row shape.
   const rows = db.db
@@ -106,7 +132,7 @@ export function listWakeHoldsForHome(db: OrchestrationDb, homeFingerprint: strin
       `SELECT wh.* FROM wake_holds wh
          INNER JOIN dispatch_contexts dc ON dc.id = wh.dispatch_id
          INNER JOIN peer_runs pr ON pr.run_id = dc.run_id
-        WHERE pr.peer_fingerprint = ?
+        WHERE pr.peer_fingerprint = ? AND wh.verdict IS NULL
         ORDER BY wh.rowid`
     )
     .all(homeFingerprint) as WakeHoldRow[]

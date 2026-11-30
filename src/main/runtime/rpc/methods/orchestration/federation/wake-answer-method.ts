@@ -26,13 +26,19 @@ export const ORCHESTRATION_WAKE_ANSWER_METHODS = [
         params.verdict,
         params.wokeAt
       )
-      if (result.status === 'kept_frozen') {
-        // Stopped here, not left for a stop that may never come; a later stop from the home is a no-op.
-        await stopWorkerAndHelpers(runtime, params.dispatch, orchestrationMutation)
-        await freeze.release(params.dispatch)
-        return { status: 'stopped' as const }
+      if (result.status !== 'kept_frozen') {
+        return result
       }
-      return result
+      // Stopped here, not left for a stop that may never come; a later stop from the home is a no-op.
+      const stop = await stopWorkerAndHelpers(runtime, params.dispatch, orchestrationMutation)
+      const confirmed =
+        stop.state === 'stopped' && stop.processAction !== 'unknown' && !stop.helperStopError
+      if (!confirmed) {
+        // Still frozen and still held: the same answer retries the stop.
+        return { status: 'stop_unconfirmed' as const, stop }
+      }
+      await freeze.releaseStopped(params.dispatch)
+      return { status: 'stopped' as const }
     }
   })
 ]

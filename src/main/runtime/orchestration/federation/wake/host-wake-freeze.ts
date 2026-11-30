@@ -2,11 +2,12 @@ import { performance } from 'node:perf_hooks'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import {
   addWakeHold,
+  countWakeResumeSend,
   listFreezableDispatches,
   listWakeHolds,
-  noteWakeAnswerGeneration,
   pruneSettledWakeHolds,
   readWakeHold,
+  recordWakeVerdict,
   removeWakeHold,
   type WakeHold
 } from '../../db/federation/wake-hold-store'
@@ -14,6 +15,9 @@ import {
 /** How often the clocks are compared, and the gap between them that means this host was asleep. */
 const WAKE_CHECK_MS = 5_000
 const WAKE_GAP_MS = 15_000
+/** A resume is repeated on this many checks before its hold goes: a daemon acknowledges a signal before
+ *  delivering it, and a repeated resume is harmless. */
+const RESUME_SENDS = 3
 
 export type WakeAnswerVerdict = 'go' | 'superseded'
 
@@ -27,7 +31,7 @@ export type HostWakeFreezeDeps = {
 
 export type WakeAnswerResult =
   | { status: 'released' | 'kept_frozen' }
-  | { status: 'not_held' | 'stale_answer' }
+  | { status: 'not_held' | 'stale_answer' | 'superseded_already' }
 
 /** After this host sleeps, the work remote homes coordinate here may have moved elsewhere. On wake it
  *  freezes that work's agents and holds them until each home answers: go releases, superseded keeps
@@ -36,6 +40,8 @@ export class HostWakeFreeze {
   private timer: ReturnType<typeof setTimeout> | null = null
   private lastWall = 0
   private lastMono = 0
+  // Answers and resumes for one hold run one at a time, in arrival order.
+  private readonly queues = new Map<string, Promise<unknown>>()
 
   constructor(private readonly deps: HostWakeFreezeDeps) {}
 
@@ -84,7 +90,47 @@ export class HostWakeFreeze {
     const gap = wall - this.lastWall - (mono - this.lastMono)
     this.lastWall = wall
     this.lastMono = mono
-    return gap > WAKE_GAP_MS ? await this.freezeAfterWake(new Date(wall).toISOString()) : []
+    const frozen = gap > WAKE_GAP_MS ? await this.freezeAfterWake(new Date(wall).toISOString()) : []
+    await this.repeatResumes()
+    return frozen
+  }
+
+  /** Answered go: the resume is sent again on a few checks, then the hold goes. */
+  private async repeatResumes(): Promise<void> {
+    const db = this.deps.db()
+    for (const hold of db ? listWakeHolds(db) : []) {
+      if (hold.verdict === 'go') {
+        await this.serialized(hold.dispatchId, () => this.sendResume(hold.dispatchId))
+      }
+    }
+  }
+
+  private async sendResume(dispatchId: string): Promise<void> {
+    const db = this.deps.db()
+    const hold = db ? readWakeHold(db, dispatchId) : null
+    if (!db || !hold) {
+      return
+    }
+    // false: its terminal has no live process left, so nothing remains frozen.
+    await this.deps.signalTerminal(hold.terminalHandle, 'SIGCONT')
+    countWakeResumeSend(db, dispatchId)
+    if (hold.resumeSends + 1 >= RESUME_SENDS) {
+      removeWakeHold(db, dispatchId)
+    }
+  }
+
+  private serialized<T>(dispatchId: string, run: () => Promise<T>): Promise<T> {
+    const previous = this.queues.get(dispatchId) ?? Promise.resolve()
+    const next = previous.catch(() => undefined).then(run)
+    this.queues.set(dispatchId, next)
+    void next
+      .finally(() => {
+        if (this.queues.get(dispatchId) === next) {
+          this.queues.delete(dispatchId)
+        }
+      })
+      .catch(() => undefined)
+    return next
   }
 
   /** Freezes every running remote-owned agent here; returns the dispatches now held. */
@@ -124,44 +170,48 @@ export class HostWakeFreeze {
     return listWakeHolds(db)
   }
 
-  /** A home's answer for one held dispatch. An answer older than one applied, or for an earlier hold
-   *  (wokeAt), is refused; a repeat of the same answer retries an attempt that failed. */
-  async answer(
+  /** A home's answer for one held dispatch. Refused when older than one applied, for an earlier hold
+   *  (wokeAt), or a go after superseded; the same answer repeated retries an attempt that failed. */
+  answer(
     dispatchId: string,
     generation: number,
     verdict: WakeAnswerVerdict,
     wokeAt?: string
   ): Promise<WakeAnswerResult> {
-    const db = this.deps.db()
-    const hold = db ? readWakeHold(db, dispatchId) : null
-    if (!db || !hold) {
-      return { status: 'not_held' }
-    }
-    const stale =
-      (hold.lastGeneration !== null && generation < hold.lastGeneration) ||
-      (wokeAt !== undefined && wokeAt !== hold.wokeAt)
-    if (stale) {
-      return { status: 'stale_answer' }
-    }
-    if (verdict === 'superseded') {
-      // Still frozen: the caller stops it before release, so it never runs beside its replacement.
-      noteWakeAnswerGeneration(db, dispatchId, generation)
-      return { status: 'kept_frozen' }
-    }
-    // The hold goes only once the resume was delivered; a failure keeps it for the same answer to retry.
-    await this.release(dispatchId)
-    return { status: 'released' }
+    return this.serialized(dispatchId, async () => {
+      const db = this.deps.db()
+      const hold = db ? readWakeHold(db, dispatchId) : null
+      if (!db || !hold) {
+        return { status: 'not_held' }
+      }
+      const stale =
+        (hold.lastGeneration !== null && generation < hold.lastGeneration) ||
+        (wokeAt !== undefined && wokeAt !== hold.wokeAt)
+      if (stale) {
+        return { status: 'stale_answer' }
+      }
+      if (!recordWakeVerdict(db, dispatchId, verdict, generation)) {
+        return { status: 'superseded_already' }
+      }
+      if (verdict === 'superseded') {
+        // Still frozen: the caller stops it, and releases only once the stop is confirmed.
+        return { status: 'kept_frozen' }
+      }
+      await this.sendResume(dispatchId)
+      return { status: 'released' }
+    })
   }
 
-  /** Resumes a held agent and drops its hold; after a stop this lets the pending termination land. */
-  async release(dispatchId: string): Promise<void> {
-    const db = this.deps.db()
-    const hold = db ? readWakeHold(db, dispatchId) : null
-    if (!db || !hold) {
-      return
-    }
-    // false: its terminal has no live process left, so nothing remains frozen.
-    await this.deps.signalTerminal(hold.terminalHandle, 'SIGCONT')
-    removeWakeHold(db, dispatchId)
+  /** After a confirmed stop: lets the pending termination land, then the hold goes. */
+  releaseStopped(dispatchId: string): Promise<void> {
+    return this.serialized(dispatchId, async () => {
+      const db = this.deps.db()
+      const hold = db ? readWakeHold(db, dispatchId) : null
+      if (!db || !hold) {
+        return
+      }
+      await this.deps.signalTerminal(hold.terminalHandle, 'SIGCONT')
+      removeWakeHold(db, dispatchId)
+    })
   }
 }
