@@ -256,6 +256,10 @@ Copies of a machine image share the server identity: the pairing key, the paired
 - `orca serve reset-identity` does the same reset on demand. Stop Orca on that machine first; the command asks for confirmation, or pass `--yes`.
 - Each reset moves the replaced files into a new folder under `orca-identity-backups` in the Orca data directory (the five most recent are kept). To undo an unwanted reset, stop Orca and copy the files from that folder back into the data directory.
 
+### Workers after a restart
+
+A headless server has no one to answer the offer to resume work a restart cut. Set `ORCA_RESUME_WORK_ON_RESTART=1` in the environment that starts `orca serve` (for example a container restarted on the same disk) to resume each orchestration worker in its own conversation once, as the desktop setting **Resume work on restart** does. A worker its coordinator has since moved to another server is never resumed there.
+
 ### Mobile from a headless server
 
 For the Orca mobile app, request a mobile-scoped QR code and link:
