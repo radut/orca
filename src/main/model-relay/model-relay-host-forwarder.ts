@@ -10,13 +10,6 @@ export type RelayClientMaterial = {
   keyPath: string
   caPath: string
   relayUrl: string
-  /** More addresses of the same relay, tried in order when one cannot be reached (a host on the
-   *  cluster nodes' own subnet gets each node's address). Tried from `relayUrl` on, then from the
-   *  last one that answered. */
-  relayUrls?: readonly string[]
-  /** The name the relay's certificate carries, checked whatever address is dialled (one name in the
-   *  certificate instead of every node address). */
-  relayServerName?: string
 }
 
 type MaterialReader = () => Promise<RelayClientMaterial | null>
@@ -55,25 +48,14 @@ function forwardedHeaders(
   return headers
 }
 
-type Tls = { cert: Buffer; key: Buffer; ca: Buffer; relays: URL[]; serverName?: string }
-
-/** The relay's addresses, each once, in the order they are tried. */
-function relayAddresses(material: RelayClientMaterial): string[] {
-  return [...new Set([material.relayUrl, ...(material.relayUrls ?? [])])]
-}
+type Tls = { cert: Buffer; key: Buffer; ca: Buffer; relay: URL }
 
 /** Read for every request, so a certificate renewed at join is used at once. */
 async function loadTls(material: RelayClientMaterial): Promise<Tls> {
   const [cert, key, ca] = await Promise.all(
     [material.certPath, material.keyPath, material.caPath].map((path) => readFile(path))
   )
-  return {
-    cert,
-    key,
-    ca,
-    relays: relayAddresses(material).map((url) => new URL(url)),
-    ...(material.relayServerName ? { serverName: material.relayServerName } : {})
-  }
+  return { cert, key, ca, relay: new URL(material.relayUrl) }
 }
 
 function answerUnavailable(res: ServerResponse, type: string): void {
@@ -93,39 +75,18 @@ function answerHeaders(headers: IncomingMessage['headers']): IncomingMessage['he
   )
 }
 
-// The address that answered last: the next request starts there.
-let reachable = 0
-
-/**
- * Sends one request to the relay, trying its addresses in turn: the body goes out only once a
- * connection stands, so an address that cannot be reached costs nothing and the next is tried.
- */
-function forward(
-  tls: Tls,
-  req: IncomingMessage,
-  res: ServerResponse,
-  ownUrl: string,
-  attempt = 0
-): void {
-  if (attempt >= tls.relays.length) {
-    answerUnavailable(res, 'relay_unreachable')
-    return
-  }
-  const index = (reachable + attempt) % tls.relays.length
-  const relay = tls.relays[index]
-  let connected = false
+function forward(tls: Tls, req: IncomingMessage, res: ServerResponse, ownUrl: string): void {
   const upstream = httpsRequest(
     {
-      host: relay.hostname,
-      port: relay.port || 443,
+      host: tls.relay.hostname,
+      port: tls.relay.port || 443,
       path: req.url ?? '/',
       method: req.method,
       // The relay points package tarball links back at this address.
-      headers: { ...forwardedHeaders(req.headers, relay.host), 'x-orca-relay-base': ownUrl },
+      headers: { ...forwardedHeaders(req.headers, tls.relay.host), 'x-orca-relay-base': ownUrl },
       cert: tls.cert,
       key: tls.key,
       ca: tls.ca,
-      ...(tls.serverName ? { servername: tls.serverName } : {}),
       minVersion: 'TLSv1.3'
     },
     (answer) => {
@@ -133,34 +94,17 @@ function forward(
       pipeline(answer, res, () => {})
     }
   )
-  const send = (): void => {
-    connected = true
-    reachable = index
-    pipeline(req, upstream, () => {})
-  }
-  upstream.on('socket', (socket) => {
-    if (socket.connecting) {
-      socket.once('secureConnect', send)
-    } else {
-      send()
-    }
-  })
-  upstream.on('error', () => {
-    if (connected || res.headersSent) {
-      answerUnavailable(res, 'relay_unreachable')
-    } else {
-      forward(tls, req, res, ownUrl, attempt + 1)
-    }
-  })
+  upstream.on('error', () => answerUnavailable(res, 'relay_unreachable'))
   // The agent went away: the request to the relay ends too.
   res.on('close', () => {
     if (!res.writableFinished) {
       upstream.destroy()
     }
   })
+  pipeline(req, upstream, () => {})
 }
 
-let running: { url: string; relays: string; server: Server } | null = null
+let running: { url: string; relayUrl: string; server: Server } | null = null
 
 /** A fixed loopback port, so the git and npm settings a host gets at join can name it. */
 export const RELAY_FORWARDER_PORT_ENV = 'ORCA_RELAY_FORWARDER_PORT'
@@ -189,8 +133,7 @@ async function startForwarder(): Promise<string | null> {
   if (!material) {
     return null
   }
-  const relays = relayAddresses(material).join(' ')
-  if (running?.relays === relays) {
+  if (running?.relayUrl === material.relayUrl) {
     return running.url
   }
   const server = createServer((req, res) => {
@@ -212,7 +155,7 @@ async function startForwarder(): Promise<string | null> {
     })
   })
   const previous = running
-  running = { url, relays, server }
+  running = { url, relayUrl: material.relayUrl, server }
   previous?.server.close()
   return url
 }

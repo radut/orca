@@ -15,6 +15,7 @@ import {
 } from '../runtime/orchestration/worker-accounts/worker-account-trust'
 import { WORKER_ACCOUNT_SPREAD } from '../../shared/orchestration/worker-accounts/worker-account-grant'
 import { ModelRelayAccounting } from './model-relay-accounting'
+import { parseModelRelayListenList, sourceIdentifiesHost } from './model-relay-listen'
 import { hostGitReadScope, relayReadScopeOfCheckout } from './model-relay-host-git'
 import { loadModelRelayUsage, saveModelRelayUsage } from './model-relay-usage-store'
 import { addRelayUsageDay, relayUsageDay, relayUsageOrigin } from './model-relay-usage-daily'
@@ -57,8 +58,6 @@ export async function modelRelayTls(
 }
 
 // A wildcard would expose the relay on every interface; it must name the tailnet or LAN address.
-const WILDCARD_HOSTS = new Set(['0.0.0.0', '::', ''])
-
 type RelayRuntime = Pick<
   OrcaRuntimeService,
   'getAccountsSnapshot' | 'requireStore' | 'getOrchestrationDb'
@@ -104,32 +103,6 @@ export async function relayHostAddress(
 /** The running relay, for launches that issue tokens and for usage reads; null when it is off. */
 export function getModelRelay(): ActiveModelRelay | null {
   return active
-}
-
-export function parseModelRelayListen(
-  value: string | undefined
-): { host: string; port: number } | null {
-  const match = value?.trim().match(/^(\[[0-9a-fA-F:]+\]|[0-9a-zA-Z.-]+):(\d{1,5})$/)
-  const port = match ? Number(match[2]) : Number.NaN
-  const host = match ? match[1].replace(/^\[|\]$/g, '') : ''
-  if (!match || WILDCARD_HOSTS.has(host) || !Number.isInteger(port) || port < 1 || port > 65_535) {
-    return null
-  }
-  return { host, port }
-}
-
-/** `ORCA_MODEL_RELAY_LISTEN` as a comma-separated list (tailnet and LAN); null if any is invalid. */
-export function parseModelRelayListenList(
-  value: string | undefined
-): { host: string; port: number }[] | null {
-  const entries = (value ?? '')
-    .split(',')
-    .map((entry) => entry.trim())
-    .filter(Boolean)
-  const parsed = entries.map((entry) => parseModelRelayListen(entry))
-  return parsed.length > 0 && parsed.every((entry) => entry !== null)
-    ? parsed.filter((entry): entry is { host: string; port: number } => entry !== null)
-    : null
 }
 
 /** Where an account's login lives on this coordinator; null System default means the CLI's own. */
@@ -244,6 +217,14 @@ export async function startModelRelayFromEnvironment(
       })
   )
   const tls = await modelRelayTls(env)
+  // Without client certificates a token is tied to its first source address, which only names a
+  // host where that address cannot be shared or rewritten.
+  if (!tls && !listen.every((address) => sourceIdentifiesHost(address.host))) {
+    console.warn(
+      '[model-relay] not started: off loopback and the tailnet it needs ORCA_MODEL_RELAY_TLS_*'
+    )
+    return null
+  }
   const deps: ModelRelayServerDeps = {
     gitMirrorRoot: join(getAppEnvironment().getPath('userData'), 'model-relay-git'),
     ...(tls ? { tls } : {}),
