@@ -21,13 +21,13 @@ function coordinatorDevice(
   return ctx.pairedDeviceId
 }
 
-/** Only someone at this host (its app or its own CLI), never a paired Orca or a phone. */
+/** Only the person at this host's own app: never a paired Orca, a phone, or the orca CLI (which
+ *  agents run too). On a headless host the owner deletes relay-client/relay.json instead. */
 function hostOwner(ctx: Pick<RpcContext, 'caller' | 'clientKind'>): void {
-  if (
-    ctx.clientKind !== undefined ||
-    (ctx.caller?.kind !== 'desktop' && ctx.caller?.kind !== 'local-cli')
-  ) {
-    throw new Error('Only this host’s own app or CLI resets its relay identity.')
+  if (ctx.clientKind !== undefined || ctx.caller?.kind !== 'desktop') {
+    throw new Error(
+      'Only this host’s own app resets its relay identity; on a headless host, delete relay-client/relay.json in its user data.'
+    )
   }
 }
 

@@ -179,10 +179,58 @@ async function issueRelayClientCert(
 
 let renewalTimer: ReturnType<typeof setTimeout> | null = null
 const RENEW_MIN_MS = 60_000
+const RETRY_AFTER_FAILURE_MS = 15 * 60_000
+// When renewing a host last failed: it is not tried again sooner than the retry delay.
+const failedAt = new Map<string, number>()
+
+/** When a record is next due: a third of its life before the end, or a while after a failure. */
+function dueAt(cert: ReturnType<typeof listIssuedRelayCerts>[number]): number {
+  const start = Date.parse(cert.notBefore)
+  const end = Date.parse(cert.notAfter)
+  const third = end - (end - start) / 3
+  const failed = failedAt.get(cert.environmentId)
+  return failed === undefined ? third : Math.max(third, failed + RETRY_AFTER_FAILURE_MS)
+}
+
+/**
+ * Renews one record if its host is still paired under the same pairing and seen live; a host gone
+ * or re-paired loses its record (nothing renews it again), and an expired one is left to the next
+ * grant.
+ */
+async function renewOne(
+  runtime: IssuerRuntime,
+  cert: ReturnType<typeof listIssuedRelayCerts>[number]
+): Promise<void> {
+  const db = runtime.getOrchestrationDb()
+  const server = await runtime
+    .resolveOrchestrationWorkerServer(cert.environmentId)
+    .catch(() => null)
+  if (!server || server.peerFingerprint !== cert.peerFingerprint) {
+    forgetIssuedRelayCert(db, cert.environmentId)
+    return
+  }
+  if (Date.parse(cert.notAfter) <= Date.now()) {
+    forgetIssuedRelayCert(db, cert.environmentId)
+    return
+  }
+  if (readHostLeaseStates(runtime).get(cert.environmentId) !== 'live') {
+    failedAt.set(cert.environmentId, Date.now())
+    return
+  }
+  const outcome = await ensureRelayClientCert(runtime, cert.environmentId).catch(
+    (error: unknown) => ({ ok: false as const, reason: String(error) })
+  )
+  if (outcome.ok) {
+    failedAt.delete(cert.environmentId)
+  } else {
+    failedAt.set(cert.environmentId, Date.now())
+    console.warn(`[orchestration] Relay certificate renewal for ${server.name}: ${outcome.reason}`)
+  }
+}
 
 /**
  * Renews issued certificates when a third of their life is left, so a host's agents keep reaching
- * the relay between grants. One timer for the earliest renewal; it stops when nothing is issued.
+ * the relay between grants. One timer for the earliest due record; it stops when none is left.
  */
 export function armRelayCertRenewal(runtime: IssuerRuntime): void {
   if (renewalTimer) {
@@ -192,25 +240,15 @@ export function armRelayCertRenewal(runtime: IssuerRuntime): void {
   if (issued.length === 0) {
     return
   }
-  const due = Math.min(
-    ...issued.map((cert) => {
-      const start = Date.parse(cert.notBefore)
-      const end = Date.parse(cert.notAfter)
-      return end - (end - start) / 3
-    })
-  )
+  const due = Math.min(...issued.map(dueAt))
   renewalTimer = setTimeout(
     () => {
       renewalTimer = null
+      const now = Date.now()
       void Promise.all(
-        listIssuedRelayCerts(runtime.getOrchestrationDb()).map((cert) =>
-          ensureRelayClientCert(runtime, cert.environmentId).catch((error: unknown) => {
-            console.warn(
-              `[orchestration] Relay certificate renewal for ${cert.environmentId} failed:`,
-              error
-            )
-          })
-        )
+        listIssuedRelayCerts(runtime.getOrchestrationDb())
+          .filter((cert) => dueAt(cert) <= now)
+          .map((cert) => renewOne(runtime, cert))
       ).finally(() => armRelayCertRenewal(runtime))
     },
     Math.max(RENEW_MIN_MS, due - Date.now())
