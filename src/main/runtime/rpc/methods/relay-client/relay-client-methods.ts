@@ -51,7 +51,12 @@ export const RELAY_CLIENT_METHODS = [
       const issuer = coordinatorDevice(ctx)
       const { putRelayClientCert } =
         await import('../../../orchestration/hosts/relay/relay-client-store')
-      return putRelayClientCert(params, issuer)
+      const stored = await putRelayClientCert(params, issuer)
+      // From now on this Orca's own git on the host goes through the relay as well.
+      const { applyRelayGitToHostProcess } =
+        await import('../../../orchestration/hosts/relay/relay-host-tool-config')
+      await applyRelayGitToHostProcess()
+      return stored
     }
   }),
   defineMethod({
