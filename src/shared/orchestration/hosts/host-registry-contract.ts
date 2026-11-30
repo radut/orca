@@ -57,6 +57,8 @@ export type RegisteredHost = HostSettings & {
   identityChangedAt: string | null
   /** Its reserve, disk floor and the RAM this coordinator's work holds there (host-list only). */
   room?: HostRoom
+  /** Why the host did not answer the facts probe of this listing; absent when it was not asked. */
+  probeError?: string | null
 }
 
 export type HostListResult = { hosts: RegisteredHost[] }

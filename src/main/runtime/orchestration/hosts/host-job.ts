@@ -22,7 +22,7 @@ import type { OrchestrationWorkerServer } from '../federation/environment-transp
 import type { JobTarget } from './host-job-terminal'
 import { jobShellCommand, jobTerminalCalls } from './host-job-terminal'
 import { checkHostJob, followHostJob, reconcileHostJobs } from './host-job-watch'
-import { hostOs, launchHostJob } from './host-job-launch'
+import { hostOs, unknownHostOsReason, launchHostJob } from './host-job-launch'
 
 export type JobStartInput = {
   on: string
@@ -176,7 +176,12 @@ export async function startHostJob(
   })
   let claimed: ReturnType<typeof claimHostJob>
   try {
-    if (jobShellCommand(input.command, await hostOs(runtime, placed.environmentId)) === null) {
+    const os = await hostOs(runtime, placed.environmentId)
+    if (os === null) {
+      const reason = await unknownHostOsReason(runtime, placed.environmentId)
+      throw invalid(`${placed.name}'s platform is unknown: ${reason}.`)
+    }
+    if (jobShellCommand(input.command, os) === null) {
       throw invalid(`${placed.name} is not known to run sh (Windows hosts are not supported yet).`)
     }
     claimed = claimHostJob(db, requestKey, {

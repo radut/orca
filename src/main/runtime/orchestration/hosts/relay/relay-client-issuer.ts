@@ -23,8 +23,22 @@ export type RelayCertOutcome =
 const SIGN_TIMEOUT_MS = 30_000
 const CALL_TIMEOUT_MS = 15_000
 
-function helperPath(): string {
-  return process.env.ORCA_RELAY_CA_SIGN ?? '/usr/local/sbin/orca-relay-ca-sign'
+/**
+ * The signer command line. By default the root-owned helper runs through `sudo -n` (the CA key is
+ * root-only on a VM coordinator). `ORCA_RELAY_CA_SIGN_SUDO=0` runs `ORCA_RELAY_CA_SIGN` directly:
+ * for a coordinator whose helper is itself unprivileged and forwards to a signer that holds the key
+ * (a container sidecar), where sudo does not exist. The argv after the program is the same either way.
+ */
+export function relayCaSignCommand(
+  environmentId: string,
+  days: number,
+  env: NodeJS.ProcessEnv = process.env
+): { program: string; args: string[] } {
+  const helper = env.ORCA_RELAY_CA_SIGN ?? '/usr/local/sbin/orca-relay-ca-sign'
+  const helperArgs = [environmentId, String(days)]
+  return env.ORCA_RELAY_CA_SIGN_SUDO === '0'
+    ? { program: helper, args: helperArgs }
+    : { program: 'sudo', args: ['-n', helper, ...helperArgs] }
 }
 
 /** Days a host certificate lives (1-30, default 1): short, so a host that leaves loses it soon. */
@@ -33,11 +47,10 @@ function certDays(): number {
   return Number.isInteger(days) && days >= 1 && days <= 30 ? days : 1
 }
 
-/** Signs a host's request with the root-owned helper, which fixes subject, SAN and usage itself. */
+/** Signs a host's request with the CA helper, which fixes subject, SAN and usage itself. */
 async function signWithHelper(environmentId: string, csrPem: string): Promise<string> {
   const result = await runProcess({
-    program: 'sudo',
-    args: ['-n', helperPath(), environmentId, String(certDays())],
+    ...relayCaSignCommand(environmentId, certDays()),
     input: csrPem,
     timeoutMs: SIGN_TIMEOUT_MS,
     maxOutputBytes: 64 * 1024
