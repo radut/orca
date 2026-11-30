@@ -7,7 +7,10 @@ import { dropReaderlessRunQuestions } from '../questions/readerless-run-question
 import { OrchestrationError } from '../../orchestration-error'
 import type { MessageType, RunRow } from '../orchestration-records'
 import type { OrchestrationDb } from '../orchestration-db'
-import { parseReviewFindingsReport } from '../../../../../shared/review-bot/review-bot-report'
+import {
+  parseReviewFindingsReport,
+  REVIEW_BOT_SENDER
+} from '../../../../../shared/review-bot/review-bot-report'
 import { recordReviewReportOrigin } from '../review-bot/review-ledger-store'
 import { presentImportedPeerItem } from '../../mailbox/formatting/imported-peer-item-presentation'
 import {
@@ -209,8 +212,8 @@ function importWorkerMail(
     replyTo: mail.message.replyTo ?? undefined,
     payload: mail.message.payload ?? undefined,
     runId: link.run_id,
-    // The server already took any look-alike report's mark from its agents' mail.
-    orcaAuthored: 'review-report'
+    // A report the server's Orca filed (its agents' look-alikes lost the mark there) keeps its mark.
+    ...(mail.message.from === REVIEW_BOT_SENDER ? { orcaAuthored: 'review-report' as const } : {})
   })
   if (mail.dispatchId && mail.taskId) {
     // After the insert, so its peer-Run queue trigger never carries a server's Dispatch onward.

@@ -4,6 +4,8 @@ import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { AI_REVIEW_SEVERITIES } from '../ai-review/ai-review-types'
 
 export const REVIEW_BOT_ORIGIN = 'bot:review'
+/** The sender of the mail a host's review files (to the worker and home). */
+export const REVIEW_BOT_SENDER = 'review-bot'
 export const REVIEW_FINDINGS_REPORT_KIND = 'review_findings'
 export const REVIEW_FINDINGS_REPORT_VERSION = 1
 /** Findings carried per report; the rest stay as diff notes on the host. */

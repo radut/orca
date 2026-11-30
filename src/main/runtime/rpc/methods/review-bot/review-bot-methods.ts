@@ -139,7 +139,20 @@ export const REVIEW_BOT_METHODS = [
       const { runtime } = ctx
       const c = await coordinator()
       const db = runtime.getOrchestrationDb()
-      const next = { ...c.readReviewBotSettings(db), ...params }
+      const before = c.readReviewBotSettings(db)
+      // Stop handoffs go to this bot: once set, only the owner in Orca moves them elsewhere.
+      if (
+        params.botName !== undefined &&
+        before.botName !== null &&
+        params.botName !== before.botName &&
+        !isPersonCaller(ctx)
+      ) {
+        throw new OrchestrationError(
+          'owner_required',
+          'Only the owner changes which bot gets the review bot’s handoffs: do it in Orca.'
+        )
+      }
+      const next = { ...before, ...params }
       c.writeReviewMeta(db, c.SETTINGS_KEY, JSON.stringify(next))
       if (Object.keys(params).length > 0 && !isPersonCaller(ctx)) {
         // Visible to the owner when an agent changes the limits.

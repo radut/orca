@@ -7,13 +7,12 @@ import { formatDiffComments } from '../../../shared/file-review/diff-comments-fo
 import {
   REVIEW_FINDINGS_REPORT_KIND,
   REVIEW_FINDINGS_REPORT_VERSION,
+  REVIEW_BOT_SENDER,
   type ReviewFindingsReport
 } from '../../../shared/review-bot/review-bot-report'
 import { dispatchReportMailbox } from '../../runtime/orchestration/workers/reports/dispatch-report-mailbox'
 import { reportedSlice, type TurnFinding } from './turn-review-findings'
 import type { TurnReviewJob } from './turn-review-trigger'
-
-export const REVIEW_BOT_SENDER = 'review-bot'
 
 function agentMailBody(due: readonly TurnFinding[], held: number, commit: string): string {
   return [

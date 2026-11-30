@@ -52,6 +52,7 @@ async function askOwner(
   const label = workspaceLabel(workspace.worktreeId)
   const stayed = report.findings.filter((finding) => remaining.includes(finding.fingerprint))
   console.warn('[review-bot] loop guard stopped reviews', workspace.worktreeId, reason, remaining)
+  // The code goes only to the owner's own notice: no agent's mail carries it.
   const resume = `orca review-bot resume ${workspaceFlag(workspace)} --code ${issueResumeCode(db, workspace.worktreeId)}`
   noticeOwner(runtime, {
     id: `review-bot:ask:${workspace.worktreeId}`,
@@ -78,7 +79,7 @@ async function askOwner(
         '',
         reviewSummaryBody(report, 0),
         '',
-        `Ask my owner whether to go on, start a fix worker, or leave it. Only on their yes: ${resume}`
+        `Ask my owner whether to go on, start a fix worker, or leave it. To go on they resume it in Orca, or give you the code from their notice for: orca review-bot resume ${workspaceFlag(workspace)} --code <code>`
       ].join('\n')
     })
   }
