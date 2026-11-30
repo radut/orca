@@ -29,6 +29,8 @@ export type ServerProbeCommit = {
   now: number
   watchedSince: number
   suspectAfterMs: number
+  /** The work known when the probe started; work started during it waits for the next probe. */
+  probedDispatchIds?: ReadonlySet<string>
 }
 
 /** Writes one probe's result and returns the events to publish after it. Synchronous, and it reads the
@@ -39,7 +41,9 @@ export function commitServerProbe(
   commit: ServerProbeCommit
 ): FederationLeaseEvent[] {
   const work = listActiveLeasedDispatches(db).filter(
-    (facts) => facts.environmentId === commit.environmentId
+    (facts) =>
+      facts.environmentId === commit.environmentId &&
+      (commit.probedDispatchIds?.has(facts.dispatchId) ?? true)
   )
   const prev = readServerLease(db, commit.environmentId)
   if (!prev && work.length === 0) {

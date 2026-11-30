@@ -23,7 +23,10 @@ function serverLine(server: ServerLeaseListResult['servers'][number]): string {
   }
   const seen = lease.lastSeenAt ? ` last seen ${lease.lastSeenAt}` : ''
   const lost = lease.state === 'lost' ? ` lost ${lease.lostAt} (${lease.lostReason})` : ''
-  return `${server.name} (${server.environmentId}) ${lease.state}${seen}${lost}, ${server.dispatchCount} dispatch(es)`
+  const condition = lease.condition
+    ? ` [${lease.condition}: re-pair or remove it, or run server-lost]`
+    : ''
+  return `${server.name} (${server.environmentId}) ${lease.state}${seen}${lost}${condition}, ${server.dispatchCount} dispatch(es)`
 }
 
 function dispatchLine(lease: FederationDispatchLease): string {

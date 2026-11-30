@@ -38,10 +38,9 @@ export type FederationLeaseDeps = {
   now?: () => number
 }
 
-/** Settled for good: an abandoned lease, or a replaced one whose old copy was already seen and reported. */
+/** Settled for good here. A replaced one stays probed until its host reports the old copy settled. */
 function needsNoProbe(lease: StoredDispatchLease | null): boolean {
-  const kind = lease?.resolution?.kind
-  return kind === 'abandoned' || (kind === 'replaced' && lease?.state === 'live')
+  return lease?.resolution?.kind === 'abandoned'
 }
 
 /** Holds a lease on every paired server running this Orca's work and raises events on its changes.
@@ -52,6 +51,8 @@ export class FederationLeaseMonitor {
   private readonly watchedSince: number
   private timer: ReturnType<typeof setTimeout> | null = null
   private running = false
+  // An ensure() that came while a probe ran: schedule again when it ends, whatever its generation.
+  private rearm = false
   // A probe started under an older generation or database neither writes nor publishes.
   private generation = 0
 
@@ -64,13 +65,16 @@ export class FederationLeaseMonitor {
   }
 
   ensure(): void {
-    if (!this.timer && !this.running) {
+    if (this.running) {
+      this.rearm = true
+    } else if (!this.timer) {
       this.schedule(0)
     }
   }
 
   stop(): void {
     this.generation += 1
+    this.rearm = false
     if (this.timer) {
       clearTimeout(this.timer)
       this.timer = null
@@ -85,9 +89,14 @@ export class FederationLeaseMonitor {
     if (options.replayLost) {
       const active = new Set(listActiveLeasedDispatches(this.deps.db()).map((f) => f.dispatchId))
       for (const lease of this.list().dispatches) {
+        if (!active.has(lease.dispatchId)) {
+          continue
+        }
         const waiting = lease.state === 'lost' || lease.state === 'restarted'
-        if (active.has(lease.dispatchId) && lease.resolution === null && waiting) {
+        if (lease.resolution === null && waiting) {
           listener({ kind: lease.state === 'lost' ? 'dispatch_lost' : 'dispatch_restarted', lease })
+        } else if (lease.resolution?.kind === 'replaced' && lease.state === 'live') {
+          listener({ kind: 'dispatch_zombie_seen', lease })
         }
       }
     }
@@ -164,7 +173,10 @@ export class FederationLeaseMonitor {
     } finally {
       this.running = false
     }
-    if (hasWork && generation === this.generation) {
+    if (this.rearm) {
+      this.rearm = false
+      this.schedule(0)
+    } else if (hasWork && generation === this.generation) {
       this.schedule(this.deps.config.probeIntervalMs)
     }
   }
@@ -178,7 +190,9 @@ export class FederationLeaseMonitor {
     const work = listActiveLeasedDispatches(db)
     this.forgetInactive(db, new Set(work.map((facts) => facts.dispatchId)))
     const servers = new Map<string, string | null>()
+    const probed = new Set<string>()
     for (const facts of work) {
+      probed.add(facts.dispatchId)
       if (!needsNoProbe(readDispatchLease(db, facts.dispatchId))) {
         servers.set(facts.environmentId, facts.environmentName)
       }
@@ -199,6 +213,7 @@ export class FederationLeaseMonitor {
         environmentName: name,
         outcome,
         evidence,
+        probedDispatchIds: probed,
         now: this.now(),
         watchedSince: this.watchedSince,
         suspectAfterMs: this.deps.config.suspectAfterMs

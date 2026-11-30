@@ -110,5 +110,7 @@ describe('federation lease transitions', () => {
     const zombie = stepDispatchLease(replaced, back, T0)
     expect(zombie.event).toBe('dispatch_zombie_seen')
     expect(stepDispatchLease(zombie.lease, back, T0).event).toBeNull()
+    // Still running a minute later: reported again until its host settles it.
+    expect(stepDispatchLease(zombie.lease, back, T0 + 60_000).event).toBe('dispatch_zombie_seen')
   })
 })

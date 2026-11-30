@@ -36,6 +36,9 @@ export type ServerStep = {
 
 const iso = (ms: number): string => new Date(ms).toISOString()
 
+/** How often a replaced dispatch that still answers is reported again. */
+export const ZOMBIE_REPEAT_MS = 60_000
+
 export function stepServerLease(
   prev: FederationServerLease | null,
   input: ServerStepInput
@@ -202,6 +205,10 @@ export function stepDispatchLease(
   if (prev.state === 'lost' && resolution === 'replaced') {
     // Once: it answers as live from now on, and its resolution keeps it from raising lost again.
     return move({ ...seen, state: 'live', reason: null }, 'dispatch_zombie_seen')
+  }
+  // Until its host reports the old copy settled, it is reported again, so a missed or failed stop is retried.
+  if (resolution === 'replaced' && now - (Date.parse(prev.changedAt) || 0) >= ZOMBIE_REPEAT_MS) {
+    return move(seen, 'dispatch_zombie_seen')
   }
   // Before the lost check: a deleted pod recreated on the same volume answers as a new host, its agent gone.
   if (ranUnderOlderHost && prev.state !== 'restarted') {

@@ -251,15 +251,22 @@ export function resolveDispatchLease(
   resolution: FederationLeaseResolution,
   movingOperationId?: string
 ): boolean {
-  const settlesMove = movingOperationId !== undefined && resolution.kind !== 'moving'
-  const result = db.db
-    .prepare(
-      `UPDATE federation_dispatch_leases SET resolution = ?
-        WHERE dispatch_id = ? AND (resolution IS NULL OR (? = 1
-          AND json_extract(resolution, '$.kind') = 'moving'
-          AND json_extract(resolution, '$.operationId') = ?))`
-    )
-    .run(JSON.stringify(resolution), dispatchId, settlesMove ? 1 : 0, movingOperationId ?? null)
+  const statement =
+    movingOperationId === undefined
+      ? db.db.prepare(
+          `UPDATE federation_dispatch_leases SET resolution = ?
+            WHERE dispatch_id = ? AND resolution IS NULL`
+        )
+      : db.db.prepare(
+          `UPDATE federation_dispatch_leases SET resolution = ?
+            WHERE dispatch_id = ? AND ? != 'moving'
+              AND json_extract(resolution, '$.kind') = 'moving'
+              AND json_extract(resolution, '$.operationId') = ?`
+        )
+  const result =
+    movingOperationId === undefined
+      ? statement.run(JSON.stringify(resolution), dispatchId)
+      : statement.run(JSON.stringify(resolution), dispatchId, resolution.kind, movingOperationId)
   return result.changes === 1
 }
 
