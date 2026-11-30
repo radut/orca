@@ -253,6 +253,10 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
       }
       return 'stop_failed'
     }
+    // Another owner took the worker while its old agent stopped: that one decides.
+    if (this.held.get(dispatchId) !== worker) {
+      return 'busy'
+    }
     return (await this.reopen(dispatchId)) ? 'switched' : 'failed'
   }
 

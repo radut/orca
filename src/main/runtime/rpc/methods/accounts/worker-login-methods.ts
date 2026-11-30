@@ -9,6 +9,7 @@ import {
   hasClaudeWorkerToken,
   saveClaudeWorkerToken
 } from '../../../../claude-accounts/worker-tokens/claude-worker-token-store'
+import { hostAccountIdentities } from '../../../agent-session/environment/host-account-identities'
 
 /** Logins this coordinator hands to workers on paired servers; the values never leave this host
  *  through these methods, only whether each account has one. */
@@ -51,5 +52,13 @@ export const WORKER_LOGIN_METHODS = [
         }))
       )
     })
+  }),
+  // Read by a coordinator before it places agent work here: one login on two hosts signs one out.
+  defineMethod({
+    name: 'accounts.identities',
+    permission: 'workspace',
+    params: WorkerLoginListParams,
+    handler: async (_params, { runtime }) =>
+      hostAccountIdentities(await runtime.getAccountsSnapshot())
   })
 ]
