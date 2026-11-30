@@ -32,7 +32,7 @@ import {
 import { claimLease, federationLeases } from './worker-move-leases'
 import { ARCHIVE_HERE, archiveHolder, relayLatestTurn } from './session-archive-relay'
 import { noticeWorkerMoved } from './worker-move-notice'
-import { noteWorkerSuperseded } from './worker-superseded-hooks'
+import { noteWorkerPlacedByMove, noteWorkerSuperseded } from './worker-superseded-hooks'
 
 /** `here` places the worker on this Orca, the coordinator. */
 export const MOVE_TO_HERE = 'here'
@@ -154,6 +154,13 @@ async function runMove(
     const receipt = await startOnTarget(ctx, params, source.taskId, move, target?.name)
     const moved = dispatchIdOf(receipt)
     finishTaskMove(db, source.taskId, move.generation, moved)
+    if (to.kind === 'server') {
+      noteWorkerPlacedByMove(db, {
+        conversationId: to.link.conversation_id,
+        dispatchId: moved,
+        branch: restoredBranchOf(receipt)
+      })
+    }
     claimLease(
       leases,
       params.dispatch,
@@ -241,6 +248,14 @@ async function startOnTarget(
     (earlier.status === 'pending' || earlier.status === 'dispatched')
     ? { dispatchId: earlier.id, reconciled: true }
     : startWorker(start, ctx)
+}
+
+function restoredBranchOf(receipt: unknown): string | null {
+  const branch =
+    receipt && typeof receipt === 'object' && 'restoredBranch' in receipt
+      ? receipt.restoredBranch
+      : null
+  return typeof branch === 'string' ? branch : null
 }
 
 function dispatchIdOf(receipt: unknown): string {
