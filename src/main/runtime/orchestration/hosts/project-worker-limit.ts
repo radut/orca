@@ -4,9 +4,26 @@ import { hostRepoKey } from '../db/hosts/host-repo-store'
 import { listProjectNeeds, readProjectLimit } from '../db/hosts/host-work-needs-store'
 import { allHolds } from './host-placement-holds'
 
+/**
+ * The project a repo selector names: this coordinator's checkout it is linked to on any host
+ * (host-repo-link), so different spellings of one linked repo count as one project; else the
+ * normalized selector.
+ */
+export function projectKeyFor(db: OrchestrationDb, repo: string): string {
+  const key = hostRepoKey(repo)
+  const row = db.db
+    .prepare(
+      'SELECT checkout_path FROM host_repo_links WHERE host_repo = ? ORDER BY checkout_path LIMIT 1'
+    )
+    .get(key)
+  return typeof row?.checkout_path === 'string' ? `checkout:${row.checkout_path}` : key
+}
+
 /** The project a start counts under for a per-project limit: the repo it names (--repo). */
-export function projectKeyOf(values: Record<string, unknown>): string | null {
-  return typeof values.repo === 'string' && values.repo.trim() ? hostRepoKey(values.repo) : null
+export function projectKeyOf(db: OrchestrationDb, values: Record<string, unknown>): string | null {
+  return typeof values.repo === 'string' && values.repo.trim()
+    ? projectKeyFor(db, values.repo)
+    : null
 }
 
 /** Workers the project runs now on every host and pool, and the starts in flight for it. */

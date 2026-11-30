@@ -53,7 +53,7 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
     usage: 'orca orchestration project-limit --repo <selector> --max-workers <n|null> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'repo', 'max-workers'],
     notes: [
-      'A project is the repository a start names with --repo (compared without case, a trailing slash or .git). A start that would exceed the limit is refused with "project max: N of M workers ... running or starting", or waits with --queue-ms; --spread plans count it too. null removes the limit.'
+      'A project is the repository a start names with --repo (compared without case, a trailing slash or .git). A start that would exceed the limit is refused with "project max: N of M workers ... running or starting", or waits with --queue-ms; --spread plans count it too. null removes the limit. Starts naming a repository linked with host-repo-link count under that link’s checkout here, however they spell it. From an agent session a limit can only be lowered (or set where none was); raising or removing it is yours to do outside one. The same holds for host-set’s worker budget and reserves.'
     ],
     examples: ['orca orchestration project-limit --repo app --max-workers 4']
   },

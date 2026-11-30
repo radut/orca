@@ -31,6 +31,20 @@ async function resolveHost(
   return { environmentId: server.environmentId, peerFingerprint: server.peerFingerprint }
 }
 
+/** A cap above the old one or removed, or a reserve or floor below the old one (a default counts
+ *  as its smallest value: 1.5 GiB of RAM, 4 GiB of disk). */
+function loosensResources(before: HostResourcePolicy, after: HostResourcePolicy): boolean {
+  const cap = (b: number | null, a: number | null) => b !== null && (a === null || a > b)
+  const floor = (b: number | null, a: number | null, byDefault: number) =>
+    (a ?? byDefault) < (b ?? byDefault)
+  return (
+    cap(before.workerRamMib, after.workerRamMib) ||
+    cap(before.workerCpu, after.workerCpu) ||
+    floor(before.ramReserveMib, after.ramReserveMib, 1536) ||
+    floor(before.diskFloorMib, after.diskFloorMib, 4096)
+  )
+}
+
 /**
  * The owner's settings for a host. Labels, class, weight and cap may come from any caller on this
  * Orca; raising trust is the owner's own act, so an agent session or a paired Orca can only lower it.
@@ -68,7 +82,6 @@ export async function updateHostSettings(
     labels,
     maxWorkers: params.maxWorkers === undefined ? current.maxWorkers : params.maxWorkers
   }
-  writeHostSettings(db, environmentId, settings, peerFingerprint)
   const stored = readResourcePolicy(db, environmentId)
   const resourcePolicy: HostResourcePolicy = {
     ramReserveMib: params.ramReserveMib === undefined ? stored.ramReserveMib : params.ramReserveMib,
@@ -76,6 +89,15 @@ export async function updateHostSettings(
     workerRamMib: params.workerRamMib === undefined ? stored.workerRamMib : params.workerRamMib,
     workerCpu: params.workerCpu === undefined ? stored.workerCpu : params.workerCpu
   }
+  if (ctx.orchestrationCaller && loosensResources(stored, resourcePolicy)) {
+    throw new OrchestrationError(
+      'forbidden',
+      `An agent session can only tighten ${params.host}’s worker budget and reserves; loosening them is done by you outside an agent session. No effects were applied.`,
+      { effectsApplied: false }
+    )
+  }
+  // Synchronous writes after every check: either all of them apply or none.
+  writeHostSettings(db, environmentId, settings, peerFingerprint)
   if (
     params.ramReserveMib !== undefined ||
     params.diskFloorMib !== undefined ||

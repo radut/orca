@@ -18,6 +18,9 @@ export type HostFit = {
   resources: HostResources | null
   /** When the host last reported them. */
   reportedAt: string | null
+  /** A pool member sized for its work (memory limit = request): no reserve and no live-free
+   *  check, only what its work declared against its size. */
+  dedicated?: boolean
   policy: HostResourcePolicy
   commitments: HostCommitments
   /** Starts sent there that have not answered yet; their needs are in the commitments. */
@@ -40,6 +43,9 @@ function machineLeftMib(fit: HostFit): number | null {
   if (!r) {
     return null
   }
+  if (fit.dedicated) {
+    return r.ramTotalMib - fit.commitments.committedRamMib
+  }
   const reserve = hostRamReserveMib(r.ramTotalMib, fit.policy)
   // Declared needs (requests) never exceed the machine; measured free RAM covers work by others.
   const byCommitments = r.ramTotalMib - reserve - fit.commitments.committedRamMib
@@ -57,6 +63,9 @@ function diskLeftMib(fit: HostFit): number | null {
   const free = fit.resources?.diskFreeMib
   if (free === null || free === undefined) {
     return null
+  }
+  if (fit.dedicated) {
+    return free - fit.commitments.unseenDiskMib
   }
   return free - hostDiskFloorMib(fit.policy) - fit.commitments.unseenDiskMib
 }

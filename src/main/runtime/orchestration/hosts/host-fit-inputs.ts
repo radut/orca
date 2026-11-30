@@ -126,6 +126,8 @@ export function withHostFits(
     const fit: HostFit = {
       resources: host.facts?.resources ?? null,
       reportedAt: host.facts?.observedAt ?? null,
+      // A pool member is sized for its work: its own server's RAM is part of that size.
+      dedicated: elastic.has(host.environmentId),
       policy: readResourcePolicy(db, host.environmentId),
       commitments: held.commitments,
       unconfirmedStarts: held.unconfirmedStarts,

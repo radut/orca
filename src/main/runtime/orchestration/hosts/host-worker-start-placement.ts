@@ -194,7 +194,7 @@ export async function placeWorkerStart(
       needs,
       key,
       waitMs,
-      projectKey: projectKeyOf(values)
+      projectKey: projectKeyOf(runtime.getOrchestrationDb(), values)
     })
     return { values: paramsFor(values, environmentId), ...named, key }
   }
@@ -213,7 +213,7 @@ export async function placeWorkerStart(
         key,
         waitMs,
         prefer: typeof values.prefer === 'string' ? values.prefer : undefined,
-        projectKey: projectKeyOf(values)
+        projectKey: projectKeyOf(runtime.getOrchestrationDb(), values)
       })
   try {
     if (placed.pin.environmentId !== COORDINATOR_HOST_ID) {

@@ -1,16 +1,23 @@
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RpcContext } from '../../rpc/core'
 import { OrchestrationError } from '../orchestration-error'
-import { hostRepoKey } from '../db/hosts/host-repo-store'
-import { listProjectLimits, writeProjectLimit } from '../db/hosts/host-work-needs-store'
+import {
+  listProjectLimits,
+  readProjectLimit,
+  writeProjectLimit
+} from '../db/hosts/host-work-needs-store'
 import type { ProjectLimitSetParams } from '../../../../shared/rpc-contract/orchestration/orchestration-host-registry-params'
-import { projectWorkerCount } from './project-worker-limit'
+import { projectKeyFor, projectWorkerCount } from './project-worker-limit'
 
 type SetParams = ReturnType<typeof ProjectLimitSetParams.parse>
 
 export type ProjectLimitStatus = { projectKey: string; maxWorkers: number; running: number }
 
-/** Sets (or with null removes) a project's cap on workers at once, outside agent sessions. */
+/**
+ * Sets (or with null removes) a project's cap on workers at once. A limit protects the owner's
+ * machines from fan-out, so an agent session may only tighten it (set a lower one, or one where
+ * none was); raising or removing it is done by you outside an agent session. A paired Orca never.
+ */
 export function setProjectLimit(
   runtime: OrcaRuntimeService,
   params: SetParams,
@@ -20,7 +27,16 @@ export function setProjectLimit(
     throw new OrchestrationError('forbidden', 'A paired Orca cannot change this Orca’s limits.')
   }
   const db = runtime.getOrchestrationDb()
-  const projectKey = hostRepoKey(params.repo)
+  const projectKey = projectKeyFor(db, params.repo)
+  const current = readProjectLimit(db, projectKey)
+  const tightens = params.maxWorkers !== null && (current === null || params.maxWorkers <= current)
+  if (ctx.orchestrationCaller && !tightens) {
+    throw new OrchestrationError(
+      'forbidden',
+      `An agent session can only lower ${projectKey}'s worker limit; raising or removing it is done by you outside an agent session. No effects were applied.`,
+      { effectsApplied: false }
+    )
+  }
   writeProjectLimit(db, projectKey, params.maxWorkers)
   return params.maxWorkers === null
     ? { projectKey, removed: true }
