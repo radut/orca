@@ -68,6 +68,32 @@ export type ActiveModelRelay = {
 
 let active: ActiveModelRelay | null = null
 
+/** Before a host is handed a relay grant: its relay address, and its client certificate made
+ *  current; a refusal when it cannot have one. */
+export type RelayHostPreparation = (
+  environmentId: string,
+  peerFingerprint: string
+) => Promise<{ relayUrl: string } | { refused: string }>
+
+// Until the host registry installs its own, every host gets the relay's first address as it is.
+let prepareRelayHost: RelayHostPreparation | null = null
+
+export function installRelayHostPreparation(prepare: RelayHostPreparation | null): void {
+  prepareRelayHost = prepare
+}
+
+export async function relayHostAddress(
+  environmentId: string,
+  peerFingerprint: string
+): Promise<{ relayUrl: string } | { refused: string }> {
+  if (!active) {
+    return { refused: 'The relay is not running.' }
+  }
+  return prepareRelayHost
+    ? prepareRelayHost(environmentId, peerFingerprint)
+    : { relayUrl: active.url }
+}
+
 /** The running relay, for launches that issue tokens and for usage reads; null when it is off. */
 export function getModelRelay(): ActiveModelRelay | null {
   return active

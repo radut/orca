@@ -13,7 +13,7 @@ import { workerAccountCandidates } from './worker-account-candidates'
 import { pickWorkerAccount } from './worker-account-pick'
 import { recordWorkerAccountHandout } from './worker-account-handouts'
 import { hostMayUseCoordinatorAccounts, hostTakesWorkerLogins } from './worker-account-trust'
-import { getModelRelay } from '../../../model-relay/model-relay-runtime'
+import { getModelRelay, relayHostAddress } from '../../../model-relay/model-relay-runtime'
 import { ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
 import type { RemoteRunLinkRow } from '../db/remote-owned/remote-run-links'
@@ -134,7 +134,14 @@ async function grantRelayLaunch(args: {
   }
   // System default is this coordinator's own CLI login, which the relay can use as well.
   const accountId = pick.kind === 'account' ? pick.accountId : null
-  const { token, relayUrl, revoke } = args.relay(args.agent, accountId, args.grantId)
+  const issued = await args.relay(args.agent, accountId, args.grantId)
+  if ('refused' in issued) {
+    if (args.params.account !== undefined) {
+      throw refusal(`${args.serverName} cannot use this computer's accounts: ${issued.refused}`)
+    }
+    return undefined
+  }
+  const { token, relayUrl, revoke } = issued
   const ref: WorkerAccountGrantRefValue = {
     grantId: args.grantId,
     agent: args.agent,
@@ -157,7 +164,7 @@ type RelayIssuer = (
   agent: WorkerAccountAgent,
   accountId: string | null,
   grantId: string
-) => { token: string; relayUrl: string; revoke: () => void }
+) => Promise<{ token: string; relayUrl: string; revoke: () => void } | { refused: string }>
 
 /** The account id a relay grant names for the coordinator's own CLI login. */
 export const RELAY_SYSTEM_ACCOUNT = 'system'
@@ -225,7 +232,12 @@ function relayIssuer(
   if (!relay) {
     return undefined
   }
-  return (agent, accountId, grantId) => {
+  return async (agent, accountId, grantId) => {
+    // The host's own relay address, with its client certificate made current first.
+    const address = await relayHostAddress(environmentId, peerFingerprint)
+    if ('refused' in address) {
+      return address
+    }
     const token = relay.tokens.issue({
       agent,
       accountId,
@@ -236,7 +248,7 @@ function relayIssuer(
       // Only an owner-tier host's launch may move to another account on a usage limit.
       mayUseAccounts: ownerTier ? 'any' : accountId === null ? [] : [accountId]
     })
-    return { token, relayUrl: relay.url, revoke: () => relay.tokens.revoke(token) }
+    return { token, relayUrl: address.relayUrl, revoke: () => relay.tokens.revoke(token) }
   }
 }
 
