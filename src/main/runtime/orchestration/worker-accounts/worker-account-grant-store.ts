@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, rm } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { stageCredentialFile } from '../../../credentials/credential-file-io'
 import {
@@ -33,6 +33,39 @@ function peerRoot(userDataPath: string, peer: string): string {
  *  account, and the shared transcripts let a worker resume after it moves to another account. */
 export function workerClaudeHome(userDataPath: string, peer: string): string {
   return join(peerRoot(userDataPath, peer), 'claude-home')
+}
+
+/** A Codex home with no login, whose model calls all go to the coordinator's relay. */
+export function workerRelayCodexHome(userDataPath: string, peer: string): string {
+  return join(peerRoot(userDataPath, peer), 'codex-relay', 'home')
+}
+
+/** The env var a relayed Codex sends as its provider key: the launch's relay token. */
+export const RELAY_CODEX_TOKEN_ENV = 'ORCA_MODEL_RELAY_TOKEN'
+
+/**
+ * Everything a relayed Codex needs so it calls nothing but the relay: its ChatGPT traffic, the
+ * update check, analytics and the curated-plugin sync (a git clone) are the calls it makes on its own.
+ */
+async function writeRelayCodexConfig(home: string, relayUrl: string): Promise<void> {
+  const config = [
+    'model_provider = "orca-relay"',
+    `chatgpt_base_url = "${relayUrl}/chatgpt"`,
+    'check_for_update_on_startup = false',
+    '[analytics]',
+    'enabled = false',
+    '[features]',
+    'plugins = false',
+    '[model_providers.orca-relay]',
+    'name = "Orca relay"',
+    `base_url = "${relayUrl}/chatgpt/codex"`,
+    'wire_api = "responses"',
+    `env_key = "${RELAY_CODEX_TOKEN_ENV}"`,
+    'requires_openai_auth = false',
+    ''
+  ].join('\n')
+  await mkdir(home, { recursive: true, mode: 0o700 })
+  await writeFile(join(home, 'config.toml'), config, { mode: 0o600 })
 }
 
 /** A Codex login lives in its home's auth.json, so each granted Codex account has its own home. */
@@ -77,8 +110,10 @@ export type StoredGrant = {
   agent: AccountGrantPutParamsValue['agent']
   accountId: string
   label?: string
-  /** Claude only; a Codex login is kept in its home's auth.json. */
+  /** A Claude setup token, or a relay launch token. */
   token?: string
+  /** Set for a relay launch: the coordinator's relay the agent sends its model calls to. */
+  relayUrl?: string
   /** Codex only: the coordinator's lease generation this login was handed out under. */
   epoch?: number
 }
@@ -125,9 +160,13 @@ export async function putWorkerAccountGrant(
       agent: params.agent,
       accountId: params.accountId,
       ...(params.label ? { label: params.label } : {}),
-      token: credential.token
+      token: credential.token,
+      ...(credential.kind === 'model-relay-launch' ? { relayUrl: credential.relayUrl } : {})
     }
     await mkdir(workerClaudeHome(userDataPath, peer), { recursive: true, mode: 0o700 })
+    if (credential.kind === 'model-relay-launch' && params.agent === 'codex') {
+      await writeRelayCodexConfig(workerRelayCodexHome(userDataPath, peer), credential.relayUrl)
+    }
     await stageCredentialFile(file, JSON.stringify(stored), {
       createDirectory: true,
       durable: true
@@ -181,10 +220,25 @@ export async function workerAccountGrantLaunchEnv(
       { effectsApplied: false }
     )
   }
+  const marker = grantMarker(peer, stored.grantId)
+  if (stored.relayUrl) {
+    return stored.agent === 'claude'
+      ? {
+          [CLAUDE_LAUNCH_ACCOUNT_PIN_ENV]: workerClaudeHome(userDataPath, peer),
+          [LAUNCH_ACCOUNT_GRANT_ENV]: marker,
+          ANTHROPIC_BASE_URL: `${stored.relayUrl}/anthropic`,
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
+          DISABLE_AUTOUPDATER: '1'
+        }
+      : {
+          [CODEX_LAUNCH_ACCOUNT_PIN_ENV]: workerRelayCodexHome(userDataPath, peer),
+          [LAUNCH_ACCOUNT_GRANT_ENV]: marker
+        }
+  }
   if (stored.agent === 'claude') {
     return {
       [CLAUDE_LAUNCH_ACCOUNT_PIN_ENV]: workerClaudeHome(userDataPath, peer),
-      [LAUNCH_ACCOUNT_GRANT_ENV]: grantMarker(peer, stored.grantId)
+      [LAUNCH_ACCOUNT_GRANT_ENV]: marker
     }
   }
   return { [CODEX_LAUNCH_ACCOUNT_PIN_ENV]: workerCodexHome(userDataPath, peer, stored.accountId) }

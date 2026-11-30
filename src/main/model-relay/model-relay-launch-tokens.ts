@@ -9,6 +9,8 @@ export type ModelRelayLaunch = {
   /** The paired host it was issued to; null for a launch on the coordinator itself. */
   environmentId: string | null
   dispatchId: string | null
+  /** The accounts a usage limit may move it to: any (an owner-tier host), or only these. */
+  mayUseAccounts: 'any' | readonly string[]
   issuedAt: number
 }
 

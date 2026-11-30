@@ -3,6 +3,7 @@ import {
   isWorkerAccountAgent,
   WORKER_ACCOUNT_SELECTED,
   type AccountGrantPutParamsValue,
+  type WorkerAccountAgent,
   type WorkerAccountGrantRefValue
 } from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import { readClaudeWorkerToken } from '../../../claude-accounts/worker-tokens/claude-worker-token-store'
@@ -11,7 +12,8 @@ import { OrchestrationError } from '../orchestration-error'
 import { workerAccountCandidates } from './worker-account-candidates'
 import { pickWorkerAccount } from './worker-account-pick'
 import { recordWorkerAccountHandout } from './worker-account-handouts'
-import { hostTakesWorkerLogins } from './worker-account-trust'
+import { hostMayUseCoordinatorAccounts, hostTakesWorkerLogins } from './worker-account-trust'
+import { getModelRelay } from '../../../model-relay/model-relay-runtime'
 import { ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
 import type { RemoteRunLinkRow } from '../db/remote-owned/remote-run-links'
@@ -35,7 +37,14 @@ export async function grantWorkerAccountOnServer(args: {
   grantId: string
   /** Owner trust tier: only such a host is ever handed a login. */
   hostTrusted: boolean
+  /** Any tier but none: the host may run agents on this coordinator's accounts through its relay. */
+  hostMayRelay: boolean
   serverTakesGrants: boolean
+  /** Set while this coordinator runs the model relay: a per-launch token in place of any login. */
+  relay?: (
+    agent: WorkerAccountAgent,
+    accountId: string | null
+  ) => { token: string; relayUrl: string }
   send: SendGrant
 }): Promise<WorkerAccountGrantRefValue | undefined> {
   const { params } = args
@@ -47,6 +56,9 @@ export async function grantWorkerAccountOnServer(args: {
     return undefined
   }
   const agent = params.agent
+  if (args.relay && args.serverTakesGrants) {
+    return grantRelayLaunch({ ...args, agent, relay: args.relay })
+  }
   if (!args.hostTrusted) {
     if (explicit) {
       throw refusal(
@@ -99,6 +111,51 @@ export async function grantWorkerAccountOnServer(args: {
   return ref
 }
 
+/** The relay path: the host gets a per-launch token and the relay's address, never a login. */
+async function grantRelayLaunch(args: {
+  runtime: Pick<OrcaRuntimeService, 'getAccountsSnapshot'>
+  params: { account?: string }
+  agent: WorkerAccountAgent
+  serverName: string
+  grantId: string
+  hostMayRelay: boolean
+  relay: (
+    agent: WorkerAccountAgent,
+    accountId: string | null
+  ) => { token: string; relayUrl: string }
+  send: SendGrant
+}): Promise<WorkerAccountGrantRefValue | undefined> {
+  if (!args.hostMayRelay) {
+    if (args.params.account !== undefined) {
+      throw refusal(`${args.serverName} may not run agents on this computer's accounts.`)
+    }
+    return undefined
+  }
+  const pick = pickWorkerAccount(
+    args.params.account ?? WORKER_ACCOUNT_SELECTED,
+    workerAccountCandidates(await args.runtime.getAccountsSnapshot(), args.agent, () => false)
+  )
+  if (pick.kind === 'refused') {
+    throw refusal(pick.reason)
+  }
+  // System default is this coordinator's own CLI login, which the relay can use as well.
+  const accountId = pick.kind === 'account' ? pick.accountId : null
+  const { token, relayUrl } = args.relay(args.agent, accountId)
+  const ref: WorkerAccountGrantRefValue = {
+    grantId: args.grantId,
+    agent: args.agent,
+    accountId: accountId ?? RELAY_SYSTEM_ACCOUNT
+  }
+  await args.send(
+    { ...ref, credential: { kind: 'model-relay-launch', token, relayUrl } },
+    GRANT_PUT_TIMEOUT_MS
+  )
+  return ref
+}
+
+/** The account id a relay grant names for the coordinator's own CLI login. */
+export const RELAY_SYSTEM_ACCOUNT = 'system'
+
 function refusal(message: string): OrchestrationError {
   return new OrchestrationError('invalid_argument', `${message} No effects were applied.`, {
     effectsApplied: false
@@ -122,6 +179,11 @@ export async function grantRemoteOwnedWorkerAccount(
     serverName: server.name,
     grantId: grantIdFor(requestKey),
     hostTrusted: hostTakesWorkerLogins(server.environmentId, server.peerFingerprint),
+    hostMayRelay: hostMayUseCoordinatorAccounts(server.environmentId, server.peerFingerprint),
+    relay: relayIssuer(
+      server.environmentId,
+      hostTakesWorkerLogins(server.environmentId, server.peerFingerprint)
+    ),
     serverTakesGrants: await serverSupports(
       runtime,
       server,
@@ -144,6 +206,30 @@ export async function grantRemoteOwnedWorkerAccount(
     })
   }
   return accountGrant ? { account: undefined, accountGrant } : { account: undefined }
+}
+
+/** Issues relay tokens for launches on `environmentId` while the relay runs; undefined otherwise. */
+function relayIssuer(
+  environmentId: string,
+  ownerTier: boolean
+):
+  | ((agent: WorkerAccountAgent, accountId: string | null) => { token: string; relayUrl: string })
+  | undefined {
+  const relay = getModelRelay()
+  if (!relay) {
+    return undefined
+  }
+  return (agent, accountId) => ({
+    token: relay.tokens.issue({
+      agent,
+      accountId,
+      environmentId,
+      dispatchId: null,
+      // Only an owner-tier host's launch may move to another account on a usage limit.
+      mayUseAccounts: ownerTier ? 'any' : accountId === null ? [] : [accountId]
+    }),
+    relayUrl: relay.server.url
+  })
 }
 
 export function grantIdFor(requestKey: string): string {

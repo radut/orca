@@ -15,3 +15,11 @@ export function installWorkerAccountTrust(next: TrustLookup | null): void {
 export function hostTakesWorkerLogins(environmentId: string, peerFingerprint: string): boolean {
   return lookup(environmentId, peerFingerprint) === 'owner'
 }
+
+/** Any tier but none: agents there may run on this coordinator's accounts through its relay. */
+export function hostMayUseCoordinatorAccounts(
+  environmentId: string,
+  peerFingerprint: string
+): boolean {
+  return lookup(environmentId, peerFingerprint) !== 'none'
+}

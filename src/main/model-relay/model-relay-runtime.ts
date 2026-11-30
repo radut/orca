@@ -83,10 +83,11 @@ async function nextRelayAccount(
   }
   noteAccountExhausted(launch.accountId, resetsAt)
   const snapshot = await runtime.getAccountsSnapshot()
-  const pick = pickWorkerAccount(
-    WORKER_ACCOUNT_SPREAD,
-    workerAccountCandidates(snapshot, launch.agent, () => false)
+  const allowed = launch.mayUseAccounts
+  const candidates = workerAccountCandidates(snapshot, launch.agent, () => false).filter(
+    (candidate) => allowed === 'any' || allowed.includes(candidate.accountId)
   )
+  const pick = pickWorkerAccount(WORKER_ACCOUNT_SPREAD, candidates)
   // A pick that only waits on a reset, or the same account, leaves the limit to the agent.
   return pick.kind === 'account' &&
     pick.exhaustedUntil === undefined &&

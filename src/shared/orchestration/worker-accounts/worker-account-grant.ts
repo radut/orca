@@ -40,6 +40,16 @@ export const WorkerAccountCredential = lazyZodSchema(() =>
       token: z.string().min(20).max(4096).regex(/^\S+$/, 'Invalid token')
     }),
     z.object({
+      /** No login at all: the agent sends its model calls to the coordinator's relay with this
+       *  per-launch token, and the coordinator attaches its own login there. */
+      kind: z.literal('model-relay-launch'),
+      token: z.string().regex(/^orl_[A-Za-z0-9_-]{20,128}$/, 'Invalid relay token'),
+      relayUrl: z
+        .string()
+        .max(512)
+        .regex(/^https?:\/\/[A-Za-z0-9.:[\]-]+(:\d{1,5})?$/, 'Invalid relay address')
+    }),
+    z.object({
       kind: z.literal('codex-auth-lease'),
       authJson: z.string().min(2).max(65_536),
       epoch: z.number().int().nonnegative()
@@ -65,6 +75,9 @@ export function credentialFitsAgent(
   agent: WorkerAccountAgent,
   credential: WorkerAccountCredentialValue
 ): boolean {
+  if (credential.kind === 'model-relay-launch') {
+    return true
+  }
   return agent === 'claude'
     ? credential.kind === 'claude-setup-token'
     : credential.kind === 'codex-auth-lease'
