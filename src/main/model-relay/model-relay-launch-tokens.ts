@@ -13,6 +13,8 @@ export type ModelRelayLaunch = {
   grantId: string | null
   /** The pairing it was issued under: trust is checked against it on every use. */
   peerFingerprint: string | null
+  /** The address it was first presented from; later uses from anywhere else are refused. */
+  source: string | null
   /** The accounts a usage limit may move it to: any (an owner-tier host), or only these. */
   mayUseAccounts: 'any' | readonly string[]
   issuedAt: number
@@ -33,9 +35,9 @@ function digest(token: string): Buffer {
 export class ModelRelayLaunchTokens {
   private readonly launches = new Map<string, ModelRelayLaunch>()
 
-  issue(launch: Omit<ModelRelayLaunch, 'issuedAt'>, now: number = Date.now()): string {
+  issue(launch: Omit<ModelRelayLaunch, 'issuedAt' | 'source'>, now: number = Date.now()): string {
     const token = `${TOKEN_PREFIX}${randomBytes(32).toString('base64url')}`
-    this.launches.set(digest(token).toString('hex'), { ...launch, issuedAt: now })
+    this.launches.set(digest(token).toString('hex'), { ...launch, source: null, issuedAt: now })
     return token
   }
 
@@ -55,6 +57,23 @@ export class ModelRelayLaunchTokens {
       }
     }
     return null
+  }
+
+  /**
+   * Ties the token to the address it is first presented from (the host's tailnet or pod address):
+   * a token copied elsewhere is refused. False when it was already used from another address.
+   */
+  bindSource(token: string, source: string): boolean {
+    const key = digest(token).toString('hex')
+    const launch = this.launches.get(key)
+    if (!launch || !source) {
+      return false
+    }
+    if (launch.source === null) {
+      this.launches.set(key, { ...launch, source })
+      return true
+    }
+    return launch.source === source
   }
 
   /** Drops the one token, e.g. when the grant carrying it could not be delivered. */

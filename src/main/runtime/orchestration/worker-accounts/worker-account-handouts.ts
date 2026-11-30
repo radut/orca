@@ -84,3 +84,26 @@ export function currentWorkerAccountHandout(
     .prepare('SELECT * FROM worker_account_handouts WHERE grant_id = ? AND conversation_id = ?')
     .get(startGrantId(placement.request_key), conversationId) as WorkerAccountHandout | undefined
 }
+
+/** Every grant this Orca ever gave `dispatchId`: the one its start put and each switch's since. */
+export function allWorkerAccountHandoutGrantIds(
+  db: OrchestrationDb,
+  conversationId: string,
+  dispatchId: string,
+  startGrantId: (requestKey: string) => string
+): string[] {
+  const dispatch = getRemoteDispatch(db, dispatchId)
+  if (dispatch?.conversation_id !== conversationId) {
+    return []
+  }
+  table(db)
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the SELECT names exactly this column.
+  const switched = db.db
+    .prepare(
+      'SELECT grant_id FROM worker_account_handouts WHERE dispatch_id = ? AND conversation_id = ?'
+    )
+    .all(dispatchId, conversationId) as { grant_id: string }[]
+  const placement = getRemotePlacement(db, dispatch.task_id)
+  const start = placement?.dispatch_id === dispatchId ? [startGrantId(placement.request_key)] : []
+  return [...new Set([...start, ...switched.map((row) => row.grant_id)])]
+}

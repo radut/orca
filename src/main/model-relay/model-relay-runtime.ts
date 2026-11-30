@@ -16,6 +16,11 @@ import { startModelRelayServer, type ModelRelayServer } from './model-relay-serv
 
 /** `host:port` the relay listens on, e.g. the coordinator's tailnet address. Unset: no relay. */
 export const MODEL_RELAY_LISTEN_ENV = 'ORCA_MODEL_RELAY_LISTEN'
+/** Set when the coordinator's own agents also go through the relay: then it alone refreshes logins. */
+export const MODEL_RELAY_OWNS_REFRESH_ENV = 'ORCA_MODEL_RELAY_OWNS_REFRESH'
+
+// A wildcard would expose the relay on every interface; it must name the tailnet or LAN address.
+const WILDCARD_HOSTS = new Set(['0.0.0.0', '::', ''])
 
 type RelayRuntime = Pick<OrcaRuntimeService, 'getAccountsSnapshot' | 'requireStore'>
 
@@ -37,10 +42,11 @@ export function parseModelRelayListen(
 ): { host: string; port: number } | null {
   const match = value?.trim().match(/^(\[[0-9a-fA-F:]+\]|[0-9a-zA-Z.-]+):(\d{1,5})$/)
   const port = match ? Number(match[2]) : Number.NaN
-  if (!match || !Number.isInteger(port) || port < 1 || port > 65_535) {
+  const host = match ? match[1].replace(/^\[|\]$/g, '') : ''
+  if (!match || WILDCARD_HOSTS.has(host) || !Number.isInteger(port) || port < 1 || port > 65_535) {
     return null
   }
-  return { host: match[1].replace(/^\[|\]$/g, ''), port }
+  return { host, port }
 }
 
 /** Where an account's login lives on this coordinator; null System default means the CLI's own. */
@@ -111,6 +117,7 @@ export async function startModelRelayFromEnvironment(
   const server = await startModelRelayServer(listen, {
     tokens,
     accounting,
+    ownsRefresh: env[MODEL_RELAY_OWNS_REFRESH_ENV] === '1',
     accountHome: (agent, accountId) => modelRelayAccountHome(runtime, agent, accountId),
     onUsageLimit: (launch, resetsAt) => nextRelayAccount(runtime, launch, resetsAt),
     // A host whose trust dropped to none since its launch stops getting answers at once.

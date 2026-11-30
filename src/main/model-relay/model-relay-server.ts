@@ -7,6 +7,7 @@ import {
 } from './model-relay-accounting'
 import {
   freshModelRelayCredential,
+  readModelRelayCredential,
   refreshModelRelayCredential,
   type ModelRelayAccountHome,
   type ModelRelayCredential
@@ -37,6 +38,9 @@ export type ModelRelayServerDeps = {
     launch: ModelRelayLaunch,
     resetsAt: number | null
   ) => Promise<string | null | undefined>
+  /** The relay is the only refresher of these logins (the coordinator's own agents use it too).
+   *  Otherwise the coordinator's CLIs refresh them, and an expired login waits for that. */
+  ownsRefresh: boolean
   /** Whether the launch's host may still use this coordinator's accounts (trust can drop). */
   launchAllowed?: (launch: ModelRelayLaunch) => boolean
   /** One line per request: method, route, status; never a header or a body. */
@@ -105,7 +109,14 @@ async function relay(
   }
   const token = presentedRelayToken(req.headers)
   const launch = deps.tokens.resolve(token)
-  if (!launch || !token || launch.agent !== route.agent || deps.launchAllowed?.(launch) === false) {
+  const source = (req.socket.remoteAddress ?? '').replace(/^::ffff:/, '')
+  if (
+    !launch ||
+    !token ||
+    launch.agent !== route.agent ||
+    deps.launchAllowed?.(launch) === false ||
+    !deps.tokens.bindSource(token, source)
+  ) {
     refuse(res, 401, 'This launch has no relay grant here.')
     return
   }
@@ -123,10 +134,17 @@ async function relay(
       refuse(res, 503, 'The coordinator no longer has this account.')
       return
     }
-    const credential = await freshModelRelayCredential(home)
+    const credential = deps.ownsRefresh
+      ? await freshModelRelayCredential(home)
+      : await readModelRelayCredential(home)
+    if (!deps.ownsRefresh && credential.expiresAt !== null && credential.expiresAt <= Date.now()) {
+      // The coordinator's own CLI refreshes it; the agent holds and retries meanwhile.
+      refuse(res, 503, "The coordinator's login is being renewed; try again shortly.")
+      return
+    }
     const answer = await sendUpstream(route, req, body, credential)
     const where = `${req.method} ${route.upstreamHost}${upstreamPath(route, (req.url ?? '').split('?')[0])}`
-    if (answer.status === 401 && !refreshed) {
+    if (answer.status === 401 && !refreshed && deps.ownsRefresh) {
       answer.body.resume()
       refreshed = true
       await refreshModelRelayCredential(home, credential.accessToken)
@@ -183,6 +201,10 @@ export function startModelRelayServer(
         res.destroy()
       }
     })
+  })
+  // No route upgrades: a client asking for a WebSocket hears it at once and falls back to HTTP.
+  server.on('upgrade', (_req, socket) => {
+    socket.end('HTTP/1.1 426 Upgrade Required\r\nConnection: close\r\nContent-Length: 0\r\n\r\n')
   })
   server.requestTimeout = 0
   server.keepAliveTimeout = 120_000

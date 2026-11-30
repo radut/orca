@@ -14,7 +14,11 @@ import { getModelRelay } from '../../../model-relay/model-relay-runtime'
 import { callRemoteOwnedServer } from '../federation/remote-owned/remote-owned-calls'
 import { noteAccountExhausted, workerAccountCandidates } from './worker-account-candidates'
 import { grantIdFor } from './worker-account-grant-send'
-import { currentWorkerAccountHandout, recordWorkerAccountHandout } from './worker-account-handouts'
+import {
+  allWorkerAccountHandoutGrantIds,
+  currentWorkerAccountHandout,
+  recordWorkerAccountHandout
+} from './worker-account-handouts'
 import { pickWorkerAccount } from './worker-account-pick'
 import { hostTakesWorkerLogins } from './worker-account-trust'
 
@@ -222,13 +226,14 @@ export function revokeRelayTokensOfSettledWorker(
   if (!isRemoteDispatchTerminal(dispatch)) {
     return 0
   }
-  const handout = currentWorkerAccountHandout(
+  // Every grant it was ever given, the start's and each switch's, not only the latest.
+  const grantIds = allWorkerAccountHandoutGrantIds(
     db,
     item.conversationId,
     dispatch.dispatch_id,
     grantIdFor
   )
-  return handout ? relay.tokens.revokeGrant(handout.grant_id) : 0
+  return grantIds.reduce((revoked, grantId) => revoked + relay.tokens.revokeGrant(grantId), 0)
 }
 
 /** What an imported item from a paired host means for the accounts this coordinator handed out. */

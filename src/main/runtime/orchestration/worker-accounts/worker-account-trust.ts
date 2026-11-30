@@ -16,10 +16,13 @@ export function hostTakesWorkerLogins(environmentId: string, peerFingerprint: st
   return lookup(environmentId, peerFingerprint) === 'owner'
 }
 
-/** Any tier but none: agents there may run on this coordinator's accounts through its relay. */
+// The tiers whose agents may run on this coordinator's accounts through its relay; anything else,
+// an unknown tier included, may not.
+const RELAY_TIERS: ReadonlySet<string> = new Set<WorkerAccountTrustTier>(['owner', 'restricted'])
+
 export function hostMayUseCoordinatorAccounts(
   environmentId: string,
   peerFingerprint: string
 ): boolean {
-  return lookup(environmentId, peerFingerprint) !== 'none'
+  return RELAY_TIERS.has(lookup(environmentId, peerFingerprint))
 }
