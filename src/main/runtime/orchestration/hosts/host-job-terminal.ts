@@ -1,15 +1,26 @@
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { COORDINATOR_HOST_ID } from '../../../../shared/orchestration/hosts/host-registry-contract'
 
+/** Where a job runs, as placed: every call there is fenced to this pairing. */
+export type JobTarget = {
+  environmentId: string
+  peerFingerprint: string | null
+  pairingRevision: number | null
+}
+
+/** The host behind the job's environment is no longer the one it was placed on. */
+export class JobHostChangedError extends Error {}
+
 /** What a job needs of its host's terminals, here or on a paired server. */
 export type JobTerminalCalls = {
+  /** Idempotent per job ID: a retry adopts the terminal an earlier try made. */
   create(input: {
     worktree: string
     command: string
     title: string
     jobId: string
   }): Promise<string>
-  /** Waits up to timeoutMs for the command to end: its exit code, or null if still running. */
+  /** Waits up to timeoutMs for the command to end. */
   waitExit(handle: string, timeoutMs: number): Promise<{ exited: boolean; exitCode: number | null }>
   tail(handle: string, lines: number): Promise<string[]>
 }
@@ -17,6 +28,8 @@ export type JobTerminalCalls = {
 // Room for the answer after a remote wait that ran its full time.
 const CALL_MARGIN_MS = 10_000
 const CREATE_TIMEOUT_MS = 60_000
+// The client identity local job terminals are deduplicated under.
+const LOCAL_JOB_CLIENT = 'orchestration-jobs'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -41,22 +54,48 @@ function tailOf(read: unknown): string[] {
 
 function localCalls(runtime: OrcaRuntimeService): JobTerminalCalls {
   return {
-    create: async ({ worktree, command, title }) =>
-      (await runtime.createTerminal(worktree, { command, title })).handle,
+    create: async ({ worktree, command, title, jobId }) =>
+      (
+        await runtime.dedupeTerminalCreate(
+          LOCAL_JOB_CLIENT,
+          worktree,
+          jobId,
+          true,
+          (selector, handle) =>
+            runtime.createTerminal(selector, {
+              command,
+              title,
+              ...(handle ? { preAllocatedHandle: handle } : {})
+            })
+        )
+      ).handle,
     waitExit: async (handle, timeoutMs) =>
       exitOf(await runtime.waitForTerminal(handle, { condition: 'exit', timeoutMs })),
     tail: async (handle, lines) => tailOf(await runtime.readTerminal(handle, { limit: lines }))
   }
 }
 
-function remoteCalls(runtime: OrcaRuntimeService, environmentId: string): JobTerminalCalls {
-  const call = (method: string, params: unknown, timeoutMs: number) =>
-    runtime.callOrchestrationWorkerServer(environmentId, method, params, timeoutMs)
+function remoteCalls(runtime: OrcaRuntimeService, target: JobTarget): JobTerminalCalls {
+  const call = async (method: string, params: unknown, timeoutMs: number) => {
+    const server = await runtime.resolveOrchestrationWorkerServer(target.environmentId)
+    if (server.peerFingerprint !== target.peerFingerprint) {
+      throw new JobHostChangedError(`${server.name} was paired again since the job was placed.`)
+    }
+    return runtime.callOrchestrationWorkerServer(
+      target.environmentId,
+      method,
+      params,
+      timeoutMs,
+      undefined,
+      target.pairingRevision === null
+        ? undefined
+        : { expectedEnvironmentPairingRevision: target.pairingRevision }
+    )
+  }
   return {
     create: async ({ worktree, command, title, jobId }) => {
       const created = await call(
         'terminal.create',
-        // The job ID makes a retried create find the terminal the first one made.
         {
           worktree,
           command,
@@ -94,19 +133,24 @@ function remoteCalls(runtime: OrcaRuntimeService, environmentId: string): JobTer
   }
 }
 
-export function jobTerminalCalls(
-  runtime: OrcaRuntimeService,
-  environmentId: string
-): JobTerminalCalls {
-  return environmentId === COORDINATOR_HOST_ID
+export function jobTerminalCalls(runtime: OrcaRuntimeService, target: JobTarget): JobTerminalCalls {
+  return target.environmentId === COORDINATOR_HOST_ID
     ? localCalls(runtime)
-    : remoteCalls(runtime, environmentId)
+    : remoteCalls(runtime, target)
 }
 
-/** The command as typed into the host's shell, ending the shell with the command's own status. */
+function shellQuote(text: string): string {
+  return `'${text.replaceAll("'", `'\\''`)}'`
+}
+
+/**
+ * The line typed into the host's shell: the job's command run whole by sh, replacing the shell, so
+ * the terminal ends with the command's own status whatever it ends with (a `;`, a comment).
+ * Null for a host that is not known to have sh.
+ */
 export function jobShellCommand(command: string, os: string | null): string | null {
-  if (os === 'win32') {
+  if (os === null || os === 'win32') {
     return null
   }
-  return `${command}; exit`
+  return `exec sh -c ${shellQuote(command)}`
 }

@@ -27,7 +27,7 @@ export const ORCHESTRATION_HOST_JOB_METHODS = [
     params: JobShowParams,
     handler: async (params, { runtime }) => {
       const { showHostJob } = await import('../../../orchestration/hosts/host-job')
-      return showHostJob(runtime, params.job, params.waitMs ?? 0)
+      return showHostJob(runtime, params.job, params.waitMs ?? 0, params.lines)
     }
   }),
   defineOrchestrationMethod({

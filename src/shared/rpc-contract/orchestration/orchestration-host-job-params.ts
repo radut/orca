@@ -19,7 +19,8 @@ export const JobShowParams = lazyZodSchema(() =>
   z
     .object({
       job: z.string().min(1).max(64),
-      waitMs: z.number().int().min(0).max(600_000).optional()
+      waitMs: z.number().int().min(0).max(600_000).optional(),
+      lines: z.number().int().min(1).max(5000).optional()
     })
     .strict()
 )

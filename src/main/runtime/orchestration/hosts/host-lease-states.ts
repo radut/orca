@@ -6,8 +6,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-/** A runtime that may carry the liveness lease monitor (absent in builds without it). */
-export type LeaseSourceRuntime = { getFederationLeases?: () => unknown }
+/** An orchestration runtime that may carry the liveness lease monitor (absent in builds without it). */
+export type LeaseSourceRuntime = {
+  getOrchestrationDb(): unknown
+  getFederationLeases?: () => unknown
+}
 
 /**
  * Each paired server's lease state, read live from the runtime's lease monitor when this build has

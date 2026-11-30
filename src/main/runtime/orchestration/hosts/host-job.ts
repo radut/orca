@@ -8,7 +8,9 @@ import {
   claimHostJob,
   findHostJobByRequest,
   getHostJob,
-  updateHostJob
+  noteHostJobError,
+  updateHostJob,
+  type StoredHostJob
 } from '../db/hosts/host-job-store'
 import {
   COORDINATOR_HOST_ID,
@@ -23,8 +25,11 @@ import {
 import { placeBySelector } from './host-start-placement'
 import { checkStartTarget } from './host-start-target'
 import { NO_HOLD } from './host-placement-holds'
-import { readHostLeaseStates } from './host-lease-states'
-import { jobShellCommand, jobTerminalCalls } from './host-job-terminal'
+import type { OrchestrationWorkerServer } from '../federation/environment-transport'
+import type { JobTarget } from './host-job-terminal'
+import { JobHostChangedError, jobShellCommand, jobTerminalCalls } from './host-job-terminal'
+import { checkHostJob, followHostJob, reconcileHostJobs } from './host-job-watch'
+import { listRegisteredHosts } from './host-registry'
 
 export type JobStartInput = {
   on: string
@@ -38,6 +43,38 @@ export type JobStartInput = {
 
 const OUTPUT_LINES = 40
 
+const LOCAL_TARGET: JobTarget = {
+  environmentId: COORDINATOR_HOST_ID,
+  peerFingerprint: null,
+  pairingRevision: null
+}
+
+function serverTarget(server: OrchestrationWorkerServer): JobTarget {
+  return {
+    environmentId: server.environmentId,
+    peerFingerprint: server.peerFingerprint,
+    pairingRevision: server.pairingRevision ?? null
+  }
+}
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+/** The host's OS, asking it when the registry has no facts yet: sh is only assumed where known. */
+async function hostOs(runtime: OrcaRuntimeService, environmentId: string): Promise<string | null> {
+  if (environmentId === COORDINATOR_HOST_ID) {
+    return process.platform
+  }
+  const db = runtime.getOrchestrationDb()
+  const known = getStoredHost(db, environmentId)?.facts?.os
+  if (known) {
+    return known
+  }
+  await listRegisteredHosts(runtime, { refresh: 'stale' })
+  return getStoredHost(db, environmentId)?.facts?.os ?? null
+}
+
 function invalid(message: string): OrchestrationError {
   return new OrchestrationError('invalid_argument', `${message} No effects were applied.`, {
     effectsApplied: false
@@ -45,7 +82,35 @@ function invalid(message: string): OrchestrationError {
 }
 
 /** The host a job goes to, with its pairing, name and hold. */
-async function placeJob(runtime: OrcaRuntimeService, on: string, weight: WorkWeight) {
+/** Whether the job's worktree resolves on the host: a worktree lives on one host only. */
+async function hasWorktree(
+  runtime: OrcaRuntimeService,
+  environmentId: string,
+  worktree: string
+): Promise<boolean> {
+  try {
+    await (environmentId === COORDINATOR_HOST_ID
+      ? runtime.showManagedWorktree(worktree, undefined, { matchFolders: true })
+      : runtime.callOrchestrationWorkerServer(
+          environmentId,
+          'worktree.show',
+          { worktree, matchFolderWorkspaces: true },
+          5_000
+        ))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** The host a job goes to, with its pairing, name and hold: for a selector, the best host where
+ *  the worktree is. */
+async function placeJob(
+  runtime: OrcaRuntimeService,
+  on: string,
+  weight: WorkWeight,
+  worktree: string
+) {
   let selector: HostSelector
   try {
     selector = parseHostSelector(on)
@@ -53,24 +118,26 @@ async function placeJob(runtime: OrcaRuntimeService, on: string, weight: WorkWei
     throw error instanceof HostSelectorError ? invalid(`--on ${on}: ${error.message}`) : error
   }
   if (selector.kind === 'host' && selector.name === COORDINATOR_HOST_ID) {
-    return {
-      environmentId: COORDINATOR_HOST_ID,
-      peerFingerprint: null,
-      name: COORDINATOR_HOST_ID,
-      release: NO_HOLD
-    }
+    return { ...LOCAL_TARGET, name: COORDINATOR_HOST_ID, release: NO_HOLD }
   }
   if (selector.kind === 'host') {
     const server = await checkStartTarget(runtime, selector.name, {})
-    return { ...server, release: NO_HOLD }
+    return { ...serverTarget(server), name: server.name, release: NO_HOLD }
   }
-  const { pin, release } = await placeBySelector(runtime, selector, weight, null, undefined)
+  const { pin, release } = await placeBySelector(
+    runtime,
+    selector,
+    weight,
+    null,
+    undefined,
+    (env) => hasWorktree(runtime, env, worktree)
+  )
   if (pin.environmentId === COORDINATOR_HOST_ID) {
-    return { ...pin, name: COORDINATOR_HOST_ID, release }
+    return { ...LOCAL_TARGET, name: COORDINATOR_HOST_ID, release }
   }
   try {
     const server = await checkStartTarget(runtime, pin.environmentId, { pin })
-    return { ...pin, name: server.name, release }
+    return { ...serverTarget(server), name: server.name, release }
   } catch (error) {
     release()
     throw error
@@ -78,9 +145,44 @@ async function placeJob(runtime: OrcaRuntimeService, on: string, weight: WorkWei
 }
 
 /**
+ * Creates the job's terminal, or adopts the one an earlier try made (the create is keyed by the job
+ * ID). A changed host settles it as lost; any other failure leaves it starting, to be tried again,
+ * since the host may have run it.
+ */
+async function launchHostJob(runtime: OrcaRuntimeService, job: StoredHostJob): Promise<void> {
+  const db = runtime.getOrchestrationDb()
+  const command = jobShellCommand(job.command, await hostOs(runtime, job.environmentId))
+  if (command === null) {
+    updateHostJob(db, job.jobId, { state: 'failed', error: `${job.hostName} has no known sh.` })
+    return
+  }
+  try {
+    const terminal = await jobTerminalCalls(runtime, job).create({
+      worktree: job.worktree,
+      command,
+      title: `job: ${job.command}`.slice(0, 60),
+      jobId: job.jobId
+    })
+    updateHostJob(db, job.jobId, { state: 'running', terminal })
+    followHostJob(runtime, job.jobId)
+  } catch (error) {
+    if (error instanceof JobHostChangedError) {
+      updateHostJob(db, job.jobId, { state: 'lost', error: error.message })
+    } else {
+      noteHostJobError(db, job.jobId, errorText(error))
+    }
+  }
+}
+
+/** Open jobs from before (a restart, an unanswered start) are settled or followed first. */
+export function reconcileJobs(runtime: OrcaRuntimeService): Promise<void> {
+  return reconcileHostJobs(runtime, launchHostJob)
+}
+
+/**
  * Runs a command in a terminal on a placed host (arch §5.11.2 "command job"): same selectors and
- * filters as a worker start, no agent, so no login is needed there. The shell exits with the
- * command, so the terminal's exit is the job's.
+ * filters as a worker start, no agent, so no login is needed there. sh runs the command in place
+ * of the host's shell, so the terminal's exit is the job's.
  */
 export async function startHostJob(
   runtime: OrcaRuntimeService,
@@ -93,44 +195,28 @@ export async function startHostJob(
   if (earlier) {
     return showHostJob(runtime, earlier.jobId, 0)
   }
-  const placed = await placeJob(runtime, input.on, input.weight ?? 'heavy')
+  await reconcileJobs(runtime)
+  const placed = await placeJob(runtime, input.on, input.weight ?? 'heavy', input.worktree)
   let claimed: ReturnType<typeof claimHostJob>
   try {
-    const os =
-      placed.environmentId === COORDINATOR_HOST_ID
-        ? process.platform
-        : (getStoredHost(db, placed.environmentId)?.facts?.os ?? null)
-    const command = jobShellCommand(input.command, os)
-    if (command === null) {
-      throw invalid(`Command jobs on Windows hosts are not supported yet (${placed.name}).`)
+    if (jobShellCommand(input.command, await hostOs(runtime, placed.environmentId)) === null) {
+      throw invalid(`${placed.name} is not known to run sh (Windows hosts are not supported yet).`)
     }
     claimed = claimHostJob(db, requestKey, {
       jobId: `job_${randomUUID().replaceAll('-', '').slice(0, 12)}`,
       environmentId: placed.environmentId,
       peerFingerprint: placed.peerFingerprint,
+      pairingRevision: placed.pairingRevision,
       hostName: placed.name,
       worktree: input.worktree,
       command: input.command
     })
-    if (claimed.created) {
-      try {
-        const terminal = await jobTerminalCalls(runtime, placed.environmentId).create({
-          worktree: input.worktree,
-          command,
-          title: `job: ${input.command}`.slice(0, 60),
-          jobId: claimed.job.jobId
-        })
-        updateHostJob(db, claimed.job.jobId, { state: 'running', terminal })
-      } catch (error) {
-        updateHostJob(db, claimed.job.jobId, {
-          state: 'failed',
-          error: error instanceof Error ? error.message : String(error)
-        })
-      }
-    }
   } finally {
-    // The job row now counts as the host's load, or the start failed.
+    // The job row now counts as the host's load, or nothing was recorded.
     placed.release()
+  }
+  if (claimed.created) {
+    await launchHostJob(runtime, claimed.job)
   }
   return showHostJob(runtime, claimed.job.jobId, 0)
 }
@@ -139,35 +225,23 @@ export async function startHostJob(
 export async function showHostJob(
   runtime: OrcaRuntimeService,
   jobId: string,
-  waitMs: number
+  waitMs: number,
+  lines: number = OUTPUT_LINES
 ): Promise<HostJobShow> {
   const db = runtime.getOrchestrationDb()
   const job = getHostJob(db, jobId)
   if (!job) {
     throw new OrchestrationError('not_found', `No job ${jobId}.`)
   }
-  if (job.state === 'running' && job.terminal) {
-    const lease = readHostLeaseStates(runtime).get(job.environmentId)
-    if (lease === 'lost' || lease === 'left') {
-      updateHostJob(db, jobId, { state: 'lost', error: `${job.hostName} is ${lease}` })
-    } else {
-      try {
-        const exit = await jobTerminalCalls(runtime, job.environmentId).waitExit(
-          job.terminal,
-          Math.max(1, waitMs)
-        )
-        if (exit.exited) {
-          updateHostJob(db, jobId, { state: 'exited', exitCode: exit.exitCode })
-        }
-      } catch {
-        // The host did not answer: the job stays running until it does or its lease is lost.
-      }
-    }
-  }
-  const output = job.terminal
-    ? await jobTerminalCalls(runtime, job.environmentId)
-        .tail(job.terminal, OUTPUT_LINES)
+  await (job.state === 'starting'
+    ? launchHostJob(runtime, job)
+    : checkHostJob(runtime, job, waitMs))
+  const now = getHostJob(db, jobId) ?? job
+  const output = now.terminal
+    ? await jobTerminalCalls(runtime, now)
+        .tail(now.terminal, lines)
         .catch(() => null)
     : null
-  return { job: getHostJob(db, jobId) ?? job, output }
+  const { peerFingerprint: _fingerprint, pairingRevision: _revision, ...shown } = now
+  return { job: shown, output }
 }

@@ -58,7 +58,8 @@ export const ORCHESTRATION_JOB_HANDLERS: Record<string, CommandHandler> = {
   'orchestration job-show': async ({ flags, client, json }) => {
     const response = await client.call<HostJobShow>('orchestration.jobShow', {
       job: getRequiredStringFlag(flags, 'job'),
-      waitMs: getOptionalNonNegativeIntegerFlag(flags, 'wait-ms')
+      waitMs: getOptionalNonNegativeIntegerFlag(flags, 'wait-ms'),
+      lines: getOptionalNonNegativeIntegerFlag(flags, 'lines')
     })
     printResult(response, json, formatShow)
     exitWith(response.result)

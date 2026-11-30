@@ -58,7 +58,9 @@ export async function placeBySelector(
   selector: HostSelector,
   weight: WorkWeight,
   agent: string | null,
-  key: string | undefined
+  key: string | undefined,
+  /** Whether the work can run on this host at all (e.g. its worktree is there); all hosts when absent. */
+  accepts?: (environmentId: string) => Promise<boolean>
 ): Promise<{ pin: HostPlacementPin; release: () => void }> {
   const needsLogins = !!agent && LOGIN_REPORTING_AGENTS.includes(agent)
   const [hosts, coordinatorLogins] = await Promise.all([
@@ -75,7 +77,18 @@ export async function placeBySelector(
     if (!verdict.ok) {
       throw placementRefused(verdict.reason)
     }
-    const chosen = verdict.ordered[0]!
+    let chosen = accepts ? undefined : verdict.ordered[0]
+    for (const host of accepts ? verdict.ordered : []) {
+      if (await accepts!(host.environmentId)) {
+        chosen = host
+        break
+      }
+    }
+    if (!chosen) {
+      throw placementRefused(
+        `None of ${verdict.ordered.map((h) => h.name).join(', ')} has what this work needs.`
+      )
+    }
     const pin: HostPlacementPin = {
       environmentId: chosen.environmentId,
       peerFingerprint:

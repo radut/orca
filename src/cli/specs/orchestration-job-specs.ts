@@ -19,7 +19,7 @@ export const ORCHESTRATION_JOB_COMMAND_SPECS: CommandSpec[] = [
     ],
     booleanFlags: ['wait'],
     notes: [
-      'Placement is the same as worker-start --on: live hosts only, that accept the --weight (heavy by default) and have room; no agent login is needed. The command runs in a new terminal in --worktree on that host, and the shell exits with its status.',
+      'Placement is the same as worker-start --on: live hosts only, that accept the --weight (heavy by default) and have room; no agent login is needed. A worktree lives on one host, so with a selector the job goes to the best matching host where --worktree resolves. The command runs non-interactively (`sh -c`) in a new terminal there, and the terminal ends with its status.',
       '--wait follows the job until it ends, prints its last output lines and exits with its status. Without it, read it later with job-show; the full output stays in the terminal (`orca terminal read --environment <host> --terminal <handle>`).',
       'A retry with the same --retry-request returns the same job instead of starting another. Windows hosts are not supported yet.'
     ],
@@ -31,8 +31,11 @@ export const ORCHESTRATION_JOB_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['orchestration', 'job-show'],
     summary: 'Show a command job: its state, exit status and last output lines',
-    usage: 'orca orchestration job-show --job <job_id> [--wait-ms <ms>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'job', 'wait-ms'],
+    usage: 'orca orchestration job-show --job <job_id> [--wait-ms <ms>] [--lines <n>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'job', 'wait-ms', 'lines'],
+    notes: [
+      'Prints the last 40 output lines by default; --lines reads up to 5000. A job ends on its own: the coordinator follows each running job and frees its host when it exits.'
+    ],
     examples: ['orca orchestration job-show --job job_0123456789ab --wait-ms 30000']
   },
   {
