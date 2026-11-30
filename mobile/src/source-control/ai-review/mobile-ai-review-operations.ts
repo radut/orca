@@ -13,7 +13,8 @@ const ReviewerSchema = z.object({
 const ReviewerStatusSchema = z.object({
   reviewerId: z.string(),
   label: z.string(),
-  state: z.enum(['queued', 'running', 'done', 'failed', 'canceled']),
+  // A state a newer host adds reads as finished rather than dropping the frame.
+  state: z.enum(['queued', 'running', 'done', 'failed', 'canceled']).catch('done'),
   error: z.string().optional(),
   findingCount: z.number().optional(),
   generalNote: z.boolean().optional()
@@ -25,7 +26,7 @@ export const MobileAiReviewRunSchema = z
     runId: z.string(),
     worktreeId: z.string(),
     range: z.looseObject({ kind: z.string() }),
-    state: z.enum(['running', 'done', 'interrupted']),
+    state: z.enum(['running', 'done', 'interrupted']).catch('done'),
     startedAt: z.number(),
     reviewers: z.array(ReviewerStatusSchema)
   })

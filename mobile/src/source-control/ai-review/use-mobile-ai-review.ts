@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type {
   AiReviewRange,
   AiReviewReviewer,
@@ -70,11 +70,29 @@ export function useMobileAiReview(
   const [error, setError] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
 
+  // Status frames each refresh the list; only the newest answer may land.
+  const findingsRequest = useRef(0)
   const refreshFindings = useCallback(() => {
-    if (client) {
-      readFindings(client, worktree).then(setFindings, () => setFindings([]))
+    if (!client) {
+      return
     }
+    const request = ++findingsRequest.current
+    const apply = (next: DiffComment[]): void => {
+      if (request === findingsRequest.current) {
+        setFindings(next)
+      }
+    }
+    readFindings(client, worktree).then(apply, () => apply([]))
   }, [client, worktree])
+
+  useEffect(() => {
+    findingsRequest.current++
+    setRun(null)
+    setFindings([])
+    setAutoReviewState(null)
+    setReviewers(null)
+    setError(null)
+  }, [worktree])
 
   useEffect(() => {
     if (!client || !active) {
