@@ -154,8 +154,7 @@ export class StructuredAgentSessionHost {
   readModelCatalog = this.reads.readModelCatalog
   childAccountHome = this.reads.childAccountHome
   agentRunning = this.reads.agentRunning
-  releaseOffAccount = (...a: [string, () => boolean, true?]) =>
-    this.conversationDelivery.offAccount(...a)
+  releaseOffAccount = (...a: [string, () => boolean]) => this.conversationDelivery.offAccount(...a)
 
   handleAdapterEvent = (e: Parameters<EventRecovery['handle']>[0]) => this.eventRecovery.handle(e)
 
@@ -344,7 +343,7 @@ export class StructuredAgentSessionHost {
     this.usageLimitContinue.readState(id, await this.clientDelivery.readUsageLimitCut(id))
   publishedWork = this.clientDelivery.readPublishedWork
 
-  collaboratorsForTests = () => ({
+  private collaborators = () => ({
     deps: this.deps,
     tasks: this.tasks,
     lifetime: this.lifetime,
@@ -355,4 +354,5 @@ export class StructuredAgentSessionHost {
     subscribers: this.clientDelivery.subscribers,
     serialize: this.serialize
   })
+  collaboratorsForTests = this.collaborators
 }

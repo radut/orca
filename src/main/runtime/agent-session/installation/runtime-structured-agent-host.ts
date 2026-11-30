@@ -49,7 +49,7 @@ function withSavedAccounts(sources: ReturnType<typeof usageLimitAccountSources>)
     noteUsageLimit: (
       record: AgentSessionRecord,
       id: string,
-      limited: { resetsAt: number; turnEndedAt?: number }
+      limited: { resetsAt?: number; turnEndedAt?: number }
     ) =>
       noteLinkedChatUsageLimit(
         getAgentLoginSlots(),

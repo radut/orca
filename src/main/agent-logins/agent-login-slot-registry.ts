@@ -103,7 +103,7 @@ function afterSwitch(wiring: AgentLoginSlotWiring): AgentLoginSlotDeps['afterSwi
     }
     const { releaseIdleChatsOnOtherAccount } =
       await import('../native-chat/agent-session-wire/host/structured-agent-session-account-switch')
-    await releaseIdleChatsOnOtherAccount(getStructuredAgentSessionHost(), agent, committed, true)
+    await releaseIdleChatsOnOtherAccount(getStructuredAgentSessionHost(), agent, committed)
   }
 }
 

@@ -40,6 +40,7 @@ import {
 import { closeWhatTheUserClosed } from '../structured-agent-session-user-closed-sends'
 import { recoverStructuredAgentSessionKeptOpen } from '../host/structured-agent-session-kept-at-open'
 import { createLinkedAccountRestarts } from './structured-agent-session-linked-account-restarts'
+import { linkedChatAccount } from '../../../agent-logins/agent-login-chat-account'
 import { StructuredAgentSessionKeptOpens } from './structured-agent-session-kept-open-reconciler'
 import type { StructuredAgentSessionAcquireAborts } from '../startup/structured-agent-session-acquire-aborts'
 import type { StructuredAgentSessionStopEnding } from '../termination/structured-agent-session-host-stop-event'
@@ -60,7 +61,7 @@ export type StructuredAgentSessionConversationDelivery = {
   afterSettleEdge: (sessionId: string, journal: AgentSessionJournal) => void
   dispose: () => void
   /** After an account switch; see `retireStructuredAgentSessionChildOnOtherAccount`. */
-  offAccount: (sessionId: string, committed: () => boolean, restart?: true) => Promise<void>
+  offAccount: (sessionId: string, committed: () => boolean) => Promise<void>
   adoptOpened: (
     sessionId: string,
     opened: OpenedStructuredAgentSessionConversation
@@ -287,8 +288,10 @@ export function createStructuredAgentSessionConversationDelivery(input: {
       afterCommit(sessionId, journal)
     },
     adoptOpened,
-    offAccount: async (sessionId, committed, restart) => {
-      if (restart) {
+    offAccount: async (sessionId, committed) => {
+      // A linked login's chat restarts on the same session; others wait for their next send.
+      const record = deps.store.getRecord(sessionId)
+      if (record && linkedChatAccount(record)) {
         linkedRestarts.request(sessionId, committed)
         return
       }

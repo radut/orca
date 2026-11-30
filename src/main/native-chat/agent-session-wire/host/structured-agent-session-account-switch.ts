@@ -14,8 +14,7 @@ export async function releaseIdleChatsOnOtherAccount(
   host: AccountSwitchHost | null,
   agent: string,
   /** False once the selection this switch saved is pending again or replaced: its later run decides. */
-  committed: () => boolean,
-  restart?: true
+  committed: () => boolean
 ): Promise<void> {
   if (!host) {
     return
@@ -26,10 +25,7 @@ export async function releaseIdleChatsOnOtherAccount(
       if (host.sessionAgent(id) !== agent || !host.childAccountHome(id, true)) {
         return
       }
-      const release = restart
-        ? host.releaseOffAccount(id, committed, restart)
-        : host.releaseOffAccount(id, committed)
-      await release.catch((error: unknown) => {
+      await host.releaseOffAccount(id, committed).catch((error: unknown) => {
         console.warn('[structured-agent-session] an idle chat kept the previous account:', error)
       })
     })

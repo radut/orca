@@ -220,7 +220,7 @@ export type StructuredAgentSessionHostDeps = {
     noteUsageLimit?: (
       record: AgentSessionRecord,
       accountId: string,
-      limited: { resetsAt: number; turnEndedAt?: number }
+      limited: { resetsAt?: number; turnEndedAt?: number }
     ) => Promise<void>
     /** A saved account's name for the person, as the row shows it. */
     accountLabel?: (

@@ -34,6 +34,7 @@ export function createLinkedAccountRestarts(input: {
     ) {
       return linkedChatAccount(record)?.accountId
     }
+    return undefined
   }
 
   function wake(sessionId: string): void {

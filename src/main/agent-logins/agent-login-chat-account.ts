@@ -18,14 +18,14 @@ export async function noteLinkedChatUsageLimit(
   slots: AgentLoginSlotService | null,
   record: AgentSessionRecord,
   accountId: string,
-  resetsAt: number,
+  resetsAt: number | undefined,
   turnEndedAt: number | undefined
 ): Promise<void> {
   if (!slots || !linkedChatAccount(record)) {
     return
   }
   const now = Date.now()
-  const until = resetsAt > 0 ? resetsAt : (turnEndedAt ?? 0) + 30 * 60_000
+  const until = resetsAt && resetsAt > 0 ? resetsAt : (turnEndedAt ?? 0) + 30 * 60_000
   if (until <= now) {
     return
   }
