@@ -10,7 +10,7 @@ import {
 } from '../runtime/orchestration/worker-accounts/worker-account-candidates'
 import { pickWorkerAccount } from '../runtime/orchestration/worker-accounts/worker-account-pick'
 import {
-  hostIsPresent,
+  hostIsPresentAs,
   hostMayRelayNow
 } from '../runtime/orchestration/worker-accounts/worker-account-trust'
 import { WORKER_ACCOUNT_SPREAD } from '../../shared/orchestration/worker-accounts/worker-account-grant'
@@ -243,7 +243,8 @@ export async function startModelRelayFromEnvironment(
     launchAllowed: (launch) =>
       launch.environmentId === null ||
       (launch.agent === 'job'
-        ? hostIsPresent(launch.environmentId)
+        ? launch.peerFingerprint !== null &&
+          hostIsPresentAs(launch.environmentId, launch.peerFingerprint)
         : launch.peerFingerprint === null ||
           hostMayRelayNow(launch.environmentId, launch.peerFingerprint)),
     hostGitReadScope,

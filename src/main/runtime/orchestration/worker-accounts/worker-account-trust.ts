@@ -37,9 +37,20 @@ export function installHostLiveness(next: HostLiveness | null): void {
   hostLive = next ?? (() => true)
 }
 
-/** Presence alone: for what uses none of the coordinator's accounts (a command job's fetches). */
-export function hostIsPresent(environmentId: string): boolean {
-  return hostLive(environmentId)
+/** Whether a host is still paired under this fingerprint (not unjoined, not paired again since). */
+type HostPairing = (environmentId: string, peerFingerprint: string) => boolean
+
+// Until the pairing store installs its own, nothing counts as paired: job tokens stay unusable.
+let pairedAs: HostPairing = () => false
+
+export function installHostPairing(next: HostPairing | null): void {
+  pairedAs = next ?? (() => false)
+}
+
+/** Presence and the same pairing, without account trust: for what uses none of the coordinator's
+ *  accounts (a command job's fetches). */
+export function hostIsPresentAs(environmentId: string, peerFingerprint: string): boolean {
+  return hostLive(environmentId) && pairedAs(environmentId, peerFingerprint)
 }
 
 /** Trust and presence together: an unjoined, left or lost host stops getting answers at once. */
