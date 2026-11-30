@@ -74,7 +74,7 @@ export async function restoreSessionArchive(args: {
   }
   const repo = await args.runtime.showRepo(repoSelector)
   // A resent move finds the worktree its earlier try restored; nothing is made twice.
-  const earlier = await findRestoredWorktree(repo.path, args.worktreeName, manifest.repo.head)
+  const earlier = await findRestoredWorktree(repo.path, args.worktreeName, manifest.repo)
   const branch =
     earlier?.branch ??
     (await prepareRestoreBranch(repo.path, dir, manifest.repo, args.worktreeName))
