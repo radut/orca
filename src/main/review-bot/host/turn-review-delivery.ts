@@ -15,9 +15,9 @@ import type { TurnReviewJob } from './turn-review-trigger'
 
 export const REVIEW_BOT_SENDER = 'review-bot'
 
-function agentMailBody(due: readonly TurnFinding[], held: number): string {
+function agentMailBody(due: readonly TurnFinding[], held: number, commit: string): string {
   return [
-    'An automatic review of your last turn found these. Fix the ones that are right; if one is wrong, say why in one line and move on.',
+    `An automatic review of your last turn found these (line numbers refer to the tree at ${commit.slice(0, 10)}; you may have changed it since). Fix the ones that are right; if one is wrong, say why in one line and move on.`,
     '',
     formatDiffComments(due.map((finding) => finding.note)),
     ...(held > 0
@@ -47,7 +47,7 @@ export async function deliverTurnFindings(
     from: REVIEW_BOT_SENDER,
     to,
     subject: `Review: ${due.length} finding${due.length === 1 ? '' : 's'} in your last turn`,
-    body: agentMailBody(due, findings.length - due.length),
+    body: agentMailBody(due, findings.length - due.length, job.snapshot.commit),
     type: 'status',
     runId: dispatch.run_id
   })
