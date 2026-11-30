@@ -6,7 +6,7 @@ export const ORCHESTRATION_WORKER_COMMAND_SPECS: CommandSpec[] = [
     path: ['orchestration', 'worker-start'],
     summary: 'Start one supervised worker on the Run home or a connected Orca server',
     usage:
-      'orca orchestration worker-start (--task <task_id> | --spec <text> | --spec-file <path|->) [--keep-open] [--on <server|local|any|key=value,...>] [--weight <light|heavy>] [--profile <light|agent|heavy|typecheck>] [--ram-mib <n>] [--disk-mib <n>] [--queue-ms <n>] [--worktree <current|selector|new-child|new-top-level>] (--agent <agent> | --terminal <handle>) [--task-title <text>] [--deps <json_array>] [--parent <task_id>] [--account <id|selected|spread>] [--model <id>] [--effort <level>] [--name <name>] [--repo <selector>] [--base-branch <ref>] [--display-name <text>] [--comment <text>] [--setup <run|skip|inherit>] [--retry-of <dispatch_id>] [--timeout-ms <n>] [--run <run_id>] [--from <handle>] [--retry-request <id>] [--item <n>] [--for <message_id>] [--json]',
+      'orca orchestration worker-start (--task <task_id> | --spec <text> | --spec-file <path|->) [--keep-open] [--on <server|local|any|key=value,...>] [--weight <light|heavy>] [--profile <light|agent|heavy|typecheck>] [--ram <size>] [--disk <size>] [--queue-ms <n>] [--worktree <current|selector|new-child|new-top-level>] (--agent <agent> | --terminal <handle>) [--task-title <text>] [--deps <json_array>] [--parent <task_id>] [--account <id|selected|spread>] [--model <id>] [--effort <level>] [--name <name>] [--repo <selector>] [--base-branch <ref>] [--display-name <text>] [--comment <text>] [--setup <run|skip|inherit>] [--retry-of <dispatch_id>] [--timeout-ms <n>] [--run <run_id>] [--from <handle>] [--retry-request <id>] [--item <n>] [--for <message_id>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'task',
@@ -19,8 +19,8 @@ export const ORCHESTRATION_WORKER_COMMAND_SPECS: CommandSpec[] = [
       'on',
       'weight',
       'profile',
-      'ram-mib',
-      'disk-mib',
+      'ram',
+      'disk',
       'queue-ms',
       'worktree',
       'name',
@@ -63,7 +63,7 @@ export const ORCHESTRATION_WORKER_COMMAND_SPECS: CommandSpec[] = [
       'Not every worker has a terminal. Read output with worker-read --source auto or --source transcript, which always work; --source terminal is refused when there is none, and orca terminal verbs do not accept every worker handle. Nothing above needs you to know which kind you have — the orchestration verbs cover all of them.',
       '--on selects only the worker server; the Run and this command remain on the current Orca server.',
       '--on any, or key=value terms (pool=, os=, class=, label=k=v, joined by commas), lets this Orca pick the least loaded live host that matches and accepts the work’s --weight (heavy by default; only light work may run on the coordinator itself); for an agent it must have that agent’s CLI and its own login, shared with no other host; `orca orchestration host-list` shows the hosts and `host-set` labels them. It fails with each host’s reason when none fits; a retry of the same request goes to the same host. With --queue-ms (up to 600000, 10 min), a start on a full pool (or one whose recipe has no capacity) waits up to that long for room instead of failing; a retry of the same request joins that wait, and a coordinator restart ends it (retry then).',
-      '--profile names what the work is expected to use (light 1 GiB, agent 1.5 GiB, heavy 4 GiB, typecheck 8 GiB of RAM; light work defaults to light, heavy to heavy); --ram-mib and --disk-mib set it exactly. A selector places only where that fits: the host keeps a reserve (max(1.5 GiB, 10% of its RAM) and 4 GiB of disk unless host-set changes them), and the needs of every worker this Orca runs or is starting there count, so RAM is never promised twice. Among hosts that fit, the one with the work’s repo or caches wins, then the idlest, then fixed hosts before pool members. The receipt and worker-show say why that host and why not each other one.',
+      '--profile names what the work is expected to use (light 1 GiB, agent 1.5 GiB, heavy 4 GiB, typecheck 8 GiB of RAM; a start with neither --profile nor --weight counts as agent; --weight light defaults to light, heavy to heavy); --ram and --disk (e.g. 8g) set it exactly. A selector or a named host takes the start only where that fits: the host keeps a reserve (max(1.5 GiB, 10% of its RAM) and 4 GiB of disk unless host-set changes them) and any worker budget host-set gave it, and the needs of every worker this Orca runs or is starting there count, so RAM is never promised twice. Among hosts that fit, the one with the work’s repo or caches wins, then the idlest, then fixed hosts before pool members. The receipt and worker-show say why that host and why not each other one.',
       'With --on, use an exact remote selector, new-child or new-top-level (new-child and new-top-level need a remote --repo); new-child nests the server worktree under your workspace, or starts it top-level with a warning when that server is too old to nest across machines. Remote current is invalid.',
       '--retry-of needs --task naming the failed Task (--spec creates a new one) and does not inherit placement; repeat the intended --on/worktree choices (without --terminal, --agent defaults from the retried Dispatch, and --model/--effort carry over as a unit when neither is passed and supported on the retry target).',
       'Retrying a remote-owned Dispatch here keeps only --agent, not --model or --effort, because this Orca stores no start options for server-owned workers.',

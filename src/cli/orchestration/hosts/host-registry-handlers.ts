@@ -8,6 +8,7 @@ import {
 } from '../../arguments/flags'
 import { RuntimeClientError } from '../../runtime/connection/types'
 import { formatMib } from '../../../shared/orchestration/hosts/host-resources-contract'
+import { getOptionalSizeMibFlag } from './size-flags'
 import {
   effectiveMaxWorkers,
   type HostListResult,
@@ -53,6 +54,11 @@ function roomLines(host: RegisteredHost): string[] {
   return [
     `  ram=${formatMib(r.ramAvailableMib)} free of ${formatMib(r.ramTotalMib)} cpus=${r.cpuCount}${load} disk=${disk} free${r.pnpmStore ? ' pnpm-store' : ''}`,
     `  room: ${room.ramLeftMib === null ? '?' : formatMib(Math.max(0, room.ramLeftMib))} RAM to give, ${formatMib(room.committedRamMib)} held by this Orca's work, reserve=${room.ramReserveMib === null ? '?' : formatMib(room.ramReserveMib)}${room.policy.ramReserveMib === null ? ' (auto)' : ''} disk-floor=${formatMib(room.diskFloorMib)}`,
+    ...(room.policy.workerRamMib !== null || room.policy.workerCpu !== null
+      ? [
+          `  worker budget: ${room.policy.workerRamMib === null ? '' : `${formatMib(room.committedRamMib)} of ${formatMib(room.policy.workerRamMib)} RAM`}${room.policy.workerRamMib !== null && room.policy.workerCpu !== null ? ', ' : ''}${room.policy.workerCpu === null ? '' : `${room.committedCpu} of ${room.policy.workerCpu} CPUs`} used by workers`
+        ]
+      : []),
     ...(room.unconfirmedStarts > 0
       ? [
           `  ${room.unconfirmedStarts} start(s) sent there have not answered yet; they count as running until they do`
@@ -95,8 +101,10 @@ export const ORCHESTRATION_HOST_HANDLERS: Record<string, CommandHandler> = {
       labels: labels.length ? parseLabels(labels) : undefined,
       unlabel: listFlag(flags, 'unlabel'),
       maxWorkers: getOptionalNullableNumberFlag(flags, 'max-workers'),
-      ramReserveMib: getOptionalNullableNumberFlag(flags, 'ram-reserve-mib'),
-      diskFloorMib: getOptionalNullableNumberFlag(flags, 'disk-floor-mib')
+      ramReserveMib: getOptionalSizeMibFlag(flags, 'ram-reserve', { nullable: true }),
+      diskFloorMib: getOptionalSizeMibFlag(flags, 'disk-floor', { nullable: true }),
+      workerRamMib: getOptionalSizeMibFlag(flags, 'worker-ram', { nullable: true }),
+      workerCpu: getOptionalNullableNumberFlag(flags, 'worker-cpu')
     })
     printResult(result, json, () => 'Host settings saved.')
   },

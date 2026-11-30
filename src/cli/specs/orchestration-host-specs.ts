@@ -18,7 +18,7 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
     path: ['orchestration', 'host-set'],
     summary: 'Set a host’s class, accepted work, trust, labels or worker cap',
     usage:
-      'orca orchestration host-set --host <name|local> [--class <coordinator|server|laptop|ephemeral>] [--accepts <light,heavy>] [--trust <owner|restricted|none>] [--label <key=value>]... [--unlabel <key,...>] [--max-workers <n|null>] [--ram-reserve-mib <n|null>] [--disk-floor-mib <n|null>] [--json]',
+      'orca orchestration host-set --host <name|local> [--class <coordinator|server|laptop|ephemeral>] [--accepts <light,heavy>] [--trust <owner|restricted|none>] [--label <key=value>]... [--unlabel <key,...>] [--max-workers <n|null>] [--worker-ram <size|null>] [--worker-cpu <n|null>] [--ram-reserve <size|null>] [--disk-floor <size|null>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'host',
@@ -28,18 +28,22 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
       'label',
       'unlabel',
       'max-workers',
-      'ram-reserve-mib',
-      'disk-floor-mib'
+      'worker-ram',
+      'worker-cpu',
+      'ram-reserve',
+      'disk-floor'
     ],
     repeatableFlags: ['label'],
     notes: [
       'Only the fields given change. A new host starts as class=server, accepts=light,heavy, trust=none; this Orca (`local`) as class=coordinator, accepts=light.',
-      '--ram-reserve-mib is the RAM always kept free for the host itself (default max(1.5 GiB, 10% of its RAM)); --disk-floor-mib the disk always kept free on its worktree volume (default 4 GiB); null restores the default. host-list shows both with what this Orca’s work holds there.',
+      '--worker-ram (e.g. 6g) and --worker-cpu cap what workers may use on the host, by the sum of their declared needs, for hosts that also run your own chats; each start still needs that much of the host’s live free RAM, and the tighter limit wins. Unset (null) means no budget: live free RAM less the reserve. --max-workers caps how many run at once. All of them hold for --on <host> as well as selectors and --spread.',
+      '--ram-reserve is the RAM always kept free for the host itself (default max(1.5 GiB, 10% of its RAM)); --disk-floor the disk always kept free on its worktree volume (default 4 GiB). Sizes take 6g, 1536m or plain MiB; null restores the default. host-list shows each with what this Orca’s work holds there.',
       'Raising trust is done by a person in the Orca app or on a paired phone; the CLI and agents can only lower it. A host that later reports another installation drops to trust=none.',
       '`worker-start --on` takes a host name, `local`, `any`, or key=value terms joined by commas: pool=<p>, os=<linux|darwin|win32>, class=<c>, label=<k>=<v>.'
     ],
     examples: [
       'orca orchestration host-set --host build-box --label pool=home --class server --max-workers 3',
+      'orca orchestration host-set --host home-server --worker-ram 6g --max-workers 3',
       'orca orchestration worker-start --on pool=home --spec "run the tests" --agent claude'
     ]
   },

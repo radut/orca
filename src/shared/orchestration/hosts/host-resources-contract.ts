@@ -62,12 +62,21 @@ export function workNeeds(request: WorkNeedsRequest): WorkNeeds {
 /** Needs assumed for running work placed before needs were recorded. */
 export const UNRECORDED_WORK_NEEDS: WorkNeeds = { profile: 'agent', ...PROFILE_NEEDS.agent }
 
-/** Owner-set per host; null keeps the default. */
-export type HostResourcePolicy = { ramReserveMib: number | null; diskFloorMib: number | null }
+/** Owner-set per host; null keeps the default (no worker budget: only live free RAM limits). */
+export type HostResourcePolicy = {
+  ramReserveMib: number | null
+  diskFloorMib: number | null
+  /** At most this much RAM for workers there: a cap on the sum of their declared needs. */
+  workerRamMib: number | null
+  /** At most this many CPUs for workers there, by their declared needs. */
+  workerCpu: number | null
+}
 
 export const DEFAULT_RESOURCE_POLICY: HostResourcePolicy = {
   ramReserveMib: null,
-  diskFloorMib: null
+  diskFloorMib: null,
+  workerRamMib: null,
+  workerCpu: null
 }
 
 /** Memory kept free for the host itself: max(1.5 GiB, 10% of its RAM) unless the owner set one. */
@@ -85,6 +94,7 @@ export type HostCommitments = {
   /** Every running or starting piece of work placed there, by its declared needs. */
   committedRamMib: number
   committedDiskMib: number
+  committedCpu: number
   /** The part started after the host's last report (in flight, or too new to show in its free RAM). */
   unseenRamMib: number
   unseenDiskMib: number
@@ -93,6 +103,7 @@ export type HostCommitments = {
 export const NO_COMMITMENTS: HostCommitments = {
   committedRamMib: 0,
   committedDiskMib: 0,
+  committedCpu: 0,
   unseenRamMib: 0,
   unseenDiskMib: 0
 }
@@ -101,6 +112,7 @@ export function addNeeds(commitments: HostCommitments, needs: WorkNeeds): HostCo
   return {
     committedRamMib: commitments.committedRamMib + needs.ramMib,
     committedDiskMib: commitments.committedDiskMib + needs.diskMib,
+    committedCpu: commitments.committedCpu + needs.cpu,
     unseenRamMib: commitments.unseenRamMib + needs.ramMib,
     unseenDiskMib: commitments.unseenDiskMib + needs.diskMib
   }
@@ -113,10 +125,22 @@ export type HostRoom = {
   /** Overrides the owner set; null fields use the defaults. */
   policy: HostResourcePolicy
   committedRamMib: number
+  committedCpu: number
   /** Starts sent there that have not answered yet (counted, as they may be running). */
   unconfirmedStarts: number
   /** RAM a new start may still take; null when the host reports no resources. */
   ramLeftMib: number | null
+}
+
+/** "6g", "6gi", "1536m", "512mi" or plain MiB ("2048") to MiB; null when unreadable. */
+export function parseSizeMib(text: string): number | null {
+  const match = /^(\d+(?:\.\d+)?)\s*([kmgt]?)i?b?$/i.exec(text.trim())
+  if (!match) {
+    return null
+  }
+  const scale: Record<string, number> = { k: 1 / 1024, '': 1, m: 1, g: 1024, t: 1024 * 1024 }
+  const mib = Number(match[1]) * scale[match[2].toLowerCase()]
+  return Number.isFinite(mib) ? Math.round(mib) : null
 }
 
 export function formatMib(mib: number): string {

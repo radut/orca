@@ -12,11 +12,17 @@ import { hostFactsAreFresh } from './host-facts'
 import { listRegisteredHosts } from './host-registry'
 import { withHostFits, type WorkLocality } from './host-fit-inputs'
 
-/** waitPool: the pool was full, so a start allowed to wait may get room later. */
-export function placementRefused(message: string, waitPool?: string): OrchestrationError {
+/** waitPool: the pool was full; waitRoom: hosts lacked room only. Either way a start allowed to
+ *  wait may get room later. */
+export function placementRefused(
+  message: string,
+  waitPool?: string,
+  waitRoom?: boolean
+): OrchestrationError {
   return new OrchestrationError('placement_refused', `${message} No effects were applied.`, {
     effectsApplied: false,
-    ...(waitPool ? { waitPool } : {})
+    ...(waitPool ? { waitPool } : {}),
+    ...(waitRoom ? { waitRoom: true } : {})
   })
 }
 
@@ -67,6 +73,8 @@ export async function growForSelector(
   selector: HostSelector,
   weight: WorkWeight,
   refusal: string | null,
+  /** Every matching host lacked room only: a start may wait for it. */
+  roomOnly: boolean,
   request: PlacementRequest,
   locality: WorkLocality,
   accepts: ((environmentId: string) => Promise<boolean>) | undefined
@@ -74,7 +82,7 @@ export async function growForSelector(
   const why = refusal ?? 'No matching host has what this work needs.'
   const pool = selectorPool(runtime, selector)
   if (!pool) {
-    throw placementRefused(why)
+    throw placementRefused(why, undefined, roomOnly)
   }
   if (!pool.accepts.includes(weight)) {
     throw placementRefused(`${why} Pool ${pool.name} does not take ${weight} work.`)

@@ -36,6 +36,7 @@ function commitmentsFor(
   const counted = new Set<string>()
   let committedRamMib = 0
   let committedDiskMib = 0
+  let committedCpu = 0
   let unseenRamMib = 0
   let unseenDiskMib = 0
   let unconfirmedStarts = 0
@@ -54,6 +55,7 @@ function commitmentsFor(
     // Work placed before needs were recorded counts at the agent default, as already reported.
     committedRamMib += needs?.ramMib ?? UNRECORDED_WORK_NEEDS.ramMib
     committedDiskMib += needs?.diskMib ?? UNRECORDED_WORK_NEEDS.diskMib
+    committedCpu += needs?.cpu ?? UNRECORDED_WORK_NEEDS.cpu
     if (needs && !(Date.parse(needs.placedAt) < seenBefore)) {
       unseenRamMib += needs.ramMib
       unseenDiskMib += needs.diskMib
@@ -66,11 +68,12 @@ function commitmentsFor(
     }
     committedRamMib += hold.needs.ramMib
     committedDiskMib += hold.needs.diskMib
+    committedCpu += hold.needs.cpu
     unseenRamMib += hold.needs.ramMib
     unseenDiskMib += hold.needs.diskMib
   }
   return {
-    commitments: { committedRamMib, committedDiskMib, unseenRamMib, unseenDiskMib },
+    commitments: { committedRamMib, committedDiskMib, committedCpu, unseenRamMib, unseenDiskMib },
     unconfirmedStarts
   }
 }

@@ -6,7 +6,7 @@ import {
   type OrchestrationMethodAccessDeclaration
 } from '../../rpc/methods/orchestration/access/orchestration-method-access'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/orca-session-address-prefix'
-import { placeWorkerStart, type PlacedStart } from './host-start-placement'
+import { placeWorkerStart, type PlacedStart } from './host-worker-start-placement'
 import { linkWorkNeeds } from '../db/hosts/host-work-needs-store'
 import type { PlacementExplanation } from '../../../../shared/orchestration/hosts/host-placement-explain'
 

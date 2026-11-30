@@ -31,6 +31,7 @@ import { withResolvedNextCommands } from '../recovery/orchestration-mutation-rec
 import { readTextOrFileFlag } from '../../arguments/command-body-input'
 import { refuseAgentServerRoute } from '../identity/agent-server-route'
 import { readWorkerStartWakeNote } from './worker-start-wake-note'
+import { getOptionalSizeMibFlag } from '../hosts/size-flags'
 import { formatPlacementExplanation } from '../../../shared/orchestration/hosts/host-placement-explain'
 
 export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler> = {
@@ -75,8 +76,8 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
       on: getOptionalStringFlag(flags, 'on'),
       weight: getOptionalStringFlag(flags, 'weight'),
       profile: getOptionalStringFlag(flags, 'profile'),
-      ramMib: getOptionalNonNegativeIntegerFlag(flags, 'ram-mib'),
-      diskMib: getOptionalNonNegativeIntegerFlag(flags, 'disk-mib'),
+      ramMib: getOptionalSizeMibFlag(flags, 'ram', { nullable: false }) ?? undefined,
+      diskMib: getOptionalSizeMibFlag(flags, 'disk', { nullable: false }) ?? undefined,
       queueMs: getOptionalNonNegativeIntegerFlag(flags, 'queue-ms'),
       worktree: getOptionalStringFlag(flags, 'worktree'),
       name: getOptionalStringFlag(flags, 'name'),

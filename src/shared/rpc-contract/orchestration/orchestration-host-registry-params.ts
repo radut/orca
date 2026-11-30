@@ -27,7 +27,11 @@ export const HostSetParams = lazyZodSchema(() =>
       /** RAM kept free for the host itself, MiB; null restores max(1.5 GiB, 10% of its RAM). */
       ramReserveMib: z.number().int().min(0).max(1_048_576).nullable().optional(),
       /** Disk always left free on its worktree volume, MiB; null restores 4 GiB. */
-      diskFloorMib: z.number().int().min(0).max(16_777_216).nullable().optional()
+      diskFloorMib: z.number().int().min(0).max(16_777_216).nullable().optional(),
+      /** Cap on the sum of workers' declared RAM there, MiB; null: no budget. */
+      workerRamMib: z.number().int().min(0).max(16_777_216).nullable().optional(),
+      /** Cap on the sum of workers' declared CPUs there; null: no budget. */
+      workerCpu: z.number().min(0).max(4096).nullable().optional()
     })
     .strict()
 )

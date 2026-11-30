@@ -42,33 +42,28 @@ export type PlacementConsidered = {
 
 export type PlacementVerdict =
   | { ok: true; ordered: PlacementCandidate[]; considered: PlacementConsidered[] }
-  | { ok: false; reason: string; considered: PlacementConsidered[] }
+  /** roomOnly: every matching host was refused only for lack of room, which may come back. */
+  | { ok: false; reason: string; considered: PlacementConsidered[]; roomOnly?: boolean }
 
-/** Why the host cannot take this work, or null when it can. */
-function refusal(
+/**
+ * Why the host has no room for this work now (its worker cap, a stale report, its worker budget,
+ * RAM or disk), or null when it has. Room may come back as work ends, so a start may wait for it.
+ * Applies to named hosts as much as to selectors.
+ */
+export function roomRefusal(
   host: PlacementCandidate,
-  request: PlacementRequest,
-  all: readonly PlacementCandidate[]
+  request: Pick<PlacementRequest, 'needs' | 'reportsNotBefore'>
 ): string | null {
-  if (host.leaseState !== null && host.leaseState !== 'live') {
-    return `is ${host.leaseState}`
-  }
-  if (host.probeError !== null) {
-    return `did not answer (${host.probeError})`
-  }
-  if (!host.accepts.includes(request.weight)) {
-    return host.environmentId === COORDINATOR_HOST_ID
-      ? `is the coordinator and accepts ${host.accepts.join('/') || 'no'} work only`
-      : `does not accept ${request.weight} work`
-  }
   const cap = effectiveMaxWorkers(host)
   if (cap !== null && host.load >= cap) {
     return `is full (${host.load}/${cap} workers)`
   }
-  const reportedAt = host.fit?.reportedAt ? Date.parse(host.fit.reportedAt) : null
+  if (!request.needs || !host.fit) {
+    return null
+  }
+  const reportedAt = host.fit.reportedAt ? Date.parse(host.fit.reportedAt) : null
   if (
-    request.needs &&
-    host.fit?.resources &&
+    host.fit.resources &&
     request.reportsNotBefore !== undefined &&
     (reportedAt === null || reportedAt < request.reportsNotBefore)
   ) {
@@ -76,13 +71,36 @@ function refusal(
       reportedAt === null ? 'never' : `${Math.round((Date.now() - reportedAt) / 1000)} s ago`
     return `has no fresh resources report (last ${age})`
   }
-  const noRoom = request.needs && host.fit ? resourceRefusal(host.fit, request.needs) : null
-  if (noRoom) {
-    return noRoom
+  return resourceRefusal(host.fit, request.needs)
+}
+
+/** Why the host cannot take this work, or null when it can; room: only for lack of room now. */
+function refusal(
+  host: PlacementCandidate,
+  request: PlacementRequest,
+  all: readonly PlacementCandidate[]
+): { why: string; room: boolean } | null {
+  if (host.leaseState !== null && host.leaseState !== 'live') {
+    return { why: `is ${host.leaseState}`, room: false }
   }
-  return request.agent
+  if (host.probeError !== null) {
+    return { why: `did not answer (${host.probeError})`, room: false }
+  }
+  if (!host.accepts.includes(request.weight)) {
+    const why =
+      host.environmentId === COORDINATOR_HOST_ID
+        ? `is the coordinator and accepts ${host.accepts.join('/') || 'no'} work only`
+        : `does not accept ${request.weight} work`
+    return { why, room: false }
+  }
+  const noRoom = roomRefusal(host, request)
+  if (noRoom) {
+    return { why: noRoom, room: true }
+  }
+  const agent = request.agent
     ? agentRefusal(host, request.agent, all, request.coordinatorLogins ?? null)
     : null
+  return agent ? { why: agent, room: false } : null
 }
 
 function utilization(host: PlacementCandidate): number {
@@ -145,25 +163,28 @@ export function placeOnHosts(
   const considered: PlacementConsidered[] = []
   const reasons: string[] = []
   const eligible: PlacementCandidate[] = []
+  let roomOnly = true
   for (const host of matching) {
-    const why = refusal(host, request, hosts)
+    const refused = refusal(host, request, hosts)
     considered.push({
       environmentId: host.environmentId,
       name: host.name,
-      refusal: why,
+      refusal: refused?.why ?? null,
       summary: fitSummary(host.fit, request.needs, host.load, effectiveMaxWorkers(host))
     })
-    if (why === null) {
+    if (refused === null) {
       eligible.push(host)
     } else {
-      reasons.push(`${host.name} ${why}`)
+      roomOnly &&= refused.room
+      reasons.push(`${host.name} ${refused.why}`)
     }
   }
   if (eligible.length === 0) {
     return {
       ok: false,
       reason: `No host can take ${request.weight} ${request.agent ? `${request.agent} ` : ''}work for --on ${wanted}: ${reasons.join('; ')}.`,
-      considered
+      considered,
+      roomOnly
     }
   }
   return { ok: true, ordered: eligible.toSorted(compareCandidates), considered }

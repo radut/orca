@@ -1,4 +1,4 @@
-// Starts waiting for room in a full pool. In process only: a start is never replayed for its
+// Starts waiting for room in a full pool or on hosts with no room. In process only: a start is never replayed for its
 // caller; a coordinator restart ends the wait and the caller's retry places it again.
 
 const wakers = new Set<() => void>()
@@ -30,18 +30,25 @@ function roomOrTimeout(ms: number): Promise<void> {
   })
 }
 
-/** A refusal a wait may outlast: the pool was full or its recipe had no capacity. */
+/** What the waiting starts of no pool are listed under. */
+export const ROOM_WAIT = ''
+
+/**
+ * A refusal a wait may outlast: the pool it names was full or its recipe had no capacity
+ * (its name), or the matching hosts lacked room only (ROOM_WAIT); null for any other refusal.
+ */
 export function waitablePool(error: unknown): string | null {
   if (typeof error !== 'object' || error === null || !('data' in error)) {
     return null
   }
   const data: unknown = error.data
-  return typeof data === 'object' &&
-    data !== null &&
-    'waitPool' in data &&
-    typeof data.waitPool === 'string'
-    ? data.waitPool
-    : null
+  if (typeof data !== 'object' || data === null) {
+    return null
+  }
+  if ('waitPool' in data && typeof data.waitPool === 'string') {
+    return data.waitPool
+  }
+  return 'waitRoom' in data && data.waitRoom === true ? ROOM_WAIT : null
 }
 
 const sharedWaits = new Map<string, Promise<unknown>>()

@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS host_resource_policy (
   environment_id   TEXT PRIMARY KEY,
   ram_reserve_mib  INTEGER,
   disk_floor_mib   INTEGER,
+  worker_ram_mib   INTEGER,
+  worker_cpu       REAL,
   updated_at       TEXT NOT NULL DEFAULT (datetime('now'))
 );
 `
@@ -112,6 +114,7 @@ export type RecordedWorkNeeds = {
   dispatchId: string | null
   ramMib: number
   diskMib: number
+  cpu: number
   placedAt: string
 }
 
@@ -119,7 +122,7 @@ export type RecordedWorkNeeds = {
 export function listRecordedNeeds(db: OrchestrationDb, environmentId: string): RecordedWorkNeeds[] {
   return db.db
     .prepare(
-      `SELECT request_key, dispatch_id, ram_mib, disk_mib, created_at FROM host_work_needs
+      `SELECT request_key, dispatch_id, ram_mib, disk_mib, cpu, created_at FROM host_work_needs
         WHERE environment_id = ?`
     )
     .all(environmentId)
@@ -133,6 +136,7 @@ export function listRecordedNeeds(db: OrchestrationDb, environmentId: string): R
               dispatchId: typeof row.dispatch_id === 'string' ? row.dispatch_id : null,
               ramMib: row.ram_mib,
               diskMib: row.disk_mib,
+              cpu: typeof row.cpu === 'number' ? row.cpu : 0,
               placedAt: typeof row.created_at === 'string' ? row.created_at : ''
             }
           ]
@@ -140,18 +144,25 @@ export function listRecordedNeeds(db: OrchestrationDb, environmentId: string): R
     )
 }
 
+function numberOrNull(value: unknown): number | null {
+  return typeof value === 'number' ? value : null
+}
+
 export function readResourcePolicy(db: OrchestrationDb, environmentId: string): HostResourcePolicy {
   const row = db.db
     .prepare(
-      'SELECT ram_reserve_mib, disk_floor_mib FROM host_resource_policy WHERE environment_id = ?'
+      `SELECT ram_reserve_mib, disk_floor_mib, worker_ram_mib, worker_cpu FROM host_resource_policy
+        WHERE environment_id = ?`
     )
     .get(environmentId)
   if (!row) {
     return DEFAULT_RESOURCE_POLICY
   }
   return {
-    ramReserveMib: typeof row.ram_reserve_mib === 'number' ? row.ram_reserve_mib : null,
-    diskFloorMib: typeof row.disk_floor_mib === 'number' ? row.disk_floor_mib : null
+    ramReserveMib: numberOrNull(row.ram_reserve_mib),
+    diskFloorMib: numberOrNull(row.disk_floor_mib),
+    workerRamMib: numberOrNull(row.worker_ram_mib),
+    workerCpu: numberOrNull(row.worker_cpu)
   }
 }
 
@@ -162,10 +173,18 @@ export function writeResourcePolicy(
 ): void {
   db.db
     .prepare(
-      `INSERT INTO host_resource_policy (environment_id, ram_reserve_mib, disk_floor_mib)
-       VALUES (?, ?, ?) ON CONFLICT(environment_id) DO UPDATE SET
+      `INSERT INTO host_resource_policy
+         (environment_id, ram_reserve_mib, disk_floor_mib, worker_ram_mib, worker_cpu)
+       VALUES (?, ?, ?, ?, ?) ON CONFLICT(environment_id) DO UPDATE SET
          ram_reserve_mib = excluded.ram_reserve_mib, disk_floor_mib = excluded.disk_floor_mib,
+         worker_ram_mib = excluded.worker_ram_mib, worker_cpu = excluded.worker_cpu,
          updated_at = datetime('now')`
     )
-    .run(environmentId, policy.ramReserveMib, policy.diskFloorMib)
+    .run(
+      environmentId,
+      policy.ramReserveMib,
+      policy.diskFloorMib,
+      policy.workerRamMib,
+      policy.workerCpu
+    )
 }

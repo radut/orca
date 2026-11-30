@@ -28,8 +28,14 @@ export type HostFit = {
   costRank: HostCostRank
 }
 
-/** RAM a new start may still take there, after the reserve and every start not yet in its report. */
-export function ramLeftMib(fit: HostFit): number | null {
+/** RAM the owner's worker budget still allows there; null without a budget. */
+function budgetLeftMib(fit: HostFit): number | null {
+  const budget = fit.policy.workerRamMib
+  return budget === null ? null : budget - fit.commitments.committedRamMib
+}
+
+/** RAM the machine itself can still give, after its reserve and every start not yet in its report. */
+function machineLeftMib(fit: HostFit): number | null {
   const r = fit.resources
   if (!r) {
     return null
@@ -41,6 +47,12 @@ export function ramLeftMib(fit: HostFit): number | null {
   return Math.min(byCommitments, byReport)
 }
 
+/** RAM a new start may still take there: the tighter of the worker budget and the machine. */
+export function ramLeftMib(fit: HostFit): number | null {
+  const parts = [budgetLeftMib(fit), machineLeftMib(fit)].filter((n): n is number => n !== null)
+  return parts.length > 0 ? Math.min(...parts) : null
+}
+
 function diskLeftMib(fit: HostFit): number | null {
   const free = fit.resources?.diskFreeMib
   if (free === null || free === undefined) {
@@ -49,15 +61,24 @@ function diskLeftMib(fit: HostFit): number | null {
   return free - hostDiskFloorMib(fit.policy) - fit.commitments.unseenDiskMib
 }
 
-/** Why this host has no room for these needs, or null when it has (or cannot tell). */
+/** Why this host has no room for these needs, or null when it has (or cannot tell). The limit
+ *  that blocks is named: the owner's worker budget, or the machine's RAM or disk. */
 export function resourceRefusal(fit: HostFit, needs: WorkNeeds): string | null {
-  const ram = ramLeftMib(fit)
+  const { workerRamMib, workerCpu } = fit.policy
+  const budget = budgetLeftMib(fit)
+  if (workerRamMib !== null && budget !== null && needs.ramMib > budget) {
+    return `host budget: ${formatMib(fit.commitments.committedRamMib)} of ${formatMib(workerRamMib)} used by workers, ${formatMib(needs.ramMib)} needed`
+  }
+  if (workerCpu !== null && fit.commitments.committedCpu + needs.cpu > workerCpu) {
+    return `host budget: ${fit.commitments.committedCpu} of ${workerCpu} CPUs used by workers, ${needs.cpu} needed`
+  }
+  const ram = machineLeftMib(fit)
   if (ram !== null && needs.ramMib > ram) {
-    return `has ${formatMib(Math.max(0, ram))} RAM to give, ${formatMib(needs.ramMib)} needed`
+    return `host RAM: ${formatMib(Math.max(0, ram))} to give, ${formatMib(needs.ramMib)} needed`
   }
   const disk = diskLeftMib(fit)
   if (disk !== null && needs.diskMib > disk) {
-    return `has ${formatMib(Math.max(0, disk))} disk to give, ${formatMib(needs.diskMib)} needed`
+    return `host disk: ${formatMib(Math.max(0, disk))} to give, ${formatMib(needs.diskMib)} needed`
   }
   return null
 }
@@ -69,6 +90,7 @@ export function hostRoom(fit: HostFit): HostRoom {
     diskFloorMib: hostDiskFloorMib(fit.policy),
     policy: fit.policy,
     committedRamMib: fit.commitments.committedRamMib,
+    committedCpu: fit.commitments.committedCpu,
     unconfirmedStarts: fit.unconfirmedStarts,
     ramLeftMib: ramLeftMib(fit)
   }
@@ -108,6 +130,12 @@ export function fitSummary(
     parts.push(`${formatMib(ram)} RAM to give ≥ ${formatMib(needs.ramMib)} needed`)
   } else if (!fit?.resources) {
     parts.push('reports no resources (older Orca)')
+  }
+  const budget = fit ? fit.policy.workerRamMib : null
+  if (fit && budget !== null) {
+    parts.push(
+      `workers ${formatMib(fit.commitments.committedRamMib)} of ${formatMib(budget)} budget`
+    )
   }
   const r = fit?.resources
   if (r && r.load1 !== null) {

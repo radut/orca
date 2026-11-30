@@ -72,9 +72,16 @@ export async function updateHostSettings(
   const stored = readResourcePolicy(db, environmentId)
   const resourcePolicy: HostResourcePolicy = {
     ramReserveMib: params.ramReserveMib === undefined ? stored.ramReserveMib : params.ramReserveMib,
-    diskFloorMib: params.diskFloorMib === undefined ? stored.diskFloorMib : params.diskFloorMib
+    diskFloorMib: params.diskFloorMib === undefined ? stored.diskFloorMib : params.diskFloorMib,
+    workerRamMib: params.workerRamMib === undefined ? stored.workerRamMib : params.workerRamMib,
+    workerCpu: params.workerCpu === undefined ? stored.workerCpu : params.workerCpu
   }
-  if (params.ramReserveMib !== undefined || params.diskFloorMib !== undefined) {
+  if (
+    params.ramReserveMib !== undefined ||
+    params.diskFloorMib !== undefined ||
+    params.workerRamMib !== undefined ||
+    params.workerCpu !== undefined
+  ) {
     writeResourcePolicy(db, environmentId, resourcePolicy)
   }
   return { environmentId, settings, resourcePolicy }

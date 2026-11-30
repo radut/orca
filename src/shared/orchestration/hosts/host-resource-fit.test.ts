@@ -64,7 +64,7 @@ describe('resource fit', () => {
         needs
       })
       if (!verdict.ok) {
-        expect(verdict.reason).toMatch(/RAM to give/)
+        expect(verdict.reason).toMatch(/host RAM/)
         break
       }
       placed += 1
