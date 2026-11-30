@@ -62,3 +62,30 @@ export function modelRelayLaunchStore(db: OrchestrationDb): ModelRelayLaunchStor
     }
   }
 }
+
+/**
+ * Revokes stored launches while the relay is not running, so a stop, abandon or host removal made
+ * meanwhile still holds when it starts. Matched on what the launch was issued for.
+ */
+export function deleteStoredRelayLaunches(
+  db: OrchestrationDb,
+  match: { grantIds?: readonly string[]; environmentId?: string }
+): number {
+  db.db.exec(SCHEMA)
+  let deleted = 0
+  const remove = (field: string, value: string): void => {
+    const result = db.db
+      .prepare(
+        `DELETE FROM model_relay_launches WHERE json_valid(launch_json) AND json_extract(launch_json, '$.${field}') = ?`
+      )
+      .run(value)
+    deleted += Number(result.changes)
+  }
+  for (const grantId of match.grantIds ?? []) {
+    remove('grantId', grantId)
+  }
+  if (match.environmentId !== undefined) {
+    remove('environmentId', match.environmentId)
+  }
+  return deleted
+}

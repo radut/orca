@@ -11,6 +11,7 @@ import {
   isRemoteDispatchTerminal
 } from '../db/remote-owned/remote-dispatch-records'
 import { getModelRelay } from '../../../model-relay/model-relay-runtime'
+import { deleteStoredRelayLaunches } from '../../../model-relay/model-relay-launch-store'
 import { callRemoteOwnedServer } from '../federation/remote-owned/remote-owned-calls'
 import { noteAccountExhausted, workerAccountCandidates } from './worker-account-candidates'
 import { grantIdFor } from './worker-account-grant-send'
@@ -238,12 +239,12 @@ export function revokeRelayTokensOfDispatch(
   conversationId: string,
   dispatchId: string
 ): number {
-  const relay = getModelRelay()
-  if (!relay) {
-    return 0
-  }
   const grantIds = allWorkerAccountHandoutGrantIds(db, conversationId, dispatchId, grantIdFor)
-  return grantIds.reduce((revoked, grantId) => revoked + relay.tokens.revokeGrant(grantId), 0)
+  const relay = getModelRelay()
+  // With the relay off its stored launches are revoked directly, so they never come back on start.
+  return relay
+    ? grantIds.reduce((revoked, grantId) => revoked + relay.tokens.revokeGrant(grantId), 0)
+    : deleteStoredRelayLaunches(db, { grantIds })
 }
 
 /** What an imported item from a paired host means for the accounts this coordinator handed out. */

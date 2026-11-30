@@ -10,7 +10,7 @@ import { hostMayUseCoordinatorAccounts } from '../runtime/orchestration/worker-a
 import { WORKER_ACCOUNT_SPREAD } from '../../shared/orchestration/worker-accounts/worker-account-grant'
 import { ModelRelayAccounting } from './model-relay-accounting'
 import { loadModelRelayUsage, saveModelRelayUsage } from './model-relay-usage-store'
-import { modelRelayLaunchStore } from './model-relay-launch-store'
+import { deleteStoredRelayLaunches, modelRelayLaunchStore } from './model-relay-launch-store'
 import type { ModelRelayAccountHome } from './model-relay-credentials'
 import { ModelRelayLaunchTokens, type ModelRelayLaunch } from './model-relay-launch-tokens'
 import type { ModelRelayAgent } from './model-relay-routes'
@@ -172,4 +172,14 @@ export async function startModelRelayFromEnvironment(
     active = null
     await server.close()
   }
+}
+
+/** A removed host's launches end, whether or not the relay runs right now. */
+export function revokeRelayLaunchesOfEnvironment(
+  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
+  environmentId: string
+): number {
+  return active
+    ? active.tokens.revokeEnvironment(environmentId)
+    : deleteStoredRelayLaunches(runtime.getOrchestrationDb(), { environmentId })
 }
