@@ -12,6 +12,8 @@ type LaunchChoice = {
 }
 
 export type WorkerStartAgentReceipt = WorkerStartReceipt & {
+  /** What placement did to find room (woke or made a pool member). */
+  placementNote?: string
   runId?: string
   readyBy?: string
   blockedReason?: string

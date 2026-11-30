@@ -1,6 +1,7 @@
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RpcContext } from '../../rpc/core'
 import { OrchestrationError } from '../orchestration-error'
+import { isPersonCaller } from '../../rpc/methods/orchestration/access/worker-approval-access'
 import {
   linkHostRepo,
   listHostRepoLinks,
@@ -40,14 +41,14 @@ function coordinatorCheckout(runtime: OrcaRuntimeService, selector: string): str
 export async function setHostRepoLink(
   runtime: OrcaRuntimeService,
   params: LinkParams,
-  ctx: Pick<RpcContext, 'orchestrationCaller'>
+  ctx: Pick<RpcContext, 'caller' | 'orchestrationCaller' | 'clientKind' | 'clientCapabilities'>
 ): Promise<{ links: HostRepoLink[] }> {
-  // A link widens what work on a host may fetch and push: yours to add, never an agent's or a
-  // paired Orca's; anyone here may remove one.
-  if (!params.remove && ctx.orchestrationCaller) {
+  // A link widens what work on a host may fetch and push, like a trust raise: a person adds it;
+  // anyone here may remove one.
+  if (!params.remove && !isPersonCaller(ctx)) {
     throw new OrchestrationError(
       'forbidden',
-      'Repo links are added by you outside an agent session. No effects were applied.',
+      'Repo links are added by a person in the Orca app or on a paired phone, not from the CLI or an agent. No effects were applied.',
       { effectsApplied: false }
     )
   }

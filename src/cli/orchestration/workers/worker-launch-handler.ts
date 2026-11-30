@@ -116,9 +116,8 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
     if (result.result.state !== 'ready') {
       process.exitCode = 1
     }
-    const placementNote: unknown = Reflect.get(result.result, 'placementNote')
-    if (typeof placementNote === 'string') {
-      process.stderr.write(`${placementNote}\n`)
+    if (typeof result.result.placementNote === 'string') {
+      process.stderr.write(`${result.result.placementNote}\n`)
     }
     const keepOpenState =
       (flags.has('keep-open') ||

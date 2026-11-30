@@ -1,6 +1,5 @@
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { relayGitCheckoutFor } from './relay-git-mapping'
-import { relayForwarderBase } from './relay-host-tool-config'
 import { onHostJobEnded } from '../host-job-watch'
 
 /** Fetch-only relay tokens for command jobs, from the relay's owner (accounts). */
@@ -42,7 +41,7 @@ function hostToolConfig(
       ? [[entry[0], entry[1]]]
       : []
   )
-  return { gitConfig, npmrcPath: answer.npmrcPath }
+  return { gitConfig, npmrcPath: answer.npmrcPath, forwarderBase: answer.forwarderBase }
 }
 
 /**
@@ -85,7 +84,8 @@ export async function jobRelayEnv(
   }
   const entries: [string, string][] = [
     ...config.gitConfig,
-    [`http.${relayForwarderBase()}/.extraHeader`, `Authorization: Bearer ${issued.token}`]
+    // The host's own forwarder address, so the header goes nowhere else.
+    [`http.${config.forwarderBase}/.extraHeader`, `Authorization: Bearer ${issued.token}`]
   ]
   const env: Record<string, string> = {
     ORCA_MODEL_RELAY_TOKEN: issued.token,
