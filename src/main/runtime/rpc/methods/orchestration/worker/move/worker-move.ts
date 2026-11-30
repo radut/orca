@@ -34,6 +34,7 @@ import {
 import { claimLease, federationLeases } from './worker-move-leases'
 import { ARCHIVE_HERE, archiveHolder, relayLatestTurn } from './session-archive-relay'
 import { noticeWorkerMoved } from './worker-move-notice'
+import { reattachAfterMove } from './worker-move-attachments'
 import { noteWorkerPlacedByMove, noteWorkerSuperseded } from './worker-superseded-hooks'
 
 /** `here` places the worker on this Orca, the coordinator. */
@@ -192,6 +193,7 @@ async function runMove(
       generation: move.generation,
       turn: relayed.turn
     })
+    reattachAfterMove(ctx, params, move, moved)
     return { moved: true, from: params.dispatch, dispatchId: moved, to: params.to, receipt }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
