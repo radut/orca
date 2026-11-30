@@ -3,7 +3,8 @@ import type { ModelRelayGitScope } from './model-relay-launch-tokens'
 
 /** Forges the relay serves; a remote anywhere else is not in a launch's scope. */
 const FORGES = new Set(['github.com', 'gitlab.com'])
-/** Extra repositories every launch of this coordinator may fetch: `forge/owner/repo`, comma separated. */
+/** Extra repositories every launch of this coordinator may fetch: `forge/owner/repo`, comma separated.
+ *  Global: anything listed here is readable from every host this coordinator relays for. */
 export const MODEL_RELAY_GIT_ALLOW_ENV = 'ORCA_MODEL_RELAY_GIT_ALLOW'
 
 /** `forge/owner/repo` for an https, scp-like or ssh remote URL on a served forge; null otherwise. */
