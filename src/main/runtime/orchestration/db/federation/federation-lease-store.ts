@@ -6,6 +6,7 @@ import type {
   FederationLeaseEvidence,
   FederationLeaseResolution,
   FederationLostReason,
+  FederationServerCondition,
   FederationServerLease,
   FederationServerLeaseState
 } from '../../../../../shared/orchestration/federation/federation-lease-contract'
@@ -23,6 +24,7 @@ CREATE TABLE IF NOT EXISTS federation_server_leases (
   suspect_since     TEXT,
   lost_at           TEXT,
   lost_reason       TEXT,
+  condition         TEXT,
   evidence          TEXT
 );
 CREATE TABLE IF NOT EXISTS federation_dispatch_leases (
@@ -52,6 +54,7 @@ type ServerLeaseRow = {
   suspect_since: string | null
   lost_at: string | null
   lost_reason: string | null
+  condition: string | null
   evidence: string | null
 }
 
@@ -109,6 +112,8 @@ function toServerLease(row: ServerLeaseRow): FederationServerLease {
     lostAt: row.lost_at,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: written only from FederationLostReason.
     lostReason: row.lost_reason as FederationLostReason | null,
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: written only from FederationServerCondition.
+    condition: row.condition as FederationServerCondition | null,
     evidence: parseJson<FederationLeaseEvidence>(row.evidence)
   }
 }
@@ -136,13 +141,14 @@ export function writeServerLease(db: OrchestrationDb, lease: FederationServerLea
   db.db
     .prepare(
       `INSERT INTO federation_server_leases
-         (environment_id, environment_name, state, runtime_id, host_incarnation, last_seen_at, suspect_since, lost_at, lost_reason, evidence)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         (environment_id, environment_name, state, runtime_id, host_incarnation, last_seen_at, suspect_since, lost_at, lost_reason, condition, evidence)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(environment_id) DO UPDATE SET
          environment_name = excluded.environment_name, state = excluded.state,
          runtime_id = excluded.runtime_id, host_incarnation = excluded.host_incarnation,
          last_seen_at = excluded.last_seen_at, suspect_since = excluded.suspect_since, lost_at = excluded.lost_at,
-         lost_reason = excluded.lost_reason, evidence = excluded.evidence`
+         lost_reason = excluded.lost_reason, condition = excluded.condition,
+         evidence = excluded.evidence`
     )
     .run(
       lease.environmentId,
@@ -154,6 +160,7 @@ export function writeServerLease(db: OrchestrationDb, lease: FederationServerLea
       lease.suspectSince,
       lease.lostAt,
       lease.lostReason,
+      lease.condition,
       lease.evidence ? JSON.stringify(lease.evidence) : null
     )
 }
@@ -236,18 +243,23 @@ export function writeDispatchLease(db: OrchestrationDb, lease: StoredDispatchLea
     )
 }
 
-/** One statement, so of two callers racing to re-place a dispatch exactly one wins. */
+/** One statement, so of two callers racing to resolve a dispatch exactly one wins. Only an unresolved
+ *  lease can be taken; a moving one only by the operation that holds it, and only to settle it. */
 export function resolveDispatchLease(
   db: OrchestrationDb,
   dispatchId: string,
-  resolution: FederationLeaseResolution
+  resolution: FederationLeaseResolution,
+  movingOperationId?: string
 ): boolean {
+  const settlesMove = movingOperationId !== undefined && resolution.kind !== 'moving'
   const result = db.db
     .prepare(
       `UPDATE federation_dispatch_leases SET resolution = ?
-        WHERE dispatch_id = ? AND (resolution IS NULL OR json_extract(resolution, '$.kind') = 'moving')`
+        WHERE dispatch_id = ? AND (resolution IS NULL OR (? = 1
+          AND json_extract(resolution, '$.kind') = 'moving'
+          AND json_extract(resolution, '$.operationId') = ?))`
     )
-    .run(JSON.stringify(resolution), dispatchId)
+    .run(JSON.stringify(resolution), dispatchId, settlesMove ? 1 : 0, movingOperationId ?? null)
   return result.changes === 1
 }
 

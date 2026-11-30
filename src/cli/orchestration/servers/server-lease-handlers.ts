@@ -66,12 +66,17 @@ export const ORCHESTRATION_SERVER_LEASE_HANDLERS: Record<string, CommandHandler>
       {
         dispatch: getRequiredStringFlag(flags, 'dispatch'),
         resolution: getRequiredStringFlag(flags, 'resolution'),
-        replacement: getOptionalStringFlag(flags, 'replacement')
+        replacement: getOptionalStringFlag(flags, 'replacement'),
+        operation: getOptionalStringFlag(flags, 'operation')
       }
     )
     printResult(result, json, (value) =>
       value.resolved
-        ? `Lease of ${value.lease?.dispatchId} resolved: ${value.lease?.resolution?.kind}`
+        ? `Lease of ${value.lease?.dispatchId} resolved: ${value.lease?.resolution?.kind}${
+            value.lease?.resolution?.kind === 'moving'
+              ? ` (operation ${value.lease.resolution.operationId})`
+              : ''
+          }`
         : 'Not resolved: the dispatch is unknown or someone else resolved it first.'
     )
   }

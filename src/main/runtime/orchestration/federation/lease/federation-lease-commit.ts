@@ -1,0 +1,85 @@
+import type {
+  FederationLeaseEvent,
+  FederationLeaseEvidence
+} from '../../../../../shared/orchestration/federation/federation-lease-contract'
+import type { OrchestrationDb } from '../../db/orchestration-db'
+import {
+  ensureDispatchLease,
+  readDispatchLease,
+  readServerLease,
+  writeDispatchLease,
+  writeServerLease
+} from '../../db/federation/federation-lease-store'
+import { listActiveLeasedDispatches } from '../../db/federation/leased-dispatch-facts'
+import {
+  presentDispatchLease,
+  stepDispatchLease,
+  stepServerLease,
+  type FederationProbeOutcome
+} from './federation-lease-transitions'
+
+// Renewals of an unchanged live dispatch are written at most this often; list() may show lastSeenAt this stale.
+const RENEWAL_WRITE_INTERVAL_MS = 60_000
+
+export type ServerProbeCommit = {
+  environmentId: string
+  environmentName: string | null
+  outcome: FederationProbeOutcome
+  evidence: FederationLeaseEvidence | null
+  now: number
+  watchedSince: number
+  suspectAfterMs: number
+}
+
+/** Writes one probe's result and returns the events to publish after it. Synchronous, and it reads the
+ *  server's active work now, not when the probe started: work that settled or was reset meanwhile is
+ *  neither written nor reported. */
+export function commitServerProbe(
+  db: OrchestrationDb,
+  commit: ServerProbeCommit
+): FederationLeaseEvent[] {
+  const work = listActiveLeasedDispatches(db).filter(
+    (facts) => facts.environmentId === commit.environmentId
+  )
+  const prev = readServerLease(db, commit.environmentId)
+  if (!prev && work.length === 0) {
+    return []
+  }
+  const step = stepServerLease(prev, { ...commit, environmentName: commit.environmentName })
+  const answeredBy = commit.outcome.kind === 'answered' ? commit.outcome.peerFingerprint : null
+  const peerMatches = (fingerprint: string | null) =>
+    answeredBy === null || fingerprint === null || fingerprint === answeredBy
+  if (answeredBy !== null && work.some((facts) => !peerMatches(facts.peerFingerprint))) {
+    step.lease = { ...step.lease, condition: 'peer_changed' }
+  }
+  writeServerLease(db, step.lease)
+  const at = new Date(commit.now).toISOString()
+  const dispatchEvents: FederationLeaseEvent[] = []
+  for (const facts of work) {
+    ensureDispatchLease(db, facts, at)
+    const stored = readDispatchLease(db, facts.dispatchId)
+    if (!stored) {
+      continue
+    }
+    const next = stepDispatchLease(stored, step, commit.now, peerMatches(facts.peerFingerprint))
+    const renewalDue =
+      commit.now - (Date.parse(stored.lastSeenAt ?? '') || 0) >= RENEWAL_WRITE_INTERVAL_MS ||
+      stored.hostIncarnation !== next.lease.hostIncarnation
+    if (next.changed || renewalDue) {
+      writeDispatchLease(db, next.lease)
+    }
+    if (next.event) {
+      dispatchEvents.push({
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every dispatch event kind carries exactly a dispatch lease.
+        kind: next.event as 'dispatch_lost',
+        lease: presentDispatchLease(next.lease, facts)
+      })
+    }
+  }
+  const serverEvents = step.events.map((event) =>
+    event.kind === 'server_lost'
+      ? { ...event, dispatchIds: work.map((facts) => facts.dispatchId) }
+      : event
+  )
+  return [...serverEvents, ...dispatchEvents]
+}

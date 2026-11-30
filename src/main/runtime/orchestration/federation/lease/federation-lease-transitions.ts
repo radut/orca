@@ -3,14 +3,16 @@ import type {
   FederationLeaseEvent,
   FederationLeaseEvidence,
   FederationLostReason,
+  FederationServerCondition,
   FederationServerLease
 } from '../../../../../shared/orchestration/federation/federation-lease-contract'
 import type { StoredDispatchLease } from '../../db/federation/federation-lease-store'
 
 /** What one probe of a paired server found. */
 export type FederationProbeOutcome =
-  | { kind: 'answered'; runtimeId: string; hostIncarnation: string | null }
-  | { kind: 'unreachable' }
+  | { kind: 'answered'; runtimeId: string; hostIncarnation: string | null; peerFingerprint: string }
+  /** condition: the server was unpaired here; still only silence until evidence or the user says lost. */
+  | { kind: 'unreachable'; condition?: FederationServerCondition }
   | { kind: 'lost'; reason: FederationLostReason }
 
 export type ServerStepInput = {
@@ -48,9 +50,15 @@ export function stepServerLease(
     suspectSince: null,
     lostAt: null,
     lostReason: null,
+    condition: null,
     evidence: null
   }
-  const named = { ...base, environmentName: input.environmentName ?? base.environmentName }
+  const named = {
+    ...base,
+    environmentName: input.environmentName ?? base.environmentName,
+    condition:
+      input.outcome.kind === 'unreachable' ? (input.outcome.condition ?? null) : base.condition
+  }
   const { outcome } = input
   if (outcome.kind === 'answered') {
     return answeredStep(named, outcome, input.now)
@@ -102,6 +110,7 @@ function answeredStep(
     suspectSince: null,
     lostAt: null,
     lostReason: null,
+    condition: null,
     evidence: null
   }
   const events: FederationLeaseEvent[] = []
@@ -147,7 +156,9 @@ export type DispatchStep = {
 export function stepDispatchLease(
   prev: StoredDispatchLease,
   server: ServerStep,
-  now: number
+  now: number,
+  /** False when the server answering is not the one the dispatch was started on: no renewal. */
+  peerMatches = true
 ): DispatchStep {
   const resolution = prev.resolution?.kind ?? null
   const settledByConsumer = resolution !== null && resolution !== 'resumed'
@@ -174,6 +185,11 @@ export function stepDispatchLease(
       ? move({ state: 'suspect', reason: 'server_silent' }, null)
       : { lease: prev, event: null, changed: false }
   }
+  if (!peerMatches) {
+    return prev.state === 'live'
+      ? move({ state: 'suspect', reason: 'peer_changed' }, null)
+      : { lease: prev, event: null, changed: false }
+  }
   const seen: Partial<StoredDispatchLease> = {
     runtimeId: serverLease.runtimeId,
     hostIncarnation: serverLease.hostIncarnation,
@@ -183,13 +199,18 @@ export function stepDispatchLease(
     prev.hostIncarnation !== null &&
     serverLease.hostIncarnation !== null &&
     prev.hostIncarnation !== serverLease.hostIncarnation
-  if (ranUnderOlderHost && prev.state !== 'restarted' && prev.state !== 'lost') {
-    return move({ ...seen, state: 'restarted', reason: 'server_restarted' }, 'dispatch_restarted')
+  if (prev.state === 'lost' && resolution === 'replaced') {
+    // Once: it answers as live from now on, and its resolution keeps it from raising lost again.
+    return move({ ...seen, state: 'live', reason: null }, 'dispatch_zombie_seen')
+  }
+  // Before the lost check: a deleted pod recreated on the same volume answers as a new host, its agent gone.
+  if (ranUnderOlderHost && prev.state !== 'restarted') {
+    return move(
+      { ...seen, state: 'restarted', reason: 'server_restarted', evidence: null },
+      'dispatch_restarted'
+    )
   }
   if (prev.state === 'lost') {
-    if (resolution === 'replaced') {
-      return move(seen, 'dispatch_zombie_seen')
-    }
     return move({ ...seen, state: 'live', reason: null, evidence: null }, 'dispatch_recovered')
   }
   if (prev.state === 'suspect') {

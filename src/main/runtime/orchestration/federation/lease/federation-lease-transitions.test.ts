@@ -24,7 +24,12 @@ function input(patch: Partial<ServerStepInput>): ServerStepInput {
 }
 
 const answered = (hostIncarnation: string) =>
-  ({ kind: 'answered', runtimeId: `rt-${hostIncarnation}`, hostIncarnation }) as const
+  ({
+    kind: 'answered',
+    runtimeId: `rt-${hostIncarnation}`,
+    hostIncarnation,
+    peerFingerprint: 'fp-1'
+  }) as const
 
 function liveServer(): FederationServerLease {
   return stepServerLease(null, input({ outcome: answered('boot-a') })).lease
@@ -90,7 +95,7 @@ describe('federation lease transitions', () => {
     const first = stepDispatchLease(dispatch(), lost, T0)
     expect(first.event).toBe('dispatch_lost')
     expect(stepDispatchLease(first.lease, lost, T0).event).toBeNull()
-    const moving = dispatch({ resolution: { kind: 'moving', at: '' } })
+    const moving = dispatch({ resolution: { kind: 'moving', operationId: 'op-1', at: '' } })
     expect(stepDispatchLease(moving, lost, T0).event).toBeNull()
 
     const back = stepServerLease(lost.lease, input({ outcome: answered('boot-a') }))
@@ -99,6 +104,11 @@ describe('federation lease transitions', () => {
       ...first.lease,
       resolution: { kind: 'replaced' as const, replacementDispatchId: 'd-2', at: '' }
     }
-    expect(stepDispatchLease(replaced, back, T0).event).toBe('dispatch_zombie_seen')
+    // The same pod recreated on its volume answers as a new host: restarted, not recovered.
+    const recreated = stepServerLease(lost.lease, input({ outcome: answered('boot-b') }))
+    expect(stepDispatchLease(first.lease, recreated, T0).event).toBe('dispatch_restarted')
+    const zombie = stepDispatchLease(replaced, back, T0)
+    expect(zombie.event).toBe('dispatch_zombie_seen')
+    expect(stepDispatchLease(zombie.lease, back, T0).event).toBeNull()
   })
 })

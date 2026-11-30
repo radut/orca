@@ -9,7 +9,8 @@ export const ORCHESTRATION_SERVER_LEASE_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
       "A server running this Orca's work is probed every 10 s; live means it answered within ORCA_FEDERATION_LEASE_SUSPECT_MS (45 s), suspect means it did not.",
-      'Silence alone never makes a server lost: lost needs ORCA_FEDERATION_EVIDENCE_COMMAND to report it gone, server-lost, a different server answering, or its removal.',
+      'Silence alone never makes a server lost: lost needs ORCA_FEDERATION_EVIDENCE_COMMAND to report it gone or the user to run server-lost. A re-pair or removal shows as a condition (peer_changed, unpaired) on a suspect lease.',
+      'The evidence command prints {"verdict":"gone"|"present"|"unknown","facts":{...}}. gone means the server cannot come back with its state (volume gone, or node confirmed off and fenced); a pod its controller recreates on the same volume, or a server suspended on purpose, is present.',
       'A dispatch is restarted when its server answers from a restarted host or container, so its agent is gone unless something resumed it.'
     ]
   },
@@ -27,11 +28,11 @@ export const ORCHESTRATION_SERVER_LEASE_COMMAND_SPECS: CommandSpec[] = [
     path: ['orchestration', 'lease-resolve'],
     summary: 'Settle a lost or restarted dispatch lease',
     usage:
-      'orca orchestration lease-resolve --dispatch <dispatch_id> --resolution <replaced|resumed|moving|abandoned> [--replacement <dispatch_id>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'dispatch', 'resolution', 'replacement'],
+      'orca orchestration lease-resolve --dispatch <dispatch_id> --resolution <replaced|resumed|moving|abandoned> [--replacement <dispatch_id>] [--operation <id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'dispatch', 'resolution', 'replacement', 'operation'],
     notes: [
       'Compare-and-set: of two callers only one resolves a lease; the other gets resolved false.',
-      'moving marks a deliberate move before its stop, so no lost event follows; resumed puts the lease back to live.'
+      'moving marks a deliberate move before its stop, so no lost event follows, and prints its operation id; only --operation <that id> settles it as replaced or abandoned. resumed puts the lease back to live.'
     ]
   }
 ]

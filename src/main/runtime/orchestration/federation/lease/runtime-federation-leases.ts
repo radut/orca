@@ -1,7 +1,8 @@
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
 import { commandEvidenceProvider } from './federation-lease-evidence'
-import { FederationLeaseMonitor, federationLeaseConfig } from './federation-lease-monitor'
+import { FederationLeaseMonitor } from './federation-lease-monitor'
+import { federationLeaseConfig } from './federation-lease-probe'
 
 type LeaseRuntime = {
   getOrchestrationDb(): OrchestrationDb

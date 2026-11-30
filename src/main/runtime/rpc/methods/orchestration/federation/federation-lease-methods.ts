@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { FederationLeaseResolution } from '../../../../../../shared/orchestration/federation/federation-lease-contract'
 import {
   DispatchLeaseResolveParams,
@@ -46,7 +47,7 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
     handler: async (params, { runtime }) => {
       const server = await runtime.resolveOrchestrationWorkerServer(params.server).catch(() => null)
       const environmentId = server?.environmentId ?? params.server
-      const lease = await runtime.getFederationLeases().confirmServerLost(environmentId)
+      const lease = runtime.getFederationLeases().confirmServerLost(environmentId)
       if (!lease) {
         throw new OrchestrationError(
           'lease_not_found',
@@ -69,11 +70,17 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
           throw new OrchestrationError('invalid_argument', 'Missing --replacement')
         }
         resolution = { kind: 'replaced', replacementDispatchId: params.replacement, at }
+      } else if (params.resolution === 'moving') {
+        resolution = { kind: 'moving', operationId: params.operation ?? randomUUID(), at }
       } else {
         resolution = { kind: params.resolution, at }
       }
       const leases = runtime.getFederationLeases()
-      const resolved = leases.resolve(params.dispatch, resolution)
+      const resolved = leases.resolve(
+        params.dispatch,
+        resolution,
+        params.resolution === 'moving' ? {} : { movingOperationId: params.operation }
+      )
       return { resolved, lease: leases.getDispatchLease(params.dispatch) }
     }
   })

@@ -10,13 +10,15 @@ export type FederationDispatchLeaseState = 'live' | 'suspect' | 'restarted' | 'l
 
 export type FederationDispatchKind = 'federated' | 'remote_owned'
 
-export type FederationLostReason =
-  | 'evidence_gone'
-  | 'user_confirmed'
-  | 'peer_changed'
-  | 'server_removed'
+/** Lost needs authority: an evidence provider that saw the server gone, or the user. */
+export type FederationLostReason = 'evidence_gone' | 'user_confirmed'
 
-/** What an environment evidence provider says about a server it can see, e.g. its pod. */
+/** A pairing change the user made or must look at; never lost by itself, since the old server may still run. */
+export type FederationServerCondition = 'peer_changed' | 'unpaired'
+
+/** What an environment evidence provider says about a server it can see, e.g. its pod. gone means it
+ *  cannot come back with its state: its volume is gone, or its node is confirmed off and fenced. A pod
+ *  its controller will recreate on the same volume, or a server suspended on purpose, is present. */
 export type FederationLeaseEvidence = {
   verdict: 'gone' | 'present' | 'unknown'
   /** Free-form provider facts (pod UID, phase, node, taint); ids only, never secrets. */
@@ -36,6 +38,7 @@ export type FederationServerLease = {
   suspectSince: string | null
   lostAt: string | null
   lostReason: FederationLostReason | null
+  condition: FederationServerCondition | null
   evidence: FederationLeaseEvidence | null
 }
 
@@ -43,7 +46,8 @@ export type FederationServerLease = {
 export type FederationLeaseResolution =
   | { kind: 'replaced'; replacementDispatchId: string; at: string }
   | { kind: 'resumed'; at: string }
-  | { kind: 'moving'; at: string }
+  /** Held by one mover: only the same operationId may settle it as replaced or abandoned. */
+  | { kind: 'moving'; operationId: string; at: string }
   | { kind: 'abandoned'; at: string }
 
 export type FederationDispatchLease = {
@@ -64,7 +68,7 @@ export type FederationDispatchLease = {
   hostIncarnation: string | null
   lastSeenAt: string | null
   changedAt: string
-  reason: FederationLostReason | 'server_restarted' | 'server_silent' | null
+  reason: FederationLostReason | 'server_restarted' | 'server_silent' | 'peer_changed' | null
   resolution: FederationLeaseResolution | null
   evidence: FederationLeaseEvidence | null
 }

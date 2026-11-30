@@ -6,58 +6,29 @@ import type {
   FederationLeaseResolution,
   FederationServerLease
 } from '../../../../../shared/orchestration/federation/federation-lease-contract'
-import type { RuntimeStatus } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import {
   ensureDispatchLease,
+  forgetDispatchLeases,
   listDispatchLeases,
   listServerLeases,
   readDispatchLease,
   readServerLease,
   reopenDispatchLease,
   resolveDispatchLease,
-  writeDispatchLease,
-  writeServerLease,
-  type LeasedDispatchFacts
+  type StoredDispatchLease
 } from '../../db/federation/federation-lease-store'
 import {
   listActiveLeasedDispatches,
   readLeasedDispatchFacts
 } from '../../db/federation/leased-dispatch-facts'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
+import { commitServerProbe } from './federation-lease-commit'
 import type { FederationLeaseEvidenceProvider } from './federation-lease-evidence'
-import {
-  presentDispatchLease,
-  stepDispatchLease,
-  stepServerLease,
-  type FederationProbeOutcome
-} from './federation-lease-transitions'
-
-export type FederationLeaseConfig = {
-  probeIntervalMs: number
-  probeTimeoutMs: number
-  suspectAfterMs: number
-  evidenceIntervalMs: number
-}
-
-export function federationLeaseConfig(env: NodeJS.ProcessEnv = process.env): FederationLeaseConfig {
-  const ms = (value: string | undefined, fallback: number, min: number) => {
-    const parsed = Number(value)
-    return Number.isFinite(parsed) && parsed >= min ? parsed : fallback
-  }
-  const probeIntervalMs = ms(env.ORCA_FEDERATION_LEASE_PROBE_MS, 10_000, 1_000)
-  return {
-    probeIntervalMs,
-    probeTimeoutMs: Math.min(8_000, probeIntervalMs),
-    // Three missed probes, so one slow answer is never suspect.
-    suspectAfterMs: ms(env.ORCA_FEDERATION_LEASE_SUSPECT_MS, 45_000, 3 * probeIntervalMs),
-    evidenceIntervalMs: ms(env.ORCA_FEDERATION_LEASE_EVIDENCE_MS, 30_000, 5_000)
-  }
-}
+import { probeLeasedServer, type FederationLeaseConfig } from './federation-lease-probe'
+import { presentDispatchLease } from './federation-lease-transitions'
 
 const PROBE_CONCURRENCY = 4
-// Renewals of an unchanged live dispatch are written at most this often.
-const RENEWAL_WRITE_INTERVAL_MS = 60_000
 
 export type FederationLeaseDeps = {
   db: () => OrchestrationDb
@@ -65,6 +36,12 @@ export type FederationLeaseDeps = {
   evidence: FederationLeaseEvidenceProvider | null
   config: FederationLeaseConfig
   now?: () => number
+}
+
+/** Settled for good: an abandoned lease, or a replaced one whose old copy was already seen and reported. */
+function needsNoProbe(lease: StoredDispatchLease | null): boolean {
+  const kind = lease?.resolution?.kind
+  return kind === 'abandoned' || (kind === 'replaced' && lease?.state === 'live')
 }
 
 /** Holds a lease on every paired server running this Orca's work and raises events on its changes.
@@ -75,7 +52,8 @@ export class FederationLeaseMonitor {
   private readonly watchedSince: number
   private timer: ReturnType<typeof setTimeout> | null = null
   private running = false
-  private stopped = false
+  // A probe started under an older generation or database neither writes nor publishes.
+  private generation = 0
 
   constructor(private readonly deps: FederationLeaseDeps) {
     this.watchedSince = this.now()
@@ -86,14 +64,13 @@ export class FederationLeaseMonitor {
   }
 
   ensure(): void {
-    this.stopped = false
     if (!this.timer && !this.running) {
       this.schedule(0)
     }
   }
 
   stop(): void {
-    this.stopped = true
+    this.generation += 1
     if (this.timer) {
       clearTimeout(this.timer)
       this.timer = null
@@ -106,8 +83,10 @@ export class FederationLeaseMonitor {
   ): () => void {
     this.listeners.add(listener)
     if (options.replayLost) {
+      const active = new Set(listActiveLeasedDispatches(this.deps.db()).map((f) => f.dispatchId))
       for (const lease of this.list().dispatches) {
-        if (lease.resolution === null && (lease.state === 'lost' || lease.state === 'restarted')) {
+        const waiting = lease.state === 'lost' || lease.state === 'restarted'
+        if (active.has(lease.dispatchId) && lease.resolution === null && waiting) {
           listener({ kind: lease.state === 'lost' ? 'dispatch_lost' : 'dispatch_restarted', lease })
         }
       }
@@ -131,16 +110,20 @@ export class FederationLeaseMonitor {
     return stored ? presentDispatchLease(stored, readLeasedDispatchFacts(db, dispatchId)) : null
   }
 
-  /** Compare-and-set: true only for the one caller that resolved it. 'moving' marks a deliberate move
-   *  before its stop, so no lost event follows; a later replaced or abandoned settles it. */
-  resolve(dispatchId: string, resolution: FederationLeaseResolution): boolean {
+  /** Compare-and-set: true only for the one caller that resolved it. Only an unresolved lease can be
+   *  taken; a 'moving' one is settled (replaced or abandoned) only with the operationId that took it. */
+  resolve(
+    dispatchId: string,
+    resolution: FederationLeaseResolution,
+    options: { movingOperationId?: string } = {}
+  ): boolean {
     const db = this.deps.db()
     const facts = readLeasedDispatchFacts(db, dispatchId)
     if (!facts) {
       return false
     }
     ensureDispatchLease(db, facts, new Date(this.now()).toISOString())
-    const won = resolveDispatchLease(db, dispatchId, resolution)
+    const won = resolveDispatchLease(db, dispatchId, resolution, options.movingOperationId)
     if (won && resolution.kind === 'resumed') {
       reopenDispatchLease(db, dispatchId, resolution.at)
     }
@@ -148,29 +131,22 @@ export class FederationLeaseMonitor {
   }
 
   /** The user, or a controller that fenced the server, says it is gone. */
-  async confirmServerLost(environmentId: string): Promise<FederationServerLease | null> {
+  confirmServerLost(environmentId: string): FederationServerLease | null {
     const db = this.deps.db()
-    const work = listActiveLeasedDispatches(db).filter((d) => d.environmentId === environmentId)
-    const prev = readServerLease(db, environmentId)
-    if (!prev && work.length === 0) {
-      return null
-    }
-    await this.apply(
+    const events = commitServerProbe(db, {
       environmentId,
-      prev?.environmentName ?? work[0]?.environmentName ?? null,
-      work,
-      {
-        kind: 'lost',
-        reason: 'user_confirmed'
-      }
-    )
+      environmentName: readServerLease(db, environmentId)?.environmentName ?? null,
+      outcome: { kind: 'lost', reason: 'user_confirmed' },
+      evidence: null,
+      now: this.now(),
+      watchedSince: this.watchedSince,
+      suspectAfterMs: this.deps.config.suspectAfterMs
+    })
+    events.forEach((event) => this.emit(event))
     return readServerLease(db, environmentId)
   }
 
   private schedule(delayMs: number): void {
-    if (this.stopped) {
-      return
-    }
     this.timer = setTimeout(() => void this.tick(), delayMs)
     this.timer.unref?.()
   }
@@ -178,128 +154,69 @@ export class FederationLeaseMonitor {
   private async tick(): Promise<void> {
     this.timer = null
     this.running = true
+    const generation = this.generation
     let hasWork = false
     try {
-      hasWork = await this.probeAll()
+      hasWork = await this.probeAll(generation)
     } catch (error) {
       console.warn('[orchestration] Federation lease probe failed:', error)
       hasWork = true
     } finally {
       this.running = false
     }
-    if (hasWork) {
+    if (hasWork && generation === this.generation) {
       this.schedule(this.deps.config.probeIntervalMs)
     }
   }
 
-  private async probeAll(): Promise<boolean> {
+  private async probeAll(generation: number): Promise<boolean> {
     const transport = this.deps.transport()
     if (!transport) {
       return false
     }
-    const work = listActiveLeasedDispatches(this.deps.db())
-    const byServer = new Map<string, LeasedDispatchFacts[]>()
-    for (const facts of work) {
-      byServer.set(facts.environmentId, [...(byServer.get(facts.environmentId) ?? []), facts])
-    }
-    await mapWithConcurrency([...byServer], PROBE_CONCURRENCY, async ([environmentId, facts]) => {
-      const outcome = await this.probe(transport, environmentId, facts)
-      await this.apply(environmentId, facts[0]?.environmentName ?? null, facts, outcome)
-    })
-    return byServer.size > 0
-  }
-
-  private async probe(
-    transport: OrchestrationEnvironmentTransport,
-    environmentId: string,
-    facts: readonly LeasedDispatchFacts[]
-  ): Promise<FederationProbeOutcome> {
-    try {
-      if ((await transport.hasEnvironment?.(environmentId)) === false) {
-        return { kind: 'lost', reason: 'server_removed' }
-      }
-      const server = await transport.resolve(environmentId)
-      const expected = new Set(facts.flatMap((f) => (f.peerFingerprint ? [f.peerFingerprint] : [])))
-      if (expected.size > 0 && !expected.has(server.peerFingerprint)) {
-        return { kind: 'lost', reason: 'peer_changed' }
-      }
-      const response = await transport.call(
-        environmentId,
-        'status.get',
-        undefined,
-        this.deps.config.probeTimeoutMs
-      )
-      if (!response.ok) {
-        return { kind: 'unreachable' }
-      }
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: status.get answers RuntimeStatus; only optional fields are read.
-      const status = response.result as Partial<RuntimeStatus> | undefined
-      return {
-        kind: 'answered',
-        runtimeId: response._meta.runtimeId,
-        hostIncarnation: typeof status?.hostIncarnation === 'string' ? status.hostIncarnation : null
-      }
-    } catch {
-      // Never lost on an error of ours or the network: silence only makes the lease suspect.
-      return { kind: 'unreachable' }
-    }
-  }
-
-  private async apply(
-    environmentId: string,
-    environmentName: string | null,
-    work: readonly LeasedDispatchFacts[],
-    outcome: FederationProbeOutcome
-  ): Promise<void> {
     const db = this.deps.db()
-    const prev = readServerLease(db, environmentId)
-    const evidence =
-      outcome.kind === 'unreachable' && prev?.state === 'suspect'
-        ? await this.readEvidence(environmentId, environmentName)
-        : null
-    const now = this.now()
-    const step = stepServerLease(prev, {
-      environmentId,
-      environmentName,
-      outcome,
-      evidence,
-      now,
-      watchedSince: this.watchedSince,
-      suspectAfterMs: this.deps.config.suspectAfterMs
-    })
-    writeServerLease(db, step.lease)
-    const dispatchEvents: FederationLeaseEvent[] = []
+    const work = listActiveLeasedDispatches(db)
+    this.forgetInactive(db, new Set(work.map((facts) => facts.dispatchId)))
+    const servers = new Map<string, string | null>()
     for (const facts of work) {
-      ensureDispatchLease(db, facts, new Date(now).toISOString())
-      const stored = readDispatchLease(db, facts.dispatchId)
-      if (!stored) {
-        continue
-      }
-      const next = stepDispatchLease(stored, step, now)
-      const renewalDue =
-        now - (Date.parse(stored.lastSeenAt ?? '') || 0) >= RENEWAL_WRITE_INTERVAL_MS ||
-        stored.hostIncarnation !== next.lease.hostIncarnation
-      if (next.changed || renewalDue) {
-        writeDispatchLease(db, next.lease)
-      }
-      if (next.event) {
-        dispatchEvents.push({
-          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every dispatch event kind carries exactly a dispatch lease.
-          kind: next.event as 'dispatch_lost',
-          lease: presentDispatchLease(next.lease, facts)
-        })
+      if (!needsNoProbe(readDispatchLease(db, facts.dispatchId))) {
+        servers.set(facts.environmentId, facts.environmentName)
       }
     }
-    for (const event of step.events) {
-      this.emit(
-        event.kind === 'server_lost'
-          ? { ...event, dispatchIds: work.map((facts) => facts.dispatchId) }
-          : event
-      )
-    }
-    for (const event of dispatchEvents) {
-      this.emit(event)
-    }
+    await mapWithConcurrency([...servers], PROBE_CONCURRENCY, async ([environmentId, name]) => {
+      const timeoutMs = this.deps.config.probeTimeoutMs
+      const outcome = await probeLeasedServer(transport, timeoutMs, environmentId)
+      const suspect = readServerLease(db, environmentId)?.state === 'suspect'
+      const evidence =
+        outcome.kind === 'unreachable' && suspect
+          ? await this.readEvidence(environmentId, name)
+          : null
+      if (generation !== this.generation || this.deps.db() !== db) {
+        return
+      }
+      const events = commitServerProbe(db, {
+        environmentId,
+        environmentName: name,
+        outcome,
+        evidence,
+        now: this.now(),
+        watchedSince: this.watchedSince,
+        suspectAfterMs: this.deps.config.suspectAfterMs
+      })
+      events.forEach((event) => this.emit(event))
+    })
+    return servers.size > 0
+  }
+
+  /** Work that settled or was removed needs no lease; a lost one on a server that never comes back
+   *  stays active on this Orca, so it keeps its row until its consumer resolves it. */
+  private forgetInactive(db: OrchestrationDb, active: ReadonlySet<string>): void {
+    forgetDispatchLeases(
+      db,
+      listDispatchLeases(db)
+        .filter((lease) => !active.has(lease.dispatchId))
+        .map((lease) => lease.dispatchId)
+    )
   }
 
   private async readEvidence(environmentId: string, environmentName: string | null) {

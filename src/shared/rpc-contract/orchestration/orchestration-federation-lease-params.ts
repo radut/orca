@@ -12,6 +12,8 @@ export const DispatchLeaseResolveParams = lazyZodSchema(() =>
   z.object({
     dispatch: requiredString('Missing --dispatch'),
     resolution: z.enum(['replaced', 'resumed', 'moving', 'abandoned']),
-    replacement: OptionalString
+    replacement: OptionalString,
+    /** The move that holds a 'moving' lease; required to settle it. */
+    operation: OptionalString
   })
 )
