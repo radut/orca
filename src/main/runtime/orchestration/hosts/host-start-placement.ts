@@ -16,7 +16,11 @@ import {
   parseHostSelector,
   type HostSelector
 } from '../../../../shared/orchestration/hosts/host-selector'
-import { placeOnHosts } from '../../../../shared/orchestration/hosts/host-placement'
+import {
+  placeOnHosts,
+  type PlacementCandidate
+} from '../../../../shared/orchestration/hosts/host-placement'
+import { growPool, selectorPool } from './pools/host-pool-growth'
 import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { listRegisteredHosts } from './host-registry'
 import { readLocalLogins } from './host-logins'
@@ -53,6 +57,43 @@ function paramsFor(values: Values, environmentId: string): Values {
   return environmentId === COORDINATOR_HOST_ID ? rest : { ...rest, on: environmentId }
 }
 
+async function firstAccepted(
+  ordered: readonly PlacementCandidate[],
+  accepts: ((environmentId: string) => Promise<boolean>) | undefined
+): Promise<PlacementCandidate | undefined> {
+  for (const host of ordered) {
+    if (!accepts || (await accepts(host.environmentId))) {
+      return host
+    }
+  }
+  return undefined
+}
+
+/**
+ * When no live host fits a `pool=<name>` selector, the pool makes room (wakes or creates a
+ * member); any other selector, or a pool that cannot, refuses with every reason.
+ */
+async function growForSelector(
+  runtime: OrcaRuntimeService,
+  selector: HostSelector,
+  weight: WorkWeight,
+  refusal: string | null
+): Promise<string> {
+  const why = refusal ?? 'No matching host has what this work needs.'
+  const pool = selectorPool(runtime, selector)
+  if (!pool) {
+    throw placementRefused(why)
+  }
+  if (!pool.accepts.includes(weight)) {
+    throw placementRefused(`${why} Pool ${pool.name} does not take ${weight} work.`)
+  }
+  const grown = await growPool(runtime, pool)
+  if (!grown.ok) {
+    throw placementRefused(`${why} ${grown.reason}`)
+  }
+  return grown.environmentId
+}
+
 export async function placeBySelector(
   runtime: OrcaRuntimeService,
   selector: HostSelector,
@@ -74,27 +115,16 @@ export async function placeBySelector(
       agent,
       coordinatorLogins
     })
-    if (!verdict.ok) {
-      throw placementRefused(verdict.reason)
-    }
-    let chosen = accepts ? undefined : verdict.ordered[0]
-    for (const host of accepts ? verdict.ordered : []) {
-      if (await accepts!(host.environmentId)) {
-        chosen = host
-        break
-      }
-    }
-    if (!chosen) {
-      throw placementRefused(
-        `None of ${verdict.ordered.map((h) => h.name).join(', ')} has what this work needs.`
-      )
-    }
+    const chosen = verdict.ok ? await firstAccepted(verdict.ordered, accepts) : undefined
+    const environmentId =
+      chosen?.environmentId ??
+      (await growForSelector(runtime, selector, weight, verdict.ok ? null : verdict.reason))
     const pin: HostPlacementPin = {
-      environmentId: chosen.environmentId,
+      environmentId,
       peerFingerprint:
-        chosen.environmentId === COORDINATOR_HOST_ID
+        environmentId === COORDINATOR_HOST_ID
           ? null
-          : (await runtime.resolveOrchestrationWorkerServer(chosen.environmentId)).peerFingerprint
+          : (await runtime.resolveOrchestrationWorkerServer(environmentId)).peerFingerprint
     }
     const placed = key ? claimHostPlacement(runtime.getOrchestrationDb(), key, pin) : pin
     return { pin: placed, release: holdHost(placed.environmentId) }

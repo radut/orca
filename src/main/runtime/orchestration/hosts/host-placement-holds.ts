@@ -25,6 +25,11 @@ export function holdHost(environmentId: string): () => void {
   }
 }
 
+/** Starts in flight to this host now. */
+export function heldPlaces(environmentId: string): number {
+  return inFlight.get(environmentId) ?? 0
+}
+
 /** The hosts with the starts still in flight to them counted as their load. */
 export function withInFlight(hosts: readonly PlacementCandidate[]): PlacementCandidate[] {
   return hosts.map((host) => ({

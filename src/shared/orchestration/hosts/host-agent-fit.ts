@@ -47,7 +47,9 @@ export function agentRefusal(
   if (!agents.includes(agent)) {
     return `has no ${agent} CLI`
   }
-  if (!LOGIN_REPORTING_AGENTS.includes(agent)) {
+  // Pool members are made fresh by a recipe and hold no logins of their own (the coordinator's
+  // relay serves them); they are never admitted or refused by logins.
+  if (!LOGIN_REPORTING_AGENTS.includes(agent) || host.hostClass === 'ephemeral') {
     return null
   }
   if (host.logins === null) {

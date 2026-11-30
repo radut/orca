@@ -1,6 +1,7 @@
 import type { OrchestrationDb } from '../db/orchestration-db'
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
 import { countHostLoads } from '../db/hosts/host-load'
+import { listPoolMembers } from '../db/hosts/host-pool-store'
 import { getStoredHost, hostSettings, recordHostFacts } from '../db/hosts/host-registry-store'
 import {
   COORDINATOR_HOST_ID,
@@ -92,11 +93,20 @@ export async function listRegisteredHosts(
   )
   const leases = readHostLeaseStates(runtime)
   const db = runtime.getOrchestrationDb()
+  // A pool member that is not ready (suspended, waking, going away) takes no work and is not asked.
+  const memberStates = new Map(
+    listPoolMembers(db).flatMap((m) => (m.environmentId ? [[m.environmentId, m.state]] : []))
+  )
   const nowMs = Date.now()
   const asked = new Map<string, Asked>()
   await Promise.all(
     servers.map(async (server) => {
       const lease = leases.get(server.environmentId) ?? null
+      const member = memberStates.get(server.environmentId)
+      if (member !== undefined && member !== 'ready') {
+        asked.set(server.environmentId, { probeError: `pool member is ${member}`, logins: null })
+        return
+      }
       if (lease !== null && lease !== 'live') {
         return
       }

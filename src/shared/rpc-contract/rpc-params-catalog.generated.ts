@@ -733,6 +733,11 @@ import {
   JobShowParams,
   JobStartParams
 } from './orchestration/orchestration-host-job-params'
+import {
+  PoolListParams,
+  PoolRemoveParams,
+  PoolSetParams
+} from './orchestration/orchestration-host-pool-params'
 import { HostListParams, HostSetParams } from './orchestration/orchestration-host-registry-params'
 import {
   AskParams,
@@ -2058,6 +2063,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.peerMailPull': PeerMailPullParams,
   'orchestration.peerMailReturn': PeerMailReturnParams,
   'orchestration.peerRunCancel': PeerRunCancelParams,
+  'orchestration.poolList': PoolListParams,
+  'orchestration.poolRemove': PoolRemoveParams,
+  'orchestration.poolSet': PoolSetParams,
   'orchestration.reply': ReplyParams,
   'orchestration.requestShow': RequestShowParams,
   'orchestration.reset': ResetParams,

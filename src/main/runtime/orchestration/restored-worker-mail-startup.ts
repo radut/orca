@@ -16,10 +16,10 @@ export function startRestoredWorkerMailLazy(
       }
     })
     .catch((error) => console.warn('[orchestration] Restored worker mail startup failed:', error))
-  // Command jobs still open from before this start are followed again until they end.
-  void import('./hosts/host-job')
-    .then(({ reconcileJobs }) => reconcileJobs(runtime))
-    .catch((error) => console.warn('[orchestration] Job reconcile at startup failed:', error))
+  // Command jobs and pool members left mid-step before this start are carried on.
+  void import('./hosts/host-registry-startup')
+    .then(({ reconcileHostRegistry }) => reconcileHostRegistry(runtime))
+    .catch((error) => console.warn('[orchestration] Host registry startup failed:', error))
 }
 
 export async function notifyAgentQuestionLazy(

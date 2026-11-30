@@ -15,6 +15,7 @@ import { ORCHESTRATION_RESET_METHODS } from './runs/reset-methods'
 import { ORCHESTRATION_CALLER_METHODS } from './caller-show'
 import { ORCHESTRATION_HOST_REGISTRY_METHODS } from './host-registry-methods'
 import { ORCHESTRATION_HOST_JOB_METHODS } from './host-job-methods'
+import { ORCHESTRATION_HOST_POOL_METHODS } from './host-pool-methods'
 import type { OrchestrationMethodAccessDeclaration } from './access/orchestration-method-access'
 
 // Every orchestration method reads the authority restored at startup.
@@ -34,5 +35,6 @@ export const ORCHESTRATION_METHODS = requiringOrcadFeature('orchestration', [
   ...ORCHESTRATION_RESET_METHODS,
   ...ORCHESTRATION_CALLER_METHODS,
   ...ORCHESTRATION_HOST_REGISTRY_METHODS,
-  ...ORCHESTRATION_HOST_JOB_METHODS
+  ...ORCHESTRATION_HOST_JOB_METHODS,
+  ...ORCHESTRATION_HOST_POOL_METHODS
 ] satisfies readonly { readonly orchestrationAccess: OrchestrationMethodAccessDeclaration }[])
