@@ -13,7 +13,7 @@ function tokens(args: string | null): string[] {
 describe('withAttachedRoleArgs', () => {
   it('leaves a Codex reviewer nothing that loosens its read-only sandbox', () => {
     const args = withAttachedRoleArgs(
-      `--dangerously-bypass-approvals-and-sandbox -m gpt-5 -c 'sandbox_mode="danger-full-access"' --config approval_policy=on-request -c model_reasoning_effort=high -p fast -s workspace-write --sandbox=danger-full-access`,
+      `--dangerously-bypass-approvals-and-sandbox -m gpt-5 -c 'sandbox_mode="danger-full-access"' --config approval_policy=on-request -c model_reasoning_effort=high -p fast -s workspace-write --sandbox=danger-full-access -capproval_policy=never`,
       'codex',
       'reviewer',
       'posix'

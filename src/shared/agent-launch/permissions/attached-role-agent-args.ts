@@ -87,6 +87,10 @@ export function withoutCodexPolicy(tokens: readonly string[]): string[] {
       i += optionValue(tokens, i).width - 1
       continue
     }
+    // The glued short form (-ckey=value) carries its value in the same token.
+    if (/^-c[^-]/.test(token) && CODEX_POLICY_KEYS.test(token.slice(2).trim())) {
+      continue
+    }
     if (name === '-c' || name === '--config') {
       const { value, width } = optionValue(tokens, i)
       if (CODEX_POLICY_KEYS.test(value.trim())) {
