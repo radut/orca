@@ -95,9 +95,9 @@ export function useAiReview(worktreeId: string | null): AiReviewState {
     const follow = (): void => {
       stop = subscribeAiReviewRuns(target, worktreeId, {
         onRun: (next) => {
-          // The host lost a run this window saw running (e.g. it restarted): show it as interrupted.
+          // The host has no run where this window saw one running (e.g. it restarted): interrupted.
           setRun((current) =>
-            current?.state === 'running' && next?.runId !== current.runId
+            current?.state === 'running' && next === null
               ? { ...current, state: 'interrupted' }
               : next
           )
