@@ -6,7 +6,12 @@ import {
   SessionArchiveManifest,
   type SessionArchiveFile
 } from './session-archive-manifest'
-import { archiveOwnedBy, claimOwner, dropOwnerIfEmpty } from './session-archive-owner'
+import {
+  archiveOwnedBy,
+  claimOwner,
+  dropOwnerIfEmpty,
+  markImportedTurn
+} from './session-archive-owner'
 import {
   dispatchArchiveDir,
   openSessionArchiveRoot,
@@ -208,6 +213,7 @@ export function commitTurnImport(
         throw new Error('This archive no longer belongs to the importing coordinator.')
       }
       await verifyFiles(pending.dir, manifest.files)
+      await markImportedTurn(pending.dir, pending.owner)
       await writeFile(join(pending.dir, SESSION_ARCHIVE_MANIFEST_FILE), pending.declared, {
         mode: 0o600
       })

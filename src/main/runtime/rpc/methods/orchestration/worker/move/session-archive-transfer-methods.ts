@@ -18,7 +18,7 @@ import {
   writeTurnChunk,
   type ArchiveTurnRef
 } from '../../../../../orchestration/workers/session-archive/session-archive-transfer'
-import { archiveOwnedBy } from '../../../../../orchestration/workers/session-archive/session-archive-owner'
+import { turnImportedBy } from '../../../../../orchestration/workers/session-archive/session-archive-owner'
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
 
 const userData = (): string => getAppEnvironment().getPath('userData')
@@ -41,13 +41,18 @@ function peerOwner(ctx: RpcContext): { owner: string; runId: string } {
  * A caller may read an archive of a Dispatch that ran here for a Task of its Run, or one it brought
  * here itself. Anything else, including an archive whose Task was since deleted, stays unread.
  */
-async function mayRead(ctx: RpcContext, ref: ArchiveTurnRef): Promise<boolean> {
+async function mayRead(
+  ctx: RpcContext,
+  ref: ArchiveTurnRef,
+  turn: number | null
+): Promise<boolean> {
   const { owner, runId } = peerOwner(ctx)
   const db = ctx.runtime.getOrchestrationDb()
   const ranHere =
     db.getTask(ref.taskId)?.run_id === runId &&
     db.getDispatchContextById(ref.dispatchId)?.task_id === ref.taskId
-  return ranHere || archiveOwnedBy(userData(), ref, owner)
+  // Otherwise only a turn this caller brought here itself, by that turn's own mark.
+  return ranHere || (turn !== null && turnImportedBy(userData(), { ...ref, turn }, owner))
 }
 
 /** Writes may bring in a Task this host never ran; one of another Run here is refused. */
@@ -72,8 +77,8 @@ export const SESSION_ARCHIVE_TRANSFER_METHODS = [
     permission: 'workspace',
     params: SessionArchiveDescribeParams,
     handler: async (params, ctx) => {
-      const allowed = await mayRead(ctx, params)
       const described = await describeLatestTurn(userData(), params)
+      const allowed = await mayRead(ctx, params, described.manifest?.turn ?? null)
       // The root id alone tells a shared root apart; the turn itself only its Run's coordinator reads.
       return allowed ? described : { rootId: described.rootId, manifest: null }
     }
@@ -84,7 +89,7 @@ export const SESSION_ARCHIVE_TRANSFER_METHODS = [
     permission: 'workspace',
     params: SessionArchiveReadParams,
     handler: async (params, ctx) => {
-      if (!(await mayRead(ctx, params))) {
+      if (!(await mayRead(ctx, params, params.turn))) {
         throw new OrchestrationError('permission_denied', 'This archive is not yours to read.')
       }
       return readTurnChunk(userData(), params)
