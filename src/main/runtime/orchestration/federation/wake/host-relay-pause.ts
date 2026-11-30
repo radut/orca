@@ -54,15 +54,21 @@ export class HostRelayPause {
       return
     }
     const attempt = (): void => {
-      void this.resumeAll().finally(() => {
-        const db = this.deps.db()
-        if (db && listRelayPauses(db).length > 0) {
-          this.timer = setTimeout(attempt, RELAY_CHECK_MS)
-          this.timer.unref?.()
-        } else {
-          this.timer = null
-        }
-      })
+      void this.resumeAll()
+        .then(() => {
+          const db = this.deps.db()
+          return db !== null && listRelayPauses(db).length > 0
+        })
+        // A database closed meanwhile (shutdown) leaves nothing to drain here.
+        .catch(() => false)
+        .then((more) => {
+          if (more) {
+            this.timer = setTimeout(attempt, RELAY_CHECK_MS)
+            this.timer.unref?.()
+          } else {
+            this.timer = null
+          }
+        })
     }
     attempt()
   }
@@ -74,11 +80,13 @@ export class HostRelayPause {
 
   private schedule(): void {
     this.timer = setTimeout(() => {
-      void this.check().finally(() => {
-        if (this.timer) {
-          this.schedule()
-        }
-      })
+      void this.check()
+        .catch((error: unknown) => console.warn('[orchestration] Relay check failed:', error))
+        .finally(() => {
+          if (this.timer) {
+            this.schedule()
+          }
+        })
     }, RELAY_CHECK_MS)
     this.timer.unref?.()
   }
@@ -124,7 +132,7 @@ export class HostRelayPause {
     if (!db) {
       return
     }
-    for (const pause of listRelayPauses(db)) {
+    for (const pause of listRelayPausesSafely(db)) {
       await withDispatchSignalLock(pause.dispatchId, async () => {
         if (!hasOpenWakeHoldOnPty(db, pause.ptyId)) {
           await this.deps.signalPty(pause.ptyId, 'SIGCONT')
@@ -134,5 +142,13 @@ export class HostRelayPause {
         console.warn(`[orchestration] Resuming ${pause.dispatchId} after the relay failed:`, error)
       })
     }
+  }
+}
+
+function listRelayPausesSafely(db: OrchestrationDb): ReturnType<typeof listRelayPauses> {
+  try {
+    return listRelayPauses(db)
+  } catch {
+    return []
   }
 }
