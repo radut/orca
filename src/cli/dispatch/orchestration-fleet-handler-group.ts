@@ -19,7 +19,9 @@ export const ORCHESTRATION_FLEET_HANDLER_GROUP: HandlerGroup = {
     'orchestration job-list',
     'orchestration pool-set',
     'orchestration pool-list',
-    'orchestration pool-remove'
+    'orchestration pool-remove',
+    'orchestration project-limit',
+    'orchestration project-limits'
   ],
   load: async () =>
     (await import('../orchestration/fleet-handlers.js')).ORCHESTRATION_FLEET_HANDLERS

@@ -3,7 +3,13 @@ import type { PlacementCandidate } from '../../../../shared/orchestration/hosts/
 import type { WorkNeeds } from '../../../../shared/orchestration/hosts/host-resources-contract'
 
 /** One start placed but not yet recorded on its host, with what it declared it needs. */
-export type PlacementHold = { id: number; key: string | undefined; needs: WorkNeeds | undefined }
+export type PlacementHold = {
+  id: number
+  key: string | undefined
+  needs: WorkNeeds | undefined
+  /** The project a per-project limit counts it under. */
+  projectKey?: string | null
+}
 
 // Starts placed but not yet recorded on their host; counted as load and by their needs, so two
 // concurrent starts never both take a host's last place or the same free GiB from one report.
@@ -17,9 +23,14 @@ export const NO_HOLD = (): void => undefined
 /** Holds a place (and the start's needs) on the host until the returned release runs (once). */
 export function holdHost(
   environmentId: string,
-  hold: { key?: string; needs?: WorkNeeds } = {}
+  hold: { key?: string; needs?: WorkNeeds; projectKey?: string | null } = {}
 ): () => void {
-  const entry: PlacementHold = { id: nextId++, key: hold.key, needs: hold.needs }
+  const entry: PlacementHold = {
+    id: nextId++,
+    key: hold.key,
+    needs: hold.needs,
+    projectKey: hold.projectKey
+  }
   inFlight.set(environmentId, [...(inFlight.get(environmentId) ?? []), entry])
   let released = false
   return () => {
@@ -45,6 +56,11 @@ export function heldPlaces(environmentId: string): number {
 /** The holds on this host now, for its commitments. */
 export function hostHolds(environmentId: string): readonly PlacementHold[] {
   return inFlight.get(environmentId) ?? []
+}
+
+/** Every hold now, on any host. */
+export function allHolds(): readonly PlacementHold[] {
+  return [...inFlight.values()].flat()
 }
 
 /** The hosts with the starts still in flight to them counted as their load. */

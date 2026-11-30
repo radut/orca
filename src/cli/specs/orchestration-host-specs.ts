@@ -48,6 +48,22 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   {
+    path: ['orchestration', 'project-limit'],
+    summary: 'Cap how many workers one project runs at once, on every host and pool',
+    usage: 'orca orchestration project-limit --repo <selector> --max-workers <n|null> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'repo', 'max-workers'],
+    notes: [
+      'A project is the repository a start names with --repo (compared without case, a trailing slash or .git). A start that would exceed the limit is refused with "project max: N of M workers ... running or starting", or waits with --queue-ms; --spread plans count it too. null removes the limit.'
+    ],
+    examples: ['orca orchestration project-limit --repo app --max-workers 4']
+  },
+  {
+    path: ['orchestration', 'project-limits'],
+    summary: 'List project worker limits with the workers each counts now',
+    usage: 'orca orchestration project-limits [--json]',
+    allowedFlags: [...GLOBAL_FLAGS]
+  },
+  {
     path: ['orchestration', 'host-repo-link'],
     summary: 'Link a host’s repository to this Orca’s checkout of it, for git through the relay',
     usage:

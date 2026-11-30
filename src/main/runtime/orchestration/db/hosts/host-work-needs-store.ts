@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS host_work_needs (
   ram_mib          INTEGER NOT NULL,
   disk_mib         INTEGER NOT NULL,
   cpu              REAL NOT NULL,
+  -- The project (its --repo, normalized) a per-project worker limit counts it under; null: none.
+  project_key      TEXT,
   -- Set once the start answered; links the needs to the work it became.
   dispatch_id      TEXT,
   job_id           TEXT,
@@ -26,6 +28,13 @@ CREATE TABLE IF NOT EXISTS host_work_needs (
 );
 CREATE INDEX IF NOT EXISTS idx_host_work_needs_env ON host_work_needs(environment_id);
 CREATE INDEX IF NOT EXISTS idx_host_work_needs_dispatch ON host_work_needs(dispatch_id);
+CREATE INDEX IF NOT EXISTS idx_host_work_needs_project ON host_work_needs(project_key);
+-- The owner's cap on how many workers one project runs at once, on every host and pool together.
+CREATE TABLE IF NOT EXISTS project_worker_limits (
+  project_key      TEXT PRIMARY KEY,
+  max_workers      INTEGER NOT NULL,
+  updated_at       TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS host_resource_policy (
   environment_id   TEXT PRIMARY KEY,
   ram_reserve_mib  INTEGER,
@@ -38,7 +47,12 @@ CREATE TABLE IF NOT EXISTS host_resource_policy (
 
 const NEEDS_KEEP_DAYS = 30
 
-export type RecordedNeeds = { environmentId: string; weight: WorkWeight; needs: WorkNeeds }
+export type RecordedNeeds = {
+  environmentId: string
+  weight: WorkWeight
+  needs: WorkNeeds
+  projectKey?: string | null
+}
 
 /** Records the needs of a placed start under its request key; a retry keeps the first record. */
 export function recordWorkNeeds(
@@ -61,8 +75,9 @@ export function recordWorkNeeds(
   db.db
     .prepare(
       `INSERT INTO host_work_needs
-         (request_key, environment_id, weight, profile, ram_mib, disk_mib, cpu, explanation)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`
+         (request_key, environment_id, weight, profile, ram_mib, disk_mib, cpu, project_key,
+          explanation)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`
     )
     .run(
       requestKey,
@@ -72,6 +87,7 @@ export function recordWorkNeeds(
       needs.ramMib,
       needs.diskMib,
       needs.cpu,
+      recorded.projectKey ?? null,
       explanation === undefined ? null : JSON.stringify(explanation)
     )
 }
@@ -187,4 +203,66 @@ export function writeResourcePolicy(
       policy.workerRamMib,
       policy.workerCpu
     )
+}
+
+/** Starts recorded under a project, with the host each went to. */
+export function listProjectNeeds(
+  db: OrchestrationDb,
+  projectKey: string
+): { environmentId: string; requestKey: string; dispatchId: string | null }[] {
+  return db.db
+    .prepare(
+      'SELECT environment_id, request_key, dispatch_id FROM host_work_needs WHERE project_key = ?'
+    )
+    .all(projectKey)
+    .flatMap((row) =>
+      typeof row.environment_id === 'string' && typeof row.request_key === 'string'
+        ? [
+            {
+              environmentId: row.environment_id,
+              requestKey: row.request_key,
+              dispatchId: typeof row.dispatch_id === 'string' ? row.dispatch_id : null
+            }
+          ]
+        : []
+    )
+}
+
+export function readProjectLimit(db: OrchestrationDb, projectKey: string): number | null {
+  const row = db.db
+    .prepare('SELECT max_workers FROM project_worker_limits WHERE project_key = ?')
+    .get(projectKey)
+  return typeof row?.max_workers === 'number' ? row.max_workers : null
+}
+
+export function listProjectLimits(
+  db: OrchestrationDb
+): { projectKey: string; maxWorkers: number }[] {
+  return db.db
+    .prepare('SELECT project_key, max_workers FROM project_worker_limits ORDER BY project_key')
+    .all()
+    .flatMap((row) =>
+      typeof row.project_key === 'string' && typeof row.max_workers === 'number'
+        ? [{ projectKey: row.project_key, maxWorkers: row.max_workers }]
+        : []
+    )
+}
+
+/** Sets the project's limit; null removes it. */
+export function writeProjectLimit(
+  db: OrchestrationDb,
+  projectKey: string,
+  maxWorkers: number | null
+): void {
+  if (maxWorkers === null) {
+    db.db.prepare('DELETE FROM project_worker_limits WHERE project_key = ?').run(projectKey)
+    return
+  }
+  db.db
+    .prepare(
+      `INSERT INTO project_worker_limits (project_key, max_workers) VALUES (?, ?)
+       ON CONFLICT(project_key) DO UPDATE SET max_workers = excluded.max_workers,
+         updated_at = datetime('now')`
+    )
+    .run(projectKey, maxWorkers)
 }

@@ -51,3 +51,15 @@ export const HostRepoLinkParams = lazyZodSchema(() =>
 export const HostRepoLinkListParams = lazyZodSchema(() =>
   z.object({ host: z.string().min(1).max(256).optional() }).strict()
 )
+
+/** A project's cap on workers at once (on every host and pool); null removes it. */
+export const ProjectLimitSetParams = lazyZodSchema(() =>
+  z
+    .object({
+      repo: z.string().min(1).max(4096),
+      maxWorkers: z.number().int().min(0).max(1000).nullable()
+    })
+    .strict()
+)
+
+export const ProjectLimitListParams = lazyZodSchema(() => z.object({}).strict())

@@ -48,6 +48,8 @@ function cpus(value: string | undefined, what: string): number {
   return n
 }
 
+const SIZE_KEYS = ['cpu', 'memory', 'ephemeral']
+
 /**
  * `--size light=<recipe>,cpu=500m,memory=1536m,ephemeral=2g` (repeatable), or `--size heavy=none`
  * to remove one; undefined when no --size was given.
@@ -61,6 +63,10 @@ export function parsePoolSizes(
   const sizes: Partial<Record<WorkWeight, SizeParam | null>> = {}
   for (const entry of entries) {
     const parts = fields(entry, 'size')
+    const unknownSize = [...parts.keys()].slice(1).filter((k) => !SIZE_KEYS.includes(k))
+    if (unknownSize.length > 0) {
+      throw invalid(`--size takes cpu, memory and ephemeral; unknown: ${unknownSize.join(', ')}.`)
+    }
     const [first] = parts.keys()
     const weight = WORK_WEIGHTS.find((w) => w === first)
     if (!weight) {
@@ -82,6 +88,8 @@ export function parsePoolSizes(
   return sizes
 }
 
+const BUDGET_KEYS = ['cpu', 'memory', 'ephemeral', 'pods']
+
 /** `--budget cpu=8,memory=24g,ephemeral=40g,pods=6` (any subset), or `--budget none`. */
 export function parsePoolBudget(text: string | undefined) {
   if (text === undefined) {
@@ -91,6 +99,10 @@ export function parsePoolBudget(text: string | undefined) {
     return null
   }
   const parts = fields(text, 'budget')
+  const unknown = [...parts.keys()].filter((k) => !BUDGET_KEYS.includes(k))
+  if (unknown.length > 0) {
+    throw invalid(`--budget takes ${BUDGET_KEYS.join(', ')}; unknown: ${unknown.join(', ')}.`)
+  }
   return {
     cpu: parts.has('cpu') ? cpus(parts.get('cpu'), '--budget cpu') : null,
     memoryMib: parts.has('memory') ? size(parts.get('memory'), '--budget memory') : null,

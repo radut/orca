@@ -25,7 +25,8 @@ import { listRegisteredHosts } from './host-registry'
 import { readLocalLogins } from './host-logins'
 import { holdHost, serializedPlacement, withInFlight } from './host-placement-holds'
 import { withHostFits, type WorkLocality } from './host-fit-inputs'
-import { growForSelector } from './host-pool-placement'
+import { growForSelector, placementRefused } from './host-pool-placement'
+import { projectLimitRefusal } from './project-worker-limit'
 
 /** The preferred host first (a spread plan's pick, still re-checked here), then the rest in order. */
 function preferFirst(ordered: PlacementCandidate[], prefer: string | undefined) {
@@ -73,6 +74,8 @@ export type SelectorPlacement = {
   waitMs?: number
   /** A host a spread plan picked; taken when it still fits, else the next best. */
   prefer?: string
+  /** The project a per-project worker limit counts the start under; null: none. */
+  projectKey?: string | null
 }
 
 export type SelectorPlaced = {
@@ -105,6 +108,10 @@ export async function placeBySelector(
       needsLogins ? readLocalLogins() : Promise.resolve(null)
     ])
     return serializedPlacement(async () => {
+      const projectFull = projectLimitRefusal(db, placement.projectKey ?? null)
+      if (projectFull) {
+        throw placementRefused(`${projectFull}.`, undefined, true)
+      }
       // Waiting for the step may have aged the reports: ask again any host whose report is old.
       const fresh = await refreshedInStep(runtime, hosts)
       const request = {
@@ -151,11 +158,15 @@ export async function placeBySelector(
         recordWorkNeeds(
           db,
           key,
-          { environmentId: placed.environmentId, weight, needs },
+          { environmentId: placed.environmentId, weight, needs, projectKey: placement.projectKey },
           explanation
         )
       }
-      const release = holdHost(placed.environmentId, { key, needs })
+      const release = holdHost(placed.environmentId, {
+        key,
+        needs,
+        projectKey: placement.projectKey
+      })
       return { pin: placed, release, note: grown?.note, explanation }
     })
   }

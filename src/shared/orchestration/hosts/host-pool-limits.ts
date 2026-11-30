@@ -139,7 +139,9 @@ export function poolGrowthRefusal(
   if (!size) {
     return `pool ${pool.name} has no ${sizeClass} size`
   }
-  const budget = pool.budget
+  // A budget that caps nothing is no budget: it never lets an unbounded pool grow.
+  const budget =
+    pool.budget && Object.values(pool.budget).some((v) => v !== null) ? pool.budget : null
   if (!budget && !headroom) {
     return `pool ${pool.name} has neither a quota nor a budget, so it does not grow (set one with pool-set)`
   }
@@ -159,10 +161,13 @@ export function poolGrowthRefusal(
   }
   if (budget) {
     const running = members.filter((m) => m.running)
+    // A member made before sizes (or of a size since removed) counts as the largest size.
+    const largest = (pick: (s: PoolSize) => number) =>
+      Math.max(0, ...Object.values(pool.sizes ?? {}).map((s) => (s ? pick(s) : 0)))
     const used = (pick: (s: PoolSize) => number) =>
       running.reduce((sum, m) => {
         const of = m.sizeClass ? pool.sizes?.[m.sizeClass] : undefined
-        return sum + (of ? pick(of) : 0)
+        return sum + (of ? pick(of) : largest(pick))
       }, 0)
     const caps: [number | null, number, number, string, (n: number) => string][] = [
       [budget.memoryMib, used((s) => s.memoryMib), size.memoryMib, 'memory', formatMib],

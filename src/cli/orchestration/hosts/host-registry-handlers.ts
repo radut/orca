@@ -108,6 +108,31 @@ export const ORCHESTRATION_HOST_HANDLERS: Record<string, CommandHandler> = {
     })
     printResult(result, json, () => 'Host settings saved.')
   },
+  'orchestration project-limit': async ({ flags, client, json }) => {
+    const max = getOptionalNullableNumberFlag(flags, 'max-workers')
+    if (max === undefined) {
+      throw new RuntimeClientError('invalid_argument', '--max-workers needs a number or null.')
+    }
+    const result = await client.call('orchestration.projectLimitSet', {
+      repo: getRequiredStringFlag(flags, 'repo'),
+      maxWorkers: max
+    })
+    printResult(result, json, () =>
+      max === null ? 'Project limit removed.' : `Project limit saved: ${max} worker(s) at once.`
+    )
+  },
+  'orchestration project-limits': async ({ client, json }) => {
+    const result = await client.call<{
+      projects: { projectKey: string; maxWorkers: number; running: number }[]
+    }>('orchestration.projectLimitList', {})
+    printResult(result, json, (r) =>
+      r.projects.length
+        ? r.projects
+            .map((p) => `${p.projectKey}: ${p.running} of ${p.maxWorkers} workers`)
+            .join('\n')
+        : 'No project limits.'
+    )
+  },
   'orchestration host-repo-link': async ({ flags, client, json }) => {
     const result = await client.call<{ links: HostRepoLinkRow[] }>('orchestration.hostRepoLink', {
       host: getRequiredStringFlag(flags, 'host'),

@@ -759,7 +759,9 @@ import {
   HostListParams,
   HostRepoLinkListParams,
   HostRepoLinkParams,
-  HostSetParams
+  HostSetParams,
+  ProjectLimitListParams,
+  ProjectLimitSetParams
 } from './orchestration/orchestration-host-registry-params'
 import {
   AskParams,
@@ -2110,6 +2112,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.poolList': PoolListParams,
   'orchestration.poolRemove': PoolRemoveParams,
   'orchestration.poolSet': PoolSetParams,
+  'orchestration.projectLimitList': ProjectLimitListParams,
+  'orchestration.projectLimitSet': ProjectLimitSetParams,
   'orchestration.reply': ReplyParams,
   'orchestration.requestShow': RequestShowParams,
   'orchestration.reset': ResetParams,

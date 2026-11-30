@@ -2,7 +2,9 @@ import {
   HostListParams,
   HostRepoLinkListParams,
   HostRepoLinkParams,
-  HostSetParams
+  HostSetParams,
+  ProjectLimitListParams,
+  ProjectLimitSetParams
 } from '../../../../../shared/rpc-contract/orchestration/orchestration-host-registry-params'
 import type { HostListResult } from '../../../../../shared/orchestration/hosts/host-registry-contract'
 import { defineOrchestrationMethod } from './access/orchestration-method-access'
@@ -59,6 +61,27 @@ export const ORCHESTRATION_HOST_REGISTRY_METHODS = [
     handler: async (params, { runtime }) => {
       const { listRepoLinks } = await import('../../../orchestration/hosts/host-repo-links')
       return listRepoLinks(runtime, params)
+    }
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.projectLimitSet',
+    access: { kind: 'localOnly', targets: {} },
+    permission: 'workspace',
+    params: ProjectLimitSetParams,
+    handler: async (params, ctx) => {
+      const { setProjectLimit } = await import('../../../orchestration/hosts/project-limit-admin')
+      return setProjectLimit(ctx.runtime, params, ctx)
+    }
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.projectLimitList',
+    access: { kind: 'reads', targets: {}, collection: true },
+    permission: 'workspace',
+    params: ProjectLimitListParams,
+    handler: async (_params, { runtime }) => {
+      const { listProjectLimitStatus } =
+        await import('../../../orchestration/hosts/project-limit-admin')
+      return listProjectLimitStatus(runtime)
     }
   })
 ]

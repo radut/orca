@@ -27,6 +27,7 @@ import { checkStartTarget } from './host-start-target'
 import { placementRefused } from './host-pool-placement'
 import { placeBySelector } from './host-start-placement'
 import { startNeeds } from './host-start-needs'
+import { projectKeyOf, projectLimitRefusal } from './project-worker-limit'
 
 type Values = Record<string, unknown>
 
@@ -84,6 +85,7 @@ type NamedPlacement = {
   needs: WorkNeeds
   key: string | undefined
   waitMs: number
+  projectKey: string | null
 }
 
 /**
@@ -99,6 +101,10 @@ async function placeOnNamedHost(
   const db = runtime.getOrchestrationDb()
   const attempt = () =>
     serializedPlacement(async () => {
+      const projectFull = projectLimitRefusal(db, target.projectKey)
+      if (projectFull) {
+        throw placementRefused(`${projectFull}.`, undefined, true)
+      }
       const hosts = await listRegisteredHosts(runtime, {
         refresh: 'stale',
         maxAgeMs: HOST_RESOURCES_MAX_AGE_MS,
@@ -131,12 +137,21 @@ async function placeOnNamedHost(
         recordWorkNeeds(
           db,
           target.key,
-          { environmentId: target.environmentId, weight: target.weight, needs: target.needs },
+          {
+            environmentId: target.environmentId,
+            weight: target.weight,
+            needs: target.needs,
+            projectKey: target.projectKey
+          },
           explanation
         )
       }
       return {
-        release: holdHost(target.environmentId, { key: target.key, needs: target.needs }),
+        release: holdHost(target.environmentId, {
+          key: target.key,
+          needs: target.needs,
+          projectKey: target.projectKey
+        }),
         explanation
       }
     })
@@ -178,7 +193,8 @@ export async function placeWorkerStart(
       weight,
       needs,
       key,
-      waitMs
+      waitMs,
+      projectKey: projectKeyOf(values)
     })
     return { values: paramsFor(values, environmentId), ...named, key }
   }
@@ -196,7 +212,8 @@ export async function placeWorkerStart(
         agent,
         key,
         waitMs,
-        prefer: typeof values.prefer === 'string' ? values.prefer : undefined
+        prefer: typeof values.prefer === 'string' ? values.prefer : undefined,
+        projectKey: projectKeyOf(values)
       })
   try {
     if (placed.pin.environmentId !== COORDINATOR_HOST_ID) {

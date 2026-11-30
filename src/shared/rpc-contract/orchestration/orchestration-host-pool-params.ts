@@ -43,6 +43,10 @@ export const PoolSetParams = lazyZodSchema(() =>
           maxPods: z.number().int().positive().max(10_000).nullable()
         })
         .strict()
+        .refine(
+          (b) => Object.values(b).some((v) => v !== null),
+          'A budget needs at least one limit'
+        )
         .nullable()
         .optional()
     })
