@@ -5703,6 +5703,10 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "Échec de l'initialisation du terminal - aucun signal de disponibilité reçu de la vue du terminal"
+    },
+    "agentExit": {
+      "exited": "{{agent}} ne s’exécute plus dans ce terminal.",
+      "resumePreviousChat": "Reprendre le chat précédent"
     }
   },
   "webShell": {
