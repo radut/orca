@@ -23802,7 +23802,12 @@
         "workersKeepRunning": "Исполнители продолжат работу",
         "clearFailedWorkers": "Очистить исполнителей с ошибками",
         "mixedCount": "{{workers}} · {{commands}}",
-        "mixedCountSpoken": "{{workers}}, {{commands}}"
+        "mixedCountSpoken": "{{workers}}, {{commands}}",
+        "moveTo": "Переместить на…",
+        "moveName": "Переместить {{name}} на другой компьютер",
+        "moveLoading": "Загрузка компьютеров…",
+        "moveNoTargets": "Нет других сопряжённых компьютеров",
+        "moveHere": "Этот компьютер"
       },
       "webhookSetup": {
         "heading": "Настройка вебхука",

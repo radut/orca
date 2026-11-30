@@ -22588,7 +22588,12 @@
         "workersKeepRunning": "Los trabajadores siguen en ejecución",
         "clearFailedWorkers": "Borrar trabajadores con error",
         "mixedCount": "{{workers}} · {{commands}}",
-        "mixedCountSpoken": "{{workers}}, {{commands}}"
+        "mixedCountSpoken": "{{workers}}, {{commands}}",
+        "moveTo": "Mover a…",
+        "moveName": "Mover {{name}} a otro equipo",
+        "moveLoading": "Cargando equipos…",
+        "moveNoTargets": "No hay otro equipo emparejado",
+        "moveHere": "Este equipo"
       },
       "webhookSetup": {
         "heading": "Configura un webhook",
