@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process'
+import { runProcess } from '@orca/process-host'
 import { X509Certificate } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
@@ -34,36 +34,25 @@ function certDays(): number {
 }
 
 /** Signs a host's request with the root-owned helper, which fixes subject, SAN and usage itself. */
-function signWithHelper(environmentId: string, csrPem: string): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const child = spawn('sudo', ['-n', helperPath(), environmentId, String(certDays())], {
-      stdio: ['pipe', 'pipe', 'pipe']
-    })
-    let out = ''
-    let err = ''
-    const timer = setTimeout(() => child.kill('SIGKILL'), SIGN_TIMEOUT_MS)
-    child.stdout.on('data', (chunk: Buffer) => (out += chunk.toString()))
-    child.stderr.on('data', (chunk: Buffer) => (err += chunk.toString()))
-    child.on('error', (error) => {
-      clearTimeout(timer)
-      reject(error)
-    })
-    child.on('close', (code) => {
-      clearTimeout(timer)
-      if (code === 0 && out.includes('-----BEGIN CERTIFICATE-----')) {
-        resolve(out)
-      } else {
-        const line = err
-          .trim()
-          .split('\n')
-          .at(-1)
-          ?.replace(/[^\x20-\x7e]/g, '')
-          .slice(0, 160)
-        reject(new Error(`The relay CA helper refused (exit ${code}): ${line || 'no output'}`))
-      }
-    })
-    child.stdin.end(csrPem)
+async function signWithHelper(environmentId: string, csrPem: string): Promise<string> {
+  const result = await runProcess({
+    program: 'sudo',
+    args: ['-n', helperPath(), environmentId, String(certDays())],
+    input: csrPem,
+    timeoutMs: SIGN_TIMEOUT_MS,
+    maxOutputBytes: 64 * 1024
   })
+  if (result.code === 0 && result.stdout.includes('-----BEGIN CERTIFICATE-----')) {
+    return result.stdout
+  }
+  const line = result.stderr
+    .trim()
+    .split('\n')
+    .at(-1)
+    ?.replace(/[^\x20-\x7e]/g, '')
+    .slice(0, 160)
+  const why = result.timedOut ? 'timed out' : line || 'no output'
+  throw new Error(`The relay CA helper refused (exit ${result.code}): ${why}`)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
