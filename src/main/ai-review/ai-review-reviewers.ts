@@ -11,6 +11,7 @@ import { getCommitMessageAgentSpec } from '../../shared/source-control/ai/genera
 import type { ResolvedSourceControlAiGenerationParams } from '../../shared/source-control/ai/source-control-ai-operation-resolution'
 import { detectAgentCommandsOnHost } from '../preflight/agent-command-detection'
 import { detectInstalledAgents } from '../preflight/installed-agent-detection'
+import { AiReviewCustomReviewerSchema } from '../../shared/ai-review/ai-review-schema'
 
 const CODERABBIT_BINARY = 'coderabbit'
 
@@ -114,4 +115,14 @@ export function resolveAiReviewer(
     }
   }
   return { ok: false, label: reviewerId, error: `Unknown reviewer "${reviewerId}".` }
+}
+
+/** The host's saved custom reviewers; a malformed entry is skipped rather than run. */
+export function readHostCustomReviewers(value: unknown): AiReviewCustomReviewer[] {
+  return Array.isArray(value)
+    ? value.flatMap((entry) => {
+        const parsed = AiReviewCustomReviewerSchema.safeParse(entry)
+        return parsed.success ? [parsed.data] : []
+      })
+    : []
 }

@@ -1,6 +1,7 @@
 // Review with AI: reviewers run on the host that owns the worktree; findings land as tagged diff notes.
 import {
   AiReviewCancelParams,
+  AiReviewFindingsParams,
   AiReviewReviewersParams,
   AiReviewRunParams,
   AiReviewStatusParams
@@ -33,12 +34,13 @@ export const AI_REVIEW_METHODS = [
     params: AiReviewReviewersParams,
     handler: async (params, { runtime }) => {
       const target = await runtime.resolveAiReviewTarget(params.worktree)
-      const { listAiReviewReviewers } = await import('../../../../../ai-review/ai-review-reviewers')
+      const { listAiReviewReviewers, readHostCustomReviewers } =
+        await import('../../../../../ai-review/ai-review-reviewers')
       return {
         reviewers: await listAiReviewReviewers({
           wslDistro: target.gitOptions.wslDistro,
           agentCmdOverrides: target.agentCmdOverrides,
-          customReviewers: params.customReviewers ?? target.hostSettings?.customReviewers ?? []
+          customReviewers: readHostCustomReviewers(target.hostSettings?.customReviewers)
         })
       }
     }
@@ -54,7 +56,7 @@ export const AI_REVIEW_METHODS = [
         range: params.range,
         reviewers: params.reviewers,
         ...(params.promptTemplate !== undefined ? { promptTemplate: params.promptTemplate } : {}),
-        ...(params.customReviewers ? { customReviewers: params.customReviewers } : {})
+        ...(params.origin ? { origin: params.origin } : {})
       })
       return { run }
     }
@@ -72,6 +74,28 @@ export const AI_REVIEW_METHODS = [
         return { run, interrupted: true }
       }
       return { run }
+    }
+  }),
+  defineMethod({
+    name: 'review.findings',
+    permission: 'workspace',
+    params: AiReviewFindingsParams,
+    handler: async (params, { runtime }) => {
+      const target = await runtime.resolveAiReviewTarget(params.worktree)
+      const notes = runtime.requireStore().getWorktreeMeta(target.worktreeId)?.diffComments ?? []
+      const findings = notes.filter((note) => {
+        const tag = note.aiReview
+        return (
+          tag !== undefined &&
+          (params.includeSent === true || note.sentAt === undefined) &&
+          (!params.runId || tag.runId === params.runId) &&
+          (!params.origin || tag.origin === params.origin) &&
+          (!params.reviewerId ||
+            tag.reviewerId === params.reviewerId ||
+            (tag.also ?? []).some((entry) => entry.reviewerId === params.reviewerId))
+        )
+      })
+      return { worktreeId: target.worktreeId, findings }
     }
   }),
   defineMethod({

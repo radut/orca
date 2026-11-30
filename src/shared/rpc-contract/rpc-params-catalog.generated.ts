@@ -873,6 +873,7 @@ import {
 } from './skills/skills-params'
 import {
   AiReviewCancelParams,
+  AiReviewFindingsParams,
   AiReviewReviewersParams,
   AiReviewRunParams,
   AiReviewStatusParams
@@ -2179,6 +2180,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'repo.sparsePresets': RepoSelector,
   'repo.update': RepoUpdate,
   'review.cancel': AiReviewCancelParams,
+  'review.findings': AiReviewFindingsParams,
   'review.reviewers': AiReviewReviewersParams,
   'review.run': AiReviewRunParams,
   'review.status': AiReviewStatusParams,

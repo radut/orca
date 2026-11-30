@@ -1,22 +1,18 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { AiReviewCustomReviewerSchema, AiReviewRangeSchema } from '../../ai-review/ai-review-schema'
+import { AiReviewOriginSchema, AiReviewRangeSchema } from '../../ai-review/ai-review-schema'
 import { WorktreeSelector } from './git-core-params'
 
 const REVIEWER_ID = z.string().min(1).max(80)
 
-export const AiReviewReviewersParams = lazyZodSchema(() =>
-  WorktreeSelector.extend({
-    customReviewers: z.array(AiReviewCustomReviewerSchema).max(16).optional()
-  })
-)
+export const AiReviewReviewersParams = WorktreeSelector
 
 export const AiReviewRunParams = lazyZodSchema(() =>
   WorktreeSelector.extend({
     range: AiReviewRangeSchema,
     reviewers: z.array(REVIEWER_ID).min(1).max(8),
     promptTemplate: z.string().max(20_000).optional(),
-    customReviewers: z.array(AiReviewCustomReviewerSchema).max(16).optional()
+    origin: AiReviewOriginSchema.optional()
   })
 )
 
@@ -29,4 +25,14 @@ export const AiReviewStatusParams = lazyZodSchema(() =>
 
 export const AiReviewCancelParams = lazyZodSchema(() =>
   WorktreeSelector.extend({ runId: z.string().min(1).max(80) })
+)
+
+export const AiReviewFindingsParams = lazyZodSchema(() =>
+  WorktreeSelector.extend({
+    runId: z.string().min(1).max(80).optional(),
+    reviewerId: REVIEWER_ID.optional(),
+    origin: AiReviewOriginSchema.optional(),
+    /** Findings already sent to an agent are left out unless asked for. */
+    includeSent: z.boolean().optional()
+  })
 )

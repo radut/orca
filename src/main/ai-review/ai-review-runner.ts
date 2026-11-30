@@ -14,7 +14,7 @@ import { prepareLocalCommitMessageAgentEnv } from '../text-generation/execution/
 import { spawnSourceControlAgent } from '../text-generation/execution/source-control-agent-launch'
 import { cancelLocalGeneration } from '../text-generation/execution/source-control-generation-lanes'
 import { collectAiReviewDiff, type AiReviewDiff } from './ai-review-diff'
-import { resolveAiReviewer } from './ai-review-reviewers'
+import { readHostCustomReviewers, resolveAiReviewer } from './ai-review-reviewers'
 import {
   finishAiReviewRun,
   isAiReviewRunActive,
@@ -22,6 +22,7 @@ import {
   updateAiReviewer
 } from './ai-review-run-registry'
 import type { AiReviewHost, AiReviewTarget } from './ai-review-host'
+import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 
 const REVIEW_TIMEOUT_MS = 10 * 60_000
 
@@ -30,7 +31,7 @@ export type AiReviewRunRequest = {
   range: AiReviewRange
   reviewers: string[]
   promptTemplate?: string
-  customReviewers?: AiReviewCustomReviewer[]
+  origin?: string
 }
 
 type RunContext = {
@@ -39,6 +40,7 @@ type RunContext = {
   runId: string
   range: AiReviewRange
   customReviewers: AiReviewCustomReviewer[]
+  origin?: string
   isCanceled: () => boolean
   laneId: (reviewerId: string) => string
 }
@@ -81,13 +83,14 @@ async function writeReviewerFindings(
       reviewerId,
       reviewerLabel: label,
       scope,
+      ...(ctx.origin ? { origin: ctx.origin } : {}),
       now: Date.now(),
       makeId: randomUUID
     })
   )
   await enqueueNoteWrite(ctx.target.worktreeId, async () => {
     const base: DiffComment[] = ctx.host.readNotes(ctx.target.worktreeId) ?? []
-    const next = applyReviewerFindings(base, reviewerId, notes)
+    const next = applyReviewerFindings(base, reviewerId, notes, scope)
     await ctx.host.writeNotes(ctx.target.selector, next, base)
   })
 }
@@ -160,10 +163,20 @@ async function runReviewer(
   })
 }
 
-function describeFinished(status: AiReviewRunStatus): string {
-  const found = status.reviewers.reduce((sum, reviewer) => sum + (reviewer.findingCount ?? 0), 0)
+function describeFinished(status: AiReviewRunStatus): { title: string; body: string } {
+  const translate = getRuntimeDesktopSurface().translateNotification
+  const t = (key: string, fallback: string, values?: Record<string, unknown>): string =>
+    translate
+      ? translate(`aiReview.notification.${key}`, fallback, values)
+      : fallback.replace(/\{\{(\w+)\}\}/g, (_m, name: string) => String(values?.[name] ?? ''))
+  const count = status.reviewers.reduce((sum, reviewer) => sum + (reviewer.findingCount ?? 0), 0)
   const failed = status.reviewers.filter((reviewer) => reviewer.state === 'failed').length
-  return failed ? `${found} findings, ${failed} reviewer(s) failed` : `${found} findings`
+  return {
+    title: t('title', 'AI review finished'),
+    body: failed
+      ? t('bodyWithFailures', '{{count}} findings, {{failed}} reviewers failed', { count, failed })
+      : t('body', '{{count}} findings', { count })
+  }
 }
 
 /** Starts the reviewers in parallel and returns at once; status follows through the run registry. */
@@ -175,7 +188,8 @@ export async function startAiReview(
   if (isAiReviewRunActive(target.worktreeId)) {
     throw new Error('A review is already running in this workspace.')
   }
-  const customReviewers = request.customReviewers ?? target.hostSettings?.customReviewers ?? []
+  // Custom command reviewers come only from the host's own settings, never from a caller.
+  const customReviewers = readHostCustomReviewers(target.hostSettings?.customReviewers)
   const reviewerIds = [...new Set(request.reviewers)]
   if (reviewerIds.length === 0) {
     throw new Error('Pick at least one reviewer.')
@@ -188,6 +202,7 @@ export async function startAiReview(
     worktreeId: target.worktreeId,
     range: request.range,
     state: 'running',
+    ...(request.origin ? { origin: request.origin } : {}),
     startedAt: Date.now(),
     reviewers: reviewerIds.map((reviewerId) => ({
       reviewerId,
@@ -210,6 +225,7 @@ export async function startAiReview(
     runId,
     range: request.range,
     customReviewers,
+    ...(request.origin ? { origin: request.origin } : {}),
     isCanceled: () => canceled,
     laneId
   }
@@ -249,6 +265,7 @@ async function executeRun(
   }
   const finished = finishAiReviewRun(worktreeId, ctx.runId)
   if (finished && !ctx.isCanceled()) {
-    ctx.host.notify('AI review finished', describeFinished(finished))
+    const { title, body } = describeFinished(finished)
+    ctx.host.notify(title, body)
   }
 }

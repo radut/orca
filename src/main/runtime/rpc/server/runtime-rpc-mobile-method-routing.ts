@@ -222,6 +222,7 @@ export const EXECUTION_HOST_METHODS = [
   'review.run',
   'review.status',
   'review.cancel',
+  'review.findings',
   'review.subscribe',
   'linear.resolveCurrentIssue',
   'markdown.readTab',

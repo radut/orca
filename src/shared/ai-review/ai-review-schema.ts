@@ -11,6 +11,7 @@ export const AiReviewNoteTagSchema = lazyZodSchema(() =>
     reviewerLabel: z.string(),
     severity: SeveritySchema,
     title: z.string(),
+    origin: z.string().max(64).optional(),
     also: z
       .array(
         z.object({
@@ -50,4 +51,11 @@ export const AiReviewCustomReviewerSchema = lazyZodSchema(() =>
     label: z.string().min(1).max(64),
     command: z.string().min(1).max(4_000)
   })
+)
+
+export const AiReviewOriginSchema = lazyZodSchema(() =>
+  z
+    .string()
+    .max(64)
+    .regex(/^[a-z0-9][a-z0-9:._-]*$/i)
 )

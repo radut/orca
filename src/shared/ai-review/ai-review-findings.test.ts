@@ -55,10 +55,13 @@ describe('applyReviewerFindings', () => {
   it('replaces only the reviewer’s open findings and merges overlapping lines across reviewers', () => {
     const sent = { ...note('claude', { lineNumber: 50 }), sentAt: 5 }
     const userNote: DiffComment = { ...note('x'), aiReview: undefined, id: 'user' }
-    const first = applyReviewerFindings([sent, userNote], 'claude', [note('claude')])
-    const merged = applyReviewerFindings(first, 'codex', [
-      note('codex', { startLine: 9, lineNumber: 12, severity: 'blocker' })
-    ])
+    const first = applyReviewerFindings([sent, userNote], 'claude', [note('claude')], undefined)
+    const merged = applyReviewerFindings(
+      first,
+      'codex',
+      [note('codex', { startLine: 9, lineNumber: 12, severity: 'blocker' })],
+      undefined
+    )
 
     const open = merged.filter((entry) => entry.aiReview && !entry.sentAt)
     expect(open).toHaveLength(1)
@@ -66,8 +69,10 @@ describe('applyReviewerFindings', () => {
     expect(open[0].aiReview?.severity).toBe('blocker')
     expect(open[0].aiReview?.also?.map((entry) => entry.reviewerId)).toEqual(['codex'])
 
+    // A branch review by claude leaves its uncommitted-review findings alone.
+    expect(applyReviewerFindings(merged, 'claude', [], 'branch')).toEqual(merged)
     // A claude re-run with nothing to say hands the shared note to codex; sent and user notes stay.
-    const rerun = applyReviewerFindings(merged, 'claude', [])
+    const rerun = applyReviewerFindings(merged, 'claude', [], undefined)
     expect(rerun.map((entry) => entry.id)).toEqual(expect.arrayContaining([sent.id, 'user']))
     const handedOver = rerun.find((entry) => entry.aiReview && !entry.sentAt)
     expect(handedOver?.aiReview?.reviewerId).toBe('codex')

@@ -19,6 +19,7 @@ export type AiReviewNoteContext = {
   reviewerId: string
   reviewerLabel: string
   scope?: DiffReviewScope
+  origin?: string
   now: number
   makeId: () => string
 }
@@ -40,7 +41,8 @@ export function findingToNote(finding: AiReviewFinding, ctx: AiReviewNoteContext
       reviewerId: ctx.reviewerId,
       reviewerLabel: ctx.reviewerLabel,
       severity: finding.severity,
-      title: finding.title
+      title: finding.title,
+      ...(ctx.origin ? { origin: ctx.origin } : {})
     }
   }
 }
@@ -63,8 +65,13 @@ function stricter(a: AiReviewSeverity, b: AiReviewSeverity): AiReviewSeverity {
 }
 
 /** Drops a reviewer from an open note: its own note hands over to the first other reviewer that flagged the same lines. */
-function withoutReviewer(note: DiffComment, reviewerId: string): DiffComment | null {
-  if (!isOpenReviewNote(note)) {
+function withoutReviewer(
+  note: DiffComment,
+  reviewerId: string,
+  scope: DiffReviewScope | undefined
+): DiffComment | null {
+  // A branch review and an uncommitted review describe different diffs; each replaces only its own kind.
+  if (!isOpenReviewNote(note) || (note.scope === 'branch') !== (scope === 'branch')) {
     return note
   }
   const tag = note.aiReview
@@ -109,10 +116,11 @@ function alsoEntry(note: DiffComment & { aiReview: AiReviewNoteTag }): AiReviewA
 export function applyReviewerFindings(
   current: readonly DiffComment[],
   reviewerId: string,
-  incoming: readonly DiffComment[]
+  incoming: readonly DiffComment[],
+  scope: DiffReviewScope | undefined
 ): DiffComment[] {
   const kept = current.flatMap((note) => {
-    const next = withoutReviewer(note, reviewerId)
+    const next = withoutReviewer(note, reviewerId, scope)
     return next ? [next] : []
   })
   const result = [...kept]
@@ -125,6 +133,7 @@ export function applyReviewerFindings(
       (existing) =>
         isOpenReviewNote(existing) &&
         existing.aiReview.reviewerId !== reviewerId &&
+        existing.scope === note.scope &&
         overlaps(existing, note)
     )
     const target = index === -1 ? undefined : result[index]

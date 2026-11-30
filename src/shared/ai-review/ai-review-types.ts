@@ -41,6 +41,8 @@ export type AiReviewRunStatus = {
   worktreeId: string
   range: AiReviewRange
   state: AiReviewRunState
+  /** Who asked for the run, e.g. `bot:review`; absent for a person in the app. */
+  origin?: string
   startedAt: number
   finishedAt?: number
   reviewers: AiReviewReviewerStatus[]
@@ -62,6 +64,8 @@ export type AiReviewNoteTag = {
   reviewerLabel: string
   severity: AiReviewSeverity
   title: string
+  /** The run's origin label, so a caller can find its own findings later. */
+  origin?: string
   also?: AiReviewAlsoFlagged[]
 }
 
