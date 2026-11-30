@@ -5,6 +5,7 @@ import type { FederationAwayReason } from '../../../../../shared/orchestration/f
 export class FederationLeaseProviders {
   private readonly away = new Set<() => ReadonlyMap<string, FederationAwayReason>>()
   private readonly evidenceScopes = new Set<() => ReadonlySet<string>>()
+  private readonly busyServers = new Set<() => ReadonlySet<string>>()
 
   registerAway(provider: () => ReadonlyMap<string, FederationAwayReason>): () => void {
     this.away.add(provider)
@@ -13,6 +14,22 @@ export class FederationLeaseProviders {
 
   /** namePattern: hosts whose paired name matches may be judged by evidence before any registry scopes them. */
   constructor(private readonly namePattern: RegExp | null = null) {}
+
+  /** Servers running work the lease cannot see as dispatches (e.g. command jobs): leased like the rest. */
+  registerBusyServers(provider: () => ReadonlySet<string>): () => void {
+    this.busyServers.add(provider)
+    return () => this.busyServers.delete(provider)
+  }
+
+  busyServerIds(): Set<string> {
+    const ids = new Set<string>()
+    for (const provider of this.busyServers) {
+      for (const id of readSafely(() => provider()) ?? []) {
+        ids.add(id)
+      }
+    }
+    return ids
+  }
 
   /** Evidence is asked only for hosts in a registered scope or matching the name pattern, never by default. */
   registerEvidenceScope(provider: () => ReadonlySet<string>): () => void {

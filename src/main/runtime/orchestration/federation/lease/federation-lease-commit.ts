@@ -36,6 +36,8 @@ export type ServerProbeCommit = {
   away?: FederationAwayReason | null
   laptopGraceMs?: number
   awayMaxMs?: number
+  /** The server is watched for its own sake (a probe chose it), so its lease is kept even with no dispatch. */
+  keepLease?: boolean
   /** The work known when the probe started; work started during it waits for the next probe. */
   probedDispatchIds?: ReadonlySet<string>
 }
@@ -55,7 +57,7 @@ export function commitServerProbe(
   const prev = readServerLease(db, commit.environmentId)
   // A probe of a host with no work keeps nothing; an owner's decision (left, lost) is kept for an idle host too.
   const decision = commit.outcome.kind === 'left' || commit.outcome.kind === 'lost'
-  if (!prev && work.length === 0 && !decision) {
+  if (!prev && work.length === 0 && !decision && !commit.keepLease) {
     return []
   }
   const step = stepServerLease(prev, { ...commit, environmentName: commit.environmentName })

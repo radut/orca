@@ -263,6 +263,11 @@ export class FederationLeaseMonitor {
         servers.set(facts.environmentId, facts.environmentName)
       }
     }
+    for (const environmentId of this.providers.busyServerIds()) {
+      if (!servers.has(environmentId)) {
+        servers.set(environmentId, readServerLease(db, environmentId)?.environmentName ?? null)
+      }
+    }
     await mapWithConcurrency([...servers], PROBE_CONCURRENCY, async ([environmentId, name]) => {
       const timeoutMs = this.deps.config.probeTimeoutMs
       const away = this.providers.awayFor(environmentId)
@@ -289,6 +294,7 @@ export class FederationLeaseMonitor {
         evidence,
         away,
         probedDispatchIds: probed,
+        keepLease: true,
         now: this.now(),
         ...this.stepConfig()
       })
