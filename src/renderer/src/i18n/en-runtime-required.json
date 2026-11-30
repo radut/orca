@@ -68,6 +68,13 @@
       "updateRequired": "OpenCode cannot safely start with a chosen model on this version. Update OpenCode to a supported release, or omit the model choice."
     }
   },
+  "aiReview": {
+    "notification": {
+      "body": "Findings: {{count}}",
+      "bodyWithFailures": "Findings: {{count}}. Reviewers that failed: {{failed}}",
+      "title": "AI review finished"
+    }
+  },
   "aiVault": {
     "scanIssues": {
       "invalidResultsSkipped_one": "Skipped {{count}} invalid Agent Session History result entry.",
@@ -1936,6 +1943,7 @@
         "pr-review-checklist": "Read a diff for behaviour changes, missing tests and risky edits; cite each finding.",
         "release-notes-style": "Notes for users: new, fixed, changed; leave out refactors and code names.",
         "release-readiness": "What blocks a release and how to list it: checks, reviews, open blockers.",
+        "review-triage": "Merge duplicate findings, rank them, then mail the worker, start a fix worker or ask the owner.",
         "security-checklist": "Secrets, injection, auth checks and unsafe defaults to look for in a change.",
         "spec-format": "A one-page spec: problem, decision, scope, open questions.",
         "status-brief": "Changed, blocked, needs a decision: a brief in under ten lines.",
@@ -2114,6 +2122,22 @@
           }
         },
         "watches": "Slack feedback channels"
+      },
+      "fleet-review": {
+        "does": "Triages each review: merges duplicates, ranks by severity, starts a fix worker or asks you.",
+        "events": {
+          "pr-updated": {
+            "action": "Review its workspace",
+            "trigger": "When a pull request gets new commits"
+          }
+        },
+        "example1": "api-retry at 4f2a9c1e07: 2 findings (1 blocker, 1 nit), 2 sent to the worker.",
+        "example2": "Stopped in api-retry: the fix round left the blocker unchanged. Go on, or start a fix worker?",
+        "firstChat": "Asks which workspaces to watch. After that, the host running each one reviews every turn that changes it, the agent gets the findings when it rests, and this chat gets a summary and anything that needs your call.",
+        "line": "Reviews each agent turn that changes a watched workspace, wherever its agent runs.",
+        "name": "Review after each change",
+        "reports": "Here, after each review with findings, and when it stops to ask you",
+        "watches": "The workspaces you turn it on for, on any host this Orca coordinates"
       },
       "followup": {
         "does": "Finds questions to you with no reply, and things you said you’d do.",

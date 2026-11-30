@@ -20,6 +20,7 @@ import { actOnReport, appliedKey, digestOnDone, SETTINGS_KEY } from './review-re
 import { installSecondaryReviewTriggers } from './review-secondary-triggers'
 
 const TICK_MS = 5_000
+const IDLE_TICK_MAX_MS = 120_000
 
 export function readReviewBotSettings(db: OrchestrationDb): ReviewBotSettings {
   return parseReviewBotSettings(readReviewMeta(db, SETTINGS_KEY))
@@ -84,14 +85,16 @@ export async function syncHostSwitches(runtime: OrcaRuntimeService, now: Date): 
 
 let ticking = false
 
-async function tick(runtime: OrcaRuntimeService, pollDone: () => void): Promise<void> {
+/** One pass; true when it found reports to act on. */
+async function tick(runtime: OrcaRuntimeService, pollDone: () => void): Promise<boolean> {
   if (ticking) {
-    return
+    return true
   }
   ticking = true
   try {
     const db = runtime.getOrchestrationDb()
-    for (const taken of takeNewReports(db)) {
+    const reports = takeNewReports(db)
+    for (const taken of reports) {
       if ('report' in taken) {
         // One report's failure must not lose the rest of the batch.
         await actOnReport(runtime, taken).catch((error: unknown) =>
@@ -103,6 +106,7 @@ async function tick(runtime: OrcaRuntimeService, pollDone: () => void): Promise<
     }
     pollDone()
     await syncHostSwitches(runtime, new Date())
+    return reports.length > 0
   } finally {
     ticking = false
   }
@@ -125,14 +129,33 @@ export function startReviewBotService(runtime: OrcaRuntimeService): () => void {
         console.warn('[review-bot] the done digest failed', workspace.worktreeId, error)
       )
   })
-  const timer = setInterval(() => {
-    void tick(runtime, secondary.pollDone).catch((error: unknown) =>
-      console.warn('[review-bot] tick failed', error)
-    )
-  }, TICK_MS)
-  timer.unref?.()
+  // Reports come in bursts around agent turns: look again soon after one, back off while idle
+  // (the slowest pace still turns quiet hours on and off within a couple of minutes).
+  let delay = TICK_MS
+  let timer: ReturnType<typeof setTimeout> | null = null
+  let stopped = false
+  const schedule = (): void => {
+    timer = setTimeout(() => {
+      void tick(runtime, secondary.pollDone)
+        .catch((error: unknown) => {
+          console.warn('[review-bot] tick failed', error)
+          return false
+        })
+        .then((busy) => {
+          delay = busy ? TICK_MS : Math.min(delay * 2, IDLE_TICK_MAX_MS)
+          if (!stopped) {
+            schedule()
+          }
+        })
+    }, delay)
+    timer.unref?.()
+  }
+  schedule()
   return () => {
-    clearInterval(timer)
+    stopped = true
+    if (timer) {
+      clearTimeout(timer)
+    }
     secondary.stop()
   }
 }

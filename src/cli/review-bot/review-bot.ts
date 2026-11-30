@@ -99,10 +99,13 @@ function settingsParams(ctx: HandlerContext): Record<string, unknown> {
   }
 }
 
+/** What a workspace command sends besides the workspace. */
+type WorkspaceCallExtra = { reviewers?: string[]; code?: string }
+
 async function callWorkspace(
   ctx: HandlerContext,
   method: string,
-  extra: object = {}
+  extra: WorkspaceCallExtra = {}
 ): Promise<void> {
   const result = await ctx.client.call<{ workspace: Workspace | null }>(method, {
     ...(await workspaceParams(ctx)),
