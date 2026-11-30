@@ -32,6 +32,7 @@ import {
 import { claimLease, federationLeases } from './worker-move-leases'
 import { ARCHIVE_HERE, archiveHolder, relayLatestTurn } from './session-archive-relay'
 import { noticeWorkerMoved } from './worker-move-notice'
+import { noteWorkerSuperseded } from './worker-superseded-hooks'
 
 /** `here` places the worker on this Orca, the coordinator. */
 export const MOVE_TO_HERE = 'here'
@@ -159,6 +160,12 @@ async function runMove(
       { kind: 'replaced', replacementDispatchId: moved, at: at() },
       operationId
     )
+    if (source.conversationId) {
+      noteWorkerSuperseded(db, {
+        conversationId: source.conversationId,
+        dispatchId: params.dispatch
+      })
+    }
     noticeWorkerMoved(runtime, {
       taskId: source.taskId,
       from: params.dispatch,

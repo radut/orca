@@ -3,6 +3,7 @@ import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/
 import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/remote-run-links'
 import { getTaskMoveGeneration } from '../../../../../orchestration/db/session-archive/session-archive-records'
 import { callRemoteOwnedServer } from '../../../../../orchestration/federation/remote-owned/remote-owned-calls'
+import { noteWorkerSuperseded } from './worker-superseded-hooks'
 import { resumeCandidates, serverLeaseStates, stillLost } from './resume-candidates'
 import {
   federationLeases,
@@ -251,6 +252,7 @@ export class WorkerAutoResume {
     if (!link || generation === undefined) {
       return
     }
+    noteWorkerSuperseded(db, { conversationId: link.conversation_id, dispatchId: event.dispatchId })
     await callRemoteOwnedServer(runtime, link, {
       method: 'orchestration.sessionArchiveSupersede',
       params: { dispatch: event.dispatchId, generation },
