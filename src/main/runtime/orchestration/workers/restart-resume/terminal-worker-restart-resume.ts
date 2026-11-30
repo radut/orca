@@ -8,6 +8,7 @@ import {
   claimWorkerRestartResume,
   isWorkerRestartOffered,
   openWorkerRestartStage,
+  WORKER_ACCOUNT_SWITCHED_STAGE,
   WORKER_RESTART_OFFERED_STAGE,
   WORKER_RESTART_RESUMED_STAGE
 } from '../../db/worker-dispatch/worker-restart-resume'
@@ -192,6 +193,30 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
   }
 
   /** Resume work on restart is off: the resume waits on a person, durably, and nothing happens meanwhile. */
+  /** Its coordinator moved this worker to another account: the conversation reopens on it and the
+   *  turn the limit cut goes on once. The old terminal closes once the new one owns the Dispatch. */
+  async resumeOnSwitchedAccount(
+    dispatchId: string,
+    oldHandle: string | null,
+    fail: () => void
+  ): Promise<boolean> {
+    if (this.held.has(dispatchId)) {
+      return false
+    }
+    const db = this.deps.getDb()
+    const claim = claimLostWorkerRestart(db, dispatchId, WORKER_ACCOUNT_SWITCHED_STAGE)
+    if (!claim) {
+      return false
+    }
+    // Working, so the resumed agent is asked once to redo the turn the limit cut.
+    this.held.set(dispatchId, { claim: { ...claim, presence: 'working' }, fail })
+    const resumed = await this.reopen(dispatchId)
+    if (resumed && oldHandle) {
+      await this.deps.closeTerminal(oldHandle).catch(() => undefined)
+    }
+    return resumed
+  }
+
   private offer(dispatchId: string): boolean {
     // Offered before: still offered, and no news that would bring a closed toast back.
     if (this.isOffered(dispatchId)) {

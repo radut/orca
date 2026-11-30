@@ -14,9 +14,13 @@ export const WORKER_RESTART_RESUMED_STAGE = 'restart_resumed'
 /** A lost worker whose resume waits on a person, as a cut chat does with Resume work on restart off. */
 export const WORKER_RESTART_OFFERED_STAGE = 'restart_offered'
 
+/** A worker its coordinator moved to another account after a usage limit; a later restart still resumes it. */
+export const WORKER_ACCOUNT_SWITCHED_STAGE = 'account_switched'
+
 export type WorkerRestartStage =
   | typeof WORKER_RESTART_RESUMED_STAGE
   | typeof WORKER_RESTART_OFFERED_STAGE
+  | typeof WORKER_ACCOUNT_SWITCHED_STAGE
 
 export type WorkerRestartResumeClaim = {
   dispatchId: string

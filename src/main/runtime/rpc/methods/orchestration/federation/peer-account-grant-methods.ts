@@ -2,8 +2,10 @@ import { defineOrchestrationMethod } from '../access/orchestration-method-access
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import {
   AccountGrantPutParams,
-  AccountGrantRevokeParams
+  AccountGrantRevokeParams,
+  WorkerAccountSwitchParams
 } from '../../../../../../shared/orchestration/worker-accounts/worker-account-grant'
+import { switchWorkerAccount } from '../../../../orchestration/worker-accounts/worker-account-switch'
 import { getAppEnvironment } from '../../../../../../shared/app-lifecycle/app-environment'
 import {
   putWorkerAccountGrant,
@@ -53,6 +55,23 @@ export const ORCHESTRATION_PEER_ACCOUNT_GRANT_METHODS = [
         params
       )
       return { revoked: revoked.length }
+    }
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.workerAccountSwitch',
+    access: { kind: 'writes', targets: {} },
+    permission: 'workspace',
+    params: WorkerAccountSwitchParams,
+    /** The coordinator moves its worker here to another account; it resumes there and goes on once. */
+    handler: async (params, { runtime, orchestrationCaller }) => {
+      if (orchestrationCaller?.kind !== 'peer') {
+        throw new OrchestrationError(
+          'forbidden',
+          'Only the paired Orca that runs this worker moves it to another account. No effects were applied.',
+          { effectsApplied: false }
+        )
+      }
+      return switchWorkerAccount(runtime, params, orchestrationCaller.peerRun)
     }
   })
 ]

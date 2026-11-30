@@ -247,6 +247,15 @@ export abstract class LegacyWorkerRuntimeRecovery extends RuntimeWorkspaceSessio
     )
   }
 
+  /** Its coordinator moved this worker to another account: it resumes there and goes on once. */
+  resumeWorkerOnSwitchedAccount(dispatchId: string): Promise<boolean> {
+    const db = this.getExistingOrchestrationDb()
+    const oldHandle = db?.getDispatchContextById(dispatchId)?.assignee_handle ?? null
+    return this.terminalWorkerRestartResume.resumeOnSwitchedAccount(dispatchId, oldHandle, () =>
+      this.failLostRestartWorker(dispatchId)
+    )
+  }
+
   protected failLostRestartWorker(dispatchId: string): void {
     const dispatch = this.getExistingOrchestrationDb()?.getDispatchContextById(dispatchId)
     const incarnation = dispatch?.process_incarnation ?? ''

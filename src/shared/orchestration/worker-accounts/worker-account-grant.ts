@@ -73,3 +73,8 @@ export function credentialFitsAgent(
 export const AccountGrantRevokeParams = lazyZodSchema(() =>
   z.object({ accountId: AccountId.optional() })
 )
+
+/** The coordinator moves one of its workers here to another account after a usage limit. */
+export const WorkerAccountSwitchParams = lazyZodSchema(() =>
+  z.object({ dispatchId: z.string().min(1).max(256), grant: AccountGrantPutParams })
+)

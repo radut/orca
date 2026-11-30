@@ -65,7 +65,8 @@ import {
 import { PeerRunCancelParams } from '../orchestration/remote-owned-wire'
 import {
   AccountGrantPutParams,
-  AccountGrantRevokeParams
+  AccountGrantRevokeParams,
+  WorkerAccountSwitchParams
 } from '../orchestration/worker-accounts/worker-account-grant'
 import {
   OrcadDeclareClientParamsSchema,
@@ -2076,6 +2077,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.taskCreate': TaskCreateParams,
   'orchestration.taskList': TaskListParams,
   'orchestration.workerAbandon': WorkerDispatchParams,
+  'orchestration.workerAccountSwitch': WorkerAccountSwitchParams,
   'orchestration.workerApprovalsSubscribe': WorkerApprovalsSubscribeParams,
   'orchestration.workerApprovalsUnsubscribe': WorkerApprovalsUnsubscribeParams,
   'orchestration.workerAutoClose': OrchestrationWorkerSubjectParams,
