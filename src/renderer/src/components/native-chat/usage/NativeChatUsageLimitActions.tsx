@@ -158,9 +158,9 @@ export function NativeChatUsageLimitActionsProvider({
   const loginSlot = useAgentLoginSlots(pane.target, {
     enabled: active,
     poll: false
-  }).state?.slots.find((slot) => slot.agent === pane.agent && slot.adopted && !slot.autoSwitch)
+  }).state?.slots.find((slot) => slot.agent === pane.agent && slot.adopted)
   if (loginSlot && active && pane.isVisible) {
-    account = (
+    account = loginSlot.autoSwitch ? null : (
       <AgentLoginUsageLimitPicker
         slot={loginSlot}
         target={pane.target}

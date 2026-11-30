@@ -42,7 +42,7 @@ export function AgentLoginCardRows({
         })}
         subtitle={t(
           'accounts.loginSlots.convertHelp',
-          'Changes the account without restarting running sessions.'
+          'Chats move to the selected account; terminals pick it up when the agent restarts.'
         )}
         disabled={busy}
         onPress={() => run('loginSlotsConvert', { agent })}

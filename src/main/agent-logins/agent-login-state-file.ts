@@ -33,6 +33,8 @@ const AgentRecord = lazyZodSchema(() =>
     logins: z.array(StoredLogin).default([]),
     /** Saved-account usage seen exhausted, by account id. */
     accountExhaustedUntil: z.record(z.string(), z.number().nullable()).default({}),
+    /** Usage limits reported by native turns, attributed to their own launch account. */
+    chatExhaustedUntil: z.record(z.string(), z.number()).optional(),
     /** All logins were used up and the person was told; cleared when one has usage again. */
     allExhaustedNotifiedAt: z.number().optional()
   })

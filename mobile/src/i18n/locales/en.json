@@ -521,7 +521,7 @@
       "failed": "Could not change the account",
       "header": "{{agent}} account switching",
       "accountNumber": "Account {{n}}",
-      "convertHelp": "Changes the account without restarting running sessions."
+      "convertHelp": "Chats move to the selected account; terminals pick it up when the agent restarts."
     }
   },
   "agentHistory": {

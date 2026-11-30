@@ -31571,11 +31571,11 @@
     "exhaustedUntil": "{{time}} saatine kadar kullanım bitti",
     "exhausted": "Kullanım bitti",
     "reach": {
-      "live": "Çalışan {{agent}} oturumları yeni hesabı yeniden başlatmadan bir sonraki istekte kullanır.",
+      "live": "Orca, {{agent}} sohbetlerini yeni hesapta sürdürür. Yeni hesabı kullanmak için terminalde {{agent}} aracını yeniden başlatın.",
       "nextSession": "Çalışan {{agent}} oturumları kendi hesaplarını korur; boştaki sohbetler ve yeni oturumlar yenisini kullanır."
     },
     "title": "Hesap değiştirme",
-    "description": "Dönüştür, Orca’nın bir ajanın hesabını yeniden başlatmadan değiştirmesini sağlar: ajanın oturum dosyası seçtiğiniz hesaba giden bir bağlantı olur; terminaller çalışmaya devam eder, Orca dışındaki oturumlar da izler. Geri dönüştür oraya yeniden normal bir dosya koyar.",
+    "description": "Dönüştürme, aracının oturum açma dosyasını seçili hesaba bağlar. Yeni hesabı kullanmak için aracıyı yeniden başlatın. Dönüştürmeyi geri almak normal oturum açma dosyasını geri yükler.",
     "addAgent": "Oturum dosyasıyla başka bir ajan ekle",
     "agentName": "Ajan adı",
     "agentLoginPath": "Oturum dosyasının tam yolu",
@@ -31585,6 +31585,8 @@
       "allExhaustedTitle": "Tüm {{agent}} hesaplarının kullanımı bitti",
       "allExhaustedAt": "Sonraki sıfırlama: {{time}}. Orca o zaman bu hesaba geçip sürdürür.",
       "allExhaustedUnknown": "Orca kullanımı yeniden açılan ilk hesaba geçip sürdürür.",
+      "accountChanged": "{{agent}} hesabı değişti",
+      "restartTerminal": "Yeni hesabı kullanmak için terminalde {{agent}} aracını yeniden başlatın.",
       "switchedTitle": "{{agent}} artık {{account}} kullanıyor",
       "switchedBody": "{{from}} hesabının kullanımı bitti; durmuş iş {{account}} ile sürüyor.",
       "accountNumber": "Hesap {{n}}"
@@ -31603,7 +31605,7 @@
       "unknownLocation": "Tek bir oturum dosyası bilinmiyor; biliyorsanız aşağıya yoluyla ekleyin."
     },
     "accountNumber": "Hesap {{n}}",
-    "cardConvert": "Dönüştür, Orca’nın çalışan oturumları yeniden başlatmadan hesabı değiştirmesini sağlar.",
+    "cardConvert": "Orca sohbetleri seçili hesapta sürdürür. Seçili hesabı kullanmak için terminalde aracıyı yeniden başlatın.",
     "active": "Etkin"
   }
 }

@@ -73,7 +73,7 @@
       "failed": "无法更换账户",
       "header": "{{agent}} 账户切换",
       "accountNumber": "账户 {{n}}",
-      "convertHelp": "在不重启正在运行的会话的情况下更换账户。"
+      "convertHelp": "Orca 会使用所选账号恢复聊天。在终端中重启代理即可使用所选账号。"
     }
   },
   "agentHistory": {

@@ -168,8 +168,9 @@ export function initializeMainProcessRuntime(
   runtime.rehydrateClientHostedBrowserPages()
   deps.attachBrowserHost(runtime)
   runtime.startupWorkerAuthority.begin()
-  bindAgentLoginNotices((notice) =>
-    runtime.dispatchOwnerNotice(notice, store.getSettings().notifications)
+  bindAgentLoginNotices(
+    (notice) => runtime.dispatchOwnerNotice(notice, store.getSettings().notifications),
+    (agent) => runtime.hasRunningAccountTerminal(agent)
   )
   setBeforeRuntimeEnvironmentRemoval(async (environmentId) => {
     const { settlePairedServerAsksOnRemoval } =

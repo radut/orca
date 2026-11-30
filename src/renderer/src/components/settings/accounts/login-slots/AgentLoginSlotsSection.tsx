@@ -31,7 +31,7 @@ export function AgentLoginSlotsSection({
       title={t('agentLogins.title', 'Account switching')}
       description={t(
         'agentLogins.description',
-        "Convert lets Orca change the account an agent uses without restarting it: the agent's sign-in file becomes a link to the account you pick, so terminals keep running and sessions outside Orca follow too. Convert back puts a normal file there again."
+        "Convert links the agent's sign-in file to the selected account. Chats move to the new account; terminals pick it up when the agent restarts. Convert back restores a regular sign-in file."
       )}
     >
       {state.slots

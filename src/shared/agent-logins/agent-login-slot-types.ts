@@ -1,9 +1,8 @@
 // Login switching through one stable path per agent: the agent's own default login file is a link
-// to the selected login's copy, so a switch retargets the link instead of relaunching the agent.
+// to the selected login's copy. Native chat can then resume supported agents on that account.
 
-/** How a running agent sees a switch: `live` rereads its login file on its own; `next-session`
- *  keeps the login it started with until its next start (chats restart idle on their next turn). */
-export type AgentLoginSwitchReach = 'live' | 'next-session'
+/** How running sessions see a switch. `live` still appears in older host snapshots. */
+export type AgentLoginSwitchReach = 'live' | 'next-session' | 'chat-restart'
 
 /** Why an agent can't use a linked login file on this host. */
 export type AgentLoginUnsupportedReason =

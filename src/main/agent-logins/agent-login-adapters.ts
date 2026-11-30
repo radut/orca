@@ -36,10 +36,9 @@ const FIRST_ADAPTERS: readonly AgentLoginAdapter[] = [
   {
     agent: 'claude',
     name: 'Claude Code',
-    // Claude stats this file before requests and rereads it when its modification time moves.
     loginPath: (env) =>
       join(resolveClaudeDefaultHome(homedir(), readUserClaudeConfigDir(env)), '.credentials.json'),
-    reach: 'live',
+    reach: 'chat-restart',
     lockDir: (loginPath) => join(loginPath, '..', '.storage-write.lock'),
     // macOS keeps Claude's login in the Keychain, not in the file.
     unsupported: (platform) => (platform === 'darwin' ? 'keychain' : undefined),
@@ -51,8 +50,7 @@ const FIRST_ADAPTERS: readonly AgentLoginAdapter[] = [
     agent: 'codex',
     name: 'Codex',
     loginPath: () => join(getSystemCodexHomePath(), 'auth.json'),
-    // A running Codex reloads auth.json only for the account it started with.
-    reach: 'next-session',
+    reach: 'chat-restart',
     usage: 'codex',
     identity: 'codex'
   },

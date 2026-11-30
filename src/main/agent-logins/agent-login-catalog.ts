@@ -47,7 +47,9 @@ export async function agentLoginEntries(args: {
   const { record, readings, now } = args
   const exhausted = (id: string, stored: number | null | undefined) => {
     const reading = readings.get(id)
-    const until = reading && 'exhaustedUntil' in reading ? reading.exhaustedUntil : stored
+    const current = reading ? reading.exhaustedUntil : stored
+    const held = record.chatExhaustedUntil?.[id]
+    const until = typeof held === 'number' && held > now ? Math.max(held, current ?? 0) : current
     return isAgentLoginExhausted(until, now) ? { exhaustedUntil: until ?? null } : {}
   }
   const stored: AgentLoginEntry[] = await Promise.all(

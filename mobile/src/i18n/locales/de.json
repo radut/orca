@@ -73,7 +73,7 @@
       "failed": "Konto konnte nicht gewechselt werden",
       "header": "{{agent}}-Kontowechsel",
       "accountNumber": "Konto {{n}}",
-      "convertHelp": "Wechselt das Konto, ohne laufende Sitzungen neu zu starten."
+      "convertHelp": "Orca setzt Chats mit dem ausgewählten Konto fort. Starte den Agenten im Terminal neu, um es zu verwenden."
     }
   },
   "agentHistory": {

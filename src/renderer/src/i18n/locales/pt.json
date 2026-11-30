@@ -32067,11 +32067,11 @@
     "exhaustedUntil": "Uso esgotado até {{time}}",
     "exhausted": "Uso esgotado",
     "reach": {
-      "live": "Sessões do {{agent}} em execução usam a nova conta na próxima solicitação, sem reiniciar.",
+      "live": "O Orca retoma as conversas do {{agent}} na nova conta. Reinicie o {{agent}} no terminal para usá-la.",
       "nextSession": "Sessões do {{agent}} em execução mantêm a conta; chats ociosos e sessões novas usam a nova."
     },
     "title": "Troca de conta",
-    "description": "Converter permite que o Orca troque a conta de um agente sem reiniciá-lo: o arquivo de login do agente vira um link para a conta escolhida, então os terminais continuam rodando e sessões fora do Orca também acompanham. Reverter coloca um arquivo normal de novo.",
+    "description": "A conversão vincula o arquivo de login do agente à conta selecionada. Reinicie o agente para usar a nova conta. Desfazer a conversão restaura um arquivo de login normal.",
     "addAgent": "Adicionar outro agente pelo arquivo de login",
     "agentName": "Nome do agente",
     "agentLoginPath": "Caminho completo do arquivo de login",
@@ -32081,6 +32081,8 @@
       "allExhaustedTitle": "Todas as contas do {{agent}} esgotaram o uso",
       "allExhaustedAt": "Próxima redefinição: {{time}}. O Orca troca para essa conta e continua então.",
       "allExhaustedUnknown": "O Orca troca para a primeira conta que voltar a ter uso e continua então.",
+      "accountChanged": "A conta do {{agent}} mudou",
+      "restartTerminal": "Reinicie o {{agent}} no terminal para usar a nova conta.",
       "switchedTitle": "{{agent}} agora usa {{account}}",
       "switchedBody": "O uso de {{from}} acabou; o trabalho parado continua com {{account}}.",
       "accountNumber": "Conta {{n}}"
@@ -32099,7 +32101,7 @@
       "unknownLocation": "Não há um arquivo de login único conhecido; se souber qual é, adicione abaixo pelo caminho."
     },
     "accountNumber": "Conta {{n}}",
-    "cardConvert": "Converter permite que o Orca troque de conta sem reiniciar as sessões em execução.",
+    "cardConvert": "O Orca retoma as conversas na conta selecionada. Reinicie o agente no terminal para usá-la.",
     "active": "Ativa"
   }
 }

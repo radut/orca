@@ -81,10 +81,10 @@ export function agentLoginUnsupportedText(slot: AgentLoginSlotView, t: Translate
 }
 
 export function agentLoginReachText(slot: AgentLoginSlotView, t: Translate): string {
-  return slot.reach === 'live'
+  return slot.reach === 'chat-restart' || slot.reach === 'live'
     ? t(
         'agentLogins.reach.live',
-        'Running {{agent}} sessions use the new account on their next request, without a restart.',
+        'Chats move to the new account; terminals pick it up when {{agent}} restarts.',
         { agent: slot.name }
       )
     : t(

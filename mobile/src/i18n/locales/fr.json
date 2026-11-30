@@ -73,7 +73,7 @@
       "failed": "Impossible de changer de compte",
       "header": "Changement de compte {{agent}}",
       "accountNumber": "Compte {{n}}",
-      "convertHelp": "Change de compte sans redémarrer les sessions en cours."
+      "convertHelp": "Orca reprend les chats avec le compte sélectionné. Redémarrez l’agent dans le terminal pour l’utiliser."
     }
   },
   "agentHistory": {

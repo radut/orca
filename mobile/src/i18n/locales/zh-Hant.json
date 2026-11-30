@@ -73,7 +73,7 @@
       "failed": "無法更換帳號",
       "header": "{{agent}} 帳號切換",
       "accountNumber": "帳號 {{n}}",
-      "convertHelp": "在不重新啟動正在執行的工作階段的情況下更換帳號。"
+      "convertHelp": "Orca 會使用所選帳號恢復聊天。在終端機重新啟動代理程式即可使用所選帳號。"
     }
   },
   "agentHistory": {

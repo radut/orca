@@ -31149,11 +31149,11 @@
     "exhaustedUntil": "Nutzung aufgebraucht bis {{time}}",
     "exhausted": "Nutzung aufgebraucht",
     "reach": {
-      "live": "Laufende {{agent}}-Sitzungen nutzen das neue Konto bei ihrer nächsten Anfrage, ohne Neustart.",
+      "live": "Orca setzt {{agent}}-Chats mit dem neuen Konto fort. Starte {{agent}} im Terminal neu, um es zu verwenden.",
       "nextSession": "Laufende {{agent}}-Sitzungen behalten ihr Konto; untätige Chats und neue Sitzungen nutzen das neue."
     },
     "title": "Kontowechsel",
-    "description": "Umwandeln lässt Orca das Konto eines Agenten wechseln, ohne ihn neu zu starten: Die Anmeldedatei des Agenten wird zu einem Link auf das gewählte Konto, sodass Terminals weiterlaufen und auch Sitzungen außerhalb von Orca folgen. Zurückwandeln legt dort wieder eine normale Datei ab.",
+    "description": "Beim Konvertieren wird die Anmeldedatei des Agenten mit dem ausgewählten Konto verknüpft. Starte den Agenten neu, um das neue Konto zu verwenden. Beim Zurückkonvertieren wird eine normale Anmeldedatei wiederhergestellt.",
     "addAgent": "Weiteren Agenten über seine Anmeldedatei hinzufügen",
     "agentName": "Name des Agenten",
     "agentLoginPath": "Vollständiger Pfad seiner Anmeldedatei",
@@ -31163,6 +31163,8 @@
       "allExhaustedTitle": "Alle {{agent}}-Konten haben ihre Nutzung aufgebraucht",
       "allExhaustedAt": "Nächste Zurücksetzung: {{time}}. Orca wechselt dann zu diesem Konto und setzt fort.",
       "allExhaustedUnknown": "Orca wechselt zum ersten Konto, das wieder Nutzung hat, und setzt dann fort.",
+      "accountChanged": "Konto für {{agent}} gewechselt",
+      "restartTerminal": "Starte {{agent}} im Terminal neu, um das neue Konto zu verwenden.",
       "switchedTitle": "{{agent}} nutzt jetzt {{account}}",
       "switchedBody": "Die Nutzung von {{from}} ist aufgebraucht; angehaltene Arbeit geht mit {{account}} weiter.",
       "accountNumber": "Konto {{n}}"
@@ -31181,7 +31183,7 @@
       "unknownLocation": "Keine einzelne Anmeldedatei bekannt; wer sie kennt, fügt sie unten über ihren Pfad hinzu."
     },
     "accountNumber": "Konto {{n}}",
-    "cardConvert": "Umwandeln lässt Orca das Konto wechseln, ohne laufende Sitzungen neu zu starten.",
+    "cardConvert": "Orca setzt Chats mit dem ausgewählten Konto fort. Starte den Agenten im Terminal neu, um es zu verwenden.",
     "active": "Aktiv"
   }
 }

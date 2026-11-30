@@ -200,8 +200,9 @@ export async function activateBackendRuntime(
   })
   profileShutdown.paneGrids = runtime
   const { bindAgentLoginNotices } = await import('../agent-logins/agent-login-slot-registry')
-  bindAgentLoginNotices((notice) =>
-    runtime.dispatchOwnerNotice(notice, profileStore.getSettings().notifications)
+  bindAgentLoginNotices(
+    (notice) => runtime.dispatchOwnerNotice(notice, profileStore.getSettings().notifications),
+    (agent) => runtime.hasRunningAccountTerminal(agent)
   )
   profileShutdown.paintLedger = runtime
   runtime.beginStructuredAgentSessionStartupOpen(chatJournal.maintenanceAfter, chatJournal.open)

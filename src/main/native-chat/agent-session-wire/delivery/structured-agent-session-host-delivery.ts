@@ -1,4 +1,4 @@
-import { selectableStructuredSubmission } from './structured-agent-session-input-selection'
+import { createStructuredAgentSessionDeliveryWake } from './structured-agent-session-delivery-wake'
 // Open conversations with queued sends always need delivery; opening also wakes leftover recovery.
 
 import { isQueuedAgentJournalSubmission } from '../../../../shared/agent-session/requests/agent-session-queued-submission'
@@ -21,7 +21,6 @@ import {
   launchToolsRefreshDue,
   type StructuredAgentSessionDeliveryLoopDeps
 } from './structured-agent-session-delivery-loop-deps'
-import { structuredAgentSessionCommandRunning } from '../operations/structured-agent-session-command-turn'
 import type { StructuredAgentSessionStartClaim } from '../startup/structured-agent-session-agent-start'
 import type { StructuredAgentSessionStartReadiness } from '../startup/structured-agent-session-start-readiness'
 import type {
@@ -40,6 +39,7 @@ import {
 } from './structured-agent-session-outgrown-retirement'
 import { closeWhatTheUserClosed } from '../structured-agent-session-user-closed-sends'
 import { recoverStructuredAgentSessionKeptOpen } from '../host/structured-agent-session-kept-at-open'
+import { createLinkedAccountRestarts } from './structured-agent-session-linked-account-restarts'
 import { StructuredAgentSessionKeptOpens } from './structured-agent-session-kept-open-reconciler'
 import type { StructuredAgentSessionAcquireAborts } from '../startup/structured-agent-session-acquire-aborts'
 import type { StructuredAgentSessionStopEnding } from '../termination/structured-agent-session-host-stop-event'
@@ -60,7 +60,7 @@ export type StructuredAgentSessionConversationDelivery = {
   afterSettleEdge: (sessionId: string, journal: AgentSessionJournal) => void
   dispose: () => void
   /** After an account switch; see `retireStructuredAgentSessionChildOnOtherAccount`. */
-  offAccount: (sessionId: string, committed: () => boolean) => Promise<void>
+  offAccount: (sessionId: string, committed: () => boolean, restart?: true) => Promise<void>
   adoptOpened: (
     sessionId: string,
     opened: OpenedStructuredAgentSessionConversation
@@ -75,7 +75,7 @@ export function createStructuredAgentSessionConversationDelivery(input: {
   trackStart: <T>(start: Promise<T>) => Promise<T>
   startProviderChild: (
     sessionId: string,
-    startedFor: string
+    startedFor?: string
   ) => Promise<StructuredAgentSessionStartClaim>
   deliveryOrder: StructuredAgentSessionDeliveryOrder
   startFlights?: StructuredAgentSessionDeliveryLoopDeps['startFlights']
@@ -128,8 +128,20 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     stopOutgrownAgent: (sessionId, onlyIf) =>
       input.stopAgent(sessionId, { cause: 'evict', resting: true, ...(onlyIf ? { onlyIf } : {}) })
   })
+  const linkedRestarts = createLinkedAccountRestarts({
+    sessions,
+    serialize: input.serialize,
+    delivering: (id): boolean => loop.isRunning(id),
+    deps,
+    retire: (id, committed) => retireOutgrownChild(id, undefined, undefined, committed),
+    start: input.startProviderChild,
+    logger: deps.logger
+  })
   const loop = new StructuredAgentSessionDeliveryLoop({
-    activityChanged: (id) => sessions.get(id)?.workChanged?.(),
+    activityChanged: (id) => {
+      sessions.get(id)?.workChanged?.()
+      linkedRestarts.wake(id)
+    },
     sessions,
     adapter: deps.adapter,
     agents: deps.agents,
@@ -232,36 +244,16 @@ export function createStructuredAgentSessionConversationDelivery(input: {
       loop.wake(sessionId)
     }
   }
-  const wakesQueued = new Set<string>()
+  const wakeDelivery = createStructuredAgentSessionDeliveryWake({
+    serialize: input.serialize,
+    order: input.deliveryOrder,
+    workHost,
+    wake: (sessionId) => loop.wake(sessionId),
+    logger: deps.logger
+  })
   const afterCommit = (sessionId: string, journal: AgentSessionJournal): void => {
-    if (wakesQueued.has(sessionId)) {
-      return
-    }
-    wakesQueued.add(sessionId)
-    void input
-      .serialize(sessionId, async () => {
-        wakesQueued.delete(sessionId)
-        await input.deliveryOrder.reconcile(sessionId, journal)
-        const work = await hostStructuredAgentSessionCurrentWork(
-          { store: deps.store, sessions },
-          sessionId
-        )
-        if (
-          work &&
-          !structuredAgentSessionCommandRunning(work) &&
-          (await selectableStructuredSubmission(journal, work))
-        ) {
-          void loop.wake(sessionId)
-        }
-      })
-      .catch((error: unknown) => {
-        wakesQueued.delete(sessionId)
-        deps.logger.warn('waking the delivery loop after a commit failed', {
-          scope: 'delivery-wake',
-          sessionId,
-          error
-        })
-      })
+    linkedRestarts.wake(sessionId)
+    wakeDelivery(sessionId, journal)
   }
   // Queue death-proof revisions without awaiting: the writer may already hold session serialization.
   const stopResettling = deps.store.onDeathEvidence((sessionId) => {
@@ -285,23 +277,32 @@ export function createStructuredAgentSessionConversationDelivery(input: {
   })
   return {
     loop,
-    closed: (sessionId) => keptOpens.closed(sessionId),
+    closed: (sessionId) => {
+      linkedRestarts.forget(sessionId)
+      keptOpens.closed(sessionId)
+    },
     afterCommit,
     afterSettleEdge: (sessionId, journal) => {
       input.clientDelivery.publishStatusAndSettlement(sessionId)
       afterCommit(sessionId, journal)
     },
     adoptOpened,
-    offAccount: (sessionId, committed) =>
-      retireStructuredAgentSessionChildOnOtherAccount(sessionId, {
+    offAccount: async (sessionId, committed, restart) => {
+      if (restart) {
+        linkedRestarts.request(sessionId, committed)
+        return
+      }
+      return retireStructuredAgentSessionChildOnOtherAccount(sessionId, {
         committed,
         sessions,
         serialize: input.serialize,
         delivering: (id) => loop.isRunning(id),
         retire: retireOutgrownChild
-      }),
+      })
+    },
     dispose: () => {
       loop.dispose()
+      linkedRestarts.dispose()
       stopResettling()
       keptOpens.dispose()
     },

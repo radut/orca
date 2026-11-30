@@ -10,11 +10,16 @@ import type { ClaudeAccountService } from '../claude-accounts/service'
 import type { CodexAccountService } from '../codex-accounts/service'
 import type { CodexRuntimeHomeService } from '../codex-accounts/runtime-home-service'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import { agentLoginNotice, notifyLinkedTerminalRestart } from './agent-login-notices'
+export { bindAgentLoginNotices } from './agent-login-notices'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 import { AgentLoginSlotService, type AgentLoginSlotDeps } from './agent-login-slot-service'
-import { AgentLoginAutoSwitch, type AgentLoginNotice } from './agent-login-auto-switch'
+import { AgentLoginAutoSwitch } from './agent-login-auto-switch'
 import type { AgentLoginAccount } from './agent-login-catalog'
-import { installAgentLoginSelectionRoute } from './agent-login-selection-route'
+import {
+  installAgentLoginSelectionRoute,
+  linkedLoginSelection
+} from './agent-login-selection-route'
 import { claudeGlobalConfigPath } from './agent-login-identity'
 import { claimDefaultSignIns, placeOlderOriginals } from './agent-login-placement'
 import { normalizeClaudeRuntimeSelection } from '../claude-accounts/selection/runtime-selection'
@@ -22,7 +27,6 @@ import { normalizeCodexRuntimeSelection } from '../codex-accounts/account-manage
 
 let service: AgentLoginSlotService | null = null
 let autoSwitch: AgentLoginAutoSwitch | null = null
-let notify: ((notice: AgentLoginNotice) => void) | null = null
 const switchListeners = new Set<() => void>()
 const changeListeners = new Set<() => void>()
 const linkedUsageAgents: readonly ('claude' | 'codex')[] = ['claude', 'codex']
@@ -76,17 +80,30 @@ async function accountsFor(
 }
 
 function afterSwitch(wiring: AgentLoginSlotWiring): AgentLoginSlotDeps['afterSwitch'] {
-  return async ({ agent }) => {
+  return async ({ agent, adapter, from, to }) => {
     if (agent === 'codex') {
-      // Codex keeps a launch copy of the default login; refresh it, then idle chats restart on it.
       wiring.codexRuntimeHome.syncForCurrentSelection()
-      const { releaseIdleChatsOnOtherAccount } =
-        await import('../native-chat/agent-session-wire/host/structured-agent-session-account-switch')
-      await releaseIdleChatsOnOtherAccount(getStructuredAgentSessionHost(), 'codex', () => true)
     }
     for (const listener of switchListeners) {
       listener()
     }
+    if ((agent !== 'claude' && agent !== 'codex') || from?.id === to.id) {
+      return
+    }
+    const selection = linkedLoginSelection(agent)
+    if (!selection || selection.accountId !== to.id) {
+      return
+    }
+    notifyLinkedTerminalRestart(agent, adapter.name, selection.switchedAt)
+    const committed = (): boolean => {
+      const current = linkedLoginSelection(agent)
+      return (
+        current?.accountId === selection.accountId && current.switchedAt === selection.switchedAt
+      )
+    }
+    const { releaseIdleChatsOnOtherAccount } =
+      await import('../native-chat/agent-session-wire/host/structured-agent-session-account-switch')
+    await releaseIdleChatsOnOtherAccount(getStructuredAgentSessionHost(), agent, committed, true)
   }
 }
 
@@ -177,7 +194,7 @@ export async function installAgentLoginSlots(
   const created = service
   const initial = await created.read()
   autoSwitch = new AgentLoginAutoSwitch(created, {
-    notify: (notice) => notify?.(notice),
+    notify: agentLoginNotice,
     translate: () =>
       getRuntimeDesktopSurface().translateNotification?.bind(getRuntimeDesktopSurface())
   })
@@ -242,7 +259,13 @@ export async function installAgentLoginSlots(
       await created.switchTo(agent, accountId)
       return true
     },
-    (agent) => created.current().agents[agent]?.adopted === true
+    (agent) => created.current().agents[agent]?.adopted === true,
+    (agent) => {
+      const record = created.current().agents[agent]
+      return record?.adopted && record.activeLoginId
+        ? { accountId: record.activeLoginId, switchedAt: record.switchedAt }
+        : null
+    }
   )
   if (initial.agents.claude?.adopted) {
     await wiring.claudeRuntimeAuth
@@ -268,11 +291,6 @@ export async function installAgentLoginSlots(
 
 export function getAgentLoginSlots(): AgentLoginSlotService | null {
   return service
-}
-
-/** Banner and phone push, set once the runtime that owns notifications exists. */
-export function bindAgentLoginNotices(send: (notice: AgentLoginNotice) => void): void {
-  notify = send
 }
 
 /** Moves whenever a converted agent's link moves, so usage-limit holds attribute again. */
