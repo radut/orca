@@ -80,6 +80,8 @@ export const WorkerAccountSwitchParams = lazyZodSchema(() =>
     dispatchId: z.string().min(1).max(256),
     /** The grant the coordinator believes the worker runs on; a worker on any other is left alone. */
     expectedGrantId: GrantId,
+    /** The rest the usage-limit report was about; a worker that went on since is left alone. */
+    expectedRestGeneration: z.number().int().nonnegative(),
     grant: AccountGrantPutParams
   })
 )

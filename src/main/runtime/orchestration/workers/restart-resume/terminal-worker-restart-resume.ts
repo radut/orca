@@ -16,6 +16,14 @@ import { RestartResumeHolds, type HeldWorker } from './restart-resume-holds'
 import { readWorkerPresence } from '../../db/worker-presence/worker-presence-store'
 import type { WorkerAccountGrantRefValue } from '../../../../../shared/orchestration/worker-accounts/worker-account-grant'
 
+export type WorkerAccountSwitchChange = {
+  oldHandle: string | null
+  switchTo: WorkerAccountGrantRefValue
+  mutationId: string
+  /** The rest its usage-limit report was about. */
+  restGeneration: number
+}
+
 export type WorkerAccountSwitchOutcome =
   | 'switched'
   | 'not_at_rest'
@@ -210,23 +218,23 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
    */
   async resumeOnSwitchedAccount(
     dispatchId: string,
-    change: { oldHandle: string | null; switchTo: WorkerAccountGrantRefValue; mutationId: string },
+    change: WorkerAccountSwitchChange,
     fail: () => void
   ): Promise<WorkerAccountSwitchOutcome> {
     const db = this.deps.getDb()
     if (!db || this.held.has(dispatchId)) {
       return 'busy'
     }
-    if (readWorkerPresence(db, dispatchId)?.presence !== 'resting') {
+    const rest = readWorkerPresence(db, dispatchId)
+    // Still at the very stop the report was about: a worker that went on since is left alone.
+    if (rest?.presence !== 'resting' || rest.generation !== change.restGeneration) {
       return 'not_at_rest'
     }
     const claim = claimLostWorkerRestart(db, dispatchId, WORKER_ACCOUNT_SWITCHED_STAGE)
     if (!claim) {
       return 'refused'
     }
-    if (change.oldHandle && !(await this.deps.stopAgent?.(change.oldHandle))) {
-      return 'stop_failed'
-    }
+    // Held before any await, so a concurrent switch or restart of this worker finds it taken.
     // Working, so the resumed agent is asked once to redo the turn the limit cut.
     this.held.set(dispatchId, {
       claim: { ...claim, presence: 'working' },
@@ -234,6 +242,10 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
       switchTo: change.switchTo,
       mutationId: change.mutationId
     })
+    if (change.oldHandle && !(await this.deps.stopAgent?.(change.oldHandle))) {
+      this.held.delete(dispatchId)
+      return 'stop_failed'
+    }
     return (await this.reopen(dispatchId)) ? 'switched' : 'failed'
   }
 

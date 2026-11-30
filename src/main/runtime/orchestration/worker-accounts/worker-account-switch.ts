@@ -7,7 +7,10 @@ import {
 } from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { OrchestrationError } from '../orchestration-error'
-import type { WorkerAccountSwitchOutcome } from '../workers/restart-resume/terminal-worker-restart-resume'
+import type {
+  WorkerAccountSwitchChange,
+  WorkerAccountSwitchOutcome
+} from '../workers/restart-resume/terminal-worker-restart-resume'
 import { putWorkerAccountGrant, readStoredGrant } from './worker-account-grant-store'
 
 type SwitchRuntime = {
@@ -15,7 +18,7 @@ type SwitchRuntime = {
   closeTerminal: (handle: string) => Promise<unknown>
   resumeWorkerOnSwitchedAccount: (
     dispatchId: string,
-    change: { oldHandle: string | null; switchTo: WorkerAccountGrantRefValue; mutationId: string }
+    change: WorkerAccountSwitchChange
   ) => Promise<WorkerAccountSwitchOutcome>
 }
 
@@ -42,7 +45,26 @@ function currentGrant(db: OrchestrationDb, dispatchId: string): WorkerAccountGra
  * worker still on the grant the coordinator names, and resting, moves; the Dispatch records the new
  * grant once the conversation resumed on it. A repeat of the same switch answers what it did.
  */
+const switching = new Set<string>()
+
 export async function switchWorkerAccount(
+  runtime: SwitchRuntime,
+  params: z.infer<typeof WorkerAccountSwitchParams>,
+  peerRun: { run_id: string; peer_fingerprint: string }
+): Promise<{ state: WorkerAccountSwitchState }> {
+  // Taken before any await: one switch of a worker at a time, checked and committed as one.
+  if (switching.has(params.dispatchId)) {
+    return { state: 'busy' }
+  }
+  switching.add(params.dispatchId)
+  try {
+    return await switchOnce(runtime, params, peerRun)
+  } finally {
+    switching.delete(params.dispatchId)
+  }
+}
+
+async function switchOnce(
   runtime: SwitchRuntime,
   params: z.infer<typeof WorkerAccountSwitchParams>,
   peerRun: { run_id: string; peer_fingerprint: string }
@@ -74,7 +96,8 @@ export async function switchWorkerAccount(
   const state = await runtime.resumeWorkerOnSwitchedAccount(params.dispatchId, {
     oldHandle,
     switchTo,
-    mutationId: `${params.dispatchId}:account-switch:${grant.grantId}`
+    mutationId: `${params.dispatchId}:account-switch:${grant.grantId}`,
+    restGeneration: params.expectedRestGeneration
   })
   if (state === 'switched') {
     db.db

@@ -63,12 +63,13 @@ export async function sendRestartContinuePrompt(
 
 const AGENT_STOP_WAIT_MS = 15_000
 
-/** Ends the agent in a worker's terminal (two interrupts end an idle agent CLI) and waits until its
- *  pane reports no live conversation, so a resume never shares one with it. */
+/** Ends the agent in a worker's terminal (two interrupts end an idle agent CLI): proven only when its
+ *  pane reported a live conversation before and none after, so a resume never shares one with it. */
 async function stopWorkerAgent(runtime: RestartResumeRuntime, handle: string): Promise<boolean> {
   const paneKey = runtime.getTerminalPaneKey(handle)
-  if (!paneKey) {
-    return true
+  // Proof needs a pane that reported its live conversation before; without it nothing is proven.
+  if (!paneKey || paneLiveSessions(runtime, paneKey).length === 0) {
+    return false
   }
   for (let attempt = 0; attempt < 2; attempt += 1) {
     await runtime.sendTerminal(handle, { interrupt: true }, { inputKind: 'orchestration' })

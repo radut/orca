@@ -10,7 +10,12 @@ import { grantIdFor } from './worker-account-grant-send'
 import { currentWorkerAccountHandout, recordWorkerAccountHandout } from './worker-account-handouts'
 import { pickWorkerAccount } from './worker-account-pick'
 
-type LimitReport = { dispatchId: string; accountId: string; resetsAt: number | null }
+type LimitReport = {
+  dispatchId: string
+  accountId: string
+  resetsAt: number | null
+  restGeneration: number
+}
 type SwitchItem = {
   conversationId: string
   messageId: string
@@ -48,15 +53,22 @@ export function readClaudeLimitReport(item: SwitchItem): LimitReport | null {
   const account = field(facts, 'account')
   const accountId = field(account, 'accountId')
   const resetsAt = Date.parse(String(field(facts, 'resetsAt') ?? ''))
+  const restGeneration = field(facts, 'restGeneration')
   if (
     field(facts, 'failureKind') !== 'usageLimitReached' ||
     field(account, 'agent') !== 'claude' ||
     typeof dispatchId !== 'string' ||
-    typeof accountId !== 'string'
+    typeof accountId !== 'string' ||
+    typeof restGeneration !== 'number'
   ) {
     return null
   }
-  return { dispatchId, accountId, resetsAt: Number.isNaN(resetsAt) ? null : resetsAt }
+  return {
+    dispatchId,
+    accountId,
+    restGeneration,
+    resetsAt: Number.isNaN(resetsAt) ? null : resetsAt
+  }
 }
 
 /** The best other account with usage left that has a worker login; null when there is none. */
@@ -138,6 +150,7 @@ export async function switchAccountAfterUsageLimit(
       params: {
         dispatchId: report.dispatchId,
         expectedGrantId: handout.grant_id,
+        expectedRestGeneration: report.restGeneration,
         grant: {
           grantId,
           agent: 'claude',

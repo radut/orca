@@ -1,3 +1,4 @@
+import { readWorkerPresence } from '../db/worker-presence/worker-presence-store'
 import type { OrchestrationDb } from '../db/orchestration-db'
 
 /**
@@ -9,7 +10,7 @@ export function usageLimitAccountFacts(
   db: OrchestrationDb,
   dispatchId: string,
   failureKind: string | undefined
-): { account?: { agent: string; accountId: string } } {
+): { account?: { agent: string; accountId: string }; restGeneration?: number } {
   if (failureKind !== 'usageLimitReached') {
     return {}
   }
@@ -21,7 +22,13 @@ export function usageLimitAccountFacts(
        FROM worker_dispatches WHERE dispatch_id = ? AND json_valid(start_options)`
     )
     .get(dispatchId) as { agent: unknown; accountId: unknown } | undefined
-  return typeof row?.agent === 'string' && typeof row.accountId === 'string'
-    ? { account: { agent: row.agent, accountId: row.accountId } }
-    : {}
+  if (typeof row?.agent !== 'string' || typeof row.accountId !== 'string') {
+    return {}
+  }
+  // The stop this report is about: a switch moves the worker only while it still rests there.
+  const generation = readWorkerPresence(db, dispatchId)?.generation
+  return {
+    account: { agent: row.agent, accountId: row.accountId },
+    ...(generation !== undefined ? { restGeneration: generation } : {})
+  }
 }
