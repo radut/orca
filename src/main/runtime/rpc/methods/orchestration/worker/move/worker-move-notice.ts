@@ -8,6 +8,8 @@ export function noticeWorkerMoved(
     from: string
     to: string
     target: string
+    /** Where it ran before. */
+    source: string
     kind: 'moving' | 'resuming'
     generation: number
     /** The archived turn it continues from. */
@@ -26,8 +28,8 @@ export function noticeWorkerMoved(
     }
     const what =
       move.kind === 'resuming'
-        ? `Its server was lost or went away, so Orca resumed it on ${move.target} from archived turn ${move.turn} (the newest this Orca could reach; anything after it stayed on that host)`
-        : `It was moved to ${move.target} at a turn boundary, from archived turn ${move.turn}`
+        ? `It moved from ${move.source} to ${move.target} after ${move.source} stopped responding; Orca resumed it from archived turn ${move.turn}, the newest it could reach (anything after it stayed on ${move.source})`
+        : `It moved from ${move.source} to ${move.target} at a turn boundary, from archived turn ${move.turn}`
     const message = db.insertMessage({
       id,
       from: 'orca',
