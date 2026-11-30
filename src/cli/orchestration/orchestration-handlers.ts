@@ -5,10 +5,6 @@ import {
   ORCHESTRATION_DISPATCH_INSPECTION_HANDLERS
 } from './dispatches/dispatch-handlers'
 import { ORCHESTRATION_GATE_HANDLERS } from './gates/gate-handlers'
-import { ORCHESTRATION_SERVER_LEASE_HANDLERS } from './servers/server-lease-handlers'
-import { ORCHESTRATION_HOST_HANDLERS } from './hosts/host-registry-handlers'
-import { ORCHESTRATION_JOB_HANDLERS } from './hosts/host-job-handlers'
-import { ORCHESTRATION_POOL_HANDLERS } from './hosts/host-pool-handlers'
 import { ORCHESTRATION_INBOX_HANDLERS } from './messages/message-inbox-handlers'
 import { ORCHESTRATION_QUESTION_HANDLER } from './messages/question-handler'
 import { ORCHESTRATION_REQUEST_SHOW_HANDLER } from './recovery/mutation-request-show-handler'
@@ -36,9 +32,5 @@ export const ORCHESTRATION_HANDLERS: Record<string, CommandHandler> = {
   ...ORCHESTRATION_DISPATCH_INSPECTION_HANDLERS,
   ...ORCHESTRATION_REQUEST_SHOW_HANDLER,
   ...ORCHESTRATION_GATE_HANDLERS,
-  ...ORCHESTRATION_SERVER_LEASE_HANDLERS,
-  ...ORCHESTRATION_RESET_HANDLER,
-  ...ORCHESTRATION_HOST_HANDLERS,
-  ...ORCHESTRATION_JOB_HANDLERS,
-  ...ORCHESTRATION_POOL_HANDLERS
+  ...ORCHESTRATION_RESET_HANDLER
 }
