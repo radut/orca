@@ -46,7 +46,7 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
     usage: 'orca orchestration relay-client-reset [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
-      'Run on the host itself (its app or its own CLI), after it moved to another coordinator or was paired again: the next coordinator to issue its relay certificate becomes its relay. The host key stays.'
+      'Only from the host’s own app (the CLI is refused, since agents run it too); on a headless host, delete relay-client/relay.json in its user data instead. Use it after the host moved to another coordinator or was paired again: the next coordinator to issue its relay certificate becomes its relay. The host key stays.'
     ]
   }
 ]
