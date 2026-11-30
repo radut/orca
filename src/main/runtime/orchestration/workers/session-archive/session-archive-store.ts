@@ -32,6 +32,7 @@ const PRIVATE_DIR_MODE = 0o700
 const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/
 // A writer killed mid-turn leaves its staging folder; nothing writes one for this long.
 const STALE_STAGING_MS = 60 * 60 * 1000
+const STALE_IMPORT_MS = 6 * 60 * 60 * 1000
 // A full shared filesystem stalls every pod that writes to it; stop archiving well before.
 const MIN_FREE_BYTES = 2 * 1024 * 1024 * 1024
 
@@ -159,7 +160,11 @@ async function removeStaleStaging(dispatchDir: string): Promise<void> {
       (info) => Date.now() - info.mtimeMs,
       () => 0
     )
-    if (age > STALE_STAGING_MS) {
+    // An import is touched on every chunk and kept as long as its own expiry allows.
+    const limit = entry.name.startsWith(`${STAGING_DIR_PREFIX}import-`)
+      ? STALE_IMPORT_MS
+      : STALE_STAGING_MS
+    if (age > limit) {
       await rm(path, { recursive: true, force: true })
     }
   }

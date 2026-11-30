@@ -217,6 +217,19 @@ export function finishTaskMove(
     .run(toDispatchId, taskId, generation)
 }
 
+/** A move this process is not running (its coordinator restarted mid-move) is taken up as failed. */
+export function reclaimOrphanedTaskMove(db: OrchestrationDb, taskId: string): void {
+  db.db
+    .prepare(
+      `UPDATE task_move_generations
+          SET state = 'failed', last_error = 'The coordinator restarted during this move.',
+              phase = CASE WHEN phase = 'sealing' THEN NULL ELSE phase END,
+              updated_at = datetime('now')
+        WHERE task_id = ? AND state IN ('moving', 'resuming')`
+    )
+    .run(taskId)
+}
+
 /** The move stopped: its phase stays, so a retry continues it from there. */
 export function failTaskMove(
   db: OrchestrationDb,

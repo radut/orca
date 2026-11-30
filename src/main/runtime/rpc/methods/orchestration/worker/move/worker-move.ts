@@ -6,7 +6,11 @@ import { WorkerMoveParams } from '../../../../../../../shared/rpc-contract/orche
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import { runLifecycleWriteTransaction } from '../../../../../orchestration/db/lifecycle-write-transaction-runner'
 import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
-import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/remote-run-links'
+import {
+  getRemoteRunLink,
+  openRemoteRunLink
+} from '../../../../../orchestration/db/remote-owned/remote-run-links'
+import type { OrchestrationWorkerServer } from '../../../../../orchestration/federation/environment-transport'
 import { getLiveRemotePlacement } from '../../../../../orchestration/db/remote-owned/remote-placement-hold'
 import { settleRemoteAttemptHere } from '../../../../../orchestration/db/remote-owned/remote-placements'
 import {
@@ -15,6 +19,7 @@ import {
   failTaskMove,
   finishTaskMove,
   getTaskMoveGeneration,
+  reclaimOrphanedTaskMove,
   setTaskMovePhase,
   type TaskMoveGenerationRow
 } from '../../../../../orchestration/db/session-archive/session-archive-records'
@@ -24,8 +29,16 @@ import { defineOrchestrationMethod } from '../../access/orchestration-method-acc
 import { startWorker } from '../worker-start-method'
 import { sealWorkerForMove } from './worker-session-seal'
 import { claimLease, federationLeases } from './worker-move-leases'
-import { archiveHolder, relayLatestTurn } from './session-archive-relay'
+import {
+  ARCHIVE_HERE,
+  archiveHolder,
+  relayLatestTurn,
+  type ArchiveHost
+} from './session-archive-relay'
 import { noticeWorkerMoved } from './worker-move-notice'
+
+// Tasks this process is moving now; a row left moving by a restarted process is reclaimed.
+const movesInFlight = new Set<string>()
 
 /** `here` places the worker on this Orca, the coordinator. */
 export const MOVE_TO_HERE = 'here'
@@ -63,7 +76,6 @@ export async function moveWorker(
   kind: 'moving' | 'resuming'
 ): Promise<unknown> {
   const { runtime } = ctx
-  const db = runtime.getOrchestrationDb()
   const source = describeSource(runtime, params.dispatch)
   const target =
     params.to === MOVE_TO_HERE ? null : await runtime.resolveOrchestrationWorkerServer(params.to)
@@ -76,6 +88,27 @@ export async function moveWorker(
     )
   }
   const move = takeMove(runtime, source, params.dispatch, kind, targetKey)
+  movesInFlight.add(source.taskId)
+  try {
+    return await runMove(ctx, params, kind, { source, target, move })
+  } finally {
+    movesInFlight.delete(source.taskId)
+  }
+}
+
+async function runMove(
+  ctx: WorkerMoveCaller,
+  params: MoveParams,
+  kind: 'moving' | 'resuming',
+  plan: {
+    source: MoveSource
+    target: OrchestrationWorkerServer | null
+    move: TaskMoveGenerationRow
+  }
+): Promise<unknown> {
+  const { runtime } = ctx
+  const db = runtime.getOrchestrationDb()
+  const { source, target, move } = plan
   const leases = federationLeases(runtime)
   const operationId = move.operation_id ?? ''
   const at = () => new Date().toISOString()
@@ -103,10 +136,12 @@ export async function moveWorker(
       settleRemoteAttemptHere(db, params.dispatch, 'abandoned')
     }
     const ref = { taskId: source.taskId, dispatchId: params.dispatch }
-    const to = target?.environmentId ?? null
+    const to = target ? serverHost(runtime, source.taskId, target) : ARCHIVE_HERE
     // A lost host cannot serve its archive: the target's or this Orca's shared copy stands in.
     const from =
-      kind === 'resuming' ? await archiveHolder(runtime, ref, [to, null]) : source.environmentId
+      kind === 'resuming'
+        ? await archiveHolder(runtime, ref, [to, ARCHIVE_HERE])
+        : sourceHost(runtime, source)
     await relayLatestTurn(runtime, ref, from, to)
     setTaskMovePhase(db, source.taskId, move.generation, 'starting')
     const receipt = await startOnTarget(ctx, params, source.taskId, move, target?.name)
@@ -144,6 +179,9 @@ function takeMove(
 ): TaskMoveGenerationRow {
   const db = runtime.getOrchestrationDb()
   const taken = runLifecycleWriteTransaction(db.db, 'take_task_move', () => {
+    if (!movesInFlight.has(source.taskId)) {
+      reclaimOrphanedTaskMove(db, source.taskId)
+    }
     const prior = getTaskMoveGeneration(db, source.taskId)
     if (prior?.state === 'failed' && prior.current_dispatch_id === dispatchId && prior.phase) {
       return continueTaskMove(db, source.taskId, dispatchId, target)
@@ -182,6 +220,31 @@ function describeSource(runtime: OrcaRuntimeService, dispatchId: string): MoveSo
     throw new OrchestrationError('dispatch_not_found', `Dispatch ${dispatchId} was not found.`)
   }
   return { taskId: local.task_id, environmentId: null, conversationId: null }
+}
+
+/** The worker's own server, through the link its Run placed it with. */
+function sourceHost(runtime: OrcaRuntimeService, source: MoveSource): ArchiveHost {
+  const link = source.conversationId
+    ? getRemoteRunLink(runtime.getOrchestrationDb(), source.conversationId)
+    : undefined
+  return link ? { kind: 'server', link } : ARCHIVE_HERE
+}
+
+/** The target, through the Task's Run's link to it: the start that follows uses the same link. */
+function serverHost(
+  runtime: OrcaRuntimeService,
+  taskId: string,
+  server: OrchestrationWorkerServer
+): ArchiveHost {
+  const db = runtime.getOrchestrationDb()
+  const runId = db.getTask(taskId)?.run_id
+  if (!runId) {
+    throw new OrchestrationError('task_not_found', `Task ${taskId} was not found.`)
+  }
+  const link = openRemoteRunLink(db, runId, server, (handle, type) =>
+    runtime.notifyMessageArrived(handle, type)
+  )
+  return { kind: 'server', link }
 }
 
 function currentDispatchOf(runtime: OrcaRuntimeService, source: MoveSource): string | null {
@@ -238,8 +301,13 @@ async function startOnTarget(
     resumeFrom: { taskId, dispatchId: params.dispatch, generation: move.generation }
   })
   // The recorded key makes a start sent again after an uncertain answer find the first one.
-  return targetName
-    ? startRemoteOwnedWorker(ctx.runtime, start, ctx, move.request_key ?? undefined)
+  if (targetName) {
+    return startRemoteOwnedWorker(ctx.runtime, start, ctx, move.request_key ?? undefined)
+  }
+  // A start here sent before an earlier try of this move failed is its result, not a second one.
+  const earlier = ctx.runtime.getOrchestrationDb().getDispatchContext(taskId)
+  return earlier && earlier.retry_of_dispatch_id === params.dispatch
+    ? { dispatchId: earlier.id, reconciled: true }
     : startWorker(start, ctx)
 }
 

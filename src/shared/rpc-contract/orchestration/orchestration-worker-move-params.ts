@@ -46,7 +46,14 @@ export const SessionArchiveReadParams = lazyZodSchema(() =>
   })
 )
 
-export const SessionArchiveImportBeginParams = lazyZodSchema(() => z.object(ArchiveRef))
+/** Declares the whole turn up front: its manifest names every file and size the import may hold. */
+export const SessionArchiveImportBeginParams = lazyZodSchema(() =>
+  z.object({ ...ArchiveRef, manifest: z.unknown() })
+)
+
+export const SessionArchiveImportAbortParams = lazyZodSchema(() =>
+  z.object({ ...ArchiveRef, importId: z.uuid() })
+)
 
 export const SessionArchiveImportChunkParams = lazyZodSchema(() =>
   z.object({

@@ -7,12 +7,18 @@ import { moveWorker } from './worker-move'
 import {
   federationLeases,
   readDispatchLeaseEvent,
+  readServerAwayEvent,
   type DispatchLeaseEvent
 } from './worker-move-leases'
 
 /** A lost worker is resumed elsewhere at most this many times, each after its backoff. */
 export const AUTO_RESUME_BACKOFF_MS = [30_000, 120_000, 480_000] as const
 const SUPERSEDE_TIMEOUT_MS = 30_000
+// Away for these reasons a host's work moves (after this grace); a suspended pool resumes in place.
+const AWAY_GRACE_MS: ReadonlyMap<string, number> = new Map([
+  ['notice', 0],
+  ['laptop_silent', 120_000]
+])
 // Shown as the caller of a resume nobody typed; the start binds by the Task's Run, not by it.
 const AUTO_RESUME_CALLER = 'orca:auto-resume'
 
@@ -58,6 +64,16 @@ export class WorkerAutoResume {
   }
 
   observe(raw: unknown): void {
+    const away = readServerAwayEvent(raw)
+    const grace = away ? AWAY_GRACE_MS.get(away.awayReason ?? '') : undefined
+    if (away && grace !== undefined) {
+      // A sleeping host's work moves from its last finished turn; the waking copy is a zombie. A
+      // host that only fell silent gets a grace first, so a network blip moves nothing.
+      for (const dispatchId of away.dispatchIds) {
+        this.resumeAway(dispatchId, away.environmentId, grace)
+      }
+      return
+    }
     const event = readDispatchLeaseEvent(raw)
     if (!event) {
       return
@@ -74,6 +90,27 @@ export class WorkerAutoResume {
         // Back before anyone re-placed it, or back on its own disk: re-placing would run it twice.
         this.cancel(event.dispatchId)
     }
+  }
+
+  private resumeAway(dispatchId: string, environmentId: string, graceMs: number): void {
+    const record = getRemoteDispatch(this.deps.runtime.getOrchestrationDb(), dispatchId)
+    if (!record || this.pending.has(dispatchId)) {
+      return
+    }
+    const event = {
+      kind: 'dispatch_lost' as const,
+      dispatchId,
+      taskId: record.task_id,
+      environmentId
+    }
+    const timer = this.deps.setTimer(() => {
+      this.pending.delete(dispatchId)
+      // Back within the grace: nothing moves.
+      if (serverLeaseStates(this.deps.runtime).get(environmentId) === 'away') {
+        void this.resume(event, { away: true })
+      }
+    }, graceMs)
+    this.pending.set(dispatchId, timer)
   }
 
   private schedule(event: DispatchLeaseEvent): void {
@@ -100,10 +137,10 @@ export class WorkerAutoResume {
     this.tries.delete(dispatchId)
   }
 
-  private async resume(event: DispatchLeaseEvent): Promise<void> {
+  private async resume(event: DispatchLeaseEvent, options: { away?: true } = {}): Promise<void> {
     const { runtime } = this.deps
     // The lease may have recovered or been settled while this waited.
-    if (!stillLost(runtime, event.dispatchId)) {
+    if (!options.away && !stillLost(runtime, event.dispatchId)) {
       this.tries.delete(event.dispatchId)
       return
     }

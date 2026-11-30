@@ -762,6 +762,7 @@ import {
 } from './orchestration/orchestration-worker-control-params'
 import {
   SessionArchiveDescribeParams,
+  SessionArchiveImportAbortParams,
   SessionArchiveImportBeginParams,
   SessionArchiveImportChunkParams,
   SessionArchiveImportCommitParams,
@@ -2069,6 +2070,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.runUse': RunUseParams,
   'orchestration.sessionAddress': SessionAddressParams,
   'orchestration.sessionArchiveDescribe': SessionArchiveDescribeParams,
+  'orchestration.sessionArchiveImportAbort': SessionArchiveImportAbortParams,
   'orchestration.sessionArchiveImportBegin': SessionArchiveImportBeginParams,
   'orchestration.sessionArchiveImportChunk': SessionArchiveImportChunkParams,
   'orchestration.sessionArchiveImportCommit': SessionArchiveImportCommitParams,

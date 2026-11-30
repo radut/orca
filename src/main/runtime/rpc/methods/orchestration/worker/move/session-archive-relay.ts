@@ -1,7 +1,10 @@
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import { getAppEnvironment } from '../../../../../../../shared/app-lifecycle/app-environment'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
+import type { RemoteRunLinkRow } from '../../../../../orchestration/db/remote-owned/remote-run-links'
+import { callRemoteOwnedServer } from '../../../../../orchestration/federation/remote-owned/remote-owned-calls'
 import {
+  abortTurnImport,
   beginTurnImport,
   commitTurnImport,
   describeLatestTurn,
@@ -9,19 +12,29 @@ import {
   writeTurnChunk,
   type ArchiveTurnRef
 } from '../../../../../orchestration/workers/session-archive/session-archive-transfer'
-import { SessionArchiveManifest } from '../../../../../orchestration/workers/session-archive/session-archive-manifest'
+import {
+  SessionArchiveManifest,
+  type SessionArchiveFile
+} from '../../../../../orchestration/workers/session-archive/session-archive-manifest'
 
 const CALL_TIMEOUT_MS = 60_000
+const CHUNK_TRIES = 3
+const RETRY_DELAY_MS = 2_000
+/** The owner this Orca's own imports are bound to; a paired server binds them to the caller's Run. */
+const LOCAL_OWNER = 'local'
 
-/** One archive endpoint: this Orca (null) or a paired server by environment id. */
-type ArchiveHost = string | null
+/** One archive endpoint: this Orca, or a paired server reached through the Run's link to it. */
+export type ArchiveHost = { kind: 'here' } | { kind: 'server'; link: RemoteRunLinkRow }
+export const ARCHIVE_HERE: ArchiveHost = { kind: 'here' }
 
 type Described = { rootId: string; manifest: SessionArchiveManifest | null }
+type Step = 'Describe' | 'Read' | 'ImportBegin' | 'ImportChunk' | 'ImportCommit' | 'ImportAbort'
 
 /**
  * Makes the newest whole archived turn of a Dispatch readable on `to`: nothing when both hosts
  * share one archive root, else a chunked copy through this Orca (the only side that dials both).
- * Every file is checked against the manifest on arrival; the turn is published whole.
+ * Each server checks the caller is the Run's coordinator; every file is checked on arrival and
+ * the turn is published whole, or the import is dropped.
  */
 export async function relayLatestTurn(
   runtime: OrcaRuntimeService,
@@ -30,7 +43,8 @@ export async function relayLatestTurn(
   to: ArchiveHost
 ): Promise<{ copied: boolean; turn: number }> {
   const source = await describe(runtime, from, ref)
-  if (!source.manifest) {
+  const manifest = source.manifest
+  if (!manifest) {
     throw new OrchestrationError(
       'session_archive_missing',
       `No whole archived turn of Dispatch ${ref.dispatchId} is on its source. No effects were applied.`,
@@ -38,40 +52,68 @@ export async function relayLatestTurn(
     )
   }
   const target = await describe(runtime, to, ref)
-  const { manifest } = source
   if (target.rootId === source.rootId || target.manifest?.turn === manifest.turn) {
     return { copied: false, turn: manifest.turn }
   }
-  const { importId } = await call<{ importId: string }>(runtime, to, 'ImportBegin', ref, () =>
-    beginTurnImport(userData(), ref)
+  const begin = { ...ref, manifest }
+  const { importId } = await call<{ importId: string }>(runtime, to, 'ImportBegin', begin, () =>
+    beginTurnImport(userData(), { ...begin, owner: LOCAL_OWNER })
   )
-  for (const file of manifest.files) {
-    let offset = 0
-    let eof = file.bytes === 0
-    while (!eof) {
-      const read = { ...ref, turn: manifest.turn, path: file.path, offset }
-      const chunk = await call<{ contentBase64: string; eof: boolean }>(
-        runtime,
-        from,
-        'Read',
-        read,
-        () => readTurnChunk(userData(), read)
-      )
-      const write = {
-        ...ref,
-        importId,
-        path: file.path,
-        offset,
-        contentBase64: chunk.contentBase64
-      }
-      await call(runtime, to, 'ImportChunk', write, () => writeTurnChunk(userData(), write))
-      offset += Buffer.byteLength(chunk.contentBase64, 'base64')
-      eof = chunk.eof
+  try {
+    for (const file of manifest.files) {
+      await copyFile(runtime, { ref, turn: manifest.turn, file, importId, from, to })
     }
+    const commit = { ...ref, importId, manifest }
+    await call(runtime, to, 'ImportCommit', commit, () =>
+      commitTurnImport(userData(), { ...commit, owner: LOCAL_OWNER })
+    )
+    return { copied: true, turn: manifest.turn }
+  } catch (error) {
+    const abort = { ...ref, importId }
+    await call(runtime, to, 'ImportAbort', abort, () =>
+      abortTurnImport({ ...abort, owner: LOCAL_OWNER }).then(() => ({ ok: true }))
+    ).catch(() => undefined)
+    throw error
   }
-  const commit = { ...ref, importId, manifest }
-  await call(runtime, to, 'ImportCommit', commit, () => commitTurnImport(userData(), commit))
-  return { copied: true, turn: manifest.turn }
+}
+
+async function copyFile(
+  runtime: OrcaRuntimeService,
+  args: {
+    ref: ArchiveTurnRef
+    turn: number
+    file: SessionArchiveFile
+    importId: string
+    from: ArchiveHost
+    to: ArchiveHost
+  }
+): Promise<void> {
+  const { ref, turn, file, importId, from, to } = args
+  let offset = 0
+  while (offset < file.bytes) {
+    const read = { ...ref, turn, path: file.path, offset }
+    const chunk = await withRetries(() =>
+      call<{ contentBase64: string; eof: boolean }>(runtime, from, 'Read', read, () =>
+        readTurnChunk(userData(), read)
+      )
+    )
+    const length = Buffer.byteLength(chunk.contentBase64, 'base64')
+    // A source that sends nothing, or more than the file holds, would never finish.
+    if (length === 0 || offset + length > file.bytes) {
+      throw new Error(`The source sent a broken chunk of ${file.path}.`)
+    }
+    const write = { ...ref, importId, path: file.path, offset, contentBase64: chunk.contentBase64 }
+    const written = await withRetries(() =>
+      call<{ size: number }>(runtime, to, 'ImportChunk', write, () =>
+        writeTurnChunk({ ...write, owner: LOCAL_OWNER })
+      )
+    )
+    // The target says how much it holds: a chunk whose answer was lost is not sent twice.
+    if (written.size <= offset || written.size > file.bytes) {
+      throw new Error(`The target holds an unexpected size of ${file.path}.`)
+    }
+    offset = written.size
+  }
 }
 
 /** The first host that can read a whole archived turn of the Dispatch. */
@@ -109,24 +151,37 @@ async function describe(
   return { rootId: answer.rootId, manifest }
 }
 
+async function withRetries<T>(run: () => Promise<T>): Promise<T> {
+  let last: unknown
+  for (let attempt = 0; attempt < CHUNK_TRIES; attempt += 1) {
+    try {
+      return await run()
+    } catch (error) {
+      last = error
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS * (attempt + 1)))
+    }
+  }
+  throw last
+}
+
 async function call<T>(
   runtime: OrcaRuntimeService,
   host: ArchiveHost,
-  step: 'Describe' | 'Read' | 'ImportBegin' | 'ImportChunk' | 'ImportCommit',
+  step: Step,
   params: object,
   local: () => Promise<unknown>
 ): Promise<T> {
   const answer: unknown =
-    host === null
+    host.kind === 'here'
       ? await local()
-      : await runtime.callOrchestrationWorkerServer(
-          host,
-          `orchestration.sessionArchive${step}`,
+      : await callRemoteOwnedServer(runtime, host.link, {
+          method: `orchestration.sessionArchive${step}`,
           params,
-          CALL_TIMEOUT_MS
-        )
+          timeoutMs: CALL_TIMEOUT_MS,
+          whileLink: ['open']
+        })
   if (typeof answer !== 'object' || answer === null) {
-    throw new Error(`The session archive ${step.toLowerCase()} answered nothing.`)
+    throw new Error(`The session archive ${step} step answered nothing.`)
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: each step's answer shape is fixed by its handler in session-archive-transfer-methods.ts.
   return answer as T

@@ -110,3 +110,25 @@ export function claimLease(
   }
   return leases.resolve(dispatchId, resolution, movingOperationId ? { movingOperationId } : {})
 }
+
+/** A host that went away (asleep, silent laptop) with its active work, as the lease monitor names it. */
+export type ServerAwayEvent = {
+  environmentId: string
+  awayReason: string | null
+  dispatchIds: string[]
+}
+
+export function readServerAwayEvent(event: unknown): ServerAwayEvent | null {
+  const lease = field(event, 'lease')
+  const environmentId = field(lease, 'environmentId')
+  const ids = field(event, 'dispatchIds')
+  if (field(event, 'kind') !== 'server_away' || typeof environmentId !== 'string') {
+    return null
+  }
+  const awayReason = field(lease, 'awayReason')
+  return {
+    environmentId,
+    awayReason: typeof awayReason === 'string' ? awayReason : null,
+    dispatchIds: Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : []
+  }
+}
