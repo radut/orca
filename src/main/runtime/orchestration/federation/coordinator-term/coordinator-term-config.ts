@@ -148,6 +148,11 @@ export function installCoordinatorTermFromEnv(
       reading = 'unreadable' in next && reading && 'deadlineUnixMs' in reading ? reading : next
     }
     const timer = setInterval(() => {
+      // Also when idle: a replica that lost its term exits now, not at its next host call.
+      const refusal = reading && leaseRefusal(reading, now())
+      if (refusal) {
+        selfFenceCoordinator(refusal)
+      }
       readFile(leaseFile, 'utf8').then(
         (text) => refresh(readLeaseText(text, epoch)),
         () => refresh(readLeaseText(undefined, epoch))
