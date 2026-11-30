@@ -247,3 +247,27 @@ async function deleteRefs(cwd: string, namespace: string): Promise<void> {
 export async function deleteRestoreBranch(repoPath: string, branch: string): Promise<void> {
   await gitOrNull(repoPath, ['branch', '-D', '--end-of-options', branch])
 }
+
+/**
+ * A worktree an earlier try of the same restore made: named `name`, at the archived head, with the
+ * archived work already laid on it or not. A resent move reuses it instead of making another.
+ */
+export async function findRestoredWorktree(
+  repoPath: string,
+  name: string,
+  head: string
+): Promise<{ path: string; branch: string; dirty: boolean } | null> {
+  const listed = await gitOrNull(repoPath, ['worktree', 'list', '--porcelain'])
+  for (const entry of (listed ?? '').split('\n\n')) {
+    const fields = new Map(
+      entry.split('\n').map((line) => [line.split(' ')[0], line.slice(line.indexOf(' ') + 1)])
+    )
+    const path = fields.get('worktree')
+    const branch = fields.get('branch')?.replace(/^refs\/heads\//, '')
+    if (path && branch && fields.get('HEAD') === head && path.split(/[\\/]/).pop() === name) {
+      const status = await gitOrNull(path, ['status', '--porcelain'])
+      return { path, branch, dirty: status !== null }
+    }
+  }
+  return null
+}
