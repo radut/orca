@@ -77,6 +77,8 @@ export const SESSION_ARCHIVE_TRANSFER_METHODS = [
     permission: 'workspace',
     params: SessionArchiveDescribeParams,
     handler: async (params, ctx) => {
+      // Non-peers are refused before any archive is read or hashed.
+      peerOwner(ctx)
       const described = await describeLatestTurn(userData(), params)
       const allowed = await mayRead(ctx, params, described.manifest?.turn ?? null)
       // The root id alone tells a shared root apart; the turn itself only its Run's coordinator reads.
