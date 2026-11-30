@@ -60,8 +60,14 @@ export class WorkerAutoResume {
     if (!leases || this.unsubscribe) {
       return Boolean(this.unsubscribe)
     }
-    // Replay: a coordinator restarted while a worker was lost still resumes it.
-    this.unsubscribe = leases.subscribe((event) => this.observe(event), { replayLost: true })
+    // Replay: a coordinator restarted while a worker was lost still resumes it. A runtime closing
+    // under it (shutdown, tests) leaves auto-resume off rather than throwing.
+    try {
+      this.unsubscribe = leases.subscribe((event) => this.observe(event), { replayLost: true })
+    } catch (error) {
+      console.warn('[orchestration] auto-resume could not subscribe to leases', error)
+      return false
+    }
     return true
   }
 
