@@ -19,7 +19,7 @@ describe('review loop guard', () => {
     const again = [
       findingFingerprint({
         filePath: 'src/a.ts',
-        title: 'NULL DEREF (line 40)!',
+        title: 'NULL DEREF, at line 40!',
         flaggedLines: ['return   user.name', '']
       }),
       leak
