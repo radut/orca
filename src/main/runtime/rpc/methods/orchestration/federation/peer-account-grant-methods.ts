@@ -1,8 +1,14 @@
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import { AccountGrantPutParams } from '../../../../../../shared/orchestration/worker-accounts/worker-account-grant'
+import {
+  AccountGrantPutParams,
+  AccountGrantRevokeParams
+} from '../../../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import { getAppEnvironment } from '../../../../../../shared/app-lifecycle/app-environment'
-import { putWorkerAccountGrant } from '../../../../orchestration/worker-accounts/worker-account-grant-store'
+import {
+  putWorkerAccountGrant,
+  revokeWorkerAccountGrants
+} from '../../../../orchestration/worker-accounts/worker-account-grant-store'
 
 export const ORCHESTRATION_PEER_ACCOUNT_GRANT_METHODS = [
   defineOrchestrationMethod({
@@ -25,6 +31,28 @@ export const ORCHESTRATION_PEER_ACCOUNT_GRANT_METHODS = [
         params,
         orchestrationCaller.peerRun.peer_fingerprint
       )
+    }
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.accountGrantRevoke',
+    access: { kind: 'writes', targets: {} },
+    permission: 'workspace',
+    params: AccountGrantRevokeParams,
+    /** The coordinator takes back its own logins here: all, or one account's. */
+    handler: async (params, { orchestrationCaller }) => {
+      if (orchestrationCaller?.kind !== 'peer') {
+        throw new OrchestrationError(
+          'forbidden',
+          'Only the paired Orca that handed out a login takes it back. No effects were applied.',
+          { effectsApplied: false }
+        )
+      }
+      const revoked = await revokeWorkerAccountGrants(
+        getAppEnvironment().getPath('userData'),
+        orchestrationCaller.peerRun.peer_fingerprint,
+        params
+      )
+      return { revoked: revoked.length }
     }
   })
 ]

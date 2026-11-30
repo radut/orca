@@ -69,3 +69,7 @@ export function credentialFitsAgent(
     ? credential.kind === 'claude-setup-token'
     : credential.kind === 'codex-auth-lease'
 }
+
+export const AccountGrantRevokeParams = lazyZodSchema(() =>
+  z.object({ accountId: AccountId.optional() })
+)

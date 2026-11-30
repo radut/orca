@@ -2,9 +2,7 @@ import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { LAUNCH_ACCOUNT_GRANT_ENV } from '../../../../shared/agent-accounts/launch-account-pin'
 import { CLAUDE_AUTH_ENV_VARS } from '../../../claude-accounts/runtime-auth/environment'
-import { readStoredGrant, workerClaudeHome } from './worker-account-grant-store'
-
-const GRANT_ID = /^[a-z0-9-]{8,64}$/
+import { parseGrantMarker, readStoredGrant, workerClaudeHome } from './worker-account-grant-store'
 
 /**
  * The last step before a granted launch spawns: put the grant's login into the process env, which
@@ -15,11 +13,12 @@ export async function applyGrantedLaunchLogin(
   env: Record<string, string>,
   userDataPath: string
 ): Promise<void> {
-  const grantId = env[LAUNCH_ACCOUNT_GRANT_ENV]
-  if (grantId === undefined) {
+  const marker = env[LAUNCH_ACCOUNT_GRANT_ENV]
+  if (marker === undefined) {
     return
   }
-  const stored = GRANT_ID.test(grantId) ? await readStoredGrant(userDataPath, grantId) : null
+  const grant = parseGrantMarker(marker)
+  const stored = grant ? await readStoredGrant(userDataPath, grant.peer, grant.grantId) : null
   if (!stored || stored.agent !== 'claude' || !stored.token) {
     throw new Error('The account this worker was given is no longer on this computer.')
   }

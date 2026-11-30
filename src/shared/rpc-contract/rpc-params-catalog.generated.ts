@@ -63,7 +63,10 @@ import {
   WorkerApprovalsUnsubscribeParams
 } from '../orchestration/orchestration-crew'
 import { PeerRunCancelParams } from '../orchestration/remote-owned-wire'
-import { AccountGrantPutParams } from '../orchestration/worker-accounts/worker-account-grant'
+import {
+  AccountGrantPutParams,
+  AccountGrantRevokeParams
+} from '../orchestration/worker-accounts/worker-account-grant'
 import {
   OrcadDeclareClientParamsSchema,
   OrcadPeerDesktopsParamsSchema
@@ -2028,6 +2031,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orcad.migration.stageSnapshotChunk': OrcadMigrationSnapshotChunkRequestSchema,
   'orcad.terminalCensus': OrcadTerminalCensusParamsSchema,
   'orchestration.accountGrantPut': AccountGrantPutParams,
+  'orchestration.accountGrantRevoke': AccountGrantRevokeParams,
   'orchestration.approvalAnswer': ApprovalAnswerParams,
   'orchestration.ask': AskParams,
   'orchestration.callerShow': null,

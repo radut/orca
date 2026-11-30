@@ -49,10 +49,10 @@ it('launches only the account a grant names, from private files outside the work
       PEER,
       'claude-home'
     ),
-    ORCA_LAUNCH_ACCOUNT_GRANT: 'grant-0001'
+    ORCA_LAUNCH_ACCOUNT_GRANT: 'grant-0001@peer-a'
   })
   if (process.platform !== 'win32') {
-    const file = join(data, 'worker-account-grants', 'grants', 'grant-0001.json')
+    const file = join(data, 'worker-account-grants', 'peers', PEER, 'grants', 'grant-0001.json')
     expect(statSync(file).mode & 0o077).toBe(0)
   }
   // A start naming another account, or another agent, never runs on this login.
@@ -78,7 +78,7 @@ it('launches only the account a grant names, from private files outside the work
       PEER
     )
   ).rejects.toThrow(/not on this computer/)
-  // Another paired coordinator can neither launch on this grant nor put one over it.
+  // Another paired coordinator cannot launch on this grant.
   await expect(
     workerAccountGrantLaunchEnv(
       data,
@@ -86,16 +86,17 @@ it('launches only the account a grant names, from private files outside the work
       'peer-b'
     )
   ).rejects.toThrow(/not on this computer/)
+  // Under one id a coordinator re-puts only the same login; another account there is refused.
   await expect(
     putWorkerAccountGrant(
       data,
       {
         grantId: 'grant-0001',
         agent: 'claude',
-        accountId: 'acct-a',
-        credential: { kind: 'claude-setup-token', token: 'test-setup-token-other-peer-000' }
+        accountId: 'acct-b',
+        credential: { kind: 'claude-setup-token', token }
       },
-      'peer-b'
+      PEER
     )
   ).rejects.toThrow(/already exists/)
   // A login of the wrong kind is refused before anything is written.

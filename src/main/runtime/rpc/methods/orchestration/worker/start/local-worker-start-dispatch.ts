@@ -107,7 +107,9 @@ export function createLocalWorkerStartDispatch(
       ? params.setup
         ? 'explicit_request'
         : 'orchestration_default'
-      : 'existing_worktree'
+      : 'existing_worktree',
+    // Which account it runs on (ids only), so cleanup and limit reports find it; never the login.
+    account: params.accountGrant ?? (params.account ? { request: params.account } : null)
   }
   const started = db.createStartingWorkerDispatch({
     creator: resolveDispatchCreator(runtime, params.from, callerSession),

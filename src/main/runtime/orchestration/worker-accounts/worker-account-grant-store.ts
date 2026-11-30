@@ -1,4 +1,4 @@
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { stageCredentialFile } from '../../../credentials/credential-file-io'
 import {
@@ -40,8 +40,34 @@ export function workerCodexHome(userDataPath: string, peer: string, accountId: s
   return join(peerRoot(userDataPath, peer), 'codex', encodeURIComponent(accountId), 'home')
 }
 
-export function grantFile(userDataPath: string, grantId: string): string {
-  return join(grantsRoot(userDataPath), 'grants', `${grantId}.json`)
+/** Grants live under their coordinator, so two coordinators can never collide on one id. */
+export function peerGrantsDir(userDataPath: string, peer: string): string {
+  return join(peerRoot(userDataPath, peer), 'grants')
+}
+
+export function grantFile(userDataPath: string, peer: string, grantId: string): string {
+  return join(peerGrantsDir(userDataPath, peer), `${grantId}.json`)
+}
+
+/** The launch env's grant marker: the id and its coordinator, never the login itself. */
+export function grantMarker(peer: string, grantId: string): string {
+  return `${grantId}@${encodeURIComponent(peer)}`
+}
+
+export function parseGrantMarker(marker: string): { peer: string; grantId: string } | null {
+  const match = /^([a-z0-9-]{8,64})@([A-Za-z0-9%._~-]{1,512})$/.exec(marker)
+  if (!match) {
+    return null
+  }
+  try {
+    return { grantId: match[1], peer: decodeURIComponent(match[2]) }
+  } catch {
+    return null
+  }
+}
+
+export function grantsPeersDir(userDataPath: string): string {
+  return join(grantsRoot(userDataPath), 'peers')
 }
 
 export type StoredGrant = {
@@ -78,14 +104,9 @@ export async function putWorkerAccountGrant(
       { effectsApplied: false }
     )
   }
-  const existing = await readStoredGrant(userDataPath, params.grantId)
-  // A retried start puts the same grant again; anyone else's put under that id is refused.
-  if (
-    existing &&
-    (existing.peer !== peer ||
-      existing.agent !== params.agent ||
-      existing.accountId !== params.accountId)
-  ) {
+  const existing = await readStoredGrant(userDataPath, peer, params.grantId)
+  // A retried start puts the same grant again; a different login under that id is refused.
+  if (existing && (existing.agent !== params.agent || existing.accountId !== params.accountId)) {
     throw new OrchestrationError(
       'invalid_argument',
       `Grant ${params.grantId} already exists. No effects were applied.`,
@@ -101,7 +122,7 @@ export async function putWorkerAccountGrant(
   }
   await mkdir(workerClaudeHome(userDataPath, peer), { recursive: true, mode: 0o700 })
   stored.token = credential.token
-  await stageCredentialFile(grantFile(userDataPath, params.grantId), JSON.stringify(stored), {
+  await stageCredentialFile(grantFile(userDataPath, peer, params.grantId), JSON.stringify(stored), {
     createDirectory: true,
     durable: true
   })
@@ -110,11 +131,14 @@ export async function putWorkerAccountGrant(
 
 export async function readStoredGrant(
   userDataPath: string,
+  peer: string,
   grantId: string
 ): Promise<StoredGrant | null> {
   try {
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: written only by putWorkerAccountGrant in this private directory; fields are checked below.
-    return JSON.parse(await readFile(grantFile(userDataPath, grantId), 'utf8')) as StoredGrant
+    const raw = await readFile(grantFile(userDataPath, peer, grantId), 'utf8')
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: written only by putWorkerAccountGrant in this private directory; its peer is checked here.
+    const stored = JSON.parse(raw) as StoredGrant
+    return stored.peer === peer && stored.grantId === grantId ? stored : null
   } catch {
     return null
   }
@@ -126,13 +150,8 @@ export async function workerAccountGrantLaunchEnv(
   ref: WorkerAccountGrantRefValue,
   peer: string
 ): Promise<Record<string, string>> {
-  const stored = await readStoredGrant(userDataPath, ref.grantId)
-  if (
-    !stored ||
-    stored.peer !== peer ||
-    stored.agent !== ref.agent ||
-    stored.accountId !== ref.accountId
-  ) {
+  const stored = await readStoredGrant(userDataPath, peer, ref.grantId)
+  if (!stored || stored.agent !== ref.agent || stored.accountId !== ref.accountId) {
     throw new OrchestrationError(
       'invalid_argument',
       'The account this worker was given is not on this computer. No effects were applied.',
@@ -142,8 +161,36 @@ export async function workerAccountGrantLaunchEnv(
   if (stored.agent === 'claude') {
     return {
       [CLAUDE_LAUNCH_ACCOUNT_PIN_ENV]: workerClaudeHome(userDataPath, peer),
-      [LAUNCH_ACCOUNT_GRANT_ENV]: stored.grantId
+      [LAUNCH_ACCOUNT_GRANT_ENV]: grantMarker(peer, stored.grantId)
     }
   }
   return { [CODEX_LAUNCH_ACCOUNT_PIN_ENV]: workerCodexHome(userDataPath, peer, stored.accountId) }
+}
+
+/**
+ * Deletes a coordinator's own grants here: all of them (unjoined, trust lowered) or those of one
+ * account (its login removed or rotated). Running workers keep the login until they stop; revoke
+ * the token at its provider to end it at once.
+ */
+export async function revokeWorkerAccountGrants(
+  userDataPath: string,
+  peer: string,
+  filter: { accountId?: string }
+): Promise<string[]> {
+  let names: string[]
+  try {
+    names = await readdir(peerGrantsDir(userDataPath, peer))
+  } catch {
+    return []
+  }
+  const revoked: string[] = []
+  for (const name of names.filter((entry) => entry.endsWith('.json'))) {
+    const grantId = name.slice(0, -'.json'.length)
+    const stored = await readStoredGrant(userDataPath, peer, grantId)
+    if (stored && (!filter.accountId || stored.accountId === filter.accountId)) {
+      await rm(grantFile(userDataPath, peer, grantId), { force: true })
+      revoked.push(grantId)
+    }
+  }
+  return revoked
 }
