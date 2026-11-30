@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { getClaudeProfileRouter } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { getSystemCodexHomePath } from '../codex/configuration/homes/codex-home-paths'
@@ -35,9 +35,9 @@ export const MODEL_RELAY_TLS_ENV = {
 } as const
 
 /** Mutual TLS from the environment; throws when only some of the three are set. */
-export function modelRelayTls(
+export async function modelRelayTls(
   env: NodeJS.ProcessEnv
-): { cert: Buffer; key: Buffer; clientCa: Buffer } | undefined {
+): Promise<{ cert: Buffer; key: Buffer; clientCa: Buffer } | undefined> {
   const paths = Object.values(MODEL_RELAY_TLS_ENV).map((name) => env[name]?.trim() ?? '')
   if (paths.every((path) => path === '')) {
     return undefined
@@ -45,7 +45,7 @@ export function modelRelayTls(
   if (paths.some((path) => path === '')) {
     throw new Error('The relay needs all of its TLS certificate, key and client CA, or none.')
   }
-  const [cert, key, clientCa] = paths.map((path) => readFileSync(path))
+  const [cert, key, clientCa] = await Promise.all(paths.map((path) => readFile(path)))
   return { cert, key, clientCa }
 }
 
@@ -197,7 +197,7 @@ export async function startModelRelayFromEnvironment(
     }
   }
   const accounting = new ModelRelayAccounting(saved, (row) => saveModelRelayUsage(db, row))
-  const tls = modelRelayTls(env)
+  const tls = await modelRelayTls(env)
   const deps: ModelRelayServerDeps = {
     ...(tls ? { tls } : {}),
     tokens,
