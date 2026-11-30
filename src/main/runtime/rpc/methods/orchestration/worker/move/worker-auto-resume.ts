@@ -68,7 +68,7 @@ export class WorkerAutoResume {
     const woke = readServerWokeEvent(raw)
     if (woke) {
       for (const dispatchId of woke.dispatchIds) {
-        void this.answerWake(dispatchId)
+        void this.answerWake(dispatchId, woke.environmentId)
       }
       return
     }
@@ -186,12 +186,13 @@ export class WorkerAutoResume {
    * A host woke with this worker frozen: let it go on when its Task is still its own and not being
    * moved, else fence and stop it there (the Task continues elsewhere).
    */
-  private async answerWake(dispatchId: string): Promise<void> {
+  private async answerWake(dispatchId: string, environmentId: string): Promise<void> {
     const { runtime } = this.deps
     const db = runtime.getOrchestrationDb()
     const record = getRemoteDispatch(db, dispatchId)
     const link = record ? getRemoteRunLink(db, record.conversation_id) : undefined
-    if (!record || !link) {
+    // Only a worker placed on the host that woke is answered for it.
+    if (!record || !link || record.environment_id !== environmentId) {
       return
     }
     const move = getTaskMoveGeneration(db, record.task_id)

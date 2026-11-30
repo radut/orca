@@ -41,7 +41,7 @@ export async function relayLatestTurn(
   ref: ArchiveTurnRef,
   from: ArchiveHost,
   to: ArchiveHost
-): Promise<{ copied: boolean; turn: number }> {
+): Promise<{ copied: boolean; turn: number; heldTurn: number | null }> {
   const source = await describe(runtime, from, ref)
   const manifest = source.manifest
   if (!manifest) {
@@ -53,7 +53,7 @@ export async function relayLatestTurn(
   }
   const target = await describe(runtime, to, ref)
   if (target.rootId === source.rootId || target.manifest?.turn === manifest.turn) {
-    return { copied: false, turn: manifest.turn }
+    return { copied: false, turn: manifest.turn, heldTurn: target.manifest?.turn ?? null }
   }
   const begin = { ...ref, manifest }
   const { importId } = await call<{ importId: string }>(runtime, to, 'ImportBegin', begin, () =>
@@ -67,7 +67,7 @@ export async function relayLatestTurn(
     await call(runtime, to, 'ImportCommit', commit, () =>
       commitTurnImport(userData(), { ...commit, owner: LOCAL_OWNER })
     )
-    return { copied: true, turn: manifest.turn }
+    return { copied: true, turn: manifest.turn, heldTurn: target.manifest?.turn ?? null }
   } catch (error) {
     const abort = { ...ref, importId }
     await call(runtime, to, 'ImportAbort', abort, () =>

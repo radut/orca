@@ -11,7 +11,6 @@ import type { RpcContext } from '../../../../core'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import {
   abortTurnImport,
-  archiveOwnedBy,
   beginTurnImport,
   commitTurnImport,
   describeLatestTurn,
@@ -19,6 +18,7 @@ import {
   writeTurnChunk,
   type ArchiveTurnRef
 } from '../../../../../orchestration/workers/session-archive/session-archive-transfer'
+import { archiveOwnedBy } from '../../../../../orchestration/workers/session-archive/session-archive-owner'
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
 
 const userData = (): string => getAppEnvironment().getPath('userData')

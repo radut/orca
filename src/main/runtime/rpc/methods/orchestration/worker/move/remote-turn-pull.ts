@@ -1,10 +1,15 @@
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
-import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/remote-run-links'
+import {
+  getRemoteRunLink,
+  type RemoteRunLinkRow
+} from '../../../../../orchestration/db/remote-owned/remote-run-links'
 import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
 import { ARCHIVE_HERE, relayLatestTurn } from './session-archive-relay'
 
 type Pull = { running: boolean; again: boolean }
-const PACK_SETTLE_MS = 30_000
+// The host packs a turn after its rest report leaves: look again until a newer turn is here. A host
+// that sleeps before any of these finds it resumes from the newest turn this Orca holds.
+const PULL_DELAYS_MS = [0, 15_000, 45_000, 120_000, 300_000]
 const pulls = new Map<string, Pull>()
 
 /**
@@ -41,19 +46,36 @@ export function pullRemoteTurnAfterMail(
     try {
       do {
         started.again = false
-        await relayLatestTurn(runtime, ref, { kind: 'server', link }, ARCHIVE_HERE).catch(
-          () => undefined
-        )
-        // The host packs a turn after its rest report leaves; look once more when it is done.
-        await new Promise((resolve) => setTimeout(resolve, PACK_SETTLE_MS).unref?.())
-        await relayLatestTurn(runtime, ref, { kind: 'server', link }, ARCHIVE_HERE).catch(
-          () => undefined
-        )
+        await pullUntilNewer(runtime, ref, link)
       } while (started.again)
     } finally {
       pulls.delete(ref.dispatchId)
     }
   })()
+}
+
+async function pullUntilNewer(
+  runtime: OrcaRuntimeService,
+  ref: { taskId: string; dispatchId: string },
+  link: RemoteRunLinkRow
+): Promise<void> {
+  let held: number | null | undefined
+  for (const delay of PULL_DELAYS_MS) {
+    await new Promise((resolve) => setTimeout(resolve, delay).unref?.())
+    const result = await relayLatestTurn(
+      runtime,
+      ref,
+      { kind: 'server', link },
+      ARCHIVE_HERE
+    ).catch(() => null)
+    if (result) {
+      // The turn held before this mail is the baseline; a later one is this rest's.
+      held ??= result.heldTurn
+      if (held === null || result.turn > held) {
+        return
+      }
+    }
+  }
 }
 
 function workerOf(payload: string): { taskId: string; dispatchId: string } | null {

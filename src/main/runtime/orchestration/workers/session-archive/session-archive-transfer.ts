@@ -1,21 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import {
-  mkdir,
-  open,
-  readFile,
-  rename,
-  rm,
-  stat,
-  statfs,
-  utimes,
-  writeFile
-} from 'node:fs/promises'
+import { mkdir, open, rename, rm, stat, statfs, utimes, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import {
   SESSION_ARCHIVE_MANIFEST_FILE,
   SessionArchiveManifest,
   type SessionArchiveFile
 } from './session-archive-manifest'
+import { claimOwner, dropOwnerIfEmpty } from './session-archive-owner'
 import {
   dispatchArchiveDir,
   openSessionArchiveRoot,
@@ -29,7 +20,6 @@ import {
 export const SESSION_ARCHIVE_CHUNK_BYTES = 512 * 1024
 /** Kept in step with the staging prefix the store collects, so an abandoned import is collected too. */
 const IMPORT_DIR_PREFIX = '.staging-import-'
-const OWNER_FILE = '.imported-by'
 // An import with no chunk for this long is dropped; each chunk extends it.
 const IMPORT_IDLE_MS = 30 * 60 * 1000
 const MAX_OPEN_IMPORTS = 8
@@ -131,11 +121,12 @@ export async function beginTurnImport(
     queue: Promise.resolve()
   }
   imports.set(importId, pending)
+  let claimed = false
   try {
     const root = await openSessionArchiveRoot(userDataPath)
     const dispatchDir = dispatchArchiveDir(root, ref.taskId, ref.dispatchId)
     await mkdir(dispatchDir, { recursive: true, mode: 0o700 })
-    await claimOwner(dispatchDir, ref.owner)
+    claimed = await claimOwner(dispatchDir, ref.owner)
     const declared = manifest.files.reduce((sum, file) => sum + file.bytes, 0)
     const space = await statfs(dispatchDir)
     if (space.bavail * space.bsize < MIN_FREE_BYTES + declared) {
@@ -154,6 +145,9 @@ export async function beginTurnImport(
     imports.delete(importId)
     if (pending.dir) {
       await rm(pending.dir, { recursive: true, force: true })
+    }
+    if (claimed) {
+      await dropOwnerIfEmpty(pending.ref, userDataPath)
     }
     throw error
   }
@@ -237,29 +231,6 @@ export async function abortTurnImport(
   if (pending && pending.owner === ref.owner) {
     imports.delete(ref.importId)
     await serialized(pending, () => rm(pending.dir, { recursive: true, force: true }))
-  }
-}
-
-/** Whether `owner` brought this Dispatch's archive here (or no one did and nothing was archived here). */
-export async function archiveOwnedBy(
-  userDataPath: string,
-  ref: ArchiveTurnRef,
-  owner: string
-): Promise<boolean> {
-  const root = await openSessionArchiveRoot(userDataPath)
-  const recorded = await readFile(
-    join(dispatchArchiveDir(root, ref.taskId, ref.dispatchId), OWNER_FILE),
-    'utf8'
-  ).catch(() => null)
-  return recorded !== null && recorded.trim() === owner
-}
-
-async function claimOwner(dispatchDir: string, owner: string): Promise<void> {
-  const path = join(dispatchDir, OWNER_FILE)
-  await writeFile(path, `${owner}\n`, { flag: 'wx', mode: 0o600 }).catch(() => undefined)
-  const recorded = await readFile(path, 'utf8')
-  if (recorded.trim() !== owner) {
-    throw new Error('This archive was brought here by another coordinator.')
   }
 }
 
