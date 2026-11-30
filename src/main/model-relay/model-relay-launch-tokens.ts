@@ -17,7 +17,8 @@ export function isProtectedBranch(scope: ModelRelayGitScope | null, branch: stri
 
 /** What one launch's relay token stands for; the host never sees the login behind it. */
 export type ModelRelayLaunch = {
-  agent: ModelRelayAgent
+  /** The agent whose model routes it may use; a command job's token ('job') uses none. */
+  agent: ModelRelayAgent | 'job'
   /** The coordinator's account the launch uses now; null is the CLI's own sign-in here. */
   accountId: string | null
   /** The paired host it was issued to; null for a launch on the coordinator itself. */

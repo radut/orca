@@ -37,6 +37,11 @@ export function installHostLiveness(next: HostLiveness | null): void {
   hostLive = next ?? (() => true)
 }
 
+/** Presence alone: for what uses none of the coordinator's accounts (a command job's fetches). */
+export function hostIsPresent(environmentId: string): boolean {
+  return hostLive(environmentId)
+}
+
 /** Trust and presence together: an unjoined, left or lost host stops getting answers at once. */
 export function hostMayRelayNow(environmentId: string, peerFingerprint: string): boolean {
   return hostLive(environmentId) && hostMayUseCoordinatorAccounts(environmentId, peerFingerprint)
