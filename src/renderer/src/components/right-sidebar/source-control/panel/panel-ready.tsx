@@ -16,6 +16,7 @@ import {
 } from './header-overflow-menu'
 import { useSourceControlScope } from './worktree-scope'
 import { SourceControlOperationRow } from './panel-operation-row'
+import { AiReviewButton } from '@/components/ai-review/AiReviewButton'
 
 export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
   const { currentWorktreeId, model, worktreePath } = props
@@ -162,6 +163,12 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
           }
           toolsInFileListHeader={isGitHistoryVisible}
         />
+
+        {activeWorktreeId && (
+          <div className="flex justify-end px-2 pb-0.5">
+            <AiReviewButton worktreeId={activeWorktreeId} branchBaseRef={compareBaseRef ?? null} />
+          </div>
+        )}
 
         {activeWorktreeId && worktreePath && diffCommentCount > 0 && (
           <SourceControlNotesShelf

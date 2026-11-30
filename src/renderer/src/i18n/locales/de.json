@@ -31123,5 +31123,76 @@
     "itemNeedsYou": "Braucht dich",
     "accessContextExpires": "Zugriffsanfrage · {{source}} · Läuft ab in {{left}}",
     "toDo": "Offen"
+  },
+  "aiReview": {
+    "action": {
+      "cancel": "Review stoppen",
+      "rerun": "Erneut ausführen",
+      "run": "Review starten"
+    },
+    "auto": {
+      "hint": "Führt die gewählten Reviewer in diesem Workspace aus, wenn ein Agent mit Dateiänderungen fertig ist.",
+      "label": "Nach jedem Agenten-Zug prüfen"
+    },
+    "button": {
+      "idle": "Mit KI prüfen",
+      "running": "Prüft…"
+    },
+    "errors": {
+      "hostTooOld": "Aktualisiere Orca auf dem Host dieses Workspaces, um mit KI zu prüfen."
+    },
+    "notification": {
+      "body": "Befunde: {{count}}",
+      "bodyWithFailures": "Befunde: {{count}}. Fehlgeschlagene Reviewer: {{failed}}",
+      "title": "KI-Review abgeschlossen"
+    },
+    "popover": {
+      "reviewers": "Reviewer",
+      "title": "Mit KI prüfen"
+    },
+    "range": {
+      "branch": "Branch vs. {{baseRef}}",
+      "branchUnavailable": "Branch (keine Vergleichsbasis)",
+      "uncommitted": "Nicht committete Änderungen"
+    },
+    "run": {
+      "done": "Review abgeschlossen",
+      "interrupted": "Review unterbrochen; bereits geschriebene Befunde bleiben",
+      "running": "Review läuft"
+    },
+    "settings": {
+      "add": "Hinzufügen",
+      "customHint": "Ein Befehl, der im Workspace auf dessen Host läuft. {prompt} markiert das Prompt-Argument; ohne ihn geht der Prompt an stdin.",
+      "customLabel": "Eigene Reviewer",
+      "description": "Prompt und eigene Befehls-Reviewer für KI-Reviews der Änderungen eines Workspaces.",
+      "namePlaceholder": "Name",
+      "promptHint": "Leer lassen für den Standard. Reviewer müssen mit der JSON-Befundliste antworten, die der Standard verlangt. Platzhalter:",
+      "promptLabel": "Review-Prompt",
+      "removeReviewer": "{{label}} entfernen",
+      "title": "Mit KI prüfen"
+    },
+    "severity": {
+      "blocker": "Blocker",
+      "nit": "Kleinigkeit",
+      "note": "Hinweis",
+      "shouldFix": "Sollte behoben werden"
+    },
+    "state": {
+      "canceled": "Abgebrochen",
+      "done": "Fertig",
+      "failed": "Fehlgeschlagen",
+      "queued": "Wartet",
+      "running": "Prüft…"
+    },
+    "status": {
+      "findings": "Befunde: {{count}}",
+      "generalNote": "Die Antwort war keine Befundliste; als ein allgemeiner Hinweis behalten."
+    },
+    "tag": {
+      "reviewersWithOthers": "{{reviewer}}, auch {{others}}"
+    },
+    "toast": {
+      "finished": "KI-Review abgeschlossen. Befunde: {{count}}"
+    }
   }
 }
