@@ -148,7 +148,7 @@ async function runMove(
       kind === 'resuming'
         ? await archiveHolder(runtime, ref, [to, ARCHIVE_HERE])
         : sourceHost(runtime, source)
-    await relayLatestTurn(runtime, ref, from, to)
+    const relayed = await relayLatestTurn(runtime, ref, from, to)
     setTaskMovePhase(db, source.taskId, move.generation, 'starting')
     const receipt = await startOnTarget(ctx, params, source.taskId, move, target?.name)
     const moved = dispatchIdOf(receipt)
@@ -165,7 +165,8 @@ async function runMove(
       to: moved,
       target: target?.name ?? MOVE_TO_HERE,
       kind,
-      generation: move.generation
+      generation: move.generation,
+      turn: relayed.turn
     })
     return { moved: true, from: params.dispatch, dispatchId: moved, to: params.to, receipt }
   } catch (error) {

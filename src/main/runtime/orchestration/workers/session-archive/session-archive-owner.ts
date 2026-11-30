@@ -53,3 +53,11 @@ async function hasTurns(dispatchDir: string): Promise<boolean> {
   const entries = await readdir(dispatchDir).catch(() => [])
   return entries.some((name) => name.startsWith('turn-'))
 }
+
+/** An archive a caller brought here; this host's own workers never publish into it. */
+export async function isImportedArchive(dispatchDir: string): Promise<boolean> {
+  return readFile(join(dispatchDir, OWNER_FILE), 'utf8').then(
+    () => true,
+    () => false
+  )
+}

@@ -8,6 +8,7 @@ import {
 } from '../../db/session-archive/session-archive-records'
 import type { WorkerResumeSession } from '../../db/dispatch-context/worker-follow-up-lineage'
 import { bundleCapture, captureWorktree } from './session-archive-git'
+import { isImportedArchive } from './session-archive-owner'
 import {
   SESSION_ARCHIVE_MANIFEST_FILE,
   SESSION_ARCHIVE_MANIFEST_VERSION,
@@ -144,7 +145,9 @@ async function packTurn(input: WorkerTurnArchiveInput): Promise<WorkerTurnArchiv
       return skipped('unchanged')
     }
     await bundleCapture(input.worktreePath, staging, repo)
-    const turn = claimNextArchiveTurn(input.db, input.dispatchId)
+    const turn = (await isImportedArchive(dispatchDir))
+      ? null
+      : claimNextArchiveTurn(input.db, input.dispatchId)
     if (turn === null) {
       await abandonTurn(staging)
       return skipped('fenced')
