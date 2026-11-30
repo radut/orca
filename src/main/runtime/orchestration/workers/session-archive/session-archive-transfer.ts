@@ -6,7 +6,7 @@ import {
   SessionArchiveManifest,
   type SessionArchiveFile
 } from './session-archive-manifest'
-import { claimOwner, dropOwnerIfEmpty } from './session-archive-owner'
+import { archiveOwnedBy, claimOwner, dropOwnerIfEmpty } from './session-archive-owner'
 import {
   dispatchArchiveDir,
   openSessionArchiveRoot,
@@ -146,7 +146,11 @@ export async function beginTurnImport(
     if (pending.dir) {
       await rm(pending.dir, { recursive: true, force: true })
     }
-    if (claimed) {
+    // Another open import of the same archive still stands on this claim.
+    const sibling = [...imports.values()].some(
+      (other) => other.ref.taskId === ref.taskId && other.ref.dispatchId === ref.dispatchId
+    )
+    if (claimed && !sibling) {
       await dropOwnerIfEmpty(pending.ref, userDataPath)
     }
     throw error
@@ -199,6 +203,9 @@ export function commitTurnImport(
       const manifest = SessionArchiveManifest.parse(ref.manifest)
       if (JSON.stringify(manifest) !== pending.declared) {
         throw new Error('The committed manifest is not the one the import declared.')
+      }
+      if (!(await archiveOwnedBy(userDataPath, ref, pending.owner))) {
+        throw new Error('This archive no longer belongs to the importing coordinator.')
       }
       await verifyFiles(pending.dir, manifest.files)
       await writeFile(join(pending.dir, SESSION_ARCHIVE_MANIFEST_FILE), pending.declared, {
