@@ -126,6 +126,28 @@ async function copyFile(
   }
 }
 
+/**
+ * Copies the newest turn to the target and returns its number. A lost source (null) is read from
+ * whichever host holds it; null when no turn of it was archived.
+ */
+export async function relayTurnForMove(
+  runtime: OrcaRuntimeService,
+  ref: ArchiveTurnRef,
+  source: ArchiveHost | null,
+  to: ArchiveHost
+): Promise<number | null> {
+  if (source) {
+    return (await relayLatestTurn(runtime, ref, source, to)).turn
+  }
+  const from = await archiveHolder(runtime, ref, [to, ARCHIVE_HERE]).catch((error: unknown) => {
+    if (error instanceof OrchestrationError && error.code === 'session_archive_missing') {
+      return null
+    }
+    throw error
+  })
+  return from ? (await relayLatestTurn(runtime, ref, from, to)).turn : null
+}
+
 /** The first host that can read a whole archived turn of the Dispatch. */
 export async function archiveHolder(
   runtime: OrcaRuntimeService,
