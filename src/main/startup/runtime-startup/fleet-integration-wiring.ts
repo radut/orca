@@ -4,11 +4,15 @@ import { installLocalAccountIdentities } from '../../runtime/orchestration/hosts
 import { hostTrustTier } from '../../runtime/orchestration/hosts/host-settings-update'
 import { installWorkerAccountTrust } from '../../runtime/orchestration/worker-accounts/worker-account-trust'
 import { revokeRelayTokensOfDispatch } from '../../runtime/orchestration/worker-accounts/worker-account-limit-switch'
+import { installRelayHostPreparation } from '../../model-relay/model-relay-runtime'
+import { installRelayClientMaterial } from '../../model-relay/model-relay-host-forwarder'
+import { relayClientMaterial } from '../../runtime/orchestration/hosts/relay/relay-client-store'
 import { onWorkerSuperseded } from '../../runtime/rpc/methods/orchestration/worker/move/worker-superseded-hooks'
 
 /** Connects the fleet pieces that live apart: the host registry's trust feeds account handouts,
  *  this coordinator's own logins feed placement's one-login-per-host check, and a worker replaced
- *  by a move loses the relay tokens it was given. */
+ *  by a move loses the relay tokens it was given, and the relay is prepared per host (coordinator)
+ *  and fed its client material (host). */
 export function wireFleetPieces(runtime: OrcaRuntimeService): void {
   installWorkerAccountTrust((environmentId, peerFingerprint) =>
     hostTrustTier(runtime, environmentId, peerFingerprint)
@@ -19,4 +23,15 @@ export function wireFleetPieces(runtime: OrcaRuntimeService): void {
   onWorkerSuperseded((db, worker) => {
     revokeRelayTokensOfDispatch(db, worker.conversationId, worker.dispatchId)
   })
+  // Coordinator: a host is handed the relay only with its client certificate current and its address.
+  installRelayHostPreparation(async (environmentId, peerFingerprint) => {
+    const cert = await runtime.ensureRelayClientCert(environmentId)
+    if (!cert.ok) {
+      return { refused: cert.reason }
+    }
+    const relayUrl = await runtime.relayUrlFor(environmentId, peerFingerprint)
+    return relayUrl ? { relayUrl } : { refused: 'No relay address for this host.' }
+  })
+  // Host: its forwarder reads the client material a coordinator set at join.
+  installRelayClientMaterial(() => relayClientMaterial())
 }
