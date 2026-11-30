@@ -18,7 +18,7 @@ export const ORCHESTRATION_HOST_REGISTRY_METHODS = [
       const hosts = await listRegisteredHosts(runtime, {
         refresh: params.refresh ? 'always' : 'never'
       })
-      return { hosts: hosts.map(({ probeError: _probeError, logins: _logins, ...host }) => host) }
+      return { hosts: hosts.map(({ logins: _logins, ...host }) => host) }
     }
   }),
   defineOrchestrationMethod({

@@ -51,6 +51,8 @@ export type RegisteredHost = HostSettings & {
   load: number
   /** Set when the host's reported identity changed since it was registered; its trust was reset. */
   identityChangedAt: string | null
+  /** Why the host did not answer the facts probe of this listing; absent when it was not asked. */
+  probeError?: string | null
 }
 
 export type HostListResult = { hosts: RegisteredHost[] }
