@@ -7,6 +7,7 @@ import {
   WorkerMoveTargetsParams
 } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-move-params'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
+import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
 import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/remote-run-links'
 import type { OrchestrationWorkerServer } from '../../../../../orchestration/federation/environment-transport'
 import { settleRemoteAttemptHere } from '../../../../../orchestration/db/remote-owned/remote-placements'
@@ -37,6 +38,7 @@ import { noteWorkerPlacedByMove, noteWorkerSuperseded } from './worker-supersede
 /** `here` places the worker on this Orca, the coordinator. */
 export const MOVE_TO_HERE = 'here'
 const SEAL_TIMEOUT_MS = 180_000
+const LOST_PROBE_MS = 10_000
 
 type MoveParams = z.infer<typeof WorkerMoveParams>
 export type WorkerMoveCaller = Pick<
@@ -51,7 +53,12 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
     access: { kind: 'localOnly', targets: { dispatch: 'dispatch' } },
     permission: 'workspace',
     params: WorkerMoveParams,
-    handler: (params, ctx) => moveWorker(params, ctx, 'moving')
+    handler: async (params, ctx) => {
+      if (params.lost) {
+        await refuseReachableSource(ctx.runtime, params.dispatch)
+      }
+      return moveWorker(params, ctx, params.lost ? 'resuming' : 'moving')
+    }
   }),
   defineOrchestrationMethod({
     name: 'orchestration.workerMoveTargets',
@@ -270,4 +277,35 @@ function dispatchIdOf(receipt: unknown): string {
     )
   }
   return id
+}
+
+/**
+ * `--lost` skips the seal, so it is only for a worker whose host no longer answers: a reachable one
+ * could still be running the agent, and the Task would run twice.
+ */
+async function refuseReachableSource(
+  runtime: OrcaRuntimeService,
+  dispatchId: string
+): Promise<void> {
+  const record = getRemoteDispatch(runtime.getOrchestrationDb(), dispatchId)
+  if (!record) {
+    throw new OrchestrationError(
+      'invalid_argument',
+      `Dispatch ${dispatchId} runs on this computer; move it without --lost. No effects were applied.`,
+      { effectsApplied: false }
+    )
+  }
+  const answered = await runtime
+    .callOrchestrationWorkerServer(record.environment_id, 'status.get', undefined, LOST_PROBE_MS)
+    .then(
+      () => true,
+      () => false
+    )
+  if (answered) {
+    throw new OrchestrationError(
+      'invalid_argument',
+      `The server running Dispatch ${dispatchId} still answers; move it without --lost so it is stopped first. No effects were applied.`,
+      { effectsApplied: false }
+    )
+  }
 }

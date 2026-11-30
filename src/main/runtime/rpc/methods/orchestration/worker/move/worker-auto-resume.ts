@@ -180,7 +180,13 @@ export class WorkerAutoResume {
           {
             dispatch: event.dispatchId,
             to: target,
-            from: task?.created_by_terminal_handle ?? AUTO_RESUME_CALLER
+            // As the Run's bound coordinator: a start from anyone else is refused for its Run.
+            from:
+              (task
+                ? runtime.getOrchestrationDb().getRun(task.run_id)?.coordinator_handle
+                : null) ??
+              task?.created_by_terminal_handle ??
+              AUTO_RESUME_CALLER
           },
           { runtime },
           'resuming'

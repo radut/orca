@@ -23,7 +23,8 @@ export const ORCHESTRATION_WORKER_MOVE_HANDLER: Record<string, CommandHandler> =
         to: getRequiredStringFlag(flags, 'to'),
         from: await resolveCoordinatorTerminalHandle(flags, cwd, client),
         repo: getOptionalStringFlag(flags, 'repo'),
-        ...(flags.has('force') ? { force: true } : {})
+        ...(flags.has('force') ? { force: true } : {}),
+        ...(flags.has('lost') ? { lost: true } : {})
       },
       { timeoutMs: WORKER_MOVE_TIMEOUT_MS }
     )

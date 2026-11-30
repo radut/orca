@@ -10,7 +10,9 @@ export const WorkerMoveParams = lazyZodSchema(() =>
     from: z.string().min(1),
     /** The project on the target; defaults to the one the worker was started with. */
     repo: z.string().min(1).optional(),
-    force: z.boolean().optional()
+    force: z.boolean().optional(),
+    /** Its host is gone: resume from the newest archived turn without sealing it there. */
+    lost: z.boolean().optional()
   })
 )
 
