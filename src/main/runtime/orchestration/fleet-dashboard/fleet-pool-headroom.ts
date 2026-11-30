@@ -1,6 +1,6 @@
 import type { HostPool } from '../../../../shared/orchestration/hosts/host-pool-contract'
 import type { PoolHeadroom } from '../../../../shared/orchestration/hosts/host-pool-limits'
-import { readPoolHeadroom } from '../hosts/pools/host-pool-growth'
+import { POOL_HEADROOM_LIST_MAX_AGE_MS, readPoolHeadroom } from '../hosts/pools/host-pool-growth'
 
 /** A quota read runs the pool's capacity step (a cluster call), so the dashboard shows the last
  *  read and refreshes it in the background at most this often. */
@@ -27,7 +27,7 @@ export function cachedPoolHeadroom(
   const last = cache.get(pool.name)
   if ((!last || nowMs - last.atMs > POOL_HEADROOM_MAX_AGE_MS) && !reading.has(pool.name)) {
     reading.add(pool.name)
-    void readPoolHeadroom(pool)
+    void readPoolHeadroom(pool, POOL_HEADROOM_LIST_MAX_AGE_MS)
       .then(
         (headroom) => ({ headroom, error: null }),
         (error: unknown) => ({

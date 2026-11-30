@@ -19,6 +19,7 @@ import { coordinatorReplicaStatus } from './coordinator-replica-status'
 import { noteFleetChanged } from './fleet-event-bus'
 import { listFleetHostWorkers } from './fleet-host-workers'
 import { cachedPoolHeadroom } from './fleet-pool-headroom'
+import { fleetJobView } from './fleet-job-view'
 
 export const FLEET_SNAPSHOT_EVENTS = 50
 
@@ -58,12 +59,7 @@ async function readHosts(runtime: OrcaRuntimeService): Promise<FleetHost[]> {
   const drains = listHostDrains(db)
   const jobs = new Map<string, FleetHostJob[]>()
   for (const job of listOpenHostJobs(db)) {
-    const view = {
-      jobId: job.jobId,
-      command: job.command,
-      state: job.state,
-      createdAt: job.createdAt
-    }
+    const view = fleetJobView(job)
     jobs.set(job.environmentId, [...(jobs.get(job.environmentId) ?? []), view])
   }
   return withHostFits(db, listed, {}).map(

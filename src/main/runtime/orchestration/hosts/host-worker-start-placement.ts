@@ -113,6 +113,10 @@ export async function placeOnNamedHost(
       })
       const own = hosts.filter((h) => h.environmentId === target.environmentId)
       const [host] = withInFlight(withHostFits(db, own, {}))
+      // The owner's drain stops work named straight to the host too; waiting would not help.
+      if (host?.draining) {
+        throw placementRefused(`${target.name} is draining.`)
+      }
       const why = host
         ? roomRefusal(host, {
             needs: target.needs,

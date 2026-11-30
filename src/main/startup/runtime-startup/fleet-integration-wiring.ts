@@ -106,7 +106,7 @@ function resumeDrainsAfterRestart(runtime: OrcaRuntimeService): void {
   } catch {
     return
   }
-  void import('../../runtime/orchestration/fleet-dashboard/fleet-host-drain')
+  void import('../../runtime/orchestration/fleet-dashboard/fleet-drain-runner')
     .then(({ resumeHostDrains }) => resumeHostDrains(runtime))
     .catch((error: unknown) => console.warn('[fleet] could not resume host drains', error))
 }

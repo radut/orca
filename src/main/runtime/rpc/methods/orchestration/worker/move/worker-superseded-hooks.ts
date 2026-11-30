@@ -65,7 +65,8 @@ export type MovedWorker = {
   toEnvironmentId: string | null
   toName: string | null
   kind: 'moving' | 'resuming'
-  turn: number
+  /** The archived turn it continued from; null when there was none and the Task started over. */
+  turn: number | null
 }
 
 type MovedHook = (db: OrchestrationDb, worker: MovedWorker) => void
