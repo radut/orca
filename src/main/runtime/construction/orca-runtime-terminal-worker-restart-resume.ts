@@ -120,10 +120,16 @@ function createTerminalWorkerRestartResume(
 }
 
 /** Holds the terminal-worker restart resume, built once every terminal and launch method it uses exists. */
+/** `orca serve` on a worker host: resume orchestration workers a restart cut, without an offer. */
+export const RESUME_WORK_ON_RESTART_ENV = 'ORCA_RESUME_WORK_ON_RESTART'
+
 export abstract class OrcaRuntimeWithTerminalWorkerRestartResume extends OrcaRuntimeWithWindowlessTerminalActivity {
   private offersNoticeQueued = false
   protected readonly terminalWorkerRestartResume = createTerminalWorkerRestartResume(this, {
-    resumeWorkOnRestart: () => this.store?.getSettings?.()?.nativeChatResumeWorkOnRestart === true,
+    // A headless worker host has no one to accept an offer: its operator turns resume on by env.
+    resumeWorkOnRestart: () =>
+      this.store?.getSettings?.()?.nativeChatResumeWorkOnRestart === true ||
+      process.env[RESUME_WORK_ON_RESTART_ENV] === '1',
     reportResting: (paneKey) => this.terminalWorkerTurnStops.reportRestingPane(paneKey),
     reportContinueWithheld: (dispatchId, handle, hold) =>
       this.reportWithheldRestartContinue(dispatchId, handle, hold),
