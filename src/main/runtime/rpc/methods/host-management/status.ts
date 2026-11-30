@@ -32,7 +32,9 @@ export const STATUS_METHODS = [
         runtime.machineNameReady(),
         readHostMachineWithin(MACHINE_NAME_PUBLISH_WAIT_MS),
         // What placement may give new work here (arch §8.9); a failed read leaves it out.
-        readHostResources(runtime.readWorktreeRoot()).catch(() => null)
+        Promise.resolve()
+          .then(() => readHostResources(runtime.readWorktreeRoot()))
+          .catch(() => null)
       ])
       const snapshot = await getRemoteServerUpdaterSnapshot(runtime.getRuntimeId())
       const hostDescriptor = getPublishedHostDescriptor(runtime.getRuntimeId())
