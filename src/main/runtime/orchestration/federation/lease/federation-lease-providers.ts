@@ -30,9 +30,10 @@ export class FederationLeaseProviders {
     return null
   }
 
+  /** The name pattern only bootstraps: once a registry scopes hosts, its scopes alone decide. */
   evidenceAllowed(environmentId: string, environmentName: string | null): boolean {
-    if (environmentName !== null && this.namePattern?.test(environmentName)) {
-      return true
+    if (this.evidenceScopes.size === 0) {
+      return environmentName !== null && this.namePattern?.test(environmentName) === true
     }
     return [...this.evidenceScopes].some((scope) => readSafely(() => scope().has(environmentId)))
   }
