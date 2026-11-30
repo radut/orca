@@ -1,5 +1,6 @@
 import type { CommandHandler } from './dispatch'
 import { AUTH_HANDLER_GROUP } from '../accounts/auth-handler-group'
+import { ORCHESTRATION_FLEET_HANDLER_GROUP } from './orchestration-fleet-handler-group'
 import { BOT_HANDLER_GROUPS } from '../bots/bot-handler-groups'
 import { BROWSER_HANDLER_GROUPS } from '../browser/browser-handler-groups'
 import { JIRA_HANDLER_GROUP } from '../jira/jira-handler-group'
@@ -162,25 +163,12 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'orchestration gate-create',
       'orchestration gate-resolve',
       'orchestration gate-list',
-      'orchestration server-list',
-      'orchestration server-lost',
-      'orchestration server-away',
-      'orchestration server-back',
-      'orchestration server-left',
-      'orchestration lease-resolve',
-      'orchestration reset',
-      'orchestration host-list',
-      'orchestration host-set',
-      'orchestration job-start',
-      'orchestration job-show',
-      'orchestration job-list',
-      'orchestration pool-set',
-      'orchestration pool-list',
-      'orchestration pool-remove'
+      'orchestration reset'
     ],
     load: async () =>
       (await import('../orchestration/orchestration-handlers.js')).ORCHESTRATION_HANDLERS
   },
+  ORCHESTRATION_FLEET_HANDLER_GROUP,
   {
     name: 'emulator',
     keys: [
