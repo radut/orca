@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import type { AiReviewFinding, AiReviewSeverity } from './ai-review-types'
 
 const GENERAL_NOTE_MAX_CHARS = 8_000
@@ -21,17 +22,21 @@ const SEVERITY_ALIASES: Record<string, AiReviewSeverity> = {
   info: 'note'
 }
 
-const LineSchema = z.coerce.number().int().nonnegative()
+function lineNumber() {
+  return z.coerce.number().int().nonnegative()
+}
 
-const RawFindingSchema = z.object({
-  file: z.string().trim().min(1),
-  line: LineSchema.optional(),
-  endLine: LineSchema.optional(),
-  startLine: LineSchema.optional(),
-  severity: z.string().optional(),
-  title: z.string().trim().optional(),
-  body: z.string().trim().optional()
-})
+const RawFindingSchema = lazyZodSchema(() =>
+  z.object({
+    file: z.string().trim().min(1),
+    line: lineNumber().optional(),
+    endLine: lineNumber().optional(),
+    startLine: lineNumber().optional(),
+    severity: z.string().optional(),
+    title: z.string().trim().optional(),
+    body: z.string().trim().optional()
+  })
+)
 
 export type AiReviewParseResult = {
   findings: AiReviewFinding[]

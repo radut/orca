@@ -32,8 +32,8 @@
       "hostTooOld": "Mettez à jour Orca sur l’hôte de cet espace de travail pour relire avec l’IA."
     },
     "notification": {
-      "body": "Constats : {{count}}",
-      "bodyWithFailures": "Constats : {{count}}. Relecteurs en échec : {{failed}}",
+      "body": "Constats : {{total}}",
+      "bodyWithFailures": "Constats : {{total}}. Relecteurs en échec : {{failed}}",
       "title": "Revue IA terminée"
     },
     "popover": {
@@ -59,7 +59,11 @@
       "promptHint": "Laissez vide pour la valeur par défaut. Les relecteurs doivent répondre avec la liste JSON de constats demandée par défaut. Variables :",
       "promptLabel": "Prompt de revue",
       "removeReviewer": "Retirer {{label}}",
-      "title": "Relire avec l’IA"
+      "title": "Relire avec l’IA",
+      "keywordReview": "revue",
+      "keywordReviewer": "relecteur",
+      "keywordPrompt": "prompt",
+      "keywordFindings": "constats"
     },
     "severity": {
       "blocker": "Bloquant",
@@ -75,14 +79,14 @@
       "running": "Relecture…"
     },
     "status": {
-      "findings": "Constats : {{count}}",
+      "findings": "Constats : {{total}}",
       "generalNote": "Sa réponse n’était pas une liste de constats ; conservée comme une note générale."
     },
     "tag": {
       "reviewersWithOthers": "{{reviewer}}, aussi {{others}}"
     },
     "toast": {
-      "finished": "Revue IA terminée. Constats : {{count}}"
+      "finished": "Revue IA terminée. Constats : {{total}}"
     }
   },
   "app": {

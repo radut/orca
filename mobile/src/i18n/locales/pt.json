@@ -5075,7 +5075,7 @@
       "auto": "Revisar após cada turno do agente",
       "branch": "Branch vs {{baseRef}}",
       "failed": "Revisar com IA não está disponível. Atualize o Orca no host deste espaço de trabalho.",
-      "findingCount": "Achados: {{count}}",
+      "findingCount": "Achados: {{total}}",
       "findings": "Achados",
       "interrupted": "Revisão interrompida",
       "reviewers": "Revisores",

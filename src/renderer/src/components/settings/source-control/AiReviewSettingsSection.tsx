@@ -11,6 +11,12 @@ import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 
+// Literal syntax the user types, not prose to translate.
+const PROMPT_PLACEHOLDERS = ['range', 'files', 'untracked', 'patch']
+  .map((name) => `{{${name}}}`)
+  .join(' ')
+const CUSTOM_COMMAND_EXAMPLE = ['my-reviewer', '--json', '{prompt}'].join(' ')
+
 type Props = {
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
@@ -49,14 +55,14 @@ function AiReviewSettings({ settings, updateSettings }: Props): React.JSX.Elemen
             'aiReview.settings.promptHint',
             'Leave empty for the default. Reviewers must answer with the JSON findings list the default asks for. Placeholders:'
           )}{' '}
-          <code>{'{{range}} {{files}} {{untracked}} {{patch}}'}</code>
+          <code>{PROMPT_PLACEHOLDERS}</code>
         </p>
         <Textarea
           id="ai-review-prompt-template"
           value={template}
           placeholder={DEFAULT_AI_REVIEW_PROMPT_TEMPLATE}
           rows={6}
-          className="font-mono text-xs"
+          variant="code"
           onChange={(event) => setTemplate(event.target.value)}
           onBlur={() => write({ promptTemplate: template.trim() ? template : undefined })}
         />
@@ -91,15 +97,16 @@ function AiReviewSettings({ settings, updateSettings }: Props): React.JSX.Elemen
         ))}
         <div className="flex items-center gap-2">
           <Input
-            className="h-7 w-28 text-xs"
+            className="h-7 w-28"
             value={draft.label}
             placeholder={t('aiReview.settings.namePlaceholder', 'Name')}
             onChange={(event) => setDraft({ ...draft, label: event.target.value })}
           />
           <Input
-            className="h-7 min-w-0 flex-1 font-mono text-xs"
+            className="h-7 min-w-0 flex-1"
+            variant="code"
             value={draft.command}
-            placeholder="my-reviewer --json {prompt}"
+            placeholder={CUSTOM_COMMAND_EXAMPLE}
             onChange={(event) => setDraft({ ...draft, command: event.target.value })}
           />
           <Button
@@ -133,7 +140,12 @@ function searchCopy(t: Translate): { title: string; description: string; keyword
       'aiReview.settings.description',
       'Prompt and custom command reviewers for AI review passes on a workspace’s changes.'
     ),
-    keywords: ['review', 'ai', 'reviewer', 'claude', 'codex', 'coderabbit', 'prompt', 'findings']
+    keywords: [
+      t('aiReview.settings.keywordReview', 'review'),
+      t('aiReview.settings.keywordReviewer', 'reviewer'),
+      t('aiReview.settings.keywordPrompt', 'prompt'),
+      t('aiReview.settings.keywordFindings', 'findings')
+    ]
   }
 }
 

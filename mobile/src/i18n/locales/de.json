@@ -4930,7 +4930,7 @@
       "auto": "Nach jedem Agenten-Zug prüfen",
       "branch": "Branch vs. {{baseRef}}",
       "failed": "„Mit KI prüfen“ ist nicht verfügbar. Aktualisiere Orca auf dem Host dieses Workspaces.",
-      "findingCount": "Befunde: {{count}}",
+      "findingCount": "Befunde: {{total}}",
       "findings": "Befunde",
       "interrupted": "Review unterbrochen",
       "reviewers": "Reviewer",

@@ -32,8 +32,8 @@
       "hostTooOld": "AI로 리뷰하려면 이 워크스페이스가 실행되는 호스트의 Orca를 업데이트하세요."
     },
     "notification": {
-      "body": "발견 사항: {{count}}",
-      "bodyWithFailures": "발견 사항: {{count}}. 실패한 리뷰어: {{failed}}",
+      "body": "발견 사항: {{total}}",
+      "bodyWithFailures": "발견 사항: {{total}}. 실패한 리뷰어: {{failed}}",
       "title": "AI 리뷰 완료"
     },
     "popover": {
@@ -59,7 +59,11 @@
       "promptHint": "비워 두면 기본값을 사용합니다. 리뷰어는 기본값이 요구하는 JSON 발견 사항 목록으로 답해야 합니다. 자리표시자:",
       "promptLabel": "리뷰 프롬프트",
       "removeReviewer": "{{label}} 제거",
-      "title": "AI로 리뷰"
+      "title": "AI로 리뷰",
+      "keywordReview": "리뷰",
+      "keywordReviewer": "리뷰어",
+      "keywordPrompt": "프롬프트",
+      "keywordFindings": "발견 사항"
     },
     "severity": {
       "blocker": "차단",
@@ -75,14 +79,14 @@
       "running": "리뷰 중…"
     },
     "status": {
-      "findings": "발견 사항: {{count}}",
+      "findings": "발견 사항: {{total}}",
       "generalNote": "답변이 발견 사항 목록이 아니어서 하나의 일반 메모로 남겼습니다."
     },
     "tag": {
       "reviewersWithOthers": "{{reviewer}}, 그리고 {{others}}"
     },
     "toast": {
-      "finished": "AI 리뷰 완료. 발견 사항: {{count}}"
+      "finished": "AI 리뷰 완료. 발견 사항: {{total}}"
     }
   },
   "app": {

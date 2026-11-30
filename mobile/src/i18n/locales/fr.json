@@ -5075,7 +5075,7 @@
       "auto": "Relire après chaque tour d’agent",
       "branch": "Branche vs {{baseRef}}",
       "failed": "La relecture IA n’est pas disponible. Mettez à jour Orca sur l’hôte de cet espace de travail.",
-      "findingCount": "Constats : {{count}}",
+      "findingCount": "Constats : {{total}}",
       "findings": "Constats",
       "interrupted": "Revue interrompue",
       "reviewers": "Relecteurs",

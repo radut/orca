@@ -4912,10 +4912,10 @@
       "versusBase": "{{base}} と比較"
     },
     "aiReview": {
-      "auto": "エージェントのターンごとにレビュー",
+      "auto": "Agent のターンごとにレビュー",
       "branch": "ブランチ vs {{baseRef}}",
       "failed": "AI レビューを利用できません。このワークスペースが動くホストの Orca を更新してください。",
-      "findingCount": "指摘: {{count}}",
+      "findingCount": "指摘: {{total}}",
       "findings": "指摘",
       "interrupted": "レビューが中断されました",
       "reviewers": "レビュアー",

@@ -70,7 +70,22 @@ export function useMobileAiReview(
   const [error, setError] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
 
-  // Status frames each refresh the list; only the newest answer may land.
+  // Another workspace starts from nothing rather than showing the previous one's run.
+  const [shownWorktree, setShownWorktree] = useState(worktree)
+  if (shownWorktree !== worktree) {
+    setShownWorktree(worktree)
+    setRun(null)
+    setFindings([])
+    setAutoReviewState(null)
+    setReviewers(null)
+    setError(null)
+  }
+  const currentWorktree = useRef(worktree)
+  useEffect(() => {
+    currentWorktree.current = worktree
+  }, [worktree])
+
+  // Status frames each refresh the list; only the newest answer for this workspace may land.
   const findingsRequest = useRef(0)
   const refreshFindings = useCallback(() => {
     if (!client) {
@@ -78,21 +93,12 @@ export function useMobileAiReview(
     }
     const request = ++findingsRequest.current
     const apply = (next: DiffComment[]): void => {
-      if (request === findingsRequest.current) {
+      if (request === findingsRequest.current && currentWorktree.current === worktree) {
         setFindings(next)
       }
     }
     readFindings(client, worktree).then(apply, () => apply([]))
   }, [client, worktree])
-
-  useEffect(() => {
-    findingsRequest.current++
-    setRun(null)
-    setFindings([])
-    setAutoReviewState(null)
-    setReviewers(null)
-    setError(null)
-  }, [worktree])
 
   useEffect(() => {
     if (!client || !active) {

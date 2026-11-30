@@ -4930,7 +4930,7 @@
       "auto": "Her ajan turundan sonra incele",
       "branch": "Dal ve {{baseRef}}",
       "failed": "Yapay zekâ ile inceleme kullanılamıyor. Bu çalışma alanının ana makinesindeki Orca'yı güncelleyin.",
-      "findingCount": "Bulgular: {{count}}",
+      "findingCount": "Bulgular: {{total}}",
       "findings": "Bulgular",
       "interrupted": "İnceleme kesildi",
       "reviewers": "İnceleyiciler",

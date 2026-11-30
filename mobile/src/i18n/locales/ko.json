@@ -4925,7 +4925,7 @@
       "auto": "에이전트 턴마다 리뷰",
       "branch": "브랜치 vs {{baseRef}}",
       "failed": "AI 리뷰를 사용할 수 없습니다. 이 워크스페이스가 실행되는 호스트의 Orca를 업데이트하세요.",
-      "findingCount": "발견 사항: {{count}}",
+      "findingCount": "발견 사항: {{total}}",
       "findings": "발견 사항",
       "interrupted": "리뷰가 중단됨",
       "reviewers": "리뷰어",

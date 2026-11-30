@@ -32,8 +32,8 @@
       "hostTooOld": "请更新此工作区所在主机上的 Orca，才能用 AI 审查。"
     },
     "notification": {
-      "body": "发现：{{count}}",
-      "bodyWithFailures": "发现：{{count}}。失败的审查者：{{failed}}",
+      "body": "发现：{{total}}",
+      "bodyWithFailures": "发现：{{total}}。失败的审查者：{{failed}}",
       "title": "AI 审查已完成"
     },
     "popover": {
@@ -59,7 +59,11 @@
       "promptHint": "留空使用默认值。审查者必须按默认值要求返回 JSON 发现列表。占位符：",
       "promptLabel": "审查提示词",
       "removeReviewer": "移除 {{label}}",
-      "title": "用 AI 审查"
+      "title": "用 AI 审查",
+      "keywordReview": "审查",
+      "keywordReviewer": "审查者",
+      "keywordPrompt": "提示词",
+      "keywordFindings": "发现"
     },
     "severity": {
       "blocker": "阻塞",
@@ -75,14 +79,14 @@
       "running": "审查中…"
     },
     "status": {
-      "findings": "发现：{{count}}",
+      "findings": "发现：{{total}}",
       "generalNote": "其回复不是发现列表；已保留为一条总体备注。"
     },
     "tag": {
       "reviewersWithOthers": "{{reviewer}}，以及 {{others}}"
     },
     "toast": {
-      "finished": "AI 审查已完成。发现：{{count}}"
+      "finished": "AI 审查已完成。发现：{{total}}"
     }
   },
   "app": {

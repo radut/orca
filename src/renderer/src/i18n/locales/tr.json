@@ -32,8 +32,8 @@
       "hostTooOld": "Yapay zekâ ile incelemek için bu çalışma alanının çalıştığı ana makinedeki Orca'yı güncelleyin."
     },
     "notification": {
-      "body": "Bulgular: {{count}}",
-      "bodyWithFailures": "Bulgular: {{count}}. Başarısız inceleyiciler: {{failed}}",
+      "body": "Bulgular: {{total}}",
+      "bodyWithFailures": "Bulgular: {{total}}. Başarısız inceleyiciler: {{failed}}",
       "title": "Yapay zekâ incelemesi bitti"
     },
     "popover": {
@@ -59,7 +59,11 @@
       "promptHint": "Varsayılan için boş bırakın. İnceleyiciler, varsayılanın istediği JSON bulgu listesiyle yanıt vermelidir. Yer tutucular:",
       "promptLabel": "İnceleme istemi",
       "removeReviewer": "{{label}} öğesini kaldır",
-      "title": "Yapay zekâ ile incele"
+      "title": "Yapay zekâ ile incele",
+      "keywordReview": "inceleme",
+      "keywordReviewer": "inceleyici",
+      "keywordPrompt": "istem",
+      "keywordFindings": "bulgular"
     },
     "severity": {
       "blocker": "Engelleyici",
@@ -75,14 +79,14 @@
       "running": "İnceleniyor…"
     },
     "status": {
-      "findings": "Bulgular: {{count}}",
+      "findings": "Bulgular: {{total}}",
       "generalNote": "Yanıtı bir bulgu listesi değildi; tek bir genel not olarak saklandı."
     },
     "tag": {
       "reviewersWithOthers": "{{reviewer}}, ayrıca {{others}}"
     },
     "toast": {
-      "finished": "Yapay zekâ incelemesi bitti. Bulgular: {{count}}"
+      "finished": "Yapay zekâ incelemesi bitti. Bulgular: {{total}}"
     }
   },
   "csv": {

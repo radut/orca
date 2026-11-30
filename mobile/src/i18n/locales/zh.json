@@ -4923,10 +4923,10 @@
       "versusBase": "对比 {{base}}"
     },
     "aiReview": {
-      "auto": "每次代理回合后审查",
+      "auto": "每次智能体回合后审查",
       "branch": "分支对比 {{baseRef}}",
       "failed": "无法使用 AI 审查。请更新此工作区所在主机上的 Orca。",
-      "findingCount": "发现：{{count}}",
+      "findingCount": "发现：{{total}}",
       "findings": "发现",
       "interrupted": "审查已中断",
       "reviewers": "审查者",
