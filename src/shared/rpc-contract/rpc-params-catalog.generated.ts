@@ -68,6 +68,7 @@ import {
   AccountGrantRevokeParams,
   WorkerAccountSwitchParams
 } from '../orchestration/worker-accounts/worker-account-grant'
+import { WorkerReviewPolicySetParams } from '../orchestration/worker-accounts/worker-review-policy'
 import {
   OrcadDeclareClientParamsSchema,
   OrcadPeerDesktopsParamsSchema
@@ -2161,6 +2162,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerRead': WorkerReadParams,
   'orchestration.workerRelease': WorkerDispatchParamsOfOrchestrationWorkerReleaseSchemasParams,
   'orchestration.workerRetain': WorkerRetainParams,
+  'orchestration.workerReviewPolicySet': WorkerReviewPolicySetParams,
   'orchestration.workerShow': WorkerDispatchParams,
   'orchestration.workerStart': WorkerStartParams,
   'orchestration.workerStop': WorkerDispatchParamsOfOrchestrationWorkerStopParams,
