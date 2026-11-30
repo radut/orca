@@ -82,7 +82,7 @@ done
 /** The coordinator's bare copy of one repository, made whole in a temporary place and moved into
  *  position, so no push ever meets it without its hook and settings. */
 export async function ensureMirror(root: string, forge: string, repo: string): Promise<string> {
-  const mirror = join(root, forge, `${repo}.git`)
+  const mirror = join(root, forge.toLowerCase(), `${repo.toLowerCase()}.git`)
   const ready = await stat(join(mirror, 'relay-hooks', 'pre-receive')).then(
     () => true,
     () => false
@@ -119,11 +119,20 @@ function onlyOwnRefs(namespace: string): [string, string][] {
   ]
 }
 
+const SIZE_CHECK_MS = 60_000
+let measured: { at: number; tooLarge: boolean } | null = null
+
+/** Measured at most once a minute: `du` over every mirror is not something to run per push. */
 async function mirrorTooLarge(root: string): Promise<boolean> {
+  if (measured && Date.now() - measured.at < SIZE_CHECK_MS) {
+    return measured.tooLarge
+  }
   const result = await runProcess({ program: 'du', args: ['-sk', root], timeoutMs: 30_000 }).catch(
     () => null
   )
-  return Number(result?.stdout.split(/\s/)[0] ?? 0) / 1024 > MIRROR_CAP_MB
+  const tooLarge = Number(result?.stdout.split(/\s/)[0] ?? 0) / 1024 > MIRROR_CAP_MB
+  measured = { at: Date.now(), tooLarge }
+  return tooLarge
 }
 
 /** Drops the namespaces of grants with no live launch, then lets git pack what is left. */

@@ -1,3 +1,4 @@
+import { posix } from 'node:path'
 import { runProcess } from '@orca/process-host'
 import type { ModelRelayGitScope } from './model-relay-launch-tokens'
 
@@ -25,6 +26,19 @@ export function forgeRepoOf(url: string): string | null {
     return null
   }
   return `${match[1].toLowerCase()}/${path}`
+}
+
+/** A submodule URL, relative ones (`../x.git`) resolved against the checkout's fetch remote. */
+function submoduleRepo(url: string, base: string | null): string | null {
+  if (!url.startsWith('./') && !url.startsWith('../')) {
+    return forgeRepoOf(url)
+  }
+  if (!base) {
+    return null
+  }
+  const forge = base.split('/')[0]
+  const resolved = posix.normalize(`${base}/${url}`)
+  return resolved.startsWith(`${forge}/`) ? forgeRepoOf(`https://${resolved}`) : null
 }
 
 async function git(checkout: string, args: string[]): Promise<string> {
@@ -64,10 +78,17 @@ export async function gitScopeFromCheckout(
       }
     }
   }
+  const fetchBase = forgeRepoOf(
+    await git(checkout, [
+      'remote',
+      'get-url',
+      remotes.includes('origin') ? 'origin' : (remotes[0] ?? '')
+    ])
+  )
   for (const line of lines(
     await git(checkout, ['config', '-f', '.gitmodules', '--get-regexp', '^submodule\\..*\\.url$'])
   )) {
-    const repo = forgeRepoOf(line.split(/\s+/)[1] ?? '')
+    const repo = submoduleRepo(line.split(/\s+/)[1] ?? '', fetchBase)
     if (repo) {
       read.add(repo)
     }
@@ -79,10 +100,11 @@ export async function gitScopeFromCheckout(
     }
   }
   const branch = await git(checkout, ['rev-parse', '--abbrev-ref', 'HEAD'])
+  // With several remotes and no push setting, origin is often the upstream: no push rather than guess.
   const pushRemote =
     (await git(checkout, ['config', `branch.${branch}.pushRemote`])) ||
     (await git(checkout, ['config', 'remote.pushDefault'])) ||
-    (remotes.includes('origin') ? 'origin' : (remotes[0] ?? ''))
+    (remotes.length === 1 ? remotes[0] : '')
   const push = pushRemote
     ? forgeRepoOf(await git(checkout, ['remote', 'get-url', '--push', pushRemote]))
     : null
