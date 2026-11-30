@@ -146,7 +146,8 @@ export async function runTurnReview(
       reviewers: job.reviewers,
       origin: REVIEW_BOT_ORIGIN,
       supersede: true,
-      skipIfSameDiff: true,
+      // A review someone asked for runs even on a tree reviewed before.
+      skipIfSameDiff: job.trigger !== 'manual',
       ...(agentEnv ? { agentEnv } : {})
     })
   } catch (error) {
