@@ -2,6 +2,7 @@
 // settings, status) and the host side a coordinator calls to review one of its worktrees now.
 import {
   ReviewBotHostRunParams,
+  ReviewBotResumeParams,
   ReviewBotRunParams,
   ReviewBotSettingsParams,
   ReviewBotStatusParams,
@@ -9,19 +10,23 @@ import {
   ReviewBotWorkspaceParams
 } from '../../../../../shared/rpc-contract/review-bot/review-bot-params'
 import { defineMethod } from '../../core'
+import { isPersonCaller } from '../orchestration/access/worker-approval-access'
+import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 
 const DEFAULT_REVIEWERS = ['claude', 'codex']
 
 async function coordinator() {
-  const [target, ledger, runs, service, report] = await Promise.all([
+  const [target, ledger, runs, service, report, actions, effects] = await Promise.all([
     import('../../../../review-bot/coordinator/review-workspace-target'),
     import('../../../orchestration/db/review-bot/review-ledger-store'),
     import('../../../orchestration/db/review-bot/review-run-store'),
     import('../../../../review-bot/coordinator/review-bot-service'),
-    import('../../../../review-bot/coordinator/review-report-ledger')
+    import('../../../../review-bot/coordinator/review-report-ledger'),
+    import('../../../../review-bot/coordinator/review-report-actions'),
+    import('../../../../review-bot/coordinator/review-bot-effects')
   ])
-  return { ...target, ...ledger, ...runs, ...service, ...report }
+  return { ...target, ...ledger, ...runs, ...service, ...report, ...actions, ...effects }
 }
 
 async function watchedWorkspace(
@@ -67,9 +72,20 @@ export const REVIEW_BOT_METHODS = [
   defineMethod({
     name: 'reviewBot.resume',
     permission: 'workspace',
-    params: ReviewBotWorkspaceParams,
-    handler: async (params, { runtime }) => {
+    params: ReviewBotResumeParams,
+    handler: async (params, ctx) => {
+      const { runtime } = ctx
       const { c, workspace } = await watchedWorkspace(runtime, params)
+      const db = runtime.getOrchestrationDb()
+      // The stop waits for the owner: an agent (the looping worker included) needs the code only they and the bot got.
+      const code = c.readReviewMeta(db, c.resumeCodeKey(workspace.worktreeId))
+      if (!isPersonCaller(ctx) && (!code || params.code !== code)) {
+        throw new OrchestrationError(
+          'owner_required',
+          'Only the owner resumes reviews here: answer in Orca, or pass the --code from the stop notice.'
+        )
+      }
+      c.writeReviewMeta(db, c.resumeCodeKey(workspace.worktreeId), '')
       const resumed = c.resumeReviewWorkspace(runtime.getOrchestrationDb(), workspace.worktreeId)
       await c.syncHostSwitches(runtime, new Date())
       return { workspace: resumed }
@@ -119,11 +135,20 @@ export const REVIEW_BOT_METHODS = [
     name: 'reviewBot.settings',
     permission: 'workspace',
     params: ReviewBotSettingsParams,
-    handler: async (params, { runtime }) => {
+    handler: async (params, ctx) => {
+      const { runtime } = ctx
       const c = await coordinator()
       const db = runtime.getOrchestrationDb()
       const next = { ...c.readReviewBotSettings(db), ...params }
       c.writeReviewMeta(db, c.SETTINGS_KEY, JSON.stringify(next))
+      if (Object.keys(params).length > 0 && !isPersonCaller(ctx)) {
+        // Visible to the owner when an agent changes the limits.
+        c.noticeOwner(runtime, {
+          id: 'review-bot:settings',
+          title: 'Review bot settings changed',
+          body: `Changed from the orca CLI: ${JSON.stringify(params)}`
+        })
+      }
       await c.syncHostSwitches(runtime, new Date())
       return { settings: c.readReviewBotSettings(db) }
     }

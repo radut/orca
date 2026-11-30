@@ -26,6 +26,18 @@ export const ReviewBotWorkspaceParams = lazyZodSchema(() =>
     })
 )
 
+/** The owner's answer; a caller that is not the person passes the one-time code the stop issued. */
+export const ReviewBotResumeParams = lazyZodSchema(() =>
+  z.object({
+    worktree: z.string().min(1).max(4096).optional(),
+    dispatch: z.string().min(1).max(200).optional(),
+    code: z
+      .string()
+      .regex(/^[0-9a-f]{8}$/)
+      .optional()
+  })
+)
+
 export const ReviewBotWatchParams = lazyZodSchema(() =>
   z.object({
     worktree: z.string().min(1).max(4096).optional(),

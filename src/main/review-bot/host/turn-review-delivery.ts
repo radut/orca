@@ -15,11 +15,17 @@ import type { TurnReviewJob } from './turn-review-trigger'
 
 export const REVIEW_BOT_SENDER = 'review-bot'
 
-function agentMailBody(findings: readonly TurnFinding[]): string {
+function agentMailBody(due: readonly TurnFinding[], held: number): string {
   return [
     'An automatic review of your last turn found these. Fix the ones that are right; if one is wrong, say why in one line and move on.',
     '',
-    formatDiffComments(findings.map((finding) => finding.note))
+    formatDiffComments(due.map((finding) => finding.note)),
+    ...(held > 0
+      ? [
+          '',
+          `${held} more finding${held === 1 ? '' : 's'} (lower severity or already sent) stay as notes in the diff.`
+        ]
+      : [])
   ].join('\n')
 }
 
@@ -30,7 +36,7 @@ export async function deliverTurnFindings(
   job: TurnReviewJob,
   findings: readonly TurnFinding[]
 ): Promise<number> {
-  const due = findings.filter((finding) => finding.stillThere)
+  const due = findings.filter((finding) => finding.send)
   const db = runtime.getOrchestrationDb()
   const dispatch = db.getDispatchContextById(job.snapshot.dispatchId)
   if (due.length === 0 || !dispatch) {
@@ -41,7 +47,7 @@ export async function deliverTurnFindings(
     from: REVIEW_BOT_SENDER,
     to,
     subject: `Review: ${due.length} finding${due.length === 1 ? '' : 's'} in your last turn`,
-    body: agentMailBody(due),
+    body: agentMailBody(due, findings.length - due.length),
     type: 'status',
     runId: dispatch.run_id
   })
@@ -69,16 +75,15 @@ export function reportTurnReview(
   }
 ): void {
   const db = runtime.getOrchestrationDb()
-  const dispatch = db.getDispatchContextById(job.snapshot.dispatchId)
-  if (!dispatch) {
-    return
-  }
+  const dispatch = job.snapshot.dispatchId
+    ? db.getDispatchContextById(job.snapshot.dispatchId)
+    : undefined
   const { snapshot } = job
   const failed = run.reviewers.filter((reviewer) => reviewer.state === 'failed')
   const report: ReviewFindingsReport = {
     kind: REVIEW_FINDINGS_REPORT_KIND,
     v: REVIEW_FINDINGS_REPORT_VERSION,
-    dispatchId: dispatch.id,
+    dispatchId: dispatch?.id ?? null,
     worktreeId: job.worktreeId,
     trigger: job.trigger,
     head: snapshot.head,
@@ -99,6 +104,11 @@ export function reportTurnReview(
     findings: reportedSlice(outcome.findings),
     delivered: outcome.delivered
   }
+  // A review this coordinator asked for of its own idle workspace has no mailbox: it is handed back here.
+  job.onReport?.(report)
+  if (!dispatch) {
+    return
+  }
   const to = dispatchReportMailbox(db, dispatch)
   const count = outcome.findings.length
   db.insertMessage({
@@ -112,7 +122,8 @@ export function reportTurnReview(
     type: 'status',
     payload: JSON.stringify(report),
     runId: dispatch.run_id,
-    senderDispatchId: dispatch.id
+    senderDispatchId: dispatch.id,
+    orcaAuthored: 'review-report'
   })
   runtime.notifyMessageArrived(to, 'status')
 }

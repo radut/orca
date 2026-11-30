@@ -14,9 +14,11 @@ export type ReviewRunRecord = {
 
 /** Dedupe key: the same workspace, head, compare base and reviewed tree is one review. */
 export function reviewRunKey(
-  run: Pick<ReviewRunRecord, 'worktreeId' | 'head' | 'base' | 'tree'>
+  run: Pick<ReviewRunRecord, 'worktreeId' | 'head' | 'base' | 'tree'> & { state?: string }
 ): string {
-  return [run.worktreeId, run.head, run.base ?? '', run.tree ?? ''].join('|')
+  // A skipped review (the turn after findings changed nothing) follows the review of the same tree.
+  const skipped = run.state === 'skipped' ? ['skipped'] : []
+  return [run.worktreeId, run.head, run.base ?? '', run.tree ?? '', ...skipped].join('|')
 }
 
 /** Records a review; false when the same review was already recorded. */

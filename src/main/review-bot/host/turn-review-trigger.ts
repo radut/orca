@@ -6,7 +6,11 @@ import type { AiReviewStartResult } from '../../ai-review/ai-review-start'
 import type { AiReviewAgentEnv } from '../../ai-review/ai-review-runner'
 import type { TurnSnapshot } from '../../runtime/orchestration/workers/session-archive/turn-snapshot-hooks'
 import { onTurnSnapshot } from '../../runtime/orchestration/workers/session-archive/turn-snapshot-hooks'
-import { REVIEW_BOT_ORIGIN, type ReviewTrigger } from '../../../shared/review-bot/review-bot-report'
+import {
+  REVIEW_BOT_ORIGIN,
+  type ReviewFindingsReport,
+  type ReviewTrigger
+} from '../../../shared/review-bot/review-bot-report'
 import { readTurnFindings, runFindings, type TurnFinding } from './turn-review-findings'
 import { deliverTurnFindings, reportTurnReview } from './turn-review-delivery'
 
@@ -18,21 +22,49 @@ export type TurnReviewJob = {
   worktreeId: string
   reviewers: string[]
   trigger: ReviewTrigger
+  /** Gets every finished review's report, with or without a worker to mail it from. */
+  onReport?: (report: ReviewFindingsReport) => void
 }
 
 /** The trees each workspace last had reviewed and last had findings delivered for. */
 const lastDelivered = new Map<string, string>()
 const reportedSkips = new Map<string, string>()
+const MAX_TRACKED = 500
+
+/** Keeps the per-workspace memory bounded: the oldest entry goes first. */
+function remember<V>(map: Map<string, V>, key: string, value: V): void {
+  map.delete(key)
+  map.set(key, value)
+  if (map.size > MAX_TRACKED) {
+    const oldest = map.keys().next().value
+    if (oldest !== undefined) {
+      map.delete(oldest)
+    }
+  }
+}
+
 /** Fingerprints last sent per workspace: a finding that comes back is not sent again (the loop guard asks the owner). */
 const lastSentFingerprints = new Map<string, Set<string>>()
 
-function withoutRepeats(worktreeId: string, findings: readonly TurnFinding[]): TurnFinding[] {
+// Noise control before anything reaches the agent: what triage would drop never interrupts it.
+const SEND_SEVERITIES = new Set(['blocker', 'should-fix'])
+const MAX_SENT_PER_ROUND = 10
+
+/** Sends what still exists, is at least should-fix and was not sent before, most severe first, capped. */
+function chooseToSend(worktreeId: string, findings: readonly TurnFinding[]): TurnFinding[] {
   const before = lastSentFingerprints.get(worktreeId)
-  return findings.map((finding) =>
-    before?.has(finding.reported.fingerprint)
-      ? { ...finding, stillThere: false, reported: { ...finding.reported, sent: false } }
-      : finding
-  )
+  let sent = 0
+  return findings.map((finding) => {
+    const send =
+      finding.send &&
+      SEND_SEVERITIES.has(finding.reported.severity) &&
+      !before?.has(finding.reported.fingerprint) &&
+      sent < MAX_SENT_PER_ROUND
+    if (send) {
+      sent += 1
+    }
+    return { ...finding, send, reported: { ...finding.reported, sent: send } }
+  })
 }
 
 function waitForRun(worktreeId: string, runId: string): Promise<AiReviewRunStatus | null> {
@@ -129,7 +161,7 @@ export async function runTurnReview(
       lastDelivered.get(worktreeId) === snapshot.tree &&
       reportedSkips.get(worktreeId) !== snapshot.tree
     ) {
-      reportedSkips.set(worktreeId, snapshot.tree)
+      remember(reportedSkips, worktreeId, snapshot.tree)
       reportTurnReview(runtime, job, started.run, { state: 'skipped', findings: [], delivered: 0 })
     }
     return
@@ -139,17 +171,18 @@ export async function runTurnReview(
     return
   }
   const notes = runFindings(host.readNotes(worktreeId), run.runId)
-  const findings = withoutRepeats(
+  const findings = chooseToSend(
     worktreeId,
     await readTurnFindings(snapshot.worktreePath, snapshot.commit, notes)
   )
   const delivered = await deliverTurnFindings(runtime, host, job, findings)
   if (delivered > 0) {
-    lastDelivered.set(worktreeId, snapshot.tree)
+    remember(lastDelivered, worktreeId, snapshot.tree)
     reportedSkips.delete(worktreeId)
-    lastSentFingerprints.set(
+    remember(
+      lastSentFingerprints,
       worktreeId,
-      new Set(findings.filter((f) => f.stillThere).map((f) => f.reported.fingerprint))
+      new Set(findings.filter((f) => f.send).map((f) => f.reported.fingerprint))
     )
   }
   reportTurnReview(runtime, job, run, {

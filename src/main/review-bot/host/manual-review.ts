@@ -4,7 +4,11 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
-import type { ReviewTrigger } from '../../../shared/review-bot/review-bot-report'
+import type {
+  ReviewFindingsReport,
+  ReviewTrigger
+} from '../../../shared/review-bot/review-bot-report'
+import { OrchestrationError } from '../../runtime/orchestration/orchestration-error'
 import type { HostReviewStart } from '../../../shared/rpc-contract/review-bot/review-bot-params'
 import {
   captureWorktree,
@@ -33,10 +37,25 @@ function workerOf(
 
 export async function startHostReview(
   runtime: OrcaRuntimeService,
-  input: { worktree: string; reviewers: string[]; trigger: ReviewTrigger; base?: string }
+  input: {
+    worktree: string
+    reviewers: string[]
+    trigger: ReviewTrigger
+    base?: string
+    /** Only the coordinator reviewing its own workspace may use its own logins. */
+    allowHostLogins?: boolean
+    onReport?: (report: ReviewFindingsReport) => void
+  }
 ): Promise<HostReviewStart> {
   const target = await runtime.resolveAiReviewTarget(input.worktree)
   const worker = workerOf(runtime, target.worktreeId)
+  if (!worker && !input.allowHostLogins) {
+    // A fleet host holds no logins: its reviews run on a worker's review grant.
+    throw new OrchestrationError(
+      'invalid_argument',
+      'No worker runs in this workspace on its host, so there is no review grant to run on.'
+    )
+  }
   const staging = await mkdtemp(join(tmpdir(), 'orca-review-snapshot-'))
   let repo: PackedRepo
   try {
@@ -53,7 +72,8 @@ export async function startHostReview(
     snapshot,
     worktreeId: target.worktreeId,
     reviewers: input.reviewers,
-    trigger: input.trigger
+    trigger: input.trigger,
+    ...(input.onReport ? { onReport: input.onReport } : {})
   }).catch((error: unknown) =>
     console.warn('[review-bot] a requested review failed', target.worktreeId, error)
   )

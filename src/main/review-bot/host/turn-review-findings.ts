@@ -16,7 +16,8 @@ import {
 } from '../../../shared/review-bot/review-bot-report'
 import { AI_REVIEW_SEVERITIES } from '../../../shared/ai-review/ai-review-types'
 
-export type TurnFinding = { note: DiffComment; reported: ReportedFinding; stillThere: boolean }
+/** `send`: goes to the working agent (its lines still exist and it passed the host's noise policy). */
+export type TurnFinding = { note: DiffComment; reported: ReportedFinding; send: boolean }
 
 const SEVERITY_RANK = new Map<string, number>(AI_REVIEW_SEVERITIES.map((s, i) => [s, i]))
 
@@ -98,7 +99,7 @@ export async function readTurnFindings(
       const stillThere = linesStillThere(flagged, live)
       return {
         note,
-        stillThere,
+        send: stillThere,
         reported: {
           noteId: note.id,
           filePath: note.filePath,

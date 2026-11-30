@@ -114,7 +114,10 @@ async function callWorkspace(
 export const REVIEW_BOT_HANDLERS: Record<string, CommandHandler> = {
   'review-bot watch': (ctx) => callWorkspace(ctx, 'reviewBot.watch', reviewers(ctx)),
   'review-bot unwatch': (ctx) => callWorkspace(ctx, 'reviewBot.unwatch'),
-  'review-bot resume': (ctx) => callWorkspace(ctx, 'reviewBot.resume'),
+  'review-bot resume': (ctx) => {
+    const code = getOptionalStringFlag(ctx.flags, 'code')
+    return callWorkspace(ctx, 'reviewBot.resume', code ? { code } : {})
+  },
   'review-bot run': async (ctx) => {
     const started = await ctx.client.call<{ environmentId: string; commit: string; tree: string }>(
       'reviewBot.run',

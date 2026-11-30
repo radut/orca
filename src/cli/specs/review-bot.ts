@@ -34,9 +34,14 @@ export const REVIEW_BOT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['review-bot', 'resume'],
     summary: 'Answer the review bot: let reviews run again where it stopped and asked you',
-    usage: 'orca review-bot resume [--worktree <selector> | --dispatch <id>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, ...WORKSPACE_FLAGS],
-    notes: [WORKSPACE_NOTE, 'Clears the loop guard and the fix-round count for that workspace.'],
+    usage:
+      'orca review-bot resume [--worktree <selector> | --dispatch <id>] [--code <code>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, ...WORKSPACE_FLAGS, 'code'],
+    notes: [
+      WORKSPACE_NOTE,
+      'Clears the loop guard and the fix-round count for that workspace.',
+      'From the CLI it needs the one-time --code in the stop notice, so the worker that looped cannot resume itself.'
+    ],
     examples: ['orca review-bot resume --dispatch ctx_123']
   },
   {

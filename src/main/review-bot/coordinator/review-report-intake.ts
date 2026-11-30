@@ -23,13 +23,19 @@ export type IntakeReport = {
 }
 export type IntakeRefusal = { messageId: string; reason: string }
 
-type Row = { sequence: number; id: string; payload: string | null; senderDispatch: string | null }
+type Row = {
+  sequence: number
+  id: string
+  runId: string
+  payload: string | null
+  senderDispatch: string | null
+}
 
 /** Report mail of Runs this Orca coordinates, after the cursor; a paired host's own peer Runs are not ours. */
 function readAfter(db: OrchestrationDb, after: number): Row[] {
   return db.db
     .prepare(
-      `SELECT m.sequence, m.id, m.payload, p.dispatch_id AS sender_dispatch
+      `SELECT m.sequence, m.id, m.run_id, m.payload, p.dispatch_id AS sender_dispatch
          FROM messages m
          LEFT JOIN message_dispatch_provenance p ON p.message_id = m.id
         WHERE m.sequence > ? AND m.type = 'status' AND m.payload LIKE ?
@@ -38,11 +44,14 @@ function readAfter(db: OrchestrationDb, after: number): Row[] {
     )
     .all(after, `%"kind":"${REVIEW_FINDINGS_REPORT_KIND}"%`, BATCH)
     .flatMap((row) =>
-      typeof row.sequence === 'number' && typeof row.id === 'string'
+      typeof row.sequence === 'number' &&
+      typeof row.id === 'string' &&
+      typeof row.run_id === 'string'
         ? [
             {
               sequence: row.sequence,
               id: row.id,
+              runId: row.run_id,
               payload: typeof row.payload === 'string' ? row.payload : null,
               senderDispatch: typeof row.sender_dispatch === 'string' ? row.sender_dispatch : null
             }
@@ -71,10 +80,19 @@ function dispatchOwner(
     : null
 }
 
+/** Mail of a Run this Orca coordinates on a host comes home under that host's link. */
+function cameFrom(db: OrchestrationDb, runId: string, environmentId: string): boolean {
+  return (
+    db.db
+      .prepare('SELECT 1 AS hit FROM remote_run_links WHERE run_id = ? AND environment_id = ?')
+      .get(runId, environmentId) !== undefined
+  )
+}
+
 /** A report counts only from the worker it names, about the worktree that worker owns. */
 export function admitReport(
   db: OrchestrationDb,
-  row: Pick<Row, 'id' | 'payload' | 'senderDispatch'>
+  row: Pick<Row, 'id' | 'runId' | 'payload' | 'senderDispatch'>
 ): IntakeReport | IntakeRefusal {
   const report = parseReviewFindingsReport(row.payload)
   if (!report) {
@@ -87,8 +105,17 @@ export function admitReport(
   if (!owner) {
     return { messageId: row.id, reason: `no worker ${report.dispatchId} on this coordinator` }
   }
-  if (owner.worktreeId !== null && owner.worktreeId !== report.worktreeId) {
+  if (owner.worktreeId !== report.worktreeId) {
     return { messageId: row.id, reason: 'the report names a workspace its worker does not own' }
+  }
+  if (
+    owner.environmentId !== COORDINATOR_HOST_ID &&
+    !cameFrom(db, row.runId, owner.environmentId)
+  ) {
+    return {
+      messageId: row.id,
+      reason: 'the report did not come in from the host that owns the worker'
+    }
   }
   const known = getReviewWorkspace(db, report.worktreeId)
   if (known && known.environmentId !== owner.environmentId) {

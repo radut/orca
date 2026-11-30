@@ -20,6 +20,8 @@ export type ReportOutcome =
       askOwner: string | null
       /** Fingerprints the last fix round resolved. */
       fixed: number
+      /** When the loop guard tripped: the fingerprints that stayed. */
+      remaining: string[]
     }
 
 export function applyReviewReport(
@@ -59,6 +61,9 @@ export function applyReviewReport(
     return recorded(db, report.worktreeId, base, null, 0)
   }
   let fixed = 0
+  // Findings the last round asked to fix that are still there: the host does not send them again,
+  // so the next round carries them, and the guard can see them come back unchanged.
+  let carried: string[] = []
   if (before.openRound && report.state !== 'failed') {
     const verdict = judgeFixRound(before.openRound, {
       tree: report.tree,
@@ -72,12 +77,19 @@ export function applyReviewReport(
         report.worktreeId,
         { ...base, state: 'waiting_owner', waitingReason: reason, openRound: null },
         reason,
-        0
+        0,
+        verdict.remaining
       )
     }
     fixed = verdict.fixed.length
+    carried = verdict.remaining
   }
-  const sent = report.findings.filter((finding) => finding.sent).map((f) => f.fingerprint)
+  const sent = [
+    ...new Set([
+      ...carried,
+      ...report.findings.filter((finding) => finding.sent).map((f) => f.fingerprint)
+    ])
+  ]
   if (sent.length === 0) {
     return recorded(db, report.worktreeId, { ...base, state: 'idle', openRound: null }, null, fixed)
   }
@@ -112,13 +124,14 @@ function recorded(
   worktreeId: string,
   patch: Parameters<typeof updateReviewWorkspace>[2],
   askOwner: string | null,
-  fixed: number
+  fixed: number,
+  remaining: string[] = []
 ): ReportOutcome {
   const workspace = updateReviewWorkspace(db, worktreeId, patch)
   if (!workspace) {
     throw new Error(`The review ledger lost workspace ${worktreeId}.`)
   }
-  return { kind: 'recorded', workspace, askOwner, fixed }
+  return { kind: 'recorded', workspace, askOwner, fixed, remaining }
 }
 
 /** The owner answered: unattended reviews may run again, with a fresh round count. */

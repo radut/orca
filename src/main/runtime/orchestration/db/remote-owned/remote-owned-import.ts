@@ -206,7 +206,9 @@ function importWorkerMail(
     threadId: mail.message.threadId ?? undefined,
     replyTo: mail.message.replyTo ?? undefined,
     payload: mail.message.payload ?? undefined,
-    runId: link.run_id
+    runId: link.run_id,
+    // The server already took any look-alike report's mark from its agents' mail.
+    orcaAuthored: 'review-report'
   })
   if (mail.dispatchId && mail.taskId) {
     // After the insert, so its peer-Run queue trigger never carries a server's Dispatch onward.

@@ -28,8 +28,23 @@ export async function requestOwnerReview(
 ): Promise<HostReviewStart> {
   const request = { worktree: `id:${workspace.worktreeId}`, reviewers: [...reviewers], trigger }
   if (workspace.environmentId === COORDINATOR_HOST_ID) {
-    const { startHostReview } = await import('../host/manual-review')
-    return startHostReview(runtime, request)
+    const [{ startHostReview }, { actOnReport }] = await Promise.all([
+      import('../host/manual-review'),
+      import('./review-report-actions')
+    ])
+    return startHostReview(runtime, {
+      ...request,
+      allowHostLogins: true,
+      // Its own workspace: the report comes straight back (a worker's also comes by mail; dedupe keeps one).
+      onReport: (report) =>
+        void actOnReport(runtime, {
+          messageId: `local:${report.runId}`,
+          report,
+          environmentId: COORDINATOR_HOST_ID
+        }).catch((error: unknown) =>
+          console.warn('[review-bot] acting on a local review failed', report.worktreeId, error)
+        )
+    })
   }
   return HostReviewStartSchema.parse(
     await runtime.callOrchestrationWorkerServer(
@@ -100,8 +115,9 @@ function takeDoneReports(runtime: OrcaRuntimeService): string[] {
 
 export function installSecondaryReviewTriggers(
   runtime: OrcaRuntimeService,
-  paused: () => string | null
+  hooks: { paused: () => string | null; onDone: (workspace: ReviewWorkspace) => void }
 ): { stop: () => void; pollDone: () => void } {
+  const { paused } = hooks
   const stopPush = onRelayPush((push) => {
     if (push.dispatchId && watchedFor(runtime, push.dispatchId)) {
       reviewLater(runtime, push.dispatchId, 'push', { since: Date.now(), head: push.head }, paused)
@@ -111,7 +127,9 @@ export function installSecondaryReviewTriggers(
     stop: stopPush,
     pollDone: () => {
       for (const dispatchId of takeDoneReports(runtime)) {
-        if (watchedFor(runtime, dispatchId)) {
+        const workspace = watchedFor(runtime, dispatchId)
+        if (workspace) {
+          hooks.onDone(workspace)
           reviewLater(runtime, dispatchId, 'worker_done', { since: Date.now() }, paused)
         }
       }

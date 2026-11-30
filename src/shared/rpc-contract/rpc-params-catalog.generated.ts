@@ -895,6 +895,7 @@ import {
 import { ReferenceFind, ReferenceList } from './references/reference-params'
 import {
   ReviewBotHostRunParams,
+  ReviewBotResumeParams,
   ReviewBotRunParams,
   ReviewBotSettingsParams,
   ReviewBotStatusParams,
@@ -2281,7 +2282,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'review.status': AiReviewStatusParams,
   'review.subscribe': AiReviewStatusParams,
   'reviewBot.hostRun': ReviewBotHostRunParams,
-  'reviewBot.resume': ReviewBotWorkspaceParams,
+  'reviewBot.resume': ReviewBotResumeParams,
   'reviewBot.run': ReviewBotRunParams,
   'reviewBot.settings': ReviewBotSettingsParams,
   'reviewBot.status': ReviewBotStatusParams,
