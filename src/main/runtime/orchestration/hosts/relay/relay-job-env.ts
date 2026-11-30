@@ -26,13 +26,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+// The host's loopback forwarder: the only place a job's Authorization header may go.
+const FORWARDER_BASE = /^http:\/\/127\.0\.0\.1:\d{1,5}$/
+
 function hostToolConfig(
   answer: unknown
-): { gitConfig: [string, string][]; npmrcPath: string } | null {
+): { gitConfig: [string, string][]; npmrcPath: string; forwarderBase: string } | null {
   if (
     !isRecord(answer) ||
     !Array.isArray(answer.gitConfig) ||
-    typeof answer.npmrcPath !== 'string'
+    typeof answer.npmrcPath !== 'string' ||
+    typeof answer.forwarderBase !== 'string' ||
+    !FORWARDER_BASE.test(answer.forwarderBase)
   ) {
     return null
   }
