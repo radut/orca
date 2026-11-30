@@ -23089,7 +23089,12 @@
         "workersKeepRunning": "Çalışanlar çalışmaya devam eder",
         "clearFailedWorkers": "Başarısız çalışanları temizle",
         "mixedCount": "{{workers}} · {{commands}}",
-        "mixedCountSpoken": "{{workers}}, {{commands}}"
+        "mixedCountSpoken": "{{workers}}, {{commands}}",
+        "moveTo": "Şuraya taşı…",
+        "moveName": "{{name}} başka bir bilgisayara taşı",
+        "moveLoading": "Bilgisayarlar yükleniyor…",
+        "moveNoTargets": "Eşlenmiş başka bilgisayar yok",
+        "moveHere": "Bu bilgisayar"
       },
       "webhookSetup": {
         "heading": "Webhook kur",

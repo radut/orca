@@ -22,6 +22,7 @@ import {
 } from './worker-placement-topology'
 import { createWorkerWorktree, type WorkerWorktreeCreationTarget } from './worker-worktree-creation'
 import type { ReopenedWorker, WorkerFollowUp } from '../../follow-up/worker-follow-up-placement'
+import { archivedResumeSpec, reopenArchivedWorker } from '../worker-start-archive-resume'
 import {
   structuredWorkerLaunchReceipt,
   type OrchestrationWorkerLaunchReceipt
@@ -106,7 +107,12 @@ export async function placeWorkerAgent(
       setupReceipt: EXISTING_WORKTREE_SETUP
     }
   }
-  const reopened = existing && (await args.followUp?.reopen?.(args.dispatchId))
+  const reopened =
+    existing &&
+    (args.params.archivedResume
+      ? await reopenArchivedWorker(args.runtime, args.db, { ...args, worktreeId: existing.id })
+      : await args.followUp?.reopen?.(args.dispatchId))
+  const archivedSpec = archivedResumeSpec(args.params.archivedResume, Boolean(reopened))
   if (existing && reopened) {
     args.effects.push({
       kind: 'terminal',
@@ -122,14 +128,14 @@ export async function placeWorkerAgent(
       terminalHandle: reopened.handle,
       structuredSession: null,
       setupReceipt: EXISTING_WORKTREE_SETUP,
-      reopened
+      reopened,
+      ...(archivedSpec ? { extraSpec: archivedSpec } : {})
     }
   }
   const launched = await launchWorkerAgent(args, existing)
   // A reopen refused before spawning anything: the fresh agent gets the earlier work instead.
-  return reopened === null && args.followUp?.earlierWork
-    ? { ...launched, extraSpec: args.followUp.earlierWork }
-    : launched
+  const extraSpec = archivedSpec ?? (reopened === null ? args.followUp?.earlierWork : undefined)
+  return extraSpec ? { ...launched, extraSpec } : launched
 }
 
 async function launchWorkerAgent(

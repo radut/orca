@@ -22956,7 +22956,12 @@
         "workersKeepRunning": "Les workers continuent de tourner",
         "clearFailedWorkers": "Effacer les workers en échec",
         "mixedCount": "{{workers}} · {{commands}}",
-        "mixedCountSpoken": "{{workers}}, {{commands}}"
+        "mixedCountSpoken": "{{workers}}, {{commands}}",
+        "moveTo": "Déplacer vers…",
+        "moveName": "Déplacer {{name}} vers un autre ordinateur",
+        "moveLoading": "Chargement des ordinateurs…",
+        "moveNoTargets": "Aucun autre ordinateur n’est associé",
+        "moveHere": "Cet ordinateur"
       },
       "webhookSetup": {
         "heading": "Configurer un webhook",

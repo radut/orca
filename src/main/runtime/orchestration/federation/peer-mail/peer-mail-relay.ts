@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { pullRemoteTurnAfterMail } from '../../../rpc/methods/orchestration/worker/move/remote-turn-pull'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   PeerMailItem,
@@ -293,11 +294,13 @@ export class PeerMailRelay {
   ): Promise<{ to: string; type: MessageRow['type'] } | undefined> {
     if (getRemoteRunLink(db, item.conversationId)) {
       const server = await this.runtime.resolveOrchestrationWorkerServer(environmentId)
-      return importRemoteOwnedItem(db, remoteServerPin(server), item, {
+      const imported = importRemoteOwnedItem(db, remoteServerPin(server), item, {
         name: server.name,
         notify: (handle, type) => this.runtime.notifyMessageArrived(handle, type),
         deletedChat: deletedCoordinatorChat
       })
+      pullRemoteTurnAfterMail(this.runtime, item.conversationId, item.payload)
+      return imported
     }
     const stored = this.importReply(db, environmentId, item)
     return stored ? { to: stored.to_handle, type: stored.type } : undefined

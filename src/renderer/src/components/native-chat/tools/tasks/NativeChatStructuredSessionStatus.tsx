@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { WorkerDockMoveContext } from './dock/worker-dock-move'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { useNativeChatPinnedWorkerApprovals } from '../../worker-approvals/native-chat-worker-approval-feed'
 import { useWorkerDockFeed } from './dock/worker-dock-feed'
@@ -215,55 +216,57 @@ export function NativeChatStructuredSessionStatus(props: {
   }
   return (
     <WorkerDockFeedLossesContext.Provider value={feed.readLosses}>
-      <NativeChatBackgroundTasksStatus
-        isVisible={props.isVisible}
-        sessionId={props.sessionId}
-        workerRows={controlledWorkerRows}
-        workerIdentities={controlledWorkerIdentities}
-        onOpenWorker={workerOpen}
-        onWorkerAction={owner.action}
-        onClearAll={owner.clearAll}
-        loadWindow={feed.loadWindow}
-        incomplete={backgroundTasks.incomplete}
-        unavailable={!feed.available}
-        tasks={backgroundTasks.tasks}
-        settledTasks={backgroundTasks.settledTasks}
-        {...(backgroundTasks.children
-          ? { childViews: backgroundTasks.children, childRowContext }
-          : {})}
-        indicatorActive={backgroundTasks.isMonitoring}
-        supportsTaskStop={backgroundTasks.supportsStop}
-        offersStopAll={backgroundTasks.offersStopAll}
-        stoppingTaskIds={new Set([...stop.stoppingTaskIds, ...owner.pending])}
-        stoppingAll={stop.stoppingAll}
-        expanded={expandedHere}
-        onExpandedChange={(value) => {
-          setExpanded({ sessionId: props.sessionId, expanded: value })
-        }}
-        onStop={stop.onStop}
-        currentAgentId={props.currentAgentId ?? null}
-        onShowAgent={(providerId) => openNativeChatSubagent(props.paneKey, providerId)}
-        onShowProviderDetails={(row, opener) => setProviderDetails({ row, opener })}
-      />
-      {providerDetails ? (
-        <Suspense fallback={null}>
-          <WorkerDockProviderDetailsDialog
-            row={providerDetails.row}
-            opener={providerDetails.opener}
-            sessionId={props.sessionId}
-            target={target}
-            onClose={() => setProviderDetails(null)}
-          />
-        </Suspense>
-      ) : null}
-      {failure ? (
-        <WorkerDockFailureStrip
-          key={`${failure.message}\0${failure.retry ? 'retry' : 'final'}`}
-          failure={failure}
-          onDismiss={owner.dismissFailure}
-          focusHandoff={failureFocus}
+      <WorkerDockMoveContext.Provider value={owner.move}>
+        <NativeChatBackgroundTasksStatus
+          isVisible={props.isVisible}
+          sessionId={props.sessionId}
+          workerRows={controlledWorkerRows}
+          workerIdentities={controlledWorkerIdentities}
+          onOpenWorker={workerOpen}
+          onWorkerAction={owner.action}
+          onClearAll={owner.clearAll}
+          loadWindow={feed.loadWindow}
+          incomplete={backgroundTasks.incomplete}
+          unavailable={!feed.available}
+          tasks={backgroundTasks.tasks}
+          settledTasks={backgroundTasks.settledTasks}
+          {...(backgroundTasks.children
+            ? { childViews: backgroundTasks.children, childRowContext }
+            : {})}
+          indicatorActive={backgroundTasks.isMonitoring}
+          supportsTaskStop={backgroundTasks.supportsStop}
+          offersStopAll={backgroundTasks.offersStopAll}
+          stoppingTaskIds={new Set([...stop.stoppingTaskIds, ...owner.pending])}
+          stoppingAll={stop.stoppingAll}
+          expanded={expandedHere}
+          onExpandedChange={(value) => {
+            setExpanded({ sessionId: props.sessionId, expanded: value })
+          }}
+          onStop={stop.onStop}
+          currentAgentId={props.currentAgentId ?? null}
+          onShowAgent={(providerId) => openNativeChatSubagent(props.paneKey, providerId)}
+          onShowProviderDetails={(row, opener) => setProviderDetails({ row, opener })}
         />
-      ) : null}
+        {providerDetails ? (
+          <Suspense fallback={null}>
+            <WorkerDockProviderDetailsDialog
+              row={providerDetails.row}
+              opener={providerDetails.opener}
+              sessionId={props.sessionId}
+              target={target}
+              onClose={() => setProviderDetails(null)}
+            />
+          </Suspense>
+        ) : null}
+        {failure ? (
+          <WorkerDockFailureStrip
+            key={`${failure.message}\0${failure.retry ? 'retry' : 'final'}`}
+            failure={failure}
+            onDismiss={owner.dismissFailure}
+            focusHandoff={failureFocus}
+          />
+        ) : null}
+      </WorkerDockMoveContext.Provider>
     </WorkerDockFeedLossesContext.Provider>
   )
 }

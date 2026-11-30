@@ -32,6 +32,7 @@ import type { WorkerStartInput } from './start/worker-start-input'
 import { withTerminalUsage } from './start/worker-start-terminal-usage'
 import { snapshotCoordinatorChatPermission } from './start/worker-chat-permission'
 import { prepareWorkerQuestionLink } from './start/worker-question-link'
+import { withArchiveResume } from './start/worker-start-archive-resume'
 
 type WorkerStartContext = Pick<
   RpcContext,
@@ -112,10 +113,10 @@ export async function startWorker(
     return withLink(withRun(withKeepOpenDefault(runtime, params.worktree, placed)))
   }
   const receipt = await startLocalWorker({
-    params: {
+    params: await withArchiveResume(runtime, {
       ...linkedParams,
       timeoutMs: resolveWorkerStartReadinessTimeoutMs(params.timeoutMs)
-    },
+    }),
     runtime,
     db,
     bindRun: () => bindRun().run,

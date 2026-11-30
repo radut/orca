@@ -21620,7 +21620,12 @@
         "workersKeepRunning": "工作者会继续运行",
         "clearFailedWorkers": "清除失败的工作者",
         "mixedCount": "{{workers}} · {{commands}}",
-        "mixedCountSpoken": "{{workers}}，{{commands}}"
+        "mixedCountSpoken": "{{workers}}，{{commands}}",
+        "moveTo": "移动到…",
+        "moveName": "将 {{name}} 移动到另一台电脑",
+        "moveLoading": "正在加载电脑…",
+        "moveNoTargets": "没有其他已配对的电脑",
+        "moveHere": "这台电脑"
       },
       "webhookSetup": {
         "heading": "设置 Webhook",
