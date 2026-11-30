@@ -30,25 +30,16 @@ describe('withAttachedRoleArgs', () => {
     ])
   })
 
-  it("adds Claude's role deny rules to its own inline settings", () => {
-    const args = withAttachedRoleArgs(
-      `--model opus --settings '{"permissions":{"deny":["WebFetch"]},"env":{"A":"1"}}'`,
-      'claude',
-      'reviewer',
-      'posix'
+  it("adds Claude's role rules beside its own settings, which stay as they are", () => {
+    const own = '{"permissions":{"deny":["WebFetch"]}}'
+    const t = tokens(
+      withAttachedRoleArgs(`--model opus --settings '${own}'`, 'claude', 'reviewer', 'posix')
     )
-    const t = tokens(args)
-    expect(t.filter((token) => token === '--settings')).toHaveLength(1)
-    const settings = JSON.parse(t[t.indexOf('--settings') + 1])
-    expect(settings.env).toEqual({ A: '1' })
-    expect(settings.permissions.deny).toEqual(
-      expect.arrayContaining([
-        'WebFetch',
-        'Edit',
-        'Write',
-        'Bash(git commit:*)',
-        'Bash(git push:*)'
-      ])
-    )
+    expect(t.slice(0, 4)).toEqual(['--model', 'opus', '--settings', own])
+    const rules = t[4]
+    expect(rules.startsWith('--disallowedTools=')).toBe(true)
+    expect(rules).toContain('Edit')
+    expect(rules).toContain('Bash(git commit:*)')
+    expect(rules).toContain('Bash(git push:*)')
   })
 })

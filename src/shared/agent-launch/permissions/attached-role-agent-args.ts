@@ -103,47 +103,10 @@ export function withoutCodexPolicy(tokens: readonly string[]): string[] {
   return kept
 }
 
-/** Claude's own --settings taken out of the arguments: its inline JSON (merged into the role's),
- *  or null when it named a file (replaced for this launch). */
-function withoutClaudeSettings(tokens: readonly string[]): { tokens: string[]; inline: unknown } {
-  const kept: string[] = []
-  let inline: unknown = null
-  for (let i = 0; i < tokens.length; i++) {
-    const name = tokens[i].split('=')[0]
-    if (name !== '--settings') {
-      kept.push(tokens[i])
-      continue
-    }
-    const { value, width } = optionValue(tokens, i)
-    i += width - 1
-    try {
-      inline = JSON.parse(value)
-    } catch {
-      inline = null
-    }
-  }
-  return { tokens: kept, inline }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-/** The role's deny rules added to the agent's own inline settings. */
-function claudeRoleSettings(role: AttachedLaunchRole, own: unknown): string {
-  const base = isRecord(own) ? own : {}
-  const permissions = isRecord(base.permissions) ? base.permissions : {}
-  const deny = Array.isArray(permissions.deny) ? permissions.deny : []
-  return JSON.stringify({
-    ...base,
-    permissions: { ...permissions, deny: [...deny, ...claudeRoleDenyRules(role)] }
-  })
-}
-
 /**
  * The launch arguments an attached agent runs with, from its resolved ones (arch §10): Claude gets
- * per-launch settings whose deny rules refuse git writes (and, for a reviewer, file edits), merged
- * into its own inline --settings (a settings file it named is replaced for this launch); a Codex
+ * --disallowedTools rules refusing git writes (and, for a reviewer, file edits), beside its own
+ * settings and their rules, which stay untouched; a Codex
  * reviewer runs in Codex's OS sandbox read-only, never asking, with every flag, option, profile
  * and config override that set its sandbox or approvals removed. A
  * Codex tester keeps its arguments (a workspace-write sandbox would not protect tracked files).
@@ -161,8 +124,10 @@ export function withAttachedRoleArgs(
   }
   const quote = (token: string) => quoteStartupArg(token, shell)
   if (agent === 'claude' || agent === 'claude-agent-teams') {
-    const own = withoutClaudeSettings(tokenized.tokens)
-    return [...own.tokens, '--settings', claudeRoleSettings(role, own.inline)].map(quote).join(' ')
+    // A flag of its own, so the agent's own --settings (and their deny rules) stay as they are;
+    // one `=` token, so the list never swallows what follows on the line.
+    const rules = `--disallowedTools=${claudeRoleDenyRules(role).join(',')}`
+    return [...tokenized.tokens, rules].map(quote).join(' ')
   }
   if (agent === 'codex' && role === 'reviewer') {
     const tokens = withoutCodexPolicy(tokenized.tokens)
