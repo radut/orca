@@ -1,0 +1,97 @@
+import { getAppEnvironment } from '../../../../../../../../shared/app-lifecycle/app-environment'
+import type { AgentLaunchModeReceipt } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
+import { isWorkerAccountAgent } from '../../../../../../../../shared/orchestration/worker-accounts/worker-account-grant'
+import type { WorkerStartInput } from '../worker-start-input'
+import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
+import { workerAccountCandidates } from '../../../../../../orchestration/worker-accounts/worker-account-candidates'
+import { workerAccountGrantLaunchEnv } from '../../../../../../orchestration/worker-accounts/worker-account-grant-store'
+import { localWorkerAccountPinEnv } from '../../../../../../orchestration/worker-accounts/worker-account-local-pin'
+import { pickWorkerAccount } from '../../../../../../orchestration/worker-accounts/worker-account-pick'
+
+type AccountStart = Pick<WorkerStartInput, 'account' | 'accountGrant' | 'agent' | 'terminal'>
+
+/**
+ * The account env for this start's launch, or undefined to keep this host's own selection.
+ * A coordinator's grant names the login it put here first; `--account` names one saved here.
+ */
+export async function resolveWorkerAccountLaunchEnv(
+  runtime: Pick<OrcaRuntimeService, 'getAccountsSnapshot' | 'requireStore'>,
+  params: AccountStart,
+  agent: string | undefined
+): Promise<Record<string, string> | undefined> {
+  if (!params.account && !params.accountGrant) {
+    return undefined
+  }
+  if (params.terminal) {
+    throw refusal('--account starts a new agent, so it cannot reuse --terminal.')
+  }
+  if (!isWorkerAccountAgent(agent)) {
+    throw refusal('--account applies to Claude and Codex workers only.')
+  }
+  if (params.accountGrant) {
+    if (params.accountGrant.agent !== agent) {
+      throw refusal(`The account this worker was given is for ${params.accountGrant.agent}.`)
+    }
+    return workerAccountGrantLaunchEnv(getAppEnvironment().getPath('userData'), params.accountGrant)
+  }
+  const snapshot = await runtime.getAccountsSnapshot()
+  const pick = pickWorkerAccount(
+    params.account,
+    workerAccountCandidates(snapshot, agent, () => false)
+  )
+  if (pick.kind === 'refused') {
+    throw refusal(pick.reason)
+  }
+  return pick.kind === 'host-default'
+    ? undefined
+    : localWorkerAccountPinEnv(agent, pick.accountId, runtime.requireStore().getSettings())
+}
+
+/** A chat worker keeps its host's account; one given its own account runs in a terminal for now. */
+export function workerModeForAccount(
+  mode: AgentLaunchModeReceipt,
+  params: Pick<WorkerStartInput, 'account' | 'accountGrant'>
+): AgentLaunchModeReceipt {
+  if ((!params.account && !params.accountGrant) || mode.mode !== 'structured') {
+    return mode
+  }
+  return {
+    mode: 'terminal',
+    preferred: mode.preferred,
+    reason: 'launch_account_pinned',
+    detail:
+      'This worker runs on an account the coordinator gave it, which only a terminal agent takes yet; started a terminal worker.'
+  }
+}
+
+/** A login grant comes only from the paired Orca coordinating the Run. */
+export function refuseAccountGrantFromNonPeer(
+  params: Pick<WorkerStartInput, 'accountGrant'>,
+  caller: { kind: string } | undefined
+): void {
+  if (params.accountGrant !== undefined && caller?.kind !== 'peer') {
+    throw new OrchestrationError(
+      'invalid_argument',
+      'Only the paired Orca coordinating a Run hands its workers a login. No effects were applied.',
+      { effectsApplied: false }
+    )
+  }
+}
+
+/** A server that does not run its workers as its own takes no login from this Orca. */
+export function refuseAccountOnOlderServer(params: Pick<WorkerStartInput, 'account' | 'on'>): void {
+  if (params.account) {
+    throw new OrchestrationError(
+      'capability_unsupported',
+      `--account needs a newer Orca on ${params.on}. No effects were applied.`,
+      { effectsApplied: false }
+    )
+  }
+}
+
+function refusal(message: string): OrchestrationError {
+  return new OrchestrationError('invalid_argument', `${message} No effects were applied.`, {
+    effectsApplied: false
+  })
+}

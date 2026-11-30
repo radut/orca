@@ -27,6 +27,11 @@ import { resolveDispatchCreator } from '../runs/dispatch-creator'
 import { checkedWorkerOrigin } from '../../bots-items-worker-origin'
 import { decideStartMode, noteTerminalFallbackOnItem } from './start/worker-chat-lineage'
 import { withKeepOpenDefault } from './start/worker-keep-open-default'
+import {
+  refuseAccountGrantFromNonPeer,
+  refuseAccountOnOlderServer,
+  workerModeForAccount
+} from './start/launch/worker-account-launch'
 import { withRetryWorkerLaunchDefaults } from './start/worker-retry-launch-defaults'
 import type { WorkerStartInput } from './start/worker-start-input'
 import { withTerminalUsage } from './start/worker-start-terminal-usage'
@@ -94,8 +99,11 @@ export async function startWorker(
     prepared
   const db = runtime.getOrchestrationDb()
   const { linkedParams, withLink } = prepareWorkerQuestionLink(db, params, coordinator)
-  const { mode, chatLineage } = decideStartMode(runtime, db, params, orchestrationCaller, followUp)
+  const decided = decideStartMode(runtime, db, params, orchestrationCaller, followUp)
+  const { chatLineage } = decided
+  const mode = workerModeForAccount(decided.mode, params)
   if (params.on) {
+    refuseAccountOnOlderServer(params)
     // Remote workers are terminal-only; carry the mode receipt to explain structured-preference fallback.
     const receipt = await startFederatedWorker({
       params: linkedParams,
@@ -171,6 +179,7 @@ export async function prepareWorkerStart(
       { effectsApplied: false }
     )
   }
+  refuseAccountGrantFromNonPeer(params, orchestrationCaller)
   const placement = params.worktree ?? 'current'
   if (
     params.crossStoreParent &&

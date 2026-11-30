@@ -1,0 +1,55 @@
+import { defineMethod } from '../../core'
+import {
+  WorkerLoginClearParams,
+  WorkerLoginListParams,
+  WorkerLoginSetParams
+} from '../../../../../shared/rpc-contract/accounts/worker-login-params'
+import {
+  clearClaudeWorkerToken,
+  hasClaudeWorkerToken,
+  saveClaudeWorkerToken
+} from '../../../../claude-accounts/worker-tokens/claude-worker-token-store'
+
+/** Logins this coordinator hands to workers on paired servers; the values never leave this host
+ *  through these methods, only whether each account has one. */
+export const WORKER_LOGIN_METHODS = [
+  defineMethod({
+    name: 'accounts.workerLoginSet',
+    permission: 'accounts-admin',
+    params: WorkerLoginSetParams,
+    handler: async (params, { runtime, clientKind }) => {
+      if (clientKind === 'mobile') {
+        throw new Error('Save a worker login on the computer that coordinates the workers.')
+      }
+      const saved = (await runtime.getAccountsSnapshot()).claude.accounts
+      if (!saved.some((account) => account.id === params.accountId)) {
+        throw new Error(`No saved Claude account ${params.accountId} on this computer.`)
+      }
+      await saveClaudeWorkerToken(params.accountId, params.token)
+      return { agent: params.agent, accountId: params.accountId, hasWorkerLogin: true }
+    }
+  }),
+  defineMethod({
+    name: 'accounts.workerLoginClear',
+    permission: 'accounts-admin',
+    params: WorkerLoginClearParams,
+    handler: async (params) => {
+      await clearClaudeWorkerToken(params.accountId)
+      return { agent: params.agent, accountId: params.accountId, hasWorkerLogin: false }
+    }
+  }),
+  defineMethod({
+    name: 'accounts.workerLoginList',
+    permission: 'accounts-admin',
+    params: WorkerLoginListParams,
+    handler: async (_params, { runtime }) => ({
+      claude: await Promise.all(
+        (await runtime.getAccountsSnapshot()).claude.accounts.map(async (account) => ({
+          accountId: account.id,
+          email: account.email,
+          hasWorkerLogin: await hasClaudeWorkerToken(account.id)
+        }))
+      )
+    })
+  })
+]

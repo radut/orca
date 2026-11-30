@@ -39,6 +39,7 @@ import {
 import { openRemoteRunLink } from '../../db/remote-owned/remote-run-links'
 import { attemptHereRetriedOnServer, withQuestionLeftHere } from './remote-owned-local-retry'
 import { callRemoteOwnedServer } from './remote-owned-calls'
+import { grantRemoteOwnedWorkerAccount } from '../../worker-accounts/worker-account-grant-send'
 import { resolveCrossMachineChildParent } from '../cross-machine-child-parent'
 import { remoteForwardKey } from './remote-forward-caller'
 import { resolveDispatchCreator } from '../../../rpc/methods/orchestration/runs/dispatch-creator'
@@ -65,7 +66,7 @@ export async function serverOwnsPlacedWorkers(
   return serverSupports(runtime, server, ORCHESTRATION_REMOTE_OWNED_WORKERS_RUNTIME_CAPABILITY)
 }
 
-async function serverSupports(
+export async function serverSupports(
   runtime: OrcaRuntimeService,
   server: OrchestrationWorkerServer,
   capability: string
@@ -177,6 +178,7 @@ export async function startRemoteOwnedWorker(
   const link = openRemoteRunLink(db, run.id, server, (handle, type) =>
     runtime.notifyMessageArrived(handle, type)
   )
+  const accountFields = await grantRemoteOwnedWorkerAccount(runtime, server, link, launch.params)
   const { task, nothingSent, sendAttempt } = reserveRemotePlacement(db, {
     link,
     taskId,
@@ -218,6 +220,8 @@ export async function startRemoteOwnedWorker(
       ? { retryOf: params.retryOf, task: task.id }
       : { spec: task.spec, ...(task.task_title ? { taskTitle: task.task_title } : {}) }),
     adoptTaskId: task.id,
+    // Last over the options: the server gets the grant, never this Orca's --account choice.
+    ...accountFields,
     ...(crossStoreParent ? { crossStoreParent } : {}),
     ...lineage
   }

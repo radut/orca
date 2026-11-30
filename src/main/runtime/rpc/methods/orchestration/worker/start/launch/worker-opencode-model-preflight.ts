@@ -1,3 +1,4 @@
+import { resolveWorkerAccountLaunchEnv } from './worker-account-launch'
 import {
   prepareFederationConfiguredWorkerStart,
   resolveWorkerConfiguredAgentParams
@@ -68,7 +69,10 @@ export async function resolveLocalWorkerStartLaunch(args: {
     openCodeModelLaunchSupported
   })
   const warning = probeDropWarning ?? prepared.launch.warning
-  return { ...prepared, ...(warning ? { warning } : {}) }
+  // Before the Dispatch exists, so a refused account leaves no effects.
+  const accountEnv = await resolveWorkerAccountLaunchEnv(runtime, args.params, prepared.agent)
+  const launch = accountEnv ? { ...prepared.launch, accountEnv } : prepared.launch
+  return { ...prepared, launch, ...(warning ? { warning } : {}) }
 }
 
 export async function prepareFederationWorkerLaunchOnHost(

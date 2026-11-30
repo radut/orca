@@ -68,6 +68,8 @@ type WorkerAgentPlacementArgs = {
   launch: {
     preferences: AgentLaunchPreferences | undefined
     receipt: OrchestrationWorkerLaunchReceipt
+    /** This worker's own account env; never part of a receipt, since it can hold a token. */
+    accountEnv?: Record<string, string>
   }
   effects: WorkerEffect[]
   /** Attributes a throw to the step that was running, the way the caller's own stages do. */
@@ -187,6 +189,7 @@ async function launchWorkerAgent(
             promisedAgentChat,
             onWorkspaceCreated,
             ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
+            ...(args.launch.accountEnv ? { accountEnv: args.launch.accountEnv } : {}),
             effects: args.effects
           })
           return {
@@ -282,6 +285,7 @@ function workerSurfaceFactory(
         worktreeId,
         agent,
         ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
+        ...(args.launch.accountEnv ? { accountEnv: args.launch.accountEnv } : {}),
         taskId: args.taskId,
         effects: args.effects
       })
