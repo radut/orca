@@ -24,10 +24,10 @@ export const ORCHESTRATION_HOST_REGISTRY_METHODS = [
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     params: HostSetParams,
-    handler: async (params, { runtime, orchestrationCaller }) => {
+    handler: async (params, ctx) => {
       const { updateHostSettings } =
         await import('../../../orchestration/hosts/host-settings-update')
-      return updateHostSettings(runtime, params, { orchestrationCaller })
+      return updateHostSettings(ctx.runtime, params, ctx)
     }
   })
 ]

@@ -45,20 +45,52 @@ async function recipeOf(pool: PoolRecipeRef) {
   return recipe
 }
 
-function fingerprintOf(pool: Pick<HostPool, 'name' | 'repoPath' | 'recipeId'>): string {
-  return createHash('sha256')
-    .update(JSON.stringify(recipeOf(pool)))
+// A script a recipe step names by relative path; its content is part of what the owner accepted.
+const SCRIPT_TOKEN = /^[\w./-]+\.(?:sh|bash|py|js|mjs|cjs|ts)$/
+
+/** The files under the checkout that the recipe's commands name, read now (missing ones skipped). */
+async function referencedScripts(repoPath: string, recipe: unknown): Promise<string[]> {
+  const tokens = new Set(
+    JSON.stringify(recipe)
+      .split(/[\s"'`;|&()]+/)
+      .filter((token) => SCRIPT_TOKEN.test(token) && !token.split('/').includes('..'))
+  )
+  const files = await Promise.all(
+    [...tokens].sort().map(async (token) => {
+      const text = await readFile(join(repoPath, token.replace(/^\.\//, '')), 'utf8').catch(
+        () => null
+      )
+      return text === null ? [] : [`${token}\n${text}`]
+    })
+  )
+  return files.flat()
+}
+
+type PinnedRecipe = { recipe: Awaited<ReturnType<typeof recipeOf>>; fingerprint: string }
+
+/**
+ * The recipe read once, with a digest of what would run: the pool's repo and recipe ID, the recipe
+ * as orca.yaml declares it, and the scripts its commands name in the checkout. The same object that
+ * was hashed is what runs, so nothing can change between the check and the run.
+ */
+async function pinRecipe(pool: PoolRecipeRef): Promise<PinnedRecipe> {
+  const recipe = await recipeOf(pool)
+  const scripts = await referencedScripts(pool.repoPath, recipe)
+  const fingerprint = createHash('sha256')
+    .update(JSON.stringify([pool.repoPath, pool.recipeId, recipe, scripts]))
     .digest('hex')
+  return { recipe, fingerprint }
 }
 
 /** Runs only the recipe the owner declared the pool with; an edited one needs pool-set again. */
 async function driverFor(pool: HostPool): Promise<ShellRecipeDriver> {
-  if ((await fingerprintOf(pool)) !== pool.recipeFingerprint) {
+  const pinned = await pinRecipe(pool)
+  if (!pool.recipeFingerprint || pinned.fingerprint !== pool.recipeFingerprint) {
     throw new Error(
-      `Pool ${pool.name}: its recipe changed since the pool was declared; run pool-set again to accept it.`
+      `Pool ${pool.name}: its recipe or the scripts it runs changed since the pool was declared (or it was never pinned); run pool-set again to accept them.`
     )
   }
-  return new ShellRecipeDriver(await recipeOf(pool), pool.repoPath)
+  return new ShellRecipeDriver(pinned.recipe, pool.repoPath)
 }
 
 function contextFor(pool: HostPool, instanceId: string): EphemeralVmRecipeContext {
@@ -186,7 +218,7 @@ export function createHostPoolRecipes(
         await removeEnvironment(registryRoot(), environmentId)
       }
     },
-    recipeFingerprint: fingerprintOf,
+    recipeFingerprint: async (pool) => (await pinRecipe(pool)).fingerprint,
     isCapacityError: (error) => error instanceof PoolCapacityError
   }
 }

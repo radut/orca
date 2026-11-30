@@ -32,7 +32,7 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
     repeatableFlags: ['label'],
     notes: [
       'Only the fields given change. A new host starts as class=server, accepts=light,heavy, trust=none; this Orca (`local`) as class=coordinator, accepts=light.',
-      'Raising trust is refused from an agent session: run it yourself. A host that later reports another installation drops to trust=none.',
+      'Raising trust is done by a person in the Orca app or on a paired phone; the CLI and agents can only lower it. A host that later reports another installation drops to trust=none.',
       '`worker-start --on` takes a host name, `local`, `any`, or key=value terms joined by commas: pool=<p>, os=<linux|darwin|win32>, class=<c>, label=<k>=<v>.'
     ],
     examples: [

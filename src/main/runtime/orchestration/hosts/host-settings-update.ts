@@ -1,6 +1,7 @@
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RpcContext } from '../../rpc/core'
 import { OrchestrationError } from '../orchestration-error'
+import { isPersonCaller } from '../../rpc/methods/orchestration/access/worker-approval-access'
 import { hostSettings, writeHostSettings } from '../db/hosts/host-registry-store'
 import {
   COORDINATOR_HOST_ID,
@@ -35,7 +36,7 @@ async function resolveHost(
 export async function updateHostSettings(
   runtime: OrcaRuntimeService,
   params: SetParams,
-  ctx: Pick<RpcContext, 'orchestrationCaller'>
+  ctx: Pick<RpcContext, 'caller' | 'orchestrationCaller' | 'clientKind' | 'clientCapabilities'>
 ): Promise<{ environmentId: string; settings: HostSettings }> {
   if (ctx.orchestrationCaller?.kind === 'peer') {
     throw new OrchestrationError('forbidden', 'A paired Orca cannot change this Orca’s hosts.')
@@ -43,10 +44,10 @@ export async function updateHostSettings(
   const { environmentId, peerFingerprint } = await resolveHost(runtime, params.host)
   const db = runtime.getOrchestrationDb()
   const current = hostSettings(db, environmentId, peerFingerprint)
-  if (params.trust && rank(params.trust) > rank(current.trust) && ctx.orchestrationCaller) {
+  if (params.trust && rank(params.trust) > rank(current.trust) && !isPersonCaller(ctx)) {
     throw new OrchestrationError(
       'forbidden',
-      `Raising ${params.host}’s trust to ${params.trust} must be done by you outside an agent session. No effects were applied.`,
+      `Raising ${params.host}’s trust to ${params.trust} is done by a person in the Orca app or on a paired phone, not from the CLI or an agent. No effects were applied.`,
       { effectsApplied: false }
     )
   }

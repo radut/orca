@@ -26,6 +26,8 @@ export type HostListOptions = {
   refresh: FactsRefresh
   /** Ask each askable host which agent logins it has (for agent placement). */
   logins?: boolean
+  /** Ask only this host; the others keep their stored facts. */
+  only?: string
 }
 
 function coordinatorFacts(): HostFacts {
@@ -101,6 +103,9 @@ export async function listRegisteredHosts(
   const asked = new Map<string, Asked>()
   await Promise.all(
     servers.map(async (server) => {
+      if (options.only !== undefined && server.environmentId !== options.only) {
+        return
+      }
       const lease = leases.get(server.environmentId) ?? null
       const member = memberStates.get(server.environmentId)
       if (member !== undefined && member !== 'ready') {

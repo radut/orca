@@ -112,12 +112,19 @@ async function grownHostFits(
   accepts: ((environmentId: string) => Promise<boolean>) | undefined
 ): Promise<string | null> {
   const needsLogins = !!request.agent && LOGIN_REPORTING_AGENTS.includes(request.agent)
-  const hosts = await listRegisteredHosts(runtime, { refresh: 'always', logins: needsLogins })
+  const hosts = await listRegisteredHosts(runtime, {
+    refresh: 'always',
+    logins: needsLogins,
+    only: environmentId
+  })
   const host = hosts.find((h) => h.environmentId === environmentId)
   if (!host) {
     return 'it is not paired here'
   }
-  const verdict = placeOnHosts([{ ...host, leaseState: host.leaseState ?? 'live' }], request)
+  // It answered just now; a lease not yet back from the pool's own "away" is not a refusal.
+  const leaseState =
+    host.leaseState === null || host.leaseState === 'away' ? 'live' : host.leaseState
+  const verdict = placeOnHosts([{ ...host, leaseState }], request)
   if (!verdict.ok) {
     return verdict.reason
   }

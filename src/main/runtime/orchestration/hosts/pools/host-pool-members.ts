@@ -172,7 +172,11 @@ export async function destroyMember(
   member: StoredPoolMember
 ): Promise<void> {
   const db = runtime.getOrchestrationDb()
-  moveMember(db, member.instanceId, [member.state], 'destroying')
+  if (!moveMember(db, member.instanceId, [member.state], 'destroying')) {
+    throw new Error(
+      `Pool ${pool.name}: member ${member.instanceId} changed state while it was being removed; try again.`
+    )
+  }
   try {
     await recipes().destroy(pool, member.instanceId, member.environmentId, member.recipeResult)
     deletePoolMember(db, member.instanceId)

@@ -17,6 +17,7 @@ import type {
   PoolSetParams
 } from '../../../../../shared/rpc-contract/orchestration/orchestration-host-pool-params'
 import { destroyMember } from './host-pool-members'
+import { isPersonCaller } from '../../../rpc/methods/orchestration/access/worker-approval-access'
 import { hostPoolRecipes } from './host-pool-recipe-port'
 import { serializedPlacement } from '../host-placement-holds'
 import { countHostLoads } from '../../db/hosts/host-load'
@@ -25,9 +26,14 @@ import { armPoolSweep } from './host-pool-sweep'
 type SetParams = ReturnType<typeof PoolSetParams.parse>
 type RemoveParams = ReturnType<typeof PoolRemoveParams.parse>
 
-/** Declaring or removing a pool runs a repository's scripts and makes or deletes servers: the
- *  owner's own act, never an agent session's or a paired Orca's. */
-function refuseNonOwner(ctx: Pick<RpcContext, 'orchestrationCaller'>): void {
+type OwnerContext = Pick<
+  RpcContext,
+  'caller' | 'orchestrationCaller' | 'clientKind' | 'clientCapabilities'
+>
+
+/** Declaring or removing a pool runs a repository's scripts and makes or deletes servers: never
+ *  an agent session's or a paired Orca's act. */
+function refuseNonOwner(ctx: OwnerContext): void {
   if (ctx.orchestrationCaller) {
     throw new OrchestrationError(
       'forbidden',
@@ -41,7 +47,7 @@ function refuseNonOwner(ctx: Pick<RpcContext, 'orchestrationCaller'>): void {
 export async function setHostPool(
   runtime: OrcaRuntimeService,
   params: SetParams,
-  ctx: Pick<RpcContext, 'orchestrationCaller'>
+  ctx: OwnerContext
 ): Promise<HostPool> {
   refuseNonOwner(ctx)
   const db = runtime.getOrchestrationDb()
@@ -54,6 +60,14 @@ export async function setHostPool(
       `A new pool needs --repo (the checkout whose orca.yaml declares the recipe) and --recipe.`
     )
   }
+  const trust = params.trust ?? current?.trust ?? 'none'
+  if (trust !== 'none' && trust !== current?.trust && !isPersonCaller(ctx)) {
+    throw new OrchestrationError(
+      'forbidden',
+      `Giving pool ${params.pool}'s members ${trust} trust is done by a person in the Orca app or on a paired phone, not from the CLI or an agent. No effects were applied.`,
+      { effectsApplied: false }
+    )
+  }
   const port = hostPoolRecipes()
   if (!port) {
     throw new OrchestrationError('unsupported', 'This Orca cannot run pool recipes.')
@@ -64,7 +78,7 @@ export async function setHostPool(
     recipeId,
     // The recipe is read now and pinned: what runs later is what you declared.
     recipeFingerprint: await port.recipeFingerprint({ name: params.pool, repoPath, recipeId }),
-    trust: params.trust ?? current?.trust ?? 'none',
+    trust,
     maxMembers: params.maxMembers ?? current?.maxMembers ?? 2,
     memberMaxWorkers: params.memberMaxWorkers ?? current?.memberMaxWorkers ?? 1,
     idleSuspendSeconds: params.idleSuspendSeconds ?? current?.idleSuspendSeconds ?? 900,
@@ -94,7 +108,7 @@ export function listHostPoolStatus(runtime: OrcaRuntimeService, name?: string): 
 export async function removeHostPool(
   runtime: OrcaRuntimeService,
   params: RemoveParams,
-  ctx: Pick<RpcContext, 'orchestrationCaller'>
+  ctx: OwnerContext
 ): Promise<{ removed: string; destroyed: number }> {
   refuseNonOwner(ctx)
   const db = runtime.getOrchestrationDb()

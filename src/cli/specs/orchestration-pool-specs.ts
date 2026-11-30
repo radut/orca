@@ -23,7 +23,7 @@ export const ORCHESTRATION_POOL_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       'The recipe is an `environmentRecipes` entry in --repo/orca.yaml whose create and resume print an orca-server pairing code; create is keyed by ORCA_VM_INSTANCE_ID, and an exit status of 75 means "no capacity now".',
       'pool-set and pool-remove are yours to run outside an agent session: the recipe is read and pinned when you declare the pool, and a changed recipe is not run until you declare it again.',
-      'Members join the host registry as class=ephemeral with the pool’s labels plus pool=<name> and the pool’s --trust (none by default). `worker-start --on pool=<name>` (or job-start) places on a live member with room; when none fits, the pool wakes a suspended member or creates one up to --max-members, else refuses with the reason.',
+      'Members join the host registry as class=ephemeral with the pool’s labels plus pool=<name> and the pool’s --trust (none by default; giving members trust is done by a person in the Orca app or on a paired phone). `worker-start --on pool=<name>` (or job-start) places on a live member with room; when none fits, the pool wakes a suspended member or creates one up to --max-members, else refuses with the reason.',
       'A member with no work for --idle-suspend-min minutes (15 by default; 0 keeps them running) is suspended; it keeps its disk and wakes on the next start. Only the fields given change.'
     ],
     examples: [
