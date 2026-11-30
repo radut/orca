@@ -289,7 +289,8 @@ async function relayGitScopeFor(
     return null
   }
   let checkout: string | null = null
-  if (params.worktree === 'new-child' && params.from) {
+  // A peer's workspace is on its own host: only the registry may name the coordinator's checkout.
+  if (params.worktree === 'new-child' && params.from && caller?.kind !== 'peer') {
     const callerId = await resolveDispatchCallerWorktreeId(runtime, params.from, caller).catch(
       () => null
     )

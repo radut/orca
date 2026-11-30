@@ -28,6 +28,13 @@ export function forgeRepoOf(url: string): string | null {
   return `${match[1].toLowerCase()}/${path}`
 }
 
+/** The repository's main checkout for a linked worktree, so an agent's own workspace never
+ *  stands in for the project. */
+async function mainCheckoutOf(checkout: string): Promise<string> {
+  const common = await git(checkout, ['rev-parse', '--path-format=absolute', '--git-common-dir'])
+  return common.endsWith('/.git') ? common.slice(0, -'/.git'.length) : checkout
+}
+
 /** A submodule URL, relative ones (`../x.git`) resolved against the checkout's fetch remote. */
 function submoduleRepo(url: string, base: string | null): string | null {
   if (!url.startsWith('./') && !url.startsWith('../')) {
@@ -68,6 +75,7 @@ export async function gitScopeFromCheckout(
   checkout: string,
   options: { baseBranch?: string | null; allow?: string } = {}
 ): Promise<ModelRelayGitScope | null> {
+  checkout = await mainCheckoutOf(checkout)
   const remotes = lines(await git(checkout, ['remote']))
   const read = new Set<string>()
   for (const remote of remotes) {
@@ -78,15 +86,17 @@ export async function gitScopeFromCheckout(
       }
     }
   }
-  const fetchBase = forgeRepoOf(
-    await git(checkout, [
-      'remote',
-      'get-url',
-      remotes.includes('origin') ? 'origin' : (remotes[0] ?? '')
-    ])
-  )
+  const fetchRemote = remotes.includes('origin') ? 'origin' : (remotes[0] ?? '')
+  const fetchBase = forgeRepoOf(await git(checkout, ['remote', 'get-url', fetchRemote]))
+  // Submodules as the forge's default branch has them, not as a working tree may have been edited.
   for (const line of lines(
-    await git(checkout, ['config', '-f', '.gitmodules', '--get-regexp', '^submodule\\..*\\.url$'])
+    await git(checkout, [
+      'config',
+      '--blob',
+      `refs/remotes/${fetchRemote}/HEAD:.gitmodules`,
+      '--get-regexp',
+      '^submodule\\..*\\.url$'
+    ])
   )) {
     const repo = submoduleRepo(line.split(/\s+/)[1] ?? '', fetchBase)
     if (repo) {
