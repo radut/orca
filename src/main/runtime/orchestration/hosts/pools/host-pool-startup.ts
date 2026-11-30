@@ -1,6 +1,5 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { getHostPool, listPoolMembers } from '../../db/hosts/host-pool-store'
-import { hostPoolRecipes } from './host-pool-recipe-port'
+import { hostPoolRecipes, type PoolRuntime } from './host-pool-recipe-port'
 import { destroyMember, finishCreate, resumeMember, suspendMember } from './host-pool-members'
 import { armPoolSweep } from './host-pool-sweep'
 
@@ -8,7 +7,7 @@ import { armPoolSweep } from './host-pool-sweep'
  * Finishes the steps a restart cut short, each by running it again (create is keyed by the instance
  * ID, so the recipe returns the same server), then starts the idle timer if any member needs it.
  */
-export async function reconcilePools(runtime: OrcaRuntimeService): Promise<void> {
+export async function reconcilePools(runtime: PoolRuntime): Promise<void> {
   if (!hostPoolRecipes()) {
     return
   }

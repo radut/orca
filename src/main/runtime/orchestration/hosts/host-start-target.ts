@@ -2,8 +2,10 @@ import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
 import type { HostPlacementPin } from '../db/hosts/host-placement-store'
 import { OrchestrationError } from '../orchestration-error'
-import { namedHostLoginRefusal } from '../../../../shared/orchestration/hosts/host-agent-fit'
-import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
+import {
+  LOGIN_REPORTING_AGENTS,
+  namedHostLoginRefusal
+} from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { readHostLeaseStates } from './host-lease-states'
 import { listRegisteredHosts } from './host-registry'
 import { readLocalLogins } from './host-logins'

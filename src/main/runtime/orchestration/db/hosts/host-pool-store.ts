@@ -7,7 +7,10 @@ import {
   type PoolMember,
   type PoolMemberState
 } from '../../../../../shared/orchestration/hosts/host-pool-contract'
-import { WORK_WEIGHTS } from '../../../../../shared/orchestration/hosts/host-registry-contract'
+import {
+  HOST_TRUST_TIERS,
+  WORK_WEIGHTS
+} from '../../../../../shared/orchestration/hosts/host-registry-contract'
 
 /** Elastic pools and their members; a member's state is the step it is in, so a restart in the
  *  middle of one can finish it (create is idempotent per instance ID). */
@@ -39,7 +42,9 @@ const PoolConfig = lazyZodSchema(() =>
     memberMaxWorkers: z.number().int().min(1).max(16),
     idleSuspendSeconds: z.number().int().min(0).max(86_400),
     accepts: z.array(z.enum(WORK_WEIGHTS)).min(1),
-    labels: z.record(z.string(), z.string())
+    labels: z.record(z.string(), z.string()),
+    trust: z.enum(HOST_TRUST_TIERS).default('none'),
+    recipeFingerprint: z.string().default('')
   })
 )
 

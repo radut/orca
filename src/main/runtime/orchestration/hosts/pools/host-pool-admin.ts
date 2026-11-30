@@ -17,24 +17,33 @@ import type {
   PoolSetParams
 } from '../../../../../shared/rpc-contract/orchestration/orchestration-host-pool-params'
 import { destroyMember } from './host-pool-members'
+import { hostPoolRecipes } from './host-pool-recipe-port'
+import { serializedPlacement } from '../host-placement-holds'
+import { countHostLoads } from '../../db/hosts/host-load'
 import { armPoolSweep } from './host-pool-sweep'
 
 type SetParams = ReturnType<typeof PoolSetParams.parse>
 type RemoveParams = ReturnType<typeof PoolRemoveParams.parse>
 
-function refusePeer(ctx: Pick<RpcContext, 'orchestrationCaller'>): void {
-  if (ctx.orchestrationCaller?.kind === 'peer') {
-    throw new OrchestrationError('forbidden', 'A paired Orca cannot change this Orca’s pools.')
+/** Declaring or removing a pool runs a repository's scripts and makes or deletes servers: the
+ *  owner's own act, never an agent session's or a paired Orca's. */
+function refuseNonOwner(ctx: Pick<RpcContext, 'orchestrationCaller'>): void {
+  if (ctx.orchestrationCaller) {
+    throw new OrchestrationError(
+      'forbidden',
+      'Pools are declared and removed by you outside an agent session. No effects were applied.',
+      { effectsApplied: false }
+    )
   }
 }
 
 /** Declares a pool or changes the fields given. Members keep running; new limits apply from now. */
-export function setHostPool(
+export async function setHostPool(
   runtime: OrcaRuntimeService,
   params: SetParams,
   ctx: Pick<RpcContext, 'orchestrationCaller'>
-): HostPool {
-  refusePeer(ctx)
+): Promise<HostPool> {
+  refuseNonOwner(ctx)
   const db = runtime.getOrchestrationDb()
   const current = getHostPool(db, params.pool)
   const repoPath = params.repoPath ?? current?.repoPath
@@ -45,10 +54,17 @@ export function setHostPool(
       `A new pool needs --repo (the checkout whose orca.yaml declares the recipe) and --recipe.`
     )
   }
+  const port = hostPoolRecipes()
+  if (!port) {
+    throw new OrchestrationError('unsupported', 'This Orca cannot run pool recipes.')
+  }
   const pool: HostPool = {
     name: params.pool,
     repoPath,
     recipeId,
+    // The recipe is read now and pinned: what runs later is what you declared.
+    recipeFingerprint: await port.recipeFingerprint({ name: params.pool, repoPath, recipeId }),
+    trust: params.trust ?? current?.trust ?? 'none',
     maxMembers: params.maxMembers ?? current?.maxMembers ?? 2,
     memberMaxWorkers: params.memberMaxWorkers ?? current?.memberMaxWorkers ?? 1,
     idleSuspendSeconds: params.idleSuspendSeconds ?? current?.idleSuspendSeconds ?? 900,
@@ -80,7 +96,7 @@ export async function removeHostPool(
   params: RemoveParams,
   ctx: Pick<RpcContext, 'orchestrationCaller'>
 ): Promise<{ removed: string; destroyed: number }> {
-  refusePeer(ctx)
+  refuseNonOwner(ctx)
   const db = runtime.getOrchestrationDb()
   const pool = getHostPool(db, params.pool)
   if (!pool) {
@@ -93,9 +109,31 @@ export async function removeHostPool(
       `Pool ${pool.name} still has ${members.length} member(s); pass --destroy-members to remove them with it.`
     )
   }
-  for (const member of members) {
-    await destroyMember(runtime, pool, member)
-  }
-  deleteHostPool(db, pool.name)
-  return { removed: pool.name, destroyed: members.length }
+  // Decided in the placement step, so no start picks or grows a member while it goes.
+  return serializedPlacement(async () => {
+    const now = listPoolMembers(db, pool.name)
+    const changing = now.filter((m) => ['creating', 'resuming', 'suspending'].includes(m.state))
+    if (changing.length > 0) {
+      throw new OrchestrationError(
+        'busy',
+        `Pool ${pool.name} has members changing state (${changing.map((m) => `${m.instanceId} ${m.state}`).join(', ')}); try again shortly.`
+      )
+    }
+    const loads = countHostLoads(
+      db,
+      now.flatMap((m) => m.environmentId ?? [])
+    )
+    const working = now.filter((m) => m.environmentId && (loads.get(m.environmentId) ?? 0) > 0)
+    if (working.length > 0) {
+      throw new OrchestrationError(
+        'busy',
+        `Pool ${pool.name} still runs work on ${working.map((m) => m.instanceId).join(', ')}; stop or move it first (their volumes are deleted with them).`
+      )
+    }
+    for (const member of now) {
+      await destroyMember(runtime, pool, member)
+    }
+    deleteHostPool(db, pool.name)
+    return { removed: pool.name, destroyed: now.length }
+  })
 }

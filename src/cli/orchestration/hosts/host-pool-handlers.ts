@@ -54,6 +54,7 @@ export const ORCHESTRATION_POOL_HANDLERS: Record<string, CommandHandler> = {
       memberMaxWorkers: getOptionalNonNegativeIntegerFlag(flags, 'member-workers'),
       idleSuspendSeconds: idleMinutes === undefined ? undefined : idleMinutes * 60,
       accepts: accepts?.split(',').map((weight) => weight.trim()),
+      trust: getOptionalStringFlag(flags, 'trust'),
       labels: parseLabels(getRepeatedStringFlag(flags, 'label'))
     })
     printResult(result, json, (pool) => `Pool ${pool.name} saved.`)

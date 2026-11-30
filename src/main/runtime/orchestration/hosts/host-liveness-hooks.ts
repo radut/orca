@@ -9,18 +9,37 @@ export type LivenessRuntime = {
   getFederationLeases?: () => unknown
 }
 
-type Callable = (...args: never[]) => unknown
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function method(owner: unknown, name: string): Callable | null {
+/** The registration and wake calls placement uses on the lease monitor, as this build has them. */
+type LeaseHooks = {
+  registerBusyServers?: (provider: () => ReadonlySet<string>) => void
+  registerEvidenceScope?: (provider: () => ReadonlySet<string>) => void
+  registerAwayProvider?: (provider: () => ReadonlyMap<string, 'pool_suspended'>) => void
+  ensure?: () => void
+}
+
+/** A method of `owner` bound to it, when it has one by that name. */
+function bound<T>(owner: unknown, name: string): ((arg: T) => void) | undefined {
   if (!isRecord(owner)) {
-    return null
+    return undefined
   }
   const fn = owner[name]
-  return typeof fn === 'function' ? (...args: never[]) => Reflect.apply(fn, owner, args) : null
+  return typeof fn === 'function' ? (arg: T) => void fn.call(owner, arg) : undefined
+}
+
+function leaseHooks(runtime: LivenessRuntime): LeaseHooks {
+  const monitor = monitorOf(runtime)
+  const providers = isRecord(monitor) ? monitor.providers : undefined
+  const ensure = bound<void>(monitor, 'ensure')
+  return {
+    registerBusyServers: bound(providers, 'registerBusyServers'),
+    registerEvidenceScope: bound(providers, 'registerEvidenceScope'),
+    registerAwayProvider: bound(monitor, 'registerAwayProvider'),
+    ensure: ensure && (() => ensure())
+  }
 }
 
 function monitorOf(runtime: LivenessRuntime): unknown {
@@ -38,12 +57,8 @@ export function installHostLivenessHooks(runtime: LivenessRuntime): void {
   if (hooked.has(runtime)) {
     return
   }
-  const monitor = monitorOf(runtime)
-  const providers = isRecord(monitor) ? monitor.providers : null
-  const registerBusy = method(providers, 'registerBusyServers')
-  const registerAway = method(monitor, 'registerAwayProvider')
-  const registerEvidence = method(providers, 'registerEvidenceScope')
-  if (!registerBusy && !registerAway && !registerEvidence) {
+  const hooks = leaseHooks(runtime)
+  if (!hooks.registerBusyServers && !hooks.registerAwayProvider && !hooks.registerEvidenceScope) {
     return
   }
   hooked.add(runtime)
@@ -66,15 +81,9 @@ export function installHostLivenessHooks(runtime: LivenessRuntime): void {
   // Pool members are the servers the recipe's evidence (e.g. their pods) can speak for.
   const evidenceScope = (): ReadonlySet<string> =>
     new Set(listPoolMembers(db()).flatMap((member) => member.environmentId ?? []))
-  if (registerBusy) {
-    Reflect.apply(registerBusy, undefined, [busy])
-  }
-  if (registerAway) {
-    Reflect.apply(registerAway, undefined, [away])
-  }
-  if (registerEvidence) {
-    Reflect.apply(registerEvidence, undefined, [evidenceScope])
-  }
+  hooks.registerBusyServers?.(busy)
+  hooks.registerAwayProvider?.(away)
+  hooks.registerEvidenceScope?.(evidenceScope)
 }
 
 const SLEEPING: ReadonlySet<string> = new Set(['suspending', 'suspended', 'resuming'])
@@ -82,5 +91,5 @@ const SLEEPING: ReadonlySet<string> = new Set(['suspending', 'suspended', 'resum
 /** Starts liveness's probe loop now (e.g. a job just started on a server it was not watching). */
 export function ensureHostLeases(runtime: LivenessRuntime): void {
   installHostLivenessHooks(runtime)
-  method(monitorOf(runtime), 'ensure')?.()
+  leaseHooks(runtime).ensure?.()
 }

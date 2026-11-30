@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   deletePoolMember,
   getPoolMember,
@@ -13,7 +12,8 @@ import type { HostPool } from '../../../../../shared/orchestration/hosts/host-po
 import {
   hostPoolRecipes,
   PoolCapacityError,
-  type HostPoolRecipePort
+  type HostPoolRecipePort,
+  type PoolRuntime
 } from './host-pool-recipe-port'
 import { ensureHostLeases } from '../host-liveness-hooks'
 
@@ -32,7 +32,7 @@ function recipes(): HostPoolRecipePort {
 }
 
 /** A new member joins the registry as the pool says: its labels plus pool=<name>, no trust. */
-async function registerMember(runtime: OrcaRuntimeService, pool: HostPool, environmentId: string) {
+async function registerMember(runtime: PoolRuntime, pool: HostPool, environmentId: string) {
   const server = await runtime.resolveOrchestrationWorkerServer(environmentId)
   writeHostSettings(
     runtime.getOrchestrationDb(),
@@ -40,7 +40,7 @@ async function registerMember(runtime: OrcaRuntimeService, pool: HostPool, envir
     {
       hostClass: 'ephemeral',
       accepts: pool.accepts,
-      trust: 'none',
+      trust: pool.trust,
       labels: { ...pool.labels, pool: pool.name },
       maxWorkers: pool.memberMaxWorkers
     },
@@ -51,15 +51,25 @@ async function registerMember(runtime: OrcaRuntimeService, pool: HostPool, envir
 /** Runs create for a member row in `creating` (again after a restart: create is keyed by the
  *  instance ID, so the recipe returns the same server). */
 export async function finishCreate(
-  runtime: OrcaRuntimeService,
+  runtime: PoolRuntime,
   pool: HostPool,
   member: StoredPoolMember
 ): Promise<string> {
   const db = runtime.getOrchestrationDb()
   try {
     const made = await recipes().create(pool, member.instanceId)
+    if (!moveMember(db, member.instanceId, ['creating'], 'ready', made)) {
+      // Removed while it was being made: nothing may use it, so it goes again at once.
+      await recipes()
+        .destroy(pool, member.instanceId, made.environmentId, made.recipeResult)
+        .catch((error) =>
+          console.warn('[orchestration] Orphaned pool member cleanup failed:', error)
+        )
+      throw new Error(
+        `Pool ${pool.name}: member ${member.instanceId} was removed while it was made.`
+      )
+    }
     await registerMember(runtime, pool, made.environmentId)
-    moveMember(db, member.instanceId, ['creating'], 'ready', made)
     ensureHostLeases(runtime)
     return made.environmentId
   } catch (error) {
@@ -73,16 +83,40 @@ export async function finishCreate(
   }
 }
 
-export async function createMember(runtime: OrcaRuntimeService, pool: HostPool): Promise<string> {
+export async function createMember(runtime: PoolRuntime, pool: HostPool): Promise<string> {
   const db = runtime.getOrchestrationDb()
   const instanceId = `${pool.name}-${randomUUID().replaceAll('-', '').slice(0, 8)}`
   insertPoolMember(db, pool.name, instanceId)
   return finishCreate(runtime, pool, getPoolMember(db, instanceId)!)
 }
 
+const resuming = new Map<string, Promise<string | null>>()
+
+/** The resume of this member already under way here, to wait on instead of starting another. */
+export function resumeInFlight(instanceId: string): Promise<string | null> | undefined {
+  return resuming.get(instanceId)
+}
+
 /** Resumes a suspended member; null when another step took it first. */
-export async function resumeMember(
-  runtime: OrcaRuntimeService,
+export function resumeMember(
+  runtime: PoolRuntime,
+  pool: HostPool,
+  member: StoredPoolMember,
+  alreadyResuming = false
+): Promise<string | null> {
+  const running = resuming.get(member.instanceId)
+  if (running) {
+    return running
+  }
+  const step = runResume(runtime, pool, member, alreadyResuming).finally(() =>
+    resuming.delete(member.instanceId)
+  )
+  resuming.set(member.instanceId, step)
+  return step
+}
+
+async function runResume(
+  runtime: PoolRuntime,
   pool: HostPool,
   member: StoredPoolMember,
   alreadyResuming = false
@@ -114,7 +148,7 @@ export async function resumeMember(
 }
 
 export async function suspendMember(
-  runtime: OrcaRuntimeService,
+  runtime: PoolRuntime,
   pool: HostPool,
   member: StoredPoolMember,
   alreadySuspending = false
@@ -133,7 +167,7 @@ export async function suspendMember(
 }
 
 export async function destroyMember(
-  runtime: OrcaRuntimeService,
+  runtime: PoolRuntime,
   pool: HostPool,
   member: StoredPoolMember
 ): Promise<void> {
@@ -149,7 +183,7 @@ export async function destroyMember(
 }
 
 /** Members a pool counts against its maximum: every one that is not failed. */
-export function activeMembers(runtime: OrcaRuntimeService, pool: HostPool): StoredPoolMember[] {
+export function activeMembers(runtime: PoolRuntime, pool: HostPool): StoredPoolMember[] {
   return listPoolMembers(runtime.getOrchestrationDb(), pool.name).filter(
     (member) => member.state !== 'failed'
   )

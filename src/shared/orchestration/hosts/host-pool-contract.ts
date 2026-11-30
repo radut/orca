@@ -1,4 +1,4 @@
-import type { WorkWeight } from './host-registry-contract'
+import type { HostTrustTier, WorkWeight } from './host-registry-contract'
 
 /** An elastic set of hosts a recipe makes on demand (e.g. Kubernetes sandboxes): its members join
  *  the registry like any paired server, labelled pool=<name>. */
@@ -17,6 +17,10 @@ export type HostPool = {
   idleSuspendSeconds: number
   accepts: WorkWeight[]
   labels: Record<string, string>
+  /** What every member may receive from the coordinator; none unless the owner set it. */
+  trust: HostTrustTier
+  /** The recipe as it was when the owner declared the pool; a changed recipe is not run. */
+  recipeFingerprint: string
 }
 
 export const POOL_MEMBER_STATES = [

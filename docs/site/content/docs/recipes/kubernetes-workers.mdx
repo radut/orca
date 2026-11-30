@@ -185,7 +185,7 @@ orca orchestration pool-set --pool k8s --repo /path/to/the/repo/with/orca.yaml -
   --max-members 3 --member-workers 1 --idle-suspend-min 15
 ```
 
-Each server the recipe makes joins the host registry (`orca orchestration host-list`) as `class=ephemeral` with the label `pool=k8s` and no trust. Start work on the pool with a selector:
+Each server the recipe makes joins the host registry (`orca orchestration host-list`) as `class=ephemeral` with the label `pool=k8s` and the pool's trust (`--trust`, none by default). Declaring and removing a pool is your own act, outside an agent session: the recipe is read and pinned when you run `pool-set`, and an edited recipe does not run until you run it again. Start work on the pool with a selector:
 
 ```bash
 orca orchestration worker-start --on pool=k8s --spec "run the e2e suite" --agent claude
@@ -199,6 +199,6 @@ For each start the coordinator:
 1. otherwise creates one with the recipe, up to `--max-members`;
 1. otherwise refuses with the reason, for example the pool is full or a create exited 75 because the namespace quota has no room. Nothing is queued: try again later.
 
-A member with no work for `--idle-suspend-min` minutes is suspended (`0` keeps members running); it keeps its volume, and the next start on the pool, or the next command or message for one of its workers, wakes it first. Reads such as `worker-show` never wake a member. `orca orchestration pool-list` shows each pool's members and their state; `pool-remove --destroy-members` destroys them and removes the pool.
+A member with no work for `--idle-suspend-min` minutes is suspended (`0` keeps members running); it keeps its volume, and the next start on the pool, or the next command or message for one of its workers, wakes it first. Reads such as `worker-show` never wake a member. `orca orchestration pool-list` shows each pool's members and their state; `pool-remove --destroy-members` destroys them and removes the pool; it refuses while a member is changing state or still runs work, since a member's volume goes with it.
 
 A restart of the coordinator finishes any step it cut short (create, resume, suspend, destroy): create is keyed by the instance ID, so running it again returns the same server.

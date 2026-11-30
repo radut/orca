@@ -1,4 +1,11 @@
 import type { HostPool } from '../../../../../shared/orchestration/hosts/host-pool-contract'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
+
+/** What pool steps need of the runtime: its DB and its paired servers. */
+export type PoolRuntime = Pick<
+  OrcaRuntimeService,
+  'getOrchestrationDb' | 'resolveOrchestrationWorkerServer'
+> & { getFederationLeases?: () => unknown }
 
 /** The recipe has no room now (its create or resume exited 75); not a failure of the member. */
 export class PoolCapacityError extends Error {}
@@ -26,6 +33,8 @@ export type HostPoolRecipePort = {
     environmentId: string | null,
     recipeResult: unknown
   ): Promise<void>
+  /** A digest of the pool's recipe as its checkout declares it now. */
+  recipeFingerprint(pool: Pick<HostPool, 'name' | 'repoPath' | 'recipeId'>): Promise<string>
   /** Whether a failure is the recipe's "no capacity" answer. */
   isCapacityError(error: unknown): boolean
 }

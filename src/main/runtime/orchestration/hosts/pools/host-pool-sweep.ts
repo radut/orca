@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { PoolRuntime } from './host-pool-recipe-port'
 import {
   getHostPool,
   listPoolMembers,
@@ -16,7 +16,7 @@ const MAX_PASS_MS = 5 * 60_000
 const timers = new WeakMap<object, ReturnType<typeof setTimeout>>()
 
 /** How soon the next idle pass is due: half the shortest idle window, or null when none applies. */
-function nextPassMs(runtime: OrcaRuntimeService): number | null {
+function nextPassMs(runtime: PoolRuntime): number | null {
   const db = runtime.getOrchestrationDb()
   const windows = listPoolMembers(db)
     .filter((member) => member.state === 'ready')
@@ -32,7 +32,7 @@ function nextPassMs(runtime: OrcaRuntimeService): number | null {
  * The idle decision for one member, taken in the placement's serialized step so a start choosing
  * this member and its suspend never cross: true when it was claimed for suspending.
  */
-function claimIdleMember(runtime: OrcaRuntimeService, member: StoredPoolMember): boolean {
+function claimIdleMember(runtime: PoolRuntime, member: StoredPoolMember): boolean {
   const db = runtime.getOrchestrationDb()
   const pool = getHostPool(db, member.pool)
   const environmentId = member.environmentId
@@ -56,7 +56,7 @@ function claimIdleMember(runtime: OrcaRuntimeService, member: StoredPoolMember):
 }
 
 /** Suspends ready members that have had no work for their pool's idle window. */
-async function idlePass(runtime: OrcaRuntimeService): Promise<void> {
+async function idlePass(runtime: PoolRuntime): Promise<void> {
   const db = runtime.getOrchestrationDb()
   for (const member of listPoolMembers(db).filter((m) => m.state === 'ready')) {
     const claimed = await serializedPlacement(async () => claimIdleMember(runtime, member))
@@ -71,7 +71,7 @@ async function idlePass(runtime: OrcaRuntimeService): Promise<void> {
  * Keeps one idle-pass timer while any member could be suspended; it stops by itself when none is
  * ready, and placement re-arms it when a member wakes or is made. No fixed interval runs.
  */
-export function armPoolSweep(runtime: OrcaRuntimeService): void {
+export function armPoolSweep(runtime: PoolRuntime): void {
   if (timers.has(runtime)) {
     return
   }

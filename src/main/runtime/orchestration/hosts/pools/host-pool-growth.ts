@@ -1,12 +1,12 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { PoolRuntime } from './host-pool-recipe-port'
 import { getHostPool, listPoolMembers } from '../../db/hosts/host-pool-store'
 import type { HostPool } from '../../../../../shared/orchestration/hosts/host-pool-contract'
 import type { HostSelector } from '../../../../../shared/orchestration/hosts/host-selector'
-import { activeMembers, createMember, resumeMember } from './host-pool-members'
+import { activeMembers, createMember, resumeInFlight, resumeMember } from './host-pool-members'
 import { armPoolSweep } from './host-pool-sweep'
 
 /** The declared pool a selector asks for by `pool=<name>`, if any. */
-export function selectorPool(runtime: OrcaRuntimeService, selector: HostSelector): HostPool | null {
+export function selectorPool(runtime: PoolRuntime, selector: HostSelector): HostPool | null {
   if (selector.kind !== 'match') {
     return null
   }
@@ -23,7 +23,7 @@ function errorText(error: unknown): string {
  * one while the pool is under its maximum. Returns the member's environment ID, or why not.
  */
 export async function growPool(
-  runtime: OrcaRuntimeService,
+  runtime: PoolRuntime,
   pool: HostPool
 ): Promise<{ ok: true; environmentId: string } | { ok: false; reason: string }> {
   const members = activeMembers(runtime, pool)
@@ -53,16 +53,17 @@ export async function growPool(
  * A command or message for a worker on a suspended member wakes the member first; reads never do.
  * A member already waking is waited for by its own resume.
  */
-export async function wakePoolMember(
-  runtime: OrcaRuntimeService,
-  environmentId: string
-): Promise<void> {
+export async function wakePoolMember(runtime: PoolRuntime, environmentId: string): Promise<void> {
   const db = runtime.getOrchestrationDb()
-  const member = listPoolMembers(db).find(
-    (m) => m.environmentId === environmentId && m.state === 'suspended'
-  )
+  const member = listPoolMembers(db).find((m) => m.environmentId === environmentId)
   const pool = member ? getHostPool(db, member.pool) : null
-  if (member && pool) {
+  if (!member || !pool) {
+    return
+  }
+  const waking = resumeInFlight(member.instanceId)
+  if (waking) {
+    await waking
+  } else if (member.state === 'suspended') {
     await resumeMember(runtime, pool, member)
     armPoolSweep(runtime)
   }

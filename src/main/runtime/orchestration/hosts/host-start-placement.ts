@@ -18,7 +18,8 @@ import {
 } from '../../../../shared/orchestration/hosts/host-selector'
 import {
   placeOnHosts,
-  type PlacementCandidate
+  type PlacementCandidate,
+  type PlacementRequest
 } from '../../../../shared/orchestration/hosts/host-placement'
 import { growPool, selectorPool } from './pools/host-pool-growth'
 import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
@@ -77,7 +78,8 @@ async function growForSelector(
   runtime: OrcaRuntimeService,
   selector: HostSelector,
   weight: WorkWeight,
-  refusal: string | null
+  refusal: string | null,
+  fits: (environmentId: string) => Promise<string | null>
 ): Promise<string> {
   const why = refusal ?? 'No matching host has what this work needs.'
   const pool = selectorPool(runtime, selector)
@@ -91,7 +93,35 @@ async function growForSelector(
   if (!grown.ok) {
     throw placementRefused(`${why} ${grown.reason}`)
   }
+  const misfit = await fits(grown.environmentId)
+  if (misfit) {
+    throw placementRefused(`${why} The pool's new member does not fit either: ${misfit}`)
+  }
   return grown.environmentId
+}
+
+/**
+ * A member the pool just woke or made goes through the same checks as any host (the whole
+ * selector, weight, agent fit and the work's own predicate), asked about itself now; why not, or
+ * null when it fits. Its lease may not exist yet, so only an answered probe counts as live.
+ */
+async function grownHostFits(
+  runtime: OrcaRuntimeService,
+  environmentId: string,
+  request: PlacementRequest,
+  accepts: ((environmentId: string) => Promise<boolean>) | undefined
+): Promise<string | null> {
+  const needsLogins = !!request.agent && LOGIN_REPORTING_AGENTS.includes(request.agent)
+  const hosts = await listRegisteredHosts(runtime, { refresh: 'always', logins: needsLogins })
+  const host = hosts.find((h) => h.environmentId === environmentId)
+  if (!host) {
+    return 'it is not paired here'
+  }
+  const verdict = placeOnHosts([{ ...host, leaseState: host.leaseState ?? 'live' }], request)
+  if (!verdict.ok) {
+    return verdict.reason
+  }
+  return !accepts || (await accepts(environmentId)) ? null : 'it lacks what this work needs'
 }
 
 export async function placeBySelector(
@@ -118,7 +148,9 @@ export async function placeBySelector(
     const chosen = verdict.ok ? await firstAccepted(verdict.ordered, accepts) : undefined
     const environmentId =
       chosen?.environmentId ??
-      (await growForSelector(runtime, selector, weight, verdict.ok ? null : verdict.reason))
+      (await growForSelector(runtime, selector, weight, verdict.ok ? null : verdict.reason, (env) =>
+        grownHostFits(runtime, env, { selector, weight, agent, coordinatorLogins }, accepts)
+      ))
     const pin: HostPlacementPin = {
       environmentId,
       peerFingerprint:

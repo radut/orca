@@ -6,7 +6,7 @@ export const ORCHESTRATION_POOL_COMMAND_SPECS: CommandSpec[] = [
     path: ['orchestration', 'pool-set'],
     summary: 'Declare or change an elastic pool of hosts made by an environment recipe',
     usage:
-      'orca orchestration pool-set --pool <name> [--repo <path> --recipe <id>] [--max-members <n>] [--member-workers <n>] [--idle-suspend-min <n>] [--accepts <light,heavy>] [--label <key=value>]... [--json]',
+      'orca orchestration pool-set --pool <name> [--repo <path> --recipe <id>] [--max-members <n>] [--member-workers <n>] [--idle-suspend-min <n>] [--accepts <light,heavy>] [--trust <owner|restricted|none>] [--label <key=value>]... [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'pool',
@@ -16,12 +16,14 @@ export const ORCHESTRATION_POOL_COMMAND_SPECS: CommandSpec[] = [
       'member-workers',
       'idle-suspend-min',
       'accepts',
+      'trust',
       'label'
     ],
     repeatableFlags: ['label'],
     notes: [
       'The recipe is an `environmentRecipes` entry in --repo/orca.yaml whose create and resume print an orca-server pairing code; create is keyed by ORCA_VM_INSTANCE_ID, and an exit status of 75 means "no capacity now".',
-      'Members join the host registry as class=ephemeral with the pool’s labels plus pool=<name> and no trust. `worker-start --on pool=<name>` (or job-start) places on a live member with room; when none fits, the pool wakes a suspended member or creates one up to --max-members, else refuses with the reason.',
+      'pool-set and pool-remove are yours to run outside an agent session: the recipe is read and pinned when you declare the pool, and a changed recipe is not run until you declare it again.',
+      'Members join the host registry as class=ephemeral with the pool’s labels plus pool=<name> and the pool’s --trust (none by default). `worker-start --on pool=<name>` (or job-start) places on a live member with room; when none fits, the pool wakes a suspended member or creates one up to --max-members, else refuses with the reason.',
       'A member with no work for --idle-suspend-min minutes (15 by default; 0 keeps them running) is suspended; it keeps its disk and wakes on the next start. Only the fields given change.'
     ],
     examples: [
