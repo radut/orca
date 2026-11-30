@@ -203,8 +203,14 @@ export class HostWakeFreeze {
       // In the hold's queue, so no answer or resume for its previous hold interleaves with this freeze.
       await this.serialized(work.dispatchId, async () => {
         addWakeHold(db, { ...work, ptyId, wokeAt })
+        // An earlier unanswered or superseded hold stays as it was: freeze only the PTY it records, so
+        // no frozen process is left without a hold that can release or end it.
+        const held = readWakeHold(db, work.dispatchId)
+        if (!held) {
+          return
+        }
         try {
-          await this.deps.signalPty(ptyId, 'SIGSTOP')
+          await this.deps.signalPty(held.ptyId, 'SIGSTOP')
         } catch (error) {
           console.warn(`[orchestration] Freezing ${work.dispatchId} after wake failed:`, error)
         }
