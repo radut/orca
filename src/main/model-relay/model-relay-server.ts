@@ -227,7 +227,9 @@ async function relayAny(
     relayNpm(req, res, ownUrl)
     return
   }
-  await relayGit(access.launch, req, res, deps.gitMirrorRoot)
+  await relayGit(access.launch, req, res, deps.gitMirrorRoot, (grantId) =>
+    deps.tokens.hasGrant(grantId)
+  )
 }
 
 export type ModelRelayServer = { url: string; close: () => Promise<void> }

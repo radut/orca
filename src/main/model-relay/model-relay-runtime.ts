@@ -279,3 +279,20 @@ export function bindRelayLaunchBranch(grantIds: readonly string[], branch: strin
     ? grantIds.reduce((bound, grantId) => bound + relay.tokens.bindBranch(grantId, branch), 0)
     : 0
 }
+
+/** The coordinator's own checkout of the project a host's repository belongs to; null leaves the
+ *  launch without git. Installed by the host registry (host repo -> project -> local checkout). */
+type RelayGitCheckout = (environmentId: string, repoSelector: string) => Promise<string | null>
+
+let gitCheckoutFor: RelayGitCheckout = async () => null
+
+export function installRelayGitCheckout(lookup: RelayGitCheckout | null): void {
+  gitCheckoutFor = lookup ?? (async () => null)
+}
+
+export function relayGitCheckoutFor(
+  environmentId: string,
+  repoSelector: string
+): Promise<string | null> {
+  return gitCheckoutFor(environmentId, repoSelector)
+}

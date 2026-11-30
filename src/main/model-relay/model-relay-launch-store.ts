@@ -22,6 +22,14 @@ const StoredLaunch = lazyZodSchema(() =>
     peerFingerprint: z.string().nullable(),
     source: z.string().nullable(),
     branch: z.string().nullable().default(null),
+    git: z
+      .object({
+        read: z.array(z.string()),
+        push: z.string().nullable(),
+        protectedBranches: z.array(z.string())
+      })
+      .nullable()
+      .default(null),
     mayUseAccounts: z.union([z.literal('any'), z.array(z.string())]),
     issuedAt: z.number()
   })
