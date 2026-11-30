@@ -84,3 +84,60 @@ export async function workerBranchForAnswer(
   }
   return acceptableWorkerBranch(reported, baseBranch)
 }
+
+/** Work being restored onto a host (move/resume), which fetches before any launch token exists.
+ *  Installed by move/resume; without it only placed work counts. */
+type RestoringWork = (
+  environmentId: string
+) => Promise<Pick<HostWork, 'hostRepo' | 'callerWorktree'>[]>
+
+let restoringWork: RestoringWork = async () => []
+
+export function installRestoringHostWork(lookup: RestoringWork | null): void {
+  restoringWork = lookup ?? (async () => [])
+}
+
+/**
+ * For the relay's host-git scope: the host's current pairing and the repos of the work placed on
+ * or being restored to it; null when the host is not paired here any more.
+ */
+export async function relayHostDispatches(
+  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb' | 'resolveOrchestrationWorkerServer'>,
+  environmentId: string
+): Promise<{
+  peerFingerprint: string
+  work: Pick<HostWork, 'hostRepo' | 'callerWorktree'>[]
+} | null> {
+  const server = await runtime.resolveOrchestrationWorkerServer(environmentId).catch(() => null)
+  if (!server) {
+    return null
+  }
+  rememberPairing(environmentId, server.peerFingerprint)
+  const placed = hostGitWork(runtime.getOrchestrationDb(), environmentId).map(
+    ({ hostRepo, callerWorktree }) => ({ hostRepo, callerWorktree })
+  )
+  return {
+    peerFingerprint: server.peerFingerprint,
+    work: [...placed, ...(await restoringWork(environmentId))]
+  }
+}
+
+// The pairing each host last answered under here, kept as servers are resolved.
+const pairings = new Map<string, string>()
+
+export function rememberPairing(environmentId: string, peerFingerprint: string): void {
+  pairings.set(environmentId, peerFingerprint)
+}
+
+/**
+ * Synchronous check the relay makes per request: the host is still paired here under this
+ * fingerprint (as last resolved) and has not left or been lost. Unknown answers false.
+ */
+export function hostPairedUnder(
+  leaseState: (environmentId: string) => string | undefined,
+  environmentId: string,
+  peerFingerprint: string
+): boolean {
+  const state = leaseState(environmentId)
+  return pairings.get(environmentId) === peerFingerprint && state !== 'left' && state !== 'lost'
+}

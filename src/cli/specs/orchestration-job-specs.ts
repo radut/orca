@@ -6,13 +6,15 @@ export const ORCHESTRATION_JOB_COMMAND_SPECS: CommandSpec[] = [
     path: ['orchestration', 'job-start'],
     summary: 'Run a command in a terminal on a placed host (a build, test or check; no agent)',
     usage:
-      'orca orchestration job-start --on <server|local|any|key=value,...> --worktree <selector on that host> --command <text> [--weight <light|heavy>] [--wait] [--retry-request <id>] [--json]',
+      'orca orchestration job-start --on <server|local|any|key=value,...> --worktree <selector on that host> --command <text> [--weight <light|heavy>] [--repo <host repo>] [--queue-ms <n>] [--wait] [--retry-request <id>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'on',
       'worktree',
       'command',
       'weight',
+      'repo',
+      'queue-ms',
       'wait',
       'retry-request',
       'from'
@@ -21,7 +23,8 @@ export const ORCHESTRATION_JOB_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       'Placement is the same as worker-start --on: live hosts only, that accept the --weight (heavy by default) and have room; no agent login is needed. A worktree lives on one host, so with a selector the job goes to the best matching host where --worktree resolves. The command runs non-interactively (`sh -c`) in a new terminal there, and the terminal ends with its status.',
       '--wait follows the job until it ends, prints its last output lines and exits with its status. Without it, read it later with job-show; the full output stays in the terminal (`orca terminal read --environment <host> --terminal <handle>`).',
-      'A retry with the same --retry-request returns the same job instead of starting another. Windows hosts are not supported yet.'
+      'A retry with the same --retry-request returns the same job instead of starting another. Windows hosts are not supported yet. --queue-ms lets a job on a full pool wait that long for room.',
+      'On a host whose relay is set, the job reaches github.com, gitlab.com and the npm registry only through the coordinator, with a fetch-only token of its own (revoked when it ends): git for --repo (linked with host-repo-link), npm for anyone. Other forges and registries, and tools that call a forge API directly (gh, glab), fail there.'
     ],
     examples: [
       'orca orchestration job-start --on pool=home --worktree path:/srv/src/app --command "pnpm test" --wait',

@@ -1,0 +1,103 @@
+// Starts waiting for room in a full pool. In process only: a start is never replayed for its
+// caller; a coordinator restart ends the wait and the caller's retry places it again.
+
+const wakers = new Set<() => void>()
+const waiting = new Map<string, { pool: string; since: string }>()
+
+// Even with no signal, a waiting start looks again this often.
+const RECHECK_MS = 15_000
+
+/** Something may have made room (a job or worker ended, a member suspended or went): waiting
+ *  starts look again now. */
+export function noteRoomFreed(): void {
+  const now = [...wakers]
+  wakers.clear()
+  for (const wake of now) {
+    wake()
+  }
+}
+
+function roomOrTimeout(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer)
+      wakers.delete(done)
+      resolve()
+    }
+    const timer = setTimeout(done, Math.min(ms, RECHECK_MS))
+    timer.unref?.()
+    wakers.add(done)
+  })
+}
+
+/** A refusal a wait may outlast: the pool was full or its recipe had no capacity. */
+export function waitablePool(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null || !('data' in error)) {
+    return null
+  }
+  const data: unknown = error.data
+  return typeof data === 'object' &&
+    data !== null &&
+    'waitPool' in data &&
+    typeof data.waitPool === 'string'
+    ? data.waitPool
+    : null
+}
+
+const sharedWaits = new Map<string, Promise<unknown>>()
+
+/**
+ * Tries the placement; while it is refused only because a pool is full, waits for room up to
+ * waitMs and tries again. A retry of the same request joins the wait already running.
+ */
+export function placeWithWait<T>(
+  key: string | undefined,
+  waitMs: number,
+  attempt: () => Promise<T>
+): Promise<T> {
+  if (waitMs <= 0) {
+    return attempt()
+  }
+  const shared = key ? sharedWaits.get(key) : undefined
+  if (shared) {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: one key is one request, whose attempts return the same type.
+    return shared as Promise<T>
+  }
+  const id = key ?? `${Date.now()}-${Math.random()}`
+  const run = (async () => {
+    const deadline = Date.now() + waitMs
+    try {
+      for (;;) {
+        try {
+          return await attempt()
+        } catch (error) {
+          const pool = waitablePool(error)
+          if (pool === null || Date.now() >= deadline) {
+            throw error
+          }
+          if (!waiting.has(id)) {
+            waiting.set(id, { pool, since: new Date().toISOString() })
+          }
+          await roomOrTimeout(deadline - Date.now())
+        }
+      }
+    } finally {
+      waiting.delete(id)
+      if (key) {
+        sharedWaits.delete(key)
+      }
+    }
+  })()
+  if (key) {
+    sharedWaits.set(key, run)
+  }
+  return run
+}
+
+/** Starts waiting for room in a pool now, oldest first. */
+export function waitingStarts(pool: string): string[] {
+  return [...waiting.values()]
+    .filter((w) => w.pool === pool)
+    .map((w) => w.since)
+    .sort()
+}

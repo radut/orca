@@ -12,6 +12,7 @@ import type { PlacementCandidate } from '../../../../shared/orchestration/hosts/
 import { readHostLeaseStates } from './host-lease-states'
 import { hostFactsAreFresh, probeHostFacts, type HostFactsRuntime } from './host-facts'
 import { readHostLogins } from './host-logins'
+import { rememberPairing } from './relay/relay-git-mapping'
 
 export type HostRegistryRuntime = HostFactsRuntime & {
   getOrchestrationDb(): OrchestrationDb
@@ -93,6 +94,9 @@ export async function listRegisteredHosts(
   const servers = await Promise.all(
     listed.map((s) => runtime.resolveOrchestrationWorkerServer(s.environmentId))
   )
+  for (const server of servers) {
+    rememberPairing(server.environmentId, server.peerFingerprint)
+  }
   const leases = readHostLeaseStates(runtime)
   const db = runtime.getOrchestrationDb()
   // A pool member that is not ready (suspended, waking, going away) takes no work and is not asked.

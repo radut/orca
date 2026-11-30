@@ -8,7 +8,16 @@ import {
 } from '../db/hosts/host-job-store'
 import type { HostJobState } from '../../../../shared/orchestration/hosts/host-job-contract'
 import { readHostLeases } from './host-lease-states'
+import { noteRoomFreed } from './host-placement-wait'
+
 import { JobHostChangedError, jobTerminalCalls } from './host-job-terminal'
+
+let jobEnded: ((jobId: string) => void) | null = null
+
+/** Called once per job when it settles (e.g. to revoke its relay token). */
+export function onHostJobEnded(listener: ((jobId: string) => void) | null): void {
+  jobEnded = listener
+}
 
 // One wait on the host at a time, renewed until the job ends.
 const WAIT_SLICE_MS = 10 * 60_000
@@ -63,6 +72,8 @@ export function settleHostJob(
 ): void {
   if (updateHostJob(runtime.getOrchestrationDb(), jobId, change)) {
     mailJobEnd(runtime, jobId)
+    jobEnded?.(jobId)
+    noteRoomFreed()
   }
 }
 

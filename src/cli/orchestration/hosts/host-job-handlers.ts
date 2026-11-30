@@ -43,6 +43,8 @@ export const ORCHESTRATION_JOB_HANDLERS: Record<string, CommandHandler> = {
       worktree: getRequiredStringFlag(flags, 'worktree'),
       command: getRequiredStringFlag(flags, 'command'),
       weight: getOptionalStringFlag(flags, 'weight'),
+      repo: getOptionalStringFlag(flags, 'repo'),
+      queueMs: getOptionalNonNegativeIntegerFlag(flags, 'queue-ms'),
       request: getOptionalStringFlag(flags, 'retry-request') ?? randomUUID(),
       from: getOptionalStringFlag(flags, 'from')
     })

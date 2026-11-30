@@ -16,6 +16,7 @@ import {
   type PoolRuntime
 } from './host-pool-recipe-port'
 import { ensureHostLeases } from '../host-liveness-hooks'
+import { noteRoomFreed } from '../host-placement-wait'
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -160,6 +161,7 @@ export async function suspendMember(
   try {
     await recipes().suspend(pool, member.instanceId, member.recipeResult)
     moveMember(db, member.instanceId, ['suspending'], 'suspended')
+    noteRoomFreed()
   } catch (error) {
     // Still running: it stays a member with room, and the next idle pass tries again.
     moveMember(db, member.instanceId, ['suspending'], 'ready', { error: errorText(error) })
@@ -180,6 +182,7 @@ export async function destroyMember(
   try {
     await recipes().destroy(pool, member.instanceId, member.environmentId, member.recipeResult)
     deletePoolMember(db, member.instanceId)
+    noteRoomFreed()
   } catch (error) {
     moveMember(db, member.instanceId, ['destroying'], 'failed', { error: errorText(error) })
     throw error

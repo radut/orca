@@ -54,7 +54,7 @@ export async function routeStartByPlacement(
     const routed = await serverRoute(runtime, request, access, placed.values, ctx, placedOn)
     if (routed.handled) {
       placed.release()
-      return routed
+      return withPlacementNote(routed, placed.note)
     }
     // An older server: the start runs by today's remote attachment, which records it there.
     return { handled: false, params: placed.values, release: placed.release }
@@ -62,4 +62,15 @@ export async function routeStartByPlacement(
     placed.release()
     throw error
   }
+}
+
+/** The start's answer with what placement did to find room (e.g. woke a pool member). */
+function withPlacementNote(
+  routed: { handled: true; result: unknown },
+  note: string | undefined
+): { handled: true; result: unknown } {
+  const result = routed.result
+  return note && typeof result === 'object' && result !== null && !Array.isArray(result)
+    ? { handled: true, result: { ...result, placementNote: note } }
+    : routed
 }

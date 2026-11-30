@@ -20,11 +20,26 @@ import { destroyMember } from './host-pool-members'
 import { isPersonCaller } from '../../../rpc/methods/orchestration/access/worker-approval-access'
 import { hostPoolRecipes } from './host-pool-recipe-port'
 import { serializedPlacement } from '../host-placement-holds'
+import { waitingStarts } from '../host-placement-wait'
 import { countHostLoads } from '../../db/hosts/host-load'
 import { armPoolSweep } from './host-pool-sweep'
 
 type SetParams = ReturnType<typeof PoolSetParams.parse>
 type RemoveParams = ReturnType<typeof PoolRemoveParams.parse>
+
+/** Whether a member's finished work is all archived here (move/resume's store); why not, or null.
+ *  Installed by move/resume; without it only unsettled work blocks a destroy. */
+type ArchiveCheck = (environmentId: string) => Promise<string | null>
+
+let archiveCheck: ArchiveCheck | null = null
+
+export function installMemberArchiveCheck(check: ArchiveCheck | null): void {
+  archiveCheck = check
+}
+
+async function memberWorkNotSaved(environmentId: string): Promise<string | null> {
+  return archiveCheck ? archiveCheck(environmentId) : null
+}
 
 type OwnerContext = Pick<
   RpcContext,
@@ -109,7 +124,8 @@ export function listHostPoolStatus(runtime: OrcaRuntimeService, name?: string): 
         pool,
         members: listPoolMembers(db, pool.name).map(
           ({ recipeResult: _result, ...member }) => member
-        )
+        ),
+        waiting: waitingStarts(pool.name)
       }))
   }
 }
@@ -155,6 +171,13 @@ export async function removeHostPool(
       )
     }
     for (const member of now) {
+      const unsaved = member.environmentId ? await memberWorkNotSaved(member.environmentId) : null
+      if (unsaved) {
+        throw new OrchestrationError(
+          'busy',
+          `Pool ${pool.name} member ${member.instanceId} still holds work not saved on this coordinator (${unsaved}); its volume goes with it.`
+        )
+      }
       await destroyMember(runtime, pool, member)
     }
     deleteHostPool(db, pool.name)
