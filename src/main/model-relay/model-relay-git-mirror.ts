@@ -16,6 +16,8 @@ export type MirrorPush = {
   /** The launch's grant: its git namespace in the mirror, so it sees only its own refs. */
   namespace: string
   branch: string
+  /** The task the launch works for: the only one that may push a branch it made. */
+  owner: string
   /** The repository's protected branches, fetched as the push's base so it stays thin. */
   baseBranches: readonly string[]
   /** Whether a grant still has a live launch; namespaces of ended ones are pruned. */
@@ -120,19 +122,28 @@ function onlyOwnRefs(namespace: string): [string, string][] {
 }
 
 const SIZE_CHECK_MS = 60_000
-let measured: { at: number; tooLarge: boolean } | null = null
+/** No single push brings more than this, whatever room is left. */
+const PUSH_CAP_BYTES = 1024 * 1024 * 1024
+const measured = new Map<string, { at: number; usedKb: number }>()
 
-/** Measured at most once a minute: `du` over every mirror is not something to run per push. */
-async function mirrorTooLarge(root: string): Promise<boolean> {
-  if (measured && Date.now() - measured.at < SIZE_CHECK_MS) {
-    return measured.tooLarge
+/** Bytes a push may still bring: the cap minus what the mirrors use, measured at most once a minute
+ *  and again after every accepted push. Zero when it cannot be measured (fail closed). */
+async function roomForPush(root: string): Promise<number> {
+  let entry = measured.get(root)
+  if (!entry || Date.now() - entry.at >= SIZE_CHECK_MS) {
+    const result = await runProcess({
+      program: 'du',
+      args: ['-sk', root],
+      timeoutMs: 30_000
+    }).catch(() => null)
+    const usedKb = Number(result?.stdout.split(/\s/)[0])
+    if (result?.code !== 0 || result.timedOut || !Number.isFinite(usedKb)) {
+      return 0
+    }
+    entry = { at: Date.now(), usedKb }
+    measured.set(root, entry)
   }
-  const result = await runProcess({ program: 'du', args: ['-sk', root], timeoutMs: 30_000 }).catch(
-    () => null
-  )
-  const tooLarge = Number(result?.stdout.split(/\s/)[0] ?? 0) / 1024 > MIRROR_CAP_MB
-  measured = { at: Date.now(), tooLarge }
-  return tooLarge
+  return Math.min(PUSH_CAP_BYTES, Math.max(0, (MIRROR_CAP_MB * 1024 - entry.usedKb) * 1024))
 }
 
 /** Drops the namespaces of grants with no live launch, then lets git pack what is left. */
@@ -147,21 +158,62 @@ async function prune(mirror: string, grantLive: (grantId: string) => boolean): P
   await git(['-C', mirror, 'gc', '--auto', '--quiet'])
 }
 
-/** The branch and its base as the forge has them now, inside the launch's namespace. */
+/** The branch and its base as the forge has them now, inside the launch's namespace; whether the
+ *  forge already has the branch. */
 async function syncFromForge(
   mirror: string,
   push: MirrorPush,
   credential: ForgeCredential
-): Promise<void> {
+): Promise<{ branchOnForge: boolean }> {
   const forgeUrl = `https://${push.forge}/${push.repo}.git`
   const own = `refs/namespaces/${push.namespace}/refs/heads/`
-  const specs = [push.branch, ...push.baseBranches].map(
-    (branch) => `+refs/heads/${branch}:${own}${branch}`
-  )
-  // One spec at a time: a branch the forge does not have yet must not fail the others.
-  for (const spec of specs) {
-    await git(['-C', mirror, 'fetch', '--quiet', '--no-tags', forgeUrl, spec], { credential })
+  let branchOnForge = false
+  // One branch at a time: a branch the forge does not have yet must not fail the others.
+  for (const branch of [push.branch, ...push.baseBranches]) {
+    const spec = `+refs/heads/${branch}:${own}${branch}`
+    const fetched = await git(['-C', mirror, 'fetch', '--quiet', '--no-tags', forgeUrl, spec], {
+      credential
+    })
+    branchOnForge ||= branch === push.branch && fetched.code === 0
   }
+  return { branchOnForge }
+}
+
+/** The forge's own default branch, which no worker pushes to whatever the coordinator's checkout says. */
+async function forgeDefaultBranch(
+  push: MirrorPush,
+  credential: ForgeCredential
+): Promise<string | null> {
+  const forgeUrl = `https://${push.forge}/${push.repo}.git`
+  const answer = await git(['ls-remote', '--symref', forgeUrl, 'HEAD'], { credential })
+  return /^ref: refs\/heads\/(\S+)\tHEAD$/m.exec(answer.stdout.toString('utf8'))?.[1] ?? null
+}
+
+// Which task made each branch through this mirror: a branch the forge already has is pushed only by
+// the task that made it, so a host cannot claim somebody else's branch by naming it.
+function ownerKey(branch: string): string {
+  return `relay-owner.${branch}.task`
+}
+
+async function branchOwner(mirror: string, branch: string): Promise<string | null> {
+  const answer = await git(['-C', mirror, 'config', '--get', ownerKey(branch)])
+  return answer.code === 0 ? answer.stdout.toString('utf8').trim() : null
+}
+
+/** Refuses a push to the forge's default branch, or to a branch the forge has that another task made. */
+async function mayPushBranch(
+  mirror: string,
+  push: MirrorPush,
+  credential: ForgeCredential,
+  branchOnForge: boolean
+): Promise<string | null> {
+  if ((await forgeDefaultBranch(push, credential)) === push.branch) {
+    return `${push.branch} is the default branch of ${push.repo}.`
+  }
+  if (branchOnForge && (await branchOwner(mirror, push.branch)) !== push.owner) {
+    return `${push.branch} already exists on the forge and was not made through this coordinator for this task.`
+  }
+  return null
 }
 
 /** A push: checked in the coordinator's mirror, then sent to the forge without force. */
@@ -176,7 +228,12 @@ export async function pushThroughMirror(
   const env = { GIT_NAMESPACE: push.namespace }
   const config = onlyOwnRefs(push.namespace)
   if (push.phase === 'refs') {
-    await syncFromForge(mirror, push, credential)
+    const { branchOnForge } = await syncFromForge(mirror, push, credential)
+    const refusal = await mayPushBranch(mirror, push, credential, branchOnForge)
+    if (refusal) {
+      refuse(res, 403, refusal)
+      return
+    }
     const advert = await git(['receive-pack', '--stateless-rpc', '--advertise-refs', mirror], {
       env,
       config
@@ -194,17 +251,27 @@ export async function pushThroughMirror(
     )
     return
   }
-  if (await mirrorTooLarge(mirrorRoot)) {
+  const room = await roomForPush(mirrorRoot)
+  if (room <= 0) {
     refuse(res, 507, 'The coordinator has no room for this push now.')
+    return
+  }
+  // The refs phase ran in another request: the same checks again before anything is received.
+  const { branchOnForge } = await syncFromForge(mirror, { ...push, baseBranches: [] }, credential)
+  const refusal = await mayPushBranch(mirror, push, credential, branchOnForge)
+  if (refusal) {
+    refuse(res, 403, refusal)
     return
   }
   const ref = `refs/heads/${push.branch}`
   const body = req.headers['content-encoding'] === 'gzip' ? req.pipe(createGunzip()) : req
   const received = await git(['receive-pack', '--stateless-rpc', mirror], {
     env: { ...env, ORCA_RELAY_ALLOWED_REF: ref },
-    config,
+    // A pack past the room left is refused by git itself, compressed or not.
+    config: [...config, ['receive.maxInputSize', String(room)]],
     input: body
   })
+  measured.delete(mirrorRoot)
   if (received.code === 0 && received.stdout.includes(Buffer.from(`ok ${ref}`))) {
     const own = `refs/namespaces/${push.namespace}/${ref}`
     const forgeUrl = `https://${push.forge}/${push.repo}.git`
@@ -220,6 +287,9 @@ export async function pushThroughMirror(
       const reason = pushed.stderr.split('\n').find((line) => /rejected|error|denied/i.test(line))
       refuse(res, 502, `The forge did not take the push: ${reason?.trim() ?? 'unknown reason'}`)
       return
+    }
+    if (!branchOnForge) {
+      await git(['-C', mirror, 'config', ownerKey(push.branch), push.owner])
     }
   }
   res.writeHead(200, {
