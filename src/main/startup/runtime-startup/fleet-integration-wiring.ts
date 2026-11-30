@@ -23,6 +23,7 @@ import {
 } from '../../model-relay/model-relay-host-git'
 import {
   hostPairedUnder,
+  installRestoringHostWork,
   relayGitCheckoutFor,
   relayHostDispatches
 } from '../../runtime/orchestration/hosts/relay/relay-git-mapping'
@@ -32,7 +33,6 @@ import { readServerLease } from '../../runtime/orchestration/db/federation/feder
 import { installRelayClientMaterial } from '../../model-relay/model-relay-host-forwarder'
 import { relayClientMaterial } from '../../runtime/orchestration/hosts/relay/relay-client-store'
 import { installMemberArchiveCheck } from '../../runtime/orchestration/hosts/pools/host-pool-admin'
-import { installRestoringHostWork } from '../../runtime/orchestration/hosts/relay/relay-git-mapping'
 import { readHostTaskRepo } from '../../runtime/orchestration/db/hosts/host-repo-store'
 import { getRemoteDispatch } from '../../runtime/orchestration/db/remote-owned/remote-dispatch-records'
 import {
