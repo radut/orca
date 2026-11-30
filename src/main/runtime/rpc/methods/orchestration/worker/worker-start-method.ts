@@ -37,7 +37,7 @@ import type { WorkerStartInput } from './start/worker-start-input'
 import { withTerminalUsage } from './start/worker-start-terminal-usage'
 import { snapshotCoordinatorChatPermission } from './start/worker-chat-permission'
 import { prepareWorkerQuestionLink } from './start/worker-question-link'
-import { withArchiveResume } from './start/worker-start-archive-resume'
+import { withArchiveResume, withRestoredBranch } from './start/worker-start-archive-resume'
 
 type WorkerStartContext = Pick<
   RpcContext,
@@ -120,11 +120,12 @@ export async function startWorker(
     const placed = receipt && typeof receipt === 'object' ? { ...receipt, mode } : receipt
     return withLink(withRun(withKeepOpenDefault(runtime, params.worktree, placed)))
   }
+  const launchParams = await withArchiveResume(runtime, {
+    ...linkedParams,
+    timeoutMs: resolveWorkerStartReadinessTimeoutMs(params.timeoutMs)
+  })
   const receipt = await startLocalWorker({
-    params: await withArchiveResume(runtime, {
-      ...linkedParams,
-      timeoutMs: resolveWorkerStartReadinessTimeoutMs(params.timeoutMs)
-    }),
+    params: launchParams,
     runtime,
     db,
     bindRun: () => bindRun().run,
@@ -146,7 +147,7 @@ export async function startWorker(
   const started = withTerminalUsage(runtime, withLink(withRun(next)))
   return checked && started && typeof started === 'object'
     ? { ...started, linkedItem: checked.linkedItem }
-    : started
+    : withRestoredBranch(started, launchParams.archivedResume?.branch)
 }
 
 /** What every start checks and binds before it is placed, here or on a paired server. */
