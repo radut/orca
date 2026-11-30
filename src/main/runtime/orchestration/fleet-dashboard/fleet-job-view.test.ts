@@ -8,6 +8,7 @@ describe('redactJobCommand', () => {
     expect(redactJobCommand("curl -H 'Authorization: Bearer abc' https://x.test")).toBe('curl …')
     expect(redactJobCommand('git clone https://user:pw@host.test/r.git')).toBe('git clone …')
     expect(redactJobCommand('deploy --token=abc')).toBe('deploy …')
+    expect(redactJobCommand('deploy ghp_abcdefghijklmnopqrstuvwxyz0123')).toBe('deploy …')
     expect(redactJobCommand('A=1 B=2')).toBe('')
   })
 })

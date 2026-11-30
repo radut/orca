@@ -19,7 +19,15 @@ export const DRAIN_RETRY_MS = 20_000
 export const DRAIN_TURN_DEADLINE_MS = 30 * 60_000
 
 /** Refusals that only mean "not at a turn end yet": the worker stays queued. */
-const NOT_YET = new Set(['worker_busy', 'timeout', 'request_timeout', 'remote_timeout'])
+// move_in_progress: a seal that timed out here may still be finishing there; asking again
+// continues that move's generation.
+const NOT_YET = new Set([
+  'worker_busy',
+  'move_in_progress',
+  'timeout',
+  'request_timeout',
+  'remote_timeout'
+])
 
 /** Where the worker would go now (`here` is this coordinator), or null when nothing fits. */
 export async function drainTarget(

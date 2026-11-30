@@ -2,7 +2,7 @@ import type { HostJob } from '../../../../shared/orchestration/hosts/host-job-co
 import type { FleetHostJob } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 
 const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/
-const SECRET_LOOKING = /[=:@]|:\/\//
+const SECRET_LOOKING = /[=:@]|:\/\/|[A-Za-z0-9_+/-]{20,}/
 
 /** The program and its first plain argument: command lines can carry inline secrets (VAR=…,
  *  headers, URLs with credentials), and the snapshot reaches the phone. */
