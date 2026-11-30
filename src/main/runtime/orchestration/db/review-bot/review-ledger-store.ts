@@ -38,6 +38,11 @@ CREATE TABLE IF NOT EXISTS review_bot_runs (
   received_at     TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_review_bot_runs_worktree ON review_bot_runs(worktree_id, received_at);
+-- The paired host a review report was imported from; a report filed on this Orca has no row.
+CREATE TABLE IF NOT EXISTS review_bot_report_origins (
+  message_id      TEXT PRIMARY KEY,
+  environment_id  TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS review_bot_meta (
   key             TEXT PRIMARY KEY,
   value           TEXT NOT NULL
@@ -237,4 +242,25 @@ export function writeReviewMeta(db: OrchestrationDb, key: string, value: string)
        ON CONFLICT(key) DO UPDATE SET value = excluded.value`
     )
     .run(key, value)
+}
+
+/** Called by the import of a paired host's mail: which host a report came in from. */
+export function recordReviewReportOrigin(
+  db: OrchestrationDb,
+  messageId: string,
+  environmentId: string
+): void {
+  db.db
+    .prepare(
+      'INSERT OR IGNORE INTO review_bot_report_origins (message_id, environment_id) VALUES (?, ?)'
+    )
+    .run(messageId, environmentId)
+}
+
+/** The host a report was imported from; null for one filed on this Orca. */
+export function reviewReportOrigin(db: OrchestrationDb, messageId: string): string | null {
+  const row = db.db
+    .prepare('SELECT environment_id FROM review_bot_report_origins WHERE message_id = ?')
+    .get(messageId)
+  return typeof row?.environment_id === 'string' ? row.environment_id : null
 }

@@ -7,6 +7,8 @@ import { dropReaderlessRunQuestions } from '../questions/readerless-run-question
 import { OrchestrationError } from '../../orchestration-error'
 import type { MessageType, RunRow } from '../orchestration-records'
 import type { OrchestrationDb } from '../orchestration-db'
+import { parseReviewFindingsReport } from '../../../../../shared/review-bot/review-bot-report'
+import { recordReviewReportOrigin } from '../review-bot/review-ledger-store'
 import { presentImportedPeerItem } from '../../mailbox/formatting/imported-peer-item-presentation'
 import {
   reconcileTaskAfterDispatchInterruption,
@@ -213,6 +215,10 @@ function importWorkerMail(
   if (mail.dispatchId && mail.taskId) {
     // After the insert, so its peer-Run queue trigger never carries a server's Dispatch onward.
     recordMessageSenderDispatch(db, mail.id, mail.dispatchId)
+  }
+  if (parseReviewFindingsReport(mail.message.payload)) {
+    // The review bot admits a report only from the host whose link it came in under.
+    recordReviewReportOrigin(db, mail.id, link.environment_id)
   }
   if (mail.message.type === 'question') {
     // No one coordinates the Run here now, or its chat was deleted: its worker there is told at once.

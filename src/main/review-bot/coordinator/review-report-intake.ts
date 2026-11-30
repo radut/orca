@@ -8,6 +8,7 @@ import {
 } from '../../../shared/review-bot/review-bot-report'
 import {
   getReviewWorkspace,
+  reviewReportOrigin,
   readReviewMeta,
   writeReviewMeta
 } from '../../runtime/orchestration/db/review-bot/review-ledger-store'
@@ -80,15 +81,6 @@ function dispatchOwner(
     : null
 }
 
-/** Mail of a Run this Orca coordinates on a host comes home under that host's link. */
-function cameFrom(db: OrchestrationDb, runId: string, environmentId: string): boolean {
-  return (
-    db.db
-      .prepare('SELECT 1 AS hit FROM remote_run_links WHERE run_id = ? AND environment_id = ?')
-      .get(runId, environmentId) !== undefined
-  )
-}
-
 /** A report counts only from the worker it names, about the worktree that worker owns. */
 export function admitReport(
   db: OrchestrationDb,
@@ -108,10 +100,8 @@ export function admitReport(
   if (owner.worktreeId !== report.worktreeId) {
     return { messageId: row.id, reason: 'the report names a workspace its worker does not own' }
   }
-  if (
-    owner.environmentId !== COORDINATOR_HOST_ID &&
-    !cameFrom(db, row.runId, owner.environmentId)
-  ) {
+  // A host's report comes in under its own link; one filed on this Orca was never imported.
+  if ((reviewReportOrigin(db, row.id) ?? COORDINATOR_HOST_ID) !== owner.environmentId) {
     return {
       messageId: row.id,
       reason: 'the report did not come in from the host that owns the worker'

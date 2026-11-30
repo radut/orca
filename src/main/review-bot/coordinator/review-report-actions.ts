@@ -36,7 +36,7 @@ function workspaceFlag(workspace: Pick<ReviewWorkspace, 'dispatchId' | 'worktree
 
 /** A one-time code the owner (or the bot, on the owner's answer) passes to resume; the worker never sees it. */
 function issueResumeCode(db: OrchestrationDb, worktreeId: string): string {
-  const code = randomBytes(4).toString('hex')
+  const code = randomBytes(16).toString('hex')
   writeReviewMeta(db, resumeCodeKey(worktreeId), code)
   return code
 }

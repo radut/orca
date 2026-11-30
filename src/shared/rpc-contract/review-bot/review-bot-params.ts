@@ -33,7 +33,7 @@ export const ReviewBotResumeParams = lazyZodSchema(() =>
     dispatch: z.string().min(1).max(200).optional(),
     code: z
       .string()
-      .regex(/^[0-9a-f]{8}$/)
+      .regex(/^[0-9a-f]{32}$/)
       .optional()
   })
 )
