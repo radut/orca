@@ -5740,6 +5740,10 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "Terminal did not initialize - no ready signal from the terminal view"
+    },
+    "agentExit": {
+      "exited": "{{agent}} is no longer running in this terminal.",
+      "resumePreviousChat": "Resume previous chat"
     }
   },
   "bots": {
