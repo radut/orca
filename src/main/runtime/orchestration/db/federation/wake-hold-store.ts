@@ -8,6 +8,7 @@ export const WAKE_HOLD_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS wake_holds (
   dispatch_id      TEXT PRIMARY KEY,
   terminal_handle  TEXT NOT NULL,
+  pty_id           TEXT NOT NULL,
   woke_at          TEXT NOT NULL,
   last_generation  INTEGER,
   verdict          TEXT CHECK(verdict IN ('go', 'superseded')),
@@ -20,6 +21,8 @@ export type WakeHoldVerdict = 'go' | 'superseded'
 export type WakeHold = {
   dispatchId: string
   terminalHandle: string
+  /** The exact PTY frozen: every later signal or kill targets it, never whatever the handle shows now. */
+  ptyId: string
   wokeAt: string
   lastGeneration: number | null
   verdict: WakeHoldVerdict | null
@@ -29,6 +32,7 @@ export type WakeHold = {
 type WakeHoldRow = {
   dispatch_id: string
   terminal_handle: string
+  pty_id: string
   woke_at: string
   last_generation: number | null
   verdict: string | null
@@ -38,6 +42,7 @@ type WakeHoldRow = {
 const toHold = (row: WakeHoldRow): WakeHold => ({
   dispatchId: row.dispatch_id,
   terminalHandle: row.terminal_handle,
+  ptyId: row.pty_id,
   wokeAt: row.woke_at,
   lastGeneration: row.last_generation,
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the CHECK constraint bounds verdict.
@@ -78,16 +83,16 @@ export function readWakeHold(db: OrchestrationDb, dispatchId: string): WakeHold 
 /** A new wake turns a hold being released (go) into a fresh one; an unanswered or superseded one stays. */
 export function addWakeHold(
   db: OrchestrationDb,
-  hold: Pick<WakeHold, 'dispatchId' | 'terminalHandle' | 'wokeAt'>
+  hold: Pick<WakeHold, 'dispatchId' | 'terminalHandle' | 'ptyId' | 'wokeAt'>
 ): void {
   db.db
     .prepare(
-      `INSERT INTO wake_holds (dispatch_id, terminal_handle, woke_at) VALUES (?, ?, ?)
+      `INSERT INTO wake_holds (dispatch_id, terminal_handle, pty_id, woke_at) VALUES (?, ?, ?, ?)
        ON CONFLICT(dispatch_id) DO UPDATE SET
-         woke_at = excluded.woke_at, verdict = NULL, resume_sends = 0
+         pty_id = excluded.pty_id, woke_at = excluded.woke_at, verdict = NULL, resume_sends = 0
        WHERE wake_holds.verdict = 'go'`
     )
-    .run(hold.dispatchId, hold.terminalHandle, hold.wokeAt)
+    .run(hold.dispatchId, hold.terminalHandle, hold.ptyId, hold.wokeAt)
 }
 
 /** Records the home's verdict for one exact hold; true when it now stands. Superseded never turns go;

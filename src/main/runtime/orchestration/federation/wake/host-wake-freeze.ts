@@ -26,12 +26,14 @@ export type WakeAnswerVerdict = 'go' | 'superseded'
 
 export type HostWakeFreezeDeps = {
   db: () => OrchestrationDb | null
-  /** Stops (SIGSTOP) or resumes (SIGCONT) every process of a terminal; false when it has no live process. */
-  signalTerminal: (handle: string, signal: 'SIGSTOP' | 'SIGCONT') => Promise<boolean>
+  /** The PTY a terminal handle shows now; null when it has none. Read once, when the hold is made. */
+  resolvePty: (handle: string) => string | null
+  /** Stops (SIGSTOP) or resumes (SIGCONT) every process of one exact PTY. */
+  signalPty: (ptyId: string, signal: 'SIGSTOP' | 'SIGCONT') => Promise<void>
   /** Stops a superseded worker and its helpers; true only when the stop is confirmed. */
   stopSuperseded: (dispatchId: string) => Promise<boolean>
-  /** Kills every process of a terminal, frozen or not; true once none is left. */
-  terminateTerminal: (handle: string) => Promise<boolean>
+  /** Kills every process of one exact PTY, frozen or not; true only once that PTY is proven gone. */
+  terminatePty: (ptyId: string) => Promise<boolean>
   now?: () => number
   monotonic?: () => number
 }
@@ -127,7 +129,7 @@ export class HostWakeFreeze {
     if (hold.verdict !== 'go') {
       return
     }
-    await this.deps.signalTerminal(hold.terminalHandle, 'SIGCONT')
+    await this.deps.signalPty(hold.ptyId, 'SIGCONT')
     countWakeResumeSend(db, hold, RESUME_SENDS)
   }
 
@@ -158,7 +160,7 @@ export class HostWakeFreeze {
       if (active && !(await this.deps.stopSuperseded(dispatchId))) {
         return false
       }
-      if (!(await this.deps.terminateTerminal(hold.terminalHandle))) {
+      if (!(await this.deps.terminatePty(hold.ptyId))) {
         return false
       }
       removeWakeHold(db, dispatchId)
@@ -193,15 +195,16 @@ export class HostWakeFreeze {
     }
     const frozen: string[] = []
     for (const work of listFreezableDispatches(db)) {
+      const ptyId = this.deps.resolvePty(work.terminalHandle)
+      if (!ptyId) {
+        // No live process to freeze; the zombie rule covers it if it comes back.
+        continue
+      }
       // In the hold's queue, so no answer or resume for its previous hold interleaves with this freeze.
       await this.serialized(work.dispatchId, async () => {
-        addWakeHold(db, {
-          dispatchId: work.dispatchId,
-          terminalHandle: work.terminalHandle,
-          wokeAt
-        })
+        addWakeHold(db, { ...work, ptyId, wokeAt })
         try {
-          await this.deps.signalTerminal(work.terminalHandle, 'SIGSTOP')
+          await this.deps.signalPty(ptyId, 'SIGSTOP')
         } catch (error) {
           console.warn(`[orchestration] Freezing ${work.dispatchId} after wake failed:`, error)
         }

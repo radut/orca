@@ -23,23 +23,19 @@ export function runtimeHostWakeFreeze(runtime: WakeFreezeRuntime): HostWakeFreez
           return null
         }
       },
-      signalTerminal: async (handle, signal) => {
-        const ptyId = runtime.resolveLeafForHandle(handle)?.ptyId
-        if (!ptyId) {
-          return false
-        }
+      resolvePty: (handle) => runtime.resolveLeafForHandle(handle)?.ptyId ?? null,
+      signalPty: async (ptyId, signal) => {
         await getProviderForPty(ptyId).sendSignal(ptyId, signal)
-        return true
       },
-      terminateTerminal: async (handle) => {
-        const ptyId = runtime.resolveLeafForHandle(handle)?.ptyId
-        if (!ptyId) {
-          // No live terminal under that handle: nothing of it is left to run.
+      terminatePty: async (ptyId) => {
+        const provider = getProviderForPty(ptyId)
+        if ((await provider.probePtyLiveness?.(ptyId)) === false) {
           return true
         }
         // Immediate: every process group is killed outright, which needs no resume first.
-        await getProviderForPty(ptyId).shutdown(ptyId, { immediate: true })
-        return true
+        await provider.shutdown(ptyId, { immediate: true })
+        // Gone only when the provider says so; an unknown answer is tried again.
+        return (await provider.probePtyLiveness?.(ptyId)) === false
       },
       stopSuperseded: async (dispatchId) => {
         const { stopWorkerAndHelpers } =
