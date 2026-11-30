@@ -20,6 +20,7 @@ import {
 import { callRemoteOwnedServer } from '../../../../../orchestration/federation/remote-owned/remote-owned-calls'
 import { startRemoteOwnedWorker } from '../../../../../orchestration/federation/remote-owned/remote-owned-start'
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
+import { isPersonCaller } from '../../access/worker-approval-access'
 import { startWorker } from '../worker-start-method'
 import { sealWorkerForMove } from './worker-session-seal'
 import {
@@ -44,7 +45,8 @@ type MoveParams = z.infer<typeof WorkerMoveParams>
 export type WorkerMoveCaller = Pick<
   RpcContext,
   'runtime' | 'orchestrationMutation' | 'orchestrationCompatibilityEvidence' | 'orchestrationCaller'
->
+> &
+  Partial<Pick<RpcContext, 'caller' | 'clientKind' | 'clientCapabilities'>>
 
 export const ORCHESTRATION_WORKER_MOVE_METHODS = [
   defineOrchestrationMethod({
@@ -55,7 +57,7 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
     params: WorkerMoveParams,
     handler: async (params, ctx) => {
       if (params.lost) {
-        await refuseReachableSource(ctx.runtime, params.dispatch)
+        await requireLostSource(ctx, params.dispatch)
       }
       return moveWorker(params, ctx, params.lost ? 'resuming' : 'moving')
     }
@@ -149,6 +151,13 @@ async function runMove(
       // Late reports from the sealed attempt change nothing here; the Task can be retried.
       settleRemoteAttemptHere(db, params.dispatch, 'abandoned')
     }
+    if (source.conversationId) {
+      // What the old attempt was given ends before the new one starts (its push branch frees up).
+      noteWorkerSuperseded(db, {
+        conversationId: source.conversationId,
+        dispatchId: params.dispatch
+      })
+    }
     const ref = { taskId: source.taskId, dispatchId: params.dispatch }
     const to = target ? serverHost(runtime, source.taskId, target) : ARCHIVE_HERE
     // A lost host cannot serve its archive: the target's or this Orca's shared copy stands in.
@@ -174,12 +183,6 @@ async function runMove(
       { kind: 'replaced', replacementDispatchId: moved, at: at() },
       operationId
     )
-    if (source.conversationId) {
-      noteWorkerSuperseded(db, {
-        conversationId: source.conversationId,
-        dispatchId: params.dispatch
-      })
-    }
     noticeWorkerMoved(runtime, {
       taskId: source.taskId,
       from: params.dispatch,
@@ -280,18 +283,27 @@ function dispatchIdOf(receipt: unknown): string {
 }
 
 /**
- * `--lost` skips the seal, so it is only for a worker whose host no longer answers: a reachable one
- * could still be running the agent, and the Task would run twice.
+ * `--lost` skips the seal, so silence alone never allows it: the lease must already say lost (with
+ * evidence, or a person's confirmation), or a person asks and the server does not answer. Otherwise
+ * a network blip could leave the agent running on the old host beside the resumed one.
  */
-async function refuseReachableSource(
-  runtime: OrcaRuntimeService,
-  dispatchId: string
-): Promise<void> {
+async function requireLostSource(ctx: WorkerMoveCaller, dispatchId: string): Promise<void> {
+  const { runtime } = ctx
   const record = getRemoteDispatch(runtime.getOrchestrationDb(), dispatchId)
   if (!record) {
     throw new OrchestrationError(
       'invalid_argument',
       `Dispatch ${dispatchId} runs on this computer; move it without --lost. No effects were applied.`,
+      { effectsApplied: false }
+    )
+  }
+  if (federationLeases(runtime)?.getDispatchLease(dispatchId)?.state === 'lost') {
+    return
+  }
+  if (!isPersonCaller(ctx)) {
+    throw new OrchestrationError(
+      'permission_denied',
+      `Dispatch ${dispatchId} is not known lost; only a person may resume it with --lost. No effects were applied.`,
       { effectsApplied: false }
     )
   }
@@ -308,4 +320,5 @@ async function refuseReachableSource(
       { effectsApplied: false }
     )
   }
+  console.info('[orchestration] a person confirmed a lost worker for resume', dispatchId)
 }

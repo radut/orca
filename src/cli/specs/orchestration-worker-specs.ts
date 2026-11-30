@@ -120,7 +120,7 @@ export const ORCHESTRATION_WORKER_COMMAND_SPECS: CommandSpec[] = [
       'A worker in a turn is refused; send the move again once it rests, or --force to cut the turn.',
       'Git-ignored files (dependencies, build output) are not moved; the target runs the project setup.',
       'The old worktree is kept on the source until you release it.',
-      '--lost resumes a worker whose server no longer answers from its newest archived turn, without stopping it there; it is refused while that server answers.'
+      '--lost resumes a worker from its newest archived turn without stopping it on its server: only once its lease says lost (Kubernetes evidence, or server-lost by a person), or when a person asks in the app and the server does not answer.'
     ]
   },
   {
