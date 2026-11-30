@@ -17,6 +17,7 @@ import {
   BROWSER_IDENTITY_RUNTIME_CAPABILITY,
   BROWSER_TAB_CREATE_KNOWN_ID_RUNTIME_CAPABILITY
 } from '../../../shared/browser/runtime/browser-runtime-capabilities'
+import { readHostIncarnation } from './host-incarnation'
 import { orcaAccountRuntimeCapabilities } from '../../orca-profiles/orca-server-sign-in-slot'
 import { googleRuntimeCapabilities } from '../../google/google-connect-slot'
 import {
@@ -199,6 +200,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
         message: TERMINAL_PERSISTENCE_UNAVAILABLE_MESSAGE
       })
     }
+    const hostIncarnation = readHostIncarnation()
     return {
       runtimeId: this.runtimeId,
       rendererGraphEpoch: this.rendererGraphEpoch,
@@ -215,6 +217,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       ...(windowsProcessStartTimeAvailable ? { windowsProcessStartTimeAvailable } : {}),
       hostPlatform: process.platform,
       machineName: this.readMachineName(),
+      ...(hostIncarnation ? { hostIncarnation } : {}),
       terminalWindowsShell: this.store?.getSettings?.().terminalWindowsShell ?? null,
       floatingWorkspaceEnabled: this.store?.getSettings?.().floatingTerminalEnabled === true,
       protocolVersion: RUNTIME_PROTOCOL_VERSION,

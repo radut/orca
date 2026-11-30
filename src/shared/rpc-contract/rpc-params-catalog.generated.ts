@@ -716,6 +716,11 @@ import {
   FederationReadParams
 } from './orchestration/orchestration-federation-control-params'
 import {
+  DispatchLeaseResolveParams,
+  ServerLeaseConfirmLostParams,
+  ServerLeaseListParams
+} from './orchestration/orchestration-federation-lease-params'
+import {
   FederationAckParams,
   FederationImportParams,
   FederationPullParams
@@ -2024,6 +2029,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.check': CheckParams,
   'orchestration.crewSubscribe': CrewSubscribeParams,
   'orchestration.dispatch': DispatchParams,
+  'orchestration.dispatchLeaseResolve': DispatchLeaseResolveParams,
   'orchestration.dispatchShow': DispatchShowParams,
   'orchestration.federationAck': FederationAckParams,
   'orchestration.federationAttachStart': FederationAttachStartParams,
@@ -2057,6 +2063,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.runShow': RunShowParams,
   'orchestration.runStop': RunStopParams,
   'orchestration.runUse': RunUseParams,
+  'orchestration.serverLeaseConfirmLost': ServerLeaseConfirmLostParams,
+  'orchestration.serverLeaseList': ServerLeaseListParams,
   'orchestration.sessionAddress': SessionAddressParams,
   'orchestration.sessionWorkers': SessionWorkersParams,
   'orchestration.taskCreate': TaskCreateParams,

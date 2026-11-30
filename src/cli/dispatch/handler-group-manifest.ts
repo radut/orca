@@ -157,6 +157,9 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'orchestration gate-create',
       'orchestration gate-resolve',
       'orchestration gate-list',
+      'orchestration server-list',
+      'orchestration server-lost',
+      'orchestration lease-resolve',
       'orchestration reset'
     ],
     load: async () =>

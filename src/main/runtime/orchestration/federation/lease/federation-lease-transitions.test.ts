@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest'
+import type { FederationServerLease } from '../../../../../shared/orchestration/federation/federation-lease-contract'
+import type { StoredDispatchLease } from '../../db/federation/federation-lease-store'
+import {
+  stepDispatchLease,
+  stepServerLease,
+  type ServerStepInput
+} from './federation-lease-transitions'
+
+const T0 = Date.parse('2026-11-30T10:00:00Z')
+const SUSPECT_MS = 45_000
+
+function input(patch: Partial<ServerStepInput>): ServerStepInput {
+  return {
+    environmentId: 'env-1',
+    environmentName: 'worker-0',
+    outcome: { kind: 'unreachable' },
+    evidence: null,
+    now: T0,
+    watchedSince: T0,
+    suspectAfterMs: SUSPECT_MS,
+    ...patch
+  }
+}
+
+const answered = (hostIncarnation: string) =>
+  ({ kind: 'answered', runtimeId: `rt-${hostIncarnation}`, hostIncarnation }) as const
+
+function liveServer(): FederationServerLease {
+  return stepServerLease(null, input({ outcome: answered('boot-a') })).lease
+}
+
+function dispatch(patch: Partial<StoredDispatchLease> = {}): StoredDispatchLease {
+  return {
+    dispatchId: 'd-1',
+    environmentId: 'env-1',
+    kind: 'remote_owned',
+    state: 'live',
+    runtimeId: 'rt-boot-a',
+    hostIncarnation: 'boot-a',
+    lastSeenAt: new Date(T0).toISOString(),
+    changedAt: new Date(T0).toISOString(),
+    reason: null,
+    resolution: null,
+    evidence: null,
+    ...patch
+  }
+}
+
+describe('federation lease transitions', () => {
+  it('never turns silence into lost without evidence that the server is gone', () => {
+    let lease = liveServer()
+    // An hour of a network cut, probed every 10 s, with a provider that cannot see the server.
+    for (let at = T0; at <= T0 + 3_600_000; at += 10_000) {
+      const evidence = { verdict: 'present' as const, observedAt: new Date(at).toISOString() }
+      lease = stepServerLease(lease, input({ now: at, evidence })).lease
+      expect(lease.state).not.toBe('lost')
+    }
+    expect(lease.state).toBe('suspect')
+    const gone = { verdict: 'gone' as const, observedAt: new Date(T0).toISOString() }
+    const lost = stepServerLease(lease, input({ now: T0 + 3_610_000, evidence: gone }))
+    expect(lost.lease.state).toBe('lost')
+    expect(lost.lease.lostReason).toBe('evidence_gone')
+  })
+
+  it('does not lapse a lease from before the coordinator started watching', () => {
+    const stale = { ...liveServer(), lastSeenAt: new Date(T0 - 86_400_000).toISOString() }
+    const step = stepServerLease(stale, input({ now: T0 + 1_000, watchedSince: T0 }))
+    expect(step.lease.state).toBe('live')
+  })
+
+  it('reports a dispatch restarted when its host incarnation changes, not when Orca restarts', () => {
+    const server = liveServer()
+    const orcaRestart = stepServerLease(
+      server,
+      input({ outcome: { ...answered('boot-a'), runtimeId: 'rt-2' } })
+    )
+    expect(stepDispatchLease(dispatch(), orcaRestart, T0).lease.state).toBe('live')
+    const podRestart = stepServerLease(server, input({ outcome: answered('boot-b') }))
+    const step = stepDispatchLease(dispatch(), podRestart, T0)
+    expect(step.lease.state).toBe('restarted')
+    expect(step.event).toBe('dispatch_restarted')
+  })
+
+  it('raises lost once, never for a resolved lease, and a replaced one answering is a zombie', () => {
+    const lost = stepServerLease(
+      liveServer(),
+      input({ outcome: { kind: 'lost', reason: 'user_confirmed' } })
+    )
+    const first = stepDispatchLease(dispatch(), lost, T0)
+    expect(first.event).toBe('dispatch_lost')
+    expect(stepDispatchLease(first.lease, lost, T0).event).toBeNull()
+    const moving = dispatch({ resolution: { kind: 'moving', at: '' } })
+    expect(stepDispatchLease(moving, lost, T0).event).toBeNull()
+
+    const back = stepServerLease(lost.lease, input({ outcome: answered('boot-a') }))
+    expect(stepDispatchLease(first.lease, back, T0).event).toBe('dispatch_recovered')
+    const replaced = {
+      ...first.lease,
+      resolution: { kind: 'replaced' as const, replacementDispatchId: 'd-2', at: '' }
+    }
+    expect(stepDispatchLease(replaced, back, T0).event).toBe('dispatch_zombie_seen')
+  })
+})

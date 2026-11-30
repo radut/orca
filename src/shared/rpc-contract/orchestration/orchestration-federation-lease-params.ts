@@ -1,0 +1,17 @@
+import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import { OptionalString, requiredString } from '../rpc-param-primitives'
+
+export const ServerLeaseListParams = lazyZodSchema(() => z.object({}))
+
+export const ServerLeaseConfirmLostParams = lazyZodSchema(() =>
+  z.object({ server: requiredString('Missing --server') })
+)
+
+export const DispatchLeaseResolveParams = lazyZodSchema(() =>
+  z.object({
+    dispatch: requiredString('Missing --dispatch'),
+    resolution: z.enum(['replaced', 'resumed', 'moving', 'abandoned']),
+    replacement: OptionalString
+  })
+)
