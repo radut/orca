@@ -1,13 +1,43 @@
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { removeReviewerSnapshot } from './reviewer-snapshot'
 import {
+  clearAttachmentSnapshot,
   getWorkerAttachment,
+  listSnapshotAttachments,
   listWorkerAttachments
 } from '../../db/worker-dispatch/worker-attachment-store'
+import type { WorkerAttachment } from '../../../../../shared/orchestration/workers/worker-attach-contract'
 import { onWorkerSettled } from '../../db/worker-dispatch/worker-settle-observers'
 import { WORKER_SETTLED_STATES } from '../../terminal-authority/release/worker-terminal-ownership'
 
 let installed = false
+
+/** Removes a reviewer's snapshot (clone, workspace, pinning ref) and forgets it. */
+async function dropSnapshot(runtime: OrcaRuntimeService, a: WorkerAttachment): Promise<void> {
+  if (!a.snapshotPath || !a.snapshotSourcePath || !a.snapshotRef || !a.snapshotCommit) {
+    return
+  }
+  await removeReviewerSnapshot(runtime, {
+    commit: a.snapshotCommit,
+    path: a.snapshotPath,
+    workspaceId: a.snapshotWorkspaceId ?? '',
+    sourcePath: a.snapshotSourcePath,
+    ref: a.snapshotRef
+  })
+  clearAttachmentSnapshot(runtime.getOrchestrationDb(), a.dispatchId)
+}
+
+/** At startup: snapshots of reviewers that ended while nothing observed it (their host went
+ *  down with them) are removed, so pinning refs never keep objects alive forever. */
+function sweepEndedReviewers(runtime: OrcaRuntimeService): void {
+  const db = runtime.getOrchestrationDb()
+  for (const a of listSnapshotAttachments(db)) {
+    const state = db.getWorkerDispatch(a.dispatchId)?.state
+    if (state === undefined || WORKER_SETTLED_STATES.includes(state)) {
+      void dropSnapshot(runtime, a)
+    }
+  }
+}
 
 /**
  * Attached agents' lifecycle on the host that runs them (arch §10): when a worker ends, the agents
@@ -19,17 +49,12 @@ export function installAttachedLifecycle(runtime: OrcaRuntimeService): void {
     return
   }
   installed = true
+  sweepEndedReviewers(runtime)
   onWorkerSettled((dispatchId) => {
     const db = runtime.getOrchestrationDb()
     const own = getWorkerAttachment(db, dispatchId)
-    if (own?.snapshotPath && own.snapshotSourcePath && own.snapshotRef && own.snapshotCommit) {
-      void removeReviewerSnapshot(runtime, {
-        commit: own.snapshotCommit,
-        path: own.snapshotPath,
-        workspaceId: own.snapshotWorkspaceId ?? '',
-        sourcePath: own.snapshotSourcePath,
-        ref: own.snapshotRef
-      })
+    if (own) {
+      void dropSnapshot(runtime, own)
     }
     const running = listWorkerAttachments(db, dispatchId).filter((a) => {
       const state = db.getWorkerDispatch(a.dispatchId)?.state

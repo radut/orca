@@ -118,3 +118,21 @@ export function workerShowFleetFields(db: OrchestrationDb, dispatchId: string) {
     ...workerAttachmentFields(db, dispatchId)
   }
 }
+
+/** Reviewers whose snapshot is still recorded, for the startup sweep. */
+export function listSnapshotAttachments(db: OrchestrationDb): WorkerAttachment[] {
+  return db.db
+    .prepare('SELECT * FROM worker_attachments WHERE snapshot_ref IS NOT NULL')
+    .all()
+    .flatMap((row) => fromRow(row) ?? [])
+}
+
+/** Forgets a reviewer's snapshot once it was removed. */
+export function clearAttachmentSnapshot(db: OrchestrationDb, dispatchId: string): void {
+  db.db
+    .prepare(
+      `UPDATE worker_attachments SET snapshot_path = NULL, snapshot_workspace = NULL,
+         snapshot_source = NULL, snapshot_ref = NULL WHERE dispatch_id = ?`
+    )
+    .run(dispatchId)
+}
