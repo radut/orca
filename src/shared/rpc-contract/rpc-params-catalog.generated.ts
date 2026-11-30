@@ -2230,6 +2230,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'relayClient.certPut': RelayClientCertPutParams,
   'relayClient.csr': RelayClientCsrParams,
   'relayClient.reset': RelayClientCsrParams,
+  'relayClient.toolConfig': RelayClientCsrParams,
   'repo.add': RepoPath,
   'repo.addRemote': RepoAddRemote,
   'repo.baseRefDefault': RepoSelector,

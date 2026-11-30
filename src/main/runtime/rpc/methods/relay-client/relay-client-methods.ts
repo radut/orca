@@ -59,6 +59,18 @@ export const RELAY_CLIENT_METHODS = [
       return stored
     }
   }),
+  // Rewrite rules and the npm config path for a job's terminal here; nothing secret.
+  defineMethod({
+    name: 'relayClient.toolConfig',
+    permission: 'workspace',
+    params: RelayClientCsrParams,
+    handler: async (_params, ctx) => {
+      coordinatorDevice(ctx)
+      const { relayHostToolConfig } =
+        await import('../../../orchestration/hosts/relay/relay-host-tool-config')
+      return relayHostToolConfig()
+    }
+  }),
   defineMethod({
     name: 'relayClient.reset',
     permission: 'workspace',

@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS host_jobs (
   -- The pairing generation the job was placed under; every call there is fenced to it.
   pairing_revision  INTEGER,
   host_name         TEXT NOT NULL,
+  -- The host repo the job names for git through the relay (--repo); null: none.
+  host_repo         TEXT,
   -- The host incarnation the terminal was created under; another one means the terminal is gone.
   host_incarnation  TEXT,
   -- Who started it, to tell when it ends; null when the caller had no address.
@@ -54,6 +56,7 @@ export type StoredHostJob = HostJob & {
   pairingRevision: number | null
   hostIncarnation: string | null
   notifyTo: string | null
+  hostRepo: string | null
 }
 
 function fromRow(row: Record<string, unknown> | undefined): StoredHostJob | null {
@@ -69,6 +72,7 @@ function fromRow(row: Record<string, unknown> | undefined): StoredHostJob | null
     hostIncarnation: text(row, 'host_incarnation'),
     createSent: row.create_sent === 1,
     notifyTo: text(row, 'notify_to'),
+    hostRepo: text(row, 'host_repo'),
     hostName: text(row, 'host_name') ?? '',
     worktree: text(row, 'worktree') ?? '',
     command: text(row, 'command') ?? '',
@@ -133,6 +137,7 @@ export function claimHostJob(
       job.pairingRevision,
       job.hostName,
       job.notifyTo,
+      job.hostRepo,
       job.worktree,
       job.command
     )

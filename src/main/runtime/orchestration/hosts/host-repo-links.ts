@@ -42,8 +42,14 @@ export async function setHostRepoLink(
   params: LinkParams,
   ctx: Pick<RpcContext, 'orchestrationCaller'>
 ): Promise<{ links: HostRepoLink[] }> {
-  if (ctx.orchestrationCaller?.kind === 'peer') {
-    throw new OrchestrationError('forbidden', 'A paired Orca cannot change this Orca’s repo links.')
+  // A link widens what work on a host may fetch and push: yours to add, never an agent's or a
+  // paired Orca's; anyone here may remove one.
+  if (!params.remove && ctx.orchestrationCaller) {
+    throw new OrchestrationError(
+      'forbidden',
+      'Repo links are added by you outside an agent session. No effects were applied.',
+      { effectsApplied: false }
+    )
   }
   const server = await runtime.resolveOrchestrationWorkerServer(params.host)
   const db = runtime.getOrchestrationDb()

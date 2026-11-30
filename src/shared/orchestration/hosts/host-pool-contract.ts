@@ -45,7 +45,8 @@ export type PoolMember = {
   updatedAt: string
 }
 
-export type HostPoolStatus = { pool: HostPool; members: PoolMember[] }
+/** waiting: when each start now waiting for room in the pool began, oldest first. */
+export type HostPoolStatus = { pool: HostPool; members: PoolMember[]; waiting: string[] }
 export type HostPoolListResult = { pools: HostPoolStatus[] }
 
 /** The exit status a create or resume step uses for "no capacity now" (EX_TEMPFAIL). */

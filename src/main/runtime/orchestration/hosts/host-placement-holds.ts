@@ -1,3 +1,4 @@
+import { noteRoomFreed } from './host-placement-wait'
 import type { PlacementCandidate } from '../../../../shared/orchestration/hosts/host-placement'
 
 // Starts placed but not yet recorded on their host; counted as load so two concurrent selector
@@ -16,6 +17,7 @@ export function holdHost(environmentId: string): () => void {
       return
     }
     released = true
+    noteRoomFreed()
     const left = (inFlight.get(environmentId) ?? 1) - 1
     if (left > 0) {
       inFlight.set(environmentId, left)

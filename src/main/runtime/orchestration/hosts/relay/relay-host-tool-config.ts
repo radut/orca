@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
 import { relayClientMaterial, writeRelayClientFile } from './relay-client-store'
+import { setRelayGitRewrites } from '../../../../git/command-runner/git-environment/relay-git-rewrites'
 
 /** Forges whose git traffic goes through the coordinator's relay; their own addresses are never used. */
 const RELAYED_FORGES = ['github.com', 'gitlab.com'] as const
@@ -48,27 +49,14 @@ export async function relayHostToolConfig(): Promise<RelayHostToolConfig | null>
   }
 }
 
-// The GIT_CONFIG_* entries this process added, so a second call replaces them instead of adding more.
-let applied: { start: number; count: number } | null = null
-
 /**
  * Points the git this Orca itself runs on a relay host (worktree creation, restore fetches) at the
- * relay too, through the loopback forwarder that presents the host's certificate: the same
- * rewrite rules, added to this process's environment after any the owner set. A no-op until a
- * coordinator has set this host's relay. Launches set their own GIT_CONFIG_* and are unaffected.
+ * relay too, through the loopback forwarder that presents the host's certificate. Only Orca's own
+ * git runner gets the rules; the owner's terminals and other children keep their environment.
+ * A no-op until a coordinator has set this host's relay.
  */
 export async function applyRelayGitToHostProcess(): Promise<boolean> {
   const config = await relayHostToolConfig()
-  if (!config) {
-    return false
-  }
-  const env = process.env
-  const start = applied?.start ?? (Number(env.GIT_CONFIG_COUNT ?? 0) || 0)
-  config.gitConfig.forEach(([key, value], index) => {
-    env[`GIT_CONFIG_KEY_${start + index}`] = key
-    env[`GIT_CONFIG_VALUE_${start + index}`] = value
-  })
-  env.GIT_CONFIG_COUNT = String(start + config.gitConfig.length)
-  applied = { start, count: config.gitConfig.length }
-  return true
+  setRelayGitRewrites(config?.gitConfig ?? null)
+  return config !== null
 }

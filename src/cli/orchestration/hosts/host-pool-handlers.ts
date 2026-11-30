@@ -17,8 +17,8 @@ function formatPools(result: HostPoolListResult): string {
     return 'No pools are declared.'
   }
   return result.pools
-    .flatMap(({ pool, members }) => [
-      `${pool.name}: ${members.length}/${pool.maxMembers} members, ${pool.memberMaxWorkers} worker(s) each, idle suspend ${pool.idleSuspendSeconds}s, recipe ${pool.recipeId} in ${pool.repoPath}`,
+    .flatMap(({ pool, members, waiting }) => [
+      `${pool.name}: ${members.length}/${pool.maxMembers} members, ${pool.memberMaxWorkers} worker(s) each, idle suspend ${pool.idleSuspendSeconds}s, recipe ${pool.recipeId} in ${pool.repoPath}${waiting.length ? `, ${waiting.length} start(s) waiting since ${waiting[0]}` : ''}`,
       ...members.map(
         (m) =>
           `  ${m.instanceId} ${m.state}${m.environmentId ? ` (${m.environmentId})` : ''}${m.idleSince ? ` idle since ${m.idleSince}` : ''}${m.lastError ? ` - ${m.lastError}` : ''}`

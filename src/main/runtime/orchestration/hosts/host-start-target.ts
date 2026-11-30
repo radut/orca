@@ -7,6 +7,7 @@ import {
   namedHostLoginRefusal
 } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { readHostLeaseStates } from './host-lease-states'
+import { rememberPairing } from './relay/relay-git-mapping'
 import { listRegisteredHosts } from './host-registry'
 import { readLocalLogins } from './host-logins'
 
@@ -27,6 +28,7 @@ export async function checkStartTarget(
   options: { pin?: HostPlacementPin; agent?: string | null }
 ): Promise<OrchestrationWorkerServer> {
   const server = await runtime.resolveOrchestrationWorkerServer(selector)
+  rememberPairing(server.environmentId, server.peerFingerprint)
   if (options.pin && options.pin.peerFingerprint !== server.peerFingerprint) {
     throw refused(
       `This request was placed on ${server.name} under an earlier pairing; check it there with \`orca orchestration request-show --on ${server.name}\` before starting it again with a new request.`

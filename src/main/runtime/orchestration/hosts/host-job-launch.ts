@@ -18,6 +18,7 @@ import {
 import { readHostLeases } from './host-lease-states'
 import { ensureHostLeases } from './host-liveness-hooks'
 import { listRegisteredHosts } from './host-registry'
+import { jobRelayEnv } from './relay/relay-job-env'
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -99,11 +100,13 @@ async function sendJobCreate(runtime: OrcaRuntimeService, jobId: string): Promis
     return orphaned(job)
   }
   try {
+    const env = job.environmentId === COORDINATOR_HOST_ID ? null : await jobRelayEnv(runtime, job)
     const terminal = await jobTerminalCalls(runtime, job).create({
       worktree: job.worktree,
       command,
       title: `job: ${job.command}`.slice(0, 60),
-      jobId
+      jobId,
+      ...(env ? { env } : {})
     })
     const lease = readHostLeases(runtime).get(job.environmentId)
     updateHostJob(db, jobId, {

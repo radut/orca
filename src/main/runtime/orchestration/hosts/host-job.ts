@@ -28,6 +28,10 @@ export type JobStartInput = {
   worktree: string
   command: string
   weight?: WorkWeight
+  /** The host repo the job fetches through the relay (linked with host-repo-link); none without. */
+  repo?: string
+  /** How long a job on a full pool waits for room (ms). */
+  queueMs?: number
   /** The caller's ID for this start; a retry with the same one finds the same job. */
   request: string
   from?: string
@@ -91,7 +95,8 @@ async function placeJob(
   runtime: OrcaRuntimeService,
   on: string,
   weight: WorkWeight,
-  worktree: string
+  worktree: string,
+  wait: { key: string; queueMs: number }
 ) {
   let selector: HostSelector
   try {
@@ -111,8 +116,9 @@ async function placeJob(
     selector,
     weight,
     null,
-    undefined,
-    (env) => hasWorktree(runtime, env, worktree)
+    wait.key,
+    (env) => hasWorktree(runtime, env, worktree),
+    wait.queueMs
   )
   if (pin.environmentId === COORDINATOR_HOST_ID) {
     return { ...LOCAL_TARGET, name: COORDINATOR_HOST_ID, release }
@@ -148,7 +154,10 @@ export async function startHostJob(
     return showHostJob(runtime, earlier.jobId, 0)
   }
   await reconcileJobs(runtime)
-  const placed = await placeJob(runtime, input.on, input.weight ?? 'heavy', input.worktree)
+  const placed = await placeJob(runtime, input.on, input.weight ?? 'heavy', input.worktree, {
+    key: requestKey,
+    queueMs: input.queueMs ?? 0
+  })
   let claimed: ReturnType<typeof claimHostJob>
   try {
     if (jobShellCommand(input.command, await hostOs(runtime, placed.environmentId)) === null) {
@@ -161,6 +170,7 @@ export async function startHostJob(
       pairingRevision: placed.pairingRevision,
       hostName: placed.name,
       notifyTo: starterAddress(ctx, input.from),
+      hostRepo: input.repo ?? null,
       worktree: input.worktree,
       command: input.command
     })

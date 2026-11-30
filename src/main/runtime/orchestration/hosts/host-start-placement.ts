@@ -22,6 +22,7 @@ import {
   type PlacementRequest
 } from '../../../../shared/orchestration/hosts/host-placement'
 import { growPool, selectorPool } from './pools/host-pool-growth'
+import { placeWithWait } from './host-placement-wait'
 import { hostFactsAreFresh } from './host-facts'
 import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { listRegisteredHosts } from './host-registry'
@@ -32,11 +33,14 @@ import { checkStartTarget } from './host-start-target'
 type Values = Record<string, unknown>
 
 /** The params to run the start with, and the hold on its host to drop once the start settled. */
-export type PlacedStart = { values: Values; release: () => void }
+/** note: what placement did to find room (woke or made a pool member), for the caller. */
+export type PlacedStart = { values: Values; release: () => void; note?: string }
 
-function placementRefused(message: string): OrchestrationError {
+/** waitPool: the pool was full, so a start allowed to wait may get room later. */
+function placementRefused(message: string, waitPool?: string): OrchestrationError {
   return new OrchestrationError('placement_refused', `${message} No effects were applied.`, {
-    effectsApplied: false
+    effectsApplied: false,
+    ...(waitPool ? { waitPool } : {})
   })
 }
 
@@ -55,7 +59,7 @@ function parseOn(on: string): HostSelector {
 
 /** The start's params for a host: `on` gone for this coordinator, else the server's ID. */
 function paramsFor(values: Values, environmentId: string): Values {
-  const { on: _on, weight: _weight, ...rest } = values
+  const { on: _on, weight: _weight, queueMs: _queueMs, ...rest } = values
   return environmentId === COORDINATOR_HOST_ID ? rest : { ...rest, on: environmentId }
 }
 
@@ -81,7 +85,7 @@ async function growForSelector(
   weight: WorkWeight,
   refusal: string | null,
   fits: (environmentId: string) => Promise<string | null>
-): Promise<string> {
+): Promise<{ environmentId: string; note: string }> {
   const why = refusal ?? 'No matching host has what this work needs.'
   const pool = selectorPool(runtime, selector)
   if (!pool) {
@@ -92,13 +96,13 @@ async function growForSelector(
   }
   const grown = await growPool(runtime, pool)
   if (!grown.ok) {
-    throw placementRefused(`${why} ${grown.reason}`)
+    throw placementRefused(`${why} ${grown.reason}`, grown.full ? pool.name : undefined)
   }
   const misfit = await fits(grown.environmentId)
   if (misfit) {
     throw placementRefused(`${why} The pool's new member does not fit either: ${misfit}`)
   }
-  return grown.environmentId
+  return { environmentId: grown.environmentId, note: grown.note }
 }
 
 /**
@@ -144,36 +148,47 @@ export async function placeBySelector(
   agent: string | null,
   key: string | undefined,
   /** Whether the work can run on this host at all (e.g. its worktree is there); all hosts when absent. */
-  accepts?: (environmentId: string) => Promise<boolean>
-): Promise<{ pin: HostPlacementPin; release: () => void }> {
+  accepts?: (environmentId: string) => Promise<boolean>,
+  /** How long a start may wait for room in a full pool; 0 refuses at once. */
+  waitMs = 0
+): Promise<{ pin: HostPlacementPin; release: () => void; note?: string }> {
   const needsLogins = !!agent && LOGIN_REPORTING_AGENTS.includes(agent)
-  const [hosts, coordinatorLogins] = await Promise.all([
-    listRegisteredHosts(runtime, { refresh: 'stale', logins: needsLogins }),
-    needsLogins ? readLocalLogins() : Promise.resolve(null)
-  ])
-  return serializedPlacement(async () => {
-    const verdict = placeOnHosts(withInFlight(hosts), {
-      selector,
-      weight,
-      agent,
-      coordinatorLogins
+  const attempt = async () => {
+    const [hosts, coordinatorLogins] = await Promise.all([
+      listRegisteredHosts(runtime, { refresh: 'stale', logins: needsLogins }),
+      needsLogins ? readLocalLogins() : Promise.resolve(null)
+    ])
+    return serializedPlacement(async () => {
+      const verdict = placeOnHosts(withInFlight(hosts), {
+        selector,
+        weight,
+        agent,
+        coordinatorLogins
+      })
+      const chosen = verdict.ok ? await firstAccepted(verdict.ordered, accepts) : undefined
+      const grown = chosen
+        ? undefined
+        : await growForSelector(
+            runtime,
+            selector,
+            weight,
+            verdict.ok ? null : verdict.reason,
+            (env) =>
+              grownHostFits(runtime, env, { selector, weight, agent, coordinatorLogins }, accepts)
+          )
+      const environmentId = chosen?.environmentId ?? grown!.environmentId
+      const pin: HostPlacementPin = {
+        environmentId,
+        peerFingerprint:
+          environmentId === COORDINATOR_HOST_ID
+            ? null
+            : (await runtime.resolveOrchestrationWorkerServer(environmentId)).peerFingerprint
+      }
+      const placed = key ? claimHostPlacement(runtime.getOrchestrationDb(), key, pin) : pin
+      return { pin: placed, release: holdHost(placed.environmentId), note: grown?.note }
     })
-    const chosen = verdict.ok ? await firstAccepted(verdict.ordered, accepts) : undefined
-    const environmentId =
-      chosen?.environmentId ??
-      (await growForSelector(runtime, selector, weight, verdict.ok ? null : verdict.reason, (env) =>
-        grownHostFits(runtime, env, { selector, weight, agent, coordinatorLogins }, accepts)
-      ))
-    const pin: HostPlacementPin = {
-      environmentId,
-      peerFingerprint:
-        environmentId === COORDINATOR_HOST_ID
-          ? null
-          : (await runtime.resolveOrchestrationWorkerServer(environmentId)).peerFingerprint
-    }
-    const placed = key ? claimHostPlacement(runtime.getOrchestrationDb(), key, pin) : pin
-    return { pin: placed, release: holdHost(placed.environmentId) }
-  })
+  }
+  return placeWithWait(key, waitMs, attempt)
 }
 
 /**
@@ -205,14 +220,15 @@ export async function placeWorkerStart(
   const from = typeof values.from === 'string' ? values.from : undefined
   const key = remoteForwardKey(runtime, ctx, from, requestId)?.key
   const earlier = key ? findHostPlacement(runtime.getOrchestrationDb(), key) : null
-  const { pin, release } = earlier
-    ? { pin: earlier, release: NO_HOLD }
-    : await placeBySelector(runtime, selector, weight, agent, key)
+  const queueMs = typeof values.queueMs === 'number' ? values.queueMs : 0
+  const { pin, release, note } = earlier
+    ? { pin: earlier, release: NO_HOLD, note: undefined }
+    : await placeBySelector(runtime, selector, weight, agent, key, undefined, queueMs)
   try {
     if (pin.environmentId !== COORDINATOR_HOST_ID) {
       await checkStartTarget(runtime, pin.environmentId, { pin })
     }
-    return { values: paramsFor(values, pin.environmentId), release }
+    return { values: paramsFor(values, pin.environmentId), release, note }
   } catch (error) {
     release()
     throw error
