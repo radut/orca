@@ -53,7 +53,9 @@ export function commitServerProbe(
       (commit.probedDispatchIds?.has(facts.dispatchId) ?? true)
   )
   const prev = readServerLease(db, commit.environmentId)
-  if (!prev && work.length === 0) {
+  // A probe of a host with no work keeps nothing; an owner's decision (left, lost) is kept for an idle host too.
+  const decision = commit.outcome.kind === 'left' || commit.outcome.kind === 'lost'
+  if (!prev && work.length === 0 && !decision) {
     return []
   }
   const step = stepServerLease(prev, { ...commit, environmentName: commit.environmentName })
