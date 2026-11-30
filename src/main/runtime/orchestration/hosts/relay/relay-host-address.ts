@@ -18,6 +18,18 @@ function hostOf(address: string): string {
   }
 }
 
+/** The owner's `relay` label as a URL, or null when it is not an http(s) address. */
+function relayLabelUrl(label: string): string | null {
+  try {
+    const url = new URL(label)
+    return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname
+      ? url.toString().replace(/\/$/, '')
+      : null
+  } catch {
+    return null
+  }
+}
+
 /** The addresses the coordinator's model relay listens on (ORCA_MODEL_RELAY_LISTEN, comma-separated). */
 function relayListenAddresses(): string[] {
   return (process.env.ORCA_MODEL_RELAY_LISTEN ?? '')
@@ -43,7 +55,7 @@ export async function relayUrlFor(
   }
   const label = getStoredHost(db, environmentId)?.labels.relay
   if (label) {
-    return label
+    return relayLabelUrl(label)
   }
   const listen = relayListenAddresses()
   if (listen.length === 0) {

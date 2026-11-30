@@ -21,6 +21,16 @@ function coordinatorDevice(
   return ctx.pairedDeviceId
 }
 
+/** Only someone at this host (its app or its own CLI), never a paired Orca or a phone. */
+function hostOwner(ctx: Pick<RpcContext, 'caller' | 'clientKind'>): void {
+  if (
+    ctx.clientKind !== undefined ||
+    (ctx.caller?.kind !== 'desktop' && ctx.caller?.kind !== 'local-cli')
+  ) {
+    throw new Error('Only this host’s own app or CLI resets its relay identity.')
+  }
+}
+
 export const RELAY_CLIENT_METHODS = [
   defineMethod({
     name: 'relayClient.csr',
@@ -42,6 +52,18 @@ export const RELAY_CLIENT_METHODS = [
       const { putRelayClientCert } =
         await import('../../../orchestration/hosts/relay/relay-client-store')
       return putRelayClientCert(params, issuer)
+    }
+  }),
+  defineMethod({
+    name: 'relayClient.reset',
+    permission: 'workspace',
+    params: RelayClientCsrParams,
+    handler: async (_params, ctx) => {
+      hostOwner(ctx)
+      const { resetRelayClient } =
+        await import('../../../orchestration/hosts/relay/relay-client-store')
+      await resetRelayClient()
+      return { reset: true }
     }
   })
 ]

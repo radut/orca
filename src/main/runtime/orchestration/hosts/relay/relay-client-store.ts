@@ -1,5 +1,5 @@
 import { createPrivateKey, createPublicKey, generateKeyPair, X509Certificate } from 'node:crypto'
-import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
@@ -85,14 +85,17 @@ export async function putRelayClientCert(
     throw new Error('This host takes its relay from another coordinator.')
   }
   const cert = new X509Certificate(input.certPem)
-  new X509Certificate(input.caPem)
+  const ca = new X509Certificate(input.caPem)
   const key = await hostKey()
   if (!cert.checkPrivateKey(key)) {
     throw new Error('The certificate is not for this host’s key.')
   }
+  if (!cert.checkIssued(ca) || !cert.verify(ca.publicKey)) {
+    throw new Error('The certificate is not signed by the relay CA sent with it.')
+  }
   const url = new URL(input.relayUrl)
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
-    throw new Error('The relay address must be http(s).')
+  if (url.protocol !== 'https:') {
+    throw new Error('The relay address must be https: the client certificate only works over TLS.')
   }
   await writePrivate(CERT, input.certPem)
   await writePrivate(CA, input.caPem)
@@ -118,4 +121,13 @@ export async function relayClientMaterial(): Promise<{
     caPath: join(dir, CA),
     relayUrl: meta.relayUrl
   }
+}
+
+/**
+ * Forgets which coordinator set this host's relay (and its certificate), keeping the key: for the
+ * host's owner when its coordinator changed or was paired again under a new device.
+ */
+export async function resetRelayClient(): Promise<void> {
+  const dir = storeDir()
+  await Promise.all([META, CERT, CA].map((name) => rm(join(dir, name), { force: true })))
 }
