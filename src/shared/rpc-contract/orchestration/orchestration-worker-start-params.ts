@@ -3,6 +3,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalFiniteNumber, OptionalString, requiredString } from '../rpc-param-primitives'
 import { CrossStoreParentRefSchema } from '../workspaces/cross-store-parent-params'
 import { WorkerAccountGrantRef } from '../../orchestration/worker-accounts/worker-account-grant'
+import { WorkerReviewPolicy } from '../../orchestration/worker-accounts/worker-review-policy'
 
 export const OptionalWorkerLaunchPreference = lazyZodSchema(() =>
   z
@@ -44,6 +45,9 @@ export const WorkerStartParams = lazyZodSchema(() =>
       account: OptionalString,
       /** Only from the paired Orca coordinating this Run: the login it put here for this worker. */
       accountGrant: WorkerAccountGrantRef.optional(),
+      /** Only from the paired Orca coordinating this Run: the review policy for this worker's
+       *  workspace and the review grants it put here (§7.8). */
+      review: WorkerReviewPolicy.optional(),
       timeoutMs: OptionalFiniteNumber,
       devMode: z.boolean().optional(),
       /** What the creator started this worker for (`bot-item:<uid>`), checked by its owner before the

@@ -15,6 +15,15 @@ export type ModelRelayUsage = {
 
 type TokenCounts = Pick<ModelRelayUsage, 'inputTokens' | 'outputTokens' | 'cachedInputTokens'>
 
+export type RelayCountedRequest = {
+  agent: string
+  accountId: string | null
+  grantId: string | null
+  counts: TokenCounts
+  limited: boolean
+  at: number
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -142,7 +151,9 @@ export class ModelRelayAccounting {
   /** `saved` rows from an earlier run; `onChange` keeps each updated row. */
   constructor(
     saved: readonly ModelRelayUsage[] = [],
-    private readonly onChange: (row: ModelRelayUsage) => void = () => {}
+    private readonly onChange: (row: ModelRelayUsage) => void = () => {},
+    /** Each request as it is counted, with the grant it came under (per-day, per-origin usage). */
+    private readonly onRequest: (request: RelayCountedRequest) => void = () => {}
   ) {
     for (const row of saved) {
       this.rows.set(`${row.agent}\n${row.accountId ?? ''}\n${row.environmentId ?? ''}`, row)
@@ -150,7 +161,12 @@ export class ModelRelayAccounting {
   }
 
   record(
-    launch: { agent: string; accountId: string | null; environmentId: string | null },
+    launch: {
+      agent: string
+      accountId: string | null
+      environmentId: string | null
+      grantId?: string | null
+    },
     outcome: { counts: TokenCounts; limitedUntil?: number | null },
     now: number = Date.now()
   ): void {
@@ -179,6 +195,14 @@ export class ModelRelayAccounting {
     }
     this.rows.set(key, next)
     this.onChange(next)
+    this.onRequest({
+      agent: launch.agent,
+      accountId: launch.accountId,
+      grantId: launch.grantId ?? null,
+      counts: outcome.counts,
+      limited: outcome.limitedUntil !== undefined,
+      at: now
+    })
   }
 
   list(): ModelRelayUsage[] {
