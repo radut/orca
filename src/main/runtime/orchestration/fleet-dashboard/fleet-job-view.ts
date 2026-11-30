@@ -5,7 +5,7 @@ const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/
 // Shown words are an allowlist shape, not a denylist: a plain program path and a short
 // lowercase subcommand. Quotes, assignments, URLs and anything token-like never match.
 const PROGRAM = /^[\w./-]{1,64}$/
-const SUBCOMMAND = /^[a-z][a-z0-9:-]{0,23}$/
+const SUBCOMMAND = /^[a-z][a-z-]{0,15}$/
 
 /** The program's name and a plain subcommand ("pnpm test"); everything else is "…". Command
  *  lines can carry inline secrets, and the snapshot reaches the phone. */
