@@ -14,9 +14,13 @@ import { deleteStoredRelayLaunches, modelRelayLaunchStore } from './model-relay-
 import type { ModelRelayAccountHome } from './model-relay-credentials'
 import { ModelRelayLaunchTokens, type ModelRelayLaunch } from './model-relay-launch-tokens'
 import type { ModelRelayAgent } from './model-relay-routes'
-import { startModelRelayServer, type ModelRelayServer } from './model-relay-server'
+import {
+  startModelRelayServer,
+  type ModelRelayServer,
+  type ModelRelayServerDeps
+} from './model-relay-server'
 
-/** `host:port` the relay listens on, e.g. the coordinator's tailnet address. Unset: no relay. */
+/** `host:port[,host:port]` the relay listens on: the tailnet and the LAN address. Unset: no relay. */
 export const MODEL_RELAY_LISTEN_ENV = 'ORCA_MODEL_RELAY_LISTEN'
 /** Set when the coordinator's own agents also go through the relay: then it alone refreshes logins. */
 export const MODEL_RELAY_OWNS_REFRESH_ENV = 'ORCA_MODEL_RELAY_OWNS_REFRESH'
@@ -30,7 +34,10 @@ type RelayRuntime = Pick<
 >
 
 export type ActiveModelRelay = {
-  server: ModelRelayServer
+  servers: readonly ModelRelayServer[]
+  /** The address handed to hosts: the first listen address (the tailnet one) until placement's
+   *  registry says which address each host reaches. */
+  url: string
   tokens: ModelRelayLaunchTokens
   accounting: ModelRelayAccounting
 }
@@ -52,6 +59,20 @@ export function parseModelRelayListen(
     return null
   }
   return { host, port }
+}
+
+/** `ORCA_MODEL_RELAY_LISTEN` as a comma-separated list (tailnet and LAN); null if any is invalid. */
+export function parseModelRelayListenList(
+  value: string | undefined
+): { host: string; port: number }[] | null {
+  const entries = (value ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+  const parsed = entries.map((entry) => parseModelRelayListen(entry))
+  return parsed.length > 0 && parsed.every((entry) => entry !== null)
+    ? parsed.filter((entry): entry is { host: string; port: number } => entry !== null)
+    : null
 }
 
 /** Where an account's login lives on this coordinator; null System default means the CLI's own. */
@@ -131,7 +152,7 @@ export async function startModelRelayFromEnvironment(
   runtime: RelayRuntime,
   env: NodeJS.ProcessEnv = process.env
 ): Promise<(() => Promise<void>) | null> {
-  const listen = parseModelRelayListen(env[MODEL_RELAY_LISTEN_ENV])
+  const listen = parseModelRelayListenList(env[MODEL_RELAY_LISTEN_ENV])
   if (!listen || active) {
     return null
   }
@@ -152,7 +173,7 @@ export async function startModelRelayFromEnvironment(
     }
   }
   const accounting = new ModelRelayAccounting(saved, (row) => saveModelRelayUsage(db, row))
-  const server = await startModelRelayServer(listen, {
+  const deps: ModelRelayServerDeps = {
     tokens,
     accounting,
     ownsRefresh: env[MODEL_RELAY_OWNS_REFRESH_ENV] === '1',
@@ -165,12 +186,14 @@ export async function startModelRelayFromEnvironment(
       hostMayUseCoordinatorAccounts(launch.environmentId, launch.peerFingerprint),
     onLoginWaiting: loginWaitingWarning(),
     log: (line) => console.info('[model-relay]', line)
-  })
-  active = { server, tokens, accounting }
-  console.info('[model-relay] listening', server.url)
+  }
+  // One server per address (tailnet for paired machines, LAN for pods), one set of tokens.
+  const servers = await Promise.all(listen.map((address) => startModelRelayServer(address, deps)))
+  active = { servers, url: servers[0].url, tokens, accounting }
+  console.info('[model-relay] listening', servers.map((server) => server.url).join(', '))
   return async () => {
     active = null
-    await server.close()
+    await Promise.all(servers.map((server) => server.close()))
   }
 }
 

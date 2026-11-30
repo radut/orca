@@ -236,7 +236,7 @@ function relayIssuer(
       // Only an owner-tier host's launch may move to another account on a usage limit.
       mayUseAccounts: ownerTier ? 'any' : accountId === null ? [] : [accountId]
     })
-    return { token, relayUrl: relay.server.url, revoke: () => relay.tokens.revoke(token) }
+    return { token, relayUrl: relay.url, revoke: () => relay.tokens.revoke(token) }
   }
 }
 
