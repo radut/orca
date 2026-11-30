@@ -27,3 +27,31 @@ export function noteWorkerSuperseded(db: OrchestrationDb, worker: SupersededWork
     }
   }
 }
+
+/** A worker a move or resume placed on a paired server, and the branch it continues on there. */
+export type PlacedWorker = { conversationId: string; dispatchId: string; branch: string | null }
+
+type PlacedHook = (db: OrchestrationDb, worker: PlacedWorker) => void
+
+const placedHooks: PlacedHook[] = []
+
+/** Other coordinator parts (push binding of account relay tokens) learn the new worker's branch. */
+export function onWorkerPlacedByMove(hook: PlacedHook): () => void {
+  placedHooks.push(hook)
+  return () => {
+    const at = placedHooks.indexOf(hook)
+    if (at !== -1) {
+      placedHooks.splice(at, 1)
+    }
+  }
+}
+
+export function noteWorkerPlacedByMove(db: OrchestrationDb, worker: PlacedWorker): void {
+  for (const hook of placedHooks) {
+    try {
+      hook(db, worker)
+    } catch (error) {
+      console.warn('[orchestration] a moved-worker hook failed', worker, error)
+    }
+  }
+}
