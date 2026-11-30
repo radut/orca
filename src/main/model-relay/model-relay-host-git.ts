@@ -34,13 +34,11 @@ export function installRelayHostDispatches(lookup: RelayHostDispatches | null): 
   hostDispatches = lookup ?? (async () => null)
 }
 
-/** Read-only scope of one of the coordinator's checkouts: what a job or a host runtime may fetch. */
-export async function relayReadScopeFor(
-  environmentId: string,
-  repoSelector: string
+/** Read-only scope of one of the coordinator's checkouts: what a job may fetch. */
+export async function relayReadScopeOfCheckout(
+  checkout: string
 ): Promise<ModelRelayGitScope | null> {
-  const checkout = await gitCheckoutFor(environmentId, repoSelector)
-  const scope = checkout ? await gitScopeFromCheckout(checkout) : null
+  const scope = await gitScopeFromCheckout(checkout)
   return scope && scope.read.length > 0
     ? { read: scope.read, push: null, protectedBranches: [] }
     : null
