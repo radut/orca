@@ -2,7 +2,12 @@ import { hostMatchesSelector, type HostSelector } from './host-selector'
 import { placeOnHosts, type PlacementCandidate, type PlacementVerdict } from './host-placement'
 import { explainPlacement, type PlacementExplanation } from './host-placement-explain'
 import { addNeeds, type WorkNeeds } from './host-resources-contract'
-import { defaultHostSettings, type HostLogin, type WorkWeight } from './host-registry-contract'
+import {
+  defaultHostSettings,
+  type HostLogin,
+  type HostTrustTier,
+  type WorkWeight
+} from './host-registry-contract'
 import {
   poolGrowthRefusal,
   sizeClassFor,

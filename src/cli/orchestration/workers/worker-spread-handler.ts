@@ -124,7 +124,7 @@ function startParams(
 export async function runWorkerSpread(
   ctx: HandlerContext,
   base: Params,
-  wakeNote: string | undefined
+  wakeNote: string | null
 ): Promise<void> {
   const { flags, client, json } = ctx
   const spread = getOptionalStringFlag(flags, 'spread')
