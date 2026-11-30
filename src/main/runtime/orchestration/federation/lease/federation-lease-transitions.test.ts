@@ -98,6 +98,12 @@ describe('federation lease transitions', () => {
     // Work started on the server after the loss was decided does not inherit it.
     const later = dispatch({ changedAt: new Date(T0 + 5_000).toISOString() })
     expect(stepDispatchLease(later, lost, T0 + 10_000).event).toBeNull()
+    // Until the user confirms the loss again: that decision covers it.
+    const confirmed = stepServerLease(
+      lost.lease,
+      input({ now: T0 + 20_000, outcome: { kind: 'lost', reason: 'user_confirmed' } })
+    )
+    expect(stepDispatchLease(later, confirmed, T0 + 20_000).event).toBe('dispatch_lost')
     const moving = dispatch({ resolution: { kind: 'moving', operationId: 'op-1', at: '' } })
     expect(stepDispatchLease(moving, lost, T0).event).toBeNull()
 

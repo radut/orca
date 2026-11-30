@@ -66,11 +66,12 @@ export function stepServerLease(
   if (outcome.kind === 'answered') {
     return answeredStep(named, outcome, input.now)
   }
-  if (named.state === 'lost') {
-    return { lease: named, events: [], hostRestarted: false }
-  }
+  // An explicit decision always stands, even on a lost server: it re-stamps the loss, so work started since is covered.
   if (outcome.kind === 'lost') {
     return lostStep(named, outcome.reason, input.evidence, input.now)
+  }
+  if (named.state === 'lost') {
+    return { lease: named, events: [], hostRestarted: false }
   }
   const lastSeen = Math.max(Date.parse(named.lastSeenAt ?? '') || 0, input.watchedSince)
   if (input.now - lastSeen < input.suspectAfterMs) {
