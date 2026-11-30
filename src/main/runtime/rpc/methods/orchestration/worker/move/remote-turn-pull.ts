@@ -1,8 +1,10 @@
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/remote-run-links'
+import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
 import { ARCHIVE_HERE, relayLatestTurn } from './session-archive-relay'
 
 type Pull = { running: boolean; again: boolean }
+const PACK_SETTLE_MS = 30_000
 const pulls = new Map<string, Pull>()
 
 /**
@@ -16,8 +18,16 @@ export function pullRemoteTurnAfterMail(
   payload: string
 ): void {
   const ref = workerOf(payload)
-  const link = ref ? getRemoteRunLink(runtime.getOrchestrationDb(), conversationId) : undefined
-  if (!ref || !link) {
+  const db = runtime.getOrchestrationDb()
+  const link = ref ? getRemoteRunLink(db, conversationId) : undefined
+  const record = ref ? getRemoteDispatch(db, ref.dispatchId) : undefined
+  // Only a worker this Orca placed through that very link, for that Task.
+  if (
+    !ref ||
+    !link ||
+    record?.conversation_id !== link.conversation_id ||
+    record.task_id !== ref.taskId
+  ) {
     return
   }
   const pull = pulls.get(ref.dispatchId)
@@ -31,6 +41,11 @@ export function pullRemoteTurnAfterMail(
     try {
       do {
         started.again = false
+        await relayLatestTurn(runtime, ref, { kind: 'server', link }, ARCHIVE_HERE).catch(
+          () => undefined
+        )
+        // The host packs a turn after its rest report leaves; look once more when it is done.
+        await new Promise((resolve) => setTimeout(resolve, PACK_SETTLE_MS).unref?.())
         await relayLatestTurn(runtime, ref, { kind: 'server', link }, ARCHIVE_HERE).catch(
           () => undefined
         )

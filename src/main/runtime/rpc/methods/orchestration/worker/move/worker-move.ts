@@ -2,24 +2,17 @@ import type { z } from 'zod'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { RpcContext } from '../../../../core'
 import { WorkerStartParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
-import { WorkerMoveParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-move-params'
-import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
-import { runLifecycleWriteTransaction } from '../../../../../orchestration/db/lifecycle-write-transaction-runner'
-import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
 import {
-  getRemoteRunLink,
-  openRemoteRunLink
-} from '../../../../../orchestration/db/remote-owned/remote-run-links'
+  WorkerMoveParams,
+  WorkerMoveTargetsParams
+} from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-move-params'
+import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
+import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/remote-run-links'
 import type { OrchestrationWorkerServer } from '../../../../../orchestration/federation/environment-transport'
-import { getLiveRemotePlacement } from '../../../../../orchestration/db/remote-owned/remote-placement-hold'
 import { settleRemoteAttemptHere } from '../../../../../orchestration/db/remote-owned/remote-placements'
 import {
-  beginTaskMove,
-  continueTaskMove,
   failTaskMove,
   finishTaskMove,
-  getTaskMoveGeneration,
-  reclaimOrphanedTaskMove,
   setTaskMovePhase,
   type TaskMoveGenerationRow
 } from '../../../../../orchestration/db/session-archive/session-archive-records'
@@ -28,17 +21,17 @@ import { startRemoteOwnedWorker } from '../../../../../orchestration/federation/
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
 import { startWorker } from '../worker-start-method'
 import { sealWorkerForMove } from './worker-session-seal'
-import { claimLease, federationLeases } from './worker-move-leases'
 import {
-  ARCHIVE_HERE,
-  archiveHolder,
-  relayLatestTurn,
-  type ArchiveHost
-} from './session-archive-relay'
+  describeSource,
+  movesInFlight,
+  serverHost,
+  sourceHost,
+  takeMove,
+  type MoveSource
+} from './worker-move-plan'
+import { claimLease, federationLeases } from './worker-move-leases'
+import { ARCHIVE_HERE, archiveHolder, relayLatestTurn } from './session-archive-relay'
 import { noticeWorkerMoved } from './worker-move-notice'
-
-// Tasks this process is moving now; a row left moving by a restarted process is reclaimed.
-const movesInFlight = new Set<string>()
 
 /** `here` places the worker on this Orca, the coordinator. */
 export const MOVE_TO_HERE = 'here'
@@ -58,10 +51,23 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
     permission: 'workspace',
     params: WorkerMoveParams,
     handler: (params, ctx) => moveWorker(params, ctx, 'moving')
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.workerMoveTargets',
+    access: { kind: 'localOnly', targets: {} },
+    permission: 'workspace',
+    params: WorkerMoveTargetsParams,
+    handler: async (_params, { runtime }) => {
+      const servers = await runtime.listOrchestrationWorkerServers().catch(() => [])
+      return {
+        targets: [
+          { id: MOVE_TO_HERE, name: null },
+          ...servers.map((server) => ({ id: server.environmentId, name: server.name }))
+        ]
+      }
+    }
   })
 ]
-
-type MoveSource = { taskId: string; environmentId: string | null; conversationId: string | null }
 
 /**
  * Moves a worker at a turn boundary, or resumes a lost one (`resuming`): seal it where it runs
@@ -169,91 +175,6 @@ async function runMove(
   }
 }
 
-/** Begins this move, or takes up the failed one of the same Dispatch where it stopped. */
-function takeMove(
-  runtime: OrcaRuntimeService,
-  source: MoveSource,
-  dispatchId: string,
-  kind: 'moving' | 'resuming',
-  target: string
-): TaskMoveGenerationRow {
-  const db = runtime.getOrchestrationDb()
-  const taken = runLifecycleWriteTransaction(db.db, 'take_task_move', () => {
-    if (!movesInFlight.has(source.taskId)) {
-      reclaimOrphanedTaskMove(db, source.taskId)
-    }
-    const prior = getTaskMoveGeneration(db, source.taskId)
-    if (prior?.state === 'failed' && prior.current_dispatch_id === dispatchId && prior.phase) {
-      return continueTaskMove(db, source.taskId, dispatchId, target)
-    }
-    return currentDispatchOf(runtime, source) === dispatchId
-      ? beginTaskMove(db, source.taskId, dispatchId, kind, target)
-      : null
-  })
-  if (!taken) {
-    const prior = getTaskMoveGeneration(db, source.taskId)
-    const why =
-      prior?.phase === 'starting' && prior.target !== target
-        ? `its start on ${prior.target} may have run; move it to that target again to finish it`
-        : 'it is being moved or resumed, or this is no longer its current attempt'
-    throw new OrchestrationError(
-      'move_in_progress',
-      `Task ${source.taskId} cannot move from Dispatch ${dispatchId}: ${why}. No effects were applied.`,
-      { effectsApplied: false }
-    )
-  }
-  return taken
-}
-
-function describeSource(runtime: OrcaRuntimeService, dispatchId: string): MoveSource {
-  const db = runtime.getOrchestrationDb()
-  const remote = getRemoteDispatch(db, dispatchId)
-  if (remote) {
-    return {
-      taskId: remote.task_id,
-      environmentId: remote.environment_id,
-      conversationId: remote.conversation_id
-    }
-  }
-  const local = db.getDispatchContextById(dispatchId)
-  if (!local) {
-    throw new OrchestrationError('dispatch_not_found', `Dispatch ${dispatchId} was not found.`)
-  }
-  return { taskId: local.task_id, environmentId: null, conversationId: null }
-}
-
-/** The worker's own server, through the link its Run placed it with. */
-function sourceHost(runtime: OrcaRuntimeService, source: MoveSource): ArchiveHost {
-  const link = source.conversationId
-    ? getRemoteRunLink(runtime.getOrchestrationDb(), source.conversationId)
-    : undefined
-  return link ? { kind: 'server', link } : ARCHIVE_HERE
-}
-
-/** The target, through the Task's Run's link to it: the start that follows uses the same link. */
-function serverHost(
-  runtime: OrcaRuntimeService,
-  taskId: string,
-  server: OrchestrationWorkerServer
-): ArchiveHost {
-  const db = runtime.getOrchestrationDb()
-  const runId = db.getTask(taskId)?.run_id
-  if (!runId) {
-    throw new OrchestrationError('task_not_found', `Task ${taskId} was not found.`)
-  }
-  const link = openRemoteRunLink(db, runId, server, (handle, type) =>
-    runtime.notifyMessageArrived(handle, type)
-  )
-  return { kind: 'server', link }
-}
-
-function currentDispatchOf(runtime: OrcaRuntimeService, source: MoveSource): string | null {
-  const db = runtime.getOrchestrationDb()
-  return source.environmentId !== null
-    ? (getLiveRemotePlacement(db, source.taskId)?.dispatch_id ?? null)
-    : (db.getDispatchContext(source.taskId)?.id ?? null)
-}
-
 async function sealSource(
   runtime: OrcaRuntimeService,
   source: MoveSource,
@@ -306,7 +227,10 @@ async function startOnTarget(
   }
   // A start here sent before an earlier try of this move failed is its result, not a second one.
   const earlier = ctx.runtime.getOrchestrationDb().getDispatchContext(taskId)
-  return earlier && earlier.retry_of_dispatch_id === params.dispatch
+  // Only while this move is past its seal and the retry it made is still live.
+  return move.phase === 'starting' &&
+    earlier?.retry_of_dispatch_id === params.dispatch &&
+    (earlier.status === 'pending' || earlier.status === 'dispatched')
     ? { dispatchId: earlier.id, reconciled: true }
     : startWorker(start, ctx)
 }

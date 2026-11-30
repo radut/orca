@@ -11,6 +11,7 @@ import type { RpcContext } from '../../../../core'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import {
   abortTurnImport,
+  archiveOwnedBy,
   beginTurnImport,
   commitTurnImport,
   describeLatestTurn,
@@ -23,12 +24,8 @@ import { defineOrchestrationMethod } from '../../access/orchestration-method-acc
 const userData = (): string => getAppEnvironment().getPath('userData')
 const NOTHING = { kind: 'writes', targets: {} } as const
 
-/**
- * Only the paired Orca coordinating a Run may read or write archives here, and only of a Task of
- * that Run (or one this host never ran, which a move brings in). Phones, other desktops and the
- * CLI are refused: transcripts and bundles carry the worker's whole work.
- */
-function archiveCaller(ctx: RpcContext, ref: ArchiveTurnRef): string {
+/** The paired Orca coordinating a Run here, as its import owner key; anyone else is refused. */
+function peerOwner(ctx: RpcContext): { owner: string; runId: string } {
   const caller = ctx.orchestrationCaller
   if (caller?.kind !== 'peer') {
     throw new OrchestrationError(
@@ -37,15 +34,34 @@ function archiveCaller(ctx: RpcContext, ref: ArchiveTurnRef): string {
       { effectsApplied: false }
     )
   }
+  return { owner: caller.peerRun.conversation_id, runId: caller.peerRun.run_id }
+}
+
+/**
+ * A caller may read an archive of a Dispatch that ran here for a Task of its Run, or one it brought
+ * here itself. Anything else, including an archive whose Task was since deleted, stays unread.
+ */
+async function mayRead(ctx: RpcContext, ref: ArchiveTurnRef): Promise<boolean> {
+  const { owner, runId } = peerOwner(ctx)
+  const db = ctx.runtime.getOrchestrationDb()
+  const ranHere =
+    db.getTask(ref.taskId)?.run_id === runId &&
+    db.getDispatchContextById(ref.dispatchId)?.task_id === ref.taskId
+  return ranHere || archiveOwnedBy(userData(), ref, owner)
+}
+
+/** Writes may bring in a Task this host never ran; one of another Run here is refused. */
+function writer(ctx: RpcContext, ref: ArchiveTurnRef): string {
+  const { owner, runId } = peerOwner(ctx)
   const task = ctx.runtime.getOrchestrationDb().getTask(ref.taskId)
-  if (task && task.run_id !== caller.peerRun.run_id) {
+  if (task && task.run_id !== runId) {
     throw new OrchestrationError(
       'permission_denied',
       `Task ${ref.taskId} belongs to another Run here. No effects were applied.`,
       { effectsApplied: false }
     )
   }
-  return caller.peerRun.conversation_id
+  return owner
 }
 
 /** The session archive over the paired channel: the coordinator copies a turn between hosts that share no root. */
@@ -55,9 +71,11 @@ export const SESSION_ARCHIVE_TRANSFER_METHODS = [
     access: NOTHING,
     permission: 'workspace',
     params: SessionArchiveDescribeParams,
-    handler: (params, ctx) => {
-      archiveCaller(ctx, params)
-      return describeLatestTurn(userData(), params)
+    handler: async (params, ctx) => {
+      const allowed = await mayRead(ctx, params)
+      const described = await describeLatestTurn(userData(), params)
+      // The root id alone tells a shared root apart; the turn itself only its Run's coordinator reads.
+      return allowed ? described : { rootId: described.rootId, manifest: null }
     }
   }),
   defineOrchestrationMethod({
@@ -65,8 +83,10 @@ export const SESSION_ARCHIVE_TRANSFER_METHODS = [
     access: NOTHING,
     permission: 'workspace',
     params: SessionArchiveReadParams,
-    handler: (params, ctx) => {
-      archiveCaller(ctx, params)
+    handler: async (params, ctx) => {
+      if (!(await mayRead(ctx, params))) {
+        throw new OrchestrationError('permission_denied', 'This archive is not yours to read.')
+      }
       return readTurnChunk(userData(), params)
     }
   }),
@@ -75,15 +95,14 @@ export const SESSION_ARCHIVE_TRANSFER_METHODS = [
     access: NOTHING,
     permission: 'workspace',
     params: SessionArchiveImportBeginParams,
-    handler: (params, ctx) =>
-      beginTurnImport(userData(), { ...params, owner: archiveCaller(ctx, params) })
+    handler: (params, ctx) => beginTurnImport(userData(), { ...params, owner: writer(ctx, params) })
   }),
   defineOrchestrationMethod({
     name: 'orchestration.sessionArchiveImportChunk',
     access: NOTHING,
     permission: 'workspace',
     params: SessionArchiveImportChunkParams,
-    handler: (params, ctx) => writeTurnChunk({ ...params, owner: archiveCaller(ctx, params) })
+    handler: (params, ctx) => writeTurnChunk({ ...params, owner: writer(ctx, params) })
   }),
   defineOrchestrationMethod({
     name: 'orchestration.sessionArchiveImportCommit',
@@ -91,7 +110,7 @@ export const SESSION_ARCHIVE_TRANSFER_METHODS = [
     permission: 'workspace',
     params: SessionArchiveImportCommitParams,
     handler: (params, ctx) =>
-      commitTurnImport(userData(), { ...params, owner: archiveCaller(ctx, params) })
+      commitTurnImport(userData(), { ...params, owner: writer(ctx, params) })
   }),
   defineOrchestrationMethod({
     name: 'orchestration.sessionArchiveImportAbort',
@@ -99,7 +118,7 @@ export const SESSION_ARCHIVE_TRANSFER_METHODS = [
     permission: 'workspace',
     params: SessionArchiveImportAbortParams,
     handler: async (params, ctx) => {
-      await abortTurnImport({ ...params, owner: archiveCaller(ctx, params) })
+      await abortTurnImport({ ...params, owner: writer(ctx, params) })
       return { ok: true }
     }
   })

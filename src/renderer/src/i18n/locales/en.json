@@ -23242,7 +23242,12 @@
         "workersKeepRunning": "Workers keep running",
         "clearFailedWorkers": "Clear failed workers",
         "mixedCount": "{{workers}} · {{commands}}",
-        "mixedCountSpoken": "{{workers}}, {{commands}}"
+        "mixedCountSpoken": "{{workers}}, {{commands}}",
+        "moveTo": "Move to…",
+        "moveName": "Move {{name}} to another computer",
+        "moveLoading": "Loading computers…",
+        "moveNoTargets": "No other computer is paired",
+        "moveHere": "This computer"
       },
       "webhookSetup": {
         "heading": "Set up a webhook",

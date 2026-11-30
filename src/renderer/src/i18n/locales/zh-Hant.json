@@ -22755,7 +22755,12 @@
         "workersKeepRunning": "工作者會繼續執行",
         "clearFailedWorkers": "清除失敗的工作者",
         "mixedCount": "{{workers}} · {{commands}}",
-        "mixedCountSpoken": "{{workers}}，{{commands}}"
+        "mixedCountSpoken": "{{workers}}，{{commands}}",
+        "moveTo": "移動到…",
+        "moveName": "將 {{name}} 移動到另一台電腦",
+        "moveLoading": "正在載入電腦…",
+        "moveNoTargets": "沒有其他已配對的電腦",
+        "moveHere": "這台電腦"
       },
       "webhookSetup": {
         "heading": "設定 Webhook",

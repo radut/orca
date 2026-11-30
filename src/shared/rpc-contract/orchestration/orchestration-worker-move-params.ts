@@ -68,3 +68,6 @@ export const SessionArchiveImportChunkParams = lazyZodSchema(() =>
 export const SessionArchiveImportCommitParams = lazyZodSchema(() =>
   z.object({ ...ArchiveRef, importId: z.uuid(), manifest: z.unknown() })
 )
+
+/** Where a worker can move: this computer and every paired server. */
+export const WorkerMoveTargetsParams = lazyZodSchema(() => z.object({}))

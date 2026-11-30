@@ -1,5 +1,15 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, open, rename, rm, stat, statfs, utimes, writeFile } from 'node:fs/promises'
+import {
+  mkdir,
+  open,
+  readFile,
+  rename,
+  rm,
+  stat,
+  statfs,
+  utimes,
+  writeFile
+} from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import {
   SESSION_ARCHIVE_MANIFEST_FILE,
@@ -19,8 +29,11 @@ import {
 export const SESSION_ARCHIVE_CHUNK_BYTES = 512 * 1024
 /** Kept in step with the staging prefix the store collects, so an abandoned import is collected too. */
 const IMPORT_DIR_PREFIX = '.staging-import-'
-const IMPORT_TTL_MS = 6 * 60 * 60 * 1000
-const MAX_OPEN_IMPORTS = 4
+const OWNER_FILE = '.imported-by'
+// An import with no chunk for this long is dropped; each chunk extends it.
+const IMPORT_IDLE_MS = 30 * 60 * 1000
+const MAX_OPEN_IMPORTS = 8
+const MAX_OPEN_IMPORTS_PER_CALLER = 2
 const MIN_FREE_BYTES = 2 * 1024 * 1024 * 1024
 // Turn folders never change once published; one verification serves a whole copy.
 const VERIFIED_TTL_MS = 30 * 60 * 1000
@@ -33,7 +46,11 @@ type OpenImport = {
   owner: string
   dir: string
   files: Map<string, SessionArchiveFile>
+  /** The manifest declared at begin, as written; the commit must name exactly it. */
+  declared: string
   expiresAt: number
+  /** Chunks and the commit of one import run one at a time. */
+  queue: Promise<void>
 }
 
 const imports = new Map<string, OpenImport>()
@@ -86,7 +103,8 @@ export async function readTurnChunk(
 
 /**
  * Opens an import of one turn, declared whole up front: its manifest names every file and size, so
- * a chunk outside it is refused and nothing grows past what was declared.
+ * a chunk outside it is refused and nothing grows past what was declared. The first caller to bring
+ * a Dispatch's archive here owns it; no other caller may add to it.
  */
 export async function beginTurnImport(
   userDataPath: string,
@@ -97,38 +115,52 @@ export async function beginTurnImport(
   if (manifest.taskId !== ref.taskId || manifest.dispatchId !== ref.dispatchId) {
     throw new Error('The import manifest belongs to another Dispatch.')
   }
-  if (imports.size >= MAX_OPEN_IMPORTS) {
+  const ownOpen = [...imports.values()].filter((entry) => entry.owner === ref.owner).length
+  if (imports.size >= MAX_OPEN_IMPORTS || ownOpen >= MAX_OPEN_IMPORTS_PER_CALLER) {
     throw new Error('This host is already taking in as many archives as it allows; try again soon.')
   }
-  const root = await openSessionArchiveRoot(userDataPath)
-  const dispatchDir = dispatchArchiveDir(root, ref.taskId, ref.dispatchId)
-  await mkdir(dispatchDir, { recursive: true, mode: 0o700 })
-  const declared = manifest.files.reduce((sum, file) => sum + file.bytes, 0)
-  const space = await statfs(dispatchDir)
-  if (space.bavail * space.bsize < MIN_FREE_BYTES + declared) {
-    throw new Error('The session archive here has too little free space for this turn.')
-  }
+  // Reserved before the first await, so concurrent begins cannot all pass the cap.
   const importId = randomUUID()
-  const dir = join(dispatchDir, `${IMPORT_DIR_PREFIX}${importId}`)
-  await mkdir(dir, { mode: 0o700 })
-  // Empty files get no chunk; they exist from the start.
-  for (const file of manifest.files.filter((entry) => entry.bytes === 0)) {
-    const path = join(dir, ...file.path.split('/'))
-    await mkdir(dirname(path), { recursive: true, mode: 0o700 })
-    await writeFile(path, '', { mode: 0o600 })
-  }
-  imports.set(importId, {
+  const pending: OpenImport = {
     ref,
     owner: ref.owner,
-    dir,
+    dir: '',
     files: new Map(manifest.files.map((file) => [file.path, file])),
-    expiresAt: Date.now() + IMPORT_TTL_MS
-  })
-  return { rootId: root.rootId, importId }
+    declared: JSON.stringify(manifest),
+    expiresAt: Date.now() + IMPORT_IDLE_MS,
+    queue: Promise.resolve()
+  }
+  imports.set(importId, pending)
+  try {
+    const root = await openSessionArchiveRoot(userDataPath)
+    const dispatchDir = dispatchArchiveDir(root, ref.taskId, ref.dispatchId)
+    await mkdir(dispatchDir, { recursive: true, mode: 0o700 })
+    await claimOwner(dispatchDir, ref.owner)
+    const declared = manifest.files.reduce((sum, file) => sum + file.bytes, 0)
+    const space = await statfs(dispatchDir)
+    if (space.bavail * space.bsize < MIN_FREE_BYTES + declared) {
+      throw new Error('The session archive here has too little free space for this turn.')
+    }
+    pending.dir = join(dispatchDir, `${IMPORT_DIR_PREFIX}${importId}`)
+    await mkdir(pending.dir, { mode: 0o700 })
+    // Empty files get no chunk; they exist from the start.
+    for (const file of manifest.files.filter((entry) => entry.bytes === 0)) {
+      const path = join(pending.dir, ...file.path.split('/'))
+      await mkdir(dirname(path), { recursive: true, mode: 0o700 })
+      await writeFile(path, '', { mode: 0o600 })
+    }
+    return { rootId: root.rootId, importId }
+  } catch (error) {
+    imports.delete(importId)
+    if (pending.dir) {
+      await rm(pending.dir, { recursive: true, force: true })
+    }
+    throw error
+  }
 }
 
 /** Appends one chunk at the file's current end; a repeated chunk is refused, never doubled. */
-export async function writeTurnChunk(
+export function writeTurnChunk(
   ref: ArchiveTurnRef & {
     owner: string
     importId: string
@@ -137,68 +169,107 @@ export async function writeTurnChunk(
     contentBase64: string
   }
 ): Promise<{ size: number }> {
-  const open = requireImport(ref)
-  const file = open.files.get(ref.path)
-  const bytes = Buffer.from(ref.contentBase64, 'base64')
-  if (!file || bytes.length === 0 || ref.offset + bytes.length > file.bytes) {
-    throw new Error(`The chunk for ${ref.path} is not part of the declared turn.`)
-  }
-  const target = join(open.dir, ...file.path.split('/'))
-  await mkdir(dirname(target), { recursive: true, mode: 0o700 })
-  const size = await stat(target).then(
-    (info) => info.size,
-    () => 0
-  )
-  if (size !== ref.offset) {
-    // The sender resumes from here after a lost answer.
-    return { size }
-  }
-  await writeFile(target, bytes, { flag: 'a', mode: 0o600 })
-  await utimes(open.dir, new Date(), new Date())
-  return { size: size + bytes.length }
+  const pending = requireImport(ref)
+  return serialized(pending, async () => {
+    const file = pending.files.get(ref.path)
+    const bytes = Buffer.from(ref.contentBase64, 'base64')
+    if (!file || bytes.length === 0 || ref.offset + bytes.length > file.bytes) {
+      throw new Error(`The chunk for ${ref.path} is not part of the declared turn.`)
+    }
+    const target = join(pending.dir, ...file.path.split('/'))
+    await mkdir(dirname(target), { recursive: true, mode: 0o700 })
+    const size = await stat(target).then(
+      (info) => info.size,
+      () => 0
+    )
+    if (size !== ref.offset) {
+      // The sender resumes from here after a lost answer.
+      return { size }
+    }
+    await writeFile(target, bytes, { flag: 'a', mode: 0o600 })
+    await utimes(pending.dir, new Date(), new Date())
+    pending.expiresAt = Date.now() + IMPORT_IDLE_MS
+    return { size: size + bytes.length }
+  })
 }
 
-/** Checks every file against the manifest, writes the manifest last and publishes the turn whole. */
-export async function commitTurnImport(
+/** Checks every file against the declared manifest, writes it last and publishes the turn whole. */
+export function commitTurnImport(
   userDataPath: string,
   ref: ArchiveTurnRef & { owner: string; importId: string; manifest: unknown }
 ): Promise<{ turn: number }> {
   const pending = requireImport(ref)
-  imports.delete(ref.importId)
-  const manifest = SessionArchiveManifest.parse(ref.manifest)
-  try {
-    if (manifest.files.length !== pending.files.size) {
-      throw new Error('The committed manifest is not the one the import declared.')
+  return serialized(pending, async () => {
+    imports.delete(ref.importId)
+    try {
+      const manifest = SessionArchiveManifest.parse(ref.manifest)
+      if (JSON.stringify(manifest) !== pending.declared) {
+        throw new Error('The committed manifest is not the one the import declared.')
+      }
+      await verifyFiles(pending.dir, manifest.files)
+      await writeFile(join(pending.dir, SESSION_ARCHIVE_MANIFEST_FILE), pending.declared, {
+        mode: 0o600
+      })
+      const root = await openSessionArchiveRoot(userDataPath)
+      const target = join(
+        dispatchArchiveDir(root, ref.taskId, ref.dispatchId),
+        turnDirName(manifest.turn)
+      )
+      const exists = await stat(target).then(
+        () => true,
+        () => false
+      )
+      if (!exists) {
+        await rename(pending.dir, target)
+      }
+      return { turn: manifest.turn }
+    } finally {
+      await rm(pending.dir, { recursive: true, force: true })
     }
-    await verifyFiles(pending.dir, manifest.files)
-    await writeFile(join(pending.dir, SESSION_ARCHIVE_MANIFEST_FILE), JSON.stringify(manifest), {
-      mode: 0o600
-    })
-    const root = await openSessionArchiveRoot(userDataPath)
-    const target = join(
-      dispatchArchiveDir(root, ref.taskId, ref.dispatchId),
-      turnDirName(manifest.turn)
-    )
-    const exists = await stat(target).then(
-      () => true,
-      () => false
-    )
-    if (!exists) {
-      await rename(pending.dir, target)
-    }
-    return { turn: manifest.turn }
-  } finally {
-    await rm(pending.dir, { recursive: true, force: true })
-  }
+  })
 }
 
 /** Drops an import the sender gave up on. */
-export async function abortTurnImport(ref: ArchiveTurnRef & { owner: string; importId: string }) {
+export async function abortTurnImport(
+  ref: ArchiveTurnRef & { owner: string; importId: string }
+): Promise<void> {
   const pending = imports.get(ref.importId)
   if (pending && pending.owner === ref.owner) {
     imports.delete(ref.importId)
-    await rm(pending.dir, { recursive: true, force: true })
+    await serialized(pending, () => rm(pending.dir, { recursive: true, force: true }))
   }
+}
+
+/** Whether `owner` brought this Dispatch's archive here (or no one did and nothing was archived here). */
+export async function archiveOwnedBy(
+  userDataPath: string,
+  ref: ArchiveTurnRef,
+  owner: string
+): Promise<boolean> {
+  const root = await openSessionArchiveRoot(userDataPath)
+  const recorded = await readFile(
+    join(dispatchArchiveDir(root, ref.taskId, ref.dispatchId), OWNER_FILE),
+    'utf8'
+  ).catch(() => null)
+  return recorded !== null && recorded.trim() === owner
+}
+
+async function claimOwner(dispatchDir: string, owner: string): Promise<void> {
+  const path = join(dispatchDir, OWNER_FILE)
+  await writeFile(path, `${owner}\n`, { flag: 'wx', mode: 0o600 }).catch(() => undefined)
+  const recorded = await readFile(path, 'utf8')
+  if (recorded.trim() !== owner) {
+    throw new Error('This archive was brought here by another coordinator.')
+  }
+}
+
+function serialized<T>(pending: OpenImport, run: () => Promise<T>): Promise<T> {
+  const next = pending.queue.then(run, run)
+  pending.queue = next.then(
+    () => undefined,
+    () => undefined
+  )
+  return next
 }
 
 function requireImport(ref: ArchiveTurnRef & { owner: string; importId: string }): OpenImport {
@@ -206,6 +277,7 @@ function requireImport(ref: ArchiveTurnRef & { owner: string; importId: string }
   const pending = imports.get(ref.importId)
   if (
     !pending ||
+    !pending.dir ||
     pending.owner !== ref.owner ||
     pending.ref.taskId !== ref.taskId ||
     pending.ref.dispatchId !== ref.dispatchId
@@ -220,7 +292,9 @@ function expireImports(): void {
   for (const [id, pending] of imports) {
     if (pending.expiresAt < now) {
       imports.delete(id)
-      void rm(pending.dir, { recursive: true, force: true })
+      if (pending.dir) {
+        void rm(pending.dir, { recursive: true, force: true })
+      }
     }
   }
 }

@@ -132,3 +132,18 @@ export function readServerAwayEvent(event: unknown): ServerAwayEvent | null {
     dispatchIds: Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : []
   }
 }
+
+/** A host that woke with its agents frozen until the coordinator answers each one. */
+export function readServerWokeEvent(
+  event: unknown
+): { environmentId: string; dispatchIds: string[] } | null {
+  const environmentId = field(field(event, 'lease'), 'environmentId')
+  const ids = field(event, 'dispatchIds')
+  if (field(event, 'kind') !== 'server_woke' || typeof environmentId !== 'string') {
+    return null
+  }
+  return {
+    environmentId,
+    dispatchIds: Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : []
+  }
+}

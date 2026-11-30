@@ -769,7 +769,8 @@ import {
   SessionArchiveReadParams,
   SessionArchiveSealParams,
   SessionArchiveSupersedeParams,
-  WorkerMoveParams
+  WorkerMoveParams,
+  WorkerMoveTargetsParams
 } from './orchestration/orchestration-worker-move-params'
 import {
   OrchestrationWorkerKeepOpenParams,
@@ -2093,6 +2094,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerKeepOpen': OrchestrationWorkerKeepOpenParams,
   'orchestration.workerList': WorkerListParams,
   'orchestration.workerMove': WorkerMoveParams,
+  'orchestration.workerMoveTargets': WorkerMoveTargetsParams,
   'orchestration.workerRead': WorkerReadParams,
   'orchestration.workerRelease': WorkerDispatchParamsOfOrchestrationWorkerReleaseSchemasParams,
   'orchestration.workerRetain': WorkerRetainParams,

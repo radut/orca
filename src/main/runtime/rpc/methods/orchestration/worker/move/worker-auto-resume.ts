@@ -8,6 +8,7 @@ import {
   federationLeases,
   readDispatchLeaseEvent,
   readServerAwayEvent,
+  readServerWokeEvent,
   type DispatchLeaseEvent
 } from './worker-move-leases'
 
@@ -64,6 +65,13 @@ export class WorkerAutoResume {
   }
 
   observe(raw: unknown): void {
+    const woke = readServerWokeEvent(raw)
+    if (woke) {
+      for (const dispatchId of woke.dispatchIds) {
+        void this.answerWake(dispatchId)
+      }
+      return
+    }
     const away = readServerAwayEvent(raw)
     const grace = away ? AWAY_GRACE_MS.get(away.awayReason ?? '') : undefined
     if (away && grace !== undefined) {
@@ -172,6 +180,47 @@ export class WorkerAutoResume {
       }
     }
     this.schedule(event)
+  }
+
+  /**
+   * A host woke with this worker frozen: let it go on when its Task is still its own and not being
+   * moved, else fence and stop it there (the Task continues elsewhere).
+   */
+  private async answerWake(dispatchId: string): Promise<void> {
+    const { runtime } = this.deps
+    const db = runtime.getOrchestrationDb()
+    const record = getRemoteDispatch(db, dispatchId)
+    const link = record ? getRemoteRunLink(db, record.conversation_id) : undefined
+    if (!record || !link) {
+      return
+    }
+    const move = getTaskMoveGeneration(db, record.task_id)
+    const generation = move?.generation ?? 0
+    const movedOn =
+      record.task_settled_here !== 0 ||
+      (move !== undefined && (move.current_dispatch_id !== dispatchId || move.state !== 'idle'))
+    if (!movedOn) {
+      this.cancel(dispatchId)
+    }
+    const call = (method: string, params: object) =>
+      callRemoteOwnedServer(runtime, link, {
+        method,
+        params,
+        timeoutMs: SUPERSEDE_TIMEOUT_MS,
+        whileLink: ['open', 'cancel_owed', 'closed']
+      })
+    try {
+      if (movedOn) {
+        await call('orchestration.sessionArchiveSupersede', { dispatch: dispatchId, generation })
+      }
+      await call('orchestration.wakeAnswer', {
+        dispatch: dispatchId,
+        generation,
+        verdict: movedOn ? 'superseded' : 'go'
+      })
+    } catch (error) {
+      console.warn('[orchestration] answering a woken worker failed', dispatchId, error)
+    }
   }
 
   /** The old copy answered after its Task moved on: fence and stop it there. */
