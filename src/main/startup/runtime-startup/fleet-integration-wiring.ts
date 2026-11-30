@@ -7,11 +7,17 @@ import {
   installWorkerAccountTrust
 } from '../../runtime/orchestration/worker-accounts/worker-account-trust'
 import { isServerUsable } from '../../runtime/orchestration/federation/lease/runtime-federation-leases'
-import { revokeRelayTokensOfDispatch } from '../../runtime/orchestration/worker-accounts/worker-account-limit-switch'
+import {
+  bindRelayLaunchBranchForDispatch,
+  revokeRelayTokensOfDispatch
+} from '../../runtime/orchestration/worker-accounts/worker-account-limit-switch'
 import { installRelayHostPreparation } from '../../model-relay/model-relay-runtime'
 import { installRelayClientMaterial } from '../../model-relay/model-relay-host-forwarder'
 import { relayClientMaterial } from '../../runtime/orchestration/hosts/relay/relay-client-store'
-import { onWorkerSuperseded } from '../../runtime/rpc/methods/orchestration/worker/move/worker-superseded-hooks'
+import {
+  onWorkerPlacedByMove,
+  onWorkerSuperseded
+} from '../../runtime/rpc/methods/orchestration/worker/move/worker-superseded-hooks'
 
 /** Connects the fleet pieces that live apart: the host registry's trust feeds account handouts,
  *  this coordinator's own logins feed placement's one-login-per-host check, and a worker replaced
@@ -26,6 +32,12 @@ export function wireFleetPieces(runtime: OrcaRuntimeService): void {
   )
   onWorkerSuperseded((db, worker) => {
     revokeRelayTokensOfDispatch(db, worker.conversationId, worker.dispatchId)
+  })
+  // A worker a move placed may push only its own branch through the relay.
+  onWorkerPlacedByMove((db, worker) => {
+    if (worker.branch) {
+      bindRelayLaunchBranchForDispatch(db, worker.conversationId, worker.dispatchId, worker.branch)
+    }
   })
   // Coordinator: a host is handed the relay only with its client certificate current and its address.
   installRelayHostPreparation(async (environmentId, peerFingerprint) => {
