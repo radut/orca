@@ -73,7 +73,7 @@
       "failed": "Hesap değiştirilemedi",
       "header": "{{agent}} hesap değiştirme",
       "accountNumber": "Hesap {{n}}",
-      "convertHelp": "Orca sohbetleri seçili hesapta sürdürür. Seçili hesabı kullanmak için terminalde aracıyı yeniden başlatın."
+      "convertHelp": "Sohbetler seçili hesaba geçer; terminaller aracı yeniden başladığında onu kullanır."
     }
   },
   "agentHistory": {

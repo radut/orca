@@ -31645,11 +31645,11 @@
     "exhaustedUntil": "Uso agotado hasta las {{time}}",
     "exhausted": "Uso agotado",
     "reach": {
-      "live": "Orca reanuda los chats de {{agent}} con la nueva cuenta. Reinicia {{agent}} en la terminal para usarla.",
+      "live": "Los chats pasan a la nueva cuenta; las terminales la usan cuando {{agent}} se reinicia.",
       "nextSession": "Las sesiones de {{agent}} en curso conservan su cuenta; los chats inactivos y las sesiones nuevas usan la nueva."
     },
     "title": "Cambio de cuenta",
-    "description": "Convertir vincula el archivo de inicio de sesión del agente con la cuenta seleccionada. Reinicia el agente para usar la nueva cuenta. Revertir la conversión restaura un archivo de inicio de sesión normal.",
+    "description": "Convertir vincula el archivo de inicio de sesión del agente con la cuenta seleccionada. Los chats pasan a la nueva cuenta; las terminales la usan cuando el agente se reinicia. Revertir la conversión restaura un archivo de inicio de sesión normal.",
     "addAgent": "Añadir otro agente por su archivo de inicio de sesión",
     "agentName": "Nombre del agente",
     "agentLoginPath": "Ruta completa de su archivo de inicio de sesión",
@@ -31660,7 +31660,7 @@
       "allExhaustedAt": "Próximo restablecimiento: {{time}}. Orca cambia a esa cuenta y continúa entonces.",
       "allExhaustedUnknown": "Orca cambia a la primera cuenta que vuelva a tener uso y continúa entonces.",
       "accountChanged": "Se cambió la cuenta de {{agent}}",
-      "restartTerminal": "Reinicia {{agent}} en la terminal para usar la nueva cuenta.",
+      "restartTerminal": "Cuenta cambiada: reinicia {{agent}} en la terminal para usarla.",
       "switchedTitle": "{{agent}} ahora usa {{account}}",
       "switchedBody": "Se agotó el uso de {{from}}; el trabajo detenido continúa con {{account}}.",
       "accountNumber": "Cuenta {{n}}"
@@ -31679,7 +31679,7 @@
       "unknownLocation": "No se conoce un único archivo de inicio de sesión; si lo conoces, añádelo abajo por su ruta."
     },
     "accountNumber": "Cuenta {{n}}",
-    "cardConvert": "Orca reanuda los chats con la cuenta seleccionada. Reinicia el agente en la terminal para usarla.",
+    "cardConvert": "Los chats pasan a la cuenta seleccionada; las terminales la usan cuando el agente se reinicia.",
     "active": "Activa"
   }
 }

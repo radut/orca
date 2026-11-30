@@ -31188,11 +31188,11 @@
     "exhaustedUntil": "用量已用完，{{time}} 恢复",
     "exhausted": "用量已用完",
     "reach": {
-      "live": "Orca 会使用新账号恢复 {{agent}} 聊天。在终端中重启 {{agent}} 即可使用新账号。",
+      "live": "聊天会改用新账号；终端在 {{agent}} 重启后使用新账号。",
       "nextSession": "正在运行的 {{agent}} 会话保留原账户；空闲的聊天和新会话使用新账户。"
     },
     "title": "账户切换",
-    "description": "转换会将代理的登录文件链接到所选账号。重启代理即可使用新账号。撤销转换会恢复普通登录文件。",
+    "description": "转换会将代理的登录文件链接到所选账号。聊天会改用新账号；终端在代理重启后使用新账号。撤销转换会恢复普通登录文件。",
     "addAgent": "按登录文件添加其他智能体",
     "agentName": "智能体名称",
     "agentLoginPath": "登录文件的完整路径",
@@ -31203,7 +31203,7 @@
       "allExhaustedAt": "下次重置：{{time}}。届时 Orca 会切换到该账户并继续。",
       "allExhaustedUnknown": "Orca 会切换到第一个恢复用量的账户并继续。",
       "accountChanged": "{{agent}} 账号已切换",
-      "restartTerminal": "在终端中重启 {{agent}} 即可使用新账号。",
+      "restartTerminal": "账号已切换：在终端中重启 {{agent}} 即可使用。",
       "switchedTitle": "{{agent}} 现在使用 {{account}}",
       "switchedBody": "{{from}} 的用量已用完；已停止的工作在 {{account}} 上继续。",
       "accountNumber": "账户 {{n}}"
@@ -31222,7 +31222,7 @@
       "unknownLocation": "尚不知道它的单一登录文件；如果你知道，请在下方按路径添加。"
     },
     "accountNumber": "账户 {{n}}",
-    "cardConvert": "Orca 会使用所选账号恢复聊天。在终端中重启代理即可使用所选账号。",
+    "cardConvert": "聊天会改用所选账号；终端在代理重启后使用所选账号。",
     "active": "使用中"
   }
 }

@@ -32067,11 +32067,11 @@
     "exhaustedUntil": "Uso esgotado até {{time}}",
     "exhausted": "Uso esgotado",
     "reach": {
-      "live": "O Orca retoma as conversas do {{agent}} na nova conta. Reinicie o {{agent}} no terminal para usá-la.",
+      "live": "As conversas passam para a nova conta; os terminais a usam quando o {{agent}} reinicia.",
       "nextSession": "Sessões do {{agent}} em execução mantêm a conta; chats ociosos e sessões novas usam a nova."
     },
     "title": "Troca de conta",
-    "description": "A conversão vincula o arquivo de login do agente à conta selecionada. Reinicie o agente para usar a nova conta. Desfazer a conversão restaura um arquivo de login normal.",
+    "description": "A conversão vincula o arquivo de login do agente à conta selecionada. As conversas passam para a nova conta; os terminais a usam quando o agente reinicia. Desfazer a conversão restaura um arquivo de login normal.",
     "addAgent": "Adicionar outro agente pelo arquivo de login",
     "agentName": "Nome do agente",
     "agentLoginPath": "Caminho completo do arquivo de login",
@@ -32082,7 +32082,7 @@
       "allExhaustedAt": "Próxima redefinição: {{time}}. O Orca troca para essa conta e continua então.",
       "allExhaustedUnknown": "O Orca troca para a primeira conta que voltar a ter uso e continua então.",
       "accountChanged": "A conta do {{agent}} mudou",
-      "restartTerminal": "Reinicie o {{agent}} no terminal para usar a nova conta.",
+      "restartTerminal": "Conta alterada: reinicie o {{agent}} no terminal para usá-la.",
       "switchedTitle": "{{agent}} agora usa {{account}}",
       "switchedBody": "O uso de {{from}} acabou; o trabalho parado continua com {{account}}.",
       "accountNumber": "Conta {{n}}"
@@ -32101,7 +32101,7 @@
       "unknownLocation": "Não há um arquivo de login único conhecido; se souber qual é, adicione abaixo pelo caminho."
     },
     "accountNumber": "Conta {{n}}",
-    "cardConvert": "O Orca retoma as conversas na conta selecionada. Reinicie o agente no terminal para usá-la.",
+    "cardConvert": "As conversas passam para a conta selecionada; os terminais a usam quando o agente reinicia.",
     "active": "Ativa"
   }
 }

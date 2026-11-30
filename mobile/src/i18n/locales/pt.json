@@ -73,7 +73,7 @@
       "failed": "Não foi possível trocar a conta",
       "header": "Troca de conta do {{agent}}",
       "accountNumber": "Conta {{n}}",
-      "convertHelp": "O Orca retoma as conversas na conta selecionada. Reinicie o agente no terminal para usá-la."
+      "convertHelp": "As conversas passam para a conta selecionada; os terminais a usam quando o agente reinicia."
     }
   },
   "agentHistory": {
