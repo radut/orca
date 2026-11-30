@@ -63,18 +63,27 @@ function readingsByAccount(
 }
 
 /** Limits workers reported, kept until their reset: a reading can lag a limit a worker just hit. */
-const reportedExhaustion = new Map<string, number | null>()
+const reportedExhaustion = new Map<string, number>()
 
-export function noteAccountExhausted(accountId: string, until: number | null): void {
-  reportedExhaustion.set(accountId, until)
+const UNKNOWN_RESET_MS = 60 * 60_000
+// The longest window a provider resets on; a report never holds an account back longer.
+const MAX_REPORTED_MS = 7 * 24 * 60 * 60_000
+
+/** A worker's report, which comes from another computer: always expires, within bounds. */
+export function noteAccountExhausted(
+  accountId: string,
+  until: number | null,
+  now: number = Date.now()
+): void {
+  const bounded = until === null ? now + UNKNOWN_RESET_MS : Math.min(until, now + MAX_REPORTED_MS)
+  if (bounded > now) {
+    reportedExhaustion.set(accountId, bounded)
+  }
 }
 
-function reportedUntil(accountId: string, now: number): number | null | undefined {
-  if (!reportedExhaustion.has(accountId)) {
-    return undefined
-  }
-  const until = reportedExhaustion.get(accountId)!
-  if (until !== null && until <= now) {
+function reportedUntil(accountId: string, now: number): number | undefined {
+  const until = reportedExhaustion.get(accountId)
+  if (until !== undefined && until <= now) {
     reportedExhaustion.delete(accountId)
     return undefined
   }
