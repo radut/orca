@@ -7,7 +7,6 @@ import {
   WorkerMoveTargetsParams
 } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-move-params'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
-import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
 import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/remote-run-links'
 import type { OrchestrationWorkerServer } from '../../../../../orchestration/federation/environment-transport'
 import { settleRemoteAttemptHere } from '../../../../../orchestration/db/remote-owned/remote-placements'
@@ -20,7 +19,6 @@ import {
 import { callRemoteOwnedServer } from '../../../../../orchestration/federation/remote-owned/remote-owned-calls'
 import { startRemoteOwnedWorker } from '../../../../../orchestration/federation/remote-owned/remote-owned-start'
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
-import { isPersonCaller } from '../../access/worker-approval-access'
 import { startWorker } from '../worker-start-method'
 import { sealWorkerForMove } from './worker-session-seal'
 import {
@@ -36,10 +34,10 @@ import {
 import { claimLease, federationLeases } from './worker-move-leases'
 import { ARCHIVE_HERE, relayTurnForMove } from './session-archive-relay'
 import { noticeWorkerMoved } from './worker-move-notice'
+import { requireLostSource } from './worker-move-lost-source'
 import { noteWorkerPlacedByMove, noteWorkerSuperseded } from './worker-superseded-hooks'
 
 const SEAL_TIMEOUT_MS = 180_000
-const LOST_PROBE_MS = 10_000
 
 type MoveParams = z.infer<typeof WorkerMoveParams>
 export type WorkerMoveCaller = Pick<
@@ -287,45 +285,4 @@ function dispatchIdOf(receipt: unknown): string {
     )
   }
   return id
-}
-
-/**
- * `--lost` skips the seal, so silence alone never allows it: the lease must already say lost (with
- * evidence, or a person's confirmation), or a person asks and the server does not answer. Otherwise
- * a network blip could leave the agent running on the old host beside the resumed one.
- */
-async function requireLostSource(ctx: WorkerMoveCaller, dispatchId: string): Promise<void> {
-  const { runtime } = ctx
-  const record = getRemoteDispatch(runtime.getOrchestrationDb(), dispatchId)
-  if (!record) {
-    throw new OrchestrationError(
-      'invalid_argument',
-      `Dispatch ${dispatchId} runs on this computer; move it without --lost. No effects were applied.`,
-      { effectsApplied: false }
-    )
-  }
-  if (federationLeases(runtime)?.getDispatchLease(dispatchId)?.state === 'lost') {
-    return
-  }
-  if (!isPersonCaller(ctx)) {
-    throw new OrchestrationError(
-      'permission_denied',
-      `Dispatch ${dispatchId} is not known lost; only a person may resume it with --lost. No effects were applied.`,
-      { effectsApplied: false }
-    )
-  }
-  const answered = await runtime
-    .callOrchestrationWorkerServer(record.environment_id, 'status.get', undefined, LOST_PROBE_MS)
-    .then(
-      () => true,
-      () => false
-    )
-  if (answered) {
-    throw new OrchestrationError(
-      'invalid_argument',
-      `The server running Dispatch ${dispatchId} still answers; move it without --lost so it is stopped first. No effects were applied.`,
-      { effectsApplied: false }
-    )
-  }
-  console.info('[orchestration] a person confirmed a lost worker for resume', dispatchId)
 }
