@@ -21,7 +21,7 @@ import { isPersonCaller } from '../../../rpc/methods/orchestration/access/worker
 import { hostPoolRecipes, type HostPoolRecipePort } from './host-pool-recipe-port'
 import { WORK_WEIGHTS } from '../../../../../shared/orchestration/hosts/host-registry-contract'
 import type { PoolBudget } from '../../../../../shared/orchestration/hosts/host-pool-limits'
-import { readPoolHeadroom } from './host-pool-growth'
+import { POOL_HEADROOM_LIST_MAX_AGE_MS, readPoolHeadroom } from './host-pool-growth'
 import { serializedPlacement } from '../host-placement-holds'
 import { waitingStarts } from '../host-placement-wait'
 import { countHostLoads } from '../../db/hosts/host-load'
@@ -172,7 +172,7 @@ export async function listHostPoolStatus(
   return {
     pools: await Promise.all(
       pools.map(async (pool) => {
-        const read = await readPoolHeadroom(pool).then(
+        const read = await readPoolHeadroom(pool, POOL_HEADROOM_LIST_MAX_AGE_MS).then(
           (headroom) => ({ headroom, error: null }),
           (error: unknown) => ({
             headroom: null,

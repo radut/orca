@@ -26,7 +26,7 @@ import { withHostFits } from './host-fit-inputs'
 import { withInFlight } from './host-placement-holds'
 import { startNeeds } from './host-start-needs'
 import { projectKeysFor, projectWorkerCount } from './project-worker-limit'
-import { readPoolHeadroom } from './pools/host-pool-growth'
+import { POOL_HEADROOM_PLAN_MAX_AGE_MS, readPoolHeadroom } from './pools/host-pool-growth'
 import { workerAccountCandidates } from '../worker-accounts/worker-account-candidates'
 
 type PlanParams = ReturnType<typeof SpreadPlanParams.parse>
@@ -56,14 +56,18 @@ async function planPools(runtime: OrcaRuntimeService, notes: string[]): Promise<
           suspended[m.sizeClass] = (suspended[m.sizeClass] ?? 0) + 1
         }
       }
-      const headroom = await readPoolHeadroom(pool).catch((error: unknown) => {
-        notes.push(
-          `pool ${pool.name}: quota not read (${error instanceof Error ? error.message : String(error)})`
-        )
-        return null
-      })
+      let growthBlocked: string | undefined
+      const headroom = await readPoolHeadroom(pool, POOL_HEADROOM_PLAN_MAX_AGE_MS).catch(
+        (error: unknown) => {
+          // Fail closed: a pool whose quota cannot be read does not grow in the plan.
+          growthBlocked = `pool ${pool.name}: quota not read (${error instanceof Error ? error.message : String(error)})`
+          notes.push(growthBlocked)
+          return null
+        }
+      )
       return {
         name: pool.name,
+        trust: pool.trust,
         accepts: pool.accepts,
         labels: pool.labels,
         sizes: pool.sizes,
@@ -73,7 +77,8 @@ async function planPools(runtime: OrcaRuntimeService, notes: string[]): Promise<
         members: uses,
         activeMembers: members.length,
         suspended,
-        headroom
+        headroom,
+        ...(growthBlocked ? { growthBlocked } : {})
       }
     })
   )
@@ -95,6 +100,45 @@ async function planAccountsInput(
   return new Map(
     [...agents].map((agent) => [agent, workerAccountCandidates(snapshot, agent, () => false)])
   )
+}
+
+type Sweep = {
+  at: number
+  settled: boolean
+  logins: boolean
+  hosts: Promise<PlacementCandidate[]>
+}
+
+// One sweep at a time: plans that arrive while one runs (or just after) share it, so a burst of
+// --spread commands asks every host once.
+let lastSweep: Sweep | null = null
+const SWEEP_REUSE_MS = 3_000
+
+function sweepHosts(runtime: OrcaRuntimeService, logins: boolean): Promise<PlacementCandidate[]> {
+  const now = Date.now()
+  const reusable =
+    lastSweep !== null &&
+    (lastSweep.logins || !logins) &&
+    (!lastSweep.settled || now - lastSweep.at <= SWEEP_REUSE_MS)
+  if (lastSweep && reusable) {
+    return lastSweep.hosts
+  }
+  const hosts = listRegisteredHosts(runtime, { refresh: 'always', logins })
+  const sweep: Sweep = { at: now, settled: false, logins, hosts }
+  lastSweep = sweep
+  hosts.then(
+    () => {
+      // Young from when it answered, not when it began.
+      sweep.at = Date.now()
+      sweep.settled = true
+    },
+    () => {
+      if (lastSweep === sweep) {
+        lastSweep = null
+      }
+    }
+  )
+  return hosts
 }
 
 /**
@@ -125,7 +169,7 @@ export async function buildSpreadPlan(
   )
   const notes: string[] = []
   const [hosts, coordinatorLogins, pools, accounts] = await Promise.all([
-    listRegisteredHosts(runtime, { refresh: 'always', logins: needsLogins }),
+    sweepHosts(runtime, needsLogins),
     needsLogins ? readLocalLogins() : Promise.resolve(null),
     planPools(runtime, notes),
     planAccountsInput(runtime, params.tasks)

@@ -27,6 +27,7 @@ import { checkStartTarget } from './host-start-target'
 import { placementRefused } from './host-pool-placement'
 import { placeBySelector } from './host-start-placement'
 import { startNeeds } from './host-start-needs'
+import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { projectKeysOf, projectLimitRefusal } from './project-worker-limit'
 
 type Values = Record<string, unknown>
@@ -213,6 +214,8 @@ export async function placeWorkerStart(
         key,
         waitMs,
         prefer: typeof values.prefer === 'string' ? values.prefer : undefined,
+        viaCoordinatorAccount:
+          typeof values.account === 'string' && !!agent && LOGIN_REPORTING_AGENTS.includes(agent),
         projectKeys: projectKeysOf(runtime.getOrchestrationDb(), values)
       })
   try {
