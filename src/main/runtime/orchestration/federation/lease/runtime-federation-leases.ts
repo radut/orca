@@ -1,3 +1,4 @@
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { readServerLease } from '../../db/federation/federation-lease-store'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
@@ -80,4 +81,11 @@ export function isServerUsable(runtime: LeaseRuntime, environmentId: string): bo
   } catch {
     return false
   }
+}
+
+/** Move/resume's automatic resume of lost or restarted work, started once the leases run. */
+export function startWorkerAutoResume(runtime: OrcaRuntimeService): void {
+  void import('../../../rpc/methods/orchestration/worker/move/worker-auto-resume')
+    .then((module) => module.ensureWorkerAutoResume(runtime))
+    .catch((error: unknown) => console.warn('[orchestration] auto-resume did not start', error))
 }
