@@ -23,6 +23,8 @@ export type ArchivedWorkerResume = {
   replay: string
   /** The branch the restored worktree is on: the archived one, or `<it>-resumed-<n>` when taken. */
   branch: string
+  /** The project selector, kept with the new attempt so its own archives name it for a later move. */
+  repoSelector: string | null
 }
 
 /** A resumed start names the branch it continues on, so its pushes can be bound to it. */
@@ -84,13 +86,16 @@ export async function withArchiveResume<T extends WorkerStartInput>(
   return {
     ...params,
     worktree: `id:${restored.worktreeId}`,
+    // The worktree exists now: a project selector would read as a creation option.
+    repo: undefined,
     agent: params.agent ?? manifest.launch.agent,
     archivedResume: {
       session,
       generation: from.generation,
       movedNotice: movedNotice(manifest, restored.cwd, restored.branch),
       replay: await transcriptReplay(restored.transcriptPath),
-      branch: restored.branch
+      branch: restored.branch,
+      repoSelector: params.repo ?? manifest.repoSelector
     }
   }
 }
@@ -106,7 +111,13 @@ export async function reopenArchivedWorker(
     return undefined
   }
   // The new attempt archives its own turns under the generation that placed it here.
-  recordSessionArchiveDispatch(db, args.dispatchId, args.taskId, resume.generation)
+  recordSessionArchiveDispatch(
+    db,
+    args.dispatchId,
+    args.taskId,
+    resume.generation,
+    resume.repoSelector
+  )
   return reopenWorkerTerminal(runtime, args.worktreeId, resume.session, args.dispatchId)
 }
 

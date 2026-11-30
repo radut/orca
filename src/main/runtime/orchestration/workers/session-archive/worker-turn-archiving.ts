@@ -68,7 +68,10 @@ export async function archiveTurnAtFence(
     dispatchId,
     worktreePath,
     baseBranch: recordedStartOption(worker.start_options, 'baseBranch'),
-    repoSelector: recordedStartOption(worker.start_options, 'repo'),
+    repoSelector:
+      recordedStartOption(worker.start_options, 'repo') ??
+      getSessionArchiveDispatch(db, dispatchId)?.repo_selector ??
+      null,
     launch: {
       agent: session.agent,
       model: options.model ?? null,

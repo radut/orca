@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS session_archive_dispatches (
   task_id          TEXT NOT NULL,
   generation       INTEGER NOT NULL DEFAULT 0,
   turn             INTEGER NOT NULL DEFAULT 0,
+  -- The project selector of an attempt a move started, whose own start names none.
+  repo_selector    TEXT,
   state            TEXT NOT NULL DEFAULT 'active'
     CHECK(state IN ('active', 'sealed', 'superseded')),
   last_packed_at   TEXT,

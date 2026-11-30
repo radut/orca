@@ -10,6 +10,7 @@ export type SessionArchiveDispatchRow = {
   task_id: string
   generation: number
   turn: number
+  repo_selector: string | null
   state: SessionArchiveDispatchState
   last_packed_at: string | null
   last_error: string | null
@@ -31,16 +32,20 @@ export function recordSessionArchiveDispatch(
   db: OrchestrationDb,
   dispatchId: string,
   taskId: string,
-  generation: number
+  generation: number,
+  repoSelector: string | null = null
 ): void {
+  ensureRepoSelectorColumn(db)
   db.db
     .prepare(
-      `INSERT INTO session_archive_dispatches (dispatch_id, task_id, generation)
-       VALUES (?, ?, ?)
+      `INSERT INTO session_archive_dispatches (dispatch_id, task_id, generation, repo_selector)
+       VALUES (?, ?, ?, ?)
        ON CONFLICT(dispatch_id) DO UPDATE SET
-         generation = MAX(generation, excluded.generation), updated_at = datetime('now')`
+         generation = MAX(generation, excluded.generation),
+         repo_selector = COALESCE(excluded.repo_selector, repo_selector),
+         updated_at = datetime('now')`
     )
-    .run(dispatchId, taskId, generation)
+    .run(dispatchId, taskId, generation, repoSelector)
 }
 
 /** The next turn number to archive, claimed only while the Dispatch is still active here. */
@@ -271,4 +276,18 @@ function integerColumn(row: unknown, column: string): number | null {
   const parsed = IntegerColumns.safeParse(row)
   const value = parsed.success ? parsed.data[column] : undefined
   return typeof value === 'number' && Number.isSafeInteger(value) ? value : null
+}
+
+const checkedDatabases = new WeakSet<OrchestrationDb>()
+
+/** A database an earlier build of this table created lacks the column; add it once. */
+function ensureRepoSelectorColumn(db: OrchestrationDb): void {
+  if (checkedDatabases.has(db)) {
+    return
+  }
+  const columns = db.db.prepare('PRAGMA table_info(session_archive_dispatches)').all()
+  if (!columns.some((column) => column.name === 'repo_selector')) {
+    db.db.exec('ALTER TABLE session_archive_dispatches ADD COLUMN repo_selector TEXT')
+  }
+  checkedDatabases.add(db)
 }
