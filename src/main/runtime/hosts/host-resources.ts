@@ -1,6 +1,6 @@
 import { access, readFile, statfs } from 'node:fs/promises'
 import { availableParallelism, freemem, homedir, loadavg, totalmem } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import type { HostResources } from '../../../shared/orchestration/hosts/host-resources-contract'
 
 const MIB = 1024 * 1024
@@ -30,12 +30,18 @@ async function cgroupCpuLimit(): Promise<number | null> {
   return quota !== 'max' && Number.isFinite(cpus) && cpus > 0 ? cpus : null
 }
 
+/** Free disk where worktrees will go: the folder, or its nearest existing parent before it is made. */
 async function diskFreeMib(path: string): Promise<number | null> {
-  try {
-    const stats = await statfs(path)
-    return Math.floor((stats.bavail * stats.bsize) / MIB)
-  } catch {
-    return null
+  for (let at = path; ; at = dirname(at)) {
+    try {
+      const stats = await statfs(at)
+      return Math.floor((stats.bavail * stats.bsize) / MIB)
+    } catch (error) {
+      const missing = error instanceof Error && 'code' in error && error.code === 'ENOENT'
+      if (!missing || dirname(at) === at) {
+        return null
+      }
+    }
   }
 }
 
