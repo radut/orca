@@ -12,6 +12,7 @@ import {
   type WorkerAccountGrantRefValue
 } from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import { OrchestrationError } from '../orchestration-error'
+import { relayForwarderUrl } from '../../../model-relay/model-relay-host-forwarder'
 
 /**
  * Logins a paired coordinator hands this host, one file per grant, private to this user and
@@ -164,9 +165,7 @@ export async function putWorkerAccountGrant(
       ...(credential.kind === 'model-relay-launch' ? { relayUrl: credential.relayUrl } : {})
     }
     await mkdir(workerClaudeHome(userDataPath, peer), { recursive: true, mode: 0o700 })
-    if (credential.kind === 'model-relay-launch' && params.agent === 'codex') {
-      await writeRelayCodexConfig(workerRelayCodexHome(userDataPath, peer), credential.relayUrl)
-    }
+
     await stageCredentialFile(file, JSON.stringify(stored), {
       createDirectory: true,
       durable: true
@@ -222,11 +221,16 @@ export async function workerAccountGrantLaunchEnv(
   }
   const marker = grantMarker(peer, stored.grantId)
   if (stored.relayUrl) {
+    // With a client certificate on this host its agents go through the loopback forwarder.
+    const relayUrl = (await relayForwarderUrl()) ?? stored.relayUrl
+    if (stored.agent === 'codex') {
+      await writeRelayCodexConfig(workerRelayCodexHome(userDataPath, peer), relayUrl)
+    }
     return stored.agent === 'claude'
       ? {
           [CLAUDE_LAUNCH_ACCOUNT_PIN_ENV]: workerClaudeHome(userDataPath, peer),
           [LAUNCH_ACCOUNT_GRANT_ENV]: marker,
-          ANTHROPIC_BASE_URL: `${stored.relayUrl}/anthropic`,
+          ANTHROPIC_BASE_URL: `${relayUrl}/anthropic`,
           CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
           // Without it Claude fetches its plugin marketplace from downloads.claude.ai on its own.
           CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL: '1',
