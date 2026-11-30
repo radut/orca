@@ -15,6 +15,7 @@ import { deleteStoredRelayLaunches } from '../../../model-relay/model-relay-laun
 import { callRemoteOwnedServer } from '../federation/remote-owned/remote-owned-calls'
 import { noteAccountExhausted, workerAccountCandidates } from './worker-account-candidates'
 import { grantIdFor } from './worker-account-grant-send'
+import { startRelayGrantIds } from './worker-review-grants'
 import {
   allWorkerAccountHandoutGrantIds,
   currentWorkerAccountHandout,
@@ -239,7 +240,12 @@ export function revokeRelayTokensOfDispatch(
   conversationId: string,
   dispatchId: string
 ): number {
-  const grantIds = allWorkerAccountHandoutGrantIds(db, conversationId, dispatchId, grantIdFor)
+  const grantIds = allWorkerAccountHandoutGrantIds(
+    db,
+    conversationId,
+    dispatchId,
+    startRelayGrantIds
+  )
   const relay = getModelRelay()
   // With the relay off its stored launches are revoked directly, so they never come back on start.
   return relay
@@ -269,8 +275,13 @@ export function bindRelayLaunchBranchForDispatch(
   dispatchId: string,
   branch: string
 ): number {
+  const dispatch = getRemoteDispatch(db, dispatchId)
+  if (dispatch?.conversation_id !== conversationId) {
+    return 0
+  }
   return bindRelayLaunchBranch(
-    allWorkerAccountHandoutGrantIds(db, conversationId, dispatchId, grantIdFor),
-    branch
+    allWorkerAccountHandoutGrantIds(db, conversationId, dispatchId, (key) => [grantIdFor(key)]),
+    branch,
+    { dispatchId, taskId: dispatch.task_id }
   )
 }
