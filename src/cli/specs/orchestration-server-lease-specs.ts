@@ -31,21 +31,28 @@ export const ORCHESTRATION_SERVER_LEASE_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'server'],
     notes: [
       'When it falls silent it is away, not suspect: its work waits and nothing is re-placed. An answer brings it back; a reboot meanwhile reports its work restarted (server_resumed).',
-      'Away longer than ORCA_FEDERATION_AWAY_MAX_MS (7 days) becomes lost (away_ttl).'
+      'The mark holds while the host still answers and covers its next away period only; server-back clears it.',
+      'Away longer than ORCA_FEDERATION_AWAY_MAX_MS (7 days) becomes lost (away_ttl); a suspended pool member has no limit.'
     ]
   },
   {
     path: ['orchestration', 'server-back'],
-    summary: 'Expect a paired server to stay up again',
+    summary: 'Expect a paired server to stay up again, or rejoin one that left',
     usage: 'orca orchestration server-back --server <server> [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'server']
+    allowedFlags: [...GLOBAL_FLAGS, 'server'],
+    notes: [
+      'Ends an away period (and its time limit) or a leave; from then on its probes decide: an answer is live, silence is suspect.'
+    ]
   },
   {
     path: ['orchestration', 'server-left'],
     summary: 'Remove a paired server from the fleet',
     usage: 'orca orchestration server-left --server <server> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'server'],
-    notes: ['Refused while work there is not moved or abandoned (lease-resolve).']
+    notes: [
+      'Refused while work there is not moved or abandoned (lease-resolve).',
+      'A host that left stays left, even if it answers, until server-back; placement starts nothing there.'
+    ]
   },
   {
     path: ['orchestration', 'lease-resolve'],

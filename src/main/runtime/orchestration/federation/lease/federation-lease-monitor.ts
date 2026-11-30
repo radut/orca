@@ -30,6 +30,7 @@ import type { FederationLeaseEvidenceProvider } from './federation-lease-evidenc
 import { probeLeasedServer, type FederationLeaseConfig } from './federation-lease-probe'
 import { presentDispatchLease, type FederationProbeOutcome } from './federation-lease-transitions'
 import { emptyServerLease } from './federation-server-lease-step'
+import { FederationLeaseProviders } from './federation-lease-providers'
 
 const PROBE_CONCURRENCY = 4
 
@@ -51,7 +52,7 @@ function needsNoProbe(lease: StoredDispatchLease | null): boolean {
  *  The probe loop runs only while such work exists; ensure() restarts it. */
 export class FederationLeaseMonitor {
   private readonly listeners = new Set<(event: FederationLeaseEvent) => void>()
-  private readonly awayProviders = new Set<() => ReadonlyMap<string, FederationAwayReason>>()
+  readonly providers = new FederationLeaseProviders()
   private readonly lastEvidenceAt = new Map<string, number>()
   private readonly watchedSince: number
   private timer: ReturnType<typeof setTimeout> | null = null
@@ -165,34 +166,32 @@ export class FederationLeaseMonitor {
   }
 
   /** The owner says this host may go away (a laptop about to sleep): its silence then means away. */
+  /** expected: the host's next silence means away, once. Not expected ('back'): the owner rejoins it,
+   *  ending an away period (and its time limit) or a leave; probes judge it from here on. */
   setAwayExpected(environmentId: string, expected: boolean): FederationServerLease {
     const db = this.deps.db()
-    const lease = {
-      ...(readServerLease(db, environmentId) ?? emptyServerLease(environmentId)),
-      awayExpected: expected
+    const prev = readServerLease(db, environmentId) ?? emptyServerLease(environmentId)
+    const back = !expected && (prev.state === 'away' || prev.state === 'left')
+    const lease: FederationServerLease = {
+      ...prev,
+      awayExpected: expected,
+      ...(back
+        ? {
+            state: 'live',
+            awaySince: null,
+            awayReason: null,
+            lastSeenAt: new Date(this.now()).toISOString()
+          }
+        : {})
     }
     writeServerLease(db, lease)
+    this.ensure()
     return lease
   }
 
   /** Pools and host registries say which hosts are down on purpose; returns the unregister call. */
   registerAwayProvider(provider: () => ReadonlyMap<string, FederationAwayReason>): () => void {
-    this.awayProviders.add(provider)
-    return () => this.awayProviders.delete(provider)
-  }
-
-  private awayFor(environmentId: string): FederationAwayReason | null {
-    for (const provider of this.awayProviders) {
-      try {
-        const reason = provider().get(environmentId)
-        if (reason) {
-          return reason
-        }
-      } catch (error) {
-        console.warn('[orchestration] Federation away provider failed:', error)
-      }
-    }
-    return null
+    return this.providers.registerAway(provider)
   }
 
   private decide(
@@ -264,13 +263,16 @@ export class FederationLeaseMonitor {
     }
     await mapWithConcurrency([...servers], PROBE_CONCURRENCY, async ([environmentId, name]) => {
       const timeoutMs = this.deps.config.probeTimeoutMs
-      const away = this.awayFor(environmentId)
-      // A suspended pool member is not dialled: a dial could wake it.
+      const away = this.providers.awayFor(environmentId)
+      const left = readServerLease(db, environmentId)?.state === 'left'
+      // A suspended pool member is not dialled (a dial could wake it), nor a host that left.
       const outcome: FederationProbeOutcome =
-        away === 'pool_suspended'
+        away === 'pool_suspended' || left
           ? { kind: 'unreachable' }
           : await probeLeasedServer(transport, timeoutMs, environmentId)
-      const suspect = readServerLease(db, environmentId)?.state === 'suspect'
+      const suspect =
+        readServerLease(db, environmentId)?.state === 'suspect' &&
+        this.providers.evidenceAllowed(environmentId)
       const evidence =
         outcome.kind === 'unreachable' && suspect
           ? await this.readEvidence(environmentId, name)

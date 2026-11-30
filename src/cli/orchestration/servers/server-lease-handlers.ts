@@ -23,7 +23,10 @@ function serverLine(server: ServerLeaseListResult['servers'][number]): string {
   }
   const seen = lease.lastSeenAt ? ` last seen ${lease.lastSeenAt}` : ''
   const lost = lease.state === 'lost' ? ` lost ${lease.lostAt} (${lease.lostReason})` : ''
-  const away = lease.state === 'away' ? ` since ${lease.awaySince} (${lease.awayReason})` : ''
+  const away =
+    lease.state === 'away'
+      ? ` since ${lease.awaySince} (${lease.awayReason}${lease.awayReason === 'pool_suspended' ? '' : ', lost after ORCA_FEDERATION_AWAY_MAX_MS, 7 days by default'})`
+      : ''
   const condition = lease.condition
     ? ` [${lease.condition}: re-pair or remove it, or run server-lost]`
     : ''

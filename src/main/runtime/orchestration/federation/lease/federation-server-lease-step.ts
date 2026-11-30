@@ -27,7 +27,7 @@ export type ServerStepInput = {
   /** No lease lapses from before the monitor started, so a coordinator restart is not a mass loss. */
   watchedSince: number
   suspectAfterMs: number
-  /** Away longer than this is lost (away_ttl); absent, an away host is never lost by time. */
+  /** Away longer than this is lost (away_ttl), except a suspended pool member; absent, never by time. */
   awayMaxMs?: number
 }
 
@@ -82,7 +82,8 @@ export function stepServerLease(
     environmentName: input.environmentName ?? base.environmentName,
     condition: outcome.kind === 'unreachable' ? (outcome.condition ?? null) : base.condition
   }
-  if (outcome.kind === 'answered') {
+  // Only the owner brings a host back from leaving; a stray answer does not.
+  if (outcome.kind === 'answered' && named.state !== 'left') {
     return answeredStep(named, outcome, input.now)
   }
   // An explicit decision always stands, even on a lost server: it re-stamps the loss, so work started since is covered.
@@ -98,12 +99,14 @@ export function stepServerLease(
     }
     return { ...unchanged(left), events: [{ kind: 'server_left', lease: left }] }
   }
-  if (named.state === 'lost' || named.state === 'left') {
+  if (outcome.kind === 'answered' || named.state === 'lost' || named.state === 'left') {
     return unchanged(named)
   }
   if (named.state === 'away') {
     const awaySince = Date.parse(named.awaySince ?? '') || input.now
-    if (input.awayMaxMs !== undefined && input.now - awaySince >= input.awayMaxMs) {
+    // A suspended pool member waits for its pool, however long; anything else away has a limit.
+    const limited = input.awayMaxMs !== undefined && named.awayReason !== 'pool_suspended'
+    if (limited && input.now - awaySince >= (input.awayMaxMs ?? 0)) {
       return lostStep(named, 'away_ttl', null, input.now)
     }
     return unchanged(named)
@@ -157,6 +160,8 @@ function answeredStep(
     condition: null,
     awaySince: null,
     awayReason: null,
+    // An owner's mark covers one away period; a later silence is judged afresh.
+    awayExpected: prev.state === 'away' ? false : prev.awayExpected,
     evidence: null
   }
   const events: FederationLeaseEvent[] = []
