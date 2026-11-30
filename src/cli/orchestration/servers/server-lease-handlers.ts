@@ -119,10 +119,10 @@ async function setAwayExpected(
     'orchestration.serverLeaseSetAway',
     { server: getRequiredStringFlag(flags, 'server'), expected }
   )
-  const name = result.lease.environmentName ?? result.lease.environmentId
-  printResult(result, json, () =>
-    expected
+  printResult(result, json, (value) => {
+    const name = value.lease.environmentName ?? value.lease.environmentId
+    return expected
       ? `${name} may go away: when it falls silent its work waits instead of turning suspect.`
       : `${name} is expected to stay up again.`
-  )
+  })
 }
