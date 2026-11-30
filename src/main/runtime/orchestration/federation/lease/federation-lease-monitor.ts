@@ -25,7 +25,8 @@ import {
   readLeasedDispatchFacts
 } from '../../db/federation/leased-dispatch-facts'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
-import { commitServerProbe } from './federation-lease-commit'
+import { commitServerProbe, returnedOldCopyEvent } from './federation-lease-commit'
+import { replayLeaseEvents } from './federation-lease-replay'
 import type { FederationLeaseEvidenceProvider } from './federation-lease-evidence'
 import { probeLeasedServer, type FederationLeaseConfig } from './federation-lease-probe'
 import { presentDispatchLease, type FederationProbeOutcome } from './federation-lease-transitions'
@@ -96,28 +97,8 @@ export class FederationLeaseMonitor {
   ): () => void {
     this.listeners.add(listener)
     if (options.replayLost) {
-      const work = listActiveLeasedDispatches(this.deps.db())
-      const active = new Set(work.map((f) => f.dispatchId))
-      const unresolved = (id: string) => readDispatchLease(this.deps.db(), id)?.resolution == null
-      for (const server of listServerLeases(this.deps.db()).filter((l) => l.state === 'away')) {
-        const dispatchIds = work
-          .filter((f) => f.environmentId === server.environmentId && unresolved(f.dispatchId))
-          .map((f) => f.dispatchId)
-        if (dispatchIds.length > 0) {
-          listener({ kind: 'server_away', lease: server, dispatchIds })
-        }
-      }
-      for (const lease of this.list().dispatches) {
-        if (!active.has(lease.dispatchId)) {
-          continue
-        }
-        const waiting = lease.state === 'lost' || lease.state === 'restarted'
-        if (lease.resolution === null && waiting) {
-          listener({ kind: lease.state === 'lost' ? 'dispatch_lost' : 'dispatch_restarted', lease })
-        } else if (lease.resolution?.kind === 'replaced' && lease.state === 'live') {
-          listener({ kind: 'dispatch_zombie_seen', lease })
-        }
-      }
+      const { servers, dispatches } = this.list()
+      replayLeaseEvents(this.deps.db(), servers, dispatches).forEach((event) => listener(event))
     }
     return () => this.listeners.delete(listener)
   }
@@ -154,6 +135,13 @@ export class FederationLeaseMonitor {
     const won = resolveDispatchLease(db, dispatchId, resolution, options.movingOperationId)
     if (won && resolution.kind === 'resumed') {
       reopenDispatchLease(db, dispatchId, resolution.at)
+    }
+    const zombie =
+      won && resolution.kind === 'replaced'
+        ? returnedOldCopyEvent(db, dispatchId, this.now())
+        : null
+    if (zombie) {
+      this.emit(zombie)
     }
     return won
   }

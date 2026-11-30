@@ -11,7 +11,10 @@ import {
   writeDispatchLease,
   writeServerLease
 } from '../../db/federation/federation-lease-store'
-import { listActiveLeasedDispatches } from '../../db/federation/leased-dispatch-facts'
+import {
+  listActiveLeasedDispatches,
+  readLeasedDispatchFacts
+} from '../../db/federation/leased-dispatch-facts'
 import {
   presentDispatchLease,
   stepDispatchLease,
@@ -85,9 +88,35 @@ export function commitServerProbe(
     }
   }
   const serverEvents = step.events.map((event) =>
-    event.kind === 'server_lost' || event.kind === 'server_away'
+    event.kind === 'server_lost'
       ? { ...event, dispatchIds: work.map((facts) => facts.dispatchId) }
-      : event
+      : event.kind === 'server_away'
+        ? {
+            ...event,
+            dispatchIds: work
+              .filter((facts) => readDispatchLease(db, facts.dispatchId)?.resolution == null)
+              .map((facts) => facts.dispatchId)
+          }
+        : event
   )
   return [...serverEvents, ...dispatchEvents]
+}
+
+/** A move that completes after its old host already answered again: that host's copy runs now. */
+export function returnedOldCopyEvent(
+  db: OrchestrationDb,
+  dispatchId: string,
+  now: number
+): FederationLeaseEvent | null {
+  const stored = readDispatchLease(db, dispatchId)
+  const server = stored ? readServerLease(db, stored.environmentId) : null
+  if (!stored || server?.state !== 'live' || stored.state === 'lost') {
+    return null
+  }
+  const lease = { ...stored, changedAt: new Date(now).toISOString() }
+  writeDispatchLease(db, lease)
+  return {
+    kind: 'dispatch_zombie_seen',
+    lease: presentDispatchLease(lease, readLeasedDispatchFacts(db, dispatchId))
+  }
 }
