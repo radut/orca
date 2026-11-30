@@ -33,6 +33,7 @@ function formatHost(host: RegisteredHost): string {
     facts
       ? `  os=${facts.os ?? '?'} orca=${facts.appVersion ?? '?'} agents=${facts.agents?.join(',') ?? '?'} seen=${facts.observedAt}`
       : '  no facts yet (run with --refresh)',
+    ...(host.probeError ? [`  did not answer: ${host.probeError}`] : []),
     ...roomLines(host),
     ...(host.identityChangedAt
       ? [`  reports another installation since ${host.identityChangedAt}; trust reset to none`]

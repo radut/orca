@@ -25,7 +25,7 @@ export const ORCHESTRATION_HOST_REGISTRY_METHODS = [
       })
       const fitted = withHostFits(runtime.getOrchestrationDb(), hosts, {})
       return {
-        hosts: fitted.map(({ probeError: _probeError, logins: _logins, fit, ...host }) => ({
+        hosts: fitted.map(({ logins: _logins, fit, ...host }) => ({
           ...host,
           ...(fit ? { room: hostRoom(fit) } : {})
         }))

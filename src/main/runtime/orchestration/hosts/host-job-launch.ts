@@ -41,6 +41,17 @@ export async function hostOs(
   return getStoredHost(db, environmentId)?.facts?.os ?? null
 }
 
+/** Why a host's platform is unknown: its facts probe failed, or it never reported one. */
+export async function unknownHostOsReason(
+  runtime: OrcaRuntimeService,
+  environmentId: string
+): Promise<string> {
+  const [host] = await listRegisteredHosts(runtime, { refresh: 'always', only: environmentId })
+    .then((hosts) => hosts.filter((h) => h.environmentId === environmentId))
+    .catch(() => [])
+  return host?.probeError ? `it did not answer (${host.probeError})` : 'it reported no platform'
+}
+
 // Jobs whose create this process is sending now; only their owner may record its outcome.
 const sending = new Set<string>()
 
