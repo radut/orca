@@ -6,83 +6,136 @@ import {
   updateHostJob,
   type StoredHostJob
 } from '../db/hosts/host-job-store'
-import { readHostLeaseStates } from './host-lease-states'
+import type { HostJobState } from '../../../../shared/orchestration/hosts/host-job-contract'
+import { readHostLeases } from './host-lease-states'
 import { JobHostChangedError, jobTerminalCalls } from './host-job-terminal'
 
 // One wait on the host at a time, renewed until the job ends.
 const WAIT_SLICE_MS = 10 * 60_000
 const RETRY_MIN_MS = 15_000
 const RETRY_MAX_MS = 5 * 60_000
+const JOB_MAIL_SENDER = 'orca:jobs'
 
-type Launch = (runtime: OrcaRuntimeService, job: StoredHostJob) => Promise<void>
+/** What one try to move a job on came to: settled, still going fine, or a failure to back off from. */
+export type JobStep = 'settled' | 'ongoing' | 'failed'
 
-const watched = new Set<string>()
+/** Creates (or adopts) a starting job's terminal; owned by the job module. */
+export type JobLaunch = (runtime: OrcaRuntimeService, job: StoredHostJob) => Promise<JobStep>
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
+}
+
+function errorCode(error: unknown): string | null {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    return typeof error.code === 'string' ? error.code : null
+  }
+  return error instanceof Error ? error.message : null
 }
 
 function pause(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms).unref?.())
 }
 
-/** Settles the job as lost when its host left or was lost; true when it did. */
-function settleIfHostGone(runtime: OrcaRuntimeService, job: StoredHostJob): boolean {
-  const lease = readHostLeaseStates(runtime).get(job.environmentId)
-  if (lease !== 'lost' && lease !== 'left') {
-    return false
+/** Tells whoever started the job that it ended, as worker_done tells a coordinator. */
+function mailJobEnd(runtime: OrcaRuntimeService, jobId: string): void {
+  const job = getHostJob(runtime.getOrchestrationDb(), jobId)
+  if (!job?.notifyTo) {
+    return
   }
-  updateHostJob(runtime.getOrchestrationDb(), job.jobId, {
-    state: 'lost',
-    error: `${job.hostName} is ${lease}`
+  const how =
+    job.state === 'exited' ? `exited ${job.exitCode ?? '?'}` : `${job.state}: ${job.error ?? ''}`
+  runtime.getOrchestrationDb().insertMessage({
+    from: JOB_MAIL_SENDER,
+    to: job.notifyTo,
+    type: 'status',
+    subject: `job ${job.jobId} ${how} on ${job.hostName}`,
+    body: `${job.command}\nRead it with: orca orchestration job-show --job ${job.jobId} --lines 200`
   })
-  return true
+  runtime.notifyMessageArrived(job.notifyTo, 'status')
 }
 
-/**
- * Checks once whether the running job ended and records it. Errors other than a changed host are
- * noted and left for the next check: an unanswered host is not a finished job.
- */
+/** Settles a job and, when this call was the one that ended it, mails its starter. */
+export function settleHostJob(
+  runtime: OrcaRuntimeService,
+  jobId: string,
+  change: { state: HostJobState; exitCode?: number | null; error?: string }
+): void {
+  if (updateHostJob(runtime.getOrchestrationDb(), jobId, change)) {
+    mailJobEnd(runtime, jobId)
+  }
+}
+
+/** The job's host is gone for it: lost or left, or restarted under another incarnation. */
+function hostGoneReason(runtime: OrcaRuntimeService, job: StoredHostJob): string | null {
+  const lease = readHostLeases(runtime).get(job.environmentId)
+  if (!lease) {
+    return null
+  }
+  if (lease.state === 'lost' || lease.state === 'left') {
+    return `${job.hostName} is ${lease.state}`
+  }
+  const restarted =
+    job.hostIncarnation !== null &&
+    lease.hostIncarnation !== null &&
+    lease.hostIncarnation !== job.hostIncarnation
+  return restarted ? `${job.hostName} restarted; its terminals are gone` : null
+}
+
+/** Waits once on a running job (up to waitMs) and records what it learned. */
 export async function checkHostJob(
   runtime: OrcaRuntimeService,
   job: StoredHostJob,
   waitMs: number
-): Promise<void> {
-  const db = runtime.getOrchestrationDb()
-  if (job.state !== 'running' || !job.terminal || settleIfHostGone(runtime, job)) {
-    return
+): Promise<JobStep> {
+  if (job.state !== 'running' || !job.terminal) {
+    return job.state === 'starting' ? 'failed' : 'settled'
+  }
+  const gone = hostGoneReason(runtime, job)
+  if (gone) {
+    settleHostJob(runtime, job.jobId, { state: 'lost', error: gone })
+    return 'settled'
   }
   try {
     const exit = await jobTerminalCalls(runtime, job).waitExit(job.terminal, Math.max(1, waitMs))
-    if (exit.exited) {
-      updateHostJob(db, job.jobId, { state: 'exited', exitCode: exit.exitCode })
+    if (!exit.exited) {
+      return 'ongoing'
     }
+    settleHostJob(runtime, job.jobId, { state: 'exited', exitCode: exit.exitCode })
+    return 'settled'
   } catch (error) {
-    if (error instanceof JobHostChangedError) {
-      updateHostJob(db, job.jobId, { state: 'lost', error: error.message })
-    } else {
-      noteHostJobError(db, job.jobId, errorText(error))
+    if (error instanceof JobHostChangedError || errorCode(error) === 'terminal_not_found') {
+      settleHostJob(runtime, job.jobId, { state: 'lost', error: errorText(error) })
+      return 'settled'
     }
+    noteHostJobError(runtime.getOrchestrationDb(), job.jobId, errorText(error))
+    return 'failed'
   }
 }
 
-/** Follows a running job until it ends, so its host's load drops without anyone asking. */
-function watchHostJob(runtime: OrcaRuntimeService, jobId: string): void {
-  if (watched.has(jobId)) {
+const followed = new Set<string>()
+
+/**
+ * Follows an open job until it settles: a starting job is launched again (its create is keyed by
+ * the job ID, so it never runs twice), a running one is waited on. Every failed try backs off.
+ */
+export function followHostJob(runtime: OrcaRuntimeService, jobId: string, launch: JobLaunch): void {
+  if (followed.has(jobId)) {
     return
   }
-  watched.add(jobId)
+  followed.add(jobId)
   void (async () => {
     let retryMs = RETRY_MIN_MS
     for (;;) {
       const job = getHostJob(runtime.getOrchestrationDb(), jobId)
-      if (!job || job.state !== 'running') {
+      if (!job || (job.state !== 'starting' && job.state !== 'running')) {
         return
       }
-      const before = job.error
-      await checkHostJob(runtime, job, WAIT_SLICE_MS)
-      const after = getHostJob(runtime.getOrchestrationDb(), jobId)
-      if (after?.state === 'running' && after.error !== null && after.error !== before) {
+      const step =
+        job.state === 'starting'
+          ? await launch(runtime, job)
+          : await checkHostJob(runtime, job, WAIT_SLICE_MS)
+      if (step === 'failed') {
         await pause(retryMs)
         retryMs = Math.min(retryMs * 2, RETRY_MAX_MS)
       } else {
@@ -90,37 +143,23 @@ function watchHostJob(runtime: OrcaRuntimeService, jobId: string): void {
       }
     }
   })()
-    .catch((error) => console.warn('[orchestration] Job watch failed:', error))
-    .finally(() => watched.delete(jobId))
+    .catch((error) => console.warn('[orchestration] Job follow failed:', error))
+    .finally(() => followed.delete(jobId))
 }
 
-const reconciled = new Set<string>()
-
 /**
- * Brings this process's view of open jobs up to date once per job: a start that never answered is
- * tried again (the create is keyed by the job ID, so it never runs twice), a running job is checked
- * now and then followed. Placement awaits this, so a finished job never holds a host's place.
+ * Brings open jobs up to date and follows each one not followed yet (after a restart, every open
+ * job). A running one is checked now first, so a job that ended while nobody watched frees its
+ * host before placement counts it.
  */
-export async function reconcileHostJobs(
-  runtime: OrcaRuntimeService,
-  launch: Launch
-): Promise<void> {
+export async function reconcileHostJobs(runtime: OrcaRuntimeService, launch: JobLaunch) {
   const open = listOpenHostJobs(runtime.getOrchestrationDb()).filter(
-    (job) => !reconciled.has(job.jobId)
+    (job) => !followed.has(job.jobId)
   )
   await Promise.all(
     open.map(async (job) => {
-      reconciled.add(job.jobId)
       await (job.state === 'starting' ? launch(runtime, job) : checkHostJob(runtime, job, 1))
-      const now = getHostJob(runtime.getOrchestrationDb(), job.jobId)
-      if (now?.state === 'running') {
-        watchHostJob(runtime, job.jobId)
-      }
+      followHostJob(runtime, job.jobId, launch)
     })
   )
-}
-
-export function followHostJob(runtime: OrcaRuntimeService, jobId: string): void {
-  reconciled.add(jobId)
-  watchHostJob(runtime, jobId)
 }

@@ -17,7 +17,14 @@ export type LeaseSourceRuntime = {
  * one; an empty map otherwise, so placement falls back to asking the host directly.
  */
 export function readHostLeaseStates(runtime: LeaseSourceRuntime): Map<string, HostLeaseState> {
-  const states = new Map<string, HostLeaseState>()
+  return new Map([...readHostLeases(runtime)].map(([env, lease]) => [env, lease.state]))
+}
+
+export type HostLease = { state: HostLeaseState; hostIncarnation: string | null }
+
+/** Each paired server's lease state and the host incarnation that last answered. */
+export function readHostLeases(runtime: LeaseSourceRuntime): Map<string, HostLease> {
+  const states = new Map<string, HostLease>()
   if (typeof runtime.getFederationLeases !== 'function') {
     return states
   }
@@ -33,7 +40,11 @@ export function readHostLeaseStates(runtime: LeaseSourceRuntime): Map<string, Ho
     }
     const state = LEASE_STATES.find((known) => known === server.state)
     if (state) {
-      states.set(server.environmentId, state)
+      const incarnation = server.hostIncarnation
+      states.set(server.environmentId, {
+        state,
+        hostIncarnation: typeof incarnation === 'string' ? incarnation : null
+      })
     }
   }
   return states

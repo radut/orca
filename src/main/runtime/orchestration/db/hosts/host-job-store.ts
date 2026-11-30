@@ -14,6 +14,10 @@ CREATE TABLE IF NOT EXISTS host_jobs (
   -- The pairing generation the job was placed under; every call there is fenced to it.
   pairing_revision  INTEGER,
   host_name         TEXT NOT NULL,
+  -- The host incarnation the terminal was created under; another one means the terminal is gone.
+  host_incarnation  TEXT,
+  -- Who started it, to tell when it ends; null when the caller had no address.
+  notify_to         TEXT,
   worktree          TEXT NOT NULL,
   command           TEXT NOT NULL,
   terminal          TEXT,
@@ -38,6 +42,8 @@ function text(row: Record<string, unknown>, key: string): string | null {
 export type StoredHostJob = HostJob & {
   peerFingerprint: string | null
   pairingRevision: number | null
+  hostIncarnation: string | null
+  notifyTo: string | null
 }
 
 function fromRow(row: Record<string, unknown> | undefined): StoredHostJob | null {
@@ -50,6 +56,8 @@ function fromRow(row: Record<string, unknown> | undefined): StoredHostJob | null
     environmentId: text(row, 'environment_id') ?? '',
     peerFingerprint: text(row, 'peer_fingerprint'),
     pairingRevision: typeof row.pairing_revision === 'number' ? row.pairing_revision : null,
+    hostIncarnation: text(row, 'host_incarnation'),
+    notifyTo: text(row, 'notify_to'),
     hostName: text(row, 'host_name') ?? '',
     worktree: text(row, 'worktree') ?? '',
     command: text(row, 'command') ?? '',
@@ -84,7 +92,10 @@ export function listHostJobs(db: OrchestrationDb, limit: number): StoredHostJob[
 export function claimHostJob(
   db: OrchestrationDb,
   requestKey: string,
-  job: Omit<StoredHostJob, 'state' | 'terminal' | 'exitCode' | 'error' | 'createdAt' | 'endedAt'>
+  job: Omit<
+    StoredHostJob,
+    'state' | 'terminal' | 'exitCode' | 'error' | 'createdAt' | 'endedAt' | 'hostIncarnation'
+  >
 ): { job: StoredHostJob; created: boolean } {
   // Synchronous statements with no await between them: nothing else writes in between.
   const existing = findHostJobByRequest(db, requestKey)
@@ -103,22 +114,30 @@ export function claimHostJob(
       job.peerFingerprint,
       job.pairingRevision,
       job.hostName,
+      job.notifyTo,
       job.worktree,
       job.command
     )
   return { job: getHostJob(db, job.jobId)!, created: true }
 }
 
-/** Moves a job on; a settled job (exited, failed, lost) never changes again. */
+/** Moves a job on; true when it did (a settled job never changes again). */
 export function updateHostJob(
   db: OrchestrationDb,
   jobId: string,
-  change: { state: HostJobState; terminal?: string; exitCode?: number | null; error?: string }
-): void {
+  change: {
+    state: HostJobState
+    terminal?: string
+    exitCode?: number | null
+    error?: string
+    hostIncarnation?: string | null
+  }
+): boolean {
   const ends = change.state !== 'starting' && change.state !== 'running'
-  db.db
+  const result = db.db
     .prepare(
       `UPDATE host_jobs SET state = ?, terminal = COALESCE(?, terminal),
+         host_incarnation = COALESCE(?, host_incarnation),
          exit_code = COALESCE(?, exit_code),
          error = COALESCE(?, CASE WHEN ? THEN NULL ELSE error END),
          ended_at = CASE WHEN ? THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE ended_at END
@@ -127,12 +146,14 @@ export function updateHostJob(
     .run(
       change.state,
       change.terminal ?? null,
+      change.hostIncarnation ?? null,
       change.exitCode ?? null,
       change.error ?? null,
       change.state === 'running' ? 1 : 0,
       ends ? 1 : 0,
       jobId
     )
+  return Number(result.changes) > 0
 }
 
 /** Jobs not yet settled, oldest first: the ones a restart must reconcile. */

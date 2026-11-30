@@ -28,7 +28,14 @@ import { NO_HOLD } from './host-placement-holds'
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
 import type { JobTarget } from './host-job-terminal'
 import { JobHostChangedError, jobShellCommand, jobTerminalCalls } from './host-job-terminal'
-import { checkHostJob, followHostJob, reconcileHostJobs } from './host-job-watch'
+import {
+  checkHostJob,
+  followHostJob,
+  reconcileHostJobs,
+  settleHostJob,
+  type JobStep
+} from './host-job-watch'
+import { readHostLeases } from './host-lease-states'
 import { listRegisteredHosts } from './host-registry'
 
 export type JobStartInput = {
@@ -42,6 +49,15 @@ export type JobStartInput = {
 }
 
 const OUTPUT_LINES = 40
+
+/** Where the end of the job is told: the starter's session, else its terminal. */
+function starterAddress(
+  ctx: Pick<RpcContext, 'orchestrationCaller'>,
+  from: string | undefined
+): string | null {
+  const session = ctx.orchestrationCaller?.orcaSessionId
+  return session ? `orca_session_id:${session}` : (from ?? null)
+}
 
 const LOCAL_TARGET: JobTarget = {
   environmentId: COORDINATOR_HOST_ID,
@@ -149,12 +165,15 @@ async function placeJob(
  * ID). A changed host settles it as lost; any other failure leaves it starting, to be tried again,
  * since the host may have run it.
  */
-async function launchHostJob(runtime: OrcaRuntimeService, job: StoredHostJob): Promise<void> {
+async function launchHostJob(runtime: OrcaRuntimeService, job: StoredHostJob): Promise<JobStep> {
   const db = runtime.getOrchestrationDb()
   const command = jobShellCommand(job.command, await hostOs(runtime, job.environmentId))
   if (command === null) {
-    updateHostJob(db, job.jobId, { state: 'failed', error: `${job.hostName} has no known sh.` })
-    return
+    settleHostJob(runtime, job.jobId, {
+      state: 'failed',
+      error: `${job.hostName} has no known sh.`
+    })
+    return 'settled'
   }
   try {
     const terminal = await jobTerminalCalls(runtime, job).create({
@@ -163,14 +182,20 @@ async function launchHostJob(runtime: OrcaRuntimeService, job: StoredHostJob): P
       title: `job: ${job.command}`.slice(0, 60),
       jobId: job.jobId
     })
-    updateHostJob(db, job.jobId, { state: 'running', terminal })
-    followHostJob(runtime, job.jobId)
+    const lease = readHostLeases(runtime).get(job.environmentId)
+    updateHostJob(db, job.jobId, {
+      state: 'running',
+      terminal,
+      hostIncarnation: lease?.hostIncarnation ?? null
+    })
+    return 'ongoing'
   } catch (error) {
     if (error instanceof JobHostChangedError) {
-      updateHostJob(db, job.jobId, { state: 'lost', error: error.message })
-    } else {
-      noteHostJobError(db, job.jobId, errorText(error))
+      settleHostJob(runtime, job.jobId, { state: 'lost', error: error.message })
+      return 'settled'
     }
+    noteHostJobError(db, job.jobId, errorText(error))
+    return 'failed'
   }
 }
 
@@ -208,6 +233,7 @@ export async function startHostJob(
       peerFingerprint: placed.peerFingerprint,
       pairingRevision: placed.pairingRevision,
       hostName: placed.name,
+      notifyTo: starterAddress(ctx, input.from),
       worktree: input.worktree,
       command: input.command
     })
@@ -217,6 +243,7 @@ export async function startHostJob(
   }
   if (claimed.created) {
     await launchHostJob(runtime, claimed.job)
+    followHostJob(runtime, claimed.job.jobId, launchHostJob)
   }
   return showHostJob(runtime, claimed.job.jobId, 0)
 }
@@ -242,6 +269,12 @@ export async function showHostJob(
         .tail(now.terminal, lines)
         .catch(() => null)
     : null
-  const { peerFingerprint: _fingerprint, pairingRevision: _revision, ...shown } = now
+  const {
+    peerFingerprint: _fingerprint,
+    pairingRevision: _revision,
+    hostIncarnation: _incarnation,
+    notifyTo: _notifyTo,
+    ...shown
+  } = now
   return { job: shown, output }
 }
