@@ -1,0 +1,64 @@
+import { z } from 'zod'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
+import type { ModelRelayLaunch, ModelRelayLaunchStore } from './model-relay-launch-tokens'
+
+/** Launch tokens as sha256 hashes with what they stand for, so a restarted coordinator still
+ *  answers the agents it served before: they paused while it was down and go on once it is back. */
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS model_relay_launches (
+  token_hash   TEXT PRIMARY KEY,
+  launch_json  TEXT NOT NULL
+);
+`
+
+const StoredLaunch = lazyZodSchema(() =>
+  z.object({
+    agent: z.enum(['claude', 'codex']),
+    accountId: z.string().nullable(),
+    environmentId: z.string().nullable(),
+    dispatchId: z.string().nullable(),
+    grantId: z.string().nullable(),
+    peerFingerprint: z.string().nullable(),
+    source: z.string().nullable(),
+    mayUseAccounts: z.union([z.literal('any'), z.array(z.string())]),
+    issuedAt: z.number()
+  })
+)
+
+export function modelRelayLaunchStore(db: OrchestrationDb): ModelRelayLaunchStore {
+  db.db.exec(SCHEMA)
+  return {
+    save: (hash, launch) => {
+      db.db
+        .prepare(
+          'INSERT OR REPLACE INTO model_relay_launches (token_hash, launch_json) VALUES (?, ?)'
+        )
+        .run(hash, JSON.stringify(launch))
+    },
+    delete: (hash) => {
+      db.db.prepare('DELETE FROM model_relay_launches WHERE token_hash = ?').run(hash)
+    },
+    load: () => {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the SELECT names exactly these two columns.
+      const rows = db.db
+        .prepare('SELECT token_hash, launch_json FROM model_relay_launches')
+        .all() as {
+        token_hash: string
+        launch_json: string
+      }[]
+      const launches: [string, ModelRelayLaunch][] = []
+      for (const row of rows) {
+        try {
+          const parsed = StoredLaunch.safeParse(JSON.parse(row.launch_json))
+          if (parsed.success) {
+            launches.push([row.token_hash, parsed.data])
+          }
+        } catch {
+          // An unreadable row stands for no launch.
+        }
+      }
+      return launches
+    }
+  }
+}

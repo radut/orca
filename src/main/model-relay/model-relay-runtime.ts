@@ -9,6 +9,8 @@ import { pickWorkerAccount } from '../runtime/orchestration/worker-accounts/work
 import { hostMayUseCoordinatorAccounts } from '../runtime/orchestration/worker-accounts/worker-account-trust'
 import { WORKER_ACCOUNT_SPREAD } from '../../shared/orchestration/worker-accounts/worker-account-grant'
 import { ModelRelayAccounting } from './model-relay-accounting'
+import { loadModelRelayUsage, saveModelRelayUsage } from './model-relay-usage-store'
+import { modelRelayLaunchStore } from './model-relay-launch-store'
 import type { ModelRelayAccountHome } from './model-relay-credentials'
 import { ModelRelayLaunchTokens, type ModelRelayLaunch } from './model-relay-launch-tokens'
 import type { ModelRelayAgent } from './model-relay-routes'
@@ -22,7 +24,10 @@ export const MODEL_RELAY_OWNS_REFRESH_ENV = 'ORCA_MODEL_RELAY_OWNS_REFRESH'
 // A wildcard would expose the relay on every interface; it must name the tailnet or LAN address.
 const WILDCARD_HOSTS = new Set(['0.0.0.0', '::', ''])
 
-type RelayRuntime = Pick<OrcaRuntimeService, 'getAccountsSnapshot' | 'requireStore'>
+type RelayRuntime = Pick<
+  OrcaRuntimeService,
+  'getAccountsSnapshot' | 'requireStore' | 'getOrchestrationDb'
+>
 
 export type ActiveModelRelay = {
   server: ModelRelayServer
@@ -103,6 +108,24 @@ async function nextRelayAccount(
     : undefined
 }
 
+const LOGIN_WAITING_WARNING_MS = 30 * 60_000
+
+/** Says, once per account per half hour, that remote work waits on a login only a refresh revives. */
+function loginWaitingWarning(): (account: ModelRelayAccountHome) => void {
+  const warned = new Map<string, number>()
+  return (account) => {
+    const key = `${account.agent}\n${account.accountId ?? ''}`
+    const now = Date.now()
+    if (now - (warned.get(key) ?? 0) < LOGIN_WAITING_WARNING_MS) {
+      return
+    }
+    warned.set(key, now)
+    console.warn(
+      `[model-relay] the ${account.agent} login of account ${account.accountId ?? 'System default'} expired; remote work on it waits until an agent on this computer renews it`
+    )
+  }
+}
+
 /** Starts the relay when the coordinator is configured for it; returns its stop, or null. */
 export async function startModelRelayFromEnvironment(
   runtime: RelayRuntime,
@@ -112,8 +135,23 @@ export async function startModelRelayFromEnvironment(
   if (!listen || active) {
     return null
   }
-  const tokens = new ModelRelayLaunchTokens()
-  const accounting = new ModelRelayAccounting()
+  if (process.platform === 'darwin') {
+    // There Claude keeps its login in the Keychain, which the relay does not read.
+    console.warn(
+      '[model-relay] not started: a macOS coordinator keeps Claude logins in the Keychain'
+    )
+    return null
+  }
+  const db = runtime.getOrchestrationDb()
+  const tokens = new ModelRelayLaunchTokens(modelRelayLaunchStore(db))
+  const saved = loadModelRelayUsage(db)
+  // Limits seen before a restart still hold back their accounts until they reset.
+  for (const row of saved) {
+    if (row.accountId !== null && row.limitedUntil !== null && row.limitedUntil > Date.now()) {
+      noteAccountExhausted(row.accountId, row.limitedUntil)
+    }
+  }
+  const accounting = new ModelRelayAccounting(saved, (row) => saveModelRelayUsage(db, row))
   const server = await startModelRelayServer(listen, {
     tokens,
     accounting,
@@ -125,6 +163,7 @@ export async function startModelRelayFromEnvironment(
       launch.environmentId === null ||
       launch.peerFingerprint === null ||
       hostMayUseCoordinatorAccounts(launch.environmentId, launch.peerFingerprint),
+    onLoginWaiting: loginWaitingWarning(),
     log: (line) => console.info('[model-relay]', line)
   })
   active = { server, tokens, accounting }

@@ -24,6 +24,13 @@ const TOKEN_PREFIX = 'orl_'
 /** No launch token outlives this, however long its worker runs; a restart gets a fresh grant. */
 export const MODEL_RELAY_TOKEN_MAX_AGE_MS = 7 * 24 * 60 * 60_000
 
+/** Where launches outlive the process: by token hash, never the token itself. */
+export type ModelRelayLaunchStore = {
+  save: (hash: string, launch: ModelRelayLaunch) => void
+  delete: (hash: string) => void
+  load: () => [string, ModelRelayLaunch][]
+}
+
 function digest(token: string): Buffer {
   return createHash('sha256').update(token).digest()
 }
@@ -33,11 +40,35 @@ function digest(token: string): Buffer {
  * unjoined, and moves to another account (a usage limit) without the agent noticing.
  */
 export class ModelRelayLaunchTokens {
-  private readonly launches = new Map<string, ModelRelayLaunch>()
+  private readonly launches: Map<string, ModelRelayLaunch>
+
+  constructor(private readonly store?: ModelRelayLaunchStore) {
+    this.launches = new Map(store?.load() ?? [])
+  }
+
+  private put(key: string, launch: ModelRelayLaunch): void {
+    this.launches.set(key, launch)
+    this.store?.save(key, launch)
+  }
+
+  private drop(key: string): boolean {
+    this.store?.delete(key)
+    return this.launches.delete(key)
+  }
+
+  /** Expired launches go when a new one is issued, not only when presented. */
+  private sweep(now: number): void {
+    for (const [key, launch] of this.launches) {
+      if (now - launch.issuedAt > MODEL_RELAY_TOKEN_MAX_AGE_MS) {
+        this.drop(key)
+      }
+    }
+  }
 
   issue(launch: Omit<ModelRelayLaunch, 'issuedAt' | 'source'>, now: number = Date.now()): string {
+    this.sweep(now)
     const token = `${TOKEN_PREFIX}${randomBytes(32).toString('base64url')}`
-    this.launches.set(digest(token).toString('hex'), { ...launch, source: null, issuedAt: now })
+    this.put(digest(token).toString('hex'), { ...launch, source: null, issuedAt: now })
     return token
   }
 
@@ -50,7 +81,7 @@ export class ModelRelayLaunchTokens {
     for (const [key, launch] of this.launches) {
       if (timingSafeEqual(Buffer.from(key, 'hex'), presented)) {
         if (now - launch.issuedAt > MODEL_RELAY_TOKEN_MAX_AGE_MS) {
-          this.launches.delete(key)
+          this.drop(key)
           return null
         }
         return launch
@@ -70,7 +101,7 @@ export class ModelRelayLaunchTokens {
       return false
     }
     if (launch.source === null) {
-      this.launches.set(key, { ...launch, source })
+      this.put(key, { ...launch, source })
       return true
     }
     return launch.source === source
@@ -78,7 +109,7 @@ export class ModelRelayLaunchTokens {
 
   /** Drops the one token, e.g. when the grant carrying it could not be delivered. */
   revoke(token: string): boolean {
-    return this.launches.delete(digest(token).toString('hex'))
+    return this.drop(digest(token).toString('hex'))
   }
 
   revokeGrant(grantId: string): number {
@@ -94,7 +125,7 @@ export class ModelRelayLaunchTokens {
     let moved = 0
     for (const [key, launch] of this.launches) {
       if (launch.dispatchId === dispatchId && launch.accountId === fromAccountId) {
-        this.launches.set(key, { ...launch, accountId: toAccountId })
+        this.put(key, { ...launch, accountId: toAccountId })
         moved += 1
       }
     }
@@ -108,7 +139,7 @@ export class ModelRelayLaunchTokens {
     if (!launch) {
       return false
     }
-    this.launches.set(key, { ...launch, accountId: toAccountId })
+    this.put(key, { ...launch, accountId: toAccountId })
     return true
   }
 
@@ -124,7 +155,7 @@ export class ModelRelayLaunchTokens {
     let revoked = 0
     for (const [key, launch] of this.launches) {
       if (match(launch)) {
-        this.launches.delete(key)
+        this.drop(key)
         revoked += 1
       }
     }

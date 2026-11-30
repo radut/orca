@@ -139,6 +139,16 @@ export function usageLimitResetAt(
 export class ModelRelayAccounting {
   private readonly rows = new Map<string, ModelRelayUsage>()
 
+  /** `saved` rows from an earlier run; `onChange` keeps each updated row. */
+  constructor(
+    saved: readonly ModelRelayUsage[] = [],
+    private readonly onChange: (row: ModelRelayUsage) => void = () => {}
+  ) {
+    for (const row of saved) {
+      this.rows.set(`${row.agent}\n${row.accountId ?? ''}\n${row.environmentId ?? ''}`, row)
+    }
+  }
+
   record(
     launch: { agent: string; accountId: string | null; environmentId: string | null },
     outcome: { counts: TokenCounts; limitedUntil?: number | null },
@@ -157,7 +167,7 @@ export class ModelRelayAccounting {
       limitedUntil: null,
       lastAt: now
     }
-    this.rows.set(key, {
+    const next: ModelRelayUsage = {
       ...row,
       requests: row.requests + 1,
       inputTokens: row.inputTokens + outcome.counts.inputTokens,
@@ -166,7 +176,9 @@ export class ModelRelayAccounting {
       limited: row.limited + (outcome.limitedUntil !== undefined ? 1 : 0),
       limitedUntil: outcome.limitedUntil !== undefined ? outcome.limitedUntil : row.limitedUntil,
       lastAt: now
-    })
+    }
+    this.rows.set(key, next)
+    this.onChange(next)
   }
 
   list(): ModelRelayUsage[] {

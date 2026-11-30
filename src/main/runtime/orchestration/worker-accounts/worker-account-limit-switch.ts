@@ -223,16 +223,26 @@ export function revokeRelayTokensOfSettledWorker(
   if (!dispatch || dispatch.conversation_id !== item.conversationId) {
     return 0
   }
-  if (!isRemoteDispatchTerminal(dispatch)) {
+  return isRemoteDispatchTerminal(dispatch)
+    ? revokeRelayTokensOfDispatch(db, item.conversationId, dispatch.dispatch_id)
+    : 0
+}
+
+/**
+ * Ends every relay token this coordinator ever gave one remote worker (its start's grant and each
+ * switch's): when it settles there, when this coordinator stops or abandons it, or when a move
+ * supersedes it. Its agent then gets no more answers on this coordinator's accounts.
+ */
+export function revokeRelayTokensOfDispatch(
+  db: OrchestrationDb,
+  conversationId: string,
+  dispatchId: string
+): number {
+  const relay = getModelRelay()
+  if (!relay) {
     return 0
   }
-  // Every grant it was ever given, the start's and each switch's, not only the latest.
-  const grantIds = allWorkerAccountHandoutGrantIds(
-    db,
-    item.conversationId,
-    dispatch.dispatch_id,
-    grantIdFor
-  )
+  const grantIds = allWorkerAccountHandoutGrantIds(db, conversationId, dispatchId, grantIdFor)
   return grantIds.reduce((revoked, grantId) => revoked + relay.tokens.revokeGrant(grantId), 0)
 }
 

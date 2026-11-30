@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { request as httpsRequest } from 'node:https'
+import { pipeline } from 'node:stream'
 import {
   ModelRelayUsageTap,
   usageLimitResetAt,
@@ -41,13 +42,21 @@ export type ModelRelayServerDeps = {
   /** The relay is the only refresher of these logins (the coordinator's own agents use it too).
    *  Otherwise the coordinator's CLIs refresh them, and an expired login waits for that. */
   ownsRefresh: boolean
+  /** The login expired and nothing here may refresh it: remote agents wait until something does. */
+  onLoginWaiting?: (account: ModelRelayAccountHome) => void
   /** Whether the launch's host may still use this coordinator's accounts (trust can drop). */
   launchAllowed?: (launch: ModelRelayLaunch) => boolean
   /** One line per request: method, route, status; never a header or a body. */
   log?: (line: string) => void
 }
 
-type UpstreamAnswer = { status: number; headers: IncomingMessage['headers']; body: IncomingMessage }
+type UpstreamAnswer = {
+  status: number
+  headers: IncomingMessage['headers']
+  body: IncomingMessage
+  /** Ends the provider request, e.g. when the agent went away mid-answer (it stops the billing). */
+  abort: () => void
+}
 
 function sendUpstream(
   route: ModelRelayRoute,
@@ -67,7 +76,12 @@ function sendUpstream(
         }
       },
       (answer) =>
-        resolve({ status: answer.statusCode ?? 502, headers: answer.headers, body: answer })
+        resolve({
+          status: answer.statusCode ?? 502,
+          headers: answer.headers,
+          body: answer,
+          abort: () => upstream.destroy()
+        })
     )
     upstream.on('error', reject)
     upstream.end(body)
@@ -88,6 +102,12 @@ function readBody(req: IncomingMessage): Promise<Buffer | null> {
       chunks.push(chunk)
     })
     req.on('end', () => resolve(Buffer.concat(chunks)))
+    // An agent that went away while sending gets nothing sent on its behalf.
+    req.on('close', () => {
+      if (!req.complete) {
+        resolve(null)
+      }
+    })
     req.on('error', reject)
   })
 }
@@ -139,6 +159,7 @@ async function relay(
       : await readModelRelayCredential(home)
     if (!deps.ownsRefresh && credential.expiresAt !== null && credential.expiresAt <= Date.now()) {
       // The coordinator's own CLI refreshes it; the agent holds and retries meanwhile.
+      deps.onLoginWaiting?.(home)
       refuse(res, 503, "The coordinator's login is being renewed; try again shortly.")
       return
     }
@@ -176,10 +197,18 @@ async function relay(
     const tap = new ModelRelayUsageTap(streaming)
     res.writeHead(answer.status, downstreamHeaders(answer.headers))
     answer.body.on('data', (chunk: Buffer) => tap.push(chunk))
-    answer.body.pipe(res)
-    answer.body.on('end', () =>
+    // The agent went away (an interrupt): the provider request ends too, instead of streaming on.
+    res.on('close', () => {
+      if (!res.writableFinished) {
+        answer.abort()
+      }
+    })
+    pipeline(answer.body, res, (error) => {
       deps.accounting.record({ ...launch, accountId }, { counts: tap.finish() })
-    )
+      if (error) {
+        deps.log?.(`${where} -> stream ended early`)
+      }
+    })
     return
   }
 }

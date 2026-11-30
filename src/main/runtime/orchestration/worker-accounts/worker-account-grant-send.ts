@@ -41,10 +41,7 @@ export async function grantWorkerAccountOnServer(args: {
   hostMayRelay: boolean
   serverTakesGrants: boolean
   /** Set while this coordinator runs the model relay: a per-launch token in place of any login. */
-  relay?: (
-    agent: WorkerAccountAgent,
-    accountId: string | null
-  ) => { token: string; relayUrl: string }
+  relay?: RelayIssuer
   send: SendGrant
 }): Promise<WorkerAccountGrantRefValue | undefined> {
   const { params } = args
@@ -119,10 +116,7 @@ async function grantRelayLaunch(args: {
   serverName: string
   grantId: string
   hostMayRelay: boolean
-  relay: (
-    agent: WorkerAccountAgent,
-    accountId: string | null
-  ) => { token: string; relayUrl: string }
+  relay: RelayIssuer
   send: SendGrant
 }): Promise<WorkerAccountGrantRefValue | undefined> {
   if (!args.hostMayRelay) {
