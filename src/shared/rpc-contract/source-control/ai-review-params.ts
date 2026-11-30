@@ -44,6 +44,8 @@ export const AiReviewAutoReviewGetParams = WorktreeSelector
 export const AiReviewAutoReviewSetParams = lazyZodSchema(() =>
   WorktreeSelector.extend({
     enabled: z.boolean(),
-    reviewers: z.array(REVIEWER_ID).min(1).max(8).optional()
+    reviewers: z.array(REVIEWER_ID).min(1).max(8).optional(),
+    /** Why it is turned off (e.g. a loop guard); kept so the owner can see it. */
+    reason: z.string().max(500).optional()
   })
 )

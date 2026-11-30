@@ -11,21 +11,6 @@ import {
 import type { AiReviewRunStatus } from '../../../../../../shared/ai-review/ai-review-types'
 import { defineMethod, defineStreamingMethod } from '../../../core'
 import { bindStructuredAgentSessionStream } from '../../structured-sessions/subscriptions/structured-agent-session-status-stream'
-import type { AiReviewHost } from '../../../../../ai-review/ai-review-host'
-import { getRuntimeDesktopSurface } from '../../../../construction/runtime-desktop-surface'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
-
-function aiReviewHost(runtime: OrcaRuntimeService): AiReviewHost {
-  return {
-    resolveTarget: (selector) => runtime.resolveAiReviewTarget(selector),
-    readNotes: (worktreeId) => runtime.requireStore().getWorktreeMeta(worktreeId)?.diffComments,
-    writeNotes: (selector, next, base) =>
-      runtime.updateManagedWorktreeMeta(selector, { diffComments: next, diffCommentsBase: base }),
-    notify: (title, body) => {
-      getRuntimeDesktopSurface().showNotification({ title, body })
-    }
-  }
-}
 
 type AiReviewStatusResult = { run: AiReviewRunStatus | null; interrupted?: true }
 
@@ -52,8 +37,11 @@ export const AI_REVIEW_METHODS = [
     permission: 'workspace',
     params: AiReviewRunParams,
     handler: async (params, { runtime }) => {
-      const { startAiReview } = await import('../../../../../ai-review/ai-review-start')
-      return startAiReview(aiReviewHost(runtime), {
+      const [{ startAiReview }, { runtimeAiReviewHost }] = await Promise.all([
+        import('../../../../../ai-review/ai-review-start'),
+        import('../../../../../ai-review/ai-review-runtime-host')
+      ])
+      return startAiReview(runtimeAiReviewHost(runtime), {
         worktree: params.worktree,
         range: params.range,
         reviewers: params.reviewers,
@@ -107,13 +95,8 @@ export const AI_REVIEW_METHODS = [
     permission: 'workspace',
     params: AiReviewAutoReviewGetParams,
     handler: async (params, { runtime }) => {
-      const target = await runtime.resolveAiReviewTarget(params.worktree)
-      const entry = target.hostSettings?.autoReview?.[target.worktreeId]
-      return {
-        worktreeId: target.worktreeId,
-        enabled: entry !== undefined,
-        reviewers: entry?.reviewers ?? []
-      }
+      const { readAiAutoReview } = await import('../../../../../ai-review/ai-review-runtime-host')
+      return readAiAutoReview(runtime, params.worktree)
     }
   }),
   defineMethod({
@@ -121,21 +104,12 @@ export const AI_REVIEW_METHODS = [
     permission: 'workspace',
     params: AiReviewAutoReviewSetParams,
     handler: async (params, { runtime }) => {
-      const target = await runtime.resolveAiReviewTarget(params.worktree)
-      const store = runtime.requireStore()
-      const saved = store.getSettings().aiReview ?? {}
-      const { [target.worktreeId]: previous, ...others } = saved.autoReview ?? {}
-      const reviewers = params.reviewers ?? previous?.reviewers ?? ['claude']
-      const autoReview = params.enabled ? { ...others, [target.worktreeId]: { reviewers } } : others
-      if (!store.updateSettings) {
-        throw new Error('This host cannot save settings.')
-      }
-      store.updateSettings({ aiReview: { ...saved, autoReview } })
-      return {
-        worktreeId: target.worktreeId,
+      const { writeAiAutoReview } = await import('../../../../../ai-review/ai-review-runtime-host')
+      return writeAiAutoReview(runtime, params.worktree, {
         enabled: params.enabled,
-        reviewers: params.enabled ? reviewers : []
-      }
+        ...(params.reviewers ? { reviewers: params.reviewers } : {}),
+        ...(params.reason ? { reason: params.reason } : {})
+      })
     }
   }),
   defineMethod({

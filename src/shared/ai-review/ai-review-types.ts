@@ -113,7 +113,7 @@ export type AiReviewSettings = {
   defaultReviewers?: string[]
   customReviewers?: AiReviewCustomReviewer[]
   /** Host-side: workspaces opted in to automatic review after agent turns, with their reviewers. */
-  autoReview?: Record<string, { reviewers: string[] }>
+  autoReview?: Record<string, { reviewers: string[]; enabled?: boolean; reason?: string }>
 }
 
 export type AiReviewGlobalSettings = {
