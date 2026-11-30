@@ -17,10 +17,15 @@ type ServerRoute = (
   on: string
 ) => Promise<Routed>
 
-async function userDataPath(): Promise<string> {
-  const { getRuntimeEnvironmentRegistryRoot } =
-    await import('../../../ipc/runtime-environments/catalog/runtime-environment-registry-root')
-  return getRuntimeEnvironmentRegistryRoot()
+/** Undefined where no Orca user data resolves (a runtime without an app); such a runtime has no pools. */
+async function userDataPath(): Promise<string | undefined> {
+  try {
+    const { getRuntimeEnvironmentRegistryRoot } =
+      await import('../../../ipc/runtime-environments/catalog/runtime-environment-registry-root')
+    return getRuntimeEnvironmentRegistryRoot() || undefined
+  } catch {
+    return undefined
+  }
 }
 
 /**
@@ -45,6 +50,9 @@ export async function routeViaWorkerPool(
     return serverRoute(runtime, request, access, values, ctx, on)
   }
   const root = await userDataPath()
+  if (root === undefined) {
+    return serverRoute(runtime, request, access, values, ctx, on)
+  }
   const { findWorkerPool } = await import('./worker-pool-config')
   const pool = findWorkerPool(root, on)
   if (!pool) {
@@ -67,6 +75,10 @@ export async function routeViaWorkerPool(
 
 /** A pool server asleep since its worker went idle wakes before a command reaches it. */
 export async function wakePooledServer(environmentId: string): Promise<void> {
+  const root = await userDataPath()
+  if (root === undefined) {
+    return
+  }
   const { wakeWorkerPoolServer } = await import('./worker-pool-wake')
-  await wakeWorkerPoolServer(await userDataPath(), environmentId)
+  await wakeWorkerPoolServer(root, environmentId)
 }
