@@ -6,8 +6,9 @@ export type HostResources = {
   ramTotalMib: number
   /** Memory available now (cgroup-aware where the runtime can tell). */
   ramAvailableMib: number
+  /** CPUs this process may use: a cgroup CPU limit (a pod's) when below the machine's. */
   cpuCount: number
-  /** One-minute load average; null where the OS has none (Windows). */
+  /** One-minute load average (the node's, inside a pod); null where the OS has none (Windows). */
   load1: number | null
   /** Free space on the volume the host keeps worktrees on; null when it could not tell. */
   diskFreeMib: number | null
@@ -112,6 +113,8 @@ export type HostRoom = {
   /** Overrides the owner set; null fields use the defaults. */
   policy: HostResourcePolicy
   committedRamMib: number
+  /** Starts sent there that have not answered yet (counted, as they may be running). */
+  unconfirmedStarts: number
   /** RAM a new start may still take; null when the host reports no resources. */
   ramLeftMib: number | null
 }

@@ -22,6 +22,8 @@ export type PlacementRequest = {
   weight: WorkWeight
   /** What the work is expected to use; resources are not checked without it. */
   needs?: WorkNeeds
+  /** Resource reports older than this (ms since epoch) are not fitted against. */
+  reportsNotBefore?: number
   /** Hosts never to use, e.g. the one a lost worker ran on. */
   exclude?: readonly string[]
   /** The agent the work runs, when it runs one. */
@@ -62,6 +64,17 @@ function refusal(
   const cap = effectiveMaxWorkers(host)
   if (cap !== null && host.load >= cap) {
     return `is full (${host.load}/${cap} workers)`
+  }
+  const reportedAt = host.fit?.reportedAt ? Date.parse(host.fit.reportedAt) : null
+  if (
+    request.needs &&
+    host.fit?.resources &&
+    request.reportsNotBefore !== undefined &&
+    (reportedAt === null || reportedAt < request.reportsNotBefore)
+  ) {
+    const age =
+      reportedAt === null ? 'never' : `${Math.round((Date.now() - reportedAt) / 1000)} s ago`
+    return `has no fresh resources report (last ${age})`
   }
   const noRoom = request.needs && host.fit ? resourceRefusal(host.fit, request.needs) : null
   if (noRoom) {

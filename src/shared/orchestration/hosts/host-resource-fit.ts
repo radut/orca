@@ -16,8 +16,12 @@ export type HostCostRank = 0 | 1 | 2
 export type HostFit = {
   /** Null for a host that reports none (an older Orca): only its worker cap limits it. */
   resources: HostResources | null
+  /** When the host last reported them. */
+  reportedAt: string | null
   policy: HostResourcePolicy
   commitments: HostCommitments
+  /** Starts sent there that have not answered yet; their needs are in the commitments. */
+  unconfirmedStarts: number
   /** 2: the work's repo is checked out there; 1: a warm cache or the project's other work; 0: none. */
   locality: number
   localityNote: string | null
@@ -65,6 +69,7 @@ export function hostRoom(fit: HostFit): HostRoom {
     diskFloorMib: hostDiskFloorMib(fit.policy),
     policy: fit.policy,
     committedRamMib: fit.commitments.committedRamMib,
+    unconfirmedStarts: fit.unconfirmedStarts,
     ramLeftMib: ramLeftMib(fit)
   }
 }

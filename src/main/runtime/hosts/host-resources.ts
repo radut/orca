@@ -1,4 +1,4 @@
-import { access, statfs } from 'node:fs/promises'
+import { access, readFile, statfs } from 'node:fs/promises'
 import { availableParallelism, freemem, homedir, loadavg, totalmem } from 'node:os'
 import { join } from 'node:path'
 import type { HostResources } from '../../../shared/orchestration/hosts/host-resources-contract'
@@ -17,6 +17,17 @@ function ramAvailableBytes(total: number): number {
   const available =
     typeof process.availableMemory === 'function' ? process.availableMemory() : freemem()
   return Math.min(available, total)
+}
+
+/** CPUs a cgroup v2 quota allows (a pod's CPU limit), or null where none is set or readable. */
+async function cgroupCpuLimit(): Promise<number | null> {
+  if (process.platform !== 'linux') {
+    return null
+  }
+  const text = await readFile('/sys/fs/cgroup/cpu.max', 'utf8').catch(() => null)
+  const [quota, period] = text?.trim().split(/\s+/) ?? []
+  const cpus = Number(quota) / Number(period)
+  return quota !== 'max' && Number.isFinite(cpus) && cpus > 0 ? cpus : null
 }
 
 async function diskFreeMib(path: string): Promise<number | null> {
@@ -63,15 +74,17 @@ async function hasPnpmStore(): Promise<boolean> {
  */
 export async function readHostResources(worktreeRoot: string | undefined): Promise<HostResources> {
   const total = ramTotalBytes()
-  const [disk, pnpmStore] = await Promise.all([
+  const [disk, pnpmStore, cpuLimit] = await Promise.all([
     diskFreeMib(worktreeRoot || homedir()),
-    hasPnpmStore()
+    hasPnpmStore(),
+    cgroupCpuLimit()
   ])
+  const cpus = availableParallelism()
   return {
     ramTotalMib: Math.floor(total / MIB),
     ramAvailableMib: Math.floor(ramAvailableBytes(total) / MIB),
-    cpuCount: availableParallelism(),
-    // Windows reports [0, 0, 0]: no load average there.
+    cpuCount: cpuLimit === null ? cpus : Math.min(cpus, Math.max(1, Math.round(cpuLimit))),
+    // Windows reports [0, 0, 0]: no load average there. In a pod this is the node's load.
     load1: process.platform === 'win32' ? null : Math.round(loadavg()[0] * 100) / 100,
     diskFreeMib: disk,
     pnpmStore

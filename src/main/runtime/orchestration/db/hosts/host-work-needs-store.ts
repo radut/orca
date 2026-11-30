@@ -1,8 +1,5 @@
 import type { OrchestrationDb } from '../orchestration-db'
-import {
-  COORDINATOR_HOST_ID,
-  type WorkWeight
-} from '../../../../../shared/orchestration/hosts/host-registry-contract'
+import type { WorkWeight } from '../../../../../shared/orchestration/hosts/host-registry-contract'
 import {
   DEFAULT_RESOURCE_POLICY,
   type HostResourcePolicy,
@@ -49,9 +46,13 @@ export function recordWorkNeeds(
   explanation: unknown
 ): void {
   // Synchronous statements with no await between them: nothing else writes in between.
+  // A worker still running after that long keeps its needs.
   db.db
     .prepare(
-      `DELETE FROM host_work_needs WHERE created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)`
+      `DELETE FROM host_work_needs WHERE created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)
+         AND (dispatch_id IS NULL OR dispatch_id NOT IN (
+           SELECT dispatch_id FROM remote_dispatches WHERE task_settled_here = 0
+           UNION SELECT id FROM dispatch_contexts WHERE status IN ('pending', 'dispatched')))`
     )
     .run(`-${NEEDS_KEEP_DAYS} days`)
   const { needs } = recorded
@@ -105,48 +106,34 @@ export function readDispatchPlacement(db: OrchestrationDb, dispatchId: string): 
   }
 }
 
-// Recorded needs whose work still runs there: a reserved placement or a running job under the
-// same request key, or a Dispatch that has not settled (the same states countHostLoads counts).
-const ACTIVE_SERVER_NEEDS = `
-SELECT n.request_key AS key, n.ram_mib AS ram, n.disk_mib AS disk, n.created_at AS at
-  FROM host_work_needs n WHERE n.environment_id = ?1 AND (
-    n.request_key IN (SELECT request_key FROM remote_placements
-                       WHERE environment_id = ?1 AND state = 'reserved')
-    OR n.request_key IN (SELECT request_key FROM host_jobs
-                          WHERE environment_id = ?1 AND state IN ('starting', 'running'))
-    OR n.dispatch_id IN (SELECT dispatch_id FROM remote_dispatches
-                          WHERE environment_id = ?1 AND task_settled_here = 0
-                            AND (CASE WHEN worker_state IS NULL THEN status IN ('pending', 'dispatched')
-                                 ELSE worker_state NOT IN ('succeeded', 'failed', 'stopped', 'abandoned') END))
-    OR n.request_key IN (SELECT p.request_key FROM remote_placements p
-                          JOIN remote_dispatches d ON d.dispatch_id = p.dispatch_id
-                          WHERE p.environment_id = ?1 AND d.task_settled_here = 0
-                            AND (CASE WHEN d.worker_state IS NULL THEN d.status IN ('pending', 'dispatched')
-                                 ELSE d.worker_state NOT IN ('succeeded', 'failed', 'stopped', 'abandoned') END)))`
+/** One recorded start's needs on a host, and when it was placed. */
+export type RecordedWorkNeeds = {
+  requestKey: string
+  dispatchId: string | null
+  ramMib: number
+  diskMib: number
+  placedAt: string
+}
 
-const ACTIVE_LOCAL_NEEDS = `
-SELECT n.request_key AS key, n.ram_mib AS ram, n.disk_mib AS disk, n.created_at AS at
-  FROM host_work_needs n WHERE n.environment_id = ?1 AND (
-    n.request_key IN (SELECT request_key FROM host_jobs
-                       WHERE environment_id = ?1 AND state IN ('starting', 'running'))
-    OR n.dispatch_id IN (SELECT id FROM dispatch_contexts WHERE status IN ('pending', 'dispatched')))`
-
-/** One running piece of work's recorded needs, and when it was placed. */
-export type ActiveNeeds = { key: string; ramMib: number; diskMib: number; placedAt: string }
-
-export function listActiveNeeds(db: OrchestrationDb, environmentId: string): ActiveNeeds[] {
-  const sql = environmentId === COORDINATOR_HOST_ID ? ACTIVE_LOCAL_NEEDS : ACTIVE_SERVER_NEEDS
+/** Every start's recorded needs on a host; which still run is listActiveHostWork's to say. */
+export function listRecordedNeeds(db: OrchestrationDb, environmentId: string): RecordedWorkNeeds[] {
   return db.db
-    .prepare(sql)
+    .prepare(
+      `SELECT request_key, dispatch_id, ram_mib, disk_mib, created_at FROM host_work_needs
+        WHERE environment_id = ?`
+    )
     .all(environmentId)
     .flatMap((row) =>
-      typeof row.key === 'string' && typeof row.ram === 'number' && typeof row.disk === 'number'
+      typeof row.request_key === 'string' &&
+      typeof row.ram_mib === 'number' &&
+      typeof row.disk_mib === 'number'
         ? [
             {
-              key: row.key,
-              ramMib: row.ram,
-              diskMib: row.disk,
-              placedAt: typeof row.at === 'string' ? row.at : ''
+              requestKey: row.request_key,
+              dispatchId: typeof row.dispatch_id === 'string' ? row.dispatch_id : null,
+              ramMib: row.ram_mib,
+              diskMib: row.disk_mib,
+              placedAt: typeof row.created_at === 'string' ? row.created_at : ''
             }
           ]
         : []

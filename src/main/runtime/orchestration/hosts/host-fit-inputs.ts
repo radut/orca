@@ -1,5 +1,6 @@
 import type { OrchestrationDb } from '../db/orchestration-db'
-import { listActiveNeeds, readResourcePolicy } from '../db/hosts/host-work-needs-store'
+import { listRecordedNeeds, readResourcePolicy } from '../db/hosts/host-work-needs-store'
+import { listActiveHostWork } from '../db/hosts/host-load'
 import { activeHostWork, hostRepoKey, linkedCheckout } from '../db/hosts/host-repo-store'
 import { listPoolMembers } from '../db/hosts/host-pool-store'
 import type { PlacementCandidate } from '../../../../shared/orchestration/hosts/host-placement'
@@ -22,31 +23,45 @@ export type WorkLocality = {
 // counted as not shown in it.
 const UNSEEN_GRACE_MS = 2 * 60_000
 
+/** What this coordinator's work holds on the host, and how many of its starts are unconfirmed. */
 function commitmentsFor(
   db: OrchestrationDb,
   host: PlacementCandidate,
   observedAt: string | null
-): HostCommitments {
-  const active = listActiveNeeds(db, host.environmentId)
-  const keys = new Set(active.map((a) => a.key))
+): { commitments: HostCommitments; unconfirmedStarts: number } {
+  const recorded = listRecordedNeeds(db, host.environmentId)
+  const byKey = new Map(recorded.map((r) => [r.requestKey, r]))
+  const byDispatch = new Map(recorded.flatMap((r) => (r.dispatchId ? [[r.dispatchId, r]] : [])))
   const seenBefore = observedAt ? Date.parse(observedAt) - UNSEEN_GRACE_MS : Infinity
-  // Running work placed before needs were recorded counts at the agent default.
-  const unrecorded = Math.max(0, host.load - active.length)
-  let committedRamMib = unrecorded * UNRECORDED_WORK_NEEDS.ramMib
-  let committedDiskMib = unrecorded * UNRECORDED_WORK_NEEDS.diskMib
+  const counted = new Set<string>()
+  let committedRamMib = 0
+  let committedDiskMib = 0
   let unseenRamMib = 0
   let unseenDiskMib = 0
-  for (const work of active) {
-    committedRamMib += work.ramMib
-    committedDiskMib += work.diskMib
-    if (!(Date.parse(work.placedAt) < seenBefore)) {
-      unseenRamMib += work.ramMib
-      unseenDiskMib += work.diskMib
+  let unconfirmedStarts = 0
+  // The same list the host's load counts, so every running piece counts once by its needs.
+  for (const work of listActiveHostWork(db, host.environmentId)) {
+    unconfirmedStarts += work.unconfirmed ? 1 : 0
+    const needs =
+      (work.requestKey ? byKey.get(work.requestKey) : undefined) ??
+      (work.dispatchId ? byDispatch.get(work.dispatchId) : undefined)
+    if (needs && counted.has(needs.requestKey)) {
+      continue
+    }
+    if (needs) {
+      counted.add(needs.requestKey)
+    }
+    // Work placed before needs were recorded counts at the agent default, as already reported.
+    committedRamMib += needs?.ramMib ?? UNRECORDED_WORK_NEEDS.ramMib
+    committedDiskMib += needs?.diskMib ?? UNRECORDED_WORK_NEEDS.diskMib
+    if (needs && !(Date.parse(needs.placedAt) < seenBefore)) {
+      unseenRamMib += needs.ramMib
+      unseenDiskMib += needs.diskMib
     }
   }
   for (const hold of hostHolds(host.environmentId)) {
-    // A start still in flight whose needs are already recorded as running counts once.
-    if (!hold.needs || (hold.key !== undefined && keys.has(hold.key))) {
+    // A start still in flight whose work is already listed above counts once.
+    if (!hold.needs || (hold.key !== undefined && counted.has(hold.key))) {
       continue
     }
     committedRamMib += hold.needs.ramMib
@@ -54,7 +69,10 @@ function commitmentsFor(
     unseenRamMib += hold.needs.ramMib
     unseenDiskMib += hold.needs.diskMib
   }
-  return { committedRamMib, committedDiskMib, unseenRamMib, unseenDiskMib }
+  return {
+    commitments: { committedRamMib, committedDiskMib, unseenRamMib, unseenDiskMib },
+    unconfirmedStarts
+  }
 }
 
 function localityOf(
@@ -88,8 +106,8 @@ function localityOf(
 /**
  * Adds what §8.9 scoring reads to each host: its reported resources, the owner's reserve and disk
  * floor, the needs of this coordinator's work there (recorded, in flight, or defaulted), the work's
- * locality, and its cost (fixed before elastic). Call before withInFlight: load must be the
- * recorded work only, as holds are counted by their needs here.
+ * locality, and its cost (fixed before elastic). Holds are counted by their needs here, so call it
+ * before withInFlight adds them to the load.
  */
 export function withHostFits(
   db: OrchestrationDb,
@@ -101,10 +119,13 @@ export function withHostFits(
   )
   return hosts.map((host) => {
     const { locality, note } = localityOf(db, host, work)
+    const held = commitmentsFor(db, host, host.facts?.observedAt ?? null)
     const fit: HostFit = {
       resources: host.facts?.resources ?? null,
+      reportedAt: host.facts?.observedAt ?? null,
       policy: readResourcePolicy(db, host.environmentId),
-      commitments: commitmentsFor(db, host, host.facts?.observedAt ?? null),
+      commitments: held.commitments,
+      unconfirmedStarts: held.unconfirmedStarts,
       locality,
       localityNote: note,
       costRank: elastic.has(host.environmentId) || host.hostClass === 'ephemeral' ? 1 : 0

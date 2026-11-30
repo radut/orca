@@ -52,7 +52,12 @@ function roomLines(host: RegisteredHost): string[] {
   const load = r.load1 === null ? '' : ` load=${r.load1}/${r.cpuCount}`
   return [
     `  ram=${formatMib(r.ramAvailableMib)} free of ${formatMib(r.ramTotalMib)} cpus=${r.cpuCount}${load} disk=${disk} free${r.pnpmStore ? ' pnpm-store' : ''}`,
-    `  room: ${room.ramLeftMib === null ? '?' : formatMib(Math.max(0, room.ramLeftMib))} RAM to give, ${formatMib(room.committedRamMib)} held by this Orca's work, reserve=${room.ramReserveMib === null ? '?' : formatMib(room.ramReserveMib)}${room.policy.ramReserveMib === null ? ' (auto)' : ''} disk-floor=${formatMib(room.diskFloorMib)}`
+    `  room: ${room.ramLeftMib === null ? '?' : formatMib(Math.max(0, room.ramLeftMib))} RAM to give, ${formatMib(room.committedRamMib)} held by this Orca's work, reserve=${room.ramReserveMib === null ? '?' : formatMib(room.ramReserveMib)}${room.policy.ramReserveMib === null ? ' (auto)' : ''} disk-floor=${formatMib(room.diskFloorMib)}`,
+    ...(room.unconfirmedStarts > 0
+      ? [
+          `  ${room.unconfirmedStarts} start(s) sent there have not answered yet; they count as running until they do`
+        ]
+      : [])
   ]
 }
 

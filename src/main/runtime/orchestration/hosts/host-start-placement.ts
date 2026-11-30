@@ -97,6 +97,20 @@ async function firstAccepted(
   return undefined
 }
 
+/** The hosts re-read inside the serialized step (stale reports asked again), keeping the logins
+ *  asked for before it. */
+async function refreshedInStep(
+  runtime: OrcaRuntimeService,
+  before: readonly PlacementCandidate[]
+): Promise<PlacementCandidate[]> {
+  const logins = new Map(before.map((h) => [h.environmentId, h.logins]))
+  const now = await listRegisteredHosts(runtime, {
+    refresh: 'stale',
+    maxAgeMs: HOST_RESOURCES_MAX_AGE_MS
+  })
+  return now.map((h) => ({ ...h, logins: logins.get(h.environmentId) ?? h.logins }))
+}
+
 export type SelectorPlacement = {
   selector: HostSelector
   weight: WorkWeight
@@ -143,9 +157,18 @@ export async function placeBySelector(
       needsLogins ? readLocalLogins() : Promise.resolve(null)
     ])
     return serializedPlacement(async () => {
-      const request = { selector, weight, needs, agent, coordinatorLogins }
+      // Waiting for the step may have aged the reports: ask again any host whose report is old.
+      const fresh = await refreshedInStep(runtime, hosts)
+      const request = {
+        selector,
+        weight,
+        needs,
+        agent,
+        coordinatorLogins,
+        reportsNotBefore: Date.now() - HOST_RESOURCES_MAX_AGE_MS
+      }
       const verdict = placeOnHosts(
-        withInFlight(withHostFits(db, hosts, placement.locality)),
+        withInFlight(withHostFits(db, fresh, placement.locality)),
         request
       )
       const chosen = verdict.ok

@@ -30,8 +30,10 @@ function host(
     logins: null,
     fit: {
       resources,
+      reportedAt: null,
       policy: DEFAULT_RESOURCE_POLICY,
       commitments: NO_COMMITMENTS,
+      unconfirmedStarts: 0,
       locality: 0,
       localityNote: null,
       costRank: 0,
