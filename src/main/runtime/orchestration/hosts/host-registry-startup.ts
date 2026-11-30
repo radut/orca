@@ -4,12 +4,21 @@ import { installHostLivenessHooks } from './host-liveness-hooks'
 import { reconcilePools } from './pools/host-pool-startup'
 import { armRelayCertRenewal } from './relay/relay-client-issuer'
 import { installAttachedLifecycle } from '../workers/attach/attached-lifecycle'
+import { onWorkerSettled } from '../db/worker-dispatch/worker-settle-observers'
+import { noteRoomFreed } from './host-placement-wait'
+
+let wakesInstalled = false
 
 /** At coordinator startup: liveness learns the registry's hosts, open jobs are followed again,
  *  pool members left mid-step are carried on and relay certificates are renewed when due. */
 export async function reconcileHostRegistry(runtime: OrcaRuntimeService): Promise<void> {
   installHostLivenessHooks(runtime)
   installAttachedLifecycle(runtime)
+  if (!wakesInstalled) {
+    wakesInstalled = true
+    // A worker that ends frees its place: starts waiting with --queue-ms try again now.
+    onWorkerSettled(() => noteRoomFreed())
+  }
   armRelayCertRenewal(runtime)
   await Promise.all([reconcileJobs(runtime), reconcilePools(runtime)])
 }
