@@ -6,6 +6,7 @@ import {
   workerAccountCandidates
 } from '../runtime/orchestration/worker-accounts/worker-account-candidates'
 import { pickWorkerAccount } from '../runtime/orchestration/worker-accounts/worker-account-pick'
+import { hostMayUseCoordinatorAccounts } from '../runtime/orchestration/worker-accounts/worker-account-trust'
 import { WORKER_ACCOUNT_SPREAD } from '../../shared/orchestration/worker-accounts/worker-account-grant'
 import { ModelRelayAccounting } from './model-relay-accounting'
 import type { ModelRelayAccountHome } from './model-relay-credentials'
@@ -112,6 +113,11 @@ export async function startModelRelayFromEnvironment(
     accounting,
     accountHome: (agent, accountId) => modelRelayAccountHome(runtime, agent, accountId),
     onUsageLimit: (launch, resetsAt) => nextRelayAccount(runtime, launch, resetsAt),
+    // A host whose trust dropped to none since its launch stops getting answers at once.
+    launchAllowed: (launch) =>
+      launch.environmentId === null ||
+      launch.peerFingerprint === null ||
+      hostMayUseCoordinatorAccounts(launch.environmentId, launch.peerFingerprint),
     log: (line) => console.info('[model-relay]', line)
   })
   active = { server, tokens, accounting }

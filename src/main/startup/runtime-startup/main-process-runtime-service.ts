@@ -168,6 +168,9 @@ export function initializeMainProcessRuntime(
   deps.attachBrowserHost(runtime)
   runtime.startupWorkerAuthority.begin()
   setBeforeRuntimeEnvironmentRemoval(async (environmentId) => {
+    // An unjoined host's relay tokens die with it.
+    const relay = await import('../../model-relay/model-relay-runtime')
+    relay.getModelRelay()?.tokens.revokeEnvironment(environmentId)
     const { settlePairedServerAsksOnRemoval } =
       await import('../../runtime/orchestration/federation/paired-server-asks/paired-server-ask-removal')
     return settlePairedServerAsksOnRemoval(runtime, environmentId)

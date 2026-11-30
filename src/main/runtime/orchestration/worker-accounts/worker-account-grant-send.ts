@@ -140,18 +140,30 @@ async function grantRelayLaunch(args: {
   }
   // System default is this coordinator's own CLI login, which the relay can use as well.
   const accountId = pick.kind === 'account' ? pick.accountId : null
-  const { token, relayUrl } = args.relay(args.agent, accountId)
+  const { token, relayUrl, revoke } = args.relay(args.agent, accountId, args.grantId)
   const ref: WorkerAccountGrantRefValue = {
     grantId: args.grantId,
     agent: args.agent,
     accountId: accountId ?? RELAY_SYSTEM_ACCOUNT
   }
-  await args.send(
-    { ...ref, credential: { kind: 'model-relay-launch', token, relayUrl } },
-    GRANT_PUT_TIMEOUT_MS
-  )
+  try {
+    await args.send(
+      { ...ref, credential: { kind: 'model-relay-launch', token, relayUrl } },
+      GRANT_PUT_TIMEOUT_MS
+    )
+  } catch (error) {
+    // Undelivered, so nobody may ever present it.
+    revoke()
+    throw error
+  }
   return ref
 }
+
+type RelayIssuer = (
+  agent: WorkerAccountAgent,
+  accountId: string | null,
+  grantId: string
+) => { token: string; relayUrl: string; revoke: () => void }
 
 /** The account id a relay grant names for the coordinator's own CLI login. */
 export const RELAY_SYSTEM_ACCOUNT = 'system'
@@ -182,6 +194,7 @@ export async function grantRemoteOwnedWorkerAccount(
     hostMayRelay: hostMayUseCoordinatorAccounts(server.environmentId, server.peerFingerprint),
     relay: relayIssuer(
       server.environmentId,
+      server.peerFingerprint,
       hostTakesWorkerLogins(server.environmentId, server.peerFingerprint)
     ),
     serverTakesGrants: await serverSupports(
@@ -211,25 +224,26 @@ export async function grantRemoteOwnedWorkerAccount(
 /** Issues relay tokens for launches on `environmentId` while the relay runs; undefined otherwise. */
 function relayIssuer(
   environmentId: string,
+  peerFingerprint: string,
   ownerTier: boolean
-):
-  | ((agent: WorkerAccountAgent, accountId: string | null) => { token: string; relayUrl: string })
-  | undefined {
+): RelayIssuer | undefined {
   const relay = getModelRelay()
   if (!relay) {
     return undefined
   }
-  return (agent, accountId) => ({
-    token: relay.tokens.issue({
+  return (agent, accountId, grantId) => {
+    const token = relay.tokens.issue({
       agent,
       accountId,
       environmentId,
       dispatchId: null,
+      grantId,
+      peerFingerprint,
       // Only an owner-tier host's launch may move to another account on a usage limit.
       mayUseAccounts: ownerTier ? 'any' : accountId === null ? [] : [accountId]
-    }),
-    relayUrl: relay.server.url
-  })
+    })
+    return { token, relayUrl: relay.server.url, revoke: () => relay.tokens.revoke(token) }
+  }
 }
 
 export function grantIdFor(requestKey: string): string {

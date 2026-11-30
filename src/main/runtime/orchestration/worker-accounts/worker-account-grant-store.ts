@@ -228,6 +228,8 @@ export async function workerAccountGrantLaunchEnv(
           [LAUNCH_ACCOUNT_GRANT_ENV]: marker,
           ANTHROPIC_BASE_URL: `${stored.relayUrl}/anthropic`,
           CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
+          // Without it Claude fetches its plugin marketplace from downloads.claude.ai on its own.
+          CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL: '1',
           DISABLE_AUTOUPDATER: '1'
         }
       : {

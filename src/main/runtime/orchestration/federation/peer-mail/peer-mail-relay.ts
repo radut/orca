@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { switchAccountAfterUsageLimit } from '../../worker-accounts/worker-account-limit-switch'
+import { afterWorkerItemImported } from '../../worker-accounts/worker-account-limit-switch'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   PeerMailItem,
@@ -300,11 +300,7 @@ export class PeerMailRelay {
         deletedChat: deletedCoordinatorChat
       })
       if (imported) {
-        // A worker on an account this Orca gave it that hit its limit moves to one with usage.
-        void switchAccountAfterUsageLimit(this.runtime, db, item).catch(() => {
-          // Its RPC carries a login, so nothing of it is logged.
-          console.warn('[orchestration] moving a worker to another account failed')
-        })
+        afterWorkerItemImported(this.runtime, db, item)
       }
       return imported
     }

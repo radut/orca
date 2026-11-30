@@ -6,6 +6,11 @@ import { WORKER_ACCOUNT_SPREAD } from '../../../../shared/orchestration/worker-a
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { getRemoteRunLink } from '../db/remote-owned/remote-run-links'
+import {
+  getRemoteDispatch,
+  isRemoteDispatchTerminal
+} from '../db/remote-owned/remote-dispatch-records'
+import { getModelRelay } from '../../../model-relay/model-relay-runtime'
 import { callRemoteOwnedServer } from '../federation/remote-owned/remote-owned-calls'
 import { noteAccountExhausted, workerAccountCandidates } from './worker-account-candidates'
 import { grantIdFor } from './worker-account-grant-send'
@@ -193,4 +198,49 @@ export async function switchAccountAfterUsageLimit(
     }, delay).unref()
   }
   return state
+}
+
+const SettledState = lazyZodSchema(() => z.object({ dispatchId: z.string().min(1) }))
+
+/**
+ * After an item from a paired host is imported: a worker of this coordinator that settled there
+ * loses its relay tokens at once, so nothing on that host can use this coordinator's accounts for it.
+ */
+export function revokeRelayTokensOfSettledWorker(
+  db: OrchestrationDb,
+  item: { conversationId: string; payload: string }
+): number {
+  const relay = getModelRelay()
+  const parsed = SettledState.safeParse(parseJson(item.payload))
+  if (!relay || !parsed.success) {
+    return 0
+  }
+  const dispatch = getRemoteDispatch(db, parsed.data.dispatchId)
+  if (!dispatch || dispatch.conversation_id !== item.conversationId) {
+    return 0
+  }
+  if (!isRemoteDispatchTerminal(dispatch)) {
+    return 0
+  }
+  const handout = currentWorkerAccountHandout(
+    db,
+    item.conversationId,
+    dispatch.dispatch_id,
+    grantIdFor
+  )
+  return handout ? relay.tokens.revokeGrant(handout.grant_id) : 0
+}
+
+/** What an imported item from a paired host means for the accounts this coordinator handed out. */
+export function afterWorkerItemImported(
+  runtime: OrcaRuntimeService,
+  db: OrchestrationDb,
+  item: SwitchItem
+): void {
+  revokeRelayTokensOfSettledWorker(db, item)
+  // A worker on an account this Orca gave it that hit its limit moves to one with usage.
+  void switchAccountAfterUsageLimit(runtime, db, item).catch(() => {
+    // Its RPC carries a login, so nothing of it is logged.
+    console.warn('[orchestration] moving a worker to another account failed')
+  })
 }

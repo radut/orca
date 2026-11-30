@@ -37,6 +37,8 @@ export type ModelRelayServerDeps = {
     launch: ModelRelayLaunch,
     resetsAt: number | null
   ) => Promise<string | null | undefined>
+  /** Whether the launch's host may still use this coordinator's accounts (trust can drop). */
+  launchAllowed?: (launch: ModelRelayLaunch) => boolean
   /** One line per request: method, route, status; never a header or a body. */
   log?: (line: string) => void
 }
@@ -103,7 +105,7 @@ async function relay(
   }
   const token = presentedRelayToken(req.headers)
   const launch = deps.tokens.resolve(token)
-  if (!launch || !token || launch.agent !== route.agent) {
+  if (!launch || !token || launch.agent !== route.agent || deps.launchAllowed?.(launch) === false) {
     refuse(res, 401, 'This launch has no relay grant here.')
     return
   }

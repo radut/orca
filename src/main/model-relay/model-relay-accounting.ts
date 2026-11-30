@@ -1,5 +1,6 @@
 /** What the relay counted for one account on one host; usage meters stay the provider's own. */
 export type ModelRelayUsage = {
+  agent: string
   accountId: string | null
   environmentId: string | null
   requests: number
@@ -139,12 +140,13 @@ export class ModelRelayAccounting {
   private readonly rows = new Map<string, ModelRelayUsage>()
 
   record(
-    launch: { accountId: string | null; environmentId: string | null },
+    launch: { agent: string; accountId: string | null; environmentId: string | null },
     outcome: { counts: TokenCounts; limitedUntil?: number | null },
     now: number = Date.now()
   ): void {
-    const key = `${launch.accountId ?? ''}\n${launch.environmentId ?? ''}`
+    const key = `${launch.agent}\n${launch.accountId ?? ''}\n${launch.environmentId ?? ''}`
     const row = this.rows.get(key) ?? {
+      agent: launch.agent,
       accountId: launch.accountId,
       environmentId: launch.environmentId,
       requests: 0,

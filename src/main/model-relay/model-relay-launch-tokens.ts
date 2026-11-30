@@ -9,12 +9,18 @@ export type ModelRelayLaunch = {
   /** The paired host it was issued to; null for a launch on the coordinator itself. */
   environmentId: string | null
   dispatchId: string | null
+  /** The grant that carried it to its host; revoked with it. */
+  grantId: string | null
+  /** The pairing it was issued under: trust is checked against it on every use. */
+  peerFingerprint: string | null
   /** The accounts a usage limit may move it to: any (an owner-tier host), or only these. */
   mayUseAccounts: 'any' | readonly string[]
   issuedAt: number
 }
 
 const TOKEN_PREFIX = 'orl_'
+/** No launch token outlives this, however long its worker runs; a restart gets a fresh grant. */
+export const MODEL_RELAY_TOKEN_MAX_AGE_MS = 7 * 24 * 60 * 60_000
 
 function digest(token: string): Buffer {
   return createHash('sha256').update(token).digest()
@@ -34,17 +40,30 @@ export class ModelRelayLaunchTokens {
   }
 
   /** The launch a presented token belongs to; null for anything else, compared in constant time. */
-  resolve(token: string | null): ModelRelayLaunch | null {
+  resolve(token: string | null, now: number = Date.now()): ModelRelayLaunch | null {
     if (!token?.startsWith(TOKEN_PREFIX)) {
       return null
     }
     const presented = digest(token)
     for (const [key, launch] of this.launches) {
       if (timingSafeEqual(Buffer.from(key, 'hex'), presented)) {
+        if (now - launch.issuedAt > MODEL_RELAY_TOKEN_MAX_AGE_MS) {
+          this.launches.delete(key)
+          return null
+        }
         return launch
       }
     }
     return null
+  }
+
+  /** Drops the one token, e.g. when the grant carrying it could not be delivered. */
+  revoke(token: string): boolean {
+    return this.launches.delete(digest(token).toString('hex'))
+  }
+
+  revokeGrant(grantId: string): number {
+    return this.revokeWhere((launch) => launch.grantId === grantId)
   }
 
   /** Moves every launch of `dispatchId` on `fromAccountId` to `toAccountId`; how many moved. */
