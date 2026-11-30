@@ -718,7 +718,8 @@ import {
 import {
   DispatchLeaseResolveParams,
   ServerLeaseConfirmLostParams,
-  ServerLeaseListParams
+  ServerLeaseListParams,
+  ServerLeaseSetAwayParams
 } from './orchestration/orchestration-federation-lease-params'
 import {
   FederationAckParams,
@@ -2064,7 +2065,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.runStop': RunStopParams,
   'orchestration.runUse': RunUseParams,
   'orchestration.serverLeaseConfirmLost': ServerLeaseConfirmLostParams,
+  'orchestration.serverLeaseLeave': ServerLeaseConfirmLostParams,
   'orchestration.serverLeaseList': ServerLeaseListParams,
+  'orchestration.serverLeaseSetAway': ServerLeaseSetAwayParams,
   'orchestration.sessionAddress': SessionAddressParams,
   'orchestration.sessionWorkers': SessionWorkersParams,
   'orchestration.taskCreate': TaskCreateParams,

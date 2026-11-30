@@ -25,6 +25,29 @@ export const ORCHESTRATION_SERVER_LEASE_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   {
+    path: ['orchestration', 'server-away'],
+    summary: 'Expect a paired server to go away (sleep, planned downtime)',
+    usage: 'orca orchestration server-away --server <server> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'server'],
+    notes: [
+      'When it falls silent it is away, not suspect: its work waits and nothing is re-placed. An answer brings it back; a reboot meanwhile reports its work restarted (server_resumed).',
+      'Away longer than ORCA_FEDERATION_AWAY_MAX_MS (7 days) becomes lost (away_ttl).'
+    ]
+  },
+  {
+    path: ['orchestration', 'server-back'],
+    summary: 'Expect a paired server to stay up again',
+    usage: 'orca orchestration server-back --server <server> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'server']
+  },
+  {
+    path: ['orchestration', 'server-left'],
+    summary: 'Remove a paired server from the fleet',
+    usage: 'orca orchestration server-left --server <server> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'server'],
+    notes: ['Refused while work there is not moved or abandoned (lease-resolve).']
+  },
+  {
     path: ['orchestration', 'lease-resolve'],
     summary: 'Settle a lost or restarted dispatch lease',
     usage:

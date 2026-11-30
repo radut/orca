@@ -1,5 +1,6 @@
 import { mapWithConcurrency } from '../../../../../shared/concurrency/map-with-concurrency'
 import type {
+  FederationAwayReason,
   FederationDispatchLease,
   FederationLeaseEvent,
   FederationLeaseList,
@@ -16,6 +17,7 @@ import {
   readServerLease,
   reopenDispatchLease,
   resolveDispatchLease,
+  writeServerLease,
   type StoredDispatchLease
 } from '../../db/federation/federation-lease-store'
 import {
@@ -26,7 +28,8 @@ import type { OrchestrationEnvironmentTransport } from '../environment-transport
 import { commitServerProbe } from './federation-lease-commit'
 import type { FederationLeaseEvidenceProvider } from './federation-lease-evidence'
 import { probeLeasedServer, type FederationLeaseConfig } from './federation-lease-probe'
-import { presentDispatchLease } from './federation-lease-transitions'
+import { presentDispatchLease, type FederationProbeOutcome } from './federation-lease-transitions'
+import { emptyServerLease } from './federation-server-lease-step'
 
 const PROBE_CONCURRENCY = 4
 
@@ -48,6 +51,7 @@ function needsNoProbe(lease: StoredDispatchLease | null): boolean {
  *  The probe loop runs only while such work exists; ensure() restarts it. */
 export class FederationLeaseMonitor {
   private readonly listeners = new Set<(event: FederationLeaseEvent) => void>()
+  private readonly awayProviders = new Set<() => ReadonlyMap<string, FederationAwayReason>>()
   private readonly lastEvidenceAt = new Map<string, number>()
   private readonly watchedSince: number
   private timer: ReturnType<typeof setTimeout> | null = null
@@ -142,18 +146,78 @@ export class FederationLeaseMonitor {
 
   /** The user, or a controller that fenced the server, says it is gone. */
   confirmServerLost(environmentId: string): FederationServerLease | null {
+    return this.decide(environmentId, { kind: 'lost', reason: 'user_confirmed' })
+  }
+
+  /** The owner removes a host from the fleet; refused while it still runs work nobody settled. */
+  markServerLeft(environmentId: string): FederationServerLease | null {
+    const db = this.deps.db()
+    const unsettled = listActiveLeasedDispatches(db).filter((facts) => {
+      const kind = readDispatchLease(db, facts.dispatchId)?.resolution?.kind
+      return facts.environmentId === environmentId && (kind === undefined || kind === 'moving')
+    })
+    if (unsettled.length > 0) {
+      throw new Error(
+        `${unsettled.length} dispatch(es) still run there; move or abandon them before it leaves.`
+      )
+    }
+    return this.decide(environmentId, { kind: 'left' })
+  }
+
+  /** The owner says this host may go away (a laptop about to sleep): its silence then means away. */
+  setAwayExpected(environmentId: string, expected: boolean): FederationServerLease {
+    const db = this.deps.db()
+    const lease = {
+      ...(readServerLease(db, environmentId) ?? emptyServerLease(environmentId)),
+      awayExpected: expected
+    }
+    writeServerLease(db, lease)
+    return lease
+  }
+
+  /** Pools and host registries say which hosts are down on purpose; returns the unregister call. */
+  registerAwayProvider(provider: () => ReadonlyMap<string, FederationAwayReason>): () => void {
+    this.awayProviders.add(provider)
+    return () => this.awayProviders.delete(provider)
+  }
+
+  private awayFor(environmentId: string): FederationAwayReason | null {
+    for (const provider of this.awayProviders) {
+      try {
+        const reason = provider().get(environmentId)
+        if (reason) {
+          return reason
+        }
+      } catch (error) {
+        console.warn('[orchestration] Federation away provider failed:', error)
+      }
+    }
+    return null
+  }
+
+  private decide(
+    environmentId: string,
+    outcome: Extract<FederationProbeOutcome, { kind: 'lost' | 'left' }>
+  ): FederationServerLease | null {
     const db = this.deps.db()
     const events = commitServerProbe(db, {
+      ...this.stepConfig(),
       environmentId,
       environmentName: readServerLease(db, environmentId)?.environmentName ?? null,
-      outcome: { kind: 'lost', reason: 'user_confirmed' },
+      outcome,
       evidence: null,
-      now: this.now(),
-      watchedSince: this.watchedSince,
-      suspectAfterMs: this.deps.config.suspectAfterMs
+      now: this.now()
     })
     events.forEach((event) => this.emit(event))
     return readServerLease(db, environmentId)
+  }
+
+  private stepConfig() {
+    return {
+      watchedSince: this.watchedSince,
+      suspectAfterMs: this.deps.config.suspectAfterMs,
+      awayMaxMs: this.deps.config.awayMaxMs
+    }
   }
 
   private schedule(delayMs: number): void {
@@ -200,7 +264,12 @@ export class FederationLeaseMonitor {
     }
     await mapWithConcurrency([...servers], PROBE_CONCURRENCY, async ([environmentId, name]) => {
       const timeoutMs = this.deps.config.probeTimeoutMs
-      const outcome = await probeLeasedServer(transport, timeoutMs, environmentId)
+      const away = this.awayFor(environmentId)
+      // A suspended pool member is not dialled: a dial could wake it.
+      const outcome: FederationProbeOutcome =
+        away === 'pool_suspended'
+          ? { kind: 'unreachable' }
+          : await probeLeasedServer(transport, timeoutMs, environmentId)
       const suspect = readServerLease(db, environmentId)?.state === 'suspect'
       const evidence =
         outcome.kind === 'unreachable' && suspect
@@ -214,10 +283,10 @@ export class FederationLeaseMonitor {
         environmentName: name,
         outcome,
         evidence,
+        away,
         probedDispatchIds: probed,
         now: this.now(),
-        watchedSince: this.watchedSince,
-        suspectAfterMs: this.deps.config.suspectAfterMs
+        ...this.stepConfig()
       })
       events.forEach((event) => this.emit(event))
     })

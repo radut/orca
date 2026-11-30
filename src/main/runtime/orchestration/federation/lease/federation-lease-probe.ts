@@ -7,6 +7,8 @@ export type FederationLeaseConfig = {
   probeTimeoutMs: number
   suspectAfterMs: number
   evidenceIntervalMs: number
+  /** An away host is lost after this long (away_ttl). */
+  awayMaxMs: number
 }
 
 export function federationLeaseConfig(env: NodeJS.ProcessEnv = process.env): FederationLeaseConfig {
@@ -20,7 +22,8 @@ export function federationLeaseConfig(env: NodeJS.ProcessEnv = process.env): Fed
     probeTimeoutMs: Math.min(8_000, probeIntervalMs),
     // Three missed probes, so one slow answer is never suspect.
     suspectAfterMs: ms(env.ORCA_FEDERATION_LEASE_SUSPECT_MS, 45_000, 3 * probeIntervalMs),
-    evidenceIntervalMs: ms(env.ORCA_FEDERATION_LEASE_EVIDENCE_MS, 30_000, 5_000)
+    evidenceIntervalMs: ms(env.ORCA_FEDERATION_LEASE_EVIDENCE_MS, 30_000, 5_000),
+    awayMaxMs: ms(env.ORCA_FEDERATION_AWAY_MAX_MS, 7 * 24 * 3_600_000, 60_000)
   }
 }
 

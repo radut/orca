@@ -3,10 +3,12 @@ import type { FederationLeaseResolution } from '../../../../../../shared/orchest
 import {
   DispatchLeaseResolveParams,
   ServerLeaseConfirmLostParams,
-  ServerLeaseListParams
+  ServerLeaseListParams,
+  ServerLeaseSetAwayParams
 } from '../../../../../../shared/rpc-contract/orchestration/orchestration-federation-lease-params'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
+import type { OrcaRuntimeService } from '../../../../orca-runtime'
 
 export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
   // Every paired server with its lease, if this Orca has work there, and the leases on that work.
@@ -45,8 +47,7 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
     params: ServerLeaseConfirmLostParams,
     access: { kind: 'localOnly', targets: {} },
     handler: async (params, { runtime }) => {
-      const server = await runtime.resolveOrchestrationWorkerServer(params.server).catch(() => null)
-      const environmentId = server?.environmentId ?? params.server
+      const environmentId = await resolveEnvironmentId(runtime, params.server)
       const lease = runtime.getFederationLeases().confirmServerLost(environmentId)
       if (!lease) {
         throw new OrchestrationError(
@@ -55,6 +56,37 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
         )
       }
       return { lease }
+    }
+  }),
+  // The owner says a host may go away (laptop lid, planned downtime): its silence then means away.
+  defineOrchestrationMethod({
+    name: 'orchestration.serverLeaseSetAway',
+    permission: 'workspace',
+    params: ServerLeaseSetAwayParams,
+    access: { kind: 'localOnly', targets: {} },
+    handler: async (params, { runtime }) => {
+      const environmentId = await resolveEnvironmentId(runtime, params.server)
+      return {
+        lease: runtime.getFederationLeases().setAwayExpected(environmentId, params.expected)
+      }
+    }
+  }),
+  // The owner removes a host from the fleet; refused while it still runs unsettled work.
+  defineOrchestrationMethod({
+    name: 'orchestration.serverLeaseLeave',
+    permission: 'workspace',
+    params: ServerLeaseConfirmLostParams,
+    access: { kind: 'localOnly', targets: {} },
+    handler: async (params, { runtime }) => {
+      const environmentId = await resolveEnvironmentId(runtime, params.server)
+      try {
+        return { lease: runtime.getFederationLeases().markServerLeft(environmentId) }
+      } catch (error) {
+        throw new OrchestrationError(
+          'server_has_work',
+          error instanceof Error ? error.message : String(error)
+        )
+      }
     }
   }),
   defineOrchestrationMethod({
@@ -85,3 +117,12 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
     }
   })
 ]
+
+/** A paired server's id by name or id; one removed from this Orca keeps the id it was given. */
+async function resolveEnvironmentId(
+  runtime: Pick<OrcaRuntimeService, 'resolveOrchestrationWorkerServer'>,
+  selector: string
+): Promise<string> {
+  const server = await runtime.resolveOrchestrationWorkerServer(selector).catch(() => null)
+  return server?.environmentId ?? selector
+}

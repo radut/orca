@@ -23,10 +23,11 @@ function serverLine(server: ServerLeaseListResult['servers'][number]): string {
   }
   const seen = lease.lastSeenAt ? ` last seen ${lease.lastSeenAt}` : ''
   const lost = lease.state === 'lost' ? ` lost ${lease.lostAt} (${lease.lostReason})` : ''
+  const away = lease.state === 'away' ? ` since ${lease.awaySince} (${lease.awayReason})` : ''
   const condition = lease.condition
     ? ` [${lease.condition}: re-pair or remove it, or run server-lost]`
     : ''
-  return `${server.name} (${server.environmentId}) ${lease.state}${seen}${lost}${condition}, ${server.dispatchCount} dispatch(es)`
+  return `${server.name} (${server.environmentId}) ${lease.state}${away}${seen}${lost}${condition}, ${server.dispatchCount} dispatch(es)`
 }
 
 function dispatchLine(lease: FederationDispatchLease): string {
@@ -63,6 +64,26 @@ export const ORCHESTRATION_SERVER_LEASE_HANDLERS: Record<string, CommandHandler>
     )
   },
 
+  'orchestration server-away': async ({ flags, client, json }) => {
+    await setAwayExpected(flags, client, json, true)
+  },
+
+  'orchestration server-back': async ({ flags, client, json }) => {
+    await setAwayExpected(flags, client, json, false)
+  },
+
+  'orchestration server-left': async ({ flags, client, json }) => {
+    const result = await client.call<{ lease: FederationServerLease }>(
+      'orchestration.serverLeaseLeave',
+      { server: getRequiredStringFlag(flags, 'server') }
+    )
+    printResult(
+      result,
+      json,
+      (value) => `${value.lease.environmentName ?? value.lease.environmentId} left the fleet.`
+    )
+  },
+
   'orchestration lease-resolve': async ({ flags, client, json }) => {
     const result = await client.call<{ resolved: boolean; lease: FederationDispatchLease | null }>(
       'orchestration.dispatchLeaseResolve',
@@ -83,4 +104,22 @@ export const ORCHESTRATION_SERVER_LEASE_HANDLERS: Record<string, CommandHandler>
         : 'Not resolved: the dispatch is unknown or someone else resolved it first.'
     )
   }
+}
+
+async function setAwayExpected(
+  flags: Parameters<CommandHandler>[0]['flags'],
+  client: Parameters<CommandHandler>[0]['client'],
+  json: boolean,
+  expected: boolean
+): Promise<void> {
+  const result = await client.call<{ lease: FederationServerLease }>(
+    'orchestration.serverLeaseSetAway',
+    { server: getRequiredStringFlag(flags, 'server'), expected }
+  )
+  const name = result.lease.environmentName ?? result.lease.environmentId
+  printResult(result, json, () =>
+    expected
+      ? `${name} may go away: when it falls silent its work waits instead of turning suspect.`
+      : `${name} is expected to stay up again.`
+  )
 }

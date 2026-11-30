@@ -122,4 +122,19 @@ describe('federation lease transitions', () => {
     // Still running a minute later: reported again until its host settles it.
     expect(stepDispatchLease(zombie.lease, back, T0 + 60_000).event).toBe('dispatch_zombie_seen')
   })
+
+  it('keeps an away host away, never suspect or lost by silence, until its away limit', () => {
+    let lease = { ...liveServer(), awayExpected: true }
+    const day = 86_400_000
+    for (let at = T0 + 60_000; at < T0 + 6 * day; at += 3_600_000) {
+      lease = stepServerLease(lease, input({ now: at, awayMaxMs: 7 * day })).lease
+      expect(lease.state).toBe('away')
+    }
+    const aged = stepServerLease(lease, input({ now: T0 + 8 * day, awayMaxMs: 7 * day }))
+    expect(aged.lease.lostReason).toBe('away_ttl')
+    // Woken on a new host incarnation: its work restarted on purpose, not by a fault.
+    const woke = stepServerLease(lease, input({ now: T0 + 6 * day, outcome: answered('boot-b') }))
+    const step = stepDispatchLease(dispatch(), woke, T0 + 6 * day)
+    expect(step.lease.reason).toBe('server_resumed')
+  })
 })

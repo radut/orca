@@ -17,3 +17,7 @@ export const DispatchLeaseResolveParams = lazyZodSchema(() =>
     operation: OptionalString
   })
 )
+
+export const ServerLeaseSetAwayParams = lazyZodSchema(() =>
+  z.object({ server: requiredString('Missing --server'), expected: z.boolean() })
+)

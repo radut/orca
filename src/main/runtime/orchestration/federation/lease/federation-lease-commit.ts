@@ -1,4 +1,5 @@
 import type {
+  FederationAwayReason,
   FederationLeaseEvent,
   FederationLeaseEvidence
 } from '../../../../../shared/orchestration/federation/federation-lease-contract'
@@ -29,6 +30,8 @@ export type ServerProbeCommit = {
   now: number
   watchedSince: number
   suspectAfterMs: number
+  away?: FederationAwayReason | null
+  awayMaxMs?: number
   /** The work known when the probe started; work started during it waits for the next probe. */
   probedDispatchIds?: ReadonlySet<string>
 }

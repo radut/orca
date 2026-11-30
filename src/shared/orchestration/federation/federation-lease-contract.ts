@@ -2,7 +2,13 @@
  *  here and each answered probe renews it. Silence alone only makes a lease suspect: lost needs evidence
  *  that the server is gone (an environment evidence provider, or the user), so a network cut never
  *  re-places work that is still running. */
-export type FederationServerLeaseState = 'live' | 'suspect' | 'lost'
+/** away: down on purpose (asleep, suspended, leaving for a while): leases suspended, never lost by silence.
+ *  left: removed from the fleet by the owner; it runs no work. */
+export type FederationServerLeaseState = 'live' | 'suspect' | 'away' | 'left' | 'lost'
+
+/** Why a host counts as away: the owner said so, its pool suspended it, it is a laptop gone quiet, or it
+ *  announced it before going. */
+export type FederationAwayReason = 'owner' | 'pool_suspended' | 'laptop_silent' | 'notice'
 
 /** restarted: the server answers as a new incarnation and no longer runs this worker (resume in place).
  *  lost: its server is lost, or was replaced by a different peer. */
@@ -11,7 +17,7 @@ export type FederationDispatchLeaseState = 'live' | 'suspect' | 'restarted' | 'l
 export type FederationDispatchKind = 'federated' | 'remote_owned'
 
 /** Lost needs authority: an evidence provider that saw the server gone, or the user. */
-export type FederationLostReason = 'evidence_gone' | 'user_confirmed'
+export type FederationLostReason = 'evidence_gone' | 'user_confirmed' | 'away_ttl'
 
 /** A pairing change the user made or must look at; never lost by itself, since the old server may still run. */
 export type FederationServerCondition = 'peer_changed' | 'unpaired'
@@ -39,6 +45,10 @@ export type FederationServerLease = {
   lostAt: string | null
   lostReason: FederationLostReason | null
   condition: FederationServerCondition | null
+  awaySince: string | null
+  awayReason: FederationAwayReason | null
+  /** The owner said this host may go away (e.g. a laptop about to close): silence then means away. */
+  awayExpected: boolean
   evidence: FederationLeaseEvidence | null
 }
 
@@ -68,7 +78,13 @@ export type FederationDispatchLease = {
   hostIncarnation: string | null
   lastSeenAt: string | null
   changedAt: string
-  reason: FederationLostReason | 'server_restarted' | 'server_silent' | 'peer_changed' | null
+  reason:
+    | FederationLostReason
+    | 'server_restarted'
+    | 'server_resumed'
+    | 'server_silent'
+    | 'peer_changed'
+    | null
   resolution: FederationLeaseResolution | null
   evidence: FederationLeaseEvidence | null
 }
@@ -77,6 +93,8 @@ export type FederationLeaseEvent =
   | { kind: 'server_suspect'; lease: FederationServerLease }
   | { kind: 'server_lost'; lease: FederationServerLease; dispatchIds: string[] }
   | { kind: 'server_recovered'; lease: FederationServerLease }
+  | { kind: 'server_away'; lease: FederationServerLease }
+  | { kind: 'server_left'; lease: FederationServerLease }
   | { kind: 'server_restarted'; lease: FederationServerLease; previousRuntimeId: string }
   | { kind: 'dispatch_restarted'; lease: FederationDispatchLease }
   | { kind: 'dispatch_lost'; lease: FederationDispatchLease }

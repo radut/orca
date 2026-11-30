@@ -6,6 +6,7 @@ import type {
   FederationLeaseEvidence,
   FederationLeaseResolution,
   FederationLostReason,
+  FederationAwayReason,
   FederationServerCondition,
   FederationServerLease,
   FederationServerLeaseState
@@ -17,7 +18,7 @@ export const FEDERATION_LEASE_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS federation_server_leases (
   environment_id    TEXT PRIMARY KEY,
   environment_name  TEXT,
-  state             TEXT NOT NULL CHECK(state IN ('live', 'suspect', 'lost')),
+  state             TEXT NOT NULL CHECK(state IN ('live', 'suspect', 'away', 'left', 'lost')),
   runtime_id        TEXT,
   host_incarnation  TEXT,
   last_seen_at      TEXT,
@@ -25,6 +26,9 @@ CREATE TABLE IF NOT EXISTS federation_server_leases (
   lost_at           TEXT,
   lost_reason       TEXT,
   condition         TEXT,
+  away_since        TEXT,
+  away_reason       TEXT,
+  away_expected     INTEGER NOT NULL DEFAULT 0,
   evidence          TEXT
 );
 CREATE TABLE IF NOT EXISTS federation_dispatch_leases (
@@ -55,6 +59,9 @@ type ServerLeaseRow = {
   lost_at: string | null
   lost_reason: string | null
   condition: string | null
+  away_since: string | null
+  away_reason: string | null
+  away_expected: number
   evidence: string | null
 }
 
@@ -114,6 +121,10 @@ function toServerLease(row: ServerLeaseRow): FederationServerLease {
     lostReason: row.lost_reason as FederationLostReason | null,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: written only from FederationServerCondition.
     condition: row.condition as FederationServerCondition | null,
+    awaySince: row.away_since,
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: written only from FederationAwayReason.
+    awayReason: row.away_reason as FederationAwayReason | null,
+    awayExpected: row.away_expected === 1,
     evidence: parseJson<FederationLeaseEvidence>(row.evidence)
   }
 }
@@ -141,14 +152,15 @@ export function writeServerLease(db: OrchestrationDb, lease: FederationServerLea
   db.db
     .prepare(
       `INSERT INTO federation_server_leases
-         (environment_id, environment_name, state, runtime_id, host_incarnation, last_seen_at, suspect_since, lost_at, lost_reason, condition, evidence)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         (environment_id, environment_name, state, runtime_id, host_incarnation, last_seen_at, suspect_since, lost_at, lost_reason, condition, away_since, away_reason, away_expected, evidence)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(environment_id) DO UPDATE SET
          environment_name = excluded.environment_name, state = excluded.state,
          runtime_id = excluded.runtime_id, host_incarnation = excluded.host_incarnation,
          last_seen_at = excluded.last_seen_at, suspect_since = excluded.suspect_since, lost_at = excluded.lost_at,
          lost_reason = excluded.lost_reason, condition = excluded.condition,
-         evidence = excluded.evidence`
+         away_since = excluded.away_since, away_reason = excluded.away_reason,
+         away_expected = excluded.away_expected, evidence = excluded.evidence`
     )
     .run(
       lease.environmentId,
@@ -161,6 +173,9 @@ export function writeServerLease(db: OrchestrationDb, lease: FederationServerLea
       lease.lostAt,
       lease.lostReason,
       lease.condition,
+      lease.awaySince,
+      lease.awayReason,
+      lease.awayExpected ? 1 : 0,
       lease.evidence ? JSON.stringify(lease.evidence) : null
     )
 }
