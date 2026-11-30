@@ -1,6 +1,5 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { createServer as createTlsServer, request as httpsRequest } from 'node:https'
-import { TLSSocket } from 'node:tls'
 import { pipeline } from 'node:stream'
 import {
   ModelRelayUsageTap,
@@ -14,11 +13,10 @@ import {
   type ModelRelayAccountHome,
   type ModelRelayCredential
 } from './model-relay-credentials'
-import {
-  presentedRelayToken,
-  type ModelRelayLaunch,
-  type ModelRelayLaunchTokens
-} from './model-relay-launch-tokens'
+import type { ModelRelayLaunch, ModelRelayLaunchTokens } from './model-relay-launch-tokens'
+import { authorizedLaunch, refuse } from './model-relay-access'
+import { relayGit } from './model-relay-git'
+import { relayNpm } from './model-relay-npm'
 import {
   downstreamHeaders,
   matchModelRelayRoute,
@@ -50,6 +48,8 @@ export type ModelRelayServerDeps = {
   /** Mutual TLS: only hosts with a client certificate from this CA connect, and a token is honoured
    *  only from the host its certificate names (URI SAN orca-host:<environmentId>). */
   tls?: { cert: Buffer; key: Buffer; clientCa: Buffer }
+  /** Where the coordinator keeps the bare copies workers' pushes are checked in. */
+  gitMirrorRoot: string
   /** One line per request: method, route, status; never a header or a body. */
   log?: (line: string) => void
 }
@@ -116,37 +116,6 @@ function readBody(req: IncomingMessage): Promise<Buffer | null> {
   })
 }
 
-const HOST_SAN = /(?:^|,\s*)URI:orca-host:([A-Za-z0-9._:-]{1,256})(?:,|$)/
-
-/** The paired host a client certificate names; null without one (plain HTTP, or none presented). */
-export function certifiedHostId(req: IncomingMessage): string | null {
-  if (!(req.socket instanceof TLSSocket) || !req.socket.authorized) {
-    return null
-  }
-  const san = req.socket.getPeerCertificate().subjectaltname ?? ''
-  return HOST_SAN.exec(san)?.[1] ?? null
-}
-
-/** With mutual TLS the certificate names the host; on the tailnet without it, the first address
- *  the token was presented from stands in for it. */
-function presentedFromItsHost(
-  deps: ModelRelayServerDeps,
-  req: IncomingMessage,
-  token: string,
-  launch: ModelRelayLaunch
-): boolean {
-  if (deps.tls) {
-    const host = certifiedHostId(req)
-    return host !== null && host === launch.environmentId
-  }
-  return deps.tokens.bindSource(token, (req.socket.remoteAddress ?? '').replace(/^::ffff:/, ''))
-}
-
-function refuse(res: ServerResponse, status: number, message: string): void {
-  res.writeHead(status, { 'content-type': 'application/json' })
-  res.end(JSON.stringify({ type: 'error', error: { type: 'relay_error', message } }))
-}
-
 async function relay(
   deps: ModelRelayServerDeps,
   req: IncomingMessage,
@@ -157,18 +126,12 @@ async function relay(
     refuse(res, 403, 'The relay does not carry this call.')
     return
   }
-  const token = presentedRelayToken(req.headers)
-  const launch = deps.tokens.resolve(token)
-  if (
-    !launch ||
-    !token ||
-    launch.agent !== route.agent ||
-    deps.launchAllowed?.(launch) === false ||
-    !presentedFromItsHost(deps, req, token, launch)
-  ) {
+  const access = authorizedLaunch(deps, req)
+  if (!access || access.launch.agent !== route.agent) {
     refuse(res, 401, 'This launch has no relay grant here.')
     return
   }
+  const { token, launch } = access
   const body = await readBody(req)
   if (!body) {
     refuse(res, 413, 'The request is too large for the relay.')
@@ -242,6 +205,31 @@ async function relay(
   }
 }
 
+/** Git and the package registry for the same launches, on the same token and host check. */
+async function relayAny(
+  deps: ModelRelayServerDeps,
+  req: IncomingMessage,
+  res: ServerResponse,
+  ownUrl: string
+): Promise<void> {
+  const path = req.url ?? ''
+  if (!path.startsWith('/git/') && !path.startsWith('/npm/')) {
+    await relay(deps, req, res)
+    return
+  }
+  const access = authorizedLaunch(deps, req)
+  if (!access) {
+    refuse(res, 401, 'This launch has no relay grant here.')
+    return
+  }
+  deps.log?.(`${req.method ?? '?'} ${path.split('?')[0]}`)
+  if (path.startsWith('/npm/')) {
+    relayNpm(req, res, ownUrl)
+    return
+  }
+  await relayGit(access.launch, req, res, deps.gitMirrorRoot)
+}
+
 export type ModelRelayServer = { url: string; close: () => Promise<void> }
 
 /** Serves the relay on `host:port`; SSE passes through unbuffered with no idle timeout. */
@@ -249,8 +237,9 @@ export function startModelRelayServer(
   listen: { host: string; port: number },
   deps: ModelRelayServerDeps
 ): Promise<ModelRelayServer> {
+  let ownUrl = ''
   const handle = (req: IncomingMessage, res: ServerResponse): void => {
-    relay(deps, req, res).catch(() => {
+    relayAny(deps, req, res, ownUrl).catch(() => {
       // The cause may carry provider text: only that the relay failed is told.
       deps.log?.(`${req.method ?? '?'} ${(req.url ?? '').split('?')[0]} -> relay failure`)
       if (!res.headersSent) {
@@ -284,6 +273,7 @@ export function startModelRelayServer(
     server.listen(listen.port, listen.host, () => {
       const address = server.address()
       const port = typeof address === 'object' && address ? address.port : listen.port
+      ownUrl = `${deps.tls ? 'https' : 'http'}://${listen.host}:${port}`
       resolve({
         url: `${deps.tls ? 'https' : 'http'}://${listen.host}:${port}`,
         close: () => new Promise((done) => server.close(() => done()))

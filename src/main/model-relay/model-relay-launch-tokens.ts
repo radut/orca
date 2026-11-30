@@ -13,6 +13,8 @@ export type ModelRelayLaunch = {
   grantId: string | null
   /** The pairing it was issued under: trust is checked against it on every use. */
   peerFingerprint: string | null
+  /** The only branch its git pushes may update (refs/heads/<branch>); null pushes nothing. */
+  branch: string | null
   /** The address it was first presented from; later uses from anywhere else are refused. */
   source: string | null
   /** The accounts a usage limit may move it to: any (an owner-tier host), or only these. */
@@ -65,10 +67,18 @@ export class ModelRelayLaunchTokens {
     }
   }
 
-  issue(launch: Omit<ModelRelayLaunch, 'issuedAt' | 'source'>, now: number = Date.now()): string {
+  issue(
+    launch: Omit<ModelRelayLaunch, 'issuedAt' | 'source' | 'branch'>,
+    now: number = Date.now()
+  ): string {
     this.sweep(now)
     const token = `${TOKEN_PREFIX}${randomBytes(32).toString('base64url')}`
-    this.put(digest(token).toString('hex'), { ...launch, source: null, issuedAt: now })
+    this.put(digest(token).toString('hex'), {
+      ...launch,
+      source: null,
+      branch: null,
+      issuedAt: now
+    })
     return token
   }
 
@@ -110,6 +120,18 @@ export class ModelRelayLaunchTokens {
   /** Drops the one token, e.g. when the grant carrying it could not be delivered. */
   revoke(token: string): boolean {
     return this.drop(digest(token).toString('hex'))
+  }
+
+  /** The worker's branch, known once its worktree exists; a moved worker keeps it. */
+  bindBranch(grantId: string, branch: string): number {
+    let bound = 0
+    for (const [key, launch] of this.launches) {
+      if (launch.grantId === grantId) {
+        this.put(key, { ...launch, branch })
+        bound += 1
+      }
+    }
+    return bound
   }
 
   revokeGrant(grantId: string): number {

@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { getClaudeProfileRouter } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { getSystemCodexHomePath } from '../codex/configuration/homes/codex-home-paths'
@@ -225,6 +227,7 @@ export async function startModelRelayFromEnvironment(
   const accounting = new ModelRelayAccounting(saved, (row) => saveModelRelayUsage(db, row))
   const tls = await modelRelayTls(env)
   const deps: ModelRelayServerDeps = {
+    gitMirrorRoot: join(getAppEnvironment().getPath('userData'), 'model-relay-git'),
     ...(tls ? { tls } : {}),
     tokens,
     accounting,
@@ -266,4 +269,13 @@ export function revokeRelayLaunchesOfEnvironment(
   return active
     ? active.tokens.revokeEnvironment(environmentId)
     : deleteStoredRelayLaunches(runtime.getOrchestrationDb(), { environmentId })
+}
+
+/** The worker's branch for its relay launches: a git push from it may update only that branch.
+ *  Called once the host reports the worktree's branch (a start receipt, or a move's restoredBranch). */
+export function bindRelayLaunchBranch(grantIds: readonly string[], branch: string): number {
+  const relay = active
+  return relay
+    ? grantIds.reduce((bound, grantId) => bound + relay.tokens.bindBranch(grantId, branch), 0)
+    : 0
 }
