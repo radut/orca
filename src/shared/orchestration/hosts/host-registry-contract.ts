@@ -1,0 +1,65 @@
+/** The coordinator's one record of the hosts it can place work on: the paired servers, plus itself. */
+
+/** This Orca itself, as a placement target: work placed here runs without `--on`. */
+export const COORDINATOR_HOST_ID = 'local'
+
+export const HOST_CLASSES = ['coordinator', 'server', 'laptop', 'ephemeral'] as const
+export type HostClass = (typeof HOST_CLASSES)[number]
+
+/** What a host may receive from this coordinator: owner gets account grants, none gets nothing. */
+export const HOST_TRUST_TIERS = ['owner', 'restricted', 'none'] as const
+export type HostTrustTier = (typeof HOST_TRUST_TIERS)[number]
+
+/** Light work is reviews and small edits; heavy work is builds, tests and long agent runs. */
+export const WORK_WEIGHTS = ['light', 'heavy'] as const
+export type WorkWeight = (typeof WORK_WEIGHTS)[number]
+
+/** The lease states placement reads from liveness; null where no lease is kept for the host. */
+export type HostLeaseState = 'live' | 'suspect' | 'away' | 'left' | 'lost'
+
+/** What the host says about itself (claims for fit, never for trust). */
+export type HostFacts = {
+  os: string | null
+  appVersion: string | null
+  machineName: string | null
+  installationId: string | null
+  /** Agent CLIs found on the host, or null when it could not say. */
+  agents: string[] | null
+  observedAt: string
+}
+
+/** Written only by this coordinator's owner; never from the host. */
+export type HostSettings = {
+  hostClass: HostClass
+  accepts: WorkWeight[]
+  trust: HostTrustTier
+  labels: Record<string, string>
+  /** At most this many workers at once; null for no cap. */
+  maxWorkers: number | null
+}
+
+export type RegisteredHost = HostSettings & {
+  environmentId: string
+  name: string
+  facts: HostFacts | null
+  /** Read live from liveness; null when liveness keeps no lease for it (or for this coordinator). */
+  leaseState: HostLeaseState | null
+  /** Workers this coordinator runs there now, placed or local. */
+  load: number
+  /** Set when the host's reported identity changed since it was registered; its trust was reset. */
+  identityChangedAt: string | null
+}
+
+export type HostListResult = { hosts: RegisteredHost[] }
+
+export function defaultHostSettings(environmentId: string): HostSettings {
+  return environmentId === COORDINATOR_HOST_ID
+    ? { hostClass: 'coordinator', accepts: ['light'], trust: 'owner', labels: {}, maxWorkers: null }
+    : {
+        hostClass: 'server',
+        accepts: ['light', 'heavy'],
+        trust: 'none',
+        labels: {},
+        maxWorkers: null
+      }
+}

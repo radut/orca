@@ -238,12 +238,12 @@ export class RpcDispatcher {
     if (compatibility.handled) {
       return compatibility.result
     }
-    const effectiveParams = compatibility.params ?? params
+    const compatibleParams = compatibility.params ?? params
     // Before this Orca's receipts: the server that owns the worker keeps the receipt, under the caller's scoped key.
     const remote = await this.orchestrationRouting.routeRemoteOwned(
       method,
       request,
-      effectiveParams,
+      compatibleParams,
       context
     )
     if (remote.handled) {
@@ -256,6 +256,8 @@ export class RpcDispatcher {
       )
       return remote.result
     }
+    // A start placed by selector runs here with the host placement chose.
+    const effectiveParams = remote.params ?? compatibleParams
     const result = await this.orchestrationRouting.runWithMutationReceipt(
       request,
       effectiveParams,

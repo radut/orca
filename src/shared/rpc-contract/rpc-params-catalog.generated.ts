@@ -760,6 +760,7 @@ import {
   WorkerDispatchParams,
   WorkerReadParams
 } from './orchestration/orchestration-worker-control-params'
+import { HostListParams, HostSetParams } from './orchestration/orchestration-host-registry-params'
 import {
   OrchestrationWorkerKeepOpenParams,
   OrchestrationWorkerSubjectParams
@@ -2039,6 +2040,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.gateCreate': GateCreateParams,
   'orchestration.gateList': GateListParams,
   'orchestration.gateResolve': GateResolveParams,
+  'orchestration.hostList': HostListParams,
+  'orchestration.hostSet': HostSetParams,
   'orchestration.inbox': InboxParams,
   'orchestration.partyLocation': PartyLocationParams,
   'orchestration.partyOpen': PartyLocationParams,

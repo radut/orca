@@ -1,0 +1,68 @@
+import type { CommandHandler } from '../../dispatch/dispatch'
+import { printResult } from '../../output/command-result-output'
+import {
+  getOptionalNullableNumberFlag,
+  getOptionalStringFlag,
+  getRepeatedStringFlag,
+  getRequiredStringFlag
+} from '../../arguments/flags'
+import { RuntimeClientError } from '../../runtime/connection/types'
+import type {
+  HostListResult,
+  RegisteredHost
+} from '../../../shared/orchestration/hosts/host-registry-contract'
+
+function formatHost(host: RegisteredHost): string {
+  const labels = Object.entries(host.labels).map(([k, v]) => `${k}=${v}`)
+  const facts = host.facts
+  return [
+    `${host.name} (${host.environmentId})`,
+    `  class=${host.hostClass} accepts=${host.accepts.join(',')} trust=${host.trust}${host.maxWorkers === null ? '' : ` max-workers=${host.maxWorkers}`}`,
+    `  lease=${host.leaseState ?? 'none'} workers=${host.load}${labels.length ? ` labels=${labels.join(',')}` : ''}`,
+    facts
+      ? `  os=${facts.os ?? '?'} orca=${facts.appVersion ?? '?'} agents=${facts.agents?.join(',') ?? '?'} seen=${facts.observedAt}`
+      : '  no facts yet (run with --refresh)',
+    ...(host.identityChangedAt
+      ? [`  reports another installation since ${host.identityChangedAt}; trust reset to none`]
+      : [])
+  ].join('\n')
+}
+
+function parseLabels(entries: string[]): Record<string, string> {
+  return Object.fromEntries(
+    entries.map((entry) => {
+      const eq = entry.indexOf('=')
+      if (eq <= 0) {
+        throw new RuntimeClientError('invalid_argument', `--label needs key=value, got "${entry}".`)
+      }
+      return [entry.slice(0, eq), entry.slice(eq + 1)]
+    })
+  )
+}
+
+function listFlag(flags: Map<string, string | boolean>, name: string): string[] | undefined {
+  const value = getOptionalStringFlag(flags, name)
+  return value === undefined ? undefined : value.split(',').map((part) => part.trim())
+}
+
+export const ORCHESTRATION_HOST_HANDLERS: Record<string, CommandHandler> = {
+  'orchestration host-list': async ({ flags, client, json }) => {
+    const result = await client.call<HostListResult>('orchestration.hostList', {
+      refresh: flags.has('refresh') || undefined
+    })
+    printResult(result, json, (r) => r.hosts.map(formatHost).join('\n'))
+  },
+  'orchestration host-set': async ({ flags, client, json }) => {
+    const labels = getRepeatedStringFlag(flags, 'label')
+    const result = await client.call('orchestration.hostSet', {
+      host: getRequiredStringFlag(flags, 'host'),
+      hostClass: getOptionalStringFlag(flags, 'class'),
+      accepts: listFlag(flags, 'accepts'),
+      trust: getOptionalStringFlag(flags, 'trust'),
+      labels: labels.length ? parseLabels(labels) : undefined,
+      unlabel: listFlag(flags, 'unlabel'),
+      maxWorkers: getOptionalNullableNumberFlag(flags, 'max-workers')
+    })
+    printResult(result, json, () => 'Host settings saved.')
+  }
+}
