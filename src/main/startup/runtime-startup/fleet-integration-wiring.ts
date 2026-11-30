@@ -4,6 +4,7 @@ import { installLocalAccountIdentities } from '../../runtime/orchestration/hosts
 import { hostTrustTier } from '../../runtime/orchestration/hosts/host-settings-update'
 import {
   installHostLiveness,
+  installHostPairing,
   installWorkerAccountTrust
 } from '../../runtime/orchestration/worker-accounts/worker-account-trust'
 import { isServerUsable } from '../../runtime/orchestration/federation/lease/runtime-federation-leases'
@@ -11,7 +12,23 @@ import {
   bindRelayLaunchBranchForDispatch,
   revokeRelayTokensOfDispatch
 } from '../../runtime/orchestration/worker-accounts/worker-account-limit-switch'
-import { installRelayHostPreparation } from '../../model-relay/model-relay-runtime'
+import {
+  installRelayHostPreparation,
+  issueRelayJobToken,
+  revokeRelayJobToken
+} from '../../model-relay/model-relay-runtime'
+import {
+  installRelayGitCheckout,
+  installRelayHostDispatches
+} from '../../model-relay/model-relay-host-git'
+import {
+  hostPairedUnder,
+  relayGitCheckoutFor,
+  relayHostDispatches
+} from '../../runtime/orchestration/hosts/relay/relay-git-mapping'
+import { installJobRelayTokens } from '../../runtime/orchestration/hosts/relay/relay-job-env'
+import { applyRelayGitToHostProcess } from '../../runtime/orchestration/hosts/relay/relay-host-tool-config'
+import { readServerLease } from '../../runtime/orchestration/db/federation/federation-lease-store'
 import { installRelayClientMaterial } from '../../model-relay/model-relay-host-forwarder'
 import { relayClientMaterial } from '../../runtime/orchestration/hosts/relay/relay-client-store'
 import {
@@ -50,6 +67,28 @@ export function wireFleetPieces(runtime: OrcaRuntimeService): void {
   })
   // The relay refuses, on every request, a host the lease says left or was lost.
   installHostLiveness((environmentId) => isServerUsable(runtime, environmentId))
-  // Host: its forwarder reads the client material a coordinator set at join.
+  // Relay git: scope only from the coordinator checkout the owner linked, and the host's own work.
+  installRelayGitCheckout((environmentId, hostRepo) =>
+    Promise.resolve(relayGitCheckoutFor(runtime.getOrchestrationDb(), environmentId, hostRepo))
+  )
+  installRelayHostDispatches((environmentId) => relayHostDispatches(runtime, environmentId))
+  // Per-request pairing check: one lease row, not the whole lease list.
+  installHostPairing((environmentId, peerFingerprint) =>
+    hostPairedUnder(
+      (id) => readServerLease(runtime.getOrchestrationDb(), id)?.state,
+      environmentId,
+      peerFingerprint
+    )
+  )
+  // A job without a linked repository still gets a token for package fetches.
+  installJobRelayTokens({
+    issue: (params) => issueRelayJobToken({ ...params, repo: params.repo ?? '' }),
+    revoke: (jobId) => {
+      revokeRelayJobToken(jobId)
+    }
+  })
+  // Host: its forwarder reads the client material a coordinator set at join, and Orca's own git
+  // runner goes through the relay once that is set.
   installRelayClientMaterial(() => relayClientMaterial())
+  void applyRelayGitToHostProcess().catch(() => false)
 }
