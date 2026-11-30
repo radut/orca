@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import {
   isWorkerAccountAgent,
   WORKER_ACCOUNT_SELECTED,
@@ -14,7 +14,7 @@ import { ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY } from '../../../
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
 import type { RemoteRunLinkRow } from '../db/remote-owned/remote-run-links'
 import { callRemoteOwnedServer } from '../federation/remote-owned/remote-owned-calls'
-import { serverSupports } from '../federation/remote-owned/remote-owned-start'
+import { serverSupports } from '../federation/remote-owned/remote-owned-server-capability'
 
 const GRANT_PUT_TIMEOUT_MS = 15_000
 
@@ -29,6 +29,8 @@ export async function grantWorkerAccountOnServer(args: {
   runtime: Pick<OrcaRuntimeService, 'getAccountsSnapshot'>
   params: { account?: string; agent?: string }
   serverName: string
+  /** Stable per start, so a retried start re-puts the same grant instead of leaving another. */
+  grantId: string
   serverTakesGrants: boolean
   send: SendGrant
 }): Promise<WorkerAccountGrantRefValue | undefined> {
@@ -74,7 +76,7 @@ export async function grantWorkerAccountOnServer(args: {
     return undefined
   }
   const ref: WorkerAccountGrantRefValue = {
-    grantId: randomUUID(),
+    grantId: args.grantId,
     agent,
     accountId: pick.accountId
   }
@@ -99,12 +101,14 @@ export async function grantRemoteOwnedWorkerAccount(
   runtime: OrcaRuntimeService,
   server: OrchestrationWorkerServer,
   link: RemoteRunLinkRow,
-  params: { account?: string; agent?: string }
+  params: { account?: string; agent?: string },
+  requestKey: string
 ): Promise<{ account: undefined; accountGrant?: WorkerAccountGrantRefValue }> {
   const accountGrant = await grantWorkerAccountOnServer({
     runtime,
     params,
     serverName: server.name,
+    grantId: grantIdFor(requestKey),
     serverTakesGrants: await serverSupports(
       runtime,
       server,
@@ -119,4 +123,8 @@ export async function grantRemoteOwnedWorkerAccount(
       })
   })
   return accountGrant ? { account: undefined, accountGrant } : { account: undefined }
+}
+
+function grantIdFor(requestKey: string): string {
+  return `grant-${createHash('sha256').update(`grant\n${requestKey}`).digest('hex').slice(0, 32)}`
 }

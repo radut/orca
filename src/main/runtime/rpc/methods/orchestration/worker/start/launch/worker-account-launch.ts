@@ -11,6 +11,9 @@ import { pickWorkerAccount } from '../../../../../../orchestration/worker-accoun
 
 type AccountStart = Pick<WorkerStartInput, 'account' | 'accountGrant' | 'agent' | 'terminal'>
 
+/** Enough of the caller to tell a paired coordinator, and which one, from anyone else. */
+export type WorkerAccountCaller = { kind: string; peerRun?: { peer_fingerprint: string } }
+
 /**
  * The account env for this start's launch, or undefined to keep this host's own selection.
  * A coordinator's grant names the login it put here first; `--account` names one saved here.
@@ -18,7 +21,8 @@ type AccountStart = Pick<WorkerStartInput, 'account' | 'accountGrant' | 'agent' 
 export async function resolveWorkerAccountLaunchEnv(
   runtime: Pick<OrcaRuntimeService, 'getAccountsSnapshot' | 'requireStore'>,
   params: AccountStart,
-  agent: string | undefined
+  agent: string | undefined,
+  caller?: WorkerAccountCaller
 ): Promise<Record<string, string> | undefined> {
   if (!params.account && !params.accountGrant) {
     return undefined
@@ -33,7 +37,15 @@ export async function resolveWorkerAccountLaunchEnv(
     if (params.accountGrant.agent !== agent) {
       throw refusal(`The account this worker was given is for ${params.accountGrant.agent}.`)
     }
-    return workerAccountGrantLaunchEnv(getAppEnvironment().getPath('userData'), params.accountGrant)
+    const peer = caller?.kind === 'peer' ? caller.peerRun?.peer_fingerprint : undefined
+    if (!peer) {
+      throw refusal('Only the paired Orca coordinating a Run hands its workers a login.')
+    }
+    return workerAccountGrantLaunchEnv(
+      getAppEnvironment().getPath('userData'),
+      params.accountGrant,
+      peer
+    )
   }
   const snapshot = await runtime.getAccountsSnapshot()
   const pick = pickWorkerAccount(
@@ -67,9 +79,17 @@ export function workerModeForAccount(
 
 /** A login grant comes only from the paired Orca coordinating the Run. */
 export function refuseAccountGrantFromNonPeer(
-  params: Pick<WorkerStartInput, 'accountGrant'>,
+  params: Pick<WorkerStartInput, 'account' | 'accountGrant'>,
   caller: { kind: string } | undefined
 ): void {
+  // A paired coordinator names the login it put here, never one of this host's own accounts.
+  if (params.account !== undefined && caller?.kind === 'peer') {
+    throw new OrchestrationError(
+      'invalid_argument',
+      "A paired Orca's worker runs on the login it hands over, not on this computer's accounts. No effects were applied.",
+      { effectsApplied: false }
+    )
+  }
   if (params.accountGrant !== undefined && caller?.kind !== 'peer') {
     throw new OrchestrationError(
       'invalid_argument',

@@ -1,4 +1,4 @@
-import { resolveWorkerAccountLaunchEnv } from './worker-account-launch'
+import { resolveWorkerAccountLaunchEnv, type WorkerAccountCaller } from './worker-account-launch'
 import {
   prepareFederationConfiguredWorkerStart,
   resolveWorkerConfiguredAgentParams
@@ -35,6 +35,8 @@ export async function resolveLocalWorkerStartLaunch(args: {
   existingWorktree: string
   targetLabel: WorkerStartSelectorLabel
   runtime: OrcaRuntimeService
+  /** Who asked: a paired coordinator's grant launches only for that coordinator. */
+  caller?: WorkerAccountCaller
   resolveTarget: () => Promise<{ repo?: string; worktree?: string }>
 }) {
   const { createsWorktree, existingWorktree, targetLabel, runtime, resolveTarget } = args
@@ -70,7 +72,12 @@ export async function resolveLocalWorkerStartLaunch(args: {
   })
   const warning = probeDropWarning ?? prepared.launch.warning
   // Before the Dispatch exists, so a refused account leaves no effects.
-  const accountEnv = await resolveWorkerAccountLaunchEnv(runtime, args.params, prepared.agent)
+  const accountEnv = await resolveWorkerAccountLaunchEnv(
+    runtime,
+    args.params,
+    prepared.agent,
+    args.caller
+  )
   const launch = accountEnv ? { ...prepared.launch, accountEnv } : prepared.launch
   return { ...prepared, launch, ...(warning ? { warning } : {}) }
 }

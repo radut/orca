@@ -20,7 +20,11 @@ export const ORCHESTRATION_PEER_ACCOUNT_GRANT_METHODS = [
         )
       }
       // The answer names the grant only; the login never comes back.
-      return putWorkerAccountGrant(getAppEnvironment().getPath('userData'), params)
+      return putWorkerAccountGrant(
+        getAppEnvironment().getPath('userData'),
+        params,
+        orchestrationCaller.peerRun.peer_fingerprint
+      )
     }
   })
 ]

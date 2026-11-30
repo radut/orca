@@ -5,6 +5,9 @@
  */
 export const CLAUDE_LAUNCH_ACCOUNT_PIN_ENV = 'ORCA_LAUNCH_CLAUDE_CONFIG_DIR'
 export const CODEX_LAUNCH_ACCOUNT_PIN_ENV = 'ORCA_LAUNCH_CODEX_HOME'
+/** The grant a paired coordinator put here for this launch: an id only. The spawn reads the
+ *  login itself from the grant at the last step, so no captured launch env ever holds it. */
+export const LAUNCH_ACCOUNT_GRANT_ENV = 'ORCA_LAUNCH_ACCOUNT_GRANT'
 
 type LaunchEnv = Readonly<Record<string, string | undefined>> | undefined
 

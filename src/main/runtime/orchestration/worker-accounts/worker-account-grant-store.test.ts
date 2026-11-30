@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
 import { putWorkerAccountGrant, workerAccountGrantLaunchEnv } from './worker-account-grant-store'
 
+const PEER = 'peer-a'
+
 const roots: string[] = []
 afterEach(() => {
   for (const root of roots.splice(0)) {
@@ -20,20 +22,34 @@ function userData(): string {
 it('launches only the account a grant names, from private files outside the worktree', async () => {
   const data = userData()
   const token = 'test-setup-token-0123456789abcdef'
-  await putWorkerAccountGrant(data, {
-    grantId: 'grant-0001',
-    agent: 'claude',
-    accountId: 'acct-a',
-    credential: { kind: 'claude-setup-token', token }
-  })
-  const env = await workerAccountGrantLaunchEnv(data, {
-    grantId: 'grant-0001',
-    agent: 'claude',
-    accountId: 'acct-a'
-  })
+  await putWorkerAccountGrant(
+    data,
+    {
+      grantId: 'grant-0001',
+      agent: 'claude',
+      accountId: 'acct-a',
+      credential: { kind: 'claude-setup-token', token }
+    },
+    PEER
+  )
+  const env = await workerAccountGrantLaunchEnv(
+    data,
+    {
+      grantId: 'grant-0001',
+      agent: 'claude',
+      accountId: 'acct-a'
+    },
+    PEER
+  )
   expect(env).toEqual({
-    ORCA_LAUNCH_CLAUDE_CONFIG_DIR: join(data, 'worker-account-grants', 'claude-home'),
-    CLAUDE_CODE_OAUTH_TOKEN: token
+    ORCA_LAUNCH_CLAUDE_CONFIG_DIR: join(
+      data,
+      'worker-account-grants',
+      'peers',
+      PEER,
+      'claude-home'
+    ),
+    ORCA_LAUNCH_ACCOUNT_GRANT: 'grant-0001'
   })
   if (process.platform !== 'win32') {
     const file = join(data, 'worker-account-grants', 'grants', 'grant-0001.json')
@@ -41,33 +57,69 @@ it('launches only the account a grant names, from private files outside the work
   }
   // A start naming another account, or another agent, never runs on this login.
   await expect(
-    workerAccountGrantLaunchEnv(data, {
-      grantId: 'grant-0001',
-      agent: 'claude',
-      accountId: 'acct-b'
-    })
+    workerAccountGrantLaunchEnv(
+      data,
+      {
+        grantId: 'grant-0001',
+        agent: 'claude',
+        accountId: 'acct-b'
+      },
+      PEER
+    )
   ).rejects.toThrow(/not on this computer/)
   await expect(
-    workerAccountGrantLaunchEnv(data, {
-      grantId: 'grant-0001',
-      agent: 'codex',
-      accountId: 'acct-a'
-    })
+    workerAccountGrantLaunchEnv(
+      data,
+      {
+        grantId: 'grant-0001',
+        agent: 'codex',
+        accountId: 'acct-a'
+      },
+      PEER
+    )
   ).rejects.toThrow(/not on this computer/)
+  // Another paired coordinator can neither launch on this grant nor put one over it.
+  await expect(
+    workerAccountGrantLaunchEnv(
+      data,
+      { grantId: 'grant-0001', agent: 'claude', accountId: 'acct-a' },
+      'peer-b'
+    )
+  ).rejects.toThrow(/not on this computer/)
+  await expect(
+    putWorkerAccountGrant(
+      data,
+      {
+        grantId: 'grant-0001',
+        agent: 'claude',
+        accountId: 'acct-a',
+        credential: { kind: 'claude-setup-token', token: 'test-setup-token-other-peer-000' }
+      },
+      'peer-b'
+    )
+  ).rejects.toThrow(/already exists/)
   // A login of the wrong kind is refused before anything is written.
   await expect(
-    putWorkerAccountGrant(data, {
-      grantId: 'grant-0002',
-      agent: 'codex',
-      accountId: 'acct-a',
-      credential: { kind: 'claude-setup-token', token }
-    })
+    putWorkerAccountGrant(
+      data,
+      {
+        grantId: 'grant-0002',
+        agent: 'codex',
+        accountId: 'acct-a',
+        credential: { kind: 'claude-setup-token', token }
+      },
+      PEER
+    )
   ).rejects.toThrow(/cannot run codex/)
   await expect(
-    workerAccountGrantLaunchEnv(data, {
-      grantId: 'grant-0002',
-      agent: 'codex',
-      accountId: 'acct-a'
-    })
+    workerAccountGrantLaunchEnv(
+      data,
+      {
+        grantId: 'grant-0002',
+        agent: 'codex',
+        accountId: 'acct-a'
+      },
+      PEER
+    )
   ).rejects.toThrow(/not on this computer/)
 })
