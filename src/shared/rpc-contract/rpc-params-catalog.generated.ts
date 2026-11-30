@@ -739,6 +739,17 @@ import {
 } from './orchestration/orchestration-federation-relay-params'
 import { FederationAttachStartParams } from './orchestration/orchestration-federation-start-params'
 import {
+  FleetEventsParams,
+  FleetHostAwayParams,
+  FleetHostDrainParams,
+  FleetHostUndrainParams,
+  FleetPoolSuspendIdleParams,
+  FleetRefreshParams,
+  FleetSnapshotParams,
+  FleetSubscribeParams,
+  FleetWorkerMoveParams
+} from './orchestration/orchestration-fleet-dashboard-params'
+import {
   GateCreateParams,
   GateListParams,
   GateResolveParams,
@@ -2092,6 +2103,15 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.federationRetain': FederationDispatchParams,
   'orchestration.federationShow': FederationDispatchParams,
   'orchestration.federationStop': FederationDispatchParams,
+  'orchestration.fleetEvents': FleetEventsParams,
+  'orchestration.fleetHostAway': FleetHostAwayParams,
+  'orchestration.fleetHostDrain': FleetHostDrainParams,
+  'orchestration.fleetHostUndrain': FleetHostUndrainParams,
+  'orchestration.fleetPoolSuspendIdle': FleetPoolSuspendIdleParams,
+  'orchestration.fleetRefresh': FleetRefreshParams,
+  'orchestration.fleetSnapshot': FleetSnapshotParams,
+  'orchestration.fleetSubscribe': FleetSubscribeParams,
+  'orchestration.fleetWorkerMove': FleetWorkerMoveParams,
   'orchestration.gateCreate': GateCreateParams,
   'orchestration.gateList': GateListParams,
   'orchestration.gateResolve': GateResolveParams,

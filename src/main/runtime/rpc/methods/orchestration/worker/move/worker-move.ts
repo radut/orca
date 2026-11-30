@@ -188,6 +188,8 @@ async function runMove(
       from: params.dispatch,
       to: moved,
       target: target?.name ?? MOVE_TO_HERE,
+      fromEnvironmentId: source.environmentId,
+      toEnvironmentId: target?.environmentId ?? null,
       kind,
       generation: move.generation,
       turn: relayed.turn

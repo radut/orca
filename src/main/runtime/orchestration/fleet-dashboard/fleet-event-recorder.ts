@@ -1,0 +1,122 @@
+import type { OrchestrationDb } from '../db/orchestration-db'
+import { readServerLease } from '../db/federation/federation-lease-store'
+import { onPoolMemberChange, type PoolMemberChange } from '../db/hosts/host-pool-member-observers'
+import { onPlacementWait, ROOM_WAIT, type PlacementWaitNote } from '../hosts/host-placement-wait'
+import {
+  onWorkerMoved,
+  type MovedWorker
+} from '../../rpc/methods/orchestration/worker/move/worker-superseded-hooks'
+import type {
+  FederationLeaseEvent,
+  FederationServerLease
+} from '../../../../shared/orchestration/federation/federation-lease-contract'
+import type { FleetEventInput } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import { recordFleetEvent } from './fleet-event-bus'
+
+type RecorderRuntime = {
+  getOrchestrationDb(): OrchestrationDb
+  getFederationLeases(): {
+    subscribe(listener: (event: FederationLeaseEvent) => void): () => void
+  }
+}
+
+const NO_IDS = { environmentId: null, name: null, pool: null, dispatchId: null }
+
+/** Host lease transitions as fleet events; dispatch-level lease events are left to the workers list. */
+export function leaseEventToFleet(event: FederationLeaseEvent): FleetEventInput | null {
+  const host = (lease: FederationServerLease) => ({
+    ...NO_IDS,
+    environmentId: lease.environmentId,
+    name: lease.environmentName ?? lease.environmentId
+  })
+  switch (event.kind) {
+    case 'server_suspect':
+      return { ...host(event.lease), kind: 'host_suspect' }
+    case 'server_recovered':
+      return { ...host(event.lease), kind: 'host_live' }
+    case 'server_away':
+      return { ...host(event.lease), kind: 'host_away', reason: event.lease.awayReason }
+    case 'server_woke':
+      return { ...host(event.lease), kind: 'host_woke' }
+    case 'server_restarted':
+      return { ...host(event.lease), kind: 'host_restarted' }
+    case 'server_lost':
+      return { ...host(event.lease), kind: 'host_lost', reason: event.lease.lostReason }
+    case 'server_left':
+      return { ...host(event.lease), kind: 'host_left' }
+    default:
+      return null
+  }
+}
+
+function hostName(db: OrchestrationDb, environmentId: string | null): string | null {
+  if (environmentId === null) {
+    return null
+  }
+  return readServerLease(db, environmentId)?.environmentName ?? environmentId
+}
+
+export function moveToFleet(db: OrchestrationDb, move: MovedWorker): FleetEventInput {
+  return {
+    ...NO_IDS,
+    kind: move.kind === 'resuming' ? 'worker_resumed' : 'worker_moved',
+    environmentId: move.toEnvironmentId,
+    name: move.toName,
+    dispatchId: move.toDispatchId,
+    fromName: hostName(db, move.fromEnvironmentId),
+    toName: move.toName,
+    turn: move.turn
+  }
+}
+
+export function poolChangeToFleet(change: PoolMemberChange): FleetEventInput | null {
+  const base = {
+    ...NO_IDS,
+    environmentId: change.environmentId,
+    name: change.instanceId,
+    pool: change.pool,
+    reason: change.sizeClass ?? null
+  }
+  if (change.to === 'removed') {
+    return { ...base, kind: 'pool_member_removed' }
+  }
+  if (change.to === 'suspended' && change.from?.includes('suspending')) {
+    return { ...base, kind: 'pool_member_suspended' }
+  }
+  if (change.to === 'failed') {
+    return { ...base, kind: 'pool_member_failed' }
+  }
+  if (change.to === 'ready' && change.from?.includes('creating')) {
+    return { ...base, kind: 'pool_member_created' }
+  }
+  if (change.to === 'ready' && change.from?.includes('resuming')) {
+    return { ...base, kind: 'pool_member_resumed' }
+  }
+  return null
+}
+
+export function waitToFleet(note: PlacementWaitNote): FleetEventInput {
+  return {
+    ...NO_IDS,
+    kind: note.kind === 'queued' ? 'start_queued' : 'start_blocked',
+    pool: note.pool === null || note.pool === ROOM_WAIT ? null : note.pool,
+    reason: note.reason
+  }
+}
+
+/** Connects the fleet log to the hooks liveness, moves, pools and placement already expose. */
+export function installFleetEventRecorder(runtime: RecorderRuntime): () => void {
+  const db = () => runtime.getOrchestrationDb()
+  const record = (input: FleetEventInput | null) => {
+    if (input) {
+      recordFleetEvent(db(), input)
+    }
+  }
+  const stops = [
+    runtime.getFederationLeases().subscribe((event) => record(leaseEventToFleet(event))),
+    onWorkerMoved((moveDb, move) => recordFleetEvent(moveDb, moveToFleet(moveDb, move))),
+    onPoolMemberChange((change) => record(poolChangeToFleet(change))),
+    onPlacementWait((note) => record(waitToFleet(note)))
+  ]
+  return () => stops.forEach((stop) => stop())
+}

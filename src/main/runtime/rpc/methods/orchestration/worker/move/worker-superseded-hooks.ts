@@ -55,3 +55,40 @@ export function noteWorkerPlacedByMove(db: OrchestrationDb, worker: PlacedWorker
     }
   }
 }
+
+/** A finished move or resume: the hosts on either side (null: this coordinator) and the turn. */
+export type MovedWorker = {
+  taskId: string
+  fromDispatchId: string
+  toDispatchId: string
+  fromEnvironmentId: string | null
+  toEnvironmentId: string | null
+  toName: string | null
+  kind: 'moving' | 'resuming'
+  turn: number
+}
+
+type MovedHook = (db: OrchestrationDb, worker: MovedWorker) => void
+
+const movedHooks: MovedHook[] = []
+
+/** The fleet log learns each move once it finished. */
+export function onWorkerMoved(hook: MovedHook): () => void {
+  movedHooks.push(hook)
+  return () => {
+    const at = movedHooks.indexOf(hook)
+    if (at !== -1) {
+      movedHooks.splice(at, 1)
+    }
+  }
+}
+
+export function noteWorkerMoved(db: OrchestrationDb, worker: MovedWorker): void {
+  for (const hook of movedHooks) {
+    try {
+      hook(db, worker)
+    } catch (error) {
+      console.warn('[orchestration] a worker-moved hook failed', worker.taskId, error)
+    }
+  }
+}

@@ -6,6 +6,7 @@ import { prefixRpcMethodGroup, type LazyRpcMethodGroup } from '../lazy-rpc-metho
 import { LAZY_BROWSER_RPC_METHOD_GROUPS } from './lazy-browser-rpc-method-groups'
 import { LAZY_HOST_RPC_METHOD_GROUPS } from './lazy-host-rpc-method-groups'
 import { LAZY_INTEGRATION_RPC_METHOD_GROUPS } from './lazy-integration-rpc-method-groups'
+import { ORCHESTRATION_STREAMING_METHOD_NAMES } from './orchestration/orchestration-streaming-method-names'
 
 export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ...LAZY_INTEGRATION_RPC_METHOD_GROUPS,
@@ -104,13 +105,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   prefixRpcMethodGroup(
     ['orchestration.'],
     async () => (await import('./orchestration/orchestration')).ORCHESTRATION_METHODS,
-    {
-      streamingNames: [
-        'orchestration.crewSubscribe',
-        'orchestration.workerApprovalsSubscribe',
-        'orchestration.workerDockSubscribe'
-      ]
-    }
+    { streamingNames: ORCHESTRATION_STREAMING_METHOD_NAMES }
   ),
   ...LAZY_BROWSER_RPC_METHOD_GROUPS,
   prefixRpcMethodGroup(

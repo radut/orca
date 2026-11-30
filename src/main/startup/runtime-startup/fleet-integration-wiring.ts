@@ -31,6 +31,8 @@ import { applyRelayGitToHostProcess } from '../../runtime/orchestration/hosts/re
 import { readServerLease } from '../../runtime/orchestration/db/federation/federation-lease-store'
 import { installRelayClientMaterial } from '../../model-relay/model-relay-host-forwarder'
 import { relayClientMaterial } from '../../runtime/orchestration/hosts/relay/relay-client-store'
+import { drainingHostIds } from '../../runtime/orchestration/db/hosts/host-drain-store'
+import { installFleetEventRecorder } from '../../runtime/orchestration/fleet-dashboard/fleet-event-recorder'
 import {
   onWorkerPlacedByMove,
   onWorkerSuperseded
@@ -80,6 +82,9 @@ export function wireFleetPieces(runtime: OrcaRuntimeService): void {
       peerFingerprint
     )
   )
+  // The Fleet dashboard's log listens to liveness, moves, pools and placement; drains carry on.
+  installFleetEventRecorder(runtime)
+  resumeDrainsAfterRestart(runtime)
   installJobRelayTokens({
     issue: (params) => issueRelayJobToken(params),
     revoke: (jobId) => {
@@ -90,4 +95,18 @@ export function wireFleetPieces(runtime: OrcaRuntimeService): void {
   // runner goes through the relay once that is set.
   installRelayClientMaterial(() => relayClientMaterial())
   void applyRelayGitToHostProcess().catch(() => false)
+}
+
+/** Loads the move path only when a drain was left running. */
+function resumeDrainsAfterRestart(runtime: OrcaRuntimeService): void {
+  try {
+    if (drainingHostIds(runtime.getOrchestrationDb()).size === 0) {
+      return
+    }
+  } catch {
+    return
+  }
+  void import('../../runtime/orchestration/fleet-dashboard/fleet-host-drain')
+    .then(({ resumeHostDrains }) => resumeHostDrains(runtime))
+    .catch((error: unknown) => console.warn('[fleet] could not resume host drains', error))
 }

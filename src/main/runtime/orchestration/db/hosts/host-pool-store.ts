@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { OrchestrationDb } from '../orchestration-db'
+import { notePoolMemberChange } from './host-pool-member-observers'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import {
   POOL_MEMBER_STATES,
@@ -202,7 +203,28 @@ export function moveMember(
       instanceId,
       ...from
     )
-  return Number(result.changes) > 0
+  const moved = Number(result.changes) > 0
+  if (moved) {
+    noteMemberChange(getPoolMember(db, instanceId), from, to)
+  }
+  return moved
+}
+
+function noteMemberChange(
+  member: StoredPoolMember | null,
+  from: readonly PoolMemberState[] | null,
+  to: PoolMemberState | 'removed'
+): void {
+  if (member) {
+    notePoolMemberChange({
+      pool: member.pool,
+      instanceId: member.instanceId,
+      from,
+      to,
+      environmentId: member.environmentId,
+      sizeClass: member.sizeClass ?? null
+    })
+  }
 }
 
 /** Starts (or clears, with null) the member's idle clock. */
@@ -219,6 +241,11 @@ export function setMemberIdleSince(
 }
 
 export function deletePoolMember(db: OrchestrationDb, instanceId: string): void {
+  const member = getPoolMember(db, instanceId)
   db.db.prepare('DELETE FROM host_pool_members WHERE instance_id = ?').run(instanceId)
   db.db.prepare('DELETE FROM host_pool_member_sizes WHERE instance_id = ?').run(instanceId)
+  // A place freed before anything was made is no member to report.
+  if (member?.environmentId) {
+    noteMemberChange(member, [member.state], 'removed')
+  }
 }

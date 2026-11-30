@@ -14,6 +14,7 @@ import { hostFactsAreFresh, probeHostFacts, type HostFactsRuntime } from './host
 import { readHostLogins } from './host-logins'
 import { rememberPairing } from './relay/relay-git-mapping'
 import { readHostResources } from '../../hosts/host-resources'
+import { drainingHostIds } from '../db/hosts/host-drain-store'
 
 export type HostRegistryRuntime = HostFactsRuntime & {
   getOrchestrationDb(): OrchestrationDb
@@ -139,6 +140,7 @@ export async function listRegisteredHosts(
   )
   const ownFacts = await coordinatorFacts(runtime)
   const loads = countHostLoads(db, [COORDINATOR_HOST_ID, ...servers.map((s) => s.environmentId)])
+  const draining = drainingHostIds(db)
   const entries = [
     { environmentId: COORDINATOR_HOST_ID, name: COORDINATOR_HOST_ID, peerFingerprint: null },
     ...servers
@@ -159,7 +161,8 @@ export async function listRegisteredHosts(
       load: loads.get(environmentId) ?? 0,
       identityChangedAt: stored?.identityChangedAt ?? null,
       probeError: asked.get(environmentId)?.probeError ?? null,
-      logins: asked.get(environmentId)?.logins ?? null
+      logins: asked.get(environmentId)?.logins ?? null,
+      ...(draining.has(environmentId) ? { draining: true } : {})
     }
   })
 }

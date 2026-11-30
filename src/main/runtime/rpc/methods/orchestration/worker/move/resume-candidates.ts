@@ -72,3 +72,19 @@ export function stillLost(runtime: LeaseHost, dispatchId: string): boolean {
   const lease = federationLeases(runtime)?.getDispatchLease(dispatchId)
   return lease?.state === 'lost' && lease.resolution === null
 }
+
+/** Who a move nobody typed starts as: the Run's bound coordinator, else whoever made the Task,
+ *  since a start from anyone else is refused for its Run. */
+export function moveCallerForTask(
+  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
+  taskId: string,
+  fallback: string
+): string {
+  const db = runtime.getOrchestrationDb()
+  const task = db.getTask(taskId)
+  return (
+    (task ? db.getRun(task.run_id)?.coordinator_handle : null) ??
+    task?.created_by_terminal_handle ??
+    fallback
+  )
+}

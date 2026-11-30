@@ -83,6 +83,9 @@ function refusal(
   if (host.leaseState !== null && host.leaseState !== 'live') {
     return { why: `is ${host.leaseState}`, room: false }
   }
+  if (host.draining) {
+    return { why: 'is draining', room: false }
+  }
   if (host.probeError !== null) {
     return { why: `did not answer (${host.probeError})`, room: false }
   }

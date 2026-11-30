@@ -1,7 +1,48 @@
+import { OrchestrationError } from '../orchestration-error'
+
 // Starts waiting for room in a full pool or on hosts with no room. In process only: a start is never replayed for its
 // caller; a coordinator restart ends the wait and the caller's retry places it again.
 
 const wakers = new Set<() => void>()
+
+/** A start began waiting for room (queued) or was refused for good (blocked); `pool` is ROOM_WAIT
+ *  for hosts without room, and null when the refusal was not about room. */
+export type PlacementWaitNote = {
+  kind: 'queued' | 'blocked'
+  pool: string | null
+  reason: string
+}
+const waitObservers = new Set<(note: PlacementWaitNote) => void>()
+
+export function onPlacementWait(observer: (note: PlacementWaitNote) => void): () => void {
+  waitObservers.add(observer)
+  return () => waitObservers.delete(observer)
+}
+
+function notePlacementWait(note: PlacementWaitNote): void {
+  for (const observer of waitObservers) {
+    try {
+      observer(note)
+    } catch (error) {
+      console.warn('[orchestration] a placement wait observer failed', error)
+    }
+  }
+}
+
+function isPlacementRefusal(error: unknown): error is OrchestrationError {
+  return error instanceof OrchestrationError && error.code === 'placement_refused'
+}
+
+async function noteRefusal<T>(attempt: () => Promise<T>): Promise<T> {
+  try {
+    return await attempt()
+  } catch (error) {
+    if (isPlacementRefusal(error)) {
+      notePlacementWait({ kind: 'blocked', pool: waitablePool(error), reason: error.message })
+    }
+    throw error
+  }
+}
 const waiting = new Map<string, { pool: string; since: string }>()
 
 // Even with no signal, a waiting start looks again this often.
@@ -63,7 +104,7 @@ export function placeWithWait<T>(
   attempt: () => Promise<T>
 ): Promise<T> {
   if (waitMs <= 0) {
-    return attempt()
+    return noteRefusal(attempt)
   }
   const shared = key ? sharedWaits.get(key) : undefined
   if (shared) {
@@ -80,10 +121,16 @@ export function placeWithWait<T>(
         } catch (error) {
           const pool = waitablePool(error)
           if (pool === null || Date.now() >= deadline) {
+            if (isPlacementRefusal(error)) {
+              notePlacementWait({ kind: 'blocked', pool, reason: error.message })
+            }
             throw error
           }
           if (!waiting.has(id)) {
             waiting.set(id, { pool, since: new Date().toISOString() })
+            if (isPlacementRefusal(error)) {
+              notePlacementWait({ kind: 'queued', pool, reason: error.message })
+            }
           }
           await roomOrTimeout(deadline - Date.now())
         }

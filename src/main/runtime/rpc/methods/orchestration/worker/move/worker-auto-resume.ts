@@ -4,7 +4,12 @@ import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/r
 import { getTaskMoveGeneration } from '../../../../../orchestration/db/session-archive/session-archive-records'
 import { callRemoteOwnedServer } from '../../../../../orchestration/federation/remote-owned/remote-owned-calls'
 import { noteWorkerSuperseded } from './worker-superseded-hooks'
-import { resumeCandidates, serverLeaseStates, stillLost } from './resume-candidates'
+import {
+  moveCallerForTask,
+  resumeCandidates,
+  serverLeaseStates,
+  stillLost
+} from './resume-candidates'
 import {
   federationLeases,
   readDispatchLeaseEvent,
@@ -168,7 +173,6 @@ export class WorkerAutoResume {
       this.tries.delete(event.dispatchId)
       return
     }
-    const task = runtime.getOrchestrationDb().getTask(event.taskId)
     const candidates = (await this.deps.candidates(event)).filter(
       (server) => server !== event.environmentId
     )
@@ -180,13 +184,7 @@ export class WorkerAutoResume {
           {
             dispatch: event.dispatchId,
             to: target,
-            // As the Run's bound coordinator: a start from anyone else is refused for its Run.
-            from:
-              (task
-                ? runtime.getOrchestrationDb().getRun(task.run_id)?.coordinator_handle
-                : null) ??
-              task?.created_by_terminal_handle ??
-              AUTO_RESUME_CALLER
+            from: moveCallerForTask(runtime, event.taskId, AUTO_RESUME_CALLER)
           },
           { runtime },
           'resuming'

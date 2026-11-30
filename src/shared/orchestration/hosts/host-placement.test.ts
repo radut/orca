@@ -65,6 +65,15 @@ describe('placeOnHosts', () => {
     expect(live.ok && live.ordered.map((h) => h.name)).toEqual(['e'])
   })
 
+  it('sends nothing to a host the owner is draining', () => {
+    const verdict = placeOnHosts([host('a', 'live', { draining: true })], {
+      selector: { kind: 'any' },
+      weight: 'light'
+    })
+    expect(verdict).toMatchObject({ ok: false })
+    expect(!verdict.ok && verdict.reason).toContain('a is draining')
+  })
+
   it('never puts heavy work on the coordinator, and prefers other hosts for light work', () => {
     const coordinator = host('local', null)
     expect(placeOnHosts([coordinator], { selector: { kind: 'any' }, weight: 'heavy' }).ok).toBe(

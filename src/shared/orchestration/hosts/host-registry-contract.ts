@@ -59,6 +59,8 @@ export type RegisteredHost = HostSettings & {
   room?: HostRoom
   /** Why the host did not answer the facts probe of this listing; absent when it was not asked. */
   probeError?: string | null
+  /** The owner is draining it: no new work is placed there until it is undrained. */
+  draining?: boolean
 }
 
 export type HostListResult = { hosts: RegisteredHost[] }
