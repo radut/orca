@@ -42,7 +42,8 @@ export async function probeLeasedServer(
     const response = await transport.call(
       environmentId,
       'status.get',
-      undefined,
+      // The light answer: runtime id and host incarnation, not the ~12 KB full status, every 10 s.
+      { probe: true },
       probeTimeoutMs,
       undefined,
       server.pairingRevision,

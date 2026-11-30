@@ -1,4 +1,5 @@
 import { defineMethod } from '../../core'
+import { readHostIncarnation } from '../../../hosts/host-incarnation'
 import { getRemoteServerUpdaterSnapshot } from '../../../hosts/management/remote-server-updater'
 import { getPublishedHostDescriptor } from '../../../hosts/platform-probe/host-descriptor'
 import { StatusGetParams } from '../../../../../shared/rpc-contract/host-management/status-params'
@@ -13,7 +14,12 @@ export const STATUS_METHODS = [
     handler: async (params, { runtime, pairedDeviceId }) => {
       // Why: a liveness probe needs only an answer; the full status is ~12 KB on every idle probe.
       if (params.probe === true) {
-        return { runtimeId: runtime.getRuntimeId(), graphStatus: runtime.getGraphStatus() }
+        const hostIncarnation = readHostIncarnation()
+        return {
+          runtimeId: runtime.getRuntimeId(),
+          graphStatus: runtime.getGraphStatus(),
+          ...(hostIncarnation ? { hostIncarnation } : {})
+        }
       }
       // Bound friendly-name waiting below the CLI status timeout; slow lookup falls back to hostname, never host-down.
       // Hardware shares that bound; a slow first probe omits hostMachine until a later read.
