@@ -9,9 +9,13 @@ import {
   workerAccountCandidates
 } from '../runtime/orchestration/worker-accounts/worker-account-candidates'
 import { pickWorkerAccount } from '../runtime/orchestration/worker-accounts/worker-account-pick'
-import { hostMayRelayNow } from '../runtime/orchestration/worker-accounts/worker-account-trust'
+import {
+  hostIsPresent,
+  hostMayRelayNow
+} from '../runtime/orchestration/worker-accounts/worker-account-trust'
 import { WORKER_ACCOUNT_SPREAD } from '../../shared/orchestration/worker-accounts/worker-account-grant'
 import { ModelRelayAccounting } from './model-relay-accounting'
+import { hostGitReadScope, relayReadScopeFor } from './model-relay-host-git'
 import { loadModelRelayUsage, saveModelRelayUsage } from './model-relay-usage-store'
 import { deleteStoredRelayLaunches, modelRelayLaunchStore } from './model-relay-launch-store'
 import type { ModelRelayAccountHome } from './model-relay-credentials'
@@ -163,7 +167,7 @@ async function nextRelayAccount(
   launch: ModelRelayLaunch,
   resetsAt: number | null
 ): Promise<string | undefined> {
-  if (launch.accountId === null) {
+  if (launch.accountId === null || launch.agent === 'job') {
     return undefined
   }
   noteAccountExhausted(launch.accountId, resetsAt)
@@ -235,10 +239,14 @@ export async function startModelRelayFromEnvironment(
     accountHome: (agent, accountId) => modelRelayAccountHome(runtime, agent, accountId),
     onUsageLimit: (launch, resetsAt) => nextRelayAccount(runtime, launch, resetsAt),
     // Checked on every request: a host whose trust dropped, or that left or was lost, stops at once.
+    // A job token uses no account, so a host without account trust may still fetch its job's code.
     launchAllowed: (launch) =>
       launch.environmentId === null ||
-      launch.peerFingerprint === null ||
-      hostMayRelayNow(launch.environmentId, launch.peerFingerprint),
+      (launch.agent === 'job'
+        ? hostIsPresent(launch.environmentId)
+        : launch.peerFingerprint === null ||
+          hostMayRelayNow(launch.environmentId, launch.peerFingerprint)),
+    hostGitReadScope,
     onLoginWaiting: loginWaitingWarning(),
     log: (line) => console.info('[model-relay]', line)
   }
@@ -280,19 +288,46 @@ export function bindRelayLaunchBranch(grantIds: readonly string[], branch: strin
     : 0
 }
 
-/** The coordinator's own checkout of the project a host's repository belongs to; null leaves the
- *  launch without git. Installed by the host registry (host repo -> project -> local checkout). */
-type RelayGitCheckout = (environmentId: string, repoSelector: string) => Promise<string | null>
-
-let gitCheckoutFor: RelayGitCheckout = async () => null
-
-export function installRelayGitCheckout(lookup: RelayGitCheckout | null): void {
-  gitCheckoutFor = lookup ?? (async () => null)
+/**
+ * A relay token for one command job on a host (job-start): fetches of the job's project and package
+ * downloads only, no model, no account, no push. The host gets it with the job and loses it when the
+ * job ends (revokeRelayJobToken). Null when the relay is off or the project has no repositories here.
+ */
+export async function issueRelayJobToken(params: {
+  environmentId: string
+  peerFingerprint: string
+  jobId: string
+  repo: string
+}): Promise<{ token: string; relayUrl: string } | { refused: string }> {
+  const relay = active
+  if (!relay) {
+    return { refused: 'The relay is not running.' }
+  }
+  const git = await relayReadScopeFor(params.environmentId, params.repo)
+  if (!git) {
+    return { refused: 'The coordinator has no checkout of this project.' }
+  }
+  const address = await relayHostAddress(params.environmentId, params.peerFingerprint)
+  if ('refused' in address) {
+    return address
+  }
+  const token = relay.tokens.issue({
+    agent: 'job',
+    accountId: null,
+    environmentId: params.environmentId,
+    dispatchId: null,
+    grantId: relayJobGrantId(params.jobId),
+    peerFingerprint: params.peerFingerprint,
+    mayUseAccounts: [],
+    git
+  })
+  return { token, relayUrl: address.relayUrl }
 }
 
-export function relayGitCheckoutFor(
-  environmentId: string,
-  repoSelector: string
-): Promise<string | null> {
-  return gitCheckoutFor(environmentId, repoSelector)
+function relayJobGrantId(jobId: string): string {
+  return `job:${jobId}`
+}
+
+export function revokeRelayJobToken(jobId: string): number {
+  return active?.tokens.revokeGrant(relayJobGrantId(jobId)) ?? 0
 }

@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS model_relay_launches (
 
 const StoredLaunch = lazyZodSchema(() =>
   z.object({
-    agent: z.enum(['claude', 'codex']),
+    agent: z.enum(['claude', 'codex', 'job']),
     accountId: z.string().nullable(),
     environmentId: z.string().nullable(),
     dispatchId: z.string().nullable(),

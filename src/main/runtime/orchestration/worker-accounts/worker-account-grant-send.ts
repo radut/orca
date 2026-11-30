@@ -13,11 +13,8 @@ import { workerAccountCandidates } from './worker-account-candidates'
 import { pickWorkerAccount } from './worker-account-pick'
 import { recordWorkerAccountHandout } from './worker-account-handouts'
 import { hostMayUseCoordinatorAccounts, hostTakesWorkerLogins } from './worker-account-trust'
-import {
-  getModelRelay,
-  relayGitCheckoutFor,
-  relayHostAddress
-} from '../../../model-relay/model-relay-runtime'
+import { getModelRelay, relayHostAddress } from '../../../model-relay/model-relay-runtime'
+import { relayGitCheckoutFor } from '../../../model-relay/model-relay-host-git'
 import { gitScopeFromCheckout } from '../../../model-relay/model-relay-git-scope'
 import type { ModelRelayGitScope } from '../../../model-relay/model-relay-launch-tokens'
 import type { OrchestrationEntryCaller } from '../addressing/orchestration-caller-identity'

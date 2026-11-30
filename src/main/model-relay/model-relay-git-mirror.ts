@@ -186,6 +186,9 @@ async function forgeDefaultBranch(
 ): Promise<string | null> {
   const forgeUrl = `https://${push.forge}/${push.repo}.git`
   const answer = await git(['ls-remote', '--symref', forgeUrl, 'HEAD'], { credential })
+  if (answer.code !== 0) {
+    return null
+  }
   return /^ref: refs\/heads\/(\S+)\tHEAD$/m.exec(answer.stdout.toString('utf8'))?.[1] ?? null
 }
 
@@ -207,7 +210,11 @@ async function mayPushBranch(
   credential: ForgeCredential,
   branchOnForge: boolean
 ): Promise<string | null> {
-  if ((await forgeDefaultBranch(push, credential)) === push.branch) {
+  const defaultBranch = await forgeDefaultBranch(push, credential)
+  if (!defaultBranch) {
+    return `The relay could not read the default branch of ${push.repo}; nothing is pushed.`
+  }
+  if (defaultBranch === push.branch) {
     return `${push.branch} is the default branch of ${push.repo}.`
   }
   if (branchOnForge && (await branchOwner(mirror, push.branch)) !== push.owner) {

@@ -13,9 +13,13 @@ import {
   type ModelRelayAccountHome,
   type ModelRelayCredential
 } from './model-relay-credentials'
-import type { ModelRelayLaunch, ModelRelayLaunchTokens } from './model-relay-launch-tokens'
-import { authorizedLaunch, refuse } from './model-relay-access'
-import { relayGit } from './model-relay-git'
+import {
+  presentedRelayToken,
+  type ModelRelayLaunch,
+  type ModelRelayLaunchTokens
+} from './model-relay-launch-tokens'
+import { authorizedLaunch, certifiedHostId, refuse } from './model-relay-access'
+import { parseGitCall, relayGit } from './model-relay-git'
 import { relayNpm } from './model-relay-npm'
 import {
   downstreamHeaders,
@@ -48,6 +52,9 @@ export type ModelRelayServerDeps = {
   /** Mutual TLS: only hosts with a client certificate from this CA connect, and a token is honoured
    *  only from the host its certificate names (URI SAN orca-host:<environmentId>). */
   tls?: { cert: Buffer; key: Buffer; clientCa: Buffer }
+  /** What a host's own Orca may fetch on its client certificate alone: the repositories of the
+   *  work placed on it; empty refuses. Only consulted with mutual TLS. */
+  hostGitReadScope?: (environmentId: string) => Promise<readonly string[]>
   /** Where the coordinator keeps the bare copies workers' pushes are checked in. */
   gitMirrorRoot: string
   /** One line per request: method, route, status; never a header or a body. */
@@ -205,6 +212,46 @@ async function relay(
   }
 }
 
+/**
+ * A host's own Orca fetching for the work placed on it (no launch token yet): only with mutual TLS,
+ * only git fetches, and only the repositories of that work, as a launch that can push nothing.
+ */
+async function hostRuntimeRead(
+  deps: ModelRelayServerDeps,
+  req: IncomingMessage
+): Promise<{ launch: ModelRelayLaunch } | null> {
+  const environmentId = deps.tls ? certifiedHostId(req) : null
+  const path = req.url ?? ''
+  if (
+    !environmentId ||
+    !deps.hostGitReadScope ||
+    presentedRelayToken(req.headers) ||
+    !path.startsWith('/git/') ||
+    parseGitCall(req.method ?? 'GET', path)?.service !== 'git-upload-pack'
+  ) {
+    return null
+  }
+  const read = await deps.hostGitReadScope(environmentId)
+  if (read.length === 0) {
+    return null
+  }
+  return {
+    launch: {
+      agent: 'job',
+      accountId: null,
+      environmentId,
+      dispatchId: null,
+      grantId: null,
+      peerFingerprint: null,
+      branch: null,
+      git: { read, push: null, protectedBranches: [] },
+      source: null,
+      mayUseAccounts: [],
+      issuedAt: Date.now()
+    }
+  }
+}
+
 /** Git and the package registry for the same launches, on the same token and host check. */
 async function relayAny(
   deps: ModelRelayServerDeps,
@@ -217,7 +264,7 @@ async function relayAny(
     await relay(deps, req, res)
     return
   }
-  const access = authorizedLaunch(deps, req)
+  const access = authorizedLaunch(deps, req) ?? (await hostRuntimeRead(deps, req))
   if (!access) {
     refuse(res, 401, 'This launch has no relay grant here.')
     return
