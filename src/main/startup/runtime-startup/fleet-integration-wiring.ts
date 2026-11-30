@@ -80,9 +80,8 @@ export function wireFleetPieces(runtime: OrcaRuntimeService): void {
       peerFingerprint
     )
   )
-  // A job without a linked repository still gets a token for package fetches.
   installJobRelayTokens({
-    issue: (params) => issueRelayJobToken({ ...params, repo: params.repo ?? '' }),
+    issue: (params) => issueRelayJobToken(params),
     revoke: (jobId) => {
       revokeRelayJobToken(jobId)
     }
