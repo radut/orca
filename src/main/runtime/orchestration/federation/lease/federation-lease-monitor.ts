@@ -97,8 +97,13 @@ export class FederationLeaseMonitor {
   ): () => void {
     this.listeners.add(listener)
     if (options.replayLost) {
-      const { servers, dispatches } = this.list()
-      replayLeaseEvents(this.deps.db(), servers, dispatches).forEach((event) => listener(event))
+      // A database closed or swapped meanwhile has nothing to replay; the subscription stays.
+      try {
+        const { servers, dispatches } = this.list()
+        replayLeaseEvents(this.deps.db(), servers, dispatches).forEach((event) => listener(event))
+      } catch (error) {
+        console.warn('[orchestration] Federation lease replay skipped:', error)
+      }
     }
     return () => this.listeners.delete(listener)
   }
