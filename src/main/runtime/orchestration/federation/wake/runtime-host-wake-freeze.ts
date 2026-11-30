@@ -111,8 +111,9 @@ export function runtimeHostRelayPause(
     if (healthUrl) {
       pause.start()
     } else {
-      // No relay configured (any more): pauses from an earlier configuration end now, wake holds kept.
-      void pause.resumeAll()
+      // No relay configured (any more): pauses from an earlier configuration end, retried until drained;
+      // wake holds are kept.
+      pause.drain()
     }
   }
   return healthUrl ? pause : null

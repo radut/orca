@@ -48,6 +48,25 @@ export class HostRelayPause {
     }
   }
 
+  /** With no relay configured: releases persisted pauses, retrying every check until none is left. */
+  drain(): void {
+    if (this.timer) {
+      return
+    }
+    const attempt = (): void => {
+      void this.resumeAll().finally(() => {
+        const db = this.deps.db()
+        if (db && listRelayPauses(db).length > 0) {
+          this.timer = setTimeout(attempt, RELAY_CHECK_MS)
+          this.timer.unref?.()
+        } else {
+          this.timer = null
+        }
+      })
+    }
+    attempt()
+  }
+
   get paused(): boolean {
     const db = this.deps.db()
     return db ? listRelayPauses(db).length > 0 : false
