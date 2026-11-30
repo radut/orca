@@ -286,7 +286,9 @@ export function planSpread(tasks: readonly SpreadTask[], inputs: SpreadInputs): 
     if (!chosen) {
       const grown = growOnPaper(task, inputs, pools, made)
       if ('reason' in grown) {
-        const why = verdict.ok ? grown.reason : `${verdict.reason} ${grown.reason}.`
+        const why = verdict.ok
+          ? grown.reason
+          : `${verdict.reason} ${grown.reason.charAt(0).toUpperCase()}${grown.reason.slice(1)}.`
         results.push(refused(task, inputs.on, why, verdict))
         continue
       }
