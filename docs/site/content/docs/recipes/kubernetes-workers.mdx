@@ -54,30 +54,41 @@ Give the volume a StorageClass with `reclaimPolicy: Delete`: destroying a server
 
 ## The recipe
 
-Declare one recipe in the repository's `orca.yaml`:
+Declare one recipe per member size in the repository's `orca.yaml`, each claiming from its own warm pool (one `SandboxTemplate` per size, memory limit equal to its request):
 
 ```yaml
 environmentRecipes:
-  - id: k8s
-    name: Kubernetes sandbox
-    create: scripts/orca-vm/k8s-sandbox.sh create
+  - id: k8s-light
+    name: Kubernetes sandbox (light)
+    create: ORCA_K8S_WARM_POOL=orca-worker-light scripts/orca-vm/k8s-sandbox.sh create
     suspend: scripts/orca-vm/k8s-sandbox.sh suspend
     resume: scripts/orca-vm/k8s-sandbox.sh resume
     destroy: scripts/orca-vm/k8s-sandbox.sh destroy
+    capacity: scripts/orca-vm/k8s-sandbox.sh capacity
+    timeoutSeconds: 360
+  - id: k8s-heavy
+    name: Kubernetes sandbox (heavy)
+    create: ORCA_K8S_WARM_POOL=orca-worker-heavy scripts/orca-vm/k8s-sandbox.sh create
+    suspend: scripts/orca-vm/k8s-sandbox.sh suspend
+    resume: scripts/orca-vm/k8s-sandbox.sh resume
+    destroy: scripts/orca-vm/k8s-sandbox.sh destroy
+    capacity: scripts/orca-vm/k8s-sandbox.sh capacity
     timeoutSeconds: 360
 ```
+
+The optional `capacity` step prints what the namespace has left as ResourceQuota `hard`/`used` pairs; the account it runs as needs `get` and `list` on `resourcequotas`.
 
 `scripts/orca-vm/k8s-sandbox.sh`:
 
 ```sh
 #!/usr/bin/env bash
 # Orca environment recipe for Kubernetes: one agent-sandbox Sandbox per instance, claimed from a
-# SandboxWarmPool whose template runs `orca-ide serve` on the pod IP. Usage: k8s-sandbox.sh create|suspend|resume|destroy
+# SandboxWarmPool whose template runs `orca-ide serve` on the pod IP. Usage: k8s-sandbox.sh create|suspend|resume|destroy|capacity
 # Needs kubectl and jq. Settings: KUBECONFIG (a namespace-scoped account), ORCA_K8S_NAMESPACE,
 # ORCA_K8S_WARM_POOL, ORCA_K8S_PROJECT_ROOT, ORCA_K8S_READY_TIMEOUT (seconds).
 # Exit 75 = no capacity now (quota or no schedulable node); Orca refuses the start with the reason.
 set -euo pipefail
-mode=${1:?create|suspend|resume|destroy}
+mode=${1:?create|suspend|resume|destroy|capacity}
 ns=${ORCA_K8S_NAMESPACE:-orca-agents}
 pool=${ORCA_K8S_WARM_POOL:-orca-worker}
 root=${ORCA_K8S_PROJECT_ROOT:-/var/lib/orca/workspaces}
@@ -167,6 +178,10 @@ case $mode in
     # Deleting the claim deletes its Sandbox, pod and home PVC (StorageClass reclaimPolicy Delete).
     k delete sandboxclaim "$claim" --ignore-not-found --wait=true >&2
     ;;
+  capacity)
+    # Every quota in the namespace, hard and used (they count every pod there, not only ours).
+    k get resourcequota -o json | jq '[.items[] | {hard: .status.hard, used: .status.used}]'
+    ;;
   *) echo "unknown mode $mode" >&2; exit 2 ;;
 esac
 ```
@@ -175,15 +190,20 @@ esac
 - **suspend** sets the sandbox to `Suspended`: the pod goes, the volume stays.
 - **resume** sets it back to `Running` and prints a fresh link, because the pod IP changes. Orca keeps the saved pairing and only points it at the new address.
 - **destroy** deletes the claim, which deletes the sandbox and its volume.
+- **capacity** prints the namespace's quotas (`hard` minus `used` is the room left) for the pool to read before it grows.
 
 ## Pools
 
 A pool lets the coordinating Orca make, wake and suspend these servers itself. Declare it once:
 
 ```bash
-orca orchestration pool-set --pool k8s --repo /path/to/the/repo/with/orca.yaml --recipe k8s \
-  --max-members 3 --member-workers 1 --idle-suspend-min 15
+orca orchestration pool-set --pool k8s --repo /path/to/the/repo/with/orca.yaml --recipe k8s-light \
+  --max-members 3 --member-workers 1 --idle-suspend-min 15 \
+  --size light=k8s-light,cpu=500m,memory=1536m,ephemeral=2g \
+  --size heavy=k8s-heavy,cpu=2,memory=8g,ephemeral=10g
 ```
+
+A pool grows only within a limit: the namespace quota its `capacity` step reports, and/or a budget you give it when the namespace has no quota (`--budget cpu=8,memory=24g,ephemeral=40g,pods=6`, for all its running members together). With both, the tighter one wins; with neither, the pool does not grow. Light work takes a light member, heavy work a heavy one (its needs must fit the size's memory). `pool-list` shows each size, the budget in use and the quota left.
 
 Each server the recipe makes joins the host registry (`orca orchestration host-list`) as `class=ephemeral` with the label `pool=k8s` and the pool's trust (`--trust`, none by default). Declaring and removing a pool is your own act, outside an agent session: the recipe is read and pinned when you run `pool-set` (its `orca.yaml` entry and the scripts its commands name directly in the checkout; files those scripts read are not covered), and an edited recipe does not run until you run it again. A changed recipe resets the pool's trust to none unless a person sets it in the app. Start work on the pool with a selector:
 
@@ -195,9 +215,9 @@ orca orchestration job-start --on pool=k8s --worktree <selector on the member> -
 For each start the coordinator:
 
 1. picks the live member with the least work that has room (members that do not answer are skipped);
-1. otherwise resumes a suspended member;
-1. otherwise creates one with the recipe, up to `--max-members`;
-1. otherwise refuses with the reason, for example the pool is full or a create exited 75 because the namespace quota has no room. Nothing is queued: try again later.
+1. otherwise resumes a suspended member of the work's size, if the quota and budget have room for its pod;
+1. otherwise creates one of that size, up to `--max-members` and within the quota and budget;
+1. otherwise refuses and names the limit, for example `namespace quota: 1.0 GiB memory left, a heavy member needs 8.0 GiB` or `pool budget: 22.5 of 24.0 GiB memory in use`. With `--queue-ms` the start waits up to that long for room instead.
 
 A member with no work for `--idle-suspend-min` minutes is suspended (`0` keeps members running); it keeps its volume, and the next start on the pool, or the next command or message for one of its workers, wakes it first. Reads such as `worker-show` never wake a member. `orca orchestration pool-list` shows each pool's members and their state; `pool-remove --destroy-members` destroys them and removes the pool; it refuses while a member is changing state or still runs work, since a member's volume goes with it.
 

@@ -9,7 +9,8 @@ import {
 } from '../../../../../shared/orchestration/hosts/host-pool-contract'
 import {
   HOST_TRUST_TIERS,
-  WORK_WEIGHTS
+  WORK_WEIGHTS,
+  type WorkWeight
 } from '../../../../../shared/orchestration/hosts/host-registry-contract'
 
 /** Elastic pools and their members; a member's state is the step it is in, so a restart in the
@@ -32,6 +33,11 @@ CREATE TABLE IF NOT EXISTS host_pool_members (
   updated_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 CREATE INDEX IF NOT EXISTS idx_host_pool_members_pool ON host_pool_members(pool, state);
+-- The size class each member was made as (its recipe for every later step).
+CREATE TABLE IF NOT EXISTS host_pool_member_sizes (
+  instance_id     TEXT PRIMARY KEY,
+  size_class      TEXT NOT NULL CHECK(size_class IN ('light', 'heavy'))
+);
 `
 
 const PoolConfig = lazyZodSchema(() =>
@@ -44,7 +50,27 @@ const PoolConfig = lazyZodSchema(() =>
     accepts: z.array(z.enum(WORK_WEIGHTS)).min(1),
     labels: z.record(z.string(), z.string()),
     trust: z.enum(HOST_TRUST_TIERS).default('none'),
-    recipeFingerprint: z.string().default('')
+    recipeFingerprint: z.string().default(''),
+    sizes: z
+      .record(
+        z.enum(WORK_WEIGHTS),
+        z.object({
+          recipeId: z.string().min(1),
+          recipeFingerprint: z.string(),
+          cpu: z.number().positive(),
+          memoryMib: z.number().int().positive(),
+          ephemeralMib: z.number().int().nonnegative()
+        })
+      )
+      .optional(),
+    budget: z
+      .object({
+        cpu: z.number().positive().nullable(),
+        memoryMib: z.number().int().positive().nullable(),
+        ephemeralMib: z.number().int().positive().nullable(),
+        maxPods: z.number().int().positive().nullable()
+      })
+      .optional()
   })
 )
 
@@ -81,6 +107,7 @@ function memberOf(row: Record<string, unknown> | undefined): StoredPoolMember | 
   return {
     instanceId: text(row, 'instance_id') ?? '',
     pool: text(row, 'pool') ?? '',
+    sizeClass: WORK_WEIGHTS.find((w) => w === row.size_class) ?? null,
     environmentId: text(row, 'environment_id'),
     state: POOL_MEMBER_STATES.find((s) => s === row.state) ?? 'failed',
     idleSince: text(row, 'idle_since'),
@@ -116,23 +143,34 @@ export function deleteHostPool(db: OrchestrationDb, name: string): void {
   db.db.prepare('DELETE FROM host_pools WHERE name = ?').run(name)
 }
 
+const MEMBER_SELECT = `SELECT m.*, s.size_class FROM host_pool_members m
+  LEFT JOIN host_pool_member_sizes s ON s.instance_id = m.instance_id`
+
 export function listPoolMembers(db: OrchestrationDb, pool?: string): StoredPoolMember[] {
   const rows = pool
-    ? db.db.prepare('SELECT * FROM host_pool_members WHERE pool = ? ORDER BY instance_id').all(pool)
-    : db.db.prepare('SELECT * FROM host_pool_members ORDER BY pool, instance_id').all()
+    ? db.db.prepare(`${MEMBER_SELECT} WHERE m.pool = ? ORDER BY m.instance_id`).all(pool)
+    : db.db.prepare(`${MEMBER_SELECT} ORDER BY m.pool, m.instance_id`).all()
   return rows.flatMap((row) => memberOf(row) ?? [])
 }
 
 export function getPoolMember(db: OrchestrationDb, instanceId: string): StoredPoolMember | null {
-  return memberOf(
-    db.db.prepare('SELECT * FROM host_pool_members WHERE instance_id = ?').get(instanceId)
-  )
+  return memberOf(db.db.prepare(`${MEMBER_SELECT} WHERE m.instance_id = ?`).get(instanceId))
 }
 
-export function insertPoolMember(db: OrchestrationDb, pool: string, instanceId: string): void {
+export function insertPoolMember(
+  db: OrchestrationDb,
+  pool: string,
+  instanceId: string,
+  sizeClass: WorkWeight | null = null
+): void {
   db.db
     .prepare(`INSERT INTO host_pool_members (instance_id, pool, state) VALUES (?, ?, 'creating')`)
     .run(instanceId, pool)
+  if (sizeClass) {
+    db.db
+      .prepare('INSERT INTO host_pool_member_sizes (instance_id, size_class) VALUES (?, ?)')
+      .run(instanceId, sizeClass)
+  }
 }
 
 /**
@@ -182,4 +220,5 @@ export function setMemberIdleSince(
 
 export function deletePoolMember(db: OrchestrationDb, instanceId: string): void {
   db.db.prepare('DELETE FROM host_pool_members WHERE instance_id = ?').run(instanceId)
+  db.db.prepare('DELETE FROM host_pool_member_sizes WHERE instance_id = ?').run(instanceId)
 }

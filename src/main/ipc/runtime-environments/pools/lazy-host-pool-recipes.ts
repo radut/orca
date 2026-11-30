@@ -22,6 +22,7 @@ export function lazyHostPoolRecipes(
     resume: async (...args) => (await port()).resume(...args),
     suspend: async (...args) => (await port()).suspend(...args),
     destroy: async (...args) => (await port()).destroy(...args),
+    capacity: async (...args) => (await port()).capacity(...args),
     recipeFingerprint: async (...args) => (await port()).recipeFingerprint(...args),
     isCapacityError: (error) => error instanceof PoolCapacityError
   }

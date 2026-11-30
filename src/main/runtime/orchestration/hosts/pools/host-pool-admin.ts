@@ -18,7 +18,10 @@ import type {
 } from '../../../../../shared/rpc-contract/orchestration/orchestration-host-pool-params'
 import { destroyMember } from './host-pool-members'
 import { isPersonCaller } from '../../../rpc/methods/orchestration/access/worker-approval-access'
-import { hostPoolRecipes } from './host-pool-recipe-port'
+import { hostPoolRecipes, type HostPoolRecipePort } from './host-pool-recipe-port'
+import { WORK_WEIGHTS } from '../../../../../shared/orchestration/hosts/host-registry-contract'
+import type { PoolBudget } from '../../../../../shared/orchestration/hosts/host-pool-limits'
+import { readPoolHeadroom } from './host-pool-growth'
 import { serializedPlacement } from '../host-placement-holds'
 import { waitingStarts } from '../host-placement-wait'
 import { countHostLoads } from '../../db/hosts/host-load'
@@ -56,6 +59,48 @@ function refuseNonOwner(ctx: OwnerContext): void {
       { effectsApplied: false }
     )
   }
+}
+
+type PoolSizes = NonNullable<HostPool['sizes']>
+
+/** The sizes after this change, each size's recipe read and pinned now like the pool's own. */
+async function pinnedSizes(
+  port: HostPoolRecipePort,
+  params: SetParams,
+  current: HostPool | null,
+  repoPath: string
+): Promise<{ sizes?: PoolSizes }> {
+  const merged: PoolSizes = { ...current?.sizes }
+  for (const weight of WORK_WEIGHTS) {
+    const change = params.sizes?.[weight]
+    if (change === null) {
+      delete merged[weight]
+    } else if (change) {
+      const recipeFingerprint = await port.recipeFingerprint({
+        name: params.pool,
+        repoPath,
+        recipeId: change.recipeId
+      })
+      merged[weight] = { ...change, recipeFingerprint }
+    } else if (merged[weight] && current?.repoPath !== repoPath) {
+      // Another checkout: the size's recipe is read and pinned again from there.
+      const size = merged[weight]
+      merged[weight] = {
+        ...size,
+        recipeFingerprint: await port.recipeFingerprint({
+          name: params.pool,
+          repoPath,
+          recipeId: size.recipeId
+        })
+      }
+    }
+  }
+  return Object.keys(merged).length > 0 ? { sizes: merged } : {}
+}
+
+function budgetOf(params: SetParams, current: HostPool | null): { budget?: PoolBudget } {
+  const budget = params.budget === undefined ? current?.budget : params.budget
+  return budget ? { budget } : {}
 }
 
 /** Declares a pool or changes the fields given. Members keep running; new limits apply from now. */
@@ -108,25 +153,43 @@ export async function setHostPool(
     memberMaxWorkers: params.memberMaxWorkers ?? current?.memberMaxWorkers ?? 1,
     idleSuspendSeconds: params.idleSuspendSeconds ?? current?.idleSuspendSeconds ?? 900,
     accepts: params.accepts ?? current?.accepts ?? ['light', 'heavy'],
-    labels: params.labels ?? current?.labels ?? {}
+    labels: params.labels ?? current?.labels ?? {},
+    ...(await pinnedSizes(port, params, current, repoPath)),
+    ...budgetOf(params, current)
   }
   writeHostPool(db, pool)
   armPoolSweep(runtime)
   return pool
 }
 
-export function listHostPoolStatus(runtime: OrcaRuntimeService, name?: string): HostPoolListResult {
+/** Pools with their members, waiting starts and the room their recipe reports now. */
+export async function listHostPoolStatus(
+  runtime: OrcaRuntimeService,
+  name?: string
+): Promise<HostPoolListResult> {
   const db = runtime.getOrchestrationDb()
+  const pools = listHostPools(db).filter((pool) => !name || pool.name === name)
   return {
-    pools: listHostPools(db)
-      .filter((pool) => !name || pool.name === name)
-      .map((pool) => ({
-        pool,
-        members: listPoolMembers(db, pool.name).map(
-          ({ recipeResult: _result, ...member }) => member
-        ),
-        waiting: waitingStarts(pool.name)
-      }))
+    pools: await Promise.all(
+      pools.map(async (pool) => {
+        const read = await readPoolHeadroom(pool).then(
+          (headroom) => ({ headroom, error: null }),
+          (error: unknown) => ({
+            headroom: null,
+            error: error instanceof Error ? error.message : String(error)
+          })
+        )
+        return {
+          pool,
+          members: listPoolMembers(db, pool.name).map(
+            ({ recipeResult: _result, ...member }) => member
+          ),
+          waiting: waitingStarts(pool.name),
+          headroom: read.headroom,
+          ...(read.error ? { headroomError: read.error } : {})
+        }
+      })
+    )
   }
 }
 

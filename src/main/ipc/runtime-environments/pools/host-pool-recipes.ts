@@ -218,6 +218,13 @@ export function createHostPoolRecipes(
         await removeEnvironment(registryRoot(), environmentId)
       }
     },
+    async capacity(pool) {
+      const step = await (await driverFor(pool)).runCapacity({ context: contextFor(pool, '') })
+      if (!step.ok) {
+        throw failure(pool, 'capacity', step)
+      }
+      return step.skipped ? null : step.stdout
+    },
     recipeFingerprint: async (pool) => (await pinRecipe(pool)).fingerprint,
     isCapacityError: (error) => error instanceof PoolCapacityError
   }

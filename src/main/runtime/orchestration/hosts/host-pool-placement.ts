@@ -11,6 +11,7 @@ import { growPool, selectorPool } from './pools/host-pool-growth'
 import { hostFactsAreFresh } from './host-facts'
 import { listRegisteredHosts } from './host-registry'
 import { withHostFits, type WorkLocality } from './host-fit-inputs'
+import { workNeeds } from '../../../../shared/orchestration/hosts/host-resources-contract'
 
 /** waitPool: the pool was full; waitRoom: hosts lacked room only. Either way a start allowed to
  *  wait may get room later. */
@@ -87,7 +88,8 @@ export async function growForSelector(
   if (!pool.accepts.includes(weight)) {
     throw placementRefused(`${why} Pool ${pool.name} does not take ${weight} work.`)
   }
-  const grown = await growPool(runtime, pool)
+  const needs = request.needs ?? workNeeds({ weight })
+  const grown = await growPool(runtime, pool, weight, needs)
   if (!grown.ok) {
     throw placementRefused(`${why} ${grown.reason}`, grown.full ? pool.name : undefined)
   }

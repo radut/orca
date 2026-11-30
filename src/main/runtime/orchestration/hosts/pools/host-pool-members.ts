@@ -9,6 +9,7 @@ import {
 } from '../../db/hosts/host-pool-store'
 import { writeHostSettings } from '../../db/hosts/host-registry-store'
 import type { HostPool } from '../../../../../shared/orchestration/hosts/host-pool-contract'
+import type { WorkWeight } from '../../../../../shared/orchestration/hosts/host-registry-contract'
 import {
   hostPoolRecipes,
   PoolCapacityError,
@@ -32,15 +33,36 @@ function recipes(): HostPoolRecipePort {
   return port
 }
 
+/**
+ * The pool as one size class runs it: that class's own pinned recipe. Members made before pools
+ * had sizes (or of a size since removed) keep the pool's recipe.
+ */
+export function poolForClass(pool: HostPool, sizeClass: WorkWeight | null | undefined): HostPool {
+  const size = sizeClass ? pool.sizes?.[sizeClass] : undefined
+  return size
+    ? { ...pool, recipeId: size.recipeId, recipeFingerprint: size.recipeFingerprint }
+    : pool
+}
+
+/** A light member takes light work only; a heavy one whatever the pool takes. */
+function memberAccepts(pool: HostPool, sizeClass: WorkWeight | null | undefined): WorkWeight[] {
+  return sizeClass === 'light' ? ['light'] : pool.accepts
+}
+
 /** A new member joins the registry as the pool says: its labels plus pool=<name>, no trust. */
-async function registerMember(runtime: PoolRuntime, pool: HostPool, environmentId: string) {
+async function registerMember(
+  runtime: PoolRuntime,
+  pool: HostPool,
+  environmentId: string,
+  sizeClass: WorkWeight | null | undefined
+) {
   const server = await runtime.resolveOrchestrationWorkerServer(environmentId)
   writeHostSettings(
     runtime.getOrchestrationDb(),
     environmentId,
     {
       hostClass: 'ephemeral',
-      accepts: pool.accepts,
+      accepts: memberAccepts(pool, sizeClass),
       trust: pool.trust,
       labels: { ...pool.labels, pool: pool.name },
       maxWorkers: pool.memberMaxWorkers
@@ -58,11 +80,16 @@ export async function finishCreate(
 ): Promise<string> {
   const db = runtime.getOrchestrationDb()
   try {
-    const made = await recipes().create(pool, member.instanceId)
+    const made = await recipes().create(poolForClass(pool, member.sizeClass), member.instanceId)
     if (!moveMember(db, member.instanceId, ['creating'], 'ready', made)) {
       // Removed while it was being made: nothing may use it, so it goes again at once.
       await recipes()
-        .destroy(pool, member.instanceId, made.environmentId, made.recipeResult)
+        .destroy(
+          poolForClass(pool, member.sizeClass),
+          member.instanceId,
+          made.environmentId,
+          made.recipeResult
+        )
         .catch((error) =>
           console.warn('[orchestration] Orphaned pool member cleanup failed:', error)
         )
@@ -70,7 +97,7 @@ export async function finishCreate(
         `Pool ${pool.name}: member ${member.instanceId} was removed while it was made.`
       )
     }
-    await registerMember(runtime, pool, made.environmentId)
+    await registerMember(runtime, pool, made.environmentId, member.sizeClass)
     ensureHostLeases(runtime)
     return made.environmentId
   } catch (error) {
@@ -84,10 +111,14 @@ export async function finishCreate(
   }
 }
 
-export async function createMember(runtime: PoolRuntime, pool: HostPool): Promise<string> {
+export async function createMember(
+  runtime: PoolRuntime,
+  pool: HostPool,
+  sizeClass: WorkWeight | null = null
+): Promise<string> {
   const db = runtime.getOrchestrationDb()
   const instanceId = `${pool.name}-${randomUUID().replaceAll('-', '').slice(0, 8)}`
-  insertPoolMember(db, pool.name, instanceId)
+  insertPoolMember(db, pool.name, instanceId, sizeClass)
   return finishCreate(runtime, pool, getPoolMember(db, instanceId)!)
 }
 
@@ -131,7 +162,7 @@ async function runResume(
   }
   try {
     const recipeResult = await recipes().resume(
-      pool,
+      poolForClass(pool, member.sizeClass),
       member.instanceId,
       member.environmentId,
       member.recipeResult
@@ -159,7 +190,11 @@ export async function suspendMember(
     return
   }
   try {
-    await recipes().suspend(pool, member.instanceId, member.recipeResult)
+    await recipes().suspend(
+      poolForClass(pool, member.sizeClass),
+      member.instanceId,
+      member.recipeResult
+    )
     moveMember(db, member.instanceId, ['suspending'], 'suspended')
     noteRoomFreed()
   } catch (error) {
@@ -180,7 +215,12 @@ export async function destroyMember(
     )
   }
   try {
-    await recipes().destroy(pool, member.instanceId, member.environmentId, member.recipeResult)
+    await recipes().destroy(
+      poolForClass(pool, member.sizeClass),
+      member.instanceId,
+      member.environmentId,
+      member.recipeResult
+    )
     deletePoolMember(db, member.instanceId)
     noteRoomFreed()
   } catch (error) {

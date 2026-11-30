@@ -9,22 +9,31 @@ import {
 import { RuntimeClientError } from '../../runtime/connection/types'
 import type {
   HostPool,
-  HostPoolListResult
+  HostPoolListResult,
+  HostPoolStatus
 } from '../../../shared/orchestration/hosts/host-pool-contract'
+import { parsePoolBudget, parsePoolSizes, poolLimitLines } from './pool-limit-flags'
 
 function formatPools(result: HostPoolListResult): string {
   if (result.pools.length === 0) {
     return 'No pools are declared.'
   }
   return result.pools
-    .flatMap(({ pool, members, waiting }) => [
-      `${pool.name}: ${members.length}/${pool.maxMembers} members, ${pool.memberMaxWorkers} worker(s) each, idle suspend ${pool.idleSuspendSeconds}s, recipe ${pool.recipeId} in ${pool.repoPath}${waiting.length ? `, ${waiting.length} start(s) waiting since ${waiting[0]}` : ''}`,
-      ...members.map(
-        (m) =>
-          `  ${m.instanceId} ${m.state}${m.environmentId ? ` (${m.environmentId})` : ''}${m.idleSince ? ` idle since ${m.idleSince}` : ''}${m.lastError ? ` - ${m.lastError}` : ''}`
-      )
-    ])
+    .flatMap((status) => [...poolHead(status), ...poolLimitLines(status), ...poolMembers(status)])
     .join('\n')
+}
+
+function poolHead({ pool, members, waiting }: HostPoolStatus): string[] {
+  return [
+    `${pool.name}: ${members.length}/${pool.maxMembers} members, ${pool.memberMaxWorkers} worker(s) each, idle suspend ${pool.idleSuspendSeconds}s, recipe ${pool.recipeId} in ${pool.repoPath}${waiting.length ? `, ${waiting.length} start(s) waiting since ${waiting[0]}` : ''}`
+  ]
+}
+
+function poolMembers({ members }: HostPoolStatus): string[] {
+  return members.map(
+    (m) =>
+      `  ${m.instanceId} ${m.state}${m.sizeClass ? ` ${m.sizeClass}` : ''}${m.environmentId ? ` (${m.environmentId})` : ''}${m.idleSince ? ` idle since ${m.idleSince}` : ''}${m.lastError ? ` - ${m.lastError}` : ''}`
+  )
 }
 
 function parseLabels(entries: string[]): Record<string, string> | undefined {
@@ -55,7 +64,9 @@ export const ORCHESTRATION_POOL_HANDLERS: Record<string, CommandHandler> = {
       idleSuspendSeconds: idleMinutes === undefined ? undefined : idleMinutes * 60,
       accepts: accepts?.split(',').map((weight) => weight.trim()),
       trust: getOptionalStringFlag(flags, 'trust'),
-      labels: parseLabels(getRepeatedStringFlag(flags, 'label'))
+      labels: parseLabels(getRepeatedStringFlag(flags, 'label')),
+      sizes: parsePoolSizes(getRepeatedStringFlag(flags, 'size')),
+      budget: parsePoolBudget(getOptionalStringFlag(flags, 'budget'))
     })
     printResult(result, json, (pool) => `Pool ${pool.name} saved.`)
   },

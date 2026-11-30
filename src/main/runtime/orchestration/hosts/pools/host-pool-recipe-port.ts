@@ -33,6 +33,9 @@ export type HostPoolRecipePort = {
     environmentId: string | null,
     recipeResult: unknown
   ): Promise<void>
+  /** What the pool's recipe capacity step printed (the room left for members); null when the
+   *  recipe has none. Throws when the step fails. */
+  capacity(pool: HostPool): Promise<string | null>
   /** A digest of the pool's recipe as its checkout declares it now. */
   recipeFingerprint(pool: Pick<HostPool, 'name' | 'repoPath' | 'recipeId'>): Promise<string>
   /** Whether a failure is the recipe's "no capacity" answer. */

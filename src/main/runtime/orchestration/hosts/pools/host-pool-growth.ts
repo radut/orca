@@ -4,6 +4,17 @@ import type { HostPool } from '../../../../../shared/orchestration/hosts/host-po
 import type { HostSelector } from '../../../../../shared/orchestration/hosts/host-selector'
 import { activeMembers, createMember, resumeInFlight, resumeMember } from './host-pool-members'
 import { armPoolSweep } from './host-pool-sweep'
+import {
+  parsePoolHeadroom,
+  poolGrowthRefusal,
+  sizeClassFor,
+  type PoolHeadroom
+} from '../../../../../shared/orchestration/hosts/host-pool-limits'
+import type { WorkWeight } from '../../../../../shared/orchestration/hosts/host-registry-contract'
+import {
+  formatMib,
+  type WorkNeeds
+} from '../../../../../shared/orchestration/hosts/host-resources-contract'
 
 /** The declared pool a selector asks for by `pool=<name>`, if any. */
 export function selectorPool(runtime: PoolRuntime, selector: HostSelector): HostPool | null {
@@ -18,30 +29,78 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
+/** Members whose pods run now and so count against a budget (suspended ones hold only a volume). */
+const RUNNING_STATES = new Set(['creating', 'ready', 'resuming', 'suspending', 'destroying'])
+
+/** The room the pool's recipe reports now (e.g. its namespace quota); null when it reports none. */
+export async function readPoolHeadroom(pool: HostPool): Promise<PoolHeadroom | null> {
+  const port = hostPoolRecipes()
+  const printed = port ? await port.capacity(pool) : null
+  if (printed === null) {
+    return null
+  }
+  const headroom = parsePoolHeadroom(printed)
+  if (!headroom) {
+    throw new Error(
+      `Pool ${pool.name}: its capacity step printed no {"hard": ..., "used": ...} quota.`
+    )
+  }
+  return headroom
+}
+
 /**
- * Makes room in a pool none of whose live members fits: wakes a suspended member, else creates
- * one while the pool is under its maximum. Returns the member's environment ID, or why not.
+ * Makes room in a pool none of whose live members fits: wakes a suspended member of the work's
+ * size, else creates one while the pool is under its maximum, its quota (read from its recipe
+ * now) and its budget; the tighter limit wins and is named when it blocks. A pool with neither a
+ * quota nor a budget does not grow. Returns the member's environment ID, or why not.
  */
-export async function growPool(runtime: PoolRuntime, pool: HostPool): Promise<PoolGrowth> {
+export async function growPool(
+  runtime: PoolRuntime,
+  pool: HostPool,
+  weight: WorkWeight,
+  needs: WorkNeeds
+): Promise<PoolGrowth> {
   const members = activeMembers(runtime, pool)
   const started = Date.now()
   const seconds = () => Math.round((Date.now() - started) / 1000)
+  const sizeClass = sizeClassFor(pool.sizes, weight, needs)
+  if (!sizeClass) {
+    return {
+      ok: false,
+      reason: `Pool ${pool.name} has no member size for ${weight} work needing ${formatMib(needs.ramMib)} (pool-set --size).`,
+      full: false
+    }
+  }
+  const uses = members.map((m) => ({
+    sizeClass: m.sizeClass ?? null,
+    running: RUNNING_STATES.has(m.state)
+  }))
   try {
-    for (const member of members.filter((m) => m.state === 'suspended')) {
+    const headroom = await readPoolHeadroom(pool)
+    const asleep = members.filter((m) => m.state === 'suspended' && m.sizeClass === sizeClass)
+    for (const member of asleep) {
+      const blocked = poolGrowthRefusal(pool, sizeClass, uses, headroom, true)
+      if (blocked) {
+        return { ok: false, reason: `Pool ${pool.name}: ${blocked}.`, full: true }
+      }
       const environmentId = await resumeMember(runtime, pool, member)
       if (environmentId) {
         armPoolSweep(runtime)
-        const note = `Woke pool ${pool.name} member ${member.instanceId} (${seconds()} s).`
+        const note = `Woke pool ${pool.name} ${sizeClass} member ${member.instanceId} (${seconds()} s).`
         return { ok: true, environmentId, note }
       }
     }
     if (members.length < pool.maxMembers) {
-      const environmentId = await createMember(runtime, pool)
+      const blocked = poolGrowthRefusal(pool, sizeClass, uses, headroom, false)
+      if (blocked) {
+        return { ok: false, reason: `Pool ${pool.name}: ${blocked}.`, full: true }
+      }
+      const environmentId = await createMember(runtime, pool, sizeClass)
       armPoolSweep(runtime)
       return {
         ok: true,
         environmentId,
-        note: `Made a new pool ${pool.name} member (${seconds()} s).`
+        note: `Made a new pool ${pool.name} ${sizeClass} member (${seconds()} s).`
       }
     }
   } catch (error) {
