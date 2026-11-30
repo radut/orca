@@ -13,8 +13,10 @@ export const ORCHESTRATION_HOST_REGISTRY_METHODS = [
     params: HostListParams,
     handler: async (params, { runtime }): Promise<HostListResult> => {
       const { listRegisteredHosts } = await import('../../../orchestration/hosts/host-registry')
-      const hosts = await listRegisteredHosts(runtime, params.refresh ? 'always' : 'never')
-      return { hosts: hosts.map(({ probeError: _probeError, ...host }) => host) }
+      const hosts = await listRegisteredHosts(runtime, {
+        refresh: params.refresh ? 'always' : 'never'
+      })
+      return { hosts: hosts.map(({ probeError: _probeError, logins: _logins, ...host }) => host) }
     }
   }),
   defineOrchestrationMethod({

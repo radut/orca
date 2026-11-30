@@ -258,37 +258,39 @@ export class RpcDispatcher {
     }
     // A start placed by selector runs here with the host placement chose.
     const effectiveParams = remote.params ?? compatibleParams
-    const result = await this.orchestrationRouting.runWithMutationReceipt(
-      request,
-      effectiveParams,
-      context,
-      legacyCoordinator,
-      (callerFingerprint, mutation) => {
-        const legacyCoordinatorRunId = legacyCoordinator?.revalidate()
-        return runWithActiveRpcCaller(
-          context.caller,
-          () =>
-            method.handler(effectiveParams, {
-              ...context,
-              authenticatedCallerFingerprint:
-                mutation?.identity.callerFingerprint ?? callerFingerprint,
-              recordMutationReceipt: mutation?.recordReceipt,
-              markWorkerDoneMutationEffectFree: mutation?.markWorkerDoneEffectFree,
-              markMutationEffectPossible: mutation?.markEffectPossible,
-              orchestrationMutation: mutation?.identity,
-              replayedMutationReceipt: mutation?.replayedReceipt,
-              legacyCoordinatorRunId,
-              legacyCoordinatorAuthority: legacyCoordinator?.authority,
-              revalidateLegacyCoordinator: legacyCoordinator?.revalidate,
-              orchestrationCompatibilityCallerAuthority:
-                compatibility.orchestrationCompatibilityCallerAuthority,
-              orchestrationCompatibilityEvidence: request.orchestrationCompatibilityEvidence
-            }),
-          request.orchestrationCompatibilityEvidence?.agentSessionId,
-          context.deviceSelf?.clientInstanceId()
-        )
-      }
-    )
+    const result = await this.orchestrationRouting
+      .runWithMutationReceipt(
+        request,
+        effectiveParams,
+        context,
+        legacyCoordinator,
+        (callerFingerprint, mutation) => {
+          const legacyCoordinatorRunId = legacyCoordinator?.revalidate()
+          return runWithActiveRpcCaller(
+            context.caller,
+            () =>
+              method.handler(effectiveParams, {
+                ...context,
+                authenticatedCallerFingerprint:
+                  mutation?.identity.callerFingerprint ?? callerFingerprint,
+                recordMutationReceipt: mutation?.recordReceipt,
+                markWorkerDoneMutationEffectFree: mutation?.markWorkerDoneEffectFree,
+                markMutationEffectPossible: mutation?.markEffectPossible,
+                orchestrationMutation: mutation?.identity,
+                replayedMutationReceipt: mutation?.replayedReceipt,
+                legacyCoordinatorRunId,
+                legacyCoordinatorAuthority: legacyCoordinator?.authority,
+                revalidateLegacyCoordinator: legacyCoordinator?.revalidate,
+                orchestrationCompatibilityCallerAuthority:
+                  compatibility.orchestrationCompatibilityCallerAuthority,
+                orchestrationCompatibilityEvidence: request.orchestrationCompatibilityEvidence
+              }),
+            request.orchestrationCompatibilityEvidence?.agentSessionId,
+            context.deviceSelf?.clientInstanceId()
+          )
+        }
+      )
+      .finally(() => remote.release?.())
     if (request.method.startsWith('orchestration.')) {
       queueMicrotask(() => {
         void runtime.refreshAgentSenderAssociations?.().catch((error) => {

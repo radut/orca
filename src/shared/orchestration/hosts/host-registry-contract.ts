@@ -17,6 +17,9 @@ export type WorkWeight = (typeof WORK_WEIGHTS)[number]
 /** The lease states placement reads from liveness; null where no lease is kept for the host. */
 export type HostLeaseState = 'live' | 'suspect' | 'away' | 'left' | 'lost'
 
+/** One agent login a host reports: the agent and a comparable key, never the account itself. */
+export type HostLogin = { agent: string; key: string }
+
 /** What the host says about itself (claims for fit, never for trust). */
 export type HostFacts = {
   os: string | null
@@ -62,4 +65,16 @@ export function defaultHostSettings(environmentId: string): HostSettings {
         labels: {},
         maxWorkers: null
       }
+}
+
+/** Workers a host takes when the owner set no cap: the coordinator only light work, so no cap. */
+export const AUTO_MAX_WORKERS = 2
+
+export function effectiveMaxWorkers(
+  host: Pick<RegisteredHost, 'environmentId' | 'maxWorkers'>
+): number | null {
+  if (host.maxWorkers !== null) {
+    return host.maxWorkers
+  }
+  return host.environmentId === COORDINATOR_HOST_ID ? null : AUTO_MAX_WORKERS
 }

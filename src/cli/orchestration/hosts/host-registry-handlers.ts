@@ -7,17 +7,26 @@ import {
   getRequiredStringFlag
 } from '../../arguments/flags'
 import { RuntimeClientError } from '../../runtime/connection/types'
-import type {
-  HostListResult,
-  RegisteredHost
+import {
+  effectiveMaxWorkers,
+  type HostListResult,
+  type RegisteredHost
 } from '../../../shared/orchestration/hosts/host-registry-contract'
+
+function maxWorkersText(host: RegisteredHost): string {
+  const cap = effectiveMaxWorkers(host)
+  if (cap === null) {
+    return ''
+  }
+  return host.maxWorkers === null ? ` max-workers=auto ${cap}` : ` max-workers=${cap}`
+}
 
 function formatHost(host: RegisteredHost): string {
   const labels = Object.entries(host.labels).map(([k, v]) => `${k}=${v}`)
   const facts = host.facts
   return [
     `${host.name} (${host.environmentId})`,
-    `  class=${host.hostClass} accepts=${host.accepts.join(',')} trust=${host.trust}${host.maxWorkers === null ? '' : ` max-workers=${host.maxWorkers}`}`,
+    `  class=${host.hostClass} accepts=${host.accepts.join(',')} trust=${host.trust}${maxWorkersText(host)}`,
     `  lease=${host.leaseState ?? 'none'} workers=${host.load}${labels.length ? ` labels=${labels.join(',')}` : ''}`,
     facts
       ? `  os=${facts.os ?? '?'} orca=${facts.appVersion ?? '?'} agents=${facts.agents?.join(',') ?? '?'} seen=${facts.observedAt}`

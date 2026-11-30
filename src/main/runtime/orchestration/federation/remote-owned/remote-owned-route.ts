@@ -34,10 +34,9 @@ import { latestRunLink, repairedListError } from './re-paired-run-list'
 import { explainRemoteServerFailure } from './remote-server-unreachable'
 import { serverOwnsPlacedWorkers, startRemoteOwnedWorker } from './remote-owned-start'
 import { settleUnansweredAbandon, stopRemoteWorker } from './remote-owned-stop'
-import { routeStartByPlacement } from '../../hosts/host-start-routing'
+import { routeStartByPlacement, type HostRouted } from '../../hosts/host-start-routing'
 
-/** Not handled: run on this Orca, with `params` when placement rewrote the start's `--on`. */
-type Routed = { handled: false; params?: Values } | { handled: true; result: unknown }
+type Routed = HostRouted
 
 const LOCAL: Routed = { handled: false }
 // Long enough for a send that starts a follow-up worker there and waits for it to be ready.

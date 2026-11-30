@@ -17,6 +17,7 @@ function host(
     load: 0,
     identityChangedAt: null,
     probeError: null,
+    logins: null,
     ...extra
   }
 }
@@ -82,11 +83,52 @@ describe('placeOnHosts', () => {
         host('full', 'live', { maxWorkers: 2, load: 2 }),
         host('silent', null, { probeError: 'timed out' }),
         host('gone', 'live'),
-        host('busy', 'live', { load: 3 }),
+        host('busy', 'live', { load: 3, maxWorkers: 5 }),
         host('idle', 'live', { load: 1 })
       ],
       { selector: { kind: 'any' }, weight: 'heavy', exclude: ['gone'] }
     )
     expect(verdict.ok && verdict.ordered.map((h) => h.name)).toEqual(['idle', 'busy'])
+  })
+
+  it('runs an agent only where its CLI and a login of its own are, shared with no other host', () => {
+    const facts = {
+      os: 'linux',
+      appVersion: null,
+      machineName: null,
+      installationId: null,
+      agents: ['claude'],
+      observedAt: '2026-11-30T00:00:00Z'
+    }
+    const login = (key: string) => [{ agent: 'claude', key }]
+    const verdict = placeOnHosts(
+      [
+        host('nocli', 'live', { facts: { ...facts, agents: ['codex'] }, logins: login('n') }),
+        host('unknown', 'live', { logins: login('u') }),
+        host('nologin', 'live', { facts, logins: [] }),
+        host('vmshared', 'live', { facts, logins: login('vm') }),
+        host('pair-a', 'live', { facts, logins: login('p') }),
+        host('pair-b', 'live', { facts, logins: login('p') }),
+        host('own', 'live', { facts, logins: login('o') })
+      ],
+      {
+        selector: { kind: 'any' },
+        weight: 'heavy',
+        agent: 'claude',
+        coordinatorLogins: login('vm')
+      }
+    )
+    expect(verdict.ok && verdict.ordered.map((h) => h.name)).toEqual(['own'])
+    const none = placeOnHosts([host('pair-a', 'live', { facts, logins: login('p') })], {
+      selector: { kind: 'any' },
+      weight: 'heavy',
+      agent: 'claude',
+      coordinatorLogins: login('p')
+    })
+    expect(none).toEqual({
+      ok: false,
+      reason:
+        'No host can take heavy claude work for --on any: pair-a shares its claude login with local.'
+    })
   })
 })

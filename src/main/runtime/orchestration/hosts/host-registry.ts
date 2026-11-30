@@ -1,22 +1,31 @@
 import type { OrchestrationDb } from '../db/orchestration-db'
+import type { OrchestrationWorkerServer } from '../federation/environment-transport'
 import { countHostLoads } from '../db/hosts/host-load'
-import { getStoredHost, recordHostFacts } from '../db/hosts/host-registry-store'
+import { getStoredHost, hostSettings, recordHostFacts } from '../db/hosts/host-registry-store'
 import {
   COORDINATOR_HOST_ID,
-  defaultHostSettings,
-  type HostFacts
+  type HostFacts,
+  type HostLogin
 } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import type { PlacementCandidate } from '../../../../shared/orchestration/hosts/host-placement'
 import { readHostLeaseStates } from './host-lease-states'
 import { hostFactsAreFresh, probeHostFacts, type HostFactsRuntime } from './host-facts'
+import { readHostLogins } from './host-logins'
 
 export type HostRegistryRuntime = HostFactsRuntime & {
   getOrchestrationDb(): OrchestrationDb
   listOrchestrationWorkerServers(): Promise<readonly { environmentId: string; name: string }[]>
+  resolveOrchestrationWorkerServer(selector: string): Promise<OrchestrationWorkerServer>
 }
 
 /** never: the stored facts only; stale: ask hosts whose facts are old; always: ask every host. */
 export type FactsRefresh = 'never' | 'stale' | 'always'
+
+export type HostListOptions = {
+  refresh: FactsRefresh
+  /** Ask each askable host which agent logins it has (for agent placement). */
+  logins?: boolean
+}
 
 function coordinatorFacts(): HostFacts {
   return {
@@ -33,56 +42,82 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-/** Asks one host about itself and records it; the error text when it does not answer. */
-async function refreshFacts(
+type Asked = { probeError: string | null; logins: HostLogin[] | null }
+
+/** Asks one host about itself (and its logins) and records the facts. */
+async function askHost(
   runtime: HostRegistryRuntime,
-  environmentId: string
-): Promise<string | null> {
+  server: OrchestrationWorkerServer,
+  refreshFacts: boolean,
+  wantLogins: boolean
+): Promise<Asked> {
+  const db = runtime.getOrchestrationDb()
   try {
-    const facts = await probeHostFacts(runtime, environmentId)
-    const { identityChanged } = recordHostFacts(runtime.getOrchestrationDb(), environmentId, facts)
-    if (identityChanged) {
-      console.warn(
-        `[orchestration] Host ${environmentId} reports another installation; its trust is now none.`
+    if (refreshFacts) {
+      const facts = await probeHostFacts(runtime, server.environmentId)
+      const { identityChanged } = recordHostFacts(
+        db,
+        server.environmentId,
+        facts,
+        server.peerFingerprint
       )
+      if (identityChanged) {
+        console.warn(
+          `[orchestration] Host ${server.name} reports another installation; its trust is now none.`
+        )
+      }
     }
-    return null
   } catch (error) {
-    return errorText(error)
+    return { probeError: errorText(error), logins: null }
+  }
+  return {
+    probeError: null,
+    logins: wantLogins ? await readHostLogins(runtime, server.environmentId) : null
   }
 }
 
 /**
  * The one answer to "what is this host": every paired server plus this coordinator, with the
- * owner's settings, the host's last facts, its lease state read live, and the work it runs now.
- * Hosts liveness does not see as live are never asked, so a sleeping host is not woken by a list.
+ * owner's settings (trust only under the pairing it was given to), the host's last facts, its
+ * lease state read live, and the work it runs now. Hosts liveness does not see as live are never
+ * asked, so a sleeping host is not woken by a list.
  */
 export async function listRegisteredHosts(
   runtime: HostRegistryRuntime,
-  refresh: FactsRefresh
+  options: HostListOptions
 ): Promise<PlacementCandidate[]> {
-  const servers = await runtime.listOrchestrationWorkerServers()
+  const listed = await runtime.listOrchestrationWorkerServers()
+  const servers = await Promise.all(
+    listed.map((s) => runtime.resolveOrchestrationWorkerServer(s.environmentId))
+  )
   const leases = readHostLeaseStates(runtime)
   const db = runtime.getOrchestrationDb()
   const nowMs = Date.now()
-  const probeErrors = new Map(
-    await Promise.all(
-      servers.map(async ({ environmentId }) => {
-        const lease = leases.get(environmentId) ?? null
-        const stored = getStoredHost(db, environmentId)
-        const ask =
-          (lease === null || lease === 'live') &&
-          (refresh === 'always' ||
-            (refresh === 'stale' && !hostFactsAreFresh(stored?.facts ?? null, nowMs)))
-        return [environmentId, ask ? await refreshFacts(runtime, environmentId) : null] as const
-      })
-    )
+  const asked = new Map<string, Asked>()
+  await Promise.all(
+    servers.map(async (server) => {
+      const lease = leases.get(server.environmentId) ?? null
+      if (lease !== null && lease !== 'live') {
+        return
+      }
+      const stale = !hostFactsAreFresh(
+        getStoredHost(db, server.environmentId)?.facts ?? null,
+        nowMs
+      )
+      const refresh = options.refresh === 'always' || (options.refresh === 'stale' && stale)
+      if (refresh || options.logins) {
+        asked.set(server.environmentId, await askHost(runtime, server, refresh, !!options.logins))
+      }
+    })
   )
   const loads = countHostLoads(db, [COORDINATOR_HOST_ID, ...servers.map((s) => s.environmentId)])
-  const entries = [{ environmentId: COORDINATOR_HOST_ID, name: COORDINATOR_HOST_ID }, ...servers]
-  return entries.map(({ environmentId, name }) => {
+  const entries = [
+    { environmentId: COORDINATOR_HOST_ID, name: COORDINATOR_HOST_ID, peerFingerprint: null },
+    ...servers
+  ]
+  return entries.map(({ environmentId, name, peerFingerprint }) => {
     const stored = getStoredHost(db, environmentId)
-    const settings = stored ?? defaultHostSettings(environmentId)
+    const settings = hostSettings(db, environmentId, peerFingerprint)
     return {
       hostClass: settings.hostClass,
       accepts: settings.accepts,
@@ -95,7 +130,8 @@ export async function listRegisteredHosts(
       leaseState: leases.get(environmentId) ?? null,
       load: loads.get(environmentId) ?? 0,
       identityChangedAt: stored?.identityChangedAt ?? null,
-      probeError: probeErrors.get(environmentId) ?? null
+      probeError: asked.get(environmentId)?.probeError ?? null,
+      logins: asked.get(environmentId)?.logins ?? null
     }
   })
 }

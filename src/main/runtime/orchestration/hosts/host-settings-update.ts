@@ -16,12 +16,16 @@ function rank(tier: HostTrustTier): number {
   return HOST_TRUST_TIERS.length - HOST_TRUST_TIERS.indexOf(tier)
 }
 
-/** The host's environment ID: `local` for this coordinator, else the paired server it names. */
-async function resolveHostId(runtime: OrcaRuntimeService, host: string): Promise<string> {
+/** The host's environment ID and pairing: `local` for this coordinator, else the paired server. */
+async function resolveHost(
+  runtime: OrcaRuntimeService,
+  host: string
+): Promise<{ environmentId: string; peerFingerprint: string | null }> {
   if (host === COORDINATOR_HOST_ID) {
-    return host
+    return { environmentId: host, peerFingerprint: null }
   }
-  return (await runtime.resolveOrchestrationWorkerServer(host)).environmentId
+  const server = await runtime.resolveOrchestrationWorkerServer(host)
+  return { environmentId: server.environmentId, peerFingerprint: server.peerFingerprint }
 }
 
 /**
@@ -36,9 +40,9 @@ export async function updateHostSettings(
   if (ctx.orchestrationCaller?.kind === 'peer') {
     throw new OrchestrationError('forbidden', 'A paired Orca cannot change this Orca’s hosts.')
   }
-  const environmentId = await resolveHostId(runtime, params.host)
+  const { environmentId, peerFingerprint } = await resolveHost(runtime, params.host)
   const db = runtime.getOrchestrationDb()
-  const current = hostSettings(db, environmentId)
+  const current = hostSettings(db, environmentId, peerFingerprint)
   if (params.trust && rank(params.trust) > rank(current.trust) && ctx.orchestrationCaller) {
     throw new OrchestrationError(
       'forbidden',
@@ -61,14 +65,18 @@ export async function updateHostSettings(
     labels,
     maxWorkers: params.maxWorkers === undefined ? current.maxWorkers : params.maxWorkers
   }
-  writeHostSettings(db, environmentId, settings)
+  writeHostSettings(db, environmentId, settings, peerFingerprint)
   return { environmentId, settings }
 }
 
-/** The tier account grants read: the registry's, `none` for any host it does not know. */
+/**
+ * The tier account grants read: the registry's, and `none` for a host it does not know or one
+ * answering under another pairing than the one its trust was given to.
+ */
 export function hostTrustTier(
   runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
-  environmentId: string
+  environmentId: string,
+  peerFingerprint: string
 ): HostTrustTier {
-  return hostSettings(runtime.getOrchestrationDb(), environmentId).trust
+  return hostSettings(runtime.getOrchestrationDb(), environmentId, peerFingerprint).trust
 }

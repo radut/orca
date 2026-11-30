@@ -1,8 +1,14 @@
-import { COORDINATOR_HOST_ID, type RegisteredHost, type WorkWeight } from './host-registry-contract'
+import {
+  COORDINATOR_HOST_ID,
+  effectiveMaxWorkers,
+  type HostLogin,
+  type WorkWeight
+} from './host-registry-contract'
 import { formatHostSelector, hostMatchesSelector, type HostSelector } from './host-selector'
+import { agentRefusal, type HostWithLogins } from './host-agent-fit'
 
-/** A host as placement sees it: its registry view plus whether it answered just now. */
-export type PlacementCandidate = RegisteredHost & {
+/** A host as placement sees it: its registry view, its logins, and whether it answered just now. */
+export type PlacementCandidate = HostWithLogins & {
   /** Why the host could not be asked about itself now; null when it answered or was not asked. */
   probeError: string | null
 }
@@ -12,6 +18,10 @@ export type PlacementRequest = {
   weight: WorkWeight
   /** Hosts never to use, e.g. the one a lost worker ran on. */
   exclude?: readonly string[]
+  /** The agent the work runs, when it runs one. */
+  agent?: string | null
+  /** This coordinator's own logins; null when unknown. */
+  coordinatorLogins?: readonly HostLogin[] | null
 }
 
 export type PlacementVerdict =
@@ -19,7 +29,11 @@ export type PlacementVerdict =
   | { ok: false; reason: string }
 
 /** Why the host cannot take this work, or null when it can. */
-function refusal(host: PlacementCandidate, request: PlacementRequest): string | null {
+function refusal(
+  host: PlacementCandidate,
+  request: PlacementRequest,
+  all: readonly PlacementCandidate[]
+): string | null {
   if (host.leaseState !== null && host.leaseState !== 'live') {
     return `is ${host.leaseState}`
   }
@@ -29,10 +43,13 @@ function refusal(host: PlacementCandidate, request: PlacementRequest): string | 
   if (!host.accepts.includes(request.weight)) {
     return `does not accept ${request.weight} work`
   }
-  if (host.maxWorkers !== null && host.load >= host.maxWorkers) {
-    return `is full (${host.load}/${host.maxWorkers} workers)`
+  const cap = effectiveMaxWorkers(host)
+  if (cap !== null && host.load >= cap) {
+    return `is full (${host.load}/${cap} workers)`
   }
-  return null
+  return request.agent
+    ? agentRefusal(host, request.agent, all, request.coordinatorLogins ?? null)
+    : null
 }
 
 /** Least loaded first; on a tie, keep work off the coordinator, then by name for a stable order. */
@@ -62,7 +79,7 @@ export function placeOnHosts(
   const reasons: string[] = []
   const eligible: PlacementCandidate[] = []
   for (const host of matching) {
-    const why = refusal(host, request)
+    const why = refusal(host, request, hosts)
     if (why === null) {
       eligible.push(host)
     } else {
@@ -72,7 +89,7 @@ export function placeOnHosts(
   if (eligible.length === 0) {
     return {
       ok: false,
-      reason: `No host can take ${request.weight} work for --on ${wanted}: ${reasons.join('; ')}.`
+      reason: `No host can take ${request.weight} ${request.agent ? `${request.agent} ` : ''}work for --on ${wanted}: ${reasons.join('; ')}.`
     }
   }
   return { ok: true, ordered: eligible.toSorted(compareCandidates) }

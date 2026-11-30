@@ -20,16 +20,12 @@ CREATE TABLE IF NOT EXISTS host_registry (
   trust              TEXT NOT NULL CHECK(trust IN ('owner', 'restricted', 'none')),
   labels             TEXT NOT NULL DEFAULT '{}',
   max_workers        INTEGER,
+  -- The pairing the settings were given under; another pairing behind the same ID gets none of them.
+  peer_fingerprint   TEXT,
   installation_id    TEXT,
   identity_changed_at TEXT,
   facts              TEXT,
   updated_at         TEXT NOT NULL DEFAULT (datetime('now'))
-);
--- Which host a start with a request ID was placed on, so its retry goes to the same one.
-CREATE TABLE IF NOT EXISTS host_placements (
-  request_key        TEXT PRIMARY KEY,
-  environment_id     TEXT NOT NULL,
-  created_at         TEXT NOT NULL DEFAULT (datetime('now'))
 );
 `
 
@@ -40,6 +36,7 @@ type HostRow = {
   trust: string
   labels: string
   max_workers: number | null
+  peer_fingerprint: string | null
   installation_id: string | null
   identity_changed_at: string | null
   facts: string | null
@@ -47,6 +44,7 @@ type HostRow = {
 
 export type StoredHost = HostSettings & {
   environmentId: string
+  peerFingerprint: string | null
   installationId: string | null
   identityChangedAt: string | null
   facts: HostFacts | null
@@ -86,6 +84,7 @@ function fromRow(row: HostRow): StoredHost {
     trust: HOST_TRUST_TIERS.find((t) => t === row.trust) ?? 'none',
     labels: parseJson(Labels, row.labels) ?? {},
     maxWorkers: row.max_workers,
+    peerFingerprint: row.peer_fingerprint,
     installationId: row.installation_id,
     identityChangedAt: row.identity_changed_at,
     facts: parseJson(Facts, row.facts)
@@ -106,23 +105,37 @@ export function listStoredHosts(db: OrchestrationDb): StoredHost[] {
   return rows.map(fromRow)
 }
 
-/** The host's settings, its defaults when the owner never set any. */
-export function hostSettings(db: OrchestrationDb, environmentId: string): HostSettings {
-  return getStoredHost(db, environmentId) ?? defaultHostSettings(environmentId)
+/**
+ * The host's settings, its defaults when the owner never set any. Settings given under another
+ * pairing (a re-pair, or another machine behind the same ID) keep their labels but no trust.
+ */
+export function hostSettings(
+  db: OrchestrationDb,
+  environmentId: string,
+  peerFingerprint: string | null
+): HostSettings {
+  const stored = getStoredHost(db, environmentId)
+  if (!stored) {
+    return defaultHostSettings(environmentId)
+  }
+  return stored.peerFingerprint === peerFingerprint ? stored : { ...stored, trust: 'none' }
 }
 
 export function writeHostSettings(
   db: OrchestrationDb,
   environmentId: string,
-  settings: HostSettings
+  settings: HostSettings,
+  peerFingerprint: string | null
 ): void {
   db.db
     .prepare(
-      `INSERT INTO host_registry (environment_id, host_class, accepts, trust, labels, max_workers)
-       VALUES (?, ?, ?, ?, ?, ?)
+      `INSERT INTO host_registry
+         (environment_id, host_class, accepts, trust, labels, max_workers, peer_fingerprint)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(environment_id) DO UPDATE SET
          host_class = excluded.host_class, accepts = excluded.accepts, trust = excluded.trust,
          labels = excluded.labels, max_workers = excluded.max_workers,
+         peer_fingerprint = excluded.peer_fingerprint,
          identity_changed_at = CASE WHEN excluded.trust = host_registry.trust
            THEN host_registry.identity_changed_at ELSE NULL END,
          updated_at = datetime('now')`
@@ -133,7 +146,8 @@ export function writeHostSettings(
       settings.accepts.join(','),
       settings.trust,
       JSON.stringify(settings.labels),
-      settings.maxWorkers
+      settings.maxWorkers,
+      peerFingerprint
     )
 }
 
@@ -145,13 +159,13 @@ export function writeHostSettings(
 export function recordHostFacts(
   db: OrchestrationDb,
   environmentId: string,
-  facts: HostFacts
+  facts: HostFacts,
+  peerFingerprint: string | null
 ): { identityChanged: boolean } {
   return runLifecycleWriteTransaction(db.db, 'host_registry_facts', () => {
     const stored = getStoredHost(db, environmentId)
-    const settings = stored ?? defaultHostSettings(environmentId)
     if (!stored) {
-      writeHostSettings(db, environmentId, settings)
+      writeHostSettings(db, environmentId, defaultHostSettings(environmentId), peerFingerprint)
     }
     const changed =
       !!stored?.installationId &&
@@ -168,37 +182,4 @@ export function recordHostFacts(
       .run(JSON.stringify(facts), changed ? 1 : 0, facts.installationId, environmentId)
     return { identityChanged: changed }
   })
-}
-
-const PLACEMENT_KEEP_DAYS = 7
-
-/** The host an earlier try of this request was placed on, or records this one; first write wins. */
-export function claimHostPlacement(
-  db: OrchestrationDb,
-  requestKey: string,
-  environmentId: string
-): string {
-  return runLifecycleWriteTransaction(db.db, 'host_placement_claim', () => {
-    db.db
-      .prepare(`DELETE FROM host_placements WHERE created_at < datetime('now', ?)`)
-      .run(`-${PLACEMENT_KEEP_DAYS} days`)
-    db.db
-      .prepare(
-        'INSERT INTO host_placements (request_key, environment_id) VALUES (?, ?) ON CONFLICT DO NOTHING'
-      )
-      .run(requestKey, environmentId)
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the row was just written or already there.
-    const row = db.db
-      .prepare('SELECT environment_id FROM host_placements WHERE request_key = ?')
-      .get(requestKey) as { environment_id: string }
-    return row.environment_id
-  })
-}
-
-export function findHostPlacement(db: OrchestrationDb, requestKey: string): string | null {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: one TEXT column or no row.
-  const row = db.db
-    .prepare('SELECT environment_id FROM host_placements WHERE request_key = ?')
-    .get(requestKey) as { environment_id: string } | undefined
-  return row?.environment_id ?? null
 }

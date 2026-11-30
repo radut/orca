@@ -8,9 +8,10 @@ import {
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { placeWorkerStart } from './host-start-placement'
 
-/** Not routed: run here, with these params when placement rewrote them. */
+/** Not routed: run here, with these params when placement rewrote them, and drop the placement's
+ *  hold on its host once that run settled. */
 export type HostRouted =
-  | { handled: false; params?: Record<string, unknown> }
+  | { handled: false; params?: Record<string, unknown>; release?: () => void }
   | { handled: true; result: unknown }
 
 type ServerRoute = (
@@ -44,21 +45,21 @@ export async function routeStartByPlacement(
     return serverRoute(runtime, request, access, values, ctx, on)
   }
   checkDeclaredOrchestrationAccess(access, values, ctx)
-  const placed = await placeWorkerStart(
-    runtime,
-    values,
-    ctx,
-    request.orchestrationRequestId,
-    'heavy'
-  )
+  const placed = await placeWorkerStart(runtime, values, ctx, request.orchestrationRequestId)
+  const placedOn = typeof placed.values.on === 'string' ? placed.values.on : undefined
+  if (placedOn === undefined) {
+    return { handled: false, params: placed.values, release: placed.release }
+  }
   try {
-    const placedOn = typeof placed.values.on === 'string' ? placed.values.on : undefined
-    if (placedOn === undefined) {
-      return { handled: false, params: placed.values }
-    }
     const routed = await serverRoute(runtime, request, access, placed.values, ctx, placedOn)
-    return routed.handled ? routed : { handled: false, params: placed.values }
-  } finally {
+    if (routed.handled) {
+      placed.release()
+      return routed
+    }
+    // An older server: the start runs by today's remote attachment, which records it there.
+    return { handled: false, params: placed.values, release: placed.release }
+  } catch (error) {
     placed.release()
+    throw error
   }
 }
