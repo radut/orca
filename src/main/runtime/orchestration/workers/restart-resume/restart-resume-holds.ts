@@ -1,5 +1,6 @@
 // The workers a restart resume holds: each reopens or binds once, and ends bound or given up.
 
+import type { WorkerAccountGrantRefValue } from '../../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { RuntimeTerminalPromptSubmitHold } from '../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
 import { continueResumedWorker } from './resumed-worker-continue'
@@ -23,8 +24,12 @@ export type TerminalWorkerRestartResumeDeps = {
   reopen: (
     worktreeId: string,
     session: WorkerResumeSession,
-    mutationId: string
+    mutationId: string,
+    dispatchId?: string,
+    switchTo?: WorkerAccountGrantRefValue
   ) => Promise<{ handle: string } | null>
+  /** Ends the agent in this terminal and resolves once it is gone; false when it would not end. */
+  stopAgent?: (handle: string) => Promise<boolean>
   terminalAuthority: (
     handle: string
   ) => { paneKey: string; processIncarnation: string; hostScope?: string } | null
@@ -70,6 +75,9 @@ export type HeldWorker = {
   settled?: (resumed: boolean) => void
   /** That Resume's answer, which a repeat Resume shares. */
   answer?: Promise<boolean>
+  /** An account switch: the grant it reopens on, and its own reopen key per switch. */
+  switchTo?: WorkerAccountGrantRefValue
+  mutationId?: string
 }
 
 export abstract class RestartResumeHolds {
@@ -127,7 +135,13 @@ export abstract class RestartResumeHolds {
       return Promise.resolve(false)
     }
     const { worktreeId, session } = worker.claim
-    const reopened = this.deps.reopen(worktreeId, session, `${dispatchId}:restart-resume`)
+    const reopened = this.deps.reopen(
+      worktreeId,
+      session,
+      worker.mutationId ?? `${dispatchId}:restart-resume`,
+      dispatchId,
+      worker.switchTo
+    )
     let timedOut: (() => void) | undefined
     const timer = this.deps.setTimer(() => {
       console.warn('[orchestration] resuming a terminal worker after a restart timed out', {

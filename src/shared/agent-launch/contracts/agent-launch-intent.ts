@@ -147,6 +147,8 @@ export type AgentLaunchModeReason =
   | 'agent_cli_too_old'
   | 'chat_runtime_not_installed'
   | 'chat_cannot_run_orca_commands'
+  /** The coordinator gave this launch its own account, which only a terminal agent takes yet. */
+  | 'launch_account_pinned'
 
 /** Restates `WorkerStartModeReceipt` in surface-neutral terms so orchestration's receipt and a
  *  mobile or renderer launch report the same vocabulary. */
