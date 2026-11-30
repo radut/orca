@@ -84,7 +84,13 @@ export const ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY =
 export const ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY =
   'orchestration.worker-account-grant.v1' as const
 
+/** Starts an agent attached to one of its workers (`with`, `role`, `keep` on worker-start): on that
+ *  worker's worktree, or a snapshot of it for a reviewer, with the role's git limits. */
+export const ORCHESTRATION_WORKER_ATTACH_RUNTIME_CAPABILITY =
+  'orchestration.worker-attach.v1' as const
+
 export const ORCHESTRATION_RUNTIME_CAPABILITIES = [
+  ORCHESTRATION_WORKER_ATTACH_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY,
   ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY,
   ORCHESTRATION_CLIENT_AGENT_ASKS_RUNTIME_CAPABILITY,

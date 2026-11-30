@@ -78,7 +78,9 @@ export async function resolveLocalWorkerStartLaunch(args: {
     prepared.agent,
     args.caller
   )
-  const launch = accountEnv ? { ...prepared.launch, accountEnv } : prepared.launch
+  // An attached agent's role env (its git guard) rides with the account's; the account wins a clash.
+  const env = args.params.attachEnv ? { ...args.params.attachEnv, ...accountEnv } : accountEnv
+  const launch = env ? { ...prepared.launch, accountEnv: env } : prepared.launch
   return { ...prepared, launch, ...(warning ? { warning } : {}) }
 }
 

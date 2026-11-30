@@ -15,7 +15,7 @@ import {
   type HostSelector
 } from '../../../../shared/orchestration/hosts/host-selector'
 import { placeBySelector } from './host-start-placement'
-import { placeOnNamedHost } from './host-worker-start-placement'
+import { placeOnNamedHost } from './host-named-placement'
 import { workNeeds } from '../../../../shared/orchestration/hosts/host-resources-contract'
 import { checkStartTarget } from './host-start-target'
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'

@@ -6,8 +6,10 @@ import {
   type OrchestrationMethodAccessDeclaration
 } from '../../rpc/methods/orchestration/access/orchestration-method-access'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/orca-session-address-prefix'
-import { placeWorkerStart, type PlacedStart } from './host-worker-start-placement'
+import { placeWorkerStart } from './host-worker-start-placement'
+import type { PlacedStart } from './host-named-placement'
 import { linkWorkNeeds } from '../db/hosts/host-work-needs-store'
+import { recordWorkerAttachment } from '../db/worker-dispatch/worker-attachment-store'
 import type { PlacementExplanation } from '../../../../shared/orchestration/hosts/host-placement-explain'
 
 /** Not routed: run here, with these params when placement rewrote them, and drop the placement's
@@ -37,6 +39,27 @@ function linkStart(runtime: OrcaRuntimeService, placed: PlacedStart, result: unk
   if (placed.key && dispatchId) {
     linkWorkNeeds(runtime.getOrchestrationDb(), placed.key, { dispatchId })
   }
+  if (placed.attach && dispatchId) {
+    // The home side's own record of what this agent is attached to (the host keeps one too).
+    recordWorkerAttachment(runtime.getOrchestrationDb(), { ...placed.attach, dispatchId })
+  }
+}
+
+function text(values: Record<string, unknown>, field: string): string | undefined {
+  const value = values[field]
+  return typeof value === 'string' && value !== '' ? value : undefined
+}
+
+/** The `--on` a call is routed by; an attached start (--with) is placed where its worker's
+ *  worktree is, with or without --on. Undefined: the call runs here unrouted. */
+export function startOn(
+  method: string,
+  values: Record<string, unknown>,
+  serverField: string | undefined
+): string | undefined {
+  const on = serverField ? text(values, serverField) : undefined
+  const attached = method === 'orchestration.workerStart' && text(values, 'with') !== undefined
+  return on ?? (attached ? '' : undefined)
 }
 
 type ServerRoute = (
@@ -67,7 +90,8 @@ export async function routeStartByPlacement(
     (typeof terminal === 'string' && terminal.startsWith(ORCA_SESSION_ADDRESS_PREFIX)) ||
     values.origin !== undefined
   ) {
-    return serverRoute(runtime, request, access, values, ctx, on)
+    // An attached start never routes by an empty --on: it runs here, where its start refuses it.
+    return on === '' ? { handled: false } : serverRoute(runtime, request, access, values, ctx, on)
   }
   checkDeclaredOrchestrationAccess(access, values, ctx)
   const placed = await placeWorkerStart(runtime, values, ctx, request.orchestrationRequestId)

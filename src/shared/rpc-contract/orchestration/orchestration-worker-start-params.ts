@@ -31,6 +31,13 @@ export const WorkerStartParams = lazyZodSchema(() =>
       diskMib: z.number().int().min(0).max(16_777_216).optional(),
       /** A spread plan's host for this start: taken when it still fits, else the next best. */
       prefer: OptionalString,
+      /** Attach to this worker's Dispatch (arch §10): start on its host, on its worktree (a reviewer
+       *  on a snapshot of it), whatever --on would pick. */
+      with: OptionalString,
+      /** What an attached agent may change: peer (default), tester or reviewer. */
+      role: z.enum(['peer', 'tester', 'reviewer']).optional(),
+      /** An attached agent keeps running when the worker it is attached to ends. */
+      keep: z.boolean().optional(),
       /** How long a start on a full pool waits for room (ms, up to 10 min); refused at once without. */
       queueMs: z.number().int().min(0).max(600_000).optional(),
       run: OptionalString,

@@ -1,0 +1,88 @@
+import type { OrchestrationDb } from '../orchestration-db'
+import {
+  WORKER_ATTACH_ROLES,
+  type WorkerAttachment,
+  type WorkerAttachRole
+} from '../../../../../shared/orchestration/workers/worker-attach-contract'
+
+/** Agents attached to a worker (arch §10), on whichever side ran or routed their start: the host
+ *  that runs them, and the coordinator that placed them on a paired server. */
+export const WORKER_ATTACHMENT_SCHEMA_SQL = `
+CREATE TABLE IF NOT EXISTS worker_attachments (
+  dispatch_id         TEXT PRIMARY KEY,
+  parent_dispatch_id  TEXT NOT NULL,
+  role                TEXT NOT NULL CHECK(role IN ('peer', 'tester', 'reviewer')),
+  keep                INTEGER NOT NULL DEFAULT 0,
+  environment_id      TEXT NOT NULL,
+  snapshot_commit     TEXT,
+  snapshot_path       TEXT,
+  created_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_worker_attachments_parent ON worker_attachments(parent_dispatch_id);
+`
+
+export type RecordedAttachment = Omit<WorkerAttachment, 'createdAt'>
+
+export function recordWorkerAttachment(db: OrchestrationDb, attachment: RecordedAttachment): void {
+  db.db
+    .prepare(
+      `INSERT INTO worker_attachments
+         (dispatch_id, parent_dispatch_id, role, keep, environment_id, snapshot_commit, snapshot_path)
+       VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`
+    )
+    .run(
+      attachment.dispatchId,
+      attachment.parentDispatchId,
+      attachment.role,
+      attachment.keep ? 1 : 0,
+      attachment.environmentId,
+      attachment.snapshotCommit,
+      attachment.snapshotPath
+    )
+}
+
+function fromRow(row: Record<string, unknown>): WorkerAttachment | null {
+  const role = WORKER_ATTACH_ROLES.find((r): r is WorkerAttachRole => r === row.role)
+  if (
+    typeof row.dispatch_id !== 'string' ||
+    typeof row.parent_dispatch_id !== 'string' ||
+    typeof row.environment_id !== 'string' ||
+    !role
+  ) {
+    return null
+  }
+  return {
+    dispatchId: row.dispatch_id,
+    parentDispatchId: row.parent_dispatch_id,
+    role,
+    keep: row.keep === 1,
+    environmentId: row.environment_id,
+    snapshotCommit: typeof row.snapshot_commit === 'string' ? row.snapshot_commit : null,
+    snapshotPath: typeof row.snapshot_path === 'string' ? row.snapshot_path : null,
+    createdAt: typeof row.created_at === 'string' ? row.created_at : ''
+  }
+}
+
+/** The agents attached to a worker, oldest first (move/resume and lifecycle read this). */
+export function listWorkerAttachments(
+  db: OrchestrationDb,
+  parentDispatchId: string
+): WorkerAttachment[] {
+  return db.db
+    .prepare(
+      'SELECT * FROM worker_attachments WHERE parent_dispatch_id = ? ORDER BY created_at, dispatch_id'
+    )
+    .all(parentDispatchId)
+    .flatMap((row) => fromRow(row) ?? [])
+}
+
+/** What a Dispatch is attached to, if it is an attached agent. */
+export function getWorkerAttachment(
+  db: OrchestrationDb,
+  dispatchId: string
+): WorkerAttachment | null {
+  const row = db.db
+    .prepare('SELECT * FROM worker_attachments WHERE dispatch_id = ?')
+    .get(dispatchId)
+  return row ? fromRow(row) : null
+}
