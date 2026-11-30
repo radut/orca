@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
-import { request as httpsRequest } from 'node:https'
+import { createServer as createTlsServer, request as httpsRequest } from 'node:https'
+import { TLSSocket } from 'node:tls'
 import { pipeline } from 'node:stream'
 import {
   ModelRelayUsageTap,
@@ -46,6 +47,9 @@ export type ModelRelayServerDeps = {
   onLoginWaiting?: (account: ModelRelayAccountHome) => void
   /** Whether the launch's host may still use this coordinator's accounts (trust can drop). */
   launchAllowed?: (launch: ModelRelayLaunch) => boolean
+  /** Mutual TLS: only hosts with a client certificate from this CA connect, and a token is honoured
+   *  only from the host its certificate names (URI SAN orca-host:<environmentId>). */
+  tls?: { cert: Buffer; key: Buffer; clientCa: Buffer }
   /** One line per request: method, route, status; never a header or a body. */
   log?: (line: string) => void
 }
@@ -112,6 +116,32 @@ function readBody(req: IncomingMessage): Promise<Buffer | null> {
   })
 }
 
+const HOST_SAN = /(?:^|,\s*)URI:orca-host:([A-Za-z0-9._:-]{1,256})(?:,|$)/
+
+/** The paired host a client certificate names; null without one (plain HTTP, or none presented). */
+export function certifiedHostId(req: IncomingMessage): string | null {
+  if (!(req.socket instanceof TLSSocket) || !req.socket.authorized) {
+    return null
+  }
+  const san = req.socket.getPeerCertificate().subjectaltname ?? ''
+  return HOST_SAN.exec(san)?.[1] ?? null
+}
+
+/** With mutual TLS the certificate names the host; on the tailnet without it, the first address
+ *  the token was presented from stands in for it. */
+function presentedFromItsHost(
+  deps: ModelRelayServerDeps,
+  req: IncomingMessage,
+  token: string,
+  launch: ModelRelayLaunch
+): boolean {
+  if (deps.tls) {
+    const host = certifiedHostId(req)
+    return host !== null && host === launch.environmentId
+  }
+  return deps.tokens.bindSource(token, (req.socket.remoteAddress ?? '').replace(/^::ffff:/, ''))
+}
+
 function refuse(res: ServerResponse, status: number, message: string): void {
   res.writeHead(status, { 'content-type': 'application/json' })
   res.end(JSON.stringify({ type: 'error', error: { type: 'relay_error', message } }))
@@ -129,13 +159,12 @@ async function relay(
   }
   const token = presentedRelayToken(req.headers)
   const launch = deps.tokens.resolve(token)
-  const source = (req.socket.remoteAddress ?? '').replace(/^::ffff:/, '')
   if (
     !launch ||
     !token ||
     launch.agent !== route.agent ||
     deps.launchAllowed?.(launch) === false ||
-    !deps.tokens.bindSource(token, source)
+    !presentedFromItsHost(deps, req, token, launch)
   ) {
     refuse(res, 401, 'This launch has no relay grant here.')
     return
@@ -220,7 +249,7 @@ export function startModelRelayServer(
   listen: { host: string; port: number },
   deps: ModelRelayServerDeps
 ): Promise<ModelRelayServer> {
-  const server: Server = createServer((req, res) => {
+  const handle = (req: IncomingMessage, res: ServerResponse): void => {
     relay(deps, req, res).catch(() => {
       // The cause may carry provider text: only that the relay failed is told.
       deps.log?.(`${req.method ?? '?'} ${(req.url ?? '').split('?')[0]} -> relay failure`)
@@ -230,7 +259,20 @@ export function startModelRelayServer(
         res.destroy()
       }
     })
-  })
+  }
+  const server: Server = deps.tls
+    ? createTlsServer(
+        {
+          cert: deps.tls.cert,
+          key: deps.tls.key,
+          ca: deps.tls.clientCa,
+          requestCert: true,
+          rejectUnauthorized: true,
+          minVersion: 'TLSv1.3'
+        },
+        handle
+      )
+    : createServer(handle)
   // No route upgrades: a client asking for a WebSocket hears it at once and falls back to HTTP.
   server.on('upgrade', (_req, socket) => {
     socket.end('HTTP/1.1 426 Upgrade Required\r\nConnection: close\r\nContent-Length: 0\r\n\r\n')
@@ -243,7 +285,7 @@ export function startModelRelayServer(
       const address = server.address()
       const port = typeof address === 'object' && address ? address.port : listen.port
       resolve({
-        url: `http://${listen.host}:${port}`,
+        url: `${deps.tls ? 'https' : 'http'}://${listen.host}:${port}`,
         close: () => new Promise((done) => server.close(() => done()))
       })
     })

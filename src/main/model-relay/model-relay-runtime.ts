@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { getClaudeProfileRouter } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { getSystemCodexHomePath } from '../codex/configuration/homes/codex-home-paths'
@@ -24,6 +25,29 @@ import {
 export const MODEL_RELAY_LISTEN_ENV = 'ORCA_MODEL_RELAY_LISTEN'
 /** Set when the coordinator's own agents also go through the relay: then it alone refreshes logins. */
 export const MODEL_RELAY_OWNS_REFRESH_ENV = 'ORCA_MODEL_RELAY_OWNS_REFRESH'
+
+/** Paths of the relay's server certificate, its key and the CA its hosts' client certificates
+ *  chain to: all three turn on mutual TLS; none leaves plain HTTP (tailnet only). */
+export const MODEL_RELAY_TLS_ENV = {
+  cert: 'ORCA_MODEL_RELAY_TLS_CERT',
+  key: 'ORCA_MODEL_RELAY_TLS_KEY',
+  clientCa: 'ORCA_MODEL_RELAY_TLS_CLIENT_CA'
+} as const
+
+/** Mutual TLS from the environment; throws when only some of the three are set. */
+export function modelRelayTls(
+  env: NodeJS.ProcessEnv
+): { cert: Buffer; key: Buffer; clientCa: Buffer } | undefined {
+  const paths = Object.values(MODEL_RELAY_TLS_ENV).map((name) => env[name]?.trim() ?? '')
+  if (paths.every((path) => path === '')) {
+    return undefined
+  }
+  if (paths.some((path) => path === '')) {
+    throw new Error('The relay needs all of its TLS certificate, key and client CA, or none.')
+  }
+  const [cert, key, clientCa] = paths.map((path) => readFileSync(path))
+  return { cert, key, clientCa }
+}
 
 // A wildcard would expose the relay on every interface; it must name the tailnet or LAN address.
 const WILDCARD_HOSTS = new Set(['0.0.0.0', '::', ''])
@@ -173,7 +197,9 @@ export async function startModelRelayFromEnvironment(
     }
   }
   const accounting = new ModelRelayAccounting(saved, (row) => saveModelRelayUsage(db, row))
+  const tls = modelRelayTls(env)
   const deps: ModelRelayServerDeps = {
+    ...(tls ? { tls } : {}),
     tokens,
     accounting,
     ownsRefresh: env[MODEL_RELAY_OWNS_REFRESH_ENV] === '1',
