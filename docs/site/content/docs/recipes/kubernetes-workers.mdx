@@ -10,7 +10,7 @@ This page is an example: adapt the namespace, image and sizes to your cluster.
 
 - A cluster with agent-sandbox v1.0 or later (core and extensions) installed.
 - A namespace for the workers, with a `ResourceQuota`, and a `SandboxTemplate` whose pod runs `orca-ide serve` (or `orca serve`) on its pod IP, port 6768, with `--no-pairing`.
-- Network reach from the coordinating Orca to the pod IPs (routed pod network, VPN or tailnet). Allow ingress on 6768 only from the coordinator.
+- Network reach from the coordinating Orca to the pod IPs (routed pod network, VPN or tailnet), or, with `ORCA_K8S_EXPOSE=loadbalancer`, to a LoadBalancer Service the recipe creates per member. Allow ingress on 6768 only from the coordinator.
 - A `SandboxWarmPool` (one pre-started pod makes a start take about a second).
 - A kubeconfig on the coordinator for a service account limited to that namespace: `sandboxclaims` (create, delete, get), `sandboxes` (get, patch), `sandboxwarmpools`, `sandboxtemplates`, `resourcequotas`, `pods` (get, list) and `pods/exec` (create).
 - `kubectl` and `jq` on the coordinator.
@@ -85,7 +85,9 @@ The optional `capacity` step prints what the namespace has left as ResourceQuota
 # Orca environment recipe for Kubernetes: one agent-sandbox Sandbox per instance, claimed from a
 # SandboxWarmPool whose template runs `orca-ide serve` on the pod IP. Usage: k8s-sandbox.sh create|suspend|resume|destroy|capacity
 # Needs kubectl and jq. Settings: KUBECONFIG (a namespace-scoped account), ORCA_K8S_NAMESPACE,
-# ORCA_K8S_WARM_POOL, ORCA_K8S_PROJECT_ROOT, ORCA_K8S_READY_TIMEOUT (seconds).
+# ORCA_K8S_WARM_POOL, ORCA_K8S_PROJECT_ROOT, ORCA_K8S_READY_TIMEOUT (seconds), ORCA_K8S_EXPOSE
+# (pod: dial the pod IP; loadbalancer: one LoadBalancer Service per member, allowed from the comma
+# list ORCA_K8S_LB_SOURCE_RANGES, for coordinators that cannot reach pod IPs).
 # Exit 75 = no capacity now (quota or no schedulable node); Orca refuses the start with the reason.
 set -euo pipefail
 mode=${1:?create|suspend|resume|destroy|capacity}
@@ -93,6 +95,7 @@ ns=${ORCA_K8S_NAMESPACE:-orca-agents}
 pool=${ORCA_K8S_WARM_POOL:-orca-worker}
 root=${ORCA_K8S_PROJECT_ROOT:-/var/lib/orca/workspaces}
 ready_timeout=${ORCA_K8S_READY_TIMEOUT:-300}
+expose=${ORCA_K8S_EXPOSE:-pod}
 k() { kubectl -n "$ns" "$@"; }
 no_capacity() { echo "no capacity: $*" >&2; exit 75; }
 
@@ -114,10 +117,41 @@ wait_ready() {
   return 1
 }
 
+# The address the coordinator dials: the pod IP, or the member's own LoadBalancer Service (named
+# after the claim, created once, kept while suspended, deleted with the member).
+member_address() {
+  local claim=$1 sandbox=$2 name uid ip deadline=$((SECONDS + 120))
+  if [[ $expose != loadbalancer ]]; then
+    k get pod "$sandbox" -o jsonpath='{.status.podIP}'
+    return
+  fi
+  if ! k get service "$claim" >/dev/null 2>&1; then
+    name=$(k get pod "$sandbox" -o jsonpath='{.metadata.labels.app\.kubernetes\.io/name}')
+    uid=$(k get pod "$sandbox" -o jsonpath='{.metadata.labels.agents\.x-k8s\.io/claim-uid}')
+    jq -nc --arg c "$claim" --arg n "$name" --arg u "$uid" \
+      --arg r "${ORCA_K8S_LB_SOURCE_RANGES:?ORCA_K8S_EXPOSE=loadbalancer needs ORCA_K8S_LB_SOURCE_RANGES}" \
+      '{apiVersion:"v1", kind:"Service",
+        metadata:{name:$c, labels:{"app.kubernetes.io/managed-by":"orca", "orca.dev/pool-member":$c}},
+        spec:{type:"LoadBalancer", externalTrafficPolicy:"Local", loadBalancerSourceRanges:($r | split(",")),
+          selector:{"app.kubernetes.io/name":$n, "agents.x-k8s.io/claim-uid":$u},
+          ports:[{name:"orca", port:6768, targetPort:6768, protocol:"TCP"}]}}' | k create -f - >&2
+  fi
+  while ((SECONDS < deadline)); do
+    ip=$(k get service "$claim" -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+    if [[ -n $ip ]]; then
+      echo "$ip"
+      return
+    fi
+    sleep 2
+  done
+  echo "service $claim got no LoadBalancer IP" >&2
+  return 1
+}
+
 # A fresh access link from the running server, printed as the recipe result.
 print_result() {
   local claim=$1 sandbox=$2 ip code
-  ip=$(k get pod "$sandbox" -o jsonpath='{.status.podIP}')
+  ip=$(member_address "$claim" "$sandbox")
   code=$(k exec "$sandbox" -c orca -- orca-ide pair --address "$ip" --json | jq -er '.result.pairingUrl // .pairingUrl')
   jq -nc --arg code "$code" --arg root "$root" --arg claim "$claim" --arg sandbox "$sandbox" --arg ns "$ns" \
     '{schemaVersion:1, connection:{type:"orca-server", pairingCode:$code, projectRoot:$root},
@@ -177,6 +211,7 @@ case $mode in
     payload=$(cat); claim=$(payload_field resourceId)
     # Deleting the claim deletes its Sandbox, pod and home PVC (StorageClass reclaimPolicy Delete).
     k delete sandboxclaim "$claim" --ignore-not-found --wait=true >&2
+    if [[ $expose == loadbalancer ]]; then k delete service "$claim" --ignore-not-found >&2; fi
     ;;
   capacity)
     # Every quota in the namespace, hard and used (they count every pod there, not only ours).
@@ -186,10 +221,10 @@ case $mode in
 esac
 ```
 
-- **create** claims a sandbox from the warm pool, waits for its pod, asks the running server for an access link with `orca-ide pair --address <pod IP>` and prints it as the recipe result. It exits **75** when the namespace quota has no room or the pod cannot be scheduled.
+- **create** claims a sandbox from the warm pool, waits for its pod, asks the running server for an access link with `orca-ide pair --address <pod IP>` (or the IP of the member's own LoadBalancer Service with `ORCA_K8S_EXPOSE=loadbalancer`) and prints it as the recipe result. It exits **75** when the namespace quota has no room or the pod cannot be scheduled.
 - **suspend** sets the sandbox to `Suspended`: the pod goes, the volume stays.
 - **resume** sets it back to `Running` and prints a fresh link, because the pod IP changes. Orca keeps the saved pairing and only points it at the new address.
-- **destroy** deletes the claim, which deletes the sandbox and its volume.
+- **destroy** deletes the claim, which deletes the sandbox and its volume, and the member's LoadBalancer Service when it has one.
 - **capacity** prints the namespace's quotas (`hard` minus `used` is the room left) for the pool to read before it grows.
 
 ## Pools
