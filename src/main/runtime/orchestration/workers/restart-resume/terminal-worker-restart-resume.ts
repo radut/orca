@@ -236,14 +236,21 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
     }
     // Held before any await, so a concurrent switch or restart of this worker finds it taken.
     // Working, so the resumed agent is asked once to redo the turn the limit cut.
-    this.held.set(dispatchId, {
+    const worker: HeldWorker = {
       claim: { ...claim, presence: 'working' },
       fail,
       switchTo: change.switchTo,
       mutationId: change.mutationId
-    })
-    if (change.oldHandle && !(await this.deps.stopAgent?.(change.oldHandle))) {
-      this.held.delete(dispatchId)
+    }
+    this.held.set(dispatchId, worker)
+    const stopped = change.oldHandle
+      ? await (this.deps.stopAgent?.(change.oldHandle) ?? Promise.resolve(false)).catch(() => false)
+      : true
+    if (!stopped) {
+      // Only this switch's own hold: a newer owner of the worker keeps its.
+      if (this.held.get(dispatchId) === worker) {
+        this.held.delete(dispatchId)
+      }
       return 'stop_failed'
     }
     return (await this.reopen(dispatchId)) ? 'switched' : 'failed'
