@@ -12,7 +12,9 @@ export const AiReviewRunParams = lazyZodSchema(() =>
     range: AiReviewRangeSchema,
     reviewers: z.array(REVIEWER_ID).min(1).max(8),
     promptTemplate: z.string().max(20_000).optional(),
-    origin: AiReviewOriginSchema.optional()
+    origin: AiReviewOriginSchema.optional(),
+    supersede: z.boolean().optional(),
+    skipIfSameDiff: z.boolean().optional()
   })
 )
 
@@ -32,8 +34,6 @@ export const AiReviewFindingsParams = lazyZodSchema(() =>
     runId: z.string().min(1).max(80).optional(),
     reviewerId: REVIEWER_ID.optional(),
     origin: AiReviewOriginSchema.optional(),
-    supersede: z.boolean().optional(),
-    skipIfSameDiff: z.boolean().optional(),
     /** Findings already sent to an agent are left out unless asked for. */
     includeSent: z.boolean().optional()
   })
