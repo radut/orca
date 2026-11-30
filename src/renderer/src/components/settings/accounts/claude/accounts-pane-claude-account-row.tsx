@@ -3,7 +3,7 @@ import type { ClaudeRateLimitAccountsState } from '../../../../../../shared/agen
 import { getManagedAccountPrimaryLabel } from '../../../../../../shared/agent-accounts/managed-account-display-names'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { selectClaudeProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
+import { selectClaudeProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
 import { signInClaudeAccountOnHost } from '@/runtime/provider-accounts/sign-in/runtime-host-account-sign-in-client'
 import { Badge } from '../../../ui/badge'
 import { Button } from '../../../ui/button'
@@ -25,6 +25,7 @@ import {
 } from './claude-sign-in-link-menu'
 import { AccountRenameButton, renameTargetFor } from '../account-rename-button'
 import { getObservedAccountPlan } from '@/lib/provider-accounts/observed-account-plans'
+import { getClaudeAccountOrganizationLabel } from '@/lib/provider-accounts/claude-account-label'
 
 export function renderClaudeAccountRow(
   account: ClaudeRateLimitAccountsState['accounts'][number],
@@ -59,6 +60,7 @@ export function renderClaudeAccountRow(
   const plan = getObservedAccountPlan(claudeAccountPlans, account.id, accountRuntimeView)
   // A named row keeps its sign-in email visible, most of all when it needs signing in.
   const namedEmail = account.displayName ? account.email : null
+  const organization = getClaudeAccountOrganizationLabel(account, t)
   const reauthenticate = (copyLink: boolean): Promise<void> =>
     runClaudeAccountAction(
       `reauth:${account.id}`,
@@ -124,10 +126,11 @@ export function renderClaudeAccountRow(
               account.needsSignIn
                 ? [
                     namedEmail,
+                    organization,
                     t('accounts.claude.signInRequired', 'Sign in again to use this account')
                   ]
                 : [
-                    account.organizationName,
+                    organization,
                     plan,
                     namedEmail,
                     formatAccountTimestamp(account.lastAuthenticatedAt, intlLocale)
