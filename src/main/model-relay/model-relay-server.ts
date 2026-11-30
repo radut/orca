@@ -17,6 +17,7 @@ import {
   type ModelRelayLaunchTokens
 } from './model-relay-launch-tokens'
 import {
+  downstreamHeaders,
   matchModelRelayRoute,
   upstreamHeaders,
   upstreamPath,
@@ -95,9 +96,9 @@ async function relay(
   req: IncomingMessage,
   res: ServerResponse
 ): Promise<void> {
-  const route = matchModelRelayRoute(req.url ?? '')
+  const route = matchModelRelayRoute(req.method ?? 'GET', req.url ?? '')
   if (!route) {
-    refuse(res, 404, 'No such relay route.')
+    refuse(res, 403, 'The relay does not carry this call.')
     return
   }
   const token = presentedRelayToken(req.headers)
@@ -153,7 +154,7 @@ async function relay(
     deps.log?.(`${where} -> ${answer.status}`)
     const streaming = String(answer.headers['content-type'] ?? '').includes('event-stream')
     const tap = new ModelRelayUsageTap(streaming)
-    res.writeHead(answer.status, answer.headers)
+    res.writeHead(answer.status, downstreamHeaders(answer.headers))
     answer.body.on('data', (chunk: Buffer) => tap.push(chunk))
     answer.body.pipe(res)
     answer.body.on('end', () =>

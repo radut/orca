@@ -1,0 +1,122 @@
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { getClaudeProfileRouter } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
+import { getSystemCodexHomePath } from '../codex/configuration/homes/codex-home-paths'
+import {
+  noteAccountExhausted,
+  workerAccountCandidates
+} from '../runtime/orchestration/worker-accounts/worker-account-candidates'
+import { pickWorkerAccount } from '../runtime/orchestration/worker-accounts/worker-account-pick'
+import { WORKER_ACCOUNT_SPREAD } from '../../shared/orchestration/worker-accounts/worker-account-grant'
+import { ModelRelayAccounting } from './model-relay-accounting'
+import type { ModelRelayAccountHome } from './model-relay-credentials'
+import { ModelRelayLaunchTokens, type ModelRelayLaunch } from './model-relay-launch-tokens'
+import type { ModelRelayAgent } from './model-relay-routes'
+import { startModelRelayServer, type ModelRelayServer } from './model-relay-server'
+
+/** `host:port` the relay listens on, e.g. the coordinator's tailnet address. Unset: no relay. */
+export const MODEL_RELAY_LISTEN_ENV = 'ORCA_MODEL_RELAY_LISTEN'
+
+type RelayRuntime = Pick<OrcaRuntimeService, 'getAccountsSnapshot' | 'requireStore'>
+
+export type ActiveModelRelay = {
+  server: ModelRelayServer
+  tokens: ModelRelayLaunchTokens
+  accounting: ModelRelayAccounting
+}
+
+let active: ActiveModelRelay | null = null
+
+/** The running relay, for launches that issue tokens and for usage reads; null when it is off. */
+export function getModelRelay(): ActiveModelRelay | null {
+  return active
+}
+
+export function parseModelRelayListen(
+  value: string | undefined
+): { host: string; port: number } | null {
+  const match = value?.trim().match(/^(\[[0-9a-fA-F:]+\]|[0-9a-zA-Z.-]+):(\d{1,5})$/)
+  const port = match ? Number(match[2]) : Number.NaN
+  if (!match || !Number.isInteger(port) || port < 1 || port > 65_535) {
+    return null
+  }
+  return { host: match[1].replace(/^\[|\]$/g, ''), port }
+}
+
+/** Where an account's login lives on this coordinator; null System default means the CLI's own. */
+export function modelRelayAccountHome(
+  runtime: Pick<OrcaRuntimeService, 'requireStore'>,
+  agent: ModelRelayAgent,
+  accountId: string | null
+): ModelRelayAccountHome | null {
+  if (agent === 'claude') {
+    const router = getClaudeProfileRouter()
+    if (!router) {
+      return null
+    }
+    if (accountId === null || router.coveredBySystemDefault(accountId)) {
+      return { agent, accountId, home: router.systemDefaultHome() }
+    }
+    return router.savedAccount(accountId)
+      ? { agent, accountId, home: router.accountHome(accountId) }
+      : null
+  }
+  if (accountId === null) {
+    return { agent, accountId, home: getSystemCodexHomePath() }
+  }
+  const account = runtime
+    .requireStore()
+    .getSettings()
+    .codexManagedAccounts?.find((saved) => saved.id === accountId)
+  return account && account.managedHomeRuntime !== 'wsl'
+    ? { agent, accountId, home: account.managedHomePath }
+    : null
+}
+
+/** On a usage limit: the saved account with the most usage left by this coordinator's readings. */
+async function nextRelayAccount(
+  runtime: RelayRuntime,
+  launch: ModelRelayLaunch,
+  resetsAt: number | null
+): Promise<string | undefined> {
+  if (launch.accountId === null) {
+    return undefined
+  }
+  noteAccountExhausted(launch.accountId, resetsAt)
+  const snapshot = await runtime.getAccountsSnapshot()
+  const pick = pickWorkerAccount(
+    WORKER_ACCOUNT_SPREAD,
+    workerAccountCandidates(snapshot, launch.agent, () => false)
+  )
+  // A pick that only waits on a reset, or the same account, leaves the limit to the agent.
+  return pick.kind === 'account' &&
+    pick.exhaustedUntil === undefined &&
+    pick.accountId !== launch.accountId
+    ? pick.accountId
+    : undefined
+}
+
+/** Starts the relay when the coordinator is configured for it; returns its stop, or null. */
+export async function startModelRelayFromEnvironment(
+  runtime: RelayRuntime,
+  env: NodeJS.ProcessEnv = process.env
+): Promise<(() => Promise<void>) | null> {
+  const listen = parseModelRelayListen(env[MODEL_RELAY_LISTEN_ENV])
+  if (!listen || active) {
+    return null
+  }
+  const tokens = new ModelRelayLaunchTokens()
+  const accounting = new ModelRelayAccounting()
+  const server = await startModelRelayServer(listen, {
+    tokens,
+    accounting,
+    accountHome: (agent, accountId) => modelRelayAccountHome(runtime, agent, accountId),
+    onUsageLimit: (launch, resetsAt) => nextRelayAccount(runtime, launch, resetsAt),
+    log: (line) => console.info('[model-relay]', line)
+  })
+  active = { server, tokens, accounting }
+  console.info('[model-relay] listening', server.url)
+  return async () => {
+    active = null
+    await server.close()
+  }
+}

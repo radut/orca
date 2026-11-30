@@ -10,21 +10,47 @@ export type ModelRelayRoute = {
   upstreamHost: string
   /** Path prefix on the provider the rest of the request path is appended to. */
   upstreamBase: string
+  /** The only calls carried, as `METHOD /path` after the prefix; anything else is refused unread. */
+  allowed: readonly string[]
 }
 
 /** Claude: `ANTHROPIC_BASE_URL=<relay>/anthropic`. Codex: model provider and `chatgpt_base_url`
  *  at `<relay>/chatgpt` (its ChatGPT login talks to chatgpt.com/backend-api). */
 export const MODEL_RELAY_ROUTES: readonly ModelRelayRoute[] = [
-  { agent: 'claude', prefix: '/anthropic', upstreamHost: 'api.anthropic.com', upstreamBase: '' },
-  { agent: 'codex', prefix: '/chatgpt', upstreamHost: 'chatgpt.com', upstreamBase: '/backend-api' }
+  {
+    agent: 'claude',
+    prefix: '/anthropic',
+    upstreamHost: 'api.anthropic.com',
+    upstreamBase: '',
+    allowed: ['POST /v1/messages', 'POST /v1/messages/count_tokens', 'GET /v1/models']
+  },
+  {
+    agent: 'codex',
+    prefix: '/chatgpt',
+    upstreamHost: 'chatgpt.com',
+    upstreamBase: '/backend-api',
+    allowed: ['POST /codex/responses', 'GET /codex/models']
+  }
 ]
 
-export function matchModelRelayRoute(path: string): ModelRelayRoute | null {
+/** A path with nothing that could step outside its route: no dot segments, encodings or doubles. */
+function isPlainPath(path: string): boolean {
   return (
-    MODEL_RELAY_ROUTES.find(
-      (route) => path === route.prefix || path.startsWith(`${route.prefix}/`)
-    ) ?? null
+    path.startsWith('/') &&
+    !/[\\%]|\/\/|(^|\/)\.{1,2}(\/|$)/.test(path) &&
+    /^[A-Za-z0-9/_.-]*$/.test(path)
   )
+}
+
+/** The route a request takes; null for any path or method its route does not carry. */
+export function matchModelRelayRoute(method: string, url: string): ModelRelayRoute | null {
+  const path = url.split('?')[0]
+  if (!isPlainPath(path)) {
+    return null
+  }
+  const route = MODEL_RELAY_ROUTES.find((candidate) => path.startsWith(`${candidate.prefix}/`))
+  const call = route ? `${method.toUpperCase()} ${path.slice(route.prefix.length)}` : ''
+  return route?.allowed.includes(call) ? route : null
 }
 
 export function upstreamPath(route: ModelRelayRoute, path: string): string {
@@ -76,6 +102,29 @@ export function upstreamHeaders(
     headers['anthropic-beta'] = [...new Set([...betas, CLAUDE_OAUTH_BETA])].join(',')
   } else if (credential.providerAccountId) {
     headers['chatgpt-account-id'] = credential.providerAccountId
+  }
+  return headers
+}
+
+// Hop-by-hop and identity headers the provider sends that never reach the host.
+const DROPPED_RESPONSE_HEADERS = new Set([
+  'connection',
+  'keep-alive',
+  'proxy-authenticate',
+  'transfer-encoding',
+  'upgrade',
+  'trailer',
+  'set-cookie'
+])
+
+export function downstreamHeaders(
+  incoming: Readonly<Record<string, string | string[] | undefined>>
+): Record<string, string | string[]> {
+  const headers: Record<string, string | string[]> = {}
+  for (const [name, value] of Object.entries(incoming)) {
+    if (value !== undefined && !DROPPED_RESPONSE_HEADERS.has(name.toLowerCase())) {
+      headers[name] = value
+    }
   }
   return headers
 }
