@@ -38,9 +38,17 @@ export type FederationLeaseDeps = {
   now?: () => number
 }
 
-/** Settled for good here. A replaced one stays probed until its host reports the old copy settled. */
-function needsNoProbe(lease: StoredDispatchLease | null): boolean {
-  return lease?.resolution?.kind === 'abandoned'
+/** Settled for good here. A replaced one stays probed until its host reports the old copy settled,
+ *  unless evidence says its server is gone for good: the copy cannot run without it. */
+function needsNoProbe(
+  lease: StoredDispatchLease | null,
+  server: FederationServerLease | null
+): boolean {
+  const kind = lease?.resolution?.kind
+  return (
+    kind === 'abandoned' ||
+    (kind === 'replaced' && server?.state === 'lost' && server.lostReason === 'evidence_gone')
+  )
 }
 
 /** Holds a lease on every paired server running this Orca's work and raises events on its changes.
@@ -193,7 +201,8 @@ export class FederationLeaseMonitor {
     const probed = new Set<string>()
     for (const facts of work) {
       probed.add(facts.dispatchId)
-      if (!needsNoProbe(readDispatchLease(db, facts.dispatchId))) {
+      const server = readServerLease(db, facts.environmentId)
+      if (!needsNoProbe(readDispatchLease(db, facts.dispatchId), server)) {
         servers.set(facts.environmentId, facts.environmentName)
       }
     }

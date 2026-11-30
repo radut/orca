@@ -32,6 +32,7 @@ export const ORCHESTRATION_SERVER_LEASE_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'dispatch', 'resolution', 'replacement', 'operation'],
     notes: [
       'Compare-and-set: of two callers only one resolves a lease; the other gets resolved false.',
+      'abandoned only stops watching: it does not stop the worker. Stop it on its server first (worker-stop), or it keeps running unwatched.',
       'moving marks a deliberate move before its stop, so no lost event follows, and prints its operation id; only --operation <that id> settles it as replaced or abandoned. resumed puts the lease back to live.'
     ]
   }
