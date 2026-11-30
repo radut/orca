@@ -42,14 +42,13 @@ export function recordSessionArchiveDispatch(
 
 /** The next turn number to archive, claimed only while the Dispatch is still active here. */
 export function claimNextArchiveTurn(db: OrchestrationDb, dispatchId: string): number | null {
-  const claimed = db.db
+  const claimed: unknown = db.db
     .prepare(
       `UPDATE session_archive_dispatches SET turn = turn + 1, updated_at = datetime('now')
         WHERE dispatch_id = ? AND state = 'active' RETURNING turn`
     )
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: RETURNING turn yields this one column.
-    .get(dispatchId) as { turn: number } | undefined
-  return claimed?.turn ?? null
+    .get(dispatchId)
+  return integerColumn(claimed, 'turn')
 }
 
 export function noteArchiveTurnPacked(
@@ -132,7 +131,7 @@ export function beginTaskMove(
        VALUES (?, 0, ?) ON CONFLICT(task_id) DO NOTHING`
     )
     .run(taskId, fromDispatchId)
-  const claimed = db.db
+  const claimed: unknown = db.db
     .prepare(
       `UPDATE task_move_generations
           SET generation = generation + 1, state = ?, last_error = NULL, current_dispatch_id = ?,
@@ -141,9 +140,8 @@ export function beginTaskMove(
         WHERE task_id = ? AND state IN ('idle', 'failed')
         RETURNING generation`
     )
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: RETURNING generation yields this one column.
-    .get(state, fromDispatchId, state, taskId) as { generation: number } | undefined
-  return claimed?.generation ?? null
+    .get(state, fromDispatchId, state, taskId)
+  return integerColumn(claimed, 'generation')
 }
 
 /** The move landed: the new attempt is the Task's current one. */
@@ -178,4 +176,12 @@ export function failTaskMove(
         WHERE task_id = ? AND generation = ?`
     )
     .run(error, retryAt, taskId, generation)
+}
+
+function integerColumn(row: unknown, column: string): number | null {
+  if (typeof row !== 'object' || row === null || !(column in row)) {
+    return null
+  }
+  const value: unknown = Reflect.get(row, column)
+  return typeof value === 'number' && Number.isSafeInteger(value) ? value : null
 }

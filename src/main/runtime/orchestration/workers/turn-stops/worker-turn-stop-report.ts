@@ -116,6 +116,8 @@ export type WorkerTurnStopReportDeps = {
   chatWaitsOnBackground?: (sessionId: string) => boolean
   /** A person stopped this chat's background work at or after `since`. */
   backgroundStopRequestedSince?: (sessionId: string, since: number) => boolean
+  /** A worker of this host rests at a turn fence: its turn can be archived. */
+  onTurnFence?: (dispatchId: string) => void
 }
 
 export function workerTurnStopDispatchId(target: WorkerTurnStopDispatch): string {

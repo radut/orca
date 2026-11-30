@@ -161,10 +161,11 @@ export async function restoreWorktreeRepo(
     await git(cwd, ['bundle', 'verify', bundle])
     await git(cwd, ['fetch', '--quiet', '--no-tags', bundle, '+refs/orca/*:refs/orca-restore/*'])
   }
-  await git(cwd, ['reset', '--hard', '-q', repo.head])
+  // The manifest admits only full object ids here; `--end-of-options` keeps them revisions anyway.
+  await git(cwd, ['reset', '--hard', '-q', '--end-of-options', repo.head])
   if (repo.snapshot) {
     // Two-tree read-tree moves the working tree to the snapshot; the mixed reset keeps it as changes.
-    await git(cwd, ['read-tree', '-u', '-m', repo.head, repo.snapshot])
+    await git(cwd, ['read-tree', '-u', '-m', '--end-of-options', repo.head, repo.snapshot])
     await git(cwd, ['reset', '-q'])
   }
   await gitOrNull(cwd, ['for-each-ref', '--format=delete %(refname)', 'refs/orca-restore/']).then(

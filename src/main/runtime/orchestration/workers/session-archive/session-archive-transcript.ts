@@ -1,5 +1,6 @@
-import { copyFile, cp, lstat, mkdir, realpath } from 'node:fs/promises'
-import { basename, dirname, join, relative, sep } from 'node:path'
+import { copyFile, lstat, mkdir, realpath } from 'node:fs/promises'
+import { copyPath } from '../../../../../shared/copy-path'
+import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path'
 import { encodeClaudeProjectPath } from '../../../../ai-vault/scanners/claude/claude-project-dir-encoding'
 import {
   SESSION_ARCHIVE_TRANSCRIPT_DIR,
@@ -54,8 +55,8 @@ export async function packTranscript(args: {
   if (args.root === 'claude-projects') {
     const siblings = join(dirname(transcriptPath), args.sessionId)
     if (await isDirectory(siblings)) {
-      // Symlinks are copied as links, never followed out of the history folder.
-      await cp(siblings, join(out, args.sessionId), { recursive: true, verbatimSymlinks: true })
+      // Links are left out: a copy must never carry a pointer out of the history folder.
+      await copyPath(siblings, join(out, args.sessionId), { recursive: true, filter: isNotSymlink })
       files.push({ archived: args.sessionId, relative: args.sessionId })
     }
   }
@@ -82,15 +83,16 @@ export async function restoreTranscript(args: {
       ? join(args.roots.claudeProjects, encodeClaudeProjectPath(args.targetCwd))
       : args.roots.codexSessions
   let restored: string | null = null
+  const archivedDir = join(args.turnDir, SESSION_ARCHIVE_TRANSCRIPT_DIR)
   for (const file of args.transcript.files) {
-    const source = join(args.turnDir, SESSION_ARCHIVE_TRANSCRIPT_DIR, file.archived)
+    const source = join(archivedDir, file.archived)
     const target = join(destination, ...file.relative.split('/'))
-    if (relative(destination, target).startsWith('..')) {
-      throw new Error('The archived transcript names a path outside its history folder.')
+    if (!isContained(archivedDir, source) || !isContained(destination, target)) {
+      throw new Error('The archived transcript names a path outside its folder.')
     }
     await mkdir(dirname(target), { recursive: true, mode: 0o700 })
     if (await isDirectory(source)) {
-      await cp(source, target, { recursive: true, verbatimSymlinks: true, force: true })
+      await copyPath(source, target, { recursive: true, force: true, filter: isNotSymlink })
     } else {
       await copyFile(source, target)
       restored ??= target
@@ -100,6 +102,18 @@ export async function restoreTranscript(args: {
     throw new Error('The session archive holds no transcript file.')
   }
   return restored
+}
+
+function isContained(parent: string, child: string): boolean {
+  const rel = relative(parent, child)
+  return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel)
+}
+
+async function isNotSymlink(source: string): Promise<boolean> {
+  return lstat(source).then(
+    (info) => !info.isSymbolicLink(),
+    () => false
+  )
 }
 
 function portable(path: string): string {
