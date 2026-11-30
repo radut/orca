@@ -5,7 +5,11 @@ import { collectAiReviewDiff, type AiReviewDiff } from './ai-review-diff'
 import { checkoutAiReviewSnapshot } from './ai-review-snapshot'
 import type { AiReviewHost } from './ai-review-host'
 import { readHostCustomReviewers, resolveAiReviewer } from './ai-review-reviewers'
-import { executeAiReviewRun, type AiReviewRunContext } from './ai-review-runner'
+import {
+  executeAiReviewRun,
+  type AiReviewAgentEnv,
+  type AiReviewRunContext
+} from './ai-review-runner'
 import {
   cancelAiReviewRun,
   getLatestAiReviewRun,
@@ -23,6 +27,8 @@ export type AiReviewRunRequest = {
   supersede?: boolean
   /** Return the latest run unchanged when it reviewed the same diff with the same reviewers. */
   skipIfSameDiff?: boolean
+  /** In-process callers only: extra launch env per reviewer agent (e.g. a dispatch's review policy). */
+  agentEnv?: AiReviewAgentEnv
 }
 
 export type AiReviewStartResult = { run: AiReviewRunStatus; skipped?: true }
@@ -115,6 +121,7 @@ export async function startAiReview(
     range: request.range,
     customReviewers,
     ...(request.origin ? { origin: request.origin } : {}),
+    ...(request.agentEnv ? { agentEnv: request.agentEnv } : {}),
     isCanceled: () => canceled,
     laneId
   }
