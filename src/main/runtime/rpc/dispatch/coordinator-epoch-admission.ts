@@ -2,14 +2,17 @@ import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RpcEnvelopeMeta, RpcRequest, RpcResponse } from '../core'
 import type { RpcDispatchStreamingOptions } from './dispatcher-stream-options'
 import { errorResponse } from '../responses/rpc-response'
-import { admitCoordinatorEpoch } from '../../orchestration/db/federation/coordinator-epoch-store'
+import {
+  admitCoordinatorEpoch,
+  readHighestEpoch
+} from '../../orchestration/db/federation/coordinator-epoch-store'
 import {
   COORDINATOR_EPOCH_STALE_ERROR_CODE,
   isCoordinatorEpoch
 } from '../../../../shared/remote-runtime/rpc/coordinator-epoch'
 
-// Terms this process already followed, per coordinator identity: an absent term is refused once one is known,
-// without opening the orchestration DB on hosts that never coordinate.
+// The highest term per coordinator identity as recorded on disk; this process is the table's only writer, so the
+// cache stays exact once loaded and only a higher term needs the durable write.
 const followedTerms = new WeakMap<OrcaRuntimeService, Map<string, number>>()
 
 function followedTermsOf(runtime: OrcaRuntimeService): Map<string, number> {
@@ -19,6 +22,23 @@ function followedTermsOf(runtime: OrcaRuntimeService): Map<string, number> {
     followedTerms.set(runtime, terms)
   }
   return terms
+}
+
+/** Read once per identity and process; a host that can't read it admits term-less calls as before. */
+function knownHighestTerm(runtime: OrcaRuntimeService, homeFingerprint: string): number {
+  const terms = followedTermsOf(runtime)
+  const cached = terms.get(homeFingerprint)
+  if (cached !== undefined) {
+    return cached
+  }
+  try {
+    const highest = readHighestEpoch(runtime.getOrchestrationDb(), homeFingerprint)
+    terms.set(homeFingerprint, highest)
+    return highest
+  } catch (error) {
+    console.error('[orchestration] Could not read recorded coordinator terms', error)
+    return 0
+  }
 }
 
 function staleTermResponse(
@@ -39,8 +59,9 @@ function staleTermResponse(
 /**
  * Refuses, before any handler runs, a call from a coordinator replica whose leader term is older than one this host
  * already served, so an ex-leader that lost its lease can't start, stop, ack or move anything even once.
- * Only paired runtimes coordinate. A call without a term is admitted unless this process already followed a term of
- * that coordinator identity (an Orca without terms holding a replicated identity must not slip past).
+ * Only paired runtimes coordinate. A call without a term is admitted only while no term of that coordinator identity
+ * was ever recorded here (an Orca without terms holding a replicated identity must not slip past, also after a
+ * host restart).
  */
 export function coordinatorEpochFence(
   runtime: OrcaRuntimeService,
@@ -53,8 +74,11 @@ export function coordinatorEpochFence(
   }
   const homeFingerprint = options.authenticatedCallerFingerprint
   if (request.coordinatorEpoch === undefined) {
-    const followed = homeFingerprint ? followedTermsOf(runtime).get(homeFingerprint) : undefined
-    return followed ? staleTermResponse(request, meta, followed, 'a call without a term') : null
+    if (!homeFingerprint) {
+      return null
+    }
+    const highest = knownHighestTerm(runtime, homeFingerprint)
+    return highest > 0 ? staleTermResponse(request, meta, highest, 'a call without a term') : null
   }
   if (!homeFingerprint || !isCoordinatorEpoch(request.coordinatorEpoch)) {
     return errorResponse(
@@ -63,6 +87,12 @@ export function coordinatorEpochFence(
       'bad_request',
       'A coordinator term must be a positive integer sent over a paired connection. Nothing was run.'
     )
+  }
+  const cached = followedTermsOf(runtime).get(homeFingerprint)
+  if (cached !== undefined && request.coordinatorEpoch <= cached) {
+    return request.coordinatorEpoch === cached
+      ? null
+      : staleTermResponse(request, meta, cached, `term ${request.coordinatorEpoch}`)
   }
   let admission: ReturnType<typeof admitCoordinatorEpoch>
   try {

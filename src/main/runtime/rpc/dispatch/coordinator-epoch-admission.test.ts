@@ -66,6 +66,10 @@ describe('coordinator epoch fence', () => {
     open.pop()
     const restarted = hostProcess(dbPath)
     open.push(restarted.db)
+    expect(restarted.send(undefined)).toMatchObject({
+      ok: false,
+      error: { code: 'coordinator_epoch_stale', data: { highestEpoch: 3 } }
+    })
     expect(restarted.send(2)).toMatchObject({
       ok: false,
       error: { code: 'coordinator_epoch_stale', data: { highestEpoch: 3 } }

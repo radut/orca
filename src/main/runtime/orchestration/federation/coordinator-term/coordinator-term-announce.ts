@@ -3,10 +3,13 @@ import {
   durableWriteTempPath
 } from '../../../../filesystem/durable-file-write'
 import { ORCHESTRATION_COORDINATOR_EPOCH_RUNTIME_CAPABILITY } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
-import { COORDINATOR_EPOCH_STALE_ERROR_CODE } from '../../../../../shared/remote-runtime/rpc/coordinator-epoch'
+import {
+  COORDINATOR_EPOCH_STALE_ERROR_CODE,
+  configuredCoordinatorEpoch
+} from '../../../../../shared/remote-runtime/rpc/coordinator-epoch'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
-import { selfFenceCoordinator } from './coordinator-term-config'
+import { coordinatorLeaseHeld, selfFenceCoordinator } from './coordinator-term-config'
 
 const ANNOUNCE_TIMEOUT_MS = 5_000
 
@@ -18,11 +21,35 @@ export type CoordinatorTermAnnouncement = {
   hosts: { environmentId: string; name: string; outcome: CoordinatorTermAnnounceOutcome }[]
 }
 
-/** A host refused this term: a newer leader exists, so this replica stops before doing anything else. */
-export function observeCoordinatorTermResponse(response: RuntimeRpcResponse<unknown>): void {
-  if (response.ok === false && response.error.code === COORDINATOR_EPOCH_STALE_ERROR_CODE) {
-    selfFenceCoordinator(response.error.message)
+function reportedHigherTerm(
+  response: RuntimeRpcResponse<unknown>,
+  epoch: number
+): number | undefined {
+  if (response.ok !== false || response.error.code !== COORDINATOR_EPOCH_STALE_ERROR_CODE) {
+    return undefined
   }
+  const data = response.error.data
+  const highest = data && typeof data === 'object' && 'highestEpoch' in data ? data.highestEpoch : 0
+  return typeof highest === 'number' && highest > epoch ? highest : undefined
+}
+
+/**
+ * A host follows a newer term of this identity: stop, unless this replica's lease is still valid (then the election
+ * says it leads, and a host's claim alone must not take the leader down; a really lost lease fences on its own).
+ */
+export function observeCoordinatorTermResponse(response: RuntimeRpcResponse<unknown>): void {
+  const epoch = configuredCoordinatorEpoch()
+  const higher = epoch === undefined ? undefined : reportedHigherTerm(response, epoch)
+  if (higher === undefined) {
+    return
+  }
+  if (coordinatorLeaseHeld()) {
+    console.error(
+      `[orchestration] A host reports coordinator term ${higher} while this replica holds the lease for term ${epoch}; not stepping down on its word.`
+    )
+    return
+  }
+  selfFenceCoordinator(`a host follows term ${higher}`)
 }
 
 function announceOutcome(response: RuntimeRpcResponse<unknown>): CoordinatorTermAnnounceOutcome {

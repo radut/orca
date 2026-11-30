@@ -8,18 +8,12 @@ import {
   pairedOrchestrationPeers,
   type OrchestrationEnvironmentTransport
 } from '../../../runtime/orchestration/federation/environment-transport'
-import { installCoordinatorTermFromEnv } from '../../../runtime/orchestration/federation/coordinator-term/coordinator-term-config'
-import {
-  announceCoordinatorTerm,
-  observeCoordinatorTermResponse
-} from '../../../runtime/orchestration/federation/coordinator-term/coordinator-term-announce'
+import { observeCoordinatorTermResponse } from '../../../runtime/orchestration/federation/coordinator-term/coordinator-term-announce'
 
 /** Dials this host's paired servers for cross-server orchestration; host-free, so desktop and orcad share it. */
 export function createOrchestrationEnvironmentTransport(): OrchestrationEnvironmentTransport {
   // Read per call: the desktop settles userData casing only after app.setName.
   const registryRoot = (): string => getAppEnvironment().getPath('userData')
-  // A replica of an elected coordinator stamps its leader term on every host call (off unless the env sets it).
-  const term = installCoordinatorTermFromEnv()
   const transport: OrchestrationEnvironmentTransport = {
     resolve: async (selector) => {
       const environment = await resolveEnvironment(registryRoot(), selector)
@@ -82,13 +76,6 @@ export function createOrchestrationEnvironmentTransport(): OrchestrationEnvironm
       observeCoordinatorTermResponse(response)
       return response
     }
-  }
-  if (term) {
-    setImmediate(() => {
-      announceCoordinatorTerm(transport, term.epoch, term.announceFile).catch((error: unknown) => {
-        console.error('[orchestration] Could not announce the coordinator term', error)
-      })
-    })
   }
   return transport
 }

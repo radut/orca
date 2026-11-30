@@ -14,7 +14,8 @@ export type CoordinatorEpochAdmission =
   | { admitted: true; highestEpoch: number; raised: boolean }
   | { admitted: false; highestEpoch: number }
 
-function readHighestEpoch(db: OrchestrationDb, homeFingerprint: string): number {
+/** 0 when this identity never sent a term. */
+export function readHighestEpoch(db: OrchestrationDb, homeFingerprint: string): number {
   const row = db.db
     .prepare('SELECT highest_epoch FROM coordinator_epochs WHERE home_fingerprint = ?')
     .get(homeFingerprint)

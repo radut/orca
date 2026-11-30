@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { z } from 'zod'
 import {
   COORDINATOR_SELF_FENCE_EXIT_CODE,
@@ -27,6 +28,9 @@ export type CoordinatorTermSettings = {
 
 type Exit = (code: number) => never
 
+// A stalled refresh lets the cached deadline pass, which fences: the safe direction.
+const LEASE_REFRESH_MS = 500
+
 /** Reads the term settings; a malformed value refuses startup rather than coordinating without a fence. */
 export function readCoordinatorTermSettings(
   env: NodeJS.ProcessEnv
@@ -44,38 +48,48 @@ export function readCoordinatorTermSettings(
   return { epoch, leaseFile, announceFile }
 }
 
-/** Why this process may not act for `epoch` now, or undefined while it still leads. */
-export function leaseFileRefusal(
-  leaseFile: string,
-  epoch: number,
-  nowUnixMs: number,
-  read: (path: string) => string = (path) => readFileSync(path, 'utf8')
-): string | undefined {
-  let text: string
-  try {
-    text = read(leaseFile)
-  } catch {
-    return 'the lease file is missing'
+type LeaseReading = { deadlineUnixMs: number } | { refusal: string }
+
+/** What the lease file says about `epoch`: its renew deadline, or why this process may not act for it. */
+export function readLeaseText(text: string | undefined, epoch: number): LeaseReading {
+  if (text === undefined) {
+    return { refusal: 'the lease file is missing' }
   }
   let parsed: z.infer<typeof LeaseFile>
   try {
     const result = LeaseFile.safeParse(JSON.parse(text))
     if (!result.success) {
-      return 'the lease file is malformed'
+      return { refusal: 'the lease file is malformed' }
     }
     parsed = result.data
   } catch {
-    return 'the lease file is malformed'
+    return { refusal: 'the lease file is malformed' }
   }
-  if (parsed.epoch !== epoch) {
-    return `the lease file names term ${parsed.epoch}`
+  return parsed.epoch === epoch
+    ? { deadlineUnixMs: parsed.renewDeadlineUnixMs }
+    : { refusal: `the lease file names term ${parsed.epoch}` }
+}
+
+/** Why this process may not act now, or undefined while it still leads. */
+export function leaseRefusal(reading: LeaseReading, nowUnixMs: number): string | undefined {
+  if ('refusal' in reading) {
+    return reading.refusal
   }
-  return nowUnixMs < parsed.renewDeadlineUnixMs ? undefined : 'the lease renew deadline passed'
+  return nowUnixMs < reading.deadlineUnixMs ? undefined : 'the lease renew deadline passed'
 }
 
 let selfFenceExit: Exit = (code) => process.exit(code)
+let leaseHeldNow: (() => boolean) | undefined
 
-/** Stops this replica at once: it must not send one more call for a term it no longer holds. */
+/** True while an elected replica's lease is still valid: the election, not a host's word, decides who leads. */
+export function coordinatorLeaseHeld(): boolean {
+  return leaseHeldNow?.() ?? false
+}
+
+/**
+ * Stops this replica at once: it must not send one more call for a term it no longer holds. In-flight writes of this
+ * process (an archive copy, a mail ack) are cut; SQLite's WAL keeps every committed transaction.
+ */
 export function selfFenceCoordinator(reason: string): never {
   console.error(
     `[orchestration] Coordinator term ${configuredCoordinatorEpoch() ?? '?'} is no longer the leader (${reason}); exiting so this replica restarts as a standby.`
@@ -83,7 +97,18 @@ export function selfFenceCoordinator(reason: string): never {
   return selfFenceExit(COORDINATOR_SELF_FENCE_EXIT_CODE)
 }
 
-/** Applies the term once per process; returns the settings, or undefined for a coordinator without terms. */
+function readTextSync(path: string): string | undefined {
+  try {
+    return readFileSync(path, 'utf8')
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Applies the term once per process. Only `orca serve` (orcad) calls this: a CLI started inside the coordinator pod
+ * inherits the same environment and must never stamp a term. Returns undefined for a coordinator without terms.
+ */
 export function installCoordinatorTermFromEnv(
   env: NodeJS.ProcessEnv = process.env,
   options: { exit?: Exit; now?: () => number } = {}
@@ -97,16 +122,30 @@ export function installCoordinatorTermFromEnv(
   }
   const now = options.now ?? Date.now
   const { epoch, leaseFile } = settings
+  // Once at startup; afterwards the file is re-read off the request path and sends compare against the cache.
+  let reading = leaseFile ? readLeaseText(readTextSync(leaseFile), epoch) : undefined
+  if (leaseFile) {
+    const timer = setInterval(() => {
+      readFile(leaseFile, 'utf8').then(
+        (text) => {
+          reading = readLeaseText(text, epoch)
+        },
+        () => {
+          reading = readLeaseText(undefined, epoch)
+        }
+      )
+    }, LEASE_REFRESH_MS)
+    timer.unref()
+  }
+  leaseHeldNow = () => reading !== undefined && leaseRefusal(reading, now()) === undefined
   configureCoordinatorTerm({
     epoch,
-    assertLeader: leaseFile
-      ? () => {
-          const refusal = leaseFileRefusal(leaseFile, epoch, now())
-          if (refusal) {
-            selfFenceCoordinator(refusal)
-          }
-        }
-      : undefined
+    assertLeader: () => {
+      const refusal = reading && leaseRefusal(reading, now())
+      if (refusal) {
+        selfFenceCoordinator(refusal)
+      }
+    }
   })
   return settings
 }

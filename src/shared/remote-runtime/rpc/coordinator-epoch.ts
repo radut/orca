@@ -15,7 +15,7 @@ export function isCoordinatorEpoch(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 1
 }
 
-/** Set once at startup by a process that coordinates as a replica; never by clients. */
+/** Set once at startup by `orca serve` coordinating as a replica; never by the CLI, the renderer or other clients. */
 export function configureCoordinatorTerm(term: CoordinatorTerm): void {
   if (!isCoordinatorEpoch(term.epoch)) {
     throw new Error(`Coordinator epoch must be a positive integer, got ${String(term.epoch)}.`)
