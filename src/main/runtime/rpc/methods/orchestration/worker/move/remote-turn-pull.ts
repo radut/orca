@@ -5,7 +5,11 @@ import {
   getRemoteRunLink,
   type RemoteRunLinkRow
 } from '../../../../../orchestration/db/remote-owned/remote-run-links'
-import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
+import {
+  getRemoteDispatch,
+  isRemoteDispatchTerminal
+} from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
+import { federationLeases } from './worker-move-leases'
 import { ARCHIVE_HERE, relayLatestTurn } from './session-archive-relay'
 
 type Pull = { running: boolean; again: boolean }
@@ -37,6 +41,7 @@ export function pullRemoteTurnAfterMail(
   ) {
     return
   }
+  settleRestartedLease(runtime, ref.dispatchId, record)
   const pull = pulls.get(ref.dispatchId)
   if (pull) {
     pull.again = true
@@ -54,6 +59,22 @@ export function pullRemoteTurnAfterMail(
       pulls.delete(ref.dispatchId)
     }
   })()
+}
+
+/** Mail from a still-active worker its server restarted: the server resumed it in place. */
+function settleRestartedLease(
+  runtime: OrcaRuntimeService,
+  dispatchId: string,
+  record: Parameters<typeof isRemoteDispatchTerminal>[0]
+): void {
+  const leases = federationLeases(runtime)
+  const lease = leases?.getDispatchLease(dispatchId)
+  if (leases && lease?.state === 'restarted' && lease.resolution === null) {
+    // A worker the restart lost settles first (its failed state imports before its last mail).
+    if (!isRemoteDispatchTerminal(record)) {
+      leases.resolve(dispatchId, { kind: 'resumed', at: new Date().toISOString() })
+    }
+  }
 }
 
 async function pullUntilNewer(
