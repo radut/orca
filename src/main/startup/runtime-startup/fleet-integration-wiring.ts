@@ -31,6 +31,14 @@ import { applyRelayGitToHostProcess } from '../../runtime/orchestration/hosts/re
 import { readServerLease } from '../../runtime/orchestration/db/federation/federation-lease-store'
 import { installRelayClientMaterial } from '../../model-relay/model-relay-host-forwarder'
 import { relayClientMaterial } from '../../runtime/orchestration/hosts/relay/relay-client-store'
+import { installMemberArchiveCheck } from '../../runtime/orchestration/hosts/pools/host-pool-admin'
+import { installRestoringHostWork } from '../../runtime/orchestration/hosts/relay/relay-git-mapping'
+import { readHostTaskRepo } from '../../runtime/orchestration/db/hosts/host-repo-store'
+import { getRemoteDispatch } from '../../runtime/orchestration/db/remote-owned/remote-dispatch-records'
+import {
+  memberWorkArchived,
+  restoringTasksOnHost
+} from '../../runtime/rpc/methods/orchestration/worker/move/host-move-work'
 import {
   onWorkerPlacedByMove,
   onWorkerSuperseded
@@ -80,6 +88,17 @@ export function wireFleetPieces(runtime: OrcaRuntimeService): void {
       peerFingerprint
     )
   )
+  // A pool member is destroyed only once its live work's newest turn is saved here.
+  installMemberArchiveCheck((environmentId) => memberWorkArchived(runtime, environmentId))
+  // Work being restored onto a host fetches its Task's repo, as recorded on the host it came from.
+  installRestoringHostWork(async (environmentId) => {
+    const db = runtime.getOrchestrationDb()
+    return restoringTasksOnHost(runtime, environmentId).flatMap(({ taskId, sourceDispatchId }) => {
+      const source = getRemoteDispatch(db, sourceDispatchId)?.environment_id
+      const repo = source ? readHostTaskRepo(db, taskId, source) : null
+      return repo ? [repo] : []
+    })
+  })
   installJobRelayTokens({
     issue: (params) => issueRelayJobToken(params),
     revoke: (jobId) => {

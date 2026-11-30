@@ -108,6 +108,26 @@ export function recordHostTaskRepo(
     .run(record.taskId, record.environmentId, record.hostRepo, record.callerWorktree)
 }
 
+/** The repo a Task's start named on one host; null when none was recorded there. */
+export function readHostTaskRepo(
+  db: OrchestrationDb,
+  taskId: string,
+  environmentId: string
+): Pick<HostWork, 'hostRepo' | 'callerWorktree'> | null {
+  const row = db.db
+    .prepare(
+      `SELECT host_repo, caller_worktree FROM host_task_repos
+        WHERE task_id = ? AND environment_id = ?`
+    )
+    .get(taskId, environmentId)
+  return row
+    ? {
+        hostRepo: typeof row.host_repo === 'string' ? row.host_repo : null,
+        callerWorktree: typeof row.caller_worktree === 'string' ? row.caller_worktree : null
+      }
+    : null
+}
+
 export type HostWork = {
   taskId: string
   dispatchId: string | null
