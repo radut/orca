@@ -120,6 +120,8 @@ export type RpcRequest = {
   expectedRuntimeSource?: unknown
   // Phone-supplied runtime target; validate at its point of use.
   executionHost?: unknown
+  // Untrusted wire input; coordinator-epoch-admission validates it for paired runtimes only.
+  coordinatorEpoch?: unknown
 }
 
 export type LegacyCoordinatorAuthorityProof = Readonly<{
