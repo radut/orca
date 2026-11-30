@@ -4,6 +4,7 @@ import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/r
 import { getTaskMoveGeneration } from '../../../../../orchestration/db/session-archive/session-archive-records'
 import { callRemoteOwnedServer } from '../../../../../orchestration/federation/remote-owned/remote-owned-calls'
 import { moveWorker } from './worker-move'
+import { resumeCandidates, serverLeaseStates, stillLost } from './resume-candidates'
 import {
   federationLeases,
   readDispatchLeaseEvent,
@@ -29,7 +30,8 @@ export type WorkerAutoResumeDeps = {
   runtime: OrcaRuntimeService
   setTimer: (run: () => void, delayMs: number) => Timer
   /** Paired servers a lost worker may resume on, best first; the lost one is skipped. */
-  candidates: () => Promise<string[]>
+  /** Where a lost worker may resume, best first; `here` is this coordinator. */
+  candidates: (event: DispatchLeaseEvent) => Promise<string[]>
 }
 
 /**
@@ -153,7 +155,7 @@ export class WorkerAutoResume {
       return
     }
     const task = runtime.getOrchestrationDb().getTask(event.taskId)
-    const candidates = (await this.deps.candidates()).filter(
+    const candidates = (await this.deps.candidates(event)).filter(
       (server) => server !== event.environmentId
     )
     for (const target of candidates) {
@@ -267,53 +269,8 @@ export function ensureWorkerAutoResume(runtime: OrcaRuntimeService): void {
       handle.unref?.()
       return { cancel: () => clearTimeout(handle) }
     },
-    candidates: () => resumeCandidates(runtime)
+    candidates: (event) => resumeCandidates(runtime, event)
   })
   autoResumes.set(runtime, resume)
   resume.start()
-}
-
-/**
- * Until placement owns the choice: every paired server whose lease is live, or that has no lease
- * (nothing ran there yet). Away, suspect, lost and left servers never take a resume.
- */
-async function resumeCandidates(runtime: OrcaRuntimeService): Promise<string[]> {
-  const servers = await runtime.listOrchestrationWorkerServers().catch(() => [])
-  const states = serverLeaseStates(runtime)
-  return servers
-    .filter((server) => {
-      const state = states.get(server.environmentId)
-      return state === undefined || state === 'live'
-    })
-    .map((server) => server.environmentId)
-}
-
-function serverLeaseStates(runtime: OrcaRuntimeService): Map<string, unknown> {
-  const getLeases: unknown = Reflect.get(runtime, 'getFederationLeases')
-  const leases: unknown =
-    typeof getLeases === 'function' ? Reflect.apply(getLeases, runtime, []) : null
-  const list: unknown = leases && typeof leases === 'object' ? Reflect.get(leases, 'list') : null
-  const listed: unknown =
-    typeof list === 'function'
-      ? Reflect.get(Reflect.apply(list, leases, []) ?? {}, 'servers')
-      : null
-  const states = new Map<string, unknown>()
-  for (const server of Array.isArray(listed) ? listed : []) {
-    const id: unknown =
-      typeof server === 'object' && server ? Reflect.get(server, 'environmentId') : null
-    if (typeof id === 'string') {
-      states.set(id, Reflect.get(server, 'state'))
-    }
-  }
-  return states
-}
-
-function stillLost(runtime: OrcaRuntimeService, dispatchId: string): boolean {
-  const lease = federationLeases(runtime)?.getDispatchLease(dispatchId)
-  return (
-    typeof lease === 'object' &&
-    lease !== null &&
-    Reflect.get(lease, 'state') === 'lost' &&
-    Reflect.get(lease, 'resolution') === null
-  )
 }

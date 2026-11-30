@@ -215,3 +215,12 @@ export function sha256File(path: string): Promise<string> {
       .on('end', () => resolve(hash.digest('hex')))
   })
 }
+
+/** The newest turn number in a Dispatch's folder, by name only: nothing is read or hashed. */
+export async function newestTurnNumber(
+  root: SessionArchiveRoot,
+  taskId: string,
+  dispatchId: string
+): Promise<number | null> {
+  return (await listTurns(dispatchArchiveDir(root, taskId, dispatchId)))[0] ?? null
+}

@@ -18,6 +18,10 @@ import {
   writeTurnChunk,
   type ArchiveTurnRef
 } from '../../../../../orchestration/workers/session-archive/session-archive-transfer'
+import {
+  newestTurnNumber,
+  openSessionArchiveRoot
+} from '../../../../../orchestration/workers/session-archive/session-archive-store'
 import { turnImportedBy } from '../../../../../orchestration/workers/session-archive/session-archive-owner'
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
 
@@ -77,8 +81,13 @@ export const SESSION_ARCHIVE_TRANSFER_METHODS = [
     permission: 'workspace',
     params: SessionArchiveDescribeParams,
     handler: async (params, ctx) => {
-      // Non-peers are refused before any archive is read or hashed.
+      // Entitlement is settled from names and marks alone, before any turn is read or hashed.
       peerOwner(ctx)
+      const root = await openSessionArchiveRoot(userData())
+      const newest = await newestTurnNumber(root, params.taskId, params.dispatchId)
+      if (!(await mayRead(ctx, params, newest))) {
+        return { rootId: root.rootId, manifest: null }
+      }
       const described = await describeLatestTurn(userData(), params)
       const allowed = await mayRead(ctx, params, described.manifest?.turn ?? null)
       // The root id alone tells a shared root apart; the turn itself only its Run's coordinator reads.
