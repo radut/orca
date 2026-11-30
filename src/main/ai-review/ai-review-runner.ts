@@ -12,29 +12,15 @@ import type {
 import { runGenerationRequest } from '../text-generation/agent-generation-request'
 import { prepareLocalCommitMessageAgentEnv } from '../text-generation/execution/commit-message-agent-environment'
 import { spawnSourceControlAgent } from '../text-generation/execution/source-control-agent-launch'
-import { cancelLocalGeneration } from '../text-generation/execution/source-control-generation-lanes'
-import { collectAiReviewDiff, type AiReviewDiff } from './ai-review-diff'
-import { readHostCustomReviewers, resolveAiReviewer } from './ai-review-reviewers'
-import {
-  finishAiReviewRun,
-  isAiReviewRunActive,
-  startAiReviewRun,
-  updateAiReviewer
-} from './ai-review-run-registry'
+import type { AiReviewDiff } from './ai-review-diff'
+import { resolveAiReviewer } from './ai-review-reviewers'
+import { finishAiReviewRun, updateAiReviewer } from './ai-review-run-registry'
 import type { AiReviewHost, AiReviewTarget } from './ai-review-host'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 
 const REVIEW_TIMEOUT_MS = 10 * 60_000
 
-export type AiReviewRunRequest = {
-  worktree: string
-  range: AiReviewRange
-  reviewers: string[]
-  promptTemplate?: string
-  origin?: string
-}
-
-type RunContext = {
+export type AiReviewRunContext = {
   host: AiReviewHost
   target: AiReviewTarget
   runId: string
@@ -70,7 +56,7 @@ function generalNoteFinding(text: string, diff: AiReviewDiff): AiReviewFinding {
 }
 
 async function writeReviewerFindings(
-  ctx: RunContext,
+  ctx: AiReviewRunContext,
   reviewerId: string,
   label: string,
   findings: AiReviewFinding[],
@@ -96,7 +82,7 @@ async function writeReviewerFindings(
 }
 
 async function runReviewer(
-  ctx: RunContext,
+  ctx: AiReviewRunContext,
   reviewerId: string,
   prompt: string,
   diff: AiReviewDiff
@@ -174,73 +160,23 @@ function describeFinished(status: AiReviewRunStatus): { title: string; body: str
   return {
     title: t('title', 'AI review finished'),
     body: failed
-      ? t('bodyWithFailures', '{{count}} findings, {{failed}} reviewers failed', { count, failed })
-      : t('body', '{{count}} findings', { count })
+      ? t('bodyWithFailures', 'Findings: {{count}}. Reviewers that failed: {{failed}}', {
+          count,
+          failed
+        })
+      : t('body', 'Findings: {{count}}', { count })
   }
 }
 
-/** Starts the reviewers in parallel and returns at once; status follows through the run registry. */
-export async function startAiReview(
-  host: AiReviewHost,
-  request: AiReviewRunRequest
-): Promise<AiReviewRunStatus> {
-  const target = await host.resolveTarget(request.worktree)
-  if (isAiReviewRunActive(target.worktreeId)) {
-    throw new Error('A review is already running in this workspace.')
-  }
-  // Custom command reviewers come only from the host's own settings, never from a caller.
-  const customReviewers = readHostCustomReviewers(target.hostSettings?.customReviewers)
-  const reviewerIds = [...new Set(request.reviewers)]
-  if (reviewerIds.length === 0) {
-    throw new Error('Pick at least one reviewer.')
-  }
-  const runId = randomUUID()
-  let canceled = false
-  const laneId = (reviewerId: string): string => `${runId}:${reviewerId}`
-  const status: AiReviewRunStatus = {
-    runId,
-    worktreeId: target.worktreeId,
-    range: request.range,
-    state: 'running',
-    ...(request.origin ? { origin: request.origin } : {}),
-    startedAt: Date.now(),
-    reviewers: reviewerIds.map((reviewerId) => ({
-      reviewerId,
-      label: resolveAiReviewer(reviewerId, request.range, {
-        agentCmdOverrides: target.agentCmdOverrides,
-        customReviewers
-      }).label,
-      state: 'queued'
-    }))
-  }
-  startAiReviewRun(status, () => {
-    canceled = true
-    for (const reviewerId of reviewerIds) {
-      cancelLocalGeneration('code-review', target.cwd, laneId(reviewerId))
-    }
-  })
-  const ctx: RunContext = {
-    host,
-    target,
-    runId,
-    range: request.range,
-    customReviewers,
-    ...(request.origin ? { origin: request.origin } : {}),
-    isCanceled: () => canceled,
-    laneId
-  }
-  void executeRun(ctx, reviewerIds, request.promptTemplate ?? target.hostSettings?.promptTemplate)
-  return status
-}
-
-async function executeRun(
-  ctx: RunContext,
+/** Runs the reviewers in parallel; status follows through the run registry. */
+export async function executeAiReviewRun(
+  ctx: AiReviewRunContext,
   reviewerIds: string[],
+  diff: AiReviewDiff,
   promptTemplate: string | undefined
 ): Promise<void> {
   const { worktreeId } = ctx.target
   try {
-    const diff = await collectAiReviewDiff(ctx.target.cwd, ctx.range, ctx.target.gitOptions)
     const prompt = renderAiReviewPrompt({ ...diff, range: ctx.range, template: promptTemplate })
     await Promise.all(
       reviewerIds.map((reviewerId) =>

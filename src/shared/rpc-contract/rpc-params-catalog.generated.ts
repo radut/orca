@@ -918,6 +918,8 @@ import {
   SkillsGetInstallProgressParams
 } from './skills/skills-params'
 import {
+  AiReviewAutoReviewGetParams,
+  AiReviewAutoReviewSetParams,
   AiReviewCancelParams,
   AiReviewFindingsParams,
   AiReviewReviewersParams,
@@ -2262,6 +2264,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'repo.show': RepoShow,
   'repo.sparsePresets': RepoSelector,
   'repo.update': RepoUpdate,
+  'review.autoReview.get': AiReviewAutoReviewGetParams,
+  'review.autoReview.set': AiReviewAutoReviewSetParams,
   'review.cancel': AiReviewCancelParams,
   'review.findings': AiReviewFindingsParams,
   'review.reviewers': AiReviewReviewersParams,

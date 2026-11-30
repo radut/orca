@@ -3,7 +3,11 @@
 export const AI_REVIEW_SEVERITIES = ['blocker', 'should-fix', 'nit', 'note'] as const
 export type AiReviewSeverity = (typeof AI_REVIEW_SEVERITIES)[number]
 
-export type AiReviewRange = { kind: 'uncommitted' } | { kind: 'branch'; baseRef: string }
+export type AiReviewRange =
+  | { kind: 'uncommitted' }
+  | { kind: 'branch'; baseRef: string }
+  /** A captured commit or tree, reviewed in a temporary checkout, never the live working tree. */
+  | { kind: 'snapshot'; treeish: string; base?: string }
 
 /** Built-in reviewers; a custom command reviewer is `custom:<id>`. */
 export const AI_REVIEW_AGENT_REVIEWERS = ['claude', 'codex'] as const
@@ -43,6 +47,8 @@ export type AiReviewRunStatus = {
   state: AiReviewRunState
   /** Who asked for the run, e.g. `bot:review`; absent for a person in the app. */
   origin?: string
+  /** Identifies the reviewed diff (the tree oid for a snapshot), so callers can skip unchanged work. */
+  diffHash?: string
   startedAt: number
   finishedAt?: number
   reviewers: AiReviewReviewerStatus[]
@@ -84,7 +90,14 @@ export function isCustomReviewerId(id: string): boolean {
 }
 
 export function aiReviewRangeLabel(range: AiReviewRange): string {
-  return range.kind === 'branch' ? `branch vs ${range.baseRef}` : 'uncommitted changes'
+  switch (range.kind) {
+    case 'branch':
+      return `branch vs ${range.baseRef}`
+    case 'snapshot':
+      return `snapshot ${range.treeish.slice(0, 12)}`
+    case 'uncommitted':
+      return 'uncommitted changes'
+  }
 }
 
 export type AiReviewCustomReviewer = {
@@ -99,6 +112,8 @@ export type AiReviewSettings = {
   promptTemplate?: string
   defaultReviewers?: string[]
   customReviewers?: AiReviewCustomReviewer[]
+  /** Host-side: workspaces opted in to automatic review after agent turns, with their reviewers. */
+  autoReview?: Record<string, { reviewers: string[]; enabled?: boolean; reason?: string }>
 }
 
 export type AiReviewGlobalSettings = {

@@ -31624,5 +31624,76 @@
     "itemNeedsYou": "Te necesita",
     "accessContextExpires": "Solicitud de acceso · {{source}} · Caduca en {{left}}",
     "toDo": "Pendiente"
+  },
+  "aiReview": {
+    "action": {
+      "cancel": "Detener revisión",
+      "rerun": "Ejecutar de nuevo",
+      "run": "Ejecutar revisión"
+    },
+    "auto": {
+      "hint": "Ejecuta los revisores elegidos en este espacio de trabajo cuando un agente termina de cambiar archivos.",
+      "label": "Revisar tras cada turno del agente"
+    },
+    "button": {
+      "idle": "Revisar con IA",
+      "running": "Revisando…"
+    },
+    "errors": {
+      "hostTooOld": "Actualiza Orca en el host de este espacio de trabajo para revisar con IA."
+    },
+    "notification": {
+      "body": "Hallazgos: {{count}}",
+      "bodyWithFailures": "Hallazgos: {{count}}. Revisores que fallaron: {{failed}}",
+      "title": "Revisión con IA terminada"
+    },
+    "popover": {
+      "reviewers": "Revisores",
+      "title": "Revisar con IA"
+    },
+    "range": {
+      "branch": "Rama frente a {{baseRef}}",
+      "branchUnavailable": "Rama (sin base de comparación)",
+      "uncommitted": "Cambios sin confirmar"
+    },
+    "run": {
+      "done": "Revisión terminada",
+      "interrupted": "Revisión interrumpida; los hallazgos ya escritos se conservan",
+      "running": "Revisión en curso"
+    },
+    "settings": {
+      "add": "Añadir",
+      "customHint": "Un comando que se ejecuta en el espacio de trabajo, en su propio host. {prompt} marca el argumento del prompt; sin él, el prompt va a stdin.",
+      "customLabel": "Revisores personalizados",
+      "description": "Prompt y revisores con comando propio para revisiones con IA de los cambios de un espacio de trabajo.",
+      "namePlaceholder": "Nombre",
+      "promptHint": "Déjalo vacío para usar el predeterminado. Los revisores deben responder con la lista JSON de hallazgos que pide el predeterminado. Marcadores:",
+      "promptLabel": "Prompt de revisión",
+      "removeReviewer": "Quitar {{label}}",
+      "title": "Revisar con IA"
+    },
+    "severity": {
+      "blocker": "Bloqueante",
+      "nit": "Detalle menor",
+      "note": "Nota",
+      "shouldFix": "Debería corregirse"
+    },
+    "state": {
+      "canceled": "Cancelado",
+      "done": "Listo",
+      "failed": "Falló",
+      "queued": "En espera",
+      "running": "Revisando…"
+    },
+    "status": {
+      "findings": "Hallazgos: {{count}}",
+      "generalNote": "Su respuesta no era una lista de hallazgos; se guardó como una nota general."
+    },
+    "tag": {
+      "reviewersWithOthers": "{{reviewer}}, también {{others}}"
+    },
+    "toast": {
+      "finished": "Revisión con IA terminada. Hallazgos: {{count}}"
+    }
   }
 }

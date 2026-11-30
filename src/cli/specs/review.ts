@@ -6,12 +6,24 @@ export const REVIEW_COMMAND_SPECS: CommandSpec[] = [
     path: ['review', 'run'],
     summary: "Review a workspace's changes with AI reviewers; findings become diff notes",
     usage:
-      'orca review run [--reviewer claude,codex] [--range uncommitted|branch] [--base <ref>] [--origin <label>] [--worktree <selector>] [--no-wait] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'reviewer', 'range', 'base', 'origin', 'worktree', 'no-wait'],
+      'orca review run [--reviewer claude,codex] [--range uncommitted|branch|snapshot] [--base <ref>] [--snapshot <oid>] [--origin <label>] [--supersede] [--skip-if-same-diff] [--worktree <selector>] [--no-wait] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'reviewer',
+      'range',
+      'base',
+      'snapshot',
+      'origin',
+      'supersede',
+      'skip-if-same-diff',
+      'worktree',
+      'no-wait'
+    ],
     notes: [
       'Reviewers run headless on the host that owns the workspace: claude (Claude Code), codex (Codex), coderabbit (CodeRabbit CLI), or custom:<id> from Settings. `orca review reviewers` lists what is installed there.',
       'Without --reviewer, every installed one of claude and codex runs.',
-      '--range defaults to uncommitted (working tree and index against HEAD). --range branch compares the branch with --base, which it requires.',
+      '--range defaults to uncommitted (working tree and index against HEAD). --range branch compares the branch with --base, which it requires. --range snapshot reviews the commit or tree --snapshot <oid> (against its parent, or HEAD for a tree, unless --base) in a temporary checkout, never the live working tree.',
+      '--supersede cancels a review already running in the workspace instead of failing; --skip-if-same-diff returns the latest run when it reviewed the same diff with the same reviewers.',
       'Findings land as notes in the diff, tagged with the reviewer and severity; a re-run replaces that reviewer’s unsent findings. Send them to the agent from the diff or the notes list.',
       'The command waits until every reviewer finishes and prints a summary; --no-wait returns the run id at once.',
       '--origin labels who asked (letters, digits, and : . _ -, e.g. bot:review); it is kept on the run and on each finding.'
@@ -33,6 +45,17 @@ export const REVIEW_COMMAND_SPECS: CommandSpec[] = [
       'Findings already sent to an agent are left out unless --include-sent.'
     ],
     examples: ['orca review findings --json', 'orca review findings --origin bot:review']
+  },
+  {
+    path: ['review', 'auto'],
+    summary: 'Show or set whether a workspace is reviewed automatically after agent turns',
+    usage:
+      'orca review auto [--enable | --disable] [--reviewer claude,codex] [--worktree <selector>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'enable', 'disable', 'reviewer', 'worktree'],
+    notes: [
+      'The opt-in is stored on the host that owns the workspace; the automatic trigger reads it. Without --enable or --disable it prints the current setting.'
+    ],
+    examples: ['orca review auto --enable --reviewer claude', 'orca review auto --disable']
   },
   {
     path: ['review', 'reviewers'],

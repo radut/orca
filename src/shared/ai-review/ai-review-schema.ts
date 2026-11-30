@@ -26,17 +26,26 @@ export const AiReviewNoteTagSchema = lazyZodSchema(() =>
   })
 )
 
+// Passed as one argv token to git and reviewer CLIs: no whitespace, never an option.
+function refToken(): z.ZodString {
+  return z
+    .string()
+    .min(1)
+    .max(512)
+    .regex(/^[^\s\0-][^\s\0]*$/)
+}
+
 export const AiReviewRangeSchema = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('uncommitted') }),
     z.object({
       kind: z.literal('branch'),
-      // Passed as one argv token to git and reviewer CLIs: no whitespace, never an option.
-      baseRef: z
-        .string()
-        .min(1)
-        .max(512)
-        .regex(/^[^\s\0-][^\s\0]*$/)
+      baseRef: refToken()
+    }),
+    z.object({
+      kind: z.literal('snapshot'),
+      treeish: z.string().regex(/^[0-9a-f]{7,64}$/),
+      base: refToken().optional()
     })
   ])
 )

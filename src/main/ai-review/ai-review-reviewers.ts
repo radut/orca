@@ -66,7 +66,7 @@ export type ResolvedAiReviewer =
   | { ok: true; label: string; params: ResolvedSourceControlAiGenerationParams }
   | { ok: false; label: string; error: string }
 
-function coderabbitCommand(range: AiReviewRange): string {
+function coderabbitCommand(range: Exclude<AiReviewRange, { kind: 'snapshot' }>): string {
   // CodeRabbit reviews the repository itself; it answers in its own plain format (kept as one general note).
   return range.kind === 'branch'
     ? `${CODERABBIT_BINARY} review --plain --type committed --base ${range.baseRef}`
@@ -98,6 +98,14 @@ export function resolveAiReviewer(
     }
   }
   if (reviewerId === CODERABBIT_REVIEWER_ID) {
+    if (range.kind === 'snapshot') {
+      // CodeRabbit reads the repository itself; a snapshot checkout has no git metadata.
+      return {
+        ok: false,
+        label: 'CodeRabbit',
+        error: 'CodeRabbit cannot review a snapshot; it reviews the repository directly.'
+      }
+    }
     return {
       ok: true,
       label: 'CodeRabbit',
