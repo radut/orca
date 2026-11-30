@@ -132,11 +132,22 @@ export function removeWakeHold(db: OrchestrationDb, dispatchId: string): void {
   db.db.prepare('DELETE FROM wake_holds WHERE dispatch_id = ?').run(dispatchId)
 }
 
-/** Holds whose work settled: nothing is left to release or keep frozen. */
+/** Unanswered or released holds whose work settled. A superseded one stays until the host has released
+ *  its frozen processes itself (settleSuperseded), since settling the Dispatch does not unfreeze them. */
 export function pruneSettledWakeHolds(db: OrchestrationDb): void {
   db.db.exec(
-    `DELETE FROM wake_holds WHERE dispatch_id NOT IN (
+    `DELETE FROM wake_holds WHERE (verdict IS NULL OR verdict = 'go') AND dispatch_id NOT IN (
        SELECT id FROM dispatch_contexts WHERE status IN ('pending', 'dispatched'))`
+  )
+}
+
+export function isWakeHoldWorkActive(db: OrchestrationDb, dispatchId: string): boolean {
+  return (
+    db.db
+      .prepare(
+        `SELECT 1 FROM dispatch_contexts WHERE id = ? AND status IN ('pending', 'dispatched')`
+      )
+      .get(dispatchId) !== undefined
   )
 }
 

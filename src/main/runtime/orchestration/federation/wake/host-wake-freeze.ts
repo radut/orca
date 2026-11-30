@@ -6,6 +6,7 @@ import {
   listFreezableDispatches,
   listWakeHolds,
   pruneSettledWakeHolds,
+  isWakeHoldWorkActive,
   readWakeHold,
   recordWakeVerdict,
   removeWakeHold,
@@ -96,8 +97,8 @@ export class HostWakeFreeze {
     this.lastWall = wall
     this.lastMono = mono
     const frozen = gap > WAKE_GAP_MS ? await this.freezeAfterWake(new Date(wall).toISOString()) : []
-    await this.repeatResumes()
-    await this.retryStops(wall)
+    // Each kind of recovery runs whatever the other did, and each hold on its own.
+    await Promise.allSettled([this.repeatResumes(), this.retryStops(wall)])
     return frozen
   }
 
@@ -122,7 +123,9 @@ export class HostWakeFreeze {
         return false
       }
       this.lastStopAttempt.set(dispatchId, this.wall())
-      if (!(await this.deps.stopSuperseded(dispatchId))) {
+      // Work that settled meanwhile needs no stop, only its frozen processes released.
+      const settled = !isWakeHoldWorkActive(db, dispatchId)
+      if (!settled && !(await this.deps.stopSuperseded(dispatchId))) {
         return false
       }
       await this.deps.signalTerminal(hold.terminalHandle, 'SIGCONT')
@@ -137,7 +140,10 @@ export class HostWakeFreeze {
     const db = this.deps.db()
     for (const hold of db ? listWakeHolds(db) : []) {
       if (hold.verdict === 'go') {
-        await this.serialized(hold.dispatchId, () => this.sendResume(hold.dispatchId))
+        await this.serialized(hold.dispatchId, () => this.sendResume(hold.dispatchId)).catch(
+          (error: unknown) =>
+            console.warn(`[orchestration] Resuming ${hold.dispatchId} after wake failed:`, error)
+        )
       }
     }
   }
