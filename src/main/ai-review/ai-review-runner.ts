@@ -20,6 +20,10 @@ import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-deskto
 
 const REVIEW_TIMEOUT_MS = 10 * 60_000
 
+export type AiReviewAgentEnv = (
+  agentId: string
+) => Promise<Record<string, string> | undefined> | Record<string, string> | undefined
+
 export type AiReviewRunContext = {
   host: AiReviewHost
   target: AiReviewTarget
@@ -27,6 +31,7 @@ export type AiReviewRunContext = {
   range: AiReviewRange
   customReviewers: AiReviewCustomReviewer[]
   origin?: string
+  agentEnv?: AiReviewAgentEnv
   isCanceled: () => boolean
   laneId: (reviewerId: string) => string
 }
@@ -112,6 +117,8 @@ async function runReviewer(
     fail(env.error)
     return
   }
+  const extraEnv = await ctx.agentEnv?.(resolved.params.agentId)
+  const launchEnv = extraEnv ? { ...(env.env ?? process.env), ...extraEnv } : env.env
   const result = await runGenerationRequest({
     params: resolved.params,
     prompt,
@@ -120,7 +127,7 @@ async function runReviewer(
       cwd: ctx.target.cwd,
       laneId: ctx.laneId(reviewerId),
       ...(ctx.target.gitOptions.wslDistro ? { wslDistro: ctx.target.gitOptions.wslDistro } : {}),
-      ...(env.env ? { env: env.env } : {})
+      ...(launchEnv ? { env: launchEnv } : {})
     },
     operation: 'code-review',
     spawnAgent: spawnSourceControlAgent,
