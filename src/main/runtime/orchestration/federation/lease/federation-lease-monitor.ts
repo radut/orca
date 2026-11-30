@@ -96,7 +96,17 @@ export class FederationLeaseMonitor {
   ): () => void {
     this.listeners.add(listener)
     if (options.replayLost) {
-      const active = new Set(listActiveLeasedDispatches(this.deps.db()).map((f) => f.dispatchId))
+      const work = listActiveLeasedDispatches(this.deps.db())
+      const active = new Set(work.map((f) => f.dispatchId))
+      const unresolved = (id: string) => readDispatchLease(this.deps.db(), id)?.resolution == null
+      for (const server of listServerLeases(this.deps.db()).filter((l) => l.state === 'away')) {
+        const dispatchIds = work
+          .filter((f) => f.environmentId === server.environmentId && unresolved(f.dispatchId))
+          .map((f) => f.dispatchId)
+        if (dispatchIds.length > 0) {
+          listener({ kind: 'server_away', lease: server, dispatchIds })
+        }
+      }
       for (const lease of this.list().dispatches) {
         if (!active.has(lease.dispatchId)) {
           continue

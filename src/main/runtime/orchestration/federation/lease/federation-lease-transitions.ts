@@ -85,7 +85,8 @@ export function stepDispatchLease(
     prev.hostIncarnation !== null &&
     serverLease.hostIncarnation !== null &&
     prev.hostIncarnation !== serverLease.hostIncarnation
-  if (prev.state === 'lost' && resolution === 'replaced') {
+  // A host back from away or loss whose work was replaced meanwhile runs a copy that must not resume.
+  if ((prev.state === 'lost' || server.afterAway) && resolution === 'replaced') {
     // Once: it answers as live from now on, and its resolution keeps it from raising lost again.
     return move({ ...seen, state: 'live', reason: null }, 'dispatch_zombie_seen')
   }

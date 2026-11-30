@@ -136,5 +136,11 @@ describe('federation lease transitions', () => {
     const woke = stepServerLease(lease, input({ now: T0 + 6 * day, outcome: answered('boot-b') }))
     const step = stepDispatchLease(dispatch(), woke, T0 + 6 * day)
     expect(step.lease.reason).toBe('server_resumed')
+    // Its work moved while it slept: on wake the old copy is a zombie at once.
+    const moved = dispatch({
+      resolution: { kind: 'replaced', replacementDispatchId: 'd-2', at: '' },
+      changedAt: new Date(T0 + 6 * day).toISOString()
+    })
+    expect(stepDispatchLease(moved, woke, T0 + 6 * day).event).toBe('dispatch_zombie_seen')
   })
 })

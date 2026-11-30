@@ -123,7 +123,8 @@ export function stepServerLease(
       awayReason,
       suspectSince: null
     }
-    return { ...unchanged(away), events: [{ kind: 'server_away', lease: away }] }
+    // dispatchIds are filled in by the monitor, which knows the server's work.
+    return { ...unchanged(away), events: [{ kind: 'server_away', lease: away, dispatchIds: [] }] }
   }
   if (!silent) {
     return unchanged(named)

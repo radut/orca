@@ -93,7 +93,8 @@ export type FederationLeaseEvent =
   | { kind: 'server_suspect'; lease: FederationServerLease }
   | { kind: 'server_lost'; lease: FederationServerLease; dispatchIds: string[] }
   | { kind: 'server_recovered'; lease: FederationServerLease }
-  | { kind: 'server_away'; lease: FederationServerLease }
+  /** dispatchIds: its work, which may move now (owner policy for a sleeping host); the zombie rule covers a wake. */
+  | { kind: 'server_away'; lease: FederationServerLease; dispatchIds: string[] }
   | { kind: 'server_left'; lease: FederationServerLease }
   | { kind: 'server_restarted'; lease: FederationServerLease; previousRuntimeId: string }
   | { kind: 'dispatch_restarted'; lease: FederationDispatchLease }
