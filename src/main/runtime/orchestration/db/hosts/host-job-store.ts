@@ -189,9 +189,20 @@ export function noteHostJobError(db: OrchestrationDb, jobId: string, error: stri
     .run(error, jobId)
 }
 
-/** Records that the create is about to be sent (true) or provably was not (false). */
-export function markHostJobCreateSent(db: OrchestrationDb, jobId: string, sent: boolean): void {
+/** Claims the one send of the job's create: true only for the caller that moved it from unsent. */
+export function claimHostJobSend(db: OrchestrationDb, jobId: string): boolean {
+  const result = db.db
+    .prepare(
+      `UPDATE host_jobs SET create_sent = 1
+        WHERE job_id = ? AND state = 'starting' AND create_sent = 0`
+    )
+    .run(jobId)
+  return Number(result.changes) > 0
+}
+
+/** The send provably never left: the next try may send it. */
+export function releaseHostJobSend(db: OrchestrationDb, jobId: string): void {
   db.db
-    .prepare(`UPDATE host_jobs SET create_sent = ? WHERE job_id = ? AND state = 'starting'`)
-    .run(sent ? 1 : 0, jobId)
+    .prepare(`UPDATE host_jobs SET create_sent = 0 WHERE job_id = ? AND state = 'starting'`)
+    .run(jobId)
 }
