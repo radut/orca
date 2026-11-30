@@ -126,8 +126,9 @@ export function claimHostJob(
   }
   db.db
     .prepare(
-      `INSERT INTO host_jobs (job_id, request_key, environment_id, peer_fingerprint, host_name,
-         worktree, command, state) VALUES (?, ?, ?, ?, ?, ?, ?, 'starting')`
+      `INSERT INTO host_jobs (job_id, request_key, environment_id, peer_fingerprint,
+         pairing_revision, host_name, notify_to, host_repo, worktree, command, state)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'starting')`
     )
     .run(
       job.jobId,
