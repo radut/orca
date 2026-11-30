@@ -21,6 +21,8 @@ export const WORKER_ACCOUNT_SWITCHED_STAGE = 'account_switched'
 // No release begun: a kept-open worker (as every remote-owned one is) resumes like any other.
 const RESUMABLE_RELEASE_STATES: readonly string[] = ['not_requested', 'retained']
 const RESUMABLE_RELEASE_SQL = "('not_requested', 'retained')"
+// Retained because the release could not prove the terminal's identity: a release began.
+const UNPROVEN_RETAINED = 'identity_unproven'
 
 export type WorkerRestartStage =
   | typeof WORKER_RESTART_RESUMED_STAGE
@@ -101,6 +103,7 @@ function readClaimable(db: OrchestrationDb, dispatchId: string): WorkerRestartRe
     !resource?.worktree_id ||
     resource.ownership_state !== 'owned' ||
     !RESUMABLE_RELEASE_STATES.includes(resource.release_state) ||
+    resource.retained_reason === UNPROVEN_RETAINED ||
     !session ||
     !isResumableTuiAgent(session.agent) ||
     // A transcript is readable only on the host that recorded it.
@@ -151,6 +154,7 @@ export function listWorkerRestartOffers(db: OrchestrationDb): WorkerRestartOffer
         WHERE w.state = 'ready' AND w.stage = ?
           AND c.status IN ('pending', 'dispatched')
           AND r.ownership_state = 'owned' AND r.release_state IN ${RESUMABLE_RELEASE_SQL}
+          AND COALESCE(r.retained_reason, '') != '${UNPROVEN_RETAINED}'
           AND (p.presence IS NULL OR p.presence != 'gone')`
     )
     .all(WORKER_RESTART_OFFERED_STAGE)
@@ -185,7 +189,8 @@ export function isWorkerRestartResumeOpen(db: OrchestrationDb, dispatchId: strin
     (dispatch?.status === 'pending' || dispatch?.status === 'dispatched') &&
     db.getWorkerDispatch(dispatchId)?.state === 'ready' &&
     resource?.ownership_state === 'owned' &&
-    RESUMABLE_RELEASE_STATES.includes(resource.release_state)
+    RESUMABLE_RELEASE_STATES.includes(resource.release_state) &&
+    resource.retained_reason !== UNPROVEN_RETAINED
   )
 }
 
@@ -239,7 +244,8 @@ export function rebindRestartedWorkerTerminal(
                 endpoint_incarnation = ?, host_scope = COALESCE(?, host_scope),
                 updated_at = datetime('now')
           WHERE owner_dispatch_id = ? AND ownership_state = 'owned'
-            AND release_state IN ${RESUMABLE_RELEASE_SQL}`
+            AND release_state IN ${RESUMABLE_RELEASE_SQL}
+            AND COALESCE(retained_reason, '') != '${UNPROVEN_RETAINED}'`
       )
       .run(
         params.handle,
