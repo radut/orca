@@ -21,6 +21,7 @@ const StoredLaunch = lazyZodSchema(() =>
     grantId: z.string().nullable(),
     peerFingerprint: z.string().nullable(),
     source: z.string().nullable(),
+    branch: z.string().nullable().default(null),
     mayUseAccounts: z.union([z.literal('any'), z.array(z.string())]),
     issuedAt: z.number()
   })

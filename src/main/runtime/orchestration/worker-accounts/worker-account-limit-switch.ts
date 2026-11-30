@@ -10,7 +10,7 @@ import {
   getRemoteDispatch,
   isRemoteDispatchTerminal
 } from '../db/remote-owned/remote-dispatch-records'
-import { getModelRelay } from '../../../model-relay/model-relay-runtime'
+import { bindRelayLaunchBranch, getModelRelay } from '../../../model-relay/model-relay-runtime'
 import { deleteStoredRelayLaunches } from '../../../model-relay/model-relay-launch-store'
 import { callRemoteOwnedServer } from '../federation/remote-owned/remote-owned-calls'
 import { noteAccountExhausted, workerAccountCandidates } from './worker-account-candidates'
@@ -259,4 +259,18 @@ export function afterWorkerItemImported(
     // Its RPC carries a login, so nothing of it is logged.
     console.warn('[orchestration] moving a worker to another account failed')
   })
+}
+
+/** Binds a remote worker's relay launches to its branch, once its host reports it (the start's
+ *  worktree, or the branch a move restored onto): its git pushes may update only that branch. */
+export function bindRelayLaunchBranchForDispatch(
+  db: OrchestrationDb,
+  conversationId: string,
+  dispatchId: string,
+  branch: string
+): number {
+  return bindRelayLaunchBranch(
+    allWorkerAccountHandoutGrantIds(db, conversationId, dispatchId, grantIdFor),
+    branch
+  )
 }

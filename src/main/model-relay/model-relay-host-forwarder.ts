@@ -68,14 +68,15 @@ function answerUnavailable(res: ServerResponse, type: string): void {
   }
 }
 
-function forward(tls: Tls, req: IncomingMessage, res: ServerResponse): void {
+function forward(tls: Tls, req: IncomingMessage, res: ServerResponse, ownUrl: string): void {
   const upstream = httpsRequest(
     {
       host: tls.relay.hostname,
       port: tls.relay.port || 443,
       path: req.url ?? '/',
       method: req.method,
-      headers: forwardedHeaders(req.headers, tls.relay.host),
+      // The relay points package tarball links back at this address.
+      headers: { ...forwardedHeaders(req.headers, tls.relay.host), 'x-orca-relay-base': ownUrl },
       cert: tls.cert,
       key: tls.key,
       ca: tls.ca,
@@ -97,6 +98,15 @@ function forward(tls: Tls, req: IncomingMessage, res: ServerResponse): void {
 }
 
 let running: { url: string; relayUrl: string; server: Server } | null = null
+
+/** A fixed loopback port, so the git and npm settings a host gets at join can name it. */
+export const RELAY_FORWARDER_PORT_ENV = 'ORCA_RELAY_FORWARDER_PORT'
+const DEFAULT_FORWARDER_PORT = 6791
+
+function forwarderPort(): number {
+  const port = Number(process.env[RELAY_FORWARDER_PORT_ENV] ?? DEFAULT_FORWARDER_PORT)
+  return Number.isInteger(port) && port > 0 && port < 65_536 ? port : DEFAULT_FORWARDER_PORT
+}
 let starting: Promise<string | null> | null = null
 
 /**
@@ -121,7 +131,7 @@ async function startForwarder(): Promise<string | null> {
   }
   const server = createServer((req, res) => {
     loadTls(material).then(
-      (tls) => forward(tls, req, res),
+      (tls) => forward(tls, req, res, running?.url ?? ''),
       () => answerUnavailable(res, 'relay_certificate_unreadable')
     )
   })
@@ -132,7 +142,7 @@ async function startForwarder(): Promise<string | null> {
   const url = await new Promise<string>((resolve, reject) => {
     server.once('error', reject)
     // Loopback only: nothing else on the network can use this host's certificate through it.
-    server.listen(0, '127.0.0.1', () => {
+    server.listen(forwarderPort(), '127.0.0.1', () => {
       const address = server.address()
       resolve(`http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`)
     })
