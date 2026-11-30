@@ -175,6 +175,15 @@ export function stepDispatchLease(
     changed: true
   })
   const { lease: serverLease } = server
+  // Only work that existed when the loss was decided inherits it; work started since is merely unconfirmed.
+  const startedAfterLoss =
+    serverLease.state === 'lost' &&
+    (Date.parse(prev.changedAt) || 0) > (Date.parse(serverLease.lostAt ?? '') || 0)
+  if (startedAfterLoss) {
+    return prev.state === 'live'
+      ? move({ state: 'suspect', reason: 'server_silent' }, null)
+      : { lease: prev, event: null, changed: false }
+  }
   if (serverLease.state === 'lost') {
     return prev.state === 'lost'
       ? { lease: prev, event: null, changed: false }

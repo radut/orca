@@ -95,6 +95,9 @@ describe('federation lease transitions', () => {
     const first = stepDispatchLease(dispatch(), lost, T0)
     expect(first.event).toBe('dispatch_lost')
     expect(stepDispatchLease(first.lease, lost, T0).event).toBeNull()
+    // Work started on the server after the loss was decided does not inherit it.
+    const later = dispatch({ changedAt: new Date(T0 + 5_000).toISOString() })
+    expect(stepDispatchLease(later, lost, T0 + 10_000).event).toBeNull()
     const moving = dispatch({ resolution: { kind: 'moving', operationId: 'op-1', at: '' } })
     expect(stepDispatchLease(moving, lost, T0).event).toBeNull()
 
