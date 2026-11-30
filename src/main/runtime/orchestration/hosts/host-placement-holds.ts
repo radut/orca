@@ -7,8 +7,8 @@ export type PlacementHold = {
   id: number
   key: string | undefined
   needs: WorkNeeds | undefined
-  /** The project a per-project limit counts it under. */
-  projectKey?: string | null
+  /** The projects a per-project limit counts it under. */
+  projectKeys?: readonly string[]
 }
 
 // Starts placed but not yet recorded on their host; counted as load and by their needs, so two
@@ -23,13 +23,13 @@ export const NO_HOLD = (): void => undefined
 /** Holds a place (and the start's needs) on the host until the returned release runs (once). */
 export function holdHost(
   environmentId: string,
-  hold: { key?: string; needs?: WorkNeeds; projectKey?: string | null } = {}
+  hold: { key?: string; needs?: WorkNeeds; projectKeys?: readonly string[] } = {}
 ): () => void {
   const entry: PlacementHold = {
     id: nextId++,
     key: hold.key,
     needs: hold.needs,
-    projectKey: hold.projectKey
+    projectKeys: hold.projectKeys
   }
   inFlight.set(environmentId, [...(inFlight.get(environmentId) ?? []), entry])
   let released = false

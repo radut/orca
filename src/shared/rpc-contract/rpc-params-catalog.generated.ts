@@ -791,6 +791,7 @@ import {
   RunShowParams,
   RunUseParams
 } from './orchestration/orchestration-runs-params'
+import { SpreadPlanParams } from './orchestration/orchestration-spread-params'
 import {
   WorkerDispatchParams,
   WorkerReadParams
@@ -2138,6 +2139,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.sessionArchiveSeal': SessionArchiveSealParams,
   'orchestration.sessionArchiveSupersede': SessionArchiveSupersedeParams,
   'orchestration.sessionWorkers': SessionWorkersParams,
+  'orchestration.spreadPlan': SpreadPlanParams,
   'orchestration.taskCreate': TaskCreateParams,
   'orchestration.taskList': TaskListParams,
   'orchestration.wakeAnswer': WakeAnswerParams,

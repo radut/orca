@@ -5,28 +5,29 @@ import { listProjectNeeds, readProjectLimit } from '../db/hosts/host-work-needs-
 import { allHolds } from './host-placement-holds'
 
 /**
- * The project a repo selector names: this coordinator's checkout it is linked to on any host
- * (host-repo-link), so different spellings of one linked repo count as one project; else the
- * normalized selector.
+ * Every project key a repo selector counts under: the selector as named (normalized) and each of
+ * this coordinator's checkouts it is linked to (host-repo-link), so a limit set through either
+ * holds for every spelling linked to the same checkout and survives a link being removed.
  */
-export function projectKeyFor(db: OrchestrationDb, repo: string): string {
+export function projectKeysFor(db: OrchestrationDb, repo: string): string[] {
   const key = hostRepoKey(repo)
-  const row = db.db
-    .prepare(
-      'SELECT checkout_path FROM host_repo_links WHERE host_repo = ? ORDER BY checkout_path LIMIT 1'
+  const linked = db.db
+    .prepare('SELECT DISTINCT checkout_path FROM host_repo_links WHERE host_repo = ? ORDER BY 1')
+    .all(key)
+    .flatMap((row) =>
+      typeof row.checkout_path === 'string' ? [`checkout:${row.checkout_path}`] : []
     )
-    .get(key)
-  return typeof row?.checkout_path === 'string' ? `checkout:${row.checkout_path}` : key
+  return [key, ...linked]
 }
 
-/** The project a start counts under for a per-project limit: the repo it names (--repo). */
-export function projectKeyOf(db: OrchestrationDb, values: Record<string, unknown>): string | null {
+/** The project keys a start counts under: those of the repo it names (--repo), else none. */
+export function projectKeysOf(db: OrchestrationDb, values: Record<string, unknown>): string[] {
   return typeof values.repo === 'string' && values.repo.trim()
-    ? projectKeyFor(db, values.repo)
-    : null
+    ? projectKeysFor(db, values.repo)
+    : []
 }
 
-/** Workers the project runs now on every host and pool, and the starts in flight for it. */
+/** Workers counted under a project key now on every host and pool, starts in flight included. */
 export function projectWorkerCount(db: OrchestrationDb, projectKey: string): number {
   const recorded = listProjectNeeds(db, projectKey)
   const counted = new Set<string>()
@@ -44,22 +45,40 @@ export function projectWorkerCount(db: OrchestrationDb, projectKey: string): num
     }
   }
   const holds = allHolds().filter(
-    (h) => h.projectKey === projectKey && !(h.key !== undefined && counted.has(h.key))
+    (h) => h.projectKeys?.includes(projectKey) && !(h.key !== undefined && counted.has(h.key))
   )
   return counted.size + holds.length
 }
 
-/** Why the project may not start another worker now (its limit, with numbers), or null. */
-export function projectLimitRefusal(db: OrchestrationDb, projectKey: string | null): string | null {
-  if (!projectKey) {
-    return null
+/** The strictest limit among a start's project keys, if any. */
+export function strictestProjectLimit(
+  db: OrchestrationDb,
+  projectKeys: readonly string[]
+): { projectKey: string; max: number } | null {
+  let strictest: { projectKey: string; max: number } | null = null
+  for (const projectKey of projectKeys) {
+    const max = readProjectLimit(db, projectKey)
+    if (max !== null && (strictest === null || max < strictest.max)) {
+      strictest = { projectKey, max }
+    }
   }
-  const max = readProjectLimit(db, projectKey)
-  if (max === null) {
-    return null
+  return strictest
+}
+
+/** Why the project may not start another worker now (the first limit it is at, with numbers). */
+export function projectLimitRefusal(
+  db: OrchestrationDb,
+  projectKeys: readonly string[]
+): string | null {
+  for (const projectKey of projectKeys) {
+    const max = readProjectLimit(db, projectKey)
+    if (max === null) {
+      continue
+    }
+    const running = projectWorkerCount(db, projectKey)
+    if (running >= max) {
+      return `project max: ${running} of ${max} workers of ${projectKey} running or starting`
+    }
   }
-  const running = projectWorkerCount(db, projectKey)
-  return running >= max
-    ? `project max: ${running} of ${max} workers of ${projectKey} running or starting`
-    : null
+  return null
 }
