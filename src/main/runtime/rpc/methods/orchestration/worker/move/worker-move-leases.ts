@@ -136,14 +136,25 @@ export function readServerAwayEvent(event: unknown): ServerAwayEvent | null {
 /** A host that woke with its agents frozen until the coordinator answers each one. */
 export function readServerWokeEvent(
   event: unknown
-): { environmentId: string; dispatchIds: string[] } | null {
-  const environmentId = field(field(event, 'lease'), 'environmentId')
+): { environmentId: string; dispatchIds: string[]; wokeAt: Map<string, string> } | null {
+  const lease = field(event, 'lease')
+  const environmentId = field(lease, 'environmentId')
   const ids = field(event, 'dispatchIds')
   if (field(event, 'kind') !== 'server_woke' || typeof environmentId !== 'string') {
     return null
   }
+  const holds = field(lease, 'wakeHolds')
+  const wokeAt = new Map<string, string>()
+  for (const hold of Array.isArray(holds) ? holds : []) {
+    const id = field(hold, 'dispatchId')
+    const at = field(hold, 'wokeAt')
+    if (typeof id === 'string' && typeof at === 'string') {
+      wokeAt.set(id, at)
+    }
+  }
   return {
     environmentId,
-    dispatchIds: Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : []
+    dispatchIds: Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [],
+    wokeAt
   }
 }

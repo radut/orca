@@ -68,7 +68,7 @@ export class WorkerAutoResume {
     const woke = readServerWokeEvent(raw)
     if (woke) {
       for (const dispatchId of woke.dispatchIds) {
-        void this.answerWake(dispatchId, woke.environmentId)
+        void this.answerWake(dispatchId, woke.environmentId, woke.wokeAt.get(dispatchId))
       }
       return
     }
@@ -186,7 +186,11 @@ export class WorkerAutoResume {
    * A host woke with this worker frozen: let it go on when its Task is still its own and not being
    * moved, else fence and stop it there (the Task continues elsewhere).
    */
-  private async answerWake(dispatchId: string, environmentId: string): Promise<void> {
+  private async answerWake(
+    dispatchId: string,
+    environmentId: string,
+    wokeAt: string | undefined
+  ): Promise<void> {
     const { runtime } = this.deps
     const db = runtime.getOrchestrationDb()
     const record = getRemoteDispatch(db, dispatchId)
@@ -217,7 +221,9 @@ export class WorkerAutoResume {
       await call('orchestration.wakeAnswer', {
         dispatch: dispatchId,
         generation,
-        verdict: movedOn ? 'superseded' : 'go'
+        verdict: movedOn ? 'superseded' : 'go',
+        // Binds the answer to this hold; a later wake is answered on its own.
+        ...(wokeAt ? { wokeAt } : {})
       })
     } catch (error) {
       console.warn('[orchestration] answering a woken worker failed', dispatchId, error)
