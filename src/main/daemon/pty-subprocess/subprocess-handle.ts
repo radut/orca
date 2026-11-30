@@ -48,6 +48,7 @@ export function createDaemonPtySubprocessHandle(args: {
   physical.observeExit()
   const events = new PtyPreListenerEvents()
   let dead = false
+  let pauseSignals: Promise<void> = Promise.resolve()
   // I/O failure is not exit evidence; keep termination and producer flow control available.
   let ioFailed = false
   let disposed = false
@@ -247,9 +248,14 @@ export function createDaemonPtySubprocessHandle(args: {
       }
       // Pausing must reach the agent, not only its shell: every group of this PTY stops and resumes together.
       if (sig === 'SIGSTOP' || sig === 'SIGCONT') {
-        void signalPosixPtyProcessGroups(proc.pid, sig, signalRootPid, {
-          ownsRoot: () => !physical.hasExited()
-        })
+        // In order: a resume sent right after a pause must not land before it.
+        pauseSignals = pauseSignals
+          .then(() =>
+            signalPosixPtyProcessGroups(proc.pid, sig, signalRootPid, {
+              ownsRoot: () => !physical.hasExited()
+            })
+          )
+          .catch(() => {})
         return
       }
       // SIGWINCH belongs to the tty foreground group; destructive signals keep the root-pid target.

@@ -72,19 +72,18 @@ export function addWakeHold(db: OrchestrationDb, hold: Omit<WakeHold, 'lastGener
     .run(hold.dispatchId, hold.terminalHandle, hold.wokeAt)
 }
 
-/** Records an answer's generation; false when an answer of that or a later generation came already. */
+/** Records an answer's generation once its effect is done; an equal one may repeat a failed attempt. */
 export function noteWakeAnswerGeneration(
   db: OrchestrationDb,
   dispatchId: string,
   generation: number
-): boolean {
-  const result = db.db
+): void {
+  db.db
     .prepare(
       `UPDATE wake_holds SET last_generation = ?
         WHERE dispatch_id = ? AND (last_generation IS NULL OR last_generation < ?)`
     )
     .run(generation, dispatchId, generation)
-  return result.changes === 1
 }
 
 export function removeWakeHold(db: OrchestrationDb, dispatchId: string): void {

@@ -26,6 +26,8 @@ export const WakeAnswerParams = lazyZodSchema(() =>
   z.object({
     dispatch: requiredString('Missing --dispatch'),
     generation: z.number().int().min(0),
-    verdict: z.enum(['go', 'superseded'])
+    verdict: z.enum(['go', 'superseded']),
+    /** The hold answered (its wokeAt from the lease's wakeHolds); an answer for an earlier hold is stale. */
+    wokeAt: OptionalString
   })
 )

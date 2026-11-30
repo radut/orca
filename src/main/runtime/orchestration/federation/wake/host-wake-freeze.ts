@@ -33,7 +33,7 @@ export type WakeAnswerResult =
  *  freezes that work's agents and holds them until each home answers: go releases, superseded keeps
  *  it frozen for the home to stop. No answer keeps it held. */
 export class HostWakeFreeze {
-  private timer: ReturnType<typeof setInterval> | null = null
+  private timer: ReturnType<typeof setTimeout> | null = null
   private lastWall = 0
   private lastMono = 0
 
@@ -53,18 +53,31 @@ export class HostWakeFreeze {
     }
     this.lastWall = this.wall()
     this.lastMono = this.mono()
-    this.timer = setInterval(() => void this.check(), WAKE_CHECK_MS)
+    this.scheduleCheck()
+  }
+
+  private scheduleCheck(): void {
+    this.timer = setTimeout(() => {
+      void this.check().finally(() => {
+        if (this.timer) {
+          this.scheduleCheck()
+        }
+      })
+    }, WAKE_CHECK_MS)
     this.timer.unref?.()
   }
 
   stop(): void {
     if (this.timer) {
-      clearInterval(this.timer)
+      clearTimeout(this.timer)
       this.timer = null
     }
   }
 
-  /** Wall time runs on through a sleep while this process's own clock does not. */
+  /** Wall time runs on through a sleep while this process's own clock does not. A wall-clock step
+   *  (NTP, a manual change, a hypervisor pause) also looks like a wake: the home answers go for work it
+   *  did not move, so such a freeze lasts one round trip. Processes that left the PTY's process groups
+   *  (setsid daemons) are not frozen; Windows is not frozen at all. */
   async check(): Promise<string[]> {
     const wall = this.wall()
     const mono = this.mono()
@@ -78,6 +91,10 @@ export class HostWakeFreeze {
   async freezeAfterWake(wokeAt: string): Promise<string[]> {
     const db = this.deps.db()
     if (!db) {
+      return []
+    }
+    // Windows has no process stop: no hold is claimed that nothing enforces; the zombie rule remains.
+    if (process.platform === 'win32') {
       return []
     }
     const frozen: string[] = []
@@ -107,26 +124,44 @@ export class HostWakeFreeze {
     return listWakeHolds(db)
   }
 
-  /** A home's answer for one held dispatch; an answer older than one already applied is refused. */
+  /** A home's answer for one held dispatch. An answer older than one applied, or for an earlier hold
+   *  (wokeAt), is refused; a repeat of the same answer retries an attempt that failed. */
   async answer(
     dispatchId: string,
     generation: number,
-    verdict: WakeAnswerVerdict
+    verdict: WakeAnswerVerdict,
+    wokeAt?: string
   ): Promise<WakeAnswerResult> {
     const db = this.deps.db()
     const hold = db ? readWakeHold(db, dispatchId) : null
     if (!db || !hold) {
       return { status: 'not_held' }
     }
-    if (!noteWakeAnswerGeneration(db, dispatchId, generation)) {
+    const stale =
+      (hold.lastGeneration !== null && generation < hold.lastGeneration) ||
+      (wokeAt !== undefined && wokeAt !== hold.wokeAt)
+    if (stale) {
       return { status: 'stale_answer' }
     }
     if (verdict === 'superseded') {
-      // The home stops it (and its terminal) through its own supersede path; releasing would run two copies.
+      // Still frozen: the caller stops it before release, so it never runs beside its replacement.
+      noteWakeAnswerGeneration(db, dispatchId, generation)
       return { status: 'kept_frozen' }
     }
+    // The hold goes only once the resume was delivered; a failure keeps it for the same answer to retry.
+    await this.release(dispatchId)
+    return { status: 'released' }
+  }
+
+  /** Resumes a held agent and drops its hold; after a stop this lets the pending termination land. */
+  async release(dispatchId: string): Promise<void> {
+    const db = this.deps.db()
+    const hold = db ? readWakeHold(db, dispatchId) : null
+    if (!db || !hold) {
+      return
+    }
+    // false: its terminal has no live process left, so nothing remains frozen.
     await this.deps.signalTerminal(hold.terminalHandle, 'SIGCONT')
     removeWakeHold(db, dispatchId)
-    return { status: 'released' }
   }
 }
