@@ -75,7 +75,7 @@ for a in "$@"; do
   n=$((n + 1))
   if [ -n "$skip" ]; then skip=""; continue; fi
   case "$a" in
-    -c|-c*|--config-env|--config-env=*) no "config overrides are not allowed" ;;
+    -c|-c*|--config-env|--config-env=*|--exec-path|--exec-path=*) no "config and exec-path overrides are not allowed" ;;
     -C|--git-dir|--work-tree|--namespace) skip=1 ;;
     -*) ;;
     *) sub="$a"; break ;;
@@ -95,6 +95,9 @@ listing() {
     esac
   done
 }
+for a in $args; do
+  case "$a" in --output|--output=*|-O|-O*|--open-files-in-pager|--open-files-in-pager=*) no "'$a' writes a file or runs a command" ;; esac
+done
 case "$sub" in
   ""|${READ_COMMANDS.join('|')}) ;;
   branch|tag) listing ;;
