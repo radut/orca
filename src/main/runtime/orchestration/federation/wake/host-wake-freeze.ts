@@ -74,11 +74,16 @@ export class HostWakeFreeze {
 
   private scheduleCheck(): void {
     this.timer = setTimeout(() => {
-      void this.check().finally(() => {
-        if (this.timer) {
-          this.scheduleCheck()
-        }
-      })
+      void this.check()
+        .catch((error: unknown) => {
+          console.warn('[orchestration] Wake check failed:', error)
+          return []
+        })
+        .finally(() => {
+          if (this.timer) {
+            this.scheduleCheck()
+          }
+        })
     }, WAKE_CHECK_MS)
     this.timer.unref?.()
   }
