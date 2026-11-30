@@ -52,3 +52,24 @@ From the CLI or an agent, limits can only be tightened. Raising or removing a li
 ## Why a worker runs where it does
 
 `worker-show --full` and the start receipt list the chosen host with its reason and every other host with its own. In the app, a worker's row shows the same on hover ("Placed on vm-1: has app checked out, 6.1 GiB RAM to give ≥ 4.0 GiB needed"); on the phone the row reads "Running · on vm-1".
+
+## Reviewers and testers on a worker's worktree
+
+Some agents should work on a worker's own tree: a reviewer reading what it wrote, a tester running its build.
+
+```bash
+orca orchestration worker-start --with <dispatch> --role reviewer --spec "review the change so far" --agent claude
+orca orchestration job-start --with <dispatch> --command "pnpm test" --wait
+```
+
+`--with` starts the agent on the host and worktree the worker runs in, whatever `--on` says, and counts it against that host's room, budget and the project's limit. If the host is away or has no room, the start is refused with the reason.
+
+| `--role`         | Works on                                                                                                                                                           | Git                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `peer` (default) | the worker's live worktree                                                                                                                                         | full access: two writers on one tree are your call                                                              |
+| `tester`         | the live worktree; its temp, cache and output directories are its own (`TMPDIR`, `XDG_CACHE_HOME`, `ORCA_ATTACHED_OUTPUT_DIR`)                                     | read only: status, log, diff and the like run; commits, resets, checkouts, stashes, adds and pushes are refused |
+| `reviewer`       | its own detached snapshot of the worker's current tree (committed, uncommitted and untracked work), next to it on the same host and removed when the reviewer ends | read only, as for a tester                                                                                      |
+
+Testers and reviewers start in a terminal. A `job-start --with` runs as a tester. Attached agents stop when their worker ends, unless started with `--keep`; `worker-show` lists them under their worker.
+
+The read-only git is a guard against an agent's routine git commands, not a sandbox: an agent that deliberately clears its environment and runs git by its full path, or that writes files with its shell, is not stopped. A tester's build output also lands where the build writes it, so pick `tester` for repositories whose builds honour per-run directories.
