@@ -4,7 +4,7 @@ import { commandEvidenceProvider } from './federation-lease-evidence'
 import { evidenceNamePattern } from './federation-lease-providers'
 import { FederationLeaseMonitor } from './federation-lease-monitor'
 import { federationLeaseConfig } from './federation-lease-probe'
-import { runtimeHostWakeFreeze } from '../wake/runtime-host-wake-freeze'
+import { runtimeHostRelayPause, runtimeHostWakeFreeze } from '../wake/runtime-host-wake-freeze'
 
 type LeaseRuntime = {
   getOrchestrationDb(): OrchestrationDb
@@ -18,6 +18,7 @@ export function ensureFederationLiveness(
 ): void {
   runtimeFederationLeases(runtime, transport).ensure()
   runtimeHostWakeFreeze(runtime)
+  runtimeHostRelayPause(runtime)
 }
 
 const monitors = new WeakMap<LeaseRuntime, FederationLeaseMonitor>()

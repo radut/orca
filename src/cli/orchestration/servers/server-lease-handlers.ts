@@ -30,7 +30,7 @@ function serverLine(server: ServerLeaseListResult['servers'][number]): string {
   const condition = lease.condition
     ? ` [${lease.condition}: re-pair or remove it, or run server-lost]`
     : ''
-  return `${server.name} (${server.environmentId}) ${lease.state}${away}${seen}${lost}${condition}, ${server.dispatchCount} dispatch(es)`
+  return `${server.name} (${server.environmentId}) ${lease.state}${lease.relayPaused ? ' (paused: no relay)' : ''}${away}${seen}${lost}${condition}, ${server.dispatchCount} dispatch(es)`
 }
 
 function dispatchLine(lease: FederationDispatchLease): string {

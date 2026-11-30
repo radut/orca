@@ -15,6 +15,7 @@ export type FederationProbeOutcome =
       hostIncarnation: string | null
       peerFingerprint: string
       wakeHolds?: { dispatchId: string; wokeAt: string }[]
+      relayPaused?: boolean
     }
   /** condition: the server was unpaired here; still only silence until evidence or the user says lost. */
   | { kind: 'unreachable'; condition?: FederationServerCondition }
@@ -76,6 +77,7 @@ export function emptyServerLease(
     awayReason: null,
     awayExpected: false,
     wakeHolds: [],
+    relayPaused: false,
     evidence: null
   }
 }
@@ -177,6 +179,7 @@ function answeredStep(
     // An owner's mark covers one away period; a later silence is judged afresh.
     awayExpected: prev.state === 'away' ? false : prev.awayExpected,
     wakeHolds: outcome.wakeHolds ?? [],
+    relayPaused: outcome.relayPaused === true,
     evidence: null
   }
   const { wakeHolds } = lease

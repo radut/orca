@@ -51,6 +51,8 @@ export type FederationServerLease = {
   awayExpected: boolean
   /** Work the host froze after waking and still holds for this Orca's answer (wakeAnswer). */
   wakeHolds: { dispatchId: string; wokeAt: string }[]
+  /** It answers but paused its work: it lost the relay (live, not suspect; nothing to move). */
+  relayPaused: boolean
   evidence: FederationLeaseEvidence | null
 }
 

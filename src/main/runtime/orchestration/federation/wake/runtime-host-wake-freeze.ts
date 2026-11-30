@@ -5,6 +5,7 @@ import {
   type WorkerStopReceipt
 } from '../../../../../shared/orchestration/workers/orchestration-worker-stop-receipt'
 import { HostWakeFreeze } from './host-wake-freeze'
+import { HostRelayPause } from './host-relay-pause'
 import { listWakeHoldsForHome } from '../../db/federation/wake-hold-store'
 
 type WakeFreezeRuntime = OrcaRuntimeService
@@ -74,4 +75,45 @@ function isConfirmedStop(stop: WorkerStopReceipt): boolean {
     !stop.helperStopError &&
     (stop.helpers ?? []).every(isHelperStopDone)
   )
+}
+
+const relayPauses = new WeakMap<WakeFreezeRuntime, HostRelayPause>()
+
+/** Starts the relay check on a worker host whose only route out is the coordinator's relay
+ *  (ORCA_GATEWAY_HEALTH_URL); a host without one never pauses for it. */
+export function runtimeHostRelayPause(
+  runtime: WakeFreezeRuntime,
+  healthUrl = process.env.ORCA_GATEWAY_HEALTH_URL?.trim()
+): HostRelayPause | null {
+  if (!healthUrl) {
+    return null
+  }
+  let pause = relayPauses.get(runtime)
+  if (!pause) {
+    pause = new HostRelayPause({
+      db: () => {
+        try {
+          return runtime.getOrchestrationDb()
+        } catch {
+          return null
+        }
+      },
+      relayAnswers: async () => {
+        const response = await fetch(healthUrl, { signal: AbortSignal.timeout(3_000) })
+        return response.ok
+      },
+      resolvePty: (handle) => runtime.resolveLeafForHandle(handle)?.ptyId ?? null,
+      signalPty: async (ptyId, signal) => {
+        await getProviderForPty(ptyId).sendSignal(ptyId, signal)
+      }
+    })
+    pause.start()
+    relayPauses.set(runtime, pause)
+  }
+  return pause
+}
+
+/** Whether this host paused its remote-owned work for a lost relay; no ids, so any client may see it. */
+export function runtimeRelayPaused(runtime: WakeFreezeRuntime): boolean {
+  return relayPauses.get(runtime)?.paused ?? false
 }

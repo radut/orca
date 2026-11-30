@@ -1,6 +1,9 @@
 import { defineMethod } from '../../core'
 import { readHostIncarnation } from '../../../hosts/host-incarnation'
-import { runtimeWakeHolds } from '../../../orchestration/federation/wake/runtime-host-wake-freeze'
+import {
+  runtimeRelayPaused,
+  runtimeWakeHolds
+} from '../../../orchestration/federation/wake/runtime-host-wake-freeze'
 import { getRemoteServerUpdaterSnapshot } from '../../../hosts/management/remote-server-updater'
 import { getPublishedHostDescriptor } from '../../../hosts/platform-probe/host-descriptor'
 import { StatusGetParams } from '../../../../../shared/rpc-contract/host-management/status-params'
@@ -36,6 +39,7 @@ export const STATUS_METHODS = [
         ...(hostMachine ? { hostMachine } : {}),
         ...(pairedDeviceId ? { pairedDeviceId } : {}),
         ...wakeHoldsField(runtime, authenticatedCallerFingerprint),
+        ...(runtimeRelayPaused(runtime) ? { relayPaused: true } : {}),
         appVersion: snapshot.appVersion,
         remoteUpdateSupport: snapshot.support
       }
