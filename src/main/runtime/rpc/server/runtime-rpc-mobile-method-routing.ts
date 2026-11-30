@@ -217,6 +217,13 @@ export const EXECUTION_HOST_METHODS = [
   'hostedReview.createStacked',
   'hostedReview.forBranch',
   'hostedReview.getCreationEligibility',
+  // Review with AI runs where the worktree and its agent CLIs are.
+  'review.reviewers',
+  'review.run',
+  'review.status',
+  'review.cancel',
+  'review.findings',
+  'review.subscribe',
   'linear.resolveCurrentIssue',
   'markdown.readTab',
   'markdown.saveTab',
