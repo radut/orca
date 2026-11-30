@@ -80,6 +80,7 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
       effort,
       terminal,
       retryOf: getOptionalStringFlag(flags, 'retry-of'),
+      account: getOptionalStringFlag(flags, 'account'),
       timeoutMs: getOptionalPositiveIntegerValueFlag(flags, 'timeout-ms'),
       run: getOptionalStringFlag(flags, 'run'),
       from: await resolveCoordinatorTerminalHandle(flags, cwd, client),

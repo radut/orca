@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalFiniteNumber, OptionalString, requiredString } from '../rpc-param-primitives'
 import { CrossStoreParentRefSchema } from '../workspaces/cross-store-parent-params'
+import { WorkerAccountGrantRef } from '../../orchestration/worker-accounts/worker-account-grant'
 
 export const OptionalWorkerLaunchPreference = lazyZodSchema(() =>
   z
@@ -35,6 +36,10 @@ export const WorkerStartParams = lazyZodSchema(() =>
       model: OptionalWorkerLaunchPreference,
       effort: OptionalWorkerLaunchPreference,
       retryOf: OptionalString,
+      /** `--account <id|selected|spread>`: the saved Claude or Codex account this worker runs on. */
+      account: OptionalString,
+      /** Only from the paired Orca coordinating this Run: the login it put here for this worker. */
+      accountGrant: WorkerAccountGrantRef.optional(),
       timeoutMs: OptionalFiniteNumber,
       devMode: z.boolean().optional(),
       /** What the creator started this worker for (`bot-item:<uid>`), checked by its owner before the

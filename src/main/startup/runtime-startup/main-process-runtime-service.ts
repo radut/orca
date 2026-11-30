@@ -168,10 +168,19 @@ export function initializeMainProcessRuntime(
   deps.attachBrowserHost(runtime)
   runtime.startupWorkerAuthority.begin()
   setBeforeRuntimeEnvironmentRemoval(async (environmentId) => {
+    // An unjoined host's relay tokens die with it.
+    const { revokeRelayLaunchesOfEnvironment } =
+      await import('../../model-relay/model-relay-runtime')
+    revokeRelayLaunchesOfEnvironment(runtime, environmentId)
     const { settlePairedServerAsksOnRemoval } =
       await import('../../runtime/orchestration/federation/paired-server-asks/paired-server-ask-removal')
     return settlePairedServerAsksOnRemoval(runtime, environmentId)
   })
+  // Off unless ORCA_MODEL_RELAY_LISTEN names where workers' model traffic comes in.
+  void import('../../model-relay/model-relay-runtime')
+    .then(({ startModelRelayFromEnvironment }) => startModelRelayFromEnvironment(runtime))
+    .then((stop) => stop && deps.registerCleanup(() => void stop()))
+    .catch(() => console.warn('[model-relay] could not start'))
   return runtime
 }
 

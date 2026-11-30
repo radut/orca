@@ -1,0 +1,178 @@
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import type { ModelRelayAgent } from './model-relay-routes'
+
+/** What one launch's relay token stands for; the host never sees the login behind it. */
+export type ModelRelayLaunch = {
+  agent: ModelRelayAgent
+  /** The coordinator's account the launch uses now; null is the CLI's own sign-in here. */
+  accountId: string | null
+  /** The paired host it was issued to; null for a launch on the coordinator itself. */
+  environmentId: string | null
+  dispatchId: string | null
+  /** The grant that carried it to its host; revoked with it. */
+  grantId: string | null
+  /** The pairing it was issued under: trust is checked against it on every use. */
+  peerFingerprint: string | null
+  /** The address it was first presented from; later uses from anywhere else are refused. */
+  source: string | null
+  /** The accounts a usage limit may move it to: any (an owner-tier host), or only these. */
+  mayUseAccounts: 'any' | readonly string[]
+  issuedAt: number
+}
+
+const TOKEN_PREFIX = 'orl_'
+/** No launch token outlives this, however long its worker runs; a restart gets a fresh grant. */
+export const MODEL_RELAY_TOKEN_MAX_AGE_MS = 7 * 24 * 60 * 60_000
+
+/** Where launches outlive the process: by token hash, never the token itself. */
+export type ModelRelayLaunchStore = {
+  save: (hash: string, launch: ModelRelayLaunch) => void
+  delete: (hash: string) => void
+  load: () => [string, ModelRelayLaunch][]
+}
+
+function digest(token: string): Buffer {
+  return createHash('sha256').update(token).digest()
+}
+
+/**
+ * Per-launch tokens, kept only as hashes. A token dies when its Dispatch settles or its host is
+ * unjoined, and moves to another account (a usage limit) without the agent noticing.
+ */
+export class ModelRelayLaunchTokens {
+  private readonly launches: Map<string, ModelRelayLaunch>
+
+  constructor(private readonly store?: ModelRelayLaunchStore) {
+    this.launches = new Map(store?.load() ?? [])
+  }
+
+  private put(key: string, launch: ModelRelayLaunch): void {
+    this.launches.set(key, launch)
+    this.store?.save(key, launch)
+  }
+
+  private drop(key: string): boolean {
+    this.store?.delete(key)
+    return this.launches.delete(key)
+  }
+
+  /** Expired launches go when a new one is issued, not only when presented. */
+  private sweep(now: number): void {
+    for (const [key, launch] of this.launches) {
+      if (now - launch.issuedAt > MODEL_RELAY_TOKEN_MAX_AGE_MS) {
+        this.drop(key)
+      }
+    }
+  }
+
+  issue(launch: Omit<ModelRelayLaunch, 'issuedAt' | 'source'>, now: number = Date.now()): string {
+    this.sweep(now)
+    const token = `${TOKEN_PREFIX}${randomBytes(32).toString('base64url')}`
+    this.put(digest(token).toString('hex'), { ...launch, source: null, issuedAt: now })
+    return token
+  }
+
+  /** The launch a presented token belongs to; null for anything else, compared in constant time. */
+  resolve(token: string | null, now: number = Date.now()): ModelRelayLaunch | null {
+    if (!token?.startsWith(TOKEN_PREFIX)) {
+      return null
+    }
+    const presented = digest(token)
+    for (const [key, launch] of this.launches) {
+      if (timingSafeEqual(Buffer.from(key, 'hex'), presented)) {
+        if (now - launch.issuedAt > MODEL_RELAY_TOKEN_MAX_AGE_MS) {
+          this.drop(key)
+          return null
+        }
+        return launch
+      }
+    }
+    return null
+  }
+
+  /**
+   * Ties the token to the address it is first presented from (the host's tailnet or pod address):
+   * a token copied elsewhere is refused. False when it was already used from another address.
+   */
+  bindSource(token: string, source: string): boolean {
+    const key = digest(token).toString('hex')
+    const launch = this.launches.get(key)
+    if (!launch || !source) {
+      return false
+    }
+    if (launch.source === null) {
+      this.put(key, { ...launch, source })
+      return true
+    }
+    return launch.source === source
+  }
+
+  /** Drops the one token, e.g. when the grant carrying it could not be delivered. */
+  revoke(token: string): boolean {
+    return this.drop(digest(token).toString('hex'))
+  }
+
+  revokeGrant(grantId: string): number {
+    return this.revokeWhere((launch) => launch.grantId === grantId)
+  }
+
+  /** Moves every launch of `dispatchId` on `fromAccountId` to `toAccountId`; how many moved. */
+  rebindDispatch(
+    dispatchId: string,
+    fromAccountId: string | null,
+    toAccountId: string | null
+  ): number {
+    let moved = 0
+    for (const [key, launch] of this.launches) {
+      if (launch.dispatchId === dispatchId && launch.accountId === fromAccountId) {
+        this.put(key, { ...launch, accountId: toAccountId })
+        moved += 1
+      }
+    }
+    return moved
+  }
+
+  /** Moves the one launch behind `token` to another account. */
+  rebind(token: string, toAccountId: string | null): boolean {
+    const key = digest(token).toString('hex')
+    const launch = this.launches.get(key)
+    if (!launch) {
+      return false
+    }
+    this.put(key, { ...launch, accountId: toAccountId })
+    return true
+  }
+
+  revokeDispatch(dispatchId: string): number {
+    return this.revokeWhere((launch) => launch.dispatchId === dispatchId)
+  }
+
+  revokeEnvironment(environmentId: string): number {
+    return this.revokeWhere((launch) => launch.environmentId === environmentId)
+  }
+
+  private revokeWhere(match: (launch: ModelRelayLaunch) => boolean): number {
+    let revoked = 0
+    for (const [key, launch] of this.launches) {
+      if (match(launch)) {
+        this.drop(key)
+        revoked += 1
+      }
+    }
+    return revoked
+  }
+}
+
+/** The relay token a host's agent presents: Claude sends it as its auth token (Bearer or
+ *  x-api-key), Codex as the provider's bearer key. */
+export function presentedRelayToken(
+  headers: Readonly<Record<string, string | string[] | undefined>>
+): string | null {
+  const authorization = headers.authorization
+  const bearer = typeof authorization === 'string' ? /^Bearer\s+(\S+)$/i.exec(authorization) : null
+  if (bearer) {
+    return bearer[1]
+  }
+  const apiKey = headers['x-api-key']
+  return typeof apiKey === 'string' ? apiKey : null
+}
