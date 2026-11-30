@@ -132,7 +132,8 @@ member_address() {
       --arg r "${ORCA_K8S_LB_SOURCE_RANGES:?ORCA_K8S_EXPOSE=loadbalancer needs ORCA_K8S_LB_SOURCE_RANGES}" \
       '{apiVersion:"v1", kind:"Service",
         metadata:{name:$c, labels:{"app.kubernetes.io/managed-by":"orca", "orca.dev/pool-member":$c}},
-        spec:{type:"LoadBalancer", externalTrafficPolicy:"Local", loadBalancerSourceRanges:($r | split(",")),
+        spec:{type:"LoadBalancer", externalTrafficPolicy:"Local", allocateLoadBalancerNodePorts:false,
+          loadBalancerSourceRanges:($r | split(",")),
           selector:{"app.kubernetes.io/name":$n, "agents.x-k8s.io/claim-uid":$u},
           ports:[{name:"orca", port:6768, targetPort:6768, protocol:"TCP"}]}}' | k create -f - >&2
   fi
