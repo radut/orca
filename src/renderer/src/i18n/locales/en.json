@@ -23184,6 +23184,7 @@
         "retry": "Retry",
         "dismiss": "Dismiss",
         "remoteOwner": "Stop or clear this from the computer it runs on",
+        "placedOn": "Placed on {{host}}: {{why}}",
         "alreadyStopped": "Already stopped",
         "cantStop": "Can't stop now",
         "clearAllLabel_one": "Clear failed worker",

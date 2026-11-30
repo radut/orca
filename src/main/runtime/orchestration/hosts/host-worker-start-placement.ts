@@ -27,6 +27,7 @@ import { checkStartTarget } from './host-start-target'
 import { placementRefused } from './host-pool-placement'
 import { placeBySelector } from './host-start-placement'
 import { startNeeds } from './host-start-needs'
+import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { projectKeysOf, projectLimitRefusal } from './project-worker-limit'
 
 type Values = Record<string, unknown>
@@ -78,7 +79,7 @@ function newChildWorkspace(values: Values, ctx: RpcContext): string | null {
     : null
 }
 
-type NamedPlacement = {
+export type NamedPlacement = {
   environmentId: string
   name: string
   weight: WorkWeight
@@ -94,7 +95,7 @@ type NamedPlacement = {
  * as selector placements and held until the start settled. Its lease is not judged here (named
  * starts keep going the way they always did); only room is.
  */
-async function placeOnNamedHost(
+export async function placeOnNamedHost(
   runtime: OrcaRuntimeService,
   target: NamedPlacement
 ): Promise<{ release: () => void; explanation: PlacementExplanation }> {
@@ -213,6 +214,8 @@ export async function placeWorkerStart(
         key,
         waitMs,
         prefer: typeof values.prefer === 'string' ? values.prefer : undefined,
+        viaCoordinatorAccount:
+          typeof values.account === 'string' && !!agent && LOGIN_REPORTING_AGENTS.includes(agent),
         projectKeys: projectKeysOf(runtime.getOrchestrationDb(), values)
       })
   try {

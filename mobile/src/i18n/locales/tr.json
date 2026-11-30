@@ -1941,7 +1941,9 @@
         "needsYouCount": "{{count}} sizi bekliyor",
         "runningCount": "{{count}} çalışıyor",
         "workersRegion": "Alt ajanlar",
-        "stopOnComputer": "Alt ajanları çalıştıkları bilgisayardan durdurun veya temizleyin"
+        "stopOnComputer": "Alt ajanları çalıştıkları bilgisayardan durdurun veya temizleyin",
+        "stateOnHost": "{{state}} · {{host}} üzerinde",
+        "onHost": "{{host}} üzerinde"
       }
     },
     "pullDownMenu": {

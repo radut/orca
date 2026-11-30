@@ -30,6 +30,9 @@ export type PlacementRequest = {
   agent?: string | null
   /** This coordinator's own logins; null when unknown. */
   coordinatorLogins?: readonly HostLogin[] | null
+  /** The agent runs on one of this coordinator's accounts (--account): only hosts whose trust lets
+   *  them use those accounts qualify, and they need no login of their own. */
+  viaCoordinatorAccount?: boolean
 }
 
 /** One host the selector matched: why it was refused, or (when it fits) why it fits. */
@@ -101,7 +104,13 @@ function refusal(
     return { why: noRoom, room: true }
   }
   const agent = request.agent
-    ? agentRefusal(host, request.agent, all, request.coordinatorLogins ?? null)
+    ? agentRefusal(
+        host,
+        request.agent,
+        all,
+        request.coordinatorLogins ?? null,
+        request.viaCoordinatorAccount === true
+      )
     : null
   return agent ? { why: agent, room: false } : null
 }

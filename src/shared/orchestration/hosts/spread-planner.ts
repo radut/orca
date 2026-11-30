@@ -12,6 +12,7 @@ import {
   type PoolSize
 } from './host-pool-limits'
 import { planAccounts, type PlanAccount } from './spread-accounts'
+import { COORDINATOR_ACCOUNT_TIERS, LOGIN_REPORTING_AGENTS } from './host-agent-fit'
 
 /** One piece of work to place. localityKey names the host list (with its locality) it reads. */
 export type SpreadTask = {
@@ -29,6 +30,8 @@ export type SpreadTask = {
 /** A pool as the plan may grow it: its sizes and limits, and what its members use now. */
 export type PlanPool = {
   name: string
+  /** What its members may receive: only owner or restricted members run on this coordinator's accounts. */
+  trust: HostTrustTier
   accepts: WorkWeight[]
   labels: Record<string, string>
   sizes?: Partial<Record<WorkWeight, PoolSize>>
@@ -41,6 +44,8 @@ export type PlanPool = {
   /** Suspended members per size, which a start wakes before making one. */
   suspended: Partial<Record<WorkWeight, number>>
   headroom: PoolHeadroom | null
+  /** Why it may not grow at all now (e.g. its quota could not be read). */
+  growthBlocked?: string
 }
 
 export type SpreadInputs = {
@@ -73,6 +78,11 @@ export type SpreadAssignment =
 
 type Delta = { load: number; needs: WorkNeeds[] }
 
+/** The task's agent runs on one of this coordinator's accounts (it names --account). */
+function viaCoordinatorAccount(task: SpreadTask): boolean {
+  return !!task.account && !!task.agent && LOGIN_REPORTING_AGENTS.includes(task.agent)
+}
+
 /** A host with this plan's earlier assignments counted on it, as they will be when they start. */
 function withDelta(host: PlacementCandidate, delta: Delta | undefined): PlacementCandidate {
   if (!delta) {
@@ -92,7 +102,7 @@ function memberShape(pool: PlanPool, id: string, sizeClass: WorkWeight): Placeme
     accepts: sizeClass === 'light' ? ['light'] : pool.accepts,
     labels: { ...pool.labels, pool: pool.name },
     maxWorkers: pool.memberMaxWorkers,
-    trust: 'none',
+    trust: pool.trust,
     environmentId: id,
     name: `new ${pool.name} ${sizeClass} member`,
     facts: null,
@@ -156,6 +166,16 @@ function growOnPaper(
       continue
     }
     if (!pool.accepts.includes(task.weight)) {
+      continue
+    }
+    if (pool.growthBlocked) {
+      reasons.push(pool.growthBlocked)
+      continue
+    }
+    if (viaCoordinatorAccount(task) && !COORDINATOR_ACCOUNT_TIERS.includes(pool.trust)) {
+      reasons.push(
+        `pool ${pool.name}'s members may not run agents on this coordinator's accounts (trust ${pool.trust})`
+      )
       continue
     }
     const sizeClass = sizeClassFor(pool.sizes, task.weight, task.needs)
@@ -248,6 +268,8 @@ export function planSpread(tasks: readonly SpreadTask[], inputs: SpreadInputs): 
     )
     const request = {
       selector: inputs.selector,
+      viaCoordinatorAccount:
+        !!task.account && !!task.agent && LOGIN_REPORTING_AGENTS.includes(task.agent),
       weight: task.weight,
       needs: task.needs,
       agent: task.agent,

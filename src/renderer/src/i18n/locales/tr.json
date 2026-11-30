@@ -23031,6 +23031,7 @@
         "retry": "Yeniden dene",
         "dismiss": "Kapat",
         "remoteOwner": "Bunu, çalıştığı bilgisayardan durdurun veya temizleyin",
+        "placedOn": "{{host}} üzerine yerleştirildi: {{why}}",
         "alreadyStopped": "Zaten durduruldu",
         "cantStop": "Şu anda durdurulamıyor",
         "clearAllLabel_one": "Başarısız çalışanı temizle",

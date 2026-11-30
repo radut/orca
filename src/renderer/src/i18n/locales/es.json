@@ -22525,6 +22525,7 @@
         "retry": "Reintentar",
         "dismiss": "Descartar",
         "remoteOwner": "Detenlo o bórralo desde el equipo en el que se ejecuta",
+        "placedOn": "Asignado a {{host}}: {{why}}",
         "alreadyStopped": "Ya detenido",
         "cantStop": "No se puede detener ahora",
         "clearAllLabel_one": "Borrar el trabajador con error",

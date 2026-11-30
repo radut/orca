@@ -32,8 +32,18 @@ function errorText(error: unknown): string {
 /** Members whose pods run now and so count against a budget (suspended ones hold only a volume). */
 const RUNNING_STATES = new Set(['creating', 'ready', 'resuming', 'suspending', 'destroying'])
 
-/** The room the pool's recipe reports now (e.g. its namespace quota); null when it reports none. */
-export async function readPoolHeadroom(pool: HostPool): Promise<PoolHeadroom | null> {
+type HeadroomReading = { at: number; settled: boolean; headroom: Promise<PoolHeadroom | null> }
+
+// One capacity step per pool at a time, and a reading reused while young enough: lists and plans
+// poll, growth asks for a fresh one.
+const readings = new Map<string, HeadroomReading>()
+
+/** How old a quota reading pool-list may reuse. */
+export const POOL_HEADROOM_LIST_MAX_AGE_MS = 30_000
+/** How old a quota reading a spread plan may reuse (its starts read it fresh when they grow). */
+export const POOL_HEADROOM_PLAN_MAX_AGE_MS = 10_000
+
+async function runCapacityStep(pool: HostPool): Promise<PoolHeadroom | null> {
   const port = hostPoolRecipes()
   const printed = port ? await port.capacity(pool) : null
   if (printed === null) {
@@ -45,6 +55,35 @@ export async function readPoolHeadroom(pool: HostPool): Promise<PoolHeadroom | n
       `Pool ${pool.name}: its capacity step printed no {"hard": ..., "used": ...} quota.`
     )
   }
+  return headroom
+}
+
+/**
+ * The room the pool's recipe reports (e.g. its namespace quota); null when it reports none. A
+ * reading at most maxAgeMs old is reused, and a step already running is joined, so a burst of
+ * lists, plans and starts runs the step once. A failed step is never reused: growth fails closed
+ * with its reason, and the next caller runs it again.
+ */
+export function readPoolHeadroom(pool: HostPool, maxAgeMs = 0): Promise<PoolHeadroom | null> {
+  const key = `${pool.name}\n${pool.recipeFingerprint}`
+  const now = Date.now()
+  const last = readings.get(key)
+  if (last && (!last.settled || now - last.at <= maxAgeMs)) {
+    return last.headroom
+  }
+  const headroom = runCapacityStep(pool)
+  const reading: HeadroomReading = { at: now, settled: false, headroom }
+  readings.set(key, reading)
+  headroom.then(
+    () => {
+      reading.settled = true
+    },
+    () => {
+      if (readings.get(key) === reading) {
+        readings.delete(key)
+      }
+    }
+  )
   return headroom
 }
 

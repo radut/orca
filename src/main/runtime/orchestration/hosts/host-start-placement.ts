@@ -11,7 +11,8 @@ import {
 } from '../../../../shared/orchestration/hosts/host-selector'
 import {
   placeOnHosts,
-  type PlacementCandidate
+  type PlacementCandidate,
+  type PlacementVerdict
 } from '../../../../shared/orchestration/hosts/host-placement'
 import {
   explainPlacement,
@@ -27,6 +28,21 @@ import { holdHost, serializedPlacement, withInFlight } from './host-placement-ho
 import { withHostFits, type WorkLocality } from './host-fit-inputs'
 import { growForSelector, placementRefused } from './host-pool-placement'
 import { projectLimitRefusal } from './project-worker-limit'
+
+/** When a spread plan's host was not taken: which it was and why not, so plan and reality compare. */
+function planDrift(
+  verdict: PlacementVerdict,
+  prefer: string | undefined,
+  placedOn: string
+): string | null {
+  if (!prefer || prefer === placedOn) {
+    return null
+  }
+  const planned = verdict.considered.find((c) => c.environmentId === prefer)
+  const why =
+    planned?.refusal ?? (planned ? 'the work could not run there' : 'it is no longer listed')
+  return `Planned on ${planned?.name ?? prefer}, placed elsewhere: ${why}.`
+}
 
 /** The preferred host first (a spread plan's pick, still re-checked here), then the rest in order. */
 function preferFirst(ordered: PlacementCandidate[], prefer: string | undefined) {
@@ -76,6 +92,8 @@ export type SelectorPlacement = {
   prefer?: string
   /** The project keys a per-project worker limit counts the start under. */
   projectKeys?: readonly string[]
+  /** The agent runs on one of this coordinator's accounts (--account given). */
+  viaCoordinatorAccount?: boolean
 }
 
 export type SelectorPlaced = {
@@ -120,6 +138,7 @@ export async function placeBySelector(
         needs,
         agent,
         coordinatorLogins,
+        viaCoordinatorAccount: placement.viaCoordinatorAccount === true,
         reportsNotBefore: Date.now() - HOST_RESOURCES_MAX_AGE_MS
       }
       const verdict = placeOnHosts(
@@ -150,9 +169,12 @@ export async function placeBySelector(
             : (await runtime.resolveOrchestrationWorkerServer(environmentId)).peerFingerprint
       }
       const placed = key ? claimHostPlacement(db, key, pin) : pin
+      const notes = [planDrift(verdict, placement.prefer, environmentId), grown?.note].filter(
+        (n): n is string => !!n
+      )
       const explanation = {
         ...explainPlacement(on, needs, verdict, chosen?.environmentId ?? null),
-        ...(grown ? { note: grown.note } : {})
+        ...(notes.length > 0 ? { note: notes.join(' ') } : {})
       }
       if (key) {
         recordWorkNeeds(

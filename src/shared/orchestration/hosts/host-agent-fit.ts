@@ -1,5 +1,9 @@
 import { COORDINATOR_HOST_ID, type HostLogin, type RegisteredHost } from './host-registry-contract'
 
+/** The tiers whose agents may run on this coordinator's accounts (owner: handed a login;
+ *  restricted: through its relay), as worker-account-trust decides at launch. */
+export const COORDINATOR_ACCOUNT_TIERS: readonly string[] = ['owner', 'restricted']
+
 /** Agents whose hosts report their logins; only for these can a shared login be seen. */
 export const LOGIN_REPORTING_AGENTS: readonly string[] = ['claude', 'codex']
 
@@ -35,10 +39,15 @@ export function agentRefusal(
   host: HostWithLogins,
   agent: string,
   all: readonly HostWithLogins[],
-  coordinatorLogins: readonly HostLogin[] | null
+  coordinatorLogins: readonly HostLogin[] | null,
+  /** The agent runs on one of this coordinator's accounts (handed out or relayed), not the host's. */
+  viaCoordinatorAccount = false
 ): string | null {
   if (host.environmentId === COORDINATOR_HOST_ID) {
     return null
+  }
+  if (viaCoordinatorAccount && !COORDINATOR_ACCOUNT_TIERS.includes(host.trust)) {
+    return `may not run agents on this coordinator's accounts (trust ${host.trust})`
   }
   const agents = host.facts?.agents ?? null
   if (agents === null) {
@@ -49,7 +58,11 @@ export function agentRefusal(
   }
   // Pool members are made fresh by a recipe and hold no logins of their own (the coordinator's
   // relay serves them); they are never admitted or refused by logins.
-  if (!LOGIN_REPORTING_AGENTS.includes(agent) || host.hostClass === 'ephemeral') {
+  if (
+    viaCoordinatorAccount ||
+    !LOGIN_REPORTING_AGENTS.includes(agent) ||
+    host.hostClass === 'ephemeral'
+  ) {
     return null
   }
   if (host.logins === null) {

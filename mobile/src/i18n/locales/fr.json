@@ -2024,7 +2024,9 @@
         "needsYouCount": "{{count}} à traiter",
         "runningCount": "{{count}} en cours",
         "workersRegion": "Workers",
-        "stopOnComputer": "Arrêtez ou effacez les workers sur l'ordinateur où ils s'exécutent"
+        "stopOnComputer": "Arrêtez ou effacez les workers sur l'ordinateur où ils s'exécutent",
+        "stateOnHost": "{{state}} · sur {{host}}",
+        "onHost": "Sur {{host}}"
       }
     },
     "hostOfflineBanner": {

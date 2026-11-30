@@ -1997,7 +1997,9 @@
         "needsYouCount": "{{count}} aguardando você",
         "runningCount": "{{count}} em execução",
         "workersRegion": "Workers",
-        "stopOnComputer": "Pare ou limpe os workers no computador em que são executados"
+        "stopOnComputer": "Pare ou limpe os workers no computador em que são executados",
+        "stateOnHost": "{{state}} · em {{host}}",
+        "onHost": "Em {{host}}"
       }
     },
     "hostOfflineBanner": {

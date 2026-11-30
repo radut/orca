@@ -11,7 +11,7 @@ import type { SpreadAssignment } from '../../../shared/orchestration/hosts/sprea
 
 type Params = Record<string, unknown>
 type Plan = { on: string; sweptAt: string; assignments: SpreadAssignment[]; notes: string[] }
-type Outcome = { index: number; host?: string; dispatchId?: string; error?: string }
+type Outcome = { index: number; host?: string; dispatchId?: string; note?: string; error?: string }
 
 const MAX_TASKS = 64
 // Placement fields of a task the plan reads; the rest of its start stays here.
@@ -161,12 +161,13 @@ export async function runWorkerSpread(
       try {
         const { result } = await callOrchestrationMutation<{
           dispatchId?: string
-          placement?: { chosen?: { name: string } | null }
+          placement?: { chosen?: { name: string } | null; note?: string }
         }>(client, startFlags, 'orchestration.workerStart', params)
         return {
           index: a.index,
           dispatchId: result.dispatchId,
-          host: result.placement?.chosen?.name ?? (a.ok ? a.name : undefined)
+          host: result.placement?.chosen?.name ?? (a.ok ? a.name : undefined),
+          ...(result.placement?.note ? { note: result.placement.note } : {})
         }
       } catch (error) {
         return { index: a.index, error: error instanceof Error ? error.message : String(error) }
@@ -184,7 +185,7 @@ export async function runWorkerSpread(
       .map((o) =>
         o.error
           ? `#${o.index + 1} not started: ${o.error}`
-          : `#${o.index + 1} started ${o.dispatchId ?? ''} on ${o.host ?? '?'}`
+          : `#${o.index + 1} started ${o.dispatchId ?? ''} on ${o.host ?? '?'}${o.note ? ` (${o.note})` : ''}`
       )
       .join('\n')
   )

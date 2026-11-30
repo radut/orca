@@ -1,6 +1,7 @@
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RpcContext } from '../../rpc/core'
 import { OrchestrationError } from '../orchestration-error'
+import { isPersonCaller } from '../../rpc/methods/orchestration/access/worker-approval-access'
 import { listProjectLimits, writeProjectLimit } from '../db/hosts/host-work-needs-store'
 import type { ProjectLimitSetParams } from '../../../../shared/rpc-contract/orchestration/orchestration-host-registry-params'
 import { projectKeysFor, projectWorkerCount, strictestProjectLimit } from './project-worker-limit'
@@ -11,13 +12,14 @@ export type ProjectLimitStatus = { projectKey: string; maxWorkers: number; runni
 
 /**
  * Sets (or with null removes) a project's cap on workers at once. A limit protects the owner's
- * machines from fan-out, so an agent session may only tighten it (set a lower one, or one where
- * none was); raising or removing it is done by you outside an agent session. A paired Orca never.
+ * machines from fan-out, so the CLI and agents may only tighten it (set a lower one, or one where
+ * none was); raising or removing it is a person's act in the app or on a phone, as raising trust
+ * is. A paired Orca never.
  */
 export function setProjectLimit(
   runtime: OrcaRuntimeService,
   params: SetParams,
-  ctx: Pick<RpcContext, 'orchestrationCaller'>
+  ctx: Pick<RpcContext, 'caller' | 'orchestrationCaller' | 'clientKind' | 'clientCapabilities'>
 ): ProjectLimitStatus | { projectKey: string; removed: true } {
   if (ctx.orchestrationCaller?.kind === 'peer') {
     throw new OrchestrationError('forbidden', 'A paired Orca cannot change this Orca’s limits.')
@@ -27,10 +29,10 @@ export function setProjectLimit(
   const projectKey = keys[0]
   const current = strictestProjectLimit(db, keys)?.max ?? null
   const tightens = params.maxWorkers !== null && (current === null || params.maxWorkers <= current)
-  if (ctx.orchestrationCaller && !tightens) {
+  if (!tightens && !isPersonCaller(ctx)) {
     throw new OrchestrationError(
       'forbidden',
-      `An agent session can only lower ${projectKey}'s worker limit; raising or removing it is done by you outside an agent session. No effects were applied.`,
+      `Raising or removing ${projectKey}'s worker limit is done by a person in the Orca app or on a paired phone; the CLI and agents can only lower it. No effects were applied.`,
       { effectsApplied: false }
     )
   }

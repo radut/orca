@@ -22702,6 +22702,7 @@
         "retry": "重試",
         "dismiss": "關閉",
         "remoteOwner": "請在執行它的電腦上停止或清除",
+        "placedOn": "已放置於 {{host}}：{{why}}",
         "alreadyStopped": "已停止",
         "cantStop": "目前無法停止",
         "clearAllLabel_other": "清除全部 {{count}} 個失敗的工作者",

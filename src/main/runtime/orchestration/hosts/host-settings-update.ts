@@ -103,7 +103,7 @@ export async function updateHostSettings(
     workerCpu: params.workerCpu === undefined ? stored.workerCpu : params.workerCpu
   }
   if (
-    ctx.orchestrationCaller &&
+    !isPersonCaller(ctx) &&
     loosensResources(
       stored,
       resourcePolicy,
@@ -112,7 +112,7 @@ export async function updateHostSettings(
   ) {
     throw new OrchestrationError(
       'forbidden',
-      `An agent session can only tighten ${params.host}’s worker budget and reserves; loosening them is done by you outside an agent session. No effects were applied.`,
+      `Loosening ${params.host}’s worker budget or reserves is done by a person in the Orca app or on a paired phone; the CLI and agents can only tighten them. No effects were applied.`,
       { effectsApplied: false }
     )
   }

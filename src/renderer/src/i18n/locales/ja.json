@@ -21751,6 +21751,7 @@
         "retry": "再試行",
         "dismiss": "閉じる",
         "remoteOwner": "実行元のコンピュータで停止またはクリアしてください",
+        "placedOn": "{{host}} に配置: {{why}}",
         "alreadyStopped": "停止済み",
         "cantStop": "今は停止できません",
         "clearAllLabel_other": "失敗したワーカー {{count}} 件をすべてクリア",
