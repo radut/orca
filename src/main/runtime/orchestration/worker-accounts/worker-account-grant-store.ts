@@ -104,29 +104,52 @@ export async function putWorkerAccountGrant(
       { effectsApplied: false }
     )
   }
-  const existing = await readStoredGrant(userDataPath, peer, params.grantId)
-  // A retried start puts the same grant again; a different login under that id is refused.
-  if (existing && (existing.agent !== params.agent || existing.accountId !== params.accountId)) {
-    throw new OrchestrationError(
-      'invalid_argument',
-      `Grant ${params.grantId} already exists. No effects were applied.`,
-      { effectsApplied: false }
-    )
-  }
-  const stored: StoredGrant = {
-    grantId: params.grantId,
-    peer,
-    agent: params.agent,
-    accountId: params.accountId,
-    ...(params.label ? { label: params.label } : {})
-  }
-  await mkdir(workerClaudeHome(userDataPath, peer), { recursive: true, mode: 0o700 })
-  stored.token = credential.token
-  await stageCredentialFile(grantFile(userDataPath, peer, params.grantId), JSON.stringify(stored), {
-    createDirectory: true,
-    durable: true
+  const file = grantFile(userDataPath, peer, params.grantId)
+  return inGrantOrder(file, async () => {
+    const existing = await readStoredGrant(userDataPath, peer, params.grantId)
+    if (existing) {
+      // Installed once: a retried start re-puts the same login, which stays as it was; anything
+      // else under that id is refused. A new login is a new grant.
+      if (existing.agent !== params.agent || existing.accountId !== params.accountId) {
+        throw new OrchestrationError(
+          'invalid_argument',
+          `Grant ${params.grantId} already exists. No effects were applied.`,
+          { effectsApplied: false }
+        )
+      }
+      return { grantId: params.grantId }
+    }
+    const stored: StoredGrant = {
+      grantId: params.grantId,
+      peer,
+      agent: params.agent,
+      accountId: params.accountId,
+      ...(params.label ? { label: params.label } : {}),
+      token: credential.token
+    }
+    await mkdir(workerClaudeHome(userDataPath, peer), { recursive: true, mode: 0o700 })
+    await stageCredentialFile(file, JSON.stringify(stored), {
+      createDirectory: true,
+      durable: true
+    })
+    return { grantId: params.grantId }
   })
-  return { grantId: params.grantId }
+}
+
+const grantWrites = new Map<string, Promise<unknown>>()
+
+/** One put per grant file at a time, so two concurrent first puts cannot both install. */
+function inGrantOrder<T>(file: string, run: () => Promise<T>): Promise<T> {
+  const next = (grantWrites.get(file) ?? Promise.resolve()).catch(() => undefined).then(run)
+  grantWrites.set(file, next)
+  void next
+    .finally(() => {
+      if (grantWrites.get(file) === next) {
+        grantWrites.delete(file)
+      }
+    })
+    .catch(() => undefined)
+  return next
 }
 
 export async function readStoredGrant(
