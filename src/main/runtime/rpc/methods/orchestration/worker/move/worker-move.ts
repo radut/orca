@@ -189,6 +189,7 @@ async function runMove(
       from: params.dispatch,
       to: moved,
       target: target?.name ?? MOVE_TO_HERE,
+      source: sourceName(runtime, source),
       kind,
       generation: move.generation,
       turn: relayed.turn
@@ -227,6 +228,14 @@ async function sealSource(
     timeoutMs: SEAL_TIMEOUT_MS,
     whileLink: ['open']
   })
+}
+
+/** The server the worker ran on, by the name its Run's link recorded; this computer when local. */
+function sourceName(runtime: OrcaRuntimeService, source: MoveSource): string {
+  const link = source.conversationId
+    ? getRemoteRunLink(runtime.getOrchestrationDb(), source.conversationId)
+    : undefined
+  return link?.server_name ?? source.environmentId ?? MOVE_TO_HERE
 }
 
 async function startOnTarget(
