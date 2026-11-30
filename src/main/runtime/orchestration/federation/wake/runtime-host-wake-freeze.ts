@@ -31,6 +31,16 @@ export function runtimeHostWakeFreeze(runtime: WakeFreezeRuntime): HostWakeFreez
         await getProviderForPty(ptyId).sendSignal(ptyId, signal)
         return true
       },
+      terminateTerminal: async (handle) => {
+        const ptyId = runtime.resolveLeafForHandle(handle)?.ptyId
+        if (!ptyId) {
+          // No live terminal under that handle: nothing of it is left to run.
+          return true
+        }
+        // Immediate: every process group is killed outright, which needs no resume first.
+        await getProviderForPty(ptyId).shutdown(ptyId, { immediate: true })
+        return true
+      },
       stopSuperseded: async (dispatchId) => {
         const { stopWorkerAndHelpers } =
           await import('../../../rpc/methods/orchestration/worker/worker-stop')

@@ -30,6 +30,8 @@ export type HostWakeFreezeDeps = {
   signalTerminal: (handle: string, signal: 'SIGSTOP' | 'SIGCONT') => Promise<boolean>
   /** Stops a superseded worker and its helpers; true only when the stop is confirmed. */
   stopSuperseded: (dispatchId: string) => Promise<boolean>
+  /** Kills every process of a terminal, frozen or not; true once none is left. */
+  terminateTerminal: (handle: string) => Promise<boolean>
   now?: () => number
   monotonic?: () => number
 }
@@ -102,39 +104,6 @@ export class HostWakeFreeze {
     return frozen
   }
 
-  /** A superseded copy whose stop was not confirmed is stopped again here; nobody else will. */
-  private async retryStops(now: number): Promise<void> {
-    const db = this.deps.db()
-    for (const hold of db ? listWakeHolds(db) : []) {
-      const last = this.lastStopAttempt.get(hold.dispatchId) ?? 0
-      if (hold.verdict === 'superseded' && now - last >= STOP_RETRY_MS) {
-        await this.settleSuperseded(hold.dispatchId).catch(() => false)
-      }
-    }
-  }
-
-  /** Stops a superseded copy and, once that is confirmed, lets its termination land and drops the hold.
-   *  Unconfirmed, it stays frozen and held, and the checks try again. */
-  settleSuperseded(dispatchId: string): Promise<boolean> {
-    return this.serialized(dispatchId, async () => {
-      const db = this.deps.db()
-      const hold = db ? readWakeHold(db, dispatchId) : null
-      if (!db || hold?.verdict !== 'superseded') {
-        return false
-      }
-      this.lastStopAttempt.set(dispatchId, this.wall())
-      // Work that settled meanwhile needs no stop, only its frozen processes released.
-      const settled = !isWakeHoldWorkActive(db, dispatchId)
-      if (!settled && !(await this.deps.stopSuperseded(dispatchId))) {
-        return false
-      }
-      await this.deps.signalTerminal(hold.terminalHandle, 'SIGCONT')
-      removeWakeHold(db, dispatchId)
-      this.lastStopAttempt.delete(dispatchId)
-      return true
-    })
-  }
-
   /** Answered go: the resume is sent again on a few checks, then the hold goes. */
   private async repeatResumes(): Promise<void> {
     const db = this.deps.db()
@@ -160,6 +129,42 @@ export class HostWakeFreeze {
     }
     await this.deps.signalTerminal(hold.terminalHandle, 'SIGCONT')
     countWakeResumeSend(db, hold, RESUME_SENDS)
+  }
+
+  /** A superseded copy whose stop was not confirmed is stopped again here; nobody else will. */
+  private async retryStops(now: number): Promise<void> {
+    const db = this.deps.db()
+    for (const hold of db ? listWakeHolds(db) : []) {
+      const last = this.lastStopAttempt.get(hold.dispatchId) ?? 0
+      if (hold.verdict === 'superseded' && now - last >= STOP_RETRY_MS) {
+        await this.settleSuperseded(hold.dispatchId).catch(() => false)
+      }
+    }
+  }
+
+  /** Ends a superseded copy: its Dispatch is stopped (unless it settled already), then its exact held
+   *  terminal is killed while still frozen. It is never resumed, since a stop that settles only the
+   *  Dispatch can leave the terminal's processes alive. Until both are done the hold stays and the
+   *  checks try again. */
+  settleSuperseded(dispatchId: string): Promise<boolean> {
+    return this.serialized(dispatchId, async () => {
+      const db = this.deps.db()
+      const hold = db ? readWakeHold(db, dispatchId) : null
+      if (!db || hold?.verdict !== 'superseded') {
+        return false
+      }
+      this.lastStopAttempt.set(dispatchId, this.wall())
+      const active = isWakeHoldWorkActive(db, dispatchId)
+      if (active && !(await this.deps.stopSuperseded(dispatchId))) {
+        return false
+      }
+      if (!(await this.deps.terminateTerminal(hold.terminalHandle))) {
+        return false
+      }
+      removeWakeHold(db, dispatchId)
+      this.lastStopAttempt.delete(dispatchId)
+      return true
+    })
   }
 
   private serialized<T>(dispatchId: string, run: () => Promise<T>): Promise<T> {
