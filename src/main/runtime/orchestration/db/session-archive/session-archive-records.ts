@@ -78,10 +78,12 @@ export function fenceSessionArchiveDispatch(
 ): boolean {
   const result = db.db
     .prepare(
-      `UPDATE session_archive_dispatches SET state = ?, updated_at = datetime('now')
+      `UPDATE session_archive_dispatches
+          SET state = ?, generation = ?, updated_at = datetime('now')
         WHERE dispatch_id = ? AND generation <= ? AND state != 'superseded'`
     )
-    .run(state, dispatchId, generation)
+    // The accepted generation is kept, so a later call from an older view applies nothing.
+    .run(state, generation, dispatchId, generation)
   return result.changes > 0
 }
 
@@ -156,7 +158,7 @@ export function finishTaskMove(
       `UPDATE task_move_generations
           SET current_dispatch_id = ?, state = 'idle', next_attempt_at = NULL,
               updated_at = datetime('now')
-        WHERE task_id = ? AND generation = ?`
+        WHERE task_id = ? AND generation = ? AND state IN ('moving', 'resuming')`
     )
     .run(toDispatchId, taskId, generation)
 }
@@ -173,7 +175,7 @@ export function failTaskMove(
     .prepare(
       `UPDATE task_move_generations
           SET state = 'failed', last_error = ?, next_attempt_at = ?, updated_at = datetime('now')
-        WHERE task_id = ? AND generation = ?`
+        WHERE task_id = ? AND generation = ? AND state IN ('moving', 'resuming')`
     )
     .run(error, retryAt, taskId, generation)
 }
@@ -184,4 +186,16 @@ function integerColumn(row: unknown, column: string): number | null {
   }
   const value: unknown = Reflect.get(row, column)
   return typeof value === 'number' && Number.isSafeInteger(value) ? value : null
+}
+
+/** A move or resume holds the Task and carries this attempt off its host. */
+export function isTaskMovingFrom(db: OrchestrationDb, dispatchId: string): boolean {
+  return (
+    db.db
+      .prepare(
+        `SELECT 1 FROM task_move_generations
+          WHERE current_dispatch_id = ? AND state IN ('moving', 'resuming')`
+      )
+      .get(dispatchId) !== undefined
+  )
 }

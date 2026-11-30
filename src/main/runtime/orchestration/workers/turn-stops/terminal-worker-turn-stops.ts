@@ -202,7 +202,8 @@ export class TerminalWorkerTurnStops {
     }
     // A pending prompt is a fence too: the tool call it asks about has not run.
     if (resolved.target.kind === 'local') {
-      this.deps.onTurnFence?.(resolved.target.dispatch.id)
+      const dispatchId = resolved.target.dispatch.id
+      this.deps.onTurnFence?.(dispatchId, () => this.stillStopped(stop) !== null)
     }
   }
 

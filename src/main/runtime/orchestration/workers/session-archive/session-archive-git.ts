@@ -1,17 +1,11 @@
+import { randomUUID } from 'node:crypto'
 import { rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { gitExecFileAsync } from '../../../../git/command-runner/git-exec-file'
 import { SESSION_ARCHIVE_BUNDLE_FILE } from './session-archive-manifest'
 
 // Untracked files that look like credentials stay on the host, as a cloud handoff leaves them.
-const SECRET_PATHSPECS = [
-  ':(exclude,glob)**/.env',
-  ':(exclude,glob)**/.env.*',
-  ':(exclude,glob)**/*.pem',
-  ':(exclude,glob)**/*.key',
-  ':(exclude,glob)**/*.p12',
-  ':(exclude,glob)**/*.tfvars'
-]
+const SECRET_GLOBS = ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*.p12', '**/*.tfvars']
 const MAX_UNTRACKED_FILE_BYTES = 20 * 1024 * 1024
 const MAX_BUNDLE_BYTES = 500 * 1024 * 1024
 // Git has no identity in a fresh pod; the snapshot commit never leaves the archive under it.
@@ -21,15 +15,19 @@ const SNAPSHOT_IDENTITY = {
   GIT_COMMITTER_NAME: 'Orca',
   GIT_COMMITTER_EMAIL: 'orca@localhost'
 }
+const MAX_BRANCH_SUFFIX = 50
 
 export type PackedRepo = {
   branch: string | null
   head: string
   base: { ref: string | null; sha: string | null }
   snapshot: string | null
-  remoteUrl: string | null
+  /** The snapshot's tree, or the head's: equal trees mean nothing changed since the last turn. */
+  tree: string
   bundled: boolean
   excluded: string[]
+  /** Submodules and LFS objects are not carried; the resumed agent is told. */
+  uncarried: string[]
 }
 
 async function git(cwd: string, args: string[], env?: NodeJS.ProcessEnv): Promise<string> {
@@ -46,92 +44,111 @@ async function gitOrNull(cwd: string, args: string[]): Promise<string | null> {
   }
 }
 
+function gitSucceeds(cwd: string, args: string[]): Promise<boolean> {
+  return git(cwd, args).then(
+    () => true,
+    () => false
+  )
+}
+
 /**
- * Packs the worktree into `<staging>/repo.bundle`: the commits since `base` plus a snapshot commit of
- * the uncommitted and untracked files. HEAD, the index and the working tree are left as they were.
+ * The fast part of a pack, run while the agent rests: HEAD, the base it is cut against, and a
+ * snapshot commit of the uncommitted and untracked work made in a private index. HEAD, the index
+ * and the working tree are left as they were.
  */
-export async function packWorktreeRepo(
+export async function captureWorktree(
   cwd: string,
   staging: string,
   baseRef: string | null
 ): Promise<PackedRepo> {
-  const head = await git(cwd, ['rev-parse', 'HEAD'])
+  const head = await git(cwd, ['rev-parse', '--verify', 'HEAD^{commit}'])
   const branch = await gitOrNull(cwd, ['symbolic-ref', '--short', '-q', 'HEAD'])
-  const remoteUrl = await gitOrNull(cwd, ['remote', 'get-url', 'origin'])
-  const baseSha = baseRef ? await gitOrNull(cwd, ['merge-base', head, baseRef]) : null
-  const { snapshot, excluded } = await snapshotWorkingTree(cwd, staging, head)
-  const tag = `refs/orca/session-archive/${process.pid}-${Date.now()}`
-  const refs = [`${tag}/head`, ...(snapshot ? [`${tag}/snapshot`] : [])]
-  const bundled = snapshot !== null || baseSha !== head
-  if (bundled) {
-    await git(cwd, ['update-ref', `${tag}/head`, head])
-    if (snapshot) {
-      await git(cwd, ['update-ref', `${tag}/snapshot`, snapshot])
-    }
-    try {
-      const bundlePath = join(staging, SESSION_ARCHIVE_BUNDLE_FILE)
-      await git(cwd, ['bundle', 'create', bundlePath, ...refs, ...(baseSha ? [`^${baseSha}`] : [])])
-      if ((await stat(bundlePath)).size > MAX_BUNDLE_BYTES) {
-        throw new Error('The worktree bundle is larger than the session archive allows.')
-      }
-    } finally {
-      for (const ref of refs) {
-        await gitOrNull(cwd, ['update-ref', '-d', ref])
-      }
-    }
-  }
+  const baseSha = baseRef
+    ? await gitOrNull(cwd, ['merge-base', '--end-of-options', head, baseRef])
+    : null
+  const { snapshot, tree, excluded } = await snapshotWorkingTree(cwd, staging, head)
   return {
     branch,
     head,
     base: { ref: baseRef, sha: baseSha },
     snapshot,
-    remoteUrl,
-    bundled,
-    excluded
+    tree,
+    bundled: snapshot !== null || baseSha !== head,
+    excluded,
+    uncarried: await uncarriedContent(cwd)
   }
 }
 
-/** A commit of HEAD plus every change, built in a private index so the worktree's own is untouched. */
+/** Writes `<staging>/repo.bundle` for a capture: the commits since its base plus its snapshot. */
+export async function bundleCapture(cwd: string, staging: string, repo: PackedRepo): Promise<void> {
+  if (!repo.bundled) {
+    return
+  }
+  const namespace = `refs/orca/session-archive/${randomUUID()}`
+  const refs = [`${namespace}/head`, ...(repo.snapshot ? [`${namespace}/snapshot`] : [])]
+  try {
+    await git(cwd, ['update-ref', `${namespace}/head`, repo.head])
+    if (repo.snapshot) {
+      await git(cwd, ['update-ref', `${namespace}/snapshot`, repo.snapshot])
+    }
+    const bundlePath = join(staging, SESSION_ARCHIVE_BUNDLE_FILE)
+    const basis = repo.base.sha ? [`^${repo.base.sha}`] : []
+    await git(cwd, ['bundle', 'create', bundlePath, ...refs, ...basis])
+    if ((await stat(bundlePath)).size > MAX_BUNDLE_BYTES) {
+      throw new Error('The worktree bundle is larger than the session archive allows.')
+    }
+  } finally {
+    await deleteRefs(cwd, namespace)
+  }
+}
+
 async function snapshotWorkingTree(
   cwd: string,
   staging: string,
   head: string
-): Promise<{ snapshot: string | null; excluded: string[] }> {
+): Promise<{ snapshot: string | null; tree: string; excluded: string[] }> {
   const env = { ...process.env, GIT_INDEX_FILE: join(staging, '.snapshot-index') }
   try {
     await git(cwd, ['read-tree', head], env)
-    const excluded = await largeUntrackedFiles(cwd)
+    const large = await largeUntrackedFiles(cwd)
+    const secrets = await listUntracked(
+      cwd,
+      SECRET_GLOBS.map((glob) => `:(glob)${glob}`)
+    )
+    const excluded = [...large, ...secrets]
     const skip = excluded.map((path) => `:(exclude,literal)${path}`)
-    await git(cwd, ['add', '-A', '--', '.', ...SECRET_PATHSPECS, ...skip], env)
-    const secrets = await gitOrNull(cwd, [
-      'ls-files',
-      '--others',
-      '--exclude-standard',
-      '--',
-      ...SECRET_PATHSPECS.map((spec) => spec.replace(':(exclude,glob)', ':(glob)'))
-    ])
+    await git(cwd, ['add', '-A', '--', '.', ...skip], env)
     const tree = await git(cwd, ['write-tree'], env)
     const headTree = await git(cwd, ['rev-parse', `${head}^{tree}`])
-    const allExcluded = [...excluded, ...(secrets ? secrets.split('\n') : [])]
     if (tree === headTree) {
-      return { snapshot: null, excluded: allExcluded }
+      return { snapshot: null, tree, excluded }
     }
     const snapshot = await git(
       cwd,
       ['commit-tree', tree, '-p', head, '-m', 'Orca session snapshot'],
       { ...env, ...SNAPSHOT_IDENTITY }
     )
-    return { snapshot, excluded: allExcluded }
+    return { snapshot, tree, excluded }
   } finally {
     await rm(env.GIT_INDEX_FILE, { force: true })
   }
 }
 
+async function listUntracked(cwd: string, pathspecs: string[] = []): Promise<string[]> {
+  const listed = await gitOrNull(cwd, [
+    'ls-files',
+    '--others',
+    '--exclude-standard',
+    '-z',
+    '--',
+    ...pathspecs
+  ])
+  return listed ? listed.split('\0').filter(Boolean) : []
+}
+
 async function largeUntrackedFiles(cwd: string): Promise<string[]> {
-  const listed = await gitOrNull(cwd, ['ls-files', '--others', '--exclude-standard', '-z'])
-  const paths = listed ? listed.split('\0').filter(Boolean) : []
   const large: string[] = []
-  for (const path of paths) {
+  for (const path of await listUntracked(cwd)) {
     const size = await stat(join(cwd, path)).then(
       (info) => info.size,
       () => 0
@@ -143,33 +160,85 @@ async function largeUntrackedFiles(cwd: string): Promise<string[]> {
   return large
 }
 
+async function uncarriedContent(cwd: string): Promise<string[]> {
+  const notes: string[] = []
+  if (await gitOrNull(cwd, ['config', '--file', '.gitmodules', '--get-regexp', 'path'])) {
+    notes.push('git submodules (check them out again)')
+  }
+  if (await gitOrNull(cwd, ['grep', '--no-index', '-l', 'filter=lfs', '--', '.gitattributes'])) {
+    notes.push('Git LFS objects (run git lfs pull)')
+  }
+  return notes
+}
+
 /**
- * Lays a packed repo onto a worktree already checked out at the repo's base: fetches the bundle,
- * moves the branch to `head`, then puts the snapshot's changes back as uncommitted work.
+ * Before the worktree exists: brings the archived commits into the target repo and makes a new
+ * local branch at the archived head, so the worktree checks it out and its setup runs on that tree.
+ * Returns the branch name: the archived one unless a local branch already has it.
  */
-export async function restoreWorktreeRepo(
-  cwd: string,
+export async function prepareRestoreBranch(
+  repoPath: string,
   turnDir: string,
-  repo: PackedRepo
-): Promise<void> {
-  if (repo.base.sha && !(await gitOrNull(cwd, ['cat-file', '-e', `${repo.base.sha}^{commit}`]))) {
+  repo: PackedRepo,
+  fallbackName: string
+): Promise<string> {
+  if (repo.base.sha && !(await hasCommit(repoPath, repo.base.sha))) {
     // The base lives on the remote; a host that never fetched it cannot apply the bundle.
-    await git(cwd, ['fetch', '--quiet', 'origin'])
+    await git(repoPath, ['fetch', '--quiet', 'origin'])
   }
-  if (repo.bundled) {
-    const bundle = join(turnDir, SESSION_ARCHIVE_BUNDLE_FILE)
-    await git(cwd, ['bundle', 'verify', bundle])
-    await git(cwd, ['fetch', '--quiet', '--no-tags', bundle, '+refs/orca/*:refs/orca-restore/*'])
+  const namespace = `refs/orca-restore/${randomUUID()}`
+  try {
+    if (repo.bundled) {
+      const bundle = join(turnDir, SESSION_ARCHIVE_BUNDLE_FILE)
+      await git(repoPath, ['bundle', 'verify', bundle])
+      await git(repoPath, ['fetch', '--quiet', '--no-tags', bundle, `+refs/orca/*:${namespace}/*`])
+    }
+    if (!(await hasCommit(repoPath, repo.head))) {
+      throw new Error('The archived head commit could not be brought into this repository.')
+    }
+    const branch = await freeBranchName(repoPath, repo.branch ?? fallbackName)
+    await git(repoPath, ['branch', '--no-track', '--end-of-options', branch, repo.head])
+    return branch
+  } finally {
+    await deleteRefs(repoPath, namespace)
   }
-  // The manifest admits only full object ids here; `--end-of-options` keeps them revisions anyway.
-  await git(cwd, ['reset', '--hard', '-q', '--end-of-options', repo.head])
+}
+
+/** Lays the archived uncommitted work onto a worktree checked out at the archived head. */
+export async function applySnapshot(cwd: string, repo: PackedRepo): Promise<void> {
+  const head = await git(cwd, ['rev-parse', '--verify', 'HEAD^{commit}'])
+  if (head !== repo.head) {
+    throw new Error('The restored worktree is not at the archived head.')
+  }
   if (repo.snapshot) {
     // Two-tree read-tree moves the working tree to the snapshot; the mixed reset keeps it as changes.
     await git(cwd, ['read-tree', '-u', '-m', '--end-of-options', repo.head, repo.snapshot])
     await git(cwd, ['reset', '-q'])
   }
-  await gitOrNull(cwd, ['for-each-ref', '--format=delete %(refname)', 'refs/orca-restore/']).then(
-    (lines) =>
-      lines ? gitExecFileAsync(['update-ref', '--stdin'], { cwd, stdin: `${lines}\n` }) : undefined
-  )
+}
+
+function hasCommit(cwd: string, sha: string): Promise<boolean> {
+  // `cat-file -e` answers by exit status alone.
+  return gitSucceeds(cwd, ['cat-file', '-e', `${sha}^{commit}`])
+}
+
+async function freeBranchName(repoPath: string, wanted: string): Promise<string> {
+  for (let attempt = 0; attempt <= MAX_BRANCH_SUFFIX; attempt += 1) {
+    const name = attempt === 0 ? wanted : `${wanted}-resumed-${attempt}`
+    const valid = await gitSucceeds(repoPath, ['check-ref-format', '--branch', name])
+    const taken = await gitSucceeds(repoPath, ['show-ref', '--verify', '-q', `refs/heads/${name}`])
+    if (valid && !taken) {
+      return name
+    }
+  }
+  throw new Error(`No free branch name near ${wanted} in this repository.`)
+}
+
+async function deleteRefs(cwd: string, namespace: string): Promise<void> {
+  const lines = await gitOrNull(cwd, ['for-each-ref', '--format=delete %(refname)', namespace])
+  if (lines) {
+    await gitExecFileAsync(['update-ref', '--stdin'], { cwd, stdin: `${lines}\n` }).catch(
+      () => undefined
+    )
+  }
 }

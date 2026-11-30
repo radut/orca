@@ -7,7 +7,7 @@ import {
   recordSessionArchiveDispatch
 } from '../../db/session-archive/session-archive-records'
 import { parseRecordedWorkerLaunchOptions } from '../../../rpc/methods/orchestration/worker/start/launch/worker-launch-preferences'
-import { archiveWorkerTurn } from './session-archive-writer'
+import { archiveWorkerTurn, type WorkerTurnArchiveResult } from './session-archive-writer'
 import { SESSION_ARCHIVE_DIR_ENV } from './session-archive-store'
 import type { AgentHistoryRoots } from './session-archive-transcript'
 import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
@@ -37,17 +37,18 @@ export function archivesTurnsHere(db: OrchestrationDb, dispatchId: string): bool
 /** A worker of this host rests at a turn fence: archive the turn. Errors are recorded, never thrown. */
 export async function archiveTurnAtFence(
   getDb: () => OrchestrationDb | null,
-  dispatchId: string
-): Promise<void> {
+  dispatchId: string,
+  stillAtFence: () => boolean
+): Promise<WorkerTurnArchiveResult | null> {
   const db = getDb()
   if (!db || !archivesTurnsHere(db, dispatchId)) {
-    return
+    return null
   }
   const dispatch = db.getDispatchContextById(dispatchId)
   const worker = db.getWorkerDispatch(dispatchId)
   const session = readWorkerResumeSession(db.getWorkerTerminalResourceByOwner(dispatchId))
   if (!dispatch || !worker?.worktree_id || !session) {
-    return
+    return null
   }
   if (!getSessionArchiveDispatch(db, dispatchId)) {
     recordSessionArchiveDispatch(db, dispatchId, dispatch.task_id, 0)
@@ -55,16 +56,16 @@ export async function archiveTurnAtFence(
   // A worktree's id is `<repoId>::<path>`; a folder workspace has no git work to carry.
   const worktreePath = splitWorktreeIdForFilesystem(worker.worktree_id)?.worktreePath
   if (!worktreePath) {
-    return
+    return null
   }
   const options = parseRecordedWorkerLaunchOptions(worker.start_options)
-  await archiveWorkerTurn({
+  return archiveWorkerTurn({
     db,
     userDataPath: getAppEnvironment().getPath('userData'),
-    roots: agentHistoryRoots(),
     dispatchId,
     worktreePath,
-    baseBranch: recordedBaseBranch(worker.start_options),
+    baseBranch: recordedStartOption(worker.start_options, 'baseBranch'),
+    repoSelector: recordedStartOption(worker.start_options, 'repo'),
     launch: {
       agent: session.agent,
       model: options.model ?? null,
@@ -72,16 +73,16 @@ export async function archiveTurnAtFence(
       accountRef: null
     },
     session,
-    unsentMail: readUnsentMail(db, dispatchId)
+    unsentMail: readUnsentMail(db, dispatchId),
+    stillAtFence
   })
 }
 
-function recordedBaseBranch(raw: string): string | null {
+function recordedStartOption(raw: string, key: 'baseBranch' | 'repo'): string | null {
   try {
     const parsed: unknown = JSON.parse(raw)
-    const base =
-      parsed && typeof parsed === 'object' && 'baseBranch' in parsed ? parsed.baseBranch : null
-    return typeof base === 'string' && base !== '' ? base : null
+    const value = parsed && typeof parsed === 'object' ? Reflect.get(parsed, key) : null
+    return typeof value === 'string' && value !== '' ? value : null
   } catch {
     return null
   }

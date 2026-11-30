@@ -12,6 +12,10 @@ export function workerRestReportDeps(
 > {
   return {
     ...backgroundWaitReportDeps(),
-    onTurnFence: (dispatchId) => void archiveTurnAtFence(getDb, dispatchId)
+    // Detached from the report; archiving records its own failures and never rejects.
+    onTurnFence: (dispatchId, stillAtFence) =>
+      void archiveTurnAtFence(getDb, dispatchId, stillAtFence).catch((error: unknown) =>
+        console.warn('[orchestration] archiving a worker turn failed', dispatchId, error)
+      )
   }
 }

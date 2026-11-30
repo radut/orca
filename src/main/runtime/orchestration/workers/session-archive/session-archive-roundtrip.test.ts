@@ -10,7 +10,13 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { packWorktreeRepo, restoreWorktreeRepo, type PackedRepo } from './session-archive-git'
+import {
+  applySnapshot,
+  bundleCapture,
+  captureWorktree,
+  prepareRestoreBranch,
+  type PackedRepo
+} from './session-archive-git'
 import { SESSION_ARCHIVE_MANIFEST_FILE } from './session-archive-manifest'
 import { beginTurn, checksumTurnFiles, commitTurn, readLatestTurn } from './session-archive-store'
 
@@ -62,7 +68,8 @@ describe('session archive', () => {
 
     const dispatchDir = join(root, 'archive', 'task_1', 'ctx_1')
     const staging = await beginTurn(dispatchDir)
-    const repo = await packWorktreeRepo(source, staging, 'origin/main')
+    const repo = await captureWorktree(source, staging, 'origin/main')
+    await bundleCapture(source, staging, repo)
     writeFileSync(
       join(staging, SESSION_ARCHIVE_MANIFEST_FILE),
       JSON.stringify(manifestFor(repo, await checksumTurnFiles(staging)))
@@ -75,8 +82,12 @@ describe('session archive', () => {
     expect(latest).not.toBeNull()
     const target = join(root, 'target')
     git(root, 'clone', '-q', join(root, 'origin.git'), target)
-    git(target, 'checkout', '-qb', 'feature', 'origin/main')
-    await restoreWorktreeRepo(target, latest!.dir, latest!.manifest.repo)
+    // A branch of the same name already here: the restore takes a free name beside it.
+    git(target, 'branch', 'feature', 'origin/main')
+    const branch = await prepareRestoreBranch(target, latest!.dir, latest!.manifest.repo, 'x')
+    expect(branch).toBe('feature-resumed-1')
+    git(target, 'checkout', '-q', branch)
+    await applySnapshot(target, latest!.manifest.repo)
 
     expect(git(target, 'rev-parse', 'HEAD')).toBe(repo.head)
     expect(readFileSync(join(target, 'kept.txt'), 'utf8')).toBe('base\nedited\n')
@@ -108,9 +119,10 @@ function emptyRepo(): PackedRepo {
     head: 'a'.repeat(40),
     base: { ref: null, sha: null },
     snapshot: null,
-    remoteUrl: null,
+    tree: 'b'.repeat(40),
     bundled: false,
-    excluded: []
+    excluded: [],
+    uncarried: []
   }
 }
 
@@ -125,9 +137,11 @@ function manifestFor(repo: PackedRepo, files: unknown[]) {
     packedAt: new Date(0).toISOString(),
     launch: { agent: 'claude', model: null, effort: null, accountRef: null },
     providerSessionId: 'session',
+    providerSessionKey: 'session_id',
     cwd: '/work',
+    repoSelector: null,
     repo,
-    transcript: { root: 'claude-projects', files: [] },
+    transcript: { root: 'claude-projects', files: [], digest: 'c'.repeat(64) },
     unsentMail: [],
     files
   }

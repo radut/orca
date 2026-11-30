@@ -1,0 +1,190 @@
+import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
+import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/remote-run-links'
+import { getTaskMoveGeneration } from '../../../../../orchestration/db/session-archive/session-archive-records'
+import { callRemoteOwnedServer } from '../../../../../orchestration/federation/remote-owned/remote-owned-calls'
+import { moveWorker } from './worker-move'
+import {
+  federationLeases,
+  readDispatchLeaseEvent,
+  type DispatchLeaseEvent
+} from './worker-move-leases'
+
+/** A lost worker is resumed elsewhere at most this many times, each after its backoff. */
+export const AUTO_RESUME_BACKOFF_MS = [30_000, 120_000, 480_000] as const
+const SUPERSEDE_TIMEOUT_MS = 30_000
+// Shown as the caller of a resume nobody typed; the start binds by the Task's Run, not by it.
+const AUTO_RESUME_CALLER = 'orca:auto-resume'
+
+type Timer = { cancel: () => void }
+
+export type WorkerAutoResumeDeps = {
+  runtime: OrcaRuntimeService
+  setTimer: (run: () => void, delayMs: number) => Timer
+  /** Live paired servers a lost worker may resume on, best first; the lost one is skipped. */
+  liveServers: () => string[]
+}
+
+/**
+ * Resumes workers the lease monitor reports lost (lease lapsed and the host proven gone): each is
+ * re-placed from its archive on another live server as a retry of its Task. One that answers again
+ * before its resume starts is left alone; one that answers after it was replaced is stopped there.
+ */
+export class WorkerAutoResume {
+  private readonly pending = new Map<string, Timer>()
+  private unsubscribe: (() => void) | null = null
+
+  constructor(private readonly deps: WorkerAutoResumeDeps) {}
+
+  start(): boolean {
+    const leases = federationLeases(this.deps.runtime)
+    if (!leases || this.unsubscribe) {
+      return Boolean(this.unsubscribe)
+    }
+    // Replay: a coordinator restarted while a worker was lost still resumes it.
+    this.unsubscribe = leases.subscribe((event) => this.observe(event), { replayLost: true })
+    return true
+  }
+
+  stop(): void {
+    this.unsubscribe?.()
+    this.unsubscribe = null
+    for (const timer of this.pending.values()) {
+      timer.cancel()
+    }
+    this.pending.clear()
+  }
+
+  observe(raw: unknown): void {
+    const event = readDispatchLeaseEvent(raw)
+    if (!event) {
+      return
+    }
+    switch (event.kind) {
+      case 'dispatch_lost':
+        this.schedule(event)
+        return
+      case 'dispatch_recovered':
+        // Back before anyone re-placed it: re-placing now would run it twice.
+        this.cancel(event.dispatchId)
+        return
+      case 'dispatch_zombie_seen':
+        void this.supersede(event)
+        return
+      case 'dispatch_restarted':
+        // Its host came back on the same disk: the host's own restart resume brings it back in place.
+        this.cancel(event.dispatchId)
+    }
+  }
+
+  private schedule(event: DispatchLeaseEvent): void {
+    if (this.pending.has(event.dispatchId)) {
+      return
+    }
+    const attempts = getTaskMoveGeneration(this.deps.runtime.getOrchestrationDb(), event.taskId)
+    const used = attempts?.auto_attempts ?? 0
+    const delay = AUTO_RESUME_BACKOFF_MS[used]
+    if (delay === undefined) {
+      console.warn('[orchestration] lost worker not resumed again: attempts used up', event)
+      return
+    }
+    const timer = this.deps.setTimer(() => {
+      this.pending.delete(event.dispatchId)
+      void this.resume(event)
+    }, delay)
+    this.pending.set(event.dispatchId, timer)
+  }
+
+  private cancel(dispatchId: string): void {
+    this.pending.get(dispatchId)?.cancel()
+    this.pending.delete(dispatchId)
+  }
+
+  private async resume(event: DispatchLeaseEvent): Promise<void> {
+    const { runtime } = this.deps
+    const target = this.deps.liveServers().find((server) => server !== event.environmentId)
+    if (!target) {
+      // Nowhere to go yet: try again after the next backoff.
+      this.schedule(event)
+      return
+    }
+    const task = runtime.getOrchestrationDb().getTask(event.taskId)
+    try {
+      await moveWorker(
+        {
+          dispatch: event.dispatchId,
+          to: target,
+          from: task?.created_by_terminal_handle ?? AUTO_RESUME_CALLER
+        },
+        { runtime },
+        'resuming'
+      )
+    } catch (error) {
+      console.warn('[orchestration] resuming a lost worker failed', event.dispatchId, error)
+      this.schedule(event)
+    }
+  }
+
+  /** The old copy answered after its Task moved on: fence and stop it there. */
+  private async supersede(event: DispatchLeaseEvent): Promise<void> {
+    const { runtime } = this.deps
+    const db = runtime.getOrchestrationDb()
+    const record = getRemoteDispatch(db, event.dispatchId)
+    const link = record ? getRemoteRunLink(db, record.conversation_id) : undefined
+    const generation = getTaskMoveGeneration(db, event.taskId)?.generation
+    if (!link || generation === undefined) {
+      return
+    }
+    await callRemoteOwnedServer(runtime, link, {
+      method: 'orchestration.sessionArchiveSupersede',
+      params: { dispatch: event.dispatchId, generation },
+      timeoutMs: SUPERSEDE_TIMEOUT_MS,
+      whileLink: ['open', 'cancel_owed', 'closed']
+    }).catch((error: unknown) =>
+      console.warn('[orchestration] stopping a replaced worker failed', event.dispatchId, error)
+    )
+  }
+}
+
+const autoResumes = new WeakMap<OrcaRuntimeService, WorkerAutoResume>()
+
+/** Starts this runtime's auto-resume once its lease monitor exists; a no-op on builds without one. */
+export function ensureWorkerAutoResume(runtime: OrcaRuntimeService): void {
+  const existing = autoResumes.get(runtime)
+  if (existing) {
+    existing.start()
+    return
+  }
+  const resume = new WorkerAutoResume({
+    runtime,
+    setTimer: (run, delayMs) => {
+      const handle = setTimeout(run, delayMs)
+      handle.unref?.()
+      return { cancel: () => clearTimeout(handle) }
+    },
+    liveServers: () => liveLeaseServers(runtime)
+  })
+  autoResumes.set(runtime, resume)
+  resume.start()
+}
+
+function liveLeaseServers(runtime: OrcaRuntimeService): string[] {
+  const getLeases: unknown = Reflect.get(runtime, 'getFederationLeases')
+  const leases: unknown =
+    typeof getLeases === 'function' ? Reflect.apply(getLeases, runtime, []) : null
+  const list: unknown = leases && typeof leases === 'object' ? Reflect.get(leases, 'list') : null
+  const listed: unknown =
+    typeof list === 'function'
+      ? Reflect.get(Reflect.apply(list, leases, []) ?? {}, 'servers')
+      : null
+  if (!Array.isArray(listed)) {
+    return []
+  }
+  return listed.flatMap((server: unknown) => {
+    if (typeof server !== 'object' || server === null) {
+      return []
+    }
+    const id: unknown = Reflect.get(server, 'environmentId')
+    return typeof id === 'string' && Reflect.get(server, 'state') === 'live' ? [id] : []
+  })
+}

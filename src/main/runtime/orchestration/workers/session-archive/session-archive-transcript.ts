@@ -1,97 +1,109 @@
 import { copyFile, lstat, mkdir, realpath } from 'node:fs/promises'
-import { copyPath } from '../../../../../shared/copy-path'
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path'
+import { copyPath } from '../../../../../shared/copy-path'
 import { encodeClaudeProjectPath } from '../../../../ai-vault/scanners/claude/claude-project-dir-encoding'
 import {
   SESSION_ARCHIVE_TRANSCRIPT_DIR,
   type SessionArchiveManifest,
   type SessionArchiveTranscriptFile
 } from './session-archive-manifest'
+import { sha256File } from './session-archive-store'
 
 export type TranscriptRoot = SessionArchiveManifest['transcript']['root']
 
-/**
- * The agent's history folders on one host: Claude's `projects` and Codex's `sessions` in the
- * shared stores every account home links to.
- */
+/** Where this host's agents keep history: the shared stores every account home links into. */
 export type AgentHistoryRoots = { claudeProjects: string; codexSessions: string }
 
 const SAFE_SESSION_ID = /^[A-Za-z0-9._-]{1,200}$/
+const CODEX_SESSIONS_DIR = 'sessions'
 
 export function transcriptRootForAgent(agent: string): TranscriptRoot | null {
   return agent === 'claude' ? 'claude-projects' : agent === 'codex' ? 'codex-sessions' : null
 }
 
 /**
- * Copies one session's transcript into `<staging>/transcript`. Allow-list: Claude's `<id>.jsonl`
- * and its `<id>/` sibling folder (subagents, tool results); Codex's one rollout file. Nothing else
- * from an account home (credentials, settings) is ever read.
+ * Copies one session's transcript into `<staging>/transcript`, from the path the agent's own hook
+ * reported (so whichever account home ran it). Allow-list: Claude's `<id>.jsonl` and its `<id>/`
+ * sibling folder (subagents, tool results); Codex's one rollout file. Nothing else from an account
+ * home (credentials, settings) is ever read, and links are never followed or copied.
  */
 export async function packTranscript(args: {
   staging: string
-  roots: AgentHistoryRoots
   root: TranscriptRoot
   sessionId: string
   transcriptPath: string
-}): Promise<SessionArchiveTranscriptFile[]> {
-  // Account homes link their history folders to the shared store, so compare real paths.
-  const base = await realpath(
-    args.root === 'claude-projects' ? args.roots.claudeProjects : args.roots.codexSessions
-  )
-  const transcriptPath = await realpath(args.transcriptPath)
-  const rel = relative(base, transcriptPath)
-  if (!SAFE_SESSION_ID.test(args.sessionId) || rel.startsWith('..') || rel === '') {
-    throw new Error('The agent transcript is outside its history folder.')
+}): Promise<{ files: SessionArchiveTranscriptFile[]; digest: string }> {
+  if (!SAFE_SESSION_ID.test(args.sessionId)) {
+    throw new Error('The agent session id cannot name a transcript.')
   }
+  const transcriptPath = await realpath(args.transcriptPath)
   if (!(await isRegularFile(transcriptPath))) {
     throw new Error('The agent transcript is missing.')
   }
   const out = join(args.staging, SESSION_ARCHIVE_TRANSCRIPT_DIR)
   await mkdir(out, { recursive: true, mode: 0o700 })
-  const files: SessionArchiveTranscriptFile[] = []
   const fileName = basename(transcriptPath)
   await copyFile(transcriptPath, join(out, fileName))
-  files.push({ archived: fileName, relative: portable(transcriptRelative(args.root, rel)) })
+  const files: SessionArchiveTranscriptFile[] = [
+    { archived: fileName, relative: transcriptRelative(args.root, transcriptPath) }
+  ]
   if (args.root === 'claude-projects') {
     const siblings = join(dirname(transcriptPath), args.sessionId)
     if (await isDirectory(siblings)) {
-      // Links are left out: a copy must never carry a pointer out of the history folder.
-      await copyPath(siblings, join(out, args.sessionId), { recursive: true, filter: isNotSymlink })
+      await copyPath(siblings, join(out, args.sessionId), {
+        recursive: true,
+        filter: isNotSymlink
+      })
       files.push({ archived: args.sessionId, relative: args.sessionId })
     }
   }
-  return files
+  return { files, digest: await sha256File(join(out, fileName)) }
 }
 
-/** Claude keys a session by its cwd bucket, which is re-keyed on restore; Codex is date-keyed. */
-function transcriptRelative(root: TranscriptRoot, rel: string): string {
-  return root === 'claude-projects' ? rel.split(sep).slice(1).join(sep) : rel
+/** Claude keys a session by its cwd bucket, re-keyed on restore; Codex by date under `sessions`. */
+function transcriptRelative(root: TranscriptRoot, transcriptPath: string): string {
+  if (root === 'claude-projects') {
+    return basename(transcriptPath)
+  }
+  const segments = transcriptPath.split(sep)
+  const at = segments.lastIndexOf(CODEX_SESSIONS_DIR)
+  if (at === -1 || at === segments.length - 1) {
+    throw new Error('The Codex rollout is not under a sessions folder.')
+  }
+  return segments.slice(at + 1).join('/')
 }
 
 /**
- * Puts the transcript where the target host's agent resumes it: Claude under the bucket of the
- * target cwd, Codex at the same date path. Returns the restored transcript file.
+ * Puts the transcript where this host's agent resumes it: Claude under the bucket of the target
+ * cwd, Codex at the same date path. Every source must be a file or folder the manifest listed.
  */
 export async function restoreTranscript(args: {
   turnDir: string
   roots: AgentHistoryRoots
-  transcript: SessionArchiveManifest['transcript']
+  manifest: SessionArchiveManifest
   targetCwd: string
 }): Promise<string> {
+  const { transcript, files } = args.manifest
   const destination =
-    args.transcript.root === 'claude-projects'
+    transcript.root === 'claude-projects'
       ? join(args.roots.claudeProjects, encodeClaudeProjectPath(args.targetCwd))
       : args.roots.codexSessions
-  let restored: string | null = null
   const archivedDir = join(args.turnDir, SESSION_ARCHIVE_TRANSCRIPT_DIR)
-  for (const file of args.transcript.files) {
+  const listed = files.map((file) => file.path)
+  let restored: string | null = null
+  for (const file of transcript.files) {
     const source = join(archivedDir, file.archived)
     const target = join(destination, ...file.relative.split('/'))
-    if (!isContained(archivedDir, source) || !isContained(destination, target)) {
-      throw new Error('The archived transcript names a path outside its folder.')
+    const archivedPath = `${SESSION_ARCHIVE_TRANSCRIPT_DIR}/${file.archived}`
+    const info = await lstat(source)
+    const covered = info.isFile()
+      ? listed.includes(archivedPath)
+      : info.isDirectory() && listed.some((path) => path.startsWith(`${archivedPath}/`))
+    if (!covered || !isContained(archivedDir, source) || !isContained(destination, target)) {
+      throw new Error('The archived transcript names a path the archive does not hold.')
     }
     await mkdir(dirname(target), { recursive: true, mode: 0o700 })
-    if (await isDirectory(source)) {
+    if (info.isDirectory()) {
       await copyPath(source, target, { recursive: true, force: true, filter: isNotSymlink })
     } else {
       await copyFile(source, target)
@@ -114,10 +126,6 @@ async function isNotSymlink(source: string): Promise<boolean> {
     (info) => !info.isSymbolicLink(),
     () => false
   )
-}
-
-function portable(path: string): string {
-  return path.split(sep).join('/')
 }
 
 async function isRegularFile(path: string): Promise<boolean> {

@@ -1,6 +1,18 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { chmod, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import {
+  chmod,
+  link,
+  mkdir,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  stat,
+  statfs,
+  unlink,
+  writeFile
+} from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
 import {
   SESSION_ARCHIVE_MANIFEST_FILE,
@@ -18,6 +30,10 @@ const KEPT_TURNS = 2
 // Transcripts hold tool output, which can include secrets.
 const PRIVATE_DIR_MODE = 0o700
 const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/
+// A writer killed mid-turn leaves its staging folder; nothing writes one for this long.
+const STALE_STAGING_MS = 60 * 60 * 1000
+// A full shared filesystem stalls every pod that writes to it; stop archiving well before.
+const MIN_FREE_BYTES = 2 * 1024 * 1024 * 1024
 
 export type SessionArchiveRoot = { path: string; rootId: string; shared: boolean }
 
@@ -40,11 +56,20 @@ export async function openSessionArchiveRoot(userDataPath: string): Promise<Sess
   if (existing.trim()) {
     return { path, rootId: existing.trim(), shared }
   }
-  const rootId = randomUUID()
-  // `wx`: two hosts opening a fresh shared root at once keep the first id.
-  await writeFile(idPath, `${rootId}\n`, { flag: 'wx', mode: 0o600 }).catch(() => undefined)
-  const settled = (await readFile(idPath, 'utf8')).trim()
-  return { path, rootId: settled, shared }
+  // Written whole under a private name, then linked into place: a reader never sees it half
+  // written, and of two hosts opening a fresh shared root at once the first link wins.
+  const draft = join(path, `.archive-root-id-${randomUUID()}`)
+  await writeFile(draft, `${randomUUID()}\n`, { mode: 0o600 })
+  try {
+    await link(draft, idPath).catch((error: unknown) => {
+      if (!isErrno(error, 'EEXIST')) {
+        throw error
+      }
+    })
+  } finally {
+    await unlink(draft).catch(() => undefined)
+  }
+  return { path, rootId: (await readFile(idPath, 'utf8')).trim(), shared }
 }
 
 export function dispatchArchiveDir(root: SessionArchiveRoot, taskId: string, dispatchId: string) {
@@ -57,6 +82,11 @@ export function dispatchArchiveDir(root: SessionArchiveRoot, taskId: string, dis
 /** A staging folder for one turn; `commitTurn` makes it visible whole or not at all. */
 export async function beginTurn(dispatchDir: string): Promise<string> {
   await mkdir(dispatchDir, { recursive: true, mode: PRIVATE_DIR_MODE })
+  await removeStaleStaging(dispatchDir)
+  const space = await statfs(dispatchDir)
+  if (space.bavail * space.bsize < MIN_FREE_BYTES) {
+    throw new Error('The session archive has too little free space left to archive a turn.')
+  }
   const staging = join(dispatchDir, `${STAGING_DIR_PREFIX}${randomUUID()}`)
   await mkdir(staging, { mode: PRIVATE_DIR_MODE })
   return staging
@@ -67,8 +97,8 @@ export async function commitTurn(
   staging: string,
   turn: number
 ): Promise<string> {
+  // Turns are claimed once each and never replaced: a rename onto an existing turn fails.
   const target = join(dispatchDir, turnDirName(turn))
-  await rm(target, { recursive: true, force: true })
   await rename(staging, target)
   await chmod(target, PRIVATE_DIR_MODE)
   await pruneTurns(dispatchDir)
@@ -116,6 +146,27 @@ export async function readVerifiedTurn(dir: string): Promise<SessionArchiveManif
     }
   }
   return manifest
+}
+
+async function removeStaleStaging(dispatchDir: string): Promise<void> {
+  const entries = await readdir(dispatchDir, { withFileTypes: true }).catch(() => [])
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !entry.name.startsWith(STAGING_DIR_PREFIX)) {
+      continue
+    }
+    const path = join(dispatchDir, entry.name)
+    const age = await stat(path).then(
+      (info) => Date.now() - info.mtimeMs,
+      () => 0
+    )
+    if (age > STALE_STAGING_MS) {
+      await rm(path, { recursive: true, force: true })
+    }
+  }
+}
+
+function isErrno(error: unknown, code: string): boolean {
+  return typeof error === 'object' && error !== null && Reflect.get(error, 'code') === code
 }
 
 async function pruneTurns(dispatchDir: string): Promise<void> {

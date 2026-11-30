@@ -1,7 +1,10 @@
 import type { z } from 'zod'
 import type { WorkerStartParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
+import type { ArchivedWorkerResume } from './worker-start-archive-resume'
 
 export type WorkerStartInput = z.infer<typeof WorkerStartParams> & {
   /** Set internally when `model`/`effort` were defaulted from `--retry-of`, never supplied by callers. */
   inheritedLaunchPreferences?: boolean
+  /** Set internally once `resumeFrom` restored the archive into this start's worktree. */
+  archivedResume?: ArchivedWorkerResume
 }

@@ -38,11 +38,14 @@ export const SessionArchiveManifest = lazyZodSchema(() => {
       accountRef: z.string().nullable()
     }),
     providerSessionId: z.string().min(1),
+    providerSessionKey: z.enum(['session_id', 'conversation_id']),
     cwd: z.string().min(1),
+    /** The project selector the worker was started with; a target names it unless told otherwise. */
+    repoSelector: z.string().min(1).nullable(),
     repo: z.object({
       branch: z.string().nullable(),
       head: objectId,
-      /** What the bundle is cut against; the target fetches it from `remoteUrl` first. */
+      /** What the bundle is cut against; the target fetches it from its own origin when missing. */
       base: z.object({
         ref: z
           .string()
@@ -53,14 +56,17 @@ export const SessionArchiveManifest = lazyZodSchema(() => {
       }),
       /** Commit of tracked and untracked, non-ignored files on top of `head`; null when the tree was clean. */
       snapshot: objectId.nullable(),
-      remoteUrl: z.string().nullable(),
+      tree: objectId,
       /** False when `head` is the base and there is no snapshot: nothing to carry. */
       bundled: z.boolean(),
       /** Untracked paths left out of the snapshot (secret-looking or too large); the resumed agent is told. */
-      excluded: z.array(z.string())
+      excluded: z.array(z.string()),
+      uncarried: z.array(z.string())
     }),
     transcript: z.object({
       root: z.enum(['claude-projects', 'codex-sessions']),
+      /** sha256 of the transcript file: with the tree, tells an unchanged turn apart. */
+      digest: sha256,
       files: z.array(
         z.object({
           /** Name in the archive's transcript folder. */

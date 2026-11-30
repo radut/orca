@@ -107,6 +107,9 @@ class OrcaRuntimeService extends OrcaRuntimeWithRelayHostNotices {
   override ensureOrchestrationFederationRelay(runId?: string, opt?: { keepAwake?: boolean }): void {
     super.ensureOrchestrationFederationRelay(runId, opt)
     this.ensureOrchestrationPeerMailRelay()
+    void import('./rpc/methods/orchestration/worker/move/worker-auto-resume').then((module) =>
+      module.ensureWorkerAutoResume(this)
+    )
   }
 
   ensureOrchestrationPeerMailRelay(environmentId?: string): void {
