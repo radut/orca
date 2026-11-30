@@ -121,7 +121,7 @@ export async function grantRemoteOwnedWorkerAccount(
     params,
     serverName: server.name,
     grantId: grantIdFor(requestKey),
-    hostTrusted: hostTakesWorkerLogins(server.environmentId),
+    hostTrusted: hostTakesWorkerLogins(server.environmentId, server.peerFingerprint),
     serverTakesGrants: await serverSupports(
       runtime,
       server,

@@ -121,7 +121,7 @@ export async function switchAccountAfterUsageLimit(
   if (!report || !link || link.state !== 'open') {
     return 'not_a_limit'
   }
-  if (!hostTakesWorkerLogins(link.environment_id)) {
+  if (!hostTakesWorkerLogins(link.environment_id, link.peer_fingerprint)) {
     return 'host_not_trusted'
   }
   const handout = currentWorkerAccountHandout(
