@@ -238,12 +238,12 @@ export class RpcDispatcher {
     if (compatibility.handled) {
       return compatibility.result
     }
-    const effectiveParams = compatibility.params ?? params
+    const compatibleParams = compatibility.params ?? params
     // Before this Orca's receipts: the server that owns the worker keeps the receipt, under the caller's scoped key.
     const remote = await this.orchestrationRouting.routeRemoteOwned(
       method,
       request,
-      effectiveParams,
+      compatibleParams,
       context
     )
     if (remote.handled) {
@@ -256,37 +256,41 @@ export class RpcDispatcher {
       )
       return remote.result
     }
-    const result = await this.orchestrationRouting.runWithMutationReceipt(
-      request,
-      effectiveParams,
-      context,
-      legacyCoordinator,
-      (callerFingerprint, mutation) => {
-        const legacyCoordinatorRunId = legacyCoordinator?.revalidate()
-        return runWithActiveRpcCaller(
-          context.caller,
-          () =>
-            method.handler(effectiveParams, {
-              ...context,
-              authenticatedCallerFingerprint:
-                mutation?.identity.callerFingerprint ?? callerFingerprint,
-              recordMutationReceipt: mutation?.recordReceipt,
-              markWorkerDoneMutationEffectFree: mutation?.markWorkerDoneEffectFree,
-              markMutationEffectPossible: mutation?.markEffectPossible,
-              orchestrationMutation: mutation?.identity,
-              replayedMutationReceipt: mutation?.replayedReceipt,
-              legacyCoordinatorRunId,
-              legacyCoordinatorAuthority: legacyCoordinator?.authority,
-              revalidateLegacyCoordinator: legacyCoordinator?.revalidate,
-              orchestrationCompatibilityCallerAuthority:
-                compatibility.orchestrationCompatibilityCallerAuthority,
-              orchestrationCompatibilityEvidence: request.orchestrationCompatibilityEvidence
-            }),
-          request.orchestrationCompatibilityEvidence?.agentSessionId,
-          context.deviceSelf?.clientInstanceId()
-        )
-      }
-    )
+    // A start placed by selector runs here with the host placement chose.
+    const effectiveParams = remote.params ?? compatibleParams
+    const result = await this.orchestrationRouting
+      .runWithMutationReceipt(
+        request,
+        effectiveParams,
+        context,
+        legacyCoordinator,
+        (callerFingerprint, mutation) => {
+          const legacyCoordinatorRunId = legacyCoordinator?.revalidate()
+          return runWithActiveRpcCaller(
+            context.caller,
+            () =>
+              method.handler(effectiveParams, {
+                ...context,
+                authenticatedCallerFingerprint:
+                  mutation?.identity.callerFingerprint ?? callerFingerprint,
+                recordMutationReceipt: mutation?.recordReceipt,
+                markWorkerDoneMutationEffectFree: mutation?.markWorkerDoneEffectFree,
+                markMutationEffectPossible: mutation?.markEffectPossible,
+                orchestrationMutation: mutation?.identity,
+                replayedMutationReceipt: mutation?.replayedReceipt,
+                legacyCoordinatorRunId,
+                legacyCoordinatorAuthority: legacyCoordinator?.authority,
+                revalidateLegacyCoordinator: legacyCoordinator?.revalidate,
+                orchestrationCompatibilityCallerAuthority:
+                  compatibility.orchestrationCompatibilityCallerAuthority,
+                orchestrationCompatibilityEvidence: request.orchestrationCompatibilityEvidence
+              }),
+            request.orchestrationCompatibilityEvidence?.agentSessionId,
+            context.deviceSelf?.clientInstanceId()
+          )
+        }
+      )
+      .finally(() => remote.release?.())
     if (request.method.startsWith('orchestration.')) {
       queueMicrotask(() => {
         void runtime.refreshAgentSenderAssociations?.().catch((error) => {

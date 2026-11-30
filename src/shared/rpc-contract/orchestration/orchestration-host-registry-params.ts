@@ -1,0 +1,29 @@
+import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import {
+  HOST_CLASSES,
+  HOST_TRUST_TIERS,
+  WORK_WEIGHTS
+} from '../../orchestration/hosts/host-registry-contract'
+
+export const HostListParams = lazyZodSchema(() =>
+  z.object({ refresh: z.boolean().optional() }).strict()
+)
+
+const LABEL_KEY = /^[a-z0-9][a-z0-9_.-]{0,62}$/
+const labelKey = () => z.string().regex(LABEL_KEY, 'Label keys are lowercase words')
+
+/** Only the fields given change; the rest keep their stored or default value. */
+export const HostSetParams = lazyZodSchema(() =>
+  z
+    .object({
+      host: z.string().min(1).max(256),
+      hostClass: z.enum(HOST_CLASSES).optional(),
+      accepts: z.array(z.enum(WORK_WEIGHTS)).optional(),
+      trust: z.enum(HOST_TRUST_TIERS).optional(),
+      labels: z.record(labelKey(), z.string().min(1).max(128)).optional(),
+      unlabel: z.array(labelKey()).optional(),
+      maxWorkers: z.number().int().min(0).max(1000).nullable().optional()
+    })
+    .strict()
+)

@@ -168,7 +168,15 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'orchestration server-back',
       'orchestration server-left',
       'orchestration lease-resolve',
-      'orchestration reset'
+      'orchestration reset',
+      'orchestration host-list',
+      'orchestration host-set',
+      'orchestration job-start',
+      'orchestration job-show',
+      'orchestration job-list',
+      'orchestration pool-set',
+      'orchestration pool-list',
+      'orchestration pool-remove'
     ],
     load: async () =>
       (await import('../orchestration/orchestration-handlers.js')).ORCHESTRATION_HANDLERS

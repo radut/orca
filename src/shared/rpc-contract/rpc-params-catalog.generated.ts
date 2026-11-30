@@ -746,6 +746,17 @@ import {
   RunStopParams
 } from './orchestration/orchestration-gates-params'
 import {
+  JobListParams,
+  JobShowParams,
+  JobStartParams
+} from './orchestration/orchestration-host-job-params'
+import {
+  PoolListParams,
+  PoolRemoveParams,
+  PoolSetParams
+} from './orchestration/orchestration-host-pool-params'
+import { HostListParams, HostSetParams } from './orchestration/orchestration-host-registry-params'
+import {
   AskParams,
   CheckParams,
   DispatchParams,
@@ -801,6 +812,7 @@ import {
 } from './orchestration/orchestration-worker-release-schemas-params'
 import { WorkerStartParams } from './orchestration/orchestration-worker-start-params'
 import { WorkerDispatchParams as WorkerDispatchParamsOfOrchestrationWorkerStopParams } from './orchestration/orchestration-worker-stop-params'
+import { RelayClientCertPutParams, RelayClientCsrParams } from './orchestration/relay-client-params'
 import {
   PairedServerAllowParams,
   PairedServerAllowancesParams,
@@ -2075,7 +2087,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.gateCreate': GateCreateParams,
   'orchestration.gateList': GateListParams,
   'orchestration.gateResolve': GateResolveParams,
+  'orchestration.hostList': HostListParams,
+  'orchestration.hostSet': HostSetParams,
   'orchestration.inbox': InboxParams,
+  'orchestration.jobList': JobListParams,
+  'orchestration.jobShow': JobShowParams,
+  'orchestration.jobStart': JobStartParams,
   'orchestration.partyLocation': PartyLocationParams,
   'orchestration.partyOpen': PartyLocationParams,
   'orchestration.peerMailAck': PeerMailAckParams,
@@ -2083,6 +2100,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.peerMailPull': PeerMailPullParams,
   'orchestration.peerMailReturn': PeerMailReturnParams,
   'orchestration.peerRunCancel': PeerRunCancelParams,
+  'orchestration.poolList': PoolListParams,
+  'orchestration.poolRemove': PoolRemoveParams,
+  'orchestration.poolSet': PoolSetParams,
   'orchestration.reply': ReplyParams,
   'orchestration.requestShow': RequestShowParams,
   'orchestration.reset': ResetParams,
@@ -2200,6 +2220,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'projectHostSetup.update': ProjectHostSetupUpdate,
   'reference.find': ReferenceFind,
   'reference.list': ReferenceList,
+  'relayClient.certPut': RelayClientCertPutParams,
+  'relayClient.csr': RelayClientCsrParams,
   'repo.add': RepoPath,
   'repo.addRemote': RepoAddRemote,
   'repo.baseRefDefault': RepoSelector,

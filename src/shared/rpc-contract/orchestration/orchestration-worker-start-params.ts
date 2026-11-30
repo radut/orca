@@ -22,6 +22,8 @@ export const WorkerStartParams = lazyZodSchema(() =>
       deps: OptionalString,
       parent: OptionalString,
       on: OptionalString,
+      /** What placement by selector needs: light work may run on the coordinator, heavy never does. */
+      weight: z.enum(['light', 'heavy']).optional(),
       run: OptionalString,
       from: requiredString('Missing --from'),
       worktree: OptionalString,
