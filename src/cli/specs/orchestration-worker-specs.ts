@@ -107,14 +107,15 @@ export const ORCHESTRATION_WORKER_COMMAND_SPECS: CommandSpec[] = [
     summary:
       'Move a worker to another computer at its next rest, keeping its work and conversation',
     usage:
-      'orca orchestration worker-move --dispatch <dispatch_id> --to <server|here> [--repo <selector>] [--force] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'dispatch', 'to', 'repo', 'force', 'from'],
+      'orca orchestration worker-move --dispatch <dispatch_id> --to <server|here> [--repo <selector>] [--force | --lost] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'dispatch', 'to', 'repo', 'force', 'lost', 'from'],
     notes: [
       'Stops the worker where it runs, archives its last turn (unpushed commits, uncommitted and untracked files, the agent conversation, unread mail) and resumes it on --to as a retry of the same Task.',
       '--to names a paired server, or here for this computer. Both must reach the same session archive.',
       'A worker in a turn is refused; send the move again once it rests, or --force to cut the turn.',
       'Git-ignored files (dependencies, build output) are not moved; the target runs the project setup.',
-      'The old worktree is kept on the source until you release it.'
+      'The old worktree is kept on the source until you release it.',
+      '--lost resumes a worker whose server no longer answers from its newest archived turn, without stopping it there; it is refused while that server answers.'
     ]
   },
   {
