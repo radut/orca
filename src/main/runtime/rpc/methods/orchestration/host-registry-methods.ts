@@ -15,10 +15,19 @@ export const ORCHESTRATION_HOST_REGISTRY_METHODS = [
     params: HostListParams,
     handler: async (params, { runtime }): Promise<HostListResult> => {
       const { listRegisteredHosts } = await import('../../../orchestration/hosts/host-registry')
+      const { withHostFits } = await import('../../../orchestration/hosts/host-fit-inputs')
+      const { hostRoom } =
+        await import('../../../../../shared/orchestration/hosts/host-resource-fit')
       const hosts = await listRegisteredHosts(runtime, {
         refresh: params.refresh ? 'always' : 'never'
       })
-      return { hosts: hosts.map(({ probeError: _probeError, logins: _logins, ...host }) => host) }
+      const fitted = withHostFits(runtime.getOrchestrationDb(), hosts, {})
+      return {
+        hosts: fitted.map(({ probeError: _probeError, logins: _logins, fit, ...host }) => ({
+          ...host,
+          ...(fit ? { room: hostRoom(fit) } : {})
+        }))
+      }
     }
   }),
   defineOrchestrationMethod({

@@ -229,6 +229,11 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     return this.machineName.read()
   }
 
+  /** Where this host puts worktrees, for the free-disk figure placement reads; unset reads home. */
+  readWorktreeRoot(): string | undefined {
+    return this.store?.getSettings?.().workspaceDir || undefined
+  }
+
   readPairedDeviceName(deviceId: string): string | null {
     return this.getPairedDeviceNameFn(deviceId)
   }

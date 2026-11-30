@@ -15,6 +15,7 @@ import {
   type HostSelector
 } from '../../../../shared/orchestration/hosts/host-selector'
 import { placeBySelector } from './host-start-placement'
+import { workNeeds } from '../../../../shared/orchestration/hosts/host-resources-contract'
 import { checkStartTarget } from './host-start-target'
 import { NO_HOLD } from './host-placement-holds'
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
@@ -111,15 +112,16 @@ async function placeJob(
     const server = await checkStartTarget(runtime, selector.name, {})
     return { ...serverTarget(server), name: server.name, release: NO_HOLD }
   }
-  const { pin, release } = await placeBySelector(
-    runtime,
+  const { pin, release } = await placeBySelector(runtime, {
     selector,
     weight,
-    null,
-    wait.key,
-    (env) => hasWorktree(runtime, env, worktree),
-    wait.queueMs
-  )
+    needs: workNeeds({ weight }),
+    locality: {},
+    agent: null,
+    key: wait.key,
+    accepts: (env) => hasWorktree(runtime, env, worktree),
+    waitMs: wait.queueMs
+  })
   if (pin.environmentId === COORDINATOR_HOST_ID) {
     return { ...LOCAL_TARGET, name: COORDINATOR_HOST_ID, release }
   }

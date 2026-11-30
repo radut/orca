@@ -7,41 +7,48 @@ import {
   findHostPlacement,
   type HostPlacementPin
 } from '../db/hosts/host-placement-store'
+import { recordWorkNeeds } from '../db/hosts/host-work-needs-store'
 import {
   COORDINATOR_HOST_ID,
   type WorkWeight
 } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import {
+  formatHostSelector,
   HostSelectorError,
   parseHostSelector,
   type HostSelector
 } from '../../../../shared/orchestration/hosts/host-selector'
 import {
   placeOnHosts,
-  type PlacementCandidate,
-  type PlacementRequest
+  type PlacementCandidate
 } from '../../../../shared/orchestration/hosts/host-placement'
-import { growPool, selectorPool } from './pools/host-pool-growth'
+import {
+  explainPlacement,
+  type PlacementExplanation
+} from '../../../../shared/orchestration/hosts/host-placement-explain'
+import type { WorkNeeds } from '../../../../shared/orchestration/hosts/host-resources-contract'
 import { placeWithWait } from './host-placement-wait'
-import { hostFactsAreFresh } from './host-facts'
+import { HOST_RESOURCES_MAX_AGE_MS } from './host-facts'
 import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { listRegisteredHosts } from './host-registry'
 import { readLocalLogins } from './host-logins'
 import { holdHost, NO_HOLD, serializedPlacement, withInFlight } from './host-placement-holds'
 import { checkStartTarget } from './host-start-target'
+import { withHostFits, type WorkLocality } from './host-fit-inputs'
+import { growForSelector } from './host-pool-placement'
+import { startNeeds } from './host-start-needs'
 
 type Values = Record<string, unknown>
 
 /** The params to run the start with, and the hold on its host to drop once the start settled. */
 /** note: what placement did to find room (woke or made a pool member), for the caller. */
-export type PlacedStart = { values: Values; release: () => void; note?: string }
-
-/** waitPool: the pool was full, so a start allowed to wait may get room later. */
-function placementRefused(message: string, waitPool?: string): OrchestrationError {
-  return new OrchestrationError('placement_refused', `${message} No effects were applied.`, {
-    effectsApplied: false,
-    ...(waitPool ? { waitPool } : {})
-  })
+/** key: the request key its needs were recorded under, to link them to the Dispatch it becomes. */
+export type PlacedStart = {
+  values: Values
+  release: () => void
+  note?: string
+  explanation?: PlacementExplanation
+  key?: string
 }
 
 function parseOn(on: string): HostSelector {
@@ -57,10 +64,25 @@ function parseOn(on: string): HostSelector {
   }
 }
 
-/** The start's params for a host: `on` gone for this coordinator, else the server's ID. */
+/** The start's params for a host: placement inputs gone, `on` gone for this coordinator, else the server's ID. */
 function paramsFor(values: Values, environmentId: string): Values {
-  const { on: _on, weight: _weight, queueMs: _queueMs, ...rest } = values
+  const {
+    on: _on,
+    weight: _weight,
+    queueMs: _queueMs,
+    profile: _profile,
+    ramMib: _ramMib,
+    diskMib: _diskMib,
+    prefer: _prefer,
+    ...rest
+  } = values
   return environmentId === COORDINATOR_HOST_ID ? rest : { ...rest, on: environmentId }
+}
+
+/** The preferred host first (a spread plan's pick, still re-checked here), then the rest in order. */
+function preferFirst(ordered: PlacementCandidate[], prefer: string | undefined) {
+  const preferred = prefer ? ordered.find((h) => h.environmentId === prefer) : undefined
+  return preferred ? [preferred, ...ordered.filter((h) => h !== preferred)] : ordered
 }
 
 async function firstAccepted(
@@ -75,97 +97,60 @@ async function firstAccepted(
   return undefined
 }
 
-/**
- * When no live host fits a `pool=<name>` selector, the pool makes room (wakes or creates a
- * member); any other selector, or a pool that cannot, refuses with every reason.
- */
-async function growForSelector(
-  runtime: OrcaRuntimeService,
-  selector: HostSelector,
-  weight: WorkWeight,
-  refusal: string | null,
-  fits: (environmentId: string) => Promise<string | null>
-): Promise<{ environmentId: string; note: string }> {
-  const why = refusal ?? 'No matching host has what this work needs.'
-  const pool = selectorPool(runtime, selector)
-  if (!pool) {
-    throw placementRefused(why)
-  }
-  if (!pool.accepts.includes(weight)) {
-    throw placementRefused(`${why} Pool ${pool.name} does not take ${weight} work.`)
-  }
-  const grown = await growPool(runtime, pool)
-  if (!grown.ok) {
-    throw placementRefused(`${why} ${grown.reason}`, grown.full ? pool.name : undefined)
-  }
-  const misfit = await fits(grown.environmentId)
-  if (misfit) {
-    throw placementRefused(`${why} The pool's new member does not fit either: ${misfit}`)
-  }
-  return { environmentId: grown.environmentId, note: grown.note }
+export type SelectorPlacement = {
+  selector: HostSelector
+  weight: WorkWeight
+  needs: WorkNeeds
+  locality: WorkLocality
+  agent: string | null
+  /** The request's key: a retry finds its host, and the needs are recorded under it. */
+  key: string | undefined
+  /** Whether the work can run on this host at all (e.g. its worktree is there); all hosts when absent. */
+  accepts?: (environmentId: string) => Promise<boolean>
+  /** How long a start may wait for room in a full pool; 0 refuses at once. */
+  waitMs?: number
+  /** A host a spread plan picked; taken when it still fits, else the next best. */
+  prefer?: string
+}
+
+export type SelectorPlaced = {
+  pin: HostPlacementPin
+  release: () => void
+  note?: string
+  explanation: PlacementExplanation
 }
 
 /**
- * A member the pool just woke or made goes through the same checks as any host (the whole
- * selector, weight, agent fit and the work's own predicate), asked about itself now; why not, or
- * null when it fits. Its lease may not exist yet, so only an answered probe counts as live.
+ * One serialized step decides each start: fresh facts, the needs of every start in flight and
+ * running there, then filter and score (arch §8.9). The host taken holds the start's needs until
+ * it settled, and its needs and reasons are recorded under the request key.
  */
-async function grownHostFits(
-  runtime: OrcaRuntimeService,
-  environmentId: string,
-  request: PlacementRequest,
-  accepts: ((environmentId: string) => Promise<boolean>) | undefined
-): Promise<string | null> {
-  const needsLogins = !!request.agent && LOGIN_REPORTING_AGENTS.includes(request.agent)
-  const hosts = await listRegisteredHosts(runtime, {
-    refresh: 'always',
-    logins: needsLogins,
-    only: environmentId
-  })
-  const host = hosts.find((h) => h.environmentId === environmentId)
-  if (!host) {
-    return 'it is not paired here'
-  }
-  // Asked just now (its probe would have failed otherwise): a lease not yet back from the pool's own
-  // "away" is not a refusal; any other lease state is.
-  const answered = host.probeError === null && hostFactsAreFresh(host.facts, Date.now())
-  const leaseState =
-    answered && (host.leaseState === null || host.leaseState === 'away') ? 'live' : host.leaseState
-  if (!answered) {
-    return 'it did not answer after it was started'
-  }
-  const verdict = placeOnHosts([{ ...host, leaseState }], request)
-  if (!verdict.ok) {
-    return verdict.reason
-  }
-  return !accepts || (await accepts(environmentId)) ? null : 'it lacks what this work needs'
-}
-
 export async function placeBySelector(
   runtime: OrcaRuntimeService,
-  selector: HostSelector,
-  weight: WorkWeight,
-  agent: string | null,
-  key: string | undefined,
-  /** Whether the work can run on this host at all (e.g. its worktree is there); all hosts when absent. */
-  accepts?: (environmentId: string) => Promise<boolean>,
-  /** How long a start may wait for room in a full pool; 0 refuses at once. */
-  waitMs = 0
-): Promise<{ pin: HostPlacementPin; release: () => void; note?: string }> {
+  placement: SelectorPlacement
+): Promise<SelectorPlaced> {
+  const { selector, weight, needs, agent, key, accepts } = placement
   const needsLogins = !!agent && LOGIN_REPORTING_AGENTS.includes(agent)
+  const db = runtime.getOrchestrationDb()
+  const on = formatHostSelector(selector)
   const attempt = async () => {
     const [hosts, coordinatorLogins] = await Promise.all([
-      listRegisteredHosts(runtime, { refresh: 'stale', logins: needsLogins }),
+      listRegisteredHosts(runtime, {
+        refresh: 'stale',
+        logins: needsLogins,
+        maxAgeMs: HOST_RESOURCES_MAX_AGE_MS
+      }),
       needsLogins ? readLocalLogins() : Promise.resolve(null)
     ])
     return serializedPlacement(async () => {
-      const verdict = placeOnHosts(withInFlight(hosts), {
-        selector,
-        weight,
-        agent,
-        coordinatorLogins
-      })
-      const chosen = verdict.ok ? await firstAccepted(verdict.ordered, accepts) : undefined
+      const request = { selector, weight, needs, agent, coordinatorLogins }
+      const verdict = placeOnHosts(
+        withInFlight(withHostFits(db, hosts, placement.locality)),
+        request
+      )
+      const chosen = verdict.ok
+        ? await firstAccepted(preferFirst(verdict.ordered, placement.prefer), accepts)
+        : undefined
       const grown = chosen
         ? undefined
         : await growForSelector(
@@ -173,8 +158,9 @@ export async function placeBySelector(
             selector,
             weight,
             verdict.ok ? null : verdict.reason,
-            (env) =>
-              grownHostFits(runtime, env, { selector, weight, agent, coordinatorLogins }, accepts)
+            request,
+            placement.locality,
+            accepts
           )
       const environmentId = chosen?.environmentId ?? grown!.environmentId
       const pin: HostPlacementPin = {
@@ -184,18 +170,39 @@ export async function placeBySelector(
             ? null
             : (await runtime.resolveOrchestrationWorkerServer(environmentId)).peerFingerprint
       }
-      const placed = key ? claimHostPlacement(runtime.getOrchestrationDb(), key, pin) : pin
-      return { pin: placed, release: holdHost(placed.environmentId), note: grown?.note }
+      const placed = key ? claimHostPlacement(db, key, pin) : pin
+      const explanation = {
+        ...explainPlacement(on, needs, verdict, chosen?.environmentId ?? null),
+        ...(grown ? { note: grown.note } : {})
+      }
+      if (key) {
+        recordWorkNeeds(
+          db,
+          key,
+          { environmentId: placed.environmentId, weight, needs },
+          explanation
+        )
+      }
+      const release = holdHost(placed.environmentId, { key, needs })
+      return { pin: placed, release, note: grown?.note, explanation }
     })
   }
-  return placeWithWait(key, waitMs, attempt)
+  return placeWithWait(key, placement.waitMs ?? 0, attempt)
+}
+
+/** The caller's workspace a new-child start grows from (its project's other workers rank first). */
+function newChildWorkspace(values: Values, ctx: RpcContext): string | null {
+  const caller = ctx.orchestrationCaller
+  return values.worktree === 'new-child' && caller && caller.kind !== 'peer'
+    ? caller.workspaceId
+    : null
 }
 
 /**
  * Turns a start's `--on` into the host it runs on: `local` runs it here, a name stays that server,
- * and a selector picks the best live host for the work's weight and agent. A retry of the same
- * request goes to the host (and pairing) its first try was placed on, so a start is never sent to
- * two hosts. Every target is checked before anything is sent: a host that left is refused.
+ * and a selector picks the best live host for the work's weight, needs and agent. A retry of the
+ * same request goes to the host (and pairing) its first try was placed on, so a start is never
+ * sent to two hosts. Every target is checked before anything is sent: a host that left is refused.
  */
 export async function placeWorkerStart(
   runtime: OrcaRuntimeService,
@@ -207,7 +214,7 @@ export async function placeWorkerStart(
   if (on === undefined) {
     return { values, release: NO_HOLD }
   }
-  const weight: WorkWeight = values.weight === 'light' ? 'light' : 'heavy'
+  const { weight, needs } = startNeeds(values)
   const agent = typeof values.agent === 'string' ? values.agent : null
   const selector = parseOn(on)
   if (selector.kind === 'host') {
@@ -220,17 +227,34 @@ export async function placeWorkerStart(
   const from = typeof values.from === 'string' ? values.from : undefined
   const key = remoteForwardKey(runtime, ctx, from, requestId)?.key
   const earlier = key ? findHostPlacement(runtime.getOrchestrationDb(), key) : null
-  const queueMs = typeof values.queueMs === 'number' ? values.queueMs : 0
-  const { pin, release, note } = earlier
-    ? { pin: earlier, release: NO_HOLD, note: undefined }
-    : await placeBySelector(runtime, selector, weight, agent, key, undefined, queueMs)
+  const placed = earlier
+    ? { pin: earlier, release: NO_HOLD, note: undefined, explanation: undefined }
+    : await placeBySelector(runtime, {
+        selector,
+        weight,
+        needs,
+        locality: {
+          hostRepo: typeof values.repo === 'string' ? values.repo : null,
+          callerWorktree: newChildWorkspace(values, ctx)
+        },
+        agent,
+        key,
+        waitMs: typeof values.queueMs === 'number' ? values.queueMs : 0,
+        prefer: typeof values.prefer === 'string' ? values.prefer : undefined
+      })
   try {
-    if (pin.environmentId !== COORDINATOR_HOST_ID) {
-      await checkStartTarget(runtime, pin.environmentId, { pin })
+    if (placed.pin.environmentId !== COORDINATOR_HOST_ID) {
+      await checkStartTarget(runtime, placed.pin.environmentId, { pin: placed.pin })
     }
-    return { values: paramsFor(values, pin.environmentId), release, note }
+    return {
+      values: paramsFor(values, placed.pin.environmentId),
+      release: placed.release,
+      note: placed.note,
+      explanation: placed.explanation,
+      key
+    }
   } catch (error) {
-    release()
+    placed.release()
     throw error
   }
 }

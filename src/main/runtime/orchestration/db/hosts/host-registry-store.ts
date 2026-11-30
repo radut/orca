@@ -58,6 +58,17 @@ const Facts = lazyZodSchema(() =>
     machineName: z.string().nullable(),
     installationId: z.string().nullable(),
     agents: z.array(z.string()).nullable(),
+    resources: z
+      .object({
+        ramTotalMib: z.number(),
+        ramAvailableMib: z.number(),
+        cpuCount: z.number(),
+        load1: z.number().nullable(),
+        diskFreeMib: z.number().nullable(),
+        pnpmStore: z.boolean()
+      })
+      .nullable()
+      .optional(),
     observedAt: z.string()
   })
 )

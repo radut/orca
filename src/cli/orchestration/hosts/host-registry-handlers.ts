@@ -7,6 +7,7 @@ import {
   getRequiredStringFlag
 } from '../../arguments/flags'
 import { RuntimeClientError } from '../../runtime/connection/types'
+import { formatMib } from '../../../shared/orchestration/hosts/host-resources-contract'
 import {
   effectiveMaxWorkers,
   type HostListResult,
@@ -31,10 +32,28 @@ function formatHost(host: RegisteredHost): string {
     facts
       ? `  os=${facts.os ?? '?'} orca=${facts.appVersion ?? '?'} agents=${facts.agents?.join(',') ?? '?'} seen=${facts.observedAt}`
       : '  no facts yet (run with --refresh)',
+    ...roomLines(host),
     ...(host.identityChangedAt
       ? [`  reports another installation since ${host.identityChangedAt}; trust reset to none`]
       : [])
   ].join('\n')
+}
+
+function roomLines(host: RegisteredHost): string[] {
+  const r = host.facts?.resources
+  const room = host.room
+  if (!room) {
+    return []
+  }
+  if (!r) {
+    return host.facts ? ['  resources: not reported (older Orca)'] : []
+  }
+  const disk = r.diskFreeMib === null ? '?' : formatMib(r.diskFreeMib)
+  const load = r.load1 === null ? '' : ` load=${r.load1}/${r.cpuCount}`
+  return [
+    `  ram=${formatMib(r.ramAvailableMib)} free of ${formatMib(r.ramTotalMib)} cpus=${r.cpuCount}${load} disk=${disk} free${r.pnpmStore ? ' pnpm-store' : ''}`,
+    `  room: ${room.ramLeftMib === null ? '?' : formatMib(Math.max(0, room.ramLeftMib))} RAM to give, ${formatMib(room.committedRamMib)} held by this Orca's work, reserve=${room.ramReserveMib === null ? '?' : formatMib(room.ramReserveMib)}${room.policy.ramReserveMib === null ? ' (auto)' : ''} disk-floor=${formatMib(room.diskFloorMib)}`
+  ]
 }
 
 function parseLabels(entries: string[]): Record<string, string> {
@@ -70,7 +89,9 @@ export const ORCHESTRATION_HOST_HANDLERS: Record<string, CommandHandler> = {
       trust: getOptionalStringFlag(flags, 'trust'),
       labels: labels.length ? parseLabels(labels) : undefined,
       unlabel: listFlag(flags, 'unlabel'),
-      maxWorkers: getOptionalNullableNumberFlag(flags, 'max-workers')
+      maxWorkers: getOptionalNullableNumberFlag(flags, 'max-workers'),
+      ramReserveMib: getOptionalNullableNumberFlag(flags, 'ram-reserve-mib'),
+      diskFloorMib: getOptionalNullableNumberFlag(flags, 'disk-floor-mib')
     })
     printResult(result, json, () => 'Host settings saved.')
   },

@@ -1,3 +1,5 @@
+import type { HostResources, HostRoom } from './host-resources-contract'
+
 /** The coordinator's one record of the hosts it can place work on: the paired servers, plus itself. */
 
 /** This Orca itself, as a placement target: work placed here runs without `--on`. */
@@ -28,6 +30,8 @@ export type HostFacts = {
   installationId: string | null
   /** Agent CLIs found on the host, or null when it could not say. */
   agents: string[] | null
+  /** Capacity it reported; null from an older host (absent in facts stored before it existed). */
+  resources?: HostResources | null
   observedAt: string
 }
 
@@ -51,6 +55,8 @@ export type RegisteredHost = HostSettings & {
   load: number
   /** Set when the host's reported identity changed since it was registered; its trust was reset. */
   identityChangedAt: string | null
+  /** Its reserve, disk floor and the RAM this coordinator's work holds there (host-list only). */
+  room?: HostRoom
 }
 
 export type HostListResult = { hosts: RegisteredHost[] }

@@ -23,7 +23,11 @@ export const HostSetParams = lazyZodSchema(() =>
       trust: z.enum(HOST_TRUST_TIERS).optional(),
       labels: z.record(labelKey(), z.string().min(1).max(128)).optional(),
       unlabel: z.array(labelKey()).optional(),
-      maxWorkers: z.number().int().min(0).max(1000).nullable().optional()
+      maxWorkers: z.number().int().min(0).max(1000).nullable().optional(),
+      /** RAM kept free for the host itself, MiB; null restores max(1.5 GiB, 10% of its RAM). */
+      ramReserveMib: z.number().int().min(0).max(1_048_576).nullable().optional(),
+      /** Disk always left free on its worktree volume, MiB; null restores 4 GiB. */
+      diskFloorMib: z.number().int().min(0).max(16_777_216).nullable().optional()
     })
     .strict()
 )

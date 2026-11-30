@@ -6,13 +6,38 @@ import {
   type OrchestrationMethodAccessDeclaration
 } from '../../rpc/methods/orchestration/access/orchestration-method-access'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/orca-session-address-prefix'
-import { placeWorkerStart } from './host-start-placement'
+import { placeWorkerStart, type PlacedStart } from './host-start-placement'
+import { linkWorkNeeds } from '../db/hosts/host-work-needs-store'
+import type { PlacementExplanation } from '../../../../shared/orchestration/hosts/host-placement-explain'
 
 /** Not routed: run here, with these params when placement rewrote them, and drop the placement's
- *  hold on its host once that run settled. */
+ *  hold on its host once that run settled; settled sees the run's answer (its Dispatch). */
 export type HostRouted =
-  | { handled: false; params?: Record<string, unknown>; release?: () => void }
+  | {
+      handled: false
+      params?: Record<string, unknown>
+      release?: () => void
+      /** Sees the run's answer and returns it with the placement's reasons. */
+      settled?: (result: unknown) => unknown
+    }
   | { handled: true; result: unknown }
+
+function dispatchIdOf(result: unknown): string | undefined {
+  return typeof result === 'object' &&
+    result !== null &&
+    'dispatchId' in result &&
+    typeof result.dispatchId === 'string'
+    ? result.dispatchId
+    : undefined
+}
+
+/** Links the start's recorded needs (and reasons) to the Dispatch it became. */
+function linkStart(runtime: OrcaRuntimeService, placed: PlacedStart, result: unknown): void {
+  const dispatchId = dispatchIdOf(result)
+  if (placed.key && dispatchId) {
+    linkWorkNeeds(runtime.getOrchestrationDb(), placed.key, { dispatchId })
+  }
+}
 
 type ServerRoute = (
   runtime: OrcaRuntimeService,
@@ -47,30 +72,50 @@ export async function routeStartByPlacement(
   checkDeclaredOrchestrationAccess(access, values, ctx)
   const placed = await placeWorkerStart(runtime, values, ctx, request.orchestrationRequestId)
   const placedOn = typeof placed.values.on === 'string' ? placed.values.on : undefined
+  const settled = (result: unknown): unknown => {
+    linkStart(runtime, placed, result)
+    return withPlacementNote({ handled: true, result }, placed.note, placed.explanation).result
+  }
   if (placedOn === undefined) {
-    return { handled: false, params: placed.values, release: placed.release }
+    return { handled: false, params: placed.values, release: placed.release, settled }
   }
   try {
     const routed = await serverRoute(runtime, request, access, placed.values, ctx, placedOn)
     if (routed.handled) {
+      const result = settled(routed.result)
       placed.release()
-      return withPlacementNote(routed, placed.note)
+      return { handled: true, result }
     }
     // An older server: the start runs by today's remote attachment, which records it there.
-    return { handled: false, params: placed.values, release: placed.release }
+    return { handled: false, params: placed.values, release: placed.release, settled }
   } catch (error) {
     placed.release()
     throw error
   }
 }
 
-/** The start's answer with what placement did to find room (e.g. woke a pool member). */
+/** The start's answer with what placement did to find room (e.g. woke a pool member) and why it
+ *  chose the host. */
 function withPlacementNote(
   routed: { handled: true; result: unknown },
-  note: string | undefined
+  note: string | undefined,
+  explanation: PlacementExplanation | undefined
 ): { handled: true; result: unknown } {
   const result = routed.result
-  return note && typeof result === 'object' && result !== null && !Array.isArray(result)
-    ? { handled: true, result: { ...result, placementNote: note } }
-    : routed
+  if (
+    (!note && !explanation) ||
+    typeof result !== 'object' ||
+    result === null ||
+    Array.isArray(result)
+  ) {
+    return routed
+  }
+  return {
+    handled: true,
+    result: {
+      ...result,
+      ...(note ? { placementNote: note } : {}),
+      ...(explanation ? { placement: explanation } : {})
+    }
+  }
 }

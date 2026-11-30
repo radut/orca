@@ -27,6 +27,7 @@ import { failedWorkerStartHasOutput } from '../../../../orchestration/workers/tu
 import { readFederatedWorkerOutput } from '../../../../orchestration/legacy-remote-home/federated-worker-read'
 import { showFederatedWorker } from '../../../../orchestration/legacy-remote-home/federated-worker-show'
 import { settleRestartCutStart } from '../../../../orchestration/workers/turn-stops/awaiting-worker-start-report'
+import { readDispatchPlacement } from '../../../../orchestration/db/hosts/host-work-needs-store'
 import {
   WorkerDispatchParams,
   WorkerReadParams
@@ -82,7 +83,8 @@ export const ORCHESTRATION_WORKER_CONTROL_METHODS = [
         terminal: observation.exact ? observation.terminal : null,
         observation: exposeObservation(observation),
         autoReleaseAt: liveWorkerTerminalAutoReleaseAt(resource),
-        coordinatedFrom: db.getPeerRun(dispatch.run_id)?.home_label ?? null
+        coordinatedFrom: db.getPeerRun(dispatch.run_id)?.home_label ?? null,
+        placement: readDispatchPlacement(db, params.dispatch)
       }
     }
   }),

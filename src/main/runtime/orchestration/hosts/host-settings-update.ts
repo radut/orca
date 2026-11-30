@@ -3,6 +3,8 @@ import type { RpcContext } from '../../rpc/core'
 import { OrchestrationError } from '../orchestration-error'
 import { isPersonCaller } from '../../rpc/methods/orchestration/access/worker-approval-access'
 import { hostSettings, writeHostSettings } from '../db/hosts/host-registry-store'
+import { readResourcePolicy, writeResourcePolicy } from '../db/hosts/host-work-needs-store'
+import type { HostResourcePolicy } from '../../../../shared/orchestration/hosts/host-resources-contract'
 import {
   COORDINATOR_HOST_ID,
   HOST_TRUST_TIERS,
@@ -37,7 +39,7 @@ export async function updateHostSettings(
   runtime: OrcaRuntimeService,
   params: SetParams,
   ctx: Pick<RpcContext, 'caller' | 'orchestrationCaller' | 'clientKind' | 'clientCapabilities'>
-): Promise<{ environmentId: string; settings: HostSettings }> {
+): Promise<{ environmentId: string; settings: HostSettings; resourcePolicy: HostResourcePolicy }> {
   if (ctx.orchestrationCaller?.kind === 'peer') {
     throw new OrchestrationError('forbidden', 'A paired Orca cannot change this Orca’s hosts.')
   }
@@ -67,7 +69,15 @@ export async function updateHostSettings(
     maxWorkers: params.maxWorkers === undefined ? current.maxWorkers : params.maxWorkers
   }
   writeHostSettings(db, environmentId, settings, peerFingerprint)
-  return { environmentId, settings }
+  const stored = readResourcePolicy(db, environmentId)
+  const resourcePolicy: HostResourcePolicy = {
+    ramReserveMib: params.ramReserveMib === undefined ? stored.ramReserveMib : params.ramReserveMib,
+    diskFloorMib: params.diskFloorMib === undefined ? stored.diskFloorMib : params.diskFloorMib
+  }
+  if (params.ramReserveMib !== undefined || params.diskFloorMib !== undefined) {
+    writeResourcePolicy(db, environmentId, resourcePolicy)
+  }
+  return { environmentId, settings, resourcePolicy }
 }
 
 /**

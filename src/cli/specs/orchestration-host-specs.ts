@@ -18,7 +18,7 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
     path: ['orchestration', 'host-set'],
     summary: 'Set a host’s class, accepted work, trust, labels or worker cap',
     usage:
-      'orca orchestration host-set --host <name|local> [--class <coordinator|server|laptop|ephemeral>] [--accepts <light,heavy>] [--trust <owner|restricted|none>] [--label <key=value>]... [--unlabel <key,...>] [--max-workers <n|null>] [--json]',
+      'orca orchestration host-set --host <name|local> [--class <coordinator|server|laptop|ephemeral>] [--accepts <light,heavy>] [--trust <owner|restricted|none>] [--label <key=value>]... [--unlabel <key,...>] [--max-workers <n|null>] [--ram-reserve-mib <n|null>] [--disk-floor-mib <n|null>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'host',
@@ -27,11 +27,14 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
       'trust',
       'label',
       'unlabel',
-      'max-workers'
+      'max-workers',
+      'ram-reserve-mib',
+      'disk-floor-mib'
     ],
     repeatableFlags: ['label'],
     notes: [
       'Only the fields given change. A new host starts as class=server, accepts=light,heavy, trust=none; this Orca (`local`) as class=coordinator, accepts=light.',
+      '--ram-reserve-mib is the RAM always kept free for the host itself (default max(1.5 GiB, 10% of its RAM)); --disk-floor-mib the disk always kept free on its worktree volume (default 4 GiB); null restores the default. host-list shows both with what this Orca’s work holds there.',
       'Raising trust is done by a person in the Orca app or on a paired phone; the CLI and agents can only lower it. A host that later reports another installation drops to trust=none.',
       '`worker-start --on` takes a host name, `local`, `any`, or key=value terms joined by commas: pool=<p>, os=<linux|darwin|win32>, class=<c>, label=<k>=<v>.'
     ],

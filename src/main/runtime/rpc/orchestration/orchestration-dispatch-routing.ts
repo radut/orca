@@ -15,7 +15,12 @@ import type {
 
 /** Not handled: the call runs here, with `params` when placement rewrote its `--on`. */
 type RemoteOwnedRouteResult =
-  | { handled: false; params?: Record<string, unknown>; release?: () => void }
+  | {
+      handled: false
+      params?: Record<string, unknown>
+      release?: () => void
+      settled?: (result: unknown) => unknown
+    }
   | { handled: true; result: unknown }
 
 /** Lazy-loads orchestration compatibility, remote-owned forwarding, and durable mutation tracking on first use. */

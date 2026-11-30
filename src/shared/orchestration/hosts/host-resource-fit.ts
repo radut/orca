@@ -1,0 +1,116 @@
+import {
+  formatMib,
+  hostDiskFloorMib,
+  hostRamReserveMib,
+  type HostCommitments,
+  type HostResourcePolicy,
+  type HostRoom,
+  type HostResources,
+  type WorkNeeds
+} from './host-resources-contract'
+
+/** Fixed hosts first, then running elastic members, then members a pool would have to make. */
+export type HostCostRank = 0 | 1 | 2
+
+/** What placement knows about a host beyond its registry row (arch §8.9 inputs). */
+export type HostFit = {
+  /** Null for a host that reports none (an older Orca): only its worker cap limits it. */
+  resources: HostResources | null
+  policy: HostResourcePolicy
+  commitments: HostCommitments
+  /** 2: the work's repo is checked out there; 1: a warm cache or the project's other work; 0: none. */
+  locality: number
+  localityNote: string | null
+  costRank: HostCostRank
+}
+
+/** RAM a new start may still take there, after the reserve and every start not yet in its report. */
+export function ramLeftMib(fit: HostFit): number | null {
+  const r = fit.resources
+  if (!r) {
+    return null
+  }
+  const reserve = hostRamReserveMib(r.ramTotalMib, fit.policy)
+  // Declared needs (requests) never exceed the machine; measured free RAM covers work by others.
+  const byCommitments = r.ramTotalMib - reserve - fit.commitments.committedRamMib
+  const byReport = r.ramAvailableMib - reserve - fit.commitments.unseenRamMib
+  return Math.min(byCommitments, byReport)
+}
+
+function diskLeftMib(fit: HostFit): number | null {
+  const free = fit.resources?.diskFreeMib
+  if (free === null || free === undefined) {
+    return null
+  }
+  return free - hostDiskFloorMib(fit.policy) - fit.commitments.unseenDiskMib
+}
+
+/** Why this host has no room for these needs, or null when it has (or cannot tell). */
+export function resourceRefusal(fit: HostFit, needs: WorkNeeds): string | null {
+  const ram = ramLeftMib(fit)
+  if (ram !== null && needs.ramMib > ram) {
+    return `has ${formatMib(Math.max(0, ram))} RAM to give, ${formatMib(needs.ramMib)} needed`
+  }
+  const disk = diskLeftMib(fit)
+  if (disk !== null && needs.diskMib > disk) {
+    return `has ${formatMib(Math.max(0, disk))} disk to give, ${formatMib(needs.diskMib)} needed`
+  }
+  return null
+}
+
+/** What host-list shows for the host's room. */
+export function hostRoom(fit: HostFit): HostRoom {
+  return {
+    ramReserveMib: fit.resources ? hostRamReserveMib(fit.resources.ramTotalMib, fit.policy) : null,
+    diskFloorMib: hostDiskFloorMib(fit.policy),
+    policy: fit.policy,
+    committedRamMib: fit.commitments.committedRamMib,
+    ramLeftMib: ramLeftMib(fit)
+  }
+}
+
+/** How busy the host is, 0 idle to 1 full, by its busiest dimension (workers, CPU, RAM). */
+export function hostUtilization(
+  load: number,
+  cap: number | null,
+  fit: HostFit | undefined
+): number {
+  const parts = [cap ? load / cap : 0]
+  const r = fit?.resources
+  if (r && r.cpuCount > 0 && r.load1 !== null) {
+    parts.push(r.load1 / r.cpuCount)
+  }
+  if (fit && r && r.ramTotalMib > 0) {
+    const left = ramLeftMib(fit) ?? r.ramTotalMib
+    parts.push(1 - Math.max(0, left) / r.ramTotalMib)
+  }
+  return Math.min(1, Math.max(...parts))
+}
+
+/** One line on why the host fits: "repo present, 6.2 GiB to give ≥ 4.0 GiB, load 0.3/8 CPUs, 1/2 workers". */
+export function fitSummary(
+  fit: HostFit | undefined,
+  needs: WorkNeeds | undefined,
+  load: number,
+  cap: number | null
+): string {
+  const parts: string[] = []
+  if (fit?.localityNote) {
+    parts.push(fit.localityNote)
+  }
+  const ram = fit ? ramLeftMib(fit) : null
+  if (ram !== null && needs) {
+    parts.push(`${formatMib(ram)} RAM to give ≥ ${formatMib(needs.ramMib)} needed`)
+  } else if (!fit?.resources) {
+    parts.push('reports no resources (older Orca)')
+  }
+  const r = fit?.resources
+  if (r && r.load1 !== null) {
+    parts.push(`load ${r.load1.toFixed(1)}/${r.cpuCount} CPUs`)
+  }
+  parts.push(cap === null ? `${load} running` : `${load}/${cap} workers`)
+  if (fit && fit.costRank > 0) {
+    parts.push(fit.costRank === 1 ? 'elastic member' : 'new pool member')
+  }
+  return parts.join(', ')
+}

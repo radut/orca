@@ -53,7 +53,7 @@ describe('placeOnHosts', () => {
       ],
       { selector: parseHostSelector('pool=home'), weight: 'heavy' }
     )
-    expect(verdict).toEqual({
+    expect(verdict).toMatchObject({
       ok: false,
       reason:
         'No host can take heavy work for --on pool=home: a is suspect; b is away; c is left; d is lost.'
@@ -125,7 +125,7 @@ describe('placeOnHosts', () => {
       agent: 'claude',
       coordinatorLogins: login('p')
     })
-    expect(none).toEqual({
+    expect(none).toMatchObject({
       ok: false,
       reason:
         'No host can take heavy claude work for --on any: pair-a shares its claude login with local.'

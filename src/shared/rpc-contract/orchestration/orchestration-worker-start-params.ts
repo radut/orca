@@ -24,6 +24,13 @@ export const WorkerStartParams = lazyZodSchema(() =>
       on: OptionalString,
       /** What placement by selector needs: light work may run on the coordinator, heavy never does. */
       weight: z.enum(['light', 'heavy']).optional(),
+      /** What the work is expected to use (arch §8.9); defaults by weight. */
+      profile: z.enum(['light', 'agent', 'heavy', 'typecheck']).optional(),
+      /** Exact needs overriding the profile's, in MiB. */
+      ramMib: z.number().int().min(64).max(1_048_576).optional(),
+      diskMib: z.number().int().min(0).max(16_777_216).optional(),
+      /** A spread plan's host for this start: taken when it still fits, else the next best. */
+      prefer: OptionalString,
       /** How long a start on a full pool waits for room (ms, up to 10 min); refused at once without. */
       queueMs: z.number().int().min(0).max(600_000).optional(),
       run: OptionalString,

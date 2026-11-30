@@ -290,6 +290,8 @@ export class RpcDispatcher {
           )
         }
       )
+      // A placed start links its recorded needs to the Dispatch and returns with its reasons.
+      .then((answer) => (remote.settled ? remote.settled(answer) : answer))
       .finally(() => remote.release?.())
     if (request.method.startsWith('orchestration.')) {
       queueMicrotask(() => {

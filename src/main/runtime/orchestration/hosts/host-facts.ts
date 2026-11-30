@@ -1,4 +1,5 @@
 import type { HostFacts } from '../../../../shared/orchestration/hosts/host-registry-contract'
+import type { HostResources } from '../../../../shared/orchestration/hosts/host-resources-contract'
 
 export type HostFactsRuntime = {
   callOrchestrationWorkerServer(
@@ -20,6 +21,31 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function stringOrNull(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null
+}
+
+function finiteOrNull(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null
+}
+
+/** The host's reported capacity, or null when it sent none or a malformed one (never trusted). */
+export function parseHostResources(value: unknown): HostResources | null {
+  if (!isRecord(value)) {
+    return null
+  }
+  const ramTotalMib = finiteOrNull(value.ramTotalMib)
+  const ramAvailableMib = finiteOrNull(value.ramAvailableMib)
+  const cpuCount = finiteOrNull(value.cpuCount)
+  if (ramTotalMib === null || ramAvailableMib === null || cpuCount === null || ramTotalMib === 0) {
+    return null
+  }
+  return {
+    ramTotalMib,
+    ramAvailableMib: Math.min(ramAvailableMib, ramTotalMib),
+    cpuCount,
+    load1: finiteOrNull(value.load1),
+    diskFreeMib: finiteOrNull(value.diskFreeMib),
+    pnpmStore: value.pnpmStore === true
+  }
 }
 
 async function readAgents(runtime: HostFactsRuntime, environmentId: string) {
@@ -57,10 +83,18 @@ export async function probeHostFacts(
     machineName: stringOrNull(record.machineName),
     installationId: stringOrNull(descriptor.installationId),
     agents: await readAgents(runtime, environmentId),
+    resources: parseHostResources(record.hostResources),
     observedAt: now().toISOString()
   }
 }
 
-export function hostFactsAreFresh(facts: HostFacts | null, nowMs: number): boolean {
-  return !!facts && nowMs - Date.parse(facts.observedAt) < HOST_FACTS_MAX_AGE_MS
+/** Facts a resource check reads are this recent at most (free RAM moves fast). */
+export const HOST_RESOURCES_MAX_AGE_MS = 30_000
+
+export function hostFactsAreFresh(
+  facts: HostFacts | null,
+  nowMs: number,
+  maxAgeMs: number = HOST_FACTS_MAX_AGE_MS
+): boolean {
+  return !!facts && nowMs - Date.parse(facts.observedAt) < maxAgeMs
 }

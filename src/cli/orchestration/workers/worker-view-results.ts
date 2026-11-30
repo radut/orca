@@ -1,3 +1,4 @@
+import type { PlacementExplanation } from '../../../shared/orchestration/hosts/host-placement-explain'
 // What workerShow and workerList answer, as the CLI reads it; import-free so tsconfig.node.json can list it.
 
 export type WorkerProjection = {
@@ -18,6 +19,8 @@ export type WorkerProjection = {
 }
 
 export type WorkerShowResult = {
+  /** Why a selector placed it on its host, and why not each other one; null when none did. */
+  placement?: PlacementExplanation | null
   dispatch: {
     id: string
     taskId: string

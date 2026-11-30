@@ -31,6 +31,7 @@ import { withResolvedNextCommands } from '../recovery/orchestration-mutation-rec
 import { readTextOrFileFlag } from '../../arguments/command-body-input'
 import { refuseAgentServerRoute } from '../identity/agent-server-route'
 import { readWorkerStartWakeNote } from './worker-start-wake-note'
+import { formatPlacementExplanation } from '../../../shared/orchestration/hosts/host-placement-explain'
 
 export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler> = {
   'orchestration worker-start': async (ctx) => {
@@ -73,6 +74,9 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
       ...(forQuestion ? { forQuestion } : {}),
       on: getOptionalStringFlag(flags, 'on'),
       weight: getOptionalStringFlag(flags, 'weight'),
+      profile: getOptionalStringFlag(flags, 'profile'),
+      ramMib: getOptionalNonNegativeIntegerFlag(flags, 'ram-mib'),
+      diskMib: getOptionalNonNegativeIntegerFlag(flags, 'disk-mib'),
       queueMs: getOptionalNonNegativeIntegerFlag(flags, 'queue-ms'),
       worktree: getOptionalStringFlag(flags, 'worktree'),
       name: getOptionalStringFlag(flags, 'name'),
@@ -116,7 +120,9 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
     if (result.result.state !== 'ready') {
       process.exitCode = 1
     }
-    if (typeof result.result.placementNote === 'string') {
+    if (result.result.placement && !json) {
+      process.stderr.write(`${formatPlacementExplanation(result.result.placement).join('\n')}\n`)
+    } else if (typeof result.result.placementNote === 'string') {
       process.stderr.write(`${result.result.placementNote}\n`)
     }
     const keepOpenState =

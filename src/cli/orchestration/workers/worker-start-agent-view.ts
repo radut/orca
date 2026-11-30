@@ -1,3 +1,4 @@
+import type { PlacementExplanation } from '../../../shared/orchestration/hosts/host-placement-explain'
 import {
   formatAgentFieldsText,
   renderOrchestrationArgv,
@@ -14,6 +15,8 @@ type LaunchChoice = {
 export type WorkerStartAgentReceipt = WorkerStartReceipt & {
   /** What placement did to find room (woke or made a pool member). */
   placementNote?: string
+  /** Why a selector placed it there, and why not each other matching host. */
+  placement?: PlacementExplanation
   runId?: string
   readyBy?: string
   blockedReason?: string

@@ -1,5 +1,6 @@
 import { defineMethod } from '../../core'
 import { readHostIncarnation } from '../../../hosts/host-incarnation'
+import { readHostResources } from '../../../hosts/host-resources'
 import {
   runtimeRelayPaused,
   runtimeWakeHolds
@@ -27,9 +28,11 @@ export const STATUS_METHODS = [
       }
       // Bound friendly-name waiting below the CLI status timeout; slow lookup falls back to hostname, never host-down.
       // Hardware shares that bound; a slow first probe omits hostMachine until a later read.
-      const [, hostMachine] = await Promise.all([
+      const [, hostMachine, hostResources] = await Promise.all([
         runtime.machineNameReady(),
-        readHostMachineWithin(MACHINE_NAME_PUBLISH_WAIT_MS)
+        readHostMachineWithin(MACHINE_NAME_PUBLISH_WAIT_MS),
+        // What placement may give new work here (arch §8.9); a failed read leaves it out.
+        readHostResources(runtime.readWorktreeRoot()).catch(() => null)
       ])
       const snapshot = await getRemoteServerUpdaterSnapshot(runtime.getRuntimeId())
       const hostDescriptor = getPublishedHostDescriptor(runtime.getRuntimeId())
@@ -37,6 +40,7 @@ export const STATUS_METHODS = [
         ...runtime.getStatus(),
         ...(hostDescriptor ? { hostDescriptor } : {}),
         ...(hostMachine ? { hostMachine } : {}),
+        ...(hostResources ? { hostResources } : {}),
         ...(pairedDeviceId ? { pairedDeviceId } : {}),
         ...wakeHoldsField(runtime, authenticatedCallerFingerprint),
         ...(runtimeRelayPaused(runtime) ? { relayPaused: true } : {}),

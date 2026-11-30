@@ -1,0 +1,79 @@
+import { access, statfs } from 'node:fs/promises'
+import { availableParallelism, freemem, homedir, loadavg, totalmem } from 'node:os'
+import { join } from 'node:path'
+import type { HostResources } from '../../../shared/orchestration/hosts/host-resources-contract'
+
+const MIB = 1024 * 1024
+
+/** The memory this process may use: a cgroup limit (a pod, a container) when below the machine's. */
+function ramTotalBytes(): number {
+  const machine = totalmem()
+  const limit = typeof process.constrainedMemory === 'function' ? process.constrainedMemory() : 0
+  return limit > 0 && limit < machine ? limit : machine
+}
+
+function ramAvailableBytes(total: number): number {
+  // availableMemory is cgroup-aware (Node >= 22); freemem is the machine's MemAvailable.
+  const available =
+    typeof process.availableMemory === 'function' ? process.availableMemory() : freemem()
+  return Math.min(available, total)
+}
+
+async function diskFreeMib(path: string): Promise<number | null> {
+  try {
+    const stats = await statfs(path)
+    return Math.floor((stats.bavail * stats.bsize) / MIB)
+  } catch {
+    return null
+  }
+}
+
+/** pnpm's default content-store locations per platform, and the ones its env vars point to. */
+function pnpmStoreCandidates(): string[] {
+  const home = homedir()
+  const env = process.env
+  const candidates = [
+    env.PNPM_HOME ? join(env.PNPM_HOME, 'store') : null,
+    env.XDG_DATA_HOME ? join(env.XDG_DATA_HOME, 'pnpm', 'store') : null,
+    process.platform === 'darwin' ? join(home, 'Library', 'pnpm', 'store') : null,
+    process.platform === 'win32' && env.LOCALAPPDATA
+      ? join(env.LOCALAPPDATA, 'pnpm', 'store')
+      : null,
+    join(home, '.local', 'share', 'pnpm', 'store'),
+    join(home, '.pnpm-store')
+  ]
+  return candidates.filter((c): c is string => c !== null)
+}
+
+async function hasPnpmStore(): Promise<boolean> {
+  const found = await Promise.all(
+    pnpmStoreCandidates().map((path) =>
+      access(path).then(
+        () => true,
+        () => false
+      )
+    )
+  )
+  return found.includes(true)
+}
+
+/**
+ * What this host can give new work now (arch §8.9 inputs), read on each full status.get.
+ * worktreeRoot: where this host puts worktrees; its home when unset.
+ */
+export async function readHostResources(worktreeRoot: string | undefined): Promise<HostResources> {
+  const total = ramTotalBytes()
+  const [disk, pnpmStore] = await Promise.all([
+    diskFreeMib(worktreeRoot || homedir()),
+    hasPnpmStore()
+  ])
+  return {
+    ramTotalMib: Math.floor(total / MIB),
+    ramAvailableMib: Math.floor(ramAvailableBytes(total) / MIB),
+    cpuCount: availableParallelism(),
+    // Windows reports [0, 0, 0]: no load average there.
+    load1: process.platform === 'win32' ? null : Math.round(loadavg()[0] * 100) / 100,
+    diskFreeMib: disk,
+    pnpmStore
+  }
+}

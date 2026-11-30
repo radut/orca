@@ -13,11 +13,14 @@ import { readHostLeaseStates } from './host-lease-states'
 import { hostFactsAreFresh, probeHostFacts, type HostFactsRuntime } from './host-facts'
 import { readHostLogins } from './host-logins'
 import { rememberPairing } from './relay/relay-git-mapping'
+import { readHostResources } from '../../hosts/host-resources'
 
 export type HostRegistryRuntime = HostFactsRuntime & {
   getOrchestrationDb(): OrchestrationDb
   listOrchestrationWorkerServers(): Promise<readonly { environmentId: string; name: string }[]>
   resolveOrchestrationWorkerServer(selector: string): Promise<OrchestrationWorkerServer>
+  /** Where this coordinator puts worktrees, for its own free-disk figure. */
+  readWorktreeRoot?(): string | undefined
 }
 
 /** never: the stored facts only; stale: ask hosts whose facts are old; always: ask every host. */
@@ -29,15 +32,18 @@ export type HostListOptions = {
   logins?: boolean
   /** Ask only this host; the others keep their stored facts. */
   only?: string
+  /** Facts older than this are asked again (stale refresh); the registry's default otherwise. */
+  maxAgeMs?: number
 }
 
-function coordinatorFacts(): HostFacts {
+async function coordinatorFacts(runtime: HostRegistryRuntime): Promise<HostFacts> {
   return {
     os: process.platform,
     appVersion: null,
     machineName: null,
     installationId: null,
     agents: null,
+    resources: await readHostResources(runtime.readWorktreeRoot?.()).catch(() => null),
     observedAt: new Date().toISOString()
   }
 }
@@ -122,7 +128,8 @@ export async function listRegisteredHosts(
       }
       const stale = !hostFactsAreFresh(
         getStoredHost(db, server.environmentId)?.facts ?? null,
-        nowMs
+        nowMs,
+        options.maxAgeMs
       )
       const refresh = options.refresh === 'always' || (options.refresh === 'stale' && stale)
       if (refresh || options.logins) {
@@ -130,6 +137,7 @@ export async function listRegisteredHosts(
       }
     })
   )
+  const ownFacts = await coordinatorFacts(runtime)
   const loads = countHostLoads(db, [COORDINATOR_HOST_ID, ...servers.map((s) => s.environmentId)])
   const entries = [
     { environmentId: COORDINATOR_HOST_ID, name: COORDINATOR_HOST_ID, peerFingerprint: null },
@@ -146,7 +154,7 @@ export async function listRegisteredHosts(
       maxWorkers: settings.maxWorkers,
       environmentId,
       name,
-      facts: environmentId === COORDINATOR_HOST_ID ? coordinatorFacts() : (stored?.facts ?? null),
+      facts: environmentId === COORDINATOR_HOST_ID ? ownFacts : (stored?.facts ?? null),
       leaseState: leases.get(environmentId) ?? null,
       load: loads.get(environmentId) ?? 0,
       identityChangedAt: stored?.identityChangedAt ?? null,
