@@ -11,7 +11,10 @@ export class FederationLeaseProviders {
     return () => this.away.delete(provider)
   }
 
-  /** Once any scope is registered, evidence is asked only for hosts in one of them. */
+  /** namePattern: hosts whose paired name matches may be judged by evidence before any registry scopes them. */
+  constructor(private readonly namePattern: RegExp | null = null) {}
+
+  /** Evidence is asked only for hosts in a registered scope or matching the name pattern, never by default. */
   registerEvidenceScope(provider: () => ReadonlySet<string>): () => void {
     this.evidenceScopes.add(provider)
     return () => this.evidenceScopes.delete(provider)
@@ -27,8 +30,8 @@ export class FederationLeaseProviders {
     return null
   }
 
-  evidenceAllowed(environmentId: string): boolean {
-    if (this.evidenceScopes.size === 0) {
+  evidenceAllowed(environmentId: string, environmentName: string | null): boolean {
+    if (environmentName !== null && this.namePattern?.test(environmentName)) {
       return true
     }
     return [...this.evidenceScopes].some((scope) => readSafely(() => scope().has(environmentId)))
@@ -41,5 +44,19 @@ function readSafely<T>(read: () => T): T | undefined {
   } catch (error) {
     console.warn('[orchestration] Federation lease provider failed:', error)
     return undefined
+  }
+}
+
+/** ORCA_FEDERATION_EVIDENCE_NAMES: a pattern of paired server names the evidence command may judge. */
+export function evidenceNamePattern(env: NodeJS.ProcessEnv = process.env): RegExp | null {
+  const source = env.ORCA_FEDERATION_EVIDENCE_NAMES?.trim()
+  if (!source) {
+    return null
+  }
+  try {
+    return new RegExp(source)
+  } catch {
+    console.warn('[orchestration] ORCA_FEDERATION_EVIDENCE_NAMES is not a valid pattern; ignored.')
+    return null
   }
 }

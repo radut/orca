@@ -1,6 +1,7 @@
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
 import { commandEvidenceProvider } from './federation-lease-evidence'
+import { evidenceNamePattern } from './federation-lease-providers'
 import { FederationLeaseMonitor } from './federation-lease-monitor'
 import { federationLeaseConfig } from './federation-lease-probe'
 
@@ -21,6 +22,7 @@ export function runtimeFederationLeases(
       db: () => runtime.getOrchestrationDb(),
       transport: () => transport() ?? null,
       evidence: commandEvidenceProvider(),
+      evidenceNames: evidenceNamePattern(),
       config: federationLeaseConfig()
     })
     monitors.set(runtime, monitor)

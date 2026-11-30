@@ -39,6 +39,8 @@ export type FederationLeaseDeps = {
   transport: () => OrchestrationEnvironmentTransport | null
   evidence: FederationLeaseEvidenceProvider | null
   config: FederationLeaseConfig
+  /** Paired server names the evidence command may judge before a registry scopes them. */
+  evidenceNames?: RegExp | null
   now?: () => number
 }
 
@@ -52,7 +54,7 @@ function needsNoProbe(lease: StoredDispatchLease | null): boolean {
  *  The probe loop runs only while such work exists; ensure() restarts it. */
 export class FederationLeaseMonitor {
   private readonly listeners = new Set<(event: FederationLeaseEvent) => void>()
-  readonly providers = new FederationLeaseProviders()
+  readonly providers: FederationLeaseProviders
   private readonly lastEvidenceAt = new Map<string, number>()
   private readonly watchedSince: number
   private timer: ReturnType<typeof setTimeout> | null = null
@@ -64,6 +66,7 @@ export class FederationLeaseMonitor {
 
   constructor(private readonly deps: FederationLeaseDeps) {
     this.watchedSince = this.now()
+    this.providers = new FederationLeaseProviders(deps.evidenceNames ?? null)
   }
 
   private now(): number {
@@ -272,7 +275,7 @@ export class FederationLeaseMonitor {
           : await probeLeasedServer(transport, timeoutMs, environmentId)
       const suspect =
         readServerLease(db, environmentId)?.state === 'suspect' &&
-        this.providers.evidenceAllowed(environmentId)
+        this.providers.evidenceAllowed(environmentId, name)
       const evidence =
         outcome.kind === 'unreachable' && suspect
           ? await this.readEvidence(environmentId, name)
