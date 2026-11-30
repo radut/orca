@@ -140,7 +140,7 @@ export async function startWorker(
     chatLineage,
     helperCreator,
     followUp
-  })
+  }).catch(attached.fail)
   await stopHelperAfterStart(runtime, receipt, orchestrationMutation)
   attached.record(receipt)
   const note = { itemUid: checked?.itemUid, chatLineage, terminal: params.terminal }

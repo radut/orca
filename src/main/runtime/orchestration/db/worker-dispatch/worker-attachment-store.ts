@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS worker_attachments (
   environment_id      TEXT NOT NULL,
   snapshot_commit     TEXT,
   snapshot_path       TEXT,
+  snapshot_workspace  TEXT,
+  snapshot_source     TEXT,
+  snapshot_ref        TEXT,
   created_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 CREATE INDEX IF NOT EXISTS idx_worker_attachments_parent ON worker_attachments(parent_dispatch_id);
@@ -28,8 +31,9 @@ export function recordWorkerAttachment(db: OrchestrationDb, attachment: Recorded
   db.db
     .prepare(
       `INSERT INTO worker_attachments
-         (dispatch_id, parent_dispatch_id, role, keep, environment_id, snapshot_commit, snapshot_path)
-       VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`
+         (dispatch_id, parent_dispatch_id, role, keep, environment_id, snapshot_commit, snapshot_path,
+          snapshot_workspace, snapshot_source, snapshot_ref)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`
     )
     .run(
       attachment.dispatchId,
@@ -38,7 +42,10 @@ export function recordWorkerAttachment(db: OrchestrationDb, attachment: Recorded
       attachment.keep ? 1 : 0,
       attachment.environmentId,
       attachment.snapshotCommit,
-      attachment.snapshotPath
+      attachment.snapshotPath,
+      attachment.snapshotWorkspaceId,
+      attachment.snapshotSourcePath,
+      attachment.snapshotRef
     )
 }
 
@@ -60,6 +67,9 @@ function fromRow(row: Record<string, unknown>): WorkerAttachment | null {
     environmentId: row.environment_id,
     snapshotCommit: typeof row.snapshot_commit === 'string' ? row.snapshot_commit : null,
     snapshotPath: typeof row.snapshot_path === 'string' ? row.snapshot_path : null,
+    snapshotWorkspaceId: typeof row.snapshot_workspace === 'string' ? row.snapshot_workspace : null,
+    snapshotSourcePath: typeof row.snapshot_source === 'string' ? row.snapshot_source : null,
+    snapshotRef: typeof row.snapshot_ref === 'string' ? row.snapshot_ref : null,
     createdAt: typeof row.created_at === 'string' ? row.created_at : ''
   }
 }

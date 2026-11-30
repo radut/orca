@@ -20,9 +20,13 @@ export type WorkerAttachment = {
   keep: boolean
   /** Where it runs (this coordinator's environment ID for it; `local` here). */
   environmentId: string
-  /** A reviewer's snapshot: the commit it reviews and its own directory. */
+  /** A reviewer's snapshot: the commit it reviews, its own clone, the folder workspace it runs in,
+   *  and the worker's worktree with the ref there that pins the snapshot until the reviewer ends. */
   snapshotCommit: string | null
   snapshotPath: string | null
+  snapshotWorkspaceId: string | null
+  snapshotSourcePath: string | null
+  snapshotRef: string | null
   createdAt: string
 }
 

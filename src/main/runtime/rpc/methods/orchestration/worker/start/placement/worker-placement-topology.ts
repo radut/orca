@@ -1,3 +1,4 @@
+import type { AttachedLaunchRole } from '../../../../../../../../shared/agent-launch/permissions/attached-role-agent-args'
 import type { RuntimeTerminalCreate } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { narrowStructuredLaunchSeedOptions } from '../../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
@@ -76,6 +77,8 @@ export async function createExistingWorktreeWorkerTerminal(args: {
   launchPreferences?: AgentLaunchPreferences
   /** This worker's own account (`--account` or a coordinator's grant); absent keeps the host's. */
   accountEnv?: Record<string, string>
+  /** An attached tester or reviewer: its agent CLI holds to the role. */
+  attachedRole?: AttachedLaunchRole
   taskId: string
   effects: WorkerEffect[]
 }): Promise<RuntimeTerminalCreate> {
@@ -86,6 +89,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
     suppressStartupUpdatePrompt: true,
     ...(args.launchPreferences ? { launchPreferences: args.launchPreferences } : {}),
     ...(args.accountEnv ? { accountEnv: { ...args.accountEnv } } : {}),
+    ...(args.attachedRole ? { attachedRole: args.attachedRole } : {}),
     title: `worker-${args.taskId}`,
     // Worker creation is background work and must not pull the sidebar away.
     surfaceOwner: false

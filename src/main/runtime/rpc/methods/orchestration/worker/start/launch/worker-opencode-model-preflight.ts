@@ -79,9 +79,10 @@ export async function resolveLocalWorkerStartLaunch(args: {
     prepared.agent,
     args.caller
   )
-  // An attached agent's role env (its git guard) rides with the account's; the account wins a clash.
+  // An attached agent's role env rides with the account's: its git guard's own keys (PATH, TMPDIR,
+  // caches) win, and both sides' git config entries are kept.
   const env = args.params.attachEnv
-    ? mergeLaunchEnv(args.params.attachEnv, accountEnv ?? {})
+    ? mergeLaunchEnv(accountEnv ?? {}, args.params.attachEnv)
     : accountEnv
   const launch = env ? { ...prepared.launch, accountEnv: env } : prepared.launch
   return { ...prepared, launch, ...(warning ? { warning } : {}) }

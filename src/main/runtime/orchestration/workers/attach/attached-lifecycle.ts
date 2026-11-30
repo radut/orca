@@ -1,5 +1,5 @@
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import { gitExecFileAsync } from '../../../../git/command-runner/git-exec-file'
+import { removeReviewerSnapshot } from './reviewer-snapshot'
 import {
   getWorkerAttachment,
   listWorkerAttachments
@@ -8,14 +8,6 @@ import { onWorkerSettled } from '../../db/worker-dispatch/worker-settle-observer
 import { WORKER_SETTLED_STATES } from '../../terminal-authority/release/worker-terminal-ownership'
 
 let installed = false
-
-/** A reviewer's snapshot worktree goes when the reviewer ends: nothing else ever used it. */
-async function removeSnapshot(path: string): Promise<void> {
-  await gitExecFileAsync(['worktree', 'remove', '--force', '--', path], { cwd: path }).catch(
-    (error: unknown) =>
-      console.warn('[orchestration] reviewer snapshot removal failed', path, error)
-  )
-}
 
 /**
  * Attached agents' lifecycle on the host that runs them (arch §10): when a worker ends, the agents
@@ -30,8 +22,14 @@ export function installAttachedLifecycle(runtime: OrcaRuntimeService): void {
   onWorkerSettled((dispatchId) => {
     const db = runtime.getOrchestrationDb()
     const own = getWorkerAttachment(db, dispatchId)
-    if (own?.snapshotPath) {
-      void removeSnapshot(own.snapshotPath)
+    if (own?.snapshotPath && own.snapshotSourcePath && own.snapshotRef && own.snapshotCommit) {
+      void removeReviewerSnapshot(runtime, {
+        commit: own.snapshotCommit,
+        path: own.snapshotPath,
+        workspaceId: own.snapshotWorkspaceId ?? '',
+        sourcePath: own.snapshotSourcePath,
+        ref: own.snapshotRef
+      })
     }
     const running = listWorkerAttachments(db, dispatchId).filter((a) => {
       const state = db.getWorkerDispatch(a.dispatchId)?.state

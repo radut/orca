@@ -1,6 +1,3 @@
-import { mkdir } from 'node:fs/promises'
-import { join } from 'node:path'
-import { randomUUID } from 'node:crypto'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { OrchestrationError } from '../../orchestration-error'
@@ -10,8 +7,11 @@ import {
   type RecordedAttachment
 } from '../../db/worker-dispatch/worker-attachment-store'
 import type { AgentLaunchModeReceipt } from '../../../../../shared/agent-launch/contracts/agent-launch-intent'
-import { gitExecFileAsync } from '../../../../git/command-runner/git-exec-file'
-import { captureWorktree } from '../session-archive/session-archive-git'
+import {
+  makeReviewerSnapshot,
+  removeReviewerSnapshot,
+  type ReviewerSnapshot
+} from './reviewer-snapshot'
 import {
   DEFAULT_WORKER_ATTACH_ROLE,
   WORKER_ATTACH_ROLES,
@@ -28,6 +28,8 @@ export type AttachedStart<P> = {
   modeFor: (mode: AgentLaunchModeReceipt) => AgentLaunchModeReceipt
   /** Records the link once the start answered with its Dispatch. */
   record: (receipt: unknown) => void
+  /** A start that failed: removes a reviewer's snapshot made for it, then rethrows. */
+  fail: (error: unknown) => Promise<never>
 }
 
 function refused(message: string): OrchestrationError {
@@ -57,24 +59,6 @@ export function parentWorktreeId(db: OrchestrationDb, parentId: string): string 
 }
 
 /**
- * A reviewer's own tree: the parent's work as it is now (committed, staged, unstaged and untracked,
- * less secrets and very large files), committed in a private index without touching the parent's
- * HEAD, index or files, and checked out detached next to the parent's worktree.
- */
-async function reviewerSnapshot(
-  parentPath: string,
-  scratch: string
-): Promise<{ commit: string; path: string }> {
-  const staging = join(scratch, 'snapshot-staging')
-  await mkdir(staging, { recursive: true })
-  const captured = await captureWorktree(parentPath, staging, null)
-  const commit = captured.snapshot ?? captured.head
-  const path = `${parentPath}.orca-review-${randomUUID().slice(0, 8)}`
-  await gitExecFileAsync(['worktree', 'add', '--detach', '--', path, commit], { cwd: parentPath })
-  return { commit, path }
-}
-
-/**
  * `worker-start --with <dispatch>` on the host that runs that worker (arch §10): a peer or tester
  * works in the parent's own worktree, a reviewer in a snapshot of it; testers and reviewers get the
  * read-only git guard and their own temp, cache and output directories in their launch env.
@@ -84,7 +68,15 @@ export async function prepareAttachedStart<
 >(runtime: OrcaRuntimeService, db: OrchestrationDb, params: P): Promise<AttachedStart<P>> {
   const parentId = params.with
   if (!parentId) {
-    return { params, attachment: null, modeFor: (mode) => mode, record: () => undefined }
+    return {
+      params,
+      attachment: null,
+      modeFor: (mode) => mode,
+      record: () => undefined,
+      fail: async (error) => {
+        throw error
+      }
+    }
   }
   if (params.terminal) {
     throw refused(
@@ -99,11 +91,11 @@ export async function prepareAttachedStart<
   }
   const guard = await attachedLaunchEnv(role)
   let worktree = `id:${worktreeId}`
-  let snapshot: { commit: string; path: string } | null = null
+  let snapshot: ReviewerSnapshot | null = null
   if (role === 'reviewer' && guard) {
     const parent = await runtime.showManagedTerminalWorkspace(worktree)
-    snapshot = await reviewerSnapshot(parent.path, guard.dirs.root)
-    worktree = `path:${snapshot.path}`
+    snapshot = await makeReviewerSnapshot(runtime, parent.path, guard.dirs.root)
+    worktree = `folder:${snapshot.workspaceId}`
   }
   const attachment = {
     parentDispatchId: parentId,
@@ -111,13 +103,22 @@ export async function prepareAttachedStart<
     keep: params.keep === true,
     environmentId: 'local',
     snapshotCommit: snapshot?.commit ?? null,
-    snapshotPath: snapshot?.path ?? null
+    snapshotPath: snapshot?.path ?? null,
+    snapshotWorkspaceId: snapshot?.workspaceId ?? null,
+    snapshotSourcePath: snapshot?.sourcePath ?? null,
+    snapshotRef: snapshot?.ref ?? null
   }
   return {
     params: { ...params, worktree, ...(guard ? { attachEnv: guard.env } : {}) },
     attachment,
     modeFor: (mode) => workerModeForAttachment(mode, role),
-    record: (receipt) => recordStartedAttachment(db, attachment, receipt)
+    record: (receipt) => recordStartedAttachment(db, attachment, receipt),
+    fail: async (error) => {
+      if (snapshot) {
+        await removeReviewerSnapshot(runtime, snapshot)
+      }
+      throw error
+    }
   }
 }
 

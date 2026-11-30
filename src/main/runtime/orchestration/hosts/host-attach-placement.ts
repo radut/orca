@@ -113,7 +113,10 @@ export async function placeAttachedStart(
       keep: values.keep === true,
       environmentId,
       snapshotCommit: null,
-      snapshotPath: null
+      snapshotPath: null,
+      snapshotWorkspaceId: null,
+      snapshotSourcePath: null,
+      snapshotRef: null
     }
   }
 }
