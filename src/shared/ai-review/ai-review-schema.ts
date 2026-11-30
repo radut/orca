@@ -1,0 +1,53 @@
+import * as z from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
+import { AI_REVIEW_SEVERITIES } from './ai-review-types'
+
+const SeveritySchema = z.enum(AI_REVIEW_SEVERITIES)
+
+export const AiReviewNoteTagSchema = lazyZodSchema(() =>
+  z.object({
+    runId: z.string().min(1),
+    reviewerId: z.string().min(1),
+    reviewerLabel: z.string(),
+    severity: SeveritySchema,
+    title: z.string(),
+    also: z
+      .array(
+        z.object({
+          reviewerId: z.string().min(1),
+          reviewerLabel: z.string(),
+          severity: SeveritySchema,
+          title: z.string(),
+          body: z.string()
+        })
+      )
+      .optional()
+  })
+)
+
+export const AiReviewRangeSchema = lazyZodSchema(() =>
+  z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('uncommitted') }),
+    z.object({
+      kind: z.literal('branch'),
+      // Passed as one argv token to git and reviewer CLIs: no whitespace, never an option.
+      baseRef: z
+        .string()
+        .min(1)
+        .max(512)
+        .regex(/^[^\s\0-][^\s\0]*$/)
+    })
+  ])
+)
+
+export const AiReviewCustomReviewerSchema = lazyZodSchema(() =>
+  z.object({
+    id: z
+      .string()
+      .min(1)
+      .max(64)
+      .regex(/^[a-z0-9][a-z0-9-]*$/),
+    label: z.string().min(1).max(64),
+    command: z.string().min(1).max(4_000)
+  })
+)
