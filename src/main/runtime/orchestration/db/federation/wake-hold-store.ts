@@ -90,26 +90,42 @@ export function addWakeHold(
     .run(hold.dispatchId, hold.terminalHandle, hold.wokeAt)
 }
 
-/** Records the home's verdict with its generation; true when it now stands. Superseded never turns go. */
+/** Records the home's verdict for one exact hold; true when it now stands. Superseded never turns go;
+ *  a go turns superseded only for a newer generation (the work moved after it was released). */
 export function recordWakeVerdict(
   db: OrchestrationDb,
-  dispatchId: string,
+  hold: Pick<WakeHold, 'dispatchId' | 'wokeAt'>,
   verdict: WakeHoldVerdict,
   generation: number
 ): boolean {
   const result = db.db
     .prepare(
-      `UPDATE wake_holds SET verdict = ?, last_generation = MAX(COALESCE(last_generation, ?), ?)
-        WHERE dispatch_id = ? AND (verdict IS NULL OR verdict = ?)`
+      `UPDATE wake_holds SET verdict = ?1, last_generation = MAX(COALESCE(last_generation, ?2), ?2)
+        WHERE dispatch_id = ?3 AND woke_at = ?4 AND (verdict IS NULL OR verdict = ?1
+          OR (verdict = 'go' AND ?1 = 'superseded' AND COALESCE(last_generation, -1) < ?2))`
     )
-    .run(verdict, generation, generation, dispatchId, verdict)
+    .run(verdict, generation, hold.dispatchId, hold.wokeAt)
   return result.changes === 1
 }
 
-export function countWakeResumeSend(db: OrchestrationDb, dispatchId: string): void {
+/** Counts one delivered resume of this exact go hold; the hold goes after enough of them. */
+export function countWakeResumeSend(
+  db: OrchestrationDb,
+  hold: Pick<WakeHold, 'dispatchId' | 'wokeAt'>,
+  enough: number
+): void {
   db.db
-    .prepare('UPDATE wake_holds SET resume_sends = resume_sends + 1 WHERE dispatch_id = ?')
-    .run(dispatchId)
+    .prepare(
+      `UPDATE wake_holds SET resume_sends = resume_sends + 1
+        WHERE dispatch_id = ? AND woke_at = ? AND verdict = 'go'`
+    )
+    .run(hold.dispatchId, hold.wokeAt)
+  db.db
+    .prepare(
+      `DELETE FROM wake_holds
+        WHERE dispatch_id = ? AND woke_at = ? AND verdict = 'go' AND resume_sends >= ?`
+    )
+    .run(hold.dispatchId, hold.wokeAt, enough)
 }
 
 export function removeWakeHold(db: OrchestrationDb, dispatchId: string): void {

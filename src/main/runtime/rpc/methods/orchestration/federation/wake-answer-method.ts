@@ -2,7 +2,6 @@ import { WakeAnswerParams } from '../../../../../../shared/rpc-contract/orchestr
 import { runtimeHostWakeFreeze } from '../../../../orchestration/federation/wake/runtime-host-wake-freeze'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
-import { stopWorkerAndHelpers } from '../worker/worker-stop'
 
 export const ORCHESTRATION_WAKE_ANSWER_METHODS = [
   // The home's answer for work this host froze after waking: go releases it, superseded stops it here.
@@ -11,7 +10,7 @@ export const ORCHESTRATION_WAKE_ANSWER_METHODS = [
     access: { kind: 'writes', targets: { dispatch: 'dispatch' } },
     permission: 'workspace',
     params: WakeAnswerParams,
-    handler: async (params, { runtime, orchestrationCaller, orchestrationMutation }) => {
+    handler: async (params, { runtime, orchestrationCaller }) => {
       // Only the home whose Run owns it may release it; the access rule already scopes a peer to its Run.
       if (orchestrationCaller?.kind !== 'peer') {
         throw new OrchestrationError(
@@ -29,16 +28,10 @@ export const ORCHESTRATION_WAKE_ANSWER_METHODS = [
       if (result.status !== 'kept_frozen') {
         return result
       }
-      // Stopped here, not left for a stop that may never come; a later stop from the home is a no-op.
-      const stop = await stopWorkerAndHelpers(runtime, params.dispatch, orchestrationMutation)
-      const confirmed =
-        stop.state === 'stopped' && stop.processAction !== 'unknown' && !stop.helperStopError
-      if (!confirmed) {
-        // Still frozen and still held: the same answer retries the stop.
-        return { status: 'stop_unconfirmed' as const, stop }
-      }
-      await freeze.releaseStopped(params.dispatch)
-      return { status: 'stopped' as const }
+      // Stopped here, not left for a stop that may never come; unconfirmed, the host retries it itself.
+      return (await freeze.settleSuperseded(params.dispatch))
+        ? { status: 'stopped' as const }
+        : { status: 'stop_pending' as const }
     }
   })
 ]

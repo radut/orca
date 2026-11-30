@@ -1,12 +1,13 @@
 import { getProviderForPty } from '../../../../ipc/pty/provider/registry'
-import type { OrchestrationDb } from '../../db/orchestration-db'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
+import {
+  isHelperStopDone,
+  type WorkerStopReceipt
+} from '../../../../../shared/orchestration/workers/orchestration-worker-stop-receipt'
 import { HostWakeFreeze } from './host-wake-freeze'
 import { listWakeHoldsForHome } from '../../db/federation/wake-hold-store'
 
-type WakeFreezeRuntime = {
-  getOrchestrationDb(): OrchestrationDb
-  resolveLeafForHandle(handle: string): { ptyId: string | null } | null
-}
+type WakeFreezeRuntime = OrcaRuntimeService
 
 const freezes = new WeakMap<WakeFreezeRuntime, HostWakeFreeze>()
 
@@ -29,6 +30,17 @@ export function runtimeHostWakeFreeze(runtime: WakeFreezeRuntime): HostWakeFreez
         }
         await getProviderForPty(ptyId).sendSignal(ptyId, signal)
         return true
+      },
+      stopSuperseded: async (dispatchId) => {
+        const { stopWorkerAndHelpers } =
+          await import('../../../rpc/methods/orchestration/worker/worker-stop')
+        // SAFETY of the widening: only the full runtime ever starts a freeze (orca-runtime's liveness hook).
+        const stop = await stopWorkerAndHelpers(
+          runtime as OrcaRuntimeService,
+          dispatchId,
+          undefined
+        )
+        return isConfirmedStop(stop)
       }
     })
     freeze.start()
@@ -51,4 +63,14 @@ export function runtimeWakeHolds(
     dispatchId: hold.dispatchId,
     wokeAt: hold.wokeAt
   }))
+}
+
+/** Stopped, its process exit proven, and every helper stopped, finished or kept open by the user. */
+function isConfirmedStop(stop: WorkerStopReceipt): boolean {
+  return (
+    stop.state === 'stopped' &&
+    stop.processAction !== 'unknown' &&
+    !stop.helperStopError &&
+    (stop.helpers ?? []).every(isHelperStopDone)
+  )
 }
