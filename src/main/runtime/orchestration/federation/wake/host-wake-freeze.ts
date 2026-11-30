@@ -1,6 +1,7 @@
 import { performance } from 'node:perf_hooks'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { isRelayPausedPty } from '../../db/federation/relay-pause-store'
+import { withDispatchSignalLock } from './dispatch-signal-lock'
 import {
   addWakeHold,
   countWakeResumeSend,
@@ -50,8 +51,6 @@ export class HostWakeFreeze {
   private timer: ReturnType<typeof setTimeout> | null = null
   private lastWall = 0
   private lastMono = 0
-  // Answers and resumes for one hold run one at a time, in arrival order.
-  private readonly queues = new Map<string, Promise<unknown>>()
   private readonly lastStopAttempt = new Map<string, number>()
 
   constructor(private readonly deps: HostWakeFreezeDeps) {}
@@ -174,17 +173,7 @@ export class HostWakeFreeze {
   }
 
   private serialized<T>(dispatchId: string, run: () => Promise<T>): Promise<T> {
-    const previous = this.queues.get(dispatchId) ?? Promise.resolve()
-    const next = previous.catch(() => undefined).then(run)
-    this.queues.set(dispatchId, next)
-    void next
-      .finally(() => {
-        if (this.queues.get(dispatchId) === next) {
-          this.queues.delete(dispatchId)
-        }
-      })
-      .catch(() => undefined)
-    return next
+    return withDispatchSignalLock(dispatchId, run)
   }
 
   /** Freezes every running remote-owned agent here; returns the dispatches now held. */

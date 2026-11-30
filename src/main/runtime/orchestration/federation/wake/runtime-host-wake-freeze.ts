@@ -85,9 +85,6 @@ export function runtimeHostRelayPause(
   runtime: WakeFreezeRuntime,
   healthUrl = process.env.ORCA_GATEWAY_HEALTH_URL?.trim()
 ): HostRelayPause | null {
-  if (!healthUrl) {
-    return null
-  }
   let pause = relayPauses.get(runtime)
   if (!pause) {
     pause = new HostRelayPause({
@@ -99,6 +96,9 @@ export function runtimeHostRelayPause(
         }
       },
       relayAnswers: async () => {
+        if (!healthUrl) {
+          return true
+        }
         const response = await fetch(healthUrl, { signal: AbortSignal.timeout(3_000) })
         return response.ok
       },
@@ -107,10 +107,15 @@ export function runtimeHostRelayPause(
         await getProviderForPty(ptyId).sendSignal(ptyId, signal)
       }
     })
-    pause.start()
     relayPauses.set(runtime, pause)
+    if (healthUrl) {
+      pause.start()
+    } else {
+      // No relay configured (any more): pauses from an earlier configuration end now, wake holds kept.
+      void pause.resumeAll()
+    }
   }
-  return pause
+  return healthUrl ? pause : null
 }
 
 /** Whether this host paused its remote-owned work for a lost relay; no ids, so any client may see it. */

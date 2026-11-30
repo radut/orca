@@ -6,10 +6,15 @@ import {
   removeRelayPause
 } from '../../db/federation/relay-pause-store'
 import { listFreezableDispatches } from '../../db/federation/wake-hold-store'
+import { withDispatchSignalLock } from './dispatch-signal-lock'
 
+/** A check every 5 s after the previous one ended, each waiting up to 3 s: three failed checks pause
+ *  work 15 to 25 s after the relay went away. */
 const RELAY_CHECK_MS = 5_000
 /** Consecutive failed checks before work pauses: one slow answer pauses nothing. */
 const RELAY_FAILURES_TO_PAUSE = 3
+/** Consecutive good checks before paused work resumes, so a flapping link does not stop and start it. */
+const RELAY_SUCCESSES_TO_RESUME = 2
 
 export type HostRelayPauseDeps = {
   db: () => OrchestrationDb | null
@@ -26,6 +31,7 @@ export type HostRelayPauseDeps = {
 export class HostRelayPause {
   private timer: ReturnType<typeof setTimeout> | null = null
   private failures = 0
+  private successes = 0
 
   constructor(private readonly deps: HostRelayPauseDeps) {}
 
@@ -61,7 +67,8 @@ export class HostRelayPause {
   async check(): Promise<void> {
     const answers = await this.deps.relayAnswers().catch(() => false)
     this.failures = answers ? 0 : this.failures + 1
-    if (answers) {
+    this.successes = answers ? this.successes + 1 : 0
+    if (answers && this.successes >= RELAY_SUCCESSES_TO_RESUME) {
       await this.resumeAll()
     } else if (this.failures >= RELAY_FAILURES_TO_PAUSE) {
       await this.pauseAll()
@@ -70,6 +77,8 @@ export class HostRelayPause {
 
   private async pauseAll(): Promise<void> {
     const db = this.deps.db()
+    // Windows has no process stop, so its work is not paused; gateway-dependent work there needs its own
+    // policy before it is enabled.
     if (!db || process.platform === 'win32') {
       return
     }
@@ -80,26 +89,31 @@ export class HostRelayPause {
         continue
       }
       // The PTY the pause records is the one stopped, and later the one resumed.
-      const pause = addRelayPause(db, { dispatchId: work.dispatchId, ptyId, pausedAt })
-      await this.deps.signalPty(pause.ptyId, 'SIGSTOP').catch((error: unknown) => {
+      await withDispatchSignalLock(work.dispatchId, async () => {
+        const pause = addRelayPause(db, { dispatchId: work.dispatchId, ptyId, pausedAt })
+        await this.deps.signalPty(pause.ptyId, 'SIGSTOP')
+      }).catch((error: unknown) => {
         console.warn(`[orchestration] Pausing ${work.dispatchId} without the relay failed:`, error)
       })
     }
   }
 
-  private async resumeAll(): Promise<void> {
+  /** Resumes every paused agent, except one a wake hold still keeps frozen for its home. Also run once
+   *  at start on a host with no relay configured, so pauses from an earlier configuration end. */
+  async resumeAll(): Promise<void> {
     const db = this.deps.db()
-    for (const pause of db ? listRelayPauses(db) : []) {
-      try {
-        if (db && !hasOpenWakeHoldOnPty(db, pause.ptyId)) {
+    if (!db) {
+      return
+    }
+    for (const pause of listRelayPauses(db)) {
+      await withDispatchSignalLock(pause.dispatchId, async () => {
+        if (!hasOpenWakeHoldOnPty(db, pause.ptyId)) {
           await this.deps.signalPty(pause.ptyId, 'SIGCONT')
         }
-        if (db) {
-          removeRelayPause(db, pause.dispatchId)
-        }
-      } catch (error) {
+        removeRelayPause(db, pause.dispatchId)
+      }).catch((error: unknown) => {
         console.warn(`[orchestration] Resuming ${pause.dispatchId} after the relay failed:`, error)
-      }
+      })
     }
   }
 }
