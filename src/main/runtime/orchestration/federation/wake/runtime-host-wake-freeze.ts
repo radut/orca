@@ -1,6 +1,7 @@
 import { getProviderForPty } from '../../../../ipc/pty/provider/registry'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { HostWakeFreeze } from './host-wake-freeze'
+import { listWakeHoldsForHome } from '../../db/federation/wake-hold-store'
 
 type WakeFreezeRuntime = {
   getOrchestrationDb(): OrchestrationDb
@@ -36,14 +37,18 @@ export function runtimeHostWakeFreeze(runtime: WakeFreezeRuntime): HostWakeFreez
   return freeze
 }
 
-/** The holds status reports, without making a freeze where none runs. */
+/** The holds status reports to one home: only work in Runs it coordinates here, none to anyone else. */
 export function runtimeWakeHolds(
-  runtime: WakeFreezeRuntime
+  runtime: WakeFreezeRuntime,
+  callerFingerprint: string | undefined
 ): { dispatchId: string; wokeAt: string }[] {
-  return (
-    freezes
-      .get(runtime)
-      ?.holds()
-      .map((hold) => ({ dispatchId: hold.dispatchId, wokeAt: hold.wokeAt })) ?? []
-  )
+  const freeze = freezes.get(runtime)
+  if (!freeze || !callerFingerprint) {
+    return []
+  }
+  freeze.holds()
+  return listWakeHoldsForHome(runtime.getOrchestrationDb(), callerFingerprint).map((hold) => ({
+    dispatchId: hold.dispatchId,
+    wokeAt: hold.wokeAt
+  }))
 }

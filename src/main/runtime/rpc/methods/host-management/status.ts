@@ -12,7 +12,7 @@ export const STATUS_METHODS = [
     name: 'status.get',
     permission: 'workspace',
     params: StatusGetParams,
-    handler: async (params, { runtime, pairedDeviceId }) => {
+    handler: async (params, { runtime, pairedDeviceId, authenticatedCallerFingerprint }) => {
       // Why: a liveness probe needs only an answer; the full status is ~12 KB on every idle probe.
       if (params.probe === true) {
         const hostIncarnation = readHostIncarnation()
@@ -35,7 +35,7 @@ export const STATUS_METHODS = [
         ...(hostDescriptor ? { hostDescriptor } : {}),
         ...(hostMachine ? { hostMachine } : {}),
         ...(pairedDeviceId ? { pairedDeviceId } : {}),
-        ...wakeHoldsField(runtime),
+        ...wakeHoldsField(runtime, authenticatedCallerFingerprint),
         appVersion: snapshot.appVersion,
         remoteUpdateSupport: snapshot.support
       }
@@ -44,7 +44,10 @@ export const STATUS_METHODS = [
 ]
 
 /** Work this host froze after a sleep, for its homes to answer; absent when none is held. */
-function wakeHoldsField(runtime: Parameters<typeof runtimeWakeHolds>[0]) {
-  const wakeHolds = runtimeWakeHolds(runtime)
+function wakeHoldsField(
+  runtime: Parameters<typeof runtimeWakeHolds>[0],
+  caller: string | undefined
+) {
+  const wakeHolds = runtimeWakeHolds(runtime, caller)
   return wakeHolds.length > 0 ? { wakeHolds } : {}
 }

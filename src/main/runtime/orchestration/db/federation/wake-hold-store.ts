@@ -97,3 +97,18 @@ export function pruneSettledWakeHolds(db: OrchestrationDb): void {
        SELECT id FROM dispatch_contexts WHERE status IN ('pending', 'dispatched'))`
   )
 }
+
+/** Holds of work in Runs the given home coordinates here: one home never sees another's. */
+export function listWakeHoldsForHome(db: OrchestrationDb, homeFingerprint: string): WakeHold[] {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: wh.* over this table returns its row shape.
+  const rows = db.db
+    .prepare(
+      `SELECT wh.* FROM wake_holds wh
+         INNER JOIN dispatch_contexts dc ON dc.id = wh.dispatch_id
+         INNER JOIN peer_runs pr ON pr.run_id = dc.run_id
+        WHERE pr.peer_fingerprint = ?
+        ORDER BY wh.rowid`
+    )
+    .all(homeFingerprint) as WakeHoldRow[]
+  return rows.map(toHold)
+}
