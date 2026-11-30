@@ -12,6 +12,8 @@ export const ORCHESTRATION_FLEET_HANDLER_GROUP: HandlerGroup = {
     'orchestration lease-resolve',
     'orchestration host-list',
     'orchestration host-set',
+    'orchestration host-repo-link',
+    'orchestration host-repo-links',
     'orchestration job-start',
     'orchestration job-show',
     'orchestration job-list',

@@ -22,6 +22,8 @@ import { HOST_PLACEMENT_SCHEMA_SQL } from '../hosts/host-placement-store'
 import { HOST_JOB_SCHEMA_SQL } from '../hosts/host-job-store'
 import { HOST_POOL_SCHEMA_SQL } from '../hosts/host-pool-store'
 import { HOST_RELAY_CERT_SCHEMA_SQL } from '../hosts/host-relay-cert-store'
+import { HOST_REPO_SCHEMA_SQL } from '../hosts/host-repo-store'
+
 export function createTables(this: OrchestrationDb): void {
   this.db.exec(
     `${createCoreTablesSql()}\n${createGraphTablesSql()}\n${REMOVED_WORK_SCHEMA_SQL}\n${BOT_REQUEST_SCHEMA_SQL}\n${BOT_REQUEST_OUTCOME_SCHEMA_SQL}\n${BOT_CONVERSATION_ACTS_FOR_SCHEMA_SQL}\n${BOT_RUN_RESEND_SCHEMA_SQL}\n${MAIL_WAKE_ATTEMPT_SCHEMA_SQL}\n${REMOTE_OWNED_SCHEMA_SQL}\n${PEER_RUN_SCHEMA_SQL}\n${WORKER_PRESENCE_SCHEMA_SQL}\n${PAIRED_SERVER_ASKS_SCHEMA_SQL}\n${WORKER_BOUND_TERMINAL_SCHEMA_SQL}\n${FEDERATION_LEASE_SCHEMA_SQL}\n${WAKE_HOLD_SCHEMA_SQL}\n${RELAY_PAUSE_SCHEMA_SQL}\n${SESSION_ARCHIVE_SCHEMA_SQL}\n${HOST_REGISTRY_SCHEMA_SQL}\n${HOST_PLACEMENT_SCHEMA_SQL}\n${HOST_JOB_SCHEMA_SQL}\n${HOST_POOL_SCHEMA_SQL}\n${HOST_RELAY_CERT_SCHEMA_SQL}`

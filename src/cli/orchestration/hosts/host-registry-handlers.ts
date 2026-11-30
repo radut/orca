@@ -73,5 +73,28 @@ export const ORCHESTRATION_HOST_HANDLERS: Record<string, CommandHandler> = {
       maxWorkers: getOptionalNullableNumberFlag(flags, 'max-workers')
     })
     printResult(result, json, () => 'Host settings saved.')
+  },
+  'orchestration host-repo-link': async ({ flags, client, json }) => {
+    const result = await client.call<{ links: HostRepoLinkRow[] }>('orchestration.hostRepoLink', {
+      host: getRequiredStringFlag(flags, 'host'),
+      hostRepo: getRequiredStringFlag(flags, 'host-repo'),
+      repo: getOptionalStringFlag(flags, 'repo'),
+      remove: flags.has('remove') || undefined
+    })
+    printResult(result, json, formatLinks)
+  },
+  'orchestration host-repo-links': async ({ flags, client, json }) => {
+    const result = await client.call<{ links: HostRepoLinkRow[] }>('orchestration.hostRepoLinks', {
+      host: getOptionalStringFlag(flags, 'host')
+    })
+    printResult(result, json, formatLinks)
   }
+}
+
+type HostRepoLinkRow = { environmentId: string; hostRepo: string; checkoutPath: string }
+
+function formatLinks(result: { links: HostRepoLinkRow[] }): string {
+  return result.links.length
+    ? result.links.map((l) => `${l.environmentId} ${l.hostRepo} -> ${l.checkoutPath}`).join('\n')
+    : 'No repo links.'
 }

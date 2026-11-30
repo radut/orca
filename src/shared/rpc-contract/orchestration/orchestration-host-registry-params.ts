@@ -27,3 +27,19 @@ export const HostSetParams = lazyZodSchema(() =>
     })
     .strict()
 )
+
+/** Links a host's repository to one of this coordinator's checkouts (or removes the link). */
+export const HostRepoLinkParams = lazyZodSchema(() =>
+  z
+    .object({
+      host: z.string().min(1).max(256),
+      hostRepo: z.string().min(1).max(4096),
+      repo: z.string().min(1).max(4096).optional(),
+      remove: z.boolean().optional()
+    })
+    .strict()
+)
+
+export const HostRepoLinkListParams = lazyZodSchema(() =>
+  z.object({ host: z.string().min(1).max(256).optional() }).strict()
+)

@@ -1,5 +1,7 @@
 import {
   HostListParams,
+  HostRepoLinkListParams,
+  HostRepoLinkParams,
   HostSetParams
 } from '../../../../../shared/rpc-contract/orchestration/orchestration-host-registry-params'
 import type { HostListResult } from '../../../../../shared/orchestration/hosts/host-registry-contract'
@@ -28,6 +30,26 @@ export const ORCHESTRATION_HOST_REGISTRY_METHODS = [
       const { updateHostSettings } =
         await import('../../../orchestration/hosts/host-settings-update')
       return updateHostSettings(ctx.runtime, params, ctx)
+    }
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.hostRepoLink',
+    access: { kind: 'localOnly', targets: {} },
+    permission: 'workspace',
+    params: HostRepoLinkParams,
+    handler: async (params, ctx) => {
+      const { setHostRepoLink } = await import('../../../orchestration/hosts/host-repo-links')
+      return setHostRepoLink(ctx.runtime, params, ctx)
+    }
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.hostRepoLinks',
+    access: { kind: 'reads', targets: {}, collection: true },
+    permission: 'workspace',
+    params: HostRepoLinkListParams,
+    handler: async (params, { runtime }) => {
+      const { listRepoLinks } = await import('../../../orchestration/hosts/host-repo-links')
+      return listRepoLinks(runtime, params)
     }
   })
 ]
