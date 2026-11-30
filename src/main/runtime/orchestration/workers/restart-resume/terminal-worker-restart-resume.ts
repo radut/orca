@@ -13,6 +13,16 @@ import {
   WORKER_RESTART_RESUMED_STAGE
 } from '../../db/worker-dispatch/worker-restart-resume'
 import { RestartResumeHolds, type HeldWorker } from './restart-resume-holds'
+import { readWorkerPresence } from '../../db/worker-presence/worker-presence-store'
+import type { WorkerAccountGrantRefValue } from '../../../../../shared/orchestration/worker-accounts/worker-account-grant'
+
+export type WorkerAccountSwitchOutcome =
+  | 'switched'
+  | 'not_at_rest'
+  | 'busy'
+  | 'refused'
+  | 'stop_failed'
+  | 'failed'
 
 export {
   RESTART_RESUME_REOPEN_WAIT_MS,
@@ -193,28 +203,38 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
   }
 
   /** Resume work on restart is off: the resume waits on a person, durably, and nothing happens meanwhile. */
-  /** Its coordinator moved this worker to another account: the conversation reopens on it and the
-   *  turn the limit cut goes on once. The old terminal closes once the new one owns the Dispatch. */
+  /**
+   * Its coordinator moves this resting worker to another account: the old agent ends first (one
+   * conversation never has two writers), then the conversation reopens on the new login and the
+   * turn the limit cut goes on once. Anything but a worker resting at that stop is left alone.
+   */
   async resumeOnSwitchedAccount(
     dispatchId: string,
-    oldHandle: string | null,
+    change: { oldHandle: string | null; switchTo: WorkerAccountGrantRefValue; mutationId: string },
     fail: () => void
-  ): Promise<boolean> {
-    if (this.held.has(dispatchId)) {
-      return false
-    }
+  ): Promise<WorkerAccountSwitchOutcome> {
     const db = this.deps.getDb()
+    if (!db || this.held.has(dispatchId)) {
+      return 'busy'
+    }
+    if (readWorkerPresence(db, dispatchId)?.presence !== 'resting') {
+      return 'not_at_rest'
+    }
     const claim = claimLostWorkerRestart(db, dispatchId, WORKER_ACCOUNT_SWITCHED_STAGE)
     if (!claim) {
-      return false
+      return 'refused'
+    }
+    if (change.oldHandle && !(await this.deps.stopAgent?.(change.oldHandle))) {
+      return 'stop_failed'
     }
     // Working, so the resumed agent is asked once to redo the turn the limit cut.
-    this.held.set(dispatchId, { claim: { ...claim, presence: 'working' }, fail })
-    const resumed = await this.reopen(dispatchId)
-    if (resumed && oldHandle) {
-      await this.deps.closeTerminal(oldHandle).catch(() => undefined)
-    }
-    return resumed
+    this.held.set(dispatchId, {
+      claim: { ...claim, presence: 'working' },
+      fail,
+      switchTo: change.switchTo,
+      mutationId: change.mutationId
+    })
+    return (await this.reopen(dispatchId)) ? 'switched' : 'failed'
   }
 
   private offer(dispatchId: string): boolean {

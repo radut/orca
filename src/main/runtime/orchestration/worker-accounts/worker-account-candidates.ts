@@ -62,6 +62,25 @@ function readingsByAccount(
   return readings
 }
 
+/** Limits workers reported, kept until their reset: a reading can lag a limit a worker just hit. */
+const reportedExhaustion = new Map<string, number | null>()
+
+export function noteAccountExhausted(accountId: string, until: number | null): void {
+  reportedExhaustion.set(accountId, until)
+}
+
+function reportedUntil(accountId: string, now: number): number | null | undefined {
+  if (!reportedExhaustion.has(accountId)) {
+    return undefined
+  }
+  const until = reportedExhaustion.get(accountId)!
+  if (until !== null && until <= now) {
+    reportedExhaustion.delete(accountId)
+    return undefined
+  }
+  return until
+}
+
 export function workerAccountCandidates(
   snapshot: AccountsSnapshot,
   agent: WorkerAccountAgent,
@@ -76,6 +95,16 @@ export function workerAccountCandidates(
   const readings = readingsByAccount(snapshot.rateLimits, agent, now)
   return accountIds.map((accountId) => {
     const reading = readings.get(accountId)
+    const reported = reportedUntil(accountId, now)
+    if (reported !== undefined) {
+      return {
+        accountId,
+        selected: accountId === selectedId,
+        heldElsewhere: isHeldElsewhere(accountId),
+        usedPercent: 100,
+        exhaustedUntil: reported
+      }
+    }
     return {
       accountId,
       selected: accountId === selectedId,

@@ -301,8 +301,9 @@ export class PeerMailRelay {
       })
       if (imported) {
         // A worker on an account this Orca gave it that hit its limit moves to one with usage.
-        void switchAccountAfterUsageLimit(this.runtime, db, item).catch((error: unknown) => {
-          console.warn('[orchestration] moving a worker to another account failed', error)
+        void switchAccountAfterUsageLimit(this.runtime, db, item).catch(() => {
+          // Its RPC carries a login, so nothing of it is logged.
+          console.warn('[orchestration] moving a worker to another account failed')
         })
       }
       return imported

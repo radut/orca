@@ -76,5 +76,10 @@ export const AccountGrantRevokeParams = lazyZodSchema(() =>
 
 /** The coordinator moves one of its workers here to another account after a usage limit. */
 export const WorkerAccountSwitchParams = lazyZodSchema(() =>
-  z.object({ dispatchId: z.string().min(1).max(256), grant: AccountGrantPutParams })
+  z.object({
+    dispatchId: z.string().min(1).max(256),
+    /** The grant the coordinator believes the worker runs on; a worker on any other is left alone. */
+    expectedGrantId: GrantId,
+    grant: AccountGrantPutParams
+  })
 )

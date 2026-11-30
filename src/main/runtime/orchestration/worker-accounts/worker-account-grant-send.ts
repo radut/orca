@@ -10,6 +10,7 @@ import type { OrcaRuntimeService } from '../../orca-runtime'
 import { OrchestrationError } from '../orchestration-error'
 import { workerAccountCandidates } from './worker-account-candidates'
 import { pickWorkerAccount } from './worker-account-pick'
+import { recordWorkerAccountHandout } from './worker-account-handouts'
 import { ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
 import type { RemoteRunLinkRow } from '../db/remote-owned/remote-run-links'
@@ -122,9 +123,17 @@ export async function grantRemoteOwnedWorkerAccount(
         whileLink: ['open']
       })
   })
+  if (accountGrant) {
+    recordWorkerAccountHandout(runtime.getOrchestrationDb(), {
+      grant_id: accountGrant.grantId,
+      conversation_id: link.conversation_id,
+      account_id: accountGrant.accountId,
+      dispatch_id: null
+    })
+  }
   return accountGrant ? { account: undefined, accountGrant } : { account: undefined }
 }
 
-function grantIdFor(requestKey: string): string {
+export function grantIdFor(requestKey: string): string {
   return `grant-${createHash('sha256').update(`grant\n${requestKey}`).digest('hex').slice(0, 32)}`
 }

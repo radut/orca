@@ -23,6 +23,7 @@ type RestartResumeRuntime = Pick<
   | 'waitForTerminal'
   | 'waitForFreshWorkerComposer'
   | 'sendTerminalAgentPrompt'
+  | 'sendTerminal'
   | 'getExistingOrchestrationDb'
   | 'subscribeAgentProviderSessionChangesFn'
   | 'closeTerminal'
@@ -60,6 +61,28 @@ export async function sendRestartContinuePrompt(
   return sent.prompt?.observation !== 'supported' || sent.prompt.stages.includes('turn_started')
 }
 
+const AGENT_STOP_WAIT_MS = 15_000
+
+/** Ends the agent in a worker's terminal (two interrupts end an idle agent CLI) and waits until its
+ *  pane reports no live conversation, so a resume never shares one with it. */
+async function stopWorkerAgent(runtime: RestartResumeRuntime, handle: string): Promise<boolean> {
+  const paneKey = runtime.getTerminalPaneKey(handle)
+  if (!paneKey) {
+    return true
+  }
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await runtime.sendTerminal(handle, { interrupt: true }, { inputKind: 'orchestration' })
+  }
+  const deadline = Date.now() + AGENT_STOP_WAIT_MS
+  while (paneLiveSessions(runtime, paneKey).length > 0) {
+    if (Date.now() > deadline) {
+      return false
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250))
+  }
+  return true
+}
+
 /** A resumed worker comes back the way a follow-up reopens a closed one, in its own conversation. */
 function createTerminalWorkerRestartResume(
   runtime: RestartResumeRuntime,
@@ -77,15 +100,16 @@ function createTerminalWorkerRestartResume(
     getDb: () => runtime.getExistingOrchestrationDb(),
     closeTerminal: (handle) => runtime.closeTerminal(handle),
     setTimer: unrefTimer,
-    reopen: async (worktreeId, session, mutationId, dispatchId) => {
+    reopen: async (worktreeId, session, mutationId, dispatchId, switchTo) => {
       const { reopenWorkerTerminal } =
         await import('../rpc/methods/orchestration/worker/follow-up/worker-follow-up-placement')
       const { withDispatchAccount } =
         await import('../orchestration/worker-accounts/worker-account-dispatch-env')
       const db = runtime.getExistingOrchestrationDb()
-      const resumed = await withDispatchAccount(db, dispatchId, session)
+      const resumed = await withDispatchAccount(db, dispatchId, session, switchTo)
       return reopenWorkerTerminal(runtime, worktreeId, resumed, mutationId)
     },
+    stopAgent: (handle) => stopWorkerAgent(runtime, handle),
     terminalAuthority: (handle) => {
       const authority = runtime.getOrchestrationDispatchAuthority(handle)
       const paneKey = authority?.paneKey ?? runtime.getTerminalPaneKey(handle)

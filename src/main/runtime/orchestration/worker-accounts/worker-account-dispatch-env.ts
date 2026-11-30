@@ -1,5 +1,8 @@
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
-import { WorkerAccountGrantRef } from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
+import {
+  WorkerAccountGrantRef,
+  type WorkerAccountGrantRefValue
+} from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import type { WorkerResumeSession } from '../db/dispatch-context/worker-follow-up-lineage'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { workerAccountGrantLaunchEnv } from './worker-account-grant-store'
@@ -10,6 +13,7 @@ type DispatchAccountRow = { account: string | null; peer: string | null }
 export async function dispatchGrantLaunchEnv(
   db: OrchestrationDb,
   dispatchId: string,
+  switchTo?: WorkerAccountGrantRefValue,
   userDataPath: string = getAppEnvironment().getPath('userData')
 ): Promise<Record<string, string> | null> {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the SELECT names exactly these two columns.
@@ -23,6 +27,10 @@ export async function dispatchGrantLaunchEnv(
        WHERE w.dispatch_id = ?`
     )
     .get(dispatchId) as DispatchAccountRow | undefined
+  if (switchTo && row?.peer) {
+    // A switch reopens on its new grant before the Dispatch records it, once the resume took.
+    return workerAccountGrantLaunchEnv(userDataPath, switchTo, row.peer)
+  }
   if (!row?.account || !row.peer) {
     return null
   }
@@ -41,9 +49,10 @@ export async function dispatchGrantLaunchEnv(
 export async function withDispatchAccount(
   db: OrchestrationDb | null,
   dispatchId: string | undefined,
-  session: WorkerResumeSession
+  session: WorkerResumeSession,
+  switchTo?: WorkerAccountGrantRefValue
 ): Promise<WorkerResumeSession> {
-  const env = db && dispatchId ? await dispatchGrantLaunchEnv(db, dispatchId) : null
+  const env = db && dispatchId ? await dispatchGrantLaunchEnv(db, dispatchId, switchTo) : null
   if (!env) {
     return session
   }
