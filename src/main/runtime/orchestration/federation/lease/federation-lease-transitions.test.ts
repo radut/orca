@@ -123,6 +123,15 @@ describe('federation lease transitions', () => {
     expect(stepDispatchLease(zombie.lease, back, T0 + 60_000).event).toBe('dispatch_zombie_seen')
   })
 
+  it('moves nothing for a quiet laptop until its grace is over', () => {
+    const laptop = { ...liveServer(), lastSeenAt: new Date(T0).toISOString() }
+    const grace = { away: 'laptop_silent' as const, laptopGraceMs: 120_000 }
+    const blip = stepServerLease(laptop, input({ now: T0 + 60_000, ...grace }))
+    expect(blip.lease.state).toBe('suspect')
+    const asleep = stepServerLease(blip.lease, input({ now: T0 + 121_000, ...grace }))
+    expect(asleep.lease.state).toBe('away')
+  })
+
   it('keeps an away host away, never suspect or lost by silence, until its away limit', () => {
     let lease = { ...liveServer(), awayExpected: true }
     const day = 86_400_000

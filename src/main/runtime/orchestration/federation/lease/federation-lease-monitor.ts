@@ -228,6 +228,7 @@ export class FederationLeaseMonitor {
     return {
       watchedSince: this.watchedSince,
       suspectAfterMs: this.deps.config.suspectAfterMs,
+      laptopGraceMs: this.deps.config.laptopGraceMs,
       awayMaxMs: this.deps.config.awayMaxMs
     }
   }

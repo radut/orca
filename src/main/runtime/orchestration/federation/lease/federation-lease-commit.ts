@@ -31,6 +31,7 @@ export type ServerProbeCommit = {
   watchedSince: number
   suspectAfterMs: number
   away?: FederationAwayReason | null
+  laptopGraceMs?: number
   awayMaxMs?: number
   /** The work known when the probe started; work started during it waits for the next probe. */
   probedDispatchIds?: ReadonlySet<string>

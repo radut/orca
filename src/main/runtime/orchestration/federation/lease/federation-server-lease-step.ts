@@ -27,6 +27,8 @@ export type ServerStepInput = {
   /** No lease lapses from before the monitor started, so a coordinator restart is not a mass loss. */
   watchedSince: number
   suspectAfterMs: number
+  /** How long a quiet laptop is only suspect before it counts as away, so a network blip moves nothing. */
+  laptopGraceMs?: number
   /** Away longer than this is lost (away_ttl), except a suspended pool member; absent, never by time. */
   awayMaxMs?: number
 }
@@ -115,7 +117,11 @@ export function stepServerLease(
   // A pool that suspended its member says so before any silence; an owner's or a laptop's waits for one.
   const lastSeen = Math.max(Date.parse(named.lastSeenAt ?? '') || 0, input.watchedSince)
   const silent = input.now - lastSeen >= input.suspectAfterMs
-  if (awayReason && (silent || awayReason === 'pool_suspended')) {
+  const graceOver =
+    awayReason === 'laptop_silent'
+      ? input.now - lastSeen >= Math.max(input.suspectAfterMs, input.laptopGraceMs ?? 0)
+      : silent
+  if (awayReason && (graceOver || awayReason === 'pool_suspended' || awayReason === 'notice')) {
     const away: FederationServerLease = {
       ...named,
       state: 'away',
