@@ -85,11 +85,16 @@ export function leaseRefusal(reading: LeaseReading, nowUnixMs: number): string |
 let selfFenceExit: Exit = (code) => process.exit(code)
 let leaseHeldNow: (() => boolean) | undefined
 let leaseRecheckFile: string | undefined
+let lastRecheckUnixMs = 0
+const RECHECK_MIN_SPACING_MS = 1_000
 
-/** Asks the election to re-read the Lease now (it watches this file) instead of at its next renew. */
+/** Asks the election to re-read the Lease now (it watches this file) instead of at its next renew; at most once a
+ *  second, so a misbehaving host can't drive it on every call. */
 export function requestCoordinatorLeaseRecheck(): void {
-  if (leaseRecheckFile) {
-    writeFile(leaseRecheckFile, `${Date.now()}\n`).catch((error: unknown) => {
+  const nowUnixMs = Date.now()
+  if (leaseRecheckFile && nowUnixMs - lastRecheckUnixMs >= RECHECK_MIN_SPACING_MS) {
+    lastRecheckUnixMs = nowUnixMs
+    writeFile(leaseRecheckFile, `${nowUnixMs}\n`).catch((error: unknown) => {
       console.error('[orchestration] Could not ask for a lease re-check', error)
     })
   }
