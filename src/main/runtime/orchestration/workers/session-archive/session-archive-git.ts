@@ -242,3 +242,8 @@ async function deleteRefs(cwd: string, namespace: string): Promise<void> {
     )
   }
 }
+
+/** Removes a restore branch nothing checked out yet; a branch in use stays. */
+export async function deleteRestoreBranch(repoPath: string, branch: string): Promise<void> {
+  await gitOrNull(repoPath, ['branch', '-D', '--end-of-options', branch])
+}

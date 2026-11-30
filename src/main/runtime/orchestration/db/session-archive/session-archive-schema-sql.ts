@@ -21,6 +21,12 @@ CREATE TABLE IF NOT EXISTS task_move_generations (
   current_dispatch_id  TEXT,
   state                TEXT NOT NULL DEFAULT 'idle'
     CHECK(state IN ('idle', 'moving', 'resuming', 'failed')),
+  -- The move in flight: its liveness operation, how far it got, where it goes, and the start's
+  -- request key, so a retry of a failed move continues it instead of starting a second one.
+  operation_id         TEXT,
+  phase                TEXT CHECK(phase IS NULL OR phase IN ('sealing', 'sealed', 'starting')),
+  target               TEXT,
+  request_key          TEXT,
   auto_attempts        INTEGER NOT NULL DEFAULT 0,
   next_attempt_at      INTEGER,
   last_error           TEXT,

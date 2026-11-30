@@ -62,6 +62,7 @@ export async function archiveTurnAtFence(
   return archiveWorkerTurn({
     db,
     userDataPath: getAppEnvironment().getPath('userData'),
+    roots: agentHistoryRoots(),
     dispatchId,
     worktreePath,
     baseBranch: recordedStartOption(worker.start_options, 'baseBranch'),

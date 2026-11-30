@@ -21,8 +21,8 @@ type Timer = { cancel: () => void }
 export type WorkerAutoResumeDeps = {
   runtime: OrcaRuntimeService
   setTimer: (run: () => void, delayMs: number) => Timer
-  /** Live paired servers a lost worker may resume on, best first; the lost one is skipped. */
-  liveServers: () => string[]
+  /** Paired servers a lost worker may resume on, best first; the lost one is skipped. */
+  candidates: () => Promise<string[]>
 }
 
 /**
@@ -32,6 +32,8 @@ export type WorkerAutoResumeDeps = {
  */
 export class WorkerAutoResume {
   private readonly pending = new Map<string, Timer>()
+  /** Tries per lost Dispatch, failed or with nowhere to go; bounded like the backoff. */
+  private readonly tries = new Map<string, number>()
   private unsubscribe: (() => void) | null = null
 
   constructor(private readonly deps: WorkerAutoResumeDeps) {}
@@ -64,15 +66,12 @@ export class WorkerAutoResume {
       case 'dispatch_lost':
         this.schedule(event)
         return
-      case 'dispatch_recovered':
-        // Back before anyone re-placed it: re-placing now would run it twice.
-        this.cancel(event.dispatchId)
-        return
       case 'dispatch_zombie_seen':
         void this.supersede(event)
         return
+      case 'dispatch_recovered':
       case 'dispatch_restarted':
-        // Its host came back on the same disk: the host's own restart resume brings it back in place.
+        // Back before anyone re-placed it, or back on its own disk: re-placing would run it twice.
         this.cancel(event.dispatchId)
     }
   }
@@ -81,13 +80,13 @@ export class WorkerAutoResume {
     if (this.pending.has(event.dispatchId)) {
       return
     }
-    const attempts = getTaskMoveGeneration(this.deps.runtime.getOrchestrationDb(), event.taskId)
-    const used = attempts?.auto_attempts ?? 0
+    const used = this.tries.get(event.dispatchId) ?? 0
     const delay = AUTO_RESUME_BACKOFF_MS[used]
     if (delay === undefined) {
       console.warn('[orchestration] lost worker not resumed again: attempts used up', event)
       return
     }
+    this.tries.set(event.dispatchId, used + 1)
     const timer = this.deps.setTimer(() => {
       this.pending.delete(event.dispatchId)
       void this.resume(event)
@@ -98,31 +97,44 @@ export class WorkerAutoResume {
   private cancel(dispatchId: string): void {
     this.pending.get(dispatchId)?.cancel()
     this.pending.delete(dispatchId)
+    this.tries.delete(dispatchId)
   }
 
   private async resume(event: DispatchLeaseEvent): Promise<void> {
     const { runtime } = this.deps
-    const target = this.deps.liveServers().find((server) => server !== event.environmentId)
-    if (!target) {
-      // Nowhere to go yet: try again after the next backoff.
-      this.schedule(event)
+    // The lease may have recovered or been settled while this waited.
+    if (!stillLost(runtime, event.dispatchId)) {
+      this.tries.delete(event.dispatchId)
       return
     }
     const task = runtime.getOrchestrationDb().getTask(event.taskId)
-    try {
-      await moveWorker(
-        {
-          dispatch: event.dispatchId,
-          to: target,
-          from: task?.created_by_terminal_handle ?? AUTO_RESUME_CALLER
-        },
-        { runtime },
-        'resuming'
-      )
-    } catch (error) {
-      console.warn('[orchestration] resuming a lost worker failed', event.dispatchId, error)
-      this.schedule(event)
+    const candidates = (await this.deps.candidates()).filter(
+      (server) => server !== event.environmentId
+    )
+    for (const target of candidates) {
+      try {
+        await moveWorker(
+          {
+            dispatch: event.dispatchId,
+            to: target,
+            from: task?.created_by_terminal_handle ?? AUTO_RESUME_CALLER
+          },
+          { runtime },
+          'resuming'
+        )
+        this.tries.delete(event.dispatchId)
+        return
+      } catch (error) {
+        // Refused before anything ran (no agent CLI there, no project): the next server may take it.
+        console.warn(
+          '[orchestration] resuming a lost worker failed',
+          event.dispatchId,
+          target,
+          error
+        )
+      }
     }
+    this.schedule(event)
   }
 
   /** The old copy answered after its Task moved on: fence and stop it there. */
@@ -162,13 +174,28 @@ export function ensureWorkerAutoResume(runtime: OrcaRuntimeService): void {
       handle.unref?.()
       return { cancel: () => clearTimeout(handle) }
     },
-    liveServers: () => liveLeaseServers(runtime)
+    candidates: () => resumeCandidates(runtime)
   })
   autoResumes.set(runtime, resume)
   resume.start()
 }
 
-function liveLeaseServers(runtime: OrcaRuntimeService): string[] {
+/**
+ * Until placement owns the choice: every paired server whose lease is live, or that has no lease
+ * (nothing ran there yet). Away, suspect, lost and left servers never take a resume.
+ */
+async function resumeCandidates(runtime: OrcaRuntimeService): Promise<string[]> {
+  const servers = await runtime.listOrchestrationWorkerServers().catch(() => [])
+  const states = serverLeaseStates(runtime)
+  return servers
+    .filter((server) => {
+      const state = states.get(server.environmentId)
+      return state === undefined || state === 'live'
+    })
+    .map((server) => server.environmentId)
+}
+
+function serverLeaseStates(runtime: OrcaRuntimeService): Map<string, unknown> {
   const getLeases: unknown = Reflect.get(runtime, 'getFederationLeases')
   const leases: unknown =
     typeof getLeases === 'function' ? Reflect.apply(getLeases, runtime, []) : null
@@ -177,14 +204,23 @@ function liveLeaseServers(runtime: OrcaRuntimeService): string[] {
     typeof list === 'function'
       ? Reflect.get(Reflect.apply(list, leases, []) ?? {}, 'servers')
       : null
-  if (!Array.isArray(listed)) {
-    return []
-  }
-  return listed.flatMap((server: unknown) => {
-    if (typeof server !== 'object' || server === null) {
-      return []
+  const states = new Map<string, unknown>()
+  for (const server of Array.isArray(listed) ? listed : []) {
+    const id: unknown =
+      typeof server === 'object' && server ? Reflect.get(server, 'environmentId') : null
+    if (typeof id === 'string') {
+      states.set(id, Reflect.get(server, 'state'))
     }
-    const id: unknown = Reflect.get(server, 'environmentId')
-    return typeof id === 'string' && Reflect.get(server, 'state') === 'live' ? [id] : []
-  })
+  }
+  return states
+}
+
+function stillLost(runtime: OrcaRuntimeService, dispatchId: string): boolean {
+  const lease = federationLeases(runtime)?.getDispatchLease(dispatchId)
+  return (
+    typeof lease === 'object' &&
+    lease !== null &&
+    Reflect.get(lease, 'state') === 'lost' &&
+    Reflect.get(lease, 'resolution') === null
+  )
 }

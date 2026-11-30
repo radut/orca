@@ -22,11 +22,16 @@ import {
   openSessionArchiveRoot,
   readLatestTurn
 } from './session-archive-store'
-import { packTranscript, transcriptRootForAgent } from './session-archive-transcript'
+import {
+  packTranscript,
+  transcriptRootForAgent,
+  type AgentHistoryRoots
+} from './session-archive-transcript'
 
 export type WorkerTurnArchiveInput = {
   db: OrchestrationDb
   userDataPath: string
+  roots: AgentHistoryRoots
   dispatchId: string
   worktreePath: string
   baseBranch: string | null
@@ -126,7 +131,8 @@ async function packTurn(input: WorkerTurnArchiveInput): Promise<WorkerTurnArchiv
       staging,
       root,
       sessionId: providerSession.id,
-      transcriptPath: requireTranscriptPath(input.session)
+      transcriptPath: requireTranscriptPath(input.session),
+      roots: input.roots
     })
     if (!input.stillAtFence()) {
       await abandonTurn(staging)

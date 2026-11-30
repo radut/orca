@@ -1,11 +1,12 @@
 // The liveness side's lease monitor (`runtime.getFederationLeases()`), used here only where the
 // runtime has it, so moves and resumes work on builds without lease monitoring.
 
+// Mirrors FederationLeaseResolution of the lease contract; replaced by it where both branches meet.
 export type LeaseResolution =
-  | { kind: 'moving' }
-  | { kind: 'replaced'; replacementDispatchId: string }
-  | { kind: 'resumed' }
-  | { kind: 'abandoned' }
+  | { kind: 'moving'; operationId: string; at: string }
+  | { kind: 'replaced'; replacementDispatchId: string; at: string }
+  | { kind: 'resumed'; at: string }
+  | { kind: 'abandoned'; at: string }
 
 export type LeaseEventKind =
   | 'dispatch_lost'
@@ -22,8 +23,14 @@ export type DispatchLeaseEvent = {
 }
 
 export type FederationLeases = {
-  resolve: (dispatchId: string, resolution: LeaseResolution) => boolean
+  /** Compare-and-set; a `moving` lease is settled only with the operation id that took it. */
+  resolve: (
+    dispatchId: string,
+    resolution: LeaseResolution,
+    options?: { movingOperationId?: string }
+  ) => boolean
   subscribe: (listener: (event: unknown) => void, options?: { replayLost?: boolean }) => () => void
+  getDispatchLease: (dispatchId: string) => unknown
 }
 
 export function federationLeases(runtime: object): FederationLeases | null {
@@ -40,7 +47,8 @@ function isFederationLeases(value: unknown): value is FederationLeases {
     typeof value === 'object' &&
     value !== null &&
     typeof Reflect.get(value, 'resolve') === 'function' &&
-    typeof Reflect.get(value, 'subscribe') === 'function'
+    typeof Reflect.get(value, 'subscribe') === 'function' &&
+    typeof Reflect.get(value, 'getDispatchLease') === 'function'
   )
 }
 
@@ -85,4 +93,20 @@ function leaseEventKind(kind: string): LeaseEventKind {
 
 function field(value: unknown, key: string): unknown {
   return typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined
+}
+
+/**
+ * Takes or settles a Dispatch's lease for a move. True when it holds: the lease was taken, or the
+ * Dispatch has no lease to take (never leased, or a build without lease monitoring).
+ */
+export function claimLease(
+  leases: FederationLeases | null,
+  dispatchId: string,
+  resolution: LeaseResolution,
+  movingOperationId?: string
+): boolean {
+  if (!leases || !leases.getDispatchLease(dispatchId)) {
+    return true
+  }
+  return leases.resolve(dispatchId, resolution, movingOperationId ? { movingOperationId } : {})
 }

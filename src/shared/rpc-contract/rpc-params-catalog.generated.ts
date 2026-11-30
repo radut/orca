@@ -761,6 +761,16 @@ import {
   WorkerReadParams
 } from './orchestration/orchestration-worker-control-params'
 import {
+  SessionArchiveDescribeParams,
+  SessionArchiveImportBeginParams,
+  SessionArchiveImportChunkParams,
+  SessionArchiveImportCommitParams,
+  SessionArchiveReadParams,
+  SessionArchiveSealParams,
+  SessionArchiveSupersedeParams,
+  WorkerMoveParams
+} from './orchestration/orchestration-worker-move-params'
+import {
   OrchestrationWorkerKeepOpenParams,
   OrchestrationWorkerSubjectParams
 } from './orchestration/orchestration-worker-release-params'
@@ -2058,6 +2068,13 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.runStop': RunStopParams,
   'orchestration.runUse': RunUseParams,
   'orchestration.sessionAddress': SessionAddressParams,
+  'orchestration.sessionArchiveDescribe': SessionArchiveDescribeParams,
+  'orchestration.sessionArchiveImportBegin': SessionArchiveImportBeginParams,
+  'orchestration.sessionArchiveImportChunk': SessionArchiveImportChunkParams,
+  'orchestration.sessionArchiveImportCommit': SessionArchiveImportCommitParams,
+  'orchestration.sessionArchiveRead': SessionArchiveReadParams,
+  'orchestration.sessionArchiveSeal': SessionArchiveSealParams,
+  'orchestration.sessionArchiveSupersede': SessionArchiveSupersedeParams,
   'orchestration.sessionWorkers': SessionWorkersParams,
   'orchestration.taskCreate': TaskCreateParams,
   'orchestration.taskList': TaskListParams,
@@ -2073,6 +2090,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerDockSubscribe': WorkerDockSubscribe,
   'orchestration.workerKeepOpen': OrchestrationWorkerKeepOpenParams,
   'orchestration.workerList': WorkerListParams,
+  'orchestration.workerMove': WorkerMoveParams,
   'orchestration.workerRead': WorkerReadParams,
   'orchestration.workerRelease': WorkerDispatchParamsOfOrchestrationWorkerReleaseSchemasParams,
   'orchestration.workerRetain': WorkerRetainParams,

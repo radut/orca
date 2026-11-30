@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import {
   fenceSessionArchiveDispatch,
@@ -9,53 +8,46 @@ import { readWorkerPresence } from '../../../../../orchestration/db/worker-prese
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import { archiveIdle } from '../../../../../orchestration/workers/session-archive/session-archive-writer'
 import { archiveTurnAtFence } from '../../../../../orchestration/workers/session-archive/worker-turn-archiving'
-import { lazyZodSchema } from '../../../../../../../shared/schema/lazy-zod-schema'
+import {
+  SessionArchiveSealParams,
+  SessionArchiveSupersedeParams
+} from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-move-params'
+import { isHelperStopDone } from '../../../../../../../shared/orchestration/workers/orchestration-worker-stop-receipt'
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
 import { stopWorkerAndHelpers } from '../worker-stop'
-
-export const SessionSealParams = lazyZodSchema(() =>
-  z.object({
-    dispatch: z.string().min(1),
-    generation: z.number().int().nonnegative(),
-    /** Seal a worker that is in a turn: the turn is cut, and the agent resumes from its last rest. */
-    force: z.boolean().optional()
-  })
-)
 
 export type SessionSealReceipt = {
   dispatchId: string
   generation: number
   turn: number | null
+  /** A turn started between the rest check and the stop, so it was cut; the agent resumes from there. */
+  cutTurn: boolean
   sealed: true
 }
 
-export const SessionSupersedeParams = lazyZodSchema(() =>
-  z.object({ dispatch: z.string().min(1), generation: z.number().int().nonnegative() })
-)
-
 export const ORCHESTRATION_SESSION_SEAL_METHODS = [
-  defineOrchestrationMethod({
-    name: 'orchestration.sessionArchiveSupersede',
-    access: { kind: 'writes', targets: { dispatch: 'dispatch' } },
-    permission: 'workspace',
-    params: SessionSupersedeParams,
-    handler: (params, { runtime }) =>
-      supersedeMovedWorker(runtime, params.dispatch, params.generation)
-  }),
   defineOrchestrationMethod({
     name: 'orchestration.sessionArchiveSeal',
     access: { kind: 'writes', targets: { dispatch: 'dispatch' } },
     permission: 'workspace',
-    params: SessionSealParams,
+    params: SessionArchiveSealParams,
     handler: (params, { runtime }) =>
       sealWorkerForMove(runtime, params.dispatch, params.generation, params.force === true)
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.sessionArchiveSupersede',
+    access: { kind: 'writes', targets: { dispatch: 'dispatch' } },
+    permission: 'workspace',
+    params: SessionArchiveSupersedeParams,
+    handler: (params, { runtime }) =>
+      supersedeMovedWorker(runtime, params.dispatch, params.generation)
   })
 ]
 
 /**
- * The source half of a move, on the host that runs the worker: at a rest, stop the agent, archive
- * the turn it ended on, and fence the Dispatch so this host never archives or resumes it again.
- * Stopping first makes the last archive whole: no new turn can start under it.
+ * The source half of a move, on the host that runs the worker: at a rest, stop the agent and every
+ * helper, archive the turn it ended on, and fence the Dispatch so this host never archives or
+ * resumes it again. Stopping first makes the last archive whole: no new turn can start under it.
  */
 export async function sealWorkerForMove(
   runtime: OrcaRuntimeService,
@@ -76,7 +68,13 @@ export async function sealWorkerForMove(
       { effectsApplied: false }
     )
   }
-  if (!force && readWorkerPresence(db, dispatchId)?.presence === 'working') {
+  if (recorded?.state === 'sealed') {
+    // Sealed by an earlier try of this move: the worker is stopped and its last turn archived.
+    recordSessionArchiveDispatch(db, dispatchId, dispatch.task_id, generation)
+    return { dispatchId, generation, turn: recorded.turn, cutTurn: false, sealed: true }
+  }
+  const before = readWorkerPresence(db, dispatchId)
+  if (!force && before?.presence === 'working') {
     throw new OrchestrationError(
       'worker_busy',
       `Dispatch ${dispatchId} is in a turn; it moves at its next rest. Send the move again then, or use --force to cut the turn. No effects were applied.`,
@@ -84,7 +82,16 @@ export async function sealWorkerForMove(
     )
   }
   recordSessionArchiveDispatch(db, dispatchId, dispatch.task_id, generation)
-  await stopWorkerAndHelpers(runtime, dispatchId, undefined)
+  const stopped = await stopWorkerAndHelpers(runtime, dispatchId, undefined)
+  if (stopped.state !== 'stopped' || !(stopped.helpers ?? []).every(isHelperStopDone)) {
+    throw new OrchestrationError(
+      'stop_unknown',
+      `Dispatch ${dispatchId} did not stop for certain (${stopped.lastError ?? stopped.state}); nothing was moved. Stop it with worker-stop and move it again.`
+    )
+  }
+  // A turn that started after the rest check is cut by the stop; the archive holds what it did.
+  const after = readWorkerPresence(db, dispatchId)
+  const cutTurn = after !== null && before !== null && after.generation !== before.generation
   // A pack the last rest started may still run; the final one starts after it.
   await archiveIdle(dispatchId)
   const archived = await archiveTurnAtFence(
@@ -98,16 +105,22 @@ export async function sealWorkerForMove(
       : 'no conversation or worktree to carry'
     throw new OrchestrationError(
       'session_archive_failed',
-      `Dispatch ${dispatchId} stopped, but its last turn could not be archived (${why}). It can be started again here with worker-start --retry-of.`
+      `Dispatch ${dispatchId} stopped, but its last turn could not be archived (${why}). Move it again, or start it here with worker-start --retry-of.`
     )
   }
-  fenceSessionArchiveDispatch(db, dispatchId, 'sealed', generation)
+  if (!fenceSessionArchiveDispatch(db, dispatchId, 'sealed', generation)) {
+    throw new OrchestrationError(
+      'consumer_fenced',
+      `Dispatch ${dispatchId} was moved by a later request while this one sealed it.`
+    )
+  }
   return {
     dispatchId,
     generation,
     turn: archived.archived
       ? archived.manifest.turn
       : (getSessionArchiveDispatch(db, dispatchId)?.turn ?? null),
+    cutTurn,
     sealed: true
   }
 }

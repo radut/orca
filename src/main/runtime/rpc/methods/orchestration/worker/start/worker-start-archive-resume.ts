@@ -35,6 +35,15 @@ export async function withArchiveResume<T extends WorkerStartInput>(
   if (!from) {
     return params
   }
+  // Only the start of that archive's own Task, retrying that Dispatch, may restore it.
+  const taskOfStart = params.adoptTaskId ?? params.task
+  if (taskOfStart !== from.taskId || (params.retryOf && params.retryOf !== from.dispatchId)) {
+    throw new OrchestrationError(
+      'invalid_argument',
+      'resumeFrom must name the archive of the Task this start continues. No effects were applied.',
+      { effectsApplied: false }
+    )
+  }
   const restored = await restoreSessionArchive({
     runtime,
     userDataPath: getAppEnvironment().getPath('userData'),
@@ -43,7 +52,8 @@ export async function withArchiveResume<T extends WorkerStartInput>(
     taskId: from.taskId,
     dispatchId: from.dispatchId,
     generation: from.generation,
-    worktreeName: params.name ?? `resume-${from.dispatchId}`
+    worktreeName: params.name ?? `resume-${from.dispatchId}`,
+    acceptsAgent: isTuiAgent
   })
   const { manifest } = restored
   if (!isTuiAgent(manifest.launch.agent)) {

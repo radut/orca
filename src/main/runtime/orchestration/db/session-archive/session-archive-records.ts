@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { OrchestrationDb } from '../orchestration-db'
 
 export type SessionArchiveDispatchState = 'active' | 'sealed' | 'superseded'
@@ -94,12 +95,17 @@ export function isSessionArchiveDispatchFenced(db: OrchestrationDb, dispatchId: 
 }
 
 export type TaskMoveState = 'idle' | 'moving' | 'resuming' | 'failed'
+export type TaskMovePhase = 'sealing' | 'sealed' | 'starting'
 
 export type TaskMoveGenerationRow = {
   task_id: string
   generation: number
   current_dispatch_id: string | null
   state: TaskMoveState
+  operation_id: string | null
+  phase: TaskMovePhase | null
+  target: string | null
+  request_key: string | null
   auto_attempts: number
   next_attempt_at: number | null
   last_error: string | null
@@ -117,33 +123,81 @@ export function getTaskMoveGeneration(
 }
 
 /**
- * Compare-and-set: begins a move or resume of `fromDispatchId` while nothing else is moving the
- * Task. The caller checks, in the same transaction, that it is the Task's live attempt. Returns the
- * new generation, or null when another move or resume holds the Task.
+ * Compare-and-set: begins a move or resume of `fromDispatchId` while nothing else moves the Task.
+ * The caller checks, in the same transaction, that it is the Task's live attempt. A resume skips
+ * the seal (its host is gone). Returns the operation, or null when another one holds the Task.
  */
 export function beginTaskMove(
   db: OrchestrationDb,
   taskId: string,
   fromDispatchId: string,
-  state: Extract<TaskMoveState, 'moving' | 'resuming'>
-): number | null {
+  kind: Extract<TaskMoveState, 'moving' | 'resuming'>,
+  target: string
+): TaskMoveGenerationRow | null {
   db.db
     .prepare(
       `INSERT INTO task_move_generations (task_id, generation, current_dispatch_id)
        VALUES (?, 0, ?) ON CONFLICT(task_id) DO NOTHING`
     )
     .run(taskId, fromDispatchId)
-  const claimed: unknown = db.db
+  const changed = db.db
     .prepare(
       `UPDATE task_move_generations
-          SET generation = generation + 1, state = ?, last_error = NULL, current_dispatch_id = ?,
+          SET generation = generation + 1, state = ?, current_dispatch_id = ?, last_error = NULL,
+              operation_id = ?, phase = ?, target = ?, request_key = ?,
               auto_attempts = auto_attempts + CASE WHEN ? = 'resuming' THEN 1 ELSE 0 END,
               updated_at = datetime('now')
-        WHERE task_id = ? AND state IN ('idle', 'failed')
-        RETURNING generation`
+        WHERE task_id = ? AND (state = 'idle' OR (state = 'failed' AND phase IS NULL))`
     )
-    .get(state, fromDispatchId, state, taskId)
-  return integerColumn(claimed, 'generation')
+    .run(
+      kind,
+      fromDispatchId,
+      randomUUID(),
+      kind === 'moving' ? 'sealing' : 'sealed',
+      target,
+      randomUUID(),
+      kind,
+      taskId
+    )
+  return changed.changes > 0 ? (getTaskMoveGeneration(db, taskId) ?? null) : null
+}
+
+/**
+ * Takes a failed move of `fromDispatchId` up again where it stopped: after the seal it may go to a
+ * new target; once its start was sent it continues to the same target under the same request key,
+ * so an uncertain start is reconciled, never doubled.
+ */
+export function continueTaskMove(
+  db: OrchestrationDb,
+  taskId: string,
+  fromDispatchId: string,
+  target: string
+): TaskMoveGenerationRow | null {
+  const changed = db.db
+    .prepare(
+      `UPDATE task_move_generations
+          SET state = 'moving', last_error = NULL, updated_at = datetime('now'),
+              target = CASE WHEN phase = 'sealed' THEN ? ELSE target END,
+              request_key = CASE WHEN phase = 'sealed' AND target IS NOT ? THEN ? ELSE request_key END
+        WHERE task_id = ? AND state = 'failed' AND current_dispatch_id = ?
+          AND (phase = 'sealed' OR (phase = 'starting' AND target = ?))`
+    )
+    .run(target, target, randomUUID(), taskId, fromDispatchId, target)
+  return changed.changes > 0 ? (getTaskMoveGeneration(db, taskId) ?? null) : null
+}
+
+export function setTaskMovePhase(
+  db: OrchestrationDb,
+  taskId: string,
+  generation: number,
+  phase: TaskMovePhase
+): void {
+  db.db
+    .prepare(
+      `UPDATE task_move_generations SET phase = ?, updated_at = datetime('now')
+        WHERE task_id = ? AND generation = ? AND state IN ('moving', 'resuming')`
+    )
+    .run(phase, taskId, generation)
 }
 
 /** The move landed: the new attempt is the Task's current one. */
@@ -156,14 +210,14 @@ export function finishTaskMove(
   db.db
     .prepare(
       `UPDATE task_move_generations
-          SET current_dispatch_id = ?, state = 'idle', next_attempt_at = NULL,
+          SET current_dispatch_id = ?, state = 'idle', phase = NULL, next_attempt_at = NULL,
               updated_at = datetime('now')
         WHERE task_id = ? AND generation = ? AND state IN ('moving', 'resuming')`
     )
     .run(toDispatchId, taskId, generation)
 }
 
-/** The move failed before a new attempt started: the old one stays current, retried at `retryAt`. */
+/** The move stopped: its phase stays, so a retry continues it from there. */
 export function failTaskMove(
   db: OrchestrationDb,
   taskId: string,
@@ -174,18 +228,12 @@ export function failTaskMove(
   db.db
     .prepare(
       `UPDATE task_move_generations
-          SET state = 'failed', last_error = ?, next_attempt_at = ?, updated_at = datetime('now')
+          SET state = 'failed', last_error = ?, next_attempt_at = ?,
+              phase = CASE WHEN phase = 'sealing' THEN NULL ELSE phase END,
+              updated_at = datetime('now')
         WHERE task_id = ? AND generation = ? AND state IN ('moving', 'resuming')`
     )
     .run(error, retryAt, taskId, generation)
-}
-
-function integerColumn(row: unknown, column: string): number | null {
-  if (typeof row !== 'object' || row === null || !(column in row)) {
-    return null
-  }
-  const value: unknown = Reflect.get(row, column)
-  return typeof value === 'number' && Number.isSafeInteger(value) ? value : null
 }
 
 /** A move or resume holds the Task and carries this attempt off its host. */
@@ -198,4 +246,12 @@ export function isTaskMovingFrom(db: OrchestrationDb, dispatchId: string): boole
       )
       .get(dispatchId) !== undefined
   )
+}
+
+function integerColumn(row: unknown, column: string): number | null {
+  if (typeof row !== 'object' || row === null || !(column in row)) {
+    return null
+  }
+  const value: unknown = Reflect.get(row, column)
+  return typeof value === 'number' && Number.isSafeInteger(value) ? value : null
 }

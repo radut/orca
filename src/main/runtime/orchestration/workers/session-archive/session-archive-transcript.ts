@@ -14,7 +14,7 @@ export type TranscriptRoot = SessionArchiveManifest['transcript']['root']
 /** Where this host's agents keep history: the shared stores every account home links into. */
 export type AgentHistoryRoots = { claudeProjects: string; codexSessions: string }
 
-const SAFE_SESSION_ID = /^[A-Za-z0-9._-]{1,200}$/
+const SAFE_SESSION_ID = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$/
 const CODEX_SESSIONS_DIR = 'sessions'
 
 export function transcriptRootForAgent(agent: string): TranscriptRoot | null {
@@ -32,13 +32,22 @@ export async function packTranscript(args: {
   root: TranscriptRoot
   sessionId: string
   transcriptPath: string
+  roots: AgentHistoryRoots
 }): Promise<{ files: SessionArchiveTranscriptFile[]; digest: string }> {
   if (!SAFE_SESSION_ID.test(args.sessionId)) {
     throw new Error('The agent session id cannot name a transcript.')
   }
   const transcriptPath = await realpath(args.transcriptPath)
-  if (!(await isRegularFile(transcriptPath))) {
-    throw new Error('The agent transcript is missing.')
+  // Account homes link their history into the shared store, so the real path is inside it.
+  const store = await realpath(
+    args.root === 'claude-projects' ? args.roots.claudeProjects : args.roots.codexSessions
+  )
+  if (
+    !isContained(store, transcriptPath) ||
+    !transcriptPath.endsWith('.jsonl') ||
+    !(await isRegularFile(transcriptPath))
+  ) {
+    throw new Error('The agent transcript is not a session file in its history store.')
   }
   const out = join(args.staging, SESSION_ARCHIVE_TRANSCRIPT_DIR)
   await mkdir(out, { recursive: true, mode: 0o700 })

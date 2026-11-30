@@ -186,7 +186,7 @@ async function listTurns(dispatchDir: string): Promise<number[]> {
     .sort((left, right) => right - left)
 }
 
-function turnDirName(turn: number): string {
+export function turnDirName(turn: number): string {
   return `${TURN_DIR_PREFIX}${String(turn).padStart(6, '0')}`
 }
 
