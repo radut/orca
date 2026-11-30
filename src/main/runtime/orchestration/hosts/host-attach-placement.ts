@@ -53,7 +53,7 @@ const UNREACHABLE = new Set(['suspect', 'away', 'lost', 'left'])
 export async function placeAttachedStart(
   runtime: OrcaRuntimeService,
   values: Values,
-  ctx: RpcContext,
+  ctx: Pick<RpcContext, 'orchestrationCaller' | 'orchestrationCompatibilityEvidence'>,
   requestId: string | undefined
 ): Promise<PlacedStart> {
   const parentId = String(values.with)
