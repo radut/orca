@@ -38,8 +38,9 @@ const GIT_WRITES = [
   'prune'
 ].map((sub) => `Bash(git ${sub}:*)`)
 
-// Checked on Claude Code 2.1.332: these names exist, and the rules hold under bypass mode too.
-const FILE_WRITES = ['Edit', 'Write', 'NotebookEdit']
+// Checked on Claude Code 2.1.332: the rules hold under bypass mode too. MultiEdit is gone there
+// (it only warns) but older versions have it, so it stays denied whatever the version.
+const FILE_WRITES = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit']
 
 /** Claude Code's deny rules for the role (they hold in every permission mode). */
 export function claudeRoleDenyRules(role: AttachedLaunchRole): string[] {
