@@ -13,7 +13,15 @@ import { workerAccountCandidates } from './worker-account-candidates'
 import { pickWorkerAccount } from './worker-account-pick'
 import { recordWorkerAccountHandout } from './worker-account-handouts'
 import { hostMayUseCoordinatorAccounts, hostTakesWorkerLogins } from './worker-account-trust'
-import { getModelRelay, relayHostAddress } from '../../../model-relay/model-relay-runtime'
+import {
+  getModelRelay,
+  relayGitCheckoutFor,
+  relayHostAddress
+} from '../../../model-relay/model-relay-runtime'
+import { gitScopeFromCheckout } from '../../../model-relay/model-relay-git-scope'
+import type { ModelRelayGitScope } from '../../../model-relay/model-relay-launch-tokens'
+import type { OrchestrationEntryCaller } from '../addressing/orchestration-caller-identity'
+import { resolveDispatchCallerWorktreeId } from '../../rpc/methods/orchestration/orchestration-caller-workspace'
 import { ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
 import type { RemoteRunLinkRow } from '../db/remote-owned/remote-run-links'
@@ -183,9 +191,11 @@ export async function grantRemoteOwnedWorkerAccount(
   runtime: OrcaRuntimeService,
   server: OrchestrationWorkerServer,
   link: RemoteRunLinkRow,
-  params: { account?: string; agent?: string },
-  requestKey: string
+  params: RelayStartParams,
+  requestKey: string,
+  caller?: OrchestrationEntryCaller
 ): Promise<{ account: undefined; accountGrant?: WorkerAccountGrantRefValue }> {
+  const gitScope = await relayGitScopeFor(runtime, server.environmentId, params, caller)
   const accountGrant = await grantWorkerAccountOnServer({
     runtime,
     params,
@@ -194,6 +204,7 @@ export async function grantRemoteOwnedWorkerAccount(
     hostTrusted: hostTakesWorkerLogins(server.environmentId, server.peerFingerprint),
     hostMayRelay: hostMayUseCoordinatorAccounts(server.environmentId, server.peerFingerprint),
     relay: relayIssuer(
+      gitScope,
       server.environmentId,
       server.peerFingerprint,
       hostTakesWorkerLogins(server.environmentId, server.peerFingerprint)
@@ -224,6 +235,7 @@ export async function grantRemoteOwnedWorkerAccount(
 
 /** Issues relay tokens for launches on `environmentId` while the relay runs; undefined otherwise. */
 function relayIssuer(
+  gitScope: ModelRelayGitScope | null,
   environmentId: string,
   peerFingerprint: string,
   ownerTier: boolean
@@ -245,11 +257,47 @@ function relayIssuer(
       dispatchId: null,
       grantId,
       peerFingerprint,
+      git: gitScope,
       // Only an owner-tier host's launch may move to another account on a usage limit.
       mayUseAccounts: ownerTier ? 'any' : accountId === null ? [] : [accountId]
     })
     return { token, relayUrl: address.relayUrl, revoke: () => relay.tokens.revoke(token) }
   }
+}
+
+type RelayStartParams = {
+  account?: string
+  agent?: string
+  from?: string
+  worktree?: string
+  repo?: string
+  baseBranch?: string
+}
+
+/**
+ * The repositories a launch may use through the relay, from the coordinator's own checkout of the
+ * Task's project, never from the host: the caller's workspace for a new child, otherwise the
+ * checkout the host registry maps the host's repository to. Null: no git for that launch.
+ */
+async function relayGitScopeFor(
+  runtime: OrcaRuntimeService,
+  environmentId: string,
+  params: RelayStartParams,
+  caller: OrchestrationEntryCaller | undefined
+): Promise<ModelRelayGitScope | null> {
+  if (!getModelRelay()) {
+    return null
+  }
+  let checkout: string | null = null
+  if (params.worktree === 'new-child' && params.from) {
+    const callerId = await resolveDispatchCallerWorktreeId(runtime, params.from, caller).catch(
+      () => null
+    )
+    checkout = callerId?.split('::')[1] ?? null
+  } else if (params.repo) {
+    checkout = await relayGitCheckoutFor(environmentId, params.repo)
+  }
+  return checkout ? gitScopeFromCheckout(checkout, { baseBranch: params.baseBranch }) : null
 }
 
 export function grantIdFor(requestKey: string): string {

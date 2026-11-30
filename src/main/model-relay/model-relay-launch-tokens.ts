@@ -1,6 +1,20 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { ModelRelayAgent } from './model-relay-routes'
 
+export type ModelRelayGitScope = {
+  read: readonly string[]
+  push: string | null
+  protectedBranches: readonly string[]
+}
+
+/** Never a worker's branch, whatever the repository: the branches people and releases use. */
+const ALWAYS_PROTECTED =
+  /^(main|master|trunk|develop|release(\/.*)?|releases\/.*|production|prod|stable)$/
+
+export function isProtectedBranch(scope: ModelRelayGitScope | null, branch: string): boolean {
+  return ALWAYS_PROTECTED.test(branch) || (scope?.protectedBranches.includes(branch) ?? true)
+}
+
 /** What one launch's relay token stands for; the host never sees the login behind it. */
 export type ModelRelayLaunch = {
   agent: ModelRelayAgent
@@ -15,6 +29,9 @@ export type ModelRelayLaunch = {
   peerFingerprint: string | null
   /** The only branch its git pushes may update (refs/heads/<branch>); null pushes nothing. */
   branch: string | null
+  /** Its repositories, chosen by the coordinator from its own checkout (never the host): what it
+   *  may fetch (`forge/owner/repo`), the one it may push to, and branches it may never push. */
+  git: ModelRelayGitScope | null
   /** The address it was first presented from; later uses from anywhere else are refused. */
   source: string | null
   /** The accounts a usage limit may move it to: any (an owner-tier host), or only these. */
@@ -23,6 +40,10 @@ export type ModelRelayLaunch = {
 }
 
 const TOKEN_PREFIX = 'orl_'
+
+function pushRepoOf(launches: [string, ModelRelayLaunch][], grantId: string): string | null {
+  return launches.find(([, launch]) => launch.grantId === grantId)?.[1].git?.push ?? null
+}
 /** No launch token outlives this, however long its worker runs; a restart gets a fresh grant. */
 export const MODEL_RELAY_TOKEN_MAX_AGE_MS = 7 * 24 * 60 * 60_000
 
@@ -68,13 +89,16 @@ export class ModelRelayLaunchTokens {
   }
 
   issue(
-    launch: Omit<ModelRelayLaunch, 'issuedAt' | 'source' | 'branch'>,
+    launch: Omit<ModelRelayLaunch, 'issuedAt' | 'source' | 'branch' | 'git'> & {
+      git?: ModelRelayGitScope | null
+    },
     now: number = Date.now()
   ): string {
     this.sweep(now)
     const token = `${TOKEN_PREFIX}${randomBytes(32).toString('base64url')}`
     this.put(digest(token).toString('hex'), {
       ...launch,
+      git: launch.git ?? null,
       source: null,
       branch: null,
       issuedAt: now
@@ -122,16 +146,40 @@ export class ModelRelayLaunchTokens {
     return this.drop(digest(token).toString('hex'))
   }
 
-  /** The worker's branch, known once its worktree exists; a moved worker keeps it. */
+  /** The worker's branch, known once its worktree exists; a moved worker keeps it. A protected or
+   *  default branch is never bound, and a launch with no repository scope binds nothing. */
   bindBranch(grantId: string, branch: string): number {
+    const launches = [...this.launches.entries()]
+    // Another live worker's branch in the same repository is never handed to this one.
+    const heldElsewhere = launches.some(
+      ([, other]) =>
+        other.grantId !== grantId &&
+        other.branch === branch &&
+        other.git?.push === pushRepoOf(launches, grantId)
+    )
+    if (heldElsewhere) {
+      return 0
+    }
     let bound = 0
-    for (const [key, launch] of this.launches) {
-      if (launch.grantId === grantId) {
+    for (const [key, launch] of launches) {
+      // Bound once: a later report never moves a launch to another branch.
+      const fresh = launch.branch === null || launch.branch === branch
+      if (
+        launch.grantId === grantId &&
+        launch.git &&
+        fresh &&
+        !isProtectedBranch(launch.git, branch)
+      ) {
         this.put(key, { ...launch, branch })
         bound += 1
       }
     }
     return bound
+  }
+
+  /** Whether any live launch still stands for this grant (its mirror namespace is kept). */
+  hasGrant(grantId: string): boolean {
+    return [...this.launches.values()].some((launch) => launch.grantId === grantId)
   }
 
   revokeGrant(grantId: string): number {

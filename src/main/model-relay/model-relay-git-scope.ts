@@ -1,0 +1,113 @@
+import { runProcess } from '@orca/process-host'
+import type { ModelRelayGitScope } from './model-relay-launch-tokens'
+
+/** Forges the relay serves; a remote anywhere else is not in a launch's scope. */
+const FORGES = new Set(['github.com', 'gitlab.com'])
+/** Extra repositories every launch of this coordinator may fetch: `forge/owner/repo`, comma separated. */
+export const MODEL_RELAY_GIT_ALLOW_ENV = 'ORCA_MODEL_RELAY_GIT_ALLOW'
+
+/** `forge/owner/repo` for an https, scp-like or ssh remote URL on a served forge; null otherwise. */
+export function forgeRepoOf(url: string): string | null {
+  const match =
+    /^https:\/\/(?:[^@/]+@)?([^/:]+)\/(.+?)(?:\.git)?\/?$/.exec(url) ??
+    /^ssh:\/\/(?:[^@/]+@)?([^/:]+)(?::\d+)?\/(.+?)(?:\.git)?\/?$/.exec(url) ??
+    /^(?:[^@/]+@)?([^/:]+):(?!\/\/)(.+?)(?:\.git)?\/?$/.exec(url)
+  if (!match || !FORGES.has(match[1].toLowerCase())) {
+    return null
+  }
+  const path = match[2]
+  const parts = path.split('/')
+  if (
+    parts.length < 2 ||
+    parts.some((part) => !/^[A-Za-z0-9_.-]+$/.test(part) || part === '..' || part === '.')
+  ) {
+    return null
+  }
+  return `${match[1].toLowerCase()}/${path}`
+}
+
+async function git(checkout: string, args: string[]): Promise<string> {
+  const result = await runProcess({
+    program: 'git',
+    args: ['-C', checkout, ...args],
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    timeoutMs: 15_000
+  }).catch(() => null)
+  return result?.code === 0 && !result.timedOut ? result.stdout.trim() : ''
+}
+
+function lines(text: string): string[] {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+}
+
+/**
+ * A launch's repositories, from the coordinator's own checkout of the Task's project (never from
+ * the host): everything its remotes fetch from, its submodules and the configured extras may be
+ * read; only its push remote may be pushed to; its default branches (and `baseBranch`) never.
+ * Null when the checkout has no remote on a served forge: no git for that launch.
+ */
+export async function gitScopeFromCheckout(
+  checkout: string,
+  options: { baseBranch?: string | null; allow?: string } = {}
+): Promise<ModelRelayGitScope | null> {
+  const remotes = lines(await git(checkout, ['remote']))
+  const read = new Set<string>()
+  for (const remote of remotes) {
+    for (const url of lines(await git(checkout, ['remote', 'get-url', '--all', remote]))) {
+      const repo = forgeRepoOf(url)
+      if (repo) {
+        read.add(repo)
+      }
+    }
+  }
+  for (const line of lines(
+    await git(checkout, ['config', '-f', '.gitmodules', '--get-regexp', '^submodule\\..*\\.url$'])
+  )) {
+    const repo = forgeRepoOf(line.split(/\s+/)[1] ?? '')
+    if (repo) {
+      read.add(repo)
+    }
+  }
+  for (const entry of (options.allow ?? process.env[MODEL_RELAY_GIT_ALLOW_ENV] ?? '').split(',')) {
+    const repo = forgeRepoOf(`https://${entry.trim()}`)
+    if (repo) {
+      read.add(repo)
+    }
+  }
+  const branch = await git(checkout, ['rev-parse', '--abbrev-ref', 'HEAD'])
+  const pushRemote =
+    (await git(checkout, ['config', `branch.${branch}.pushRemote`])) ||
+    (await git(checkout, ['config', 'remote.pushDefault'])) ||
+    (remotes.includes('origin') ? 'origin' : (remotes[0] ?? ''))
+  const push = pushRemote
+    ? forgeRepoOf(await git(checkout, ['remote', 'get-url', '--push', pushRemote]))
+    : null
+  if (read.size === 0 && !push) {
+    return null
+  }
+  const protectedBranches = new Set<string>()
+  for (const remote of remotes) {
+    const head = await git(checkout, [
+      'symbolic-ref',
+      '--short',
+      '-q',
+      `refs/remotes/${remote}/HEAD`
+    ])
+    if (head.startsWith(`${remote}/`)) {
+      protectedBranches.add(head.slice(remote.length + 1))
+    }
+  }
+  if (options.baseBranch) {
+    protectedBranches.add(options.baseBranch.replace(/^(?:refs\/heads\/|origin\/)/, ''))
+  }
+  return {
+    read: [...read, ...(push ? [push] : [])].filter(
+      (repo, index, all) => all.indexOf(repo) === index
+    ),
+    push,
+    protectedBranches: [...protectedBranches]
+  }
+}

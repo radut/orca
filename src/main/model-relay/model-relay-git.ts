@@ -1,21 +1,20 @@
-import { spawn } from 'node:child_process'
-import { mkdir, stat, writeFile } from 'node:fs/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { request as httpsRequest } from 'node:https'
-import { join } from 'node:path'
 import { pipeline } from 'node:stream'
-import { createGunzip } from 'node:zlib'
 import { refuse } from './model-relay-access'
 import {
   basicAuthorization,
   forgeCredential,
   type ForgeCredential
 } from './model-relay-git-credentials'
-import type { ModelRelayLaunch } from './model-relay-launch-tokens'
+import { pushThroughMirror } from './model-relay-git-mirror'
+import { isProtectedBranch, type ModelRelayLaunch } from './model-relay-launch-tokens'
 
 /** Forges whose repositories the relay serves; anything else is refused. */
 const FORGES = new Set(['github.com', 'gitlab.com'])
 const SEGMENT = /^[A-Za-z0-9_.-]{1,100}$/
+// A grant id names the launch's namespace in the mirror, so it must be a plain ref component.
+const NAMESPACE = /^[A-Za-z0-9_-]{1,80}$/
 const BRANCH = /^(?!.*\.\.)(?!.*\/\/)(?!\/)(?!.*\/$)[A-Za-z0-9._/-]{1,200}$/
 
 type GitCall = {
@@ -96,146 +95,50 @@ function fetchPassthrough(
   pipeline(req, upstream, () => {})
 }
 
-/** git with the forge's login in its env (never its arguments), no prompts, no user config. */
-function git(
-  args: string[],
-  options: {
-    credential?: ForgeCredential
-    env?: Record<string, string>
-    input?: NodeJS.ReadableStream
-  }
-): Promise<{ code: number; stdout: Buffer }> {
-  const env: Record<string, string> = {
-    PATH: process.env.PATH ?? '/usr/bin:/bin',
-    HOME: process.env.HOME ?? '/',
-    GIT_TERMINAL_PROMPT: '0',
-    GIT_CONFIG_NOSYSTEM: '1',
-    ...options.env
-  }
-  if (options.credential) {
-    env.GIT_CONFIG_COUNT = '1'
-    env.GIT_CONFIG_KEY_0 = 'http.extraHeader'
-    env.GIT_CONFIG_VALUE_0 = `Authorization: ${basicAuthorization(options.credential)}`
-  }
-  return new Promise((resolve) => {
-    const child = spawn('git', args, { env, stdio: ['pipe', 'pipe', 'ignore'] })
-    const chunks: Buffer[] = []
-    child.stdout.on('data', (chunk: Buffer) => chunks.push(chunk))
-    child.on('error', () => resolve({ code: -1, stdout: Buffer.alloc(0) }))
-    child.on('close', (code) => resolve({ code: code ?? -1, stdout: Buffer.concat(chunks) }))
-    if (options.input) {
-      options.input.pipe(child.stdin)
-    } else {
-      child.stdin.end()
-    }
-  })
+/** `forge/owner/repo` as scopes hold it: lower case, no `.git`, so a URL's spelling never matters. */
+function scopeKey(path: string): string {
+  return path.toLowerCase().replace(/\.git$/, '')
 }
 
-// Refuses every ref but the launch's own branch; deletes and non-fast-forwards are refused by config.
-const PRE_RECEIVE = `#!/bin/sh
-while read -r old new ref; do
-  if [ "$ref" != "$ORCA_RELAY_ALLOWED_REF" ]; then
-    echo "relay: this worker may push only $ORCA_RELAY_ALLOWED_REF" >&2
-    exit 1
-  fi
-done
-`
-
-/** The coordinator's bare copy of one repository, where a worker's push is checked before the forge. */
-export async function ensureMirror(root: string, call: GitCall): Promise<string> {
-  const mirror = join(root, call.forge, `${call.repo}.git`)
-  const exists = await stat(join(mirror, 'HEAD')).then(
-    () => true,
-    () => false
-  )
-  if (!exists) {
-    await mkdir(mirror, { recursive: true, mode: 0o700 })
-    await git(['init', '--bare', '--quiet', mirror], {})
-    for (const [key, value] of [
-      ['receive.denyNonFastForwards', 'true'],
-      ['receive.denyDeletes', 'true'],
-      ['receive.denyCurrentBranch', 'refuse'],
-      ['core.hooksPath', join(mirror, 'relay-hooks')]
-    ]) {
-      await git(['-C', mirror, 'config', key, value], {})
-    }
-    await mkdir(join(mirror, 'relay-hooks'), { recursive: true, mode: 0o700 })
-    await writeFile(join(mirror, 'relay-hooks', 'pre-receive'), PRE_RECEIVE, { mode: 0o700 })
-  }
-  return mirror
+function inScope(entries: readonly string[], key: string): boolean {
+  return entries.some((entry) => scopeKey(entry) === key)
 }
 
-function pktLine(text: string): string {
-  return `${(text.length + 4).toString(16).padStart(4, '0')}${text}`
-}
-
-/** A push: checked in the coordinator's mirror, then sent to the forge without force. */
-async function pushThroughMirror(
-  call: GitCall,
-  req: IncomingMessage,
-  res: ServerResponse,
-  credential: ForgeCredential,
-  branch: string,
-  mirrorRoot: string
-): Promise<void> {
-  const mirror = await ensureMirror(mirrorRoot, call)
-  const ref = `refs/heads/${branch}`
-  const forgeUrl = `https://${call.forge}/${call.repo}.git`
-  if (call.phase === 'refs') {
-    // The branch as the forge has it now, so the fast-forward check runs against the real tip.
-    await git(['-C', mirror, 'fetch', '--quiet', '--no-tags', forgeUrl, `+${ref}:${ref}`], {
-      credential
-    })
-    const advert = await git(['receive-pack', '--stateless-rpc', '--advertise-refs', mirror], {})
-    if (advert.code !== 0) {
-      refuse(res, 502, 'The relay could not prepare the push.')
-      return
-    }
-    res.writeHead(200, {
-      'content-type': 'application/x-git-receive-pack-advertisement',
-      'cache-control': 'no-cache'
-    })
-    res.end(
-      Buffer.concat([Buffer.from(`${pktLine('# service=git-receive-pack\n')}0000`), advert.stdout])
-    )
-    return
-  }
-  const body = req.headers['content-encoding'] === 'gzip' ? req.pipe(createGunzip()) : req
-  const received = await git(['receive-pack', '--stateless-rpc', mirror], {
-    env: { ORCA_RELAY_ALLOWED_REF: ref },
-    input: body
-  })
-  const accepted = received.code === 0 && received.stdout.includes(Buffer.from(`ok ${ref}`))
-  if (accepted) {
-    const pushed = await git(
-      ['-C', mirror, 'push', '--quiet', '--no-verify', forgeUrl, `${ref}:${ref}`],
-      {
-        credential
-      }
-    )
-    if (pushed.code !== 0) {
-      refuse(res, 502, 'The forge did not take the push; fetch and try again.')
-      return
-    }
-  }
-  res.writeHead(200, {
-    'content-type': 'application/x-git-receive-pack-result',
-    'cache-control': 'no-cache'
-  })
-  res.end(received.stdout)
-}
-
-/** `/git/…` for one launch: fetches pass through, pushes go through the coordinator's mirror and only
- *  to the launch's own branch; a launch with no bound branch pushes nothing. */
+/** `/git/…` for one launch, only on the repositories the coordinator bound to it: fetches pass
+ *  through for any of its read repositories; pushes only to its push repository, only its own
+ *  non-protected branch, and only through the coordinator's mirror. No scope: no git at all. */
 export async function relayGit(
   launch: ModelRelayLaunch,
   req: IncomingMessage,
   res: ServerResponse,
-  mirrorRoot: string
+  mirrorRoot: string,
+  grantLive: (grantId: string) => boolean
 ): Promise<void> {
   const call = parseGitCall(req.method ?? 'GET', req.url ?? '')
   if (!call) {
     refuse(res, 403, 'The relay does not carry this git call.')
+    return
+  }
+  const scope = launch.git
+  if (!scope) {
+    refuse(res, 403, 'This worker has no repositories on the coordinator.')
+    return
+  }
+  const key = scopeKey(`${call.forge}/${call.repo}`)
+  const pushing = call.service === 'git-receive-pack'
+  if (!inScope(pushing ? (scope.push ? [scope.push] : []) : scope.read, key)) {
+    refuse(res, 403, `This worker may not ${pushing ? 'push to' : 'fetch'} ${key}.`)
+    return
+  }
+  const branch = launch.branch
+  if (
+    pushing &&
+    (!branch ||
+      !BRANCH.test(branch) ||
+      isProtectedBranch(scope, branch) ||
+      !NAMESPACE.test(launch.grantId ?? ''))
+  ) {
+    refuse(res, 403, 'This worker has no branch it may push.')
     return
   }
   const credential = await forgeCredential(call.forge)
@@ -243,13 +146,23 @@ export async function relayGit(
     refuse(res, 503, `The coordinator has no git login for ${call.forge}.`)
     return
   }
-  if (call.service === 'git-upload-pack') {
+  if (!pushing || !branch || !launch.grantId) {
     fetchPassthrough(call, req, res, credential)
     return
   }
-  if (!launch.branch || !BRANCH.test(launch.branch)) {
-    refuse(res, 403, 'This worker has no branch it may push.')
-    return
-  }
-  await pushThroughMirror(call, req, res, credential, launch.branch, mirrorRoot)
+  await pushThroughMirror(
+    {
+      forge: call.forge,
+      repo: call.repo,
+      phase: call.phase,
+      namespace: launch.grantId,
+      branch,
+      baseBranches: scope.protectedBranches,
+      grantLive
+    },
+    req,
+    res,
+    credential,
+    mirrorRoot
+  )
 }

@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process'
+import { runProcess } from '@orca/process-host'
 
 /** The coordinator's own git login for a forge, as its git credential helper keeps it. */
 export type ForgeCredential = { username: string; password: string }
@@ -14,23 +14,15 @@ export async function forgeCredential(host: string): Promise<ForgeCredential | n
   if (cached && Date.now() - cached.at < CACHE_MS) {
     return cached.credential
   }
-  const output = await new Promise<string | null>((resolve) => {
-    const child = spawn('git', ['credential', 'fill'], {
-      env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' },
-      stdio: ['pipe', 'pipe', 'ignore']
-    })
-    let text = ''
-    const timer = setTimeout(() => child.kill(), FILL_TIMEOUT_MS)
-    child.stdout.on('data', (chunk: Buffer) => {
-      text += chunk.toString('utf8')
-    })
-    child.on('error', () => resolve(null))
-    child.on('close', (code) => {
-      clearTimeout(timer)
-      resolve(code === 0 ? text : null)
-    })
-    child.stdin.end(`protocol=https\nhost=${host}\n\n`)
-  })
+  const result = await runProcess({
+    program: 'git',
+    args: ['credential', 'fill'],
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' },
+    input: `protocol=https\nhost=${host}\n\n`,
+    timeoutMs: FILL_TIMEOUT_MS,
+    maxOutputBytes: 64 * 1024
+  }).catch(() => null)
+  const output = result?.code === 0 && !result.timedOut ? result.stdout : null
   const fields = new Map<string, string>()
   for (const line of (output ?? '').split('\n')) {
     const split = line.indexOf('=')
