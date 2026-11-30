@@ -193,7 +193,7 @@ async function runMove(
       generation: move.generation,
       turn: relayed.turn
     })
-    reattachAfterMove(ctx, params, move, moved)
+    reattachAfterMove(ctx, params, move, moved, kind)
     return { moved: true, from: params.dispatch, dispatchId: moved, to: params.to, receipt }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

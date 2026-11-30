@@ -6,7 +6,9 @@ import {
   type RecordedAttachment
 } from '../../../../../orchestration/db/worker-dispatch/worker-attachment-store'
 import type { TaskMoveGenerationRow } from '../../../../../orchestration/db/session-archive/session-archive-records'
+import { revokeRelayTokensOfDispatch } from '../../../../../orchestration/worker-accounts/worker-account-limit-switch'
 import { startAttachedWorker, type AttachedWorkerCaller } from '../start/attached-worker-start'
+import { noteWorkerSuperseded } from './worker-superseded-hooks'
 
 type MovedWorker = {
   taskId: string
@@ -18,6 +20,8 @@ type MovedWorker = {
   generation: number
   /** Stable for this move, so a resent move finds the restarts its first try made. */
   key: string
+  /** Resumed from a lost host: what ran there cannot be stopped until it answers again. */
+  lost: boolean
 }
 
 /**
@@ -29,7 +33,8 @@ export function reattachAfterMove(
   ctx: AttachedWorkerCaller,
   params: { dispatch: string; from: string },
   move: TaskMoveGenerationRow,
-  to: string
+  to: string,
+  kind: 'moving' | 'resuming'
 ): void {
   const moved: MovedWorker = {
     taskId: move.task_id,
@@ -37,7 +42,8 @@ export function reattachAfterMove(
     to,
     caller: params.from,
     generation: move.generation,
-    key: move.request_key ?? move.operation_id ?? `${move.task_id}:${move.generation}`
+    key: move.request_key ?? move.operation_id ?? `${move.task_id}:${move.generation}`,
+    lost: kind === 'resuming'
   }
   void carryAttachments(ctx, moved).catch((error: unknown) =>
     console.warn('[orchestration] re-attaching agents after a move failed', moved.from, error)
@@ -66,12 +72,19 @@ async function carryAttachment(
   if (attachment.keep) {
     return `${role} ${dispatchId} was kept and goes on against the old worktree.`
   }
-  // Stopped with the worker it was attached to; late reports of it change nothing here.
-  if (getRemoteDispatch(db, dispatchId)) {
+  // Stopped with the worker it was attached to; late reports of it change nothing here, and its
+  // relay tokens end now, since a lost host's own stop never reports.
+  const remote = getRemoteDispatch(db, dispatchId)
+  if (remote) {
     settleRemoteAttemptHere(db, dispatchId, 'abandoned')
+    noteWorkerSuperseded(db, { conversationId: remote.conversation_id, dispatchId })
+    revokeRelayTokensOfDispatch(db, remote.conversation_id, dispatchId)
   }
+  const stopped = moved.lost
+    ? 'is cut off (its host is unreachable; it stops when the host returns)'
+    : 'stopped with it'
   if (role !== 'reviewer') {
-    return `${role} ${dispatchId} stopped with it; restart it beside the moved worker with: ${restart}`
+    return `${role} ${dispatchId} ${stopped}; restart it beside the moved worker with: ${restart}`
   }
   const taskId = taskOf(db, dispatchId)
   try {
