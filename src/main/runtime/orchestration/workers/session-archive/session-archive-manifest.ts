@@ -1,0 +1,71 @@
+import { z } from 'zod'
+import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
+
+export const SESSION_ARCHIVE_MANIFEST_VERSION = 1
+export const SESSION_ARCHIVE_MANIFEST_FILE = 'manifest.json'
+export const SESSION_ARCHIVE_BUNDLE_FILE = 'repo.bundle'
+export const SESSION_ARCHIVE_TRANSCRIPT_DIR = 'transcript'
+
+const Sha256 = z.string().regex(/^[0-9a-f]{64}$/)
+
+const ArchivedFile = z.object({
+  /** Path under the turn folder, with `/` separators. */
+  path: z.string().min(1),
+  sha256: Sha256,
+  bytes: z.number().int().nonnegative()
+})
+
+const TranscriptFile = z.object({
+  /** Path under the archive's transcript folder. */
+  archived: z.string().min(1),
+  /** Path under the agent's history root with the cwd bucket removed (Claude) or kept (Codex, date-keyed). */
+  relative: z.string().min(1)
+})
+
+/** One turn of a worker, packed at its turn fence: enough to continue it on another host. Written last. */
+export const SessionArchiveManifest = lazyZodSchema(() =>
+  z.object({
+    version: z.literal(SESSION_ARCHIVE_MANIFEST_VERSION),
+    /** The archive root's own id, so two hosts can tell whether they share it. */
+    rootId: z.string().min(1),
+    taskId: z.string().min(1),
+    dispatchId: z.string().min(1),
+    /** The move generation the packing host held; a restore of an older one is refused. */
+    generation: z.number().int().nonnegative(),
+    turn: z.number().int().nonnegative(),
+    packedAt: z.string().min(1),
+    launch: z.object({
+      agent: z.string().min(1),
+      model: z.string().nullable(),
+      effort: z.string().nullable(),
+      /** The coordinator's account reference, never a credential. */
+      accountRef: z.string().nullable()
+    }),
+    providerSessionId: z.string().min(1),
+    cwd: z.string().min(1),
+    repo: z.object({
+      branch: z.string().nullable(),
+      head: z.string().min(1),
+      /** What the bundle is cut against; the target fetches it from `remoteUrl` first. */
+      base: z.object({ ref: z.string().nullable(), sha: z.string().nullable() }),
+      /** Commit of tracked and untracked, non-ignored files on top of `head`; null when the tree was clean. */
+      snapshot: z.string().nullable(),
+      remoteUrl: z.string().nullable(),
+      /** False when `head` is the base and there is no snapshot: nothing to carry. */
+      bundled: z.boolean(),
+      /** Untracked paths left out of the snapshot (secret-looking or too large); the resumed agent is told. */
+      excluded: z.array(z.string())
+    }),
+    transcript: z.object({
+      root: z.enum(['claude-projects', 'codex-sessions']),
+      files: z.array(TranscriptFile)
+    }),
+    /** Coordinator mail the worker had not taken when it was packed; ids dedupe on import. */
+    unsentMail: z.array(z.object({ id: z.string(), subject: z.string(), body: z.string() })),
+    files: z.array(ArchivedFile)
+  })
+)
+
+export type SessionArchiveManifest = z.infer<typeof SessionArchiveManifest>
+export type SessionArchiveTranscriptFile = z.infer<typeof TranscriptFile>
+export type SessionArchiveFile = z.infer<typeof ArchivedFile>

@@ -47,6 +47,8 @@ export type TerminalWorkerTurnStopsDeps = WorkerTurnStopReportDeps & {
   takeOpenApproval: (paneKey: string, dispatchId: string) => Promise<WorkerApprovalPayload | null>
   /** Called only once the approval's escalation went out. */
   markApprovalReported: (approvalId: string) => void
+  /** A worker of this host rests at a turn fence: its turn can be archived. */
+  onTurnFence?: (dispatchId: string, paneKey: string) => void
 }
 
 /** Report a terminal worker whose turn ended (or stopped at a prompt) while its Dispatch is open. */
@@ -199,6 +201,10 @@ export class TerminalWorkerTurnStops {
     )
     if (approval && sent) {
       this.deps.markApprovalReported(approval.approvalId)
+    }
+    // A pending prompt is a fence too: the tool call it asks about has not run.
+    if (resolved.target.kind === 'local') {
+      this.deps.onTurnFence?.(resolved.target.dispatch.id, stop.paneKey)
     }
   }
 
