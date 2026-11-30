@@ -39,6 +39,7 @@ import { attemptHereRetriedOnServer, withQuestionLeftHere } from './remote-owned
 import { callRemoteOwnedServer } from './remote-owned-calls'
 import { serverSupports } from './remote-owned-server-capability'
 import { grantRemoteOwnedWorkerAccount } from '../../worker-accounts/worker-account-grant-send'
+import { reviewHandoutFor } from '../../worker-accounts/worker-review-grants'
 import { resolveCrossMachineChildParent } from '../cross-machine-child-parent'
 import { remoteForwardKey } from './remote-forward-caller'
 import { resolveDispatchCreator } from '../../../rpc/methods/orchestration/runs/dispatch-creator'
@@ -209,7 +210,8 @@ export async function startRemoteOwnedWorker(
       link,
       launch.params,
       forward.key,
-      ctx.orchestrationCaller
+      ctx.orchestrationCaller,
+      reviewHandoutFor(runtime, server, forward.key, launch.params)
     )
     const called = await callRemoteStartWithRetryLaunchFallback({
       inherited: params.inheritedLaunchPreferences,

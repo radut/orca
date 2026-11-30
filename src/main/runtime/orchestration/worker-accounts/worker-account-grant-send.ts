@@ -17,6 +17,7 @@ import { getModelRelay, relayHostAddress } from '../../../model-relay/model-rela
 import { relayGitCheckoutFor } from '../../../model-relay/model-relay-host-git'
 import { gitScopeFromCheckout } from '../../../model-relay/model-relay-git-scope'
 import type { ModelRelayGitScope } from '../../../model-relay/model-relay-launch-tokens'
+import type { WorkerReviewPolicyValue } from '../../../../shared/orchestration/worker-accounts/worker-review-policy'
 import type { OrchestrationEntryCaller } from '../addressing/orchestration-caller-identity'
 import { resolveDispatchCallerWorktreeId } from '../../rpc/methods/orchestration/orchestration-caller-workspace'
 import { ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
@@ -114,7 +115,7 @@ export async function grantWorkerAccountOnServer(args: {
 }
 
 /** The relay path: the host gets a per-launch token and the relay's address, never a login. */
-async function grantRelayLaunch(args: {
+export async function grantRelayLaunch(args: {
   runtime: Pick<OrcaRuntimeService, 'getAccountsSnapshot'>
   params: { account?: string }
   agent: WorkerAccountAgent
@@ -165,7 +166,7 @@ async function grantRelayLaunch(args: {
   return ref
 }
 
-type RelayIssuer = (
+export type RelayIssuer = (
   agent: WorkerAccountAgent,
   accountId: string | null,
   grantId: string
@@ -190,9 +191,26 @@ export async function grantRemoteOwnedWorkerAccount(
   link: RemoteRunLinkRow,
   params: RelayStartParams,
   requestKey: string,
-  caller?: OrchestrationEntryCaller
-): Promise<{ account: undefined; accountGrant?: WorkerAccountGrantRefValue }> {
+  caller?: OrchestrationEntryCaller,
+  review?: ReviewHandout
+): Promise<{
+  account: undefined
+  accountGrant?: WorkerAccountGrantRefValue
+  review?: WorkerReviewPolicyValue
+}> {
   const gitScope = await relayGitScopeFor(runtime, server.environmentId, params, caller)
+  const serverTakesGrants = await serverSupports(
+    runtime,
+    server,
+    ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY
+  )
+  const send: SendGrant = (grant, timeoutMs) =>
+    callRemoteOwnedServer(runtime, link, {
+      method: 'orchestration.accountGrantPut',
+      params: grant,
+      timeoutMs,
+      whileLink: ['open']
+    })
   const accountGrant = await grantWorkerAccountOnServer({
     runtime,
     params,
@@ -206,18 +224,8 @@ export async function grantRemoteOwnedWorkerAccount(
       server.peerFingerprint,
       hostTakesWorkerLogins(server.environmentId, server.peerFingerprint)
     ),
-    serverTakesGrants: await serverSupports(
-      runtime,
-      server,
-      ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY
-    ),
-    send: (grant, timeoutMs) =>
-      callRemoteOwnedServer(runtime, link, {
-        method: 'orchestration.accountGrantPut',
-        params: grant,
-        timeoutMs,
-        whileLink: ['open']
-      })
+    serverTakesGrants,
+    send
   })
   if (accountGrant) {
     recordWorkerAccountHandout(runtime.getOrchestrationDb(), {
@@ -227,11 +235,24 @@ export async function grantRemoteOwnedWorkerAccount(
       dispatch_id: null
     })
   }
-  return accountGrant ? { account: undefined, accountGrant } : { account: undefined }
+  const policy = review ? await review({ gitScope, serverTakesGrants, send }) : null
+  return {
+    account: undefined,
+    ...(accountGrant ? { accountGrant } : {}),
+    ...(policy ? { review: policy } : {})
+  }
 }
 
+/** The review policy and grants for a start (worker-review-grants), handed in by the start so this
+ *  module never depends on it. Null: the workspace is not opted in. */
+export type ReviewHandout = (args: {
+  gitScope: ModelRelayGitScope | null
+  serverTakesGrants: boolean
+  send: SendGrant
+}) => Promise<WorkerReviewPolicyValue | null>
+
 /** Issues relay tokens for launches on `environmentId` while the relay runs; undefined otherwise. */
-function relayIssuer(
+export function relayIssuer(
   gitScope: ModelRelayGitScope | null,
   environmentId: string,
   peerFingerprint: string,

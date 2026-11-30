@@ -241,6 +241,7 @@ async function hostRuntimeRead(
       accountId: null,
       environmentId,
       dispatchId: null,
+      taskId: null,
       grantId: null,
       peerFingerprint: null,
       branch: null,

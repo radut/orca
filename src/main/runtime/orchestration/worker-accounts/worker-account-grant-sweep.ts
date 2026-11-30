@@ -10,7 +10,8 @@ const UNCLAIMED_GRACE_MS = 15 * 60_000
 
 type GrantUse = { state: string; release_state: string | null }
 
-/** The Dispatches this coordinator started on the grant, with their state and terminal release. */
+/** The Dispatches this coordinator started on the grant (as its account or a review grant), with
+ *  their state and terminal release. */
 function grantUses(db: OrchestrationDb, peer: string, grantId: string): GrantUse[] {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the SELECT names exactly these two columns.
   return db.db
@@ -20,9 +21,11 @@ function grantUses(db: OrchestrationDb, peer: string, grantId: string): GrantUse
        JOIN peer_runs p ON p.run_id = d.run_id
        LEFT JOIN worker_terminal_resources r ON r.owner_dispatch_id = w.dispatch_id
        WHERE p.peer_fingerprint = ? AND json_valid(w.start_options)
-         AND json_extract(w.start_options, '$.account.grantId') = ?`
+         AND (json_extract(w.start_options, '$.account.grantId') = ?
+           OR EXISTS (SELECT 1 FROM json_each(w.start_options, '$.review.grants') g
+                      WHERE json_extract(g.value, '$.grantId') = ?))`
     )
-    .all(peer, grantId) as GrantUse[]
+    .all(peer, grantId, grantId) as GrantUse[]
 }
 
 /** Settled, with its terminal released or never made: that Dispatch can no longer resume. */

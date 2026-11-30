@@ -18,6 +18,7 @@ const StoredLaunch = lazyZodSchema(() =>
     accountId: z.string().nullable(),
     environmentId: z.string().nullable(),
     dispatchId: z.string().nullable(),
+    taskId: z.string().nullable().default(null),
     grantId: z.string().nullable(),
     peerFingerprint: z.string().nullable(),
     source: z.string().nullable(),

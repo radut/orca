@@ -24,6 +24,8 @@ export type ModelRelayLaunch = {
   /** The paired host it was issued to; null for a launch on the coordinator itself. */
   environmentId: string | null
   dispatchId: string | null
+  /** The Task it works for, known once its branch is bound: owns the branches it makes, across moves. */
+  taskId: string | null
   /** The grant that carried it to its host; revoked with it. */
   grantId: string | null
   /** The pairing it was issued under: trust is checked against it on every use. */
@@ -90,7 +92,7 @@ export class ModelRelayLaunchTokens {
   }
 
   issue(
-    launch: Omit<ModelRelayLaunch, 'issuedAt' | 'source' | 'branch' | 'git'> & {
+    launch: Omit<ModelRelayLaunch, 'issuedAt' | 'source' | 'branch' | 'git' | 'taskId'> & {
       git?: ModelRelayGitScope | null
     },
     now: number = Date.now()
@@ -100,6 +102,7 @@ export class ModelRelayLaunchTokens {
     this.put(digest(token).toString('hex'), {
       ...launch,
       git: launch.git ?? null,
+      taskId: null,
       source: null,
       branch: null,
       issuedAt: now
@@ -149,13 +152,19 @@ export class ModelRelayLaunchTokens {
 
   /** The worker's branch, known once its worktree exists; a moved worker keeps it. A protected or
    *  default branch is never bound, and a launch with no repository scope binds nothing. */
-  bindBranch(grantId: string, branch: string): number {
+  bindBranch(
+    grantId: string,
+    branch: string,
+    owner: { dispatchId: string; taskId: string } | null = null
+  ): number {
     const launches = [...this.launches.entries()]
-    // Another live worker's branch in the same repository is never handed to this one.
+    // Another live worker's branch in the same repository is never handed to this one; the same
+    // Task's earlier launch (before a move or an account switch) is not another worker.
     const heldElsewhere = launches.some(
       ([, other]) =>
         other.grantId !== grantId &&
         other.branch === branch &&
+        (owner === null || other.taskId !== owner.taskId) &&
         other.git?.push === pushRepoOf(launches, grantId)
     )
     if (heldElsewhere) {
@@ -171,7 +180,12 @@ export class ModelRelayLaunchTokens {
         fresh &&
         !isProtectedBranch(launch.git, branch)
       ) {
-        this.put(key, { ...launch, branch })
+        this.put(key, {
+          ...launch,
+          branch,
+          dispatchId: launch.dispatchId ?? owner?.dispatchId ?? null,
+          taskId: launch.taskId ?? owner?.taskId ?? null
+        })
         bound += 1
       }
     }

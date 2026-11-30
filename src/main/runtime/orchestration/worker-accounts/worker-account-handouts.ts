@@ -90,7 +90,7 @@ export function allWorkerAccountHandoutGrantIds(
   db: OrchestrationDb,
   conversationId: string,
   dispatchId: string,
-  startGrantId: (requestKey: string) => string
+  startGrantIds: (requestKey: string) => readonly string[]
 ): string[] {
   const dispatch = getRemoteDispatch(db, dispatchId)
   if (dispatch?.conversation_id !== conversationId) {
@@ -104,6 +104,6 @@ export function allWorkerAccountHandoutGrantIds(
     )
     .all(dispatchId, conversationId) as { grant_id: string }[]
   const placement = getRemotePlacement(db, dispatch.task_id)
-  const start = placement?.dispatch_id === dispatchId ? [startGrantId(placement.request_key)] : []
+  const start = placement?.dispatch_id === dispatchId ? startGrantIds(placement.request_key) : []
   return [...new Set([...start, ...switched.map((row) => row.grant_id)])]
 }

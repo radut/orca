@@ -17,6 +17,7 @@ import { WORKER_ACCOUNT_SPREAD } from '../../shared/orchestration/worker-account
 import { ModelRelayAccounting } from './model-relay-accounting'
 import { hostGitReadScope, relayReadScopeOfCheckout } from './model-relay-host-git'
 import { loadModelRelayUsage, saveModelRelayUsage } from './model-relay-usage-store'
+import { addRelayUsageDay, relayUsageDay, relayUsageOrigin } from './model-relay-usage-daily'
 import { deleteStoredRelayLaunches, modelRelayLaunchStore } from './model-relay-launch-store'
 import type { ModelRelayAccountHome } from './model-relay-credentials'
 import { ModelRelayLaunchTokens, type ModelRelayLaunch } from './model-relay-launch-tokens'
@@ -228,7 +229,20 @@ export async function startModelRelayFromEnvironment(
       noteAccountExhausted(row.accountId, row.limitedUntil)
     }
   }
-  const accounting = new ModelRelayAccounting(saved, (row) => saveModelRelayUsage(db, row))
+  const accounting = new ModelRelayAccounting(
+    saved,
+    (row) => saveModelRelayUsage(db, row),
+    (request) =>
+      addRelayUsageDay(db, {
+        day: relayUsageDay(request.at),
+        agent: request.agent,
+        accountId: request.accountId ?? '',
+        origin: relayUsageOrigin(request.grantId),
+        requests: 1,
+        ...request.counts,
+        limited: request.limited ? 1 : 0
+      })
+  )
   const tls = await modelRelayTls(env)
   const deps: ModelRelayServerDeps = {
     gitMirrorRoot: join(getAppEnvironment().getPath('userData'), 'model-relay-git'),
@@ -282,10 +296,17 @@ export function revokeRelayLaunchesOfEnvironment(
 
 /** The worker's branch for its relay launches: a git push from it may update only that branch.
  *  Called once the host reports the worktree's branch (a start receipt, or a move's restoredBranch). */
-export function bindRelayLaunchBranch(grantIds: readonly string[], branch: string): number {
+export function bindRelayLaunchBranch(
+  grantIds: readonly string[],
+  branch: string,
+  owner: { dispatchId: string; taskId: string } | null = null
+): number {
   const relay = active
   return relay
-    ? grantIds.reduce((bound, grantId) => bound + relay.tokens.bindBranch(grantId, branch), 0)
+    ? grantIds.reduce(
+        (bound, grantId) => bound + relay.tokens.bindBranch(grantId, branch, owner),
+        0
+      )
     : 0
 }
 

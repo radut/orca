@@ -4,6 +4,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { dirname, join } from 'node:path'
 import { createGunzip } from 'node:zlib'
 import { refuse } from './model-relay-access'
+import { emitRelayPush } from './model-relay-push-events'
 import { basicAuthorization, type ForgeCredential } from './model-relay-git-credentials'
 
 /** Mirrors never grow past this; a push beyond it is refused with that reason. */
@@ -18,6 +19,8 @@ export type MirrorPush = {
   branch: string
   /** The task the launch works for: the only one that may push a branch it made. */
   owner: string
+  /** The Dispatch named in the push event; null for a launch started without one. */
+  dispatchId: string | null
   /** The repository's protected branches, fetched as the push's base so it stays thin. */
   baseBranches: readonly string[]
   /** Whether a grant still has a live launch; namespaces of ended ones are pruned. */
@@ -298,6 +301,14 @@ export async function pushThroughMirror(
     if (!branchOnForge) {
       await git(['-C', mirror, 'config', ownerKey(push.branch), push.owner])
     }
+    const head = await git(['-C', mirror, 'rev-parse', '--verify', own])
+    emitRelayPush({
+      forge: push.forge,
+      repo: push.repo,
+      branch: push.branch,
+      head: head.stdout.toString('utf8').trim(),
+      dispatchId: push.dispatchId
+    })
   }
   res.writeHead(200, {
     'content-type': 'application/x-git-receive-pack-result',
