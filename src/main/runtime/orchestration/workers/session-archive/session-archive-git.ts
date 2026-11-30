@@ -255,8 +255,12 @@ export async function deleteRestoreBranch(repoPath: string, branch: string): Pro
 export async function findRestoredWorktree(
   repoPath: string,
   name: string,
-  head: string
+  repo: Pick<PackedRepo, 'head' | 'branch'>
 ): Promise<{ path: string; branch: string; dirty: boolean } | null> {
+  const { head } = repo
+  // Only a branch a restore makes: the archived name, or one with a -resumed-<n> suffix.
+  const restoreBranch = (branch: string): boolean =>
+    repo.branch === null || branch === repo.branch || branch.startsWith(`${repo.branch}-resumed-`)
   const listed = await gitOrNull(repoPath, ['worktree', 'list', '--porcelain'])
   for (const entry of (listed ?? '').split('\n\n')) {
     const fields = new Map(
@@ -264,7 +268,13 @@ export async function findRestoredWorktree(
     )
     const path = fields.get('worktree')
     const branch = fields.get('branch')?.replace(/^refs\/heads\//, '')
-    if (path && branch && fields.get('HEAD') === head && path.split(/[\\/]/).pop() === name) {
+    if (
+      path &&
+      branch &&
+      restoreBranch(branch) &&
+      fields.get('HEAD') === head &&
+      path.split(/[\\/]/).pop() === name
+    ) {
       const status = await gitOrNull(path, ['status', '--porcelain'])
       return { path, branch, dirty: status !== null }
     }

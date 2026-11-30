@@ -1,6 +1,7 @@
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/remote-run-links'
 import { ARCHIVE_HERE, relayLatestTurn } from './session-archive-relay'
+import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 
 /** A Task a move or resume is restoring onto a host now, and the host its work came from. */
 export type RestoringTaskWork = { taskId: string; sourceDispatchId: string }
@@ -28,8 +29,8 @@ export function restoringTasksOnHost(
 }
 
 /**
- * Before a pool member is destroyed: copy the newest archived turn of every unfinished worker that
- * ran there to this Orca. Null when all are saved (or there is nothing to save), else why not.
+ * Before a pool member is destroyed: copy the newest archived turn of every live attempt there (the
+ * Task's current one, not settled or superseded) to this Orca. Null when all are saved (or there is nothing to save), else why not.
  */
 export async function memberWorkArchived(
   runtime: OrcaRuntimeService,
@@ -39,8 +40,9 @@ export async function memberWorkArchived(
   const rows = db.db
     .prepare(
       `SELECT d.dispatch_id, d.task_id, d.conversation_id FROM remote_dispatches d
-         JOIN tasks t ON t.id = d.task_id
-        WHERE d.environment_id = ? AND t.status != 'completed'`
+         JOIN remote_placements p ON p.task_id = d.task_id AND p.dispatch_id = d.dispatch_id
+        WHERE d.environment_id = ? AND d.task_settled_here = 0
+          AND d.status IN ('pending', 'dispatched')`
     )
     .all(environmentId)
   const unsaved: string[] = []
@@ -62,7 +64,11 @@ export async function memberWorkArchived(
           ARCHIVE_HERE
         )
           .then(() => true)
-          .catch(() => false)
+          // A worker that never ended a turn has nothing archived, and nothing to save.
+          .catch(
+            (error: unknown) =>
+              error instanceof OrchestrationError && error.code === 'session_archive_missing'
+          )
       : false
     if (!saved) {
       unsaved.push(dispatchId)
