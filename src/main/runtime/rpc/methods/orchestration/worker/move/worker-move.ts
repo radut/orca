@@ -32,7 +32,7 @@ import {
   type MoveSource
 } from './worker-move-plan'
 import { claimLease, federationLeases } from './worker-move-leases'
-import { ARCHIVE_HERE, relayTurnForMove } from './session-archive-relay'
+import { ARCHIVE_HERE, relayTurnForMove, type RelayedTurn } from './session-archive-relay'
 import { noticeWorkerMoved } from './worker-move-notice'
 import { reattachAfterMove } from './worker-move-attachments'
 import { requireLostSource } from './worker-move-lost-source'
@@ -161,9 +161,9 @@ async function runMove(
     const to = target ? serverHost(runtime, source.taskId, target) : ARCHIVE_HERE
     // A lost host cannot serve its archive: the target's or this Orca's shared copy stands in.
     const from = kind === 'resuming' ? null : sourceHost(runtime, source)
-    const turn = await relayTurnForMove(runtime, ref, from, to)
+    const relayed = await relayTurnForMove(runtime, ref, from, to)
     setTaskMovePhase(db, source.taskId, move.generation, 'starting')
-    const receipt = await startOnTarget(ctx, params, move, target?.name, turn !== null)
+    const receipt = await startOnTarget(ctx, params, move, target?.name, relayed)
     const moved = dispatchIdOf(receipt)
     finishTaskMove(db, source.taskId, move.generation, moved)
     if (to.kind === 'server') {
@@ -189,7 +189,7 @@ async function runMove(
       toEnvironmentId: target?.environmentId ?? null,
       kind,
       generation: move.generation,
-      turn
+      turn: relayed?.turn ?? null
     })
     reattachAfterMove(ctx, params, move, moved, kind)
     return { moved: true, from: params.dispatch, dispatchId: moved, to: params.to, receipt }
@@ -232,7 +232,8 @@ async function startOnTarget(
   params: MoveParams,
   move: TaskMoveGenerationRow,
   targetName: string | undefined,
-  archived: boolean
+  /** Null: nothing was archived, so the retry starts over from the Task. */
+  archived: RelayedTurn | null
 ): Promise<unknown> {
   const start = WorkerStartParams.parse({
     from: params.from,
@@ -242,7 +243,10 @@ async function startOnTarget(
     retryOf: params.dispatch,
     // The target makes the worktree from the archive; new-top-level is what a server accepts first.
     worktree: 'new-top-level',
-    ...(params.repo ? { repo: params.repo } : {}),
+    // A resume nobody typed names no project: the one the worker was started in.
+    ...(params.repo || archived?.repoSelector
+      ? { repo: params.repo ?? archived?.repoSelector }
+      : {}),
     ...(targetName ? { on: targetName } : {}),
     // Without an archived turn the retry starts over from the Task.
     ...(archived
