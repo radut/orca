@@ -9,6 +9,7 @@ import {
 import { readWorkerPresence, type WorkerPresence } from '../worker-presence/worker-presence-store'
 import type { OrchestrationDb } from '../orchestration-db'
 import { isSessionArchiveDispatchFenced } from '../session-archive/session-archive-records'
+import { takeMailHandedToCutTurn } from './restart-cut-mail'
 
 /** Marks a Dispatch whose worker was resumed after a restart; a second loss is not resumed again. */
 export const WORKER_RESTART_RESUMED_STAGE = 'restart_resumed'
@@ -260,7 +261,9 @@ export function rebindRestartedWorkerTerminal(
       db.db.exec('ROLLBACK')
       return false
     }
-    // Mail the lost terminal never acknowledged is delivered again to the resumed one.
+    // Mail the cut turn was handed is in the conversation that resumes; anything else the lost
+    // terminal never acknowledged is delivered again to the resumed one.
+    takeMailHandedToCutTurn(db, `dispatch:${params.dispatchId}`, params.handle)
     db.fenceUnacknowledgedMailboxDeliveries(`dispatch:${params.dispatchId}`)
     db.db.exec('COMMIT')
     return true
