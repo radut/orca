@@ -28,14 +28,8 @@ import {
   structuredWorkerLaunchReceipt,
   type OrchestrationWorkerLaunchReceipt
 } from '../launch/worker-launch-preferences'
+import { attachedRoleOf, requireAgent, requirePlacement } from './worker-placement-guards'
 import { recordWorkerLaunchObservation } from '../../../../../../orchestration/workers/launch/worker-launch-observation'
-
-/** An attached tester's or reviewer's role, for its terminal launch. */
-function attachedRoleOf(params: WorkerStartInput): { attachedRole?: 'tester' | 'reviewer' } {
-  return params.with && (params.role === 'tester' || params.role === 'reviewer')
-    ? { attachedRole: params.role }
-    : {}
-}
 
 /** Name only the two required fields so untyped worktree accessors cannot introduce any into unions. */
 type PlacedWorktree = { id: string; repoId: string }
@@ -321,18 +315,4 @@ function workerSurfaceFactory(
       }
     }
   }
-}
-
-function requirePlacement<T>(placement: T | undefined): T {
-  if (!placement) {
-    throw new Error('Worker topology did not resolve a placement.')
-  }
-  return placement
-}
-
-function requireAgent(agent: TuiAgent | undefined): TuiAgent {
-  if (!agent) {
-    throw new Error('Worker topology did not resolve an agent.')
-  }
-  return agent
 }
