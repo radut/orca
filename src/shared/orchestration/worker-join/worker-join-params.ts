@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { HOST_TRUST_TIERS, WORK_WEIGHTS } from '../hosts/host-registry-contract'
 import { HOST_JOIN_LINK_MAX_TTL_SECONDS, JOIN_LINK_KINDS } from './worker-join-contract'
+import { JOIN_LINK_MAX_CHARACTERS } from './worker-join-link'
 
 const poolName = () =>
   z
@@ -64,3 +65,8 @@ export const JoinablePoolCreateParams = lazyZodSchema(() =>
 )
 export const JoinablePoolListParams = lazyZodSchema(() => z.object({}).strict())
 export const JoinablePoolNameParams = lazyZodSchema(() => z.object({ pool: poolName() }).strict())
+
+export const WorkerJoinLocalParams = lazyZodSchema(() =>
+  z.object({ link: z.string().min(1).max(JOIN_LINK_MAX_CHARACTERS) }).strict()
+)
+export const WorkerJoinLeaveLocalParams = lazyZodSchema(() => z.object({}).strict())

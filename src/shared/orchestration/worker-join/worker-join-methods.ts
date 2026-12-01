@@ -18,7 +18,11 @@ export const WORKER_JOIN_METHODS = {
   /** {pool} -> revokes its links, drains and retires its members (W3) */
   poolDelete: 'orchestration.joinablePoolDelete',
   /** {pool} -> JoinablePoolBundle: mints a fresh pool link into join-secret.yaml (W3) */
-  poolBundle: 'orchestration.joinablePoolBundle'
+  poolBundle: 'orchestration.joinablePoolBundle',
+  /** Worker machine, local CLI: {link} -> { started, reason? }; the link never goes on argv. */
+  localJoin: 'orchestration.workerJoinLocal',
+  /** Worker machine, local CLI: {} -> { left } */
+  localLeave: 'orchestration.workerLeaveLocal'
 } as const
 
 /** Error codes the UI words. */

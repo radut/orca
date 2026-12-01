@@ -27,6 +27,9 @@ export async function printServeReady(options: ServeOptions): Promise<void> {
     },
     output
   )
+  void import('../../runtime/orchestration/worker-join/worker-join-host-install').then((m) =>
+    m.installWorkerJoinHostFromRpc(runtimeRpc, app.getPath('userData'))
+  )
   notifyServeSupervisorReady(runtime.getRuntimeId())
   // Successful readiness disproves the previous serve-abort park.
   clearServeAbortPark(app.getPath('userData'))
