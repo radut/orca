@@ -61,6 +61,7 @@ import { renderAccountsLocationSection } from './scope/accounts-pane-location-se
 import { isSystemDefaultActive } from './scope/system-default-lanes'
 import { renderClaudeAccountsSection } from './claude/accounts-pane-claude-section'
 import { renderCodexAccountsSection } from './codex/accounts-pane-codex-section'
+import { AgentLoginSlotsSection } from './login-slots/AgentLoginSlotsSection'
 import { renderOpenCodeAccountsSection } from './providers/accounts-pane-opencode-section'
 import { MiniMaxAccountsSection } from './usage/MiniMaxAccountsSection'
 import { useUsageHostSettings } from './usage/use-usage-host-settings'
@@ -366,6 +367,7 @@ export function AccountsPane({
       : null,
     claudeSectionShown ? renderClaudeAccountsSection(model, t, intlLocale) : null,
     codexSectionShown ? renderCodexAccountsSection(model, t, intlLocale) : null,
+    <AgentLoginSlotsSection key="logins" target={accountOwner} query={searchQuery} />,
     matchesSettingsSearch(searchQuery, getAccountsAntigravitySearchEntries()) ? (
       <AntigravityAccountsSection
         key={`antigravity:${accountOwnerKey}:${accountRuntime.runtime}:${accountRuntime.wslDistro ?? ''}`}

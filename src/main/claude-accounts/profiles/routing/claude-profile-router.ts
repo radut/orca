@@ -1,4 +1,5 @@
 import { claudeAccountUsagePreparation } from './claude-account-usage-preparation'
+import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
 import { claudeProfileSelectionHomes } from './claude-profile-selection-homes'
 import { prepareClaudeProfileForLaunch } from './claude-profile-launch-preparation'
 import { getClaudeAgentViewService } from '../../../claude/agent-view/agent-view-service'
@@ -94,6 +95,9 @@ export class ClaudeProfileRouter {
   }
 
   selectedProfile(): ClaudeProfileDescriptor | null {
+    if (usesLinkedLogin('claude')) {
+      return null
+    }
     const id = getSelectedClaudeAccountIdForTarget(this.args.getSettings(), { runtime: 'host' })
     return id ? this.describe(id) : null
   }
@@ -260,7 +264,7 @@ export class ClaudeProfileRouter {
   }
 
   launchEnv(): ClaudeEnvPatch {
-    const home = this.routedHome()
+    const home = usesLinkedLogin('claude') ? this.systemDefaultHome() : this.routedHome()
     return {
       [CLAUDE_PROFILE_POINTER_ENV]: this.pointerPath,
       // Preserve the user's inherited CLAUDE_CONFIG_DIR for System default.

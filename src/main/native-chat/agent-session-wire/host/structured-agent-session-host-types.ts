@@ -203,7 +203,8 @@ export type StructuredAgentSessionHostDeps = {
   now?: () => number
   idleSweep?: Pick<StructuredAgentSessionIdleSweepDeps, 'intervalMs' | 'idleMs'>
   usageLimitAutoContinue?: {
-    isEnabled: () => boolean
+    /** With a provider: whether that agent's chats continue on their own (a converted login does). */
+    isEnabled: (provider?: AgentSessionRecord['provider']) => boolean
     subscribe: (changed: () => void) => () => void
     isWorkspaceAsleep: (workspaceId: string) => boolean
     /** The hold scope of a launch at `home` and its polled usage; undefined when it can't hold. */
@@ -216,6 +217,11 @@ export type StructuredAgentSessionHostDeps = {
     /** The saved account a start of this chat would launch on now, where one home holds several
      *  (agy's); undefined when its agent names none. */
     launchAccountId?: (record: AgentSessionRecord) => string | undefined
+    noteUsageLimit?: (
+      record: AgentSessionRecord,
+      accountId: string,
+      limited: { resetsAt?: number; turnEndedAt?: number }
+    ) => Promise<void>
     /** A saved account's name for the person, as the row shows it. */
     accountLabel?: (
       provider: AgentSessionRecord['provider'],

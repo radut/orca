@@ -156,7 +156,7 @@ export async function activateBackendRuntime(
   const featureReadiness = installOrcadFeatureReadiness()
   const { createOrcadAccountServices } =
     await import('../orcad/account-launch/orcad-account-services')
-  const accountLaunch = createOrcadAccountServices({
+  const accountLaunch = await createOrcadAccountServices({
     store: profileStore,
     setClaudeStatusLineListener: (listener) =>
       agentHookServer.setClaudeStatusLineListener(listener),
@@ -199,6 +199,11 @@ export async function activateBackendRuntime(
     }
   })
   profileShutdown.paneGrids = runtime
+  const { bindAgentLoginNotices } = await import('../agent-logins/agent-login-slot-registry')
+  bindAgentLoginNotices(
+    (notice) => runtime.dispatchOwnerNotice(notice, profileStore.getSettings().notifications),
+    (agent) => runtime.hasRunningAccountTerminal(agent)
+  )
   profileShutdown.paintLedger = runtime
   runtime.beginStructuredAgentSessionStartupOpen(chatJournal.maintenanceAfter, chatJournal.open)
   const relay = await attachOrcadRuntimeServices({

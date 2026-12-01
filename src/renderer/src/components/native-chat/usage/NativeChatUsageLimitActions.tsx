@@ -17,6 +17,8 @@ import type { AgentSessionContinuationRequest } from '../../../../../shared/agen
 import { ClaudeSwitcherMenu } from '@/components/status-bar/accounts/ClaudeSwitcherMenu'
 import { AntigravityChatSwitcherMenu } from '@/components/status-bar/accounts/AntigravityChatSwitcherMenu'
 import { ProviderAccountChatButton } from '@/components/status-bar/accounts/ProviderAccountChatButton'
+import { useAgentLoginSlots } from '@/components/settings/accounts/login-slots/agent-login-slots-client'
+import { AgentLoginUsageLimitPicker } from '@/components/settings/accounts/login-slots/AgentLoginUsageLimitPicker'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
@@ -151,6 +153,20 @@ export function NativeChatUsageLimitActionsProvider({
         />
       )
     }
+  }
+  // A converted agent switches its one login link: pick the login here, then continue.
+  const loginSlot = useAgentLoginSlots(pane.target, {
+    enabled: active,
+    poll: false
+  }).state?.slots.find((slot) => slot.agent === pane.agent && slot.adopted)
+  if (loginSlot && active && pane.isVisible) {
+    account = loginSlot.autoSwitch ? null : (
+      <AgentLoginUsageLimitPicker
+        slot={loginSlot}
+        target={pane.target}
+        onSwitched={() => view.continueUsageLimit()}
+      />
+    )
   }
   const openHandOff = useCallback(async (): Promise<void> => {
     if (!canHandOff || !directory || !recovery.epoch || !isTuiAgent(pane.agent)) {

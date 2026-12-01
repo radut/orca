@@ -39,6 +39,22 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     return this.state[provider]
   }
 
+  refreshAfterLinkedAccountChange(provider: 'claude' | 'codex'): void {
+    const target = provider === 'claude' ? this.claudeFetchTarget : this.codexFetchTarget
+    if (target.runtime !== 'host') {
+      return
+    }
+    const reading = this.state[provider]?.usageMetadata?.readingAccount
+    const outgoing = reading?.runtime === 'host' ? reading.accountId : undefined
+    const refresh =
+      provider === 'claude'
+        ? this.refreshForClaudeAccountChange(outgoing, target)
+        : this.refreshForCodexAccountChange(outgoing, target)
+    void refresh.catch((error: unknown) =>
+      console.warn('[rate-limits] Could not read usage after a linked account change:', error)
+    )
+  }
+
   /** When an automatic read of each provider was last admitted, and which account's reading
    *  source the service held then; it counts only for that account. */
   private readonly automaticReadingAt: Partial<
