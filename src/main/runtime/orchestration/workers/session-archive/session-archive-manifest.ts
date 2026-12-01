@@ -35,7 +35,9 @@ export const SessionArchiveManifest = lazyZodSchema(() => {
       model: z.string().nullable(),
       effort: z.string().nullable(),
       /** The coordinator's account reference, never a credential. */
-      accountRef: z.string().nullable()
+      accountRef: z.string().nullable(),
+      /** The agent's own launch flags (permission mode, model); a resume elsewhere launches with them. */
+      agentArgs: z.string().nullable().optional()
     }),
     providerSessionId: z.string().min(1),
     providerSessionKey: z.enum(['session_id', 'conversation_id']),

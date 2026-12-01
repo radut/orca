@@ -37,7 +37,11 @@ import type { WorkerStartInput } from './start/worker-start-input'
 import { withTerminalUsage } from './start/worker-start-terminal-usage'
 import { snapshotCoordinatorChatPermission } from './start/worker-chat-permission'
 import { prepareWorkerQuestionLink } from './start/worker-question-link'
-import { withArchiveResume, withRestoredBranch } from './start/worker-start-archive-resume'
+import {
+  carryArchivedResumeSession,
+  withArchiveResume,
+  withRestoredBranch
+} from './start/worker-start-archive-resume'
 import { prepareAttachedStart } from '../../../../orchestration/workers/attach/attached-start'
 
 type WorkerStartContext = Pick<
@@ -147,6 +151,7 @@ export async function startWorker(
   void noteTerminalFallbackOnItem(runtime, note, receipt).catch(warnItemNote)
   const next = withKeepOpenDefault(runtime, params.worktree, withWorkerStartNext(receipt))
   const started = withTerminalUsage(runtime, withLink(withRun(next)))
+  carryArchivedResumeSession(db, started, launchParams.archivedResume)
   return checked && started && typeof started === 'object'
     ? { ...started, linkedItem: checked.linkedItem }
     : withRestoredBranch(started, archived.archivedResume?.branch)

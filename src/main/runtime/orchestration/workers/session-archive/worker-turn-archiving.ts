@@ -93,7 +93,9 @@ export async function archiveTurnAtFence(
       agent: session.agent,
       model: options.model ?? null,
       effort: options.effort ?? null,
-      accountRef: null
+      accountRef: null,
+      // Flags only: its command and env name this host's paths and accounts.
+      agentArgs: session.launchConfig?.agentArgs ?? null
     },
     session,
     unsentMail: readUnsentMail(db, dispatchId),

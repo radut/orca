@@ -3,7 +3,11 @@ import { getConnectionExecutionHostId } from '../../../../../../../shared/execut
 import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
-import type { WorkerResumeSession } from '../../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
+import {
+  carryWorkerResumeSession,
+  type WorkerResumeSession
+} from '../../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
+import { buildSleepingAgentLaunchConfig } from '../../../../../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
 import { recordSessionArchiveDispatch } from '../../../../../orchestration/db/session-archive/session-archive-records'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import { restoreSessionArchive } from '../../../../../orchestration/workers/session-archive/session-archive-restore'
@@ -67,22 +71,7 @@ export async function withArchiveResume<T extends WorkerStartInput>(
     acceptsAgent: isTuiAgent
   })
   const { manifest } = restored
-  if (!isTuiAgent(manifest.launch.agent)) {
-    throw new OrchestrationError(
-      'worker_agent_unavailable',
-      `The archived worker ran ${manifest.launch.agent}, which this server cannot resume.`
-    )
-  }
-  const session: WorkerResumeSession = {
-    agent: manifest.launch.agent,
-    providerSession: {
-      key: manifest.providerSessionKey,
-      id: manifest.providerSessionId,
-      cwd: restored.cwd,
-      transcriptPath: restored.transcriptPath
-    },
-    captureHostId: getConnectionExecutionHostId(null)
-  }
+  const session = resumedSessionOf(manifest, restored)
   return {
     ...params,
     worktree: `id:${restored.worktreeId}`,
@@ -98,6 +87,57 @@ export async function withArchiveResume<T extends WorkerStartInput>(
       repoSelector: params.repo ?? manifest.repoSelector
     }
   }
+}
+
+/**
+ * The archived conversation as this host resumes it: in the restored worktree, launched with the
+ * flags the worker started with (its permission mode and model), so it runs as it did before.
+ */
+export function resumedSessionOf(
+  manifest: Pick<SessionArchiveManifest, 'launch' | 'providerSessionKey' | 'providerSessionId'>,
+  restored: { cwd: string; transcriptPath: string }
+): WorkerResumeSession {
+  const { agent, agentArgs } = manifest.launch
+  if (!isTuiAgent(agent)) {
+    throw new OrchestrationError(
+      'worker_agent_unavailable',
+      `The archived worker ran ${agent}, which this server cannot resume.`
+    )
+  }
+  return {
+    agent,
+    providerSession: {
+      key: manifest.providerSessionKey,
+      id: manifest.providerSessionId,
+      cwd: restored.cwd,
+      transcriptPath: restored.transcriptPath
+    },
+    captureHostId: getConnectionExecutionHostId(null),
+    ...(agentArgs ? { launchConfig: buildSleepingAgentLaunchConfig({ agentArgs }) } : {})
+  }
+}
+
+/** The resumed conversation is the new worker's until its own pane names one, so a restart here
+ *  resumes it in place and its later turns are archived. */
+export function carryArchivedResumeSession(
+  db: OrchestrationDb,
+  receipt: unknown,
+  resume: ArchivedWorkerResume | undefined
+): void {
+  const dispatchId =
+    receipt && typeof receipt === 'object' && 'dispatchId' in receipt ? receipt.dispatchId : null
+  if (!resume || typeof dispatchId !== 'string') {
+    return
+  }
+  const { agent, providerSession, launchConfig } = resume.session
+  carryWorkerResumeSession(db, dispatchId, {
+    resume_session: JSON.stringify({
+      agent,
+      providerSession,
+      connectionId: null,
+      ...(launchConfig ? { launchConfig } : {})
+    })
+  })
 }
 
 /** Brings the archived conversation back in the restored worktree; null lets a fresh agent start. */
