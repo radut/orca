@@ -200,6 +200,11 @@ export class TerminalWorkerTurnStops {
     if (approval && sent) {
       this.deps.markApprovalReported(approval.approvalId)
     }
+    // A pending prompt is a fence too: the tool call it asks about has not run.
+    if (resolved.target.kind === 'local') {
+      const dispatchId = resolved.target.dispatch.id
+      this.deps.onTurnFence?.(dispatchId, () => this.stillStopped(stop) !== null)
+    }
   }
 
   /** A prompt's dialog can paint after its hook posts, as a background subagent's did. */
