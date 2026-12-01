@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { usageLimitAccountFacts } from '../../worker-accounts/worker-account-report-facts'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { dispatchReportMailbox } from '../reports/dispatch-report-mailbox'
 import { hasOutboundCoordinatorReport } from '../../db/messages/dispatch-outbound-coordinator-report'
@@ -116,6 +117,8 @@ export type WorkerTurnStopReportDeps = {
   chatWaitsOnBackground?: (sessionId: string) => boolean
   /** A person stopped this chat's background work at or after `since`. */
   backgroundStopRequestedSince?: (sessionId: string, since: number) => boolean
+  /** A worker of this host rests at a turn fence: its turn can be archived while `stillAtFence`. */
+  onTurnFence?: (dispatchId: string, stillAtFence: () => boolean) => void
 }
 
 export function workerTurnStopDispatchId(target: WorkerTurnStopDispatch): string {
@@ -180,6 +183,7 @@ export function sendWorkerReport(
     dispatchId,
     handle: stop.from,
     ...(stop.requestError ? stop.requestError.facts : { stopReason: stop.reason }),
+    ...usageLimitAccountFacts(db, dispatchId, stop.requestError?.kind),
     ...(stop.approval ? { approval: stop.approval } : {})
   }
   // A worker_done its Run home has not acknowledged yet is still a report.
