@@ -1,3 +1,4 @@
+import { readAgentSessionFailureFact } from '../../../shared/agent-session/failures/agent-session-failure'
 import { agentTurnVerdict } from '../../../shared/agent-status/lifecycle/agent-turn-outcome'
 import {
   readAgentJournalTurn,
@@ -92,17 +93,47 @@ export function readJournalSqlUsageLimitCut(
     return null
   }
   const limit = readJournalSqlTurnUsageLimit(state, latest.item.itemId, floor)
-  if (!limit) {
+  const turnEndedAt = latest.item.recoveredAt ?? latest.lifecycle.completedAt
+  const chain = readUsageLimitChain(state, latest.item.itemId)
+  // An automatic continue the provider failed for a moment gets one retry: a retry's own turn is
+  // not opened by a usage-limit continue, so its chain is 0 and it never retries again.
+  const retryAt =
+    !limit && chain > 0 && turnEndedAt !== undefined && turnFailedTransiently(state, latest.item)
+      ? turnEndedAt + TRANSIENT_RETRY_DELAY_MS
+      : undefined
+  if (!limit && retryAt === undefined) {
     return null
   }
+  const resetsAt = limit ? limit.resetsAt : retryAt
   const fence = state.itemFence(latest.item.itemId)
   return {
     turnItemId: latest.item.itemId,
-    chain: readUsageLimitChain(state, latest.item.itemId),
+    chain,
     ...(fence === undefined ? {} : { fence }),
-    ...(limit.resetsAt !== undefined ? { resetsAt: limit.resetsAt } : {}),
-    turnEndedAt: latest.item.recoveredAt ?? latest.lifecycle.completedAt
+    ...(resetsAt !== undefined ? { resetsAt } : {}),
+    turnEndedAt
   }
+}
+
+const TRANSIENT_RETRY_DELAY_MS = 60_000
+const TRANSIENT_DETAIL = /overload|\b5\d\d\b|internal server error|bad gateway/i
+
+/** The provider's server failed (overloaded or 5xx); not a refusal, sign-in or usage limit. */
+function turnFailedTransiently(
+  state: JournalSqlStatusContext,
+  turn: JournalStatusItem['item']
+): boolean {
+  for (const { item } of state.select({ kind: 'scoped-statuses', turnItemId: turn.itemId })) {
+    const body = state.displayed(item.itemId)?.body
+    const fact = body?.kind === 'status' ? readAgentSessionFailureFact(body.failure) : null
+    if (
+      fact?.kind === 'providerUnavailable' ||
+      (fact?.kind === 'providerResponseFailed' && TRANSIENT_DETAIL.test(fact.detail?.text ?? ''))
+    ) {
+      return true
+    }
+  }
+  return false
 }
 
 /** The usage limit a turn's own status rows report, whatever else is pending in the chat. */

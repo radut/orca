@@ -26,14 +26,44 @@ import {
   hostShellEnvironmentRevision
 } from '../environment/structured-agent-shell-environment'
 import { usageLimitAccountSources } from './usage-limit-account-usage'
+import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
+import {
+  linkedChatAccount,
+  noteLinkedChatUsageLimit
+} from '../../../agent-logins/agent-login-chat-account'
+import {
+  agentLoginWitness,
+  getAgentLoginSlots,
+  subscribeAgentLoginSwitches
+} from '../../../agent-logins/agent-login-slot-registry'
 
-/** agy's saved accounts share one home, so a hold also reads which one a start would use. */
+/** agy's saved accounts share one home, so a hold also reads which one a start would use; a
+ *  converted agent's login link moving makes holds attribute again too. */
 function withSavedAccounts(sources: ReturnType<typeof usageLimitAccountSources>) {
-  const { witness, ...accounts } = AGY_USAGE_LIMIT_ACCOUNTS
+  const { witness, subscribeAccounts, ...accounts } = AGY_USAGE_LIMIT_ACCOUNTS
   return {
     ...sources,
     ...accounts,
-    accountWitness: (provider: string) => sources.accountWitness(provider) + witness(provider)
+    launchAccountId: (record: AgentSessionRecord) =>
+      linkedChatAccount(record)?.accountId ?? accounts.launchAccountId(record),
+    noteUsageLimit: (
+      record: AgentSessionRecord,
+      id: string,
+      limited: { resetsAt?: number; turnEndedAt?: number }
+    ) =>
+      noteLinkedChatUsageLimit(
+        getAgentLoginSlots(),
+        record,
+        id,
+        limited.resetsAt,
+        limited.turnEndedAt
+      ),
+    subscribeAccounts: (changed: () => void) => {
+      const stops = [subscribeAccounts(changed), subscribeAgentLoginSwitches(changed)]
+      return () => stops.forEach((stop) => stop())
+    },
+    accountWitness: (provider: string) =>
+      sources.accountWitness(provider) + witness(provider) + agentLoginWitness(provider)
   }
 }
 
@@ -84,8 +114,10 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
   /** Read the setting live so turning it off stops every pending automatic continuation. */
   protected usageLimitAutoContinueHostDeps(): StructuredAgentSessionHostDeps['usageLimitAutoContinue'] {
     return {
-      isEnabled: () =>
-        this.requireStore().getSettings().nativeChatAutoContinueAfterUsageLimit === true,
+      // A converted login always resumes at reset: its chats were promised to follow the account.
+      isEnabled: (provider) =>
+        this.requireStore().getSettings().nativeChatAutoContinueAfterUsageLimit === true ||
+        ((provider === 'claude' || provider === 'codex') && usesLinkedLogin(provider)),
       subscribe: (changed) => this.requireStore().onSettingsChanged?.(changed) ?? (() => {}),
       isWorkspaceAsleep: (workspaceId) => this.isWorktreeTerminalSleepHeld(workspaceId),
       ...withSavedAccounts(

@@ -175,6 +175,7 @@ const ManagedDataAccountsStateSchema = z
 
 export const AccountsSnapshotSchema = z
   .object({
+    loginSlotRevision: z.number().optional(),
     // Older hosts omit managed OpenCode and Devin profiles.
     opencode: ManagedDataAccountsStateSchema.optional(),
     devin: ManagedDataAccountsStateSchema.optional(),
@@ -182,14 +183,16 @@ export const AccountsSnapshotSchema = z
       .object({
         accounts: z.array(ClaudeAccountSummarySchema),
         activeAccountId: AccountIdSchema.nullable(),
-        activeAccountIdsByRuntime: RuntimeSelectionSchema.optional()
+        activeAccountIdsByRuntime: RuntimeSelectionSchema.optional(),
+        systemDefaultLinked: z.literal(true).optional()
       })
       .passthrough(),
     codex: z
       .object({
         accounts: z.array(CodexAccountSummarySchema),
         activeAccountId: AccountIdSchema.nullable(),
-        activeAccountIdsByRuntime: RuntimeSelectionSchema.optional()
+        activeAccountIdsByRuntime: RuntimeSelectionSchema.optional(),
+        systemDefaultLinked: z.literal(true).optional()
       })
       .passthrough(),
     rateLimits: z
