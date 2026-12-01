@@ -248,6 +248,9 @@ export async function activateBackendRuntime(
   runtime.agentTransitions.seedRestoredRows()
   void runtime.sidebarFacts?.reconcileSortStampTiers(getLocalPtyProvider())
 
+  void import('../startup/runtime-startup/fleet-integration-wiring')
+    .then((m) => m.wireFleetPieces(runtime))
+    .catch((error: unknown) => console.warn('[fleet] wiring failed', error))
   registerOrcadRuntimeShutdownSteps(runtime, registerCleanup)
 
   // Recovery establishes terminal/dispatch identities before fencing observations.
