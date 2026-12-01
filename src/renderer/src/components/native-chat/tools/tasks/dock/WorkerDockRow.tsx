@@ -117,13 +117,21 @@ export const WorkerDockRow = memo(function WorkerDockRow({
     row.progressNote
       ? row.progressNote
       : ''
+  // Why the scheduler chose its host, for a worker a selector or spread placed.
+  const placed = row?.placement
+    ? t('components.native-chat.workerDock.placedOn', 'Placed on {{host}}: {{why}}', {
+        host: row.placement.host,
+        why: row.placement.why
+      })
+    : ''
   const label = [
     mixed && row ? workerDockKindLabel(t, row.kind) : '',
     row ? workerDockSpokenTitle(row.kind, title) : title,
     row?.kind === 'worker' ? workerDockAgentLabel(row.agent) : '',
     state,
     progress,
-    remote
+    remote,
+    placed
   ]
     .filter(Boolean)
     .join(' · ')
@@ -138,6 +146,7 @@ export const WorkerDockRow = memo(function WorkerDockRow({
         type="button"
         data-worker-dock-open={rowId}
         aria-label={label}
+        title={placed || undefined}
         aria-disabled={row ? undefined : true}
         className="flex h-8 min-w-0 flex-1 items-center gap-2 pl-2 text-left text-sm whitespace-nowrap after:absolute after:inset-0 after:rounded-md focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring aria-disabled:text-muted-foreground"
         onClick={(event) => {
