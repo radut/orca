@@ -17,7 +17,7 @@ afterEach(() => {
 })
 
 describe('restart holds', () => {
-  it('holds work until its home answers that hold, and hands the answer over exactly once', () => {
+  it('holds work until its home answers that hold, and keeps the answer until the hold is settled', () => {
     const store = new OrchestrationDb(':memory:')
     db = store
     const runtime = { getOrchestrationDb: () => store }
@@ -40,10 +40,12 @@ describe('restart holds', () => {
     expect(answerRestartHold(runtime, { dispatchId: 'ctx_a', heldAt, verdict: 'go' })).toEqual({
       status: 'stale_answer'
     })
+    // Another held worker's listener, subscribed first, must not use up this answer.
+    const other: RestartHoldAnswer[] = []
+    onRestartHoldAnswer(runtime, (answer) => other.push(answer))
     const seen: RestartHoldAnswer[] = []
     onRestartHoldAnswer(runtime, (answer) => seen.push(answer))
-    onRestartHoldAnswer(runtime, () => undefined)
-    expect(seen).toEqual([{ dispatchId: 'ctx_a', holdId, verdict: 'superseded' }])
+    expect(seen).toContainEqual({ dispatchId: 'ctx_a', holdId, verdict: 'superseded' })
 
     settleRestartHold(runtime, holdId)
     expect(readRestartHold(store, 'ctx_a')).toBeNull()

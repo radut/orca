@@ -2,15 +2,14 @@ import { randomUUID } from 'node:crypto'
 import type { OrchestrationDb } from '../orchestration-db'
 
 /** Work a remote home owns that this host would resume after its own restart: held, not started,
- *  until the home answers. verdict: null until then; delivered once the resumer took the answer.
- *  On disk: a hold outlives another restart, and so does an answer not yet acted on. */
+ *  until the home answers. verdict: null until then. On disk: a hold outlives another restart, and so
+ *  does an answer the resumer has not settled yet. */
 export const RESTART_HOLD_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS restart_holds (
   dispatch_id  TEXT PRIMARY KEY,
   hold_id      TEXT NOT NULL UNIQUE,
   held_at      TEXT NOT NULL,
-  verdict      TEXT CHECK(verdict IN ('go', 'superseded')),
-  delivered    INTEGER NOT NULL DEFAULT 0
+  verdict      TEXT CHECK(verdict IN ('go', 'superseded'))
 );
 `
 
@@ -21,7 +20,6 @@ export type RestartHold = {
   holdId: string
   heldAt: string
   verdict: RestartHoldVerdict | null
-  delivered: boolean
 }
 
 type Row = {
@@ -29,15 +27,13 @@ type Row = {
   hold_id: string
   held_at: string
   verdict: string | null
-  delivered: number
 }
 
 const toHold = (row: Row): RestartHold => ({
   dispatchId: row.dispatch_id,
   holdId: row.hold_id,
   heldAt: row.held_at,
-  verdict: row.verdict === 'go' || row.verdict === 'superseded' ? row.verdict : null,
-  delivered: Number(row.delivered) === 1
+  verdict: row.verdict === 'go' || row.verdict === 'superseded' ? row.verdict : null
 })
 
 function readRow(db: OrchestrationDb, sql: string, value: string): RestartHold | null {
@@ -82,19 +78,13 @@ export function recordRestartVerdict(
   return Number(result.changes) > 0
 }
 
-/** Answers not yet handed to the resumer, each marked taken as it is returned. */
-export function takeRestartAnswers(db: OrchestrationDb): RestartHold[] {
+/** Answered holds the resumer has not settled yet: each listener picks its own by holdId. */
+export function listAnsweredRestartHolds(db: OrchestrationDb): RestartHold[] {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SELECT * over this table returns its row shape.
   const rows = db.db
-    .prepare(
-      'SELECT * FROM restart_holds WHERE verdict IS NOT NULL AND delivered = 0 ORDER BY rowid'
-    )
+    .prepare('SELECT * FROM restart_holds WHERE verdict IS NOT NULL ORDER BY rowid')
     .all() as Row[]
-  const mark = db.db.prepare('UPDATE restart_holds SET delivered = 1 WHERE hold_id = ?')
-  return rows.map((row) => {
-    mark.run(row.hold_id)
-    return toHold(row)
-  })
+  return rows.map(toHold)
 }
 
 /** Unanswered holds of work in Runs this home coordinates here; nothing for anyone else. */
