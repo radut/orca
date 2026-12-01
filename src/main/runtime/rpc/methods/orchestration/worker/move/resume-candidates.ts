@@ -8,6 +8,8 @@ import { federationLeases, type DispatchLeaseEvent, type LeaseHost } from './wor
 export type WorkerTargetRequest = {
   taskId: string
   agent?: string
+  /** The weight the worker was placed with; placement assumes heavy without it. */
+  weight?: 'light' | 'heavy'
   exclude: string[]
   needs: 'resume'
 }
@@ -21,6 +23,20 @@ export type ResumeHost = LeaseHost &
 const PickedTargets = lazyZodSchema(() =>
   z.object({ ok: z.literal(true), targets: z.array(z.string().nullable()) })
 )
+const PickRefused = lazyZodSchema(() => z.object({ ok: z.literal(false), reason: z.string() }))
+
+// Why the last try found no host, per lost Dispatch: told to the Run when auto-resume gives up.
+const refusals = new Map<string, string>()
+
+export function noteResumeRefusal(dispatchId: string, reason: string): void {
+  refusals.set(dispatchId, reason)
+}
+
+export function takeResumeRefusal(dispatchId: string): string | undefined {
+  const reason = refusals.get(dispatchId)
+  refusals.delete(dispatchId)
+  return reason
+}
 
 /**
  * Where a lost worker may resume, best first (`here` is this coordinator): placement's choice when
@@ -51,19 +67,42 @@ async function placementTargets(
   event: DispatchLeaseEvent
 ): Promise<string[]> {
   const record = getRemoteDispatch(runtime.getOrchestrationDb(), event.dispatchId)
-  const answer = await pick({
+  const weight = recordedWeight(runtime, event.dispatchId)
+  const answer: unknown = await pick({
     taskId: event.taskId,
     ...(record?.agent ? { agent: record.agent } : {}),
+    ...(weight ? { weight } : {}),
     exclude: [event.environmentId],
     needs: 'resume'
-  }).catch(() => null)
+  }).catch((error: unknown) => ({
+    ok: false,
+    reason: error instanceof Error ? error.message : String(error)
+  }))
   const parsed = PickedTargets.safeParse(answer)
   if (!parsed.success) {
     // A refusal names why nothing fits; the next try asks again.
-    console.warn('[orchestration] no host to resume a lost worker on', event.dispatchId, answer)
+    const refused = PickRefused.safeParse(answer)
+    const reason = refused.success ? refused.data.reason : 'placement gave no answer'
+    console.warn('[orchestration] no host to resume a lost worker on', event.dispatchId, reason)
+    noteResumeRefusal(event.dispatchId, reason)
     return []
   }
   return parsed.data.targets.map((target) => target ?? 'here')
+}
+
+/** The weight placement recorded for the worker's start; none on builds without its needs table. */
+function recordedWeight(runtime: ResumeHost, dispatchId: string): 'light' | 'heavy' | undefined {
+  try {
+    const weight = runtime
+      .getOrchestrationDb()
+      .db.prepare(
+        `SELECT weight FROM host_work_needs WHERE dispatch_id = ? ORDER BY created_at DESC LIMIT 1`
+      )
+      .get(dispatchId)?.weight
+    return weight === 'light' || weight === 'heavy' ? weight : undefined
+  } catch {
+    return undefined
+  }
 }
 
 export function serverLeaseStates(runtime: LeaseHost): Map<string, string> {
