@@ -7,6 +7,7 @@ import {
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
 import {
+  coordinatorHasElection,
   coordinatorLeaseHeld,
   requestCoordinatorLeaseRecheck,
   selfFenceCoordinator
@@ -22,6 +23,15 @@ export type CoordinatorTermAnnouncement = {
   hosts: { environmentId: string; name: string; outcome: CoordinatorTermAnnounceOutcome }[]
 }
 
+const warnedHosts = new Set<string>()
+
+function warnOnce(host: string, message: string): void {
+  if (!warnedHosts.has(host)) {
+    warnedHosts.add(host)
+    console.error(message)
+  }
+}
+
 function reportedHigherTerm(
   response: RuntimeRpcResponse<unknown>,
   epoch: number
@@ -35,7 +45,7 @@ function reportedHigherTerm(
 }
 
 /**
- * A host follows a newer term of this identity: stop, unless this replica's lease is still valid. Then either our view
+ * A host follows a newer term of this identity: an elected replica stops, unless its lease is still valid. Then either our view
  * of the Lease is behind (split brain) or the host is wrong: the election re-reads the Lease at once and fences us if
  * we lost it; if we still lead, the host's claim is logged as a security warning and changes nothing.
  */
@@ -46,6 +56,15 @@ export function observeCoordinatorTermResponse(
   const epoch = configuredCoordinatorEpoch()
   const higher = epoch === undefined ? undefined : reportedHigherTerm(response, epoch)
   if (higher === undefined) {
+    return
+  }
+  // No election behind this term (a single coordinator): stepping down would only restart into the same refusal,
+  // and that host refuses every call from it anyway. Say how to fix it instead of exiting on a host's word.
+  if (!coordinatorHasElection()) {
+    warnOnce(
+      host,
+      `[orchestration] Host ${host} follows coordinator term ${higher}, above this coordinator's fixed term ${epoch}; it refuses every call from here. If this is the coordinator meant to lead, set ORCA_COORDINATOR_EPOCH above ${higher}.`
+    )
     return
   }
   if (coordinatorLeaseHeld()) {

@@ -86,6 +86,12 @@ export function leaseRefusal(reading: LeaseReading, nowUnixMs: number): string |
 
 let selfFenceExit: Exit = (code) => process.exit(code)
 let leaseHeldNow: (() => boolean) | undefined
+let hasElection = false
+
+/** True when an election (a lease file) stands behind this term; a single coordinator has a fixed term and none. */
+export function coordinatorHasElection(): boolean {
+  return hasElection
+}
 let leaseRecheckFile: string | undefined
 let lastRecheckUnixMs = 0
 const RECHECK_MIN_SPACING_MS = 1_000
@@ -195,7 +201,7 @@ export function installCoordinatorTermFromEnv(
   const { epoch, leaseFile } = settings
   const lease = leaseFile ? watchLeaseFile(leaseFile, epoch, now) : undefined
   leaseRecheckFile = leaseFile ? `${leaseFile}.recheck` : undefined
-  // No lease file means no election vouches for this term: a host's higher term then wins.
+  hasElection = lease !== undefined
   leaseHeldNow = () => lease !== undefined && lease.refusal() === undefined
   configureCoordinatorTerm({
     epoch,
