@@ -5,6 +5,7 @@ import {
   type TerminalWorkerRestartResumeDeps
 } from '../orchestration/workers/restart-resume/terminal-worker-restart-resume'
 import { awaitHomeAnswer } from '../orchestration/workers/restart-resume/restart-home-answer'
+import { workerFleetOn } from '../orchestration/federation/worker-fleet-switch'
 import { TerminalWorkerRestartOffers } from '../orchestration/workers/restart-resume/terminal-worker-restart-offers'
 import { reconsiderRestAfterWait } from '../orchestration/workers/turn-stops/worker-presence-report'
 import {
@@ -95,11 +96,16 @@ function createTerminalWorkerRestartResume(
     | 'reportContinueWithheld'
     | 'decideHeldRest'
     | 'offersChanged'
-  >
+  >,
+  /** The worker fleet's switch: off, a peer Run's work resumes without waiting for its home. */
+  fleetOn: () => boolean
 ): TerminalWorkerRestartResume {
   const resume = new TerminalWorkerRestartResume({
     ...owners,
     homeAnswer: (dispatchId) => {
+      if (!fleetOn()) {
+        return null
+      }
       const db = runtime.getExistingOrchestrationDb()
       return db ? awaitHomeAnswer({ getOrchestrationDb: () => db }, dispatchId) : null
     },
@@ -159,27 +165,31 @@ export const RESUME_WORK_ON_RESTART_ENV = 'ORCA_RESUME_WORK_ON_RESTART'
 
 export abstract class OrcaRuntimeWithTerminalWorkerRestartResume extends OrcaRuntimeWithWindowlessTerminalActivity {
   private offersNoticeQueued = false
-  protected readonly terminalWorkerRestartResume = createTerminalWorkerRestartResume(this, {
-    // A headless worker host has no one to accept an offer: its operator turns resume on by env.
-    resumeWorkOnRestart: () =>
-      this.store?.getSettings?.()?.nativeChatResumeWorkOnRestart === true ||
-      process.env[RESUME_WORK_ON_RESTART_ENV] === '1',
-    reportResting: (paneKey) => this.terminalWorkerTurnStops.reportRestingPane(paneKey),
-    reportContinueWithheld: (dispatchId, handle, hold) =>
-      this.reportWithheldRestartContinue(dispatchId, handle, hold),
-    decideHeldRest: (dispatchId) =>
-      reconsiderRestAfterWait(`dispatch:${dispatchId}`, this.workerTurnStopReportDeps),
-    // One notice per sweep, however many workers it offered.
-    offersChanged: () => {
-      if (!this.offersNoticeQueued) {
-        this.offersNoticeQueued = true
-        queueMicrotask(() => {
-          this.offersNoticeQueued = false
-          this.notifier?.restartOffersChanged?.()
-        })
+  protected readonly terminalWorkerRestartResume = createTerminalWorkerRestartResume(
+    this,
+    {
+      // A headless worker host has no one to accept an offer: its operator turns resume on by env.
+      resumeWorkOnRestart: () =>
+        this.store?.getSettings?.()?.nativeChatResumeWorkOnRestart === true ||
+        process.env[RESUME_WORK_ON_RESTART_ENV] === '1',
+      reportResting: (paneKey) => this.terminalWorkerTurnStops.reportRestingPane(paneKey),
+      reportContinueWithheld: (dispatchId, handle, hold) =>
+        this.reportWithheldRestartContinue(dispatchId, handle, hold),
+      decideHeldRest: (dispatchId) =>
+        reconsiderRestAfterWait(`dispatch:${dispatchId}`, this.workerTurnStopReportDeps),
+      // One notice per sweep, however many workers it offered.
+      offersChanged: () => {
+        if (!this.offersNoticeQueued) {
+          this.offersNoticeQueued = true
+          queueMicrotask(() => {
+            this.offersNoticeQueued = false
+            this.notifier?.restartOffersChanged?.()
+          })
+        }
       }
-    }
-  })
+    },
+    () => workerFleetOn(() => this.store?.getSettings?.())
+  )
   // A graph sync places a restarted pane's new process: its resumed agent may have reported already.
   protected readonly recheckAfterGraphSync = this.graphSyncCallbacks.push(() =>
     this.terminalWorkerRestartResume.recheckHeldPanes()

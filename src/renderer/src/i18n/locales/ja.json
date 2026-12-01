@@ -30858,7 +30858,11 @@
       "keywordHosts": "ホスト",
       "keywordPools": "プール",
       "keywordWorkers": "ワーカー",
-      "toggleLabel": "フリートページのオン/オフ"
+      "toggleLabel": "フリートページのオン/オフ",
+      "workerFleetTitle": "ワーカーフリート",
+      "workerFleetDescription": "ワーカーを実行するペアリング済みホストを監視します。ホストの喪失やスリープを検知し、復帰時に作業を保留し、ワーカーを別のホストで再開または移動し、空きのあるホストを選び、ワーカーにログインを渡します。オフのときは --on のワーカーは従来どおり動作します。",
+      "keywordMove": "移動",
+      "workerFleetToggleLabel": "ワーカーフリートを切り替え"
     },
     "budgetDialog": {
       "used": "現在ワーカーは {{ram}} と CPU {{cpu}} 個を使用しています。",

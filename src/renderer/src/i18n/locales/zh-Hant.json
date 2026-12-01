@@ -30861,7 +30861,11 @@
       "keywordHosts": "主機",
       "keywordPools": "集區",
       "keywordWorkers": "worker",
-      "toggleLabel": "開啟或關閉機群頁面"
+      "toggleLabel": "開啟或關閉機群頁面",
+      "workerFleetTitle": "Worker 叢集",
+      "workerFleetDescription": "監控執行 Worker 的已配對主機：發現主機遺失或休眠，在喚醒時暫停其工作，在另一台主機上恢復或移動 Worker，選擇有空餘資源的主機，並為 Worker 提供登入。關閉時，--on Worker 照舊執行。",
+      "keywordMove": "移動",
+      "workerFleetToggleLabel": "切換 Worker 叢集"
     },
     "budgetDialog": {
       "used": "worker 目前占用 {{ram}} 和 {{cpu}} 個 CPU。",

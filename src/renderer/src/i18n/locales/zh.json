@@ -31303,7 +31303,11 @@
       "keywordHosts": "主机",
       "keywordPools": "池",
       "keywordWorkers": "worker",
-      "toggleLabel": "开启或关闭机群页面"
+      "toggleLabel": "开启或关闭机群页面",
+      "workerFleetTitle": "Worker 集群",
+      "workerFleetDescription": "监控运行 Worker 的已配对主机：发现主机丢失或休眠，在唤醒时暂停其工作，在另一台主机上恢复或迁移 Worker，选择有空余资源的主机，并为 Worker 提供登录。关闭时，--on Worker 照旧运行。",
+      "keywordMove": "迁移",
+      "workerFleetToggleLabel": "切换 Worker 集群"
     },
     "budgetDialog": {
       "used": "worker 现在占用 {{ram}} 和 {{cpu}} 个 CPU。",

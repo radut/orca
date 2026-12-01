@@ -23,6 +23,7 @@ import {
 } from './worker-account-handouts'
 import { pickWorkerAccount } from './worker-account-pick'
 import { hostTakesWorkerLogins } from './worker-account-trust'
+import { isWorkerFleetOn } from '../federation/worker-fleet-switch'
 
 type LimitReport = {
   dispatchId: string
@@ -259,6 +260,9 @@ export function afterWorkerItemImported(
   db: OrchestrationDb,
   item: SwitchItem
 ): void {
+  if (!isWorkerFleetOn(runtime)) {
+    return
+  }
   revokeRelayTokensOfSettledWorker(db, item)
   // A worker on an account this Orca gave it that hit its limit moves to one with usage.
   void switchAccountAfterUsageLimit(runtime, db, item).catch(() => {

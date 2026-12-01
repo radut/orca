@@ -31718,7 +31718,11 @@
       "keywordHosts": "hosts",
       "keywordPools": "pools",
       "keywordWorkers": "workers",
-      "toggleLabel": "Toggle the Fleet page"
+      "toggleLabel": "Toggle the Fleet page",
+      "workerFleetTitle": "Worker fleet",
+      "workerFleetDescription": "Watch paired hosts that run workers: notice when one is lost or asleep, hold its work on wake, resume or move workers to another host, pick hosts with room, and hand workers a login. Off, --on workers run as before.",
+      "keywordMove": "move",
+      "workerFleetToggleLabel": "Toggle the worker fleet"
     },
     "budgetDialog": {
       "used": "Workers hold {{ram}} and {{cpu}} CPUs now.",

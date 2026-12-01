@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store'
 import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   workerDockClearable,
@@ -133,10 +134,12 @@ export function useWorkerDockOwnerActions(
       track(capturedIds, () => acknowledge(captured))
     }
   }, [acknowledge, identities, track])
-  // A move answers once the worker runs elsewhere; until then its row shows as busy.
+  // A move answers once the worker runs elsewhere; until then its row shows as busy. Moves are
+  // part of the worker fleet: no Move while its switch is off.
+  const fleetOn = useAppStore((s) => s.settings?.experimentalWorkerFleet === true)
   const move = useMemo<WorkerDockMove | null>(
     () =>
-      party
+      party && fleetOn
         ? {
             loadTargets: async () =>
               readWorkerDockMoveTargets(
@@ -152,7 +155,7 @@ export function useWorkerDockOwnerActions(
               )
           }
         : null,
-    [party, target, track]
+    [fleetOn, party, target, track]
   )
   return {
     pending,

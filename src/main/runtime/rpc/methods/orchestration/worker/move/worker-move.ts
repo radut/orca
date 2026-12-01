@@ -38,6 +38,7 @@ import { reattachAfterMove } from './worker-move-attachments'
 import { requireLostSource } from './worker-move-lost-source'
 import { requireTargetProject } from './worker-move-target-check'
 import { noteWorkerPlacedByMove, noteWorkerSuperseded } from './worker-superseded-hooks'
+import { refuseWhenWorkerFleetOff } from '../../../../../orchestration/federation/worker-fleet-switch'
 
 const SEAL_TIMEOUT_MS = 180_000
 
@@ -68,6 +69,7 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
     permission: 'workspace',
     params: WorkerMoveTargetsParams,
     handler: async (_params, { runtime }) => {
+      refuseWhenWorkerFleetOff(runtime, 'Moving a worker')
       const servers = await runtime.listOrchestrationWorkerServers().catch(() => [])
       return {
         targets: [
@@ -92,6 +94,11 @@ export async function moveWorker(
   kind: 'moving' | 'resuming'
 ): Promise<unknown> {
   const { runtime } = ctx
+  // Every move goes through here: the RPC, an automatic resume and a host drain.
+  refuseWhenWorkerFleetOff(
+    runtime,
+    kind === 'resuming' ? 'Resuming a lost worker' : 'Moving a worker'
+  )
   const source = describeSource(runtime, params.dispatch)
   const target =
     params.to === MOVE_TO_HERE ? null : await runtime.resolveOrchestrationWorkerServer(params.to)

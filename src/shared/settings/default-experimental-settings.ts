@@ -15,5 +15,6 @@ export const DEFAULT_EXPERIMENTAL_SETTINGS = {
   experimentalEphemeralVms: false,
   experimentalWslHosts: false,
   experimentalOrchestrationPanel: false,
-  experimentalFleetDashboard: false
+  experimentalFleetDashboard: false,
+  experimentalWorkerFleet: false
 } satisfies Partial<GlobalSettings>

@@ -2,6 +2,7 @@ import { WakeAnswerParams } from '../../../../../../shared/rpc-contract/orchestr
 import { runtimeHostWakeFreeze } from '../../../../orchestration/federation/wake/runtime-host-wake-freeze'
 import { answerRestartHold } from '../../../../orchestration/federation/wake/restart-holds'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
+import { refuseWhenWorkerFleetOff } from '../../../../orchestration/federation/worker-fleet-switch'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 
 export const ORCHESTRATION_WAKE_ANSWER_METHODS = [
@@ -28,6 +29,8 @@ export const ORCHESTRATION_WAKE_ANSWER_METHODS = [
       if (restarted) {
         return restarted
       }
+      // Off, this host froze nothing after a wake, and an answer must not start the freeze.
+      refuseWhenWorkerFleetOff(runtime, 'Answering for work held after a wake')
       const freeze = runtimeHostWakeFreeze(runtime)
       const result = await freeze.answer(
         params.dispatch,

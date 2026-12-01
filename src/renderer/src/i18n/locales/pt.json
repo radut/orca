@@ -32182,7 +32182,11 @@
       "keywordHosts": "hosts",
       "keywordPools": "pools",
       "keywordWorkers": "workers",
-      "toggleLabel": "Ativar ou desativar a página Frota"
+      "toggleLabel": "Ativar ou desativar a página Frota",
+      "workerFleetTitle": "Frota de workers",
+      "workerFleetDescription": "Acompanha os hosts pareados que executam workers: percebe quando um se perde ou dorme, retém o trabalho dele ao acordar, retoma ou move workers para outro host, escolhe hosts com espaço e entrega um login aos workers. Desligado, os workers --on funcionam como antes.",
+      "keywordMove": "mover",
+      "workerFleetToggleLabel": "Ativar ou desativar a frota de workers"
     },
     "budgetDialog": {
       "used": "Os workers ocupam {{ram}} e {{cpu}} CPUs agora.",

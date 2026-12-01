@@ -11,6 +11,7 @@ import type { PlacedStart } from './host-named-placement'
 import { linkWorkNeeds } from '../db/hosts/host-work-needs-store'
 import { recordWorkerAttachment } from '../db/worker-dispatch/worker-attachment-store'
 import type { PlacementExplanation } from '../../../../shared/orchestration/hosts/host-placement-explain'
+import { isWorkerFleetOn } from '../federation/worker-fleet-switch'
 
 /** Not routed: run here, with these params when placement rewrote them, and drop the placement's
  *  hold on its host once that run settled; settled sees the run's answer (its Dispatch). */
@@ -86,6 +87,8 @@ export async function routeStartByPlacement(
 ): Promise<HostRouted> {
   const terminal = values.terminal
   if (
+    // Off: `--on` names one paired server, as before placement (no selectors, room checks or --with).
+    !isWorkerFleetOn(runtime) ||
     request.method !== 'orchestration.workerStart' ||
     (typeof terminal === 'string' && terminal.startsWith(ORCA_SESSION_ADDRESS_PREFIX)) ||
     values.origin !== undefined

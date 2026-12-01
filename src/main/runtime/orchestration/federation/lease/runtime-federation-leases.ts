@@ -7,6 +7,7 @@ import { evidenceNamePattern } from './federation-lease-providers'
 import { FederationLeaseMonitor } from './federation-lease-monitor'
 import { federationLeaseConfig } from './federation-lease-probe'
 import { runtimeHostRelayPause, runtimeHostWakeFreeze } from '../wake/runtime-host-wake-freeze'
+import { isWorkerFleetOn } from '../worker-fleet-switch'
 
 type LeaseRuntime = {
   getOrchestrationDb(): OrchestrationDb
@@ -18,6 +19,10 @@ export function ensureFederationLiveness(
   runtime: OrcaRuntimeService,
   transport: () => OrchestrationEnvironmentTransport | null | undefined
 ): void {
+  // Off: `--on` work runs as before the fleet, with no leases, holds or automatic moves.
+  if (!isWorkerFleetOn(runtime)) {
+    return
+  }
   runtimeFederationLeases(runtime, transport).ensure()
   runtimeHostWakeFreeze(runtime)
   runtimeHostRelayPause(runtime)

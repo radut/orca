@@ -9,6 +9,7 @@ import {
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import { refuseWhenWorkerFleetOff } from '../../../../orchestration/federation/worker-fleet-switch'
 
 export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
   // Every paired server with its lease, if this Orca has work there, and the leases on that work.
@@ -47,6 +48,7 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
     params: ServerLeaseConfirmLostParams,
     access: { kind: 'localOnly', targets: {} },
     handler: async (params, { runtime }) => {
+      refuseWhenWorkerFleetOff(runtime, 'Marking a host lost')
       const environmentId = await resolveEnvironmentId(runtime, params.server)
       const lease = runtime.getFederationLeases().confirmServerLost(environmentId)
       if (!lease) {
@@ -65,6 +67,7 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
     params: ServerLeaseSetAwayParams,
     access: { kind: 'localOnly', targets: {} },
     handler: async (params, { runtime }) => {
+      refuseWhenWorkerFleetOff(runtime, 'Marking a host away')
       const environmentId = await resolveEnvironmentId(runtime, params.server)
       return {
         lease: runtime.getFederationLeases().setAwayExpected(environmentId, params.expected)
@@ -78,6 +81,7 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
     params: ServerLeaseConfirmLostParams,
     access: { kind: 'localOnly', targets: {} },
     handler: async (params, { runtime }) => {
+      refuseWhenWorkerFleetOff(runtime, 'Removing a host from the fleet')
       const environmentId = await resolveEnvironmentId(runtime, params.server)
       try {
         return { lease: runtime.getFederationLeases().markServerLeft(environmentId) }
@@ -95,6 +99,7 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
     params: DispatchLeaseResolveParams,
     access: { kind: 'localOnly', targets: {} },
     handler: (params, { runtime }) => {
+      refuseWhenWorkerFleetOff(runtime, 'Resolving a lost worker')
       const at = new Date().toISOString()
       let resolution: FederationLeaseResolution
       if (params.resolution === 'replaced') {

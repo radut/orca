@@ -169,6 +169,8 @@ export type RuntimeStore = {
     floatingTerminalEnabled?: GlobalSettings['floatingTerminalEnabled']
     // The Fleet page's switch: fleet RPCs, the fleet log and drains act only while it is on.
     experimentalFleetDashboard?: GlobalSettings['experimentalFleetDashboard']
+    // The worker fleet's switch: leases, wake holds, moves, placement and logins act only while it is on.
+    experimentalWorkerFleet?: GlobalSettings['experimentalWorkerFleet']
     floatingTerminalCwd?: GlobalSettings['floatingTerminalCwd']
     floatingTerminalTrustedCwds?: GlobalSettings['floatingTerminalTrustedCwds']
     agentStatusHooksEnabled?: GlobalSettings['agentStatusHooksEnabled']

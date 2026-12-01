@@ -31750,7 +31750,11 @@
       "keywordHosts": "hôtes",
       "keywordPools": "pools",
       "keywordWorkers": "workers",
-      "toggleLabel": "Activer ou désactiver la page Flotte"
+      "toggleLabel": "Activer ou désactiver la page Flotte",
+      "workerFleetTitle": "Flotte de workers",
+      "workerFleetDescription": "Surveiller les hôtes appairés qui exécutent des workers : détecter un hôte perdu ou en veille, retenir son travail au réveil, reprendre ou déplacer les workers vers un autre hôte, choisir des hôtes avec de la place et donner une connexion aux workers. Désactivé, les workers --on fonctionnent comme avant.",
+      "keywordMove": "déplacer",
+      "workerFleetToggleLabel": "Activer ou désactiver la flotte de workers"
     },
     "budgetDialog": {
       "used": "Les workers occupent {{ram}} et {{cpu}} CPU en ce moment.",

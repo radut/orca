@@ -31686,7 +31686,11 @@
       "keywordHosts": "ana makineler",
       "keywordPools": "havuzlar",
       "keywordWorkers": "worker'lar",
-      "toggleLabel": "Filo sayfasını aç veya kapat"
+      "toggleLabel": "Filo sayfasını aç veya kapat",
+      "workerFleetTitle": "Worker filosu",
+      "workerFleetDescription": "Worker çalıştıran eşleştirilmiş ana bilgisayarları izler: biri kaybolduğunda ya da uyuduğunda fark eder, uyanınca işini bekletir, worker'ları başka bir ana bilgisayarda sürdürür ya da oraya taşır, yeri olan ana bilgisayarları seçer ve worker'lara oturum verir. Kapalıyken --on worker'lar eskisi gibi çalışır.",
+      "keywordMove": "taşı",
+      "workerFleetToggleLabel": "Worker filosunu aç/kapat"
     },
     "budgetDialog": {
       "used": "Worker'lar şu anda {{ram}} ve {{cpu}} CPU kullanıyor.",

@@ -31760,7 +31760,11 @@
       "keywordHosts": "hosts",
       "keywordPools": "grupos",
       "keywordWorkers": "workers",
-      "toggleLabel": "Activar o desactivar la página Flota"
+      "toggleLabel": "Activar o desactivar la página Flota",
+      "workerFleetTitle": "Flota de workers",
+      "workerFleetDescription": "Vigila los hosts emparejados que ejecutan workers: detecta cuando uno se pierde o duerme, retiene su trabajo al despertar, reanuda o mueve workers a otro host, elige hosts con espacio y da a los workers un inicio de sesión. Desactivado, los workers --on funcionan como antes.",
+      "keywordMove": "mover",
+      "workerFleetToggleLabel": "Activar o desactivar la flota de workers"
     },
     "budgetDialog": {
       "used": "Los workers ocupan ahora {{ram}} y {{cpu}} CPU.",

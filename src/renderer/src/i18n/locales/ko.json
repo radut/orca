@@ -31642,7 +31642,11 @@
       "keywordHosts": "호스트",
       "keywordPools": "풀",
       "keywordWorkers": "워커",
-      "toggleLabel": "플릿 페이지 켜기/끄기"
+      "toggleLabel": "플릿 페이지 켜기/끄기",
+      "workerFleetTitle": "워커 플릿",
+      "workerFleetDescription": "워커를 실행하는 페어링된 호스트를 감시합니다. 호스트가 사라지거나 잠들면 알아채고, 깨어날 때 작업을 보류하며, 워커를 다른 호스트에서 재개하거나 옮기고, 여유가 있는 호스트를 고르고, 워커에게 로그인을 건넵니다. 끄면 --on 워커는 이전처럼 실행됩니다.",
+      "keywordMove": "이동",
+      "workerFleetToggleLabel": "워커 플릿 전환"
     },
     "budgetDialog": {
       "used": "현재 워커가 {{ram}}와 CPU {{cpu}}개를 사용 중입니다.",

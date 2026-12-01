@@ -8,6 +8,7 @@ import { workerAccountCandidates } from '../../../../../../orchestration/worker-
 import { workerAccountGrantLaunchEnv } from '../../../../../../orchestration/worker-accounts/worker-account-grant-store'
 import { localWorkerAccountPinEnv } from '../../../../../../orchestration/worker-accounts/worker-account-local-pin'
 import { pickWorkerAccount } from '../../../../../../orchestration/worker-accounts/worker-account-pick'
+import { refuseWhenWorkerFleetOff } from '../../../../../../orchestration/federation/worker-fleet-switch'
 
 type AccountStart = Pick<WorkerStartInput, 'account' | 'accountGrant' | 'agent' | 'terminal'>
 
@@ -27,6 +28,7 @@ export async function resolveWorkerAccountLaunchEnv(
   if (!params.account && !params.accountGrant) {
     return undefined
   }
+  refuseWhenWorkerFleetOff(runtime, '--account')
   if (params.terminal) {
     throw refusal('--account starts a new agent, so it cannot reuse --terminal.')
   }

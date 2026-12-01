@@ -31264,7 +31264,11 @@
       "keywordHosts": "Hosts",
       "keywordPools": "Pools",
       "keywordWorkers": "Worker",
-      "toggleLabel": "Flottenseite ein- oder ausschalten"
+      "toggleLabel": "Flottenseite ein- oder ausschalten",
+      "workerFleetTitle": "Worker-Flotte",
+      "workerFleetDescription": "Gekoppelte Hosts mit Workern überwachen: erkennen, wenn einer verloren geht oder schläft, seine Arbeit beim Aufwachen anhalten, Worker auf einem anderen Host fortsetzen oder dorthin verschieben, Hosts mit freien Ressourcen wählen und Workern eine Anmeldung geben. Aus laufen --on-Worker wie bisher.",
+      "keywordMove": "verschieben",
+      "workerFleetToggleLabel": "Worker-Flotte umschalten"
     },
     "budgetDialog": {
       "used": "Worker belegen jetzt {{ram}} und {{cpu}} CPUs.",
