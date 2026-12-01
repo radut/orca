@@ -5,6 +5,7 @@ import { COORDINATOR_HOST_ID } from '../../../../shared/orchestration/hosts/host
 import { recordFleetEvent, noteFleetChanged } from './fleet-event-bus'
 import { listFleetHostWorkers } from './fleet-host-workers'
 import { drainTarget, runDrain } from './fleet-drain-runner'
+import { isFleetDashboardOn } from './fleet-dashboard-switch'
 import { fleetJobView } from './fleet-job-view'
 import { listOpenHostJobs } from '../db/hosts/host-job-store'
 import type { FleetHostJob } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
@@ -85,7 +86,7 @@ export async function undrainHost(
   const environmentId = await fleetHostId(runtime, params.host)
   const db = runtime.getOrchestrationDb()
   const ended = endHostDrain(db, environmentId)
-  if (ended) {
+  if (ended && isFleetDashboardOn(runtime)) {
     recordFleetEvent(db, {
       kind: 'host_drain_ended',
       environmentId,

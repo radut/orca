@@ -15,6 +15,7 @@ import { readHostLogins } from './host-logins'
 import { rememberPairing } from './relay/relay-git-mapping'
 import { readHostResources } from '../../hosts/host-resources'
 import { drainingHostIds } from '../db/hosts/host-drain-store'
+import { isFleetDashboardOn, type FleetSwitchHost } from '../fleet-dashboard/fleet-dashboard-switch'
 
 export type HostRegistryRuntime = HostFactsRuntime & {
   getOrchestrationDb(): OrchestrationDb
@@ -22,7 +23,7 @@ export type HostRegistryRuntime = HostFactsRuntime & {
   resolveOrchestrationWorkerServer(selector: string): Promise<OrchestrationWorkerServer>
   /** Where this coordinator puts worktrees, for its own free-disk figure. */
   readWorktreeRoot?(): string | undefined
-}
+} & FleetSwitchHost
 
 /** never: the stored facts only; stale: ask hosts whose facts are old; always: ask every host. */
 export type FactsRefresh = 'never' | 'stale' | 'always'
@@ -140,7 +141,8 @@ export async function listRegisteredHosts(
   )
   const ownFacts = await coordinatorFacts(runtime)
   const loads = countHostLoads(db, [COORDINATOR_HOST_ID, ...servers.map((s) => s.environmentId)])
-  const draining = drainingHostIds(db)
+  // A drain only holds while the owner has Fleet on; turned off, the host takes work again.
+  const draining = isFleetDashboardOn(runtime) ? drainingHostIds(db) : new Set<string>()
   const entries = [
     { environmentId: COORDINATOR_HOST_ID, name: COORDINATOR_HOST_ID, peerFingerprint: null },
     ...servers

@@ -9,6 +9,7 @@ import {
 import { COORDINATOR_HOST_ID } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import { noteFleetChanged } from './fleet-event-bus'
 import { listFleetHostWorkers } from './fleet-host-workers'
+import { isFleetDashboardOn } from './fleet-dashboard-switch'
 
 const DRAIN_CALLER = 'orca:host-drain'
 /** Moves under way at once per host: each copies a turn archive, so a few, not all. */
@@ -107,7 +108,8 @@ export async function runDrain(runtime: OrcaRuntimeService, environmentId: strin
     for (;;) {
       const db = runtime.getOrchestrationDb()
       const drain = listHostDrains(db).get(environmentId)
-      if (!drain) {
+      // Turned off, drains stop moving workers; the flag waits for Fleet to come back or an undrain.
+      if (!drain || !isFleetDashboardOn(runtime)) {
         return
       }
       const deadline = Date.parse(drain.since) + DRAIN_TURN_DEADLINE_MS

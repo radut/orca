@@ -3,6 +3,7 @@ import { isPersonCaller } from '../../rpc/methods/orchestration/access/worker-ap
 import { OrchestrationError } from '../orchestration-error'
 import { COORDINATOR_HOST_ID } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import type { OrcaRuntimeService } from '../../orca-runtime'
+import { isFleetDashboardOn, type FleetSwitchHost } from './fleet-dashboard-switch'
 
 export type FleetActionContext = Pick<
   RpcContext,
@@ -34,19 +35,8 @@ export async function fleetHostId(
 
 export const FLEET_FEATURE_OFF = 'feature_off'
 
-type SettingsHost = { requireStore(): { getSettings(): { experimentalFleetDashboard?: boolean } } }
-
-/** The owner's switch for the whole Fleet feature on this coordinator. */
-export function isFleetDashboardOn(runtime: SettingsHost): boolean {
-  try {
-    return runtime.requireStore().getSettings().experimentalFleetDashboard === true
-  } catch {
-    return false
-  }
-}
-
 /** Off means off: no reads, streams or actions answer while the owner has the page turned off. */
-export function requireFleetDashboardOn(runtime: SettingsHost): void {
+export function requireFleetDashboardOn(runtime: FleetSwitchHost): void {
   if (!isFleetDashboardOn(runtime)) {
     throw new OrchestrationError(
       FLEET_FEATURE_OFF,

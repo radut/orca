@@ -13,7 +13,7 @@ import type {
 } from '../../../../shared/orchestration/federation/federation-lease-contract'
 import type { FleetEventInput } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { noteFleetChanged, recordFleetEvent } from './fleet-event-bus'
-import { isFleetDashboardOn } from './fleet-owner-gate'
+import { isFleetDashboardOn } from './fleet-dashboard-switch'
 
 type RecorderRuntime = Parameters<typeof isFleetDashboardOn>[0] & {
   getOrchestrationDb(): OrchestrationDb

@@ -57,6 +57,14 @@ async function readHosts(runtime: OrcaRuntimeService): Promise<FleetHost[]> {
       .servers.map((lease) => [lease.environmentId, lease])
   )
   const drains = listHostDrains(db)
+  // Drains pause while Fleet is off; the first read after it is back carries them on.
+  if (
+    [...drains.values()].some((d) =>
+      d.workers.some((w) => w.state === 'waiting_for_turn' || w.state === 'moving')
+    )
+  ) {
+    void import('./fleet-drain-runner').then(({ resumeHostDrains }) => resumeHostDrains(runtime))
+  }
   const jobs = new Map<string, FleetHostJob[]>()
   for (const job of listOpenHostJobs(db)) {
     const view = fleetJobView(job)

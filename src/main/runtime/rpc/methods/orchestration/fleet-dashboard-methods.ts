@@ -102,7 +102,7 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
     permission: 'workspace',
     params: FleetHostUndrainParams,
     handler: async (params, ctx) => {
-      await requireFleetOn(ctx.runtime)
+      // Undrain only lifts a restriction: it answers even while Fleet is off.
       const { undrainHost } =
         await import('../../../orchestration/fleet-dashboard/fleet-host-drain')
       return undrainHost(ctx.runtime, params, ctx)
