@@ -30,12 +30,21 @@ export function agentHistoryRoots(env: NodeJS.ProcessEnv = process.env): AgentHi
   }
 }
 
-/** Archiving runs on a host with a shared archive root, or for a Dispatch a move placed here. */
+/**
+ * Archiving runs on a host with a shared archive root, for a Dispatch a move placed here, and for
+ * any worker another Orca placed here: that Orca pulls each turn so it can resume the worker
+ * elsewhere if this host is lost, with no shared storage.
+ */
 export function archivesTurnsHere(db: OrchestrationDb, dispatchId: string): boolean {
-  return (
-    Boolean(process.env[SESSION_ARCHIVE_DIR_ENV]?.trim()) ||
-    getSessionArchiveDispatch(db, dispatchId) !== undefined
-  )
+  if (process.env[SESSION_ARCHIVE_DIR_ENV]?.trim()) {
+    return true
+  }
+  if (getSessionArchiveDispatch(db, dispatchId) !== undefined) {
+    return true
+  }
+  const taskId = db.getDispatchContextById(dispatchId)?.task_id
+  const runId = taskId ? db.getTask(taskId)?.run_id : undefined
+  return runId !== undefined && db.getPeerRun(runId) !== undefined
 }
 
 /** A worker of this host rests at a turn fence: archive the turn. Errors are recorded, never thrown. */
