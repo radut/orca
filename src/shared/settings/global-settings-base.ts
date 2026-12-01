@@ -1,3 +1,4 @@
+import type { AiReviewGlobalSettings } from '../ai-review/ai-review-types'
 import type { AntigravityChatAuthSettings } from '../agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { FleetDashboardSettings } from '../orchestration/fleet-dashboard/fleet-dashboard-settings'
 import type { EmulatorOpeningSettings } from '../emulator/emulator-opening-preferences'
@@ -91,4 +92,5 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   UiLanguageSettings &
   ChatDeleteSettings &
   StatusBarMemorySettings &
-  FloatingWorkspaceRolloutSettings
+  FloatingWorkspaceRolloutSettings &
+  AiReviewGlobalSettings
