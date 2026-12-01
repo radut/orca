@@ -1,5 +1,6 @@
 import type { CommandHandler } from './dispatch'
 import { AUTH_HANDLER_GROUP } from '../accounts/auth-handler-group'
+import { ORCHESTRATION_FLEET_HANDLER_GROUP } from './orchestration-fleet-handler-group'
 import { BOT_HANDLER_GROUPS } from '../bots/bot-handler-groups'
 import { BROWSER_HANDLER_GROUPS } from '../browser/browser-handler-groups'
 import { JIRA_HANDLER_GROUP } from '../jira/jira-handler-group'
@@ -42,6 +43,11 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     name: 'account',
     keys: ['account add', 'account list', 'account select', 'account rm'],
     load: async () => (await import('../accounts/account.js')).ACCOUNT_HANDLERS
+  },
+  {
+    name: 'account-worker-login',
+    keys: ['account worker-login set', 'account worker-login clear', 'account worker-login list'],
+    load: async () => (await import('../accounts/worker-login-commands.js')).WORKER_LOGIN_HANDLERS
   },
   AUTH_HANDLER_GROUP,
   {
@@ -141,6 +147,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'orchestration worker-show',
       'orchestration worker-read',
       'orchestration worker-stop',
+      'orchestration worker-move',
       'orchestration approve',
       'orchestration deny',
       'orchestration worker-abandon',
@@ -162,6 +169,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () =>
       (await import('../orchestration/orchestration-handlers.js')).ORCHESTRATION_HANDLERS
   },
+  ORCHESTRATION_FLEET_HANDLER_GROUP,
   {
     name: 'emulator',
     keys: [
