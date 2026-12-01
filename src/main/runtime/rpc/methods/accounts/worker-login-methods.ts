@@ -10,6 +10,7 @@ import {
   saveClaudeWorkerToken
 } from '../../../../claude-accounts/worker-tokens/claude-worker-token-store'
 import { hostAccountIdentities } from '../../../agent-session/environment/host-account-identities'
+import { getClaudeProfileRouter } from '../../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 
 /** Logins this coordinator hands to workers on paired servers; the values never leave this host
  *  through these methods, only whether each account has one. */
@@ -63,7 +64,11 @@ export const WORKER_LOGIN_METHODS = [
       if (clientKind !== undefined && clientKind !== 'runtime') {
         throw new Error('Only a coordinator paired with this host reads who its agents run as.')
       }
-      return hostAccountIdentities(await runtime.getAccountsSnapshot())
+      // Throttled as the accounts list reads it: the personal state file is large and often rewritten.
+      return hostAccountIdentities(
+        await runtime.getAccountsSnapshot(),
+        () => getClaudeProfileRouter()?.systemDefaultLogin(5_000)?.email
+      )
     }
   })
 ]
