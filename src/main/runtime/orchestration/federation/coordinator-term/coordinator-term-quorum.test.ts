@@ -30,19 +30,24 @@ describe('coordinator term quorum', () => {
     })
   })
 
-  it('term-unaware hosts leave the denominator, unreachable ones stay in it', () => {
+  it('term-unaware hosts leave the denominator down to two; unreachable ones stay in it', () => {
     const quorum = new CoordinatorTermQuorum()
-    quorum.setFleet(['a', 'p1', 'p2', 'p3'])
-    expect(quorum.record('a', { kind: 'higher', term: 5 }).fence).toBeUndefined()
+    quorum.setFleet(['a', 'b', 'p1', 'p2', 'p3'])
     quorum.markUnaware('p1')
     quorum.markUnaware('p2')
-    // a alone among a, p3 (unreachable, still counted) is not a majority.
-    expect(quorum.current()).toBeUndefined()
-    expect(quorum.markUnaware('p3').fence).toEqual({
+    quorum.markUnaware('p3')
+    // One bad host among old pool members can't fence: the floor is two.
+    expect(quorum.record('a', { kind: 'higher', term: 5 }).fence).toBeUndefined()
+    // b unreachable still counts; once b reports higher too, two of two term-aware hosts fence.
+    expect(quorum.record('b', { kind: 'higher', term: 5 }).fence).toEqual({
       higherTerm: 5,
-      hostsReportingHigher: ['a'],
-      fleet: 1
+      hostsReportingHigher: ['a', 'b'],
+      fleet: 2
     })
+    // A lone paired host decides alone.
+    const single = new CoordinatorTermQuorum()
+    single.setFleet(['only'])
+    expect(single.record('only', { kind: 'higher', term: 3 }).fence?.fleet).toBe(1)
   })
 
   it('an empty fleet never fences', () => {

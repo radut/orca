@@ -3,7 +3,7 @@
 // already leads) must stop this one from acting on shared state. So: fenced only while a strict majority of ALL
 // paired hosts report a higher term; hosts that are unreachable or away count as not reporting one, so a bad host
 // can't win by being the only one that answers. Hosts known to be unaware of terms (older Orca, e.g. pool members)
-// can never answer either way, so they leave the denominator.
+// can never answer either way, so they leave the denominator, down to a floor of two hosts.
 
 export type HostTermAnswer = { kind: 'follows' } | { kind: 'higher'; term: number }
 
@@ -74,7 +74,10 @@ export class CoordinatorTermQuorum {
   }
 
   private evaluate(): Omit<QuorumChange, 'recanted'> {
-    const fleet = [...this.fleet].filter((host) => !this.unaware.has(host)).length
+    const termAware = [...this.fleet].filter((host) => !this.unaware.has(host)).length
+    // 'Unaware' is self-reported: it may shrink the denominator, but never below two while two or more hosts are
+    // paired, so one host decides alone only when it is the only paired host.
+    const fleet = Math.max(termAware, Math.min(2, this.fleet.size))
     const higher = [...this.answers].filter(
       (entry): entry is [string, { kind: 'higher'; term: number }] => entry[1].kind === 'higher'
     )
