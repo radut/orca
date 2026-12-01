@@ -1,24 +1,15 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { createServer as createTlsServer, request as httpsRequest } from 'node:https'
 import { pipeline } from 'node:stream'
-import {
-  ModelRelayUsageTap,
-  usageLimitResetAt,
-  type ModelRelayAccounting
-} from './model-relay-accounting'
+import { ModelRelayUsageTap, usageLimitResetAt } from './model-relay-accounting'
 import {
   freshModelRelayCredential,
   readModelRelayCredential,
   refreshModelRelayCredential,
-  type ModelRelayAccountHome,
   type ModelRelayCredential
 } from './model-relay-credentials'
-import {
-  presentedRelayToken,
-  type ModelRelayLaunch,
-  type ModelRelayLaunchTokens
-} from './model-relay-launch-tokens'
-import { authorizedLaunch, certifiedHostId, refuse } from './model-relay-access'
+import { presentedRelayToken, type ModelRelayLaunch } from './model-relay-launch-tokens'
+import { authorizedLaunch, certifiedHostId, refuse, refusedWhileFenced } from './model-relay-access'
 import { parseGitCall, relayGit } from './model-relay-git'
 import { relayNpm } from './model-relay-npm'
 import {
@@ -26,40 +17,12 @@ import {
   matchModelRelayRoute,
   upstreamHeaders,
   upstreamPath,
-  type ModelRelayAgent,
   type ModelRelayRoute
 } from './model-relay-routes'
+import type { ModelRelayServerDeps } from './model-relay-server-deps'
+export type { ModelRelayServerDeps } from './model-relay-server-deps'
 
 const MAX_REQUEST_BYTES = 64 * 1024 * 1024
-
-export type ModelRelayServerDeps = {
-  tokens: ModelRelayLaunchTokens
-  accounting: ModelRelayAccounting
-  /** Where an account's login lives here; null when this coordinator has no such account. */
-  accountHome: (agent: ModelRelayAgent, accountId: string | null) => ModelRelayAccountHome | null
-  /** A usage limit on the launch's account: the account to move it to, or undefined to pass it on. */
-  onUsageLimit?: (
-    launch: ModelRelayLaunch,
-    resetsAt: number | null
-  ) => Promise<string | null | undefined>
-  /** The relay is the only refresher of these logins (the coordinator's own agents use it too).
-   *  Otherwise the coordinator's CLIs refresh them, and an expired login waits for that. */
-  ownsRefresh: boolean
-  /** The login expired and nothing here may refresh it: remote agents wait until something does. */
-  onLoginWaiting?: (account: ModelRelayAccountHome) => void
-  /** Whether the launch's host may still use this coordinator's accounts (trust can drop). */
-  launchAllowed?: (launch: ModelRelayLaunch) => boolean
-  /** Mutual TLS: only hosts with a client certificate from this CA connect, and a token is honoured
-   *  only from the host its certificate names (URI SAN orca-host:<environmentId>). */
-  tls?: { cert: Buffer; key: Buffer; clientCa: Buffer }
-  /** What a host's own Orca may fetch on its client certificate alone: the repositories of the
-   *  work placed on it; empty refuses. Only consulted with mutual TLS. */
-  hostGitReadScope?: (environmentId: string) => Promise<readonly string[]>
-  /** Where the coordinator keeps the bare copies workers' pushes are checked in. */
-  gitMirrorRoot: string
-  /** One line per request: method, route, status; never a header or a body. */
-  log?: (line: string) => void
-}
 
 type UpstreamAnswer = {
   status: number
@@ -260,6 +223,9 @@ async function relayAny(
   res: ServerResponse,
   ownUrl: string
 ): Promise<void> {
+  if (refusedWhileFenced(res, deps.fenced)) {
+    return
+  }
   const path = req.url ?? ''
   if (!path.startsWith('/git/') && !path.startsWith('/npm/')) {
     await relay(deps, req, res)

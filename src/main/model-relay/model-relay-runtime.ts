@@ -28,6 +28,10 @@ import {
   type ModelRelayServer,
   type ModelRelayServerDeps
 } from './model-relay-server'
+import {
+  coordinatorTermFence,
+  coordinatorTermFixMessage
+} from '../runtime/orchestration/federation/coordinator-term/coordinator-term-fence'
 
 /** `host:port[,host:port]` the relay listens on: the tailnet and the LAN address. Unset: no relay. */
 export const MODEL_RELAY_LISTEN_ENV = 'ORCA_MODEL_RELAY_LISTEN'
@@ -244,6 +248,11 @@ export async function startModelRelayFromEnvironment(
           hostMayRelayNow(launch.environmentId, launch.peerFingerprint)),
     hostGitReadScope,
     onLoginWaiting: loginWaitingWarning(),
+    // A fixed-term coordinator another copy has replaced stops relaying, refreshing and forwarding pushes.
+    fenced: () => {
+      const fence = coordinatorTermFence()
+      return fence && coordinatorTermFixMessage(fence)
+    },
     log: (line) => console.info('[model-relay]', line)
   }
   // One server per address (tailnet for paired machines, LAN for pods), one set of tokens.

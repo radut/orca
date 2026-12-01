@@ -65,3 +65,15 @@ export function refuse(res: ServerResponse, status: number, message: string): vo
   res.writeHead(status, { 'content-type': 'application/json' })
   res.end(JSON.stringify({ type: 'error', error: { type: 'relay_error', message } }))
 }
+
+/** A coordinator that another copy replaced acts for no one: no relayed call, so no login refresh and no push. */
+export function refusedWhileFenced(
+  res: ServerResponse,
+  fenced: (() => string | undefined) | undefined
+): boolean {
+  const reason = fenced?.()
+  if (reason) {
+    refuse(res, 503, reason)
+  }
+  return Boolean(reason)
+}
