@@ -1,6 +1,7 @@
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { hostAccountIdentities } from '../../runtime/agent-session/environment/host-account-identities'
 import { installLocalAccountIdentities } from '../../runtime/orchestration/hosts/host-logins'
+import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { hostTrustTier } from '../../runtime/orchestration/hosts/host-settings-update'
 import {
   installHostLiveness,
@@ -53,7 +54,10 @@ export function wireFleetPieces(runtime: OrcaRuntimeService): void {
     hostTrustTier(runtime, environmentId, peerFingerprint)
   )
   installLocalAccountIdentities(async () =>
-    hostAccountIdentities(await runtime.getAccountsSnapshot())
+    hostAccountIdentities(
+      await runtime.getAccountsSnapshot(),
+      () => getClaudeProfileRouter()?.systemDefaultLogin(5_000)?.email
+    )
   )
   onWorkerSuperseded((db, worker) => {
     revokeRelayTokensOfDispatch(db, worker.conversationId, worker.dispatchId)
