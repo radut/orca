@@ -227,6 +227,10 @@ export async function activateBackendRuntime(
     () => runtime
   )
   registerCleanup(runtime.attachAgentStatusStore(agentHookServer))
+  // A coordinator's review policy switches a worker workspace's automatic review on or off.
+  const { installAiReviewWorkerAutoReview } =
+    await import('../ai-review/ai-review-worker-auto-review')
+  registerCleanup(installAiReviewWorkerAutoReview(runtime))
 
   // Headless registration threads Store into persistence; account homes prefer client then host selection.
   // WSL has no host selection and keeps the desktop-prepared environment.
