@@ -2,6 +2,7 @@ import { defineMethod, type RpcContext } from '../../core'
 import { ACCOUNT_SUBSCRIPTION_METHOD } from './account-subscription-method'
 import { ACCOUNT_RENAME_METHODS } from './account-rename-methods'
 import { AGENT_LOGIN_SLOT_METHODS } from './agent-login-slot-methods'
+import { WORKER_LOGIN_METHODS } from './worker-login-methods'
 import type { OrcadFeature } from '../../startup/orcad-readiness'
 import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
 import { HostAccountSignInFlows } from '../../../agent-session/environment/host-account-sign-in-flows'
@@ -193,6 +194,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
   }),
   ...ACCOUNT_RENAME_METHODS,
   ...AGENT_LOGIN_SLOT_METHODS,
+  ...WORKER_LOGIN_METHODS,
   defineMethod({
     name: 'accounts.addClaudeFromConfigDir',
     permission: 'accounts-admin',
