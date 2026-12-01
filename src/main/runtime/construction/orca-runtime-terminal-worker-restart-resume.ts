@@ -4,6 +4,7 @@ import {
   TerminalWorkerRestartResume,
   type TerminalWorkerRestartResumeDeps
 } from '../orchestration/workers/restart-resume/terminal-worker-restart-resume'
+import { awaitHomeAnswer } from '../orchestration/workers/restart-resume/restart-home-answer'
 import { TerminalWorkerRestartOffers } from '../orchestration/workers/restart-resume/terminal-worker-restart-offers'
 import { reconsiderRestAfterWait } from '../orchestration/workers/turn-stops/worker-presence-report'
 import {
@@ -98,6 +99,10 @@ function createTerminalWorkerRestartResume(
 ): TerminalWorkerRestartResume {
   const resume = new TerminalWorkerRestartResume({
     ...owners,
+    homeAnswer: (dispatchId) => {
+      const db = runtime.getExistingOrchestrationDb()
+      return db ? awaitHomeAnswer({ getOrchestrationDb: () => db }, dispatchId) : null
+    },
     getDb: () => runtime.getExistingOrchestrationDb(),
     closeTerminal: (handle) => runtime.closeTerminal(handle),
     setTimer: unrefTimer,

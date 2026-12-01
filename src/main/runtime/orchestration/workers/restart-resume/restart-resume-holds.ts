@@ -17,6 +17,9 @@ export const RESTART_RESUME_REOPEN_WAIT_MS = 90_000
 /** Conversations reopened at once; a restart that took many workers starts them a few at a time. */
 const RESTART_RESUME_REOPEN_CONCURRENCY = 3
 
+/** The home's answer to a held restart, and how to release its hold once acted on. */
+export type HomeAnswer = { verdict: 'go' | 'superseded'; settle: () => void }
+
 export type TerminalWorkerRestartResumeDeps = {
   getDb: () => OrchestrationDb | null
   resumeWorkOnRestart: () => boolean
@@ -61,6 +64,9 @@ export type TerminalWorkerRestartResumeDeps = {
   /** A resume now waits on a person: the restart offer is read again where it is shown. */
   offersChanged: () => void
   setTimer: (run: () => void, delayMs: number) => { cancel: () => void }
+  /** For work another Orca placed here: waits for that Orca's go before resuming; null when this
+   *  host's own work resumes at once. */
+  homeAnswer?: (dispatchId: string) => Promise<HomeAnswer> | null
 }
 
 export type HeldWorker = {
@@ -104,10 +110,20 @@ export abstract class RestartResumeHolds {
       return false
     }
     this.reopening.add(dispatchId)
+    const gate = this.deps.homeAnswer?.(dispatchId) ?? null
+    const answer = gate ? await gate : null
+    if (answer && (answer.verdict === 'superseded' || !this.held.has(dispatchId))) {
+      // The home moved it on while this host was gone: it never starts here.
+      this.reopening.delete(dispatchId)
+      this.giveUp(dispatchId)
+      answer.settle()
+      return false
+    }
     await this.reopenSlot()
     try {
       return await this.reopenNow(dispatchId, worker)
     } finally {
+      answer?.settle()
       this.reopening.delete(dispatchId)
       this.reopensRunning -= 1
       this.reopenQueue.shift()?.()
