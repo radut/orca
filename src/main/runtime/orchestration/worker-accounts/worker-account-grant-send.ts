@@ -25,6 +25,7 @@ import type { OrchestrationWorkerServer } from '../federation/environment-transp
 import type { RemoteRunLinkRow } from '../db/remote-owned/remote-run-links'
 import { callRemoteOwnedServer } from '../federation/remote-owned/remote-owned-calls'
 import { serverSupports } from '../federation/remote-owned/remote-owned-server-capability'
+import { isWorkerFleetOn, refuseWhenWorkerFleetOff } from '../federation/worker-fleet-switch'
 
 const GRANT_PUT_TIMEOUT_MS = 15_000
 
@@ -211,22 +212,29 @@ export async function grantRemoteOwnedWorkerAccount(
       timeoutMs,
       whileLink: ['open']
     })
-  const accountGrant = await grantWorkerAccountOnServer({
-    runtime,
-    params,
-    serverName: server.name,
-    grantId: grantIdFor(requestKey),
-    hostTrusted: hostTakesWorkerLogins(server.environmentId, server.peerFingerprint),
-    hostMayRelay: hostMayUseCoordinatorAccounts(server.environmentId, server.peerFingerprint),
-    relay: relayIssuer(
-      gitScope,
-      server.environmentId,
-      server.peerFingerprint,
-      hostTakesWorkerLogins(server.environmentId, server.peerFingerprint)
-    ),
-    serverTakesGrants,
-    send
-  })
+  // Off: no login or relay grant leaves this Orca; an explicit --account says why.
+  const fleetOn = isWorkerFleetOn(runtime)
+  if (!fleetOn && params.account !== undefined) {
+    refuseWhenWorkerFleetOff(runtime, '--account')
+  }
+  const accountGrant = !fleetOn
+    ? undefined
+    : await grantWorkerAccountOnServer({
+        runtime,
+        params,
+        serverName: server.name,
+        grantId: grantIdFor(requestKey),
+        hostTrusted: hostTakesWorkerLogins(server.environmentId, server.peerFingerprint),
+        hostMayRelay: hostMayUseCoordinatorAccounts(server.environmentId, server.peerFingerprint),
+        relay: relayIssuer(
+          gitScope,
+          server.environmentId,
+          server.peerFingerprint,
+          hostTakesWorkerLogins(server.environmentId, server.peerFingerprint)
+        ),
+        serverTakesGrants,
+        send
+      })
   if (accountGrant) {
     recordWorkerAccountHandout(runtime.getOrchestrationDb(), {
       grant_id: accountGrant.grantId,
