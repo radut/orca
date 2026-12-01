@@ -78,6 +78,7 @@ import { HOST_RECIPE_VM_WAKE_CAPABILITY } from '../../../shared/remote-runtime/r
 import { isDesktopBrowserBridgeHostEnabled } from '../desktop-browser-bridge/desktop-browser-bridge-registry'
 import { DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
 import { darkSwitchRuntimeCapabilities } from '../construction/dark-switch-runtime-capabilities'
+import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { supportsDurableTerminalPromptDelivery } from '../terminal/input/durable-terminal-prompt-delivery-support'
 import { RuntimeWorkspaceChangeEvents } from '../workspaces/catalog/runtime-workspace-change-events'
 import { BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY } from '../../../shared/bots/bot-item-version-capability'
@@ -171,6 +172,10 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       capabilities.push(DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY)
     }
     capabilities.push(...darkSwitchRuntimeCapabilities())
+    // The phone shows its Fleet screen only for a coordinator whose owner turned the page on.
+    if (this.store?.getSettings?.().experimentalFleetDashboard === true) {
+      capabilities.push(FLEET_DASHBOARD_RUNTIME_CAPABILITY)
+    }
     // Dev/serve installs may lack or have a partial out/mobile-web; advertise only when manifest.json validates.
     if (hasValidBundledMobileWebBundle()) {
       capabilities.push(MOBILE_WEB_BUNDLE_CAPABILITY)

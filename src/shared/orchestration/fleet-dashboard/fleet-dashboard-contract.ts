@@ -122,3 +122,6 @@ export type FleetStreamMessage =
   | { type: 'end' }
 
 export const FLEET_EVENTS_PAGE_MAX = 200
+
+/** Advertised while the coordinator's owner has the Fleet page on; the phone shows its screen then. */
+export const FLEET_DASHBOARD_RUNTIME_CAPABILITY = 'orchestration.fleet-dashboard.v1'
