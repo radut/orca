@@ -1,3 +1,4 @@
+import type { AiReviewGlobalSettings } from '../ai-review/ai-review-types'
 import type { AntigravityChatAuthSettings } from '../agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { EmulatorOpeningSettings } from '../emulator/emulator-opening-preferences'
 import type { BrowserExtensionGlobalSettings } from '../browser/extensions/browser-extension-settings'
@@ -87,4 +88,5 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   UiLanguageSettings &
   ChatDeleteSettings &
   StatusBarMemorySettings &
-  FloatingWorkspaceRolloutSettings
+  FloatingWorkspaceRolloutSettings &
+  AiReviewGlobalSettings
