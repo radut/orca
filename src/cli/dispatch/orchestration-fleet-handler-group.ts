@@ -21,7 +21,11 @@ export const ORCHESTRATION_FLEET_HANDLER_GROUP: HandlerGroup = {
     'orchestration pool-list',
     'orchestration pool-remove',
     'orchestration project-limit',
-    'orchestration project-limits'
+    'orchestration project-limits',
+    'orchestration fleet on',
+    'orchestration fleet off',
+    'orchestration fleet-page on',
+    'orchestration fleet-page off'
   ],
   load: async () =>
     (await import('../orchestration/fleet-handlers.js')).ORCHESTRATION_FLEET_HANDLERS

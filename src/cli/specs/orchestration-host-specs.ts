@@ -3,6 +3,39 @@ import type { CommandSpec } from '../discovery/command-spec'
 
 export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
   {
+    path: ['orchestration', 'fleet', 'on'],
+    summary: 'Turn the worker fleet on for the Orca host',
+    usage: 'orca orchestration fleet on [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      'The same switch as Settings > Experimental > Worker fleet, for a host with no window such as `orca serve`.'
+    ],
+    examples: ['orca orchestration fleet on', 'orca orchestration fleet on --environment build-box']
+  },
+  {
+    path: ['orchestration', 'fleet', 'off'],
+    summary: 'Turn the worker fleet off for the Orca host',
+    usage: 'orca orchestration fleet off [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: ['ORCA_WORKER_FLEET=1 in the environment of `orca serve` keeps it on regardless.'],
+    examples: ['orca orchestration fleet off']
+  },
+  {
+    path: ['orchestration', 'fleet-page', 'on'],
+    summary: 'Turn the Fleet page on for the Orca host and the phones paired with it',
+    usage: 'orca orchestration fleet-page on [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: ['The same switch as Settings > Experimental > Fleet dashboard.'],
+    examples: ['orca orchestration fleet-page on']
+  },
+  {
+    path: ['orchestration', 'fleet-page', 'off'],
+    summary: 'Turn the Fleet page off for the Orca host',
+    usage: 'orca orchestration fleet-page off [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    examples: ['orca orchestration fleet-page off']
+  },
+  {
     path: ['orchestration', 'host-list'],
     summary: 'List the hosts work can be placed on, with their settings, lease and load',
     usage: 'orca orchestration host-list [--refresh] [--json]',
