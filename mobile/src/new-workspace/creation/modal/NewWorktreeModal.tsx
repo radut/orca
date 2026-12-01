@@ -279,11 +279,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     useOptionalRouteCapability(MOBILE_PROJECT_ADMISSION_RUNTIME_CAPABILITY) && desktopClient
       ? desktopClient
       : null
-  const selectClonedRepo = useClonedRepoSelection({
-    repos,
-    retryLoad,
-    selectRepo: (repo) => selectRepo(repo, true)
-  })
+  const selectClonedRepo = useClonedRepoSelection({ repos, retryLoad, setSelectedRepo })
 
   function requestClose(): void {
     if (navigation.drawerView === 'form') {
@@ -371,6 +367,10 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
         cloneClient={cloneClient}
         onOpenClone={() => openPicker('clone')}
         onCloned={(repoId) => {
+          // The new project gets no source picked for another one.
+          if (!shouldPreserveWorkspaceSourceOnRepoChange(composer.linkedWorkItem)) {
+            composer.handleClearSmartNameSelection()
+          }
           selectClonedRepo(repoId)
           navigation.transitionDrawer('form')
         }}
