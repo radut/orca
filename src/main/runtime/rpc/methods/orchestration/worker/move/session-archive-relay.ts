@@ -65,6 +65,12 @@ export async function relayLatestTurn(
   if (target.rootId === source.rootId || target.manifest?.turn === manifest.turn) {
     return { ...relayedOf(manifest), copied: false, heldTurn: target.manifest?.turn ?? null }
   }
+  // The target's own archive (a root the worker wrote to, shared with it) takes no imports and
+  // holds the worker's newest turn: every other copy was pulled from it.
+  if (target.manifest && target.manifest.rootId === target.rootId) {
+    const held = target.manifest
+    return { ...relayedOf(held), copied: false, heldTurn: held.turn }
+  }
   const begin = { ...ref, manifest }
   const { importId } = await call<{ importId: string }>(runtime, to, 'ImportBegin', begin, () =>
     beginTurnImport(userData(), { ...begin, owner: LOCAL_OWNER })

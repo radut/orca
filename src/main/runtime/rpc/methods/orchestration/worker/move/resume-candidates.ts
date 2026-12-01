@@ -2,7 +2,13 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../../../shared/schema/lazy-zod-schema'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
-import { federationLeases, type DispatchLeaseEvent, type LeaseHost } from './worker-move-leases'
+import { getTaskMoveGeneration } from '../../../../../orchestration/db/session-archive/session-archive-records'
+import {
+  federationLeases,
+  movingOperationOf,
+  type DispatchLeaseEvent,
+  type LeaseHost
+} from './worker-move-leases'
 
 /** What placement is asked for a lost worker's new host. */
 export type WorkerTargetRequest = {
@@ -116,7 +122,22 @@ export function serverLeaseStates(runtime: LeaseHost): Map<string, string> {
 /** Still lost and unresolved: nothing came back or re-placed it meanwhile. */
 export function stillLost(runtime: LeaseHost, dispatchId: string): boolean {
   const lease = federationLeases(runtime)?.getDispatchLease(dispatchId)
-  return lease?.state === 'lost' && lease.resolution === null
+  if (lease?.state !== 'lost') {
+    return false
+  }
+  if (lease.resolution === null) {
+    return true
+  }
+  // A resume that failed keeps its `moving` claim; the next try continues that same move.
+  const operation = movingOperationOf(lease)
+  const taskId = getRemoteDispatch(runtime.getOrchestrationDb(), dispatchId)?.task_id
+  const move =
+    operation && taskId ? getTaskMoveGeneration(runtime.getOrchestrationDb(), taskId) : undefined
+  return (
+    move?.state === 'failed' &&
+    move.operation_id === operation &&
+    move.current_dispatch_id === dispatchId
+  )
 }
 
 /** Who a move nobody typed starts as: the Run's bound coordinator, else whoever made the Task,
