@@ -21,6 +21,10 @@ export function withCoordinatorTerm(
   const statusFile = process.env[ORCA_COORDINATOR_STATUS_FILE_ENV]?.trim()
   if (term && statusFile) {
     watchCoordinatorStatusFile(statusFile)
+    // Only an elected replica registers; without it the fleet view shows a single coordinator.
+    setCoordinatorReplicaStatusProvider(
+      () => coordinatorTermReplicaStatus() ?? { mode: 'unavailable' }
+    )
   }
   if (term) {
     setImmediate(() => {
