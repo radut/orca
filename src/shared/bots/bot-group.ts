@@ -7,10 +7,10 @@ import { structuredAgentTurnAnchors } from '../native-chat/transcript/turns/nati
 import { remoteMemberKey } from './bot-group-mentions'
 import { remoteAnswerLines, remoteMemberAsked } from './bot-group-remote-context'
 import type { BotGroup, BotGroupMember, BotGroupMessage } from './bot-group-schema'
+import { BOT_GROUP_SAVED_REPLY_MAX } from './bot-group-reply-preview'
 
 export {
   BotGroupCreate,
-  BotGroupRead,
   BotGroupUpdate,
   BotGroupReorder,
   BotGroupSend,
@@ -20,12 +20,15 @@ export {
   BotGroupDelete
 } from './bot-group-command-schemas'
 
+export { BotGroupReplyMode, botGroupOwnerMessageBlocks } from './bot-group-schema'
 export {
-  BotGroupReplyMode,
-  botGroupOwnerMessageBlocks,
+  BOT_GROUP_PAGE_REPLY_MAX,
+  botGroupPageReply,
   botGroupTurnReplyText,
+  botGroupTurnShowsNothing,
   withBotGroupTurnAnswer
-} from './bot-group-schema'
+} from './bot-group-reply-preview'
+export { BotGroupRead, BotGroupTurnRows } from './bot-group-read-schema'
 export type {
   BotGroup,
   BotGroupLatest,
@@ -248,7 +251,7 @@ export function botGroupCompletedReply(
         : []
     )
     .join('\n')
-  return full ? { text: full.slice(-16_000), full, completedAt } : null
+  return full ? { text: full.slice(-BOT_GROUP_SAVED_REPLY_MAX), full, completedAt } : null
 }
 
 /** What a member has not seen: posts and replies since it was last asked (all, if new), newest kept

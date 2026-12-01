@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import { readBotGroupTurnRows, type BotGroupTurnRead } from './bot-group-turn-rows'
 import type {
   BotGroup,
   BotGroupCreate,
@@ -171,6 +172,10 @@ export class BotGroupRuntime {
   readonly queues = new Map<string, Promise<void>>()
   /** Operations whose native admission is in flight. */
   readonly deliveries = new Set<string>()
+  readonly turnDetailReads = new Map<string, BotGroupTurnRead>()
+  /** FIFO waiters for the bounded cross-client detail-read slots. */
+  readonly turnDetailWaiters: (() => void)[] = []
+  readonly turnDetailViewers = new Map<string, AbortController>()
   /** Mail turns being checked for a dead attempt, last found open, or whose chat answers for them now. */
   readonly mailTurnChecks = new Map<
     string,
@@ -204,8 +209,30 @@ export class BotGroupRuntime {
     createBotGroupThread(this, groupId).then((made) => ({ ...made, group: this.named(made.group) }))
   renameThread = (input: z.infer<typeof BotGroupRenameThread>) =>
     renameBotGroupThread(this, input).then(this.named)
-  read = (groupId: string, beforeSequence?: number, threadId?: string) =>
-    readBotGroup(this, groupId, beforeSequence, threadId)
+  read = (
+    groupId: string,
+    beforeSequence?: number,
+    threadId?: string,
+    knownReplyKeys?: readonly string[],
+    updatedPostIds?: readonly string[],
+    updatesOnly?: true,
+    signal?: AbortSignal
+  ) =>
+    readBotGroup(
+      this,
+      groupId,
+      beforeSequence,
+      threadId,
+      knownReplyKeys,
+      updatedPostIds,
+      updatesOnly,
+      signal
+    )
+  turnRows = (
+    input: Parameters<typeof readBotGroupTurnRows>[1],
+    signal?: AbortSignal,
+    client?: string
+  ) => readBotGroupTurnRows(this, input, signal, client)
   stop = (groupId: string, botId?: string, threadId?: string) =>
     stopBotGroup(this, groupId, botId, threadId)
   resumePending = () => resumePendingGroupDeliveries(this)
