@@ -13,15 +13,17 @@ type HoldRuntime = { getOrchestrationDb(): OrchestrationDb }
 
 export type RestartHoldAnswer = { dispatchId: string; holdId: string; verdict: RestartHoldVerdict }
 
-const listeners = new WeakMap<HoldRuntime, Set<(answer: RestartHoldAnswer) => void>>()
+// Keyed by the database: callers pass their own runtime wrappers, but share the one database.
+const listeners = new WeakMap<OrchestrationDb, Set<(answer: RestartHoldAnswer) => void>>()
 
 /** Offers every unsettled answer to the listeners; each takes the one for its own hold. */
 function deliver(runtime: HoldRuntime): void {
-  const subscribed = listeners.get(runtime)
+  const db = runtime.getOrchestrationDb()
+  const subscribed = listeners.get(db)
   if (!subscribed || subscribed.size === 0) {
     return
   }
-  for (const hold of listAnsweredRestartHolds(runtime.getOrchestrationDb())) {
+  for (const hold of listAnsweredRestartHolds(db)) {
     if (!hold.verdict) {
       continue
     }
@@ -55,8 +57,9 @@ export function onRestartHoldAnswer(
   runtime: HoldRuntime,
   listener: (answer: RestartHoldAnswer) => void
 ): () => void {
-  const subscribed = listeners.get(runtime) ?? new Set()
-  listeners.set(runtime, subscribed)
+  const db = runtime.getOrchestrationDb()
+  const subscribed = listeners.get(db) ?? new Set()
+  listeners.set(db, subscribed)
   subscribed.add(listener)
   deliver(runtime)
   return () => subscribed.delete(listener)
