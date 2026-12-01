@@ -31647,7 +31647,8 @@
       "error": "The coordinator did not answer: {{reason}}",
       "loading": "Reading the fleet…",
       "sectionError": "Not available: {{reason}}",
-      "empty": "Only this coordinator is here. Pair a server (Settings → Servers) or declare a pool with `orca pool-set` to place work elsewhere."
+      "empty": "Only this coordinator is here. Pair a server (Settings → Servers) or declare a pool with `orca pool-set` to place work elsewhere.",
+      "unreadable": "The coordinator answered in a form this Orca cannot read. Update Orca on both sides."
     },
     "tab": {
       "hosts": "Hosts ({{n}})",

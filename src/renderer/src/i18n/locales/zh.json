@@ -31232,7 +31232,8 @@
       "error": "协调器没有响应：{{reason}}",
       "loading": "正在读取机群…",
       "sectionError": "不可用：{{reason}}",
-      "empty": "这里只有这个协调器。要在别处运行工作，请配对一台服务器（设置 → 服务器），或用 `orca pool-set` 声明一个池。"
+      "empty": "这里只有这个协调器。要在别处运行工作，请配对一台服务器（设置 → 服务器），或用 `orca pool-set` 声明一个池。",
+      "unreadable": "协调器的回复格式此 Orca 无法读取。请在两端更新 Orca。"
     },
     "tab": {
       "hosts": "主机（{{n}}）",

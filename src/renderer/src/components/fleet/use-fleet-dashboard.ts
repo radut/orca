@@ -7,6 +7,8 @@ import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host
 import type { FleetSnapshot } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 
 const LOCAL: RuntimeClientTarget = { kind: 'local' }
+/** The error value for an answer this client cannot read; the page words it. */
+export const FLEET_SNAPSHOT_UNREADABLE = 'unreadable'
 /** A burst of stream frames reads the snapshot once. */
 const READ_THROTTLE_MS = 1_000
 const RESUBSCRIBE_MS = 5_000
@@ -68,7 +70,7 @@ export function useFleetDashboard(target: RuntimeClientTarget = LOCAL): FleetDas
       const next = readSnapshot(await callRuntimeRpc(target, 'orchestration.fleetSnapshot', {}))
       if (alive.current) {
         setSnapshot(next)
-        setError(next ? null : 'unreadable')
+        setError(next ? null : FLEET_SNAPSHOT_UNREADABLE)
       }
     } catch (failure) {
       if (alive.current) {

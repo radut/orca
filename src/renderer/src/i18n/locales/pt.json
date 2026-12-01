@@ -32111,7 +32111,8 @@
       "error": "O coordenador não respondeu: {{reason}}",
       "loading": "Lendo a frota…",
       "sectionError": "Indisponível: {{reason}}",
-      "empty": "Só este coordenador está aqui. Pareie um servidor (Ajustes → Servidores) ou declare um pool com `orca pool-set` para executar trabalho em outro lugar."
+      "empty": "Só este coordenador está aqui. Pareie um servidor (Ajustes → Servidores) ou declare um pool com `orca pool-set` para executar trabalho em outro lugar.",
+      "unreadable": "O coordenador respondeu num formato que este Orca não consegue ler. Atualize o Orca nos dois lados."
     },
     "tab": {
       "hosts": "Hosts ({{n}})",

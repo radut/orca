@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { OrchestrationDb } from '../orchestration-db'
+import { noteHostStateWritten } from './host-state-observers'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import {
   HOST_CLASSES,
@@ -196,5 +197,6 @@ export function recordHostFacts(
        WHERE environment_id = ?4`
     )
     .run(JSON.stringify(facts), changed ? 1 : 0, facts.installationId, environmentId)
+  noteHostStateWritten(environmentId)
   return { identityChanged: changed }
 }

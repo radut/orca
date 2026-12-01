@@ -31615,7 +31615,8 @@
       "error": "Koordinatör yanıt vermedi: {{reason}}",
       "loading": "Filo okunuyor…",
       "sectionError": "Mevcut değil: {{reason}}",
-      "empty": "Burada yalnızca bu koordinatör var. İşi başka yerde çalıştırmak için bir sunucu eşleyin (Ayarlar → Sunucular) veya `orca pool-set` ile bir havuz tanımlayın."
+      "empty": "Burada yalnızca bu koordinatör var. İşi başka yerde çalıştırmak için bir sunucu eşleyin (Ayarlar → Sunucular) veya `orca pool-set` ile bir havuz tanımlayın.",
+      "unreadable": "Koordinatör bu Orca'nın okuyamadığı bir biçimde yanıt verdi. Orca'yı iki tarafta da güncelleyin."
     },
     "tab": {
       "hosts": "Ana makineler ({{n}})",

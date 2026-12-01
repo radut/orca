@@ -8,7 +8,7 @@ import { RailPageHeader, RailPageRefreshButton } from '@/components/rail-page/Ra
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { FleetSnapshot } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { fleetCoordinatorLabel } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
-import { useFleetDashboard } from './use-fleet-dashboard'
+import { FLEET_SNAPSHOT_UNREADABLE, useFleetDashboard } from './use-fleet-dashboard'
 import { useFleetActions, type FleetActions } from './use-fleet-actions'
 import { FleetHostCard } from './FleetHostCard'
 import { FleetPoolCard } from './FleetPoolCard'
@@ -55,9 +55,14 @@ export default function FleetPage(): React.JSX.Element {
         <div className="rail-page-row-gutter space-y-3 py-3">
           {state.error ? (
             <p role="alert" className="text-sm text-destructive">
-              {t('fleet.page.error', 'The coordinator did not answer: {{reason}}', {
-                reason: state.error
-              })}
+              {state.error === FLEET_SNAPSHOT_UNREADABLE
+                ? t(
+                    'fleet.page.unreadable',
+                    'The coordinator answered in a form this Orca cannot read. Update Orca on both sides.'
+                  )
+                : t('fleet.page.error', 'The coordinator did not answer: {{reason}}', {
+                    reason: state.error
+                  })}
             </p>
           ) : null}
           {snapshot === null ? (

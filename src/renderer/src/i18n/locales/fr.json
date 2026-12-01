@@ -31679,7 +31679,8 @@
       "error": "Le coordinateur n’a pas répondu : {{reason}}",
       "loading": "Lecture de la flotte…",
       "sectionError": "Non disponible : {{reason}}",
-      "empty": "Seul ce coordinateur est ici. Associez un serveur (Réglages → Serveurs) ou déclarez un pool avec `orca pool-set` pour exécuter du travail ailleurs."
+      "empty": "Seul ce coordinateur est ici. Associez un serveur (Réglages → Serveurs) ou déclarez un pool avec `orca pool-set` pour exécuter du travail ailleurs.",
+      "unreadable": "Le coordinateur a répondu dans un format que cet Orca ne peut pas lire. Mettez Orca à jour des deux côtés."
     },
     "tab": {
       "hosts": "Hôtes ({{n}})",

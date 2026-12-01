@@ -31193,7 +31193,8 @@
       "error": "Der Koordinator hat nicht geantwortet: {{reason}}",
       "loading": "Flotte wird gelesen…",
       "sectionError": "Nicht verfügbar: {{reason}}",
-      "empty": "Hier ist nur dieser Koordinator. Koppeln Sie einen Server (Einstellungen → Server) oder legen Sie mit `orca pool-set` einen Pool an, um Arbeit anderswo auszuführen."
+      "empty": "Hier ist nur dieser Koordinator. Koppeln Sie einen Server (Einstellungen → Server) oder legen Sie mit `orca pool-set` einen Pool an, um Arbeit anderswo auszuführen.",
+      "unreadable": "Der Koordinator hat in einer Form geantwortet, die diese Orca nicht lesen kann. Aktualisieren Sie Orca auf beiden Seiten."
     },
     "tab": {
       "hosts": "Hosts ({{n}})",

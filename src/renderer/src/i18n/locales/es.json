@@ -31689,7 +31689,8 @@
       "error": "El coordinador no respondió: {{reason}}",
       "loading": "Leyendo la flota…",
       "sectionError": "No disponible: {{reason}}",
-      "empty": "Solo está este coordinador. Vincula un servidor (Ajustes → Servidores) o declara un grupo con `orca pool-set` para ejecutar trabajo en otro lugar."
+      "empty": "Solo está este coordinador. Vincula un servidor (Ajustes → Servidores) o declara un grupo con `orca pool-set` para ejecutar trabajo en otro lugar.",
+      "unreadable": "El coordinador respondió en un formato que este Orca no puede leer. Actualiza Orca en ambos lados."
     },
     "tab": {
       "hosts": "Hosts ({{n}})",

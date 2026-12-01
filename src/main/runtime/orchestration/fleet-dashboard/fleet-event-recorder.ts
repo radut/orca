@@ -1,6 +1,7 @@
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { readServerLease } from '../db/federation/federation-lease-store'
 import { onPoolMemberChange, type PoolMemberChange } from '../db/hosts/host-pool-member-observers'
+import { onHostStateWritten } from '../db/hosts/host-state-observers'
 import { onPlacementWait, ROOM_WAIT, type PlacementWaitNote } from '../hosts/host-placement-wait'
 import {
   onWorkerMoved,
@@ -123,7 +124,9 @@ export function installFleetEventRecorder(runtime: RecorderRuntime): () => void 
     }),
     onWorkerMoved((moveDb, move) => recordFleetEvent(moveDb, moveToFleet(moveDb, move))),
     onPoolMemberChange((change) => record(poolChangeToFleet(change))),
-    onPlacementWait((note) => record(waitToFleet(note)))
+    onPlacementWait((note) => record(waitToFleet(note))),
+    // Facts and placed needs change a host's room with no transition; open dashboards re-read.
+    onHostStateWritten(() => noteFleetChanged())
   ]
   return () => stops.forEach((stop) => stop())
 }
