@@ -195,7 +195,8 @@ export function installCoordinatorTermFromEnv(
   const { epoch, leaseFile } = settings
   const lease = leaseFile ? watchLeaseFile(leaseFile, epoch, now) : undefined
   leaseRecheckFile = leaseFile ? `${leaseFile}.recheck` : undefined
-  leaseHeldNow = () => lease?.refusal() === undefined
+  // No lease file means no election vouches for this term: a host's higher term then wins.
+  leaseHeldNow = () => lease !== undefined && lease.refusal() === undefined
   configureCoordinatorTerm({
     epoch,
     assertLeader: () => {
