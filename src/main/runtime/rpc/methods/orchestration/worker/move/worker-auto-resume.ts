@@ -4,7 +4,14 @@ import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/r
 import { getTaskMoveGeneration } from '../../../../../orchestration/db/session-archive/session-archive-records'
 import { callRemoteOwnedServer } from '../../../../../orchestration/federation/remote-owned/remote-owned-calls'
 import { noteWorkerSuperseded } from './worker-superseded-hooks'
-import { resumeCandidates, serverLeaseStates, stillLost } from './resume-candidates'
+import {
+  noteResumeRefusal,
+  resumeCandidates,
+  serverLeaseStates,
+  stillLost,
+  takeResumeRefusal
+} from './resume-candidates'
+import { noticeResumeGaveUp } from './worker-move-notice'
 import {
   federationLeases,
   readDispatchLeaseEvent,
@@ -146,6 +153,7 @@ export class WorkerAutoResume {
     const delay = AUTO_RESUME_BACKOFF_MS[used]
     if (delay === undefined) {
       console.warn('[orchestration] lost worker not resumed again: attempts used up', event)
+      noticeResumeGaveUp(this.deps.runtime, event, takeResumeRefusal(event.dispatchId))
       return
     }
     this.tries.set(event.dispatchId, used + 1)
@@ -197,6 +205,7 @@ export class WorkerAutoResume {
         return
       } catch (error) {
         // Refused before anything ran (no agent CLI there, no project): the next server may take it.
+        noteResumeRefusal(event.dispatchId, `${target}: ${errorText(error)}`)
         console.warn(
           '[orchestration] resuming a lost worker failed',
           event.dispatchId,
@@ -276,6 +285,10 @@ export class WorkerAutoResume {
       console.warn('[orchestration] stopping a replaced worker failed', event.dispatchId, error)
     )
   }
+}
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }
 
 const autoResumes = new WeakMap<OrcaRuntimeService, WorkerAutoResume>()

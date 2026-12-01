@@ -48,3 +48,33 @@ export function noticeWorkerMoved(
     console.warn('[orchestration] could not tell the Run its worker moved', move, error)
   }
 }
+
+/** The Run is told once auto-resume stopped trying: the worker stays lost until someone acts. */
+export function noticeResumeGaveUp(
+  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb' | 'notifyMessageArrived'>,
+  lost: { taskId: string; dispatchId: string; environmentId: string },
+  reason: string | undefined
+): void {
+  try {
+    const db = runtime.getOrchestrationDb()
+    const task = db.getTask(lost.taskId)
+    const id = `msg_resume_gave_up_${lost.dispatchId}`
+    if (!task || db.getMessageById(id)) {
+      return
+    }
+    const message = db.insertMessage({
+      id,
+      from: 'orca',
+      to: `run:${task.run_id}`,
+      subject: `Worker for ${lost.taskId} was lost and not resumed`,
+      body: `Dispatch ${lost.dispatchId} was lost with its server and Orca found no place to resume it${reason ? `: ${reason}` : ''}. Resume it with orca orchestration worker-move --dispatch ${lost.dispatchId} --to <server> --lost, or retry the Task.`,
+      type: 'status',
+      priority: 'normal',
+      payload: JSON.stringify({ kind: 'worker_resume_gave_up', ...lost, reason: reason ?? null }),
+      runId: task.run_id
+    })
+    runtime.notifyMessageArrived(message.to_handle, message.type)
+  } catch (error) {
+    console.warn('[orchestration] could not tell the Run a lost worker stays lost', lost, error)
+  }
+}
