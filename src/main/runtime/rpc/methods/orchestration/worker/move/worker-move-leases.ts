@@ -82,10 +82,25 @@ export function claimLease(
   resolution: LeaseResolution,
   movingOperationId?: string
 ): boolean {
-  if (!leases || !leases.getDispatchLease(dispatchId)) {
+  const lease = leases?.getDispatchLease(dispatchId)
+  if (!leases || !lease) {
+    return true
+  }
+  // A move sent again after it failed already holds the lease under its own operation.
+  if (resolution.kind === 'moving' && movingOperationOf(lease) === resolution.operationId) {
     return true
   }
   return leases.resolve(dispatchId, resolution, movingOperationId ? { movingOperationId } : {})
+}
+
+const MovingResolution = lazyZodSchema(() =>
+  z.object({ kind: z.literal('moving'), operationId: z.string() })
+)
+
+/** The operation holding a lease as `moving`, if one is. */
+export function movingOperationOf(lease: DispatchLease): string | null {
+  const parsed = MovingResolution.safeParse(lease.resolution)
+  return parsed.success ? parsed.data.operationId : null
 }
 
 /** A host that went away (asleep, silent laptop) with its active work, as the lease monitor names it. */
