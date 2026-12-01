@@ -1702,7 +1702,9 @@
       "noProjectsFound": "プロジェクトが見つかりません",
       "note": "注記",
       "notePlaceholder": "メモを書く",
-      "workspaceName": "ワークスペース名"
+      "workspaceName": "ワークスペース名",
+      "cloneToStart": "始めるには、このサーバーにリポジトリをクローンしてください。",
+      "cloneProject": "プロジェクトをクローン"
     },
     "newWorktreeModal": {
       "remoteRepository": "リモートリポジトリ"
@@ -1710,7 +1712,8 @@
     "newWorktreeModalDrawers": {
       "agent": "Agent",
       "project": "プロジェクト",
-      "runOn": "実行先"
+      "runOn": "実行先",
+      "clone": "クローン"
     },
     "newWorktreeProjectTargetFields": {
       "project": "プロジェクト",
@@ -2037,6 +2040,24 @@
     },
     "diffReviewScreen": {
       "backToDiff": "差分に戻る"
+    },
+    "cloneProjectDrawer": {
+      "title": "プロジェクトをクローン",
+      "clone": "クローン",
+      "url": "https://github.com/owner/repo.git",
+      "urlLabel": "リポジトリ URL",
+      "folderName": "フォルダ",
+      "folderFromUrl": "URL から",
+      "location": "場所",
+      "locationPlaceholder": "サーバー上のフォルダ",
+      "cloning": "サーバーでクローン中… 大きなリポジトリは数分かかることがあります。",
+      "hint": "サーバーは自身の Git 認証情報で、表示中のフォルダにクローンします。完了するとプロジェクト一覧に表示されます。",
+      "useSuggested": "「{{name}}」を使う",
+      "authFailed": "サーバーがこのリポジトリにサインインできませんでした。サーバーで Git 認証情報または SSH キーを設定してから、もう一度お試しください。",
+      "folderTaken": "そのフォルダはサーバーに既にあります。別のフォルダ名を選んでください。",
+      "invalidUrl": "サーバーから到達できる Git リポジトリの URL ではないようです。",
+      "missingRepoPath": "URL にリポジトリを含めてください（例: https://github.com/owner/repo または git@github.com:owner/repo.git）。",
+      "failed": "クローンに失敗しました"
     }
   },
   "connection": {

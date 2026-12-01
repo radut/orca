@@ -1706,7 +1706,9 @@
       "noProjectsFound": "Keine Projekte gefunden",
       "note": "Notiz",
       "notePlaceholder": "Notiz schreiben",
-      "workspaceName": "Name des Arbeitsbereichs"
+      "workspaceName": "Name des Arbeitsbereichs",
+      "cloneToStart": "Klone ein Repository auf diesen Server, um zu beginnen.",
+      "cloneProject": "Projekt klonen"
     },
     "newWorktreeModal": {
       "remoteRepository": "Entferntes Repository"
@@ -1714,7 +1716,8 @@
     "newWorktreeModalDrawers": {
       "agent": "Agent",
       "project": "Projekt",
-      "runOn": "Ausführen auf"
+      "runOn": "Ausführen auf",
+      "clone": "Klonen"
     },
     "newWorktreeProjectTargetFields": {
       "project": "Projekt",
@@ -2041,6 +2044,24 @@
     },
     "diffReviewScreen": {
       "backToDiff": "Zurück zum Diff"
+    },
+    "cloneProjectDrawer": {
+      "title": "Projekt klonen",
+      "clone": "Klonen",
+      "url": "https://github.com/owner/repo.git",
+      "urlLabel": "Repository-URL",
+      "folderName": "Ordner",
+      "folderFromUrl": "Aus der URL",
+      "location": "In",
+      "locationPlaceholder": "Ordner auf dem Server",
+      "cloning": "Wird auf dem Server geklont… ein großes Repository kann einige Minuten dauern.",
+      "hint": "Der Server klont mit seinen eigenen Git-Zugangsdaten in den angezeigten Ordner. Danach erscheint es in seiner Projektliste.",
+      "useSuggested": "„{{name}}“ verwenden",
+      "authFailed": "Der Server konnte sich bei diesem Repository nicht anmelden. Richte seine Git-Zugangsdaten oder seinen SSH-Schlüssel auf dem Server ein und versuche es erneut.",
+      "folderTaken": "Dieser Ordner existiert auf dem Server bereits. Wähle einen anderen Ordnernamen.",
+      "invalidUrl": "Das sieht nicht nach einer Git-Repository-URL aus, die der Server erreichen kann.",
+      "missingRepoPath": "Ergänze das Repository in der URL, z. B. https://github.com/owner/repo oder git@github.com:owner/repo.git.",
+      "failed": "Klonen fehlgeschlagen"
     }
   },
   "connection": {

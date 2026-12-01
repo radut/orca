@@ -1706,7 +1706,9 @@
       "startFrom": "Başlangıç noktası",
       "loadingProjects": "Projeler yükleniyor…",
       "newWorkspace": "Yeni çalışma alanı",
-      "create": "Oluştur"
+      "create": "Oluştur",
+      "cloneToStart": "Başlamak için bu sunucuya bir depo klonlayın.",
+      "cloneProject": "Proje klonla"
     },
     "newWorktreeModal": {
       "remoteRepository": "Uzak repository"
@@ -1714,7 +1716,8 @@
     "newWorktreeModalDrawers": {
       "agent": "Ajan",
       "project": "Proje",
-      "runOn": "Çalıştırma yeri"
+      "runOn": "Çalıştırma yeri",
+      "clone": "Klonla"
     },
     "newWorktreeProjectTargetFields": {
       "project": "Proje",
@@ -2041,6 +2044,24 @@
     },
     "diffReviewScreen": {
       "backToDiff": "Farka dön"
+    },
+    "cloneProjectDrawer": {
+      "title": "Proje klonla",
+      "clone": "Klonla",
+      "url": "https://github.com/owner/repo.git",
+      "urlLabel": "Depo URL’si",
+      "folderName": "Klasör",
+      "folderFromUrl": "URL’den",
+      "location": "Konum",
+      "locationPlaceholder": "Sunucudaki klasör",
+      "cloning": "Sunucuda klonlanıyor… büyük bir depo birkaç dakika sürebilir.",
+      "hint": "Sunucu kendi Git kimlik bilgileriyle gösterilen klasöre klonlar. Bitince proje listesinde görünür.",
+      "useSuggested": "“{{name}}” kullan",
+      "authFailed": "Sunucu bu depoda oturum açamadı. Sunucuda Git kimlik bilgilerini veya SSH anahtarını ayarlayıp tekrar deneyin.",
+      "folderTaken": "Bu klasör sunucuda zaten var. Başka bir klasör adı seçin.",
+      "invalidUrl": "Bu, sunucunun erişebileceği bir Git deposu URL’sine benzemiyor.",
+      "missingRepoPath": "URL’ye depoyu ekleyin, örneğin https://github.com/owner/repo veya git@github.com:owner/repo.git.",
+      "failed": "Klonlama başarısız"
     }
   },
   "connection": {

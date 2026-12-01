@@ -1706,7 +1706,9 @@
       "notePlaceholder": "写备注",
       "workspaceName": "工作区名称",
       "newWorkspace": "新建工作区",
-      "create": "创建"
+      "create": "创建",
+      "cloneToStart": "将仓库克隆到此服务器即可开始。",
+      "cloneProject": "克隆项目"
     },
     "newWorktreeModal": {
       "remoteRepository": "远程仓库"
@@ -1714,7 +1716,8 @@
     "newWorktreeModalDrawers": {
       "agent": "智能体",
       "project": "项目",
-      "runOn": "运行于"
+      "runOn": "运行于",
+      "clone": "克隆"
     },
     "newWorktreeProjectTargetFields": {
       "project": "项目",
@@ -2041,6 +2044,24 @@
     },
     "diffReviewScreen": {
       "backToDiff": "返回差异"
+    },
+    "cloneProjectDrawer": {
+      "title": "克隆项目",
+      "clone": "克隆",
+      "url": "https://github.com/owner/repo.git",
+      "urlLabel": "仓库 URL",
+      "folderName": "文件夹",
+      "folderFromUrl": "取自 URL",
+      "location": "位置",
+      "locationPlaceholder": "服务器上的文件夹",
+      "cloning": "正在服务器上克隆… 大型仓库可能需要几分钟。",
+      "hint": "服务器使用自己的 Git 凭据克隆到所示文件夹。完成后会出现在其项目列表中。",
+      "useSuggested": "使用“{{name}}”",
+      "authFailed": "服务器无法登录此仓库。请在服务器上设置 Git 凭据或 SSH 密钥，然后重试。",
+      "folderTaken": "该文件夹已在服务器上存在。请换一个文件夹名称。",
+      "invalidUrl": "这看起来不是服务器可访问的 Git 仓库 URL。",
+      "missingRepoPath": "请在 URL 中加上仓库，例如 https://github.com/owner/repo 或 git@github.com:owner/repo.git。",
+      "failed": "克隆失败"
     }
   },
   "connection": {

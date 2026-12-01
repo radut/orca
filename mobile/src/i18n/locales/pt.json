@@ -1755,7 +1755,9 @@
       "startFrom": "Iniciar a partir de",
       "loadingProjects": "Carregando projetos…",
       "newWorkspace": "Novo espaço de trabalho",
-      "create": "Criar"
+      "create": "Criar",
+      "cloneToStart": "Clone um repositório neste servidor para começar.",
+      "cloneProject": "Clonar um projeto"
     },
     "newWorktreeModal": {
       "remoteRepository": "Repositório remoto"
@@ -1763,7 +1765,8 @@
     "newWorktreeModalDrawers": {
       "agent": "Agente",
       "project": "Projeto",
-      "runOn": "Executar em"
+      "runOn": "Executar em",
+      "clone": "Clonar"
     },
     "newWorktreeProjectTargetFields": {
       "project": "Projeto",
@@ -2097,6 +2100,24 @@
       "noMatches": "Nenhum arquivo corresponde",
       "current": "atual",
       "viewedFile": "{{path}} visualizado"
+    },
+    "cloneProjectDrawer": {
+      "title": "Clonar um projeto",
+      "clone": "Clonar",
+      "url": "https://github.com/owner/repo.git",
+      "urlLabel": "URL do repositório",
+      "folderName": "Pasta",
+      "folderFromUrl": "A partir do URL",
+      "location": "Em",
+      "locationPlaceholder": "Pasta no servidor",
+      "cloning": "Clonando no servidor… um repositório grande pode levar alguns minutos.",
+      "hint": "O servidor clona com as próprias credenciais Git, na pasta mostrada. Ele aparece na lista de projetos quando terminar.",
+      "useSuggested": "Usar “{{name}}”",
+      "authFailed": "O servidor não conseguiu entrar neste repositório. Configure as credenciais Git ou a chave SSH no servidor e tente novamente.",
+      "folderTaken": "Essa pasta já existe no servidor. Escolha outro nome de pasta.",
+      "invalidUrl": "Isto não parece um URL de repositório Git que o servidor consiga acessar.",
+      "missingRepoPath": "Adicione o repositório ao URL, por exemplo https://github.com/owner/repo ou git@github.com:owner/repo.git.",
+      "failed": "Falha ao clonar"
     }
   },
   "connection": {

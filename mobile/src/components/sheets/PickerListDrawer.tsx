@@ -32,6 +32,8 @@ type Props<T extends PickerListItem> = {
   onClose: () => void
   renderIcon?: (item: T) => ReactNode
   search?: PickerListSearch<T>
+  /** A text action beside the title, such as adding an item the list lacks. */
+  headerAction?: { label: string; onPress: () => void }
 }
 
 export function PickerListDrawer<T extends PickerListItem>({
@@ -43,7 +45,8 @@ export function PickerListDrawer<T extends PickerListItem>({
   onSelect,
   onClose,
   renderIcon,
-  search
+  search,
+  headerAction
 }: Props<T>) {
   const styles = useThemedStyles(stylesSheet)
   const colorScheme = useMobileColorScheme()
@@ -98,7 +101,7 @@ export function PickerListDrawer<T extends PickerListItem>({
       contentScrollable={false}
     >
       <View style={styles.header}>
-        <SheetHeader title={title} />
+        <SheetHeader title={title} trailing={headerAction} />
       </View>
       {searchable ? (
         <MobileSearchField

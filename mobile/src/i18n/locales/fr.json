@@ -1757,7 +1757,9 @@
       "noProjectsFound": "Aucun projet trouvé",
       "note": "Note",
       "notePlaceholder": "Écrire une note",
-      "workspaceName": "Nom de l'espace de travail"
+      "workspaceName": "Nom de l'espace de travail",
+      "cloneToStart": "Clonez un dépôt sur ce serveur pour commencer.",
+      "cloneProject": "Cloner un projet"
     },
     "newWorktreeModal": {
       "remoteRepository": "Dépôt distant"
@@ -1765,7 +1767,8 @@
     "newWorktreeModalDrawers": {
       "agent": "Agent",
       "project": "Projet",
-      "runOn": "Exécuter sur"
+      "runOn": "Exécuter sur",
+      "clone": "Cloner"
     },
     "newWorktreeProjectTargetFields": {
       "project": "Projet",
@@ -2099,6 +2102,24 @@
     },
     "diffReviewScreen": {
       "backToDiff": "Retour au diff"
+    },
+    "cloneProjectDrawer": {
+      "title": "Cloner un projet",
+      "clone": "Cloner",
+      "url": "https://github.com/owner/repo.git",
+      "urlLabel": "URL du dépôt",
+      "folderName": "Dossier",
+      "folderFromUrl": "D’après l’URL",
+      "location": "Dans",
+      "locationPlaceholder": "Dossier sur le serveur",
+      "cloning": "Clonage sur le serveur… un gros dépôt peut prendre quelques minutes.",
+      "hint": "Le serveur clone avec ses propres identifiants Git, dans le dossier indiqué. Il apparaît dans sa liste de projets une fois terminé.",
+      "useSuggested": "Utiliser « {{name}} »",
+      "authFailed": "Le serveur n’a pas pu se connecter à ce dépôt. Configurez ses identifiants Git ou sa clé SSH sur le serveur, puis réessayez.",
+      "folderTaken": "Ce dossier existe déjà sur le serveur. Choisissez un autre nom de dossier.",
+      "invalidUrl": "Cela ne ressemble pas à une URL de dépôt Git que le serveur peut atteindre.",
+      "missingRepoPath": "Ajoutez le dépôt à l’URL, par exemple https://github.com/owner/repo ou git@github.com:owner/repo.git.",
+      "failed": "Échec du clonage"
     }
   },
   "connection": {

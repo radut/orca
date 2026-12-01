@@ -28,6 +28,8 @@ import { SmartWorkspaceSourceDrawer } from '../../source-selection/presentation/
 import type { JiraSite, JiraSiteSelection } from '../../../../../src/shared/jira/jira-types'
 import type { NewWorktreeDrawerView } from './use-new-worktree-drawer-navigation'
 import { useThemedStyles } from '../../../theme/themed-styles'
+import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
+import { CloneProjectDrawer } from '../../clone-project/CloneProjectDrawer'
 
 type Composer = ReturnType<typeof useMobileComposerSource>
 
@@ -54,6 +56,10 @@ export function NewWorktreeModalDrawers(props: {
   selectedAgent: NewWorktreeAgentOption
   setupTrustPrompt: OrcaHookTrustPrompt | null
   creating: boolean
+  /** The paired host's client, which clones; null hides Clone (the host lacks phone project admission). */
+  cloneClient: RpcClient | null
+  onOpenClone: () => void
+  onCloned: (repoId: string) => void
   onSourceRepoChange: (repo: MobileWorkspaceRepo) => void
   onRepoChange: (repo: MobileWorkspaceRepo) => void
   onAgentChange: (agent: NewWorktreeAgentOption) => void
@@ -113,6 +119,14 @@ export function NewWorktreeModalDrawers(props: {
               props.hostLabelFor
             )
         }}
+        headerAction={
+          props.cloneClient
+            ? {
+                label: t('components.newWorktreeModalDrawers.clone', 'Clone'),
+                onPress: props.onOpenClone
+              }
+            : undefined
+        }
         renderIcon={(item) => (
           <View
             style={[
@@ -156,6 +170,13 @@ export function NewWorktreeModalDrawers(props: {
         onAlwaysTrust={() => props.onApproveSetupTrust(true)}
         onDontRun={props.onSkipSetupTrust}
         onClose={props.onCloseSetupTrust}
+      />
+
+      <CloneProjectDrawer
+        visible={props.visible && props.drawerView === 'clone' && props.cloneClient != null}
+        client={props.cloneClient}
+        onClose={props.onTransitionToForm}
+        onCloned={props.onCloned}
       />
     </>
   )

@@ -45,6 +45,7 @@ import { useNewWorkspaceRepositories } from '../runtime/use-new-workspace-reposi
 import { useNewWorkspaceRuntimeContext } from '../runtime/use-new-workspace-runtime-context'
 import { useNewWorkspaceSetupScript } from '../runtime/use-new-workspace-setup-script'
 import { useNewWorktreeDrawerNavigation } from './use-new-worktree-drawer-navigation'
+import { useNewWorkspaceClone } from '../../clone-project/use-new-workspace-clone'
 
 /** The server a repo runs on; undefined for the desktop's own (local, SSH, folder). */
 function serverOf(repo: MobileWorkspaceRepo): `runtime:${string}` | undefined {
@@ -261,7 +262,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     !executionTarget.sshGate.requiresConnection &&
     (!needsSetupChoice || setupScript.setupDecisionChoice != null)
 
-  function openPicker(view: 'project' | 'runTarget' | 'agent'): void {
+  function openPicker(view: 'project' | 'runTarget' | 'agent' | 'clone'): void {
     Keyboard.dismiss()
     navigation.transitionDrawer(view)
   }
@@ -277,6 +278,15 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
       composer.handleClearSmartNameSelection()
     }
   }
+
+  const clone = useNewWorkspaceClone({
+    client: desktopClient,
+    repos,
+    retryLoad,
+    setSelectedRepo,
+    composer,
+    onDone: () => navigation.transitionDrawer('form')
+  })
 
   function requestClose(): void {
     if (navigation.drawerView === 'form') {
@@ -297,6 +307,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
         hasRepos={repos.length > 0}
         loadError={loadError}
         onRetryLoad={retryLoad}
+        onCloneProject={clone.client ? () => openPicker('clone') : null}
         project={selectedProject}
         runTarget={selectedRunTarget}
         quickPick={
@@ -370,6 +381,9 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
         selectedAgent={agentSelection.selectedAgent}
         setupTrustPrompt={createSubmit.setupTrustPrompt}
         creating={createSubmit.creating}
+        cloneClient={clone.client}
+        onOpenClone={() => openPicker('clone')}
+        onCloned={clone.onCloned}
         onSourceRepoChange={(repo) => selectRepo(repo, false)}
         onRepoChange={(repo) => selectRepo(repo, true)}
         onAgentChange={(agent) => {

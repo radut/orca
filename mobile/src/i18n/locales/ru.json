@@ -1808,7 +1808,9 @@
       "startFrom": "Начать с",
       "loadingProjects": "Загрузка проектов…",
       "newWorkspace": "Новое рабочее пространство",
-      "create": "Создать"
+      "create": "Создать",
+      "cloneToStart": "Чтобы начать, клонируйте репозиторий на этот сервер.",
+      "cloneProject": "Клонировать проект"
     },
     "newWorktreeModal": {
       "remoteRepository": "Удалённый репозиторий"
@@ -1816,7 +1818,8 @@
     "newWorktreeModalDrawers": {
       "agent": "Агент",
       "project": "Проект",
-      "runOn": "Запустить на"
+      "runOn": "Запустить на",
+      "clone": "Клонировать"
     },
     "newWorktreeProjectTargetFields": {
       "project": "Проект",
@@ -2157,6 +2160,24 @@
     },
     "diffReviewScreen": {
       "backToDiff": "Назад к сравнению"
+    },
+    "cloneProjectDrawer": {
+      "title": "Клонировать проект",
+      "clone": "Клонировать",
+      "url": "https://github.com/owner/repo.git",
+      "urlLabel": "URL репозитория",
+      "folderName": "Папка",
+      "folderFromUrl": "По URL",
+      "location": "В",
+      "locationPlaceholder": "Папка на сервере",
+      "cloning": "Клонирование на сервере… большой репозиторий может занять несколько минут.",
+      "hint": "Сервер клонирует со своими учётными данными Git в указанную папку. После этого проект появится в его списке.",
+      "useSuggested": "Использовать «{{name}}»",
+      "authFailed": "Сервер не смог войти в этот репозиторий. Настройте на сервере учётные данные Git или SSH-ключ и попробуйте снова.",
+      "folderTaken": "Эта папка уже есть на сервере. Выберите другое имя папки.",
+      "invalidUrl": "Это не похоже на URL Git-репозитория, доступного серверу.",
+      "missingRepoPath": "Добавьте репозиторий в URL, например https://github.com/owner/repo или git@github.com:owner/repo.git.",
+      "failed": "Не удалось клонировать"
     }
   },
   "connection": {
