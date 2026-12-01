@@ -16,6 +16,10 @@ export type WorkerTargetRequest = {
   agent?: string
   /** The weight the worker was placed with; placement assumes heavy without it. */
   weight?: 'light' | 'heavy'
+  /** The needs recorded at its start, so the resume asks for what the worker actually took. */
+  profile?: string
+  ramMib?: number
+  diskMib?: number
   exclude: string[]
   needs: 'resume'
 }
@@ -76,11 +80,11 @@ async function placementTargets(
   event: DispatchLeaseEvent
 ): Promise<string[]> {
   const record = getRemoteDispatch(runtime.getOrchestrationDb(), event.dispatchId)
-  const weight = recordedWeight(runtime, event.dispatchId)
+  const recorded = recordedNeeds(runtime, event.dispatchId)
   const answer: unknown = await pick({
     taskId: event.taskId,
     ...(record?.agent ? { agent: record.agent } : {}),
-    ...(weight ? { weight } : {}),
+    ...recorded,
     exclude: [event.environmentId],
     needs: 'resume'
   }).catch((error: unknown) => ({
@@ -99,18 +103,33 @@ async function placementTargets(
   return parsed.data.targets.map((target) => target ?? 'here')
 }
 
-/** The weight placement recorded for the worker's start; none on builds without its needs table. */
-function recordedWeight(runtime: ResumeHost, dispatchId: string): 'light' | 'heavy' | undefined {
+/** The weight and needs placement recorded for the worker's start; none on builds without them. */
+function recordedNeeds(
+  runtime: ResumeHost,
+  dispatchId: string
+): Pick<WorkerTargetRequest, 'weight' | 'profile' | 'ramMib' | 'diskMib'> {
   try {
-    const weight = runtime
+    const row = runtime
       .getOrchestrationDb()
       .db.prepare(
-        `SELECT weight FROM host_work_needs WHERE dispatch_id = ? ORDER BY created_at DESC LIMIT 1`
+        `SELECT weight, profile, ram_mib, disk_mib FROM host_work_needs
+          WHERE dispatch_id = ? ORDER BY created_at DESC LIMIT 1`
       )
-      .get(dispatchId)?.weight
-    return weight === 'light' || weight === 'heavy' ? weight : undefined
+      .get(dispatchId)
+    if (!row) {
+      return {}
+    }
+    const weight = row.weight === 'light' || row.weight === 'heavy' ? row.weight : undefined
+    // A named profile carries its own sizes; only a custom one needs them spelled out.
+    const custom = row.profile === 'custom'
+    return {
+      ...(weight ? { weight } : {}),
+      ...(typeof row.profile === 'string' && !custom ? { profile: row.profile } : {}),
+      ...(custom && typeof row.ram_mib === 'number' ? { ramMib: row.ram_mib } : {}),
+      ...(custom && typeof row.disk_mib === 'number' ? { diskMib: row.disk_mib } : {})
+    }
   } catch {
-    return undefined
+    return {}
   }
 }
 

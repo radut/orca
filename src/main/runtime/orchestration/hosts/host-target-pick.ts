@@ -11,7 +11,11 @@ import { readLocalLogins } from './host-logins'
 import { withInFlight } from './host-placement-holds'
 import { withHostFits } from './host-fit-inputs'
 import { HOST_RESOURCES_MAX_AGE_MS } from './host-facts'
-import { workNeeds } from '../../../../shared/orchestration/hosts/host-resources-contract'
+import {
+  WORK_PROFILES,
+  workNeeds,
+  type WorkNeeds
+} from '../../../../shared/orchestration/hosts/host-resources-contract'
 
 export type WorkerTargetRequest = {
   taskId?: string
@@ -22,6 +26,17 @@ export type WorkerTargetRequest = {
   /** Environment IDs never to use, e.g. the host the worker was lost on. */
   exclude?: string[]
   needs: 'start' | 'resume'
+  /** What the work was recorded needing at its start; a resume asks for the same, not the weight's default. */
+  profile?: string
+  ramMib?: number
+  diskMib?: number
+}
+
+/** The needs placement checks room for: the recorded ones when given, else the weight's. */
+export function targetNeeds(request: WorkerTargetRequest): WorkNeeds {
+  const weight = request.weight ?? 'heavy'
+  const profile = WORK_PROFILES.find((p) => p === request.profile)
+  return workNeeds({ weight, profile, ramMib: request.ramMib, diskMib: request.diskMib })
 }
 
 /** Ordered environment IDs, null for this coordinator; or why no host fits. */
@@ -62,7 +77,7 @@ export async function pickWorkerTarget(
     {
       selector,
       weight,
-      needs: workNeeds({ weight }),
+      needs: targetNeeds(request),
       agent,
       coordinatorLogins,
       exclude: request.exclude
