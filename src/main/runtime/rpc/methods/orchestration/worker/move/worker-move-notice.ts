@@ -35,7 +35,7 @@ export function noticeWorkerMoved(
       move.turn === null
         ? `It moved from ${move.source} to ${move.target} after ${move.source} stopped responding; no turn of it was archived, so Orca started the Task over there`
         : move.kind === 'resuming'
-          ? `It moved from ${move.source} to ${move.target} after ${move.source} stopped responding; Orca resumed it from archived turn ${move.turn}, the newest it could reach (anything after it stayed on ${move.source})`
+          ? `It moved from ${move.source} to ${move.target} after ${move.source} stopped responding; Orca resumed it from archived turn ${move.turn}, the newest it could reach (anything after it stayed on ${move.source}, including mail you sent it after that turn: send that again)`
           : `It moved from ${move.source} to ${move.target} at a turn boundary, from archived turn ${move.turn}`
     const message = db.insertMessage({
       id,
