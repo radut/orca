@@ -196,11 +196,13 @@ export async function prepareWorkerStart(
       { effectsApplied: false }
     )
   }
-  // A paired Orca's new-child nests under its own workspace, named by the parent it sends.
+  // A paired Orca's new-child nests under its own workspace, named by the parent it sends;
+  // --with runs in its worker's worktree here.
   if (
     orchestrationCaller?.kind === 'peer' &&
     !followUp &&
     !params.terminal &&
+    !params.with &&
     !params.crossStoreParent &&
     /^(current|new-child)$/.test(placement)
   ) {
