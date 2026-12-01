@@ -38,10 +38,16 @@ const IN_PLACE: {
   [K in OrchestrationReadName]: (
     connection: OrchestrationDbConnection,
     args: OrchestrationReads[K]['args']
-  ) => OrchestrationReads[K]['value']
+  ) => OrchestrationReads[K]['value'] | Promise<OrchestrationReads[K]['value']>
 } = {
   connectorWorkerCandidates: (connection, args) =>
-    readConnectorWorkerCandidates(connection, args.sessionIds, args.now)
+    readConnectorWorkerCandidates(connection, args.sessionIds, args.now),
+  botGroupTurnSource: () => {
+    throw new Error('Group turn detail reads need an injected in-memory reader.')
+  },
+  botGroupPosts: () => {
+    throw new Error('Group post reads need an injected in-memory reader.')
+  }
 }
 
 /** The file a connection reads; empty for an in-memory database. */
@@ -62,7 +68,8 @@ export class OrchestrationReaderClient {
 
   constructor(
     factory: WorkerThreadFactory = spawnOrchestrationReader,
-    private readonly timeoutMs = READ_TIMEOUT_MS
+    private readonly timeoutMs = READ_TIMEOUT_MS,
+    private readonly inPlace: Partial<typeof IN_PLACE> = {}
   ) {
     this.queue = new WorkerThreadRequestQueue({
       factory,
@@ -74,6 +81,7 @@ export class OrchestrationReaderClient {
       },
       // A timed-out read can still be inside SQLite; never start a second thread beside it.
       awaitRetirement: true,
+      finishActiveOnAbort: true,
       createUnavailableError: (message) => new Error(`orchestration read failed: ${message}`),
       describeTimeout: (ms) => `the orchestration reader timed out after ${ms}ms`,
       describeExit: (code) => `the orchestration reader exited with code ${code}`,
@@ -86,20 +94,23 @@ export class OrchestrationReaderClient {
   async read<K extends OrchestrationReadName>(
     connection: OrchestrationDbConnection,
     read: K,
-    args: OrchestrationReads[K]['args']
+    args: OrchestrationReads[K]['args'],
+    signal?: AbortSignal
   ): Promise<OrchestrationReads[K]['value']> {
+    signal?.throwIfAborted()
     let path = this.files.get(connection)
     if (path === undefined) {
       path = orchestrationDbFile(connection)
       this.files.set(connection, path)
     }
     if (!path) {
-      return IN_PLACE[read](connection, args)
+      return (this.inPlace[read] ?? IN_PLACE[read])(connection, args)
     }
     const response = await this.queue.dispatch(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: `read` and `args` share K, which the union cannot correlate.
       (id) => ({ id, path, read, args }) as OrchestrationReaderRequest,
-      this.timeoutMs
+      this.timeoutMs,
+      signal
     )
     if (!response.ok) {
       throw new Error(response.error)

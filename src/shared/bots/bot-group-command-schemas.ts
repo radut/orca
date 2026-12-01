@@ -21,12 +21,6 @@ export const BotGroupCreate = lazyZodSchema(() =>
   })
 )
 
-export const BotGroupRead = lazyZodSchema(() =>
-  Room.extend({
-    beforeSequence: z.number().int().positive().optional()
-  })
-)
-
 export const BotGroupUpdate = lazyZodSchema(() =>
   Revision.extend({
     name: BotNameSchema.optional(),
