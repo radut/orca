@@ -2,7 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import type { FleetSnapshot } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import { RpcRefusedError } from '../transport/rpc/rpc-refused-error'
 import { fleetRefresh, fleetSnapshotRead } from './fleet-operations'
+
+/** The coordinator's owner turned the Fleet page off. */
+export const FLEET_FEATURE_OFF = 'feature_off'
 
 /** A burst of stream frames reads the snapshot once. */
 const READ_THROTTLE_MS = 1_000
@@ -25,7 +29,7 @@ function readFleetSnapshot(value: unknown): FleetSnapshot | null {
 
 export type MobileFleetState = {
   snapshot: FleetSnapshot | null
-  /** null: fine; 'unreadable': an answer this build can't read; else the coordinator's message. */
+  /** null: fine; 'unreadable': an answer this build can't read; FLEET_FEATURE_OFF; else the coordinator's message. */
   error: string | null
   refreshing: boolean
   reload: () => void
@@ -33,6 +37,9 @@ export type MobileFleetState = {
 }
 
 function messageOf(error: unknown): string {
+  if (error instanceof RpcRefusedError && error.code === FLEET_FEATURE_OFF) {
+    return FLEET_FEATURE_OFF
+  }
   return error instanceof Error ? error.message : String(error)
 }
 

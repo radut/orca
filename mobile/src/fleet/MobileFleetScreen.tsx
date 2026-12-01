@@ -1,6 +1,6 @@
 // Host ⋯ › Fleet: the coordinator's hosts, pools and fleet log, with the owner's actions. Shown only
 // when the host lists orchestration.fleet-dashboard.v1, which it does while its Fleet page is on.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocalSearchParams } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Network, RefreshCw } from 'lucide-react-native'
@@ -16,7 +16,7 @@ import { useRouteCapability } from '../worktree/execution-hosts/use-route-capabi
 import { McpPageFrame } from '../mcp-servers/McpPageFrame'
 import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { fleetCoordinatorLabel } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
-import { useMobileFleet } from './use-mobile-fleet'
+import { FLEET_FEATURE_OFF, useMobileFleet } from './use-mobile-fleet'
 import { useMobileFleetActions } from './use-mobile-fleet-actions'
 import { MobileFleetEvents, MobileFleetHosts, MobileFleetPools } from './MobileFleetLists'
 import { MobileFleetSheets } from './MobileFleetSheets'
@@ -41,6 +41,13 @@ export function MobileFleetScreen() {
   const actions = useMobileFleetActions(client, fleet.reload, showToast)
   const [tab, setTab] = useState<FleetTab>('hosts')
   const snapshot = fleet.snapshot
+  // Turned off on the coordinator while open: leave, as the menu no longer offers it.
+  const off = fleet.error === FLEET_FEATURE_OFF
+  useEffect(() => {
+    if (off) {
+      router.back()
+    }
+  }, [off, router])
   const nowMs = snapshot ? Date.parse(snapshot.at) : 0
   return (
     <>

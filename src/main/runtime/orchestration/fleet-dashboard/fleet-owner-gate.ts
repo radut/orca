@@ -31,3 +31,27 @@ export async function fleetHostId(
   }
   return (await runtime.resolveOrchestrationWorkerServer(host)).environmentId
 }
+
+export const FLEET_FEATURE_OFF = 'feature_off'
+
+type SettingsHost = { requireStore(): { getSettings(): { experimentalFleetDashboard?: boolean } } }
+
+/** The owner's switch for the whole Fleet feature on this coordinator. */
+export function isFleetDashboardOn(runtime: SettingsHost): boolean {
+  try {
+    return runtime.requireStore().getSettings().experimentalFleetDashboard === true
+  } catch {
+    return false
+  }
+}
+
+/** Off means off: no reads, streams or actions answer while the owner has the page turned off. */
+export function requireFleetDashboardOn(runtime: SettingsHost): void {
+  if (!isFleetDashboardOn(runtime)) {
+    throw new OrchestrationError(
+      FLEET_FEATURE_OFF,
+      'The Fleet page is turned off on this coordinator (Settings → Experimental → Fleet). No effects were applied.',
+      { effectsApplied: false }
+    )
+  }
+}

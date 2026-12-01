@@ -14,8 +14,15 @@ import {
   defineOrchestrationStreamingMethod
 } from './access/orchestration-method-access'
 import { streamUntilClosed } from './orchestration-stream-until-closed'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 
 const FLEET_EVENTS_DEFAULT = 50
+
+async function requireFleetOn(runtime: OrcaRuntimeService): Promise<void> {
+  const { requireFleetDashboardOn } =
+    await import('../../../orchestration/fleet-dashboard/fleet-owner-gate')
+  requireFleetDashboardOn(runtime)
+}
 
 /** The Fleet dashboard: reads from stored state only (no host is asked), and owner-only actions. */
 export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
@@ -25,6 +32,7 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
     permission: 'workspace',
     params: FleetSnapshotParams,
     handler: async (_params, { runtime }) => {
+      await requireFleetOn(runtime)
       const { readFleetSnapshot } =
         await import('../../../orchestration/fleet-dashboard/fleet-snapshot')
       return readFleetSnapshot(runtime)
@@ -36,6 +44,7 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
     permission: 'workspace',
     params: FleetEventsParams,
     handler: async (params, { runtime }) => {
+      await requireFleetOn(runtime)
       const { listFleetEvents } = await import('../../../orchestration/db/fleet/fleet-event-store')
       return {
         events: listFleetEvents(runtime.getOrchestrationDb(), {
@@ -52,6 +61,7 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
     permission: 'workspace',
     params: FleetSubscribeParams,
     handler: async ({ after }, context, emit) => {
+      await requireFleetOn(context.runtime)
       const { subscribeFleetStream } =
         await import('../../../orchestration/fleet-dashboard/fleet-stream')
       return streamUntilClosed(
@@ -69,6 +79,7 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
     permission: 'workspace',
     params: FleetRefreshParams,
     handler: async (_params, { runtime }) => {
+      await requireFleetOn(runtime)
       const { refreshFleetFacts } =
         await import('../../../orchestration/fleet-dashboard/fleet-refresh')
       return refreshFleetFacts(runtime)
@@ -80,6 +91,7 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
     permission: 'workspace',
     params: FleetHostDrainParams,
     handler: async (params, ctx) => {
+      await requireFleetOn(ctx.runtime)
       const { drainHost } = await import('../../../orchestration/fleet-dashboard/fleet-host-drain')
       return drainHost(ctx.runtime, params, ctx)
     }
@@ -90,6 +102,7 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
     permission: 'workspace',
     params: FleetHostUndrainParams,
     handler: async (params, ctx) => {
+      await requireFleetOn(ctx.runtime)
       const { undrainHost } =
         await import('../../../orchestration/fleet-dashboard/fleet-host-drain')
       return undrainHost(ctx.runtime, params, ctx)
@@ -101,6 +114,7 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
     permission: 'workspace',
     params: FleetHostAwayParams,
     handler: async (params, ctx) => {
+      await requireFleetOn(ctx.runtime)
       const { setFleetHostAway } =
         await import('../../../orchestration/fleet-dashboard/fleet-host-actions')
       return setFleetHostAway(ctx.runtime, params, ctx)
@@ -112,6 +126,7 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
     permission: 'workspace',
     params: FleetWorkerMoveParams,
     handler: async (params, ctx) => {
+      await requireFleetOn(ctx.runtime)
       const { moveFleetWorker } =
         await import('../../../orchestration/fleet-dashboard/fleet-host-actions')
       return moveFleetWorker(ctx, params)
@@ -123,6 +138,7 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
     permission: 'workspace',
     params: FleetPoolSuspendIdleParams,
     handler: async (params, ctx) => {
+      await requireFleetOn(ctx.runtime)
       const { suspendIdlePoolMembers } =
         await import('../../../orchestration/fleet-dashboard/fleet-pool-suspend-idle')
       return suspendIdlePoolMembers(ctx.runtime, params, ctx)

@@ -13,8 +13,9 @@ import type {
 } from '../../../../shared/orchestration/federation/federation-lease-contract'
 import type { FleetEventInput } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { noteFleetChanged, recordFleetEvent } from './fleet-event-bus'
+import { isFleetDashboardOn } from './fleet-owner-gate'
 
-type RecorderRuntime = {
+type RecorderRuntime = Parameters<typeof isFleetDashboardOn>[0] & {
   getOrchestrationDb(): OrchestrationDb
   getFederationLeases(): {
     subscribe(listener: (event: FederationLeaseEvent) => void): () => void
@@ -112,8 +113,9 @@ export function waitToFleet(note: PlacementWaitNote): FleetEventInput {
 /** Connects the fleet log to the hooks liveness, moves, pools and placement already expose. */
 export function installFleetEventRecorder(runtime: RecorderRuntime): () => void {
   const db = () => runtime.getOrchestrationDb()
+  // Off means off: nothing is written while the owner has the Fleet page turned off.
   const record = (input: FleetEventInput | null) => {
-    if (input) {
+    if (input && isFleetDashboardOn(runtime)) {
       recordFleetEvent(db(), input)
     }
   }
@@ -122,7 +124,11 @@ export function installFleetEventRecorder(runtime: RecorderRuntime): () => void 
       record(leaseEventToFleet(event))
       noteFleetChanged()
     }),
-    onWorkerMoved((moveDb, move) => recordFleetEvent(moveDb, moveToFleet(moveDb, move))),
+    onWorkerMoved((moveDb, move) => {
+      if (isFleetDashboardOn(runtime)) {
+        recordFleetEvent(moveDb, moveToFleet(moveDb, move))
+      }
+    }),
     onPoolMemberChange((change) => record(poolChangeToFleet(change))),
     onPlacementWait((note) => record(waitToFleet(note))),
     // Facts and placed needs change a host's room with no transition; open dashboards re-read.
