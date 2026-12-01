@@ -4,6 +4,10 @@ import {
   ORCA_COORDINATOR_EPOCH_ENV
 } from './coordinator-term-config'
 import { announceCoordinatorTerm } from './coordinator-term-announce'
+import {
+  ORCA_COORDINATOR_STATUS_FILE_ENV,
+  watchCoordinatorStatusFile
+} from './coordinator-term-status'
 
 /**
  * Applies this process's leader term to the host transport of `orca serve` (orcad or the Electron runtime): every
@@ -14,6 +18,10 @@ export function withCoordinatorTerm(
   transport: OrchestrationEnvironmentTransport
 ): OrchestrationEnvironmentTransport {
   const term = installCoordinatorTermFromEnv()
+  const statusFile = process.env[ORCA_COORDINATOR_STATUS_FILE_ENV]?.trim()
+  if (term && statusFile) {
+    watchCoordinatorStatusFile(statusFile)
+  }
   if (term) {
     setImmediate(() => {
       announceCoordinatorTerm(transport, term.epoch, term.announceFile).catch((error: unknown) => {
