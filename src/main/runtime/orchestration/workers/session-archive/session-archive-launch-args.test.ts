@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { portableLaunchArgs } from './session-archive-launch-args'
+import { portableLaunchArgs, resumeLaunchArgs } from './session-archive-launch-args'
 
 describe('launch flags an archive may carry to another host', () => {
   it('keeps model and effort, and never permission flags', () => {
@@ -24,5 +24,10 @@ describe('launch flags an archive may carry to another host', () => {
     ]) {
       expect(portableLaunchArgs(args)).toBeNull()
     }
+  })
+
+  it('lets the host model win in either flag form', () => {
+    expect(resumeLaunchArgs('--model=sonnet', '--model opus')).toBe('--model=sonnet')
+    expect(resumeLaunchArgs('', '--model opus')).toBe('--model opus')
   })
 })
