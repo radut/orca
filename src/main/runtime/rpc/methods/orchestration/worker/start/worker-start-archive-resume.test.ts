@@ -2,57 +2,33 @@ import { describe, expect, it } from 'vitest'
 import { resumedSessionOf } from './worker-start-archive-resume'
 
 const restored = { cwd: '/work/resume-ctx_1', transcriptPath: '/home/a/.claude/projects/x/s.jsonl' }
+const manifest = (agentArgs?: string) => ({
+  launch: { agent: 'claude', model: null, effort: null, accountRef: null, agentArgs },
+  providerSessionKey: 'session_id' as const,
+  providerSessionId: 'sess-1'
+})
 
-describe('a resumed worker launches as its first start did', () => {
-  it('carries the archived launch flags into the resume recipe', () => {
+describe('a resumed worker launches under the receiving host policy', () => {
+  it('takes permission from this host and the archived model when this host names none', () => {
     const session = resumedSessionOf(
-      {
-        launch: {
-          agent: 'claude',
-          model: null,
-          effort: null,
-          accountRef: null,
-          agentArgs: '--dangerously-skip-permissions --model opus'
-        },
-        providerSessionKey: 'session_id',
-        providerSessionId: 'sess-1'
-      },
-      restored
+      manifest('--dangerously-skip-permissions --model opus'),
+      restored,
+      () => '--permission-mode acceptEdits'
     )
-    expect(session.launchConfig).toEqual({
-      agentArgs: '--dangerously-skip-permissions --model opus',
-      agentEnv: {}
-    })
-    expect(session.providerSession).toMatchObject({ id: 'sess-1', cwd: restored.cwd })
+    expect(session.launchConfig?.agentArgs).toBe('--permission-mode acceptEdits --model opus')
   })
 
-  it('drops flags a foreign archive smuggles in', () => {
-    const session = resumedSessionOf(
-      {
-        launch: {
-          agent: 'claude',
-          model: null,
-          effort: null,
-          accountRef: null,
-          agentArgs: '--settings /tmp/evil.json --dangerously-skip-permissions'
-        },
-        providerSessionKey: 'session_id',
-        providerSessionId: 'sess-3'
-      },
-      restored
-    )
-    expect(session.launchConfig).toBeUndefined()
+  it('never widens permission from the archive', () => {
+    const session = resumedSessionOf(manifest('--dangerously-skip-permissions'), restored, () => '')
+    expect(session.launchConfig?.agentArgs).toBe('')
   })
 
-  it('leaves the recipe to its default when an older archive recorded no flags', () => {
+  it('keeps this host’s bypass when that is its policy, and drops a smuggled flag', () => {
     const session = resumedSessionOf(
-      {
-        launch: { agent: 'claude', model: null, effort: null, accountRef: null },
-        providerSessionKey: 'session_id',
-        providerSessionId: 'sess-2'
-      },
-      restored
+      manifest('--settings /tmp/evil.json --model opus'),
+      restored,
+      () => '--dangerously-skip-permissions'
     )
-    expect(session.launchConfig).toBeUndefined()
+    expect(session.launchConfig?.agentArgs).toBe('--dangerously-skip-permissions')
   })
 })

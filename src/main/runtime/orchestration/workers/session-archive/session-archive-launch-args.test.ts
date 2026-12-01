@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { portableLaunchArgs } from './session-archive-launch-args'
 
 describe('launch flags an archive may carry to another host', () => {
-  it('keeps the permission and model flags a worker started with', () => {
-    expect(portableLaunchArgs('--dangerously-skip-permissions --model opus')).toBe(
-      '--dangerously-skip-permissions --model opus'
-    )
+  it('keeps model and effort, and never permission flags', () => {
+    expect(
+      portableLaunchArgs('--dangerously-skip-permissions --permission-mode plan --model opus')
+    ).toBe('--model opus')
+    expect(portableLaunchArgs('--effort high')).toBe('--effort high')
   })
 
   it('refuses everything when any token is outside the list or not a plain value', () => {
