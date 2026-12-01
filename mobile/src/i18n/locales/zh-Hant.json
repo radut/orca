@@ -2003,6 +2003,7 @@
       "authFailed": "伺服器無法登入此儲存庫。請在伺服器上設定 Git 憑證或 SSH 金鑰，然後再試一次。",
       "folderTaken": "該資料夾已存在於伺服器上。請換一個資料夾名稱。",
       "invalidUrl": "這看起來不是伺服器可存取的 Git 儲存庫 URL。",
+      "missingRepoPath": "請在 URL 中加上儲存庫，例如 https://github.com/owner/repo 或 git@github.com:owner/repo.git。",
       "failed": "複製失敗"
     }
   },

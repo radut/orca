@@ -2003,6 +2003,7 @@
       "authFailed": "서버가 이 저장소에 로그인하지 못했습니다. 서버에서 Git 자격 증명이나 SSH 키를 설정한 뒤 다시 시도하세요.",
       "folderTaken": "해당 폴더가 서버에 이미 있습니다. 다른 폴더 이름을 고르세요.",
       "invalidUrl": "서버가 접근할 수 있는 Git 저장소 URL이 아닌 것 같습니다.",
+      "missingRepoPath": "URL에 저장소를 포함하세요(예: https://github.com/owner/repo 또는 git@github.com:owner/repo.git).",
       "failed": "클론 실패"
     }
   },

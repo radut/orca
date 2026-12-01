@@ -1,5 +1,5 @@
 /** Which headline a refused clone gets; the host's own message stays underneath as the detail. */
-export type CloneFailureKind = 'auth' | 'exists' | 'invalid-url' | 'other'
+export type CloneFailureKind = 'auth' | 'exists' | 'invalid-url' | 'missing-repo-path' | 'other'
 
 const AUTH =
   /authentication failed|permission denied \(|could not read (username|password)|terminal prompts disabled|host key verification failed|access denied|http basic: access denied/i

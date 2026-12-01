@@ -2065,6 +2065,7 @@
       "authFailed": "Le serveur n’a pas pu se connecter à ce dépôt. Configurez ses identifiants Git ou sa clé SSH sur le serveur, puis réessayez.",
       "folderTaken": "Ce dossier existe déjà sur le serveur. Choisissez un autre nom de dossier.",
       "invalidUrl": "Cela ne ressemble pas à une URL de dépôt Git que le serveur peut atteindre.",
+      "missingRepoPath": "Ajoutez le dépôt à l’URL, par exemple https://github.com/owner/repo ou git@github.com:owner/repo.git.",
       "failed": "Échec du clonage"
     }
   },

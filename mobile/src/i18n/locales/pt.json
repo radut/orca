@@ -2065,6 +2065,7 @@
       "authFailed": "O servidor não conseguiu entrar neste repositório. Configure as credenciais Git ou a chave SSH no servidor e tente novamente.",
       "folderTaken": "Essa pasta já existe no servidor. Escolha outro nome de pasta.",
       "invalidUrl": "Isto não parece um URL de repositório Git que o servidor consiga acessar.",
+      "missingRepoPath": "Adicione o repositório ao URL, por exemplo https://github.com/owner/repo ou git@github.com:owner/repo.git.",
       "failed": "Falha ao clonar"
     }
   },

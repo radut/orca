@@ -2007,6 +2007,7 @@
       "authFailed": "Der Server konnte sich bei diesem Repository nicht anmelden. Richte seine Git-Zugangsdaten oder seinen SSH-Schlüssel auf dem Server ein und versuche es erneut.",
       "folderTaken": "Dieser Ordner existiert auf dem Server bereits. Wähle einen anderen Ordnernamen.",
       "invalidUrl": "Das sieht nicht nach einer Git-Repository-URL aus, die der Server erreichen kann.",
+      "missingRepoPath": "Ergänze das Repository in der URL, z. B. https://github.com/owner/repo oder git@github.com:owner/repo.git.",
       "failed": "Klonen fehlgeschlagen"
     }
   },

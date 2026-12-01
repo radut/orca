@@ -2007,6 +2007,7 @@
       "authFailed": "Sunucu bu depoda oturum açamadı. Sunucuda Git kimlik bilgilerini veya SSH anahtarını ayarlayıp tekrar deneyin.",
       "folderTaken": "Bu klasör sunucuda zaten var. Başka bir klasör adı seçin.",
       "invalidUrl": "Bu, sunucunun erişebileceği bir Git deposu URL’sine benzemiyor.",
+      "missingRepoPath": "URL’ye depoyu ekleyin, örneğin https://github.com/owner/repo veya git@github.com:owner/repo.git.",
       "failed": "Klonlama başarısız"
     }
   },

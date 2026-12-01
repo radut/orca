@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { WORKTREE_CREATE_TIMEOUT_MS } from '../creation/workspace-create-timeout'
 import { classifyCloneFailure, type CloneFailureKind } from './clone-failure-kind'
+import { cloneUrlShape } from './clone-url-shape'
 import {
   cloneDefaultParentRead,
   cloneProjectRun,
@@ -30,7 +31,8 @@ function cloneArgsOf(draft: typeof EMPTY_DRAFT): CloneArgs | null {
   const url = draft.url.trim()
   const destination = draft.destination.trim()
   const folderName = draft.folderName.trim()
-  if (!url || !destination) {
+  // A server with no repository path never reaches the host: the sheet says so at once.
+  if (!url || !destination || cloneUrlShape(url) === 'host-only') {
     return null
   }
   return folderName ? { url, destination, folderName } : { url, destination }
@@ -52,6 +54,7 @@ export function useMobileCloneProject(args: {
   const [check, setCheck] = useState<CheckState | null>(null)
   const [cloning, setCloning] = useState(false)
   const [cloneFailure, setCloneFailure] = useState<CloneProjectFailure | null>(null)
+  const [urlBlurred, setUrlBlurred] = useState(false)
   const destinationEdited = useRef(false)
   // A reopened sheet or a newer clone makes an older reply stale.
   const generation = useRef(0)
@@ -64,6 +67,7 @@ export function useMobileCloneProject(args: {
       setCheck(null)
       setCloneFailure(null)
       setCloning(false)
+      setUrlBlurred(false)
       destinationEdited.current = false
     }
   }
@@ -111,8 +115,13 @@ export function useMobileCloneProject(args: {
 
   const current = check?.key === checkKey ? check : null
   const target = current?.target ?? null
+  const typedUrl = draft.url.trim()
+  // Shown once the field is left, or as soon as the URL stops at the host (`…github.com/`, `git@github.com:`).
+  const missingRepoPath =
+    cloneUrlShape(typedUrl) === 'host-only' && (urlBlurred || /[/:]$/.test(typedUrl))
   const failure: CloneProjectFailure | null =
     cloneFailure ??
+    (missingRepoPath ? { kind: 'missing-repo-path', detail: '' } : null) ??
     current?.failure ??
     (target?.status === 'taken' ? { kind: 'exists', detail: '' } : null)
 
@@ -167,6 +176,7 @@ export function useMobileCloneProject(args: {
     cloning,
     canClone: Boolean(client && cloneArgs) && target?.status !== 'taken' && !cloning,
     setUrl: edit('url'),
+    onUrlBlur: () => setUrlBlurred(true),
     setFolderName: edit('folderName'),
     setDestination: edit('destination'),
     clone

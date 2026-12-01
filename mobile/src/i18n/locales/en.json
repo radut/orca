@@ -1881,6 +1881,7 @@
       "authFailed": "The server couldn't sign in to this repository. Set up its Git credentials or SSH key on the server, then try again.",
       "folderTaken": "That folder already exists on the server. Pick another folder name.",
       "invalidUrl": "This doesn't look like a Git repository URL the server can reach.",
+      "missingRepoPath": "Add the repository to the URL, such as https://github.com/owner/repo or git@github.com:owner/repo.git.",
       "failed": "Clone failed"
     }
   },

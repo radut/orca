@@ -2003,6 +2003,7 @@
       "authFailed": "服务器无法登录此仓库。请在服务器上设置 Git 凭据或 SSH 密钥，然后重试。",
       "folderTaken": "该文件夹已在服务器上存在。请换一个文件夹名称。",
       "invalidUrl": "这看起来不是服务器可访问的 Git 仓库 URL。",
+      "missingRepoPath": "请在 URL 中加上仓库，例如 https://github.com/owner/repo 或 git@github.com:owner/repo.git。",
       "failed": "克隆失败"
     }
   },

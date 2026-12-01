@@ -45,6 +45,10 @@ export function CloneProjectDrawer(props: {
       'components.cloneProjectDrawer.invalidUrl',
       "This doesn't look like a Git repository URL the server can reach."
     ),
+    'missing-repo-path': t(
+      'components.cloneProjectDrawer.missingRepoPath',
+      'Add the repository to the URL, such as https://github.com/owner/repo or git@github.com:owner/repo.git.'
+    ),
     other: t('components.cloneProjectDrawer.failed', 'Clone failed')
   }
   const failure = clone.failure
@@ -74,6 +78,7 @@ export function CloneProjectDrawer(props: {
           keyboardType="url"
           returnKeyType="next"
           editable={!clone.cloning}
+          onBlur={clone.onUrlBlur}
           onSubmitEditing={() => folderRef.current?.focus()}
           style={groupFieldStyles.line}
         />

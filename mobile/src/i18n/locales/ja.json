@@ -2003,6 +2003,7 @@
       "authFailed": "サーバーがこのリポジトリにサインインできませんでした。サーバーで Git 認証情報または SSH キーを設定してから、もう一度お試しください。",
       "folderTaken": "そのフォルダはサーバーに既にあります。別のフォルダ名を選んでください。",
       "invalidUrl": "サーバーから到達できる Git リポジトリの URL ではないようです。",
+      "missingRepoPath": "URL にリポジトリを含めてください（例: https://github.com/owner/repo または git@github.com:owner/repo.git）。",
       "failed": "クローンに失敗しました"
     }
   },
