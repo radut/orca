@@ -4,6 +4,10 @@ import type {
   HostAccountIdentity
 } from '../../../../shared/agent-accounts/host-account-identities'
 import type { AccountsSnapshot } from './runtime-account-controller'
+import {
+  claudeStateFile,
+  readClaudeFolderLogin
+} from '../../../claude-accounts/sign-in/claude-account-folder'
 
 function email(value: string | null | undefined): string | null {
   const trimmed = value?.trim().toLowerCase()
@@ -20,8 +24,17 @@ function identity(
   return { agent, key, source, selected }
 }
 
+/** The plain `claude login` of this host; the account list reads it only beside managed accounts. */
+function systemClaudeEmail(): string | null {
+  const configDir = process.env.CLAUDE_CONFIG_DIR?.trim() || undefined
+  return readClaudeFolderLogin(claudeStateFile(configDir), 5_000)?.email ?? null
+}
+
 /** The logins this host's agents run on, as keys only: no email, id, token or path leaves it. */
-export function hostAccountIdentities(snapshot: AccountsSnapshot): HostAccountIdentities {
+export function hostAccountIdentities(
+  snapshot: AccountsSnapshot,
+  readSystemClaude: () => string | null = systemClaudeEmail
+): HostAccountIdentities {
   const identities: HostAccountIdentity[] = []
   const claudeSelected = snapshot.claude.activeAccountIdsByRuntime
     ? snapshot.claude.activeAccountIdsByRuntime.host
@@ -32,7 +45,11 @@ export function hostAccountIdentities(snapshot: AccountsSnapshot): HostAccountId
       identities.push(identity('claude', address, 'managed', account.id === claudeSelected))
     }
   }
-  const claudeSystem = email(snapshot.claude.systemDefaultEmail)
+  // A host with no Orca-managed Claude account still runs on its own `claude login`.
+  const claudeSystem = email(
+    snapshot.claude.systemDefaultEmail ??
+      (snapshot.claude.accounts.length === 0 ? readSystemClaude() : null)
+  )
   if (claudeSystem) {
     identities.push(identity('claude', claudeSystem, 'system', claudeSelected === null))
   }
