@@ -1,10 +1,12 @@
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import {
   moveWorker,
-  MOVE_TO_HERE,
   type WorkerMoveCaller
 } from '../../rpc/methods/orchestration/worker/move/worker-move'
-import { describeSource } from '../../rpc/methods/orchestration/worker/move/worker-move-plan'
+import {
+  describeSource,
+  MOVE_TO_HERE
+} from '../../rpc/methods/orchestration/worker/move/worker-move-plan'
 import { moveCallerForTask } from '../../rpc/methods/orchestration/worker/move/resume-candidates'
 import { COORDINATOR_HOST_ID } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import { OrchestrationError } from '../orchestration-error'
