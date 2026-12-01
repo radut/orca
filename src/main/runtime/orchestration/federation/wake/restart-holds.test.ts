@@ -47,6 +47,16 @@ describe('restart holds', () => {
     onRestartHoldAnswer(runtime, (answer) => seen.push(answer))
     expect(seen).toContainEqual({ dispatchId: 'ctx_a', holdId, verdict: 'superseded' })
 
+    // The resumer and the answer RPC hold different runtime wrappers over the same database.
+    const { holdId: laterHold } = holdRestartedWorker(runtime, { dispatchId: 'ctx_c', heldAt })
+    const resumerSeen: RestartHoldAnswer[] = []
+    onRestartHoldAnswer({ getOrchestrationDb: () => store }, (answer) => resumerSeen.push(answer))
+    answerRestartHold(
+      { getOrchestrationDb: () => store },
+      { dispatchId: 'ctx_c', heldAt, verdict: 'go' }
+    )
+    expect(resumerSeen).toContainEqual({ dispatchId: 'ctx_c', holdId: laterHold, verdict: 'go' })
+
     settleRestartHold(runtime, holdId)
     expect(readRestartHold(store, 'ctx_a')).toBeNull()
   })
