@@ -1653,7 +1653,9 @@
       "noProjectsFound": "프로젝트를 찾을 수 없습니다.",
       "note": "메모",
       "notePlaceholder": "메모 쓰기",
-      "workspaceName": "워크스페이스 이름"
+      "workspaceName": "워크스페이스 이름",
+      "cloneToStart": "시작하려면 이 서버에 저장소를 클론하세요.",
+      "cloneProject": "프로젝트 클론"
     },
     "newWorktreeModal": {
       "remoteRepository": "원격 저장소"
@@ -1661,7 +1663,8 @@
     "newWorktreeModalDrawers": {
       "agent": "에이전트",
       "project": "프로젝트",
-      "runOn": "실행 위치"
+      "runOn": "실행 위치",
+      "clone": "클론"
     },
     "newWorktreeProjectTargetFields": {
       "project": "프로젝트",
@@ -1984,6 +1987,23 @@
     },
     "diffReviewScreen": {
       "backToDiff": "차이점으로 돌아가기"
+    },
+    "cloneProjectDrawer": {
+      "title": "프로젝트 클론",
+      "clone": "클론",
+      "url": "https://github.com/owner/repo.git",
+      "urlLabel": "저장소 URL",
+      "folderName": "폴더",
+      "folderFromUrl": "URL에서",
+      "location": "위치",
+      "locationPlaceholder": "서버의 폴더",
+      "cloning": "서버에서 클론하는 중… 큰 저장소는 몇 분 걸릴 수 있습니다.",
+      "hint": "서버가 자체 Git 자격 증명으로 표시된 폴더에 클론합니다. 완료되면 프로젝트 목록에 표시됩니다.",
+      "useSuggested": "“{{name}}” 사용",
+      "authFailed": "서버가 이 저장소에 로그인하지 못했습니다. 서버에서 Git 자격 증명이나 SSH 키를 설정한 뒤 다시 시도하세요.",
+      "folderTaken": "해당 폴더가 서버에 이미 있습니다. 다른 폴더 이름을 고르세요.",
+      "invalidUrl": "서버가 접근할 수 있는 Git 저장소 URL이 아닌 것 같습니다.",
+      "failed": "클론 실패"
     }
   },
   "connection": {

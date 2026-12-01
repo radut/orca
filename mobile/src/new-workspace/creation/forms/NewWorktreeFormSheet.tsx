@@ -34,6 +34,8 @@ export function NewWorktreeFormSheet(props: {
   hasRepos: boolean
   loadError: string | null
   onRetryLoad: () => void
+  /** Null when the host can't take a clone from the phone. */
+  onCloneProject: (() => void) | null
   project: Selection | null
   runTarget: (Selection & { hostId: string }) | null
   projectBadgeColor: string | null
@@ -105,6 +107,22 @@ export function NewWorktreeFormSheet(props: {
         <MobileStateView
           icon={FolderGit2}
           title={t('components.newWorktreeFormSheet.noProjectsFound', 'No projects found')}
+          message={
+            props.onCloneProject
+              ? t(
+                  'components.newWorktreeFormSheet.cloneToStart',
+                  'Clone a repository onto this server to start.'
+                )
+              : null
+          }
+          action={
+            props.onCloneProject
+              ? {
+                  label: t('components.newWorktreeFormSheet.cloneProject', 'Clone a project'),
+                  onPress: props.onCloneProject
+                }
+              : null
+          }
         />
       ) : (
         <>

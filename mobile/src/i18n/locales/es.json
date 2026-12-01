@@ -1708,7 +1708,9 @@
       "noProjectsFound": "No se encontraron proyectos",
       "note": "Nota",
       "notePlaceholder": "Escribe una nota",
-      "workspaceName": "Nombre del espacio de trabajo"
+      "workspaceName": "Nombre del espacio de trabajo",
+      "cloneToStart": "Clona un repositorio en este servidor para empezar.",
+      "cloneProject": "Clonar un proyecto"
     },
     "newWorktreeModal": {
       "remoteRepository": "Repositorio remoto"
@@ -1716,7 +1718,8 @@
     "newWorktreeModalDrawers": {
       "agent": "Agente",
       "project": "Proyecto",
-      "runOn": "Ejecutar en"
+      "runOn": "Ejecutar en",
+      "clone": "Clonar"
     },
     "newWorktreeProjectTargetFields": {
       "project": "Proyecto",
@@ -2046,6 +2049,23 @@
     },
     "diffReviewScreen": {
       "backToDiff": "Volver al diff"
+    },
+    "cloneProjectDrawer": {
+      "title": "Clonar un proyecto",
+      "clone": "Clonar",
+      "url": "https://github.com/owner/repo.git",
+      "urlLabel": "URL del repositorio",
+      "folderName": "Carpeta",
+      "folderFromUrl": "Según la URL",
+      "location": "En",
+      "locationPlaceholder": "Carpeta en el servidor",
+      "cloning": "Clonando en el servidor… un repositorio grande puede tardar unos minutos.",
+      "hint": "El servidor clona con sus propias credenciales de Git, en la carpeta indicada. Aparecerá en su lista de proyectos al terminar.",
+      "useSuggested": "Usar «{{name}}»",
+      "authFailed": "El servidor no pudo iniciar sesión en este repositorio. Configura sus credenciales de Git o su clave SSH en el servidor e inténtalo de nuevo.",
+      "folderTaken": "Esa carpeta ya existe en el servidor. Elige otro nombre de carpeta.",
+      "invalidUrl": "Esto no parece una URL de repositorio Git a la que el servidor pueda acceder.",
+      "failed": "Error al clonar"
     }
   },
   "connection": {

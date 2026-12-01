@@ -44,6 +44,9 @@ import { useNewWorkspaceRepositories } from '../runtime/use-new-workspace-reposi
 import { useNewWorkspaceRuntimeContext } from '../runtime/use-new-workspace-runtime-context'
 import { useNewWorkspaceSetupScript } from '../runtime/use-new-workspace-setup-script'
 import { useNewWorktreeDrawerNavigation } from './use-new-worktree-drawer-navigation'
+import { MOBILE_PROJECT_ADMISSION_RUNTIME_CAPABILITY } from '../../../../../src/shared/remote-runtime/protocol/mobile-runtime-capabilities'
+import { useOptionalRouteCapability } from '../../../worktree/execution-hosts/use-route-capability'
+import { useClonedRepoSelection } from '../../clone-project/use-cloned-repo-selection'
 
 /** The server a repo runs on; undefined for the desktop's own (local, SSH, folder). */
 function serverOf(repo: MobileWorkspaceRepo): `runtime:${string}` | undefined {
@@ -255,7 +258,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     !executionTarget.sshGate.requiresConnection &&
     (!needsSetupChoice || setupScript.setupDecisionChoice != null)
 
-  function openPicker(view: 'project' | 'runTarget' | 'agent'): void {
+  function openPicker(view: 'project' | 'runTarget' | 'agent' | 'clone'): void {
     Keyboard.dismiss()
     navigation.transitionDrawer(view)
   }
@@ -271,6 +274,16 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
       composer.handleClearSmartNameSelection()
     }
   }
+
+  const cloneClient =
+    useOptionalRouteCapability(MOBILE_PROJECT_ADMISSION_RUNTIME_CAPABILITY) && desktopClient
+      ? desktopClient
+      : null
+  const selectClonedRepo = useClonedRepoSelection({
+    repos,
+    retryLoad,
+    selectRepo: (repo) => selectRepo(repo, true)
+  })
 
   function requestClose(): void {
     if (navigation.drawerView === 'form') {
@@ -291,6 +304,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
         hasRepos={repos.length > 0}
         loadError={loadError}
         onRetryLoad={retryLoad}
+        onCloneProject={cloneClient ? () => openPicker('clone') : null}
         project={selectedProject}
         runTarget={selectedRunTarget}
         projectBadgeColor={selectedRepo ? getMobileWorkspaceRepoBadgeColor(selectedRepo) : null}
@@ -354,6 +368,12 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
         selectedAgent={agentSelection.selectedAgent}
         setupTrustPrompt={createSubmit.setupTrustPrompt}
         creating={createSubmit.creating}
+        cloneClient={cloneClient}
+        onOpenClone={() => openPicker('clone')}
+        onCloned={(repoId) => {
+          selectClonedRepo(repoId)
+          navigation.transitionDrawer('form')
+        }}
         onSourceRepoChange={(repo) => selectRepo(repo, false)}
         onRepoChange={(repo) => selectRepo(repo, true)}
         onAgentChange={(agent) => {

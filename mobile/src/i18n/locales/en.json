@@ -1522,7 +1522,9 @@
       "startFrom": "Start from",
       "loadingProjects": "Loading projects…",
       "newWorkspace": "New workspace",
-      "create": "Create"
+      "create": "Create",
+      "cloneToStart": "Clone a repository onto this server to start.",
+      "cloneProject": "Clone a project"
     },
     "newWorktreeModal": {
       "remoteRepository": "Remote repository"
@@ -1530,7 +1532,8 @@
     "newWorktreeModalDrawers": {
       "project": "Project",
       "runOn": "Run on",
-      "agent": "Agent"
+      "agent": "Agent",
+      "clone": "Clone"
     },
     "newWorktreeProjectTargetFields": {
       "project": "Project",
@@ -1862,6 +1865,23 @@
     },
     "diffReviewScreen": {
       "backToDiff": "Back to diff"
+    },
+    "cloneProjectDrawer": {
+      "title": "Clone a project",
+      "clone": "Clone",
+      "url": "https://github.com/owner/repo.git",
+      "urlLabel": "Repository URL",
+      "folderName": "Folder",
+      "folderFromUrl": "From the URL",
+      "location": "In",
+      "locationPlaceholder": "Folder on the server",
+      "cloning": "Cloning on the server… a large repository can take a few minutes.",
+      "hint": "The server clones with its own Git credentials, into the folder shown. Its project list shows it when it's done.",
+      "useSuggested": "Use “{{name}}”",
+      "authFailed": "The server couldn't sign in to this repository. Set up its Git credentials or SSH key on the server, then try again.",
+      "folderTaken": "That folder already exists on the server. Pick another folder name.",
+      "invalidUrl": "This doesn't look like a Git repository URL the server can reach.",
+      "failed": "Clone failed"
     }
   },
   "pullRequest": {
