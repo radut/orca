@@ -31751,5 +31751,11 @@
       "resumed": "Bir worker {{to}} üzerinde sürdürüldü ({{from}} üzerindeydi), {{turn}}. turdan",
       "moved": "Bir worker {{from}} konumundan {{to}} konumuna taşındı, {{turn}}. turdan sürdürüldü"
     }
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "Bu Orca koordinatörü yalıtıldı",
+      "fencedBody": "Çoğu ana makine {{term}} koordinatör dönemini izliyor, bu yüzden bu koordinatör iş göndermeyi durdurdu. Bu kopyayı durdurun ya da yönetmesi gereken buysa ORCA_COORDINATOR_EPOCH değerini {{term}} üstüne ayarlayın."
+    }
   }
 }

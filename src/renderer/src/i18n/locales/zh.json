@@ -31368,5 +31368,11 @@
       "resumed": "一个 worker 在 {{to}} 上恢复（原在 {{from}}），从第 {{turn}} 回合起",
       "moved": "一个 worker 从 {{from}} 迁移到 {{to}}，从第 {{turn}} 回合继续"
     }
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "此 Orca 协调器已被隔离",
+      "fencedBody": "大多数主机遵循协调器任期 {{term}}，因此此协调器已停止发送工作。请停止此副本；如果应由它主导，请将 ORCA_COORDINATOR_EPOCH 设为大于 {{term}}。"
+    }
   }
 }

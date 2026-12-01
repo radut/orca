@@ -31329,5 +31329,11 @@
       "resumed": "Ein Worker wurde auf {{to}} fortgesetzt (war auf {{from}}), ab Zug {{turn}}",
       "moved": "Ein Worker ist von {{from}} nach {{to}} umgezogen, fortgesetzt ab Zug {{turn}}"
     }
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "Dieser Orca-Koordinator ist abgeschottet",
+      "fencedBody": "Die meisten Hosts folgen der Koordinator-Amtszeit {{term}}, daher sendet dieser Koordinator keine Arbeit mehr. Beende diese Kopie oder setze ORCA_COORDINATOR_EPOCH über {{term}}, wenn sie führen soll."
+    }
   }
 }

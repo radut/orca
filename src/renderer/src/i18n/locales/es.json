@@ -31825,5 +31825,11 @@
       "resumed": "Un worker se reanudó en {{to}} (estaba en {{from}}) desde el turno {{turn}}",
       "moved": "Un worker se movió de {{from}} a {{to}}, reanudado desde el turno {{turn}}"
     }
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "Este coordinador de Orca está aislado",
+      "fencedBody": "La mayoría de los hosts siguen el mandato de coordinador {{term}}, así que este coordinador dejó de enviar trabajo. Detén esta copia o define ORCA_COORDINATOR_EPOCH por encima de {{term}} si es la que debe liderar."
+    }
   }
 }

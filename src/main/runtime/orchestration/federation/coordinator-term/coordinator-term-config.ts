@@ -4,6 +4,7 @@ import { basename, dirname } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import { RemoteRuntimeClientError } from '../../../../../shared/remote-runtime/remote-runtime-client-error'
+import { coordinatorTermFence, coordinatorTermFixMessage } from './coordinator-term-fence'
 import {
   COORDINATOR_SELF_FENCE_EXIT_CODE,
   configureCoordinatorTerm,
@@ -86,6 +87,12 @@ export function leaseRefusal(reading: LeaseReading, nowUnixMs: number): string |
 
 let selfFenceExit: Exit = (code) => process.exit(code)
 let leaseHeldNow: (() => boolean) | undefined
+let hasElection = false
+
+/** True when an election (a lease file) stands behind this term; a single coordinator has a fixed term and none. */
+export function coordinatorHasElection(): boolean {
+  return hasElection
+}
 let leaseRecheckFile: string | undefined
 let lastRecheckUnixMs = 0
 const RECHECK_MIN_SPACING_MS = 1_000
@@ -132,21 +139,21 @@ function watchLeaseFile(leaseFile: string, epoch: number, now: () => number) {
   let deadlineTimer: NodeJS.Timeout | undefined
   const apply = (next: LeaseReading) => {
     // A missing or half-written file keeps the last good reading; its deadline still expires on its own.
-    reading = 'unreadable' in next && reading && 'deadlineUnixMs' in reading ? reading : next
+    const keepLastGood =
+      'unreadable' in next && reading !== undefined && 'deadlineUnixMs' in reading
+    reading = keepLastGood && reading ? reading : next
     clearTimeout(deadlineTimer)
     const refusal = leaseRefusal(reading, now())
+    // Only a fresh read decides: an unreadable file at startup (no good reading yet) waits for the next write.
     if (refusal && !('unreadable' in reading)) {
       selfFenceCoordinator(refusal)
     }
     if ('deadlineUnixMs' in reading) {
-      const lastGood = reading
+      // Re-read when the deadline comes instead of trusting the cache: after a main-thread stall the timer runs
+      // before the queued watch events, and the file may already carry a later deadline.
       deadlineTimer = setTimeout(
-        () => {
-          if (reading === lastGood) {
-            selfFenceCoordinator('the lease renew deadline passed')
-          }
-        },
-        Math.min(lastGood.deadlineUnixMs - now(), MAX_TIMER_MS)
+        reread,
+        Math.max(0, Math.min(reading.deadlineUnixMs - now(), MAX_TIMER_MS))
       )
       deadlineTimer.unref()
     }
@@ -171,7 +178,8 @@ function watchLeaseFile(leaseFile: string, epoch: number, now: () => number) {
   reread()
   return {
     refusal: (): string | undefined =>
-      reading === undefined ? LEASE_PENDING : leaseRefusal(reading, now())
+      reading === undefined ? LEASE_PENDING : leaseRefusal(reading, now()),
+    reread
   }
 }
 
@@ -194,19 +202,28 @@ export function installCoordinatorTermFromEnv(
   const { epoch, leaseFile } = settings
   const lease = leaseFile ? watchLeaseFile(leaseFile, epoch, now) : undefined
   leaseRecheckFile = leaseFile ? `${leaseFile}.recheck` : undefined
-  leaseHeldNow = () => lease?.refusal() === undefined
+  hasElection = lease !== undefined
+  leaseHeldNow = () => lease !== undefined && lease.refusal() === undefined
   configureCoordinatorTerm({
     epoch,
-    assertLeader: () => {
-      const refusal = lease?.refusal()
-      if (refusal === LEASE_PENDING) {
+    assertLeader: (method) => {
+      const fence = coordinatorTermFence()
+      // A fenced fixed-term coordinator still asks hosts for their term (status.get): only that can clear it.
+      if (fence && method !== 'status.get') {
         throw new RemoteRuntimeClientError(
-          'coordinator_term_pending',
-          'This coordinator has not read its lease yet; retry in a moment.'
+          'coordinator_term_fenced',
+          coordinatorTermFixMessage(fence)
         )
       }
+      const refusal = lease?.refusal()
       if (refusal) {
-        selfFenceCoordinator(refusal)
+        // The cache may be behind the file (startup, a stalled main thread): refuse this send, and let a fresh
+        // read decide whether to fence. Nothing is sent on an expired or unread lease either way.
+        lease?.reread()
+        throw new RemoteRuntimeClientError(
+          'coordinator_term_pending',
+          `This coordinator can't confirm its lease right now (${refusal}); retry in a moment.`
+        )
       }
     }
   })

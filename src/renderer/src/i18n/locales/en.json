@@ -31783,5 +31783,11 @@
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
       "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}"
     }
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "This Orca coordinator is fenced",
+      "fencedBody": "Most hosts follow coordinator term {{term}}, so this coordinator stopped sending work. Stop this copy, or set ORCA_COORDINATOR_EPOCH above {{term}} if it is the one meant to lead."
+    }
   }
 }

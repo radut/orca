@@ -6,7 +6,9 @@ import {
 } from '../../../../../shared/remote-runtime/rpc/coordinator-epoch'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
+import { recordHostTermAnswer, setCoordinatorTermFleet } from './coordinator-term-fence'
 import {
+  coordinatorHasElection,
   coordinatorLeaseHeld,
   requestCoordinatorLeaseRecheck,
   selfFenceCoordinator
@@ -22,6 +24,11 @@ export type CoordinatorTermAnnouncement = {
   hosts: { environmentId: string; name: string; outcome: CoordinatorTermAnnounceOutcome }[]
 }
 
+/** A host refused this process's term (its host id must be resolved before the answer is recorded). */
+export function isCoordinatorTermRefusal(response: RuntimeRpcResponse<unknown>): boolean {
+  return response.ok === false && response.error.code === COORDINATOR_EPOCH_STALE_ERROR_CODE
+}
+
 function reportedHigherTerm(
   response: RuntimeRpcResponse<unknown>,
   epoch: number
@@ -35,17 +42,24 @@ function reportedHigherTerm(
 }
 
 /**
- * A host follows a newer term of this identity: stop, unless this replica's lease is still valid. Then either our view
+ * A host follows a newer term of this identity: an elected replica stops, unless its lease is still valid. Then either our view
  * of the Lease is behind (split brain) or the host is wrong: the election re-reads the Lease at once and fences us if
  * we lost it; if we still lead, the host's claim is logged as a security warning and changes nothing.
  */
 export function observeCoordinatorTermResponse(
   response: RuntimeRpcResponse<unknown>,
+  /** The host's environment id (one host, one vote). */
   host: string
 ): void {
   const epoch = configuredCoordinatorEpoch()
   const higher = epoch === undefined ? undefined : reportedHigherTerm(response, epoch)
   if (higher === undefined) {
+    return
+  }
+  // No election behind this term (a single coordinator): exiting would only restart into the same refusal, so
+  // one host's claim must not decide. The quorum of term-aware hosts fences it instead (coordinator-term-fence).
+  if (!coordinatorHasElection()) {
+    recordHostTermAnswer(host, { kind: 'higher', term: higher })
     return
   }
   if (coordinatorLeaseHeld()) {
@@ -81,11 +95,19 @@ export async function announceCoordinatorTerm(
   announceFile: string | undefined
 ): Promise<CoordinatorTermAnnouncement> {
   const environments = (await transport.list?.()) ?? []
+  setCoordinatorTermFleet(environments.map((environment) => environment.environmentId))
   const hosts = await Promise.all(
     environments.map(async ({ environmentId, name }) => {
       const outcome = await transport
         .call(environmentId, 'status.get', undefined, ANNOUNCE_TIMEOUT_MS)
         .then(announceOutcome, (): CoordinatorTermAnnounceOutcome => 'unreachable')
+      // A refusal was recorded with its term when the transport observed it; the rest vote here.
+      if (!coordinatorHasElection() && outcome !== 'refused') {
+        recordHostTermAnswer(
+          environmentId,
+          outcome === 'followed' ? { kind: 'follows' } : undefined
+        )
+      }
       return { environmentId, name, outcome }
     })
   )

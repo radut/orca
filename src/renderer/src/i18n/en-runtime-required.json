@@ -3417,6 +3417,12 @@
       }
     }
   },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedBody": "Most hosts follow coordinator term {{term}}, so this coordinator stopped sending work. Stop this copy, or set ORCA_COORDINATOR_EPOCH above {{term}} if it is the one meant to lead.",
+      "fencedTitle": "This Orca coordinator is fenced"
+    }
+  },
   "dashboard": {
     "sidebar": {
       "closeActivity": "Turn off activity view",

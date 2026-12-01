@@ -5,8 +5,8 @@ export const COORDINATOR_EPOCH_STALE_ERROR_CODE = 'coordinator_epoch_stale'
 
 export type CoordinatorTerm = {
   readonly epoch: number
-  /** Throws once this process may no longer act as the leader of `epoch`. */
-  readonly assertLeader?: () => void
+  /** Throws once this process may no longer send `method` as the leader of `epoch`. */
+  readonly assertLeader?: (method: string) => void
 }
 
 let configuredTerm: CoordinatorTerm | undefined
@@ -32,12 +32,12 @@ export function configuredCoordinatorEpoch(): number | undefined {
   return configuredTerm?.epoch
 }
 
-/** The epoch to stamp on an outgoing host request, after proving this process still leads. */
-export function outgoingCoordinatorEpoch(): number | undefined {
+/** The epoch to stamp on an outgoing host request for `method`, after proving this process may still send it. */
+export function outgoingCoordinatorEpoch(method: string): number | undefined {
   if (!configuredTerm) {
     return undefined
   }
-  configuredTerm.assertLeader?.()
+  configuredTerm.assertLeader?.(method)
   return configuredTerm.epoch
 }
 

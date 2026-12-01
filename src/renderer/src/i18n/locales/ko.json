@@ -31707,5 +31707,11 @@
       "resumed": "워커가 {{to}}에서 다시 시작했습니다({{from}}에 있었음). 턴 {{turn}}부터",
       "moved": "워커가 {{from}}에서 {{to}}(으)로 옮겨 턴 {{turn}}부터 이어갑니다"
     }
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "이 Orca 코디네이터는 격리되었습니다",
+      "fencedBody": "대부분의 호스트가 코디네이터 임기 {{term}}을(를) 따르므로 이 코디네이터는 작업 전송을 멈췄습니다. 이 사본을 중지하거나, 이 사본이 이끌어야 한다면 ORCA_COORDINATOR_EPOCH를 {{term}}보다 크게 설정하세요."
+    }
   }
 }

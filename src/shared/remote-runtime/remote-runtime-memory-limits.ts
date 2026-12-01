@@ -98,7 +98,7 @@ export function serializeRemoteRuntimeRpcRequest(args: {
       orchestrationPeerRun: args.envelope?.orchestrationPeerRun,
       compatibilityInvocationId: args.envelope?.compatibilityInvocationId,
       orchestrationCompatibilityEvidence: args.envelope?.orchestrationCompatibilityEvidence,
-      coordinatorEpoch: outgoingCoordinatorEpoch()
+      coordinatorEpoch: outgoingCoordinatorEpoch(args.method)
     },
     args.maxBytes
   )

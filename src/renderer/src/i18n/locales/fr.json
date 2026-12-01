@@ -31815,5 +31815,11 @@
       "resumed": "Un worker a repris sur {{to}} (était sur {{from}}) à partir du tour {{turn}}",
       "moved": "Un worker est passé de {{from}} à {{to}}, repris à partir du tour {{turn}}"
     }
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "Ce coordinateur Orca est isolé",
+      "fencedBody": "La plupart des hôtes suivent le mandat de coordinateur {{term}}, donc ce coordinateur n'envoie plus de travail. Arrête cette copie, ou définis ORCA_COORDINATOR_EPOCH au-dessus de {{term}} si c'est elle qui doit diriger."
+    }
   }
 }
