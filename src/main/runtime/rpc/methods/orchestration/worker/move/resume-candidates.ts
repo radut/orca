@@ -48,7 +48,10 @@ export async function resumeCandidates(
   event: DispatchLeaseEvent
 ): Promise<string[]> {
   if (runtime.pickWorkerTarget) {
-    return placementTargets(runtime, runtime.pickWorkerTarget, event)
+    // Called as the runtime's method: placement's chooser reads its hosts through `this`.
+    const pick = (request: WorkerTargetRequest): Promise<unknown> =>
+      Promise.resolve().then(() => runtime.pickWorkerTarget?.(request))
+    return placementTargets(runtime, pick, event)
   }
   const servers = await runtime.listOrchestrationWorkerServers().catch(() => [])
   const states = serverLeaseStates(runtime)
