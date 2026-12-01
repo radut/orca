@@ -254,6 +254,10 @@ export class WorkerAutoResume {
         // Binds the answer to this hold; a later wake is answered on its own.
         wokeAt
       })
+      console.info('[orchestration] answered a held worker', dispatchId, {
+        verdict: movedOn ? 'superseded' : 'go',
+        wokeAt
+      })
     } catch (error) {
       console.warn('[orchestration] answering a woken worker failed', dispatchId, error)
     }
