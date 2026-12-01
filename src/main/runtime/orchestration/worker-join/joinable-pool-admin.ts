@@ -19,7 +19,8 @@ import type {
 import { WORKER_JOIN_ERROR_CODES } from '../../../../shared/orchestration/worker-join/worker-join-methods'
 import { mintJoinLink, revokePoolLinks } from './join-link-store'
 import { resolveCoordinatorJoinEndpoint } from './coordinator-join-endpoint'
-import { countActiveMembers, retirePoolMembers } from './joined-worker-store'
+import { countActiveMembers } from './joined-worker-store'
+import { retirePoolMembers } from './joined-worker-removal'
 import { buildPoolBundle, resolvePoolChartDir } from './pool-chart-bundle'
 
 type OwnerContext = Pick<RpcContext, 'orchestrationCaller' | 'clientKind'>
