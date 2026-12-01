@@ -115,11 +115,12 @@ function MoveDialog({
 }): React.JSX.Element {
   const t = useTranslate()
   // Where placement would send work: live (or never watched), not draining, not the source.
-  const targets = hosts.filter(
+  // Paired servers and pool members only (bounded), never the SSH host catalog.
+  const choices = hosts.filter(
     (h) =>
       h.environmentId !== from && !h.drain && (h.leaseState === null || h.leaseState === 'live')
   )
-  const [to, setTo] = useState<string | null>(targets[0]?.environmentId ?? null)
+  const [to, setTo] = useState<string | null>(choices[0]?.environmentId ?? null)
   const [busy, setBusy] = useState(false)
   return (
     <FleetDialogFrame
@@ -139,7 +140,7 @@ function MoveDialog({
           .then(() => actions.closeDialog())
       }}
     >
-      {targets.length === 0 ? (
+      {choices.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t('fleet.moveDialog.none', 'No other live host takes work now.')}
         </p>
@@ -149,7 +150,7 @@ function MoveDialog({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {targets.map((h) => (
+            {choices.map((h) => (
               <SelectItem key={h.environmentId} value={h.environmentId}>
                 {hostName(h.environmentId)}
               </SelectItem>

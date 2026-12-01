@@ -83,15 +83,21 @@ export default function FleetPage(): React.JSX.Element {
                 </TabsTrigger>
                 <TabsTrigger value="events">{t('fleet.tab.events', 'Events')}</TabsTrigger>
               </TabsList>
-              <TabsContent value="hosts" className="space-y-3 pt-3">
-                <FleetHostsTab snapshot={snapshot} nowMs={nowMs} actions={actions} />
+              <TabsContent value="hosts">
+                <div className="mt-3 space-y-3">
+                  <FleetHostsTab snapshot={snapshot} nowMs={nowMs} actions={actions} />
+                </div>
               </TabsContent>
-              <TabsContent value="pools" className="space-y-3 pt-3">
-                <FleetPoolsTab snapshot={snapshot} nowMs={nowMs} actions={actions} />
+              <TabsContent value="pools">
+                <div className="mt-3 space-y-3">
+                  <FleetPoolsTab snapshot={snapshot} nowMs={nowMs} actions={actions} />
+                </div>
               </TabsContent>
-              <TabsContent value="events" className="pt-3">
-                <SectionError error={snapshot.events.error} />
-                <FleetEventList events={snapshot.events.items} />
+              <TabsContent value="events">
+                <div className="mt-3">
+                  <SectionError error={snapshot.events.error} />
+                  <FleetEventList events={snapshot.events.items} />
+                </div>
               </TabsContent>
             </Tabs>
           )}
@@ -121,11 +127,11 @@ function FleetHostsTab({
   actions: FleetActions
 }): React.JSX.Element {
   const t = useTranslate()
-  const hosts = snapshot.hosts.items
+  const members = snapshot.hosts.items
   return (
     <>
       <SectionError error={snapshot.hosts.error} />
-      {hosts.length <= 1 && snapshot.pools.items.length === 0 ? (
+      {members.length <= 1 && snapshot.pools.items.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t(
             'fleet.page.empty',
@@ -133,7 +139,7 @@ function FleetHostsTab({
           )}
         </p>
       ) : null}
-      {hosts.map((host) => (
+      {members.map((host) => (
         <FleetHostCard key={host.environmentId} host={host} nowMs={nowMs} actions={actions} />
       ))}
     </>

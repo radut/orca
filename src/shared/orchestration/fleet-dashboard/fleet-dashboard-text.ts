@@ -23,7 +23,7 @@ export function fleetHostStateLabel(
       return t('fleet.state.left', 'Left')
     case 'lost':
       return t('fleet.state.lost', 'Lost')
-    default:
+    case null:
       return t('fleet.state.idle', 'No work here')
   }
 }
@@ -65,8 +65,11 @@ function awayReason(t: FleetTranslate, reason: string | null | undefined): strin
       return t('fleet.reason.userConfirmed', 'confirmed lost by you')
     case 'away_ttl':
       return t('fleet.reason.awayTtl', 'away too long')
+    case null:
+    case undefined:
+      return ''
     default:
-      return reason ?? ''
+      return reason
   }
 }
 

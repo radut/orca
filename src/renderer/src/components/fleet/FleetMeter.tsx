@@ -1,5 +1,4 @@
 import { Progress } from '@/components/ui/progress'
-import { cn } from '@/lib/class-names'
 
 /** One "used of limit" line; with no limit it shows the figure alone, never an empty bar. */
 export function FleetMeter({
@@ -22,7 +21,7 @@ export function FleetMeter({
           <Progress
             value={Math.round(ratio * 100)}
             aria-label={label}
-            className={cn('h-1.5 w-24 shrink-0', ratio >= 0.9 && '[&>*]:bg-status-warning')}
+            className="h-1.5 w-24 shrink-0"
           />
         ) : null}
         <span className="min-w-0 truncate tabular-nums">{text}</span>
