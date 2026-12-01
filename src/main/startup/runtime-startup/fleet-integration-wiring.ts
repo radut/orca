@@ -1,6 +1,7 @@
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { hostAccountIdentities } from '../../runtime/agent-session/environment/host-account-identities'
 import { installLocalAccountIdentities } from '../../runtime/orchestration/hosts/host-logins'
+import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { hostTrustTier } from '../../runtime/orchestration/hosts/host-settings-update'
 import {
   installHostLiveness,
@@ -23,6 +24,7 @@ import {
 } from '../../model-relay/model-relay-host-git'
 import {
   hostPairedUnder,
+  installRestoringHostWork,
   relayGitCheckoutFor,
   relayHostDispatches
 } from '../../runtime/orchestration/hosts/relay/relay-git-mapping'
@@ -33,6 +35,13 @@ import { installRelayClientMaterial } from '../../model-relay/model-relay-host-f
 import { relayClientMaterial } from '../../runtime/orchestration/hosts/relay/relay-client-store'
 import { drainingHostIds } from '../../runtime/orchestration/db/hosts/host-drain-store'
 import { installFleetEventRecorder } from '../../runtime/orchestration/fleet-dashboard/fleet-event-recorder'
+import { installMemberArchiveCheck } from '../../runtime/orchestration/hosts/pools/host-pool-admin'
+import { readHostTaskRepo } from '../../runtime/orchestration/db/hosts/host-repo-store'
+import { getRemoteDispatch } from '../../runtime/orchestration/db/remote-owned/remote-dispatch-records'
+import {
+  memberWorkArchived,
+  restoringTasksOnHost
+} from '../../runtime/rpc/methods/orchestration/worker/move/host-move-work'
 import {
   onWorkerPlacedByMove,
   onWorkerSuperseded
@@ -47,7 +56,10 @@ export function wireFleetPieces(runtime: OrcaRuntimeService): void {
     hostTrustTier(runtime, environmentId, peerFingerprint)
   )
   installLocalAccountIdentities(async () =>
-    hostAccountIdentities(await runtime.getAccountsSnapshot())
+    hostAccountIdentities(
+      await runtime.getAccountsSnapshot(),
+      () => getClaudeProfileRouter()?.systemDefaultLogin(5_000)?.email
+    )
   )
   onWorkerSuperseded((db, worker) => {
     revokeRelayTokensOfDispatch(db, worker.conversationId, worker.dispatchId)
@@ -85,6 +97,17 @@ export function wireFleetPieces(runtime: OrcaRuntimeService): void {
   // The Fleet dashboard's log listens to liveness, moves, pools and placement; drains carry on.
   installFleetEventRecorder(runtime)
   resumeDrainsAfterRestart(runtime)
+  // A pool member is destroyed only once its live work's newest turn is saved here.
+  installMemberArchiveCheck((environmentId) => memberWorkArchived(runtime, environmentId))
+  // Work being restored onto a host fetches its Task's repo, as recorded on the host it came from.
+  installRestoringHostWork(async (environmentId) => {
+    const db = runtime.getOrchestrationDb()
+    return restoringTasksOnHost(runtime, environmentId).flatMap(({ taskId, sourceDispatchId }) => {
+      const source = getRemoteDispatch(db, sourceDispatchId)?.environment_id
+      const repo = source ? readHostTaskRepo(db, taskId, source) : null
+      return repo ? [repo] : []
+    })
+  })
   installJobRelayTokens({
     issue: (params) => issueRelayJobToken(params),
     revoke: (jobId) => {

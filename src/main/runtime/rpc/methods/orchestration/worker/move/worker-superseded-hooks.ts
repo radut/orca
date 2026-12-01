@@ -62,6 +62,8 @@ export type MovedWorker = {
   fromDispatchId: string
   toDispatchId: string
   fromEnvironmentId: string | null
+  /** Where it ran before, by name. */
+  fromName: string
   toEnvironmentId: string | null
   toName: string | null
   kind: 'moving' | 'resuming'

@@ -69,7 +69,7 @@ export function moveToFleet(db: OrchestrationDb, move: MovedWorker): FleetEventI
     environmentId: move.toEnvironmentId,
     name: move.toName,
     dispatchId: move.toDispatchId,
-    fromName: hostName(db, move.fromEnvironmentId),
+    fromName: move.fromName || hostName(db, move.fromEnvironmentId),
     toName: move.toName,
     turn: move.turn
   }

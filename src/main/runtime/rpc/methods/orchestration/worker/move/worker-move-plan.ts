@@ -18,6 +18,9 @@ import type { OrchestrationWorkerServer } from '../../../../../orchestration/fed
 import { ARCHIVE_HERE, type ArchiveHost } from './session-archive-relay'
 
 /** Where the worker being moved runs: this Orca (no environment) or a paired server. */
+/** The `--to` value that means this Orca. */
+export const MOVE_TO_HERE = 'here'
+
 export type MoveSource = {
   taskId: string
   environmentId: string | null
@@ -110,4 +113,12 @@ export function currentDispatchOf(runtime: OrcaRuntimeService, source: MoveSourc
   return source.environmentId !== null
     ? (getLiveRemotePlacement(db, source.taskId)?.dispatch_id ?? null)
     : (db.getDispatchContext(source.taskId)?.id ?? null)
+}
+
+/** The server the worker ran on, by the name its Run's link recorded; this computer when local. */
+export function sourceName(runtime: OrcaRuntimeService, source: MoveSource): string {
+  const link = source.conversationId
+    ? getRemoteRunLink(runtime.getOrchestrationDb(), source.conversationId)
+    : undefined
+  return link?.server_name ?? source.environmentId ?? MOVE_TO_HERE
 }

@@ -6,10 +6,13 @@ import { callRemoteOwnedServer } from '../../../../../orchestration/federation/r
 import { noteWorkerSuperseded } from './worker-superseded-hooks'
 import {
   moveCallerForTask,
+  noteResumeRefusal,
   resumeCandidates,
   serverLeaseStates,
-  stillLost
+  stillLost,
+  takeResumeRefusal
 } from './resume-candidates'
+import { noticeResumeGaveUp } from './worker-move-notice'
 import {
   federationLeases,
   readDispatchLeaseEvent,
@@ -69,6 +72,7 @@ export class WorkerAutoResume {
     // under it (shutdown, tests) leaves auto-resume off rather than throwing.
     try {
       this.unsubscribe = leases.subscribe((event) => this.observe(event), { replayLost: true })
+      console.info('[orchestration] auto-resume watches worker leases')
     } catch (error) {
       console.warn('[orchestration] auto-resume could not subscribe to leases', error)
       return false
@@ -150,6 +154,7 @@ export class WorkerAutoResume {
     const delay = AUTO_RESUME_BACKOFF_MS[used]
     if (delay === undefined) {
       console.warn('[orchestration] lost worker not resumed again: attempts used up', event)
+      noticeResumeGaveUp(this.deps.runtime, event, takeResumeRefusal(event.dispatchId))
       return
     }
     this.tries.set(event.dispatchId, used + 1)
@@ -176,6 +181,7 @@ export class WorkerAutoResume {
     const candidates = (await this.deps.candidates(event)).filter(
       (server) => server !== event.environmentId
     )
+    console.info('[orchestration] resuming a lost worker', event.dispatchId, { candidates })
     for (const target of candidates) {
       try {
         // Loaded on use: the move pulls in the whole start path.
@@ -193,6 +199,7 @@ export class WorkerAutoResume {
         return
       } catch (error) {
         // Refused before anything ran (no agent CLI there, no project): the next server may take it.
+        noteResumeRefusal(event.dispatchId, `${target}: ${errorText(error)}`)
         console.warn(
           '[orchestration] resuming a lost worker failed',
           event.dispatchId,
@@ -272,6 +279,10 @@ export class WorkerAutoResume {
       console.warn('[orchestration] stopping a replaced worker failed', event.dispatchId, error)
     )
   }
+}
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }
 
 const autoResumes = new WeakMap<OrcaRuntimeService, WorkerAutoResume>()

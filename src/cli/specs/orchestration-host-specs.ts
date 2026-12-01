@@ -15,6 +15,7 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
     examples: ['orca orchestration host-list', 'orca orchestration host-list --refresh --json']
   },
   {
+    // --host names the fleet host here, not the CLI route: list such commands in hostFlagNamesFleetHost.
     path: ['orchestration', 'host-set'],
     summary: 'Set a host’s class, accepted work, trust, labels or worker cap',
     usage:

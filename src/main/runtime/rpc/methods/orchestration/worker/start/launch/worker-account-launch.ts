@@ -79,7 +79,7 @@ export function workerModeForAccount(
 
 /** A login grant comes only from the paired Orca coordinating the Run. */
 export function refuseAccountGrantFromNonPeer(
-  params: Pick<WorkerStartInput, 'account' | 'accountGrant'>,
+  params: Pick<WorkerStartInput, 'account' | 'accountGrant' | 'review'>,
   caller: { kind?: string } | undefined
 ): void {
   // A paired coordinator names the login it put here, never one of this host's own accounts.
@@ -90,7 +90,10 @@ export function refuseAccountGrantFromNonPeer(
       { effectsApplied: false }
     )
   }
-  if (params.accountGrant !== undefined && caller?.kind !== 'peer') {
+  if (
+    (params.accountGrant !== undefined || params.review !== undefined) &&
+    caller?.kind !== 'peer'
+  ) {
     throw new OrchestrationError(
       'invalid_argument',
       'Only the paired Orca coordinating a Run hands its workers a login. No effects were applied.',

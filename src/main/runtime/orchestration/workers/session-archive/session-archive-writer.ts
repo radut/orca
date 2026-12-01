@@ -8,6 +8,8 @@ import {
 } from '../../db/session-archive/session-archive-records'
 import type { WorkerResumeSession } from '../../db/dispatch-context/worker-follow-up-lineage'
 import { bundleCapture, captureWorktree } from './session-archive-git'
+import { emitTurnSnapshot } from './turn-snapshot-hooks'
+import { turnSnapshotOf } from './turn-snapshot-capture'
 import { isImportedArchive } from './session-archive-owner'
 import {
   SESSION_ARCHIVE_MANIFEST_FILE,
@@ -139,6 +141,13 @@ async function packTurn(input: WorkerTurnArchiveInput): Promise<WorkerTurnArchiv
       await abandonTurn(staging)
       return skipped('moved_on')
     }
+    emitTurnSnapshot(
+      turnSnapshotOf(repo, {
+        dispatchId: input.dispatchId,
+        taskId: record.task_id,
+        worktreePath: input.worktreePath
+      })
+    )
     const previous = await readLatestTurn(dispatchDir)
     if (previous && sameTurnContent(previous.manifest, repo.tree, transcript.digest)) {
       await abandonTurn(staging)

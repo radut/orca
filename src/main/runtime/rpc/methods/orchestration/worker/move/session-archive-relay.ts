@@ -126,6 +126,52 @@ async function copyFile(
   }
 }
 
+/**
+ * Copies the newest turn to the target and returns its number. A lost source (null) is read from
+ * whichever host holds it; null when no turn of it was archived.
+ */
+export async function relayTurnForMove(
+  runtime: OrcaRuntimeService,
+  ref: ArchiveTurnRef,
+  source: ArchiveHost | null,
+  to: ArchiveHost
+): Promise<number | null> {
+  if (source) {
+    return (await relayLatestTurn(runtime, ref, source, to)).turn
+  }
+  const from = await archiveHolder(runtime, ref, [to, ARCHIVE_HERE]).catch((error: unknown) => {
+    // Starting over is safe only for a worker that never ended a turn: nothing of it is lost.
+    if (
+      error instanceof OrchestrationError &&
+      error.code === 'session_archive_missing' &&
+      !reportedFromWorker(runtime, ref.dispatchId)
+    ) {
+      return null
+    }
+    throw error
+  })
+  return from ? (await relayLatestTurn(runtime, ref, from, to)).turn : null
+}
+
+/** Any mail of the worker reached its Run: it ended a turn, so its work may be on the lost host. */
+function reportedFromWorker(runtime: OrcaRuntimeService, dispatchId: string): boolean {
+  // The recorded sender covers every imported item; the payload and report cover older rows.
+  const row = runtime
+    .getOrchestrationDb()
+    .db.prepare(
+      `SELECT 1 WHERE
+         EXISTS (SELECT 1 FROM message_dispatch_provenance WHERE dispatch_id = ?1)
+         OR EXISTS (SELECT 1 FROM remote_dispatches
+                     WHERE dispatch_id = ?1 AND last_report IS NOT NULL)
+         OR EXISTS (SELECT 1 FROM messages
+                     WHERE to_handle LIKE 'run:%' AND from_handle != 'orca'
+                       AND CASE WHEN json_valid(payload)
+                                THEN json_extract(payload, '$.dispatchId') END = ?1)`
+    )
+    .get(dispatchId)
+  return row !== undefined
+}
+
 /** The first host that can read a whole archived turn of the Dispatch. */
 export async function archiveHolder(
   runtime: OrcaRuntimeService,

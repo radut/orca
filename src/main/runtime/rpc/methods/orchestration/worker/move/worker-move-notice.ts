@@ -9,13 +9,15 @@ export function noticeWorkerMoved(
     from: string
     to: string
     target: string
+    /** Where it ran before. */
+    source: string
     /** The hosts on either side; null is this coordinator. */
     fromEnvironmentId: string | null
     toEnvironmentId: string | null
     kind: 'moving' | 'resuming'
     generation: number
-    /** The archived turn it continues from. */
-    turn: number
+    /** The archived turn it continues from; null when none was archived and it started over. */
+    turn: number | null
   }
 ): void {
   try {
@@ -30,9 +32,11 @@ export function noticeWorkerMoved(
     }
     const { fromEnvironmentId, toEnvironmentId, ...mail } = move
     const what =
-      move.kind === 'resuming'
-        ? `Its server was lost or went away, so Orca resumed it on ${move.target} from archived turn ${move.turn} (the newest this Orca could reach; anything after it stayed on that host)`
-        : `It was moved to ${move.target} at a turn boundary, from archived turn ${move.turn}`
+      move.turn === null
+        ? `It moved from ${move.source} to ${move.target} after ${move.source} stopped responding; no turn of it was archived, so Orca started the Task over there`
+        : move.kind === 'resuming'
+          ? `It moved from ${move.source} to ${move.target} after ${move.source} stopped responding; Orca resumed it from archived turn ${move.turn}, the newest it could reach (anything after it stayed on ${move.source})`
+          : `It moved from ${move.source} to ${move.target} at a turn boundary, from archived turn ${move.turn}`
     const message = db.insertMessage({
       id,
       from: 'orca',
@@ -51,6 +55,7 @@ export function noticeWorkerMoved(
       fromDispatchId: move.from,
       toDispatchId: move.to,
       fromEnvironmentId,
+      fromName: move.source,
       toEnvironmentId,
       toName: toEnvironmentId === null ? null : move.target,
       kind: move.kind,
@@ -58,5 +63,35 @@ export function noticeWorkerMoved(
     })
   } catch (error) {
     console.warn('[orchestration] could not tell the Run its worker moved', move, error)
+  }
+}
+
+/** The Run is told once auto-resume stopped trying: the worker stays lost until someone acts. */
+export function noticeResumeGaveUp(
+  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb' | 'notifyMessageArrived'>,
+  lost: { taskId: string; dispatchId: string; environmentId: string },
+  reason: string | undefined
+): void {
+  try {
+    const db = runtime.getOrchestrationDb()
+    const task = db.getTask(lost.taskId)
+    const id = `msg_resume_gave_up_${lost.dispatchId}`
+    if (!task || db.getMessageById(id)) {
+      return
+    }
+    const message = db.insertMessage({
+      id,
+      from: 'orca',
+      to: `run:${task.run_id}`,
+      subject: `Worker for ${lost.taskId} was lost and not resumed`,
+      body: `Dispatch ${lost.dispatchId} was lost with its server and Orca found no place to resume it${reason ? `: ${reason}` : ''}. Resume it with orca orchestration worker-move --dispatch ${lost.dispatchId} --to <server> --lost, or retry the Task.`,
+      type: 'status',
+      priority: 'normal',
+      payload: JSON.stringify({ kind: 'worker_resume_gave_up', ...lost, reason: reason ?? null }),
+      runId: task.run_id
+    })
+    runtime.notifyMessageArrived(message.to_handle, message.type)
+  } catch (error) {
+    console.warn('[orchestration] could not tell the Run a lost worker stays lost', lost, error)
   }
 }

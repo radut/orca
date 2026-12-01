@@ -11,6 +11,8 @@ import {
 import { parseRecordedWorkerLaunchOptions } from '../../../rpc/methods/orchestration/worker/start/launch/worker-launch-preferences'
 import { archiveWorkerTurn, type WorkerTurnArchiveResult } from './session-archive-writer'
 import { SESSION_ARCHIVE_DIR_ENV } from './session-archive-store'
+import { hasTurnSnapshotListeners } from './turn-snapshot-hooks'
+import { captureTurnSnapshotOnly } from './turn-snapshot-capture'
 import type { AgentHistoryRoots } from './session-archive-transcript'
 import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
 import { splitWorktreeIdForFilesystem } from '../../../../../shared/worktree/id'
@@ -43,7 +45,13 @@ export async function archiveTurnAtFence(
   stillAtFence: () => boolean
 ): Promise<WorkerTurnArchiveResult | null> {
   const db = getDb()
-  if (!db || !archivesTurnsHere(db, dispatchId)) {
+  if (!db) {
+    return null
+  }
+  if (!archivesTurnsHere(db, dispatchId)) {
+    if (hasTurnSnapshotListeners()) {
+      await snapshotOnly(db, dispatchId, stillAtFence)
+    }
     return null
   }
   const dispatch = db.getDispatchContextById(dispatchId)
@@ -90,6 +98,27 @@ const RecordedPlacement = lazyZodSchema(() =>
     repo: z.string().min(1).nullable().optional().catch(null)
   })
 )
+
+async function snapshotOnly(
+  db: OrchestrationDb,
+  dispatchId: string,
+  stillAtFence: () => boolean
+): Promise<void> {
+  const dispatch = db.getDispatchContextById(dispatchId)
+  const worker = db.getWorkerDispatch(dispatchId)
+  const worktreePath = worker?.worktree_id
+    ? splitWorktreeIdForFilesystem(worker.worktree_id)?.worktreePath
+    : undefined
+  if (dispatch && worker && worktreePath) {
+    await captureTurnSnapshotOnly({
+      dispatchId,
+      taskId: dispatch.task_id,
+      worktreePath,
+      baseBranch: recordedStartOption(worker.start_options, 'baseBranch'),
+      stillAtFence
+    })
+  }
+}
 
 function recordedStartOption(raw: string, key: 'baseBranch' | 'repo'): string | null {
   try {

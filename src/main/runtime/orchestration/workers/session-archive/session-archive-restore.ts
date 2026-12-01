@@ -1,7 +1,12 @@
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 import type { RuntimeRepoSelector } from '../../../workspaces/catalog/runtime-repo-selector'
-import { applySnapshot, deleteRestoreBranch, prepareRestoreBranch } from './session-archive-git'
+import {
+  applySnapshot,
+  deleteRestoreBranch,
+  findRestoredWorktree,
+  prepareRestoreBranch
+} from './session-archive-git'
 import {
   SESSION_ARCHIVE_BUNDLE_FILE,
   type SessionArchiveManifest
@@ -68,11 +73,19 @@ export async function restoreSessionArchive(args: {
     )
   }
   const repo = await args.runtime.showRepo(repoSelector)
-  const branch = await prepareRestoreBranch(repo.path, dir, manifest.repo, args.worktreeName)
-  const created = await createOnBranch(args, repoSelector, branch, repo.path)
+  // A resent move finds the worktree its earlier try restored; nothing is made twice.
+  const earlier = await findRestoredWorktree(repo.path, args.worktreeName, manifest.repo)
+  const branch =
+    earlier?.branch ??
+    (await prepareRestoreBranch(repo.path, dir, manifest.repo, args.worktreeName))
+  const created = earlier
+    ? { worktree: { id: `${repo.id}::${earlier.path}`, path: earlier.path } }
+    : await createOnBranch(args, repoSelector, branch, repo.path)
   const cwd = created.worktree.path
   try {
-    await applySnapshot(cwd, manifest.repo)
+    if (!earlier?.dirty) {
+      await applySnapshot(cwd, manifest.repo)
+    }
     const transcriptPath = await restoreTranscript({
       turnDir: dir,
       roots: args.roots,

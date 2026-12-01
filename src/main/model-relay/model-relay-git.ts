@@ -157,7 +157,8 @@ export async function relayGit(
       phase: call.phase,
       namespace: launch.grantId,
       branch,
-      owner: launch.dispatchId ?? launch.grantId,
+      owner: launch.taskId ?? launch.dispatchId ?? launch.grantId,
+      dispatchId: launch.dispatchId,
       baseBranches: scope.protectedBranches,
       grantLive
     },

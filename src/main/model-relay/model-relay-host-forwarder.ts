@@ -68,6 +68,13 @@ function answerUnavailable(res: ServerResponse, type: string): void {
   }
 }
 
+/** The relay's answer without the hop-by-hop headers of the connection it came over. */
+function answerHeaders(headers: IncomingMessage['headers']): IncomingMessage['headers'] {
+  return Object.fromEntries(
+    Object.entries(headers).filter(([name]) => !HOP_BY_HOP.has(name.toLowerCase()))
+  )
+}
+
 function forward(tls: Tls, req: IncomingMessage, res: ServerResponse, ownUrl: string): void {
   const upstream = httpsRequest(
     {
@@ -83,7 +90,7 @@ function forward(tls: Tls, req: IncomingMessage, res: ServerResponse, ownUrl: st
       minVersion: 'TLSv1.3'
     },
     (answer) => {
-      res.writeHead(answer.statusCode ?? 502, answer.headers)
+      res.writeHead(answer.statusCode ?? 502, answerHeaders(answer.headers))
       pipeline(answer, res, () => {})
     }
   )

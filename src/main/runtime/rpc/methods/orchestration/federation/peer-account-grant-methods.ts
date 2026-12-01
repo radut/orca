@@ -6,6 +6,8 @@ import {
   WorkerAccountSwitchParams
 } from '../../../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import { switchWorkerAccount } from '../../../../orchestration/worker-accounts/worker-account-switch'
+import { setWorkerReviewPolicyHere } from '../../../../orchestration/worker-accounts/worker-review-policy-host'
+import { WorkerReviewPolicySetParams } from '../../../../../../shared/orchestration/worker-accounts/worker-review-policy'
 import { getAppEnvironment } from '../../../../../../shared/app-lifecycle/app-environment'
 import {
   putWorkerAccountGrant,
@@ -72,6 +74,27 @@ export const ORCHESTRATION_PEER_ACCOUNT_GRANT_METHODS = [
         )
       }
       return switchWorkerAccount(runtime, params, orchestrationCaller.peerRun)
+    }
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.workerReviewPolicySet',
+    access: { kind: 'writes', targets: {} },
+    permission: 'workspace',
+    params: WorkerReviewPolicySetParams,
+    /** The coordinator turns a running worker's review on, changes its reviewers, or turns it off. */
+    handler: async (params, { runtime, orchestrationCaller }) => {
+      if (orchestrationCaller?.kind !== 'peer') {
+        throw new OrchestrationError(
+          'forbidden',
+          'Only the paired Orca that runs this worker sets its review. No effects were applied.',
+          { effectsApplied: false }
+        )
+      }
+      return setWorkerReviewPolicyHere(
+        runtime.getOrchestrationDb(),
+        params,
+        orchestrationCaller.peerRun
+      )
     }
   })
 ]

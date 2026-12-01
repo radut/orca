@@ -2,6 +2,7 @@ import type { RuntimeTerminalCreate } from '../../../../../../../../shared/termi
 /** Use the shared executor for new workers; structured worktrees omit startup agent, then resolve host support before chat creation.
  * Keep worker lineage/effects and background presentation in factories; caller passes the pre-decided mode.
  * Structured create refusals fail start through the worker error contract instead of silently downgrading. */
+import { applyWorkerAutoReview } from '../../../../../../orchestration/worker-accounts/worker-review-policy-host'
 
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
@@ -27,14 +28,8 @@ import {
   structuredWorkerLaunchReceipt,
   type OrchestrationWorkerLaunchReceipt
 } from '../launch/worker-launch-preferences'
+import { attachedRoleOf, requireAgent, requirePlacement } from './worker-placement-guards'
 import { recordWorkerLaunchObservation } from '../../../../../../orchestration/workers/launch/worker-launch-observation'
-
-/** An attached tester's or reviewer's role, for its terminal launch. */
-function attachedRoleOf(params: WorkerStartInput): { attachedRole?: 'tester' | 'reviewer' } {
-  return params.with && (params.role === 'tester' || params.role === 'reviewer')
-    ? { attachedRole: params.role }
-    : {}
-}
 
 /** Name only the two required fields so untyped worktree accessors cannot introduce any into unions. */
 type PlacedWorktree = { id: string; repoId: string }
@@ -97,6 +92,15 @@ export const EXISTING_WORKTREE_SETUP: WorkerSetupReceipt = {
 }
 
 export async function placeWorkerAgent(
+  args: WorkerAgentPlacementArgs
+): Promise<WorkerAgentPlacement> {
+  const placed = await placeWorkerAgentInWorktree(args)
+  // A coordinator's review policy turns on this worktree's automatic reviews once it exists.
+  applyWorkerAutoReview(placed.worktree.id, args.params.review)
+  return placed
+}
+
+async function placeWorkerAgentInWorktree(
   args: WorkerAgentPlacementArgs
 ): Promise<WorkerAgentPlacement> {
   const existing = args.creationTarget ? undefined : requirePlacement(args.resolvedWorktree)
@@ -311,18 +315,4 @@ function workerSurfaceFactory(
       }
     }
   }
-}
-
-function requirePlacement<T>(placement: T | undefined): T {
-  if (!placement) {
-    throw new Error('Worker topology did not resolve a placement.')
-  }
-  return placement
-}
-
-function requireAgent(agent: TuiAgent | undefined): TuiAgent {
-  if (!agent) {
-    throw new Error('Worker topology did not resolve an agent.')
-  }
-  return agent
 }
