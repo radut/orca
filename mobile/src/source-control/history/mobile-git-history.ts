@@ -1,4 +1,5 @@
 import { translate, type Translate } from '../../i18n/mobile-i18n'
+import { uiDateTimeFormat } from '../../i18n/ui-intl-locale'
 import { formatCommitTime } from './mobile-commit-time'
 import type {
   MobileGitHistoryBranchRange,
@@ -8,6 +9,8 @@ import type {
 import { refusedRpcMessageOrFallback } from '../../transport/rpc/rpc-refusal-message'
 import { gitHistoryRead } from '../git/mobile-git-read-operations'
 import type { UnvalidatedRpcRequestPort } from '../../transport/rpc/unvalidated-rpc-request-port'
+
+const COMMIT_DATE: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' }
 
 export const MOBILE_GIT_HISTORY_PAGE_SIZE = 50
 
@@ -200,10 +203,7 @@ export function buildMobileCommitDetail(
     date:
       item.timestamp == null
         ? ''
-        : new Date(item.timestamp).toLocaleString(intlLocale, {
-            dateStyle: 'medium',
-            timeStyle: 'short'
-          })
+        : uiDateTimeFormat(COMMIT_DATE, intlLocale).format(new Date(item.timestamp))
   }
 }
 
