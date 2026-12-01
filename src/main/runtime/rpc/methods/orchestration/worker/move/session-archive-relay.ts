@@ -205,6 +205,16 @@ export async function archiveHolder(
   )
 }
 
+/** The project a worker's newest archived turn names, read where it ran; null when none is read. */
+export async function archivedRepoSelector(
+  runtime: OrcaRuntimeService,
+  ref: ArchiveTurnRef,
+  host: ArchiveHost
+): Promise<string | null> {
+  const described = await describe(runtime, host, ref).catch(() => null)
+  return described?.manifest?.repoSelector ?? null
+}
+
 async function describe(
   runtime: OrcaRuntimeService,
   host: ArchiveHost,
