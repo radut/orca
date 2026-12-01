@@ -20,8 +20,15 @@ function identity(
   return { agent, key, source, selected }
 }
 
-/** The logins this host's agents run on, as keys only: no email, id, token or path leaves it. */
-export function hostAccountIdentities(snapshot: AccountsSnapshot): HostAccountIdentities {
+/**
+ * The logins this host's agents run on, as keys only: no email, id, token or path leaves it.
+ * `systemClaudeEmail` reads the plain `claude login`'s address, which the accounts snapshot leaves
+ * out on a host with no Orca-managed accounts (the commonest host).
+ */
+export function hostAccountIdentities(
+  snapshot: Pick<AccountsSnapshot, 'claude' | 'codex'>,
+  systemClaudeEmail: () => string | null | undefined = () => null
+): HostAccountIdentities {
   const identities: HostAccountIdentity[] = []
   const claudeSelected = snapshot.claude.activeAccountIdsByRuntime
     ? snapshot.claude.activeAccountIdsByRuntime.host
@@ -32,7 +39,7 @@ export function hostAccountIdentities(snapshot: AccountsSnapshot): HostAccountId
       identities.push(identity('claude', address, 'managed', account.id === claudeSelected))
     }
   }
-  const claudeSystem = email(snapshot.claude.systemDefaultEmail)
+  const claudeSystem = email(snapshot.claude.systemDefaultEmail ?? systemClaudeEmail())
   if (claudeSystem) {
     identities.push(identity('claude', claudeSystem, 'system', claudeSelected === null))
   }
