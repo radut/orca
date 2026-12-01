@@ -6,7 +6,9 @@ const BARE_FLAGS = new Set([
   '--allow-dangerously-skip-permissions',
   '--dangerously-bypass-approvals-and-sandbox'
 ])
-const PLAIN_VALUE = /^[A-Za-z0-9._:-]+$/
+// A value never starts with '-': it would put a flag of its own in the value's place.
+const PLAIN_VALUE = /^[A-Za-z0-9._:][A-Za-z0-9._:-]*$/
+const PERMISSION_MODES = new Set(['default', 'acceptEdits', 'plan', 'bypassPermissions', 'dontAsk'])
 
 /** The archived launch flags as a resume may use them; null when any token is not allowed. */
 export function portableLaunchArgs(args: string | null | undefined): string | null {
@@ -20,6 +22,9 @@ export function portableLaunchArgs(args: string | null | undefined): string | nu
     }
     const value = tokens[index + 1]
     if (!FLAGS_WITH_VALUE.has(token) || !value || !PLAIN_VALUE.test(value)) {
+      return null
+    }
+    if (token === '--permission-mode' && !PERMISSION_MODES.has(value)) {
       return null
     }
     kept.push(token, value)
