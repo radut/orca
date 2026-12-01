@@ -19,7 +19,6 @@ import {
   WORKER_DOCK_UNVERIFIED_READY_MS,
   type WorkerDockSnapshot
 } from '../../../../shared/orchestration/dock/worker-dock'
-import { exposeUtcTimestamp } from '../db/utc-timestamp'
 import { OrchestrationError } from '../orchestration-error'
 import {
   readProviderFailureIdentities,
@@ -27,6 +26,8 @@ import {
 } from './worker-dock-provider-failures'
 import { workerDockCurrentRowsSql, workerDockEligibleSql } from '../db/worker-dock-eligibility'
 import { readWorkerDockActivity, workerDockActivityRevision } from './worker-dock-activity'
+import { workerDockPlacementField as placementOf } from './worker-dock-placement'
+import { epoch } from './worker-dock-row-time'
 
 const stateSql = `CASE f.state
   WHEN 'ready' THEN 'unavailable' WHEN 'succeeded' THEN CASE WHEN f.result_lost_at IS NOT NULL THEN 'unavailable' ELSE 'saving' END
@@ -46,16 +47,6 @@ const Metadata = lazyZodSchema(() =>
   })
 )
 
-function epoch(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isFinite(value)) {
-    return value
-  }
-  if (typeof value !== 'string') {
-    return null
-  }
-  const ms = Date.parse(exposeUtcTimestamp(value) ?? '')
-  return Number.isFinite(ms) ? ms : null
-}
 const Launch = lazyZodSchema(() =>
   z.object({
     name: z.string().nullable().optional(),
@@ -195,7 +186,8 @@ export function readWorkerDock(
           : {}),
         resultId: row.report_id ?? null,
         stoppable: row.state === 'ready' || row.state === 'start_unknown',
-        ownerActionsAvailable: row.remote !== 1
+        ownerActionsAvailable: row.remote !== 1,
+        ...placementOf(db, identity.dispatchId)
       })
     })
     if (workers.length < selected.length) {

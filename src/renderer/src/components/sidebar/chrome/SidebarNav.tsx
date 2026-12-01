@@ -47,6 +47,7 @@ export function shouldShowAgentDashboardButton(
   return settings?.experimentalAgentDashboardPopout === true
 }
 
+const FleetSidebarEntry = lazyWithRetry(() => import('../../fleet/FleetSidebarEntry'))
 const AgentDashboardSidebarEntry = lazyWithRetry(
   () => import('../../dashboard/sidebar/AgentDashboardSidebarEntry')
 )
@@ -77,6 +78,7 @@ const SidebarNav = React.memo(function SidebarNav() {
   const showArtifactsButton = useAppStore((s) => shouldShowArtifactsButton(s.settings))
   const showSkillsButton = useAppStore((s) => shouldShowSkillsButton(s.settings))
   const automationsActive = activeView === 'automations'
+  const showFleetButton = useAppStore((s) => s.settings?.experimentalFleetDashboard === true)
   // With the experimental rail on, Tasks, Automations, Artifacts, Skills and Orca Mobile live on the rail instead.
   const appRailVisible = useAppStore(selectAppRailVisible)
   const mobileActive = activeView === 'mobile'
@@ -227,6 +229,11 @@ const SidebarNav = React.memo(function SidebarNav() {
           </ContextMenuTrigger>
           <HideSidebarMenu onHide={hideAutomationsButton} />
         </ContextMenu>
+      ) : null}
+      {showFleetButton ? (
+        <React.Suspense fallback={null}>
+          <FleetSidebarEntry />
+        </React.Suspense>
       ) : null}
       {showAgentDashboardButton ? (
         <React.Suspense fallback={null}>

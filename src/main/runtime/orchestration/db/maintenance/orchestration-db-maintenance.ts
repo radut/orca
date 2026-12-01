@@ -132,6 +132,12 @@ export class OrchestrationDbMaintenance {
       // Recorded anyway, so a lasting failure is retried hourly, not every minute.
       console.warn('[orchestration] settled Run retention failed', error)
     }
+    try {
+      const sweep = await import('../../worker-accounts/worker-account-grant-sweep')
+      await sweep.sweepWorkerAccountGrants(this.orchestrationDb)
+    } catch (error) {
+      console.warn('[orchestration] worker login sweep failed', error)
+    }
     this.prunedAt = Date.now()
     // Persisted so a restart does not rescan before the interval, unless the prune changed nothing and the
     // write alone would make a copy waiting for quit stale.
