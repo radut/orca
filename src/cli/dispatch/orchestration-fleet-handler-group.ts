@@ -26,3 +26,16 @@ export const ORCHESTRATION_FLEET_HANDLER_GROUP: HandlerGroup = {
   load: async () =>
     (await import('../orchestration/fleet-handlers.js')).ORCHESTRATION_FLEET_HANDLERS
 }
+
+/** Worker logins for agents a coordinator places on this host. */
+const ACCOUNT_WORKER_LOGIN_HANDLER_GROUP: HandlerGroup = {
+  name: 'account-worker-login',
+  keys: ['account worker-login set', 'account worker-login clear', 'account worker-login list'],
+  load: async () => (await import('../accounts/worker-login-commands.js')).WORKER_LOGIN_HANDLERS
+}
+
+/** Every fleet command group, spread into the manifest as one entry. */
+export const FLEET_HANDLER_GROUPS: readonly HandlerGroup[] = [
+  ACCOUNT_WORKER_LOGIN_HANDLER_GROUP,
+  ORCHESTRATION_FLEET_HANDLER_GROUP
+]

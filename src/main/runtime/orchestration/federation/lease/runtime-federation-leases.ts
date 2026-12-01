@@ -12,15 +12,16 @@ type LeaseRuntime = {
   getOrchestrationDb(): OrchestrationDb
 }
 
-/** Starts both halves of liveness: leases on the servers running this Orca's work, and the freeze of
- *  work remote homes run here after this host wakes. */
+/** Starts liveness: leases on the servers running this Orca's work, the freeze of work remote homes
+ *  run here after this host wakes, and the automatic resume of this Orca's lost work. */
 export function ensureFederationLiveness(
-  runtime: LeaseRuntime & Parameters<typeof runtimeHostWakeFreeze>[0],
+  runtime: OrcaRuntimeService,
   transport: () => OrchestrationEnvironmentTransport | null | undefined
 ): void {
   runtimeFederationLeases(runtime, transport).ensure()
   runtimeHostWakeFreeze(runtime)
   runtimeHostRelayPause(runtime)
+  startWorkerAutoResume(runtime)
 }
 
 const monitors = new WeakMap<LeaseRuntime, FederationLeaseMonitor>()
