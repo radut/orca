@@ -451,6 +451,8 @@ export type GlobalSettings = GlobalSettingsBase & {
   experimentalAgentDashboardPopout?: boolean
   /** Experimental: panel beside chats and terminals listing the agents each agent works with; off mounts nothing. */
   experimentalOrchestrationPanel?: boolean
+  /** Experimental: Fleet page (desktop) and screen (phone) for the hosts and pools this coordinator places work on; off shows and asks nothing. */
+  experimentalFleetDashboard?: boolean
   /** Experimental: icon-only app rail left of the workspace list for switching between Orca destinations; on for new profiles, off for profiles saved before this default. */
   experimentalAppRail?: boolean
   /** Experimental: Activity Center inbox on the app rail for agents and bots needing attention; requires experimentalAppRail. */
