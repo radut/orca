@@ -1,3 +1,7 @@
+import type {
+  WorkerAccountSwitchChange,
+  WorkerAccountSwitchOutcome
+} from '../workers/restart-resume/terminal-worker-restart-resume'
 import type { ResolvedWorktree } from '../../workspaces/catalog/runtime-worktree-path-identity'
 import { listWorkerRestartOffers } from '../db/worker-dispatch/worker-restart-resume'
 import type { LegacyWorkerTerminalRecoveryPlan } from './release/orchestration-legacy-worker-terminal-recovery'
@@ -244,6 +248,16 @@ export abstract class LegacyWorkerRuntimeRecovery extends RuntimeWorkspaceSessio
   ): boolean {
     return this.terminalWorkerRestartResume.holdForReopen(candidate.dispatchId, () =>
       this.failLostRestartWorker(candidate.dispatchId)
+    )
+  }
+
+  /** Its coordinator moves this resting worker to another account: it resumes there and goes on once. */
+  resumeWorkerOnSwitchedAccount(
+    dispatchId: string,
+    change: WorkerAccountSwitchChange
+  ): Promise<WorkerAccountSwitchOutcome> {
+    return this.terminalWorkerRestartResume.resumeOnSwitchedAccount(dispatchId, change, () =>
+      this.failLostRestartWorker(dispatchId)
     )
   }
 
