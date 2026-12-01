@@ -177,6 +177,7 @@ export type RuntimeStore = {
     terminalCopyTrimsGutter?: GlobalSettings['terminalCopyTrimsGutter']
     terminalScrollbackRows?: GlobalSettings['terminalScrollbackRows']
     terminalWordSeparator?: GlobalSettings['terminalWordSeparator']
+    terminalAgentExitResumePrompt?: GlobalSettings['terminalAgentExitResumePrompt']
     agentDefaultSurface?: GlobalSettings['agentDefaultSurface']
     agentDefaultSurfaceChosen?: GlobalSettings['agentDefaultSurfaceChosen']
     nativeChatProviders?: GlobalSettings['nativeChatProviders']
