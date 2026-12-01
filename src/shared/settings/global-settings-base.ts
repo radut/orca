@@ -1,4 +1,5 @@
 import type { AntigravityChatAuthSettings } from '../agent-accounts/antigravity/antigravity-chat-auth-config'
+import type { FleetDashboardSettings } from '../orchestration/fleet-dashboard/fleet-dashboard-settings'
 import type { EmulatorOpeningSettings } from '../emulator/emulator-opening-preferences'
 import type { BrowserExtensionGlobalSettings } from '../browser/extensions/browser-extension-settings'
 import type { ClaudeAgentViewSettings } from '../agent-hook-listener/providers/claude/view/claude-agent-view'
@@ -82,12 +83,10 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   KeybindingGlobalSettings &
   WorkspaceCleanupPolicySettings &
   PRAutoRefreshSettings &
+  FleetDashboardSettings &
   ManagedAccountNameSettings &
   NewTabMenuSettings &
   UiLanguageSettings &
   ChatDeleteSettings &
   StatusBarMemorySettings &
-  FloatingWorkspaceRolloutSettings & {
-    /** Experimental: Fleet page (desktop) and screen (phone) for the hosts and pools this coordinator places work on; off shows and asks nothing. */
-    experimentalFleetDashboard?: boolean
-  }
+  FloatingWorkspaceRolloutSettings
