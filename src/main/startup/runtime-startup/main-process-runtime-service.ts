@@ -29,6 +29,7 @@ import { getDaemonProvider } from '../../daemon/providers/lifecycle/daemon-provi
 import type { TerminalSideEffectBatch } from '../../../shared/terminal/output/terminal-side-effect-facts'
 import { resolveTuiAgentLaunchEnv } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { createOrchestrationEnvironmentTransport } from '../../ipc/runtime-environments/requests/orchestration-environment-transport'
+import { coordinatorTermForServeMode } from '../../runtime/orchestration/federation/coordinator-term/coordinator-term-transport'
 import { trackRuntimeEnvironmentVerifiedTransitions } from '../../ipc/runtime-environments/status/runtime-environment-verified-transitions'
 import { onRuntimeEnvironmentStatusPublished } from '../../ipc/runtime-environments/status/runtime-environment-status-owner'
 import { installWslOrcadAccountShim } from '../wsl-startup/wsl-orcad-account-env-wiring'
@@ -53,6 +54,8 @@ export type DesktopRuntimeServiceDeps = {
   userDataPath: string
   isPackaged: boolean
   servedOrcaProfileId: string | undefined
+  /** Headless `orca serve`; only then may this process coordinate as an elected replica. */
+  serveMode: boolean
   getDesktopWindowStatus: () => RuntimeDesktopWindowStatus
   sendTerminalSideEffects: (batch: TerminalSideEffectBatch) => void
   /** Browser guests, offscreen tab links and profile changes report into this runtime. */
@@ -119,11 +122,11 @@ export function initializeMainProcessRuntime(
         homePath,
         resolveTuiAgentLaunchEnv('codex', store.getSettings())
       ),
-    orchestrationEnvironmentTransport: {
+    orchestrationEnvironmentTransport: coordinatorTermForServeMode(deps.serveMode, {
       ...createOrchestrationEnvironmentTransport(),
       onEnvironmentVerified: (listener) =>
         onRuntimeEnvironmentStatusPublished(trackRuntimeEnvironmentVerifiedTransitions(listener))
-    },
+    }),
     workspaceSleepPlatform: desktopWorkspaceSleepPlatform(store, () => userDataPath),
     // Paired/local settings writes must reconcile the scanner child through the same path.
     applySessionSearchSettings: applySessionSearchSettingsChange,

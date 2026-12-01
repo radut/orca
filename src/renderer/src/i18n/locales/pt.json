@@ -32041,5 +32041,11 @@
     "itemNeedsYou": "Precisa de você",
     "accessContextExpires": "Solicitação de acesso · {{source}} · Expira em {{left}}",
     "toDo": "A fazer"
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "Este coordenador do Orca está isolado",
+      "fencedBody": "A maioria dos hosts segue o mandato de coordenador {{term}}, então este coordenador parou de enviar trabalho. Pare esta cópia ou defina ORCA_COORDINATOR_EPOCH acima de {{term}} se ela deve liderar."
+    }
   }
 }

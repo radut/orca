@@ -31501,5 +31501,11 @@
     "itemNeedsYou": "확인 필요",
     "accessContextExpires": "액세스 요청 · {{source}} · {{left}} 후 만료",
     "toDo": "할 일"
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "이 Orca 코디네이터는 격리되었습니다",
+      "fencedBody": "대부분의 호스트가 코디네이터 임기 {{term}}을(를) 따르므로 이 코디네이터는 작업 전송을 멈췄습니다. 이 사본을 중지하거나, 이 사본이 이끌어야 한다면 ORCA_COORDINATOR_EPOCH를 {{term}}보다 크게 설정하세요."
+    }
   }
 }

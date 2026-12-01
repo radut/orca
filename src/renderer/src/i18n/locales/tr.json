@@ -31545,5 +31545,11 @@
     "itemNeedsYou": "Sizi bekliyor",
     "accessContextExpires": "Erişim isteği · {{source}} · {{left}} içinde sona erer",
     "toDo": "Yapılacak"
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "Bu Orca koordinatörü yalıtıldı",
+      "fencedBody": "Çoğu ana makine {{term}} koordinatör dönemini izliyor, bu yüzden bu koordinatör iş göndermeyi durdurdu. Bu kopyayı durdurun ya da yönetmesi gereken buysa ORCA_COORDINATOR_EPOCH değerini {{term}} üstüne ayarlayın."
+    }
   }
 }

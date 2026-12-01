@@ -31619,5 +31619,11 @@
     "itemNeedsYou": "Te necesita",
     "accessContextExpires": "Solicitud de acceso · {{source}} · Caduca en {{left}}",
     "toDo": "Pendiente"
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "Este coordinador de Orca está aislado",
+      "fencedBody": "La mayoría de los hosts siguen el mandato de coordinador {{term}}, así que este coordinador dejó de enviar trabajo. Detén esta copia o define ORCA_COORDINATOR_EPOCH por encima de {{term}} si es la que debe liderar."
+    }
   }
 }

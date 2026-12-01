@@ -4,6 +4,7 @@ import {
 } from '../json-stream/node-bounded-json-stringify'
 import { RemoteRuntimeClientError } from './remote-runtime-client-error'
 import type { RuntimeOrchestrationEnvelope } from './rpc/runtime-rpc-envelope'
+import { outgoingCoordinatorEpoch } from './rpc/coordinator-epoch'
 
 export const REMOTE_RUNTIME_MAX_OUTBOUND_JSON_BYTES = 4 * 1024 * 1024
 // Why: a host refuses a larger client frame by closing the socket (1009), failing every call on it.
@@ -96,7 +97,8 @@ export function serializeRemoteRuntimeRpcRequest(args: {
       orchestrationRequestId: args.envelope?.orchestrationRequestId,
       orchestrationPeerRun: args.envelope?.orchestrationPeerRun,
       compatibilityInvocationId: args.envelope?.compatibilityInvocationId,
-      orchestrationCompatibilityEvidence: args.envelope?.orchestrationCompatibilityEvidence
+      orchestrationCompatibilityEvidence: args.envelope?.orchestrationCompatibilityEvidence,
+      coordinatorEpoch: outgoingCoordinatorEpoch(args.method)
     },
     args.maxBytes
   )

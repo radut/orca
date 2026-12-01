@@ -31577,5 +31577,11 @@
     "itemNeedsYou": "Needs you",
     "accessContextExpires": "Access request · {{source}} · Expires in {{left}}",
     "toDo": "To do"
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "This Orca coordinator is fenced",
+      "fencedBody": "Most hosts follow coordinator term {{term}}, so this coordinator stopped sending work. Stop this copy, or set ORCA_COORDINATOR_EPOCH above {{term}} if it is the one meant to lead."
+    }
   }
 }

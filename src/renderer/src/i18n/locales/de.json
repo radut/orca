@@ -31123,5 +31123,11 @@
     "itemNeedsYou": "Braucht dich",
     "accessContextExpires": "Zugriffsanfrage · {{source}} · Läuft ab in {{left}}",
     "toDo": "Offen"
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "Dieser Orca-Koordinator ist abgeschottet",
+      "fencedBody": "Die meisten Hosts folgen der Koordinator-Amtszeit {{term}}, daher sendet dieser Koordinator keine Arbeit mehr. Beende diese Kopie oder setze ORCA_COORDINATOR_EPOCH über {{term}}, wenn sie führen soll."
+    }
   }
 }

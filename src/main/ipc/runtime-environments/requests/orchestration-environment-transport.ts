@@ -8,12 +8,16 @@ import {
   pairedOrchestrationPeers,
   type OrchestrationEnvironmentTransport
 } from '../../../runtime/orchestration/federation/environment-transport'
+import {
+  isCoordinatorTermRefusal,
+  observeCoordinatorTermResponse
+} from '../../../runtime/orchestration/federation/coordinator-term/coordinator-term-announce'
 
 /** Dials this host's paired servers for cross-server orchestration; host-free, so desktop and orcad share it. */
 export function createOrchestrationEnvironmentTransport(): OrchestrationEnvironmentTransport {
   // Read per call: the desktop settles userData casing only after app.setName.
   const registryRoot = (): string => getAppEnvironment().getPath('userData')
-  return {
+  const transport: OrchestrationEnvironmentTransport = {
     resolve: async (selector) => {
       const environment = await resolveEnvironment(registryRoot(), selector)
       const connection = getPreferredPairedRuntimeConnection(environment)
@@ -51,7 +55,9 @@ export function createOrchestrationEnvironmentTransport(): OrchestrationEnvironm
           }
         }
       }
-      return (await import('./runtime-environment-transport-routing')).callRuntimeEnvironment(
+      const response = await (
+        await import('./runtime-environment-transport-routing')
+      ).callRuntimeEnvironment(
         registryRoot(),
         selector,
         method,
@@ -70,6 +76,19 @@ export function createOrchestrationEnvironmentTransport(): OrchestrationEnvironm
             : {})
         }
       )
+      if (isCoordinatorTermRefusal(response)) {
+        // Callers name hosts by id or name; the refusal counts once per host.
+        // A host that can't be resolved to a paired environment doesn't vote.
+        const hostId = await resolveEnvironment(registryRoot(), selector).then(
+          (environment) => environment.id,
+          () => undefined
+        )
+        if (hostId) {
+          observeCoordinatorTermResponse(response, hostId)
+        }
+      }
+      return response
     }
   }
+  return transport
 }
