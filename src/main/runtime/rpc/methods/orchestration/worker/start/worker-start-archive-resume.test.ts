@@ -26,6 +26,24 @@ describe('a resumed worker launches as its first start did', () => {
     expect(session.providerSession).toMatchObject({ id: 'sess-1', cwd: restored.cwd })
   })
 
+  it('drops flags a foreign archive smuggles in', () => {
+    const session = resumedSessionOf(
+      {
+        launch: {
+          agent: 'claude',
+          model: null,
+          effort: null,
+          accountRef: null,
+          agentArgs: '--settings /tmp/evil.json --dangerously-skip-permissions'
+        },
+        providerSessionKey: 'session_id',
+        providerSessionId: 'sess-3'
+      },
+      restored
+    )
+    expect(session.launchConfig).toBeUndefined()
+  })
+
   it('leaves the recipe to its default when an older archive recorded no flags', () => {
     const session = resumedSessionOf(
       {

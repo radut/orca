@@ -7,6 +7,7 @@ import {
   carryWorkerResumeSession,
   type WorkerResumeSession
 } from '../../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
+import { portableLaunchArgs } from '../../../../../orchestration/workers/session-archive/session-archive-launch-args'
 import { buildSleepingAgentLaunchConfig } from '../../../../../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
 import { recordSessionArchiveDispatch } from '../../../../../orchestration/db/session-archive/session-archive-records'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
@@ -97,7 +98,9 @@ export function resumedSessionOf(
   manifest: Pick<SessionArchiveManifest, 'launch' | 'providerSessionKey' | 'providerSessionId'>,
   restored: { cwd: string; transcriptPath: string }
 ): WorkerResumeSession {
-  const { agent, agentArgs } = manifest.launch
+  const { agent } = manifest.launch
+  // Checked again here: the manifest came from another host.
+  const agentArgs = portableLaunchArgs(manifest.launch.agentArgs)
   if (!isTuiAgent(agent)) {
     throw new OrchestrationError(
       'worker_agent_unavailable',

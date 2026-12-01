@@ -14,6 +14,7 @@ import { SESSION_ARCHIVE_DIR_ENV } from './session-archive-store'
 import { hasTurnSnapshotListeners } from './turn-snapshot-hooks'
 import { captureTurnSnapshotOnly } from './turn-snapshot-capture'
 import type { AgentHistoryRoots } from './session-archive-transcript'
+import { portableLaunchArgs } from './session-archive-launch-args'
 import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
 import { splitWorktreeIdForFilesystem } from '../../../../../shared/worktree/id'
 
@@ -95,7 +96,7 @@ export async function archiveTurnAtFence(
       effort: options.effort ?? null,
       accountRef: null,
       // Flags only: its command and env name this host's paths and accounts.
-      agentArgs: session.launchConfig?.agentArgs ?? null
+      agentArgs: portableLaunchArgs(session.launchConfig?.agentArgs)
     },
     session,
     unsentMail: readUnsentMail(db, dispatchId),
