@@ -16,7 +16,10 @@ describe('launch flags an archive may carry to another host', () => {
       '--mcp-config x.json --model opus',
       '--append-system-prompt hi',
       '--model',
-      'opus'
+      'opus',
+      '--model --add-dir',
+      '--permission-mode -p',
+      '--permission-mode everything'
     ]) {
       expect(portableLaunchArgs(args)).toBeNull()
     }
