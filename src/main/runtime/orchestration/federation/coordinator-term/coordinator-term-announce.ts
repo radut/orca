@@ -6,7 +6,7 @@ import {
 } from '../../../../../shared/remote-runtime/rpc/coordinator-epoch'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
-import { recordHostTermAnswer } from './coordinator-term-fence'
+import { recordHostTermAnswer, setCoordinatorTermFleet } from './coordinator-term-fence'
 import {
   coordinatorHasElection,
   coordinatorLeaseHeld,
@@ -95,6 +95,7 @@ export async function announceCoordinatorTerm(
   announceFile: string | undefined
 ): Promise<CoordinatorTermAnnouncement> {
   const environments = (await transport.list?.()) ?? []
+  setCoordinatorTermFleet(environments.map((environment) => environment.environmentId))
   const hosts = await Promise.all(
     environments.map(async ({ environmentId, name }) => {
       const outcome = await transport

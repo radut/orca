@@ -78,11 +78,14 @@ export function createOrchestrationEnvironmentTransport(): OrchestrationEnvironm
       )
       if (isCoordinatorTermRefusal(response)) {
         // Callers name hosts by id or name; the refusal counts once per host.
+        // A host that can't be resolved to a paired environment doesn't vote.
         const hostId = await resolveEnvironment(registryRoot(), selector).then(
           (environment) => environment.id,
-          () => selector
+          () => undefined
         )
-        observeCoordinatorTermResponse(response, hostId)
+        if (hostId) {
+          observeCoordinatorTermResponse(response, hostId)
+        }
       }
       return response
     }

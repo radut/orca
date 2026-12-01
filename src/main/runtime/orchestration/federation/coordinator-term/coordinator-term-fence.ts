@@ -43,6 +43,13 @@ export function onCoordinatorTermFenced(listener: FenceListener): () => void {
   return () => listeners.delete(listener)
 }
 
+/** The hosts paired now (environment ids): the quorum's denominator. */
+export function setCoordinatorTermFleet(hosts: readonly string[]): void {
+  if (settings) {
+    apply(quorum.setFleet(hosts))
+  }
+}
+
 /** One host's answer; `undefined` = it can't vote now (unreachable, away, or unaware of terms). */
 export function recordHostTermAnswer(host: string, answer: HostTermAnswer | undefined): void {
   if (!settings) {
