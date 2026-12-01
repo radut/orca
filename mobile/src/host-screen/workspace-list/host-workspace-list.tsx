@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactElement } from 'react'
 import { AccessibilityInfo, Animated, Platform, RefreshControl, View } from 'react-native'
 import { isBotsListRow, useMobileBotsListParts } from '../../bots/use-mobile-bots-list-parts'
+import { MobileHostFleetSection } from '../../fleet/MobileHostFleetSection'
 import { TransientToast } from '../../components/feedback/TransientToast'
 import { isConnectionOutage } from '../../transport/connection/connection-health'
 import type { CollapsingTitle } from '../../components/nav-bar/PageTitle'
@@ -273,9 +274,15 @@ export function HostWorkspaceList({
       />
     )
 
+  // The coordinator's Fleet sits right above its Bots, which lead the list.
+  const fleetSection = hostId ? (
+    <MobileHostFleetSection hostId={hostId} navigate={actions.navigateFromHostList} />
+  ) : null
+
   return (
     <>
       {hasRows ? null : pageTitle?.element}
+      {hasRows ? null : fleetSection}
 
       {controller.feed?.kind === 'reopen' ? (
         <HostWorkspaceListReopen aboveRows={sections.length > 0} />
@@ -286,7 +293,12 @@ export function HostWorkspaceList({
       {hasRows && (
         <Animated.SectionList
           ref={activeWorktreeScroll.sectionListRef}
-          ListHeaderComponent={pageTitle?.element}
+          ListHeaderComponent={
+            <>
+              {pageTitle?.element}
+              {fleetSection}
+            </>
+          }
           ListFooterComponent={listState ?? undefined}
           onScroll={pageTitle?.collapsing.onScroll}
           {...pageTitle?.collapsing.touchHandlers}

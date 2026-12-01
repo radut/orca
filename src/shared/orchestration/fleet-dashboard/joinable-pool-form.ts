@@ -1,9 +1,6 @@
-import type {
-  HostTrustTier,
-  WorkWeight
-} from '../../../../../shared/orchestration/hosts/host-registry-contract'
-import type { JoinablePoolInput } from '../../../../../shared/orchestration/worker-join/worker-join-contract'
-import { JoinablePoolInputSchema } from '../../../../../shared/orchestration/worker-join/worker-join-params'
+import type { HostTrustTier, WorkWeight } from '../hosts/host-registry-contract'
+import type { JoinablePoolInput } from '../worker-join/worker-join-contract'
+import { JoinablePoolInputSchema } from '../worker-join/worker-join-params'
 
 /** The Create joinable pool form as typed: text fields stay text until submit. */
 export type JoinablePoolForm = {

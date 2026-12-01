@@ -18,7 +18,7 @@ import {
   EMPTY_JOINABLE_POOL_FORM,
   readJoinablePoolForm,
   type JoinablePoolForm
-} from './joinable-pool-form'
+} from '../../../../../shared/orchestration/fleet-dashboard/joinable-pool-form'
 import { trustTierLabel, workWeightLabel } from './worker-join-labels'
 import type { WorkerJoin } from './use-worker-join'
 
