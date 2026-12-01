@@ -167,6 +167,11 @@ async function runMove(
     // A lost host cannot serve its archive: the target's or this Orca's shared copy stands in.
     const from = kind === 'resuming' ? null : sourceHost(runtime, source)
     const relayed = await relayTurnForMove(runtime, ref, from, to)
+    if (kind === 'resuming') {
+      // Checked before the start is pinned to this target, so the next candidate can take it.
+      const repo = params.repo ?? relayed?.repoSelector ?? undefined
+      await requireTargetProject(runtime, { ...params, repo }, source, target)
+    }
     setTaskMovePhase(db, source.taskId, move.generation, 'starting')
     const receipt = await startOnTarget(ctx, params, move, target?.name, relayed)
     const moved = dispatchIdOf(receipt)
