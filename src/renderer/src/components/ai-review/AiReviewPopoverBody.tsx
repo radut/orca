@@ -55,7 +55,7 @@ export function AiReviewPopoverBody({
     )
 
   return (
-    <div className="flex flex-col gap-3 text-xs">
+    <div className="flex flex-col gap-3 p-3 text-xs">
       <div className="font-medium text-foreground">
         {t('aiReview.popover.title', 'Review with AI')}
       </div>
