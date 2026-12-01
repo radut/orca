@@ -15,7 +15,9 @@ import { ARCHIVE_HERE, relayLatestTurn } from './session-archive-relay'
 type Pull = { running: boolean; again: boolean }
 // The host packs a turn after its rest report leaves: look again until a newer turn is here. A host
 // that sleeps before any of these finds it resumes from the newest turn this Orca holds.
-const PULL_DELAYS_MS = [0, 15_000, 45_000, 120_000, 300_000]
+// Early retries: the rest mail can arrive while the host is still packing that turn, and a host
+// lost in the next seconds would leave no copy to resume from.
+const PULL_DELAYS_MS = [0, 2_000, 5_000, 15_000, 45_000, 120_000, 300_000]
 const pulls = new Map<string, Pull>()
 
 /**
