@@ -24,6 +24,7 @@ import { CONNECTOR_ACT_ERROR_CODES } from '../../../../shared/connector-action-c
 import { BOTS_DISABLED_CODE } from '../../../../shared/bots-switch'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES } from '../../../../shared/orchestration/orchestration-session-caller-codes'
 import { ORCHESTRATION_FEDERATION_ERROR_CODES } from '../../../../shared/orchestration/orchestration-federation-error-codes'
+import { FLEET_FEATURE_OFF_CODE } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { RETRY_NOT_REPLAYABLE_CODE } from '../../../../shared/orchestration/orchestration-retry-request-id'
 import { computerUseErrorRecoveryData } from '../../../../shared/computer/computer-use-error-recovery'
 import { COMPUTER_ERROR_CODES } from '../../../../shared/computer/computer-use-runtime-types'
@@ -166,6 +167,8 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   ARTIFACT_RATE_LIMITED_CODE,
   AGENT_SKILL_SHARING_DISABLED_CODE,
   BOTS_DISABLED_CODE,
+  // The coordinator's owner turned the Fleet page off; the phone leaves its Fleet screen on it.
+  FLEET_FEATURE_OFF_CODE,
   SHARING_UNAVAILABLE_ON_HOST_CODE,
   AGENT_SKILL_NOT_SHAREABLE_CODE,
   AGENT_SKILL_SELECTOR_AMBIGUOUS_CODE,
