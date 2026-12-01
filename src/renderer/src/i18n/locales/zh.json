@@ -31330,7 +31330,9 @@
       "away": "离开",
       "left": "已退出",
       "lost": "已丢失",
-      "idle": "此处无工作"
+      "idle": "此处无工作",
+      "workerRunning": "1 个 Worker 正在运行",
+      "workersRunning": "{{n}} 个 Worker 正在运行"
     },
     "age": {
       "seconds": "{{n}} 秒前",

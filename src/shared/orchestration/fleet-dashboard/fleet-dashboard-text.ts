@@ -7,10 +7,10 @@ export type FleetTranslate = (
   vars?: Record<string, string | number>
 ) => string
 
-/** live/suspect/away/left/lost, or "no lease" for a host nothing of this Orca runs on yet. */
+/** live/suspect/away/left/lost; without a lease, the workers it runs (a Run its server owns), else no work. */
 export function fleetHostStateLabel(
   t: FleetTranslate,
-  host: Pick<FleetHost, 'leaseState'>
+  host: Pick<FleetHost, 'leaseState' | 'workers'>
 ): string {
   switch (host.leaseState) {
     case 'live':
@@ -24,7 +24,12 @@ export function fleetHostStateLabel(
     case 'lost':
       return t('fleet.state.lost', 'Lost')
     case null:
-      return t('fleet.state.idle', 'No work here')
+      if (host.workers.length === 1) {
+        return t('fleet.state.workerRunning', '1 worker running')
+      }
+      return host.workers.length > 1
+        ? t('fleet.state.workersRunning', '{{n}} workers running', { n: host.workers.length })
+        : t('fleet.state.idle', 'No work here')
   }
 }
 

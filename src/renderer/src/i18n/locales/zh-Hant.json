@@ -30888,7 +30888,9 @@
       "away": "離開",
       "left": "已退出",
       "lost": "已遺失",
-      "idle": "此處無工作"
+      "idle": "此處無工作",
+      "workerRunning": "1 個 Worker 正在執行",
+      "workersRunning": "{{n}} 個 Worker 正在執行"
     },
     "age": {
       "seconds": "{{n}} 秒前",

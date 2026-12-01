@@ -31777,7 +31777,9 @@
       "away": "Absent",
       "left": "Parti",
       "lost": "Perdu",
-      "idle": "Aucun travail ici"
+      "idle": "Aucun travail ici",
+      "workerRunning": "1 worker en cours",
+      "workersRunning": "{{n}} workers en cours"
     },
     "age": {
       "seconds": "il y a {{n}} s",

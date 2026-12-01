@@ -31713,7 +31713,9 @@
       "away": "Uzakta",
       "left": "Ayrıldı",
       "lost": "Kayıp",
-      "idle": "Burada iş yok"
+      "idle": "Burada iş yok",
+      "workerRunning": "1 worker çalışıyor",
+      "workersRunning": "{{n}} worker çalışıyor"
     },
     "age": {
       "seconds": "{{n}} sn önce",

@@ -30885,7 +30885,9 @@
       "away": "不在",
       "left": "離脱",
       "lost": "喪失",
-      "idle": "ここに作業なし"
+      "idle": "ここに作業なし",
+      "workerRunning": "ワーカー1件が実行中",
+      "workersRunning": "ワーカー{{n}}件が実行中"
     },
     "age": {
       "seconds": "{{n}} 秒前",

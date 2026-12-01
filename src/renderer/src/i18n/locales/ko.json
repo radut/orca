@@ -31669,7 +31669,9 @@
       "away": "부재",
       "left": "떠남",
       "lost": "잃음",
-      "idle": "여기 작업 없음"
+      "idle": "여기 작업 없음",
+      "workerRunning": "워커 1개 실행 중",
+      "workersRunning": "워커 {{n}}개 실행 중"
     },
     "age": {
       "seconds": "{{n}}초 전",

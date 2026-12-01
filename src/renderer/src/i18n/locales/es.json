@@ -31787,7 +31787,9 @@
       "away": "Ausente",
       "left": "Salió",
       "lost": "Perdido",
-      "idle": "Sin trabajo aquí"
+      "idle": "Sin trabajo aquí",
+      "workerRunning": "1 worker en ejecución",
+      "workersRunning": "{{n}} workers en ejecución"
     },
     "age": {
       "seconds": "hace {{n}} s",

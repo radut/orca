@@ -31745,7 +31745,9 @@
       "away": "Away",
       "left": "Left",
       "lost": "Lost",
-      "idle": "No work here"
+      "idle": "No work here",
+      "workerRunning": "1 worker running",
+      "workersRunning": "{{n}} workers running"
     },
     "age": {
       "seconds": "{{n}} s ago",

@@ -31291,7 +31291,9 @@
       "away": "Abwesend",
       "left": "Ausgetreten",
       "lost": "Verloren",
-      "idle": "Keine Arbeit hier"
+      "idle": "Keine Arbeit hier",
+      "workerRunning": "1 Worker läuft",
+      "workersRunning": "{{n}} Worker laufen"
     },
     "age": {
       "seconds": "vor {{n}} s",
