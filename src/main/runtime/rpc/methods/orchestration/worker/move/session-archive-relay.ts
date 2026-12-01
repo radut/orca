@@ -65,10 +65,11 @@ export async function relayLatestTurn(
   if (target.rootId === source.rootId || target.manifest?.turn === manifest.turn) {
     return { ...relayedOf(manifest), copied: false, heldTurn: target.manifest?.turn ?? null }
   }
-  // The target's own archive (a root the worker wrote to, shared with it) takes no imports and
-  // holds the worker's newest turn: every other copy was pulled from it.
-  if (target.manifest && target.manifest.rootId === target.rootId) {
-    const held = target.manifest
+  // The turn was packed on the target's own root (one the worker wrote to, shared with it): the
+  // target holds it already and takes no imports there. Its answer may hide the manifest, since it
+  // never ran that Dispatch; the copy's own root id tells.
+  if (manifest.rootId === target.rootId || target.manifest?.rootId === target.rootId) {
+    const held = target.manifest ?? manifest
     return { ...relayedOf(held), copied: false, heldTurn: held.turn }
   }
   const begin = { ...ref, manifest }
