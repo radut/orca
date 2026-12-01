@@ -5,6 +5,7 @@ import { ensureFederationLiveness } from './lease/runtime-federation-leases'
 import { WORKER_FLEET_ENV, workerFleetOn } from './worker-fleet-switch'
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllEnvs()
 })
 
@@ -18,7 +19,9 @@ describe('worker fleet switch', () => {
 
   it('off, an --on start runs no lease monitor, wake freeze or auto-resume', async () => {
     vi.stubEnv(WORKER_FLEET_ENV, '')
+    vi.useFakeTimers()
     const touched: string[] = []
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a runtime that throws on any use but its settings; the off path reads only those.
     const runtime = new Proxy(
       { requireStore: () => ({ getSettings: () => DEFAULT_EXPERIMENTAL_SETTINGS }) },
       {
@@ -36,8 +39,8 @@ describe('worker fleet switch', () => {
     const transport = vi.fn(() => null)
 
     expect(() => ensureFederationLiveness(runtime, transport)).not.toThrow()
-    // The lease probe would run on a 0 ms timer and auto-resume loads on a dynamic import.
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    // The lease probe would run on a 0 ms timer, the wake freeze on its own clock.
+    await vi.runAllTimersAsync()
 
     expect(touched).toEqual([])
     expect(transport).not.toHaveBeenCalled()
