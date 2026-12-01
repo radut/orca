@@ -11,6 +11,7 @@ import type { RuntimeNativeChatDraftResolutions } from '../agent-session/launch/
 import type { RuntimeSessionSearchSettingsController } from '../integrations/ai-vault/runtime-session-search-settings'
 import type { RuntimeSubscriptionRegistry } from '../client/runtime-subscription-registry'
 import type { NotificationAttentionAcknowledgement } from '../../../shared/notifications/notification-settings-types'
+import { subscribeCoordinatorTermOwnerNotice } from '../orchestration/federation/coordinator-term/coordinator-term-notice'
 
 export type RuntimeServiceCommandSurface = {
   listAiVaultSessions: RuntimeAiVaultCommands['list']
@@ -232,4 +233,8 @@ export function installRuntimeServiceCommandSurface(
     notifyMessageWaiters: waiters.notify.bind(waiters),
     cancelMessageWaiters: waiters.cancel.bind(waiters)
   })
+  // Only a fixed-term coordinator ever fences; elsewhere this listener never fires.
+  subscribeCoordinatorTermOwnerNotice((notice) =>
+    notifications.dispatchOwnerNotice(notice, undefined)
+  )
 }

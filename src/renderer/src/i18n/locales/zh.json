@@ -31162,5 +31162,11 @@
     "itemNeedsYou": "需要你",
     "accessContextExpires": "访问请求 · {{source}} · {{left}} 后过期",
     "toDo": "待办"
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "此 Orca 协调器已被隔离",
+      "fencedBody": "大多数主机遵循协调器任期 {{term}}，因此此协调器已停止发送工作。请停止此副本；如果应由它主导，请将 ORCA_COORDINATOR_EPOCH 设为大于 {{term}}。"
+    }
   }
 }

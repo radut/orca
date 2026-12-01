@@ -30717,5 +30717,11 @@
     "itemNeedsYou": "要対応",
     "accessContextExpires": "アクセスリクエスト · {{source}} · 残り {{left}}",
     "toDo": "要対応"
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "この Orca コーディネーターは隔離されています",
+      "fencedBody": "ほとんどのホストがコーディネーターの任期 {{term}} に従っているため、このコーディネーターは作業の送信を停止しました。このコピーを停止するか、これが主導すべきものなら ORCA_COORDINATOR_EPOCH を {{term}} より大きく設定してください。"
+    }
   }
 }

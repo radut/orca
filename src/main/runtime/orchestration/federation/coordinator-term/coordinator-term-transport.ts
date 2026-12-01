@@ -5,6 +5,10 @@ import {
 } from './coordinator-term-config'
 import { announceCoordinatorTerm } from './coordinator-term-announce'
 import {
+  configureCoordinatorTermFence,
+  ORCA_COORDINATOR_FENCE_FILE_ENV
+} from './coordinator-term-fence'
+import {
   ORCA_COORDINATOR_STATUS_FILE_ENV,
   watchCoordinatorStatusFile
 } from './coordinator-term-status'
@@ -21,6 +25,14 @@ export function withCoordinatorTerm(
   const statusFile = process.env[ORCA_COORDINATOR_STATUS_FILE_ENV]?.trim()
   if (term && statusFile) {
     watchCoordinatorStatusFile(statusFile)
+  }
+  if (term && !term.leaseFile) {
+    // A fixed term (no election): the hosts' quorum may fence it, and only their answers clear it.
+    configureCoordinatorTermFence({
+      epoch: term.epoch,
+      fenceFile: process.env[ORCA_COORDINATOR_FENCE_FILE_ENV]?.trim() || undefined,
+      reprobe: () => announceCoordinatorTerm(transport, term.epoch, term.announceFile)
+    })
   }
   if (term) {
     setImmediate(() => {

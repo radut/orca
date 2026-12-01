@@ -31609,5 +31609,11 @@
     "itemNeedsYou": "À traiter",
     "accessContextExpires": "Demande d’accès · {{source}} · Expire dans {{left}}",
     "toDo": "À faire"
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "Ce coordinateur Orca est isolé",
+      "fencedBody": "La plupart des hôtes suivent le mandat de coordinateur {{term}}, donc ce coordinateur n'envoie plus de travail. Arrête cette copie, ou définis ORCA_COORDINATOR_EPOCH au-dessus de {{term}} si c'est elle qui doit diriger."
+    }
   }
 }

@@ -8,7 +8,10 @@ import {
   pairedOrchestrationPeers,
   type OrchestrationEnvironmentTransport
 } from '../../../runtime/orchestration/federation/environment-transport'
-import { observeCoordinatorTermResponse } from '../../../runtime/orchestration/federation/coordinator-term/coordinator-term-announce'
+import {
+  isCoordinatorTermRefusal,
+  observeCoordinatorTermResponse
+} from '../../../runtime/orchestration/federation/coordinator-term/coordinator-term-announce'
 
 /** Dials this host's paired servers for cross-server orchestration; host-free, so desktop and orcad share it. */
 export function createOrchestrationEnvironmentTransport(): OrchestrationEnvironmentTransport {
@@ -73,7 +76,14 @@ export function createOrchestrationEnvironmentTransport(): OrchestrationEnvironm
             : {})
         }
       )
-      observeCoordinatorTermResponse(response, selector)
+      if (isCoordinatorTermRefusal(response)) {
+        // Callers name hosts by id or name; the refusal counts once per host.
+        const hostId = await resolveEnvironment(registryRoot(), selector).then(
+          (environment) => environment.id,
+          () => selector
+        )
+        observeCoordinatorTermResponse(response, hostId)
+      }
       return response
     }
   }

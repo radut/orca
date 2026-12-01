@@ -6,6 +6,7 @@ import {
 } from '../../../../../shared/remote-runtime/rpc/coordinator-epoch'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
+import { recordHostTermAnswer } from './coordinator-term-fence'
 import {
   coordinatorHasElection,
   coordinatorLeaseHeld,
@@ -23,13 +24,9 @@ export type CoordinatorTermAnnouncement = {
   hosts: { environmentId: string; name: string; outcome: CoordinatorTermAnnounceOutcome }[]
 }
 
-const warnedHosts = new Set<string>()
-
-function warnOnce(host: string, message: string): void {
-  if (!warnedHosts.has(host)) {
-    warnedHosts.add(host)
-    console.error(message)
-  }
+/** A host refused this process's term (its host id must be resolved before the answer is recorded). */
+export function isCoordinatorTermRefusal(response: RuntimeRpcResponse<unknown>): boolean {
+  return response.ok === false && response.error.code === COORDINATOR_EPOCH_STALE_ERROR_CODE
 }
 
 function reportedHigherTerm(
@@ -51,6 +48,7 @@ function reportedHigherTerm(
  */
 export function observeCoordinatorTermResponse(
   response: RuntimeRpcResponse<unknown>,
+  /** The host's environment id (one host, one vote). */
   host: string
 ): void {
   const epoch = configuredCoordinatorEpoch()
@@ -58,13 +56,10 @@ export function observeCoordinatorTermResponse(
   if (higher === undefined) {
     return
   }
-  // No election behind this term (a single coordinator): stepping down would only restart into the same refusal,
-  // and that host refuses every call from it anyway. Say how to fix it instead of exiting on a host's word.
+  // No election behind this term (a single coordinator): exiting would only restart into the same refusal, so
+  // one host's claim must not decide. The quorum of term-aware hosts fences it instead (coordinator-term-fence).
   if (!coordinatorHasElection()) {
-    warnOnce(
-      host,
-      `[orchestration] Host ${host} follows coordinator term ${higher}, above this coordinator's fixed term ${epoch}; it refuses every call from here. If this is the coordinator meant to lead, set ORCA_COORDINATOR_EPOCH above ${higher}.`
-    )
+    recordHostTermAnswer(host, { kind: 'higher', term: higher })
     return
   }
   if (coordinatorLeaseHeld()) {
@@ -105,6 +100,13 @@ export async function announceCoordinatorTerm(
       const outcome = await transport
         .call(environmentId, 'status.get', undefined, ANNOUNCE_TIMEOUT_MS)
         .then(announceOutcome, (): CoordinatorTermAnnounceOutcome => 'unreachable')
+      // A refusal was recorded with its term when the transport observed it; the rest vote here.
+      if (!coordinatorHasElection() && outcome !== 'refused') {
+        recordHostTermAnswer(
+          environmentId,
+          outcome === 'followed' ? { kind: 'follows' } : undefined
+        )
+      }
       return { environmentId, name, outcome }
     })
   )

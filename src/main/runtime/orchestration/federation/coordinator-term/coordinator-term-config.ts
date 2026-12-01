@@ -4,6 +4,7 @@ import { basename, dirname } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import { RemoteRuntimeClientError } from '../../../../../shared/remote-runtime/remote-runtime-client-error'
+import { coordinatorTermFence, coordinatorTermFixMessage } from './coordinator-term-fence'
 import {
   COORDINATOR_SELF_FENCE_EXIT_CODE,
   configureCoordinatorTerm,
@@ -205,7 +206,15 @@ export function installCoordinatorTermFromEnv(
   leaseHeldNow = () => lease !== undefined && lease.refusal() === undefined
   configureCoordinatorTerm({
     epoch,
-    assertLeader: () => {
+    assertLeader: (method) => {
+      const fence = coordinatorTermFence()
+      // A fenced fixed-term coordinator still asks hosts for their term (status.get): only that can clear it.
+      if (fence && method !== 'status.get') {
+        throw new RemoteRuntimeClientError(
+          'coordinator_term_fenced',
+          coordinatorTermFixMessage(fence)
+        )
+      }
       const refusal = lease?.refusal()
       if (refusal) {
         // The cache may be behind the file (startup, a stalled main thread): refuse this send, and let a fresh

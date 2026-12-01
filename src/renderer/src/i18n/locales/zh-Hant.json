@@ -30720,5 +30720,11 @@
     "itemNeedsYou": "需要你",
     "accessContextExpires": "存取要求 · {{source}} · 將於 {{left}} 後過期",
     "toDo": "待辦"
+  },
+  "coordinatorTerm": {
+    "notices": {
+      "fencedTitle": "此 Orca 協調器已被隔離",
+      "fencedBody": "大多數主機遵循協調器任期 {{term}}，因此此協調器已停止傳送工作。請停止此副本；如果應由它主導，請將 ORCA_COORDINATOR_EPOCH 設為大於 {{term}}。"
+    }
   }
 }
