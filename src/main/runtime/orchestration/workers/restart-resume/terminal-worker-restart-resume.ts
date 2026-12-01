@@ -201,7 +201,7 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
         continue
       }
       inPlace.timer.cancel()
-      void this.bind(dispatchId, worker, handle).catch(() => this.giveUp(dispatchId))
+      void this.bindOnceHomeAgrees(dispatchId, worker, handle).catch(() => this.giveUp(dispatchId))
     }
   }
 

@@ -81,6 +81,8 @@ export type HeldWorker = {
   settled?: (resumed: boolean) => void
   /** That Resume's answer, which a repeat Resume shares. */
   answer?: Promise<boolean>
+  /** Waiting on its home's answer before the pane that came back takes the Dispatch. */
+  awaitingHome?: true
   /** An account switch: the grant it reopens on, and its own reopen key per switch. */
   switchTo?: WorkerAccountGrantRefValue
   mutationId?: string
@@ -202,6 +204,31 @@ export abstract class RestartResumeHolds {
       resumed,
       new Promise<boolean>((resolve) => (timedOut = () => resolve(false)))
     ])
+  }
+
+  /** A pane that restored its own agent takes the Dispatch only once the work's home says go; on
+   *  'superseded' its agent is stopped there, never asked to continue. */
+  protected async bindOnceHomeAgrees(
+    dispatchId: string,
+    worker: HeldWorker,
+    handle: string
+  ): Promise<void> {
+    if (worker.awaitingHome) {
+      return
+    }
+    worker.awaitingHome = true
+    const answer = await (this.deps.homeAnswer?.(dispatchId) ?? null)
+    if (answer && (answer.verdict === 'superseded' || this.held.get(dispatchId) !== worker)) {
+      await this.deps.stopAgent?.(handle).catch(() => false)
+      this.giveUp(dispatchId)
+      answer.settle()
+      return
+    }
+    try {
+      await this.bind(dispatchId, worker, handle)
+    } finally {
+      answer?.settle()
+    }
   }
 
   protected async bind(

@@ -69,6 +69,7 @@ function owner(
     paneSessions?: () => string[]
     setTimer?: (run: () => void, delayMs: number) => { cancel: () => void }
     homeAnswer?: () => Promise<{ verdict: 'go' | 'superseded'; settle: () => void }>
+    stopAgent?: (handle: string) => Promise<boolean>
   } = {}
 ) {
   const sendPrompt = vi.fn(overrides.sendPrompt ?? (async () => true))
@@ -94,7 +95,8 @@ function owner(
     waitForAgentReady: overrides.waitForAgentReady ?? (async () => true),
     sendPrompt,
     setTimer: overrides.setTimer ?? (() => ({ cancel: () => {} })),
-    ...(overrides.homeAnswer ? { homeAnswer: overrides.homeAnswer } : {})
+    ...(overrides.homeAnswer ? { homeAnswer: overrides.homeAnswer } : {}),
+    ...(overrides.stopAgent ? { stopAgent: overrides.stopAgent } : {})
   })
   return { resume, sendPrompt }
 }
@@ -113,6 +115,24 @@ describe('TerminalWorkerRestartResume', () => {
     resume.settleStartup()
     await vi.waitFor(() => expect(fail).toHaveBeenCalledTimes(1))
     expect(reopen).not.toHaveBeenCalled()
+    expect(settle).toHaveBeenCalledTimes(1)
+  })
+
+  it('stops an agent its own pane restored when the home moved the work on', async () => {
+    const dispatchId = lostWorker('working')
+    const stopAgent = vi.fn(async () => true)
+    const fail = vi.fn()
+    const settle = vi.fn()
+    const { resume, sendPrompt } = owner({
+      stopAgent,
+      homeAnswer: async () => ({ verdict: 'superseded', settle })
+    })
+    resume.holdInPlace(dispatchId, 'tab_lost:leaf_lost', 'pty-lost:old', fail)
+    resume.observePaneAgents([{ paneKey: 'tab_lost:leaf_lost', sessionId: 'thread-1' }])
+    await vi.waitFor(() => expect(fail).toHaveBeenCalledTimes(1))
+    expect(stopAgent).toHaveBeenCalledWith('term_resumed')
+    expect(db!.getDispatchContextById(dispatchId)?.assignee_handle).not.toBe('term_resumed')
+    expect(sendPrompt).not.toHaveBeenCalled()
     expect(settle).toHaveBeenCalledTimes(1)
   })
 
