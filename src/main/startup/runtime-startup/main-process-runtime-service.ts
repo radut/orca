@@ -29,6 +29,7 @@ import { getDaemonProvider } from '../../daemon/providers/lifecycle/daemon-provi
 import type { TerminalSideEffectBatch } from '../../../shared/terminal/output/terminal-side-effect-facts'
 import { resolveTuiAgentLaunchEnv } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { createOrchestrationEnvironmentTransport } from '../../ipc/runtime-environments/requests/orchestration-environment-transport'
+import { withCoordinatorTerm } from '../../runtime/orchestration/federation/coordinator-term/coordinator-term-transport'
 import { trackRuntimeEnvironmentVerifiedTransitions } from '../../ipc/runtime-environments/status/runtime-environment-verified-transitions'
 import { onRuntimeEnvironmentStatusPublished } from '../../ipc/runtime-environments/status/runtime-environment-status-owner'
 import { installWslOrcadAccountShim } from '../wsl-startup/wsl-orcad-account-env-wiring'
@@ -119,11 +120,12 @@ export function initializeMainProcessRuntime(
         homePath,
         resolveTuiAgentLaunchEnv('codex', store.getSettings())
       ),
-    orchestrationEnvironmentTransport: {
+    // `orca serve` on the Electron runtime coordinates as a replica too when the env names a term.
+    orchestrationEnvironmentTransport: withCoordinatorTerm({
       ...createOrchestrationEnvironmentTransport(),
       onEnvironmentVerified: (listener) =>
         onRuntimeEnvironmentStatusPublished(trackRuntimeEnvironmentVerifiedTransitions(listener))
-    },
+    }),
     workspaceSleepPlatform: desktopWorkspaceSleepPlatform(store, () => userDataPath),
     // Paired/local settings writes must reconcile the scanner child through the same path.
     applySessionSearchSettings: applySessionSearchSettingsChange,
