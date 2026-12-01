@@ -167,6 +167,8 @@ export type RuntimeStore = {
     // Read by the launch-line carry rule to name the shell a local line is typed into.
     terminalDefaultShell?: GlobalSettings['terminalDefaultShell']
     floatingTerminalEnabled?: GlobalSettings['floatingTerminalEnabled']
+    // The Fleet page's switch: fleet RPCs, the fleet log and drains act only while it is on.
+    experimentalFleetDashboard?: GlobalSettings['experimentalFleetDashboard']
     floatingTerminalCwd?: GlobalSettings['floatingTerminalCwd']
     floatingTerminalTrustedCwds?: GlobalSettings['floatingTerminalTrustedCwds']
     agentStatusHooksEnabled?: GlobalSettings['agentStatusHooksEnabled']
