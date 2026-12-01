@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
-import type { FleetSnapshot } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import {
+  FLEET_FEATURE_OFF_CODE,
+  type FleetSnapshot
+} from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { RpcRefusedError } from '../transport/rpc/rpc-refused-error'
 import { fleetRefresh, fleetSnapshotRead } from './fleet-operations'
 
 /** The coordinator's owner turned the Fleet page off. */
-export const FLEET_FEATURE_OFF = 'feature_off'
+export const FLEET_FEATURE_OFF = FLEET_FEATURE_OFF_CODE
 
 /** A burst of stream frames reads the snapshot once. */
 const READ_THROTTLE_MS = 1_000

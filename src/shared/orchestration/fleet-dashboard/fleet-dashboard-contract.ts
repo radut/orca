@@ -123,5 +123,8 @@ export type FleetStreamMessage =
 
 export const FLEET_EVENTS_PAGE_MAX = 200
 
+/** The refusal every fleet call answers while the owner has the Fleet page turned off. */
+export const FLEET_FEATURE_OFF_CODE = 'feature_off'
+
 /** Advertised while the coordinator's owner has the Fleet page on; the phone shows its screen then. */
 export const FLEET_DASHBOARD_RUNTIME_CAPABILITY = 'orchestration.fleet-dashboard.v1'

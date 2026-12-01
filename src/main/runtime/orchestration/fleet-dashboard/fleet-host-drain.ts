@@ -66,7 +66,7 @@ export async function drainHost(
     recordFleetEvent(db, {
       kind: 'host_drain_started',
       environmentId,
-      name: hostName(runtime, environmentId),
+      name: await hostName(runtime, environmentId),
       pool: null,
       dispatchId: null
     })
@@ -90,7 +90,7 @@ export async function undrainHost(
     recordFleetEvent(db, {
       kind: 'host_drain_ended',
       environmentId,
-      name: hostName(runtime, environmentId),
+      name: await hostName(runtime, environmentId),
       pool: null,
       dispatchId: null
     })
@@ -99,13 +99,17 @@ export async function undrainHost(
   return { environmentId, ended }
 }
 
-function hostName(runtime: OrcaRuntimeService, environmentId: string): string {
+/** The host's name for the log: its lease's name, else its pairing's (an idle host has no lease). */
+async function hostName(runtime: OrcaRuntimeService, environmentId: string): Promise<string> {
   if (environmentId === COORDINATOR_HOST_ID) {
     return COORDINATOR_HOST_ID
   }
-  return (
-    readServerLease(runtime.getOrchestrationDb(), environmentId)?.environmentName ?? environmentId
-  )
+  const leased = readServerLease(runtime.getOrchestrationDb(), environmentId)?.environmentName
+  if (leased) {
+    return leased
+  }
+  const servers = await runtime.listOrchestrationWorkerServers().catch(() => [])
+  return servers.find((server) => server.environmentId === environmentId)?.name ?? environmentId
 }
 
 function openJobs(runtime: OrcaRuntimeService, environmentId: string): FleetHostJob[] {

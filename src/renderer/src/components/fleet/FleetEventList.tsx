@@ -18,7 +18,10 @@ export function FleetEventList({ events }: { events: FleetEvent[] }): React.JSX.
     <ol className="divide-y divide-border">
       {events.map((event) => (
         <li key={event.id} className="flex gap-3 py-1.5 text-sm">
-          <time className="w-12 shrink-0 tabular-nums text-muted-foreground" dateTime={event.at}>
+          <time
+            className="shrink-0 whitespace-nowrap tabular-nums text-muted-foreground"
+            dateTime={event.at}
+          >
             {time.format(new Date(event.at))}
           </time>
           <span className="min-w-0">{fleetEventText(t, event)}</span>
