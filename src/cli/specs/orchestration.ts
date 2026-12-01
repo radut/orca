@@ -2,6 +2,10 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 import { ORCHESTRATION_SEND_FLAGS } from './orchestration-send-flags'
 import type { CommandSpec } from '../discovery/command-spec'
 import { ORCHESTRATION_GATE_COMMAND_SPECS } from './orchestration-gate-specs'
+import { ORCHESTRATION_SERVER_LEASE_COMMAND_SPECS } from './orchestration-server-lease-specs'
+import { ORCHESTRATION_HOST_COMMAND_SPECS } from './orchestration-host-specs'
+import { ORCHESTRATION_JOB_COMMAND_SPECS } from './orchestration-job-specs'
+import { ORCHESTRATION_POOL_COMMAND_SPECS } from './orchestration-pool-specs'
 import { ORCHESTRATION_WORKER_COMMAND_SPECS } from './orchestration-worker-specs'
 
 const REPLY_FLAGS = ['id', 'body', 'body-file', 'run', 'from', 'on', 'retry-request']
@@ -284,6 +288,10 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   ...ORCHESTRATION_GATE_COMMAND_SPECS,
+  ...ORCHESTRATION_SERVER_LEASE_COMMAND_SPECS,
+  ...ORCHESTRATION_HOST_COMMAND_SPECS,
+  ...ORCHESTRATION_JOB_COMMAND_SPECS,
+  ...ORCHESTRATION_POOL_COMMAND_SPECS,
   {
     path: ['orchestration', 'reset'],
     destructive: true,
