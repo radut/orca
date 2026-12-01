@@ -1,4 +1,5 @@
 import { getProviderForPty } from '../../../../ipc/pty/provider/registry'
+import { restartHoldsForHome } from './restart-holds'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   isHelperStopDone,
@@ -56,15 +57,20 @@ export function runtimeWakeHolds(
   runtime: WakeFreezeRuntime,
   callerFingerprint: string | undefined
 ): { dispatchId: string; wokeAt: string }[] {
+  // Work held after this host restarted is answered the same way, whether or not the freeze runs.
+  const restarted = restartHoldsForHome(runtime, callerFingerprint)
   const freeze = freezes.get(runtime)
   if (!freeze || !callerFingerprint) {
-    return []
+    return restarted
   }
   freeze.holds()
-  return listWakeHoldsForHome(runtime.getOrchestrationDb(), callerFingerprint).map((hold) => ({
-    dispatchId: hold.dispatchId,
-    wokeAt: hold.wokeAt
-  }))
+  const woken = listWakeHoldsForHome(runtime.getOrchestrationDb(), callerFingerprint).map(
+    (hold) => ({
+      dispatchId: hold.dispatchId,
+      wokeAt: hold.wokeAt
+    })
+  )
+  return [...woken, ...restarted]
 }
 
 /** Stopped, its process exit proven, and every helper stopped, finished or kept open by the user. */
