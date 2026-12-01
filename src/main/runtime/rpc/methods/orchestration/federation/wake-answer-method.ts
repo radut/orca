@@ -1,5 +1,6 @@
 import { WakeAnswerParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-federation-lease-params'
 import { runtimeHostWakeFreeze } from '../../../../orchestration/federation/wake/runtime-host-wake-freeze'
+import { answerRestartHold } from '../../../../orchestration/federation/wake/restart-holds'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 
@@ -17,6 +18,15 @@ export const ORCHESTRATION_WAKE_ANSWER_METHODS = [
           'forbidden',
           'Only the Orca that coordinates this work may answer for it after a wake. No effects were applied.'
         )
+      }
+      // Held after this host restarted, never started: the resumer acts on the answer.
+      const restarted = answerRestartHold(runtime, {
+        dispatchId: params.dispatch,
+        heldAt: params.wokeAt,
+        verdict: params.verdict
+      })
+      if (restarted) {
+        return restarted
       }
       const freeze = runtimeHostWakeFreeze(runtime)
       const result = await freeze.answer(

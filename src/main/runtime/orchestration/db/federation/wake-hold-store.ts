@@ -1,4 +1,5 @@
 import type { OrchestrationDb } from '../orchestration-db'
+import { RESTART_HOLD_SCHEMA_SQL } from './restart-hold-store'
 
 /** Work a remote home owns that this host froze after it woke. verdict: null until the home answers;
  *  'go' while its resume is delivered; 'superseded' until the work settles (never released before its
@@ -14,7 +15,7 @@ CREATE TABLE IF NOT EXISTS wake_holds (
   verdict          TEXT CHECK(verdict IN ('go', 'superseded')),
   resume_sends     INTEGER NOT NULL DEFAULT 0
 );
-`
+${RESTART_HOLD_SCHEMA_SQL}`
 
 export type WakeHoldVerdict = 'go' | 'superseded'
 
