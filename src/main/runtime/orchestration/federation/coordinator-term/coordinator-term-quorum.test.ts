@@ -30,6 +30,21 @@ describe('coordinator term quorum', () => {
     })
   })
 
+  it('term-unaware hosts leave the denominator, unreachable ones stay in it', () => {
+    const quorum = new CoordinatorTermQuorum()
+    quorum.setFleet(['a', 'p1', 'p2', 'p3'])
+    expect(quorum.record('a', { kind: 'higher', term: 5 }).fence).toBeUndefined()
+    quorum.markUnaware('p1')
+    quorum.markUnaware('p2')
+    // a alone among a, p3 (unreachable, still counted) is not a majority.
+    expect(quorum.current()).toBeUndefined()
+    expect(quorum.markUnaware('p3').fence).toEqual({
+      higherTerm: 5,
+      hostsReportingHigher: ['a'],
+      fleet: 1
+    })
+  })
+
   it('an empty fleet never fences', () => {
     const quorum = new CoordinatorTermQuorum()
     expect(quorum.record('only', { kind: 'higher', term: 3 }).fence).toBeUndefined()

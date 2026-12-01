@@ -103,10 +103,7 @@ export async function announceCoordinatorTerm(
         .then(announceOutcome, (): CoordinatorTermAnnounceOutcome => 'unreachable')
       // A refusal was recorded with its term when the transport observed it; the rest vote here.
       if (!coordinatorHasElection() && outcome !== 'refused') {
-        recordHostTermAnswer(
-          environmentId,
-          outcome === 'followed' ? { kind: 'follows' } : undefined
-        )
+        recordHostTermAnswer(environmentId, outcome === 'followed' ? { kind: 'follows' } : outcome)
       }
       return { environmentId, name, outcome }
     })

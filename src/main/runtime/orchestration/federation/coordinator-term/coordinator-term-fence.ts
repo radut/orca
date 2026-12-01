@@ -50,12 +50,21 @@ export function setCoordinatorTermFleet(hosts: readonly string[]): void {
   }
 }
 
-/** One host's answer; `undefined` = it can't vote now (unreachable, away, or unaware of terms). */
-export function recordHostTermAnswer(host: string, answer: HostTermAnswer | undefined): void {
+/** One host's answer; 'unreachable' keeps it in the denominator, 'unaware' (no terms in its Orca) removes it. */
+export function recordHostTermAnswer(
+  host: string,
+  answer: HostTermAnswer | 'unreachable' | 'unaware'
+): void {
   if (!settings) {
     return
   }
-  apply(answer ? quorum.record(host, answer) : quorum.forget(host))
+  apply(
+    answer === 'unreachable'
+      ? quorum.forget(host)
+      : answer === 'unaware'
+        ? quorum.markUnaware(host)
+        : quorum.record(host, answer)
+  )
 }
 
 function apply(change: QuorumChange): void {

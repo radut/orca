@@ -1,8 +1,9 @@
 // For a coordinator without an election (a fixed term), a host's "I follow a higher term" is an unauthenticated
 // answer. One host's claim must not take the only coordinator out, but a forgotten cutover (a newer coordinator
 // already leads) must stop this one from acting on shared state. So: fenced only while a strict majority of ALL
-// paired hosts report a higher term; hosts that are unreachable, away or unaware of terms count as not reporting
-// one, so a bad host can't win by being the only one that answers.
+// paired hosts report a higher term; hosts that are unreachable or away count as not reporting one, so a bad host
+// can't win by being the only one that answers. Hosts known to be unaware of terms (older Orca, e.g. pool members)
+// can never answer either way, so they leave the denominator.
 
 export type HostTermAnswer = { kind: 'follows' } | { kind: 'higher'; term: number }
 
@@ -24,6 +25,7 @@ export type QuorumChange = {
 export class CoordinatorTermQuorum {
   private readonly answers = new Map<string, HostTermAnswer>()
   private fleet = new Set<string>()
+  private readonly unaware = new Set<string>()
   private state: CoordinatorTermFenceState | undefined
 
   /** The paired hosts now; answers of hosts no longer paired are dropped. */
@@ -32,6 +34,11 @@ export class CoordinatorTermQuorum {
     for (const host of this.answers.keys()) {
       if (!this.fleet.has(host)) {
         this.answers.delete(host)
+      }
+    }
+    for (const host of this.unaware) {
+      if (!this.fleet.has(host)) {
+        this.unaware.delete(host)
       }
     }
     return { ...this.evaluate(), recanted: [] }
@@ -46,20 +53,28 @@ export class CoordinatorTermQuorum {
     if (!this.fleet.has(host)) {
       return { ...this.evaluate(), recanted: [] }
     }
+    this.unaware.delete(host)
     const previous = this.answers.get(host)
     this.answers.set(host, answer)
     const recanted = previous?.kind === 'higher' && answer.kind === 'follows' ? [host] : []
     return { ...this.evaluate(), recanted }
   }
 
-  /** The host can't vote now (unreachable, away, or unaware of terms). */
+  /** The host can't vote now (unreachable or away); it still counts in the denominator while paired. */
   forget(host: string): QuorumChange {
     this.answers.delete(host)
     return { ...this.evaluate(), recanted: [] }
   }
 
+  /** The host runs an Orca without coordinator terms: it can't vote and leaves the denominator until it can. */
+  markUnaware(host: string): QuorumChange {
+    this.answers.delete(host)
+    this.unaware.add(host)
+    return { ...this.evaluate(), recanted: [] }
+  }
+
   private evaluate(): Omit<QuorumChange, 'recanted'> {
-    const fleet = this.fleet.size
+    const fleet = [...this.fleet].filter((host) => !this.unaware.has(host)).length
     const higher = [...this.answers].filter(
       (entry): entry is [string, { kind: 'higher'; term: number }] => entry[1].kind === 'higher'
     )
