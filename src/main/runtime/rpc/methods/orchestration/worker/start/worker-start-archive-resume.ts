@@ -7,7 +7,11 @@ import {
   carryWorkerResumeSession,
   type WorkerResumeSession
 } from '../../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
-import { portableLaunchArgs } from '../../../../../orchestration/workers/session-archive/session-archive-launch-args'
+import {
+  portableLaunchArgs,
+  resumeLaunchArgs
+} from '../../../../../orchestration/workers/session-archive/session-archive-launch-args'
+import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { buildSleepingAgentLaunchConfig } from '../../../../../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
 import { recordSessionArchiveDispatch } from '../../../../../orchestration/db/session-archive/session-archive-records'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
@@ -44,7 +48,7 @@ export function withRestoredBranch(receipt: unknown, branch: string | undefined)
  * worktree is created before the Dispatch, as `--worktree id:` names an existing one.
  */
 export async function withArchiveResume<T extends WorkerStartInput>(
-  runtime: Pick<OrcaRuntimeService, 'createManagedWorktree' | 'showRepo'>,
+  runtime: Pick<OrcaRuntimeService, 'createManagedWorktree' | 'showRepo' | 'hostAgentLaunchArgs'>,
   params: T
 ): Promise<T> {
   const from = params.resumeFrom
@@ -72,7 +76,9 @@ export async function withArchiveResume<T extends WorkerStartInput>(
     acceptsAgent: isTuiAgent
   })
   const { manifest } = restored
-  const session = resumedSessionOf(manifest, restored)
+  const session = resumedSessionOf(manifest, restored, (agent) =>
+    runtime.hostAgentLaunchArgs(agent)
+  )
   return {
     ...params,
     worktree: `id:${restored.worktreeId}`,
@@ -96,11 +102,11 @@ export async function withArchiveResume<T extends WorkerStartInput>(
  */
 export function resumedSessionOf(
   manifest: Pick<SessionArchiveManifest, 'launch' | 'providerSessionKey' | 'providerSessionId'>,
-  restored: { cwd: string; transcriptPath: string }
+  restored: { cwd: string; transcriptPath: string },
+  /** This host's own args for the archived agent: its permission policy. */
+  hostArgs: (agent: TuiAgent) => string
 ): WorkerResumeSession {
   const { agent } = manifest.launch
-  // Checked again here: the manifest came from another host.
-  const agentArgs = portableLaunchArgs(manifest.launch.agentArgs)
   if (!isTuiAgent(agent)) {
     throw new OrchestrationError(
       'worker_agent_unavailable',
@@ -116,7 +122,10 @@ export function resumedSessionOf(
       transcriptPath: restored.transcriptPath
     },
     captureHostId: getConnectionExecutionHostId(null),
-    ...(agentArgs ? { launchConfig: buildSleepingAgentLaunchConfig({ agentArgs }) } : {})
+    // Checked again here: the manifest came from another host, so it adds only model and effort.
+    launchConfig: buildSleepingAgentLaunchConfig({
+      agentArgs: resumeLaunchArgs(hostArgs(agent), portableLaunchArgs(manifest.launch.agentArgs))
+    })
   }
 }
 
