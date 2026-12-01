@@ -48,7 +48,8 @@ export function resumeLaunchArgs(hostArgs: string, archived: string | null): str
   for (let index = 0; index + 1 < carried.length; index += 2) {
     const flag = carried[index]
     const named = MODEL_FLAGS.has(flag) ? [...MODEL_FLAGS] : [flag]
-    if (!host.some((token) => named.includes(token))) {
+    // A host flag counts in either form: `--model x` or `--model=x`.
+    if (!host.some((token) => named.includes(token.split('=')[0]))) {
       extra.push(flag, carried[index + 1])
     }
   }
