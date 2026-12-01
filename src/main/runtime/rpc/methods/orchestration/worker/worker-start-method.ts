@@ -6,7 +6,6 @@ import { defineOrchestrationMethod } from '../access/orchestration-method-access
 import { startFederatedWorker } from '../../../../orchestration/legacy-remote-home/federated-worker-start'
 import { startLocalWorker } from './start/local-worker-start'
 import type { WorkerFollowUp } from './follow-up/worker-follow-up-placement'
-import { withWorkerStartNext } from '../receipt-next'
 import { resolveOrchestrationCaller } from '../runs/run-scope'
 import {
   assertHelperStartScope,
@@ -25,7 +24,7 @@ import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-sess
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as SESSION_CODES } from '../../../../../../shared/orchestration/orchestration-session-caller-codes'
 import { resolveDispatchCreator } from '../runs/dispatch-creator'
 import { checkedWorkerOrigin } from '../../bots-items-worker-origin'
-import { decideStartMode, noteTerminalFallbackOnItem } from './start/worker-chat-lineage'
+import { decideStartMode } from './start/worker-chat-lineage'
 import { withKeepOpenDefault } from './start/worker-keep-open-default'
 import {
   refuseAccountGrantFromNonPeer,
@@ -34,14 +33,10 @@ import {
 } from './start/launch/worker-account-launch'
 import { withRetryWorkerLaunchDefaults } from './start/worker-retry-launch-defaults'
 import type { WorkerStartInput } from './start/worker-start-input'
-import { withTerminalUsage } from './start/worker-start-terminal-usage'
 import { snapshotCoordinatorChatPermission } from './start/worker-chat-permission'
 import { prepareWorkerQuestionLink } from './start/worker-question-link'
-import {
-  carryArchivedResumeSession,
-  withArchiveResume,
-  withRestoredBranch
-} from './start/worker-start-archive-resume'
+import { withArchiveResume } from './start/worker-start-archive-resume'
+import { localWorkerStartReceipt } from './start/local-worker-start-receipt'
 import { prepareAttachedStart } from '../../../../orchestration/workers/attach/attached-start'
 
 type WorkerStartContext = Pick<
@@ -147,14 +142,15 @@ export async function startWorker(
   }).catch(attached.fail)
   await stopHelperAfterStart(runtime, receipt, orchestrationMutation)
   attached.record(receipt)
-  const note = { itemUid: checked?.itemUid, chatLineage, terminal: params.terminal }
-  void noteTerminalFallbackOnItem(runtime, note, receipt).catch(warnItemNote)
-  const next = withKeepOpenDefault(runtime, params.worktree, withWorkerStartNext(receipt))
-  const started = withTerminalUsage(runtime, withLink(withRun(next)))
-  carryArchivedResumeSession(db, started, launchParams.archivedResume)
-  return checked && started && typeof started === 'object'
-    ? { ...started, linkedItem: checked.linkedItem }
-    : withRestoredBranch(started, archived.archivedResume?.branch)
+  return localWorkerStartReceipt(runtime, db, {
+    receipt,
+    params,
+    checked,
+    chatLineage,
+    archived,
+    withLink,
+    withRun
+  })
 }
 
 /** What every start checks and binds before it is placed, here or on a paired server. */
@@ -313,8 +309,4 @@ export async function prepareWorkerStart(
     existingTask,
     withRun
   }
-}
-
-function warnItemNote(error: unknown): void {
-  console.warn('[orchestration] item fallback note failed', error)
 }
