@@ -2,7 +2,12 @@ import { hostMatchesSelector, type HostSelector } from './host-selector'
 import { placeOnHosts, type PlacementCandidate, type PlacementVerdict } from './host-placement'
 import { explainPlacement, type PlacementExplanation } from './host-placement-explain'
 import { addNeeds, type WorkNeeds } from './host-resources-contract'
-import { defaultHostSettings, type HostLogin, type WorkWeight } from './host-registry-contract'
+import {
+  defaultHostSettings,
+  type HostLogin,
+  type HostTrustTier,
+  type WorkWeight
+} from './host-registry-contract'
 import {
   poolGrowthRefusal,
   sizeClassFor,
@@ -281,7 +286,9 @@ export function planSpread(tasks: readonly SpreadTask[], inputs: SpreadInputs): 
     if (!chosen) {
       const grown = growOnPaper(task, inputs, pools, made)
       if ('reason' in grown) {
-        const why = verdict.ok ? grown.reason : `${verdict.reason} ${grown.reason}.`
+        const why = verdict.ok
+          ? grown.reason
+          : `${verdict.reason} ${grown.reason.charAt(0).toUpperCase()}${grown.reason.slice(1)}.`
         results.push(refused(task, inputs.on, why, verdict))
         continue
       }

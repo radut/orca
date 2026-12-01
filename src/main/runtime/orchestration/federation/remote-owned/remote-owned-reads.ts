@@ -7,6 +7,7 @@ import {
 } from '../../db/remote-owned/remote-dispatch-records'
 import { getRemoteRunLink } from '../../db/remote-owned/remote-run-links'
 import { readDispatchPlacement } from '../../db/hosts/host-work-needs-store'
+import { workerAttachmentFields } from '../../db/worker-dispatch/worker-attachment-store'
 import type { PeerServerAnswerStatus } from '../peer-mail/peer-mail-relay'
 
 type ReadsRuntime = Pick<
@@ -108,7 +109,8 @@ export async function remoteWorkerShow(runtime: ReadsRuntime, record: RemoteDisp
     lastReport: record.last_report,
     autoReleaseAt: null,
     // Why a selector placed it on this server (arch §8.9), when one did.
-    placement: readDispatchPlacement(runtime.getOrchestrationDb(), record.dispatch_id)
+    placement: readDispatchPlacement(runtime.getOrchestrationDb(), record.dispatch_id),
+    ...workerAttachmentFields(runtime.getOrchestrationDb(), record.dispatch_id)
   }
 }
 

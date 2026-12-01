@@ -82,3 +82,14 @@ export function projectLimitRefusal(
   }
   return null
 }
+
+/** The project keys a Dispatch was started under (an attached agent counts under its worker's). */
+export function projectKeysOfDispatch(db: OrchestrationDb, dispatchId: string): string[] {
+  return db.db
+    .prepare(
+      `SELECT DISTINCT p.project_key FROM host_work_projects p
+         JOIN host_work_needs n ON n.request_key = p.request_key WHERE n.dispatch_id = ?`
+    )
+    .all(dispatchId)
+    .flatMap((row) => (typeof row.project_key === 'string' ? [row.project_key] : []))
+}

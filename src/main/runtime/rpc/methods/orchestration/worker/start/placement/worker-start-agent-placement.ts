@@ -29,6 +29,13 @@ import {
 } from '../launch/worker-launch-preferences'
 import { recordWorkerLaunchObservation } from '../../../../../../orchestration/workers/launch/worker-launch-observation'
 
+/** An attached tester's or reviewer's role, for its terminal launch. */
+function attachedRoleOf(params: WorkerStartInput): { attachedRole?: 'tester' | 'reviewer' } {
+  return params.with && (params.role === 'tester' || params.role === 'reviewer')
+    ? { attachedRole: params.role }
+    : {}
+}
+
 /** Name only the two required fields so untyped worktree accessors cannot introduce any into unions. */
 type PlacedWorktree = { id: string; repoId: string }
 type WorkerStructuredSession = Awaited<ReturnType<typeof createStructuredWorkerSessionForWorktree>>
@@ -290,6 +297,7 @@ function workerSurfaceFactory(
         runtime: args.runtime,
         worktreeId,
         agent,
+        ...attachedRoleOf(args.params),
         ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
         ...(args.launch.accountEnv ? { accountEnv: args.launch.accountEnv } : {}),
         taskId: args.taskId,

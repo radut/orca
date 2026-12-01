@@ -15,7 +15,8 @@ import {
   type HostSelector
 } from '../../../../shared/orchestration/hosts/host-selector'
 import { placeBySelector } from './host-start-placement'
-import { placeOnNamedHost } from './host-worker-start-placement'
+import { placeOnNamedHost } from './host-named-placement'
+import { attachedJobTarget } from './host-job-attach'
 import { workNeeds } from '../../../../shared/orchestration/hosts/host-resources-contract'
 import { checkStartTarget } from './host-start-target'
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
@@ -25,9 +26,12 @@ import { checkHostJob, followHostJob, reconcileHostJobs } from './host-job-watch
 import { hostOs, unknownHostOsReason, launchHostJob } from './host-job-launch'
 
 export type JobStartInput = {
-  on: string
-  worktree: string
+  /** Where the job runs; absent with `with`, which names it. */
+  on?: string
+  worktree?: string
   command: string
+  /** Run in this worker's worktree on its host, as a tester (arch §10). */
+  with?: string
   weight?: WorkWeight
   /** The host repo the job fetches through the relay (linked with host-repo-link); none without. */
   repo?: string
@@ -158,6 +162,21 @@ export function reconcileJobs(runtime: OrcaRuntimeService): Promise<void> {
  * filters as a worker start, no agent, so no login is needed there. sh runs the command in place
  * of the host's shell, so the terminal's exit is the job's.
  */
+/** Where the job runs and what it runs: as given, or for --with its worker's host and worktree
+ *  with the tester's git guard around the command. */
+async function jobTarget(
+  runtime: OrcaRuntimeService,
+  input: JobStartInput
+): Promise<{ on: string; worktree: string; command: string }> {
+  if (input.with) {
+    return attachedJobTarget(runtime, input.with, input.command)
+  }
+  if (!input.on || !input.worktree) {
+    throw invalid('job-start takes --with <dispatch>, or --on and --worktree.')
+  }
+  return { on: input.on, worktree: input.worktree, command: input.command }
+}
+
 export async function startHostJob(
   runtime: OrcaRuntimeService,
   input: JobStartInput,
@@ -170,7 +189,8 @@ export async function startHostJob(
     return showHostJob(runtime, earlier.jobId, 0)
   }
   await reconcileJobs(runtime)
-  const placed = await placeJob(runtime, input.on, input.weight ?? 'heavy', input.worktree, {
+  const target = await jobTarget(runtime, input)
+  const placed = await placeJob(runtime, target.on, input.weight ?? 'heavy', target.worktree, {
     key: requestKey,
     queueMs: input.queueMs ?? 0
   })
@@ -181,7 +201,7 @@ export async function startHostJob(
       const reason = await unknownHostOsReason(runtime, placed.environmentId)
       throw invalid(`${placed.name}'s platform is unknown: ${reason}.`)
     }
-    if (jobShellCommand(input.command, os) === null) {
+    if (jobShellCommand(target.command, os) === null) {
       throw invalid(`${placed.name} is not known to run sh (Windows hosts are not supported yet).`)
     }
     claimed = claimHostJob(db, requestKey, {
@@ -192,8 +212,8 @@ export async function startHostJob(
       hostName: placed.name,
       notifyTo: starterAddress(ctx, input.from),
       hostRepo: input.repo ?? null,
-      worktree: input.worktree,
-      command: input.command
+      worktree: target.worktree,
+      command: target.command
     })
   } finally {
     // The job row now counts as the host's load, or nothing was recorded.

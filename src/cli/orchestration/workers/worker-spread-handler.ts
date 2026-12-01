@@ -124,12 +124,15 @@ function startParams(
 export async function runWorkerSpread(
   ctx: HandlerContext,
   base: Params,
-  wakeNote: string | undefined
+  wakeNote: string | null
 ): Promise<void> {
   const { flags, client, json } = ctx
   const spread = getOptionalStringFlag(flags, 'spread')
   if (!spread) {
     throw invalid('--spread needs here, vms, k8s, all or a selector.')
+  }
+  if (typeof base.with === 'string') {
+    throw invalid("--with places an agent on its worker's host; it does not spread. Give one.")
   }
   if (typeof base.on === 'string') {
     throw invalid('--spread and --on choose hosts two ways; give one.')

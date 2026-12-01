@@ -14,6 +14,7 @@ import {
 } from '../worker-start-selector-refusal'
 import type { WorkerStartInput } from '../worker-start-input'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import { mergeLaunchEnv } from '../../../../../../orchestration/workers/attach/git-config-env'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 
 export async function probeWorkerOpenCodeModelLaunchSupport(
@@ -78,7 +79,12 @@ export async function resolveLocalWorkerStartLaunch(args: {
     prepared.agent,
     args.caller
   )
-  const launch = accountEnv ? { ...prepared.launch, accountEnv } : prepared.launch
+  // An attached agent's role env rides with the account's: its git guard's own keys (PATH, TMPDIR,
+  // caches) win, and both sides' git config entries are kept.
+  const env = args.params.attachEnv
+    ? mergeLaunchEnv(accountEnv ?? {}, args.params.attachEnv)
+    : accountEnv
+  const launch = env ? { ...prepared.launch, accountEnv: env } : prepared.launch
   return { ...prepared, launch, ...(warning ? { warning } : {}) }
 }
 

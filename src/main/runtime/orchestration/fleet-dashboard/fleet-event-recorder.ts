@@ -11,7 +11,7 @@ import type {
   FederationServerLease
 } from '../../../../shared/orchestration/federation/federation-lease-contract'
 import type { FleetEventInput } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
-import { recordFleetEvent } from './fleet-event-bus'
+import { noteFleetChanged, recordFleetEvent } from './fleet-event-bus'
 
 type RecorderRuntime = {
   getOrchestrationDb(): OrchestrationDb
@@ -44,7 +44,11 @@ export function leaseEventToFleet(event: FederationLeaseEvent): FleetEventInput 
       return { ...host(event.lease), kind: 'host_lost', reason: event.lease.lostReason }
     case 'server_left':
       return { ...host(event.lease), kind: 'host_left' }
-    default:
+    case 'dispatch_lost':
+    case 'dispatch_recovered':
+    case 'dispatch_restarted':
+    case 'dispatch_zombie_seen':
+      // Worker-level: the workers list shows these; the snapshot re-reads on the change note.
       return null
   }
 }
@@ -113,7 +117,10 @@ export function installFleetEventRecorder(runtime: RecorderRuntime): () => void 
     }
   }
   const stops = [
-    runtime.getFederationLeases().subscribe((event) => record(leaseEventToFleet(event))),
+    runtime.getFederationLeases().subscribe((event) => {
+      record(leaseEventToFleet(event))
+      noteFleetChanged()
+    }),
     onWorkerMoved((moveDb, move) => recordFleetEvent(moveDb, moveToFleet(moveDb, move))),
     onPoolMemberChange((change) => record(poolChangeToFleet(change))),
     onPlacementWait((note) => record(waitToFleet(note)))

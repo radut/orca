@@ -38,6 +38,7 @@ import { withTerminalUsage } from './start/worker-start-terminal-usage'
 import { snapshotCoordinatorChatPermission } from './start/worker-chat-permission'
 import { prepareWorkerQuestionLink } from './start/worker-question-link'
 import { withArchiveResume, withRestoredBranch } from './start/worker-start-archive-resume'
+import { prepareAttachedStart } from '../../../../orchestration/workers/attach/attached-start'
 
 type WorkerStartContext = Pick<
   RpcContext,
@@ -57,6 +58,7 @@ export const ORCHESTRATION_WORKER_START_METHODS = [
         deps: 'task',
         run: 'run',
         retryOf: 'dispatch',
+        with: 'dispatch',
         terminal: 'worker',
         adoptTaskId: 'task'
       }
@@ -120,12 +122,11 @@ export async function startWorker(
     const placed = receipt && typeof receipt === 'object' ? { ...receipt, mode } : receipt
     return withLink(withRun(withKeepOpenDefault(runtime, params.worktree, placed)))
   }
-  const launchParams = await withArchiveResume(runtime, {
-    ...linkedParams,
-    timeoutMs: resolveWorkerStartReadinessTimeoutMs(params.timeoutMs)
-  })
+  const timeoutMs = resolveWorkerStartReadinessTimeoutMs(params.timeoutMs)
+  const archived = await withArchiveResume(runtime, { ...linkedParams, timeoutMs })
+  const attached = await prepareAttachedStart(runtime, db, archived)
   const receipt = await startLocalWorker({
-    params: launchParams,
+    params: attached.params,
     runtime,
     db,
     bindRun: () => bindRun().run,
@@ -134,20 +135,21 @@ export async function startWorker(
     callerSession: orchestrationCaller,
     existingTask,
     orchestrationMutation,
-    mode,
+    mode: attached.modeFor(mode),
     parentPermission,
     chatLineage,
     helperCreator,
     followUp
-  })
+  }).catch(attached.fail)
   await stopHelperAfterStart(runtime, receipt, orchestrationMutation)
+  attached.record(receipt)
   const note = { itemUid: checked?.itemUid, chatLineage, terminal: params.terminal }
   void noteTerminalFallbackOnItem(runtime, note, receipt).catch(warnItemNote)
   const next = withKeepOpenDefault(runtime, params.worktree, withWorkerStartNext(receipt))
   const started = withTerminalUsage(runtime, withLink(withRun(next)))
   return checked && started && typeof started === 'object'
     ? { ...started, linkedItem: checked.linkedItem }
-    : withRestoredBranch(started, launchParams.archivedResume?.branch)
+    : withRestoredBranch(started, archived.archivedResume?.branch)
 }
 
 /** What every start checks and binds before it is placed, here or on a paired server. */

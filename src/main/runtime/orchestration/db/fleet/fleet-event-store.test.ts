@@ -47,12 +47,12 @@ describe('fleet event store', () => {
 
     const newest = listFleetEvents(store, { limit: 3 })
     expect(newest.map((e) => e.reason)).toEqual([
-      `limit ${FLEET_EVENT_KEEP_ROWS + 8}`,
-      `limit ${FLEET_EVENT_KEEP_ROWS + 7}`,
-      `limit ${FLEET_EVENT_KEEP_ROWS + 6}`
+      `limit ${FLEET_EVENT_KEEP_ROWS + 8}.`,
+      `limit ${FLEET_EVENT_KEEP_ROWS + 7}.`,
+      `limit ${FLEET_EVENT_KEEP_ROWS + 6}.`
     ])
     const older = listFleetEvents(store, { limit: 1, before: newest[2].id })
-    expect(older[0].reason).toBe(`limit ${FLEET_EVENT_KEEP_ROWS + 5}`)
+    expect(older[0].reason).toBe(`limit ${FLEET_EVENT_KEEP_ROWS + 5}.`)
     const count = store.db.prepare('SELECT COUNT(*) AS n FROM fleet_events').get()
     expect(count?.n).toBe(FLEET_EVENT_KEEP_ROWS - 1)
   })

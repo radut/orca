@@ -34,7 +34,7 @@ import { latestRunLink, repairedListError } from './re-paired-run-list'
 import { explainRemoteServerFailure } from './remote-server-unreachable'
 import { serverOwnsPlacedWorkers, startRemoteOwnedWorker } from './remote-owned-start'
 import { settleUnansweredAbandon, stopRemoteWorker } from './remote-owned-stop'
-import { routeStartByPlacement, type HostRouted } from '../../hosts/host-start-routing'
+import { routeStartByPlacement, startOn, type HostRouted } from '../../hosts/host-start-routing'
 
 type Routed = HostRouted
 
@@ -75,7 +75,7 @@ export async function routeRemoteOwnedCall(
   const subject =
     request.method === 'orchestration.workerStart' ? undefined : remoteSubject(db, access, values)
   if (!subject) {
-    const on = access.server && stringField(values, access.server)
+    const on = startOn(request.method, values, access.server)
     return on === undefined
       ? LOCAL
       : routeStartByPlacement(routeServerCall, runtime, request, access, values, ctx, on)
