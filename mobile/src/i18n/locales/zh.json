@@ -8782,7 +8782,8 @@
       "undrain": "取消清空",
       "drain": "清空…",
       "budget": "Worker 预算…",
-      "move": "迁移…"
+      "move": "迁移…",
+      "open": "打开"
     },
     "projects": {
       "title": "项目上限"

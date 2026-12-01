@@ -8764,7 +8764,8 @@
       "undrain": "비우기 해제",
       "drain": "비우기…",
       "budget": "워커 예산…",
-      "move": "옮기기…"
+      "move": "옮기기…",
+      "open": "열기"
     },
     "projects": {
       "title": "프로젝트 한도"

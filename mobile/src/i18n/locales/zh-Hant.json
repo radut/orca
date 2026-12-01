@@ -8330,7 +8330,8 @@
       "undrain": "取消清空",
       "drain": "清空…",
       "budget": "Worker 預算…",
-      "move": "遷移…"
+      "move": "遷移…",
+      "open": "開啟"
     },
     "projects": {
       "title": "專案上限"

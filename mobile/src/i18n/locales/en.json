@@ -8783,7 +8783,8 @@
       "undrain": "Undrain",
       "drain": "Drain…",
       "budget": "Worker budget…",
-      "move": "Move…"
+      "move": "Move…",
+      "open": "Open"
     },
     "projects": {
       "title": "Project limits"

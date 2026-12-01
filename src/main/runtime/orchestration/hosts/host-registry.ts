@@ -23,6 +23,8 @@ export type HostRegistryRuntime = HostFactsRuntime & {
   resolveOrchestrationWorkerServer(selector: string): Promise<OrchestrationWorkerServer>
   /** Where this coordinator puts worktrees, for its own free-disk figure. */
   readWorktreeRoot?(): string | undefined
+  /** Names this runtime to its updater, which knows the running version. */
+  getRuntimeId?(): string
 } & FleetSwitchHost
 
 /** never: the stored facts only; stale: ask hosts whose facts are old; always: ask every host. */
@@ -38,10 +40,24 @@ export type HostListOptions = {
   maxAgeMs?: number
 }
 
+/** This Orca's own version, the one status.get gives a paired client; null when it can't tell. */
+async function ownAppVersion(runtime: HostRegistryRuntime): Promise<string | null> {
+  if (!runtime.getRuntimeId) {
+    return null
+  }
+  try {
+    const { getRemoteServerUpdaterSnapshot } =
+      await import('../../hosts/management/remote-server-updater')
+    return (await getRemoteServerUpdaterSnapshot(runtime.getRuntimeId())).appVersion || null
+  } catch {
+    return null
+  }
+}
+
 async function coordinatorFacts(runtime: HostRegistryRuntime): Promise<HostFacts> {
   return {
     os: process.platform,
-    appVersion: null,
+    appVersion: await ownAppVersion(runtime),
     machineName: null,
     installationId: null,
     agents: null,

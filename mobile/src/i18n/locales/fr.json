@@ -8544,7 +8544,8 @@
       "undrain": "Arrêter de vider",
       "drain": "Vider…",
       "budget": "Budget des workers…",
-      "move": "Déplacer…"
+      "move": "Déplacer…",
+      "open": "Ouvrir"
     },
     "projects": {
       "title": "Limites par projet"

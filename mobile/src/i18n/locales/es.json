@@ -8544,7 +8544,8 @@
       "undrain": "Dejar de vaciar",
       "drain": "Vaciar…",
       "budget": "Presupuesto de workers…",
-      "move": "Mover…"
+      "move": "Mover…",
+      "open": "Abrir"
     },
     "projects": {
       "title": "Límites por proyecto"

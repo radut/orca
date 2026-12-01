@@ -8786,7 +8786,8 @@
       "undrain": "Boşaltmayı bitir",
       "drain": "Boşalt…",
       "budget": "Worker bütçesi…",
-      "move": "Taşı…"
+      "move": "Taşı…",
+      "open": "Aç"
     },
     "projects": {
       "title": "Proje sınırları"

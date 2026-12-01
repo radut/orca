@@ -5,6 +5,7 @@ import {
   MemoryStick,
   PauseCircle,
   PlayCircle,
+  ArrowUpRight,
   Users
 } from 'lucide-react-native'
 import { ActionSheetModal } from '../components/sheets/ActionSheetModal'
@@ -13,7 +14,10 @@ import { PickerModal } from '../components/sheets/PickerModal'
 import { TextInputModal } from '../components/sheets/TextInputModal'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { formatMib } from '../../../src/shared/orchestration/hosts/host-resources-contract'
-import type { FleetHost } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import type {
+  FleetHost,
+  FleetHostWorker
+} from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import type { BudgetField, MobileFleetActions } from './use-mobile-fleet-actions'
 
 const MIB_PER_GIB = 1024
@@ -30,10 +34,12 @@ function readLimit(text: string, scale = 1): number | null | undefined {
 /** Whichever fleet sheet is open; every destructive step is confirmed first. */
 export function MobileFleetSheets({
   actions,
-  hosts
+  hosts,
+  onOpenWorker
 }: {
   actions: MobileFleetActions
   hosts: FleetHost[]
+  onOpenWorker: (host: FleetHost, worker: FleetHostWorker) => void
 }) {
   const t = useMobileTranslation()
   const { sheet, close, setSheet } = actions
@@ -191,6 +197,12 @@ export function MobileFleetSheets({
         actions={
           sheet?.kind === 'worker'
             ? [
+                {
+                  label: t('fleet.action.open', 'Open'),
+                  icon: ArrowUpRight,
+                  closeBeforePress: true,
+                  onPress: () => onOpenWorker(sheet.host, sheet.worker)
+                },
                 {
                   label: t('fleet.action.move', 'Move…'),
                   icon: ArrowRightLeft,

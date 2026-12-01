@@ -8363,7 +8363,8 @@
       "undrain": "Leeren beenden",
       "drain": "Leeren…",
       "budget": "Worker-Budget…",
-      "move": "Verschieben…"
+      "move": "Verschieben…",
+      "open": "Öffnen"
     },
     "projects": {
       "title": "Projektlimits"

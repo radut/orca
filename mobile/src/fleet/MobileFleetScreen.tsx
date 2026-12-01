@@ -20,6 +20,7 @@ import { FLEET_FEATURE_OFF, useMobileFleet } from './use-mobile-fleet'
 import { useMobileFleetActions } from './use-mobile-fleet-actions'
 import { MobileFleetEvents, MobileFleetHosts, MobileFleetPools } from './MobileFleetLists'
 import { MobileFleetSheets } from './MobileFleetSheets'
+import { useMobileFleetWorkerOpen } from './use-mobile-fleet-worker-open'
 
 type FleetTab = 'hosts' | 'pools' | 'events'
 
@@ -39,6 +40,7 @@ export function MobileFleetScreen() {
   const fleet = useMobileFleet(capable ? client : null, state === 'connected')
   const { message, showToast } = useTransientToast()
   const actions = useMobileFleetActions(client, fleet.reload, showToast)
+  const openWorker = useMobileFleetWorkerOpen(hostId, client, showToast)
   const [tab, setTab] = useState<FleetTab>('hosts')
   const snapshot = fleet.snapshot
   // Turned off on the coordinator while open: leave, as the menu no longer offers it.
@@ -131,7 +133,11 @@ export function MobileFleetScreen() {
           </>
         )}
       </McpPageFrame>
-      <MobileFleetSheets actions={actions} hosts={snapshot?.hosts.items ?? []} />
+      <MobileFleetSheets
+        actions={actions}
+        hosts={snapshot?.hosts.items ?? []}
+        onOpenWorker={openWorker}
+      />
       <TransientToast message={message} bottomInset={insets.bottom} />
     </>
   )
