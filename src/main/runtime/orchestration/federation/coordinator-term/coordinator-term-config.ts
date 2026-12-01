@@ -146,7 +146,7 @@ function watchLeaseFile(leaseFile: string, epoch: number, now: () => number) {
             selfFenceCoordinator('the lease renew deadline passed')
           }
         },
-        Math.min(lastGood.deadlineUnixMs - now(), MAX_TIMER_MS)
+        Math.max(0, Math.min(lastGood.deadlineUnixMs - now(), MAX_TIMER_MS))
       )
       deadlineTimer.unref()
     }
