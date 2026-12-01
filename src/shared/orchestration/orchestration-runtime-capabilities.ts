@@ -79,6 +79,10 @@ export const ORCHESTRATION_CLIENT_AGENT_ASKS_RUNTIME_CAPABILITY =
 export const ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY =
   'orchestration.task-update-note.v1' as const
 
+/** Refuses calls from a coordinator replica whose leader term is lower than one it already followed. */
+export const ORCHESTRATION_COORDINATOR_EPOCH_RUNTIME_CAPABILITY =
+  'orchestration.coordinator-epoch.v1' as const
+
 /** Takes a paired Orca's account grant (`orchestration.accountGrantPut`) and launches the worker it
  *  names (`accountGrant`) on that account alone, without changing this host's own selection. */
 export const ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY =
@@ -90,6 +94,7 @@ export const ORCHESTRATION_WORKER_ATTACH_RUNTIME_CAPABILITY =
   'orchestration.worker-attach.v1' as const
 
 export const ORCHESTRATION_RUNTIME_CAPABILITIES = [
+  ORCHESTRATION_COORDINATOR_EPOCH_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_ATTACH_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY,
   ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY,

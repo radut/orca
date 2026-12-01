@@ -3,6 +3,7 @@ import { lazyHostPoolRecipes } from '../../ipc/runtime-environments/pools/lazy-h
 import { installHostPoolRecipes } from '../../runtime/orchestration/hosts/pools/host-pool-recipe-port'
 import type { RuntimeConstructionDependencies } from '../../runtime/construction/runtime-construction-dependencies'
 import type { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import { withCoordinatorTerm } from '../../runtime/orchestration/federation/coordinator-term/coordinator-term-transport'
 
 type PairedEnvironmentRuntimeOptions = Required<
   Pick<
@@ -33,10 +34,11 @@ export function createOrcadPairedEnvironmentOptions(): {
   let rpc: Pick<OrcaRuntimeRpcServer, 'getDeviceRegistry' | 'pairedDeviceTypist'> | null = null
   // A headless coordinator grows worker pools the same way the desktop does.
   installHostPoolRecipes(lazyHostPoolRecipes(retireOrcadTransport))
+  const transport = withCoordinatorTerm(createOrchestrationEnvironmentTransport())
   return {
     runtimeOptions: {
       // A headless host is a Run home too; it places workers on its own paired servers (#36853).
-      orchestrationEnvironmentTransport: createOrchestrationEnvironmentTransport(),
+      orchestrationEnvironmentTransport: transport,
       getPairedDeviceName: (pairedDeviceId) =>
         rpc?.getDeviceRegistry()?.getDevice(pairedDeviceId)?.name ?? null,
       getPairedDeviceAccount: (pairedDeviceId, connectionClaim) =>

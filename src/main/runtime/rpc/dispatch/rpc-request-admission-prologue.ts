@@ -10,6 +10,7 @@ import { errorResponse } from '../responses/rpc-response'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { orchestrationMigrationFence } from '../orchestration/compatibility/orchestration-contract-fence'
 import { runtimeSourceFence } from './runtime-source-admission'
+import { coordinatorEpochFence } from './coordinator-epoch-admission'
 import type { RpcDispatchStreamingOptions } from './dispatcher-stream-options'
 import { mapDispatcherError } from '../responses/dispatcher-error-response'
 import { parseRpcRequestParams } from './dispatcher-request-parsing'
@@ -59,6 +60,11 @@ export function admitRpcRequest<M extends RpcMethod | RpcStreamingMethod>(
   const migrationFence = orchestrationMigrationFence(rawRequest, meta)
   if (migrationFence) {
     return reject(migrationFence)
+  }
+  // Last fence: a term is recorded only for a call that passed every other check.
+  const epochFence = coordinatorEpochFence(runtime, rawRequest, options, meta)
+  if (epochFence) {
+    return reject(epochFence)
   }
 
   let peer: ReturnType<typeof admitOrchestrationPeerCall>
