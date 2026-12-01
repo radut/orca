@@ -229,6 +229,7 @@ export async function composeDesktopCore(
     userDataPath: paths.userData,
     isPackaged: paths.isPackaged,
     servedOrcaProfileId: native.servedOrcaProfileId(),
+    serveMode: native.isServeMode(),
     getDesktopWindowStatus: native.getDesktopWindowStatus,
     sendTerminalSideEffects: native.sendTerminalSideEffects,
     attachBrowserHost: native.attachBrowserHost,

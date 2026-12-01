@@ -1,5 +1,8 @@
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
-import { installCoordinatorTermFromEnv } from './coordinator-term-config'
+import {
+  installCoordinatorTermFromEnv,
+  ORCA_COORDINATOR_EPOCH_ENV
+} from './coordinator-term-config'
 import { announceCoordinatorTerm } from './coordinator-term-announce'
 
 /**
@@ -17,6 +20,22 @@ export function withCoordinatorTerm(
         console.error('[orchestration] Could not announce the coordinator term', error)
       })
     })
+  }
+  return transport
+}
+
+/** The Electron runtime also backs the interactive desktop app, which never coordinates as a replica. */
+export function coordinatorTermForServeMode(
+  serveMode: boolean,
+  transport: OrchestrationEnvironmentTransport
+): OrchestrationEnvironmentTransport {
+  if (serveMode) {
+    return withCoordinatorTerm(transport)
+  }
+  if (process.env[ORCA_COORDINATOR_EPOCH_ENV]?.trim()) {
+    console.warn(
+      `[orchestration] Ignoring ${ORCA_COORDINATOR_EPOCH_ENV}: only orca serve coordinates as an elected replica, not the desktop app.`
+    )
   }
   return transport
 }
