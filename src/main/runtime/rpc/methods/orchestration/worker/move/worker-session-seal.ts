@@ -14,6 +14,7 @@ import {
 } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-move-params'
 import { isHelperStopDone } from '../../../../../../../shared/orchestration/workers/orchestration-worker-stop-receipt'
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
+import { readRestartHold } from '../../../../../orchestration/db/federation/restart-hold-store'
 import { stopWorkerAndHelpers } from '../worker-stop'
 
 export type SessionSealReceipt = {
@@ -140,7 +141,9 @@ export async function supersedeMovedWorker(
     recordSessionArchiveDispatch(db, dispatchId, dispatch.task_id, 0)
   }
   const superseded = fenceSessionArchiveDispatch(db, dispatchId, 'superseded', generation)
-  if (superseded) {
+  // A worker held after a restart never started here: nothing runs to stop, and the hold's own
+  // 'superseded' answer fails it. A stop now could only end unproven.
+  if (superseded && !readRestartHold(db, dispatchId)) {
     await stopWorkerAndHelpers(runtime, dispatchId, undefined)
   }
   return { dispatchId, superseded }
