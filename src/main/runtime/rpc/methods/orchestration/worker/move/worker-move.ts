@@ -36,6 +36,7 @@ import { ARCHIVE_HERE, relayTurnForMove, type RelayedTurn } from './session-arch
 import { noticeWorkerMoved } from './worker-move-notice'
 import { reattachAfterMove } from './worker-move-attachments'
 import { requireLostSource } from './worker-move-lost-source'
+import { requireTargetProject } from './worker-move-target-check'
 import { noteWorkerPlacedByMove, noteWorkerSuperseded } from './worker-superseded-hooks'
 
 const SEAL_TIMEOUT_MS = 180_000
@@ -101,6 +102,10 @@ export async function moveWorker(
       `Dispatch ${params.dispatch} already runs on ${params.to}. No effects were applied.`,
       { effectsApplied: false }
     )
+  }
+  // A lost worker was never sealed here; its archive is checked when it restores.
+  if (kind === 'moving') {
+    await requireTargetProject(runtime, params, source, target)
   }
   const move = takeMove(runtime, source, params.dispatch, kind, targetKey)
   movesInFlight.add(source.taskId)
