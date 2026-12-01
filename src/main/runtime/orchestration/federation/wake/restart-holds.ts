@@ -5,7 +5,7 @@ import {
   openRestartHold,
   readRestartHold,
   recordRestartVerdict,
-  takeRestartAnswers,
+  listAnsweredRestartHolds,
   type RestartHoldVerdict
 } from '../../db/federation/restart-hold-store'
 
@@ -15,13 +15,13 @@ export type RestartHoldAnswer = { dispatchId: string; holdId: string; verdict: R
 
 const listeners = new WeakMap<HoldRuntime, Set<(answer: RestartHoldAnswer) => void>>()
 
-/** Hands every answer not yet taken to the resumer; kept on disk until someone listens. */
+/** Offers every unsettled answer to the listeners; each takes the one for its own hold. */
 function deliver(runtime: HoldRuntime): void {
   const subscribed = listeners.get(runtime)
   if (!subscribed || subscribed.size === 0) {
     return
   }
-  for (const hold of takeRestartAnswers(runtime.getOrchestrationDb())) {
+  for (const hold of listAnsweredRestartHolds(runtime.getOrchestrationDb())) {
     if (!hold.verdict) {
       continue
     }
@@ -49,7 +49,8 @@ export function holdRestartedWorker(
   }
 }
 
-/** Each answer once; answers given before this subscribed (or before a restart) are replayed now. */
+/** Answers for unsettled holds, also ones given before this subscribed or before a restart, are
+ *  offered now and on each new answer: a listener keeps to its holdId and settles it when done. */
 export function onRestartHoldAnswer(
   runtime: HoldRuntime,
   listener: (answer: RestartHoldAnswer) => void
