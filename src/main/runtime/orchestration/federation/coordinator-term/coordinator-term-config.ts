@@ -1,6 +1,9 @@
-import { readFileSync } from 'node:fs'
+import { watch } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
+import { basename, dirname } from 'node:path'
 import { z } from 'zod'
+import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
+import { RemoteRuntimeClientError } from '../../../../../shared/remote-runtime/remote-runtime-client-error'
 import {
   COORDINATOR_SELF_FENCE_EXIT_CODE,
   configureCoordinatorTerm,
@@ -15,10 +18,12 @@ export const ORCA_COORDINATOR_LEASE_FILE_ENV = 'ORCA_COORDINATOR_LEASE_FILE'
 /** Optional: where to report which hosts learned this term at startup. */
 export const ORCA_COORDINATOR_ANNOUNCE_FILE_ENV = 'ORCA_COORDINATOR_ANNOUNCE_FILE'
 
-const LeaseFile = z.object({
-  epoch: z.number().int().positive(),
-  renewDeadlineUnixMs: z.number().int().positive()
-})
+const LeaseFile = lazyZodSchema(() =>
+  z.object({
+    epoch: z.number().int().positive(),
+    renewDeadlineUnixMs: z.number().int().positive()
+  })
+)
 
 export type CoordinatorTermSettings = {
   epoch: number
@@ -27,9 +32,6 @@ export type CoordinatorTermSettings = {
 }
 
 type Exit = (code: number) => never
-
-// A stalled refresh lets the cached deadline pass, which fences: the safe direction.
-const LEASE_REFRESH_MS = 500
 
 /** Reads the term settings; a malformed value refuses startup rather than coordinating without a fence. */
 export function readCoordinatorTermSettings(
@@ -116,11 +118,60 @@ export function selfFenceCoordinator(reason: string): never {
   return selfFenceExit(COORDINATOR_SELF_FENCE_EXIT_CODE)
 }
 
-function readTextSync(path: string): string | undefined {
-  try {
-    return readFileSync(path, 'utf8')
-  } catch {
-    return undefined
+const LEASE_PENDING = 'the lease file has not been read yet'
+// setTimeout fires at once beyond this; a deadline that far out is re-armed by the next write anyway.
+const MAX_TIMER_MS = 2_147_483_647
+
+/**
+ * Keeps the lease reading current without polling: the election rewrites the file at least every 500 ms, a watch
+ * re-reads it on change, and a timer set to the current deadline fences this process the moment it passes. If
+ * the watch stalls, the deadline still passes and fences, which is the safe direction.
+ */
+function watchLeaseFile(leaseFile: string, epoch: number, now: () => number) {
+  let reading: LeaseReading | undefined
+  let deadlineTimer: NodeJS.Timeout | undefined
+  const apply = (next: LeaseReading) => {
+    // A missing or half-written file keeps the last good reading; its deadline still expires on its own.
+    reading = 'unreadable' in next && reading && 'deadlineUnixMs' in reading ? reading : next
+    clearTimeout(deadlineTimer)
+    const refusal = leaseRefusal(reading, now())
+    if (refusal && !('unreadable' in reading)) {
+      selfFenceCoordinator(refusal)
+    }
+    if ('deadlineUnixMs' in reading) {
+      const lastGood = reading
+      deadlineTimer = setTimeout(
+        () => {
+          if (reading === lastGood) {
+            selfFenceCoordinator('the lease renew deadline passed')
+          }
+        },
+        Math.min(lastGood.deadlineUnixMs - now(), MAX_TIMER_MS)
+      )
+      deadlineTimer.unref()
+    }
+  }
+  const reread = () => {
+    readFile(leaseFile, 'utf8').then(
+      (text) => apply(readLeaseText(text, epoch)),
+      () => apply(readLeaseText(undefined, epoch))
+    )
+  }
+  const name = basename(leaseFile)
+  watch(dirname(leaseFile), { persistent: false }, (_event, changed) => {
+    if (changed === name) {
+      reread()
+    }
+  }).on('error', (error) => {
+    console.error(
+      '[orchestration] Lease file watch failed; the deadline will fence this replica',
+      error
+    )
+  })
+  reread()
+  return {
+    refusal: (): string | undefined =>
+      reading === undefined ? LEASE_PENDING : leaseRefusal(reading, now())
   }
 }
 
@@ -141,31 +192,19 @@ export function installCoordinatorTermFromEnv(
   }
   const now = options.now ?? Date.now
   const { epoch, leaseFile } = settings
-  // Once at startup; afterwards the file is re-read off the request path and sends compare against the cache.
-  let reading = leaseFile ? readLeaseText(readTextSync(leaseFile), epoch) : undefined
-  if (leaseFile) {
-    const refresh = (next: LeaseReading) => {
-      reading = 'unreadable' in next && reading && 'deadlineUnixMs' in reading ? reading : next
-    }
-    const timer = setInterval(() => {
-      // Also when idle: a replica that lost its term exits now, not at its next host call.
-      const refusal = reading && leaseRefusal(reading, now())
-      if (refusal) {
-        selfFenceCoordinator(refusal)
-      }
-      readFile(leaseFile, 'utf8').then(
-        (text) => refresh(readLeaseText(text, epoch)),
-        () => refresh(readLeaseText(undefined, epoch))
-      )
-    }, LEASE_REFRESH_MS)
-    timer.unref()
-  }
+  const lease = leaseFile ? watchLeaseFile(leaseFile, epoch, now) : undefined
   leaseRecheckFile = leaseFile ? `${leaseFile}.recheck` : undefined
-  leaseHeldNow = () => reading !== undefined && leaseRefusal(reading, now()) === undefined
+  leaseHeldNow = () => lease?.refusal() === undefined
   configureCoordinatorTerm({
     epoch,
     assertLeader: () => {
-      const refusal = reading && leaseRefusal(reading, now())
+      const refusal = lease?.refusal()
+      if (refusal === LEASE_PENDING) {
+        throw new RemoteRuntimeClientError(
+          'coordinator_term_pending',
+          'This coordinator has not read its lease yet; retry in a moment.'
+        )
+      }
       if (refusal) {
         selfFenceCoordinator(refusal)
       }

@@ -1,7 +1,4 @@
-import {
-  writeFileDurableSync,
-  durableWriteTempPath
-} from '../../../../filesystem/durable-file-write'
+import { writeFileDurable, durableWriteTempPath } from '../../../../filesystem/durable-file-write'
 import { ORCHESTRATION_COORDINATOR_EPOCH_RUNTIME_CAPABILITY } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import {
   COORDINATOR_EPOCH_STALE_ERROR_CODE,
@@ -99,7 +96,7 @@ export async function announceCoordinatorTerm(
     )
   }
   if (announceFile) {
-    writeFileDurableSync(
+    await writeFileDurable(
       durableWriteTempPath(announceFile),
       announceFile,
       `${JSON.stringify(announcement)}\n`
