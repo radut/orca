@@ -51,7 +51,7 @@ export async function relayLatestTurn(
   ref: ArchiveTurnRef,
   from: ArchiveHost,
   to: ArchiveHost
-): Promise<{ copied: boolean; turn: number; heldTurn: number | null }> {
+): Promise<RelayedTurn & { copied: boolean; heldTurn: number | null }> {
   const source = await describe(runtime, from, ref)
   const manifest = source.manifest
   if (!manifest) {
@@ -63,7 +63,7 @@ export async function relayLatestTurn(
   }
   const target = await describe(runtime, to, ref)
   if (target.rootId === source.rootId || target.manifest?.turn === manifest.turn) {
-    return { copied: false, turn: manifest.turn, heldTurn: target.manifest?.turn ?? null }
+    return { ...relayedOf(manifest), copied: false, heldTurn: target.manifest?.turn ?? null }
   }
   const begin = { ...ref, manifest }
   const { importId } = await call<{ importId: string }>(runtime, to, 'ImportBegin', begin, () =>
@@ -77,7 +77,7 @@ export async function relayLatestTurn(
     await call(runtime, to, 'ImportCommit', commit, () =>
       commitTurnImport(userData(), { ...commit, owner: LOCAL_OWNER })
     )
-    return { copied: true, turn: manifest.turn, heldTurn: target.manifest?.turn ?? null }
+    return { ...relayedOf(manifest), copied: true, heldTurn: target.manifest?.turn ?? null }
   } catch (error) {
     const abort = { ...ref, importId }
     await call(runtime, to, 'ImportAbort', abort, () =>
@@ -126,8 +126,15 @@ async function copyFile(
   }
 }
 
+/** The turn a move continues from, and the project its worker was started in. */
+export type RelayedTurn = { turn: number; repoSelector: string | null }
+
+function relayedOf(manifest: { turn: number; repoSelector?: string | null }): RelayedTurn {
+  return { turn: manifest.turn, repoSelector: manifest.repoSelector ?? null }
+}
+
 /**
- * Copies the newest turn to the target and returns its number. A lost source (null) is read from
+ * Copies the newest turn to the target and returns it. A lost source (null) is read from
  * whichever host holds it; null when no turn of it was archived.
  */
 export async function relayTurnForMove(
@@ -135,9 +142,9 @@ export async function relayTurnForMove(
   ref: ArchiveTurnRef,
   source: ArchiveHost | null,
   to: ArchiveHost
-): Promise<number | null> {
+): Promise<RelayedTurn | null> {
   if (source) {
-    return (await relayLatestTurn(runtime, ref, source, to)).turn
+    return relayLatestTurn(runtime, ref, source, to)
   }
   const from = await archiveHolder(runtime, ref, [to, ARCHIVE_HERE]).catch((error: unknown) => {
     // Starting over is safe only for a worker that never ended a turn: nothing of it is lost.
@@ -150,7 +157,7 @@ export async function relayTurnForMove(
     }
     throw error
   })
-  return from ? (await relayLatestTurn(runtime, ref, from, to)).turn : null
+  return from ? relayLatestTurn(runtime, ref, from, to) : null
 }
 
 /** Any mail of the worker reached its Run: it ended a turn, so its work may be on the lost host. */
