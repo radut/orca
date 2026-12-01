@@ -8741,20 +8741,6 @@
         "confirm": "Excluir pool",
         "title": "Excluir o pool {{name}}?",
         "description": "Os links de entrada deixam de funcionar e os membros são esvaziados e saem. Exclua também a implantação no cluster."
-      },
-      "ttlMinutes": "{{n}} minutos",
-      "ttlHour": "1 hora",
-      "ttlHours": "{{n}} horas",
-      "revoked": "revogado",
-      "noExpiry": "sem expiração",
-      "expired": "expirado",
-      "expires": "expira {{at}}",
-      "joined": "{{n}} entraram",
-      "usedOf": "{{n}} de {{max}} usados",
-      "error": {
-        "poolFull": "O pool não tem vaga livre.",
-        "poolUnknown": "Esse pool não existe mais.",
-        "publicAddress": "O coordenador só tem um endereço público. Workers entram por uma rede privada."
       }
     }
   }

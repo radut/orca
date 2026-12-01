@@ -85,17 +85,17 @@ export function workerJoinFailureText(
   code: string | null,
   message: string
 ): string {
-  switch (code) {
-    case WORKER_JOIN_ERROR_CODES.poolFull:
-      return t('fleet.join.error.poolFull', 'The pool has no free seat.')
-    case WORKER_JOIN_ERROR_CODES.poolUnknown:
-      return t('fleet.join.error.poolUnknown', 'That pool no longer exists.')
-    case WORKER_JOIN_ERROR_CODES.publicAddress:
-      return t(
-        'fleet.join.error.publicAddress',
-        'The coordinator has only a public address. Workers join over a private network.'
-      )
-    default:
-      return message
+  if (code === WORKER_JOIN_ERROR_CODES.poolFull) {
+    return t('fleet.join.error.poolFull', 'The pool has no free seat.')
   }
+  if (code === WORKER_JOIN_ERROR_CODES.poolUnknown) {
+    return t('fleet.join.error.poolUnknown', 'That pool no longer exists.')
+  }
+  if (code === WORKER_JOIN_ERROR_CODES.publicAddress) {
+    return t(
+      'fleet.join.error.publicAddress',
+      'The coordinator has only a public address. Workers join over a private network.'
+    )
+  }
+  return message
 }

@@ -8985,20 +8985,6 @@
         "confirm": "Havuzu sil",
         "title": "{{name}} havuzu silinsin mi?",
         "description": "Katılım bağlantıları çalışmaz olur, üyeleri boşaltılır ve ayrılır. Kümedeki dağıtımı da silin."
-      },
-      "ttlMinutes": "{{n}} dakika",
-      "ttlHour": "1 saat",
-      "ttlHours": "{{n}} saat",
-      "revoked": "iptal edildi",
-      "noExpiry": "süresiz",
-      "expired": "süresi doldu",
-      "expires": "{{at}} tarihinde dolar",
-      "joined": "{{n}} katıldı",
-      "usedOf": "{{max}} içinden {{n}} kullanıldı",
-      "error": {
-        "poolFull": "Havuzda boş koltuk yok.",
-        "poolUnknown": "O havuz artık yok.",
-        "publicAddress": "Koordinatörün yalnızca genel adresi var. Worker'lar özel bir ağ üzerinden katılır."
       }
     }
   }

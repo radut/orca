@@ -8562,20 +8562,6 @@
         "confirm": "Pool löschen",
         "title": "Pool {{name}} löschen?",
         "description": "Seine Beitrittslinks funktionieren nicht mehr, seine Mitglieder werden geleert und verlassen ihn. Lösche auch das Deployment im Cluster."
-      },
-      "ttlMinutes": "{{n}} Minuten",
-      "ttlHour": "1 Stunde",
-      "ttlHours": "{{n}} Stunden",
-      "revoked": "widerrufen",
-      "noExpiry": "kein Ablauf",
-      "expired": "abgelaufen",
-      "expires": "läuft ab {{at}}",
-      "joined": "{{n}} beigetreten",
-      "usedOf": "{{n}} von {{max}} genutzt",
-      "error": {
-        "poolFull": "Der Pool hat keinen freien Platz.",
-        "poolUnknown": "Diesen Pool gibt es nicht mehr.",
-        "publicAddress": "Der Koordinator hat nur eine öffentliche Adresse. Worker treten über ein privates Netz bei."
       }
     }
   }

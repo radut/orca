@@ -39,7 +39,8 @@ export function JoinedWorkersSection({
 }): React.JSX.Element {
   const t = useTranslate()
   const workers = (join.workers.items ?? []).filter((w) => w.state === 'joined')
-  const machines = groupByMachine(workers)
+  // Joined workers only (bounded by the coordinator's seats), one group per machine.
+  const workerGroups = groupByMachine(workers)
   return (
     <section className="rounded-lg border border-border p-3" data-fleet-joined-workers>
       <ContextMenu>
@@ -77,7 +78,7 @@ export function JoinedWorkersSection({
         </p>
       ) : (
         <ul className="mt-2 space-y-2">
-          {machines.map((servers) => (
+          {workerGroups.map((servers) => (
             <li key={servers[0].machineKey} className="space-y-1">
               {servers.length > 1 ? (
                 <p className="text-xs text-muted-foreground">

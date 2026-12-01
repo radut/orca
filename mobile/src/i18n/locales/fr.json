@@ -8743,20 +8743,6 @@
         "confirm": "Supprimer le pool",
         "title": "Supprimer le pool {{name}} ?",
         "description": "Ses liens d’adhésion cessent de fonctionner et ses membres sont vidés puis partent. Supprimez aussi le déploiement dans le cluster."
-      },
-      "ttlMinutes": "{{n}} minutes",
-      "ttlHour": "1 heure",
-      "ttlHours": "{{n}} heures",
-      "revoked": "révoqué",
-      "noExpiry": "sans expiration",
-      "expired": "expiré",
-      "expires": "expire {{at}}",
-      "joined": "{{n}} rattachés",
-      "usedOf": "{{n}} sur {{max}} utilisés",
-      "error": {
-        "poolFull": "Le pool n’a plus de place libre.",
-        "poolUnknown": "Ce pool n’existe plus.",
-        "publicAddress": "Le coordinateur n’a qu’une adresse publique. Les workers rejoignent par un réseau privé."
       }
     }
   }

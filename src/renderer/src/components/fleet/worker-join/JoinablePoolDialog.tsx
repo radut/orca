@@ -156,12 +156,5 @@ export function JoinablePoolDialog({
 
 /** The schema's field a form field feeds, for marking it invalid. */
 function fieldOfSchema(key: TextField): string {
-  switch (key) {
-    case 'cpu':
-    case 'memoryGib':
-    case 'ephemeralGib':
-      return 'size'
-    default:
-      return key
-  }
+  return key === 'cpu' || key === 'memoryGib' || key === 'ephemeralGib' ? 'size' : key
 }

@@ -8743,20 +8743,6 @@
         "confirm": "Eliminar pool",
         "title": "¿Eliminar el pool {{name}}?",
         "description": "Sus enlaces de unión dejan de funcionar y sus miembros se vacían y salen. Elimina también el despliegue en el clúster."
-      },
-      "ttlMinutes": "{{n}} minutos",
-      "ttlHour": "1 hora",
-      "ttlHours": "{{n}} horas",
-      "revoked": "revocado",
-      "noExpiry": "sin caducidad",
-      "expired": "caducado",
-      "expires": "caduca {{at}}",
-      "joined": "{{n}} unidos",
-      "usedOf": "{{n}} de {{max}} usados",
-      "error": {
-        "poolFull": "El pool no tiene plazas libres.",
-        "poolUnknown": "Ese pool ya no existe.",
-        "publicAddress": "El coordinador solo tiene una dirección pública. Los workers se unen por una red privada."
       }
     }
   }
