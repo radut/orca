@@ -6,6 +6,10 @@ import {
   DEFAULT_TERMINAL_THEME_LIGHT,
   TERMINAL_THEME_NAME_MAX_LENGTH
 } from '../terminal-themes/terminal-theme-defaults'
+import {
+  BotRunChatCloseAfterSchema,
+  DEFAULT_BOT_RUN_CHAT_CLOSE_AFTER
+} from '../bots/bot-run-chat-close'
 
 /** Settings a host reads for its own work, so Settings edits them on the host its picker names. */
 const HostOwnedSettingsSchema = z.object({
@@ -20,6 +24,7 @@ const HostOwnedSettingsSchema = z.object({
   deleteAgentTranscriptsWithWorkspace: z.boolean(),
   nativeChatAutoContinueAfterUsageLimit: z.boolean(),
   nativeChatIdleStopMinutes: z.number().min(0),
+  botRunChatsCloseAfter: BotRunChatCloseAfterSchema,
   nativeChatInheritShellEnvironment: z.boolean(),
   // Names are filtered when a chat starts (normalizeNativeChatShellEnvironmentVariables).
   nativeChatShellEnvironmentVariables: z.array(z.string()),
@@ -50,6 +55,7 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   deleteAgentTranscriptsWithWorkspace: false,
   nativeChatAutoContinueAfterUsageLimit: false,
   nativeChatIdleStopMinutes: DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES,
+  botRunChatsCloseAfter: DEFAULT_BOT_RUN_CHAT_CLOSE_AFTER,
   nativeChatInheritShellEnvironment: true,
   nativeChatShellEnvironmentVariables: [],
   agentDefaultSurface: 'terminal',
