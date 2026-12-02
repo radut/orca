@@ -1,5 +1,9 @@
 import { orderMainWorktreeFirst } from '../../../../src/shared/sidebar-list/sections/section-order'
 import { withFolderWorkspacesLast } from './folder-workspace-lane-order'
+import {
+  filterByNameSearch,
+  prepareNameSearchQuery
+} from '../../../../src/shared/palette-match/name-search-match'
 import { prGroupOfPsLinkedPR } from '../../../../src/shared/sidebar-list/feed-facts/workspace-review-facts'
 import {
   buildWorktreeOccurrencePlan,
@@ -184,16 +188,16 @@ export function buildMobileWorkspacePlan(
           isHiddenRow
         )
         const representedRepoIds = new Set(worktrees.map((w) => w.repoId))
-        const query = search.trim().toLowerCase()
-        const placeholderRepoIds = projectCatalog.repos
-          .filter(
-            (repo) =>
-              !representedRepoIds.has(repo.id) &&
-              !isRepoHidden(repo) &&
-              (listedFilterIds.length === 0 || listedFilterIds.includes(repo.id)) &&
-              (!query || repo.displayName.toLowerCase().includes(query))
-          )
-          .map((repo) => repo.id)
+        const query = prepareNameSearchQuery(search)
+        const placeholderRepos = projectCatalog.repos.filter(
+          (repo) =>
+            !representedRepoIds.has(repo.id) &&
+            !isRepoHidden(repo) &&
+            (listedFilterIds.length === 0 || listedFilterIds.includes(repo.id))
+        )
+        const placeholderRepoIds = filterByNameSearch(placeholderRepos, query, (repo) => [
+          repo.displayName
+        ]).map((repo) => repo.id)
         const projectSections = buildProjectSections({
           items: folderLane.projectRows,
           repoIdOf: (w) => w.repoId,
@@ -218,7 +222,7 @@ export function buildMobileWorkspacePlan(
           entries: projectSections,
           catalog: projectCatalog,
           folderRowsByGroupId: folderLane.folderRowsByGroupId,
-          narrowed: query.length > 0 || listedFilterIds.length > 0,
+          narrowed: query !== null || listedFilterIds.length > 0,
           projectSection,
           groupSection: (key, title, rows) =>
             makeSection(key, title, withFolderWorkspacesLast(rows))
