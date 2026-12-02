@@ -1,3 +1,4 @@
+import { captureOffscreenPage } from '../../backends/offscreen-page-viewport-capture-gate'
 import { Buffer } from 'node:buffer'
 import type { Debugger, WebContents } from 'electron'
 import { readBrowserScreencastImageSize } from './browser-screencast-image-size'
@@ -25,6 +26,8 @@ type BrowserScreencastSnapshotCaptureDeps = {
   isStopping: () => boolean
   // Stop must not wait out a capturePage a non-drawing guest leaves pending; its result is stale anyway.
   stopSignal: AbortSignal
+  /** Aborts hung capturePage calls when a viewer resize supersedes them so metrics apply promptly. */
+  getResizeAbortSignal?: () => AbortSignal
   getSeq: () => number
   queueFrame: (frame: PendingScreencastFrame) => void
   applyDeviceMetricsOverride: () => Promise<void>
@@ -33,7 +36,11 @@ type BrowserScreencastSnapshotCaptureDeps = {
 }
 
 export type BrowserScreencastSnapshotCapture = {
-  emitSnapshotFrame: (initialOnly: boolean, generation?: number) => Promise<void>
+  emitSnapshotFrame: (
+    initialOnly: boolean,
+    generation?: number,
+    cleanMark?: number
+  ) => Promise<void>
   /** A capture that a newer live frame makes stale, so it never replaces one. */
   emitStillFrame: () => Promise<void>
   scheduleNavigationFrameCapture: (reason?: 'navigation' | 'viewport-recovery') => void
@@ -49,6 +56,7 @@ export function createBrowserScreencastSnapshotCapture(
   const { holdPaint } = options
 
   let snapshotGeneration = 0
+  let deferredCleanMark: number | undefined
   let navigationCaptureTimer: ReturnType<typeof setTimeout> | null = null
   let navigationCaptureGeneration: number | null = null
 
@@ -83,17 +91,43 @@ export function createBrowserScreencastSnapshotCapture(
     }, 250)
   }
 
-  const isSnapshotStale = (initialOnly: boolean, generation?: number): boolean =>
+  const isSnapshotStale = (
+    initialOnly: boolean,
+    generation?: number,
+    resizeSignal?: AbortSignal
+  ): boolean =>
     isClosed() ||
     isStopping() ||
+    resizeSignal?.aborted === true ||
     (initialOnly && getSeq() > 0) ||
     (generation !== undefined && generation !== snapshotGeneration)
 
-  const emitSnapshotFrame = (initialOnly: boolean, generation?: number): Promise<void> =>
-    deps.runExclusive(() => captureSnapshotFrame(initialOnly, generation))
+  const emitSnapshotFrame = (
+    initialOnly: boolean,
+    generation?: number,
+    cleanMark?: number
+  ): Promise<void> => {
+    // Capture the resize epoch at enqueue time so a resize arriving while queued supersedes this capture too.
+    const resizeSignal = deps.getResizeAbortSignal?.()
+    return deps.runExclusive(() =>
+      captureSnapshotFrame(initialOnly, generation, cleanMark, resizeSignal)
+    )
+  }
 
-  const captureSnapshotFrame = async (initialOnly: boolean, generation?: number): Promise<void> => {
-    if (isSnapshotStale(initialOnly, generation)) {
+  const captureSnapshotFrame = async (
+    initialOnly: boolean,
+    generation?: number,
+    cleanMark?: number,
+    resizeSignal?: AbortSignal
+  ): Promise<void> => {
+    const deferCleanMarkIfResized = (): void => {
+      if (cleanMark !== undefined && resizeSignal?.aborted && !isClosed() && !isStopping()) {
+        deferredCleanMark =
+          deferredCleanMark === undefined ? cleanMark : Math.max(deferredCleanMark, cleanMark)
+      }
+    }
+    if (isSnapshotStale(initialOnly, generation, resizeSignal)) {
+      deferCleanMarkIfResized()
       return
     }
     try {
@@ -101,28 +135,35 @@ export function createBrowserScreencastSnapshotCapture(
       const viewportHeight = positiveInteger(options.viewportHeight)
       let image: Uint8Array | null = null
       await applyDeviceMetricsOverride()
-      if (isSnapshotStale(initialOnly, generation)) {
+      if (isSnapshotStale(initialOnly, generation, resizeSignal)) {
+        deferCleanMarkIfResized()
         return
       }
       if (viewportWidth && viewportHeight && typeof webContents.capturePage === 'function') {
         try {
+          const captureSignal = resizeSignal
+            ? AbortSignal.any([stopSignal, resizeSignal])
+            : stopSignal
           // Prefer capturePage to avoid CDP tiling; stopped compositing can leave it pending.
           const nativeImage = await withTimeout(
             waitForPromiseWithSignal(
               holdPaintUntilSettled(holdPaint, () =>
-                webContents.capturePage({
-                  x: 0,
-                  y: 0,
-                  width: viewportWidth,
-                  height: viewportHeight
-                })
+                captureOffscreenPage(webContents, () =>
+                  webContents.capturePage({
+                    x: 0,
+                    y: 0,
+                    width: viewportWidth,
+                    height: viewportHeight
+                  })
+                )
               ),
-              stopSignal
+              captureSignal
             ),
             SNAPSHOT_CAPTURE_TIMEOUT_MS,
             null
           )
-          if (isSnapshotStale(initialOnly, generation)) {
+          if (isSnapshotStale(initialOnly, generation, resizeSignal)) {
+            deferCleanMarkIfResized()
             return
           }
           if (nativeImage) {
@@ -130,11 +171,18 @@ export function createBrowserScreencastSnapshotCapture(
             const buffer =
               options.format === 'png' ? capture.toPNG() : capture.toJPEG(options.quality)
             if (buffer.byteLength > 0) {
-              image = new Uint8Array(buffer)
+              // Avoid copying dedicated large PNG/JPEG allocations while still detaching slices of Node's shared pool.
+              image =
+                buffer.buffer.byteLength === buffer.byteLength ? buffer : new Uint8Array(buffer)
             }
           }
         } catch {
           image = null
+        }
+        // Recheck after catch so a stop or superseding resize does not fall through into Page.captureScreenshot.
+        if (isSnapshotStale(initialOnly, generation, resizeSignal)) {
+          deferCleanMarkIfResized()
+          return
         }
       }
       if (!image) {
@@ -158,10 +206,13 @@ export function createBrowserScreencastSnapshotCapture(
         // Not raced with stop: a clipped capture Chromium finishes late re-applies the phone metrics after the clear.
         const result = await runDebuggerCommandWithTimeout('Page.captureScreenshot', () =>
           holdPaintUntilCdpCaptureSettles(webContents, holdPaint, () =>
-            dbg.sendCommand('Page.captureScreenshot', screenshotParams)
+            captureOffscreenPage(webContents, () =>
+              dbg.sendCommand('Page.captureScreenshot', screenshotParams)
+            )
           )
         )
-        if (isSnapshotStale(initialOnly, generation)) {
+        if (isSnapshotStale(initialOnly, generation, resizeSignal)) {
+          deferCleanMarkIfResized()
           return
         }
         const payload =
@@ -170,11 +221,19 @@ export function createBrowserScreencastSnapshotCapture(
         if (!data) {
           return
         }
-        image = new Uint8Array(Buffer.from(data, 'base64'))
+        const decoded = Buffer.from(data, 'base64')
+        image = decoded.buffer.byteLength === decoded.byteLength ? decoded : new Uint8Array(decoded)
       }
-      if (isSnapshotStale(initialOnly, generation)) {
+      if (isSnapshotStale(initialOnly, generation, resizeSignal)) {
+        deferCleanMarkIfResized()
         return
       }
+      const effectiveCleanMark =
+        cleanMark === undefined
+          ? deferredCleanMark
+          : deferredCleanMark === undefined
+            ? cleanMark
+            : Math.max(cleanMark, deferredCleanMark)
       const imageSize = readBrowserScreencastImageSize(image, options.format)
       const baseMetadata =
         viewportWidth && viewportHeight
@@ -186,10 +245,18 @@ export function createBrowserScreencastSnapshotCapture(
         // Include dimensions so mobile clients do not stretch static-page fallback frames.
         metadata: {
           ...baseMetadata,
-          ...(imageSize ? { imageWidth: imageSize.width, imageHeight: imageSize.height } : {})
+          ...(imageSize ? { imageWidth: imageSize.width, imageHeight: imageSize.height } : {}),
+          ...(effectiveCleanMark === undefined ? {} : { cleanMark: effectiveCleanMark })
         },
         image
       })
+      if (
+        deferredCleanMark !== undefined &&
+        effectiveCleanMark !== undefined &&
+        effectiveCleanMark >= deferredCleanMark
+      ) {
+        deferredCleanMark = undefined
+      }
     } catch {
       // Live frames can still arrive after a fallback capture fails.
     }

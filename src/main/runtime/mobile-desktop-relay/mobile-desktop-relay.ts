@@ -1,11 +1,11 @@
 import { openRelayedPhoneSocket } from './relayed-phone-socket'
 import { PHONE_RELAY_CONNECT_BUDGET_MS } from '../../../shared/remote-runtime/recipe-vm-wake'
+import { verifyRelayedAntigravityGeneration } from './relay-antigravity-generation'
 import { verifyRelayedGitHubAuthority } from './relay-github-authority'
 import { createRelayedBrowserTab } from './relayed-browser-tab-create'
 import { GITHUB_EXACT_OPERATION_UNSUPPORTED } from '../../../shared/github/work-items/work-item-target'
 import { randomUUID } from 'node:crypto'
 import type { RpcRequest } from '../rpc/core'
-import type { DelegatedMobileDeviceSyncParams } from '../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
 import type { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
 import {
   failure,
@@ -16,12 +16,14 @@ import {
   type OpenedRelayLink,
   type RelayedPhone
 } from './mobile-desktop-relay-link'
-import { DelegatedPhoneGrantCache } from './delegated-phone-grant-cache'
+import { DelegatedPhoneGrantCache, type ListRelayedPhones } from './delegated-phone-grant-cache'
+import type { RelayedPhoneServers } from './relayed-phone-servers'
 import { localHostedBrowserPageRequest } from './hosted-browser-page-route'
 import type { MobileDesktopRelayHost, MobileDesktopRelayHosts } from './mobile-desktop-relay-hosts'
 import { RELAYED_STREAM_CARRIERS } from './relayed-stream-carriers'
 import {
   declareRelayedPhoneCapabilities,
+  relayedSourceControlGenerationOperation,
   rewriteRelayedPhoneRequest,
   withRelayedDesktopDefaults,
   type RelayedDesktopDefaults
@@ -40,12 +42,17 @@ export class MobileDesktopRelay {
   constructor(
     private readonly options: RelayedDesktopDefaults & {
       hosts: MobileDesktopRelayHosts
-      listPhones: () => DelegatedMobileDeviceSyncParams['phones']
+      listPhones: ListRelayedPhones
+      relayedPhoneServers: RelayedPhoneServers
       allocateStreamId: () => number
       prepareBrowserHost?: (host: MobileDesktopRelayHost) => Promise<string | null>
     }
   ) {
-    this.grants = new DelegatedPhoneGrantCache(options.hosts, options.listPhones)
+    this.grants = new DelegatedPhoneGrantCache(
+      options.hosts,
+      options.listPhones,
+      options.relayedPhoneServers
+    )
     this.stopRetirementWatch = options.hosts.onEnvironmentRetired((environmentId) =>
       this.retireEnvironment(environmentId)
     )
@@ -56,7 +63,7 @@ export class MobileDesktopRelay {
     for (const link of this.links.values()) {
       this.endLink(link, unavailable('The paired desktop stopped relaying.'))
     }
-    this.grants.clear()
+    this.grants.dispose()
   }
 
   localRequestFor(request: RpcRequest, environmentId: string): RpcRequest | null {
@@ -107,6 +114,7 @@ export class MobileDesktopRelay {
           rewriteRelayedPhoneRequest(frame, phone.deviceToken, hostToken),
           request.method,
           environmentId,
+          phone.deviceId,
           this.options
         )
         try {
@@ -127,14 +135,17 @@ export class MobileDesktopRelay {
           ) {
             return
           }
-          const verification = verifyRelayedGitHubAuthority({
+          const verifyArgs = {
             method: request.method,
             frame: outgoing,
             socket,
             replies: link.replies,
             isCurrent: () => this.isCurrent(link),
             timeoutMs: RELAY_CONNECT_TIMEOUT_MS
-          })
+          }
+          const verification =
+            verifyRelayedGitHubAuthority(verifyArgs) ??
+            verifyRelayedAntigravityGeneration(verifyArgs)
           if (verification) {
             await verification
           }
@@ -148,6 +159,7 @@ export class MobileDesktopRelay {
                 request.id,
                 request.method === 'browser.tabCreate' ||
                   request.method === 'status.get' ||
+                  relayedSourceControlGenerationOperation(request.method) !== undefined ||
                   (error instanceof Error && error.message === GITHUB_EXACT_OPERATION_UNSUPPORTED)
                   ? 'remote_runtime_unavailable'
                   : 'runtime_source_mismatch',
@@ -215,19 +227,7 @@ export class MobileDesktopRelay {
   }
 
   phonesChanged(): void {
-    for (const environmentId of this.grants.environmentIds()) {
-      this.grants.delete(environmentId)
-      void this.resync(environmentId)
-    }
-  }
-
-  private async resync(environmentId: string): Promise<void> {
-    try {
-      const host = await this.options.hosts.resolve(environmentId)
-      if (host) {
-        await this.grants.get(host, null)
-      }
-    } catch {}
+    this.grants.phonesChanged()
   }
 
   // The request that opens a link decides whether it may wake a recipe VM behind the server.
