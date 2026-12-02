@@ -127,7 +127,8 @@ async function botAutomationService(
     },
     sendToBotChat: async () => send,
     sendToSession: async () => send,
-    release: async () => {}
+    release: async () => {},
+    closeWhenIdle: () => {}
   }
   const results = {
     watch: async () => ({
