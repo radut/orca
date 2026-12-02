@@ -186,10 +186,15 @@ const AgentBranches = React.memo(function AgentBranches({
     (key: string) => <AgentBranch paneKey={key} context={context} timerActive={timerActive} root />,
     [context, timerActive]
   )
-  // Picking a send target is its own mode; rows hold still while it runs.
-  if (root && !context.targets) {
+  if (root) {
     return (
-      <SortableAgentRoots keys={keysToRender} onMove={context.onMoveRoot} renderRoot={renderRoot} />
+      <SortableAgentRoots
+        keys={keysToRender}
+        onMove={context.onMoveRoot}
+        renderRoot={renderRoot}
+        // Picking a send target is its own mode; rows hold still (same elements) while it runs.
+        disabled={Boolean(context.targets)}
+      />
     )
   }
   return (

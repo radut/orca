@@ -20,6 +20,8 @@ type Props = {
   /** Moves the dragged root next to the target root; false when the tabs cannot move that way. */
   onMove: (draggedKey: string, targetKey: string, placement: 'before' | 'after') => boolean
   renderRoot: (key: string) => React.ReactNode
+  /** Rows hold still (same elements, no drag or keys) while the card picks a send target. */
+  disabled?: boolean
 }
 
 // A short travel keeps a click a click; Esc cancels through dnd-kit's own keydown listener.
@@ -28,7 +30,12 @@ const POINTER_ACTIVATION = { activationConstraint: { distance: 4 } }
 const blockNativeDrag = (event: React.DragEvent) => event.preventDefault()
 
 /** Root agent rows that reorder by drag or Alt+Up/Down; either moves their tabs too. */
-export function SortableAgentRoots({ keys, onMove, renderRoot }: Props): React.JSX.Element {
+export function SortableAgentRoots({
+  keys,
+  onMove,
+  renderRoot,
+  disabled = false
+}: Props): React.JSX.Element {
   const sensors = useSensors(useSensor(PointerSensor, POINTER_ACTIVATION))
   const [activeKey, setActiveKey] = useState<string | null>(null)
   const onDragStart = useCallback((event: DragStartEvent) => {
@@ -66,6 +73,7 @@ export function SortableAgentRoots({ keys, onMove, renderRoot }: Props): React.J
             previousKey={keys[index - 1]}
             nextKey={keys[index + 1]}
             onMove={onMove}
+            disabled={disabled}
           >
             {renderRoot(key)}
           </SortableAgentRoot>
@@ -91,8 +99,10 @@ function SortableAgentRoot({
   previousKey,
   nextKey,
   onMove,
+  disabled,
   children
 }: {
+  disabled: boolean
   paneKey: string
   previousKey: string | undefined
   nextKey: string | undefined
@@ -100,11 +110,12 @@ function SortableAgentRoot({
   children: React.ReactNode
 }): React.JSX.Element {
   const { setNodeRef, listeners, transform, transition, isDragging, isOver, active } = useSortable({
-    id: paneKey
+    id: paneKey,
+    disabled
   })
   const onKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
-      if (!event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) {
+      if (disabled || !event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) {
         return
       }
       const up = event.key === 'ArrowUp'
@@ -116,7 +127,7 @@ function SortableAgentRoot({
       event.stopPropagation()
       onMove(paneKey, target, up ? 'before' : 'after')
     },
-    [onMove, paneKey, previousKey, nextKey]
+    [disabled, onMove, paneKey, previousKey, nextKey]
   )
   return (
     <div
@@ -124,7 +135,7 @@ function SortableAgentRoot({
       {...listeners}
       onKeyDownCapture={onKeyDown}
       onDragStart={blockNativeDrag}
-      aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+      aria-keyshortcuts={disabled ? undefined : 'Alt+ArrowUp Alt+ArrowDown'}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
         'select-none',
