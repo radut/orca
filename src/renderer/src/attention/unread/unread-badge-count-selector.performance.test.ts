@@ -68,6 +68,16 @@ type Store = ReturnType<typeof createTestStore>
 
 const stampKeys = (stamps: ActivityStamps): string[] => [...stamps.table.byKey.keys()]
 
+// Why quiet: a row's first stamp warns its host is ambiguous; 900 warnings took 41 s on a loaded runner.
+function stampQuietly(store: Store, ids: readonly string[]): void {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    ids.forEach((id) => store.getState().bumpWorktreeActivity(id))
+  } finally {
+    warn.mockRestore()
+  }
+}
+
 function storeOfSize(size: number): Store {
   const worktreesByRepo: Record<string, Worktree[]> = {}
   for (let index = 0; index < size; index += 1) {
@@ -153,9 +163,13 @@ it('stamps stay bounded while workspaces are created and removed', () => {
 
 it.each([100, 1_000])('a stamp writes into the held stamps without copying them at %i', (size) => {
   const store = storeOfSize(size)
-  for (let index = 0; index < size; index += 1) {
-    store.getState().bumpWorktreeActivity(`repo-${Math.floor(index / ROWS_PER_REPO)}::/wt-${index}`)
-  }
+  stampQuietly(
+    store,
+    Array.from(
+      { length: size },
+      (_, index) => `repo-${Math.floor(index / ROWS_PER_REPO)}::/wt-${index}`
+    )
+  )
   const before = store.getState().worktreeActivityStamps
   store.getState().bumpWorktreeActivity('repo-0::/wt-1')
   const after = store.getState().worktreeActivityStamps
@@ -243,7 +257,10 @@ it.each([100, 1_000])('a catalog write that keeps every pairing reads no rows at
 it.each([100, 1_000])('a stamp checks at most two held stamps at %i', (size) => {
   const store = storeOfSize(size)
   const rows = Object.values(store.getState().worktreesByRepo).flat()
-  rows.forEach((row) => store.getState().bumpWorktreeActivity(row.id))
+  stampQuietly(
+    store,
+    rows.map((row) => row.id)
+  )
   // The last stamped row sits at the back, so the two oldest are removed rows.
   const survivor = rows.at(-1)!
   store.setState({ worktreesByRepo: { [survivor.repoId]: [survivor] } })
