@@ -104,6 +104,7 @@ export async function startLocalWorker(args: {
     existingWorktree,
     targetLabel,
     runtime,
+    caller: callerSession,
     resolveTarget: async () =>
       createsWorktree
         ? { repo: (await creationTargetFor(coordinatorWorktreeId)).repoSelector }
