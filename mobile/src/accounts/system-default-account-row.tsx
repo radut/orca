@@ -11,15 +11,21 @@ export function SystemDefaultAccountRow({
   now,
   accessory,
   selected,
+  linked,
   onPress
 }: {
   usage: ReturnType<typeof getSystemDefaultProviderUsage>
   now: number
   accessory?: ReactNode
   selected: boolean
+  /** Converted: System default is the selected account's link, shown on its row. */
+  linked: boolean
   onPress?: () => void
 }) {
   const t = useMobileTranslation()
+  if (linked) {
+    return null
+  }
   return (
     // A blocked row drops its press instead of dimming, so the picked one keeps full contrast.
     <ListRow

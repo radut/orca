@@ -173,6 +173,8 @@ export type StructuredAgentSessionHostSession = {
 
 export type StructuredAgentSessionHostDeps = {
   readWorkerDockPresence?: (sessionId: string) => WorkerDockPresence | undefined
+  /** The read gate's group membership, as a non-throwing predicate; absent means every session. */
+  sessionMembershipCurrent?: (sessionId: string) => boolean
   store: AgentSessionRecordStore
   adapter: StructuredAgentSessionAdapter
   /** Capabilities come from registry declarations, never adapters. */
@@ -222,6 +224,11 @@ export type StructuredAgentSessionHostDeps = {
       accountId: string,
       limited: { resetsAt?: number; turnEndedAt?: number }
     ) => Promise<void>
+    /** Fallback hit identity for a pre-fix cut whose launch recorded no `accountId`. */
+    legacyHitAccountId?: (
+      record: AgentSessionRecord,
+      home: AgentSessionAccountHome
+    ) => string | undefined
     /** A saved account's name for the person, as the row shows it. */
     accountLabel?: (
       provider: AgentSessionRecord['provider'],
@@ -346,6 +353,8 @@ export type AgentSessionHandoverContext = StructuredAgentSessionCommandHandoverC
   /** A message the agent took: a chat keeps, where it has none saved, the options it ran. */
   recordRanOptions?: ReturnType<StructuredAgentSessionRanRecorder>
   turnContext?: StructuredAgentSessionTurnContext | undefined
+  /** Clears record.providerHandoff once the new harness accepts a turn carrying its context. */
+  clearProviderHandoff?: () => Promise<void>
 }
 
 export type StructuredAgentSessionConversationLifetime = ReturnType<

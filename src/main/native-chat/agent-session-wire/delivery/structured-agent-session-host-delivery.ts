@@ -1,4 +1,3 @@
-import { createStructuredAgentSessionDeliveryWake } from './structured-agent-session-delivery-wake'
 // Open conversations with queued sends always need delivery; opening also wakes leftover recovery.
 
 import { isQueuedAgentJournalSubmission } from '../../../../shared/agent-session/requests/agent-session-queued-submission'
@@ -35,17 +34,19 @@ import { structuredAgentSessionChildOwesWork } from '../recovery/structured-agen
 import { structuredAgentSessionImmediatePermission } from '../options/structured-agent-session-launch-permission'
 import {
   createStructuredAgentSessionOutgrownRetirement,
-  retireStructuredAgentSessionChildOnOtherAccount
+  retireStructuredAgentSessionChildOnOtherAccount,
+  retainedStructuredAgentSessionWork
 } from './structured-agent-session-outgrown-retirement'
 import { closeWhatTheUserClosed } from '../structured-agent-session-user-closed-sends'
 import { recoverStructuredAgentSessionKeptOpen } from '../host/structured-agent-session-kept-at-open'
 import { createLinkedAccountRestarts } from './structured-agent-session-linked-account-restarts'
-import { linkedChatAccount } from '../../../agent-logins/agent-login-chat-account'
 import { StructuredAgentSessionKeptOpens } from './structured-agent-session-kept-open-reconciler'
 import type { StructuredAgentSessionAcquireAborts } from '../startup/structured-agent-session-acquire-aborts'
 import type { StructuredAgentSessionStopEnding } from '../termination/structured-agent-session-host-stop-event'
 import { settleStructuredAgentSessionLeftovers } from '../termination/structured-agent-session-leftover-settlement'
 import { createStructuredAgentSessionRanRecorder } from '../options/structured-agent-session-ran-options'
+import { createHostProviderSwitchHooks } from '../operations/structured-agent-session-provider-switch'
+import { createHostDeliveryAfterCommit } from './structured-agent-session-delivery-after-commit'
 
 export type StructuredAgentSessionConversationDelivery = {
   loop: StructuredAgentSessionDeliveryLoop
@@ -70,7 +71,12 @@ export type StructuredAgentSessionConversationDelivery = {
 
 export function createStructuredAgentSessionConversationDelivery(input: {
   deps: StructuredAgentSessionHostDeps
-  acquireAborts: Pick<StructuredAgentSessionAcquireAborts, 'begin'>
+  runtimeState: {
+    acquireAborts: Pick<StructuredAgentSessionAcquireAborts, 'begin'>
+    deliveryOrder: StructuredAgentSessionDeliveryOrder
+    startFlights?: StructuredAgentSessionDeliveryLoopDeps['startFlights']
+    reconcileLeases?: (sessionId?: string) => Promise<unknown>
+  }
   sessions: Map<string, StructuredAgentSessionHostSession>
   serialize: <T>(sessionId: string, task: () => Promise<T>) => Promise<T>
   trackStart: <T>(start: Promise<T>) => Promise<T>
@@ -78,8 +84,6 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     sessionId: string,
     startedFor?: string
   ) => Promise<StructuredAgentSessionStartClaim>
-  deliveryOrder: StructuredAgentSessionDeliveryOrder
-  startFlights?: StructuredAgentSessionDeliveryLoopDeps['startFlights']
   readiness: (
     sessionId: string,
     child: StructuredAgentSessionProviderChildIdentity
@@ -96,24 +100,21 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     | 'publishStatus'
     | 'publishStatusAndSettlement'
     | 'publishGenerationEnded'
+    | 'subscribers'
   >
 }): StructuredAgentSessionConversationDelivery {
-  const { deps, sessions } = input
+  const { deps, sessions, runtimeState } = input
+  const { acquireAborts, deliveryOrder, startFlights, reconcileLeases } = runtimeState
   const { launchTools } = deps
   const workHost = { store: deps.store, sessions }
-  const retainedWork = (sessionId: string, continuingId?: string) => ({
-    currentWork: () =>
-      readHostStructuredAgentSessionWork(workHost, sessionId, { kind: 'child-work' }),
-    childWork: () => input.clientDelivery.readChildWork(sessionId),
-    childWorkOpen: () => input.clientDelivery.childWorkOpen(sessionId),
-    hasOpenDispatch: () => {
-      const record = deps.store.getConversation(sessionId)
-      return record !== null && deps.hasOpenDispatch?.(record) === true
-    },
-    providerHoldsDispatch: () =>
-      deps.adapter.holdsDispatch?.(sessionId) === true ||
-      [...(sessions.get(sessionId)?.child?.heldSends?.() ?? [])].some((id) => id !== continuingId)
-  })
+  const workSources = {
+    deps,
+    sessions,
+    readChildWork: input.clientDelivery.readChildWork,
+    childWorkOpen: input.clientDelivery.childWorkOpen
+  }
+  const retainedWork = (sessionId: string, continuingId?: string) =>
+    retainedStructuredAgentSessionWork(workSources, sessionId, continuingId)
   const owesWork = async (sessionId: string, id: string): Promise<boolean> =>
     sessions.has(sessionId) &&
     (await structuredAgentSessionChildOwesWork(retainedWork(sessionId, id)))
@@ -129,20 +130,19 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     stopOutgrownAgent: (sessionId, onlyIf) =>
       input.stopAgent(sessionId, { cause: 'evict', resting: true, ...(onlyIf ? { onlyIf } : {}) })
   })
-  const linkedRestarts = createLinkedAccountRestarts({
-    sessions,
-    serialize: input.serialize,
+  const linkedRestarts = createLinkedAccountRestarts(input, {
     delivering: (id): boolean => loop.isRunning(id),
-    deps,
-    retire: (id, committed) => retireOutgrownChild(id, undefined, undefined, committed),
-    start: input.startProviderChild,
-    logger: deps.logger
+    retire: (id, committed) => retireOutgrownChild(id, undefined, undefined, committed)
+  })
+  const { commitPendingProviderSwitch, clearProviderHandoff } = createHostProviderSwitchHooks({
+    ...input,
+    startFlights,
+    reconcileLeases,
+    openConversation: (id) =>
+      openStructuredAgentSessionConversation({ deps, sessions, adoptOpened }, id)
   })
   const loop = new StructuredAgentSessionDeliveryLoop({
-    activityChanged: (id) => {
-      sessions.get(id)?.workChanged?.()
-      linkedRestarts.wake(id)
-    },
+    activityChanged: linkedRestarts.wakeFirst((id) => sessions.get(id)?.workChanged?.()),
     sessions,
     adapter: deps.adapter,
     agents: deps.agents,
@@ -151,6 +151,9 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     startProviderChild: input.startProviderChild,
     stopPermissionTransitionChild: (sessionId) => input.stopAgent(sessionId, { cause: 'evict' }),
     retireOutgrownChild,
+    commitPendingProviderSwitch: (sessionId) =>
+      commitPendingProviderSwitch(sessionId, { reconcile: true }),
+    clearProviderHandoff,
     immediatePermission: (sessionId) => {
       const record = deps.store.getRecord(sessionId)
       return record ? structuredAgentSessionImmediatePermission(deps, record) : null
@@ -158,8 +161,8 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     retainedWork: owesWork,
     ...(toolsRefreshDue ? { launchToolsRefreshDue: toolsRefreshDue } : {}),
     readiness: input.readiness,
-    startFlights: input.startFlights,
-    deliveryOrder: input.deliveryOrder,
+    startFlights,
+    deliveryOrder,
     conversationFence: (id) => structuredAgentSessionConversationFence(deps.store, id),
     closeWhatTheUserClosed: (sessionId) => closeWhatTheUserClosed(deps, sessions, sessionId),
     turnContext: deps.turnContext,
@@ -208,7 +211,7 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     childWorkOpen: input.clientDelivery.childWorkOpen,
     stopping: input.clientDelivery.readStopping,
     now: () => deps.now?.() ?? Date.now(),
-    acquireAborts: input.acquireAborts,
+    acquireAborts,
     recordRanOptions: (sessionId, fence) =>
       createStructuredAgentSessionRanRecorder(
         { deps, sessions, now: () => deps.now?.() ?? Date.now() },
@@ -236,6 +239,7 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     input.clientDelivery.publishRestored(sessionId)
     keptOpens.adopted(sessionId, session)
     await settleInterruptedStructuredAgentSessionCommands(deps, sessionId, session)
+    await commitPendingProviderSwitch(sessionId)
     input.clientDelivery.publishRestored(sessionId)
     if (
       (await session.journal.reads.input({ kind: 'recoverable-submissions' })).submissions.some(
@@ -245,17 +249,17 @@ export function createStructuredAgentSessionConversationDelivery(input: {
       loop.wake(sessionId)
     }
   }
-  const wakeDelivery = createStructuredAgentSessionDeliveryWake({
-    serialize: input.serialize,
-    order: input.deliveryOrder,
-    workHost,
-    wake: (sessionId) => loop.wake(sessionId),
-    logger: deps.logger
-  })
-  const afterCommit = (sessionId: string, journal: AgentSessionJournal): void => {
-    linkedRestarts.wake(sessionId)
-    wakeDelivery(sessionId, journal)
-  }
+  const afterCommit = linkedRestarts.wakeFirst(
+    createHostDeliveryAfterCommit({
+      deps,
+      sessions,
+      serialize: input.serialize,
+      deliveryOrder,
+      commitPendingProviderSwitch: (sessionId) =>
+        commitPendingProviderSwitch(sessionId, { reconcile: true }),
+      wakeLoop: (sessionId) => void loop.wake(sessionId)
+    })
+  )
   // Queue death-proof revisions without awaiting: the writer may already hold session serialization.
   const stopResettling = deps.store.onDeathEvidence((sessionId) => {
     const session = sessions.get(sessionId)
@@ -278,31 +282,24 @@ export function createStructuredAgentSessionConversationDelivery(input: {
   })
   return {
     loop,
-    closed: (sessionId) => {
-      linkedRestarts.forget(sessionId)
-      keptOpens.closed(sessionId)
-    },
+    closed: linkedRestarts.forgetFirst((sessionId) => keptOpens.closed(sessionId)),
     afterCommit,
     afterSettleEdge: (sessionId, journal) => {
       input.clientDelivery.publishStatusAndSettlement(sessionId)
       afterCommit(sessionId, journal)
     },
     adoptOpened,
-    offAccount: async (sessionId, committed) => {
-      // A linked login's chat restarts on the same session; others wait for their next send.
-      const record = deps.store.getRecord(sessionId)
-      if (record && linkedChatAccount(record)) {
-        linkedRestarts.request(sessionId, committed)
-        return
-      }
-      return retireStructuredAgentSessionChildOnOtherAccount(sessionId, {
-        committed,
-        sessions,
-        serialize: input.serialize,
-        delivering: (id) => loop.isRunning(id),
-        retire: retireOutgrownChild
-      })
-    },
+    // A linked login's chat restarts on the same session; others wait for their next send.
+    offAccount: async (sessionId, committed) =>
+      linkedRestarts.requestIfLinked(sessionId, committed)
+        ? undefined
+        : retireStructuredAgentSessionChildOnOtherAccount(sessionId, {
+            committed,
+            sessions,
+            serialize: input.serialize,
+            delivering: (id) => loop.isRunning(id),
+            retire: retireOutgrownChild
+          }),
     dispose: () => {
       loop.dispose()
       linkedRestarts.dispose()

@@ -20,6 +20,7 @@ import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-w
 import { AGY_HOST_SELECTION } from '../../antigravity/agy-account-selection'
 import { installAgentLoginSlots } from '../../agent-logins/agent-login-slot-registry'
 import { resolveLinkedClaudeUsage, resolveLinkedCodexUsage } from './linked-account-usage'
+import { resolveProviderUsagePolicy } from './provider-usage-policy'
 
 export type ProviderAccountServices = {
   rateLimits: RateLimitService
@@ -97,6 +98,7 @@ export async function createProviderAccountServices(
   rateLimits.setKimiHomeResolver(() =>
     resolveKimiHome(resolveLocalAccountUsageTarget(store.getSettings()))
   )
+  rateLimits.setAntigravityFetchTarget(resolveLocalAccountUsageTarget(store.getSettings()))
   rateLimits.setClaudeFetchTarget(getInitialClaudeRateLimitTarget(store.getSettings()))
   const syncAccountRuntimeTargets = createAccountRuntimeTargetSettingsSync(
     rateLimits,
@@ -104,6 +106,13 @@ export async function createProviderAccountServices(
   )
   store.onSettingsChanged((updates, settings) => {
     void agentView.reconcile(settings)
+    if (
+      'disabledTuiAgents' in updates ||
+      'claudeManagedAccounts' in updates ||
+      'codexManagedAccounts' in updates
+    ) {
+      rateLimits.reconcileProviderUsage()
+    }
     if (updates.claudeOAuthUsageEnabled === false) {
       rateLimits.discardClaudeOAuthUsage()
     } else if (updates.claudeOAuthUsageEnabled === true) {
@@ -199,8 +208,32 @@ export async function createProviderAccountServices(
     }
   })
   rateLimits.setClaudeOAuthUsageEnabledResolver(() => store.getSettings().claudeOAuthUsageEnabled)
-  // Hidden Muse meters must not spawn the Muse CLI.
-  rateLimits.setMuseUsageEnabledResolver(() => store.isStatusBarItemEnabled('muse'))
+  // Cache the two status-bar fields so policy lookups never rebuild full persisted UI maps.
+  const initialUI = store.getUI()
+  let lastStatusBarVisible = initialUI?.statusBarVisible !== false
+  let lastStatusBarItems = initialUI?.statusBarItems
+  rateLimits.setProviderUsagePolicyResolver((provider, context) =>
+    resolveProviderUsagePolicy(
+      provider,
+      store.getSettings(),
+      { statusBarVisible: lastStatusBarVisible, statusBarItems: lastStatusBarItems },
+      context
+    )
+  )
+  store.onUIChanged((ui) => {
+    const nextVisible = ui?.statusBarVisible !== false
+    const nextItems = ui?.statusBarItems
+    const itemsChanged =
+      nextItems !== lastStatusBarItems &&
+      (nextItems?.length !== lastStatusBarItems?.length ||
+        nextItems?.some((item, index) => item !== lastStatusBarItems?.[index]))
+    if (nextVisible === lastStatusBarVisible && !itemsChanged) {
+      return
+    }
+    lastStatusBarVisible = nextVisible
+    lastStatusBarItems = nextItems
+    rateLimits.reconcileProviderUsage()
+  })
   rateLimits.setNetworkProxySettingsResolver(() => store.getSettings())
   rateLimits.setInactiveClaudeAccountsResolver(() => {
     const settings = store.getSettings()

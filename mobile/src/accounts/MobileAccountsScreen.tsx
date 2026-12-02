@@ -24,6 +24,7 @@ import { useNow } from '../hooks/use-now'
 import { ClaudeIcon, OpenAIIcon } from '../components/icons/AgentIcons'
 import {
   type ProviderKey,
+  getAccountUsageReadings,
   getActiveProviderRateLimits,
   getInactiveProviderUsage,
   getSystemDefaultProviderUsage
@@ -54,6 +55,7 @@ import {
 } from '../../../src/shared/agent-accounts/codex-account-display-label'
 import { useThemedStyles } from '../theme/themed-styles'
 import { ManageOnDesktopHint, useAccountsScreenSignIn } from './sign-in/use-accounts-screen-sign-in'
+import { triggerError } from '../platform/haptics/haptics'
 
 type AccountsNotice = { title: string; message: string }
 
@@ -189,12 +191,14 @@ export function MobileAccountsScreen() {
           codexTarget?.runtime === 'wsl' ? { accountId, target: codexTarget } : { accountId }
         const res = await client.sendRequest(method, params)
         if (!res.ok) {
+          triggerError()
           setNotice({ title, message: res.error.message })
         } else {
           // Refresh optimistically so disconnected subscription cannot delay feedback.
           await refresh()
         }
       } catch (e) {
+        triggerError()
         setNotice({ title, message: e instanceof Error ? e.message : String(e) })
       } finally {
         setBusyAccountId(null)
@@ -213,9 +217,11 @@ export function MobileAccountsScreen() {
         ? getActiveCodexAccountIdForRateLimitTarget(snapshot)
         : state.activeAccountId
     const activeUsage = getActiveProviderRateLimits(snapshot, provider)
-    const systemDefaultUsage = getSystemDefaultProviderUsage(snapshot, provider, activeAccountId)
-    const resetCredit =
-      provider === 'codex' ? getCodexResetCreditSummary(activeUsage, now, t) : null
+    const readingFor = getAccountUsageReadings(snapshot, provider)
+    const sysUsage = getSystemDefaultProviderUsage(snapshot, provider, activeAccountId, readingFor)
+    const activeAcct = state.accounts.find((a) => a.id === activeAccountId) ?? null
+    const sel = activeAcct ? readingFor(activeAcct) : sysUsage.limits
+    const resetCredit = provider === 'codex' ? getCodexResetCreditSummary(sel, now, t) : null
     const Icon = provider === 'claude' ? ClaudeIcon : OpenAIIcon
     // Stored rows may name a selection or Codex target the desktop has since changed.
     const switchBlocked = busyAccountId !== null || resettingCodex || !live
@@ -228,25 +234,23 @@ export function MobileAccountsScreen() {
           first={provider === 'claude'}
         />
         <ListGroup>
-          {/* A blocked row drops its press instead of dimming, so the picked one keeps full contrast.
-              Converted: System default is the selected account's link, shown on its row. */}
-          {state.systemDefaultLinked === true ? null : (
-            <SystemDefaultAccountRow
-              usage={systemDefaultUsage}
-              now={now}
-              accessory={busyAccountId === `${provider}:default` ? spinner : undefined}
-              selected={activeAccountId === null}
-              onPress={switchBlocked ? undefined : () => void selectAccount(provider, null)}
-            />
-          )}
+          {/* A blocked row drops its press instead of dimming, so the picked one keeps full contrast. */}
+          <SystemDefaultAccountRow
+            usage={sysUsage}
+            now={now}
+            accessory={busyAccountId === `${provider}:default` ? spinner : undefined}
+            selected={activeAccountId === null}
+            linked={state.systemDefaultLinked === true}
+            onPress={switchBlocked ? undefined : () => void selectAccount(provider, null)}
+          />
           {state.accounts.map((account) => {
             const isActive = activeAccountId === account.id
             const inactiveEntry = !isActive
               ? getInactiveProviderUsage(snapshot, provider, account.id)
               : null
-            const usage = isActive ? activeUsage : (inactiveEntry?.rateLimits ?? null)
+            const usage = readingFor(account)
             const isFetching =
-              (isActive && usage?.status === 'fetching') ||
+              (isActive && activeUsage?.status === 'fetching') ||
               (!isActive && inactiveEntry?.isFetching === true)
             const title = getManagedAccountPrimaryLabel(account)
             // Codex logins can share an email across workspaces; desktop tells them apart the same way.
@@ -258,6 +262,7 @@ export function MobileAccountsScreen() {
               <ListRow
                 key={account.id}
                 title={title}
+                titleEllipsis="email"
                 subtitle={
                   [title === account.email ? null : account.email, detail, signedOutRow.note]
                     .filter(Boolean)

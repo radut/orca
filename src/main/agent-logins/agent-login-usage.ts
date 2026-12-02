@@ -86,7 +86,8 @@ export function agentLoginReadings(
   }
   const current = state[provider]
   const owner = current?.usageMetadata?.readingAccount
-  if (current && owner?.runtime === 'host') {
+  // A null id reads System default's own login: no saved account to attribute it to.
+  if (current && owner?.runtime === 'host' && owner.accountId !== null) {
     record(owner.accountId, current)
   }
   return readings

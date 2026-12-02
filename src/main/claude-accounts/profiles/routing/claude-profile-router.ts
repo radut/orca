@@ -1,5 +1,5 @@
 import { claudeAccountUsagePreparation } from './claude-account-usage-preparation'
-import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
+import { selectedHostClaudeAccountId, usesLinkedLogin } from './claude-profile-linked-login'
 import { claudeProfileSelectionHomes } from './claude-profile-selection-homes'
 import { prepareClaudeProfileForLaunch } from './claude-profile-launch-preparation'
 import { getClaudeAgentViewService } from '../../../claude/agent-view/agent-view-service'
@@ -32,11 +32,14 @@ import type { ClaudeEnvPatch } from '../../runtime-auth/environment'
 import type { ClaudeRuntimeAuthPreparation } from '../../runtime-auth/runtime-auth-types'
 import {
   findClaudeAccount,
-  getSelectedClaudeAccountIdForTarget,
   type ClaudeAccountSelectionTarget
 } from '../../selection/runtime-selection'
 import { wslClaudeProfilePointer } from '../wsl/claude-profile-wsl-paths'
-import { isDirectory, listClaudeProfileHomes } from '../claude-profile-homes'
+import {
+  isDirectory,
+  listClaudeProfileHomes,
+  listClaudeProfileHomesAsync
+} from '../claude-profile-homes'
 import {
   claudeStateFile,
   readClaudeFolderLogin,
@@ -95,10 +98,7 @@ export class ClaudeProfileRouter {
   }
 
   selectedProfile(): ClaudeProfileDescriptor | null {
-    if (usesLinkedLogin('claude')) {
-      return null
-    }
-    const id = getSelectedClaudeAccountIdForTarget(this.args.getSettings(), { runtime: 'host' })
+    const id = selectedHostClaudeAccountId(this.args.getSettings())
     return id ? this.describe(id) : null
   }
 
@@ -311,9 +311,11 @@ export class ClaudeProfileRouter {
       wslLinuxConfigDir: null,
       envPatch: this.launchEnv(),
       provenance: home ? `profile:${profile?.accountId}` : 'system',
-      ...(home && profile
-        ? { readingAccount: { accountId: profile.accountId, runtime: 'host', wslDistro: null } }
-        : {})
+      readingAccount: {
+        accountId: home && profile ? profile.accountId : null,
+        runtime: 'host',
+        wslDistro: null
+      }
     }
   }
 
@@ -346,5 +348,10 @@ export class ClaudeProfileRouter {
   /** Every account folder on this host, selected or not. */
   accountHomes(): string[] {
     return listClaudeProfileHomes(this.args.dataRoot)
+  }
+
+  /** Async listing of every account folder on this host, for non-blocking fallback probes. */
+  async accountHomesAsync(): Promise<string[]> {
+    return listClaudeProfileHomesAsync(this.args.dataRoot)
   }
 }
