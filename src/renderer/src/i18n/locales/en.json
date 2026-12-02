@@ -948,7 +948,13 @@
         "gitBlameKeywordAuthor": "author",
         "gitBlameKeywordCommit": "commit",
         "gitBlameToggleDescription": "Show the author and age of the cursor line. Click it to open the commit.",
-        "antigravityToggleDescription": "Show Antigravity subscription usage for the active workspace."
+        "antigravityToggleDescription": "Show Antigravity subscription usage for the active workspace.",
+        "hostUsageTitle": "Host usage",
+        "hostUsageDescription": "Show CPU, memory and free disk of the host the active workspace runs on.",
+        "hostUsageKeywordCpu": "cpu",
+        "hostUsageKeywordRam": "ram",
+        "hostUsageKeywordDisk": "disk",
+        "hostUsageToggleDescription": "Show CPU load, memory and free disk of the active host. Click it for details."
       },
       "menuBarIcon": {
         "description": "Keep an Orca shortcut and activity indicator in the macOS menu bar.",
@@ -32168,6 +32174,22 @@
       "needAttention_other": "{{count}} need attention",
       "busy": "Busy",
       "busyOn": "Busy: {{names}}"
+    },
+    "hostUsage": {
+      "thisComputer": "This computer",
+      "cpuShort": "CPU {{value}}%",
+      "ramShort": "RAM {{value}}",
+      "diskShort": "{{value}} free",
+      "aria": "Host usage on {{host}}: {{summary}}",
+      "tooltip": "Usage on {{host}}",
+      "cpuLabel": "CPUs",
+      "loadLabel": "Load (1 min)",
+      "ramLabel": "Memory",
+      "ramDetail": "{{used}} of {{total}} used",
+      "diskLabel": "Disk free",
+      "agentsLabel": "Agents running",
+      "openInFleet": "Show in Fleet",
+      "menuItem": "Host Usage"
     }
   },
   "orchestration": {
