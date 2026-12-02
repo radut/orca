@@ -1,3 +1,4 @@
+import { DEFAULT_HIDE_DEFAULT_BRANCH_WORKSPACE } from '../../../../../shared/workspace-view/default-branch-visibility'
 import { isProjectGroupHookTrustKey } from '../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { normalizeExplorerDisplayRootByWorktree } from '../../../../../shared/file-listing/file-explorer-display-root'
 import type { AppState } from '../../types'
@@ -16,6 +17,7 @@ import { isTopLevelView } from '../../../../../shared/ui-chrome/top-level-view'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { resolveVisibleWorkspaceHostIds } from '../../../../../shared/workspace-view/workspace-host-visibility'
 import { persistedUIValuesEqual } from '../../../../../shared/collections/persisted-ui-equality'
+import { NO_WORKSPACE_ROW_FILTERS } from '../../../../../shared/workspace-view/workspace-row-filters'
 import '../../../../../shared/orca-profiles/constants'
 import type { UISlice } from './ui-slice-contract'
 import { isSafePersistedRecordKey } from '../../../../../shared/agent-session/view/pane-key-timestamp-record'
@@ -212,5 +214,30 @@ export function sanitizePerWorktreePreferences(
     showDotfilesByWorktree: sanitizeShowDotfilesByWorktree(ui.showDotfilesByWorktree),
     // Same persisted shape as the dotfile map: a per-worktree boolean opt-in record.
     notificationsMutedByWorktree: sanitizeShowDotfilesByWorktree(ui.notificationsMutedByWorktree)
+  }
+}
+
+/** The kind switches and "Hide by status"; malformed values read as off and the default statuses. */
+export function sanitizeWorkspaceKindAndStatusFilters(
+  ui: PersistedUIState
+): Pick<
+  AppState,
+  | 'hideDefaultBranchWorkspace'
+  | 'hideAutomationGeneratedWorkspaces'
+  | 'hideCliCreatedWorkspaces'
+  | 'hideDetachedHeadWorkspaces'
+  | 'hideWorkspacesByStatus'
+  | 'hiddenWorkspaceStatusIds'
+> {
+  return {
+    hideDefaultBranchWorkspace:
+      ui.hideDefaultBranchWorkspace ?? DEFAULT_HIDE_DEFAULT_BRANCH_WORKSPACE,
+    hideAutomationGeneratedWorkspaces: ui.hideAutomationGeneratedWorkspaces === true,
+    hideCliCreatedWorkspaces: ui.hideCliCreatedWorkspaces === true,
+    hideDetachedHeadWorkspaces: ui.hideDetachedHeadWorkspaces === true,
+    hideWorkspacesByStatus: ui.hideWorkspacesByStatus === true,
+    hiddenWorkspaceStatusIds: Array.isArray(ui.hiddenWorkspaceStatusIds)
+      ? ui.hiddenWorkspaceStatusIds.filter((id) => typeof id === 'string')
+      : NO_WORKSPACE_ROW_FILTERS.hiddenWorkspaceStatusIds
   }
 }
