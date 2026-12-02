@@ -1,4 +1,3 @@
-import type { TerminalLaunchResult } from '../../agent-session/lifecycle/agent-session-resume'
 import type * as AgentSessionResume from '../../agent-session/lifecycle/agent-session-resume'
 import type { StartupCommandDelivery } from '../../agent-launch/startup/codex-startup-delivery'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
@@ -11,6 +10,7 @@ import type { TerminalExitCause } from '../pty/lifecycle/terminal-exit-cause'
 import type { TerminalPaneLayoutNode } from '../../workspace-layout/terminal-tab-types'
 import type { TerminalAgent } from '../../agent-status/identity/terminal-agent'
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
+import type { ChatAgentWatchdogState } from '../../native-chat/agent-presence/chat-agent-watchdog-policy'
 
 export type RuntimeTerminalSummary = {
   handle: string
@@ -256,6 +256,8 @@ export type RuntimeTerminalAgentStatus = {
   handle: string
   isRunningAgent: boolean
   status: RuntimeTerminalAgentStatusState
+  /** A chat pane's watchdog verdict; older hosts and non-chat panes omit it. */
+  chatAgent?: ChatAgentWatchdogState
 }
 
 export type RuntimeTerminalPresentation = 'background' | 'focused'
@@ -299,7 +301,7 @@ export type RuntimeTerminalSplit = {
   leafId?: string
 }
 
-export type RuntimeTerminalResolvePane = TerminalLaunchResult & {
+export type RuntimeTerminalResolvePane = AgentSessionResume.TerminalLaunchResult & {
   handle: string
   /** Host-owned PTY incarnation used to fence remote identity observations. */
   incarnationId?: string | null
