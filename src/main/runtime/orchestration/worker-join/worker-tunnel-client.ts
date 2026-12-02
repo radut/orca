@@ -93,7 +93,9 @@ export class WorkerTunnelClient {
     ws.on('message', (data: RawData, isBinary: boolean) => {
       const bytes = Buffer.isBuffer(data)
         ? data
-        : Buffer.from(Array.isArray(data) ? Buffer.concat(data) : data)
+        : Array.isArray(data)
+          ? Buffer.concat(data)
+          : Buffer.from(data)
       if (isBinary) {
         mux?.receive(bytes)
         return
