@@ -389,7 +389,6 @@
     },
     "composer": {
       "addToMessage": "Adicionar à mensagem",
-      "attachImage": "Anexar imagem",
       "askAnything": "Pergunte qualquer coisa",
       "cancelEditing": "Cancelar edição",
       "saveEditedMessage": "Salvar mensagem editada",
@@ -3708,7 +3707,9 @@
       "files": "Arquivos",
       "photos": "Fotos",
       "skills": "Skills",
-      "workspaceFile": "Arquivo do espaço de trabalho"
+      "workspaceFile": "Arquivo do espaço de trabalho",
+      "videos": "Vídeos",
+      "videoSource": "Da sua fototeca"
     },
     "nativeChatCliFork": {
       "continueInTerminal": "Continuar no terminal"
@@ -4330,6 +4331,10 @@
       "previous": "Correspondência anterior",
       "next": "Próxima correspondência",
       "close": "Fechar busca"
+    },
+    "nativeChatFileAttachments": {
+      "pastedTextTooLarge": "Este texto colado tem mais de {{max}} MB, por isso não pode ser anexado",
+      "terminalFileReference": "Arquivo do meu telefone, salvo neste computador como {{path}}"
     }
   },
   "settings": {
