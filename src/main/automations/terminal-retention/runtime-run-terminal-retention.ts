@@ -7,7 +7,8 @@ import { createRunTerminalRetention, type RunTerminalRetention } from './run-ter
 import { runPaneKeepsRunPty, runTabWasFocused } from './run-terminal-workspace-session'
 import { observeRunSession, recordRunSession } from './runtime-run-session-state'
 import { readTerminalSnapshot } from '../observation/runtime-terminal-run-observer'
-import { automationRunChats, isChatRun, type RunChatSessions } from './automation-run-chats'
+import { isChatRun, type RunChatSessions } from './automation-run-chats'
+import { botAwareRunChats } from '../../bots/bot-run-chat-session'
 
 export type RunOwnHandleRuntime = Pick<
   OrcaRuntimeService,
@@ -31,9 +32,10 @@ export function createRuntimeRunTerminalRetention(
   service: AutomationService,
   store: Store,
   runtime: OrcaRuntimeService,
-  chatsOf: (findAutomation: (automationId: string) => Automation | undefined) => RunChatSessions = (
-    findAutomation
-  ) => automationRunChats(runtime, findAutomation)
+  // Bots' run chats close by their own closer; other run chats as their tab's close button does.
+  chatsOf: (
+    findAutomation: (automationId: string) => Automation | undefined
+  ) => RunChatSessions = botAwareRunChats(runtime)
 ): RunTerminalRetention {
   const findAutomation = (automationId: string): Automation | undefined =>
     store.listAutomations().find((automation) => automation.id === automationId)

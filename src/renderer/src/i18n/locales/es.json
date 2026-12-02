@@ -31471,6 +31471,22 @@
         "expired": "El inicio de sesión caducó. Inténtalo de nuevo.",
         "couldNotSignIn": "No se pudo iniciar sesión. Inténtalo de nuevo."
       }
+    },
+    "runChatClose": {
+      "hours24": "24 horas",
+      "days7": "7 días",
+      "never": "Nunca",
+      "title": "Cerrar chats de ejecuciones terminadas tras",
+      "overriddenBy": "Reemplazado por {{bots}}.",
+      "group": "Ejecuciones de automatizaciones",
+      "shortTitle": "Cerrar tras",
+      "defaultValue": "Predeterminado ({{duration}})",
+      "useDefault": "Usar predeterminado ({{duration}})",
+      "footNever": "Los chats de ejecuciones terminadas de este bot quedan abiertos hasta que los cierres.",
+      "footOverride": "Reemplaza el predeterminado ({{duration}}). El historial queda en el historial de sesiones.",
+      "footDefaultOn": "Sigue el predeterminado en {{computer}}. El historial queda en el historial de sesiones.",
+      "sharedDefaultDescription": "Cierra los chats terminados de automatizaciones que inician una conversación nueva en cada ejecución, tras el mismo tiempo de inactividad que otras ejecuciones de automatizaciones (Ajustes › Automatizaciones). Nunca cierra chats principales, chats vinculados a un hilo ni chats de traspaso. El historial queda en el historial de sesiones.",
+      "footSharedDefault": "Sigue el predeterminado de ejecuciones de automatizaciones en Ajustes. El historial queda en el historial de sesiones."
     }
   },
   "plugins": {

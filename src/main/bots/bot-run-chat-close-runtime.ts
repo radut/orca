@@ -6,7 +6,6 @@ import { isFinalAutomationRunStatus } from '../../shared/automations/history/aut
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { onAgentSessionViewerLeft } from '../native-chat/agent-session-wire/publication/subscribers/agent-session-viewer-left'
 import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
-import { resolveHostOwnedSetting } from '../../shared/settings/host-owned-settings'
 import { writePluginFileAtomically } from '../plugins/installation/plugin-atomic-file-write'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import { findLinksForSession } from '../external-conversations/external-conversation-links'
@@ -29,6 +28,8 @@ import { BotRunChatCloser, type BotRunChatCloseDeps } from './bot-run-chat-close
 import { runChatQueueAtRest } from './bot-run-chat-queued-hold'
 import { botOfSession } from './bot-session-tabs'
 import { closeRunChat } from './bot-run-chat-close-publication'
+import { botRunChatPolicyKey, botRunChatSessionClose } from './bot-run-session-policy'
+import { runChatDueNow } from './bot-run-chat-session'
 
 /** The session a chat runs in now; a /clear moves it on while the chat keeps its first id. */
 function liveSession(sessionId: string): string {
@@ -88,7 +89,9 @@ export function startBotRunChatCloser(
     write: (path, text) => writePluginFileAtomically(path, text, { mode: 0o600 }),
     now: () => Date.now(),
     bots: () => runtime.bots.list(),
-    hostDefault: () => resolveHostOwnedSetting(store.getSettings(), 'botRunChatsCloseAfter'),
+    closeAfterMs: (bot, sessionId) =>
+      runChatDueNow(sessionId) ? 0 : botRunChatSessionClose(store, bot, sessionId).idleMs,
+    closePolicyKey: () => botRunChatPolicyKey(store),
     ready: async () => {
       await runtime.ensureStructuredAgentSessionHost()
       if (!readAgentSessionRecordStore()) {

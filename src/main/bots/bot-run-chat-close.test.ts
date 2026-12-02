@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Bot } from '../../shared/bot-types'
-import type { BotRunChatCloseAfter } from '../../shared/bots/bot-run-chat-close'
+import {
+  botRunChatCloseAfterMs,
+  type BotRunChatCloseAfter
+} from '../../shared/bots/bot-run-chat-close'
 import {
   BotRunChatCloser,
   type BotRunChatCloseDeps,
@@ -49,7 +52,8 @@ function closerWith(input: {
     },
     now: () => now,
     bots: () => input.bots,
-    hostDefault: () => '24h',
+    closeAfterMs: (bot) => botRunChatCloseAfterMs(bot, '24h'),
+    closePolicyKey: () => '24h',
     ready: async () => {},
     chat: (_bot, sessionId, reopened) => {
       reads += 1

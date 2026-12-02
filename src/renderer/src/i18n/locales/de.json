@@ -30847,6 +30847,22 @@
         "expired": "Die Anmeldung ist abgelaufen. Versuche es erneut.",
         "couldNotSignIn": "Anmeldung nicht möglich. Versuche es erneut."
       }
+    },
+    "runChatClose": {
+      "hours24": "24 Stunden",
+      "days7": "7 Tage",
+      "never": "Nie",
+      "title": "Beendete Lauf-Chats schließen nach",
+      "overriddenBy": "Überschrieben von {{bots}}.",
+      "group": "Automatisierungsläufe",
+      "shortTitle": "Schließen nach",
+      "defaultValue": "Standard ({{duration}})",
+      "useDefault": "Standard verwenden ({{duration}})",
+      "footNever": "Die beendeten Lauf-Chats dieses Bots bleiben offen, bis du sie schließt.",
+      "footOverride": "Überschreibt den Standard ({{duration}}). Der Verlauf bleibt im Sitzungsverlauf.",
+      "footDefaultOn": "Folgt dem Standard auf {{computer}}. Der Verlauf bleibt im Sitzungsverlauf.",
+      "sharedDefaultDescription": "Schließt beendete Chats von Automatisierungen, die bei jedem Lauf eine neue Unterhaltung beginnen, nach derselben Leerlaufzeit wie andere Automatisierungsläufe (Einstellungen › Automatisierungen). Schließt nie Home-Chats, mit einem Thread verknüpfte Chats oder Übergabe-Chats. Der Verlauf bleibt im Sitzungsverlauf.",
+      "footSharedDefault": "Folgt dem Standard für Automatisierungsläufe in den Einstellungen. Der Verlauf bleibt im Sitzungsverlauf."
     }
   },
   "plugins": {

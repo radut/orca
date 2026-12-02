@@ -30461,6 +30461,22 @@
         "expired": "登入已逾期。請再試一次。",
         "couldNotSignIn": "無法登入。請再試一次。"
       }
+    },
+    "runChatClose": {
+      "hours24": "24 小時",
+      "days7": "7 天",
+      "never": "永不",
+      "title": "已結束的執行聊天關閉時間",
+      "overriddenBy": "已由 {{bots}} 覆寫。",
+      "group": "自動化執行",
+      "shortTitle": "關閉時間",
+      "defaultValue": "預設 ({{duration}})",
+      "useDefault": "使用預設 ({{duration}})",
+      "footNever": "此 Bot 已結束的執行聊天會保持開啟，直到你關閉。",
+      "footOverride": "覆寫預設 ({{duration}})。歷史記錄保留在工作階段歷史記錄中。",
+      "footDefaultOn": "依照 {{computer}} 上的預設。歷史記錄保留在工作階段歷史記錄中。",
+      "sharedDefaultDescription": "每次執行都開始新對話的自動化，其已結束的聊天會在與其他自動化執行相同的閒置時間後關閉（設定 › 自動化）。永不關閉 Home Chat、連結到討論串的聊天或交接聊天。歷史記錄保留在工作階段歷史記錄中。",
+      "footSharedDefault": "依照設定中自動化執行的預設。歷史記錄保留在工作階段歷史記錄中。"
     }
   },
   "plugins": {

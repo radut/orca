@@ -31010,6 +31010,22 @@
       "removeServer": "移除 {{server}}",
       "search": "搜索已配对的服务器",
       "tooltip": "这些服务器上的 bot 和智能体可以向 {{name}} 提问，无需每次征得你的同意"
+    },
+    "runChatClose": {
+      "hours24": "24 小时",
+      "days7": "7 天",
+      "never": "永不",
+      "title": "已结束的运行聊天关闭时间",
+      "overriddenBy": "已被 {{bots}} 覆盖。",
+      "group": "自动化运行",
+      "shortTitle": "关闭时间",
+      "defaultValue": "默认 ({{duration}})",
+      "useDefault": "使用默认 ({{duration}})",
+      "footNever": "此 Bot 已结束的运行聊天会保持打开，直到你关闭。",
+      "footOverride": "覆盖默认值 ({{duration}})。历史记录保留在会话历史记录中。",
+      "footDefaultOn": "遵循 {{computer}} 上的默认值。历史记录保留在会话历史记录中。",
+      "sharedDefaultDescription": "每次运行都开始新对话的自动化，其已结束的聊天会在与其他自动化运行相同的空闲时间后关闭（设置 › 自动化）。从不关闭主聊天、关联到话题的聊天或交接聊天。历史记录保留在会话历史记录中。",
+      "footSharedDefault": "遵循设置中自动化运行的默认值。历史记录保留在会话历史记录中。"
     }
   },
   "speechModelUpdate": {

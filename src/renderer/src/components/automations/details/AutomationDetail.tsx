@@ -193,7 +193,7 @@ export function AutomationDetail({
       label: t('auto.components.automations.AutomationDetail.missedRunGrace', 'Missed-run grace'),
       value: formatGrace(automation.missedRunGraceMinutes, t)
     },
-    ...(automation.bot
+    ...(automation.bot && automation.bot.runsIn !== 'new'
       ? []
       : [
           {

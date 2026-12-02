@@ -31226,6 +31226,22 @@
         "incident-timeline": "Gelişmeleri saatleriyle kaydedin, ardından kişileri suçlamadan süreci açıklayan bir rapor taslağı hazırlayın.",
         "workspace-hygiene": "Bir çalışma alanının tamamlandığı veya terk edildiği nasıl anlaşılır ve kaldırılmadan önce neler kontrol edilir?"
       }
+    },
+    "runChatClose": {
+      "hours24": "24 saat",
+      "days7": "7 gün",
+      "never": "Asla",
+      "title": "Biten çalıştırma sohbetlerini şu süreden sonra kapat",
+      "overriddenBy": "{{bots}} tarafından geçersiz kılındı.",
+      "group": "Otomasyon çalıştırmaları",
+      "shortTitle": "Kapatma süresi",
+      "defaultValue": "Varsayılan ({{duration}})",
+      "useDefault": "Varsayılanı kullan ({{duration}})",
+      "footNever": "Bu botun biten çalıştırma sohbetleri siz kapatana kadar açık kalır.",
+      "footOverride": "Varsayılanı ({{duration}}) geçersiz kılar. Geçmiş Oturum Geçmişi’nde kalır.",
+      "footDefaultOn": "{{computer}} üzerindeki varsayılanı izler. Geçmiş Oturum Geçmişi’nde kalır.",
+      "sharedDefaultDescription": "Her çalıştırmada yeni bir konuşma başlatan otomasyonların biten sohbetlerini, diğer otomasyon çalıştırmalarıyla aynı boşta kalma süresinden sonra kapatır (Ayarlar › Otomasyonlar). Ana sohbetleri, bir konuşma dizisine bağlı sohbetleri veya devir sohbetlerini asla kapatmaz. Geçmiş Oturum Geçmişi’nde kalır.",
+      "footSharedDefault": "Ayarlar’daki otomasyon çalıştırması varsayılanını izler. Geçmiş Oturum Geçmişi’nde kalır."
     }
   },
   "plugins": {

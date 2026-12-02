@@ -5,6 +5,7 @@ import { agentSessionFailureWords } from '../../shared/agent-session/failures/ag
 import { agentJournalItemKey } from '../../shared/agent-session/journal/agent-session-journal-item-key'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { Bot } from '../../shared/bot-types'
+import { botRunChatCloseAfterMs } from '../../shared/bots/bot-run-chat-close'
 import {
   HOST_TEST_NOW,
   HOST_TEST_SESSION as SESSION
@@ -109,7 +110,8 @@ it.each(['before parking', 'while saving the park'] as const)(
       },
       now: () => now,
       bots: () => [bot],
-      hostDefault: () => '24h',
+      closeAfterMs: (bot) => botRunChatCloseAfterMs(bot, '24h'),
+      closePolicyKey: () => '24h',
       ready: async () => {},
       chat: () => ({ lastActivityAt: 0, kept: false, inUse: false }),
       wasRunChat: () => true,

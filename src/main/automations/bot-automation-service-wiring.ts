@@ -13,9 +13,14 @@ import {
 import { runtimeBotWaits } from '../bots/bot-waits'
 import { startBotRunChatCloser } from '../bots/bot-run-chat-close-runtime'
 import { runtimeChatHost } from '../external-conversations/external-conversation-chat'
+import type { RunTerminalRetention } from './terminal-retention/run-terminal-retention'
+import { withEarlierRunChatsClosed } from './terminal-retention/close-earlier-run-sessions'
 
 /** The scheduler's bot side: runs that open in a bot's chat, and the alert when one cannot. */
-export function botAutomationServiceOptions(runtime: OrcaRuntimeService) {
+export function botAutomationServiceOptions(
+  runtime: OrcaRuntimeService,
+  retention: () => RunTerminalRetention | null
+) {
   let loadedDispatcher: AutomationBotLauncher | null = null
   let pendingDispatcher: Promise<AutomationBotLauncher> | null = null
   const loadBotDispatcher = (): Promise<AutomationBotLauncher> => {
@@ -76,7 +81,7 @@ export function botAutomationServiceOptions(runtime: OrcaRuntimeService) {
     }
   )
   return {
-    botDispatcher,
+    botDispatcher: withEarlierRunChatsClosed(retention, botDispatcher),
     onRunRefused: runtimeBotRunRefusals(runtime),
     onRunNotLaunched: runtimeBotRunsNotLaunched(runtime)
   }
