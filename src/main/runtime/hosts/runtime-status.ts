@@ -82,6 +82,8 @@ import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../shared/orchestratio
 import { supportsDurableTerminalPromptDelivery } from '../terminal/input/durable-terminal-prompt-delivery-support'
 import { RuntimeWorkspaceChangeEvents } from '../workspaces/catalog/runtime-workspace-change-events'
 import { BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY } from '../../../shared/bots/bot-item-version-capability'
+import { WORKER_JOIN_CAPABILITY } from '../../../shared/orchestration/worker-join/worker-join-contract'
+import { workerFleetOn } from '../orchestration/federation/worker-fleet-switch'
 
 export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEvents {
   /** Graph readiness alone, for the small liveness probe a restarting CLI polls. */
@@ -175,6 +177,10 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     // The phone shows its Fleet screen only for a coordinator whose owner turned the page on.
     if (this.store?.getSettings?.().experimentalFleetDashboard === true) {
       capabilities.push(FLEET_DASHBOARD_RUNTIME_CAPABILITY)
+    }
+    // Join links and joinable pools are offered only while the worker fleet is on.
+    if (workerFleetOn(() => this.store?.getSettings?.())) {
+      capabilities.push(WORKER_JOIN_CAPABILITY)
     }
     // Dev/serve installs may lack or have a partial out/mobile-web; advertise only when manifest.json validates.
     if (hasValidBundledMobileWebBundle()) {

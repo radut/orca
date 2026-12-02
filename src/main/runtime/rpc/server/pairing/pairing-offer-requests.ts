@@ -24,6 +24,10 @@ import {
   type PairingOfferUnavailable
 } from '../runtime-rpc-pairing-types'
 import { getWindowsDefaultRouteInterfaceNames } from './network/windows-default-route-interfaces'
+import {
+  isWorkerRole,
+  WORKER_ROLE_PAIRING_GUIDANCE
+} from '../../../orchestration/worker-join/worker-role'
 
 export type PairingOfferServer = Pick<
   RuntimeRpcPairing,
@@ -100,6 +104,9 @@ export async function requestMobilePairingOffer(
   | PairingOfferUnavailable
   | (Omit<MobilePairingOfferAvailable, 'endpoint'> & { endpoint: string | null })
 > {
+  if (isWorkerRole()) {
+    return pairingUnavailable('role_worker', WORKER_ROLE_PAIRING_GUIDANCE)
+  }
   const ip = await pairingAddress(server, args.address, lookup)
   // Relay works without a direct candidate; LAN-only must refuse when none is usable.
   if (!ip && args.connectionMode === 'local-only') {
@@ -133,6 +140,9 @@ export async function requestRuntimePairingOffer(
   },
   lookup: DefaultRouteInterfaceLookup = getWindowsDefaultRouteInterfaceNames
 ): Promise<ReturnType<PairingOfferServer['createPairingOffer']>> {
+  if (isWorkerRole()) {
+    return pairingUnavailable('role_worker', WORKER_ROLE_PAIRING_GUIDANCE)
+  }
   const ip = await pairingAddress(server, args.address, lookup)
   if (!ip) {
     return noPairingAddress(server, 'runtime')
