@@ -2,6 +2,8 @@ import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { resolveAdvertisedPairingEndpoint } from '../runtime/rpc/server/pairing/network/pairing-endpoint'
 import { assertServeProjectRoot, renderServePairingQr } from './serve-pairing-output'
 import type { ServeReadiness, ServeReadinessOutput } from './serve-readiness'
+import { isWorkerRole } from '../runtime/orchestration/worker-join/worker-role'
+import { WORKER_JOIN_FILE_ENV } from '../runtime/orchestration/worker-join/worker-join-state'
 
 export async function buildServePairingReadiness(
   options: {
@@ -16,18 +18,20 @@ export async function buildServePairingReadiness(
   const advertised = boundEndpoint
     ? resolveAdvertisedPairingEndpoint(boundEndpoint, options.pairingAddress)
     : null
-  const offer = options.noPairing
-    ? ({
-        available: false,
-        reason: 'disabled_by_operator',
-        guidance: 'Restart without --no-pairing to create a client pairing offer.'
-      } as const)
-    : rpc.createPairingOffer({
-        address: options.pairingAddress,
-        name: `${options.mobilePairing ? 'Mobile' : 'CLI'} ${new Date().toLocaleDateString()}`,
-        scope: options.mobilePairing ? 'mobile' : 'runtime',
-        grants: options.grantDesktopControl ? ['desktop-control'] : []
-      })
+  // A worker pairs only with its coordinator, so it never prints an offer (it would land in logs).
+  const offer =
+    options.noPairing || isWorkerRole() || Boolean(process.env[WORKER_JOIN_FILE_ENV]?.trim())
+      ? ({
+          available: false,
+          reason: 'disabled_by_operator',
+          guidance: 'Restart without --no-pairing to create a client pairing offer.'
+        } as const)
+      : rpc.createPairingOffer({
+          address: options.pairingAddress,
+          name: `${options.mobilePairing ? 'Mobile' : 'CLI'} ${new Date().toLocaleDateString()}`,
+          scope: options.mobilePairing ? 'mobile' : 'runtime',
+          grants: options.grantDesktopControl ? ['desktop-control'] : []
+        })
 
   return {
     boundEndpoint,
