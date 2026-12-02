@@ -201,6 +201,7 @@ import {
   BotSlackIconUpload,
   BotSlackIconWanted
 } from './bot-avatar-params'
+import { BotChatOpen, BotChatReopen, BotChats, BotChatsOwn, BotChatsSeen } from './bot-chats-params'
 import {
   ComposioApp,
   ComposioApps,
@@ -277,13 +278,9 @@ import {
 import {
   BotActivityRead,
   BotChat,
-  BotChatOpen,
   BotChatReset,
   BotChatSearch,
   BotChatTreeRead,
-  BotChats,
-  BotChatsOwn,
-  BotChatsSeen,
   BotMemoryEdit,
   BotMemoryForget,
   BotMemoryUndo,
@@ -1470,6 +1467,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.chats': BotChats,
   'bots.chats.open': BotChatOpen,
   'bots.chats.own': BotChatsOwn,
+  'bots.chats.reopen': BotChatReopen,
   'bots.chats.search': BotChatSearch,
   'bots.chats.seen': BotChatsSeen,
   'bots.chats.unseen': null,

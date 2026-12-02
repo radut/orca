@@ -50,7 +50,10 @@ export async function closeChatTab(
     }
     return committed
   } finally {
-    if (!keepRunning && (committed || !onlyIfClosed)) {
+    if (keepRunning) {
+      // A finished run chat its tab held open counts down again.
+      runtime.botRunChatCloser?.wake([sessionId])
+    } else if (committed || !onlyIfClosed) {
       await host.close(sessionId, 'user-close')
     }
   }

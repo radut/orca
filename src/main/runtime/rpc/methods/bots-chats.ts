@@ -5,7 +5,11 @@ import type { BotChatRow } from '../../../../shared/bots/bot-chat-row'
 import type { AgentSessionConversationView } from '../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import type { BotRosterEntry } from '../../../../shared/bot-roster'
 import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
-import { BotChatOpen, BotChats, BotChatsSeen } from '../../../../shared/rpc-contract/bots-params'
+import {
+  BotChatOpen,
+  BotChats,
+  BotChatsSeen
+} from '../../../../shared/rpc-contract/bot-chats-params'
 import { BOT_CHAT_ID_PREFIX } from '../../../../shared/bots/bot-chat-row'
 import { showBotSessionTab } from '../../../bots/bot-session-tab-show'
 import { agentLaunchMovesHostWindow } from './agent-launch/agent-launch-tab-publication'
@@ -66,7 +70,10 @@ const BOT_CHATS_SEEN_METHOD = defineMethod({
   permission: 'workspace',
   params: BotChatsSeen,
   handler: (params, { runtime }) => {
-    params.sessionIds.forEach((sessionId) => runtime.markBotThreadSeen(sessionId))
+    params.sessionIds.forEach((sessionId) => {
+      runtime.markBotThreadSeen(sessionId)
+      runtime.botRunChatCloser?.userOpened(sessionId)
+    })
     return { ok: true as const }
   }
 })

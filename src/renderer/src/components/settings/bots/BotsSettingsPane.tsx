@@ -13,6 +13,7 @@ import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceClea
 import { getWorkspaceCleanupSettingsSearchParts } from '../workspace-cleanup/workspace-cleanup-settings-search'
 import { useBotSettingsAccounts, useBotSettingsComputers } from './bot-settings-computers'
 import { BotAccountGroup, BotComputerGroup } from './BotSettingsGroups'
+import { BotRunChatCloseDefaultSetting } from './BotRunChatCloseDefaultSetting'
 
 /** The bots switch and this computer's bot settings, then each Orca account and each computer with bots. */
 export function BotsSettingsPane({
@@ -69,6 +70,9 @@ export function BotsSettingsPane({
               updateSettings({ skipNewHomeChatConfirm: !settings.skipNewHomeChatConfirm })
             }
           />
+        ) : null}
+        {enabled ? (
+          <BotRunChatCloseDefaultSetting settings={settings} updateSettings={updateSettings} />
         ) : null}
       </div>
       {showCleanup ? (
