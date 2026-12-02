@@ -12,7 +12,10 @@ import { createUnreadBadgeCountSelector } from './unread-badge-count-selector'
 import { composeWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
 import { getFolderWorkspaceHostIdentity } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { noteWorktreeAgentActivity } from '@/store/slices/worktrees/session/worktree-agent-activity'
-import type { ActivityStamps } from '@/store/slices/worktrees/session/workspace-activity-stamps'
+import {
+  stampWorkspaceActivity,
+  type ActivityStamps
+} from '@/store/slices/worktrees/session/workspace-activity-stamps'
 import { applyRemoveWorktreeSuccessState } from '@/store/slices/worktrees/teardown/remove-worktree-store-cleanup'
 import { applyWorktreeUpdates } from '@/store/slices/worktrees/metadata/worktree-meta-update-application'
 import { replaceRecordEntries } from '@/store/record-transitions/keyed-record-transitions'
@@ -68,14 +71,20 @@ type Store = ReturnType<typeof createTestStore>
 
 const stampKeys = (stamps: ActivityStamps): string[] => [...stamps.table.byKey.keys()]
 
-// Why quiet: a row's first stamp warns its host is ambiguous; 900 warnings took 41 s on a loaded runner.
-function stampQuietly(store: Store, ids: readonly string[]): void {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-  try {
-    ids.forEach((id) => store.getState().bumpWorktreeActivity(id))
-  } finally {
-    warn.mockRestore()
+// Why direct: seeding is setup; 1000 store bumps, each warning once per row, took 41 s on a loaded runner.
+function seedStamps(store: Store, ids: readonly string[]): void {
+  const state = store.getState()
+  let slots: Parameters<typeof stampWorkspaceActivity>[0] = {
+    worktreesByRepo: state.worktreesByRepo,
+    folderWorkspaces: state.folderWorkspaces,
+    worktreeActivityStamps: state.worktreeActivityStamps,
+    folderActivityStamps: state.folderActivityStamps
   }
+  const now = Date.now()
+  for (const id of ids) {
+    slots = { ...slots, ...stampWorkspaceActivity(slots, id, now) }
+  }
+  store.setState({ worktreeActivityStamps: slots.worktreeActivityStamps })
 }
 
 function storeOfSize(size: number): Store {
@@ -163,7 +172,7 @@ it('stamps stay bounded while workspaces are created and removed', () => {
 
 it.each([100, 1_000])('a stamp writes into the held stamps without copying them at %i', (size) => {
   const store = storeOfSize(size)
-  stampQuietly(
+  seedStamps(
     store,
     Array.from(
       { length: size },
@@ -257,7 +266,7 @@ it.each([100, 1_000])('a catalog write that keeps every pairing reads no rows at
 it.each([100, 1_000])('a stamp checks at most two held stamps at %i', (size) => {
   const store = storeOfSize(size)
   const rows = Object.values(store.getState().worktreesByRepo).flat()
-  stampQuietly(
+  seedStamps(
     store,
     rows.map((row) => row.id)
   )
