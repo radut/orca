@@ -31291,6 +31291,22 @@
       "every2h": "Toutes les 2 heures, de 8 h à 20 h",
       "twiceDaily": "Deux fois par jour, à 8 h et à 13 h",
       "mornings": "Chaque matin à 8 h"
+    },
+    "runChatClose": {
+      "hours24": "24 heures",
+      "days7": "7 jours",
+      "never": "Jamais",
+      "title": "Fermer les chats d’exécution terminés après",
+      "overriddenBy": "Remplacé par {{bots}}.",
+      "group": "Exécutions d’automatisations",
+      "shortTitle": "Fermer après",
+      "defaultValue": "Par défaut ({{duration}})",
+      "useDefault": "Utiliser la valeur par défaut ({{duration}})",
+      "footNever": "Les chats d’exécution terminés de ce bot restent ouverts jusqu’à ce que vous les fermiez.",
+      "footOverride": "Remplace la valeur par défaut ({{duration}}). L’historique reste dans l’historique des sessions.",
+      "footDefaultOn": "Suit la valeur par défaut sur {{computer}}. L’historique reste dans l’historique des sessions.",
+      "sharedDefaultDescription": "Ferme les chats terminés des automatisations qui démarrent une nouvelle conversation à chaque exécution, après le même délai d’inactivité que les autres exécutions d’automatisations (Paramètres › Automatisations). Ne ferme jamais les Home Chats, les chats liés à un fil ni les chats de transfert. L’historique reste dans l’historique des sessions.",
+      "footSharedDefault": "Suit la valeur par défaut des exécutions d’automatisations dans les Paramètres. L’historique reste dans l’historique des sessions."
     }
   },
   "plugins": {

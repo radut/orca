@@ -31680,6 +31680,22 @@
       "specFormat": "spec-format",
       "statusBrief": "status-brief",
       "workspaceHygiene": "workspace-hygiene"
+    },
+    "runChatClose": {
+      "hours24": "24 horas",
+      "days7": "7 dias",
+      "never": "Nunca",
+      "title": "Fechar chats de execuções concluídas após",
+      "overriddenBy": "Substituído por {{bots}}.",
+      "group": "Execuções de automações",
+      "shortTitle": "Fechar após",
+      "defaultValue": "Padrão ({{duration}})",
+      "useDefault": "Usar padrão ({{duration}})",
+      "footNever": "Os chats de execuções concluídas deste bot ficam abertos até você fechá-los.",
+      "footOverride": "Substitui o padrão ({{duration}}). O histórico fica no Histórico de Sessões.",
+      "footDefaultOn": "Segue o padrão em {{computer}}. O histórico fica no Histórico de Sessões.",
+      "sharedDefaultDescription": "Fecha chats concluídos de automações que iniciam uma nova conversa a cada execução, após o mesmo tempo ocioso das outras execuções de automações (Configurações › Automações). Nunca fecha Home Chats, chats vinculados a uma thread nem chats de passagem. O histórico fica no Histórico de Sessões.",
+      "footSharedDefault": "Segue o padrão de execuções de automações nas Configurações. O histórico fica no Histórico de Sessões."
     }
   },
   "speechModelUpdate": {

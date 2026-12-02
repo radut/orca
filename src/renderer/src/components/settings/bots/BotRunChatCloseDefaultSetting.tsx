@@ -1,12 +1,10 @@
-// Settings › Bots: this computer's default for how long finished run chats stay open.
+// Settings › Bots: this computer's default for how long finished run chats stay open, the same idle
+// time Settings › Automations sets for every run session.
 import { useId } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import {
-  BOT_RUN_CHAT_CLOSE_CHOICES as CHOICES,
-  type BotRunChatCloseAfter
-} from '../../../../../shared/bots/bot-run-chat-close'
+import { RUN_SESSION_CLOSE_CHOICES } from '../../../../../shared/automations/history/automation-run-session'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useBots } from '@/lib/bot-catalog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select'
 import { SettingsRow } from '../form-controls/SettingsFormControls'
@@ -17,6 +15,7 @@ import {
   useSettingsHostLabel
 } from '../host-scope/use-host-setting'
 import { botRunChatCloseLabel, botRunChatCloseTitle } from '../../bots/bot-run-chat-close-copy'
+import { formatRunSessionMinutes } from '../../automations/run-session/run-session-close-format'
 
 export function BotRunChatCloseDefaultSetting({
   settings,
@@ -26,12 +25,13 @@ export function BotRunChatCloseDefaultSetting({
   updateSettings: (updates: Partial<GlobalSettings>) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
   const labelId = useId()
   // Bots on a server follow that server's own default, like its other host settings.
   const hostLabel = useSettingsHostLabel(LOCAL_SETTINGS_HOST_SCOPE.target)
   const { setting, update } = useHostSetting({
     owner: LOCAL_SETTINGS_HOST_SCOPE.target,
-    settingKey: 'botRunChatsCloseAfter',
+    settingKey: 'automationRunIdleCloseMinutes',
     localSettings: settings,
     updateLocalSettings: updateSettings,
     updateFailedMessage: getHostSettingUpdateFailedMessage(hostLabel, t)
@@ -49,8 +49,8 @@ export function BotRunChatCloseDefaultSetting({
       description={
         <>
           {t(
-            'bots.runChatClose.defaultDescription',
-            'Closes finished chats from automations that start a new conversation each run. Never closes Home Chats, chats linked to a thread, handoff chats, or a chat that is still working. History stays in Session History.'
+            'bots.runChatClose.sharedDefaultDescription',
+            'Closes finished chats from automations that start a new conversation each run, after the same idle time as other automation runs (Settings › Automations). Never closes Home Chats, chats linked to a thread, or handoff chats. History stays in Session History.'
           )}
           {overrides.length > 0 ? (
             <span className="mt-1 block">
@@ -63,12 +63,12 @@ export function BotRunChatCloseDefaultSetting({
       }
       control={
         <Select
-          value={value ?? ''}
+          value={value === null ? '' : String(value)}
           disabled={value === null}
           onValueChange={(next) => {
-            const choice = CHOICES.find((entry) => entry === next)
-            if (choice) {
-              void update(choice satisfies BotRunChatCloseAfter)
+            const choice = RUN_SESSION_CLOSE_CHOICES.find((entry) => String(entry) === next)
+            if (choice !== undefined) {
+              void update(choice)
             }
           }}
         >
@@ -76,9 +76,9 @@ export function BotRunChatCloseDefaultSetting({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {CHOICES.map((choice) => (
-              <SelectItem key={choice} value={choice}>
-                {botRunChatCloseLabel(choice, t)}
+            {RUN_SESSION_CLOSE_CHOICES.map((choice) => (
+              <SelectItem key={choice} value={String(choice)}>
+                {formatRunSessionMinutes(choice, t, intlLocale)}
               </SelectItem>
             ))}
           </SelectContent>

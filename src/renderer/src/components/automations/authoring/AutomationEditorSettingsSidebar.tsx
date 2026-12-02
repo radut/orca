@@ -225,6 +225,15 @@ export function AutomationEditorSettingsSidebar({
           hasEventThread={botEventsHaveThreads(draft.eventsOnly === true, saved?.on ?? [])}
           onChange={(bot) => onDraftChange((current) => ({ ...current, bot }))}
         />
+        {botTarget.runsIn === 'new' ? (
+          <div className="mb-4">
+            <AutomationRunSessionCloseField
+              draft={draft}
+              pickerTriggerClassName={pickerTriggerClassName}
+              onDraftChange={onDraftChange}
+            />
+          </div>
+        ) : null}
       </aside>
     )
   }

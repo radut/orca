@@ -1,5 +1,4 @@
 import type { Bot } from '../../shared/bot-types'
-import { botRunChatCloseAfterMs } from '../../shared/bots/bot-run-chat-close'
 import { earliestRunChatDeadline, RunChatCloseTimer } from './bot-run-chat-close-timer'
 import { RunChatList, type Entry, type Line } from './bot-run-chat-close-list'
 import { decideRunChat, restarted, type BotRunChatCloseDeps } from './bot-run-chat-close-decision'
@@ -36,7 +35,7 @@ export class BotRunChatCloser {
   }
 
   arm(bot: Bot, sessionId: string): void {
-    const ms = this.closeAfterMs(bot)
+    const ms = this.closeAfterMs(bot, sessionId)
     if (ms === null) {
       return
     }
@@ -67,7 +66,7 @@ export class BotRunChatCloser {
     if (!this.deps.wasRunChat(sessionId)) {
       return false
     }
-    if (this.closeAfterMs(bot) === null) {
+    if (this.closeAfterMs(bot, sessionId) === null) {
       return true
     }
     const entry: Entry = {
@@ -172,7 +171,7 @@ export class BotRunChatCloser {
         }
         this.checkedThisLaunch.delete(entry.sessionId)
         changes.push(next ?? { sessionId: entry.sessionId, removed: true })
-        const ms = this.closeAfterMs(bot)
+        const ms = this.closeAfterMs(bot, entry.sessionId)
         if (next && ms !== null) {
           this.timer.earlier(next.since + ms)
         }
@@ -228,7 +227,7 @@ export class BotRunChatCloser {
     const bots = new Map(this.deps.bots().map((bot) => [bot.id, bot]))
     const due = [...byChat.values()].flatMap((entry) => {
       const bot = this.waitsForWake(entry) ? undefined : bots.get(entry.botId)
-      const ms = bot ? this.closeAfterMs(bot) : null
+      const ms = bot ? this.closeAfterMs(bot, entry.sessionId) : null
       return bot && ms !== null && entry.since + ms <= now ? [{ entry, bot }] : []
     })
     if (due.length === 0) {
@@ -287,7 +286,7 @@ export class BotRunChatCloser {
     const bots = new Map(this.deps.bots().map((bot) => [bot.id, bot]))
     const next = earliestRunChatDeadline(byChat.values(), (entry) => {
       const bot = bots.get(entry.botId)
-      return bot && !this.waitsForWake(entry) ? this.closeAfterMs(bot) : null
+      return bot && !this.waitsForWake(entry) ? this.closeAfterMs(bot, entry.sessionId) : null
     })
     const backoff = Math.min(
       FAILED_SWEEP_RETRY_MS * 2 ** Math.max(0, this.failures - 1),
@@ -296,13 +295,13 @@ export class BotRunChatCloser {
     return next !== null && this.failedAt !== null ? Math.max(next, this.failedAt + backoff) : next
   }
 
-  private closeAfterMs(bot: Bot): number | null {
-    return botRunChatCloseAfterMs(bot, this.deps.hostDefault())
+  private closeAfterMs(bot: Bot, sessionId: string): number | null {
+    return this.deps.closeAfterMs(bot, sessionId)
   }
 
   private windowsKey(): string {
     return JSON.stringify([
-      this.deps.hostDefault(),
+      this.deps.closePolicyKey(),
       this.deps.bots().map((bot) => [bot.id, bot.runChatsCloseAfter ?? null])
     ])
   }

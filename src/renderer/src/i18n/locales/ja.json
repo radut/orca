@@ -30453,6 +30453,22 @@
         "expired": "サインインの有効期限が切れました。もう一度お試しください。",
         "couldNotSignIn": "サインインできませんでした。もう一度お試しください。"
       }
+    },
+    "runChatClose": {
+      "hours24": "24 時間",
+      "days7": "7 日",
+      "never": "なし",
+      "title": "終了した実行チャットを閉じるまで",
+      "overriddenBy": "{{bots}} で上書きされています。",
+      "group": "自動化の実行",
+      "shortTitle": "閉じるまで",
+      "defaultValue": "デフォルト ({{duration}})",
+      "useDefault": "デフォルトを使用 ({{duration}})",
+      "footNever": "この Bot の終了した実行チャットは、閉じるまで開いたままです。",
+      "footOverride": "デフォルト ({{duration}}) を上書きします。履歴はセッション履歴に残ります。",
+      "footDefaultOn": "{{computer}} のデフォルトに従います。履歴はセッション履歴に残ります。",
+      "sharedDefaultDescription": "実行ごとに新しい会話を始める自動化の終了したチャットを、他の自動化の実行と同じアイドル時間の後に閉じます (設定 › 自動化)。ホームチャット、スレッドにリンクされたチャット、引き継ぎチャットは閉じません。履歴はセッション履歴に残ります。",
+      "footSharedDefault": "設定の自動化の実行のデフォルトに従います。履歴はセッション履歴に残ります。"
     }
   },
   "speechModelUpdate": {

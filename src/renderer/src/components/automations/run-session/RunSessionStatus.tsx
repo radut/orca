@@ -5,7 +5,16 @@ import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useNow } from '@/lib/window-activity/use-now'
 import { formatRunSessionOutcome, formatRunSessionTimer } from './run-session-close-format'
 
-/** "Idle 14h / 24h", "Waiting for you 2d / 5d", or why the session closed; nothing for older runs. */
+/** "Idle 14h / 24h", "Waiting for you 2d / 5d", or why the session closed; null for older runs. */
+export function useRunSessionText(session: AutomationRunSessionState | undefined): string | null {
+  const t = useTranslate()
+  const intlLocale = useIntlLocale()
+  const timed = session?.phase === 'idle' || session?.phase === 'waiting'
+  const now = useNow(60_000, timed)
+  const view = runSessionTimerView(session, now)
+  return view ? formatRunSessionTimer(view, t, intlLocale) : formatRunSessionOutcome(session, t)
+}
+
 export function RunSessionStatus({
   session,
   className
@@ -13,14 +22,7 @@ export function RunSessionStatus({
   session: AutomationRunSessionState | undefined
   className?: string
 }): React.JSX.Element | null {
-  const t = useTranslate()
-  const intlLocale = useIntlLocale()
-  const timed = session?.phase === 'idle' || session?.phase === 'waiting'
-  const now = useNow(60_000, timed)
-  const view = runSessionTimerView(session, now)
-  const text = view
-    ? formatRunSessionTimer(view, t, intlLocale)
-    : formatRunSessionOutcome(session, t)
+  const text = useRunSessionText(session)
   if (!text) {
     return null
   }

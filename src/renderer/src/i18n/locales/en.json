@@ -31534,7 +31534,6 @@
       "days7": "7 days",
       "never": "Never",
       "title": "Close finished run chats after",
-      "defaultDescription": "Closes finished chats from automations that start a new conversation each run. Never closes Home Chats, chats linked to a thread, handoff chats, or a chat that is still working. History stays in Session History.",
       "overriddenBy": "Overridden by {{bots}}.",
       "group": "Automation runs",
       "shortTitle": "Close after",
@@ -31543,7 +31542,8 @@
       "footNever": "This bot's finished run chats stay open until you close them.",
       "footOverride": "Overrides the default ({{duration}}). History stays in Session History.",
       "footDefaultOn": "Follows the default on {{computer}}. History stays in Session History.",
-      "footDefault": "Follows the default in Bots settings. History stays in Session History."
+      "sharedDefaultDescription": "Closes finished chats from automations that start a new conversation each run, after the same idle time as other automation runs (Settings › Automations). Never closes Home Chats, chats linked to a thread, or handoff chats. History stays in Session History.",
+      "footSharedDefault": "Follows the automation run default in Settings. History stays in Session History."
     }
   },
   "plugins": {

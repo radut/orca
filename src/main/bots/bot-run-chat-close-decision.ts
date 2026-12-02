@@ -1,8 +1,4 @@
 import type { Bot } from '../../shared/bot-types'
-import {
-  botRunChatCloseAfterMs,
-  type BotRunChatCloseAfter
-} from '../../shared/bots/bot-run-chat-close'
 import type { Entry, RunChatListFile } from './bot-run-chat-close-list'
 
 /** One of the bot's chats as the closer sees it now; null when it is gone or closed. */
@@ -20,7 +16,11 @@ export type BotRunChatCloseDeps = RunChatListFile & {
   readAutomaticRetirement?: (sessionId: string) => Promise<'automatic' | 'other' | 'unverified'>
   now: () => number
   bots: () => readonly Bot[]
-  hostDefault: () => BotRunChatCloseAfter
+  /** How long the chat may sit idle, by the run session rule its automation, bot and host give; null
+   *  for never. */
+  closeAfterMs: (bot: Bot, sessionId: string) => number | null
+  /** Changes whenever a close time may have, so the timer is set again. */
+  closePolicyKey: () => string
   /** Throws while chat records can't be read, so a sweep then never mistakes a chat for gone. */
   ready: () => Promise<void>
   /** Reads this one chat's record; for one an agent reopened, its own tab doesn't count as in use. */
@@ -80,7 +80,7 @@ export async function decideRunChat(
       return parked(true)
     }
     // Re-read each time: Close after can change while the checks run.
-    const ms = botRunChatCloseAfterMs(current, deps.hostDefault())
+    const ms = deps.closeAfterMs(current, entry.sessionId)
     const since = Math.max(entry.since, chat.lastActivityAt)
     return !waking && (ms === null || since + ms > now) ? restarted(entry, since) : 'due'
   }

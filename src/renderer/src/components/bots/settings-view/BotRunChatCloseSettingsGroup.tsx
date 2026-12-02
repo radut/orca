@@ -8,7 +8,8 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { formatRunSessionMinutes } from '../../automations/run-session/run-session-close-format'
 import { botTarget } from '@/lib/bot-hosts'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -32,15 +33,16 @@ export function BotRunChatCloseSettingsGroup({
   update: (updates: BotUpdateParams['updates']) => Promise<Bot | null>
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const localDefault = useAppStore((state) => state.settings?.botRunChatsCloseAfter)
+  const intlLocale = useIntlLocale()
+  const localDefault = useAppStore((state) => state.settings?.automationRunIdleCloseMinutes)
   const updateSettings = useAppStore((state) => state.updateSettings)
   const computer = useBotComputerName(bot)
   const remote = bot.hostId !== 'local'
   // The bot's own computer closes its chats, so its default is that computer's.
   const { setting } = useHostSetting({
     owner: botTarget(bot),
-    settingKey: 'botRunChatsCloseAfter',
-    localSettings: { botRunChatsCloseAfter: localDefault },
+    settingKey: 'automationRunIdleCloseMinutes',
+    localSettings: { automationRunIdleCloseMinutes: localDefault },
     updateLocalSettings: updateSettings,
     updateFailedMessage: getHostSettingUpdateFailedMessage(computer, t)
   })
@@ -48,11 +50,11 @@ export function BotRunChatCloseSettingsGroup({
   if (setting.state !== 'ready') {
     return null
   }
-  const fallback = botRunChatCloseLabel(setting.value, t)
+  // The one idle time every automation run session follows on that computer.
+  const fallback = formatRunSessionMinutes(setting.value, t, intlLocale)
   const own = bot.runChatsCloseAfter
-  const effective = own ?? setting.value
   const foot =
-    effective === 'never'
+    own === 'never' || (!own && setting.value === 0)
       ? t(
           'bots.runChatClose.footNever',
           "This bot's finished run chats stay open until you close them."
@@ -70,8 +72,8 @@ export function BotRunChatCloseSettingsGroup({
               { computer }
             )
           : t(
-              'bots.runChatClose.footDefault',
-              'Follows the default in Bots settings. History stays in Session History.'
+              'bots.runChatClose.footSharedDefault',
+              'Follows the automation run default in Settings. History stays in Session History.'
             )
   return (
     <SettingsInsetGroup title={t('bots.runChatClose.group', 'Automation runs')} foot={foot}>
