@@ -31,7 +31,14 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
   const [open, setOpen] = useState(false)
   const hostId = useAppStore(selectActiveUsageHostId)
   const target = useMemo(() => usageHostTarget(hostId), [hostId])
-  const reading = useHostUsage(target)
+  const contactKey = useAppStore((s) => {
+    const status =
+      target?.kind === 'environment'
+        ? s.runtimeStatusByEnvironmentId.get(target.environmentId)
+        : undefined
+    return `${status?.connectionGeneration ?? 0}:${status?.hostContactEpoch ?? 0}`
+  })
+  const reading = useHostUsage(target, contactKey)
   const environmentName = useAppStore((s) =>
     target?.kind === 'environment'
       ? (s.runtimeEnvironments.find((env) => env.id === target.environmentId)?.name ?? null)

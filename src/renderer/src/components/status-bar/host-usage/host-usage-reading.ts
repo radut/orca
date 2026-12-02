@@ -33,9 +33,10 @@ export function hostRamUsedMib(resources: HostResources): number {
   return Math.max(0, resources.ramTotalMib - resources.ramAvailableMib)
 }
 
-/** "9.1/16 GiB": short enough for the status bar. */
+/** "9.1/16 GiB", "1.2/3.8 GiB": short enough for the status bar; small totals keep a decimal. */
 export function formatHostRamShort(resources: HostResources): string {
   const used = (hostRamUsedMib(resources) / 1024).toFixed(1)
-  const total = Math.round(resources.ramTotalMib / 1024)
+  const totalGib = resources.ramTotalMib / 1024
+  const total = totalGib < 10 ? totalGib.toFixed(1) : String(Math.round(totalGib))
   return `${used}/${total} GiB`
 }
