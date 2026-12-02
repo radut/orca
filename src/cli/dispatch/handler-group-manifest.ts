@@ -106,6 +106,18 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('../files/file.js')).FILE_HANDLERS
   },
   {
+    name: 'review',
+    keys: [
+      'review run',
+      'review findings',
+      'review auto',
+      'review reviewers',
+      'review status',
+      'review cancel'
+    ],
+    load: async () => (await import('../review/review.js')).REVIEW_HANDLERS
+  },
+  {
     name: 'terminal',
     keys: [
       'terminal list',
