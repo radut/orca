@@ -29,13 +29,15 @@ import { NativeChatModelCombobox } from './NativeChatModelCombobox'
 import { useNativeChatPickerFocusReturn } from '../../../composer/focus/native-chat-picker-focus-return'
 import { NativeChatSessionOptionRows } from './NativeChatSessionOptionRows'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
-import { NativeChatSessionOptionPickerTrigger } from './NativeChatSessionOptionPickerTrigger'
+import {
+  NativeChatAppliesAfterTurnNote,
+  NativeChatSessionOptionPickerTrigger
+} from './NativeChatSessionOptionPickerTrigger'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { NativeChatHarnessSwitcherPopover } from './NativeChatHarnessSwitcherPopover'
 import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
 import { useNativeChatViewGuard } from '../../../pane/ownership/native-chat-view-memory'
 import { hasNativeChatTurnOptionPick } from '../../../../../../../shared/native-chat/input/session-options/native-chat-turn-option-picks'
-import { NativeChatAppliesAfterTurnNote } from './NativeChatSessionOptionPickerTrigger'
 
 export type NativeChatSessionOptionPickersProps = {
   surface: SessionOptionsSurface | null
