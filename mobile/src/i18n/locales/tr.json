@@ -382,7 +382,6 @@
     },
     "composer": {
       "addToMessage": "Mesaja ekle",
-      "attachImage": "Görsel ekle",
       "askAnything": "İstediğinizi sorun",
       "cancelEditing": "Düzenlemeyi iptal et",
       "saveEditedMessage": "Düzenlenen mesajı kaydet",
@@ -3588,6 +3587,8 @@
       "photos": "Fotoğraflar",
       "skills": "Beceriler",
       "workspaceFile": "Çalışma alanı dosyası",
+      "videos": "Videolar",
+      "videoSource": "Fotoğraf arşivinden",
       "plan": "Önce planla",
       "goal": "Hedef belirle"
     },
@@ -4190,6 +4191,10 @@
       "skip": "Atla",
       "stop": "Durdur",
       "yes": "Evet"
+    },
+    "nativeChatFileAttachments": {
+      "pastedTextTooLarge": "Bu yapıştırma {{max}} MB üzerinde, bu yüzden eklenemiyor",
+      "terminalFileReference": "Telefonumdan dosya, bu bilgisayara {{path}} olarak kaydedildi"
     },
     "terminalInputActions": {
       "attach": "Fotoğraf veya dosya ekle",
