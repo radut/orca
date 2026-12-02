@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactElement } from 'react'
 import { AccessibilityInfo, Animated, Platform, RefreshControl, View } from 'react-native'
 import { isBotsListRow, useMobileBotsListParts } from '../../bots/use-mobile-bots-list-parts'
+import { MobileHostFleetSection } from '../../fleet/MobileHostFleetSection'
 import { TransientToast } from '../../components/feedback/TransientToast'
 import { DesktopLinkPairingBanner } from '../../components/host-connection/DesktopLinkPairingBanner'
 import { useOptionalHostProtocolGates } from '../../components/host-connection/host-protocol-gates-context'
@@ -303,14 +304,20 @@ export function HostWorkspaceList({
     chatsHidden && connState === 'connected' ? (
       <DesktopLinkPairingBanner onRepair={() => router.push('/pair-scan')} />
     ) : null
-  const listHeader = desktopLinkBanner ? (
-    <>
-      {pageTitle?.element}
-      {desktopLinkBanner}
-    </>
-  ) : (
-    pageTitle?.element
-  )
+  // The coordinator's Fleet sits right above its Bots, which lead the list.
+  const fleetSection = hostId ? (
+    <MobileHostFleetSection hostId={hostId} navigate={actions.navigateFromHostList} />
+  ) : null
+  const listHeader =
+    desktopLinkBanner || fleetSection ? (
+      <>
+        {pageTitle?.element}
+        {desktopLinkBanner}
+        {fleetSection}
+      </>
+    ) : (
+      pageTitle?.element
+    )
 
   return (
     <>
