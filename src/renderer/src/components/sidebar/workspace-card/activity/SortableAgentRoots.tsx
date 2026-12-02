@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   DndContext,
   DragOverlay,
@@ -70,13 +71,17 @@ export function SortableAgentRoots({ keys, onMove, renderRoot }: Props): React.J
           </SortableAgentRoot>
         ))}
       </SortableContext>
-      <DragOverlay dropAnimation={null}>
-        {activeKey ? (
-          <div className="pointer-events-none rounded-md bg-sidebar-accent shadow-md opacity-95">
-            {renderRoot(activeKey)}
-          </div>
-        ) : null}
-      </DragOverlay>
+      {/* In body, so a transformed or clipped sidebar ancestor cannot detach the ghost from the pointer. */}
+      {createPortal(
+        <DragOverlay dropAnimation={null}>
+          {activeKey ? (
+            <div className="pointer-events-none rounded-md border border-border bg-sidebar-accent shadow-floating">
+              {renderRoot(activeKey)}
+            </div>
+          ) : null}
+        </DragOverlay>,
+        document.body
+      )}
     </DndContext>
   )
 }
@@ -125,7 +130,7 @@ function SortableAgentRoot({
         'select-none',
         // The row stays as a gap where it will land; the overlay follows the pointer.
         isDragging && 'opacity-30',
-        isOver && active && !isDragging && 'rounded-md ring-1 ring-ring/40'
+        isOver && active && !isDragging && 'rounded-md ring-1 ring-ring'
       )}
     >
       {children}
