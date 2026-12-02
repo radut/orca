@@ -68,3 +68,25 @@ export const TerminalSetAutoRestoreFit = lazyZodSchema(() =>
     ms: z.number().nullable()
   })
 )
+
+export const TerminalRestartAgent = lazyZodSchema(() =>
+  TerminalHandle.extend({
+    mode: z.enum(['resume', 'fresh']),
+    agent: requiredString('Missing agent'),
+    sessionId: z.string().min(1).max(512).nullable(),
+    transcriptPath: z.string().min(1).max(4096).nullable()
+  })
+)
+
+export const TerminalChatAgentState = lazyZodSchema(() =>
+  z
+    .object({
+      paneKey: z.string().min(1).max(512).optional(),
+      terminal: z.string().min(1).max(512).optional(),
+      // The user's Stop retrying: no further automatic resume until the agent runs again.
+      cancelRestart: z.literal(true).optional()
+    })
+    .refine((params) => params.paneKey !== undefined || params.terminal !== undefined, {
+      message: 'Missing pane key or terminal'
+    })
+)
