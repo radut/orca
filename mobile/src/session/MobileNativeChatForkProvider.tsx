@@ -85,7 +85,12 @@ export function MobileNativeChatForkProvider({
         openWorktree: (worktreeId, name, warning) =>
           current.router.push(
             workspaceRouteHref(
-              hostNewWorktreeSessionRoute(current.hostId, worktreeId, name, warning),
+              hostNewWorktreeSessionRoute(
+                current.hostId,
+                worktreeId,
+                name,
+                warning ? { text: warning } : undefined
+              ),
               executionHost
             )
           )

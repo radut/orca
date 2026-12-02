@@ -1,7 +1,8 @@
 import type { RpcSuccess } from '../../../transport/rpc/rpc-wire-types'
 import { sessionTabCreateTerminal } from '../../../session/tabs/mobile-session-tab-write-operations'
-import { triggerSuccess, triggerError } from '../../../platform/haptics/haptics'
+import { triggerError, triggerSelection } from '../../../platform/haptics/haptics'
 import { terminalCreateCopy } from './mobile-session-terminal-create-copy'
+import { useHostUpdateToast } from '../../../host-update-notice/HostUpdateNotice'
 import { createMobileSessionTerminalCreateFeedback } from './mobile-session-terminal-create-feedback'
 import { buildTerminalSendParams } from '../../input-delivery/terminal-send-request'
 import { terminalRecordsEqual } from '../inventory/mobile-terminal-records'
@@ -65,6 +66,7 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionAttach
     fetchSessionTabs
   } = scope
   const captureCreateOwner = useMobileTerminalCreateRouteOwner(scope)
+  const hostUpdate = useHostUpdateToast()
 
   type CreateOutcome = 'created' | 'accepted' | 'busy' | 'unavailable' | 'reported-failure'
   async function handleCreateTerminal(
@@ -84,10 +86,12 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionAttach
       showToast,
       options
     })
-    if (
-      !client ||
-      (sourceFork && (!hostSupportsMobileChatFork(hostCapabilities) || !isCurrent()))
-    ) {
+    // A connected host without the fork method is too old: the shared update line names it.
+    if (client && sourceFork && !hostSupportsMobileChatFork(hostCapabilities)) {
+      reportFork(hostUpdate)
+      return sourceOutcome('unavailable')
+    }
+    if (!client || (sourceFork && !isCurrent())) {
       reportFork(terminalCreateCopy.forkUnavailable(agentName))
       return sourceOutcome('unavailable')
     }
@@ -103,6 +107,7 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionAttach
 
     setCreating(true)
     setCreateError('')
+    triggerSelection()
 
     try {
       if (
@@ -257,7 +262,6 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionAttach
               if (result.send?.accepted === false) {
                 throw new Error(terminalCreateCopy.inputLocked())
               }
-              triggerSuccess()
               showToast(options.successToast ?? terminalCreateCopy.notesSent())
               options.onPromptSent?.()
             })
@@ -270,7 +274,6 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionAttach
               )
             })
         } else if (options?.successToast) {
-          triggerSuccess()
           showToast(options.successToast)
         }
       } else {
