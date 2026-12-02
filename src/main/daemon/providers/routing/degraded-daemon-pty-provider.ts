@@ -228,9 +228,7 @@ export class DegradedDaemonPtyProvider implements IPtyProvider {
 
   getDefaultShell = async (): Promise<string> => this.fallback.getDefaultShell()
 
-  async getProfiles(): Promise<{ name: string; path: string }[]> {
-    return this.fallback.getProfiles()
-  }
+  getProfiles = async (): Promise<{ name: string; path: string }[]> => this.fallback.getProfiles()
 
   onData = (callback: (payload: PtyDataEvent) => void): (() => void) =>
     this.listeners.onData(callback)
