@@ -20,8 +20,8 @@ type IdentifiedPty = Pick<
 /**
  * Live terminals whose agent the host can name (process, launch or title) but that never reported
  * a status, e.g. an agent left at its prompt across a restart. The desktop card lists these, so the
- * phone must too. Their timestamps sit past the staleness window: with no status there is no
- * evidence of work, so clients draw them "No recent update" and they never raise workspace status.
+ * phone must too. With no status there is no evidence of work, so they publish as done (at its
+ * prompt) with stale timestamps: consumers reading state alone never count them busy.
  */
 export function collectIdentifiedTerminalAgentSources<P extends IdentifiedPty>(args: {
   ptys: Iterable<P>
@@ -32,9 +32,19 @@ export function collectIdentifiedTerminalAgentSources<P extends IdentifiedPty>(a
   now: number
 }): RuntimeWorktreeAgentSource[] {
   const admittedPtyIds = new Set<string>()
+  const admittedHandles = new Set<string>()
+  // Hook rows with no PTY of their own still claim their tab for the agent they name.
+  const ptylessAgentsByTab = new Set<string>()
   for (const source of args.admitted.values()) {
     if (source.ptyId) {
       admittedPtyIds.add(source.ptyId)
+    }
+    if (source.terminalHandle) {
+      admittedHandles.add(source.terminalHandle)
+    }
+    const tabId = source.tabId ?? parsePaneKey(source.paneKey)?.tabId
+    if (!source.ptyId && tabId && source.agentType) {
+      ptylessAgentsByTab.add(`${tabId}\0${source.agentType}`)
     }
   }
   const staleAt = args.now - AGENT_STATUS_STALE_AFTER_MS - 1
@@ -42,6 +52,10 @@ export function collectIdentifiedTerminalAgentSources<P extends IdentifiedPty>(a
   for (const pty of args.ptys) {
     const paneKey = pty.connected ? args.paneKeyOf(pty) : null
     if (!paneKey || args.admitted.has(paneKey) || admittedPtyIds.has(pty.ptyId)) {
+      continue
+    }
+    const terminalHandle = args.handleOf(pty.ptyId)
+    if (terminalHandle && admittedHandles.has(terminalHandle)) {
       continue
     }
     const agent = resolvePublishedPaneAgentIdentity({
@@ -54,17 +68,20 @@ export function collectIdentifiedTerminalAgentSources<P extends IdentifiedPty>(a
     if (!agent) {
       continue
     }
+    const tabId = parsePaneKey(paneKey)?.tabId
+    if (tabId && ptylessAgentsByTab.has(`${tabId}\0${agent}`)) {
+      continue
+    }
     const at = Math.min(pty.lastOutputAt ?? staleAt, staleAt)
-    const terminalHandle = args.handleOf(pty.ptyId)
     sources.push({
       paneKey,
       ptyId: pty.ptyId,
       ...(terminalHandle ? { terminalHandle } : {}),
-      tabId: parsePaneKey(paneKey)?.tabId,
+      tabId,
       hasLivePty: true,
       worktreeId: pty.worktreeId,
       connectionId: pty.connectionId,
-      state: 'working',
+      state: 'done',
       agentType: agent,
       prompt: '',
       lastAssistantMessage: null,
