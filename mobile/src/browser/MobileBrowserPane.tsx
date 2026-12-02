@@ -15,7 +15,6 @@ import type {
   BrowserZoomState
 } from './page-interaction/browser-touch-geometry'
 import {
-  clearCachedBrowserFramesForWorktree,
   makeBrowserFrameCacheKey,
   peekCachedBrowserFrame,
   type PinchGesture
@@ -159,7 +158,7 @@ export function MobileBrowserPane({
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState !== 'active') {
-        clearCachedBrowserFramesForWorktree(worktreeId)
+        // Keep last cached frame across brief backgrounding so app resume paints immediately while the stream reconnects.
         setForegroundVisit(null)
         return
       }
