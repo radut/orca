@@ -1,4 +1,4 @@
-import { useContext, useMemo } from 'react'
+import { Fragment, useContext, useMemo } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import type { CodeBlockRunState } from '../../../../../src/shared/code-block-terminal-run'
 import { codeBlockRunOutputSegments } from '../../../../../src/shared/code-block-run-output-links'
@@ -36,10 +36,10 @@ export function MobileCodeBlockRunOutput({
       {state.output ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <Text selectable style={[styles.output, scaledMarkdownText(styles.output, textScale)]}>
-            {segments.map(({ text, url }, index) =>
+            {segments.map(({ text, start, url }) =>
               url ? (
                 <Text
-                  key={index}
+                  key={start}
                   accessibilityRole="link"
                   style={styles.link}
                   onPress={() => onOpenLink(url)}
@@ -47,7 +47,7 @@ export function MobileCodeBlockRunOutput({
                   {text}
                 </Text>
               ) : (
-                text
+                <Fragment key={start}>{text}</Fragment>
               )
             )}
           </Text>
