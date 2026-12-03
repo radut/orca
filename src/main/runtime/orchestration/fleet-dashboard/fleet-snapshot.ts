@@ -1,5 +1,6 @@
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { listFleetEvents } from '../db/fleet/fleet-event-store'
+import { hasQueuedMoves } from '../db/fleet/queued-move-store'
 import { listHostDrains } from '../db/hosts/host-drain-store'
 import { listOpenHostJobs } from '../db/hosts/host-job-store'
 import { listHostPools, listPoolMembers } from '../db/hosts/host-pool-store'
@@ -64,6 +65,12 @@ async function readHosts(runtime: OrcaRuntimeService): Promise<FleetHost[]> {
     )
   ) {
     void import('./fleet-drain-runner').then(({ resumeHostDrains }) => resumeHostDrains(runtime))
+  }
+  // Queued moves pause the same way.
+  if (hasQueuedMoves(db)) {
+    void import('./queued-moves/queued-move-runner').then(({ resumeQueuedMoves }) =>
+      resumeQueuedMoves(runtime)
+    )
   }
   const jobs = new Map<string, FleetHostJob[]>()
   for (const job of listOpenHostJobs(db)) {
