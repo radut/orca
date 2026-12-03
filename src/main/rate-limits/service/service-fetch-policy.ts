@@ -29,6 +29,7 @@ import {
 } from '../providers/claude/claude-live-usage-session-reports'
 import { readUserClaudeConfigDir } from '../../claude-accounts/profiles/claude-profile-paths'
 import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
+import { usesLinkedLogin } from '../../agent-logins/agent-login-selection-route'
 
 export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchTargets {
   private readonly claudeSessionReports = new ClaudeLiveUsageSessionReports()
@@ -73,6 +74,9 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
   }
 
   protected claudeUsageWithoutOAuth(): ProviderRateLimits {
+    if (this.claudeFetchTarget.runtime === 'host' && usesLinkedLogin('claude')) {
+      return claudeOAuthUsageDisabledResult()
+    }
     const live = this.liveClaudeUsage ? withoutResetWindows(this.liveClaudeUsage, Date.now()) : null
     return live?.session || live?.weekly ? live : claudeOAuthUsageDisabledResult()
   }
@@ -160,6 +164,10 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
   }
 
   ingestLiveClaudeRateLimits(event: ClaudeStatusLineRateLimits): void {
+    // The default directory survives a link switch, but a statusline post has no account ID.
+    if (this.claudeFetchTarget.runtime === 'host' && usesLinkedLogin('claude')) {
+      return
+    }
     // Wait for a selected-account snapshot rather than guessing live-post attribution.
     const snapshot = this.lastClaudeAuthSnapshot
     if (!snapshot) {
