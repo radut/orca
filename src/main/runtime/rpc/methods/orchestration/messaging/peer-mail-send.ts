@@ -22,11 +22,14 @@ import {
   BOT_REQUEST_UNREAD_NOTE_PAIRED,
   sentRequestAwaitsWord
 } from '../../../../../bots/bot-request-pending-view'
+import { runChatAttachmentAdmission } from './run-chat-mail-admission'
 import type { SendRecipientWarning } from './recipient-routing'
 import { uploadPeerMailFiles } from './peer-mail-files'
 import { PeerMailMessageType } from '../../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
+import { callOutcomeUnknown } from '../../../../orchestration/federation/remote-owned/remote-owned-answers'
 import {
   forgetPeerQuestionOut,
+  recordPeerHandoffOut,
   recordPeerQuestionOut
 } from '../../../../orchestration/federation/peer-mail/peer-questions-out'
 
@@ -106,6 +109,15 @@ export async function sendPeerMail(args: {
       asker: caller.address,
       threadId: params.threadId
     })
+  } else if (type === 'handoff') {
+    recordPeerHandoffOut(db, {
+      messageId: id,
+      conversationId: conversation.conversation_id,
+      environmentId: server.environmentId,
+      peerFingerprint: conversation.peer_fingerprint,
+      asker: caller.address,
+      threadId: params.threadId
+    })
   }
   try {
     const held = await deliverPeerMail(runtime, server, conversation, {
@@ -125,7 +137,9 @@ export async function sendPeerMail(args: {
     })
     warnings.push(...held)
   } catch (error) {
-    if (type === 'question') {
+    // A refusal there, or a send that never left, is forgotten; one the server may have taken, its
+    // answer lost on the way back, still waits for that answer.
+    if ((type === 'question' || type === 'handoff') && !callOutcomeUnknown(error)) {
       forgetPeerQuestionOut(db, id)
     }
     throw error
@@ -148,12 +162,19 @@ type SendInput = z.infer<typeof SendParams>
 /** `send --on` goes to the paired server and `send --on-client` to a paired computer; every other
  *  send, and every replay, runs `send`. */
 export function withPeerMailSend<R>(
-  send: (params: SendInput, ctx: RpcContext) => Promise<R>
+  send: (
+    params: SendInput,
+    ctx: RpcContext & { protectAttachments?: (chat: string) => void }
+  ) => Promise<R>
 ): (params: SendInput, ctx: RpcContext) => Promise<unknown> {
   return async (params, ctx) => {
     const { on, onClient } = params
     if ((on === undefined && onClient === undefined) || ctx.replayedMutationReceipt !== undefined) {
-      return await send(params, ctx)
+      using hold =
+        params.files?.length && ctx.runtime.botRunChatCloser
+          ? runChatAttachmentAdmission()
+          : undefined
+      return await send(params, hold ? { ...ctx, protectAttachments: hold.protect } : ctx)
     }
     const attested = ctx.orchestrationCompatibilityCallerAuthority
     if (onClient !== undefined) {
