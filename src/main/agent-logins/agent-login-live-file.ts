@@ -2,11 +2,10 @@
 // and copies the incoming copy over it. A link would let the agent write one account's refreshed
 // login into another's copy, or empty a copy on logout.
 import type { Stats } from 'node:fs'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import {
   chmod,
   chown,
-  copyFile,
   lstat,
   mkdir,
   readdir,
@@ -14,7 +13,8 @@ import {
   readlink,
   rm,
   rmdir,
-  stat
+  stat,
+  writeFile
 } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import {
@@ -55,16 +55,16 @@ async function keepBackup(path: string, dir: string): Promise<void> {
   await mkdir(dir, { recursive: true, mode: 0o700 })
   const stamp = new Date().toISOString().replace(/[:.]/g, '-')
   const name = basename(path)
-  await copyFile(path, join(dir, `${stamp}-${name}`))
-  await chmod(join(dir, `${stamp}-${name}`), 0o600)
+  const copy = join(dir, `${stamp}-${randomUUID().slice(0, 8)}-${name}`)
+  await writeFile(copy, await readFile(path), { mode: 0o600, flag: 'wx' })
   const kept = (await readdir(dir)).filter((entry) => entry.endsWith(`-${name}`)).sort()
   await Promise.all(
     kept.slice(0, Math.max(0, kept.length - BACKUPS_KEPT)).map((old) => rm(join(dir, old)))
   )
 }
 
-/** Replace `path` with `bytes` in one rename (temp in the same folder, fsynced), keeping the mode
- *  and owner of the file it replaces. A link at `path` is replaced, never written through. */
+/** Replace `path` with `bytes` in one rename (temp in the same folder, fsynced), keeping the owner
+ *  and owner mode bits of the file it replaces. A link at `path` is replaced, never written through. */
 export async function writeLoginFileAtomic(
   path: string,
   bytes: Uint8Array,
@@ -78,7 +78,8 @@ export async function writeLoginFileAtomic(
   }
   const temp = durableWriteTempPath(path)
   try {
-    const mode = plain ? plain.mode & 0o777 : 0o600
+    // The owner's bits only: another account's tokens must not inherit a looser mode.
+    const mode = (plain ? plain.mode & 0o700 : 0) || 0o600
     await writeTempFileDurable(temp, bytes, mode)
     await chmod(temp, mode)
     if (plain && process.platform !== 'win32') {
