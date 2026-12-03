@@ -10,6 +10,7 @@ import {
   readAgentLoginIdentity,
   type AgentLoginIdentity
 } from './agent-login-identity'
+import { capturedClaudeAccount } from './agent-login-claude-account'
 import { saveLiveLogin, withAgentLoginLock } from './agent-login-live-file'
 import { withRecord, type AgentLoginSlotService } from './agent-login-slot-service'
 import {
@@ -139,7 +140,14 @@ export async function placeConvertedLogin(
     ...record,
     activeLoginId: active ? match.id : record.activeLoginId,
     ...(active ? { switchedAt: Date.now() } : {}),
-    logins: record.logins.filter((login) => login.id !== loginId),
+    // A stored match takes the person Claude named with the newer login.
+    logins: record.logins
+      .filter((login) => login.id !== loginId)
+      .map((login) =>
+        login.id === match.id && stored.oauthAccount
+          ? { ...login, oauthAccount: stored.oauthAccount }
+          : login
+      ),
     accountExhaustedUntil:
       match.account && exhausted !== undefined && exhausted !== null
         ? { ...record.accountExhaustedUntil, [match.id]: exhausted }
@@ -225,12 +233,16 @@ export async function claimDefaultSignIns(service: AgentLoginSlotService): Promi
           continue
         }
         const current = next.agents[agent] ?? record
+        const captured = await capturedClaudeAccount(
+          await adapter.claudeConfigFile?.(service.deps.env())
+        )
         next = withRecord(next, agent, {
           ...current,
           activeLoginId: id,
           switchedAt: Date.now(),
           liveDigest,
-          logins: [...current.logins, { id, label: '', source: 'added' }]
+          ...captured.record,
+          logins: [...current.logins, { id, label: '', source: 'added', ...captured.login }]
         })
         next = await placeConvertedLogin(
           service,

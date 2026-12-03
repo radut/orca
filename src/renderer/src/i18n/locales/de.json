@@ -31167,6 +31167,7 @@
       "restartTerminal": "Konto gewechselt – starte {{agent}} im Terminal neu, um es zu verwenden.",
       "switchedTitle": "{{agent}} nutzt jetzt {{account}}",
       "switchedBody": "Die Nutzung von {{from}} ist aufgebraucht; angehaltene Arbeit geht mit {{account}} weiter.",
+      "reselectedBody": "Eine laufende Sitzung oder eine Anmeldung außerhalb von Orca hat die Anmeldung von {{agent}} geändert, daher hat Orca dieses Konto ausgewählt.",
       "accountNumber": "Konto {{n}}"
     },
     "picker": {

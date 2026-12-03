@@ -4,6 +4,7 @@ import { isAbsolute, join } from 'node:path'
 import { rm } from 'node:fs/promises'
 import { AGENT_LOGIN_ADAPTERS } from './agent-login-adapters'
 import { storedLoginFile } from './agent-login-catalog'
+import { capturedClaudeAccount } from './agent-login-claude-account'
 import { linkTarget, saveLiveLogin, withAgentLoginLock } from './agent-login-live-file'
 import { syncLiveLogin } from './agent-login-live-sync'
 import { withRecord, type AgentLoginSlotService } from './agent-login-slot-service'
@@ -33,7 +34,11 @@ export async function convertAgentLogins(
     if (await linkTarget(loginPath)) {
       throw new Error(`${loginPath} is already a link Orca didn't make; Orca leaves it alone.`)
     }
-    const { liveDigest: _stale, ...previous } = state.agents[agent] ?? emptyAgentLoginRecord()
+    const {
+      liveDigest: _stale,
+      liveAccountDigest: _named,
+      ...previous
+    } = state.agents[agent] ?? emptyAgentLoginRecord()
     const record: AgentLoginRecord = {
       ...previous,
       adopted: true,
@@ -46,7 +51,17 @@ export async function convertAgentLogins(
       saveLiveLogin(loginPath, converted)
     )
     if (liveDigest) {
-      next = withRecord(next, agent, { ...record, liveDigest })
+      const captured = await capturedClaudeAccount(
+        await adapter.claudeConfigFile?.(service.deps.env())
+      )
+      next = withRecord(next, agent, {
+        ...record,
+        liveDigest,
+        ...captured.record,
+        logins: record.logins.map((login) =>
+          login.id === convertedId ? { ...login, ...captured.login } : login
+        )
+      })
       // The default login joins the accounts: merged into the saved one it signs in as, or named.
       const who = await storedLoginIdentity(service, next, agent, convertedId)
       next = await placeConvertedLogin(service, next, agent, convertedId, who)

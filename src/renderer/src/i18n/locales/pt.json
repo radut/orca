@@ -32090,6 +32090,7 @@
       "restartTerminal": "Conta alterada: reinicie o {{agent}} no terminal para usá-la.",
       "switchedTitle": "{{agent}} agora usa {{account}}",
       "switchedBody": "O uso de {{from}} acabou; o trabalho parado continua com {{account}}.",
+      "reselectedBody": "Uma sessão em execução ou um login fora do Orca alterou o login de {{agent}}, então o Orca selecionou essa conta.",
       "accountNumber": "Conta {{n}}"
     },
     "picker": {

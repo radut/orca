@@ -23,6 +23,7 @@ import {
 import { claudeGlobalConfigPath } from './agent-login-identity'
 import { claimDefaultSignIns, placeOlderOriginals } from './agent-login-placement'
 import { syncLiveLogin } from './agent-login-live-sync'
+import { reconcileAndNoticeReselects } from './agent-login-live-reselect'
 import { normalizeClaudeRuntimeSelection } from '../claude-accounts/selection/runtime-selection'
 import { normalizeCodexRuntimeSelection } from '../codex-accounts/account-management/runtime-selection'
 
@@ -120,7 +121,7 @@ function watchLoginFiles(slots: AgentLoginSlotService): () => void {
   const saveChanged = (): void => {
     clearTimeout(pending)
     pending = setTimeout(
-      () => void slots.reconcileAll().then(() => claimDefaultSignIns(slots)),
+      () => void reconcileAndNoticeReselects(slots).then(() => claimDefaultSignIns(slots)),
       250
     )
   }

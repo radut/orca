@@ -52,10 +52,10 @@ export async function linkTarget(path: string): Promise<string | null> {
   return entry?.isSymbolicLink() ? resolve(dirname(path), await readlink(path)) : null
 }
 
-/** Copy `path` into `dir` under a timestamped name and keep the newest few. */
-async function keepBackup(path: string, dir: string): Promise<void> {
+/** Copy `path` into `dir` under a timestamped name and keep the newest few; returns the copy. */
+async function keepBackup(path: string, dir: string): Promise<string | null> {
   if (!(await lstatOrNull(path))?.isFile()) {
-    return
+    return null
   }
   await mkdir(dir, { recursive: true, mode: 0o700 })
   const stamp = new Date().toISOString().replace(/[:.]/g, '-')
@@ -66,6 +66,7 @@ async function keepBackup(path: string, dir: string): Promise<void> {
   await Promise.all(
     kept.slice(0, Math.max(0, kept.length - BACKUPS_KEPT)).map((old) => rm(join(dir, old)))
   )
+  return copy
 }
 
 /** Replace `path` with `bytes` in one rename (temp in the same folder, fsynced), keeping the owner
@@ -100,19 +101,20 @@ export async function writeLoginFileAtomic(
 }
 
 /** Put a copy of `source` at `path`. A missing copy (an account not signed in yet) moves the
- *  live file into the backups so the agent asks to sign in. Returns the new live digest. */
+ *  live file into the backups so the agent asks to sign in. Returns the new live digest and the
+ *  backup of the file it replaced. */
 export async function copyLoginOver(
   source: string,
   path: string,
   backupDir: string
-): Promise<string | null> {
+): Promise<{ digest: string | null; replaced: string | null }> {
   const bytes = await readFile(source).catch(() => null)
+  const replaced = await keepBackup(path, backupDir)
   if (bytes) {
-    return writeLoginFileAtomic(path, bytes, backupDir)
+    return { digest: await writeLoginFileAtomic(path, bytes, null), replaced }
   }
-  await keepBackup(path, backupDir)
   await rm(path, { force: true })
-  return null
+  return { digest: null, replaced }
 }
 
 /** Save the plain file at `path` into the copy `loginFile`, keeping the copy's previous bytes. */

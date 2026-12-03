@@ -3,6 +3,7 @@
 // as, and a login of another account never overwrites the selected one's copy.
 import { randomUUID } from 'node:crypto'
 import { storedLoginFile, type AgentLoginEntry } from './agent-login-catalog'
+import { capturedClaudeAccount } from './agent-login-claude-account'
 import {
   isSameAgentLogin,
   readAgentLoginIdentity,
@@ -66,27 +67,31 @@ export async function syncLiveLogin(
   if (!active) {
     return state
   }
+  const configFile = await adapter.claudeConfigFile?.(service.deps.env())
+  const captured = await capturedClaudeAccount(configFile)
+  const kept = { ...record, liveDigest: live, ...captured.record }
   if ((await liveLoginDigest(active.loginFile)) === live) {
-    return withRecord(state, agent, { ...record, liveDigest: live })
+    return withRecord(state, agent, kept)
   }
-  const who = await readAgentLoginIdentity(
-    adapter.identity,
-    loginPath,
-    await adapter.claudeConfigFile?.(service.deps.env())
-  )
-  if (!namesAnotherAccount(who, await entryIdentity(service, state, agent, active))) {
+  // Claude names the person only in its config: unless that changed since Orca last wrote or saw
+  // it (Claude signed in again), it still names whoever Orca selected.
+  const renamed =
+    !configFile ||
+    (record.liveAccountDigest !== undefined &&
+      record.liveAccountDigest !== captured.record.liveAccountDigest)
+  const who = await readAgentLoginIdentity(adapter.identity, loginPath, configFile)
+  if (!renamed || !namesAnotherAccount(who, await entryIdentity(service, state, agent, active))) {
     await saveLiveLogin(loginPath, active.loginFile)
-    return withRecord(state, agent, { ...record, liveDigest: live })
+    return withRecord(state, agent, kept)
   }
   // Signed in as someone else: kept as that account (merged into it when saved), now selected.
   const id = randomUUID()
   await saveLiveLogin(loginPath, storedLoginFile(service.deps.root, agent, id, loginPath))
   const next = withRecord(state, agent, {
-    ...record,
+    ...kept,
     activeLoginId: id,
     switchedAt: Date.now(),
-    liveDigest: live,
-    logins: [...record.logins, { id, label: '', source: 'added' }]
+    logins: [...record.logins, { id, label: '', source: 'added', ...captured.login }]
   })
   return placeConvertedLogin(service, next, agent, id, who)
 }

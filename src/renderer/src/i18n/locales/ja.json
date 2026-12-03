@@ -30756,6 +30756,7 @@
       "restartTerminal": "アカウントが変更されました。使用するにはターミナルで {{agent}} を再起動してください。",
       "switchedTitle": "{{agent}} は {{account}} を使用中です",
       "switchedBody": "{{from}} の使用量が上限に達しました。止まった作業は {{account}} で続きます。",
+      "reselectedBody": "実行中のセッションまたは Orca 外でのサインインにより {{agent}} のログインが変更されたため、Orca はそのアカウントを選択しました。",
       "accountNumber": "アカウント {{n}}"
     },
     "picker": {

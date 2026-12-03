@@ -11,12 +11,7 @@ import {
   type AgentLoginAccount,
   type AgentLoginEntry
 } from './agent-login-catalog'
-import {
-  copyLoginOver,
-  liveLoginBackupDir,
-  liveLoginDigest,
-  withAgentLoginLock
-} from './agent-login-live-file'
+import { withAgentLoginLock } from './agent-login-live-file'
 import {
   emptyAgentLoginRecord,
   readAgentLoginState,
@@ -24,6 +19,7 @@ import {
   type AgentLoginRecord,
   type AgentLoginStateFile
 } from './agent-login-state-file'
+import { switchLoginFiles } from './agent-login-switch-files'
 import { agentLoginReadings, type AgentLoginReading } from './agent-login-usage'
 
 export type AgentLoginSwitchReason = 'manual' | 'auto' | 'convert' | 'usage-limit'
@@ -187,7 +183,7 @@ export class AgentLoginSlotService {
     const adapter = this.adapter(agent, state)
     const loginPath = adapter.loginPath(this.deps.env())
     const lock = adapter.lockDir?.(loginPath) ?? null
-    const { synced, from, to, liveDigest } = await withAgentLoginLock(lock, async () => {
+    const { synced, from, to, files } = await withAgentLoginLock(lock, async () => {
       const saved = await this.deps.syncLiveLogin(this, state, agent)
       const entries = await this.entries(agent, saved)
       const target = entries.find((login) => login.id === loginId)
@@ -198,29 +194,27 @@ export class AgentLoginSlotService {
         throw new Error('That account is still out of usage.')
       }
       const activeId = saved.agents[agent]?.activeLoginId
-      const current = await liveLoginDigest(loginPath)
-      const written =
-        current !== null && current === (await liveLoginDigest(target.loginFile))
-          ? current
-          : await copyLoginOver(
-              target.loginFile,
-              loginPath,
-              liveLoginBackupDir(this.deps.root, agent)
-            )
-      return {
-        synced: saved,
-        from: entries.find((login) => login.id === activeId),
-        to: target,
-        liveDigest: written
-      }
+      const outgoing = entries.find((login) => login.id === activeId)
+      const files = await switchLoginFiles({
+        root: this.deps.root,
+        agent,
+        adapter,
+        env: this.deps.env(),
+        loginPath,
+        record: saved.agents[agent],
+        from: outgoing,
+        to: target
+      })
+      return { synced: saved, from: outgoing, to: target, files }
     })
     const record = synced.agents[agent] ?? emptyAgentLoginRecord()
-    const { liveDigest: _previous, ...rest } = record
+    const { liveDigest: _previous, liveAccountDigest: _named, ...rest } = record
     const next = withRecord(synced, agent, {
       ...rest,
       activeLoginId: to.id,
       switchedAt: Date.now(),
-      ...(liveDigest ? { liveDigest } : {})
+      ...(files.liveDigest ? { liveDigest: files.liveDigest } : {}),
+      ...(files.liveAccountDigest ? { liveAccountDigest: files.liveAccountDigest } : {})
     })
     await this.save(next)
     try {

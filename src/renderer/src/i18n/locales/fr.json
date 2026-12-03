@@ -31658,6 +31658,7 @@
       "restartTerminal": "Compte changé : redémarrez {{agent}} dans le terminal pour l’utiliser.",
       "switchedTitle": "{{agent}} utilise maintenant {{account}}",
       "switchedBody": "L’usage de {{from}} est épuisé ; le travail arrêté reprend avec {{account}}.",
+      "reselectedBody": "Une session en cours ou une connexion en dehors d'Orca a modifié la connexion de {{agent}} ; Orca a donc sélectionné ce compte.",
       "accountNumber": "Compte {{n}}"
     },
     "picker": {

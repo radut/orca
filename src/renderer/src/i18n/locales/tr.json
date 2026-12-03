@@ -31589,6 +31589,7 @@
       "restartTerminal": "Hesap değişti — kullanmak için terminalde {{agent}} aracını yeniden başlatın.",
       "switchedTitle": "{{agent}} artık {{account}} kullanıyor",
       "switchedBody": "{{from}} hesabının kullanımı bitti; durmuş iş {{account}} ile sürüyor.",
+      "reselectedBody": "Çalışan bir oturum veya Orca dışında yapılan bir oturum açma {{agent}} oturumunu değiştirdi, bu yüzden Orca o hesabı seçti.",
       "accountNumber": "Hesap {{n}}"
     },
     "picker": {

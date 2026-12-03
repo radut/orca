@@ -32028,6 +32028,7 @@
       "restartTerminal": "Account changed — restart {{agent}} in the terminal to use it.",
       "switchedTitle": "{{agent}} now uses {{account}}",
       "switchedBody": "Usage ran out on {{from}}; stopped work continues on {{account}}.",
+      "reselectedBody": "A running session or a sign-in outside Orca changed {{agent}}'s login, so Orca selected that account.",
       "accountNumber": "Account {{n}}"
     },
     "picker": {

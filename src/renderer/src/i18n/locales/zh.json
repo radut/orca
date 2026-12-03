@@ -31236,6 +31236,7 @@
       "restartTerminal": "账号已切换：在终端中重启 {{agent}} 即可使用。",
       "switchedTitle": "{{agent}} 现在使用 {{account}}",
       "switchedBody": "{{from}} 的用量已用完；已停止的工作在 {{account}} 上继续。",
+      "reselectedBody": "正在运行的会话或 Orca 之外的登录更改了 {{agent}} 的登录，因此 Orca 选择了该账户。",
       "accountNumber": "账户 {{n}}"
     },
     "picker": {

@@ -31529,6 +31529,7 @@
       "restartTerminal": "계정이 변경되었습니다. 사용하려면 터미널에서 {{agent}}를 다시 시작하세요.",
       "switchedTitle": "{{agent}}가 이제 {{account}}을(를) 사용합니다",
       "switchedBody": "{{from}}의 사용량이 소진되었습니다. 멈춘 작업은 {{account}}에서 계속됩니다.",
+      "reselectedBody": "실행 중인 세션 또는 Orca 외부의 로그인으로 {{agent}}의 로그인이 변경되어 Orca가 해당 계정을 선택했습니다.",
       "accountNumber": "계정 {{n}}"
     },
     "picker": {

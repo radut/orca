@@ -17,6 +17,8 @@ const StoredLogin = lazyZodSchema(() =>
     accountId: z.string().optional(),
     organizationId: z.string().optional(),
     email: z.string().optional(),
+    /** Claude's `oauthAccount` from when this login was saved, put back in the config on a switch. */
+    oauthAccount: z.record(z.string(), z.unknown()).optional(),
     /** Its place among unnamed accounts: shown as "Account N". */
     ordinal: z.number().optional(),
     exhaustedUntil: z.number().nullable().optional()
@@ -33,6 +35,9 @@ const AgentRecord = lazyZodSchema(() =>
     /** SHA-256 of the agent's login file as Orca last wrote or saved it: a different file there is
      *  the agent's own newer login. */
     liveDigest: z.string().optional(),
+    /** Claude: digest of the config's `oauthAccount` as Orca last wrote or saw it. Only a change
+     *  since then says the person signed in as someone else. */
+    liveAccountDigest: z.string().optional(),
     logins: z.array(StoredLogin).default([]),
     /** Saved-account usage seen exhausted, by account id. */
     accountExhaustedUntil: z.record(z.string(), z.number().nullable()).default({}),
