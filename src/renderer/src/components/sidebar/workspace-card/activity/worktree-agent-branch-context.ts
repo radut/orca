@@ -1,6 +1,7 @@
 import type { useWorktreeAgentDisplay } from './use-worktree-agent-display'
 
 import type { useWorktreeAgentExpansionState } from './worktree-card-agents-expansion-state'
+import type { SidebarAgentRowMove } from './use-sidebar-agent-row-move'
 
 export type SendTarget = { status: 'eligible' | 'disabled' | 'sending'; disabledReason?: string }
 
@@ -16,5 +17,7 @@ export type BranchContext = {
   onSend: (paneKey: string) => void
   toggleLineage: (paneKey: string) => void
   toggleIdle: (paneKey: string) => void
+  /** Moves a root row and its tab beside another root. */
+  onMoveRoot: SidebarAgentRowMove
   now: number
 }
