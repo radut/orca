@@ -35,8 +35,14 @@ export class UsageLimitChatHolds {
     }
   }
 
+  /** A chat on a login that still continues by itself keeps its hold. */
   settingsDisabled(): void {
-    this.watching.forEach(this.settle)
+    const { host } = this.deps
+    this.watching.forEach((id) => {
+      if (!host.usageLimitAutoContinue?.isEnabled(host.store.getRecord(id)?.provider)) {
+        this.settle(id)
+      }
+    })
   }
 
   clear(): void {
