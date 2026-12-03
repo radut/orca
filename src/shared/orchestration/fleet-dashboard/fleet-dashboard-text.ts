@@ -29,7 +29,7 @@ export function fleetHostStateLabel(
       }
       return host.workers.length > 1
         ? t('fleet.state.workersRunning', '{{n}} workers running', { n: host.workers.length })
-        : t('fleet.state.idle', 'No work here')
+        : t('fleet.state.noPlaced', 'No placed workers')
   }
 }
 
