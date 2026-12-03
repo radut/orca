@@ -11,6 +11,7 @@ import {
 import { resolveAbsoluteDirOverride } from '../../../../shared/file-access/absolute-dir-override'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
 
 // Share account-home resolution between create pins and recordless catalog fingerprints or pickers show another account's models.
 
@@ -29,6 +30,9 @@ export async function resolveStructuredClaudeAccountHomePath(
 ): Promise<string> {
   // Why only an account: System default keeps the launch-env and configured homes below.
   const router = deps.wslDistro ? undefined : getClaudeProfileRouter()
+  if (router && usesLinkedLogin('claude')) {
+    return router.systemDefaultHome()
+  }
   const accountHome = router
     ? await claudeRoutedHomeAsync(router, deps.purpose === 'identity' ? 'identity' : 'checked')
     : null
