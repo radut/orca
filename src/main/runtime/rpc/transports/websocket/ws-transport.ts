@@ -22,6 +22,7 @@ import {
 } from './source-admission/network-source-class'
 import { UnauthenticatedSourceCap } from './source-admission/ws-unauthenticated-source-cap'
 import type { WebSocketSourceGuard } from './source-admission/ws-network-source-guard'
+import { attachWebSocketUpgradeRouting, closeWebSocketUpgradeRoutes } from './ws-upgrade-routes'
 import { reserveBrowserTunnelOrcaListenerPort } from '../../../../browser/network/tunnels/browser-network-tunnel-destination-policy'
 
 export const WEBSOCKET_TRANSPORT_MAX_MESSAGE_BYTES = REMOTE_RUNTIME_MAX_INBOUND_FRAME_BYTES
@@ -253,9 +254,12 @@ export class WebSocketTransport implements RpcTransport {
     })
 
     const wss = new WebSocketServer({
-      server: httpServer,
+      noServer: true,
       maxPayload: WEBSOCKET_TRANSPORT_MAX_MESSAGE_BYTES
     })
+    attachWebSocketUpgradeRouting(httpServer, wss, (request) =>
+      this.sourceCap.noteAuthenticated(request.socket)
+    )
 
     wss.on('connection', (ws, request) => {
       this.peers.set(ws, {
@@ -282,6 +286,9 @@ export class WebSocketTransport implements RpcTransport {
     const releaseTunnelReservation = this.releaseTunnelReservation
     this.releaseTunnelReservation = () => {}
     try {
+      if (httpServer) {
+        closeWebSocketUpgradeRoutes()
+      }
       await stopNodeWebSocketTransport({
         wss,
         httpServer,
