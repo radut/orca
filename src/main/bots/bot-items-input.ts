@@ -1,6 +1,6 @@
 // What item writes take and give back, and the bounds every write is held to.
-import { access } from 'node:fs/promises'
 import { join } from 'node:path'
+import { access } from 'node:fs/promises'
 import {
   BOT_ITEM_LIMITS,
   type BotItemActor,
