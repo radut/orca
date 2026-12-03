@@ -8,6 +8,10 @@ import { getAppRailSearchEntry } from '../../app-rail/app-rail-search-entry'
 import { getActivityCenterSearchEntry } from '../../activity/settings/activity-center-search-entry'
 import { getEphemeralVmsSearchEntry } from '../virtual-machines/recipes/ephemeral-vms-search'
 import { getWslHostsExperimentalSearchEntry } from '../wsl/hosts/wsl-hosts-experimental-search'
+import {
+  getFleetExperimentalSearchEntry,
+  getWorkerFleetExperimentalSearchEntry
+} from '../../fleet/fleet-experimental-search'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
 /** Only a desktop's own chats read the switch: a web client's chats run on a host the switch
@@ -219,7 +223,9 @@ export const getExperimentalSearchEntry = createLocalizedCatalog(
       newWorktreeCardStyle: getNewWorktreeCardStyleSearchEntry(),
       appRail: getAppRailSearchEntry(),
       activityCenter: getActivityCenterSearchEntry(),
-      ephemeralVms: getEphemeralVmsSearchEntry()
+      ephemeralVms: getEphemeralVmsSearchEntry(),
+      fleetDashboard: getFleetExperimentalSearchEntry(),
+      workerFleet: getWorkerFleetExperimentalSearchEntry()
     }) satisfies Record<string, SettingsSearchEntry>
 )
 
