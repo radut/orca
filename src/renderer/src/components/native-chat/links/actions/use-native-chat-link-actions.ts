@@ -67,7 +67,7 @@ export function useNativeChatLinkClick(
 ): CommentMarkdownLinkClickHandler | undefined {
   const openFileLink = useNativeChatFileLinkClick(context, request, rootRef)
   const onLinkClick = useCallback<CommentMarkdownLinkClickHandler>(
-    (event, href) => {
+    (event, href, options) => {
       if (!context) {
         return
       }
@@ -81,7 +81,8 @@ export function useNativeChatLinkClick(
       }
       // Read at click time: settings and workspace ownership must not re-render the transcript.
       const state = useAppStore.getState()
-      const plainClickBehavior = nativeChatPlainLinkClickBehavior(state.settings)
+      const setting = nativeChatPlainLinkClickBehavior(state.settings)
+      const plainClickBehavior = options?.direct && setting === 'actions' ? 'open' : setting
       const anchor = event.currentTarget
       handleNativeChatWebLink(event, route.url, {
         worktreeId: context.worktreeId,

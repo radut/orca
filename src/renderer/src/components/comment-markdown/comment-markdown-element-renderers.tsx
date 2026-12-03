@@ -62,7 +62,9 @@ const DOCUMENT_HEADING_COMPONENTS: Pick<Components, 'h1' | 'h2' | 'h3' | 'h4' | 
 
 export type CommentMarkdownLinkClickHandler = (
   event: React.MouseEvent<HTMLElement>,
-  href: string | undefined
+  href: string | undefined,
+  /** `direct`: a plain click opens where the link settings send it, without the link menu. */
+  options?: { direct?: boolean }
 ) => void
 
 /** Rendered as a component, so it may hold state. */
