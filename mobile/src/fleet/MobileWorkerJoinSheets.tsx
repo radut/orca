@@ -1,6 +1,8 @@
 import {
+  Boxes,
   Copy,
   Link2,
+  Server,
   LogOut,
   PauseCircle,
   PlayCircle,
@@ -59,6 +61,25 @@ export function MobileWorkerJoinSheets({
   const links = join.links ?? []
   return (
     <>
+      <ActionSheetModal
+        visible={sheet?.kind === 'register'}
+        title={t('fleet.register.title', 'Register worker')}
+        onClose={close}
+        actions={[
+          {
+            label: t('fleet.register.machine', 'VM or machine…'),
+            icon: Server,
+            skipAutoClose: true,
+            onPress: () => open({ kind: 'linkTtl' })
+          },
+          {
+            label: t('fleet.register.kubernetes', 'Kubernetes pool…'),
+            icon: Boxes,
+            skipAutoClose: true,
+            onPress: () => open({ kind: 'createPool' })
+          }
+        ]}
+      />
       <ActionSheetModal
         visible={sheet?.kind === 'linkTtl'}
         title={t('fleet.join.dialog.title', 'Generate worker join link')}
