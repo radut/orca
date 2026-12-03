@@ -71,8 +71,8 @@ type Store = ReturnType<typeof createTestStore>
 
 const stampKeys = (stamps: ActivityStamps): string[] => [...stamps.table.byKey.keys()]
 
-// Why direct: seeding is setup; 1000 store bumps, each warning once per row, took 41 s on a loaded runner.
-function seedStamps(store: Store, ids: readonly string[]): void {
+// Why direct: a store bump warns once per new row (ambiguous host); 500 of them took 43 s on a loaded runner.
+function stampDirectly(store: Store, ids: readonly string[]): void {
   const state = store.getState()
   let slots: Parameters<typeof stampWorkspaceActivity>[0] = {
     worktreesByRepo: state.worktreesByRepo,
@@ -164,7 +164,10 @@ it('stamps stay bounded while workspaces are created and removed', () => {
       makeWorktree({ id: `${repoId}::/wt-${index}`, repoId })
     )
     store.setState((s) => ({ worktreesByRepo: { ...s.worktreesByRepo, [repoId]: rows } }))
-    rows.forEach((row) => store.getState().bumpWorktreeActivity(row.id))
+    stampDirectly(
+      store,
+      rows.map((row) => row.id)
+    )
     store.setState((s) => ({ worktreesByRepo: { ...s.worktreesByRepo, [repoId]: [] } }))
   }
   expect(store.getState().worktreeActivityStamps.table.byKey.size).toBeLessThanOrEqual(64)
@@ -172,7 +175,7 @@ it('stamps stay bounded while workspaces are created and removed', () => {
 
 it.each([100, 1_000])('a stamp writes into the held stamps without copying them at %i', (size) => {
   const store = storeOfSize(size)
-  seedStamps(
+  stampDirectly(
     store,
     Array.from(
       { length: size },
@@ -266,7 +269,7 @@ it.each([100, 1_000])('a catalog write that keeps every pairing reads no rows at
 it.each([100, 1_000])('a stamp checks at most two held stamps at %i', (size) => {
   const store = storeOfSize(size)
   const rows = Object.values(store.getState().worktreesByRepo).flat()
-  seedStamps(
+  stampDirectly(
     store,
     rows.map((row) => row.id)
   )
