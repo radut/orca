@@ -1,5 +1,5 @@
 import { utimesSync, writeFileSync } from 'node:fs'
-import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { mkdtemp, rename, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -134,8 +134,10 @@ describe('browser download copy offers', () => {
   it('refuses a file swapped in at the saved path', async () => {
     const { savePath } = await savedFile(Buffer.from('report'))
     const copyId = (await offerBrowserDownloadCopy('desk-a', savePath))!
-    await rm(savePath)
-    await writeFile(savePath, 'other!')
+    // Renamed over the saved file while it still exists: a delete-then-write can get the freed inode back
+    // with the same size and mtime, which no identity check can tell apart.
+    await writeFile(`${savePath}.swap`, 'other!')
+    await rename(`${savePath}.swap`, savePath)
     await expect(claimBrowserDownloadCopy('desk-a', copyId)).rejects.toThrow()
   })
 
