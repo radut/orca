@@ -8,9 +8,14 @@ import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { translate } from '@/i18n/i18n'
+import { followLocalLinkedSelection } from './local-linked-selection-follow'
+import { refreshAgentLoginSlots } from '@/components/settings/accounts/login-slots/agent-login-slots-client'
+import { subscribeRuntimeEnvironment } from '../../rpc/environment-revisions/runtime-environment-pairing-refresh'
+import { getRuntimeEnvironmentRevision } from '../../rpc/environment-revisions/runtime-environment-revision'
 
 // Mirrors OrcaRuntime.getAccountsSnapshot() / the accounts.subscribe payload.
 export type ProviderAccountsSnapshot = {
+  loginSlotRevision?: number
   claude: ClaudeRateLimitAccountsState
   codex: CodexRateLimitAccountsState
   rateLimits: RateLimitState | null
@@ -62,6 +67,7 @@ export function watchProviderAccounts(
 ): ProviderAccountsWatcher {
   if (target.kind === 'local') {
     let closed = false
+    let stopFollow: (() => void) | null = null
     void Promise.allSettled([
       window.api.claudeAccounts.list(),
       window.api.codexAccounts.list()
@@ -91,13 +97,22 @@ export function watchProviderAccounts(
       if (codexError) {
         failedProviders.push('codex')
       }
-      handlers.onSnapshot({
+      const lists = {
         claude:
           claudeResult.status === 'fulfilled' ? claudeResult.value : emptyClaudeAccountsState(),
-        codex: codexResult.status === 'fulfilled' ? codexResult.value : emptyCodexAccountsState(),
+        codex: codexResult.status === 'fulfilled' ? codexResult.value : emptyCodexAccountsState()
+      }
+      handlers.onSnapshot({
+        ...lists,
         rateLimits: null,
         ...(failedProviders.length > 0 ? { failedProviders } : {})
       })
+      if (!closed && failedProviders.length === 0) {
+        stopFollow = followLocalLinkedSelection(lists, (next) => {
+          void refreshAgentLoginSlots(target)
+          handlers.onSnapshot({ ...next, rateLimits: null })
+        })
+      }
       // Publish healthy provider before failure, then recheck closed because snapshot handlers may dispose watcher.
       for (const error of [claudeError, codexError]) {
         if (error && !closed) {
@@ -108,6 +123,7 @@ export function watchProviderAccounts(
     return {
       close: () => {
         closed = true
+        stopFollow?.()
       }
     }
   }
@@ -115,6 +131,7 @@ export function watchProviderAccounts(
   let closed = false
   let unsubscribe: (() => void) | null = null
   let receivedSnapshot = false
+  let slotRevision: number | undefined
   // Missing first snapshot otherwise looks perpetually loading; surface an error.
   const firstSnapshotTimer = window.setTimeout(() => {
     if (!closed && !receivedSnapshot) {
@@ -122,46 +139,50 @@ export function watchProviderAccounts(
     }
   }, REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS)
 
-  void window.api.runtimeEnvironments
-    .subscribe(
-      {
-        selector: target.environmentId,
-        method: 'accounts.subscribe',
-        timeoutMs: REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS
+  void subscribeRuntimeEnvironment(
+    {
+      selector: target.environmentId,
+      method: 'accounts.subscribe',
+      timeoutMs: REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS,
+      expectedEnvironmentPairingRevision: getRuntimeEnvironmentRevision(target.environmentId)
+    },
+    {
+      onResponse: (response) => {
+        if (closed) {
+          return
+        }
+        const typed = response as RuntimeRpcResponse<ProviderAccountsSubscriptionMessage>
+        if (typed.ok === false) {
+          handlers.onError(new RuntimeRpcCallError(typed))
+          return
+        }
+        const message = typed.result
+        if ((message.type === 'ready' || message.type === 'snapshot') && message.snapshot) {
+          receivedSnapshot = true
+          if (message.snapshot.loginSlotRevision !== slotRevision) {
+            slotRevision = message.snapshot.loginSlotRevision
+            void refreshAgentLoginSlots(target)
+          }
+          handlers.onSnapshot(message.snapshot)
+        }
       },
-      {
-        onResponse: (response) => {
-          if (closed) {
-            return
-          }
-          const typed = response as RuntimeRpcResponse<ProviderAccountsSubscriptionMessage>
-          if (typed.ok === false) {
-            handlers.onError(new RuntimeRpcCallError(typed))
-            return
-          }
-          const message = typed.result
-          if ((message.type === 'ready' || message.type === 'snapshot') && message.snapshot) {
-            receivedSnapshot = true
-            handlers.onSnapshot(message.snapshot)
-          }
-        },
-        onError: (error) => {
-          if (!closed) {
-            handlers.onError(new Error(error.message))
-          }
-        },
-        onClose: () => {
-          if (closed) {
-            return
-          }
-          if (!receivedSnapshot) {
-            handlers.onError(new Error('Remote provider account subscription closed.'))
-          } else {
-            handlers.onClosedAfterSnapshot?.()
-          }
+      onError: (error) => {
+        if (!closed) {
+          handlers.onError(new Error(error.message))
+        }
+      },
+      onClose: () => {
+        if (closed) {
+          return
+        }
+        if (!receivedSnapshot) {
+          handlers.onError(new Error('Remote provider account subscription closed.'))
+        } else {
+          handlers.onClosedAfterSnapshot?.()
         }
       }
-    )
+    }
+  )
     .then((handle) => {
       unsubscribe = handle.unsubscribe
       if (closed) {
