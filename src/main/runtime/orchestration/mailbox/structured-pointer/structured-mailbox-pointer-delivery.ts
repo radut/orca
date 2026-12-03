@@ -94,8 +94,6 @@ export class OrchestrationStructuredMailboxPointerDelivery<
     return target !== null
   }
 
-  /** The chat a pass would hand this mailbox's mail to now: it owns the mailbox, is attached, and
-   *  isn't holding agent mail. Null when a pass would park it instead. */
   receiving(mailboxHandle: string): string | null {
     const id = this.deps.resolveStructuredTarget(mailboxHandle)?.sessionId
     const { host } = this.deps
@@ -115,7 +113,6 @@ export class OrchestrationStructuredMailboxPointerDelivery<
     }
   }
 
-  /** Whether a status callback is news to this session's mail; see StructuredMailSettledState. */
   statusChanged(sessionId: string, status: string | null): boolean {
     return this.settledState.statusChanged(
       sessionId,

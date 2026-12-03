@@ -16,6 +16,7 @@ import type {
   StructuredMailFollowUp,
   StructuredPointerDeliveryDependencies
 } from './structured-mailbox-pointer-host-contract'
+import { admitRunChatCloseSource } from '../../../agent-session/agent-session-publication-fence'
 import { structuredMailCardBody } from '../structured-mail/structured-mail-batch'
 import {
   takeSplitSource,
@@ -83,6 +84,10 @@ export async function admitStructuredMailCard<TWaiter extends OrchestrationMessa
         }
       }
     }
+    return 'park'
+  }
+  // A run chat being closed takes no mail; it is sent once the close settles either way.
+  if (!admitRunChatCloseSource(sessionId)) {
     return 'park'
   }
   const cache: StructuredMailAdmissionCache = admissionCache ?? { provenance: new Map() }
