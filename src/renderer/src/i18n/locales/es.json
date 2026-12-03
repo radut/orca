@@ -31654,7 +31654,7 @@
       "nextSession": "Las sesiones de {{agent}} en curso conservan su cuenta; los chats inactivos y las sesiones nuevas usan la nueva."
     },
     "title": "Cambio de cuenta",
-    "description": "Convertir vincula el archivo de inicio de sesión del agente con la cuenta seleccionada. Los chats pasan a la nueva cuenta; las terminales la usan cuando el agente se reinicia. Revertir la conversión restaura un archivo de inicio de sesión normal.",
+    "description": "Convertir copia el inicio de sesión de la cuenta seleccionada sobre el archivo de inicio de sesión del agente, y antes guarda en su cuenta el inicio de sesión renovado del agente. Los chats pasan a la nueva cuenta; las terminales la usan cuando el agente se reinicia. Revertir la conversión deja el archivo del agente como está.",
     "addAgent": "Añadir otro agente por su archivo de inicio de sesión",
     "agentName": "Nombre del agente",
     "agentLoginPath": "Ruta completa de su archivo de inicio de sesión",
@@ -31676,7 +31676,7 @@
     },
     "manualTitle": "Se cambia volviendo a iniciar sesión",
     "reason": {
-      "keychain": "Su inicio de sesión está en el llavero del sistema, que un enlace de archivo no puede cambiar; vuelve a iniciar sesión para cambiar de cuenta.",
+      "keychain": "Su inicio de sesión está en el llavero del sistema, que Orca no puede copiar; vuelve a iniciar sesión para cambiar de cuenta.",
       "ownAccounts": "Cámbiala con sus cuentas guardadas en esta página.",
       "database": "Su inicio de sesión está en una base de datos con sus otros datos; vuelve a iniciar sesión para cambiar de cuenta.",
       "mixedConfig": "Sus claves están en su archivo de configuración; cámbialas ahí o vuelve a iniciar sesión.",

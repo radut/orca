@@ -32014,7 +32014,7 @@
       "nextSession": "Running {{agent}} sessions keep their account; idle chats and new sessions use the new one."
     },
     "title": "Account switching",
-    "description": "Convert links the agent's sign-in file to the selected account. Chats move to the new account; terminals pick it up when the agent restarts. Convert back restores a regular sign-in file.",
+    "description": "Convert copies the selected account's sign-in over the agent's own sign-in file, and saves the agent's refreshed sign-in back to its account first. Chats move to the new account; terminals pick it up when the agent restarts. Convert back leaves the agent's file as it is.",
     "addAgent": "Add another agent by its sign-in file",
     "agentName": "Agent name",
     "agentLoginPath": "Full path of its sign-in file",
@@ -32036,7 +32036,7 @@
     },
     "manualTitle": "Changed by signing in again",
     "reason": {
-      "keychain": "Its sign-in is in the system keychain, which a file link can’t change; sign in again to change the account.",
+      "keychain": "Its sign-in is in the system keychain, which Orca can’t copy; sign in again to change the account.",
       "ownAccounts": "Change it with its saved accounts on this page.",
       "database": "Its sign-in is in a database with its other data; sign in again to change the account.",
       "mixedConfig": "Its keys are inside its settings file; change them there or sign in again.",

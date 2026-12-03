@@ -31,7 +31,7 @@ export function AgentLoginSlotsSection({
       title={t('agentLogins.title', 'Account switching')}
       description={t(
         'agentLogins.description',
-        "Convert links the agent's sign-in file to the selected account. Chats move to the new account; terminals pick it up when the agent restarts. Convert back restores a regular sign-in file."
+        "Convert copies the selected account's sign-in over the agent's own sign-in file, and saves the agent's refreshed sign-in back to its account first. Chats move to the new account; terminals pick it up when the agent restarts. Convert back leaves the agent's file as it is."
       )}
     >
       {state.slots

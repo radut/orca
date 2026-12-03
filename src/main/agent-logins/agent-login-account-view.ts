@@ -1,4 +1,4 @@
-// What the account lists show once an agent is converted: its System default is the link to the
+// What the account lists show once an agent is converted: its System default holds a copy of the
 // selected account, so that saved account reads as active and System default has no row of its own.
 // Display only: switch bookkeeping keeps reading the services' own state.
 import { getAgentLoginSlots } from './agent-login-slot-registry'

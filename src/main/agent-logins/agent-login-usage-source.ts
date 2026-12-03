@@ -1,5 +1,5 @@
 import { dirname } from 'node:path'
-import { agentLoginLinkState } from './agent-login-link'
+import { liveLoginDigest } from './agent-login-live-file'
 import type { AgentLoginSlotService } from './agent-login-slot-service'
 import type { UsageReadingAccount } from '../../shared/agent-usage/rate-limits/rate-limit-types'
 
@@ -28,10 +28,9 @@ export async function resolveLinkedLoginUsageSource(
   if (!login) {
     return { kind: 'unavailable' }
   }
-  const linked = await agentLoginLinkState(service.loginPath(agent, state), login.loginFile).catch(
-    () => 'missing'
-  )
-  if (linked !== 'linked') {
+  // The copy is current only once Orca has saved what the agent last wrote.
+  const live = await liveLoginDigest(service.loginPath(agent, state)).catch(() => null)
+  if (!live || live !== record.liveDigest) {
     return { kind: 'unavailable' }
   }
   // Read the target's own file so a concurrent retarget cannot change the account being polled.

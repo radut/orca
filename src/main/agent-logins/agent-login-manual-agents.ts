@@ -1,5 +1,5 @@
-// Agents Orca launches whose login a file link can't redirect: shown with the reason, switched by
-// signing in again (or through Orca's own accounts for them).
+// Agents Orca launches whose login is not one file Orca can copy: shown with the reason, switched
+// by signing in again (or through Orca's own accounts for them).
 import type { AgentLoginUnsupportedReason } from '../../shared/agent-logins/agent-login-slot-types'
 import { TUI_AGENT_DISPLAY_NAMES } from '../../shared/agent-launch/catalog/tui-agent-display-names'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'

@@ -111,12 +111,12 @@ function isAutoSwitching(slots: AgentLoginSlotService): boolean {
   return Object.values(slots.current().agents).some((record) => record.adopted && record.autoSwitch)
 }
 
-/** Agents save a refreshed login by renaming over the link: watch each converted agent's login
- *  folder and relink when its file changes, instead of polling. */
+/** Agents save a refreshed login over their own file: watch each converted agent's login folder
+ *  and save the change into its account, instead of polling. */
 function watchLoginFiles(slots: AgentLoginSlotService): () => void {
   const watchers = new Map<string, FSWatcher>()
   let pending: ReturnType<typeof setTimeout> | undefined
-  const relink = (): void => {
+  const saveChanged = (): void => {
     clearTimeout(pending)
     pending = setTimeout(
       () => void slots.reconcileAll().then(() => claimDefaultSignIns(slots)),
@@ -144,7 +144,7 @@ function watchLoginFiles(slots: AgentLoginSlotService): () => void {
       try {
         const watcher = watch(dir, (_event, file) => {
           if (!file || file.toString() === name) {
-            relink()
+            saveChanged()
           }
         })
         watcher.on('error', () => watchers.delete(dir))
@@ -274,7 +274,7 @@ export async function installAgentLoginSlots(
         console.warn('[agent-logins] Could not initialize the Claude route:', error)
       )
   }
-  // Read the record once, then relink and watch what it converted.
+  // Read the record once, then save what agents wrote and watch what it converted.
   // Older converts kept the default login as an unnamed row: place it among the accounts first.
   void placeOlderOriginals(created)
     .catch((error: unknown) => console.warn('[agent-logins] Could not place older rows:', error))
@@ -293,7 +293,7 @@ export function getAgentLoginSlots(): AgentLoginSlotService | null {
   return service
 }
 
-/** Moves whenever a converted agent's link moves, so usage-limit holds attribute again. */
+/** Moves whenever a converted agent's account switches, so usage-limit holds attribute again. */
 export function agentLoginWitness(provider: string): string {
   const record = service?.current().agents[provider]
   return record?.adopted ? `:login:${record.activeLoginId ?? ''}:${record.switchedAt ?? 0}` : ''

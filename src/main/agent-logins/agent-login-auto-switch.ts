@@ -1,4 +1,4 @@
-// Watches converted agents' usage: records which logins are used up, moves the link to the next
+// Watches converted agents' usage: records which logins are used up, switches to the next
 // login with usage when automatic switching is on, and tells the person once every login is used up.
 import { formatUsageLimitResetClock } from '../../shared/agent-session/failures/agent-session-usage-limit'
 import { englishTranslate } from '../../shared/i18n/english-translate'

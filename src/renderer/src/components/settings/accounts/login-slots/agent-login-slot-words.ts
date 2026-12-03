@@ -53,7 +53,7 @@ export function agentLoginUnsupportedText(slot: AgentLoginSlotView, t: Translate
     case 'keychain':
       return t(
         'agentLogins.reason.keychain',
-        'Its sign-in is in the system keychain, which a file link can’t change; sign in again to change the account.'
+        'Its sign-in is in the system keychain, which Orca can’t copy; sign in again to change the account.'
       )
     case 'own-accounts':
       return t('agentLogins.reason.ownAccounts', 'Change it with its saved accounts on this page.')

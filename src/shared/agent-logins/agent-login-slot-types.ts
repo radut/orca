@@ -6,7 +6,7 @@ export type AgentLoginSwitchReach = 'live' | 'next-session' | 'chat-restart'
 
 /** Why an agent can't use a linked login file on this host. */
 export type AgentLoginUnsupportedReason =
-  /** The login lives in the OS keychain, which a file link can't redirect. */
+  /** The login lives in the OS keychain, which Orca can't copy. */
   | 'keychain'
   /** Orca's own saved accounts for this agent switch it already. */
   | 'own-accounts'

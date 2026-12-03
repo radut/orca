@@ -5,19 +5,18 @@ import { rm } from 'node:fs/promises'
 import { AGENT_LOGIN_ADAPTERS } from './agent-login-adapters'
 import { storedLoginFile } from './agent-login-catalog'
 import {
-  agentLoginLinkState,
-  captureAgentLogin,
-  pointAgentLoginAt,
-  reconcileAgentLogin,
-  restoreAgentLoginFile,
+  linkTarget,
+  replaceLoginLink,
+  saveLiveLogin,
   withAgentLoginLock
-} from './agent-login-link'
+} from './agent-login-live-file'
+import { isOrcaLoginLink, syncLiveLogin } from './agent-login-live-sync'
 import { withRecord, type AgentLoginSlotService } from './agent-login-slot-service'
 import { placeConvertedLogin, storedLoginIdentity } from './agent-login-placement'
 import { emptyAgentLoginRecord, type AgentLoginRecord } from './agent-login-state-file'
 
-/** The default file becomes a link to a copy of itself, so nothing logs out; a person already on a
- *  saved account stays on it, now through the link. */
+/** The default file is copied into a stored login, so nothing logs out, and stays the agent's own
+ *  plain file; a person already on a saved account is switched onto it by copy. */
 export async function convertAgentLogins(
   service: AgentLoginSlotService,
   agent: string
@@ -36,10 +35,11 @@ export async function convertAgentLogins(
     const loginPath = service.loginPath(agent, state)
     const convertedId = randomUUID()
     const converted = storedLoginFile(service.deps.root, agent, convertedId, loginPath)
-    if ((await agentLoginLinkState(loginPath, converted)) === 'foreign-link') {
+    const orcaLink = await isOrcaLoginLink(service.deps.root, loginPath)
+    if (!orcaLink && (await linkTarget(loginPath))) {
       throw new Error(`${loginPath} is already a link Orca didn't make; Orca leaves it alone.`)
     }
-    const previous = state.agents[agent] ?? emptyAgentLoginRecord()
+    const { liveDigest: _stale, ...previous } = state.agents[agent] ?? emptyAgentLoginRecord()
     const record: AgentLoginRecord = {
       ...previous,
       adopted: true,
@@ -48,14 +48,14 @@ export async function convertAgentLogins(
       logins: [...previous.logins, { id: convertedId, label: '', source: 'added' }]
     }
     let next = withRecord(state, agent, record)
-    let signedIn = false
-    await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
-      signedIn = await captureAgentLogin(loginPath, converted)
-      if (signedIn) {
-        await pointAgentLoginAt(loginPath, converted)
+    const liveDigest = await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
+      if (orcaLink) {
+        await replaceLoginLink(loginPath)
       }
+      return saveLiveLogin(loginPath, converted)
     })
-    if (signedIn) {
+    if (liveDigest) {
+      next = withRecord(next, agent, { ...record, liveDigest })
       // The default login joins the accounts: merged into the saved one it signs in as, or named.
       const who = await storedLoginIdentity(service, next, agent, convertedId)
       next = await placeConvertedLogin(service, next, agent, convertedId, who)
@@ -70,12 +70,12 @@ export async function convertAgentLogins(
     }
     return { state: next, result: undefined }
   })
-  // New launches now take the default path, which the link decides. Outside the mutation: the
+  // New launches now take the default path, which holds the selected login. Outside the mutation: the
   // account service's own queue may be waiting on it.
   await service.deps.selectSystemDefault(agent)
 }
 
-/** The default path holds a plain copy of the selected login again; stored logins stay for later. */
+/** The agent's file stays as it is; stored logins stay for later. */
 export function revertAgentLogins(service: AgentLoginSlotService, agent: string): Promise<void> {
   return service.mutate(async (state) => {
     const record = state.agents[agent]
@@ -84,17 +84,13 @@ export function revertAgentLogins(service: AgentLoginSlotService, agent: string)
     }
     const adapter = service.adapter(agent, state)
     const loginPath = service.loginPath(agent, state)
-    const active = (await service.entries(agent, state, { usage: false })).find(
-      (login) => login.id === record.activeLoginId
+    // The agent's file is already its own plain file: keep what it wrote, then stop switching.
+    const synced = await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, () =>
+      syncLiveLogin(service, state, agent)
     )
-    await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
-      if (active) {
-        await reconcileAgentLogin(loginPath, active.loginFile)
-      }
-      await restoreAgentLoginFile(loginPath, active?.loginFile ?? null)
-    })
+    const current = synced.agents[agent] ?? record
     return {
-      state: withRecord(state, agent, { ...record, adopted: false, autoSwitch: false }),
+      state: withRecord(synced, agent, { ...current, adopted: false, autoSwitch: false }),
       result: undefined
     }
   })

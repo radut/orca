@@ -31575,7 +31575,7 @@
       "nextSession": "Çalışan {{agent}} oturumları kendi hesaplarını korur; boştaki sohbetler ve yeni oturumlar yenisini kullanır."
     },
     "title": "Hesap değiştirme",
-    "description": "Dönüştürme, aracının oturum açma dosyasını seçili hesaba bağlar. Sohbetler yeni hesaba geçer; terminaller aracı yeniden başladığında onu kullanır. Dönüştürmeyi geri almak normal oturum açma dosyasını geri yükler.",
+    "description": "Dönüştürme, seçili hesabın oturumunu aracının kendi oturum açma dosyasının üzerine kopyalar; önce aracının yenilenmiş oturumunu kendi hesabına kaydeder. Sohbetler yeni hesaba geçer; terminaller aracı yeniden başladığında onu kullanır. Dönüştürmeyi geri almak aracının dosyasını olduğu gibi bırakır.",
     "addAgent": "Oturum dosyasıyla başka bir ajan ekle",
     "agentName": "Ajan adı",
     "agentLoginPath": "Oturum dosyasının tam yolu",
@@ -31597,7 +31597,7 @@
     },
     "manualTitle": "Yeniden giriş yaparak değiştirilir",
     "reason": {
-      "keychain": "Oturumu sistem anahtarlığında; bir dosya bağlantısı bunu değiştiremez, hesabı değiştirmek için yeniden giriş yapın.",
+      "keychain": "Oturumu sistem anahtarlığında; Orca bunu kopyalayamaz, hesabı değiştirmek için yeniden giriş yapın.",
       "ownAccounts": "Bu sayfadaki kayıtlı hesaplarıyla değiştirin.",
       "database": "Oturumu diğer verileriyle birlikte bir veritabanında; hesabı değiştirmek için yeniden giriş yapın.",
       "mixedConfig": "Anahtarları ayar dosyasında; orada değiştirin veya yeniden giriş yapın.",

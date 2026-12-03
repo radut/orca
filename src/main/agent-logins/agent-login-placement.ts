@@ -10,12 +10,7 @@ import {
   readAgentLoginIdentity,
   type AgentLoginIdentity
 } from './agent-login-identity'
-import {
-  captureAgentLogin,
-  pointAgentLoginAt,
-  reconcileAgentLogin,
-  withAgentLoginLock
-} from './agent-login-link'
+import { saveLiveLogin, withAgentLoginLock } from './agent-login-live-file'
 import { withRecord, type AgentLoginSlotService } from './agent-login-slot-service'
 import {
   emptyAgentLoginRecord,
@@ -129,23 +124,15 @@ export async function placeConvertedLogin(
     })
   }
   const active = record.activeLoginId === loginId
-  const adapter = service.adapter(agent, state)
-  await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
-    if (active) {
-      await reconcileAgentLogin(loginPath, storedFile)
+  // Same account by name: its newer tokens are worth keeping. Same bytes: nothing to keep. The
+  // agent's own file already holds these bytes, so it is left alone.
+  const named = Boolean(who.accountId || who.email)
+  if (named && (await mtime(storedFile)) > (await mtime(match.loginFile))) {
+    const bytes = await readFile(storedFile).catch(() => null)
+    if (bytes) {
+      await writeFileDurable(durableWriteTempPath(match.loginFile), match.loginFile, bytes, 0o600)
     }
-    // Same account by name: its newer tokens are worth keeping. Same bytes: nothing to keep.
-    const named = Boolean(who.accountId || who.email)
-    if (named && (await mtime(storedFile)) > (await mtime(match.loginFile))) {
-      const bytes = await readFile(storedFile).catch(() => null)
-      if (bytes) {
-        await writeFileDurable(durableWriteTempPath(match.loginFile), match.loginFile, bytes, 0o600)
-      }
-    }
-    if (active) {
-      await pointAgentLoginAt(loginPath, match.loginFile)
-    }
-  })
+  }
   await retire(service, agent, loginId)
   const exhausted = stored.exhaustedUntil
   return withRecord(state, agent, {
@@ -214,7 +201,7 @@ export async function placeOlderOriginals(service: AgentLoginSlotService): Promi
 }
 
 /** A converted agent with no account selected that signed in at its default path: that sign-in
- *  becomes an account (merged or named) and the path links to it. */
+ *  is copied into an account (merged or named); the agent's file stays as it is. */
 export async function claimDefaultSignIns(service: AgentLoginSlotService): Promise<void> {
   await service.mutate(async (state) => {
     let next = state
@@ -227,15 +214,14 @@ export async function claimDefaultSignIns(service: AgentLoginSlotService): Promi
         const id = randomUUID()
         const file = storedLoginFile(service.deps.root, agent, id, loginPath)
         const adapter = service.adapter(agent, next)
-        let captured = false
-        await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
-          const plain = await lstat(loginPath).catch(() => null)
-          if (plain?.isFile() && (await captureAgentLogin(loginPath, file))) {
-            await pointAgentLoginAt(loginPath, file)
-            captured = true
+        const liveDigest = await withAgentLoginLock(
+          adapter.lockDir?.(loginPath) ?? null,
+          async () => {
+            const plain = await lstat(loginPath).catch(() => null)
+            return plain?.isFile() ? saveLiveLogin(loginPath, file) : null
           }
-        })
-        if (!captured) {
+        )
+        if (!liveDigest) {
           continue
         }
         const current = next.agents[agent] ?? record
@@ -243,6 +229,7 @@ export async function claimDefaultSignIns(service: AgentLoginSlotService): Promi
           ...current,
           activeLoginId: id,
           switchedAt: Date.now(),
+          liveDigest,
           logins: [...current.logins, { id, label: '', source: 'added' }]
         })
         next = await placeConvertedLogin(

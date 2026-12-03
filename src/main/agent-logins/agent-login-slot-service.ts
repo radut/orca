@@ -1,4 +1,4 @@
-// Convert an agent's default login file into a link, switch it between logins, and convert back.
+// Keep copies of an agent's logins and switch its own login file between them by copying.
 import { join } from 'node:path'
 import type { RateLimitState } from '../../shared/agent-usage/rate-limits/rate-limit-types'
 import {
@@ -11,12 +11,8 @@ import {
   type AgentLoginAccount,
   type AgentLoginEntry
 } from './agent-login-catalog'
-import {
-  agentLoginLinkState,
-  pointAgentLoginAt,
-  reconcileAgentLogin,
-  withAgentLoginLock
-} from './agent-login-link'
+import { copyLoginOver, liveLoginDigest, withAgentLoginLock } from './agent-login-live-file'
+import { liveLoginBackupDir, syncLiveLogin } from './agent-login-live-sync'
 import {
   emptyAgentLoginRecord,
   readAgentLoginState,
@@ -170,7 +166,8 @@ export class AgentLoginSlotService {
     return this.adapter(agent, state).loginPath(this.deps.env())
   }
 
-  /** Inside a mutation: save what the agent wrote, link the new login, record it. */
+  /** Inside a mutation: save what the agent wrote into its account, copy the new login over the
+   *  agent's file (backed up first), record it. */
   async switchNow(
     state: AgentLoginStateFile,
     agent: string,
@@ -178,27 +175,42 @@ export class AgentLoginSlotService {
     reason: AgentLoginSwitchReason
   ): Promise<AgentLoginStateFile> {
     const adapter = this.adapter(agent, state)
-    const record = state.agents[agent] ?? emptyAgentLoginRecord()
-    const entries = await this.entries(agent, state)
-    const to = entries.find((login) => login.id === loginId)
-    if (!to) {
-      throw new Error('That account is no longer on this host.')
-    }
-    if ((reason === 'usage-limit' || reason === 'auto') && 'exhaustedUntil' in to) {
-      throw new Error('That account is still out of usage.')
-    }
-    const from = entries.find((login) => login.id === record.activeLoginId)
     const loginPath = adapter.loginPath(this.deps.env())
-    await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
-      if (from) {
-        await reconcileAgentLogin(loginPath, from.loginFile)
+    const lock = adapter.lockDir?.(loginPath) ?? null
+    const { synced, from, to, liveDigest } = await withAgentLoginLock(lock, async () => {
+      const saved = await syncLiveLogin(this, state, agent)
+      const entries = await this.entries(agent, saved)
+      const target = entries.find((login) => login.id === loginId)
+      if (!target) {
+        throw new Error('That account is no longer on this host.')
       }
-      await pointAgentLoginAt(loginPath, to.loginFile)
+      if ((reason === 'usage-limit' || reason === 'auto') && 'exhaustedUntil' in target) {
+        throw new Error('That account is still out of usage.')
+      }
+      const activeId = saved.agents[agent]?.activeLoginId
+      const current = await liveLoginDigest(loginPath)
+      const written =
+        current !== null && current === (await liveLoginDigest(target.loginFile))
+          ? current
+          : await copyLoginOver(
+              target.loginFile,
+              loginPath,
+              liveLoginBackupDir(this.deps.root, agent)
+            )
+      return {
+        synced: saved,
+        from: entries.find((login) => login.id === activeId),
+        to: target,
+        liveDigest: written
+      }
     })
-    const next = withRecord(state, agent, {
-      ...record,
+    const record = synced.agents[agent] ?? emptyAgentLoginRecord()
+    const { liveDigest: _previous, ...rest } = record
+    const next = withRecord(synced, agent, {
+      ...rest,
       activeLoginId: to.id,
-      switchedAt: Date.now()
+      switchedAt: Date.now(),
+      ...(liveDigest ? { liveDigest } : {})
     })
     await this.save(next)
     try {
@@ -209,29 +221,23 @@ export class AgentLoginSlotService {
     return next
   }
 
-  /** Save logins an agent wrote over its link and link the path again. */
+  /** Save logins the agent wrote into their accounts; older links become plain files. */
   reconcileAll(): Promise<void> {
     return this.mutate(async (state) => {
+      let next = state
       for (const [agent, record] of Object.entries(state.agents)) {
         if (!record.adopted) {
           continue
         }
         try {
-          const adapter = this.adapter(agent, state)
-          const loginPath = adapter.loginPath(this.deps.env())
-          const active = (await this.entries(agent, state, { usage: false })).find(
-            (login) => login.id === record.activeLoginId
-          )
-          if (active && (await agentLoginLinkState(loginPath, active.loginFile)) === 'detached') {
-            await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, () =>
-              reconcileAgentLogin(loginPath, active.loginFile)
-            )
-          }
+          const adapter = this.adapter(agent, next)
+          const lock = adapter.lockDir?.(adapter.loginPath(this.deps.env())) ?? null
+          next = await withAgentLoginLock(lock, () => syncLiveLogin(this, next, agent))
         } catch (error) {
-          console.warn(`[agent-logins] Could not relink ${agent}'s login:`, error)
+          console.warn(`[agent-logins] Could not save ${agent}'s login:`, error)
         }
       }
-      return { result: undefined }
+      return next === state ? { result: undefined } : { state: next, result: undefined }
     })
   }
 }

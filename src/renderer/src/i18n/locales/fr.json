@@ -31644,7 +31644,7 @@
       "nextSession": "Les sessions {{agent}} en cours gardent leur compte ; les chats inactifs et les nouvelles sessions utilisent le nouveau."
     },
     "title": "Changement de compte",
-    "description": "La conversion lie le fichier de connexion de l’agent au compte sélectionné. Les chats passent au nouveau compte ; les terminaux l’utilisent au redémarrage de l’agent. Annuler la conversion rétablit un fichier de connexion standard.",
+    "description": "La conversion copie la connexion du compte sélectionné sur le fichier de connexion de l’agent, après avoir enregistré dans son compte la connexion renouvelée de l’agent. Les chats passent au nouveau compte ; les terminaux l’utilisent au redémarrage de l’agent. Annuler la conversion laisse le fichier de l’agent tel quel.",
     "addAgent": "Ajouter un autre agent par son fichier de connexion",
     "agentName": "Nom de l’agent",
     "agentLoginPath": "Chemin complet de son fichier de connexion",
@@ -31666,7 +31666,7 @@
     },
     "manualTitle": "Changé en se reconnectant",
     "reason": {
-      "keychain": "Sa connexion est dans le trousseau du système, qu’un lien de fichier ne peut pas changer ; reconnectez-vous pour changer de compte.",
+      "keychain": "Sa connexion est dans le trousseau du système, qu’Orca ne peut pas copier ; reconnectez-vous pour changer de compte.",
       "ownAccounts": "Changez-le avec ses comptes enregistrés sur cette page.",
       "database": "Sa connexion est dans une base de données avec ses autres données ; reconnectez-vous pour changer de compte.",
       "mixedConfig": "Ses clés sont dans son fichier de réglages ; changez-les là ou reconnectez-vous.",

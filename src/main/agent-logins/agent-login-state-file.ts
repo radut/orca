@@ -28,8 +28,11 @@ const AgentRecord = lazyZodSchema(() =>
     adopted: z.boolean(),
     autoSwitch: z.boolean().default(false),
     activeLoginId: z.string().nullable(),
-    /** When the link last moved: an earlier reading of the current account is the previous login's. */
+    /** When the selection last moved: an earlier reading of the current account is the previous login's. */
     switchedAt: z.number().optional(),
+    /** SHA-256 of the agent's login file as Orca last wrote or saved it: a different file there is
+     *  the agent's own newer login. */
+    liveDigest: z.string().optional(),
     logins: z.array(StoredLogin).default([]),
     /** Saved-account usage seen exhausted, by account id. */
     accountExhaustedUntil: z.record(z.string(), z.number().nullable()).default({}),

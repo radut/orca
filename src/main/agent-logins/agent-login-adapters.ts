@@ -1,5 +1,5 @@
 // Where each agent keeps its login on this host, and how a running one sees a switch. Only agents
-// whose login is one plain file can be switched by link; paths come from Orca's own readers.
+// whose login is one plain file can be switched by copying; paths come from Orca's own readers.
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type {
@@ -21,7 +21,7 @@ export type AgentLoginAdapter = {
   name: string
   loginPath: (env: NodeJS.ProcessEnv) => string
   reach: AgentLoginSwitchReach
-  /** The agent's own lock beside its login file, held while Orca swaps the link. */
+  /** The agent's own lock beside its login file, held while Orca swaps the file. */
   lockDir?: (loginPath: string) => string
   unsupported?: (platform: NodeJS.Platform) => AgentLoginUnsupportedReason | undefined
   /** Usage meters Orca reads for this agent's logins. */
