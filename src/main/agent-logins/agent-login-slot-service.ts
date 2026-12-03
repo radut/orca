@@ -221,7 +221,7 @@ export class AgentLoginSlotService {
     return next
   }
 
-  /** Save logins the agent wrote into their accounts; older links become plain files. */
+  /** Save logins the agent wrote into their accounts. */
   reconcileAll(): Promise<void> {
     return this.mutate(async (state) => {
       let next = state

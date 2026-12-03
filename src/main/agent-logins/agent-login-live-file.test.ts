@@ -12,7 +12,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { copyLoginOver, replaceLoginLink, saveLiveLogin } from './agent-login-live-file'
+import { copyLoginOver, saveLiveLogin } from './agent-login-live-file'
 
 const roots: string[] = []
 afterEach(() => {
@@ -59,16 +59,17 @@ it('switches by copying and keeps the refreshed login of the account left', asyn
 })
 
 it.skipIf(process.platform === 'win32')(
-  'replaces an older link with a plain copy and keeps its target',
+  'replaces a link an older version left instead of writing through it',
   async () => {
-    const { live, a } = scratch()
+    const { live, a, b, backups } = scratch()
     writeFileSync(a, 'a')
+    writeFileSync(b, 'b')
     symlinkSync(a, live)
 
-    expect(await replaceLoginLink(live)).toBe('replaced')
-    writeFileSync(live, 'signed-out')
+    await copyLoginOver(b, live, backups)
 
     expect(lstatSync(live).isSymbolicLink()).toBe(false)
+    expect(readFileSync(live, 'utf8')).toBe('b')
     expect(readFileSync(a, 'utf8')).toBe('a')
   }
 )

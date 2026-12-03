@@ -41,7 +41,8 @@ export async function liveLoginDigest(path: string): Promise<string | null> {
   return bytes ? loginDigest(bytes) : null
 }
 
-/** Where a link at `path` points, resolved; null when `path` is no link. */
+/** Where a link at `path` points, resolved; null when `path` is no link. A switch's rename
+ *  replaces such a link itself and never writes through it. */
 export async function linkTarget(path: string): Promise<string | null> {
   const entry = await lstatOrNull(path)
   return entry?.isSymbolicLink() ? resolve(dirname(path), await readlink(path)) : null
@@ -120,22 +121,6 @@ export async function saveLiveLogin(path: string, loginFile: string): Promise<st
   await mkdir(dirname(loginFile), { recursive: true, mode: 0o700 })
   await writeLoginFileAtomic(loginFile, bytes, join(dirname(loginFile), '.backups'))
   return loginDigest(bytes)
-}
-
-/** Older versions linked the path into a stored copy: put a plain copy of the link's target there
- *  instead. The target is never touched; a link to nothing is removed. */
-export async function replaceLoginLink(path: string): Promise<'replaced' | 'removed' | 'none'> {
-  const target = await linkTarget(path)
-  if (!target) {
-    return 'none'
-  }
-  const bytes = (await statOrNull(target))?.isFile() ? await readFile(target) : null
-  if (!bytes) {
-    await rm(path, { force: true })
-    return 'removed'
-  }
-  await writeLoginFileAtomic(path, bytes, null)
-  return 'replaced'
 }
 
 const LOCK_STALE_MS = 15_000

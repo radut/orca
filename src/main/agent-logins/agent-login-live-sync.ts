@@ -2,19 +2,14 @@
 // wrote since Orca last touched it is its newest login: it is saved into the account it signs in
 // as, and a login of another account never overwrites the selected one's copy.
 import { randomUUID } from 'node:crypto'
-import { join, resolve, sep } from 'node:path'
+import { join } from 'node:path'
 import { storedLoginFile, type AgentLoginEntry } from './agent-login-catalog'
 import {
   isSameAgentLogin,
   readAgentLoginIdentity,
   type AgentLoginIdentity
 } from './agent-login-identity'
-import {
-  linkTarget,
-  liveLoginDigest,
-  replaceLoginLink,
-  saveLiveLogin
-} from './agent-login-live-file'
+import { liveLoginDigest, saveLiveLogin } from './agent-login-live-file'
 import { placeConvertedLogin } from './agent-login-placement'
 import { withRecord, type AgentLoginSlotService } from './agent-login-slot-service'
 import type { AgentLoginStateFile } from './agent-login-state-file'
@@ -22,12 +17,6 @@ import type { AgentLoginStateFile } from './agent-login-state-file'
 /** Timestamped copies of the agent's file from before each time Orca replaced it. */
 export const liveLoginBackupDir = (root: string, agent: string): string =>
   join(root, agent, '.live-backups')
-
-/** A link into Orca's own store is one an older version made; any other link is the person's. */
-export async function isOrcaLoginLink(root: string, path: string): Promise<boolean> {
-  const target = await linkTarget(path)
-  return target !== null && target.startsWith(resolve(root) + sep)
-}
 
 async function entryIdentity(
   service: AgentLoginSlotService,
@@ -56,7 +45,8 @@ function namesAnotherAccount(live: AgentLoginIdentity, selected: AgentLoginIdent
   return names(live) && names(selected) && !isSameAgentLogin(live, selected)
 }
 
-/** Inside a mutation and the agent's lock. Older links become plain files first. */
+/** Inside a mutation and the agent's lock. A link an older version left is no plain file: its
+ *  target already holds what the agent wrote, and the next switch replaces it. */
 export async function syncLiveLogin(
   service: AgentLoginSlotService,
   state: AgentLoginStateFile,
@@ -68,9 +58,6 @@ export async function syncLiveLogin(
   }
   const adapter = service.adapter(agent, state)
   const loginPath = service.loginPath(agent, state)
-  if (await isOrcaLoginLink(service.deps.root, loginPath)) {
-    await replaceLoginLink(loginPath)
-  }
   const live = await liveLoginDigest(loginPath)
   // Missing: the agent signed out; every copy stays. Unchanged: nothing new to keep.
   if (!live || live === record.liveDigest) {

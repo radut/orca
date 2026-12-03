@@ -4,13 +4,8 @@ import { isAbsolute, join } from 'node:path'
 import { rm } from 'node:fs/promises'
 import { AGENT_LOGIN_ADAPTERS } from './agent-login-adapters'
 import { storedLoginFile } from './agent-login-catalog'
-import {
-  linkTarget,
-  replaceLoginLink,
-  saveLiveLogin,
-  withAgentLoginLock
-} from './agent-login-live-file'
-import { isOrcaLoginLink, syncLiveLogin } from './agent-login-live-sync'
+import { linkTarget, saveLiveLogin, withAgentLoginLock } from './agent-login-live-file'
+import { syncLiveLogin } from './agent-login-live-sync'
 import { withRecord, type AgentLoginSlotService } from './agent-login-slot-service'
 import { placeConvertedLogin, storedLoginIdentity } from './agent-login-placement'
 import { emptyAgentLoginRecord, type AgentLoginRecord } from './agent-login-state-file'
@@ -35,8 +30,7 @@ export async function convertAgentLogins(
     const loginPath = service.loginPath(agent, state)
     const convertedId = randomUUID()
     const converted = storedLoginFile(service.deps.root, agent, convertedId, loginPath)
-    const orcaLink = await isOrcaLoginLink(service.deps.root, loginPath)
-    if (!orcaLink && (await linkTarget(loginPath))) {
+    if (await linkTarget(loginPath)) {
       throw new Error(`${loginPath} is already a link Orca didn't make; Orca leaves it alone.`)
     }
     const { liveDigest: _stale, ...previous } = state.agents[agent] ?? emptyAgentLoginRecord()
@@ -48,12 +42,9 @@ export async function convertAgentLogins(
       logins: [...previous.logins, { id: convertedId, label: '', source: 'added' }]
     }
     let next = withRecord(state, agent, record)
-    const liveDigest = await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, async () => {
-      if (orcaLink) {
-        await replaceLoginLink(loginPath)
-      }
-      return saveLiveLogin(loginPath, converted)
-    })
+    const liveDigest = await withAgentLoginLock(adapter.lockDir?.(loginPath) ?? null, () =>
+      saveLiveLogin(loginPath, converted)
+    )
     if (liveDigest) {
       next = withRecord(next, agent, { ...record, liveDigest })
       // The default login joins the accounts: merged into the saved one it signs in as, or named.
