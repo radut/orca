@@ -25,6 +25,10 @@ import {
 
 const BACKUPS_KEPT = 10
 
+/** Timestamped copies of the agent's file from before each time Orca replaced it. */
+export const liveLoginBackupDir = (root: string, agent: string): string =>
+  join(root, agent, '.live-backups')
+
 const lstatOrNull = (path: string): Promise<Stats | null> => lstat(path).catch(() => null)
 const statOrNull = (path: string): Promise<Stats | null> => stat(path).catch(() => null)
 

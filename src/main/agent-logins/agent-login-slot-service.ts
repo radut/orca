@@ -11,8 +11,12 @@ import {
   type AgentLoginAccount,
   type AgentLoginEntry
 } from './agent-login-catalog'
-import { copyLoginOver, liveLoginDigest, withAgentLoginLock } from './agent-login-live-file'
-import { liveLoginBackupDir, syncLiveLogin } from './agent-login-live-sync'
+import {
+  copyLoginOver,
+  liveLoginBackupDir,
+  liveLoginDigest,
+  withAgentLoginLock
+} from './agent-login-live-file'
 import {
   emptyAgentLoginRecord,
   readAgentLoginState,
@@ -35,6 +39,12 @@ export type AgentLoginSlotDeps = {
   selectSystemDefault: (agent: string) => Promise<void>
   rateLimits: () => Promise<RateLimitState> | null
   /** After the new selection is saved: refresh usage and move idle chats. */
+  /** Inside a mutation and the agent's lock: save what the agent wrote into its account. */
+  syncLiveLogin: (
+    service: AgentLoginSlotService,
+    state: AgentLoginStateFile,
+    agent: string
+  ) => Promise<AgentLoginStateFile>
   afterSwitch: (args: {
     agent: string
     adapter: AgentLoginAdapter
@@ -178,7 +188,7 @@ export class AgentLoginSlotService {
     const loginPath = adapter.loginPath(this.deps.env())
     const lock = adapter.lockDir?.(loginPath) ?? null
     const { synced, from, to, liveDigest } = await withAgentLoginLock(lock, async () => {
-      const saved = await syncLiveLogin(this, state, agent)
+      const saved = await this.deps.syncLiveLogin(this, state, agent)
       const entries = await this.entries(agent, saved)
       const target = entries.find((login) => login.id === loginId)
       if (!target) {
@@ -232,7 +242,7 @@ export class AgentLoginSlotService {
         try {
           const adapter = this.adapter(agent, next)
           const lock = adapter.lockDir?.(adapter.loginPath(this.deps.env())) ?? null
-          next = await withAgentLoginLock(lock, () => syncLiveLogin(this, next, agent))
+          next = await withAgentLoginLock(lock, () => this.deps.syncLiveLogin(this, next, agent))
         } catch (error) {
           console.warn(`[agent-logins] Could not save ${agent}'s login:`, error)
         }

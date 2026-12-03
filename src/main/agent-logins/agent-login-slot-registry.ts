@@ -22,6 +22,7 @@ import {
 } from './agent-login-selection-route'
 import { claudeGlobalConfigPath } from './agent-login-identity'
 import { claimDefaultSignIns, placeOlderOriginals } from './agent-login-placement'
+import { syncLiveLogin } from './agent-login-live-sync'
 import { normalizeClaudeRuntimeSelection } from '../claude-accounts/selection/runtime-selection'
 import { normalizeCodexRuntimeSelection } from '../codex-accounts/account-management/runtime-selection'
 
@@ -189,6 +190,7 @@ export async function installAgentLoginSlots(
       }
     },
     rateLimits: () => wiring.rateLimits.getState(),
+    syncLiveLogin,
     afterSwitch: afterSwitch(wiring)
   })
   const created = service

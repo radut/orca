@@ -2,7 +2,6 @@
 // wrote since Orca last touched it is its newest login: it is saved into the account it signs in
 // as, and a login of another account never overwrites the selected one's copy.
 import { randomUUID } from 'node:crypto'
-import { join } from 'node:path'
 import { storedLoginFile, type AgentLoginEntry } from './agent-login-catalog'
 import {
   isSameAgentLogin,
@@ -13,10 +12,6 @@ import { liveLoginDigest, saveLiveLogin } from './agent-login-live-file'
 import { placeConvertedLogin } from './agent-login-placement'
 import { withRecord, type AgentLoginSlotService } from './agent-login-slot-service'
 import type { AgentLoginStateFile } from './agent-login-state-file'
-
-/** Timestamped copies of the agent's file from before each time Orca replaced it. */
-export const liveLoginBackupDir = (root: string, agent: string): string =>
-  join(root, agent, '.live-backups')
 
 async function entryIdentity(
   service: AgentLoginSlotService,
