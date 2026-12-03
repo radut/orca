@@ -10,6 +10,8 @@ import type { GroupHeaderRow } from '../../../../src/shared/sidebar-list/row-typ
 import { PR_GROUP_LABELS } from '../../../../src/shared/workspace-view/workspace-pr-groups'
 import type { Worktree as HostWorktree } from '../../../../src/shared/worktree/types'
 import { composeWorktreeHostIdentity } from '../../../../src/shared/worktree/host-qualified-identity'
+import { prepareNameSearchQuery } from '../../../../src/shared/palette-match/name-search-match'
+import { narrowHostFeedSections } from './host-feed-search-narrowing'
 import type {
   Section,
   Worktree,
@@ -106,14 +108,6 @@ function drawnRow(
   }
 }
 
-function matchesSearch(row: Worktree, query: string): boolean {
-  return (
-    row.displayName.toLowerCase().includes(query) ||
-    row.branch.toLowerCase().includes(query) ||
-    row.repo.toLowerCase().includes(query)
-  )
-}
-
 // Use desktop headers/order/nesting with phone live content and last-visited highlight; apply search locally because desktop search never reaches the feed.
 // Project and group headers repeat per host section but collapse as one.
 function hostSectionKeys(
@@ -127,9 +121,12 @@ function hostSectionKeys(
 
 export function buildHostFeedSections(sources: HostFeedListSources): Section[] {
   const liveRowOf = indexLiveRows(sources.liveRows, sources.repoHostIdByRepoId)
-  const query = sources.search.trim().toLowerCase()
+  const query = prepareNameSearchQuery(sources.search)
   const sections: Section[] = []
+  // Each section's headers for search: its own title, and the host header above it.
+  const headerTitlesOf = new Map<Section, readonly string[]>()
   let sectionHostId: ExecutionHostId | null = null
+  let hostTitle: string | null = null
   const itemOf = (
     worktree: HostWorktree,
     hostId: ExecutionHostId,
@@ -144,7 +141,13 @@ export function buildHostFeedSections(sources: HostFeedListSources): Section[] {
         hostId === sectionHostId ? { ...hostContext, hostContextLabel: undefined } : hostContext
     }
   }
-  const push = (section: Section) => sections.push(section)
+  const push = (section: Section) => {
+    sections.push(section)
+    headerTitlesOf.set(
+      section,
+      hostTitle && hostTitle !== section.title ? [hostTitle, section.title] : [section.title]
+    )
+  }
   const current = (): Section => {
     const last = sections.at(-1)
     if (last) {
@@ -161,6 +164,7 @@ export function buildHostFeedSections(sources: HostFeedListSources): Section[] {
     switch (row.type) {
       case 'host-header':
         sectionHostId = row.hostId
+        hostTitle = row.label
         push({ key: row.key, title: row.label, count: row.count, data: [] })
         break
       case 'header':
@@ -278,7 +282,14 @@ export function buildHostFeedSections(sources: HostFeedListSources): Section[] {
         break
     }
   }
-  return query ? narrowSections(sections, query) : sections
+  if (!query) {
+    return sections
+  }
+  return narrowHostFeedSections(
+    sections,
+    query,
+    (section) => headerTitlesOf.get(section) ?? [section.title]
+  )
 }
 
 // Older hosts with unreadable feeds still list filtered worktree.ps rows in served order without headers.
@@ -308,17 +319,4 @@ export function buildPreFeedSections(sources: {
   }))
   const rows = withFilterHiddenTags(items, filterHiddenIdentities)
   return rows.length > 0 ? [{ key: 'all', title: '', data: rows }] : []
-}
-
-function narrowSections(sections: readonly Section[], query: string): Section[] {
-  return sections.flatMap((section) => {
-    if (section.title.toLowerCase().includes(query)) {
-      return [section]
-    }
-    const data = section.data.filter((item) => matchesSearch(item.row, query))
-    // Only matching rows: a creation has no name to match yet.
-    return data.length > 0
-      ? [{ ...section, data, count: data.length, pendingCreations: undefined }]
-      : []
-  })
 }
