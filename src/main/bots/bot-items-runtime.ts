@@ -11,7 +11,11 @@ import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import { retainedItemAttachmentUploads } from './bot-item-attachment-retention'
 import { botItemViewsFromRows, type BotItemViewDeps } from './bot-item-views'
 import { BotItemWorkerLinks } from './bot-item-worker-links'
-import { trackDispatchLinks, type TrackedBotItems } from './bot-item-dispatch-link-refs'
+import {
+  readIdleChatItems,
+  trackDispatchLinks,
+  type TrackedBotItems
+} from './bot-item-dispatch-link-refs'
 import { dispatchStarter, dispatchStarterBotId } from './bot-item-dispatch-facts'
 import { botItemsFileExists, botItemsStoreFile } from './bot-items-input'
 import {
@@ -20,6 +24,7 @@ import {
   type BotItemGitHubCache
 } from './bot-items-link-join'
 import type { BotItemsRemote } from './bot-items-ops'
+import { sendOwedMailPages } from './bot-items-owed-mail'
 import type { ItemWaitEnded } from '../../shared/automations/item-wait-events'
 import { eventViewOf } from './bot-items-rows'
 import type { BotItemMail, BotItemRecord, BotItemSource } from './bot-items-schema'
@@ -47,6 +52,7 @@ export type BotItemsHostDeps = {
   notify: (scope: BotChangeScope) => void
   /** Stores a write's mail for its items' chat; true once nothing is owed. */
   sendMail: (mail: BotItemMail) => Promise<boolean>
+  mailSettled?: (sessionIds: readonly string[]) => void
 }
 
 function isHomeChat(
@@ -113,6 +119,12 @@ export class BotItemsHost {
 
   private openedTracked(): TrackedBotItems | null {
     return this.stores.get(botItemsStoreFile(getProfileUserDataPath())) ?? null
+  }
+
+  /** Open or owed item work, or a proof that no write superseded the worker's answer. */
+  async chatItemsAtRest(botId: string, chatId: string): Promise<(() => boolean) | null> {
+    await this.existingStore()
+    return readIdleChatItems(() => this.openedTracked(), botId, this.deps.chatRoot(chatId))
   }
 
   async owedCommentAttachmentUploads(
@@ -260,29 +272,12 @@ export class BotItemsHost {
   }
 
   /** Every page, moving past a mail that fails so the rest still go. */
-  private async sendOwedOnce(store: BotItemsRemote): Promise<void> {
-    let after = 0
-    for (;;) {
-      const { mails, through } = await store.owedMail(after)
-      if (through === null) {
-        return
+  private sendOwedOnce(store: BotItemsRemote): Promise<void> {
+    return sendOwedMailPages(store, this.deps.sendMail, warn, (chats) => {
+      if (this.openedStore() === store) {
+        this.deps.mailSettled?.(chats)
       }
-      const sent: number[] = []
-      for (const mail of mails) {
-        try {
-          if (await this.deps.sendMail(mail)) {
-            sent.push(...mail.changes.map(({ event }) => event.id))
-          }
-        } catch (error) {
-          // Left owed: the next write or startup sends it under the same id.
-          warn(error)
-        }
-      }
-      if (sent.length > 0) {
-        await store.markMailSent(sent)
-      }
-      after = through
-    }
+    })
   }
 
   /** Each bot's unstale Needs you items, counted at `now`; null when unreadable, never a false zero. */

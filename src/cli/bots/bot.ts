@@ -14,6 +14,7 @@ import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { callerChat } from '../automations/automation-caller-chat'
 import { formatBotChats, type BotChatsResult } from './bot-chats-format'
+import { BOT_CHAT_ID_PREFIX } from '../../shared/bots/bot-chat-row'
 import { orcaCloudNeedsSignIn } from '../../shared/bots/host-orca-sign-in'
 
 export function formatBot(bot: Bot): string {
@@ -145,6 +146,24 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
       json,
       (value) =>
         `${value.focused ? 'Opened and focused' : 'Opened'} ${value.title ? JSON.stringify(value.title) : value.chatId} in ${value.bot}'s tabs.`
+    )
+  },
+  'bot reopen': async ({ flags, client, json }) => {
+    const chatId = getOptionalStringFlag(flags, 'chat')
+    if (!chatId) {
+      throw new RuntimeClientError('invalid_argument', 'Missing --chat <id>')
+    }
+    const selector = getOptionalStringFlag(flags, 'bot')
+    const botId = selector ? (await findBot(client, selector)).id : undefined
+    const result = await callBots<{ reopened: boolean; chatId: string }>(
+      client,
+      'bots.chats.reopen',
+      { ...callerChat(), ...(botId ? { botId } : {}), chatId }
+    )
+    printResult(result, json, (value) =>
+      value.reopened
+        ? `Reopened ${BOT_CHAT_ID_PREFIX}${value.chatId}. It takes mail again: send it --chat ${value.chatId}.`
+        : `${BOT_CHAT_ID_PREFIX}${value.chatId} is already open.`
     )
   },
   'bot list': async ({ client, json }) => {
