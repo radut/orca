@@ -3584,6 +3584,13 @@
       "unavailable": "{{agent}} chats aren't available on this computer.",
       "uncheckable": "Orca couldn't check what's running in this terminal. Try again.",
       "unconfirmed": "Orca couldn't confirm the chat opened. Check your tabs before trying again."
+    },
+    "chatMove": {
+      "moving": "Moving the chat to {{name}}…",
+      "moved": "Chat moved to {{name}}",
+      "failed": "The chat was not moved: {{reason}}",
+      "moveToHost": "Move to host…",
+      "pickHost": "Move this chat to"
     }
   },
   "chat": {
