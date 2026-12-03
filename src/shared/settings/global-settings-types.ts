@@ -242,6 +242,10 @@ export type GlobalSettings = GlobalSettingsBase & {
   showTasksButton: boolean
   /** Only toggles the sidebar shortcut; Automations stay reachable from Settings/View menu. */
   showAutomationsButton?: boolean
+  /** Default minutes before a finished automation run's idle session closes; 0 means never. Read by the host that runs it. */
+  automationRunIdleCloseMinutes?: number
+  /** Default minutes before a run session waiting for you closes; 0 means never. */
+  automationRunWaitingCloseMinutes?: number
   /** Deprecated: Artifacts are always available. Use showArtifactsButton for sidebar visibility. */
   artifactsEnabled?: boolean
   /** Capability gate for public artifact publishing; on for new profiles, enforced in main, not just the UI. */
