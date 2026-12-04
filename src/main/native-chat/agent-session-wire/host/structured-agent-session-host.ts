@@ -143,7 +143,7 @@ export class StructuredAgentSessionHost {
     ...this.lifetimeContext(),
     serialize: this.serialize,
     seal: (id) => this.runtimeState.sealEventSink(id),
-    readCommands: this.clientDelivery.readCommandsSettled,
+    client: this.clientDelivery,
     conversation: (sessionId) => this.lifetime.conversation(sessionId)
   }))
   sessionAgent = this.reads.sessionAgent
@@ -340,6 +340,8 @@ export class StructuredAgentSessionHost {
   readUsageLimitContinue = async (id: string) =>
     this.usageLimitContinue.readState(id, await this.clientDelivery.readUsageLimitCut(id))
   publishedWork = this.clientDelivery.readPublishedWork
+  /** Someone has the chat on screen now. */
+  sessionViewed = (id: string) => this.clientDelivery.subscribers.subscriberCount(id) > 0
 
   private collaborators = () => ({
     deps: this.deps,
