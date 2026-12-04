@@ -21,6 +21,7 @@ import { preventMiddleButtonDefault } from '../strip/middle-button-default-guard
 import { useSortableTabRename } from './use-sortable-tab-rename'
 import { useTabRenameReturnFocus } from './use-tab-rename-return-focus'
 import { SortableTabCloseButton } from './SortableTabCloseButton'
+import { TabHostChip } from '../../host-run-location/TabHostChips'
 import { useSortableTabContextMenu } from './use-sortable-tab-context-menu'
 import { useSortableTabDrag } from './use-sortable-tab-drag'
 import { useTranslate } from '@/i18n/use-translate'
@@ -280,6 +281,9 @@ export default function SortableTab({
         >
           {titleNode}
         </span>
+      )}
+      {!isEditing && (
+        <TabHostChip worktreeId={tab.worktreeId} groupId={groupId} unifiedTabId={unifiedTabId} />
       )}
       {tab.color && !isEditing && (
         <span

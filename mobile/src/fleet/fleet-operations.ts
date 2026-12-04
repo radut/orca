@@ -1,6 +1,10 @@
 import * as z from 'zod'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../transport/rpc/rpc-operation-result-reader'
+import {
+  HOST_CLASSES,
+  HOST_TRUST_TIERS
+} from '../../../src/shared/orchestration/hosts/host-registry-contract'
 
 // The coordinator's own contract; only the outer shape is read here (see readFleetSnapshot).
 export const fleetSnapshotRead = bindDeferredRpcOperation(
@@ -144,5 +148,30 @@ export const fleetHostStopWorker = bindDeferredRpcOperation(
     acceptance: 'require-result-or-throw-message',
     barrier: 'after-caller-barrier',
     read: rpcResultVariant('fleet-host-role', z.unknown())
+  })
+)
+
+// Only what the session header's host chip reads of the coordinator's host registry.
+export const fleetHostRegistryRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.host-list',
+    method: 'orchestration.hostList',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant(
+      'host-list',
+      z.object({
+        hosts: z.array(
+          z
+            .object({
+              environmentId: z.string(),
+              hostClass: z.enum(HOST_CLASSES),
+              labels: z.record(z.string(), z.string()),
+              trust: z.enum(HOST_TRUST_TIERS)
+            })
+            .passthrough()
+        )
+      })
+    )
   })
 )
