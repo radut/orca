@@ -67,6 +67,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       recallSource,
       inputOwnedByCard = false,
       notices: chatNotices,
+      sendBlocked = false,
       workspacePending: pending = false,
       launchPrompt
     },
@@ -104,7 +105,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       terminalTabId,
       targetPtyId,
       onOptimisticSendCanceled,
-      { inputOwnedByCard, onPendingSendRetired: optimisticSendOutcome?.reject }
+      { inputOwnedByCard, sendBlocked, onPendingSendRetired: optimisticSendOutcome?.reject }
     )
 
     // Why inputOwnedByCard: the hidden field can still hold keyboard focus for a frame.
@@ -210,9 +211,10 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
 
     const dictation = useNativeChatDictation(textareaRef, disabled)
     // What option commands and PTY sends share to reach, and read, the agent's input line.
+    // An exited agent's pause holds option and slash command writes too: they would reach the shell.
     const ptyCommandTarget = {
       agent,
-      disabled,
+      disabled: disabled || sendBlocked,
       resolveTarget,
       onSlashCommand,
       onSubmitted,
@@ -274,6 +276,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       imageAttachments,
       disabled,
       held: mentions.sendHeld,
+      agentGone: sendBlocked,
       sendPty,
       sendStructured,
       submitEmpty: launchPrompt?.onEmptySubmit,
@@ -289,9 +292,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       imageAttachments,
       pastedTextSaving: attachments.pastedTextSaving,
       disabled,
-      structuredTransport,
+      ...workspace,
       editSession,
-      isWorking,
       canStop: hasPty && onStop !== undefined,
       orcaCommand: !pending && !launchPrompt && orcaCommands.matchesDraft(draft),
       goalMode: goalMode.active,
