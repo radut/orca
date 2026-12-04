@@ -2,7 +2,7 @@ import type { OrchestrationDb } from '../orchestration-db'
 import type { RpcContext } from '../../../rpc/core'
 
 /** Which of this coordinator's checkouts a host's repository is (owner-set), and which host repo
- *  each Task placed on a host works in. The relay takes git scope only from these. */
+ *  each Task placed on a host works in. The credential gateway takes git scope only from these. */
 export const HOST_REPO_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS host_repo_links (
   environment_id   TEXT NOT NULL,
@@ -167,7 +167,7 @@ export function activeHostWork(db: OrchestrationDb, environmentId: string): Host
   )
 }
 
-/** Which repo a start on a host works in, so the relay can scope the host's own git to it: the
+/** Which repo a start on a host works in, so the credential gateway can scope the host's own git to it: the
  *  --repo it named there, or for a new-child the caller's workspace here. */
 export function recordStartRepo(
   db: OrchestrationDb,
