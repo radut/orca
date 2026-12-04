@@ -1,3 +1,10 @@
+import { uiDateTimeFormat } from './ui-intl-locale'
+
+const EVENT_CLOCK: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' }
+const EVENT_WEEKDAY_CLOCK: Intl.DateTimeFormatOptions = { weekday: 'short', ...EVENT_CLOCK }
+const EVENT_DAY: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }
+const EVENT_DAY_YEAR: Intl.DateTimeFormatOptions = { ...EVENT_DAY, year: 'numeric' }
+
 const DAY_MS = 24 * 60 * 60 * 1000
 
 function startOfDay(at: number): number {
@@ -15,19 +22,11 @@ export function formatEventTime(at: number, intlLocale: string, now: number = Da
   // Rounded so a daylight-saving day still counts as one.
   const daysAgo = Math.round((startOfDay(now) - startOfDay(at)) / DAY_MS)
   if (daysAgo === 0) {
-    return new Intl.DateTimeFormat(intlLocale, { hour: 'numeric', minute: '2-digit' }).format(at)
+    return uiDateTimeFormat(EVENT_CLOCK, intlLocale).format(at)
   }
   if (daysAgo > 0 && daysAgo < 7) {
-    return new Intl.DateTimeFormat(intlLocale, {
-      weekday: 'short',
-      hour: 'numeric',
-      minute: '2-digit'
-    }).format(at)
+    return uiDateTimeFormat(EVENT_WEEKDAY_CLOCK, intlLocale).format(at)
   }
   const sameYear = new Date(at).getFullYear() === new Date(now).getFullYear()
-  return new Intl.DateTimeFormat(intlLocale, {
-    month: 'short',
-    day: 'numeric',
-    ...(sameYear ? {} : { year: 'numeric' })
-  }).format(at)
+  return uiDateTimeFormat(sameYear ? EVENT_DAY : EVENT_DAY_YEAR, intlLocale).format(at)
 }
