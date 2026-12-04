@@ -3591,6 +3591,7 @@
       "poolRemoved": "Pool {{pool}}: {{name}} removed",
       "poolResumed": "Pool {{pool}}: {{name}} resumed",
       "poolSuspended": "Pool {{pool}}: {{name}} suspended",
+      "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}",
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
       "startBlocked": "A start was refused: {{reason}}",
       "startQueued": "A start is waiting: {{reason}}"
@@ -3610,6 +3611,11 @@
       "ttlHours": "{{n}} hours",
       "ttlMinutes": "{{n}} minutes",
       "usedOf": "{{n}} of {{max}} used"
+    },
+    "queuedMove": {
+      "badge": "Moving to {{host}} after this turn",
+      "moving": "Moving to {{host}}…",
+      "queued": "Queued: moves to {{host}} when the current turn ends"
     },
     "reason": {
       "awayTtl": "away too long",
