@@ -2,6 +2,7 @@ import type { RuntimeTerminalCreate } from '../../../../../../../../shared/termi
 /** Use the shared executor for new workers; structured worktrees omit startup agent, then resolve host support before chat creation.
  * Keep worker lineage/effects and background presentation in factories; caller passes the pre-decided mode.
  * Structured create refusals fail start through the worker error contract instead of silently downgrading. */
+import { applyWorkerAutoReview } from '../../../../../../orchestration/worker-accounts/worker-review-policy-host'
 
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
@@ -22,10 +23,12 @@ import {
 } from './worker-placement-topology'
 import { createWorkerWorktree, type WorkerWorktreeCreationTarget } from './worker-worktree-creation'
 import type { ReopenedWorker, WorkerFollowUp } from '../../follow-up/worker-follow-up-placement'
+import { archivedResumeSpec, reopenArchivedWorker } from '../worker-start-archive-resume'
 import {
   structuredWorkerLaunchReceipt,
   type OrchestrationWorkerLaunchReceipt
 } from '../launch/worker-launch-preferences'
+import { attachedRoleOf, requireAgent, requirePlacement } from './worker-placement-guards'
 import { recordWorkerLaunchObservation } from '../../../../../../orchestration/workers/launch/worker-launch-observation'
 
 /** Name only the two required fields so untyped worktree accessors cannot introduce any into unions. */
@@ -68,6 +71,8 @@ type WorkerAgentPlacementArgs = {
   launch: {
     preferences: AgentLaunchPreferences | undefined
     receipt: OrchestrationWorkerLaunchReceipt
+    /** This worker's own account env; never part of a receipt, since it can hold a token. */
+    accountEnv?: Record<string, string>
   }
   effects: WorkerEffect[]
   /** Attributes a throw to the step that was running, the way the caller's own stages do. */
@@ -89,6 +94,15 @@ export const EXISTING_WORKTREE_SETUP: WorkerSetupReceipt = {
 export async function placeWorkerAgent(
   args: WorkerAgentPlacementArgs
 ): Promise<WorkerAgentPlacement> {
+  const placed = await placeWorkerAgentInWorktree(args)
+  // A coordinator's review policy turns on this worktree's automatic reviews once it exists.
+  applyWorkerAutoReview(placed.worktree.id, args.params.review)
+  return placed
+}
+
+async function placeWorkerAgentInWorktree(
+  args: WorkerAgentPlacementArgs
+): Promise<WorkerAgentPlacement> {
   const existing = args.creationTarget ? undefined : requirePlacement(args.resolvedWorktree)
   if (existing && args.params.terminal) {
     args.effects.push({
@@ -106,7 +120,12 @@ export async function placeWorkerAgent(
       setupReceipt: EXISTING_WORKTREE_SETUP
     }
   }
-  const reopened = existing && (await args.followUp?.reopen?.(args.dispatchId))
+  const reopened =
+    existing &&
+    (args.params.archivedResume
+      ? await reopenArchivedWorker(args.runtime, args.db, { ...args, worktreeId: existing.id })
+      : await args.followUp?.reopen?.(args.dispatchId))
+  const archivedSpec = archivedResumeSpec(args.params.archivedResume, Boolean(reopened))
   if (existing && reopened) {
     args.effects.push({
       kind: 'terminal',
@@ -122,14 +141,14 @@ export async function placeWorkerAgent(
       terminalHandle: reopened.handle,
       structuredSession: null,
       setupReceipt: EXISTING_WORKTREE_SETUP,
-      reopened
+      reopened,
+      ...(archivedSpec ? { extraSpec: archivedSpec } : {})
     }
   }
   const launched = await launchWorkerAgent(args, existing)
   // A reopen refused before spawning anything: the fresh agent gets the earlier work instead.
-  return reopened === null && args.followUp?.earlierWork
-    ? { ...launched, extraSpec: args.followUp.earlierWork }
-    : launched
+  const extraSpec = archivedSpec ?? (reopened === null ? args.followUp?.earlierWork : undefined)
+  return extraSpec ? { ...launched, extraSpec } : launched
 }
 
 async function launchWorkerAgent(
@@ -187,6 +206,7 @@ async function launchWorkerAgent(
             promisedAgentChat,
             onWorkspaceCreated,
             ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
+            ...(args.launch.accountEnv ? { accountEnv: args.launch.accountEnv } : {}),
             effects: args.effects
           })
           return {
@@ -281,7 +301,9 @@ function workerSurfaceFactory(
         runtime: args.runtime,
         worktreeId,
         agent,
+        ...attachedRoleOf(args.params),
         ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
+        ...(args.launch.accountEnv ? { accountEnv: args.launch.accountEnv } : {}),
         taskId: args.taskId,
         effects: args.effects
       })
@@ -293,18 +315,4 @@ function workerSurfaceFactory(
       }
     }
   }
-}
-
-function requirePlacement<T>(placement: T | undefined): T {
-  if (!placement) {
-    throw new Error('Worker topology did not resolve a placement.')
-  }
-  return placement
-}
-
-function requireAgent(agent: TuiAgent | undefined): TuiAgent {
-  if (!agent) {
-    throw new Error('Worker topology did not resolve an agent.')
-  }
-  return agent
 }
