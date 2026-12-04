@@ -86,7 +86,8 @@ it('replaces an older synchronous observation with a newer async login', async (
   const state = join(root, '.claude.json')
   writeFileSync(state, JSON.stringify({ oauthAccount: { emailAddress: 'a@example.test' } }))
   expect(readClaudeFolderLogin(state)?.email).toBe('a@example.test')
-  writeFileSync(state, JSON.stringify({ oauthAccount: { emailAddress: 'b@example.test' } }))
-  expect((await readClaudeFolderLoginAsync(state))?.email).toBe('b@example.test')
-  expect(readClaudeFolderLogin(state, 5_000)?.email).toBe('b@example.test')
+  // A longer body changes the size: a same-size rewrite within one coarse mtime tick keeps the stat signature.
+  writeFileSync(state, JSON.stringify({ oauthAccount: { emailAddress: 'bb@example.test' } }))
+  expect((await readClaudeFolderLoginAsync(state))?.email).toBe('bb@example.test')
+  expect(readClaudeFolderLogin(state, 5_000)?.email).toBe('bb@example.test')
 })
