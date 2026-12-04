@@ -10,7 +10,9 @@ import {
   fleetHostAway,
   fleetHostDrain,
   fleetHostSet,
+  fleetHostStopWorker,
   fleetHostUndrain,
+  fleetHostUseAsWorker,
   fleetPoolSuspendIdle,
   fleetProjectLimitSet,
   fleetWorkerMove,
@@ -40,6 +42,8 @@ export type FleetSheet =
   | { kind: 'budgetField'; host: FleetHost; field: BudgetField }
   | { kind: 'suspend'; pool: FleetPool }
   | { kind: 'project'; project: FleetProjectLimit }
+  | { kind: 'useAsWorker'; host: FleetHost }
+  | { kind: 'stopWorker'; host: FleetHost }
 
 function budgetParams(host: string, field: BudgetField, value: number | null) {
   switch (field) {
@@ -146,6 +150,18 @@ export function useMobileFleetActions(
       run(async (c) =>
         fleetHostSet.interpret(
           await fleetHostSet.request(c, budgetParams(host.environmentId, field, value))
+        )
+      ),
+    useAsWorker: (host: FleetHost) =>
+      run(async (c) =>
+        fleetHostUseAsWorker.interpret(
+          await fleetHostUseAsWorker.request(c, { host: host.environmentId })
+        )
+      ),
+    stopWorker: (host: FleetHost) =>
+      run(async (c) =>
+        fleetHostStopWorker.interpret(
+          await fleetHostStopWorker.request(c, { host: host.environmentId })
         )
       ),
     setProjectLimit: (project: FleetProjectLimit, maxWorkers: number | null) =>
