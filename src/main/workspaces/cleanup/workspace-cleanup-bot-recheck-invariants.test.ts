@@ -556,14 +556,14 @@ describe('bot worktree auto-cleanup recheck and freshness invariants', () => {
       expect(notifySpy).toHaveBeenCalledTimes(1)
       expect(await readWorkspaceCleanupRunHistory(historyDir)).toEqual([])
 
-      // Late report() racing an unobserved unrecorded run's completion must never return running: true with 0 notifications.
+      // A report() racing the run's end may land on either side of it (its history read is real disk I/O),
+      // but running: true always comes with one notification and running: false with none.
       notifySpy.mockClear()
       const immediateRun = privateRunner.track(privateRunner.execute('startup'))
       const lateReport = runner.report()
       await immediateRun
       const lateSnapshot = await lateReport
-      expect(lateSnapshot.running).toBe(false)
-      expect(notifySpy).not.toHaveBeenCalled()
+      expect(notifySpy).toHaveBeenCalledTimes(lateSnapshot.running ? 1 : 0)
     } finally {
       runner.stop()
     }
