@@ -1,5 +1,4 @@
-import type { SleepingMailUiApi } from './ui-sleeping-mail-api'
-import type { PaneAgentRestartUiApi } from './ui-pane-agent-restart-api'
+import type { UiCommandEventExtensions } from './ui-command-event-extensions'
 import type {
   RuntimeEditorTabReveal,
   RuntimeFileOpenPosition
@@ -310,5 +309,4 @@ export type UiCommandEventApi = MainKeyInputUiApi & {
   respondProjectMovePause?: (response: ProjectMovePauseResponse) => void
   onTerminalZoom: (callback: (direction: 'in' | 'out' | 'reset') => void) => () => void
   onSystemResumed: (callback: () => void) => () => void
-} & SleepingMailUiApi &
-  PaneAgentRestartUiApi
+} & UiCommandEventExtensions
