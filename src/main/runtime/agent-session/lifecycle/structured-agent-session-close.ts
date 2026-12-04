@@ -39,6 +39,7 @@ export type StructuredAgentSessionCloseOptions = {
   afterClose?: () => void
   // Last word in the session lane before Stop.
   admitClose?: (work: StructuredAgentSessionCloseWork) => boolean
+  retireSurface?: typeof retireCapturedStructuredSessionSurface
 }
 
 export async function closeStructuredAgentSessionChild(
@@ -84,6 +85,7 @@ export async function closeStructuredAgentSessionChild(
   }
   if (
     admitted &&
+    !options.retireSurface &&
     // A start may also have registered after that read, before this close's lane cut it.
     (wasStarting || startingOrWindingDown()) &&
     closeFailure === undefined &&
@@ -107,7 +109,11 @@ export async function closeStructuredAgentSessionChild(
         'The structured session is still attached after close.'
     }
   }
-  await retireCapturedStructuredSessionSurface(host, sessionId, surface, options.runtime)
+  const retire = options.retireSurface ?? retireCapturedStructuredSessionSurface
+  const retired = await retire(host, sessionId, surface, options.runtime)
+  if (options.retireSurface && !retired.committed) {
+    return { stopped: false, closeAttempted: true }
+  }
   return {
     stopped: true,
     closeAttempted: true,
@@ -205,12 +211,15 @@ export async function retireCapturedStructuredSessionSurface(
   sessionId: string,
   surface: StructuredSessionSurface | null,
   runtime?: StructuredSessionSurfaceRuntime,
-  background = false
-): Promise<{ committed: boolean; error?: unknown }> {
+  background = false,
+  admit?: () => boolean,
+  writerFence?: Int32Array
+): Promise<{ committed: boolean; refusal?: 'changed' | 'unconfirmed'; error?: unknown }> {
   const current = (hidden = false) =>
     structuredSessionSurfaceIsCurrent(host, sessionId, surface, runtime, hidden)
-  if (!current()) {
-    return { committed: false }
+  const changed = () => ({ committed: false, ...(admit ? { refusal: 'changed' as const } : {}) })
+  if (!current() || admit?.() === false) {
+    return changed()
   }
   let committed = false
   let failure: unknown
@@ -218,9 +227,10 @@ export async function retireCapturedStructuredSessionSurface(
   try {
     await host.setSessionTabVisibility(sessionId, false, undefined, {
       deferHiddenNotice: true,
+      writerFence,
       ...(background ? { background } : {}),
       check: () => {
-        if (!current()) {
+        if (!current() || admit?.() === false) {
           throw obsolete
         }
       }
@@ -228,7 +238,7 @@ export async function retireCapturedStructuredSessionSurface(
     committed = true
   } catch (error) {
     if (error === obsolete || !current()) {
-      return { committed: false }
+      return changed()
     }
     failure = error
     host.deps.logger.warn('recording a closed chat tab failed', {
@@ -236,9 +246,13 @@ export async function retireCapturedStructuredSessionSurface(
       sessionId,
       error
     })
+    // Automatic retirement needs a committed hide before touching the tab's presentation.
+    if (admit) {
+      return { committed: false, refusal: 'unconfirmed', error }
+    }
   }
   if (!current(committed)) {
-    return { committed: false }
+    return changed()
   }
   const presentation = surface?.presentation
   try {
@@ -271,7 +285,8 @@ export async function closeCapturedStructuredSession(
   sessionId: string,
   cause: StructuredAgentSessionCloseCause,
   surface: StructuredSessionSurface | null,
-  runtime: StructuredSessionSurfaceRuntime & Partial<Pick<OrcaRuntimeService, 'bots'>>
+  runtime: StructuredSessionSurfaceRuntime &
+    Partial<Pick<OrcaRuntimeService, 'bots' | 'botRunChatCloser'>>
 ): Promise<boolean> {
   if (surface && !structuredSessionSurfaceIsCurrent(host, sessionId, surface, runtime)) {
     return false
@@ -294,6 +309,9 @@ export async function closeCapturedStructuredSession(
   }
   if (!keepRunning) {
     await host.close(sessionId, cause)
+  } else {
+    // A finished run chat its tab held open counts down again.
+    runtime.botRunChatCloser?.wake([sessionId])
   }
   return result.committed
 }

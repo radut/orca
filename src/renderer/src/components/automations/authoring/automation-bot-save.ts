@@ -4,6 +4,7 @@ import type {
   AutomationCreateInput,
   AutomationUpdateInput
 } from '../../../../../shared/automations/automation-definition'
+import type { AutomationRunSessionClose } from '../../../../../shared/automations/history/automation-run-session'
 import { translate } from '@/i18n/i18n'
 import { listAutomationsForTarget } from '../hosts/automation-host-client'
 import {
@@ -112,6 +113,7 @@ export async function saveBotAutomation(
       ...(isSameBotTarget(current?.bot, bot) ? {} : { bot }),
       timezone,
       missedRunGraceMinutes,
+      ...botRunSessionClose(draft, bot),
       ...botSchedulePatch(draft.eventsOnly === true, current, { rrule, dtstart: time.now })
     }
     const saved = await saveExistingAutomation(
@@ -156,7 +158,8 @@ export async function saveBotAutomation(
     timezone,
     rrule,
     dtstart: time.now,
-    missedRunGraceMinutes
+    missedRunGraceMinutes,
+    ...botRunSessionClose(draft, bot)
   }
   const saved = await createAutomationOnDestination(
     here.authority,
@@ -170,4 +173,16 @@ export async function saveBotAutomation(
     return
   }
   await completeAutomationSave(context, saved.value, null, false)
+}
+
+/** Only a run in a new conversation has a session of its own to close; an empty choice is left out,
+ *  so a host without run session close still takes the save. */
+function botRunSessionClose(
+  draft: { runSessionClose?: AutomationRunSessionClose },
+  bot: AutomationBotTarget
+): Pick<AutomationUpdateInput, 'runSessionClose'> {
+  const choice = draft.runSessionClose
+  return bot.runsIn === 'new' && choice && Object.keys(choice).length > 0
+    ? { runSessionClose: choice }
+    : {}
 }
