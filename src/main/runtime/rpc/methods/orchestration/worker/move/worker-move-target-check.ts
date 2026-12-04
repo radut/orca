@@ -1,6 +1,9 @@
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import type { OrchestrationWorkerServer } from '../../../../../orchestration/federation/environment-transport'
+import { listRegisteredHosts } from '../../../../../orchestration/hosts/host-registry'
+import { placementRefused } from '../../../../../orchestration/hosts/host-pool-placement'
+import { fleetRoleRefusal } from '../../../../../../../shared/orchestration/hosts/host-fleet-role-contract'
 import { archivedRepoSelector } from './session-archive-relay'
 import { sourceHost, type MoveSource } from './worker-move-plan'
 
@@ -41,5 +44,22 @@ export async function requireTargetProject(
       `${params.to} has no project ${selector}; pass --repo with the project's selector there. No effects were applied.`,
       { effectsApplied: false }
     )
+  }
+}
+
+/** A move lands only on a fleet worker: a remote host, or one leaving the fleet, takes none. */
+export async function requireTargetIsWorker(
+  runtime: OrcaRuntimeService,
+  to: string,
+  target: OrchestrationWorkerServer | null
+): Promise<void> {
+  if (!target) {
+    return
+  }
+  const hosts = await listRegisteredHosts(runtime, { refresh: 'never', only: target.environmentId })
+  const host = hosts.find((h) => h.environmentId === target.environmentId)
+  const notHere = host ? fleetRoleRefusal(host) : null
+  if (notHere) {
+    throw placementRefused(`${to} ${notHere}.`)
   }
 }
