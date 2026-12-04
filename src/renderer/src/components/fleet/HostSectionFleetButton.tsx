@@ -10,25 +10,8 @@ import {
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import { useRuntimeHostStatusViewSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import {
-  isRuntimeHostContactRevoked,
-  lastVerifiedRuntimeStatus,
-  type RuntimeEnvironmentStatus
-} from '../../../../shared/remote-runtime/host-status/runtime-host-status'
-import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
-import { WORKER_JOIN_CAPABILITY } from '../../../../shared/orchestration/worker-join/worker-join-contract'
+import { fleetOffer } from './fleet-coordinators'
 import type { FleetViewIntent } from '../../../../shared/orchestration/fleet-dashboard/fleet-view-request'
-
-type FleetOffer = 'none' | 'fleet' | 'join'
-
-function fleetOffer(entry: RuntimeEnvironmentStatus | undefined): FleetOffer {
-  const status = isRuntimeHostContactRevoked(entry) ? null : lastVerifiedRuntimeStatus(entry)
-  const capabilities = status?.capabilities ?? []
-  if (!capabilities.includes(FLEET_DASHBOARD_RUNTIME_CAPABILITY)) {
-    return 'none'
-  }
-  return capabilities.includes(WORKER_JOIN_CAPABILITY) ? 'join' : 'fleet'
-}
 
 /** A paired server that coordinates a fleet: its Fleet button in the sidebar header, with the
  *  join actions on right-click. Shown only while that server advertises its fleet. */
