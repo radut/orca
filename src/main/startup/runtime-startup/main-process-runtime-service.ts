@@ -203,6 +203,12 @@ export function initializeMainProcessRuntime(
     .then(({ startModelRelayFromEnvironment }) => startModelRelayFromEnvironment(runtime))
     .then((stop) => stop && deps.registerCleanup(() => void stop()))
     .catch(() => console.warn('[model-relay] could not start'))
+  // A coordinator's review policy switches a worker workspace's automatic review on or off.
+  void import('../../ai-review/ai-review-worker-auto-review')
+    .then(({ installAiReviewWorkerAutoReview }) =>
+      deps.registerCleanup(installAiReviewWorkerAutoReview(runtime))
+    )
+    .catch(() => console.warn('[ai-review] worker auto-review could not be wired'))
   return runtime
 }
 
