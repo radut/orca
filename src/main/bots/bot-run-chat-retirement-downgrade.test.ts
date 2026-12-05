@@ -18,6 +18,7 @@ import { JournalSqlReaderPool } from '../native-chat/agent-session-journal/journ
 import { JOURNAL_DOMAIN_SCHEMA_VERSION } from '../native-chat/agent-session-journal/database/journal-domain-migrations'
 import { botItemMailId, sendBotItemMail } from '../runtime/rpc/methods/bots-items-mail'
 import Database from '../sqlite/sync-database'
+import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { acquireProfileStateMaintenance } from '../persistence/profile-state/access/profile-state-access'
 import { bootstrapProfileStateAuthority } from '../persistence/profile-state/startup/profile-state-authority-bootstrap'
 import { migrateProfileStateToSqlite } from '../persistence/profile-state/startup/profile-state-migration'
@@ -152,6 +153,8 @@ describe('legacy item mail on a profile with an automatically retired chat', () 
         versionSetter.close()
       }
       const runtime = new AuthorityRuntime(profile.profile)
+      // A file DB starts a checkpoint thread that can open (and recreate) the file after the temp dir is removed.
+      runtime.setOrchestrationDb(new OrchestrationDb(':memory:'))
       if (preTombstoneHost) {
         // This build installed its record store without the deleted-chat inventory read.
         const read = JournalSqlReaderPool.prototype.database
@@ -265,6 +268,7 @@ describe('legacy item mail on a profile with an automatically retired chat', () 
       profileStateAuthority: selected.authority
     })
     const runtime = new AuthorityRuntime(profile)
+    runtime.setOrchestrationDb(new OrchestrationDb(':memory:'))
     vi.spyOn(runtime.botSessions, 'sendItemMail').mockImplementation((mail) =>
       sendBotItemMail(runtime, mail)
     )
