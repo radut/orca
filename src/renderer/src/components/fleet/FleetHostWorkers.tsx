@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type {
@@ -5,6 +6,7 @@ import type {
   FleetHost
 } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import type { FleetTranslate } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
+import { queuedMoveText } from '../../../../shared/orchestration/fleet-dashboard/fleet-queued-move'
 import type { FleetActions } from './use-fleet-actions'
 
 function drainStateLabel(t: FleetTranslate, state: FleetDrainWorkerState): string {
@@ -72,24 +74,43 @@ export function FleetHostWorkers({
         {host.workers.map((worker) => {
           const step = drain.get(worker.dispatchId)
           return (
-            <li key={worker.dispatchId} className="flex items-center gap-2 text-xs">
-              <span className="min-w-0 flex-1 truncate">
-                {worker.title ?? worker.dispatchId}
-                <span className="text-muted-foreground">
-                  {' · '}
-                  {worker.agent ?? t('fleet.notAvailable', 'not available')}
-                  {' · '}
-                  {runtimeText(t, worker.startedAt, nowMs)}
-                  {step ? ` · ${drainStateLabel(t, step.state)}` : ''}
-                  {step?.reason ? ` (${step.reason})` : ''}
+            <li key={worker.dispatchId} className="text-xs">
+              <div className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate">
+                  {worker.title ?? worker.dispatchId}
+                  <span className="text-muted-foreground">
+                    {' · '}
+                    {worker.agent ?? t('fleet.notAvailable', 'not available')}
+                    {' · '}
+                    {runtimeText(t, worker.startedAt, nowMs)}
+                    {step ? ` · ${drainStateLabel(t, step.state)}` : ''}
+                    {step?.reason ? ` (${step.reason})` : ''}
+                  </span>
                 </span>
-              </span>
-              <Button variant="ghost" size="xs" onClick={() => actions.openWorker(worker)}>
-                {t('fleet.action.open', 'Open')}
-              </Button>
-              <Button variant="ghost" size="xs" onClick={() => actions.askMove(host, worker)}>
-                {t('fleet.action.move', 'Move…')}
-              </Button>
+                {worker.queuedMove ? (
+                  <Badge variant="secondary" className="shrink-0">
+                    {queuedMoveText(t, worker.queuedMove)}
+                  </Badge>
+                ) : null}
+                <Button variant="ghost" size="xs" onClick={() => actions.openWorker(worker)}>
+                  {t('fleet.action.open', 'Open')}
+                </Button>
+                {worker.queuedMove && !worker.queuedMove.startedAt ? (
+                  <Button variant="ghost" size="xs" onClick={() => actions.cancelMove(worker)}>
+                    {t('fleet.queuedMove.cancel', 'Cancel move')}
+                  </Button>
+                ) : null}
+                <Button variant="ghost" size="xs" onClick={() => actions.askMove(host, worker)}>
+                  {t('fleet.action.move', 'Move…')}
+                </Button>
+              </div>
+              {worker.queuedMove?.warning ? (
+                <p className="mt-0.5 truncate text-status-warning-text">
+                  {t('fleet.queuedMove.warning', 'It may not run then: {{reason}}', {
+                    reason: worker.queuedMove.warning
+                  })}
+                </p>
+              ) : null}
             </li>
           )
         })}
