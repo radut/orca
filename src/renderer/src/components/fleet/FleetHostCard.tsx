@@ -22,6 +22,7 @@ import { FleetMeter } from './FleetMeter'
 import { FleetHostWorkers } from './FleetHostWorkers'
 import type { FleetActions } from './use-fleet-actions'
 import { FleetComputerUseBadge } from './FleetComputerUseBadge'
+import { FleetLowDiskBadge } from './FleetLowDiskBadge'
 import { FleetHostRoleMenuItems } from './FleetHostRoleMenuItems'
 
 const STATE_DOT: Record<string, string> = {
@@ -94,6 +95,7 @@ export function FleetHostCard({
               })}
             </span>
             <FleetComputerUseBadge host={host} />
+            <FleetLowDiskBadge host={host} isSelfThisComputer={isSelf && selfLabel === null} />
             {host.fleetRole === 'stopping' ? (
               <Badge variant="outline">{t('fleet.role.leaving', 'Leaving the fleet')}</Badge>
             ) : host.drain ? (
