@@ -33,16 +33,14 @@ export function readWorkerMoveTargets(answer: unknown): WorkerMoveTarget[] {
   return parsed.success ? parsed.data.targets : []
 }
 
-/** "trust Restricted · 3.2 GiB free"; null when the coordinator said neither. */
+/** "Worker system login · 3.2 GiB free"; null when the coordinator said neither. */
 export function workerMoveTargetDetail(
   t: FleetTranslate,
   target: Pick<WorkerMoveTarget, 'trust' | 'ramLeftMib'>,
   trustLabel: (tier: HostTrustTier) => string
 ): string | null {
   const parts = [
-    target.trust
-      ? t('fleet.host.trust', 'trust {{tier}}', { tier: trustLabel(target.trust) })
-      : null,
+    target.trust ? trustLabel(target.trust) : null,
     typeof target.ramLeftMib === 'number'
       ? t('fleet.move.ramFree', '{{ram}} free', { ram: formatMib(target.ramLeftMib) })
       : null

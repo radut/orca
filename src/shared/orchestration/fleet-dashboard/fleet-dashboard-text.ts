@@ -228,7 +228,11 @@ function fleetMoveText(t: FleetTranslate, event: FleetEvent, here: string): stri
       })
 }
 
-/** A trust tier's name and what it lets the coordinator do there, for the trust choice. */
+/** What a person picks for a host: how its agents sign in. `none` is no choice, only the state of a
+ *  host nobody approved yet (it takes no work). */
+export const FLEET_TRUST_CHOICES = ['restricted', 'owner'] as const
+
+/** A trust tier as people see it: how agents sign in there, and what that hands the host. */
 export function fleetTrustChoice(
   t: FleetTranslate,
   tier: 'owner' | 'restricted' | 'none'
@@ -236,26 +240,26 @@ export function fleetTrustChoice(
   switch (tier) {
     case 'owner':
       return {
-        label: t('fleet.trustDialog.owner', 'Owner'),
+        label: t('fleet.trustDialog.coordinatorLogins', 'Logins from coordinator'),
         help: t(
-          'fleet.trustDialog.ownerLoginsHelp',
-          'Full access: this coordinator lends its Claude and Codex logins to the agents it starts there, and every move may land there.'
+          'fleet.trustDialog.coordinatorLoginsHelp',
+          'This coordinator lends its Claude and Codex logins to every agent it starts there. Full access.'
         )
       }
     case 'restricted':
       return {
-        label: t('fleet.trustDialog.restricted', 'Restricted'),
+        label: t('fleet.trustDialog.systemLogin', 'Worker system login'),
         help: t(
-          'fleet.trustDialog.restrictedLoginsHelp',
-          'Runs workers, but their agents use the accounts signed in on that host: this coordinator lends it none of its logins.'
+          'fleet.trustDialog.systemLoginHelp',
+          'Agents use the Claude or Codex login signed in on that host itself; this coordinator hands it no logins.'
         )
       }
     case 'none':
       return {
-        label: t('fleet.trustDialog.none', 'None'),
+        label: t('fleet.trustDialog.notApproved', 'Not approved yet'),
         help: t(
-          'fleet.trustDialog.noWorkHelp',
-          'No work: nothing runs there until trust is raised.'
+          'fleet.trustDialog.notApprovedHelp',
+          'Not approved yet: choose how agents sign in. It takes no work until then.'
         )
       }
   }

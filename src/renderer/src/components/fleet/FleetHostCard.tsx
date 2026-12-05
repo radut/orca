@@ -14,6 +14,7 @@ import type { FleetHost } from '../../../../shared/orchestration/fleet-dashboard
 import {
   fleetAge,
   fleetHostLastSeenAt,
+  fleetTrustChoice,
   fleetHostStateLabel,
   fleetHostStateReason
 } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
@@ -102,7 +103,7 @@ export function FleetHostCard({
           <p className="mt-0.5 truncate text-xs text-muted-foreground">
             {[
               host.hostClass,
-              t('fleet.host.trust', 'trust {{tier}}', { tier: host.trust }),
+              fleetTrustChoice(t, host.trust).label,
               ...Object.entries(host.labels).map(([k, v]) => `${k}=${v}`),
               t('fleet.host.version', 'Orca {{version}}', {
                 version: host.facts?.appVersion ?? na

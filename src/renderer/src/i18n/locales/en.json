@@ -32435,7 +32435,6 @@
       "workersOf": "{{n}} of {{max}}",
       "lastSeen": "last seen {{age}}",
       "draining": "Draining",
-      "trust": "trust {{tier}}",
       "version": "Orca {{version}}",
       "workerRam": "Worker RAM",
       "noBudget": "{{used}}, no budget set",
@@ -32656,11 +32655,11 @@
       "dialog": {
         "title": "Generate worker join link",
         "ttl": "Valid for",
-        "trust": "Starts at trust",
         "description": "A machine that runs Orca joins this coordinator as a worker with this link. It works once and only until it expires.",
         "confirm": "Generate",
         "label": "Label (optional)",
-        "labelPlaceholder": "build box"
+        "labelPlaceholder": "build box",
+        "signIn": "How agents sign in"
       },
       "result": {
         "title": "Worker join link",
@@ -32709,11 +32708,6 @@
         "confirm": "Delete pool",
         "title": "Delete pool {{name}}?",
         "description": "Its join links stop working and its members drain and leave. Delete the deployment in the cluster as well."
-      },
-      "trust": {
-        "owner": "Owner (full access)",
-        "restricted": "Restricted",
-        "none": "None (no work until raised)"
       },
       "weight": {
         "light": "Light work",
@@ -32809,17 +32803,17 @@
       "ram": "RAM {{value}}"
     },
     "trustDialog": {
-      "title": "Trust in {{name}}",
-      "ownerConfirm": "Owner trust gives {{name}} full access, lent logins included. Give it only to a machine you control.",
-      "giveOwner": "Give full access",
-      "label": "Trust",
-      "owner": "Owner",
-      "restricted": "Restricted",
-      "none": "None",
-      "kept": "The coordinator kept {{name}} at {{tier}} trust; the change did not take.",
-      "ownerLoginsHelp": "Full access: this coordinator lends its Claude and Codex logins to the agents it starts there, and every move may land there.",
-      "restrictedLoginsHelp": "Runs workers, but their agents use the accounts signed in on that host: this coordinator lends it none of its logins.",
-      "noWorkHelp": "No work: nothing runs there until trust is raised."
+      "kept": "{{name}} is still at {{tier}}: the coordinator did not keep the change.",
+      "coordinatorLogins": "Logins from coordinator",
+      "coordinatorLoginsHelp": "This coordinator lends its Claude and Codex logins to every agent it starts there. Full access.",
+      "systemLogin": "Worker system login",
+      "systemLoginHelp": "Agents use the Claude or Codex login signed in on that host itself; this coordinator hands it no logins.",
+      "notApproved": "Not approved yet",
+      "notApprovedHelp": "Not approved yet: choose how agents sign in. It takes no work until then.",
+      "signInTitle": "How agents sign in on {{name}}",
+      "signInLabel": "How agents sign in",
+      "lendConfirm": "Logins from coordinator gives {{name}} full access, this coordinator’s logins included. Choose it only for a machine you control.",
+      "lendLogins": "Lend logins"
     },
     "transfer": {
       "commits": "{{n}} commits at {{ref}}",
@@ -32842,16 +32836,11 @@
       "pod": "Ephemeral pod",
       "ssh": "SSH host"
     },
-    "trust": {
-      "owner": "Owner",
-      "restricted": "Restricted",
-      "none": "None"
-    },
     "runsOn": "Runs on {{name}}",
     "kindLine": "Kind: {{kind}}",
     "poolLine": "Pool: {{pool}}",
-    "trustLine": "Trust: {{trust}}",
     "openInFleet": "Click to show it in Fleet",
-    "localCoordinator": "{{local}} · coordinator"
+    "localCoordinator": "{{local}} · coordinator",
+    "signInLine": "Agents sign in with: {{trust}}"
   }
 }

@@ -181,7 +181,7 @@ export function useMobileFleetActions(
           throw new Error(
             t(
               'fleet.trustDialog.kept',
-              'The coordinator kept {{name}} at {{tier}} trust; the change did not take.',
+              '{{name}} is still at {{tier}}: the coordinator did not keep the change.',
               { name: host.name, tier: fleetTrustChoice(t, outcome.trust ?? host.trust).label }
             )
           )

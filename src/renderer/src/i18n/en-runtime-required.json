@@ -3651,12 +3651,12 @@
       "workersOf": "{{n}} of {{max}} workers"
     },
     "trustDialog": {
-      "none": "None",
-      "owner": "Owner",
-      "restricted": "Restricted",
-      "ownerLoginsHelp": "Full access: this coordinator lends its Claude and Codex logins to the agents it starts there, and every move may land there.",
-      "restrictedLoginsHelp": "Runs workers, but their agents use the accounts signed in on that host: this coordinator lends it none of its logins.",
-      "noWorkHelp": "No work: nothing runs there until trust is raised."
+      "coordinatorLogins": "Logins from coordinator",
+      "coordinatorLoginsHelp": "This coordinator lends its Claude and Codex logins to every agent it starts there. Full access.",
+      "systemLogin": "Worker system login",
+      "systemLoginHelp": "Agents use the Claude or Codex login signed in on that host itself; this coordinator hands it no logins.",
+      "notApproved": "Not approved yet",
+      "notApprovedHelp": "Not approved yet: choose how agents sign in. It takes no work until then."
     },
     "usage": {
       "cpu": "CPU {{value}}%",

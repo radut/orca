@@ -100,9 +100,7 @@ export function FleetWorkerRow({
               {[
                 host.leaseState !== null ? agentsLine : null,
                 fleetWorkersText(t, host),
-                t('fleet.host.trust', 'trust {{tier}}', {
-                  tier: fleetTrustChoice(t, host.trust).label
-                }),
+                fleetTrustChoice(t, host.trust).label,
                 resources ?? t('fleet.tree.noResources', 'no resources reported yet'),
                 joined && !joined.connected
                   ? t('fleet.join.workers.offline', 'not connected')
