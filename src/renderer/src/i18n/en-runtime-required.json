@@ -3618,6 +3618,9 @@
     "move": {
       "ramFree": "{{ram}} free"
     },
+    "pool": {
+      "membersLine": "{{busy}} busy · {{idle}} idle · {{starting}} starting of {{max}}"
+    },
     "queuedMove": {
       "badge": "Moving to {{host}} after this turn",
       "moving": "Moving to {{host}}…",
