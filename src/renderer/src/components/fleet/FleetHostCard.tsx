@@ -216,6 +216,9 @@ function FleetHostMenu({
         <DropdownMenuItem onSelect={() => actions.askBudget(host)}>
           {t('fleet.action.budget', 'Worker budget…')}
         </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => actions.askTrust(host)}>
+          {t('fleet.action.trust', 'Trust…')}
+        </DropdownMenuItem>
         <FleetHostRoleMenuItems host={host} actions={actions} />
         {onRemove ? (
           <DropdownMenuItem variant="destructive" onSelect={onRemove}>
