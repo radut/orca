@@ -1,5 +1,9 @@
 import type { NativeChatTaskList } from '../../../shared/native-chat/input/task-lists/native-chat-task-list'
 import type { JournalTurnAttribution } from './journal-domain-turn-attribution'
+import type {
+  JournalRoomTurnPage,
+  JournalRoomTurnPageRequest
+} from './journal-domain-room-turn-page'
 import type { JournalRequestFailureRead, JournalRequestMark } from './journal-request-failure'
 import type { JournalMailAttempt, JournalMailObservation } from './journal-mail-observation'
 import type { JournalRewindCut, JournalRewindSelection } from './journal-domain-rewind-cut'
@@ -59,6 +63,10 @@ export type JournalSqlReads = AgentSessionJournalReads & {
     anchors: JournalOperationWindowAnchors,
     options?: { signal?: AbortSignal }
   ): Promise<JournalOperationWindow>
+  roomTurnPage(
+    request: JournalRoomTurnPageRequest,
+    options?: { signal?: AbortSignal }
+  ): Promise<JournalRoomTurnPage>
   /** Whom a turn acts for, by index over the turn's own rows (never the chat's send history). */
   turnAttribution(turnId: string, through: number): Promise<JournalTurnAttribution>
   promptItem(end: 'first' | 'last'): Promise<AgentJournalRenderItem | null>
