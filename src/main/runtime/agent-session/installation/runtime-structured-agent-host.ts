@@ -32,6 +32,7 @@ import {
   hostShellEnvironmentRevision
 } from '../environment/structured-agent-shell-environment'
 import { usageLimitAccountSources, withSavedAccounts } from './usage-limit-account-usage'
+import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
 import type { StructuredAgentSessionRuntimeDeps } from './structured-agent-session-runtime-contract'
 import { antigravityChatSignIn } from '../../../antigravity/antigravity-chat-account'
 import { automaticAccountSwitchAfter } from '../../../../shared/settings/host-owned-settings'
@@ -133,7 +134,10 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
     })
     const accountSources = withSavedAccounts(sources, () => settings().antigravityChatAuth)
     return {
-      isEnabled: () => settings().nativeChatAutoContinueAfterUsageLimit === true,
+      // A converted login always resumes at reset: its chats were promised to follow the account.
+      isEnabled: (provider) =>
+        settings().nativeChatAutoContinueAfterUsageLimit === true ||
+        ((provider === 'claude' || provider === 'codex') && usesLinkedLogin(provider)),
       isAccountSwitchingEnabled: () => true,
       subscribe: (changed) => this.requireStore().onSettingsChanged?.(changed) ?? (() => {}),
       isWorkspaceAsleep: (workspaceId, hostId) =>
