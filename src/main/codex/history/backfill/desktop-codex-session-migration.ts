@@ -1,5 +1,5 @@
 import type { Store } from '../../../persistence/loading-store/store'
-import type { createProviderAccountServices } from '../../../providers/accounts/provider-account-services'
+import type { ProviderAccountServices } from '../../../providers/accounts/provider-account-services'
 import { createCodexSessionMigrationScheduler } from './codex-session-migration-scheduler'
 import { resolveHostCodexSessionSourceHome } from '../rollouts/codex-session-source-home'
 import {
@@ -8,7 +8,7 @@ import {
 } from '../../configuration/homes/codex-pane-account-registry'
 import type { CodexHomePtySpawnedLifecycleArgs } from '../../../ipc/pty/host-env/types'
 
-type CodexRuntimeHome = ReturnType<typeof createProviderAccountServices>['codexRuntimeHome']
+type CodexRuntimeHome = ProviderAccountServices['codexRuntimeHome']
 
 export function createDesktopCodexSessionMigration(
   store: Store,

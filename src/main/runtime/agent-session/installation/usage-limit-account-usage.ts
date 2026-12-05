@@ -6,6 +6,7 @@ import { normalizeRuntimePathForComparison } from '../../../../shared/file-acces
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { nativeChatShellEnvironmentPolicy } from '../../../../shared/native-chat/settings/native-chat-shell-environment'
 import { createStructuredAgentEnvironmentResolvers } from '../environment/structured-agent-shell-environment'
+import { linkedLoginSelection } from '../../../agent-logins/agent-login-selection-route'
 import { CLAUDE_AUTH_ENV_VARS } from '../../../claude-accounts/runtime-auth/environment'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import type { StructuredAgentSessionHostDeps } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
@@ -136,7 +137,30 @@ export function usageLimitAccountSources(deps: UsageLimitAccountSourceDeps): {
           return { scope: JSON.stringify([home, 'non-subscription']) }
         }
       }
-      const scope = JSON.stringify([home, 'subscription'])
+      const linked = linkedLoginSelection(provider)
+      const scope = JSON.stringify([home, 'subscription', linked?.accountId])
+      if (linked) {
+        const read = () => {
+          if (linkedLoginSelection(provider)?.accountId !== linked.accountId) {
+            return null
+          }
+          const result = service.usageReading(provider)
+          const owner = result?.usageMetadata?.readingAccount
+          return owner?.runtime === 'host' && owner.accountId === linked.accountId ? result : null
+        }
+        return {
+          scope,
+          account: {
+            key: JSON.stringify([home, linked.accountId]),
+            read,
+            refresh: (notWithinMs) =>
+              service.requestUsageReading(
+                provider,
+                notWithinMs === undefined ? {} : { notWithinMs }
+              )
+          }
+        }
+      }
       if (!reading) {
         // No reading has said where it was taken yet (a headless start polls nothing on its own).
         return {
