@@ -285,12 +285,15 @@ it('reads the newest turns with the same work however many turns came before the
       turns: snapshot.items.flatMap((item) => (item.body.kind === 'turn' ? [item.body.turnId] : []))
     }
   }
+  // Building a chat costs ~2-7 ms a turn, the read itself well under 1 ms: 200 turns keep the test
+  // to a few seconds and are still four times the short chat's.
   const short = read(50)
-  const long = read(500)
+  const long = read(200)
+  const settledLong = read(200, 191)
   expect(long.examined).toBe(short.examined)
-  expect([short.examined, read(500, 491).examined]).toEqual([72, 72])
-  expect(long.sends).toEqual(Array.from({ length: 9 }, (_, index) => `m${491 + index}`))
-  expect(long.turns).toEqual(Array.from({ length: 9 }, (_, index) => `turn-${491 + index}`))
+  expect([short.examined, settledLong.examined]).toEqual([72, 72])
+  expect(long.sends).toEqual(Array.from({ length: 9 }, (_, index) => `m${191 + index}`))
+  expect(long.turns).toEqual(Array.from({ length: 9 }, (_, index) => `turn-${191 + index}`))
   // A long agent turn's tool calls are never listed to find its sends, and change nothing it reads:
   // each stretch a send read lists keys on the index that holds no tool rows.
   const listed = (tools: number) => {
@@ -318,10 +321,10 @@ it('reads the newest turns with the same work however many turns came before the
   expect(few.stretches.length).toBeGreaterThan(0)
   expect(few.stretches.every((step) => step.includes('journal_items_send_place'))).toBe(true)
   // Sends recovered in doubt long ago are settled for attribution: they add no work as they pile up.
-  expect(read(500, 491).examined).toBe(read(50, 41).examined)
+  expect(settledLong.examined).toBe(read(50, 41).examined)
   // A send still unanswered anywhere is the turn still to be attributed: kept, as the whole read does,
   // and with the window pinned back to it the read costs no more than that whole read.
-  const db = chat(500, () => true, 0)
+  const db = chat(200, () => true, 0)
   const pinned = new JournalSqlScope(db, 'chat', 'epoch')
   const { snapshot } = readJournalDomainOperationWindow(pinned, { latestTurns: 8, turnShape: true })
   const whole = new JournalSqlScope(db, 'chat', 'epoch')
@@ -335,7 +338,7 @@ it('reads the newest turns with the same work however many turns came before the
   db.close()
   // The whole read plus the unanswered send's own row, which found it; a window of its
   // anchors alone holds no older send, so that send never pins it back.
-  expect([own.work.rows, pinned.work.rows, whole.work.rows]).toEqual([74, 2000, 1999])
+  expect([own.work.rows, pinned.work.rows, whole.work.rows]).toEqual([74, 800, 799])
   expect(anchored.snapshot.submissions.map((send) => send.clientMessageId)).toEqual(long.sends)
   expect(snapshot.submissions.map((send) => send.clientMessageId)).toContain('m0')
 })
