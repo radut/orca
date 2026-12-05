@@ -74,6 +74,7 @@ it("never hides a project's only listed checkout, whatever else hides its other 
     isProjectHidden: () => false,
     isFolderWorkspace: () => false,
     repoId: (row) => row.repoId,
+    workspaceStatus: () => 'todo',
     hostId: (row) => row.host ?? 'local',
     isOtherClient: () => false,
     isDefaultBranch: (row) => row.isDefault,
