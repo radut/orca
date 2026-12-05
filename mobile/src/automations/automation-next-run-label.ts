@@ -1,6 +1,8 @@
 import type { Translate } from '../i18n/mobile-i18n'
+import { uiDateTimeFormat } from '../i18n/ui-intl-locale'
 import type { MobileAutomationRow } from './automation-reply-schema'
 import { automationDate } from './automation-run-presentation'
+import { CLOCK_TIME } from '../../../src/shared/i18n/regional-date-time-format'
 
 type NextRunFields = Pick<MobileAutomationRow['automation'], 'enabled' | 'nextRunAt' | 'timezone'>
 
@@ -22,9 +24,7 @@ export function automationNextRunShortLabel(
     return t('automations.mobile.noNextScheduledRun', 'No next scheduled run')
   }
   const at = new Date(automation.nextRunAt)
-  const time = new Intl.DateTimeFormat(intlLocale, { hour: 'numeric', minute: '2-digit' }).format(
-    at
-  )
+  const time = uiDateTimeFormat(CLOCK_TIME, intlLocale).format(at)
   const days = localDay(automation.nextRunAt) - localDay(now)
   if (days === 0) {
     return t('automations.mobile.nextRunToday', 'Next run today at {{time}}', { time })
