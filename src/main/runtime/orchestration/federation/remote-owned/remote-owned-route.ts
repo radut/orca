@@ -36,10 +36,9 @@ import { explainRemoteServerFailure } from './remote-server-unreachable'
 import { serverOwnsPlacedWorkers, startRemoteOwnedWorker } from './remote-owned-start'
 import { settleUnansweredAbandon, stopRemoteWorker } from './remote-owned-stop'
 import { routeStartByPlacement, startOn, type HostRouted } from '../../hosts/host-start-routing'
+import { runsOnThisOrca } from '../../transfer/worker-transfer-coordinator-calls'
 
-type Routed = HostRouted
-
-const LOCAL: Routed = { handled: false }
+const LOCAL: HostRouted = { handled: false }
 // Long enough for a send that starts a follow-up worker there and waits for it to be ready.
 const FORWARD_TIMEOUT_MS = 180_000
 // A read gives up soon on a sleeping server, whose socket stays open.
@@ -65,9 +64,9 @@ export async function routeRemoteOwnedCall(
   request: RpcRequest,
   params: unknown,
   ctx: RpcContext
-): Promise<Routed> {
+): Promise<HostRouted> {
   const access = method.orchestrationAccess
-  if (!access || access.kind === 'localOnly' || ctx.orchestrationCaller?.kind === 'peer') {
+  if (!access || access.kind === 'localOnly' || runsOnThisOrca(ctx, request.method)) {
     return LOCAL
   }
   const values: Values = params && typeof params === 'object' ? { ...params } : {}
@@ -132,7 +131,7 @@ async function routeServerCall(
   values: Values,
   ctx: RpcContext,
   on: string
-): Promise<Routed> {
+): Promise<HostRouted> {
   // A chat named by its session ID, or a bot item's start, is refused by the ordinary start before any server is asked.
   if (
     !SERVER_CALLS.has(request.method) ||

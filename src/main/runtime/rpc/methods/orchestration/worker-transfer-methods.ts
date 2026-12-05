@@ -55,6 +55,7 @@ function requirePeerRun(ctx: RpcContext, dispatchId: string | null): void {
 }
 
 const host = () => import('../../../orchestration/transfer/worker-transfer-host')
+const home = () => import('../../../orchestration/transfer/worker-transfer-home-request')
 const staging = () => import('../../../orchestration/transfer/worker-transfer-staging')
 
 /** share, send-files and their list, on the coordinator; the host steps it calls on each side. */
@@ -66,6 +67,13 @@ export const ORCHESTRATION_WORKER_TRANSFER_METHODS = [
     params: WorkerShareParams,
     handler: async (params, ctx) => {
       refusePeer(ctx)
+      const queued = (await home()).queueTransferHome(ctx.runtime, ctx, {
+        kind: 'share',
+        ...params
+      })
+      if (queued) {
+        return queued
+      }
       const { shareWorkerCommits } =
         await import('../../../orchestration/transfer/worker-transfer-commands')
       return shareWorkerCommits(ctx.runtime, params, ctx)
@@ -78,6 +86,13 @@ export const ORCHESTRATION_WORKER_TRANSFER_METHODS = [
     params: WorkerSendFilesParams,
     handler: async (params, ctx) => {
       refusePeer(ctx)
+      const queued = (await home()).queueTransferHome(ctx.runtime, ctx, {
+        kind: 'send-files',
+        ...params
+      })
+      if (queued) {
+        return queued
+      }
       const { sendWorkerFiles } =
         await import('../../../orchestration/transfer/worker-transfer-commands')
       return sendWorkerFiles(ctx.runtime, params, ctx)
