@@ -179,6 +179,11 @@ export function fleetEventText(t: FleetTranslate, event: FleetEvent): string {
       return t('fleet.event.startQueued', 'A start is waiting: {{reason}}', { reason })
     case 'start_blocked':
       return t('fleet.event.startBlocked', 'A start was refused: {{reason}}', { reason })
+    case 'space_reclaimed':
+      return t('fleet.event.spaceReclaimed', 'Space freed on {{name}}: {{reason}}', {
+        name,
+        reason
+      })
   }
 }
 

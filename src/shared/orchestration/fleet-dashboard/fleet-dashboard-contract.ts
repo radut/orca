@@ -39,7 +39,8 @@ export const FLEET_EVENT_KINDS = [
   'pool_member_removed',
   'pool_member_failed',
   'start_queued',
-  'start_blocked'
+  'start_blocked',
+  'space_reclaimed'
 ] as const
 export type FleetEventKind = (typeof FLEET_EVENT_KINDS)[number]
 
