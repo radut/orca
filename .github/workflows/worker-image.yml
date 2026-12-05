@@ -1,0 +1,118 @@
+name: worker-image
+
+# Builds the Orca worker image from a published desktop package and its prebuilt orcad template,
+# pushes it to GHCR, then packages the worker pool chart with that image and pushes it too.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Debian package version of orca-ide
+        required: true
+      deb_sha256:
+        required: true
+      template_sha256:
+        description: sha256 of the Linux orcad template (tar.gz) built from the same commit
+        required: true
+      chart_sha256:
+        description: sha256 of resources/fleet/worker-pool-chart (tar.gz) from the same commit
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: worker-image-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      VERSION: ${{ inputs.version }}
+      # where the package, template and chart are downloaded from (a secret so it stays out of logs)
+      SOURCE_BASE: ${{ secrets.WORKER_SOURCE_BASE }}
+      DEB_SHA256: ${{ inputs.deb_sha256 }}
+      TEMPLATE_SHA256: ${{ inputs.template_sha256 }}
+      CHART_SHA256: ${{ inputs.chart_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check inputs
+        run: |
+          set -eu
+          printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(\+[a-z0-9.]+)?$' || { echo "bad version" >&2; exit 1; }
+          for s in "$DEB_SHA256" "$TEMPLATE_SHA256" "$CHART_SHA256"; do
+            printf '%s' "$s" | grep -Eq '^[0-9a-f]{64}$' || { echo "bad sha256" >&2; exit 1; }
+          done
+          case "$SOURCE_BASE" in https://*) ;; *) echo "WORKER_SOURCE_BASE must be an https URL" >&2; exit 1 ;; esac
+          owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr 'A-Z' 'a-z')
+          echo "IMAGE=ghcr.io/$owner/orca-worker" >> "$GITHUB_ENV"
+          echo "CHARTS=oci://ghcr.io/$owner/charts" >> "$GITHUB_ENV"
+          echo "TAG=$(printf '%s' "$VERSION" | tr + -)" >> "$GITHUB_ENV"
+
+      - name: Download and verify
+        run: |
+          set -eu
+          ctx=$RUNNER_TEMP/ctx; mkdir -p "$ctx" "$RUNNER_TEMP/chart"
+          v=$VERSION
+          get() { curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 "$SOURCE_BASE/$1" -o "$2"; }
+          get "orca-ide_${v}_amd64.deb" "$ctx/orca.deb"
+          get "worker/$v/orcad-template.tar.gz" "$RUNNER_TEMP/template.tgz"
+          get "worker/$v/worker-pool-chart.tar.gz" "$RUNNER_TEMP/chart.tgz"
+          printf '%s  %s\n' "$DEB_SHA256" "$ctx/orca.deb" "$TEMPLATE_SHA256" "$RUNNER_TEMP/template.tgz" \
+            "$CHART_SHA256" "$RUNNER_TEMP/chart.tgz" | sha256sum -c -
+          test "$(dpkg-deb -f "$ctx/orca.deb" Version)" = "$VERSION"
+          mkdir -p "$ctx/orcad-template"
+          tar -xzf "$RUNNER_TEMP/template.tgz" -C "$ctx/orcad-template"
+          tar -xzf "$RUNNER_TEMP/chart.tgz" -C "$RUNNER_TEMP/chart"
+          test -f "$RUNNER_TEMP/chart/worker-pool-chart/Chart.yaml"
+          cp worker/Dockerfile "$ctx/"
+          echo "CTX=$ctx" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push the image
+        run: |
+          set -eu
+          if docker buildx imagetools inspect "$IMAGE:$TAG" >/dev/null 2>&1; then
+            echo "$IMAGE:$TAG already exists; tags are never replaced" >&2; exit 1
+          fi
+          docker buildx build --platform linux/amd64 --provenance=false \
+            --build-arg "ORCA_DEB_VERSION=$VERSION" \
+            --cache-from type=gha --cache-to type=gha,mode=max \
+            --tag "$IMAGE:$TAG" --push "$CTX"
+          digest=$(docker buildx imagetools inspect "$IMAGE:$TAG" --format '{{json .Manifest}}' | jq -r .digest)
+          printf '%s' "$digest" | grep -Eq '^sha256:[0-9a-f]{64}$'
+          echo "DIGEST=$digest" >> "$GITHUB_ENV"
+
+      - uses: azure/setup-helm@v4
+
+      - name: Package and push the chart
+        run: |
+          set -eu
+          c=$RUNNER_TEMP/chart/worker-pool-chart
+          ref="$IMAGE@$DIGEST"
+          # chart version: SemVer build metadata (+...) is dropped by OCI tags, so use the image tag form
+          yq -i ".image.repository = \"$IMAGE\" | .image.digest = \"$DIGEST\"" "$c/values.yaml"
+          helm package "$c" --version "$TAG" --app-version "$VERSION" -d "$RUNNER_TEMP/pkg"
+          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+          helm push "$RUNNER_TEMP/pkg/"*.tgz "$CHARTS"
+          name=$(yq -r .name "$c/Chart.yaml")
+          jq -n --arg v "$VERSION" --arg img "$ref" --arg repo "$IMAGE" --arg d "$DIGEST" \
+            --arg chart "$CHARTS/$name" --arg cv "$TAG" --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            '{version: $v, image: $img, repository: $repo, digest: $d, chart: $chart, chart_version: $cv, run: $run}' \
+            | tee "$RUNNER_TEMP/worker-image.json"
+          { echo '```json'; cat "$RUNNER_TEMP/worker-image.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worker-image
+          path: ${{ runner.temp }}/worker-image.json
