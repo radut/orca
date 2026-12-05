@@ -278,6 +278,9 @@ export async function activateBackendRuntime(
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
   await timed('rpc', () => rpc.start())
+  void import('../runtime/orchestration/worker-join/worker-join-host-install').then((m) =>
+    m.installWorkerJoinHostFromRpc(rpc, runtimeUserDataPath)
+  )
   worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
   void import('../workspaces/removal/worktree-trash')
     .then(async ({ collectWorktreeTrashSweepRoots, sweepStaleWorktreeTrash }) =>
