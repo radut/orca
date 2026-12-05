@@ -141,3 +141,63 @@ describe('placeOnHosts', () => {
     })
   })
 })
+
+describe('placeOnHosts with fleet roles and capabilities', () => {
+  const any = { selector: parseHostSelector('any'), weight: 'heavy' as const }
+  const facts = (computerUse: {
+    state: 'ready' | 'unavailable' | 'off'
+    reason: string | null
+  }) => ({
+    os: 'darwin',
+    appVersion: null,
+    machineName: null,
+    installationId: null,
+    agents: null,
+    computerUse,
+    observedAt: '2026-12-03T10:00:00Z'
+  })
+
+  it('keeps work off remote hosts and hosts leaving the fleet, not off hosts listed without a role', () => {
+    const verdict = placeOnHosts(
+      [
+        host('mac', 'live', { fleetRole: 'remote' }),
+        host('box', 'live', { fleetRole: 'stopping' }),
+        host('old', 'live')
+      ],
+      any
+    )
+    expect(verdict.ok && verdict.ordered.map((h) => h.environmentId)).toEqual(['old'])
+    expect(verdict.considered.map((c) => c.refusal)).toEqual([
+      'is a remote host, not a fleet worker (a person makes it one with Use as fleet worker in Fleet, or it joins with a worker join link)',
+      'is leaving the fleet',
+      null
+    ])
+  })
+
+  it('places computer-use work only where computer use is offered and ready', () => {
+    const verdict = placeOnHosts(
+      [
+        host('off', 'live', { facts: facts({ state: 'off', reason: null }) }),
+        host('locked', 'live', {
+          facts: facts({ state: 'unavailable', reason: 'the desktop session is locked' })
+        }),
+        host('unknown', 'live'),
+        host('ready', 'live', {
+          fleetRole: 'worker',
+          facts: facts({ state: 'ready', reason: null })
+        })
+      ],
+      {
+        ...any,
+        needs: { profile: 'agent', ramMib: 1, diskMib: 0, cpu: 0, capabilities: ['computer-use'] }
+      }
+    )
+    expect(verdict.ok && verdict.ordered.map((h) => h.environmentId)).toEqual(['ready'])
+    expect(verdict.considered.map((c) => c.refusal)).toEqual([
+      'does not offer computer use',
+      'offers computer use but cannot use it now (the desktop session is locked)',
+      'did not say whether it offers computer use',
+      null
+    ])
+  })
+})
