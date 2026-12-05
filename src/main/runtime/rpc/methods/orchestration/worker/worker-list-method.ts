@@ -21,6 +21,7 @@ import {
 import { projectWorkerListFleet, type WorkerListPageParams } from './fleet/worker-list-projection'
 import { exposeWorkerTerminalResource } from './release/worker-terminal-resource-presentation'
 import { withDispatchLeases } from '../../../../orchestration/federation/lease/runtime-federation-leases'
+import { withWorkerRunLocations } from '../../../../orchestration/hosts/host-run-location-read'
 import { withRemoteWorkerRows } from '../../../../orchestration/federation/remote-owned/remote-owned-reads'
 import {
   WORKER_TERMINAL_LIST_STATES,
@@ -47,7 +48,8 @@ export const ORCHESTRATION_WORKER_LIST_METHOD = defineOrchestrationMethod({
       ? (params.limit ?? ORCHESTRATION_FLEET_PAGE_MAX)
       : ORCHESTRATION_WORKER_LIST_SNAPSHOT_MAX_ROWS - page.workers.length
     const listed = await withRemoteWorkerRows(runtime, params, page, remoteRows)
-    return withDispatchLeases(runtime.getFederationLeases(), listed)
+    const leased = withDispatchLeases(runtime.getFederationLeases(), listed)
+    return withWorkerRunLocations(runtime, leased)
   }
 })
 

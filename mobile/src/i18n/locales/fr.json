@@ -8991,5 +8991,25 @@
     "hostUnavailable": "Cet ordinateur est injoignable",
     "cloneAccessFailed": "Dépôt introuvable ou privé. Connectez-vous à {{service}} sur {{host}} puis réessayez.",
     "cloneFailedLine": "Impossible de cloner {{name}}."
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Cet ordinateur",
+      "coordinator": "Coordinateur",
+      "paired": "Hôte appairé",
+      "vm": "Machine virtuelle",
+      "pod": "Pod éphémère",
+      "ssh": "Hôte SSH"
+    },
+    "trust": {
+      "owner": "Propriétaire",
+      "restricted": "Restreinte",
+      "none": "Aucune"
+    },
+    "runsOn": "S’exécute sur {{name}}",
+    "kindLine": "Type : {{kind}}",
+    "poolLine": "Pool : {{pool}}",
+    "trustLine": "Confiance : {{trust}}",
+    "openInFleetHint": "L’affiche dans Fleet"
   }
 }
