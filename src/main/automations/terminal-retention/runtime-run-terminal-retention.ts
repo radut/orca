@@ -1,9 +1,14 @@
+import type { Automation } from '../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import type { Store } from '../../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { AutomationService } from '../automation-service'
 import { createRunTerminalRetention, type RunTerminalRetention } from './run-terminal-retention'
 import { runPaneKeepsRunPty, runTabWasFocused } from './run-terminal-workspace-session'
+import { observeRunSession, recordRunSession } from './runtime-run-session-state'
+import { readTerminalSnapshot } from '../observation/runtime-terminal-run-observer'
+import { isChatRun, type RunChatSessions } from './automation-run-chats'
+import { botAwareRunChats } from '../../bots/bot-run-chat-session'
 
 export type RunOwnHandleRuntime = Pick<
   OrcaRuntimeService,
@@ -26,18 +31,71 @@ export function runOwnHandle(runtime: RunOwnHandleRuntime, run: AutomationRun): 
 export function createRuntimeRunTerminalRetention(
   service: AutomationService,
   store: Store,
-  runtime: OrcaRuntimeService
+  runtime: OrcaRuntimeService,
+  // Bots' run chats close by their own closer; other run chats as their tab's close button does.
+  chatsOf: (
+    findAutomation: (automationId: string) => Automation | undefined
+  ) => RunChatSessions = botAwareRunChats(runtime)
 ): RunTerminalRetention {
+  const findAutomation = (automationId: string): Automation | undefined =>
+    store.listAutomations().find((automation) => automation.id === automationId)
+  const chats = chatsOf(findAutomation)
   return createRunTerminalRetention({
     listRuns: () => store.listAutomationRuns(),
+    ownsRunChat: (run) => chats.owns(run),
+    findAutomation,
+    closeDefaults: () => {
+      const settings = store.getSettings()
+      return {
+        idleMinutes: settings.automationRunIdleCloseMinutes,
+        waitingMinutes: settings.automationRunWaitingCloseMinutes
+      }
+    },
+    observeRunSession: (run) =>
+      isChatRun(run) ? chats.observe(run) : observeRunSession(runtime, run),
+    viewedNow: (run) =>
+      isChatRun(run)
+        ? chats.viewedNow(run)
+        : Boolean(run.terminalPtyId && runtime.hasRawTerminalViewSubscriber(run.terminalPtyId)),
+    closeRunTab: async (run, reason) => {
+      if (isChatRun(run)) {
+        return chats.close(run, reason)
+      }
+      const handle = runOwnHandle(runtime, run)
+      if (!handle) {
+        return false
+      }
+      // The run history keeps the last screen once the terminal is gone.
+      const outputSnapshot = run.outputSnapshot ?? (await readTerminalSnapshot(runtime, handle))
+      if (outputSnapshot && !run.outputSnapshot) {
+        await service.markDispatchResult({
+          runId: run.id,
+          status: run.status,
+          ...(run.dispatchedAt ? { dispatchedAt: run.dispatchedAt } : {}),
+          outputSnapshot
+        })
+      }
+      // A person may have opened or typed in it while the snapshot was read.
+      if (
+        runOwnHandle(runtime, run) !== handle ||
+        observeRunSession(runtime, run).typedByUser ||
+        Boolean(run.terminalPtyId && runtime.hasRawTerminalViewSubscriber(run.terminalPtyId))
+      ) {
+        return false
+      }
+      await runtime.closeTerminalTab(handle)
+      return true
+    },
+    recordRunSession: (run, session, closed) => recordRunSession(service, run, session, closed),
     terminalClientUse: (run) => {
       if (runTabWasFocused(runtime, run)) {
         return 'used'
       }
       return run.terminalPtyId ? runtime.readTerminalClientUse(run.terminalPtyId) : 'unknown'
     },
-    runTerminalAlive: (run) => runOwnHandle(runtime, run) !== null,
-    runPaneKept: (run) => runPaneKeepsRunPty(runtime, run),
+    runTerminalAlive: (run) =>
+      isChatRun(run) ? chats.open(run) : runOwnHandle(runtime, run) !== null,
+    runPaneKept: (run) => !isChatRun(run) && runPaneKeepsRunPty(runtime, run),
     shellAloneAtPrompt: (run) =>
       run.terminalPtyId
         ? runtime.confirmTerminalShellAlone(run.terminalPtyId)
@@ -87,6 +145,17 @@ export function createRuntimeRunTerminalRetention(
     inAutomationLane: (automationId, operation) =>
       service.runInAutomationLane(automationId, operation),
     forgetRunTerminal: async (run, keepPane) => {
+      if (isChatRun(run)) {
+        // Its tab closed without a run's timer, or as one asked.
+        const closedReason = chats.closedReason(run)
+        await recordRunSession(
+          service,
+          run,
+          { phase: 'closed', since: Date.now(), ...(closedReason ? { closedReason } : {}) },
+          true
+        )
+        return
+      }
       // An idle shell proves a dispatched run exited without a completion result.
       const unfinished = run.status === 'dispatched'
       await service.markDispatchResult({
