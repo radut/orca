@@ -15,6 +15,8 @@ import { WORKER_JOIN_ERROR_CODES as CODES } from '../../../../shared/orchestrati
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { writeHostSettings } from '../db/hosts/host-registry-store'
+import { poolMode } from '../../../../shared/orchestration/worker-join/pool-on-demand-settings'
+import { onDemandJoin } from './pool-manager/on-demand-pool-admission'
 import { getJoinablePool } from '../db/hosts/joinable-pool-store'
 import { ensureHostLeases } from '../hosts/host-liveness-hooks'
 import { checkJoinLink, releaseJoinLink, consumeJoinLink } from './join-link-store'
@@ -78,6 +80,8 @@ type PoolSettings = {
   rejoinSeat?: { maxMembers: number }
   /** On temporary disk, the same pod restarted empty: its old, disconnected member, whose seat it takes. */
   staleMember?: { environmentId: string; tunnelId: string }
+  /** The pool's manager: takes no work and no trust; its earlier, disconnected rows are forgotten. */
+  manager?: { replaces: string[] }
 }
 
 // Joins still pairing hold their seat, so concurrent joins through one pool link cannot overfill it.
@@ -101,11 +105,12 @@ function reserveSeat(pool: string | null): () => void {
 /** Seats and settings for a pool link; a refusal code when the pool is gone or full. */
 function poolSettings(
   runtime: JoinRuntime,
-  pool: string | null,
+  link: JoinLinkSummary,
   hello: JoinHello,
   isConnected: (tunnelId: string) => boolean
 ): PoolSettings | string {
   const { installationId } = hello.facts
+  const { pool } = link
   if (pool === null) {
     return { pool: null, accepts: ['light', 'heavy'], labels: {}, maxWorkers: null }
   }
@@ -113,6 +118,23 @@ function poolSettings(
   const declared = getJoinablePool(db, pool)
   if (!declared) {
     return CODES.poolUnknown
+  }
+  if (poolMode(declared) === 'on-demand') {
+    return onDemandJoin(
+      db,
+      declared,
+      {
+        link,
+        role: hello.facts.role,
+        installationId,
+        name: hello.facts.name,
+        pendingSeats: pendingSeats.get(pool) ?? 0
+      },
+      isConnected
+    )
+  }
+  if (hello.facts.role === 'pool-manager') {
+    return CODES.poolNotOnDemand
   }
   const stale =
     declared.persistentStorage === false
@@ -172,7 +194,7 @@ async function admitJoin(
   if (isInstallationRetired(db, hello.facts.installationId)) {
     return { ok: false, code: CODES.installationRetired }
   }
-  const settings = poolSettings(runtime, check.link.pool, hello, isConnected)
+  const settings = poolSettings(runtime, check.link, hello, isConnected)
   if (typeof settings === 'string') {
     return { ok: false, code: settings }
   }
@@ -242,6 +264,12 @@ async function pairJoin(
       // taken for gone may join again; its old server is found lost and its work resumes elsewhere.
       forgetReplacedWorker(db, settings.staleMember.environmentId)
     }
+    // A restarted manager starts on empty disk: its earlier rows and pairings go.
+    for (const old of settings.manager?.replaces ?? []) {
+      if (old !== previous?.environmentId && forgetReplacedWorker(db, old)) {
+        await removeEnvironment(userDataPath, old).catch(() => undefined)
+      }
+    }
     if (!replaces && rejoinOverfills(db, settings)) {
       // A borrowed installation id gets no seat discount.
       throw new JoinRefusal(CODES.poolFull)
@@ -263,7 +291,7 @@ async function pairJoin(
       {
         hostClass: settings.pool ? 'ephemeral' : 'server',
         accepts: settings.accepts,
-        trust: link.trust,
+        trust: settings.manager ? 'none' : link.trust,
         labels: settings.labels,
         maxWorkers: settings.maxWorkers
       },
