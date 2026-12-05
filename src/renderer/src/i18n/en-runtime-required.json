@@ -3593,6 +3593,7 @@
       "poolSuspended": "Pool {{pool}}: {{name}} suspended",
       "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}",
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
+      "spaceReclaimed": "Space freed on {{name}}: {{reason}}",
       "startBlocked": "A start was refused: {{reason}}",
       "startQueued": "A start is waiting: {{reason}}"
     },
@@ -4385,6 +4386,16 @@
     "compact": {
       "linkedAndScannedCount_one": "{{size}} in linked worktrees · {{count}} workspace",
       "linkedAndScannedCount_other": "{{size}} in linked worktrees · {{count}} workspaces"
+    },
+    "reclaim": {
+      "idleDays_one": "Idle {{count}} day",
+      "idleDays_other": "Idle {{count}} days",
+      "reason": {
+        "chatScratch_one": "Chat scratch folders untouched for {{count}} day",
+        "chatScratch_other": "Chat scratch folders untouched for {{count}} days",
+        "idle_one": "Clean, pushed, idle {{count}} day",
+        "idle_other": "Clean, pushed, idle {{count}} days"
+      }
     }
   },
   "worktree": {
