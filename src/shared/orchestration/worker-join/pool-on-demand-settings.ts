@@ -2,6 +2,9 @@ import type { JoinablePool, JoinablePoolSize } from './worker-join-contract'
 import type { WorkNeeds } from '../hosts/host-resources-contract'
 
 /** fixed: a StatefulSet of long-lived members. on-demand: a manager makes one pod per worker. */
+/** Label of an on-demand pool's manager link: Orca mints it with the install command, never by hand. */
+export const POOL_MANAGER_LINK_LABEL = 'orca:pool-manager'
+
 export const JOINABLE_POOL_MODES = ['fixed', 'on-demand'] as const
 export type JoinablePoolMode = (typeof JOINABLE_POOL_MODES)[number]
 

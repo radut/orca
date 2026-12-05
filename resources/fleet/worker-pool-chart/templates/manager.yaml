@@ -1,4 +1,7 @@
 {{- if eq .Values.mode "on-demand" }}
+{{- if not .Values.join.existingSecret }}
+{{- $_ := required "on-demand mode needs join.managerLink (the manager's own link): copy the install command from Orca again" .Values.join.managerLink }}
+{{- end }}
 {{- $manager := printf "%s-manager" (include "orca-worker-pool.fullname" .) | trunc 63 | trimSuffix "-" }}
 apiVersion: v1
 kind: ServiceAccount

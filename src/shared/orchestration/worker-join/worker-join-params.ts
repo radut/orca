@@ -3,7 +3,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { HOST_TRUST_TIERS, WORK_WEIGHTS } from '../hosts/host-registry-contract'
 import { HOST_JOIN_LINK_MAX_TTL_SECONDS, JOIN_LINK_KINDS } from './worker-join-contract'
 import { JOIN_LINK_MAX_CHARACTERS } from './worker-join-link'
-import { JOINABLE_POOL_MODES } from './pool-on-demand-settings'
+import { JOINABLE_POOL_MODES, POOL_MANAGER_LINK_LABEL } from './pool-on-demand-settings'
 
 const poolName = () =>
   z
@@ -24,6 +24,9 @@ export const WorkerJoinLinkCreateParams = lazyZodSchema(() =>
     .strict()
     .refine((p) => (p.kind === 'pool') === (p.pool !== undefined), {
       message: 'pool links name their pool; host links name none'
+    })
+    .refine((p) => p.label !== POOL_MANAGER_LINK_LABEL, {
+      message: `${POOL_MANAGER_LINK_LABEL} is reserved for the pool manager's own link`
     })
 )
 
