@@ -34,6 +34,7 @@ import type {
   RemoteRuntimeTransportSubscription,
   RemoteRuntimeTransportSubscriptionCallbacks
 } from './remote-runtime-subscription-contract'
+import { workerTunnelConnectOptions } from './remote-runtime-tunnel-dialer'
 
 export async function subscribeRemoteRuntimeTransport<TResult>(
   connection: PairedRuntimeConnection,
@@ -211,7 +212,8 @@ export async function subscribeRemoteRuntimeTransport<TResult>(
     const connectOptions = remoteRuntimeConnectOptions(
       {
         maxPayload: REMOTE_RUNTIME_MAX_WEBSOCKET_FRAME_BYTES,
-        ...(disableDeflate ? { perMessageDeflate: false } : {})
+        ...(disableDeflate ? { perMessageDeflate: false } : {}),
+        ...workerTunnelConnectOptions(connection.endpoint)
       },
       options?.connectTimeoutMs
     )
