@@ -73,6 +73,8 @@ export function journalSqlReads(
     automationResultNotes: async () => (await read({ kind: 'automation-result-notes' })).snapshot,
     operationWindow: async (anchors, options) =>
       (await read({ kind: 'operation-window', anchors }, options)).window,
+    roomTurnPage: async (request, options) =>
+      (await read({ kind: 'room-turn-page', request }, options)).page,
     turnAttribution: async (turnId, through) =>
       (await read({ kind: 'turn-attribution', turnId, through })).attribution,
     promptItem: async (end) => (await read({ kind: 'prompt-item', end })).item,
