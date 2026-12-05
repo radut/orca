@@ -11,6 +11,7 @@ const MOBILE_FLEET_RPC_METHODS = [
   'orchestration.fleetHostUndrain',
   'orchestration.fleetHostAway',
   'orchestration.fleetWorkerMove',
+  'orchestration.fleetWorkerMoveCancel',
   'orchestration.fleetPoolSuspendIdle',
   // Budgets and limits: a person may loosen them, the CLI and agents only tighten.
   'orchestration.hostSet',
