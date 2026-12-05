@@ -85,6 +85,16 @@ export function windowFitsSideBySide(windowWidth: number): boolean {
   return windowWidth >= SPLIT_ROW_MIN_WIDTH
 }
 
+/** A visible pane's place in the split, or undefined when the session is not split or the pane is hidden. */
+export function paneIndex(
+  visible: readonly string[],
+  handle: string,
+  splitActive: boolean
+): number | undefined {
+  const index = visible.indexOf(handle)
+  return splitActive && index !== -1 ? index : undefined
+}
+
 export function terminalPaneDirection(
   frame: TerminalFrame,
   layout: TerminalSplitLayout = 'auto',
