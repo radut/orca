@@ -68,12 +68,10 @@
   },
   "agentLogins": {
     "notices": {
-      "accountNumber": "Account {{n}}",
       "allExhaustedAt": "Next reset: {{time}}. Orca changes to that account and continues then.",
       "allExhaustedTitle": "Every {{agent}} account has used up its usage",
       "allExhaustedUnknown": "Orca changes to the first account with usage again and continues then.",
-      "switchedBody": "Usage ran out on {{from}}; stopped work continues on {{account}}.",
-      "switchedTitle": "{{agent}} now uses {{account}}"
+      "switchedBody": "Usage ran out on {{from}}; stopped work continues on {{account}}."
     }
   },
   "aiVault": {
@@ -3595,6 +3593,9 @@
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
       "startBlocked": "A start was refused: {{reason}}",
       "startQueued": "A start is waiting: {{reason}}"
+    },
+    "host": {
+      "full": "full, takes no new work ({{reason}})"
     },
     "join": {
       "error": {

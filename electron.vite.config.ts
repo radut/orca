@@ -70,6 +70,10 @@ function createDarkBuildMarkerPlugin(): Plugin {
 
 // Pin official skill installs to the bundled commit on every channel; main installs, renderer prints the command.
 const ORCA_BUILD_COMMIT_LITERAL = JSON.stringify(resolveBuildSourceCommit())
+// The worker image a release pipeline built with this version; empty in other builds.
+const ORCA_DEFAULT_WORKER_IMAGE_LITERAL = JSON.stringify(
+  process.env.ORCA_DEFAULT_WORKER_IMAGE ?? ''
+)
 
 function createStartupDiagnosticsBanner(chunkName: string): string {
   return `
@@ -239,6 +243,7 @@ export const electronViteConfig: UserConfig = {
       ORCA_POSTHOG_WRITE_KEY: ORCA_POSTHOG_WRITE_KEY_LITERAL,
       ORCA_DIAGNOSTICS_TOKEN_URL: ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
+      ORCA_DEFAULT_WORKER_IMAGE: ORCA_DEFAULT_WORKER_IMAGE_LITERAL,
       ...DARK_BUILD_DEFINES
     },
     // @xterm/headless declares exports:null; point Vite directly at its published CJS main to permit inlining.
