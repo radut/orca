@@ -1,3 +1,4 @@
+import { bindAgentLoginNotices } from '../../agent-logins/agent-login-slot-registry'
 import {
   desktopWorkspaceSleepPlatform,
   installDesktopWorkspaceVmWaker,
@@ -172,6 +173,10 @@ export function initializeMainProcessRuntime(
   runtime.rehydrateClientHostedBrowserPages()
   deps.attachBrowserHost(runtime)
   runtime.startupWorkerAuthority.begin()
+  bindAgentLoginNotices(
+    (notice) => runtime.dispatchOwnerNotice(notice, store.getSettings().notifications),
+    (agent) => runtime.hasRunningAccountTerminal(agent)
+  )
   setBeforeRuntimeEnvironmentRemoval(async (environmentId) => {
     const { settlePairedServerAsksOnRemoval } =
       await import('../../runtime/orchestration/federation/paired-server-asks/paired-server-ask-removal')

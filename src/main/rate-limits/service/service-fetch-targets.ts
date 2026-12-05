@@ -52,6 +52,7 @@ export abstract class RateLimitServiceFetchTargets extends RateLimitServiceResul
     skip: boolean
     homePath: string | null
     readingAccount?: UsageReadingAccount
+    backendUsageOnly?: boolean
   }> {
     const resolution = await this.codexHomePathResolver?.(target)
     if (!resolution) {
@@ -62,7 +63,8 @@ export abstract class RateLimitServiceFetchTargets extends RateLimitServiceResul
       : {
           skip: false,
           homePath: resolution.codexHomePath,
-          readingAccount: resolution.readingAccount
+          readingAccount: resolution.readingAccount,
+          backendUsageOnly: resolution.backendUsageOnly
         }
   }
 

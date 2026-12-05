@@ -1,3 +1,4 @@
+import { AgentLoginCardControls } from '../login-slots/AgentLoginCardControls'
 import { AlertTriangle, Loader2, Plus, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -262,6 +263,11 @@ export function renderCodexAccountsSection(
               renderAccount={(account) => renderCodexAccountRow(account, model, t, intlLocale)}
             />
           </div>
+          <AgentLoginCardControls
+            agent="codex"
+            target={accountOwner}
+            savedAccountIds={visibleCodexAccounts.map((account) => account.id)}
+          />
         </SearchableSetting>
       </SettingsGroup>
     </div>
