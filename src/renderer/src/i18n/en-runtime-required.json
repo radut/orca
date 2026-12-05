@@ -3609,6 +3609,9 @@
       "expires": "expires {{at}}",
       "joined": "{{n}} joined",
       "noExpiry": "no expiry",
+      "ondemand": {
+        "short": "{{busy}} busy · {{idle}} idle · {{starting}} starting / {{max}}"
+      },
       "revoked": "revoked",
       "ttlHour": "1 hour",
       "ttlHours": "{{n}} hours",
