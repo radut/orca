@@ -1,5 +1,7 @@
 import { orderMainWorktreeFirst } from '../../../../src/shared/sidebar-list/sections/section-order'
 import { withFolderWorkspacesLast } from './folder-workspace-lane-order'
+import { prepareNameSearchQuery } from '../../../../src/shared/palette-match/name-search-match'
+import { placeholderProjectRepos } from './placeholder-project-repos'
 import { prGroupOfPsLinkedPR } from '../../../../src/shared/sidebar-list/feed-facts/workspace-review-facts'
 import {
   buildWorktreeOccurrencePlan,
@@ -43,13 +45,9 @@ import type { ProjectOrderBy } from '../../../../src/shared/ui-chrome/ui-chrome-
 import type { Translate } from '../../i18n/mobile-i18n'
 import {
   indexHiddenProjects,
-  isRepoHidden,
   withoutHiddenFilterRepoIds
 } from '../../../../src/shared/project/catalog/hidden-projects'
-import {
-  filterWorktreesWithHiddenTagger,
-  isPhoneRowInHiddenProject
-} from './workspace-row-filtering'
+import { filterWorktreesWithTagger, isPhoneRowInHiddenProject } from './workspace-row-filtering'
 import { buildSectionRepoMap } from './section-repo-map'
 import { withoutUnlistedHostPlaceholders } from '../project-sections/projects-listed-elsewhere'
 import { translateWorkspaceStatusLabel } from './workspace-status-label'
@@ -136,7 +134,7 @@ export function buildMobileWorkspacePlan(
     lineageStores,
     listedFilterIds
   )
-  const { rows: filtered, tagFilterHidden } = filterWorktreesWithHiddenTagger(
+  const { rows: filtered, tagFilterHidden } = filterWorktreesWithTagger(
     worktrees,
     filters,
     search,
@@ -186,15 +184,9 @@ export function buildMobileWorkspacePlan(
           isHiddenRow
         )
         const representedRepoIds = new Set(worktrees.map((w) => w.repoId))
-        const query = search.trim().toLowerCase()
+        const query = prepareNameSearchQuery(search)
         const placeholderRepoIds = withoutUnlistedHostPlaceholders(
-          projectCatalog.repos.filter(
-            (repo) =>
-              !representedRepoIds.has(repo.id) &&
-              !isRepoHidden(repo) &&
-              (listedFilterIds.length === 0 || listedFilterIds.includes(repo.id)) &&
-              (!query || repo.displayName.toLowerCase().includes(query))
-          ),
+          placeholderProjectRepos(projectCatalog.repos, representedRepoIds, listedFilterIds, query),
           folderLane.projectRows,
           (w) => folderLane.groupingRootOf(w).repoId,
           projectCatalog.unlistedHostIds,
@@ -224,7 +216,7 @@ export function buildMobileWorkspacePlan(
           entries: projectSections,
           catalog: projectCatalog,
           folderRowsByGroupId: folderLane.folderRowsByGroupId,
-          narrowed: query.length > 0 || listedFilterIds.length > 0,
+          narrowed: query !== null || listedFilterIds.length > 0,
           projectSection,
           groupSection: (key, title, rows) =>
             makeSection(key, title, withFolderWorkspacesLast(rows))

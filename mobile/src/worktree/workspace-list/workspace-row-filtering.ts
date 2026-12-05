@@ -1,5 +1,11 @@
 import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import {
+  nameSearchMatches,
+  prepareNameSearchQuery,
+  withNameSearchTypos,
+  type NameSearchQuery
+} from '../../../../src/shared/palette-match/name-search-match'
+import {
   isListedByFolderWorkspace,
   NO_HIDDEN_PROJECTS,
   type HiddenProjects
@@ -88,12 +94,8 @@ export type SearchFilteredWorktrees = {
 
 const NO_FILTER_HIDDEN: ReadonlySet<string> = new Set()
 
-function matchesSearch(w: Worktree, q: string): boolean {
-  return (
-    w.displayName.toLowerCase().includes(q) ||
-    w.branch.toLowerCase().includes(q) ||
-    w.repo.toLowerCase().includes(q)
-  )
+function matchesSearch(w: Worktree, q: NameSearchQuery): boolean {
+  return nameSearchMatches(q, [w.displayName, w.branch, w.repo])
 }
 
 export function filterWorktreesForSearch(
@@ -113,7 +115,7 @@ export function filterWorktreesForSearch(
     childrenByParentIdentity,
     workspaceStatuses
   )
-  const q = search.trim().toLowerCase()
+  const q = prepareNameSearchQuery(search)
   if (!q) {
     return {
       rows: filterWorkspaceRows(worktrees, filters, facts),
@@ -121,14 +123,24 @@ export function filterWorktreesForSearch(
     }
   }
   const { visible, hiddenByFilters } = partitionWorkspaceRowsByFilters(worktrees, filters, facts)
-  const hiddenMatches = hiddenByFilters.filter((w) => matchesSearch(w, q))
-  if (hiddenMatches.length === 0) {
-    return {
-      rows: visible.filter((w) => matchesSearch(w, q)),
-      filterHiddenIdentities: NO_FILTER_HIDDEN
-    }
+  const matchesOf = (query: NameSearchQuery) => ({
+    visibleMatches: visible.filter((w) => matchesSearch(w, query)),
+    hiddenMatches: hiddenByFilters.filter((w) => matchesSearch(w, query))
+  })
+  let matched = matchesOf(q)
+  // Typos only when no row matched exactly, as the desktop palette does.
+  const typoQuery =
+    matched.visibleMatches.length + matched.hiddenMatches.length === 0
+      ? withNameSearchTypos(q)
+      : null
+  if (typoQuery) {
+    matched = matchesOf(typoQuery)
   }
-  const listed = new Set([...visible.filter((w) => matchesSearch(w, q)), ...hiddenMatches])
+  const { visibleMatches, hiddenMatches } = matched
+  if (hiddenMatches.length === 0) {
+    return { rows: visibleMatches, filterHiddenIdentities: NO_FILTER_HIDDEN }
+  }
+  const listed = new Set([...visibleMatches, ...hiddenMatches])
   return {
     rows: worktrees.filter((w) => listed.has(w)),
     filterHiddenIdentities: new Set(hiddenMatches.map(getWorktreeRowIdentity))
@@ -155,9 +167,7 @@ export function withFilterHiddenTags<Item extends WorkspaceListItem>(
 }
 
 /** Search-filtered rows with a tagger for the rows only search kept listed. */
-export function filterWorktreesWithHiddenTagger(
-  ...args: Parameters<typeof filterWorktreesForSearch>
-): {
+export function filterWorktreesWithTagger(...args: Parameters<typeof filterWorktreesForSearch>): {
   rows: Worktree[]
   tagFilterHidden: <Item extends WorkspaceListItem>(items: Item[]) => Item[]
 } {
