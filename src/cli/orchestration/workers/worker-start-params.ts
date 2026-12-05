@@ -58,6 +58,10 @@ export async function buildWorkerStartParams(
     profile: getOptionalStringFlag(flags, 'profile'),
     ramMib: getOptionalSizeMibFlag(flags, 'ram', { nullable: false }) ?? undefined,
     diskMib: getOptionalSizeMibFlag(flags, 'disk', { nullable: false }) ?? undefined,
+    needs: getOptionalStringFlag(flags, 'needs')
+      ?.split(',')
+      .map((part) => part.trim())
+      .filter(Boolean),
     queueMs: getOptionalNonNegativeIntegerFlag(flags, 'queue-ms'),
     worktree: getOptionalStringFlag(flags, 'worktree'),
     name: getOptionalStringFlag(flags, 'name'),
