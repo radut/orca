@@ -341,8 +341,12 @@ export const TUI_AGENT_CONFIG: Record<TuiAgent, TuiAgentConfig> = Object.fromEnt
   ])
 ) as Record<TuiAgent, TuiAgentConfig>
 
+// Own keys only, so "toString" is no agent; a Set rather than Object.hasOwn because the phone shell's bridge
+// validates fork requests with this before any route runs, which must work on iOS 15.1 (hasOwn needs 15.4).
+const TUI_AGENT_IDS: ReadonlySet<string> = new Set(Object.keys(TUI_AGENT_CONFIG))
+
 export function isTuiAgent(value: unknown): value is TuiAgent {
-  return typeof value === 'string' && Object.hasOwn(TUI_AGENT_CONFIG, value)
+  return typeof value === 'string' && TUI_AGENT_IDS.has(value)
 }
 
 export function agentSuppressesOscColorQueryReplies(agent: unknown): boolean {
