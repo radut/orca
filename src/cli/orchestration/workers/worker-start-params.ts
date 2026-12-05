@@ -58,6 +58,7 @@ export async function buildWorkerStartParams(
     profile: getOptionalStringFlag(flags, 'profile'),
     ramMib: getOptionalSizeMibFlag(flags, 'ram', { nullable: false }) ?? undefined,
     diskMib: getOptionalSizeMibFlag(flags, 'disk', { nullable: false }) ?? undefined,
+    cpu: optionalCpu(flags),
     needs: getOptionalStringFlag(flags, 'needs')
       ?.split(',')
       .map((part) => part.trim())
@@ -81,4 +82,16 @@ export async function buildWorkerStartParams(
     from: await resolveCoordinatorTerminalHandle(flags, cwd, client),
     devMode: isDevCliInvocation()
   }
+}
+
+function optionalCpu(flags: Map<string, string | boolean>): number | undefined {
+  const raw = flags.get('cpu')
+  if (raw === undefined) {
+    return undefined
+  }
+  const cpu = Number(raw)
+  if (typeof raw !== 'string' || !Number.isFinite(cpu) || cpu <= 0 || cpu > 256) {
+    throw new RuntimeClientError('invalid_argument', '--cpu takes a number of CPUs, e.g. 2 or 0.5')
+  }
+  return cpu
 }
