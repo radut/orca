@@ -13,6 +13,7 @@ import { whenWorkerJoinHost, workerJoinHost, type WorkerJoinHost } from './worke
 import { readJoinFileLink, readWorkerJoinedState } from './worker-join-state'
 import { WorkerTunnelClient, type WorkerTunnelTarget } from './worker-tunnel-client'
 import { setWorkerRole } from './worker-role'
+import { startOnDemandPools } from './pool-manager/on-demand-pool-controller'
 
 let tunnels: CoordinatorWorkerTunnels | null = null
 let client: WorkerTunnelClient | null = null
@@ -36,6 +37,7 @@ export function wireWorkerJoin(runtime: OrcaRuntimeService): void {
     )
   })
   tunnels.install()
+  startOnDemandPools(runtime)
   whenWorkerJoinHost((host) => {
     if (isWorkerFleetOn(runtime)) {
       void startWorkerSide(host).catch((error: unknown) =>

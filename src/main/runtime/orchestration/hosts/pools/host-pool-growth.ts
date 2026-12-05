@@ -171,6 +171,14 @@ export async function wakePoolMember(runtime: PoolRuntime, environmentId: string
   const member = listPoolMembers(db).find((m) => m.environmentId === environmentId)
   const pool = member ? getHostPool(db, member.pool) : null
   if (!member || !pool) {
+    const { wakeOnDemandMember } =
+      await import('../../worker-join/pool-manager/on-demand-pool-placement')
+    const { coordinatorWorkerTunnels } = await import('../../worker-join/worker-join-wiring')
+    await wakeOnDemandMember(
+      runtime,
+      environmentId,
+      (tunnelId) => coordinatorWorkerTunnels()?.isConnected(tunnelId) ?? false
+    )
     return
   }
   const waking = resumeInFlight(member.instanceId)
