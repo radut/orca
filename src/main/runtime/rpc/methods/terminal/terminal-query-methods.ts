@@ -39,12 +39,15 @@ export const TERMINAL_QUERY_METHODS = [
         includeVisualLayouts: params.includeVisualLayouts,
         alternateScreenGridPreviews: includePreview
       })
+      const { withTerminalRunLocations } =
+        await import('../../../orchestration/hosts/host-run-location-read')
+      const terminals = await withTerminalRunLocations(runtime, result.terminals)
       if (includePreview && !params.includeAttention) {
-        return result
+        return { ...result, terminals }
       }
       return {
         ...result,
-        terminals: result.terminals.map(({ preview, ...terminal }) => ({
+        terminals: terminals.map(({ preview, ...terminal }) => ({
           ...terminal,
           ...(includePreview ? { preview } : {}),
           ...(params.includeAttention && terminal.ptyId
@@ -105,9 +108,14 @@ export const TERMINAL_QUERY_METHODS = [
     name: 'terminal.show',
     permission: 'workspace',
     params: TerminalHandle,
-    handler: async (params, { runtime }) => ({
-      terminal: await runtime.showTerminal(params.terminal)
-    })
+    handler: async (params, { runtime }) => {
+      const { withTerminalRunLocations } =
+        await import('../../../orchestration/hosts/host-run-location-read')
+      const [terminal] = await withTerminalRunLocations(runtime, [
+        await runtime.showTerminal(params.terminal)
+      ])
+      return { terminal }
+    }
   }),
   defineMethod({
     // Read identity only: structured workers have no writable terminal, so never return terminal.show's shape.
