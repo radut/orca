@@ -230,7 +230,9 @@ export class PeerMailRelay {
           ? undefined
           : await this.importItem(loop.db, environmentId, item)
         // Wake before the ack: a replay after a failed ack finds the row stored and stays quiet.
-        if (stored?.type === 'escalation') {
+        if (stored && 'workerChat' in stored) {
+          loop.db.sessionWorkersListener?.(stored.workerChat)
+        } else if (stored?.type === 'escalation') {
           this.runtime.notifyCommittedEscalation(stored.to, item.messageId)
         } else if (stored) {
           this.runtime.notifyMessageArrived(stored.to, stored.type)
@@ -293,7 +295,7 @@ export class PeerMailRelay {
     db: OrchestrationDb,
     environmentId: string,
     item: z.infer<typeof PulledPeerMail>['items'][number]
-  ): Promise<{ to: string; type: MessageRow['type'] } | undefined> {
+  ): Promise<{ to: string; type: MessageRow['type'] } | { workerChat: string } | undefined> {
     if (getRemoteRunLink(db, item.conversationId)) {
       const server = await this.runtime.resolveOrchestrationWorkerServer(environmentId)
       const imported = importRemoteOwnedItem(db, remoteServerPin(server), item, {
