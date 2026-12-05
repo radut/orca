@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render as renderInDom, screen } from '@testing-library/react'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import {
@@ -48,6 +49,9 @@ vi.mock('@/lib/workspace/creation/worktree-creation-flow', () => ({
 }))
 
 import PendingNativeChatCreation from './PendingNativeChatCreation'
+
+// The agent rows' hover labels need the app's tooltip provider.
+const render = (ui: React.ReactElement) => renderInDom(ui, { wrapper: TooltipProvider })
 
 const CREATION_ID = 'creation-1'
 const T0 = 1_800_000_000_000
