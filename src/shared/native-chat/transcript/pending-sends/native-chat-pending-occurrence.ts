@@ -160,34 +160,52 @@ export function countLeadingPendingTextsGluedToUserText(
   return 0
 }
 
+type GluedPendingPiece = {
+  text: string
+  literal: string
+  continuation: boolean
+  pathPrefixes: readonly string[]
+}
+
 // Continuations can finish outside this queue, so only their prefix must be represented.
-function countLeadingPendingTextsRepresentedByUserText(
-  pieces: readonly { text: string; literal: string; continuation: boolean }[],
+// Returns the offsets of the pieces the row carries; a piece inside the run it lacks stays open.
+function pendingPiecesRepresentedByUserText(
+  pieces: readonly GluedPendingPiece[],
   userText: string
-): number {
+): number[] {
   let cursor = 0
-  let opened = 0
+  const matched: number[] = []
+  let opened: number[] = []
   for (let index = 0; index < pieces.length; index += 1) {
     const piece = pieces[index]
     if (!piece?.text) {
       return opened
     }
-    const at = index > 0 && userText[cursor] === ' ' ? cursor + 1 : cursor
+    const spaced = matched.length > 0 && userText[cursor] === ' ' ? cursor + 1 : cursor
+    // An image send's pasted paths may stay in the row ahead of its text.
+    const pathPrefix = piece.pathPrefixes.find((prefix) =>
+      userText.startsWith(`${prefix} `, spaced)
+    )
+    const at = pathPrefix === undefined ? spaced : spaced + pathPrefix.length + 1
     const literal = piece.continuation && userText.startsWith(piece.literal, at)
     const text = literal ? piece.literal : piece.text
     if (!userText.startsWith(text, at)) {
-      return opened
+      if (matched.length === 0) {
+        return opened
+      }
+      continue
     }
     cursor = at + text.length
+    matched.push(index)
     if (
       piece.continuation &&
       !literal &&
       (cursor === userText.length || userText[cursor] === ' ')
     ) {
-      opened = index + 1
+      opened = [...matched]
     }
     if (cursor === userText.length) {
-      return index > 0 ? index + 1 : opened
+      return matched.length > 1 ? matched : opened
     }
   }
   return opened
@@ -208,11 +226,13 @@ export function selectPendingIndicesRepresentedByUserRows(
   const represented = new Set<number>()
   const remaining = pending.map((entry, index) => {
     const continuation = nativeChatContinuationSendText(entry.text)
+    const paths = entry.imagePaths?.filter(Boolean).map(normalizeNativeChatPendingText) ?? []
     return {
       index,
       literal: normalizeNativeChatPendingText(entry.text),
       text: continuation ?? normalizeNativeChatPendingText(entry.text),
-      continuation: continuation !== null
+      continuation: continuation !== null,
+      pathPrefixes: paths.length > 0 ? [paths.join(' '), paths.join('')] : []
     }
   })
   if (rows.length === 0 || (pending.length < 2 && !remaining.some((entry) => entry.continuation))) {
@@ -230,11 +250,14 @@ export function selectPendingIndicesRepresentedByUserRows(
       }
       open.push(entry)
     }
-    const matched = countLeadingPendingTextsRepresentedByUserText(open, row.text)
-    if (matched === 0) {
-      continue
+    // An older send the row does not carry (lost, or still queued) must not hide the run after it.
+    let carried: number[] = []
+    for (let offset = 0; offset < open.length && carried.length === 0; offset += 1) {
+      carried = pendingPiecesRepresentedByUserText(open.slice(offset), row.text).map(
+        (at) => at + offset
+      )
     }
-    for (let i = 0; i < matched; i += 1) {
+    for (const i of carried) {
       const entry = open[i]
       if (!entry) {
         continue
