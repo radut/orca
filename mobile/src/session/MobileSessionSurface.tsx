@@ -19,6 +19,10 @@ import {
   useMobileSessionTabSummaryChannel
 } from './tabs/use-mobile-session-tab-summaries'
 import { useSessionRouteRequest } from './use-session-route-request'
+import {
+  MobileSessionCodeBlockRunnerContext,
+  useMobileCodeBlockRunner
+} from '../components/markdown/blocks/mobile-code-block-run'
 
 export function MobileSessionSurface({ controller }: { controller: MobileSessionController }) {
   const styles = useThemedStyles(stylesSheet)
@@ -77,45 +81,49 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
       ),
     [homeChatId, sessionTabs, activeSessionTabId, switchSessionTab, openNativeSession, worktreeId]
   )
+  // Play runs a settled agent reply's block in this workspace on a background terminal, output under it.
+  const runCodeBlock = useMobileCodeBlockRunner(controller.client, worktreeId)
   return (
-    <View ref={setMobileSessionRootRef} style={styles.container}>
-      <MobileSessionSidebarStage
-        sidebar={sidebar}
-        cardLabel={controller.activeSessionTab?.title || controller.worktreeName}
-        panel={
-          <MobileSessionSidebar
-            controller={controller}
-            sidebar={sidebar}
-            summaries={summaries}
-            place={controller.terminalSummary}
-            connectionIssue={connectionIssue}
-          />
-        }
-      >
-        <View style={styles.kavInner}>
-          <MobileSessionHeader
-            controller={controller}
-            summaries={summaries}
-            sidebar={sidebar}
-            connectionIssue={connectionIssue}
-          />
-          <MobileWorkerAutoCloseStrip controller={controller} />
-          {/* A chat's item chips open the item's page in the bot panel. */}
-          <BotItemOpenContext.Provider value={openItem}>
-            <BotChatOpenContext.Provider value={openChat}>
-              <BotPanelOpenContext.Provider value={panelOpener}>
-                <SidebarPageDragContext.Provider value={sidebar.pageDrag}>
-                  {/* Split pane headings read their agent marks from the bar's summaries. */}
-                  <MobileSessionTabSummariesContext.Provider value={summaries}>
-                    <MobileSessionContentRow controller={controller} />
-                  </MobileSessionTabSummariesContext.Provider>
-                </SidebarPageDragContext.Provider>
-              </BotPanelOpenContext.Provider>
-            </BotChatOpenContext.Provider>
-          </BotItemOpenContext.Provider>
-        </View>
-      </MobileSessionSidebarStage>
-      <MobileSessionSheets controller={controller} />
-    </View>
+    <MobileSessionCodeBlockRunnerContext.Provider value={runCodeBlock}>
+      <View ref={setMobileSessionRootRef} style={styles.container}>
+        <MobileSessionSidebarStage
+          sidebar={sidebar}
+          cardLabel={controller.activeSessionTab?.title || controller.worktreeName}
+          panel={
+            <MobileSessionSidebar
+              controller={controller}
+              sidebar={sidebar}
+              summaries={summaries}
+              place={controller.terminalSummary}
+              connectionIssue={connectionIssue}
+            />
+          }
+        >
+          <View style={styles.kavInner}>
+            <MobileSessionHeader
+              controller={controller}
+              summaries={summaries}
+              sidebar={sidebar}
+              connectionIssue={connectionIssue}
+            />
+            <MobileWorkerAutoCloseStrip controller={controller} />
+            {/* A chat's item chips open the item's page in the bot panel. */}
+            <BotItemOpenContext.Provider value={openItem}>
+              <BotChatOpenContext.Provider value={openChat}>
+                <BotPanelOpenContext.Provider value={panelOpener}>
+                  <SidebarPageDragContext.Provider value={sidebar.pageDrag}>
+                    {/* Split pane headings read their agent marks from the bar's summaries. */}
+                    <MobileSessionTabSummariesContext.Provider value={summaries}>
+                      <MobileSessionContentRow controller={controller} />
+                    </MobileSessionTabSummariesContext.Provider>
+                  </SidebarPageDragContext.Provider>
+                </BotPanelOpenContext.Provider>
+              </BotChatOpenContext.Provider>
+            </BotItemOpenContext.Provider>
+          </View>
+        </MobileSessionSidebarStage>
+        <MobileSessionSheets controller={controller} />
+      </View>
+    </MobileSessionCodeBlockRunnerContext.Provider>
   )
 }
