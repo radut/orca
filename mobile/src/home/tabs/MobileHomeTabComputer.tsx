@@ -4,6 +4,7 @@ import { Pressable, StyleSheet } from 'react-native'
 import { NavBarSubtitleText } from '../../components/nav-bar/NavBar'
 import { StatusDot } from '../../components/feedback/StatusDot'
 import { PickerModal, type PickerOption } from '../../components/sheets/PickerModal'
+import { useHostPickerSearch } from '../../host-catalog/selection/use-connected-host-picker'
 import { pressedStyle, spacing } from '../../theme/mobile-theme'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { ConnectionState } from '../../transport/connection/connection-state'
@@ -39,6 +40,7 @@ export function useHomeTabComputer(props: {
 }): { computer: HomeTabComputer; picker: ReactNode } {
   const [open, setOpen] = useState(false)
   const choosable = props.options.length > 1
+  const hostSearch = useHostPickerSearch(props.options.length)
   return {
     computer: {
       label: props.label,
@@ -54,6 +56,7 @@ export function useHomeTabComputer(props: {
         selected={props.selected}
         onSelect={props.onPick}
         onClose={() => setOpen(false)}
+        {...hostSearch}
       />
     ) : null
   }
