@@ -29,6 +29,12 @@ CREATE TABLE IF NOT EXISTS joined_workers (
 );
 CREATE INDEX IF NOT EXISTS idx_joined_workers_pool ON joined_workers(pool, state);
 CREATE INDEX IF NOT EXISTS idx_joined_workers_installation ON joined_workers(installation_id);
+CREATE TABLE IF NOT EXISTS coordinator_worker_image (
+  id          INTEGER PRIMARY KEY CHECK(id = 1),
+  image       TEXT NOT NULL,
+  version     TEXT,
+  updated_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
 CREATE TABLE IF NOT EXISTS joinable_pools (
   name        TEXT PRIMARY KEY,
   config      TEXT NOT NULL,

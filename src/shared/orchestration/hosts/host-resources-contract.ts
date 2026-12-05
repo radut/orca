@@ -47,6 +47,8 @@ export type WorkNeedsRequest = {
   profile?: WorkProfile
   ramMib?: number
   diskMib?: number
+  /** What this kind of work used here lately; replaces the profile's RAM, still counts as the profile. */
+  observedRamMib?: number
   capabilities?: readonly HostCapability[]
 }
 
@@ -57,7 +59,7 @@ export function workNeeds(request: WorkNeedsRequest): WorkNeeds {
   const custom = request.ramMib !== undefined || request.diskMib !== undefined
   return {
     profile: custom ? 'custom' : profile,
-    ramMib: request.ramMib ?? base.ramMib,
+    ramMib: request.ramMib ?? request.observedRamMib ?? base.ramMib,
     diskMib: request.diskMib ?? base.diskMib,
     cpu: base.cpu,
     ...(request.capabilities?.length ? { capabilities: [...request.capabilities] } : {})
@@ -135,6 +137,8 @@ export type HostRoom = {
   unconfirmedStarts: number
   /** RAM a new start may still take; null when the host reports no resources. */
   ramLeftMib: number | null
+  /** Why the next agent start would not go here now (it takes no new work; running work goes on). */
+  full?: string | null
 }
 
 /** "6g", "6gi", "1536m", "512mi" or plain MiB ("2048") to MiB; null when unreadable. */
