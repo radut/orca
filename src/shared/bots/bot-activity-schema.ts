@@ -1,5 +1,6 @@
 // The parse a client applies to a host's bots.activity: the model's rows, narrowed to what a client
 // draws, salvaging so a newer host's row kind, dot, origin or status drops a line, not the feed.
+import { AutomationRunSessionStateSchema } from '../automations/history/automation-run-session-schema'
 import * as z from 'zod'
 import type { AgentDotState } from '../agent-dot-state'
 import type { AutomationRunStatus } from '../automations/history/automation-run'
@@ -153,7 +154,11 @@ const automationRowSchema = lazyZodSchema(() =>
     // A newer host's unknown status drops the field, so the row says nothing of its last run.
     lastRun: salvagedOptional(
       'lastRun',
-      z.looseObject({ status: z.enum(AUTOMATION_RUN_STATUSES), at: z.number() })
+      z.looseObject({
+        status: z.enum(AUTOMATION_RUN_STATUSES),
+        at: z.number(),
+        session: AutomationRunSessionStateSchema
+      })
     )
   })
 )
