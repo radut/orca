@@ -9432,5 +9432,25 @@
     "hostUnavailable": "That computer isn’t reachable",
     "cloneAccessFailed": "Couldn’t find this repository, or it’s private. Sign in to {{service}} on {{host}} and retry.",
     "cloneFailedLine": "Couldn’t clone {{name}}."
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "This computer",
+      "coordinator": "Coordinator",
+      "paired": "Paired host",
+      "vm": "Virtual machine",
+      "pod": "Ephemeral pod",
+      "ssh": "SSH host"
+    },
+    "trust": {
+      "owner": "Owner",
+      "restricted": "Restricted",
+      "none": "None"
+    },
+    "runsOn": "Runs on {{name}}",
+    "kindLine": "Kind: {{kind}}",
+    "poolLine": "Pool: {{pool}}",
+    "trustLine": "Trust: {{trust}}",
+    "openInFleetHint": "Shows it in Fleet"
   }
 }
