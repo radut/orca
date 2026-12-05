@@ -7,6 +7,7 @@ import {
   WorkerTransferDiscardParams,
   WorkerTransferHavesParams,
   WorkerTransferListParams,
+  WorkerTransferNoteParams,
   WorkerTransferPackParams,
   WorkerTransferReadParams,
   WorkerTransferReceiveParams
@@ -189,6 +190,38 @@ export const ORCHESTRATION_WORKER_TRANSFER_METHODS = [
     handler: async (params, ctx) => {
       requirePeerRun(ctx, params.dispatch)
       return (await host()).hostApply(ctx.runtime, params)
+    }
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.workerTransferNote',
+    access: STEP,
+    permission: 'workspace',
+    params: WorkerTransferNoteParams,
+    handler: async (params, ctx) => {
+      const { transfer } = params
+      if (
+        transfer.fromDispatchId !== params.dispatch &&
+        transfer.toDispatchId !== params.dispatch
+      ) {
+        throw new OrchestrationError(
+          'invalid_argument',
+          `The transfer noted is not from or to ${params.dispatch}. No effects were applied.`,
+          NO_EFFECTS
+        )
+      }
+      requirePeerRun(ctx, params.dispatch)
+      // Every worker it names that runs here is of that Run: never a record about another Run's.
+      const db = ctx.runtime.getOrchestrationDb()
+      for (const named of [transfer.fromDispatchId, transfer.toDispatchId]) {
+        if (named && db.getDispatchContextById(named)) {
+          requirePeerRun(ctx, named)
+        }
+      }
+      const { noteWorkerTransfer } =
+        await import('../../../orchestration/db/worker-dispatch/worker-transfer-store')
+      const { createdAt, ...recorded } = transfer
+      noteWorkerTransfer(ctx.runtime.getOrchestrationDb(), recorded, createdAt)
+      return { ok: true }
     }
   }),
   defineOrchestrationMethod({
