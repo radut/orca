@@ -1,5 +1,6 @@
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { listActiveHostWork } from '../db/hosts/host-load'
+import { listQueuedMoves } from '../db/fleet/queued-move-store'
 import type { FleetHostWorker } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 
 // The same rows host load counts, with what a person needs to recognise each: never the spec.
@@ -29,11 +30,13 @@ export function listFleetHostWorkers(
   environmentId: string
 ): FleetHostWorker[] {
   const statement = db.db.prepare(WORKER_SQL)
+  const queued = new Map(listQueuedMoves(db).map((move) => [move.dispatchId, move]))
   return listActiveHostWork(db, environmentId).flatMap((work) => {
     if (!work.dispatchId) {
       return []
     }
     const row = statement.get(work.dispatchId, work.dispatchId)
+    const move = queued.get(work.dispatchId)
     return [
       {
         dispatchId: work.dispatchId,
@@ -41,7 +44,16 @@ export function listFleetHostWorkers(
         title: text(row?.title),
         agent: text(row?.agent),
         status: work.unconfirmed ? 'starting' : text(row?.status),
-        startedAt: text(row?.started_at)
+        startedAt: text(row?.started_at),
+        queuedMove: move
+          ? {
+              to: move.to,
+              toName: move.toName,
+              requestedAt: move.requestedAt,
+              startedAt: move.startedAt,
+              warning: move.warning
+            }
+          : null
       }
     ]
   })
