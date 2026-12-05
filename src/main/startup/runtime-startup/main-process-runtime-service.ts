@@ -189,20 +189,22 @@ export function initializeMainProcessRuntime(
     (agent) => runtime.hasRunningAccountTerminal(agent)
   )
   setBeforeRuntimeEnvironmentRemoval(async (environmentId) => {
-    // An unjoined host's relay tokens die with it.
-    const { revokeRelayLaunchesOfEnvironment } =
-      await import('../../model-relay/model-relay-runtime')
-    revokeRelayLaunchesOfEnvironment(runtime, environmentId)
+    // An unjoined host's gateway tokens die with it.
+    const { revokeGatewayLaunchesOfEnvironment } =
+      await import('../../credential-gateway/credential-gateway-runtime')
+    revokeGatewayLaunchesOfEnvironment(runtime, environmentId)
     const { settlePairedServerAsksOnRemoval } =
       await import('../../runtime/orchestration/federation/paired-server-asks/paired-server-ask-removal')
     return settlePairedServerAsksOnRemoval(runtime, environmentId)
   })
   wireFleetPieces(runtime)
-  // Off unless ORCA_MODEL_RELAY_LISTEN names where workers' model traffic comes in.
-  void import('../../model-relay/model-relay-runtime')
-    .then(({ startModelRelayFromEnvironment }) => startModelRelayFromEnvironment(runtime))
+  // Off unless ORCA_CREDENTIAL_GATEWAY_LISTEN names where workers' model traffic comes in.
+  void import('../../credential-gateway/credential-gateway-runtime')
+    .then(({ startCredentialGatewayFromEnvironment }) =>
+      startCredentialGatewayFromEnvironment(runtime)
+    )
     .then((stop) => stop && deps.registerCleanup(() => void stop()))
-    .catch(() => console.warn('[model-relay] could not start'))
+    .catch(() => console.warn('[credential-gateway] could not start'))
   // A coordinator's review policy switches a worker workspace's automatic review on or off.
   void import('../../ai-review/ai-review-worker-auto-review')
     .then(({ installAiReviewWorkerAutoReview }) =>

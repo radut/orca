@@ -8,11 +8,14 @@ import {
 } from '../../../../shared/agent-accounts/launch-account-pin'
 import {
   credentialFitsAgent,
+  gatewayLaunchUrl,
   type AccountGrantPutParamsValue,
   type WorkerAccountGrantRefValue
 } from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import { OrchestrationError } from '../orchestration-error'
-import { relayForwarderUrl } from '../../../model-relay/model-relay-host-forwarder'
+import { gatewayForwarderUrl } from '../../../credential-gateway/credential-gateway-host-forwarder'
+import { adoptLegacyGatewayDir } from '../../../credential-gateway/credential-gateway-legacy-dir'
+import { CREDENTIAL_GATEWAY_TOKEN_ENV } from '../../../credential-gateway/credential-gateway-env'
 
 /**
  * Logins a paired coordinator hands this host, one file per grant, private to this user and
@@ -36,32 +39,37 @@ export function workerClaudeHome(userDataPath: string, peer: string): string {
   return join(peerRoot(userDataPath, peer), 'claude-home')
 }
 
-/** A Codex home with no login, whose model calls all go to the coordinator's relay. */
-export function workerRelayCodexHome(userDataPath: string, peer: string): string {
-  return join(peerRoot(userDataPath, peer), 'codex-relay', 'home')
+/** A Codex home with no login, whose model calls all go to the coordinator's gateway. */
+export async function workerGatewayCodexHome(userDataPath: string, peer: string): Promise<string> {
+  const dir = await adoptLegacyGatewayDir(
+    peerRoot(userDataPath, peer),
+    'codex-relay',
+    'codex-credential-gateway'
+  )
+  return join(dir, 'home')
 }
 
-/** The env var a relayed Codex sends as its provider key: the launch's relay token. */
-export const RELAY_CODEX_TOKEN_ENV = 'ORCA_MODEL_RELAY_TOKEN'
+/** The env var a gateway Codex sends as its provider key: the launch's gateway token. */
+export const GATEWAY_CODEX_TOKEN_ENV = CREDENTIAL_GATEWAY_TOKEN_ENV
 
 /**
- * Everything a relayed Codex needs so it calls nothing but the relay: its ChatGPT traffic, the
+ * Everything a gateway Codex needs so it calls nothing but the credential gateway: its ChatGPT traffic, the
  * update check, analytics and the curated-plugin sync (a git clone) are the calls it makes on its own.
  */
-async function writeRelayCodexConfig(home: string, relayUrl: string): Promise<void> {
+async function writeGatewayCodexConfig(home: string, gatewayUrl: string): Promise<void> {
   const config = [
-    'model_provider = "orca-relay"',
-    `chatgpt_base_url = "${relayUrl}/chatgpt"`,
+    'model_provider = "orca-credential-gateway"',
+    `chatgpt_base_url = "${gatewayUrl}/chatgpt"`,
     'check_for_update_on_startup = false',
     '[analytics]',
     'enabled = false',
     '[features]',
     'plugins = false',
-    '[model_providers.orca-relay]',
-    'name = "Orca relay"',
-    `base_url = "${relayUrl}/chatgpt/codex"`,
+    '[model_providers.orca-credential-gateway]',
+    'name = "Orca credential gateway"',
+    `base_url = "${gatewayUrl}/chatgpt/codex"`,
     'wire_api = "responses"',
-    `env_key = "${RELAY_CODEX_TOKEN_ENV}"`,
+    `env_key = "${GATEWAY_CODEX_TOKEN_ENV}"`,
     'requires_openai_auth = false',
     ''
   ].join('\n')
@@ -111,10 +119,10 @@ export type StoredGrant = {
   agent: AccountGrantPutParamsValue['agent']
   accountId: string
   label?: string
-  /** A Claude setup token, or a relay launch token. */
+  /** A Claude setup token, or a gateway launch token. */
   token?: string
-  /** Set for a relay launch: the coordinator's relay the agent sends its model calls to. */
-  relayUrl?: string
+  /** Set for a gateway launch: the coordinator's gateway the agent sends its model calls to. */
+  gatewayUrl?: string
   /** Codex only: the coordinator's lease generation this login was handed out under. */
   epoch?: number
 }
@@ -155,6 +163,7 @@ export async function putWorkerAccountGrant(
       }
       return { grantId: params.grantId }
     }
+    const gatewayUrl = gatewayLaunchUrl(credential)
     const stored: StoredGrant = {
       grantId: params.grantId,
       peer,
@@ -162,7 +171,7 @@ export async function putWorkerAccountGrant(
       accountId: params.accountId,
       ...(params.label ? { label: params.label } : {}),
       token: credential.token,
-      ...(credential.kind === 'model-relay-launch' ? { relayUrl: credential.relayUrl } : {})
+      ...(gatewayUrl ? { gatewayUrl } : {})
     }
     await mkdir(workerClaudeHome(userDataPath, peer), { recursive: true, mode: 0o700 })
 
@@ -198,8 +207,14 @@ export async function readStoredGrant(
   try {
     const raw = await readFile(grantFile(userDataPath, peer, grantId), 'utf8')
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: written only by putWorkerAccountGrant in this private directory; its peer is checked here.
-    const stored = JSON.parse(raw) as StoredGrant
-    return stored.peer === peer && stored.grantId === grantId ? stored : null
+    const { relayUrl, ...stored } = JSON.parse(raw) as StoredGrant & { relayUrl?: unknown }
+    if (stored.peer !== peer || stored.grantId !== grantId) {
+      return null
+    }
+    // A grant put before the rename to credential gateway kept its address as relayUrl.
+    return typeof relayUrl === 'string' && !stored.gatewayUrl
+      ? { ...stored, gatewayUrl: relayUrl }
+      : stored
   } catch {
     return null
   }
@@ -220,24 +235,26 @@ export async function workerAccountGrantLaunchEnv(
     )
   }
   const marker = grantMarker(peer, stored.grantId)
-  if (stored.relayUrl) {
+  if (stored.gatewayUrl) {
     // With a client certificate on this host its agents go through the loopback forwarder.
-    const relayUrl = (await relayForwarderUrl()) ?? stored.relayUrl
+    const gatewayUrl = (await gatewayForwarderUrl()) ?? stored.gatewayUrl
+    const codexHome =
+      stored.agent === 'codex' ? await workerGatewayCodexHome(userDataPath, peer) : ''
     if (stored.agent === 'codex') {
-      await writeRelayCodexConfig(workerRelayCodexHome(userDataPath, peer), relayUrl)
+      await writeGatewayCodexConfig(codexHome, gatewayUrl)
     }
     return stored.agent === 'claude'
       ? {
           [CLAUDE_LAUNCH_ACCOUNT_PIN_ENV]: workerClaudeHome(userDataPath, peer),
           [LAUNCH_ACCOUNT_GRANT_ENV]: marker,
-          ANTHROPIC_BASE_URL: `${relayUrl}/anthropic`,
+          ANTHROPIC_BASE_URL: `${gatewayUrl}/anthropic`,
           CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
           // Without it Claude fetches its plugin marketplace from downloads.claude.ai on its own.
           CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL: '1',
           DISABLE_AUTOUPDATER: '1'
         }
       : {
-          [CODEX_LAUNCH_ACCOUNT_PIN_ENV]: workerRelayCodexHome(userDataPath, peer),
+          [CODEX_LAUNCH_ACCOUNT_PIN_ENV]: codexHome,
           [LAUNCH_ACCOUNT_GRANT_ENV]: marker
         }
   }
