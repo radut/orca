@@ -9,10 +9,8 @@ import {
   canRenderBrowserLocally,
   useMobileBrowserLocalTunnel
 } from '../browser/use-mobile-browser-local-tunnel'
-import type {
-  BridgeNativeVerb,
-  ShellChainVerb
-} from '../mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
+import type { BridgeNativeVerb } from '../mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
+import type { ShellChainVerb } from '../mobile-web-shell/bridge/native-capabilities/bridge-browser-verbs'
 import {
   browserLocalParamsSchema,
   browserViewParamsSchema,
