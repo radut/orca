@@ -3573,8 +3573,10 @@
       "unavailable": "HA on; its status is not available now"
     },
     "event": {
+      "commitsShared": "Commits shared from {{from}} to {{to}}: {{what}}",
       "drainEnded": "{{name}} takes work again",
       "drainStarted": "Draining {{name}}",
+      "filesSent": "Files sent from {{from}} to {{to}}: {{what}}",
       "hostAway": "{{name}} went away ({{reason}})",
       "hostLeft": "{{name}} left the fleet",
       "hostLive": "{{name}} answers again",
@@ -3636,6 +3638,12 @@
       "suspect": "Not answering",
       "workerRunning": "1 worker running",
       "workersRunning": "{{n}} workers running"
+    },
+    "transfer": {
+      "commits": "{{n}} commits at {{ref}}",
+      "files": "{{n}} files in {{inbox}}",
+      "sharedFrom": "Shared from {{other}}: {{what}}",
+      "sharedWith": "Shared with {{other}}: {{what}}"
     },
     "tree": {
       "diskFree": "{{free}} disk free",
