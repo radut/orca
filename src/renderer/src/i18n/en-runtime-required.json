@@ -3652,11 +3652,11 @@
     },
     "trustDialog": {
       "none": "None",
-      "noneHelp": "No work goes there until trust is raised.",
       "owner": "Owner",
-      "ownerHelp": "Full access: runs workers, gets lent logins and takes every move.",
       "restricted": "Restricted",
-      "restrictedHelp": "Runs workers, but gets no lent logins and no moves that need more trust."
+      "ownerLoginsHelp": "Full access: this coordinator lends its Claude and Codex logins to the agents it starts there, and every move may land there.",
+      "restrictedLoginsHelp": "Runs workers, but their agents use the accounts signed in on that host: this coordinator lends it none of its logins.",
+      "noWorkHelp": "No work: nothing runs there until trust is raised."
     },
     "usage": {
       "cpu": "CPU {{value}}%",

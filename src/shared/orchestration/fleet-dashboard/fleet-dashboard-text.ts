@@ -238,22 +238,25 @@ export function fleetTrustChoice(
       return {
         label: t('fleet.trustDialog.owner', 'Owner'),
         help: t(
-          'fleet.trustDialog.ownerHelp',
-          'Full access: runs workers, gets lent logins and takes every move.'
+          'fleet.trustDialog.ownerLoginsHelp',
+          'Full access: this coordinator lends its Claude and Codex logins to the agents it starts there, and every move may land there.'
         )
       }
     case 'restricted':
       return {
         label: t('fleet.trustDialog.restricted', 'Restricted'),
         help: t(
-          'fleet.trustDialog.restrictedHelp',
-          'Runs workers, but gets no lent logins and no moves that need more trust.'
+          'fleet.trustDialog.restrictedLoginsHelp',
+          'Runs workers, but their agents use the accounts signed in on that host: this coordinator lends it none of its logins.'
         )
       }
     case 'none':
       return {
         label: t('fleet.trustDialog.none', 'None'),
-        help: t('fleet.trustDialog.noneHelp', 'No work goes there until trust is raised.')
+        help: t(
+          'fleet.trustDialog.noWorkHelp',
+          'No work: nothing runs there until trust is raised.'
+        )
       }
   }
 }
