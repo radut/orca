@@ -89,18 +89,21 @@ export const ORCHESTRATION_SERVER_LEASE_HANDLERS: Record<string, CommandHandler>
   },
 
   'orchestration lease-resolve': async ({ flags, client, json }) => {
+    const dispatch = getRequiredStringFlag(flags, 'dispatch')
+    const resolution = getRequiredStringFlag(flags, 'resolution')
     const result = await client.call<{ resolved: boolean; lease: FederationDispatchLease | null }>(
       'orchestration.dispatchLeaseResolve',
       {
-        dispatch: getRequiredStringFlag(flags, 'dispatch'),
-        resolution: getRequiredStringFlag(flags, 'resolution'),
+        dispatch,
+        resolution,
         replacement: getOptionalStringFlag(flags, 'replacement'),
         operation: getOptionalStringFlag(flags, 'operation')
       }
     )
     printResult(result, json, (value) =>
       value.resolved
-        ? `Lease of ${value.lease?.dispatchId} resolved: ${value.lease?.resolution?.kind}${
+        ? // resumed reopens the lease (no resolution left on it), so the asked one is named.
+          `Lease of ${value.lease?.dispatchId ?? dispatch} resolved: ${value.lease?.resolution?.kind ?? resolution}${
             value.lease?.resolution?.kind === 'moving'
               ? ` (operation ${value.lease.resolution.operationId})`
               : ''
