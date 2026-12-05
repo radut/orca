@@ -41,6 +41,7 @@ import { botAutomationWhen } from './bot-automation-when'
 import { botErrorMessage } from './bot-presentation'
 import { openBotSettings } from './bot-settings-open'
 import { ranText, upcomingAt } from './bot-upcoming-copy'
+import { useRunSessionText } from '../automations/run-session/RunSessionStatus'
 import { waitRowDetail } from './bot-wait-copy'
 import {
   BotPanelRow,
@@ -157,6 +158,7 @@ function AutomationRow({
   const [starting, setStarting] = useState(false)
   // The saved state until the list re-reads; a newer record from the host replaces it.
   const [saved, setSaved] = useState<AutomationEnabledOverride | null>(null)
+  const sessionText = useRunSessionText(row.lastRun?.session)
   const commitSaved = deletion?.commitSaved
   const rowKey = card.key
   useLayoutEffect(() => {
@@ -236,7 +238,8 @@ function AutomationRow({
                     text: `${upcomingAt(card.nextAt, now)} · ${when}`
                   }
                 : { text: when },
-              ...(card.mark?.kind === 'ran' ? [{ text: ranText(card.mark.at, now) }] : [])
+              ...(card.mark?.kind === 'ran' ? [{ text: ranText(card.mark.at, now) }] : []),
+              ...(sessionText ? [{ text: sessionText }] : [])
             ]
       }}
       onOpen={open}
