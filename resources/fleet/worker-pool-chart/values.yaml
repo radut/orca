@@ -1,0 +1,82 @@
+# Orca downloads this chart with these values filled in for one joinable pool.
+# The join link is never a value: it is the Secret named by join.existingSecret (key join.key).
+
+coordinator:
+  # The coordinator's private address and serve port; members dial out to it (no Service, no ingress).
+  address: ""
+  port: 6768
+  # The coordinator's pairing public key, pinned by the join link too (not secret).
+  publicKey: ""
+
+pool:
+  name: ""
+
+replicas: 1
+
+image:
+  repository: ""
+  # sha256:<64 hex>; tags are refused.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+join:
+  # Defaults to <pool.name>-join.
+  existingSecret: ""
+  key: link
+
+serve:
+  port: 6768
+  command: orca-ide
+  # Reaps the agents' child processes; [] when the image's entrypoint already does.
+  init: [/usr/bin/tini, --]
+  homePath: /var/lib/orca
+  projectRoot: workspaces
+
+resources:
+  requests:
+    cpu: "1"
+    memory: 2Gi
+  limits:
+    memory: 2Gi
+
+persistence:
+  storageClass: ""
+  size: 40Gi
+
+priorityClassName: ""
+terminationGracePeriodSeconds: 60
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podLabels: {}
+podAnnotations: {}
+
+serviceAccount:
+  create: true
+  name: ""
+
+# One member at a time may go (node drains and upgrades); drain it in Orca first for a clean move.
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+# A pod resumes its orchestration workers once after it is recreated on its volume.
+resumeWorkOnRestart: true
+
+networkPolicy:
+  enabled: false
+  # Defaults to coordinator.address/32 when that is an IPv4 address.
+  coordinatorCIDR: ""
+  dns:
+    namespace: kube-system
+    podLabels:
+      k8s-app: kube-dns
+  # Agents call model and git hosts: public egress except private ranges.
+  allowPublicEgress: true
+  extraEgressCIDRs: []
+
+extraEnv: []
+extraVolumes: []
+extraVolumeMounts: []
