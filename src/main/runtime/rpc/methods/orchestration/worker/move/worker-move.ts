@@ -31,12 +31,13 @@ import {
   takeMove,
   type MoveSource
 } from './worker-move-plan'
-import { claimLease, federationLeases } from './worker-move-leases'
+import { claimLease, federationLeases, releaseUnusedMoveLease } from './worker-move-leases'
 import { ARCHIVE_HERE, relayTurnForMove, type RelayedTurn } from './session-archive-relay'
 import { noticeWorkerMoved } from './worker-move-notice'
 import { reattachAfterMove } from './worker-move-attachments'
 import { requireLostSource } from './worker-move-lost-source'
 import { requireTargetProject } from './worker-move-target-check'
+import { withMoveTargetRoom } from './worker-move-target-room'
 import { requireMoveCallerCoordinates } from './worker-move-caller'
 import { noteWorkerPlacedByMove, noteWorkerSuperseded } from './worker-superseded-hooks'
 import { refuseWhenWorkerFleetOff } from '../../../../../orchestration/federation/worker-fleet-switch'
@@ -125,13 +126,15 @@ export async function moveWorker(
   if (kind === 'moving') {
     await requireTargetProject(runtime, params, source, target)
   }
-  const move = takeMove(runtime, source, params.dispatch, kind, targetKey)
-  movesInFlight.add(source.taskId)
-  try {
-    return await runMove(ctx, params, kind, { source, target, move })
-  } finally {
-    movesInFlight.delete(source.taskId)
-  }
+  return withMoveTargetRoom(runtime, target, kind === 'moving', async () => {
+    const move = takeMove(runtime, source, params.dispatch, kind, targetKey)
+    movesInFlight.add(source.taskId)
+    try {
+      return await runMove(ctx, params, kind, { source, target, move })
+    } finally {
+      movesInFlight.delete(source.taskId)
+    }
+  })
 }
 
 async function runMove(
@@ -164,10 +167,12 @@ async function runMove(
       { effectsApplied: false }
     )
   }
+  let unsealed = move.phase === 'sealing'
   try {
-    if (move.phase === 'sealing') {
+    if (unsealed) {
       await sealSource(runtime, source, params.dispatch, move.generation, params.force === true)
       setTaskMovePhase(db, source.taskId, move.generation, 'sealed')
+      unsealed = false
     }
     if (source.environmentId !== null) {
       // Late reports from the sealed attempt change nothing here; the Task can be retried.
@@ -224,6 +229,10 @@ async function runMove(
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     failTaskMove(db, source.taskId, move.generation, message, null)
+    // Seal refused, so it still runs there: the lease goes back for the next (or queued) move.
+    if (unsealed && kind === 'moving') {
+      releaseUnusedMoveLease(leases, params.dispatch, operationId, at(), error)
+    }
     throw error
   }
 }
