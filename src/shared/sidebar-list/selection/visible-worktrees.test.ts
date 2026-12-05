@@ -65,14 +65,17 @@ function visibleIds(filters: typeof NO_WORKSPACE_ROW_FILTERS): string[] {
   }).map((row) => row.id)
 }
 
-describe('selectVisibleSidebarWorktrees lineage ancestors', () => {
-  it('keeps a parent hidden by status out even when its child is visible', () => {
-    expect(
-      visibleIds({
-        ...NO_WORKSPACE_ROW_FILTERS,
-        hideWorkspacesByStatus: true,
-        hiddenWorkspaceStatusIds: ['done']
-      })
-    ).toEqual(['child'])
+describe('selectVisibleSidebarWorktrees hide by status', () => {
+  it('hides a family with its root, since every row is drawn in its root status lane', () => {
+    const hideDone = {
+      ...NO_WORKSPACE_ROW_FILTERS,
+      hideWorkspacesByStatus: true,
+      hiddenWorkspaceStatusIds: ['done']
+    }
+    expect(visibleIds(hideDone)).toEqual([])
+    expect(visibleIds({ ...hideDone, hiddenWorkspaceStatusIds: ['in-progress'] })).toEqual([
+      'parent',
+      'child'
+    ])
   })
 })
