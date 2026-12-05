@@ -29,6 +29,7 @@ import { shouldUseSharedControlEnvelope } from '../connections/runtime-environme
 import { sendEnvelopedOneShotCall } from './runtime-environment-runtime-pinned-send'
 import { resumeAfterIdleStop } from './runtime-environment-idle-stop-resume'
 
+import { isStatusResourcesRead } from '../../../../shared/rpc-contract/host-management/status-params'
 const DEFAULT_REMOTE_RUNTIME_TIMEOUT_MS = 15_000
 
 export async function callRuntimeEnvironment(
@@ -53,7 +54,7 @@ export async function callRuntimeEnvironment(
     wake?: boolean
   }
 ): Promise<Rpc.RuntimeRpcResponse<unknown>> {
-  if (method === 'status.get') {
+  if (method === 'status.get' && !isStatusResourcesRead(params)) {
     let statusOptions = options
     // Why: the status probe dials on its own, so a no-start caller's WSL host is checked first.
     if (options?.preparation) {
