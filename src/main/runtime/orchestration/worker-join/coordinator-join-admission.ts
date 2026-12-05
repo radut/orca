@@ -15,6 +15,9 @@ import { WORKER_JOIN_ERROR_CODES as CODES } from '../../../../shared/orchestrati
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { writeHostSettings } from '../db/hosts/host-registry-store'
+import { poolMode } from '../../../../shared/orchestration/worker-join/pool-on-demand-settings'
+import { POOL_MANAGER_LABEL } from './pool-manager/pool-manager-role'
+import { isPoolManagerHost } from './pool-manager/pool-manager-hosts'
 import { getJoinablePool } from '../db/hosts/joinable-pool-store'
 import { ensureHostLeases } from '../hosts/host-liveness-hooks'
 import { checkJoinLink, releaseJoinLink, consumeJoinLink } from './join-link-store'
@@ -78,6 +81,8 @@ type PoolSettings = {
   rejoinSeat?: { maxMembers: number }
   /** On temporary disk, the same pod restarted empty: its old, disconnected member, whose seat it takes. */
   staleMember?: { environmentId: string; tunnelId: string }
+  /** The pool's manager: takes no work and no trust; its earlier, disconnected rows are forgotten. */
+  manager?: { replaces: string[] }
 }
 
 // Joins still pairing hold their seat, so concurrent joins through one pool link cannot overfill it.
@@ -113,6 +118,34 @@ function poolSettings(
   const declared = getJoinablePool(db, pool)
   if (!declared) {
     return CODES.poolUnknown
+  }
+  const onDemand = poolMode(declared) === 'on-demand'
+  if (hello.facts.role === 'pool-manager') {
+    if (!onDemand) {
+      return CODES.poolNotOnDemand
+    }
+    const managers = activePoolMembers(db, pool).filter((w) =>
+      isPoolManagerHost(db, w.environmentId)
+    )
+    if (managers.some((w) => isConnected(w.tunnelId) && w.installationId !== installationId)) {
+      return CODES.installationActive
+    }
+    return {
+      pool,
+      accepts: [],
+      labels: { [POOL_MANAGER_LABEL]: pool },
+      maxWorkers: null,
+      manager: { replaces: managers.map((w) => w.environmentId) }
+    }
+  }
+  if (onDemand) {
+    // Its manager caps the pods it makes; rows of deleted pods do not hold seats.
+    return {
+      pool,
+      accepts: declared.accepts,
+      labels: { ...declared.labels, pool },
+      maxWorkers: 1
+    }
   }
   const stale =
     declared.persistentStorage === false
@@ -242,6 +275,12 @@ async function pairJoin(
       // taken for gone may join again; its old server is found lost and its work resumes elsewhere.
       forgetReplacedWorker(db, settings.staleMember.environmentId)
     }
+    // A restarted manager starts on empty disk: its earlier rows and pairings go.
+    for (const old of settings.manager?.replaces ?? []) {
+      if (old !== previous?.environmentId && forgetReplacedWorker(db, old)) {
+        await removeEnvironment(userDataPath, old).catch(() => undefined)
+      }
+    }
     if (!replaces && rejoinOverfills(db, settings)) {
       // A borrowed installation id gets no seat discount.
       throw new JoinRefusal(CODES.poolFull)
@@ -263,7 +302,7 @@ async function pairJoin(
       {
         hostClass: settings.pool ? 'ephemeral' : 'server',
         accepts: settings.accepts,
-        trust: link.trust,
+        trust: settings.manager ? 'none' : link.trust,
         labels: settings.labels,
         maxWorkers: settings.maxWorkers
       },

@@ -27,6 +27,8 @@ import { readLocalLogins } from './host-logins'
 import { holdHost, serializedPlacement, withInFlight } from './host-placement-holds'
 import { withHostFits, type WorkLocality } from './host-fit-inputs'
 import { growForSelector, placementRefused } from './host-pool-placement'
+import { settlePoolDemand } from '../worker-join/pool-manager/on-demand-pool-controller'
+import type { StartSizeSource } from '../../../../shared/orchestration/worker-join/pool-on-demand-settings'
 import { projectLimitRefusal } from './project-worker-limit'
 
 /** When a spread plan's host was not taken: which it was and why not, so plan and reality compare. */
@@ -94,6 +96,8 @@ export type SelectorPlacement = {
   projectKeys?: readonly string[]
   /** The agent runs on one of this coordinator's accounts (--account given). */
   viaCoordinatorAccount?: boolean
+  /** Which needs the start set itself (sizes an on-demand pool's pod). */
+  sizeSource?: StartSizeSource
 }
 
 export type SelectorPlaced = {
@@ -158,7 +162,8 @@ export async function placeBySelector(
             !verdict.ok && verdict.roomOnly === true,
             request,
             placement.locality,
-            accepts
+            accepts,
+            { key, sizeSource: placement.sizeSource }
           )
       const environmentId = chosen?.environmentId ?? grown!.environmentId
       const pin: HostPlacementPin = {
@@ -169,6 +174,9 @@ export async function placeBySelector(
             : (await runtime.resolveOrchestrationWorkerServer(environmentId)).peerFingerprint
       }
       const placed = key ? claimHostPlacement(db, key, pin) : pin
+      if (key) {
+        settlePoolDemand(key)
+      }
       const notes = [planDrift(verdict, placement.prefer, environmentId), grown?.note].filter(
         (n): n is string => !!n
       )

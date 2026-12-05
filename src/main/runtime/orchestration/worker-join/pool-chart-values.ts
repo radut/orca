@@ -4,6 +4,7 @@ import type {
   CoordinatorJoinEndpoint,
   JoinablePool
 } from '../../../../shared/orchestration/worker-join/worker-join-contract'
+import { poolMode } from '../../../../shared/orchestration/worker-join/pool-on-demand-settings'
 
 /** The pool's chart values, its join Secret and the README; the link goes only into the Secret. */
 
@@ -36,20 +37,48 @@ export function poolChartSettings(
   pool: JoinablePool,
   coordinator: CoordinatorJoinEndpoint
 ): [string[], unknown][] {
-  const image = splitImage(pool.image)
   return [
     [['coordinator', 'address'], coordinator.addresses[0] ?? ''],
     [['coordinator', 'port'], coordinator.port],
     [['coordinator', 'publicKey'], coordinator.publicKeyB64],
     [['pool', 'name'], pool.name],
-    [['replicas'], pool.maxMembers],
+    [['join', 'key'], JOIN_SECRET_KEY],
+    ...poolChartOwnSettings(pool)
+  ]
+}
+
+/** The values only helm can change (Orca's live settings aside); an upgrade sets the changed ones. */
+export function poolChartOwnSettings(pool: JoinablePool): [string[], unknown][] {
+  const image = splitImage(pool.image)
+  const onDemand = poolMode(pool) === 'on-demand'
+  return [
+    [['mode'], poolMode(pool)],
+    ...(onDemand
+      ? []
+      : ([
+          [['replicas'], pool.maxMembers],
+          [['resources'], poolResources(pool.size)]
+        ] satisfies [string[], unknown][])),
     [['image', 'repository'], image.repository],
     [['image', 'digest'], image.digest],
-    [['join', 'key'], JOIN_SECRET_KEY],
-    [['resources'], poolResources(pool.size)],
     [['persistence', 'enabled'], pool.persistentStorage ?? true],
     [['persistence', 'storageClass'], pool.storageClass ?? ''],
-    [['persistence', 'size'], `${pool.storageGib}Gi`]
+    [['persistence', 'size'], `${pool.storageGib}Gi`],
+    ...(onDemand && pool.managerCpu !== undefined
+      ? ([[['manager', 'resources', 'requests', 'cpu'], String(pool.managerCpu)]] satisfies [
+          string[],
+          unknown
+        ][])
+      : []),
+    ...(onDemand && pool.managerMemoryMib !== undefined
+      ? ([
+          [['manager', 'resources', 'requests', 'memory'], `${pool.managerMemoryMib}Mi`],
+          [['manager', 'resources', 'limits', 'memory'], `${pool.managerMemoryMib}Mi`]
+        ] satisfies [string[], unknown][])
+      : []),
+    ...(pool.networkPolicy !== undefined
+      ? ([[['networkPolicy', 'enabled'], pool.networkPolicy]] satisfies [string[], unknown][])
+      : [])
   ]
 }
 

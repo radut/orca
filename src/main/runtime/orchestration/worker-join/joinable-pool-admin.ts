@@ -34,17 +34,23 @@ import {
 } from '../db/hosts/worker-image-store'
 import { renderPoolInstallCommand } from './pool-install-command'
 import { renderPoolChartValues } from './pool-chart-values'
+import { poolChartDrift } from './pool-upgrade-command'
+import { forgetPoolController, poolManagerStatus } from './pool-manager/on-demand-pool-controller'
+import {
+  onDemandSettings,
+  poolMode
+} from '../../../../shared/orchestration/worker-join/pool-on-demand-settings'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { WORKER_IMAGE_DIGEST } from '../../../../shared/orchestration/worker-join/worker-join-params'
 import { ownAppVersion } from '../hosts/host-registry'
 
-type OwnerContext = Pick<RpcContext, 'orchestrationCaller' | 'clientKind'>
+export type OwnerContext = Pick<RpcContext, 'orchestrationCaller' | 'clientKind'>
 
-const NO_EFFECTS = { effectsApplied: false }
+export const NO_EFFECTS = { effectsApplied: false }
 
 /** Pools admit machines and their chart carries a join link: the owner's act, never an agent's. */
-function refuseNonOwner(ctx: OwnerContext): void {
+export function refuseNonOwner(ctx: OwnerContext): void {
   if (ctx.orchestrationCaller) {
     throw new OrchestrationError(
       'forbidden',
@@ -54,7 +60,7 @@ function refuseNonOwner(ctx: OwnerContext): void {
   }
 }
 
-function poolOrThrow(runtime: OrcaRuntimeService, name: string): JoinablePool {
+export function poolOrThrow(runtime: OrcaRuntimeService, name: string): JoinablePool {
   const pool = getJoinablePool(runtime.getOrchestrationDb(), name)
   if (!pool) {
     throw new OrchestrationError(
@@ -83,8 +89,36 @@ export async function createJoinablePoolAsOwner(
   }
   // Refuses before storing anything when the coordinator has only a public address.
   const coordinator = await resolveCoordinatorJoinEndpoint(runtime)
-  const pool = createJoinablePool(db, input)
-  return { pool, coordinator, members: countActiveMembers(db, pool.name) }
+  const pool = createJoinablePool(db, normalizedInput(input))
+  return poolDetails(runtime, pool, coordinator)
+}
+
+/** on-demand pools keep their settings whole; their seats follow max pods (the manager aside). */
+export function normalizedInput(input: JoinablePoolInput): JoinablePoolInput {
+  if (poolMode(input) !== 'on-demand') {
+    return input
+  }
+  const onDemand = onDemandSettings(input)
+  return { ...input, mode: 'on-demand', onDemand, maxMembers: Math.min(64, onDemand.maxPods) }
+}
+
+export function poolDetails(
+  runtime: OrcaRuntimeService,
+  pool: JoinablePool,
+  coordinator: JoinablePoolDetails['coordinator']
+): JoinablePoolDetails {
+  const db = runtime.getOrchestrationDb()
+  if (poolMode(pool) !== 'on-demand') {
+    return { pool, coordinator, members: countActiveMembers(db, pool.name) }
+  }
+  const manager = poolManagerStatus(pool.name)
+  return {
+    pool,
+    coordinator,
+    members: manager?.pods.length ?? 0,
+    manager,
+    needsHelmUpgrade: poolChartDrift(pool, manager?.chart ?? null)
+  }
 }
 
 export async function listJoinablePoolDetails(
@@ -99,11 +133,7 @@ export async function listJoinablePoolDetails(
   }
   const coordinator = await resolveCoordinatorJoinEndpoint(runtime)
   return {
-    pools: pools.map((pool) => ({
-      pool,
-      coordinator,
-      members: countActiveMembers(db, pool.name)
-    })),
+    pools: pools.map((pool) => poolDetails(runtime, pool, coordinator)),
     ...image
   }
 }
@@ -136,7 +166,7 @@ export async function workerImageStatus(runtime: OrcaRuntimeService): Promise<Wo
   }
 }
 
-function workerChartOf(
+export function workerChartOf(
   runtime: OrcaRuntimeService,
   coordinatorVersion: string | undefined
 ): WorkerChart | null {
@@ -244,6 +274,7 @@ export async function deleteJoinablePoolAsOwner(
   const db = runtime.getOrchestrationDb()
   const revokedLinks = revokePoolLinks(db, name)
   const retiredMembers = await retirePoolMembers(runtime, name)
+  forgetPoolController(name)
   return { deleted: deleteJoinablePool(db, name), revokedLinks, retiredMembers }
 }
 

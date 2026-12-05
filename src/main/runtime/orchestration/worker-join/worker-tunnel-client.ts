@@ -13,6 +13,7 @@ import {
   type ReplyPayloadValue
 } from './worker-tunnel-handshake'
 import { workerMachineKey } from './worker-machine-key'
+import { isPoolManager } from './pool-manager/pool-manager-role'
 import type { WorkerJoinHost } from './worker-join-host'
 import {
   clearWorkerJoinedState,
@@ -169,7 +170,12 @@ export class WorkerTunnelClient {
       tokenId: this.target.link.tokenId,
       secret: this.target.link.secret,
       pairingCode,
-      facts: { name, installationId, machineKey: workerMachineKey(publicKeyB64, installationId) }
+      facts: {
+        name,
+        installationId,
+        machineKey: workerMachineKey(publicKeyB64, installationId),
+        ...(isPoolManager() ? { role: 'pool-manager' as const } : {})
+      }
     })
     ws.send(hello.message)
     return hello.secretKey
