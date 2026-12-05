@@ -9471,9 +9471,6 @@
       "lendTitle": "Lend this coordinator’s logins to {{name}}?",
       "lendConfirm": "Logins from coordinator gives {{name}} full access, this coordinator’s logins included. Choose it only for a machine you control.",
       "lendLogins": "Lend logins"
-    },
-    "move": {
-      "ramFree": "{{ram}} free"
     }
   },
   "hostFolders": {

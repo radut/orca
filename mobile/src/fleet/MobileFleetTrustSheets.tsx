@@ -7,6 +7,7 @@ import {
   fleetTrustChoice
 } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import type { MobileFleetActions } from './use-mobile-fleet-actions'
+import { afterTrustPickerClose, trustPicked } from './trust-picker-steps'
 
 /** The owner's trust in a host; giving owner trust is confirmed first. */
 export function MobileFleetTrustSheets({ actions }: { actions: MobileFleetActions }) {
@@ -30,15 +31,16 @@ export function MobileFleetTrustSheets({ actions }: { actions: MobileFleetAction
         })}
         selected={host?.trust ?? 'none'}
         subtitle={host?.trust === 'none' ? fleetTrustChoice(t, 'none').help : undefined}
-        onClose={close}
+        onClose={() => setSheet(afterTrustPickerClose)}
         onSelect={(tier) => {
-          if (sheet?.kind !== 'trust' || tier === sheet.host.trust) {
-            close()
-          } else if (tier === 'owner') {
+          if (sheet?.kind !== 'trust') {
+            return
+          }
+          const pick = trustPicked(sheet.host.trust, tier)
+          if (pick.confirm) {
             setSheet({ kind: 'trustOwner', host: sheet.host })
-          } else {
-            void actions.setTrust(sheet.host, tier)
-            close()
+          } else if (pick.send) {
+            void actions.setTrust(sheet.host, pick.send)
           }
         }}
       />

@@ -3615,6 +3615,9 @@
       "ttlMinutes": "{{n}} minutes",
       "usedOf": "{{n}} of {{max}} used"
     },
+    "move": {
+      "ramFree": "{{ram}} free"
+    },
     "queuedMove": {
       "badge": "Moving to {{host}} after this turn",
       "moving": "Moving to {{host}}…",
@@ -3653,10 +3656,10 @@
     "trustDialog": {
       "coordinatorLogins": "Logins from coordinator",
       "coordinatorLoginsHelp": "This coordinator lends its Claude and Codex logins to every agent it starts there. Full access.",
-      "systemLogin": "Worker system login",
-      "systemLoginHelp": "Agents use the Claude or Codex login signed in on that host itself; this coordinator hands it no logins.",
       "notApproved": "Not approved yet",
-      "notApprovedHelp": "Not approved yet: choose how agents sign in. It takes no work until then."
+      "notApprovedHelp": "Not approved yet: choose how agents sign in. It takes no work until then.",
+      "systemLogin": "Worker system login",
+      "systemLoginHelp": "Agents use the Claude or Codex login signed in on that host itself; this coordinator hands it no logins."
     },
     "usage": {
       "cpu": "CPU {{value}}%",
