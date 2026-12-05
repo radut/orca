@@ -21,7 +21,11 @@ export const BotGroupSessionReader = memo(function BotGroupSessionReader({
 }: {
   /** The group's host, which runs its members' sessions. */
   target: RuntimeClientTarget
-  turn: Pick<BotGroupTurn, 'sessionId' | 'agent'> & { operationIds: readonly string[] }
+  turn: Pick<BotGroupTurn, 'sessionId' | 'agent'> & {
+    operationIds: readonly string[]
+    /** Unfinished turns, the only ones paged for; all of operationIds when absent. */
+    pendingOperationIds?: readonly string[]
+  }
   visible: boolean
   report: (sessionId: string, session: BotGroupSession | null) => void
 }): null {
@@ -49,7 +53,7 @@ export const BotGroupSessionReader = memo(function BotGroupSessionReader({
   useBotGroupSessionHistoryPaging({
     target,
     sessionId: turn.sessionId,
-    operationIds: turn.operationIds,
+    operationIds: turn.pendingOperationIds ?? turn.operationIds,
     visible,
     epoch: controller.epoch,
     readCurrent: controller.readCurrent,
