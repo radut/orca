@@ -12,6 +12,7 @@ import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styl
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { MobileNativeChatRowOverlaysContext } from './mobile-native-chat-row-overlays'
+import { MobileNativeChatReadAloudButton } from './MobileNativeChatReadAloudButton'
 
 /** Fork and copy, then ⋯ for the rest (time, select, fork again), under an agent's reply. */
 export function MobileNativeChatResponseActions({
@@ -35,6 +36,9 @@ export function MobileNativeChatResponseActions({
           padded
           accessibilityLabel={t('chat.message.copyMessage', 'Copy message')}
         />
+      ) : null}
+      {message.role === 'assistant' && copyText.length > 0 ? (
+        <MobileNativeChatReadAloudButton messageId={message.id} markdown={copyText} />
       ) : null}
       <Pressable
         style={({ pressed }) => [paddedIconButton, pressed && pressedStyle]}
