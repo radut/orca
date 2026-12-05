@@ -1,3 +1,5 @@
+import { AgentLoginCardControls } from '../login-slots/AgentLoginCardControls'
+import { AgentLoginSystemDefaultName } from '../login-slots/AgentLoginSystemDefaultName'
 import { Loader2, Plus, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -197,42 +199,51 @@ export function renderClaudeAccountsSection(
           ) : null}
 
           <div className="space-y-2">
-            <AccountCard
-              title={
-                systemDefaultEmail
-                  ? t('accounts.claude.systemDefaultNamed', 'System default: {{value0}}', {
-                      value0: systemDefaultEmail
+            {/* Converted: System default is the selected account's link, shown on its row. */}
+            {claudeAccounts.systemDefaultLinked ? null : (
+              <AccountCard
+                title={
+                  <AgentLoginSystemDefaultName
+                    agent="claude"
+                    target={accountOwner}
+                    fallback={
+                      systemDefaultEmail
+                        ? t('accounts.claude.systemDefaultNamed', 'System default: {{value0}}', {
+                            value0: systemDefaultEmail
+                          })
+                        : t('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')
+                    }
+                  />
+                }
+                active={systemClaudeActive}
+                detail={
+                  <span className="truncate">
+                    {skipsWslLanes || shownLaneBlocked
+                      ? t(
+                          'accounts.selection.claudeWslLanesNotReset',
+                          "WSL Claude accounts can't be reset from here yet."
+                        )
+                      : t(
+                          'auto.components.settings.AccountsPane.e05d0ff737',
+                          'Use your current {{value0}} Claude login.',
+                          { value0: accountRuntimeSentenceLabel }
+                        )}
+                  </span>
+                }
+                onSelect={() =>
+                  void runClaudeAccountAction('select:system', () =>
+                    selectClaudeProviderAccount(accountOwner, {
+                      accountId: null,
+                      runtime: accountRuntime.runtime,
+                      wslDistro: accountRuntime.wslDistro
                     })
-                  : t('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')
-              }
-              active={systemClaudeActive}
-              detail={
-                <span className="truncate">
-                  {skipsWslLanes || shownLaneBlocked
-                    ? t(
-                        'accounts.selection.claudeWslLanesNotReset',
-                        "WSL Claude accounts can't be reset from here yet."
-                      )
-                    : t(
-                        'auto.components.settings.AccountsPane.e05d0ff737',
-                        'Use your current {{value0}} Claude login.',
-                        { value0: accountRuntimeSentenceLabel }
-                      )}
-                </span>
-              }
-              onSelect={() =>
-                void runClaudeAccountAction('select:system', () =>
-                  selectClaudeProviderAccount(accountOwner, {
-                    accountId: null,
-                    runtime: accountRuntime.runtime,
-                    wslDistro: accountRuntime.wslDistro
-                  })
-                )
-              }
-              selectDisabled={
-                claudeAction !== 'idle' || accountRuntimeUnavailable || shownLaneBlocked
-              }
-            />
+                  )
+                }
+                selectDisabled={
+                  claudeAction !== 'idle' || accountRuntimeUnavailable || shownLaneBlocked
+                }
+              />
+            )}
             {systemDefaultIsSaved ? (
               <div className="flex items-start justify-between gap-2">
                 <p className="text-xs text-muted-foreground">
@@ -298,6 +309,11 @@ export function renderClaudeAccountsSection(
               }
             />
           </div>
+          <AgentLoginCardControls
+            agent="claude"
+            target={accountOwner}
+            savedAccountIds={visibleClaudeAccounts.map((account) => account.id)}
+          />
         </SearchableSetting>
         {isRemoteAccountScope ? null : (
           <ClaudeOAuthUsageSetting

@@ -1,3 +1,4 @@
+import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { AutomaticAccountSwitchProvider } from '../../../../shared/settings/host-owned-settings'
 import type {
@@ -12,6 +13,12 @@ export type UsageLimitAccountSwitching = {
   switchAccountAfterLimit?: (
     input: HostAutomaticAccountSwitchRequest
   ) => Promise<AutomaticAccountSwitchResult | undefined>
+  /** Records a converted login's limit on the account it ran as, so its switch can move on. */
+  noteUsageLimit?: (
+    record: AgentSessionRecord | undefined,
+    accountId: string | undefined,
+    limited: { resetsAt?: number; turnEndedAt?: number }
+  ) => Promise<void>
 }
 
 export type UsageLimitAccountUsage = {
