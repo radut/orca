@@ -13,6 +13,7 @@ import { formatMib } from '../../../../shared/orchestration/hosts/host-resources
 import type { FleetHost } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import {
   fleetAge,
+  fleetHostLastSeenAt,
   fleetHostStateLabel,
   fleetHostStateReason
 } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
@@ -88,7 +89,7 @@ export function FleetHostCard({
               {reason ? ` · ${reason}` : ''}
               {' · '}
               {t('fleet.host.lastSeen', 'last seen {{age}}', {
-                age: fleetAge(t, host.lease?.lastSeenAt ?? host.facts?.observedAt, nowMs)
+                age: fleetAge(t, fleetHostLastSeenAt(host), nowMs)
               })}
             </span>
             <FleetComputerUseBadge host={host} />

@@ -32816,7 +32816,8 @@
       "restricted": "Restricted",
       "restrictedHelp": "Runs workers, but gets no lent logins and no moves that need more trust.",
       "none": "None",
-      "noneHelp": "No work goes there until trust is raised."
+      "noneHelp": "No work goes there until trust is raised.",
+      "kept": "The coordinator kept {{name}} at {{tier}} trust; the change did not take."
     },
     "transfer": {
       "commits": "{{n}} commits at {{ref}}",

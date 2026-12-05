@@ -9201,7 +9201,8 @@
       "move": "Move…",
       "open": "Open",
       "usage": "Usage by workspace",
-      "trust": "Trust…"
+      "trust": "Trust…",
+      "failed": "The coordinator refused: {{reason}}"
     },
     "projects": {
       "title": "Project limits"
@@ -9468,7 +9469,8 @@
       "restrictedHelp": "Runs workers, but gets no lent logins and no moves that need more trust.",
       "none": "None",
       "noneHelp": "No work goes there until trust is raised.",
-      "ownerTitle": "Give {{name}} owner trust?"
+      "ownerTitle": "Give {{name}} owner trust?",
+      "kept": "The coordinator kept {{name}} at {{tier}} trust; the change did not take."
     }
   },
   "hostFolders": {

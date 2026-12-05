@@ -21,6 +21,7 @@ export function FleetTrustDialog({
   const t = useTranslate()
   const [tier, setTier] = useState<HostTrustTier>(host.trust)
   const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
   const givesOwner = tier === 'owner' && host.trust !== 'owner'
   return (
     <FleetDialogFrame
@@ -44,9 +45,28 @@ export function FleetTrustDialog({
       onClose={actions.closeDialog}
       onConfirm={() => {
         setBusy(true)
-        void actions
-          .run('orchestration.hostSet', { host: host.environmentId, trust: tier })
-          .then(() => actions.closeDialog())
+        setFailure(null)
+        void actions.setTrust(host, tier).then((outcome) => {
+          if (outcome.kind === 'set') {
+            actions.closeDialog()
+            return
+          }
+          setBusy(false)
+          setFailure(
+            outcome.kind === 'refused'
+              ? t('fleet.action.failed', 'The coordinator refused: {{reason}}', {
+                  reason: outcome.reason
+                })
+              : t(
+                  'fleet.trustDialog.kept',
+                  'The coordinator kept {{name}} at {{tier}} trust; the change did not take.',
+                  {
+                    name: host.name,
+                    tier: fleetTrustChoice(t, outcome.trust ?? host.trust).label
+                  }
+                )
+          )
+        })
       }}
     >
       <RadioGroup
@@ -72,6 +92,11 @@ export function FleetTrustDialog({
           )
         })}
       </RadioGroup>
+      {failure ? (
+        <p role="alert" className="text-sm text-destructive">
+          {failure}
+        </p>
+      ) : null}
     </FleetDialogFrame>
   )
 }
