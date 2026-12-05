@@ -80,7 +80,8 @@
       "troubleshooting": "Troubleshooting",
       "about": "About",
       "chat": "Chat",
-      "updateAvailable": "Update available"
+      "updateAvailable": "Update available",
+      "appIcon": "App icon"
     },
     "nativeChatSettingsScreen": {
       "defaultViewFooter": "Switch one session from its long-press menu.",
@@ -189,6 +190,16 @@
       "dictationOffFooter": "Talk instead of typing in chats and terminals.",
       "swipeToDelete": "Swipe a downloaded model left to delete it.",
       "hostUpdateFeature": "Voice settings need a newer version."
+    },
+    "appIconScreen": {
+      "title": "App icon",
+      "back": "Back",
+      "description": "Choose the icon Orca shows on your home screen.",
+      "unsupported": "This device cannot change the app icon.",
+      "changeFailed": "Could not change the app icon. Try again.",
+      "classic": "Classic Orca",
+      "watercolor": "Watercolor Orca",
+      "blue": "Blue Orca"
     },
     "voiceTranscribeOn": {
       "heading": "Transcribe on",
