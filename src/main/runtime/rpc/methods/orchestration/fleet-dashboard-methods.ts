@@ -7,6 +7,7 @@ import {
   FleetRefreshParams,
   FleetSnapshotParams,
   FleetSubscribeParams,
+  FleetWorkerMoveCancelParams,
   FleetWorkerMoveParams
 } from '../../../../../shared/rpc-contract/orchestration/orchestration-fleet-dashboard-params'
 import {
@@ -130,6 +131,18 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
       const { moveFleetWorker } =
         await import('../../../orchestration/fleet-dashboard/fleet-host-actions')
       return moveFleetWorker(ctx, params)
+    }
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.fleetWorkerMoveCancel',
+    access: { kind: 'localOnly', targets: { dispatch: 'dispatch' } },
+    permission: 'workspace',
+    params: FleetWorkerMoveCancelParams,
+    handler: async (params, ctx) => {
+      await requireFleetOn(ctx.runtime)
+      const { cancelFleetWorkerMove } =
+        await import('../../../orchestration/fleet-dashboard/fleet-host-actions')
+      return cancelFleetWorkerMove(ctx, params)
     }
   }),
   defineOrchestrationMethod({
