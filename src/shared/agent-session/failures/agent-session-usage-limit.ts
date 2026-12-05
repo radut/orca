@@ -1,3 +1,4 @@
+import { CLOCK_TIME, regionalDateTimeFormat } from '../../i18n/regional-date-time-format'
 // Carry provider usage-limit facts; each reader formats resets in its own clock.
 
 /** `session`: the rolling few-hour limit. `weekly`: the account's weekly limit. `weeklyModel`: a
@@ -47,6 +48,23 @@ export function readAgentSessionUsageLimit(value: unknown): AgentSessionUsageLim
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
 
+const CLOCK_24: Intl.DateTimeFormatOptions = {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23'
+}
+const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: 'short' }
+const MONTH_DAY: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }
+const WEEKDAY_MONTH_DAY: Intl.DateTimeFormatOptions = { ...WEEKDAY, ...MONTH_DAY }
+// Module constants, since the regional formatter caches by options object.
+const RESET_DAY_FORMATS = {
+  short: { clock: { ...MONTH_DAY, ...CLOCK_TIME }, clock24: { ...MONTH_DAY, ...CLOCK_24 } },
+  long: {
+    clock: { ...WEEKDAY_MONTH_DAY, ...CLOCK_TIME },
+    clock24: { ...WEEKDAY_MONTH_DAY, ...CLOCK_24 }
+  }
+} satisfies Record<'short' | 'long', Record<'clock' | 'clock24', Intl.DateTimeFormatOptions>>
+
 /** True when `resetsAt` falls on the same local calendar day as `now`. */
 export function isUsageLimitResetToday(resetsAt: number, now: number = Date.now()): boolean {
   return new Date(resetsAt).toDateString() === new Date(now).toDateString()
@@ -62,21 +80,16 @@ export function formatUsageLimitResetClock(
 ): string {
   const at = new Date(resetsAt)
   const today = isUsageLimitResetToday(resetsAt, now)
-  const timeFormat: Intl.DateTimeFormatOptions = options?.hour24
-    ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
-    : { hour: 'numeric', minute: '2-digit' }
+  const hour24 = options?.hour24 === true
+  const timeFormat = hour24 ? CLOCK_24 : CLOCK_TIME
   if (today) {
-    return new Intl.DateTimeFormat(locale, timeFormat).format(at)
+    return regionalDateTimeFormat(timeFormat, locale).format(at)
   }
   if (options?.short && resetsAt >= now && resetsAt - now < SEVEN_DAYS_MS) {
-    const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(at)
-    const time = new Intl.DateTimeFormat(locale, timeFormat).format(at)
+    const weekday = regionalDateTimeFormat(WEEKDAY, locale).format(at)
+    const time = regionalDateTimeFormat(timeFormat, locale).format(at)
     return `${weekday} ${time}`
   }
-  return new Intl.DateTimeFormat(
-    locale,
-    options?.short
-      ? { month: 'short', day: 'numeric', ...timeFormat }
-      : { weekday: 'short', month: 'short', day: 'numeric', ...timeFormat }
-  ).format(at)
+  const day = RESET_DAY_FORMATS[options?.short ? 'short' : 'long']
+  return regionalDateTimeFormat(hour24 ? day.clock24 : day.clock, locale).format(at)
 }
