@@ -15,6 +15,7 @@ import { closeOrphanedTerminalApprovals } from '../workers/approvals/terminal-ap
 import { isHostShuttingDown } from '../../../startup/quit/host-shutdown-state'
 import { createRuntimeRestoredMailRedrive } from '../mailbox/notifications/restored-mail-redrive'
 import { OrcaRuntimeWithAutomationApiOperations } from '../../workspaces/persisted-surfaces/automation-api-operations'
+import { revokeRunChatClosePublications } from '../../agent-session/agent-session-publication-fence'
 
 export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWithAutomationApiOperations {
   private orchestrationDbMaintenance: OrchestrationDbMaintenance | undefined
@@ -174,6 +175,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
 
   setOrchestrationDb(db: OrchestrationDb): void {
     this.releaseUsageLimitStalls()
+    revokeRunChatClosePublications()
     void this.orchestrationDbMaintenance?.stop()
     this.orchestrationDbMaintenance = undefined
     this.orchestrationFederation.resetForDatabaseChange()

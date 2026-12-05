@@ -1,11 +1,16 @@
 import * as z from 'zod'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
+import { DEFAULT_RUN_SESSION_CLOSE } from '../automations/history/automation-run-session'
 import {
   DEFAULT_TERMINAL_THEME_DARK,
   DEFAULT_TERMINAL_THEME_LIGHT,
   TERMINAL_THEME_NAME_MAX_LENGTH
 } from '../terminal-themes/terminal-theme-defaults'
+import {
+  BotRunChatCloseAfterSchema,
+  DEFAULT_BOT_RUN_CHAT_CLOSE_AFTER
+} from '../bots/bot-run-chat-close'
 
 /** Settings a host reads for its own work, so Settings edits them on the host its picker names. */
 const HostOwnedSettingsSchema = z.object({
@@ -20,6 +25,10 @@ const HostOwnedSettingsSchema = z.object({
   deleteAgentTranscriptsWithWorkspace: z.boolean(),
   nativeChatAutoContinueAfterUsageLimit: z.boolean(),
   nativeChatIdleStopMinutes: z.number().min(0),
+  // The host that runs an automation closes its run sessions on these; 0 means never.
+  automationRunIdleCloseMinutes: z.number().int().min(0).max(43_200),
+  automationRunWaitingCloseMinutes: z.number().int().min(0).max(43_200),
+  botRunChatsCloseAfter: BotRunChatCloseAfterSchema,
   nativeChatInheritShellEnvironment: z.boolean(),
   // Names are filtered when a chat starts (normalizeNativeChatShellEnvironmentVariables).
   nativeChatShellEnvironmentVariables: z.array(z.string()),
@@ -50,6 +59,9 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   deleteAgentTranscriptsWithWorkspace: false,
   nativeChatAutoContinueAfterUsageLimit: false,
   nativeChatIdleStopMinutes: DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES,
+  automationRunIdleCloseMinutes: DEFAULT_RUN_SESSION_CLOSE.idleMinutes,
+  automationRunWaitingCloseMinutes: DEFAULT_RUN_SESSION_CLOSE.waitingMinutes,
+  botRunChatsCloseAfter: DEFAULT_BOT_RUN_CHAT_CLOSE_AFTER,
   nativeChatInheritShellEnvironment: true,
   nativeChatShellEnvironmentVariables: [],
   agentDefaultSurface: 'terminal',

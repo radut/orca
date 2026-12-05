@@ -12,6 +12,7 @@ import { botItemsStoreFile } from './bot-items-input'
 import { access } from 'node:fs/promises'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import type { BotWorkRuntime } from './bot-work-runtime'
+import type { BotRunChatCloser } from './bot-run-chat-close'
 import type { BotsDbWorkerClient } from './db-worker/bots-db-worker-client'
 
 /** The runtime's items host, reading its store, records and bots per call. */
@@ -23,6 +24,8 @@ export function runtimeBotItems(runtime: {
   store: () => RuntimeStore | null
   notify: (scope: BotChangeScope) => void
   sendMail: BotItemsHostDeps['sendMail']
+  /** Told when a chat's items or owed mail settle, so it can close. */
+  runChats: () => Pick<BotRunChatCloser, 'itemsChanged' | 'wake'> | null
 }): BotItemsHost & { numbers: BotItemNumbers } {
   const rootOf = (sessionId: string) => {
     const records = readAgentSessionRecordStore()
@@ -56,8 +59,14 @@ export function runtimeBotItems(runtime: {
       (runtime.store()?.listAutomationRuns?.() ?? []).flatMap((run) =>
         run.chatSessionId ? [run.chatSessionId] : []
       ),
-    notify: runtime.notify,
-    sendMail: runtime.sendMail
+    notify: (scope) => {
+      runtime.notify(scope)
+      if (scope.kinds?.includes('items')) {
+        runtime.runChats()?.itemsChanged(scope.botIds ?? [])
+      }
+    },
+    sendMail: runtime.sendMail,
+    mailSettled: (sessionIds) => runtime.runChats()?.wake(sessionIds)
   })
   // Which item numbers an agent's link may name; a profile without an items file has none.
   const numbers = new BotItemNumbers(async () => {

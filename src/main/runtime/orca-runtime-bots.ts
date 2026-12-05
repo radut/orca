@@ -9,8 +9,7 @@ import type { AgentStatusOrchestrationContext } from '../../shared/agent-status/
 import type { BotAccessRequestWatch } from '../bots/bot-access-request-watch'
 import type { ConnectorGitHubInstallations } from '../connector-cloud/connector-github-installations'
 import { BotChangeNotices } from '../bots/bot-change-notices'
-import { deleteAutomationsOfBot } from '../bots/bot-automations-removal'
-import { syncBotAutomationAgents } from '../bots/bot-automation-agent-sync'
+import { botAutomationHooks } from '../bots/bot-automation-hooks'
 import { BotController } from '../bots/bot-controller'
 import {
   BotLookAroundStore,
@@ -51,17 +50,24 @@ import {
 } from '../../shared/execution-host/execution-host'
 import type { BotWorkspacePlace } from '../../shared/bots/bot-spawned-agent-mute'
 import { runtimeBotItems } from '../bots/runtime-bot-items'
+import type { BotRunChatCloser } from '../bots/bot-run-chat-close'
 import { botItemOfReport } from '../bots/bot-item-report-fact'
 import { botItemOwnerOfMail } from '../bots/bot-item-owner-admission'
 import { listeningClients } from './orchestration/federation/client-asks/client-ask-listeners'
 import { UnsettledBotSessions } from '../bots/bot-unsettled-sessions'
+import { RunChatWriterGeneration } from '../bots/bot-run-chat-writer-generation'
 
 export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithLinearCommands {
   /** Set at construction (orcad: as its account installs); a profile switch publishes another
    *  active profile while this store lives on. */
   protected servedOrcaProfileId: string | null = null
+  /** Bumped by a profile switch, which revokes every run chat close in flight. */
+  readonly runChatWriter = new RunChatWriterGeneration()
 
   serveOrcaProfile(profileId: string): void {
+    if (this.servedOrcaProfileId !== profileId) {
+      this.runChatWriter.profileChanged()
+    }
     this.servedOrcaProfileId = profileId
   }
   /** The host's access-request store, once the desktop connector starts it; null on a host without one. */
@@ -96,16 +102,11 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithLinearCommands 
         discardUnsavedDrafts: true,
         allowBotHome: true
       }),
-    deleteBotAutomations: (botId) =>
-      deleteAutomationsOfBot(this.store?.listAutomations?.() ?? [], botId, (id) =>
-        this.deleteAutomation(id)
-      ),
-    botAgentChanged: (bot) =>
-      void syncBotAutomationAgents(this.store?.listAutomations?.() ?? [], bot, (id, agentId) =>
-        this.updateAutomation(id, { agentId })
-      ).catch((error: unknown) => {
-        console.warn("[bots] could not move the bot's automations to its new agent", error)
-      }),
+    ...botAutomationHooks({
+      automations: () => this.store?.listAutomations?.() ?? [],
+      deleteAutomation: (id) => this.deleteAutomation(id),
+      updateAutomation: (id, updates) => this.updateAutomation(id, updates)
+    }),
     leaveBotGroups: (botId) => this.leaveBotGroups(botId),
     botsRoot: () => botsRootFolder(),
     slackIconsRoot: () => join(getProfileUserDataPath(), 'bot-slack-icons'),
@@ -120,6 +121,7 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithLinearCommands 
         .catch(() => undefined)
       this.lookAround.forget(botId)
       this.unsettledBotSessions.forget(botId)
+      this.botRunChatCloser?.forget(botId)
       void this.botWork.forgetBot(botId)
       this.bots.memory.removed(botId)
       void this.bots.slackIcons.forget(botId).catch(() => undefined)
@@ -168,6 +170,9 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithLinearCommands 
     this.botItems.startRecovery()
     this.botJournal.catchUp()
   }
+
+  /** Closes finished run chats once idle, once the scheduler binds bot automations. */
+  botRunChatCloser: BotRunChatCloser | null = null
 
   /** Each bot's looks and Up next, on this host. */
   readonly lookAround = new BotLookAroundStore(
@@ -219,7 +224,8 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithLinearCommands 
     store: () => this.store,
     // Closed items also go to each bot's memory/journal/.
     notify: (scope) => this.botJournal(scope),
-    sendMail: (mail) => this.botSessions.sendItemMail(mail)
+    sendMail: (mail) => this.botSessions.sendItemMail(mail),
+    runChats: () => this.botRunChatCloser
   })
 
   protected override structuredMailReportItem = botItemOfReport(this.botItems)
