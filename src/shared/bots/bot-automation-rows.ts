@@ -1,4 +1,5 @@
 // The bot's automations as its Automations tab lists them, paused ones included.
+import type { AutomationRunSessionState } from '../automations/history/automation-run-session'
 import { indexLatestAutomationRuns } from '../automation-last-run'
 import type {
   AutomationConnectorEventTrigger,
@@ -131,7 +132,12 @@ export type BotAutomationRow<A extends BotAutomationRowFacts = BotAutomationFact
   lastRun?: BotAutomationLastRun
 }
 
-export type BotAutomationLastRun = { status: AutomationRunStatus; at: number }
+export type BotAutomationLastRun = {
+  status: AutomationRunStatus
+  at: number
+  /** Its session's timer, from hosts that close run sessions. */
+  session?: AutomationRunSessionState
+}
 
 /** The run facts the rows read. */
 export type BotAutomationRunFacts = Pick<
@@ -144,6 +150,7 @@ export type BotAutomationRunFacts = Pick<
   | 'startedAt'
   | 'occurrenceCount'
   | 'lastOccurrenceAt'
+  | 'session'
 >
 
 /** Failing first, then by next run; paused ones last, by name. */
@@ -165,7 +172,13 @@ export function buildBotAutomationRows<A extends BotAutomationRowFacts>(
         ...(needsSignIn ? { needsSignIn: true } : {}),
         ...(latest && (failing || needsSignIn) ? { latestRunId: latest.id } : {}),
         ...(newest
-          ? { lastRun: { status: newest.status, at: getAutomationRunLastRunAt(newest) } }
+          ? {
+              lastRun: {
+                status: newest.status,
+                at: getAutomationRunLastRunAt(newest),
+                ...(newest.session ? { session: newest.session } : {})
+              }
+            }
           : {})
       }
     })
