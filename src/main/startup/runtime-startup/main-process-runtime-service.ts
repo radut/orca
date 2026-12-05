@@ -4,6 +4,7 @@ import {
   installDesktopWorkspaceVmWaker,
   configureDesktopCloudServices
 } from '../../runtime/construction/desktop-workspace-services'
+import { wireFleetPieces } from './fleet-integration-wiring'
 import { setBeforeRuntimeEnvironmentRemoval } from '../../ipc/runtime-environments/catalog/runtime-environment-removal-hooks'
 import { wireRecipeWorkspaceRemoval } from '../../ephemeral-vm/recipe-workspace-removal-wiring'
 import { wireGitHubIssueLinkTitleFill } from '../../github/workspace-links/github-issue-link-title-wiring'
@@ -31,6 +32,8 @@ import { getDaemonProvider } from '../../daemon/providers/lifecycle/daemon-provi
 import type { TerminalSideEffectBatch } from '../../../shared/terminal/output/terminal-side-effect-facts'
 import { resolveTuiAgentLaunchEnv } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { createOrchestrationEnvironmentTransport } from '../../ipc/runtime-environments/requests/orchestration-environment-transport'
+import { lazyHostPoolRecipes } from '../../ipc/runtime-environments/pools/lazy-host-pool-recipes'
+import { installHostPoolRecipes } from '../../runtime/orchestration/hosts/pools/host-pool-recipe-port'
 import { trackRuntimeEnvironmentVerifiedTransitions } from '../../ipc/runtime-environments/status/runtime-environment-verified-transitions'
 import { onRuntimeEnvironmentStatusPublished } from '../../ipc/runtime-environments/status/runtime-environment-status-owner'
 import { installWslOrcadAccountShim } from '../wsl-startup/wsl-orcad-account-env-wiring'
@@ -71,6 +74,14 @@ export function initializeMainProcessRuntime(
   installLegacyJournalRetirementReporting()
   // Process-scope subscription covers desktop, headless serve and fleet status.
   const observedPaneIdentities = new AgentStatusObservedPaneIdentities()
+  // Worker pools run their environment recipes and pair servers through this host's catalog.
+  installHostPoolRecipes(
+    lazyHostPoolRecipes(async (environmentId) => {
+      const { invalidateRuntimeEnvironmentTransport } =
+        await import('../../ipc/runtime-environments/runtime-environments')
+      await invalidateRuntimeEnvironmentTransport(environmentId)
+    })
+  )
   const runtime = new OrcaRuntimeService(store, stats, {
     getSetupTerminalTitle: () => translateMain('worktree.setupTerminalTitle', 'Setup'),
     ...agentHookRuntimeDeps(agentHookServer, observedPaneIdentities, () => store.getSettings()),
@@ -178,10 +189,20 @@ export function initializeMainProcessRuntime(
     (agent) => runtime.hasRunningAccountTerminal(agent)
   )
   setBeforeRuntimeEnvironmentRemoval(async (environmentId) => {
+    // An unjoined host's relay tokens die with it.
+    const { revokeRelayLaunchesOfEnvironment } =
+      await import('../../model-relay/model-relay-runtime')
+    revokeRelayLaunchesOfEnvironment(runtime, environmentId)
     const { settlePairedServerAsksOnRemoval } =
       await import('../../runtime/orchestration/federation/paired-server-asks/paired-server-ask-removal')
     return settlePairedServerAsksOnRemoval(runtime, environmentId)
   })
+  wireFleetPieces(runtime)
+  // Off unless ORCA_MODEL_RELAY_LISTEN names where workers' model traffic comes in.
+  void import('../../model-relay/model-relay-runtime')
+    .then(({ startModelRelayFromEnvironment }) => startModelRelayFromEnvironment(runtime))
+    .then((stop) => stop && deps.registerCleanup(() => void stop()))
+    .catch(() => console.warn('[model-relay] could not start'))
   return runtime
 }
 
