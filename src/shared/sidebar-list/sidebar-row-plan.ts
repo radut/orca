@@ -89,6 +89,8 @@ export type SidebarRowPlanInputs = {
   filterRepoIds: readonly string[]
   /** A hidden project's rows reach the plan only under a folder workspace; they never make its section. */
   hiddenProjects?: HiddenProjects
+  /** Filtered-out workspaces whose activity still ranks their project under Recent order. */
+  activityOnlyWorktrees?: readonly Worktree[]
 }
 
 const EMPTY_PENDING_BY_REPO = new Map<string, PendingCreationRef[]>()
@@ -110,13 +112,11 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
     lineageById,
     lineageParentIdentities,
     worktreeMap,
-    nestLineage,
     projectGroups,
     placeholderRepoIds,
     importedWorktreesByRepo,
     newExternalWorktreesInboxByRepo,
     pendingCreations,
-    projectGrouping,
     folderWorkspaces,
     hostLabelById,
     defaultHostId,
@@ -128,7 +128,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
     projectGroups.length > 0 &&
     withoutHiddenFilterRepoIds(filterRepoIds, inputs.hiddenProjects ?? NO_HIDDEN_PROJECTS).length >
       0
-  const projectIndex = buildProjectGroupingIndex(projectGrouping)
+  const projectIndex = buildProjectGroupingIndex(inputs.projectGrouping)
   const repoOf = repoOfWorktree ?? ((worktree: Worktree) => repoMap.get(worktree.repoId))
   // Resolve folder membership before groupBy; every mode renders the same set (#15362).
   const renderableFolderWorkspaces = getRenderableFolderWorkspaces(folderWorkspaces, projectGroups)
@@ -148,7 +148,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
   const projectGroupPaths = getProjectGroupOccurrencePaths(projectGroups)
   // Folder rows are occurrences too, so a folder parent nests its children like any other row.
   const folders = getSidebarFolderOccurrences(renderableFolderWorkspaces, inputs.hiddenProjects)
-  const lineageChildren = nestLineage
+  const lineageChildren = inputs.nestLineage
     ? getSidebarLineageChildren(
         worktrees,
         lineageById,
@@ -187,7 +187,8 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
         repoOrder,
         projectOrderBy,
         renderableFolderWorkspaces,
-        projectGroupPaths
+        projectGroupPaths,
+        activityOnlyWorktrees: inputs.activityOnlyWorktrees
       })
   })
   const pinnedSectionWorktrees =
