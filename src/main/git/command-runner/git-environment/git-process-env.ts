@@ -1,5 +1,5 @@
 import { addWslEnvKeys } from '../../../../shared/shell/wsl/wsl-env'
-import { withRelayGitRewrites } from './relay-git-rewrites'
+import { withGatewayGitRewrites } from './credential-gateway-git-rewrites'
 import { gitCredentialPromptGuardEnv } from '../../../../shared/git/commands/git-credential-prompt-env'
 import { UNTRANSLATED_GIT_OUTPUT_ENV } from '../../../../shared/git/commands/git-output-locale'
 
@@ -52,7 +52,7 @@ export function nonInteractiveGitEnv(
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform
 ): NodeJS.ProcessEnv {
-  const next = withRelayGitRewrites(promptGuardGitEnv(env, platform))
+  const next = withGatewayGitRewrites(promptGuardGitEnv(env, platform))
   if (platform === 'win32') {
     // Decode wsl.exe launch errors as UTF-8 rather than its default UTF-16LE.
     next.WSL_UTF8 = '1'
