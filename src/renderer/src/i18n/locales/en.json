@@ -23731,7 +23731,9 @@
         "elsewhereSpoken_one": "{{count}} worker running in other chats",
         "elsewhereSpoken_other": "{{count}} workers running in other chats",
         "otherChats": "Other chats",
-        "untitledChat": "Untitled chat"
+        "untitledChat": "Untitled chat",
+        "moveNotWorker": "not a worker",
+        "moveNotWorkerHint": "Not a worker: make it one in Fleet."
       },
       "webhookSetup": {
         "heading": "Set up a webhook",
@@ -32826,6 +32828,9 @@
       "sharedFrom": "Shared from {{other}}: {{what}}",
       "loading": "Loading…",
       "none": "Nothing shared with or from this worker yet"
+    },
+    "move": {
+      "ramFree": "{{ram}} free"
     }
   },
   "hostRunLocation": {

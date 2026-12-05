@@ -9177,7 +9177,8 @@
       "workers": "Workers",
       "workersOf": "{{n}} of {{max}}",
       "usage": "Usage",
-      "full": "full, takes no new work ({{reason}})"
+      "full": "full, takes no new work ({{reason}})",
+      "trust": "trust {{tier}}"
     },
     "job": {
       "state": "job {{state}}"
@@ -9471,6 +9472,9 @@
       "noneHelp": "No work goes there until trust is raised.",
       "ownerTitle": "Give {{name}} owner trust?",
       "kept": "The coordinator kept {{name}} at {{tier}} trust; the change did not take."
+    },
+    "move": {
+      "ramFree": "{{ram}} free"
     }
   },
   "hostFolders": {
