@@ -3594,6 +3594,9 @@
       "startBlocked": "A start was refused: {{reason}}",
       "startQueued": "A start is waiting: {{reason}}"
     },
+    "host": {
+      "full": "full, takes no new work ({{reason}})"
+    },
     "join": {
       "error": {
         "poolFull": "The pool has no free seat.",
