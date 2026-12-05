@@ -1,9 +1,10 @@
 const REVEAL_TRIES = 30
 
-/** Scrolls the Fleet page to a host's card once the page has rendered it. */
+/** Scrolls the Fleet page to a host's card or worker row once the page has rendered it. */
 export function revealFleetHost(environmentId: string, tries = REVEAL_TRIES): void {
   window.requestAnimationFrame(() => {
-    const card = document.querySelector(`[data-fleet-host="${CSS.escape(environmentId)}"]`)
+    const id = CSS.escape(environmentId)
+    const card = document.querySelector(`[data-fleet-host="${id}"], [data-fleet-worker="${id}"]`)
     if (card) {
       card.scrollIntoView({ block: 'nearest' })
       return
