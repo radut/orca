@@ -13964,7 +13964,15 @@
           "keywordAgent": "代理程式",
           "keywordRuns": "執行",
           "d92f253d2d": "顯示自動化按鈕",
-          "9cb6e73d53": "開啟自動化"
+          "9cb6e73d53": "開啟自動化",
+          "runSessionsTitle": "執行工作階段",
+          "runSessionsDescription": "自動化未設定自己的時間時，已結束執行的終端機或聊天何時關閉。除非自動化設定保留，每次新執行也會先關閉上一次執行的終端機或聊天，因此此時長於兩次執行間隔的時間不起作用。執行歷史會保留輸出。",
+          "idleCloseTitle": "閒置多久後關閉",
+          "idleCloseDescription": "代理已結束本輪，且沒有待處理內容。",
+          "waitingCloseTitle": "等待你多久後關閉",
+          "waitingCloseDescription": "代理在等你：權限提示或問題。",
+          "keywordTimeout": "逾時",
+          "keywordTerminal": "終端機"
         },
         "AgentAwakeSetting": {
           "on": "開啟",
@@ -19884,6 +19892,27 @@
           "attention": "需要處理",
           "active": "已啟用",
           "paused": "已暫停"
+        },
+        "runSession": {
+          "never": "從不",
+          "idleTimer": "閒置 {{elapsed}} / {{limit}}",
+          "waitingTimer": "等待你 {{elapsed}} / {{limit}}",
+          "idleElapsed": "閒置 {{elapsed}}",
+          "waitingElapsed": "等待你 {{elapsed}}",
+          "interactive": "保持開啟：你曾在其中輸入",
+          "closedNextRun": "下一次執行開始時已關閉工作階段",
+          "closedWaiting": "等待你逾時後已關閉工作階段",
+          "closedIdle": "閒置後已關閉工作階段",
+          "settingsDefault": "設定中的預設值",
+          "idlePolicy": "閒置：{{value}}",
+          "waitingPolicy": "等待你：{{value}}",
+          "keepsPrevious": "保留上一次執行的終端機或聊天",
+          "fieldLabel": "關閉執行工作階段",
+          "idleLabel": "閒置後",
+          "waitingLabel": "等待你之後",
+          "keepPrevious": "新執行開始時保留上一次執行的終端機或聊天",
+          "keepPreviousHint": "之前執行的工作階段會保持開啟，直到其閒置或等待時間用盡。",
+          "closePreviousHint": "每次新執行都會先關閉上一次執行的工作階段，因此長於兩次執行間隔的時間不起作用。"
         }
       },
       "agent": {
@@ -30432,6 +30461,22 @@
         "expired": "登入已逾期。請再試一次。",
         "couldNotSignIn": "無法登入。請再試一次。"
       }
+    },
+    "runChatClose": {
+      "hours24": "24 小時",
+      "days7": "7 天",
+      "never": "永不",
+      "title": "已結束的執行聊天關閉時間",
+      "overriddenBy": "已由 {{bots}} 覆寫。",
+      "group": "自動化執行",
+      "shortTitle": "關閉時間",
+      "defaultValue": "預設 ({{duration}})",
+      "useDefault": "使用預設 ({{duration}})",
+      "footNever": "此 Bot 已結束的執行聊天會保持開啟，直到你關閉。",
+      "footOverride": "覆寫預設 ({{duration}})。歷史記錄保留在工作階段歷史記錄中。",
+      "footDefaultOn": "依照 {{computer}} 上的預設。歷史記錄保留在工作階段歷史記錄中。",
+      "sharedDefaultDescription": "每次執行都開始新對話的自動化，其已結束的聊天會在與其他自動化執行相同的閒置時間後關閉（設定 › 自動化）。永不關閉 Home Chat、連結到討論串的聊天或交接聊天。歷史記錄保留在工作階段歷史記錄中。",
+      "footSharedDefault": "依照設定中自動化執行的預設。歷史記錄保留在工作階段歷史記錄中。"
     }
   },
   "plugins": {
