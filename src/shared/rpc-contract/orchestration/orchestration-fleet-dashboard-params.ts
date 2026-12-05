@@ -37,6 +37,10 @@ export const FleetWorkerMoveParams = lazyZodSchema(() =>
   z.object({ dispatch: z.string().min(1).max(256), to: host() })
 )
 
+export const FleetWorkerMoveCancelParams = lazyZodSchema(() =>
+  z.object({ dispatch: z.string().min(1).max(256) })
+)
+
 export const FleetPoolSuspendIdleParams = lazyZodSchema(() =>
   z.object({ pool: z.string().min(1).max(64) })
 )
