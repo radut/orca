@@ -3558,6 +3558,17 @@
       "minutes": "{{n}} min ago",
       "seconds": "{{n}} s ago"
     },
+    "agents": {
+      "idle": "{{n}} idle",
+      "many": "{{n}} agents: {{states}}",
+      "none": "No agents running",
+      "one": "1 agent: {{states}}",
+      "stateIdle": "idle",
+      "stateWaiting": "waiting",
+      "stateWorking": "working",
+      "waiting": "{{n}} waiting",
+      "working": "{{n}} working"
+    },
     "coordinator": {
       "basic": "Basic mode: one coordinator, no standby",
       "ha": "HA: leader {{leader}} since {{since}}; last takeover {{takeover}}; replica lag {{lag}}",
@@ -3611,13 +3622,18 @@
     },
     "state": {
       "away": "Away",
-      "idle": "No work here",
       "left": "Left",
       "live": "Live",
       "lost": "Lost",
+      "noPlaced": "No placed workers",
       "suspect": "Not answering",
       "workerRunning": "1 worker running",
       "workersRunning": "{{n}} workers running"
+    },
+    "tree": {
+      "diskFree": "{{free}} disk free",
+      "workers": "{{n}} workers",
+      "workersOf": "{{n}} of {{max}} workers"
     }
   },
   "jira": {
