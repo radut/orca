@@ -47,8 +47,9 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     return [...AI_VAULT_METHODS, ...AI_VAULT_FORK_TRANSFER_METHODS]
   }),
   prefixRpcMethodGroup(
-    ['relayClient.'],
-    async () => (await import('./relay-client/relay-client-methods')).RELAY_CLIENT_METHODS
+    ['credentialGateway.', 'relayClient.'],
+    async () =>
+      (await import('./credential-gateway/credential-gateway-methods')).GATEWAY_CLIENT_METHODS
   ),
   prefixRpcMethodGroup(
     ['preflight.'],
