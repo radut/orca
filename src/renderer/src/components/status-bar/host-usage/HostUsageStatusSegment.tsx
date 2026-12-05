@@ -8,26 +8,18 @@ import { useTranslate } from '@/i18n/use-translate'
 import { formatMib } from '../../../../../shared/orchestration/hosts/host-resources-contract'
 import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from '../composition/status-bar-context-menu-policy'
 import {
-  countLiveAgentsOnHost,
+  countAgentsStartedTodayOnHost,
   selectActiveUsageHostId,
   usageHostTarget
 } from './host-usage-active-host'
 import {
   formatHostRamShort,
-  hostCpuLoadPercent,
-  hostRamUsedMib
+  hostCpuLoadPercent
 } from '../../../../../shared/orchestration/hosts/host-usage-numbers'
 import { revealFleetHost } from './reveal-fleet-host'
 import { useHostUsage } from './use-host-usage'
-
-function DetailRow({ label, value }: { label: string; value: string }): React.JSX.Element {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="truncate tabular-nums text-foreground">{value}</dd>
-    </div>
-  )
-}
+import { useHostAgents } from '../../fleet/use-host-agents'
+import { HostUsageDetailList } from './HostUsageDetailList'
 
 /** CPU, RAM and disk of the host the focused workspace runs on; hidden when it reports none. */
 export function HostUsageStatusSegment(): React.JSX.Element | null {
@@ -50,8 +42,12 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
   )
   const fleetOn = useAppStore((s) => s.settings?.experimentalFleetDashboard === true)
   const openFleetPage = useAppStore((s) => s.openFleetPage)
-  // Why: only counted while the details are open; the closed segment never scans agent rows.
-  const agents = useAppStore((s) => (open && hostId ? countLiveAgentsOnHost(s, hostId) : 0))
+  // Why: read only while the details are open; the same host read the Fleet row shows.
+  const hostAgents = useHostAgents(target, null, open)
+  const agents = hostAgents.kind === 'agents' ? hostAgents.agents : null
+  const startedToday = useAppStore((s) =>
+    open && hostId ? countAgentsStartedTodayOnHost(s, hostId) : 0
+  )
 
   if (!reading || !target) {
     return null
@@ -109,35 +105,12 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
           <Gauge className="size-3 shrink-0 text-muted-foreground" />
           <span className="truncate">{hostName}</span>
         </div>
-        <dl className="flex flex-col gap-1 px-3 py-2 text-[11px]">
-          <DetailRow
-            label={t('statusBar.hostUsage.cpuLabel', 'CPUs')}
-            value={String(res.cpuCount)}
-          />
-          {res.load1 !== null ? (
-            <DetailRow
-              label={t('statusBar.hostUsage.loadLabel', 'Load (1 min)')}
-              value={`${res.load1.toFixed(2)} · ${cpu ?? 0}%`}
-            />
-          ) : null}
-          <DetailRow
-            label={t('statusBar.hostUsage.ramLabel', 'Memory')}
-            value={t('statusBar.hostUsage.ramDetail', '{{used}} of {{total}} used', {
-              used: formatMib(hostRamUsedMib(res)),
-              total: formatMib(res.ramTotalMib)
-            })}
-          />
-          {res.diskFreeMib !== null ? (
-            <DetailRow
-              label={t('statusBar.hostUsage.diskLabel', 'Disk free')}
-              value={formatMib(res.diskFreeMib)}
-            />
-          ) : null}
-          <DetailRow
-            label={t('statusBar.hostUsage.agentsLabel', 'Agents running')}
-            value={String(agents)}
-          />
-        </dl>
+        <HostUsageDetailList
+          resources={res}
+          cpuPercent={cpu}
+          agents={agents}
+          startedToday={startedToday}
+        />
         {fleetOn ? (
           <div className="border-t border-border px-2 py-1.5">
             <Button
