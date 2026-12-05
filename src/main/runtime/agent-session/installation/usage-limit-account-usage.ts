@@ -209,7 +209,7 @@ export function withSavedAccounts(
     launchAccountId: (record: AgentSessionRecord) =>
       linkedChatAccount(record)?.accountId ?? accounts.launchAccountId(record),
     noteUsageLimit: async (
-      record: AgentSessionRecord | undefined,
+      record: AgentSessionRecord | null | undefined,
       id: string | undefined,
       limited: { resetsAt?: number; turnEndedAt?: number }
     ) => {
