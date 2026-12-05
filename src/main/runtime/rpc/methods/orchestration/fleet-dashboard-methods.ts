@@ -3,6 +3,8 @@ import {
   FleetHostAwayParams,
   FleetHostDrainParams,
   FleetHostMemoryParams,
+  FleetHostReclaimApplyParams,
+  FleetHostReclaimScanParams,
   FleetHostUndrainParams,
   FleetPoolSuspendIdleParams,
   FleetRefreshParams,
@@ -98,6 +100,34 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
       const { readFleetHostMemory } =
         await import('../../../orchestration/fleet-dashboard/fleet-host-memory')
       return readFleetHostMemory(runtime, params)
+    }
+  }),
+  // Free up space on one host: scanned there when a person opens it, applied one candidate at a time.
+  defineOrchestrationMethod({
+    name: 'orchestration.fleetHostReclaimScan',
+    access: { kind: 'reads', targets: {} },
+    permission: 'workspace',
+    params: FleetHostReclaimScanParams,
+    handler: async (params, { runtime }) => {
+      await requireFleetOn(runtime)
+      const { scanFleetHostReclaim } =
+        await import('../../../orchestration/fleet-dashboard/fleet-host-reclaim')
+      return scanFleetHostReclaim(runtime, params)
+    }
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.fleetHostReclaimApply',
+    access: { kind: 'localOnly', targets: {} },
+    permission: 'workspace',
+    params: FleetHostReclaimApplyParams,
+    handler: async (params, ctx) => {
+      await requireFleetOn(ctx.runtime)
+      const { requireFleetOwner } =
+        await import('../../../orchestration/fleet-dashboard/fleet-owner-gate')
+      requireFleetOwner(ctx, 'Freeing up space on a host')
+      const { applyFleetHostReclaim } =
+        await import('../../../orchestration/fleet-dashboard/fleet-host-reclaim')
+      return applyFleetHostReclaim(ctx, params)
     }
   }),
   defineOrchestrationMethod({
