@@ -8,6 +8,12 @@ import {
   audioStopResultSchema
 } from './bridge-audio-verbs'
 import {
+  browserLocalParamsSchema,
+  browserLocalResultSchema,
+  browserViewParamsSchema,
+  browserViewResultSchema
+} from './bridge-browser-verbs'
+import {
   mediaPickParamsSchema,
   mediaPickResultSchema,
   mediaReadParamsSchema,
@@ -47,6 +53,8 @@ export const BRIDGE_NATIVE_VERB_NAMES = [
   'native.pdf.view',
   'native.file.share',
   'native.image.act',
+  'native.browser.local',
+  'native.browser.view',
   BRIDGE_SPEECH_VERB,
   BRIDGE_STORE_VERB,
   'native.a11y.announce',
@@ -55,6 +63,18 @@ export const BRIDGE_NATIVE_VERB_NAMES = [
 ] as const
 
 export type BridgeNativeVerb = (typeof BRIDGE_NATIVE_VERB_NAMES)[number]
+/** The verbs the shell serves itself once the phone-drawn browser has taken its own. */
+export type ShellChainVerb = Exclude<
+  BridgeNativeVerb,
+  'native.browser.local' | 'native.browser.view'
+>
+
+// Verbs the shell grants every page without a manifest declaration: routes are capped at 16 grants, and these only
+// open an in-app view of something the page already shows.
+export const BRIDGE_IMPLICIT_NATIVE_VERBS = [
+  'native.browser.local',
+  'native.browser.view'
+] as const satisfies readonly BridgeNativeVerb[]
 
 // Keep clipboard reads text-only; images use media.pick and chunked reads instead of exceeding inline reply limits.
 export const BRIDGE_CLIPBOARD_MIMES = ['text'] as const
@@ -193,6 +213,14 @@ export const BRIDGE_NATIVE_VERBS: Readonly<Record<BridgeNativeVerb, BridgeNative
   [BRIDGE_STORE_VERB]: {
     params: storeParamsSchema,
     result: storeResultSchema
+  },
+  'native.browser.local': {
+    params: browserLocalParamsSchema,
+    result: browserLocalResultSchema
+  },
+  'native.browser.view': {
+    params: browserViewParamsSchema,
+    result: browserViewResultSchema
   },
   'native.a11y.announce': {
     params: a11yAnnounceParamsSchema,
