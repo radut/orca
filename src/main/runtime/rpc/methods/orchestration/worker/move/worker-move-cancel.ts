@@ -7,7 +7,7 @@ export const ORCHESTRATION_WORKER_MOVE_CANCEL_METHODS = [
   defineOrchestrationMethod({
     name: 'orchestration.workerMoveCancel',
     // The queue lives on the coordinator, like the move.
-    access: { kind: 'localOnly', targets: { dispatch: 'dispatch' } },
+    access: { kind: 'localOnly', caller: 'from', targets: { dispatch: 'dispatch' } },
     permission: 'workspace',
     share: 'not-shared',
     params: WorkerMoveCancelParams,
