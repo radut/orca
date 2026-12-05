@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
+import { useTranslate } from '@/i18n/use-translate'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { WORKER_JOIN_METHODS } from '../../../../../shared/orchestration/worker-join/worker-join-methods'
+import type {
+  JoinLinkKind,
+  JoinLinkSummary,
+  JoinablePoolBundle,
+  JoinablePoolDetails,
+  JoinablePoolInput,
+  JoinablePoolListResult,
+  JoinedWorker,
+  JoinedWorkerListResult,
+  WorkerJoinLinkCreateResult,
+  WorkerJoinLinkListResult
+} from '../../../../../shared/orchestration/worker-join/worker-join-contract'
+import type { HostTrustTier } from '../../../../../shared/orchestration/hosts/host-registry-contract'
+import { workerJoinFailureText } from '../../../../../shared/orchestration/fleet-dashboard/worker-join-display'
+
+export type WorkerJoinLinkRequest = {
+  kind: JoinLinkKind
+  pool?: string
+  label?: string
+  trust?: HostTrustTier
+  ttlSeconds?: number
+}
+
+/** One list's state: null until read; error when this coordinator could not answer it. */
+export type WorkerJoinList<T> = { items: T[] | null; error: string | null }
+
+export type WorkerJoin = {
+  links: WorkerJoinList<JoinLinkSummary>
+  workers: WorkerJoinList<JoinedWorker>
+  pools: WorkerJoinList<JoinablePoolDetails>
+  reload: () => void
+  /** The link is returned once: the caller shows it masked and never stores or logs it. */
+  createLink: (request: WorkerJoinLinkRequest) => Promise<WorkerJoinLinkCreateResult | null>
+  revokeLink: (id: string) => Promise<boolean>
+  removeWorker: (environmentId: string) => Promise<boolean>
+  createPool: (pool: JoinablePoolInput) => Promise<JoinablePoolDetails | null>
+  deletePool: (name: string) => Promise<boolean>
+  /** The archive (chart, join Secret, README); null when refused. */
+  readBundle: (pool: string) => Promise<JoinablePoolBundle | null>
+}
+
+const EMPTY = { items: null, error: null }
+
+function failure(error: unknown): { code: string | null; message: string } {
+  if (error instanceof RuntimeRpcCallError) {
+    return { code: error.code, message: error.message }
+  }
+  return { code: null, message: error instanceof Error ? error.message : String(error) }
+}
+
+/** Join links, joined workers and joinable pools of one coordinator; owner-only calls. */
+export function useWorkerJoin(
+  target: RuntimeClientTarget,
+  enabled: boolean,
+  /** Changes when the fleet snapshot does, so the lists follow joins and removals. */
+  revision: string | null
+): WorkerJoin {
+  const t = useTranslate()
+  const [links, setLinks] = useState<WorkerJoinList<JoinLinkSummary>>(EMPTY)
+  const [workers, setWorkers] = useState<WorkerJoinList<JoinedWorker>>(EMPTY)
+  const [pools, setPools] = useState<WorkerJoinList<JoinablePoolDetails>>(EMPTY)
+  const [tick, setTick] = useState(0)
+
+  useEffect(() => {
+    if (!enabled) {
+      return
+    }
+    // Per read: a later target or revision makes this one's answers stale.
+    let live = true
+    const read = <T, R>(
+      method: string,
+      pick: (result: R) => T[],
+      set: (list: WorkerJoinList<T>) => void
+    ): void => {
+      void callRuntimeRpc<R>(target, method, {}, { background: true }).then(
+        (result) => {
+          if (live) {
+            set({ items: pick(result), error: null })
+          }
+        },
+        (error: unknown) => {
+          if (live) {
+            set({ items: null, error: failure(error).message })
+          }
+        }
+      )
+    }
+    read<JoinLinkSummary, WorkerJoinLinkListResult>(
+      WORKER_JOIN_METHODS.linkList,
+      (r) => r.links,
+      setLinks
+    )
+    read<JoinedWorker, JoinedWorkerListResult>(
+      WORKER_JOIN_METHODS.workerList,
+      (r) => r.workers,
+      setWorkers
+    )
+    read<JoinablePoolDetails, JoinablePoolListResult>(
+      WORKER_JOIN_METHODS.poolList,
+      (r) => r.pools,
+      setPools
+    )
+    return () => {
+      live = false
+    }
+  }, [enabled, revision, target, tick])
+
+  const reload = useCallback(() => setTick((n) => n + 1), [])
+
+  const call = useCallback(
+    async <R>(method: string, params: unknown): Promise<{ value: R } | null> => {
+      try {
+        return { value: await callRuntimeRpc<R>(target, method, params) }
+      } catch (error) {
+        const { code, message } = failure(error)
+        toast.error(
+          t('fleet.action.failed', 'The coordinator refused: {{reason}}', {
+            reason: workerJoinFailureText(t, code, message)
+          })
+        )
+        return null
+      } finally {
+        reload()
+      }
+    },
+    [reload, t, target]
+  )
+
+  return useMemo(
+    () => ({
+      links,
+      workers,
+      pools,
+      reload,
+      createLink: async (request) =>
+        (await call<WorkerJoinLinkCreateResult>(WORKER_JOIN_METHODS.linkCreate, request))?.value ??
+        null,
+      revokeLink: async (id) =>
+        (await call<unknown>(WORKER_JOIN_METHODS.linkRevoke, { id })) !== null,
+      removeWorker: async (host) =>
+        (await call<unknown>(WORKER_JOIN_METHODS.workerRemove, { host })) !== null,
+      createPool: async (pool) =>
+        (await call<JoinablePoolDetails>(WORKER_JOIN_METHODS.poolCreate, { pool }))?.value ?? null,
+      deletePool: async (pool) =>
+        (await call<unknown>(WORKER_JOIN_METHODS.poolDelete, { pool })) !== null,
+      readBundle: async (pool) =>
+        (await call<JoinablePoolBundle>(WORKER_JOIN_METHODS.poolBundle, { pool }))?.value ?? null
+    }),
+    [call, links, pools, reload, workers]
+  )
+}
