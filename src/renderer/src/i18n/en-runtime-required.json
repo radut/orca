@@ -3640,6 +3640,10 @@
       "diskFree": "{{free}} disk free",
       "workers": "{{n}} workers",
       "workersOf": "{{n}} of {{max}} workers"
+    },
+    "usage": {
+      "cpu": "CPU {{value}}%",
+      "ram": "RAM {{value}}"
     }
   },
   "jira": {
