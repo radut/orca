@@ -8991,5 +8991,25 @@
     "hostUnavailable": "Ese equipo no está disponible",
     "cloneAccessFailed": "No se encontró este repositorio o es privado. Inicia sesión en {{service}} en {{host}} y vuelve a intentarlo.",
     "cloneFailedLine": "No se pudo clonar {{name}}."
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Este equipo",
+      "coordinator": "Coordinador",
+      "paired": "Host emparejado",
+      "vm": "Máquina virtual",
+      "pod": "Pod efímero",
+      "ssh": "Host SSH"
+    },
+    "trust": {
+      "owner": "Propietario",
+      "restricted": "Restringido",
+      "none": "Ninguna"
+    },
+    "runsOn": "Se ejecuta en {{name}}",
+    "kindLine": "Tipo: {{kind}}",
+    "poolLine": "Grupo: {{pool}}",
+    "trustLine": "Confianza: {{trust}}",
+    "openInFleetHint": "Lo muestra en Fleet"
   }
 }
