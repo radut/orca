@@ -12,7 +12,11 @@ import {
   selectActiveUsageHostId,
   usageHostTarget
 } from './host-usage-active-host'
-import { formatHostRamShort, hostCpuLoadPercent, hostRamUsedMib } from './host-usage-reading'
+import {
+  formatHostRamShort,
+  hostCpuLoadPercent,
+  hostRamUsedMib
+} from '../../../../../shared/orchestration/hosts/host-usage-numbers'
 import { revealFleetHost } from './reveal-fleet-host'
 import { useHostUsage } from './use-host-usage'
 
