@@ -70,6 +70,18 @@ export function isIdleWorkspaceActivity(facts: WorkspaceActivityFacts): boolean 
   return facts.terminal === null && !facts.browser && !facts.structuredChat && facts.agent === null
 }
 
+/** The row filters' "sleeping" fact: a workspace with no live activity that retention doesn't keep. */
+export function sleepingIdentityReader<Key>(
+  activity: ReadonlyMap<Key, WorkspaceActivityFacts>,
+  retainedIds: readonly Key[] | undefined
+): (identity: Key) => boolean {
+  const retained = new Set(retainedIds)
+  return (identity) => {
+    const facts = activity.get(identity)
+    return !retained.has(identity) && (!facts || isIdleWorkspaceActivity(facts))
+  }
+}
+
 export function workspaceActivityFactsEqual(
   a: WorkspaceActivityFacts,
   b: WorkspaceActivityFacts
