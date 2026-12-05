@@ -74,7 +74,6 @@ export function MobileSessionActiveContent(props: {
     toast: toastContent,
     handleTerminalInteraction,
     handleTerminalTap,
-    browserScreencastSupported,
     showToast,
     nativeChatSendError,
     nativeChatOverlayInputLockReason,
@@ -235,10 +234,11 @@ export function MobileSessionActiveContent(props: {
         {/* Why: pane owns imperative frame refs; don't render a stale frame while the old stream effect cleans up. */}
         <MobileBrowserTabBody
           key={activeBrowserTab.browserPageId ?? activeBrowserTab.id}
+          hostId={hostId}
           client={client}
           worktreeId={worktreeId}
           tab={activeBrowserTab}
-          screencastSupported={browserScreencastSupported}
+          screencastSupported={controller.browserScreencastSupported}
           hostSupport={controller.browserHostSupport}
           keyboardLift={keyboardLift}
           bottomInset={controller.insets.bottom}

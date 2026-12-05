@@ -15,6 +15,7 @@ import type { RelayHostReachability } from '../relay/relay-host-reachability'
 import { isRpcDeliveryUnknown } from '../rpc/rpc-delivery-ambiguity'
 import { LogicalClientCutoverError } from './logical-client-cutover-error'
 import { LogicalClientSuspendedError } from './logical-client-suspended-error'
+import { ActiveSessionBrowserTunnel } from '../rpc/browser-tunnel-frame-channel'
 
 export type MobileConnectionPath = 'lan' | 'tailscale' | 'relay'
 
@@ -88,11 +89,9 @@ export function createStableLogicalRpcClient(
           // A staged reply's parts live on the host that answered, so they are read on this session.
           .then((response) => readMobileStagedReply(response, session, options))
           .then(
-            (response) => {
-              // A correlated response is definitive even if close/cutover won the
-              // callback race after the physical promise had already settled.
-              resolve(response)
-            },
+            // A correlated response is definitive even if close/cutover won the
+            // callback race after the physical promise had already settled.
+            (response) => resolve(response),
             (error: unknown) => {
               // Keep the physical error as cause: only that layer knows whether the frame reached the wire.
               reject(
@@ -169,6 +168,7 @@ export function createStableLogicalRpcClient(
     ),
     notifyForeground: (reason) => !suspended && activeSession.notifyForeground(reason),
     probeLivenessNow: () => !suspended && activeSession.probeLivenessNow?.(),
+    browserTunnel: new ActiveSessionBrowserTunnel(() => activeSession),
     close() {
       if (closed) {
         return
