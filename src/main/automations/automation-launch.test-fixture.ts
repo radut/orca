@@ -102,7 +102,8 @@ export function agentIdentityDispatcher(
         return sendBotGroupAutomationRun(groups, owner, sessionId, text, run)
       }
     }),
-    release: async () => {}
+    release: async () => {},
+    closeWhenIdle: () => {}
   }
   const results = {
     watch: async (): Promise<BotTurnWatch> => ({ next: async () => TURN_ENDED, dispose: () => {} }),

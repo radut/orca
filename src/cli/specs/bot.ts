@@ -57,7 +57,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       ...BOT_NOTES,
       "Run from a bot's chat it lists that bot's own chats, this one marked; --bot lists another bot's. Each row starts with the chat's id, the only thing --chat takes; the title only helps match your owner's words.",
-      'Earlier Home Chats, closed when a new one started, take no mail and are hidden; --all shows them too.',
+      'Closed chats (earlier Home Chats, and finished automation run chats Orca closed) take no mail and are hidden; --all shows them too, and `orca bot reopen --chat <id>` opens one again.',
       '`orca orchestration send --to bot:<name> --chat <id> --type question|handoff` mails that chat instead of the Home Chat, and its answer comes back to you the same way. Your own other chats take mail too, --chat new starts a new one titled from --subject, and with no --chat it lands in the Home Chat; only the chat you send from is refused.'
     ]
   },
@@ -70,9 +70,19 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       ...BOT_NOTES,
       "Gives the chat its tab in the bot's home again, for a chat that is still running but not shown (an Orca restart can drop its tab). --focus also makes it the active tab in the host's Orca window.",
-      'The id may carry its chat: prefix. Closed chats (orca bot chats --all) are not reopened.'
+      'The id may carry its chat: prefix. Closed chats (orca bot chats --all) are not reopened here; `orca bot reopen` does that.'
     ],
     examples: ['orca bot chats open chat:orca_session_id:2f9e... --bot ranger --focus']
+  },
+  {
+    path: ['bot', 'reopen'],
+    summary: "Open one of a bot's closed chats again, with its history, so it takes mail",
+    usage: 'orca bot reopen --chat <id> [--bot <name>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'bot', 'chat'],
+    notes: [
+      ...BOT_NOTES,
+      '`orca bot chats --all` lists closed chats with their ids. The chat comes back as a tab in the bot’s home; then send it mail with --chat <id> as usual.'
+    ]
   },
   {
     path: ['bot', 'new-chat'],

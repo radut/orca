@@ -243,6 +243,12 @@ const ACTIVE_ITEM_LINKS_TRIGGERS_SQL = `
   END;
 `
 
+/** Lets a chat's open items be found without reading all of its bot's; made on every open, outside
+ *  the numbered steps, so an older Orca still writes the file. */
+export function ensureBotItemsChatIndex(db: SyncDatabase): void {
+  db.exec('CREATE INDEX IF NOT EXISTS idx_items_chat ON items(chat_id)')
+}
+
 /** Runs the steps a file lacks. A newer build's file gets none of this build's open-time DDL: its
  *  schema is that build's, and an older trigger or index would undo it. */
 export function migrateBotItems(db: SyncDatabase): SqliteSchemaAccess {
