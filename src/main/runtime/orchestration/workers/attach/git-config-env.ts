@@ -19,7 +19,7 @@ function configEntries(env: Env): [string, string][] {
 /**
  * Two launch envs merged, `over` winning plain variables; their git config entries
  * (GIT_CONFIG_COUNT and the numbered KEY/VALUE pairs) are concatenated and renumbered instead, so
- * neither side's entries are lost (e.g. a relay's URL rewrites and an attached agent's hooks).
+ * neither side's entries are lost (e.g. a gateway's URL rewrites and an attached agent's hooks).
  */
 export function mergeLaunchEnv(base: Env, over: Env): Record<string, string> {
   const plain = (env: Env) =>
