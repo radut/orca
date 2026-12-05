@@ -1389,7 +1389,9 @@
     "orchestration.workerTransferDiscard",
     "orchestration.joinablePoolUpdate",
     "orchestration.joinablePoolUpgradeCommand",
-    "orchestration.poolManagerSync"
+    "orchestration.poolManagerSync",
+    "workspaceSpace.reclaimScan",
+    "workspaceSpace.reclaimApply"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
