@@ -63,6 +63,11 @@ export function FleetHostWorkers({
               )}
         </p>
       ) : null}
+      {host.workers.length > 0 ? (
+        <p className="mb-1 text-xs font-medium text-muted-foreground">
+          {t('fleet.agents.placed', 'Placed workers ({{n}})', { n: host.workers.length })}
+        </p>
+      ) : null}
       <ul className="space-y-1">
         {host.workers.map((worker) => {
           const step = drain.get(worker.dispatchId)
