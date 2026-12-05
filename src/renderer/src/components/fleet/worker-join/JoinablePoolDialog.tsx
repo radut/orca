@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -8,23 +10,26 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  HOST_TRUST_TIERS,
-  WORK_WEIGHTS
-} from '../../../../../shared/orchestration/hosts/host-registry-contract'
+import { HOST_TRUST_TIERS } from '../../../../../shared/orchestration/hosts/host-registry-contract'
 import { FleetDialogFrame } from '../FleetDialogFrame'
 import {
-  EMPTY_JOINABLE_POOL_FORM,
+  POD_SIZE_KEYS,
+  POD_SIZE_PRESETS,
+  joinablePoolFormDefaults,
+  podSizePresetOf,
   readJoinablePoolForm,
-  type JoinablePoolForm
+  workerImageVersionMismatch,
+  type JoinablePoolForm,
+  type PodSizePreset
 } from '../../../../../shared/orchestration/fleet-dashboard/joinable-pool-form'
-import { trustTierLabel, workWeightLabel } from './worker-join-labels'
+import { trustTierLabel } from './worker-join-labels'
 import type { WorkerJoin } from './use-worker-join'
 
-type TextField = Exclude<keyof JoinablePoolForm, 'accepts' | 'trust'>
+type TextField = Exclude<keyof JoinablePoolForm, 'trust' | 'persistentStorage'>
 
-/** A pool whose members deploy themselves (the downloaded chart) and join with its link. */
+/** A pool whose pods deploy themselves (the downloaded chart) and join with its link. */
 export function JoinablePoolDialog({
   join,
   onClose
@@ -33,33 +38,47 @@ export function JoinablePoolDialog({
   onClose: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const [form, setForm] = useState<JoinablePoolForm>(EMPTY_JOINABLE_POOL_FORM)
+  const workerImage = join.image?.workerImage ?? null
+  const [typed, setForm] = useState<JoinablePoolForm>(() => joinablePoolFormDefaults(null))
+  // null: the worker image, which may arrive after the dialog opened; a typed one overrides it.
+  const [imageEdit, setImageEdit] = useState<string | null>(null)
+  const form = { ...typed, image: imageEdit ?? workerImage?.image ?? '' }
   const [busy, setBusy] = useState(false)
   const read = readJoinablePoolForm(form)
   const set = (patch: Partial<JoinablePoolForm>): void => setForm((prev) => ({ ...prev, ...patch }))
-  const setText = (key: TextField, value: string): void =>
-    setForm((prev) => {
-      const next = { ...prev }
-      next[key] = value
-      return next
-    })
-  const field = (key: TextField, label: string, hint?: string): React.JSX.Element => (
+  const preset = podSizePresetOf(form)
+  const mismatch = workerImageVersionMismatch(
+    form.image,
+    workerImage,
+    join.image?.coordinatorVersion ?? null
+  )
+  const field = (
+    key: TextField,
+    label: string,
+    hint?: string,
+    placeholder?: string
+  ): React.JSX.Element => (
     <label className="grid gap-1 text-sm">
       <span>{label}</span>
       <Input
         value={form[key]}
+        placeholder={placeholder}
         aria-invalid={!read.ok && read.field === fieldOfSchema(key) ? true : undefined}
-        onChange={(event) => setText(key, event.target.value)}
+        onChange={(event) =>
+          key === 'image' ? setImageEdit(event.target.value) : set({ [key]: event.target.value })
+        }
       />
       {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
     </label>
   )
+  const recommended = (value: string): string =>
+    t('fleet.join.pool.recommended', 'Recommended: {{value}}', { value })
   return (
     <FleetDialogFrame
       title={t('fleet.join.pool.title', 'Create joinable pool')}
       description={t(
-        'fleet.join.pool.description',
-        'Members run where you deploy them (for example the downloaded Helm chart) and join this coordinator with the pool link. Each member takes one seat.'
+        'fleet.join.pool.podsDescription',
+        'The chart runs pods where you deploy it; each pod joins this coordinator as one worker host. Agents go to pods with free RAM, CPU and disk for them.'
       )}
       confirmLabel={t('fleet.join.pool.confirm', 'Create pool')}
       busy={busy}
@@ -84,77 +103,162 @@ export function JoinablePoolDialog({
           t('fleet.join.pool.name', 'Name'),
           t('fleet.join.pool.nameHint', 'Lowercase letters, digits and dashes.')
         )}
-        <div className="grid grid-cols-2 gap-3">
-          {field('maxMembers', t('fleet.join.pool.maxMembers', 'Max members (seats)'))}
-          {field('memberMaxWorkers', t('fleet.join.pool.memberMaxWorkers', 'Workers per member'))}
-        </div>
-        <div className="grid gap-1 text-sm">
-          <span>{t('fleet.join.pool.accepts', 'Accepts')}</span>
-          <div className="flex gap-4">
-            {WORK_WEIGHTS.map((weight) => (
-              <label key={weight} className="flex items-center gap-2 text-sm">
-                <Checkbox
-                  checked={form.accepts.includes(weight)}
-                  onCheckedChange={(checked) =>
-                    set({
-                      accepts:
-                        checked === true
-                          ? [...form.accepts.filter((w) => w !== weight), weight]
-                          : form.accepts.filter((w) => w !== weight)
-                    })
-                  }
-                />
-                {workWeightLabel(t, weight)}
-              </label>
-            ))}
-          </div>
-        </div>
-        <div className="grid gap-1 text-sm">
-          <span>{t('fleet.join.dialog.trust', 'Starts at trust')}</span>
-          <Select
-            value={form.trust}
-            onValueChange={(value) =>
-              set({ trust: HOST_TRUST_TIERS.find((tier) => tier === value) ?? 'restricted' })
-            }
-          >
-            <SelectTrigger aria-label={t('fleet.join.dialog.trust', 'Starts at trust')}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {HOST_TRUST_TIERS.map((tier) => (
-                <SelectItem key={tier} value={tier}>
-                  {trustTierLabel(t, tier)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
         {field(
-          'labels',
-          t('fleet.join.pool.labels', 'Labels'),
-          t('fleet.join.pool.labelsHint', 'key=value, separated by commas.')
+          'maxMembers',
+          t('fleet.join.pool.pods', 'Pods'),
+          `${t('fleet.join.pool.podsHint', 'How many pods the chart runs. Each pod joins as one worker host.')} ${recommended('3')}`
         )}
-        <div className="grid grid-cols-3 gap-3">
-          {field('cpu', t('fleet.join.pool.cpu', 'CPU per member'))}
-          {field('memoryGib', t('fleet.join.pool.memory', 'RAM (GiB)'))}
-          {field('ephemeralGib', t('fleet.join.pool.ephemeral', 'Scratch (GiB)'))}
+        <div className="grid gap-1 text-sm">
+          <span>{t('fleet.join.pool.podSize', 'Pod size')}</span>
+          <ToggleGroup
+            type="single"
+            variant="segmented"
+            size="xs"
+            spacing={1}
+            value={preset ?? ''}
+            onValueChange={(value) => {
+              const picked = POD_SIZE_KEYS.find((key) => key === value)
+              if (picked) {
+                set(POD_SIZE_PRESETS[picked])
+              }
+            }}
+          >
+            {POD_SIZE_KEYS.map((key) => (
+              <ToggleGroupItem key={key} value={key}>
+                {podSizeLabel(t, key)}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <div className="grid grid-cols-2 gap-3">
+            {field('cpu', t('fleet.join.pool.cpuPerPod', 'CPU'))}
+            {field('memoryGib', t('fleet.join.pool.memory', 'RAM (GiB)'))}
+          </div>
+          <span className="text-xs text-muted-foreground">
+            {recommended(t('fleet.join.pool.mediumSize', 'Medium (2 CPU, 4 GiB RAM)'))}
+          </span>
         </div>
         {field(
           'image',
           t('fleet.join.pool.image', 'Image'),
-          t('fleet.join.pool.imageHint', 'repository@sha256:… (a digest, not a tag).')
+          workerImage
+            ? recommended(t('fleet.join.pool.workerImage', 'this coordinator’s worker image'))
+            : t(
+                'fleet.join.pool.noWorkerImage',
+                'No worker image known here. Set one with `orca orchestration worker-image-set --image <repository@sha256:...>`, or enter repository@sha256:… (a digest, not a tag).'
+              )
         )}
-        {field('namespace', t('fleet.join.pool.namespace', 'Namespace'))}
-        <div className="grid grid-cols-2 gap-3">
-          {field('storageClass', t('fleet.join.pool.storageClass', 'Storage class (optional)'))}
-          {field('storageGib', t('fleet.join.pool.storage', 'Volume (GiB)'))}
-        </div>
+        {mismatch ? (
+          <p className="text-xs text-status-warning-text">
+            {t(
+              'fleet.join.pool.versionMismatch',
+              'This image has Orca {{image}}; this coordinator runs {{coordinator}}. Workers may miss newer features.',
+              mismatch
+            )}
+          </p>
+        ) : null}
+        {field(
+          'namespace',
+          t('fleet.join.pool.namespace', 'Namespace'),
+          recommended(t('fleet.join.pool.namespaceDefault', 'the pool name')),
+          form.name.trim() || undefined
+        )}
+        <Collapsible>
+          <CollapsibleTrigger variant="row" className="justify-start">
+            <ChevronRight
+              aria-hidden
+              className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none"
+            />
+            {t('fleet.join.pool.advanced', 'Advanced')}
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className="grid gap-3 pt-1">
+              {field(
+                'agentsPerPod',
+                t('fleet.join.pool.agentsPerPod', 'Agents per pod'),
+                `${t('fleet.join.pool.agentsPerPodHint', 'Auto starts agents on a pod while its free RAM, CPU and disk cover them. A number is an upper limit.')} ${recommended(t('fleet.join.pool.auto', 'Auto'))}`,
+                t('fleet.join.pool.auto', 'Auto')
+              )}
+              <div className="grid gap-1 text-sm">
+                <span>{t('fleet.join.dialog.trust', 'Starts at trust')}</span>
+                <Select
+                  value={form.trust}
+                  onValueChange={(value) =>
+                    set({ trust: HOST_TRUST_TIERS.find((tier) => tier === value) ?? 'restricted' })
+                  }
+                >
+                  <SelectTrigger aria-label={t('fleet.join.dialog.trust', 'Starts at trust')}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {HOST_TRUST_TIERS.map((tier) => (
+                      <SelectItem key={tier} value={tier}>
+                        {trustTierLabel(t, tier)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <span className="text-xs text-muted-foreground">
+                  {recommended(trustTierLabel(t, 'restricted'))}
+                </span>
+              </div>
+              {field(
+                'labels',
+                t('fleet.join.pool.labels', 'Labels'),
+                t('fleet.join.pool.labelsHint', 'key=value, separated by commas.')
+              )}
+              <label className="flex items-start gap-2 text-sm">
+                <Checkbox
+                  checked={form.persistentStorage}
+                  onCheckedChange={(checked) => set({ persistentStorage: checked === true })}
+                />
+                <span className="grid gap-1">
+                  <span>{t('fleet.join.pool.persistent', 'Persistent storage per pod')}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {t(
+                      'fleet.join.pool.persistentHint',
+                      'Keeps each pod’s workspaces and agent state on its own volume, so a restarted pod resumes its work in place. Off: pods use temporary disk; a restarted pod starts empty and its work moves to another host.'
+                    )}
+                  </span>
+                </span>
+              </label>
+              {form.persistentStorage ? (
+                <div className="grid grid-cols-2 gap-3">
+                  {field(
+                    'storageGib',
+                    t('fleet.join.pool.storageSize', 'Size (GiB)'),
+                    recommended('20')
+                  )}
+                  {field(
+                    'storageClass',
+                    t('fleet.join.pool.diskClass', 'Disk class (optional)'),
+                    t('fleet.join.pool.diskClassHint', 'Empty: the cluster default.')
+                  )}
+                </div>
+              ) : null}
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       </div>
     </FleetDialogFrame>
   )
 }
 
+function podSizeLabel(t: ReturnType<typeof useTranslate>, key: PodSizePreset): string {
+  if (key === 'small') {
+    return t('fleet.join.pool.sizeSmall', 'Small')
+  }
+  return key === 'medium'
+    ? t('fleet.join.pool.sizeMedium', 'Medium')
+    : t('fleet.join.pool.sizeLarge', 'Large')
+}
+
 /** The schema's field a form field feeds, for marking it invalid. */
 function fieldOfSchema(key: TextField): string {
-  return key === 'cpu' || key === 'memoryGib' || key === 'ephemeralGib' ? 'size' : key
+  if (key === 'cpu' || key === 'memoryGib') {
+    return 'size'
+  }
+  if (key === 'agentsPerPod') {
+    return 'memberMaxWorkers'
+  }
+  return key === 'maxMembers' ? 'maxMembers' : key
 }
