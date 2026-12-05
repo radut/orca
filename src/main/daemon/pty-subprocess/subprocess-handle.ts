@@ -4,6 +4,7 @@ import type * as pty from 'node-pty'
 import type { RecognizedAgentProcess } from '../../../shared/agent-status/process/agent-process-recognition'
 import { readPtySlavePath } from '../../../shared/terminal/pty/native-process/pty-slave-line-discipline-echo'
 import { signalPosixPtyForegroundGroup } from '../../pty/process-retirement/posix-pty-foreground-group'
+import { createPtyPauseSignals } from './pty-pause-signals'
 import {
   observePtyForeground,
   readPtyForegroundGroup,
@@ -47,6 +48,7 @@ export function createDaemonPtySubprocessHandle(args: {
   physical.observeExit()
   const events = new PtyPreListenerEvents()
   let dead = false
+  const pauseGroups = createPtyPauseSignals(proc.pid, () => !physical.hasExited())
   // I/O failure is not exit evidence; keep termination and producer flow control available.
   let ioFailed = false
   let disposed = false
@@ -247,6 +249,9 @@ export function createDaemonPtySubprocessHandle(args: {
         try {
           process.kill(proc.pid, sig)
         } catch {}
+      }
+      if (pauseGroups(sig, signalRootPid)) {
+        return
       }
       // SIGWINCH belongs to the tty foreground group; destructive signals keep the root-pid target.
       if (sig === 'SIGWINCH') {
