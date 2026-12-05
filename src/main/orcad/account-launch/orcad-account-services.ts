@@ -45,7 +45,7 @@ type OrcadAccountServices = {
 }
 
 /** WSL accounts remain desktop-owned, including pushed CODEX_HOME and structured launch selection. */
-export function createOrcadAccountServices(args: {
+export async function createOrcadAccountServices(args: {
   store: Store
   setClaudeStatusLineListener: (
     listener: ((event: ClaudeStatusLineRateLimits) => void) | null
@@ -57,12 +57,12 @@ export function createOrcadAccountServices(args: {
     readLaunchHome: (launchEnv?: NodeJS.ProcessEnv) => string | null
   }
   isWslHost?: () => boolean
-}): OrcadAccountServices | null {
+}): Promise<OrcadAccountServices | null> {
   if ((args.isWslHost ?? isWslHostOrcadProcess)()) {
     return null
   }
   const { store, clientCodexHomes } = args
-  const services = createProviderAccountServices(store, {
+  const services = await createProviderAccountServices(store, {
     setClaudeStatusLineListener: args.setClaudeStatusLineListener
   })
   args.registerCleanup(() => {
