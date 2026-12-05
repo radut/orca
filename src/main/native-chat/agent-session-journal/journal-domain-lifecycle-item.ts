@@ -13,9 +13,9 @@ import { journalItemRevisionValue } from './projection/journal-item-fold'
 import { journalRenderItem } from './projection/journal-render-item'
 import { journalRowBase } from './writing/journal-row-builders'
 import {
-  matchJournalSqlMessageEcho,
-  acceptJournalSqlMessageEcho
-} from './journal-sql-message-effects'
+  acceptJournalSqlMessageEchoes,
+  matchJournalSqlMessageEchoes
+} from './journal-sql-merged-echo'
 import { readJournalSqlAcceptedInputs } from './journal-sql-accepted-inputs'
 import { isJournalProviderActivity } from './projection/journal-provider-activity'
 import type { JournalItemRow } from './durable-rows/journal-row-schema'
@@ -43,7 +43,7 @@ export function writeJournalDomainLifecycleItem(
     .get(...prefix, rawId)
   const declaration = Boolean(alias?.echo_declared) || Object.hasOwn(mutation, 'echoOf')
   let itemId = alias ? String(alias.item_id) : rawId
-  let echo: AgentJournalSubmission | undefined
+  let echoes: AgentJournalSubmission[] = []
   if (
     !alias &&
     !declaration &&
@@ -53,9 +53,9 @@ export function writeJournalDomainLifecycleItem(
     const head = db
       .prepare(`SELECT context_boundary FROM journal_chat_state WHERE session_id=? AND epoch=?`)
       .get(...prefix)!
-    echo = matchJournalSqlMessageEcho(db, prefix, mutation.body, Number(head.context_boundary))
-    if (echo) {
-      itemId = agentJournalSubmissionKey(echo.clientMessageId)
+    echoes = matchJournalSqlMessageEchoes(db, prefix, mutation.body, Number(head.context_boundary))
+    if (echoes[0]) {
+      itemId = agentJournalSubmissionKey(echoes[0].clientMessageId)
     }
   }
   const previous = readJournalDomainDispatchItem(db, target, itemId)
@@ -126,10 +126,10 @@ export function writeJournalDomainLifecycleItem(
       declaration ? JSON.stringify(mutation.echoOf ?? null) : null
     )
   }
-  const receipt =
+  const receipts =
     !declaration && itemId !== rawId
-      ? acceptJournalSqlMessageEcho(db, prefix, rawId, itemId, row, echo)
-      : undefined
+      ? acceptJournalSqlMessageEchoes(db, prefix, rawId, itemId, row, echoes)
+      : []
   if (isJournalProviderActivity(row.recovered, rawId, row.body)) {
     db.prepare(`INSERT INTO journal_provider_activity(session_id,epoch,fence,last_activity_at) VALUES(?,?,?,?)
       ON CONFLICT(session_id,epoch,fence) DO UPDATE SET last_activity_at=MAX(last_activity_at,excluded.last_activity_at)`).run(
@@ -142,7 +142,7 @@ export function writeJournalDomainLifecycleItem(
     insertedItemIds: previous ? [] : [itemId],
     items,
     inputObservation: { item: items[0]!, source: { ...row, ...mutation.linkage } },
-    receipts: receipt ? [receipt] : [],
-    ...(receipt ? { acceptedInputs: readJournalSqlAcceptedInputs(db, prefix) } : {})
+    receipts,
+    ...(receipts.length > 0 ? { acceptedInputs: readJournalSqlAcceptedInputs(db, prefix) } : {})
   }
 }
