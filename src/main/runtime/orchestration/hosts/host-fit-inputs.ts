@@ -1,3 +1,4 @@
+import { onDemandPodHosts } from '../worker-join/pool-manager/pool-manager-hosts'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { listRecordedNeeds, readResourcePolicy } from '../db/hosts/host-work-needs-store'
 import { listActiveHostWork } from '../db/hosts/host-load'
@@ -117,9 +118,10 @@ export function withHostFits(
   hosts: readonly PlacementCandidate[],
   work: WorkLocality
 ): PlacementCandidate[] {
-  const elastic = new Set(
-    listPoolMembers(db).flatMap((m) => (m.environmentId ? [m.environmentId] : []))
-  )
+  const elastic = new Set([
+    ...listPoolMembers(db).flatMap((m) => (m.environmentId ? [m.environmentId] : [])),
+    ...onDemandPodHosts(db)
+  ])
   return hosts.map((host) => {
     const { locality, note } = localityOf(db, host, work)
     const held = commitmentsFor(db, host, host.facts?.observedAt ?? null)
