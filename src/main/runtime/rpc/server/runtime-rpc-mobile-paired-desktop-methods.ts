@@ -63,6 +63,9 @@ export const PAIRED_DESKTOP_METHODS = [
   'accounts.hostSignInSubmitCode',
   'accounts.hostSignInWait',
   'accounts.list',
+  // Remove deletes a saved account's folder on the Mac, as desktop Settings does.
+  'accounts.removeClaude',
+  'accounts.removeCodex',
   'accounts.renameClaude',
   'accounts.renameCodex',
   'accounts.selectClaude',
