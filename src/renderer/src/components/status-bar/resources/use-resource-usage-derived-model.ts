@@ -6,6 +6,8 @@ import {
   getRepoExecutionHostId,
   parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
+import type { RuntimeHostResourceNotice } from '../host-connections/runtime-host-resources'
+import { useResourceHostGroups } from './use-resource-host-groups'
 import { mergeSnapshotAndSessions } from './workspace-attribution/merge-snapshot-and-sessions'
 import { createResourceMergeCache } from './workspace-attribution/resource-chat-row-groups'
 import {
@@ -43,6 +45,9 @@ export function useResourceUsageDerivedModel({
   open,
   resourceSnapshot,
   runtimeHostResources,
+  runtimeHostNotices,
+  runtimeEnvironments,
+  sshTargetLabels,
   sessions,
   resourceSessionBindings,
   repos,
@@ -60,6 +65,9 @@ export function useResourceUsageDerivedModel({
   open: boolean
   resourceSnapshot: MemorySnapshot | null
   runtimeHostResources: readonly RuntimeHostResourceSample[]
+  runtimeHostNotices: readonly RuntimeHostResourceNotice[]
+  runtimeEnvironments: AppState['runtimeEnvironments']
+  sshTargetLabels: AppState['sshTargetLabels']
   sessions: readonly DaemonSession[]
   resourceSessionBindings: ResourceSessionBindingInputs
   repos: AppState['repos']
@@ -162,6 +170,15 @@ export function useResourceUsageDerivedModel({
     ]
   )
 
+  const hostGroups = useResourceHostGroups({
+    open,
+    unifiedRepos,
+    runtimeHostNotices,
+    runtimeEnvironments,
+    sshTargetLabels,
+    hostCtx: { worktreeById, ambiguousWorktreeIds, repoConnectionIdById, repoRuntimeHostIdById }
+  })
+
   // Why: open-only and keyed to the 2 s snapshot and daemon inventory; agent status is read here
   // rather than subscribed because it churns many times a second.
   const ownerSplit = useMemo(
@@ -249,7 +266,7 @@ export function useResourceUsageDerivedModel({
   )
 
   return {
-    unifiedRepos,
+    hostGroups,
     ownerSplit,
     sharedAgentUsage,
     orphanCount,

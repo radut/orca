@@ -53,10 +53,9 @@ export function ResourceUsageStatusSegment(): React.JSX.Element {
     setPopoverBodyNode,
     daemonActions,
     resourceSnapshot,
-    runtimeHostNotices,
     spaceScanReady,
     recordFeatureInteraction,
-    unifiedRepos,
+    hostGroups,
     orphanCount,
     triggerSessionCount,
     memoryMetricCopy,
@@ -198,7 +197,7 @@ export function ResourceUsageStatusSegment(): React.JSX.Element {
               {renderResourceUsagePopoverBody(
                 {
                   setPopoverBodyNode,
-                  unifiedRepos,
+                  hostGroups,
                   resourceSnapshot,
                   sortOption,
                   setSortOption,
@@ -216,8 +215,7 @@ export function ResourceUsageStatusSegment(): React.JSX.Element {
                   handleKillSession,
                   appCollapsed,
                   setAppCollapsed,
-                  daemonUnreachable,
-                  runtimeHostNotices
+                  daemonUnreachable
                 },
                 t
               )}
