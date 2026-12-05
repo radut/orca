@@ -26,7 +26,7 @@ import {
   ListRow,
   SectionHeader
 } from '../../components/list/ListGroup'
-import { intlLocaleFor } from '../../i18n/ui-intl-locale'
+import { intlLocaleFor, uiDateTimeFormat } from '../../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import { SettingsNote } from '../../settings/settings-screen-frame'
 import { radii, spacing, typography } from '../../theme/mobile-theme'
@@ -36,6 +36,7 @@ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { MobileBotTextButton } from '../MobileBotTextButton'
 import { botMemoryHistory, botMemoryUndo } from './bot-memory-operations'
 import type { MemoryActions } from './MobileBotMemory'
+import { CLOCK_TIME, SHORT_MONTH_DAY } from '../../../../src/shared/i18n/regional-date-time-format'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -60,7 +61,7 @@ function dayLabel(
   if (at >= today - DAY_MS) {
     return t('settings.bots.memoryHistory.yesterday', 'Yesterday')
   }
-  return new Intl.DateTimeFormat(intlLocale, { month: 'short', day: 'numeric' }).format(at)
+  return uiDateTimeFormat(SHORT_MONTH_DAY, intlLocale).format(at)
 }
 
 function HistoryRow(props: {
@@ -76,10 +77,7 @@ function HistoryRow(props: {
   const intlLocale = intlLocaleFor(useMobileUiLocale())
   const { row } = props
   const Icon = ICONS[botMemoryHistoryKind(row)]
-  const time = new Intl.DateTimeFormat(intlLocale, {
-    hour: 'numeric',
-    minute: '2-digit'
-  }).format(row.at)
+  const time = uiDateTimeFormat(CLOCK_TIME, intlLocale).format(row.at)
   const Chevron = props.open ? ChevronUp : ChevronDown
   // The desktop's tidy-up line explains Undo; on a phone row the name is enough.
   const author =
