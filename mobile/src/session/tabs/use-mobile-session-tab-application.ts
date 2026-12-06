@@ -7,7 +7,7 @@ import { orphanedMarkdownDraftTabs } from '../../files/session-documents/orphane
 import {
   pendingSelectionHandle,
   pendingSelectionTabId,
-  resolveLaunchedSelection,
+  landLaunchedSelection,
   withoutPendingHandle,
   withoutPendingTabId
 } from './pending-session-selection'
@@ -185,24 +185,24 @@ export function useMobileSessionTabApplication(scope: MobileSessionTerminalListM
       const outcome = { accepted: true as const, effectiveTabs: nextTabs, applicationRevision }
 
       const followsHost = result.navigationIntent === 'follow'
+      const pending = pendingSelectionRef.current
+      const { selection, landedTab } = landLaunchedSelection(pending, nextTabs)
       if (followsHost) {
         pendingSelectionRef.current = withoutPendingHandle(
-          pendingSelectionRef.current?.kind === 'launched' ? null : pendingSelectionRef.current
+          pending?.kind === 'launched' ? null : pending
         )
         pendingBrowserFocusPageIdRef.current = null
       } else {
-        const pending = pendingSelectionRef.current
-        const launch = resolveLaunchedSelection(pending, nextTabs)
-        pendingSelectionRef.current = launch.selection
-        if (launch.landedTabId && pending?.kind === 'launched') {
+        pendingSelectionRef.current = selection
+        if (landedTab && pending?.kind === 'launched') {
           // Release creation when its tab lands; prompt delivery can delay the reply by a minute.
           releaseTerminalCreateLock({ creatingTerminalRef, setCreating }, pending.lock)
         }
-        if (launch.landedTabId && clientRef.current) {
+        if (landedTab && clientRef.current) {
           // Launches carry no navigation; persist the pick or this device stays on its old host tab.
           void activateMobileSessionTab(clientRef.current, {
             worktree: `id:${result.worktree}`,
-            tabId: launch.landedTabId,
+            tabId: landedTab.id,
             notifyClients: false,
             navigation: 'caller',
             intent: 'user'
