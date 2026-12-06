@@ -24,6 +24,7 @@ import type {
   FleetHostWorker
 } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { fleetTrustChoice } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
+import { workerMoveTargetDetail } from '../../../src/shared/orchestration/fleet-dashboard/worker-move-targets'
 import type { BudgetField, MobileFleetActions } from './use-mobile-fleet-actions'
 import type { FleetUsageHost } from './use-mobile-fleet-host-memory'
 
@@ -260,7 +261,16 @@ export function MobileFleetSheets({
           'fleet.moveDialog.queuedDescription',
           'It moves now if it is resting. If it is in a turn, the move is queued and runs when that turn ends; it continues there from that turn.'
         )}
-        options={targets.map((h) => ({ value: h.environmentId, label: nameOf(h.environmentId) }))}
+        options={targets.map((h) => ({
+          value: h.environmentId,
+          label: nameOf(h.environmentId),
+          subtitle:
+            workerMoveTargetDetail(
+              t,
+              { trust: h.trust, ramLeftMib: h.room?.ramLeftMib ?? null },
+              (tier) => fleetTrustChoice(t, tier).label
+            ) ?? undefined
+        }))}
         selected=""
         onClose={close}
         onSelect={(to) => {
