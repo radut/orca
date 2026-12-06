@@ -187,7 +187,7 @@ export class StructuredAgentSessionUsageLimitContinue {
       turnItemId,
       continuable:
         cut !== null &&
-        this.enabled() &&
+        this.deps.host.usageLimitAutoContinue?.isEnabled(record?.provider) === true &&
         this.holds.schedulable(id, cut, this.deps.now()) &&
         record?.location.executionHostId === this.deps.host.store.hostId &&
         isUsageLimitChatOpen(this.deps.host.store, id),

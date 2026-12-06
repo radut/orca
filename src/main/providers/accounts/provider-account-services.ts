@@ -20,6 +20,8 @@ import type { ClaudeStatusLineRateLimits } from '../../../shared/agent-usage/rat
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { AGY_HOST_SELECTION } from '../../antigravity/agy-account-selection'
 import { createAntigravityAccountUsageRecorder } from '../../rate-limits/providers/antigravity/antigravity-account-usage'
+import { installAgentLoginSlots } from '../../agent-logins/agent-login-slot-registry'
+import { resolveLinkedClaudeUsage, resolveLinkedCodexUsage } from './linked-account-usage'
 import { resolveProviderUsagePolicy } from './provider-usage-policy'
 import { providerLiveUsageAccounts } from './provider-live-usage-accounts'
 
@@ -31,13 +33,13 @@ export type ProviderAccountServices = {
   claudeAccounts: ClaudeAccountService
 }
 
-export function createProviderAccountServices(
+export async function createProviderAccountServices(
   store: Store,
   options: {
     codexAccountLifecycle?: ConstructorParameters<typeof CodexAccountService>[3]
     setClaudeStatusLineListener: (listener: (event: ClaudeStatusLineRateLimits) => void) => void
   }
-): ProviderAccountServices {
+): Promise<ProviderAccountServices> {
   const agentView = getClaudeAgentViewService()
   void agentView.reconcile(store.getSettings())
   const rateLimits = new RateLimitService()
@@ -93,8 +95,10 @@ export function createProviderAccountServices(
       })
   })
   // Background quota polls must not boot stopped distros; user-driven resets may prepare them.
-  rateLimits.setCodexHomePathResolver((target) =>
-    resolveCodexRateLimitHomeUnlessStopped(codexRuntimeHome, target)
+  rateLimits.setCodexHomePathResolver(
+    async (target) =>
+      (target?.runtime === 'wsl' ? null : await resolveLinkedCodexUsage()) ??
+      resolveCodexRateLimitHomeUnlessStopped(codexRuntimeHome, target)
   )
   rateLimits.setCodexFetchTarget(getInitialCodexRateLimitTarget(store.getSettings()))
   // Read credentials where Kimi’s CLI refreshes its token, including WSL (#12370).
@@ -174,8 +178,10 @@ export function createProviderAccountServices(
       })
     }
   })
-  rateLimits.setClaudeAuthPreparationResolver((target) =>
-    claudeRuntimeAuth.prepareForRateLimitFetch(target)
+  rateLimits.setClaudeAuthPreparationResolver(
+    async (target) =>
+      (target?.runtime === 'wsl' ? null : await resolveLinkedClaudeUsage()) ??
+      claudeRuntimeAuth.prepareForRateLimitFetch(target)
   )
   // Live statusLine usage avoids OAuth endpoint polling and its 429s.
   options.setClaudeStatusLineListener((event) => {
@@ -271,5 +277,13 @@ export function createProviderAccountServices(
   )
   // Every host runs the poll timer; ticks fetch only while a window or remote reader watches.
   rateLimits.start({ fetchImmediately: false })
+  await installAgentLoginSlots({
+    store,
+    rateLimits,
+    claudeRuntimeAuth,
+    claudeAccounts,
+    codexAccounts,
+    codexRuntimeHome
+  })
   return { rateLimits, codexRuntimeHome, codexAccounts, claudeRuntimeAuth, claudeAccounts }
 }

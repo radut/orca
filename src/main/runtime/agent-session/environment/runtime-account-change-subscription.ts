@@ -1,3 +1,8 @@
+import { withLinkedAccountView } from '../../../agent-logins/agent-login-account-view'
+import {
+  getAgentLoginSlotRevision,
+  subscribeAgentLoginChanges
+} from '../../../agent-logins/agent-login-slot-registry'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { getManagedDataAccountService } from '../../../managed-data-accounts/service'
 import type { AccountsSnapshot, RuntimeAccountServices } from './runtime-account-controller'
@@ -57,8 +62,12 @@ export function subscribeRuntimeAccountChanges(
               ? {
                   snapshot: {
                     ...snapshots.dataAccounts(),
-                    claude: services.claudeAccounts.listAccounts(),
-                    codex: await services.codexAccounts.listAccounts(),
+                    loginSlotRevision: getAgentLoginSlotRevision(),
+                    claude: withLinkedAccountView('claude', services.claudeAccounts.listAccounts()),
+                    codex: withLinkedAccountView(
+                      'codex',
+                      await services.codexAccounts.listAccounts()
+                    ),
                     rateLimits: change.usage.rateLimits
                   },
                   generations: change.generations,
@@ -121,6 +130,8 @@ export function subscribeRuntimeAccountChanges(
   const unsubscribeRenames = [services.claudeAccounts, services.codexAccounts].map((accounts) =>
     accounts.onAccountRenamed(() => publish())
   )
+  // A converted agent's switch moves its link, not the services' selection, so say so here too.
+  const unsubscribeLinks = subscribeAgentLoginChanges(() => publish())
   return () => {
     active = false
     pending = undefined
@@ -128,5 +139,6 @@ export function subscribeRuntimeAccountChanges(
     unsubscribeUsage()
     unsubscribeLiveUsage?.()
     unsubscribeRenames.forEach((unsubscribe) => unsubscribe())
+    unsubscribeLinks()
   }
 }
