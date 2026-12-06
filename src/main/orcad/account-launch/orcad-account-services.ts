@@ -38,13 +38,8 @@ type OrcadAccountServices = {
   }
   listCodexSessionHomes: () => string[]
   attachToRuntime: (
-    runtime: Pick<
-      OrcaRuntimeService,
-      | 'setAccountServices'
-      | 'setCommitMessageAgentEnvironmentResolvers'
-      | 'dispatchOwnerNotice'
-      | 'hasRunningAccountTerminal'
-    >
+    // The whole runtime: the fleet's pieces bind to it here too.
+    runtime: OrcaRuntimeService
   ) => void
 }
 
