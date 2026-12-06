@@ -1,4 +1,4 @@
-import { Boxes, Server } from 'lucide-react'
+import { Boxes, Monitor, Server } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   fleetGroupLoad,
@@ -8,14 +8,17 @@ import {
 } from '../../../../shared/orchestration/fleet-dashboard/fleet-worker-groups'
 
 /** A coordinator's workers in two parts, VMs and machines then Kubernetes and pools, each grouped
- *  by machine or pool; renderEntry draws one worker (a compact row or a full card). */
+ *  by machine or pool; renderEntry draws one worker (a compact row or a full card). Remote hosts
+ *  only follow under Hosts, drawn by renderRemote, with no worker rows. */
 export function FleetWorkerGroups({
   tree,
   renderEntry,
+  renderRemote,
   listClassName = 'space-y-1'
 }: {
   tree: FleetWorkerTree
   renderEntry: (entry: FleetWorkerEntry) => React.JSX.Element
+  renderRemote?: (entry: FleetWorkerEntry) => React.JSX.Element
   listClassName?: string
 }): React.JSX.Element {
   const t = useTranslate()
@@ -39,6 +42,15 @@ export function FleetWorkerGroups({
         renderEntry={renderEntry}
         listClassName={listClassName}
       />
+      {renderRemote && tree.remote.length > 0 ? (
+        <section className="space-y-1.5">
+          <h4 className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+            <Monitor className="size-3.5" />
+            {t('fleet.tree.remoteHosts', 'Hosts, not workers ({{n}})', { n: tree.remote.length })}
+          </h4>
+          <ul className={listClassName}>{tree.remote.map(renderRemote)}</ul>
+        </section>
+      ) : null}
     </div>
   )
 }
