@@ -15,7 +15,7 @@ import { withBootstrapPairingEndpoint } from '../runtime/rpc/transports/websocke
 import { BOOTSTRAP_PAIRING_FILE_ENV, startServeBootstrapPairing } from './serve-bootstrap-pairing'
 import { HA_HANDOVER_FILE_ENV } from './serve-bootstrap-handover'
 
-const NOW = Date.now()
+const NOW = 1_800_000_000_000
 const KEY = 'S2V5S2V5S2V5S2V5S2V5S2V5S2V5S2V5S2V5S2V5S2U='
 const PAIRING: BootstrapPairing = {
   v: 1,
