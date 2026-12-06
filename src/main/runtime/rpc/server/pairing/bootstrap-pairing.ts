@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { BootstrapPairing } from '../../../../../shared/remote-runtime/pairing/bootstrap-pairing-link'
 import type { DeviceEntry, TokenDeviceEntry } from './device-entry'
@@ -73,12 +73,17 @@ export function answerBootstrapPairing(
 const MARKER_FILE = 'pairing-bootstrap.json'
 
 /** Bootstrap ids this home already adopted: one that is gone again was used or revoked, never re-added. */
-export function readAdoptedBootstraps(userDataPath: string): Set<string> {
-  const path = join(userDataPath, MARKER_FILE)
-  if (!existsSync(path)) {
-    return new Set()
+export async function readAdoptedBootstraps(userDataPath: string): Promise<Set<string>> {
+  let text: string
+  try {
+    text = await readFile(join(userDataPath, MARKER_FILE), 'utf8')
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return new Set()
+    }
+    throw error
   }
-  const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'))
+  const parsed: unknown = JSON.parse(text)
   const ids =
     parsed && typeof parsed === 'object' && 'adopted' in parsed && Array.isArray(parsed.adopted)
       ? parsed.adopted.filter((id): id is string => typeof id === 'string')
@@ -86,8 +91,11 @@ export function readAdoptedBootstraps(userDataPath: string): Set<string> {
   return new Set(ids)
 }
 
-export function writeAdoptedBootstraps(userDataPath: string, ids: ReadonlySet<string>): void {
+export async function writeAdoptedBootstraps(
+  userDataPath: string,
+  ids: ReadonlySet<string>
+): Promise<void> {
   const path = join(userDataPath, MARKER_FILE)
-  writeFileSync(`${path}.next`, JSON.stringify({ adopted: [...ids] }), { mode: 0o600 })
-  renameSync(`${path}.next`, path)
+  await writeFile(`${path}.next`, JSON.stringify({ adopted: [...ids] }), { mode: 0o600 })
+  await rename(`${path}.next`, path)
 }

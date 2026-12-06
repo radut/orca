@@ -33,7 +33,10 @@ export async function buildServePairingReadiness(
     setWorkerRole(true)
   }
   if (!isWorkerRole()) {
-    startServeBootstrapPairing(rpc, userDataPath)
+    // A broken install link must not stop the server; it only stays unpaired.
+    await startServeBootstrapPairing(rpc, userDataPath).catch((error: unknown) =>
+      console.warn(`[serve] Bootstrap pairing skipped: ${String(error)}`)
+    )
   }
   const offer = options.noPairing
     ? ({

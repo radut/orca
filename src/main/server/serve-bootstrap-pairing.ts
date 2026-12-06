@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { parseBootstrapPairingLink } from '../../shared/remote-runtime/pairing/bootstrap-pairing-link'
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import {
@@ -21,12 +21,12 @@ type BootstrapRpc = Pick<OrcaRuntimeRpcServer, 'getDeviceRegistry' | 'getE2EEPub
  * and token become a single-use ticket on first start (never again once used, revoked or expired),
  * and the bootstrap path answers with this server's key until a client signs in with it.
  */
-export function startServeBootstrapPairing(
+export async function startServeBootstrapPairing(
   rpc: BootstrapRpc,
   userDataPath: string | null,
   env: NodeJS.ProcessEnv = process.env,
   now: () => number = Date.now
-): void {
+): Promise<void> {
   const file = env[BOOTSTRAP_PAIRING_FILE_ENV]?.trim()
   if (!file) {
     return
@@ -43,7 +43,7 @@ export function startServeBootstrapPairing(
   }
   let text: string
   try {
-    text = readFileSync(file, 'utf8')
+    text = await readFile(file, 'utf8')
   } catch (error) {
     console.warn(`[serve] Bootstrap pairing skipped: cannot read ${file} (${String(error)}).`)
     return
@@ -53,7 +53,7 @@ export function startServeBootstrapPairing(
     console.warn(`[serve] Bootstrap pairing skipped: ${file} holds no bootstrap pairing link.`)
     return
   }
-  const adopted = readAdoptedBootstraps(home)
+  const adopted = await readAdoptedBootstraps(home)
   if (adopted.size > 0 && !adopted.has(pairing.deviceId)) {
     // Only the first start's link counts: a link set later (an upgrade) never adds a pairing.
     console.warn(
@@ -67,7 +67,7 @@ export function startServeBootstrapPairing(
     } else {
       registry.adoptBootstrapDevice(bootstrapDeviceEntry(pairing, now()))
     }
-    writeAdoptedBootstraps(home, new Set([...adopted, pairing.deviceId]))
+    await writeAdoptedBootstraps(home, new Set([...adopted, pairing.deviceId]))
   }
   setBootstrapPairingResponder((deviceId) =>
     deviceId === pairing.deviceId

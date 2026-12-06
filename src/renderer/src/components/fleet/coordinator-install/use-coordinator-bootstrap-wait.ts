@@ -9,7 +9,12 @@ export type BootstrapWait =
   | { phase: 'waiting'; probe: BootstrapPairingProbe | null }
   | { phase: 'pairing' }
   | { phase: 'paired'; environmentId: string; name: string }
-  | { phase: 'failed'; message: string }
+  | { phase: 'failed'; failure: BootstrapWaitFailure }
+
+export type BootstrapWaitFailure =
+  | { reason: 'unsupported' }
+  | { reason: Extract<BootstrapPairingProbe, { state: 'invalid' }>['reason'] }
+  | { reason: 'pairing-refused'; message: string }
 
 /**
  * After the install command is copied: asks the new coordinator every few seconds whether it offers
@@ -42,7 +47,7 @@ export function useCoordinatorBootstrapWait(onPaired: (environmentId: string) =>
         return
       }
       if (!api.probeBootstrapPairing) {
-        setWait({ phase: 'failed', message: 'This client cannot pair by install link.' })
+        setWait({ phase: 'failed', failure: { reason: 'unsupported' } })
         return
       }
       const probe = await api.probeBootstrapPairing({ pairingCode: link }).catch(() => null)
@@ -50,7 +55,7 @@ export function useCoordinatorBootstrapWait(onPaired: (environmentId: string) =>
         return
       }
       if (probe?.state === 'invalid') {
-        setWait({ phase: 'failed', message: invalidText(probe.reason) })
+        setWait({ phase: 'failed', failure: { reason: probe.reason } })
         return
       }
       if (probe?.state !== 'ready') {
@@ -64,7 +69,10 @@ export function useCoordinatorBootstrapWait(onPaired: (environmentId: string) =>
         return
       }
       if (!result.ok) {
-        setWait({ phase: 'failed', message: result.message })
+        setWait({
+          phase: 'failed',
+          failure: { reason: 'pairing-refused', message: result.message }
+        })
         return
       }
       useAppStore.getState().setRuntimeEnvironments(await api.list())
@@ -80,17 +88,4 @@ export function useCoordinatorBootstrapWait(onPaired: (environmentId: string) =>
   }, [])
 
   return { wait, start, stop }
-}
-
-function invalidText(
-  reason: Extract<BootstrapPairingProbe, { state: 'invalid' }>['reason']
-): string {
-  switch (reason) {
-    case 'expired':
-      return 'The install link expired before the coordinator answered. Copy a new install command.'
-    case 'proof-mismatch':
-      return 'Something at that address answered without the install link’s secret. Nothing was paired; check the address.'
-    default:
-      return 'This is not an install link.'
-  }
 }

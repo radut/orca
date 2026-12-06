@@ -130,6 +130,13 @@ export function coordinatorEndpoint(
 /** Chart values the form sets (no secret among them). */
 export function coordinatorChartValues(form: CoordinatorInstallForm): [string, unknown][] {
   const at = form.image.indexOf('@')
+  const store: [string, unknown][] = form.ha
+    ? [
+        ['ha.s3.endpoint', form.s3.endpoint],
+        ['ha.s3.bucket', form.s3.bucket],
+        ['ha.s3.credentialsSecret', form.s3.credentialsSecret]
+      ]
+    : []
   return [
     ['image.repository', form.image.slice(0, at)],
     ['image.digest', form.image.slice(at + 1)],
@@ -138,13 +145,7 @@ export function coordinatorChartValues(form: CoordinatorInstallForm): [string, u
     ['persistence.size', form.storageSize],
     ['persistence.storageClass', form.storageClass],
     ['ha.enabled', form.ha],
-    ...(form.ha
-      ? ([
-          ['ha.s3.endpoint', form.s3.endpoint],
-          ['ha.s3.bucket', form.s3.bucket],
-          ['ha.s3.credentialsSecret', form.s3.credentialsSecret]
-        ] as [string, unknown][])
-      : [])
+    ...store
   ]
 }
 

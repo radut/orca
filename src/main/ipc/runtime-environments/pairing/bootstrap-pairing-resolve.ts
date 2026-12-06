@@ -12,11 +12,15 @@ import {
 
 const PROBE_TIMEOUT_MS = 4_000
 
+export type BootstrapFetch = (url: string, init: RequestInit) => Promise<Response>
+
 function asAnswer(value: unknown): BootstrapPairingAnswer | null {
   if (!value || typeof value !== 'object') {
     return null
   }
-  const { v, publicKeyB64, proof } = value as Record<string, unknown>
+  const v = 'v' in value ? value.v : undefined
+  const publicKeyB64 = 'publicKeyB64' in value ? value.publicKeyB64 : undefined
+  const proof = 'proof' in value ? value.proof : undefined
   return v === 1 &&
     typeof publicKeyB64 === 'string' &&
     /^[A-Za-z0-9+/]{43}=$/.test(publicKeyB64) &&
@@ -37,7 +41,7 @@ export type ResolvedBootstrapPairing =
  */
 export async function resolveBootstrapPairing(
   input: string,
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl: BootstrapFetch = fetch,
   now: () => number = Date.now
 ): Promise<ResolvedBootstrapPairing> {
   const pairing = parseBootstrapPairingLink(input)

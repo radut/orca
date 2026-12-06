@@ -20,7 +20,11 @@ import {
 import { mintCoordinatorBootstrapLink } from '../../../../../shared/orchestration/coordinator-install/coordinator-bootstrap-mint'
 import { CreateCoordinatorFields, type CoordinatorFormText } from './CreateCoordinatorFields'
 import { saveK8sCoordinatorRecord } from './k8s-coordinator-records'
-import { useCoordinatorBootstrapWait, type BootstrapWait } from './use-coordinator-bootstrap-wait'
+import {
+  useCoordinatorBootstrapWait,
+  type BootstrapWait,
+  type BootstrapWaitFailure
+} from './use-coordinator-bootstrap-wait'
 
 function textOf(form: CoordinatorInstallForm): CoordinatorFormText {
   return { ...form, port: String(form.port) }
@@ -198,7 +202,7 @@ function WaitStatus({
   if (wait.phase === 'failed') {
     return (
       <p role="alert" className="text-sm text-destructive">
-        {wait.message}
+        {failureText(wait.failure, t)}
       </p>
     )
   }
@@ -216,4 +220,25 @@ function WaitStatus({
       </p>
     </div>
   ) : null
+}
+
+function failureText(failure: BootstrapWaitFailure, t: ReturnType<typeof useTranslate>): string {
+  switch (failure.reason) {
+    case 'unsupported':
+      return t('fleet.coordinatorInstall.unsupported', 'This client cannot pair by install link.')
+    case 'expired':
+      return t(
+        'fleet.coordinatorInstall.expired',
+        'The install link expired before the coordinator answered. Copy a new install command.'
+      )
+    case 'proof-mismatch':
+      return t(
+        'fleet.coordinatorInstall.proofMismatch',
+        'Something at that address answered without the install link’s secret. Nothing was paired; check the address.'
+      )
+    case 'not-a-bootstrap-link':
+      return t('fleet.coordinatorInstall.notInstallLink', 'This is not an install link.')
+    case 'pairing-refused':
+      return failure.message
+  }
 }

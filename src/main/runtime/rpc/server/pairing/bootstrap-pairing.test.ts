@@ -5,7 +5,10 @@ import {
   type BootstrapPairing
 } from '../../../../../shared/remote-runtime/pairing/bootstrap-pairing-link'
 import { decodePairingOffer } from '../../../../../shared/remote-runtime/pairing/pairing'
-import { resolveBootstrapPairing } from '../../../../ipc/runtime-environments/pairing/bootstrap-pairing-resolve'
+import {
+  resolveBootstrapPairing,
+  type BootstrapFetch
+} from '../../../../ipc/runtime-environments/pairing/bootstrap-pairing-resolve'
 import { answerBootstrapPairing, bootstrapDeviceEntry } from './bootstrap-pairing'
 
 const NOW = 1_800_000_000_000
@@ -20,8 +23,8 @@ const PAIRING: BootstrapPairing = {
   name: 'coordinator'
 }
 
-function serve(answer: unknown, status = 200): typeof fetch {
-  return (async () => new Response(JSON.stringify(answer), { status })) as typeof fetch
+function serve(answer: unknown, status = 200): BootstrapFetch {
+  return async () => new Response(JSON.stringify(answer), { status })
 }
 
 describe('bootstrap pairing', () => {
@@ -62,9 +65,9 @@ describe('bootstrap pairing', () => {
 
   it('waits while the server is not up or offers nothing, and refuses an expired link', async () => {
     const link = encodeBootstrapPairingLink(PAIRING)
-    const down = (async () => {
+    const down: BootstrapFetch = async () => {
       throw new Error('ECONNREFUSED')
-    }) as typeof fetch
+    }
     expect((await resolveBootstrapPairing(link, down, () => NOW)).state).toBe('waiting')
     expect((await resolveBootstrapPairing(link, serve('not found', 404), () => NOW)).state).toBe(
       'waiting'
