@@ -23,6 +23,12 @@ export const WORKER_JOIN_METHODS = {
   workerImageGet: 'orchestration.workerImageGet',
   /** {image, version?} -> { workerImage }; null image clears it */
   workerImageSet: 'orchestration.workerImageSet',
+  /** {ref, version} | {ref: null} -> the worker image status, with workerChart */
+  workerChartSet: 'orchestration.workerChartSet',
+  /** {pool} -> JoinablePoolInstallCommand: mints a pool link into one helm command */
+  poolInstallCommand: 'orchestration.joinablePoolInstallCommand',
+  /** {pool} -> JoinablePoolValues: chart values for a Secret you manage; no link minted */
+  poolValues: 'orchestration.joinablePoolValues',
   /** Worker machine, local CLI: {link} -> { started, reason? }; the link never goes on argv. */
   localJoin: 'orchestration.workerJoinLocal',
   /** Worker machine, local CLI: {} -> { left } */
