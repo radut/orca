@@ -6,9 +6,9 @@ Pair with it (one time; Orca's Create coordinator dialog does this by itself onc
 
   {{ .Values.pairing.bootstrap }}
 
-Paste that link in Orca (Fleet > New > Pair a host, or Settings > Servers > Add server). On a phone, make a
-QR code of it. It works once and expires; the coordinator accepts no other pairing until you add one from
-a paired client.
+Paste that link in Orca on a desktop (Fleet > New > Pair a host, or Settings > Servers > Add server). It
+works once and expires; pair phones and other clients from that desktop afterwards. Keep the link private
+until it is used: whoever pairs first owns this coordinator.
 {{- else if .Values.pairing.existingSecret }}
 
 The one-time pairing link is in Secret {{ .Values.pairing.existingSecret }} (key link).

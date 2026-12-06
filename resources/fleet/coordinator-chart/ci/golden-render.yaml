@@ -606,6 +606,7 @@ spec:
         - {name: ORCA_SERVE_PORT, value: "6768"}
         - {name: ORCA_ELECTRON_NO_SANDBOX, value: "1"}
         - {name: ORCA_PAIRING_BOOTSTRAP_FILE, value: /run/orca-bootstrap/link}
+        # HA keeps the adopted-link record in user data, handed over to the next leader with the devices.
         - {name: ORCA_PAIRING_BOOTSTRAP_STATE_DIR, value: /var/lib/orca}
         - {name: ORCA_COORDINATOR_EPOCH, value: "1"}
         - {name: ORCA_COORDINATOR_FENCE_FILE, value: /var/lib/orca/coordinator-fence.json}

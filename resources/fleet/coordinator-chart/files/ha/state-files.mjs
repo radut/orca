@@ -12,6 +12,8 @@ const MAX_STATE_BYTES = 768 * 1024
  *  files only: usage logs and caches a new leader rebuilds stay out, so the Secret limit never decides a takeover. */
 export const STATE_ALLOWLIST = [
   'orca-devices.json',
+  // Which one-time install link this coordinator adopted: a takeover never adopts it again.
+  'pairing-bootstrap.json',
   'orca-environments.json',
   'orca-host-instance.json',
   'runtime-network-source-policy.json',

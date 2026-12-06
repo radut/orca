@@ -570,7 +570,8 @@ data:
         leaseFile: join(runDir, 'lease.json'),
         announceFile: join(runDir, 'announce.json'),
         statusFile: join(runDir, 'status.json'),
-        litestreamConfig: join(runDir, 'litestream.yml'),
+        // Never in runDir: the orca container can write there, and Litestream expands the store keys into this file.
+        litestreamConfig: env.ORCA_HA_LITESTREAM_CONFIG?.trim() || join(runDir, 'litestream.yml'),
         litestream: env.ORCA_HA_LITESTREAM?.trim() || '/opt/orca-ha/bin/litestream',
         servePort: Number(env.ORCA_HA_SERVE_PORT ?? 6768),
         healthPort: Number(env.ORCA_HA_HEALTH_PORT ?? 8086),
@@ -1136,6 +1137,8 @@ data:
      *  files only: usage logs and caches a new leader rebuilds stay out, so the Secret limit never decides a takeover. */
     export const STATE_ALLOWLIST = [
       'orca-devices.json',
+      // Which one-time install link this coordinator adopted: a takeover never adopts it again.
+      'pairing-bootstrap.json',
       'orca-environments.json',
       'orca-host-instance.json',
       'runtime-network-source-policy.json',
@@ -1854,7 +1857,7 @@ spec:
         app.kubernetes.io/instance: example
         app.kubernetes.io/component: coordinator
       annotations:
-        checksum/scripts: 33f3aa2aa0dd2af219f41c7ba663fa115c7162a04a68f7c0f8599139428b8b50
+        checksum/scripts: bfdce863de238b565e4684a2140088fe2e5345892c0b018e648a0264a9e62685
     spec:
       automountServiceAccountToken: false
       serviceAccountName: example
@@ -1933,6 +1936,8 @@ spec:
         - {name: S3_BUCKET, value: "orca-coordinator-replica"}
         - {name: ORCA_HA_REPLICA_PREFIX, value: "coordinator"}
         - {name: ORCA_HA_KUBE_API_DIR, value: /run/kube-api}
+        # Only this container mounts it: the orca container must not rewrite what Litestream runs with the keys.
+        - {name: ORCA_HA_LITESTREAM_CONFIG, value: /run/orca-ha-private/litestream.yml}
         - {name: ORCA_HA_LEASE_NAME, value: "example-leader"}
         - {name: ORCA_HA_STATE_SECRET, value: "example-state"}
         - {name: ORCA_HA_IDENTITY_SECRET, value: "example-identity"}
@@ -1974,6 +1979,7 @@ spec:
         - {name: ha-scripts, mountPath: /opt/orca-ha/scripts, readOnly: true}
         - {name: ha-bin, mountPath: /opt/orca-ha/bin, readOnly: true}
         - {name: ha-run, mountPath: /run/orca-ha}
+        - {name: ha-private, mountPath: /run/orca-ha-private}
         - {name: kube-api, mountPath: /run/kube-api, readOnly: true}
         - {name: tmp, mountPath: /tmp}
       - name: orca
@@ -1990,7 +1996,6 @@ spec:
         - {name: ORCA_SERVE_PORT, value: "6768"}
         - {name: ORCA_ELECTRON_NO_SANDBOX, value: "1"}
         - {name: ORCA_PAIRING_BOOTSTRAP_FILE, value: /run/orca-bootstrap/link}
-        - {name: ORCA_PAIRING_BOOTSTRAP_STATE_DIR, value: /var/lib/orca}
         - name: POD_IP
           valueFrom: {fieldRef: {fieldPath: status.podIP}}
         securityContext:
@@ -2044,6 +2049,8 @@ spec:
           name: example-ha-scripts
           defaultMode: 0444
       - name: ha-run
+        emptyDir: {medium: Memory, sizeLimit: 1Mi}
+      - name: ha-private
         emptyDir: {medium: Memory, sizeLimit: 1Mi}
       - name: ha-bin
         emptyDir: {sizeLimit: 200Mi}

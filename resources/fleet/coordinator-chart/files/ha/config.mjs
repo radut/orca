@@ -51,7 +51,8 @@ export function readConfig(env) {
     leaseFile: join(runDir, 'lease.json'),
     announceFile: join(runDir, 'announce.json'),
     statusFile: join(runDir, 'status.json'),
-    litestreamConfig: join(runDir, 'litestream.yml'),
+    // Never in runDir: the orca container can write there, and Litestream expands the store keys into this file.
+    litestreamConfig: env.ORCA_HA_LITESTREAM_CONFIG?.trim() || join(runDir, 'litestream.yml'),
     litestream: env.ORCA_HA_LITESTREAM?.trim() || '/opt/orca-ha/bin/litestream',
     servePort: Number(env.ORCA_HA_SERVE_PORT ?? 6768),
     healthPort: Number(env.ORCA_HA_HEALTH_PORT ?? 8086),
