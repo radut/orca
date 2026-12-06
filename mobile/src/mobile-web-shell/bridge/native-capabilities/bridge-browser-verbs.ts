@@ -95,3 +95,9 @@ export const BRIDGE_IMPLICIT_NATIVE_VERBS = [
 export function bridgePageGrants(routeGrants: readonly string[]): readonly string[] {
   return [...BRIDGE_SHELL_GRANTS, ...routeGrants, ...BRIDGE_IMPLICIT_NATIVE_VERBS]
 }
+
+/** The verbs the shell serves itself once the phone-drawn browser has taken its own. */
+export type ShellChainVerb = Exclude<
+  BridgeNativeVerb,
+  'native.browser.local' | 'native.browser.view'
+>

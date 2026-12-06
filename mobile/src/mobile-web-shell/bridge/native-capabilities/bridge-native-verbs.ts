@@ -27,6 +27,7 @@ import {
   sharedAgentsParamsSchema,
   sharedAgentsResultSchema
 } from './bridge-shared-agents-verb'
+import { BRIDGE_CHAT_FORK_NATIVE_VERB, BRIDGE_CHAT_FORK_VERB } from './bridge-chat-fork-verb'
 import {
   BRIDGE_DIRECT_PAIRINGS_VERB,
   directPairingsParamsSchema,
@@ -64,17 +65,13 @@ export const BRIDGE_NATIVE_VERB_NAMES = [
   BRIDGE_SPEECH_VERB,
   BRIDGE_STORE_VERB,
   'native.a11y.announce',
+  BRIDGE_CHAT_FORK_VERB,
   'native.link.open',
   BRIDGE_SHARED_AGENTS_VERB,
   BRIDGE_DIRECT_PAIRINGS_VERB
 ] as const
 
 export type BridgeNativeVerb = (typeof BRIDGE_NATIVE_VERB_NAMES)[number]
-/** The verbs the shell serves itself once the phone-drawn browser has taken its own. */
-export type ShellChainVerb = Exclude<
-  BridgeNativeVerb,
-  'native.browser.local' | 'native.browser.view'
->
 
 // Served by downloading a workspace file for a system viewer or sheet.
 export type BridgeHostFileVerb = Extract<
@@ -281,6 +278,7 @@ export const BRIDGE_NATIVE_VERBS: Readonly<Record<BridgeNativeVerb, BridgeNative
     params: a11yAnnounceParamsSchema,
     result: a11yAnnounceResultSchema
   },
+  ...BRIDGE_CHAT_FORK_NATIVE_VERB,
   'native.link.open': {
     params: linkOpenParamsSchema,
     result: linkOpenResultSchema
