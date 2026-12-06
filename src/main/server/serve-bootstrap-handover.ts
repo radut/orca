@@ -14,7 +14,10 @@ async function handedOverHash(file: string, path: string): Promise<string | null
       return null
     }
     const { files } = parsed
-    const hash: unknown = files && typeof files === 'object' ? Reflect.get(files, path) : undefined
+    if (!files || typeof files !== 'object') {
+      return null
+    }
+    const hash = Object.entries(files).find(([name]) => name === path)?.[1]
     return typeof hash === 'string' ? hash : null
   } catch {
     return null

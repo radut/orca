@@ -90,8 +90,7 @@ const EMPTY_MARKER: BootstrapMarker = {
   retired: new Set()
 }
 
-function idsOf(parsed: object, key: string): Set<string> {
-  const value: unknown = key in parsed ? Reflect.get(parsed, key) : undefined
+function idsOf(value: unknown): Set<string> {
   return new Set(
     Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
   )
@@ -112,9 +111,9 @@ export async function readBootstrapMarker(home: string): Promise<BootstrapMarker
     return EMPTY_MARKER
   }
   return {
-    adopted: idsOf(parsed, 'adopted'),
-    answered: idsOf(parsed, 'answered'),
-    retired: idsOf(parsed, 'retired')
+    adopted: idsOf('adopted' in parsed ? parsed.adopted : undefined),
+    answered: idsOf('answered' in parsed ? parsed.answered : undefined),
+    retired: idsOf('retired' in parsed ? parsed.retired : undefined)
   }
 }
 
