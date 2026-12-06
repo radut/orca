@@ -127,6 +127,10 @@ export async function createOrcadAccountServices(args: {
         (notice) => runtime.dispatchOwnerNotice(notice, store.getSettings().notifications),
         (agent) => runtime.hasRunningAccountTerminal(agent)
       )
+      // The fleet's host, pool and worker-account pieces bind once the runtime has its accounts.
+      void import('../../startup/runtime-startup/fleet-integration-wiring')
+        .then((m) => m.wireFleetPieces(runtime))
+        .catch((error: unknown) => console.warn('[fleet] wiring failed', error))
     }
   }
 }
