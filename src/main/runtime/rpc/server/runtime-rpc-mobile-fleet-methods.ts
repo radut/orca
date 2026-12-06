@@ -1,4 +1,5 @@
 import { MOBILE_HOST_UPDATE_RPC_METHODS } from './runtime-rpc-mobile-host-update-methods'
+import { MOBILE_AI_REVIEW_RPC_METHODS } from './runtime-rpc-mobile-ai-review-methods'
 
 /** The Fleet screen's methods, run on the coordinator the phone is paired with; spread into the
  *  execution-host routes. Its actions check for a person (the app or the paired phone) themselves. */
@@ -27,8 +28,9 @@ const MOBILE_FLEET_RPC_METHODS = [
   'orchestration.joinablePoolDelete'
 ]
 
-/** Fleet and software-update routes both run on the computer the phone targets. */
-export const MOBILE_FLEET_AND_HOST_UPDATE_RPC_METHODS = [
+/** Fleet, software-update and AI review routes all run on the computer the phone targets. */
+export const MOBILE_FLEET_UPDATE_AND_REVIEW_RPC_METHODS = [
   ...MOBILE_FLEET_RPC_METHODS,
-  ...MOBILE_HOST_UPDATE_RPC_METHODS
+  ...MOBILE_HOST_UPDATE_RPC_METHODS,
+  ...MOBILE_AI_REVIEW_RPC_METHODS
 ]
