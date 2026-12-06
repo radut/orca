@@ -8,11 +8,11 @@ import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from '../sidebar/chrome/sidebar-na
 export default function FleetSidebarEntry(): React.JSX.Element {
   const t = useTranslate()
   const openFleetPage = useAppStore((s) => s.openFleetPage)
-  const active = useAppStore((s) => s.activeView === 'fleet')
+  const active = useAppStore((s) => s.activeView === 'fleet' && s.fleetView.target.kind === 'local')
   return (
     <button
       type="button"
-      onClick={openFleetPage}
+      onClick={() => openFleetPage()}
       aria-current={active ? 'page' : undefined}
       className={cn(
         'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
