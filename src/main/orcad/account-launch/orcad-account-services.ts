@@ -1,4 +1,5 @@
 import type { Store } from '../../persistence/loading-store/store'
+import { bindAgentLoginNotices } from '../../agent-logins/agent-login-slot-registry'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type {
   GetSelectedCodexHomePath,
@@ -39,13 +40,16 @@ type OrcadAccountServices = {
   attachToRuntime: (
     runtime: Pick<
       OrcaRuntimeService,
-      'setAccountServices' | 'setCommitMessageAgentEnvironmentResolvers'
+      | 'setAccountServices'
+      | 'setCommitMessageAgentEnvironmentResolvers'
+      | 'dispatchOwnerNotice'
+      | 'hasRunningAccountTerminal'
     >
   ) => void
 }
 
 /** WSL accounts remain desktop-owned, including pushed CODEX_HOME and structured launch selection. */
-export function createOrcadAccountServices(args: {
+export async function createOrcadAccountServices(args: {
   store: Store
   setClaudeStatusLineListener: (
     listener: ((event: ClaudeStatusLineRateLimits) => void) | null
@@ -57,12 +61,12 @@ export function createOrcadAccountServices(args: {
     readLaunchHome: (launchEnv?: NodeJS.ProcessEnv) => string | null
   }
   isWslHost?: () => boolean
-}): OrcadAccountServices | null {
+}): Promise<OrcadAccountServices | null> {
   if ((args.isWslHost ?? isWslHostOrcadProcess)()) {
     return null
   }
   const { store, clientCodexHomes } = args
-  const services = createProviderAccountServices(store, {
+  const services = await createProviderAccountServices(store, {
     setClaudeStatusLineListener: args.setClaudeStatusLineListener
   })
   args.registerCleanup(() => {
@@ -119,6 +123,10 @@ export function createOrcadAccountServices(args: {
         prepareForClaudeLaunch: prepareClaudeAuth,
         resolveBaseEnvironment: () => resolveHostAgentBaseEnvironment(store.getSettings())
       })
+      bindAgentLoginNotices(
+        (notice) => runtime.dispatchOwnerNotice(notice, store.getSettings().notifications),
+        (agent) => runtime.hasRunningAccountTerminal(agent)
+      )
     }
   }
 }
