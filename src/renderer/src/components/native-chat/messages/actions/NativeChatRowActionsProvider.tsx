@@ -1,3 +1,4 @@
+import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { useMemo } from 'react'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
@@ -30,7 +31,7 @@ function chatTabLabel(tabId: string, worktreeId: string): string | undefined {
 
 /** The workspace showing a chat's tab; a fork into a new worktree lives apart from its source. */
 function openChatWorkspaceId(sessionId: string, fallback: string): string {
-  const tabs = Object.values(useAppStore.getState().unifiedTabsByWorktree).flat()
+  const tabs = ownWorkspaceValues(useAppStore.getState().unifiedTabsByWorktree).flat()
   return (
     tabs.find((tab) => tab.contentType === 'agent-session' && tab.entityId === sessionId)
       ?.worktreeId ?? fallback
