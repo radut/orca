@@ -115,6 +115,9 @@ jobs:
           set -eu
           c=$RUNNER_TEMP/chart/worker-pool-chart
           ref="$IMAGE@$DIGEST"
+          # Published charts default to this delivery's image: never empty, overridable with --set.
+          case "$DIGEST" in sha256:????????????????????????????????????????????????????????????????) ;; *) echo "bad digest $DIGEST" >&2; exit 1 ;; esac
+          [ -n "$IMAGE" ] || { echo "no image" >&2; exit 1; }
           # chart version: SemVer build metadata (+...) is dropped by OCI tags, so use the image tag form
           yq -i ".image.repository = \"$IMAGE\" | .image.digest = \"$DIGEST\"" "$c/values.yaml"
           helm package "$c" --version "$TAG" --app-version "$VERSION" -d "$RUNNER_TEMP/pkg"
@@ -126,6 +129,7 @@ jobs:
           cc=$RUNNER_TEMP/chart/coordinator-chart
           if [ -n "$COORDINATOR_CHART_SHA256" ]; then
             yq -i ".image.repository = \"$IMAGE\" | .image.digest = \"$DIGEST\"" "$cc/values.yaml"
+            [ "$(yq -r .image.digest "$cc/values.yaml")" = "$DIGEST" ] || { echo "coordinator chart image not set" >&2; exit 1; }
             helm package "$cc" --version "$TAG" --app-version "$VERSION" -d "$RUNNER_TEMP/pkg-coordinator"
             helm push "$RUNNER_TEMP/pkg-coordinator/"*.tgz "$CHARTS"
             coordinator="$CHARTS/$(yq -r .name "$cc/Chart.yaml")"
