@@ -1020,7 +1020,8 @@
       "automations": "Automations",
       "sharedLinks": "Shared links",
       "mcpServers": "MCP servers",
-      "fleet": "Fleet"
+      "fleet": "Fleet",
+      "openFleetHint": "Opens this computer's Fleet: its resources and workers"
     },
     "deleteConfirm": {
       "changes_one": "{{count}} uncommitted change",
