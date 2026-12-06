@@ -169,7 +169,6 @@ export class DeviceRegistryStore {
     }
   }
 
-  /** Writes `devices` merged over the file as it is now; memory takes the result. */
   /** A bootstrap pairing's row, minted before this host existed with its own id and token. False
    *  when that id already has a row, so a restart never re-adds one a client used or an admin removed. */
   adoptBootstrapDevice(entry: TokenDeviceEntry): boolean {
@@ -182,6 +181,7 @@ export class DeviceRegistryStore {
     return true
   }
 
+  /** Writes `devices` merged over the file as it is now; memory takes the result. */
   protected save(
     devices: readonly DeviceEntry[],
     options: { durable?: boolean } = {},

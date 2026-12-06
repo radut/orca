@@ -4,4 +4,4 @@ image:
 service:
   address: 203.0.113.10
 pairing:
-  bootstrap: orca://pair?bootstrap=eyJ2IjoxfQ
+  existingSecret: example-pairing

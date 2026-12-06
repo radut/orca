@@ -128,6 +128,16 @@ export class StateSecret {
     return Object.fromEntries(Object.entries(written.data ?? {}).map(([key, value]) => [pathOf(key), value]))
   }
 
+  /** Marks the store seeded (see first-term.mjs); refuses once another term claimed the Secret. */
+  async markSeeded(epoch, annotation) {
+    const current = await this.read()
+    if (StateSecret.epochOf(current) !== epoch) {
+      throw new StaleStateError(StateSecret.epochOf(current), epoch)
+    }
+    const annotations = { ...current.metadata?.annotations, [annotation]: 'true' }
+    await this.api('PUT', this.path, { ...current, metadata: { ...current.metadata, annotations } })
+  }
+
   /** Paths whose content differs from the last hand-over (for the log when a write fails). */
   changedSince(files) {
     const last = this.lastWritten ?? {}

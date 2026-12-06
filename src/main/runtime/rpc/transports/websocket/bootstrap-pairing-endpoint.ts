@@ -1,8 +1,8 @@
-import type { RequestListener } from 'node:http'
+import type { RequestListener, ServerResponse } from 'node:http'
 import { BOOTSTRAP_PAIRING_PATH } from '../../../../../shared/remote-runtime/pairing/bootstrap-pairing-link'
 import type { BootstrapPairingAnswer } from '../../server/pairing/bootstrap-pairing'
 
-type Responder = (deviceId: string) => BootstrapPairingAnswer | null
+type Responder = (deviceId: string) => Promise<BootstrapPairingAnswer | null>
 
 let responder: Responder | null = null
 
@@ -21,16 +21,22 @@ export function withBootstrapPairingEndpoint(next: RequestListener): RequestList
       return
     }
     const deviceId = new URLSearchParams(query).get('d') ?? ''
-    const answer = responder && deviceId.length <= 64 ? responder(deviceId) : null
-    response.setHeader('Cache-Control', 'no-store')
-    if (!answer) {
-      response.statusCode = 404
-      response.setHeader('Content-Type', 'text/plain; charset=utf-8')
-      response.end('not found\n')
-      return
-    }
-    response.statusCode = 200
-    response.setHeader('Content-Type', 'application/json')
-    response.end(JSON.stringify(answer))
+    const pending = responder && deviceId.length <= 64 ? responder(deviceId) : null
+    void (pending ?? Promise.resolve(null))
+      .catch(() => null)
+      .then((answer) => reply(response, answer))
   }
+}
+
+function reply(response: ServerResponse, answer: BootstrapPairingAnswer | null): void {
+  response.setHeader('Cache-Control', 'no-store')
+  if (!answer) {
+    response.statusCode = 404
+    response.setHeader('Content-Type', 'text/plain; charset=utf-8')
+    response.end('not found\n')
+    return
+  }
+  response.statusCode = 200
+  response.setHeader('Content-Type', 'application/json')
+  response.end(JSON.stringify(answer))
 }

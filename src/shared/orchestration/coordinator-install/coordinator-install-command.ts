@@ -61,45 +61,27 @@ function isHttpsOrHttpUrl(value: string): boolean {
   }
 }
 
-/** Every field that blocks the command, with the English reason; empty when it can be copied. */
+/** Every field that blocks the command; empty when it can be copied (the UI says why per field). */
 export function coordinatorInstallProblems(
   form: CoordinatorInstallForm
-): Partial<Record<CoordinatorInstallField, string>> {
-  const problems: Partial<Record<CoordinatorInstallField, string>> = {}
-  if (!DNS_LABEL.test(form.name)) {
-    problems.name = 'Lowercase letters, digits and dashes; at most 40 characters.'
-  }
-  if (!NAMESPACE.test(form.namespace)) {
-    problems.namespace = 'Lowercase letters, digits and dashes; at most 63 characters.'
-  }
-  if (!HOST.test(form.address.trim())) {
-    problems.address = 'The IP address or DNS name hosts and clients use to reach the coordinator.'
-  }
-  if (!Number.isInteger(form.port) || form.port < 1 || form.port > 65535) {
-    problems.port = 'A port from 1 to 65535.'
-  }
-  if (!QUANTITY.test(form.storageSize)) {
-    problems.storageSize = 'A size such as 20Gi.'
-  }
-  if (form.storageClass !== '' && !SECRET_NAME.test(form.storageClass)) {
-    problems.storageClass = 'A storage class name, or empty for the cluster default.'
-  }
-  if (!IMAGE.test(form.image)) {
-    problems.image = 'An image pinned by digest: repository@sha256:<64 hex>.'
-  }
-  if (form.ha) {
-    if (!isHttpsOrHttpUrl(form.s3.endpoint)) {
-      problems['s3.endpoint'] = 'The S3-compatible endpoint URL.'
-    }
-    if (!BUCKET.test(form.s3.bucket)) {
-      problems['s3.bucket'] = 'A bucket name.'
-    }
-    if (!SECRET_NAME.test(form.s3.credentialsSecret)) {
-      problems['s3.credentialsSecret'] =
-        'The Secret holding AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY.'
-    }
-  }
-  return problems
+): CoordinatorInstallField[] {
+  const checks: [CoordinatorInstallField, boolean][] = [
+    ['name', DNS_LABEL.test(form.name)],
+    ['namespace', NAMESPACE.test(form.namespace)],
+    ['address', HOST.test(form.address.trim())],
+    ['port', Number.isInteger(form.port) && form.port >= 1 && form.port <= 65535],
+    ['storageSize', QUANTITY.test(form.storageSize)],
+    ['storageClass', form.storageClass === '' || SECRET_NAME.test(form.storageClass)],
+    ['image', IMAGE.test(form.image)]
+  ]
+  const store: [CoordinatorInstallField, boolean][] = form.ha
+    ? [
+        ['s3.endpoint', isHttpsOrHttpUrl(form.s3.endpoint)],
+        ['s3.bucket', BUCKET.test(form.s3.bucket)],
+        ['s3.credentialsSecret', SECRET_NAME.test(form.s3.credentialsSecret)]
+      ]
+    : []
+  return [...checks, ...store].filter(([, ok]) => !ok).map(([field]) => field)
 }
 
 /** The coordinator chart sits next to the worker pool chart, published at the same version. */
@@ -150,16 +132,23 @@ export function coordinatorChartValues(form: CoordinatorInstallForm): [string, u
 }
 
 function assertCopyable(form: CoordinatorInstallForm): void {
-  const fields = Object.keys(coordinatorInstallProblems(form))
+  const fields = coordinatorInstallProblems(form)
   if (fields.length > 0) {
     throw new Error(`Fix these fields first: ${fields.join(', ')}`)
   }
 }
 
+const BOOTSTRAP_LINK = /^orca:\/\/pair\?bootstrap=[A-Za-z0-9_-]+$/
+
+/** The Secret the install command creates for the link; the chart reads it as pairing.existingSecret. */
+export function coordinatorPairingSecret(name: string): string {
+  return `${name}-pairing`
+}
+
 /**
- * The one command that installs the coordinator: namespace, volume, Service, and the one-time
- * pairing link the coordinator accepts on first start. The link is a secret: this text is copied,
- * never shown.
+ * The commands that install the coordinator: namespace, the one-time pairing link as a Secret (from
+ * stdin, so it is never a command-line argument or a Helm value), then the chart. The link is a
+ * secret: this text is copied, never shown.
  */
 export function renderCoordinatorInstallCommand(
   form: CoordinatorInstallForm,
@@ -167,13 +156,24 @@ export function renderCoordinatorInstallCommand(
   bootstrapLink: string
 ): string {
   assertCopyable(form)
+  if (!BOOTSTRAP_LINK.test(bootstrapLink)) {
+    throw new Error('Not an install link')
+  }
+  const namespace = shellWord(form.namespace)
+  const secret = coordinatorPairingSecret(form.name)
   return [
-    `helm upgrade --install ${shellWord(form.name)} ${shellWord(chart.ref)}`,
-    `--version ${shellWord(chart.version)}`,
-    `--namespace ${shellWord(form.namespace)} --create-namespace`,
-    ...renderHelmSets(coordinatorChartValues(form)),
-    `--set-string ${shellWord(`pairing.bootstrap=${helmValue(bootstrapLink)}`)}`
-  ].join(' \\\n  ')
+    `kubectl create namespace ${namespace} --dry-run=client -o yaml | kubectl apply -f -`,
+    `kubectl -n ${namespace} create secret generic ${shellWord(secret)} --from-file=link=/dev/stdin --dry-run=client -o yaml <<'ORCA_INSTALL_LINK' | kubectl apply -f -`,
+    bootstrapLink,
+    'ORCA_INSTALL_LINK',
+    [
+      `helm upgrade --install ${shellWord(form.name)} ${shellWord(chart.ref)}`,
+      `--version ${shellWord(chart.version)}`,
+      `--namespace ${namespace}`,
+      ...renderHelmSets(coordinatorChartValues(form)),
+      `--set-string ${shellWord(`pairing.existingSecret=${helmValue(secret)}`)}`
+    ].join(' \\\n  ')
+  ].join('\n')
 }
 
 /** Applies an edited form to an installed coordinator; the pairing link it was installed with stays. */

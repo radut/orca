@@ -1,6 +1,8 @@
 # Orca's "Create coordinator" fills these in and copies one `helm upgrade --install` command.
 
 image:
+  # The published chart carries the delivery's orca image here (the same one the worker pool chart uses);
+  # set both to override.
   repository: ""
   # sha256:<64 hex>; tags are refused.
   digest: ""
@@ -26,11 +28,12 @@ persistence:
   storageClass: ""
 
 pairing:
-  # The one-time pairing link Orca minted (orca://pair?bootstrap=...). The chart stores it in Secret
-  # <release>-pairing; the coordinator accepts exactly that one pairing until the link expires.
-  bootstrap: ""
-  # A Secret you manage instead (key `link`), for GitOps.
+  # A Secret holding the one-time pairing link Orca minted (key `link`, orca://pair?bootstrap=...). Orca's
+  # command creates it from stdin, so the link never sits in Helm values; the coordinator accepts exactly that
+  # one pairing until the link expires.
   existingSecret: ""
+  # The link as a value instead (it is then kept in the Helm release); prefer existingSecret.
+  bootstrap: ""
 
 # The single coordinator's term. After running HA, a single coordinator must start above the highest
 # term HA used (its keys container says which); hosts refuse a lower one.

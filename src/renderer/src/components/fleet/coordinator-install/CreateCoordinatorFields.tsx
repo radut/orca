@@ -1,6 +1,7 @@
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
+import { coordinatorInstallProblemText } from './coordinator-install-problem-text'
 import type {
   CoordinatorInstallField,
   CoordinatorInstallForm
@@ -13,16 +14,28 @@ export function CreateCoordinatorFields({
   form,
   problems,
   editing,
+  haLocked,
   imageKnown,
   onChange
 }: {
   form: CoordinatorFormText
-  problems: Partial<Record<CoordinatorInstallField, string>>
+  problems: readonly CoordinatorInstallField[]
   editing: boolean
+  /** Editing an HA set: turning HA off in place is refused by the chart. */
+  haLocked: boolean
   imageKnown: boolean
   onChange: (patch: Partial<CoordinatorFormText>) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  // A problem shows once the field has text; an empty required field only blocks the button.
+  const shown = (key: CoordinatorInstallField, value: string): boolean =>
+    value !== '' && problems.includes(key)
+  const below = (key: CoordinatorInstallField, value: string, hint?: string) =>
+    shown(key, value) ? (
+      <span className="text-xs text-destructive">{coordinatorInstallProblemText(key, t)}</span>
+    ) : hint ? (
+      <span className="text-xs text-muted-foreground">{hint}</span>
+    ) : null
   const recommended = (value: string): string =>
     t('fleet.coordinatorInstall.recommended', 'Recommended: {{value}}', { value })
   const field = (
@@ -37,10 +50,10 @@ export function CreateCoordinatorFields({
         value={form[key]}
         placeholder={placeholder}
         disabled={editing && (key === 'name' || key === 'namespace' || key === 'address')}
-        aria-invalid={problems[key] && form[key] !== '' ? true : undefined}
+        aria-invalid={shown(key, form[key]) ? true : undefined}
         onChange={(event) => onChange({ [key]: event.target.value })}
       />
-      {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
+      {below(key, form[key], hint)}
     </label>
   )
   const s3Field = (key: keyof CoordinatorInstallForm['s3'], label: string, hint: string) => (
@@ -48,10 +61,10 @@ export function CreateCoordinatorFields({
       <span>{label}</span>
       <Input
         value={form.s3[key]}
-        aria-invalid={problems[`s3.${key}`] && form.s3[key] !== '' ? true : undefined}
+        aria-invalid={shown(`s3.${key}`, form.s3[key]) ? true : undefined}
         onChange={(event) => onChange({ s3: { ...form.s3, [key]: event.target.value } })}
       />
-      <span className="text-xs text-muted-foreground">{hint}</span>
+      {below(`s3.${key}`, form.s3[key], hint)}
     </label>
   )
   return (
@@ -106,18 +119,24 @@ export function CreateCoordinatorFields({
       <label className="flex items-start gap-2 text-sm">
         <Checkbox
           checked={form.ha}
+          disabled={haLocked}
           onCheckedChange={(checked) => onChange({ ha: checked === true })}
           className="mt-0.5"
         />
         <span className="grid gap-0.5">
           <span>{t('fleet.coordinatorInstall.ha', 'High availability')}</span>
           <span className="text-xs text-muted-foreground">
-            {form.ha
+            {haLocked
               ? t(
-                  'fleet.coordinatorInstall.haOn',
-                  'Two replicas, Lease election, takeover in about 8 s, a stale leader fenced. Each keeps its own volume; the leader’s databases are copied to an S3-compatible bucket that must support conditional writes.'
+                  'fleet.coordinatorInstall.haLocked',
+                  'On. An HA set cannot turn HA off in place; install a new single coordinator instead.'
                 )
-              : `${t('fleet.coordinatorInstall.haOff', 'Off: one coordinator on one volume.')} ${recommended(t('fleet.coordinatorInstall.off', 'off'))}`}
+              : form.ha
+                ? t(
+                    'fleet.coordinatorInstall.haOn',
+                    'Two replicas, Lease election, takeover in about 8 s, a stale leader fenced. Each keeps its own volume; the leader’s databases are copied to an S3-compatible bucket that must support conditional writes.'
+                  )
+                : `${t('fleet.coordinatorInstall.haOff', 'Off: one coordinator on one volume.')} ${recommended(t('fleet.coordinatorInstall.off', 'off'))}`}
           </span>
         </span>
       </label>

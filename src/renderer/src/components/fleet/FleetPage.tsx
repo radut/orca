@@ -18,7 +18,11 @@ import { FleetCoordinatorNode } from './FleetCoordinatorNode'
 import { SettingsHostScopePicker } from '../settings/host-scope/SettingsHostScopePicker'
 import { FleetPoolsTab } from './FleetPoolsTab'
 import { FleetSectionError } from './FleetSectionError'
-import { FleetNewMenu, type FleetNewChoice } from './coordinator-install/FleetNewMenu'
+import {
+  FleetEditCoordinatorButton,
+  FleetNewMenu,
+  type FleetNewChoice
+} from './coordinator-install/FleetNewMenu'
 import { CreateCoordinatorDialog } from './coordinator-install/CreateCoordinatorDialog'
 import { FleetPairHostDialog } from './coordinator-install/FleetPairHostDialog'
 import { readK8sCoordinatorRecord } from './coordinator-install/k8s-coordinator-records'
@@ -106,7 +110,10 @@ export default function FleetPage(): React.JSX.Element {
         }}
         actions={
           <>
-            <FleetNewMenu canEditSelected={installed !== null} onChoose={setNewDialog} />
+            {installed ? (
+              <FleetEditCoordinatorButton onEdit={() => setNewDialog('editCoordinator')} />
+            ) : null}
+            <FleetNewMenu onChoose={setNewDialog} />
             <RailPageRefreshButton
               label={t('fleet.page.refresh', 'Ask hosts now')}
               busy={state.refreshing}

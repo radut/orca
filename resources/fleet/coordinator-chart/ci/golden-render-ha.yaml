@@ -81,21 +81,6 @@ metadata:
 type: Opaque
 
 ---
-# Source: orca-coordinator/templates/pairing-secret.yaml
-apiVersion: v1
-kind: Secret
-metadata:
-  name: example-pairing
-  labels:
-    app.kubernetes.io/name: orca-coordinator
-    app.kubernetes.io/instance: example
-    app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: orca-coordinator-0.1.0
-type: Opaque
-stringData:
-  link: "orca://pair?bootstrap=eyJ2IjoxfQ"
-
----
 # Source: orca-coordinator/templates/scripts.yaml
 apiVersion: v1
 kind: ConfigMap
@@ -570,6 +555,8 @@ data:
         leaseFile: join(runDir, 'lease.json'),
         announceFile: join(runDir, 'announce.json'),
         statusFile: join(runDir, 'status.json'),
+        // sha256 of each handed-over file as the state Secret holds it; orca waits on it before answering an install link.
+        handoverFile: join(runDir, 'handed-over.json'),
         // Never in runDir: the orca container can write there, and Litestream expands the store keys into this file.
         litestreamConfig: env.ORCA_HA_LITESTREAM_CONFIG?.trim() || join(runDir, 'litestream.yml'),
         litestream: env.ORCA_HA_LITESTREAM?.trim() || '/opt/orca-ha/bin/litestream',
@@ -652,6 +639,41 @@ data:
           endpoints
         })
       }
+    }
+    
+  first-term.mjs: |-
+    // The first HA term may start on a volume a single coordinator used (replica 0 keeps that PVC when HA is turned
+    // on). Until a term has seeded the replica store from it, that volume is the only copy: nothing may clear it, and
+    // only replica 0 (which holds it) may lead.
+    import { readdir, rm } from 'node:fs/promises'
+    
+    export const SEEDED_ANNOTATION = 'orca.coordinator/seeded'
+    
+    /** True once a term shipped its databases and state to the store: from then on a leader restores from there. */
+    export function isSeeded(stateSecret) {
+      return stateSecret?.metadata?.annotations?.[SEEDED_ANNOTATION] === 'true'
+    }
+    
+    /** StatefulSet ordinal from the pod name (`<set>-<n>`); null when it has none. */
+    export function ordinalOf(podName) {
+      const match = /-(\d+)$/.exec(podName ?? '')
+      return match ? Number(match[1]) : null
+    }
+    
+    /** Before the store is seeded only replica 0 leads: another replica's empty volume must not become the copy. */
+    export function mayLead({ seeded, podName }) {
+      return seeded || ordinalOf(podName) === 0
+    }
+    
+    /** A standby (or a new leader) drops its local copy only when the store holds a newer one to restore. */
+    export async function prepareUserData(dir, { seeded }) {
+      if (!seeded) {
+        return 'kept'
+      }
+      for (const name of await readdir(dir).catch(() => [])) {
+        await rm(`${dir}/${name}`, { recursive: true, force: true })
+      }
+      return 'cleared'
     }
     
   health.mjs: |-
@@ -925,6 +947,7 @@ data:
     export ORCA_COORDINATOR_LEASE_FILE="$run/lease.json"
     export ORCA_COORDINATOR_ANNOUNCE_FILE="$run/announce.json"
     export ORCA_COORDINATOR_STATUS_FILE="$run/status.json"
+    export ORCA_HA_HANDOVER_FILE="$run/handed-over.json"
     export IDENTITY_WITNESS=off
     set -- ${ORCA_HA_ORCA_COMMAND:-/bin/sh /opt/orca-coordinator/scripts/start.sh}
     "$@" &
@@ -1253,6 +1276,16 @@ data:
         return Object.fromEntries(Object.entries(written.data ?? {}).map(([key, value]) => [pathOf(key), value]))
       }
     
+      /** Marks the store seeded (see first-term.mjs); refuses once another term claimed the Secret. */
+      async markSeeded(epoch, annotation) {
+        const current = await this.read()
+        if (StateSecret.epochOf(current) !== epoch) {
+          throw new StaleStateError(StateSecret.epochOf(current), epoch)
+        }
+        const annotations = { ...current.metadata?.annotations, [annotation]: 'true' }
+        await this.api('PUT', this.path, { ...current, metadata: { ...current.metadata, annotations } })
+      }
+    
       /** Paths whose content differs from the last hand-over (for the log when a write fails). */
       changedSince(files) {
         const last = this.lastWritten ?? {}
@@ -1304,6 +1337,7 @@ data:
     // `orca serve` on a local copy of user data; Litestream ships its SQLite to the replica store under epoch-<term>;
     // standbys restore the latest term's copy when they win the Lease. The leader fences itself (kills orca, exits 86)
     // once it can't renew before the deadline, so it stops before anyone else may lead.
+    import { createHash } from 'node:crypto'
     import { readdir, rm, watch, access } from 'node:fs/promises'
     import { performance } from 'node:perf_hooks'
     import { writeFileSync } from 'node:fs'
@@ -1313,6 +1347,7 @@ data:
     import { collectStateFiles, restoreStateFiles, StateSecret, StaleStateError, unclassifiedEntries } from './state-files.mjs'
     import { killNow, readJson, startChild, stopChild, tcpAnswers, writeFileAtomic } from './children.mjs'
     import { startHealthServer } from './health.mjs'
+    import { isSeeded, mayLead, prepareUserData, SEEDED_ANNOTATION } from './first-term.mjs'
     import { LeaderEndpoint } from './endpoint-slice.mjs'
     import { checkLocalPrerequisites, ConfigError, EXIT_CONFIG, EXIT_SELF_FENCE, readConfig } from './config.mjs'
     
@@ -1366,15 +1401,21 @@ data:
         }
       }
       for (const name of await readdir(config.runDir).catch(() => [])) {
-        if (name === 'go.json' || name.startsWith('exited-') || name.startsWith('announce') || name.startsWith('lease.json') || name.startsWith('status.json')) {
+        if (name === 'go.json' || name.startsWith('exited-') || name.startsWith('announce') || name.startsWith('lease.json') || name.startsWith('status.json') || name.startsWith('handed-over')) {
           await rm(`${config.runDir}/${name}`, { force: true })
         }
       }
     }
     
-    async function clearUserData(dir) {
-      for (const name of await readdir(dir).catch(() => [])) {
-        await rm(`${dir}/${name}`, { recursive: true, force: true })
+    /** Tells orca which state the next leader would restore, as sha256 per file (it waits on this before answering an
+     *  install link, so a used link never comes back after a takeover). */
+    let lastHandover
+    async function writeHandover(config, files) {
+      const hashes = Object.fromEntries(Object.entries(files).map(([path, b64]) => [path, createHash('sha256').update(Buffer.from(b64, 'base64')).digest('hex')]))
+      const text = `${JSON.stringify({ epoch: state.epoch, files: hashes })}\n`
+      if (text !== lastHandover) {
+        await writeFileAtomic(config.handoverFile, text, 0o644)
+        lastHandover = text
       }
     }
     
@@ -1494,15 +1535,24 @@ data:
       let annotations = {}
       await startRenewing(election, config, () => annotations)
       const stateSecret = new StateSecret({ api, namespace: config.namespace, name: config.stateSecret })
+      const seeded = isSeeded(await stateSecret.read())
+      if (!mayLead({ seeded, podName: config.identity })) {
+        throw new Error('the replica store is not seeded yet: only replica 0 (the volume a single coordinator used) may lead first')
+      }
       const files = await stateSecret.claim(state.epoch)
       abortIfStopping()
-      await clearUserData(config.userData)
-      if (fromEpoch > 0) {
-        await restoreDatabases({ litestream: config.litestream, store: config.replica, epoch: fromEpoch, userData: config.userData, databases })
+      if (seeded) {
+        await prepareUserData(config.userData, { seeded })
+        if (fromEpoch > 0) {
+          await restoreDatabases({ litestream: config.litestream, store: config.replica, epoch: fromEpoch, userData: config.userData, databases })
+        }
+        await restoreStateFiles(config.userData, files)
+        log(`term ${state.epoch}: restored ${databases.length} databases from term ${fromEpoch || 'none'} and ${Object.keys(files).length} state files in ${Math.round(mono() - started)} ms`)
+      } else {
+        // The first term: this volume (maybe a single coordinator's) is the only copy; it seeds the store as it is.
+        log(`term ${state.epoch}: seeding the replica store from this replica's volume`)
       }
-      await restoreStateFiles(config.userData, files)
       abortIfStopping()
-      log(`term ${state.epoch}: restored ${databases.length} databases from term ${fromEpoch || 'none'} and ${Object.keys(files).length} state files in ${Math.round(mono() - started)} ms`)
       let replicated = await discoverDatabases(config.userData)
       if (replicated.length > 0) {
         await writeReplicateConfig(config.litestreamConfig, config.replica, state.epoch, config.userData, replicated)
@@ -1515,6 +1565,16 @@ data:
       if (replicated.length > 0) {
         annotations = { [REPLICA_EPOCH_ANNOTATION]: String(state.epoch), [REPLICA_DBS_ANNOTATION]: JSON.stringify(replicated) }
         await election.renew(annotations)
+      }
+      if (seeded) {
+        await writeHandover(config, files)
+      } else {
+        // Only now may other replicas lead and standbys drop their local copies.
+        const seedFiles = await collectStateFiles(config.userData)
+        await stateSecret.publish(state.epoch, seedFiles)
+        await stateSecret.markSeeded(state.epoch, SEEDED_ANNOTATION)
+        await writeHandover(config, seedFiles)
+        log(`term ${state.epoch}: replica store seeded (${replicated.length} databases, ${Object.keys(seedFiles).length} state files)`)
       }
       // The orca container waits for this file; it starts orca for this term only.
       await writeFileAtomic(`${config.runDir}/go.json`, `${JSON.stringify({ epoch: state.epoch })}\n`, 0o644)
@@ -1541,6 +1601,7 @@ data:
         try {
           files = await collectStateFiles(config.userData)
           await stateSecret.publish(state.epoch, files)
+          await writeHandover(config, files)
         } catch (error) {
           if (error instanceof StaleStateError) {
             fence(error.message)
@@ -1697,11 +1758,23 @@ data:
       // A returning ex-leader never serves its own copy.
       state.config = config
       await settleEarlierTerm(config)
-      await clearUserData(config.userData)
-      log(`standby ${config.identity}, store ${config.replica.kind}`)
+      const stateSecret = new StateSecret({ api, namespace: config.namespace, name: config.stateSecret })
+      let seeded = isSeeded(await stateSecret.read())
+      const local = await prepareUserData(config.userData, { seeded })
+      log(`standby ${config.identity}, store ${config.replica.kind}, local copy ${local}${seeded ? '' : ' (store not seeded yet)'}`)
       while (!state.stopping) {
-        // A pod being deleted never takes a new term.
-        const epoch = state.stopping ? undefined : await election.tryAcquire().catch((error) => log(`acquire failed: ${error.message}`))
+        if (!seeded) {
+          seeded = isSeeded(await stateSecret.read().catch(() => undefined))
+          if (seeded) {
+            // Seeded by replica 0 meanwhile: this copy is stale from here on.
+            await prepareUserData(config.userData, { seeded })
+          }
+        }
+        // A pod being deleted never takes a new term; before seeding only replica 0 tries.
+        const epoch =
+          state.stopping || !mayLead({ seeded, podName: config.identity })
+            ? undefined
+            : await election.tryAcquire().catch((error) => log(`acquire failed: ${error.message}`))
         if (epoch !== undefined) {
           state.epoch = epoch
           log(`won the Lease: term ${epoch}`)
@@ -1825,7 +1898,8 @@ spec:
 
 ---
 # Source: orca-coordinator/templates/statefulset.yaml
-# One StatefulSet for both modes, so switching HA on or off is a `helm upgrade` (same volume template).
+# One StatefulSet for both modes, so turning HA on is a `helm upgrade` (same volume template): replica 0
+# keeps the single coordinator's volume and seeds the replica store from it. Turning HA off is refused.
 # Single: 1 replica, fixed term. HA: replicas behind a Lease; each keeps its own volume.
 apiVersion: apps/v1
 kind: StatefulSet
@@ -1857,7 +1931,7 @@ spec:
         app.kubernetes.io/instance: example
         app.kubernetes.io/component: coordinator
       annotations:
-        checksum/scripts: bfdce863de238b565e4684a2140088fe2e5345892c0b018e648a0264a9e62685
+        checksum/scripts: 31ec1aea616d56bb573632d576ce5817fab031a9a6f63dfae2358df6432583d5
     spec:
       automountServiceAccountToken: false
       serviceAccountName: example

@@ -1,7 +1,10 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { BootstrapPairing } from '../../../../../shared/remote-runtime/pairing/bootstrap-pairing-link'
+import {
+  BOOTSTRAP_PAIRING_MAX_TTL_MS,
+  type BootstrapPairing
+} from '../../../../../shared/remote-runtime/pairing/bootstrap-pairing-link'
 import type { DeviceEntry, TokenDeviceEntry } from './device-entry'
 import { hashPairingToken } from './device-token-hash'
 
@@ -43,7 +46,8 @@ export function bootstrapDeviceEntry(pairing: BootstrapPairing, now: number): To
     lastSeenAt: 0,
     ticket: true,
     pairingReach: 'network',
-    offerExpiresAt: pairing.expiresAt,
+    // A link set by hand (an existing Secret) never outlives the longest TTL Orca mints.
+    offerExpiresAt: Math.min(pairing.expiresAt, now + BOOTSTRAP_PAIRING_MAX_TTL_MS),
     // Its own creator: no other offer request (`orca pair`, Share this computer) reuses or prunes it.
     createdByDeviceId: pairing.deviceId
   }
@@ -70,32 +74,85 @@ export function answerBootstrapPairing(
   return { v: 1, publicKeyB64, proof: bootstrapPairingProof(token, row.deviceId, publicKeyB64) }
 }
 
-const MARKER_FILE = 'pairing-bootstrap.json'
+export const BOOTSTRAP_MARKER_FILE = 'pairing-bootstrap.json'
 
-/** Bootstrap ids this home already adopted: one that is gone again was used or revoked, never re-added. */
-export async function readAdoptedBootstraps(userDataPath: string): Promise<Set<string>> {
+/** What this home did with install links: adopted on first start, answered (key handed out),
+ *  and retired unused. A link gone from the registry was used or revoked and is never re-added. */
+export type BootstrapMarker = {
+  adopted: ReadonlySet<string>
+  answered: ReadonlySet<string>
+  retired: ReadonlySet<string>
+}
+
+const EMPTY_MARKER: BootstrapMarker = {
+  adopted: new Set(),
+  answered: new Set(),
+  retired: new Set()
+}
+
+function idsOf(parsed: object, key: string): Set<string> {
+  const value: unknown = key in parsed ? Reflect.get(parsed, key) : undefined
+  return new Set(
+    Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
+  )
+}
+
+export async function readBootstrapMarker(home: string): Promise<BootstrapMarker> {
   let text: string
   try {
-    text = await readFile(join(userDataPath, MARKER_FILE), 'utf8')
+    text = await readFile(join(home, BOOTSTRAP_MARKER_FILE), 'utf8')
   } catch (error) {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
-      return new Set()
+      return EMPTY_MARKER
     }
     throw error
   }
   const parsed: unknown = JSON.parse(text)
-  const ids =
-    parsed && typeof parsed === 'object' && 'adopted' in parsed && Array.isArray(parsed.adopted)
-      ? parsed.adopted.filter((id): id is string => typeof id === 'string')
-      : []
-  return new Set(ids)
+  if (!parsed || typeof parsed !== 'object') {
+    return EMPTY_MARKER
+  }
+  return {
+    adopted: idsOf(parsed, 'adopted'),
+    answered: idsOf(parsed, 'answered'),
+    retired: idsOf(parsed, 'retired')
+  }
 }
 
-export async function writeAdoptedBootstraps(
-  userDataPath: string,
-  ids: ReadonlySet<string>
-): Promise<void> {
-  const path = join(userDataPath, MARKER_FILE)
-  await writeFile(`${path}.next`, JSON.stringify({ adopted: [...ids] }), { mode: 0o600 })
+/** Writes the marker atomically and returns the bytes written (what a hand-over must confirm). */
+export async function writeBootstrapMarker(home: string, marker: BootstrapMarker): Promise<string> {
+  const path = join(home, BOOTSTRAP_MARKER_FILE)
+  const text = JSON.stringify({
+    adopted: [...marker.adopted],
+    answered: [...marker.answered],
+    retired: [...marker.retired]
+  })
+  await writeFile(`${path}.next`, text, { mode: 0o600 })
   await rename(`${path}.next`, path)
+  return text
+}
+
+/** First start adopts the link; a later, different link only once every earlier one was retired
+ *  unused (a failover lost its use), so an upgrade never adds a second owner. */
+export function bootstrapAdoption(
+  marker: BootstrapMarker,
+  deviceId: string
+): 'new' | 'adopted' | 'refused' {
+  if (marker.adopted.has(deviceId)) {
+    return 'adopted'
+  }
+  return [...marker.adopted].every((id) => marker.retired.has(id)) ? 'new' : 'refused'
+}
+
+/** HA: a link an earlier term answered but this copy shows unused may have been used after the
+ *  last hand-over; it is retired instead of answered again. */
+export function mustRetireAnsweredBootstrap(
+  marker: BootstrapMarker,
+  row: DeviceEntry | null
+): boolean {
+  return (
+    !!row &&
+    row.lastSeenAt === 0 &&
+    marker.answered.has(row.deviceId) &&
+    !marker.retired.has(row.deviceId)
+  )
 }

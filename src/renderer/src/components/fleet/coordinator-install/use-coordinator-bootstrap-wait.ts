@@ -14,7 +14,7 @@ export type BootstrapWait =
 export type BootstrapWaitFailure =
   | { reason: 'unsupported' }
   | { reason: Extract<BootstrapPairingProbe, { state: 'invalid' }>['reason'] }
-  | { reason: 'pairing-refused'; message: string }
+  | { reason: 'pairing-refused'; message: string; errorCode?: string }
 
 /**
  * After the install command is copied: asks the new coordinator every few seconds whether it offers
@@ -71,7 +71,11 @@ export function useCoordinatorBootstrapWait(onPaired: (environmentId: string) =>
       if (!result.ok) {
         setWait({
           phase: 'failed',
-          failure: { reason: 'pairing-refused', message: result.message }
+          failure: {
+            reason: 'pairing-refused',
+            message: result.message,
+            errorCode: result.errorCode
+          }
         })
         return
       }

@@ -12,10 +12,8 @@ export type FleetNewChoice = 'createCoordinator' | 'editCoordinator' | 'pairHost
 
 /** Fleet header "+ New…": create a coordinator in Kubernetes, or pair any host by its link. */
 export function FleetNewMenu({
-  canEditSelected,
   onChoose
 }: {
-  canEditSelected: boolean
   onChoose: (choice: FleetNewChoice) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -32,17 +30,22 @@ export function FleetNewMenu({
           <Server />
           {t('fleet.new.createCoordinator', 'Create coordinator…')}
         </DropdownMenuItem>
-        {canEditSelected ? (
-          <DropdownMenuItem onSelect={() => onChoose('editCoordinator')}>
-            <Pencil />
-            {t('fleet.new.editCoordinator', 'Edit this coordinator in Kubernetes…')}
-          </DropdownMenuItem>
-        ) : null}
         <DropdownMenuItem onSelect={() => onChoose('pairHost')}>
           <Link2 />
           {t('fleet.new.pairHost', 'Pair a host…')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+/** Beside the coordinator picker: the selected coordinator was created here in Kubernetes. */
+export function FleetEditCoordinatorButton({ onEdit }: { onEdit: () => void }): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <Button type="button" variant="outline" size="xs" onClick={onEdit}>
+      <Pencil />
+      {t('fleet.coordinatorInstall.editButton', 'Edit coordinator…')}
+    </Button>
   )
 }

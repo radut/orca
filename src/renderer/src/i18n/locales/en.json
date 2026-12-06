@@ -28495,7 +28495,11 @@
       "idNeedsNewerOrca": "A server with this id already exists in a format that needs a newer version of Orca.",
       "hostSaveFailed": "Orca verified the host but could not save it. Check local settings storage and try again.",
       "repairSaveFailed": "Orca verified the server but could not save the new pairing. Check local settings storage and try again.",
-      "repairCloudWorkspace": "This server belongs to a cloud workspace, which pairs it again when it resumes."
+      "repairCloudWorkspace": "This server belongs to a cloud workspace, which pairs it again when it resumes.",
+      "installLinkStarting": "The new server does not answer yet. Wait until it has started, then try again.",
+      "installLinkNotOffered": "The server offers no pairing for this link: it is still starting, or the link was used already.",
+      "installLinkExpired": "This install link has expired. Make a new install command.",
+      "installLinkProofMismatch": "The server at this address could not prove it was installed with this link. Nothing was paired."
     }
   },
   "native": {
@@ -33717,8 +33721,8 @@
     "coordinatorInstall": {
       "upgradeCopied": "Upgrade command copied. Run it where kubectl reaches the cluster.",
       "copied": "Install command copied. It holds a one-time pairing link: run it, don’t share it.",
-      "editDescription": "Copies a helm upgrade with these settings. Turning HA on or off is an upgrade too.",
-      "description": "Copies one helm command. The coordinator starts with a one-time pairing link; this dialog pairs with it as soon as it answers, and the command’s output prints the link for other devices.",
+      "editDescription": "Copies a helm upgrade with these settings. Turning HA on is an upgrade too: the current volume seeds the replica store.",
+      "description": "Copies the install commands. The coordinator starts with a one-time pairing link kept in a Secret; this dialog pairs with it as soon as it answers.",
       "editTitle": "Edit coordinator {{name}}",
       "title": "New coordinator in Kubernetes",
       "done": "Done",
@@ -33729,7 +33733,7 @@
       "waiting": "Waiting for {{name}} to start…",
       "pairing": "Pairing with {{name}}…",
       "paired": "Paired with {{name}}. It is in the host picker now.",
-      "runHint": "Run the copied command where kubectl reaches your cluster. You can close this dialog; then paste the link from the command’s output under New › Pair a host.",
+      "runHint": "Run the copied commands where kubectl reaches your cluster. You can close this dialog; the command’s output says how to read the link for New › Pair a host.",
       "unsupported": "This client cannot pair by install link.",
       "expired": "The install link expired before the coordinator answered. Copy a new install command.",
       "proofMismatch": "Something at that address answered without the install link’s secret. Nothing was paired; check the address.",
@@ -33757,12 +33761,25 @@
       "s3EndpointHint": "e.g. https://s3.example.com",
       "s3Bucket": "Bucket",
       "s3Secret": "Credentials Secret",
-      "s3SecretHint": "A Secret in the namespace with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY; create it before installing."
+      "s3SecretHint": "A Secret in the namespace with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY; create it before installing.",
+      "haLocked": "On. An HA set cannot turn HA off in place; install a new single coordinator instead.",
+      "editButton": "Edit coordinator…",
+      "problem": {
+        "name": "Lowercase letters, digits and dashes; at most 40 characters.",
+        "namespace": "Lowercase letters, digits and dashes; at most 63 characters.",
+        "address": "The IP address or DNS name hosts and clients use to reach the coordinator.",
+        "port": "A port from 1 to 65535.",
+        "storageSize": "A size such as 20Gi.",
+        "storageClass": "A storage class name, or empty for the cluster default.",
+        "image": "An image pinned by digest: repository@sha256:<64 hex>.",
+        "s3Endpoint": "The S3-compatible endpoint URL.",
+        "s3Bucket": "A bucket name.",
+        "s3Secret": "The Secret holding AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY."
+      }
     },
     "new": {
       "button": "New…",
       "createCoordinator": "Create coordinator…",
-      "editCoordinator": "Edit this coordinator in Kubernetes…",
       "pairHost": "Pair a host…"
     },
     "pair": {

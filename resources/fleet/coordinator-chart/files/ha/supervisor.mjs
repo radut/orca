@@ -2,6 +2,7 @@
 // `orca serve` on a local copy of user data; Litestream ships its SQLite to the replica store under epoch-<term>;
 // standbys restore the latest term's copy when they win the Lease. The leader fences itself (kills orca, exits 86)
 // once it can't renew before the deadline, so it stops before anyone else may lead.
+import { createHash } from 'node:crypto'
 import { readdir, rm, watch, access } from 'node:fs/promises'
 import { performance } from 'node:perf_hooks'
 import { writeFileSync } from 'node:fs'
@@ -11,6 +12,7 @@ import { discoverDatabases, replicasPresent, restoreDatabases, snapshotOnce, wri
 import { collectStateFiles, restoreStateFiles, StateSecret, StaleStateError, unclassifiedEntries } from './state-files.mjs'
 import { killNow, readJson, startChild, stopChild, tcpAnswers, writeFileAtomic } from './children.mjs'
 import { startHealthServer } from './health.mjs'
+import { isSeeded, mayLead, prepareUserData, SEEDED_ANNOTATION } from './first-term.mjs'
 import { LeaderEndpoint } from './endpoint-slice.mjs'
 import { checkLocalPrerequisites, ConfigError, EXIT_CONFIG, EXIT_SELF_FENCE, readConfig } from './config.mjs'
 
@@ -64,15 +66,21 @@ async function settleEarlierTerm(config) {
     }
   }
   for (const name of await readdir(config.runDir).catch(() => [])) {
-    if (name === 'go.json' || name.startsWith('exited-') || name.startsWith('announce') || name.startsWith('lease.json') || name.startsWith('status.json')) {
+    if (name === 'go.json' || name.startsWith('exited-') || name.startsWith('announce') || name.startsWith('lease.json') || name.startsWith('status.json') || name.startsWith('handed-over')) {
       await rm(`${config.runDir}/${name}`, { force: true })
     }
   }
 }
 
-async function clearUserData(dir) {
-  for (const name of await readdir(dir).catch(() => [])) {
-    await rm(`${dir}/${name}`, { recursive: true, force: true })
+/** Tells orca which state the next leader would restore, as sha256 per file (it waits on this before answering an
+ *  install link, so a used link never comes back after a takeover). */
+let lastHandover
+async function writeHandover(config, files) {
+  const hashes = Object.fromEntries(Object.entries(files).map(([path, b64]) => [path, createHash('sha256').update(Buffer.from(b64, 'base64')).digest('hex')]))
+  const text = `${JSON.stringify({ epoch: state.epoch, files: hashes })}\n`
+  if (text !== lastHandover) {
+    await writeFileAtomic(config.handoverFile, text, 0o644)
+    lastHandover = text
   }
 }
 
@@ -192,15 +200,24 @@ async function promote(api, election, config) {
   let annotations = {}
   await startRenewing(election, config, () => annotations)
   const stateSecret = new StateSecret({ api, namespace: config.namespace, name: config.stateSecret })
+  const seeded = isSeeded(await stateSecret.read())
+  if (!mayLead({ seeded, podName: config.identity })) {
+    throw new Error('the replica store is not seeded yet: only replica 0 (the volume a single coordinator used) may lead first')
+  }
   const files = await stateSecret.claim(state.epoch)
   abortIfStopping()
-  await clearUserData(config.userData)
-  if (fromEpoch > 0) {
-    await restoreDatabases({ litestream: config.litestream, store: config.replica, epoch: fromEpoch, userData: config.userData, databases })
+  if (seeded) {
+    await prepareUserData(config.userData, { seeded })
+    if (fromEpoch > 0) {
+      await restoreDatabases({ litestream: config.litestream, store: config.replica, epoch: fromEpoch, userData: config.userData, databases })
+    }
+    await restoreStateFiles(config.userData, files)
+    log(`term ${state.epoch}: restored ${databases.length} databases from term ${fromEpoch || 'none'} and ${Object.keys(files).length} state files in ${Math.round(mono() - started)} ms`)
+  } else {
+    // The first term: this volume (maybe a single coordinator's) is the only copy; it seeds the store as it is.
+    log(`term ${state.epoch}: seeding the replica store from this replica's volume`)
   }
-  await restoreStateFiles(config.userData, files)
   abortIfStopping()
-  log(`term ${state.epoch}: restored ${databases.length} databases from term ${fromEpoch || 'none'} and ${Object.keys(files).length} state files in ${Math.round(mono() - started)} ms`)
   let replicated = await discoverDatabases(config.userData)
   if (replicated.length > 0) {
     await writeReplicateConfig(config.litestreamConfig, config.replica, state.epoch, config.userData, replicated)
@@ -213,6 +230,16 @@ async function promote(api, election, config) {
   if (replicated.length > 0) {
     annotations = { [REPLICA_EPOCH_ANNOTATION]: String(state.epoch), [REPLICA_DBS_ANNOTATION]: JSON.stringify(replicated) }
     await election.renew(annotations)
+  }
+  if (seeded) {
+    await writeHandover(config, files)
+  } else {
+    // Only now may other replicas lead and standbys drop their local copies.
+    const seedFiles = await collectStateFiles(config.userData)
+    await stateSecret.publish(state.epoch, seedFiles)
+    await stateSecret.markSeeded(state.epoch, SEEDED_ANNOTATION)
+    await writeHandover(config, seedFiles)
+    log(`term ${state.epoch}: replica store seeded (${replicated.length} databases, ${Object.keys(seedFiles).length} state files)`)
   }
   // The orca container waits for this file; it starts orca for this term only.
   await writeFileAtomic(`${config.runDir}/go.json`, `${JSON.stringify({ epoch: state.epoch })}\n`, 0o644)
@@ -239,6 +266,7 @@ async function promote(api, election, config) {
     try {
       files = await collectStateFiles(config.userData)
       await stateSecret.publish(state.epoch, files)
+      await writeHandover(config, files)
     } catch (error) {
       if (error instanceof StaleStateError) {
         fence(error.message)
@@ -395,11 +423,23 @@ async function main() {
   // A returning ex-leader never serves its own copy.
   state.config = config
   await settleEarlierTerm(config)
-  await clearUserData(config.userData)
-  log(`standby ${config.identity}, store ${config.replica.kind}`)
+  const stateSecret = new StateSecret({ api, namespace: config.namespace, name: config.stateSecret })
+  let seeded = isSeeded(await stateSecret.read())
+  const local = await prepareUserData(config.userData, { seeded })
+  log(`standby ${config.identity}, store ${config.replica.kind}, local copy ${local}${seeded ? '' : ' (store not seeded yet)'}`)
   while (!state.stopping) {
-    // A pod being deleted never takes a new term.
-    const epoch = state.stopping ? undefined : await election.tryAcquire().catch((error) => log(`acquire failed: ${error.message}`))
+    if (!seeded) {
+      seeded = isSeeded(await stateSecret.read().catch(() => undefined))
+      if (seeded) {
+        // Seeded by replica 0 meanwhile: this copy is stale from here on.
+        await prepareUserData(config.userData, { seeded })
+      }
+    }
+    // A pod being deleted never takes a new term; before seeding only replica 0 tries.
+    const epoch =
+      state.stopping || !mayLead({ seeded, podName: config.identity })
+        ? undefined
+        : await election.tryAcquire().catch((error) => log(`acquire failed: ${error.message}`))
     if (epoch !== undefined) {
       state.epoch = epoch
       log(`won the Lease: term ${epoch}`)

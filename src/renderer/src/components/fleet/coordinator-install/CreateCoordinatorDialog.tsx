@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { remoteServerPairingFailureMessage } from '@/lib/remote-pairing/remote-server-pairing-error-copy'
 import { useTranslate } from '@/i18n/use-translate'
 import { FleetDialogFrame } from '../FleetDialogFrame'
 import { copyText } from '../worker-join/worker-join-labels'
@@ -68,7 +69,7 @@ export function CreateCoordinatorDialog({
   const { wait, start } = useCoordinatorBootstrapWait((environmentId) =>
     saveK8sCoordinatorRecord(environmentId, form)
   )
-  const blocked = Object.keys(problems).length > 0 || !chart
+  const blocked = problems.length > 0 || !chart
   const copied = command !== null
 
   const copy = async (): Promise<void> => {
@@ -117,11 +118,11 @@ export function CreateCoordinatorDialog({
   const description = editing
     ? t(
         'fleet.coordinatorInstall.editDescription',
-        'Copies a helm upgrade with these settings. Turning HA on or off is an upgrade too.'
+        'Copies a helm upgrade with these settings. Turning HA on is an upgrade too: the current volume seeds the replica store.'
       )
     : t(
         'fleet.coordinatorInstall.description',
-        'Copies one helm command. The coordinator starts with a one-time pairing link; this dialog pairs with it as soon as it answers, and the command’s output prints the link for other devices.'
+        'Copies the install commands. The coordinator starts with a one-time pairing link kept in a Secret; this dialog pairs with it as soon as it answers.'
       )
   return (
     <FleetDialogFrame
@@ -152,6 +153,7 @@ export function CreateCoordinatorDialog({
           form={text}
           problems={problems}
           editing={editing !== undefined}
+          haLocked={editing?.form.ha === true}
           imageKnown={image?.workerImage != null}
           onChange={(patch) => {
             if (patch.image !== undefined) {
@@ -215,7 +217,7 @@ function WaitStatus({
       <p className="text-xs text-muted-foreground">
         {t(
           'fleet.coordinatorInstall.runHint',
-          'Run the copied command where kubectl reaches your cluster. You can close this dialog; then paste the link from the command’s output under New › Pair a host.'
+          'Run the copied commands where kubectl reaches your cluster. You can close this dialog; the command’s output says how to read the link for New › Pair a host.'
         )}
       </p>
     </div>
@@ -239,6 +241,6 @@ function failureText(failure: BootstrapWaitFailure, t: ReturnType<typeof useTran
     case 'not-a-bootstrap-link':
       return t('fleet.coordinatorInstall.notInstallLink', 'This is not an install link.')
     case 'pairing-refused':
-      return failure.message
+      return remoteServerPairingFailureMessage(failure)
   }
 }

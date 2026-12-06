@@ -20,7 +20,7 @@ app.kubernetes.io/component: coordinator
 
 {{- define "orca-coordinator.image" -}}
 {{- if not .Values.image.repository -}}
-{{- fail "image.repository is required" -}}
+{{- fail "image.repository is empty: install the chart Orca publishes (it carries the delivery's image), or set image.repository and image.digest" -}}
 {{- end -}}
 {{- if not (regexMatch "^sha256:[0-9a-f]{64}$" .Values.image.digest) -}}
 {{- fail "image.digest must be sha256:<64 hex>; tags are refused" -}}
@@ -49,6 +49,15 @@ app.kubernetes.io/component: coordinator
 {{- end -}}
 {{- if lt (int .Values.ha.replicas) 2 -}}
 {{- fail "ha.replicas must be at least 2" -}}
+{{- end -}}
+{{- else -}}
+{{- /* A standby's volume may hold no current copy: an HA set never shrinks back to one replica in place. */ -}}
+{{- $sts := lookup "apps/v1" "StatefulSet" .Release.Namespace .Release.Name -}}
+{{- $containers := dig "spec" "template" "spec" "containers" list $sts -}}
+{{- range $containers -}}
+{{- if eq (get . "name") "ha" -}}
+{{- fail "turning HA off is not supported in place: the leader's copy may live on another replica's volume. Keep ha.enabled=true, or install a new single coordinator." -}}
+{{- end -}}
 {{- end -}}
 {{- end -}}
 {{- end }}

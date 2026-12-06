@@ -1,7 +1,11 @@
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   encodeBootstrapPairingLink,
   parseBootstrapPairingLink,
+  BOOTSTRAP_PAIRING_MAX_TTL_MS,
   type BootstrapPairing
 } from '../../../../../shared/remote-runtime/pairing/bootstrap-pairing-link'
 import { decodePairingOffer } from '../../../../../shared/remote-runtime/pairing/pairing'
@@ -9,7 +13,14 @@ import {
   resolveBootstrapPairing,
   type BootstrapFetch
 } from '../../../../ipc/runtime-environments/pairing/bootstrap-pairing-resolve'
-import { answerBootstrapPairing, bootstrapDeviceEntry } from './bootstrap-pairing'
+import {
+  answerBootstrapPairing,
+  bootstrapAdoption,
+  bootstrapDeviceEntry,
+  mustRetireAnsweredBootstrap,
+  readBootstrapMarker,
+  writeBootstrapMarker
+} from './bootstrap-pairing'
 
 const NOW = 1_800_000_000_000
 const KEY = 'S2V5S2V5S2V5S2V5S2V5S2V5S2V5S2V5S2V5S2V5S2U='
@@ -78,6 +89,43 @@ describe('bootstrap pairing', () => {
     })
     expect((await resolveBootstrapPairing('orca://pair?code=abc', serve(null))).state).toBe(
       'not-bootstrap'
+    )
+  })
+
+  it('a used link never comes back: not after a restart, an upgrade, or an HA takeover', async () => {
+    const home = await mkdtemp(join(tmpdir(), 'orca-bootstrap-'))
+    try {
+      const first = {
+        adopted: new Set([PAIRING.deviceId]),
+        answered: new Set<string>(),
+        retired: new Set<string>()
+      }
+      await writeBootstrapMarker(home, first)
+      const restarted = await readBootstrapMarker(home)
+      expect(bootstrapAdoption(restarted, PAIRING.deviceId)).toBe('adopted')
+      // An upgrade that sets another link adds no second owner.
+      expect(bootstrapAdoption(restarted, '00000000-0000-4000-8000-000000000000')).toBe('refused')
+
+      // HA: the key went out in an earlier term; this copy still shows the row unused.
+      const answered = { ...restarted, answered: new Set([PAIRING.deviceId]) }
+      await writeBootstrapMarker(home, answered)
+      const takeover = await readBootstrapMarker(home)
+      const row = bootstrapDeviceEntry(PAIRING, NOW)
+      expect(mustRetireAnsweredBootstrap(takeover, row)).toBe(true)
+      expect(mustRetireAnsweredBootstrap(takeover, { ...row, lastSeenAt: NOW })).toBe(false)
+      // Once retired unused, only a new link (a new install command) may pair.
+      const retired = { ...takeover, retired: new Set([PAIRING.deviceId]) }
+      expect(mustRetireAnsweredBootstrap(retired, row)).toBe(false)
+      expect(bootstrapAdoption(retired, '00000000-0000-4000-8000-000000000000')).toBe('new')
+    } finally {
+      await rm(home, { recursive: true, force: true })
+    }
+  })
+
+  it('a hand-set link never outlives the longest TTL', () => {
+    const forever = { ...PAIRING, expiresAt: NOW + 10 * BOOTSTRAP_PAIRING_MAX_TTL_MS }
+    expect(bootstrapDeviceEntry(forever, NOW).offerExpiresAt).toBe(
+      NOW + BOOTSTRAP_PAIRING_MAX_TTL_MS
     )
   })
 })

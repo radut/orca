@@ -2,7 +2,8 @@
 {{- $name := include "orca-coordinator.name" . }}
 {{- $image := include "orca-coordinator.image" . }}
 {{- $ha := .Values.ha.enabled }}
-# One StatefulSet for both modes, so switching HA on or off is a `helm upgrade` (same volume template).
+# One StatefulSet for both modes, so turning HA on is a `helm upgrade` (same volume template): replica 0
+# keeps the single coordinator's volume and seeds the replica store from it. Turning HA off is refused.
 # Single: 1 replica, fixed term. HA: replicas behind a Lease; each keeps its own volume.
 apiVersion: apps/v1
 kind: StatefulSet
@@ -203,8 +204,6 @@ spec:
         - {name: ORCA_ELECTRON_NO_SANDBOX, value: "1"}
         - {name: ORCA_PAIRING_BOOTSTRAP_FILE, value: /run/orca-bootstrap/link}
         {{- if not $ha }}
-        # HA keeps the adopted-link record in user data, handed over to the next leader with the devices.
-        - {name: ORCA_PAIRING_BOOTSTRAP_STATE_DIR, value: /var/lib/orca}
         - {name: ORCA_COORDINATOR_EPOCH, value: {{ .Values.epoch | quote }}}
         - {name: ORCA_COORDINATOR_FENCE_FILE, value: /var/lib/orca/coordinator-fence.json}
         {{- end }}

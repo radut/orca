@@ -32,5 +32,10 @@ refuse() { # <what> <args...>: must not render
 refuse "a tag instead of a digest" --set image.digest=latest
 refuse "no service address" --set service.address=
 refuse "HA without its replica store" --set ha.enabled=true
-refuse "a pairing value that is not a bootstrap link" --set-string pairing.bootstrap=secret
+refuse "a pairing value that is not a bootstrap link" --set pairing.existingSecret= --set-string pairing.bootstrap=secret
+# The link never shows in NOTES (they print on every helm status).
+if helm install example "$chart" -f "$values" --dry-run=client --set-string pairing.bootstrap=orca://pair?bootstrap=eyJ2IjoxfQ --set pairing.existingSecret= 2>/dev/null | sed -n "/^NOTES:/,\$p" | grep -q "bootstrap="; then
+  echo "NOTES print the pairing link" >&2
+  exit 1
+fi
 echo "coordinator chart: lint and golden renders OK"

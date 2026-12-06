@@ -263,22 +263,18 @@ function bootstrapPairingFailure(
     { state: 'ready' | 'not-bootstrap' }
   >
 ): RemotePairingFailure {
-  if (probe.state === 'waiting') {
-    return {
-      ok: false,
-      kind: 'host-unreachable',
-      message:
-        probe.reason === 'unreachable'
-          ? 'The new server does not answer yet. Wait until it has started, then try again.'
-          : 'The server offers no pairing for this link: it is still starting, or the link was used already.'
-    }
-  }
+  const errorCode =
+    probe.state === 'waiting'
+      ? probe.reason === 'unreachable'
+        ? 'installLinkStarting'
+        : 'installLinkNotOffered'
+      : probe.reason === 'expired'
+        ? 'installLinkExpired'
+        : 'installLinkProofMismatch'
   return {
     ok: false,
-    kind: 'access-link-invalid',
-    message:
-      probe.reason === 'expired'
-        ? 'This install link has expired. Make a new install command.'
-        : 'The server at this address could not prove it was installed with this link. Nothing was paired.'
+    kind: probe.state === 'waiting' ? 'host-unreachable' : 'access-link-invalid',
+    message: remoteServerPairingFailureText(errorCode),
+    errorCode
   }
 }

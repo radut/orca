@@ -14,6 +14,7 @@ export ORCA_COORDINATOR_EPOCH="$epoch"
 export ORCA_COORDINATOR_LEASE_FILE="$run/lease.json"
 export ORCA_COORDINATOR_ANNOUNCE_FILE="$run/announce.json"
 export ORCA_COORDINATOR_STATUS_FILE="$run/status.json"
+export ORCA_HA_HANDOVER_FILE="$run/handed-over.json"
 export IDENTITY_WITNESS=off
 set -- ${ORCA_HA_ORCA_COMMAND:-/bin/sh /opt/orca-coordinator/scripts/start.sh}
 "$@" &
