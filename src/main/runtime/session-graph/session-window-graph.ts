@@ -29,6 +29,9 @@ export abstract class OrcaRuntimeWithSyncWindowGraph extends OrcaRuntimeWithSlep
   /** A serve or orcad host: no owner window here ever answers a card. */
   servesWithoutWindow = (): boolean => this.servesHeadlessGraph
 
+  /** No window attached; main stands in for one (serve, orcad, or a main-owned layout between windows). */
+  hasHeadlessAuthority = (): boolean => this.authoritativeWindowId === HEADLESS_RUNTIME_WINDOW_ID
+
   async syncWindowGraph(
     windowId: number,
     graph: RuntimeSyncWindowGraph | RuntimeRendererSyncWindowGraph,
