@@ -1,0 +1,17 @@
+Coordinator {{ .Release.Name }} starts in namespace {{ .Release.Namespace }}{{ if .Values.ha.enabled }} as an HA set of {{ .Values.ha.replicas }} replicas (Lease {{ .Release.Name }}-leader){{ end }}.
+Clients reach it at {{ .Values.service.address }}:{{ .Values.service.port }} (Service {{ .Release.Name }}).
+{{- if .Values.pairing.bootstrap }}
+
+Pair with it (one time; Orca's Create coordinator dialog does this by itself once the coordinator answers):
+
+  {{ .Values.pairing.bootstrap }}
+
+Paste that link in Orca (Fleet > New > Pair a host, or Settings > Servers > Add server). On a phone, make a
+QR code of it. It works once and expires; the coordinator accepts no other pairing until you add one from
+a paired client.
+{{- else if .Values.pairing.existingSecret }}
+
+The one-time pairing link is in Secret {{ .Values.pairing.existingSecret }} (key link).
+{{- end }}
+
+Watch it start:  kubectl -n {{ .Release.Namespace }} rollout status statefulset/{{ .Release.Name }}

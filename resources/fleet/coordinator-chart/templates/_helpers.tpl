@@ -1,0 +1,54 @@
+{{- define "orca-coordinator.name" -}}
+{{- if not (regexMatch "^[a-z0-9]([-a-z0-9]{0,38}[a-z0-9])?$" .Release.Name) -}}
+{{- fail "release name: lowercase letters, digits and dashes, at most 40 characters" -}}
+{{- end -}}
+{{- .Release.Name -}}
+{{- end }}
+
+{{- define "orca-coordinator.labels" -}}
+app.kubernetes.io/name: orca-coordinator
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
+{{- end }}
+
+{{- define "orca-coordinator.selector" -}}
+app.kubernetes.io/name: orca-coordinator
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: coordinator
+{{- end }}
+
+{{- define "orca-coordinator.image" -}}
+{{- if not .Values.image.repository -}}
+{{- fail "image.repository is required" -}}
+{{- end -}}
+{{- if not (regexMatch "^sha256:[0-9a-f]{64}$" .Values.image.digest) -}}
+{{- fail "image.digest must be sha256:<64 hex>; tags are refused" -}}
+{{- end -}}
+{{ .Values.image.repository }}@{{ .Values.image.digest }}
+{{- end }}
+
+{{- define "orca-coordinator.address" -}}
+{{- if not .Values.service.address -}}
+{{- fail "service.address is required: the IP or DNS name clients dial" -}}
+{{- end -}}
+{{- $a := .Values.service.address -}}
+{{- if and (contains ":" $a) (not (hasPrefix "[" $a)) -}}[{{ $a }}]{{- else -}}{{ $a }}{{- end -}}
+{{- end }}
+
+{{- define "orca-coordinator.pairingSecret" -}}
+{{- .Values.pairing.existingSecret | default (printf "%s-pairing" (include "orca-coordinator.name" .)) -}}
+{{- end }}
+
+{{- define "orca-coordinator.checkHa" -}}
+{{- if .Values.ha.enabled -}}
+{{- range $k := list "endpoint" "bucket" "credentialsSecret" -}}
+{{- if not (index $.Values.ha.s3 $k) -}}
+{{- fail (printf "ha.s3.%s is required when ha.enabled" $k) -}}
+{{- end -}}
+{{- end -}}
+{{- if lt (int .Values.ha.replicas) 2 -}}
+{{- fail "ha.replicas must be at least 2" -}}
+{{- end -}}
+{{- end -}}
+{{- end }}

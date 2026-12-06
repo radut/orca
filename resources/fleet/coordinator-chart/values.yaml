@@ -1,0 +1,69 @@
+# Orca's "Create coordinator" fills these in and copies one `helm upgrade --install` command.
+
+image:
+  repository: ""
+  # sha256:<64 hex>; tags are refused.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+service:
+  # The address hosts, desktops and phones dial (an IP or DNS name that reaches this Service). Pairing
+  # links carry it, so it must not change after pairing.
+  address: ""
+  port: 6768
+  type: LoadBalancer
+  annotations: {}
+  loadBalancerSourceRanges: []
+  externalTrafficPolicy: Local
+
+# Always on: the coordinator's database, pairings and workspaces live here. One volume per replica.
+# volumeClaimTemplates are immutable: a later size change is done on the PVC itself.
+persistence:
+  size: 20Gi
+  # Empty = the cluster's default storage class.
+  storageClass: ""
+
+pairing:
+  # The one-time pairing link Orca minted (orca://pair?bootstrap=...). The chart stores it in Secret
+  # <release>-pairing; the coordinator accepts exactly that one pairing until the link expires.
+  bootstrap: ""
+  # A Secret you manage instead (key `link`), for GitOps.
+  existingSecret: ""
+
+# The single coordinator's term. After running HA, a single coordinator must start above the highest
+# term HA used (its keys container says which); hosts refuse a lower one.
+epoch: 1
+
+ha:
+  # Two replicas, Kubernetes Lease election (takeover in about 8 s), a stale leader fenced by its term.
+  # Each replica keeps its own volume (local SQLite); Litestream ships the leader's databases to an
+  # S3-compatible bucket that the next leader restores from. The store must support conditional writes.
+  enabled: false
+  replicas: 2
+  litestreamImage: litestream/litestream:0.5.18@sha256:513bff62a88fc0c86c73d27333c41c54c89fe890a7c32a551600adff9309b11b
+  s3:
+    endpoint: ""
+    bucket: ""
+    prefix: coordinator
+    # Secret with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY.
+    credentialsSecret: ""
+
+resources:
+  requests:
+    cpu: "1"
+    memory: 4Gi
+  limits:
+    memory: 4Gi
+
+priorityClassName: ""
+terminationGracePeriodSeconds: 60
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podLabels: {}
+podAnnotations: {}
+extraEnv: []
+extraVolumes: []
+extraVolumeMounts: []
