@@ -202,6 +202,8 @@ spec:
         - {name: ORCA_PAIRING_ADDRESS, value: {{ printf "%s:%v" (include "orca-coordinator.address" .) .Values.service.port | quote }}}
         - {name: ORCA_SERVE_PORT, value: "6768"}
         - {name: ORCA_ELECTRON_NO_SANDBOX, value: "1"}
+        # Pools and join links are worker fleet features; a headless serve has no setting to turn it on.
+        - {name: ORCA_WORKER_FLEET, value: "1"}
         - {name: ORCA_PAIRING_BOOTSTRAP_FILE, value: /run/orca-bootstrap/link}
         {{- if not $ha }}
         - {name: ORCA_COORDINATOR_EPOCH, value: {{ .Values.epoch | quote }}}
