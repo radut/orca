@@ -22,11 +22,11 @@ import type { JournalStopSettleFact } from './journal-writer-host-facts'
 import { journalItemRevisionValue } from './projection/journal-item-fold'
 import { isProviderUserMessageEcho } from './projection/journal-item-echo'
 import { isJournalProviderActivity } from './projection/journal-provider-activity'
+import { spendJournalSqlCommandCards } from './journal-sql-message-effects'
 import {
-  acceptJournalSqlMessageEcho,
-  matchJournalSqlMessageEcho,
-  spendJournalSqlCommandCards
-} from './journal-sql-message-effects'
+  acceptJournalSqlMessageEchoes,
+  matchJournalSqlMessageEchoes
+} from './journal-sql-merged-echo'
 import { journalRenderItem } from './projection/journal-render-item'
 import { resolveJournalGuardedItem } from './writing/journal-timeline-resolution'
 import { journalRowBase } from './writing/journal-row-builders'
@@ -94,7 +94,7 @@ export function applyJournalDomainItem(
     WHERE session_id=? AND epoch=? AND provider_item_id=?`)
     .get(...prefix, rawId)
   let itemId = alias ? String(alias.item_id) : rawId
-  let echo: AgentJournalSubmission | undefined
+  let echoes: AgentJournalSubmission[] = []
   const declaration = Boolean(alias?.echo_declared) || Object.hasOwn(input.options, 'echoOf')
   if (
     !alias &&
@@ -102,9 +102,9 @@ export function applyJournalDomainItem(
     input.body.kind === 'message' &&
     isProviderUserMessageEcho(rawId, input.body)
   ) {
-    echo = matchJournalSqlMessageEcho(db, prefix, input.body, Number(head.context_boundary))
-    if (echo) {
-      itemId = agentJournalSubmissionKey(echo.clientMessageId)
+    echoes = matchJournalSqlMessageEchoes(db, prefix, input.body, Number(head.context_boundary))
+    if (echoes[0]) {
+      itemId = agentJournalSubmissionKey(echoes[0].clientMessageId)
     }
   }
   const blindText =
@@ -258,9 +258,9 @@ export function applyJournalDomainItem(
     )
   }
   if (!declaration && itemId !== rawId) {
-    const receipt = acceptJournalSqlMessageEcho(db, prefix, rawId, itemId, row, echo)
-    if (receipt) {
-      result.receipts.push(receipt)
+    const receipts = acceptJournalSqlMessageEchoes(db, prefix, rawId, itemId, row, echoes)
+    if (receipts.length > 0) {
+      result.receipts.push(...receipts)
       result.inputChanged = true
       result.acceptedInputs = readJournalSqlAcceptedInputs(db, prefix)
     }
