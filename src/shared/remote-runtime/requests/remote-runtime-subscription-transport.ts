@@ -12,13 +12,9 @@ import {
   createRemoteRuntimeClientHandshake
 } from '../remote-runtime-client-framing'
 import { RemoteRuntimeClientError } from '../remote-runtime-client-error'
-import {
-  remoteRuntimeConnectFailureMessage,
-  remoteRuntimeConnectOptions
-} from '../remote-runtime-connect-bound'
+import { remoteRuntimeConnectFailureMessage } from '../remote-runtime-connect-bound'
 import {
   isRemoteRuntimeBinaryFrameWithinLimit,
-  REMOTE_RUNTIME_MAX_WEBSOCKET_FRAME_BYTES,
   serializeRemoteRuntimeRpcRequest
 } from '../remote-runtime-memory-limits'
 import { remoteRuntimeClientCapabilities } from '../remote-runtime-client-capabilities'
@@ -34,6 +30,7 @@ import type {
 } from './remote-runtime-subscription-contract'
 import * as oneLinks from '../control/remote-runtime-one-link'
 import { pairedRuntimeConnectionToken } from '../pairing/paired-runtime-connection'
+import { remoteRuntimeSocketOptions } from './remote-runtime-tunnel-dialer'
 
 export async function subscribeRemoteRuntimeTransport<TResult>(
   connection: PairedRuntimeConnection,
@@ -216,11 +213,9 @@ export async function subscribeRemoteRuntimeTransport<TResult>(
       return
     }
     const disableDeflate = options?.perMessageDeflate === false || method === 'browser.screencast'
-    const connectOptions = remoteRuntimeConnectOptions(
-      {
-        maxPayload: REMOTE_RUNTIME_MAX_WEBSOCKET_FRAME_BYTES,
-        ...(disableDeflate ? { perMessageDeflate: false } : {})
-      },
+    const connectOptions = remoteRuntimeSocketOptions(
+      connection.endpoint,
+      disableDeflate ? { perMessageDeflate: false } : undefined,
       options?.connectTimeoutMs
     )
     try {
