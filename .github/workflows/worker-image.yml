@@ -1,7 +1,8 @@
 name: worker-image
 
 # Builds the Orca worker image from a published desktop package and its prebuilt orcad template,
-# pushes it to GHCR, then packages the worker pool chart with that image and pushes it too.
+# pushes it to GHCR, then packages the worker pool chart (and, when given, the coordinator chart) with that image
+# and pushes them too.
 on:
   workflow_dispatch:
     inputs:
@@ -16,6 +17,10 @@ on:
       chart_sha256:
         description: sha256 of resources/fleet/worker-pool-chart (tar.gz) from the same commit
         required: true
+      coordinator_chart_sha256:
+        description: sha256 of resources/fleet/coordinator-chart (tar.gz) from the same commit; empty when it has none
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -36,6 +41,7 @@ jobs:
       DEB_SHA256: ${{ inputs.deb_sha256 }}
       TEMPLATE_SHA256: ${{ inputs.template_sha256 }}
       CHART_SHA256: ${{ inputs.chart_sha256 }}
+      COORDINATOR_CHART_SHA256: ${{ inputs.coordinator_chart_sha256 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -46,6 +52,9 @@ jobs:
           for s in "$DEB_SHA256" "$TEMPLATE_SHA256" "$CHART_SHA256"; do
             printf '%s' "$s" | grep -Eq '^[0-9a-f]{64}$' || { echo "bad sha256" >&2; exit 1; }
           done
+          if [ -n "$COORDINATOR_CHART_SHA256" ]; then
+            printf '%s' "$COORDINATOR_CHART_SHA256" | grep -Eq '^[0-9a-f]{64}$' || { echo "bad coordinator chart sha256" >&2; exit 1; }
+          fi
           case "$SOURCE_BASE" in https://*) ;; *) echo "WORKER_SOURCE_BASE must be an https URL" >&2; exit 1 ;; esac
           owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr 'A-Z' 'a-z')
           echo "IMAGE=ghcr.io/$owner/orca-worker" >> "$GITHUB_ENV"
@@ -68,6 +77,12 @@ jobs:
           tar -xzf "$RUNNER_TEMP/template.tgz" -C "$ctx/orcad-template"
           tar -xzf "$RUNNER_TEMP/chart.tgz" -C "$RUNNER_TEMP/chart"
           test -f "$RUNNER_TEMP/chart/worker-pool-chart/Chart.yaml"
+          if [ -n "$COORDINATOR_CHART_SHA256" ]; then
+            get "worker/$v/coordinator-chart.tar.gz" "$RUNNER_TEMP/coordinator-chart.tgz"
+            printf '%s  %s\n' "$COORDINATOR_CHART_SHA256" "$RUNNER_TEMP/coordinator-chart.tgz" | sha256sum -c -
+            tar -xzf "$RUNNER_TEMP/coordinator-chart.tgz" -C "$RUNNER_TEMP/chart"
+            test -f "$RUNNER_TEMP/chart/coordinator-chart/Chart.yaml"
+          fi
           cp worker/Dockerfile "$ctx/"
           echo "CTX=$ctx" >> "$GITHUB_ENV"
 
@@ -106,9 +121,19 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
           helm push "$RUNNER_TEMP/pkg/"*.tgz "$CHARTS"
           name=$(yq -r .name "$c/Chart.yaml")
+          # The coordinator chart: same image digest and version, next to the pool chart.
+          coordinator=""
+          cc=$RUNNER_TEMP/chart/coordinator-chart
+          if [ -n "$COORDINATOR_CHART_SHA256" ]; then
+            yq -i ".image.repository = \"$IMAGE\" | .image.digest = \"$DIGEST\"" "$cc/values.yaml"
+            helm package "$cc" --version "$TAG" --app-version "$VERSION" -d "$RUNNER_TEMP/pkg-coordinator"
+            helm push "$RUNNER_TEMP/pkg-coordinator/"*.tgz "$CHARTS"
+            coordinator="$CHARTS/$(yq -r .name "$cc/Chart.yaml")"
+          fi
           jq -n --arg v "$VERSION" --arg img "$ref" --arg repo "$IMAGE" --arg d "$DIGEST" \
-            --arg chart "$CHARTS/$name" --arg cv "$TAG" --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
-            '{version: $v, image: $img, repository: $repo, digest: $d, chart: $chart, chart_version: $cv, run: $run}' \
+            --arg chart "$CHARTS/$name" --arg cv "$TAG" --arg cc "$coordinator" --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            '{version: $v, image: $img, repository: $repo, digest: $d, chart: $chart, chart_version: $cv, run: $run}
+              + (if $cc == "" then {} else {coordinator_chart: $cc} end)' \
             | tee "$RUNNER_TEMP/worker-image.json"
           { echo '```json'; cat "$RUNNER_TEMP/worker-image.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
