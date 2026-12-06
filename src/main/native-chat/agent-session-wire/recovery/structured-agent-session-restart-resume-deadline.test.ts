@@ -66,6 +66,8 @@ async function createRestartHarness(input: {
   sessions: readonly { sessionId: string; behavior: SessionBehavior; queuedPause?: true }[]
   answerWaitMs: number
   fastDispatchedTimeout?: true
+  /** Hold post-handover waits until this many are open, so their overlap never depends on runner speed. */
+  overlapVerdictWaits?: number
   onPublishStatus?: (sessionId: string, phase: string | undefined) => void
 }) {
   const root = await mkdtemp(join(tmpdir(), 'orca-restart-deadline-'))
@@ -200,6 +202,8 @@ async function createRestartHarness(input: {
 
   let activeSettlementWaits = 0
   let peakSettlementWaits = 0
+  let openVerdictWaits = 0
+  const verdictWaitsOverlap = Promise.withResolvers<void>()
 
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: candidate eligibility checks only provider support via supportsRecord/supports.
   const adapter = {
@@ -305,20 +309,27 @@ async function createRestartHarness(input: {
           value: { clientMessageId, submission: submission! }
         }
       },
-      waitForSendSettlement: (sessionId, clientMessageId, options) => {
+      waitForSendSettlement: async (sessionId, clientMessageId, options) => {
         activeSettlementWaits += 1
         peakSettlementWaits = Math.max(peakSettlementWaits, activeSettlementWaits)
-        return settlement
-          .wait(
+        try {
+          if (input.overlapVerdictWaits !== undefined && options.until !== 'handed-over') {
+            openVerdictWaits += 1
+            if (openVerdictWaits >= input.overlapVerdictWaits) {
+              verdictWaitsOverlap.resolve()
+            }
+            await verdictWaitsOverlap.promise
+          }
+          return await settlement.wait(
             sessionId,
             clientMessageId,
             input.fastDispatchedTimeout && options.until === 'dispatched'
               ? { ...options, budgetMs: 15 }
               : options
           )
-          .finally(() => {
-            activeSettlementWaits -= 1
-          })
+        } finally {
+          activeSettlementWaits -= 1
+        }
       }
     },
     now
@@ -593,7 +604,8 @@ describe('restart resume bounded post-handover deadline invariants', () => {
         { sessionId: 'chat-stuck-a', behavior: 'hang' },
         { sessionId: 'chat-stuck-b', behavior: 'hang' }
       ],
-      answerWaitMs: 120
+      answerWaitMs: 120,
+      overlapVerdictWaits: 2
     })
     const stuckSetTimeoutSpy = vi.spyOn(globalThis, 'setTimeout')
     const stuckClearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout')
