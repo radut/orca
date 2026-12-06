@@ -8,7 +8,6 @@ import {
   audioStopParamsSchema,
   audioStopResultSchema
 } from './bridge-audio-verbs'
-import { BRIDGE_BROWSER_NATIVE_VERBS } from './bridge-browser-verbs'
 import {
   mediaPickParamsSchema,
   mediaPickResultSchema,
@@ -20,6 +19,7 @@ import {
   mediaNameResultSchema
 } from './bridge-media-verbs'
 import { imageParamsSchema, imageResultSchema } from './bridge-image-verbs'
+import { BRIDGE_SHELL_UI_NATIVE_VERBS, BRIDGE_SHELL_UI_VERB_NAMES } from './bridge-shell-ui-verbs'
 import { BRIDGE_SPEECH_VERB, speechParamsSchema, speechResultSchema } from './bridge-speech-verbs'
 import { BRIDGE_STORE_VERB, storeParamsSchema, storeResultSchema } from './bridge-store-verb'
 import {
@@ -27,13 +27,11 @@ import {
   sharedAgentsParamsSchema,
   sharedAgentsResultSchema
 } from './bridge-shared-agents-verb'
-import { BRIDGE_CHAT_FORK_NATIVE_VERB, BRIDGE_CHAT_FORK_VERB } from './bridge-chat-fork-verb'
 import {
   BRIDGE_DIRECT_PAIRINGS_VERB,
   directPairingsParamsSchema,
   directPairingsResultSchema
 } from './bridge-direct-pairings-verb'
-import { BRIDGE_ADD_CONTEXT_NATIVE_VERB, BRIDGE_ADD_CONTEXT_VERB } from './bridge-add-context-verbs'
 import { PAGE_STORAGE_MAX_KEY_CHARS } from '../../page-storage/page-storage-keys'
 import {
   isOfficeDocumentMime,
@@ -47,13 +45,13 @@ import { BRIDGE_MAX_EXTERNAL_LINK_CHARS } from '../protocol/bridge-caps'
 export const BRIDGE_NATIVE_METHOD_PREFIX = 'native.'
 
 export const BRIDGE_NATIVE_VERB_NAMES = [
+  ...BRIDGE_SHELL_UI_VERB_NAMES,
   'native.clipboard.write',
   'native.clipboard.read',
   'native.media.pick',
   'native.media.read',
   'native.media.release',
   'native.media.name',
-  BRIDGE_ADD_CONTEXT_VERB,
   'native.audio.start',
   'native.audio.read',
   'native.audio.stop',
@@ -62,12 +60,9 @@ export const BRIDGE_NATIVE_VERB_NAMES = [
   'native.document.view',
   'native.file.share',
   'native.image.act',
-  'native.browser.local',
-  'native.browser.view',
   BRIDGE_SPEECH_VERB,
   BRIDGE_STORE_VERB,
   'native.a11y.announce',
-  BRIDGE_CHAT_FORK_VERB,
   'native.link.open',
   BRIDGE_SHARED_AGENTS_VERB,
   BRIDGE_DIRECT_PAIRINGS_VERB
@@ -232,7 +227,7 @@ export const BRIDGE_NATIVE_VERBS: Readonly<Record<BridgeNativeVerb, BridgeNative
     params: mediaNameParamsSchema,
     result: mediaNameResultSchema
   },
-  ...BRIDGE_ADD_CONTEXT_NATIVE_VERB,
+  ...BRIDGE_SHELL_UI_NATIVE_VERBS,
   'native.audio.start': {
     params: audioStartParamsSchema,
     result: audioStartResultSchema
@@ -276,12 +271,10 @@ export const BRIDGE_NATIVE_VERBS: Readonly<Record<BridgeNativeVerb, BridgeNative
     params: storeParamsSchema,
     result: storeResultSchema
   },
-  ...BRIDGE_BROWSER_NATIVE_VERBS,
   'native.a11y.announce': {
     params: a11yAnnounceParamsSchema,
     result: a11yAnnounceResultSchema
   },
-  ...BRIDGE_CHAT_FORK_NATIVE_VERB,
   'native.link.open': {
     params: linkOpenParamsSchema,
     result: linkOpenResultSchema
