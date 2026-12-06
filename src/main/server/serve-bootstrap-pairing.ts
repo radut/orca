@@ -84,8 +84,10 @@ export async function startServeBootstrapPairing(
   rpc: BootstrapRpc,
   userDataPath: string | null,
   env: NodeJS.ProcessEnv = process.env,
-  now: () => number = Date.now
+  now: () => number = Date.now,
+  handoverWaitMs = 3_000
 ): Promise<void> {
+  setBootstrapPairingResponder(null)
   const file = env[BOOTSTRAP_PAIRING_FILE_ENV]?.trim()
   if (!file) {
     return
@@ -121,7 +123,10 @@ export async function startServeBootstrapPairing(
     }
     marker = { ...marker, answered: new Set([...marker.answered, deviceId]) }
     const written = await writeBootstrapMarker(home, marker)
-    if (handoverFile && !(await waitForHandover(handoverFile, BOOTSTRAP_MARKER_FILE, written))) {
+    if (
+      handoverFile &&
+      !(await waitForHandover(handoverFile, BOOTSTRAP_MARKER_FILE, written, handoverWaitMs))
+    ) {
       // Not yet in the hand-over: answering now could let a failover offer the link again.
       return null
     }

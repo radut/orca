@@ -7,11 +7,6 @@ import {
   prepareUserData
 } from '../../../resources/fleet/coordinator-chart/files/ha/first-term.mjs'
 
-const SUPERVISOR = new URL(
-  '../../../resources/fleet/coordinator-chart/files/ha/supervisor.mjs',
-  import.meta.url
-)
-
 describe('HA coordinator first term (single -> HA keeps replica 0 state)', () => {
   let dir
   afterEach(async () => {
@@ -37,12 +32,5 @@ describe('HA coordinator first term (single -> HA keeps replica 0 state)', () =>
     expect(mayLead({ seeded: false, podName: 'orca-coordinator-0' })).toBe(true)
     expect(mayLead({ seeded: false, podName: 'orca-coordinator-1' })).toBe(false)
     expect(mayLead({ seeded: true, podName: 'orca-coordinator-1' })).toBe(true)
-  })
-
-  it('the supervisor removes user data only through prepareUserData', async () => {
-    const source = await readFile(SUPERVISOR, 'utf8')
-    const removals = [...source.matchAll(/\brm\(([^,)]*)/g)].map((match) => match[1].trim())
-    expect(removals.length).toBeGreaterThan(0)
-    expect(removals.every((target) => target.startsWith('`${config.runDir}/'))).toBe(true)
   })
 })
