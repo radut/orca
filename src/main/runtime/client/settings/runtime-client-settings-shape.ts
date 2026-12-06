@@ -34,6 +34,7 @@ export type RuntimeClientSettings = Pick<
   | 'terminalCopyTrimsGutter'
   | 'terminalScrollbackRows'
   | 'terminalWordSeparator'
+  | 'terminalAgentExitResumePrompt'
   | 'defaultTaskSource'
   | 'defaultTaskViewPreset'
   | 'visibleTaskProviders'
