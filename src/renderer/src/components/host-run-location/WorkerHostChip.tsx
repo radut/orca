@@ -47,5 +47,7 @@ export function WorkerHostChip({ worktreeId }: { worktreeId: string }): React.JS
   const hostId = useAppStore(
     useCallback((s: AppState) => (worker ? selectAgentRowHostId(s, worker) : null), [worker])
   )
-  return hostId ? <HostRunLocationChip hostId={hostId} className="h-4 max-w-28 px-1" /> : null
+  return hostId ? (
+    <HostRunLocationChip hostId={hostId} className="h-4 max-w-full min-w-0 shrink px-1" />
+  ) : null
 }
