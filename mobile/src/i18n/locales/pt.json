@@ -2917,12 +2917,6 @@
     "workspaceOptionsSheet": {
       "backToOptions": "Voltar às opções do espaço de trabalho",
       "cardDisplay": "Exibição do cartão",
-      "showSleeping": "Em suspensão",
-      "showDefaultBranch": "Branch padrão",
-      "showAutomationWorkspaces": "Automações",
-      "showCliWorkspaces": "CLI",
-      "showOtherDevicesWorkspaces": "Outros dispositivos",
-      "showNoBranch": "Sem branch",
       "cardLayout": "Layout do cartão",
       "exceptDefaultBranch": "Exceto a branch padrão",
       "groupBy": "Agrupar por",
@@ -2931,7 +2925,6 @@
       "localWindows": "Windows local",
       "projectOrder": "Ordem do projeto",
       "projects": "Projetos",
-      "show": "Mostrar",
       "showProperties": "Mostrar propriedades",
       "sortBy": "Ordenar por",
       "thisComputer": "Este computador",
@@ -2942,7 +2935,14 @@
       "hideStatus": "Ocultar espaços de trabalho em {{status}}",
       "computers": "Computadores",
       "saving": "Salvando…",
-      "stillSaving": "Ainda salvando…"
+      "stillSaving": "Ainda salvando…",
+      "filters": "Filtros",
+      "hideSleeping": "Ocultar em suspensão",
+      "hideDefaultBranch": "Ocultar branch padrão",
+      "hideAutomationWorkspaces": "Ocultar criados por automação",
+      "hideCliWorkspaces": "Ocultar criados por CLI",
+      "hideOtherDevicesWorkspaces": "Ocultar espaços de trabalho de outros clientes",
+      "hideNoBranch": "Ocultar HEAD desanexado"
     },
     "workspaceRenameSheet": {
       "title": "Renomear espaço de trabalho",
