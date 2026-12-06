@@ -15,7 +15,7 @@ export type UsageLimitAccountSwitching = {
   ) => Promise<AutomaticAccountSwitchResult | undefined>
   /** Records a converted login's limit on the account it ran as, so its switch can move on. */
   noteUsageLimit?: (
-    record: AgentSessionRecord | undefined,
+    record: AgentSessionRecord | null | undefined,
     accountId: string | undefined,
     limited: { resetsAt?: number; turnEndedAt?: number }
   ) => Promise<void>
