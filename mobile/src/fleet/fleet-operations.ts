@@ -175,3 +175,14 @@ export const fleetHostRegistryRead = bindDeferredRpcOperation(
     )
   })
 )
+
+// One host's usage by workspace; the reply is checked with the shared snapshot parser.
+export const fleetHostMemoryRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-host-memory',
+    method: 'orchestration.fleetHostMemory',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-host-memory', z.unknown())
+  })
+)
