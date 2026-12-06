@@ -20,6 +20,7 @@ import {
   isPaneResumingInPlace,
   isPaneSpawnDeferred
 } from '../../../components/terminal-pane/session-restore/spawn-deferral/pane-spawn-deferral-registry'
+import { hasSleepingAgentWakeRequest } from './sleeping-agent-wake-request-registry'
 
 type AppStoreState = ReturnType<typeof useAppStore.getState>
 
@@ -113,7 +114,8 @@ export function stablePaneHasLivePty(
   return layout?.root?.type === 'leaf' && layout.root.leafId === leafId
 }
 
-function paneWillConnectOnActivation(
+/** Activation mounts this pane's tab itself (keep-alive covers hidden panes), so it needs no wake mount. */
+export function paneWillConnectOnActivation(
   worktreeId: string,
   tabId: string,
   state: AppStoreState
@@ -159,6 +161,31 @@ export function isStrandedWorkspaceSleepRecord(
   )
 }
 
+/** The record's own tab and layout leaf survive: its pane can cold-restore the record without a replacement tab. */
+function findColdRestorableTabOwner(
+  record: SleepingAgentSessionRecord,
+  state: AppStoreState
+): { tab: TerminalTab; worktreeId: string; stable: { tabId: string; leafId: string } } | null {
+  const stable = parsePaneKey(record.paneKey)
+  if (!stable || (record.tabId && record.tabId !== stable.tabId)) {
+    return null
+  }
+  const tabId = record.tabId ?? stable.tabId
+  const owner = findPreservedTabOwner(state, record.worktreeId, tabId)
+  if (!owner || !hasMatchingStablePaneLayout(tabId, stable.leafId, state.terminalLayoutsByTabId)) {
+    return null
+  }
+  return { ...owner, stable: { tabId, leafId: stable.leafId } }
+}
+
+/** Whether the record's preserved pane can cold-restore it in place, without a replacement tab. */
+export function recordPaneCanColdRestoreInPlace(
+  record: SleepingAgentSessionRecord,
+  state: AppStoreState
+): boolean {
+  return findColdRestorableTabOwner(record, state) !== null
+}
+
 export function recordPaneIsOwnedByPreservedPane(
   record: SleepingAgentSessionRecord,
   state: AppStoreState,
@@ -174,14 +201,11 @@ export function recordPaneIsOwnedByPreservedPane(
     if (activationTreatsNoteAsFinished(record) && getWorktreeTabIds?.().has(tabId)) {
       return hasMatchingStablePaneLayout(tabId, stable.leafId, state.terminalLayoutsByTabId)
     }
-    const owner = findPreservedTabOwner(state, record.worktreeId, tabId)
-    if (
-      !owner ||
-      !hasMatchingStablePaneLayout(tabId, stable.leafId, state.terminalLayoutsByTabId)
-    ) {
+    const coldRestorable = findColdRestorableTabOwner(record, state)
+    if (!coldRestorable) {
       return false
     }
-    const tab = owner.tab
+    const { tab, worktreeId: ownerWorktreeId } = coldRestorable
     if (activationTreatsNoteAsFinished(record)) {
       return true
     }
@@ -213,6 +237,14 @@ export function recordPaneIsOwnedByPreservedPane(
     if (isPaneResumingInPlace(record.paneKey)) {
       return true
     }
+    // A dispatcher wake-on-mount promise is the same ownership proof one step earlier: the pane
+    // will mount and cold-restore this record, so the sweep must not fork a duplicate resume tab.
+    // Unlike the in-place hold above, the wake mark's producer and consumer are build-independent,
+    // and it lapses with the record or when the pane consumes it, so a never-mounting pane cannot
+    // strand the resume forever.
+    if (hasSleepingAgentWakeRequest(record)) {
+      return true
+    }
     // Scrollback-only leaves without PTY/session IDs can repaint but cannot cold-resume active sessions.
     return (
       hasRestorableStablePanePty(
@@ -221,7 +253,7 @@ export function recordPaneIsOwnedByPreservedPane(
         stable.leafId,
         state.ptyIdsByTabId,
         state.terminalLayoutsByTabId
-      ) && paneWillConnectOnActivation(owner.worktreeId, tabId, state)
+      ) && paneWillConnectOnActivation(ownerWorktreeId, tabId, state)
     )
   }
 

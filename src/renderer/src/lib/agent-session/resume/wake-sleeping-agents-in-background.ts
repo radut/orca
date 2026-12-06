@@ -186,6 +186,8 @@ export function wakeSleepingAgentsForWorktreeInBackground(
     void gateWorktreeAgentActivation(worktreeId, resumeOptions)
     return
   }
+  // No inventory can be read (paired runtime or an unresolved route), so nothing may authorize a writer
+  // here: the sweep parks or blocks these records, and mounting a pane would start its `--resume` anyway.
   resumeSleepingAgentSessionsForWorktree(worktreeId, resumeOptions)
 }
 
