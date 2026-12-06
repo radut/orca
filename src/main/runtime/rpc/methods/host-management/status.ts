@@ -47,6 +47,16 @@ export const STATUS_METHODS = [
         const { appVersion } = await getRemoteServerUpdaterSnapshot(runtime.getRuntimeId())
         return share({ ...runtime.getStatus(), appVersion })
       }
+      // Why: the status bar polls host usage; it needs ~100 bytes, not the full status.
+      if (params.resources === true) {
+        const hostResources = await Promise.resolve()
+          .then(() => readHostResources(runtime.readWorktreeRoot()))
+          .catch(() => null)
+        return {
+          machineName: runtime.readMachineName(),
+          ...(hostResources ? { hostResources } : {})
+        }
+      }
       // Bound friendly-name waiting below the CLI status timeout; slow lookup falls back to hostname, never host-down.
       // Hardware shares that bound; a slow first probe omits hostMachine until a later read.
       const [, hostMachine, , , hostResources] = await Promise.all([

@@ -35,6 +35,7 @@ import {
   runtimeEnvironmentManualDisconnectReason
 } from '../connectivity/runtime-environment-manual-disconnect'
 
+import { isStatusResourcesRead } from '../../../../shared/rpc-contract/host-management/status-params'
 const DEFAULT_REMOTE_RUNTIME_TIMEOUT_MS = 15_000
 
 type CallOptions = {
@@ -73,7 +74,7 @@ export async function callPairedRuntimeEnvironment(
   envelope?: Rpc.RuntimeOrchestrationEnvelope,
   options?: CallOptions
 ): Promise<Rpc.RuntimeRpcResponse<unknown>> {
-  if (method === 'status.get' && !options?.observeOnly) {
+  if (method === 'status.get' && !options?.observeOnly && !isStatusResourcesRead(params)) {
     let statusOptions = options
     // Why: the status probe dials on its own, so a no-start caller's WSL host is checked first.
     if (options?.preparation) {
