@@ -9332,5 +9332,25 @@
     "hostUnavailable": "해당 컴퓨터에 연결할 수 없습니다",
     "cloneAccessFailed": "저장소를 찾을 수 없거나 비공개입니다. {{host}}에서 {{service}}에 로그인한 후 다시 시도하세요.",
     "cloneFailedLine": "{{name}}을(를) 복제할 수 없습니다."
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "이 컴퓨터",
+      "coordinator": "코디네이터",
+      "paired": "페어링된 호스트",
+      "vm": "가상 머신",
+      "pod": "임시 Pod",
+      "ssh": "SSH 호스트"
+    },
+    "trust": {
+      "owner": "소유자",
+      "restricted": "제한됨",
+      "none": "없음"
+    },
+    "runsOn": "{{name}}에서 실행 중",
+    "kindLine": "종류: {{kind}}",
+    "poolLine": "풀: {{pool}}",
+    "trustLine": "신뢰: {{trust}}",
+    "openInFleetHint": "Fleet에서 표시합니다"
   }
 }
