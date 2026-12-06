@@ -38,4 +38,11 @@ if helm install example "$chart" -f "$values" --dry-run=client --set-string pair
   echo "NOTES print the pairing link" >&2
   exit 1
 fi
+# Never an empty image: Orca's repository by default, and without a digest the chart's appVersion as tag.
+app=$(sed -n 's/^appVersion: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' "$chart/Chart.yaml")
+if ! grep -q '^  repository: ghcr.io/stablyai/orca-worker$' "$chart/values.yaml" ||
+  ! helm template example "$chart" -f "$values" --set image.digest= | grep -q "image: [^ @]*:$app$"; then
+  echo "the default image is not ghcr.io/stablyai/orca-worker:<appVersion>" >&2
+  exit 1
+fi
 echo "coordinator chart: lint and golden renders OK"

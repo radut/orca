@@ -1,11 +1,12 @@
 # Orca's "Create coordinator" fills these in and copies one `helm upgrade --install` command.
 
 image:
-  # The published chart carries the delivery's orca image here (the same one the worker pool chart uses);
-  # set both to override.
-  repository: ""
-  # sha256:<64 hex>; tags are refused.
+  # Orca's worker image (the same one the worker pool chart uses); the published chart pins the delivery's digest below. Override both to use another.
+  repository: ghcr.io/stablyai/orca-worker
+  # sha256:<64 hex>; wins over tag when set.
   digest: ""
+  # Used only without a digest; empty = the chart's appVersion.
+  tag: ""
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []

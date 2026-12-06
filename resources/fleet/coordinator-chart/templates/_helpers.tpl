@@ -19,13 +19,15 @@ app.kubernetes.io/component: coordinator
 {{- end }}
 
 {{- define "orca-coordinator.image" -}}
-{{- if not .Values.image.repository -}}
-{{- fail "image.repository is empty: install the chart Orca publishes (it carries the delivery's image), or set image.repository and image.digest" -}}
-{{- end -}}
+{{- $repo := required "image.repository is required" .Values.image.repository -}}
+{{- if .Values.image.digest -}}
 {{- if not (regexMatch "^sha256:[0-9a-f]{64}$" .Values.image.digest) -}}
-{{- fail "image.digest must be sha256:<64 hex>; tags are refused" -}}
+{{- fail "image.digest must be sha256:<64 hex>" -}}
 {{- end -}}
-{{ .Values.image.repository }}@{{ .Values.image.digest }}
+{{- printf "%s@%s" $repo .Values.image.digest -}}
+{{- else -}}
+{{- printf "%s:%s" $repo (.Values.image.tag | default .Chart.AppVersion | toString) -}}
+{{- end -}}
 {{- end }}
 
 {{- define "orca-coordinator.address" -}}
