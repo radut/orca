@@ -9,6 +9,8 @@ import {
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import { listActiveLeasedDispatches } from '../../../../orchestration/db/federation/leased-dispatch-facts'
+import { countLiveServerTerminals } from '../../../../orchestration/federation/lease/paired-server-terminal-counts'
 import { refuseWhenWorkerFleetOff } from '../../../../orchestration/federation/worker-fleet-switch'
 
 export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
@@ -23,23 +25,45 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
       const leases = runtime.getFederationLeases().list()
       const paired = await runtime.listOrchestrationWorkerServers().catch(() => [])
       const byId = new Map(leases.servers.map((lease) => [lease.environmentId, lease]))
-      const servers = paired.map((server) => ({
-        environmentId: server.environmentId,
-        name: server.name,
-        lease: byId.get(server.environmentId) ?? null,
-        dispatchCount: leases.dispatches.filter((d) => d.environmentId === server.environmentId)
-          .length
-      }))
-      const unpaired = leases.servers
-        .filter((lease) => !paired.some((server) => server.environmentId === lease.environmentId))
-        .map((lease) => ({
-          environmentId: lease.environmentId,
-          name: lease.environmentName ?? lease.environmentId,
-          lease,
-          dispatchCount: leases.dispatches.filter((d) => d.environmentId === lease.environmentId)
-            .length
-        }))
-      return { servers: [...servers, ...unpaired], dispatches: leases.dispatches }
+      const rows = [
+        ...paired.map((server) => ({
+          environmentId: server.environmentId,
+          name: server.name,
+          lease: byId.get(server.environmentId) ?? null
+        })),
+        ...leases.servers
+          .filter((lease) => !paired.some((server) => server.environmentId === lease.environmentId))
+          .map((lease) => ({
+            environmentId: lease.environmentId,
+            name: lease.environmentName ?? lease.environmentId,
+            lease
+          }))
+      ]
+      const workers = listActiveLeasedDispatches(runtime.getOrchestrationDb())
+      // Unpaired, lost and away hosts are not dialled; their terminal count stays unknown.
+      const terminals = await countLiveServerTerminals(
+        (environmentId, method, params, timeoutMs) =>
+          runtime.callOrchestrationWorkerServer(environmentId, method, params, timeoutMs),
+        paired
+          .filter((server) => {
+            const state = byId.get(server.environmentId)?.state
+            return state !== 'lost' && state !== 'away'
+          })
+          .map((server) => server.environmentId)
+      )
+      const servers = rows.map((row) => {
+        const workerCount = workers.filter((w) => w.environmentId === row.environmentId).length
+        const terminalCount = terminals.get(row.environmentId) ?? null
+        return {
+          ...row,
+          dispatchCount: leases.dispatches.filter((d) => d.environmentId === row.environmentId)
+            .length,
+          watched: row.lease?.watched === true || workerCount > 0 || (terminalCount ?? 0) > 0,
+          workers: workerCount,
+          terminals: terminalCount
+        }
+      })
+      return { servers, dispatches: leases.dispatches }
     }
   }),
   // The user, or a controller that fenced the server, says it is gone; its work becomes lost.
