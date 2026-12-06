@@ -27,7 +27,7 @@ type Props = {
     paneKey: string
     context: BranchContext
     timerActive: boolean
-    root?: boolean
+    root: boolean
   }>
 }
 
