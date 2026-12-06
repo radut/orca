@@ -9,7 +9,7 @@ import type { Store } from '../../persistence/loading-store/store'
 
 const { getPathMock, reads, browserRelease } = vi.hoisted(() => ({
   getPathMock: vi.fn(),
-  reads: { settled: 0 },
+  reads: { settled: 0, inFlight: new Set<Promise<unknown>>() },
   browserRelease: { fail: false }
 }))
 vi.mock('electron', () => ({
@@ -22,11 +22,15 @@ vi.mock('./catalog/runtime-environment-saved-ids', async (importOriginal) => {
   return {
     readSavedRuntimeEnvironmentIds: (
       ...args: Parameters<typeof actual.readSavedRuntimeEnvironmentIds>
-    ) =>
-      actual.readSavedRuntimeEnvironmentIds(...args).then((saved) => {
+    ) => {
+      const read = actual.readSavedRuntimeEnvironmentIds(...args).then((saved) => {
         reads.settled += 1
         return saved
       })
+      reads.inFlight.add(read)
+      void read.finally(() => reads.inFlight.delete(read)).catch(() => {})
+      return read
+    }
   }
 })
 // Unrelated IPC registrations and recorders; the removal path itself runs for real.
@@ -216,6 +220,10 @@ describe('desktop: a server removed outside Settings stops redialing', () => {
     let sharesLoaded = (): void => {}
     const loading = new Promise<void>((resolve) => (sharesLoaded = resolve))
     setSharedHosts({ ...NO_SHARED_HOSTS, ready: () => loading })
+    // A pass that read the shares before the swap is not held by the loading; let its saved-list
+    // read settle before the removal, so it cannot see the removed window and retire `readd`.
+    await Promise.allSettled(reads.inFlight)
+    await nextTurn()
     let republished = 0
     const stop = onRuntimeEnvironmentTransportPublished((environmentId) => {
       republished += environmentId === 'readd' ? 1 : 0
