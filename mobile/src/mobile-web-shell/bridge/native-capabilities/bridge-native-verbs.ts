@@ -33,6 +33,7 @@ import {
   directPairingsParamsSchema,
   directPairingsResultSchema
 } from './bridge-direct-pairings-verb'
+import { BRIDGE_ADD_CONTEXT_NATIVE_VERB, BRIDGE_ADD_CONTEXT_VERB } from './bridge-add-context-verbs'
 import { PAGE_STORAGE_MAX_KEY_CHARS } from '../../page-storage/page-storage-keys'
 import {
   isOfficeDocumentMime,
@@ -52,6 +53,7 @@ export const BRIDGE_NATIVE_VERB_NAMES = [
   'native.media.read',
   'native.media.release',
   'native.media.name',
+  BRIDGE_ADD_CONTEXT_VERB,
   'native.audio.start',
   'native.audio.read',
   'native.audio.stop',
@@ -230,6 +232,7 @@ export const BRIDGE_NATIVE_VERBS: Readonly<Record<BridgeNativeVerb, BridgeNative
     params: mediaNameParamsSchema,
     result: mediaNameResultSchema
   },
+  ...BRIDGE_ADD_CONTEXT_NATIVE_VERB,
   'native.audio.start': {
     params: audioStartParamsSchema,
     result: audioStartResultSchema
