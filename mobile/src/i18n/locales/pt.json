@@ -63,6 +63,17 @@
       "enterCodeStep": "Digitar este código",
       "waitingForPage": "Aguardando você concluir na página",
       "signedInAs": "Conectado como {{email}}"
+    },
+    "loginSlots": {
+      "notSignedIn": "Ainda sem login",
+      "exhaustedUntil": "Uso esgotado até {{time}}",
+      "exhausted": "Uso esgotado",
+      "convert": "Deixar o Orca trocar a conta do {{agent}}",
+      "autoSwitch": "Trocar de conta quando o uso acabar",
+      "failed": "Não foi possível trocar a conta",
+      "header": "Troca de conta do {{agent}}",
+      "accountNumber": "Conta {{n}}",
+      "convertHelp": "As conversas passam para a conta selecionada; os terminais a usam quando o agente reinicia."
     }
   },
   "agentHistory": {
