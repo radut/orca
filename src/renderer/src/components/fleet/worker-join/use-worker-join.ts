@@ -14,6 +14,9 @@ import type {
   JoinablePoolListResult,
   JoinedWorker,
   JoinedWorkerListResult,
+  JoinablePoolInstallCommand,
+  JoinablePoolValues,
+  WorkerChart,
   WorkerImage,
   WorkerJoinLinkCreateResult,
   WorkerJoinLinkListResult
@@ -37,7 +40,11 @@ export type WorkerJoin = {
   workers: WorkerJoinList<JoinedWorker>
   pools: WorkerJoinList<JoinablePoolDetails>
   /** What a new pool's image is prefilled with, and this coordinator's version; null until read. */
-  image: { workerImage: WorkerImage | null; coordinatorVersion: string | null } | null
+  image: {
+    workerImage: WorkerImage | null
+    workerChart: WorkerChart | null
+    coordinatorVersion: string | null
+  } | null
   reload: () => void
   /** The link is returned once: the caller shows it masked and never stores or logs it. */
   createLink: (request: WorkerJoinLinkRequest) => Promise<WorkerJoinLinkCreateResult | null>
@@ -45,6 +52,10 @@ export type WorkerJoin = {
   removeWorker: (environmentId: string) => Promise<boolean>
   createPool: (pool: JoinablePoolInput) => Promise<JoinablePoolDetails | null>
   deletePool: (name: string) => Promise<boolean>
+  /** One helm command holding a fresh pool link: copy it, never show it; null when refused. */
+  readInstallCommand: (pool: string) => Promise<string | null>
+  /** values.yaml for a Secret managed elsewhere; null when refused. */
+  readValues: (pool: string) => Promise<JoinablePoolValues | null>
   /** The archive (chart, join Secret, README); null when refused. */
   readBundle: (pool: string) => Promise<JoinablePoolBundle | null>
 }
@@ -111,6 +122,7 @@ export function useWorkerJoin(
       (r) => {
         setImage({
           workerImage: r.workerImage ?? null,
+          workerChart: r.workerChart ?? null,
           coordinatorVersion: r.coordinatorVersion ?? null
         })
         return r.pools
@@ -162,6 +174,11 @@ export function useWorkerJoin(
         (await call<JoinablePoolDetails>(WORKER_JOIN_METHODS.poolCreate, { pool }))?.value ?? null,
       deletePool: async (pool) =>
         (await call<unknown>(WORKER_JOIN_METHODS.poolDelete, { pool })) !== null,
+      readInstallCommand: async (pool) =>
+        (await call<JoinablePoolInstallCommand>(WORKER_JOIN_METHODS.poolInstallCommand, { pool }))
+          ?.value.command ?? null,
+      readValues: async (pool) =>
+        (await call<JoinablePoolValues>(WORKER_JOIN_METHODS.poolValues, { pool }))?.value ?? null,
       readBundle: async (pool) =>
         (await call<JoinablePoolBundle>(WORKER_JOIN_METHODS.poolBundle, { pool }))?.value ?? null
     }),
