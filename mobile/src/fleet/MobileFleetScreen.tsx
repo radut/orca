@@ -29,6 +29,7 @@ import { MobileFleetTrustSheets } from './MobileFleetTrustSheets'
 import { useMobileFleetWorkerOpen } from './use-mobile-fleet-worker-open'
 import { WORKER_JOIN_CAPABILITY } from '../../../src/shared/orchestration/worker-join/worker-join-contract'
 import { useMobileWorkerJoin } from './use-mobile-worker-join'
+import { fleetPoolCount } from '../../../src/shared/orchestration/fleet-dashboard/worker-join-display'
 import { useWorkerJoinSheets } from './worker-join-sheet-state'
 import { MobileWorkerJoinSheets } from './MobileWorkerJoinSheets'
 import { MobileJoinablePools } from './MobileWorkerJoinLists'
@@ -260,7 +261,9 @@ export function MobileFleetScreen() {
                 },
                 {
                   value: 'pools',
-                  label: t('fleet.tab.pools', 'Pools ({{n}})', { n: snapshot.pools.items.length })
+                  label: t('fleet.tab.pools', 'Pools ({{n}})', {
+                    n: fleetPoolCount(snapshot.pools.items, joinable ? join.pools : null)
+                  })
                 },
                 { value: 'events', label: t('fleet.tab.events', 'Events') }
               ]}
