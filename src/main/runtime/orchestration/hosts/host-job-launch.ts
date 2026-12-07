@@ -53,7 +53,7 @@ export async function unknownHostOsReason(
 }
 
 // Jobs whose create this process is sending now; only their owner may record its outcome.
-const sending = new Set<string>()
+const sending = new Map<string, Promise<JobStep>>()
 
 /**
  * Creates the job's terminal. A create is sent at most once per job: the sender claims it in this
@@ -66,15 +66,15 @@ export async function launchHostJob(
   runtime: OrcaRuntimeService,
   known: StoredHostJob
 ): Promise<JobStep> {
-  if (sending.has(known.jobId)) {
-    return 'ongoing'
+  // Another caller waits on the send in flight: an at-once answer let a follower spin on
+  // microtasks and starve the event loop, so the send's own answer never arrived.
+  const inFlight = sending.get(known.jobId)
+  if (inFlight) {
+    return inFlight
   }
-  sending.add(known.jobId)
-  try {
-    return await sendJobCreate(runtime, known.jobId)
-  } finally {
-    sending.delete(known.jobId)
-  }
+  const send = sendJobCreate(runtime, known.jobId).finally(() => sending.delete(known.jobId))
+  sending.set(known.jobId, send)
+  return send
 }
 
 async function sendJobCreate(runtime: OrcaRuntimeService, jobId: string): Promise<JobStep> {
