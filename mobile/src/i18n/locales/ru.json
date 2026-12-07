@@ -398,7 +398,6 @@
     },
     "composer": {
       "addToMessage": "Добавить к сообщению",
-      "attachImage": "Прикрепить изображение",
       "askAnything": "Спросите о чём угодно",
       "cancelEditing": "Отменить редактирование",
       "saveEditedMessage": "Сохранить изменённое сообщение",
@@ -3902,7 +3901,9 @@
       "files": "Файлы",
       "photos": "Фото",
       "skills": "Навыки",
-      "workspaceFile": "Файл рабочего пространства"
+      "workspaceFile": "Файл рабочего пространства",
+      "videos": "Видео",
+      "videoSource": "Из медиатеки"
     },
     "nativeChatCliFork": {
       "continueInTerminal": "Продолжить в терминале"
@@ -4524,6 +4525,10 @@
     },
     "tabMenu": {
       "closeTab": "Закрыть вкладку"
+    },
+    "nativeChatFileAttachments": {
+      "pastedTextTooLarge": "Вставленный текст больше {{max}} МБ, поэтому его нельзя прикрепить",
+      "terminalFileReference": "Файл с моего телефона, сохранён на этом компьютере как {{path}}"
     },
     "terminalChatContinuation": {
       "busy": "Открывается другой чат или терминал. Подождите и повторите попытку.",

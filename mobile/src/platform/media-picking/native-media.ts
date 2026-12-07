@@ -1,5 +1,4 @@
 import {
-  BRIDGE_MEDIA_NAME_MAX_CHARS,
   BRIDGE_MEDIA_READ_MAX_BYTES,
   mediaNameParamsSchema,
   mediaPickParamsSchema,
@@ -18,6 +17,14 @@ import type {
 import { CLIPBOARD_IMAGE_MAX_SOURCE_BYTES as MEDIA_STAGED_MAX_BYTES } from '../../../../src/shared/clipboard/clipboard-image'
 import { MobileImageBase64Accumulator } from '../../files/attachments/mobile-image-base64-accumulator'
 import { refuseCamera } from './native-recent-photos'
+import { MOBILE_PICKED_FILE_MAX_BYTES } from './media-picker-contract'
+import {
+  pickedName,
+  readAssets,
+  refuseOverStagingCeiling,
+  type PickedAsset,
+  type PickerResult
+} from './native-picked-assets'
 
 // Stage native media behind handles because raw/base64 image sizes exceed reply caps; inject device calls to test provider/cancel/size failures.
 
@@ -32,22 +39,12 @@ export type NativeMediaFile = {
   open: () => NativeMediaFileHandle
 }
 
-export type PickedAsset = {
-  readonly uri: string
-  readonly mimeType?: string | null
-  readonly width?: number
-  readonly height?: number
-  readonly name?: string | null
-  readonly fileName?: string | null
-}
-
-export type PickerResult = { canceled: boolean; assets?: readonly PickedAsset[] | null }
-
 export type NativeMediaDeps = {
   readonly registry: MediaHandleRegistry
   // Bound selection by remaining registry room when the picker supports a limit.
   readonly launchLibrary: (options: { multiple: boolean; limit: number }) => Promise<PickerResult>
   readonly launchFiles: (options: { multiple: boolean; limit: number }) => Promise<PickerResult>
+  readonly launchVideos: (options: { multiple: boolean; limit: number }) => Promise<PickerResult>
   readonly launchCamera?: () => Promise<PickerResult>
   readonly readClipboardImage: () => Promise<{
     readonly data: string
@@ -82,8 +79,12 @@ export function createNativeMediaVerbServer(
     skipped: NO_SKIPPED
   }
 
-  // Read authoritative staged-file sizes: picker metadata can be absent or wrong.
-  function stage(assets: readonly PickedAsset[], multiple: boolean): StageOutcome {
+  // Read authoritative staged-file sizes: picker metadata can be absent or wrong. Files stream to an upload; library and clipboard items are images the page reads whole.
+  function stage(
+    assets: readonly PickedAsset[],
+    multiple: boolean,
+    ceiling = MEDIA_STAGED_MAX_BYTES
+  ): StageOutcome {
     const staged: StagedMedia[] = []
     let firstFailure: { readonly error: unknown } | null = null
     let skippedCount = 0
@@ -93,11 +94,11 @@ export function createNativeMediaVerbServer(
       // Delete only owned files; provider URIs are never ours to unlink.
       let adoptedUri: string | null = null
       try {
-        const uri = adopt(asset, (ownedUri) => {
+        const uri = adopt(asset, ceiling, (ownedUri) => {
           adoptedUri = ownedUri
         })
         const { size } = deps.openFile(uri)
-        refuseOverStagingCeiling(size)
+        refuseOverStagingCeiling(size, ceiling)
         const name = pickedName(asset)
         staged.push({
           uri,
@@ -142,7 +143,7 @@ export function createNativeMediaVerbServer(
   }
 
   // Adopt provider URIs into cache so release/TTL can delete the file without touching the provider’s original.
-  function adopt(asset: PickedAsset, onOwned: (uri: string) => void): string {
+  function adopt(asset: PickedAsset, ceiling: number, onOwned: (uri: string) => void): string {
     if (deps.ownsStagedUri(asset.uri)) {
       onOwned(asset.uri)
       return asset.uri
@@ -152,7 +153,7 @@ export function createNativeMediaVerbServer(
     if (weighed <= 0) {
       throw new Error(`a picked item could not be weighed before reading it: ${asset.uri}`)
     }
-    refuseOverStagingCeiling(weighed)
+    refuseOverStagingCeiling(weighed, ceiling)
     const copy = deps.copyIntoCache(asset.uri)
     // Reject an unowned copy before recording ownership; neither it nor the provider’s original is ours to unlink.
     if (!deps.ownsStagedUri(copy)) {
@@ -160,15 +161,6 @@ export function createNativeMediaVerbServer(
     }
     onOwned(copy)
     return copy
-  }
-
-  function refuseOverStagingCeiling(size: number): void {
-    if (size > MEDIA_STAGED_MAX_BYTES) {
-      throw new BridgeNativeVerbRefusedError(
-        'native_media_too_large',
-        `a picked item is ${size} bytes, over the ${MEDIA_STAGED_MAX_BYTES} this shell stages`
-      )
-    }
   }
 
   function discardOwnedAssets(assets: readonly PickedAsset[]): void {
@@ -237,15 +229,18 @@ export function createNativeMediaVerbServer(
     const assets = readAssets(
       await (source === 'camera'
         ? (deps.launchCamera ?? refuseCamera)()
-        : source === 'library'
-          ? deps.launchLibrary({ multiple, limit: room })
-          : deps.launchFiles({ multiple, limit: room }))
+        : (source === 'library'
+            ? deps.launchLibrary
+            : source === 'videos'
+              ? deps.launchVideos
+              : deps.launchFiles)({ multiple, limit: room }))
     )
     if (!isCurrent()) {
       discardOwnedAssets(assets)
       return { staged: [], skipped: NO_SKIPPED }
     }
-    return stage(withinRoom(assets), multiple)
+    const ceiling = source === 'library' ? MEDIA_STAGED_MAX_BYTES : MOBILE_PICKED_FILE_MAX_BYTES
+    return stage(withinRoom(assets), multiple, ceiling)
   }
 
   // Decode chunks before joining; concatenating independently padded base64 corrupts the file.
@@ -315,22 +310,4 @@ export function createNativeMediaVerbServer(
     const { handle } = mediaReleaseParamsSchema.parse(params)
     return { released: deps.registry.release(handle) }
   }
-}
-
-function pickedName(asset: PickedAsset): string | null {
-  const name = (asset.name ?? asset.fileName ?? '').trim()
-  if (name.length === 0) {
-    return null
-  }
-  if (name.length <= BRIDGE_MEDIA_NAME_MAX_CHARS) {
-    return name
-  }
-  // Keep a short extension because agents infer file type from it.
-  const dot = name.lastIndexOf('.')
-  const extension = dot > 0 && name.length - dot <= 16 ? name.slice(dot) : ''
-  return name.slice(0, BRIDGE_MEDIA_NAME_MAX_CHARS - extension.length) + extension
-}
-
-function readAssets(result: PickerResult): readonly PickedAsset[] {
-  return result.canceled ? [] : (result.assets ?? [])
 }
