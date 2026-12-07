@@ -18,6 +18,7 @@ import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useMobileBrowserProfiles } from '../browser/tab-navigation/use-mobile-browser-profiles'
 import { browserSessionProfileLabel } from '../../../src/shared/browser/profiles/browser-session-profile-label'
 import type { MobileSessionController } from './use-mobile-session-controller'
+import { mobileWorktreeForkAction } from './native-chat/history/mobile-native-chat-worktree-fork-action'
 import { getMobileNativeChatCliForkActions } from './native-chat/history/mobile-native-chat-cli-fork'
 import {
   getMobileTerminalChatContinuationActions,
@@ -158,8 +159,14 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
     if (!tab) {
       return []
     }
+    // Forks copy the open chat, so only the open tab offers them.
+    const forkRows = [
+      mobileWorktreeForkAction(controller, tab, t),
+      mobileWorktreeForkAction(controller, tab, t, undefined, 'subagent')
+    ].filter((action): action is ActionSheetAction => !!action && tab.id === activeSessionTabId)
     // Continue in terminal for a chat, in chat for a terminal: [] for any other tab.
     const continueIn: ActionSheetAction[] = [
+      ...forkRows,
       ...getMobileNativeChatCliForkActions({
         controller,
         tab: tab.type === 'agent-session' ? tab : null,
