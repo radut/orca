@@ -58,7 +58,7 @@ function renderBody(options: {
     renderResourceUsagePopoverBody(
       {
         setPopoverBodyNode: vi.fn(),
-        hostGroups: [{ hostId: LOCAL_EXECUTION_HOST_ID, label: 'This computer', repos: [] }],
+        hostGroup: { hostId: LOCAL_EXECUTION_HOST_ID, label: 'This computer', repos: [] },
         teammateRows: null,
         resourceSnapshot: options.resourceSnapshot,
         memoryUnavailable: options.memoryUnavailable,
@@ -76,8 +76,6 @@ function renderBody(options: {
         sharedAgentUsage: null,
         deleteWorktree: vi.fn(),
         handleKillSession: vi.fn(),
-        appCollapsed: true,
-        setAppCollapsed: vi.fn(),
         daemonUnreachable: false,
         runtimeHostResources: options.runtimeHostResources
       },
