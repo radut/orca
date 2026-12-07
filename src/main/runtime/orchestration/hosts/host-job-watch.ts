@@ -14,7 +14,7 @@ import { JobHostChangedError, jobTerminalCalls } from './host-job-terminal'
 
 let jobEnded: ((jobId: string) => void) | null = null
 
-/** Called once per job when it settles (e.g. to revoke its relay token). */
+/** Called once per job when it settles (e.g. to revoke its gateway token). */
 export function onHostJobEnded(listener: ((jobId: string) => void) | null): void {
   jobEnded = listener
 }
