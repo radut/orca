@@ -1,4 +1,3 @@
-import type { TerminalLaunchResult } from '../../agent-session/lifecycle/agent-session-resume'
 import type * as AgentSessionResume from '../../agent-session/lifecycle/agent-session-resume'
 import type { StartupCommandDelivery } from '../../agent-launch/startup/codex-startup-delivery'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
@@ -252,13 +251,10 @@ export type RuntimeTerminalSetPaneTitle = {
   title: string | null
 }
 
-export type RuntimeTerminalAgentStatusState = 'working' | 'permission' | 'idle' | null
-
-export type RuntimeTerminalAgentStatus = {
-  handle: string
-  isRunningAgent: boolean
-  status: RuntimeTerminalAgentStatusState
-}
+export type {
+  RuntimeTerminalAgentStatus,
+  RuntimeTerminalAgentStatusState
+} from './runtime-terminal-agent-status'
 
 export type RuntimeTerminalPresentation = 'background' | 'focused'
 
@@ -301,7 +297,7 @@ export type RuntimeTerminalSplit = {
   leafId?: string
 }
 
-export type RuntimeTerminalResolvePane = TerminalLaunchResult & {
+export type RuntimeTerminalResolvePane = AgentSessionResume.TerminalLaunchResult & {
   handle: string
   /** Host-owned PTY incarnation used to fence remote identity observations. */
   incarnationId?: string | null
