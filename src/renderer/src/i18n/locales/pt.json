@@ -33047,5 +33047,26 @@
       "openInFleet": "Mostrar no Fleet",
       "menuItem": "Uso do host"
     }
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Este computador",
+      "coordinator": "Coordenador",
+      "paired": "Host pareado",
+      "vm": "Máquina virtual",
+      "pod": "Pod efêmero",
+      "ssh": "Host SSH"
+    },
+    "trust": {
+      "owner": "Proprietário",
+      "restricted": "Restrito",
+      "none": "Nenhuma"
+    },
+    "runsOn": "Executa em {{name}}",
+    "kindLine": "Tipo: {{kind}}",
+    "poolLine": "Pool: {{pool}}",
+    "trustLine": "Confiança: {{trust}}",
+    "openInFleet": "Clique para mostrar no Fleet",
+    "localCoordinator": "{{local}} · coordenador"
   }
 }
