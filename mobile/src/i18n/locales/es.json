@@ -8942,11 +8942,8 @@
         "mobileHint": "Imagen como repository@sha256:… (un digest). Etiquetas como key=value, separadas por comas. Descarga el archivo del chart desde el escritorio."
       },
       "workers": {
-        "title": "Workers unidos ({{n}})",
         "pool": "pool {{name}}",
-        "hostLink": "enlace propio",
         "joined": "unido {{age}}",
-        "connected": "conectado",
         "offline": "sin conexión"
       },
       "links": {
@@ -8985,6 +8982,29 @@
         "title": "¿Eliminar el pool {{name}}?",
         "description": "Sus enlaces de unión dejan de funcionar y sus miembros se vacían y salen. Elimina también el despliegue en el clúster."
       }
+    },
+    "pools": {
+      "coordinator": "Coordinador",
+      "workersOf": "Workers de {{name}}"
+    },
+    "register": {
+      "kubernetes": "Pool de Kubernetes…",
+      "machine": "VM o máquina…",
+      "title": "Registrar worker"
+    },
+    "tree": {
+      "kubernetes": "Kubernetes y pools ({{n}})",
+      "machine": "{{name}} · {{n}} servidores en una máquina",
+      "machines": "VMs y máquinas ({{n}})",
+      "noMachines": "Ninguna máquina trabaja aún para este coordinador.",
+      "noPods": "Ningún pod ni miembro de pool trabaja aún para este coordinador.",
+      "noResources": "aún no informó recursos",
+      "onMachine": "en {{name}}",
+      "otherCoordinators": "Otros coordinadores",
+      "pool": "Pool {{name}} · {{n}} miembros · {{load}} en ejecución"
+    },
+    "agents": {
+      "more": "y {{n}} más"
     }
   },
   "hostFolders": {

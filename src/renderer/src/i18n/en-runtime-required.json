@@ -4464,13 +4464,13 @@
     },
     "state": {
       "away": "Away",
-      "idle": "No work here",
       "left": "Left",
       "live": "Live",
       "lost": "Lost",
       "suspect": "Not answering",
       "workerRunning": "1 worker running",
-      "workersRunning": "{{n}} workers running"
+      "workersRunning": "{{n}} workers running",
+      "noPlaced": "No placed workers"
     },
     "join": {
       "error": {
@@ -4487,6 +4487,22 @@
       "ttlHours": "{{n}} hours",
       "ttlMinutes": "{{n}} minutes",
       "usedOf": "{{n}} of {{max}} used"
+    },
+    "agents": {
+      "idle": "{{n}} idle",
+      "many": "{{n}} agents: {{states}}",
+      "none": "No agents running",
+      "one": "1 agent: {{states}}",
+      "stateIdle": "idle",
+      "stateWaiting": "waiting",
+      "stateWorking": "working",
+      "waiting": "{{n}} waiting",
+      "working": "{{n}} working"
+    },
+    "tree": {
+      "diskFree": "{{free}} disk free",
+      "workers": "{{n}} workers",
+      "workersOf": "{{n}} of {{max}} workers"
     }
   }
 }
