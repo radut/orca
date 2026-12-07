@@ -4212,9 +4212,6 @@
       "loading": "Konuşma yükleniyor…"
     },
     "tabsSheet": {
-      "needsYou": "İlginizi bekliyor",
-      "working": "Çalışıyor",
-      "everythingElse": "Diğerleri",
       "closeTab": "{{title}} sekmesini kapat",
       "panes_one": "{{count}} bölme",
       "panes_other": "{{count}} bölme",
@@ -4222,7 +4219,6 @@
       "stopWaiting": "{{title}} sizi bekliyor. Sekmeyi kapatmak işlemi durdurur.",
       "stopWorking": "{{title}} hâlâ çalışıyor. Sekmeyi kapatmak işlemi durdurur.",
       "stopConfirm": "Durdur ve kapat",
-      "olderCount": "{{count}} daha eski",
       "closeFinished_one": "Biten {{count}} sekmeyi kapat",
       "closeFinished_other": "Biten {{count}} sekmeyi kapat",
       "closeFinishedTitle_one": "Biten {{count}} sekme kapatılsın mı?",
