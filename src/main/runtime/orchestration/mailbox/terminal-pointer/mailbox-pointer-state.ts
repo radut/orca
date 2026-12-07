@@ -8,6 +8,8 @@ export type OrchestrationMailboxDeliveryFlight = {
   processIncarnation?: string
   /** Mailbox handle this flight staged a pointer for. */
   mailboxHandle?: string
+  /** When the pointer write began: typing after it lands in the same composer line. */
+  pointerWriteStartedAt?: number
 }
 
 /** A mailbox waiting behind a terminal's in-flight pointer, with the types its waiters reserve. */
