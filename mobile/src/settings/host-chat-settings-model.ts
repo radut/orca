@@ -10,12 +10,24 @@ export type HostChatSwitchKey =
   | 'nativeChatAutoContinueAfterUsageLimit'
   | 'nativeChatIdleCompaction'
 
-export type HostChatSettingKey = HostChatSwitchKey | 'nativeChatIdleStopMinutes'
+export type HostChatAutomationKey =
+  | 'automationRunIdleCloseMinutes'
+  | 'automationRunWaitingCloseMinutes'
+
+export type HostChatSettingKey =
+  | HostChatSwitchKey
+  | HostChatAutomationKey
+  | 'nativeChatIdleStopMinutes'
 
 export const HOST_CHAT_SWITCH_KEYS: readonly HostChatSwitchKey[] = [
   'nativeChatAutoName',
   'nativeChatAutoContinueAfterUsageLimit',
   'nativeChatIdleCompaction'
+]
+
+export const HOST_CHAT_AUTOMATION_KEYS: readonly HostChatAutomationKey[] = [
+  'automationRunIdleCloseMinutes',
+  'automationRunWaitingCloseMinutes'
 ]
 
 export type HostChatSettings = Partial<Pick<HostOwnedSettings, HostChatSettingKey>>
@@ -36,11 +48,14 @@ export function hostChatSettings(settings: unknown): HostChatSettings {
       result[key] = value
     }
   }
-  const idleStop = hostAcceptsSettingWrite(record, 'nativeChatIdleStopMinutes')
-    ? readHostOwnedSetting(record, 'nativeChatIdleStopMinutes')
-    : undefined
-  if (idleStop !== undefined) {
-    result.nativeChatIdleStopMinutes = idleStop
+  const minuteKeys = ['nativeChatIdleStopMinutes', ...HOST_CHAT_AUTOMATION_KEYS] as const
+  for (const key of minuteKeys) {
+    const value = hostAcceptsSettingWrite(record, key)
+      ? readHostOwnedSetting(record, key)
+      : undefined
+    if (value !== undefined) {
+      result[key] = value
+    }
   }
   return result
 }
