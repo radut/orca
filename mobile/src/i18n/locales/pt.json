@@ -9098,6 +9098,36 @@
     "computerUse": {
       "ready": "Uso do computador",
       "unavailable": "Uso do computador indisponível"
+    },
+    "usage": {
+      "loading": "Lendo o uso…",
+      "old": "Atualize o Orca neste host para ver o uso por espaço de trabalho.",
+      "error": "O host não respondeu: {{reason}}",
+      "empty": "Nenhum terminal ou agente em execução neste host.",
+      "cpu": "CPU {{value}}%",
+      "terminal": "Terminal {{n}}",
+      "pid": "pid {{pid}}",
+      "title": "Uso por espaço de trabalho",
+      "sortBy": "Ordenar por",
+      "sort": {
+        "memory": "Memória",
+        "cpu": "CPU",
+        "name": "Nome"
+      },
+      "column": {
+        "name": "Nome",
+        "cpu": "CPU",
+        "memory": "Mem."
+      },
+      "summary_one": "{{memory}} · CPU {{cpu}}% em {{count}} espaço de trabalho",
+      "summary_many": "{{memory}} · CPU {{cpu}}% em {{count}} espaços de trabalho",
+      "summary_other": "{{memory}} · CPU {{cpu}}% em {{count}} espaços de trabalho",
+      "terminalCount_one": "{{count}} terminal",
+      "terminalCount_many": "{{count}} terminais",
+      "terminalCount_other": "{{count}} terminais",
+      "workspaceCount_one": "{{count}} espaço de trabalho",
+      "workspaceCount_many": "{{count}} espaços de trabalho",
+      "workspaceCount_other": "{{count}} espaços de trabalho"
     }
   },
   "hostFolders": {

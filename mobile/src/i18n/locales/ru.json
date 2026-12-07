@@ -9708,6 +9708,39 @@
     "computerUse": {
       "ready": "Управление компьютером",
       "unavailable": "Управление компьютером недоступно"
+    },
+    "usage": {
+      "loading": "Чтение использования…",
+      "old": "Обновите Orca на этом хосте, чтобы видеть использование по рабочим пространствам.",
+      "error": "Хост не ответил: {{reason}}",
+      "empty": "На этом хосте не запущены терминалы или агенты.",
+      "cpu": "ЦП {{value}}%",
+      "terminal": "Терминал {{n}}",
+      "pid": "pid {{pid}}",
+      "title": "Использование по рабочим пространствам",
+      "sortBy": "Сортировка",
+      "sort": {
+        "memory": "Память",
+        "cpu": "ЦП",
+        "name": "Имя"
+      },
+      "column": {
+        "name": "Имя",
+        "cpu": "ЦП",
+        "memory": "Пам."
+      },
+      "summary_one": "{{memory}} · ЦП {{cpu}}% в {{count}} рабочем пространстве",
+      "summary_few": "{{memory}} · ЦП {{cpu}}% в {{count}} рабочих пространствах",
+      "summary_many": "{{memory}} · ЦП {{cpu}}% в {{count}} рабочих пространствах",
+      "summary_other": "{{memory}} · ЦП {{cpu}}% в {{count}} рабочих пространствах",
+      "terminalCount_one": "{{count}} терминал",
+      "terminalCount_few": "{{count}} терминала",
+      "terminalCount_many": "{{count}} терминалов",
+      "terminalCount_other": "{{count}} терминала",
+      "workspaceCount_one": "{{count}} рабочее пространство",
+      "workspaceCount_few": "{{count}} рабочих пространства",
+      "workspaceCount_many": "{{count}} рабочих пространств",
+      "workspaceCount_other": "{{count}} рабочего пространства"
     }
   },
   "hostFolders": {
