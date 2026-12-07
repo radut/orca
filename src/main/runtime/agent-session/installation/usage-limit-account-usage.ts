@@ -1,3 +1,4 @@
+import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { agentSessionAccountHomePath } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -7,6 +8,16 @@ import type { GlobalSettings } from '../../../../shared/settings/global-settings
 import { nativeChatShellEnvironmentPolicy } from '../../../../shared/native-chat/settings/native-chat-shell-environment'
 import { createStructuredAgentEnvironmentResolvers } from '../environment/structured-agent-shell-environment'
 import { CLAUDE_NON_SUBSCRIPTION_ENV } from '../../../claude/structured/lifecycle/claude-structured-acquisition-message'
+import { linkedLoginSelection } from '../../../agent-logins/agent-login-selection-route'
+import {
+  linkedChatAccount,
+  noteLinkedChatUsageLimit
+} from '../../../agent-logins/agent-login-chat-account'
+import {
+  agentLoginWitness,
+  getAgentLoginSlots,
+  subscribeAgentLoginSwitches
+} from '../../../agent-logins/agent-login-slot-registry'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import { agyUsageLimitAccounts } from '../../../antigravity/agy-usage-limit-accounts'
 import { restartIdleAgyChats } from '../../rpc/methods/accounts/antigravity-chat-backend'
@@ -130,7 +141,30 @@ export function usageLimitAccountSources(deps: UsageLimitAccountSourceDeps): {
           return { scope: JSON.stringify([home, 'non-subscription']) }
         }
       }
-      const scope = JSON.stringify([home, 'subscription'])
+      const linked = linkedLoginSelection(provider)
+      const scope = JSON.stringify([home, 'subscription', linked?.accountId])
+      if (linked) {
+        const read = () => {
+          if (linkedLoginSelection(provider)?.accountId !== linked.accountId) {
+            return null
+          }
+          const result = service.usageReading(provider)
+          const owner = result?.usageMetadata?.readingAccount
+          return owner?.runtime === 'host' && owner.accountId === linked.accountId ? result : null
+        }
+        return {
+          scope,
+          account: {
+            key: JSON.stringify([home, linked.accountId]),
+            read,
+            refresh: (notWithinMs) =>
+              service.requestUsageReading(
+                provider,
+                notWithinMs === undefined ? {} : { notWithinMs }
+              )
+          }
+        }
+      }
       if (!reading) {
         // No reading has said where it was taken yet (a headless start polls nothing on its own).
         return {
@@ -159,17 +193,41 @@ export function usageLimitAccountSources(deps: UsageLimitAccountSourceDeps): {
     }
   }
 }
-/** agy's saved accounts and sign-in methods share one home, so a hold reads which one starts now. */
+/** agy's saved accounts and sign-in methods share one home, so a hold reads which one starts now;
+ *  a converted agent's login link moving makes holds attribute again too. */
 export function withSavedAccounts(
   sources: ReturnType<typeof usageLimitAccountSources>,
   readAntigravityChatAuth: () => unknown
 ) {
-  const { witness, ...accounts } = agyUsageLimitAccounts(readAntigravityChatAuth, {
-    onDirectLoginChanged: () => restartIdleAgyChats({ runtime: 'host' })
-  })
+  const { witness, subscribeAccounts, ...accounts } = agyUsageLimitAccounts(
+    readAntigravityChatAuth,
+    { onDirectLoginChanged: () => restartIdleAgyChats({ runtime: 'host' }) }
+  )
   return {
     ...sources,
     ...accounts,
-    accountWitness: (provider: string) => sources.accountWitness(provider) + witness(provider)
+    launchAccountId: (record: AgentSessionRecord) =>
+      linkedChatAccount(record)?.accountId ?? accounts.launchAccountId(record),
+    noteUsageLimit: async (
+      record: AgentSessionRecord | null | undefined,
+      id: string | undefined,
+      limited: { resetsAt?: number; turnEndedAt?: number }
+    ) => {
+      if (record && id) {
+        await noteLinkedChatUsageLimit(
+          getAgentLoginSlots(),
+          record,
+          id,
+          limited.resetsAt,
+          limited.turnEndedAt
+        )
+      }
+    },
+    subscribeAccounts: (changed: () => void) => {
+      const stops = [subscribeAccounts(changed), subscribeAgentLoginSwitches(changed)]
+      return () => stops.forEach((stop) => stop())
+    },
+    accountWitness: (provider: string) =>
+      sources.accountWitness(provider) + witness(provider) + agentLoginWitness(provider)
   }
 }

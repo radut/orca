@@ -33405,5 +33405,68 @@
       "alwaysAllow": "Always allow {{host}}",
       "cancel": "Cancel"
     }
+  },
+  "agentLogins": {
+    "converted": "Switchable",
+    "convertBack": "Convert back",
+    "convert": "Convert",
+    "removeAgent": "Remove",
+    "allExhausted": "Every account has used up its usage; Orca changes account when one has usage again.",
+    "autoSwitch": "Change account when usage runs out, and continue stopped work",
+    "inUse": "In use",
+    "use": "Use",
+    "removeLogin": "Remove",
+    "addLogin": "Add an account",
+    "addLoginNext": "Now sign in to {{agent}} as usual; Orca keeps that account here.",
+    "addLoginName": "Name for this account",
+    "addLoginSubmit": "Add",
+    "cancel": "Cancel",
+    "window": {
+      "session": "Session",
+      "weekly": "Week",
+      "monthly": "Month",
+      "other": "Limit"
+    },
+    "notSignedIn": "Not signed in yet",
+    "exhaustedUntil": "Usage used up until {{time}}",
+    "exhausted": "Usage used up",
+    "reach": {
+      "live": "Chats move to the new account; terminals pick it up when {{agent}} restarts.",
+      "nextSession": "Running {{agent}} sessions keep their account; idle chats and new sessions use the new one."
+    },
+    "title": "Account switching",
+    "description": "Convert copies the selected account's sign-in over the agent's own sign-in file, and saves the agent's refreshed sign-in back to its account first. Chats move to the new account; terminals pick it up when the agent restarts. Convert back leaves the agent's file as it is.",
+    "addAgent": "Add another agent by its sign-in file",
+    "agentName": "Agent name",
+    "agentLoginPath": "Full path of its sign-in file",
+    "addAgentSubmit": "Add",
+    "systemDefaultLinked": "System default — {{account}}",
+    "notices": {
+      "allExhaustedTitle": "Every {{agent}} account has used up its usage",
+      "allExhaustedAt": "Next reset: {{time}}. Orca changes to that account and continues then.",
+      "allExhaustedUnknown": "Orca changes to the first account with usage again and continues then.",
+      "accountChanged": "{{agent}} account changed",
+      "restartTerminal": "Account changed — restart {{agent}} in the terminal to use it.",
+      "switchedTitle": "{{agent}} now uses {{account}}",
+      "switchedBody": "Usage ran out on {{from}}; stopped work continues on {{account}}.",
+      "reselectedBody": "A running session or a sign-in outside Orca changed {{agent}}'s login, so Orca selected that account.",
+      "accountNumber": "Account {{n}}"
+    },
+    "picker": {
+      "title": "Use another account",
+      "heading": "Usage ran out on {{account}}. Continue with:"
+    },
+    "manualTitle": "Changed by signing in again",
+    "reason": {
+      "keychain": "Its sign-in is in the system keychain, which Orca can’t copy; sign in again to change the account.",
+      "ownAccounts": "Change it with its saved accounts on this page.",
+      "database": "Its sign-in is in a database with its other data; sign in again to change the account.",
+      "mixedConfig": "Its keys are inside its settings file; change them there or sign in again.",
+      "followsClaude": "Uses the Claude Code account, so it changes with Claude.",
+      "unknownLocation": "No single sign-in file is known for it; if you know it, add it below by its path."
+    },
+    "accountNumber": "Account {{n}}",
+    "cardConvert": "Chats move to the selected account; terminals pick it up when the agent restarts.",
+    "active": "Active"
   }
 }

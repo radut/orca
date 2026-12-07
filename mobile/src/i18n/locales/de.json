@@ -63,6 +63,17 @@
       "enterCodeStep": "Diesen Code eingeben",
       "waitingForPage": "Warten, bis du auf der Seite fertig bist",
       "signedInAs": "Angemeldet als {{email}}"
+    },
+    "loginSlots": {
+      "notSignedIn": "Noch nicht angemeldet",
+      "exhaustedUntil": "Nutzung aufgebraucht bis {{time}}",
+      "exhausted": "Nutzung aufgebraucht",
+      "convert": "Orca das {{agent}}-Konto wechseln lassen",
+      "autoSwitch": "Konto wechseln, wenn die Nutzung aufgebraucht ist",
+      "failed": "Konto konnte nicht gewechselt werden",
+      "header": "{{agent}}-Kontowechsel",
+      "accountNumber": "Konto {{n}}",
+      "convertHelp": "Chats wechseln zum ausgewählten Konto; Terminals übernehmen es, wenn der Agent neu startet."
     }
   },
   "agentHistory": {
