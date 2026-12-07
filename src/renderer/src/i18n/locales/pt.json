@@ -32914,11 +32914,9 @@
         "copied": "Detalhes do pool copiados",
         "coordinator": "Coordenador",
         "saved": "Salvo. Aplique o Secret e depois helm install (veja README.md).",
-        "saveFailed": "Não foi possível salvar o arquivo: {{reason}}",
         "joinable": "com entrada",
         "seats": "Vagas",
-        "download": "Baixar arquivo",
-        "archiveHint": "O arquivo contém o chart Helm, o Secret de entrada (fora do values.yaml) e um README com os dois comandos. Cada download gera um novo link de pool."
+        "download": "Baixar arquivo"
       },
       "deletePoolDialog": {
         "confirm": "Excluir pool",
