@@ -8750,11 +8750,8 @@
         "mobileHint": "Image als repository@sha256:… (ein Digest). Labels als key=value, durch Kommas getrennt. Das Chart-Archiv lädst du am Desktop herunter."
       },
       "workers": {
-        "title": "Beigetretene Worker ({{n}})",
         "pool": "Pool {{name}}",
-        "hostLink": "eigener Link",
         "joined": "beigetreten {{age}}",
-        "connected": "verbunden",
         "offline": "nicht verbunden"
       },
       "links": {
@@ -8793,6 +8790,29 @@
         "title": "Pool {{name}} löschen?",
         "description": "Seine Beitrittslinks funktionieren nicht mehr, seine Mitglieder werden geleert und verlassen ihn. Lösche auch das Deployment im Cluster."
       }
+    },
+    "pools": {
+      "coordinator": "Koordinator",
+      "workersOf": "Worker von {{name}}"
+    },
+    "register": {
+      "kubernetes": "Kubernetes-Pool…",
+      "machine": "VM oder Maschine…",
+      "title": "Worker registrieren"
+    },
+    "tree": {
+      "kubernetes": "Kubernetes und Pools ({{n}})",
+      "machine": "{{name}} · {{n}} Server auf einer Maschine",
+      "machines": "VMs und Maschinen ({{n}})",
+      "noMachines": "Noch keine Maschine arbeitet für diesen Koordinator.",
+      "noPods": "Noch kein Pod oder Pool-Mitglied arbeitet für diesen Koordinator.",
+      "noResources": "noch keine Ressourcen gemeldet",
+      "onMachine": "auf {{name}}",
+      "otherCoordinators": "Andere Koordinatoren",
+      "pool": "Pool {{name}} · {{n}} Mitglieder · {{load}} laufen"
+    },
+    "agents": {
+      "more": "und {{n}} weitere"
     }
   },
   "hostFolders": {
