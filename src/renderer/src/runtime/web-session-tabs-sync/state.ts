@@ -283,6 +283,7 @@ export type WebSessionTabsSyncState = Pick<
       | 'pendingStartupByTabId'
       | 'runtimePaneTitlesByTabId'
       | 'sleepingAgentSessionsByPaneKey'
+      | 'unreadAgentCompletionPanes'
     >
   >
 
