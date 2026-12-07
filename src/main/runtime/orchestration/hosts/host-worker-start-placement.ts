@@ -71,7 +71,7 @@ export async function placeWorkerStart(
     const server =
       selector.name === COORDINATOR_HOST_ID
         ? null
-        : await checkStartTarget(runtime, selector.name, { agent })
+        : await checkStartTarget(runtime, selector.name, { agent, refuseUntrusted: true })
     const environmentId = server?.environmentId ?? COORDINATOR_HOST_ID
     const named = await placeOnNamedHost(runtime, {
       environmentId,
