@@ -9194,19 +9194,12 @@
       "generate": "Worker katılım bağlantısı oluştur…",
       "pool": {
         "name": "Ad",
-        "maxMembers": "En fazla üye (koltuk)",
-        "memberMaxWorkers": "Üye başına worker",
-        "cpu": "Üye başına CPU",
         "memory": "RAM (GiB)",
-        "ephemeral": "Geçici alan (GiB)",
         "image": "İmaj",
         "namespace": "Namespace",
-        "storageClass": "Depolama sınıfı (isteğe bağlı)",
-        "storage": "Birim (GiB)",
         "labels": "Etiketler",
         "title": "Katılınabilir havuz oluştur",
-        "confirm": "Havuz oluştur",
-        "mobileHint": "İmaj repository@sha256:… biçiminde (digest). Etiketler virgülle ayrılmış key=value. Chart arşivini masaüstünden indirin."
+        "confirm": "Havuz oluştur"
       },
       "workers": {
         "pool": "havuz {{name}}",
