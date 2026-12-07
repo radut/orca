@@ -133,6 +133,9 @@ describe('browser download copy offers', () => {
 
   it('refuses a file swapped in at the saved path', async () => {
     const { savePath } = await savedFile(Buffer.from('report'))
+    // Saved long before: the swap below may reuse the freed inode at the same size within one mtime tick.
+    const saved = new Date('2020-01-01T00:00:00Z')
+    utimesSync(savePath, saved, saved)
     const copyId = (await offerBrowserDownloadCopy('desk-a', savePath))!
     await rm(savePath)
     await writeFile(savePath, 'other!')
