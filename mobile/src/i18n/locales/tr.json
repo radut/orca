@@ -80,7 +80,15 @@
       "header": "{{agent}} hesap değiştirme",
       "accountNumber": "Hesap {{n}}",
       "convertHelp": "Sohbetler seçili hesaba geçer; terminaller aracı yeniden başladığında onu kullanır.",
-      "convertHelpClaude": "Sohbetler seçilen hesaba geçer ve çalışan terminaller bir sonraki isteklerinden itibaren onu kullanır. Claude Code'un gösterdiği hesap yeniden başlatıldığında güncellenir."
+      "convertHelpClaude": "Sohbetler seçilen hesaba geçer ve çalışan terminaller bir sonraki isteklerinden itibaren onu kullanır. Claude Code'un gösterdiği hesap yeniden başlatıldığında güncellenir.",
+      "add": "Hesap ekle",
+      "addTitle": "{{agent}} hesabı ekle",
+      "addHint": "Orca, {{agent}} ajanını yeni ve boş oturuma geçirir. Doldurmak için bilgisayardaki ajandan oturum açın.",
+      "addPlaceholder": "Ad, ör. İş",
+      "addSubmit": "Ekle",
+      "remove": "Hesabı kaldır",
+      "removeTitle": "{{account}} kaldırılsın mı?",
+      "removeMessage": "Orca, kayıtlı bu {{agent}} oturumunu bilgisayardan siler. Bu işlem geri alınamaz."
     }
   },
   "agentHistory": {
