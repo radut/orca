@@ -29,6 +29,7 @@ import { getCompactAgentLineOrder } from './worktree-card-compact-agent-line-ord
 import type { ProgramStatusPresentation } from '../../../../../../shared/program-status/presentation'
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
+import { useWorkerRowRunsOn } from '@/components/host-run-location/WorkerHostChip'
 
 function getCompactAgentPrimary(
   agent: DashboardAgentRowData,
@@ -177,8 +178,9 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     forkNamed && text === primary ? <ForkMarkedName name={text} /> : text
   const rowTitle = `${shownText(leadingText)}${trailingText ? ` - ${shownText(trailingText)}` : ''}`
   const model = agent.entry.model?.trim() ?? ''
+  const runsOn = useWorkerRowRunsOn(agent)
   // The model is secondary to the name: always in the hover, inline only when the card asks for it.
-  const hoverTitle = model ? `${rowTitle}\n${model}` : rowTitle
+  const hoverTitle = [rowTitle, model, runsOn].filter(Boolean).join('\n')
   // The disabled reason replaces the row hover, so keep the model with it when it is not shown inline.
   const disabledTitle =
     sendTargetDisabledReason && model && !showModel
