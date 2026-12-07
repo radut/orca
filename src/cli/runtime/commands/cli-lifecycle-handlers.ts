@@ -111,7 +111,12 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     }
     const projectRootValue = flags.get('project-root')
     const projectRoot = typeof projectRootValue === 'string' ? projectRootValue : null
-    const noPairing = flags.get('no-pairing') === true
+    const joinFile = flags.get('join-file')
+    if (typeof joinFile === 'string' && joinFile.trim()) {
+      // The server reads the link from the file; the path (not the link) passes through the env.
+      process.env.ORCA_WORKER_JOIN_FILE = resolve(joinFile.trim())
+    }
+    const noPairing = flags.get('no-pairing') === true || typeof joinFile === 'string'
     const mobilePairing = flags.get('mobile-pairing') === true
     const grantDesktopControl = flags.get('grant-desktop-control') === true
     const allowPublic = flags.get('allow-public') === true
