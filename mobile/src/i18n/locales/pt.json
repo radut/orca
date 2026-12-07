@@ -79,7 +79,8 @@
       "failed": "Não foi possível trocar a conta",
       "header": "Troca de conta do {{agent}}",
       "accountNumber": "Conta {{n}}",
-      "convertHelp": "As conversas passam para a conta selecionada; os terminais a usam quando o agente reinicia."
+      "convertHelp": "As conversas passam para a conta selecionada; os terminais a usam quando o agente reinicia.",
+      "convertHelpClaude": "Os chats passam para a conta selecionada, e os terminais em execução a usam a partir da próxima solicitação. A conta exibida pelo Claude Code é atualizada quando ele reinicia."
     }
   },
   "agentHistory": {
