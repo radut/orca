@@ -1,6 +1,6 @@
 // Host ⋯ › Fleet: the coordinator's hosts, pools and fleet log, with the owner's actions. Shown only
 // when the host lists orchestration.fleet-dashboard.v1, which it does while its Fleet page is on.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useLocalSearchParams } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Network, RefreshCw } from 'lucide-react-native'
@@ -16,6 +16,7 @@ import { useRouteCapability } from '../worktree/execution-hosts/use-route-capabi
 import { McpPageFrame } from '../mcp-servers/McpPageFrame'
 import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { fleetCoordinatorLabel } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
+import { queuedMoveFailureToasts } from '../../../src/shared/orchestration/fleet-dashboard/fleet-queued-move'
 import { FLEET_FEATURE_OFF, useMobileFleet } from './use-mobile-fleet'
 import { useMobileFleetActions } from './use-mobile-fleet-actions'
 import { MobileFleetEvents, MobileFleetPools } from './MobileFleetLists'
@@ -60,8 +61,16 @@ export function MobileFleetScreen() {
   const { client, state } = useHostClient(hostId)
   const { statusPending } = useHostProtocolGates()
   const capable = useRouteCapability(FLEET_DASHBOARD_RUNTIME_CAPABILITY)
-  const fleet = useMobileFleet(capable ? client : null, state === 'connected')
   const { message, showToast } = useTransientToast()
+  const onFleetFrame = useCallback(
+    (frame: unknown) => {
+      for (const failure of queuedMoveFailureToasts(t, frame)) {
+        showToast(failure.text)
+      }
+    },
+    [showToast, t]
+  )
+  const fleet = useMobileFleet(capable ? client : null, state === 'connected', onFleetFrame)
   const actions = useMobileFleetActions(client, fleet.reload, showToast)
   const openWorker = useMobileFleetWorkerOpen(hostId, client, showToast)
   const [tab, setTab] = useState<FleetTab>(tabParam && isFleetTab(tabParam) ? tabParam : 'hosts')
