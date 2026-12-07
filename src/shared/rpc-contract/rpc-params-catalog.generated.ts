@@ -792,6 +792,12 @@ import {
 } from './orca-account-params'
 import { ApprovalAnswerParams } from './orchestration/orchestration-approval-answer-params'
 import {
+  ChatArchiveRestoreParams,
+  ChatArchiveSealParams,
+  ChatArchiveSettleParams,
+  ChatMoveParams
+} from './orchestration/orchestration-chat-move-params'
+import {
   FederationDispatchParams,
   FederationFleetSnapshotParams,
   FederationOutputReadParams,
@@ -2262,6 +2268,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.ask': AskParams,
   'orchestration.brief': BriefParams,
   'orchestration.callerShow': null,
+  'orchestration.chatArchiveRestore': ChatArchiveRestoreParams,
+  'orchestration.chatArchiveSeal': ChatArchiveSealParams,
+  'orchestration.chatArchiveSettle': ChatArchiveSettleParams,
+  'orchestration.chatMove': ChatMoveParams,
   'orchestration.check': CheckParams,
   'orchestration.dispatch': DispatchParams,
   'orchestration.dispatchLeaseResolve': DispatchLeaseResolveParams,
