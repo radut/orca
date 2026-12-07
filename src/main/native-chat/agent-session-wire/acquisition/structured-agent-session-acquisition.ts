@@ -22,6 +22,7 @@ import '../startup/structured-agent-session-startup-attempt'
 import { mintStructuredAgentSessionStartupAttempt } from '../startup/structured-agent-session-startup-attempt-mint'
 import { noteAgentProcessChat } from '../../../memory/agent-process-registry'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import { linkedChatAccount } from '../../../agent-logins/agent-login-chat-account'
 
 /** Runtime labels identify the holder, not process identity. */
 function sameOwnerProcess(
@@ -81,6 +82,7 @@ export async function acquireOwner(
       ...(input.accountFence ? { accountFence: input.accountFence } : {})
     })
     const progress = input.onStartupAttempt?.(attempt)
+    const linkedAccount = linkedChatAccount(record)
     const acquired = await input.adapter
       .acquire({
         ...attempt,
@@ -116,7 +118,15 @@ export async function acquireOwner(
     ) {
       noteAgentProcessChat(acquired.process.pid, record.sessionId)
     }
-    const launchedAccountId = acquired.launchedAccountId ?? acquired.accountKey
+    // A switch during acquisition leaves this child's account unknown until it can restart.
+    const currentLink = linkedChatAccount(record)
+    const accountKey =
+      acquired.accountKey ??
+      (linkedAccount?.accountId === currentLink?.accountId &&
+      linkedAccount?.switchedAt === currentLink?.switchedAt
+        ? linkedAccount?.accountId
+        : undefined)
+    const launchedAccountId = acquired.launchedAccountId ?? accountKey
     const proved = await input.store.proveOwner({
       sessionId: record.sessionId,
       fence,
@@ -148,7 +158,7 @@ export async function acquireOwner(
       record: proved,
       acquisitionGeneration: acquired.acquisitionGeneration,
       ...(acquired.accountHome ? { accountHome: acquired.accountHome } : {}),
-      ...(acquired.accountKey !== undefined ? { accountKey: acquired.accountKey } : {})
+      ...(accountKey !== undefined ? { accountKey } : {})
     }
   } catch (error) {
     if (isAgentSessionPreSpawnError(error)) {

@@ -31633,5 +31633,68 @@
     "removal": {
       "replacementCheckoutKept": "新的仓库副本正在使用此文件夹，因此保留了该文件夹"
     }
+  },
+  "agentLogins": {
+    "converted": "可切换",
+    "convertBack": "转换回去",
+    "convert": "转换",
+    "removeAgent": "移除",
+    "allExhausted": "所有账户的用量都已用完；有账户恢复用量时 Orca 会更换账户。",
+    "autoSwitch": "用量用完时更换账户，并继续已停止的工作",
+    "inUse": "使用中",
+    "use": "使用",
+    "removeLogin": "移除",
+    "addLogin": "添加账户",
+    "addLoginNext": "现在像平常一样登录 {{agent}}；Orca 会把这个账户保存在这里。",
+    "addLoginName": "此账户的名称",
+    "addLoginSubmit": "添加",
+    "cancel": "取消",
+    "window": {
+      "session": "会话",
+      "weekly": "每周",
+      "monthly": "每月",
+      "other": "限额"
+    },
+    "notSignedIn": "尚未登录",
+    "exhaustedUntil": "用量已用完，{{time}} 恢复",
+    "exhausted": "用量已用完",
+    "reach": {
+      "live": "聊天会改用新账号；终端在 {{agent}} 重启后使用新账号。",
+      "nextSession": "正在运行的 {{agent}} 会话保留原账户；空闲的聊天和新会话使用新账户。"
+    },
+    "title": "账户切换",
+    "description": "转换会把所选账号的登录复制到代理自己的登录文件上，并先把代理更新过的登录存回它的账号。聊天会改用新账号；终端在代理重启后使用新账号。撤销转换会保留代理的文件不变。",
+    "addAgent": "按登录文件添加其他智能体",
+    "agentName": "智能体名称",
+    "agentLoginPath": "登录文件的完整路径",
+    "addAgentSubmit": "添加",
+    "systemDefaultLinked": "系统默认 — {{account}}",
+    "notices": {
+      "allExhaustedTitle": "{{agent}} 的所有账户用量都已用完",
+      "allExhaustedAt": "下次重置：{{time}}。届时 Orca 会切换到该账户并继续。",
+      "allExhaustedUnknown": "Orca 会切换到第一个恢复用量的账户并继续。",
+      "accountChanged": "{{agent}} 账号已切换",
+      "restartTerminal": "账号已切换：在终端中重启 {{agent}} 即可使用。",
+      "switchedTitle": "{{agent}} 现在使用 {{account}}",
+      "switchedBody": "{{from}} 的用量已用完；已停止的工作在 {{account}} 上继续。",
+      "reselectedBody": "正在运行的会话或 Orca 之外的登录更改了 {{agent}} 的登录，因此 Orca 选择了该账户。",
+      "accountNumber": "账户 {{n}}"
+    },
+    "picker": {
+      "title": "使用其他账户",
+      "heading": "{{account}} 的用量已用完。继续使用："
+    },
+    "manualTitle": "通过重新登录更换",
+    "reason": {
+      "keychain": "它的登录保存在系统钥匙串中，Orca 无法复制；请重新登录来更换账户。",
+      "ownAccounts": "用本页中它的已保存账户来更换。",
+      "database": "它的登录与其他数据一起保存在数据库中；请重新登录来更换账户。",
+      "mixedConfig": "它的密钥在设置文件里；请在那里修改或重新登录。",
+      "followsClaude": "使用 Claude Code 的账户，因此随 Claude 一起更换。",
+      "unknownLocation": "尚不知道它的单一登录文件；如果你知道，请在下方按路径添加。"
+    },
+    "accountNumber": "账户 {{n}}",
+    "cardConvert": "聊天会改用所选账号；终端在代理重启后使用所选账号。",
+    "active": "使用中"
   }
 }

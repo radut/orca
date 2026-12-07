@@ -41,8 +41,8 @@ export function usageLimitCutContinuable(
   const record = host.store.getRecord(id)
   return (
     cut.chain < USAGE_LIMIT_CONTINUE_CHAIN_LIMIT &&
-    host.usageLimitAutoContinue?.isEnabled() === true &&
     record !== null &&
+    host.usageLimitAutoContinue?.isEnabled(record.provider) === true &&
     record.location.executionHostId === host.store.hostId &&
     !host.usageLimitAutoContinue?.isWorkspaceAsleep(record.location.workspaceId) &&
     isUsageLimitChatOpen(host.store, id) &&
