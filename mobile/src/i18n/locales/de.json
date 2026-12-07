@@ -848,7 +848,8 @@
       "imageCountLimit": "Pro Nachricht sind bis zu {{max}} Bilder möglich. Entferne andere Bilder oder teile den Screenshot auf.",
       "disconnected": "Anhängen fehlgeschlagen (nicht verbunden)",
       "imageTooLarge": "Bild zum Anhängen zu groß",
-      "permissionDenied": "Zugriff auf Fotos verweigert"
+      "permissionDenied": "Zugriff auf Fotos verweigert",
+      "cameraPermissionDenied": "Zugriff auf Kamera verweigert"
     },
     "textAttachmentPreview": {
       "unreadableReply": "Die Antwort zum Anhang ist nicht lesbar. Erneut versuchen.",
@@ -3908,7 +3909,8 @@
       "attachFailed": "Anhängen fehlgeschlagen",
       "disconnected": "Anhängen fehlgeschlagen (Verbindung getrennt)",
       "imageTooLarge": "Bild zu groß zum Anhängen",
-      "permissionDenied": "Zugriff auf Fotos verweigert"
+      "permissionDenied": "Zugriff auf Fotos verweigert",
+      "cameraPermissionDenied": "Zugriff auf Kamera verweigert"
     },
     "useMarkdownActions": {
       "copyFailed": "Kopieren fehlgeschlagen",
@@ -4130,6 +4132,14 @@
       "projectRemoved": "Das Projekt wurde aus Orca entfernt.",
       "folderWorkspaceRemoved": "Der Ordner-Arbeitsbereich wurde entfernt."
     },
+    "nativeChatAddContext": {
+      "title": "Kontext hinzufügen",
+      "photos": "Fotos",
+      "attachSelected": "Anhängen ({{count}})",
+      "camera": "Kamera",
+      "choosePhotos": "Fotos auswählen",
+      "recentPhoto": "Aktuelles Foto"
+    },
     "nativeChatView": {
       "loading": "Unterhaltung wird geladen…",
       "linkedMessageMissing": "Diese Nachricht wurde nicht gefunden."
@@ -4210,7 +4220,8 @@
       "desktopOnly": "In der Desktop-App verfügbar"
     },
     "terminalInputActions": {
-      "attach": "Foto oder Datei anhängen"
+      "attach": "Foto oder Datei anhängen",
+      "takePhoto": "Foto aufnehmen"
     },
     "sidebar": {
       "backTo": "Zurück zu {{title}}",
