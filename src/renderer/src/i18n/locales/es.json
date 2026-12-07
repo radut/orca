@@ -32364,7 +32364,9 @@
       "workerFleetTitle": "Flota de workers",
       "workerFleetDescription": "Vigila los hosts emparejados que ejecutan workers: detecta cuando uno se pierde o duerme, retiene su trabajo al despertar, reanuda o mueve workers a otro host, elige hosts con espacio y da a los workers un inicio de sesión. Desactivado, los workers --on funcionan como antes.",
       "keywordMove": "mover",
-      "workerFleetToggleLabel": "Activar o desactivar la flota de workers"
+      "workerFleetToggleLabel": "Activar o desactivar la flota de workers",
+      "computerUseTitle": "Ofrecer uso del ordenador a mi coordinador",
+      "computerUseDescription": "Cuando este Orca es un worker de la flota, los agentes que su coordinador inicia aquí pueden controlar este escritorio (macOS: Accesibilidad y Grabación de pantalla concedidos, sesión desbloqueada). El trabajo que necesita uso del ordenador solo se coloca en hosts que lo ofrecen."
     },
     "budgetDialog": {
       "used": "Los workers ocupan ahora {{ram}} y {{cpu}} CPU.",
@@ -32562,7 +32564,8 @@
       "unreachable": "no responde: {{reason}}",
       "unreadable": "responde en un formato que este Orca no puede leer",
       "workers": "{{n}} workers",
-      "workersOf": "{{n}} de {{max}} workers"
+      "workersOf": "{{n}} de {{max}} workers",
+      "remoteHosts": "Hosts, no workers ({{n}})"
     },
     "agents": {
       "none": "Ningún agente en ejecución",
@@ -32585,6 +32588,26 @@
       "badge": "Se moverá a {{host}} tras este turno",
       "moving": "Moviéndose a {{host}}…",
       "cancel": "Cancelar traslado"
+    },
+    "role": {
+      "useTitle": "¿Usar {{name}} como worker de la flota?",
+      "useDescription": "Sigue siendo un host remoto que puedes abrir. El coordinador también puede iniciar workers allí cuando quepan. Volver a emparejarlo con otra clave lo termina.",
+      "useConfirm": "Usar como worker de la flota",
+      "use": "Usar como worker de la flota…",
+      "stopTitle": "¿Dejar de usar {{name}} como worker de la flota?",
+      "stopDescription": "No se envía trabajo nuevo allí. Sus workers pasan a otros hosts al final de su próximo turno, o terminan allí; después solo es un host remoto.",
+      "stopConfirm": "Dejar de usar como worker",
+      "stop": "Dejar de usar como worker…",
+      "keep": "Mantener como worker de la flota…",
+      "leaving": "Saliendo de la flota",
+      "remoteLine": "Host remoto · no es worker de la flota",
+      "actions": "Acciones del host para {{name}}"
+    },
+    "computerUse": {
+      "ready": "Uso del ordenador",
+      "unavailable": "Uso del ordenador no disponible",
+      "readyHint": "Los workers colocados aquí pueden usar el ordenador.",
+      "unavailableHint": "Ofrecido, pero no se puede usar ahora: {{reason}}"
     }
   },
   "statusBar": {

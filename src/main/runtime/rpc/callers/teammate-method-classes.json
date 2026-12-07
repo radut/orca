@@ -1365,7 +1365,10 @@
     "review.cancel",
     "review.subscribe",
     "orchestration.workerMoveCancel",
-    "orchestration.fleetWorkerMoveCancel"
+    "orchestration.fleetWorkerMoveCancel",
+    "orchestration.fleetHostUseAsWorker",
+    "orchestration.fleetHostStopWorker",
+    "orchestration.fleetComputerUseOffer"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
