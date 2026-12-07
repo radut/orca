@@ -32110,7 +32110,6 @@
       "workersOf": "{{n}}/{{max}}",
       "lastSeen": "마지막 응답 {{age}}",
       "draining": "비우는 중",
-      "trust": "신뢰 {{tier}}",
       "version": "Orca {{version}}",
       "workerRam": "워커 RAM",
       "noBudget": "{{used}}, 예산 없음",
@@ -32305,7 +32304,6 @@
       "dialog": {
         "title": "워커 참여 링크 생성",
         "ttl": "유효 기간",
-        "trust": "시작 신뢰 수준",
         "description": "Orca를 실행하는 머신은 이 링크로 이 코디네이터에 워커로 참여합니다. 한 번만, 만료될 때까지만 쓸 수 있습니다.",
         "confirm": "생성",
         "label": "레이블(선택)",
@@ -32341,11 +32339,6 @@
         "confirm": "풀 삭제",
         "title": "풀 {{name}}을(를) 삭제할까요?",
         "description": "참여 링크가 더 이상 작동하지 않고 멤버는 드레인된 뒤 떠납니다. 클러스터의 배포도 삭제하세요."
-      },
-      "trust": {
-        "owner": "소유자(전체 접근)",
-        "restricted": "제한됨",
-        "none": "없음(올릴 때까지 작업 없음)"
       },
       "weight": {
         "light": "가벼운 작업",
@@ -32464,15 +32457,9 @@
       "pod": "임시 Pod",
       "ssh": "SSH 호스트"
     },
-    "trust": {
-      "owner": "소유자",
-      "restricted": "제한됨",
-      "none": "없음"
-    },
     "runsOn": "{{name}}에서 실행 중",
     "kindLine": "종류: {{kind}}",
     "poolLine": "풀: {{pool}}",
-    "trustLine": "신뢰: {{trust}}",
     "openInFleet": "클릭하면 Fleet에서 표시",
     "localCoordinator": "{{local}} · 코디네이터"
   }
