@@ -35,6 +35,9 @@ app.kubernetes.io/component: coordinator
 {{- fail "service.address is required: the IP or DNS name clients dial" -}}
 {{- end -}}
 {{- $a := .Values.service.address -}}
+{{- if not (or (regexMatch "^[0-9]{1,3}(\\.[0-9]{1,3}){3}$" $a) (contains ":" $a)) -}}
+{{- fail "service.address must be an IP address: pool join links carry only private IPs, so a DNS name leaves the coordinator unable to make pools" -}}
+{{- end -}}
 {{- if and (contains ":" $a) (not (hasPrefix "[" $a)) -}}[{{ $a }}]{{- else -}}{{ $a }}{{- end -}}
 {{- end }}
 
