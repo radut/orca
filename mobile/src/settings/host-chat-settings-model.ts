@@ -10,6 +10,10 @@ export type HostChatSwitchKey =
   | 'nativeChatAutoContinueAfterUsageLimit'
   | 'nativeChatIdleCompaction'
 
+export type HostChatAutomationKey =
+  | 'automationRunIdleCloseMinutes'
+  | 'automationRunWaitingCloseMinutes'
+
 /** Workspace and Git defaults the same computer applies when it creates or deletes a workspace. */
 export type HostWorkspaceSettingKey =
   | 'nestWorkspaces'
@@ -29,6 +33,7 @@ export type HostAgentSettingKey =
 
 export type HostChatSettingKey =
   | HostChatSwitchKey
+  | HostChatAutomationKey
   | 'nativeChatIdleStopMinutes'
   | HostWorkspaceSettingKey
   | HostAgentSettingKey
@@ -37,6 +42,11 @@ export const HOST_CHAT_SWITCH_KEYS: readonly HostChatSwitchKey[] = [
   'nativeChatAutoName',
   'nativeChatAutoContinueAfterUsageLimit',
   'nativeChatIdleCompaction'
+]
+
+export const HOST_CHAT_AUTOMATION_KEYS: readonly HostChatAutomationKey[] = [
+  'automationRunIdleCloseMinutes',
+  'automationRunWaitingCloseMinutes'
 ]
 
 const HOST_WORKSPACE_SETTING_KEYS: readonly HostWorkspaceSettingKey[] = [
@@ -52,6 +62,7 @@ const HOST_WORKSPACE_SETTING_KEYS: readonly HostWorkspaceSettingKey[] = [
 const HOST_CHAT_SETTING_KEYS: readonly HostChatSettingKey[] = [
   ...HOST_CHAT_SWITCH_KEYS,
   'nativeChatIdleStopMinutes',
+  ...HOST_CHAT_AUTOMATION_KEYS,
   'agentDefaultSurface',
   'codexShareHistoryAcrossAccounts',
   'nativeChatInheritShellEnvironment',
