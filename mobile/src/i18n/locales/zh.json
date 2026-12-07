@@ -9030,7 +9030,9 @@
       "ofBudget": "{{used}} / {{limit}}",
       "noBudget": "{{used}}，未设置预算",
       "workers": "Worker",
-      "workersOf": "{{n}}/{{max}}"
+      "workersOf": "{{n}}/{{max}}",
+      "lowDiskOpen": "{{host}} 磁盘空间不足：打开空间",
+      "lowDisk": "磁盘空间不足"
     },
     "job": {
       "state": "作业 {{state}}"
@@ -9052,7 +9054,8 @@
       "drain": "清空…",
       "budget": "Worker 预算…",
       "move": "迁移…",
-      "open": "打开"
+      "open": "打开",
+      "freeUpSpace": "释放空间…"
     },
     "projects": {
       "title": "项目上限"
@@ -9237,7 +9240,8 @@
       "movedFresh": "一个 worker 从 {{from}} 迁移到 {{to}} 并重新开始",
       "resumed": "一个 worker 在 {{to}} 上恢复（原在 {{from}}），从第 {{turn}} 回合起",
       "moved": "一个 worker 从 {{from}} 迁移到 {{to}}，从第 {{turn}} 回合继续",
-      "queuedMoveFailed": "排队中的迁移到 {{to}} 未执行：{{reason}}"
+      "queuedMoveFailed": "排队中的迁移到 {{to}} 未执行：{{reason}}",
+      "spaceReclaimed": "已在 {{name}} 上释放空间：{{reason}}"
     },
     "role": {
       "useTitle": "要将 {{name}} 用作机群工作节点吗？",
@@ -9346,5 +9350,61 @@
     "kindLine": "类型：{{kind}}",
     "poolLine": "池：{{pool}}",
     "openInFleetHint": "在 Fleet 中显示"
+  },
+  "workspaceSpace": {
+    "reclaim": {
+      "diskFree": "共 {{total}}，可用 {{free}}",
+      "diskFreeOnly": "可用 {{free}}",
+      "action": {
+        "clear": "清除",
+        "removeWorktree": "移除工作树",
+        "remove": "移除"
+      },
+      "scanningLong": "正在测量闲置的工作树和缓存…",
+      "needsUpdate": "{{host}} 上的空间功能需要更新 Orca",
+      "description": "闲置的工作树、Orca 不再跟踪的文件夹和缓存。未提交和未推送的工作绝不会列为可删除。",
+      "offerUnmanaged": "列出 Orca 不管理的文件夹",
+      "offerUnmanagedHint": "每一项在删除前仍会询问。",
+      "empty": "目前这里没有可释放的内容。",
+      "removing": "正在移除…",
+      "confirm": {
+        "clearTitle": "清除 {{name}}？",
+        "removeTitle": "移除 {{name}}？",
+        "worktreeBody": "移除 {{host}} 上的检出（{{size}}）：{{path}}。其分支会保留。{{reason}}。",
+        "body": "将永久删除 {{host}} 上的 {{size}}：{{path}}。{{reason}}。",
+        "unmanagedWarning": "Orca 不管理此文件夹。仅在你检查过后再删除。"
+      },
+      "unknownSize": "未知大小",
+      "removed": "已在 {{host}} 上移除",
+      "freed": "已在 {{host}} 上释放 {{size}}",
+      "notRemoved": "未移除",
+      "title": "释放 {{host}} 上的空间",
+      "group": {
+        "idle": "闲置的工作区，干净且已推送",
+        "caches": "Orca 缓存",
+        "unmanaged": "Orca 不管理的 Git 工作树",
+        "stray": "已不再是工作树的文件夹",
+        "kept": "保留：有未提交或未推送的工作",
+        "big": "其他大文件夹（仅显示）"
+      },
+      "reason": {
+        "idle_one": "干净、已推送，闲置 {{count}} 天",
+        "idle_other": "干净、已推送，闲置 {{count}} 天",
+        "unmanaged": "不由 Orca 管理 · 干净且已推送",
+        "notWorktree": "不是 Git 检出 · 未管理",
+        "broken": "其 Git 链接已丢失，无法检查更改 · 未管理",
+        "updateCache": "已下载的 Orca 更新安装包",
+        "chatScratch_one": "{{count}} 天未动过的聊天临时文件夹",
+        "chatScratch_other": "{{count}} 天未动过的聊天临时文件夹",
+        "bigCache": "大型缓存文件夹；如不再使用请自行清除",
+        "uncommitted": "有未提交的工作",
+        "unpushed": "有未推送的提交",
+        "gitUnknown": "Git 无法确认其干净且已推送"
+      },
+      "name": {
+        "updates": "Orca 更新下载",
+        "chatScratch": "聊天临时文件夹"
+      }
+    }
   }
 }
