@@ -27,7 +27,8 @@
       "pairingInvalidMessage": "Emparelhe novamente este telefone com seu desktop para ver suas contas.",
       "signedOut": "Desconectado",
       "addAccount": "Adicionar conta",
-      "signIn": "Entrar"
+      "signIn": "Entrar",
+      "removeFailed": "Não foi possível remover a conta"
     },
     "claude": {
       "usageSignInLabel": "Entrar novamente",
@@ -4662,6 +4663,10 @@
       "title": "Links compartilhados",
       "bots": "Bots",
       "description": "Links que você publicou."
+    },
+    "accounts": {
+      "claudeRemoveProfile": "O Orca exclui a pasta do Claude desta conta e o login salvo nela em {{host}}. Seu login do Padrão do sistema e o histórico de chats compartilhado com ele permanecem. Se ela estiver selecionada, o próximo Claude que você iniciar usará o Padrão do sistema.",
+      "codexRemoveHome": "O Orca exclui a pasta do Codex desta conta em {{host}}, incluindo o login e os logins de MCP. Isso não pode ser desfeito. Se ela estiver selecionada, o próximo Codex que você iniciar usará o Padrão do sistema."
     }
   },
   "sourceControl": {
@@ -6397,6 +6402,14 @@
           "StatusBar": {
             "c676918adc": "Padrão do sistema"
           }
+        }
+      },
+      "settings": {
+        "AccountsPane": {
+          "699680a328": "Remover Conta",
+          "remoteServerFallback": "o servidor remoto",
+          "63843e37e2": "Remover Conta do Claude?",
+          "0d47394635": "Remover Conta do Codex?"
         }
       }
     },

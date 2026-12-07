@@ -27,7 +27,8 @@
       "weeklyWindow": "7 j",
       "signedOut": "Déconnecté",
       "addAccount": "Ajouter un compte",
-      "signIn": "Se connecter"
+      "signIn": "Se connecter",
+      "removeFailed": "Impossible de supprimer le compte"
     },
     "claude": {
       "usageSignInLabel": "Se reconnecter",
@@ -4664,6 +4665,10 @@
       "title": "Liens partagés",
       "bots": "Bots",
       "description": "Liens que vous avez publiés."
+    },
+    "accounts": {
+      "claudeRemoveProfile": "Orca supprime le dossier Claude propre à ce compte et la connexion qui y est enregistrée sur {{host}}. Votre connexion par défaut du système et l'historique de chat partagé avec elle sont conservés. Si ce compte est sélectionné, le prochain Claude que vous démarrez utilise la valeur par défaut du système.",
+      "codexRemoveHome": "Orca supprime le dossier Codex de ce compte sur {{host}}, y compris sa connexion et ses connexions MCP. Cette action est irréversible. Si ce compte est sélectionné, le prochain Codex que vous démarrez utilise la valeur par défaut du système."
     }
   },
   "sourceControl": {
@@ -6399,6 +6404,14 @@
           "StatusBar": {
             "c676918adc": "Valeur par défaut du système"
           }
+        }
+      },
+      "settings": {
+        "AccountsPane": {
+          "699680a328": "Supprimer le compte",
+          "remoteServerFallback": "le serveur distant",
+          "63843e37e2": "Supprimer le compte Claude ?",
+          "0d47394635": "Supprimer le compte Codex ?"
         }
       }
     },
