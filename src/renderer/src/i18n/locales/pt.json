@@ -32686,7 +32686,6 @@
       "workersOf": "{{n}} de {{max}}",
       "lastSeen": "visto {{age}}",
       "draining": "Esvaziando",
-      "trust": "confiança {{tier}}",
       "version": "Orca {{version}}",
       "workerRam": "RAM dos workers",
       "noBudget": "{{used}}, sem orçamento definido",
@@ -32881,7 +32880,6 @@
       "dialog": {
         "title": "Gerar link de entrada de worker",
         "ttl": "Válido por",
-        "trust": "Começa com confiança",
         "description": "Uma máquina com Orca entra neste coordenador como worker com este link. Ele funciona uma vez e só até expirar.",
         "confirm": "Gerar",
         "label": "Rótulo (opcional)",
@@ -32917,11 +32915,6 @@
         "confirm": "Excluir pool",
         "title": "Excluir o pool {{name}}?",
         "description": "Os links de entrada deixam de funcionar e os membros são esvaziados e saem. Exclua também a implantação no cluster."
-      },
-      "trust": {
-        "owner": "Proprietário (acesso total)",
-        "restricted": "Restrito",
-        "none": "Nenhuma (sem trabalho até ser elevada)"
       },
       "weight": {
         "light": "Trabalho leve",
@@ -33040,15 +33033,9 @@
       "pod": "Pod efêmero",
       "ssh": "Host SSH"
     },
-    "trust": {
-      "owner": "Proprietário",
-      "restricted": "Restrito",
-      "none": "Nenhuma"
-    },
     "runsOn": "Executa em {{name}}",
     "kindLine": "Tipo: {{kind}}",
     "poolLine": "Pool: {{pool}}",
-    "trustLine": "Confiança: {{trust}}",
     "openInFleet": "Clique para mostrar no Fleet",
     "localCoordinator": "{{local}} · coordenador"
   }
