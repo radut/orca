@@ -20,6 +20,7 @@ import type { WorkspaceStatusDefinition } from '../../../../src/shared/worktree/
 import { getWorkspaceStatus } from '../../../../src/shared/workspace/status/workspace-statuses'
 import { DEFAULT_WORKSPACE_STATUSES } from '../../../../src/shared/workspace/status/workspace-status-defaults'
 import { resolveWorktreeHostId } from '../row-presentation/worktree-host-context-labels'
+import { withFilteredOutAncestors } from './workspace-lineage-ancestors'
 import { getWorktreeRowIdentity } from '../row-presentation/worktree-host-row-identity'
 
 // Idle prompts have no recent output; live terminals or unread output still count as active.
@@ -118,7 +119,12 @@ export function filterWorktreesForSearch(
   const q = prepareNameSearchQuery(search)
   if (!q) {
     return {
-      rows: filterWorkspaceRows(worktrees, filters, facts),
+      rows: withFilteredOutAncestors(
+        filterWorkspaceRows(worktrees, filters, facts),
+        worktrees,
+        childrenByParentIdentity,
+        (w) => !isPhoneRowInHiddenProject(w, repoHostIdByRepoId, hiddenProjects)
+      ),
       filterHiddenIdentities: NO_FILTER_HIDDEN
     }
   }
