@@ -47,7 +47,12 @@ function messageOf(error: unknown): string {
 }
 
 /** The Fleet screen's data from the paired coordinator: one snapshot, re-read when its stream moves. */
-export function useMobileFleet(client: RpcClient | null, connected: boolean): MobileFleetState {
+export function useMobileFleet(
+  client: RpcClient | null,
+  connected: boolean,
+  /** Each stream frame, for what the screen tells at once (a queued move that did not run). */
+  onFrame?: (frame: unknown) => void
+): MobileFleetState {
   const [snapshot, setSnapshot] = useState<FleetSnapshot | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
@@ -56,6 +61,10 @@ export function useMobileFleet(client: RpcClient | null, connected: boolean): Mo
   const again = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const alive = useRef(true)
+  const frameRef = useRef(onFrame)
+  useEffect(() => {
+    frameRef.current = onFrame
+  }, [onFrame])
 
   const read = useCallback(async () => {
     if (!client) {
@@ -113,6 +122,7 @@ export function useMobileFleet(client: RpcClient | null, connected: boolean): Mo
           return
         }
       }
+      frameRef.current?.(raw)
       reload()
     })
     return () => {
