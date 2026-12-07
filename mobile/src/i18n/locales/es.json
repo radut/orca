@@ -2131,7 +2131,9 @@
         "needsYouCount": "Por atender: {{count}}",
         "runningCount": "{{count}} en ejecución",
         "workersRegion": "Workers",
-        "stopOnComputer": "Detén o borra los workers en el equipo donde se ejecutan"
+        "stopOnComputer": "Detén o borra los workers en el equipo donde se ejecutan",
+        "stateOnHost": "{{state}} · en {{host}}",
+        "onHost": "En {{host}}"
       }
     },
     "hostOfflineBanner": {
@@ -2844,7 +2846,8 @@
       "moreActions": "Más acciones",
       "automations": "Automatizaciones",
       "sharedLinks": "Enlaces compartidos",
-      "mcpServers": "Servidores MCP"
+      "mcpServers": "Servidores MCP",
+      "fleet": "Flota"
     },
     "deleteConfirm": {
       "changes_many": "{{count}} cambios sin confirmar",
@@ -3002,7 +3005,8 @@
       "workspace": "Espacio de trabajo",
       "automations": "Automatizaciones",
       "mcpServers": "Servidores MCP",
-      "editComputer": "Editar host"
+      "editComputer": "Editar host",
+      "fleet": "Flota"
     }
   },
   "newWorkspace": {
@@ -8800,6 +8804,99 @@
     "cantReach": "No se puede conectar con {{host}}",
     "credentials": "Credenciales",
     "unreadableCommand": "No se pueden abrir los valores de entorno guardados. Vuelve a introducirlos abajo."
+  },
+  "fleet": {
+    "notAvailable": "no disponible",
+    "coordinator": {
+      "selfTitle": "Este coordinador",
+      "self": "este coordinador"
+    },
+    "host": {
+      "lastSeen": "visto por última vez {{age}}",
+      "version": "Orca {{version}}",
+      "draining": "Vaciándose",
+      "workerRam": "RAM de workers",
+      "ofBudget": "{{used}} de {{limit}}",
+      "noBudget": "{{used}}, sin presupuesto",
+      "freeRam": "RAM libre",
+      "freeOf": "{{free}} libres de {{total}}",
+      "workers": "Workers",
+      "workersOf": "{{n}} de {{max}}"
+    },
+    "job": {
+      "state": "trabajo {{state}}"
+    },
+    "pool": {
+      "title": "Grupo {{name}}",
+      "members": "{{n}} de {{max}} miembros",
+      "waiting": "{{n}} inicios en espera, el más antiguo {{age}}",
+      "quota": "Cuota libre",
+      "quotaError": "no leída: {{reason}}",
+      "quotaText": "memoria {{memory}}, {{cpu}} CPU, {{pods}} pods libres ({{age}})",
+      "noQuota": "no se leyó la cuota del namespace"
+    },
+    "action": {
+      "suspendIdle": "Suspender inactivos",
+      "markBack": "Marcar de vuelta",
+      "markAway": "Marcar ausente",
+      "undrain": "Dejar de vaciar",
+      "drain": "Vaciar…",
+      "budget": "Presupuesto de workers…",
+      "move": "Mover…",
+      "open": "Abrir"
+    },
+    "projects": {
+      "title": "Límites por proyecto"
+    },
+    "events": {
+      "empty": "Aún no ha pasado nada en la flota."
+    },
+    "page": {
+      "title": "Flota",
+      "refresh": "Consultar hosts ahora",
+      "loading": "Leyendo la flota…",
+      "unreadable": "El coordinador respondió en un formato que este Orca no puede leer. Actualiza Orca en ambos lados.",
+      "error": "El coordinador no respondió: {{reason}}"
+    },
+    "mobile": {
+      "off": "La página Flota está desactivada en este ordenador. Actívala allí en Ajustes → Experimental."
+    },
+    "tab": {
+      "hosts": "Hosts ({{n}})",
+      "pools": "Grupos ({{n}})",
+      "events": "Eventos"
+    },
+    "budgetDialog": {
+      "ram": "RAM de workers (GiB)",
+      "cpu": "CPU de workers",
+      "max": "Workers a la vez",
+      "title": "Presupuesto de workers en {{name}}"
+    },
+    "dialog": {
+      "emptyNoLimit": "Vacío: sin límite",
+      "save": "Guardar",
+      "emptyRemoves": "Vacío: quitar el límite"
+    },
+    "drainDialog": {
+      "title": "¿Vaciar {{name}}?",
+      "description": "No irá trabajo nuevo allí. Cada worker se mueve al final de su turno actual; los trabajos de comandos terminan solos. Usa «Dejar de vaciar» para parar.",
+      "planning": "Leyendo el plan…",
+      "empty": "Ahora no se ejecuta nada allí.",
+      "jobWaits": "espera a que termine",
+      "confirm": "Vaciar"
+    },
+    "moveDialog": {
+      "target": "Host de destino",
+      "description": "Se mueve al final de su turno actual y continúa allí desde ese turno."
+    },
+    "suspendDialog": {
+      "title": "¿Suspender los miembros inactivos de {{name}}?",
+      "description": "Los miembros sin trabajo se detienen ahora y conservan sus volúmenes; el grupo los reanuda cuando el trabajo necesita espacio.",
+      "confirm": "Suspender"
+    },
+    "projectDialog": {
+      "max": "Workers a la vez"
+    }
   },
   "hostFolders": {
     "chooseFolderTitle": "Elegir una carpeta",
