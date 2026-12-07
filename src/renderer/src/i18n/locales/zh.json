@@ -21687,6 +21687,7 @@
         "retry": "重试",
         "dismiss": "关闭",
         "remoteOwner": "请在运行它的计算机上停止或清除",
+        "placedOn": "已放置在 {{host}}：{{why}}",
         "alreadyStopped": "已停止",
         "cantStop": "暂时无法停止",
         "clearAllLabel_other": "清除 {{count}} 个失败的工作者",
@@ -21741,6 +21742,11 @@
         "clearFailedWorkers": "清除失败的工作者",
         "mixedCount": "{{workers}} · {{commands}}",
         "mixedCountSpoken": "{{workers}}，{{commands}}",
+        "moveTo": "移动到…",
+        "moveName": "将 {{name}} 移动到另一台电脑",
+        "moveLoading": "正在加载电脑…",
+        "moveNoTargets": "没有其他已配对的电脑",
+        "moveHere": "这台电脑",
         "elsewhereRow_other": "{{chat}}，{{count}} 个工作者正在运行，打开聊天",
         "elsewhereRowStatic_other": "{{chat}}，{{count}} 个工作者正在运行",
         "elsewhereSpoken_other": "其他聊天中有 {{count}} 个工作者正在运行",
@@ -31696,5 +31702,211 @@
     "accountNumber": "账户 {{n}}",
     "cardConvert": "聊天会改用所选账号；终端在代理重启后使用所选账号。",
     "active": "使用中"
+  },
+  "fleet": {
+    "member": {
+      "running": "运行中",
+      "warm": "待命",
+      "starting": "启动中",
+      "suspended": "已暂停",
+      "removing": "移除中",
+      "failed": "失败"
+    },
+    "notAvailable": "不可用",
+    "pool": {
+      "title": "池 {{name}}",
+      "members": "成员 {{n}}/{{max}}",
+      "waiting": "{{n}} 个启动在等待，最早的 {{age}}",
+      "budgetMemory": "预算内存",
+      "noBudget": "未设置预算",
+      "budgetPods": "预算 Pod",
+      "quota": "配额余量",
+      "quotaError": "未读取：{{reason}}",
+      "quotaText": "剩余：内存 {{memory}}，{{cpu}} 个 CPU，{{pods}} 个 Pod（{{age}}）",
+      "noQuota": "未读取 namespace 配额",
+      "sizes": "规格",
+      "node": "节点 {{node}}",
+      "restarts": "重启 {{n}}",
+      "storage": "存储 {{kind}}"
+    },
+    "action": {
+      "poolBudget": "预算…",
+      "suspendIdle": "暂停空闲成员",
+      "edit": "编辑…",
+      "markBack": "标记为已返回",
+      "markAway": "标记为离开",
+      "undrain": "取消清空",
+      "drain": "清空…",
+      "budget": "Worker 预算…",
+      "open": "打开",
+      "move": "迁移…",
+      "failed": "协调器拒绝了：{{reason}}"
+    },
+    "host": {
+      "ofBudget": "{{used}} / {{limit}}",
+      "workersOf": "{{n}}/{{max}}",
+      "lastSeen": "上次响应 {{age}}",
+      "draining": "正在清空",
+      "trust": "信任 {{tier}}",
+      "version": "Orca {{version}}",
+      "workerRam": "Worker 内存",
+      "noBudget": "{{used}}，未设置预算",
+      "freeRam": "可用内存",
+      "freeOf": "{{total}} 中可用 {{free}}",
+      "cpu": "CPU",
+      "cpuText": "{{cpus}} 个 CPU 上负载 {{load}}",
+      "disk": "可用磁盘",
+      "workers": "Worker",
+      "actions": "主机操作"
+    },
+    "page": {
+      "title": "机群",
+      "close": "关闭机群",
+      "refresh": "立即询问主机",
+      "error": "协调器没有响应：{{reason}}",
+      "loading": "正在读取机群…",
+      "sectionError": "不可用：{{reason}}",
+      "empty": "这里只有这个协调器。要在别处运行工作，请配对一台服务器（设置 → 服务器），或用 `orca pool-set` 声明一个池。",
+      "unreadable": "协调器的回复格式此 Orca 无法读取。请在两端更新 Orca。"
+    },
+    "tab": {
+      "hosts": "主机（{{n}}）",
+      "pools": "池（{{n}}）",
+      "events": "事件"
+    },
+    "pools": {
+      "empty": "没有池。池会按需创建和暂停主机，例如 Kubernetes Pod。"
+    },
+    "projects": {
+      "title": "项目上限"
+    },
+    "dialog": {
+      "cancel": "取消",
+      "save": "保存",
+      "emptyNoLimit": "留空：不限制",
+      "emptyRemoves": "留空：移除限制"
+    },
+    "drainDialog": {
+      "title": "清空 {{name}}？",
+      "description": "不再向那里发送新工作。每个 worker 会在当前回合结束时迁移；命令作业会自行结束。要停止，请选择“取消清空”。",
+      "confirm": "清空",
+      "planning": "正在读取计划…",
+      "empty": "那里现在没有运行任何内容。",
+      "jobWaits": "等待其结束"
+    },
+    "coordinator": {
+      "selfTitle": "此协调器",
+      "self": "此协调器",
+      "basic": "基础模式：一个协调器，无备用",
+      "unavailable": "已开启 HA；当前无法获取其状态",
+      "ha": "HA：领导者 {{leader}}，自 {{since}}；上次接管 {{takeover}}；副本延迟 {{lag}}"
+    },
+    "events": {
+      "empty": "机群中还没有发生任何事。"
+    },
+    "suspendDialog": {
+      "title": "暂停 {{name}} 的空闲成员？",
+      "description": "没有工作的成员现在停止并保留其卷；当工作需要空间时，池会恢复它们。",
+      "confirm": "暂停"
+    },
+    "moveDialog": {
+      "title": "迁移 {{name}}？",
+      "description": "它会在当前回合结束时迁移，并在那里从该回合继续。",
+      "confirm": "迁移",
+      "none": "现在没有其他在线主机接收工作。",
+      "target": "目标主机"
+    },
+    "drain": {
+      "waiting": "等待回合结束",
+      "moving": "迁移中",
+      "moved": "已迁移",
+      "failed": "未迁移",
+      "done": "已清空：没有剩余 worker 或作业",
+      "progress": "正在清空：{{total}} 个 worker 中已迁移 {{moved}} 个，{{jobs}} 个作业运行中"
+    },
+    "worker": {
+      "minutes": "{{n}} 分钟",
+      "hours": "{{n}} 小时"
+    },
+    "job": {
+      "state": "作业 {{state}}"
+    },
+    "settings": {
+      "title": "机群",
+      "description": "一个页面展示此 Orca 放置 worker 的主机和池：状态、余量和 worker，并提供清空、迁移和预算操作。已配对的手机上也可用。",
+      "keywordHosts": "主机",
+      "keywordPools": "池",
+      "keywordWorkers": "worker",
+      "toggleLabel": "开启或关闭机群页面",
+      "workerFleetTitle": "Worker 集群",
+      "workerFleetDescription": "监控运行 Worker 的已配对主机：发现主机丢失或休眠，在唤醒时暂停其工作，在另一台主机上恢复或迁移 Worker，选择有空余资源的主机，并为 Worker 提供登录。关闭时，--on Worker 照旧运行。",
+      "keywordMove": "迁移",
+      "workerFleetToggleLabel": "切换 Worker 集群"
+    },
+    "budgetDialog": {
+      "used": "worker 现在占用 {{ram}} 和 {{cpu}} 个 CPU。",
+      "title": "{{name}} 上的 worker 预算",
+      "ram": "Worker 内存（GiB）",
+      "cpu": "Worker CPU",
+      "max": "同时运行的 worker"
+    },
+    "poolBudgetDialog": {
+      "title": "池 {{name}} 的预算",
+      "description": "此预算与 namespace 配额中更严格的一个生效。至少需要一个限制。",
+      "cpu": "CPU",
+      "memory": "内存（GiB）",
+      "pods": "Pod"
+    },
+    "projectDialog": {
+      "title": "{{name}} 同时运行的 worker",
+      "running": "现在运行 {{n}} 个。",
+      "max": "同时运行的 worker"
+    },
+    "state": {
+      "live": "在线",
+      "suspect": "无响应",
+      "away": "离开",
+      "left": "已退出",
+      "lost": "已丢失",
+      "idle": "此处无工作",
+      "workerRunning": "1 个 Worker 正在运行",
+      "workersRunning": "{{n}} 个 Worker 正在运行"
+    },
+    "age": {
+      "seconds": "{{n}} 秒前",
+      "minutes": "{{n}} 分钟前",
+      "hours": "{{n}} 小时前",
+      "days": "{{n}} 天前"
+    },
+    "reason": {
+      "sleepNotice": "睡眠通知",
+      "silent": "超过宽限期仍无响应",
+      "owner": "由你标记",
+      "poolSuspended": "池成员已暂停",
+      "evidenceGone": "其 Pod 或卷已不存在",
+      "userConfirmed": "由你确认丢失",
+      "awayTtl": "离开时间过长"
+    },
+    "event": {
+      "hostSuspect": "{{name}} 停止响应",
+      "hostLive": "{{name}} 恢复响应",
+      "hostAway": "{{name}} 已离开（{{reason}}）",
+      "hostWoke": "{{name}} 已唤醒",
+      "hostRestarted": "{{name}} 已重启",
+      "hostLost": "{{name}} 已丢失（{{reason}}）",
+      "hostLeft": "{{name}} 已退出机群",
+      "drainStarted": "正在清空 {{name}}",
+      "drainEnded": "{{name}} 重新接收工作",
+      "poolGrew": "池 {{pool}} 扩容：{{name}}",
+      "poolSuspended": "池 {{pool}}：{{name}} 已暂停",
+      "poolResumed": "池 {{pool}}：{{name}} 已恢复",
+      "poolRemoved": "池 {{pool}}：{{name}} 已移除",
+      "poolFailed": "池 {{pool}}：{{name}} 失败",
+      "startQueued": "一个启动在等待：{{reason}}",
+      "startBlocked": "一个启动被拒绝：{{reason}}",
+      "movedFresh": "一个 worker 从 {{from}} 迁移到 {{to}} 并重新开始",
+      "resumed": "一个 worker 在 {{to}} 上恢复（原在 {{from}}），从第 {{turn}} 回合起",
+      "moved": "一个 worker 从 {{from}} 迁移到 {{to}}，从第 {{turn}} 回合继续"
+    }
   }
 }
