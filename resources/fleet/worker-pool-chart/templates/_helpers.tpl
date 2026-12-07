@@ -33,11 +33,15 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version }}
 {{- end -}}
 
 {{- define "orca-worker-pool.image" -}}
-{{- $digest := required "image.digest is required" .Values.image.digest -}}
-{{- if not (regexMatch "^sha256:[0-9a-f]{64}$" $digest) -}}
-{{- fail "image.digest must be sha256:<64 hex>; tags are refused" -}}
+{{- $repo := required "image.repository is required" .Values.image.repository -}}
+{{- if .Values.image.digest -}}
+{{- if not (regexMatch "^sha256:[0-9a-f]{64}$" .Values.image.digest) -}}
+{{- fail "image.digest must be sha256:<64 hex>" -}}
 {{- end -}}
-{{- printf "%s@%s" (required "image.repository is required" .Values.image.repository) $digest -}}
+{{- printf "%s@%s" $repo .Values.image.digest -}}
+{{- else -}}
+{{- printf "%s:%s" $repo (.Values.image.tag | default .Chart.AppVersion | toString) -}}
+{{- end -}}
 {{- end -}}
 
 {{- define "orca-worker-pool.coordinatorCIDR" -}}
