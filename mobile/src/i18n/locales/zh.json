@@ -8989,7 +8989,10 @@
     "notAvailable": "不可用",
     "coordinator": {
       "selfTitle": "此协调器",
-      "self": "此协调器"
+      "self": "此协调器",
+      "basic": "基础模式：一个协调器，无备用",
+      "unavailable": "已开启 HA；当前无法获取其状态",
+      "ha": "HA：领导者 {{leader}}，自 {{since}}；上次接管 {{takeover}}；副本延迟 {{lag}}"
     },
     "host": {
       "lastSeen": "上次响应 {{age}}",
@@ -9069,7 +9072,7 @@
     },
     "moveDialog": {
       "target": "目标主机",
-      "description": "它会在当前回合结束时迁移，并在那里从该回合继续。"
+      "queuedDescription": "若处于空闲，会立即迁移。若正处于某个回合，迁移会加入队列并在该回合结束时执行；之后在那里从该回合继续。"
     },
     "suspendDialog": {
       "title": "暂停 {{name}} 的空闲成员？",
@@ -9161,6 +9164,60 @@
     },
     "agents": {
       "more": "另外 {{n}} 个"
+    },
+    "queuedMove": {
+      "badge": "本回合结束后迁移到 {{host}}",
+      "moving": "正在迁移到 {{host}}…",
+      "queued": "已加入队列：当前回合结束后迁移到 {{host}}",
+      "warning": "届时可能无法执行：{{reason}}",
+      "cancel": "取消迁移"
+    },
+    "state": {
+      "live": "在线",
+      "suspect": "无响应",
+      "away": "离开",
+      "left": "已退出",
+      "lost": "已丢失",
+      "workerRunning": "1 个 Worker 正在运行",
+      "workersRunning": "{{n}} 个 Worker 正在运行",
+      "noPlaced": "没有已分派的 worker"
+    },
+    "age": {
+      "seconds": "{{n}} 秒前",
+      "minutes": "{{n}} 分钟前",
+      "hours": "{{n}} 小时前",
+      "days": "{{n}} 天前"
+    },
+    "reason": {
+      "sleepNotice": "睡眠通知",
+      "silent": "超过宽限期仍无响应",
+      "owner": "由你标记",
+      "poolSuspended": "池成员已暂停",
+      "evidenceGone": "其 Pod 或卷已不存在",
+      "userConfirmed": "由你确认丢失",
+      "awayTtl": "离开时间过长"
+    },
+    "event": {
+      "hostSuspect": "{{name}} 停止响应",
+      "hostLive": "{{name}} 恢复响应",
+      "hostAway": "{{name}} 已离开（{{reason}}）",
+      "hostWoke": "{{name}} 已唤醒",
+      "hostRestarted": "{{name}} 已重启",
+      "hostLost": "{{name}} 已丢失（{{reason}}）",
+      "hostLeft": "{{name}} 已退出机群",
+      "drainStarted": "正在清空 {{name}}",
+      "drainEnded": "{{name}} 重新接收工作",
+      "poolGrew": "池 {{pool}} 扩容：{{name}}",
+      "poolSuspended": "池 {{pool}}：{{name}} 已暂停",
+      "poolResumed": "池 {{pool}}：{{name}} 已恢复",
+      "poolRemoved": "池 {{pool}}：{{name}} 已移除",
+      "poolFailed": "池 {{pool}}：{{name}} 失败",
+      "startQueued": "一个启动在等待：{{reason}}",
+      "startBlocked": "一个启动被拒绝：{{reason}}",
+      "movedFresh": "一个 worker 从 {{from}} 迁移到 {{to}} 并重新开始",
+      "resumed": "一个 worker 在 {{to}} 上恢复（原在 {{from}}），从第 {{turn}} 回合起",
+      "moved": "一个 worker 从 {{from}} 迁移到 {{to}}，从第 {{turn}} 回合继续",
+      "queuedMoveFailed": "排队中的迁移到 {{to}} 未执行：{{reason}}"
     }
   },
   "hostFolders": {
