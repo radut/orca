@@ -767,6 +767,16 @@
       "uploaded_other": "Uploaded {{count}} files to {{folder}}"
     }
   },
+  "fleet": {
+    "usage": {
+      "summary_one": "{{memory}} · CPU {{cpu}}% in {{count}} workspace",
+      "summary_other": "{{memory}} · CPU {{cpu}}% in {{count}} workspaces",
+      "terminalCount_one": "{{count}} terminal",
+      "terminalCount_other": "{{count}} terminals",
+      "workspaceCount_one": "{{count}} workspace",
+      "workspaceCount_other": "{{count}} workspaces"
+    }
+  },
   "home": {
     "bots": {
       "waits": {
