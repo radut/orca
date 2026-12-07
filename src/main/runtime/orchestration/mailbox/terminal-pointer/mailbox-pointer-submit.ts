@@ -41,6 +41,7 @@ type PointerSubmitDependencies = {
   canResumeDeferredEnter?: (ptyId: string) => boolean
   verifyDeferredPointerInComposer?: (ptyId: string, pointer: string) => DeferredPointerComposerState
   armDeliveryRecheck?: (ptyId: string) => void
+  readLastDrivingInputAt?: (ptyId: string) => number | null
   writePty: (ptyId: string, data: string) => WriteSettlement | Promise<WriteSettlement>
   settle: (
     ptyId: string,
@@ -128,7 +129,21 @@ export function submitOrchestrationMailboxPointer(
         deferredUntilIdle = true
         deps.armDeliveryRecheck?.(input.ptyId)
       }
+      // Keys that never reached the pointer's line (a dismissed prompt) leave the screen holding
+      // exactly the staged pointer; only then may a deferred Enter still go.
+      const typedSincePointer =
+        input.flight.pointerWriteStartedAt !== undefined &&
+        (deps.readLastDrivingInputAt?.(input.ptyId) ?? -Infinity) >=
+          input.flight.pointerWriteStartedAt &&
+        !(
+          input.resumedFromDeferral &&
+          deps.verifyDeferredPointerInComposer?.(input.ptyId, input.pointer) === 'matched'
+        )
       if (!terminal || !sameMailbox) {
+        clearAndRedrive = true
+      } else if (typedSincePointer) {
+        // The person typed into the line holding the pointer: Enter would send their words with
+        // it. Release the mail; the redrive is held while their draft stands.
         clearAndRedrive = true
       } else if (
         (terminal.lastAgentStatusObservedLive && terminal.lastAgentStatus === null) ||
