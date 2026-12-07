@@ -22989,6 +22989,7 @@
         "retry": "Réessayer",
         "dismiss": "Ignorer",
         "remoteOwner": "Arrêtez ou effacez-le depuis l’ordinateur sur lequel il s’exécute",
+        "placedOn": "Placé sur {{host}} : {{why}}",
         "alreadyStopped": "Déjà arrêté",
         "cantStop": "Arrêt impossible pour le moment",
         "clearAllLabel_one": "Effacer le worker en échec",
@@ -23053,6 +23054,11 @@
         "clearFailedWorkers": "Effacer les workers en échec",
         "mixedCount": "{{workers}} · {{commands}}",
         "mixedCountSpoken": "{{workers}}, {{commands}}",
+        "moveTo": "Déplacer vers…",
+        "moveName": "Déplacer {{name}} vers un autre ordinateur",
+        "moveLoading": "Chargement des ordinateurs…",
+        "moveNoTargets": "Aucun autre ordinateur n’est associé",
+        "moveHere": "Cet ordinateur",
         "elsewhereRow_one": "{{chat}}, {{count}} worker en cours, ouvre la discussion",
         "elsewhereRowStatic_one": "{{chat}}, {{count}} worker en cours",
         "elsewhereRow_other": "{{chat}}, {{count}} workers en cours, ouvre la discussion",
@@ -32093,5 +32099,211 @@
     "accountNumber": "Compte {{n}}",
     "cardConvert": "Les chats passent au compte sélectionné ; les terminaux l’utilisent au redémarrage de l’agent.",
     "active": "Actif"
+  },
+  "fleet": {
+    "member": {
+      "running": "en cours",
+      "warm": "prêt",
+      "starting": "démarrage",
+      "suspended": "suspendu",
+      "removing": "suppression",
+      "failed": "en échec"
+    },
+    "notAvailable": "non disponible",
+    "pool": {
+      "title": "Pool {{name}}",
+      "members": "{{n}} membres sur {{max}}",
+      "waiting": "{{n}} démarrages en attente, le plus ancien {{age}}",
+      "budgetMemory": "Mémoire du budget",
+      "noBudget": "aucun budget défini",
+      "budgetPods": "Pods du budget",
+      "quota": "Quota disponible",
+      "quotaError": "non lu : {{reason}}",
+      "quotaText": "mémoire {{memory}}, {{cpu}} CPU, {{pods}} pods restants ({{age}})",
+      "noQuota": "aucun quota de namespace lu",
+      "sizes": "Tailles",
+      "node": "nœud {{node}}",
+      "restarts": "redémarrages {{n}}",
+      "storage": "stockage {{kind}}"
+    },
+    "action": {
+      "poolBudget": "Budget…",
+      "suspendIdle": "Suspendre les inactifs",
+      "edit": "Modifier…",
+      "markBack": "Marquer de retour",
+      "markAway": "Marquer absent",
+      "undrain": "Arrêter de vider",
+      "drain": "Vider…",
+      "budget": "Budget des workers…",
+      "open": "Ouvrir",
+      "move": "Déplacer…",
+      "failed": "Le coordinateur a refusé : {{reason}}"
+    },
+    "host": {
+      "ofBudget": "{{used}} sur {{limit}}",
+      "workersOf": "{{n}} sur {{max}}",
+      "lastSeen": "vu {{age}}",
+      "draining": "En cours de vidage",
+      "trust": "confiance {{tier}}",
+      "version": "Orca {{version}}",
+      "workerRam": "RAM des workers",
+      "noBudget": "{{used}}, aucun budget défini",
+      "freeRam": "RAM libre",
+      "freeOf": "{{free}} libres sur {{total}}",
+      "cpu": "CPU",
+      "cpuText": "charge {{load}} sur {{cpus}} CPU",
+      "disk": "Disque libre",
+      "workers": "Workers",
+      "actions": "Actions de l’hôte"
+    },
+    "page": {
+      "title": "Flotte",
+      "close": "Fermer Flotte",
+      "refresh": "Interroger les hôtes",
+      "error": "Le coordinateur n’a pas répondu : {{reason}}",
+      "loading": "Lecture de la flotte…",
+      "sectionError": "Non disponible : {{reason}}",
+      "empty": "Seul ce coordinateur est ici. Associez un serveur (Réglages → Serveurs) ou déclarez un pool avec `orca pool-set` pour exécuter du travail ailleurs.",
+      "unreadable": "Le coordinateur a répondu dans un format que cet Orca ne peut pas lire. Mettez Orca à jour des deux côtés."
+    },
+    "tab": {
+      "hosts": "Hôtes ({{n}})",
+      "pools": "Pools ({{n}})",
+      "events": "Événements"
+    },
+    "pools": {
+      "empty": "Aucun pool. Un pool crée et suspend des hôtes à la demande, par exemple des pods Kubernetes."
+    },
+    "projects": {
+      "title": "Limites par projet"
+    },
+    "dialog": {
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "emptyNoLimit": "Vide : pas de limite",
+      "emptyRemoves": "Vide : supprimer la limite"
+    },
+    "drainDialog": {
+      "title": "Vider {{name}} ?",
+      "description": "Aucun nouveau travail n’y est envoyé. Chaque worker part à la fin de son tour en cours ; les tâches de commande se terminent d’elles-mêmes. « Arrêter de vider » pour annuler.",
+      "confirm": "Vider",
+      "planning": "Lecture du plan…",
+      "empty": "Rien n’y tourne en ce moment.",
+      "jobWaits": "attend sa fin"
+    },
+    "coordinator": {
+      "selfTitle": "Ce coordinateur",
+      "self": "ce coordinateur",
+      "basic": "Mode de base : un coordinateur, sans secours",
+      "unavailable": "HA activée ; son état n’est pas disponible pour le moment",
+      "ha": "HA : leader {{leader}} depuis {{since}} ; dernière reprise {{takeover}} ; retard de réplique {{lag}}"
+    },
+    "events": {
+      "empty": "Rien ne s’est encore passé dans la flotte."
+    },
+    "suspendDialog": {
+      "title": "Suspendre les membres inactifs de {{name}} ?",
+      "description": "Les membres sans travail s’arrêtent maintenant et gardent leurs volumes ; le pool les reprend quand le travail a besoin de place.",
+      "confirm": "Suspendre"
+    },
+    "moveDialog": {
+      "title": "Déplacer {{name}} ?",
+      "description": "Il part à la fin de son tour en cours et continue là-bas à partir de ce tour.",
+      "confirm": "Déplacer",
+      "none": "Aucun autre hôte actif n’accepte de travail en ce moment.",
+      "target": "Hôte cible"
+    },
+    "drain": {
+      "waiting": "attend la fin de son tour",
+      "moving": "déplacement",
+      "moved": "déplacé",
+      "failed": "non déplacé",
+      "done": "Vidé : plus de workers ni de tâches",
+      "progress": "Vidage : {{moved}} workers déplacés sur {{total}}, {{jobs}} tâches en cours"
+    },
+    "worker": {
+      "minutes": "{{n}} min",
+      "hours": "{{n}} h"
+    },
+    "job": {
+      "state": "tâche {{state}}"
+    },
+    "settings": {
+      "title": "Flotte",
+      "description": "Une page pour les hôtes et pools où cet Orca place des workers : état, place disponible et workers, avec vidage, déplacement et budgets. Aussi sur le téléphone associé.",
+      "keywordHosts": "hôtes",
+      "keywordPools": "pools",
+      "keywordWorkers": "workers",
+      "toggleLabel": "Activer ou désactiver la page Flotte",
+      "workerFleetTitle": "Flotte de workers",
+      "workerFleetDescription": "Surveiller les hôtes appairés qui exécutent des workers : détecter un hôte perdu ou en veille, retenir son travail au réveil, reprendre ou déplacer les workers vers un autre hôte, choisir des hôtes avec de la place et donner une connexion aux workers. Désactivé, les workers --on fonctionnent comme avant.",
+      "keywordMove": "déplacer",
+      "workerFleetToggleLabel": "Activer ou désactiver la flotte de workers"
+    },
+    "budgetDialog": {
+      "used": "Les workers occupent {{ram}} et {{cpu}} CPU en ce moment.",
+      "title": "Budget des workers sur {{name}}",
+      "ram": "RAM des workers (Gio)",
+      "cpu": "CPU des workers",
+      "max": "Workers simultanés"
+    },
+    "poolBudgetDialog": {
+      "title": "Budget du pool {{name}}",
+      "description": "La plus stricte entre cette limite et le quota du namespace s’applique. Au moins une limite est requise.",
+      "cpu": "CPU",
+      "memory": "Mémoire (Gio)",
+      "pods": "Pods"
+    },
+    "projectDialog": {
+      "title": "Workers simultanés pour {{name}}",
+      "running": "{{n}} en cours.",
+      "max": "Workers simultanés"
+    },
+    "state": {
+      "live": "Actif",
+      "suspect": "Ne répond pas",
+      "away": "Absent",
+      "left": "Parti",
+      "lost": "Perdu",
+      "idle": "Aucun travail ici",
+      "workerRunning": "1 worker en cours",
+      "workersRunning": "{{n}} workers en cours"
+    },
+    "age": {
+      "seconds": "il y a {{n}} s",
+      "minutes": "il y a {{n}} min",
+      "hours": "il y a {{n}} h",
+      "days": "il y a {{n}} j"
+    },
+    "reason": {
+      "sleepNotice": "avis de mise en veille",
+      "silent": "silencieux au-delà du délai de grâce",
+      "owner": "marqué par vous",
+      "poolSuspended": "membre du pool suspendu",
+      "evidenceGone": "son pod ou volume a disparu",
+      "userConfirmed": "confirmé perdu par vous",
+      "awayTtl": "absent trop longtemps"
+    },
+    "event": {
+      "hostSuspect": "{{name}} ne répond plus",
+      "hostLive": "{{name}} répond de nouveau",
+      "hostAway": "{{name}} est absent ({{reason}})",
+      "hostWoke": "{{name}} s’est réveillé",
+      "hostRestarted": "{{name}} a redémarré",
+      "hostLost": "{{name}} perdu ({{reason}})",
+      "hostLeft": "{{name}} a quitté la flotte",
+      "drainStarted": "Vidage de {{name}}",
+      "drainEnded": "{{name}} accepte de nouveau du travail",
+      "poolGrew": "Le pool {{pool}} a grandi : {{name}}",
+      "poolSuspended": "Pool {{pool}} : {{name}} suspendu",
+      "poolResumed": "Pool {{pool}} : {{name}} repris",
+      "poolRemoved": "Pool {{pool}} : {{name}} supprimé",
+      "poolFailed": "Pool {{pool}} : {{name}} en échec",
+      "startQueued": "Un démarrage attend : {{reason}}",
+      "startBlocked": "Un démarrage a été refusé : {{reason}}",
+      "movedFresh": "Un worker est passé de {{from}} à {{to}} et a recommencé",
+      "resumed": "Un worker a repris sur {{to}} (était sur {{from}}) à partir du tour {{turn}}",
+      "moved": "Un worker est passé de {{from}} à {{to}}, repris à partir du tour {{turn}}"
+    }
   }
 }
