@@ -200,6 +200,7 @@ export type RuntimeStore = {
     terminalThemeDark?: GlobalSettings['terminalThemeDark']
     terminalThemeLight?: GlobalSettings['terminalThemeLight']
     terminalUseSeparateLightTheme?: GlobalSettings['terminalUseSeparateLightTheme']
+    terminalAgentExitResumePrompt?: GlobalSettings['terminalAgentExitResumePrompt']
     agentDefaultSurface?: GlobalSettings['agentDefaultSurface']
     agentDefaultSurfaceChosen?: GlobalSettings['agentDefaultSurfaceChosen']
     nativeChatProviders?: GlobalSettings['nativeChatProviders']
