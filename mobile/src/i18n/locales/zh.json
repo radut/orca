@@ -2744,7 +2744,8 @@
       "automations": "自动化",
       "sharedLinks": "分享链接",
       "mcpServers": "MCP 服务器",
-      "fleet": "机群"
+      "fleet": "机群",
+      "openFleetHint": "打开这台电脑的机群：资源与 worker"
     },
     "deleteConfirm": {
       "changes_one": "{{count}} 项未提交的更改",
