@@ -844,7 +844,8 @@
       "imageCountLimit": "1 メッセージにつき画像は {{max}} 枚までです。他の画像を削除するか、スクリーンショットを分割してください。",
       "disconnected": "添付に失敗しました（接続切断）。",
       "imageTooLarge": "画像が大きすぎて添付できません。",
-      "permissionDenied": "写真へのアクセスが拒否されました。"
+      "permissionDenied": "写真へのアクセスが拒否されました。",
+      "cameraPermissionDenied": "カメラへのアクセスが拒否されました"
     },
     "textAttachmentPreview": {
       "unreadableReply": "添付ファイルの応答を読み取れません。もう一度お試しください。",
@@ -3896,7 +3897,8 @@
       "attachFailed": "添付に失敗しました。",
       "disconnected": "添付に失敗しました（切断済み）。",
       "imageTooLarge": "画像が大きすぎるため添付できません。",
-      "permissionDenied": "写真へのアクセスが拒否されました。"
+      "permissionDenied": "写真へのアクセスが拒否されました。",
+      "cameraPermissionDenied": "カメラへのアクセスが拒否されました"
     },
     "useMarkdownActions": {
       "copyFailed": "コピーできませんでした",
@@ -4118,6 +4120,14 @@
       "projectRemoved": "プロジェクトは Orca から削除されました。",
       "folderWorkspaceRemoved": "フォルダーワークスペースは削除されました。"
     },
+    "nativeChatAddContext": {
+      "title": "コンテキストを追加",
+      "photos": "写真",
+      "attachSelected": "添付（{{count}}）",
+      "camera": "カメラ",
+      "choosePhotos": "写真を選択",
+      "recentPhoto": "最近の写真"
+    },
     "nativeChatView": {
       "loading": "会話を読み込んでいます…",
       "linkedMessageMissing": "そのメッセージが見つかりませんでした。"
@@ -4196,7 +4206,8 @@
       "desktopOnly": "デスクトップアプリで利用できます"
     },
     "terminalInputActions": {
-      "attach": "写真またはファイルを添付"
+      "attach": "写真またはファイルを添付",
+      "takePhoto": "写真を撮る"
     },
     "sidebar": {
       "backTo": "{{title}} に戻る",

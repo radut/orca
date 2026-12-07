@@ -844,7 +844,8 @@
       "imageCountLimit": "每則訊息最多可附加 {{max}} 張圖片。請移除其他圖片或分割螢幕截圖。",
       "disconnected": "附加失敗（連線已中斷）",
       "imageTooLarge": "圖片太大，無法附加",
-      "permissionDenied": "照片存取權限遭拒"
+      "permissionDenied": "照片存取權限遭拒",
+      "cameraPermissionDenied": "相機權限遭拒"
     },
     "textAttachmentPreview": {
       "unreadableReply": "無法讀取附件回應。請重試。",
@@ -3896,7 +3897,8 @@
       "attachFailed": "附加失敗",
       "disconnected": "加入附件失敗（已中斷連線）",
       "imageTooLarge": "圖片太大，無法附加",
-      "permissionDenied": "照片存取權限遭拒"
+      "permissionDenied": "照片存取權限遭拒",
+      "cameraPermissionDenied": "相機權限遭拒"
     },
     "useMarkdownActions": {
       "copyFailed": "無法複製",
@@ -4118,6 +4120,14 @@
       "projectRemoved": "專案已從 Orca 移除。",
       "folderWorkspaceRemoved": "資料夾工作區已移除。"
     },
+    "nativeChatAddContext": {
+      "title": "新增上下文",
+      "photos": "照片",
+      "attachSelected": "附加（{{count}}）",
+      "camera": "相機",
+      "choosePhotos": "選擇照片",
+      "recentPhoto": "最近的照片"
+    },
     "nativeChatView": {
       "loading": "正在載入對話…",
       "linkedMessageMissing": "找不到該訊息。"
@@ -4202,7 +4212,8 @@
       "desktopOnly": "可在桌面版應用程式中使用"
     },
     "terminalInputActions": {
-      "attach": "附加照片或檔案"
+      "attach": "附加照片或檔案",
+      "takePhoto": "拍照"
     },
     "tabBar": {
       "oneTab": "1 個分頁",
