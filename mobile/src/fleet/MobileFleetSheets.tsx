@@ -7,6 +7,8 @@ import {
   PlayCircle,
   ArrowUpRight,
   Users,
+  UserMinus,
+  UserPlus,
   X
 } from 'lucide-react-native'
 import { ActionSheetModal } from '../components/sheets/ActionSheetModal'
@@ -65,6 +67,7 @@ export function MobileFleetSheets({
           (h) =>
             h.environmentId !== sheet.host.environmentId &&
             !h.drain &&
+            (h.fleetRole === undefined || h.fleetRole === 'worker') &&
             (h.leaseState === null || h.leaseState === 'live')
         )
       : []
@@ -101,7 +104,8 @@ export function MobileFleetSheets({
                   icon: MemoryStick,
                   closeBeforePress: true,
                   onPress: () => setSheet({ kind: 'budget', host: hostSheet })
-                }
+                },
+                ...roleActions(t, hostSheet, setSheet)
               ]
             : []
         }
@@ -283,6 +287,37 @@ export function MobileFleetSheets({
       />
     </>
   )
+}
+
+/** Use as fleet worker for a remote host; stop for one the owner made a worker; keep for one leaving. */
+function roleActions(
+  t: ReturnType<typeof useMobileTranslation>,
+  host: FleetHost,
+  setSheet: MobileFleetActions['setSheet']
+) {
+  if (host.fleetRole === 'remote' || host.fleetRole === 'stopping') {
+    return [
+      {
+        label:
+          host.fleetRole === 'remote'
+            ? t('fleet.role.use', 'Use as fleet worker…')
+            : t('fleet.role.keep', 'Keep as fleet worker…'),
+        icon: UserPlus,
+        closeBeforePress: true,
+        onPress: () => setSheet({ kind: 'useAsWorker', host })
+      }
+    ]
+  }
+  return host.fleetRole === 'worker' && host.workerVia === 'owner'
+    ? [
+        {
+          label: t('fleet.role.stop', 'Stop using as worker…'),
+          icon: UserMinus,
+          closeBeforePress: true,
+          onPress: () => setSheet({ kind: 'stopWorker', host })
+        }
+      ]
+    : []
 }
 
 function budgetValue(host: FleetHost, field: BudgetField): string | null {

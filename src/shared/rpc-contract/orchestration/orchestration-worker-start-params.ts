@@ -4,6 +4,7 @@ import { OptionalFiniteNumber, OptionalString, requiredString } from '../rpc-par
 import { CrossStoreParentRefSchema } from '../workspaces/cross-store-parent-params'
 import { WorkerAccountGrantRef } from '../../orchestration/worker-accounts/worker-account-grant'
 import { WorkerReviewPolicy } from '../../orchestration/worker-accounts/worker-review-policy'
+import { HOST_CAPABILITIES } from '../../orchestration/hosts/host-fleet-role-contract'
 
 export const OptionalWorkerLaunchPreference = lazyZodSchema(() =>
   z
@@ -30,6 +31,8 @@ export const WorkerStartParams = lazyZodSchema(() =>
       /** Exact needs overriding the profile's, in MiB. */
       ramMib: z.number().int().min(64).max(1_048_576).optional(),
       diskMib: z.number().int().min(0).max(16_777_216).optional(),
+      /** What the host must offer beyond room, e.g. computer-use. */
+      needs: z.array(z.enum(HOST_CAPABILITIES)).max(8).optional(),
       /** A spread plan's host for this start: taken when it still fits, else the next best. */
       prefer: OptionalString,
       /** Attach to this worker's Dispatch (arch §10): start on its host, on its worktree (a reviewer
