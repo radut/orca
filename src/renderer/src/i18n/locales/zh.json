@@ -21245,6 +21245,13 @@
       "runReplyLabel": "回复命令",
       "runReplyPlaceholder": "输入回复，按 Enter 发送",
       "runStop": "停止",
+      "runUpdateHost": "请更新 {{host}} 上的 Orca 以运行此项",
+      "runAsShell": "以 Shell 运行",
+      "runAsShellTitle": "要将此代码块作为 Shell 命令运行吗？",
+      "runAsShellWhere": "在此电脑的 {{folder}} 中运行。",
+      "runAsShellWhereHost": "在 {{host}} 的 {{folder}} 中运行。",
+      "runAsShellConfirm": "运行",
+      "codeBlockMore": "更多操作",
       "runShowOutput": "显示输出",
       "runHideOutput": "隐藏输出",
       "context": {

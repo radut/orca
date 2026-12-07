@@ -28,6 +28,7 @@ import { openAgentSettingsAction } from '@/components/settings/navigation/open-a
 import { useNativeChatAgySignIn } from './native-chat-agy-sign-in'
 import { useNativeChatUnresolvedFailureRows } from './use-native-chat-unresolved-failure-rows'
 import { useNativeChatHostShell } from './native-chat-host-shell'
+import { useNativeChatCodeBlockRunPlace } from './native-chat-code-block-run-place'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { useNativeChatTerminalSignIn } from './native-chat-terminal-sign-in'
 
@@ -81,8 +82,10 @@ type NativeChatInstall = {
 export type NativeChatHostSetup = {
   signIn: NativeChatSignIn | null
   install: NativeChatInstall | null
-  /** The chat's workspace on `host`, where Play runs its shell blocks; null when that host's terminals aren't POSIX. */
+  /** The chat's workspace on `host`, where Play runs its shell blocks; null where that host can't run them. */
   codeBlockWorktreeId?: string | null
+  /** The chat's host when its Orca is too old to run blocks: Play says to update it there. */
+  codeBlockRunUpdateHost?: string | null
   /** The user's own CLI update on the chat's host; null for agents Orca can't update. */
   update?: AgentCliUpdateView | null
   /** The chat's host, so setup links open Settings on it. */
@@ -288,18 +291,26 @@ export function useNativeChatHostSetup(input: NativeChatHostSetupInput): NativeC
   const install = useNativeChatInstall(input, terminal)
   const update = useNativeChatCliUpdate(input.target, input.agent, input.onRechecked)
   const { target } = input
-  // Play types a POSIX-quoted `sh` line; PowerShell and cmd can't run it, while fish, bash and zsh can.
-  const codeBlockWorktreeId = shell === 'posix' ? input.worktreeId : null
+  const codeBlockRun = useNativeChatCodeBlockRunPlace(target, input.worktreeId)
   const unresolvedFailureRows = useNativeChatUnresolvedFailureRows(input.journalItems)
   return useMemo(
     () => ({
       signIn,
       install,
       update,
-      codeBlockWorktreeId,
+      codeBlockWorktreeId: codeBlockRun.worktreeId,
+      codeBlockRunUpdateHost: codeBlockRun.updateHost,
       host: target,
       unresolvedFailureRows
     }),
-    [signIn, install, update, codeBlockWorktreeId, target, unresolvedFailureRows]
+    [
+      signIn,
+      install,
+      update,
+      codeBlockRun.worktreeId,
+      codeBlockRun.updateHost,
+      target,
+      unresolvedFailureRows
+    ]
   )
 }

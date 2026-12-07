@@ -22361,6 +22361,13 @@
       "runReplyLabel": "Komuta yanıt ver",
       "runReplyPlaceholder": "Bir yanıt yazın, göndermek için Enter",
       "runStop": "Durdur",
+      "runUpdateHost": "Bunu çalıştırmak için {{host}} üzerindeki Orca'yı güncelleyin",
+      "runAsShell": "Kabuk olarak çalıştır",
+      "runAsShellTitle": "Bu blok kabuk komutları olarak çalıştırılsın mı?",
+      "runAsShellWhere": "Bu bilgisayarda {{folder}} içinde çalışır.",
+      "runAsShellWhereHost": "{{host}} üzerinde {{folder}} içinde çalışır.",
+      "runAsShellConfirm": "Çalıştır",
+      "codeBlockMore": "Diğer işlemler",
       "runShowOutput": "Çıktıyı göster",
       "runHideOutput": "Çıktıyı gizle",
       "context": {
