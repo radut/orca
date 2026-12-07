@@ -4249,9 +4249,6 @@
       "otherWorkspaces": "其他工作區"
     },
     "tabsSheet": {
-      "needsYou": "需要你",
-      "working": "工作中",
-      "everythingElse": "其他",
       "closeTab": "關閉 {{title}}",
       "panes_one": "{{count}} 個窗格",
       "panes_other": "{{count}} 個窗格",
@@ -4259,7 +4256,6 @@
       "stopWaiting": "{{title}} 正在等你。關閉分頁會將其停止。",
       "stopWorking": "{{title}} 仍在工作中。關閉分頁會將其停止。",
       "stopConfirm": "停止並關閉",
-      "olderCount": "較舊的 {{count}} 個",
       "closeFinished_other": "關閉 {{count}} 個已完成的分頁",
       "closeFinishedTitle_other": "要關閉 {{count}} 個已完成的分頁嗎？"
     },

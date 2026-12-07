@@ -4328,9 +4328,6 @@
       "loading": "Cargando conversación…"
     },
     "tabsSheet": {
-      "needsYou": "Requieren tu atención",
-      "working": "En curso",
-      "everythingElse": "Todo lo demás",
       "closeTab": "Cerrar {{title}}",
       "panes_many": "{{count}} paneles",
       "panes_one": "{{count}} panel",
@@ -4339,7 +4336,6 @@
       "stopWaiting": "{{title}} te está esperando. Al cerrar la pestaña, se detiene.",
       "stopWorking": "{{title}} sigue trabajando. Al cerrar la pestaña, se detiene.",
       "stopConfirm": "Detener y cerrar",
-      "olderCount": "Anteriores: {{count}}",
       "closeFinished_many": "Cerrar {{count}} pestañas terminadas",
       "closeFinished_one": "Cerrar {{count}} pestaña terminada",
       "closeFinished_other": "Cerrar {{count}} pestañas terminadas",
