@@ -8,6 +8,7 @@ import { renameFileWithWindowsRetryAsync } from '../../../shared/file-write/wind
 import { lockClaudeConfig, runSerializedForClaudeConfig } from './claude-global-config-lock'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
+import { seedWhenMissing } from './claude-config-trust-seed'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
 
 export type ClaudeTrustPathStyle = 'posix' | 'win32'
@@ -175,9 +176,11 @@ export async function grantClaudeFolderTrust(args: {
   configFile: string
   folderKeys: readonly string[]
 }): Promise<ClaudeFolderTrustOutcome> {
-  const outcome = await updateClaudeGlobalConfig(args.configFile, (config) =>
-    applyClaudeFolderTrust(config, args.folderKeys)
-  )
+  const update = () =>
+    updateClaudeGlobalConfig(args.configFile, (config) =>
+      applyClaudeFolderTrust(config, args.folderKeys)
+    )
+  const outcome = await seedWhenMissing(await update(), args, update)
   return outcome === 'updated' ? 'granted' : outcome
 }
 

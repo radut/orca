@@ -21,6 +21,7 @@ import { watchStructuredSetup, type StructuredSetupWait } from './structured-set
 import { registerWorkerStartWait } from './worker-start-waits'
 import { TUI_IDLE_QUIESCENCE_MS } from '../../../../../../terminal/wait/terminal-idle-policy'
 import { WORKER_AWAITING_AGENT_STAGE } from '../../../../../../orchestration/db/worker-dispatch/worker-awaiting-agent-stage'
+import { blockedReasonNow, folderTrustHint } from './worker-start-folder-trust-hint'
 
 const READY_DEADLINE_MS = 10 * 60_000
 const QUIET_READ_MARGIN_MS = 500
@@ -290,6 +291,7 @@ function readyClock(setupEnd: SetupEndWatch | null, launchedAt: number): ReadyCl
 async function failNeverReady(start: AwaitingWorkerStart): Promise<void> {
   const { runtime, db, dispatchId, terminalHandle } = start
   const screen = await readWorkerStartScreen(runtime, terminalHandle)
+  const blocked = await blockedReasonNow(start)
   const worker = db.getWorkerDispatch(dispatchId)
   if (worker?.state !== 'starting' || worker.stage !== WORKER_AWAITING_AGENT_STAGE) {
     return
@@ -303,7 +305,7 @@ async function failNeverReady(start: AwaitingWorkerStart): Promise<void> {
   const failed = db.failWorkerStart(
     dispatchId,
     'agent_readiness',
-    `Its agent wasn't ready within ${deadlineText()}, so Orca never typed its brief.`
+    `Its agent wasn't ready within ${deadlineText()}, so Orca never typed its brief.${folderTrustHint(blocked, worker.worktree_id)}`
   )
   reportNeverReadyWorkerStart(db, failed, screen, (handle, type) =>
     runtime.notifyMessageArrived(handle, type)
@@ -311,11 +313,8 @@ async function failNeverReady(start: AwaitingWorkerStart): Promise<void> {
 }
 
 /** Whether the pane still shows a screen only a person can answer: one tail read, no waiter kept. */
-async function stillBlocked({ runtime, terminalHandle }: AwaitingWorkerStart): Promise<boolean> {
-  const probe = await runtime
-    .waitForTerminal(terminalHandle, { condition: 'tui-idle', launchReadiness: true, timeoutMs: 1 })
-    .catch(() => null)
-  return probe?.satisfied === false && probe.blockedReason !== undefined
+async function stillBlocked(start: AwaitingWorkerStart): Promise<boolean> {
+  return (await blockedReasonNow(start)) !== undefined
 }
 
 /** Resolves on the pane's next output, its exit or an abort, whichever is first. */
