@@ -54,8 +54,10 @@ function workForOneRetitle(chatCount: number): { encodes: number; visits: number
   }
 }
 
+// 10N is the incident's 2,600 chats; the counts do not depend on N. A 26,000-chat fixture stalled the
+// shared Bun worker of memory-tight CI shards for 50-140 s while this file's other tests took under 0.3 s.
 it('re-reads only the changed workspace and re-encodes no live chat, at N and 10N', () => {
-  for (const chatCount of [2_600, 26_000]) {
+  for (const chatCount of [260, 2_600]) {
     const work = workForOneRetitle(chatCount)
     expect(work.encodes).toBe(0)
     expect(work.visits).toBeLessThanOrEqual(2)
