@@ -50,8 +50,12 @@ function errorText(error: unknown): string {
   return String(error)
 }
 
-/** The Fleet page's data: one snapshot, re-read when the coordinator's stream says it changed. */
-export function useFleetDashboard(target: RuntimeClientTarget = LOCAL): FleetDashboardState {
+/** The Fleet page's data: one snapshot, re-read when the coordinator's stream says it changed.
+ *  Not live, it reads once (and on refresh) and keeps no subscription open. */
+export function useFleetDashboard(
+  target: RuntimeClientTarget = LOCAL,
+  live = true
+): FleetDashboardState {
   const [snapshot, setSnapshot] = useState<FleetSnapshot | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
@@ -123,7 +127,9 @@ export function useFleetDashboard(target: RuntimeClientTarget = LOCAL): FleetDas
       }, lost)
     }
     void read()
-    open()
+    if (live) {
+      open()
+    }
     return () => {
       alive.current = false
       stop?.()
@@ -135,7 +141,7 @@ export function useFleetDashboard(target: RuntimeClientTarget = LOCAL): FleetDas
         timer.current = null
       }
     }
-  }, [read, reload, target])
+  }, [live, read, reload, target])
 
   const refresh = useCallback(async () => {
     setRefreshing(true)
