@@ -63,6 +63,8 @@ export type { MobileNativeChatInputLockReason } from './mobile-native-chat-view-
 
 type Props = ComposerTrayProps & MobileNativeChatMicProps & MobileNativeChatViewProps
 
+const REPLY_CARD_SLOT = { cardId: '', timestamp: null, fallback: '' } as const
+
 export function MobileNativeChatView({
   itemNavigation,
   messages,
@@ -114,6 +116,7 @@ export function MobileNativeChatView({
   onMicPressOut,
   inputLockReason,
   hostOutage = null,
+  agentNotice = null,
   sendErrorMessage,
   onClearSendError,
   onDismissSendError,
@@ -208,12 +211,7 @@ export function MobileNativeChatView({
   const sendFromCard = useMemo(() => ({ typed: handleSend, sessionId }), [handleSend, sessionId])
   const drawReplyCard = useCallback(
     (card: NativeChatDirectiveBotCard) =>
-      mobileNativeChatOtherBotCard(card, {
-        cardId: '',
-        timestamp: null,
-        fallback: '',
-        fontScale
-      }),
+      mobileNativeChatOtherBotCard(card, { ...REPLY_CARD_SLOT, fontScale }),
     [fontScale]
   )
   const loadEarlier = useCallback(() => onLoadEarlier?.(), [onLoadEarlier])
@@ -316,6 +314,7 @@ export function MobileNativeChatView({
         lockReason={offlineQueue.lockReason}
         waitingText={composerPlaceholder}
         hostOutage={hostOutage}
+        agentNotice={agentNotice}
       />
       <MobileNativeChatSendErrorBanner message={banner} onDismiss={onDismissSendError} />
       <MobileNativeChatQueueAbovePromptContext value={promptShown}>
