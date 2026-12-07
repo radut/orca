@@ -1460,7 +1460,8 @@
     "credentialGateway.csr",
     "credentialGateway.toolConfig",
     "credentialGateway.reset",
-    "credentialGateway.certPut"
+    "credentialGateway.certPut",
+    "orchestration.fleetHostMemory"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
