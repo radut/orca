@@ -20,6 +20,10 @@ import { revealFleetHost } from './reveal-fleet-host'
 import { useHostUsage } from './use-host-usage'
 import { useHostAgents } from '../../fleet/use-host-agents'
 import { HostUsageDetailList } from './HostUsageDetailList'
+import { HostUsageFleetSections } from './HostUsageFleetSections'
+import { useFleetDashboard } from '../../fleet/use-fleet-dashboard'
+import { fleetOffer } from '../../fleet/fleet-coordinators'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
 /** CPU, RAM and disk of the host the focused workspace runs on; hidden when it reports none. */
 export function HostUsageStatusSegment(): React.JSX.Element | null {
@@ -42,6 +46,11 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
   )
   const fleetOn = useAppStore((s) => s.settings?.experimentalFleetDashboard === true)
   const openFleetPage = useAppStore((s) => s.openFleetPage)
+  const coordinates = useAppStore((s) =>
+    target?.kind === 'environment'
+      ? fleetOffer(s.runtimeStatusByEnvironmentId.get(target.environmentId)) !== 'none'
+      : fleetOn
+  )
   // Why: read only while the details are open; the same host read the Fleet row shows.
   const hostAgents = useHostAgents(target, null, open)
   const agents = hostAgents.kind === 'agents' ? hostAgents.agents : null
@@ -111,6 +120,20 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
           agents={agents}
           startedToday={startedToday}
         />
+        {coordinates ? (
+          <HostUsageFleet
+            target={target}
+            onOpenHost={(environmentId) => {
+              setOpen(false)
+              openFleetPage(
+                target.kind === 'environment' && environmentName
+                  ? { target, label: environmentName }
+                  : { target }
+              )
+              revealFleetHost(environmentId)
+            }}
+          />
+        ) : null}
         {fleetOn ? (
           <div className="border-t border-border px-2 py-1.5">
             <Button
@@ -131,4 +154,20 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
       </PopoverContent>
     </Popover>
   )
+}
+
+/** The coordinator's fleet, read once each time the details open. */
+function HostUsageFleet({
+  target,
+  onOpenHost
+}: {
+  target: RuntimeClientTarget
+  onOpenHost: (environmentId: string) => void
+}): React.JSX.Element | null {
+  const { snapshot } = useFleetDashboard(target, false)
+  const data = useMemo(
+    () => (snapshot ? { hosts: snapshot.hosts.items, pools: snapshot.pools.items } : null),
+    [snapshot]
+  )
+  return data ? <HostUsageFleetSections data={data} onOpenHost={onOpenHost} /> : null
 }
