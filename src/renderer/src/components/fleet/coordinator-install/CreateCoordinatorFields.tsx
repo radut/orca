@@ -85,9 +85,9 @@ export function CreateCoordinatorFields({
           t('fleet.coordinatorInstall.address', 'Address'),
           t(
             'fleet.coordinatorInstall.addressHint',
-            'The IP or DNS name of its LoadBalancer Service, as hosts and clients reach it. Pairing links carry it.'
+            'The private IP of its LoadBalancer Service, as hosts, clients and pool members reach it. Pairing and join links carry it.'
           ),
-          '203.0.113.10'
+          '10.0.0.10'
         )}
         {field('port', t('fleet.coordinatorInstall.port', 'Port'), recommended('6768'))}
       </div>
