@@ -43,7 +43,7 @@ import { PLUGIN_DEV_REQUEST_METHODS } from './plugins/plugin-dev-request'
 import { PLUGIN_INSTALL_METHODS } from './plugins/plugin-install-methods'
 import { UPDATER_METHODS } from './updater/updater'
 import { PREFLIGHT_METHODS } from './preflight/preflight'
-import { RELAY_CLIENT_METHODS } from './relay-client/relay-client-methods'
+import { GATEWAY_CLIENT_METHODS } from './credential-gateway/credential-gateway-methods'
 import { WORKSPACE_PORT_METHODS } from './workspace-ports/workspace-ports'
 import { NETWORK_PORT_FORWARD_METHODS } from './workspace-ports/network-port-forward'
 import { MOBILE_BROWSER_TUNNEL_METHODS } from './browser/mobile-browser-network-tunnel'
@@ -164,7 +164,7 @@ const SERVICE_RPC_METHODS = [
   ...PLUGIN_INSTALL_METHODS,
   ...UPDATER_METHODS,
   ...PREFLIGHT_METHODS,
-  ...RELAY_CLIENT_METHODS,
+  ...GATEWAY_CLIENT_METHODS,
   ...WORKSPACE_PORT_METHODS,
   ...NETWORK_PORT_FORWARD_METHODS,
   ...MOBILE_BROWSER_TUNNEL_METHODS,

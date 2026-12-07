@@ -3,7 +3,7 @@ import { defineMethod } from '../../core'
 import { hostIncarnationField } from '../../../hosts/runtime-status-fleet'
 import { readHostResources } from '../../../hosts/host-resources'
 import {
-  runtimeRelayPaused,
+  runtimeGatewayPaused,
   runtimeWakeHolds
 } from '../../../orchestration/federation/wake/runtime-host-wake-freeze'
 import { getRemoteServerUpdaterSnapshot } from '../../../hosts/management/remote-server-updater'
@@ -90,7 +90,8 @@ export const STATUS_METHODS = [
           ? { agentSessionsHidden: true }
           : {}),
         ...wakeHoldsField(runtime, authenticatedCallerFingerprint),
-        ...(runtimeRelayPaused(runtime) ? { relayPaused: true } : {}),
+        // relayPaused: its name before the rename, for coordinators still on that build.
+        ...(runtimeGatewayPaused(runtime) ? { gatewayPaused: true, relayPaused: true } : {}),
         appVersion: snapshot.appVersion,
         ...(teammate ? {} : { remoteUpdateSupport: snapshot.support })
       }

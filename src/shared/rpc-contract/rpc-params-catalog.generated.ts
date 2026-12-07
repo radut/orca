@@ -790,6 +790,11 @@ import {
   OrcaAccountSignInWaitParams,
   OrcaAccountUnsubscribeParams
 } from './orca-account-params'
+import {
+  GatewayClientCertPutParams,
+  GatewayClientCsrParams,
+  LegacyGatewayClientCertPutParams
+} from './orchestration/credential-gateway-params'
 import { ApprovalAnswerParams } from './orchestration/orchestration-approval-answer-params'
 import {
   ChatArchiveRestoreParams,
@@ -914,7 +919,6 @@ import {
 } from './orchestration/orchestration-worker-release-schemas-params'
 import { WorkerStartParams } from './orchestration/orchestration-worker-start-params'
 import { WorkerDispatchParams as WorkerDispatchParamsOfOrchestrationWorkerStopParams } from './orchestration/orchestration-worker-stop-params'
-import { RelayClientCertPutParams, RelayClientCsrParams } from './orchestration/relay-client-params'
 import {
   PairedServerAskDecideParams,
   PairedServerAskListParams,
@@ -1842,6 +1846,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'connector.slackMirror.set': ConnectorSlackMirrorSet,
   'connector.slackMirror.status': ConnectorSlackMirrorStatus,
   'connector.wakeReplyPlace': ConnectorWakeReplyPlace,
+  'credentialGateway.certPut': GatewayClientCertPutParams,
+  'credentialGateway.csr': GatewayClientCsrParams,
+  'credentialGateway.reset': GatewayClientCsrParams,
+  'credentialGateway.toolConfig': GatewayClientCsrParams,
   'desktop.openWindowInBackground': null,
   'desktopBrowserBridge.attach': DesktopBrowserBridgeAttachParams,
   'desktopBrowserBridge.downloadAbort': DesktopBrowserBridgeDownloadAbortParams,
@@ -2460,10 +2468,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'projectHostSetup.update': ProjectHostSetupUpdate,
   'reference.find': ReferenceFind,
   'reference.list': ReferenceList,
-  'relayClient.certPut': RelayClientCertPutParams,
-  'relayClient.csr': RelayClientCsrParams,
-  'relayClient.reset': RelayClientCsrParams,
-  'relayClient.toolConfig': RelayClientCsrParams,
+  'relayClient.certPut': LegacyGatewayClientCertPutParams,
+  'relayClient.csr': GatewayClientCsrParams,
+  'relayClient.reset': GatewayClientCsrParams,
+  'relayClient.toolConfig': GatewayClientCsrParams,
   'repo.add': RepoPath,
   'repo.addRemote': RepoAddRemote,
   'repo.baseRefDefault': RepoSelector,
