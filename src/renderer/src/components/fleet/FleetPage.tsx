@@ -1,11 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { RailPage, RailPageScroll } from '@/components/rail-page/RailPage'
 import { RailPageHeader, RailPageRefreshButton } from '@/components/rail-page/RailPageHeader'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { FleetSnapshot } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { fleetCoordinatorLabel } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import { FLEET_SNAPSHOT_UNREADABLE, useFleetDashboard } from './use-fleet-dashboard'
@@ -15,8 +14,16 @@ import { FleetPoolCard } from './FleetPoolCard'
 import { FleetEventList } from './FleetEventList'
 import { FleetActionDialogs } from './FleetActionDialogs'
 import { projectName } from './FleetLimitDialogs'
-
-const LOCAL: RuntimeClientTarget = { kind: 'local' }
+import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
+import { WORKER_JOIN_CAPABILITY } from '../../../../shared/orchestration/worker-join/worker-join-contract'
+import { useWorkerJoin, type WorkerJoin } from './worker-join/use-worker-join'
+import {
+  useWorkerJoinDialogs,
+  type WorkerJoinDialogs as JoinDialogs
+} from './worker-join/worker-join-dialog-state'
+import { WorkerJoinDialogs } from './worker-join/WorkerJoinDialogs'
+import { JoinedWorkersSection } from './worker-join/JoinedWorkersSection'
+import { JoinablePoolCard } from './worker-join/JoinablePoolCard'
 
 type FleetTab = 'hosts' | 'pools' | 'events'
 
@@ -28,15 +35,35 @@ function isFleetTab(value: string): value is FleetTab {
 export default function FleetPage(): React.JSX.Element {
   const t = useTranslate()
   const closePage = useAppStore((s) => s.closeFleetPage)
-  const state = useFleetDashboard(LOCAL)
-  const actions = useFleetActions(LOCAL, state.reload)
+  const view = useAppStore((s) => s.fleetView)
+  const target = view.target
+  const state = useFleetDashboard(target)
+  const actions = useFleetActions(target, state.reload)
   const [tab, setTab] = useState<FleetTab>('hosts')
   const snapshot = state.snapshot
   const nowMs = snapshot ? Date.parse(snapshot.at) : 0
+  const joinable =
+    useStructuredAgentSessionHostCapabilityState(target, WORKER_JOIN_CAPABILITY) === 'supported'
+  const join = useWorkerJoin(target, joinable, snapshot?.at ?? null)
+  const dialogs = useWorkerJoinDialogs()
+  const openDialog = dialogs.open
+  // A sidebar menu opened the page for one of its dialogs; each open asks once.
+  useEffect(() => {
+    if (!joinable || view.intent === null) {
+      return
+    }
+    setTab(view.intent === 'joinablePool' ? 'pools' : 'hosts')
+    openDialog({ kind: view.intent === 'joinablePool' ? 'pool' : 'link' })
+  }, [joinable, openDialog, view.intent, view.seq])
+  const joinTab = joinable ? { join, dialogs } : null
   return (
     <RailPage as="main">
       <RailPageHeader
-        title={t('fleet.page.title', 'Fleet')}
+        title={
+          view.label
+            ? t('fleet.page.titleOf', 'Fleet of {{name}}', { name: view.label })
+            : t('fleet.page.title', 'Fleet')
+        }
         meta={snapshot ? fleetCoordinatorLabel(t, snapshot.coordinator, nowMs) : undefined}
         close={{
           label: t('fleet.page.close', 'Close Fleet'),
@@ -85,12 +112,23 @@ export default function FleetPage(): React.JSX.Element {
               </TabsList>
               <TabsContent value="hosts">
                 <div className="mt-3 space-y-3">
-                  <FleetHostsTab snapshot={snapshot} nowMs={nowMs} actions={actions} />
+                  <FleetHostsTab
+                    snapshot={snapshot}
+                    nowMs={nowMs}
+                    actions={actions}
+                    joinTab={joinTab}
+                    selfLabel={view.label}
+                  />
                 </div>
               </TabsContent>
               <TabsContent value="pools">
                 <div className="mt-3 space-y-3">
-                  <FleetPoolsTab snapshot={snapshot} nowMs={nowMs} actions={actions} />
+                  <FleetPoolsTab
+                    snapshot={snapshot}
+                    nowMs={nowMs}
+                    actions={actions}
+                    joinTab={joinTab}
+                  />
                 </div>
               </TabsContent>
               <TabsContent value="events">
@@ -103,7 +141,13 @@ export default function FleetPage(): React.JSX.Element {
           )}
         </div>
       </RailPageScroll>
-      <FleetActionDialogs actions={actions} hosts={snapshot?.hosts.items ?? []} target={LOCAL} />
+      <FleetActionDialogs
+        actions={actions}
+        hosts={snapshot?.hosts.items ?? []}
+        target={target}
+        selfLabel={view.label}
+      />
+      {joinTab ? <WorkerJoinDialogs join={join} dialogs={dialogs} /> : null}
     </RailPage>
   )
 }
@@ -117,21 +161,36 @@ function SectionError({ error }: { error: string | undefined }): React.JSX.Eleme
   ) : null
 }
 
+type JoinTab = { join: WorkerJoin; dialogs: JoinDialogs } | null
+
 function FleetHostsTab({
   snapshot,
   nowMs,
-  actions
+  actions,
+  joinTab,
+  selfLabel
 }: {
   snapshot: FleetSnapshot
   nowMs: number
   actions: FleetActions
+  joinTab: JoinTab
+  selfLabel: string | null
 }): React.JSX.Element {
   const t = useTranslate()
   const members = snapshot.hosts.items
   return (
     <>
       <SectionError error={snapshot.hosts.error} />
-      {members.length <= 1 && snapshot.pools.items.length === 0 ? (
+      {joinTab ? (
+        <JoinedWorkersSection
+          join={joinTab.join}
+          dialogs={joinTab.dialogs}
+          hosts={members}
+          actions={actions}
+          nowMs={nowMs}
+        />
+      ) : null}
+      {members.length <= 1 && snapshot.pools.items.length === 0 && !joinTab ? (
         <p className="text-sm text-muted-foreground">
           {t(
             'fleet.page.empty',
@@ -140,7 +199,13 @@ function FleetHostsTab({
         </p>
       ) : null}
       {members.map((host) => (
-        <FleetHostCard key={host.environmentId} host={host} nowMs={nowMs} actions={actions} />
+        <FleetHostCard
+          key={host.environmentId}
+          host={host}
+          nowMs={nowMs}
+          actions={actions}
+          selfLabel={selfLabel}
+        />
       ))}
     </>
   )
@@ -149,17 +214,42 @@ function FleetHostsTab({
 function FleetPoolsTab({
   snapshot,
   nowMs,
-  actions
+  actions,
+  joinTab
 }: {
   snapshot: FleetSnapshot
   nowMs: number
   actions: FleetActions
+  joinTab: JoinTab
 }): React.JSX.Element {
   const t = useTranslate()
+  const joinablePools = joinTab?.join.pools.items ?? []
   return (
     <>
       <SectionError error={snapshot.pools.error} />
-      {snapshot.pools.items.length === 0 ? (
+      {joinTab ? (
+        <div className="flex justify-end">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => joinTab.dialogs.open({ kind: 'pool' })}
+          >
+            {t('fleet.join.createPool', 'Create joinable pool…')}
+          </Button>
+        </div>
+      ) : null}
+      {joinTab ? <SectionError error={joinTab.join.pools.error ?? undefined} /> : null}
+      {joinTab
+        ? joinablePools.map((details) => (
+            <JoinablePoolCard
+              key={details.pool.name}
+              details={details}
+              join={joinTab.join}
+              dialogs={joinTab.dialogs}
+            />
+          ))
+        : null}
+      {snapshot.pools.items.length === 0 && joinablePools.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t(
             'fleet.pools.empty',

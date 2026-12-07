@@ -9070,7 +9070,9 @@
       "error": "코디네이터가 응답하지 않았습니다: {{reason}}"
     },
     "mobile": {
-      "off": "이 컴퓨터에서 플릿 페이지가 꺼져 있습니다. 그 컴퓨터의 설정 → 실험적 기능에서 켜세요."
+      "off": "이 컴퓨터에서 플릿 페이지가 꺼져 있습니다. 그 컴퓨터의 설정 → 실험적 기능에서 켜세요.",
+      "summary": "활성 {{live}} · 자리 비움 {{away}} · 풀 {{pools}}",
+      "seeAll": "모두 보기"
     },
     "tab": {
       "hosts": "호스트 ({{n}})",
@@ -9107,6 +9109,69 @@
     },
     "projectDialog": {
       "max": "동시 워커 수"
+    },
+    "join": {
+      "generate": "워커 참여 링크 생성…",
+      "pool": {
+        "name": "이름",
+        "maxMembers": "최대 멤버 수(좌석)",
+        "memberMaxWorkers": "멤버당 워커 수",
+        "cpu": "멤버당 CPU",
+        "memory": "RAM(GiB)",
+        "ephemeral": "임시 공간(GiB)",
+        "image": "이미지",
+        "namespace": "Namespace",
+        "storageClass": "스토리지 클래스(선택)",
+        "storage": "볼륨(GiB)",
+        "labels": "레이블",
+        "title": "참여 가능한 풀 만들기",
+        "confirm": "풀 만들기",
+        "mobileHint": "이미지는 repository@sha256:…(다이제스트) 형식. 레이블은 key=value를 쉼표로 구분. 차트 아카이브는 데스크톱에서 다운로드하세요."
+      },
+      "workers": {
+        "title": "참여한 워커({{n}})",
+        "pool": "풀 {{name}}",
+        "hostLink": "자체 링크",
+        "joined": "{{age}} 참여",
+        "connected": "연결됨",
+        "offline": "연결 안 됨"
+      },
+      "links": {
+        "title": "참여 링크(활성 {{active}} / {{n}})",
+        "hostLink": "머신 링크",
+        "revoke": "취소"
+      },
+      "card": {
+        "joinablePools": "참여 가능한 풀",
+        "copy": "세부 정보 복사",
+        "copied": "풀 세부 정보를 복사했습니다"
+      },
+      "createPool": "참여 가능한 풀 만들기…",
+      "copyFailed": "클립보드에 접근할 수 없습니다.",
+      "dialog": {
+        "title": "워커 참여 링크 생성",
+        "ttl": "유효 기간"
+      },
+      "result": {
+        "title": "워커 참여 링크",
+        "description": "지금만 표시됩니다. 복사한 뒤 해당 머신에서 아래 명령을 실행하고 링크를 붙여 넣으세요."
+      },
+      "copy": "링크 복사",
+      "copied": "참여 링크를 복사했습니다",
+      "copyCommand": "명령 복사",
+      "commandCopied": "명령을 복사했습니다",
+      "done": "완료",
+      "remove": "제거…",
+      "removeDialog": {
+        "title": "{{name}}을(를) 플릿에서 제거할까요?",
+        "description": "먼저 드레인합니다. 새 작업은 멈추고 진행 중인 턴은 끝나거나 옮겨집니다. 그다음 페어링을 해제하고 퇴역시킵니다. 이 설치로는 다시 참여할 수 없습니다. 풀 멤버라면 클러스터에서도 풀을 축소하세요.",
+        "confirm": "제거"
+      },
+      "deletePoolDialog": {
+        "confirm": "풀 삭제",
+        "title": "풀 {{name}}을(를) 삭제할까요?",
+        "description": "참여 링크가 더 이상 작동하지 않고 멤버는 드레인된 뒤 떠납니다. 클러스터의 배포도 삭제하세요."
+      }
     }
   },
   "hostFolders": {
