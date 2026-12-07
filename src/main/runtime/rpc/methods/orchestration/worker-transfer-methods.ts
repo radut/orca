@@ -7,6 +7,7 @@ import {
   WorkerTransferDiscardParams,
   WorkerTransferHavesParams,
   WorkerTransferListParams,
+  WorkerTransferNoteParams,
   WorkerTransferPackParams,
   WorkerTransferReadParams,
   WorkerTransferReceiveParams
@@ -55,6 +56,7 @@ function requirePeerRun(ctx: RpcContext, dispatchId: string | null): void {
 }
 
 const host = () => import('../../../orchestration/transfer/worker-transfer-host')
+const home = () => import('../../../orchestration/transfer/worker-transfer-home-request')
 const staging = () => import('../../../orchestration/transfer/worker-transfer-staging')
 
 /** share, send-files and their list, on the coordinator; the host steps it calls on each side. */
@@ -67,6 +69,13 @@ export const ORCHESTRATION_WORKER_TRANSFER_METHODS = [
     params: WorkerShareParams,
     handler: async (params, ctx) => {
       refusePeer(ctx)
+      const queued = (await home()).queueTransferHome(ctx.runtime, ctx, {
+        kind: 'share',
+        ...params
+      })
+      if (queued) {
+        return queued
+      }
       const { shareWorkerCommits } =
         await import('../../../orchestration/transfer/worker-transfer-commands')
       return shareWorkerCommits(ctx.runtime, params, ctx)
@@ -80,6 +89,13 @@ export const ORCHESTRATION_WORKER_TRANSFER_METHODS = [
     params: WorkerSendFilesParams,
     handler: async (params, ctx) => {
       refusePeer(ctx)
+      const queued = (await home()).queueTransferHome(ctx.runtime, ctx, {
+        kind: 'send-files',
+        ...params
+      })
+      if (queued) {
+        return queued
+      }
       const { sendWorkerFiles } =
         await import('../../../orchestration/transfer/worker-transfer-commands')
       return sendWorkerFiles(ctx.runtime, params, ctx)
@@ -184,6 +200,39 @@ export const ORCHESTRATION_WORKER_TRANSFER_METHODS = [
     handler: async (params, ctx) => {
       requirePeerRun(ctx, params.dispatch)
       return (await host()).hostApply(ctx.runtime, params)
+    }
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.workerTransferNote',
+    access: STEP,
+    permission: 'workspace',
+    share: 'not-shared',
+    params: WorkerTransferNoteParams,
+    handler: async (params, ctx) => {
+      const { transfer } = params
+      if (
+        transfer.fromDispatchId !== params.dispatch &&
+        transfer.toDispatchId !== params.dispatch
+      ) {
+        throw new OrchestrationError(
+          'invalid_argument',
+          `The transfer noted is not from or to ${params.dispatch}. No effects were applied.`,
+          NO_EFFECTS
+        )
+      }
+      requirePeerRun(ctx, params.dispatch)
+      // Every worker it names that runs here is of that Run: never a record about another Run's.
+      const db = ctx.runtime.getOrchestrationDb()
+      for (const named of [transfer.fromDispatchId, transfer.toDispatchId]) {
+        if (named && db.getDispatchContextById(named)) {
+          requirePeerRun(ctx, named)
+        }
+      }
+      const { noteWorkerTransfer } =
+        await import('../../../orchestration/db/worker-dispatch/worker-transfer-store')
+      const { createdAt, ...recorded } = transfer
+      noteWorkerTransfer(ctx.runtime.getOrchestrationDb(), recorded, createdAt)
+      return { ok: true }
     }
   }),
   defineOrchestrationMethod({
