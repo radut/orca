@@ -105,3 +105,14 @@ export const fleetProjectLimitSet = bindDeferredRpcOperation(
     read: rpcResultVariant('fleet-project-limit-set', z.unknown())
   })
 )
+
+// A host's own workspace list, read for the agents it runs; only its outer shape is checked here.
+export const fleetHostAgentsRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'worktree.fleet-host-agents',
+    method: 'worktree.ps',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-host-agents', z.unknown())
+  })
+)
