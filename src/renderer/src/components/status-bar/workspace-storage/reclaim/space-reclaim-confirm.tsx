@@ -14,7 +14,10 @@ import { DialogCancel } from '@/components/ui/dialog-parts'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatBytes } from '../../../../../../shared/text/format-bytes'
 import type { SpaceReclaimCandidate } from '../../../../../../shared/workspace-disk-space/space-reclaim-types'
-import { spaceReclaimCandidateName, spaceReclaimReasonText } from './space-reclaim-labels'
+import {
+  spaceReclaimCandidateName,
+  spaceReclaimReasonText
+} from '../../../../../../shared/workspace-disk-space/space-reclaim-labels'
 
 /** Confirms a host-side removal; folders Orca does not manage need an explicit checkbox first. */
 export function SpaceReclaimConfirm({
