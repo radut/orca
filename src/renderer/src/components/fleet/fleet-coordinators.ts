@@ -9,6 +9,8 @@ import {
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { WORKER_JOIN_CAPABILITY } from '../../../../shared/orchestration/worker-join/worker-join-contract'
+import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { selectActiveUsageHostId } from '../status-bar/host-usage/host-usage-active-host'
 
 /** What a paired server offers here: nothing, its fleet, or its fleet and worker join. */
 export type FleetOffer = 'none' | 'fleet' | 'join'
@@ -47,6 +49,21 @@ export function useFleetCoordinators(opened: FleetCoordinatorRef): FleetCoordina
     }
     return list.some((c) => c.key === opened.key) ? list : [opened, ...list]
   }, [environments, localOn, opened, statuses])
+}
+
+/** What a plain open of Fleet shows: the host the focused workspace runs on, when that host
+ *  offers its fleet; otherwise this computer. */
+export function useDefaultFleetRequest(): { target: RuntimeClientTarget; label?: string } {
+  const focusedHostId = useAppStore(selectActiveUsageHostId)
+  const environments = useAppStore((s) => s.runtimeEnvironments)
+  const statuses = useRuntimeStatusByEnvironmentId()
+  const parsed = parseExecutionHostId(focusedHostId)
+  if (parsed?.kind === 'runtime' && fleetOffer(statuses.get(parsed.environmentId)) !== 'none') {
+    const target: RuntimeClientTarget = { kind: 'environment', environmentId: parsed.environmentId }
+    const label = environments.find((e) => e.id === parsed.environmentId)?.name
+    return label ? { target, label } : { target }
+  }
+  return { target: { kind: 'local' } }
 }
 
 /** Where to ask a host for its own agents: the coordinator itself, or a worker this client is
