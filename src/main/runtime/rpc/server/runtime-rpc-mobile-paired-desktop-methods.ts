@@ -78,7 +78,7 @@ export const PAIRED_DESKTOP_METHODS = [
   'accounts.loginSlotsRemoveAgent',
   'accounts.loginSlotsRevert',
   'accounts.loginSlotsSwitch',
-  // Remove deletes a saved account's folder on the Mac, as desktop Settings does.
+  // Removing a saved login asks the person to confirm on the phone first.
   'accounts.removeClaude',
   'accounts.removeCodex',
   'accounts.renameClaude',
