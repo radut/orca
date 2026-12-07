@@ -49,6 +49,7 @@ let rig: QueuedMessageTestRig | undefined
 let directory: string | undefined
 
 afterEach(async () => {
+  vi.useRealTimers()
   setStructuredAgentSessionHost(null)
   await rig?.dispose()
   rig = undefined
@@ -829,8 +830,11 @@ it('returns within the deadline under reader contention and propagates abort int
   await current.store.readCommandReceipt({ kind: 'global' }, sent.chat.operationId)
 
   // Case 1: Once the initial running verdict is read, block any subsequent read; deadline must still return promptly.
+  // The clock stands still until that first read is done, so a slow runner can't spend the deadline on it.
   const realReads = current.host.journalReads
+  const realWork = current.host.currentWork
   let readCalls = 0
+  const firstVerdictRead = Promise.withResolvers<void>()
   const readsSpy = vi.spyOn(current.host, 'journalReads').mockImplementation(async (id) => {
     readCalls += 1
     if (readCalls === 1) {
@@ -838,12 +842,23 @@ it('returns within the deadline under reader contention and propagates abort int
     }
     return new Promise(() => {})
   })
-  const timedOut = resultOf<AgentWaitResult>(
-    await dispatch('agent.wait', { requestId: REQUEST_A, timeoutMs: 120 })
-  )
+  // A running turn's verdict ends by asking currentWork whether the agent waits on the person.
+  const workSpy = vi.spyOn(current.host, 'currentWork').mockImplementation(async (id, options) => {
+    const work = await realWork(id, options)
+    firstVerdictRead.resolve()
+    return work
+  })
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+  const waiting = dispatch('agent.wait', { requestId: REQUEST_A, timeoutMs: 120 })
+  await firstVerdictRead.promise
+  await new Promise((resolve) => setImmediate(resolve))
+  await vi.advanceTimersByTimeAsync(120)
+  const timedOut = resultOf<AgentWaitResult>(await waiting)
+  vi.useRealTimers()
   expect(timedOut).toMatchObject({ status: 'timed_out', stage: 'turn_running' })
   expect(readCalls).toBe(1)
   readsSpy.mockRestore()
+  workSpy.mockRestore()
 
   // Case 2: Aborting a wait while host.currentWork is in flight propagates AbortSignal and withdraws it.
   let workSignal: AbortSignal | undefined
