@@ -79,7 +79,8 @@
       "failed": "Impossible de changer de compte",
       "header": "Changement de compte {{agent}}",
       "accountNumber": "Compte {{n}}",
-      "convertHelp": "Les chats passent au compte sélectionné ; les terminaux l’utilisent au redémarrage de l’agent."
+      "convertHelp": "Les chats passent au compte sélectionné ; les terminaux l’utilisent au redémarrage de l’agent.",
+      "convertHelpClaude": "Les chats passent au compte sélectionné, et les terminaux en cours l’utilisent dès leur prochaine requête. Le compte affiché par Claude Code se met à jour à son redémarrage."
     }
   },
   "agentHistory": {
