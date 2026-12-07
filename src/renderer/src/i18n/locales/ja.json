@@ -31113,5 +31113,68 @@
     "removal": {
       "replacementCheckoutKept": "新しいチェックアウトがこのフォルダーを使用しているため、フォルダーを残しました"
     }
+  },
+  "agentLogins": {
+    "converted": "切り替え可能",
+    "convertBack": "元に戻す",
+    "convert": "変換",
+    "removeAgent": "削除",
+    "allExhausted": "すべてのアカウントの使用量が上限に達しました。いずれかが再び使えるようになると Orca がアカウントを切り替えます。",
+    "autoSwitch": "使用量が上限に達したらアカウントを切り替え、止まった作業を続ける",
+    "inUse": "使用中",
+    "use": "使う",
+    "removeLogin": "削除",
+    "addLogin": "アカウントを追加",
+    "addLoginNext": "いつもどおり {{agent}} にサインインしてください。Orca がそのアカウントをここに保存します。",
+    "addLoginName": "このアカウントの名前",
+    "addLoginSubmit": "追加",
+    "cancel": "キャンセル",
+    "window": {
+      "session": "セッション",
+      "weekly": "週",
+      "monthly": "月",
+      "other": "上限"
+    },
+    "notSignedIn": "まだサインインしていません",
+    "exhaustedUntil": "{{time}} まで使用量の上限",
+    "exhausted": "使用量の上限",
+    "reach": {
+      "live": "チャットは新しいアカウントに移ります。ターミナルでは {{agent}} の再起動後に使われます。",
+      "nextSession": "実行中の {{agent}} セッションは元のアカウントのままです。待機中のチャットと新しいセッションは新しいアカウントを使います。"
+    },
+    "title": "アカウントの切り替え",
+    "description": "変換すると、選択したアカウントのサインインが Agent 自身のサインインファイルにコピーされます。その前に、Agent が更新したサインインは元のアカウントに保存されます。チャットは新しいアカウントに移ります。ターミナルでは Agent の再起動後に使われます。変換を元に戻しても Agent のファイルはそのままです。",
+    "addAgent": "サインインファイルを指定して別の Agent を追加",
+    "agentName": "Agent 名",
+    "agentLoginPath": "サインインファイルのフルパス",
+    "addAgentSubmit": "追加",
+    "systemDefaultLinked": "システムのデフォルト — {{account}}",
+    "notices": {
+      "allExhaustedTitle": "{{agent}} のすべてのアカウントの使用量が上限に達しました",
+      "allExhaustedAt": "次のリセット: {{time}}。そのとき Orca がそのアカウントに切り替えて続けます。",
+      "allExhaustedUnknown": "再び使えるようになった最初のアカウントに Orca が切り替えて続けます。",
+      "accountChanged": "{{agent}} のアカウントが変更されました",
+      "restartTerminal": "アカウントが変更されました。使用するにはターミナルで {{agent}} を再起動してください。",
+      "switchedTitle": "{{agent}} は {{account}} を使用中です",
+      "switchedBody": "{{from}} の使用量が上限に達しました。止まった作業は {{account}} で続きます。",
+      "reselectedBody": "実行中のセッションまたは Orca 外でのサインインにより {{agent}} のログインが変更されたため、Orca はそのアカウントを選択しました。",
+      "accountNumber": "アカウント {{n}}"
+    },
+    "picker": {
+      "title": "別のアカウントを使う",
+      "heading": "{{account}} の使用量が上限に達しました。続けるアカウント:"
+    },
+    "manualTitle": "再サインインで切り替え",
+    "reason": {
+      "keychain": "サインインはシステムのキーチェーンにあり、Orca はコピーできません。アカウントを変えるには再サインインしてください。",
+      "ownAccounts": "このページの保存済みアカウントで切り替えてください。",
+      "database": "サインインは他のデータと一緒にデータベースにあります。アカウントを変えるには再サインインしてください。",
+      "mixedConfig": "キーは設定ファイルの中にあります。そこで変更するか、再サインインしてください。",
+      "followsClaude": "Claude Code のアカウントを使うため、Claude と一緒に切り替わります。",
+      "unknownLocation": "単一のサインインファイルは分かっていません。分かる場合は下でパスを指定して追加してください。"
+    },
+    "accountNumber": "アカウント {{n}}",
+    "cardConvert": "チャットは選択したアカウントに移ります。ターミナルでは Agent の再起動後に使われます。",
+    "active": "使用中"
   }
 }
