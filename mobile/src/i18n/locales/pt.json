@@ -8873,7 +8873,9 @@
       "ofBudget": "{{used}} de {{limit}}",
       "noBudget": "{{used}}, sem orçamento definido",
       "workers": "Workers",
-      "workersOf": "{{n}} de {{max}}"
+      "workersOf": "{{n}} de {{max}}",
+      "lowDiskOpen": "Pouco disco em {{host}}: abrir Espaço",
+      "lowDisk": "Pouco disco"
     },
     "job": {
       "state": "job {{state}}"
@@ -8895,7 +8897,8 @@
       "drain": "Esvaziar…",
       "budget": "Orçamento de workers…",
       "move": "Mover…",
-      "open": "Abrir"
+      "open": "Abrir",
+      "freeUpSpace": "Liberar espaço…"
     },
     "projects": {
       "title": "Limites por projeto"
@@ -9080,7 +9083,8 @@
       "movedFresh": "Um worker foi de {{from}} para {{to}} e recomeçou",
       "resumed": "Um worker foi retomado em {{to}} (estava em {{from}}) a partir do turno {{turn}}",
       "moved": "Um worker foi de {{from}} para {{to}}, retomado a partir do turno {{turn}}",
-      "queuedMoveFailed": "Uma mudança na fila para {{to}} não foi feita: {{reason}}"
+      "queuedMoveFailed": "Uma mudança na fila para {{to}} não foi feita: {{reason}}",
+      "spaceReclaimed": "Espaço liberado em {{name}}: {{reason}}"
     },
     "role": {
       "useTitle": "Usar {{name}} como worker da frota?",
@@ -9195,5 +9199,63 @@
     "kindLine": "Tipo: {{kind}}",
     "poolLine": "Pool: {{pool}}",
     "openInFleetHint": "Mostra no Fleet"
+  },
+  "workspaceSpace": {
+    "reclaim": {
+      "diskFree": "{{free}} livres de {{total}}",
+      "diskFreeOnly": "{{free}} livres",
+      "action": {
+        "clear": "Limpar",
+        "removeWorktree": "Remover worktree",
+        "remove": "Remover"
+      },
+      "scanningLong": "Medindo worktrees ociosos e caches…",
+      "needsUpdate": "Espaço em {{host}} precisa de uma atualização do Orca",
+      "description": "Worktrees ociosos, pastas que o Orca não acompanha mais e caches. Trabalho sem commit e sem push nunca é oferecido.",
+      "offerUnmanaged": "Oferecer pastas que o Orca não gerencia",
+      "offerUnmanagedHint": "Cada uma ainda pede confirmação antes de ser apagada.",
+      "empty": "Nada para liberar aqui agora.",
+      "removing": "Removendo…",
+      "confirm": {
+        "clearTitle": "Limpar {{name}}?",
+        "removeTitle": "Remover {{name}}?",
+        "worktreeBody": "Remove o checkout ({{size}}) em {{host}}: {{path}}. A branch fica. {{reason}}.",
+        "body": "Isto apaga permanentemente {{size}} em {{host}}: {{path}}. {{reason}}.",
+        "unmanagedWarning": "O Orca não gerencia esta pasta. Apague-a só se você a verificou."
+      },
+      "unknownSize": "uma quantidade desconhecida",
+      "removed": "Removido em {{host}}",
+      "freed": "{{size}} liberados em {{host}}",
+      "notRemoved": "Não removido",
+      "title": "Liberar espaço em {{host}}",
+      "group": {
+        "idle": "Workspaces ociosos, limpos e com push",
+        "caches": "Caches do Orca",
+        "unmanaged": "Worktrees do Git que o Orca não gerencia",
+        "stray": "Pastas que não são mais worktrees",
+        "kept": "Mantido: tem trabalho sem commit ou sem push",
+        "big": "Outras pastas grandes (só exibidas)"
+      },
+      "reason": {
+        "idle_one": "Limpo, com push, ocioso há {{count}} dia",
+        "idle_other": "Limpo, com push, ocioso há {{count}} dias",
+        "unmanaged": "Não gerenciado pelo Orca · limpo e com push",
+        "notWorktree": "Não é um checkout do Git · não gerenciado",
+        "broken": "O vínculo com o Git sumiu, então as alterações não podem ser verificadas · não gerenciado",
+        "updateCache": "Instaladores de atualização do Orca baixados",
+        "chatScratch_one": "Pastas de rascunho do chat sem uso há {{count}} dia",
+        "chatScratch_other": "Pastas de rascunho do chat sem uso há {{count}} dias",
+        "bigCache": "Pasta de cache grande; limpe você mesmo se não for usada",
+        "uncommitted": "Tem trabalho sem commit",
+        "unpushed": "Tem commits sem push",
+        "gitUnknown": "O Git não confirmou que está limpo e com push",
+        "idle_many": "Limpo, com push, ocioso há {{count}} dias",
+        "chatScratch_many": "Pastas de rascunho do chat sem uso há {{count}} dias"
+      },
+      "name": {
+        "updates": "Downloads de atualização do Orca",
+        "chatScratch": "Pastas de rascunho do chat"
+      }
+    }
   }
 }
