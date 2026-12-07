@@ -3698,6 +3698,13 @@
       "multilineTrailingBreak": "Ends with a line break, which may press Enter.",
       "multilineConfirmAction": "Send anyway",
       "unbracketedBlocked": "Not sent — review multiline entry before sending"
+    },
+    "chatMove": {
+      "moving": "Moving the chat to {{name}}…",
+      "moved": "Chat moved to {{name}}",
+      "failed": "The chat was not moved: {{reason}}",
+      "moveToHost": "Move to host…",
+      "pickHost": "Move this chat to"
     }
   },
   "chat": {
