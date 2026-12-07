@@ -4450,7 +4450,9 @@
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
       "startBlocked": "A start was refused: {{reason}}",
       "startQueued": "A start is waiting: {{reason}}",
-      "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}"
+      "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}",
+      "filesSent": "Files sent from {{from}} to {{to}}: {{what}}",
+      "commitsShared": "Commits shared from {{from}} to {{to}}: {{what}}"
     },
     "reason": {
       "awayTtl": "away too long",
@@ -4522,6 +4524,12 @@
     },
     "host": {
       "full": "full, takes no new work ({{reason}})"
+    },
+    "transfer": {
+      "commits": "{{n}} commits at {{ref}}",
+      "files": "{{n}} files in {{inbox}}",
+      "sharedFrom": "Shared from {{other}}: {{what}}",
+      "sharedWith": "Shared with {{other}}: {{what}}"
     }
   }
 }
