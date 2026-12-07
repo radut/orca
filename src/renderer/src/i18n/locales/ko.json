@@ -32208,7 +32208,9 @@
       "workerFleetTitle": "워커 플릿",
       "workerFleetDescription": "워커를 실행하는 페어링된 호스트를 감시합니다. 호스트가 사라지거나 잠들면 알아채고, 깨어날 때 작업을 보류하며, 워커를 다른 호스트에서 재개하거나 옮기고, 여유가 있는 호스트를 고르고, 워커에게 로그인을 건넵니다. 끄면 --on 워커는 이전처럼 실행됩니다.",
       "keywordMove": "이동",
-      "workerFleetToggleLabel": "워커 플릿 전환"
+      "workerFleetToggleLabel": "워커 플릿 전환",
+      "computerUseTitle": "내 코디네이터에 컴퓨터 사용 제공",
+      "computerUseDescription": "이 Orca가 플릿 워커일 때, 코디네이터가 여기서 시작한 에이전트가 이 데스크톱을 조작할 수 있습니다(macOS: 손쉬운 사용과 화면 기록 허용, 세션 잠금 해제). 컴퓨터 사용이 필요한 작업은 이를 제공하는 호스트에만 배치됩니다."
     },
     "budgetDialog": {
       "used": "현재 워커가 {{ram}}와 CPU {{cpu}}개를 사용 중입니다.",
@@ -32406,7 +32408,8 @@
       "unreachable": "응답 없음: {{reason}}",
       "unreadable": "이 Orca가 읽을 수 없는 형식으로 응답합니다",
       "workers": "워커 {{n}}개",
-      "workersOf": "워커 {{n}}/{{max}}"
+      "workersOf": "워커 {{n}}/{{max}}",
+      "remoteHosts": "호스트, 워커 아님 ({{n}})"
     },
     "agents": {
       "none": "실행 중인 에이전트 없음",
@@ -32429,6 +32432,26 @@
       "badge": "이번 턴 후 {{host}}(으)로 이동",
       "moving": "{{host}}(으)로 이동 중…",
       "cancel": "이동 취소"
+    },
+    "role": {
+      "useTitle": "{{name}}을(를) 플릿 워커로 사용할까요?",
+      "useDescription": "열 수 있는 원격 호스트로 유지됩니다. 여유가 있으면 코디네이터가 그곳에서 워커도 시작할 수 있습니다. 다른 키로 다시 페어링하면 해제됩니다.",
+      "useConfirm": "플릿 워커로 사용",
+      "use": "플릿 워커로 사용…",
+      "stopTitle": "{{name}}을(를) 플릿 워커로 그만 사용할까요?",
+      "stopDescription": "새 작업은 더 이상 가지 않습니다. 워커는 다음 턴이 끝날 때 다른 호스트로 옮기거나 그곳에서 끝나며, 그 후에는 원격 호스트로만 남습니다.",
+      "stopConfirm": "워커로 그만 사용",
+      "stop": "워커로 그만 사용…",
+      "keep": "플릿 워커로 유지…",
+      "leaving": "플릿에서 나가는 중",
+      "remoteLine": "원격 호스트 · 플릿 워커 아님",
+      "actions": "{{name}}의 호스트 작업"
+    },
+    "computerUse": {
+      "ready": "컴퓨터 사용",
+      "unavailable": "컴퓨터 사용 불가",
+      "readyHint": "여기에 배치된 워커는 컴퓨터를 사용할 수 있습니다.",
+      "unavailableHint": "제공되지만 지금은 사용할 수 없음: {{reason}}"
     }
   },
   "statusBar": {

@@ -192,6 +192,8 @@ export type RuntimeStore = {
     experimentalFleetDashboard?: GlobalSettings['experimentalFleetDashboard']
     // The worker fleet's switch: leases, wake holds, moves, placement and logins act only while it is on.
     experimentalWorkerFleet?: GlobalSettings['experimentalWorkerFleet']
+    // A worker host's opt-in to computer use for placed work; read by status.get.
+    fleetOfferComputerUse?: GlobalSettings['fleetOfferComputerUse']
     floatingTerminalCwd?: GlobalSettings['floatingTerminalCwd']
     floatingTerminalTrustedCwds?: GlobalSettings['floatingTerminalTrustedCwds']
     agentStatusHooksEnabled?: GlobalSettings['agentStatusHooksEnabled']
