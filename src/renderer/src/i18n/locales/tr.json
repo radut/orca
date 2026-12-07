@@ -22361,6 +22361,9 @@
       "runReplyLabel": "Komuta yanıt ver",
       "runReplyPlaceholder": "Bir yanıt yazın, göndermek için Enter",
       "runStop": "Durdur",
+      "runUpdateHost": "Bunu çalıştırmak için {{host}} üzerindeki Orca'yı güncelleyin",
+      "runAsShell": "Kabuk olarak çalıştır",
+      "codeBlockMore": "Diğer işlemler",
       "runShowOutput": "Çıktıyı göster",
       "runHideOutput": "Çıktıyı gizle",
       "context": {

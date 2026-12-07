@@ -21245,6 +21245,9 @@
       "runReplyLabel": "回复命令",
       "runReplyPlaceholder": "输入回复，按 Enter 发送",
       "runStop": "停止",
+      "runUpdateHost": "请更新 {{host}} 上的 Orca 以运行此项",
+      "runAsShell": "以 Shell 运行",
+      "codeBlockMore": "更多操作",
       "runShowOutput": "显示输出",
       "runHideOutput": "隐藏输出",
       "context": {

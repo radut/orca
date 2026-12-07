@@ -13,7 +13,6 @@ import { NativeChatPacedMarkdown } from '../../markdown/NativeChatPacedMarkdown'
 import { NATIVE_CHAT_QUOTE_SOURCE_PROPS } from '../../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
 import { NativeChatToolRun } from '../../tools/runs/NativeChatToolRun'
 import {
-  NativeChatCodeBlock,
   NativeChatPlainCodeBlock,
   NativeChatRunnableCodeBlock
 } from '../../markdown/code/NativeChatCodeBlock'
@@ -120,8 +119,7 @@ export function NativeChatAssistantMessageRow({
           content={shownWords}
           variant="document"
           className="text-sm"
-          renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
-          renderSettledCodeBlock={isSystem ? undefined : NativeChatRunnableCodeBlock}
+          renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatRunnableCodeBlock}
           linkifyFilePaths
           {...(isSystem ? {} : NATIVE_CHAT_QUOTE_SOURCE_PROPS)}
           visualMessageId={message.role === 'assistant' ? message.id : undefined}

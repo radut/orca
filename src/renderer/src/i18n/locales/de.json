@@ -22356,6 +22356,9 @@
       "runReplyLabel": "Dem Befehl antworten",
       "runReplyPlaceholder": "Antwort eingeben, Enter zum Senden",
       "runStop": "Stopp",
+      "runUpdateHost": "Aktualisiere Orca auf {{host}}, um dies auszuführen",
+      "runAsShell": "Als Shell ausführen",
+      "codeBlockMore": "Weitere Aktionen",
       "context": {
         "unavailable": "Die Kontextnutzung ist noch nicht bekannt. Nach der nächsten Antwort des Agenten ist sie verfügbar.",
         "summary": "Kontext: {{used}} / {{window}} Token ({{percent}} %), anhand der letzten Antwort geschätzt.",
