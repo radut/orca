@@ -27,6 +27,9 @@ export function ensureFederationLiveness(
   runtimeHostWakeFreeze(runtime)
   runtimeHostRelayPause(runtime)
   startWorkerAutoResume(runtime)
+  void import('../../fleet-dashboard/queued-moves/queued-move-runner')
+    .then((module) => module.resumeQueuedMoves(runtime))
+    .catch((error: unknown) => console.warn('[fleet] queued moves did not resume', error))
 }
 
 const monitors = new WeakMap<LeaseRuntime, FederationLeaseMonitor>()

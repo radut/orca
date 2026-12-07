@@ -8832,7 +8832,10 @@
     "notAvailable": "indisponível",
     "coordinator": {
       "selfTitle": "Este coordenador",
-      "self": "este coordenador"
+      "self": "este coordenador",
+      "basic": "Modo básico: um coordenador, sem reserva",
+      "unavailable": "HA ativo; o status não está disponível agora",
+      "ha": "HA: líder {{leader}} desde {{since}}; última troca {{takeover}}; atraso da réplica {{lag}}"
     },
     "host": {
       "lastSeen": "visto {{age}}",
@@ -8912,7 +8915,7 @@
     },
     "moveDialog": {
       "target": "Host de destino",
-      "description": "Ele se move ao fim do turno atual e continua lá a partir desse turno."
+      "queuedDescription": "Se estiver em repouso, muda agora. Se estiver em um turno, a mudança entra na fila e é feita quando esse turno terminar; ele continua lá a partir desse turno."
     },
     "suspendDialog": {
       "title": "Suspender os membros ociosos de {{name}}?",
@@ -9004,6 +9007,60 @@
     },
     "agents": {
       "more": "e mais {{n}}"
+    },
+    "queuedMove": {
+      "badge": "Mudará para {{host}} após este turno",
+      "moving": "Mudando para {{host}}…",
+      "queued": "Na fila: muda para {{host}} quando o turno atual terminar",
+      "warning": "Pode não ser executado então: {{reason}}",
+      "cancel": "Cancelar mudança"
+    },
+    "state": {
+      "live": "Ativo",
+      "suspect": "Sem resposta",
+      "away": "Ausente",
+      "left": "Saiu",
+      "lost": "Perdido",
+      "workerRunning": "1 worker em execução",
+      "workersRunning": "{{n}} workers em execução",
+      "noPlaced": "Nenhum worker alocado"
+    },
+    "age": {
+      "seconds": "há {{n}} s",
+      "minutes": "há {{n}} min",
+      "hours": "há {{n}} h",
+      "days": "há {{n}} d"
+    },
+    "reason": {
+      "sleepNotice": "aviso de suspensão",
+      "silent": "em silêncio além do prazo de tolerância",
+      "owner": "marcado por você",
+      "poolSuspended": "membro do pool suspenso",
+      "evidenceGone": "seu pod ou volume sumiu",
+      "userConfirmed": "confirmado como perdido por você",
+      "awayTtl": "ausente por tempo demais"
+    },
+    "event": {
+      "hostSuspect": "{{name}} parou de responder",
+      "hostLive": "{{name}} voltou a responder",
+      "hostAway": "{{name}} ficou ausente ({{reason}})",
+      "hostWoke": "{{name}} despertou",
+      "hostRestarted": "{{name}} reiniciou",
+      "hostLost": "{{name}} perdido ({{reason}})",
+      "hostLeft": "{{name}} saiu da frota",
+      "drainStarted": "Esvaziando {{name}}",
+      "drainEnded": "{{name}} volta a aceitar trabalho",
+      "poolGrew": "O pool {{pool}} cresceu: {{name}}",
+      "poolSuspended": "Pool {{pool}}: {{name}} suspenso",
+      "poolResumed": "Pool {{pool}}: {{name}} retomado",
+      "poolRemoved": "Pool {{pool}}: {{name}} removido",
+      "poolFailed": "Pool {{pool}}: {{name}} com falha",
+      "startQueued": "Um início está aguardando: {{reason}}",
+      "startBlocked": "Um início foi recusado: {{reason}}",
+      "movedFresh": "Um worker foi de {{from}} para {{to}} e recomeçou",
+      "resumed": "Um worker foi retomado em {{to}} (estava em {{from}}) a partir do turno {{turn}}",
+      "moved": "Um worker foi de {{from}} para {{to}}, retomado a partir do turno {{turn}}",
+      "queuedMoveFailed": "Uma mudança na fila para {{to}} não foi feita: {{reason}}"
     }
   },
   "hostFolders": {

@@ -32725,10 +32725,10 @@
     },
     "moveDialog": {
       "title": "Mover {{name}}?",
-      "description": "Ele se move ao fim do turno atual e continua lá a partir desse turno.",
       "confirm": "Mover",
       "none": "Nenhum outro host ativo aceita trabalho agora.",
-      "target": "Host de destino"
+      "target": "Host de destino",
+      "queuedDescription": "Se estiver em repouso, muda agora. Se estiver em um turno, a mudança entra na fila e é feita quando esse turno terminar; ele continua lá a partir desse turno."
     },
     "drain": {
       "waiting": "aguardando o fim do turno",
@@ -32820,7 +32820,8 @@
       "startBlocked": "Um início foi recusado: {{reason}}",
       "movedFresh": "Um worker foi de {{from}} para {{to}} e recomeçou",
       "resumed": "Um worker foi retomado em {{to}} (estava em {{from}}) a partir do turno {{turn}}",
-      "moved": "Um worker foi de {{from}} para {{to}}, retomado a partir do turno {{turn}}"
+      "moved": "Um worker foi de {{from}} para {{to}}, retomado a partir do turno {{turn}}",
+      "queuedMoveFailed": "Uma mudança na fila para {{to}} não foi feita: {{reason}}"
     },
     "join": {
       "generate": "Gerar link de entrada de worker…",
@@ -32968,6 +32969,13 @@
       "bot": "bot {{name}}",
       "more": "e mais {{n}}",
       "placed": "Workers alocados ({{n}})"
+    },
+    "queuedMove": {
+      "queued": "Na fila: muda para {{host}} quando o turno atual terminar",
+      "warning": "Pode não ser executado então: {{reason}}",
+      "badge": "Mudará para {{host}} após este turno",
+      "moving": "Mudando para {{host}}…",
+      "cancel": "Cancelar mudança"
     }
   },
   "statusBar": {
