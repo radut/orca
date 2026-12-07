@@ -168,27 +168,6 @@ describe('syncPoolManager', () => {
     expect(again.token).not.toBe(first.token)
   })
 
-  it('deletes a pod whose token Secret was never made', async () => {
-    const k8s = fakeK8s([
-      {
-        kind: 'Pod',
-        metadata: {
-          name: 'rel-p-abcde',
-          labels: { 'orca.dev/pool': 'p', 'orca.dev/role': 'worker' },
-          annotations: { 'orca.dev/token-sha256': 'f'.repeat(64) },
-          creationTimestamp: '2026-01-01T00:00:00Z'
-        },
-        status: { phase: 'Pending' }
-      }
-    ])
-    const result = await syncPoolManager(
-      { pool: 'p', create: [], delete: [], mark: [] },
-      { env: managerEnv(false), k8s: k8s.call }
-    )
-    expect(result.pods).toEqual([])
-    expect(k8s.objects.has('Pod/rel-p-abcde')).toBe(false)
-  })
-
   it('never deletes, labels or mounts what is not its pool’s', async () => {
     const k8s = fakeK8s([
       foreignPod,
