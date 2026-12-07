@@ -1012,6 +1012,13 @@ import {
   SkillsDiscoverParams,
   SkillsGetInstallProgressParams
 } from './skills/skills-params'
+import {
+  AiReviewAutoReviewSetParams,
+  AiReviewCancelParams,
+  AiReviewFindingsParams,
+  AiReviewRunParams,
+  AiReviewStatusParams
+} from './source-control/ai-review-params'
 import { BitbucketConnectParams } from './source-control/bitbucket-params'
 import {
   GitAbortOperation,
@@ -2464,6 +2471,14 @@ export const RPC_PARAMS_BY_METHOD = {
   'repo.show': RepoWithHost,
   'repo.sparsePresets': RepoSelector,
   'repo.update': RepoUpdate,
+  'review.autoReview.get': WorktreeSelectorOfGitCoreParams,
+  'review.autoReview.set': AiReviewAutoReviewSetParams,
+  'review.cancel': AiReviewCancelParams,
+  'review.findings': AiReviewFindingsParams,
+  'review.reviewers': WorktreeSelectorOfGitCoreParams,
+  'review.run': AiReviewRunParams,
+  'review.status': AiReviewStatusParams,
+  'review.subscribe': AiReviewStatusParams,
   'runtime.automaticWork.resume': null,
   'runtime.automaticWork.status': null,
   'runtime.clientCapabilities.update': ClientCapabilitiesUpdate,
