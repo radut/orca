@@ -8892,15 +8892,9 @@
       "pod": "臨時 Pod",
       "ssh": "SSH 主機"
     },
-    "trust": {
-      "owner": "擁有者",
-      "restricted": "受限",
-      "none": "無"
-    },
     "runsOn": "執行於 {{name}}",
     "kindLine": "類型：{{kind}}",
     "poolLine": "集區：{{pool}}",
-    "trustLine": "信任：{{trust}}",
     "openInFleetHint": "在 Fleet 中顯示"
   }
 }
