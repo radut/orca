@@ -75,7 +75,6 @@ function renderComposer(shown = true) {
         <NativeChatSessionOptionPickers
           surface={surface}
           snapshot={LIVE}
-          isWorking={false}
           harnessSwitch={harnessSwitch}
         />
       </TooltipProvider>
