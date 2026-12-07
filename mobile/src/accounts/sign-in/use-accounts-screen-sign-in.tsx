@@ -14,7 +14,8 @@ import { useThemedStyles } from '../../theme/themed-styles'
 import { stylesSheet } from '../mobile-accounts-screen-styles'
 import { useRuntimeCapability } from '../../transport/connection/use-runtime-capability'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import type { AccountsSnapshot } from '../accounts-snapshot'
+import type { AccountsSnapshot, ProviderRateLimits } from '../accounts-snapshot'
+import { readStatusCopySource } from '../usage/UsageStatusNote'
 import type { ProviderKey } from '../usage/usage-selectors'
 import { MobileHostAccountSignInSheet } from './MobileHostAccountSignInSheet'
 import { useHostAccountSignIn, type HostAccountSignInTarget } from './use-host-account-sign-in'
@@ -36,7 +37,8 @@ export function useAccountsScreenSignIn(input: {
     provider: ProviderKey,
     account: Parameters<typeof accountSignedOut>[1],
     activeAccountId: string | null,
-    snapshot: AccountsSnapshot
+    snapshot: AccountsSnapshot,
+    usage: ProviderRateLimits | null
   ) => ReturnType<typeof signedOutRowProps>
   /** The provider group's Add account row, where the computer can add one from here. */
   addRow: (provider: ProviderKey, accounts: readonly { id: string }[]) => ReactNode
@@ -63,9 +65,9 @@ export function useAccountsScreenSignIn(input: {
   return {
     supported,
     start: signIn.start,
-    rowFor: (provider, account, activeAccountId, snapshot) =>
+    rowFor: (provider, account, activeAccountId, snapshot, usage) =>
       signedOutRowProps(
-        accountSignedOut(provider, account, activeAccountId, snapshot),
+        accountSignedOut(provider, account, activeAccountId, snapshot, usage),
         canSignIn,
         colors,
         t
@@ -152,7 +154,7 @@ export function ManageOnDesktopHint() {
   )
 }
 
-/** Claude's saved folder holds no login, or Codex reported its sign-in out of date. */
+/** Claude's saved folder holds no login or its usage says Sign in again, or Codex reported its sign-in out of date. */
 function accountSignedOut(
   provider: ProviderKey,
   account: {
@@ -162,10 +164,16 @@ function accountSignedOut(
     wslDistro?: string | null
   },
   activeAccountId: string | null,
-  snapshot: AccountsSnapshot
+  snapshot: AccountsSnapshot,
+  usage: ProviderRateLimits | null
 ): boolean {
   if (provider === 'claude') {
-    return account.needsSignIn === true
+    // The reading behind the row's "Sign in again": the host found no usable login for it.
+    return (
+      account.needsSignIn === true ||
+      (usage?.error != null &&
+        readStatusCopySource(usage).usageMetadata?.failureKind === 'missing-credentials')
+    )
   }
   const limits = snapshot.rateLimits.codex
   return (
