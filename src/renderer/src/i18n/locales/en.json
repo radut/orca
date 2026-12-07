@@ -28950,7 +28950,11 @@
       "idNeedsNewerOrca": "A server with this id already exists in a format that needs a newer version of Orca.",
       "hostSaveFailed": "Orca verified the host but could not save it. Check local settings storage and try again.",
       "repairSaveFailed": "Orca verified the server but could not save the new pairing. Check local settings storage and try again.",
-      "repairCloudWorkspace": "This server belongs to a cloud workspace, which pairs it again when it resumes."
+      "repairCloudWorkspace": "This server belongs to a cloud workspace, which pairs it again when it resumes.",
+      "installLinkStarting": "The new server does not answer yet. Wait until it has started, then try again.",
+      "installLinkNotOffered": "The server offers no pairing for this link: it is still starting, or the link was used already.",
+      "installLinkExpired": "This install link has expired. Make a new install command.",
+      "installLinkProofMismatch": "The server at this address could not prove it was installed with this link. Nothing was paired."
     }
   },
   "native": {
@@ -34206,6 +34210,75 @@
     },
     "move": {
       "ramFree": "{{ram}} free"
+    },
+    "coordinatorInstall": {
+      "upgradeCopied": "Upgrade command copied. Run it where kubectl reaches the cluster.",
+      "copied": "Install command copied. It holds a one-time pairing link: run it, don’t share it.",
+      "editDescription": "Copies a helm upgrade with these settings. Turning HA on is an upgrade too: the current volume seeds the replica store.",
+      "description": "Copies the install commands. The coordinator starts with a one-time pairing link kept in a Secret; this dialog pairs with it as soon as it answers.",
+      "editTitle": "Edit coordinator {{name}}",
+      "title": "New coordinator in Kubernetes",
+      "done": "Done",
+      "copyUpgrade": "Copy upgrade command",
+      "copyAgain": "Copy install command again",
+      "copyInstall": "Copy install command",
+      "noChart": "This coordinator knows no worker chart, so the coordinator chart is unknown. Set one with `orca orchestration worker-chart-set`.",
+      "waiting": "Waiting for {{name}} to start…",
+      "pairing": "Pairing with {{name}}…",
+      "paired": "Paired with {{name}}. It is in the host picker now.",
+      "runHint": "Run the copied commands where kubectl reaches your cluster. You can close this dialog; the command’s output says how to read the link for New › Pair a host.",
+      "unsupported": "This client cannot pair by install link.",
+      "expired": "The install link expired before the coordinator answered. Copy a new install command.",
+      "proofMismatch": "Something at that address answered without the install link’s secret. Nothing was paired; check the address.",
+      "notInstallLink": "This is not an install link.",
+      "recommended": "Recommended: {{value}}",
+      "name": "Name",
+      "nameHint": "The helm release; lowercase letters, digits and dashes.",
+      "namespace": "Namespace",
+      "address": "Address",
+      "addressHint": "The IP or DNS name of its LoadBalancer Service, as hosts and clients reach it. Pairing links carry it.",
+      "port": "Port",
+      "storageSize": "Storage",
+      "storageHint": "A persistent volume per replica, always.",
+      "storageClass": "Disk class",
+      "storageClassHint": "Empty: the cluster default.",
+      "clusterDefault": "cluster default",
+      "image": "Image",
+      "workerImage": "this coordinator’s worker image",
+      "noImage": "No worker image known here: enter repository@sha256:… (a digest, not a tag).",
+      "ha": "High availability",
+      "haOn": "Two replicas, Lease election, takeover in about 8 s, a stale leader fenced. Each keeps its own volume; the leader’s databases are copied to an S3-compatible bucket that must support conditional writes.",
+      "haOff": "Off: one coordinator on one volume.",
+      "off": "off",
+      "s3Endpoint": "S3 endpoint",
+      "s3EndpointHint": "e.g. https://s3.example.com",
+      "s3Bucket": "Bucket",
+      "s3Secret": "Credentials Secret",
+      "s3SecretHint": "A Secret in the namespace with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY; create it before installing.",
+      "haLocked": "On. An HA set cannot turn HA off in place; install a new single coordinator instead.",
+      "editButton": "Edit coordinator…",
+      "problem": {
+        "name": "Lowercase letters, digits and dashes; at most 40 characters.",
+        "namespace": "Lowercase letters, digits and dashes; at most 63 characters.",
+        "address": "The IP address or DNS name hosts and clients use to reach the coordinator.",
+        "port": "A port from 1 to 65535.",
+        "storageSize": "A size such as 20Gi.",
+        "storageClass": "A storage class name, or empty for the cluster default.",
+        "image": "An image pinned by digest: repository@sha256:<64 hex>.",
+        "s3Endpoint": "The S3-compatible endpoint URL.",
+        "s3Bucket": "A bucket name.",
+        "s3Secret": "The Secret holding AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY."
+      }
+    },
+    "new": {
+      "button": "New…",
+      "createCoordinator": "Create coordinator…",
+      "pairHost": "Pair a host…"
+    },
+    "pair": {
+      "defaultName": "Coordinator",
+      "title": "Pair a host",
+      "description": "Paste the pairing link of an Orca server or coordinator: from Share this computer, `orca serve`, or a coordinator’s install output."
     }
   },
   "hostRunLocation": {
