@@ -1,6 +1,7 @@
 import {
   Boxes,
   Copy,
+  Pencil,
   Link2,
   Server,
   LogOut,
@@ -230,6 +231,33 @@ export function MobileWorkerJoinSheets({
                     })
                 },
                 {
+                  label: t('fleet.join.card.edit', 'Edit pool'),
+                  icon: Pencil,
+                  skipAutoClose: true,
+                  onPress: () => open({ kind: 'editPool', pool: pool.pool })
+                },
+                ...(pool.needsHelmUpgrade?.length
+                  ? [
+                      {
+                        label: t('fleet.join.card.copyUpgrade', 'Copy upgrade command'),
+                        icon: Copy,
+                        skipAutoClose: true,
+                        onPress: () =>
+                          void join.readUpgradeCommand(pool.pool.name).then((command) => {
+                            if (command !== null) {
+                              copy(
+                                command,
+                                t(
+                                  'fleet.join.card.upgradeCopied',
+                                  'Upgrade command copied. Run it where helm reaches the cluster; the badge clears once the manager runs the new values.'
+                                )
+                              )
+                            }
+                          })
+                      }
+                    ]
+                  : []),
+                {
                   label: t('fleet.join.card.copy', 'Copy details'),
                   icon: Copy,
                   skipAutoClose: true,
@@ -274,6 +302,15 @@ export function MobileWorkerJoinSheets({
         onCreate={join.createPool}
         image={join.image}
       />
+      {sheet?.kind === 'editPool' ? (
+        <MobileJoinablePoolSheet
+          visible
+          pool={sheet.pool}
+          onClose={close}
+          onCreate={join.updatePool}
+          image={join.image}
+        />
+      ) : null}
     </>
   )
 }

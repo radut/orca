@@ -53,3 +53,11 @@ export const joinablePoolDelete = operation(
   'orchestration.joinable-pool-delete',
   WORKER_JOIN_METHODS.poolDelete
 )
+export const joinablePoolUpdate = operation(
+  'orchestration.joinable-pool-update',
+  WORKER_JOIN_METHODS.poolUpdate
+)
+export const joinablePoolUpgradeCommand = operation(
+  'orchestration.joinable-pool-upgrade-command',
+  WORKER_JOIN_METHODS.poolUpgradeCommand
+)
