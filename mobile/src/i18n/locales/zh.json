@@ -9097,11 +9097,8 @@
         "mobileHint": "镜像格式为 repository@sha256:…（摘要）。标签为 key=value，用逗号分隔。请在桌面端下载 chart 压缩包。"
       },
       "workers": {
-        "title": "已加入的 worker（{{n}}）",
         "pool": "池 {{name}}",
-        "hostLink": "独立链接",
         "joined": "{{age}}加入",
-        "connected": "已连接",
         "offline": "未连接"
       },
       "links": {
@@ -9140,6 +9137,29 @@
         "title": "要删除池 {{name}} 吗？",
         "description": "其加入链接将失效，成员会被排空并离开。请同时删除集群中的部署。"
       }
+    },
+    "pools": {
+      "coordinator": "协调器",
+      "workersOf": "{{name}} 的 worker"
+    },
+    "register": {
+      "kubernetes": "Kubernetes 池…",
+      "machine": "虚拟机或机器…",
+      "title": "注册 worker"
+    },
+    "tree": {
+      "kubernetes": "Kubernetes 与池（{{n}}）",
+      "machine": "{{name}} · 一台机器上 {{n}} 个服务器",
+      "machines": "虚拟机与机器（{{n}}）",
+      "noMachines": "尚无机器为此协调器工作。",
+      "noPods": "尚无 Pod 或池成员为此协调器工作。",
+      "noResources": "尚未报告资源",
+      "onMachine": "位于 {{name}}",
+      "otherCoordinators": "其他协调器",
+      "pool": "池 {{name}} · {{n}} 个成员 · {{load}} 运行中"
+    },
+    "agents": {
+      "more": "另外 {{n}} 个"
     }
   },
   "hostFolders": {
