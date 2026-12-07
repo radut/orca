@@ -33,7 +33,7 @@ export type JobStartInput = {
   /** Run in this worker's worktree on its host, as a tester (arch §10). */
   with?: string
   weight?: WorkWeight
-  /** The host repo the job fetches through the relay (linked with host-repo-link); none without. */
+  /** The host repo the job fetches through the credential gateway (linked with host-repo-link); none without. */
   repo?: string
   /** How long a job on a full pool waits for room (ms). */
   queueMs?: number
