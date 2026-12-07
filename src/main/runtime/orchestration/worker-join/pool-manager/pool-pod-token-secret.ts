@@ -1,9 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
-import type {
-  ObservedPoolPod,
-  PoolPodCreate
-} from '../../../../../shared/orchestration/worker-join/pool-pod-plan'
-import { K8sApiError, type K8sCall } from './k8s-in-cluster-client'
+import type { PoolPodCreate } from '../../../../../shared/orchestration/worker-join/pool-pod-plan'
+import type { K8sCall } from './k8s-in-cluster-client'
 import { isRecord } from '../../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import {
   createPoolPod,
@@ -18,8 +15,6 @@ import {
 const POD_TOKEN_FILE_ENV = 'ORCA_POD_TOKEN_FILE'
 const TOKEN_DIR = '/etc/orca-pod'
 const TOKEN_VOLUME = 'pod-token'
-/** A starting pod whose token Secret is still missing this long after it was made is deleted. */
-const TOKENLESS_GRACE_MS = 120_000
 
 type Obj = Record<string, unknown>
 
@@ -111,33 +106,4 @@ async function createPodTokenSecret(
       stringData: { token: minted.token }
     }
   })
-}
-
-/** Starting pods that never got their token Secret (the manager stopped in between): they cannot join. */
-export async function tokenlessPods(
-  k8s: K8sCall,
-  scope: PoolManagerScope,
-  pods: readonly ObservedPoolPod[],
-  nowMs: number
-): Promise<string[]> {
-  const stuck = pods.filter(
-    (p) => p.phase === 'starting' && p.tokenHash && nowMs - p.createdAtMs > TOKENLESS_GRACE_MS
-  )
-  const missing = await Promise.all(
-    stuck.map(async (p) => {
-      const secret = encodeURIComponent(podTokenSecretName(p.name, p.tokenHash ?? ''))
-      const path = `/api/v1/namespaces/${encodeURIComponent(scope.namespace)}/secrets/${secret}`
-      try {
-        await k8s({ method: 'GET', path })
-        return null
-      } catch (error) {
-        return isNotFound(error) ? p.name : null
-      }
-    })
-  )
-  return missing.flatMap((name) => (name ? [name] : []))
-}
-
-function isNotFound(error: unknown): boolean {
-  return error instanceof K8sApiError && error.status === 404
 }
