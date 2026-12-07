@@ -255,6 +255,10 @@
       "title": "Shared links",
       "bots": "Bots",
       "description": "Links you’ve published."
+    },
+    "accounts": {
+      "claudeRemoveProfile": "Orca deletes this account's own Claude folder and the sign-in saved in it on {{host}}. Your System default login and chat history shared with it stay. If it is selected, the next Claude you start uses System default.",
+      "codexRemoveHome": "Orca deletes this account's Codex folder on {{host}}, including its sign-in and MCP logins. This cannot be undone. If it is selected, the next Codex you start uses System default."
     }
   },
   "common": {
@@ -523,7 +527,8 @@
       "mcpWindow": "MCP",
       "signedOut": "Signed out",
       "signIn": "Sign in",
-      "addAccount": "Add account"
+      "addAccount": "Add account",
+      "removeFailed": "Could not remove account"
     },
     "claude": {
       "usageSignInLabel": "Sign in again",
@@ -9065,6 +9070,14 @@
           "StatusBar": {
             "c676918adc": "System default"
           }
+        }
+      },
+      "settings": {
+        "AccountsPane": {
+          "699680a328": "Remove account",
+          "remoteServerFallback": "the remote server",
+          "63843e37e2": "Remove Claude Account?",
+          "0d47394635": "Remove Codex Account?"
         }
       }
     },
