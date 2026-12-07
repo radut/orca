@@ -11,7 +11,6 @@ import { poolMode } from '../../../../shared/orchestration/worker-join/pool-on-d
 import { resolveCoordinatorJoinEndpoint } from './coordinator-join-endpoint'
 import { poolChartDrift, renderPoolUpgradeCommand } from './pool-upgrade-command'
 import { poolManagerStatus } from './pool-manager/on-demand-pool-controller'
-import { ownAppVersion } from '../hosts/host-registry'
 import {
   NO_EFFECTS,
   normalizedInput,
@@ -57,7 +56,7 @@ export async function joinablePoolUpgradeCommandAsOwner(
   refuseWhenWorkerFleetOff(runtime, 'Joinable pools')
   refuseNonOwner(ctx)
   const pool = poolOrThrow(runtime, name)
-  const chart = workerChartOf(runtime, (await ownAppVersion(runtime)) ?? undefined)
+  const chart = workerChartOf(runtime)
   if (!chart) {
     throw new OrchestrationError(
       'unsupported',
