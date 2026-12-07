@@ -1,0 +1,73 @@
+import type { AiReviewSettings } from '../../shared/ai-review/ai-review-types'
+import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { AiReviewHost } from './ai-review-host'
+
+/** The review host backed by this process's runtime; RPC methods and in-process triggers share it. */
+export function runtimeAiReviewHost(runtime: OrcaRuntimeService): AiReviewHost {
+  return {
+    resolveTarget: (selector) => runtime.resolveAiReviewTarget(selector),
+    readNotes: (worktreeId) => runtime.requireStore().getWorktreeMeta(worktreeId)?.diffComments,
+    // Same shape worktree.set sends: the base lets the store merge edits made while the reviewer ran.
+    writeNotes: (selector, next, base) =>
+      runtime.updateManagedWorktreeMeta(selector, {
+        diffComments: next,
+        ...(base !== undefined ? { diffCommentsBase: base } : {})
+      }),
+    notify: (title, body) => {
+      getRuntimeDesktopSurface().showNotification({ title, body })
+    }
+  }
+}
+
+export type AiAutoReviewState = {
+  worktreeId: string
+  enabled: boolean
+  reviewers: string[]
+  /** Why it was last turned off, e.g. by a loop guard; cleared when turned on. */
+  reason?: string
+}
+
+type AutoReviewEntry = NonNullable<AiReviewSettings['autoReview']>[string]
+
+function stateOf(worktreeId: string, entry: AutoReviewEntry | undefined): AiAutoReviewState {
+  return {
+    worktreeId,
+    enabled: entry !== undefined && entry.enabled !== false,
+    reviewers: entry?.reviewers ?? [],
+    ...(entry?.reason ? { reason: entry.reason } : {})
+  }
+}
+
+/** The per-workspace opt-in for review after agent turns, as saved on this host. */
+export async function readAiAutoReview(
+  runtime: OrcaRuntimeService,
+  worktree: string
+): Promise<AiAutoReviewState> {
+  const target = await runtime.resolveAiReviewTarget(worktree)
+  return stateOf(target.worktreeId, target.hostSettings?.autoReview?.[target.worktreeId])
+}
+
+export async function writeAiAutoReview(
+  runtime: OrcaRuntimeService,
+  worktree: string,
+  change: { enabled: boolean; reviewers?: string[]; reason?: string }
+): Promise<AiAutoReviewState> {
+  const target = await runtime.resolveAiReviewTarget(worktree)
+  const store = runtime.requireStore()
+  if (!store.updateSettings) {
+    throw new Error('This host cannot save settings.')
+  }
+  const saved = store.getSettings().aiReview ?? {}
+  const { [target.worktreeId]: previous, ...others } = saved.autoReview ?? {}
+  const reviewers = change.reviewers ?? previous?.reviewers ?? ['claude']
+  // Turning it off with a reason keeps the entry, so the owner sees why; without one it is dropped.
+  const entry: AutoReviewEntry | undefined = change.enabled
+    ? { reviewers }
+    : change.reason
+      ? { reviewers, enabled: false, reason: change.reason }
+      : undefined
+  const autoReview = entry ? { ...others, [target.worktreeId]: entry } : others
+  store.updateSettings({ aiReview: { ...saved, autoReview } })
+  return stateOf(target.worktreeId, entry)
+}
