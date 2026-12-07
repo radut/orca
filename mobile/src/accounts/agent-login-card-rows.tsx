@@ -6,6 +6,7 @@ import { ListRow } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { agentLoginSubtitle, useMobileAgentLoginSlots } from './use-mobile-agent-login-slots'
+import { useAgentLoginSlotEdits } from './use-agent-login-slot-edits'
 import { AccountUsageDetail } from './usage/AccountUsageDetail'
 import type { ProviderRateLimits } from './accounts-snapshot'
 
@@ -30,6 +31,7 @@ export function AgentLoginCardRows({
 }) {
   const t = useMobileTranslation()
   const { state, busy, run } = useMobileAgentLoginSlots(client, reloadKey, onNotice, onChanged)
+  const edits = useAgentLoginSlotEdits(run, busy)
   const slot = state?.slots.find((entry) => entry.agent === agent)
   if (!slot || slot.unsupported !== undefined) {
     return null
@@ -75,13 +77,17 @@ export function AgentLoginCardRows({
               ) : undefined
             }
             selected={selected}
-            disabled={busy || !login.signedIn}
+            disabled={busy}
             onPress={
-              selected ? undefined : () => run('loginSlotsSwitch', { agent, loginId: login.id })
+              selected || !login.signedIn
+                ? undefined
+                : () => run('loginSlotsSwitch', { agent, loginId: login.id })
             }
+            {...edits.rowProps(slot, login)}
           />
         )
       })}
+      {edits.addRow(slot)}
       <ListRow
         title={t('accounts.loginSlots.autoSwitch', 'Change account when usage runs out')}
         accessory={
@@ -96,6 +102,7 @@ export function AgentLoginCardRows({
           />
         }
       />
+      {edits.overlay}
     </>
   )
 }
