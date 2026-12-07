@@ -1,4 +1,7 @@
-import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import {
+  FLEET_DASHBOARD_RUNTIME_CAPABILITY,
+  FLEET_HOST_MEMORY_RUNTIME_CAPABILITY
+} from '../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { WORKER_JOIN_CAPABILITY } from '../../../shared/orchestration/worker-join/worker-join-contract'
 import type { RuntimeCapability } from '../../../shared/remote-runtime/protocol/protocol-version'
 import { workerFleetOn } from '../orchestration/federation/worker-fleet-switch'
@@ -21,7 +24,9 @@ export function fleetCapabilitiesMask(settings: FleetSettings): number {
  *  and joinable pools are offered only while the worker fleet is on. */
 export function fleetRuntimeCapabilities(settings: FleetSettings): RuntimeCapability[] {
   return [
-    ...(settings?.experimentalFleetDashboard === true ? [FLEET_DASHBOARD_RUNTIME_CAPABILITY] : []),
+    ...(settings?.experimentalFleetDashboard === true
+      ? [FLEET_DASHBOARD_RUNTIME_CAPABILITY, FLEET_HOST_MEMORY_RUNTIME_CAPABILITY]
+      : []),
     ...(workerFleetOn(() => settings) ? [WORKER_JOIN_CAPABILITY] : [])
   ]
 }
