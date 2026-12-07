@@ -28108,7 +28108,8 @@
       "linkedAndScannedCount_other": "{{size}} in linked worktrees · {{count}} workspaces",
       "rescan": "Rescan",
       "notScanned": "Not scanned",
-      "scanFailed": "Scan failed"
+      "scanFailed": "Scan failed",
+      "freeUp": "Free up"
     },
     "savedScan": {
       "folderDetailsUnavailable": "Folder details are not saved with past scans. Refresh to inspect this workspace."
@@ -28154,7 +28155,71 @@
       "unmanaged": "This workspace is no longer managed by Orca.",
       "unavailable": "This workspace is protected or unavailable."
     },
-    "rowActions": "Actions for {{name}}"
+    "rowActions": "Actions for {{name}}",
+    "reclaim": {
+      "noScan": "This host has no Space scan.",
+      "unreadable": "The host sent an unreadable answer.",
+      "group": {
+        "idle": "Idle workspaces, clean and pushed",
+        "caches": "Orca caches",
+        "unmanaged": "Git worktrees Orca does not manage",
+        "stray": "Folders that are no longer worktrees",
+        "kept": "Kept: has uncommitted or unpushed work",
+        "big": "Other big folders (shown only)"
+      },
+      "reason": {
+        "idle_one": "Clean, pushed, idle {{count}} day",
+        "idle_other": "Clean, pushed, idle {{count}} days",
+        "unmanaged": "Not managed by Orca · clean and pushed",
+        "notWorktree": "Not a git checkout · not managed",
+        "broken": "Its git link is gone, so its changes cannot be checked · not managed",
+        "updateCache": "Downloaded Orca update installers",
+        "chatScratch_one": "Chat scratch folders untouched for {{count}} day",
+        "chatScratch_other": "Chat scratch folders untouched for {{count}} days",
+        "bigCache": "Big cache folder; clear it yourself if unused",
+        "uncommitted": "Has uncommitted work",
+        "unpushed": "Has unpushed commits",
+        "gitUnknown": "Git could not confirm it is clean and pushed"
+      },
+      "name": {
+        "updates": "Orca update downloads",
+        "chatScratch": "Chat scratch folders"
+      },
+      "notListed": "Orca no longer lists this workspace. Scan again.",
+      "freed": "Freed {{size}} on {{host}}",
+      "notRemoved": "Not removed",
+      "title": "Free up space on {{host}}",
+      "description": "Idle worktrees, folders Orca no longer tracks and caches. Work that is not committed and pushed is never offered.",
+      "scanning": "Scanning…",
+      "needsUpdate": "Space on {{host}} needs an Orca update",
+      "scanningLong": "Measuring idle worktrees and caches…",
+      "confirm": {
+        "clearTitle": "Clear {{name}}?",
+        "removeTitle": "Remove {{name}}?",
+        "body": "This permanently deletes {{size}} on {{host}}: {{path}}. {{reason}}.",
+        "ack": "Orca does not manage this folder. I checked it and want it deleted."
+      },
+      "unknownSize": "an unknown amount",
+      "action": {
+        "clear": "Clear",
+        "remove": "Remove",
+        "removeWorktree": "Remove worktree"
+      },
+      "diskFree": "{{free}} free of {{total}}",
+      "diskLow": "Low on space",
+      "host": "Host",
+      "idleAfter": "Idle after",
+      "idleDays_one": "Idle {{count}} day",
+      "idleDays_other": "Idle {{count}} days",
+      "empty": "Nothing to free up here right now."
+    },
+    "lowDisk": {
+      "short": "Low disk: {{host}} {{free}} free",
+      "many": "Low disk on {{count}} hosts",
+      "detail": "{{host}}: {{free}} free of {{total}}",
+      "detailNoTotal": "{{host}}: {{free}} free",
+      "hint": "Click to see what can be freed."
+    }
   },
   "wslMove": {
     "entry": {
@@ -33714,7 +33779,9 @@
       "disk": "Disk free",
       "workers": "Workers",
       "actions": "Host actions",
-      "full": "full, takes no new work ({{reason}})"
+      "full": "full, takes no new work ({{reason}})",
+      "lowDisk": "Low disk",
+      "lowDiskOpen": "Low disk on {{host}}: open Space"
     },
     "page": {
       "title": "Fleet",
@@ -33869,7 +33936,8 @@
       "movedFresh": "A worker moved from {{from}} to {{to}} and started over",
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
       "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}",
-      "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}"
+      "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}",
+      "spaceReclaimed": "Space freed on {{name}}: {{reason}}"
     },
     "join": {
       "generate": "Generate worker join link…",
