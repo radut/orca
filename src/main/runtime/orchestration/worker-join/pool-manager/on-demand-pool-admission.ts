@@ -5,7 +5,7 @@ import type {
 } from '../../../../../shared/orchestration/worker-join/worker-join-contract'
 import { onDemandSettings } from '../../../../../shared/orchestration/worker-join/pool-on-demand-settings'
 import { WORKER_JOIN_ERROR_CODES as CODES } from '../../../../../shared/orchestration/worker-join/worker-join-methods'
-import { activePoolMembers } from '../joined-worker-store'
+import { activePoolMembers, listJoinedWorkers } from '../joined-worker-store'
 import { isPoolManagerHost } from './pool-manager-hosts'
 import { claimPodToken } from './pool-pod-tokens'
 import {
@@ -74,7 +74,10 @@ export function onDemandJoin(
   }
   // Last, so no refusal above leaves the token taken.
   const releasePodToken = claimPodToken(pool, join.name, join.podToken, (madeAtMs) =>
-    members.some((w) => w.name === join.name && Date.parse(w.joinedAt) >= madeAtMs)
+    // Retired rows too: a host removed in Orca while its pod still runs used its token all the same.
+    listJoinedWorkers(db).some(
+      (w) => w.pool === pool && w.name === join.name && Date.parse(w.joinedAt) >= madeAtMs
+    )
   )
   if (!releasePodToken) {
     return CODES.linkInvalid
