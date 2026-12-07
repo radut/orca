@@ -669,7 +669,9 @@
       "xhighShort": "Extra"
     },
     "sessionOptionPickers": {
+      "appliesAfterTurn": "S'applique à la fin de ce tour",
       "dispatchUnconfirmed": "Envoyé à l'agent — non confirmé",
+      "heldPickFailed": "Un réglage choisi pendant le tour n'a pas été appliqué.",
       "modelFullAccessLabel": "Modèle, {{value}}, accès complet",
       "modelLabel": "Modèle, {{value}}",
       "permissions": "Autorisations",
@@ -680,7 +682,6 @@
       "noModelsMatch": "Aucun modèle ne correspond à « {{query}} »",
       "permissionsLabel": "Autorisations, {{value}}",
       "settingsLocked": "Les paramètres du modèle seront déverrouillés à la fin de ce tour.",
-      "workingAnnouncement": "L'agent travaille. Les paramètres du modèle seront déverrouillés à la fin de ce tour.",
       "title": "Options du chat"
     },
     "sessionOptionRows": {
