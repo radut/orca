@@ -1285,7 +1285,16 @@
     "terminal.chatAgentState",
     "terminal.restartAgent",
     "terminal.codeBlockRunSupport",
-    "terminal.runCodeBlock"
+    "terminal.runCodeBlock",
+    "accounts.loginSlots",
+    "accounts.loginSlotsConvert",
+    "accounts.loginSlotsRevert",
+    "accounts.loginSlotsSwitch",
+    "accounts.loginSlotsAutoSwitch",
+    "accounts.loginSlotsAdd",
+    "accounts.loginSlotsRemove",
+    "accounts.loginSlotsAddAgent",
+    "accounts.loginSlotsRemoveAgent"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
