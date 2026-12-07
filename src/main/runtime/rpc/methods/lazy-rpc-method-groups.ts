@@ -7,6 +7,7 @@ import { prefixRpcMethodGroup as group, type LazyRpcMethodGroup } from '../lazy-
 import { LAZY_BROWSER_RPC_METHOD_GROUPS } from './lazy-browser-rpc-method-groups'
 import { LAZY_HOST_RPC_METHOD_GROUPS } from './lazy-host-rpc-method-groups'
 import { LAZY_INTEGRATION_RPC_METHOD_GROUPS } from './lazy-integration-rpc-method-groups'
+import { ORCHESTRATION_STREAMING_METHOD_NAMES } from './orchestration/orchestration-streaming-method-names'
 
 export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ...LAZY_INTEGRATION_RPC_METHOD_GROUPS,
@@ -36,6 +37,10 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     ])
     return [...AI_VAULT_METHODS, ...AI_VAULT_FORK_TRANSFER_METHODS]
   }),
+  group(
+    ['relayClient.'],
+    async () => (await import('./relay-client/relay-client-methods')).RELAY_CLIENT_METHODS
+  ),
   group(['preflight.'], async () => (await import('./preflight/preflight')).PREFLIGHT_METHODS),
   group(
     ['workspacePorts.'],
@@ -88,12 +93,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   group(
     ['orchestration.'],
     async () => (await import('./orchestration/orchestration')).ORCHESTRATION_METHODS,
-    {
-      streamingNames: [
-        'orchestration.workerApprovalsSubscribe',
-        'orchestration.workerDockSubscribe'
-      ]
-    }
+    { streamingNames: ORCHESTRATION_STREAMING_METHOD_NAMES }
   ),
   ...LAZY_BROWSER_RPC_METHOD_GROUPS,
   group(

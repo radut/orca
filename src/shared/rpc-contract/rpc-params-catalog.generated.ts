@@ -73,6 +73,12 @@ import {
 } from '../orchestration/orchestration-crew'
 import { PeerRunCancelParams } from '../orchestration/remote-owned-wire'
 import {
+  AccountGrantPutParams,
+  AccountGrantRevokeParams,
+  WorkerAccountSwitchParams
+} from '../orchestration/worker-accounts/worker-account-grant'
+import { WorkerReviewPolicySetParams } from '../orchestration/worker-accounts/worker-review-policy'
+import {
   OrcadDeclareClientParamsSchema,
   OrcadPeerDesktopsParamsSchema
 } from '../remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
@@ -137,6 +143,11 @@ import {
   UsageCredentialApiKeyParams,
   UsageCredentialSessionCookieParams
 } from './accounts/usage-credentials-params'
+import {
+  WorkerLoginClearParams,
+  WorkerLoginListParams,
+  WorkerLoginSetParams
+} from './accounts/worker-login-params'
 import {
   AgentActivityMarkParams,
   AgentActivityMarksParams
@@ -775,11 +786,29 @@ import {
   FederationReadParams
 } from './orchestration/orchestration-federation-control-params'
 import {
+  DispatchLeaseResolveParams,
+  ServerLeaseConfirmLostParams,
+  ServerLeaseListParams,
+  ServerLeaseSetAwayParams,
+  WakeAnswerParams
+} from './orchestration/orchestration-federation-lease-params'
+import {
   FederationAckParams,
   FederationImportParams,
   FederationPullParams
 } from './orchestration/orchestration-federation-relay-params'
 import { FederationAttachStartParams } from './orchestration/orchestration-federation-start-params'
+import {
+  FleetEventsParams,
+  FleetHostAwayParams,
+  FleetHostDrainParams,
+  FleetHostUndrainParams,
+  FleetPoolSuspendIdleParams,
+  FleetRefreshParams,
+  FleetSnapshotParams,
+  FleetSubscribeParams,
+  FleetWorkerMoveParams
+} from './orchestration/orchestration-fleet-dashboard-params'
 import {
   GateCreateParams,
   GateListParams,
@@ -787,6 +816,24 @@ import {
   RunParams,
   RunStopParams
 } from './orchestration/orchestration-gates-params'
+import {
+  JobListParams,
+  JobShowParams,
+  JobStartParams
+} from './orchestration/orchestration-host-job-params'
+import {
+  PoolListParams,
+  PoolRemoveParams,
+  PoolSetParams
+} from './orchestration/orchestration-host-pool-params'
+import {
+  HostListParams,
+  HostRepoLinkListParams,
+  HostRepoLinkParams,
+  HostSetParams,
+  ProjectLimitListParams,
+  ProjectLimitSetParams
+} from './orchestration/orchestration-host-registry-params'
 import {
   AskParams,
   BriefParams,
@@ -816,10 +863,23 @@ import {
   RunShowParams,
   RunUseParams
 } from './orchestration/orchestration-runs-params'
+import { SpreadPlanParams } from './orchestration/orchestration-spread-params'
 import {
   WorkerDispatchParams,
   WorkerReadParams
 } from './orchestration/orchestration-worker-control-params'
+import {
+  SessionArchiveDescribeParams,
+  SessionArchiveImportAbortParams,
+  SessionArchiveImportBeginParams,
+  SessionArchiveImportChunkParams,
+  SessionArchiveImportCommitParams,
+  SessionArchiveReadParams,
+  SessionArchiveSealParams,
+  SessionArchiveSupersedeParams,
+  WorkerMoveParams,
+  WorkerMoveTargetsParams
+} from './orchestration/orchestration-worker-move-params'
 import {
   OrchestrationWorkerKeepOpenParams,
   OrchestrationWorkerSubjectParams
@@ -832,6 +892,7 @@ import {
 } from './orchestration/orchestration-worker-release-schemas-params'
 import { WorkerStartParams } from './orchestration/orchestration-worker-start-params'
 import { WorkerDispatchParams as WorkerDispatchParamsOfOrchestrationWorkerStopParams } from './orchestration/orchestration-worker-stop-params'
+import { RelayClientCertPutParams, RelayClientCsrParams } from './orchestration/relay-client-params'
 import {
   PairedServerAskDecideParams,
   PairedServerAskListParams,
@@ -1274,6 +1335,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.hostSignInStart': HostAccountSignInStartParams,
   'accounts.hostSignInSubmitCode': HostAccountSignInCodeParams,
   'accounts.hostSignInWait': HostAccountSignInWaitParams,
+  'accounts.identities': WorkerLoginListParams,
   'accounts.list': ListAccountsParams,
   'accounts.listData': null,
   'accounts.loginSlots': null,
@@ -1303,6 +1365,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.subscribe': null,
   'accounts.unsubscribe': AccountsUnsubscribeParams,
   'accounts.useClaudeResetGrant': UseClaudeResetGrantParams,
+  'accounts.workerLoginClear': WorkerLoginClearParams,
+  'accounts.workerLoginList': WorkerLoginListParams,
+  'accounts.workerLoginSet': WorkerLoginSetParams,
   'accounts.zcodePlanClearApiKey': null,
   'accounts.zcodePlanCredentialsStatus': null,
   'accounts.zcodePlanSaveApiKey': UsageCredentialApiKeyParams,
@@ -2168,12 +2233,15 @@ export const RPC_PARAMS_BY_METHOD = {
   'orcad.migration.stageCatalog': OrcadMigrationCatalogParams,
   'orcad.migration.stageSnapshotChunk': OrcadMigrationSnapshotChunkRequestSchema,
   'orcad.terminalCensus': OrcadTerminalCensusParamsSchema,
+  'orchestration.accountGrantPut': AccountGrantPutParams,
+  'orchestration.accountGrantRevoke': AccountGrantRevokeParams,
   'orchestration.approvalAnswer': ApprovalAnswerParams,
   'orchestration.ask': AskParams,
   'orchestration.brief': BriefParams,
   'orchestration.callerShow': null,
   'orchestration.check': CheckParams,
   'orchestration.dispatch': DispatchParams,
+  'orchestration.dispatchLeaseResolve': DispatchLeaseResolveParams,
   'orchestration.dispatchShow': DispatchShowParams,
   'orchestration.federationAck': FederationAckParams,
   'orchestration.federationAttachStart': FederationAttachStartParams,
@@ -2186,10 +2254,26 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.federationRetain': FederationDispatchParams,
   'orchestration.federationShow': FederationDispatchParams,
   'orchestration.federationStop': FederationDispatchParams,
+  'orchestration.fleetEvents': FleetEventsParams,
+  'orchestration.fleetHostAway': FleetHostAwayParams,
+  'orchestration.fleetHostDrain': FleetHostDrainParams,
+  'orchestration.fleetHostUndrain': FleetHostUndrainParams,
+  'orchestration.fleetPoolSuspendIdle': FleetPoolSuspendIdleParams,
+  'orchestration.fleetRefresh': FleetRefreshParams,
+  'orchestration.fleetSnapshot': FleetSnapshotParams,
+  'orchestration.fleetSubscribe': FleetSubscribeParams,
+  'orchestration.fleetWorkerMove': FleetWorkerMoveParams,
   'orchestration.gateCreate': GateCreateParams,
   'orchestration.gateList': GateListParams,
   'orchestration.gateResolve': GateResolveParams,
+  'orchestration.hostList': HostListParams,
+  'orchestration.hostRepoLink': HostRepoLinkParams,
+  'orchestration.hostRepoLinks': HostRepoLinkListParams,
+  'orchestration.hostSet': HostSetParams,
   'orchestration.inbox': InboxParams,
+  'orchestration.jobList': JobListParams,
+  'orchestration.jobShow': JobShowParams,
+  'orchestration.jobStart': JobStartParams,
   'orchestration.partyLocation': PartyLocationParams,
   'orchestration.partyOpen': PartyLocationParams,
   'orchestration.peerMailAck': PeerMailAckParams,
@@ -2197,6 +2281,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.peerMailPull': PeerMailPullParams,
   'orchestration.peerMailReturn': PeerMailReturnParams,
   'orchestration.peerRunCancel': PeerRunCancelParams,
+  'orchestration.poolList': PoolListParams,
+  'orchestration.poolRemove': PoolRemoveParams,
+  'orchestration.poolSet': PoolSetParams,
+  'orchestration.projectLimitList': ProjectLimitListParams,
+  'orchestration.projectLimitSet': ProjectLimitSetParams,
   'orchestration.reply': ReplyParams,
   'orchestration.requestShow': RequestShowParams,
   'orchestration.reset': ResetParams,
@@ -2207,11 +2296,26 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.runShow': RunShowParams,
   'orchestration.runStop': RunStopParams,
   'orchestration.runUse': RunUseParams,
+  'orchestration.serverLeaseConfirmLost': ServerLeaseConfirmLostParams,
+  'orchestration.serverLeaseLeave': ServerLeaseConfirmLostParams,
+  'orchestration.serverLeaseList': ServerLeaseListParams,
+  'orchestration.serverLeaseSetAway': ServerLeaseSetAwayParams,
   'orchestration.sessionAddress': SessionAddressParams,
+  'orchestration.sessionArchiveDescribe': SessionArchiveDescribeParams,
+  'orchestration.sessionArchiveImportAbort': SessionArchiveImportAbortParams,
+  'orchestration.sessionArchiveImportBegin': SessionArchiveImportBeginParams,
+  'orchestration.sessionArchiveImportChunk': SessionArchiveImportChunkParams,
+  'orchestration.sessionArchiveImportCommit': SessionArchiveImportCommitParams,
+  'orchestration.sessionArchiveRead': SessionArchiveReadParams,
+  'orchestration.sessionArchiveSeal': SessionArchiveSealParams,
+  'orchestration.sessionArchiveSupersede': SessionArchiveSupersedeParams,
   'orchestration.sessionWorkers': SessionWorkersParams,
+  'orchestration.spreadPlan': SpreadPlanParams,
   'orchestration.taskCreate': TaskCreateParams,
   'orchestration.taskList': TaskListParams,
+  'orchestration.wakeAnswer': WakeAnswerParams,
   'orchestration.workerAbandon': WorkerDispatchParams,
+  'orchestration.workerAccountSwitch': WorkerAccountSwitchParams,
   'orchestration.workerApprovalsSubscribe': WorkerApprovalsSubscribeParams,
   'orchestration.workerApprovalsUnsubscribe': WorkerApprovalsUnsubscribeParams,
   'orchestration.workerAutoClose': OrchestrationWorkerSubjectParams,
@@ -2223,9 +2327,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerDockSubscribe': WorkerDockSubscribe,
   'orchestration.workerKeepOpen': OrchestrationWorkerKeepOpenParams,
   'orchestration.workerList': WorkerListParams,
+  'orchestration.workerMove': WorkerMoveParams,
+  'orchestration.workerMoveTargets': WorkerMoveTargetsParams,
   'orchestration.workerRead': WorkerReadParams,
   'orchestration.workerRelease': WorkerDispatchParamsOfOrchestrationWorkerReleaseSchemasParams,
   'orchestration.workerRetain': WorkerRetainParams,
+  'orchestration.workerReviewPolicySet': WorkerReviewPolicySetParams,
   'orchestration.workerShow': WorkerDispatchParams,
   'orchestration.workerStart': WorkerStartParams,
   'orchestration.workerStop': WorkerDispatchParamsOfOrchestrationWorkerStopParams,
@@ -2304,6 +2411,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'projectHostSetup.update': ProjectHostSetupUpdate,
   'reference.find': ReferenceFind,
   'reference.list': ReferenceList,
+  'relayClient.certPut': RelayClientCertPutParams,
+  'relayClient.csr': RelayClientCsrParams,
+  'relayClient.reset': RelayClientCsrParams,
+  'relayClient.toolConfig': RelayClientCsrParams,
   'repo.add': RepoPath,
   'repo.addRemote': RepoAddRemote,
   'repo.baseRefDefault': RepoSelector,
