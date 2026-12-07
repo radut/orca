@@ -31122,5 +31122,68 @@
     "removal": {
       "replacementCheckoutKept": "新的檢出副本正在使用此資料夾，因此保留了該資料夾"
     }
+  },
+  "agentLogins": {
+    "converted": "可切換",
+    "convertBack": "轉換回去",
+    "convert": "轉換",
+    "removeAgent": "移除",
+    "allExhausted": "所有帳號的用量都已用完；有帳號恢復用量時 Orca 會更換帳號。",
+    "autoSwitch": "用量用完時更換帳號，並繼續已停止的工作",
+    "inUse": "使用中",
+    "use": "使用",
+    "removeLogin": "移除",
+    "addLogin": "新增帳號",
+    "addLoginNext": "現在像平常一樣登入 {{agent}}；Orca 會把這個帳號保存在這裡。",
+    "addLoginName": "此帳號的名稱",
+    "addLoginSubmit": "新增",
+    "cancel": "取消",
+    "window": {
+      "session": "工作階段",
+      "weekly": "每週",
+      "monthly": "每月",
+      "other": "限額"
+    },
+    "notSignedIn": "尚未登入",
+    "exhaustedUntil": "用量已用完，{{time}} 恢復",
+    "exhausted": "用量已用完",
+    "reach": {
+      "live": "聊天會改用新帳號；終端機在 {{agent}} 重新啟動後使用新帳號。",
+      "nextSession": "正在執行的 {{agent}} 工作階段保留原帳號；閒置的聊天和新工作階段使用新帳號。"
+    },
+    "title": "帳號切換",
+    "description": "轉換會把所選帳號的登入複製到代理程式自己的登入檔案上，並先把代理程式更新過的登入存回它的帳號。聊天會改用新帳號；終端機在代理程式重新啟動後使用新帳號。復原轉換會保留代理程式的檔案不變。",
+    "addAgent": "依登入檔新增其他代理程式",
+    "agentName": "代理程式名稱",
+    "agentLoginPath": "登入檔的完整路徑",
+    "addAgentSubmit": "新增",
+    "systemDefaultLinked": "系統預設 — {{account}}",
+    "notices": {
+      "allExhaustedTitle": "{{agent}} 的所有帳號用量都已用完",
+      "allExhaustedAt": "下次重設：{{time}}。屆時 Orca 會切換到該帳號並繼續。",
+      "allExhaustedUnknown": "Orca 會切換到第一個恢復用量的帳號並繼續。",
+      "accountChanged": "{{agent}} 帳號已切換",
+      "restartTerminal": "帳號已切換：在終端機重新啟動 {{agent}} 即可使用。",
+      "switchedTitle": "{{agent}} 現在使用 {{account}}",
+      "switchedBody": "{{from}} 的用量已用完；已停止的工作在 {{account}} 上繼續。",
+      "reselectedBody": "正在執行的工作階段或 Orca 以外的登入變更了 {{agent}} 的登入，因此 Orca 選擇了該帳戶。",
+      "accountNumber": "帳號 {{n}}"
+    },
+    "picker": {
+      "title": "使用其他帳號",
+      "heading": "{{account}} 的用量已用完。繼續使用："
+    },
+    "manualTitle": "透過重新登入更換",
+    "reason": {
+      "keychain": "它的登入保存在系統鑰匙圈中，Orca 無法複製；請重新登入來更換帳號。",
+      "ownAccounts": "用本頁中它的已儲存帳號來更換。",
+      "database": "它的登入與其他資料一起保存在資料庫中；請重新登入來更換帳號。",
+      "mixedConfig": "它的金鑰在設定檔裡；請在那裡修改或重新登入。",
+      "followsClaude": "使用 Claude Code 的帳號，因此隨 Claude 一起更換。",
+      "unknownLocation": "尚不知道它的單一登入檔；如果你知道，請在下方依路徑新增。"
+    },
+    "accountNumber": "帳號 {{n}}",
+    "cardConvert": "聊天會改用所選帳號；終端機在代理程式重新啟動後使用所選帳號。",
+    "active": "使用中"
   }
 }

@@ -32464,5 +32464,68 @@
     "removal": {
       "replacementCheckoutKept": "Esta pasta foi mantida porque um novo checkout passou a usá-la"
     }
+  },
+  "agentLogins": {
+    "converted": "Alternável",
+    "convertBack": "Reverter",
+    "convert": "Converter",
+    "removeAgent": "Remover",
+    "allExhausted": "Todas as contas esgotaram o uso; o Orca troca de conta quando uma voltar a ter uso.",
+    "autoSwitch": "Trocar de conta quando o uso acabar e continuar o trabalho parado",
+    "inUse": "Em uso",
+    "use": "Usar",
+    "removeLogin": "Remover",
+    "addLogin": "Adicionar uma conta",
+    "addLoginNext": "Agora entre no {{agent}} como de costume; o Orca guarda essa conta aqui.",
+    "addLoginName": "Nome desta conta",
+    "addLoginSubmit": "Adicionar",
+    "cancel": "Cancelar",
+    "window": {
+      "session": "Sessão",
+      "weekly": "Semana",
+      "monthly": "Mês",
+      "other": "Limite"
+    },
+    "notSignedIn": "Ainda sem login",
+    "exhaustedUntil": "Uso esgotado até {{time}}",
+    "exhausted": "Uso esgotado",
+    "reach": {
+      "live": "As conversas passam para a nova conta; os terminais a usam quando o {{agent}} reinicia.",
+      "nextSession": "Sessões do {{agent}} em execução mantêm a conta; chats ociosos e sessões novas usam a nova."
+    },
+    "title": "Troca de conta",
+    "description": "A conversão copia o login da conta selecionada sobre o arquivo de login do agente, e antes salva na conta dele o login renovado do agente. As conversas passam para a nova conta; os terminais a usam quando o agente reinicia. Desfazer a conversão deixa o arquivo do agente como está.",
+    "addAgent": "Adicionar outro agente pelo arquivo de login",
+    "agentName": "Nome do agente",
+    "agentLoginPath": "Caminho completo do arquivo de login",
+    "addAgentSubmit": "Adicionar",
+    "systemDefaultLinked": "Padrão do sistema — {{account}}",
+    "notices": {
+      "allExhaustedTitle": "Todas as contas do {{agent}} esgotaram o uso",
+      "allExhaustedAt": "Próxima redefinição: {{time}}. O Orca troca para essa conta e continua então.",
+      "allExhaustedUnknown": "O Orca troca para a primeira conta que voltar a ter uso e continua então.",
+      "accountChanged": "A conta do {{agent}} mudou",
+      "restartTerminal": "Conta alterada: reinicie o {{agent}} no terminal para usá-la.",
+      "switchedTitle": "{{agent}} agora usa {{account}}",
+      "switchedBody": "O uso de {{from}} acabou; o trabalho parado continua com {{account}}.",
+      "reselectedBody": "Uma sessão em execução ou um login fora do Orca alterou o login de {{agent}}, então o Orca selecionou essa conta.",
+      "accountNumber": "Conta {{n}}"
+    },
+    "picker": {
+      "title": "Usar outra conta",
+      "heading": "O uso de {{account}} acabou. Continuar com:"
+    },
+    "manualTitle": "Troca ao entrar de novo",
+    "reason": {
+      "keychain": "O login fica no chaveiro do sistema, que o Orca não consegue copiar; entre de novo para trocar de conta.",
+      "ownAccounts": "Troque com as contas salvas nesta página.",
+      "database": "O login fica em um banco de dados com os outros dados; entre de novo para trocar de conta.",
+      "mixedConfig": "As chaves ficam no arquivo de configurações; mude lá ou entre de novo.",
+      "followsClaude": "Usa a conta do Claude Code, então troca junto com o Claude.",
+      "unknownLocation": "Não há um arquivo de login único conhecido; se souber qual é, adicione abaixo pelo caminho."
+    },
+    "accountNumber": "Conta {{n}}",
+    "cardConvert": "As conversas passam para a conta selecionada; os terminais a usam quando o agente reinicia.",
+    "active": "Ativa"
   }
 }
