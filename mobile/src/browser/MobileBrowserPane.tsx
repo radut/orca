@@ -19,7 +19,7 @@ import {
   peekCachedBrowserFrame,
   type PinchGesture
 } from './screencast/mobile-browser-frame-state'
-import { displayBrowserUrl, normalizeBrowserUrl } from './pane-view/browser-url'
+import { displayBrowserUrl, isBlankBrowserUrl, normalizeBrowserUrl } from './pane-view/browser-url'
 import { useMobileBrowserCertificateProceed } from './certificate/mobile-browser-certificate-proceed'
 import type { BrowserDialogState } from './screencast/mobile-browser-stream-events'
 import {
@@ -30,6 +30,7 @@ import {
   browserStop
 } from './page-interaction/mobile-browser-command-operations'
 import { resolveMobileBrowserAddressSync } from './pane-view/mobile-browser-address-sync'
+import type { MobileBrowserStreamedDrawing } from './mobile-browser-drawing-menu'
 import { MobileBrowserPaneView } from './pane-view/MobileBrowserPaneView'
 import { useMobileBrowserInteractions } from './page-interaction/use-mobile-browser-interactions'
 import type { BrowserPageCommandSend } from './page-interaction/use-mobile-browser-request'
@@ -52,8 +53,13 @@ type MobileBrowserPaneProps = {
   keyboardLift: number
   bottomInset: number
   onToast: (message: string, durationMs?: number) => void
+  // Offered when this phone can draw the page itself instead of streaming it.
+  drawing?: MobileBrowserStreamedDrawing
   bare?: boolean
   pageOverlay?: ReactNode
+  // The page the user left the phone-drawn tab on; the host page goes there before it streams.
+  resumeUrl?: string
+  onResumed?: () => void
 }
 
 type PanGesture = {
@@ -74,11 +80,14 @@ export function MobileBrowserPane({
   keyboardLift,
   bottomInset,
   onToast,
+  drawing,
   bare,
-  pageOverlay
+  pageOverlay,
+  resumeUrl,
+  onResumed
 }: MobileBrowserPaneProps) {
   const [browserViewMode, setBrowserViewMode] = useState<MobileBrowserViewMode>(() =>
-    getInitialMobileBrowserViewMode(worktreeId, tab.browserPageId, tab.url)
+    getInitialMobileBrowserViewMode(worktreeId, tab.browserPageId)
   )
   const cacheKey = makeBrowserFrameCacheKey(worktreeId, tab.browserPageId, browserViewMode)
   const cachedInitialFrame = peekCachedBrowserFrame(cacheKey)
@@ -200,8 +209,8 @@ export function MobileBrowserPane({
   }, [resetBrowserZoomState, tab.browserPageId, tab.url])
 
   useEffect(() => {
-    setBrowserViewMode(getInitialMobileBrowserViewMode(worktreeId, tab.browserPageId, tab.url))
-  }, [tab.browserPageId, tab.url, worktreeId])
+    setBrowserViewMode(getInitialMobileBrowserViewMode(worktreeId, tab.browserPageId))
+  }, [tab.browserPageId, worktreeId])
 
   const binaryScreencastGranted = useBrowserBinaryScreencastGrant()
 
@@ -260,6 +269,16 @@ export function MobileBrowserPane({
     },
     [resetBrowserZoomState, sendBrowserRequest]
   )
+
+  useEffect(() => {
+    if (!resumeUrl) {
+      return
+    }
+    onResumed?.()
+    if (resumeUrl !== tab.url && !isBlankBrowserUrl(resumeUrl)) {
+      void navigateTo(resumeUrl)
+    }
+  }, [navigateTo, onResumed, resumeUrl, tab.url])
 
   const navigateToAddress = useCallback(async () => {
     const url = normalizeBrowserUrl(addressValue)
@@ -388,6 +407,7 @@ export function MobileBrowserPane({
       goForward={goForward}
       keyboardLift={keyboardLift}
       layoutRef={layoutRef}
+      drawing={drawing}
       panResponder={panResponder}
       proceedCertificate={proceedCertificate}
       reconnectStream={reconnectStream}
