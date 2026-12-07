@@ -22197,6 +22197,13 @@
       "runReplyLabel": "Répondre à la commande",
       "runReplyPlaceholder": "Tapez une réponse, Entrée pour envoyer",
       "runStop": "Arrêter",
+      "runUpdateHost": "Mettez à jour Orca sur {{host}} pour exécuter ceci",
+      "runAsShell": "Exécuter comme shell",
+      "runAsShellTitle": "Exécuter ce bloc comme commandes shell ?",
+      "runAsShellWhere": "S'exécute dans {{folder}} sur cet ordinateur.",
+      "runAsShellWhereHost": "S'exécute dans {{folder}} sur {{host}}.",
+      "runAsShellConfirm": "Exécuter",
+      "codeBlockMore": "Plus d'actions",
       "context": {
         "unavailable": "L'utilisation du contexte n'est pas encore connue. Elle sera disponible après la prochaine réponse de l'agent.",
         "summary": "Contexte : {{used}} / {{window}} tokens ({{percent}} %), estimation basée sur la dernière réponse.",

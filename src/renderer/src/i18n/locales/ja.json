@@ -21294,6 +21294,13 @@
       "runReplyLabel": "コマンドに応答",
       "runReplyPlaceholder": "応答を入力し、Enter で送信",
       "runStop": "停止",
+      "runUpdateHost": "実行するには {{host}} の Orca を更新してください",
+      "runAsShell": "シェルとして実行",
+      "runAsShellTitle": "このブロックをシェルコマンドとして実行しますか？",
+      "runAsShellWhere": "このコンピューターの {{folder}} で実行します。",
+      "runAsShellWhereHost": "{{host}} の {{folder}} で実行します。",
+      "runAsShellConfirm": "実行",
+      "codeBlockMore": "その他の操作",
       "context": {
         "unavailable": "コンテキストの使用量はまだ不明です。Agent が次に応答すると表示されます。",
         "summary": "コンテキスト: {{used}} / {{window}} トークン ({{percent}}%)、最後の応答から推定。",
