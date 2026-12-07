@@ -30,6 +30,7 @@ import type { MobileFleetActions } from './use-mobile-fleet-actions'
 import type { MobileWorkerJoin } from './use-mobile-worker-join'
 import type { WorkerJoinSheets } from './worker-join-sheet-state'
 import { MobileJoinablePoolSheet } from './MobileJoinablePoolSheet'
+import { MobilePoolInstallSheet } from './MobilePoolInstallSheet'
 
 /** Whichever worker-join sheet is open: the link is shown masked and only copied on request. */
 export function MobileWorkerJoinSheets({
@@ -213,22 +214,11 @@ export function MobileWorkerJoinSheets({
           pool
             ? [
                 {
-                  label: t('fleet.join.card.copyInstall', 'Copy install command'),
-                  icon: Copy,
+                  label: t('fleet.join.card.installCommand', 'Install command'),
+                  icon: Terminal,
+                  navigates: true,
                   skipAutoClose: true,
-                  // The command holds a fresh pool link: clipboard only, never on screen.
-                  onPress: () =>
-                    void join.readInstallCommand(pool.pool.name).then((command) => {
-                      if (command !== null) {
-                        copy(
-                          command,
-                          t(
-                            'fleet.join.card.installCopied',
-                            'Install command copied. Run it where helm reaches the cluster; pods join and show up here.'
-                          )
-                        )
-                      }
-                    })
+                  onPress: () => open({ kind: 'installCommand', pool: pool.pool.name })
                 },
                 {
                   label: t('fleet.join.card.edit', 'Edit pool'),
@@ -277,6 +267,12 @@ export function MobileWorkerJoinSheets({
               ]
             : []
         }
+      />
+      <MobilePoolInstallSheet
+        pool={sheet?.kind === 'installCommand' ? sheet.pool : null}
+        join={join}
+        onClose={close}
+        onCopy={copy}
       />
       <ConfirmModal
         visible={sheet?.kind === 'deletePool'}
