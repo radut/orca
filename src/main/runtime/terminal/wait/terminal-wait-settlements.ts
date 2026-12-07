@@ -24,6 +24,7 @@ import { ptyTuiIdleEvidence } from './tui-idle-evidence-source'
 import { TUI_IDLE_QUIESCENCE_MS } from './terminal-idle-policy'
 import { evaluatePtyDeliveryHold, type PtyDeliveryHold } from './terminal-delivery-hold'
 import { isMailboxTerminalTakingInput } from '../../orchestration/mailbox/routing/mailbox-owner'
+import { claudeTerminalPromptChannel } from '../../claude-terminal-prompt-channel'
 import type { MailboxDeliveryHold } from '../../orchestration/mailbox/delivery-hold/mailbox-delivery-hold'
 import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { receiptMailboxOwnershipHold } from '../../orchestration/mailbox/delivery-hold/receipt-mailbox-ownership'
@@ -299,9 +300,14 @@ export abstract class OrcaRuntimeWithResolveExitWaiters extends OrcaRuntimeWithB
   }
 
   private ptyDeliveryHold(ptyId: string): PtyDeliveryHold {
+    const screenHold = this.readPtyDeliveryInputHold(ptyId)
+    // Mail sent through the agent's own prompt channel is never typed, so no draft is at risk.
+    if (!screenHold && claudeTerminalPromptChannel(this.getOrchestrationMailboxTerminal(ptyId))) {
+      return null
+    }
     return evaluatePtyDeliveryHold({
       ptyId,
-      screenHold: this.readPtyDeliveryInputHold(ptyId),
+      screenHold,
       facts: this.terminalRunFacts,
       state: this.readWholeScreenModel(ptyId),
       hydrationPending: this.headlessHydrationState.get(ptyId) === 'pending',
