@@ -998,7 +998,13 @@
         "gitBlameKeywordAuthor": "作者",
         "gitBlameKeywordCommit": "提交",
         "gitBlameToggleDescription": "顯示游標所在行的作者，以及修改距今多久。點選即可開啟該提交。",
-        "antigravityToggleDescription": "顯示目前工作區的 Antigravity 訂閱用量。"
+        "antigravityToggleDescription": "顯示目前工作區的 Antigravity 訂閱用量。",
+        "hostUsageTitle": "主機用量",
+        "hostUsageDescription": "顯示目前工作區所在主機的 CPU、記憶體和磁碟可用空間。",
+        "hostUsageKeywordCpu": "cpu",
+        "hostUsageKeywordRam": "記憶體",
+        "hostUsageKeywordDisk": "磁碟",
+        "hostUsageToggleDescription": "顯示目前主機的 CPU 負載、記憶體和磁碟可用空間。點擊查看詳情。"
       },
       "menuBarIcon": {
         "description": "在 macOS 選單列中保留 Orca 捷徑和活動指示器。",
@@ -31620,6 +31626,24 @@
       "bot": "機器人 {{name}}",
       "more": "另外 {{n}} 個",
       "placed": "已分派的 worker（{{n}}）"
+    }
+  },
+  "statusBar": {
+    "hostUsage": {
+      "thisComputer": "這台電腦",
+      "cpuShort": "CPU {{value}}%",
+      "ramShort": "記憶體 {{value}}",
+      "diskShort": "可用 {{value}}",
+      "aria": "{{host}} 的主機用量：{{summary}}",
+      "tooltip": "{{host}} 的用量",
+      "cpuLabel": "CPU 數",
+      "loadLabel": "負載（1 分鐘）",
+      "ramLabel": "記憶體",
+      "ramDetail": "已用 {{used}} / {{total}}",
+      "diskLabel": "磁碟可用",
+      "agentsLabel": "執行中的 Agent",
+      "openInFleet": "在 Fleet 中顯示",
+      "menuItem": "主機用量"
     }
   }
 }
