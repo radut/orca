@@ -48,8 +48,8 @@ const NAMESPACE = /^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$/
 const SECRET_NAME = /^[a-z0-9]([-.a-z0-9]{0,251}[a-z0-9])?$/
 const QUANTITY = /^[1-9][0-9]{0,5}(Mi|Gi|Ti)$/
 const IMAGE = /^[a-z0-9][a-z0-9._/:-]{0,254}@sha256:[0-9a-f]{64}$/
-const HOST =
-  /^(\[[0-9a-fA-F:.]+\]|[0-9a-fA-F:]+:[0-9a-fA-F:.]*|[A-Za-z0-9]([-.A-Za-z0-9]{0,251}[A-Za-z0-9])?)$/
+// An IP only (IPv6 optionally bracketed): join links carry private IPs, so a DNS name leaves the coordinator without pools.
+const IP_ADDRESS = /^(\[[0-9a-fA-F:.]+\]|[0-9a-fA-F:]+:[0-9a-fA-F:.]*|\d{1,3}(\.\d{1,3}){3})$/
 const BUCKET = /^[a-z0-9][-.a-z0-9]{1,61}[a-z0-9]$/
 
 function isHttpsOrHttpUrl(value: string): boolean {
@@ -68,7 +68,7 @@ export function coordinatorInstallProblems(
   const checks: [CoordinatorInstallField, boolean][] = [
     ['name', DNS_LABEL.test(form.name)],
     ['namespace', NAMESPACE.test(form.namespace)],
-    ['address', HOST.test(form.address.trim())],
+    ['address', IP_ADDRESS.test(form.address.trim())],
     ['port', Number.isInteger(form.port) && form.port >= 1 && form.port <= 65535],
     ['storageSize', QUANTITY.test(form.storageSize)],
     ['storageClass', form.storageClass === '' || SECRET_NAME.test(form.storageClass)],
