@@ -378,6 +378,23 @@ data:
       link "$ssh_dir/$f" "$HOME/.ssh/$f"
     done
     
+  machine-id.sh: |-
+    #!/bin/sh
+    # Init container: this pod's own machine id, mounted over /etc/machine-id (the image's copy is the same in
+    # every pod). Kept in the home so a restart keeps it: Orca binds its sealed credentials to it.
+    set -eu
+    home=$1
+    saved="$home/.orca-machine-id"
+    valid() { printf '%s' "$1" | grep -Eq '^[0-9a-f]{32}$' && [ "$1" != 00000000000000000000000000000000 ]; }
+    id=$(cat "$saved" 2>/dev/null || true)
+    # A home whose credentials were sealed under the image's id before this init existed keeps that id.
+    if ! valid "$id" && [ -n "$(find "$home" -maxdepth 4 -name 'orcad-secret-store-*.json' 2>/dev/null | head -n 1)" ]; then
+      id=$(cat /etc/machine-id 2>/dev/null || true)
+    fi
+    valid "$id" || id=$(tr -d '-' </proc/sys/kernel/random/uuid)
+    printf '%s\n' "$id" >"$saved"
+    printf '%s\n' "$id" >/run/orca-machine/machine-id
+    
   start.sh: |-
     #!/bin/sh
     # Main container of the coordinator pod: links its keys (link-identity.sh), then serves under an
@@ -1931,7 +1948,7 @@ spec:
         app.kubernetes.io/instance: example
         app.kubernetes.io/component: coordinator
       annotations:
-        checksum/scripts: 31ec1aea616d56bb573632d576ce5817fab031a9a6f63dfae2358df6432583d5
+        checksum/scripts: 39f9532e463ef2b45d362e2c7ca9e38ee04a3c3fd22f5d95cb6f8d0f7fd9fe92
     spec:
       automountServiceAccountToken: false
       serviceAccountName: example
@@ -1968,6 +1985,22 @@ spec:
           limits: {memory: 64Mi}
         volumeMounts:
         - {name: ha-bin, mountPath: /opt/orca-ha/bin}
+      - name: machine-id
+        image: ghcr.io/example/orca-worker@sha256:0000000000000000000000000000000000000000000000000000000000000001
+        imagePullPolicy: IfNotPresent
+        command: [/bin/sh, /opt/orca-coordinator/scripts/machine-id.sh, /var/lib/orca]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests: {cpu: 10m, memory: 16Mi}
+          limits: {memory: 64Mi}
+        volumeMounts:
+        - {name: scripts, mountPath: /opt/orca-coordinator/scripts}
+        - {name: home, mountPath: /var/lib/orca}
+        - {name: machine-id, mountPath: /run/orca-machine}
       - name: keys
         image: ghcr.io/example/orca-worker@sha256:0000000000000000000000000000000000000000000000000000000000000001
         imagePullPolicy: IfNotPresent
@@ -2069,6 +2102,8 @@ spec:
         - {name: ORCA_PAIRING_ADDRESS, value: "203.0.113.10:6768"}
         - {name: ORCA_SERVE_PORT, value: "6768"}
         - {name: ORCA_ELECTRON_NO_SANDBOX, value: "1"}
+        # Pools and join links are worker fleet features; a headless serve has no setting to turn it on.
+        - {name: ORCA_WORKER_FLEET, value: "1"}
         - {name: ORCA_PAIRING_BOOTSTRAP_FILE, value: /run/orca-bootstrap/link}
         - name: POD_IP
           valueFrom: {fieldRef: {fieldPath: status.podIP}}
@@ -2088,6 +2123,7 @@ spec:
         - {name: identity, mountPath: /run/orca-identity, readOnly: true}
         - {name: ssh, mountPath: /run/orca-ssh, readOnly: true}
         - {name: bootstrap, mountPath: /run/orca-bootstrap, readOnly: true}
+        - {name: machine-id, mountPath: /etc/machine-id, subPath: machine-id, readOnly: true}
         - {name: ha-scripts, mountPath: /opt/orca-ha/scripts, readOnly: true}
         - {name: ha-run, mountPath: /run/orca-ha}
       volumes:
@@ -2112,6 +2148,8 @@ spec:
         emptyDir: {medium: Memory, sizeLimit: 1Mi}
       - name: tmp
         emptyDir: {medium: Memory, sizeLimit: 16Mi}
+      - name: machine-id
+        emptyDir: {medium: Memory, sizeLimit: 1Mi}
       # The one-time pairing link; optional so a removed Secret never blocks a restart.
       - name: bootstrap
         secret:
