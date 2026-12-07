@@ -8856,7 +8856,9 @@
       "error": "Le coordinateur n’a pas répondu : {{reason}}"
     },
     "mobile": {
-      "off": "La page Flotte est désactivée sur cet ordinateur. Activez-la là-bas dans Réglages → Expérimental."
+      "off": "La page Flotte est désactivée sur cet ordinateur. Activez-la là-bas dans Réglages → Expérimental.",
+      "summary": "{{live}} actifs · {{away}} absents · {{pools}} pools",
+      "seeAll": "Tout voir"
     },
     "tab": {
       "hosts": "Hôtes ({{n}})",
@@ -8893,6 +8895,69 @@
     },
     "projectDialog": {
       "max": "Workers simultanés"
+    },
+    "join": {
+      "generate": "Générer un lien d’adhésion de worker…",
+      "pool": {
+        "name": "Nom",
+        "maxMembers": "Membres max. (places)",
+        "memberMaxWorkers": "Workers par membre",
+        "cpu": "CPU par membre",
+        "memory": "RAM (Gio)",
+        "ephemeral": "Temporaire (Gio)",
+        "image": "Image",
+        "namespace": "Namespace",
+        "storageClass": "Classe de stockage (facultatif)",
+        "storage": "Volume (Gio)",
+        "labels": "Libellés",
+        "title": "Créer un pool rejoignable",
+        "confirm": "Créer le pool",
+        "mobileHint": "Image sous la forme repository@sha256:… (un digest). Libellés en key=value, séparés par des virgules. Téléchargez l’archive du chart depuis l’ordinateur."
+      },
+      "workers": {
+        "title": "Workers rattachés ({{n}})",
+        "pool": "pool {{name}}",
+        "hostLink": "lien propre",
+        "joined": "rattaché {{age}}",
+        "connected": "connecté",
+        "offline": "non connecté"
+      },
+      "links": {
+        "title": "Liens d’adhésion ({{active}} actifs sur {{n}})",
+        "hostLink": "lien de machine",
+        "revoke": "Révoquer"
+      },
+      "card": {
+        "joinablePools": "Pools rejoignables",
+        "copy": "Copier les détails",
+        "copied": "Détails du pool copiés"
+      },
+      "createPool": "Créer un pool rejoignable…",
+      "copyFailed": "Impossible d’accéder au presse-papiers.",
+      "dialog": {
+        "title": "Générer un lien d’adhésion de worker",
+        "ttl": "Valable"
+      },
+      "result": {
+        "title": "Lien d’adhésion de worker",
+        "description": "Affiché uniquement maintenant. Copiez-le, puis sur la machine lancez la commande ci-dessous et collez le lien."
+      },
+      "copy": "Copier le lien",
+      "copied": "Lien d’adhésion copié",
+      "copyCommand": "Copier la commande",
+      "commandCopied": "Commande copiée",
+      "done": "Terminé",
+      "remove": "Retirer…",
+      "removeDialog": {
+        "title": "Retirer {{name}} de la flotte ?",
+        "description": "Il est d’abord vidé : le nouveau travail s’arrête et les tours en cours se terminent ou sont déplacés. Puis il est dissocié et retiré : il ne peut plus rejoindre avec cette installation. Pour un membre de pool, réduisez aussi le pool dans le cluster.",
+        "confirm": "Retirer"
+      },
+      "deletePoolDialog": {
+        "confirm": "Supprimer le pool",
+        "title": "Supprimer le pool {{name}} ?",
+        "description": "Ses liens d’adhésion cessent de fonctionner et ses membres sont vidés puis partent. Supprimez aussi le déploiement dans le cluster."
+      }
     }
   },
   "hostFolders": {
