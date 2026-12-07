@@ -32,7 +32,7 @@ import {
   getNewWorkspaceRunTarget
 } from '../../source-selection/presentation/new-workspace-project-targets'
 import { NewWorktreeFormSheet } from '../forms/NewWorktreeFormSheet'
-import { NewWorktreeModalDrawers } from './NewWorktreeModalDrawers'
+import { NewWorktreeModalDrawers, useProjectSearch } from './NewWorktreeModalDrawers'
 import { useNewWorkspaceAgentSelection } from '../runtime/use-new-workspace-agent-selection'
 import { useNewWorkspaceCreateSubmit } from '../runtime/use-new-workspace-create-submit'
 import { useNewWorkspaceExecutionTarget } from '../runtime/use-new-workspace-execution-target'
@@ -273,13 +273,13 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
   )
   const projectPickerItems = useMemo(() => buildNewWorkspaceProjectOptions(repos), [repos])
   const selectedProjectId = selectedRepo ? getProjectIdentityKey(selectedRepo) : null
-  const selectedProject =
-    projectPickerItems.find((project) => project.id === selectedProjectId) ?? null
+  const selectedProject = projectPickerItems.find((p) => p.id === selectedProjectId) ?? null
   const runTargetPickerItems = useMemo(
     () =>
       buildNewWorkspaceRunTargetOptions(repos, selectedProjectId, t, hostPlatform, hostLabelById),
     [hostLabelById, hostPlatform, repos, selectedProjectId, t]
   )
+  const search = useProjectSearch(projectPickerItems, repos, hostPlatform, hostLabelById)
   const selectedRunTarget = selectedRepo
     ? getNewWorkspaceRunTarget(selectedRepo, t, hostPlatform, hostLabelById)
     : null
@@ -336,6 +336,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
         runTarget={
           group ? groupRunTarget(group, t, hostPlatform, hostLabelById) : selectedRunTarget
         }
+        quickPick={search.renderQuickPick((repo) => selectRepo(repo, true))}
         projectBadgeColor={selectedRepo ? getMobileWorkspaceRepoBadgeColor(selectedRepo) : null}
         selectedRepoIsGit={group ? false : selectedRepoIsGit}
         selectedRepoConnectionId={selectedRepoConnectionId}
@@ -392,6 +393,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
         jiraSites={runtime.jiraConnection.sites}
         sshReady={!executionTarget.sshGate.requiresConnection}
         projectPickerItems={projectPickerItems}
+        {...search.drawerProps}
         groupPickerItems={groupPick.options}
         selectedProjectId={groupPick.selectedOptionId ?? selectedProjectId}
         runTargetPickerItems={runTargetPickerItems}
