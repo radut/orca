@@ -8998,15 +8998,9 @@
       "pod": "Kurzlebiger Pod",
       "ssh": "SSH-Host"
     },
-    "trust": {
-      "owner": "Besitzer",
-      "restricted": "Eingeschränkt",
-      "none": "Keine"
-    },
     "runsOn": "Läuft auf {{name}}",
     "kindLine": "Art: {{kind}}",
     "poolLine": "Pool: {{pool}}",
-    "trustLine": "Vertrauen: {{trust}}",
     "openInFleetHint": "Zeigt es in Fleet"
   }
 }

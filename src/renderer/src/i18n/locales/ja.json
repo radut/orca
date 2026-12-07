@@ -31335,7 +31335,6 @@
       "workersOf": "{{n}} / {{max}}",
       "lastSeen": "最終応答 {{age}}",
       "draining": "ドレイン中",
-      "trust": "信頼 {{tier}}",
       "version": "Orca {{version}}",
       "workerRam": "ワーカーの RAM",
       "noBudget": "{{used}}、予算未設定",
@@ -31530,7 +31529,6 @@
       "dialog": {
         "title": "ワーカー参加リンクを生成",
         "ttl": "有効期間",
-        "trust": "初期の信頼レベル",
         "description": "Orca が動くマシンは、このリンクでこのコーディネーターにワーカーとして参加します。使えるのは 1 回だけで、有効期限までです。",
         "confirm": "生成",
         "label": "ラベル（任意）",
@@ -31566,11 +31564,6 @@
         "confirm": "プールを削除",
         "title": "プール {{name}} を削除しますか？",
         "description": "参加リンクは無効になり、メンバーはドレインして離脱します。クラスタ側のデプロイも削除してください。"
-      },
-      "trust": {
-        "owner": "オーナー（フルアクセス）",
-        "restricted": "制限付き",
-        "none": "なし（引き上げるまで作業なし）"
       },
       "weight": {
         "light": "軽い作業",
@@ -31689,15 +31682,9 @@
       "pod": "一時的な Pod",
       "ssh": "SSH ホスト"
     },
-    "trust": {
-      "owner": "オーナー",
-      "restricted": "制限付き",
-      "none": "なし"
-    },
     "runsOn": "{{name}} で実行中",
     "kindLine": "種類: {{kind}}",
     "poolLine": "プール: {{pool}}",
-    "trustLine": "信頼: {{trust}}",
     "openInFleet": "クリックして Fleet で表示",
     "localCoordinator": "{{local}} · コーディネーター"
   }
