@@ -42,10 +42,15 @@ export function AgentLoginCardControls({
     return (
       <div className="flex items-center justify-between gap-3 rounded-md border border-dashed border-border/70 px-3 py-2.5">
         <p className="text-xs text-muted-foreground">
-          {t(
-            'agentLogins.cardConvert',
-            'Chats move to the selected account; terminals pick it up when the agent restarts.'
-          )}
+          {agent === 'claude'
+            ? t(
+                'agentLogins.cardConvertClaude',
+                'Chats move to the selected account, and running terminals use it from their next request. The account Claude Code shows refreshes when it restarts.'
+              )
+            : t(
+                'agentLogins.cardConvert',
+                'Chats move to the selected account; terminals pick it up when the agent restarts.'
+              )}
         </p>
         <Button
           variant="outline"
