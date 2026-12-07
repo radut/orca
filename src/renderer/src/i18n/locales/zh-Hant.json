@@ -22896,6 +22896,7 @@
         "placedOn": "已放置於 {{host}}：{{why}}",
         "alreadyStopped": "已停止",
         "cantStop": "目前無法停止",
+        "moveNeedsUpdate": "無法移動此 worker：需要先更新執行此聊天的電腦上的 Orca。",
         "clearAllLabel_other": "清除全部 {{count}} 個失敗的工作者",
         "loadingWorker": "正在載入工作者…",
         "resultUnavailable": "無法取得工作者結果",
