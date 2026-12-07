@@ -8,6 +8,7 @@ import {
   WORKER_ROLE_PAIRING_GUIDANCE
 } from '../runtime/orchestration/worker-join/worker-role'
 import { joinsAsWorker } from '../runtime/orchestration/worker-join/worker-join-state'
+import { startServeBootstrapPairing } from './serve-bootstrap-pairing'
 
 export async function buildServePairingReadiness(
   options: {
@@ -16,7 +17,10 @@ export async function buildServePairingReadiness(
     mobilePairing?: boolean
     grantDesktopControl?: boolean
   },
-  rpc: Pick<OrcaRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>,
+  rpc: Pick<
+    OrcaRuntimeRpcServer,
+    'getWebSocketEndpoint' | 'createPairingOffer' | 'getDeviceRegistry' | 'getE2EEPublicKey'
+  >,
   userDataPath: string | null
 ): Promise<Pick<ServeReadiness, 'boundEndpoint' | 'advertisedEndpoint' | 'pairing'>> {
   const boundEndpoint = rpc.getWebSocketEndpoint()
@@ -27,6 +31,12 @@ export async function buildServePairingReadiness(
   // joined worker restarting is one before its tunnel is up: decide that before anything is minted.
   if (await joinsAsWorker(userDataPath)) {
     setWorkerRole(true)
+  }
+  if (!isWorkerRole()) {
+    // A broken install link must not stop the server; it only stays unpaired.
+    await startServeBootstrapPairing(rpc, userDataPath).catch((error: unknown) =>
+      console.warn(`[serve] Bootstrap pairing skipped: ${String(error)}`)
+    )
   }
   const offer = options.noPairing
     ? ({
