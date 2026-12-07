@@ -4852,7 +4852,8 @@
         "noLaunchCommand": "Orca could not build a command to start {{agent}} here.",
         "didNotStart": "{{agent}} did not start. Check the terminal, then try again.",
         "suspended": "{{agent}} is suspended in this terminal. Bring it back with fg instead of resuming it again."
-      }
+      },
+      "startNewSession": "Start new session"
     },
     "agentWatchdog": {
       "killedOom": "{{agent}} was killed because the system ran out of memory.",
@@ -6043,6 +6044,10 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "Terminal did not initialize - no ready signal from the terminal view"
+    },
+    "agentExit": {
+      "exited": "{{agent}} is no longer running in this terminal.",
+      "resumePreviousChat": "Resume previous chat"
     }
   },
   "bots": {
