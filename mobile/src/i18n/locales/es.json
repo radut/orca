@@ -2847,7 +2847,8 @@
       "automations": "Automatizaciones",
       "sharedLinks": "Enlaces compartidos",
       "mcpServers": "Servidores MCP",
-      "fleet": "Flota"
+      "fleet": "Flota",
+      "openFleetHint": "Abre la flota de este equipo: sus recursos y workers"
     },
     "deleteConfirm": {
       "changes_many": "{{count}} cambios sin confirmar",
