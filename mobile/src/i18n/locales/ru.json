@@ -6134,6 +6134,7 @@
       "done": "Готово",
       "inProgress": "В работе",
       "inReview": "На проверке",
+      "otherProjects": "Другие проекты",
       "pinned": "Закреплено"
     },
     "workspaceStatus": {

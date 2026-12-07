@@ -5805,6 +5805,7 @@
       "done": "已完成",
       "inProgress": "進行中",
       "inReview": "審查中",
+      "otherProjects": "其他專案",
       "pinned": "已固定"
     },
     "workspaceStatus": {
