@@ -5,10 +5,11 @@ import { buildAutomationCronSchedule } from '../../../src/shared/automations/sch
 import { ListGroup } from '../components/list/ListGroup'
 import type { PickerOption } from '../components/sheets/PickerModal'
 import { DrillRow } from '../host-screen/workspace-options/workspace-option-rows'
-import { intlLocaleFor } from '../i18n/ui-intl-locale'
+import { intlLocaleFor, uiDateTimeFormat } from '../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import type { BotAutomationDraft } from './bot-automation-edit-draft'
 import type { PresentAutomationSheet } from './AutomationSheets'
+import { CLOCK_TIME } from '../../../src/shared/i18n/regional-date-time-format'
 
 /** A row naming its choice; tapping it opens the choices in a sheet. */
 export function PickerRow<Value extends string>(props: {
@@ -121,7 +122,7 @@ export function BotAutomationWhenRows(props: {
       : [])
   ]
   const cadence: Cadence = draft.eventsOnly ? 'none' : (preset ?? 'custom')
-  const clock = new Intl.DateTimeFormat(intlLocale, { hour: 'numeric', minute: '2-digit' })
+  const clock = uiDateTimeFormat(CLOCK_TIME, intlLocale)
   const timeLabel = (minutes: number) =>
     clock.format(new Date(2000, 0, 1, Math.floor(minutes / 60), minutes % 60))
   const weekday = new Intl.DateTimeFormat(intlLocale, { weekday: 'long', timeZone: 'UTC' })
