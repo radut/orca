@@ -924,6 +924,19 @@ import {
 import { WorkerStartParams } from './orchestration/orchestration-worker-start-params'
 import { WorkerDispatchParams as WorkerDispatchParamsOfOrchestrationWorkerStopParams } from './orchestration/orchestration-worker-stop-params'
 import {
+  WorkerSendFilesParams,
+  WorkerShareParams,
+  WorkerTransferApplyParams,
+  WorkerTransferBasesParams,
+  WorkerTransferChunkParams,
+  WorkerTransferDiscardParams,
+  WorkerTransferHavesParams,
+  WorkerTransferListParams,
+  WorkerTransferPackParams,
+  WorkerTransferReadParams,
+  WorkerTransferReceiveParams
+} from './orchestration/orchestration-worker-transfer-params'
+import {
   PairedServerAskDecideParams,
   PairedServerAskListParams,
   PairedServerServersParams,
@@ -2400,11 +2413,22 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerRelease': WorkerDispatchParamsOfOrchestrationWorkerReleaseSchemasParams,
   'orchestration.workerRetain': WorkerRetainParams,
   'orchestration.workerReviewPolicySet': WorkerReviewPolicySetParams,
+  'orchestration.workerSendFiles': WorkerSendFilesParams,
+  'orchestration.workerShare': WorkerShareParams,
   'orchestration.workerShow': WorkerDispatchParams,
   'orchestration.workerStart': WorkerStartParams,
   'orchestration.workerStop': WorkerDispatchParamsOfOrchestrationWorkerStopParams,
   'orchestration.workerTerminalUserInput': OrchestrationWorkerSubjectParams,
   'orchestration.workerTranscript': WorkerTranscriptParams,
+  'orchestration.workerTransferApply': WorkerTransferApplyParams,
+  'orchestration.workerTransferBases': WorkerTransferBasesParams,
+  'orchestration.workerTransferChunk': WorkerTransferChunkParams,
+  'orchestration.workerTransferDiscard': WorkerTransferDiscardParams,
+  'orchestration.workerTransferHaves': WorkerTransferHavesParams,
+  'orchestration.workerTransferList': WorkerTransferListParams,
+  'orchestration.workerTransferPack': WorkerTransferPackParams,
+  'orchestration.workerTransferRead': WorkerTransferReadParams,
+  'orchestration.workerTransferReceive': WorkerTransferReceiveParams,
   'pairedServerAsks.decide': PairedServerAskDecideParams,
   'pairedServerAsks.list': PairedServerAskListParams,
   'pairedServerAsks.servers': PairedServerServersParams,

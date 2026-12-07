@@ -25,7 +25,7 @@ function reviewsRoot(sourcePath: string): string {
   return join(dirname(sourcePath), '.orca-reviews')
 }
 
-async function reviewsGroupId(runtime: OrcaRuntimeService, root: string): Promise<string> {
+export async function reviewsGroupId(runtime: OrcaRuntimeService, root: string): Promise<string> {
   const existing = runtime
     .listProjectGroups()
     .find((group) => group.name === REVIEWS_GROUP && group.parentPath === root)

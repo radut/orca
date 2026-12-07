@@ -33671,7 +33671,8 @@
       "open": "Open",
       "move": "Move…",
       "failed": "The coordinator refused: {{reason}}",
-      "trust": "Trust…"
+      "trust": "Trust…",
+      "shared": "Shared"
     },
     "host": {
       "ofBudget": "{{used}} of {{limit}}",
@@ -33840,6 +33841,8 @@
       "poolFailed": "Pool {{pool}}: {{name}} failed",
       "startQueued": "A start is waiting: {{reason}}",
       "startBlocked": "A start was refused: {{reason}}",
+      "commitsShared": "Commits shared from {{from}} to {{to}}: {{what}}",
+      "filesSent": "Files sent from {{from}} to {{to}}: {{what}}",
       "movedFresh": "A worker moved from {{from}} to {{to}} and started over",
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
       "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}",
@@ -34061,6 +34064,14 @@
       "restrictedHelp": "Runs workers, but gets no lent logins and no moves that need more trust.",
       "none": "None",
       "noneHelp": "No work goes there until trust is raised."
+    },
+    "transfer": {
+      "commits": "{{n}} commits at {{ref}}",
+      "files": "{{n}} files in {{inbox}}",
+      "sharedWith": "Shared with {{other}}: {{what}}",
+      "sharedFrom": "Shared from {{other}}: {{what}}",
+      "loading": "Loading…",
+      "none": "Nothing shared with or from this worker yet"
     }
   },
   "hostRunLocation": {
