@@ -128,8 +128,8 @@ function MoveDialog({
     <FleetDialogFrame
       title={t('fleet.moveDialog.title', 'Move {{name}}?', { name: title })}
       description={t(
-        'fleet.moveDialog.description',
-        'It moves at the end of its current turn and continues there from that turn.'
+        'fleet.moveDialog.queuedDescription',
+        'It moves now if it is resting. If it is in a turn, the move is queued and runs when that turn ends; it continues there from that turn.'
       )}
       confirmLabel={t('fleet.moveDialog.confirm', 'Move')}
       busy={busy}
@@ -137,9 +137,9 @@ function MoveDialog({
       onClose={actions.closeDialog}
       onConfirm={() => {
         setBusy(true)
-        void actions
-          .run('orchestration.fleetWorkerMove', { dispatch: dispatchId, to })
-          .then(() => actions.closeDialog())
+        if (to !== null) {
+          void actions.move(dispatchId, to).then(() => actions.closeDialog())
+        }
       }}
     >
       {choices.length === 0 ? (

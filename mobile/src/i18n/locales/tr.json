@@ -9071,7 +9071,10 @@
     "notAvailable": "mevcut değil",
     "coordinator": {
       "selfTitle": "Bu koordinatör",
-      "self": "bu koordinatör"
+      "self": "bu koordinatör",
+      "basic": "Temel mod: tek koordinatör, yedek yok",
+      "unavailable": "HA açık; durumu şu anda mevcut değil",
+      "ha": "HA: lider {{leader}}, {{since}} beri; son devralma {{takeover}}; kopya gecikmesi {{lag}}"
     },
     "host": {
       "lastSeen": "son görülme {{age}}",
@@ -9151,7 +9154,7 @@
     },
     "moveDialog": {
       "target": "Hedef ana makine",
-      "description": "Mevcut turunun sonunda taşınır ve orada o turdan devam eder."
+      "queuedDescription": "Dinleniyorsa hemen taşınır. Bir turun ortasındaysa taşıma sıraya alınır ve o tur bitince çalışır; orada o turdan devam eder."
     },
     "suspendDialog": {
       "title": "{{name}} içindeki boştaki üyeler askıya alınsın mı?",
@@ -9243,6 +9246,60 @@
     },
     "agents": {
       "more": "ve {{n}} tane daha"
+    },
+    "queuedMove": {
+      "badge": "Bu turdan sonra {{host}} üzerine taşınıyor",
+      "moving": "{{host}} üzerine taşınıyor…",
+      "queued": "Sıraya alındı: mevcut tur bitince {{host}} üzerine taşınacak",
+      "warning": "O zaman çalışmayabilir: {{reason}}",
+      "cancel": "Taşımayı iptal et"
+    },
+    "state": {
+      "live": "Etkin",
+      "suspect": "Yanıt vermiyor",
+      "away": "Uzakta",
+      "left": "Ayrıldı",
+      "lost": "Kayıp",
+      "workerRunning": "1 worker çalışıyor",
+      "workersRunning": "{{n}} worker çalışıyor",
+      "noPlaced": "Yerleştirilen worker yok"
+    },
+    "age": {
+      "seconds": "{{n}} sn önce",
+      "minutes": "{{n}} dk önce",
+      "hours": "{{n}} sa önce",
+      "days": "{{n}} g önce"
+    },
+    "reason": {
+      "sleepNotice": "uyku bildirimi",
+      "silent": "tolerans süresinden uzun sessiz",
+      "owner": "sizin tarafınızdan işaretlendi",
+      "poolSuspended": "havuz üyesi askıya alındı",
+      "evidenceGone": "pod'u veya birimi yok",
+      "userConfirmed": "sizin tarafınızdan kayıp onaylandı",
+      "awayTtl": "çok uzun süre uzakta"
+    },
+    "event": {
+      "hostSuspect": "{{name}} yanıt vermeyi bıraktı",
+      "hostLive": "{{name}} yeniden yanıt veriyor",
+      "hostAway": "{{name}} uzakta ({{reason}})",
+      "hostWoke": "{{name}} uyandı",
+      "hostRestarted": "{{name}} yeniden başladı",
+      "hostLost": "{{name}} kayıp ({{reason}})",
+      "hostLeft": "{{name}} filodan ayrıldı",
+      "drainStarted": "{{name}} boşaltılıyor",
+      "drainEnded": "{{name}} yeniden iş kabul ediyor",
+      "poolGrew": "{{pool}} havuzu büyüdü: {{name}}",
+      "poolSuspended": "Havuz {{pool}}: {{name}} askıya alındı",
+      "poolResumed": "Havuz {{pool}}: {{name}} sürdürüldü",
+      "poolRemoved": "Havuz {{pool}}: {{name}} kaldırıldı",
+      "poolFailed": "Havuz {{pool}}: {{name}} başarısız",
+      "startQueued": "Bir başlatma bekliyor: {{reason}}",
+      "startBlocked": "Bir başlatma reddedildi: {{reason}}",
+      "movedFresh": "Bir worker {{from}} konumundan {{to}} konumuna taşındı ve baştan başladı",
+      "resumed": "Bir worker {{to}} üzerinde sürdürüldü ({{from}} üzerindeydi), {{turn}}. turdan",
+      "moved": "Bir worker {{from}} konumundan {{to}} konumuna taşındı, {{turn}}. turdan sürdürüldü",
+      "queuedMoveFailed": "{{to}} için sıradaki taşıma çalışmadı: {{reason}}"
     }
   },
   "hostFolders": {
