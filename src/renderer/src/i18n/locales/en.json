@@ -36460,6 +36460,10 @@
       "unavailable": "Computer use unavailable",
       "readyHint": "Workers placed here may use computer use.",
       "unavailableHint": "Offered, but not usable now: {{reason}}"
+    },
+    "usage": {
+      "cpu": "CPU {{value}}%",
+      "ram": "RAM {{value}}"
     }
   },
   "hostRunLocation": {
