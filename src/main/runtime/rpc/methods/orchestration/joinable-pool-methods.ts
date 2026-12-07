@@ -67,6 +67,7 @@ export const ORCHESTRATION_JOINABLE_POOL_METHODS = [
     name: WORKER_JOIN_METHODS.workerChartSet,
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
+    share: 'not-shared',
     params: WorkerChartSetParams,
     handler: async (params, ctx) => (await admin()).setWorkerChartAsOwner(ctx.runtime, params, ctx)
   }),
@@ -74,6 +75,7 @@ export const ORCHESTRATION_JOINABLE_POOL_METHODS = [
     name: WORKER_JOIN_METHODS.poolInstallCommand,
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
+    share: 'not-shared',
     params: JoinablePoolNameParams,
     handler: async (params, ctx) =>
       (await admin()).joinablePoolInstallCommandAsOwner(ctx.runtime, params.pool, ctx)
@@ -82,6 +84,7 @@ export const ORCHESTRATION_JOINABLE_POOL_METHODS = [
     name: WORKER_JOIN_METHODS.poolValues,
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
+    share: 'not-shared',
     params: JoinablePoolNameParams,
     handler: async (params, ctx) =>
       (await admin()).joinablePoolValuesAsOwner(ctx.runtime, params.pool, ctx)
