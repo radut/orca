@@ -27,8 +27,7 @@
       "weeklyWindow": "7日",
       "signedOut": "サインアウト済み",
       "addAccount": "アカウントを追加",
-      "signIn": "サインイン",
-      "removeFailed": "アカウントを削除できませんでした"
+      "signIn": "サインイン"
     },
     "claude": {
       "usageSignInLabel": "もう一度サインイン",
@@ -84,6 +83,29 @@
       "remove": "アカウントを削除",
       "removeTitle": "{{account}} を削除しますか？",
       "removeMessage": "Orca はこの保存済みの {{agent}} ログインをコンピューターから削除します。元に戻せません。"
+    },
+    "manage": {
+      "rename": "名前を変更",
+      "signInAgain": "再度サインイン",
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動",
+      "remove": "アカウントを削除",
+      "renameTitle": "アカウント名を変更",
+      "renameHint": "空欄にするとサインインのメールアドレスを表示します。",
+      "renameFailed": "アカウント名を変更できませんでした",
+      "removeTitle": "{{account}} を削除しますか？",
+      "removeClaudeMessage": "Orca はこのアカウント専用の Claude フォルダーと、そこに保存されたサインインをコンピューターから削除します。システムデフォルトのログインと共有のチャット履歴は残ります。選択中の場合、次に起動する Claude はシステムデフォルトを使います。",
+      "removeCodexMessage": "Orca はこのアカウントの Codex フォルダーを、サインインと MCP ログインを含めてコンピューターから削除します。元に戻せません。選択中の場合、次に起動する Codex はシステムデフォルトを使います。",
+      "removeFailed": "アカウントを削除できませんでした",
+      "removed": "{{account}} を削除しました",
+      "orderFailed": "アカウントの順序を保存できませんでした",
+      "automaticSwitching": "自動切り替え",
+      "automaticSwitchingDesktopOnly": "自動切り替えと一時停止中のアカウントは、デスクトップの Orca 設定でオン/オフします。",
+      "on": "オン",
+      "off": "オフ",
+      "paused": "一時停止中",
+      "actions": "アカウントの操作",
+      "longPressHint": "アカウントを長押しすると、名前の変更、並べ替え、削除ができます。"
     }
   },
   "agentHistory": {
@@ -4535,10 +4557,6 @@
       "title": "共有リンク",
       "bots": "Bots",
       "description": "公開したリンクです。"
-    },
-    "accounts": {
-      "claudeRemoveProfile": "Orca は {{host}} 上にあるこのアカウント専用の Claude フォルダーと、そこに保存されたサインイン情報を削除します。システムデフォルトのログインと、それと共有しているチャット履歴は残ります。このアカウントが選択されている場合、次に起動する Claude はシステムデフォルトを使用します。",
-      "codexRemoveHome": "Orca は {{host}} 上にあるこのアカウントの Codex フォルダーを、サインイン情報と MCP のログインも含めて削除します。この操作は元に戻せません。このアカウントが選択されている場合、次に起動する Codex はシステムデフォルトを使用します。"
     }
   },
   "sourceControl": {
@@ -6237,14 +6255,6 @@
           "StatusBar": {
             "c676918adc": "システムのデフォルト"
           }
-        }
-      },
-      "settings": {
-        "AccountsPane": {
-          "699680a328": "アカウントの削除",
-          "remoteServerFallback": "リモートサーバー",
-          "63843e37e2": "Claude アカウントを削除しますか?",
-          "0d47394635": "Codex アカウントを削除しますか?"
         }
       }
     },
