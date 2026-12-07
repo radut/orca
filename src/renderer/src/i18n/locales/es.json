@@ -32187,7 +32187,8 @@
     "exhausted": "Uso agotado",
     "reach": {
       "live": "Los chats pasan a la nueva cuenta; las terminales la usan cuando {{agent}} se reinicia.",
-      "nextSession": "Las sesiones de {{agent}} en curso conservan su cuenta; los chats inactivos y las sesiones nuevas usan la nueva."
+      "nextSession": "Las sesiones de {{agent}} en curso conservan su cuenta; los chats inactivos y las sesiones nuevas usan la nueva.",
+      "liveClaude": "Los chats pasan a la nueva cuenta y los terminales en ejecución la usan desde su próxima solicitud. Orca también la indica en la configuración de Claude; la cuenta que muestra Claude Code se actualiza cuando se reinicia."
     },
     "title": "Cambio de cuenta",
     "description": "Convertir copia el inicio de sesión de la cuenta seleccionada sobre el archivo de inicio de sesión del agente, y antes guarda en su cuenta el inicio de sesión renovado del agente. Los chats pasan a la nueva cuenta; las terminales la usan cuando el agente se reinicia. Revertir la conversión deja el archivo del agente como está.",
@@ -32222,7 +32223,8 @@
     },
     "accountNumber": "Cuenta {{n}}",
     "cardConvert": "Los chats pasan a la cuenta seleccionada; las terminales la usan cuando el agente se reinicia.",
-    "active": "Activa"
+    "active": "Activa",
+    "cardConvertClaude": "Los chats pasan a la cuenta seleccionada y los terminales en ejecución la usan desde su próxima solicitud. La cuenta que muestra Claude Code se actualiza cuando se reinicia."
   },
   "fleet": {
     "member": {

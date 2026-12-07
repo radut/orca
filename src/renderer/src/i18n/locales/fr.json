@@ -32173,7 +32173,8 @@
     "exhausted": "Usage épuisé",
     "reach": {
       "live": "Les chats passent au nouveau compte ; les terminaux l’utilisent au redémarrage de {{agent}}.",
-      "nextSession": "Les sessions {{agent}} en cours gardent leur compte ; les chats inactifs et les nouvelles sessions utilisent le nouveau."
+      "nextSession": "Les sessions {{agent}} en cours gardent leur compte ; les chats inactifs et les nouvelles sessions utilisent le nouveau.",
+      "liveClaude": "Les chats passent au nouveau compte, et les terminaux en cours l’utilisent dès leur prochaine requête. Orca l’indique aussi dans la configuration de Claude ; le compte affiché par Claude Code se met à jour à son redémarrage."
     },
     "title": "Changement de compte",
     "description": "La conversion copie la connexion du compte sélectionné sur le fichier de connexion de l’agent, après avoir enregistré dans son compte la connexion renouvelée de l’agent. Les chats passent au nouveau compte ; les terminaux l’utilisent au redémarrage de l’agent. Annuler la conversion laisse le fichier de l’agent tel quel.",
@@ -32208,7 +32209,8 @@
     },
     "accountNumber": "Compte {{n}}",
     "cardConvert": "Les chats passent au compte sélectionné ; les terminaux l’utilisent au redémarrage de l’agent.",
-    "active": "Actif"
+    "active": "Actif",
+    "cardConvertClaude": "Les chats passent au compte sélectionné, et les terminaux en cours l’utilisent dès leur prochaine requête. Le compte affiché par Claude Code se met à jour à son redémarrage."
   },
   "fleet": {
     "member": {
