@@ -45,7 +45,9 @@ export type HostListOptions = {
 }
 
 /** This Orca's own version, the one status.get gives a paired client; null when it can't tell. */
-async function ownAppVersion(runtime: HostRegistryRuntime): Promise<string | null> {
+export async function ownAppVersion(
+  runtime: Pick<HostRegistryRuntime, 'getRuntimeId'>
+): Promise<string | null> {
   if (!runtime.getRuntimeId) {
     return null
   }
