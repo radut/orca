@@ -31529,5 +31529,68 @@
     "removal": {
       "replacementCheckoutKept": "Der Ordner blieb erhalten, da ihn jetzt ein neuer Checkout nutzt"
     }
+  },
+  "agentLogins": {
+    "converted": "Umschaltbar",
+    "convertBack": "Zurückwandeln",
+    "convert": "Umwandeln",
+    "removeAgent": "Entfernen",
+    "allExhausted": "Alle Konten haben ihre Nutzung aufgebraucht; Orca wechselt das Konto, sobald eines wieder Nutzung hat.",
+    "autoSwitch": "Konto wechseln, wenn die Nutzung aufgebraucht ist, und angehaltene Arbeit fortsetzen",
+    "inUse": "In Verwendung",
+    "use": "Verwenden",
+    "removeLogin": "Entfernen",
+    "addLogin": "Konto hinzufügen",
+    "addLoginNext": "Jetzt wie gewohnt bei {{agent}} anmelden; Orca behält dieses Konto hier.",
+    "addLoginName": "Name für dieses Konto",
+    "addLoginSubmit": "Hinzufügen",
+    "cancel": "Abbrechen",
+    "window": {
+      "session": "Sitzung",
+      "weekly": "Woche",
+      "monthly": "Monat",
+      "other": "Limit"
+    },
+    "notSignedIn": "Noch nicht angemeldet",
+    "exhaustedUntil": "Nutzung aufgebraucht bis {{time}}",
+    "exhausted": "Nutzung aufgebraucht",
+    "reach": {
+      "live": "Chats wechseln zum neuen Konto; Terminals übernehmen es, wenn {{agent}} neu startet.",
+      "nextSession": "Laufende {{agent}}-Sitzungen behalten ihr Konto; untätige Chats und neue Sitzungen nutzen das neue."
+    },
+    "title": "Kontowechsel",
+    "description": "Beim Konvertieren wird die Anmeldung des ausgewählten Kontos über die eigene Anmeldedatei des Agenten kopiert; die aufgefrischte Anmeldung des Agenten wird vorher in ihrem Konto gesichert. Chats wechseln zum neuen Konto; Terminals übernehmen es, wenn der Agent neu startet. Beim Zurückkonvertieren bleibt die Datei des Agenten, wie sie ist.",
+    "addAgent": "Weiteren Agenten über seine Anmeldedatei hinzufügen",
+    "agentName": "Name des Agenten",
+    "agentLoginPath": "Vollständiger Pfad seiner Anmeldedatei",
+    "addAgentSubmit": "Hinzufügen",
+    "systemDefaultLinked": "Systemstandard — {{account}}",
+    "notices": {
+      "allExhaustedTitle": "Alle {{agent}}-Konten haben ihre Nutzung aufgebraucht",
+      "allExhaustedAt": "Nächste Zurücksetzung: {{time}}. Orca wechselt dann zu diesem Konto und setzt fort.",
+      "allExhaustedUnknown": "Orca wechselt zum ersten Konto, das wieder Nutzung hat, und setzt dann fort.",
+      "accountChanged": "Konto für {{agent}} gewechselt",
+      "restartTerminal": "Konto gewechselt – starte {{agent}} im Terminal neu, um es zu verwenden.",
+      "switchedTitle": "{{agent}} nutzt jetzt {{account}}",
+      "switchedBody": "Die Nutzung von {{from}} ist aufgebraucht; angehaltene Arbeit geht mit {{account}} weiter.",
+      "reselectedBody": "Eine laufende Sitzung oder eine Anmeldung außerhalb von Orca hat die Anmeldung von {{agent}} geändert, daher hat Orca dieses Konto ausgewählt.",
+      "accountNumber": "Konto {{n}}"
+    },
+    "picker": {
+      "title": "Anderes Konto verwenden",
+      "heading": "Die Nutzung von {{account}} ist aufgebraucht. Weiter mit:"
+    },
+    "manualTitle": "Wird durch erneutes Anmelden gewechselt",
+    "reason": {
+      "keychain": "Die Anmeldung liegt im Schlüsselbund des Systems, den Orca nicht kopieren kann; zum Kontowechsel erneut anmelden.",
+      "ownAccounts": "Über die gespeicherten Konten auf dieser Seite wechseln.",
+      "database": "Die Anmeldung liegt in einer Datenbank mit den übrigen Daten; zum Kontowechsel erneut anmelden.",
+      "mixedConfig": "Die Schlüssel stehen in der Einstellungsdatei; dort ändern oder erneut anmelden.",
+      "followsClaude": "Nutzt das Claude-Code-Konto und wechselt daher mit Claude.",
+      "unknownLocation": "Keine einzelne Anmeldedatei bekannt; wer sie kennt, fügt sie unten über ihren Pfad hinzu."
+    },
+    "accountNumber": "Konto {{n}}",
+    "cardConvert": "Chats wechseln zum ausgewählten Konto; Terminals übernehmen es, wenn der Agent neu startet.",
+    "active": "Aktiv"
   }
 }

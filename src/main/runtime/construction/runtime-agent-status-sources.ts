@@ -103,6 +103,16 @@ export abstract class RuntimeAgentStatusSources extends OrcaRuntimeWithTerminalD
     return this.getAgentProviderSessionSnapshotFn?.(tabId) ?? []
   }
 
+  hasRunningAccountTerminal(agent: 'claude' | 'codex'): boolean {
+    return Array.from(this.ptysById.values()).some(
+      (pty) =>
+        pty.connected &&
+        !pty.connectionId &&
+        !pty.isWsl &&
+        (pty.launchAgent ?? pty.foregroundAgent) === agent
+    )
+  }
+
   getAgentStatusRowsForPane(paneKey: string): AgentStatusIpcPayload[] {
     return this.getAgentProviderSessionRowsForPaneFn?.(paneKey) ?? []
   }

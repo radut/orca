@@ -121,6 +121,8 @@ export type StartFullCycleProviderFetchesArgs = {
   codexFetchGated: boolean
   codexHomePath: string | null
   codexReadingAccount: UsageReadingAccount | undefined
+  /** A converted login's home: read usage from the backend only, never its local session files. */
+  codexBackendUsageOnly?: boolean
   missingWslCodexHome: ProviderRateLimits | null
   opencodeSkipped: boolean
   openCodeGoApiKey: string
@@ -267,6 +269,7 @@ export function startFullCycleProviderFetches(
             : fetchCodexRateLimits({
                 codexHomePath: args.codexHomePath,
                 readingAccount: args.codexReadingAccount,
+                backendUsageOnly: args.codexBackendUsageOnly,
                 networkProxySettings: args.networkProxySettings,
                 signal: codexSignal
               })
