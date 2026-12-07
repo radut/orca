@@ -6,7 +6,8 @@ import {
   PauseCircle,
   PlayCircle,
   ArrowUpRight,
-  Users
+  Users,
+  X
 } from 'lucide-react-native'
 import { ActionSheetModal } from '../components/sheets/ActionSheetModal'
 import { ConfirmModal } from '../components/sheets/ConfirmModal'
@@ -208,7 +209,17 @@ export function MobileFleetSheets({
                   icon: ArrowRightLeft,
                   closeBeforePress: true,
                   onPress: () => setSheet({ kind: 'move', host: sheet.host, worker: sheet.worker })
-                }
+                },
+                ...(sheet.worker.queuedMove && !sheet.worker.queuedMove.startedAt
+                  ? [
+                      {
+                        label: t('fleet.queuedMove.cancel', 'Cancel move'),
+                        icon: X,
+                        closeBeforePress: true,
+                        onPress: () => void actions.cancelMove(sheet.worker)
+                      }
+                    ]
+                  : [])
               ]
             : []
         }
@@ -217,8 +228,8 @@ export function MobileFleetSheets({
         visible={sheet?.kind === 'move'}
         title={t('fleet.moveDialog.target', 'Target host')}
         subtitle={t(
-          'fleet.moveDialog.description',
-          'It moves at the end of its current turn and continues there from that turn.'
+          'fleet.moveDialog.queuedDescription',
+          'It moves now if it is resting. If it is in a turn, the move is queued and runs when that turn ends; it continues there from that turn.'
         )}
         options={targets.map((h) => ({ value: h.environmentId, label: nameOf(h.environmentId) }))}
         selected=""
