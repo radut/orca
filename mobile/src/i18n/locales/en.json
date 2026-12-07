@@ -3585,9 +3585,6 @@
       "yes": "Yes"
     },
     "tabsSheet": {
-      "needsYou": "Needs you",
-      "working": "Working",
-      "everythingElse": "Everything else",
       "closeTab": "Close {{title}}",
       "panes_one": "{{count}} pane",
       "panes_other": "{{count}} panes",
@@ -3595,7 +3592,6 @@
       "stopWaiting": "{{title}} is waiting for you. Closing the tab stops it.",
       "stopWorking": "{{title}} is still working. Closing the tab stops it.",
       "stopConfirm": "Stop and close",
-      "olderCount": "{{count}} older",
       "closeFinished_one": "Close {{count}} finished tab",
       "closeFinished_other": "Close {{count}} finished tabs",
       "closeFinishedTitle_one": "Close {{count}} finished tab?",
