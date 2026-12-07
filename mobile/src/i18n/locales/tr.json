@@ -9179,11 +9179,8 @@
         "mobileHint": "İmaj repository@sha256:… biçiminde (digest). Etiketler virgülle ayrılmış key=value. Chart arşivini masaüstünden indirin."
       },
       "workers": {
-        "title": "Katılan worker'lar ({{n}})",
         "pool": "havuz {{name}}",
-        "hostLink": "kendi bağlantısı",
         "joined": "{{age}} katıldı",
-        "connected": "bağlı",
         "offline": "bağlı değil"
       },
       "links": {
@@ -9222,6 +9219,29 @@
         "title": "{{name}} havuzu silinsin mi?",
         "description": "Katılım bağlantıları çalışmaz olur, üyeleri boşaltılır ve ayrılır. Kümedeki dağıtımı da silin."
       }
+    },
+    "pools": {
+      "coordinator": "Koordinatör",
+      "workersOf": "{{name}} worker'ları"
+    },
+    "register": {
+      "kubernetes": "Kubernetes havuzu…",
+      "machine": "VM veya makine…",
+      "title": "Worker kaydet"
+    },
+    "tree": {
+      "kubernetes": "Kubernetes ve havuzlar ({{n}})",
+      "machine": "{{name}} · tek makinede {{n}} sunucu",
+      "machines": "VM'ler ve makineler ({{n}})",
+      "noMachines": "Bu koordinatör için henüz çalışan makine yok.",
+      "noPods": "Bu koordinatör için henüz çalışan pod veya havuz üyesi yok.",
+      "noResources": "henüz kaynak bildirilmedi",
+      "onMachine": "{{name}} üzerinde",
+      "otherCoordinators": "Diğer koordinatörler",
+      "pool": "Havuz {{name}} · {{n}} üye · {{load}} çalışıyor"
+    },
+    "agents": {
+      "more": "ve {{n}} tane daha"
     }
   },
   "hostFolders": {

@@ -32672,7 +32672,6 @@
       "error": "O coordenador não respondeu: {{reason}}",
       "loading": "Lendo a frota…",
       "sectionError": "Indisponível: {{reason}}",
-      "empty": "Só este coordenador está aqui. Pareie um servidor (Ajustes → Servidores) ou declare um pool com `orca pool-set` para executar trabalho em outro lugar.",
       "unreadable": "O coordenador respondeu num formato que este Orca não consegue ler. Atualize o Orca nos dois lados.",
       "titleOf": "Frota de {{name}}"
     },
@@ -32682,7 +32681,9 @@
       "events": "Eventos"
     },
     "pools": {
-      "empty": "Nenhum pool. Um pool cria e suspende hosts sob demanda, por exemplo pods do Kubernetes."
+      "empty": "Nenhum pool. Um pool cria e suspende hosts sob demanda, por exemplo pods do Kubernetes.",
+      "coordinator": "Coordenador",
+      "workersOf": "Workers de {{name}}"
     },
     "projects": {
       "title": "Limites por projeto"
@@ -32775,9 +32776,9 @@
       "away": "Ausente",
       "left": "Saiu",
       "lost": "Perdido",
-      "idle": "Sem trabalho aqui",
       "workerRunning": "1 worker em execução",
-      "workersRunning": "{{n}} workers em execução"
+      "workersRunning": "{{n}} workers em execução",
+      "noPlaced": "Nenhum worker alocado"
     },
     "age": {
       "seconds": "há {{n}} s",
@@ -32838,14 +32839,10 @@
         "imageHint": "repository@sha256:… (um digest, não uma tag)."
       },
       "workers": {
-        "title": "Workers que entraram ({{n}})",
         "pool": "pool {{name}}",
-        "hostLink": "link próprio",
         "joined": "entrou {{age}}",
         "connected": "conectado",
         "offline": "desconectado",
-        "empty": "Nenhuma máquina entrou ainda. Gere um link de entrada e execute `orca join` na máquina.",
-        "machine": "Uma máquina, {{n}} servidores",
         "actions": "Ações do worker {{name}}"
       },
       "links": {
@@ -32927,6 +32924,44 @@
     "sidebar": {
       "openOf": "Frota de {{name}}",
       "open": "Abrir frota"
+    },
+    "register": {
+      "kubernetes": "Pool do Kubernetes…",
+      "kubernetesHint": "Um pool aberto a entrada: copie os detalhes ou baixe o chart Helm com o Secret de entrada.",
+      "machine": "VM ou máquina…",
+      "machineHint": "Um link de entrada de uso único: execute `orca join` na máquina.",
+      "title": "Registrar worker"
+    },
+    "tree": {
+      "diskFree": "{{free}} de disco livre",
+      "kubernetes": "Kubernetes e pools ({{n}})",
+      "machine": "{{name}} · {{n}} servidores em uma máquina",
+      "machines": "VMs e máquinas ({{n}})",
+      "noMachines": "Nenhuma máquina trabalha para este coordenador ainda.",
+      "noPods": "Nenhum pod ou membro de pool trabalha para este coordenador ainda.",
+      "noResources": "nenhum recurso informado ainda",
+      "onMachine": "em {{name}}",
+      "pool": "Pool {{name}} · {{n}} membros · {{load}} em execução",
+      "showPools": "Pools e workers",
+      "unreachable": "sem resposta: {{reason}}",
+      "unreadable": "responde em um formato que este Orca não consegue ler",
+      "workers": "{{n}} workers",
+      "workersOf": "{{n}} de {{max}} workers"
+    },
+    "agents": {
+      "none": "Nenhum agente em execução",
+      "working": "{{n}} trabalhando",
+      "waiting": "{{n}} aguardando",
+      "idle": "{{n}} ociosos",
+      "one": "1 agente: {{states}}",
+      "many": "{{n}} agentes: {{states}}",
+      "stateWorking": "trabalhando",
+      "stateWaiting": "aguardando",
+      "stateIdle": "ocioso",
+      "error": "agentes não legíveis: {{reason}}",
+      "bot": "bot {{name}}",
+      "more": "e mais {{n}}",
+      "placed": "Workers alocados ({{n}})"
     }
   }
 }

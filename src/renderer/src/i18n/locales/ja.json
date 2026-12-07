@@ -31321,7 +31321,6 @@
       "error": "コーディネーターが応答しませんでした: {{reason}}",
       "loading": "フリートを読み込み中…",
       "sectionError": "取得できません: {{reason}}",
-      "empty": "ここにはこのコーディネーターだけがあります。別の場所で作業するには、サーバーをペアリングする（設定 → サーバー）か、`orca pool-set` でプールを宣言してください。",
       "unreadable": "コーディネーターの応答をこの Orca では読み取れません。両方の Orca を更新してください。",
       "titleOf": "{{name}} のフリート"
     },
@@ -31331,7 +31330,9 @@
       "events": "イベント"
     },
     "pools": {
-      "empty": "プールはありません。プールは必要に応じてホスト（例: Kubernetes の Pod）を作成・一時停止します。"
+      "empty": "プールはありません。プールは必要に応じてホスト（例: Kubernetes の Pod）を作成・一時停止します。",
+      "coordinator": "コーディネーター",
+      "workersOf": "{{name}} のワーカー"
     },
     "projects": {
       "title": "プロジェクトの上限"
@@ -31424,9 +31425,9 @@
       "away": "不在",
       "left": "離脱",
       "lost": "喪失",
-      "idle": "ここに作業なし",
       "workerRunning": "ワーカー1件が実行中",
-      "workersRunning": "ワーカー{{n}}件が実行中"
+      "workersRunning": "ワーカー{{n}}件が実行中",
+      "noPlaced": "配置済みワーカーなし"
     },
     "age": {
       "seconds": "{{n}} 秒前",
@@ -31487,14 +31488,10 @@
         "imageHint": "repository@sha256:…（タグではなくダイジェスト）。"
       },
       "workers": {
-        "title": "参加したワーカー（{{n}}）",
         "pool": "プール {{name}}",
-        "hostLink": "専用リンク",
         "joined": "{{age}} に参加",
         "connected": "接続中",
         "offline": "未接続",
-        "empty": "まだ参加したマシンはありません。参加リンクを生成し、そのマシンで `orca join` を実行してください。",
-        "machine": "1 台のマシン、サーバー {{n}} 台",
         "actions": "{{name}} のワーカー操作"
       },
       "links": {
@@ -31576,6 +31573,44 @@
     "sidebar": {
       "openOf": "{{name}} のフリート",
       "open": "フリートを開く"
+    },
+    "register": {
+      "kubernetes": "Kubernetes プール…",
+      "kubernetesHint": "参加可能なプール: 詳細をコピーするか、参加 Secret 付きの Helm チャートをダウンロードします。",
+      "machine": "VM またはマシン…",
+      "machineHint": "1 回限りの参加リンク: マシンで `orca join` を実行します。",
+      "title": "ワーカーを登録"
+    },
+    "tree": {
+      "diskFree": "ディスク空き {{free}}",
+      "kubernetes": "Kubernetes とプール ({{n}})",
+      "machine": "{{name}} · 1 台のマシンにサーバー {{n}}",
+      "machines": "VM とマシン ({{n}})",
+      "noMachines": "このコーディネーターで動くマシンはまだありません。",
+      "noPods": "このコーディネーターで動く Pod やプールメンバーはまだありません。",
+      "noResources": "リソース未報告",
+      "onMachine": "{{name}} 上",
+      "pool": "プール {{name}} · メンバー {{n}} · 実行中 {{load}}",
+      "showPools": "プールとワーカー",
+      "unreachable": "応答なし: {{reason}}",
+      "unreadable": "この Orca が読めない形式で応答しています",
+      "workers": "ワーカー {{n}}",
+      "workersOf": "ワーカー {{n}} / {{max}}"
+    },
+    "agents": {
+      "none": "実行中の Agent はありません",
+      "working": "作業中 {{n}}",
+      "waiting": "待機中 {{n}}",
+      "idle": "アイドル {{n}}",
+      "one": "Agent 1: {{states}}",
+      "many": "Agent {{n}}: {{states}}",
+      "stateWorking": "作業中",
+      "stateWaiting": "待機中",
+      "stateIdle": "アイドル",
+      "error": "Agent を読めません: {{reason}}",
+      "bot": "ボット {{name}}",
+      "more": "ほか {{n}} 件",
+      "placed": "配置済みワーカー ({{n}})"
     }
   }
 }
