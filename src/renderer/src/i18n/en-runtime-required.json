@@ -4536,6 +4536,9 @@
     },
     "move": {
       "ramFree": "{{ram}} free"
+    },
+    "pool": {
+      "membersLine": "{{busy}} busy · {{idle}} idle · {{starting}} starting of {{max}}"
     }
   }
 }
