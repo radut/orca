@@ -9190,15 +9190,9 @@
       "pod": "Pod éphémère",
       "ssh": "Hôte SSH"
     },
-    "trust": {
-      "owner": "Propriétaire",
-      "restricted": "Restreinte",
-      "none": "Aucune"
-    },
     "runsOn": "S’exécute sur {{name}}",
     "kindLine": "Type : {{kind}}",
     "poolLine": "Pool : {{pool}}",
-    "trustLine": "Confiance : {{trust}}",
     "openInFleetHint": "L’affiche dans Fleet"
   }
 }

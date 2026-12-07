@@ -9506,7 +9506,8 @@
       "move": "Move…",
       "open": "Open",
       "usage": "Usage by workspace",
-      "trust": "Trust…"
+      "trust": "Trust…",
+      "failed": "The coordinator refused: {{reason}}"
     },
     "projects": {
       "title": "Project limits"
@@ -9590,7 +9591,7 @@
         "versionMismatch": "This image has Orca {{image}}; this coordinator runs {{coordinator}}. Workers may miss newer features.",
         "persistent": "Persistent storage per pod",
         "persistentHint": "Keeps each pod’s workspaces and agent state on its own volume, so a restarted pod resumes its work in place. Off: pods use temporary disk; a restarted pod starts empty and its work moves to another host.",
-        "mobileChartHint": "Pods start at restricted trust. Once created, open the pool and copy its install command."
+        "mobileSignInHint": "Pods start with Worker system login: agents use the login signed in on each pod. Once created, open the pool and copy its install command."
       },
       "workers": {
         "pool": "pool {{name}}",
@@ -9764,16 +9765,17 @@
       "workspaceCount": "{{count}} workspaces"
     },
     "trustDialog": {
-      "title": "Trust in {{name}}",
-      "ownerConfirm": "Owner trust gives {{name}} full access, lent logins included. Give it only to a machine you control.",
-      "giveOwner": "Give full access",
-      "owner": "Owner",
-      "ownerHelp": "Full access: runs workers, gets lent logins and takes every move.",
-      "restricted": "Restricted",
-      "restrictedHelp": "Runs workers, but gets no lent logins and no moves that need more trust.",
-      "none": "None",
-      "noneHelp": "No work goes there until trust is raised.",
-      "ownerTitle": "Give {{name}} owner trust?"
+      "kept": "{{name}} is still at {{tier}}: the coordinator did not keep the change.",
+      "coordinatorLogins": "Logins from coordinator",
+      "coordinatorLoginsHelp": "This coordinator lends its Claude and Codex logins to every agent it starts there. Full access.",
+      "systemLogin": "Worker system login",
+      "systemLoginHelp": "Agents use the Claude or Codex login signed in on that host itself; this coordinator hands it no logins.",
+      "notApproved": "Not approved yet",
+      "notApprovedHelp": "Not approved yet: choose how agents sign in. It takes no work until then.",
+      "signInTitle": "How agents sign in on {{name}}",
+      "lendTitle": "Lend this coordinator’s logins to {{name}}?",
+      "lendConfirm": "Logins from coordinator gives {{name}} full access, this coordinator’s logins included. Choose it only for a machine you control.",
+      "lendLogins": "Lend logins"
     }
   },
   "hostRunLocation": {
@@ -9785,15 +9787,10 @@
       "pod": "Ephemeral pod",
       "ssh": "SSH host"
     },
-    "trust": {
-      "owner": "Owner",
-      "restricted": "Restricted",
-      "none": "None"
-    },
     "runsOn": "Runs on {{name}}",
     "kindLine": "Kind: {{kind}}",
     "poolLine": "Pool: {{pool}}",
-    "trustLine": "Trust: {{trust}}",
-    "openInFleetHint": "Shows it in Fleet"
+    "openInFleetHint": "Shows it in Fleet",
+    "signInLine": "Agents sign in with: {{trust}}"
   }
 }
