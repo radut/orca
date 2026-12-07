@@ -122,3 +122,33 @@ export const WorkerTransferApplyParams = lazyZodSchema(() =>
 export const WorkerTransferDiscardParams = lazyZodSchema(() =>
   z.object({ transferId: TransferId() }).strict()
 )
+
+/** A transfer the coordinator ran, recorded also on a host one of its workers runs on, so that
+ *  worker's own `transfers` lists it. `dispatch` is that worker. */
+export const WorkerTransferNoteParams = lazyZodSchema(() =>
+  z
+    .object({
+      dispatch: Id(),
+      transfer: z
+        .object({
+          id: z.string().min(1).max(128),
+          kind: z.enum(WORKER_TRANSFER_KINDS),
+          fromDispatchId: Id(),
+          toDispatchId: Id().nullable(),
+          targetKey: z.string().min(1).max(512),
+          fromHost: z.string().min(1).max(256),
+          toHost: z.string().min(1).max(256),
+          seq: z.number().int().min(1),
+          ref: z.string().max(512).nullable(),
+          tip: Sha().nullable(),
+          commitCount: z.number().int().min(0),
+          files: z.array(z.string().min(1).max(4096)).max(100_000),
+          inbox: z.string().max(4096).nullable(),
+          reviewWorkspaceId: z.string().max(256).nullable(),
+          bytes: z.number().int().min(0),
+          createdAt: z.iso.datetime()
+        })
+        .strict()
+    })
+    .strict()
+)
