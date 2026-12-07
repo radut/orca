@@ -8640,8 +8640,6 @@
       "workerRam": "Worker 記憶體",
       "ofBudget": "{{used}} / {{limit}}",
       "noBudget": "{{used}}，未設定預算",
-      "freeRam": "可用記憶體",
-      "freeOf": "{{total}} 中可用 {{free}}",
       "workers": "Worker",
       "workersOf": "{{n}}/{{max}}"
     },
