@@ -12,9 +12,10 @@ import {
   CONNECTOR_SOURCES
 } from '../../../src/shared/connectors/external-conversation-link'
 import type { Translate } from '../i18n/mobile-i18n'
+import { uiDateTimeFormat } from '../i18n/ui-intl-locale'
 
 function lineWords(t: Translate, intlLocale: string): BotSettingsLineWords {
-  return { t, format: (at, options) => new Intl.DateTimeFormat(intlLocale, options).format(at) }
+  return { t, format: (at, options) => uiDateTimeFormat(options, intlLocale).format(at) }
 }
 
 /** "Twice a day, 8 AM and 1 PM · last looked 1:02 PM". */
