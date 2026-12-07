@@ -1,0 +1,3 @@
+{{ .Values.replicas }} member(s) of pool {{ .Values.pool.name }} start and join {{ .Values.coordinator.address }}:{{ .Values.coordinator.port }}
+with the link in Secret {{ include "orca-worker-pool.joinSecret" . }} (key {{ .Values.join.key }}).
+They appear in Orca under Fleet > Pools > {{ .Values.pool.name }}. Scale with --set replicas=N (seats permitting).
