@@ -27,8 +27,7 @@
       "weeklyWindow": "7 天",
       "signedOut": "已登出",
       "addAccount": "新增帳戶",
-      "signIn": "登入",
-      "removeFailed": "無法移除帳戶"
+      "signIn": "登入"
     },
     "claude": {
       "usageSignInLabel": "重新登入",
@@ -84,6 +83,29 @@
       "remove": "移除帳號",
       "removeTitle": "要移除 {{account}} 嗎？",
       "removeMessage": "Orca 會從電腦刪除此已儲存的 {{agent}} 登入。此操作無法復原。"
+    },
+    "manage": {
+      "rename": "重新命名",
+      "signInAgain": "重新登入",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "remove": "移除帳號",
+      "renameTitle": "重新命名帳號",
+      "renameHint": "留空即顯示登入電子郵件。",
+      "renameFailed": "無法重新命名帳號",
+      "removeTitle": "要移除 {{account}} 嗎？",
+      "removeClaudeMessage": "Orca 會在電腦上刪除此帳號專屬的 Claude 資料夾及其中儲存的登入資訊。你的系統預設登入與共用的聊天記錄會保留。若此帳號目前選用中，下次啟動的 Claude 會使用系統預設。",
+      "removeCodexMessage": "Orca 會在電腦上刪除此帳號的 Codex 資料夾，包括其登入資訊與 MCP 登入。此操作無法復原。若此帳號目前選用中，下次啟動的 Codex 會使用系統預設。",
+      "removeFailed": "無法移除帳號",
+      "removed": "已移除 {{account}}",
+      "orderFailed": "無法儲存帳號順序",
+      "automaticSwitching": "自動切換",
+      "automaticSwitchingDesktopOnly": "請在桌面版 Orca 設定中開啟或關閉自動切換與暫停的帳號。",
+      "on": "開啟",
+      "off": "關閉",
+      "paused": "已暫停",
+      "actions": "帳號動作",
+      "longPressHint": "長按帳號即可重新命名、調整順序或移除。"
     }
   },
   "agentHistory": {
@@ -4535,10 +4557,6 @@
       "bots": "機器人",
       "title": "共用連結",
       "description": "你發布的連結。"
-    },
-    "accounts": {
-      "claudeRemoveProfile": "Orca 會刪除 {{host}} 上此帳戶專屬的 Claude 資料夾，以及其中儲存的登入資訊。「系統預設」的登入資訊，以及與它共用的聊天記錄都會保留。如果目前選取的是此帳戶，下次啟動 Claude 時會改用「系統預設」。",
-      "codexRemoveHome": "Orca 會刪除此帳戶在 {{host}} 上的 Codex 資料夾，包括其中的登入資訊和 MCP 登入。此操作無法復原。如果目前選取的是此帳戶，下次啟動 Codex 時會改用「系統預設」。"
     }
   },
   "sourceControl": {
@@ -6237,14 +6255,6 @@
           "StatusBar": {
             "c676918adc": "系統預設"
           }
-        }
-      },
-      "settings": {
-        "AccountsPane": {
-          "699680a328": "移除帳戶",
-          "remoteServerFallback": "遠端伺服器",
-          "63843e37e2": "移除 Claude 帳戶？",
-          "0d47394635": "移除 Codex 帳戶？"
         }
       }
     },
