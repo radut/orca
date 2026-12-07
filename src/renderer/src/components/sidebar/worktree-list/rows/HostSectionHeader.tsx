@@ -11,6 +11,7 @@ import { getHostHeaderDetail } from './host-header-detail'
 import { getVmStateLabel, VmStateIcon } from '../../workspace-card/surface/WorktreeCardVmStateBadge'
 import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { HostSectionFleetButton } from '../../../fleet/HostSectionFleetButton'
+import { HostSectionHostName } from '../../../fleet/HostSectionHostName'
 
 function SectionMetricsBadge({ count }: { count: number }): React.JSX.Element {
   const t = useTranslate()
@@ -145,14 +146,14 @@ export function HostSectionHeader({
         {row.vmState ? null : <HostHeaderHealthIcon health={row.health} />}
         {/* Why: badge hugs the label (like repo headers) instead of floating by the hover controls. */}
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          <span
+          <HostSectionHostName
+            environmentId={runtimeEnvironmentId}
+            label={translateHostDisplayLabel(row)}
             className={cn(
               'min-w-0 truncate text-[12px] font-semibold leading-4',
               isDisconnected || isSuspended ? 'text-muted-foreground' : 'text-foreground'
             )}
-          >
-            {translateHostDisplayLabel(row)}
-          </span>
+          />
           {detail ? (
             <span
               className={cn(
