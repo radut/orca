@@ -9337,6 +9337,33 @@
     "computerUse": {
       "ready": "Bilgisayar kullanımı",
       "unavailable": "Bilgisayar kullanımı kullanılamıyor"
+    },
+    "usage": {
+      "loading": "Kullanım okunuyor…",
+      "old": "Çalışma alanına göre kullanımı görmek için bu ana bilgisayardaki Orca’yı güncelleyin.",
+      "error": "Ana bilgisayar yanıt vermedi: {{reason}}",
+      "empty": "Bu ana bilgisayarda terminal veya ajan çalışmıyor.",
+      "cpu": "CPU %{{value}}",
+      "terminal": "Terminal {{n}}",
+      "pid": "pid {{pid}}",
+      "title": "Çalışma alanına göre kullanım",
+      "sortBy": "Sırala",
+      "sort": {
+        "memory": "Bellek",
+        "cpu": "CPU",
+        "name": "Ad"
+      },
+      "column": {
+        "name": "Ad",
+        "cpu": "CPU",
+        "memory": "Bellek"
+      },
+      "summary_one": "{{memory}} · CPU %{{cpu}}, {{count}} çalışma alanında",
+      "summary_other": "{{memory}} · CPU %{{cpu}}, {{count}} çalışma alanında",
+      "terminalCount_one": "{{count}} terminal",
+      "terminalCount_other": "{{count}} terminal",
+      "workspaceCount_one": "{{count}} çalışma alanı",
+      "workspaceCount_other": "{{count}} çalışma alanı"
     }
   },
   "hostFolders": {
