@@ -31563,11 +31563,9 @@
         "copied": "プールの詳細をコピーしました",
         "coordinator": "コーディネーター",
         "saved": "保存しました。Secret を適用してから helm install を実行してください（README.md を参照）。",
-        "saveFailed": "アーカイブを保存できませんでした: {{reason}}",
         "joinable": "参加可能",
         "seats": "席",
-        "download": "アーカイブをダウンロード",
-        "archiveHint": "アーカイブには Helm チャート、参加用 Secret（values.yaml には含めません）、2 つのコマンドを記した README が入っています。ダウンロードのたびに新しいプールリンクが発行されます。"
+        "download": "アーカイブをダウンロード"
       },
       "deletePoolDialog": {
         "confirm": "プールを削除",
