@@ -31979,11 +31979,9 @@
         "copied": "Pool-Details kopiert",
         "coordinator": "Koordinator",
         "saved": "Gespeichert. Wende das Secret an, dann helm install (siehe README.md).",
-        "saveFailed": "Archiv konnte nicht gespeichert werden: {{reason}}",
         "joinable": "beitrittsfähig",
         "seats": "Plätze",
-        "download": "Archiv herunterladen",
-        "archiveHint": "Das Archiv enthält das Helm-Chart, das Beitritts-Secret (außerhalb von values.yaml) und eine README mit den zwei Befehlen. Jeder Download erzeugt einen neuen Pool-Link."
+        "download": "Archiv herunterladen"
       },
       "deletePoolDialog": {
         "confirm": "Pool löschen",
