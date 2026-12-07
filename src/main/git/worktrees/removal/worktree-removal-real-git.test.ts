@@ -13,7 +13,7 @@ import {
   writeFile
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 
 import { promisify } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -741,9 +741,13 @@ describe('worktree removal against the real Git binary', () => {
       const adminPath = (await readFile(join(relativeWorktree, '.git'), 'utf8'))
         .trim()
         .replace(/^gitdir: /, '')
-      const resolvedAdmin = join(relativeWorktree, adminPath)
+      // Git < 2.48 ignores useRelativePaths and writes an absolute marker.
+      const resolvedAdmin = resolve(relativeWorktree, adminPath)
       const rawBacklink = (await readFile(join(resolvedAdmin, 'gitdir'), 'utf8')).trim()
-      expect(rawBacklink.startsWith('..')).toBe(true)
+      expect(
+        rawBacklink.startsWith('..'),
+        `git >= 2.48 writes a relative backlink: ${rawBacklink}`
+      ).toBe(true)
 
       await unlink(join(relativeWorktree, '.git'))
       await writeFile(join(relativeWorktree, 'keep.txt'), 'relative keep\n')
