@@ -1368,7 +1368,11 @@
     "orchestration.fleetWorkerMoveCancel",
     "orchestration.fleetHostUseAsWorker",
     "orchestration.fleetHostStopWorker",
-    "orchestration.fleetComputerUseOffer"
+    "orchestration.fleetComputerUseOffer",
+    "orchestration.chatMove",
+    "orchestration.chatArchiveSeal",
+    "orchestration.chatArchiveRestore",
+    "orchestration.chatArchiveSettle"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
