@@ -75,7 +75,15 @@
       "header": "{{agent}}-Kontowechsel",
       "accountNumber": "Konto {{n}}",
       "convertHelp": "Chats wechseln zum ausgewählten Konto; Terminals übernehmen es, wenn der Agent neu startet.",
-      "convertHelpClaude": "Chats wechseln zum ausgewählten Konto, und laufende Terminals verwenden es ab ihrer nächsten Anfrage. Das in Claude Code angezeigte Konto aktualisiert sich beim Neustart."
+      "convertHelpClaude": "Chats wechseln zum ausgewählten Konto, und laufende Terminals verwenden es ab ihrer nächsten Anfrage. Das in Claude Code angezeigte Konto aktualisiert sich beim Neustart.",
+      "add": "Konto hinzufügen",
+      "addTitle": "{{agent}}-Konto hinzufügen",
+      "addHint": "Orca stellt {{agent}} auf die neue, leere Anmeldung um. Melde dich im Agenten auf dem Computer an, um sie zu füllen.",
+      "addPlaceholder": "Name, z. B. Arbeit",
+      "addSubmit": "Hinzufügen",
+      "remove": "Konto entfernen",
+      "removeTitle": "{{account}} entfernen?",
+      "removeMessage": "Orca löscht diese gespeicherte {{agent}}-Anmeldung vom Computer. Das kann nicht rückgängig gemacht werden."
     }
   },
   "agentHistory": {
