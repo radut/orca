@@ -32471,5 +32471,26 @@
       "openInFleet": "Fleet에서 보기",
       "menuItem": "호스트 사용량"
     }
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "이 컴퓨터",
+      "coordinator": "코디네이터",
+      "paired": "페어링된 호스트",
+      "vm": "가상 머신",
+      "pod": "임시 Pod",
+      "ssh": "SSH 호스트"
+    },
+    "trust": {
+      "owner": "소유자",
+      "restricted": "제한됨",
+      "none": "없음"
+    },
+    "runsOn": "{{name}}에서 실행 중",
+    "kindLine": "종류: {{kind}}",
+    "poolLine": "풀: {{pool}}",
+    "trustLine": "신뢰: {{trust}}",
+    "openInFleet": "클릭하면 Fleet에서 표시",
+    "localCoordinator": "{{local}} · 코디네이터"
   }
 }
