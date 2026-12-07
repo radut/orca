@@ -13,8 +13,14 @@ import {
   fleetHostUndrain,
   fleetPoolSuspendIdle,
   fleetProjectLimitSet,
-  fleetWorkerMove
+  fleetWorkerMove,
+  fleetWorkerMoveCancel
 } from './fleet-operations'
+import { useMobileTranslation } from '../i18n/use-mobile-translation'
+import {
+  queuedMoveAnswer,
+  queuedMoveToast
+} from '../../../src/shared/orchestration/fleet-dashboard/fleet-queued-move'
 
 export type DrainPlan = {
   plan: { dispatchId: string; title: string | null; to: string | null; why: string | null }[]
@@ -54,6 +60,7 @@ export function useMobileFleetActions(
   reload: () => void,
   showToast: (message: string) => void
 ) {
+  const t = useMobileTranslation()
   const [sheet, setSheet] = useState<FleetSheet | null>(null)
   const [busy, setBusy] = useState(false)
   const run = useCallback(
@@ -113,9 +120,20 @@ export function useMobileFleetActions(
         )
       ),
     move: (worker: FleetHostWorker, to: string) =>
-      run(async (c) =>
-        fleetWorkerMove.interpret(
+      run(async (c) => {
+        const result = fleetWorkerMove.interpret(
           await fleetWorkerMove.request(c, { dispatch: worker.dispatchId, to })
+        )
+        const queued = queuedMoveAnswer(result)
+        if (queued) {
+          const { text, warning } = queuedMoveToast(t, queued)
+          showToast(warning ? `${text}. ${warning}` : text)
+        }
+      }),
+    cancelMove: (worker: FleetHostWorker) =>
+      run(async (c) =>
+        fleetWorkerMoveCancel.interpret(
+          await fleetWorkerMoveCancel.request(c, { dispatch: worker.dispatchId })
         )
       ),
     suspendIdle: (pool: FleetPool) =>

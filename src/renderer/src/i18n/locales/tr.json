@@ -32223,10 +32223,10 @@
     },
     "moveDialog": {
       "title": "{{name}} taşınsın mı?",
-      "description": "Mevcut turunun sonunda taşınır ve orada o turdan devam eder.",
       "confirm": "Taşı",
       "none": "Şu anda iş kabul eden başka etkin ana makine yok.",
-      "target": "Hedef ana makine"
+      "target": "Hedef ana makine",
+      "queuedDescription": "Dinleniyorsa hemen taşınır. Bir turun ortasındaysa taşıma sıraya alınır ve o tur bitince çalışır; orada o turdan devam eder."
     },
     "drain": {
       "waiting": "turunun bitmesini bekliyor",
@@ -32318,7 +32318,8 @@
       "startBlocked": "Bir başlatma reddedildi: {{reason}}",
       "movedFresh": "Bir worker {{from}} konumundan {{to}} konumuna taşındı ve baştan başladı",
       "resumed": "Bir worker {{to}} üzerinde sürdürüldü ({{from}} üzerindeydi), {{turn}}. turdan",
-      "moved": "Bir worker {{from}} konumundan {{to}} konumuna taşındı, {{turn}}. turdan sürdürüldü"
+      "moved": "Bir worker {{from}} konumundan {{to}} konumuna taşındı, {{turn}}. turdan sürdürüldü",
+      "queuedMoveFailed": "{{to}} için sıradaki taşıma çalışmadı: {{reason}}"
     },
     "join": {
       "generate": "Worker katılım bağlantısı oluştur…",
@@ -32466,6 +32467,13 @@
       "bot": "bot {{name}}",
       "more": "ve {{n}} tane daha",
       "placed": "Yerleştirilen worker'lar ({{n}})"
+    },
+    "queuedMove": {
+      "queued": "Sıraya alındı: mevcut tur bitince {{host}} üzerine taşınacak",
+      "warning": "O zaman çalışmayabilir: {{reason}}",
+      "badge": "Bu turdan sonra {{host}} üzerine taşınıyor",
+      "moving": "{{host}} üzerine taşınıyor…",
+      "cancel": "Taşımayı iptal et"
     }
   },
   "statusBar": {

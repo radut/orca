@@ -31790,10 +31790,10 @@
     },
     "moveDialog": {
       "title": "{{name}} verschieben?",
-      "description": "Er zieht am Ende seines aktuellen Zugs um und macht dort ab diesem Zug weiter.",
       "confirm": "Verschieben",
       "none": "Kein anderer aktiver Host nimmt gerade Arbeit an.",
-      "target": "Ziel-Host"
+      "target": "Ziel-Host",
+      "queuedDescription": "Ruht er, zieht er sofort um. Ist er mitten in einem Zug, wird der Umzug vorgemerkt und läuft, sobald dieser Zug endet; dort macht er ab diesem Zug weiter."
     },
     "drain": {
       "waiting": "wartet auf das Ende seines Zugs",
@@ -31885,7 +31885,8 @@
       "startBlocked": "Ein Start wurde abgelehnt: {{reason}}",
       "movedFresh": "Ein Worker ist von {{from}} nach {{to}} umgezogen und hat neu begonnen",
       "resumed": "Ein Worker wurde auf {{to}} fortgesetzt (war auf {{from}}), ab Zug {{turn}}",
-      "moved": "Ein Worker ist von {{from}} nach {{to}} umgezogen, fortgesetzt ab Zug {{turn}}"
+      "moved": "Ein Worker ist von {{from}} nach {{to}} umgezogen, fortgesetzt ab Zug {{turn}}",
+      "queuedMoveFailed": "Ein vorgemerkter Umzug nach {{to}} lief nicht: {{reason}}"
     },
     "join": {
       "generate": "Worker-Beitrittslink erzeugen…",
@@ -32033,6 +32034,13 @@
       "bot": "Bot {{name}}",
       "more": "und {{n}} weitere",
       "placed": "Platzierte Worker ({{n}})"
+    },
+    "queuedMove": {
+      "queued": "In Warteschlange: zieht nach {{host}} um, sobald der aktuelle Zug endet",
+      "warning": "Dann klappt es womöglich nicht: {{reason}}",
+      "badge": "Zieht nach diesem Zug nach {{host}} um",
+      "moving": "Zieht jetzt nach {{host}} um…",
+      "cancel": "Umzug abbrechen"
     }
   },
   "statusBar": {
