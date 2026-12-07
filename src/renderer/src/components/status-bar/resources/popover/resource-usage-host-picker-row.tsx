@@ -4,34 +4,46 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   canonicalExecutionHostId,
-  getCurrentLocalPlatform,
-  LOCAL_EXECUTION_HOST_ID,
-  type ExecutionHostId
+  LOCAL_EXECUTION_HOST_ID
 } from '../../../../../../shared/execution-host/execution-host'
-import {
-  formatHostRamShort,
-  hostCpuLoadPercent
-} from '../../../../../../shared/orchestration/hosts/host-usage-numbers'
+import { formatMib } from '../../../../../../shared/orchestration/hosts/host-resources-contract'
 import { usageHostTarget } from '../../host-usage/host-usage-active-host'
 import { useHostUsage } from '../../host-usage/use-host-usage'
 import { HostScopeSelect } from '../../../settings/host-scope/HostScopeSelect'
 import type { ResourceHostGroup } from '../workspace-attribution/resource-host-groups'
+import type { ResourceFleet } from '../fleet/use-resource-fleets'
+import {
+  isFleetPickKey,
+  type ResourceFleetPick,
+  type ResourceHostKey
+} from '../fleet/resource-fleet-picks'
+import { hostUsageShort, localHostLabel, resourceHostOptions } from '../fleet/resource-host-options'
 import { RESOURCE_ROW_CLS } from './resource-usage-metrics'
 
 /** The host picker above the Resources list, the same one Settings and Fleet use, with the CPU and
- *  memory the status bar reads for the picked host. */
+ *  memory the status bar reads for the picked host; a fleet worker shows what its coordinator
+ *  last heard from it. */
 export function ResourceHostPickerRow({
   groups,
+  fleets,
+  picks,
+  pick,
   selectedHostId,
   onChoose
 }: {
   groups: readonly ResourceHostGroup[]
-  selectedHostId: ExecutionHostId
-  onChoose: (hostId: ExecutionHostId) => void
+  fleets: readonly ResourceFleet[]
+  picks: readonly ResourceFleetPick[]
+  pick: ResourceFleetPick | null
+  selectedHostId: ResourceHostKey
+  onChoose: (hostId: ResourceHostKey) => void
 }): React.JSX.Element {
   const t = useTranslate()
   // SSH hosts have no status route, so they show their name only.
-  const target = useMemo(() => usageHostTarget(selectedHostId), [selectedHostId])
+  const target = useMemo(
+    () => (isFleetPickKey(selectedHostId) ? null : usageHostTarget(selectedHostId)),
+    [selectedHostId]
+  )
   const contactKey = useAppStore((s) => {
     const status =
       target?.kind === 'environment'
@@ -40,24 +52,23 @@ export function ResourceHostPickerRow({
     return `${status?.connectionGeneration ?? 0}:${status?.hostContactEpoch ?? 0}`
   })
   const reading = useHostUsage(target, contactKey)
-  const localLabel =
-    getCurrentLocalPlatform() === 'darwin'
-      ? t('resourceManager.host.thisMac', 'This Mac')
-      : t('statusBar.hostUsage.thisComputer', 'This computer')
-  const options = groups.map((group) => ({
-    value: group.hostId,
-    label: group.hostId === LOCAL_EXECUTION_HOST_ID ? localLabel : group.label,
-    keywords: [group.hostId]
-  }))
-  const cpu = reading ? hostCpuLoadPercent(reading.resources) : null
-  const usage = reading
+  const localLabel = localHostLabel(t)
+  const options = resourceHostOptions({ t, groups, fleets, picks, localLabel })
+  const workerResources = pick?.kind === 'worker' ? (pick.host.facts?.resources ?? null) : null
+  const usage = workerResources
     ? [
-        cpu === null ? null : t('statusBar.hostUsage.cpuShort', 'CPU {{value}}%', { value: cpu }),
-        formatHostRamShort(reading.resources)
+        hostUsageShort(t, workerResources),
+        workerResources.diskFreeMib === null
+          ? null
+          : t('statusBar.hostUsage.diskShort', '{{value}} free', {
+              value: formatMib(workerResources.diskFreeMib)
+            })
       ]
         .filter((part) => part !== null)
         .join(' · ')
-    : null
+    : reading && !pick
+      ? hostUsageShort(t, reading.resources)
+      : null
   return (
     <div
       className={cn(RESOURCE_ROW_CLS, 'hover:bg-transparent')}
@@ -67,12 +78,18 @@ export function ResourceHostPickerRow({
         value={selectedHostId}
         options={options}
         onValueChange={(value) =>
-          onChoose(canonicalExecutionHostId(value) ?? LOCAL_EXECUTION_HOST_ID)
+          onChoose(
+            isFleetPickKey(value)
+              ? value
+              : (canonicalExecutionHostId(value) ?? LOCAL_EXECUTION_HOST_ID)
+          )
         }
       />
       <span className="min-w-0 flex-1" />
       {usage && (
-        <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">{usage}</span>
+        <span className="min-w-0 truncate text-2xs tabular-nums text-muted-foreground">
+          {usage}
+        </span>
       )}
     </div>
   )

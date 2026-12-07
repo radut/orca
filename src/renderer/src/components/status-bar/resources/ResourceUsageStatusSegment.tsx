@@ -2,7 +2,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Activity, Terminal } from 'lucide-react'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { ResourcePtyPanel, type ResourcePtyEndAllConfirmation } from './pty/ResourcePtyPanel'
-import React, { useRef, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -31,6 +31,10 @@ import { renderResourceUsageKillDialog } from './popover/resource-usage-kill-dia
 import { WorkspaceSpaceCompactPanel } from '../workspace-storage/WorkspaceSpaceCompactPanel'
 import { AppSection } from './popover/resource-usage-metrics'
 import { ResourceHostPickerRow } from './popover/resource-usage-host-picker-row'
+import { useResourceFleets } from './fleet/use-resource-fleets'
+import { fleetWorkerHosts, resourceFleetPicks } from './fleet/resource-fleet-picks'
+import { ResourceFleetUsage } from './fleet/ResourceFleetUsage'
+import { coordinatorLabel, localHostLabel } from './fleet/resource-host-options'
 import { ResourceAppLeakHint } from './popover/resource-usage-app-leak-hint'
 import { useResourcePickedHost } from './use-resource-picked-host'
 
@@ -87,7 +91,13 @@ export function ResourceUsageStatusSegment(): React.JSX.Element {
     runKillConfirmed,
     openSpaceResults
   } = controller
-  const { hostGroup, selectedHostId, chooseHost, isLocal } = useResourcePickedHost(hostGroups)
+  const fleets = useResourceFleets(open)
+  const picks = useMemo(() => resourceFleetPicks(fleets), [fleets])
+  const { hostGroup, selectedHostId, chooseHost, isLocal, pick, fleet } = useResourcePickedHost(
+    hostGroups,
+    fleets,
+    picks
+  )
 
   return (
     <Popover
@@ -205,10 +215,20 @@ export function ResourceUsageStatusSegment(): React.JSX.Element {
               <div className="shrink-0 px-1 pt-1">
                 <ResourceHostPickerRow
                   groups={hostGroups}
+                  fleets={fleets}
+                  picks={picks}
+                  pick={pick}
                   selectedHostId={selectedHostId}
                   onChoose={chooseHost}
                 />
               </div>
+              {fleet ? (
+                <ResourceFleetUsage
+                  coordinatorLabel={coordinatorLabel(fleet, localHostLabel(t))}
+                  workers={fleetWorkerHosts(picks, fleet)}
+                  pick={pick}
+                />
+              ) : null}
               {isLocal && ownerSplit && (
                 <div className="min-h-0 max-h-[40%] overflow-y-auto scrollbar-sleek">
                   {renderResourceUsageSummary(
