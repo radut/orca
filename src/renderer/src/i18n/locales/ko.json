@@ -32460,7 +32460,6 @@
     "runsOn": "{{name}}에서 실행 중",
     "kindLine": "종류: {{kind}}",
     "poolLine": "풀: {{pool}}",
-    "openInFleet": "클릭하면 Fleet에서 표시",
-    "localCoordinator": "{{local}} · 코디네이터"
+    "openInFleet": "클릭하면 Fleet에서 표시"
   }
 }
