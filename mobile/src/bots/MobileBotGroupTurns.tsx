@@ -46,6 +46,7 @@ import { projectStructuredAgentStartItem } from '../../../src/shared/native-chat
 import { botCodedText } from '../../../src/shared/bots/bot-failure-copy'
 import { isQuietBotGroupWake } from '../../../src/shared/bots/bot-group-quiet-wake'
 import { MobileBotGroupPeerRequestLine } from './MobileBotGroupPeerRequestLine'
+import { MobileFolderCodeBlockRunScope } from '../components/markdown/blocks/mobile-code-block-run'
 import { useThemedStyles } from '../theme/themed-styles'
 
 export type MobileBotGroupSession = StructuredMobileSession & {
@@ -327,16 +328,22 @@ export function MobileBotGroupTurn({
                   {botCodedText(turn.error, turn.failure, t)}
                 </Text>
               ) : null}
-              {shown.map((message) => (
-                <MobileNativeChatMessage
-                  key={message.id}
-                  message={message}
-                  fontScale={fontScale}
-                  activeTurnIsWorking={working}
-                  mayStillGrow={working}
-                  withoutMeta
-                />
-              ))}
+              {/* A member's shell blocks run in its own folder on the room's host. */}
+              <MobileFolderCodeBlockRunScope
+                client={client}
+                worktreeId={imageSource?.worktreeId ?? null}
+              >
+                {shown.map((message) => (
+                  <MobileNativeChatMessage
+                    key={message.id}
+                    message={message}
+                    fontScale={fontScale}
+                    activeTurnIsWorking={working}
+                    mayStillGrow={working}
+                    withoutMeta
+                  />
+                ))}
+              </MobileFolderCodeBlockRunScope>
               {!working && (settled || turn.error || shown.length > 0) ? (
                 <View
                   style={[

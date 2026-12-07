@@ -5,12 +5,16 @@ import {
   type CodeBlockScriptRunner
 } from '../../../../../src/shared/code-block-terminal-run'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
+import { isMobileMethodUnavailableError } from '../../../transport/rpc/mobile-method-unavailable'
 
-/** Runs a code block in a background terminal of this workspace and reports its output; null elsewhere. */
-export const MobileCodeBlockRunContext = createContext<CodeBlockScriptRunner | null>(null)
+/** Runs a code block in a background terminal of this workspace and reports its output; `outdated`
+ *  when the host's Orca predates Play, so the block says to update it; null elsewhere. */
+export type MobileCodeBlockRun = CodeBlockScriptRunner | 'outdated' | null
+
+export const MobileCodeBlockRunContext = createContext<MobileCodeBlockRun>(null)
 
 /** The session's runner. Code blocks never read it: only a settled agent reply hands it on to its own. */
-export const MobileSessionCodeBlockRunnerContext = createContext<CodeBlockScriptRunner | null>(null)
+export const MobileSessionCodeBlockRunnerContext = createContext<MobileCodeBlockRun>(null)
 
 /** Code blocks run in `worktreeId` on the host `client` talks to. */
 export function mobileCodeBlockRunner(
@@ -39,45 +43,62 @@ function supportedResult(result: unknown): boolean {
     : false
 }
 
-type RunSupport = { client: RpcClient; worktreeId: string; supported: boolean }
+type RunSupport = {
+  client: RpcClient
+  worktreeId: string
+  supported: boolean | 'outdated'
+}
 
 /** The session's runner, once the host says its new terminals in `worktreeId` open a POSIX shell.
- *  A host without the check (older) or with PowerShell/cmd gets no Play. */
+ *  A host without the check (older) gets `outdated`; one with PowerShell/cmd gets no Play. */
 export function useMobileCodeBlockRunner(
   client: RpcClient | null,
   worktreeId: string | null
-): CodeBlockScriptRunner | null {
+): MobileCodeBlockRun {
   const [support, setSupport] = useState<RunSupport | null>(null)
   useEffect(() => {
     if (!client || !worktreeId) {
       return
     }
     let current = true
-    const settle = (supported: boolean) => {
+    const settle = (supported: RunSupport['supported']) => {
       if (current) {
         setSupport({ client, worktreeId, supported })
       }
     }
     client
       .sendRequest('terminal.codeBlockRunSupport', { worktree: `id:${worktreeId}` })
-      .then((response) => settle(response.ok && supportedResult(response.result)))
+      .then((response) =>
+        settle(
+          response.ok
+            ? supportedResult(response.result)
+            : isMobileMethodUnavailableError(response.error.code, response.error.message)
+              ? 'outdated'
+              : false
+        )
+      )
       .catch(() => settle(false))
     return () => {
       current = false
     }
   }, [client, worktreeId])
   const supported =
-    support !== null &&
-    support.supported &&
-    support.client === client &&
-    support.worktreeId === worktreeId
+    support !== null && support.client === client && support.worktreeId === worktreeId
+      ? support.supported
+      : false
   return useMemo(
-    () => (client && worktreeId && supported ? mobileCodeBlockRunner(client, worktreeId) : null),
+    () =>
+      supported === 'outdated'
+        ? 'outdated'
+        : client && worktreeId && supported
+          ? mobileCodeBlockRunner(client, worktreeId)
+          : null,
     [client, worktreeId, supported]
   )
 }
 
-/** Hands the session's Play to the code blocks under it only when they are a settled agent reply. */
+/** Hands the session's Play to the code blocks under it only when they are a settled agent reply:
+ *  a growing reply's last block may still be partial, even when its fence looks closed. */
 export function MobileSettledReplyCodeBlockRunScope(props: {
   settled: boolean
   children: ReactNode
@@ -88,4 +109,14 @@ export function MobileSettledReplyCodeBlockRunScope(props: {
     { value: props.settled ? run : null },
     props.children
   )
+}
+
+/** A bot room member's turn: its blocks run in that member's own folder, not the session's. */
+export function MobileFolderCodeBlockRunScope(props: {
+  client: RpcClient
+  worktreeId: string | null
+  children: ReactNode
+}) {
+  const run = useMobileCodeBlockRunner(props.client, props.worktreeId)
+  return createElement(MobileSessionCodeBlockRunnerContext.Provider, { value: run }, props.children)
 }
