@@ -9256,7 +9256,8 @@
       "noResources": "henüz kaynak bildirilmedi",
       "onMachine": "{{name}} üzerinde",
       "otherCoordinators": "Diğer koordinatörler",
-      "pool": "Havuz {{name}} · {{n}} üye · {{load}} çalışıyor"
+      "pool": "Havuz {{name}} · {{n}} üye · {{load}} çalışıyor",
+      "remoteHosts": "Ana bilgisayarlar, çalışan değil ({{n}})"
     },
     "agents": {
       "more": "ve {{n}} tane daha"
@@ -9314,6 +9315,23 @@
       "resumed": "Bir worker {{to}} üzerinde sürdürüldü ({{from}} üzerindeydi), {{turn}}. turdan",
       "moved": "Bir worker {{from}} konumundan {{to}} konumuna taşındı, {{turn}}. turdan sürdürüldü",
       "queuedMoveFailed": "{{to}} için sıradaki taşıma çalışmadı: {{reason}}"
+    },
+    "role": {
+      "useTitle": "{{name}} filo çalışanı olarak kullanılsın mı?",
+      "useDescription": "Açabileceğin bir uzak ana bilgisayar olarak kalır. Sığdıklarında koordinatör orada çalışan da başlatabilir. Başka bir anahtarla yeniden eşleştirme bunu sonlandırır.",
+      "useConfirm": "Filo çalışanı olarak kullan",
+      "use": "Filo çalışanı olarak kullan…",
+      "stopTitle": "{{name}} filo çalışanı olarak kullanılmaktan çıkarılsın mı?",
+      "stopDescription": "Oraya yeni iş gitmez. Çalışanları bir sonraki tur sonunda başka ana bilgisayarlara taşınır ya da orada biter; sonra yalnızca uzak ana bilgisayar olur.",
+      "stopConfirm": "Çalışan olarak kullanmayı bırak",
+      "stop": "Çalışan olarak kullanmayı bırak…",
+      "keep": "Filo çalışanı olarak tut…",
+      "leaving": "Filodan ayrılıyor",
+      "remoteLine": "Uzak ana bilgisayar · filo çalışanı değil"
+    },
+    "computerUse": {
+      "ready": "Bilgisayar kullanımı",
+      "unavailable": "Bilgisayar kullanımı kullanılamıyor"
     }
   },
   "hostFolders": {

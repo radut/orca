@@ -16,6 +16,8 @@ import { workspaceTeammateOf } from '../../../../bots/team-share/agent-workspace
 import { ensureBundledMobileWebBundleCheckedAsync } from '../mobile-delivery/bundled-mobile-web-bundle'
 import { warmGitBashAvailabilityWithin } from '../../../../pty/shell-startup/git-bash'
 import { sessionTabsHideAllAgentSessions } from '../session-tabs/session-tab-agent-status-projection'
+import { isWorkerFleetOn } from '../../../orchestration/federation/worker-fleet-switch'
+import { readOwnComputerUse } from '../../../hosts/host-computer-use'
 
 export const STATUS_METHODS = [
   defineMethod({
@@ -71,12 +73,17 @@ export const STATUS_METHODS = [
       ])
       const snapshot = await getRemoteServerUpdaterSnapshot(runtime.getRuntimeId())
       const hostDescriptor = getPublishedHostDescriptor(runtime.getRuntimeId())
+      // What a coordinator may require of this host; only said while the worker fleet is on.
+      const hostComputerUse = isWorkerFleetOn(runtime)
+        ? await readOwnComputerUse(() => runtime.requireStore().getSettings())
+        : null
       return {
         ...runtime.getStatus(),
         ...hostIncarnationField(),
         ...(hostDescriptor ? { hostDescriptor } : {}),
         ...(hostMachine ? { hostMachine } : {}),
         ...(hostResources ? { hostResources } : {}),
+        ...(hostComputerUse ? { hostComputerUse } : {}),
         ...(pairedDeviceId ? { pairedDeviceId } : {}),
         // A phone holding a desktop pairing link sees no chats; this tells it why.
         ...(sessionTabsHideAllAgentSessions(clientKind, clientCapabilities)
