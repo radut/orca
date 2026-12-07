@@ -55,7 +55,8 @@ import {
 } from '../../../src/shared/agent-accounts/codex-account-display-label'
 import { useThemedStyles } from '../theme/themed-styles'
 import { ManageOnDesktopHint, useAccountsScreenSignIn } from './sign-in/use-accounts-screen-sign-in'
-import { triggerError } from '../platform/haptics/haptics'
+import { runAccountRequest } from './account-request-runner'
+import { useSavedAccountRemoval } from './use-saved-account-removal'
 
 type AccountsNotice = { title: string; message: string }
 
@@ -110,13 +111,19 @@ export function MobileAccountsScreen() {
     asOf: accounts.readAt
   })
   // Accounts are added and signed in again on the computer, whose login the phone relays.
+  const accountHost = { client, connected: connState === 'connected', hostName }
   const signIn = useAccountsScreenSignIn({
-    client,
-    connected: connState === 'connected',
-    hostName,
+    ...accountHost,
     bottomInset: insets.bottom,
     live,
     onSignedIn: () => void refresh()
+  })
+  const removal = useSavedAccountRemoval({
+    ...accountHost,
+    blocked: busyAccountId !== null || !live,
+    onBusyAccountId: setBusyAccountId,
+    onRemoved: refresh,
+    onNotice: setNotice
   })
   // Stored accounts wait on the stream's first answer for their usage.
   const showRefreshLine = useRefreshHint(showsAccounts && !live && offlineBanner === null)
@@ -170,39 +177,27 @@ export function MobileAccountsScreen() {
 
   const selectAccount = useCallback(
     async (provider: ProviderKey, accountId: string | null) => {
-      if (!client) {
-        return
-      }
       const codexTarget = provider === 'codex' ? snapshot?.rateLimits.codexTarget : null
-      if (provider === 'codex' && !codexTarget) {
+      if (!client || (provider === 'codex' && !codexTarget)) {
         return
       }
-      setBusyAccountId(accountId ?? `${provider}:default`)
-      const method =
-        provider === 'claude'
-          ? 'accounts.selectClaude'
-          : codexTarget?.runtime === 'wsl'
-            ? 'accounts.selectCodexForTarget'
-            : 'accounts.selectCodex'
-      const title = t('accounts.screen.switchFailed', 'Could not switch account')
-      try {
-        // Use distinct WSL-targeted RPC: older hosts silently strip unknown fields, so version skew must fail before mutation.
-        const params =
-          codexTarget?.runtime === 'wsl' ? { accountId, target: codexTarget } : { accountId }
-        const res = await client.sendRequest(method, params)
-        if (!res.ok) {
-          triggerError()
-          setNotice({ title, message: res.error.message })
-        } else {
-          // Refresh optimistically so disconnected subscription cannot delay feedback.
-          await refresh()
-        }
-      } catch (e) {
-        triggerError()
-        setNotice({ title, message: e instanceof Error ? e.message : String(e) })
-      } finally {
-        setBusyAccountId(null)
-      }
+      // Use distinct WSL-targeted RPC: older hosts silently strip unknown fields, so version skew must fail before mutation.
+      const wsl = codexTarget?.runtime === 'wsl'
+      await runAccountRequest({
+        client,
+        busyId: accountId ?? `${provider}:default`,
+        method:
+          provider === 'claude'
+            ? 'accounts.selectClaude'
+            : wsl
+              ? 'accounts.selectCodexForTarget'
+              : 'accounts.selectCodex',
+        params: wsl ? { accountId, target: codexTarget } : { accountId },
+        failedTitle: t('accounts.screen.switchFailed', 'Could not switch account'),
+        onBusyAccountId: setBusyAccountId,
+        onDone: refresh,
+        onNotice: setNotice
+      })
     },
     [client, refresh, snapshot, t]
   )
@@ -256,8 +251,12 @@ export function MobileAccountsScreen() {
             // Codex logins can share an email across workspaces; desktop tells them apart the same way.
             const detail =
               provider === 'codex' ? getCodexAccountDisplayDetail(account, state.accounts) : null
-            const signedOutRow = signIn.rowFor(provider, account, activeAccountId, snapshot)
+            const signedOutRow = signIn.rowFor(provider, account, activeAccountId, snapshot, usage)
             const { signedOut, offerSignIn } = signedOutRow
+            const inlineLabel =
+              provider === 'codex'
+                ? getCodexAccountDisplayLabel(account, state.accounts)
+                : getManagedAccountInlineLabel(account)
             return (
               <ListRow
                 key={account.id}
@@ -269,11 +268,8 @@ export function MobileAccountsScreen() {
                     .join(' · ') || undefined
                 }
                 {...signedOutRow.props}
-                accessibilityLabel={signedOutRow.label(
-                  provider === 'codex'
-                    ? getCodexAccountDisplayLabel(account, state.accounts)
-                    : getManagedAccountInlineLabel(account)
-                )}
+                accessibilityLabel={signedOutRow.label(inlineLabel)}
+                {...removal.rowProps(provider, account.id, inlineLabel)}
                 // A signed-out account has no usage to show until it signs in again.
                 detail={
                   signedOut ? undefined : (
@@ -396,6 +392,7 @@ export function MobileAccountsScreen() {
         )}
       </ScrollView>
       {signIn.overlay}
+      {removal.overlay}
       <ConfirmModal
         visible={codexResetConfirmation !== null}
         title={codexResetConfirmation?.title ?? ''}
