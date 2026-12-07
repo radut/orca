@@ -17,6 +17,7 @@ import {
   fleetHostStateLabel,
   fleetHostStateReason
 } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
+import { fleetUsageLine } from '../../../src/shared/orchestration/fleet-dashboard/fleet-worker-text'
 import { queuedMoveText } from '../../../src/shared/orchestration/fleet-dashboard/fleet-queued-move'
 import type { MobileFleetActions } from './use-mobile-fleet-actions'
 import { fleetStateColor } from './fleet-state-color'
@@ -44,7 +45,6 @@ export function MobileFleetHosts({
     <>
       {hosts.map((host, index) => {
         const self = host.environmentId === 'local'
-        const res = host.facts?.resources ?? null
         const reason = fleetHostStateReason(t, host)
         const budget = host.room?.policy.workerRamMib ?? null
         return (
@@ -88,15 +88,8 @@ export function MobileFleetHosts({
                 }
               />
               <ListRow
-                title={t('fleet.host.freeRam', 'Free RAM')}
-                value={
-                  res
-                    ? t('fleet.host.freeOf', '{{free}} free of {{total}}', {
-                        free: formatMib(res.ramAvailableMib),
-                        total: formatMib(res.ramTotalMib)
-                      })
-                    : na
-                }
+                title={t('fleet.host.usage', 'Usage')}
+                value={fleetUsageLine(t, host) ?? na}
               />
               <ListRow
                 title={t('fleet.host.workers', 'Workers')}
