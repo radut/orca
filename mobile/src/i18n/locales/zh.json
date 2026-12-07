@@ -4215,9 +4215,6 @@
       "yes": "是"
     },
     "tabsSheet": {
-      "needsYou": "需要你",
-      "working": "工作中",
-      "everythingElse": "其他",
       "closeTab": "关闭 {{title}}",
       "panes_one": "{{count}} 个窗格",
       "panes_other": "{{count}} 个窗格",
@@ -4225,7 +4222,6 @@
       "stopWaiting": "{{title}} 正在等你处理，关闭标签页会将其停止",
       "stopWorking": "{{title}} 仍在工作，关闭标签页会将其停止",
       "stopConfirm": "停止并关闭",
-      "olderCount": "更早的 {{count}} 个",
       "closeFinished_one": "关闭 {{count}} 个已完成的标签页",
       "closeFinished_other": "关闭 {{count}} 个已完成的标签页",
       "closeFinishedTitle_one": "要关闭 {{count}} 个已完成的标签页吗？",
