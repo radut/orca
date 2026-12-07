@@ -1026,7 +1026,13 @@
         "gitBlameKeywordAuthor": "Autor",
         "gitBlameKeywordCommit": "Commit",
         "gitBlameToggleDescription": "Autor und Alter der Zeile am Cursor anzeigen. Klicke darauf, um den Commit zu öffnen.",
-        "antigravityToggleDescription": "Nutzung des Antigravity-Abonnements für den aktiven Arbeitsbereich anzeigen."
+        "antigravityToggleDescription": "Nutzung des Antigravity-Abonnements für den aktiven Arbeitsbereich anzeigen.",
+        "hostUsageTitle": "Host-Auslastung",
+        "hostUsageDescription": "CPU, Arbeitsspeicher und freien Speicherplatz des Hosts anzeigen, auf dem der aktive Arbeitsbereich läuft.",
+        "hostUsageKeywordCpu": "cpu",
+        "hostUsageKeywordRam": "ram",
+        "hostUsageKeywordDisk": "festplatte",
+        "hostUsageToggleDescription": "CPU-Last, Arbeitsspeicher und freien Speicherplatz des aktiven Hosts anzeigen. Klicke darauf für Details."
       },
       "menuBarIcon": {
         "description": "Eine Orca-Verknüpfung und eine Aktivitätsanzeige in der macOS-Menüleiste anzeigen.",
@@ -32027,6 +32033,24 @@
       "bot": "Bot {{name}}",
       "more": "und {{n}} weitere",
       "placed": "Platzierte Worker ({{n}})"
+    }
+  },
+  "statusBar": {
+    "hostUsage": {
+      "thisComputer": "Dieser Computer",
+      "cpuShort": "CPU {{value}} %",
+      "ramShort": "RAM {{value}}",
+      "diskShort": "{{value}} frei",
+      "aria": "Host-Auslastung auf {{host}}: {{summary}}",
+      "tooltip": "Auslastung auf {{host}}",
+      "cpuLabel": "CPUs",
+      "loadLabel": "Last (1 Min.)",
+      "ramLabel": "Arbeitsspeicher",
+      "ramDetail": "{{used}} von {{total}} belegt",
+      "diskLabel": "Freier Speicherplatz",
+      "agentsLabel": "Laufende Agenten",
+      "openInFleet": "In Fleet anzeigen",
+      "menuItem": "Host-Auslastung"
     }
   }
 }
