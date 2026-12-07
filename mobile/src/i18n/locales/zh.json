@@ -75,7 +75,15 @@
       "header": "{{agent}} 账户切换",
       "accountNumber": "账户 {{n}}",
       "convertHelp": "聊天会改用所选账号；终端在代理重启后使用所选账号。",
-      "convertHelpClaude": "聊天会切换到所选账户，正在运行的终端从下一次请求起使用它。Claude Code 显示的账户会在重启后更新。"
+      "convertHelpClaude": "聊天会切换到所选账户，正在运行的终端从下一次请求起使用它。Claude Code 显示的账户会在重启后更新。",
+      "add": "添加账号",
+      "addTitle": "添加 {{agent}} 账号",
+      "addHint": "Orca 会将 {{agent}} 切换到新的空登录。请在电脑上的代理中登录以完成设置。",
+      "addPlaceholder": "名称，例如：工作",
+      "addSubmit": "添加",
+      "remove": "移除账号",
+      "removeTitle": "移除 {{account}}？",
+      "removeMessage": "Orca 会从电脑删除此已保存的 {{agent}} 登录。此操作无法撤销。"
     }
   },
   "agentHistory": {
