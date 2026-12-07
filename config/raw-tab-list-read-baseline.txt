@@ -12,6 +12,7 @@
 1 src/main/runtime/browser/client-pages/runtime-browser-page-registry.ts # pagesOf itself: the per-list filter over every page
 1 src/main/runtime/browser/client-pages/runtime-browser-workspace-routing.ts # census: whether page commands can run with no local bridge
 2 src/main/runtime/client/runtime-client-state.ts # persistence: which workspaces hold pages to save, and whether any page is open
+1 src/main/runtime/construction/runtime-agent-status-sources.ts # census: whether any local terminal runs an agent whose account just switched
 1 src/main/runtime/construction/runtime-host-services.ts # census: a repo's terminals not known exited, before removing it
 1 src/main/runtime/construction/runtime-repository-command-state.ts # census: a repo's live terminals for repo commands
 1 src/main/runtime/construction/runtime-service-state.ts # census: terminal.list over every PTY; a teammate's call is in the method's filtered class
