@@ -1,6 +1,6 @@
 // Host ⋯ › Fleet: the coordinator's hosts, pools and fleet log, with the owner's actions. Shown only
 // when the host lists orchestration.fleet-dashboard.v1, which it does while its Fleet page is on.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocalSearchParams } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Network, RefreshCw } from 'lucide-react-native'
@@ -14,7 +14,10 @@ import { useRouteHandoff } from '../navigation/route-handoff'
 import { useHostClient } from '../transport/connection/host-client-hooks'
 import { useRouteCapability } from '../worktree/execution-hosts/use-route-capability'
 import { McpPageFrame } from '../mcp-servers/McpPageFrame'
-import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import {
+  FLEET_DASHBOARD_RUNTIME_CAPABILITY,
+  FLEET_HOST_MEMORY_RUNTIME_CAPABILITY
+} from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { fleetCoordinatorLabel } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import { queuedMoveFailureToasts } from '../../../src/shared/orchestration/fleet-dashboard/fleet-queued-move'
 import { FLEET_FEATURE_OFF, useMobileFleet } from './use-mobile-fleet'
@@ -38,8 +41,15 @@ import {
 } from './use-fleet-coordinator-choices'
 import { useMobileHostAgents } from './use-mobile-host-agents'
 import { useHostProfile } from '../host-catalog/use-host-profile'
+import { useNow } from '../hooks/use-now'
+import { MobileFleetHostUsage } from './MobileFleetHostUsage'
+import { useMobileFleetHostMemory, type FleetUsageHost } from './use-mobile-fleet-host-memory'
 
 type FleetTab = 'hosts' | 'pools' | 'events'
+
+// The hosts' CPU, RAM and disk: asked again this often while the Hosts tab shows (the coordinator
+// asks hosts at most once per 30 s however many phones ask).
+const FLEET_FACTS_REFRESH_MS = 30_000
 
 function isFleetTab(value: string): value is FleetTab {
   return value === 'hosts' || value === 'pools' || value === 'events'
@@ -107,7 +117,40 @@ export function MobileFleetScreen() {
       router.back()
     }
   }, [off, router])
+  const usageCapable = useRouteCapability(FLEET_HOST_MEMORY_RUNTIME_CAPABILITY)
+  const [usageHost, setUsageHost] = useState<FleetUsageHost | null>(null)
+  const usage = useMobileFleetHostMemory(usageHost ? client : null, usageHost?.id ?? null)
+  const openUsage = capable && usageCapable ? setUsageHost : null
+  const factsTick = useNow(
+    FLEET_FACTS_REFRESH_MS,
+    capable && snapshot !== null && tab === 'hosts' && usageHost === null
+  )
+  const refreshFacts = fleet.refresh
+  const firstTick = useRef(factsTick)
+  useEffect(() => {
+    // Not on mount, while the first snapshot is read; then on each tick and on coming back.
+    if (factsTick !== firstTick.current) {
+      void refreshFacts()
+    }
+  }, [factsTick, refreshFacts])
   const nowMs = snapshot ? Date.parse(snapshot.at) : 0
+  if (usageHost !== null) {
+    return (
+      <>
+        <McpPageFrame
+          title={usageHost.name}
+          subtitle={t('fleet.usage.title', 'Usage by workspace')}
+          onBack={() => setUsageHost(null)}
+          fill={usage.state.kind !== 'sampled'}
+          refreshing={usage.refreshing}
+          onRefresh={() => void usage.refresh()}
+        >
+          <MobileFleetHostUsage state={usage.state} />
+        </McpPageFrame>
+        <TransientToast message={message} bottomInset={insets.bottom} />
+      </>
+    )
+  }
   return (
     <>
       <McpPageFrame
@@ -115,6 +158,8 @@ export function MobileFleetScreen() {
         subtitle={snapshot ? fleetCoordinatorLabel(t, snapshot.coordinator, nowMs) : undefined}
         onBack={() => router.back()}
         fill={!capable || snapshot === null}
+        refreshing={capable && snapshot !== null ? fleet.refreshing : undefined}
+        onRefresh={capable && snapshot !== null ? () => void fleet.refresh() : undefined}
         trailing={
           capable ? (
             <NavBarButton
@@ -185,6 +230,7 @@ export function MobileFleetScreen() {
                 others={others}
                 onOpenCoordinator={openCoordinator}
                 agents={agents}
+                onOpenUsage={openUsage}
               />
             ) : tab === 'pools' ? (
               <>
@@ -221,6 +267,7 @@ export function MobileFleetScreen() {
         actions={actions}
         hosts={snapshot?.hosts.items ?? []}
         onOpenWorker={openWorker}
+        onOpenUsage={openUsage}
       />
       <MobileFleetRoleSheets actions={actions} />
       {joinable ? (
