@@ -28,6 +28,7 @@ import {
   type MoveSource
 } from './worker-move-plan'
 import { sealSource } from './worker-move-seal-source'
+import { confirmMoveBasis } from './worker-move-basis'
 import { claimLease, federationLeases, releaseFailedMoveLease } from './worker-move-leases'
 import { ARCHIVE_HERE, relayTurnForMove, type RelayedTurn } from './session-archive-relay'
 import { noticeWorkerMoved } from './worker-move-notice'
@@ -165,7 +166,20 @@ async function runMove(
   let starting = false
   try {
     if (unsealed) {
-      await sealSource(runtime, source, params.dispatch, move.generation, params.force === true)
+      const basis = await confirmMoveBasis(runtime, {
+        dispatchId: params.dispatch,
+        source,
+        target,
+        repo: params.repo
+      })
+      await sealSource(
+        runtime,
+        source,
+        params.dispatch,
+        move.generation,
+        params.force === true,
+        basis
+      )
       setTaskMovePhase(db, source.taskId, move.generation, 'sealed')
       unsealed = false
     }
