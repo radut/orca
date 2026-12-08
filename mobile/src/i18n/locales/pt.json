@@ -9017,7 +9017,8 @@
       "noResources": "nenhum recurso informado ainda",
       "onMachine": "em {{name}}",
       "otherCoordinators": "Outros coordenadores",
-      "pool": "Pool {{name}} · {{n}} membros · {{load}} em execução"
+      "pool": "Pool {{name}} · {{n}} membros · {{load}} em execução",
+      "remoteHosts": "Hosts, não workers ({{n}})"
     },
     "agents": {
       "more": "e mais {{n}}"
@@ -9075,6 +9076,23 @@
       "resumed": "Um worker foi retomado em {{to}} (estava em {{from}}) a partir do turno {{turn}}",
       "moved": "Um worker foi de {{from}} para {{to}}, retomado a partir do turno {{turn}}",
       "queuedMoveFailed": "Uma mudança na fila para {{to}} não foi feita: {{reason}}"
+    },
+    "role": {
+      "useTitle": "Usar {{name}} como worker da frota?",
+      "useDescription": "Continua sendo um host remoto que você pode abrir. O coordenador também pode iniciar workers nele quando couberem. Parear de novo com outra chave encerra isso.",
+      "useConfirm": "Usar como worker da frota",
+      "use": "Usar como worker da frota…",
+      "stopTitle": "Parar de usar {{name}} como worker da frota?",
+      "stopDescription": "Nenhum trabalho novo vai para lá. Seus workers passam para outros hosts no fim do próximo turno, ou terminam lá; depois ele é apenas um host remoto.",
+      "stopConfirm": "Parar de usar como worker",
+      "stop": "Parar de usar como worker…",
+      "keep": "Manter como worker da frota…",
+      "leaving": "Saindo da frota",
+      "remoteLine": "Host remoto · não é worker da frota"
+    },
+    "computerUse": {
+      "ready": "Uso do computador",
+      "unavailable": "Uso do computador indisponível"
     }
   },
   "hostFolders": {

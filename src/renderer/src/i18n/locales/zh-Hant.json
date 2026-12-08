@@ -31442,7 +31442,9 @@
       "workerFleetTitle": "Worker 叢集",
       "workerFleetDescription": "監控執行 Worker 的已配對主機：發現主機遺失或休眠，在喚醒時暫停其工作，在另一台主機上恢復或移動 Worker，選擇有空餘資源的主機，並為 Worker 提供登入。關閉時，--on Worker 照舊執行。",
       "keywordMove": "移動",
-      "workerFleetToggleLabel": "切換 Worker 叢集"
+      "workerFleetToggleLabel": "切換 Worker 叢集",
+      "computerUseTitle": "向我的協調器提供電腦操作",
+      "computerUseDescription": "當此 Orca 是機群工作節點時，其協調器在這裡啟動的代理可以操作此桌面（macOS：已授予輔助使用與螢幕錄製，工作階段未鎖定）。需要電腦操作的工作只會放在提供它的主機上。"
     },
     "budgetDialog": {
       "used": "worker 目前占用 {{ram}} 和 {{cpu}} 個 CPU。",
@@ -31640,7 +31642,8 @@
       "unreachable": "無回應：{{reason}}",
       "unreadable": "以此 Orca 無法讀取的格式回應",
       "workers": "{{n}} 個 worker",
-      "workersOf": "{{n}} / {{max}} 個 worker"
+      "workersOf": "{{n}} / {{max}} 個 worker",
+      "remoteHosts": "主機（非工作節點）（{{n}}）"
     },
     "agents": {
       "none": "沒有正在執行的代理",
@@ -31663,6 +31666,26 @@
       "badge": "本回合結束後遷移到 {{host}}",
       "moving": "正在遷移到 {{host}}…",
       "cancel": "取消遷移"
+    },
+    "role": {
+      "useTitle": "要將 {{name}} 用作機群工作節點嗎？",
+      "useDescription": "它仍是你可以開啟的遠端主機。合適時，協調器也可以在那裡啟動工作節點。以其他金鑰重新配對會結束此設定。",
+      "useConfirm": "用作機群工作節點",
+      "use": "用作機群工作節點…",
+      "stopTitle": "要停止將 {{name}} 用作機群工作節點嗎？",
+      "stopDescription": "不再有新工作送往那裡。它的工作節點會在下一回合結束時移到其他主機，或在那裡完成；之後它只是遠端主機。",
+      "stopConfirm": "停止用作工作節點",
+      "stop": "停止用作工作節點…",
+      "keep": "保留為機群工作節點…",
+      "leaving": "正在離開機群",
+      "remoteLine": "遠端主機 · 非機群工作節點",
+      "actions": "{{name}} 的主機操作"
+    },
+    "computerUse": {
+      "ready": "電腦操作",
+      "unavailable": "電腦操作無法使用",
+      "readyHint": "放在這裡的工作節點可以使用電腦操作。",
+      "unavailableHint": "已提供，但目前無法使用：{{reason}}"
     }
   },
   "statusBar": {

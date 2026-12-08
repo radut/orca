@@ -12,6 +12,7 @@ export const ORCHESTRATION_FLEET_HANDLER_GROUP: HandlerGroup = {
     'orchestration lease-resolve',
     'orchestration host-list',
     'orchestration host-set',
+    'orchestration host-role',
     'orchestration host-repo-link',
     'orchestration host-repo-links',
     'orchestration job-start',
@@ -25,7 +26,9 @@ export const ORCHESTRATION_FLEET_HANDLER_GROUP: HandlerGroup = {
     'orchestration fleet on',
     'orchestration fleet off',
     'orchestration fleet-page on',
-    'orchestration fleet-page off'
+    'orchestration fleet-page off',
+    'orchestration fleet computer-use on',
+    'orchestration fleet computer-use off'
   ],
   load: async () =>
     (await import('../orchestration/fleet-handlers.js')).ORCHESTRATION_FLEET_HANDLERS
