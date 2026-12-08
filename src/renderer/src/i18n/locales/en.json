@@ -24406,7 +24406,9 @@
         "failed": "The chat was not moved: {{reason}}",
         "moveToHost": "Move to host…",
         "loading": "Loading hosts…",
-        "noHosts": "No paired host to move to"
+        "noHosts": "No paired host to move to",
+        "untrusted": "Trust is none: raise it to restricted in Fleet first",
+        "movedBranch": "It runs there now, on branch {{branch}}."
       }
     },
     "tab": {
@@ -25858,6 +25860,24 @@
         "disconnectedHostLine": "{{host}} isn’t connected. Its files stay on the host.",
         "filesStayLine": "Its files stay on {{host}}.",
         "removing": "Removing…"
+      },
+      "hostMove": {
+        "moveToComputer": "Move to computer…",
+        "folder": "A folder workspace has no branch to carry; only git workspaces move",
+        "agentNotMovable": "Only a Claude or Codex agent with a conversation moves to another computer",
+        "noChat": "No Claude or Codex chat here: a workspace moves with its chat",
+        "manyChats": "{{count}} chats here: right-click the agent to move",
+        "confirmTitle": "Move to {{name}}?",
+        "confirmDescription": "“{{chat}}” and its workspace move to {{name}}.",
+        "moves": "Moves",
+        "movesWorktree": "The branch, its commits and uncommitted files, rebuilt in a new worktree there",
+        "movesChat": "The chat with its full history, resumed there",
+        "movesBusy": "The agent is in a turn: it stops now and resumes there from where it stopped",
+        "movesIdle": "The agent stops here and resumes there",
+        "stays": "Stays here",
+        "staysWorkspace": "This workspace and its files; delete it once you no longer need it",
+        "staysTabs": "Other terminals, editors and browser tabs; the chat’s own tab closes",
+        "confirm": "Move"
       }
     },
     "notes": {

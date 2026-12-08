@@ -35,7 +35,7 @@ import {
 } from './mobile-header-menu-target'
 import { AGENT_SESSION_PHONE_RENAME_RUNTIME_CAPABILITY } from '../../../src/shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import { useRouteCapability } from '../worktree/execution-hosts/use-route-capability'
-import { useMobileChatMove } from './chat-move/use-mobile-chat-move'
+import { mobileTabChatMoveSource, useMobileChatMove } from './chat-move/use-mobile-chat-move'
 
 type Props = {
   controller: MobileSessionController
@@ -114,7 +114,7 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
   // Asked only while the menu shows; absent where the host's worker fleet is off.
   const chatMove = useMobileChatMove({
     client: controller.client,
-    tab: menu.visible ? menu.tab : null,
+    source: mobileTabChatMoveSource(menu.visible ? menu.tab : null),
     showToast: controller.showToast
   })
   // Files, Source control and Checks live in the tabs sidebar.
