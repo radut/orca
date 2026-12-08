@@ -27,11 +27,13 @@ import { podHostStillIdle, reopenPodHost } from './pool-pod-closing'
 import {
   closeHosts,
   orphanVolumes,
+  podlessMembers,
   podStates,
   retireDeletedPods,
   type ControllerRuntime
 } from './pool-plan-effects'
 import { forgetPodTokens, notePodTokens } from './pool-pod-tokens'
+import { noteParkedPods } from './parked-pool-pods'
 
 export type { ControllerRuntime }
 
@@ -157,6 +159,7 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
   if (!persistence) {
     await retireDeletedPods(runtime, plan, result, envByName)
   }
+  noteParkedPods(pool.name, persistence ? podlessMembers(result, envByName) : [])
   state.status = {
     connected: true,
     chart: result.chart,
