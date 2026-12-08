@@ -7,10 +7,11 @@ import type { Translate } from '@/i18n/use-translate'
 import type { MemorySnapshot } from '../../../../../../shared/diagnostics/process-stats-types'
 import type {
   RuntimeHostResourceSample,
-  UnifiedProjectGroup,
   UnifiedWorktreeRow,
   UnifiedSessionRow
 } from '../workspace-attribution/resource-usage-merge-types'
+import type { ResourceHostGroup } from '../workspace-attribution/resource-host-groups'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
 import type { SortOption } from './resource-usage-resource-tree'
 import { ResourceTree, TeammateSection } from './resource-usage-resource-tree'
 import {
@@ -24,13 +25,12 @@ import {
 } from './resource-usage-metrics'
 import type { getResourceMemoryMetricCopy } from './resource-memory-metric-copy'
 import { BrowserProcessesRow, SharedAgentProcessesRow } from './resource-usage-chat-row'
-import { HostNoticeRow } from './resource-usage-host-notice-row'
-import type { RuntimeHostResourceNotice } from '../../host-connections/runtime-host-resources'
+import { ResourceHostHeader } from './resource-usage-host-header'
 
 export function renderResourceUsagePopoverBody(
   {
     setPopoverBodyNode,
-    unifiedRepos,
+    hostGroups,
     teammateRows,
     resourceSnapshot,
     memoryUnavailable,
@@ -51,11 +51,10 @@ export function renderResourceUsagePopoverBody(
     appCollapsed,
     setAppCollapsed,
     daemonUnreachable,
-    runtimeHostNotices,
     runtimeHostResources = []
   }: {
     setPopoverBodyNode: (node: HTMLDivElement | null) => void
-    unifiedRepos: UnifiedProjectGroup[]
+    hostGroups: readonly ResourceHostGroup[]
     teammateRows: UnifiedWorktreeRow[] | null
     resourceSnapshot: MemorySnapshot | null
     memoryUnavailable: boolean
@@ -76,7 +75,6 @@ export function renderResourceUsagePopoverBody(
     appCollapsed: boolean
     setAppCollapsed: Dispatch<SetStateAction<boolean>>
     daemonUnreachable: boolean
-    runtimeHostNotices: readonly RuntimeHostResourceNotice[]
     runtimeHostResources?: readonly RuntimeHostResourceSample[]
   },
   t: Translate = translate
@@ -86,11 +84,12 @@ export function renderResourceUsagePopoverBody(
     (resourceSnapshot.browserProcesses.memory > 0 || resourceSnapshot.browserProcesses.cpu > 0)
       ? resourceSnapshot.browserProcesses
       : null
+  const hasRows = hostGroups.some((host) => host.repos.length > 0)
   const listsNothing =
-    unifiedRepos.length === 0 &&
+    !hasRows &&
     sharedAgentUsage === null &&
     browserProcesses === null &&
-    runtimeHostNotices.length === 0 &&
+    hostGroups.length <= 1 &&
     !teammateRows
   const unattributedTerminalCount = resourceSnapshot?.unattributedTerminalCount ?? 0
   const pairedUnattributedTerminals = runtimeHostResources.flatMap((host) =>
@@ -102,13 +101,15 @@ export function renderResourceUsagePopoverBody(
     (unattributedTerminalCount > 0 ? 1 : 0) + pairedUnattributedTerminals.length
   const hasUnattributedTerminals = unmeasuredNoteLineCount > 0
   const unmeasuredNotesCanOverflow = unmeasuredNoteLineCount > 3
+  // One host shows no header, as one project does; the rows keep the same parents either way.
+  const showHostHeaders = hostGroups.length > 1
   return (
     <div
       ref={setPopoverBodyNode}
       tabIndex={-1}
       className="flex min-h-8 flex-1 flex-col outline-none"
     >
-      {(unifiedRepos.length > 0 || resourceSnapshot) && (
+      {(hasRows || resourceSnapshot) && (
         <div className="flex h-7 shrink-0 items-center gap-2 border-b border-border px-3 text-2xs text-muted-foreground">
           <div className="flex min-w-0 flex-1">
             <SortHeaderButton
@@ -136,45 +137,69 @@ export function renderResourceUsagePopoverBody(
       )}
 
       <div className={cn('min-h-0 flex-1', RESOURCE_LIST_CLS)}>
-        {unifiedRepos.length > 0 && (
-          <ResourceTree
-            repos={unifiedRepos}
-            sortOption={sortOption}
-            collapsedRepos={collapsedRepos}
-            toggleRepo={toggleRepo}
-            collapsedWorktrees={collapsedWorktrees}
-            activeWorktreeId={activeWorktreeId}
-            toggleWorktree={toggleWorktree}
-            navigateToWorktree={navigateToWorktree}
-            navigateToTab={navigateToTab}
-            onDelete={deleteWorktree}
-            onKillSession={handleKillSession}
-            onOpenChat={openChat}
-          />
-        )}
-        {runtimeHostNotices.map((notice) => (
-          <HostNoticeRow key={notice.environmentId} notice={notice} />
-        ))}
-        {sharedAgentUsage && <SharedAgentProcessesRow usage={sharedAgentUsage} />}
-        {teammateRows && (
-          <TeammateSection
-            teammates={teammateRows}
-            sortOption={sortOption}
-            collapsedWorktrees={collapsedWorktrees}
-            toggleWorktree={toggleWorktree}
-            onKillSession={handleKillSession}
-            onOpenChat={openChat}
-          />
-        )}
-        {browserProcesses && <BrowserProcessesRow usage={browserProcesses} />}
-
-        {resourceSnapshot && (
-          <AppSection
-            app={resourceSnapshot.app}
-            isCollapsed={appCollapsed}
-            onToggle={() => setAppCollapsed((v) => !v)}
-          />
-        )}
+        {hostGroups.map((host, index) => {
+          const collapseKey = `host:${host.hostId}`
+          const collapsed = showHostHeaders && collapsedRepos.has(collapseKey)
+          return (
+            <div key={host.hostId} className={cn(index > 0 && 'mt-1 border-t border-border pt-1')}>
+              {showHostHeaders && (
+                <ResourceHostHeader
+                  group={host}
+                  collapsed={collapsed}
+                  onToggle={() => toggleRepo(collapseKey)}
+                />
+              )}
+              {!collapsed && (
+                <>
+                  {host.repos.length > 0 && (
+                    <ResourceTree
+                      repos={host.repos}
+                      sortOption={sortOption}
+                      collapsedRepos={collapsedRepos}
+                      toggleRepo={toggleRepo}
+                      collapsedWorktrees={collapsedWorktrees}
+                      activeWorktreeId={activeWorktreeId}
+                      toggleWorktree={toggleWorktree}
+                      navigateToWorktree={navigateToWorktree}
+                      navigateToTab={navigateToTab}
+                      onDelete={deleteWorktree}
+                      onKillSession={handleKillSession}
+                      onOpenChat={openChat}
+                    />
+                  )}
+                  {host.notice && (
+                    <p className="px-2 py-1.5 text-2xs text-muted-foreground">
+                      {host.notice.reason}
+                    </p>
+                  )}
+                  {host.hostId === LOCAL_EXECUTION_HOST_ID && (
+                    <>
+                      {sharedAgentUsage && <SharedAgentProcessesRow usage={sharedAgentUsage} />}
+                      {teammateRows && (
+                        <TeammateSection
+                          teammates={teammateRows}
+                          sortOption={sortOption}
+                          collapsedWorktrees={collapsedWorktrees}
+                          toggleWorktree={toggleWorktree}
+                          onKillSession={handleKillSession}
+                          onOpenChat={openChat}
+                        />
+                      )}
+                      {browserProcesses && <BrowserProcessesRow usage={browserProcesses} />}
+                      {resourceSnapshot && (
+                        <AppSection
+                          app={resourceSnapshot.app}
+                          isCollapsed={appCollapsed}
+                          onToggle={() => setAppCollapsed((v) => !v)}
+                        />
+                      )}
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          )
+        })}
 
         {/* Why: after the always-present Orca row, on the text edge, so it reads as a note rather than a row. */}
         {listsNothing && resourceSnapshot && (
