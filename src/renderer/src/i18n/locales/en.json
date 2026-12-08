@@ -6716,9 +6716,7 @@
             "f85af9cda6": "Resource snapshots and terminal sessions are unavailable.",
             "f8e0d794b4": "Daemon is not responding",
             "59f178fe11": "{{value0}}, daemon unreachable",
-            "21cacb16d1": "· remote",
             "8a0472ab54": "Couldn't reach {{value0}}; its resources are unknown.",
-            "1ea066b73f": "Update {{value0}} to see its resources.",
             "73a3fd68a9": "Collapse repo",
             "b12e31dfcb": "Expand repo",
             "d659d71d2d": "Resume workspace {{value0}}",
@@ -28192,7 +28190,6 @@
     },
     "resources": "Resources",
     "ptys": "PTYs",
-    "memory": "Memory",
     "trackedMemoryOfCapacity": "{{tracked}} tracked out of {{capacity}} physical RAM",
     "countUnavailable": "terminal count unavailable",
     "openToObserve": "Open Resources to observe terminal sessions.",
@@ -28227,7 +28224,14 @@
     "unmeasuredTerminals": "Unmeasured terminals",
     "sharedWithTeammates": "Shared with teammates",
     "teammateTerminal": "Terminal",
-    "killTeammateTerminal": "Force-quits {{name}}'s terminal. Any unsaved work in the pane is lost. This can't be undone."
+    "killTeammateTerminal": "Force-quits {{name}}'s terminal. Any unsaved work in the pane is lost. This can't be undone.",
+    "memoryOnThisComputer": "Memory on this computer",
+    "host": {
+      "needsUpdate": "Per-workspace data needs an Orca update",
+      "thisMac": "This Mac",
+      "expand": "Expand {{host}}",
+      "collapse": "Collapse {{host}}"
+    }
   },
   "browserExtensions": {
     "permission": {
