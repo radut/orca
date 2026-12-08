@@ -45,7 +45,8 @@ export class Session extends SessionProcessInspection {
   private readonly onSessionExit?: (code: number) => void
   private readonly output: SessionOutputPlane
   private readonly producerPause: SessionProducerPause
-  private readonly shellReady: SessionShellReadyBarrier
+  // Read by the host to arm a startup command the zsh wrapper runs itself (setExecFallback).
+  readonly shellReady: SessionShellReadyBarrier
   private readonly termination: SessionTerminationController
   readonly startupIngress: PtyStartupIngress
   protected readonly recoveryBarrier: TerminalShellRecoveryBarrier
