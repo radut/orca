@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { mkdir, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { readUserClaudeConfigDir } from '../../../claude-accounts/profiles/claude-profile-paths'
@@ -29,18 +30,46 @@ export async function prepareWorkerClaudeHome(home: string): Promise<void> {
 }
 
 async function seedClaudeState(target: string, shared: Record<string, unknown>): Promise<void> {
-  const contents = `${JSON.stringify(mergeClaudeProfileState({}, shared), null, 2)}\n`
+  const deviceId = randomBytes(32).toString('hex')
+  const seed = (config: Record<string, unknown>) =>
+    withStartupNoticesAnswered(mergeClaudeProfileState(config, shared), deviceId)
+  const contents = `${JSON.stringify(seed({}), null, 2)}\n`
   // Never replaces a file Claude wrote meanwhile: that one gets the state merged in instead.
   const created = await runSerializedForClaudeConfig(target, () =>
     createExclusively(target, contents)
   )
   if (!created) {
     await updateClaudeGlobalConfig(target, (current) => {
-      const config = mergeClaudeProfileState(current, shared)
+      const config = seed(current)
       return JSON.stringify(config) === JSON.stringify(current)
         ? { kind: 'unchanged' }
         : { kind: 'changed', config }
     })
+  }
+}
+
+/**
+ * Claude 2.1.x shows a one-time notice ("Autocompact now defaults to 400k tokens") as a menu over
+ * its composer until `lowerAutoWindowAskedOf` lists who saw it: the login's account UUID, else
+ * this config's `userID`. A lent login has no account record here, so its `userID` is listed
+ * (made now when Claude has not made one yet). No compaction setting is written.
+ */
+export function withStartupNoticesAnswered(
+  config: Record<string, unknown>,
+  newDeviceId: string
+): Record<string, unknown> {
+  const userID = typeof config.userID === 'string' && config.userID ? config.userID : newDeviceId
+  const account = config.oauthAccount
+  const accountUuid =
+    typeof account === 'object' && account !== null && 'accountUuid' in account
+      ? account.accountUuid
+      : undefined
+  const asked = Array.isArray(config.lowerAutoWindowAskedOf) ? config.lowerAutoWindowAskedOf : []
+  const seen = [userID, ...(typeof accountUuid === 'string' ? [accountUuid] : [])]
+  return {
+    ...config,
+    userID,
+    lowerAutoWindowAskedOf: [...asked, ...seen.filter((id) => !asked.includes(id))]
   }
 }
 

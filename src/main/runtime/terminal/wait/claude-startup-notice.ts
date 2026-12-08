@@ -14,9 +14,9 @@ const CHOICE_FOOTER =
 // Trust, permission and bypass-mode screens ask to confirm or cancel: Orca never answers those.
 const CONFIRM_OR_CANCEL = /confirm|cancel/i
 const ESC_TO_CLOSE = /esc to close/i
-const RULE = /^\s*─{8,}\s*$/
-// The composer's prompt sits at column 0 between two rules; menus indent their `❯` options.
-const COMPOSER_PROMPT = /^[❯>](?:[\s ].*)?$/
+const RULE = /^\s*\u2500{8,}\s*$/
+// The composer's prompt sits at column 0 between two rules; menus indent their `\u276f` options.
+const COMPOSER_PROMPT = /^[\u276f>](?:[\s\u00a0].*)?$/
 
 /** A one-time notice (e.g. "Autocompact now defaults to 400k tokens") whose only footer offers
  *  "Esc to close", which closes it unchanged; never a screen that asks to confirm or cancel. */
