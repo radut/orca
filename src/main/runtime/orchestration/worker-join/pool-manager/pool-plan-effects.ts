@@ -63,6 +63,15 @@ export async function retireDeletedPods(
   }
 }
 
+/** Members whose pod is gone: on a kept volume they are parked, not live, until a pod returns. */
+export function podlessMembers(
+  result: PoolManagerSyncResult,
+  envByName: Map<string, string>
+): string[] {
+  const left = new Set(result.pods.map((pod) => pod.name))
+  return [...envByName].flatMap(([name, environmentId]) => (left.has(name) ? [] : [environmentId]))
+}
+
 /** The plan without the deletes and frees of pods a start took since it was made. */
 export async function closeHosts(
   runtime: ControllerRuntime,
