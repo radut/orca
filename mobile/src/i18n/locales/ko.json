@@ -9398,15 +9398,9 @@
       "pod": "임시 Pod",
       "ssh": "SSH 호스트"
     },
-    "trust": {
-      "owner": "소유자",
-      "restricted": "제한됨",
-      "none": "없음"
-    },
     "runsOn": "{{name}}에서 실행 중",
     "kindLine": "종류: {{kind}}",
     "poolLine": "풀: {{pool}}",
-    "trustLine": "신뢰: {{trust}}",
     "openInFleetHint": "Fleet에서 표시합니다"
   }
 }
