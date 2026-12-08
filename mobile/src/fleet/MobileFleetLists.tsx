@@ -18,29 +18,23 @@ import {
   fleetHostStateReason
 } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import type { MobileFleetActions } from './use-mobile-fleet-actions'
-
-function stateColor(colors: ReturnType<typeof useMobileColors>, host: FleetHost): string {
-  switch (host.leaseState) {
-    case 'live':
-      return colors.statusGreen
-    case 'suspect':
-      return colors.statusAmber
-    case 'lost':
-      return colors.statusRed
-    default:
-      return colors.textSecondary
-  }
-}
+import { fleetStateColor } from './fleet-state-color'
 
 /** One group per host: its state, room and workers; tapping opens its actions. */
 export function MobileFleetHosts({
   hosts,
   nowMs,
-  actions
+  actions,
+  details,
+  first = true
 }: {
   hosts: FleetHost[]
   nowMs: number
   actions: MobileFleetActions
+  /** More facts for a host's first row, such as its pool or machine. */
+  details?: (host: FleetHost) => string[]
+  /** The first header starts the screen. */
+  first?: boolean
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -55,13 +49,13 @@ export function MobileFleetHosts({
         return (
           <View key={host.environmentId}>
             <SectionHeader
-              first={index === 0}
+              first={first && index === 0}
               title={self ? t('fleet.coordinator.selfTitle', 'This coordinator') : host.name}
             />
             <ListGroup>
               <ListRow
                 title={fleetHostStateLabel(t, host) + (reason ? ` · ${reason}` : '')}
-                valueColor={stateColor(colors, host)}
+                valueColor={fleetStateColor(colors, host)}
                 subtitle={[
                   t('fleet.host.lastSeen', 'last seen {{age}}', {
                     age: fleetAge(t, host.lease?.lastSeenAt ?? host.facts?.observedAt, nowMs)
@@ -69,7 +63,8 @@ export function MobileFleetHosts({
                   t('fleet.host.version', 'Orca {{version}}', {
                     version: host.facts?.appVersion ?? na
                   }),
-                  host.drain ? t('fleet.host.draining', 'Draining') : null
+                  host.drain ? t('fleet.host.draining', 'Draining') : null,
+                  ...(details?.(host) ?? [])
                 ]
                   .filter((part): part is string => part !== null)
                   .join(' · ')}
@@ -143,12 +138,15 @@ export function MobileFleetPools({
   pools,
   projects,
   nowMs,
-  actions
+  actions,
+  first = true
 }: {
   pools: FleetPool[]
   projects: FleetProjectLimit[]
   nowMs: number
   actions: MobileFleetActions
+  /** The first header starts the screen. */
+  first?: boolean
 }) {
   const t = useMobileTranslation()
   const na = t('fleet.notAvailable', 'not available')
@@ -157,7 +155,7 @@ export function MobileFleetPools({
       {pools.map((pool, index) => (
         <View key={pool.pool.name}>
           <SectionHeader
-            first={index === 0}
+            first={first && index === 0}
             title={t('fleet.pool.title', 'Pool {{name}}', { name: pool.pool.name })}
           />
           <ListGroup>

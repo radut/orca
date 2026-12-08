@@ -8850,11 +8850,8 @@
         "mobileHint": "Imagem como repository@sha256:… (um digest). Rótulos como key=value, separados por vírgulas. Baixe o arquivo do chart no computador."
       },
       "workers": {
-        "title": "Workers que entraram ({{n}})",
         "pool": "pool {{name}}",
-        "hostLink": "link próprio",
         "joined": "entrou {{age}}",
-        "connected": "conectado",
         "offline": "desconectado"
       },
       "links": {
@@ -8893,6 +8890,29 @@
         "title": "Excluir o pool {{name}}?",
         "description": "Os links de entrada deixam de funcionar e os membros são esvaziados e saem. Exclua também a implantação no cluster."
       }
+    },
+    "pools": {
+      "coordinator": "Coordenador",
+      "workersOf": "Workers de {{name}}"
+    },
+    "register": {
+      "kubernetes": "Pool do Kubernetes…",
+      "machine": "VM ou máquina…",
+      "title": "Registrar worker"
+    },
+    "tree": {
+      "kubernetes": "Kubernetes e pools ({{n}})",
+      "machine": "{{name}} · {{n}} servidores em uma máquina",
+      "machines": "VMs e máquinas ({{n}})",
+      "noMachines": "Nenhuma máquina trabalha para este coordenador ainda.",
+      "noPods": "Nenhum pod ou membro de pool trabalha para este coordenador ainda.",
+      "noResources": "nenhum recurso informado ainda",
+      "onMachine": "em {{name}}",
+      "otherCoordinators": "Outros coordenadores",
+      "pool": "Pool {{name}} · {{n}} membros · {{load}} em execução"
+    },
+    "agents": {
+      "more": "e mais {{n}}"
     }
   },
   "hostFolders": {

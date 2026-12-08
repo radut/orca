@@ -31931,7 +31931,6 @@
       "error": "Koordinatör yanıt vermedi: {{reason}}",
       "loading": "Filo okunuyor…",
       "sectionError": "Mevcut değil: {{reason}}",
-      "empty": "Burada yalnızca bu koordinatör var. İşi başka yerde çalıştırmak için bir sunucu eşleyin (Ayarlar → Sunucular) veya `orca pool-set` ile bir havuz tanımlayın.",
       "unreadable": "Koordinatör bu Orca'nın okuyamadığı bir biçimde yanıt verdi. Orca'yı iki tarafta da güncelleyin.",
       "titleOf": "{{name}} filosu"
     },
@@ -31941,7 +31940,9 @@
       "events": "Olaylar"
     },
     "pools": {
-      "empty": "Havuz yok. Havuz, ana makineleri gerektiğinde oluşturur ve askıya alır; örneğin Kubernetes pod'ları."
+      "empty": "Havuz yok. Havuz, ana makineleri gerektiğinde oluşturur ve askıya alır; örneğin Kubernetes pod'ları.",
+      "coordinator": "Koordinatör",
+      "workersOf": "{{name}} worker'ları"
     },
     "projects": {
       "title": "Proje sınırları"
@@ -32034,9 +32035,9 @@
       "away": "Uzakta",
       "left": "Ayrıldı",
       "lost": "Kayıp",
-      "idle": "Burada iş yok",
       "workerRunning": "1 worker çalışıyor",
-      "workersRunning": "{{n}} worker çalışıyor"
+      "workersRunning": "{{n}} worker çalışıyor",
+      "noPlaced": "Yerleştirilen worker yok"
     },
     "age": {
       "seconds": "{{n}} sn önce",
@@ -32097,14 +32098,10 @@
         "imageHint": "repository@sha256:… (etiket değil, digest)."
       },
       "workers": {
-        "title": "Katılan worker'lar ({{n}})",
         "pool": "havuz {{name}}",
-        "hostLink": "kendi bağlantısı",
         "joined": "{{age}} katıldı",
         "connected": "bağlı",
         "offline": "bağlı değil",
-        "empty": "Henüz katılan makine yok. Bir katılım bağlantısı oluşturun ve makinede `orca join` çalıştırın.",
-        "machine": "Bir makine, {{n}} sunucu",
         "actions": "{{name}} için worker işlemleri"
       },
       "links": {
@@ -32186,6 +32183,44 @@
     "sidebar": {
       "openOf": "{{name}} filosu",
       "open": "Filoyu aç"
+    },
+    "register": {
+      "kubernetes": "Kubernetes havuzu…",
+      "kubernetesHint": "Katılınabilir havuz: ayrıntılarını kopyalayın veya katılma Secret'ı ile Helm chart'ını indirin.",
+      "machine": "VM veya makine…",
+      "machineHint": "Tek kullanımlık katılma bağlantısı: makinede `orca join` çalıştırın.",
+      "title": "Worker kaydet"
+    },
+    "tree": {
+      "diskFree": "{{free}} boş disk",
+      "kubernetes": "Kubernetes ve havuzlar ({{n}})",
+      "machine": "{{name}} · tek makinede {{n}} sunucu",
+      "machines": "VM'ler ve makineler ({{n}})",
+      "noMachines": "Bu koordinatör için henüz çalışan makine yok.",
+      "noPods": "Bu koordinatör için henüz çalışan pod veya havuz üyesi yok.",
+      "noResources": "henüz kaynak bildirilmedi",
+      "onMachine": "{{name}} üzerinde",
+      "pool": "Havuz {{name}} · {{n}} üye · {{load}} çalışıyor",
+      "showPools": "Havuzlar ve worker'lar",
+      "unreachable": "yanıt vermiyor: {{reason}}",
+      "unreadable": "bu Orca'nın okuyamadığı bir biçimde yanıt veriyor",
+      "workers": "{{n}} worker",
+      "workersOf": "{{n}} / {{max}} worker"
+    },
+    "agents": {
+      "none": "Çalışan ajan yok",
+      "working": "{{n}} çalışıyor",
+      "waiting": "{{n}} bekliyor",
+      "idle": "{{n}} boşta",
+      "one": "1 ajan: {{states}}",
+      "many": "{{n}} ajan: {{states}}",
+      "stateWorking": "çalışıyor",
+      "stateWaiting": "bekliyor",
+      "stateIdle": "boşta",
+      "error": "ajanlar okunamıyor: {{reason}}",
+      "bot": "bot {{name}}",
+      "more": "ve {{n}} tane daha",
+      "placed": "Yerleştirilen worker'lar ({{n}})"
     }
   }
 }
