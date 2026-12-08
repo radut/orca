@@ -40,7 +40,10 @@ const MOBILE_FLEET_RPC_METHODS = [
   'orchestration.joinablePoolUpgradeCommand',
   // Move to computer: a workspace's or chat's one conversation to another paired computer.
   'orchestration.workerMoveTargets',
-  'orchestration.chatMove'
+  'orchestration.chatMove',
+  // A chat's Workers sheet: move a worker, or start one (here or in a pool) as the chat.
+  'orchestration.workerMove',
+  'orchestration.chatWorkerStart'
 ]
 
 /** Fleet, software-update and AI review routes all run on the computer the phone targets. */

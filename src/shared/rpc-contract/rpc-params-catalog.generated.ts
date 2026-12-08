@@ -904,6 +904,7 @@ import {
   WorkerReadParams
 } from './orchestration/orchestration-worker-control-params'
 import {
+  ChatWorkerStartParams,
   SessionArchiveDescribeParams,
   SessionArchiveImportAbortParams,
   SessionArchiveImportBeginParams,
@@ -2304,6 +2305,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.chatArchiveSeal': ChatArchiveSealParams,
   'orchestration.chatArchiveSettle': ChatArchiveSettleParams,
   'orchestration.chatMove': ChatMoveParams,
+  'orchestration.chatWorkerStart': ChatWorkerStartParams,
   'orchestration.check': CheckParams,
   'orchestration.dispatch': DispatchParams,
   'orchestration.dispatchLeaseResolve': DispatchLeaseResolveParams,
