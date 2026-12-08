@@ -32178,7 +32178,8 @@
       "loading": "Leyendo la flota…",
       "sectionError": "No disponible: {{reason}}",
       "empty": "Solo está este coordinador. Vincula un servidor (Ajustes → Servidores) o declara un grupo con `orca pool-set` para ejecutar trabajo en otro lugar.",
-      "unreadable": "El coordinador respondió en un formato que este Orca no puede leer. Actualiza Orca en ambos lados."
+      "unreadable": "El coordinador respondió en un formato que este Orca no puede leer. Actualiza Orca en ambos lados.",
+      "titleOf": "Flota de {{name}}"
     },
     "tab": {
       "hosts": "Hosts ({{n}})",
@@ -32318,6 +32319,119 @@
       "movedFresh": "Un worker se movió de {{from}} a {{to}} y empezó de nuevo",
       "resumed": "Un worker se reanudó en {{to}} (estaba en {{from}}) desde el turno {{turn}}",
       "moved": "Un worker se movió de {{from}} a {{to}}, reanudado desde el turno {{turn}}"
+    },
+    "join": {
+      "generate": "Generar enlace de unión de worker…",
+      "pool": {
+        "name": "Nombre",
+        "maxMembers": "Máx. miembros (plazas)",
+        "memberMaxWorkers": "Workers por miembro",
+        "cpu": "CPU por miembro",
+        "memory": "RAM (GiB)",
+        "ephemeral": "Temporal (GiB)",
+        "image": "Imagen",
+        "namespace": "Namespace",
+        "storageClass": "Clase de almacenamiento (opcional)",
+        "storage": "Volumen (GiB)",
+        "labels": "Etiquetas",
+        "title": "Crear pool unible",
+        "confirm": "Crear pool",
+        "description": "Los miembros se ejecutan donde los despliegues (por ejemplo, con el chart de Helm descargado) y se unen a este coordinador con el enlace del pool. Cada miembro ocupa una plaza.",
+        "nameHint": "Minúsculas, dígitos y guiones.",
+        "accepts": "Acepta",
+        "labelsHint": "key=value, separados por comas.",
+        "imageHint": "repository@sha256:… (un digest, no una etiqueta)."
+      },
+      "workers": {
+        "title": "Workers unidos ({{n}})",
+        "pool": "pool {{name}}",
+        "hostLink": "enlace propio",
+        "joined": "unido {{age}}",
+        "connected": "conectado",
+        "offline": "sin conexión",
+        "empty": "Aún no se ha unido ninguna máquina. Genera un enlace de unión y ejecuta `orca join` en la máquina.",
+        "machine": "Una máquina, {{n}} servidores",
+        "actions": "Acciones del worker {{name}}"
+      },
+      "links": {
+        "title": "Enlaces de unión ({{active}} activos de {{n}})",
+        "hostLink": "enlace de máquina",
+        "revoke": "Revocar"
+      },
+      "createPool": "Crear pool unible…",
+      "copyFailed": "No se pudo acceder al portapapeles.",
+      "dialog": {
+        "title": "Generar enlace de unión de worker",
+        "ttl": "Válido durante",
+        "trust": "Empieza con confianza",
+        "description": "Una máquina con Orca se une a este coordinador como worker con este enlace. Funciona una vez y solo hasta que caduca.",
+        "confirm": "Generar",
+        "label": "Etiqueta (opcional)",
+        "labelPlaceholder": "máquina de compilación"
+      },
+      "result": {
+        "title": "Enlace de unión de worker",
+        "description": "Solo se muestra ahora. Cópialo y, en la máquina, ejecuta el comando de abajo y pega el enlace.",
+        "command": "En la máquina (lee el enlace de stdin):",
+        "paste": "Pega el enlace y pulsa Intro; luego Ctrl+D (macOS, Linux) o Ctrl+Z e Intro (Windows). O guárdalo en un archivo y ejecuta `orca join --link-file <file>`. El enlace nunca va en la línea de comandos."
+      },
+      "copy": "Copiar enlace",
+      "copied": "Enlace de unión copiado",
+      "copyCommand": "Copiar comando",
+      "commandCopied": "Comando copiado",
+      "done": "Listo",
+      "remove": "Quitar…",
+      "removeDialog": {
+        "title": "¿Quitar {{name}} de la flota?",
+        "description": "Primero se vacía: el trabajo nuevo se detiene y los turnos en curso terminan o se mueven. Luego se desempareja y se retira: no puede volver a unirse con esta instalación. Si es miembro de un pool, reduce también el pool en el clúster.",
+        "confirm": "Quitar"
+      },
+      "card": {
+        "copy": "Copiar detalles",
+        "copied": "Detalles del pool copiados",
+        "coordinator": "Coordinador",
+        "size": "Por miembro",
+        "sizeText": "{{cpu}} CPU · {{ram}} RAM · {{scratch}} temporal · {{n}} workers",
+        "storage": "Volumen",
+        "saved": "Guardado. Aplica el Secret y luego helm install (consulta README.md).",
+        "saveFailed": "No se pudo guardar el archivo: {{reason}}",
+        "joinable": "unible",
+        "seats": "Plazas",
+        "download": "Descargar archivo",
+        "archiveHint": "El archivo contiene el chart de Helm, el Secret de unión (fuera de values.yaml) y un README con los dos comandos. Cada descarga crea un enlace de pool nuevo."
+      },
+      "deletePoolDialog": {
+        "confirm": "Eliminar pool",
+        "title": "¿Eliminar el pool {{name}}?",
+        "description": "Sus enlaces de unión dejan de funcionar y sus miembros se vacían y salen. Elimina también el despliegue en el clúster."
+      },
+      "trust": {
+        "owner": "Propietario (acceso total)",
+        "restricted": "Restringido",
+        "none": "Ninguna (sin trabajo hasta que se eleve)"
+      },
+      "weight": {
+        "light": "Trabajo ligero",
+        "heavy": "Trabajo pesado"
+      },
+      "ttlMinutes": "{{n}} minutos",
+      "ttlHour": "1 hora",
+      "ttlHours": "{{n}} horas",
+      "revoked": "revocado",
+      "noExpiry": "sin caducidad",
+      "expired": "caducado",
+      "expires": "caduca {{at}}",
+      "joined": "{{n}} unidos",
+      "usedOf": "{{n}} de {{max}} usados",
+      "error": {
+        "poolFull": "El pool no tiene plazas libres.",
+        "poolUnknown": "Ese pool ya no existe.",
+        "publicAddress": "El coordinador solo tiene una dirección pública. Los workers se unen por una red privada."
+      }
+    },
+    "sidebar": {
+      "openOf": "Flota de {{name}}",
+      "open": "Abrir flota"
     }
   }
 }
