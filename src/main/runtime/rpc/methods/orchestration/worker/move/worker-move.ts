@@ -37,6 +37,7 @@ import { noticeWorkerMoved } from './worker-move-notice'
 import { reattachAfterMove } from './worker-move-attachments'
 import { requireLostSource } from './worker-move-lost-source'
 import { requireTargetProject } from './worker-move-target-check'
+import { requireMoveCallerCoordinates } from './worker-move-caller'
 import { noteWorkerPlacedByMove, noteWorkerSuperseded } from './worker-superseded-hooks'
 import { refuseWhenWorkerFleetOff } from '../../../../../orchestration/federation/worker-fleet-switch'
 
@@ -60,8 +61,16 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
     handler: async (params, ctx) => {
       if (params.lost) {
         await requireLostSource(ctx, params.dispatch)
+        return moveWorker(params, ctx, 'resuming')
       }
-      return moveWorker(params, ctx, params.lost ? 'resuming' : 'moving')
+      // A worker in a turn is queued for the turn's end (Fleet on), unless --force cuts the turn.
+      const { moveOrQueue, startQueuedMoveRunner } =
+        await import('../../../../../orchestration/fleet-dashboard/queued-moves/queued-move-queue')
+      return moveOrQueue(ctx.runtime, params, {
+        run: () => moveWorker(params, ctx, 'moving'),
+        authorize: () => requireMoveCallerCoordinates(ctx, params.dispatch, params.from),
+        startRunner: () => startQueuedMoveRunner(ctx.runtime)
+      })
     }
   }),
   defineOrchestrationMethod({

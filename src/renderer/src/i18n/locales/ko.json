@@ -32149,10 +32149,10 @@
     },
     "moveDialog": {
       "title": "{{name}}을(를) 옮길까요?",
-      "description": "현재 턴이 끝날 때 이동하고 그곳에서 그 턴부터 이어갑니다.",
       "confirm": "옮기기",
       "none": "지금 작업을 받는 다른 활성 호스트가 없습니다.",
-      "target": "대상 호스트"
+      "target": "대상 호스트",
+      "queuedDescription": "쉬고 있으면 지금 이동합니다. 턴 중이면 이동이 대기열에 들어가 그 턴이 끝날 때 실행되고, 그 턴부터 이어서 진행합니다."
     },
     "drain": {
       "waiting": "턴이 끝나기를 기다리는 중",
@@ -32244,7 +32244,8 @@
       "startBlocked": "시작이 거부되었습니다: {{reason}}",
       "movedFresh": "워커가 {{from}}에서 {{to}}(으)로 옮겨 처음부터 다시 시작했습니다",
       "resumed": "워커가 {{to}}에서 다시 시작했습니다({{from}}에 있었음). 턴 {{turn}}부터",
-      "moved": "워커가 {{from}}에서 {{to}}(으)로 옮겨 턴 {{turn}}부터 이어갑니다"
+      "moved": "워커가 {{from}}에서 {{to}}(으)로 옮겨 턴 {{turn}}부터 이어갑니다",
+      "queuedMoveFailed": "대기열에 있던 {{to}}(으)로의 이동이 실행되지 않았습니다: {{reason}}"
     },
     "join": {
       "generate": "워커 참여 링크 생성…",
@@ -32392,6 +32393,13 @@
       "bot": "봇 {{name}}",
       "more": "외 {{n}}개",
       "placed": "배치된 워커 ({{n}})"
+    },
+    "queuedMove": {
+      "queued": "대기열에 추가됨: 현재 턴이 끝나면 {{host}}(으)로 이동합니다",
+      "warning": "그때 실행되지 않을 수 있습니다: {{reason}}",
+      "badge": "이번 턴 후 {{host}}(으)로 이동",
+      "moving": "{{host}}(으)로 이동 중…",
+      "cancel": "이동 취소"
     }
   },
   "statusBar": {
