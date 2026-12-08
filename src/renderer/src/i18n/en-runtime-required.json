@@ -4471,6 +4471,22 @@
       "suspect": "Not answering",
       "workerRunning": "1 worker running",
       "workersRunning": "{{n}} workers running"
+    },
+    "join": {
+      "error": {
+        "poolFull": "The pool has no free seat.",
+        "poolUnknown": "That pool no longer exists.",
+        "publicAddress": "The coordinator has only a public address. Workers join over a private network."
+      },
+      "expired": "expired",
+      "expires": "expires {{at}}",
+      "joined": "{{n}} joined",
+      "noExpiry": "no expiry",
+      "revoked": "revoked",
+      "ttlHour": "1 hour",
+      "ttlHours": "{{n}} hours",
+      "ttlMinutes": "{{n}} minutes",
+      "usedOf": "{{n}} of {{max}} used"
     }
   }
 }
