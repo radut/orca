@@ -8,34 +8,32 @@ import {
 } from '../../../../shared/orchestration/worker-join/worker-join-link'
 import { isPrivateJoinAddress } from './coordinator-join-endpoint'
 import { CoordinatorWorkerTunnels } from './coordinator-worker-tunnels'
+import { setCoordinatorWorkerTunnels } from './coordinator-worker-tunnels-instance'
 import { createJoinAdmitter } from './coordinator-join-admission'
 import { whenWorkerJoinHost, workerJoinHost, type WorkerJoinHost } from './worker-join-host'
 import { readJoinFileLink, readWorkerJoinedState } from './worker-join-state'
 import { WorkerTunnelClient, type WorkerTunnelTarget } from './worker-tunnel-client'
 import { setWorkerRole } from './worker-role'
+import { startOnDemandPools } from './pool-manager/on-demand-pool-controller'
 
-let tunnels: CoordinatorWorkerTunnels | null = null
 let client: WorkerTunnelClient | null = null
-
-/** The coordinator's open worker tunnels; null until wired. */
-export function coordinatorWorkerTunnels(): CoordinatorWorkerTunnels | null {
-  return tunnels
-}
 
 /** Coordinator: accepts worker tunnels while the fleet is on. Worker: joins or resumes its tunnel
  *  once the host serves. Both sides are off while the worker fleet is off. */
 export function wireWorkerJoin(runtime: OrcaRuntimeService): void {
-  tunnels = new CoordinatorWorkerTunnels({
+  const tunnels: CoordinatorWorkerTunnels = new CoordinatorWorkerTunnels({
     enabled: () => isWorkerFleetOn(runtime),
     secretKey: () => workerJoinHost()?.keypair()?.secretKey ?? null,
     // The paired-server catalog lives where pool recipes keep it.
     admit: createJoinAdmitter(
       runtime,
       () => getAppEnvironment().getPath('userData'),
-      (tunnelId) => tunnels?.isConnected(tunnelId) ?? false
+      (tunnelId) => tunnels.isConnected(tunnelId)
     )
   })
+  setCoordinatorWorkerTunnels(tunnels)
   tunnels.install()
+  startOnDemandPools(runtime)
   whenWorkerJoinHost((host) => {
     if (isWorkerFleetOn(runtime)) {
       void startWorkerSide(host).catch((error: unknown) =>
