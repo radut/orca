@@ -1,5 +1,6 @@
-# Orca downloads this chart with these values filled in for one joinable pool.
-# The join link is never a value: it is the Secret named by join.existingSecret (key join.key).
+# Orca fills these values in for one joinable pool. The join link is either join.link (the chart
+# then makes the Secret; Orca's install command sets it with --set-string) or a Secret you manage,
+# named by join.existingSecret (key join.key), for GitOps where no secret may sit in values.
 
 coordinator:
   # The coordinator's private address and serve port; members dial out to it (no Service, no ingress).
@@ -22,7 +23,9 @@ image:
 imagePullSecrets: []
 
 join:
-  # Defaults to <pool.name>-join.
+  # The pool join link; the chart stores it in Secret <pool.name>-join. Ignored with existingSecret.
+  link: ""
+  # A Secret you manage instead; defaults to <pool.name>-join.
   existingSecret: ""
   key: link
 
