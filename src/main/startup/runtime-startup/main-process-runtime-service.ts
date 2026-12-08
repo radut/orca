@@ -205,21 +205,23 @@ export function initializeMainProcessRuntime(
     import('../../runtime/orchestration/federation/paired-server-asks/paired-server-ask-removal')
   // Best effort while the credential still exists: what is owed goes back and the server hears it.
   setBeforeRuntimeEnvironmentRemoval(async (environmentId) => {
-    // An unjoined host's relay tokens die with it.
-    const { revokeRelayLaunchesOfEnvironment } =
-      await import('../../model-relay/model-relay-runtime')
-    revokeRelayLaunchesOfEnvironment(runtime, environmentId)
+    // An unjoined host's gateway tokens die with it.
+    const { revokeGatewayLaunchesOfEnvironment } =
+      await import('../../credential-gateway/credential-gateway-runtime')
+    revokeGatewayLaunchesOfEnvironment(runtime, environmentId)
     return (await pairedServerAskRemoval()).settlePairedServerAsksOnRemoval(runtime, environmentId)
   })
   setAfterRuntimeEnvironmentRemoval(async (environmentId) =>
     (await pairedServerAskRemoval()).settleRemovedPairedServerAsks(runtime, environmentId)
   )
   wireFleetPieces(runtime)
-  // Off unless ORCA_MODEL_RELAY_LISTEN names where workers' model traffic comes in.
-  void import('../../model-relay/model-relay-runtime')
-    .then(({ startModelRelayFromEnvironment }) => startModelRelayFromEnvironment(runtime))
+  // Off unless ORCA_CREDENTIAL_GATEWAY_LISTEN names where workers' model traffic comes in.
+  void import('../../credential-gateway/credential-gateway-runtime')
+    .then(({ startCredentialGatewayFromEnvironment }) =>
+      startCredentialGatewayFromEnvironment(runtime)
+    )
     .then((stop) => stop && deps.registerCleanup(() => void stop()))
-    .catch(() => console.warn('[model-relay] could not start'))
+    .catch(() => console.warn('[credential-gateway] could not start'))
   return runtime
 }
 
