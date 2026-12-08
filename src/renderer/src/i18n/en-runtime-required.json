@@ -4515,7 +4515,8 @@
       "ttlMinutes": "{{n}} minutes",
       "usedOf": "{{n}} of {{max}} used",
       "ondemand": {
-        "short": "{{busy}} busy · {{idle}} idle · {{starting}} starting / {{max}}"
+        "short": "{{busy}} busy · {{idle}} idle · {{starting}} starting / {{max}}",
+        "waitingManager": "Waiting for its manager to join"
       }
     },
     "agents": {

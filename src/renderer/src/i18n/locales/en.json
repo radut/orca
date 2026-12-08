@@ -33964,7 +33964,8 @@
         "counts": "{{busy}} busy · {{idle}} idle (warm) · {{starting}} starting · max {{max}}",
         "queued": "{{n}} start(s) waiting for a pod",
         "short": "{{busy}} busy · {{idle}} idle · {{starting}} starting / {{max}}",
-        "podSize": "{{cpu}} CPU · {{ram}}"
+        "podSize": "{{cpu}} CPU · {{ram}}",
+        "waitingManager": "Waiting for its manager to join"
       }
     },
     "sidebar": {
