@@ -1395,7 +1395,18 @@
     "orchestration.workerImageSet",
     "orchestration.workerChartSet",
     "orchestration.joinablePoolInstallCommand",
-    "orchestration.joinablePoolValues"
+    "orchestration.joinablePoolValues",
+    "orchestration.workerShare",
+    "orchestration.workerSendFiles",
+    "orchestration.workerTransferList",
+    "orchestration.workerTransferBases",
+    "orchestration.workerTransferHaves",
+    "orchestration.workerTransferPack",
+    "orchestration.workerTransferRead",
+    "orchestration.workerTransferReceive",
+    "orchestration.workerTransferChunk",
+    "orchestration.workerTransferApply",
+    "orchestration.workerTransferDiscard"
   ],
   "hostWindow": {
     "refused": [
