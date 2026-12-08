@@ -22969,6 +22969,7 @@
         "placedOn": "Placé sur {{host}} : {{why}}",
         "alreadyStopped": "Déjà arrêté",
         "cantStop": "Arrêt impossible pour le moment",
+        "moveNeedsUpdate": "Impossible de déplacer ce worker : Orca doit d'abord être mis à jour sur l'ordinateur qui exécute ce chat.",
         "clearAllLabel_one": "Effacer le worker en échec",
         "clearAllLabel_other": "Effacer les {{count}} workers en échec",
         "clearAllLabel_many": "Effacer les {{count}} workers en échec",

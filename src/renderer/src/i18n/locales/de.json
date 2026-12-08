@@ -23060,6 +23060,7 @@
         "placedOn": "Platziert auf {{host}}: {{why}}",
         "alreadyStopped": "Bereits gestoppt",
         "cantStop": "Stoppen derzeit nicht möglich",
+        "moveNeedsUpdate": "Dieser Worker konnte nicht verschoben werden: Orca auf dem Computer dieses Chats muss zuerst aktualisiert werden.",
         "clearAllLabel_one": "Fehlgeschlagenen Worker entfernen",
         "clearAllLabel_other": "Alle {{count}} fehlgeschlagenen Worker entfernen",
         "loadingWorker": "Worker wird geladen…",

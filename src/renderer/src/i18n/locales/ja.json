@@ -21787,6 +21787,7 @@
         "placedOn": "{{host}} に配置: {{why}}",
         "alreadyStopped": "停止済み",
         "cantStop": "今は停止できません",
+        "moveNeedsUpdate": "このワーカーを移動できませんでした: このチャットを実行しているコンピューターの Orca を先に更新してください。",
         "clearAllLabel_other": "失敗したワーカー {{count}} 件をすべてクリア",
         "loadingWorker": "ワーカーを読み込み中…",
         "resultUnavailable": "ワーカーの結果を取得できません",

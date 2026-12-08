@@ -24194,6 +24194,7 @@
         "placedOn": "Placed on {{host}}: {{why}}",
         "alreadyStopped": "Already stopped",
         "cantStop": "Can't stop now",
+        "moveNeedsUpdate": "Couldn't move this worker: Orca on the computer that runs this chat needs an update first.",
         "clearAllLabel_one": "Clear failed worker",
         "clearAllLabel_other": "Clear all {{count}} failed workers",
         "loadingWorker": "Loading worker…",

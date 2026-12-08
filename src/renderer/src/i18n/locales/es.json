@@ -22566,6 +22566,7 @@
         "placedOn": "Asignado a {{host}}: {{why}}",
         "alreadyStopped": "Ya detenido",
         "cantStop": "No se puede detener ahora",
+        "moveNeedsUpdate": "No se pudo mover este worker: primero hay que actualizar Orca en el equipo que ejecuta este chat.",
         "clearAllLabel_one": "Borrar el trabajador con error",
         "clearAllLabel_other": "Borrar los {{count}} trabajadores con error",
         "clearAllLabel_many": "Borrar los {{count}} trabajadores con error",
