@@ -11,6 +11,7 @@ import {
 } from '../../../../../shared/native-chat/settings/native-chat-providers'
 import { normalizeAutoRenameBranchFromWorkDefaultOn } from '../../../../../shared/source-control/ai/settings/auto-rename-branch-from-work-settings'
 import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { HOST_CHAT_PREFERENCE_BROWSER_LOCAL_KEYS } from '../../../../../shared/settings/host-chat-preferences'
 
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { normalizeTerminalCustomThemes } from '../../../../../shared/terminal-themes/terminal-custom-themes'
@@ -82,6 +83,7 @@ export function stripBrowserLocalRuntimeSettings(
     'terminalThemeDark',
     'terminalThemeLight',
     'terminalUseSeparateLightTheme',
+    ...HOST_CHAT_PREFERENCE_BROWSER_LOCAL_KEYS,
     // What the host accepts from a desktop; a browser never writes those, so it keeps no copy.
     'hostSettingWrites'
   ]) {
