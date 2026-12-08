@@ -14,6 +14,7 @@ import {
 } from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import { OrchestrationError } from '../orchestration-error'
 import { prepareWorkerClaudeHome } from './worker-claude-home-setup'
+import { linkGatewayCodexHistory } from './worker-gateway-codex-history'
 import { gatewayForwarderUrl } from '../../../credential-gateway/credential-gateway-host-forwarder'
 import { adoptLegacyGatewayDir } from '../../../credential-gateway/credential-gateway-legacy-dir'
 import { CREDENTIAL_GATEWAY_TOKEN_ENV } from '../../../credential-gateway/credential-gateway-env'
@@ -76,6 +77,7 @@ async function writeGatewayCodexConfig(home: string, gatewayUrl: string): Promis
   ].join('\n')
   await mkdir(home, { recursive: true, mode: 0o700 })
   await writeFile(join(home, 'config.toml'), config, { mode: 0o600 })
+  await linkGatewayCodexHistory(home)
 }
 
 /** A Codex login lives in its home's auth.json, so each granted Codex account has its own home. */
