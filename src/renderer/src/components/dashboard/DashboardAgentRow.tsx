@@ -36,6 +36,7 @@ import {
   agentMainAgentVerdict,
   agentVerdictDisplayMark
 } from '../../../../shared/agent-status/lifecycle/agent-main-agent-verdict'
+import { useWorkerRowRunsOn } from '@/components/host-run-location/WorkerHostChip'
 import { agentToolDisplayName } from '../../../../shared/agent-status/presentation/agent-tool-preview'
 import type { DashboardAgentRow as DashboardAgentRowData } from './rows/dashboard-agent-row'
 import { getAgentRowPrimaryText } from '../../../../shared/agent-status/presentation/agent-row-primary-text'
@@ -236,6 +237,10 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
     )
   }
 
+  const runsOn = useWorkerRowRunsOn(agent)
+  if (runsOn) {
+    tsParts.push(runsOn)
+  }
   const titleParts = sendTargetDisabledReason ? [sendTargetDisabledReason, ...tsParts] : tsParts
 
   // Why: interpolate-size:allow-keywords is the only way to animate height to/from auto without measuring in JS; falls back to an instant swap where unsupported.
