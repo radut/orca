@@ -187,7 +187,13 @@
         "gitBlameKeywordAuthor": "作成者",
         "gitBlameKeywordCommit": "コミット",
         "gitBlameToggleDescription": "カーソル行を最後に変更した人と、その変更からの経過時間を表示します。クリックするとコミットを開きます。",
-        "antigravityToggleDescription": "アクティブなワークスペースの Antigravity サブスクリプション使用量を表示します。"
+        "antigravityToggleDescription": "アクティブなワークスペースの Antigravity サブスクリプション使用量を表示します。",
+        "hostUsageTitle": "ホスト使用状況",
+        "hostUsageDescription": "アクティブなワークスペースが動作しているホストの CPU、メモリ、ディスク空き容量を表示します。",
+        "hostUsageKeywordCpu": "cpu",
+        "hostUsageKeywordRam": "ram",
+        "hostUsageKeywordDisk": "ディスク",
+        "hostUsageToggleDescription": "アクティブなホストの CPU 負荷、メモリ、ディスク空き容量を表示します。クリックすると詳細を表示します。"
       },
       "menuBarIcon": {
         "description": "macOS メニューバーに Orca のショートカットとアクティビティインジケーターを表示します。",
@@ -31372,6 +31378,24 @@
       "bot": "ボット {{name}}",
       "more": "ほか {{n}} 件",
       "placed": "配置済みワーカー ({{n}})"
+    }
+  },
+  "statusBar": {
+    "hostUsage": {
+      "thisComputer": "このコンピューター",
+      "cpuShort": "CPU {{value}}%",
+      "ramShort": "RAM {{value}}",
+      "diskShort": "空き {{value}}",
+      "aria": "{{host}} のホスト使用状況: {{summary}}",
+      "tooltip": "{{host}} の使用状況",
+      "cpuLabel": "CPU 数",
+      "loadLabel": "負荷 (1 分)",
+      "ramLabel": "メモリ",
+      "ramDetail": "{{total}} 中 {{used}} 使用",
+      "diskLabel": "ディスク空き容量",
+      "agentsLabel": "実行中の Agent",
+      "openInFleet": "Fleet で表示",
+      "menuItem": "ホスト使用状況"
     }
   }
 }

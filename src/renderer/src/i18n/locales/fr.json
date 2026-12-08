@@ -599,7 +599,13 @@
         "gitBlameKeywordAuthor": "auteur",
         "gitBlameKeywordCommit": "commit",
         "gitBlameToggleDescription": "Afficher l'auteur et l'ancienneté de la ligne du curseur. Cliquez dessus pour ouvrir le commit.",
-        "antigravityToggleDescription": "Afficher l'utilisation de l'abonnement Antigravity pour l'espace de travail actif."
+        "antigravityToggleDescription": "Afficher l'utilisation de l'abonnement Antigravity pour l'espace de travail actif.",
+        "hostUsageTitle": "Utilisation de l’hôte",
+        "hostUsageDescription": "Affiche le CPU, la mémoire et l’espace disque libre de l’hôte où s’exécute l’espace de travail actif.",
+        "hostUsageKeywordCpu": "cpu",
+        "hostUsageKeywordRam": "ram",
+        "hostUsageKeywordDisk": "disque",
+        "hostUsageToggleDescription": "Affiche la charge CPU, la mémoire et l’espace disque libre de l’hôte actif. Cliquez pour les détails."
       },
       "menuBarIcon": {
         "description": "Garder un raccourci Orca et un indicateur d'activité dans la barre de menus macOS.",
@@ -32292,6 +32298,24 @@
       "bot": "bot {{name}}",
       "more": "et {{n}} de plus",
       "placed": "Workers placés ({{n}})"
+    }
+  },
+  "statusBar": {
+    "hostUsage": {
+      "thisComputer": "Cet ordinateur",
+      "cpuShort": "CPU {{value}} %",
+      "ramShort": "RAM {{value}}",
+      "diskShort": "{{value}} libres",
+      "aria": "Utilisation de l’hôte {{host}} : {{summary}}",
+      "tooltip": "Utilisation sur {{host}}",
+      "cpuLabel": "Processeurs",
+      "loadLabel": "Charge (1 min)",
+      "ramLabel": "Mémoire",
+      "ramDetail": "{{used}} sur {{total}} utilisés",
+      "diskLabel": "Disque libre",
+      "agentsLabel": "Agents en cours",
+      "openInFleet": "Afficher dans Fleet",
+      "menuItem": "Utilisation de l’hôte"
     }
   }
 }
