@@ -75,7 +75,15 @@
       "header": "{{agent}} 계정 전환",
       "accountNumber": "계정 {{n}}",
       "convertHelp": "채팅은 선택한 계정으로 이동하고, 터미널은 에이전트를 다시 시작하면 새 계정을 사용합니다.",
-      "convertHelpClaude": "채팅은 선택한 계정으로 옮겨지고, 실행 중인 터미널은 다음 요청부터 그 계정을 사용합니다. Claude Code에 표시되는 계정은 다시 시작할 때 갱신됩니다."
+      "convertHelpClaude": "채팅은 선택한 계정으로 옮겨지고, 실행 중인 터미널은 다음 요청부터 그 계정을 사용합니다. Claude Code에 표시되는 계정은 다시 시작할 때 갱신됩니다.",
+      "add": "계정 추가",
+      "addTitle": "{{agent}} 계정 추가",
+      "addHint": "Orca가 {{agent}}을(를) 새 빈 로그인으로 전환합니다. 컴퓨터의 에이전트에서 로그인해 채우세요.",
+      "addPlaceholder": "이름(예: 업무)",
+      "addSubmit": "추가",
+      "remove": "계정 제거",
+      "removeTitle": "{{account}}을(를) 제거할까요?",
+      "removeMessage": "Orca가 저장된 이 {{agent}} 로그인을 컴퓨터에서 삭제합니다. 되돌릴 수 없습니다."
     }
   },
   "agentHistory": {
