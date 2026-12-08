@@ -32105,7 +32105,8 @@
     "exhausted": "Kullanım bitti",
     "reach": {
       "live": "Sohbetler yeni hesaba geçer; terminaller {{agent}} yeniden başladığında onu kullanır.",
-      "nextSession": "Çalışan {{agent}} oturumları kendi hesaplarını korur; boştaki sohbetler ve yeni oturumlar yenisini kullanır."
+      "nextSession": "Çalışan {{agent}} oturumları kendi hesaplarını korur; boştaki sohbetler ve yeni oturumlar yenisini kullanır.",
+      "liveClaude": "Sohbetler yeni hesaba geçer ve çalışan terminaller bir sonraki isteklerinden itibaren onu kullanır. Orca hesabı Claude yapılandırmasına da yazar; Claude Code'un gösterdiği hesap yeniden başlatıldığında güncellenir."
     },
     "title": "Hesap değiştirme",
     "description": "Dönüştürme, seçili hesabın oturumunu aracının kendi oturum açma dosyasının üzerine kopyalar; önce aracının yenilenmiş oturumunu kendi hesabına kaydeder. Sohbetler yeni hesaba geçer; terminaller aracı yeniden başladığında onu kullanır. Dönüştürmeyi geri almak aracının dosyasını olduğu gibi bırakır.",
@@ -32140,7 +32141,8 @@
     },
     "accountNumber": "Hesap {{n}}",
     "cardConvert": "Sohbetler seçili hesaba geçer; terminaller aracı yeniden başladığında onu kullanır.",
-    "active": "Etkin"
+    "active": "Etkin",
+    "cardConvertClaude": "Sohbetler seçilen hesaba geçer ve çalışan terminaller bir sonraki isteklerinden itibaren onu kullanır. Claude Code'un gösterdiği hesap yeniden başlatıldığında güncellenir."
   },
   "fleet": {
     "member": {
