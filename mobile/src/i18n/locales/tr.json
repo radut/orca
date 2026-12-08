@@ -8991,8 +8991,6 @@
       "workerRam": "Worker RAM'i",
       "ofBudget": "{{limit}} içinden {{used}}",
       "noBudget": "{{used}}, bütçe ayarlı değil",
-      "freeRam": "Boş RAM",
-      "freeOf": "{{total}} içinden {{free}} boş",
       "workers": "Worker'lar",
       "workersOf": "{{max}} içinden {{n}}"
     },

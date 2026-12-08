@@ -8524,8 +8524,6 @@
       "workerRam": "ワーカーの RAM",
       "ofBudget": "{{used}} / {{limit}}",
       "noBudget": "{{used}}、予算未設定",
-      "freeRam": "空き RAM",
-      "freeOf": "{{total}} 中 {{free}} 空き",
       "workers": "ワーカー",
       "workersOf": "{{n}} / {{max}}"
     },

@@ -19,7 +19,7 @@ import {
   type FleetWorkerGroup
 } from '../../../src/shared/orchestration/fleet-dashboard/fleet-worker-groups'
 import {
-  fleetResourceLine,
+  fleetUsageLine,
   fleetWorkersText
 } from '../../../src/shared/orchestration/fleet-dashboard/fleet-worker-text'
 import {
@@ -43,6 +43,7 @@ function computerUseText(t: FleetTranslate, host: FleetHost): string | null {
     : t('fleet.computerUse.unavailable', 'Computer use unavailable')
 }
 import type { FleetCoordinatorChoice } from './use-fleet-coordinator-choices'
+import type { FleetUsageHost } from './use-mobile-fleet-host-memory'
 
 const AGENT_ROWS = 25
 
@@ -56,7 +57,8 @@ export function MobileFleetWorkerTree({
   sheets,
   others,
   onOpenCoordinator,
-  agents
+  agents,
+  onOpenUsage
 }: {
   snapshot: FleetSnapshot
   /** What this coordinator's own runtime lists running; null until read. */
@@ -67,6 +69,8 @@ export function MobileFleetWorkerTree({
   sheets: WorkerJoinSheets | null
   others: FleetCoordinatorChoice[]
   onOpenCoordinator: (choice: FleetCoordinatorChoice) => void
+  /** Opens a host's usage by workspace; null when the coordinator cannot report it. */
+  onOpenUsage: ((host: FleetUsageHost) => void) | null
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -97,13 +101,15 @@ export function MobileFleetWorkerTree({
                     version: self.facts?.appVersion ?? t('fleet.notAvailable', 'not available')
                   }),
                   agents ? fleetAgentsSummary(t, agents) : null,
-                  fleetResourceLine(t, self),
+                  fleetUsageLine(t, self),
                   fleetWorkersText(t, self)
                 ]
                   .filter((part): part is string => part !== null)
                   .join(' · ')
               : undefined
           }
+          navigates={onOpenUsage !== null}
+          onPress={onOpenUsage ? () => onOpenUsage({ id: 'local', name: hostName }) : undefined}
         />
         {(agents?.agents ?? []).slice(0, AGENT_ROWS).map((agent) => (
           <ListRow
@@ -160,6 +166,7 @@ export function MobileFleetWorkerTree({
                 title={entry.host.name}
                 subtitle={[
                   t('fleet.role.remoteLine', 'Remote host · not a fleet worker'),
+                  fleetUsageLine(t, entry.host),
                   computerUseText(t, entry.host)
                 ]
                   .filter((part): part is string => part !== null)
@@ -237,7 +244,7 @@ function WorkerPart({
               title={entry.host.name}
               subtitle={[
                 fleetWorkersText(t, entry.host),
-                fleetResourceLine(t, entry.host) ??
+                fleetUsageLine(t, entry.host) ??
                   t('fleet.tree.noResources', 'no resources reported yet'),
                 entry.host.fleetRole === 'stopping'
                   ? t('fleet.role.leaving', 'Leaving the fleet')
