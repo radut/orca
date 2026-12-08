@@ -9042,5 +9042,25 @@
     "stopping": "Espera a que el agente se detenga antes de enviar los mensajes en cola.",
     "unavailable": "Espera a que la conversación esté lista antes de enviar los mensajes en cola.",
     "working": "Espera a que el agente termine antes de enviar los mensajes en cola."
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Este equipo",
+      "coordinator": "Coordinador",
+      "paired": "Host emparejado",
+      "vm": "Máquina virtual",
+      "pod": "Pod efímero",
+      "ssh": "Host SSH"
+    },
+    "trust": {
+      "owner": "Propietario",
+      "restricted": "Restringido",
+      "none": "Ninguna"
+    },
+    "runsOn": "Se ejecuta en {{name}}",
+    "kindLine": "Tipo: {{kind}}",
+    "poolLine": "Grupo: {{pool}}",
+    "trustLine": "Confianza: {{trust}}",
+    "openInFleetHint": "Lo muestra en Fleet"
   }
 }

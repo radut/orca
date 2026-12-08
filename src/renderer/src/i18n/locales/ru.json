@@ -33726,5 +33726,26 @@
       "readyHint": "Воркеры, размещённые здесь, могут управлять компьютером.",
       "unavailableHint": "Предложено, но сейчас недоступно: {{reason}}"
     }
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Этот компьютер",
+      "coordinator": "Координатор",
+      "paired": "Сопряжённый хост",
+      "vm": "Виртуальная машина",
+      "pod": "Временный под",
+      "ssh": "SSH-хост"
+    },
+    "trust": {
+      "owner": "Владелец",
+      "restricted": "Ограниченное",
+      "none": "Нет"
+    },
+    "runsOn": "Работает на {{name}}",
+    "kindLine": "Тип: {{kind}}",
+    "poolLine": "Пул: {{pool}}",
+    "trustLine": "Доверие: {{trust}}",
+    "openInFleet": "Нажмите, чтобы показать во Fleet",
+    "localCoordinator": "{{local}} · координатор"
   }
 }

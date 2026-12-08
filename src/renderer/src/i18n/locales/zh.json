@@ -31954,5 +31954,26 @@
       "openInFleet": "在 Fleet 中显示",
       "menuItem": "主机用量"
     }
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "这台电脑",
+      "coordinator": "协调器",
+      "paired": "已配对主机",
+      "vm": "虚拟机",
+      "pod": "临时 Pod",
+      "ssh": "SSH 主机"
+    },
+    "trust": {
+      "owner": "所有者",
+      "restricted": "受限",
+      "none": "无"
+    },
+    "runsOn": "运行于 {{name}}",
+    "kindLine": "类型：{{kind}}",
+    "poolLine": "池：{{pool}}",
+    "trustLine": "信任：{{trust}}",
+    "openInFleet": "点击在 Fleet 中显示",
+    "localCoordinator": "{{local}} · 协调器"
   }
 }

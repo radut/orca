@@ -8850,5 +8850,25 @@
     "stopping": "Warte, bis der Agent gestoppt ist, bevor du die Warteschlange sendest.",
     "unavailable": "Warte, bis die Unterhaltung bereit ist, bevor du die Warteschlange sendest.",
     "working": "Warte, bis der Agent fertig ist, bevor du die Warteschlange sendest."
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Dieser Computer",
+      "coordinator": "Koordinator",
+      "paired": "Gekoppelter Host",
+      "vm": "Virtuelle Maschine",
+      "pod": "Kurzlebiger Pod",
+      "ssh": "SSH-Host"
+    },
+    "trust": {
+      "owner": "Besitzer",
+      "restricted": "Eingeschränkt",
+      "none": "Keine"
+    },
+    "runsOn": "Läuft auf {{name}}",
+    "kindLine": "Art: {{kind}}",
+    "poolLine": "Pool: {{pool}}",
+    "trustLine": "Vertrauen: {{trust}}",
+    "openInFleetHint": "Zeigt es in Fleet"
   }
 }

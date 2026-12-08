@@ -31844,5 +31844,26 @@
       "openInFleet": "In Fleet anzeigen",
       "menuItem": "Host-Auslastung"
     }
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Dieser Computer",
+      "coordinator": "Koordinator",
+      "paired": "Gekoppelter Host",
+      "vm": "Virtuelle Maschine",
+      "pod": "Kurzlebiger Pod",
+      "ssh": "SSH-Host"
+    },
+    "trust": {
+      "owner": "Besitzer",
+      "restricted": "Eingeschränkt",
+      "none": "Keine"
+    },
+    "runsOn": "Läuft auf {{name}}",
+    "kindLine": "Art: {{kind}}",
+    "poolLine": "Pool: {{pool}}",
+    "trustLine": "Vertrauen: {{trust}}",
+    "openInFleet": "Klicken, um es in Fleet zu zeigen",
+    "localCoordinator": "{{local}} · Koordinator"
   }
 }
