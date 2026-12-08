@@ -1,6 +1,7 @@
 import type * as Fs from 'node:fs'
 import type * as FsPromises from 'node:fs/promises'
-import { readdirSync, readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -93,7 +94,7 @@ describe('openDirectory on Windows', () => {
 })
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..')
-const SCAN_ROOTS = ['src/main', 'src/shared'].map((dir) => path.join(REPO_ROOT, dir))
+const SCAN_ROOTS = ['src/main', 'src/shared']
 // fs.cp walks folders with opendir; cpSync does only when given a filter (its default path is native).
 const DIRECT_OPENDIR =
   /(?<![\w$])(opendir(Sync)?|cp)\s*\(|\{[^}]*\b(opendir(Sync)?|cp)\b[^}]*\}\s*from\s*'(node:)?fs|\.cp\(/
@@ -106,20 +107,29 @@ const ALLOWED = new Set([
   'src/main/codex/history/shared-store/codex-thread-lock-probe-scripts.ts'
 ])
 
-function sourceFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = path.join(dir, entry.name)
-    if (entry.isDirectory()) {
-      return sourceFiles(full)
-    }
-    return /\.(ts|tsx|mts|js|mjs)$/.test(entry.name) && !/\.test\./.test(entry.name) ? [full] : []
+// Every DIRECT_OPENDIR match contains the word opendir, opendirSync or cp, so git grep narrows the scan to the few
+// files that do instead of reading the whole tree, which timed out on loaded runners.
+function candidateFiles(): string[] {
+  const words = ['opendir', 'opendirSync', 'cp'].flatMap((word) => ['-e', word])
+  const result = spawnSync('git', ['grep', '-lzwF', '--untracked', ...words, '--', ...SCAN_ROOTS], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024
   })
+  // git grep exits 1 when nothing matches.
+  if (result.status !== 0 && result.status !== 1) {
+    throw new Error(`git grep failed: ${result.error?.message ?? result.stderr}`)
+  }
+  return result.stdout
+    .split('\0')
+    .filter(
+      (file) => /\.(ts|tsx|mts|js|mjs)$/.test(file) && !/\.test\./.test(path.posix.basename(file))
+    )
 }
 
 describe('direct opendir use', () => {
   it('goes through openDirectory or copyPath so Windows never opens a folder with opendir', () => {
-    const offenders = SCAN_ROOTS.flatMap(sourceFiles)
-      .map((file) => path.relative(REPO_ROOT, file).split(path.sep).join('/'))
+    const offenders = candidateFiles()
       .filter((file) => !ALLOWED.has(file))
       .filter((file) => DIRECT_OPENDIR.test(readFileSync(path.join(REPO_ROOT, file), 'utf8')))
     expect(offenders).toEqual([])
