@@ -5,6 +5,7 @@ import { SafeAreaFrameContext, SafeAreaInsetsContext } from 'react-native-safe-a
 import { ZERO_SAFE_AREA_INSETS } from '../src/mobile-web-shell/bridge/page-geometry/bridge-safe-area-insets'
 import { DetailCardHostProvider } from '../src/components/detail-cards/detail-card-host'
 import { SideSafeArea } from '../src/layout/side-safe-area'
+import { PageAlertHost } from '../src/platform/alerts/PageAlertHost'
 import { usePageBridgeClient } from '../src/transport/connection/client-context.web'
 import { themedStyleSheet, useThemedStyles } from '../src/theme/themed-styles'
 import { isOverlayPageRoute } from '../src/new-workspace/overlay-page-route'
@@ -28,6 +29,7 @@ export default function PageRootLayout() {
             <SideSafeArea>
               <Slot />
             </SideSafeArea>
+            <PageAlertHost />
           </DetailCardHostProvider>
         </View>
       </SafeAreaInsetsContext.Provider>

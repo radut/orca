@@ -1,6 +1,6 @@
 import { MobileFileMediaPreview } from '../media/MobileFileMediaPreview'
 import type { MobileFilePreviewRpcSender } from './mobile-file-preview-operations'
-import { Alert, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { FileText } from 'lucide-react-native'
 import type { MobileFilePreviewResult } from './mobile-file-preview-response'
 import { MobileFileMarkdownPreview } from '../markdown/MobileFileMarkdownPreview'
@@ -27,6 +27,7 @@ import {
   refreshTerminalArtifactSourceAfterGrantFailure,
   type MobileTerminalArtifactPreviewSource
 } from '../terminal-artifacts/mobile-terminal-artifact-grant-refresh'
+import { showPageSafeAlert } from '../../platform/alerts/page-safe-alert'
 
 type Props = {
   preview: MobileFilePreviewResult
@@ -55,7 +56,10 @@ export function MobileFilePreviewBody({ preview, linkParams, ...options }: Props
   const router = useWorkspaceRouteHandoff()
   const onOpenFileFailed = useCallback(
     (message: string) => {
-      Alert.alert(t('files.filePreviewScreen.openFailed', 'Unable to open file'), message)
+      showPageSafeAlert({
+        title: t('files.filePreviewScreen.openFailed', 'Unable to open file'),
+        message
+      })
     },
     [t]
   )

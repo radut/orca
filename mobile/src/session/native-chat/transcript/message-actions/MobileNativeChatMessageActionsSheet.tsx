@@ -1,5 +1,5 @@
 import { useContext, useRef, useState, useSyncExternalStore } from 'react'
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Copy, GitFork, TextSelect, Trash2, X } from 'lucide-react-native'
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { ActionSheetContent } from '../../../../components/sheets/ActionSheetModal'
@@ -16,6 +16,7 @@ import { mobileNativeChatDisplayCopyText } from '../messages/mobile-native-chat-
 import { useMobileSlackMirrorContext } from '../../slack-mirror/use-mobile-slack-mirror'
 import { MobileNativeChatForkContext } from '../../history/use-mobile-native-chat-fork'
 import { useMobileMessageTime } from '../messages/use-mobile-message-time'
+import { showPageSafeAlert } from '../../../../platform/alerts/page-safe-alert'
 
 const NO_SUBSCRIBE = () => () => {}
 
@@ -78,15 +79,16 @@ export function MobileNativeChatMessageActionsSheet({
                 // Copy is silent; only a failure buzzes.
                 void clipboard.writeText(text).catch((error: unknown) => {
                   triggerError()
-                  Alert.alert(
-                    translate('chat.messageActionsSheet.copyFailed', 'Copy failed'),
-                    error instanceof Error
-                      ? error.message
-                      : translate(
-                          'chat.messageActionsSheet.clipboardRejected',
-                          'The clipboard rejected the text.'
-                        )
-                  )
+                  showPageSafeAlert({
+                    title: translate('chat.messageActionsSheet.copyFailed', 'Copy failed'),
+                    message:
+                      error instanceof Error
+                        ? error.message
+                        : translate(
+                            'chat.messageActionsSheet.clipboardRejected',
+                            'The clipboard rejected the text.'
+                          )
+                  })
                 })
               }
             },
