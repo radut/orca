@@ -31083,7 +31083,8 @@
       "loading": "フリートを読み込み中…",
       "sectionError": "取得できません: {{reason}}",
       "empty": "ここにはこのコーディネーターだけがあります。別の場所で作業するには、サーバーをペアリングする（設定 → サーバー）か、`orca pool-set` でプールを宣言してください。",
-      "unreadable": "コーディネーターの応答をこの Orca では読み取れません。両方の Orca を更新してください。"
+      "unreadable": "コーディネーターの応答をこの Orca では読み取れません。両方の Orca を更新してください。",
+      "titleOf": "{{name}} のフリート"
     },
     "tab": {
       "hosts": "ホスト（{{n}}）",
@@ -31223,6 +31224,119 @@
       "movedFresh": "ワーカーが {{from}} から {{to}} へ移動し、最初からやり直しました",
       "resumed": "ワーカーが {{to}} で再開しました（{{from}} から）。ターン {{turn}} から",
       "moved": "ワーカーが {{from}} から {{to}} へ移動し、ターン {{turn}} から再開しました"
+    },
+    "join": {
+      "generate": "ワーカー参加リンクを生成…",
+      "pool": {
+        "name": "名前",
+        "maxMembers": "最大メンバー数（席）",
+        "memberMaxWorkers": "メンバーごとのワーカー数",
+        "cpu": "メンバーごとの CPU",
+        "memory": "RAM（GiB）",
+        "ephemeral": "一時領域（GiB）",
+        "image": "イメージ",
+        "namespace": "Namespace",
+        "storageClass": "ストレージクラス（任意）",
+        "storage": "ボリューム（GiB）",
+        "labels": "ラベル",
+        "title": "参加可能なプールを作成",
+        "confirm": "プールを作成",
+        "description": "メンバーはデプロイした場所（たとえばダウンロードした Helm チャート）で動き、プールリンクでこのコーディネーターに参加します。各メンバーは 1 席を使います。",
+        "nameHint": "小文字、数字、ハイフン。",
+        "accepts": "受け付ける作業",
+        "labelsHint": "key=value をカンマ区切りで。",
+        "imageHint": "repository@sha256:…（タグではなくダイジェスト）。"
+      },
+      "workers": {
+        "title": "参加したワーカー（{{n}}）",
+        "pool": "プール {{name}}",
+        "hostLink": "専用リンク",
+        "joined": "{{age}} に参加",
+        "connected": "接続中",
+        "offline": "未接続",
+        "empty": "まだ参加したマシンはありません。参加リンクを生成し、そのマシンで `orca join` を実行してください。",
+        "machine": "1 台のマシン、サーバー {{n}} 台",
+        "actions": "{{name}} のワーカー操作"
+      },
+      "links": {
+        "title": "参加リンク（有効 {{active}} / {{n}}）",
+        "hostLink": "マシン用リンク",
+        "revoke": "取り消す"
+      },
+      "createPool": "参加可能なプールを作成…",
+      "copyFailed": "クリップボードにアクセスできません。",
+      "dialog": {
+        "title": "ワーカー参加リンクを生成",
+        "ttl": "有効期間",
+        "trust": "初期の信頼レベル",
+        "description": "Orca が動くマシンは、このリンクでこのコーディネーターにワーカーとして参加します。使えるのは 1 回だけで、有効期限までです。",
+        "confirm": "生成",
+        "label": "ラベル（任意）",
+        "labelPlaceholder": "ビルド用マシン"
+      },
+      "result": {
+        "title": "ワーカー参加リンク",
+        "description": "表示は今回だけです。コピーしてから、そのマシンで下のコマンドを実行し、リンクを貼り付けてください。",
+        "command": "そのマシンで（リンクを stdin から読み込みます）:",
+        "paste": "リンクを貼り付けて Enter を押し、続けて Ctrl+D（macOS、Linux）または Ctrl+Z と Enter（Windows）を押します。ファイルに保存して `orca join --link-file <file>` を実行することもできます。リンクがコマンドラインに入ることはありません。"
+      },
+      "copy": "リンクをコピー",
+      "copied": "参加リンクをコピーしました",
+      "copyCommand": "コマンドをコピー",
+      "commandCopied": "コマンドをコピーしました",
+      "done": "完了",
+      "remove": "削除…",
+      "removeDialog": {
+        "title": "{{name}} をフリートから削除しますか？",
+        "description": "まずドレインします。新しい作業は止まり、実行中のターンは完了するか移動します。その後ペアリングを解除して退役させます。このインストールでは再参加できません。プールのメンバーなら、クラスタ側でもプールを縮小してください。",
+        "confirm": "削除"
+      },
+      "card": {
+        "copy": "詳細をコピー",
+        "copied": "プールの詳細をコピーしました",
+        "coordinator": "コーディネーター",
+        "size": "メンバーあたり",
+        "sizeText": "{{cpu}} CPU · RAM {{ram}} · 一時領域 {{scratch}} · ワーカー {{n}}",
+        "storage": "ボリューム",
+        "saved": "保存しました。Secret を適用してから helm install を実行してください（README.md を参照）。",
+        "saveFailed": "アーカイブを保存できませんでした: {{reason}}",
+        "joinable": "参加可能",
+        "seats": "席",
+        "download": "アーカイブをダウンロード",
+        "archiveHint": "アーカイブには Helm チャート、参加用 Secret（values.yaml には含めません）、2 つのコマンドを記した README が入っています。ダウンロードのたびに新しいプールリンクが発行されます。"
+      },
+      "deletePoolDialog": {
+        "confirm": "プールを削除",
+        "title": "プール {{name}} を削除しますか？",
+        "description": "参加リンクは無効になり、メンバーはドレインして離脱します。クラスタ側のデプロイも削除してください。"
+      },
+      "trust": {
+        "owner": "オーナー（フルアクセス）",
+        "restricted": "制限付き",
+        "none": "なし（引き上げるまで作業なし）"
+      },
+      "weight": {
+        "light": "軽い作業",
+        "heavy": "重い作業"
+      },
+      "ttlMinutes": "{{n}} 分",
+      "ttlHour": "1 時間",
+      "ttlHours": "{{n}} 時間",
+      "revoked": "取り消し済み",
+      "noExpiry": "期限なし",
+      "expired": "期限切れ",
+      "expires": "期限 {{at}}",
+      "joined": "{{n}} 台が参加",
+      "usedOf": "{{max}} 回中 {{n}} 回使用",
+      "error": {
+        "poolFull": "プールに空き席がありません。",
+        "poolUnknown": "そのプールはもう存在しません。",
+        "publicAddress": "コーディネーターにはパブリックアドレスしかありません。ワーカーはプライベートネットワーク経由で参加します。"
+      }
+    },
+    "sidebar": {
+      "openOf": "{{name}} のフリート",
+      "open": "フリートを開く"
     }
   }
 }

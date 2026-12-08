@@ -8950,7 +8950,9 @@
       "error": "协调器没有响应：{{reason}}"
     },
     "mobile": {
-      "off": "此电脑上的机群页面已关闭。请在那台电脑的 设置 → 实验性 中开启。"
+      "off": "此电脑上的机群页面已关闭。请在那台电脑的 设置 → 实验性 中开启。",
+      "summary": "在线 {{live}} · 离开 {{away}} · 池 {{pools}}",
+      "seeAll": "查看全部"
     },
     "tab": {
       "hosts": "主机（{{n}}）",
@@ -8987,6 +8989,69 @@
     },
     "projectDialog": {
       "max": "同时运行的 worker"
+    },
+    "join": {
+      "generate": "生成 worker 加入链接…",
+      "pool": {
+        "name": "名称",
+        "maxMembers": "最大成员数（席位）",
+        "memberMaxWorkers": "每个成员的 worker 数",
+        "cpu": "每个成员的 CPU",
+        "memory": "内存（GiB）",
+        "ephemeral": "临时空间（GiB）",
+        "image": "镜像",
+        "namespace": "Namespace",
+        "storageClass": "存储类（可选）",
+        "storage": "卷（GiB）",
+        "labels": "标签",
+        "title": "创建可加入的池",
+        "confirm": "创建池",
+        "mobileHint": "镜像格式为 repository@sha256:…（摘要）。标签为 key=value，用逗号分隔。请在桌面端下载 chart 压缩包。"
+      },
+      "workers": {
+        "title": "已加入的 worker（{{n}}）",
+        "pool": "池 {{name}}",
+        "hostLink": "独立链接",
+        "joined": "{{age}}加入",
+        "connected": "已连接",
+        "offline": "未连接"
+      },
+      "links": {
+        "title": "加入链接（{{n}} 个中 {{active}} 个有效）",
+        "hostLink": "机器链接",
+        "revoke": "撤销"
+      },
+      "card": {
+        "joinablePools": "可加入的池",
+        "copy": "复制详情",
+        "copied": "已复制池详情"
+      },
+      "createPool": "创建可加入的池…",
+      "copyFailed": "无法访问剪贴板。",
+      "dialog": {
+        "title": "生成 worker 加入链接",
+        "ttl": "有效期"
+      },
+      "result": {
+        "title": "Worker 加入链接",
+        "description": "仅此次显示。复制后，在该机器上运行下面的命令并粘贴链接。"
+      },
+      "copy": "复制链接",
+      "copied": "已复制加入链接",
+      "copyCommand": "复制命令",
+      "commandCopied": "已复制命令",
+      "done": "完成",
+      "remove": "移除…",
+      "removeDialog": {
+        "title": "要将 {{name}} 从机群中移除吗？",
+        "description": "先排空：停止接收新工作，进行中的轮次完成或迁移。然后取消配对并退役：此安装无法再次加入。若是池成员，还请在集群中缩容该池。",
+        "confirm": "移除"
+      },
+      "deletePoolDialog": {
+        "confirm": "删除池",
+        "title": "要删除池 {{name}} 吗？",
+        "description": "其加入链接将失效，成员会被排空并离开。请同时删除集群中的部署。"
+      }
     }
   },
   "hostFolders": {

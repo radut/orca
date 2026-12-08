@@ -8599,7 +8599,9 @@
       "error": "Der Koordinator hat nicht geantwortet: {{reason}}"
     },
     "mobile": {
-      "off": "Die Flottenseite ist auf diesem Computer aus. Schalten Sie sie dort unter Einstellungen → Experimentell ein."
+      "off": "Die Flottenseite ist auf diesem Computer aus. Schalten Sie sie dort unter Einstellungen → Experimentell ein.",
+      "summary": "{{live}} aktiv · {{away}} abwesend · {{pools}} Pools",
+      "seeAll": "Alle anzeigen"
     },
     "tab": {
       "hosts": "Hosts ({{n}})",
@@ -8636,6 +8638,69 @@
     },
     "projectDialog": {
       "max": "Worker gleichzeitig"
+    },
+    "join": {
+      "generate": "Worker-Beitrittslink erzeugen…",
+      "pool": {
+        "name": "Name",
+        "maxMembers": "Max. Mitglieder (Plätze)",
+        "memberMaxWorkers": "Worker pro Mitglied",
+        "cpu": "CPU pro Mitglied",
+        "memory": "RAM (GiB)",
+        "ephemeral": "Scratch (GiB)",
+        "image": "Image",
+        "namespace": "Namespace",
+        "storageClass": "Storage-Klasse (optional)",
+        "storage": "Volume (GiB)",
+        "labels": "Labels",
+        "title": "Beitrittsfähigen Pool erstellen",
+        "confirm": "Pool erstellen",
+        "mobileHint": "Image als repository@sha256:… (ein Digest). Labels als key=value, durch Kommas getrennt. Das Chart-Archiv lädst du am Desktop herunter."
+      },
+      "workers": {
+        "title": "Beigetretene Worker ({{n}})",
+        "pool": "Pool {{name}}",
+        "hostLink": "eigener Link",
+        "joined": "beigetreten {{age}}",
+        "connected": "verbunden",
+        "offline": "nicht verbunden"
+      },
+      "links": {
+        "title": "Beitrittslinks ({{active}} aktiv von {{n}})",
+        "hostLink": "Rechner-Link",
+        "revoke": "Widerrufen"
+      },
+      "card": {
+        "joinablePools": "Beitrittsfähige Pools",
+        "copy": "Details kopieren",
+        "copied": "Pool-Details kopiert"
+      },
+      "createPool": "Beitrittsfähigen Pool erstellen…",
+      "copyFailed": "Die Zwischenablage ist nicht erreichbar.",
+      "dialog": {
+        "title": "Worker-Beitrittslink erzeugen",
+        "ttl": "Gültig für"
+      },
+      "result": {
+        "title": "Worker-Beitrittslink",
+        "description": "Wird nur jetzt angezeigt. Kopiere ihn, führe dann auf dem Rechner den Befehl unten aus und füge den Link ein."
+      },
+      "copy": "Link kopieren",
+      "copied": "Beitrittslink kopiert",
+      "copyCommand": "Befehl kopieren",
+      "commandCopied": "Befehl kopiert",
+      "done": "Fertig",
+      "remove": "Entfernen…",
+      "removeDialog": {
+        "title": "{{name}} aus der Flotte entfernen?",
+        "description": "Zuerst wird er geleert: Neue Arbeit stoppt, laufende Turns enden oder ziehen um. Dann wird er entkoppelt und stillgelegt: Mit dieser Installation kann er nicht erneut beitreten. Bei einem Pool-Mitglied skaliere den Pool auch im Cluster herunter.",
+        "confirm": "Entfernen"
+      },
+      "deletePoolDialog": {
+        "confirm": "Pool löschen",
+        "title": "Pool {{name}} löschen?",
+        "description": "Seine Beitrittslinks funktionieren nicht mehr, seine Mitglieder werden geleert und verlassen ihn. Lösche auch das Deployment im Cluster."
+      }
     }
   },
   "hostFolders": {

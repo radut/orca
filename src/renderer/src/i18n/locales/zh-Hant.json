@@ -31095,7 +31095,8 @@
       "loading": "正在讀取機群…",
       "sectionError": "無法取得：{{reason}}",
       "empty": "這裡只有這個協調器。若要在別處執行工作，請配對一台伺服器（設定 → 伺服器），或用 `orca pool-set` 宣告一個集區。",
-      "unreadable": "協調器的回覆格式此 Orca 無法讀取。請在兩端更新 Orca。"
+      "unreadable": "協調器的回覆格式此 Orca 無法讀取。請在兩端更新 Orca。",
+      "titleOf": "{{name}} 的機群"
     },
     "tab": {
       "hosts": "主機（{{n}}）",
@@ -31235,6 +31236,119 @@
       "movedFresh": "一個 worker 從 {{from}} 遷移到 {{to}} 並重新開始",
       "resumed": "一個 worker 在 {{to}} 上恢復（原在 {{from}}），從第 {{turn}} 回合起",
       "moved": "一個 worker 從 {{from}} 遷移到 {{to}}，從第 {{turn}} 回合繼續"
+    },
+    "join": {
+      "generate": "產生 worker 加入連結…",
+      "pool": {
+        "name": "名稱",
+        "maxMembers": "最大成員數（席位）",
+        "memberMaxWorkers": "每個成員的 worker 數",
+        "cpu": "每個成員的 CPU",
+        "memory": "記憶體（GiB）",
+        "ephemeral": "暫存空間（GiB）",
+        "image": "映像",
+        "namespace": "Namespace",
+        "storageClass": "儲存類別（選填）",
+        "storage": "磁碟區（GiB）",
+        "labels": "標籤",
+        "title": "建立可加入的池",
+        "confirm": "建立池",
+        "description": "成員會在你部署的地方執行（例如下載的 Helm chart），並以池連結加入此協調器。每個成員佔用一個席位。",
+        "nameHint": "小寫字母、數字與連字號。",
+        "accepts": "接受",
+        "labelsHint": "key=value，以逗號分隔。",
+        "imageHint": "repository@sha256:…（摘要，不是標籤）。"
+      },
+      "workers": {
+        "title": "已加入的 worker（{{n}}）",
+        "pool": "池 {{name}}",
+        "hostLink": "專屬連結",
+        "joined": "{{age}}加入",
+        "connected": "已連線",
+        "offline": "未連線",
+        "empty": "還沒有機器加入。產生加入連結，並在該機器上執行 `orca join`。",
+        "machine": "一台機器，{{n}} 個伺服器",
+        "actions": "{{name}} 的 worker 動作"
+      },
+      "links": {
+        "title": "加入連結（{{n}} 個中 {{active}} 個有效）",
+        "hostLink": "機器連結",
+        "revoke": "撤銷"
+      },
+      "createPool": "建立可加入的池…",
+      "copyFailed": "無法存取剪貼簿。",
+      "dialog": {
+        "title": "產生 worker 加入連結",
+        "ttl": "有效期間",
+        "trust": "初始信任等級",
+        "description": "執行 Orca 的機器可用此連結以 worker 身分加入此協調器。連結只能使用一次，且僅在到期前有效。",
+        "confirm": "產生",
+        "label": "標籤（選填）",
+        "labelPlaceholder": "建置機"
+      },
+      "result": {
+        "title": "Worker 加入連結",
+        "description": "僅此次顯示。複製後，在該機器上執行下方指令並貼上連結。",
+        "command": "在該機器上（從 stdin 讀取連結）：",
+        "paste": "貼上連結並按 Enter，然後按 Ctrl+D（macOS、Linux）或 Ctrl+Z 再按 Enter（Windows）。也可以將其儲存到檔案並執行 `orca join --link-file <file>`。連結永遠不會出現在命令列中。"
+      },
+      "copy": "複製連結",
+      "copied": "已複製加入連結",
+      "copyCommand": "複製指令",
+      "commandCopied": "已複製指令",
+      "done": "完成",
+      "remove": "移除…",
+      "removeDialog": {
+        "title": "要將 {{name}} 從機群中移除嗎？",
+        "description": "先排空：停止接收新工作，進行中的回合會完成或移轉。接著解除配對並退役：此安裝無法再次加入。若是池成員，也請在叢集中縮減該池。",
+        "confirm": "移除"
+      },
+      "card": {
+        "copy": "複製詳細資料",
+        "copied": "已複製池的詳細資料",
+        "coordinator": "協調器",
+        "size": "每個成員",
+        "sizeText": "{{cpu}} CPU · 記憶體 {{ram}} · 暫存 {{scratch}} · {{n}} 個 worker",
+        "storage": "磁碟區",
+        "saved": "已儲存。先套用 Secret，再執行 helm install（見 README.md）。",
+        "saveFailed": "無法儲存壓縮檔：{{reason}}",
+        "joinable": "可加入",
+        "seats": "席位",
+        "download": "下載壓縮檔",
+        "archiveHint": "壓縮檔包含 Helm chart、加入 Secret（不放在 values.yaml 中）以及寫有兩個指令的 README。每次下載都會產生新的池連結。"
+      },
+      "deletePoolDialog": {
+        "confirm": "刪除池",
+        "title": "要刪除池 {{name}} 嗎？",
+        "description": "其加入連結將失效，成員會被排空並離開。請一併刪除叢集中的部署。"
+      },
+      "trust": {
+        "owner": "擁有者（完整存取）",
+        "restricted": "受限",
+        "none": "無（提高前不分派工作）"
+      },
+      "weight": {
+        "light": "輕量工作",
+        "heavy": "重型工作"
+      },
+      "ttlMinutes": "{{n}} 分鐘",
+      "ttlHour": "1 小時",
+      "ttlHours": "{{n}} 小時",
+      "revoked": "已撤銷",
+      "noExpiry": "不會到期",
+      "expired": "已到期",
+      "expires": "{{at}} 到期",
+      "joined": "已加入 {{n}} 個",
+      "usedOf": "已用 {{n}}/{{max}}",
+      "error": {
+        "poolFull": "池中沒有空閒席位。",
+        "poolUnknown": "該池已不存在。",
+        "publicAddress": "協調器只有公開位址。worker 需透過私人網路加入。"
+      }
+    },
+    "sidebar": {
+      "openOf": "{{name}} 的機群",
+      "open": "開啟機群"
     }
   }
 }

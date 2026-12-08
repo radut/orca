@@ -76,6 +76,18 @@ import {
 } from '../orchestration/worker-accounts/worker-account-grant'
 import { WorkerReviewPolicySetParams } from '../orchestration/worker-accounts/worker-review-policy'
 import {
+  JoinablePoolCreateParams,
+  JoinablePoolListParams,
+  JoinablePoolNameParams,
+  JoinedWorkerListParams,
+  JoinedWorkerRemoveParams,
+  WorkerJoinLeaveLocalParams,
+  WorkerJoinLinkCreateParams,
+  WorkerJoinLinkListParams,
+  WorkerJoinLinkRevokeParams,
+  WorkerJoinLocalParams
+} from '../orchestration/worker-join/worker-join-params'
+import {
   OrcadDeclareClientParamsSchema,
   OrcadPeerDesktopsParamsSchema
 } from '../remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
@@ -2253,6 +2265,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.jobList': JobListParams,
   'orchestration.jobShow': JobShowParams,
   'orchestration.jobStart': JobStartParams,
+  'orchestration.joinablePoolBundle': JoinablePoolNameParams,
+  'orchestration.joinablePoolCreate': JoinablePoolCreateParams,
+  'orchestration.joinablePoolDelete': JoinablePoolNameParams,
+  'orchestration.joinablePoolList': JoinablePoolListParams,
+  'orchestration.joinedWorkerList': JoinedWorkerListParams,
+  'orchestration.joinedWorkerRemove': JoinedWorkerRemoveParams,
   'orchestration.partyLocation': PartyLocationParams,
   'orchestration.partyOpen': PartyLocationParams,
   'orchestration.peerMailAck': PeerMailAckParams,
@@ -2304,7 +2322,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerDockResult': WorkerDockResultRead,
   'orchestration.workerDockStop': WorkerDockStop,
   'orchestration.workerDockSubscribe': WorkerDockSubscribe,
+  'orchestration.workerJoinLinkCreate': WorkerJoinLinkCreateParams,
+  'orchestration.workerJoinLinkList': WorkerJoinLinkListParams,
+  'orchestration.workerJoinLinkRevoke': WorkerJoinLinkRevokeParams,
+  'orchestration.workerJoinLocal': WorkerJoinLocalParams,
   'orchestration.workerKeepOpen': OrchestrationWorkerKeepOpenParams,
+  'orchestration.workerLeaveLocal': WorkerJoinLeaveLocalParams,
   'orchestration.workerList': WorkerListParams,
   'orchestration.workerMove': WorkerMoveParams,
   'orchestration.workerMoveTargets': WorkerMoveTargetsParams,

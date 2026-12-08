@@ -31932,7 +31932,8 @@
       "loading": "Filo okunuyor…",
       "sectionError": "Mevcut değil: {{reason}}",
       "empty": "Burada yalnızca bu koordinatör var. İşi başka yerde çalıştırmak için bir sunucu eşleyin (Ayarlar → Sunucular) veya `orca pool-set` ile bir havuz tanımlayın.",
-      "unreadable": "Koordinatör bu Orca'nın okuyamadığı bir biçimde yanıt verdi. Orca'yı iki tarafta da güncelleyin."
+      "unreadable": "Koordinatör bu Orca'nın okuyamadığı bir biçimde yanıt verdi. Orca'yı iki tarafta da güncelleyin.",
+      "titleOf": "{{name}} filosu"
     },
     "tab": {
       "hosts": "Ana makineler ({{n}})",
@@ -32072,6 +32073,119 @@
       "movedFresh": "Bir worker {{from}} konumundan {{to}} konumuna taşındı ve baştan başladı",
       "resumed": "Bir worker {{to}} üzerinde sürdürüldü ({{from}} üzerindeydi), {{turn}}. turdan",
       "moved": "Bir worker {{from}} konumundan {{to}} konumuna taşındı, {{turn}}. turdan sürdürüldü"
+    },
+    "join": {
+      "generate": "Worker katılım bağlantısı oluştur…",
+      "pool": {
+        "name": "Ad",
+        "maxMembers": "En fazla üye (koltuk)",
+        "memberMaxWorkers": "Üye başına worker",
+        "cpu": "Üye başına CPU",
+        "memory": "RAM (GiB)",
+        "ephemeral": "Geçici alan (GiB)",
+        "image": "İmaj",
+        "namespace": "Namespace",
+        "storageClass": "Depolama sınıfı (isteğe bağlı)",
+        "storage": "Birim (GiB)",
+        "labels": "Etiketler",
+        "title": "Katılınabilir havuz oluştur",
+        "confirm": "Havuz oluştur",
+        "description": "Üyeler onları dağıttığınız yerde çalışır (örneğin indirilen Helm chart'ıyla) ve havuz bağlantısıyla bu koordinatöre katılır. Her üye bir koltuk kullanır.",
+        "nameHint": "Küçük harf, rakam ve tire.",
+        "accepts": "Kabul eder",
+        "labelsHint": "key=value, virgülle ayrılmış.",
+        "imageHint": "repository@sha256:… (etiket değil, digest)."
+      },
+      "workers": {
+        "title": "Katılan worker'lar ({{n}})",
+        "pool": "havuz {{name}}",
+        "hostLink": "kendi bağlantısı",
+        "joined": "{{age}} katıldı",
+        "connected": "bağlı",
+        "offline": "bağlı değil",
+        "empty": "Henüz katılan makine yok. Bir katılım bağlantısı oluşturun ve makinede `orca join` çalıştırın.",
+        "machine": "Bir makine, {{n}} sunucu",
+        "actions": "{{name}} için worker işlemleri"
+      },
+      "links": {
+        "title": "Katılım bağlantıları ({{n}} içinden {{active}} etkin)",
+        "hostLink": "makine bağlantısı",
+        "revoke": "İptal et"
+      },
+      "createPool": "Katılınabilir havuz oluştur…",
+      "copyFailed": "Panoya ulaşılamadı.",
+      "dialog": {
+        "title": "Worker katılım bağlantısı oluştur",
+        "ttl": "Geçerlilik",
+        "trust": "Başlangıç güveni",
+        "description": "Orca çalıştıran bir makine bu bağlantıyla bu koordinatöre worker olarak katılır. Bir kez ve yalnızca süresi dolana kadar çalışır.",
+        "confirm": "Oluştur",
+        "label": "Etiket (isteğe bağlı)",
+        "labelPlaceholder": "derleme makinesi"
+      },
+      "result": {
+        "title": "Worker katılım bağlantısı",
+        "description": "Yalnızca şimdi gösterilir. Kopyalayın, sonra makinede aşağıdaki komutu çalıştırıp bağlantıyı yapıştırın.",
+        "command": "Makinede (bağlantıyı stdin'den okur):",
+        "paste": "Bağlantıyı yapıştırıp Enter'a basın, ardından Ctrl+D (macOS, Linux) veya Ctrl+Z ve Enter (Windows). Ya da bir dosyaya kaydedip `orca join --link-file <file>` komutunu çalıştırın. Bağlantı asla komut satırına girmez."
+      },
+      "copy": "Bağlantıyı kopyala",
+      "copied": "Katılım bağlantısı kopyalandı",
+      "copyCommand": "Komutu kopyala",
+      "commandCopied": "Komut kopyalandı",
+      "done": "Bitti",
+      "remove": "Kaldır…",
+      "removeDialog": {
+        "title": "{{name}} filodan kaldırılsın mı?",
+        "description": "Önce boşaltılır: yeni iş durur, süren turlar biter ya da taşınır. Sonra eşleşmesi kaldırılır ve emekliye ayrılır: bu kurulumla yeniden katılamaz. Bir havuz üyesiyse havuzu kümede de küçültün.",
+        "confirm": "Kaldır"
+      },
+      "card": {
+        "copy": "Ayrıntıları kopyala",
+        "copied": "Havuz ayrıntıları kopyalandı",
+        "coordinator": "Koordinatör",
+        "size": "Üye başına",
+        "sizeText": "{{cpu}} CPU · {{ram}} RAM · {{scratch}} geçici · {{n}} worker",
+        "storage": "Birim",
+        "saved": "Kaydedildi. Secret'ı uygulayın, sonra helm install (README.md'ye bakın).",
+        "saveFailed": "Arşiv kaydedilemedi: {{reason}}",
+        "joinable": "katılınabilir",
+        "seats": "Koltuklar",
+        "download": "Arşivi indir",
+        "archiveHint": "Arşivde Helm chart'ı, katılım Secret'ı (values.yaml dışında) ve iki komutu içeren bir README var. Her indirme yeni bir havuz bağlantısı üretir."
+      },
+      "deletePoolDialog": {
+        "confirm": "Havuzu sil",
+        "title": "{{name}} havuzu silinsin mi?",
+        "description": "Katılım bağlantıları çalışmaz olur, üyeleri boşaltılır ve ayrılır. Kümedeki dağıtımı da silin."
+      },
+      "trust": {
+        "owner": "Sahip (tam erişim)",
+        "restricted": "Kısıtlı",
+        "none": "Yok (yükseltilene kadar iş yok)"
+      },
+      "weight": {
+        "light": "Hafif iş",
+        "heavy": "Ağır iş"
+      },
+      "ttlMinutes": "{{n}} dakika",
+      "ttlHour": "1 saat",
+      "ttlHours": "{{n}} saat",
+      "revoked": "iptal edildi",
+      "noExpiry": "süresiz",
+      "expired": "süresi doldu",
+      "expires": "{{at}} tarihinde dolar",
+      "joined": "{{n}} katıldı",
+      "usedOf": "{{max}} içinden {{n}} kullanıldı",
+      "error": {
+        "poolFull": "Havuzda boş koltuk yok.",
+        "poolUnknown": "O havuz artık yok.",
+        "publicAddress": "Koordinatörün yalnızca genel adresi var. Worker'lar özel bir ağ üzerinden katılır."
+      }
+    },
+    "sidebar": {
+      "openOf": "{{name}} filosu",
+      "open": "Filoyu aç"
     }
   }
 }

@@ -31609,7 +31609,8 @@
       "loading": "正在读取机群…",
       "sectionError": "不可用：{{reason}}",
       "empty": "这里只有这个协调器。要在别处运行工作，请配对一台服务器（设置 → 服务器），或用 `orca pool-set` 声明一个池。",
-      "unreadable": "协调器的回复格式此 Orca 无法读取。请在两端更新 Orca。"
+      "unreadable": "协调器的回复格式此 Orca 无法读取。请在两端更新 Orca。",
+      "titleOf": "{{name}} 的机群"
     },
     "tab": {
       "hosts": "主机（{{n}}）",
@@ -31749,6 +31750,119 @@
       "movedFresh": "一个 worker 从 {{from}} 迁移到 {{to}} 并重新开始",
       "resumed": "一个 worker 在 {{to}} 上恢复（原在 {{from}}），从第 {{turn}} 回合起",
       "moved": "一个 worker 从 {{from}} 迁移到 {{to}}，从第 {{turn}} 回合继续"
+    },
+    "join": {
+      "generate": "生成 worker 加入链接…",
+      "pool": {
+        "name": "名称",
+        "maxMembers": "最大成员数（席位）",
+        "memberMaxWorkers": "每个成员的 worker 数",
+        "cpu": "每个成员的 CPU",
+        "memory": "内存（GiB）",
+        "ephemeral": "临时空间（GiB）",
+        "image": "镜像",
+        "namespace": "Namespace",
+        "storageClass": "存储类（可选）",
+        "storage": "卷（GiB）",
+        "labels": "标签",
+        "title": "创建可加入的池",
+        "confirm": "创建池",
+        "description": "成员运行在你部署它们的地方（例如下载的 Helm chart），并用池链接加入此协调器。每个成员占用一个席位。",
+        "nameHint": "小写字母、数字和连字符。",
+        "accepts": "接受",
+        "labelsHint": "key=value，用逗号分隔。",
+        "imageHint": "repository@sha256:…（摘要，不是标签）。"
+      },
+      "workers": {
+        "title": "已加入的 worker（{{n}}）",
+        "pool": "池 {{name}}",
+        "hostLink": "独立链接",
+        "joined": "{{age}}加入",
+        "connected": "已连接",
+        "offline": "未连接",
+        "empty": "还没有机器加入。生成加入链接，并在该机器上运行 `orca join`。",
+        "machine": "一台机器，{{n}} 个服务器",
+        "actions": "{{name}} 的 worker 操作"
+      },
+      "links": {
+        "title": "加入链接（{{n}} 个中 {{active}} 个有效）",
+        "hostLink": "机器链接",
+        "revoke": "撤销"
+      },
+      "createPool": "创建可加入的池…",
+      "copyFailed": "无法访问剪贴板。",
+      "dialog": {
+        "title": "生成 worker 加入链接",
+        "ttl": "有效期",
+        "trust": "初始信任级别",
+        "description": "运行 Orca 的机器可用此链接以 worker 身份加入此协调器。链接只能用一次，且仅在过期前有效。",
+        "confirm": "生成",
+        "label": "标签（可选）",
+        "labelPlaceholder": "构建机"
+      },
+      "result": {
+        "title": "Worker 加入链接",
+        "description": "仅此次显示。复制后，在该机器上运行下面的命令并粘贴链接。",
+        "command": "在该机器上（从 stdin 读取链接）：",
+        "paste": "粘贴链接并按 Enter，然后按 Ctrl+D（macOS、Linux）或 Ctrl+Z 再按 Enter（Windows）。也可以将其保存到文件并运行 `orca join --link-file <file>`。链接永远不会出现在命令行中。"
+      },
+      "copy": "复制链接",
+      "copied": "已复制加入链接",
+      "copyCommand": "复制命令",
+      "commandCopied": "已复制命令",
+      "done": "完成",
+      "remove": "移除…",
+      "removeDialog": {
+        "title": "要将 {{name}} 从机群中移除吗？",
+        "description": "先排空：停止接收新工作，进行中的轮次完成或迁移。然后取消配对并退役：此安装无法再次加入。若是池成员，还请在集群中缩容该池。",
+        "confirm": "移除"
+      },
+      "card": {
+        "copy": "复制详情",
+        "copied": "已复制池详情",
+        "coordinator": "协调器",
+        "size": "每个成员",
+        "sizeText": "{{cpu}} CPU · 内存 {{ram}} · 临时 {{scratch}} · {{n}} 个 worker",
+        "storage": "卷",
+        "saved": "已保存。先应用 Secret，再执行 helm install（见 README.md）。",
+        "saveFailed": "无法保存压缩包：{{reason}}",
+        "joinable": "可加入",
+        "seats": "席位",
+        "download": "下载压缩包",
+        "archiveHint": "压缩包包含 Helm chart、加入 Secret（不放在 values.yaml 中）以及写有两条命令的 README。每次下载都会生成新的池链接。"
+      },
+      "deletePoolDialog": {
+        "confirm": "删除池",
+        "title": "要删除池 {{name}} 吗？",
+        "description": "其加入链接将失效，成员会被排空并离开。请同时删除集群中的部署。"
+      },
+      "trust": {
+        "owner": "所有者（完全访问）",
+        "restricted": "受限",
+        "none": "无（提升前不分配工作）"
+      },
+      "weight": {
+        "light": "轻量工作",
+        "heavy": "重型工作"
+      },
+      "ttlMinutes": "{{n}} 分钟",
+      "ttlHour": "1 小时",
+      "ttlHours": "{{n}} 小时",
+      "revoked": "已撤销",
+      "noExpiry": "不过期",
+      "expired": "已过期",
+      "expires": "{{at}} 过期",
+      "joined": "已加入 {{n}} 个",
+      "usedOf": "已用 {{n}}/{{max}}",
+      "error": {
+        "poolFull": "池中没有空闲席位。",
+        "poolUnknown": "该池已不存在。",
+        "publicAddress": "协调器只有公网地址。worker 需通过私有网络加入。"
+      }
+    },
+    "sidebar": {
+      "openOf": "{{name}} 的机群",
+      "open": "打开机群"
     }
   }
 }

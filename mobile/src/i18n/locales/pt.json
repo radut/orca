@@ -8791,7 +8791,9 @@
       "error": "O coordenador não respondeu: {{reason}}"
     },
     "mobile": {
-      "off": "A página Frota está desativada neste computador. Ative-a lá em Ajustes → Experimental."
+      "off": "A página Frota está desativada neste computador. Ative-a lá em Ajustes → Experimental.",
+      "summary": "{{live}} ativos · {{away}} ausentes · {{pools}} pools",
+      "seeAll": "Ver tudo"
     },
     "tab": {
       "hosts": "Hosts ({{n}})",
@@ -8828,6 +8830,69 @@
     },
     "projectDialog": {
       "max": "Workers ao mesmo tempo"
+    },
+    "join": {
+      "generate": "Gerar link de entrada de worker…",
+      "pool": {
+        "name": "Nome",
+        "maxMembers": "Máx. de membros (vagas)",
+        "memberMaxWorkers": "Workers por membro",
+        "cpu": "CPU por membro",
+        "memory": "RAM (GiB)",
+        "ephemeral": "Temporário (GiB)",
+        "image": "Imagem",
+        "namespace": "Namespace",
+        "storageClass": "Classe de armazenamento (opcional)",
+        "storage": "Volume (GiB)",
+        "labels": "Rótulos",
+        "title": "Criar pool com entrada",
+        "confirm": "Criar pool",
+        "mobileHint": "Imagem como repository@sha256:… (um digest). Rótulos como key=value, separados por vírgulas. Baixe o arquivo do chart no computador."
+      },
+      "workers": {
+        "title": "Workers que entraram ({{n}})",
+        "pool": "pool {{name}}",
+        "hostLink": "link próprio",
+        "joined": "entrou {{age}}",
+        "connected": "conectado",
+        "offline": "desconectado"
+      },
+      "links": {
+        "title": "Links de entrada ({{active}} ativos de {{n}})",
+        "hostLink": "link de máquina",
+        "revoke": "Revogar"
+      },
+      "card": {
+        "joinablePools": "Pools com entrada",
+        "copy": "Copiar detalhes",
+        "copied": "Detalhes do pool copiados"
+      },
+      "createPool": "Criar pool com entrada…",
+      "copyFailed": "Não foi possível acessar a área de transferência.",
+      "dialog": {
+        "title": "Gerar link de entrada de worker",
+        "ttl": "Válido por"
+      },
+      "result": {
+        "title": "Link de entrada de worker",
+        "description": "Exibido só agora. Copie-o e, na máquina, execute o comando abaixo e cole o link."
+      },
+      "copy": "Copiar link",
+      "copied": "Link de entrada copiado",
+      "copyCommand": "Copiar comando",
+      "commandCopied": "Comando copiado",
+      "done": "Concluído",
+      "remove": "Remover…",
+      "removeDialog": {
+        "title": "Remover {{name}} da frota?",
+        "description": "Primeiro ele é esvaziado: trabalho novo para e os turnos em andamento terminam ou são movidos. Depois é desemparelhado e aposentado: não pode entrar de novo com esta instalação. Se for membro de um pool, reduza também o pool no cluster.",
+        "confirm": "Remover"
+      },
+      "deletePoolDialog": {
+        "confirm": "Excluir pool",
+        "title": "Excluir o pool {{name}}?",
+        "description": "Os links de entrada deixam de funcionar e os membros são esvaziados e saem. Exclua também a implantação no cluster."
+      }
     }
   },
   "hostFolders": {
