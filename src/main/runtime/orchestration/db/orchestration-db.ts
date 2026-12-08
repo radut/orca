@@ -35,6 +35,7 @@ import { installUnreadWorkerReportDispatchesSchema } from './messages/unread-wor
 import { RETIRE_ALLOW_REASON_MAIL_TRIGGER_SQL } from './messages/approval-reason-mail'
 import { WorkerDockSourcePresence } from './worker-dock-source-presence'
 import { remoteOwnedDockNotice } from '../dock/worker-dock-remote-owned'
+import type { WorkerTerminalAutoReleaseRearm } from '../terminal-authority/release/worker-terminal-auto-release-scheduler'
 
 class OrchestrationDbCore {
   readonly crewChanges = new CrewChanges()
@@ -59,8 +60,11 @@ class OrchestrationDbCore {
   mailReadListener: ((mailboxes: string[]) => void) | undefined
   /** Whether that listener wants reads now; false skips reading which mailboxes they came from. */
   mailReadWanted: () => boolean = () => true
-  /** The runtime's auto-release timer, re-armed whenever a deadline moves. */
-  workerTerminalAutoReleaseListener: (() => void) | undefined
+  /** The runtime's auto-release timer, re-armed whenever a deadline moves; a finished or kept worker
+   *  also sweeps the kept-open limit. */
+  workerTerminalAutoReleaseListener:
+    | ((options?: WorkerTerminalAutoReleaseRearm) => void)
+    | undefined
   /** Told, with its id, of every change to what places or shows a Dispatch (see worker-status-notice),
    *  by any writer; bots' chats trees and Activity re-read on it. */
   workerStatusListener: ((dispatchId: string | null, change: DispatchRowChange) => void) | undefined
