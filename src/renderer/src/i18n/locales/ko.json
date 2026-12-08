@@ -32073,11 +32073,9 @@
         "copied": "풀 세부 정보를 복사했습니다",
         "coordinator": "코디네이터",
         "saved": "저장했습니다. Secret을 적용한 뒤 helm install을 실행하세요(README.md 참조).",
-        "saveFailed": "아카이브를 저장할 수 없습니다: {{reason}}",
         "joinable": "참여 가능",
         "seats": "좌석",
-        "download": "아카이브 다운로드",
-        "archiveHint": "아카이브에는 Helm 차트, 참여 Secret(values.yaml 밖에 둠), 두 명령이 담긴 README가 들어 있습니다. 다운로드할 때마다 새 풀 링크가 발급됩니다."
+        "download": "아카이브 다운로드"
       },
       "deletePoolDialog": {
         "confirm": "풀 삭제",

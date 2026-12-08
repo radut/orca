@@ -9375,7 +9375,7 @@
         "versionMismatch": "This image has Orca {{image}}; this coordinator runs {{coordinator}}. Workers may miss newer features.",
         "persistent": "Persistent storage per pod",
         "persistentHint": "Keeps each pod’s workspaces and agent state on its own volume, so a restarted pod resumes its work in place. Off: pods use temporary disk; a restarted pod starts empty and its work moves to another host.",
-        "mobileChartHint": "Pods start at restricted trust. Download the chart archive from the desktop."
+        "mobileChartHint": "Pods start at restricted trust. Once created, open the pool and copy its install command."
       },
       "workers": {
         "pool": "pool {{name}}",
@@ -9390,7 +9390,9 @@
       "card": {
         "joinablePools": "Joinable pools",
         "copy": "Copy details",
-        "copied": "Pool details copied"
+        "copied": "Pool details copied",
+        "copyInstall": "Copy install command",
+        "installCopied": "Install command copied. Run it where helm reaches the cluster; pods join and show up here."
       },
       "createPool": "Create joinable pool…",
       "copyFailed": "Could not reach the clipboard.",

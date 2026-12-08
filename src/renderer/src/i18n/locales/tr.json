@@ -32142,11 +32142,9 @@
         "copied": "Havuz ayrıntıları kopyalandı",
         "coordinator": "Koordinatör",
         "saved": "Kaydedildi. Secret'ı uygulayın, sonra helm install (README.md'ye bakın).",
-        "saveFailed": "Arşiv kaydedilemedi: {{reason}}",
         "joinable": "katılınabilir",
         "seats": "Koltuklar",
-        "download": "Arşivi indir",
-        "archiveHint": "Arşivde Helm chart'ı, katılım Secret'ı (values.yaml dışında) ve iki komutu içeren bir README var. Her indirme yeni bir havuz bağlantısı üretir."
+        "download": "Arşivi indir"
       },
       "deletePoolDialog": {
         "confirm": "Havuzu sil",
