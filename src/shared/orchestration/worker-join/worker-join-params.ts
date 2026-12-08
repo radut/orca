@@ -35,7 +35,8 @@ export const JoinedWorkerRemoveParams = lazyZodSchema(() =>
   z.object({ host: z.string().min(1).max(256) }).strict()
 )
 
-const IMAGE_DIGEST = /^[a-z0-9][a-z0-9._/:-]*@sha256:[0-9a-f]{64}$/
+/** repository@sha256:<64 hex>: a pool's image is always pinned by digest. */
+export const WORKER_IMAGE_DIGEST = /^[a-z0-9][a-z0-9._/:-]*@sha256:[0-9a-f]{64}$/
 const K8S_NAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 
 export const JoinablePoolInputSchema = lazyZodSchema(() =>
@@ -43,17 +44,20 @@ export const JoinablePoolInputSchema = lazyZodSchema(() =>
     .object({
       name: poolName(),
       maxMembers: z.number().int().min(1).max(64),
-      memberMaxWorkers: z.number().int().min(1).max(16),
-      accepts: z.array(z.enum(WORK_WEIGHTS)).min(1),
+      // null: Auto, agents start while the pod's free RAM, CPU and disk cover them.
+      memberMaxWorkers: z.number().int().min(1).max(16).nullable().default(null),
+      accepts: z.array(z.enum(WORK_WEIGHTS)).min(1).default(['light', 'heavy']),
       labels: z.record(z.string().max(63), z.string().max(63)),
       trust: z.enum(HOST_TRUST_TIERS),
       size: z.object({
         cpu: z.number().positive().max(64),
         memoryMib: z.number().int().min(512).max(262_144),
-        ephemeralMib: z.number().int().nonnegative().max(1_048_576)
+        ephemeralMib: z.number().int().nonnegative().max(1_048_576).default(0)
       }),
-      image: z.string().max(512).regex(IMAGE_DIGEST),
+      image: z.string().max(512).regex(WORKER_IMAGE_DIGEST),
       namespace: z.string().min(1).max(63).regex(K8S_NAME),
+      // Absent on pools made before it was a choice: they kept a volume per pod.
+      persistentStorage: z.boolean().optional(),
       storageClass: z.string().min(1).max(253).nullable(),
       storageGib: z.number().int().min(1).max(4096)
     })
@@ -69,4 +73,13 @@ export const JoinablePoolNameParams = lazyZodSchema(() => z.object({ pool: poolN
 export const WorkerJoinLocalParams = lazyZodSchema(() =>
   z.object({ link: z.string().min(1).max(JOIN_LINK_MAX_CHARACTERS) }).strict()
 )
+export const WorkerImageSetParams = lazyZodSchema(() =>
+  z
+    .object({
+      image: z.string().max(512).regex(WORKER_IMAGE_DIGEST).nullable(),
+      version: z.string().min(1).max(64).nullable().optional()
+    })
+    .strict()
+)
+export const WorkerImageGetParams = lazyZodSchema(() => z.object({}).strict())
 export const WorkerJoinLeaveLocalParams = lazyZodSchema(() => z.object({}).strict())
