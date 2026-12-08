@@ -8,6 +8,8 @@ const MOBILE_FLEET_RPC_METHODS = [
   'orchestration.fleetSubscribe',
   'orchestration.fleetRefresh',
   'orchestration.fleetHostMemory',
+  'orchestration.fleetHostReclaimScan',
+  'orchestration.fleetHostReclaimApply',
   'orchestration.fleetHostDrain',
   'orchestration.fleetHostUndrain',
   'orchestration.fleetHostAway',

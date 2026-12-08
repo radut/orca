@@ -8752,7 +8752,9 @@
       "ofBudget": "{{used}} sur {{limit}}",
       "noBudget": "{{used}}, aucun budget défini",
       "workers": "Workers",
-      "workersOf": "{{n}} sur {{max}}"
+      "workersOf": "{{n}} sur {{max}}",
+      "lowDiskOpen": "Disque presque plein sur {{host}} : ouvrir Espace",
+      "lowDisk": "Disque presque plein"
     },
     "job": {
       "state": "tâche {{state}}"
@@ -8774,7 +8776,8 @@
       "drain": "Vider…",
       "budget": "Budget des workers…",
       "move": "Déplacer…",
-      "open": "Ouvrir"
+      "open": "Ouvrir",
+      "freeUpSpace": "Libérer de l’espace…"
     },
     "projects": {
       "title": "Limites par projet"
@@ -8959,7 +8962,8 @@
       "movedFresh": "Un worker est passé de {{from}} à {{to}} et a recommencé",
       "resumed": "Un worker a repris sur {{to}} (était sur {{from}}) à partir du tour {{turn}}",
       "moved": "Un worker est passé de {{from}} à {{to}}, repris à partir du tour {{turn}}",
-      "queuedMoveFailed": "Un déplacement en file vers {{to}} n’a pas eu lieu : {{reason}}"
+      "queuedMoveFailed": "Un déplacement en file vers {{to}} n’a pas eu lieu : {{reason}}",
+      "spaceReclaimed": "Espace libéré sur {{name}} : {{reason}}"
     },
     "role": {
       "useTitle": "Utiliser {{name}} comme worker de la flotte ?",
@@ -9074,5 +9078,63 @@
     "kindLine": "Type : {{kind}}",
     "poolLine": "Pool : {{pool}}",
     "openInFleetHint": "L’affiche dans Fleet"
+  },
+  "workspaceSpace": {
+    "reclaim": {
+      "diskFree": "{{free}} libres sur {{total}}",
+      "diskFreeOnly": "{{free}} libres",
+      "action": {
+        "clear": "Vider",
+        "removeWorktree": "Supprimer le worktree",
+        "remove": "Supprimer"
+      },
+      "scanningLong": "Mesure des worktrees inactifs et des caches…",
+      "needsUpdate": "Espace sur {{host}} nécessite une mise à jour d’Orca",
+      "description": "Worktrees inactifs, dossiers qu’Orca ne suit plus et caches. Le travail non commité et non poussé n’est jamais proposé.",
+      "offerUnmanaged": "Proposer les dossiers qu’Orca ne gère pas",
+      "offerUnmanagedHint": "Chacun demande toujours confirmation avant d’être supprimé.",
+      "empty": "Rien à libérer ici pour l’instant.",
+      "removing": "Suppression…",
+      "confirm": {
+        "clearTitle": "Vider {{name}} ?",
+        "removeTitle": "Supprimer {{name}} ?",
+        "worktreeBody": "Supprime le checkout ({{size}}) sur {{host}} : {{path}}. Sa branche est conservée. {{reason}}.",
+        "body": "Supprime définitivement {{size}} sur {{host}} : {{path}}. {{reason}}.",
+        "unmanagedWarning": "Orca ne gère pas ce dossier. Supprimez-le seulement si vous l’avez vérifié."
+      },
+      "unknownSize": "une quantité inconnue",
+      "removed": "Supprimé sur {{host}}",
+      "freed": "{{size}} libérés sur {{host}}",
+      "notRemoved": "Non supprimé",
+      "title": "Libérer de l’espace sur {{host}}",
+      "group": {
+        "idle": "Workspaces inactifs, propres et poussés",
+        "caches": "Caches d’Orca",
+        "unmanaged": "Worktrees Git qu’Orca ne gère pas",
+        "stray": "Dossiers qui ne sont plus des worktrees",
+        "kept": "Conservé : contient du travail non commité ou non poussé",
+        "big": "Autres gros dossiers (affichés seulement)"
+      },
+      "reason": {
+        "idle_one": "Propre, poussé, inactif depuis {{count}} jour",
+        "idle_other": "Propre, poussé, inactif depuis {{count}} jours",
+        "unmanaged": "Non géré par Orca · propre et poussé",
+        "notWorktree": "Pas un checkout Git · non géré",
+        "broken": "Son lien Git a disparu, ses modifications ne peuvent donc pas être vérifiées · non géré",
+        "updateCache": "Installateurs de mises à jour d’Orca téléchargés",
+        "chatScratch_one": "Dossiers brouillon de chat inchangés depuis {{count}} jour",
+        "chatScratch_other": "Dossiers brouillon de chat inchangés depuis {{count}} jours",
+        "bigCache": "Gros dossier de cache ; videz-le vous-même s’il ne sert plus",
+        "uncommitted": "Contient du travail non commité",
+        "unpushed": "Contient des commits non poussés",
+        "gitUnknown": "Git n’a pas pu confirmer qu’il est propre et poussé",
+        "idle_many": "Propre, poussé, inactif depuis {{count}} jours",
+        "chatScratch_many": "Dossiers brouillon de chat inchangés depuis {{count}} jours"
+      },
+      "name": {
+        "updates": "Téléchargements de mises à jour d’Orca",
+        "chatScratch": "Dossiers brouillon de chat"
+      }
+    }
   }
 }

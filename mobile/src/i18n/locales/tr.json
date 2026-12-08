@@ -8992,7 +8992,9 @@
       "ofBudget": "{{limit}} içinden {{used}}",
       "noBudget": "{{used}}, bütçe ayarlı değil",
       "workers": "Worker'lar",
-      "workersOf": "{{max}} içinden {{n}}"
+      "workersOf": "{{max}} içinden {{n}}",
+      "lowDiskOpen": "{{host}} üzerinde disk az: Alanı aç",
+      "lowDisk": "Disk az"
     },
     "job": {
       "state": "iş {{state}}"
@@ -9014,7 +9016,8 @@
       "drain": "Boşalt…",
       "budget": "Worker bütçesi…",
       "move": "Taşı…",
-      "open": "Aç"
+      "open": "Aç",
+      "freeUpSpace": "Yer aç…"
     },
     "projects": {
       "title": "Proje sınırları"
@@ -9199,7 +9202,8 @@
       "movedFresh": "Bir worker {{from}} konumundan {{to}} konumuna taşındı ve baştan başladı",
       "resumed": "Bir worker {{to}} üzerinde sürdürüldü ({{from}} üzerindeydi), {{turn}}. turdan",
       "moved": "Bir worker {{from}} konumundan {{to}} konumuna taşındı, {{turn}}. turdan sürdürüldü",
-      "queuedMoveFailed": "{{to}} için sıradaki taşıma çalışmadı: {{reason}}"
+      "queuedMoveFailed": "{{to}} için sıradaki taşıma çalışmadı: {{reason}}",
+      "spaceReclaimed": "{{name}} üzerinde yer açıldı: {{reason}}"
     },
     "role": {
       "useTitle": "{{name}} filo çalışanı olarak kullanılsın mı?",
@@ -9311,5 +9315,61 @@
     "kindLine": "Tür: {{kind}}",
     "poolLine": "Havuz: {{pool}}",
     "openInFleetHint": "Fleet içinde gösterir"
+  },
+  "workspaceSpace": {
+    "reclaim": {
+      "diskFree": "{{total}} içinde {{free}} boş",
+      "diskFreeOnly": "{{free}} boş",
+      "action": {
+        "clear": "Temizle",
+        "removeWorktree": "Worktree'yi kaldır",
+        "remove": "Kaldır"
+      },
+      "scanningLong": "Boştaki worktree'ler ve önbellekler ölçülüyor…",
+      "needsUpdate": "{{host}} üzerindeki Alan için Orca güncellemesi gerekiyor",
+      "description": "Boştaki worktree'ler, Orca'nın artık izlemediği klasörler ve önbellekler. Commit edilmemiş ve push edilmemiş iş asla önerilmez.",
+      "offerUnmanaged": "Orca'nın yönetmediği klasörleri de öner",
+      "offerUnmanagedHint": "Her biri silinmeden önce yine sorar.",
+      "empty": "Şu anda burada açılacak yer yok.",
+      "removing": "Kaldırılıyor…",
+      "confirm": {
+        "clearTitle": "{{name}} temizlensin mi?",
+        "removeTitle": "{{name}} kaldırılsın mı?",
+        "worktreeBody": "{{host}} üzerindeki checkout ({{size}}) kaldırılır: {{path}}. Dalı kalır. {{reason}}.",
+        "body": "Bu, {{host}} üzerindeki {{size}} veriyi kalıcı olarak siler: {{path}}. {{reason}}.",
+        "unmanagedWarning": "Orca bu klasörü yönetmiyor. Yalnızca kontrol ettiysen sil."
+      },
+      "unknownSize": "bilinmeyen bir miktar",
+      "removed": "{{host}} üzerinde kaldırıldı",
+      "freed": "{{host}} üzerinde {{size}} yer açıldı",
+      "notRemoved": "Kaldırılmadı",
+      "title": "{{host}} üzerinde yer aç",
+      "group": {
+        "idle": "Boştaki çalışma alanları, temiz ve push edilmiş",
+        "caches": "Orca önbellekleri",
+        "unmanaged": "Orca'nın yönetmediği Git worktree'leri",
+        "stray": "Artık worktree olmayan klasörler",
+        "kept": "Tutuldu: commit edilmemiş ya da push edilmemiş iş var",
+        "big": "Diğer büyük klasörler (yalnızca gösterilir)"
+      },
+      "reason": {
+        "idle_one": "Temiz, push edilmiş, {{count}} gündür boşta",
+        "idle_other": "Temiz, push edilmiş, {{count}} gündür boşta",
+        "unmanaged": "Orca tarafından yönetilmiyor · temiz ve push edilmiş",
+        "notWorktree": "Git checkout'u değil · yönetilmiyor",
+        "broken": "Git bağlantısı kaybolmuş, değişiklikleri kontrol edilemiyor · yönetilmiyor",
+        "updateCache": "İndirilmiş Orca güncelleme yükleyicileri",
+        "chatScratch_one": "{{count}} gündür dokunulmamış sohbet taslak klasörleri",
+        "chatScratch_other": "{{count}} gündür dokunulmamış sohbet taslak klasörleri",
+        "bigCache": "Büyük önbellek klasörü; kullanılmıyorsa kendin temizle",
+        "uncommitted": "Commit edilmemiş iş var",
+        "unpushed": "Push edilmemiş commit'ler var",
+        "gitUnknown": "Git temiz ve push edilmiş olduğunu doğrulayamadı"
+      },
+      "name": {
+        "updates": "Orca güncelleme indirmeleri",
+        "chatScratch": "Sohbet taslak klasörleri"
+      }
+    }
   }
 }

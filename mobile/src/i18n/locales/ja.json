@@ -8525,7 +8525,9 @@
       "ofBudget": "{{used}} / {{limit}}",
       "noBudget": "{{used}}、予算未設定",
       "workers": "ワーカー",
-      "workersOf": "{{n}} / {{max}}"
+      "workersOf": "{{n}} / {{max}}",
+      "lowDiskOpen": "{{host}} のディスク残量が少ない: 容量を開く",
+      "lowDisk": "ディスク残量わずか"
     },
     "job": {
       "state": "ジョブ {{state}}"
@@ -8547,7 +8549,8 @@
       "drain": "ドレイン…",
       "budget": "ワーカー予算…",
       "move": "移動…",
-      "open": "開く"
+      "open": "開く",
+      "freeUpSpace": "空き容量を増やす…"
     },
     "projects": {
       "title": "プロジェクトの上限"
@@ -8732,7 +8735,8 @@
       "movedFresh": "ワーカーが {{from}} から {{to}} へ移動し、最初からやり直しました",
       "resumed": "ワーカーが {{to}} で再開しました（{{from}} から）。ターン {{turn}} から",
       "moved": "ワーカーが {{from}} から {{to}} へ移動し、ターン {{turn}} から再開しました",
-      "queuedMoveFailed": "キューに入っていた {{to}} への移動は実行されませんでした: {{reason}}"
+      "queuedMoveFailed": "キューに入っていた {{to}} への移動は実行されませんでした: {{reason}}",
+      "spaceReclaimed": "{{name}} の空き容量を確保: {{reason}}"
     },
     "role": {
       "useTitle": "{{name}} をフリートのワーカーとして使いますか？",
@@ -8841,5 +8845,61 @@
     "kindLine": "種類: {{kind}}",
     "poolLine": "プール: {{pool}}",
     "openInFleetHint": "Fleet で表示します"
+  },
+  "workspaceSpace": {
+    "reclaim": {
+      "diskFree": "{{total}} 中 {{free}} 空き",
+      "diskFreeOnly": "{{free}} 空き",
+      "action": {
+        "clear": "クリア",
+        "removeWorktree": "ワークツリーを削除",
+        "remove": "削除"
+      },
+      "scanningLong": "使われていないワークツリーとキャッシュを計測中…",
+      "needsUpdate": "{{host}} の容量機能には Orca の更新が必要です",
+      "description": "使われていないワークツリー、Orca が追跡しなくなったフォルダー、キャッシュ。コミットとプッシュが済んでいない作業は候補になりません。",
+      "offerUnmanaged": "Orca が管理していないフォルダーも候補にする",
+      "offerUnmanagedHint": "削除の前に毎回確認します。",
+      "empty": "今は空けられるものがありません。",
+      "removing": "削除中…",
+      "confirm": {
+        "clearTitle": "{{name}} をクリアしますか？",
+        "removeTitle": "{{name}} を削除しますか？",
+        "worktreeBody": "{{host}} のチェックアウト ({{size}}) を削除します: {{path}}。ブランチは残ります。{{reason}}。",
+        "body": "{{host}} の {{size}} を完全に削除します: {{path}}。{{reason}}。",
+        "unmanagedWarning": "このフォルダーは Orca の管理外です。中身を確認した場合のみ削除してください。"
+      },
+      "unknownSize": "不明な量",
+      "removed": "{{host}} で削除しました",
+      "freed": "{{host}} で {{size}} 空きました",
+      "notRemoved": "削除されませんでした",
+      "title": "{{host}} の空き容量を増やす",
+      "group": {
+        "idle": "使われていないワークスペース（クリーンかつプッシュ済み）",
+        "caches": "Orca のキャッシュ",
+        "unmanaged": "Orca が管理していない Git ワークツリー",
+        "stray": "ワークツリーではなくなったフォルダー",
+        "kept": "保持: 未コミットまたは未プッシュの作業あり",
+        "big": "その他の大きなフォルダー（表示のみ）"
+      },
+      "reason": {
+        "idle_one": "クリーン、プッシュ済み、{{count}} 日間未使用",
+        "idle_other": "クリーン、プッシュ済み、{{count}} 日間未使用",
+        "unmanaged": "Orca の管理外 · クリーンかつプッシュ済み",
+        "notWorktree": "Git チェックアウトではありません · 管理外",
+        "broken": "Git のリンクが失われたため変更を確認できません · 管理外",
+        "updateCache": "ダウンロード済みの Orca 更新インストーラー",
+        "chatScratch_one": "{{count}} 日間触れられていないチャットのスクラッチフォルダー",
+        "chatScratch_other": "{{count}} 日間触れられていないチャットのスクラッチフォルダー",
+        "bigCache": "大きなキャッシュフォルダー。不要なら自分でクリアしてください",
+        "uncommitted": "未コミットの作業あり",
+        "unpushed": "未プッシュのコミットあり",
+        "gitUnknown": "Git がクリーンかつプッシュ済みであることを確認できませんでした"
+      },
+      "name": {
+        "updates": "Orca 更新のダウンロード",
+        "chatScratch": "チャットのスクラッチフォルダー"
+      }
+    }
   }
 }
