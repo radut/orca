@@ -82,6 +82,7 @@ import type {
 } from './api/diagnostics/telemetry-api'
 import type { UiCommandEventApi } from './api/window-ui/ui-command-event-api'
 import type { PaneAgentRestartUiApi } from './api/window-ui/ui-pane-agent-restart-api'
+import type { TabViewModeUiApi } from './api/window-ui/ui-tab-view-mode-api'
 import type { StartupDraftUiApi } from './api/window-ui/ui-startup-draft-api'
 import type { UiWindowApi } from './api/window-ui/ui-window-api'
 import type { BotLinkEventApi } from './api/bot-link-event-api'
@@ -183,7 +184,12 @@ export type PreloadApi = {
   fs: FilesystemApi['fs']
   git: Merged<GitInspectionApi & GitOperationApi>
   ui: Merged<
-    UiCommandEventApi & UiWindowApi & BotLinkEventApi & StartupDraftUiApi & PaneAgentRestartUiApi
+    UiCommandEventApi &
+      UiWindowApi &
+      BotLinkEventApi &
+      StartupDraftUiApi &
+      PaneAgentRestartUiApi &
+      TabViewModeUiApi
   >
   runtime: RuntimeApi['runtime']
   runtimeEnvironments: RuntimeApi['runtimeEnvironments']
