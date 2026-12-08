@@ -10,7 +10,7 @@ import {
   type HostSelector
 } from '../../../../shared/orchestration/hosts/host-selector'
 import { NO_HOLD } from './host-placement-holds'
-import { checkStartTarget } from './host-start-target'
+import { checkStartTarget, hostLendsSelectedAccount } from './host-start-target'
 import { placeBySelector } from './host-start-placement'
 import { startNeeds } from './host-start-needs'
 import { observedRamMib } from '../db/hosts/work-usage-store'
@@ -18,6 +18,7 @@ import { placeAttachedStart } from './host-attach-placement'
 import { paramsFor, placeOnNamedHost, type PlacedStart } from './host-named-placement'
 import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { projectKeysOf } from './project-worker-limit'
+import { WORKER_ACCOUNT_SELECTED } from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import {
   ON_DEMAND_DEFAULT_WAIT_MS,
   selectorOnDemandPool
@@ -85,6 +86,15 @@ export async function placeWorkerStart(
             viaCoordinatorAccount: typeof values.account === 'string'
           })
     const environmentId = server?.environmentId ?? COORDINATOR_HOST_ID
+    // A host that takes lent logins runs on the selected account unless the start named one.
+    const account =
+      values.account === undefined &&
+      server &&
+      agent &&
+      LOGIN_REPORTING_AGENTS.includes(agent) &&
+      hostLendsSelectedAccount(runtime, server)
+        ? { account: WORKER_ACCOUNT_SELECTED }
+        : {}
     const named = await placeOnNamedHost(runtime, {
       environmentId,
       name: server?.name ?? COORDINATOR_HOST_ID,
@@ -94,7 +104,7 @@ export async function placeWorkerStart(
       waitMs,
       projectKeys: projectKeysOf(runtime.getOrchestrationDb(), values)
     })
-    return { values: paramsFor(values, environmentId), ...named, key }
+    return { values: paramsFor({ ...values, ...account }, environmentId), ...named, key }
   }
   const earlier = key ? findHostPlacement(runtime.getOrchestrationDb(), key) : null
   const placed = earlier
