@@ -31849,7 +31849,9 @@
       "workerFleetTitle": "Worker-Flotte",
       "workerFleetDescription": "Gekoppelte Hosts mit Workern überwachen: erkennen, wenn einer verloren geht oder schläft, seine Arbeit beim Aufwachen anhalten, Worker auf einem anderen Host fortsetzen oder dorthin verschieben, Hosts mit freien Ressourcen wählen und Workern eine Anmeldung geben. Aus laufen --on-Worker wie bisher.",
       "keywordMove": "verschieben",
-      "workerFleetToggleLabel": "Worker-Flotte umschalten"
+      "workerFleetToggleLabel": "Worker-Flotte umschalten",
+      "computerUseTitle": "Meinem Koordinator Computer-Steuerung anbieten",
+      "computerUseDescription": "Wenn dieses Orca ein Flotten-Worker ist, dürfen Agenten, die sein Koordinator hier startet, diesen Desktop steuern (macOS: Bedienungshilfen und Bildschirmaufnahme erlaubt, Sitzung entsperrt). Arbeit, die Computer-Steuerung braucht, wird nur auf Hosts platziert, die sie anbieten."
     },
     "budgetDialog": {
       "used": "Worker belegen jetzt {{ram}} und {{cpu}} CPUs.",
@@ -32047,7 +32049,8 @@
       "unreachable": "antwortet nicht: {{reason}}",
       "unreadable": "antwortet in einer Form, die dieses Orca nicht lesen kann",
       "workers": "{{n}} Worker",
-      "workersOf": "{{n}} von {{max}} Workern"
+      "workersOf": "{{n}} von {{max}} Workern",
+      "remoteHosts": "Hosts, keine Worker ({{n}})"
     },
     "agents": {
       "none": "Keine Agenten aktiv",
@@ -32070,6 +32073,26 @@
       "badge": "Zieht nach diesem Zug nach {{host}} um",
       "moving": "Zieht jetzt nach {{host}} um…",
       "cancel": "Umzug abbrechen"
+    },
+    "role": {
+      "useTitle": "{{name}} als Flotten-Worker verwenden?",
+      "useDescription": "Er bleibt ein Remote-Host, den du öffnen kannst. Der Koordinator darf dort zusätzlich Worker starten, wenn sie passen. Eine neue Kopplung mit einem anderen Schlüssel beendet das.",
+      "useConfirm": "Als Flotten-Worker verwenden",
+      "use": "Als Flotten-Worker verwenden…",
+      "stopTitle": "{{name}} nicht mehr als Flotten-Worker verwenden?",
+      "stopDescription": "Es kommt keine neue Arbeit mehr dorthin. Seine Worker ziehen am Ende ihres nächsten Zugs auf andere Hosts um oder beenden ihre Arbeit dort; danach ist er nur noch ein Remote-Host.",
+      "stopConfirm": "Nicht mehr als Worker verwenden",
+      "stop": "Nicht mehr als Worker verwenden…",
+      "keep": "Als Flotten-Worker behalten…",
+      "leaving": "Verlässt die Flotte",
+      "remoteLine": "Remote-Host · kein Flotten-Worker",
+      "actions": "Host-Aktionen für {{name}}"
+    },
+    "computerUse": {
+      "ready": "Computer-Steuerung",
+      "unavailable": "Computer-Steuerung nicht verfügbar",
+      "readyHint": "Hier platzierte Worker dürfen den Computer steuern.",
+      "unavailableHint": "Angeboten, aber gerade nicht nutzbar: {{reason}}"
     }
   },
   "statusBar": {

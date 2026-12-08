@@ -8827,7 +8827,8 @@
       "noResources": "noch keine Ressourcen gemeldet",
       "onMachine": "auf {{name}}",
       "otherCoordinators": "Andere Koordinatoren",
-      "pool": "Pool {{name}} · {{n}} Mitglieder · {{load}} laufen"
+      "pool": "Pool {{name}} · {{n}} Mitglieder · {{load}} laufen",
+      "remoteHosts": "Hosts, keine Worker ({{n}})"
     },
     "agents": {
       "more": "und {{n}} weitere"
@@ -8885,6 +8886,23 @@
       "resumed": "Ein Worker wurde auf {{to}} fortgesetzt (war auf {{from}}), ab Zug {{turn}}",
       "moved": "Ein Worker ist von {{from}} nach {{to}} umgezogen, fortgesetzt ab Zug {{turn}}",
       "queuedMoveFailed": "Ein vorgemerkter Umzug nach {{to}} lief nicht: {{reason}}"
+    },
+    "role": {
+      "useTitle": "{{name}} als Flotten-Worker verwenden?",
+      "useDescription": "Er bleibt ein Remote-Host, den du öffnen kannst. Der Koordinator darf dort zusätzlich Worker starten, wenn sie passen. Eine neue Kopplung mit einem anderen Schlüssel beendet das.",
+      "useConfirm": "Als Flotten-Worker verwenden",
+      "use": "Als Flotten-Worker verwenden…",
+      "stopTitle": "{{name}} nicht mehr als Flotten-Worker verwenden?",
+      "stopDescription": "Es kommt keine neue Arbeit mehr dorthin. Seine Worker ziehen am Ende ihres nächsten Zugs auf andere Hosts um oder beenden ihre Arbeit dort; danach ist er nur noch ein Remote-Host.",
+      "stopConfirm": "Nicht mehr als Worker verwenden",
+      "stop": "Nicht mehr als Worker verwenden…",
+      "keep": "Als Flotten-Worker behalten…",
+      "leaving": "Verlässt die Flotte",
+      "remoteLine": "Remote-Host · kein Flotten-Worker"
+    },
+    "computerUse": {
+      "ready": "Computer-Steuerung",
+      "unavailable": "Computer-Steuerung nicht verfügbar"
     }
   },
   "hostFolders": {

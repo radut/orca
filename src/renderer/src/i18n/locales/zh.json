@@ -31953,7 +31953,9 @@
       "workerFleetTitle": "Worker 集群",
       "workerFleetDescription": "监控运行 Worker 的已配对主机：发现主机丢失或休眠，在唤醒时暂停其工作，在另一台主机上恢复或迁移 Worker，选择有空余资源的主机，并为 Worker 提供登录。关闭时，--on Worker 照旧运行。",
       "keywordMove": "迁移",
-      "workerFleetToggleLabel": "切换 Worker 集群"
+      "workerFleetToggleLabel": "切换 Worker 集群",
+      "computerUseTitle": "向我的协调器提供电脑操作",
+      "computerUseDescription": "当此 Orca 是机群工作节点时，其协调器在这里启动的代理可以操作此桌面（macOS：已授予辅助功能和屏幕录制，会话未锁定）。需要电脑操作的工作只会放在提供它的主机上。"
     },
     "budgetDialog": {
       "used": "worker 现在占用 {{ram}} 和 {{cpu}} 个 CPU。",
@@ -32151,7 +32153,8 @@
       "unreachable": "无应答：{{reason}}",
       "unreadable": "以此 Orca 无法读取的格式应答",
       "workers": "{{n}} 个 worker",
-      "workersOf": "{{n}} / {{max}} 个 worker"
+      "workersOf": "{{n}} / {{max}} 个 worker",
+      "remoteHosts": "主机（非工作节点）（{{n}}）"
     },
     "agents": {
       "none": "没有正在运行的智能体",
@@ -32174,6 +32177,26 @@
       "badge": "本回合结束后迁移到 {{host}}",
       "moving": "正在迁移到 {{host}}…",
       "cancel": "取消迁移"
+    },
+    "role": {
+      "useTitle": "要将 {{name}} 用作机群工作节点吗？",
+      "useDescription": "它仍是你可以打开的远程主机。合适时，协调器也可以在那里启动工作节点。用其他密钥重新配对会结束此设置。",
+      "useConfirm": "用作机群工作节点",
+      "use": "用作机群工作节点…",
+      "stopTitle": "要停止将 {{name}} 用作机群工作节点吗？",
+      "stopDescription": "不再有新工作发往那里。它的工作节点会在下一轮结束时移到其他主机，或在那里完成；之后它只是远程主机。",
+      "stopConfirm": "停止用作工作节点",
+      "stop": "停止用作工作节点…",
+      "keep": "保留为机群工作节点…",
+      "leaving": "正在离开机群",
+      "remoteLine": "远程主机 · 非机群工作节点",
+      "actions": "{{name}} 的主机操作"
+    },
+    "computerUse": {
+      "ready": "电脑操作",
+      "unavailable": "电脑操作不可用",
+      "readyHint": "放在这里的工作节点可以使用电脑操作。",
+      "unavailableHint": "已提供，但当前无法使用：{{reason}}"
     }
   },
   "statusBar": {
