@@ -144,7 +144,11 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
       json,
       port,
       bind,
-      pairingAddress: typeof pairingAddressValue === 'string' ? pairingAddressValue : null,
+      // A container passes it as ORCA_PAIRING_ADDRESS, set per replica, instead of a flag.
+      pairingAddress:
+        typeof pairingAddressValue === 'string'
+          ? pairingAddressValue
+          : process.env.ORCA_PAIRING_ADDRESS?.trim() || null,
       noPairing,
       mobilePairing,
       grantDesktopControl,
