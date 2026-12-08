@@ -31996,7 +31996,6 @@
       "workersOf": "{{n}} de {{max}}",
       "lastSeen": "visto por última vez {{age}}",
       "draining": "Vaciándose",
-      "trust": "confianza {{tier}}",
       "version": "Orca {{version}}",
       "workerRam": "RAM de workers",
       "noBudget": "{{used}}, sin presupuesto",
@@ -32191,7 +32190,6 @@
       "dialog": {
         "title": "Generar enlace de unión de worker",
         "ttl": "Válido durante",
-        "trust": "Empieza con confianza",
         "description": "Una máquina con Orca se une a este coordinador como worker con este enlace. Funciona una vez y solo hasta que caduca.",
         "confirm": "Generar",
         "label": "Etiqueta (opcional)",
@@ -32227,11 +32225,6 @@
         "confirm": "Eliminar pool",
         "title": "¿Eliminar el pool {{name}}?",
         "description": "Sus enlaces de unión dejan de funcionar y sus miembros se vacían y salen. Elimina también el despliegue en el clúster."
-      },
-      "trust": {
-        "owner": "Propietario (acceso total)",
-        "restricted": "Restringido",
-        "none": "Ninguna (sin trabajo hasta que se eleve)"
       },
       "weight": {
         "light": "Trabajo ligero",
@@ -32350,15 +32343,9 @@
       "pod": "Pod efímero",
       "ssh": "Host SSH"
     },
-    "trust": {
-      "owner": "Propietario",
-      "restricted": "Restringido",
-      "none": "Ninguna"
-    },
     "runsOn": "Se ejecuta en {{name}}",
     "kindLine": "Tipo: {{kind}}",
     "poolLine": "Grupo: {{pool}}",
-    "trustLine": "Confianza: {{trust}}",
     "openInFleet": "Haz clic para verlo en Fleet",
     "localCoordinator": "{{local}} · coordinador"
   }

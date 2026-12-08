@@ -31985,7 +31985,6 @@
       "workersOf": "{{n}} sur {{max}}",
       "lastSeen": "vu {{age}}",
       "draining": "En cours de vidage",
-      "trust": "confiance {{tier}}",
       "version": "Orca {{version}}",
       "workerRam": "RAM des workers",
       "noBudget": "{{used}}, aucun budget défini",
@@ -32180,7 +32179,6 @@
       "dialog": {
         "title": "Générer un lien d’adhésion de worker",
         "ttl": "Valable",
-        "trust": "Confiance initiale",
         "description": "Une machine qui exécute Orca rejoint ce coordinateur comme worker avec ce lien. Il fonctionne une fois et seulement jusqu’à son expiration.",
         "confirm": "Générer",
         "label": "Libellé (facultatif)",
@@ -32216,11 +32214,6 @@
         "confirm": "Supprimer le pool",
         "title": "Supprimer le pool {{name}} ?",
         "description": "Ses liens d’adhésion cessent de fonctionner et ses membres sont vidés puis partent. Supprimez aussi le déploiement dans le cluster."
-      },
-      "trust": {
-        "owner": "Propriétaire (accès complet)",
-        "restricted": "Restreint",
-        "none": "Aucune (aucun travail tant qu’elle n’est pas relevée)"
       },
       "weight": {
         "light": "Travail léger",
@@ -32339,15 +32332,9 @@
       "pod": "Pod éphémère",
       "ssh": "Hôte SSH"
     },
-    "trust": {
-      "owner": "Propriétaire",
-      "restricted": "Restreinte",
-      "none": "Aucune"
-    },
     "runsOn": "S’exécute sur {{name}}",
     "kindLine": "Type : {{kind}}",
     "poolLine": "Pool : {{pool}}",
-    "trustLine": "Confiance : {{trust}}",
     "openInFleet": "Cliquez pour l’afficher dans Fleet",
     "localCoordinator": "{{local}} · coordinateur"
   }

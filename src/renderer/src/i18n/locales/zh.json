@@ -31591,7 +31591,6 @@
       "workersOf": "{{n}}/{{max}}",
       "lastSeen": "上次响应 {{age}}",
       "draining": "正在清空",
-      "trust": "信任 {{tier}}",
       "version": "Orca {{version}}",
       "workerRam": "Worker 内存",
       "noBudget": "{{used}}，未设置预算",
@@ -31786,7 +31785,6 @@
       "dialog": {
         "title": "生成 worker 加入链接",
         "ttl": "有效期",
-        "trust": "初始信任级别",
         "description": "运行 Orca 的机器可用此链接以 worker 身份加入此协调器。链接只能用一次，且仅在过期前有效。",
         "confirm": "生成",
         "label": "标签（可选）",
@@ -31822,11 +31820,6 @@
         "confirm": "删除池",
         "title": "要删除池 {{name}} 吗？",
         "description": "其加入链接将失效，成员会被排空并离开。请同时删除集群中的部署。"
-      },
-      "trust": {
-        "owner": "所有者（完全访问）",
-        "restricted": "受限",
-        "none": "无（提升前不分配工作）"
       },
       "weight": {
         "light": "轻量工作",
@@ -31945,15 +31938,9 @@
       "pod": "临时 Pod",
       "ssh": "SSH 主机"
     },
-    "trust": {
-      "owner": "所有者",
-      "restricted": "受限",
-      "none": "无"
-    },
     "runsOn": "运行于 {{name}}",
     "kindLine": "类型：{{kind}}",
     "poolLine": "池：{{pool}}",
-    "trustLine": "信任：{{trust}}",
     "openInFleet": "点击在 Fleet 中显示",
     "localCoordinator": "{{local}} · 协调器"
   }

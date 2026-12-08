@@ -9073,15 +9073,9 @@
       "pod": "Pod efímero",
       "ssh": "Host SSH"
     },
-    "trust": {
-      "owner": "Propietario",
-      "restricted": "Restringido",
-      "none": "Ninguna"
-    },
     "runsOn": "Se ejecuta en {{name}}",
     "kindLine": "Tipo: {{kind}}",
     "poolLine": "Grupo: {{pool}}",
-    "trustLine": "Confianza: {{trust}}",
     "openInFleetHint": "Lo muestra en Fleet"
   }
 }

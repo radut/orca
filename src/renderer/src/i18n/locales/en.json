@@ -24270,7 +24270,9 @@
         "elsewhereSpoken_one": "{{count}} worker running in other chats",
         "elsewhereSpoken_other": "{{count}} workers running in other chats",
         "otherChats": "Other chats",
-        "untitledChat": "Untitled chat"
+        "untitledChat": "Untitled chat",
+        "moveNotWorkerHint": "Not a worker: make it one in Fleet.",
+        "moveNotWorker": "not a worker"
       },
       "webhookSetup": {
         "heading": "Set up a webhook",
@@ -33542,7 +33544,6 @@
       "workersOf": "{{n}} of {{max}}",
       "lastSeen": "last seen {{age}}",
       "draining": "Draining",
-      "trust": "trust {{tier}}",
       "version": "Orca {{version}}",
       "workerRam": "Worker RAM",
       "noBudget": "{{used}}, no budget set",
@@ -33763,11 +33764,11 @@
       "dialog": {
         "title": "Generate worker join link",
         "ttl": "Valid for",
-        "trust": "Starts at trust",
         "description": "A machine that runs Orca joins this coordinator as a worker with this link. It works once and only until it expires.",
         "confirm": "Generate",
         "label": "Label (optional)",
-        "labelPlaceholder": "build box"
+        "labelPlaceholder": "build box",
+        "signIn": "How agents sign in"
       },
       "result": {
         "title": "Worker join link",
@@ -33816,11 +33817,6 @@
         "confirm": "Delete pool",
         "title": "Delete pool {{name}}?",
         "description": "Its join links stop working and its members drain and leave. Delete the deployment in the cluster as well."
-      },
-      "trust": {
-        "owner": "Owner (full access)",
-        "restricted": "Restricted",
-        "none": "None (no work until raised)"
       },
       "weight": {
         "light": "Light work",
@@ -33916,16 +33912,17 @@
       "ram": "RAM {{value}}"
     },
     "trustDialog": {
-      "title": "Trust in {{name}}",
-      "ownerConfirm": "Owner trust gives {{name}} full access, lent logins included. Give it only to a machine you control.",
-      "giveOwner": "Give full access",
-      "label": "Trust",
-      "owner": "Owner",
-      "ownerHelp": "Full access: runs workers, gets lent logins and takes every move.",
-      "restricted": "Restricted",
-      "restrictedHelp": "Runs workers, but gets no lent logins and no moves that need more trust.",
-      "none": "None",
-      "noneHelp": "No work goes there until trust is raised."
+      "kept": "{{name}} is still at {{tier}}: the coordinator did not keep the change.",
+      "notApprovedHelp": "Not approved yet: choose how agents sign in. It takes no work until then.",
+      "notApproved": "Not approved yet",
+      "signInLabel": "How agents sign in",
+      "lendLogins": "Lend logins",
+      "coordinatorLoginsHelp": "This coordinator lends its Claude and Codex logins to every agent it starts there. Full access.",
+      "lendConfirm": "Logins from coordinator gives {{name}} full access, this coordinator’s logins included. Choose it only for a machine you control.",
+      "systemLogin": "Worker system login",
+      "coordinatorLogins": "Logins from coordinator",
+      "systemLoginHelp": "Agents use the Claude or Codex login signed in on that host itself; this coordinator hands it no logins.",
+      "signInTitle": "How agents sign in on {{name}}"
     },
     "transfer": {
       "commits": "{{n}} commits at {{ref}}",
@@ -33934,6 +33931,9 @@
       "sharedFrom": "Shared from {{other}}: {{what}}",
       "loading": "Loading…",
       "none": "Nothing shared with or from this worker yet"
+    },
+    "move": {
+      "ramFree": "{{ram}} free"
     }
   },
   "hostRunLocation": {
@@ -33945,16 +33945,11 @@
       "pod": "Ephemeral pod",
       "ssh": "SSH host"
     },
-    "trust": {
-      "owner": "Owner",
-      "restricted": "Restricted",
-      "none": "None"
-    },
     "runsOn": "Runs on {{name}}",
     "kindLine": "Kind: {{kind}}",
     "poolLine": "Pool: {{pool}}",
-    "trustLine": "Trust: {{trust}}",
     "openInFleet": "Click to show it in Fleet",
-    "localCoordinator": "{{local}} · coordinator"
+    "localCoordinator": "{{local}} · coordinator",
+    "signInLine": "Agents sign in with: {{trust}}"
   }
 }

@@ -31481,7 +31481,6 @@
       "workersOf": "{{n}} von {{max}}",
       "lastSeen": "zuletzt gesehen {{age}}",
       "draining": "Wird geleert",
-      "trust": "Vertrauen {{tier}}",
       "version": "Orca {{version}}",
       "workerRam": "Worker-RAM",
       "noBudget": "{{used}}, kein Budget festgelegt",
@@ -31676,7 +31675,6 @@
       "dialog": {
         "title": "Worker-Beitrittslink erzeugen",
         "ttl": "Gültig für",
-        "trust": "Startet mit Vertrauen",
         "description": "Ein Rechner mit Orca tritt diesem Koordinator mit diesem Link als Worker bei. Er funktioniert einmal und nur bis zum Ablauf.",
         "confirm": "Erzeugen",
         "label": "Bezeichnung (optional)",
@@ -31712,11 +31710,6 @@
         "confirm": "Pool löschen",
         "title": "Pool {{name}} löschen?",
         "description": "Seine Beitrittslinks funktionieren nicht mehr, seine Mitglieder werden geleert und verlassen ihn. Lösche auch das Deployment im Cluster."
-      },
-      "trust": {
-        "owner": "Eigentümer (voller Zugriff)",
-        "restricted": "Eingeschränkt",
-        "none": "Keines (keine Arbeit, bis es erhöht wird)"
       },
       "weight": {
         "light": "Leichte Arbeit",
@@ -31835,15 +31828,9 @@
       "pod": "Kurzlebiger Pod",
       "ssh": "SSH-Host"
     },
-    "trust": {
-      "owner": "Besitzer",
-      "restricted": "Eingeschränkt",
-      "none": "Keine"
-    },
     "runsOn": "Läuft auf {{name}}",
     "kindLine": "Art: {{kind}}",
     "poolLine": "Pool: {{pool}}",
-    "trustLine": "Vertrauen: {{trust}}",
     "openInFleet": "Klicken, um es in Fleet zu zeigen",
     "localCoordinator": "{{local}} · Koordinator"
   }

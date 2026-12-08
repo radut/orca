@@ -8837,15 +8837,9 @@
       "pod": "一時的な Pod",
       "ssh": "SSH ホスト"
     },
-    "trust": {
-      "owner": "オーナー",
-      "restricted": "制限付き",
-      "none": "なし"
-    },
     "runsOn": "{{name}} で実行中",
     "kindLine": "種類: {{kind}}",
     "poolLine": "プール: {{pool}}",
-    "trustLine": "信頼: {{trust}}",
     "openInFleetHint": "Fleet で表示します"
   }
 }
