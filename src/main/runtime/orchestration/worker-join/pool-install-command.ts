@@ -23,6 +23,15 @@ function leaves(path: string[], value: unknown): [string, unknown][] {
   return [[path.join('.'), value]]
 }
 
+/** `--set`/`--set-string` flags for leaf values, each one shell word. */
+export function renderHelmSets(entries: readonly [string, unknown][]): string[] {
+  return entries.map(([path, value]) =>
+    typeof value === 'string'
+      ? `--set-string ${shellWord(`${path}=${helmValue(value)}`)}`
+      : `--set ${shellWord(`${path}=${String(value)}`)}`
+  )
+}
+
 /**
  * The one command that installs (or upgrades) the pool from the published chart: its namespace,
  * the join Secret (made by the chart from join.link) and the pods, which join by themselves. The
@@ -32,20 +41,20 @@ export function renderPoolInstallCommand(
   pool: JoinablePool,
   coordinator: CoordinatorJoinEndpoint,
   chart: WorkerChart,
-  link: string
+  link: string,
+  managerLink: string | null = null
 ): string {
-  const sets = poolChartSettings(pool, coordinator)
-    .flatMap(([path, value]) => leaves(path, value))
-    .map(([path, value]) =>
-      typeof value === 'string'
-        ? `--set-string ${shellWord(`${path}=${helmValue(value)}`)}`
-        : `--set ${shellWord(`${path}=${String(value)}`)}`
-    )
+  const sets = renderHelmSets(
+    poolChartSettings(pool, coordinator).flatMap(([path, value]) => leaves(path, value))
+  )
   return [
     `helm upgrade --install ${shellWord(pool.name)} ${shellWord(chart.ref)}`,
     `--version ${shellWord(chart.version)}`,
     `--namespace ${shellWord(pool.namespace)} --create-namespace`,
     ...sets,
-    `--set-string ${shellWord(`join.link=${helmValue(link)}`)}`
+    `--set-string ${shellWord(`join.link=${helmValue(link)}`)}`,
+    ...(managerLink
+      ? [`--set-string ${shellWord(`join.managerLink=${helmValue(managerLink)}`)}`]
+      : [])
   ].join(' \\\n  ')
 }

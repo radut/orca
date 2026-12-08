@@ -34,6 +34,8 @@ export const WorkerStartParams = lazyZodSchema(() =>
       /** Exact needs overriding the profile's, in MiB. */
       ramMib: z.number().int().min(64).max(1_048_576).optional(),
       diskMib: z.number().int().min(0).max(16_777_216).optional(),
+      /** CPUs the work needs; sizes its pod on an on-demand pool. */
+      cpu: z.number().positive().max(256).optional(),
       /** What the host must offer beyond room, e.g. computer-use. */
       needs: z.array(z.enum(HOST_CAPABILITIES)).max(8).optional(),
       /** A spread plan's host for this start: taken when it still fits, else the next best. */
