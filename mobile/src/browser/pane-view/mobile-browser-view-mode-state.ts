@@ -5,19 +5,14 @@ const browserViewModeByPageKey = new Map<string, MobileBrowserViewMode>()
 // Pages this phone opened; kept apart so they never evict a page's explicit choice.
 const phoneOpenedPageKeys = new Set<string>()
 
+// The choice lives on the phone: a page opened on the desktop still opens here in mobile view, and the desktop keeps its own.
 export function getInitialMobileBrowserViewMode(
   worktreeId: string,
-  browserPageId: string | null,
-  url = 'about:blank'
+  browserPageId: string | null
 ): MobileBrowserViewMode {
   const pageKey = makeBrowserViewModePageKey(worktreeId, browserPageId)
-  if (!pageKey) {
-    return defaultMobileBrowserViewMode(url)
-  }
-  return (
-    browserViewModeByPageKey.get(pageKey) ??
-    (phoneOpenedPageKeys.has(pageKey) ? 'mobile' : defaultMobileBrowserViewMode(url))
-  )
+  // Every page starts at phone width here, phone-opened or not, unless this phone chose otherwise.
+  return (pageKey && browserViewModeByPageKey.get(pageKey)) || 'mobile'
 }
 
 /** A page the phone opened is read on the phone, so it starts at phone width. */
@@ -37,15 +32,6 @@ export function unmarkPhoneOpenedBrowserPage(worktreeId: string, browserPageId: 
     return
   }
   phoneOpenedPageKeys.delete(pageKey)
-}
-
-function defaultMobileBrowserViewMode(url: string): MobileBrowserViewMode {
-  try {
-    const parsed = new URL(url)
-    return parsed.protocol === 'file:' && /\.html?$/i.test(parsed.pathname) ? 'mobile' : 'web'
-  } catch {
-    return 'web'
-  }
 }
 
 export function saveMobileBrowserViewMode(
