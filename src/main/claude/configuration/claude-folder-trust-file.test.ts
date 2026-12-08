@@ -75,6 +75,19 @@ describe('grantClaudeFolderTrust', () => {
     expect(readFileSync(file, 'utf-8')).toBe('{"oauthAccount": ')
   })
 
+  it("creates a fresh account folder's missing config with only the trust, never a missing folder", async () => {
+    const file = join(root, '.claude.json')
+    await expect(grantClaudeFolderTrust({ configFile: file, folderKeys: ['/wt'] })).resolves.toBe(
+      'granted'
+    )
+    expect(readConfig(file)).toEqual({ projects: { '/wt': { hasTrustDialogAccepted: true } } })
+    const absent = join(root, 'absent', '.claude.json')
+    await expect(grantClaudeFolderTrust({ configFile: absent, folderKeys: ['/wt'] })).resolves.toBe(
+      'missing-config'
+    )
+    expect(() => statSync(join(root, 'absent'))).toThrow()
+  })
+
   // A file link needs the symlink privilege on Windows (Developer Mode).
   it.skipIf(process.platform === 'win32')(
     'updates a symlinked config through its target and keeps the link',
