@@ -16,6 +16,10 @@ import { CredentialGatewayAccounting } from './credential-gateway-accounting'
 import { adoptLegacyGatewayDir } from './credential-gateway-legacy-dir'
 import { credentialGatewayEnv, credentialGatewayTls } from './credential-gateway-env'
 import { parseCredentialGatewayListenList, sourceIdentifiesHost } from './credential-gateway-listen'
+import {
+  CREDENTIAL_GATEWAY_ALLOW_SOURCES_ENV,
+  parseGatewayAllowedSources
+} from './credential-gateway-sources'
 import { hostGitReadScope, gatewayReadScopeOfCheckout } from './credential-gateway-host-git'
 import {
   loadCredentialGatewayUsage,
@@ -216,7 +220,15 @@ export async function startCredentialGatewayFromEnvironment(
     )
     return null
   }
+  const sourceAllowed = parseGatewayAllowedSources(env[CREDENTIAL_GATEWAY_ALLOW_SOURCES_ENV])
+  if (sourceAllowed === null) {
+    console.warn(
+      `[credential-gateway] not started: ${CREDENTIAL_GATEWAY_ALLOW_SOURCES_ENV} must list addresses or CIDR ranges`
+    )
+    return null
+  }
   const deps: CredentialGatewayServerDeps = {
+    ...(sourceAllowed ? { sourceAllowed } : {}),
     gitMirrorRoot: await adoptLegacyGatewayDir(
       getAppEnvironment().getPath('userData'),
       'model-relay-git',
