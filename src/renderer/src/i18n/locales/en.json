@@ -33619,7 +33619,9 @@
       "workerFleetTitle": "Worker fleet",
       "workerFleetDescription": "Watch paired hosts that run workers: notice when one is lost or asleep, hold its work on wake, resume or move workers to another host, pick hosts with room, and hand workers a login. Off, --on workers run as before.",
       "keywordMove": "move",
-      "workerFleetToggleLabel": "Toggle the worker fleet"
+      "workerFleetToggleLabel": "Toggle the worker fleet",
+      "computerUseTitle": "Offer computer use to my coordinator",
+      "computerUseDescription": "When this Orca is a fleet worker, agents its coordinator starts here may drive this desktop (macOS: Accessibility and Screen Recording granted, session unlocked). Work that needs computer use is placed only on hosts that offer it."
     },
     "budgetDialog": {
       "used": "Workers hold {{ram}} and {{cpu}} CPUs now.",
@@ -33817,7 +33819,8 @@
       "unreachable": "not answering: {{reason}}",
       "unreadable": "answers in a form this Orca cannot read",
       "workers": "{{n}} workers",
-      "workersOf": "{{n}} of {{max}} workers"
+      "workersOf": "{{n}} of {{max}} workers",
+      "remoteHosts": "Hosts, not workers ({{n}})"
     },
     "agents": {
       "none": "No agents running",
@@ -33840,6 +33843,26 @@
       "badge": "Moving to {{host}} after this turn",
       "moving": "Moving to {{host}}…",
       "cancel": "Cancel move"
+    },
+    "role": {
+      "useTitle": "Use {{name}} as a fleet worker?",
+      "useDescription": "It stays a remote host you can open. The coordinator may also start workers there when they fit. A re-pair under another key ends this.",
+      "useConfirm": "Use as fleet worker",
+      "use": "Use as fleet worker…",
+      "stopTitle": "Stop using {{name}} as a fleet worker?",
+      "stopDescription": "No new work goes there. Its workers move to other hosts at their next turn end, or finish there; then it is a remote host only.",
+      "stopConfirm": "Stop using as worker",
+      "stop": "Stop using as worker…",
+      "keep": "Keep as fleet worker…",
+      "leaving": "Leaving the fleet",
+      "remoteLine": "Remote host · not a fleet worker",
+      "actions": "Host actions for {{name}}"
+    },
+    "computerUse": {
+      "ready": "Computer use",
+      "unavailable": "Computer use unavailable",
+      "readyHint": "Workers placed here may use computer use.",
+      "unavailableHint": "Offered, but not usable now: {{reason}}"
     }
   }
 }

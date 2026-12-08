@@ -13,6 +13,9 @@ const MOBILE_FLEET_RPC_METHODS = [
   'orchestration.fleetWorkerMove',
   'orchestration.fleetWorkerMoveCancel',
   'orchestration.fleetPoolSuspendIdle',
+  // Remote host vs fleet worker: a person turns a host into a worker; anyone may stop it.
+  'orchestration.fleetHostUseAsWorker',
+  'orchestration.fleetHostStopWorker',
   // Budgets and limits: a person may loosen them, the CLI and agents only tighten.
   'orchestration.hostSet',
   'orchestration.poolSet',

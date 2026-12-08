@@ -32014,7 +32014,9 @@
       "workerFleetTitle": "Worker filosu",
       "workerFleetDescription": "Worker çalıştıran eşleştirilmiş ana bilgisayarları izler: biri kaybolduğunda ya da uyuduğunda fark eder, uyanınca işini bekletir, worker'ları başka bir ana bilgisayarda sürdürür ya da oraya taşır, yeri olan ana bilgisayarları seçer ve worker'lara oturum verir. Kapalıyken --on worker'lar eskisi gibi çalışır.",
       "keywordMove": "taşı",
-      "workerFleetToggleLabel": "Worker filosunu aç/kapat"
+      "workerFleetToggleLabel": "Worker filosunu aç/kapat",
+      "computerUseTitle": "Koordinatörüme bilgisayar kullanımı sun",
+      "computerUseDescription": "Bu Orca bir filo çalışanıyken koordinatörünün burada başlattığı ajanlar bu masaüstünü kullanabilir (macOS: Erişilebilirlik ve Ekran Kaydı izinli, oturum kilitsiz). Bilgisayar kullanımı gerektiren işler yalnızca bunu sunan ana bilgisayarlara yerleştirilir."
     },
     "budgetDialog": {
       "used": "Worker'lar şu anda {{ram}} ve {{cpu}} CPU kullanıyor.",
@@ -32212,7 +32214,8 @@
       "unreachable": "yanıt vermiyor: {{reason}}",
       "unreadable": "bu Orca'nın okuyamadığı bir biçimde yanıt veriyor",
       "workers": "{{n}} worker",
-      "workersOf": "{{n}} / {{max}} worker"
+      "workersOf": "{{n}} / {{max}} worker",
+      "remoteHosts": "Ana bilgisayarlar, çalışan değil ({{n}})"
     },
     "agents": {
       "none": "Çalışan ajan yok",
@@ -32235,6 +32238,26 @@
       "badge": "Bu turdan sonra {{host}} üzerine taşınıyor",
       "moving": "{{host}} üzerine taşınıyor…",
       "cancel": "Taşımayı iptal et"
+    },
+    "role": {
+      "useTitle": "{{name}} filo çalışanı olarak kullanılsın mı?",
+      "useDescription": "Açabileceğin bir uzak ana bilgisayar olarak kalır. Sığdıklarında koordinatör orada çalışan da başlatabilir. Başka bir anahtarla yeniden eşleştirme bunu sonlandırır.",
+      "useConfirm": "Filo çalışanı olarak kullan",
+      "use": "Filo çalışanı olarak kullan…",
+      "stopTitle": "{{name}} filo çalışanı olarak kullanılmaktan çıkarılsın mı?",
+      "stopDescription": "Oraya yeni iş gitmez. Çalışanları bir sonraki tur sonunda başka ana bilgisayarlara taşınır ya da orada biter; sonra yalnızca uzak ana bilgisayar olur.",
+      "stopConfirm": "Çalışan olarak kullanmayı bırak",
+      "stop": "Çalışan olarak kullanmayı bırak…",
+      "keep": "Filo çalışanı olarak tut…",
+      "leaving": "Filodan ayrılıyor",
+      "remoteLine": "Uzak ana bilgisayar · filo çalışanı değil",
+      "actions": "{{name}} için ana bilgisayar işlemleri"
+    },
+    "computerUse": {
+      "ready": "Bilgisayar kullanımı",
+      "unavailable": "Bilgisayar kullanımı kullanılamıyor",
+      "readyHint": "Buraya yerleştirilen çalışanlar bilgisayarı kullanabilir.",
+      "unavailableHint": "Sunuluyor ama şu an kullanılamıyor: {{reason}}"
     }
   },
   "statusBar": {

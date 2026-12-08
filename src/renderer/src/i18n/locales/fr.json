@@ -32085,7 +32085,9 @@
       "workerFleetTitle": "Flotte de workers",
       "workerFleetDescription": "Surveiller les hôtes appairés qui exécutent des workers : détecter un hôte perdu ou en veille, retenir son travail au réveil, reprendre ou déplacer les workers vers un autre hôte, choisir des hôtes avec de la place et donner une connexion aux workers. Désactivé, les workers --on fonctionnent comme avant.",
       "keywordMove": "déplacer",
-      "workerFleetToggleLabel": "Activer ou désactiver la flotte de workers"
+      "workerFleetToggleLabel": "Activer ou désactiver la flotte de workers",
+      "computerUseTitle": "Proposer le contrôle de l’ordinateur à mon coordinateur",
+      "computerUseDescription": "Quand cet Orca est un worker de la flotte, les agents que son coordinateur démarre ici peuvent piloter ce bureau (macOS : Accessibilité et Enregistrement de l’écran autorisés, session déverrouillée). Le travail qui a besoin du contrôle de l’ordinateur n’est placé que sur les hôtes qui le proposent."
     },
     "budgetDialog": {
       "used": "Les workers occupent {{ram}} et {{cpu}} CPU en ce moment.",
@@ -32283,7 +32285,8 @@
       "unreachable": "ne répond pas : {{reason}}",
       "unreadable": "répond dans un format que cet Orca ne peut pas lire",
       "workers": "{{n}} workers",
-      "workersOf": "{{n}} sur {{max}} workers"
+      "workersOf": "{{n}} sur {{max}} workers",
+      "remoteHosts": "Hôtes, pas des workers ({{n}})"
     },
     "agents": {
       "none": "Aucun agent en cours",
@@ -32306,6 +32309,26 @@
       "badge": "Passe sur {{host}} après ce tour",
       "moving": "Passage sur {{host}} en cours…",
       "cancel": "Annuler le déplacement"
+    },
+    "role": {
+      "useTitle": "Utiliser {{name}} comme worker de la flotte ?",
+      "useDescription": "Il reste un hôte distant que vous pouvez ouvrir. Le coordinateur peut aussi y démarrer des workers quand ils tiennent. Un nouvel appairage avec une autre clé y met fin.",
+      "useConfirm": "Utiliser comme worker de la flotte",
+      "use": "Utiliser comme worker de la flotte…",
+      "stopTitle": "Ne plus utiliser {{name}} comme worker de la flotte ?",
+      "stopDescription": "Aucun nouveau travail n’y est envoyé. Ses workers passent sur d’autres hôtes à la fin de leur prochain tour, ou y terminent ; ensuite ce n’est plus qu’un hôte distant.",
+      "stopConfirm": "Ne plus utiliser comme worker",
+      "stop": "Ne plus utiliser comme worker…",
+      "keep": "Garder comme worker de la flotte…",
+      "leaving": "Quitte la flotte",
+      "remoteLine": "Hôte distant · pas un worker de la flotte",
+      "actions": "Actions de l’hôte pour {{name}}"
+    },
+    "computerUse": {
+      "ready": "Contrôle de l’ordinateur",
+      "unavailable": "Contrôle de l’ordinateur indisponible",
+      "readyHint": "Les workers placés ici peuvent contrôler l’ordinateur.",
+      "unavailableHint": "Proposé, mais inutilisable pour l’instant : {{reason}}"
     }
   },
   "statusBar": {

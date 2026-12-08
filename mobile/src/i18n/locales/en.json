@@ -9416,7 +9416,8 @@
       "noResources": "no resources reported yet",
       "onMachine": "on {{name}}",
       "otherCoordinators": "Other coordinators",
-      "pool": "Pool {{name}} · {{n}} members · {{load}} running"
+      "pool": "Pool {{name}} · {{n}} members · {{load}} running",
+      "remoteHosts": "Hosts, not workers ({{n}})"
     },
     "agents": {
       "more": "and {{n}} more"
@@ -9474,6 +9475,23 @@
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
       "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}",
       "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}"
+    },
+    "role": {
+      "useTitle": "Use {{name}} as a fleet worker?",
+      "useDescription": "It stays a remote host you can open. The coordinator may also start workers there when they fit. A re-pair under another key ends this.",
+      "useConfirm": "Use as fleet worker",
+      "use": "Use as fleet worker…",
+      "stopTitle": "Stop using {{name}} as a fleet worker?",
+      "stopDescription": "No new work goes there. Its workers move to other hosts at their next turn end, or finish there; then it is a remote host only.",
+      "stopConfirm": "Stop using as worker",
+      "stop": "Stop using as worker…",
+      "keep": "Keep as fleet worker…",
+      "leaving": "Leaving the fleet",
+      "remoteLine": "Remote host · not a fleet worker"
+    },
+    "computerUse": {
+      "ready": "Computer use",
+      "unavailable": "Computer use unavailable"
     }
   }
 }
