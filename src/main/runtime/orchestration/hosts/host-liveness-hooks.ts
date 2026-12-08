@@ -1,6 +1,7 @@
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { listOpenHostJobs } from '../db/hosts/host-job-store'
 import { listPoolMembers } from '../db/hosts/host-pool-store'
+import { parkedPoolPods } from '../worker-join/pool-manager/parked-pool-pods'
 import { COORDINATOR_HOST_ID } from '../../../../shared/orchestration/hosts/host-registry-contract'
 
 /** A runtime that may carry the liveness lease monitor (absent in builds without it). */
@@ -50,8 +51,9 @@ const hooked = new WeakSet<object>()
 
 /**
  * Tells liveness what the registry knows: servers running this coordinator's command jobs (they
- * keep a lease with no worker there), pool members suspended on purpose (away, never lost by
- * silence), and which servers pool evidence covers. Once per runtime; skipped without liveness.
+ * keep a lease with no worker there), pool members suspended on purpose or parked (pod deleted,
+ * volume kept) (away, never lost by silence), and which servers pool evidence covers. Once per
+ * runtime; skipped without liveness.
  */
 export function installHostLivenessHooks(runtime: LivenessRuntime): void {
   if (hooked.has(runtime)) {
@@ -71,13 +73,14 @@ export function installHostLivenessHooks(runtime: LivenessRuntime): void {
     )
   // Suspended on purpose by its pool: not dialled, and never lost by its silence.
   const away = (): Map<string, 'pool_suspended'> =>
-    new Map(
-      listPoolMembers(db()).flatMap((member) =>
+    new Map([
+      ...listPoolMembers(db()).flatMap((member) =>
         member.environmentId && SLEEPING.has(member.state)
-          ? [[member.environmentId, 'pool_suspended' as const]]
+          ? [[member.environmentId, 'pool_suspended' as const] as const]
           : []
-      )
-    )
+      ),
+      ...[...parkedPoolPods()].map((id) => [id, 'pool_suspended' as const] as const)
+    ])
   // Pool members are the servers the recipe's evidence (e.g. their pods) can speak for.
   const evidenceScope = (): ReadonlySet<string> =>
     new Set(listPoolMembers(db()).flatMap((member) => member.environmentId ?? []))
