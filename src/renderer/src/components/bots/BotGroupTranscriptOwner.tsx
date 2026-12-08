@@ -3,6 +3,8 @@ import { useAppStore } from '@/store'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { NativeChatTranscriptScope } from '../native-chat/native-chat-transcript-scope'
+import { NativeChatHostSetupContext } from '../native-chat/host-access/native-chat-host-setup'
+import { useNativeChatTerminalChatSetup } from '../native-chat/host-access/native-chat-terminal-chat-setup'
 import { createNativeChatFileLinkExistence } from '../native-chat/links/actions/native-chat-file-link-existence'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import type { NativeChatFileLinkContext } from '../native-chat/links/actions/native-chat-file-link-context'
@@ -125,11 +127,15 @@ export function BotGroupTranscriptOwner({
     }),
     [context, sessionId, isVisible]
   )
+  // A member's shell blocks run in its own folder on the room's host.
+  const codeBlockSetup = useNativeChatTerminalChatSetup(context?.runtimeContext ?? null)
   return (
     <NativeChatTranscriptScope
       value={{ visualOwner, image, existence: context?.existence ?? null }}
     >
-      {children}
+      <NativeChatHostSetupContext.Provider value={codeBlockSetup}>
+        {children}
+      </NativeChatHostSetupContext.Provider>
     </NativeChatTranscriptScope>
   )
 }
