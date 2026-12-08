@@ -1,0 +1,216 @@
+import { useMemo } from 'react'
+import { View } from 'react-native'
+import { ListGroup, ListRow, SectionHeader } from '../components/list/ListGroup'
+import { useMobileTranslation } from '../i18n/use-mobile-translation'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
+import type { FleetSnapshot } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import {
+  fleetCoordinatorLabel,
+  fleetHostStateLabel
+} from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
+import {
+  fleetGroupLoad,
+  groupFleetWorkers,
+  type FleetWorkerEntry,
+  type FleetWorkerGroup
+} from '../../../src/shared/orchestration/fleet-dashboard/fleet-worker-groups'
+import {
+  fleetResourceLine,
+  fleetWorkersText
+} from '../../../src/shared/orchestration/fleet-dashboard/fleet-worker-text'
+import {
+  fleetAgentActivityLabel,
+  fleetAgentsSummary,
+  type FleetHostAgents
+} from '../../../src/shared/orchestration/fleet-dashboard/fleet-host-agents'
+import type { JoinedWorker } from '../../../src/shared/orchestration/worker-join/worker-join-contract'
+import type { MobileFleetActions } from './use-mobile-fleet-actions'
+import type { WorkerJoinSheets } from './worker-join-sheet-state'
+import { fleetStateColor } from './fleet-state-color'
+import type { FleetCoordinatorChoice } from './use-fleet-coordinator-choices'
+
+const AGENT_ROWS = 25
+
+/** The Hosts tab as a tree: this coordinator and its room, its workers by machine and by pool,
+ *  then the other coordinators this phone reads, each opening its own Fleet. */
+export function MobileFleetWorkerTree({
+  snapshot,
+  hostName,
+  joined,
+  actions,
+  sheets,
+  others,
+  onOpenCoordinator,
+  agents
+}: {
+  snapshot: FleetSnapshot
+  /** What this coordinator's own runtime lists running; null until read. */
+  agents: FleetHostAgents | null
+  hostName: string
+  joined: JoinedWorker[] | null
+  actions: MobileFleetActions
+  sheets: WorkerJoinSheets | null
+  others: FleetCoordinatorChoice[]
+  onOpenCoordinator: (choice: FleetCoordinatorChoice) => void
+}) {
+  const t = useMobileTranslation()
+  const colors = useMobileColors()
+  const nowMs = Date.parse(snapshot.at)
+  const self = snapshot.hosts.items.find((h) => h.environmentId === 'local') ?? null
+  const tree = useMemo(
+    () => groupFleetWorkers(snapshot.hosts.items, snapshot.pools.items, joined ?? []),
+    [joined, snapshot]
+  )
+  const open = (entry: FleetWorkerEntry) => {
+    const worker = entry.joined
+    if (worker && sheets) {
+      sheets.open({ kind: 'worker', worker })
+    } else {
+      actions.setSheet({ kind: 'host', host: entry.host })
+    }
+  }
+  return (
+    <View>
+      <SectionHeader first title={hostName} />
+      <ListGroup>
+        <ListRow
+          title={fleetCoordinatorLabel(t, snapshot.coordinator, nowMs)}
+          subtitle={
+            self
+              ? [
+                  t('fleet.host.version', 'Orca {{version}}', {
+                    version: self.facts?.appVersion ?? t('fleet.notAvailable', 'not available')
+                  }),
+                  agents ? fleetAgentsSummary(t, agents) : null,
+                  fleetResourceLine(t, self),
+                  fleetWorkersText(t, self)
+                ]
+                  .filter((part): part is string => part !== null)
+                  .join(' · ')
+              : undefined
+          }
+        />
+        {(agents?.agents ?? []).slice(0, AGENT_ROWS).map((agent) => (
+          <ListRow
+            key={agent.key}
+            title={agent.title}
+            subtitle={[agent.agent, agent.workspace || null, agent.bot]
+              .filter((part): part is string => part !== null)
+              .join(' · ')}
+            value={fleetAgentActivityLabel(t, agent.activity)}
+            valueColor={
+              agent.activity === 'working'
+                ? colors.statusGreen
+                : agent.activity === 'waiting'
+                  ? colors.statusAmber
+                  : colors.textSecondary
+            }
+          />
+        ))}
+        {(agents?.agents.length ?? 0) > AGENT_ROWS ? (
+          <ListRow
+            title={t('fleet.agents.more', 'and {{n}} more', {
+              n: (agents?.agents.length ?? 0) - AGENT_ROWS
+            })}
+          />
+        ) : null}
+      </ListGroup>
+      <WorkerPart
+        title={t('fleet.tree.machines', 'VMs and machines ({{n}})', {
+          n: tree.machines.reduce((n, g) => n + g.entries.length, 0)
+        })}
+        empty={t('fleet.tree.noMachines', 'No machine works for this coordinator yet.')}
+        groups={tree.machines}
+        onOpen={open}
+      />
+      <WorkerPart
+        title={t('fleet.tree.kubernetes', 'Kubernetes and pools ({{n}})', {
+          n: tree.pooled.reduce((n, g) => n + g.entries.length, 0)
+        })}
+        empty={t('fleet.tree.noPods', 'No pod or pool member works for this coordinator yet.')}
+        groups={tree.pooled}
+        onOpen={open}
+      />
+      {others.length > 0 ? (
+        <>
+          <SectionHeader title={t('fleet.tree.otherCoordinators', 'Other coordinators')} />
+          <ListGroup>
+            {others.map((choice) => (
+              <ListRow
+                key={choice.hostId}
+                title={choice.name}
+                navigates
+                onPress={() => onOpenCoordinator(choice)}
+              />
+            ))}
+          </ListGroup>
+        </>
+      ) : null}
+    </View>
+  )
+}
+
+function WorkerPart({
+  title,
+  empty,
+  groups,
+  onOpen
+}: {
+  title: string
+  empty: string
+  groups: FleetWorkerGroup[]
+  onOpen: (entry: FleetWorkerEntry) => void
+}) {
+  const t = useMobileTranslation()
+  const colors = useMobileColors()
+  return (
+    <>
+      <SectionHeader title={title} />
+      <ListGroup>
+        {groups.length === 0 ? <ListRow title={empty} wrapTitle /> : null}
+        {groups.flatMap((group) => [
+          ...(group.kind === 'pooled' || group.entries.length > 1
+            ? [
+                <ListRow
+                  key={`${group.key}:head`}
+                  title={
+                    group.kind === 'pooled'
+                      ? t('fleet.tree.pool', 'Pool {{name}} · {{n}} members · {{load}} running', {
+                          name: group.label,
+                          n: group.entries.length,
+                          load: fleetGroupLoad(group)
+                        })
+                      : t('fleet.tree.machine', '{{name}} · {{n}} servers on one machine', {
+                          name: group.label,
+                          n: group.entries.length
+                        })
+                  }
+                  wrapTitle
+                />
+              ]
+            : []),
+          ...group.entries.map((entry) => (
+            <ListRow
+              key={entry.host.environmentId}
+              title={entry.host.name}
+              subtitle={[
+                fleetWorkersText(t, entry.host),
+                fleetResourceLine(t, entry.host) ??
+                  t('fleet.tree.noResources', 'no resources reported yet'),
+                entry.joined && !entry.joined.connected
+                  ? t('fleet.join.workers.offline', 'not connected')
+                  : null
+              ]
+                .filter((part): part is string => part !== null)
+                .join(' · ')}
+              value={fleetHostStateLabel(t, entry.host)}
+              valueColor={fleetStateColor(colors, entry.host)}
+              navigates
+              onPress={() => onOpen(entry)}
+            />
+          ))
+        ])}
+      </ListGroup>
+    </>
+  )
+}

@@ -8711,11 +8711,8 @@
         "mobileHint": "イメージは repository@sha256:…（ダイジェスト）。ラベルは key=value をカンマ区切りで。チャートのアーカイブはデスクトップからダウンロードしてください。"
       },
       "workers": {
-        "title": "参加したワーカー（{{n}}）",
         "pool": "プール {{name}}",
-        "hostLink": "専用リンク",
         "joined": "{{age}} に参加",
-        "connected": "接続中",
         "offline": "未接続"
       },
       "links": {
@@ -8754,6 +8751,29 @@
         "title": "プール {{name}} を削除しますか？",
         "description": "参加リンクは無効になり、メンバーはドレインして離脱します。クラスタ側のデプロイも削除してください。"
       }
+    },
+    "pools": {
+      "coordinator": "コーディネーター",
+      "workersOf": "{{name}} のワーカー"
+    },
+    "register": {
+      "kubernetes": "Kubernetes プール…",
+      "machine": "VM またはマシン…",
+      "title": "ワーカーを登録"
+    },
+    "tree": {
+      "kubernetes": "Kubernetes とプール ({{n}})",
+      "machine": "{{name}} · 1 台のマシンにサーバー {{n}}",
+      "machines": "VM とマシン ({{n}})",
+      "noMachines": "このコーディネーターで動くマシンはまだありません。",
+      "noPods": "このコーディネーターで動く Pod やプールメンバーはまだありません。",
+      "noResources": "リソース未報告",
+      "onMachine": "{{name}} 上",
+      "otherCoordinators": "他のコーディネーター",
+      "pool": "プール {{name}} · メンバー {{n}} · 実行中 {{load}}"
+    },
+    "agents": {
+      "more": "ほか {{n}} 件"
     }
   },
   "hostFolders": {
