@@ -61,6 +61,8 @@ export type CredentialGatewayServerDeps = {
   gitMirrorRoot: string
   /** One line per request: method, route, status; never a header or a body. */
   log?: (line: string) => void
+  /** Set from ORCA_CREDENTIAL_GATEWAY_ALLOW_SOURCES: a connection from elsewhere closes before TLS or HTTP. */
+  sourceAllowed?: (remoteAddress: string) => boolean
 }
 
 type UpstreamAnswer = {
@@ -296,6 +298,12 @@ export function startCredentialGatewayServer(
         handle
       )
     : createServer(handle)
+  server.on('connection', (socket) => {
+    if (deps.sourceAllowed && !deps.sourceAllowed(socket.remoteAddress ?? '')) {
+      deps.log?.('connection from a source outside the allowed list closed')
+      socket.destroy()
+    }
+  })
   // No route upgrades: a client asking for a WebSocket hears it at once and falls back to HTTP.
   server.on('upgrade', (_req, socket) => {
     socket.end('HTTP/1.1 426 Upgrade Required\r\nConnection: close\r\nContent-Length: 0\r\n\r\n')
