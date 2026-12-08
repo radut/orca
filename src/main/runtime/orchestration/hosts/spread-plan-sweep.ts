@@ -22,8 +22,7 @@ import { spreadSelector } from '../../../../shared/orchestration/hosts/spread-pr
 import type { SpreadPlanParams } from '../../../../shared/rpc-contract/orchestration/orchestration-spread-params'
 import { listRegisteredHosts } from './host-registry'
 import { readLocalLogins } from './host-logins'
-import { withHostFits } from './host-fit-inputs'
-import { withInFlight } from './host-placement-holds'
+import { withHostFits, withInFlight } from './host-fit-inputs'
 import { startNeeds } from './host-start-needs'
 import { observedRamMib } from '../db/hosts/work-usage-store'
 import { projectKeysFor, projectWorkerCount } from './project-worker-limit'
@@ -179,7 +178,7 @@ export async function buildSpreadPlan(
   const hostsByLocality = new Map<string, PlacementCandidate[]>(
     [...repos].map((repo) => [
       repo,
-      withInFlight(withHostFits(db, hosts, { hostRepo: repo || null }))
+      withInFlight(db, withHostFits(db, hosts, { hostRepo: repo || null }))
     ])
   )
   const tasks: SpreadTask[] = params.tasks.map((t, index) => {
