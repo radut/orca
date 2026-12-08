@@ -7,7 +7,7 @@ import {
   namedHostLoginRefusal
 } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { readHostLeaseStates } from './host-lease-states'
-import { rememberPairing } from './relay/relay-git-mapping'
+import { rememberPairing } from './credential-gateway/gateway-git-mapping'
 import { listRegisteredHosts } from './host-registry'
 import { readLocalLogins } from './host-logins'
 import { hostSettings } from '../db/hosts/host-registry-store'
