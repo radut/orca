@@ -2874,7 +2874,8 @@
       "moreActions": "Дополнительные действия",
       "sharedLinks": "Общие ссылки",
       "mcpServers": "Серверы MCP",
-      "fleet": "Парк"
+      "fleet": "Парк",
+      "openFleetHint": "Открывает парк этого компьютера: ресурсы и воркеры"
     },
     "hostScreenOverlays": {
       "deleteConfirmMessage": "Удалить «{{name}}» ({{branch}})?",

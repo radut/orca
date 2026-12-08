@@ -2731,7 +2731,8 @@
       "automations": "自動化",
       "mcpServers": "MCP 伺服器",
       "sharedLinks": "共用連結",
-      "fleet": "機群"
+      "fleet": "機群",
+      "openFleetHint": "開啟這台電腦的機群：資源與 worker"
     },
     "deleteConfirm": {
       "changes_one": "{{count}} 項未提交的變更",

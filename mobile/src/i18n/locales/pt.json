@@ -2806,7 +2806,8 @@
       "sharedLinks": "Links compartilhados",
       "mcpServers": "Servidores MCP",
       "moreActions": "Mais ações",
-      "fleet": "Frota"
+      "fleet": "Frota",
+      "openFleetHint": "Abre a frota deste computador: recursos e workers"
     },
     "deleteConfirm": {
       "changes_many": "{{count}} alterações não commitadas",
