@@ -21,7 +21,7 @@ import {
 import type { WorkNeeds } from '../../../../shared/orchestration/hosts/host-resources-contract'
 import { placeWithWait } from './host-placement-wait'
 import { HOST_RESOURCES_MAX_AGE_MS } from './host-facts'
-import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
+import { reportsLogins } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { listRegisteredHosts } from './host-registry'
 import { readLocalLogins } from './host-logins'
 import { holdHost, serializedPlacement, withInFlight } from './host-placement-holds'
@@ -121,7 +121,7 @@ export async function placeBySelector(
   const { selector, weight, needs, agent, key, accepts } = placement
   // One on-demand pod request per start, across its placement retries (a start may have no key).
   const demandKey = key ?? randomUUID()
-  const needsLogins = !!agent && LOGIN_REPORTING_AGENTS.includes(agent)
+  const needsLogins = reportsLogins(agent)
   const db = runtime.getOrchestrationDb()
   const on = formatHostSelector(selector)
   const attempt = async () => {

@@ -7,7 +7,8 @@ import {
   parseHostSelector,
   type HostSelector
 } from '../../../../shared/orchestration/hosts/host-selector'
-import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
+import { reportsLogins } from '../../../../shared/orchestration/hosts/host-agent-fit'
+import { workerAccountAgentOf } from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import type { PlacementCandidate } from '../../../../shared/orchestration/hosts/host-placement'
 import type { PoolMemberUse } from '../../../../shared/orchestration/hosts/host-pool-limits'
 import type { WorkWeight } from '../../../../shared/orchestration/hosts/host-registry-contract'
@@ -90,9 +91,10 @@ async function planAccountsInput(
   tasks: PlanParams['tasks']
 ): Promise<Map<string, PlanAccount[]>> {
   const agents = new Set(
-    tasks.flatMap((t) =>
-      t.account && (t.agent === 'claude' || t.agent === 'codex') ? [t.agent] : []
-    )
+    tasks.flatMap((t) => {
+      const agent = workerAccountAgentOf(t.agent)
+      return t.account && agent ? [agent] : []
+    })
   )
   if (agents.size === 0) {
     return new Map()
@@ -165,9 +167,7 @@ export async function buildSpreadPlan(
     throw error
   }
   const db = runtime.getOrchestrationDb()
-  const needsLogins = params.tasks.some(
-    (t) => !!t.agent && LOGIN_REPORTING_AGENTS.includes(t.agent)
-  )
+  const needsLogins = params.tasks.some((t) => reportsLogins(t.agent))
   const notes: string[] = []
   const [hosts, coordinatorLogins, pools, accounts] = await Promise.all([
     sweepHosts(runtime, needsLogins),
