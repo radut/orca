@@ -112,11 +112,16 @@ export function selectSharedClaudeProfileState(
 }
 
 /** For a home another Orca's workers use: past first-run screens, and none of the user's own
- *  configuration (env, helpers, MCP servers, folder approvals). */
+ *  configuration (env, helpers, MCP servers, folder approvals). Its full-access workers would stop
+ *  on Claude's one-time bypass-mode disclaimer, which nobody there can answer. */
 export function selectUnattendedClaudeState(
   source: Record<string, unknown>
 ): Record<string, unknown> {
-  return { ...selectConfigFields(source, ['theme']), hasCompletedOnboarding: true }
+  return {
+    ...selectConfigFields(source, ['theme']),
+    hasCompletedOnboarding: true,
+    bypassPermissionsModeAccepted: true
+  }
 }
 
 function mergeProjects(current: unknown, source: Record<string, unknown>): unknown {
