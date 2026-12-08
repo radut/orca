@@ -107,6 +107,7 @@ export class UsageLimitAccountHolds {
       )
     }
     try {
+      await host.usageLimitAutoContinue?.noteUsageLimit?.(record, hit.accountId, limited)
       // WSL readings never reach this host, so a WSL launch keeps the cut's own reset.
       if (record && record.location.wslDistro === null) {
         // Off WSL a launch home follows only the provider's selection, never the chat.

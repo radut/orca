@@ -1,3 +1,4 @@
+import { AgentLoginSystemDefaultName } from '../login-slots/AgentLoginSystemDefaultName'
 import type { Translate } from '@/i18n/use-translate'
 import { selectCodexProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
 import { AccountCard } from '../account-card'
@@ -13,7 +14,7 @@ import type { AccountsPaneSectionModel } from '../accounts-pane-types'
 export function renderCodexSystemDefaultButton(
   model: AccountsPaneSectionModel,
   t: Translate
-): React.JSX.Element {
+): React.JSX.Element | null {
   const {
     accountOwner,
     accountRuntime,
@@ -30,6 +31,10 @@ export function renderCodexSystemDefaultButton(
     systemCodexNeedsSignIn,
     visibleCodexAccounts
   } = model
+  // Converted: System default is the selected account's link, shown on its row.
+  if (codexAccounts.systemDefaultLinked) {
+    return null
+  }
   const systemDefaultLanes = getSystemDefaultLanes(
     accountRuntime,
     systemDefaultCandidates(codexAccounts.accounts, visibleCodexAccounts, accountVisibilityOptions),
@@ -38,7 +43,13 @@ export function renderCodexSystemDefaultButton(
   )
   return (
     <AccountCard
-      title={t('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')}
+      title={
+        <AgentLoginSystemDefaultName
+          agent="codex"
+          target={accountOwner}
+          fallback={t('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')}
+        />
+      }
       active={systemCodexActive}
       attention={
         systemCodexNeedsSignIn &&
