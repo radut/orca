@@ -8,6 +8,8 @@ const MOBILE_FLEET_RPC_METHODS = [
   'orchestration.fleetSubscribe',
   'orchestration.fleetRefresh',
   'orchestration.fleetHostMemory',
+  // Read-only: the session header's host chip shows a server's class, labels and trust.
+  'orchestration.hostList',
   'orchestration.fleetHostReclaimScan',
   'orchestration.fleetHostReclaimApply',
   'orchestration.fleetHostDrain',
@@ -31,7 +33,13 @@ const MOBILE_FLEET_RPC_METHODS = [
   'orchestration.joinedWorkerRemove',
   'orchestration.joinablePoolCreate',
   'orchestration.joinablePoolList',
-  'orchestration.joinablePoolDelete'
+  'orchestration.joinablePoolDelete',
+  'orchestration.joinablePoolUpdate',
+  'orchestration.joinablePoolInstallCommand',
+  'orchestration.joinablePoolUpgradeCommand',
+  // Move to computer: a workspace's or chat's one conversation to another paired computer.
+  'orchestration.workerMoveTargets',
+  'orchestration.chatMove'
 ]
 
 /** Fleet and software-update routes both run on the computer the phone targets. */
