@@ -31888,5 +31888,68 @@
     "removal": {
       "replacementCheckoutKept": "새 체크아웃이 이 폴더를 사용 중이므로 폴더를 그대로 두었습니다"
     }
+  },
+  "agentLogins": {
+    "converted": "전환 가능",
+    "convertBack": "되돌리기",
+    "convert": "변환",
+    "removeAgent": "제거",
+    "allExhausted": "모든 계정의 사용량이 소진되었습니다. 하나라도 다시 사용할 수 있게 되면 Orca가 계정을 바꿉니다.",
+    "autoSwitch": "사용량이 소진되면 계정을 바꾸고 멈춘 작업 계속하기",
+    "inUse": "사용 중",
+    "use": "사용",
+    "removeLogin": "제거",
+    "addLogin": "계정 추가",
+    "addLoginNext": "이제 평소처럼 {{agent}}에 로그인하세요. Orca가 그 계정을 여기에 보관합니다.",
+    "addLoginName": "이 계정의 이름",
+    "addLoginSubmit": "추가",
+    "cancel": "취소",
+    "window": {
+      "session": "세션",
+      "weekly": "주",
+      "monthly": "월",
+      "other": "한도"
+    },
+    "notSignedIn": "아직 로그인하지 않음",
+    "exhaustedUntil": "{{time}}까지 사용량 소진",
+    "exhausted": "사용량 소진",
+    "reach": {
+      "live": "채팅은 새 계정으로 이동하고, 터미널은 {{agent}}를 다시 시작하면 새 계정을 사용합니다.",
+      "nextSession": "실행 중인 {{agent}} 세션은 기존 계정을 유지하고, 유휴 채팅과 새 세션은 새 계정을 사용합니다."
+    },
+    "title": "계정 전환",
+    "description": "변환하면 선택한 계정의 로그인이 에이전트의 로그인 파일에 복사되며, 그 전에 에이전트가 갱신한 로그인은 해당 계정에 저장됩니다. 채팅은 새 계정으로 이동하고, 터미널은 에이전트를 다시 시작하면 새 계정을 사용합니다. 변환을 되돌려도 에이전트의 파일은 그대로 유지됩니다.",
+    "addAgent": "로그인 파일로 다른 에이전트 추가",
+    "agentName": "에이전트 이름",
+    "agentLoginPath": "로그인 파일의 전체 경로",
+    "addAgentSubmit": "추가",
+    "systemDefaultLinked": "시스템 기본값 — {{account}}",
+    "notices": {
+      "allExhaustedTitle": "{{agent}}의 모든 계정 사용량이 소진되었습니다",
+      "allExhaustedAt": "다음 초기화: {{time}}. 그때 Orca가 그 계정으로 바꾸고 계속합니다.",
+      "allExhaustedUnknown": "Orca가 다시 사용할 수 있게 된 첫 계정으로 바꾸고 계속합니다.",
+      "accountChanged": "{{agent}} 계정이 변경되었습니다",
+      "restartTerminal": "계정이 변경되었습니다. 사용하려면 터미널에서 {{agent}}를 다시 시작하세요.",
+      "switchedTitle": "{{agent}}가 이제 {{account}}을(를) 사용합니다",
+      "switchedBody": "{{from}}의 사용량이 소진되었습니다. 멈춘 작업은 {{account}}에서 계속됩니다.",
+      "reselectedBody": "실행 중인 세션 또는 Orca 외부의 로그인으로 {{agent}}의 로그인이 변경되어 Orca가 해당 계정을 선택했습니다.",
+      "accountNumber": "계정 {{n}}"
+    },
+    "picker": {
+      "title": "다른 계정 사용",
+      "heading": "{{account}}의 사용량이 소진되었습니다. 계속할 계정:"
+    },
+    "manualTitle": "다시 로그인해 변경",
+    "reason": {
+      "keychain": "로그인이 시스템 키체인에 있어 Orca가 복사할 수 없습니다. 계정을 바꾸려면 다시 로그인하세요.",
+      "ownAccounts": "이 페이지의 저장된 계정으로 바꾸세요.",
+      "database": "로그인이 다른 데이터와 함께 데이터베이스에 있습니다. 계정을 바꾸려면 다시 로그인하세요.",
+      "mixedConfig": "키가 설정 파일 안에 있습니다. 거기서 바꾸거나 다시 로그인하세요.",
+      "followsClaude": "Claude Code 계정을 사용하므로 Claude와 함께 바뀝니다.",
+      "unknownLocation": "알려진 단일 로그인 파일이 없습니다. 알고 있다면 아래에 경로로 추가하세요."
+    },
+    "accountNumber": "계정 {{n}}",
+    "cardConvert": "채팅은 선택한 계정으로 이동하고, 터미널은 에이전트를 다시 시작하면 새 계정을 사용합니다.",
+    "active": "사용 중"
   }
 }

@@ -39,7 +39,7 @@ export async function initializeMainProcessAccountServices(
     () => core.codexRuntimeHome,
     isQuitting
   )
-  const services = createProviderAccountServices(store, {
+  const services = await createProviderAccountServices(store, {
     codexAccountLifecycle: { onHostSystemDefaultSelected: core.codexSessionMigration.requestRun },
     setClaudeStatusLineListener: (listener) => agentHookServer.setClaudeStatusLineListener(listener)
   })

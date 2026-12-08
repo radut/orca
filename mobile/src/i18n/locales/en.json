@@ -564,6 +564,17 @@
       "copyCode": "Copy code",
       "waitingForPage": "Waiting for you to finish on the page",
       "signedInAs": "Signed in as {{email}}"
+    },
+    "loginSlots": {
+      "notSignedIn": "Not signed in yet",
+      "exhaustedUntil": "Usage used up until {{time}}",
+      "exhausted": "Usage used up",
+      "convert": "Let Orca change the {{agent}} account",
+      "autoSwitch": "Change account when usage runs out",
+      "failed": "Could not change the account",
+      "header": "{{agent}} account switching",
+      "accountNumber": "Account {{n}}",
+      "convertHelp": "Chats move to the selected account; terminals pick it up when the agent restarts."
     }
   },
   "agentHistory": {
