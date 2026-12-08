@@ -6703,7 +6703,8 @@
             "portsTooltipWithExternal_one": "Ports — {{count}} workspace port · {{externalCount}} external",
             "portsTooltipWithExternal_other": "Ports — {{count}} workspace ports · {{externalCount}} external",
             "portsTooltip_one": "Ports — {{count}} workspace port",
-            "portsTooltip_other": "Ports — {{count}} workspace ports"
+            "portsTooltip_other": "Ports — {{count}} workspace ports",
+            "needsUpdate": "Ports on {{host}} need an Orca update"
           },
           "ResourceUsageStatusSegment": {
             "946d9f94d0": "Cancel",
@@ -6723,7 +6724,6 @@
             "bbcd9b7b85": "Collapse workspace",
             "c4a8968bdd": "Expand workspace",
             "b10695d6ce": "Kill session",
-            "288a4dd177": "Orca",
             "53dd5560ae": "Collapse Orca",
             "e419d27083": "Expand Orca",
             "41ae4fa725": "Killing…",
@@ -28186,7 +28186,8 @@
       "endCount": "End {{count}}",
       "notEnded": "Not ended",
       "endRefusedCount_one": "Could not end {{count}} terminal.",
-      "endRefusedCount_other": "Could not end {{count}} terminals."
+      "endRefusedCount_other": "Could not end {{count}} terminals.",
+      "localOnly": "PTYs on {{host}} are not listed here yet; this tab covers this computer only."
     },
     "resources": "Resources",
     "ptys": "PTYs",
@@ -28228,10 +28229,10 @@
     "memoryOnThisComputer": "Memory on this computer",
     "host": {
       "needsUpdate": "Per-workspace data needs an Orca update",
-      "thisMac": "This Mac",
-      "expand": "Expand {{host}}",
-      "collapse": "Collapse {{host}}"
-    }
+      "thisMac": "This Mac"
+    },
+    "appLeakHint": "Orca uses {{memory}} with no local agents. Reload the window (View → Reload) to free it.",
+    "thisApp": "This app (Orca UI)"
   },
   "browserExtensions": {
     "permission": {
@@ -33462,7 +33463,10 @@
       "diskLabel": "Disk free",
       "agentsLabel": "Agents running",
       "openInFleet": "Show in Fleet",
-      "menuItem": "Host Usage"
+      "menuItem": "Host Usage",
+      "agentsStartedTodayLabel": "Agents started today",
+      "agentsWaitingLabel": "Agents waiting",
+      "agentsIdleLabel": "Agents idle"
     }
   },
   "files": {
@@ -33558,8 +33562,7 @@
       "error": "The coordinator did not answer: {{reason}}",
       "loading": "Reading the fleet…",
       "sectionError": "Not available: {{reason}}",
-      "unreadable": "The coordinator answered in a form this Orca cannot read. Update Orca on both sides.",
-      "titleOf": "Fleet of {{name}}"
+      "unreadable": "The coordinator answered in a form this Orca cannot read. Update Orca on both sides."
     },
     "tab": {
       "hosts": "Hosts ({{n}})",

@@ -29,6 +29,10 @@ import {
 } from './popover/resource-usage-popover-body'
 import { renderResourceUsageKillDialog } from './popover/resource-usage-kill-dialog'
 import { WorkspaceSpaceCompactPanel } from '../workspace-storage/WorkspaceSpaceCompactPanel'
+import { AppSection } from './popover/resource-usage-metrics'
+import { ResourceHostPickerRow } from './popover/resource-usage-host-picker-row'
+import { ResourceAppLeakHint } from './popover/resource-usage-app-leak-hint'
+import { useResourcePickedHost } from './use-resource-picked-host'
 
 export function ResourceUsageStatusSegment(): React.JSX.Element {
   const t = useTranslate()
@@ -83,6 +87,7 @@ export function ResourceUsageStatusSegment(): React.JSX.Element {
     runKillConfirmed,
     openSpaceResults
   } = controller
+  const { hostGroup, selectedHostId, chooseHost, isLocal } = useResourcePickedHost(hostGroups)
 
   return (
     <Popover
@@ -145,7 +150,7 @@ export function ResourceUsageStatusSegment(): React.JSX.Element {
                 <TabsTrigger value="ptys">
                   <Terminal aria-hidden="true" className="size-3" />
                   {t('resourceManager.ptys', 'PTYs')}
-                  {controller.localPtyInventory.observedAt !== null && (
+                  {isLocal && controller.localPtyInventory.observedAt !== null && (
                     <span className="font-normal text-muted-foreground tabular-nums">
                       {controller.localPtyInventory.sessionInventory.count}
                     </span>
@@ -184,7 +189,27 @@ export function ResourceUsageStatusSegment(): React.JSX.Element {
                 </p>
               )}
               {daemonUnreachable && renderDaemonUnreachableBanner({ daemonActions }, t)}
-              {ownerSplit && (
+              {resourceSnapshot && (
+                <div className="shrink-0 border-b border-border p-1">
+                  <AppSection
+                    app={resourceSnapshot.app}
+                    isCollapsed={appCollapsed}
+                    onToggle={() => setAppCollapsed((v) => !v)}
+                  />
+                  <ResourceAppLeakHint
+                    appMemory={resourceSnapshot.app.memory}
+                    localAgentMemory={ownerSplit?.agents.memory ?? 0}
+                  />
+                </div>
+              )}
+              <div className="shrink-0 px-1 pt-1">
+                <ResourceHostPickerRow
+                  groups={hostGroups}
+                  selectedHostId={selectedHostId}
+                  onChoose={chooseHost}
+                />
+              </div>
+              {isLocal && ownerSplit && (
                 <div className="min-h-0 max-h-[40%] overflow-y-auto scrollbar-sleek">
                   {renderResourceUsageSummary(
                     {
@@ -200,7 +225,7 @@ export function ResourceUsageStatusSegment(): React.JSX.Element {
               {renderResourceUsagePopoverBody(
                 {
                   setPopoverBodyNode,
-                  hostGroups,
+                  hostGroup,
                   teammateRows,
                   resourceSnapshot,
                   memoryUnavailable,
@@ -218,8 +243,6 @@ export function ResourceUsageStatusSegment(): React.JSX.Element {
                   sharedAgentUsage,
                   deleteWorktree,
                   handleKillSession,
-                  appCollapsed,
-                  setAppCollapsed,
                   daemonUnreachable,
                   runtimeHostResources
                 },
@@ -229,7 +252,8 @@ export function ResourceUsageStatusSegment(): React.JSX.Element {
                 {renderResourceUsagePopoverFooter(
                   {
                     handleOpenWorkspaceCleanup,
-                    orphanCount,
+                    // Terminals with no tab are this computer's daemon's.
+                    orphanCount: isLocal ? orphanCount : 0,
                     handleKillOrphans
                   },
                   t
@@ -238,20 +262,30 @@ export function ResourceUsageStatusSegment(): React.JSX.Element {
               </div>
             </TabsContent>
             <TabsContent value="ptys" className="min-h-0 data-[state=inactive]:hidden">
-              <ResourcePtyPanel
-                active={controller.ptyViewActive}
-                inventory={controller.localPtyInventory}
-                actions={controller.ptyActions}
-                bindings={controller.ptySessionBindings}
-                worktrees={controller.allWorktrees}
-                repos={controller.repos}
-                projectGroups={controller.projectGroups}
-                runtimePaneTitlesByTabId={controller.runtimePaneTitlesByTabId}
-                liveTabs={controller.resourceSessionBindings.tabsByWorktree}
-                activityStamps={controller.ptyActivityStamps}
-                onNavigate={navigateToTab}
-                onConfirmEndAll={setEndAllConfirmation}
-              />
+              {isLocal ? (
+                <ResourcePtyPanel
+                  active={controller.ptyViewActive}
+                  inventory={controller.localPtyInventory}
+                  actions={controller.ptyActions}
+                  bindings={controller.ptySessionBindings}
+                  worktrees={controller.allWorktrees}
+                  repos={controller.repos}
+                  projectGroups={controller.projectGroups}
+                  runtimePaneTitlesByTabId={controller.runtimePaneTitlesByTabId}
+                  liveTabs={controller.resourceSessionBindings.tabsByWorktree}
+                  activityStamps={controller.ptyActivityStamps}
+                  onNavigate={navigateToTab}
+                  onConfirmEndAll={setEndAllConfirmation}
+                />
+              ) : (
+                <p className="px-3 py-3 text-xs text-muted-foreground">
+                  {t(
+                    'resourceManager.pty.localOnly',
+                    'PTYs on {{host}} are not listed here yet; this tab covers this computer only.',
+                    { host: hostGroup?.label ?? '' }
+                  )}
+                </p>
+              )}
             </TabsContent>
           </div>
         </Tabs>

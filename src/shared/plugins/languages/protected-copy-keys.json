@@ -1766,6 +1766,7 @@
     "resourceManager.pty.endAllConfirmWarning",
     "resourceManager.pty.endAllRunningCount",
     "resourceManager.pty.endAllUnverifiableCount",
+    "resourceManager.pty.localOnly",
     "resourceManager.ptys",
     "resourceManager.resources",
     "runtimeRpc.startupFailure.continueButton",
