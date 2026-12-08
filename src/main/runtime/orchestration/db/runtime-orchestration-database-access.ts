@@ -1,6 +1,8 @@
 import type { TerminalIdentityReadContext } from '../../terminal/query/terminal-identity-read-context'
 import { getWorkerTerminalAutoReleaseScheduler } from '../terminal-authority/release/worker-terminal-auto-release-scheduler'
 import { OrchestrationDb } from './orchestration-db'
+import { reviewerCloneSourceWorktree } from './worker-dispatch/worker-attachment-store'
+import { installRecordedReviewCloneSources } from '../../../agent-launch/trust/review-clone-trust-source'
 import { hasOrchestrationState } from './orchestration-state-probe'
 import {
   OrchestrationDbMaintenance,
@@ -70,6 +72,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
     if (!this._orchestrationDb) {
       const db = new OrchestrationDb(this.orchestrationDbPath())
       this._orchestrationDb = db
+      installRecordedReviewCloneSources((folderId) => reviewerCloneSourceWorktree(db, folderId))
       // Preserve off-main-thread WAL checkpointing for receipt writes without arming an idle 5s poll timer.
       const checkpoints = checkpointOffMainThread(db, { pollWhenIdle: false })
       this.orchestrationCheckpoints = checkpoints
