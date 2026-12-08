@@ -1400,7 +1400,8 @@
     "workspaceSpace.reclaimScan",
     "workspaceSpace.reclaimApply",
     "orchestration.fleetHostReclaimScan",
-    "orchestration.fleetHostReclaimApply"
+    "orchestration.fleetHostReclaimApply",
+    "orchestration.workerTransferNote"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
