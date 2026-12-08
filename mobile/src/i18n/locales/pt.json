@@ -8837,19 +8837,12 @@
       "generate": "Gerar link de entrada de worker…",
       "pool": {
         "name": "Nome",
-        "maxMembers": "Máx. de membros (vagas)",
-        "memberMaxWorkers": "Workers por membro",
-        "cpu": "CPU por membro",
         "memory": "RAM (GiB)",
-        "ephemeral": "Temporário (GiB)",
         "image": "Imagem",
         "namespace": "Namespace",
-        "storageClass": "Classe de armazenamento (opcional)",
-        "storage": "Volume (GiB)",
         "labels": "Rótulos",
         "title": "Criar pool com entrada",
-        "confirm": "Criar pool",
-        "mobileHint": "Imagem como repository@sha256:… (um digest). Rótulos como key=value, separados por vírgulas. Baixe o arquivo do chart no computador."
+        "confirm": "Criar pool"
       },
       "workers": {
         "pool": "pool {{name}}",

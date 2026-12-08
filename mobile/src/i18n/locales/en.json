@@ -9266,7 +9266,8 @@
       "noBudget": "{{used}}, no budget set",
       "workers": "Workers",
       "workersOf": "{{n}} of {{max}}",
-      "usage": "Usage"
+      "usage": "Usage",
+      "full": "full, takes no new work ({{reason}})"
     },
     "job": {
       "state": "job {{state}}"
@@ -9350,19 +9351,31 @@
       "generate": "Generate worker join link…",
       "pool": {
         "name": "Name",
-        "maxMembers": "Max members (seats)",
-        "memberMaxWorkers": "Workers per member",
-        "cpu": "CPU per member",
         "memory": "RAM (GiB)",
-        "ephemeral": "Scratch (GiB)",
         "image": "Image",
         "namespace": "Namespace",
-        "storageClass": "Storage class (optional)",
-        "storage": "Volume (GiB)",
         "labels": "Labels",
         "title": "Create joinable pool",
         "confirm": "Create pool",
-        "mobileHint": "Image as repository@sha256:… (a digest). Labels as key=value, separated by commas. Download the chart archive from the desktop."
+        "recommended": "Recommended: {{value}}",
+        "pods": "Pods",
+        "podsHint": "How many pods the chart runs. Each pod joins as one worker host.",
+        "cpuPerPod": "CPU",
+        "mediumSize": "Medium (2 CPU, 4 GiB RAM)",
+        "workerImage": "this coordinator’s worker image",
+        "noWorkerImage": "No worker image known here. Set one with `orca orchestration worker-image-set --image <repository@sha256:...>`, or enter repository@sha256:… (a digest, not a tag).",
+        "namespaceDefault": "the pool name",
+        "agentsPerPod": "Agents per pod",
+        "agentsPerPodHint": "Auto starts agents on a pod while its free RAM, CPU and disk cover them. A number is an upper limit.",
+        "auto": "Auto",
+        "labelsHint": "key=value, separated by commas.",
+        "storageSize": "Size (GiB)",
+        "diskClass": "Disk class (optional)",
+        "diskClassHint": "Empty: the cluster default.",
+        "versionMismatch": "This image has Orca {{image}}; this coordinator runs {{coordinator}}. Workers may miss newer features.",
+        "persistent": "Persistent storage per pod",
+        "persistentHint": "Keeps each pod’s workspaces and agent state on its own volume, so a restarted pod resumes its work in place. Off: pods use temporary disk; a restarted pod starts empty and its work moves to another host.",
+        "mobileChartHint": "Pods start at restricted trust. Download the chart archive from the desktop."
       },
       "workers": {
         "pool": "pool {{name}}",

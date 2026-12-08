@@ -1390,7 +1390,9 @@
     "credentialGateway.toolConfig",
     "credentialGateway.reset",
     "credentialGateway.certPut",
-    "orchestration.fleetHostMemory"
+    "orchestration.fleetHostMemory",
+    "orchestration.workerImageGet",
+    "orchestration.workerImageSet"
   ],
   "hostWindow": {
     "refused": [

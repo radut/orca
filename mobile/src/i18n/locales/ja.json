@@ -8607,19 +8607,12 @@
       "generate": "ワーカー参加リンクを生成…",
       "pool": {
         "name": "名前",
-        "maxMembers": "最大メンバー数（席）",
-        "memberMaxWorkers": "メンバーごとのワーカー数",
-        "cpu": "メンバーごとの CPU",
         "memory": "RAM（GiB）",
-        "ephemeral": "一時領域（GiB）",
         "image": "イメージ",
         "namespace": "Namespace",
-        "storageClass": "ストレージクラス（任意）",
-        "storage": "ボリューム（GiB）",
         "labels": "ラベル",
         "title": "参加可能なプールを作成",
-        "confirm": "プールを作成",
-        "mobileHint": "イメージは repository@sha256:…（ダイジェスト）。ラベルは key=value をカンマ区切りで。チャートのアーカイブはデスクトップからダウンロードしてください。"
+        "confirm": "プールを作成"
       },
       "workers": {
         "pool": "プール {{name}}",

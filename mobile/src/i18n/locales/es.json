@@ -8837,19 +8837,12 @@
       "generate": "Generar enlace de unión de worker…",
       "pool": {
         "name": "Nombre",
-        "maxMembers": "Máx. miembros (plazas)",
-        "memberMaxWorkers": "Workers por miembro",
-        "cpu": "CPU por miembro",
         "memory": "RAM (GiB)",
-        "ephemeral": "Temporal (GiB)",
         "image": "Imagen",
         "namespace": "Namespace",
-        "storageClass": "Clase de almacenamiento (opcional)",
-        "storage": "Volumen (GiB)",
         "labels": "Etiquetas",
         "title": "Crear pool unible",
-        "confirm": "Crear pool",
-        "mobileHint": "Imagen como repository@sha256:… (un digest). Etiquetas como key=value, separadas por comas. Descarga el archivo del chart desde el escritorio."
+        "confirm": "Crear pool"
       },
       "workers": {
         "pool": "pool {{name}}",

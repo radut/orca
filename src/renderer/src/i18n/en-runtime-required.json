@@ -4534,6 +4534,9 @@
       "ownerHelp": "Full access: runs workers, gets lent logins and takes every move.",
       "restricted": "Restricted",
       "restrictedHelp": "Runs workers, but gets no lent logins and no moves that need more trust."
+    },
+    "host": {
+      "full": "full, takes no new work ({{reason}})"
     }
   }
 }

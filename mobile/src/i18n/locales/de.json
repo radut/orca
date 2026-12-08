@@ -8645,19 +8645,12 @@
       "generate": "Worker-Beitrittslink erzeugen…",
       "pool": {
         "name": "Name",
-        "maxMembers": "Max. Mitglieder (Plätze)",
-        "memberMaxWorkers": "Worker pro Mitglied",
-        "cpu": "CPU pro Mitglied",
         "memory": "RAM (GiB)",
-        "ephemeral": "Scratch (GiB)",
         "image": "Image",
         "namespace": "Namespace",
-        "storageClass": "Storage-Klasse (optional)",
-        "storage": "Volume (GiB)",
         "labels": "Labels",
         "title": "Beitrittsfähigen Pool erstellen",
-        "confirm": "Pool erstellen",
-        "mobileHint": "Image als repository@sha256:… (ein Digest). Labels als key=value, durch Kommas getrennt. Das Chart-Archiv lädst du am Desktop herunter."
+        "confirm": "Pool erstellen"
       },
       "workers": {
         "pool": "Pool {{name}}",

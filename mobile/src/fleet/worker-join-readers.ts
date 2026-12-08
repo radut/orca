@@ -9,6 +9,7 @@ import {
   type JoinLinkSummary,
   type JoinablePoolDetails,
   type JoinedWorker,
+  type WorkerImage,
   type WorkerJoinLinkCreateResult
 } from '../../../src/shared/orchestration/worker-join/worker-join-contract'
 
@@ -49,13 +50,18 @@ const PoolDetails = z
       .object({
         name: z.string(),
         maxMembers: z.number(),
-        memberMaxWorkers: z.number(),
+        memberMaxWorkers: z.number().nullable(),
         accepts: z.array(z.enum(WORK_WEIGHTS)),
         labels: z.record(z.string(), z.string()),
         trust: z.enum(HOST_TRUST_TIERS),
-        size: z.object({ cpu: z.number(), memoryMib: z.number(), ephemeralMib: z.number() }),
+        size: z.object({
+          cpu: z.number(),
+          memoryMib: z.number(),
+          ephemeralMib: z.number().optional().default(0)
+        }),
         image: z.string(),
         namespace: z.string(),
+        persistentStorage: z.boolean().optional(),
         storageClass: z.string().nullable(),
         storageGib: z.number(),
         createdAt: z.string()
@@ -87,6 +93,32 @@ export function readJoinedWorkers(value: unknown): JoinedWorker[] | null {
 export function readJoinablePools(value: unknown): JoinablePoolDetails[] | null {
   const parsed = PoolList.safeParse(value)
   return parsed.success ? parsed.data.pools : null
+}
+
+const WorkerImageStatus = z
+  .object({
+    workerImage: z
+      .object({
+        image: z.string(),
+        version: z.string().nullable(),
+        source: z.enum(['setting', 'build'])
+      })
+      .nullable()
+      .optional(),
+    coordinatorVersion: z.string().optional()
+  })
+  .passthrough()
+
+/** The pool list's worker image and coordinator version; null fields when an older coordinator sent none. */
+export function readWorkerImageStatus(value: unknown): {
+  workerImage: WorkerImage | null
+  coordinatorVersion: string | null
+} {
+  const parsed = WorkerImageStatus.safeParse(value)
+  return {
+    workerImage: parsed.success ? (parsed.data.workerImage ?? null) : null,
+    coordinatorVersion: parsed.success ? (parsed.data.coordinatorVersion ?? null) : null
+  }
 }
 
 export function readJoinLinkCreated(value: unknown): WorkerJoinLinkCreateResult | null {
