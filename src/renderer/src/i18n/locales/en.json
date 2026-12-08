@@ -24187,6 +24187,7 @@
         "retry": "Retry",
         "dismiss": "Dismiss",
         "remoteOwner": "Stop or clear this from the computer it runs on",
+        "placedOn": "Placed on {{host}}: {{why}}",
         "alreadyStopped": "Already stopped",
         "cantStop": "Can't stop now",
         "clearAllLabel_one": "Clear failed worker",
@@ -24253,6 +24254,11 @@
         "clearFailedWorkers": "Clear failed workers",
         "mixedCount": "{{workers}} · {{commands}}",
         "mixedCountSpoken": "{{workers}}, {{commands}}",
+        "moveTo": "Move to…",
+        "moveName": "Move {{name}} to another computer",
+        "moveLoading": "Loading computers…",
+        "moveNoTargets": "No other computer is paired",
+        "moveHere": "This computer",
         "elsewhereRow_one": "{{chat}}, {{count}} worker running, opens chat",
         "elsewhereRowStatic_one": "{{chat}}, {{count}} worker running",
         "elsewhereRow_other": "{{chat}}, {{count}} workers running, opens chat",
@@ -33449,6 +33455,212 @@
       "open": "Open",
       "alwaysAllow": "Always allow {{host}}",
       "cancel": "Cancel"
+    }
+  },
+  "fleet": {
+    "member": {
+      "running": "running",
+      "warm": "warm",
+      "starting": "starting",
+      "suspended": "suspended",
+      "removing": "removing",
+      "failed": "failed"
+    },
+    "notAvailable": "not available",
+    "pool": {
+      "title": "Pool {{name}}",
+      "members": "{{n}} of {{max}} members",
+      "waiting": "{{n}} starts waiting, oldest {{age}}",
+      "budgetMemory": "Budget memory",
+      "noBudget": "no budget set",
+      "budgetPods": "Budget pods",
+      "quota": "Quota room",
+      "quotaError": "not read: {{reason}}",
+      "quotaText": "memory {{memory}}, {{cpu}} CPUs, {{pods}} pods left ({{age}})",
+      "noQuota": "no namespace quota read",
+      "sizes": "Sizes",
+      "node": "node {{node}}",
+      "restarts": "restarts {{n}}",
+      "storage": "storage {{kind}}"
+    },
+    "action": {
+      "poolBudget": "Budget…",
+      "suspendIdle": "Suspend idle",
+      "edit": "Edit…",
+      "markBack": "Mark back",
+      "markAway": "Mark away",
+      "undrain": "Undrain",
+      "drain": "Drain…",
+      "budget": "Worker budget…",
+      "open": "Open",
+      "move": "Move…",
+      "failed": "The coordinator refused: {{reason}}"
+    },
+    "host": {
+      "ofBudget": "{{used}} of {{limit}}",
+      "workersOf": "{{n}} of {{max}}",
+      "lastSeen": "last seen {{age}}",
+      "draining": "Draining",
+      "trust": "trust {{tier}}",
+      "version": "Orca {{version}}",
+      "workerRam": "Worker RAM",
+      "noBudget": "{{used}}, no budget set",
+      "freeRam": "Free RAM",
+      "freeOf": "{{free}} free of {{total}}",
+      "cpu": "CPU",
+      "cpuText": "load {{load}} on {{cpus}} CPUs",
+      "disk": "Disk free",
+      "workers": "Workers",
+      "actions": "Host actions"
+    },
+    "page": {
+      "title": "Fleet",
+      "close": "Close Fleet",
+      "refresh": "Ask hosts now",
+      "error": "The coordinator did not answer: {{reason}}",
+      "loading": "Reading the fleet…",
+      "sectionError": "Not available: {{reason}}",
+      "empty": "Only this coordinator is here. Pair a server (Settings → Servers) or declare a pool with `orca pool-set` to place work elsewhere.",
+      "unreadable": "The coordinator answered in a form this Orca cannot read. Update Orca on both sides."
+    },
+    "tab": {
+      "hosts": "Hosts ({{n}})",
+      "pools": "Pools ({{n}})",
+      "events": "Events"
+    },
+    "pools": {
+      "empty": "No pools. A pool grows and suspends hosts on demand, for example Kubernetes pods."
+    },
+    "projects": {
+      "title": "Project limits"
+    },
+    "dialog": {
+      "cancel": "Cancel",
+      "save": "Save",
+      "emptyNoLimit": "Empty: no limit",
+      "emptyRemoves": "Empty: remove the limit"
+    },
+    "drainDialog": {
+      "title": "Drain {{name}}?",
+      "description": "No new work goes there. Each worker moves at the end of its current turn; command jobs finish on their own. Undrain to stop.",
+      "confirm": "Drain",
+      "planning": "Reading the plan…",
+      "empty": "Nothing runs there now.",
+      "jobWaits": "waits for it to end"
+    },
+    "coordinator": {
+      "selfTitle": "This coordinator",
+      "self": "this coordinator",
+      "basic": "Basic mode: one coordinator, no standby",
+      "unavailable": "HA on; its status is not available now",
+      "ha": "HA: leader {{leader}} since {{since}}; last takeover {{takeover}}; replica lag {{lag}}"
+    },
+    "events": {
+      "empty": "Nothing has happened in the fleet yet."
+    },
+    "suspendDialog": {
+      "title": "Suspend idle members of {{name}}?",
+      "description": "Members with no work stop now and keep their volumes; the pool resumes them when work needs room.",
+      "confirm": "Suspend"
+    },
+    "moveDialog": {
+      "title": "Move {{name}}?",
+      "description": "It moves at the end of its current turn and continues there from that turn.",
+      "confirm": "Move",
+      "none": "No other live host takes work now.",
+      "target": "Target host"
+    },
+    "drain": {
+      "waiting": "waiting for its turn to end",
+      "moving": "moving",
+      "moved": "moved",
+      "failed": "not moved",
+      "done": "Drained: no workers or jobs left",
+      "progress": "Draining: {{moved}} of {{total}} workers moved, {{jobs}} jobs running"
+    },
+    "worker": {
+      "minutes": "{{n}} min",
+      "hours": "{{n}} h"
+    },
+    "job": {
+      "state": "job {{state}}"
+    },
+    "settings": {
+      "title": "Fleet",
+      "description": "A page for the hosts and pools this Orca places workers on: their state, room and workers, with drain, move and budget actions. Also on the paired phone.",
+      "keywordHosts": "hosts",
+      "keywordPools": "pools",
+      "keywordWorkers": "workers",
+      "toggleLabel": "Toggle the Fleet page",
+      "workerFleetTitle": "Worker fleet",
+      "workerFleetDescription": "Watch paired hosts that run workers: notice when one is lost or asleep, hold its work on wake, resume or move workers to another host, pick hosts with room, and hand workers a login. Off, --on workers run as before.",
+      "keywordMove": "move",
+      "workerFleetToggleLabel": "Toggle the worker fleet"
+    },
+    "budgetDialog": {
+      "used": "Workers hold {{ram}} and {{cpu}} CPUs now.",
+      "title": "Worker budget on {{name}}",
+      "ram": "Worker RAM (GiB)",
+      "cpu": "Worker CPUs",
+      "max": "Workers at once"
+    },
+    "poolBudgetDialog": {
+      "title": "Budget for pool {{name}}",
+      "description": "The tighter of this and the namespace quota applies. At least one limit is needed.",
+      "cpu": "CPUs",
+      "memory": "Memory (GiB)",
+      "pods": "Pods"
+    },
+    "projectDialog": {
+      "title": "Workers at once for {{name}}",
+      "running": "{{n}} running now.",
+      "max": "Workers at once"
+    },
+    "state": {
+      "live": "Live",
+      "suspect": "Not answering",
+      "away": "Away",
+      "left": "Left",
+      "lost": "Lost",
+      "idle": "No work here",
+      "workerRunning": "1 worker running",
+      "workersRunning": "{{n}} workers running"
+    },
+    "age": {
+      "seconds": "{{n}} s ago",
+      "minutes": "{{n}} min ago",
+      "hours": "{{n}} h ago",
+      "days": "{{n}} d ago"
+    },
+    "reason": {
+      "sleepNotice": "sleep notice",
+      "silent": "silent past the grace period",
+      "owner": "marked by you",
+      "poolSuspended": "pool member suspended",
+      "evidenceGone": "its pod or volume is gone",
+      "userConfirmed": "confirmed lost by you",
+      "awayTtl": "away too long"
+    },
+    "event": {
+      "hostSuspect": "{{name}} stopped answering",
+      "hostLive": "{{name}} answers again",
+      "hostAway": "{{name}} went away ({{reason}})",
+      "hostWoke": "{{name}} woke up",
+      "hostRestarted": "{{name}} restarted",
+      "hostLost": "{{name}} lost ({{reason}})",
+      "hostLeft": "{{name}} left the fleet",
+      "drainStarted": "Draining {{name}}",
+      "drainEnded": "{{name}} takes work again",
+      "poolGrew": "Pool {{pool}} grew: {{name}}",
+      "poolSuspended": "Pool {{pool}}: {{name}} suspended",
+      "poolResumed": "Pool {{pool}}: {{name}} resumed",
+      "poolRemoved": "Pool {{pool}}: {{name}} removed",
+      "poolFailed": "Pool {{pool}}: {{name}} failed",
+      "startQueued": "A start is waiting: {{reason}}",
+      "startBlocked": "A start was refused: {{reason}}",
+      "movedFresh": "A worker moved from {{from}} to {{to}} and started over",
+      "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
+      "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}"
     }
   }
 }

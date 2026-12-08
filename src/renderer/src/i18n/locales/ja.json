@@ -21781,6 +21781,7 @@
         "retry": "再試行",
         "dismiss": "閉じる",
         "remoteOwner": "実行元のコンピュータで停止またはクリアしてください",
+        "placedOn": "{{host}} に配置: {{why}}",
         "alreadyStopped": "停止済み",
         "cantStop": "今は停止できません",
         "clearAllLabel_other": "失敗したワーカー {{count}} 件をすべてクリア",
@@ -21835,6 +21836,11 @@
         "clearFailedWorkers": "失敗したワーカーをクリア",
         "mixedCount": "{{workers}} · {{commands}}",
         "mixedCountSpoken": "{{workers}}、{{commands}}",
+        "moveTo": "移動先…",
+        "moveName": "{{name}} を別のコンピューターに移動",
+        "moveLoading": "コンピューターを読み込み中…",
+        "moveNoTargets": "ペアリングされた他のコンピューターはありません",
+        "moveHere": "このコンピューター",
         "elsewhereRow_other": "{{chat}}、ワーカー {{count}} 件が実行中、チャットを開く",
         "elsewhereRowStatic_other": "{{chat}}、ワーカー {{count}} 件が実行中",
         "elsewhereSpoken_other": "他のチャットで {{count}} 件のワーカーが実行中",
@@ -31011,6 +31017,212 @@
   "workspaceCleanup": {
     "removal": {
       "replacementCheckoutKept": "新しいチェックアウトがこのフォルダーを使用しているため、フォルダーを残しました"
+    }
+  },
+  "fleet": {
+    "member": {
+      "running": "実行中",
+      "warm": "待機中",
+      "starting": "起動中",
+      "suspended": "一時停止",
+      "removing": "削除中",
+      "failed": "失敗"
+    },
+    "notAvailable": "取得できません",
+    "pool": {
+      "title": "プール {{name}}",
+      "members": "メンバー {{n}} / {{max}}",
+      "waiting": "待機中の起動 {{n}} 件、最も古いもの {{age}}",
+      "budgetMemory": "予算のメモリ",
+      "noBudget": "予算未設定",
+      "budgetPods": "予算の Pod",
+      "quota": "クォータの空き",
+      "quotaError": "読み取れません: {{reason}}",
+      "quotaText": "空き: メモリ {{memory}}、CPU {{cpu}}、Pod {{pods}}（{{age}}）",
+      "noQuota": "namespace のクォータを読み取っていません",
+      "sizes": "サイズ",
+      "node": "ノード {{node}}",
+      "restarts": "再起動 {{n}}",
+      "storage": "ストレージ {{kind}}"
+    },
+    "action": {
+      "poolBudget": "予算…",
+      "suspendIdle": "アイドルを一時停止",
+      "edit": "編集…",
+      "markBack": "復帰にする",
+      "markAway": "不在にする",
+      "undrain": "ドレイン解除",
+      "drain": "ドレイン…",
+      "budget": "ワーカー予算…",
+      "open": "開く",
+      "move": "移動…",
+      "failed": "コーディネーターが拒否しました: {{reason}}"
+    },
+    "host": {
+      "ofBudget": "{{used}} / {{limit}}",
+      "workersOf": "{{n}} / {{max}}",
+      "lastSeen": "最終応答 {{age}}",
+      "draining": "ドレイン中",
+      "trust": "信頼 {{tier}}",
+      "version": "Orca {{version}}",
+      "workerRam": "ワーカーの RAM",
+      "noBudget": "{{used}}、予算未設定",
+      "freeRam": "空き RAM",
+      "freeOf": "{{total}} 中 {{free}} 空き",
+      "cpu": "CPU",
+      "cpuText": "CPU {{cpus}} 個で負荷 {{load}}",
+      "disk": "空きディスク",
+      "workers": "ワーカー",
+      "actions": "ホストの操作"
+    },
+    "page": {
+      "title": "フリート",
+      "close": "フリートを閉じる",
+      "refresh": "今すぐホストに問い合わせ",
+      "error": "コーディネーターが応答しませんでした: {{reason}}",
+      "loading": "フリートを読み込み中…",
+      "sectionError": "取得できません: {{reason}}",
+      "empty": "ここにはこのコーディネーターだけがあります。別の場所で作業するには、サーバーをペアリングする（設定 → サーバー）か、`orca pool-set` でプールを宣言してください。",
+      "unreadable": "コーディネーターの応答をこの Orca では読み取れません。両方の Orca を更新してください。"
+    },
+    "tab": {
+      "hosts": "ホスト（{{n}}）",
+      "pools": "プール（{{n}}）",
+      "events": "イベント"
+    },
+    "pools": {
+      "empty": "プールはありません。プールは必要に応じてホスト（例: Kubernetes の Pod）を作成・一時停止します。"
+    },
+    "projects": {
+      "title": "プロジェクトの上限"
+    },
+    "dialog": {
+      "cancel": "キャンセル",
+      "save": "保存",
+      "emptyNoLimit": "空欄: 上限なし",
+      "emptyRemoves": "空欄: 上限を削除"
+    },
+    "drainDialog": {
+      "title": "{{name}} をドレインしますか？",
+      "description": "新しい作業は送られません。各ワーカーは現在のターンの終わりに移動し、コマンドジョブはそのまま終了します。止めるには「ドレイン解除」を選びます。",
+      "confirm": "ドレイン",
+      "planning": "計画を読み込み中…",
+      "empty": "現在そこで実行中のものはありません。",
+      "jobWaits": "終了を待ちます"
+    },
+    "coordinator": {
+      "selfTitle": "このコーディネーター",
+      "self": "このコーディネーター",
+      "basic": "基本モード: コーディネーター 1 台、予備なし",
+      "unavailable": "HA オン。状態は現在取得できません",
+      "ha": "HA: リーダー {{leader}}（{{since}} から）、最後の引き継ぎ {{takeover}}、レプリカ遅延 {{lag}}"
+    },
+    "events": {
+      "empty": "フリートではまだ何も起きていません。"
+    },
+    "suspendDialog": {
+      "title": "{{name}} のアイドルなメンバーを一時停止しますか？",
+      "description": "作業のないメンバーは今すぐ停止し、ボリュームは保持されます。作業に空きが必要になるとプールが再開します。",
+      "confirm": "一時停止"
+    },
+    "moveDialog": {
+      "title": "{{name}} を移動しますか？",
+      "description": "現在のターンの終わりに移動し、移動先でそのターンから続けます。",
+      "confirm": "移動",
+      "none": "現在作業を受け付ける他の稼働中ホストはありません。",
+      "target": "移動先ホスト"
+    },
+    "drain": {
+      "waiting": "ターンの終了待ち",
+      "moving": "移動中",
+      "moved": "移動済み",
+      "failed": "移動できず",
+      "done": "ドレイン完了: ワーカーもジョブも残っていません",
+      "progress": "ドレイン中: ワーカー {{total}} 件中 {{moved}} 件移動済み、ジョブ {{jobs}} 件実行中"
+    },
+    "worker": {
+      "minutes": "{{n}} 分",
+      "hours": "{{n}} 時間"
+    },
+    "job": {
+      "state": "ジョブ {{state}}"
+    },
+    "settings": {
+      "title": "フリート",
+      "description": "この Orca がワーカーを配置するホストとプールのページ: 状態、空き、ワーカーを表示し、ドレイン・移動・予算の操作ができます。ペアリングしたスマートフォンでも使えます。",
+      "keywordHosts": "ホスト",
+      "keywordPools": "プール",
+      "keywordWorkers": "ワーカー",
+      "toggleLabel": "フリートページのオン/オフ",
+      "workerFleetTitle": "ワーカーフリート",
+      "workerFleetDescription": "ワーカーを実行するペアリング済みホストを監視します。ホストの喪失やスリープを検知し、復帰時に作業を保留し、ワーカーを別のホストで再開または移動し、空きのあるホストを選び、ワーカーにログインを渡します。オフのときは --on のワーカーは従来どおり動作します。",
+      "keywordMove": "移動",
+      "workerFleetToggleLabel": "ワーカーフリートを切り替え"
+    },
+    "budgetDialog": {
+      "used": "現在ワーカーは {{ram}} と CPU {{cpu}} 個を使用しています。",
+      "title": "{{name}} のワーカー予算",
+      "ram": "ワーカーの RAM（GiB）",
+      "cpu": "ワーカーの CPU",
+      "max": "同時ワーカー数"
+    },
+    "poolBudgetDialog": {
+      "title": "プール {{name}} の予算",
+      "description": "この予算と namespace のクォータのうち厳しい方が適用されます。上限が少なくとも 1 つ必要です。",
+      "cpu": "CPU",
+      "memory": "メモリ（GiB）",
+      "pods": "Pod"
+    },
+    "projectDialog": {
+      "title": "{{name}} の同時ワーカー数",
+      "running": "現在 {{n}} 件実行中。",
+      "max": "同時ワーカー数"
+    },
+    "state": {
+      "live": "稼働中",
+      "suspect": "応答なし",
+      "away": "不在",
+      "left": "離脱",
+      "lost": "喪失",
+      "idle": "ここに作業なし",
+      "workerRunning": "ワーカー1件が実行中",
+      "workersRunning": "ワーカー{{n}}件が実行中"
+    },
+    "age": {
+      "seconds": "{{n}} 秒前",
+      "minutes": "{{n}} 分前",
+      "hours": "{{n}} 時間前",
+      "days": "{{n}} 日前"
+    },
+    "reason": {
+      "sleepNotice": "スリープ通知",
+      "silent": "猶予時間を超えて応答なし",
+      "owner": "あなたが設定",
+      "poolSuspended": "プールのメンバーが一時停止",
+      "evidenceGone": "Pod またはボリュームが消えました",
+      "userConfirmed": "あなたが喪失を確認",
+      "awayTtl": "不在が長すぎます"
+    },
+    "event": {
+      "hostSuspect": "{{name}} が応答しなくなりました",
+      "hostLive": "{{name}} が再び応答しています",
+      "hostAway": "{{name}} が不在になりました（{{reason}}）",
+      "hostWoke": "{{name}} が復帰しました",
+      "hostRestarted": "{{name}} が再起動しました",
+      "hostLost": "{{name}} を喪失（{{reason}}）",
+      "hostLeft": "{{name}} がフリートから離脱しました",
+      "drainStarted": "{{name}} をドレイン中",
+      "drainEnded": "{{name}} が再び作業を受け付けます",
+      "poolGrew": "プール {{pool}} が拡大: {{name}}",
+      "poolSuspended": "プール {{pool}}: {{name}} を一時停止",
+      "poolResumed": "プール {{pool}}: {{name}} を再開",
+      "poolRemoved": "プール {{pool}}: {{name}} を削除",
+      "poolFailed": "プール {{pool}}: {{name}} が失敗",
+      "startQueued": "起動が待機中: {{reason}}",
+      "startBlocked": "起動が拒否されました: {{reason}}",
+      "movedFresh": "ワーカーが {{from}} から {{to}} へ移動し、最初からやり直しました",
+      "resumed": "ワーカーが {{to}} で再開しました（{{from}} から）。ターン {{turn}} から",
+      "moved": "ワーカーが {{from}} から {{to}} へ移動し、ターン {{turn}} から再開しました"
     }
   }
 }

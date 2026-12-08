@@ -4424,5 +4424,58 @@
       "ariaActiveCount_one": "Filter: {{count}} active.",
       "ariaActiveCount_other": "Filter: {{count}} active."
     }
+  },
+  "fleet": {
+    "age": {
+      "days": "{{n}} d ago",
+      "hours": "{{n}} h ago",
+      "minutes": "{{n}} min ago",
+      "seconds": "{{n}} s ago"
+    },
+    "coordinator": {
+      "basic": "Basic mode: one coordinator, no standby",
+      "ha": "HA: leader {{leader}} since {{since}}; last takeover {{takeover}}; replica lag {{lag}}",
+      "unavailable": "HA on; its status is not available now"
+    },
+    "event": {
+      "drainEnded": "{{name}} takes work again",
+      "drainStarted": "Draining {{name}}",
+      "hostAway": "{{name}} went away ({{reason}})",
+      "hostLeft": "{{name}} left the fleet",
+      "hostLive": "{{name}} answers again",
+      "hostLost": "{{name}} lost ({{reason}})",
+      "hostRestarted": "{{name}} restarted",
+      "hostSuspect": "{{name}} stopped answering",
+      "hostWoke": "{{name}} woke up",
+      "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}",
+      "movedFresh": "A worker moved from {{from}} to {{to}} and started over",
+      "poolFailed": "Pool {{pool}}: {{name}} failed",
+      "poolGrew": "Pool {{pool}} grew: {{name}}",
+      "poolRemoved": "Pool {{pool}}: {{name}} removed",
+      "poolResumed": "Pool {{pool}}: {{name}} resumed",
+      "poolSuspended": "Pool {{pool}}: {{name}} suspended",
+      "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
+      "startBlocked": "A start was refused: {{reason}}",
+      "startQueued": "A start is waiting: {{reason}}"
+    },
+    "reason": {
+      "awayTtl": "away too long",
+      "evidenceGone": "its pod or volume is gone",
+      "owner": "marked by you",
+      "poolSuspended": "pool member suspended",
+      "silent": "silent past the grace period",
+      "sleepNotice": "sleep notice",
+      "userConfirmed": "confirmed lost by you"
+    },
+    "state": {
+      "away": "Away",
+      "idle": "No work here",
+      "left": "Left",
+      "live": "Live",
+      "lost": "Lost",
+      "suspect": "Not answering",
+      "workerRunning": "1 worker running",
+      "workersRunning": "{{n}} workers running"
+    }
   }
 }
