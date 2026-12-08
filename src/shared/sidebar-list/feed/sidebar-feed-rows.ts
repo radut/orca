@@ -51,11 +51,11 @@ import { planSidebarRows } from '../sidebar-row-plan'
 import type { FeedLineagePolicy } from './sidebar-feed-lineage-parents'
 import type { WorkspaceSortBy as SortBy } from '../../workspace-view/workspace-row-sort'
 import {
-  selectVisibleSidebarWorktrees,
+  selectVisibleSidebarWorktreesMarkingHidden as selectVisibleMarkingHidden,
   withoutBotListedFolderWorkspaces,
   withoutBotListedWorktrees
 } from '../selection/visible-worktrees'
-import { isIdleWorkspaceActivity } from '../feed-facts/workspace-activity-facts'
+import { sleepingIdentityReader } from '../feed-facts/workspace-activity-facts'
 import { prGroupOfReviewFact } from '../feed-facts/workspace-review-facts'
 
 /** The host's view settings a reader shows the list with; the host's own phone reads them off ui.get. */
@@ -95,6 +95,7 @@ export type SidebarFeedRows = {
 
 export type SidebarFeedPlan = {
   visibleWorktrees: Worktree[]
+  filterHiddenIdentities: ReadonlySet<string>
   plan: ReturnType<typeof planSidebarRows>
   worktreeMap: Map<string, Worktree>
   lineageById: Record<string, WorktreeLineage>
@@ -139,13 +140,13 @@ export function planSidebarFeedRows(
   }
   // Each row carries its own edge (sidebar-feed-worktrees.ts); an id-keyed map would keep one host's.
   const lineageById = NO_LINEAGE_MAP
-  const retained = new Set(domains.retention?.retainedIds)
+  const isSleeping = sleepingIdentityReader(domains.activity, domains.retention?.retainedIds)
   const rankByIdentity = new Map(rankedIdentities.map((identity, rank) => [identity, rank]))
   const factsOf = (worktree: Worktree) => byIdentity.get(getWorktreeHostIdentity(worktree))?.facts
   const pairedDeviceIdsByEnvironment = feedPairedDeviceIdsByEnvironment(domains)
   const hiddenProjects = indexHiddenProjects(repos, defaultHostId)
 
-  const visibleWorktrees = selectVisibleSidebarWorktrees({
+  const { worktrees: visibleWorktrees, filterHiddenIdentities } = selectVisibleMarkingHidden({
     rows: withoutBotListedWorktrees(allWorktrees, extras.botListedWorktreeIdentities),
     ancestorByIdentity,
     rankOf: (worktree) => rankByIdentity.get(getWorktreeHostIdentity(worktree)),
@@ -163,17 +164,14 @@ export function planSidebarFeedRows(
       isCliCreated: (worktree) => factsOf(worktree)?.cliCreated === true,
       isDetachedHead: (worktree) => factsOf(worktree)?.detachedHead === true,
       ...worktreeFacts(view.workspaceStatuses),
-      isSleeping: (worktree) => {
-        const identity = getWorktreeHostIdentity(worktree)
-        const activity = domains.activity.get(identity)
-        return !retained.has(identity) && (!activity || isIdleWorkspaceActivity(activity))
-      }
+      isSleeping: (worktree) => isSleeping(getWorktreeHostIdentity(worktree))
     },
     worktreeLineageById: lineageById,
     lineageParentIdentities: index.lineageParentIdentities,
     filterRepoIds: view.filters.filterRepoIds,
     preserveLineageParentOrder: view.sortBy === 'manual',
-    forcedVisibleWorktreeIds: extras.forcedVisibleWorktreeIds
+    forcedVisibleWorktreeIds: extras.forcedVisibleWorktreeIds,
+    forcedVisibleWorktreeIdentities: extras.forcedVisibleWorktreeIdentities
   })
 
   const visibleHostIdSet = getVisibleSidebarHostIdSet(
@@ -245,6 +243,7 @@ export function planSidebarFeedRows(
   })
   return {
     visibleWorktrees,
+    filterHiddenIdentities,
     plan,
     worktreeMap,
     lineageById,
