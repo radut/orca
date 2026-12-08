@@ -34309,6 +34309,37 @@
       "defaultName": "Coordinator",
       "title": "Pair a host",
       "description": "Paste the pairing link of an Orca server or coordinator: from Share this computer, `orca serve`, or a coordinator’s install output."
+    },
+    "history": {
+      "title": "History",
+      "underMinute": "under 1 min",
+      "hoursMinutes": "{{h}} h {{m}} min",
+      "jobsToday": "jobs today: {{n}}",
+      "busyToday": "busy {{time}}",
+      "failuresToday": "failed: {{n}}",
+      "outcome": {
+        "done": "done",
+        "failed": "failed",
+        "stopped": "stopped",
+        "moved": "moved"
+      },
+      "aPod": "a pod",
+      "pod": {
+        "created": "{{name}} started",
+        "deleted": "{{name}} removed",
+        "failed": "{{name}} failed",
+        "suspended": "{{name}} suspended",
+        "resumed": "{{name}} resumed"
+      },
+      "thisComputer": "this computer",
+      "poolPod": "pool {{pool}}, pod {{name}}",
+      "strip": "Busy time per hour over the last 24 hours",
+      "stripHour": "busy minutes: {{n}}",
+      "empty": "Nothing finished here in the last 24 hours.",
+      "emptyWeek": "Nothing finished here in the last 7 days.",
+      "pods": "Pods",
+      "showMore": "Show more",
+      "showWeek": "Show the last 7 days"
     }
   },
   "hostRunLocation": {
