@@ -2,6 +2,7 @@ import { mkdir, rm } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
 import { gitExecFileAsync } from '../../../../git/command-runner/git-exec-file'
 import { captureWorktree } from '../session-archive/session-archive-git'
 
@@ -18,19 +19,42 @@ export type ReviewerSnapshot = {
 }
 
 const REVIEWS_GROUP = 'Reviews'
+const REVIEWS_DIR = '.orca-reviews'
 
 /** Next to the worker's worktree, so the clone lands on the same volume (a pod's workspace
  *  volume, not its small home). */
 function reviewsRoot(sourcePath: string): string {
-  return join(dirname(sourcePath), '.orca-reviews')
+  return join(dirname(sourcePath), REVIEWS_DIR)
 }
 
-export async function reviewsGroupId(runtime: OrcaRuntimeService, root: string): Promise<string> {
-  const existing = runtime
-    .listProjectGroups()
-    .find((group) => group.name === REVIEWS_GROUP && group.parentPath === root)
+// Review clones live in several folders (next to each worktree or repo, or the transfer folder); all share one group.
+function isReviewsGroup(group: ProjectGroup, root: string): boolean {
+  if (group.name !== REVIEWS_GROUP || group.parentGroupId || !group.parentPath) {
+    return false
+  }
+  const dir = basename(group.parentPath)
   return (
-    existing ??
+    group.parentPath === root ||
+    dir === REVIEWS_DIR ||
+    (dir === 'reviews' && basename(dirname(group.parentPath)) === 'worker-transfers')
+  )
+}
+
+/** The host's one Reviews group; empty ones older builds made per folder are removed. */
+export async function reviewsGroupId(runtime: OrcaRuntimeService, root: string): Promise<string> {
+  const groups = runtime.listProjectGroups()
+  const [kept, ...extra] = groups.filter((group) => isReviewsGroup(group, root))
+  const folders = runtime.listFolderWorkspaces()
+  for (const group of extra) {
+    const empty =
+      !folders.some((folder) => folder.projectGroupId === group.id) &&
+      !groups.some((child) => child.parentGroupId === group.id)
+    if (empty) {
+      await runtime.deleteProjectGroup(group.id)
+    }
+  }
+  return (
+    kept ??
     (await runtime.createProjectGroup({
       name: REVIEWS_GROUP,
       parentPath: root,
