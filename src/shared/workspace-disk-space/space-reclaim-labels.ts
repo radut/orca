@@ -1,8 +1,8 @@
-import type { Translate } from '@/i18n/use-translate'
-import type {
-  SpaceReclaimCandidate,
-  SpaceReclaimGroup
-} from '../../../../../../shared/workspace-disk-space/space-reclaim-types'
+// @protected-copy: the reasons a removal confirm shows; a plugin language pack must not reword them.
+import type { SpaceReclaimCandidate, SpaceReclaimGroup } from './space-reclaim-types'
+
+/** Desktop's and the phone's translate both fit: key, English fallback, values and plural forms. */
+type Translate = (key: string, fallback: string, vars?: Record<string, string | number>) => string
 
 export const SPACE_RECLAIM_GROUP_ORDER: readonly SpaceReclaimGroup[] = [
   'idle-worktree',
