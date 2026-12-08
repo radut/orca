@@ -7,7 +7,8 @@ import { checkWorkerMailbox } from './check-worker'
 import { checkDirectMailbox } from './check-direct'
 import { withOwnDirectMail } from './check-own-direct-mail'
 import { CheckMailReconciliation } from './check-mail-reconciliation'
-import { callerMailTaker } from '../../../../orchestration/db/messages/mail-taker'
+import { callerMailTaker, mailTakerKey } from '../../../../orchestration/db/messages/mail-taker'
+import { noteQuestionEdge } from '../../../../orchestration/db/messages/question-edges'
 import {
   checkedMailboxes,
   handsOverBatch,
@@ -134,6 +135,9 @@ export const ORCHESTRATION_CHECK_METHODS = [
         callerMailTaker(caller),
         signal
       )
+      // A caller with no agent shows it still reads its questions only by checking.
+      const checkingAs = mailTakerKey(reconciliation.taker)
+      noteQuestionEdge({ kind: 'checking', taker: checkingAs, open: true })
       try {
         if (!unboundOnly && (params.run || boundRun)) {
           const result = await checkRunMailbox({
@@ -272,6 +276,7 @@ export const ORCHESTRATION_CHECK_METHODS = [
         )
       } finally {
         reconciliation.dispose()
+        noteQuestionEdge({ kind: 'checking', taker: checkingAs, open: false })
       }
     }
   })

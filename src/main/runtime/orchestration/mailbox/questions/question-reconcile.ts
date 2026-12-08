@@ -35,8 +35,8 @@ const QUESTION_KINDS: readonly QuestionKind[] = ['worker-ask', 'remote-ask', 'bo
  *  'sending': the notice goes to a paired computer, which records the outcome once it lands. */
 export type QuestionNoticeWriter = (notice: QuestionNotice) => 'told' | 'unverified' | 'sending'
 
-// Takers that never run again: a caller with no agent behind it, or a drop.
-const NEVER_RUNS = /^(shell|reply|orca|dropped:.*)$/
+// Takers that never run again: a reply, Orca itself, or a drop. A shell caller runs while it checks.
+const NEVER_RUNS = /^(reply|orca|dropped:.*)$/
 
 function wakePending(db: OrchestrationDb, facts: QuestionPartyFacts, party: string): boolean {
   return facts.mailboxes(party).some(

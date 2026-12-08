@@ -1,7 +1,8 @@
 // Runs the agent-question decision on every edge that can change it: a take, mail leaving a
 // mailbox a taker was waiting on, a delivery pass or typed pointer ending, a Dispatch or worker
 // start changing, a chat's status observed or closed, a terminal agent's phase, and the database
-// opening. No timers: each edge decides with fresh facts, one decision per taker at a time.
+// opening. Each edge decides with fresh facts, one decision per taker at a time. The one timer: a
+// taker with no agent (a script) holds its questions while it checks mail, until its lease ends.
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { listenForQuestionEdges, type QuestionEdge } from '../../db/messages/question-edges'
 import {
@@ -27,7 +28,12 @@ export type QuestionReconcilerDeps = {
   /** The taker key of a chat or terminal agent, from a live session id or a pty. */
   sessionParty(sessionId: string): string
   terminalParty(ptyId: string): string | null
+  /** Tests only: the clock the check lease reads. */
+  now?: () => number
 }
+
+/** How long after its last check a taker with no agent still counts as reading its questions. */
+export const QUESTION_CHECK_LEASE_MS = 60_000
 
 export class QuestionReconciler {
   /** Takers holding a question whose asker may be owed a notice. */
@@ -43,6 +49,9 @@ export class QuestionReconciler {
   /** What changed while each running decision read its facts (`party:`, `mailbox:`, `dispatch:`). */
   private readonly changing = new Set<Set<string>>()
   private readonly chains = new Map<string, Promise<void>>()
+  /** Takers reading mail with `check`: how many checks are open, and when the last one ended. */
+  private readonly checks = new Map<string, { open: number; endedAt: number }>()
+  private readonly leaseTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
   constructor(
     private readonly db: OrchestrationDb,
@@ -126,6 +135,8 @@ export class QuestionReconciler {
       case 'take':
         this.request(edge.taker)
         return
+      case 'checking':
+        return this.checked(edge.taker, edge.open)
       case 'dispatch':
         this.changed(`dispatch:${edge.id}`)
         if (this.awaiting.size > 0) {
@@ -146,6 +157,57 @@ export class QuestionReconciler {
           this.mailboxesOf(edge.ids).forEach((mailbox) => this.mailboxChanged(mailbox))
         }
     }
+  }
+
+  private now(): number {
+    return this.deps.now?.() ?? Date.now()
+  }
+
+  private checked(taker: string, open: boolean): void {
+    const check = this.checks.get(taker) ?? { open: 0, endedAt: 0 }
+    this.checks.set(
+      taker,
+      open
+        ? { ...check, open: check.open + 1 }
+        : { open: Math.max(0, check.open - 1), endedAt: this.now() }
+    )
+    // A wait that ended starts the lease, so a held question gets its timer.
+    if (!open && this.awaiting.has(taker)) {
+      this.request(taker)
+    }
+  }
+
+  /** When this taker stops counting as reading by checking; null when it already does not. */
+  private checkLeaseEnd(taker: string): number | null {
+    const check = this.checks.get(taker)
+    if (!check) {
+      return null
+    }
+    if (check.open > 0) {
+      return Number.POSITIVE_INFINITY
+    }
+    const end = check.endedAt + QUESTION_CHECK_LEASE_MS
+    if (end > this.now()) {
+      return end
+    }
+    this.checks.delete(taker)
+    return null
+  }
+
+  private holdUntilLeaseEnds(taker: string): void {
+    const end = this.checkLeaseEnd(taker)
+    if (end === null || end === Number.POSITIVE_INFINITY) {
+      return
+    }
+    const timer = setTimeout(
+      () => {
+        this.leaseTimers.delete(taker)
+        this.request(taker)
+      },
+      end - this.now() + 1
+    )
+    timer.unref?.()
+    this.leaseTimers.set(taker, timer)
   }
 
   private mailboxChanged(mailbox: string): void {
@@ -174,6 +236,8 @@ export class QuestionReconciler {
   }
 
   private forget(taker: string): void {
+    clearTimeout(this.leaseTimers.get(taker))
+    this.leaseTimers.delete(taker)
     this.awaiting.delete(taker)
     for (const map of [this.linked, this.watched]) {
       for (const [key, takers] of map) {
@@ -201,7 +265,12 @@ export class QuestionReconciler {
     this.changing.add(changes)
     let facts: QuestionPartyFacts
     try {
-      facts = await readQuestionPartyFacts(this.db, this.deps.reads, parties)
+      facts = await readQuestionPartyFacts(
+        this.db,
+        this.deps.reads,
+        parties,
+        (party) => this.checkLeaseEnd(party) !== null
+      )
     } finally {
       this.changing.delete(changes)
     }
@@ -259,6 +328,7 @@ export class QuestionReconciler {
       return
     }
     this.awaiting.add(taker)
+    this.holdUntilLeaseEnds(taker)
     for (const party of parties) {
       if (party !== taker) {
         this.add(this.linked, party, taker)
