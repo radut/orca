@@ -261,11 +261,11 @@ export default function TerminalSettingsScreen() {
 
       {hosts.length > 0 ? (
         <SettingsSection
-          title={t('app.terminalSettings.themeHeading', 'Theme on your computers')}
+          title={t('app.terminalSettings.computersHeading', 'On your computers')}
           separatorInset={LIST_LEADING_INSET}
           footer={t(
-            'app.terminalSettings.themeFooter',
-            'Each computer’s terminal theme applies on every device that shows its terminals.'
+            'app.terminalSettings.computersFooter',
+            'Each computer’s terminal theme, font, shell and behavior. The theme also applies on every device that shows its terminals.'
           )}
         >
           {hosts.map((host) => (
