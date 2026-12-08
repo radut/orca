@@ -34009,16 +34009,17 @@
         "sizeMedium": "Medium",
         "sizeLarge": "Large",
         "editTitle": "Edit pool {{name}}",
-        "onDemandDescription": "The chart installs a small manager that makes one pod per worker, sized per start, and deletes it when the worker ends. Warm pods make starts fast.",
         "save": "Save",
         "mode": "Pods",
-        "modeOnDemand": "One per worker (on demand)",
         "modeFixed": "Fixed set",
         "defaultPodSize": "Default pod size",
         "mediumDiskSize": "Medium (2 CPU, 4 GiB RAM, 10 GiB disk)",
         "persistentOnDemandHint": "One volume per workspace’s pod: reattached when its worker starts again, deleted with its host. Off: temporary disk, and a freed pod is cleaned and reused.",
         "editNeedsHelm": "Image, storage and other chart values need a helm upgrade: after saving, the card offers Copy upgrade command. Pods, sizes, limits and trust apply now.",
-        "editAppliesNow": "Applies now: the manager picks these up within seconds, no helm needed. Image and storage changes need a helm upgrade."
+        "editAppliesNow": "Applies now: the manager picks these up within seconds, no helm needed. Image and storage changes need a helm upgrade.",
+        "onDemandAgentsDescription": "The chart installs a small manager that makes pods as agents need them, a few agents per pod, and deletes a pod once its agents ended. Warm pods make starts fast.",
+        "agentsPerPodOnDemandHint": "Agents one pod runs at once; a pod is added only when every pod is full. Auto: one per 1 CPU and 2 GiB of the pod size. 1: a pod per agent.",
+        "modeOnDemandAgents": "As agents need them (on demand)"
       },
       "workers": {
         "pool": "pool {{name}}",
@@ -34089,11 +34090,11 @@
         "upgradeCopied": "Upgrade command copied. Run it where helm reaches the cluster; the badge clears once the manager runs the new values.",
         "copyUpgrade": "Copy upgrade command",
         "defaultPodSize": "Default pod",
-        "onDemandSize": "{{cpu}} CPU · {{ram}} RAM · one worker per pod",
         "onDemand": "on demand",
         "needsHelm": "Needs helm upgrade",
         "edit": "Edit pool",
-        "imageUpdatedUpgrade": "Image updated. Copy the upgrade command and run it to roll it out."
+        "imageUpdatedUpgrade": "Image updated. Copy the upgrade command and run it to roll it out.",
+        "onDemandAgents": "{{cpu}} CPU · {{ram}} RAM · {{agents}} agents per pod"
       },
       "deletePoolDialog": {
         "confirm": "Delete pool",
@@ -34143,7 +34144,11 @@
         "queued": "{{n}} start(s) waiting for a pod",
         "short": "{{busy}} busy · {{idle}} idle · {{starting}} starting / {{max}}",
         "podSize": "{{cpu}} CPU · {{ram}}",
-        "waitingManager": "Waiting for its manager to join"
+        "waitingManager": "Waiting for its manager to join",
+        "agentSlots": "Agents",
+        "slotCounts": "{{used}} running · {{free}} free on {{pods}} pod(s)",
+        "podSlots": "{{used}}/{{slots}} agents",
+        "agentsShort": "{{used}}/{{slots}} agents"
       }
     },
     "sidebar": {
