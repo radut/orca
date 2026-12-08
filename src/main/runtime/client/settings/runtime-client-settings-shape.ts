@@ -20,6 +20,13 @@ import type {
 } from '../../../../shared/notifications/notification-settings-types'
 import type { SourceControlAiActionDefaults } from '../../../../shared/source-control/ai/recipes/source-control-ai-actions'
 import type { NativeChatDefaultSettings } from '../../../../shared/agent-launch/choices/structured-native-chat-launch-route'
+import {
+  hostTerminalPreferencePatch,
+  type HostTerminalPreferenceKey,
+  type HostTerminalPreferenceUpdate,
+  type HostTerminalPreferenceValue
+} from '../../../../shared/settings/host-terminal-preferences'
+import type { WindowMaterial } from '../../../../shared/app-lifecycle/windows/window-material'
 
 export type RuntimeClientSettings = Pick<
   GlobalSettings,
@@ -78,7 +85,10 @@ export type RuntimeClientSettings = Pick<
   /** Where a phone's Linear account setup goes (the "New projects open on" host); the phone reads it once
    *  when setup starts so a later change cannot move the key. Absent on older hosts. */
   trackerAccountHost: ExecutionHostId
-} & ReportedHostOwnedSettings
+  /** The window materials this host's OS draws; absent on older hosts. */
+  windowMaterialChoices?: readonly WindowMaterial[]
+} & ReportedHostOwnedSettings &
+  Partial<Record<HostTerminalPreferenceKey, HostTerminalPreferenceValue>>
 
 export type HostTerminalThemeSettingKey =
   | 'terminalThemeDark'
@@ -166,7 +176,8 @@ export type RuntimeClientSettingsUpdate = Pick<
 > & {
   workspaceCleanupPolicy?: WorkspaceCleanupRulesInput
   hostNotifications?: Partial<HostNotificationSettings>
-} & Partial<HostOwnedSettings>
+} & Partial<HostOwnedSettings> &
+  HostTerminalPreferenceUpdate
 
 export function projectHostNotificationSettings(
   settings: NotificationSettings = getDefaultNotificationSettings()
@@ -186,10 +197,13 @@ export function buildRuntimeClientSettingsPatch(
     agentDefaultEnv,
     hostNotifications,
     workspaceCleanupPolicy,
+    terminalMinimumContrastRatio,
+    terminalDefaultShellArgs,
     ...otherUpdates
   } = updates
   return {
     ...otherUpdates,
+    ...hostTerminalPreferencePatch({ terminalMinimumContrastRatio, terminalDefaultShellArgs }),
     ...(workspaceCleanupPolicy !== undefined
       ? {
           workspaceCleanupPolicy: mergeWorkspaceCleanupRulesInput(

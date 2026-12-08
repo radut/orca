@@ -17,6 +17,7 @@ import { WorkspaceCleanupRulesParam } from '../workspace-cleanup/workspace-clean
 import { AGENT_CHAT_PERMISSION_MODES } from '../../agent-launch/permissions/agent-chat-permission-mode'
 import { PR_AUTO_REFRESH_CADENCES } from '../../source-control/hosted-review/review-refresh-policy'
 import { HOST_OWNED_SETTING_UPDATE_SHAPE } from '../../settings/host-owned-settings'
+import { HOST_TERMINAL_PREFERENCE_UPDATE_SHAPE } from '../../settings/host-terminal-preferences'
 
 export const TaskProviderParam = lazyZodSchema(() =>
   z.custom<TaskProvider>(isTaskProvider, {
@@ -119,6 +120,7 @@ export const SettingsUpdate = lazyZodSchema(() =>
   z
     .object({
       ...HOST_OWNED_SETTING_UPDATE_SHAPE,
+      ...HOST_TERMINAL_PREFERENCE_UPDATE_SHAPE,
       machineName: z.string().trim().max(MACHINE_NAME_MAX_LENGTH).optional(),
       worktreeVisibilityDefaults: WorktreeVisibilityDefaultsUpdate.optional(),
       defaultTuiAgent: z
