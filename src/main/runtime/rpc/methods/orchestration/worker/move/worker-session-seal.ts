@@ -16,6 +16,9 @@ import { isHelperStopDone } from '../../../../../../../shared/orchestration/work
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
 import { readRestartHold } from '../../../../../orchestration/db/federation/restart-hold-store'
 import { stopWorkerAndHelpers } from '../worker-stop'
+import { isStructuredWorkerHandle } from '../../../../../../../shared/orchestration/workers/structured-worker-handle'
+import { splitWorktreeIdForFilesystem } from '../../../../../../../shared/worktree/id'
+import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 
 export type SessionSealReceipt = {
   dispatchId: string
@@ -76,6 +79,15 @@ export async function sealWorkerForMove(
     recordSessionArchiveDispatch(db, dispatchId, dispatch.task_id, generation)
     return { dispatchId, generation, turn: recorded.turn, cutTurn: false, sealed: true }
   }
+  // Read before anything stops: a worker whose turn cannot be archived keeps running here.
+  const uncarriable = whyTurnCannotMove(db, dispatchId)
+  if (uncarriable) {
+    throw new OrchestrationError(
+      'worker_not_movable',
+      `Dispatch ${dispatchId} cannot move: ${uncarriable}. It keeps running here. No effects were applied.`,
+      { effectsApplied: false }
+    )
+  }
   const before = readWorkerPresence(db, dispatchId)
   if (!force && before?.presence === 'working') {
     throw new OrchestrationError(
@@ -126,6 +138,19 @@ export async function sealWorkerForMove(
     cutTurn,
     sealed: true
   }
+}
+
+/** What makes a worker's last turn impossible to archive (archiveTurnAtFence would answer null). */
+function whyTurnCannotMove(db: OrchestrationDb, dispatchId: string): string | null {
+  const worktreeId = db.getWorkerDispatch(dispatchId)?.worktree_id
+  if (!worktreeId || !splitWorktreeIdForFilesystem(worktreeId)?.worktreePath) {
+    return 'it runs in no git worktree, so there is no branch to carry'
+  }
+  const handle = db.getWorkerTerminalResourceByOwner(dispatchId)?.terminal_handle
+  if (handle && isStructuredWorkerHandle(handle)) {
+    return 'it runs in a chat, and only terminal workers carry their conversation to another computer'
+  }
+  return null
 }
 
 /** The home moved this worker's Task on while this host was away: fence it and stop what came back. */
