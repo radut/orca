@@ -9086,7 +9086,9 @@
       "ofBudget": "{{used}} / {{limit}}",
       "noBudget": "{{used}}, 예산 없음",
       "workers": "워커",
-      "workersOf": "{{n}}/{{max}}"
+      "workersOf": "{{n}}/{{max}}",
+      "lowDiskOpen": "{{host}} 디스크 공간 부족: 공간 열기",
+      "lowDisk": "디스크 부족"
     },
     "job": {
       "state": "작업 {{state}}"
@@ -9108,7 +9110,8 @@
       "drain": "비우기…",
       "budget": "워커 예산…",
       "move": "옮기기…",
-      "open": "열기"
+      "open": "열기",
+      "freeUpSpace": "공간 확보…"
     },
     "projects": {
       "title": "프로젝트 한도"
@@ -9293,7 +9296,8 @@
       "movedFresh": "워커가 {{from}}에서 {{to}}(으)로 옮겨 처음부터 다시 시작했습니다",
       "resumed": "워커가 {{to}}에서 다시 시작했습니다({{from}}에 있었음). 턴 {{turn}}부터",
       "moved": "워커가 {{from}}에서 {{to}}(으)로 옮겨 턴 {{turn}}부터 이어갑니다",
-      "queuedMoveFailed": "대기열에 있던 {{to}}(으)로의 이동이 실행되지 않았습니다: {{reason}}"
+      "queuedMoveFailed": "대기열에 있던 {{to}}(으)로의 이동이 실행되지 않았습니다: {{reason}}",
+      "spaceReclaimed": "{{name}}에서 공간 확보: {{reason}}"
     },
     "role": {
       "useTitle": "{{name}}을(를) 플릿 워커로 사용할까요?",
@@ -9402,5 +9406,61 @@
     "kindLine": "종류: {{kind}}",
     "poolLine": "풀: {{pool}}",
     "openInFleetHint": "Fleet에서 표시합니다"
+  },
+  "workspaceSpace": {
+    "reclaim": {
+      "diskFree": "{{total}} 중 {{free}} 남음",
+      "diskFreeOnly": "{{free}} 남음",
+      "action": {
+        "clear": "비우기",
+        "removeWorktree": "워크트리 제거",
+        "remove": "제거"
+      },
+      "scanningLong": "사용하지 않는 워크트리와 캐시를 측정하는 중…",
+      "needsUpdate": "{{host}}의 공간 기능에는 Orca 업데이트가 필요합니다",
+      "description": "사용하지 않는 워크트리, Orca가 더 이상 추적하지 않는 폴더, 캐시입니다. 커밋하고 푸시하지 않은 작업은 절대 제안하지 않습니다.",
+      "offerUnmanaged": "Orca가 관리하지 않는 폴더도 제안",
+      "offerUnmanagedHint": "삭제하기 전에 항목마다 다시 묻습니다.",
+      "empty": "지금은 확보할 공간이 없습니다.",
+      "removing": "제거하는 중…",
+      "confirm": {
+        "clearTitle": "{{name}}을(를) 비울까요?",
+        "removeTitle": "{{name}}을(를) 제거할까요?",
+        "worktreeBody": "{{host}}의 체크아웃({{size}})을 제거합니다: {{path}}. 브랜치는 남습니다. {{reason}}.",
+        "body": "{{host}}에서 {{size}}을(를) 영구 삭제합니다: {{path}}. {{reason}}.",
+        "unmanagedWarning": "Orca가 관리하지 않는 폴더입니다. 확인한 경우에만 삭제하세요."
+      },
+      "unknownSize": "알 수 없는 양",
+      "removed": "{{host}}에서 제거됨",
+      "freed": "{{host}}에서 {{size}} 확보됨",
+      "notRemoved": "제거되지 않음",
+      "title": "{{host}}의 공간 확보",
+      "group": {
+        "idle": "사용하지 않는 워크스페이스, 깨끗하고 푸시됨",
+        "caches": "Orca 캐시",
+        "unmanaged": "Orca가 관리하지 않는 Git 워크트리",
+        "stray": "더 이상 워크트리가 아닌 폴더",
+        "kept": "보존: 커밋하지 않았거나 푸시하지 않은 작업 있음",
+        "big": "기타 큰 폴더(표시만)"
+      },
+      "reason": {
+        "idle_one": "깨끗함, 푸시됨, {{count}}일 동안 사용 안 함",
+        "idle_other": "깨끗함, 푸시됨, {{count}}일 동안 사용 안 함",
+        "unmanaged": "Orca가 관리하지 않음 · 깨끗하고 푸시됨",
+        "notWorktree": "Git 체크아웃이 아님 · 관리되지 않음",
+        "broken": "Git 연결이 사라져 변경 사항을 확인할 수 없음 · 관리되지 않음",
+        "updateCache": "다운로드된 Orca 업데이트 설치 파일",
+        "chatScratch_one": "{{count}}일 동안 건드리지 않은 채팅 임시 폴더",
+        "chatScratch_other": "{{count}}일 동안 건드리지 않은 채팅 임시 폴더",
+        "bigCache": "큰 캐시 폴더입니다. 사용하지 않으면 직접 비우세요",
+        "uncommitted": "커밋하지 않은 작업 있음",
+        "unpushed": "푸시하지 않은 커밋 있음",
+        "gitUnknown": "Git이 깨끗하고 푸시되었음을 확인하지 못했습니다"
+      },
+      "name": {
+        "updates": "Orca 업데이트 다운로드",
+        "chatScratch": "채팅 임시 폴더"
+      }
+    }
   }
 }

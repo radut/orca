@@ -27,7 +27,11 @@ function callerLabel(ctx: Pick<RpcContext, 'caller' | 'clientKind'>): string {
 }
 
 /** One Fleet history row per apply, kept or refused: what, how much and who; never the path. */
-function logSpaceReclaim(ctx: RpcContext, applied: SpaceReclaimApplied, candidateId: string): void {
+export function logSpaceReclaim(
+  ctx: RpcContext,
+  applied: SpaceReclaimApplied,
+  candidateId: string
+): void {
   const { result, candidate } = applied
   const what = candidate
     ? `${candidate.reason} ${candidate.displayName}`

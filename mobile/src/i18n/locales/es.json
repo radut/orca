@@ -8875,7 +8875,9 @@
       "ofBudget": "{{used}} de {{limit}}",
       "noBudget": "{{used}}, sin presupuesto",
       "workers": "Workers",
-      "workersOf": "{{n}} de {{max}}"
+      "workersOf": "{{n}} de {{max}}",
+      "lowDiskOpen": "Poco disco en {{host}}: abrir Espacio",
+      "lowDisk": "Poco disco"
     },
     "job": {
       "state": "trabajo {{state}}"
@@ -8897,7 +8899,8 @@
       "drain": "Vaciar…",
       "budget": "Presupuesto de workers…",
       "move": "Mover…",
-      "open": "Abrir"
+      "open": "Abrir",
+      "freeUpSpace": "Liberar espacio…"
     },
     "projects": {
       "title": "Límites por proyecto"
@@ -9082,7 +9085,8 @@
       "movedFresh": "Un worker se movió de {{from}} a {{to}} y empezó de nuevo",
       "resumed": "Un worker se reanudó en {{to}} (estaba en {{from}}) desde el turno {{turn}}",
       "moved": "Un worker se movió de {{from}} a {{to}}, reanudado desde el turno {{turn}}",
-      "queuedMoveFailed": "Un traslado en cola a {{to}} no se ejecutó: {{reason}}"
+      "queuedMoveFailed": "Un traslado en cola a {{to}} no se ejecutó: {{reason}}",
+      "spaceReclaimed": "Espacio liberado en {{name}}: {{reason}}"
     },
     "role": {
       "useTitle": "¿Usar {{name}} como worker de la flota?",
@@ -9197,5 +9201,63 @@
     "kindLine": "Tipo: {{kind}}",
     "poolLine": "Grupo: {{pool}}",
     "openInFleetHint": "Lo muestra en Fleet"
+  },
+  "workspaceSpace": {
+    "reclaim": {
+      "diskFree": "{{free}} libres de {{total}}",
+      "diskFreeOnly": "{{free}} libres",
+      "action": {
+        "clear": "Vaciar",
+        "removeWorktree": "Quitar worktree",
+        "remove": "Quitar"
+      },
+      "scanningLong": "Midiendo worktrees inactivos y cachés…",
+      "needsUpdate": "Espacio en {{host}} necesita una actualización de Orca",
+      "description": "Worktrees inactivos, carpetas que Orca ya no sigue y cachés. El trabajo sin commit ni push nunca se ofrece.",
+      "offerUnmanaged": "Ofrecer carpetas que Orca no gestiona",
+      "offerUnmanagedHint": "Cada una sigue pidiendo confirmación antes de borrarse.",
+      "empty": "No hay nada que liberar aquí ahora mismo.",
+      "removing": "Quitando…",
+      "confirm": {
+        "clearTitle": "¿Vaciar {{name}}?",
+        "removeTitle": "¿Quitar {{name}}?",
+        "worktreeBody": "Quita el checkout ({{size}}) en {{host}}: {{path}}. Su rama se conserva. {{reason}}.",
+        "body": "Esto borra para siempre {{size}} en {{host}}: {{path}}. {{reason}}.",
+        "unmanagedWarning": "Orca no gestiona esta carpeta. Bórrala solo si la has revisado."
+      },
+      "unknownSize": "una cantidad desconocida",
+      "removed": "Quitado en {{host}}",
+      "freed": "Liberados {{size}} en {{host}}",
+      "notRemoved": "No se quitó",
+      "title": "Liberar espacio en {{host}}",
+      "group": {
+        "idle": "Workspaces inactivos, limpios y con push",
+        "caches": "Cachés de Orca",
+        "unmanaged": "Worktrees de Git que Orca no gestiona",
+        "stray": "Carpetas que ya no son worktrees",
+        "kept": "Conservado: tiene trabajo sin commit o sin push",
+        "big": "Otras carpetas grandes (solo se muestran)"
+      },
+      "reason": {
+        "idle_one": "Limpio, con push, inactivo {{count}} día",
+        "idle_other": "Limpio, con push, inactivo {{count}} días",
+        "unmanaged": "No gestionado por Orca · limpio y con push",
+        "notWorktree": "No es un checkout de Git · no gestionado",
+        "broken": "Su enlace de Git ya no existe, así que no se pueden revisar sus cambios · no gestionado",
+        "updateCache": "Instaladores descargados de actualizaciones de Orca",
+        "chatScratch_one": "Carpetas temporales de chat sin tocar desde hace {{count}} día",
+        "chatScratch_other": "Carpetas temporales de chat sin tocar desde hace {{count}} días",
+        "bigCache": "Carpeta de caché grande; vacíala tú si no se usa",
+        "uncommitted": "Tiene trabajo sin commit",
+        "unpushed": "Tiene commits sin push",
+        "gitUnknown": "Git no pudo confirmar que esté limpio y con push",
+        "idle_many": "Limpio, con push, inactivo {{count}} días",
+        "chatScratch_many": "Carpetas temporales de chat sin tocar desde hace {{count}} días"
+      },
+      "name": {
+        "updates": "Descargas de actualizaciones de Orca",
+        "chatScratch": "Carpetas temporales de chat"
+      }
+    }
   }
 }
