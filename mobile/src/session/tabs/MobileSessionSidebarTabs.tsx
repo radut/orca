@@ -3,10 +3,9 @@ import { MobileForkMarkedName } from '../fork/MobileForkMarkedName'
 import { mobileForkAccessibleName } from '../fork/mobile-fork-marked-name'
 import { Pressable, Text, View, type HostInstance } from 'react-native'
 import { MotionView } from '../../components/motion/css-transition'
-import { ChevronRight, Columns2, CornerDownRight } from 'lucide-react-native'
+import { Columns2, CornerDownRight } from 'lucide-react-native'
 import { pressFeedbackStyle } from '../../components/controls/press-feedback'
-import { DisclosureChevron } from '../../components/list/DisclosureChevron'
-import { AutoHeight, Presence } from '../../components/motion/AutoHeight'
+import { Presence } from '../../components/motion/AutoHeight'
 import { CONTENT_RESIZE_MS } from '../../components/motion/sheet-motion-values'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { agentStateLabel } from '../../worktree/agent-lineage/agent-row-display'
@@ -16,17 +15,17 @@ import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import {
   buildMobileSessionTabRow,
+  desktopTabKey,
   groupMobileSessionSplitTabs,
   isForkedChatTab,
   type MobileSessionTabEntry,
-  type MobileSessionTabGroup,
   type MobileSessionTabRow,
   type MobileSessionTabSummary
 } from './mobile-session-tab-rows'
-import {
-  finishedMobileSessionTabs,
-  placeMobileSessionTabEntries
-} from './mobile-session-tabs-sheet-sections'
+import { finishedMobileSessionTabs } from './mobile-session-tabs-sheet-sections'
+import { DragReorderList } from '../../components/reorder/DragReorderList'
+import type { DragReorderMove } from '../../components/reorder/drag-reorder-positions'
+import type { MobileSessionSidebarDrag } from './mobile-session-sidebar-drag'
 import { MobileSessionTabMark } from './MobileSessionTabMark'
 import { mobileSessionTabStopKind, type MobileSessionTabStop } from './MobileSessionTabStopConfirm'
 import {
@@ -34,23 +33,24 @@ import {
   SidebarRow,
   SidebarRowAsk,
   SidebarRowMark,
-  SidebarLabel,
   SidebarRowText
 } from './MobileSessionSidebarRow'
 import type { MobileSessionController } from '../use-mobile-session-controller'
 
-const GROUP_ORDER: readonly MobileSessionTabGroup[] = ['needs-you', 'working', 'other']
-
 type Entry = MobileSessionTabEntry<MobileSessionTabRow>
 
-/** Every tab in the workspace, what needs you first; tap one to go there, × to close it. */
+/** An entry's desktop tab: the id the host's tab order and moves name. */
+const entryTabKey = (entry: Entry): string =>
+  entry.kind === 'split' ? entry.key : desktopTabKey(entry.tab.tab)
+
+/** Every tab in the workspace, in the tab bar's order; tap one to go there, × to close it, hold to move it. */
 // Memoized: a session update that leaves the tabs alone redraws the sidebar's shell, not every row.
 export const MobileSessionSidebarTabs = memo(function MobileSessionSidebarTabs({
   activeSessionTabId,
   handleCloseSessionTab,
   tabs,
-  now,
-  frozen,
+  drag,
+  onMoveTab,
   onPick,
   onStopTabs,
   onCurrentLayout
@@ -58,9 +58,9 @@ export const MobileSessionSidebarTabs = memo(function MobileSessionSidebarTabs({
   activeSessionTabId: MobileSessionController['activeSessionTabId']
   handleCloseSessionTab: MobileSessionController['handleCloseSessionTab']
   tabs: readonly MobileSessionTabSummary[]
-  now: number
-  /** Rows keep their places while the sidebar is open over the session; a docked column stays live. */
-  frozen: boolean
+  drag: MobileSessionSidebarDrag
+  /** Moves a desktop tab on the host; false when it refused, which puts the row back. */
+  onMoveTab: (move: DragReorderMove) => Promise<boolean>
   onPick: (tab: MobileSessionTabSummary['tab']) => void
   /** Asks before a close that needs it. */
   onStopTabs: (stop: MobileSessionTabStop) => void
@@ -75,30 +75,12 @@ export const MobileSessionSidebarTabs = memo(function MobileSessionSidebarTabs({
   // Why: the preview scans each agent's last message, so only the open sidebar pays for it (STA-15103).
   const rows = useMemo(() => tabs.map((tab) => buildMobileSessionTabRow(tab, t)), [tabs, t])
   const entries = useMemo(() => groupMobileSessionSplitTabs(rows), [rows])
-  // Rows hold their section and fold while the sidebar is shown, so none moves under a finger.
-  const [placement] = useState(() => placeMobileSessionTabEntries(entries, now, activeSessionTabId))
-  const [olderOpen, setOlderOpen] = useState(false)
+  // A refused move remounts the list, so the row goes back to where the host keeps it.
+  const [refusedMoves, setRefusedMoves] = useState(0)
   // Rows on their way out: folding shut, then gone while the computer answers; a refusal brings them back.
   const [leaving, setLeaving] = useState<ReadonlyMap<string, 'folding' | 'gone'>>(new Map())
   const closingKeysRef = useRef(new Set<string>())
-  const live = frozen ? null : placeMobileSessionTabEntries(entries, now, activeSessionTabId)
-  const placed = entries.map((entry) => ({
-    entry,
-    ...((live ?? placement).get(entry.key) ??
-      placeMobileSessionTabEntries([entry], now, activeSessionTabId).get(entry.key)!)
-  }))
-  const sections = GROUP_ORDER.map((group) => ({
-    group,
-    entries: placed.filter((item) => item.group === group && !item.older).map((item) => item.entry),
-    older: placed.filter((item) => item.group === group && item.older).map((item) => item.entry)
-  })).filter((section) => section.entries.length + section.older.length > 0)
   const finished = finishedMobileSessionTabs(rows, activeSessionTabId)
-  const sectionTitles: Record<MobileSessionTabGroup, string> = {
-    'needs-you': t('session.tabsSheet.needsYou', 'Needs you'),
-    working: t('session.tabsSheet.working', 'Working'),
-    other: t('session.tabsSheet.everythingElse', 'Everything else')
-  }
-
   // Keyed by entry and by every pane, so a split that drops to one pane mid-close stays hidden.
   const setLeavingState = (keys: readonly string[], state: 'folding' | 'gone' | null) =>
     setLeaving((previous) => {
@@ -247,46 +229,31 @@ export const MobileSessionSidebarTabs = memo(function MobileSessionSidebarTabs({
   const renderEntries = (list: readonly Entry[]) =>
     list.flatMap((entry) => (entry.kind === 'tab' ? renderTab(entry.tab) : renderSplit(entry)))
 
-  // Older tabs fold under the section's last row.
-  const olderFold = (older: readonly Entry[]) => (
-    <View key="older">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: olderOpen }}
-        onPress={() => setOlderOpen(!olderOpen)}
-      >
-        {({ pressed }) => (
-          <MotionView style={[styles.foldRow, rowPress(pressed)]}>
-            <Text style={styles.quiet}>
-              {t('session.tabsSheet.olderCount', '{{count}} older', { count: older.length })}
-            </Text>
-            <DisclosureChevron expanded={olderOpen} collapsedDeg={0} expandedDeg={90}>
-              <ChevronRight size={15} color={colors.textMuted} />
-            </DisclosureChevron>
-          </MotionView>
-        )}
-      </Pressable>
-      <AutoHeight open={olderOpen}>{renderEntries(older)}</AutoHeight>
-    </View>
-  )
+  const moveTab = (move: DragReorderMove) => {
+    void onMoveTab(move).then((moved) => {
+      if (!moved) {
+        setRefusedMoves((count) => count + 1)
+      }
+    })
+    return true
+  }
 
   return (
     <>
-      {sections.map((section) => (
-        <Fragment key={section.group}>
-          {/* One group needs no name: its rows sit a section's gap under the places. */}
-          {sections.length > 1 ? (
-            <SidebarLabel
-              title={sectionTitles[section.group]}
-              count={section.entries.length + section.older.length}
-            />
-          ) : (
-            <View style={styles.loneGroup} />
-          )}
-          {renderEntries(section.entries)}
-          {section.older.length > 0 ? olderFold(section.older) : null}
-        </Fragment>
-      ))}
+      <View style={styles.loneGroup} />
+      <DragReorderList
+        key={refusedMoves}
+        items={entries.filter(
+          // A closing row leaves the list at once; the host's reply settles what remains.
+          (entry) => !leaving.has(entry.kind === 'split' ? `split:${entry.key}` : entry.tab.tab.id)
+        )}
+        itemKey={entryTabKey}
+        rowPresentation="plain"
+        liftFromRow
+        renderRow={(entry) => <View>{renderEntries([entry])}</View>}
+        onMove={moveTab}
+        {...drag}
+      />
       {finished.length > 1 ? (
         // Quiet, not red: one tap closes only done agents already read, and it asks first.
         <Pressable
@@ -344,16 +311,6 @@ function FoldOutRow({ children }: { children: ReactNode }) {
 
 const stylesSheet = themedStyleSheet((colors) => ({
   loneGroup: { height: spacing.lg },
-  // Indented to the tab-title rail: "3 older" followed by its disclosure chevron.
-  foldRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: 44,
-    paddingLeft: spacing.md + SIDEBAR_MARK_SIZE + spacing.md,
-    borderRadius: radii.control
-  },
-  quiet: { ...type.rowTitle, color: colors.textSecondary },
   quietRow: {
     minHeight: 44,
     justifyContent: 'center',

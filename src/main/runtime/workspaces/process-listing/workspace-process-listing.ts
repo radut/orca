@@ -63,7 +63,9 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
       { applyRuntimeWorktreePsUnverifiableTerminals },
       { attachRuntimeWorktreeAgentRows },
       { attachRuntimeWorktreeAgentRowWaits },
-      { compareWorktreePs }
+      { compareWorktreePs, getLatestPtyTitle },
+      { collectIdentifiedTerminalAgentSources },
+      { rankSnapshotTabs }
     ] = await Promise.all([
       import('./runtime-worktree-agent-sources'),
       import('./runtime-worktree-ps-summaries'),
@@ -71,7 +73,9 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
       import('./runtime-worktree-ps-unverifiable-terminals'),
       import('./runtime-worktree-agent-rows'),
       import('./runtime-worktree-agent-row-waits'),
-      import('./runtime-worktree-status-projection')
+      import('./runtime-worktree-status-projection'),
+      import('./runtime-worktree-identified-agent-sources'),
+      import('./runtime-worktree-agent-tab-order')
     ])
     const summaries = buildRuntimeWorktreePsSummaries({
       store: this.store,
@@ -115,12 +119,23 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
         readChatStatus: readStructuredSummary,
         getSummary
       })
-    const rowSources = collectRuntimeWorktreeAgentSources({
+    const hookSources = collectRuntimeWorktreeAgentSources({
       mirroredWorktreeIdByTabId,
       connectedPtyEvidence,
       hookSnapshots: this.paneAgentStatuses(undefined, savedAgentRecords),
       readStructuredSummary
     })
+    const rowSources = new Map(hookSources)
+    for (const source of collectIdentifiedTerminalAgentSources({
+      ptys: this.ptysById.values(),
+      admitted: hookSources,
+      paneKeyOf: (pty) => this.paneOfPty(pty).paneKey,
+      titleOf: (pty) => getLatestPtyTitle(this.getPtyDisplayRecord(pty)),
+      handleOf: (ptyId) => this.getExistingTerminalHandlesForPtyId(ptyId)[0],
+      now: Date.now()
+    })) {
+      rowSources.set(source.paneKey, source)
+    }
     attachRuntimeWorktreeAgentRows({
       summaries,
       terminalTitleEvidenceByRow,
@@ -128,7 +143,8 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
       orchestrationByPaneKey: this.agentOrchestrationProjection.buildByPaneKey(),
       getSummary,
       conversationName: this.orchestrationSenderNames.agentRowNamer(),
-      agentList: this.readAgentListPublication()
+      agentList: this.readAgentListPublication(),
+      tabRanksOf: (id) => rankSnapshotTabs(this.mobileSessionTabsByWorktree.get(id))
     })
 
     // Apply per-host pagination so hosts sorting last cannot disappear behind a global cap (#18104).

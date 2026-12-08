@@ -4371,9 +4371,6 @@
       "yes": "Oui"
     },
     "tabsSheet": {
-      "needsYou": "Nécessitent votre attention",
-      "working": "En cours",
-      "everythingElse": "Tout le reste",
       "closeTab": "Fermer {{title}}",
       "panes_many": "{{count}} volets",
       "panes_one": "{{count}} volet",
@@ -4382,7 +4379,6 @@
       "stopWaiting": "{{title}} vous attend. Fermer l’onglet l’arrêtera.",
       "stopWorking": "{{title}} travaille encore. Fermer l’onglet l’arrêtera.",
       "stopConfirm": "Arrêter et fermer",
-      "olderCount": "Plus anciens : {{count}}",
       "closeFinished_many": "Fermer {{count}} onglets terminés",
       "closeFinished_one": "Fermer {{count}} onglet terminé",
       "closeFinished_other": "Fermer {{count}} onglets terminés",
