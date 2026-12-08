@@ -3,7 +3,7 @@
 // words, one question at a time when there are several. The answers post as one comment naming the ask,
 // so the agent wakes once; lines left unanswered close as skipped. Not now folds it to the chat's strip.
 import { useContext, useEffect, useRef, useState } from 'react'
-import { Alert, Keyboard, Pressable, Text } from 'react-native'
+import { Keyboard, Pressable, Text } from 'react-native'
 import { ChevronUp } from 'lucide-react-native'
 import {
   botItemQuestionLine,
@@ -36,6 +36,7 @@ import {
   saveBotItemAskCardDraft
 } from './bot-item-ask-card-drafts'
 import { botItemHeldAnswersLimitNotice } from './bot-item-held-answers-notice'
+import { showPageSafeAlert } from '../../platform/alerts/page-safe-alert'
 
 type OpenAsk = { askId: string; shape: BotItemQuestionShape; open: number[] }
 
@@ -271,9 +272,9 @@ export function useMobileBotItemAskSlot({
           }
           // The host refuses a longer comment, and every Retry with it: the card keeps its picks.
           if (text.length > BOT_ITEM_LIMITS.text) {
-            Alert.alert(
-              botItemHeldAnswersLimitNotice(t, { kind: 'text', max: BOT_ITEM_LIMITS.text })
-            )
+            showPageSafeAlert({
+              title: botItemHeldAnswersLimitNotice(t, { kind: 'text', max: BOT_ITEM_LIMITS.text })
+            })
             return false
           }
           send(text, { askId: ask.askId, skipped })
