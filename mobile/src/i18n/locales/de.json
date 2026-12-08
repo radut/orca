@@ -2106,9 +2106,7 @@
         "needsYouCount": "{{count}} mit Handlungsbedarf",
         "runningCount": "{{count}} laufend",
         "workersRegion": "Worker",
-        "stopOnComputer": "Worker auf dem Computer stoppen oder entfernen, auf dem sie laufen",
-        "stateOnHost": "{{state}} · auf {{host}}",
-        "onHost": "Auf {{host}}"
+        "stopOnComputer": "Worker auf dem Computer stoppen oder entfernen, auf dem sie laufen"
       }
     },
     "hostOfflineBanner": {

@@ -111,15 +111,31 @@ function dotState(state: WorkerDockEntry['state']): AgentDotState {
   }
 }
 
-/** The row's state with the host the scheduler placed it on, when one did. */
+/** Where the worker runs, in the words the row shows; null when the host did not say. */
+function placeLabel(t: Translate, row: DockRow): string | null {
+  const where = row.where
+  if (!where) {
+    return row.placement?.host ?? null
+  }
+  switch (where.kind) {
+    case 'local':
+      return t('components.native-chat.workerDock.thisComputer', 'This computer')
+    case 'pool':
+      return t('components.native-chat.workerDock.poolPod', 'Pool pod')
+    case 'host':
+      return where.name ?? t('components.native-chat.workerDock.pairedHost', 'Paired host')
+  }
+}
+
+/** The row's state with where it runs, when the host says. */
 function placedState(t: Translate, state: string | undefined, row: DockRow): string | undefined {
-  if (!row.placement) {
+  const place = placeLabel(t, row)
+  if (!place) {
     return state
   }
-  const host = row.placement.host
   return state
-    ? t('components.native-chat.workerDock.stateOnHost', '{{state}} · on {{host}}', { state, host })
-    : t('components.native-chat.workerDock.onHost', 'On {{host}}', { host })
+    ? t('components.native-chat.workerDock.statePlace', '{{state}} · {{place}}', { state, place })
+    : place
 }
 
 /** The Chats tab's worker row for a dock entry, so a worker reads the same in both places. */
