@@ -10,6 +10,9 @@ export const HostListParams = lazyZodSchema(() =>
   z.object({ refresh: z.boolean().optional() }).strict()
 )
 
+/** The "Runs on" choices a bot or automation editor offers. */
+export const RunsOnChoicesParams = lazyZodSchema(() => z.object({}).strict())
+
 const LABEL_KEY = /^[a-z0-9][a-z0-9_.-]{0,62}$/
 const labelKey = () => z.string().regex(LABEL_KEY, 'Label keys are lowercase words')
 

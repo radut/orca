@@ -868,7 +868,8 @@ import {
   HostRepoLinkParams,
   HostSetParams,
   ProjectLimitListParams,
-  ProjectLimitSetParams
+  ProjectLimitSetParams,
+  RunsOnChoicesParams
 } from './orchestration/orchestration-host-registry-params'
 import {
   AskParams,
@@ -2381,6 +2382,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.runShow': RunShowParams,
   'orchestration.runStop': RunStopParams,
   'orchestration.runUse': RunUseParams,
+  'orchestration.runsOnChoices': RunsOnChoicesParams,
   'orchestration.serverLeaseConfirmLost': ServerLeaseConfirmLostParams,
   'orchestration.serverLeaseLeave': ServerLeaseConfirmLostParams,
   'orchestration.serverLeaseList': ServerLeaseListParams,

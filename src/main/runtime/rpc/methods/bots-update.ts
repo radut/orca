@@ -24,6 +24,9 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
   ) {
     ownerOnly(context, 'Only your owner changes your Who can ask or permissions, in Orca.')
   }
+  if (u.runsOn !== undefined) {
+    ownerOnly(context, 'Only your owner chooses which computers your automations run on, in Orca.')
+  }
   const existing = context.runtime.bots.list().find((entry) => entry.id === params.botId)
   const bot = await context.runtime.bots.update(
     params.botId,

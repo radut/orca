@@ -4,6 +4,7 @@ import type { AutomationRunEvent } from '../../automation-event-triggers'
 import type { AutomationTriggeredBy } from '../../bots/bot-acts-for'
 import { AUTOMATION_RUN_FAILURE_COPY } from './automation-run-failure-copy'
 import type { AutomationRunSessionState } from './automation-run-session'
+import type { AutomationRunPlacement } from '../automation-runs-on'
 
 export type AutomationRunStatus =
   | 'pending'
@@ -172,6 +173,8 @@ export type AutomationRun = {
   setupSkippedContent?: SetupTrustMismatch
   /** Its session's idle/waiting timer, or why it was closed. Older hosts omit it. */
   session?: AutomationRunSessionState
+  /** The fleet host it ran on, when it ran on one; absent ran on this computer. */
+  ranOn?: AutomationRunPlacement
 }
 
 export type AutomationRunSetupSkippedReason = 'setup-changed'
@@ -218,4 +221,5 @@ export type AutomationDispatchResult = Pick<AutomationRun, 'handledInTurn'> & {
   setupSkippedReason?: AutomationRunSetupSkippedReason
   setupSkippedContent?: SetupTrustMismatch
   session?: AutomationRunSessionState
+  ranOn?: AutomationRunPlacement
 }
