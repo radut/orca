@@ -24,8 +24,8 @@ import { HOST_RESOURCES_MAX_AGE_MS } from './host-facts'
 import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { listRegisteredHosts } from './host-registry'
 import { readLocalLogins } from './host-logins'
-import { holdHost, serializedPlacement, withInFlight } from './host-placement-holds'
-import { withHostFits, type WorkLocality } from './host-fit-inputs'
+import { holdHost, serializedPlacement } from './host-placement-holds'
+import { withHostFits, withInFlight, type WorkLocality } from './host-fit-inputs'
 import { growForSelector, placementRefused } from './host-pool-placement'
 import { settlePoolDemand } from '../worker-join/pool-manager/on-demand-pool-controller'
 import { isPoolPodClosing } from '../worker-join/pool-manager/pool-pod-closing'
@@ -152,7 +152,7 @@ export async function placeBySelector(
         reportsNotBefore: Date.now() - HOST_RESOURCES_MAX_AGE_MS
       }
       const verdict = placeOnHosts(
-        withInFlight(withHostFits(db, fresh, placement.locality)),
+        withInFlight(db, withHostFits(db, fresh, placement.locality)),
         request
       )
       const chosen = verdict.ok
