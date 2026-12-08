@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store'
 import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   workerDockClearable,
@@ -9,6 +10,7 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { createNonSecureContextUuid } from '../../../../../../../shared/identifiers/non-secure-context-uuid'
 import type { WorkerDockRowView } from './WorkerDockRow'
 import type { WorkerDockStopBlock } from './worker-dock-stop-check'
+import { readWorkerDockMoveTargets, type WorkerDockMove } from './worker-dock-move'
 import {
   KEPT_PROMPT_VIEWS,
   useNativeChatViewGuard
@@ -151,11 +153,35 @@ export function useWorkerDockOwnerActions(
       track(capturedIds, () => acknowledge(captured))
     }
   }, [acknowledge, identities, track])
+  // A move answers once the worker runs elsewhere; until then its row shows as busy. Moves are
+  // part of the worker fleet: no Move while its switch is off.
+  const fleetOn = useAppStore((s) => s.settings?.experimentalWorkerFleet === true)
+  const move = useMemo<WorkerDockMove | null>(
+    () =>
+      party && fleetOn
+        ? {
+            loadTargets: async () =>
+              readWorkerDockMoveTargets(
+                await callRuntimeRpc(target, 'orchestration.workerMoveTargets', {})
+              ),
+            move: (row, to) =>
+              track(new Set([row.id]), () =>
+                callRuntimeRpc(target, 'orchestration.workerMove', {
+                  dispatch: row.dispatchId,
+                  to: to.id,
+                  from: party
+                })
+              )
+          }
+        : null,
+    [fleetOn, party, target, track]
+  )
   return {
     pending,
     failure,
     dismissFailure: () => setKept(null),
     action,
-    clearAll
+    clearAll,
+    move
   }
 }
