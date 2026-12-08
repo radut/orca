@@ -4400,6 +4400,16 @@
     "compact": {
       "linkedAndScannedCount_one": "{{size}} in linked worktrees · {{count}} workspace",
       "linkedAndScannedCount_other": "{{size}} in linked worktrees · {{count}} workspaces"
+    },
+    "reclaim": {
+      "idleDays_one": "Idle {{count}} day",
+      "idleDays_other": "Idle {{count}} days",
+      "reason": {
+        "chatScratch_one": "Chat scratch folders untouched for {{count}} day",
+        "chatScratch_other": "Chat scratch folders untouched for {{count}} days",
+        "idle_one": "Clean, pushed, idle {{count}} day",
+        "idle_other": "Clean, pushed, idle {{count}} days"
+      }
     }
   },
   "worktree": {
@@ -4467,7 +4477,8 @@
       "startQueued": "A start is waiting: {{reason}}",
       "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}",
       "filesSent": "Files sent from {{from}} to {{to}}: {{what}}",
-      "commitsShared": "Commits shared from {{from}} to {{to}}: {{what}}"
+      "commitsShared": "Commits shared from {{from}} to {{to}}: {{what}}",
+      "spaceReclaimed": "Space freed on {{name}}: {{reason}}"
     },
     "reason": {
       "awayTtl": "away too long",

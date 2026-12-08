@@ -9525,7 +9525,8 @@
       "movedFresh": "A worker moved from {{from}} to {{to}} and started over",
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
       "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}",
-      "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}"
+      "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}",
+      "spaceReclaimed": "Space freed on {{name}}: {{reason}}"
     },
     "role": {
       "useTitle": "Use {{name}} as a fleet worker?",
