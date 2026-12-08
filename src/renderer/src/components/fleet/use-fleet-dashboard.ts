@@ -27,7 +27,7 @@ const Sections = lazyZodSchema(() =>
 )
 
 /** The coordinator's own contract; only its outer shape is checked here. */
-function readSnapshot(value: unknown): FleetSnapshot | null {
+export function readFleetSnapshot(value: unknown): FleetSnapshot | null {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the same Orca's fleetSnapshot answer, its sections checked as arrays above.
   return Sections.safeParse(value).success ? (value as FleetSnapshot) : null
 }
@@ -78,7 +78,9 @@ export function useFleetDashboard(
     }
     reading.current = true
     try {
-      const next = readSnapshot(await callRuntimeRpc(target, 'orchestration.fleetSnapshot', {}))
+      const next = readFleetSnapshot(
+        await callRuntimeRpc(target, 'orchestration.fleetSnapshot', {})
+      )
       if (alive.current) {
         setSnapshot(next)
         setError(next ? null : FLEET_SNAPSHOT_UNREADABLE)
