@@ -19,6 +19,9 @@ export const FleetSubscribeParams = lazyZodSchema(() =>
   z.object({ after: z.number().int().nonnegative().optional() })
 )
 
+/** host: a host name or id, or `local` for this coordinator. */
+export const FleetHostMemoryParams = lazyZodSchema(() => z.object({ host: host() }).strict())
+
 export const FleetRefreshParams = lazyZodSchema(() => z.object({}).strict())
 
 export const FleetHostDrainParams = lazyZodSchema(() =>
