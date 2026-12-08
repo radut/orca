@@ -119,9 +119,10 @@ it('joins a pending ANSI replay with scrollback on a provider that supports proj
   expect(getBufferSnapshot).toHaveBeenCalledExactlyOnceWith(ptyId, { scrollbackRows: 50 })
 })
 
+// Each live PTY keeps a ~200 KB headless emulator; 1000 of them stalled the shared test worker in GC.
 it.each([
   [100, 200],
-  [1000, 2000]
+  [200, 400]
 ])(
   'scans two live chunks once per PTY across %i overlapping screen and replay pairs',
   async (count, scans) => {
