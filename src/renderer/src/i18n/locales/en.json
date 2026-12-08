@@ -34095,7 +34095,7 @@
       "nameHint": "The helm release; lowercase letters, digits and dashes.",
       "namespace": "Namespace",
       "address": "Address",
-      "addressHint": "The IP or DNS name of its LoadBalancer Service, as hosts and clients reach it. Pairing links carry it.",
+      "addressHint": "The private IP of its LoadBalancer Service, as hosts, clients and pool members reach it. Pairing and join links carry it.",
       "port": "Port",
       "storageSize": "Storage",
       "storageHint": "A persistent volume per replica, always.",
@@ -34119,7 +34119,7 @@
       "problem": {
         "name": "Lowercase letters, digits and dashes; at most 40 characters.",
         "namespace": "Lowercase letters, digits and dashes; at most 63 characters.",
-        "address": "The IP address or DNS name hosts and clients use to reach the coordinator.",
+        "address": "The private IP address hosts, clients and pool members use to reach the coordinator.",
         "port": "A port from 1 to 65535.",
         "storageSize": "A size such as 20Gi.",
         "storageClass": "A storage class name, or empty for the cluster default.",
