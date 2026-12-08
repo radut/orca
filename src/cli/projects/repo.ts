@@ -164,6 +164,14 @@ export const REPO_HANDLERS: Record<string, CommandHandler> = {
   },
   'repo hide': (context) => setRepoHidden(context, true),
   'repo unhide': (context) => setRepoHidden(context, false),
+  'repo remove': async ({ flags, client, json }) => {
+    const result = await client.call<{ removed: true }>(
+      'repo.rm',
+      { repo: getRequiredStringFlag(flags, 'repo') },
+      { timeoutMs: 15_000 }
+    )
+    printResult(result, json, () => 'Removed project.')
+  },
   'repo set-base-ref': async ({ flags, client, json }) => {
     const result = await client.call<{ repo: Record<string, unknown> }>('repo.setBaseRef', {
       repo: getRequiredStringFlag(flags, 'repo'),
