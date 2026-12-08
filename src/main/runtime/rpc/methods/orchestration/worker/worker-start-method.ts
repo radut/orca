@@ -15,22 +15,17 @@ import {
 } from './start/admission/worker-start-authority'
 import { parseTaskDeps } from './start/admission/task-deps-argument'
 import { WorkerStartParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
-import {
-  isWorkerStartTimeoutWithinTimerLimit,
-  resolveWorkerStartReadinessTimeoutMs
-} from '../../../../../../shared/orchestration/orchestration-timing-budgets'
+import { isWorkerStartTimeoutWithinTimerLimit } from '../../../../../../shared/orchestration/orchestration-timing-budgets'
 import { buildOrchestrationTaskDisplayMetadata } from '../../../../../../shared/orchestration/orchestration-task-display'
 import { assertWorkerStartTaskSpecWithinPromptBudget } from './start/admission/worker-start-prompt-budget'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as SESSION_CODES } from '../../../../../../shared/orchestration/orchestration-session-caller-codes'
 import { resolveDispatchCreator } from '../runs/dispatch-creator'
 import { checkedWorkerOrigin } from '../../bots-items-worker-origin'
-import { decideStartMode } from './start/worker-chat-lineage'
 import { withKeepOpenDefault } from './start/worker-keep-open-default'
 import {
   refuseAccountGrantFromNonPeer,
-  refuseAccountOnOlderServer,
-  workerModeForAccount
+  refuseAccountOnOlderServer
 } from './start/launch/worker-account-launch'
 import { withRetryWorkerLaunchDefaults } from './start/worker-retry-launch-defaults'
 import type { WorkerStartInput } from './start/worker-start-input'
@@ -39,9 +34,8 @@ import {
   snapshotCoordinatorChatPermission
 } from './start/worker-chat-permission'
 import { prepareWorkerQuestionLink } from './start/worker-question-link'
-import { withArchiveResume } from './start/worker-start-archive-resume'
 import { localWorkerStartReceipt } from './start/local-worker-start-receipt'
-import { prepareAttachedStart } from '../../../../orchestration/workers/attach/attached-start'
+import { decideAccountStartMode, prepareLocalWorkerStart } from './start/local-worker-start-prepare'
 
 type WorkerStartContext = Pick<RpcContext, 'runtime' | 'orchestrationMutation' | 'callerScope'> &
   Pick<RpcContext, 'orchestrationCompatibilityEvidence' | 'orchestrationCaller'>
@@ -108,9 +102,13 @@ export async function startWorker(
     coordinator,
     followUp?.of
   )
-  const decided = decideStartMode(runtime, db, params, orchestrationCaller, followUp)
-  const { chatLineage } = decided
-  const mode = workerModeForAccount(decided.mode, params)
+  const { chatLineage, mode } = decideAccountStartMode(
+    runtime,
+    db,
+    params,
+    orchestrationCaller,
+    followUp
+  )
   if (params.on) {
     refuseAccountOnOlderServer(params)
     // Remote workers are terminal-only; carry the mode receipt to explain structured-preference fallback.
@@ -129,9 +127,7 @@ export async function startWorker(
     const placed = receipt && typeof receipt === 'object' ? { ...receipt, mode } : receipt
     return withLink(withRun(withKeepOpenDefault(runtime, params.worktree, placed)))
   }
-  const timeoutMs = resolveWorkerStartReadinessTimeoutMs(params.timeoutMs)
-  const archived = await withArchiveResume(runtime, { ...linkedParams, timeoutMs })
-  const attached = await prepareAttachedStart(runtime, db, archived)
+  const { archived, attached } = await prepareLocalWorkerStart(runtime, db, linkedParams)
   const receipt = await startLocalWorker({
     params: attached.params,
     runtime,
@@ -151,15 +147,8 @@ export async function startWorker(
   }).catch(attached.fail)
   await stopHelperAfterStart(runtime, receipt, orchestrationMutation)
   attached.record(receipt)
-  return localWorkerStartReceipt(runtime, db, {
-    receipt,
-    params,
-    checked,
-    chatLineage,
-    archived,
-    withLink,
-    withRun
-  })
+  const start = { receipt, params, checked, chatLineage, archived, withLink, withRun }
+  return localWorkerStartReceipt(runtime, db, start)
 }
 
 /** What every start checks and binds before it is placed, here or on a paired server. */
