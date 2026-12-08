@@ -4456,7 +4456,8 @@
       "poolSuspended": "Pool {{pool}}: {{name}} suspended",
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
       "startBlocked": "A start was refused: {{reason}}",
-      "startQueued": "A start is waiting: {{reason}}"
+      "startQueued": "A start is waiting: {{reason}}",
+      "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}"
     },
     "reason": {
       "awayTtl": "away too long",
@@ -4508,6 +4509,11 @@
       "diskFree": "{{free}} disk free",
       "workers": "{{n}} workers",
       "workersOf": "{{n}} of {{max}} workers"
+    },
+    "queuedMove": {
+      "badge": "Moving to {{host}} after this turn",
+      "moving": "Moving to {{host}}…",
+      "queued": "Queued: moves to {{host}} when the current turn ends"
     }
   }
 }

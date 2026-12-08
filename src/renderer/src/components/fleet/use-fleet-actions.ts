@@ -10,6 +10,10 @@ import type {
   FleetPool,
   FleetProjectLimit
 } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import {
+  queuedMoveAnswer,
+  queuedMoveToast
+} from '../../../../shared/orchestration/fleet-dashboard/fleet-queued-move'
 
 /** The dialog open now: each destructive or loosening action is confirmed in one. */
 export type FleetDialog =
@@ -31,6 +35,9 @@ export type FleetActions = {
   askDrain: (host: FleetHost) => void
   askBudget: (host: FleetHost) => void
   askMove: (host: FleetHost, worker: FleetHostWorker) => void
+  /** Moves now when the worker rests, else queues it for the turn's end (toasted); true when it went through. */
+  move: (dispatchId: string, to: string) => Promise<boolean>
+  cancelMove: (worker: FleetHostWorker) => void
   askSuspendIdle: (pool: FleetPool) => void
   askPoolBudget: (pool: FleetPool) => void
   askProjectLimit: (project: FleetProjectLimit) => void
@@ -68,6 +75,36 @@ export function useFleetActions(target: RuntimeClientTarget, reload: () => void)
     },
     [reload, t, target]
   )
+  const move = useCallback(
+    async (dispatchId: string, to: string): Promise<boolean> => {
+      try {
+        const result = await callRuntimeRpc(target, 'orchestration.fleetWorkerMove', {
+          dispatch: dispatchId,
+          to
+        })
+        const queued = queuedMoveAnswer(result)
+        if (queued) {
+          const { text, warning } = queuedMoveToast(t, queued)
+          if (warning) {
+            toast.warning(text, { description: warning })
+          } else {
+            toast.success(text)
+          }
+        }
+        return true
+      } catch (error) {
+        toast.error(
+          t('fleet.action.failed', 'The coordinator refused: {{reason}}', {
+            reason: failureText(error)
+          })
+        )
+        return false
+      } finally {
+        reload()
+      }
+    },
+    [reload, t, target]
+  )
   return useMemo(
     () => ({
       dialog,
@@ -91,10 +128,13 @@ export function useFleetActions(target: RuntimeClientTarget, reload: () => void)
       askDrain: (host) => setDialog({ kind: 'drain', host }),
       askBudget: (host) => setDialog({ kind: 'budget', host }),
       askMove: (host, worker) => setDialog({ kind: 'move', host, worker }),
+      move,
+      cancelMove: (worker) =>
+        void run('orchestration.fleetWorkerMoveCancel', { dispatch: worker.dispatchId }),
       askSuspendIdle: (pool) => setDialog({ kind: 'suspendIdle', pool }),
       askPoolBudget: (pool) => setDialog({ kind: 'poolBudget', pool }),
       askProjectLimit: (project) => setDialog({ kind: 'projectLimit', project })
     }),
-    [dialog, run, target]
+    [dialog, move, run, target]
   )
 }

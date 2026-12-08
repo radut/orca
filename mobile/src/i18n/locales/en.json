@@ -9245,7 +9245,10 @@
     "notAvailable": "not available",
     "coordinator": {
       "selfTitle": "This coordinator",
-      "self": "this coordinator"
+      "self": "this coordinator",
+      "basic": "Basic mode: one coordinator, no standby",
+      "unavailable": "HA on; its status is not available now",
+      "ha": "HA: leader {{leader}} since {{since}}; last takeover {{takeover}}; replica lag {{lag}}"
     },
     "host": {
       "lastSeen": "last seen {{age}}",
@@ -9325,7 +9328,7 @@
     },
     "moveDialog": {
       "target": "Target host",
-      "description": "It moves at the end of its current turn and continues there from that turn."
+      "queuedDescription": "It moves now if it is resting. If it is in a turn, the move is queued and runs when that turn ends; it continues there from that turn."
     },
     "suspendDialog": {
       "title": "Suspend idle members of {{name}}?",
@@ -9417,6 +9420,60 @@
     },
     "agents": {
       "more": "and {{n}} more"
+    },
+    "queuedMove": {
+      "badge": "Moving to {{host}} after this turn",
+      "moving": "Moving to {{host}}…",
+      "queued": "Queued: moves to {{host}} when the current turn ends",
+      "warning": "It may not run then: {{reason}}",
+      "cancel": "Cancel move"
+    },
+    "state": {
+      "live": "Live",
+      "suspect": "Not answering",
+      "away": "Away",
+      "left": "Left",
+      "lost": "Lost",
+      "workerRunning": "1 worker running",
+      "workersRunning": "{{n}} workers running",
+      "noPlaced": "No placed workers"
+    },
+    "age": {
+      "seconds": "{{n}} s ago",
+      "minutes": "{{n}} min ago",
+      "hours": "{{n}} h ago",
+      "days": "{{n}} d ago"
+    },
+    "reason": {
+      "sleepNotice": "sleep notice",
+      "silent": "silent past the grace period",
+      "owner": "marked by you",
+      "poolSuspended": "pool member suspended",
+      "evidenceGone": "its pod or volume is gone",
+      "userConfirmed": "confirmed lost by you",
+      "awayTtl": "away too long"
+    },
+    "event": {
+      "hostSuspect": "{{name}} stopped answering",
+      "hostLive": "{{name}} answers again",
+      "hostAway": "{{name}} went away ({{reason}})",
+      "hostWoke": "{{name}} woke up",
+      "hostRestarted": "{{name}} restarted",
+      "hostLost": "{{name}} lost ({{reason}})",
+      "hostLeft": "{{name}} left the fleet",
+      "drainStarted": "Draining {{name}}",
+      "drainEnded": "{{name}} takes work again",
+      "poolGrew": "Pool {{pool}} grew: {{name}}",
+      "poolSuspended": "Pool {{pool}}: {{name}} suspended",
+      "poolResumed": "Pool {{pool}}: {{name}} resumed",
+      "poolRemoved": "Pool {{pool}}: {{name}} removed",
+      "poolFailed": "Pool {{pool}}: {{name}} failed",
+      "startQueued": "A start is waiting: {{reason}}",
+      "startBlocked": "A start was refused: {{reason}}",
+      "movedFresh": "A worker moved from {{from}} to {{to}} and started over",
+      "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
+      "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}",
+      "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}"
     }
   }
 }

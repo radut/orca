@@ -31147,10 +31147,10 @@
     },
     "moveDialog": {
       "title": "遷移 {{name}}？",
-      "description": "它會在目前回合結束時遷移，並在那裡從該回合繼續。",
       "confirm": "遷移",
       "none": "目前沒有其他線上主機接收工作。",
-      "target": "目標主機"
+      "target": "目標主機",
+      "queuedDescription": "若處於閒置，會立即遷移。若正處於某個回合，遷移會加入佇列並在該回合結束時執行；之後在那裡從該回合繼續。"
     },
     "drain": {
       "waiting": "等待回合結束",
@@ -31242,7 +31242,8 @@
       "startBlocked": "一個啟動被拒絕：{{reason}}",
       "movedFresh": "一個 worker 從 {{from}} 遷移到 {{to}} 並重新開始",
       "resumed": "一個 worker 在 {{to}} 上恢復（原在 {{from}}），從第 {{turn}} 回合起",
-      "moved": "一個 worker 從 {{from}} 遷移到 {{to}}，從第 {{turn}} 回合繼續"
+      "moved": "一個 worker 從 {{from}} 遷移到 {{to}}，從第 {{turn}} 回合繼續",
+      "queuedMoveFailed": "佇列中遷移到 {{to}} 的操作未執行：{{reason}}"
     },
     "join": {
       "generate": "產生 worker 加入連結…",
@@ -31390,6 +31391,13 @@
       "bot": "機器人 {{name}}",
       "more": "另外 {{n}} 個",
       "placed": "已分派的 worker（{{n}}）"
+    },
+    "queuedMove": {
+      "queued": "已加入佇列：目前回合結束後遷移到 {{host}}",
+      "warning": "屆時可能無法執行：{{reason}}",
+      "badge": "本回合結束後遷移到 {{host}}",
+      "moving": "正在遷移到 {{host}}…",
+      "cancel": "取消遷移"
     }
   },
   "statusBar": {

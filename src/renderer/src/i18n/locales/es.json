@@ -32066,10 +32066,10 @@
     },
     "moveDialog": {
       "title": "¿Mover {{name}}?",
-      "description": "Se mueve al final de su turno actual y continúa allí desde ese turno.",
       "confirm": "Mover",
       "none": "Ningún otro host activo acepta trabajo ahora.",
-      "target": "Host de destino"
+      "target": "Host de destino",
+      "queuedDescription": "Si está en reposo, se mueve ahora. Si está en un turno, el traslado queda en cola y se ejecuta al terminar ese turno; continúa allí desde ese turno."
     },
     "drain": {
       "waiting": "esperando a que termine su turno",
@@ -32161,7 +32161,8 @@
       "startBlocked": "Se rechazó un inicio: {{reason}}",
       "movedFresh": "Un worker se movió de {{from}} a {{to}} y empezó de nuevo",
       "resumed": "Un worker se reanudó en {{to}} (estaba en {{from}}) desde el turno {{turn}}",
-      "moved": "Un worker se movió de {{from}} a {{to}}, reanudado desde el turno {{turn}}"
+      "moved": "Un worker se movió de {{from}} a {{to}}, reanudado desde el turno {{turn}}",
+      "queuedMoveFailed": "Un traslado en cola a {{to}} no se ejecutó: {{reason}}"
     },
     "join": {
       "generate": "Generar enlace de unión de worker…",
@@ -32309,6 +32310,13 @@
       "bot": "bot {{name}}",
       "more": "y {{n}} más",
       "placed": "Workers asignados ({{n}})"
+    },
+    "queuedMove": {
+      "queued": "En cola: se moverá a {{host}} cuando termine el turno actual",
+      "warning": "Puede que entonces no se ejecute: {{reason}}",
+      "badge": "Se moverá a {{host}} tras este turno",
+      "moving": "Moviéndose a {{host}}…",
+      "cancel": "Cancelar traslado"
     }
   },
   "statusBar": {

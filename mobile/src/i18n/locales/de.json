@@ -8550,7 +8550,10 @@
     "notAvailable": "nicht verfügbar",
     "coordinator": {
       "selfTitle": "Dieser Koordinator",
-      "self": "dieser Koordinator"
+      "self": "dieser Koordinator",
+      "basic": "Basismodus: ein Koordinator, keine Reserve",
+      "unavailable": "HA an; sein Status ist gerade nicht verfügbar",
+      "ha": "HA: Leader {{leader}} seit {{since}}; letzte Übernahme {{takeover}}; Replikat-Verzug {{lag}}"
     },
     "host": {
       "lastSeen": "zuletzt gesehen {{age}}",
@@ -8630,7 +8633,7 @@
     },
     "moveDialog": {
       "target": "Ziel-Host",
-      "description": "Er zieht am Ende seines aktuellen Zugs um und macht dort ab diesem Zug weiter."
+      "queuedDescription": "Ruht er, zieht er sofort um. Ist er mitten in einem Zug, wird der Umzug vorgemerkt und läuft, sobald dieser Zug endet; dort macht er ab diesem Zug weiter."
     },
     "suspendDialog": {
       "title": "Leerlaufende Mitglieder von {{name}} pausieren?",
@@ -8722,6 +8725,60 @@
     },
     "agents": {
       "more": "und {{n}} weitere"
+    },
+    "queuedMove": {
+      "badge": "Zieht nach diesem Zug nach {{host}} um",
+      "moving": "Zieht jetzt nach {{host}} um…",
+      "queued": "In Warteschlange: zieht nach {{host}} um, sobald der aktuelle Zug endet",
+      "warning": "Dann klappt es womöglich nicht: {{reason}}",
+      "cancel": "Umzug abbrechen"
+    },
+    "state": {
+      "live": "Aktiv",
+      "suspect": "Antwortet nicht",
+      "away": "Abwesend",
+      "left": "Ausgetreten",
+      "lost": "Verloren",
+      "workerRunning": "1 Worker läuft",
+      "workersRunning": "{{n}} Worker laufen",
+      "noPlaced": "Keine platzierten Worker"
+    },
+    "age": {
+      "seconds": "vor {{n}} s",
+      "minutes": "vor {{n}} Min.",
+      "hours": "vor {{n}} Std.",
+      "days": "vor {{n}} T."
+    },
+    "reason": {
+      "sleepNotice": "Ruhezustandsmeldung",
+      "silent": "still über die Kulanzzeit hinaus",
+      "owner": "von Ihnen markiert",
+      "poolSuspended": "Pool-Mitglied pausiert",
+      "evidenceGone": "sein Pod oder Volume ist weg",
+      "userConfirmed": "von Ihnen als verloren bestätigt",
+      "awayTtl": "zu lange abwesend"
+    },
+    "event": {
+      "hostSuspect": "{{name}} antwortet nicht mehr",
+      "hostLive": "{{name}} antwortet wieder",
+      "hostAway": "{{name}} ist abwesend ({{reason}})",
+      "hostWoke": "{{name}} ist aufgewacht",
+      "hostRestarted": "{{name}} wurde neu gestartet",
+      "hostLost": "{{name}} verloren ({{reason}})",
+      "hostLeft": "{{name}} hat die Flotte verlassen",
+      "drainStarted": "{{name}} wird geleert",
+      "drainEnded": "{{name}} nimmt wieder Arbeit an",
+      "poolGrew": "Pool {{pool}} gewachsen: {{name}}",
+      "poolSuspended": "Pool {{pool}}: {{name}} pausiert",
+      "poolResumed": "Pool {{pool}}: {{name}} fortgesetzt",
+      "poolRemoved": "Pool {{pool}}: {{name}} entfernt",
+      "poolFailed": "Pool {{pool}}: {{name}} fehlgeschlagen",
+      "startQueued": "Ein Start wartet: {{reason}}",
+      "startBlocked": "Ein Start wurde abgelehnt: {{reason}}",
+      "movedFresh": "Ein Worker ist von {{from}} nach {{to}} umgezogen und hat neu begonnen",
+      "resumed": "Ein Worker wurde auf {{to}} fortgesetzt (war auf {{from}}), ab Zug {{turn}}",
+      "moved": "Ein Worker ist von {{from}} nach {{to}} umgezogen, fortgesetzt ab Zug {{turn}}",
+      "queuedMoveFailed": "Ein vorgemerkter Umzug nach {{to}} lief nicht: {{reason}}"
     }
   },
   "hostFolders": {
