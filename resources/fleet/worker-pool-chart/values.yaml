@@ -70,12 +70,19 @@ resources:
     memory: 2Gi
 
 # enabled: a volume per pod for workspaces and agent state, kept across restarts (on-demand: one per
-# workspace's host, reattached when its worker starts again, deleted with it). false: temporary disk
-# (emptyDir); a restarted pod starts empty and its work moves to another host.
+# workspace's host, reattached when its worker starts again). false: temporary disk (emptyDir); a
+# restarted pod starts empty and its work moves to another host.
 persistence:
   enabled: true
   storageClass: ""
   size: 40Gi
+  # on-demand mode: what happens to a pod's volume when the manager retires the pod.
+  # reuse: the volume stays; the next new pod takes a free one (its host comes back with its clones)
+  #   before a new volume is made, so the pool never holds more volumes than its most pods at once.
+  # delete: the volume (and its host in Orca) goes with the pod; no host comes back on it.
+  # With a storage class whose reclaim policy is Retain, a deleted claim leaves its PersistentVolume
+  # Released: reclaim those in the cluster.
+  onRetire: reuse
 
 priorityClassName: ""
 terminationGracePeriodSeconds: 60
