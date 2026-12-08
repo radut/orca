@@ -33468,7 +33468,9 @@
       "menuItem": "Host Usage",
       "agentsStartedTodayLabel": "Agents started today",
       "agentsWaitingLabel": "Agents waiting",
-      "agentsIdleLabel": "Agents idle"
+      "agentsIdleLabel": "Agents idle",
+      "pools": "Pools ({{n}})",
+      "poolMembers": "{{n}} members"
     }
   },
   "files": {
@@ -33522,7 +33524,8 @@
       "sizes": "Sizes",
       "node": "node {{node}}",
       "restarts": "restarts {{n}}",
-      "storage": "storage {{kind}}"
+      "storage": "storage {{kind}}",
+      "membersLine": "{{busy}} busy · {{idle}} idle · {{starting}} starting of {{max}}"
     },
     "action": {
       "poolBudget": "Budget…",
