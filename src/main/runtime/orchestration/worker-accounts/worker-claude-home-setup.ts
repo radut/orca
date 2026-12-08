@@ -1,11 +1,10 @@
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, open, readFile, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { readUserClaudeConfigDir } from '../../../claude-accounts/profiles/claude-profile-paths'
 import {
   mergeClaudeProfileState,
   selectUnattendedClaudeState
 } from '../../../claude-accounts/profiles/setup/claude-profile-state'
-import { createExclusively } from '../../../claude/configuration/claude-config-trust-seed'
 import { updateClaudeGlobalConfig } from '../../../claude/configuration/claude-folder-trust-file'
 import { runSerializedForClaudeConfig } from '../../../claude/configuration/claude-global-config-lock'
 import { claudeGlobalConfigFile } from '../../../mcp-servers/agent-configs/agent-mcp-config-locations'
@@ -52,5 +51,28 @@ async function readClaudeState(file: string): Promise<Record<string, unknown>> {
       : {}
   } catch {
     return {}
+  }
+}
+
+/** Creates `file` only when it does not exist yet; false when something else made it first. */
+async function createExclusively(file: string, contents: string): Promise<boolean> {
+  const handle = await open(file, 'wx', 0o600).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'EEXIST') {
+      return null
+    }
+    throw error
+  })
+  if (!handle) {
+    return false
+  }
+  try {
+    await handle.writeFile(contents)
+    return true
+  } catch (error) {
+    await handle.close().catch(() => {})
+    await rm(file, { force: true })
+    throw error
+  } finally {
+    await handle.close().catch(() => {})
   }
 }
