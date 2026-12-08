@@ -42,6 +42,18 @@ export const WorkerStartParams = lazyZodSchema(() =>
       role: z.enum(['peer', 'tester', 'reviewer']).optional(),
       /** An attached agent keeps running when the worker it is attached to ends. */
       keep: z.boolean().optional(),
+      /** Only from the Orca coordinating this Run: a reviewer or tester of a worker on another host,
+       *  started in the review worktree its coordinator shared here (`worktree` names it). */
+      attachedCopy: z
+        .object({
+          role: z.enum(['tester', 'reviewer']),
+          parentDispatchId: z.string().min(1).max(128),
+          commit: z.string().min(1).max(64),
+          path: z.string().min(1).max(4096),
+          repo: z.string().min(1).max(4096),
+          ref: z.string().min(1).max(512)
+        })
+        .optional(),
       /** How long a start on a full pool waits for room (ms, up to 10 min); refused at once without. */
       queueMs: z.number().int().min(0).max(600_000).optional(),
       run: OptionalString,
