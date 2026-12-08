@@ -101,6 +101,10 @@ export const JoinablePoolUpdateParams = lazyZodSchema(() =>
 )
 export const JoinablePoolListParams = lazyZodSchema(() => z.object({}).strict())
 export const JoinablePoolNameParams = lazyZodSchema(() => z.object({ pool: poolName() }).strict())
+/** preview: the command with masked links, nothing minted (to show it). */
+export const JoinablePoolInstallCommandParams = lazyZodSchema(() =>
+  z.object({ pool: poolName(), preview: z.boolean().optional() }).strict()
+)
 
 export const WorkerJoinLocalParams = lazyZodSchema(() =>
   z.object({ link: z.string().min(1).max(JOIN_LINK_MAX_CHARACTERS) }).strict()
