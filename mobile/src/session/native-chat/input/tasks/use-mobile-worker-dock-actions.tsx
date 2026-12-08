@@ -1,13 +1,13 @@
 // The Workers sheet's owner actions, as the desktop dock has them: move a worker to another computer
-// (orchestration.workerMove, the desktop's call and targets) and start a new worker as this chat, here
-// or on a pod of a configured pool (orchestration.chatWorkerStart).
+// (orchestration.workerMove, the desktop's call and targets) and start a new worker as this chat on
+// the host, any host or pool it picks (orchestration.chatWorkerStart).
 import { useCallback, useState, type ReactNode } from 'react'
 import * as z from 'zod'
-import { ArrowRightLeft, Boxes, Monitor } from 'lucide-react-native'
+import { ArrowRightLeft, Monitor } from 'lucide-react-native'
 import {
-  readWorkerMoveTargets,
-  readWorkerStartPools,
-  type WorkerMoveTarget
+  readWorkerStartPlaces,
+  type WorkerMoveTarget,
+  type WorkerStartPlaces
 } from '../../../../../../src/shared/orchestration/fleet-dashboard/worker-move-targets'
 import type { WorkerDockEntry } from '../../../../../../src/shared/orchestration/dock/worker-dock'
 import {
@@ -18,7 +18,9 @@ import {
   ActionSheetModal,
   type ActionSheetAction
 } from '../../../../components/sheets/ActionSheetModal'
-import { TextInputModal } from '../../../../components/sheets/TextInputModal'
+import { chatWorkerStartParams } from '../../../../../../src/shared/orchestration/fleet-dashboard/worker-start-choices'
+import { MobileNewWorkerSheet, type MobileNewWorkerStart } from './MobileNewWorkerSheet'
+import { recalledWorkerStart, recordWorkerStart } from './mobile-worker-start-memory'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import {
   bindDeferredRpcOperation,
@@ -68,11 +70,10 @@ const READ_OPTIONS = { timeoutMs: 5_000, budgetSpansConnect: true }
 // A move seals, copies and resumes a turn; a pool start may wait for its pod: minutes, not seconds.
 const WRITE_OPTIONS = { timeoutMs: 600_000, failWhenDisconnected: true }
 
-type Places = { targets: WorkerMoveTarget[]; pools: string[] }
-type Picking = { kind: 'move'; row: WorkerDockEntry } | { kind: 'where'; spec: string }
+type Remembered = { place: string; agent: string | null } | null
 
 export function useMobileWorkerDockActions(owner: MobileWorkerDockOwner | null | undefined): {
-  /** Reads where workers can go; called as the sheet opens. Null places: the fleet is off. */
+  /** Reads where workers can go; called as the sheet opens. With the fleet off, only here. */
   refresh: () => void
   canMove: boolean
   move: (row: WorkerDockEntry) => void
@@ -84,23 +85,19 @@ export function useMobileWorkerDockActions(owner: MobileWorkerDockOwner | null |
   const party =
     owner && isOrcaSessionId(owner.sessionId) ? formatOrcaSessionAddress(owner.sessionId) : null
   const toast = owner?.onToast
-  const [places, setPlaces] = useState<Places | null>(null)
-  const [picking, setPicking] = useState<Picking | null>(null)
+  // undefined until read; null when the computer could not say (an older one with its fleet off).
+  const [places, setPlaces] = useState<WorkerStartPlaces | null | undefined>(undefined)
+  const [moving, setMoving] = useState<WorkerDockEntry | null>(null)
   const [asking, setAsking] = useState(false)
+  const [remembered, setRemembered] = useState<Remembered>(null)
   const refresh = useCallback(() => {
     if (!client) {
       return
     }
     void placesRead
-      .request(client, {}, READ_OPTIONS)
+      .request(client, { forStart: true }, READ_OPTIONS)
       .then((reply) => placesRead.interpret(reply))
-      .then((answer) =>
-        setPlaces(
-          answer
-            ? { targets: readWorkerMoveTargets(answer), pools: readWorkerStartPools(answer) }
-            : null
-        )
-      )
+      .then((answer) => setPlaces(readWorkerStartPlaces(answer)))
       .catch(() => setPlaces(null))
   }, [client])
   const say = (message: string) => toast?.(message)
@@ -119,124 +116,84 @@ export function useMobileWorkerDockActions(owner: MobileWorkerDockOwner | null |
       )
     }
   }
-  const start = async (task: string, pool: string | null): Promise<void> => {
+  const start = async (picked: MobileNewWorkerStart): Promise<void> => {
     if (!client || !party) {
       return
     }
     say(t('components.native-chat.workerDock.newWorkerStarting', 'Starting…'))
     const reply = await chatWorkerStartWrite
-      .request(client, { chat: party, spec: task, ...(pool ? { pool } : {}) }, WRITE_OPTIONS)
+      .request(
+        client,
+        chatWorkerStartParams(party, picked.spec, picked, picked.agent),
+        WRITE_OPTIONS
+      )
       .catch((error: unknown) => ({ ok: false as const, error: { message: String(error) } }))
     if (!reply.ok) {
       say(reply.error.message)
+      return
     }
+    void recordWorkerStart(party, { place: picked.place, agent: picked.agent })
   }
-  const pickActions = (): ActionSheetAction[] => {
-    if (picking?.kind === 'move') {
-      const row = picking.row
-      return (places?.targets ?? [])
-        .toSorted((a, b) => Number(a.worker === false) - Number(b.worker === false))
-        .map((target) => ({
-          id: target.id,
-          label: target.name ?? t('components.native-chat.workerDock.moveHere', 'This computer'),
-          icon: target.name ? ArrowRightLeft : Monitor,
-          disabled: target.worker === false,
-          ...(target.worker === false
-            ? {
-                hint: t(
-                  'components.native-chat.workerDock.moveNotWorker',
-                  'Not a worker: make it one in Fleet.'
-                )
-              }
-            : {}),
-          closeBeforePress: true,
-          onPress: () => {
-            setPicking(null)
-            void moveTo(row, target)
-          }
-        }))
-    }
-    if (picking?.kind === 'where') {
-      const task = picking.spec
-      return [
-        {
-          id: 'here',
-          label: t(
-            'components.native-chat.workerDock.newWorkerHere',
-            'New worker on this computer'
-          ),
-          icon: Monitor,
-          closeBeforePress: true,
-          onPress: () => {
-            setPicking(null)
-            void start(task, null)
-          }
-        },
-        ...(places?.pools ?? []).map((pool) => ({
-          id: `pool:${pool}`,
-          label: t(
-            'components.native-chat.workerDock.newWorkerInPool',
-            'New worker in pool {{pool}}',
-            {
-              pool
+  const moveActions = (row: WorkerDockEntry): ActionSheetAction[] =>
+    (places && places.fleet !== 'off' ? places.targets : [])
+      .toSorted((a, b) => Number(a.worker === false) - Number(b.worker === false))
+      .map((target) => ({
+        id: target.id,
+        label: target.name ?? t('components.native-chat.workerDock.moveHere', 'This computer'),
+        icon: target.name ? ArrowRightLeft : Monitor,
+        disabled: target.worker === false,
+        ...(target.worker === false
+          ? {
+              hint: t(
+                'components.native-chat.workerDock.moveNotWorker',
+                'Not a worker: make it one in Fleet.'
+              )
             }
-          ),
-          icon: Boxes,
-          closeBeforePress: true,
-          onPress: () => {
-            setPicking(null)
-            void start(task, pool)
-          }
-        }))
-      ]
-    }
-    return []
-  }
+          : {}),
+        closeBeforePress: true,
+        onPress: () => {
+          setMoving(null)
+          void moveTo(row, target)
+        }
+      }))
   const sheets = (
     <>
       <ActionSheetModal
-        visible={picking !== null}
+        visible={moving !== null}
         title={
-          picking?.kind === 'move'
+          moving
             ? t('components.native-chat.workerDock.moveName', 'Move {{name}} to another computer', {
-                name: picking.row.title || picking.row.name
+                name: moving.title || moving.name
               })
-            : t('components.native-chat.workerDock.newWorkerTitle', 'New worker')
+            : ''
         }
-        actions={pickActions()}
-        onClose={() => setPicking(null)}
+        actions={moving ? moveActions(moving) : []}
+        onClose={() => setMoving(null)}
       />
-      <TextInputModal
+      <MobileNewWorkerSheet
         visible={asking}
-        title={t('components.native-chat.workerDock.newWorkerTitle', 'New worker')}
-        message={t(
-          'components.native-chat.workerDock.newWorkerHint',
-          'It starts as a worker of this chat and reports back here.'
-        )}
-        placeholder={t('components.native-chat.workerDock.newWorkerTask', 'What should it do?')}
-        cancelLabel={t('components.native-chat.workerDock.newWorkerCancel', 'Cancel')}
+        places={places}
+        remembered={remembered}
         onCancel={() => setAsking(false)}
-        onSubmit={(value) => {
-          const task = value.trim()
+        onStart={(picked) => {
           setAsking(false)
-          if (!task) {
-            return
-          }
-          // With a pool to choose, ask where; else it starts here.
-          if (places && places.pools.length > 0) {
-            setPicking({ kind: 'where', spec: task })
-          } else {
-            void start(task, null)
-          }
+          void start(picked)
         }}
       />
     </>
   )
   return {
     refresh,
-    canMove: Boolean(places && places.targets.length > 0),
-    move: (row) => setPicking({ kind: 'move', row }),
-    newWorker: client && party ? () => setAsking(true) : null,
+    canMove: Boolean(places && places.fleet !== 'off' && places.targets.length > 0),
+    move: setMoving,
+    newWorker:
+      client && party
+        ? () => {
+            // The sheet opens on this chat's last choice once it is read; the default until then.
+            void recalledWorkerStart(party).then(setRemembered)
+            setAsking(true)
+          }
+        : null,
     sheets
   }
 }

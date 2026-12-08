@@ -17,7 +17,9 @@ import {
   type WorkerDockMove,
   type WorkerDockStart
 } from './worker-dock-move'
-import { readWorkerStartPools } from '../../../../../../../shared/orchestration/fleet-dashboard/worker-move-targets'
+import { readWorkerStartPlaces } from '../../../../../../../shared/orchestration/fleet-dashboard/worker-move-targets'
+import { chatWorkerStartParams } from '../../../../../../../shared/orchestration/fleet-dashboard/worker-start-choices'
+import { recalledWorkerStart, recordWorkerStart } from './worker-dock-start-memory'
 import { ORCHESTRATION_CONTRACT_VERSION } from '../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { useWorkerDockQueuedMoves } from './use-worker-dock-queued-moves'
 import {
@@ -214,19 +216,22 @@ export function useWorkerDockOwnerActions(
         : null,
     [fleetOn, moveOrQueue, party, t, target, track]
   )
-  // A person's start as this chat: here, or (fleet on) on a pod of a pool the coordinator has.
+  // A person's start as this chat: here, or (fleet on) on a host, any host or a pool's new pod.
   const start = useMemo<WorkerDockStart | null>(
     () =>
       party
         ? {
-            loadPools: async () =>
-              fleetOn
-                ? readWorkerStartPools(
-                    await callRuntimeRpc(target, 'orchestration.workerMoveTargets', {})
-                  )
-                : [],
-            start: async (spec, pool) => {
-              const params = { chat: party, spec, ...(pool ? { pool } : {}) }
+            // An older coordinator refuses the read with its fleet off: then only here, as before.
+            loadPlaces: async () =>
+              readWorkerStartPlaces(
+                await callRuntimeRpc(target, 'orchestration.workerMoveTargets', {
+                  forStart: true
+                }).catch(() => null)
+              ),
+            remembered: () => recalledWorkerStart(party),
+            remember: (choice) => recordWorkerStart(party, choice),
+            start: async (spec, place) => {
+              const params = chatWorkerStartParams(party, spec, place, place.agent)
               const requestId = createNonSecureContextUuid()
               if (target.kind === 'environment') {
                 await callRuntimeRpc(target, 'orchestration.chatWorkerStart', params, {
@@ -244,7 +249,7 @@ export function useWorkerDockOwnerActions(
             }
           }
         : null,
-    [fleetOn, party, target]
+    [party, target]
   )
   return {
     pending,
