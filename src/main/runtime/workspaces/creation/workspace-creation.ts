@@ -104,7 +104,12 @@ export abstract class OrcaRuntimeWithCreateManagedWorktree extends OrcaRuntimeWi
       effectiveCreatedWithAgent,
       effectiveDraftPaste
     } = await resolveManagedWorktreeCreateStartup(args, createSettings.disabledTuiAgents, {
-      agent: (...inputs) => this.buildStartupForAgent(repo, ...inputs),
+      agent: (agent, prompt, preferences, inputs) =>
+        this.buildStartupForAgent(repo, agent, prompt, preferences, {
+          ...inputs,
+          baseRef: args.baseBranch,
+          ...(args.startupAccountEnv ? { accountEnv: args.startupAccountEnv } : {})
+        }),
       draft: (...inputs) => this.buildStartupForDraft(repo, ...inputs)
     })
     const activationCallbacks = createdWorkspaceActivationCallbacks(
