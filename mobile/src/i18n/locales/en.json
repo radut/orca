@@ -99,7 +99,9 @@
     },
     "nativeChatSettingsScreen": {
       "defaultViewFooter": "Switch one session from its long-press menu.",
-      "openInChat": "Open agent sessions in chat"
+      "openInChat": "Open agent sessions in chat",
+      "queueFollowUps": "Queue follow-ups",
+      "queueFollowUpsFooter": "Messages you send from this phone while the agent works wait as cards until the turn ends. Off, they go into the running turn. Applies to chats on every computer."
     },
     "nativeChatText": {
       "heading": "Text",
@@ -284,8 +286,8 @@
       "minutes_one": "{{count}} minute",
       "minutes_other": "{{count}} minutes",
       "offline": "Connect to this computer to change its settings.",
-      "queueFollowUpsFooter": "Messages sent while the agent works wait as cards until the turn ends, instead of going into the running turn.",
-      "queueFollowUpsTitle": "Queue follow-ups",
+      "queueFollowUpsDesktopFooter": "Changes only Orca on this computer: there, messages sent while the agent works wait as cards until the turn ends. This phone uses its own Queue follow-ups switch in Chat settings.",
+      "queueFollowUpsDesktopTitle": "Queue follow-ups on its desktop",
       "sectionFooter": "Agent defaults, chats, workspaces and branch names are set on each computer and apply on every device.",
       "sectionTitle": "On your computers",
       "thisComputer": "this computer",

@@ -36,7 +36,7 @@ import { useMobileStructuredQueuedMessageControls } from '../input/queued-messag
 import { useMobileStructuredBackgroundTasks } from '../input/tasks/use-mobile-structured-background-tasks'
 import { useMobileStructuredSends } from '../composer/delivery/use-mobile-structured-sends'
 import { useMobileStructuredSendRecorded } from '../composer/delivery/mobile-structured-send-recorded-read'
-import { useMobileNativeChatQueueFollowUps as useQueueFollowUps } from '../preferences/use-mobile-native-chat-queue-follow-ups'
+import { useQueueFollowUpsFollowingShell } from '../preferences/mobile-queue-follow-ups-preference'
 import { useMobileStructuredStopOffer } from '../composer/delivery/use-mobile-structured-stop-offer'
 import { useMobileStructuredTurnIndicator } from '../transcript/ingestion/use-mobile-structured-turn-indicator'
 import { useMobileStructuredContextUsage } from '../composer/commands/use-mobile-structured-context-usage'
@@ -56,7 +56,6 @@ export function useMobileStructuredAgentSession(
   const {
     agent,
     client,
-    pairedHostClient: paired,
     connected,
     sessionId,
     sourceIdentity = '',
@@ -67,7 +66,7 @@ export function useMobileStructuredAgentSession(
   } = args
   // Gate queueing by capability while accepting published cards from every host.
   const queueCapable = hostSupport?.queuedMessages === true
-  const queueFollowUps = useQueueFollowUps(client, connected && enabled, sessionId, paired, enabled)
+  const queueFollowUps = useQueueFollowUpsFollowingShell()
   const sessionKey = structuredChatTranscriptIdentity(sourceIdentity, agent, sessionId)
   const commandPendingRef = useRef(false)
   const stateArgs = { client, sessionId, sessionKey, enabled, connected, onCommandsChanged }
