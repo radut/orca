@@ -1,5 +1,4 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Alert } from 'react-native'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -17,6 +16,7 @@ import {
   type QuickCommandDraft
 } from './quick-command-draft'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+import { showPageSafeAlert } from '../../platform/alerts/page-safe-alert'
 
 type Props = {
   visible: boolean
@@ -112,26 +112,24 @@ export function QuickCommandsSheet({
   const handleDelete = (command: TerminalQuickCommand) => {
     // Why: quick commands sync with desktop, so an accidental one-tap delete
     // removes shared data rather than only dismissing a local row.
-    Alert.alert(
-      t('common.delete', 'Delete'),
-      [
+    showPageSafeAlert({
+      title: t('common.delete', 'Delete'),
+      message: [
         command.label || t('session.quickCommandsSheet.untitled', 'Untitled'),
         t(
           'session.quickCommandsSheet.deleteConfirmMessage',
           'This quick command will be removed from your saved list.'
         )
       ].join('\n'),
-      [
-        { text: t('common.cancel', 'Cancel'), style: 'cancel' },
-        {
-          text: t('common.delete', 'Delete'),
-          style: 'destructive',
-          onPress: () => {
-            void persist({ type: 'delete', id: command.id })
-          }
+      cancelLabel: t('common.cancel', 'Cancel'),
+      confirm: {
+        label: t('common.delete', 'Delete'),
+        destructive: true,
+        onPress: () => {
+          void persist({ type: 'delete', id: command.id })
         }
-      ]
-    )
+      }
+    })
   }
 
   const handleSave = async () => {

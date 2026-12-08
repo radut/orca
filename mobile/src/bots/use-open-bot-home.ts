@@ -9,13 +9,13 @@ import { useRpcClientContext } from '../transport/connection/client-context'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { scopeRpcClientToExecutionHost } from '../worktree/execution-hosts/execution-host-scoped-rpc-client'
 import { botHomeWorktreeId, ensureBotHomeChat, type HostBot } from './host-bots-read'
-import { Alert } from 'react-native'
 import { botItemPaneKey } from '../../../src/shared/bots/bot-notification-pane-keys'
 import { translate } from '../i18n/mobile-i18n'
 import { botItemLinkMissingLine, botLinkUnreachableLine } from './bot-link-copy'
 import { linkedItemBot } from './bot-link-target'
 import { getUiIntlLocale } from '../i18n/ui-intl-locale'
 import { readBotItem } from './items/bot-item-operations'
+import { showPageSafeAlert } from '../platform/alerts/page-safe-alert'
 
 /** Where a bot runs: the paired computer that reaches it, and the server it relays, if any. */
 export type BotHomePlace = { pairedHostId: string; executionHost: ExecutionHostId }
@@ -72,7 +72,7 @@ export function useOpenBotHome({ standalone = false } = {}): (
       if (!client) {
         // An item is read on its computer; Home Chat would be the wrong place to land.
         if (item !== undefined) {
-          Alert.alert(botLinkUnreachableLine(translate, [], getUiIntlLocale()))
+          showPageSafeAlert({ title: botLinkUnreachableLine(translate, [], getUiIntlLocale()) })
           return
         }
         openHome()
@@ -87,11 +87,11 @@ export function useOpenBotHome({ standalone = false } = {}): (
           }
           if (read.kind !== 'read') {
             // Only the computer's answer that it has no such item says so; anything else is reach.
-            Alert.alert(
-              read.notFound
+            showPageSafeAlert({
+              title: read.notFound
                 ? botItemLinkMissingLine(translate)
                 : botLinkUnreachableLine(translate, [], getUiIntlLocale())
-            )
+            })
             return
           }
           const { uid, owner } = read.value.item
