@@ -15,6 +15,7 @@ import {
 import { checkGrantDirectory } from './worker-account-grant-directory'
 import { OrchestrationError } from '../orchestration-error'
 import { prepareWorkerClaudeHome } from './worker-claude-home-setup'
+import { linkGatewayCodexHistory } from './worker-gateway-codex-history'
 import { gatewayForwarderUrl } from '../../../credential-gateway/credential-gateway-host-forwarder'
 import { adoptLegacyGatewayDir } from '../../../credential-gateway/credential-gateway-legacy-dir'
 import { CREDENTIAL_GATEWAY_TOKEN_ENV } from '../../../credential-gateway/credential-gateway-env'
@@ -88,6 +89,7 @@ async function writeGatewayCodexConfig(home: string, gatewayUrl: string): Promis
     ''
   ].join('\n')
   await stageCredentialFile(join(home, 'config.toml'), config, { requirePrivateWindowsFile: true })
+  await linkGatewayCodexHistory(home)
 }
 
 /** Grants live under their coordinator, so two coordinators can never collide on one id. */
