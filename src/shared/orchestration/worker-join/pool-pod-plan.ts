@@ -52,9 +52,11 @@ export type PoolPlanInput = {
   members: ReadonlyMap<string, PoolPodMember>
   demands: readonly PoolDemand[]
   nowMs: number
+  /** Kept volumes no pod mounts (onRetire: reuse): a new pod takes one before a volume is made. */
+  freeVolumes?: readonly string[]
 }
 
-/** volume 'new': a fresh persistent volume named after the pod. */
+/** volume 'new': a fresh persistent volume named after the pod; a name: that kept volume. */
 export type PoolPodCreate = {
   size: JoinablePoolSize
   demand: string | null
@@ -153,6 +155,11 @@ function newestFirst(pods: readonly ObservedPoolPod[]): ObservedPoolPod[] {
  */
 export function planPoolPods(input: PoolPlanInput): PoolPlan {
   const { settings, defaultSize, persistence } = input
+  // A volume a start waits to come back on, or one a pod mounts, is never handed to another pod.
+  const spare = (input.freeVolumes ?? []).filter(
+    (v) => !input.demands.some((d) => d.volume === v) && !input.pods.some((p) => p.volume === v)
+  )
+  const newVolume = (): string | null => (persistence ? (spare.shift() ?? 'new') : null)
   const plan: PoolPlan = {
     create: [],
     delete: [],
@@ -265,7 +272,7 @@ export function planPoolPods(input: PoolPlanInput): PoolPlan {
     plan.create.push({
       size: demand.size,
       demand: demand.key,
-      volume: demand.volume ?? (persistence ? 'new' : null)
+      volume: demand.volume ?? newVolume()
     })
   }
   const deleted = new Set(plan.delete.map((d) => d.name))
@@ -278,7 +285,7 @@ export function planPoolPods(input: PoolPlanInput): PoolPlan {
   ) {
     warm++
     totals = add(totals, defaultSize)
-    plan.create.push({ size: defaultSize, demand: null, volume: persistence ? 'new' : null })
+    plan.create.push({ size: defaultSize, demand: null, volume: newVolume() })
   }
   plan.status = {
     busy: plan.status.busy,

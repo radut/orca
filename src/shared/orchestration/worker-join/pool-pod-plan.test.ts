@@ -232,4 +232,24 @@ describe('podSizeForStart', () => {
       ephemeralMib: 10240
     })
   })
+  it('reuses a free kept volume before making one, never a mounted or awaited one', () => {
+    const plan = planPoolPods(
+      input({
+        settings: { ...DEFAULT_ON_DEMAND_SETTINGS, minIdle: 0, maxPods: 5 },
+        persistence: true,
+        pods: [pod('vol-a', { volume: 'vol-a', phase: 'starting' })],
+        demands: [
+          { key: 's1', size: DEF, sinceMs: NOW - 3, volume: 'vol-b' },
+          { key: 's2', size: DEF, sinceMs: NOW - 2, volume: null },
+          { key: 's3', size: DEF, sinceMs: NOW - 1, volume: null }
+        ],
+        freeVolumes: ['vol-a', 'vol-b', 'vol-c']
+      })
+    )
+    expect(plan.create.map((c) => [c.demand, c.volume])).toEqual([
+      ['s1', 'vol-b'],
+      ['s2', 'vol-c'],
+      ['s3', 'new']
+    ])
+  })
 })
