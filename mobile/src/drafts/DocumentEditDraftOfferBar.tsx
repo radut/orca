@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native'
 import { MotionView } from '../components/motion/css-transition'
 import { useFadePresence } from '../components/motion/use-fade-presence'
-import { intlLocaleFor } from '../i18n/ui-intl-locale'
+import { intlLocaleFor, uiDateTimeFormat } from '../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import type { Translate } from '../i18n/mobile-i18n'
 import { mobileSessionReviewCommentStylesSheet } from '../source-control/review/review-notes/mobile-session-review-comment-styles'
@@ -9,15 +9,15 @@ import { feedback, pressedStyle } from '../theme/mobile-theme'
 import { useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { DocumentEditDraftOffer } from './use-document-edit-draft'
+import {
+  CLOCK_TIME,
+  SHORT_MONTH_DAY_TIME
+} from '../../../src/shared/i18n/regional-date-time-format'
 
 function savedAtLabel(savedAt: number, intlLocale: string): string {
   const saved = new Date(savedAt)
   const today = saved.toDateString() === new Date().toDateString()
-  return new Intl.DateTimeFormat(intlLocale, {
-    ...(today ? {} : { month: 'short', day: 'numeric' }),
-    hour: 'numeric',
-    minute: '2-digit'
-  }).format(saved)
+  return uiDateTimeFormat(today ? CLOCK_TIME : SHORT_MONTH_DAY_TIME, intlLocale).format(saved)
 }
 
 /** What the offer says: when the edits are from, and whether the desktop file moved on since. */
