@@ -19,6 +19,7 @@ import { readHostLeases } from './host-lease-states'
 import { ensureHostLeases } from './host-liveness-hooks'
 import { listRegisteredHosts } from './host-registry'
 import { jobGatewayEnv } from './credential-gateway/gateway-job-env'
+import { seedJobWorktree } from './host-job-seed'
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -105,6 +106,15 @@ async function sendJobCreate(runtime: OrcaRuntimeService, jobId: string): Promis
   const gone = hostGoneReason(runtime, job)
   if (gone) {
     settleHostJob(runtime, jobId, { state: 'lost', error: gone })
+    return 'settled'
+  }
+  // A pool pod placed without the job's worktree clones the job's repo first.
+  const unseeded = await seedJobWorktree(runtime, jobId)
+  if (unseeded !== null) {
+    settleHostJob(runtime, jobId, { state: 'failed', error: unseeded })
+    return 'settled'
+  }
+  if (getHostJob(db, jobId)?.state !== 'starting') {
     return 'settled'
   }
   if (!claimHostJobSend(db, jobId)) {
