@@ -1334,6 +1334,7 @@
     "orchestration.spreadPlan",
     "orchestration.fleetSnapshot",
     "orchestration.fleetEvents",
+    "orchestration.fleetHistory",
     "orchestration.fleetSubscribe",
     "orchestration.fleetRefresh",
     "orchestration.fleetHostDrain",
