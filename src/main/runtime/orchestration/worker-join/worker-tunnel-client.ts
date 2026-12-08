@@ -13,6 +13,7 @@ import {
   type ReplyPayloadValue
 } from './worker-tunnel-handshake'
 import { workerMachineKey } from './worker-machine-key'
+import { isPoolManager, podJoinToken } from './pool-manager/pool-manager-role'
 import type { WorkerJoinHost } from './worker-join-host'
 import {
   clearWorkerJoinedState,
@@ -160,6 +161,7 @@ export class WorkerTunnelClient {
     }
     this.coordinatorDeviceId = parsePairingCode(pairingCode)?.pairedDeviceId ?? null
     const installationId = await this.deps.installationId()
+    const podToken = await podJoinToken()
     const name = (this.deps.instanceName ?? process.env.ORCA_INSTANCE_ID ?? hostname()).slice(
       0,
       128
@@ -169,7 +171,13 @@ export class WorkerTunnelClient {
       tokenId: this.target.link.tokenId,
       secret: this.target.link.secret,
       pairingCode,
-      facts: { name, installationId, machineKey: workerMachineKey(publicKeyB64, installationId) }
+      facts: {
+        name,
+        installationId,
+        machineKey: workerMachineKey(publicKeyB64, installationId),
+        ...(isPoolManager() ? { role: 'pool-manager' as const } : {}),
+        ...(podToken ? { podToken } : {})
+      }
     })
     ws.send(hello.message)
     return hello.secretKey
