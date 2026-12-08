@@ -32766,7 +32766,6 @@
     "runsOn": "Executa em {{name}}",
     "kindLine": "Tipo: {{kind}}",
     "poolLine": "Pool: {{pool}}",
-    "openInFleet": "Clique para mostrar no Fleet",
-    "localCoordinator": "{{local}} · coordenador"
+    "openInFleet": "Clique para mostrar no Fleet"
   }
 }

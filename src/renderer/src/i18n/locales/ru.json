@@ -33713,7 +33713,6 @@
     "runsOn": "Работает на {{name}}",
     "kindLine": "Тип: {{kind}}",
     "poolLine": "Пул: {{pool}}",
-    "openInFleet": "Нажмите, чтобы показать во Fleet",
-    "localCoordinator": "{{local}} · координатор"
+    "openInFleet": "Нажмите, чтобы показать во Fleet"
   }
 }
