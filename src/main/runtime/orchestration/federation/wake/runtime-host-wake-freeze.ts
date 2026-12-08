@@ -6,7 +6,7 @@ import {
   type WorkerStopReceipt
 } from '../../../../../shared/orchestration/workers/orchestration-worker-stop-receipt'
 import { HostWakeFreeze } from './host-wake-freeze'
-import { HostRelayPause } from './host-relay-pause'
+import { HostGatewayPause } from './host-gateway-pause'
 import { listWakeHoldsForHome } from '../../db/federation/wake-hold-store'
 
 type WakeFreezeRuntime = OrcaRuntimeService
@@ -83,17 +83,17 @@ function isConfirmedStop(stop: WorkerStopReceipt): boolean {
   )
 }
 
-const relayPauses = new WeakMap<WakeFreezeRuntime, HostRelayPause>()
+const gatewayPauses = new WeakMap<WakeFreezeRuntime, HostGatewayPause>()
 
-/** Starts the relay check on a worker host whose only route out is the coordinator's relay
+/** Starts the credential gateway check on a worker host whose only route out is the coordinator's gateway
  *  (ORCA_GATEWAY_HEALTH_URL); a host without one never pauses for it. */
-export function runtimeHostRelayPause(
+export function runtimeHostGatewayPause(
   runtime: WakeFreezeRuntime,
   healthUrl = process.env.ORCA_GATEWAY_HEALTH_URL?.trim()
-): HostRelayPause | null {
-  let pause = relayPauses.get(runtime)
+): HostGatewayPause | null {
+  let pause = gatewayPauses.get(runtime)
   if (!pause) {
-    pause = new HostRelayPause({
+    pause = new HostGatewayPause({
       db: () => {
         try {
           return runtime.getOrchestrationDb()
@@ -101,7 +101,7 @@ export function runtimeHostRelayPause(
           return null
         }
       },
-      relayAnswers: async () => {
+      gatewayAnswers: async () => {
         if (!healthUrl) {
           return true
         }
@@ -113,11 +113,11 @@ export function runtimeHostRelayPause(
         await getProviderForPty(ptyId).sendSignal(ptyId, signal)
       }
     })
-    relayPauses.set(runtime, pause)
+    gatewayPauses.set(runtime, pause)
     if (healthUrl) {
       pause.start()
     } else {
-      // No relay configured (any more): pauses from an earlier configuration end, retried until drained;
+      // No gateway configured (any more): pauses from an earlier configuration end, retried until drained;
       // wake holds are kept.
       pause.drain()
     }
@@ -125,7 +125,7 @@ export function runtimeHostRelayPause(
   return healthUrl ? pause : null
 }
 
-/** Whether this host paused its remote-owned work for a lost relay; no ids, so any client may see it. */
-export function runtimeRelayPaused(runtime: WakeFreezeRuntime): boolean {
-  return relayPauses.get(runtime)?.paused ?? false
+/** Whether this host paused its remote-owned work for a lost gateway; no ids, so any client may see it. */
+export function runtimeGatewayPaused(runtime: WakeFreezeRuntime): boolean {
+  return gatewayPauses.get(runtime)?.paused ?? false
 }

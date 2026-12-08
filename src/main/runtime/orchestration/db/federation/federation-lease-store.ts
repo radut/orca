@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS federation_server_leases (
   away_reason       TEXT,
   away_expected     INTEGER NOT NULL DEFAULT 0,
   wake_holds        TEXT,
-  relay_paused      INTEGER NOT NULL DEFAULT 0,
+  gateway_paused    INTEGER NOT NULL DEFAULT 0,
   evidence          TEXT
 );
 CREATE TABLE IF NOT EXISTS federation_dispatch_leases (
@@ -65,7 +65,7 @@ type ServerLeaseRow = {
   away_reason: string | null
   away_expected: number
   wake_holds: string | null
-  relay_paused: number
+  gateway_paused: number
   evidence: string | null
 }
 
@@ -130,7 +130,7 @@ function toServerLease(row: ServerLeaseRow): FederationServerLease {
     awayReason: row.away_reason as FederationAwayReason | null,
     awayExpected: row.away_expected === 1,
     wakeHolds: parseJson<FederationServerLease['wakeHolds']>(row.wake_holds) ?? [],
-    relayPaused: row.relay_paused === 1,
+    gatewayPaused: row.gateway_paused === 1,
     evidence: parseJson<FederationLeaseEvidence>(row.evidence)
   }
 }
@@ -158,7 +158,7 @@ export function writeServerLease(db: OrchestrationDb, lease: FederationServerLea
   db.db
     .prepare(
       `INSERT INTO federation_server_leases
-         (environment_id, environment_name, state, runtime_id, host_incarnation, last_seen_at, suspect_since, lost_at, lost_reason, condition, away_since, away_reason, away_expected, wake_holds, relay_paused, evidence)
+         (environment_id, environment_name, state, runtime_id, host_incarnation, last_seen_at, suspect_since, lost_at, lost_reason, condition, away_since, away_reason, away_expected, wake_holds, gateway_paused, evidence)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(environment_id) DO UPDATE SET
          environment_name = excluded.environment_name, state = excluded.state,
@@ -167,7 +167,7 @@ export function writeServerLease(db: OrchestrationDb, lease: FederationServerLea
          lost_reason = excluded.lost_reason, condition = excluded.condition,
          away_since = excluded.away_since, away_reason = excluded.away_reason,
          away_expected = excluded.away_expected, wake_holds = excluded.wake_holds,
-         relay_paused = excluded.relay_paused, evidence = excluded.evidence`
+         gateway_paused = excluded.gateway_paused, evidence = excluded.evidence`
     )
     .run(
       lease.environmentId,
@@ -184,7 +184,7 @@ export function writeServerLease(db: OrchestrationDb, lease: FederationServerLea
       lease.awayReason,
       lease.awayExpected ? 1 : 0,
       lease.wakeHolds.length > 0 ? JSON.stringify(lease.wakeHolds) : null,
-      lease.relayPaused ? 1 : 0,
+      lease.gatewayPaused ? 1 : 0,
       lease.evidence ? JSON.stringify(lease.evidence) : null
     )
 }

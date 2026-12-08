@@ -6,7 +6,7 @@ import { commandEvidenceProvider } from './federation-lease-evidence'
 import { evidenceNamePattern } from './federation-lease-providers'
 import { FederationLeaseMonitor } from './federation-lease-monitor'
 import { federationLeaseConfig } from './federation-lease-probe'
-import { runtimeHostRelayPause, runtimeHostWakeFreeze } from '../wake/runtime-host-wake-freeze'
+import { runtimeHostGatewayPause, runtimeHostWakeFreeze } from '../wake/runtime-host-wake-freeze'
 import { isWorkerFleetOn } from '../worker-fleet-switch'
 
 type LeaseRuntime = {
@@ -25,7 +25,7 @@ export function ensureFederationLiveness(
   }
   runtimeFederationLeases(runtime, transport).ensure()
   runtimeHostWakeFreeze(runtime)
-  runtimeHostRelayPause(runtime)
+  runtimeHostGatewayPause(runtime)
   startWorkerAutoResume(runtime)
   void import('../../fleet-dashboard/queued-moves/queued-move-runner')
     .then((module) => module.resumeQueuedMoves(runtime))
@@ -81,7 +81,7 @@ export function withDispatchLeases<T extends { workers: readonly { dispatchId: s
   }
 }
 
-/** One row read, for per-request gates such as the relay: a host is usable unless it left or was lost.
+/** One row read, for per-request gates such as the credential gateway: a host is usable unless it left or was lost.
  *  A host with no lease (never watched) is usable. */
 export function isServerUsable(runtime: LeaseRuntime, environmentId: string): boolean {
   try {
