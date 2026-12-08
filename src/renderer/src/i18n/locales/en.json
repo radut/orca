@@ -24397,6 +24397,15 @@
         "copyRemoteImageUrl": "Copy image URL",
         "loadRemoteImage": "Load image",
         "openRemoteImageInBrowser": "Open in browser"
+      },
+      "move": {
+        "thisComputer": "this computer",
+        "moving": "Moving the chat to {{name}}…",
+        "moved": "Chat moved to {{name}}",
+        "failed": "The chat was not moved: {{reason}}",
+        "moveToHost": "Move to host…",
+        "loading": "Loading hosts…",
+        "noHosts": "No paired host to move to"
       }
     },
     "tab": {
