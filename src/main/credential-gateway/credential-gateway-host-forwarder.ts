@@ -80,7 +80,7 @@ function answerHeaders(headers: IncomingMessage['headers']): IncomingMessage['he
 function forward(tls: Tls, req: IncomingMessage, res: ServerResponse, ownUrl: string): void {
   const upstream = httpsRequest(
     {
-      host: tls.gateway.hostname,
+      host: tls.gateway.hostname.replace(/^\[|\]$/g, ''),
       port: tls.gateway.port || 443,
       path: req.url ?? '/',
       method: req.method,
@@ -94,6 +94,7 @@ function forward(tls: Tls, req: IncomingMessage, res: ServerResponse, ownUrl: st
       cert: tls.cert,
       key: tls.key,
       ca: tls.ca,
+      rejectUnauthorized: true,
       minVersion: 'TLSv1.3'
     },
     (answer) => {
@@ -129,11 +130,19 @@ let starting: Promise<string | null> | null = null
  * certificate on the way to the coordinator's gateway (Codex cannot present one itself). Null when
  * this host has no client certificate, so the grant keeps the credential gateway's own address.
  */
-export function gatewayForwarderUrl(): Promise<string | null> {
+export async function gatewayForwarderUrl(expectedGatewayUrl?: string): Promise<string | null> {
   starting ??= startForwarder().finally(() => {
     starting = null
   })
-  return starting
+  const url = await starting
+  if (
+    expectedGatewayUrl &&
+    running &&
+    new URL(running.gatewayUrl).href !== new URL(expectedGatewayUrl).href
+  ) {
+    return null
+  }
+  return url
 }
 
 async function startForwarder(): Promise<string | null> {
