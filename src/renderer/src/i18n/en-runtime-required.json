@@ -4504,6 +4504,7 @@
       "ttlMinutes": "{{n}} minutes",
       "usedOf": "{{n}} of {{max}} used",
       "ondemand": {
+        "agentsShort": "{{used}}/{{slots}} agents",
         "short": "{{busy}} busy · {{idle}} idle · {{starting}} starting / {{max}}",
         "waitingManager": "Waiting for its manager to join"
       }

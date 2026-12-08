@@ -9749,7 +9749,8 @@
         "save": "Save",
         "editNeedsHelm": "Image, storage and other chart values need a helm upgrade: after saving, the card offers Copy upgrade command. Pods, sizes, limits and trust apply now.",
         "editAppliesNow": "Applies now: the manager picks these up within seconds, no helm needed. Image and storage changes need a helm upgrade.",
-        "modeOnDemand": "One per worker (on demand)"
+        "agentsPerPodOnDemandHint": "Agents one pod runs at once; a pod is added only when every pod is full. Auto: one per 1 CPU and 2 GiB of the pod size. 1: a pod per agent.",
+        "modeOnDemandAgents": "As agents need them (on demand)"
       },
       "workers": {
         "pool": "pool {{name}}",
