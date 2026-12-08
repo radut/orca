@@ -4444,9 +4444,6 @@
       "loading": "Загрузка разговора…"
     },
     "tabsSheet": {
-      "needsYou": "Требуют вашего внимания",
-      "working": "В работе",
-      "everythingElse": "Всё остальное",
       "closeTab": "Закрыть {{title}}",
       "panes_one": "{{count}} панель",
       "panes_few": "{{count}} панели",
@@ -4456,7 +4453,6 @@
       "stopWaiting": "{{title}} ждёт вас. При закрытии вкладки работа остановится.",
       "stopWorking": "{{title}} ещё работает. При закрытии вкладки работа остановится.",
       "stopConfirm": "Остановить и закрыть",
-      "olderCount": "Более старых: {{count}}",
       "closeFinished_few": "Закрыть {{count}} завершённые вкладки",
       "closeFinished_many": "Закрыть {{count}} завершённых вкладок",
       "closeFinished_one": "Закрыть {{count}} завершённую вкладку",
