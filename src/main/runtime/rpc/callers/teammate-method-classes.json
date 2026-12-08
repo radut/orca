@@ -1303,6 +1303,7 @@
     "orchestration.sessionArchiveSupersede",
     "orchestration.workerMove",
     "orchestration.workerMoveTargets",
+    "orchestration.chatWorkerStart",
     "orchestration.sessionArchiveDescribe",
     "orchestration.sessionArchiveRead",
     "orchestration.sessionArchiveImportBegin",
