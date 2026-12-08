@@ -3713,9 +3713,9 @@
       "joined": "{{n}} joined",
       "noExpiry": "no expiry",
       "ondemand": {
+        "agentsShort": "{{used}}/{{slots}} agents",
         "short": "{{busy}} busy · {{idle}} idle · {{starting}} starting / {{max}}",
-        "waitingManager": "Waiting for its manager to join",
-        "agentsShort": "{{used}}/{{slots}} agents"
+        "waitingManager": "Waiting for its manager to join"
       },
       "revoked": "revoked",
       "ttlHour": "1 hour",

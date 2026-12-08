@@ -31632,7 +31632,6 @@
       "stateIdle": "アイドル",
       "error": "Agent を読めません: {{reason}}",
       "bot": "ボット {{name}}",
-      "more": "ほか {{n}} 件",
       "placed": "配置済みワーカー ({{n}})"
     },
     "queuedMove": {

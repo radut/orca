@@ -284,6 +284,7 @@ export function MobileFleetScreen() {
             {tab === 'hosts' ? (
               <MobileFleetWorkerTree
                 snapshot={snapshot}
+                selfKey={hostId}
                 hostName={hostName}
                 joined={joinable ? join.workers : null}
                 actions={actions}

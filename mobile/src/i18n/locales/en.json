@@ -9995,7 +9995,7 @@
       "remoteHosts": "Hosts, not workers ({{n}})"
     },
     "agents": {
-      "more": "and {{n}} more"
+      "showAllIdle": "Show all {{n}} idle"
     },
     "queuedMove": {
       "badge": "Moving to {{host}} after this turn",

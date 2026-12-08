@@ -34227,8 +34227,8 @@
       "stateIdle": "idle",
       "error": "agents not readable: {{reason}}",
       "bot": "bot {{name}}",
-      "more": "and {{n}} more",
-      "placed": "Placed workers ({{n}})"
+      "placed": "Placed workers ({{n}})",
+      "showAllIdle": "Show all {{n}} idle"
     },
     "queuedMove": {
       "queued": "Queued: moves to {{host}} when the current turn ends",

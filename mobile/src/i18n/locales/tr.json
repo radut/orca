@@ -9292,9 +9292,6 @@
       "pool": "Havuz {{name}} · {{n}} üye · {{load}} çalışıyor",
       "remoteHosts": "Ana bilgisayarlar, çalışan değil ({{n}})"
     },
-    "agents": {
-      "more": "ve {{n}} tane daha"
-    },
     "queuedMove": {
       "badge": "Bu turdan sonra {{host}} üzerine taşınıyor",
       "moving": "{{host}} üzerine taşınıyor…",
