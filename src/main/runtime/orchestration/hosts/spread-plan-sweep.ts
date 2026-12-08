@@ -29,6 +29,7 @@ import { observedRamMib } from '../db/hosts/work-usage-store'
 import { projectKeysFor, projectWorkerCount } from './project-worker-limit'
 import { POOL_HEADROOM_PLAN_MAX_AGE_MS, readPoolHeadroom } from './pools/host-pool-growth'
 import { workerAccountCandidates } from '../worker-accounts/worker-account-candidates'
+import { onDemandPlanPools } from '../worker-join/pool-manager/on-demand-pool-placement'
 
 type PlanParams = ReturnType<typeof SpreadPlanParams.parse>
 
@@ -44,7 +45,7 @@ const RUNNING = new Set(['creating', 'ready', 'resuming', 'suspending', 'destroy
 
 async function planPools(runtime: OrcaRuntimeService, notes: string[]): Promise<PlanPool[]> {
   const db = runtime.getOrchestrationDb()
-  return Promise.all(
+  const recipePools = await Promise.all(
     listHostPools(db).map(async (pool) => {
       const members = listPoolMembers(db, pool.name).filter((m) => m.state !== 'failed')
       const uses: PoolMemberUse[] = members.map((m) => ({
@@ -83,6 +84,7 @@ async function planPools(runtime: OrcaRuntimeService, notes: string[]): Promise<
       }
     })
   )
+  return [...recipePools, ...onDemandPlanPools(runtime)]
 }
 
 async function planAccountsInput(
