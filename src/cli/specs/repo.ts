@@ -70,6 +70,18 @@ export const REPO_COMMAND_SPECS: CommandSpec[] = [
     notes: ["Shows one host's copy again; on a paired Orca server, for everyone connected to it."]
   },
   {
+    path: ['repo', 'remove'],
+    aliases: [['repo', 'rm']],
+    summary: 'Remove a project from Orca',
+    usage: 'orca repo remove --repo <selector> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'repo'],
+    notes: [
+      'Orca forgets the project and stops its terminals; its files and worktrees stay on disk. Use repo hide to only take it out of the sidebar.',
+      'A selector matching more than one repo is refused; pass the id: or path: the error lists.'
+    ],
+    examples: ['orca repo remove --repo id:<repoId> --json']
+  },
+  {
     path: ['repo', 'set-base-ref'],
     summary: "Set the repo's default base ref for future worktrees",
     usage: 'orca repo set-base-ref --repo <selector> --ref <ref> [--json]',
