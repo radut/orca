@@ -84,6 +84,22 @@ describe('placeOnHosts', () => {
     expect(!verdict.ok && verdict.reason).toContain('a is draining')
   })
 
+  it('lists a pod its pool is closing among the refusals, as a wait for room', () => {
+    const verdict = placeOnHosts(
+      [
+        host('vm', 'live', { maxWorkers: 1, load: 1 }),
+        host('pod', 'live', { hostClass: 'ephemeral', maxWorkers: 2, closing: true })
+      ],
+      { selector: { kind: 'any' }, weight: 'heavy' }
+    )
+    expect(verdict).toMatchObject({
+      ok: false,
+      reason:
+        'No host can take heavy work for --on any: vm is full (1/1 workers); pod is an on-demand pod being removed or cleaned.',
+      roomOnly: true
+    })
+  })
+
   it('never puts heavy work on the coordinator, and prefers other hosts for light work', () => {
     const coordinator = host('local', null)
     expect(placeOnHosts([coordinator], { selector: { kind: 'any' }, weight: 'heavy' }).ok).toBe(
