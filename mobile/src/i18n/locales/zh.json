@@ -9139,6 +9139,30 @@
     "computerUse": {
       "ready": "电脑操作",
       "unavailable": "电脑操作不可用"
+    },
+    "usage": {
+      "loading": "正在读取用量…",
+      "old": "请更新此主机上的 Orca 以查看按工作区的用量。",
+      "error": "主机没有响应：{{reason}}",
+      "empty": "此主机上没有运行终端或代理。",
+      "cpu": "CPU {{value}}%",
+      "terminal": "终端 {{n}}",
+      "pid": "pid {{pid}}",
+      "title": "按工作区的用量",
+      "sortBy": "排序方式",
+      "sort": {
+        "memory": "内存",
+        "cpu": "CPU",
+        "name": "名称"
+      },
+      "column": {
+        "name": "名称",
+        "cpu": "CPU",
+        "memory": "内存"
+      },
+      "summary_other": "{{memory}} · CPU {{cpu}}% · {{count}} 个工作区",
+      "terminalCount_other": "{{count}} 个终端",
+      "workspaceCount_other": "{{count}} 个工作区"
     }
   },
   "hostFolders": {

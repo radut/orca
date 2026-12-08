@@ -8977,6 +8977,36 @@
     "computerUse": {
       "ready": "Contrôle de l’ordinateur",
       "unavailable": "Contrôle de l’ordinateur indisponible"
+    },
+    "usage": {
+      "loading": "Lecture de l’utilisation…",
+      "old": "Mettez à jour Orca sur cet hôte pour voir son utilisation par espace de travail.",
+      "error": "L’hôte n’a pas répondu : {{reason}}",
+      "empty": "Aucun terminal ni agent ne tourne sur cet hôte.",
+      "cpu": "CPU {{value}} %",
+      "terminal": "Terminal {{n}}",
+      "pid": "pid {{pid}}",
+      "title": "Utilisation par espace de travail",
+      "sortBy": "Trier par",
+      "sort": {
+        "memory": "Mémoire",
+        "cpu": "CPU",
+        "name": "Nom"
+      },
+      "column": {
+        "name": "Nom",
+        "cpu": "CPU",
+        "memory": "Mém."
+      },
+      "summary_one": "{{memory}} · CPU {{cpu}} % dans {{count}} espace de travail",
+      "summary_many": "{{memory}} · CPU {{cpu}} % dans {{count}} espaces de travail",
+      "summary_other": "{{memory}} · CPU {{cpu}} % dans {{count}} espaces de travail",
+      "terminalCount_one": "{{count}} terminal",
+      "terminalCount_many": "{{count}} terminaux",
+      "terminalCount_other": "{{count}} terminaux",
+      "workspaceCount_one": "{{count}} espace de travail",
+      "workspaceCount_many": "{{count}} espaces de travail",
+      "workspaceCount_other": "{{count}} espaces de travail"
     }
   },
   "hostFolders": {
