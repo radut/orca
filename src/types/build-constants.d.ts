@@ -12,3 +12,6 @@ declare const ORCA_BUILD_COMMIT: string
 
 // The worker image (repository@sha256:...) the release pipeline built for this version; empty otherwise.
 declare const ORCA_DEFAULT_WORKER_IMAGE: string
+
+// The oci:// worker pool chart the release pipeline published at this version; empty otherwise.
+declare const ORCA_DEFAULT_WORKER_CHART: string
