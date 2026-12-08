@@ -33889,6 +33889,7 @@
       "hours": "{{n}} h"
     },
     "job": {
+      "seeding": "job cloning {{repo}}",
       "state": "job {{state}}"
     },
     "settings": {
@@ -34121,8 +34122,8 @@
       },
       "ondemand": {
         "disk": "Disk (GiB)",
-        "minIdle": "Min idle pods",
-        "minIdleHint": "Ready pods of the default size, so a start takes seconds. 0: a pod per start only.",
+        "minIdle": "Min free agent slots",
+        "minIdleHint": "Free agent slots kept ready, on running pods first and else on warm pods, so a start takes seconds. 0: a pod per start only.",
         "maxPods": "Max pods",
         "maxPodsHint": "Busy and idle together; more starts wait in a queue.",
         "none": "none",
