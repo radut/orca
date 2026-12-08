@@ -39,6 +39,9 @@ export class LazyRuntimeNestedRepoImport {
   scan: RuntimeNestedRepoImport['scan'] = async (...args) => (await this.load()).scan(...args)
 
   import: RuntimeNestedRepoImport['import'] = async (...args) => (await this.load()).import(...args)
+
+  findExistingCheckouts: RuntimeNestedRepoImport['findExistingCheckouts'] = async (...args) =>
+    (await this.load()).findExistingCheckouts(...args)
 }
 
 export class LazyRuntimeRepositoryCloneController {
