@@ -5,7 +5,7 @@ import { drainHost } from '../fleet-dashboard/fleet-host-drain'
 import { fleetHostId, type FleetActionContext } from '../fleet-dashboard/fleet-owner-gate'
 import { OrchestrationError } from '../orchestration-error'
 import { activePoolMembers, getJoinedWorker, retireJoinedWorker } from './joined-worker-store'
-import { coordinatorWorkerTunnels } from './worker-join-wiring'
+import { coordinatorWorkerTunnels } from './coordinator-worker-tunnels-instance'
 
 export type JoinedWorkerRemoval =
   | { environmentId: string; removed: true }
@@ -13,7 +13,10 @@ export type JoinedWorkerRemoval =
 
 /** Retires a joined worker: its installation never joins again, its pairing and tunnel go.
  *  Nothing new is placed there from now on (it is drained first). */
-async function retire(runtime: OrcaRuntimeService, environmentId: string): Promise<void> {
+export async function retireJoinedHost(
+  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
+  environmentId: string
+): Promise<void> {
   const worker = getJoinedWorker(runtime.getOrchestrationDb(), environmentId)
   retireJoinedWorker(runtime.getOrchestrationDb(), environmentId)
   if (worker) {
@@ -48,7 +51,7 @@ export async function removeJoinedWorker(
   if (remaining > 0) {
     return { environmentId, removed: false, draining: true, remaining }
   }
-  await retire(runtime, environmentId)
+  await retireJoinedHost(runtime, environmentId)
   return { environmentId, removed: true }
 }
 
@@ -59,7 +62,7 @@ export async function retirePoolMembers(
 ): Promise<number> {
   const members = activePoolMembers(runtime.getOrchestrationDb(), pool)
   for (const member of members) {
-    await retire(runtime, member.environmentId)
+    await retireJoinedHost(runtime, member.environmentId)
   }
   return members.length
 }
