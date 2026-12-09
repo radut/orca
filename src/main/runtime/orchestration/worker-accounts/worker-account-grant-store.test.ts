@@ -1,8 +1,18 @@
 import { mkdtempSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { putWorkerAccountGrant, workerAccountGrantLaunchEnv } from './worker-account-grant-store'
+
+// Seeding copies the running user's own Claude state; a test never reads it.
+vi.mock('./worker-claude-home-setup', async () => {
+  const { mkdir } = await import('node:fs/promises')
+  return {
+    prepareWorkerClaudeHome: async (home: string) => {
+      await mkdir(home, { recursive: true, mode: 0o700 })
+    }
+  }
+})
 
 const PEER = 'peer-a'
 
