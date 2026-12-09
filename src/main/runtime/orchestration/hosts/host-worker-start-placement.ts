@@ -16,7 +16,7 @@ import { startNeeds } from './host-start-needs'
 import { observedRamMib } from '../db/hosts/work-usage-store'
 import { placeAttachedStart } from './host-attach-placement'
 import { paramsFor, placeOnNamedHost, type PlacedStart } from './host-named-placement'
-import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
+import { reportsLogins } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { projectKeysOf } from './project-worker-limit'
 import { WORKER_ACCOUNT_SELECTED } from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import {
@@ -94,8 +94,7 @@ export async function placeWorkerStart(
     const account =
       values.account === undefined &&
       server &&
-      agent &&
-      LOGIN_REPORTING_AGENTS.includes(agent) &&
+      reportsLogins(agent) &&
       hostLendsSelectedAccount(runtime, server)
         ? { account: WORKER_ACCOUNT_SELECTED }
         : {}
@@ -126,8 +125,7 @@ export async function placeWorkerStart(
         waitMs,
         prefer: typeof values.prefer === 'string' ? values.prefer : undefined,
         sizeSource: source,
-        viaCoordinatorAccount:
-          typeof values.account === 'string' && !!agent && LOGIN_REPORTING_AGENTS.includes(agent),
+        viaCoordinatorAccount: typeof values.account === 'string' && reportsLogins(agent),
         projectKeys: projectKeysOf(runtime.getOrchestrationDb(), values)
       })
   try {
