@@ -307,9 +307,53 @@ const placed = [
     where: { kind: 'pool', name: 'pool-member-7', pool: 'k8s' }
   })
 ]
+const GIB = 1024
 const starter: WorkerDockStart = {
-  loadPools: async () => ['k8s'],
-  start: async () => {}
+  loadPlaces: async () => ({
+    fleet: 'on',
+    pools: ['k8s'],
+    targets: [
+      {
+        id: 'here',
+        name: null,
+        agents: ['claude', 'codex'],
+        load: 1,
+        cap: null,
+        ramLeftMib: 9 * GIB
+      },
+      {
+        id: 'env-build-box',
+        name: 'build-box',
+        worker: true,
+        agents: ['claude', 'codex', 'opencode'],
+        load: 1,
+        cap: 4,
+        ramLeftMib: 22 * GIB
+      },
+      {
+        id: 'env-vm-2',
+        name: 'vm-2',
+        worker: true,
+        agents: ['claude'],
+        load: 2,
+        cap: 2,
+        ramLeftMib: 3 * GIB,
+        blocked: 'full'
+      },
+      { id: 'env-laptop', name: 'old-laptop', worker: true, agents: null, blocked: 'away' },
+      {
+        id: 'env-pod-1',
+        name: 'pool-member-7',
+        worker: true,
+        agents: ['claude'],
+        pool: 'k8s',
+        load: 1
+      }
+    ]
+  }),
+  start: async () => {},
+  remembered: () => null,
+  remember: () => {}
 }
 export const openPlaces360 = defineFixture({
   width: 360,
@@ -319,12 +363,29 @@ export const openPlaces360 = defineFixture({
     </WorkerDockStartContext.Provider>
   )
 })
-export const newWorkerInPool = defineFixture({
+export const newWorkerRunsOn = defineFixture({
   width: 560,
   render: () => (
     <WorkerDockStartContext.Provider value={starter}>
-      <div className="h-[340px]" />
+      <div className="h-[420px]" />
       <WorkerDockNewWorkerDialog onClose={() => {}} />
     </WorkerDockStartContext.Provider>
   )
+})
+const settle = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+export const newWorkerRunsOnOpen = defineFixture({
+  width: 560,
+  render: () => (
+    <WorkerDockStartContext.Provider value={starter}>
+      <div className="h-[620px]" />
+      <WorkerDockNewWorkerDialog onClose={() => {}} />
+    </WorkerDockStartContext.Provider>
+  ),
+  interact: async () => {
+    await settle(200)
+    const trigger = document.querySelector<HTMLElement>('[role="dialog"] [role="combobox"]')
+    trigger?.focus()
+    trigger?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    await settle(250)
+  }
 })
