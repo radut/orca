@@ -3,6 +3,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { HOST_TRUST_TIERS, WORK_WEIGHTS } from '../hosts/host-registry-contract'
 import { HOST_JOIN_LINK_MAX_TTL_SECONDS, JOIN_LINK_KINDS } from './worker-join-contract'
 import { JOIN_LINK_MAX_CHARACTERS } from './worker-join-link'
+import { JOINABLE_POOL_MODES, POOL_MANAGER_LINK_LABEL } from './pool-on-demand-settings'
 
 const poolName = () =>
   z
@@ -24,6 +25,9 @@ export const WorkerJoinLinkCreateParams = lazyZodSchema(() =>
     .refine((p) => (p.kind === 'pool') === (p.pool !== undefined), {
       message: 'pool links name their pool; host links name none'
     })
+    .refine((p) => p.label !== POOL_MANAGER_LINK_LABEL, {
+      message: `${POOL_MANAGER_LINK_LABEL} is reserved for the pool manager's own link`
+    })
 )
 
 export const WorkerJoinLinkListParams = lazyZodSchema(() => z.object({}).strict())
@@ -39,6 +43,29 @@ export const JoinedWorkerRemoveParams = lazyZodSchema(() =>
 export const WORKER_IMAGE_DIGEST = /^[a-z0-9][a-z0-9._/:-]*@sha256:[0-9a-f]{64}$/
 const K8S_NAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 
+const PodSize = () =>
+  z
+    .object({
+      cpu: z.number().positive().max(64),
+      memoryMib: z.number().int().min(512).max(262_144),
+      ephemeralMib: z.number().int().nonnegative().max(1_048_576).default(0)
+    })
+    .strict()
+
+export const OnDemandSettingsSchema = lazyZodSchema(() =>
+  z
+    .object({
+      minIdle: z.number().int().min(0).max(64),
+      maxPods: z.number().int().min(1).max(256),
+      maxSize: PodSize().nullable(),
+      totalCpu: z.number().positive().max(4096).nullable(),
+      totalMemoryMib: z.number().int().min(512).max(16_777_216).nullable(),
+      idleTimeoutMinutes: z.number().int().min(0).max(10_080)
+    })
+    .strict()
+    .refine((s) => s.minIdle <= s.maxPods, { message: 'min idle pods cannot exceed max pods' })
+)
+
 export const JoinablePoolInputSchema = lazyZodSchema(() =>
   z
     .object({
@@ -49,22 +76,27 @@ export const JoinablePoolInputSchema = lazyZodSchema(() =>
       accepts: z.array(z.enum(WORK_WEIGHTS)).min(1).default(['light', 'heavy']),
       labels: z.record(z.string().max(63), z.string().max(63)),
       trust: z.enum(HOST_TRUST_TIERS),
-      size: z.object({
-        cpu: z.number().positive().max(64),
-        memoryMib: z.number().int().min(512).max(262_144),
-        ephemeralMib: z.number().int().nonnegative().max(1_048_576).default(0)
-      }),
+      size: PodSize(),
       image: z.string().max(512).regex(WORKER_IMAGE_DIGEST),
       namespace: z.string().min(1).max(63).regex(K8S_NAME),
       // Absent on pools made before it was a choice: they kept a volume per pod.
       persistentStorage: z.boolean().optional(),
       storageClass: z.string().min(1).max(253).nullable(),
-      storageGib: z.number().int().min(1).max(4096)
+      storageGib: z.number().int().min(1).max(4096),
+      mode: z.enum(JOINABLE_POOL_MODES).optional(),
+      onDemand: OnDemandSettingsSchema.optional(),
+      managerCpu: z.number().positive().max(16).optional(),
+      managerMemoryMib: z.number().int().min(128).max(65_536).optional(),
+      networkPolicy: z.boolean().optional()
     })
     .strict()
 )
 
 export const JoinablePoolCreateParams = lazyZodSchema(() =>
+  z.object({ pool: JoinablePoolInputSchema }).strict()
+)
+/** Every setting of an existing pool; what the manager reads applies now, chart values need helm. */
+export const JoinablePoolUpdateParams = lazyZodSchema(() =>
   z.object({ pool: JoinablePoolInputSchema }).strict()
 )
 export const JoinablePoolListParams = lazyZodSchema(() => z.object({}).strict())
@@ -97,3 +129,29 @@ export const WorkerChartSetParams = lazyZodSchema(() =>
 )
 export const WorkerImageGetParams = lazyZodSchema(() => z.object({}).strict())
 export const WorkerJoinLeaveLocalParams = lazyZodSchema(() => z.object({}).strict())
+
+const PodSizeOut = () =>
+  z.object({ cpu: z.number(), memoryMib: z.number(), ephemeralMib: z.number() })
+
+/** Coordinator -> the pool's manager (a joined Orca with ORCA_POOL_MANAGER=1). */
+export const PoolManagerSyncParamsSchema = lazyZodSchema(() =>
+  z
+    .object({
+      pool: poolName(),
+      create: z
+        .array(
+          z.object({
+            size: PodSizeOut(),
+            demand: z.string().max(256).nullable(),
+            volume: z.string().max(63).regex(K8S_NAME).nullable().or(z.literal('new'))
+          })
+        )
+        .max(64),
+      delete: z.array(z.string().max(63).regex(K8S_NAME)).max(256),
+      mark: z
+        .array(z.object({ name: z.string().max(63).regex(K8S_NAME), used: z.boolean() }))
+        .max(256),
+      deleteVolumes: z.array(z.string().max(63).regex(K8S_NAME)).max(256).optional()
+    })
+    .strict()
+)
