@@ -30,6 +30,7 @@ import {
 import { captureReportedWorkerResumeSession } from '../worker/follow-up/worker-resume-session-capture'
 import { reportedWorkerOutcome } from '../worker/start/worker-start-receipt'
 import { afterWorkerStartWait } from '../worker/start/readiness/worker-start-waits'
+import { followUpSender } from './follow-up-sender'
 import { failedWorkerChatAttachment } from '../../../../orchestration/db/worker-dispatch/restart-cut-worker-start'
 
 /** After a report settles (or replays): save the worker's conversation, then continue mail it never read. */
@@ -122,7 +123,7 @@ async function continueUnreadMail(
             ctx: { runtime, orchestrationCaller: senderCaller(db, first) },
             db,
             plan,
-            from: first.from_handle,
+            from: followUpSender(db, first),
             message: receivesMailWhole(plan.latest.assignee_handle)
               ? CHAT_FOLLOW_UP_TASK
               : FOLLOW_UP_TASK,
@@ -151,12 +152,8 @@ async function continueUnreadMail(
   if (outcome?.kind === 'started' && custodyOf(db, followUpId) === 'failed') {
     // The mail it took stays unread on it, marked below, for the next send.
     const worker = db.getWorkerDispatch(followUpId)
-    noticeUnreadMailNotContinued(
-      runtime,
-      db,
-      dispatchId,
-      worker?.last_error ?? worker?.state ?? 'unknown'
-    )
+    const reason = worker?.last_error ?? worker?.state ?? 'unknown'
+    noticeUnreadMailNotContinued(runtime, db, dispatchId, reason)
   }
   passHeldWorkerMail(runtime, db, followUpId)
 }
