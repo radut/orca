@@ -107,7 +107,10 @@ async function describeNativeChat(
       await markChatMovedAway({ sessionId, providerSessionId: handle.nativeId, dispatchId })
       // The chat continues elsewhere: its tab here goes, on every client, so no one types into it.
       await runtime
-        .closeMobileSessionTab(`id:${worktreeId}`, mobileChatTabId(sessionId), { reason: 'user' })
+        .closeMobileSessionTab(`id:${worktreeId}`, mobileChatTabId(sessionId), {
+          person: runtime.chatTabPerson(sessionId),
+          reason: 'user'
+        })
         .then((closed) => closed.refused && closed.refusalReason)
         .catch((error: unknown) => (error instanceof Error ? error.message : String(error)))
         .then((refusal) => {
