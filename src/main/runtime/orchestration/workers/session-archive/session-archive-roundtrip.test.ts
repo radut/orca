@@ -147,6 +147,35 @@ describe('session archive', () => {
     expect(await movedTo('fresh')).toBe(true)
   })
 
+  it('bundles a pushed branch the remote has since deleted when nothing was confirmed', async () => {
+    const root = scratch()
+    git(root, 'init', '-q', '--bare', '-b', 'main', 'origin.git')
+    const source = join(root, 'source')
+    git(root, 'clone', '-q', join(root, 'origin.git'), source)
+    git(source, 'commit', '-q', '--allow-empty', '-m', 'base')
+    git(source, 'push', '-q', 'origin', 'HEAD:main')
+    git(source, 'remote', 'set-head', 'origin', 'main')
+    git(source, 'checkout', '-qb', 'feature')
+    git(source, 'commit', '-q', '--allow-empty', '-m', 'pushed')
+    git(source, 'push', '-q', '-u', 'origin', 'feature')
+    // The source still tracks origin/feature; the remote no longer has it.
+    git(root, '--git-dir=origin.git', 'branch', '-D', 'feature')
+    git(root, '--git-dir=origin.git', 'gc', '-q', '--prune=now')
+    const target = join(root, 'target')
+    git(root, 'clone', '-q', join(root, 'origin.git'), target)
+
+    const staging = scratch()
+    const repo = await bundleCapture(
+      source,
+      staging,
+      await captureWorktree(source, staging, null),
+      null
+    )
+    expect(git(target, 'rev-parse', await prepareRestoreBranch(target, staging, repo, 'x'))).toBe(
+      git(source, 'rev-parse', 'HEAD')
+    )
+  })
+
   it('never reads a turn whose files no longer match their checksums', async () => {
     const root = scratch()
     const dispatchDir = join(root, 'task_1', 'ctx_1')
