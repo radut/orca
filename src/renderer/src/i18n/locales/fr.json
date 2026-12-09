@@ -36741,7 +36741,6 @@
       "stateIdle": "inactif",
       "error": "agents illisibles : {{reason}}",
       "bot": "bot {{name}}",
-      "more": "et {{n}} de plus",
       "placed": "Workers placés ({{n}})"
     },
     "queuedMove": {
