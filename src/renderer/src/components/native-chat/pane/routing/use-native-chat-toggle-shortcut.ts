@@ -24,6 +24,8 @@ import {
   isNativeChatTabWideFallbackSafe,
   resolveNativeChatActiveLayoutLeafId
 } from './native-chat-leaf-routing'
+import { resumeTerminalInNewChat } from '../../../tab-bar/session-actions/terminal-resume-in-new-chat'
+import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 
 export function resolveNativeChatToggleShortcutDetectedAgent({
@@ -109,6 +111,7 @@ export function useNativeChatToggleShortcut(worktreeId: string, isWorktreeActive
       // Resolve the actual supported agent from backing terminal-tab pane keys, matching the menu/header gate.
       const terminalLayout = state.terminalLayoutsByTabId[tab.entityId]
       const tabWideFallbackSafe = isNativeChatTabWideFallbackSafe(terminalLayout)
+      const activeLeafId = resolveNativeChatActiveLayoutLeafId(terminalLayout)
       const detectedAgent = resolveNativeChatToggleShortcutDetectedAgent({
         terminalTabId: tab.entityId,
         terminalLayout,
@@ -130,6 +133,18 @@ export function useNativeChatToggleShortcut(worktreeId: string, isWorktreeActive
           isChatViewMode: tab.viewMode === 'chat'
         })
       ) {
+        // Agents that cannot toggle in place (e.g. Copilot) run the pane menu's resume-in-new-chat.
+        if (
+          (activeLeafId || tabWideFallbackSafe) &&
+          resumeTerminalInNewChat({
+            tabId: tab.entityId,
+            worktreeId,
+            paneKey: activeLeafId ? makePaneKey(tab.entityId, activeLeafId) : undefined
+          })
+        ) {
+          e.preventDefault()
+          e.stopImmediatePropagation()
+        }
         return
       }
       state.toggleTabViewMode(tab.id)
