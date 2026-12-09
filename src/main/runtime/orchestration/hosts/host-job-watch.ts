@@ -128,6 +128,10 @@ export async function checkHostJob(
     settleHostJob(runtime, job.jobId, { state: 'exited', exitCode: exit.exitCode })
     return 'settled'
   } catch (error) {
+    // A wait that ran its full time is no failure: the job is still running.
+    if (errorCode(error) === 'timeout') {
+      return 'ongoing'
+    }
     if (error instanceof JobHostChangedError || errorCode(error) === 'terminal_not_found') {
       settleHostJob(runtime, job.jobId, { state: 'lost', error: errorText(error) })
       return 'settled'
