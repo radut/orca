@@ -37811,7 +37811,6 @@
       "stateIdle": "inactivo",
       "error": "agentes no legibles: {{reason}}",
       "bot": "bot {{name}}",
-      "more": "y {{n}} más",
       "placed": "Workers asignados ({{n}})"
     },
     "queuedMove": {
