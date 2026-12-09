@@ -4,10 +4,13 @@ import type {
   CoordinatorJoinEndpoint,
   JoinablePool
 } from '../../../../shared/orchestration/worker-join/worker-join-contract'
+import { poolMode } from '../../../../shared/orchestration/worker-join/pool-on-demand-settings'
 
 /** The pool's chart values, its join Secret and the README; the link goes only into the Secret. */
 
 export const JOIN_SECRET_KEY = 'link'
+/** The on-demand manager's own link; only the manager mounts this key. */
+export const MANAGER_JOIN_SECRET_KEY = 'manager-link'
 
 export function joinSecretName(pool: Pick<JoinablePool, 'name'>): string {
   return `${pool.name}-join`
@@ -36,20 +39,48 @@ export function poolChartSettings(
   pool: JoinablePool,
   coordinator: CoordinatorJoinEndpoint
 ): [string[], unknown][] {
-  const image = splitImage(pool.image)
   return [
     [['coordinator', 'address'], coordinator.addresses[0] ?? ''],
     [['coordinator', 'port'], coordinator.port],
     [['coordinator', 'publicKey'], coordinator.publicKeyB64],
     [['pool', 'name'], pool.name],
-    [['replicas'], pool.maxMembers],
+    [['join', 'key'], JOIN_SECRET_KEY],
+    ...poolChartOwnSettings(pool)
+  ]
+}
+
+/** The values only helm can change (Orca's live settings aside); an upgrade sets the changed ones. */
+export function poolChartOwnSettings(pool: JoinablePool): [string[], unknown][] {
+  const image = splitImage(pool.image)
+  const onDemand = poolMode(pool) === 'on-demand'
+  return [
+    [['mode'], poolMode(pool)],
+    ...(onDemand
+      ? []
+      : ([
+          [['replicas'], pool.maxMembers],
+          [['resources'], poolResources(pool.size)]
+        ] satisfies [string[], unknown][])),
     [['image', 'repository'], image.repository],
     [['image', 'digest'], image.digest],
-    [['join', 'key'], JOIN_SECRET_KEY],
-    [['resources'], poolResources(pool.size)],
     [['persistence', 'enabled'], pool.persistentStorage ?? true],
     [['persistence', 'storageClass'], pool.storageClass ?? ''],
-    [['persistence', 'size'], `${pool.storageGib}Gi`]
+    [['persistence', 'size'], `${pool.storageGib}Gi`],
+    ...(onDemand && pool.managerCpu !== undefined
+      ? ([[['manager', 'resources', 'requests', 'cpu'], String(pool.managerCpu)]] satisfies [
+          string[],
+          unknown
+        ][])
+      : []),
+    ...(onDemand && pool.managerMemoryMib !== undefined
+      ? ([
+          [['manager', 'resources', 'requests', 'memory'], `${pool.managerMemoryMib}Mi`],
+          [['manager', 'resources', 'limits', 'memory'], `${pool.managerMemoryMib}Mi`]
+        ] satisfies [string[], unknown][])
+      : []),
+    ...(pool.networkPolicy !== undefined
+      ? ([[['networkPolicy', 'enabled'], pool.networkPolicy]] satisfies [string[], unknown][])
+      : [])
   ]
 }
 
@@ -72,7 +103,11 @@ export function renderPoolChartValues(
 }
 
 /** The namespace and the Secret holding the link; applied once, or moved into a secret manager. */
-export function renderJoinSecretManifest(pool: JoinablePool, link: string): string {
+export function renderJoinSecretManifest(
+  pool: JoinablePool,
+  link: string,
+  managerLink: string | null
+): string {
   // The chart's pods meet the restricted Pod Security Standard; the namespace enforces it.
   const namespace = {
     apiVersion: 'v1',
@@ -91,7 +126,10 @@ export function renderJoinSecretManifest(pool: JoinablePool, link: string): stri
       labels: { 'app.kubernetes.io/part-of': pool.name }
     },
     type: 'Opaque',
-    stringData: { [JOIN_SECRET_KEY]: link }
+    stringData: {
+      [JOIN_SECRET_KEY]: link,
+      ...(managerLink ? { [MANAGER_JOIN_SECRET_KEY]: managerLink } : {})
+    }
   }
   return [
     '# The join link of this pool. Apply it or keep it in your secret manager; never commit it.',
@@ -115,7 +153,11 @@ helm upgrade --install ${pool.name} ./chart --namespace ${pool.namespace}
 \`\`\`
 
 - \`join-secret.yaml\` holds the join link. Keep it out of git: apply it as is, or put its \`${JOIN_SECRET_KEY}\` value into
-  your secret manager as Secret \`${joinSecretName(pool)}\` in namespace \`${pool.namespace}\`.
+  your secret manager as Secret \`${joinSecretName(pool)}\` in namespace \`${pool.namespace}\`.${
+    poolMode(pool) === 'on-demand'
+      ? ` Its \`${MANAGER_JOIN_SECRET_KEY}\` value is the pool manager's own link; only the manager mounts it.`
+      : ''
+  }
 - \`chart/values.yaml\` has no secret, so the chart can live in git and be deployed by Argo CD or Flux.
 - Scale with \`--set replicas=N\`; the pool has ${pool.maxMembers} seats (one per pod). ${
     pool.persistentStorage === false
