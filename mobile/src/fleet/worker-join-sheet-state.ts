@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type {
+  JoinablePool,
   JoinablePoolDetails,
   JoinedWorker,
   WorkerJoinLinkCreateResult
@@ -16,6 +17,7 @@ export type WorkerJoinSheet =
   | { kind: 'pool'; details: JoinablePoolDetails }
   | { kind: 'deletePool'; pool: string }
   | { kind: 'createPool' }
+  | { kind: 'editPool'; pool: JoinablePool }
 
 export type WorkerJoinSheets = {
   sheet: WorkerJoinSheet | null

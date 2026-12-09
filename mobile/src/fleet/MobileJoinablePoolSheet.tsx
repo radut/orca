@@ -9,27 +9,32 @@ import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { spacing, typography } from '../theme/mobile-theme'
 import type {
+  JoinablePool,
   JoinablePoolInput,
   WorkerImage
 } from '../../../src/shared/orchestration/worker-join/worker-join-contract'
 import {
+  joinablePoolEditImpact,
   joinablePoolFormDefaults,
+  joinablePoolFormOf,
   readJoinablePoolForm,
   workerImageVersionMismatch,
   type JoinablePoolForm
 } from '../../../src/shared/orchestration/fleet-dashboard/joinable-pool-form'
 
-type TextKey = Exclude<keyof JoinablePoolForm, 'trust' | 'persistentStorage'>
+type TextKey = Exclude<keyof JoinablePoolForm, 'trust' | 'persistentStorage' | 'mode'>
 type Field = { key: TextKey; label: string; numeric: boolean; hint?: string; placeholder?: string }
 
-/** Create joinable pool on the phone: the desktop's fields and recommended values, Worker system login. */
+/** Create (or, with `pool`, edit) a joinable pool on the phone, with Worker system login. */
 export function MobileJoinablePoolSheet({
   visible,
+  pool,
   onClose,
   onCreate,
   image
 }: {
   visible: boolean
+  pool?: JoinablePool
   onClose: () => void
   onCreate: (pool: JoinablePoolInput) => Promise<boolean>
   image: { workerImage: WorkerImage | null; coordinatorVersion: string | null }
@@ -37,30 +42,105 @@ export function MobileJoinablePoolSheet({
   const t = useMobileTranslation()
   const styles = useThemedStyles(stylesSheet)
   const workerImage = image.workerImage
-  const [typed, setForm] = useState<JoinablePoolForm>(() => joinablePoolFormDefaults(null))
+  const [typed, setForm] = useState<JoinablePoolForm>(() =>
+    pool ? joinablePoolFormOf(pool) : joinablePoolFormDefaults(null)
+  )
   // null: the worker image, which may arrive after the sheet opened; a typed one overrides it.
-  const [imageEdit, setImageEdit] = useState<string | null>(null)
+  const [imageEdit, setImageEdit] = useState<string | null>(pool ? pool.image : null)
   const form = { ...typed, image: imageEdit ?? workerImage?.image ?? '' }
   const [busy, setBusy] = useState(false)
   const read = readJoinablePoolForm(form)
+  const onDemand = form.mode === 'on-demand'
+  const impact = pool && read.ok ? joinablePoolEditImpact(pool, read.pool) : null
   const mismatch = workerImageVersionMismatch(form.image, workerImage, image.coordinatorVersion)
   const recommended = (value: string) =>
     t('fleet.join.pool.recommended', 'Recommended: {{value}}', { value })
+  const none = t('fleet.join.ondemand.none', 'none')
+  const podCount: Field[] = onDemand
+    ? [
+        {
+          key: 'minIdle',
+          label: t('fleet.join.ondemand.minIdle', 'Min idle pods'),
+          numeric: true,
+          hint: `${t('fleet.join.ondemand.minIdleHint', 'Ready pods of the default size, so a start takes seconds. 0: a pod per start only.')} ${recommended('1')}`
+        },
+        {
+          key: 'maxPods',
+          label: t('fleet.join.ondemand.maxPods', 'Max pods'),
+          numeric: true,
+          hint: `${t('fleet.join.ondemand.maxPodsHint', 'Busy and idle together; more starts wait in a queue.')} ${recommended('5')}`
+        }
+      ]
+    : [
+        {
+          key: 'maxMembers',
+          label: t('fleet.join.pool.pods', 'Pods'),
+          numeric: true,
+          hint: `${t('fleet.join.pool.podsHint', 'How many pods the chart runs. Each pod joins as one worker host.')} ${recommended('3')}`
+        }
+      ]
+  const onDemandAdvanced: Field[] = onDemand
+    ? [
+        {
+          key: 'maxCpu',
+          label: t('fleet.join.ondemand.maxCpu', 'Largest pod: CPU'),
+          numeric: true,
+          placeholder: none
+        },
+        {
+          key: 'maxMemoryGib',
+          label: t('fleet.join.ondemand.maxMemory', 'Largest pod: RAM (GiB)'),
+          numeric: true,
+          placeholder: none
+        },
+        {
+          key: 'maxDiskGib',
+          label: t('fleet.join.ondemand.maxDisk', 'Largest pod: disk (GiB)'),
+          numeric: true,
+          placeholder: none,
+          hint: t(
+            'fleet.join.ondemand.maxSizeHint',
+            'A start asks with --cpu/--ram/--disk, else what that kind of work used lately, else the default size; never more than this.'
+          )
+        },
+        {
+          key: 'totalCpu',
+          label: t('fleet.join.ondemand.totalCpu', 'Total CPU (all pods)'),
+          numeric: true,
+          placeholder: none
+        },
+        {
+          key: 'totalMemoryGib',
+          label: t('fleet.join.ondemand.totalMemory', 'Total RAM (GiB)'),
+          numeric: true,
+          placeholder: none
+        },
+        {
+          key: 'idleTimeoutMinutes',
+          label: t('fleet.join.ondemand.idleTimeout', 'Idle timeout (minutes)'),
+          numeric: true,
+          hint: t(
+            'fleet.join.ondemand.idleTimeoutHint',
+            'A worker kept open with nothing running loses its pod after this long; reopening it starts a new one (its volume comes back with persistent storage). 0: never. Recommended: 30'
+          )
+        }
+      ]
+    : []
   const main: Field[] = [
-    { key: 'name', label: t('fleet.join.pool.name', 'Name'), numeric: false },
-    {
-      key: 'maxMembers',
-      label: t('fleet.join.pool.pods', 'Pods'),
-      numeric: true,
-      hint: `${t('fleet.join.pool.podsHint', 'How many pods the chart runs. Each pod joins as one worker host.')} ${recommended('3')}`
-    },
+    ...(pool
+      ? []
+      : [{ key: 'name' as const, label: t('fleet.join.pool.name', 'Name'), numeric: false }]),
+    ...podCount,
     {
       key: 'cpu',
       label: t('fleet.join.pool.cpuPerPod', 'CPU'),
       numeric: true,
-      hint: recommended(t('fleet.join.pool.mediumSize', 'Medium (2 CPU, 4 GiB RAM)'))
+      hint: recommended(
+        t('fleet.join.pool.mediumDiskSize', 'Medium (2 CPU, 4 GiB RAM, 10 GiB disk)')
+      )
     },
     { key: 'memoryGib', label: t('fleet.join.pool.memory', 'RAM (GiB)'), numeric: true },
+    { key: 'diskGib', label: t('fleet.join.ondemand.disk', 'Disk (GiB)'), numeric: true },
     {
       key: 'image',
       label: t('fleet.join.pool.image', 'Image'),
@@ -72,23 +152,32 @@ export function MobileJoinablePoolSheet({
             'No worker image known here. Set one with `orca orchestration worker-image-set --image <repository@sha256:...>`, or enter repository@sha256:… (a digest, not a tag).'
           )
     },
-    {
-      key: 'namespace',
-      label: t('fleet.join.pool.namespace', 'Namespace'),
-      numeric: false,
-      hint: recommended(t('fleet.join.pool.namespaceDefault', 'the pool name')),
-      placeholder: form.name.trim() || undefined
-    },
-    {
-      key: 'agentsPerPod',
-      label: t('fleet.join.pool.agentsPerPod', 'Agents per pod'),
-      numeric: false,
-      hint: t(
-        'fleet.join.pool.agentsPerPodHint',
-        'Auto starts agents on a pod while its free RAM, CPU and disk cover them. A number is an upper limit.'
-      ),
-      placeholder: t('fleet.join.pool.auto', 'Auto')
-    },
+    ...(pool
+      ? []
+      : [
+          {
+            key: 'namespace' as const,
+            label: t('fleet.join.pool.namespace', 'Namespace'),
+            numeric: false,
+            hint: recommended(t('fleet.join.pool.namespaceDefault', 'the pool name')),
+            placeholder: form.name.trim() || undefined
+          }
+        ]),
+    ...onDemandAdvanced,
+    ...(onDemand
+      ? []
+      : [
+          {
+            key: 'agentsPerPod' as const,
+            label: t('fleet.join.pool.agentsPerPod', 'Agents per pod'),
+            numeric: false,
+            hint: t(
+              'fleet.join.pool.agentsPerPodHint',
+              'Auto starts agents on a pod while its free RAM, CPU and disk cover them. A number is an upper limit.'
+            ),
+            placeholder: t('fleet.join.pool.auto', 'Auto')
+          }
+        ]),
     {
       key: 'labels',
       label: t('fleet.join.pool.labels', 'Labels'),
@@ -133,10 +222,16 @@ export function MobileJoinablePoolSheet({
   return (
     <BottomDrawer visible={visible} onClose={onClose}>
       <SheetHeader
-        title={t('fleet.join.pool.title', 'Create joinable pool')}
+        title={
+          pool
+            ? t('fleet.join.pool.editTitle', 'Edit pool {{name}}', { name: pool.name })
+            : t('fleet.join.pool.title', 'Create joinable pool')
+        }
         leading={{ label: t('common.cancel', 'Cancel'), onPress: onClose }}
         trailing={{
-          label: t('fleet.join.pool.confirm', 'Create pool'),
+          label: pool
+            ? t('fleet.join.pool.save', 'Save')
+            : t('fleet.join.pool.confirm', 'Create pool'),
           disabled: !read.ok,
           busy,
           onPress: () => {
@@ -147,8 +242,10 @@ export function MobileJoinablePoolSheet({
             void onCreate(read.pool).then((created) => {
               setBusy(false)
               if (created) {
-                setForm(joinablePoolFormDefaults(null))
-                setImageEdit(null)
+                if (!pool) {
+                  setForm(joinablePoolFormDefaults(null))
+                  setImageEdit(null)
+                }
                 onClose()
               }
             })
@@ -156,6 +253,32 @@ export function MobileJoinablePoolSheet({
         }}
       />
       <ScrollView keyboardShouldPersistTaps="handled">
+        {pool ? (
+          <SettingsNote>
+            {impact?.helm
+              ? t(
+                  'fleet.join.pool.editNeedsHelm',
+                  'Image, storage and other chart values need a helm upgrade: after saving, the card offers Copy upgrade command. Pods, sizes, limits and trust apply now.'
+                )
+              : t(
+                  'fleet.join.pool.editAppliesNow',
+                  'Applies now: the manager picks these up within seconds, no helm needed. Image and storage changes need a helm upgrade.'
+                )}
+          </SettingsNote>
+        ) : (
+          <View style={styles.switchRow}>
+            <Text style={styles.switchLabel}>
+              {t('fleet.join.pool.modeOnDemand', 'One per worker (on demand)')}
+            </Text>
+            <MobileSwitch
+              accessibilityLabel={t('fleet.join.pool.modeOnDemand', 'One per worker (on demand)')}
+              value={onDemand}
+              onValueChange={(on) =>
+                setForm((prev) => ({ ...prev, mode: on ? 'on-demand' : 'fixed' }))
+              }
+            />
+          </View>
+        )}
         {main.map(renderField)}
         {mismatch ? (
           <SettingsNote>

@@ -12,7 +12,23 @@ coordinator:
 pool:
   name: ""
 
+# fixed: a StatefulSet of `replicas` long-lived members. on-demand: a small manager makes one pod per
+# worker (sized per start, warm pods and limits set in Orca, applied live) and deletes it when the
+# worker ends.
+mode: fixed
+
+# fixed mode only.
 replicas: 1
+
+# on-demand mode: the manager Deployment. It joins with the pool link, takes no work, and may only
+# create, label and delete this pool's pods and volumes in this namespace.
+manager:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 512Mi
 
 image:
   repository: ""
@@ -28,6 +44,10 @@ join:
   # A Secret you manage instead; defaults to <pool.name>-join.
   existingSecret: ""
   key: link
+  # on-demand mode: the manager's own link, in the same Secret under managerKey. Only the manager
+  # mounts it, so no worker pod can join as the manager.
+  managerLink: ""
+  managerKey: manager-link
 
 serve:
   port: 6768
@@ -37,6 +57,7 @@ serve:
   homePath: /var/lib/orca
   projectRoot: workspaces
 
+# fixed mode; on-demand pods get the size each start asks for (Orca sets it).
 resources:
   requests:
     cpu: "1"
@@ -44,7 +65,8 @@ resources:
   limits:
     memory: 2Gi
 
-# enabled: a volume per pod for workspaces and agent state, kept across restarts. false: temporary disk
+# enabled: a volume per pod for workspaces and agent state, kept across restarts (on-demand: one per
+# workspace's host, reattached when its worker starts again, deleted with it). false: temporary disk
 # (emptyDir); a restarted pod starts empty and its work moves to another host.
 persistence:
   enabled: true
@@ -82,6 +104,9 @@ networkPolicy:
   # Agents call model and git hosts: public egress except private ranges.
   allowPublicEgress: true
   extraEgressCIDRs: []
+  # on-demand: the manager calls the Kubernetes API, usually on a private address; e.g. 10.96.0.1/32.
+  apiServerCIDR: ""
+  apiServerPort: 443
 
 extraEnv: []
 extraVolumes: []
