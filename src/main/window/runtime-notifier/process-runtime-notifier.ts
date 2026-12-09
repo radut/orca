@@ -23,6 +23,7 @@ import {
   createRuntimeNotifierTargets,
   type ProcessRuntimeNotifierState
 } from './runtime-notifier-targets'
+import { terminalTabWindowNotices } from './terminal-tab-window-notices'
 
 export type { ProcessRuntimeNotifierState }
 
@@ -225,14 +226,7 @@ export function ensureProcessRuntimeNotifier(
         event
       ),
 
-    renameTerminal: (tabId, title, _worktreeId, options) =>
-      targets.sendToTabOwner(tabId, 'ui:renameTerminal', { tabId, title, ...options }),
-    setPaneTitle: (tabId, leafId, title) =>
-      targets.sendToTabOwner(tabId, 'ui:setPaneTitle', { tabId, leafId, title }),
-    closeTerminal: (tabId) =>
-      targets.sendToTabOwner(tabId, 'ui:closeTerminal', { kind: 'tab', tabId }),
-    closeTerminalPane: (tabId, leafId) =>
-      targets.sendToTabOwner(tabId, 'ui:closeTerminal', { kind: 'pane', tabId, leafId }),
+    ...terminalTabWindowNotices(targets),
     closeTerminalTab: (tabId, _worktreeId, options) => {
       const ownerWindow = targets.resolveWindowForTab(tabId)
       return ownerWindow
