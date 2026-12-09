@@ -1,4 +1,4 @@
-{{- if .Values.podDisruptionBudget.enabled }}
+{{- if and .Values.podDisruptionBudget.enabled (ne .Values.mode "on-demand") }}
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:

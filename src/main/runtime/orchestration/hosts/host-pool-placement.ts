@@ -12,6 +12,11 @@ import { hostFactsAreFresh } from './host-facts'
 import { listRegisteredHosts } from './host-registry'
 import { withHostFits, type WorkLocality } from './host-fit-inputs'
 import { workNeeds } from '../../../../shared/orchestration/hosts/host-resources-contract'
+import type { StartSizeSource } from '../../../../shared/orchestration/worker-join/pool-on-demand-settings'
+import {
+  askOnDemandPod,
+  selectorOnDemandPool
+} from '../worker-join/pool-manager/on-demand-pool-placement'
 
 /** waitPool: the pool was full; waitRoom: hosts lacked room only. Either way a start allowed to
  *  wait may get room later. */
@@ -78,9 +83,25 @@ export async function growForSelector(
   roomOnly: boolean,
   request: PlacementRequest,
   locality: WorkLocality,
-  accepts: ((environmentId: string) => Promise<boolean>) | undefined
+  accepts: ((environmentId: string) => Promise<boolean>) | undefined,
+  /** key: the start's one demand across its retries. */
+  start: { key: string; sizeSource?: StartSizeSource }
 ): Promise<{ environmentId: string; note: string }> {
   const why = refusal ?? 'No matching host has what this work needs.'
+  const onDemand = selectorOnDemandPool(runtime, selector)
+  if (onDemand) {
+    // The pod joins later; the start waits for it like for a full pool, and takes it then.
+    const asked = askOnDemandPod(
+      onDemand,
+      weight,
+      request.needs ?? workNeeds({ weight }),
+      start.sizeSource ?? {},
+      start.key
+    )
+    throw asked.ok
+      ? placementRefused(asked.message, onDemand.name)
+      : placementRefused(`${why} ${asked.reason}`)
+  }
   const pool = selectorPool(runtime, selector)
   if (!pool) {
     throw placementRefused(why, undefined, roomOnly)
