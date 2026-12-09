@@ -52,6 +52,7 @@ export function TerminalPaneSurface({
     contextMenu,
     contextMenuCanContinueInNewSession,
     contextMenuCanResumeInChat,
+    contextMenuResumeInChatTakesShortcut,
     contextMenuCanToggleChat,
     contextMenuIsChatView,
     cwd,
@@ -261,6 +262,7 @@ export function TerminalPaneSurface({
             isNativeChatView={contextMenuIsChatView}
             onToggleNativeChat={handleContextMenuToggleNativeChat}
             canResumeInNewNativeChat={contextMenuCanResumeInChat}
+            resumeInNewNativeChatTakesShortcut={contextMenuResumeInChatTakesShortcut}
             onResumeInNewNativeChat={handleContextMenuResumeInChat}
             onCopyAgentSessionContext={() => void contextMenu.onCopyAgentSessionContext()}
             quickCommandHosts={visibleQuickCommandHosts}
