@@ -27,18 +27,27 @@ export const REPO_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['repo', 'set'],
-    summary: "Set a repo's non-Orca worktree visibility or browser profile",
+    summary: "Set a repo's non-Orca worktree visibility, browser profile or agent folder trust",
     usage:
-      'orca repo set --repo <selector> [--external-worktree-visibility show|hide|inherit] [--browser-profile <id>|inherit] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'repo', 'external-worktree-visibility', 'browser-profile'],
+      'orca repo set --repo <selector> [--external-worktree-visibility show|hide|inherit] [--browser-profile <id>|inherit] [--agent-workspace-trust pre-trust|agent-asks|inherit] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'repo',
+      'external-worktree-visibility',
+      'browser-profile',
+      'agent-workspace-trust'
+    ],
     notes: [
       'show and hide override the global non-Orca worktree visibility default for this repo; inherit clears the override.',
       'Per-worktree visibility rules still apply.',
-      "--browser-profile picks the profile new browser tabs in this repo use, overriding the Browser setting's profile for new tabs; inherit clears it. Ids come from `orca tab profile list`; `default` is the Default profile."
+      "--browser-profile picks the profile new browser tabs in this repo use, overriding the Browser setting's profile for new tabs; inherit clears it. Ids come from `orca tab profile list`; `default` is the Default profile.",
+      '--agent-workspace-trust pre-trust marks the repo\'s folders as trusted before an agent starts, so agents (and orchestration workers) skip their "trust this folder?" prompt; agent-asks lets the agent ask; inherit clears the decision. The global Agent folder trust setting being off still wins. Works on a headless host with --environment, where the desktop prompt never appears.',
+      'repo show --json and repo list --json include agentWorkspaceTrust when the repo has a decision.'
     ],
     examples: [
       'orca repo set --repo path:/path/to/repo --external-worktree-visibility show --json',
-      'orca repo set --repo name:acme-web --browser-profile <profileId> --json'
+      'orca repo set --repo name:acme-web --browser-profile <profileId> --json',
+      'orca repo set --repo id:<repoId> --agent-workspace-trust pre-trust --environment <host> --json'
     ]
   },
   {
