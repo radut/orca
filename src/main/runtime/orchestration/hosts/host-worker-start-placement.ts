@@ -18,6 +18,10 @@ import { placeAttachedStart } from './host-attach-placement'
 import { paramsFor, placeOnNamedHost, type PlacedStart } from './host-named-placement'
 import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { projectKeysOf } from './project-worker-limit'
+import {
+  ON_DEMAND_DEFAULT_WAIT_MS,
+  selectorOnDemandPool
+} from '../worker-join/pool-manager/on-demand-pool-placement'
 
 type Values = Record<string, unknown>
 
@@ -63,12 +67,14 @@ export async function placeWorkerStart(
     return { values, release: NO_HOLD }
   }
   const db = runtime.getOrchestrationDb()
-  const { weight, needs } = startNeeds(values, (kind) => observedRamMib(db, kind))
+  const { weight, needs, source } = startNeeds(values, (kind) => observedRamMib(db, kind))
   const agent = typeof values.agent === 'string' ? values.agent : null
   const selector = parseOn(on)
+  const asked = typeof values.queueMs === 'number' ? values.queueMs : undefined
+  // A start on an on-demand pool waits for its pod unless it said otherwise.
+  const waitMs = asked ?? (selectorOnDemandPool(runtime, selector) ? ON_DEMAND_DEFAULT_WAIT_MS : 0)
   const from = typeof values.from === 'string' ? values.from : undefined
   const key = remoteForwardKey(runtime, ctx, from, requestId)?.key
-  const waitMs = typeof values.queueMs === 'number' ? values.queueMs : 0
   if (selector.kind === 'host') {
     const server =
       selector.name === COORDINATOR_HOST_ID
@@ -105,6 +111,7 @@ export async function placeWorkerStart(
         key,
         waitMs,
         prefer: typeof values.prefer === 'string' ? values.prefer : undefined,
+        sizeSource: source,
         viaCoordinatorAccount:
           typeof values.account === 'string' && !!agent && LOGIN_REPORTING_AGENTS.includes(agent),
         projectKeys: projectKeysOf(runtime.getOrchestrationDb(), values)
