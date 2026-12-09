@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -8,6 +9,7 @@ import type {
 import type { FleetTranslate } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import { queuedMoveText } from '../../../../shared/orchestration/fleet-dashboard/fleet-queued-move'
 import type { FleetActions } from './use-fleet-actions'
+import { FleetWorkerTransfers } from './FleetWorkerTransfers'
 
 function drainStateLabel(t: FleetTranslate, state: FleetDrainWorkerState): string {
   switch (state) {
@@ -43,6 +45,7 @@ export function FleetHostWorkers({
   nowMs: number
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const [shownTransfers, setShownTransfers] = useState<string | null>(null)
   const drain = new Map(host.drain?.workers.map((w) => [w.dispatchId, w]) ?? [])
   const movedAway = host.drain?.workers.filter((w) => w.state === 'moved').length ?? 0
   if (host.workers.length === 0 && host.jobs.length === 0 && !host.drain) {
@@ -103,7 +106,20 @@ export function FleetHostWorkers({
                 <Button variant="ghost" size="xs" onClick={() => actions.askMove(host, worker)}>
                   {t('fleet.action.move', 'Move…')}
                 </Button>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  aria-expanded={shownTransfers === worker.dispatchId}
+                  onClick={() =>
+                    setShownTransfers((v) => (v === worker.dispatchId ? null : worker.dispatchId))
+                  }
+                >
+                  {t('fleet.action.shared', 'Shared')}
+                </Button>
               </div>
+              {shownTransfers === worker.dispatchId ? (
+                <FleetWorkerTransfers dispatchId={worker.dispatchId} actions={actions} />
+              ) : null}
               {worker.queuedMove?.warning ? (
                 <p className="mt-0.5 truncate text-status-warning-text">
                   {t('fleet.queuedMove.warning', 'It may not run then: {{reason}}', {
