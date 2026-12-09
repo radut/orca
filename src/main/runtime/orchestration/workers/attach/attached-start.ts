@@ -18,6 +18,20 @@ import {
   type WorkerAttachRole
 } from '../../../../../shared/orchestration/workers/worker-attach-contract'
 import { attachedLaunchEnv } from './attached-git-guard'
+import { realpath } from 'node:fs/promises'
+import { isAbsolute, join, relative } from 'node:path'
+import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
+import { transferRoot } from '../../transfer/worker-transfer-staging'
+
+/** A reviewer or tester started on a copy of a worker on another host (worker-start params). */
+export type AttachedCopy = {
+  role: 'tester' | 'reviewer'
+  parentDispatchId: string
+  commit: string
+  path: string
+  repo: string
+  ref: string
+}
 
 /** The start's params with the worktree (or snapshot) and the role's env it runs with, and what to
  *  record once its Dispatch exists; no attachment when the start names no --with. */
@@ -64,8 +78,18 @@ export function parentWorktreeId(db: OrchestrationDb, parentId: string): string 
  * read-only git guard and their own temp, cache and output directories in their launch env.
  */
 export async function prepareAttachedStart<
-  P extends { with?: string; role?: string; keep?: boolean; worktree?: string; terminal?: string }
+  P extends {
+    with?: string
+    role?: string
+    keep?: boolean
+    worktree?: string
+    terminal?: string
+    attachedCopy?: AttachedCopy
+  }
 >(runtime: OrcaRuntimeService, db: OrchestrationDb, params: P): Promise<AttachedStart<P>> {
+  if (params.attachedCopy) {
+    return prepareAttachedCopyStart(runtime, db, params, params.attachedCopy)
+  }
   const parentId = params.with
   if (!parentId) {
     return {
@@ -119,6 +143,83 @@ export async function prepareAttachedStart<
       }
       throw error
     }
+  }
+}
+
+/** A reviewer or tester of a worker on another host: its coordinator shared the worker's work
+ *  here and made a review worktree of it in this host's transfer store. */
+async function prepareAttachedCopyStart<
+  P extends { keep?: boolean; worktree?: string; terminal?: string }
+>(
+  runtime: OrcaRuntimeService,
+  db: OrchestrationDb,
+  params: P,
+  copy: AttachedCopy
+): Promise<AttachedStart<P>> {
+  if (params.terminal) {
+    throw refused("--with starts a new agent on the worker's work; it does not take --terminal.")
+  }
+  await requireSharedReviewWorktree(runtime, params.worktree, copy)
+  const guard = await attachedLaunchEnv(copy.role)
+  const attachment = {
+    parentDispatchId: copy.parentDispatchId,
+    role: copy.role,
+    keep: params.keep === true,
+    environmentId: 'local',
+    snapshotCommit: copy.commit,
+    snapshotPath: copy.path,
+    snapshotWorkspaceId: params.worktree?.slice('folder:'.length) ?? null,
+    // The pinning ref is the share's own, in the transfer store: dropped with the review.
+    snapshotSourcePath: copy.repo,
+    snapshotRef: copy.ref
+  }
+  return {
+    params: { ...params, ...(guard ? { attachEnv: guard.env } : {}) },
+    attachment,
+    modeFor: (mode) => workerModeForAttachment(mode, copy.role),
+    record: (receipt) => recordStartedAttachment(db, attachment, receipt),
+    fail: async (error) => {
+      await removeReviewerSnapshot(runtime, {
+        commit: copy.commit,
+        path: copy.path,
+        workspaceId: attachment.snapshotWorkspaceId ?? '',
+        sourcePath: copy.repo,
+        ref: copy.ref
+      })
+      throw error
+    }
+  }
+}
+
+/** The review worktree must be the folder workspace a share made in this host's transfer store:
+ *  its removal when the agent ends deletes that folder. */
+async function requireSharedReviewWorktree(
+  runtime: OrcaRuntimeService,
+  worktree: string | undefined,
+  copy: AttachedCopy
+): Promise<void> {
+  const root = transferRoot(getAppEnvironment().getPath('userData'))
+  const workspace = worktree?.startsWith('folder:')
+    ? await runtime.showManagedTerminalWorkspace(worktree).catch(() => null)
+    : null
+  const real = await realpath(copy.path).catch(() => null)
+  const reviews = await realpath(join(root, 'reviews')).catch(() => null)
+  const rel = real && reviews ? relative(reviews, real) : '..'
+  // The cleanup deletes the ref in the repo: only a share's ref in this host's transfer store.
+  const repo = await realpath(copy.repo).catch(() => null)
+  const store = await realpath(join(root, 'store.git')).catch(() => null)
+  if (
+    !workspace ||
+    workspace.path !== copy.path ||
+    rel === '' ||
+    rel.startsWith('..') ||
+    isAbsolute(rel) ||
+    !repo ||
+    repo !== store ||
+    !/^refs\/orca\/shared\/[A-Za-z0-9._-]+\/[0-9]+$/.test(copy.ref) ||
+    !/^[0-9a-f]{40}([0-9a-f]{24})?$/.test(copy.commit)
+  ) {
+    throw refused('This start names no review worktree shared to this host.')
   }
 }
 
