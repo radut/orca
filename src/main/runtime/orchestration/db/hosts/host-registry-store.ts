@@ -67,6 +67,7 @@ const Facts = lazyZodSchema(() =>
         cpuCount: z.number(),
         load1: z.number().nullable(),
         diskFreeMib: z.number().nullable(),
+        diskTotalMib: z.number().nullable().optional(),
         pnpmStore: z.boolean()
       })
       .nullable()

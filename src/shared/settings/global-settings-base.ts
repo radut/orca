@@ -132,6 +132,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   } & WslDriveRuntimeAskSetting &
   WslBridgeRemovalNoticeSetting &
   AiReviewGlobalSettings & {
+    /** Space lists Orca's clean, pushed worktrees once idle this many days; absent means 7. */
+    workspaceSpaceReclaimIdleDays?: number
     /** On by default: compact a long idle Claude chat before its prompt cache expires. */
     nativeChatIdleCompaction?: boolean
     providerAccountOrder?: ProviderAccountOrder
