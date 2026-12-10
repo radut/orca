@@ -9461,15 +9461,9 @@
       "pod": "Geçici pod",
       "ssh": "SSH ana makinesi"
     },
-    "trust": {
-      "owner": "Sahip",
-      "restricted": "Kısıtlı",
-      "none": "Yok"
-    },
     "runsOn": "{{name}} üzerinde çalışıyor",
     "kindLine": "Tür: {{kind}}",
     "poolLine": "Havuz: {{pool}}",
-    "trustLine": "Güven: {{trust}}",
     "openInFleetHint": "Fleet içinde gösterir"
   }
 }

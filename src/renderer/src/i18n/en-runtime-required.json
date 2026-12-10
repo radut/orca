@@ -4568,12 +4568,12 @@
       "ram": "RAM {{value}}"
     },
     "trustDialog": {
-      "none": "None",
-      "noneHelp": "No work goes there until trust is raised.",
-      "owner": "Owner",
-      "ownerHelp": "Full access: runs workers, gets lent logins and takes every move.",
-      "restricted": "Restricted",
-      "restrictedHelp": "Runs workers, but gets no lent logins and no moves that need more trust."
+      "coordinatorLogins": "Logins from coordinator",
+      "coordinatorLoginsHelp": "This coordinator lends its Claude and Codex logins to every agent it starts there. Full access.",
+      "notApprovedHelp": "Not approved yet: choose how agents sign in. It takes no work until then.",
+      "systemLoginHelp": "Agents use the Claude or Codex login signed in on that host itself; this coordinator hands it no logins.",
+      "notApproved": "Not approved yet",
+      "systemLogin": "Worker system login"
     },
     "host": {
       "full": "full, takes no new work ({{reason}})"
@@ -4583,6 +4583,9 @@
       "files": "{{n}} files in {{inbox}}",
       "sharedFrom": "Shared from {{other}}: {{what}}",
       "sharedWith": "Shared with {{other}}: {{what}}"
+    },
+    "move": {
+      "ramFree": "{{ram}} free"
     }
   }
 }

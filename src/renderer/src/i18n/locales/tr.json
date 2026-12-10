@@ -32383,7 +32383,6 @@
       "workersOf": "{{max}} içinden {{n}}",
       "lastSeen": "son görülme {{age}}",
       "draining": "Boşaltılıyor",
-      "trust": "güven {{tier}}",
       "version": "Orca {{version}}",
       "workerRam": "Worker RAM'i",
       "noBudget": "{{used}}, bütçe ayarlı değil",
@@ -32578,7 +32577,6 @@
       "dialog": {
         "title": "Worker katılım bağlantısı oluştur",
         "ttl": "Geçerlilik",
-        "trust": "Başlangıç güveni",
         "description": "Orca çalıştıran bir makine bu bağlantıyla bu koordinatöre worker olarak katılır. Bir kez ve yalnızca süresi dolana kadar çalışır.",
         "confirm": "Oluştur",
         "label": "Etiket (isteğe bağlı)",
@@ -32614,11 +32612,6 @@
         "confirm": "Havuzu sil",
         "title": "{{name}} havuzu silinsin mi?",
         "description": "Katılım bağlantıları çalışmaz olur, üyeleri boşaltılır ve ayrılır. Kümedeki dağıtımı da silin."
-      },
-      "trust": {
-        "owner": "Sahip (tam erişim)",
-        "restricted": "Kısıtlı",
-        "none": "Yok (yükseltilene kadar iş yok)"
       },
       "weight": {
         "light": "Hafif iş",
@@ -32719,15 +32712,9 @@
       "pod": "Geçici pod",
       "ssh": "SSH ana makinesi"
     },
-    "trust": {
-      "owner": "Sahip",
-      "restricted": "Kısıtlı",
-      "none": "Yok"
-    },
     "runsOn": "{{name}} üzerinde çalışıyor",
     "kindLine": "Tür: {{kind}}",
     "poolLine": "Havuz: {{pool}}",
-    "trustLine": "Güven: {{trust}}",
     "openInFleet": "Fleet içinde göstermek için tıklayın",
     "localCoordinator": "{{local}} · koordinatör"
   }

@@ -11,6 +11,7 @@ import type {
   HostRunLocationKind
 } from '../../../src/shared/execution-host/host-run-location'
 import type { HostTrustTier } from '../../../src/shared/orchestration/hosts/host-registry-contract'
+import { fleetTrustChoice } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 
 type Translate = ReturnType<typeof useMobileTranslation>
 
@@ -41,14 +42,7 @@ function kindLabel(kind: HostRunLocationKind, t: Translate): string {
 }
 
 function trustLabel(trust: HostTrustTier, t: Translate): string {
-  switch (trust) {
-    case 'owner':
-      return t('hostRunLocation.trust.owner', 'Owner')
-    case 'restricted':
-      return t('hostRunLocation.trust.restricted', 'Restricted')
-    case 'none':
-      return t('hostRunLocation.trust.none', 'None')
-  }
+  return fleetTrustChoice(t, trust).label
 }
 
 function describe(location: HostRunLocation, t: Translate): string {
@@ -57,7 +51,9 @@ function describe(location: HostRunLocation, t: Translate): string {
     t('hostRunLocation.kindLine', 'Kind: {{kind}}', { kind: kindLabel(location.kind, t) }),
     location.pool ? t('hostRunLocation.poolLine', 'Pool: {{pool}}', { pool: location.pool }) : null,
     location.trust
-      ? t('hostRunLocation.trustLine', 'Trust: {{trust}}', { trust: trustLabel(location.trust, t) })
+      ? t('hostRunLocation.signInLine', 'Agents sign in with: {{trust}}', {
+          trust: trustLabel(location.trust, t)
+        })
       : null
   ]
     .filter(Boolean)
