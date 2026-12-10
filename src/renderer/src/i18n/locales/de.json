@@ -31846,7 +31846,8 @@
       "loading": "Flotte wird gelesen…",
       "sectionError": "Nicht verfügbar: {{reason}}",
       "empty": "Hier ist nur dieser Koordinator. Koppeln Sie einen Server (Einstellungen → Server) oder legen Sie mit `orca pool-set` einen Pool an, um Arbeit anderswo auszuführen.",
-      "unreadable": "Der Koordinator hat in einer Form geantwortet, die diese Orca nicht lesen kann. Aktualisieren Sie Orca auf beiden Seiten."
+      "unreadable": "Der Koordinator hat in einer Form geantwortet, die diese Orca nicht lesen kann. Aktualisieren Sie Orca auf beiden Seiten.",
+      "titleOf": "Flotte von {{name}}"
     },
     "tab": {
       "hosts": "Hosts ({{n}})",
@@ -31986,6 +31987,119 @@
       "movedFresh": "Ein Worker ist von {{from}} nach {{to}} umgezogen und hat neu begonnen",
       "resumed": "Ein Worker wurde auf {{to}} fortgesetzt (war auf {{from}}), ab Zug {{turn}}",
       "moved": "Ein Worker ist von {{from}} nach {{to}} umgezogen, fortgesetzt ab Zug {{turn}}"
+    },
+    "join": {
+      "generate": "Worker-Beitrittslink erzeugen…",
+      "pool": {
+        "name": "Name",
+        "maxMembers": "Max. Mitglieder (Plätze)",
+        "memberMaxWorkers": "Worker pro Mitglied",
+        "cpu": "CPU pro Mitglied",
+        "memory": "RAM (GiB)",
+        "ephemeral": "Scratch (GiB)",
+        "image": "Image",
+        "namespace": "Namespace",
+        "storageClass": "Storage-Klasse (optional)",
+        "storage": "Volume (GiB)",
+        "labels": "Labels",
+        "title": "Beitrittsfähigen Pool erstellen",
+        "confirm": "Pool erstellen",
+        "description": "Mitglieder laufen dort, wo du sie bereitstellst (zum Beispiel mit dem heruntergeladenen Helm-Chart), und treten diesem Koordinator mit dem Pool-Link bei. Jedes Mitglied belegt einen Platz.",
+        "nameHint": "Kleinbuchstaben, Ziffern und Bindestriche.",
+        "accepts": "Nimmt an",
+        "labelsHint": "key=value, durch Kommas getrennt.",
+        "imageHint": "repository@sha256:… (ein Digest, kein Tag)."
+      },
+      "workers": {
+        "title": "Beigetretene Worker ({{n}})",
+        "pool": "Pool {{name}}",
+        "hostLink": "eigener Link",
+        "joined": "beigetreten {{age}}",
+        "connected": "verbunden",
+        "offline": "nicht verbunden",
+        "empty": "Noch kein Rechner ist beigetreten. Erzeuge einen Beitrittslink und führe auf dem Rechner `orca join` aus.",
+        "machine": "Ein Rechner, {{n}} Server",
+        "actions": "Worker-Aktionen für {{name}}"
+      },
+      "links": {
+        "title": "Beitrittslinks ({{active}} aktiv von {{n}})",
+        "hostLink": "Rechner-Link",
+        "revoke": "Widerrufen"
+      },
+      "createPool": "Beitrittsfähigen Pool erstellen…",
+      "copyFailed": "Die Zwischenablage ist nicht erreichbar.",
+      "dialog": {
+        "title": "Worker-Beitrittslink erzeugen",
+        "ttl": "Gültig für",
+        "trust": "Startet mit Vertrauen",
+        "description": "Ein Rechner mit Orca tritt diesem Koordinator mit diesem Link als Worker bei. Er funktioniert einmal und nur bis zum Ablauf.",
+        "confirm": "Erzeugen",
+        "label": "Bezeichnung (optional)",
+        "labelPlaceholder": "Build-Rechner"
+      },
+      "result": {
+        "title": "Worker-Beitrittslink",
+        "description": "Wird nur jetzt angezeigt. Kopiere ihn, führe dann auf dem Rechner den Befehl unten aus und füge den Link ein.",
+        "command": "Auf dem Rechner (liest den Link von stdin):",
+        "paste": "Füge den Link ein und drücke Enter, dann Strg+D (macOS, Linux) oder Strg+Z und Enter (Windows). Oder speichere ihn in einer Datei und führe `orca join --link-file <file>` aus. Der Link landet nie in der Befehlszeile."
+      },
+      "copy": "Link kopieren",
+      "copied": "Beitrittslink kopiert",
+      "copyCommand": "Befehl kopieren",
+      "commandCopied": "Befehl kopiert",
+      "done": "Fertig",
+      "remove": "Entfernen…",
+      "removeDialog": {
+        "title": "{{name}} aus der Flotte entfernen?",
+        "description": "Zuerst wird er geleert: Neue Arbeit stoppt, laufende Turns enden oder ziehen um. Dann wird er entkoppelt und stillgelegt: Mit dieser Installation kann er nicht erneut beitreten. Bei einem Pool-Mitglied skaliere den Pool auch im Cluster herunter.",
+        "confirm": "Entfernen"
+      },
+      "card": {
+        "copy": "Details kopieren",
+        "copied": "Pool-Details kopiert",
+        "coordinator": "Koordinator",
+        "size": "Pro Mitglied",
+        "sizeText": "{{cpu}} CPU · {{ram}} RAM · {{scratch}} Scratch · {{n}} Worker",
+        "storage": "Volume",
+        "saved": "Gespeichert. Wende das Secret an, dann helm install (siehe README.md).",
+        "saveFailed": "Archiv konnte nicht gespeichert werden: {{reason}}",
+        "joinable": "beitrittsfähig",
+        "seats": "Plätze",
+        "download": "Archiv herunterladen",
+        "archiveHint": "Das Archiv enthält das Helm-Chart, das Beitritts-Secret (außerhalb von values.yaml) und eine README mit den zwei Befehlen. Jeder Download erzeugt einen neuen Pool-Link."
+      },
+      "deletePoolDialog": {
+        "confirm": "Pool löschen",
+        "title": "Pool {{name}} löschen?",
+        "description": "Seine Beitrittslinks funktionieren nicht mehr, seine Mitglieder werden geleert und verlassen ihn. Lösche auch das Deployment im Cluster."
+      },
+      "trust": {
+        "owner": "Eigentümer (voller Zugriff)",
+        "restricted": "Eingeschränkt",
+        "none": "Keines (keine Arbeit, bis es erhöht wird)"
+      },
+      "weight": {
+        "light": "Leichte Arbeit",
+        "heavy": "Schwere Arbeit"
+      },
+      "ttlMinutes": "{{n}} Minuten",
+      "ttlHour": "1 Stunde",
+      "ttlHours": "{{n}} Stunden",
+      "revoked": "widerrufen",
+      "noExpiry": "kein Ablauf",
+      "expired": "abgelaufen",
+      "expires": "läuft ab {{at}}",
+      "joined": "{{n}} beigetreten",
+      "usedOf": "{{n}} von {{max}} genutzt",
+      "error": {
+        "poolFull": "Der Pool hat keinen freien Platz.",
+        "poolUnknown": "Diesen Pool gibt es nicht mehr.",
+        "publicAddress": "Der Koordinator hat nur eine öffentliche Adresse. Worker treten über ein privates Netz bei."
+      }
+    },
+    "sidebar": {
+      "openOf": "Flotte von {{name}}",
+      "open": "Flotte öffnen"
     }
   }
 }

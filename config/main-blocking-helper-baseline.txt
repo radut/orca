@@ -1161,6 +1161,9 @@
 3 src/main/runtime/orchestration/legacy-remote/remote-dispatch-attachment-create.ts
 1 src/main/runtime/orchestration/mailbox/questions/question-reconcile.ts # one savepoint per agent-question notice, around orchestration DB writes that were already synchronous, so the notice and its record commit together
 1 src/main/runtime/orchestration/mailbox/senders/sender-dispatch-launch.ts # single-row WITHOUT ROWID revision read replacing PRAGMA data_version to skip unrelated external commits
+4 src/main/runtime/orchestration/worker-join/worker-join-wiring.ts # worker join: installation id read once when the worker side starts, tiny file
+1 src/main/runtime/orchestration/worker-join/worker-machine-key.ts # worker join: machine id read once per tunnel start
+1 src/main/runtime/orchestration/worker-join/worker-tunnel-client.ts # worker join: machine key once per tunnel connect
 2 src/main/runtime/orchestration/workers/lifecycle/context-only-dispatch-release.ts
 1 src/main/runtime/orchestration/workers/turn-stops/worker-presence-report.ts # one savepoint per real worker presence change, around orchestration DB writes that were already synchronous, so the report and its record commit together
 1 src/main/runtime/orchestration/workers/turn-stops/worker-turn-failure-settlement.ts # one savepoint per worker turn that ended on an unrecoverable provider failure, around orchestration DB writes that were already synchronous, so the settlement and its mail commit together
@@ -1192,6 +1195,7 @@
 1 src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-reply.ts # one savepoint around orchestration DB writes that were already synchronous, so an answer or notice and its mail commit together
 1 src/main/runtime/rpc/methods/orchestration/messaging/reply-method.ts # one savepoint around orchestration DB writes that were already synchronous, so an answer or notice and its mail commit together
 1 src/main/runtime/rpc/methods/orchestration/runs/runs.ts
+1 src/main/runtime/rpc/methods/orchestration/worker-join-methods.ts # worker join: owner-run join writes a 0600 state file once
 2 src/main/runtime/rpc/methods/orchestration/worker/move/worker-move-plan.ts # once per worker move: the Task's move claim and its Run's server link, the same orchestration.db writes a remote start makes
 1 src/main/runtime/rpc/methods/terminal/session-terminal-scrollback.ts
 1 src/main/runtime/rpc/methods/workspaces/worktree.ts
@@ -1323,6 +1327,7 @@
 2 src/main/startup/profile-startup/single-instance-lock.ts
 12 src/main/startup/pty-startup/main-process-pty-startup.ts
 1 src/main/startup/quit/main-process-quit.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
+1 src/main/startup/runtime-startup/fleet-integration-wiring.ts # worker join wiring at startup, fleet switch on only
 5 src/main/startup/runtime-startup/launch-serve-mode.ts # one-shot headless serve startup split out of main-process-runtime-launch.ts for lazy desktop boot (net -1)
 8 src/main/startup/runtime-startup/main-process-runtime-launch.ts
 3 src/main/startup/runtime-startup/main-process-runtime-service.ts

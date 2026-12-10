@@ -9130,7 +9130,9 @@
       "error": "Koordinatör yanıt vermedi: {{reason}}"
     },
     "mobile": {
-      "off": "Filo sayfası bu bilgisayarda kapalı. Orada Ayarlar → Deneysel bölümünden açın."
+      "off": "Filo sayfası bu bilgisayarda kapalı. Orada Ayarlar → Deneysel bölümünden açın.",
+      "summary": "{{live}} canlı · {{away}} uzakta · {{pools}} havuz",
+      "seeAll": "Tümünü gör"
     },
     "tab": {
       "hosts": "Ana makineler ({{n}})",
@@ -9167,6 +9169,69 @@
     },
     "projectDialog": {
       "max": "Aynı anda worker"
+    },
+    "join": {
+      "generate": "Worker katılım bağlantısı oluştur…",
+      "pool": {
+        "name": "Ad",
+        "maxMembers": "En fazla üye (koltuk)",
+        "memberMaxWorkers": "Üye başına worker",
+        "cpu": "Üye başına CPU",
+        "memory": "RAM (GiB)",
+        "ephemeral": "Geçici alan (GiB)",
+        "image": "İmaj",
+        "namespace": "Namespace",
+        "storageClass": "Depolama sınıfı (isteğe bağlı)",
+        "storage": "Birim (GiB)",
+        "labels": "Etiketler",
+        "title": "Katılınabilir havuz oluştur",
+        "confirm": "Havuz oluştur",
+        "mobileHint": "İmaj repository@sha256:… biçiminde (digest). Etiketler virgülle ayrılmış key=value. Chart arşivini masaüstünden indirin."
+      },
+      "workers": {
+        "title": "Katılan worker'lar ({{n}})",
+        "pool": "havuz {{name}}",
+        "hostLink": "kendi bağlantısı",
+        "joined": "{{age}} katıldı",
+        "connected": "bağlı",
+        "offline": "bağlı değil"
+      },
+      "links": {
+        "title": "Katılım bağlantıları ({{n}} içinden {{active}} etkin)",
+        "hostLink": "makine bağlantısı",
+        "revoke": "İptal et"
+      },
+      "card": {
+        "joinablePools": "Katılınabilir havuzlar",
+        "copy": "Ayrıntıları kopyala",
+        "copied": "Havuz ayrıntıları kopyalandı"
+      },
+      "createPool": "Katılınabilir havuz oluştur…",
+      "copyFailed": "Panoya ulaşılamadı.",
+      "dialog": {
+        "title": "Worker katılım bağlantısı oluştur",
+        "ttl": "Geçerlilik"
+      },
+      "result": {
+        "title": "Worker katılım bağlantısı",
+        "description": "Yalnızca şimdi gösterilir. Kopyalayın, sonra makinede aşağıdaki komutu çalıştırıp bağlantıyı yapıştırın."
+      },
+      "copy": "Bağlantıyı kopyala",
+      "copied": "Katılım bağlantısı kopyalandı",
+      "copyCommand": "Komutu kopyala",
+      "commandCopied": "Komut kopyalandı",
+      "done": "Bitti",
+      "remove": "Kaldır…",
+      "removeDialog": {
+        "title": "{{name}} filodan kaldırılsın mı?",
+        "description": "Önce boşaltılır: yeni iş durur, süren turlar biter ya da taşınır. Sonra eşleşmesi kaldırılır ve emekliye ayrılır: bu kurulumla yeniden katılamaz. Bir havuz üyesiyse havuzu kümede de küçültün.",
+        "confirm": "Kaldır"
+      },
+      "deletePoolDialog": {
+        "confirm": "Havuzu sil",
+        "title": "{{name}} havuzu silinsin mi?",
+        "description": "Katılım bağlantıları çalışmaz olur, üyeleri boşaltılır ve ayrılır. Kümedeki dağıtımı da silin."
+      }
     }
   },
   "hostFolders": {

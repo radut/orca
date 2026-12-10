@@ -32785,7 +32785,8 @@
       "loading": "Lendo a frota…",
       "sectionError": "Indisponível: {{reason}}",
       "empty": "Só este coordenador está aqui. Pareie um servidor (Ajustes → Servidores) ou declare um pool com `orca pool-set` para executar trabalho em outro lugar.",
-      "unreadable": "O coordenador respondeu num formato que este Orca não consegue ler. Atualize o Orca nos dois lados."
+      "unreadable": "O coordenador respondeu num formato que este Orca não consegue ler. Atualize o Orca nos dois lados.",
+      "titleOf": "Frota de {{name}}"
     },
     "tab": {
       "hosts": "Hosts ({{n}})",
@@ -32925,6 +32926,119 @@
       "movedFresh": "Um worker foi de {{from}} para {{to}} e recomeçou",
       "resumed": "Um worker foi retomado em {{to}} (estava em {{from}}) a partir do turno {{turn}}",
       "moved": "Um worker foi de {{from}} para {{to}}, retomado a partir do turno {{turn}}"
+    },
+    "join": {
+      "generate": "Gerar link de entrada de worker…",
+      "pool": {
+        "name": "Nome",
+        "maxMembers": "Máx. de membros (vagas)",
+        "memberMaxWorkers": "Workers por membro",
+        "cpu": "CPU por membro",
+        "memory": "RAM (GiB)",
+        "ephemeral": "Temporário (GiB)",
+        "image": "Imagem",
+        "namespace": "Namespace",
+        "storageClass": "Classe de armazenamento (opcional)",
+        "storage": "Volume (GiB)",
+        "labels": "Rótulos",
+        "title": "Criar pool com entrada",
+        "confirm": "Criar pool",
+        "description": "Os membros rodam onde você os implanta (por exemplo, com o chart Helm baixado) e entram neste coordenador com o link do pool. Cada membro ocupa uma vaga.",
+        "nameHint": "Letras minúsculas, dígitos e hifens.",
+        "accepts": "Aceita",
+        "labelsHint": "key=value, separados por vírgulas.",
+        "imageHint": "repository@sha256:… (um digest, não uma tag)."
+      },
+      "workers": {
+        "title": "Workers que entraram ({{n}})",
+        "pool": "pool {{name}}",
+        "hostLink": "link próprio",
+        "joined": "entrou {{age}}",
+        "connected": "conectado",
+        "offline": "desconectado",
+        "empty": "Nenhuma máquina entrou ainda. Gere um link de entrada e execute `orca join` na máquina.",
+        "machine": "Uma máquina, {{n}} servidores",
+        "actions": "Ações do worker {{name}}"
+      },
+      "links": {
+        "title": "Links de entrada ({{active}} ativos de {{n}})",
+        "hostLink": "link de máquina",
+        "revoke": "Revogar"
+      },
+      "createPool": "Criar pool com entrada…",
+      "copyFailed": "Não foi possível acessar a área de transferência.",
+      "dialog": {
+        "title": "Gerar link de entrada de worker",
+        "ttl": "Válido por",
+        "trust": "Começa com confiança",
+        "description": "Uma máquina com Orca entra neste coordenador como worker com este link. Ele funciona uma vez e só até expirar.",
+        "confirm": "Gerar",
+        "label": "Rótulo (opcional)",
+        "labelPlaceholder": "máquina de build"
+      },
+      "result": {
+        "title": "Link de entrada de worker",
+        "description": "Exibido só agora. Copie-o e, na máquina, execute o comando abaixo e cole o link.",
+        "command": "Na máquina (lê o link do stdin):",
+        "paste": "Cole o link e pressione Enter, depois Ctrl+D (macOS, Linux) ou Ctrl+Z e Enter (Windows). Ou salve-o em um arquivo e execute `orca join --link-file <file>`. O link nunca vai para a linha de comando."
+      },
+      "copy": "Copiar link",
+      "copied": "Link de entrada copiado",
+      "copyCommand": "Copiar comando",
+      "commandCopied": "Comando copiado",
+      "done": "Concluído",
+      "remove": "Remover…",
+      "removeDialog": {
+        "title": "Remover {{name}} da frota?",
+        "description": "Primeiro ele é esvaziado: trabalho novo para e os turnos em andamento terminam ou são movidos. Depois é desemparelhado e aposentado: não pode entrar de novo com esta instalação. Se for membro de um pool, reduza também o pool no cluster.",
+        "confirm": "Remover"
+      },
+      "card": {
+        "copy": "Copiar detalhes",
+        "copied": "Detalhes do pool copiados",
+        "coordinator": "Coordenador",
+        "size": "Por membro",
+        "sizeText": "{{cpu}} CPU · {{ram}} RAM · {{scratch}} temporário · {{n}} workers",
+        "storage": "Volume",
+        "saved": "Salvo. Aplique o Secret e depois helm install (veja README.md).",
+        "saveFailed": "Não foi possível salvar o arquivo: {{reason}}",
+        "joinable": "com entrada",
+        "seats": "Vagas",
+        "download": "Baixar arquivo",
+        "archiveHint": "O arquivo contém o chart Helm, o Secret de entrada (fora do values.yaml) e um README com os dois comandos. Cada download gera um novo link de pool."
+      },
+      "deletePoolDialog": {
+        "confirm": "Excluir pool",
+        "title": "Excluir o pool {{name}}?",
+        "description": "Os links de entrada deixam de funcionar e os membros são esvaziados e saem. Exclua também a implantação no cluster."
+      },
+      "trust": {
+        "owner": "Proprietário (acesso total)",
+        "restricted": "Restrito",
+        "none": "Nenhuma (sem trabalho até ser elevada)"
+      },
+      "weight": {
+        "light": "Trabalho leve",
+        "heavy": "Trabalho pesado"
+      },
+      "ttlMinutes": "{{n}} minutos",
+      "ttlHour": "1 hora",
+      "ttlHours": "{{n}} horas",
+      "revoked": "revogado",
+      "noExpiry": "sem expiração",
+      "expired": "expirado",
+      "expires": "expira {{at}}",
+      "joined": "{{n}} entraram",
+      "usedOf": "{{n}} de {{max}} usados",
+      "error": {
+        "poolFull": "O pool não tem vaga livre.",
+        "poolUnknown": "Esse pool não existe mais.",
+        "publicAddress": "O coordenador só tem um endereço público. Workers entram por uma rede privada."
+      }
+    },
+    "sidebar": {
+      "openOf": "Frota de {{name}}",
+      "open": "Abrir frota"
     }
   }
 }

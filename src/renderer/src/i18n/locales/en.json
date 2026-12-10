@@ -34133,7 +34133,8 @@
       "loading": "Reading the fleet…",
       "sectionError": "Not available: {{reason}}",
       "empty": "Only this coordinator is here. Pair a server (Settings → Servers) or declare a pool with `orca pool-set` to place work elsewhere.",
-      "unreadable": "The coordinator answered in a form this Orca cannot read. Update Orca on both sides."
+      "unreadable": "The coordinator answered in a form this Orca cannot read. Update Orca on both sides.",
+      "titleOf": "Fleet of {{name}}"
     },
     "tab": {
       "hosts": "Hosts ({{n}})",
@@ -34273,6 +34274,119 @@
       "movedFresh": "A worker moved from {{from}} to {{to}} and started over",
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
       "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}"
+    },
+    "join": {
+      "generate": "Generate worker join link…",
+      "pool": {
+        "name": "Name",
+        "maxMembers": "Max members (seats)",
+        "memberMaxWorkers": "Workers per member",
+        "cpu": "CPU per member",
+        "memory": "RAM (GiB)",
+        "ephemeral": "Scratch (GiB)",
+        "image": "Image",
+        "namespace": "Namespace",
+        "storageClass": "Storage class (optional)",
+        "storage": "Volume (GiB)",
+        "labels": "Labels",
+        "title": "Create joinable pool",
+        "confirm": "Create pool",
+        "description": "Members run where you deploy them (for example the downloaded Helm chart) and join this coordinator with the pool link. Each member takes one seat.",
+        "nameHint": "Lowercase letters, digits and dashes.",
+        "accepts": "Accepts",
+        "labelsHint": "key=value, separated by commas.",
+        "imageHint": "repository@sha256:… (a digest, not a tag)."
+      },
+      "workers": {
+        "title": "Joined workers ({{n}})",
+        "pool": "pool {{name}}",
+        "hostLink": "own link",
+        "joined": "joined {{age}}",
+        "connected": "connected",
+        "offline": "not connected",
+        "empty": "No machine has joined yet. Generate a join link and run `orca join` on the machine.",
+        "machine": "One machine, {{n}} servers",
+        "actions": "Worker actions for {{name}}"
+      },
+      "links": {
+        "title": "Join links ({{active}} active of {{n}})",
+        "hostLink": "machine link",
+        "revoke": "Revoke"
+      },
+      "createPool": "Create joinable pool…",
+      "copyFailed": "Could not reach the clipboard.",
+      "dialog": {
+        "title": "Generate worker join link",
+        "ttl": "Valid for",
+        "trust": "Starts at trust",
+        "description": "A machine that runs Orca joins this coordinator as a worker with this link. It works once and only until it expires.",
+        "confirm": "Generate",
+        "label": "Label (optional)",
+        "labelPlaceholder": "build box"
+      },
+      "result": {
+        "title": "Worker join link",
+        "description": "Shown only now. Copy it, then on the machine run the command below and paste the link.",
+        "command": "On the machine (reads the link from stdin):",
+        "paste": "Paste the link and press Enter, then Ctrl+D (macOS, Linux) or Ctrl+Z and Enter (Windows). Or save it to a file and run `orca join --link-file <file>`. The link never goes on the command line."
+      },
+      "copy": "Copy link",
+      "copied": "Join link copied",
+      "copyCommand": "Copy command",
+      "commandCopied": "Command copied",
+      "done": "Done",
+      "remove": "Remove…",
+      "removeDialog": {
+        "title": "Remove {{name}} from the fleet?",
+        "description": "It drains first: new work stops and running turns finish or move. Then it is unpaired and retired: it cannot join again with this installation. For a pool member, also scale the pool down in the cluster.",
+        "confirm": "Remove"
+      },
+      "card": {
+        "copy": "Copy details",
+        "copied": "Pool details copied",
+        "coordinator": "Coordinator",
+        "size": "Per member",
+        "sizeText": "{{cpu}} CPU · {{ram}} RAM · {{scratch}} scratch · {{n}} workers",
+        "storage": "Volume",
+        "saved": "Saved. Apply the Secret, then helm install (see README.md).",
+        "saveFailed": "Could not save the archive: {{reason}}",
+        "joinable": "joinable",
+        "seats": "Seats",
+        "download": "Download archive",
+        "archiveHint": "The archive holds the Helm chart, the join Secret (kept out of values.yaml) and a README with the two commands. Each download mints a fresh pool link."
+      },
+      "deletePoolDialog": {
+        "confirm": "Delete pool",
+        "title": "Delete pool {{name}}?",
+        "description": "Its join links stop working and its members drain and leave. Delete the deployment in the cluster as well."
+      },
+      "trust": {
+        "owner": "Owner (full access)",
+        "restricted": "Restricted",
+        "none": "None (no work until raised)"
+      },
+      "weight": {
+        "light": "Light work",
+        "heavy": "Heavy work"
+      },
+      "ttlMinutes": "{{n}} minutes",
+      "ttlHour": "1 hour",
+      "ttlHours": "{{n}} hours",
+      "revoked": "revoked",
+      "noExpiry": "no expiry",
+      "expired": "expired",
+      "expires": "expires {{at}}",
+      "joined": "{{n}} joined",
+      "usedOf": "{{n}} of {{max}} used",
+      "error": {
+        "poolFull": "The pool has no free seat.",
+        "poolUnknown": "That pool no longer exists.",
+        "publicAddress": "The coordinator has only a public address. Workers join over a private network."
+      }
+    },
+    "sidebar": {
+      "openOf": "Fleet of {{name}}",
+      "open": "Open Fleet"
     }
   }
 }

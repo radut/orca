@@ -9511,7 +9511,9 @@
       "error": "The coordinator did not answer: {{reason}}"
     },
     "mobile": {
-      "off": "The Fleet page is off on this computer. Turn it on in Settings → Experimental there."
+      "off": "The Fleet page is off on this computer. Turn it on in Settings → Experimental there.",
+      "summary": "{{live}} live · {{away}} away · {{pools}} pools",
+      "seeAll": "See all"
     },
     "tab": {
       "hosts": "Hosts ({{n}})",
@@ -9548,6 +9550,69 @@
     },
     "projectDialog": {
       "max": "Workers at once"
+    },
+    "join": {
+      "generate": "Generate worker join link…",
+      "pool": {
+        "name": "Name",
+        "maxMembers": "Max members (seats)",
+        "memberMaxWorkers": "Workers per member",
+        "cpu": "CPU per member",
+        "memory": "RAM (GiB)",
+        "ephemeral": "Scratch (GiB)",
+        "image": "Image",
+        "namespace": "Namespace",
+        "storageClass": "Storage class (optional)",
+        "storage": "Volume (GiB)",
+        "labels": "Labels",
+        "title": "Create joinable pool",
+        "confirm": "Create pool",
+        "mobileHint": "Image as repository@sha256:… (a digest). Labels as key=value, separated by commas. Download the chart archive from the desktop."
+      },
+      "workers": {
+        "title": "Joined workers ({{n}})",
+        "pool": "pool {{name}}",
+        "hostLink": "own link",
+        "joined": "joined {{age}}",
+        "connected": "connected",
+        "offline": "not connected"
+      },
+      "links": {
+        "title": "Join links ({{active}} active of {{n}})",
+        "hostLink": "machine link",
+        "revoke": "Revoke"
+      },
+      "card": {
+        "joinablePools": "Joinable pools",
+        "copy": "Copy details",
+        "copied": "Pool details copied"
+      },
+      "createPool": "Create joinable pool…",
+      "copyFailed": "Could not reach the clipboard.",
+      "dialog": {
+        "title": "Generate worker join link",
+        "ttl": "Valid for"
+      },
+      "result": {
+        "title": "Worker join link",
+        "description": "Shown only now. Copy it, then on the machine run the command below and paste the link."
+      },
+      "copy": "Copy link",
+      "copied": "Join link copied",
+      "copyCommand": "Copy command",
+      "commandCopied": "Command copied",
+      "done": "Done",
+      "remove": "Remove…",
+      "removeDialog": {
+        "title": "Remove {{name}} from the fleet?",
+        "description": "It drains first: new work stops and running turns finish or move. Then it is unpaired and retired: it cannot join again with this installation. For a pool member, also scale the pool down in the cluster.",
+        "confirm": "Remove"
+      },
+      "deletePoolDialog": {
+        "confirm": "Delete pool",
+        "title": "Delete pool {{name}}?",
+        "description": "Its join links stop working and its members drain and leave. Delete the deployment in the cluster as well."
+      }
     }
   }
 }

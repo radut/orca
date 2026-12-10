@@ -1365,7 +1365,18 @@
     "accounts.workerLoginSet",
     "accounts.workerLoginClear",
     "accounts.workerLoginList",
-    "accounts.identities"
+    "accounts.identities",
+    "orchestration.joinablePoolCreate",
+    "orchestration.joinablePoolList",
+    "orchestration.joinablePoolDelete",
+    "orchestration.joinablePoolBundle",
+    "orchestration.workerJoinLinkCreate",
+    "orchestration.workerJoinLinkList",
+    "orchestration.workerJoinLinkRevoke",
+    "orchestration.joinedWorkerList",
+    "orchestration.joinedWorkerRemove",
+    "orchestration.workerJoinLocal",
+    "orchestration.workerLeaveLocal"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],

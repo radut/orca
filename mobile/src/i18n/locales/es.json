@@ -8894,7 +8894,9 @@
       "error": "El coordinador no respondió: {{reason}}"
     },
     "mobile": {
-      "off": "La página Flota está desactivada en este ordenador. Actívala allí en Ajustes → Experimental."
+      "off": "La página Flota está desactivada en este ordenador. Actívala allí en Ajustes → Experimental.",
+      "summary": "{{live}} activos · {{away}} ausentes · {{pools}} pools",
+      "seeAll": "Ver todo"
     },
     "tab": {
       "hosts": "Hosts ({{n}})",
@@ -8931,6 +8933,69 @@
     },
     "projectDialog": {
       "max": "Workers a la vez"
+    },
+    "join": {
+      "generate": "Generar enlace de unión de worker…",
+      "pool": {
+        "name": "Nombre",
+        "maxMembers": "Máx. miembros (plazas)",
+        "memberMaxWorkers": "Workers por miembro",
+        "cpu": "CPU por miembro",
+        "memory": "RAM (GiB)",
+        "ephemeral": "Temporal (GiB)",
+        "image": "Imagen",
+        "namespace": "Namespace",
+        "storageClass": "Clase de almacenamiento (opcional)",
+        "storage": "Volumen (GiB)",
+        "labels": "Etiquetas",
+        "title": "Crear pool unible",
+        "confirm": "Crear pool",
+        "mobileHint": "Imagen como repository@sha256:… (un digest). Etiquetas como key=value, separadas por comas. Descarga el archivo del chart desde el escritorio."
+      },
+      "workers": {
+        "title": "Workers unidos ({{n}})",
+        "pool": "pool {{name}}",
+        "hostLink": "enlace propio",
+        "joined": "unido {{age}}",
+        "connected": "conectado",
+        "offline": "sin conexión"
+      },
+      "links": {
+        "title": "Enlaces de unión ({{active}} activos de {{n}})",
+        "hostLink": "enlace de máquina",
+        "revoke": "Revocar"
+      },
+      "card": {
+        "joinablePools": "Pools unibles",
+        "copy": "Copiar detalles",
+        "copied": "Detalles del pool copiados"
+      },
+      "createPool": "Crear pool unible…",
+      "copyFailed": "No se pudo acceder al portapapeles.",
+      "dialog": {
+        "title": "Generar enlace de unión de worker",
+        "ttl": "Válido durante"
+      },
+      "result": {
+        "title": "Enlace de unión de worker",
+        "description": "Solo se muestra ahora. Cópialo y, en la máquina, ejecuta el comando de abajo y pega el enlace."
+      },
+      "copy": "Copiar enlace",
+      "copied": "Enlace de unión copiado",
+      "copyCommand": "Copiar comando",
+      "commandCopied": "Comando copiado",
+      "done": "Listo",
+      "remove": "Quitar…",
+      "removeDialog": {
+        "title": "¿Quitar {{name}} de la flota?",
+        "description": "Primero se vacía: el trabajo nuevo se detiene y los turnos en curso terminan o se mueven. Luego se desempareja y se retira: no puede volver a unirse con esta instalación. Si es miembro de un pool, reduce también el pool en el clúster.",
+        "confirm": "Quitar"
+      },
+      "deletePoolDialog": {
+        "confirm": "Eliminar pool",
+        "title": "¿Eliminar el pool {{name}}?",
+        "description": "Sus enlaces de unión dejan de funcionar y sus miembros se vacían y salen. Elimina también el despliegue en el clúster."
+      }
     }
   },
   "hostFolders": {

@@ -8664,7 +8664,9 @@
       "error": "コーディネーターが応答しませんでした: {{reason}}"
     },
     "mobile": {
-      "off": "このコンピューターではフリートページがオフです。そちらの 設定 → 試験運用 でオンにしてください。"
+      "off": "このコンピューターではフリートページがオフです。そちらの 設定 → 試験運用 でオンにしてください。",
+      "summary": "稼働 {{live}} · 離席 {{away}} · プール {{pools}}",
+      "seeAll": "すべて表示"
     },
     "tab": {
       "hosts": "ホスト（{{n}}）",
@@ -8701,6 +8703,69 @@
     },
     "projectDialog": {
       "max": "同時ワーカー数"
+    },
+    "join": {
+      "generate": "ワーカー参加リンクを生成…",
+      "pool": {
+        "name": "名前",
+        "maxMembers": "最大メンバー数（席）",
+        "memberMaxWorkers": "メンバーごとのワーカー数",
+        "cpu": "メンバーごとの CPU",
+        "memory": "RAM（GiB）",
+        "ephemeral": "一時領域（GiB）",
+        "image": "イメージ",
+        "namespace": "Namespace",
+        "storageClass": "ストレージクラス（任意）",
+        "storage": "ボリューム（GiB）",
+        "labels": "ラベル",
+        "title": "参加可能なプールを作成",
+        "confirm": "プールを作成",
+        "mobileHint": "イメージは repository@sha256:…（ダイジェスト）。ラベルは key=value をカンマ区切りで。チャートのアーカイブはデスクトップからダウンロードしてください。"
+      },
+      "workers": {
+        "title": "参加したワーカー（{{n}}）",
+        "pool": "プール {{name}}",
+        "hostLink": "専用リンク",
+        "joined": "{{age}} に参加",
+        "connected": "接続中",
+        "offline": "未接続"
+      },
+      "links": {
+        "title": "参加リンク（有効 {{active}} / {{n}}）",
+        "hostLink": "マシン用リンク",
+        "revoke": "取り消す"
+      },
+      "card": {
+        "joinablePools": "参加可能なプール",
+        "copy": "詳細をコピー",
+        "copied": "プールの詳細をコピーしました"
+      },
+      "createPool": "参加可能なプールを作成…",
+      "copyFailed": "クリップボードにアクセスできません。",
+      "dialog": {
+        "title": "ワーカー参加リンクを生成",
+        "ttl": "有効期間"
+      },
+      "result": {
+        "title": "ワーカー参加リンク",
+        "description": "表示は今回だけです。コピーしてから、そのマシンで下のコマンドを実行し、リンクを貼り付けてください。"
+      },
+      "copy": "リンクをコピー",
+      "copied": "参加リンクをコピーしました",
+      "copyCommand": "コマンドをコピー",
+      "commandCopied": "コマンドをコピーしました",
+      "done": "完了",
+      "remove": "削除…",
+      "removeDialog": {
+        "title": "{{name}} をフリートから削除しますか？",
+        "description": "まずドレインします。新しい作業は止まり、実行中のターンは完了するか移動します。その後ペアリングを解除して退役させます。このインストールでは再参加できません。プールのメンバーなら、クラスタ側でもプールを縮小してください。",
+        "confirm": "削除"
+      },
+      "deletePoolDialog": {
+        "confirm": "プールを削除",
+        "title": "プール {{name}} を削除しますか？",
+        "description": "参加リンクは無効になり、メンバーはドレインして離脱します。クラスタ側のデプロイも削除してください。"
+      }
     }
   },
   "hostFolders": {
