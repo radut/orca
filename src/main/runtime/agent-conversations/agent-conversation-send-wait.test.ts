@@ -1,9 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { ORCHESTRATION_REPLAY_ONLY_CONTRACT_VERSION } from '../../../shared/orchestration/orchestration-runtime-capabilities'
-import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalTurnLifecycleState } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalTurnOutcome } from '../../../shared/agent-status/lifecycle/agent-turn-outcome'
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
@@ -14,177 +9,34 @@ import type {
   AgentSendResult,
   AgentWaitResult
 } from '../../../shared/agent-conversations/agent-conversation-contracts'
-import { setStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import {
-  createQueuedMessageTestRig,
-  QUEUED_RIG_CALLER,
-  type QueuedMessageTestRig
-} from '../../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig.test-fixture'
+import { QUEUED_RIG_CALLER } from '../../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig.test-fixture'
 import { eventually } from '../../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig-provider.test-fixture'
 import {
-  HOST_TEST_NOW,
   HOST_TEST_THREAD,
   hostTestOperationId
 } from '../../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
 import { readTestHostJournal } from '../../native-chat/agent-session-journal/journal-observation.test-support'
 import { withTestAgentSessionDatabase } from '../agent-session/records/agent-session-record-store-persistence.test-fixture'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
-import { createOrchestrationRpcHarness } from '../rpc/methods/orchestration/rpc-test-harness'
-import { RpcDispatcher } from '../rpc/dispatcher'
-import type { RpcResponse } from '../rpc/core'
-import type { RpcDispatchStreamingOptions } from '../rpc/dispatch/dispatcher-stream-options'
-import { AGENT_CONVERSATION_METHODS } from '../rpc/methods/agent-conversations/agent-conversation-methods'
-import {
-  AGENT_WAIT_LONG_POLL_CAP,
-  classifyRuntimeLongPoll,
-  LONG_POLL_CAP
-} from '../rpc/server/runtime-rpc-long-poll'
-import { MAX_RUNTIME_RPC_CONNECTIONS } from '../rpc/transports/unix-socket-transport'
+import { classifyRuntimeLongPoll } from '../rpc/server/runtime-rpc-long-poll'
 import { MUTATION_RECEIPT_MAX_ROWS } from '../orchestration/db/mutation-receipts/mutation-receipt-capacity'
+import {
+  ADDRESS,
+  CHAT,
+  cleanupSendWaitTest,
+  handoffOf,
+  inputsFor,
+  liveTurn,
+  receiptOf,
+  REQUEST_A,
+  REQUEST_B,
+  REQUEST_C,
+  resultOf,
+  start,
+  writeTurn
+} from './agent-conversation-send-wait.test-fixture'
 
-const CHAT = testOrcaSessionId('6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f')
-const ADDRESS = `orca_session_id:${CHAT}`
-const h = createOrchestrationRpcHarness()
-let rig: QueuedMessageTestRig | undefined
-let directory: string | undefined
-
-afterEach(async () => {
-  setStructuredAgentSessionHost(null)
-  await rig?.dispose()
-  rig = undefined
-  h.cleanup()
-  if (directory) {
-    rmSync(directory, { recursive: true, force: true })
-    directory = undefined
-  }
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-})
-
-async function start() {
-  directory = mkdtempSync(join(tmpdir(), 'orca-agent-send-'))
-  const current = await createQueuedMessageTestRig({ sessionId: CHAT })
-  rig = current
-  setStructuredAgentSessionHost(current.host)
-  const state = h.setup(false, null, join(directory, 'orchestration.sqlite'))
-  vi.spyOn(state.runtime.bots, 'list').mockReturnValue([])
-  vi.spyOn(state.runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
-  let dispatcher = new RpcDispatcher({
-    runtime: state.runtime,
-    methods: AGENT_CONVERSATION_METHODS
-  })
-  let rpc = 0
-  const dispatch = (
-    method: string,
-    params: unknown,
-    extra: Record<string, unknown> = {},
-    options?: RpcDispatchStreamingOptions
-  ) =>
-    dispatcher.dispatch(
-      { id: `rpc-${++rpc}`, authToken: 'test-token', method, params, ...extra },
-      options
-    )
-  const send = (requestId: string, text: string, options: { now?: true; replayOnly?: true } = {}) =>
-    dispatch(
-      'agent.send',
-      { id: ADDRESS, text, ...(options.now ? { now: true } : {}) },
-      {
-        orchestrationRequestId: requestId,
-        ...(options.replayOnly
-          ? { orchestrationContractVersion: ORCHESTRATION_REPLAY_ONLY_CONTRACT_VERSION }
-          : {})
-      }
-    )
-  const agentWait = async (requestId: string, timeoutMs = 500): Promise<AgentWaitResult> =>
-    resultOf<AgentWaitResult>(await dispatch('agent.wait', { requestId, timeoutMs }))
-  /** Orca quits and starts again over the same orchestration database and chat records. */
-  const restart = async (): Promise<void> => {
-    await current.quitRestartHostProcess()
-    setStructuredAgentSessionHost(current.host)
-    h.reopenDatabase()
-    dispatcher = new RpcDispatcher({ runtime: state.runtime, methods: AGENT_CONVERSATION_METHODS })
-  }
-  return { ...state, rig: current, dispatch, send, agentWait, restart }
-}
-
-function resultOf<T>(response: RpcResponse): T {
-  if (!response.ok) {
-    throw new Error(`${response.error.code}: ${response.error.message}`)
-  }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: each call names the method whose result type it reads
-  return response.result as T
-}
-
-function receiptOf(response: RpcResponse): AgentSendReceipt {
-  const result = resultOf<AgentSendResult>(response)
-  if (result.status !== 'accepted') {
-    throw new Error(`send refused: ${result.message}`)
-  }
-  return result.receipt
-}
-
-/** Writes the provider's record of one turn, as its lifecycle stream does. */
-async function writeTurn(
-  current: QueuedMessageTestRig,
-  clientMessageId: string,
-  turnId: string,
-  state: AgentJournalTurnLifecycleState,
-  outcome?: AgentJournalTurnOutcome
-): Promise<void> {
-  current.providerEvents().appendLifecycleBatch!(
-    `${turnId}:${state}:${outcome ?? 'none'}`,
-    [
-      {
-        kind: 'item',
-        identity: { provider: 'codex', threadId: HOST_TEST_THREAD, turnId, ordinal: 0 },
-        body: {
-          kind: 'turn',
-          turnId,
-          userItemId: agentJournalSubmissionKey(clientMessageId),
-          state,
-          startedAt: HOST_TEST_NOW,
-          ...(state === 'running' ? {} : { completedAt: HOST_TEST_NOW + 1 }),
-          ...(outcome ? { outcome } : {})
-        },
-        turnScope: AGENT_JOURNAL_THREAD_SCOPE
-      }
-    ],
-    { lifecycle: true }
-  )
-  await current.host.flushStreamedEvents(CHAT)
-}
-
-/** A person's turn the chat is running, so the next sends queue behind it. */
-async function liveTurn(current: QueuedMessageTestRig, turnId: string): Promise<string> {
-  const id = await current.workingSend()
-  await current.settleAccepted(id, turnId)
-  await writeTurn(current, id, turnId, 'running')
-  return id
-}
-
-/** The submission the chat handed the card over as, once it has. */
-async function handoffOf(current: QueuedMessageTestRig, draftId: string): Promise<string> {
-  let id = ''
-  await eventually(async () => {
-    id = await current.handoffId(draftId)
-  })
-  return id
-}
-
-/** Every input the chat holds for one operation: its submissions, handoffs and card. */
-async function inputsFor(current: QueuedMessageTestRig, operationId: string): Promise<number> {
-  const journal = await readTestHostJournal(current.host, CHAT)
-  const cards = await current.drafts()
-  return (
-    journal.submissions.filter(
-      (entry) => entry.clientMessageId === operationId || entry.queuedMessageId === operationId
-    ).length + cards.filter((card) => card.messageId === operationId).length
-  )
-}
-
-const REQUEST_A = '0d6f3f0e-6b0d-4b8e-9d4c-3f2a1b0c9d8e'
-const REQUEST_B = '1e7a4a1f-7c1e-4c9f-8e5d-4a3b2c1d0e9f'
-const REQUEST_C = '2f8b5b20-8d2f-4da0-9f6e-5b4c3d2e1fa0'
+afterEach(cleanupSendWaitTest)
 
 it('mints the chat its own operation ID and saves it before the chat is called', async () => {
   const { send, db, rig: current } = await start()
@@ -824,99 +676,4 @@ it('completes the orchestration receipt once, rejects non-UUID send IDs, and kee
   ).toMatchObject({ ok: false, error: { code: 'agent_terminal_handle' } })
   expect(getDbSpy).not.toHaveBeenCalled()
   expect(getReceiptDbSpy).not.toHaveBeenCalled()
-})
-
-it('preserves local short-RPC connection headroom and aborts queued receipt reads on disconnect or deadline', async () => {
-  // Both long-poll pools combined must leave at least 16 connections for short RPCs.
-  expect(
-    MAX_RUNTIME_RPC_CONNECTIONS - (LONG_POLL_CAP + AGENT_WAIT_LONG_POLL_CAP)
-  ).toBeGreaterThanOrEqual(16)
-
-  const { send, dispatch, rig: current } = await start()
-  receiptOf(await send(REQUEST_A, 'queued receipt abort'))
-
-  let receiptSignal: AbortSignal | undefined
-  vi.spyOn(current.store, 'readCommandReceipt').mockImplementationOnce(
-    (_scope, _opId, options) =>
-      new Promise((_resolve, reject) => {
-        receiptSignal = options?.signal
-        options?.signal?.addEventListener(
-          'abort',
-          () => reject(new DOMException('Aborted', 'AbortError')),
-          { once: true }
-        )
-      })
-  )
-
-  const controller = new AbortController()
-  const waiting = dispatch(
-    'agent.wait',
-    { requestId: REQUEST_A, timeoutMs: 60_000 },
-    {},
-    { signal: controller.signal }
-  )
-  await vi.waitFor(() => expect(receiptSignal).toBeDefined())
-  controller.abort()
-  expect(receiptSignal?.aborted).toBe(true)
-  expect(resultOf<AgentWaitResult>(await waiting)).toMatchObject({
-    status: 'unproven',
-    reason: 'unread'
-  })
-})
-
-it('returns within the deadline under reader contention and propagates abort into host.currentWork', async () => {
-  const { send, dispatch, rig: current } = await start()
-  const sent = receiptOf(await send(REQUEST_A, 'contended running turn'))
-  await eventually(async () =>
-    expect((await current.submission(sent.chat.operationId))?.handedOverAt).toBeDefined()
-  )
-  await current.settleAccepted(sent.chat.operationId, 'contended-turn')
-  await writeTurn(current, sent.chat.operationId, 'contended-turn', 'running')
-  // A cold receipt read spawns a reader worker and can outlast the 120ms deadline before any verdict is read.
-  await current.store.readCommandReceipt({ kind: 'global' }, sent.chat.operationId)
-
-  // Case 1: Once the initial running verdict is read, block any subsequent read; deadline must still return promptly.
-  const realReads = current.host.journalReads
-  let readCalls = 0
-  const readsSpy = vi.spyOn(current.host, 'journalReads').mockImplementation(async (id) => {
-    readCalls += 1
-    if (readCalls === 1) {
-      return realReads(id)
-    }
-    return new Promise(() => {})
-  })
-  const timedOut = resultOf<AgentWaitResult>(
-    await dispatch('agent.wait', { requestId: REQUEST_A, timeoutMs: 120 })
-  )
-  expect(timedOut).toMatchObject({ status: 'timed_out', stage: 'turn_running' })
-  expect(readCalls).toBe(1)
-  readsSpy.mockRestore()
-
-  // Case 2: Aborting a wait while host.currentWork is in flight propagates AbortSignal and withdraws it.
-  let workSignal: AbortSignal | undefined
-  vi.spyOn(current.host, 'currentWork').mockImplementationOnce(
-    (_id, options) =>
-      new Promise((_resolve, reject) => {
-        workSignal = options?.signal
-        options?.signal?.addEventListener(
-          'abort',
-          () => reject(new DOMException('Aborted', 'AbortError')),
-          { once: true }
-        )
-      })
-  )
-  const controller = new AbortController()
-  const aborted = dispatch(
-    'agent.wait',
-    { requestId: REQUEST_A, timeoutMs: 60_000 },
-    {},
-    { signal: controller.signal }
-  )
-  await vi.waitFor(() => expect(workSignal).toBeDefined())
-  controller.abort()
-  expect(workSignal?.aborted).toBe(true)
-  expect(resultOf<AgentWaitResult>(await aborted)).toMatchObject({
-    status: 'unproven',
-    reason: 'unread'
-  })
 })
