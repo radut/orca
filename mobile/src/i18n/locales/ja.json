@@ -2103,7 +2103,9 @@
         "needsYouCount": "対応待ち {{count}} 件",
         "runningCount": "実行中 {{count}} 件",
         "workersRegion": "ワーカー",
-        "stopOnComputer": "ワーカーの停止やクリアは、実行中のコンピュータで行ってください"
+        "stopOnComputer": "ワーカーの停止やクリアは、実行中のコンピュータで行ってください",
+        "stateOnHost": "{{state}} · {{host}} 上",
+        "onHost": "{{host}} 上"
       }
     },
     "hostOfflineBanner": {
@@ -2799,7 +2801,8 @@
       "moreActions": "その他の操作",
       "automations": "自動化",
       "sharedLinks": "共有リンク",
-      "mcpServers": "MCP サーバー"
+      "mcpServers": "MCP サーバー",
+      "fleet": "フリート"
     },
     "deleteConfirm": {
       "changes_one": "未コミットの変更 {{count}} 件",
@@ -2955,7 +2958,8 @@
       "workspace": "ワークスペース",
       "automations": "自動化",
       "mcpServers": "MCP サーバー",
-      "editComputer": "ホストを編集"
+      "editComputer": "ホストを編集",
+      "fleet": "フリート"
     }
   },
   "newWorkspace": {
@@ -8605,6 +8609,99 @@
     "cantReach": "{{host}} に接続できません",
     "credentials": "認証情報",
     "unreadableCommand": "保存済みの環境変数の値を読み込めません。下の欄に再入力してください。"
+  },
+  "fleet": {
+    "notAvailable": "取得できません",
+    "coordinator": {
+      "selfTitle": "このコーディネーター",
+      "self": "このコーディネーター"
+    },
+    "host": {
+      "lastSeen": "最終応答 {{age}}",
+      "version": "Orca {{version}}",
+      "draining": "ドレイン中",
+      "workerRam": "ワーカーの RAM",
+      "ofBudget": "{{used}} / {{limit}}",
+      "noBudget": "{{used}}、予算未設定",
+      "freeRam": "空き RAM",
+      "freeOf": "{{total}} 中 {{free}} 空き",
+      "workers": "ワーカー",
+      "workersOf": "{{n}} / {{max}}"
+    },
+    "job": {
+      "state": "ジョブ {{state}}"
+    },
+    "pool": {
+      "title": "プール {{name}}",
+      "members": "メンバー {{n}} / {{max}}",
+      "waiting": "待機中の起動 {{n}} 件、最も古いもの {{age}}",
+      "quota": "クォータの空き",
+      "quotaError": "読み取れません: {{reason}}",
+      "quotaText": "空き: メモリ {{memory}}、CPU {{cpu}}、Pod {{pods}}（{{age}}）",
+      "noQuota": "namespace のクォータを読み取っていません"
+    },
+    "action": {
+      "suspendIdle": "アイドルを一時停止",
+      "markBack": "復帰にする",
+      "markAway": "不在にする",
+      "undrain": "ドレイン解除",
+      "drain": "ドレイン…",
+      "budget": "ワーカー予算…",
+      "move": "移動…",
+      "open": "開く"
+    },
+    "projects": {
+      "title": "プロジェクトの上限"
+    },
+    "events": {
+      "empty": "フリートではまだ何も起きていません。"
+    },
+    "page": {
+      "title": "フリート",
+      "refresh": "今すぐホストに問い合わせ",
+      "loading": "フリートを読み込み中…",
+      "unreadable": "コーディネーターの応答をこの Orca では読み取れません。両方の Orca を更新してください。",
+      "error": "コーディネーターが応答しませんでした: {{reason}}"
+    },
+    "mobile": {
+      "off": "このコンピューターではフリートページがオフです。そちらの 設定 → 試験運用 でオンにしてください。"
+    },
+    "tab": {
+      "hosts": "ホスト（{{n}}）",
+      "pools": "プール（{{n}}）",
+      "events": "イベント"
+    },
+    "budgetDialog": {
+      "ram": "ワーカーの RAM（GiB）",
+      "cpu": "ワーカーの CPU",
+      "max": "同時ワーカー数",
+      "title": "{{name}} のワーカー予算"
+    },
+    "dialog": {
+      "emptyNoLimit": "空欄: 上限なし",
+      "save": "保存",
+      "emptyRemoves": "空欄: 上限を削除"
+    },
+    "drainDialog": {
+      "title": "{{name}} をドレインしますか？",
+      "description": "新しい作業は送られません。各ワーカーは現在のターンの終わりに移動し、コマンドジョブはそのまま終了します。止めるには「ドレイン解除」を選びます。",
+      "planning": "計画を読み込み中…",
+      "empty": "現在そこで実行中のものはありません。",
+      "jobWaits": "終了を待ちます",
+      "confirm": "ドレイン"
+    },
+    "moveDialog": {
+      "target": "移動先ホスト",
+      "description": "現在のターンの終わりに移動し、移動先でそのターンから続けます。"
+    },
+    "suspendDialog": {
+      "title": "{{name}} のアイドルなメンバーを一時停止しますか？",
+      "description": "作業のないメンバーは今すぐ停止し、ボリュームは保持されます。作業に空きが必要になるとプールが再開します。",
+      "confirm": "一時停止"
+    },
+    "projectDialog": {
+      "max": "同時ワーカー数"
+    }
   },
   "hostFolders": {
     "chooseFolderTitle": "フォルダーを選択",

@@ -2083,7 +2083,9 @@
         "needsYouCount": "{{count}} sizi bekliyor",
         "runningCount": "{{count}} çalışıyor",
         "workersRegion": "Alt ajanlar",
-        "stopOnComputer": "Alt ajanları çalıştıkları bilgisayardan durdurun veya temizleyin"
+        "stopOnComputer": "Alt ajanları çalıştıkları bilgisayardan durdurun veya temizleyin",
+        "stateOnHost": "{{state}} · {{host}} üzerinde",
+        "onHost": "{{host}} üzerinde"
       }
     },
     "pullDownMenu": {
@@ -2809,7 +2811,8 @@
       "automations": "Otomasyonlar",
       "moreActions": "Diğer işlemler",
       "sharedLinks": "Paylaşılan bağlantılar",
-      "mcpServers": "MCP sunucuları"
+      "mcpServers": "MCP sunucuları",
+      "fleet": "Filo"
     },
     "hostScreenOverlays": {
       "deleteConfirmMessage": "“{{name}}” ({{branch}}) silinsin mi?",
@@ -2965,7 +2968,8 @@
       "workspace": "Çalışma Alanı",
       "automations": "Otomasyonlar",
       "mcpServers": "MCP sunucuları",
-      "editComputer": "Sunucuyu düzenle"
+      "editComputer": "Sunucuyu düzenle",
+      "fleet": "Filo"
     }
   },
   "newWorkspace": {
@@ -9071,6 +9075,99 @@
     "commandFailed": "Komut bulunamadı",
     "cantReach": "{{host}} adresine ulaşılamıyor",
     "credentials": "Kimlik bilgileri"
+  },
+  "fleet": {
+    "notAvailable": "mevcut değil",
+    "coordinator": {
+      "selfTitle": "Bu koordinatör",
+      "self": "bu koordinatör"
+    },
+    "host": {
+      "lastSeen": "son görülme {{age}}",
+      "version": "Orca {{version}}",
+      "draining": "Boşaltılıyor",
+      "workerRam": "Worker RAM'i",
+      "ofBudget": "{{limit}} içinden {{used}}",
+      "noBudget": "{{used}}, bütçe ayarlı değil",
+      "freeRam": "Boş RAM",
+      "freeOf": "{{total}} içinden {{free}} boş",
+      "workers": "Worker'lar",
+      "workersOf": "{{max}} içinden {{n}}"
+    },
+    "job": {
+      "state": "iş {{state}}"
+    },
+    "pool": {
+      "title": "Havuz {{name}}",
+      "members": "{{max}} üyeden {{n}}",
+      "waiting": "{{n}} başlatma bekliyor, en eskisi {{age}}",
+      "quota": "Kotada boş yer",
+      "quotaError": "okunamadı: {{reason}}",
+      "quotaText": "boş: bellek {{memory}}, {{cpu}} CPU, {{pods}} pod ({{age}})",
+      "noQuota": "namespace kotası okunmadı"
+    },
+    "action": {
+      "suspendIdle": "Boştakileri askıya al",
+      "markBack": "Geri döndü olarak işaretle",
+      "markAway": "Uzakta olarak işaretle",
+      "undrain": "Boşaltmayı bitir",
+      "drain": "Boşalt…",
+      "budget": "Worker bütçesi…",
+      "move": "Taşı…",
+      "open": "Aç"
+    },
+    "projects": {
+      "title": "Proje sınırları"
+    },
+    "events": {
+      "empty": "Filoda henüz bir şey olmadı."
+    },
+    "page": {
+      "title": "Filo",
+      "refresh": "Ana makineleri şimdi sorgula",
+      "loading": "Filo okunuyor…",
+      "unreadable": "Koordinatör bu Orca'nın okuyamadığı bir biçimde yanıt verdi. Orca'yı iki tarafta da güncelleyin.",
+      "error": "Koordinatör yanıt vermedi: {{reason}}"
+    },
+    "mobile": {
+      "off": "Filo sayfası bu bilgisayarda kapalı. Orada Ayarlar → Deneysel bölümünden açın."
+    },
+    "tab": {
+      "hosts": "Ana makineler ({{n}})",
+      "pools": "Havuzlar ({{n}})",
+      "events": "Olaylar"
+    },
+    "budgetDialog": {
+      "ram": "Worker RAM'i (GiB)",
+      "cpu": "Worker CPU'ları",
+      "max": "Aynı anda worker",
+      "title": "{{name}} üzerindeki worker bütçesi"
+    },
+    "dialog": {
+      "emptyNoLimit": "Boş: sınır yok",
+      "save": "Kaydet",
+      "emptyRemoves": "Boş: sınırı kaldır"
+    },
+    "drainDialog": {
+      "title": "{{name}} boşaltılsın mı?",
+      "description": "Oraya yeni iş gitmez. Her worker mevcut turunun sonunda taşınır; komut işleri kendiliğinden biter. Durdurmak için “Boşaltmayı bitir”.",
+      "planning": "Plan okunuyor…",
+      "empty": "Şu anda orada çalışan bir şey yok.",
+      "jobWaits": "bitmesini bekler",
+      "confirm": "Boşalt"
+    },
+    "moveDialog": {
+      "target": "Hedef ana makine",
+      "description": "Mevcut turunun sonunda taşınır ve orada o turdan devam eder."
+    },
+    "suspendDialog": {
+      "title": "{{name}} içindeki boştaki üyeler askıya alınsın mı?",
+      "description": "İşi olmayan üyeler şimdi durur ve birimlerini korur; iş yer gerektirdiğinde havuz onları sürdürür.",
+      "confirm": "Askıya al"
+    },
+    "projectDialog": {
+      "max": "Aynı anda worker"
+    }
   },
   "hostFolders": {
     "chooseFolderTitle": "Klasör seçin",

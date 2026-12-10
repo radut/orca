@@ -2164,7 +2164,9 @@
         "needsYouCount": "{{count}} à traiter",
         "runningCount": "{{count}} en cours",
         "workersRegion": "Workers",
-        "stopOnComputer": "Arrêtez ou effacez les workers sur l'ordinateur où ils s'exécutent"
+        "stopOnComputer": "Arrêtez ou effacez les workers sur l'ordinateur où ils s'exécutent",
+        "stateOnHost": "{{state}} · sur {{host}}",
+        "onHost": "Sur {{host}}"
       }
     },
     "hostOfflineBanner": {
@@ -2877,7 +2879,8 @@
       "moreActions": "Plus d'actions",
       "automations": "Automatisations",
       "sharedLinks": "Liens partagés",
-      "mcpServers": "Serveurs MCP"
+      "mcpServers": "Serveurs MCP",
+      "fleet": "Flotte"
     },
     "deleteConfirm": {
       "changes_many": "{{count}} modifications non validées",
@@ -3035,7 +3038,8 @@
       "workspace": "Espace de travail",
       "automations": "Automatisations",
       "mcpServers": "Serveurs MCP",
-      "editComputer": "Modifier l'hôte"
+      "editComputer": "Modifier l'hôte",
+      "fleet": "Flotte"
     }
   },
   "newWorkspace": {
@@ -8832,6 +8836,99 @@
     "commandFailed": "Commande introuvable",
     "cantReach": "Impossible de joindre {{host}}",
     "credentials": "Identifiants"
+  },
+  "fleet": {
+    "notAvailable": "non disponible",
+    "coordinator": {
+      "selfTitle": "Ce coordinateur",
+      "self": "ce coordinateur"
+    },
+    "host": {
+      "lastSeen": "vu {{age}}",
+      "version": "Orca {{version}}",
+      "draining": "En cours de vidage",
+      "workerRam": "RAM des workers",
+      "ofBudget": "{{used}} sur {{limit}}",
+      "noBudget": "{{used}}, aucun budget défini",
+      "freeRam": "RAM libre",
+      "freeOf": "{{free}} libres sur {{total}}",
+      "workers": "Workers",
+      "workersOf": "{{n}} sur {{max}}"
+    },
+    "job": {
+      "state": "tâche {{state}}"
+    },
+    "pool": {
+      "title": "Pool {{name}}",
+      "members": "{{n}} membres sur {{max}}",
+      "waiting": "{{n}} démarrages en attente, le plus ancien {{age}}",
+      "quota": "Quota disponible",
+      "quotaError": "non lu : {{reason}}",
+      "quotaText": "mémoire {{memory}}, {{cpu}} CPU, {{pods}} pods restants ({{age}})",
+      "noQuota": "aucun quota de namespace lu"
+    },
+    "action": {
+      "suspendIdle": "Suspendre les inactifs",
+      "markBack": "Marquer de retour",
+      "markAway": "Marquer absent",
+      "undrain": "Arrêter de vider",
+      "drain": "Vider…",
+      "budget": "Budget des workers…",
+      "move": "Déplacer…",
+      "open": "Ouvrir"
+    },
+    "projects": {
+      "title": "Limites par projet"
+    },
+    "events": {
+      "empty": "Rien ne s’est encore passé dans la flotte."
+    },
+    "page": {
+      "title": "Flotte",
+      "refresh": "Interroger les hôtes",
+      "loading": "Lecture de la flotte…",
+      "unreadable": "Le coordinateur a répondu dans un format que cet Orca ne peut pas lire. Mettez Orca à jour des deux côtés.",
+      "error": "Le coordinateur n’a pas répondu : {{reason}}"
+    },
+    "mobile": {
+      "off": "La page Flotte est désactivée sur cet ordinateur. Activez-la là-bas dans Réglages → Expérimental."
+    },
+    "tab": {
+      "hosts": "Hôtes ({{n}})",
+      "pools": "Pools ({{n}})",
+      "events": "Événements"
+    },
+    "budgetDialog": {
+      "ram": "RAM des workers (Gio)",
+      "cpu": "CPU des workers",
+      "max": "Workers simultanés",
+      "title": "Budget des workers sur {{name}}"
+    },
+    "dialog": {
+      "emptyNoLimit": "Vide : pas de limite",
+      "save": "Enregistrer",
+      "emptyRemoves": "Vide : supprimer la limite"
+    },
+    "drainDialog": {
+      "title": "Vider {{name}} ?",
+      "description": "Aucun nouveau travail n’y est envoyé. Chaque worker part à la fin de son tour en cours ; les tâches de commande se terminent d’elles-mêmes. « Arrêter de vider » pour annuler.",
+      "planning": "Lecture du plan…",
+      "empty": "Rien n’y tourne en ce moment.",
+      "jobWaits": "attend sa fin",
+      "confirm": "Vider"
+    },
+    "moveDialog": {
+      "target": "Hôte cible",
+      "description": "Il part à la fin de son tour en cours et continue là-bas à partir de ce tour."
+    },
+    "suspendDialog": {
+      "title": "Suspendre les membres inactifs de {{name}} ?",
+      "description": "Les membres sans travail s’arrêtent maintenant et gardent leurs volumes ; le pool les reprend quand le travail a besoin de place.",
+      "confirm": "Suspendre"
+    },
+    "projectDialog": {
+      "max": "Workers simultanés"
+    }
   },
   "hostFolders": {
     "chooseFolderTitle": "Choisir un dossier",

@@ -2087,7 +2087,9 @@
         "needsYouCount": "{{count}} 個需要你",
         "runningCount": "{{count}} 個執行中",
         "workersRegion": "工作者",
-        "stopOnComputer": "請在工作者執行所在的電腦上停止或清除工作者"
+        "stopOnComputer": "請在工作者執行所在的電腦上停止或清除工作者",
+        "stateOnHost": "{{state}} · 在 {{host}}",
+        "onHost": "在 {{host}}"
       },
       "slackMirror": {
         "retry": "重試",
@@ -2797,7 +2799,8 @@
       "moreActions": "更多操作",
       "automations": "自動化",
       "mcpServers": "MCP 伺服器",
-      "sharedLinks": "共用連結"
+      "sharedLinks": "共用連結",
+      "fleet": "機群"
     },
     "deleteConfirm": {
       "changes_one": "{{count}} 項未提交的變更",
@@ -2953,7 +2956,8 @@
       "workspace": "工作區",
       "automations": "自動化",
       "mcpServers": "MCP 伺服器",
-      "editComputer": "編輯主機"
+      "editComputer": "編輯主機",
+      "fleet": "機群"
     }
   },
   "newWorkspace": {
@@ -8599,6 +8603,99 @@
     "cantReach": "無法連線至 {{host}}",
     "credentials": "憑證",
     "unreadableCommand": "無法讀取已儲存的環境變數值。請在下方重新輸入。"
+  },
+  "fleet": {
+    "notAvailable": "無法取得",
+    "coordinator": {
+      "selfTitle": "此協調器",
+      "self": "此協調器"
+    },
+    "host": {
+      "lastSeen": "上次回應 {{age}}",
+      "version": "Orca {{version}}",
+      "draining": "正在清空",
+      "workerRam": "Worker 記憶體",
+      "ofBudget": "{{used}} / {{limit}}",
+      "noBudget": "{{used}}，未設定預算",
+      "freeRam": "可用記憶體",
+      "freeOf": "{{total}} 中可用 {{free}}",
+      "workers": "Worker",
+      "workersOf": "{{n}}/{{max}}"
+    },
+    "job": {
+      "state": "作業 {{state}}"
+    },
+    "pool": {
+      "title": "集區 {{name}}",
+      "members": "成員 {{n}}/{{max}}",
+      "waiting": "{{n}} 個啟動在等待，最早的 {{age}}",
+      "quota": "配額餘量",
+      "quotaError": "未讀取：{{reason}}",
+      "quotaText": "剩餘：記憶體 {{memory}}，{{cpu}} 個 CPU，{{pods}} 個 Pod（{{age}}）",
+      "noQuota": "未讀取 namespace 配額"
+    },
+    "action": {
+      "suspendIdle": "暫停閒置成員",
+      "markBack": "標示為已返回",
+      "markAway": "標示為離開",
+      "undrain": "取消清空",
+      "drain": "清空…",
+      "budget": "Worker 預算…",
+      "move": "遷移…",
+      "open": "開啟"
+    },
+    "projects": {
+      "title": "專案上限"
+    },
+    "events": {
+      "empty": "機群中尚未發生任何事。"
+    },
+    "page": {
+      "title": "機群",
+      "refresh": "立即詢問主機",
+      "loading": "正在讀取機群…",
+      "unreadable": "協調器的回覆格式此 Orca 無法讀取。請在兩端更新 Orca。",
+      "error": "協調器沒有回應：{{reason}}"
+    },
+    "mobile": {
+      "off": "此電腦上的機群頁面已關閉。請在那台電腦的 設定 → 實驗性 中開啟。"
+    },
+    "tab": {
+      "hosts": "主機（{{n}}）",
+      "pools": "集區（{{n}}）",
+      "events": "事件"
+    },
+    "budgetDialog": {
+      "ram": "Worker 記憶體（GiB）",
+      "cpu": "Worker CPU",
+      "max": "同時執行的 worker",
+      "title": "{{name}} 上的 worker 預算"
+    },
+    "dialog": {
+      "emptyNoLimit": "留空：不限制",
+      "save": "儲存",
+      "emptyRemoves": "留空：移除限制"
+    },
+    "drainDialog": {
+      "title": "清空 {{name}}？",
+      "description": "不再將新工作送往那裡。每個 worker 會在目前回合結束時遷移；指令作業會自行結束。若要停止，請選擇「取消清空」。",
+      "planning": "正在讀取計畫…",
+      "empty": "那裡目前沒有執行任何內容。",
+      "jobWaits": "等待其結束",
+      "confirm": "清空"
+    },
+    "moveDialog": {
+      "target": "目標主機",
+      "description": "它會在目前回合結束時遷移，並在那裡從該回合繼續。"
+    },
+    "suspendDialog": {
+      "title": "暫停 {{name}} 的閒置成員？",
+      "description": "沒有工作的成員現在停止並保留其磁碟區；當工作需要空間時，集區會恢復它們。",
+      "confirm": "暫停"
+    },
+    "projectDialog": {
+      "max": "同時執行的 worker"
+    }
   },
   "hostFolders": {
     "chooseFolderTitle": "選擇資料夾",

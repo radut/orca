@@ -1,4 +1,5 @@
 import { defineMethod } from '../../core'
+import { WORKER_LOGIN_METHODS } from './worker-login-methods'
 import {
   AgentLoginAddParams,
   AgentLoginAutoSwitchParams,
@@ -107,5 +108,7 @@ export const AGENT_LOGIN_SLOT_METHODS = [
     share: 'not-shared',
     params: AgentLoginSlotParams,
     handler: async ({ agent }) => afterChange((service) => removeCustomAgentLogin(service, agent))
-  })
+  }),
+  // Worker logins ride here so accounts.ts stays under max-lines.
+  ...WORKER_LOGIN_METHODS
 ]

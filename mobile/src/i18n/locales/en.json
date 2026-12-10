@@ -1021,7 +1021,8 @@
       "moreActions": "More actions",
       "automations": "Automations",
       "sharedLinks": "Shared links",
-      "mcpServers": "MCP servers"
+      "mcpServers": "MCP servers",
+      "fleet": "Fleet"
     },
     "deleteConfirm": {
       "changes_one": "{{count}} uncommitted change",
@@ -1218,7 +1219,8 @@
       "workspace": "Workspace",
       "automations": "Automations",
       "mcpServers": "MCP servers",
-      "editComputer": "Edit computer"
+      "editComputer": "Edit computer",
+      "fleet": "Fleet"
     }
   },
   "notifications": {
@@ -1978,7 +1980,9 @@
         "needsYouCount": "{{count}} needs you",
         "runningCount": "{{count}} running",
         "workersRegion": "Workers",
-        "stopOnComputer": "Stop or clear workers on the computer they run on"
+        "stopOnComputer": "Stop or clear workers on the computer they run on",
+        "stateOnHost": "{{state}} · on {{host}}",
+        "onHost": "On {{host}}"
       },
       "slashCommandDescriptions": {
         "newChat": "Start a new chat",
@@ -9451,6 +9455,99 @@
       "openInBrowser": "Open in browser",
       "copied": "Copied URL",
       "copyUrl": "Copy image URL"
+    }
+  },
+  "fleet": {
+    "notAvailable": "not available",
+    "coordinator": {
+      "selfTitle": "This coordinator",
+      "self": "this coordinator"
+    },
+    "host": {
+      "lastSeen": "last seen {{age}}",
+      "version": "Orca {{version}}",
+      "draining": "Draining",
+      "workerRam": "Worker RAM",
+      "ofBudget": "{{used}} of {{limit}}",
+      "noBudget": "{{used}}, no budget set",
+      "freeRam": "Free RAM",
+      "freeOf": "{{free}} free of {{total}}",
+      "workers": "Workers",
+      "workersOf": "{{n}} of {{max}}"
+    },
+    "job": {
+      "state": "job {{state}}"
+    },
+    "pool": {
+      "title": "Pool {{name}}",
+      "members": "{{n}} of {{max}} members",
+      "waiting": "{{n}} starts waiting, oldest {{age}}",
+      "quota": "Quota room",
+      "quotaError": "not read: {{reason}}",
+      "quotaText": "memory {{memory}}, {{cpu}} CPUs, {{pods}} pods left ({{age}})",
+      "noQuota": "no namespace quota read"
+    },
+    "action": {
+      "suspendIdle": "Suspend idle",
+      "markBack": "Mark back",
+      "markAway": "Mark away",
+      "undrain": "Undrain",
+      "drain": "Drain…",
+      "budget": "Worker budget…",
+      "move": "Move…",
+      "open": "Open"
+    },
+    "projects": {
+      "title": "Project limits"
+    },
+    "events": {
+      "empty": "Nothing has happened in the fleet yet."
+    },
+    "page": {
+      "title": "Fleet",
+      "refresh": "Ask hosts now",
+      "loading": "Reading the fleet…",
+      "unreadable": "The coordinator answered in a form this Orca cannot read. Update Orca on both sides.",
+      "error": "The coordinator did not answer: {{reason}}"
+    },
+    "mobile": {
+      "off": "The Fleet page is off on this computer. Turn it on in Settings → Experimental there."
+    },
+    "tab": {
+      "hosts": "Hosts ({{n}})",
+      "pools": "Pools ({{n}})",
+      "events": "Events"
+    },
+    "budgetDialog": {
+      "ram": "Worker RAM (GiB)",
+      "cpu": "Worker CPUs",
+      "max": "Workers at once",
+      "title": "Worker budget on {{name}}"
+    },
+    "dialog": {
+      "emptyNoLimit": "Empty: no limit",
+      "save": "Save",
+      "emptyRemoves": "Empty: remove the limit"
+    },
+    "drainDialog": {
+      "title": "Drain {{name}}?",
+      "description": "No new work goes there. Each worker moves at the end of its current turn; command jobs finish on their own. Undrain to stop.",
+      "planning": "Reading the plan…",
+      "empty": "Nothing runs there now.",
+      "jobWaits": "waits for it to end",
+      "confirm": "Drain"
+    },
+    "moveDialog": {
+      "target": "Target host",
+      "description": "It moves at the end of its current turn and continues there from that turn."
+    },
+    "suspendDialog": {
+      "title": "Suspend idle members of {{name}}?",
+      "description": "Members with no work stop now and keep their volumes; the pool resumes them when work needs room.",
+      "confirm": "Suspend"
+    },
+    "projectDialog": {
+      "max": "Workers at once"
     }
   }
 }

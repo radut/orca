@@ -2107,7 +2107,9 @@
         "needsYouCount": "{{count}} mit Handlungsbedarf",
         "runningCount": "{{count}} laufend",
         "workersRegion": "Worker",
-        "stopOnComputer": "Worker auf dem Computer stoppen oder entfernen, auf dem sie laufen"
+        "stopOnComputer": "Worker auf dem Computer stoppen oder entfernen, auf dem sie laufen",
+        "stateOnHost": "{{state}} · auf {{host}}",
+        "onHost": "Auf {{host}}"
       }
     },
     "hostOfflineBanner": {
@@ -2809,7 +2811,8 @@
       "moreActions": "Weitere Aktionen",
       "automations": "Automatisierungen",
       "sharedLinks": "Geteilte Links",
-      "mcpServers": "MCP-Server"
+      "mcpServers": "MCP-Server",
+      "fleet": "Flotte"
     },
     "deleteConfirm": {
       "changes_one": "{{count}} nicht committete Änderung",
@@ -2965,7 +2968,8 @@
       "workspace": "Arbeitsbereich",
       "automations": "Automatisierungen",
       "mcpServers": "MCP-Server",
-      "editComputer": "Host bearbeiten"
+      "editComputer": "Host bearbeiten",
+      "fleet": "Flotte"
     }
   },
   "newWorkspace": {
@@ -8643,6 +8647,99 @@
     "cantReach": "{{host}} nicht erreichbar",
     "credentials": "Zugangsdaten",
     "unreadableCommand": "Gespeicherte Werte der Umgebungsvariablen lassen sich nicht lesen. Gib sie unten erneut ein."
+  },
+  "fleet": {
+    "notAvailable": "nicht verfügbar",
+    "coordinator": {
+      "selfTitle": "Dieser Koordinator",
+      "self": "dieser Koordinator"
+    },
+    "host": {
+      "lastSeen": "zuletzt gesehen {{age}}",
+      "version": "Orca {{version}}",
+      "draining": "Wird geleert",
+      "workerRam": "Worker-RAM",
+      "ofBudget": "{{used}} von {{limit}}",
+      "noBudget": "{{used}}, kein Budget festgelegt",
+      "freeRam": "Freier RAM",
+      "freeOf": "{{free}} frei von {{total}}",
+      "workers": "Worker",
+      "workersOf": "{{n}} von {{max}}"
+    },
+    "job": {
+      "state": "Job {{state}}"
+    },
+    "pool": {
+      "title": "Pool {{name}}",
+      "members": "{{n}} von {{max}} Mitgliedern",
+      "waiting": "{{n}} Starts warten, ältester {{age}}",
+      "quota": "Kontingent frei",
+      "quotaError": "nicht gelesen: {{reason}}",
+      "quotaText": "Speicher {{memory}}, {{cpu}} CPUs, {{pods}} Pods frei ({{age}})",
+      "noQuota": "kein Namespace-Kontingent gelesen"
+    },
+    "action": {
+      "suspendIdle": "Leerlaufende pausieren",
+      "markBack": "Als zurück markieren",
+      "markAway": "Als abwesend markieren",
+      "undrain": "Leeren beenden",
+      "drain": "Leeren…",
+      "budget": "Worker-Budget…",
+      "move": "Verschieben…",
+      "open": "Öffnen"
+    },
+    "projects": {
+      "title": "Projektlimits"
+    },
+    "events": {
+      "empty": "In der Flotte ist noch nichts passiert."
+    },
+    "page": {
+      "title": "Flotte",
+      "refresh": "Hosts jetzt abfragen",
+      "loading": "Flotte wird gelesen…",
+      "unreadable": "Der Koordinator hat in einer Form geantwortet, die diese Orca nicht lesen kann. Aktualisieren Sie Orca auf beiden Seiten.",
+      "error": "Der Koordinator hat nicht geantwortet: {{reason}}"
+    },
+    "mobile": {
+      "off": "Die Flottenseite ist auf diesem Computer aus. Schalten Sie sie dort unter Einstellungen → Experimentell ein."
+    },
+    "tab": {
+      "hosts": "Hosts ({{n}})",
+      "pools": "Pools ({{n}})",
+      "events": "Ereignisse"
+    },
+    "budgetDialog": {
+      "ram": "Worker-RAM (GiB)",
+      "cpu": "Worker-CPUs",
+      "max": "Worker gleichzeitig",
+      "title": "Worker-Budget auf {{name}}"
+    },
+    "dialog": {
+      "emptyNoLimit": "Leer: kein Limit",
+      "save": "Speichern",
+      "emptyRemoves": "Leer: Limit entfernen"
+    },
+    "drainDialog": {
+      "title": "{{name}} leeren?",
+      "description": "Dorthin geht keine neue Arbeit. Jeder Worker zieht am Ende seines aktuellen Zugs um; Befehlsjobs laufen von selbst zu Ende. Mit „Leeren beenden“ aufheben.",
+      "planning": "Plan wird gelesen…",
+      "empty": "Dort läuft gerade nichts.",
+      "jobWaits": "wartet auf sein Ende",
+      "confirm": "Leeren"
+    },
+    "moveDialog": {
+      "target": "Ziel-Host",
+      "description": "Er zieht am Ende seines aktuellen Zugs um und macht dort ab diesem Zug weiter."
+    },
+    "suspendDialog": {
+      "title": "Leerlaufende Mitglieder von {{name}} pausieren?",
+      "description": "Mitglieder ohne Arbeit stoppen jetzt und behalten ihre Volumes; der Pool setzt sie fort, wenn Arbeit Platz braucht.",
+      "confirm": "Pausieren"
+    },
+    "projectDialog": {
+      "max": "Worker gleichzeitig"
+    }
   },
   "hostFolders": {
     "chooseFolderTitle": "Ordner auswählen",
