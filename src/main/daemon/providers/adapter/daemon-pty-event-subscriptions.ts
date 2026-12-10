@@ -218,9 +218,7 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
   }
 
   /** Whether an idle-retirement attempt still refuses new terminals here. */
-  isIdleRetirementAdmissionClosed(): boolean {
-    return this.idleRetirementAdmissionClosed
-  }
+  isIdleRetirementAdmissionClosed = (): boolean => this.idleRetirementAdmissionClosed
 
   /** Reopens admission an idle-retirement attempt fenced without retiring the daemon. */
   releaseIdleRetirementFence(): void {
@@ -274,6 +272,13 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
       this.disconnectOnlyPromise = this.finishDisconnectOnly([...this.keepHistoryShutdowns])
     }
     await this.disconnectOnlyPromise
+  }
+
+  /** Reopens respawn and disconnect fences after a failed-startup cleanup disconnects an idle adapter. */
+  rearmAfterDisconnectOnly(): void {
+    this.disconnectOnlyPromise = null
+    this.respawnAdoptionClosed &&=
+      this.idleRetirementState === 'retiring' || this.idleRetirementState === 'unverifiable'
   }
 
   protected async finishDisconnectOnly(keepHistoryShutdowns: Promise<void>[]): Promise<void> {
