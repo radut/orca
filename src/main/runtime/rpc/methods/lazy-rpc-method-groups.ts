@@ -48,6 +48,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     ['workspacePorts.'],
     async () => (await import('./workspace-ports/workspace-ports')).WORKSPACE_PORT_METHODS
   ),
+  group(['needsYou.'], async () => (await import('./needs-you/needs-you')).NEEDS_YOU_METHODS),
   group(
     [],
     async () =>

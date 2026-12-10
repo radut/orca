@@ -1,5 +1,6 @@
 import { gitGraphSupport, openGitGraph } from '@/lib/source-control/graph/git-graph-tab'
 import {
+  BellRing,
   GitGraph,
   FileText,
   FolderPlus,
@@ -21,6 +22,7 @@ import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getNativeChatSplitQuickActions } from './native-chat-split-quick-actions'
 import { getEditorReloadQuickAction } from './editor-reload-quick-action'
+import { openNextNeedsYou } from '@/components/needs-you/next-needs-you'
 
 export type CmdJQuickActionRunResult =
   | { status: 'ok' }
@@ -185,6 +187,27 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
     ],
     isAvailable: workspaceActionAvailability,
     run: (ctx) => runWorkspaceAction(ctx, ctx.openNewTerminalTab)
+  },
+  {
+    id: 'next-needs-you',
+    kind: 'action',
+    title: translate('needsYou.next.title', 'Next that needs you'),
+    description: translate(
+      'needsYou.next.description',
+      'Open the oldest agent, item or request waiting on you, on any computer.'
+    ),
+    icon: BellRing,
+    verbKeywords: [
+      translate('needsYou.next.verbs.needsYou', 'needs you'),
+      translate('needsYou.next.verbs.nextWaiting', 'next waiting'),
+      translate('needsYou.next.verbs.nextQuestion', 'next question'),
+      translate('needsYou.next.verbs.nextApproval', 'next approval')
+    ],
+    isAvailable: () => ({ available: true }),
+    run: async () => {
+      await openNextNeedsYou()
+      return { status: 'ok' }
+    }
   },
   ...getNativeChatSplitQuickActions(),
   getEditorReloadQuickAction(),

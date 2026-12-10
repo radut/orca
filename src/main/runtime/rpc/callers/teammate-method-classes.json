@@ -1062,6 +1062,7 @@
     "mobileWeb.bundle.localeCatalog",
     "mobileWeb.bundle.manifest",
     "mobileWeb.bundle.range",
+    "needsYou.list",
     "notifications.getMissedSince",
     "notifications.pushCoverage",
     "notifications.registerPush",

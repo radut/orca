@@ -29214,7 +29214,8 @@
       "botItemBack": "Back to items",
       "botItemPrevious": "Previous item",
       "botItemNext": "Next item",
-      "pageSearch": "Search this page"
+      "pageSearch": "Search this page",
+      "needsYouNext": "Next that needs you"
     },
     "group": {
       "global": "Global",
@@ -35133,5 +35134,22 @@
     "poolLine": "Pool: {{pool}}",
     "openInFleet": "Click to show it in Fleet",
     "signInLine": "Agents sign in with: {{trust}}"
+  },
+  "needsYou": {
+    "next": {
+      "title": "Next that needs you",
+      "description": "Open the oldest agent, item or request waiting on you, on any computer.",
+      "verbs": {
+        "needsYou": "needs you",
+        "nextWaiting": "next waiting",
+        "nextQuestion": "next question",
+        "nextApproval": "next approval"
+      }
+    },
+    "pill": {
+      "label": "{{count}} waiting on you"
+    },
+    "nothingWaiting": "Nothing waiting on you",
+    "readFailed": "Could not check what is waiting on you"
   }
 }

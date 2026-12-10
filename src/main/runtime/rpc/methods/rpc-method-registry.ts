@@ -46,6 +46,7 @@ import { UPDATER_METHODS } from './updater/updater'
 import { PREFLIGHT_METHODS } from './preflight/preflight'
 import { GATEWAY_CLIENT_METHODS } from './credential-gateway/credential-gateway-methods'
 import { WORKSPACE_PORT_METHODS } from './workspace-ports/workspace-ports'
+import { NEEDS_YOU_METHODS } from './needs-you/needs-you'
 import { NETWORK_PORT_FORWARD_METHODS } from './workspace-ports/network-port-forward'
 import { MOBILE_BROWSER_TUNNEL_METHODS } from './browser/mobile-browser-network-tunnel'
 import { RECIPE_VM_WAKE_METHODS } from './host-management/recipe-vm-wake'
@@ -170,6 +171,7 @@ const SERVICE_RPC_METHODS = [
   ...PREFLIGHT_METHODS,
   ...GATEWAY_CLIENT_METHODS,
   ...WORKSPACE_PORT_METHODS,
+  ...NEEDS_YOU_METHODS,
   ...NETWORK_PORT_FORWARD_METHODS,
   ...MOBILE_BROWSER_TUNNEL_METHODS,
   ...RECIPE_VM_WAKE_METHODS,

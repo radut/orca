@@ -274,5 +274,10 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     name: 'ports',
     keys: ['ports'],
     load: async () => (await import('../workspace-ports/ports.js')).PORTS_HANDLERS
+  },
+  {
+    name: 'needs-you',
+    keys: ['needs-you list', 'needs-you next'],
+    load: async () => (await import('../needs-you/needs-you.js')).NEEDS_YOU_HANDLERS
   }
 ]

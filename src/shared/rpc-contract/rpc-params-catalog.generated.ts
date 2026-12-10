@@ -2327,6 +2327,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'nativeChat.readSession': NativeChatSession,
   'nativeChat.subscribe': NativeChatSession,
   'nativeChat.unsubscribe': NativeChatUnsubscribe,
+  'needsYou.list': null,
   'network.browserTunnel': BrowserNetworkTunnelAttachParams,
   'network.mobileBrowserTunnel': MobileBrowserTunnelParams,
   'network.mobileBrowserTunnel.unsubscribe': MobileBrowserTunnelUnsubscribeParams,
