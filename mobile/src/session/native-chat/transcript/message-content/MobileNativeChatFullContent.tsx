@@ -21,6 +21,7 @@ import {
   readMobileNativeChatItem
 } from '../projection/mobile-native-chat-item-read'
 import { pressedStyle } from '../../../../theme/mobile-theme'
+import { MobileOutputLinks } from '../../../../components/markdown/links/MobileOutputLinks'
 import { useThemedStyles } from '../../../../theme/themed-styles'
 
 // Keep full-content state per row so live transcript revisions cannot overwrite the reader’s requested expansion.
@@ -128,7 +129,14 @@ export function MobileNativeChatToolOutput({
           selectable={INLINE_TEXT_SELECTION}
           style={[toolStyles.codeText, type, isError && toolStyles.errorText]}
         >
-          {full ? full.head : expanded ? output : truncateToolDetail(output)}
+          {full ? (
+            <MobileOutputLinks shown={full.head} cutAtEnd={full.truncated} />
+          ) : (
+            <MobileOutputLinks
+              shown={expanded ? output : truncateToolDetail(output)}
+              full={output}
+            />
+          )}
         </Text>
       </MobileNativeChatOwnedScrollView>
       {partial ? (
