@@ -997,6 +997,8 @@
       "lastCheckedMinutes_other": "Last checked {{count}}m ago"
     },
     "hostChatSettings": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
       "hours_one": "{{count}} hour",
       "hours_other": "{{count}} hours",
       "minutes_one": "{{count}} minute",
