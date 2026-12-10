@@ -91,6 +91,20 @@ afterEach(() => {
   }
 })
 
+// Every variable consent reads as "off": a GitLab or Jenkins runner must not turn the counting off.
+const TELEMETRY_OFF_ENV_VARS = [
+  'CI',
+  'GITHUB_ACTIONS',
+  'GITLAB_CI',
+  'CIRCLECI',
+  'TRAVIS',
+  'BUILDKITE',
+  'JENKINS_URL',
+  'TEAMCITY_VERSION',
+  'DO_NOT_TRACK',
+  'ORCA_TELEMETRY_DISABLED'
+]
+
 describe('chat_history_cleanup_run telemetry', () => {
   it('rejects extra fields so paths, names or ids cannot enter the event', () => {
     const base = {
@@ -127,7 +141,7 @@ describe('chat_history_cleanup_run telemetry', () => {
   })
 
   it('reports per-agent buckets, other_agents in gone folders, out_of_scope and top_kept_reason on completed run', async () => {
-    for (const envVar of ['CI', 'GITHUB_ACTIONS', 'DO_NOT_TRACK', 'ORCA_TELEMETRY_DISABLED']) {
+    for (const envVar of TELEMETRY_OFF_ENV_VARS) {
       vi.stubEnv(envVar, '')
     }
     const root = makeTempDir('orca-telemetry-completed-')
@@ -312,7 +326,7 @@ describe('chat_history_cleanup_run telemetry', () => {
   })
 
   it('reports budget_resumed and skips other-agent folder probes when telemetry is off or paused on budget', async () => {
-    for (const envVar of ['CI', 'GITHUB_ACTIONS', 'DO_NOT_TRACK', 'ORCA_TELEMETRY_DISABLED']) {
+    for (const envVar of TELEMETRY_OFF_ENV_VARS) {
       vi.stubEnv(envVar, '')
     }
     const root = makeTempDir('orca-telemetry-budget-')
