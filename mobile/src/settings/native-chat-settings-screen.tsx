@@ -17,6 +17,10 @@ import {
 } from '../session/native-chat/preferences/native-chat-text-settings'
 import { useMobileDefaultSessionViewPreference } from '../session/use-mobile-default-session-view-preference'
 import {
+  setQueueFollowUps,
+  useQueueFollowUps
+} from '../session/native-chat/preferences/mobile-queue-follow-ups-preference'
+import {
   nativeChatLineSpacingSegments,
   NativeChatTextSizeSlider,
   nativeChatTextSizeLabel,
@@ -63,6 +67,8 @@ export default function NativeChatSettingsScreen({ onBack }: { onBack?: () => vo
   const { defaultView, setDefaultView } = useMobileDefaultSessionViewPreference()
   const chatDefault = defaultView === 'chat'
   const label = t('settings.nativeChatSettingsScreen.openInChat', 'Open agent sessions in chat')
+  const queueFollowUps = useQueueFollowUps()
+  const queueLabel = t('settings.nativeChatSettingsScreen.queueFollowUps', 'Queue follow-ups')
 
   // The slider's gesture needs a root here, as Terminal settings has.
   return (
@@ -142,6 +148,26 @@ export default function NativeChatSettingsScreen({ onBack }: { onBack?: () => vo
                 accessibilityLabel={label}
                 value={chatDefault}
                 onValueChange={(next) => setDefaultView(next ? 'chat' : 'terminal')}
+              />
+            }
+          />
+        </SettingsSection>
+
+        <SettingsSection
+          footer={t(
+            'settings.nativeChatSettingsScreen.queueFollowUpsFooter',
+            'Messages you send from this phone while the agent works wait as cards until the turn ends. Off, they go into the running turn. Applies to chats on every computer.'
+          )}
+        >
+          <ListRow
+            key="queueFollowUps"
+            title={queueLabel}
+            accessory={
+              <MobileSwitch
+                accessibilityLabel={queueLabel}
+                value={queueFollowUps}
+                onValueChange={(next) => void setQueueFollowUps(next)}
+                testID="chat-queue-follow-ups"
               />
             }
           />
