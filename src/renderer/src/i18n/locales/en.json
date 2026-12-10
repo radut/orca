@@ -28814,7 +28814,23 @@
       "thisMac": "This Mac"
     },
     "appLeakHint": "Orca uses {{memory}} with no local agents. Reload the window (View → Reload) to free it.",
-    "thisApp": "This app (Orca UI)"
+    "thisApp": "This app (Orca UI)",
+    "fleet": {
+      "title": "Fleet usage · {{name}}",
+      "hosts": "Hosts",
+      "hostsValue": "{{busy}} busy · {{idle}} idle · {{workers}} workers",
+      "cpu": "CPU",
+      "cpuCount": "{{n}} CPUs",
+      "cpuValue": "{{value}}% of {{n}} CPUs",
+      "members": "Members",
+      "requested": "Requested",
+      "requestedValue": "{{cpu}} CPUs · {{memory}}",
+      "runs": "Runs",
+      "terminal": "Terminal {{n}}",
+      "needsUpdate": "Per-workspace data needs Orca update",
+      "loading": "Reading usage…",
+      "pickPod": "Pick a pod to see its workspaces."
+    }
   },
   "browserExtensions": {
     "permission": {
