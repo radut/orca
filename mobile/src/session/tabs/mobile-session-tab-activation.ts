@@ -92,3 +92,19 @@ export function activateMobileSessionTab(
     params.tabId
   )
 }
+
+export function persistLaunchedTabPick(
+  client: ActivationClient | null,
+  worktreeId: string,
+  tabId: string
+): void {
+  if (client) {
+    void activateMobileSessionTab(client, {
+      worktree: `id:${worktreeId}`,
+      tabId,
+      notifyClients: false,
+      navigation: 'caller',
+      intent: 'user'
+    }).catch(() => {})
+  }
+}

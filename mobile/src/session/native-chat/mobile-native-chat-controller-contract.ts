@@ -5,7 +5,7 @@ import type { AgentSessionRewindSurface } from '../../../../src/shared/agent-ses
 import type { MobileNativeChatRewindUnavailable } from './transcript/message-actions/mobile-native-chat-rewind-context'
 import type { NativeChatSendFollowUp } from '../../../../src/shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import type { StructuredMobileSendAttachment } from './composer/delivery/use-mobile-structured-send-with-outcome'
-import type { MobileSessionView } from '../../storage/session-view-preferences'
+import type { MobileSessionViewModeController } from '../use-mobile-session-view-mode'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import type {
   AskAnswerSelection,
@@ -48,7 +48,7 @@ import type { MobileNativeChatAgentPresence } from './status/use-mobile-native-c
 export type MobileNativeChatController = {
   sessionViewReady: boolean
   isTabChatView: (tabId: string) => boolean
-  setTabView: (tabId: string, view: MobileSessionView) => void
+  setTabView: MobileSessionViewModeController['setTabView']
   toggleTabChatView: (tabId: string) => void
   showNativeChat: boolean
   showNativeChatRef: MutableRefObject<boolean>

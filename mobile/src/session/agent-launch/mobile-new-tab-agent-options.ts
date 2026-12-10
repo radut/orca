@@ -1,4 +1,5 @@
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
+import type { AgentLaunchSurface } from '../../../../src/shared/agent-launch/contracts/agent-launch-surface'
 import { listedAgentIds } from '../../../../src/shared/agent-launch/picker/agent-launch-picker-listing'
 import { TUI_AGENT_DISPLAY_NAMES as MOBILE_TUI_AGENT_LABELS } from '../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
 
@@ -12,6 +13,8 @@ export type MobileNewTabAgentOption = {
   label: string
   /** The host can't run this agent as a chat. */
   cliOnly?: boolean
+  /** The tapped agent's initial view, when the host and phone settings establish one. */
+  launchSurface?: AgentLaunchSurface
   /** Whether a tap asks for a chat; absent leaves it to the host. */
   nativeChatDefault?: boolean
 }

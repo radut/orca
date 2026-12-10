@@ -6,7 +6,7 @@ import { orphanedMarkdownDraftTabs } from '../../files/session-documents/orphane
 import {
   pendingSelectionHandle,
   pendingSelectionTabId,
-  resolveLaunchedSelection,
+  resolvePendingSelection,
   withoutPendingHandle,
   withoutPendingTabId
 } from './pending-session-selection'
@@ -28,7 +28,7 @@ import type { SessionTabsApplyOutcome } from './mobile-session-tabs-stream-healt
 import { getActiveTabIdForHandle } from './terminal-tab-selection'
 import { rememberClosingTerminalHandles } from './closing-terminal-tab-handles'
 import { resolveActiveSessionTab } from './active-session-tab'
-import { activateMobileSessionTab } from './mobile-session-tab-activation'
+import { persistLaunchedTabPick } from './mobile-session-tab-activation'
 import { releaseTerminalCreateLock } from '../../terminal/session/creation/terminal-create-lock'
 import { withSessionTabStatusReceipts } from './mobile-session-tab-status-clock'
 import { withRememberedNativeChatIdentity } from '../native-chat/conversation/mobile-native-chat-eligibility'
@@ -197,31 +197,25 @@ export function useMobileSessionTabApplication(scope: MobileSessionTerminalListM
       setTerminalsLoaded(true)
       const outcome = { accepted: true as const, effectiveTabs: nextTabs, applicationRevision }
 
-      const arrivedSelection = pendingSelectionRef.current
       const followsHost = result.navigationIntent === 'follow'
+      const pending = pendingSelectionRef.current
+      const { selection, landedTab } = resolvePendingSelection(pending, nextTabs, followsHost)
+      if (landedTab?.type === 'terminal' && pending?.kind === 'launched') {
+        pending.onTerminalLanded?.(landedTab.id)
+      }
+      pendingSelectionRef.current = selection
       if (followsHost) {
         clearPendingTerminalSelection(scopeRef.current, true)
         pendingBrowserFocusPageIdRef.current = null
       } else {
-        const pending = pendingSelectionRef.current
-        const launch = resolveLaunchedSelection(pending, nextTabs)
-        pendingSelectionRef.current = launch.selection
-        if (launch.landedTabId) {
-          setPendingOpenTarget(scopeRef.current, launch.landedTabId)
-        }
-        if (launch.landedTabId && pending?.kind === 'launched') {
+        if (landedTab && pending?.kind === 'launched') {
           // Release creation when its tab lands; prompt delivery can delay the reply by a minute.
           releaseTerminalCreateLock({ creatingTerminalRef, setCreating }, pending.lock)
         }
-        if (launch.landedTabId && clientRef.current) {
+        if (landedTab && selection) {
+          setPendingOpenTarget(scopeRef.current, landedTab.id)
           // Launches carry no navigation; persist the pick or this device stays on its old host tab.
-          void activateMobileSessionTab(clientRef.current, {
-            worktree: `id:${result.worktree}`,
-            tabId: launch.landedTabId,
-            notifyClients: false,
-            navigation: 'caller',
-            intent: 'user'
-          }).catch(() => {})
+          persistLaunchedTabPick(clientRef.current, result.worktree, landedTab.id)
         }
       }
       const pendingActiveSessionTabId = pendingSelectionTabId(pendingSelectionRef.current)
@@ -296,7 +290,7 @@ export function useMobileSessionTabApplication(scope: MobileSessionTerminalListM
           unsubscribeTerminal
         )
       } else if (hostSnapshotAffirmsWorktreeContents(result)) {
-        releaseUnlistedActiveTerminal(scopeRef.current, arrivedSelection, unsubscribeTerminal)
+        releaseUnlistedActiveTerminal(scopeRef.current, pending, unsubscribeTerminal)
       }
       return outcome
     },
