@@ -7,7 +7,7 @@ import { shouldPreserveWorkspaceSourceOnRepoChange } from '../../../../../src/sh
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import type { SmartModeAvailabilityInput } from '../../source-selection/mobile-smart-source-modes'
 import {
-  deriveRepoSlug,
+  toPasteRepoCandidate,
   type PasteRepoCandidate
 } from '../../source-selection/smart-source-paste-intent'
 import { useMobileComposerSource } from '../../source-selection/use-mobile-composer-source'
@@ -33,7 +33,7 @@ import {
   getNewWorkspaceRunTarget
 } from '../../source-selection/presentation/new-workspace-project-targets'
 import { NewWorktreeFormSheet } from '../forms/NewWorktreeFormSheet'
-import { NewWorktreeModalDrawers } from './NewWorktreeModalDrawers'
+import { NewWorktreeModalDrawers, useProjectSearch } from './NewWorktreeModalDrawers'
 import { useNewWorkspaceAgentSelection } from '../runtime/use-new-workspace-agent-selection'
 import { useNewWorkspaceCreateSubmit } from '../runtime/use-new-workspace-create-submit'
 import { useNewWorkspaceExecutionTarget } from '../runtime/use-new-workspace-execution-target'
@@ -258,12 +258,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     [repoServer, repos]
   )
   const pasteRepos = useMemo<PasteRepoCandidate[]>(
-    () =>
-      hostRepos.map((repo) => ({
-        id: repo.id,
-        displayName: repo.displayName,
-        slug: deriveRepoSlug(repo)
-      })),
+    () => hostRepos.map(toPasteRepoCandidate),
     [hostRepos]
   )
   const projectPickerItems = useMemo(
@@ -271,13 +266,13 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     [desktopDefaultHost.preferredProjectHostId, repos]
   )
   const selectedProjectId = selectedRepo ? getProjectIdentityKey(selectedRepo) : null
-  const selectedProject =
-    projectPickerItems.find((project) => project.id === selectedProjectId) ?? null
+  const selectedProject = projectPickerItems.find((p) => p.id === selectedProjectId) ?? null
   const runTargetPickerItems = useMemo(
     () =>
       buildNewWorkspaceRunTargetOptions(repos, selectedProjectId, t, hostPlatform, hostLabelById),
     [hostLabelById, hostPlatform, repos, selectedProjectId, t]
   )
+  const search = useProjectSearch(projectPickerItems, repos, hostPlatform, hostLabelById)
   const selectedRunTarget = selectedRepo
     ? getNewWorkspaceRunTarget(selectedRepo, t, hostPlatform, hostLabelById)
     : null
@@ -334,6 +329,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
         runTarget={
           group ? groupRunTarget(group, t, hostPlatform, hostLabelById) : selectedRunTarget
         }
+        quickPick={search.renderQuickPick((repo) => selectRepo(repo, true))}
         projectBadgeColor={selectedRepo ? getMobileWorkspaceRepoBadgeColor(selectedRepo) : null}
         selectedRepoIsGit={group ? false : selectedRepoIsGit}
         selectedRepoConnectionId={selectedRepoConnectionId}
@@ -390,6 +386,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
         jiraSites={runtime.jiraConnection.sites}
         sshReady={!executionTarget.sshGate.requiresConnection}
         projectPickerItems={projectPickerItems}
+        {...search.drawerProps}
         groupPickerItems={groupPick.options}
         selectedProjectId={groupPick.pickedName ? groupPick.selectedOptionId : selectedProjectId}
         runTargetPickerItems={runTargetPickerItems}
