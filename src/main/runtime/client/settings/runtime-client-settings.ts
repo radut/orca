@@ -50,6 +50,7 @@ import { hostNativeChatDefaults } from '../../../../shared/native-chat/settings/
 import { projectSourceControlLaunchRecipes } from './runtime-client-source-control-ai-projection'
 import { settingsUpdateHookReconcile } from './runtime-client-settings-hook-reconcile'
 import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
+import { projectHostChatPreferences } from '../../../../shared/settings/host-chat-preferences'
 
 /** Which Orca cloud services this host registered; headless hosts register none. */
 export type RuntimeSharingServicePresence = {
@@ -86,6 +87,7 @@ export class RuntimeClientSettingsController {
           : []),
         ...(this.sharingServices?.skills() === false ? (['agentSkillSharingEnabled'] as const) : [])
       ]),
+      ...projectHostChatPreferences(settings),
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
       defaultWorktreeHostId: normalizeDefaultWorktreeHostId(settings.defaultWorktreeHostId),
       newWorkspaceSetupOnly: false,

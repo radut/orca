@@ -2,6 +2,7 @@ import * as z from 'zod'
 import type { GlobalSettings } from './global-settings-types'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { HOST_OWNED_INTEGRATIONS, type HostOwnedIntegration } from './host-owned-integrations'
+import { HOST_CHAT_PREFERENCE_KEYS } from './host-chat-preferences'
 import type { OrderedAccountProvider } from '../agent-accounts/provider-account-order'
 import {
   ProviderAccountOrderSchema,
@@ -223,10 +224,12 @@ export type ReportedHostOwnedSettings = Omit<HostOwnedSettings, WithholdableHost
   Partial<Pick<HostOwnedSettings, WithholdableHostOwnedSettingKey>> & {
     // COMPAT: older desktop clients read/clear this key to opt out of automaticAccountSwitching on an upgraded host.
     experimentalAccountSwitching?: boolean
+    /** Also lists this computer's own preferences a paired client may edit (keyof GlobalSettings). */
     hostSettingWrites: (
       | HostOwnedSettingKey
       | HostOwnedIntegration
       | 'experimentalAccountSwitching'
+      | keyof GlobalSettings
     )[]
   }
 
@@ -329,6 +332,8 @@ export function projectHostOwnedSettings(
     hostSettingWrites: [
       ...reported,
       ...HOST_OWNED_INTEGRATIONS,
+      // This computer's own chat preferences (host-chat-preferences.ts), which it reports beside these.
+      ...HOST_CHAT_PREFERENCE_KEYS,
       ...(automaticAccountSwitching ? (['experimentalAccountSwitching'] as const) : [])
     ]
   }

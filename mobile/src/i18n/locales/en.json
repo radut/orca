@@ -33,6 +33,12 @@
         "remaining": "Remaining",
         "heading": "Usage percentages",
         "description": "Usage bars on Home and Accounts show how much of each limit is used or left. Saved on this phone."
+      },
+      "chat": {
+        "comfortable": "Comfortable",
+        "wide": "Wide",
+        "full": "Full",
+        "contrast": "Contrast"
       }
     },
     "aboutScreen": {
@@ -370,6 +376,38 @@
       "surfaceFooter": "The default for agents {{host}} starts itself, such as from its CLI or orchestration workers.",
       "surfaceTerminal": "Terminal",
       "surfaceTitle": "Open agents as"
+    },
+    "hostChatPreferences": {
+      "openedPullRequests": "Opened pull requests",
+      "inlineVisuals": "Inline visuals",
+      "resumeOnRestart": "Resume working chats after a restart",
+      "agentAutoRestart": "Restart stopped chat agents",
+      "scrollToLatest": "Scroll to latest when sending",
+      "markNewMessages": "Mark new messages",
+      "spellcheck": "Spellcheck and autocorrect",
+      "composerMarkdown": "Format Markdown as you type",
+      "composerDetails": "Display folder and branch details",
+      "pixels": "{{count}} px",
+      "matchTerminal": "Match terminal interface",
+      "font": "Font",
+      "fontDefault": "Default",
+      "fontMessage": "A font installed on this computer. Leave empty for the default.",
+      "fontSize": "Text size",
+      "codeFontSize": "Code size",
+      "lineHeight": "Line spacing",
+      "width": "Width",
+      "permissionsFooter": "New chats only. Each agent’s own default is in the computer’s Settings → Agents.",
+      "permissionMode": "Permission",
+      "windowTitle": "Chat window on this computer",
+      "windowFooter": "How chats look in Orca on this computer, not on this phone.",
+      "behaviorFooter": "Message box and reading options apply in Orca on this computer."
+    },
+    "chat": {
+      "names": {
+        "antigravity": "Generate chat titles with Antigravity",
+        "title": "Chat names"
+      },
+      "permissionsTitle": "Permissions for new chats"
     }
   },
   "common": {
@@ -2195,6 +2233,16 @@
       "shortcuts": "Shortcuts",
       "paste": "Paste",
       "history": "History"
+    },
+    "settings": {
+      "nativeChat": {
+        "turnDiffsTitle": "Turn diffs",
+        "ciResultLinesTitle": "CI result lines",
+        "linkPreviewsTitle": "Link previews",
+        "promptSuggestionsTitle": "Suggested prompts",
+        "turnActivityTitle": "Turn activity",
+        "behaviorTitle": "Behavior"
+      }
     }
   },
   "pullRequest": {
