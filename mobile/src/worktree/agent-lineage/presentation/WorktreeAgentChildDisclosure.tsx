@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Bell, ChevronDown, ChevronRight } from 'lucide-react-native'
 import { Pressable, Text, View } from 'react-native'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
@@ -6,13 +7,13 @@ import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import type { AgentListStatus as AgentDotState } from '../../../../../src/shared/agent-status/presentation/agent-list-status'
 import { AgentStateDot } from '../../../agents/presentation/AgentStateDot'
-import { AGENT_ROW_INDENT_PER_DEPTH } from './WorktreeAgentRow'
+import { AGENT_ROW_INDENT_PER_DEPTH } from '../../row-presentation/worktree-list-row-layout'
 
-// Grow the 14 pt controls toward 44 pt downward only: later siblings win hit tests, so top slop would steal taps from the row above.
-const CHILD_TOGGLE_HIT_SLOP = { top: 0, bottom: 15, left: 8, right: 8 } as const
+// Rows sit 3 pt apart and later siblings win hit tests, so the toggle grows sideways; more top slop would steal the row above.
+const CHILD_TOGGLE_HIT_SLOP = { top: 3, bottom: 15, left: spacing.sm, right: spacing.lg } as const
 const IDLE_GROUP_HIT_SLOP = { top: 0, bottom: 15 } as const
 
-type ChildToggleProps = {
+export type ChildToggleState = {
   count: number
   expanded: boolean
   // Shown beside the collapsed count so hidden sub-agent work stays visible.
@@ -22,13 +23,15 @@ type ChildToggleProps = {
   onToggle: () => void
 }
 
+/** Chevron plus the row's time: one wide target at the row's end, so the label keeps opening the agent. */
 export function WorktreeAgentChildToggle({
   count,
   expanded,
   signalState,
   unread,
-  onToggle
-}: ChildToggleProps) {
+  onToggle,
+  children
+}: ChildToggleState & { children?: ReactNode }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
@@ -73,6 +76,7 @@ export function WorktreeAgentChildToggle({
       ) : (
         <ChevronRight size={12} color={colors.textMuted} />
       )}
+      {children}
     </Pressable>
   )
 }
@@ -150,10 +154,11 @@ export function WorktreeAgentIdleGroupRow({
 
 const stylesSheet = themedStyleSheet((colors) => ({
   toggle: {
-    height: 14,
+    minHeight: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2
+    gap: spacing.xs,
+    paddingLeft: spacing.sm
   },
   count: {
     fontSize: 10,

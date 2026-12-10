@@ -1,7 +1,7 @@
 import { agentNoUpdateLabel } from '../../../../../src/shared/agent-status/presentation/agent-row-decay-state'
 import { MobileForkMarkedName } from '../../../session/fork/MobileForkMarkedName'
 import { mobileForkAccessibleName } from '../../../session/fork/mobile-fork-marked-name'
-import { memo, type ReactNode } from 'react'
+import { memo } from 'react'
 import { Bell } from 'lucide-react-native'
 import { listedAgentVerdict } from '../../../agents/agent-list-rows'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
@@ -22,8 +22,8 @@ import { AgentStateDot } from '../../../agents/presentation/AgentStateDot'
 import { MobileAgentIcon } from '../../../components/icons/MobileAgentIcon'
 import type { AgentChildRowModel } from '../../../../../src/shared/agent-status/presentation/agent-child-row-model'
 import { mobileAgentChildRowText } from '../mobile-agent-child-row-text'
-
-export const AGENT_ROW_INDENT_PER_DEPTH = 14
+import { WorktreeAgentChildToggle, type ChildToggleState } from './WorktreeAgentChildDisclosure'
+import { AGENT_ROW_INDENT_PER_DEPTH } from '../../row-presentation/worktree-list-row-layout'
 
 type Props = {
   agent: RuntimeWorktreeAgentRow
@@ -35,7 +35,8 @@ type Props = {
   isReadOnly?: boolean
   onPress?: (paneKey: string) => void
   onLongPress?: () => void
-  trailing?: ReactNode
+  /** The row's sub-agent disclosure; the whole row toggles when it has no onPress. */
+  childToggle?: ChildToggleState
 }
 
 // Match compact desktop DashboardAgentRow: state→identity→message/prompt→age.
@@ -48,7 +49,7 @@ function WorktreeAgentRowComponent({
   isReadOnly,
   onPress,
   onLongPress,
-  trailing
+  childToggle
 }: Props) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
@@ -112,18 +113,40 @@ function WorktreeAgentRowComponent({
           accessibilityLabel={t('agents.list.unread', 'Unread')}
         />
       ) : null}
-      {trailing}
-      <Text style={styles.time}>{ts}</Text>
+      {childToggle ? (
+        <WorktreeAgentChildToggle {...childToggle}>
+          <Text style={styles.time}>{ts}</Text>
+        </WorktreeAgentChildToggle>
+      ) : (
+        <Text style={styles.time}>{ts}</Text>
+      )}
     </View>
   )
-  return onPress ? (
+  if (onPress) {
+    return (
+      <Pressable
+        style={({ pressed }) => pressed && pressedStyle}
+        disabled={isReadOnly}
+        accessibilityRole="button"
+        onPress={(event) => {
+          event.stopPropagation()
+          onPress(agent.paneKey)
+        }}
+        onLongPress={onLongPress}
+        delayLongPress={400}
+      >
+        {content}
+      </Pressable>
+    )
+  }
+  return childToggle ? (
     <Pressable
       style={({ pressed }) => pressed && pressedStyle}
-      disabled={isReadOnly}
       accessibilityRole="button"
+      accessibilityState={{ expanded: childToggle.expanded }}
       onPress={(event) => {
         event.stopPropagation()
-        onPress(agent.paneKey)
+        childToggle.onToggle()
       }}
       onLongPress={onLongPress}
       delayLongPress={400}
