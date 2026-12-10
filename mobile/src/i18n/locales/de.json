@@ -434,6 +434,8 @@
     "message": {
       "copyMessage": "Nachricht kopieren",
       "forkFromResponse": "Ab dieser Antwort abzweigen",
+      "readAloud": "Vorlesen",
+      "stopReadingAloud": "Vorlesen beenden",
       "moreActions": "Weitere Aktionen"
     },
     "messageActionsSheet": {

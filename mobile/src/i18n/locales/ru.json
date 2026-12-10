@@ -448,6 +448,8 @@
     "message": {
       "copyMessage": "Копировать сообщение",
       "forkFromResponse": "Создать ответвление от этого ответа",
+      "readAloud": "Прочитать вслух",
+      "stopReadingAloud": "Остановить чтение вслух",
       "moreActions": "Другие действия"
     },
     "messageActionsSheet": {

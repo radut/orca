@@ -434,6 +434,8 @@
     "message": {
       "copyMessage": "メッセージをコピーする",
       "forkFromResponse": "この応答から分岐",
+      "readAloud": "読み上げ",
+      "stopReadingAloud": "読み上げを停止",
       "moreActions": "その他の操作"
     },
     "messageActionsSheet": {
