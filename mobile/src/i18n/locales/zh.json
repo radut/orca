@@ -5819,6 +5819,7 @@
       "done": "已完成",
       "inProgress": "进行中",
       "inReview": "评审中",
+      "otherProjects": "其他项目",
       "pinned": "已固定"
     },
     "workspaceStatus": {

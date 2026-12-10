@@ -6013,6 +6013,7 @@
       "done": "Hecho",
       "inProgress": "En curso",
       "inReview": "En revisión",
+      "otherProjects": "Otros proyectos",
       "pinned": "Fijados"
     },
     "workspaceStatus": {

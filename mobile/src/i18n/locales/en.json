@@ -1359,7 +1359,8 @@
       "inReview": "In review",
       "inProgress": "In progress",
       "closed": "Closed",
-      "done": "Done"
+      "done": "Done",
+      "otherProjects": "Other projects"
     },
     "workspaceStatus": {
       "todo": "Todo",

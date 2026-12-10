@@ -5854,6 +5854,7 @@
       "done": "완료",
       "inProgress": "진행중",
       "inReview": "리뷰 중",
+      "otherProjects": "기타 프로젝트",
       "pinned": "고정됨"
     },
     "workspaceStatus": {
