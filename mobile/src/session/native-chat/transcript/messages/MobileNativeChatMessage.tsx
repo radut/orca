@@ -283,6 +283,7 @@ function MobileNativeChatMessageImpl({
         text={text}
         growing={block === growingBlock}
         revealing={revealing}
+        settledReply={message.role === 'assistant' && growingBlock === undefined}
       />
     )
   }

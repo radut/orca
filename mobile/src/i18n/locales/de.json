@@ -1720,7 +1720,15 @@
       "openImage": "Bild öffnen",
       "wrapLines": "Zeilen umbrechen",
       "disableLineWrap": "Zeilenumbruch deaktivieren",
-      "codeLabel": "Code"
+      "codeLabel": "Code",
+      "runInTerminal": "Ausführen",
+      "runRunning": "Läuft…",
+      "runExited": "Exit {{code}}",
+      "runClosed": "Das Terminal wurde vor dem Ende geschlossen",
+      "runFailed": "Konnte nicht ausgeführt werden",
+      "runTimedOut": "Nach zu langer Laufzeit gestoppt",
+      "runWaiting": "Wartet auf Eingabe",
+      "runInteract": "Interagieren"
     },
     "markdownCarousel": {
       "label": "Bildkarussell",

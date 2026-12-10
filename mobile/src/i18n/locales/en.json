@@ -1788,7 +1788,15 @@
       "openImage": "Open image",
       "wrapLines": "Wrap lines",
       "disableLineWrap": "Disable line wrap",
-      "codeLabel": "Code"
+      "codeLabel": "Code",
+      "runInTerminal": "Run",
+      "runRunning": "Running…",
+      "runExited": "Exit {{code}}",
+      "runClosed": "The terminal closed before it finished",
+      "runFailed": "Could not run it",
+      "runTimedOut": "Stopped after running too long",
+      "runWaiting": "Waiting for input",
+      "runInteract": "Interact"
     },
     "markdownCarousel": {
       "label": "Image carousel",

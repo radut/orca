@@ -1702,7 +1702,15 @@
       "openImage": "打开图片",
       "wrapLines": "自动换行",
       "disableLineWrap": "关闭自动换行",
-      "codeLabel": "代码"
+      "codeLabel": "代码",
+      "runInTerminal": "运行",
+      "runRunning": "正在运行…",
+      "runExited": "退出码 {{code}}",
+      "runClosed": "终端在完成前关闭了",
+      "runFailed": "无法运行",
+      "runTimedOut": "运行时间过长，已停止",
+      "runWaiting": "等待输入",
+      "runInteract": "交互"
     },
     "markdownCarousel": {
       "label": "图集",

@@ -1716,7 +1716,15 @@
       "openImage": "画像を開く",
       "wrapLines": "行を折り返す",
       "disableLineWrap": "行の折り返しを無効にする",
-      "codeLabel": "コード"
+      "codeLabel": "コード",
+      "runInTerminal": "実行",
+      "runRunning": "実行中…",
+      "runExited": "終了コード {{code}}",
+      "runClosed": "完了前にターミナルが閉じました",
+      "runFailed": "実行できませんでした",
+      "runTimedOut": "実行時間が長すぎたため停止しました",
+      "runWaiting": "入力待ち",
+      "runInteract": "操作"
     },
     "markdownCarousel": {
       "label": "画像カルーセル",

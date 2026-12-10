@@ -1304,7 +1304,9 @@
     "aiVault.cancelChatForkImport",
     "projectHostSetup.findExistingCheckouts",
     "terminal.chatAgentState",
-    "terminal.restartAgent"
+    "terminal.restartAgent",
+    "terminal.codeBlockRunSupport",
+    "terminal.runCodeBlock"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],

@@ -1770,7 +1770,15 @@
       "openImage": "Ouvrir l'image",
       "wrapLines": "Retour à la ligne",
       "disableLineWrap": "Désactiver le retour à la ligne",
-      "codeLabel": "Code"
+      "codeLabel": "Code",
+      "runInTerminal": "Exécuter",
+      "runRunning": "Exécution…",
+      "runExited": "Sortie {{code}}",
+      "runClosed": "Le terminal s’est fermé avant la fin",
+      "runFailed": "Impossible de l’exécuter",
+      "runTimedOut": "Arrêté après une exécution trop longue",
+      "runWaiting": "En attente de saisie",
+      "runInteract": "Interagir"
     },
     "markdownCarousel": {
       "label": "Carrousel d’images",

@@ -1720,7 +1720,15 @@
       "openImage": "Görseli aç",
       "wrapLines": "Satırları kaydır",
       "disableLineWrap": "Satır kaydırmayı kapat",
-      "codeLabel": "Kod"
+      "codeLabel": "Kod",
+      "runInTerminal": "Çalıştır",
+      "runRunning": "Çalışıyor…",
+      "runExited": "Çıkış {{code}}",
+      "runClosed": "Terminal bitmeden kapandı",
+      "runFailed": "Çalıştırılamadı",
+      "runTimedOut": "Çok uzun sürdüğü için durduruldu",
+      "runWaiting": "Girdi bekleniyor",
+      "runInteract": "Etkileşim"
     },
     "markdownCarousel": {
       "label": "Görsel döngüsü",

@@ -1820,7 +1820,15 @@
       "openImage": "Открыть изображение",
       "wrapLines": "Переносить строки",
       "disableLineWrap": "Выключить перенос строк",
-      "codeLabel": "Код"
+      "codeLabel": "Код",
+      "runInTerminal": "Запустить",
+      "runRunning": "Выполняется…",
+      "runExited": "Код выхода {{code}}",
+      "runClosed": "Терминал закрылся до завершения",
+      "runFailed": "Не удалось запустить",
+      "runTimedOut": "Остановлено: выполнялось слишком долго",
+      "runWaiting": "Ожидает ввода",
+      "runInteract": "Взаимодействовать"
     },
     "markdownCarousel": {
       "label": "Карусель изображений",

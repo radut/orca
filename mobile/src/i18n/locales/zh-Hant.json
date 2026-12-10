@@ -1714,7 +1714,15 @@
       "openImage": "開啟圖片",
       "wrapLines": "自動換行",
       "disableLineWrap": "停用自動換行",
-      "codeLabel": "程式碼"
+      "codeLabel": "程式碼",
+      "runInTerminal": "執行",
+      "runRunning": "執行中…",
+      "runExited": "結束代碼 {{code}}",
+      "runClosed": "終端機在完成前關閉了",
+      "runFailed": "無法執行",
+      "runTimedOut": "執行時間過長，已停止",
+      "runWaiting": "等待輸入",
+      "runInteract": "互動"
     },
     "markdownCarousel": {
       "label": "圖片輪播",
