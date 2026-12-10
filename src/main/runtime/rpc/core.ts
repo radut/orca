@@ -144,6 +144,8 @@ export type LegacyCoordinatorAuthorityProof = Readonly<{
   consumerGeneration: number
 }>
 
+type RpcBytesHandler = (bytes: Uint8Array<ArrayBufferLike>) => void
+
 export type RpcContext = {
   runtime: OrcaRuntimeService
   // Release long-poll handlers immediately when the client disconnects.
@@ -256,9 +258,9 @@ export type RpcContext = {
     handler: (frame: TerminalStreamFrame) => void
   ) => () => void
   // Why: non-terminal binary protocols own their dedicated authenticated subscription socket.
-  registerBinaryMessageHandler?: (
-    handler: (bytes: Uint8Array<ArrayBufferLike>) => void
-  ) => () => void
+  registerBinaryMessageHandler?: (handler: RpcBytesHandler) => () => void
+  // Browser tunnel frames that share a phone's socket with its terminal streams.
+  registerBrowserTunnelFrameHandler?: (handler: RpcBytesHandler) => () => void
 }
 
 // No schema means no params; the handler must not read its first argument.
