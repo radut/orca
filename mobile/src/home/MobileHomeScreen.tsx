@@ -44,6 +44,7 @@ import { botGroupRouteHref } from '../bots/bot-group-room-host'
 import { useOpenBotHome } from '../bots/use-open-bot-home'
 import { MobileHomeFab } from './tabs/MobileHomeFab'
 import { MobileHomeFeedTab } from './tabs/MobileHomeFeedTab'
+import { MobileHomeFleetTab } from './tabs/MobileHomeFleetTab'
 import { MobileHomeTabBar } from './tabs/MobileHomeTabBar'
 import { MobileHomeUsageTab } from './tabs/MobileHomeUsageTab'
 
@@ -274,6 +275,13 @@ export function MobileHomeScreen() {
                     active={id === tab}
                     onBarHeightChange={setAgentsBarHeight}
                     onNewWorkspace={data.connectedHosts.length > 0 ? newWorkspace : undefined}
+                  />
+                ) : id === 'fleet' ? (
+                  <MobileHomeFleetTab
+                    active={id === tab}
+                    hosts={data.sortedHosts}
+                    hostStates={data.hostStates}
+                    bottomInset={spacing.xl}
                   />
                 ) : id === 'usage' ? (
                   <MobileHomeUsageTab
