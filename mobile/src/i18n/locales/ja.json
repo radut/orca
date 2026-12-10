@@ -2135,9 +2135,7 @@
         "needsYouCount": "対応待ち {{count}} 件",
         "runningCount": "実行中 {{count}} 件",
         "workersRegion": "ワーカー",
-        "stopOnComputer": "ワーカーの停止やクリアは、実行中のコンピュータで行ってください",
-        "stateOnHost": "{{state}} · {{host}} 上",
-        "onHost": "{{host}} 上"
+        "stopOnComputer": "ワーカーの停止やクリアは、実行中のコンピュータで行ってください"
       }
     },
     "hostOfflineBanner": {

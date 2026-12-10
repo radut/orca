@@ -2130,9 +2130,7 @@
         "needsYouCount": "확인 필요 {{count}}개",
         "runningCount": "{{count}}개 실행 중",
         "workersRegion": "워커",
-        "stopOnComputer": "워커는 실행 중인 컴퓨터에서 중지하거나 지우세요",
-        "stateOnHost": "{{state}} · {{host}}에서",
-        "onHost": "{{host}}에서"
+        "stopOnComputer": "워커는 실행 중인 컴퓨터에서 중지하거나 지우세요"
       }
     },
     "hostOfflineBanner": {

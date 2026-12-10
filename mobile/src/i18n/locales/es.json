@@ -2196,9 +2196,7 @@
         "needsYouCount": "Por atender: {{count}}",
         "runningCount": "{{count}} en ejecución",
         "workersRegion": "Workers",
-        "stopOnComputer": "Detén o borra los workers en el equipo donde se ejecutan",
-        "stateOnHost": "{{state}} · en {{host}}",
-        "onHost": "En {{host}}"
+        "stopOnComputer": "Detén o borra los workers en el equipo donde se ejecutan"
       }
     },
     "hostOfflineBanner": {

@@ -2218,8 +2218,6 @@
         "unexpected": "Неожиданно остановлен",
         "workersRegion": "Исполнители",
         "stopOnComputer": "Останавливайте или убирайте исполнителей на компьютере, где они запущены",
-        "stateOnHost": "{{state}} · на {{host}}",
-        "onHost": "На {{host}}",
         "workerCount_one": "{{count}} исполнитель",
         "workerCount_few": "{{count}} исполнителя",
         "workerCount_many": "{{count}} исполнителей",

@@ -2147,8 +2147,10 @@
         "runningCount": "{{count}} running",
         "workersRegion": "Workers",
         "stopOnComputer": "Stop or clear workers on the computer they run on",
-        "stateOnHost": "{{state}} · on {{host}}",
-        "onHost": "On {{host}}"
+        "statePlace": "{{state}} · {{place}}",
+        "thisComputer": "This computer",
+        "poolPod": "Pool pod",
+        "pairedHost": "Paired host"
       },
       "slashCommandDescriptions": {
         "newChat": "Start a new chat",
