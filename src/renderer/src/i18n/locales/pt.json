@@ -24391,6 +24391,7 @@
         "placedOn": "Colocado em {{host}}: {{why}}",
         "alreadyStopped": "Já está parado",
         "cantStop": "Não é possível parar agora",
+        "moveNeedsUpdate": "Não foi possível mover este worker: atualize primeiro o Orca no computador que executa este chat.",
         "clearAllLabel_one": "Limpar worker com falha",
         "clearAllLabel_other": "Limpar todos os {{count}} workers com falha",
         "clearAllLabel_many": "Limpar todos os {{count}} workers com falha",

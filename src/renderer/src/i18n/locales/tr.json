@@ -23257,6 +23257,7 @@
         "placedOn": "{{host}} üzerine yerleştirildi: {{why}}",
         "alreadyStopped": "Zaten durduruldu",
         "cantStop": "Şu anda durdurulamıyor",
+        "moveNeedsUpdate": "Bu worker taşınamadı: önce bu sohbeti çalıştıran bilgisayardaki Orca güncellenmeli.",
         "clearAllLabel_one": "Başarısız çalışanı temizle",
         "clearAllLabel_other": "Başarısız {{count}} çalışanın tümünü temizle",
         "loadingWorker": "Çalışan yükleniyor…",

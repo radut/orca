@@ -22502,6 +22502,7 @@
         "placedOn": "{{host}}에 배치됨: {{why}}",
         "alreadyStopped": "이미 중지됨",
         "cantStop": "지금은 중지할 수 없음",
+        "moveNeedsUpdate": "이 워커를 옮기지 못했습니다: 이 채팅을 실행하는 컴퓨터의 Orca를 먼저 업데이트해야 합니다.",
         "clearAllLabel_one": "실패한 워커 지우기",
         "clearAllLabel_other": "실패한 워커 {{count}}개 모두 지우기",
         "loadingWorker": "워커 로드 중…",
