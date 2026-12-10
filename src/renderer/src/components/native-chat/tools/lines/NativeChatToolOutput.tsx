@@ -15,6 +15,7 @@ import {
   nativeChatToolOutputPartialSizes
 } from '../../../../../../shared/native-chat/tools/native-chat-tool-output'
 import { useNativeChatVisualOwner } from '@/components/native-chat/media/visuals/native-chat-visual-owner'
+import { NativeChatOutputLinks } from '../../links/NativeChatOutputLinks'
 
 /** Read full output from its owning host on request; keep expansion state independent of live revisions. */
 export function NativeChatToolOutput({
@@ -84,7 +85,14 @@ export function NativeChatToolOutput({
           body.isError ? 'text-destructive' : 'text-chat-foreground'
         )}
       >
-        {full ? full.head : expanded ? body.output : truncateToolDetail(body.output)}
+        {full ? (
+          <NativeChatOutputLinks shown={full.head} cutAtEnd={full.truncated} />
+        ) : (
+          <NativeChatOutputLinks
+            shown={expanded ? body.output : truncateToolDetail(body.output)}
+            full={body.output}
+          />
+        )}
       </pre>
       {partial ? (
         <p className="text-xs text-chat-foreground-faint">
