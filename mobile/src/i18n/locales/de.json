@@ -2905,12 +2905,6 @@
     "workspaceOptionsSheet": {
       "backToOptions": "Zurück zu den Arbeitsbereichsoptionen",
       "cardDisplay": "Kartendarstellung",
-      "showSleeping": "Ruhende",
-      "showDefaultBranch": "Standard-Branch",
-      "showAutomationWorkspaces": "Automatisierungen",
-      "showCliWorkspaces": "CLI",
-      "showOtherDevicesWorkspaces": "Andere Geräte",
-      "showNoBranch": "Ohne Branch",
       "cardLayout": "Kartenlayout",
       "exceptDefaultBranch": "Außer Standard-Branch",
       "groupBy": "Gruppieren nach",
@@ -2919,7 +2913,6 @@
       "localWindows": "Lokales Windows",
       "projectOrder": "Projektreihenfolge",
       "projects": "Projekte",
-      "show": "Anzeigen",
       "showProperties": "Eigenschaften anzeigen",
       "sortBy": "Sortieren nach",
       "done": "Fertig",
@@ -2930,7 +2923,14 @@
       "thisComputer": "Dieser Computer",
       "workspaceOptions": "Arbeitsbereichsoptionen",
       "hideByStatus": "Nach Status ausblenden",
-      "hideStatus": "Arbeitsbereiche mit Status {{status}} ausblenden"
+      "hideStatus": "Arbeitsbereiche mit Status {{status}} ausblenden",
+      "filters": "Filter",
+      "hideSleeping": "Ruhende Arbeitsbereiche ausblenden",
+      "hideDefaultBranch": "Standard-Branch ausblenden",
+      "hideAutomationWorkspaces": "Durch Automatisierungen erstellte Arbeitsbereiche ausblenden",
+      "hideCliWorkspaces": "Per CLI erstellte Arbeitsbereiche ausblenden",
+      "hideOtherDevicesWorkspaces": "Arbeitsbereiche anderer Clients ausblenden",
+      "hideNoBranch": "Losgelösten HEAD ausblenden"
     },
     "hostBottomBar": {
       "workspaceOptions": "Arbeitsbereichsoptionen",
