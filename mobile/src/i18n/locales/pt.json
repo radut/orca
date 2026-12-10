@@ -2933,6 +2933,8 @@
       "workspaceOptions": "Opções do espaço de trabalho",
       "done": "Concluído",
       "reset": "Restaurar",
+      "hideByStatus": "Ocultar por status",
+      "hideStatus": "Ocultar espaços de trabalho em {{status}}",
       "computers": "Computadores",
       "saving": "Salvando…",
       "stillSaving": "Ainda salvando…"

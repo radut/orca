@@ -144,7 +144,8 @@ export function buildMobileWorkspacePlan(
     repoHostIdByRepoId,
     hiddenProjects,
     childrenByParentIdentity,
-    groupSearch.matchesRow
+    groupSearch.matchesRow,
+    withDefaultWorkspaceStatuses(workspaceStatuses)
   )
   const isHiddenRow = (w: Worktree) =>
     isPhoneRowInHiddenProject(w, repoHostIdByRepoId, hiddenProjects)
