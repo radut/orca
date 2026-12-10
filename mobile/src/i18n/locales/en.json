@@ -9791,13 +9791,31 @@
       "loading": "Reading usage…",
       "old": "Update Orca on this host to see its usage by workspace.",
       "error": "The host did not answer: {{reason}}",
-      "summary": "{{memory}} · CPU {{cpu}}% in {{n}} workspaces",
       "empty": "No terminals or agents run on this host.",
-      "terminals": "{{n}} terminals",
       "cpu": "CPU {{value}}%",
       "terminal": "Terminal {{n}}",
       "pid": "pid {{pid}}",
-      "title": "Usage by workspace"
+      "title": "Usage by workspace",
+      "sortBy": "Sort by",
+      "sort": {
+        "memory": "Memory",
+        "cpu": "CPU",
+        "name": "Name"
+      },
+      "column": {
+        "name": "Name",
+        "cpu": "CPU",
+        "memory": "Mem"
+      },
+      "summary_one": "{{memory}} · CPU {{cpu}}% in {{count}} workspace",
+      "summary_other": "{{memory}} · CPU {{cpu}}% in {{count}} workspaces",
+      "terminalCount_one": "{{count}} terminal",
+      "terminalCount_other": "{{count}} terminals",
+      "workspaceCount_one": "{{count}} workspace",
+      "workspaceCount_other": "{{count}} workspaces",
+      "terminalCount": "{{count}} terminals",
+      "summary": "{{memory}} · CPU {{cpu}}% in {{count}} workspaces",
+      "workspaceCount": "{{count}} workspaces"
     },
     "trustDialog": {
       "title": "Trust in {{name}}",

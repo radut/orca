@@ -8943,6 +8943,33 @@
     "computerUse": {
       "ready": "Computer-Steuerung",
       "unavailable": "Computer-Steuerung nicht verfügbar"
+    },
+    "usage": {
+      "loading": "Nutzung wird gelesen…",
+      "old": "Aktualisiere Orca auf diesem Host, um die Nutzung nach Workspace zu sehen.",
+      "error": "Der Host hat nicht geantwortet: {{reason}}",
+      "empty": "Auf diesem Host laufen keine Terminals oder Agents.",
+      "cpu": "CPU {{value}} %",
+      "terminal": "Terminal {{n}}",
+      "pid": "PID {{pid}}",
+      "title": "Nutzung nach Workspace",
+      "sortBy": "Sortieren nach",
+      "sort": {
+        "memory": "Speicher",
+        "cpu": "CPU",
+        "name": "Name"
+      },
+      "column": {
+        "name": "Name",
+        "cpu": "CPU",
+        "memory": "Speicher"
+      },
+      "summary_one": "{{memory}} · CPU {{cpu}} % in {{count}} Workspace",
+      "summary_other": "{{memory}} · CPU {{cpu}} % in {{count}} Workspaces",
+      "terminalCount_one": "{{count}} Terminal",
+      "terminalCount_other": "{{count}} Terminals",
+      "workspaceCount_one": "{{count}} Workspace",
+      "workspaceCount_other": "{{count}} Workspaces"
     }
   },
   "hostFolders": {

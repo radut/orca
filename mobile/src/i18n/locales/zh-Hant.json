@@ -8823,6 +8823,30 @@
     },
     "tree": {
       "remoteHosts": "主機（非工作節點）（{{n}}）"
+    },
+    "usage": {
+      "loading": "正在讀取用量…",
+      "old": "請更新此主機上的 Orca 以查看依工作區的用量。",
+      "error": "主機沒有回應：{{reason}}",
+      "empty": "此主機上沒有執行終端機或代理程式。",
+      "cpu": "CPU {{value}}%",
+      "terminal": "終端機 {{n}}",
+      "pid": "pid {{pid}}",
+      "title": "依工作區的用量",
+      "sortBy": "排序方式",
+      "sort": {
+        "memory": "記憶體",
+        "cpu": "CPU",
+        "name": "名稱"
+      },
+      "column": {
+        "name": "名稱",
+        "cpu": "CPU",
+        "memory": "記憶體"
+      },
+      "summary_other": "{{memory}} · CPU {{cpu}}% · {{count}} 個工作區",
+      "terminalCount_other": "{{count}} 個終端機",
+      "workspaceCount_other": "{{count}} 個工作區"
     }
   },
   "hostFolders": {
