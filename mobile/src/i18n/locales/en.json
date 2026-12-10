@@ -9763,6 +9763,8 @@
       "poolFailed": "Pool {{pool}}: {{name}} failed",
       "startQueued": "A start is waiting: {{reason}}",
       "startBlocked": "A start was refused: {{reason}}",
+      "commitsShared": "Commits shared from {{from}} to {{to}}: {{what}}",
+      "filesSent": "Files sent from {{from}} to {{to}}: {{what}}",
       "movedFresh": "A worker moved from {{from}} to {{to}} and started over",
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
       "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}",
