@@ -31974,7 +31974,6 @@
       "error": "协调器没有响应：{{reason}}",
       "loading": "正在读取机群…",
       "sectionError": "不可用：{{reason}}",
-      "empty": "这里只有这个协调器。要在别处运行工作，请配对一台服务器（设置 → 服务器），或用 `orca pool-set` 声明一个池。",
       "unreadable": "协调器的回复格式此 Orca 无法读取。请在两端更新 Orca。",
       "titleOf": "{{name}} 的机群"
     },
@@ -31984,7 +31983,9 @@
       "events": "事件"
     },
     "pools": {
-      "empty": "没有池。池会按需创建和暂停主机，例如 Kubernetes Pod。"
+      "empty": "没有池。池会按需创建和暂停主机，例如 Kubernetes Pod。",
+      "coordinator": "协调器",
+      "workersOf": "{{name}} 的 worker"
     },
     "projects": {
       "title": "项目上限"
@@ -32077,9 +32078,9 @@
       "away": "离开",
       "left": "已退出",
       "lost": "已丢失",
-      "idle": "此处无工作",
       "workerRunning": "1 个 Worker 正在运行",
-      "workersRunning": "{{n}} 个 Worker 正在运行"
+      "workersRunning": "{{n}} 个 Worker 正在运行",
+      "noPlaced": "没有已分派的 worker"
     },
     "age": {
       "seconds": "{{n}} 秒前",
@@ -32140,14 +32141,10 @@
         "imageHint": "repository@sha256:…（摘要，不是标签）。"
       },
       "workers": {
-        "title": "已加入的 worker（{{n}}）",
         "pool": "池 {{name}}",
-        "hostLink": "独立链接",
         "joined": "{{age}}加入",
         "connected": "已连接",
         "offline": "未连接",
-        "empty": "还没有机器加入。生成加入链接，并在该机器上运行 `orca join`。",
-        "machine": "一台机器，{{n}} 个服务器",
         "actions": "{{name}} 的 worker 操作"
       },
       "links": {
@@ -32229,6 +32226,44 @@
     "sidebar": {
       "openOf": "{{name}} 的机群",
       "open": "打开机群"
+    },
+    "register": {
+      "kubernetes": "Kubernetes 池…",
+      "kubernetesHint": "可加入的池：复制其详情，或下载带加入 Secret 的 Helm chart。",
+      "machine": "虚拟机或机器…",
+      "machineHint": "一次性加入链接：在机器上运行 `orca join`。",
+      "title": "注册 worker"
+    },
+    "tree": {
+      "diskFree": "磁盘可用 {{free}}",
+      "kubernetes": "Kubernetes 与池（{{n}}）",
+      "machine": "{{name}} · 一台机器上 {{n}} 个服务器",
+      "machines": "虚拟机与机器（{{n}}）",
+      "noMachines": "尚无机器为此协调器工作。",
+      "noPods": "尚无 Pod 或池成员为此协调器工作。",
+      "noResources": "尚未报告资源",
+      "onMachine": "位于 {{name}}",
+      "pool": "池 {{name}} · {{n}} 个成员 · {{load}} 运行中",
+      "showPools": "池与 worker",
+      "unreachable": "无应答：{{reason}}",
+      "unreadable": "以此 Orca 无法读取的格式应答",
+      "workers": "{{n}} 个 worker",
+      "workersOf": "{{n}} / {{max}} 个 worker"
+    },
+    "agents": {
+      "none": "没有正在运行的智能体",
+      "working": "{{n}} 个工作中",
+      "waiting": "{{n}} 个等待中",
+      "idle": "{{n}} 个空闲",
+      "one": "1 个智能体：{{states}}",
+      "many": "{{n}} 个智能体：{{states}}",
+      "stateWorking": "工作中",
+      "stateWaiting": "等待中",
+      "stateIdle": "空闲",
+      "error": "无法读取智能体：{{reason}}",
+      "bot": "机器人 {{name}}",
+      "more": "另外 {{n}} 个",
+      "placed": "已分派的 worker（{{n}}）"
     }
   }
 }

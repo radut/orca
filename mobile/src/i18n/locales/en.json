@@ -9594,11 +9594,8 @@
         "mobileHint": "Image as repository@sha256:… (a digest). Labels as key=value, separated by commas. Download the chart archive from the desktop."
       },
       "workers": {
-        "title": "Joined workers ({{n}})",
         "pool": "pool {{name}}",
-        "hostLink": "own link",
         "joined": "joined {{age}}",
-        "connected": "connected",
         "offline": "not connected"
       },
       "links": {
@@ -9637,6 +9634,29 @@
         "title": "Delete pool {{name}}?",
         "description": "Its join links stop working and its members drain and leave. Delete the deployment in the cluster as well."
       }
+    },
+    "pools": {
+      "coordinator": "Coordinator",
+      "workersOf": "Workers of {{name}}"
+    },
+    "register": {
+      "kubernetes": "Kubernetes pool…",
+      "machine": "VM or machine…",
+      "title": "Register worker"
+    },
+    "tree": {
+      "kubernetes": "Kubernetes and pools ({{n}})",
+      "machine": "{{name}} · {{n}} servers on one machine",
+      "machines": "VMs and machines ({{n}})",
+      "noMachines": "No machine works for this coordinator yet.",
+      "noPods": "No pod or pool member works for this coordinator yet.",
+      "noResources": "no resources reported yet",
+      "onMachine": "on {{name}}",
+      "otherCoordinators": "Other coordinators",
+      "pool": "Pool {{name}} · {{n}} members · {{load}} running"
+    },
+    "agents": {
+      "more": "and {{n}} more"
     }
   }
 }

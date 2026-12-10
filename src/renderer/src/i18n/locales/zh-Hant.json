@@ -31482,7 +31482,6 @@
       "error": "協調器沒有回應：{{reason}}",
       "loading": "正在讀取機群…",
       "sectionError": "無法取得：{{reason}}",
-      "empty": "這裡只有這個協調器。若要在別處執行工作，請配對一台伺服器（設定 → 伺服器），或用 `orca pool-set` 宣告一個集區。",
       "unreadable": "協調器的回覆格式此 Orca 無法讀取。請在兩端更新 Orca。",
       "titleOf": "{{name}} 的機群"
     },
@@ -31492,7 +31491,9 @@
       "events": "事件"
     },
     "pools": {
-      "empty": "沒有集區。集區會依需求建立和暫停主機，例如 Kubernetes Pod。"
+      "empty": "沒有集區。集區會依需求建立和暫停主機，例如 Kubernetes Pod。",
+      "coordinator": "協調器",
+      "workersOf": "{{name}} 的 worker"
     },
     "projects": {
       "title": "專案上限"
@@ -31585,9 +31586,9 @@
       "away": "離開",
       "left": "已退出",
       "lost": "已遺失",
-      "idle": "此處無工作",
       "workerRunning": "1 個 Worker 正在執行",
-      "workersRunning": "{{n}} 個 Worker 正在執行"
+      "workersRunning": "{{n}} 個 Worker 正在執行",
+      "noPlaced": "沒有已分派的 worker"
     },
     "age": {
       "seconds": "{{n}} 秒前",
@@ -31648,14 +31649,10 @@
         "imageHint": "repository@sha256:…（摘要，不是標籤）。"
       },
       "workers": {
-        "title": "已加入的 worker（{{n}}）",
         "pool": "池 {{name}}",
-        "hostLink": "專屬連結",
         "joined": "{{age}}加入",
         "connected": "已連線",
         "offline": "未連線",
-        "empty": "還沒有機器加入。產生加入連結，並在該機器上執行 `orca join`。",
-        "machine": "一台機器，{{n}} 個伺服器",
         "actions": "{{name}} 的 worker 動作"
       },
       "links": {
@@ -31737,6 +31734,44 @@
     "sidebar": {
       "openOf": "{{name}} 的機群",
       "open": "開啟機群"
+    },
+    "register": {
+      "kubernetes": "Kubernetes 集區…",
+      "kubernetesHint": "可加入的集區：複製其詳細資料，或下載附加入 Secret 的 Helm chart。",
+      "machine": "虛擬機或機器…",
+      "machineHint": "一次性加入連結：在機器上執行 `orca join`。",
+      "title": "註冊 worker"
+    },
+    "tree": {
+      "diskFree": "磁碟可用 {{free}}",
+      "kubernetes": "Kubernetes 與集區（{{n}}）",
+      "machine": "{{name}} · 一台機器上 {{n}} 個伺服器",
+      "machines": "虛擬機與機器（{{n}}）",
+      "noMachines": "尚無機器為此協調器工作。",
+      "noPods": "尚無 Pod 或集區成員為此協調器工作。",
+      "noResources": "尚未回報資源",
+      "onMachine": "位於 {{name}}",
+      "pool": "集區 {{name}} · {{n}} 個成員 · {{load}} 執行中",
+      "showPools": "集區與 worker",
+      "unreachable": "無回應：{{reason}}",
+      "unreadable": "以此 Orca 無法讀取的格式回應",
+      "workers": "{{n}} 個 worker",
+      "workersOf": "{{n}} / {{max}} 個 worker"
+    },
+    "agents": {
+      "none": "沒有正在執行的代理",
+      "working": "{{n}} 個工作中",
+      "waiting": "{{n}} 個等待中",
+      "idle": "{{n}} 個閒置",
+      "one": "1 個代理：{{states}}",
+      "many": "{{n}} 個代理：{{states}}",
+      "stateWorking": "工作中",
+      "stateWaiting": "等待中",
+      "stateIdle": "閒置",
+      "error": "無法讀取代理：{{reason}}",
+      "bot": "機器人 {{name}}",
+      "more": "另外 {{n}} 個",
+      "placed": "已分派的 worker（{{n}}）"
     }
   }
 }

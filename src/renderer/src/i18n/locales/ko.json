@@ -32276,7 +32276,6 @@
       "error": "코디네이터가 응답하지 않았습니다: {{reason}}",
       "loading": "플릿을 읽는 중…",
       "sectionError": "사용할 수 없음: {{reason}}",
-      "empty": "여기에는 이 코디네이터만 있습니다. 다른 곳에서 작업하려면 서버를 페어링하거나(설정 → 서버) `orca pool-set`으로 풀을 선언하세요.",
       "unreadable": "코디네이터의 응답을 이 Orca가 읽을 수 없습니다. 양쪽 모두 Orca를 업데이트하세요.",
       "titleOf": "{{name}}의 플릿"
     },
@@ -32286,7 +32285,9 @@
       "events": "이벤트"
     },
     "pools": {
-      "empty": "풀이 없습니다. 풀은 필요할 때 호스트(예: Kubernetes Pod)를 만들고 일시 중지합니다."
+      "empty": "풀이 없습니다. 풀은 필요할 때 호스트(예: Kubernetes Pod)를 만들고 일시 중지합니다.",
+      "coordinator": "코디네이터",
+      "workersOf": "{{name}}의 워커"
     },
     "projects": {
       "title": "프로젝트 한도"
@@ -32379,9 +32380,9 @@
       "away": "부재",
       "left": "떠남",
       "lost": "잃음",
-      "idle": "여기 작업 없음",
       "workerRunning": "워커 1개 실행 중",
-      "workersRunning": "워커 {{n}}개 실행 중"
+      "workersRunning": "워커 {{n}}개 실행 중",
+      "noPlaced": "배치된 워커 없음"
     },
     "age": {
       "seconds": "{{n}}초 전",
@@ -32442,14 +32443,10 @@
         "imageHint": "repository@sha256:…(태그가 아닌 다이제스트)."
       },
       "workers": {
-        "title": "참여한 워커({{n}})",
         "pool": "풀 {{name}}",
-        "hostLink": "자체 링크",
         "joined": "{{age}} 참여",
         "connected": "연결됨",
         "offline": "연결 안 됨",
-        "empty": "아직 참여한 머신이 없습니다. 참여 링크를 생성하고 해당 머신에서 `orca join`을 실행하세요.",
-        "machine": "머신 1대, 서버 {{n}}개",
         "actions": "{{name}} 워커 작업"
       },
       "links": {
@@ -32531,6 +32528,44 @@
     "sidebar": {
       "openOf": "{{name}}의 플릿",
       "open": "플릿 열기"
+    },
+    "register": {
+      "kubernetes": "Kubernetes 풀…",
+      "kubernetesHint": "참가 가능한 풀: 세부 정보를 복사하거나 참가 Secret이 포함된 Helm 차트를 내려받으세요.",
+      "machine": "VM 또는 머신…",
+      "machineHint": "일회용 참가 링크: 머신에서 `orca join`을 실행하세요.",
+      "title": "워커 등록"
+    },
+    "tree": {
+      "diskFree": "디스크 여유 {{free}}",
+      "kubernetes": "Kubernetes 및 풀 ({{n}})",
+      "machine": "{{name}} · 한 머신에 서버 {{n}}개",
+      "machines": "VM 및 머신 ({{n}})",
+      "noMachines": "아직 이 코디네이터에서 일하는 머신이 없습니다.",
+      "noPods": "아직 이 코디네이터에서 일하는 Pod나 풀 멤버가 없습니다.",
+      "noResources": "아직 보고된 리소스 없음",
+      "onMachine": "{{name}}에서",
+      "pool": "풀 {{name}} · 멤버 {{n}} · 실행 중 {{load}}",
+      "showPools": "풀과 워커",
+      "unreachable": "응답 없음: {{reason}}",
+      "unreadable": "이 Orca가 읽을 수 없는 형식으로 응답합니다",
+      "workers": "워커 {{n}}개",
+      "workersOf": "워커 {{n}}/{{max}}"
+    },
+    "agents": {
+      "none": "실행 중인 에이전트 없음",
+      "working": "작업 중 {{n}}",
+      "waiting": "대기 중 {{n}}",
+      "idle": "유휴 {{n}}",
+      "one": "에이전트 1개: {{states}}",
+      "many": "에이전트 {{n}}개: {{states}}",
+      "stateWorking": "작업 중",
+      "stateWaiting": "대기 중",
+      "stateIdle": "유휴",
+      "error": "에이전트를 읽을 수 없음: {{reason}}",
+      "bot": "봇 {{name}}",
+      "more": "외 {{n}}개",
+      "placed": "배치된 워커 ({{n}})"
     }
   }
 }

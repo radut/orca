@@ -34207,7 +34207,6 @@
       "error": "The coordinator did not answer: {{reason}}",
       "loading": "Reading the fleet…",
       "sectionError": "Not available: {{reason}}",
-      "empty": "Only this coordinator is here. Pair a server (Settings → Servers) or declare a pool with `orca pool-set` to place work elsewhere.",
       "unreadable": "The coordinator answered in a form this Orca cannot read. Update Orca on both sides.",
       "titleOf": "Fleet of {{name}}"
     },
@@ -34217,7 +34216,9 @@
       "events": "Events"
     },
     "pools": {
-      "empty": "No pools. A pool grows and suspends hosts on demand, for example Kubernetes pods."
+      "empty": "No pools. A pool grows and suspends hosts on demand, for example Kubernetes pods.",
+      "coordinator": "Coordinator",
+      "workersOf": "Workers of {{name}}"
     },
     "projects": {
       "title": "Project limits"
@@ -34310,9 +34311,9 @@
       "away": "Away",
       "left": "Left",
       "lost": "Lost",
-      "idle": "No work here",
       "workerRunning": "1 worker running",
-      "workersRunning": "{{n}} workers running"
+      "workersRunning": "{{n}} workers running",
+      "noPlaced": "No placed workers"
     },
     "age": {
       "seconds": "{{n}} s ago",
@@ -34373,14 +34374,10 @@
         "imageHint": "repository@sha256:… (a digest, not a tag)."
       },
       "workers": {
-        "title": "Joined workers ({{n}})",
         "pool": "pool {{name}}",
-        "hostLink": "own link",
         "joined": "joined {{age}}",
         "connected": "connected",
         "offline": "not connected",
-        "empty": "No machine has joined yet. Generate a join link and run `orca join` on the machine.",
-        "machine": "One machine, {{n}} servers",
         "actions": "Worker actions for {{name}}"
       },
       "links": {
@@ -34462,6 +34459,44 @@
     "sidebar": {
       "openOf": "Fleet of {{name}}",
       "open": "Open Fleet"
+    },
+    "register": {
+      "kubernetes": "Kubernetes pool…",
+      "kubernetesHint": "A joinable pool: copy its details or download the Helm chart with its join Secret.",
+      "machine": "VM or machine…",
+      "machineHint": "A one-time join link: run `orca join` on the machine.",
+      "title": "Register worker"
+    },
+    "tree": {
+      "diskFree": "{{free}} disk free",
+      "kubernetes": "Kubernetes and pools ({{n}})",
+      "machine": "{{name}} · {{n}} servers on one machine",
+      "machines": "VMs and machines ({{n}})",
+      "noMachines": "No machine works for this coordinator yet.",
+      "noPods": "No pod or pool member works for this coordinator yet.",
+      "noResources": "no resources reported yet",
+      "onMachine": "on {{name}}",
+      "pool": "Pool {{name}} · {{n}} members · {{load}} running",
+      "showPools": "Pools and workers",
+      "unreachable": "not answering: {{reason}}",
+      "unreadable": "answers in a form this Orca cannot read",
+      "workers": "{{n}} workers",
+      "workersOf": "{{n}} of {{max}} workers"
+    },
+    "agents": {
+      "none": "No agents running",
+      "working": "{{n}} working",
+      "waiting": "{{n}} waiting",
+      "idle": "{{n}} idle",
+      "one": "1 agent: {{states}}",
+      "many": "{{n}} agents: {{states}}",
+      "stateWorking": "working",
+      "stateWaiting": "waiting",
+      "stateIdle": "idle",
+      "error": "agents not readable: {{reason}}",
+      "bot": "bot {{name}}",
+      "more": "and {{n}} more",
+      "placed": "Placed workers ({{n}})"
     }
   }
 }
