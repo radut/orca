@@ -32810,5 +32810,26 @@
       "readyHint": "Los workers colocados aquí pueden usar el ordenador.",
       "unavailableHint": "Ofrecido, pero no se puede usar ahora: {{reason}}"
     }
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Este equipo",
+      "coordinator": "Coordinador",
+      "paired": "Host emparejado",
+      "vm": "Máquina virtual",
+      "pod": "Pod efímero",
+      "ssh": "Host SSH"
+    },
+    "trust": {
+      "owner": "Propietario",
+      "restricted": "Restringido",
+      "none": "Ninguna"
+    },
+    "runsOn": "Se ejecuta en {{name}}",
+    "kindLine": "Tipo: {{kind}}",
+    "poolLine": "Grupo: {{pool}}",
+    "trustLine": "Confianza: {{trust}}",
+    "openInFleet": "Haz clic para verlo en Fleet",
+    "localCoordinator": "{{local}} · coordinador"
   }
 }

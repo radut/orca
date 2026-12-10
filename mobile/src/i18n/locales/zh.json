@@ -9341,5 +9341,25 @@
     "stopping": "请等待智能体停止，再发送队列中的消息",
     "unavailable": "请等待对话就绪，再发送队列中的消息",
     "working": "请等待智能体完成任务，再发送队列中的消息"
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "这台电脑",
+      "coordinator": "协调器",
+      "paired": "已配对主机",
+      "vm": "虚拟机",
+      "pod": "临时 Pod",
+      "ssh": "SSH 主机"
+    },
+    "trust": {
+      "owner": "所有者",
+      "restricted": "受限",
+      "none": "无"
+    },
+    "runsOn": "运行于 {{name}}",
+    "kindLine": "类型：{{kind}}",
+    "poolLine": "池：{{pool}}",
+    "trustLine": "信任：{{trust}}",
+    "openInFleetHint": "在 Fleet 中显示"
   }
 }

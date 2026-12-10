@@ -32649,5 +32649,26 @@
       "readyHint": "여기에 배치된 워커는 컴퓨터를 사용할 수 있습니다.",
       "unavailableHint": "제공되지만 지금은 사용할 수 없음: {{reason}}"
     }
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "이 컴퓨터",
+      "coordinator": "코디네이터",
+      "paired": "페어링된 호스트",
+      "vm": "가상 머신",
+      "pod": "임시 Pod",
+      "ssh": "SSH 호스트"
+    },
+    "trust": {
+      "owner": "소유자",
+      "restricted": "제한됨",
+      "none": "없음"
+    },
+    "runsOn": "{{name}}에서 실행 중",
+    "kindLine": "종류: {{kind}}",
+    "poolLine": "풀: {{pool}}",
+    "trustLine": "신뢰: {{trust}}",
+    "openInFleet": "클릭하면 Fleet에서 표시",
+    "localCoordinator": "{{local}} · 코디네이터"
   }
 }

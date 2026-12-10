@@ -9181,5 +9181,25 @@
     "stopping": "Aguarde o agente parar para enviar as mensagens da fila.",
     "unavailable": "Aguarde a conversa ficar pronta para enviar as mensagens da fila.",
     "working": "Aguarde o agente terminar para enviar as mensagens da fila."
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Este computador",
+      "coordinator": "Coordenador",
+      "paired": "Host pareado",
+      "vm": "Máquina virtual",
+      "pod": "Pod efêmero",
+      "ssh": "Host SSH"
+    },
+    "trust": {
+      "owner": "Proprietário",
+      "restricted": "Restrito",
+      "none": "Nenhuma"
+    },
+    "runsOn": "Executa em {{name}}",
+    "kindLine": "Tipo: {{kind}}",
+    "poolLine": "Pool: {{pool}}",
+    "trustLine": "Confiança: {{trust}}",
+    "openInFleetHint": "Mostra no Fleet"
   }
 }

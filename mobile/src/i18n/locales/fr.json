@@ -9180,5 +9180,25 @@
     "stopping": "Attendez que l’agent soit arrêté avant d’envoyer les messages en attente.",
     "unavailable": "Attendez que la conversation soit prête avant d’envoyer les messages en attente.",
     "working": "Attendez que l’agent ait terminé avant d’envoyer les messages en attente."
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Cet ordinateur",
+      "coordinator": "Coordinateur",
+      "paired": "Hôte appairé",
+      "vm": "Machine virtuelle",
+      "pod": "Pod éphémère",
+      "ssh": "Hôte SSH"
+    },
+    "trust": {
+      "owner": "Propriétaire",
+      "restricted": "Restreinte",
+      "none": "Aucune"
+    },
+    "runsOn": "S’exécute sur {{name}}",
+    "kindLine": "Type : {{kind}}",
+    "poolLine": "Pool : {{pool}}",
+    "trustLine": "Confiance : {{trust}}",
+    "openInFleetHint": "L’affiche dans Fleet"
   }
 }

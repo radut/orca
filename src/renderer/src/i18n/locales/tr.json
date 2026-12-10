@@ -32726,5 +32726,26 @@
       "readyHint": "Buraya yerleştirilen çalışanlar bilgisayarı kullanabilir.",
       "unavailableHint": "Sunuluyor ama şu an kullanılamıyor: {{reason}}"
     }
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Bu bilgisayar",
+      "coordinator": "Koordinatör",
+      "paired": "Eşlenmiş ana makine",
+      "vm": "Sanal makine",
+      "pod": "Geçici pod",
+      "ssh": "SSH ana makinesi"
+    },
+    "trust": {
+      "owner": "Sahip",
+      "restricted": "Kısıtlı",
+      "none": "Yok"
+    },
+    "runsOn": "{{name}} üzerinde çalışıyor",
+    "kindLine": "Tür: {{kind}}",
+    "poolLine": "Havuz: {{pool}}",
+    "trustLine": "Güven: {{trust}}",
+    "openInFleet": "Fleet içinde göstermek için tıklayın",
+    "localCoordinator": "{{local}} · koordinatör"
   }
 }

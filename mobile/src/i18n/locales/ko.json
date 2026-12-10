@@ -9394,5 +9394,25 @@
     "stopping": "에이전트가 중지된 뒤 대기 중인 메시지를 보내세요.",
     "unavailable": "대화가 준비된 뒤 대기 중인 메시지를 보내세요.",
     "working": "에이전트가 작업을 마친 뒤 대기 중인 메시지를 보내세요."
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "이 컴퓨터",
+      "coordinator": "코디네이터",
+      "paired": "페어링된 호스트",
+      "vm": "가상 머신",
+      "pod": "임시 Pod",
+      "ssh": "SSH 호스트"
+    },
+    "trust": {
+      "owner": "소유자",
+      "restricted": "제한됨",
+      "none": "없음"
+    },
+    "runsOn": "{{name}}에서 실행 중",
+    "kindLine": "종류: {{kind}}",
+    "poolLine": "풀: {{pool}}",
+    "trustLine": "신뢰: {{trust}}",
+    "openInFleetHint": "Fleet에서 표시합니다"
   }
 }

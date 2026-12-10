@@ -8953,5 +8953,25 @@
     "stopping": "Agent が停止してから、キュー内のメッセージを送信してください。",
     "unavailable": "会話の準備ができてから、キュー内のメッセージを送信してください。",
     "working": "Agent の処理が終わってから、キュー内のメッセージを送信してください。"
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "このコンピューター",
+      "coordinator": "コーディネーター",
+      "paired": "ペアリング済みホスト",
+      "vm": "仮想マシン",
+      "pod": "一時的な Pod",
+      "ssh": "SSH ホスト"
+    },
+    "trust": {
+      "owner": "オーナー",
+      "restricted": "制限付き",
+      "none": "なし"
+    },
+    "runsOn": "{{name}} で実行中",
+    "kindLine": "種類: {{kind}}",
+    "poolLine": "プール: {{pool}}",
+    "trustLine": "信頼: {{trust}}",
+    "openInFleetHint": "Fleet で表示します"
   }
 }

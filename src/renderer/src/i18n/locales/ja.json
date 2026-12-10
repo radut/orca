@@ -31870,5 +31870,26 @@
       "readyHint": "ここに配置されたワーカーはコンピューター操作を使えます。",
       "unavailableHint": "提供されていますが、現在は使えません：{{reason}}"
     }
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "このコンピューター",
+      "coordinator": "コーディネーター",
+      "paired": "ペアリング済みホスト",
+      "vm": "仮想マシン",
+      "pod": "一時的な Pod",
+      "ssh": "SSH ホスト"
+    },
+    "trust": {
+      "owner": "オーナー",
+      "restricted": "制限付き",
+      "none": "なし"
+    },
+    "runsOn": "{{name}} で実行中",
+    "kindLine": "種類: {{kind}}",
+    "poolLine": "プール: {{pool}}",
+    "trustLine": "信頼: {{trust}}",
+    "openInFleet": "クリックして Fleet で表示",
+    "localCoordinator": "{{local}} · コーディネーター"
   }
 }
