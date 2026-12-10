@@ -9120,8 +9120,6 @@
       "workerRam": "워커 RAM",
       "ofBudget": "{{used}} / {{limit}}",
       "noBudget": "{{used}}, 예산 없음",
-      "freeRam": "사용 가능한 RAM",
-      "freeOf": "{{total}} 중 {{free}} 사용 가능",
       "workers": "워커",
       "workersOf": "{{n}}/{{max}}"
     },

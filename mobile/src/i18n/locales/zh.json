@@ -9067,8 +9067,6 @@
       "workerRam": "Worker 内存",
       "ofBudget": "{{used}} / {{limit}}",
       "noBudget": "{{used}}，未设置预算",
-      "freeRam": "可用内存",
-      "freeOf": "{{total}} 中可用 {{free}}",
       "workers": "Worker",
       "workersOf": "{{n}}/{{max}}"
     },

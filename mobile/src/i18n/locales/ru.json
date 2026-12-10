@@ -9516,8 +9516,6 @@
       "workerRam": "ОЗУ воркеров",
       "ofBudget": "{{used}} из {{limit}}",
       "noBudget": "{{used}}, бюджет не задан",
-      "freeRam": "Свободная ОЗУ",
-      "freeOf": "свободно {{free}} из {{total}}",
       "workers": "Воркеры",
       "workersOf": "{{n}} из {{max}}"
     },

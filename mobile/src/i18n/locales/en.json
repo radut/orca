@@ -9533,10 +9533,9 @@
       "workerRam": "Worker RAM",
       "ofBudget": "{{used}} of {{limit}}",
       "noBudget": "{{used}}, no budget set",
-      "freeRam": "Free RAM",
-      "freeOf": "{{free}} free of {{total}}",
       "workers": "Workers",
-      "workersOf": "{{n}} of {{max}}"
+      "workersOf": "{{n}} of {{max}}",
+      "usage": "Usage"
     },
     "job": {
       "state": "job {{state}}"
@@ -9558,7 +9557,8 @@
       "drain": "Drain…",
       "budget": "Worker budget…",
       "move": "Move…",
-      "open": "Open"
+      "open": "Open",
+      "usage": "Usage by workspace"
     },
     "projects": {
       "title": "Project limits"
@@ -9768,6 +9768,18 @@
     "computerUse": {
       "ready": "Computer use",
       "unavailable": "Computer use unavailable"
+    },
+    "usage": {
+      "loading": "Reading usage…",
+      "old": "Update Orca on this host to see its usage by workspace.",
+      "error": "The host did not answer: {{reason}}",
+      "summary": "{{memory}} · CPU {{cpu}}% in {{n}} workspaces",
+      "empty": "No terminals or agents run on this host.",
+      "terminals": "{{n}} terminals",
+      "cpu": "CPU {{value}}%",
+      "terminal": "Terminal {{n}}",
+      "pid": "pid {{pid}}",
+      "title": "Usage by workspace"
     }
   },
   "hostRunLocation": {

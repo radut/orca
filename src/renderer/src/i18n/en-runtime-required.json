@@ -4562,6 +4562,10 @@
       "badge": "Moving to {{host}} after this turn",
       "moving": "Moving to {{host}}…",
       "queued": "Queued: moves to {{host}} when the current turn ends"
+    },
+    "usage": {
+      "cpu": "CPU {{value}}%",
+      "ram": "RAM {{value}}"
     }
   }
 }

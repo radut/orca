@@ -8909,8 +8909,6 @@
       "workerRam": "RAM de workers",
       "ofBudget": "{{used}} de {{limit}}",
       "noBudget": "{{used}}, sin presupuesto",
-      "freeRam": "RAM libre",
-      "freeOf": "{{free}} libres de {{total}}",
       "workers": "Workers",
       "workersOf": "{{n}} de {{max}}"
     },
