@@ -36,6 +36,7 @@ import { installUnreadWorkerReportDispatchesSchema } from './messages/unread-wor
 import { installOpenBotRequestsSchema } from './bot-requests/bot-request-open-index'
 import { RETIRE_ALLOW_REASON_MAIL_TRIGGER_SQL } from './messages/approval-reason-mail'
 import { WorkerDockSourcePresence } from './worker-dock-source-presence'
+import { remoteOwnedDockNotice } from '../dock/worker-dock-remote-owned'
 
 class OrchestrationDbCore {
   readonly crewChanges = new CrewChanges()
@@ -252,9 +253,8 @@ class OrchestrationDbCore {
           this.noteWorkerChanged(dispatchId)
         }
       },
-      () => {
-        this.armedAutoReleasePaneKeys = null
-      }
+      () => void (this.armedAutoReleasePaneKeys = null),
+      remoteOwnedDockNotice(this as unknown as OrchestrationDb)
     )
     hardenOrchestrationDatabaseFiles(dbPath)
     this.idleShrink.schedule(this.getShrinkableDb)
