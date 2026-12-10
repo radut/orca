@@ -2,8 +2,8 @@ import type {
   WorkerReviewChoice,
   WorkerReviewPolicyValue
 } from '../../../../shared/orchestration/worker-accounts/worker-review-policy'
-import { deleteStoredRelayLaunches } from '../../../model-relay/model-relay-launch-store'
-import { getModelRelay } from '../../../model-relay/model-relay-runtime'
+import { deleteStoredGatewayLaunches } from '../../../credential-gateway/credential-gateway-launch-store'
+import { getCredentialGateway } from '../../../credential-gateway/credential-gateway-runtime'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { getRemoteDispatch } from '../db/remote-owned/remote-dispatch-records'
 import { getRemotePlacement } from '../db/remote-owned/remote-placement-hold'
@@ -16,14 +16,14 @@ import { grantReviewLaunches, REVIEW_AGENTS, reviewGrantIdFor } from './worker-r
 
 const POLICY_SET_TIMEOUT_MS = 15_000
 
-/** Ends a start's review tokens at the relay at once, or in its store while the relay is off. */
+/** Ends a start's review tokens at the credential gateway at once, or in its store while the credential gateway is off. */
 function revokeReviewGrants(runtime: OrcaRuntimeService, requestKey: string): void {
   const grantIds = REVIEW_AGENTS.map((agent) => reviewGrantIdFor(requestKey, agent))
-  const relay = getModelRelay()
-  if (relay) {
-    grantIds.forEach((grantId) => relay.tokens.revokeGrant(grantId))
+  const gateway = getCredentialGateway()
+  if (gateway) {
+    grantIds.forEach((grantId) => gateway.tokens.revokeGrant(grantId))
   } else {
-    deleteStoredRelayLaunches(runtime.getOrchestrationDb(), { grantIds })
+    deleteStoredGatewayLaunches(runtime.getOrchestrationDb(), { grantIds })
   }
 }
 
@@ -66,7 +66,7 @@ export async function setRemoteWorkerReviewPolicy(
       server,
       requestKey,
       reviewers: agents,
-      gitScope: getModelRelay()?.tokens.gitScopeOfGrant(grantIdFor(requestKey)) ?? null,
+      gitScope: getCredentialGateway()?.tokens.gitScopeOfGrant(grantIdFor(requestKey)) ?? null,
       serverTakesGrants: true,
       send: (grant, timeoutMs) =>
         callRemoteOwnedServer(runtime, link, {
