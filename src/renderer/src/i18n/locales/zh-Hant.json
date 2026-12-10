@@ -6154,7 +6154,6 @@
             "bbcd9b7b85": "收合工作區",
             "c4a8968bdd": "展開工作區",
             "b10695d6ce": "終止工作階段",
-            "288a4dd177": "Orca",
             "53dd5560ae": "收合 Orca",
             "e419d27083": "展開 Orca",
             "41ae4fa725": "正在結束…",
@@ -31532,8 +31531,7 @@
       "error": "協調器沒有回應：{{reason}}",
       "loading": "正在讀取機群…",
       "sectionError": "無法取得：{{reason}}",
-      "unreadable": "協調器的回覆格式此 Orca 無法讀取。請在兩端更新 Orca。",
-      "titleOf": "{{name}} 的機群"
+      "unreadable": "協調器的回覆格式此 Orca 無法讀取。請在兩端更新 Orca。"
     },
     "tab": {
       "hosts": "主機（{{n}}）",

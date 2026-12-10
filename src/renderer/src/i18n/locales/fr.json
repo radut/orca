@@ -5957,7 +5957,6 @@
             "bbcd9b7b85": "Réduire l'espace de travail",
             "c4a8968bdd": "Développer l'espace de travail",
             "b10695d6ce": "Tuer la session",
-            "288a4dd177": "Orca",
             "53dd5560ae": "Réduire Orca",
             "e419d27083": "Développer Orca",
             "41ae4fa725": "Arrêt forcé…",
@@ -32478,8 +32477,7 @@
       "error": "Le coordinateur n’a pas répondu : {{reason}}",
       "loading": "Lecture de la flotte…",
       "sectionError": "Non disponible : {{reason}}",
-      "unreadable": "Le coordinateur a répondu dans un format que cet Orca ne peut pas lire. Mettez Orca à jour des deux côtés.",
-      "titleOf": "Flotte de {{name}}"
+      "unreadable": "Le coordinateur a répondu dans un format que cet Orca ne peut pas lire. Mettez Orca à jour des deux côtés."
     },
     "tab": {
       "hosts": "Hôtes ({{n}})",

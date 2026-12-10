@@ -15,7 +15,6 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host
 import type { SortOption } from './resource-usage-resource-tree'
 import { ResourceTree, TeammateSection } from './resource-usage-resource-tree'
 import {
-  AppSection,
   CPU_COLUMN_CLS,
   MEM_COLUMN_CLS,
   METRIC_COLUMNS_CLS,
@@ -25,12 +24,11 @@ import {
 } from './resource-usage-metrics'
 import type { getResourceMemoryMetricCopy } from './resource-memory-metric-copy'
 import { BrowserProcessesRow, SharedAgentProcessesRow } from './resource-usage-chat-row'
-import { ResourceHostHeader } from './resource-usage-host-header'
 
 export function renderResourceUsagePopoverBody(
   {
     setPopoverBodyNode,
-    hostGroups,
+    hostGroup,
     teammateRows,
     resourceSnapshot,
     memoryUnavailable,
@@ -48,13 +46,12 @@ export function renderResourceUsagePopoverBody(
     sharedAgentUsage,
     deleteWorktree,
     handleKillSession,
-    appCollapsed,
-    setAppCollapsed,
     daemonUnreachable,
     runtimeHostResources = []
   }: {
     setPopoverBodyNode: (node: HTMLDivElement | null) => void
-    hostGroups: readonly ResourceHostGroup[]
+    /** The host picked in the popover; its workspaces only, so rows need no host label. */
+    hostGroup: ResourceHostGroup | null
     teammateRows: UnifiedWorktreeRow[] | null
     resourceSnapshot: MemorySnapshot | null
     memoryUnavailable: boolean
@@ -72,8 +69,6 @@ export function renderResourceUsagePopoverBody(
     sharedAgentUsage: { cpu: number; memory: number } | null
     deleteWorktree: (worktreeId: string) => void
     handleKillSession: (session: UnifiedSessionRow) => void
-    appCollapsed: boolean
-    setAppCollapsed: Dispatch<SetStateAction<boolean>>
     daemonUnreachable: boolean
     runtimeHostResources?: readonly RuntimeHostResourceSample[]
   },
@@ -84,13 +79,12 @@ export function renderResourceUsagePopoverBody(
     (resourceSnapshot.browserProcesses.memory > 0 || resourceSnapshot.browserProcesses.cpu > 0)
       ? resourceSnapshot.browserProcesses
       : null
-  const hasRows = hostGroups.some((host) => host.repos.length > 0)
+  const isLocal = hostGroup?.hostId === LOCAL_EXECUTION_HOST_ID
+  const hasRows = (hostGroup?.repos.length ?? 0) > 0
   const listsNothing =
     !hasRows &&
-    sharedAgentUsage === null &&
-    browserProcesses === null &&
-    hostGroups.length <= 1 &&
-    !teammateRows
+    !hostGroup?.notice &&
+    (!isLocal || (sharedAgentUsage === null && browserProcesses === null && !teammateRows))
   const unattributedTerminalCount = resourceSnapshot?.unattributedTerminalCount ?? 0
   const pairedUnattributedTerminals = runtimeHostResources.flatMap((host) =>
     host.unattributedTerminalCount && host.unattributedTerminalCount > 0
@@ -101,8 +95,6 @@ export function renderResourceUsagePopoverBody(
     (unattributedTerminalCount > 0 ? 1 : 0) + pairedUnattributedTerminals.length
   const hasUnattributedTerminals = unmeasuredNoteLineCount > 0
   const unmeasuredNotesCanOverflow = unmeasuredNoteLineCount > 3
-  // One host shows no header, as one project does; the rows keep the same parents either way.
-  const showHostHeaders = hostGroups.length > 1
   return (
     <div
       ref={setPopoverBodyNode}
@@ -137,71 +129,43 @@ export function renderResourceUsagePopoverBody(
       )}
 
       <div className={cn('min-h-0 flex-1', RESOURCE_LIST_CLS)}>
-        {hostGroups.map((host, index) => {
-          const collapseKey = `host:${host.hostId}`
-          const collapsed = showHostHeaders && collapsedRepos.has(collapseKey)
-          return (
-            <div key={host.hostId} className={cn(index > 0 && 'mt-1 border-t border-border pt-1')}>
-              {showHostHeaders && (
-                <ResourceHostHeader
-                  group={host}
-                  collapsed={collapsed}
-                  onToggle={() => toggleRepo(collapseKey)}
-                />
-              )}
-              {!collapsed && (
-                <>
-                  {host.repos.length > 0 && (
-                    <ResourceTree
-                      repos={host.repos}
-                      sortOption={sortOption}
-                      collapsedRepos={collapsedRepos}
-                      toggleRepo={toggleRepo}
-                      collapsedWorktrees={collapsedWorktrees}
-                      activeWorktreeId={activeWorktreeId}
-                      toggleWorktree={toggleWorktree}
-                      navigateToWorktree={navigateToWorktree}
-                      navigateToTab={navigateToTab}
-                      onDelete={deleteWorktree}
-                      onKillSession={handleKillSession}
-                      onOpenChat={openChat}
-                    />
-                  )}
-                  {host.notice && (
-                    <p className="px-2 py-1.5 text-2xs text-muted-foreground">
-                      {host.notice.reason}
-                    </p>
-                  )}
-                  {host.hostId === LOCAL_EXECUTION_HOST_ID && (
-                    <>
-                      {sharedAgentUsage && <SharedAgentProcessesRow usage={sharedAgentUsage} />}
-                      {teammateRows && (
-                        <TeammateSection
-                          teammates={teammateRows}
-                          sortOption={sortOption}
-                          collapsedWorktrees={collapsedWorktrees}
-                          toggleWorktree={toggleWorktree}
-                          onKillSession={handleKillSession}
-                          onOpenChat={openChat}
-                        />
-                      )}
-                      {browserProcesses && <BrowserProcessesRow usage={browserProcesses} />}
-                      {resourceSnapshot && (
-                        <AppSection
-                          app={resourceSnapshot.app}
-                          isCollapsed={appCollapsed}
-                          onToggle={() => setAppCollapsed((v) => !v)}
-                        />
-                      )}
-                    </>
-                  )}
-                </>
-              )}
-            </div>
-          )
-        })}
+        {hostGroup && hostGroup.repos.length > 0 && (
+          <ResourceTree
+            repos={hostGroup.repos}
+            sortOption={sortOption}
+            collapsedRepos={collapsedRepos}
+            toggleRepo={toggleRepo}
+            collapsedWorktrees={collapsedWorktrees}
+            activeWorktreeId={activeWorktreeId}
+            toggleWorktree={toggleWorktree}
+            navigateToWorktree={navigateToWorktree}
+            navigateToTab={navigateToTab}
+            onDelete={deleteWorktree}
+            onKillSession={handleKillSession}
+            onOpenChat={openChat}
+          />
+        )}
+        {hostGroup?.notice && (
+          <p className="px-2 py-1.5 text-2xs text-muted-foreground">{hostGroup.notice.reason}</p>
+        )}
+        {isLocal && (
+          <>
+            {sharedAgentUsage && <SharedAgentProcessesRow usage={sharedAgentUsage} />}
+            {teammateRows && (
+              <TeammateSection
+                teammates={teammateRows}
+                sortOption={sortOption}
+                collapsedWorktrees={collapsedWorktrees}
+                toggleWorktree={toggleWorktree}
+                onKillSession={handleKillSession}
+                onOpenChat={openChat}
+              />
+            )}
+            {browserProcesses && <BrowserProcessesRow usage={browserProcesses} />}
+          </>
+        )}
 
-        {/* Why: after the always-present Orca row, on the text edge, so it reads as a note rather than a row. */}
+        {/* Why: on the text edge, so it reads as a note rather than a row. */}
         {listsNothing && resourceSnapshot && (
           <p className="px-2 py-1.5 text-2xs text-muted-foreground">
             {t('resourceManager.noWorkspacesRunning', 'No workspaces or agents running')}

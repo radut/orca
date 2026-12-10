@@ -4969,7 +4969,6 @@
             "bbcd9b7b85": "Recolher espaço de trabalho",
             "c4a8968bdd": "Expandir espaço de trabalho",
             "b10695d6ce": "Encerrar sessão",
-            "288a4dd177": "Orca",
             "53dd5560ae": "Recolher Orca",
             "e419d27083": "Expandir Orca",
             "41ae4fa725": "Encerrando…",
@@ -32909,8 +32908,7 @@
       "error": "O coordenador não respondeu: {{reason}}",
       "loading": "Lendo a frota…",
       "sectionError": "Indisponível: {{reason}}",
-      "unreadable": "O coordenador respondeu num formato que este Orca não consegue ler. Atualize o Orca nos dois lados.",
-      "titleOf": "Frota de {{name}}"
+      "unreadable": "O coordenador respondeu num formato que este Orca não consegue ler. Atualize o Orca nos dois lados."
     },
     "tab": {
       "hosts": "Hosts ({{n}})",
