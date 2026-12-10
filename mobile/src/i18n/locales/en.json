@@ -9631,7 +9631,6 @@
         "pods": "Pods",
         "podsHint": "How many pods the chart runs. Each pod joins as one worker host.",
         "cpuPerPod": "CPU",
-        "mediumSize": "Medium (2 CPU, 4 GiB RAM)",
         "workerImage": "this coordinator’s worker image",
         "noWorkerImage": "No worker image known here. Set one with `orca orchestration worker-image-set --image <repository@sha256:...>`, or enter repository@sha256:… (a digest, not a tag).",
         "namespaceDefault": "the pool name",
@@ -9645,7 +9644,13 @@
         "versionMismatch": "This image has Orca {{image}}; this coordinator runs {{coordinator}}. Workers may miss newer features.",
         "persistent": "Persistent storage per pod",
         "persistentHint": "Keeps each pod’s workspaces and agent state on its own volume, so a restarted pod resumes its work in place. Off: pods use temporary disk; a restarted pod starts empty and its work moves to another host.",
-        "mobileSignInHint": "Pods start with Worker system login: agents use the login signed in on each pod. Once created, open the pool and copy its install command."
+        "mobileSignInHint": "Pods start with Worker system login: agents use the login signed in on each pod. Once created, open the pool and copy its install command.",
+        "mediumDiskSize": "Medium (2 CPU, 4 GiB RAM, 10 GiB disk)",
+        "editTitle": "Edit pool {{name}}",
+        "save": "Save",
+        "editNeedsHelm": "Image, storage and other chart values need a helm upgrade: after saving, the card offers Copy upgrade command. Pods, sizes, limits and trust apply now.",
+        "editAppliesNow": "Applies now: the manager picks these up within seconds, no helm needed. Image and storage changes need a helm upgrade.",
+        "modeOnDemand": "One per worker (on demand)"
       },
       "workers": {
         "pool": "pool {{name}}",
@@ -9662,7 +9667,11 @@
         "copy": "Copy details",
         "copied": "Pool details copied",
         "copyInstall": "Copy install command",
-        "installCopied": "Install command copied. Run it where helm reaches the cluster; pods join and show up here."
+        "installCopied": "Install command copied. Run it where helm reaches the cluster; pods join and show up here.",
+        "needsHelm": "Needs helm upgrade",
+        "edit": "Edit pool",
+        "copyUpgrade": "Copy upgrade command",
+        "upgradeCopied": "Upgrade command copied. Run it where helm reaches the cluster; the badge clears once the manager runs the new values."
       },
       "createPool": "Create joinable pool…",
       "copyFailed": "Could not reach the clipboard.",
@@ -9689,6 +9698,22 @@
         "confirm": "Delete pool",
         "title": "Delete pool {{name}}?",
         "description": "Its join links stop working and its members drain and leave. Delete the deployment in the cluster as well."
+      },
+      "ondemand": {
+        "none": "none",
+        "minIdle": "Min idle pods",
+        "minIdleHint": "Ready pods of the default size, so a start takes seconds. 0: a pod per start only.",
+        "maxPods": "Max pods",
+        "maxPodsHint": "Busy and idle together; more starts wait in a queue.",
+        "maxCpu": "Largest pod: CPU",
+        "maxMemory": "Largest pod: RAM (GiB)",
+        "maxDisk": "Largest pod: disk (GiB)",
+        "maxSizeHint": "A start asks with --cpu/--ram/--disk, else what that kind of work used lately, else the default size; never more than this.",
+        "totalCpu": "Total CPU (all pods)",
+        "totalMemory": "Total RAM (GiB)",
+        "idleTimeout": "Idle timeout (minutes)",
+        "idleTimeoutHint": "A worker kept open with nothing running loses its pod after this long; reopening it starts a new one (its volume comes back with persistent storage). 0: never. Recommended: 30",
+        "disk": "Disk (GiB)"
       }
     },
     "pools": {

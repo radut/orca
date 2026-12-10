@@ -4540,7 +4540,10 @@
       "ttlHour": "1 hour",
       "ttlHours": "{{n}} hours",
       "ttlMinutes": "{{n}} minutes",
-      "usedOf": "{{n}} of {{max}} used"
+      "usedOf": "{{n}} of {{max}} used",
+      "ondemand": {
+        "short": "{{busy}} busy · {{idle}} idle · {{starting}} starting / {{max}}"
+      }
     },
     "agents": {
       "idle": "{{n}} idle",

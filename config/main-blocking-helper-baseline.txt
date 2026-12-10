@@ -1164,7 +1164,6 @@
 1 src/main/runtime/orchestration/mailbox/questions/question-reconcile.ts # one savepoint per agent-question notice, around orchestration DB writes that were already synchronous, so the notice and its record commit together
 1 src/main/runtime/orchestration/mailbox/senders/sender-dispatch-launch.ts # single-row WITHOUT ROWID revision read replacing PRAGMA data_version to skip unrelated external commits
 1 src/main/runtime/orchestration/transfer/worker-transfer-endpoints.ts # once per share or send-files to a named host: opens that Run's server link, the same orchestration.db write a remote start makes
-4 src/main/runtime/orchestration/worker-join/worker-join-wiring.ts # worker join: installation id read once when the worker side starts, tiny file
 1 src/main/runtime/orchestration/worker-join/worker-machine-key.ts # worker join: machine id read once per tunnel start
 1 src/main/runtime/orchestration/worker-join/worker-tunnel-client.ts # worker join: machine key once per tunnel connect
 2 src/main/runtime/orchestration/workers/lifecycle/context-only-dispatch-release.ts
