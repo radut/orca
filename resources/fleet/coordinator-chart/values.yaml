@@ -12,8 +12,8 @@ image:
 imagePullSecrets: []
 
 service:
-  # The address hosts, desktops and phones dial (an IP or DNS name that reaches this Service). Pairing
-  # links carry it, so it must not change after pairing.
+  # The IP address hosts, desktops, phones and pool members dial (a private one for pools: join links
+  # never carry public or DNS addresses). Pairing links carry it, so it must not change after pairing.
   address: ""
   port: 6768
   type: LoadBalancer
