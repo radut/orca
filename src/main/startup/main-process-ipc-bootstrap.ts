@@ -11,9 +11,11 @@ import {
   onStructuredAgentSessionsHeldChanged,
   structuredAgentSessionsHeld
 } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import { getOsDateTimeRegionForWindow } from '../i18n/os-date-time-region'
 import { subscribeAgentSessionUploadRemoval } from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
 
 export function registerMainProcessIpcHandlers(): void {
+  ipcMain.handle('app:getOsDateTimeRegion', getOsDateTimeRegionForWindow)
   ipcMain.handle('app:awaitFirstWindowStartupServices', async () => {
     await Promise.all([
       state.firstWindowStartupServicesReady,

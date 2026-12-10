@@ -13,6 +13,8 @@ import { formatRelativeTime } from '../../task-page-source-context'
 import { Button } from '@/components/ui/button'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { avatarInitialFor } from '../../../../../../shared/text/avatar-initial'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import { DATE_TIME_NUMERIC } from '../../../../../../shared/i18n/regional-date-time-format'
 export function TaskPageLinearIssueTable({
   model
 }: {
@@ -228,7 +230,9 @@ export function TaskPageLinearIssueTable({
                   </div>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" sideOffset={6}>
-                  {new Date(issue.updatedAt).toLocaleString(intlLocale)}
+                  {uiDateTimeFormat(DATE_TIME_NUMERIC, intlLocale).format(
+                    new Date(issue.updatedAt)
+                  )}
                 </TooltipContent>
               </Tooltip>
             ) : null}

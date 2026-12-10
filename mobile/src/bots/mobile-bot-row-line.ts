@@ -23,6 +23,7 @@ import { agentDotState, agentRowTimeAt } from '../worktree/agent-lineage/agent-r
 import type { MobileBotRowFacts } from './host-bot-row-facts'
 import { botOthersWorkScope, type BotOthersWork } from '../../../src/shared/bots/bot-others-work'
 import { mobileUsageLimitStopText } from './mobile-usage-limit-copy'
+import { regionalDateTimeFormat } from '../../../src/shared/i18n/regional-date-time-format'
 
 const phoneRows = (t: Translate): BotRowLineReader<RuntimeWorktreeAgentRow> => ({
   paneKey: (row) => row.paneKey,
@@ -117,7 +118,7 @@ export function mobileBotFoldedChats(
 /** The line's words, as the desktop's row says them. */
 export function mobileBotRowLineText(line: BotRowLine, now: number, t: Translate): string {
   return botRowLineText(line, t, (by) =>
-    new Intl.DateTimeFormat(undefined, botWaitTimeFormat(by, now)).format(by)
+    regionalDateTimeFormat(botWaitTimeFormat(by, now)).format(by)
   )
 }
 

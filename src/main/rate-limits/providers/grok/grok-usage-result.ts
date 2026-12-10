@@ -7,6 +7,7 @@ import type {
   UsageRateLimitMetadata
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { GrokAuthSession } from './grok-auth'
+import { formatTimeOrWeekdayTime } from '../../../../shared/i18n/regional-date-time-format'
 
 const WEEKLY_WINDOW_MINUTES = 10_080
 const MONTHLY_WINDOW_MINUTES = 43_200
@@ -83,10 +84,7 @@ export function parseGrokResetDescription(isoString: string | null | undefined):
   if (Number.isNaN(date.getTime())) {
     return null
   }
-  const isToday = date.toDateString() === new Date().toDateString()
-  return isToday
-    ? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-    : date.toLocaleDateString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
+  return formatTimeOrWeekdayTime(date)
 }
 
 export function billingUsageResult(
