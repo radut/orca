@@ -1393,7 +1393,11 @@
     "orchestration.chatMove",
     "orchestration.chatArchiveSeal",
     "orchestration.chatArchiveRestore",
-    "orchestration.chatArchiveSettle"
+    "orchestration.chatArchiveSettle",
+    "credentialGateway.csr",
+    "credentialGateway.toolConfig",
+    "credentialGateway.reset",
+    "credentialGateway.certPut"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
