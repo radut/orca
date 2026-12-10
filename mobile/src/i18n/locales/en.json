@@ -4059,6 +4059,19 @@
       "workspaceMoved": "Workspace moved to {{name}}",
       "workspaceFailed": "The workspace was not moved: {{reason}}",
       "pickHostWorkspace": "Move this workspace to"
+    },
+    "heartbeat": {
+      "menu": "Heartbeat…",
+      "title": "Heartbeat",
+      "start": "Start",
+      "every": "Every (idle), e.g. 10m",
+      "everyLabel": "Every (idle)",
+      "message": "Message",
+      "max": "Max beats (blank for no limit)",
+      "maxLabel": "Max beats",
+      "sent": "{{count}} sent so far. A running turn, an open question or someone typing skips a beat.",
+      "hint": "Each time the agent sits idle this long, Orca sends the message. A running turn, an open question or someone typing skips a beat.",
+      "stop": "Stop heartbeat"
     }
   },
   "chat": {

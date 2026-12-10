@@ -1,4 +1,6 @@
 import React, { useState, useCallback } from 'react'
+import { AgentRowChatHeartbeatBadge } from '../native-chat/heartbeat/ChatHeartbeatBadge'
+import { chatPaneKeySessionId } from '../../../../shared/agent-session/view/chat-pane-address'
 import { cn } from '@/lib/class-names'
 import {
   opensClaudeParentConversation,
@@ -373,6 +375,13 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
             {label}
             {childCountBadge}
           </>
+        )}
+        {agent.rowSource === 'subagent' ? null : (
+          <AgentRowChatHeartbeatBadge
+            paneKey={agent.paneKey}
+            worktreeId={agent.tab.worktreeId}
+            orcaSessionId={agent.entry.orcaSessionId ?? chatPaneKeySessionId(agent.paneKey)}
+          />
         )}
         <DashboardAgentRowTrailingControls
           paneKey={agent.paneKey}

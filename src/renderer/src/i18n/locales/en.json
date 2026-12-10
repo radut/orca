@@ -24881,6 +24881,22 @@
         "noHosts": "No paired host to move to",
         "untrusted": "Trust is none: raise it to restricted in Fleet first",
         "movedBranch": "It runs there now, on branch {{branch}}."
+      },
+      "heartbeat": {
+        "badge": "Heartbeat every {{every}} · {{count}} sent",
+        "badgeOf": "Heartbeat every {{every}} · {{count}} of {{max}} sent",
+        "title": "Heartbeat",
+        "description": "Each time the agent sits idle this long, Orca sends the message. A running turn, an open question or permission prompt, or someone typing skips the beat. The agent can stop it itself once its work is done.",
+        "every": "Every (idle)",
+        "message": "Message",
+        "max": "Max beats (blank for no limit)",
+        "sent": "{{count}} sent so far",
+        "sentOf": "{{count}} of {{max}} sent so far",
+        "stop": "Stop Heartbeat",
+        "cancel": "Cancel",
+        "save": "Save",
+        "start": "Start",
+        "everyPlaceholder": "10m"
       }
     },
     "tab": {
@@ -24890,7 +24906,8 @@
           "switchToChatView": "Continue in chat",
           "allowAutoClose": "Allow Auto-Close",
           "scrollColorsLeft": "Scroll colors left",
-          "scrollColorsRight": "Scroll colors right"
+          "scrollColorsRight": "Scroll colors right",
+          "heartbeat": "Heartbeat…"
         },
         "BrowserTab": {
           "closeOthers": "Close Others",

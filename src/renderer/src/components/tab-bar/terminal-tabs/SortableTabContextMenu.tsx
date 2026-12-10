@@ -1,4 +1,4 @@
-import { CopyX, Pencil, Pin, PinOff, SquareTerminal, Timer, X } from 'lucide-react'
+import { CopyX, HeartPulse, Pencil, Pin, PinOff, SquareTerminal, Timer, X } from 'lucide-react'
 import {
   ContextMenuItem,
   ContextMenuSeparator,
@@ -51,6 +51,8 @@ type SortableTabContextMenuProps = {
   onToggleViewMode?: () => void
   canSplitTerminal?: boolean
   nativeChat?: NativeChatTabSession
+  /** Present when the tab shows an agent a heartbeat can nudge. */
+  onHeartbeatOpen?: () => void
 }
 
 export function SortableTabContextMenu({
@@ -77,7 +79,8 @@ export function SortableTabContextMenu({
   isChatView = false,
   onToggleViewMode,
   canSplitTerminal = true,
-  nativeChat
+  nativeChat,
+  onHeartbeatOpen
 }: SortableTabContextMenuProps): React.JSX.Element {
   const t = useTranslate()
   const keybindings = useAppStore((state) => state.keybindings)
@@ -146,6 +149,12 @@ export function SortableTabContextMenu({
           {isPinned
             ? t('auto.components.tab.bar.SortableTabContextMenu.417722e9c2', 'Unpin Tab')
             : t('auto.components.tab.bar.SortableTabContextMenu.60f958ec75', 'Pin Tab')}
+        </ContextMenuItem>
+      ) : null}
+      {onHeartbeatOpen ? (
+        <ContextMenuItem onSelect={onHeartbeatOpen}>
+          <HeartPulse className="size-3.5 shrink-0" />
+          {t('components.tab.bar.SortableTabContextMenu.heartbeat', 'Heartbeat…')}
         </ContextMenuItem>
       ) : null}
       {onAllowAutoClose ? (

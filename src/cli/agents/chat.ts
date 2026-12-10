@@ -3,6 +3,15 @@ import { getPresentStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import {
+  CHAT_HEARTBEAT_MAX_BEATS,
+  formatChatHeartbeatInterval,
+  parseChatHeartbeatInterval,
+  type ChatHeartbeat,
+  type ChatHeartbeatList,
+  type ChatHeartbeatSetInput,
+  type ChatHeartbeatSetResult
+} from '../../shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
 
 type ChatRenameResult = { name: string | null; applied: boolean }
 type ChatCloseResult = { ok: true }
@@ -41,7 +50,87 @@ export const CHAT_HANDLERS: Record<string, CommandHandler> = {
         throw explainChatRefusal(error, sessionId, 'close')
       })
     printResult(result, json, () => `Closed chat ${sessionId}.`)
+  },
+  'chat heartbeat': async ({ flags, client, json }) => {
+    const named = getPresentStringFlag(flags, 'chat')
+    // Inside a chat or agent terminal, this one; the injected ids are local-only.
+    const chat =
+      named ??
+      (client.isRemote
+        ? undefined
+        : (readInjectedAgentSessionId() ?? process.env.ORCA_TERMINAL_HANDLE))
+    if (!chat) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Missing required --chat: name the chat by its Orca session ID or the terminal handle its agent runs in.'
+      )
+    }
+    const input = readHeartbeatFlags(flags, chat)
+    if (!input) {
+      const response = await client.call<ChatHeartbeatList>('chatHeartbeat.list', { chat })
+      printResult(response, json, (value) =>
+        value.heartbeats[0] ? describeHeartbeat(value.heartbeats[0]) : 'No heartbeat on this chat.'
+      )
+      return
+    }
+    // The agent turning off its own heartbeat reports its work done.
+    const params = input.off && named === undefined ? { ...input, byAgent: true } : input
+    const response = await client.call<ChatHeartbeatSetResult>('chatHeartbeat.set', params)
+    printResult(response, json, (value) =>
+      value.heartbeat
+        ? describeHeartbeat(value.heartbeat)
+        : value.stopped
+          ? 'Heartbeat stopped.'
+          : 'No heartbeat on this chat.'
+    )
   }
+}
+
+/** The heartbeat the flags ask for; null when none was given, which shows the current one. */
+function readHeartbeatFlags(
+  flags: Map<string, string | boolean>,
+  chat: string
+): ChatHeartbeatSetInput | null {
+  const every = getPresentStringFlag(flags, 'every')
+  const message = getPresentStringFlag(flags, 'message')
+  const max = getPresentStringFlag(flags, 'max')
+  if (flags.get('off') === true) {
+    return { chat, off: true }
+  }
+  if (every === undefined && message === undefined && max === undefined) {
+    return null
+  }
+  const everyMs = every === undefined ? undefined : parseChatHeartbeatInterval(every)
+  if (everyMs === null) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      '--every takes an interval from 1m to 24h, such as 90s, 10m or 1h.'
+    )
+  }
+  const maxBeats = max === undefined ? undefined : max.toLowerCase() === 'off' ? null : Number(max)
+  if (
+    typeof maxBeats === 'number' &&
+    (!Number.isInteger(maxBeats) || maxBeats < 1 || maxBeats > CHAT_HEARTBEAT_MAX_BEATS)
+  ) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `--max takes a count from 1 to ${CHAT_HEARTBEAT_MAX_BEATS}, or off.`
+    )
+  }
+  return {
+    chat,
+    ...(everyMs !== undefined ? { everyMs } : {}),
+    ...(message !== undefined ? { message } : {}),
+    ...(maxBeats !== undefined ? { maxBeats } : {})
+  }
+}
+
+function describeHeartbeat(heartbeat: ChatHeartbeat): string {
+  const count =
+    heartbeat.maxBeats === null
+      ? `${heartbeat.beats} sent`
+      : `${heartbeat.beats} of ${heartbeat.maxBeats} sent`
+  return `Heartbeat on ${heartbeat.orcaSessionId}: "${heartbeat.message}" every ${formatChatHeartbeatInterval(heartbeat.everyMs)} while idle (${count}).`
 }
 
 // The host answers with bare wire codes; say what they mean for this command.

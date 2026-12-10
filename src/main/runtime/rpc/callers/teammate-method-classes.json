@@ -697,6 +697,8 @@
     "agent.send",
     "agent.show",
     "agent.wait",
+    "chatHeartbeat.list",
+    "chatHeartbeat.set",
     "agentActivity.orchestration",
     "agentCliUpdate.check",
     "agentCliUpdate.run",
