@@ -21470,6 +21470,7 @@
         "diskFull": "Le disque de l'ordinateur qui exécute ce chat est plein.",
         "freeDiskSpace": "Libérez de l'espace sur ce disque, puis réessayez.",
         "savedInOtherFolder": "Cette conversation a été enregistrée dans un autre dossier.",
+        "continueInSavedFolder": "Poursuivez-la dans un terminal, ou ouvrez-la depuis un espace de travail de ce dossier.",
         "savedByNewerOrca": "Les chats ont été enregistrés par une version plus récente d'Orca.",
         "updateOrcaToKeepUsing": "Mettez à jour Orca pour continuer à les utiliser.",
         "chatSavedByNewerOrca": "Ce chat a été enregistré par une version plus récente d'Orca.",

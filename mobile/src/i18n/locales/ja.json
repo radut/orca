@@ -4138,6 +4138,7 @@
       "diskFull": "このチャットを実行しているコンピューターのディスクがいっぱいです。",
       "freeDiskSpace": "そのディスクの空き容量を増やしてから、もう一度お試しください。",
       "savedInOtherFolder": "この会話は別のフォルダーに保存されています。",
+      "continueInSavedFolder": "ターミナルで続けるか、そのフォルダーのワークスペースから開いてください。",
       "historyUnreadable": "Orca はこのチャットの保存済み履歴を読み取れませんでした。",
       "historyUnusable": "このチャットを読み込めません。",
       "hostReconciling": "Orca は再起動後、このチャットをまだ確認しています。",

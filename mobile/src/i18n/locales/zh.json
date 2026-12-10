@@ -4114,6 +4114,7 @@
       "diskFull": "运行此聊天的电脑磁盘已满",
       "freeDiskSpace": "请释放该磁盘空间后重试",
       "savedInOtherFolder": "此对话保存在另一个文件夹中",
+      "continueInSavedFolder": "请在终端中继续，或从该文件夹的工作区中打开",
       "historyUnreadable": "Orca 无法读取此聊天的已保存历史记录",
       "historyUnusable": "无法加载此聊天",
       "hostReconciling": "Orca 重启后仍在检查此聊天",

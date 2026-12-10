@@ -4148,6 +4148,7 @@
       "diskFull": "이 채팅을 실행 중인 컴퓨터의 디스크가 가득 찼습니다.",
       "freeDiskSpace": "해당 디스크의 공간을 확보한 후 다시 시도하세요.",
       "savedInOtherFolder": "이 대화는 다른 폴더에 저장되었습니다.",
+      "continueInSavedFolder": "터미널에서 계속하거나 해당 폴더의 워크스페이스에서 여세요.",
       "historyUnreadable": "Orca가 이 채팅의 저장된 기록을 읽지 못했습니다.",
       "historyUnusable": "이 채팅을 불러올 수 없습니다.",
       "hostReconciling": "Orca가 다시 시작된 후 이 채팅을 아직 확인하고 있습니다.",

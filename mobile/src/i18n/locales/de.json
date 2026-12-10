@@ -4150,6 +4150,7 @@
       "diskFull": "Der Datenträger auf dem Computer, auf dem dieser Chat läuft, ist voll.",
       "freeDiskSpace": "Gib auf diesem Datenträger Speicherplatz frei und versuche es dann erneut.",
       "savedInOtherFolder": "Diese Unterhaltung wurde in einem anderen Ordner gespeichert.",
+      "continueInSavedFolder": "Setze sie in einem Terminal fort oder öffne sie aus einem Workspace für diesen Ordner.",
       "historyUnreadable": "Orca konnte den gespeicherten Verlauf dieses Chats nicht lesen.",
       "historyUnusable": "Dieser Chat konnte nicht geladen werden.",
       "hostReconciling": "Orca prüft diesen Chat nach dem Neustart noch.",

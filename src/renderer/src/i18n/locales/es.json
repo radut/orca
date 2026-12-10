@@ -21062,6 +21062,7 @@
         "diskFull": "El disco del equipo que ejecuta este chat está lleno.",
         "freeDiskSpace": "Libere espacio en ese disco y vuelva a intentarlo.",
         "savedInOtherFolder": "Esta conversación se guardó en otra carpeta.",
+        "continueInSavedFolder": "Continúala en una terminal o ábrela desde un espacio de trabajo de esa carpeta.",
         "savedByNewerOrca": "Los chats se guardaron con una versión más reciente de Orca.",
         "updateOrcaToKeepUsing": "Actualice Orca para seguir usándolos.",
         "chatSavedByNewerOrca": "Este chat se guardó con una versión más reciente de Orca.",

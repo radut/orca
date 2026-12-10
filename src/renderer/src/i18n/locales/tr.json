@@ -21645,6 +21645,7 @@
         "diskFull": "Bu sohbeti çalıştıran bilgisayarın diski dolu.",
         "freeDiskSpace": "Bu diskte yer açın, ardından tekrar deneyin.",
         "savedInOtherFolder": "Bu konuşma başka bir klasöre kaydedildi.",
+        "continueInSavedFolder": "Bir terminalde devam edin veya o klasörün çalışma alanından açın.",
         "savedByNewerOrca": "Sohbetler daha yeni bir Orca sürümüyle kaydedildi.",
         "updateOrcaToKeepUsing": "Kullanmaya devam etmek için Orca'yı güncelleyin.",
         "chatSavedByNewerOrca": "Bu sohbet daha yeni bir Orca sürümüyle kaydedilmiş.",

@@ -122,6 +122,11 @@ function baseWriteNoticeSentences(
       t('session.writeNotice.freeDiskSpace', 'Free up space on that disk, then try again.'),
     savedInOtherFolder: () =>
       t('session.writeNotice.savedInOtherFolder', 'This conversation was saved in another folder.'),
+    continueInSavedFolder: () =>
+      t(
+        'session.writeNotice.continueInSavedFolder',
+        'Continue it in a terminal, or open it from a workspace for that folder.'
+      ),
     savedByNewerOrca: () =>
       t('session.writeNotice.savedByNewerOrca', 'Chats were saved by a newer Orca.'),
     updateOrcaToKeepUsing: () =>

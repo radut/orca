@@ -4266,6 +4266,7 @@
       "diskFull": "El disco del equipo que ejecuta este chat está lleno.",
       "freeDiskSpace": "Libere espacio en ese disco y vuelva a intentarlo.",
       "savedInOtherFolder": "Esta conversación se guardó en otra carpeta.",
+      "continueInSavedFolder": "Continúala en una terminal o ábrela desde un espacio de trabajo de esa carpeta.",
       "historyUnreadable": "Orca no pudo leer el historial guardado de este chat.",
       "historyUnusable": "No se puede cargar este chat.",
       "hostReconciling": "Orca todavía está comprobando este chat después de reiniciarse.",

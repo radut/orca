@@ -4266,6 +4266,7 @@
       "diskFull": "Le disque de l'ordinateur qui exécute ce chat est plein.",
       "freeDiskSpace": "Libérez de l'espace sur ce disque, puis réessayez.",
       "savedInOtherFolder": "Cette conversation a été enregistrée dans un autre dossier.",
+      "continueInSavedFolder": "Poursuivez-la dans un terminal, ou ouvrez-la depuis un espace de travail de ce dossier.",
       "historyUnreadable": "Orca n'a pas pu lire l'historique enregistré de ce chat.",
       "historyUnusable": "Impossible de charger ce chat.",
       "hostReconciling": "Orca vérifie encore ce chat après son redémarrage.",

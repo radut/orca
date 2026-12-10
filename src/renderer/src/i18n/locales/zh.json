@@ -20558,6 +20558,7 @@
         "diskFull": "运行此聊天的电脑磁盘已满",
         "freeDiskSpace": "请释放该磁盘空间后重试",
         "savedInOtherFolder": "此对话保存在另一个文件夹中",
+        "continueInSavedFolder": "请在终端中继续，或从该文件夹的工作区中打开",
         "savedByNewerOrca": "这些聊天由更新版本的 Orca 保存",
         "updateOrcaToKeepUsing": "请更新 Orca 以继续使用这些聊天",
         "chatSavedByNewerOrca": "此聊天由更新版本的 Orca 保存",
