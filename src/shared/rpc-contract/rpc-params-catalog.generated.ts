@@ -1388,6 +1388,10 @@ import {
   SkillUploadChunkRequestSchema,
   SkillUploadCommitRequestSchema
 } from '../skills/sharing/skill-upload-session-contract'
+import {
+  TerminalLimitResumePaneParams,
+  TerminalLimitResumesParams
+} from '../terminal/limit-resume/terminal-limit-resume'
 import { NetworkPortForwardAttachParams } from '../workspace/ports/port-forward-loopback-host'
 
 // Why: the host parses params with these schemas, so a client that matches this map
@@ -2718,6 +2722,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'terminal.adoptOrphans': TerminalAdoptOrphans,
   'terminal.agentId': TerminalAgentId,
   'terminal.agentStatus': TerminalHandle,
+  'terminal.cancelLimitResume': TerminalLimitResumePaneParams,
   'terminal.chatAgentState': TerminalChatAgentState,
   'terminal.clearBuffer': TerminalHandle,
   'terminal.close': TerminalHandle,
@@ -2733,6 +2738,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'terminal.inferCodexQuestionSkip': TerminalInferCodexQuestionSkip,
   'terminal.inspectProcess': TerminalInspectProcess,
   'terminal.isRunningAgent': TerminalHandle,
+  'terminal.limitResumes': TerminalLimitResumesParams,
   'terminal.list': TerminalListParams,
   'terminal.multiplex': TerminalMultiplex,
   'terminal.openInputSession': TerminalOpenInputSession,
@@ -2747,6 +2753,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'terminal.resolvePane': TerminalResolvePane,
   'terminal.restartAgent': TerminalRestartAgent,
   'terminal.restoreFit': TerminalHandle,
+  'terminal.resumeLimitNow': TerminalLimitResumePaneParams,
   'terminal.reveal': TerminalReveal,
   'terminal.runCodeBlock': TerminalRunCodeBlock,
   'terminal.send': TerminalSend,

@@ -27354,6 +27354,15 @@
     "undo": "Undo"
   },
   "terminal": {
+    "limitResume": {
+      "noticeTitle": "{{agent}} hit its usage limit",
+      "resumesAt": "Resumes at {{time}}",
+      "resumesAtOn": "Resumes at {{time}} on {{account}}",
+      "resumesShort": "Resumes {{time}}",
+      "wontResume": "Won't resume",
+      "resumeNow": "Resume now",
+      "cancel": "Don't resume at {{time}}"
+    },
     "codexRestart": {
       "sharedWindowsHistory": "Orca can’t safely restart Codex with shared history on Windows. Try Restart again, or open a new Codex pane on the selected account."
     },

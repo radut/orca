@@ -6,6 +6,7 @@ import { emitMcpServersChangedWindowEvent } from '@/lib/mcp-servers-changed-wind
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { noteRemoteAgentOrchestrationChanged } from '@/runtime/agent-orchestration/remote-agent-orchestration'
 import { noteRemoteActivityMarksChanged } from '@/runtime/activity-marks/activity-mark-host-reads'
+import { invalidateTerminalLimitResumes } from '@/components/sidebar/workspace-card/activity/terminal-limit-resume-reads'
 
 /** Re-emits a server's events that renderer pages listen for as window events; true when handled. */
 export function emitRuntimeClientWindowEvent(
@@ -35,6 +36,10 @@ export function emitRuntimeClientWindowEvent(
   }
   if (event.type === 'activityMarksChanged') {
     noteRemoteActivityMarksChanged(environmentId)
+    return true
+  }
+  if (event.type === 'terminalLimitResumesChanged') {
+    invalidateTerminalLimitResumes({ kind: 'environment', environmentId })
     return true
   }
   if (event.type === 'workspaceCleanupRunFinished') {

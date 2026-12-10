@@ -45,6 +45,8 @@ import {
   type TerminalAgentWorkspaceLabels
 } from '../push/notifications/terminal-agent-phone-push'
 import { TerminalUsageLimit } from '../terminal/recovery/terminal-usage-limit'
+import { resumeTerminalAtReset } from '../terminal/recovery/terminal-limit-resume-plan'
+import type { ResumeLimitedTerminal } from '../terminal/recovery/terminal-limit-resume-runtime'
 
 /** All hosts/builds own transition detection and windowless phone pushes. */
 export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTerminalWorkerRestartResume {
@@ -61,8 +63,11 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     readHookRow: (paneKey) => this.agentTransitions.latestRow(paneKey),
     phaseOf: (paneKey) => this.agentTransitions.phaseOf(paneKey),
     readCooldowns: (provider) => this.getAutomaticSwitchRuntime().readCooldowns(provider),
-    now: Date.now
+    now: Date.now,
+    resumes: this.limitResume.deps
   })
+  protected resumeLimitedTerminal: ResumeLimitedTerminal = (entry) =>
+    resumeTerminalAtReset(this.terminalUsageLimit, entry)
   private readonly terminalAgentPhonePush = new TerminalAgentPhonePush({
     // Pending desktop windows seed missed state without announcing it; do not duplicate their phone pushes.
     hasWindow: () =>
@@ -108,6 +113,7 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     awaitLimitSwitch: (paneKey, stateStartedAt) =>
       this.terminalUsageLimit.awaitLimitSwitch(paneKey, stateStartedAt),
     classifyLimit: (row, now) => this.terminalUsageLimit.classifyLimit(row, now),
+    limitResumeAt: (paneKey, at) => this.terminalLimitResumes.resumeAtFor(paneKey, at),
     setTimer: unrefTimer,
     readScreen: (handle) => this.readTerminal(handle, { screen: true, limit: 15 }),
     takeOpenApproval: (paneKey, dispatchId) =>
@@ -297,6 +303,8 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     // Before any row is read: each is filed under its terminal's workspace as it arrives.
     store.setHookRowWorkspace?.((row) => this.hookRowWorkspace(row))
     const detachTransitions = this.agentTransitions.attach(store)
+    // After the rows are seeded, so a resume due while Orca was down finds its stopped turn.
+    void this.terminalLimitResumes.restore()
     const detachCrew = watchHookRowsForCrews(store, this.crewChanges, this.crewStatusFreshness)
     this.crewChanges.notify(new Set(['status', 'names']))
     // The owner's paired devices hear of the owner's rows alone.

@@ -30,6 +30,7 @@ import type { ProgramStatusPresentation } from '../../../../../../shared/program
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { useWorkerRowRunsOn } from '@/components/host-run-location/WorkerHostChip'
+import { TerminalLimitResumeBadge } from './TerminalLimitResumeBadge'
 
 function getCompactAgentPrimary(
   agent: DashboardAgentRowData,
@@ -260,6 +261,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
         </span>
       )}
       {cacheTimer && <CacheTimer startedAt={cacheTimer.startedAt} ttlMs={cacheTimer.ttlMs} />}
+      <TerminalLimitResumeBadge agent={agent} now={now} highlighted={highlighted} />
     </>
   )
 
