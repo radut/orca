@@ -1,5 +1,5 @@
 import { useContext, useSyncExternalStore } from 'react'
-import { Pressable } from 'react-native'
+import { ActivityIndicator, Pressable } from 'react-native'
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { MobileForkIcon } from '../../../../components/icons/MobileForkIcon'
 import { pressedStyle } from '../../../../theme/mobile-theme'
@@ -26,26 +26,35 @@ export function MobileNativeChatForkResponseButton({
     fork?.subscribe ?? NO_SUBSCRIBE,
     (): MobileNativeChatForkOffer => fork?.offerFor(message) ?? 'hidden'
   )
-  if (!fork || (offer !== 'available' && offer !== 'disabled')) {
+  if (!fork || (offer !== 'available' && offer !== 'disabled' && offer !== 'forking')) {
     return null
   }
-  // Disabled while the host is still asked, or while a fork from this chat opens.
-  const disabled = offer === 'disabled'
+  // Disabled while the host is still asked, or while a fork from this chat opens; its own row spins.
+  const forking = offer === 'forking'
+  const disabled = offer !== 'available'
   return (
     <Pressable
       style={({ pressed }) => [styles.button, pressed && pressedStyle]}
       hitSlop={10}
       accessibilityRole="button"
-      accessibilityLabel={t('chat.message.forkFromResponse', 'Fork from this response')}
-      accessibilityState={{ disabled }}
+      accessibilityLabel={
+        forking
+          ? t('chat.message.forking', 'Forking this chat…')
+          : t('chat.message.forkFromResponse', 'Fork from this response')
+      }
+      accessibilityState={{ disabled, busy: forking }}
       disabled={disabled}
       onPress={() => fork.openSheet(message)}
     >
-      <MobileForkIcon
-        size={16}
-        color={colors.textMuted}
-        style={disabled ? styles.disabled : null}
-      />
+      {forking ? (
+        <ActivityIndicator size="small" color={colors.textMuted} />
+      ) : (
+        <MobileForkIcon
+          size={16}
+          color={colors.textMuted}
+          style={disabled ? styles.disabled : null}
+        />
+      )}
     </Pressable>
   )
 }

@@ -4270,7 +4270,8 @@
       "forkFromResponse": "Fork from this response",
       "moreActions": "More actions",
       "readAloud": "Read aloud",
-      "stopReadingAloud": "Stop reading aloud"
+      "stopReadingAloud": "Stop reading aloud",
+      "forking": "Forking this chat…"
     },
     "messageActionsSheet": {
       "title": "Message",
@@ -4687,11 +4688,13 @@
         "context": "Context",
         "contextCurrent": "Current context (since the last compact or clear)",
         "contextHistory": "Full history up to here",
-        "recapNoCopy": "An exact copy can’t reach this host or kind, so {{agent}} starts with a recap of this chat up to here, sent as its first message when you fork."
+        "recapNoCopy": "An exact copy can’t reach this host or kind, so {{agent}} starts with a recap of this chat up to here, sent as its first message when you fork.",
+        "forking": "Forking the {{agent}} chat…"
       },
       "mark": "Fork ·",
       "markedName": "{{mark}} {{name}}",
-      "accessibleName": "Fork: {{name}}"
+      "accessibleName": "Fork: {{name}}",
+      "retry": "Retry"
     },
     "newChat": {
       "busy": "Another chat or terminal is opening. Wait, then try starting the {{agent}} chat again.",

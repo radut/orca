@@ -1,4 +1,5 @@
 import { agentSessionForkSourceFailureWords } from '../../../../../src/shared/agent-session/failures/agent-session-fork-source-failure-words'
+import { AGENT_SESSION_FORK_CREATE_TIMEOUT_MS } from '../../../../../src/shared/agent-session/lifecycle/operations/agent-session-fork-create-timeout'
 import { sayMobileAgentSessionFailure } from './agent-session-failure-copy'
 import type { TuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-agent'
 import type {
@@ -233,11 +234,13 @@ async function requestStructuredAgentSessionCreate(
   const { forkFrom, resumeFrom } = source
   const params = createParamsFor(agent, worktree, source, tabPlacement, firstMessageText)
   rememberMobileCreatedStructuredSession(params.envelope.sessionId, worktree)
+  // A fork answers only once the host has copied its conversation; a replay joins that same create.
+  const timeoutMs = forkFrom ? AGENT_SESSION_FORK_CREATE_TIMEOUT_MS : 15_000
   let response
   let priorCreateOutcomeUnknown = false
   try {
     response = await structuredAgentSessionCreate.request(client, params, {
-      timeoutMs: 15_000,
+      timeoutMs,
       budgetSpansConnect: true
     })
   } catch {

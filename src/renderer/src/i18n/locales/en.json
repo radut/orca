@@ -24079,7 +24079,9 @@
         "markedName": "{{mark}} {{name}}",
         "accessibleName": "Fork: {{name}}",
         "sourceTooltip": "Fork of {{name}}",
-        "unknownSourceTooltip": "Fork of another chat"
+        "unknownSourceTooltip": "Fork of another chat",
+        "forking": "Forking the {{agent}} chat…",
+        "retry": "Retry"
       },
       "importPlan": {
         "comes": "Comes over",

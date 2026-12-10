@@ -1,4 +1,5 @@
-import { createContext, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { useMobileNativeChatForkGate } from './use-mobile-native-chat-fork-gate'
 import {
   terminalForkReplyIds,
   terminalForkTurnEnd
@@ -13,7 +14,6 @@ import {
 import { latestAgentSessionContextClearSequence } from '../../../../../src/shared/agent-session/conversation-context/agent-session-context-clear'
 import { isTuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-agent-config'
 import type { TuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-agent'
-import type { StructuredAgentSessionForkSource } from '../../../../../src/shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import type { StructuredAgentSessionHostCapabilityState } from '../../../../../src/shared/agent-session/capabilities/structured-agent-session-host-capability'
 import type { ChatForkPreset } from '../../chat-fork/chat-fork-selection'
 import {
@@ -28,11 +28,13 @@ import {
   type NativeChatTurnJournal
 } from '../../../../../src/shared/native-chat/transcript/turns/native-chat-turn-membership'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
+import { chatForkCopy } from '../../chat-fork/chat-fork-copy'
 import { useMobileRegisteredAgent } from '../agent-session/use-mobile-registered-agent'
 import {
   mobileNativeChatRowHoldsForkSlot,
   type CopyTextCallback,
   type MobileNativeChatFork,
+  type MobileNativeChatForkCreate,
   type MobileNativeChatForkKind,
   type MobileNativeChatForkLatestOutcome,
   type MobileNativeChatForkOffer,
@@ -59,7 +61,7 @@ export function useMobileNativeChatFork(input: {
   agentWorking: boolean
   /** The chat's options read on its installed agent; the host's own discovery owns it. */
   sessionForkSupport: AgentSessionOptionsResult['forkSupport']
-  createFork: (agent: TuiAgent, forkFrom: StructuredAgentSessionForkSource) => Promise<void>
+  createFork: MobileNativeChatForkCreate
   createNewChat: (
     agent: TuiAgent,
     message: NativeChatMessage,
@@ -67,6 +69,8 @@ export function useMobileNativeChatFork(input: {
   ) => Promise<void>
   /** A terminal chat: forks cut its own transcript on the host, offered on each finished reply. */
   terminal?: boolean
+  /** Why a Retry could not start the fork again. */
+  showToast: (message: string, durationMs?: number) => void
 }): MobileNativeChatFork {
   const host: StructuredAgentSessionHostCapabilityState = !input.hostCapabilities
     ? 'unknown'
@@ -90,7 +94,7 @@ export function useMobileNativeChatFork(input: {
     (input.terminal !== true ||
       input.hostCapabilities.includes(AI_VAULT_TERMINAL_FORK_CUT_CAPABILITY))
   const { messages, turnJournal, agentWorking, sessionId, agent, createFork } = input
-  const { client, createNewChat } = input
+  const { client, createNewChat, showToast } = input
   const turns = useMemo(() => {
     const membership = nativeChatTurnMembership(messages, turnJournal)
     const keyById = new Map(
@@ -119,21 +123,22 @@ export function useMobileNativeChatFork(input: {
     () => terminalForkReplyIds(messages, agentWorking),
     [agentWorking, messages]
   )
-  // Reserved at the press, before any await, so a second press never starts a second fork.
-  const inFlight = useRef(false)
-  const [pending, setPending] = useState(false)
+  const { inFlight, pendingId, runLaunch } = useMobileNativeChatForkGate()
+  const pending = pendingId !== null
   const offerOf = useCallback(
     (message: NativeChatMessage, kind: MobileNativeChatForkKind): MobileNativeChatForkOffer => {
       if (!mobileNativeChatRowHoldsForkSlot(message)) {
         return 'hidden'
       }
+      // While a fork runs, its own response spins and every other one waits.
+      const waiting = pendingId === message.id ? 'forking' : 'disabled'
       if (terminal) {
         return !sessionId || !isTuiAgent(agent ?? '')
           ? 'hidden'
           : !terminalForkPoints.has(message.id)
             ? 'reserved'
             : pending
-              ? 'disabled'
+              ? waiting
               : 'available'
       }
       const turnKey = turns.keyById.get(message.id)
@@ -152,9 +157,11 @@ export function useMobileNativeChatFork(input: {
         )
       return !offered
         ? 'reserved'
-        : pending || rowSupport.kind === 'unknown'
-          ? 'disabled'
-          : 'available'
+        : pending
+          ? waiting
+          : rowSupport.kind === 'unknown'
+            ? 'disabled'
+            : 'available'
     },
     [
       agent,
@@ -163,6 +170,7 @@ export function useMobileNativeChatFork(input: {
       forkableItemIds,
       inheritedThroughSequence,
       pending,
+      pendingId,
       sessionId,
       support,
       terminal,
@@ -170,18 +178,6 @@ export function useMobileNativeChatFork(input: {
       turns
     ]
   )
-  const runLaunch = useCallback((task: () => Promise<void>) => {
-    inFlight.current = true
-    setPending(true)
-    // A run reports its own failures; a throw past it must still release the gate.
-    void Promise.resolve()
-      .then(task)
-      .catch(() => undefined)
-      .finally(() => {
-        inFlight.current = false
-        setPending(false)
-      })
-  }, [])
   // Every fork action opens the sheet: a chat that can't be copied still offers a recap.
   const offerFor = useCallback(
     (message: NativeChatMessage): MobileNativeChatForkOffer =>
@@ -208,19 +204,27 @@ export function useMobileNativeChatFork(input: {
       const throughItemId = terminal
         ? (terminalForkTurnEnd(messages, message.id) ?? message.id)
         : message.id
-      runLaunch(() => create(agent, { sessionId, throughItemId }))
+      // Read at the press, after this run has released the gate.
+      const retry = () =>
+        latest.current.start(message, create, kind) || showToast(chatForkCopy.notNow(), 3000)
+      runLaunch(message.id, () => create(agent, { sessionId, throughItemId }, retry))
       return true
     },
-    [agent, copyOffered, messages, offerOf, runLaunch, sessionId, terminal]
+    [agent, copyOffered, messages, offerOf, runLaunch, sessionId, showToast, terminal]
   )
   const fork = useCallback(
-    (message: NativeChatMessage) => void start(message, createFork, 'copy'),
+    (message: NativeChatMessage) =>
+      void start(
+        message,
+        (agent, forkFrom, retry) => createFork(agent, forkFrom, undefined, retry),
+        'copy'
+      ),
     [createFork, start]
   )
   const startNewChatWithMessage = useCallback(
     (message: NativeChatMessage, onCopy?: CopyTextCallback) => {
       if (!inFlight.current && client && agent && isTuiAgent(agent)) {
-        runLaunch(() => createNewChat(agent, message, onCopy))
+        runLaunch(`new-chat:${message.id}`, () => createNewChat(agent, message, onCopy))
       }
     },
     [agent, client, createNewChat, runLaunch]

@@ -152,12 +152,12 @@ export function useNativeChatFork(input: {
     null
   )
   const request = useCallback(
-    (
+    function run(
       throughItemId: string,
       side?: NativeChatSideChatRequest,
       destination?: NativeChatForkDestination,
       draft?: string
-    ): Promise<NativeChatForkOutcome | undefined> => {
+    ): Promise<NativeChatForkOutcome | undefined> {
       const { agent, sessionId, tabId, target, worktreeId } = latest.current
       if (inFlight.current || readPending() !== null || !worktreeId || !isTuiAgent(agent)) {
         return Promise.resolve(undefined)
@@ -188,7 +188,9 @@ export function useNativeChatFork(input: {
           ? captureStructuredLaunchSurfaceAddress(destination.worktreeId)
           : nativeChatForkSurfaceAddress(worktreeId, tabId),
         ...(side ? { side } : {}),
-        ...(draft ? { draft } : {})
+        ...(draft ? { draft } : {}),
+        // A side question stays in its source chat, which retries it.
+        ...(side ? {} : { retry: () => void run(throughItemId, undefined, destination, draft) })
       })
         .then((launched) => (outcome = launched))
         .finally(() => {

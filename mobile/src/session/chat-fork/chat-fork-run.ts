@@ -4,6 +4,7 @@ import type { StructuredAgentSessionForkSource } from '../../../../src/shared/ag
 import { chatForkTransferErrorCode } from '../../../../src/shared/ai-vault/fork-transfer/chat-fork-transfer-limits'
 import { triggerError } from '../../platform/haptics/haptics'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
+import type { ToastContent } from '../../components/feedback/toast-content'
 import type { MobileWorktreeForkMode } from '../mobile-structured-chat-worktree-fork'
 import { chatForkCopy } from './chat-fork-copy'
 import type { ChatForkRecapScope } from '../../../../src/shared/agent-session/conversation-context/chat-fork-recap'
@@ -34,7 +35,8 @@ export type ChatForkRunDeps = {
   createFork: (
     agent: TuiAgent,
     forkFrom: StructuredAgentSessionForkSource,
-    recap?: string
+    recap?: string,
+    retry?: () => void
   ) => Promise<void>
   createWorktreeFork: (
     agent: TuiAgent,
@@ -47,7 +49,7 @@ export type ChatForkRunDeps = {
   acquireHost: (hostId: string) => { client: RpcClient | null; release: () => void }
   openSession: (hostId: string, worktreeId: string, name: string) => void
   onProgress: (message: string | null) => void
-  showToast: (message: string, durationMs?: number) => void
+  showToast: (toast: string | ToastContent, durationMs?: number) => void
 }
 
 export type ChatForkRunTarget = {
@@ -62,7 +64,8 @@ export type ChatForkRunTarget = {
   recapScope: ChatForkRecapScope
 }
 
-type Report = (message: string) => void
+/** `retryable`: nothing was opened, so the failure offers the run's Retry. */
+type Report = (message: string, retryable?: boolean) => void
 
 /** Places the fork in `worktreeId` on the held host and opens it: relayed there first, or a recap. */
 async function openForkIn(
@@ -79,7 +82,7 @@ async function openForkIn(
   let placedIn = worktreeId
   if (target.path === 'relay') {
     if (!source.client) {
-      report(chatForkCopy.offline(target.hostLabel))
+      report(chatForkCopy.offline(target.hostLabel), true)
       return null
     }
     deps.onProgress(chatForkCopy.copying(target.hostLabel, 0))
@@ -100,7 +103,7 @@ async function openForkIn(
       launch = relayed.launch
       placedIn = relayed.worktreeId
     } catch (error) {
-      report(relayFailureMessage(error, target.hostLabel))
+      report(relayFailureMessage(error, target.hostLabel), true)
       return null
     }
   } else {
@@ -125,11 +128,18 @@ export async function runChatFork(
   source: ChatForkRunSource,
   deps: ChatForkRunDeps,
   target: ChatForkRunTarget,
-  forkFrom: StructuredAgentSessionForkSource
+  forkFrom: StructuredAgentSessionForkSource,
+  /** Runs the same fork again from a failure's toast. */
+  retry?: () => void
 ): Promise<void> {
-  const report: Report = (message) => {
+  const report: Report = (message, retryable = false) => {
     triggerError()
-    deps.showToast(message, 4000)
+    deps.showToast(
+      retryable && retry
+        ? { message, action: { label: chatForkCopy.retry(), onPress: retry } }
+        : message,
+      4000
+    )
   }
   let recap: string | undefined
   if (target.path === 'recap') {
@@ -154,7 +164,7 @@ export async function runChatFork(
     )
   }
   if (workspace.kind === 'this' && ownPath) {
-    return deps.createFork(target.agent, forkFrom, recap)
+    return deps.createFork(target.agent, forkFrom, recap, retry)
   }
   const sameHost = target.hostId === source.hostId
   const held = sameHost
@@ -162,7 +172,7 @@ export async function runChatFork(
     : deps.acquireHost(target.hostId)
   try {
     if (!held.client) {
-      report(chatForkCopy.offline(target.hostLabel))
+      report(chatForkCopy.offline(target.hostLabel), true)
       return
     }
     const worktreeId = workspace.kind === 'this' ? source.worktreeId : workspace.worktreeId
@@ -189,7 +199,7 @@ export async function runChatFork(
     if (outcome.kind === 'unconfirmed') {
       report(chatForkCopy.unconfirmed(agentName))
     } else if (outcome.kind === 'failed') {
-      report(chatForkCopy.failed(agentName, outcome.message || chatForkCopy.unsupported()))
+      report(chatForkCopy.failed(agentName, outcome.message || chatForkCopy.unsupported()), true)
     }
   } finally {
     held.release()
