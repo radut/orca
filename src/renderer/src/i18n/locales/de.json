@@ -1014,7 +1014,13 @@
         "gitBlameToggleDescription": "Autor und Alter der Zeile am Cursor anzeigen. Klicke darauf, um den Commit zu öffnen.",
         "antigravityToggleDescription": "Nutzung des Antigravity-Abonnements für den aktiven Arbeitsbereich anzeigen.",
         "copilotToggleDescription": "Verbleibendes KI-Guthaben für dein GitHub Copilot CLI-Konto anzeigen.",
-        "deepseekToggleDescription": "DeepSeek-API-Prepaid-Guthaben anzeigen."
+        "deepseekToggleDescription": "DeepSeek-API-Prepaid-Guthaben anzeigen.",
+        "hostUsageTitle": "Host-Auslastung",
+        "hostUsageDescription": "CPU, Arbeitsspeicher und freien Speicherplatz des Hosts anzeigen, auf dem der aktive Arbeitsbereich läuft.",
+        "hostUsageKeywordCpu": "cpu",
+        "hostUsageKeywordRam": "ram",
+        "hostUsageKeywordDisk": "festplatte",
+        "hostUsageToggleDescription": "CPU-Last, Arbeitsspeicher und freien Speicherplatz des aktiven Hosts anzeigen. Klicke darauf für Details."
       },
       "menuBarIcon": {
         "description": "Eine Orca-Verknüpfung und eine Aktivitätsanzeige in der macOS-Menüleiste anzeigen.",
@@ -31792,6 +31798,22 @@
   "statusBar": {
     "plugins": {
       "unavailableOnPage": "Auf dieser Seite nicht verfügbar"
+    },
+    "hostUsage": {
+      "thisComputer": "Dieser Computer",
+      "cpuShort": "CPU {{value}} %",
+      "ramShort": "RAM {{value}}",
+      "diskShort": "{{value}} frei",
+      "aria": "Host-Auslastung auf {{host}}: {{summary}}",
+      "tooltip": "Auslastung auf {{host}}",
+      "cpuLabel": "CPUs",
+      "loadLabel": "Last (1 Min.)",
+      "ramLabel": "Arbeitsspeicher",
+      "ramDetail": "{{used}} von {{total}} belegt",
+      "diskLabel": "Freier Speicherplatz",
+      "agentsLabel": "Laufende Agenten",
+      "openInFleet": "In Fleet anzeigen",
+      "menuItem": "Host-Auslastung"
     }
   },
   "agentLogins": {

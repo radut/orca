@@ -1150,7 +1150,13 @@
         "gitBlameToggleDescription": "Show the author and age of the cursor line. Click it to open the commit.",
         "antigravityToggleDescription": "Show Antigravity subscription usage for the active workspace.",
         "deepseekToggleDescription": "Show DeepSeek API prepaid balance.",
-        "copilotToggleDescription": "Show remaining AI credits for your GitHub Copilot CLI account."
+        "copilotToggleDescription": "Show remaining AI credits for your GitHub Copilot CLI account.",
+        "hostUsageKeywordDisk": "disk",
+        "hostUsageTitle": "Host usage",
+        "hostUsageDescription": "Show CPU, memory and free disk of the host the active workspace runs on.",
+        "hostUsageToggleDescription": "Show CPU load, memory and free disk of the active host. Click it for details.",
+        "hostUsageKeywordCpu": "cpu",
+        "hostUsageKeywordRam": "ram"
       },
       "menuBarIcon": {
         "description": "Keep an Orca shortcut and activity indicator in the macOS menu bar.",
@@ -34052,6 +34058,22 @@
     },
     "plugins": {
       "unavailableOnPage": "Not available on this page"
+    },
+    "hostUsage": {
+      "thisComputer": "This computer",
+      "cpuShort": "CPU {{value}}%",
+      "ramShort": "RAM {{value}}",
+      "diskShort": "{{value}} free",
+      "aria": "Host usage on {{host}}: {{summary}}",
+      "tooltip": "Usage on {{host}}",
+      "cpuLabel": "CPUs",
+      "loadLabel": "Load (1 min)",
+      "ramLabel": "Memory",
+      "ramDetail": "{{used}} of {{total}} used",
+      "diskLabel": "Disk free",
+      "agentsLabel": "Agents running",
+      "openInFleet": "Show in Fleet",
+      "menuItem": "Host Usage"
     }
   },
   "files": {

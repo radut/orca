@@ -264,7 +264,13 @@
         "gitBlameKeywordCommit": "commit",
         "gitBlameToggleDescription": "Muestra el autor y la antigüedad de la línea del cursor. Haz clic para abrir el commit.",
         "antigravityToggleDescription": "Muestra el uso de suscripción de Antigravity para el espacio de trabajo activo.",
-        "deepseekToggleDescription": "Muestra el saldo prepago de la API de DeepSeek."
+        "deepseekToggleDescription": "Muestra el saldo prepago de la API de DeepSeek.",
+        "hostUsageTitle": "Uso del host",
+        "hostUsageDescription": "Muestra la CPU, la memoria y el disco libre del host donde se ejecuta el espacio de trabajo activo.",
+        "hostUsageKeywordCpu": "cpu",
+        "hostUsageKeywordRam": "ram",
+        "hostUsageKeywordDisk": "disco",
+        "hostUsageToggleDescription": "Muestra la carga de CPU, la memoria y el disco libre del host activo. Haz clic para ver detalles."
       },
       "menuBarIcon": {
         "description": "Mantén un acceso directo de Orca e indicador de actividad en la barra de menús de macOS.",
@@ -32309,6 +32315,22 @@
   "statusBar": {
     "plugins": {
       "unavailableOnPage": "No disponible en esta página"
+    },
+    "hostUsage": {
+      "thisComputer": "Este equipo",
+      "cpuShort": "CPU {{value}} %",
+      "ramShort": "RAM {{value}}",
+      "diskShort": "{{value}} libres",
+      "aria": "Uso del host en {{host}}: {{summary}}",
+      "tooltip": "Uso en {{host}}",
+      "cpuLabel": "CPU",
+      "loadLabel": "Carga (1 min)",
+      "ramLabel": "Memoria",
+      "ramDetail": "{{used}} de {{total}} en uso",
+      "diskLabel": "Disco libre",
+      "agentsLabel": "Agentes en ejecución",
+      "openInFleet": "Mostrar en Fleet",
+      "menuItem": "Uso del host"
     }
   },
   "agentLogins": {

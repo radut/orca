@@ -1148,7 +1148,13 @@
         "gitBlameToggleDescription": "Показывать автора и давность строки под курсором. Нажмите, чтобы открыть коммит.",
         "antigravityToggleDescription": "Показывать использование подписки Antigravity для активного рабочего пространства.",
         "copilotToggleDescription": "Показывать остаток кредитов ИИ в аккаунте GitHub Copilot CLI.",
-        "deepseekToggleDescription": "Показывать предоплаченный баланс DeepSeek API."
+        "deepseekToggleDescription": "Показывать предоплаченный баланс DeepSeek API.",
+        "hostUsageTitle": "Загрузка хоста",
+        "hostUsageDescription": "Показывать ЦП, память и свободное место на диске хоста, где работает активное рабочее пространство.",
+        "hostUsageKeywordCpu": "цп",
+        "hostUsageKeywordRam": "озу",
+        "hostUsageKeywordDisk": "диск",
+        "hostUsageToggleDescription": "Показывать нагрузку ЦП, память и свободное место на диске активного хоста. Нажмите для подробностей."
       },
       "menuBarIcon": {
         "description": "Держать значок Orca и индикатор активности в строке меню macOS.",
@@ -33640,6 +33646,22 @@
     },
     "plugins": {
       "unavailableOnPage": "Недоступно на этой странице"
+    },
+    "hostUsage": {
+      "thisComputer": "Этот компьютер",
+      "cpuShort": "ЦП {{value}}%",
+      "ramShort": "ОЗУ {{value}}",
+      "diskShort": "свободно {{value}}",
+      "aria": "Загрузка хоста {{host}}: {{summary}}",
+      "tooltip": "Загрузка на {{host}}",
+      "cpuLabel": "ЦП",
+      "loadLabel": "Нагрузка (1 мин)",
+      "ramLabel": "Память",
+      "ramDetail": "занято {{used}} из {{total}}",
+      "diskLabel": "Свободно на диске",
+      "agentsLabel": "Запущенные агенты",
+      "openInFleet": "Показать во Fleet",
+      "menuItem": "Загрузка хоста"
     }
   },
   "files": {
