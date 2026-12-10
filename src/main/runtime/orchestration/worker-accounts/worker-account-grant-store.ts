@@ -2,6 +2,7 @@ import { lstat, open, readdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { stageCredentialFile } from '../../../credentials/credential-file-io'
 import {
+  CLAUDE_GATEWAY_LAUNCH_SETTINGS,
   CLAUDE_LAUNCH_ACCOUNT_PIN_ENV,
   CODEX_LAUNCH_ACCOUNT_PIN_ENV,
   LAUNCH_ACCOUNT_GRANT_ENV
@@ -296,9 +297,7 @@ export async function workerAccountGrantLaunchEnv(
       [CLAUDE_LAUNCH_ACCOUNT_PIN_ENV]: await workerClaudeHome(userDataPath, peer),
       [LAUNCH_ACCOUNT_GRANT_ENV]: marker,
       ANTHROPIC_BASE_URL: `${gatewayUrl}/anthropic`,
-      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
-      CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL: '1',
-      DISABLE_AUTOUPDATER: '1'
+      ...CLAUDE_GATEWAY_LAUNCH_SETTINGS
     }
   }
   const codexHome = await workerGatewayCodexHome(userDataPath, peer)
