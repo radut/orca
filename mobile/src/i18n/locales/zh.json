@@ -27,7 +27,8 @@
       "weeklyWindow": "7天",
       "signedOut": "已退出登录",
       "addAccount": "添加账户",
-      "signIn": "登录"
+      "signIn": "登录",
+      "removeFailed": "无法移除账户"
     },
     "claude": {
       "usageSignInLabel": "重新登录",
@@ -4538,6 +4539,10 @@
       "title": "分享链接",
       "bots": "Bots",
       "description": "你发布的链接"
+    },
+    "accounts": {
+      "claudeRemoveProfile": "Orca 会删除此账户在 {{host}} 上自己的 Claude 文件夹及其中保存的登录信息，你的系统默认登录以及与其共享的聊天记录会保留。如果此账户被选中，你下次启动的 Claude 将使用系统默认",
+      "codexRemoveHome": "Orca 会删除此账户在 {{host}} 上的 Codex 文件夹，包括其中的登录信息和 MCP 登录。此操作无法撤销。如果此账户被选中，你下次启动的 Codex 将使用系统默认"
     }
   },
   "sourceControl": {
@@ -6238,6 +6243,14 @@
           "StatusBar": {
             "c676918adc": "系统默认"
           }
+        }
+      },
+      "settings": {
+        "AccountsPane": {
+          "699680a328": "删除账户",
+          "remoteServerFallback": "远程服务器",
+          "63843e37e2": "删除 Claude 账户？",
+          "0d47394635": "删除 Codex 账户？"
         }
       }
     },

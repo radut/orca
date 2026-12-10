@@ -27,7 +27,8 @@
       "pairingInvalidMessage": "Bilgisayardaki hesapları görmek için bu telefonu bilgisayarla yeniden eşleştirin.",
       "signedOut": "Oturum kapalı",
       "addAccount": "Hesap ekle",
-      "signIn": "Oturum aç"
+      "signIn": "Oturum aç",
+      "removeFailed": "Hesap kaldırılamadı"
     },
     "claude": {
       "usageSignInLabel": "Yeniden oturum aç",
@@ -4575,6 +4576,10 @@
       "title": "Paylaşılan bağlantılar",
       "bots": "Botlar",
       "description": "Yayımladığınız bağlantılar."
+    },
+    "accounts": {
+      "claudeRemoveProfile": "Orca, bu hesaba ait Claude klasörünü ve klasörde saklanan oturum açma bilgilerini {{host}} üzerinden siler. Sistem varsayılanı oturumu ve onunla paylaşılan sohbet geçmişi korunur. Bu hesap seçiliyse bir sonraki Claude oturumu sistem varsayılanıyla açılır.",
+      "codexRemoveHome": "Orca, bu hesaba ait Codex klasörünü {{host}} üzerinden siler. Kayıtlı oturum açma bilgileri ve MCP oturumları da silinir. Bu işlem geri alınamaz. Bu hesap seçiliyse bir sonraki Codex oturumu sistem varsayılanıyla açılır."
     }
   },
   "sourceControl": {
@@ -6276,6 +6281,14 @@
           "StatusBar": {
             "c676918adc": "Sistem varsayılanı"
           }
+        }
+      },
+      "settings": {
+        "AccountsPane": {
+          "699680a328": "Hesabı Kaldır",
+          "remoteServerFallback": "uzak sunucu",
+          "63843e37e2": "Claude Hesabı Kaldırılsın mı?",
+          "0d47394635": "Codex Hesabı Kaldırılsın mı?"
         }
       }
     },

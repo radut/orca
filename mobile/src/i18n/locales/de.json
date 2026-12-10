@@ -27,7 +27,8 @@
       "weeklyWindow": "7 Tage",
       "signedOut": "Abgemeldet",
       "addAccount": "Konto hinzufügen",
-      "signIn": "Anmelden"
+      "signIn": "Anmelden",
+      "removeFailed": "Konto konnte nicht entfernt werden"
     },
     "claude": {
       "usageSignInLabel": "Erneut anmelden",
@@ -4575,6 +4576,10 @@
       "title": "Geteilte Links",
       "bots": "Bots",
       "description": "Links, die du veröffentlicht hast."
+    },
+    "accounts": {
+      "claudeRemoveProfile": "Orca löscht den eigenen Claude-Ordner dieses Kontos und die darin gespeicherte Anmeldung auf {{host}}. Deine Systemstandard-Anmeldung und der damit geteilte Chatverlauf bleiben erhalten. Ist es ausgewählt, verwendet der nächste gestartete Claude den Systemstandard.",
+      "codexRemoveHome": "Orca löscht den Codex-Ordner dieses Kontos auf {{host}}, einschließlich seiner Anmeldung und MCP-Logins. Dies kann nicht rückgängig gemacht werden. Ist es ausgewählt, verwendet der nächste gestartete Codex den Systemstandard."
     }
   },
   "sourceControl": {
@@ -6276,6 +6281,14 @@
           "StatusBar": {
             "c676918adc": "Systemstandard"
           }
+        }
+      },
+      "settings": {
+        "AccountsPane": {
+          "699680a328": "Konto entfernen",
+          "remoteServerFallback": "den entfernten Server",
+          "63843e37e2": "Claude-Konto entfernen?",
+          "0d47394635": "Codex-Konto entfernen?"
         }
       }
     },
