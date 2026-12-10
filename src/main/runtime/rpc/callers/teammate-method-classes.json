@@ -1376,7 +1376,15 @@
     "orchestration.joinedWorkerList",
     "orchestration.joinedWorkerRemove",
     "orchestration.workerJoinLocal",
-    "orchestration.workerLeaveLocal"
+    "orchestration.workerLeaveLocal",
+    "review.reviewers",
+    "review.run",
+    "review.status",
+    "review.findings",
+    "review.autoReview.get",
+    "review.autoReview.set",
+    "review.cancel",
+    "review.subscribe"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
