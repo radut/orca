@@ -8989,19 +8989,12 @@
       "generate": "Générer un lien d’adhésion de worker…",
       "pool": {
         "name": "Nom",
-        "maxMembers": "Membres max. (places)",
-        "memberMaxWorkers": "Workers par membre",
-        "cpu": "CPU par membre",
         "memory": "RAM (Gio)",
-        "ephemeral": "Temporaire (Gio)",
         "image": "Image",
         "namespace": "Namespace",
-        "storageClass": "Classe de stockage (facultatif)",
-        "storage": "Volume (Gio)",
         "labels": "Libellés",
         "title": "Créer un pool rejoignable",
-        "confirm": "Créer le pool",
-        "mobileHint": "Image sous la forme repository@sha256:… (un digest). Libellés en key=value, séparés par des virgules. Téléchargez l’archive du chart depuis l’ordinateur."
+        "confirm": "Créer le pool"
       },
       "workers": {
         "pool": "pool {{name}}",

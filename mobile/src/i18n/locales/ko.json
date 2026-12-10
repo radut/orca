@@ -9203,19 +9203,12 @@
       "generate": "워커 참여 링크 생성…",
       "pool": {
         "name": "이름",
-        "maxMembers": "최대 멤버 수(좌석)",
-        "memberMaxWorkers": "멤버당 워커 수",
-        "cpu": "멤버당 CPU",
         "memory": "RAM(GiB)",
-        "ephemeral": "임시 공간(GiB)",
         "image": "이미지",
         "namespace": "Namespace",
-        "storageClass": "스토리지 클래스(선택)",
-        "storage": "볼륨(GiB)",
         "labels": "레이블",
         "title": "참여 가능한 풀 만들기",
-        "confirm": "풀 만들기",
-        "mobileHint": "이미지는 repository@sha256:…(다이제스트) 형식. 레이블은 key=value를 쉼표로 구분. 차트 아카이브는 데스크톱에서 다운로드하세요."
+        "confirm": "풀 만들기"
       },
       "workers": {
         "pool": "풀 {{name}}",

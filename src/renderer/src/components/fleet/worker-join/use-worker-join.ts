@@ -14,6 +14,7 @@ import type {
   JoinablePoolListResult,
   JoinedWorker,
   JoinedWorkerListResult,
+  WorkerImage,
   WorkerJoinLinkCreateResult,
   WorkerJoinLinkListResult
 } from '../../../../../shared/orchestration/worker-join/worker-join-contract'
@@ -35,6 +36,8 @@ export type WorkerJoin = {
   links: WorkerJoinList<JoinLinkSummary>
   workers: WorkerJoinList<JoinedWorker>
   pools: WorkerJoinList<JoinablePoolDetails>
+  /** What a new pool's image is prefilled with, and this coordinator's version; null until read. */
+  image: { workerImage: WorkerImage | null; coordinatorVersion: string | null } | null
   reload: () => void
   /** The link is returned once: the caller shows it masked and never stores or logs it. */
   createLink: (request: WorkerJoinLinkRequest) => Promise<WorkerJoinLinkCreateResult | null>
@@ -66,6 +69,7 @@ export function useWorkerJoin(
   const [links, setLinks] = useState<WorkerJoinList<JoinLinkSummary>>(EMPTY)
   const [workers, setWorkers] = useState<WorkerJoinList<JoinedWorker>>(EMPTY)
   const [pools, setPools] = useState<WorkerJoinList<JoinablePoolDetails>>(EMPTY)
+  const [image, setImage] = useState<WorkerJoin['image']>(null)
   const [tick, setTick] = useState(0)
 
   useEffect(() => {
@@ -104,7 +108,13 @@ export function useWorkerJoin(
     )
     read<JoinablePoolDetails, JoinablePoolListResult>(
       WORKER_JOIN_METHODS.poolList,
-      (r) => r.pools,
+      (r) => {
+        setImage({
+          workerImage: r.workerImage ?? null,
+          coordinatorVersion: r.coordinatorVersion ?? null
+        })
+        return r.pools
+      },
       setPools
     )
     return () => {
@@ -116,19 +126,20 @@ export function useWorkerJoin(
 
   const call = useCallback(
     async <R>(method: string, params: unknown): Promise<{ value: R } | null> => {
-      try {
-        return { value: await callRuntimeRpc<R>(target, method, params) }
-      } catch (error) {
-        const { code, message } = failure(error)
-        toast.error(
-          t('fleet.action.failed', 'The coordinator refused: {{reason}}', {
-            reason: workerJoinFailureText(t, code, message)
-          })
-        )
-        return null
-      } finally {
-        reload()
-      }
+      const answer = await callRuntimeRpc<R>(target, method, params).then(
+        (value) => ({ value }),
+        (error: unknown) => {
+          const { code, message } = failure(error)
+          toast.error(
+            t('fleet.action.failed', 'The coordinator refused: {{reason}}', {
+              reason: workerJoinFailureText(t, code, message)
+            })
+          )
+          return null
+        }
+      )
+      reload()
+      return answer
     },
     [reload, t, target]
   )
@@ -138,6 +149,7 @@ export function useWorkerJoin(
       links,
       workers,
       pools,
+      image,
       reload,
       createLink: async (request) =>
         (await call<WorkerJoinLinkCreateResult>(WORKER_JOIN_METHODS.linkCreate, request))?.value ??
@@ -153,6 +165,6 @@ export function useWorkerJoin(
       readBundle: async (pool) =>
         (await call<JoinablePoolBundle>(WORKER_JOIN_METHODS.poolBundle, { pool }))?.value ?? null
     }),
-    [call, links, pools, reload, workers]
+    [call, image, links, pools, reload, workers]
   )
 }

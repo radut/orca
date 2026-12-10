@@ -9150,19 +9150,12 @@
       "generate": "生成 worker 加入链接…",
       "pool": {
         "name": "名称",
-        "maxMembers": "最大成员数（席位）",
-        "memberMaxWorkers": "每个成员的 worker 数",
-        "cpu": "每个成员的 CPU",
         "memory": "内存（GiB）",
-        "ephemeral": "临时空间（GiB）",
         "image": "镜像",
         "namespace": "Namespace",
-        "storageClass": "存储类（可选）",
-        "storage": "卷（GiB）",
         "labels": "标签",
         "title": "创建可加入的池",
-        "confirm": "创建池",
-        "mobileHint": "镜像格式为 repository@sha256:…（摘要）。标签为 key=value，用逗号分隔。请在桌面端下载 chart 压缩包。"
+        "confirm": "创建池"
       },
       "workers": {
         "pool": "池 {{name}}",
