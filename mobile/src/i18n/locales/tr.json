@@ -2812,7 +2812,8 @@
       "moreActions": "Diğer işlemler",
       "sharedLinks": "Paylaşılan bağlantılar",
       "mcpServers": "MCP sunucuları",
-      "fleet": "Filo"
+      "fleet": "Filo",
+      "openFleetHint": "Bu bilgisayarın filosunu açar: kaynakları ve worker'ları"
     },
     "hostScreenOverlays": {
       "deleteConfirmMessage": "“{{name}}” ({{branch}}) silinsin mi?",

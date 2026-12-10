@@ -2812,7 +2812,8 @@
       "automations": "Automatisierungen",
       "sharedLinks": "Geteilte Links",
       "mcpServers": "MCP-Server",
-      "fleet": "Flotte"
+      "fleet": "Flotte",
+      "openFleetHint": "Öffnet die Flotte dieses Computers: Ressourcen und Worker"
     },
     "deleteConfirm": {
       "changes_one": "{{count}} nicht committete Änderung",

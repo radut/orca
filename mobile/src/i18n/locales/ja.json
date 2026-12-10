@@ -2802,7 +2802,8 @@
       "automations": "自動化",
       "sharedLinks": "共有リンク",
       "mcpServers": "MCP サーバー",
-      "fleet": "フリート"
+      "fleet": "フリート",
+      "openFleetHint": "このコンピューターのフリート（リソースとワーカー）を開きます"
     },
     "deleteConfirm": {
       "changes_one": "未コミットの変更 {{count}} 件",
