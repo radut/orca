@@ -823,9 +823,11 @@ import {
 } from './orchestration/orchestration-federation-relay-params'
 import { FederationAttachStartParams } from './orchestration/orchestration-federation-start-params'
 import {
+  FleetComputerUseOfferParams,
   FleetEventsParams,
   FleetHostAwayParams,
   FleetHostDrainParams,
+  FleetHostRoleParams,
   FleetHostUndrainParams,
   FleetPoolSuspendIdleParams,
   FleetRefreshParams,
@@ -2308,10 +2310,13 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.federationRetain': FederationDispatchParams,
   'orchestration.federationShow': FederationDispatchParams,
   'orchestration.federationStop': FederationDispatchParams,
+  'orchestration.fleetComputerUseOffer': FleetComputerUseOfferParams,
   'orchestration.fleetEvents': FleetEventsParams,
   'orchestration.fleetHostAway': FleetHostAwayParams,
   'orchestration.fleetHostDrain': FleetHostDrainParams,
+  'orchestration.fleetHostStopWorker': FleetHostRoleParams,
   'orchestration.fleetHostUndrain': FleetHostUndrainParams,
+  'orchestration.fleetHostUseAsWorker': FleetHostRoleParams,
   'orchestration.fleetPoolSuspendIdle': FleetPoolSuspendIdleParams,
   'orchestration.fleetRefresh': FleetRefreshParams,
   'orchestration.fleetSnapshot': FleetSnapshotParams,

@@ -9051,7 +9051,8 @@
       "noResources": "aucune ressource signalée",
       "onMachine": "sur {{name}}",
       "otherCoordinators": "Autres coordinateurs",
-      "pool": "Pool {{name}} · {{n}} membres · {{load}} en cours"
+      "pool": "Pool {{name}} · {{n}} membres · {{load}} en cours",
+      "remoteHosts": "Hôtes, pas des workers ({{n}})"
     },
     "agents": {
       "more": "et {{n}} de plus"
@@ -9109,6 +9110,23 @@
       "resumed": "Un worker a repris sur {{to}} (était sur {{from}}) à partir du tour {{turn}}",
       "moved": "Un worker est passé de {{from}} à {{to}}, repris à partir du tour {{turn}}",
       "queuedMoveFailed": "Un déplacement en file vers {{to}} n’a pas eu lieu : {{reason}}"
+    },
+    "role": {
+      "useTitle": "Utiliser {{name}} comme worker de la flotte ?",
+      "useDescription": "Il reste un hôte distant que vous pouvez ouvrir. Le coordinateur peut aussi y démarrer des workers quand ils tiennent. Un nouvel appairage avec une autre clé y met fin.",
+      "useConfirm": "Utiliser comme worker de la flotte",
+      "use": "Utiliser comme worker de la flotte…",
+      "stopTitle": "Ne plus utiliser {{name}} comme worker de la flotte ?",
+      "stopDescription": "Aucun nouveau travail n’y est envoyé. Ses workers passent sur d’autres hôtes à la fin de leur prochain tour, ou y terminent ; ensuite ce n’est plus qu’un hôte distant.",
+      "stopConfirm": "Ne plus utiliser comme worker",
+      "stop": "Ne plus utiliser comme worker…",
+      "keep": "Garder comme worker de la flotte…",
+      "leaving": "Quitte la flotte",
+      "remoteLine": "Hôte distant · pas un worker de la flotte"
+    },
+    "computerUse": {
+      "ready": "Contrôle de l’ordinateur",
+      "unavailable": "Contrôle de l’ordinateur indisponible"
     }
   },
   "hostFolders": {

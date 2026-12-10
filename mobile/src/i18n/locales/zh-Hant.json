@@ -8791,6 +8791,26 @@
       "resumed": "一個 worker 在 {{to}} 上恢復（原在 {{from}}），從第 {{turn}} 回合起",
       "moved": "一個 worker 從 {{from}} 遷移到 {{to}}，從第 {{turn}} 回合繼續",
       "queuedMoveFailed": "佇列中遷移到 {{to}} 的操作未執行：{{reason}}"
+    },
+    "role": {
+      "useTitle": "要將 {{name}} 用作機群工作節點嗎？",
+      "useDescription": "它仍是你可以開啟的遠端主機。合適時，協調器也可以在那裡啟動工作節點。以其他金鑰重新配對會結束此設定。",
+      "useConfirm": "用作機群工作節點",
+      "use": "用作機群工作節點…",
+      "stopTitle": "要停止將 {{name}} 用作機群工作節點嗎？",
+      "stopDescription": "不再有新工作送往那裡。它的工作節點會在下一回合結束時移到其他主機，或在那裡完成；之後它只是遠端主機。",
+      "stopConfirm": "停止用作工作節點",
+      "stop": "停止用作工作節點…",
+      "keep": "保留為機群工作節點…",
+      "leaving": "正在離開機群",
+      "remoteLine": "遠端主機 · 非機群工作節點"
+    },
+    "computerUse": {
+      "ready": "電腦操作",
+      "unavailable": "電腦操作無法使用"
+    },
+    "tree": {
+      "remoteHosts": "主機（非工作節點）（{{n}}）"
     }
   },
   "hostFolders": {

@@ -9212,7 +9212,8 @@
       "noResources": "尚未报告资源",
       "onMachine": "位于 {{name}}",
       "otherCoordinators": "其他协调器",
-      "pool": "池 {{name}} · {{n}} 个成员 · {{load}} 运行中"
+      "pool": "池 {{name}} · {{n}} 个成员 · {{load}} 运行中",
+      "remoteHosts": "主机（非工作节点）（{{n}}）"
     },
     "agents": {
       "more": "另外 {{n}} 个"
@@ -9270,6 +9271,23 @@
       "resumed": "一个 worker 在 {{to}} 上恢复（原在 {{from}}），从第 {{turn}} 回合起",
       "moved": "一个 worker 从 {{from}} 迁移到 {{to}}，从第 {{turn}} 回合继续",
       "queuedMoveFailed": "排队中的迁移到 {{to}} 未执行：{{reason}}"
+    },
+    "role": {
+      "useTitle": "要将 {{name}} 用作机群工作节点吗？",
+      "useDescription": "它仍是你可以打开的远程主机。合适时，协调器也可以在那里启动工作节点。用其他密钥重新配对会结束此设置。",
+      "useConfirm": "用作机群工作节点",
+      "use": "用作机群工作节点…",
+      "stopTitle": "要停止将 {{name}} 用作机群工作节点吗？",
+      "stopDescription": "不再有新工作发往那里。它的工作节点会在下一轮结束时移到其他主机，或在那里完成；之后它只是远程主机。",
+      "stopConfirm": "停止用作工作节点",
+      "stop": "停止用作工作节点…",
+      "keep": "保留为机群工作节点…",
+      "leaving": "正在离开机群",
+      "remoteLine": "远程主机 · 非机群工作节点"
+    },
+    "computerUse": {
+      "ready": "电脑操作",
+      "unavailable": "电脑操作不可用"
     }
   },
   "hostFolders": {
