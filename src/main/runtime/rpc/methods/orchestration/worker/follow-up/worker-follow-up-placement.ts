@@ -30,7 +30,10 @@ export type WorkerFollowUp = {
   /** The start owner admits the caller before resolving placement, which may release an owned shell. */
   place: (assertCreatorCurrent: () => void) => Promise<WorkerFollowUpPlacement>
   /** Resolves null when the agent refused to resume before spawning anything; a fresh one starts instead. */
-  reopen?: (dispatchId: string) => Promise<ReopenedWorker | null>
+  reopen?: (
+    dispatchId: string,
+    accountEnv?: Record<string, string>
+  ) => Promise<ReopenedWorker | null>
   retainedChat?: RetainedWorkerTerminal
   /** The send this follow-up answers, whose pending receipt names the Dispatch it accepted. */
   acceptedBy?: { callerFingerprint: string; requestId: string }
@@ -54,7 +57,9 @@ export async function reopenWorkerTerminal(
   runtime: Pick<OrcaRuntimeService, 'resumeAgentSessionInWorkspace'>,
   worktreeId: string,
   session: WorkerResumeSession,
-  dispatchId: string
+  dispatchId: string,
+  /** The start's resolved account env, so the resumed agent signs in as a fresh launch would. */
+  accountEnv?: Record<string, string>
 ): Promise<ReopenedWorker | null> {
   const resumed = await runtime.resumeAgentSessionInWorkspace(worktreeId, {
     ...session,
@@ -65,7 +70,8 @@ export async function reopenWorkerTerminal(
       session.providerSession
     ),
     // A retry of this follow-up reconciles the pane it may have started.
-    mutationId: dispatchId
+    mutationId: dispatchId,
+    ...(accountEnv ? { accountEnv } : {})
   })
   if (resumed.ok) {
     return { handle: resumed.handle, chat: false, userOpened: false }

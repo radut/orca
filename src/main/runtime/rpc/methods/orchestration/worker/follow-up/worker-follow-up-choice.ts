@@ -133,7 +133,8 @@ export async function chooseWorkerFollowUpPlacement(
           worktreeId,
           agent: session.agent,
           earlierWork: earlierWork(db, latest),
-          reopen: (dispatchId) => reopenWorkerTerminal(runtime, worktreeId, session, dispatchId)
+          reopen: (dispatchId, accountEnv) =>
+            reopenWorkerTerminal(runtime, worktreeId, session, dispatchId, accountEnv)
         }
   }
   if (!options.agent) {

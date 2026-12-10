@@ -17,6 +17,7 @@ import { isUnclaimedRunningSleepRecord } from './sleep-record-pane-claim'
 import type { ResumedAgentSession } from './agent-session-resume-claims'
 import { worktreeIdsEqual } from '../../../../shared/worktree/id'
 import { WslHostWindowsOnlyAgentError } from '../../terminal/launch/wsl-host-agent-terminal-launch'
+import { withAgentSessionAccountEnv } from '../../agent-session/environment/agent-session-account-env'
 
 export type AgentSessionResumeRefusal =
   | 'window_owns_wake'
@@ -49,6 +50,8 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
       mutationId: string
       /** The caller's complete recipe; without one, the conversation's own pane record supplies it. */
       launchConfig?: SleepingAgentLaunchConfig
+      /** The account login this resume runs under, as a fresh launch's; never recorded with the pane. */
+      accountEnv?: Readonly<Record<string, string>>
       signal?: AbortSignal
     }
   ): Promise<AgentSessionResumeResult> {
@@ -98,6 +101,7 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
       captureHostId: ExecutionHostId
       mutationId: string
       launchConfig?: SleepingAgentLaunchConfig
+      accountEnv?: Readonly<Record<string, string>>
       signal?: AbortSignal
     },
     create: {
@@ -184,7 +188,7 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
         // A resume the user asked for (a vault or external-conversation reopen).
         wslUserAct: true,
         command: resume.command,
-        env: resume.env,
+        env: withAgentSessionAccountEnv(resume.env, request.accountEnv),
         startupCommandDelivery: resume.startupCommandDelivery,
         launchConfig: resume.launchConfig,
         launchAgent: resume.launchAgent,
