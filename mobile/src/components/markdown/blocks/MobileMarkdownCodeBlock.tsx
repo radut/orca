@@ -1,6 +1,6 @@
 import { Ellipsis, Play, TextWrap } from 'lucide-react-native'
 import { memo, useContext, useId, useMemo } from 'react'
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { highlightMobileCode } from '../../../files/session-documents/mobile-file-syntax'
 import {
@@ -28,6 +28,7 @@ import {
   useMobileCodeBlockRun
 } from './mobile-code-block-run'
 import { MobileCodeBlockRunOutput } from './MobileCodeBlockRunOutput'
+import { showPageSafeAlert } from '../../../platform/alerts/page-safe-alert'
 
 // Play is the block's main action, so it gets a full 32 pt target beside the 24 pt wrap toggle.
 const RUN_BUTTON_SIZE = { width: 32, height: 32 }
@@ -110,17 +111,14 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
     if (!shellGuess) {
       return
     }
-    Alert.alert(
-      t('components.markdownBlocks.runAsShellTitle', 'Run this block as shell commands?'),
-      shellGuess.script,
-      [
-        { text: t('components.markdownBlocks.cancel', 'Cancel'), style: 'cancel' },
-        {
-          text: t('components.markdownBlocks.runAsShell', 'Run as shell'),
-          onPress: () => start(shellGuess)
-        }
-      ]
-    )
+    showPageSafeAlert({
+      title: t('components.markdownBlocks.runAsShellTitle', 'Run this block as shell commands?'),
+      message: shellGuess.script,
+      confirm: {
+        label: t('components.markdownBlocks.runAsShell', 'Run as shell'),
+        onPress: () => start(shellGuess)
+      }
+    })
   }
   const wrapLabel = wrapped
     ? t('components.markdownBlocks.disableLineWrap', 'Disable line wrap')
@@ -146,12 +144,12 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
                 'Update Orca on this computer to run this'
               )}
               onPress={() =>
-                Alert.alert(
-                  t(
+                showPageSafeAlert({
+                  title: t(
                     'components.markdownBlocks.runUpdateHost',
                     'Update Orca on this computer to run this'
                   )
-                )
+                })
               }
             >
               <Play size={16} color={colors.textMuted} opacity={0.5} />

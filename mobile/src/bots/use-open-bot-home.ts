@@ -9,12 +9,12 @@ import { useRpcClientContext } from '../transport/connection/client-context'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { scopeRpcClientToExecutionHost } from '../worktree/execution-hosts/execution-host-scoped-rpc-client'
 import { botHomeWorktreeId, ensureBotHomeChat, type HostBot } from './host-bots-read'
-import { Alert } from 'react-native'
 import { botItemPaneKey } from '../../../src/shared/bots/bot-notification-pane-keys'
 import { translate } from '../i18n/mobile-i18n'
 import { botLinkUnreachableLine } from './bot-link-copy'
 import { getUiIntlLocale } from '../i18n/ui-intl-locale'
 import { readBotItemNumberTarget } from './items/bot-item-number-open'
+import { showPageSafeAlert } from '../platform/alerts/page-safe-alert'
 
 /** Where a bot runs: the paired computer that reaches it, and the server it relays, if any. */
 export type BotHomePlace = { pairedHostId: string; executionHost: ExecutionHostId }
@@ -71,7 +71,7 @@ export function useOpenBotHome({ standalone = false } = {}): (
       if (!client) {
         // An item is read on its computer; Home Chat would be the wrong place to land.
         if (item !== undefined) {
-          Alert.alert(botLinkUnreachableLine(translate, [], getUiIntlLocale()))
+          showPageSafeAlert({ title: botLinkUnreachableLine(translate, [], getUiIntlLocale()) })
           return
         }
         openHome()
@@ -85,7 +85,7 @@ export function useOpenBotHome({ standalone = false } = {}): (
               return
             }
             if (target.kind === 'failed') {
-              Alert.alert(target.line)
+              showPageSafeAlert({ title: target.line })
               return
             }
             openHome(null, target.uid, target.panel)
