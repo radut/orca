@@ -55,7 +55,7 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
   defineOrchestrationMethod({
     name: 'orchestration.workerMove',
     // Runs on the coordinator: it seals the worker where it runs and starts it elsewhere.
-    access: { kind: 'localOnly', targets: { dispatch: 'dispatch' } },
+    access: { kind: 'localOnly', caller: 'from', targets: { dispatch: 'dispatch' } },
     permission: 'workspace',
     share: 'not-shared',
     params: WorkerMoveParams,
