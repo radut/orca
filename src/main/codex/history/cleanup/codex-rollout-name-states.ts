@@ -76,15 +76,10 @@ export async function readName(name: RolloutName): Promise<NameState | null> {
   }
 }
 
+// Concurrent: most names are absent, and awaiting each lstat in turn dominated large sweeps.
 export async function readNames(names: readonly RolloutName[]): Promise<NameState[]> {
-  const states: NameState[] = []
-  for (const name of names) {
-    const state = await readName(name)
-    if (state) {
-      states.push(state)
-    }
-  }
-  return states
+  const states = await Promise.all(names.map((name) => readName(name)))
+  return states.filter((state): state is NameState => state !== null)
 }
 
 /** Space returns only when a file's last link goes, so each file counts once and only then. */
