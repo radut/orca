@@ -251,7 +251,7 @@ export function MobileNativeChatOverlayContent({
               // A Continue tap is the person's newer action, so it clears the composer's error.
               continueNow: () => {
                 onClearSendError()
-                continuation.continueNow()
+                return continuation.continueNow()
               }
             }
           }
