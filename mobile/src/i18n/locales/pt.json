@@ -9088,9 +9088,6 @@
       "pool": "Pool {{name}} · {{n}} membros · {{load}} em execução",
       "remoteHosts": "Hosts, não workers ({{n}})"
     },
-    "agents": {
-      "more": "e mais {{n}}"
-    },
     "queuedMove": {
       "badge": "Mudará para {{host}} após este turno",
       "moving": "Mudando para {{host}}…",

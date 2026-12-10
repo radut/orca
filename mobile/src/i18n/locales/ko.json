@@ -9301,9 +9301,6 @@
       "pool": "풀 {{name}} · 멤버 {{n}} · 실행 중 {{load}}",
       "remoteHosts": "호스트, 워커 아님 ({{n}})"
     },
-    "agents": {
-      "more": "외 {{n}}개"
-    },
     "queuedMove": {
       "badge": "이번 턴 후 {{host}}(으)로 이동",
       "moving": "{{host}}(으)로 이동 중…",

@@ -9248,9 +9248,6 @@
       "pool": "池 {{name}} · {{n}} 个成员 · {{load}} 运行中",
       "remoteHosts": "主机（非工作节点）（{{n}}）"
     },
-    "agents": {
-      "more": "另外 {{n}} 个"
-    },
     "queuedMove": {
       "badge": "本回合结束后迁移到 {{host}}",
       "moving": "正在迁移到 {{host}}…",

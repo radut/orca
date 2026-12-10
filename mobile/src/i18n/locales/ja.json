@@ -8860,9 +8860,6 @@
       "pool": "プール {{name}} · メンバー {{n}} · 実行中 {{load}}",
       "remoteHosts": "ホスト（ワーカーではない）({{n}})"
     },
-    "agents": {
-      "more": "ほか {{n}} 件"
-    },
     "queuedMove": {
       "badge": "このターンの後に {{host}} へ移動",
       "moving": "{{host}} へ移動中…",
