@@ -407,7 +407,8 @@
 1 src/main/daemon/providers/adapter/daemon-pty-runtime-state.ts
 1 src/main/daemon/providers/adapter/daemon-pty-session-control.ts
 5 src/main/daemon/providers/adapter/daemon-pty-session-spawn.ts
-15 src/main/daemon/providers/lifecycle/daemon-provider-init.ts
+2 src/main/daemon/providers/lifecycle/daemon-legacy-fallback-init.ts # one-shot startup fallback when the current daemon fails to start
+18 src/main/daemon/providers/lifecycle/daemon-provider-init.ts # one-shot startup: legacy-session fallback on current daemon failure
 8 src/main/daemon/providers/lifecycle/daemon-provider-restart.ts # one-shot manual restart also stops the provider-relay daemon (second cleanupDaemonForProtocol call)
 4 src/main/daemon/providers/lifecycle/daemon-provider-state.ts
 4 src/main/daemon/providers/lifecycle/daemon-severed-restart.ts
