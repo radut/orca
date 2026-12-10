@@ -24805,6 +24805,15 @@
         "startFresh": "Start fresh",
         "discardHeld": "Discard waiting messages",
         "closeChat": "Close chat"
+      },
+      "move": {
+        "thisComputer": "this computer",
+        "moving": "Moving the chat to {{name}}…",
+        "moved": "Chat moved to {{name}}",
+        "failed": "The chat was not moved: {{reason}}",
+        "moveToHost": "Move to host…",
+        "loading": "Loading hosts…",
+        "noHosts": "No paired host to move to"
       }
     },
     "tab": {
