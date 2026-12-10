@@ -104,6 +104,8 @@ spec:
         fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        {{- include "orca-worker-pool.machineIdInit" . | nindent 8 }}
       containers:
         - name: manager
           image: {{ include "orca-worker-pool.image" . }}
@@ -168,6 +170,10 @@ spec:
             - name: worker-pod
               mountPath: /etc/orca-pool
               readOnly: true
+            - name: machine-id
+              mountPath: /etc/machine-id
+              subPath: machine-id
+              readOnly: true
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -190,4 +196,8 @@ spec:
         - name: worker-pod
           configMap:
             name: {{ $manager }}
+        - name: machine-id
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
 {{- end }}
