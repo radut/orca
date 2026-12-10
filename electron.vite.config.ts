@@ -237,6 +237,8 @@ export const electronViteConfig: UserConfig = {
       ORCA_DIAGNOSTICS_TOKEN_URL: ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
       ORCA_DEFAULT_WORKER_IMAGE: ORCA_DEFAULT_WORKER_IMAGE_LITERAL,
+      // The oci:// worker pool chart the release pipeline published at this version; empty otherwise.
+      ORCA_DEFAULT_WORKER_CHART: JSON.stringify(process.env.ORCA_DEFAULT_WORKER_CHART ?? ''),
       ...DARK_BUILD_DEFINES
     },
     // @xterm/headless declares exports:null; point Vite directly at its published CJS main to permit inlining.

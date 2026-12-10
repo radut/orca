@@ -34044,11 +34044,9 @@
         "copied": "Сведения о пуле скопированы",
         "coordinator": "Координатор",
         "saved": "Сохранено. Примените Secret, затем helm install (см. README.md).",
-        "saveFailed": "Не удалось сохранить архив: {{reason}}",
         "joinable": "подключаемый",
         "seats": "Места",
-        "download": "Скачать архив",
-        "archiveHint": "В архиве Helm-чарт, Secret подключения (вне values.yaml) и README с двумя командами. Каждое скачивание выпускает новую ссылку пула."
+        "download": "Скачать архив"
       },
       "deletePoolDialog": {
         "confirm": "Удалить пул",

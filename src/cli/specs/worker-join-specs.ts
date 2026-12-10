@@ -43,7 +43,7 @@ export const WORKER_JOIN_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['orchestration', 'worker-image'],
-    summary: 'Show the worker image new joinable pools start with',
+    summary: 'Show the worker image and chart joinable pools use',
     usage: 'orca orchestration worker-image [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -63,6 +63,21 @@ export const WORKER_JOIN_COMMAND_SPECS: CommandSpec[] = [
     ],
     examples: [
       'orca orchestration worker-image-set --image ghcr.io/example/orca-worker@sha256:<digest> --orca-version 1.4.2'
+    ]
+  },
+  {
+    path: ['orchestration', 'worker-chart-set'],
+    summary: 'Set the Helm chart joinable pools install from',
+    usage:
+      'orca orchestration worker-chart-set (--chart <oci://registry/path/orca-worker-pool> --chart-version <version> | --clear) [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'chart', 'chart-version', 'clear'],
+    booleanFlags: ['clear'],
+    notes: [
+      'A pool’s "Copy install command" installs this chart at this version with one helm command. Unset, a release build uses the chart it published at its own version.',
+      'Yours to run outside an agent session.'
+    ],
+    examples: [
+      'orca orchestration worker-chart-set --chart oci://ghcr.io/example/charts/orca-worker-pool --chart-version 1.4.2'
     ]
   }
 ]

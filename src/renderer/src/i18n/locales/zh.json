@@ -32232,11 +32232,9 @@
         "copied": "已复制池详情",
         "coordinator": "协调器",
         "saved": "已保存。先应用 Secret，再执行 helm install（见 README.md）。",
-        "saveFailed": "无法保存压缩包：{{reason}}",
         "joinable": "可加入",
         "seats": "席位",
-        "download": "下载压缩包",
-        "archiveHint": "压缩包包含 Helm chart、加入 Secret（不放在 values.yaml 中）以及写有两条命令的 README。每次下载都会生成新的池链接。"
+        "download": "下载压缩包"
       },
       "deletePoolDialog": {
         "confirm": "删除池",

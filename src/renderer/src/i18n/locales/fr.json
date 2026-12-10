@@ -32686,11 +32686,9 @@
         "copied": "Détails du pool copiés",
         "coordinator": "Coordinateur",
         "saved": "Enregistré. Appliquez le Secret, puis helm install (voir README.md).",
-        "saveFailed": "Impossible d’enregistrer l’archive : {{reason}}",
         "joinable": "rejoignable",
         "seats": "Places",
-        "download": "Télécharger l’archive",
-        "archiveHint": "L’archive contient le chart Helm, le Secret d’adhésion (hors de values.yaml) et un README avec les deux commandes. Chaque téléchargement crée un nouveau lien de pool."
+        "download": "Télécharger l’archive"
       },
       "deletePoolDialog": {
         "confirm": "Supprimer le pool",
