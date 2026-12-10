@@ -8,6 +8,7 @@ import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime
 import type { GrokAuthReadResult } from '../providers/grok/grok-auth'
 import type { OpenCodeGoApiKeyResolution } from '../providers/opencode-go/opencode-go-api-key-source'
 import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
+import { startFullCycleCodexFetch } from './service-full-cycle-codex-fetch'
 import {
   settleSiblingProviderFetch,
   type SettledProviderResult
@@ -121,6 +122,8 @@ export type StartFullCycleProviderFetchesArgs = {
   codexFetchGated: boolean
   codexHomePath: string | null
   codexReadingAccount: UsageReadingAccount | undefined
+  /** A converted login's home: read usage from the backend only, never its local session files. */
+  codexBackendUsageOnly?: boolean
   missingWslCodexHome: ProviderRateLimits | null
   opencodeSkipped: boolean
   openCodeGoApiKey: string
@@ -258,24 +261,7 @@ export function startFullCycleProviderFetches(
                   signal: args.claudeFetchSignal
                 })
         ),
-    args.codexFetchGated
-      ? Promise.resolve(
-          args.codexDisabled
-            ? providerDisabledUsageSnapshot('codex')
-            : // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: gated slot preserves prior reading without applying it.
-              (previousState.codex as ProviderRateLimits)
-        )
-      : (args.missingWslCodexHome ??
-        import('../providers/codex/codex-fetcher').then(({ fetchCodexRateLimits }) =>
-          codexSignal.aborted
-            ? providerDisabledUsageSnapshot('codex')
-            : fetchCodexRateLimits({
-                codexHomePath: args.codexHomePath,
-                readingAccount: args.codexReadingAccount,
-                networkProxySettings: args.networkProxySettings,
-                signal: codexSignal
-              })
-        )),
+    startFullCycleCodexFetch(args, codexSignal),
     args.opencodeSkipped
       ? Promise.resolve(providerDisabledUsageSnapshot('opencode-go'))
       : import('../providers/opencode-go/opencode-go-usage-source-selection').then(

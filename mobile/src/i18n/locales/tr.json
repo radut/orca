@@ -68,6 +68,17 @@
       "enterCodeStep": "Bu kodu gir",
       "waitingForPage": "Sayfada bitirmen bekleniyor",
       "signedInAs": "{{email}} olarak oturum açıldı"
+    },
+    "loginSlots": {
+      "notSignedIn": "Henüz giriş yapılmadı",
+      "exhaustedUntil": "{{time}} saatine kadar kullanım bitti",
+      "exhausted": "Kullanım bitti",
+      "convert": "Orca {{agent}} hesabını değiştirebilsin",
+      "autoSwitch": "Kullanım bittiğinde hesabı değiştir",
+      "failed": "Hesap değiştirilemedi",
+      "header": "{{agent}} hesap değiştirme",
+      "accountNumber": "Hesap {{n}}",
+      "convertHelp": "Sohbetler seçili hesaba geçer; terminaller aracı yeniden başladığında onu kullanır."
     }
   },
   "agentHistory": {

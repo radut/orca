@@ -63,6 +63,17 @@
       "enterCodeStep": "輸入此代碼",
       "waitingForPage": "正在等待你在頁面上完成",
       "signedInAs": "已登入為 {{email}}"
+    },
+    "loginSlots": {
+      "notSignedIn": "尚未登入",
+      "exhaustedUntil": "用量已用完，{{time}} 恢復",
+      "exhausted": "用量已用完",
+      "convert": "讓 Orca 更換 {{agent}} 的帳號",
+      "autoSwitch": "用量用完時更換帳號",
+      "failed": "無法更換帳號",
+      "header": "{{agent}} 帳號切換",
+      "accountNumber": "帳號 {{n}}",
+      "convertHelp": "聊天會改用所選帳號；終端機在代理程式重新啟動後使用所選帳號。"
     }
   },
   "agentHistory": {

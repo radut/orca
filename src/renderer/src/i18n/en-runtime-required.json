@@ -4462,5 +4462,15 @@
       "hostRowOffer_one": "{{count}} project opens this distro's files from Windows.",
       "hostRowOffer_other": "{{count}} projects open this distro's files from Windows."
     }
+  },
+  "agentLogins": {
+    "notices": {
+      "accountNumber": "Account {{n}}",
+      "allExhaustedAt": "Next reset: {{time}}. Orca changes to that account and continues then.",
+      "allExhaustedTitle": "Every {{agent}} account has used up its usage",
+      "allExhaustedUnknown": "Orca changes to the first account with usage again and continues then.",
+      "switchedBody": "Usage ran out on {{from}}; stopped work continues on {{account}}.",
+      "switchedTitle": "{{agent}} now uses {{account}}"
+    }
   }
 }

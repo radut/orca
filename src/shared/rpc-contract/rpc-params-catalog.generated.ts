@@ -120,6 +120,13 @@ import {
 } from './accounts/accounts-params'
 import { PrepareCodexForWslPaneParams } from './accounts/agent-hooks-params'
 import {
+  AgentLoginAddParams,
+  AgentLoginAutoSwitchParams,
+  AgentLoginCustomAgentParams,
+  AgentLoginSlotParams,
+  AgentLoginSwitchParams
+} from './accounts/agent-login-slot-params'
+import {
   AntigravityAccountMutationParams,
   AntigravityAccountRenameParams,
   AntigravityAccountReorderParams,
@@ -1285,6 +1292,15 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.hostSignInWait': HostAccountSignInWaitParams,
   'accounts.list': ListAccountsParams,
   'accounts.listData': null,
+  'accounts.loginSlots': null,
+  'accounts.loginSlotsAdd': AgentLoginAddParams,
+  'accounts.loginSlotsAddAgent': AgentLoginCustomAgentParams,
+  'accounts.loginSlotsAutoSwitch': AgentLoginAutoSwitchParams,
+  'accounts.loginSlotsConvert': AgentLoginSlotParams,
+  'accounts.loginSlotsRemove': AgentLoginSwitchParams,
+  'accounts.loginSlotsRemoveAgent': AgentLoginSlotParams,
+  'accounts.loginSlotsRevert': AgentLoginSlotParams,
+  'accounts.loginSlotsSwitch': AgentLoginSwitchParams,
   'accounts.minimaxClearApiKey': null,
   'accounts.minimaxClearSessionCookie': null,
   'accounts.minimaxCredentialsStatus': null,

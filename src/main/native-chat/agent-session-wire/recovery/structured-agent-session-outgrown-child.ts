@@ -76,7 +76,8 @@ function picksNewLaunchModel(
 export async function launchedUnderOtherAccount(
   child: OutgrownChildReading['child'],
   current: (() => Promise<AgentSessionAccountHome | null>) | undefined,
-  currentKey: (() => string | null) | undefined
+  currentKey: (() => string | null) | undefined,
+  linkedKey: (() => string | null) | undefined
 ): Promise<boolean> {
   if (!child || child.phase === 'starting' || child.close) {
     return false
@@ -87,7 +88,7 @@ export async function launchedUnderOtherAccount(
       return true
     }
   }
-  const key = child.accountKey === undefined ? null : (currentKey?.() ?? null)
+  const key = linkedKey?.() ?? (child.accountKey === undefined ? null : (currentKey?.() ?? null))
   return key !== null && key !== child.accountKey
 }
 
@@ -114,6 +115,7 @@ export async function retireOutgrownStructuredAgentSessionChild(
     launchPermission?: () => Promise<AgentChatPermissionChoice | null>
     launchAccountHome?: () => Promise<AgentSessionAccountHome | null>
     launchAccountKey?: () => string | null
+    linkedAccountKey?: () => string | null
     launchToolsChanged?: () => Promise<boolean>
     /** The send about to be handed over; a new model pick may need the requested approval mode. */
     next?: AgentJournalSubmission
@@ -138,7 +140,14 @@ export async function retireOutgrownStructuredAgentSessionChild(
   const { accountSwitch } = deps
   if (accountSwitch) {
     // The account first: its lookup can wait on files while the provider opens work.
-    if (!(await launchedUnderOtherAccount(child, deps.launchAccountHome, deps.launchAccountKey))) {
+    if (
+      !(await launchedUnderOtherAccount(
+        child,
+        deps.launchAccountHome,
+        deps.launchAccountKey,
+        deps.linkedAccountKey
+      ))
+    ) {
       return
     }
     const unchanged = unchangedSince(session, child)
@@ -182,7 +191,8 @@ export async function retireOutgrownStructuredAgentSessionChild(
               : (await launchedUnderOtherAccount(
                     session.child,
                     deps.launchAccountHome,
-                    deps.launchAccountKey
+                    deps.launchAccountKey,
+                    deps.linkedAccountKey
                   ))
                 ? 'account'
                 : (await launchedWithOtherTools(session.child, deps.launchToolsChanged))

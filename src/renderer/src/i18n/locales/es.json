@@ -32229,5 +32229,68 @@
     "plugins": {
       "unavailableOnPage": "No disponible en esta página"
     }
+  },
+  "agentLogins": {
+    "converted": "Intercambiable",
+    "convertBack": "Revertir",
+    "convert": "Convertir",
+    "removeAgent": "Quitar",
+    "allExhausted": "Todas las cuentas han agotado su uso; Orca cambia de cuenta cuando una vuelva a tener uso.",
+    "autoSwitch": "Cambiar de cuenta cuando se agote el uso y continuar el trabajo detenido",
+    "inUse": "En uso",
+    "use": "Usar",
+    "removeLogin": "Quitar",
+    "addLogin": "Añadir una cuenta",
+    "addLoginNext": "Ahora inicia sesión en {{agent}} como siempre; Orca guarda esa cuenta aquí.",
+    "addLoginName": "Nombre de esta cuenta",
+    "addLoginSubmit": "Añadir",
+    "cancel": "Cancelar",
+    "window": {
+      "session": "Sesión",
+      "weekly": "Semana",
+      "monthly": "Mes",
+      "other": "Límite"
+    },
+    "notSignedIn": "Aún sin iniciar sesión",
+    "exhaustedUntil": "Uso agotado hasta las {{time}}",
+    "exhausted": "Uso agotado",
+    "reach": {
+      "live": "Los chats pasan a la nueva cuenta; las terminales la usan cuando {{agent}} se reinicia.",
+      "nextSession": "Las sesiones de {{agent}} en curso conservan su cuenta; los chats inactivos y las sesiones nuevas usan la nueva."
+    },
+    "title": "Cambio de cuenta",
+    "description": "Convertir copia el inicio de sesión de la cuenta seleccionada sobre el archivo de inicio de sesión del agente, y antes guarda en su cuenta el inicio de sesión renovado del agente. Los chats pasan a la nueva cuenta; las terminales la usan cuando el agente se reinicia. Revertir la conversión deja el archivo del agente como está.",
+    "addAgent": "Añadir otro agente por su archivo de inicio de sesión",
+    "agentName": "Nombre del agente",
+    "agentLoginPath": "Ruta completa de su archivo de inicio de sesión",
+    "addAgentSubmit": "Añadir",
+    "systemDefaultLinked": "Predeterminado del sistema — {{account}}",
+    "notices": {
+      "allExhaustedTitle": "Todas las cuentas de {{agent}} han agotado su uso",
+      "allExhaustedAt": "Próximo restablecimiento: {{time}}. Orca cambia a esa cuenta y continúa entonces.",
+      "allExhaustedUnknown": "Orca cambia a la primera cuenta que vuelva a tener uso y continúa entonces.",
+      "accountChanged": "Se cambió la cuenta de {{agent}}",
+      "restartTerminal": "Cuenta cambiada: reinicia {{agent}} en la terminal para usarla.",
+      "switchedTitle": "{{agent}} ahora usa {{account}}",
+      "switchedBody": "Se agotó el uso de {{from}}; el trabajo detenido continúa con {{account}}.",
+      "reselectedBody": "Una sesión en curso o un inicio de sesión fuera de Orca cambió el inicio de sesión de {{agent}}, así que Orca seleccionó esa cuenta.",
+      "accountNumber": "Cuenta {{n}}"
+    },
+    "picker": {
+      "title": "Usar otra cuenta",
+      "heading": "Se agotó el uso de {{account}}. Continuar con:"
+    },
+    "manualTitle": "Se cambia volviendo a iniciar sesión",
+    "reason": {
+      "keychain": "Su inicio de sesión está en el llavero del sistema, que Orca no puede copiar; vuelve a iniciar sesión para cambiar de cuenta.",
+      "ownAccounts": "Cámbiala con sus cuentas guardadas en esta página.",
+      "database": "Su inicio de sesión está en una base de datos con sus otros datos; vuelve a iniciar sesión para cambiar de cuenta.",
+      "mixedConfig": "Sus claves están en su archivo de configuración; cámbialas ahí o vuelve a iniciar sesión.",
+      "followsClaude": "Usa la cuenta de Claude Code, así que cambia con Claude.",
+      "unknownLocation": "No se conoce un único archivo de inicio de sesión; si lo conoces, añádelo abajo por su ruta."
+    },
+    "accountNumber": "Cuenta {{n}}",
+    "cardConvert": "Los chats pasan a la cuenta seleccionada; las terminales la usan cuando el agente se reinicia.",
+    "active": "Activa"
   }
 }

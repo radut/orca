@@ -31,6 +31,10 @@ import {
 } from './runtime-selection'
 import type { CodexAccountSelectionTarget } from '../../../shared/agent-accounts/codex/codex-selection-lane'
 import { hostSystemDefaultUsageId } from '../../../shared/agent-accounts/host-system-default-usage'
+import {
+  routeAdoptedSelection,
+  usesLinkedLogin
+} from '../../agent-logins/agent-login-selection-route'
 
 type CodexAccountRegistrationDependencies = {
   store: Store
@@ -241,19 +245,24 @@ export class CodexAccountRegistration {
     const settings = this.dependencies.store.getSettings()
     const selection = normalizeCodexRuntimeSelection(settings)
     const targetSelection = getCodexSelectionTargetForAccount(account)
+    const linked = targetSelection.runtime === 'host' && usesLinkedLogin('codex')
+    const nextSelection = setSelectedCodexAccountIdForTarget(
+      selection,
+      linked ? null : account.id,
+      targetSelection
+    )
     this.dependencies.selection.saveSettings({
       codexManagedAccounts: [...settings.codexManagedAccounts, account],
-      activeCodexManagedAccountId: targetSelection.runtime === 'host' ? account.id : selection.host,
-      activeCodexManagedAccountIdsByRuntime: setSelectedCodexAccountIdForTarget(
-        selection,
-        account.id,
-        targetSelection
-      )
+      activeCodexManagedAccountId: nextSelection.host,
+      activeCodexManagedAccountIdsByRuntime: nextSelection
     })
     try {
       await this.dependencies.configMirror.safeSyncToManagedHomes()
       this.dependencies.runtimeHome.clearLastWrittenAuthJson(account.id)
       this.dependencies.runtimeHome.syncForCurrentSelection(targetSelection)
+      if (linked) {
+        await routeAdoptedSelection('codex', account.id)
+      }
     } catch (error) {
       // Restore settings before caller cleanup removes the failed account's home.
       this.dependencies.selection.saveSettings({

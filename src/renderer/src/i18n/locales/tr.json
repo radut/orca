@@ -32145,5 +32145,68 @@
     "plugins": {
       "unavailableOnPage": "Bu sayfada kullanılamaz"
     }
+  },
+  "agentLogins": {
+    "converted": "Değiştirilebilir",
+    "convertBack": "Geri dönüştür",
+    "convert": "Dönüştür",
+    "removeAgent": "Kaldır",
+    "allExhausted": "Tüm hesapların kullanımı bitti; biri yeniden kullanılabilir olduğunda Orca hesabı değiştirir.",
+    "autoSwitch": "Kullanım bittiğinde hesabı değiştir ve durmuş işi sürdür",
+    "inUse": "Kullanımda",
+    "use": "Kullan",
+    "removeLogin": "Kaldır",
+    "addLogin": "Hesap ekle",
+    "addLoginNext": "Şimdi {{agent}} uygulamasına her zamanki gibi giriş yapın; Orca bu hesabı burada tutar.",
+    "addLoginName": "Bu hesabın adı",
+    "addLoginSubmit": "Ekle",
+    "cancel": "İptal",
+    "window": {
+      "session": "Oturum",
+      "weekly": "Hafta",
+      "monthly": "Ay",
+      "other": "Sınır"
+    },
+    "notSignedIn": "Henüz giriş yapılmadı",
+    "exhaustedUntil": "{{time}} saatine kadar kullanım bitti",
+    "exhausted": "Kullanım bitti",
+    "reach": {
+      "live": "Sohbetler yeni hesaba geçer; terminaller {{agent}} yeniden başladığında onu kullanır.",
+      "nextSession": "Çalışan {{agent}} oturumları kendi hesaplarını korur; boştaki sohbetler ve yeni oturumlar yenisini kullanır."
+    },
+    "title": "Hesap değiştirme",
+    "description": "Dönüştürme, seçili hesabın oturumunu aracının kendi oturum açma dosyasının üzerine kopyalar; önce aracının yenilenmiş oturumunu kendi hesabına kaydeder. Sohbetler yeni hesaba geçer; terminaller aracı yeniden başladığında onu kullanır. Dönüştürmeyi geri almak aracının dosyasını olduğu gibi bırakır.",
+    "addAgent": "Oturum dosyasıyla başka bir ajan ekle",
+    "agentName": "Ajan adı",
+    "agentLoginPath": "Oturum dosyasının tam yolu",
+    "addAgentSubmit": "Ekle",
+    "systemDefaultLinked": "Sistem varsayılanı — {{account}}",
+    "notices": {
+      "allExhaustedTitle": "Tüm {{agent}} hesaplarının kullanımı bitti",
+      "allExhaustedAt": "Sonraki sıfırlama: {{time}}. Orca o zaman bu hesaba geçip sürdürür.",
+      "allExhaustedUnknown": "Orca kullanımı yeniden açılan ilk hesaba geçip sürdürür.",
+      "accountChanged": "{{agent}} hesabı değişti",
+      "restartTerminal": "Hesap değişti — kullanmak için terminalde {{agent}} aracını yeniden başlatın.",
+      "switchedTitle": "{{agent}} artık {{account}} kullanıyor",
+      "switchedBody": "{{from}} hesabının kullanımı bitti; durmuş iş {{account}} ile sürüyor.",
+      "reselectedBody": "Çalışan bir oturum veya Orca dışında yapılan bir oturum açma {{agent}} oturumunu değiştirdi, bu yüzden Orca o hesabı seçti.",
+      "accountNumber": "Hesap {{n}}"
+    },
+    "picker": {
+      "title": "Başka bir hesap kullan",
+      "heading": "{{account}} hesabının kullanımı bitti. Şununla devam et:"
+    },
+    "manualTitle": "Yeniden giriş yaparak değiştirilir",
+    "reason": {
+      "keychain": "Oturumu sistem anahtarlığında; Orca bunu kopyalayamaz, hesabı değiştirmek için yeniden giriş yapın.",
+      "ownAccounts": "Bu sayfadaki kayıtlı hesaplarıyla değiştirin.",
+      "database": "Oturumu diğer verileriyle birlikte bir veritabanında; hesabı değiştirmek için yeniden giriş yapın.",
+      "mixedConfig": "Anahtarları ayar dosyasında; orada değiştirin veya yeniden giriş yapın.",
+      "followsClaude": "Claude Code hesabını kullanır, bu yüzden Claude ile birlikte değişir.",
+      "unknownLocation": "Tek bir oturum dosyası bilinmiyor; biliyorsanız aşağıya yoluyla ekleyin."
+    },
+    "accountNumber": "Hesap {{n}}",
+    "cardConvert": "Sohbetler seçili hesaba geçer; terminaller aracı yeniden başladığında onu kullanır.",
+    "active": "Etkin"
   }
 }

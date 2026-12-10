@@ -1,3 +1,4 @@
+import { withLinkedAccountView } from '../../../agent-logins/agent-login-account-view'
 import type { ClaudeAccountSwitchRunningSessions } from '../../../../shared/agent-accounts/claude/claude-account-switch-settings'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
@@ -199,7 +200,7 @@ export class RuntimeAccountController {
   ): Promise<ClaudeAccountSelectResult> {
     const { claudeAccounts } = this.requireServices()
     if (options.movesRunningSessions) {
-      return claudeAccounts.selectAccount(accountId)
+      return withLinkedAccountView('claude', await claudeAccounts.selectAccount(accountId))
     }
     const before = claudeAccounts.listAccounts()
     // An answer to Ask selects nothing, so it can never undo a later switch.
@@ -216,22 +217,29 @@ export class RuntimeAccountController {
       ...(options.answersAsk ? { answersAskFor: accountId } : {}),
       ...(options.answersAsk && options.answersAskId ? { answersAskId: options.answersAskId } : {})
     })
-    return runningSessions ? { ...after, runningSessions } : after
+    const shown = withLinkedAccountView('claude', after)
+    return runningSessions ? { ...shown, runningSessions } : shown
   }
 
-  selectCodex(accountId: string | null): Promise<CodexRateLimitAccountsState> {
-    return this.requireServices().codexAccounts.selectAccount(accountId)
+  async selectCodex(accountId: string | null): Promise<CodexRateLimitAccountsState> {
+    return withLinkedAccountView(
+      'codex',
+      await this.requireServices().codexAccounts.selectAccount(accountId)
+    )
   }
 
   hostAccountSelection(provider: 'claude' | 'codex') {
     return provider === 'claude' ? this.services?.claudeAccounts : this.services?.codexAccounts
   }
 
-  selectCodexForTarget(
+  async selectCodexForTarget(
     accountId: string | null,
     target: CodexAccountSelectionTarget
   ): Promise<CodexRateLimitAccountsState> {
-    return this.requireServices().codexAccounts.selectAccountForTarget(accountId, target)
+    return withLinkedAccountView(
+      'codex',
+      await this.requireServices().codexAccounts.selectAccountForTarget(accountId, target)
+    )
   }
 
   async consumeCodexResetCredit(

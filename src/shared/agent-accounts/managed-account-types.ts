@@ -65,6 +65,8 @@ export type CodexRateLimitAccountsState = {
   activeAccountIdsByRuntime?: CodexManagedAccountRuntimeSelection
   /** Host’s real ~/.codex identity; omitted where unresolved, such as per-distro WSL. */
   systemDefault?: CodexSystemDefaultIdentity
+  /** Converted: System default is the link to `activeAccountId`, so it has no row of its own. */
+  systemDefaultLinked?: true
 }
 
 export type CodexManagedAccountRuntimeSelection = {
@@ -135,6 +137,8 @@ export type ClaudeRateLimitAccountsState = {
   systemDefaultHome?: string
   /** An older Orca's copy-based switching once wrote an account's login into System default. */
   systemDefaultMayBeCopied?: boolean
+  /** Converted: System default is the link to `activeAccountId`, so it has no row of its own. */
+  systemDefaultLinked?: true
 }
 
 /** A Claude switch made over runtime RPC, e.g. from the phone. */

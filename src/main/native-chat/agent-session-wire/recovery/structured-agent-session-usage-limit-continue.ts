@@ -227,7 +227,7 @@ export class StructuredAgentSessionUsageLimitContinue {
       this.cold,
       this.holds,
       this.attempts,
-      this.enabled
+      (provider) => this.deps.host.usageLimitAutoContinue?.isEnabled(provider) === true
     )
 
   private eligible = (id: string, cut: HostUsageLimitCut): cut is Cut =>

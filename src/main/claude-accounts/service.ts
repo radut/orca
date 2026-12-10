@@ -24,6 +24,7 @@ import {
 } from '../providers/accounts/host-account-mutation-queue'
 import type { NetworkProxySettings } from '../../shared/network/network-proxy'
 import type { ClaudeSelectionOutcome } from './selection/claude-account-selection-sync'
+import { routeAdoptedSelection } from '../agent-logins/agent-login-selection-route'
 
 // Sign-in only reads the proxy, so selection and registration never see network fields.
 type ClaudeAccountServiceStore = Omit<ClaudeAccountStore, 'getSettings'> & {
@@ -195,15 +196,22 @@ export class ClaudeAccountService {
     }
   }
 
-  selectAccount(accountId: string | null): Promise<ClaudeRateLimitAccountsState> {
+  async selectAccount(accountId: string | null): Promise<ClaudeRateLimitAccountsState> {
+    if (await routeAdoptedSelection('claude', accountId)) {
+      return this.listAccounts()
+    }
     this.supersedePendingLogin()
     return this.serializeMutation(() => this.trackSelection(() => this.selection.select(accountId)))
   }
 
-  selectAccountForTarget(
+  async selectAccountForTarget(
     accountId: string | null,
     target?: ClaudeAccountSelectionTarget
   ): Promise<ClaudeRateLimitAccountsState> {
+    // A converted Claude switches its one login link; WSL keeps its own selection.
+    if (target?.runtime !== 'wsl' && (await routeAdoptedSelection('claude', accountId))) {
+      return this.listAccounts()
+    }
     this.supersedePendingLogin()
     return this.serializeMutation(() =>
       this.trackSelection(() => this.selection.select(accountId, target))

@@ -230,25 +230,24 @@ const ManagedDataAccountsStateSchema = z
   })
   .passthrough()
 
+const providerAccountsSchema = <T extends z.ZodType>(summary: T) =>
+  z
+    .object({
+      accounts: z.array(summary),
+      activeAccountId: AccountIdSchema.nullable(),
+      activeAccountIdsByRuntime: RuntimeSelectionSchema.optional(),
+      systemDefaultLinked: z.literal(true).optional()
+    })
+    .passthrough()
+
 export const AccountsSnapshotSchema = z
   .object({
+    loginSlotRevision: z.number().optional(),
     // Older hosts omit managed OpenCode and Devin profiles.
     opencode: ManagedDataAccountsStateSchema.optional(),
     devin: ManagedDataAccountsStateSchema.optional(),
-    claude: z
-      .object({
-        accounts: z.array(ClaudeAccountSummarySchema),
-        activeAccountId: AccountIdSchema.nullable(),
-        activeAccountIdsByRuntime: RuntimeSelectionSchema.optional()
-      })
-      .passthrough(),
-    codex: z
-      .object({
-        accounts: z.array(CodexAccountSummarySchema),
-        activeAccountId: AccountIdSchema.nullable(),
-        activeAccountIdsByRuntime: RuntimeSelectionSchema.optional()
-      })
-      .passthrough(),
+    claude: providerAccountsSchema(ClaudeAccountSummarySchema),
+    codex: providerAccountsSchema(CodexAccountSummarySchema),
     rateLimits: z
       .object({
         claude: AccountProviderRateLimitsSchema.nullable(),

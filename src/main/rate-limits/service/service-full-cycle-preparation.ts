@@ -225,6 +225,7 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
       codexFetchGated,
       codexHomePath,
       codexReadingAccount: codexHome.readingAccount,
+      codexBackendUsageOnly: codexHome.backendUsageOnly,
       missingWslCodexHome,
       opencodeSkipped,
       openCodeGoApiKey: openCodeGoConfig.apiKey,

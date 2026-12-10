@@ -32220,5 +32220,68 @@
     "plugins": {
       "unavailableOnPage": "Non disponible sur cette page"
     }
+  },
+  "agentLogins": {
+    "converted": "Commutable",
+    "convertBack": "Rétablir",
+    "convert": "Convertir",
+    "removeAgent": "Retirer",
+    "allExhausted": "Tous les comptes ont épuisé leur usage ; Orca change de compte dès que l’un a de nouveau de l’usage.",
+    "autoSwitch": "Changer de compte quand l’usage est épuisé, et reprendre le travail arrêté",
+    "inUse": "Utilisée",
+    "use": "Utiliser",
+    "removeLogin": "Retirer",
+    "addLogin": "Ajouter un compte",
+    "addLoginNext": "Connectez-vous maintenant à {{agent}} comme d’habitude ; Orca conserve ce compte ici.",
+    "addLoginName": "Nom de ce compte",
+    "addLoginSubmit": "Ajouter",
+    "cancel": "Annuler",
+    "window": {
+      "session": "Session",
+      "weekly": "Semaine",
+      "monthly": "Mois",
+      "other": "Limite"
+    },
+    "notSignedIn": "Pas encore connecté",
+    "exhaustedUntil": "Usage épuisé jusqu’à {{time}}",
+    "exhausted": "Usage épuisé",
+    "reach": {
+      "live": "Les chats passent au nouveau compte ; les terminaux l’utilisent au redémarrage de {{agent}}.",
+      "nextSession": "Les sessions {{agent}} en cours gardent leur compte ; les chats inactifs et les nouvelles sessions utilisent le nouveau."
+    },
+    "title": "Changement de compte",
+    "description": "La conversion copie la connexion du compte sélectionné sur le fichier de connexion de l’agent, après avoir enregistré dans son compte la connexion renouvelée de l’agent. Les chats passent au nouveau compte ; les terminaux l’utilisent au redémarrage de l’agent. Annuler la conversion laisse le fichier de l’agent tel quel.",
+    "addAgent": "Ajouter un autre agent par son fichier de connexion",
+    "agentName": "Nom de l’agent",
+    "agentLoginPath": "Chemin complet de son fichier de connexion",
+    "addAgentSubmit": "Ajouter",
+    "systemDefaultLinked": "Par défaut du système — {{account}}",
+    "notices": {
+      "allExhaustedTitle": "Tous les comptes {{agent}} ont épuisé leur usage",
+      "allExhaustedAt": "Prochaine réinitialisation : {{time}}. Orca passe alors à ce compte et reprend.",
+      "allExhaustedUnknown": "Orca passe au premier compte qui a de nouveau de l’usage et reprend alors.",
+      "accountChanged": "Le compte {{agent}} a changé",
+      "restartTerminal": "Compte changé : redémarrez {{agent}} dans le terminal pour l’utiliser.",
+      "switchedTitle": "{{agent}} utilise maintenant {{account}}",
+      "switchedBody": "L’usage de {{from}} est épuisé ; le travail arrêté reprend avec {{account}}.",
+      "reselectedBody": "Une session en cours ou une connexion en dehors d'Orca a modifié la connexion de {{agent}} ; Orca a donc sélectionné ce compte.",
+      "accountNumber": "Compte {{n}}"
+    },
+    "picker": {
+      "title": "Utiliser un autre compte",
+      "heading": "L’usage de {{account}} est épuisé. Continuer avec :"
+    },
+    "manualTitle": "Changé en se reconnectant",
+    "reason": {
+      "keychain": "Sa connexion est dans le trousseau du système, qu’Orca ne peut pas copier ; reconnectez-vous pour changer de compte.",
+      "ownAccounts": "Changez-le avec ses comptes enregistrés sur cette page.",
+      "database": "Sa connexion est dans une base de données avec ses autres données ; reconnectez-vous pour changer de compte.",
+      "mixedConfig": "Ses clés sont dans son fichier de réglages ; changez-les là ou reconnectez-vous.",
+      "followsClaude": "Utilise le compte Claude Code, donc change avec Claude.",
+      "unknownLocation": "Aucun fichier de connexion unique n’est connu ; si vous le connaissez, ajoutez-le ci-dessous par son chemin."
+    },
+    "accountNumber": "Compte {{n}}",
+    "cardConvert": "Les chats passent au compte sélectionné ; les terminaux l’utilisent au redémarrage de l’agent.",
+    "active": "Actif"
   }
 }
