@@ -41,6 +41,7 @@ export function buildWebSessionTabsFinalPatch(
     nextTerminalLayoutsByTabId,
     nextLocalOnlyScrollbackByTabId,
     nextUnreadTerminalTabs,
+    nextUnreadAgentCompletionPanes,
     pendingStartupByTabId,
     nextPendingStartupByTabId,
     automaticAgentResumeClaimsByTabId,
@@ -155,6 +156,9 @@ export function buildWebSessionTabsFinalPatch(
       : {}),
     ...(nextUnreadTerminalTabs !== state.unreadTerminalTabs
       ? { unreadTerminalTabs: nextUnreadTerminalTabs }
+      : {}),
+    ...(nextUnreadAgentCompletionPanes !== state.unreadAgentCompletionPanes
+      ? { unreadAgentCompletionPanes: nextUnreadAgentCompletionPanes }
       : {}),
     ...(nextPendingStartupByTabId !== pendingStartupByTabId
       ? { pendingStartupByTabId: nextPendingStartupByTabId }
