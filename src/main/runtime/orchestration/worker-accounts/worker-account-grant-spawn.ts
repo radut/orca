@@ -1,12 +1,12 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { LAUNCH_ACCOUNT_GRANT_ENV } from '../../../../shared/agent-accounts/launch-account-pin'
-import { relayForwarderUrl } from '../../../model-relay/model-relay-host-forwarder'
+import { gatewayForwarderUrl } from '../../../credential-gateway/credential-gateway-host-forwarder'
 import { CLAUDE_AUTH_ENV_VARS } from '../../../claude-accounts/runtime-auth/environment'
 import {
   parseGrantMarker,
   readStoredGrant,
-  RELAY_CODEX_TOKEN_ENV,
+  GATEWAY_CODEX_TOKEN_ENV,
   workerClaudeHome
 } from './worker-account-grant-store'
 
@@ -25,7 +25,7 @@ export async function applyGrantedLaunchLogin(
   }
   const grant = parseGrantMarker(marker)
   const stored = grant ? await readStoredGrant(userDataPath, grant.peer, grant.grantId) : null
-  if (!stored?.token || (stored.agent !== 'claude' && !stored.relayUrl)) {
+  if (!stored?.token || (stored.agent !== 'claude' && !stored.gatewayUrl)) {
     throw new Error('The account this worker was given is no longer on this computer.')
   }
   for (const key of [...CLAUDE_AUTH_ENV_VARS, 'OPENAI_API_KEY']) {
@@ -33,7 +33,7 @@ export async function applyGrantedLaunchLogin(
   }
   // A /login typed in a worker would leave a refreshable login every granted account then shares.
   await rm(join(workerClaudeHome(userDataPath, stored.peer), '.credentials.json'), { force: true })
-  if (!stored.relayUrl) {
+  if (!stored.gatewayUrl) {
     env.CLAUDE_CODE_OAUTH_TOKEN = stored.token
     return
   }
@@ -41,16 +41,20 @@ export async function applyGrantedLaunchLogin(
     env.ANTHROPIC_AUTH_TOKEN = stored.token
   }
   // Codex's provider key, and what the host's npm config reads the registry token from.
-  env[RELAY_CODEX_TOKEN_ENV] = stored.token
-  addRelayGitHeader(env, (await relayForwarderUrl()) ?? stored.relayUrl, stored.token)
+  env[GATEWAY_CODEX_TOKEN_ENV] = stored.token
+  addGatewayGitHeader(env, (await gatewayForwarderUrl()) ?? stored.gatewayUrl, stored.token)
 }
 
-/** git in this process tree presents the launch's token to the relay, and only to the relay:
+/** git in this process tree presents the launch's token to the credential gateway, and only to the credential gateway:
  *  appended to any GIT_CONFIG_* entries the env already has, never written to a file. */
-function addRelayGitHeader(env: Record<string, string>, relayBase: string, token: string): void {
+function addGatewayGitHeader(
+  env: Record<string, string>,
+  gatewayBase: string,
+  token: string
+): void {
   const count = Number(env.GIT_CONFIG_COUNT ?? '0')
   const next = Number.isInteger(count) && count >= 0 ? count : 0
-  env[`GIT_CONFIG_KEY_${next}`] = `http.${relayBase}/.extraHeader`
+  env[`GIT_CONFIG_KEY_${next}`] = `http.${gatewayBase}/.extraHeader`
   env[`GIT_CONFIG_VALUE_${next}`] = `Authorization: Bearer ${token}`
   env.GIT_CONFIG_COUNT = String(next + 1)
 }
