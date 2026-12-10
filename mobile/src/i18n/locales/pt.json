@@ -4397,9 +4397,6 @@
       "yes": "Sim"
     },
     "tabsSheet": {
-      "needsYou": "Precisa de você",
-      "working": "Trabalhando",
-      "everythingElse": "Todo o resto",
       "closeTab": "Fechar {{title}}",
       "panes_many": "{{count}} painéis",
       "panes_one": "{{count}} painel",
@@ -4408,7 +4405,6 @@
       "stopWaiting": "{{title}} está aguardando você. Fechar a aba interrompe a execução.",
       "stopWorking": "{{title}} ainda está trabalhando. Fechar a aba interrompe a execução.",
       "stopConfirm": "Parar e fechar",
-      "olderCount": "Mais antigas: {{count}}",
       "closeFinished_many": "Fechar {{count}} abas concluídas",
       "closeFinished_one": "Fechar {{count}} aba concluída",
       "closeFinished_other": "Fechar {{count}} abas concluídas",

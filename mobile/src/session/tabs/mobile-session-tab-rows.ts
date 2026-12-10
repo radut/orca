@@ -213,7 +213,7 @@ export function buildMobileSessionTabRow(
 }
 
 // The phone gets one tab per split pane; panes of one desktop tab share its id as parentTabId.
-function desktopTabKey(tab: MobileSessionTab): string {
+export function desktopTabKey(tab: MobileSessionTab): string {
   return tab.type === 'terminal' ? (tab.parentTabId ?? tab.id) : tab.id
 }
 

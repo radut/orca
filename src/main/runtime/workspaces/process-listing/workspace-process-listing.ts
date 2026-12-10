@@ -10,7 +10,7 @@ import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-
 import { createRepoRowExecutionHostLookup } from '../../../../shared/execution-host/worktree-execution-host-resolution'
 import { resolveWorktreeHostRouting } from '../catalog/worktree-launch-host-repo'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { RuntimeChatWorkerEvents } from '../../orchestration/workers/turn-stops/chat-worker-runtime-events'
+import { RuntimeWorktreeAgentRowInputs } from './runtime-worktree-agent-row-inputs'
 
 import type { RuntimeWorktreePsResult } from '../../../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { ResolvedWorktreeSnapshot } from '../catalog/runtime-resolved-worktree-cache'
@@ -30,7 +30,7 @@ import { WorkerAutoReleaseActivity } from '../../orchestration/terminal-authorit
 import type { TabPerson } from '../../../bots/team-share/teammate-rules'
 import { worktreePsView } from './worktree-ps-viewer'
 
-export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEvents {
+export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeWorktreeAgentRowInputs {
   protected readonly workerAutoReleaseActivity = new WorkerAutoReleaseActivity(
     () => this._orchestrationDb
   )
@@ -63,7 +63,6 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
     )
     const freshPtyLiveness = await this.refreshPtyWorktreeRecordsFromController(resolvedWorktrees)
     const [
-      { collectRuntimeWorktreeAgentSources },
       { buildRuntimeWorktreePsSummaries },
       { applyRuntimeWorktreePsSessionActivity, applyRuntimeWorktreePsTerminalActivity },
       { applyRuntimeWorktreePsUnverifiableTerminals },
@@ -71,7 +70,6 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
       { attachRuntimeWorktreeAgentRowWaits },
       { compareWorktreePs }
     ] = await Promise.all([
-      import('./runtime-worktree-agent-sources'),
       import('./runtime-worktree-ps-summaries'),
       import('./runtime-worktree-ps-activity'),
       import('./runtime-worktree-ps-unverifiable-terminals'),
@@ -121,7 +119,7 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
         readChatStatus: readStructuredSummary,
         getSummary
       })
-    const rowSources = collectRuntimeWorktreeAgentSources({
+    const { rowSources, tabRanksOf } = await this.worktreeAgentRowInputs({
       mirroredWorktreeIdByTabId,
       connectedPtyEvidence,
       hookSnapshots: this.paneAgentStatuses(undefined, savedAgentRecords),
@@ -134,7 +132,8 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
       orchestrationByPaneKey: this.agentOrchestrationByPaneKey(),
       getSummary,
       conversationName: this.orchestrationSenderNames.agentRowNamer(),
-      agentList: this.readAgentListPublication()
+      agentList: this.readAgentListPublication(),
+      tabRanksOf
     })
 
     // Apply per-host pagination so hosts sorting last cannot disappear behind a global cap (#18104).

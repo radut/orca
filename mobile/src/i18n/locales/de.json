@@ -4290,9 +4290,6 @@
       "yes": "Ja"
     },
     "tabsSheet": {
-      "needsYou": "Benötigt dich",
-      "working": "In Arbeit",
-      "everythingElse": "Alles andere",
       "closeTab": "{{title}} schließen",
       "panes_one": "{{count}} Bereich",
       "panes_other": "{{count}} Bereiche",
@@ -4300,7 +4297,6 @@
       "stopWaiting": "{{title}} wartet auf dich. Beim Schließen des Tabs wird der Agent gestoppt.",
       "stopWorking": "{{title}} arbeitet noch. Beim Schließen des Tabs wird der Agent gestoppt.",
       "stopConfirm": "Stoppen und schließen",
-      "olderCount": "Ältere: {{count}}",
       "closeFinished_one": "{{count}} erledigten Tab schließen",
       "closeFinished_other": "{{count}} erledigte Tabs schließen",
       "closeFinishedTitle_one": "{{count}} erledigten Tab schließen?",

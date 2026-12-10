@@ -4278,9 +4278,6 @@
       "yes": "はい"
     },
     "tabsSheet": {
-      "needsYou": "確認が必要",
-      "working": "作業中",
-      "everythingElse": "その他",
       "closeTab": "{{title}} を閉じる",
       "panes_one": "{{count}} 個のペイン",
       "panes_other": "{{count}} 個のペイン",
@@ -4288,7 +4285,6 @@
       "stopWaiting": "{{title}} はあなたの対応を待っています。タブを閉じると停止します。",
       "stopWorking": "{{title}} はまだ作業中です。タブを閉じると停止します。",
       "stopConfirm": "停止して閉じる",
-      "olderCount": "以前の {{count}} 件",
       "closeFinished_other": "完了した {{count}} 個のタブを閉じる",
       "closeFinishedTitle_other": "完了した {{count}} 個のタブを閉じますか？"
     },
