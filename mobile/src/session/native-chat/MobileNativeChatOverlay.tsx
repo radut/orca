@@ -37,6 +37,7 @@ import { MobileMarkdownLinksContext } from '../../components/markdown/links/mobi
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useChatOverlayStatus } from './status/use-mobile-chat-overlay-status'
+import { useMobileWorkerDockOwner } from './input/tasks/use-mobile-worker-dock-actions'
 
 export type MobileNativeChatOverlayProps = {
   controller: MobileNativeChatController
@@ -143,6 +144,7 @@ export function MobileNativeChatOverlayContent({
   useLayoutEffect(() => senderSource?.updateDock(dockWorkers), [senderSource, dockWorkers])
   useLayoutEffect(() => () => senderSource?.updateDock(), [senderSource])
   const queued = controller.nativeChatQueued
+  const workerDockOwner = useMobileWorkerDockOwner(controller.nativeChatItemSource, onToast)
   const composerTray = useMobileNativeChatComposerTray({
     queued: {
       cards: queued.cards,
@@ -165,7 +167,8 @@ export function MobileNativeChatOverlayContent({
     taskList,
     backgroundTasks: controller.nativeChatBackgroundTasks,
     workerDock: controller.nativeChatWorkerDock,
-    workerApprovals: controller.nativeChatWorkerApprovals.open
+    workerApprovals: controller.nativeChatWorkerApprovals.open,
+    workerDockOwner
   })
   const visuals = useMobileNativeChatVisualRenderer(controller.nativeChatVisualSource)
   const replyReveals = useMobileNativeChatReplyReveals(folded, streaming !== null, sendSurfaceId)

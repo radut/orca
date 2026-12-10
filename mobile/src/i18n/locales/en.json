@@ -2268,7 +2268,21 @@
         "statePlace": "{{state}} · {{place}}",
         "thisComputer": "This computer",
         "poolPod": "Pool pod",
-        "pairedHost": "Paired host"
+        "pairedHost": "Paired host",
+        "poolNamedPod": "{{pool}} pod",
+        "newWorker": "New worker",
+        "newWorkerTitle": "New worker",
+        "newWorkerHint": "It starts as a worker of this chat and reports back here.",
+        "newWorkerTask": "What should it do?",
+        "newWorkerCancel": "Cancel",
+        "newWorkerInPool": "New worker in pool {{pool}}",
+        "newWorkerHere": "New worker on this computer",
+        "newWorkerStarting": "Starting…",
+        "moveName": "Move {{name}} to another computer",
+        "moveHere": "This computer",
+        "moveNotWorker": "Not a worker: make it one in Fleet.",
+        "moveFailed": "Couldn't move this worker",
+        "moveStarted": "Moving to {{name}}…"
       },
       "slashCommandDescriptions": {
         "newChat": "Start a new chat",
