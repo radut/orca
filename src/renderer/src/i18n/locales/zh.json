@@ -32043,10 +32043,10 @@
     },
     "moveDialog": {
       "title": "迁移 {{name}}？",
-      "description": "它会在当前回合结束时迁移，并在那里从该回合继续。",
       "confirm": "迁移",
       "none": "现在没有其他在线主机接收工作。",
-      "target": "目标主机"
+      "target": "目标主机",
+      "queuedDescription": "若处于空闲，会立即迁移。若正处于某个回合，迁移会加入队列并在该回合结束时执行；之后在那里从该回合继续。"
     },
     "drain": {
       "waiting": "等待回合结束",
@@ -32138,7 +32138,8 @@
       "startBlocked": "一个启动被拒绝：{{reason}}",
       "movedFresh": "一个 worker 从 {{from}} 迁移到 {{to}} 并重新开始",
       "resumed": "一个 worker 在 {{to}} 上恢复（原在 {{from}}），从第 {{turn}} 回合起",
-      "moved": "一个 worker 从 {{from}} 迁移到 {{to}}，从第 {{turn}} 回合继续"
+      "moved": "一个 worker 从 {{from}} 迁移到 {{to}}，从第 {{turn}} 回合继续",
+      "queuedMoveFailed": "排队中的迁移到 {{to}} 未执行：{{reason}}"
     },
     "join": {
       "generate": "生成 worker 加入链接…",
@@ -32286,6 +32287,13 @@
       "bot": "机器人 {{name}}",
       "more": "另外 {{n}} 个",
       "placed": "已分派的 worker（{{n}}）"
+    },
+    "queuedMove": {
+      "queued": "已加入队列：当前回合结束后迁移到 {{host}}",
+      "warning": "届时可能无法执行：{{reason}}",
+      "badge": "本回合结束后迁移到 {{host}}",
+      "moving": "正在迁移到 {{host}}…",
+      "cancel": "取消迁移"
     }
   }
 }

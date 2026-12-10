@@ -34276,10 +34276,10 @@
     },
     "moveDialog": {
       "title": "Move {{name}}?",
-      "description": "It moves at the end of its current turn and continues there from that turn.",
       "confirm": "Move",
       "none": "No other live host takes work now.",
-      "target": "Target host"
+      "target": "Target host",
+      "queuedDescription": "It moves now if it is resting. If it is in a turn, the move is queued and runs when that turn ends; it continues there from that turn."
     },
     "drain": {
       "waiting": "waiting for its turn to end",
@@ -34371,7 +34371,8 @@
       "startBlocked": "A start was refused: {{reason}}",
       "movedFresh": "A worker moved from {{from}} to {{to}} and started over",
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
-      "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}"
+      "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}",
+      "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}"
     },
     "join": {
       "generate": "Generate worker join link…",
@@ -34519,6 +34520,13 @@
       "bot": "bot {{name}}",
       "more": "and {{n}} more",
       "placed": "Placed workers ({{n}})"
+    },
+    "queuedMove": {
+      "queued": "Queued: moves to {{host}} when the current turn ends",
+      "warning": "It may not run then: {{reason}}",
+      "badge": "Moving to {{host}} after this turn",
+      "moving": "Moving to {{host}}…",
+      "cancel": "Cancel move"
     }
   }
 }

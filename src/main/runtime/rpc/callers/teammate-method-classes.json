@@ -1384,7 +1384,9 @@
     "review.autoReview.get",
     "review.autoReview.set",
     "review.cancel",
-    "review.subscribe"
+    "review.subscribe",
+    "orchestration.workerMoveCancel",
+    "orchestration.fleetWorkerMoveCancel"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],

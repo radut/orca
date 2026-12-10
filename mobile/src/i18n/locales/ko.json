@@ -9080,7 +9080,10 @@
     "notAvailable": "사용할 수 없음",
     "coordinator": {
       "selfTitle": "이 코디네이터",
-      "self": "이 코디네이터"
+      "self": "이 코디네이터",
+      "basic": "기본 모드: 코디네이터 하나, 대기 없음",
+      "unavailable": "HA 켜짐. 지금은 상태를 알 수 없습니다",
+      "ha": "HA: 리더 {{leader}}({{since}}부터), 마지막 인계 {{takeover}}, 복제 지연 {{lag}}"
     },
     "host": {
       "lastSeen": "마지막 응답 {{age}}",
@@ -9160,7 +9163,7 @@
     },
     "moveDialog": {
       "target": "대상 호스트",
-      "description": "현재 턴이 끝날 때 이동하고 그곳에서 그 턴부터 이어갑니다."
+      "queuedDescription": "쉬고 있으면 지금 이동합니다. 턴 중이면 이동이 대기열에 들어가 그 턴이 끝날 때 실행되고, 그 턴부터 이어서 진행합니다."
     },
     "suspendDialog": {
       "title": "{{name}}의 유휴 멤버를 일시 중지할까요?",
@@ -9252,6 +9255,60 @@
     },
     "agents": {
       "more": "외 {{n}}개"
+    },
+    "queuedMove": {
+      "badge": "이번 턴 후 {{host}}(으)로 이동",
+      "moving": "{{host}}(으)로 이동 중…",
+      "queued": "대기열에 추가됨: 현재 턴이 끝나면 {{host}}(으)로 이동합니다",
+      "warning": "그때 실행되지 않을 수 있습니다: {{reason}}",
+      "cancel": "이동 취소"
+    },
+    "state": {
+      "live": "활성",
+      "suspect": "응답 없음",
+      "away": "부재",
+      "left": "떠남",
+      "lost": "잃음",
+      "workerRunning": "워커 1개 실행 중",
+      "workersRunning": "워커 {{n}}개 실행 중",
+      "noPlaced": "배치된 워커 없음"
+    },
+    "age": {
+      "seconds": "{{n}}초 전",
+      "minutes": "{{n}}분 전",
+      "hours": "{{n}}시간 전",
+      "days": "{{n}}일 전"
+    },
+    "reason": {
+      "sleepNotice": "절전 알림",
+      "silent": "유예 시간이 지나도록 응답 없음",
+      "owner": "사용자가 표시함",
+      "poolSuspended": "풀 멤버 일시 중지됨",
+      "evidenceGone": "Pod 또는 볼륨이 사라짐",
+      "userConfirmed": "사용자가 잃음으로 확인함",
+      "awayTtl": "너무 오래 부재"
+    },
+    "event": {
+      "hostSuspect": "{{name}}이(가) 응답을 멈췄습니다",
+      "hostLive": "{{name}}이(가) 다시 응답합니다",
+      "hostAway": "{{name}}이(가) 부재 상태가 되었습니다({{reason}})",
+      "hostWoke": "{{name}}이(가) 깨어났습니다",
+      "hostRestarted": "{{name}}이(가) 다시 시작했습니다",
+      "hostLost": "{{name}} 잃음({{reason}})",
+      "hostLeft": "{{name}}이(가) 플릿을 떠났습니다",
+      "drainStarted": "{{name}} 비우는 중",
+      "drainEnded": "{{name}}이(가) 다시 작업을 받습니다",
+      "poolGrew": "풀 {{pool}} 확장: {{name}}",
+      "poolSuspended": "풀 {{pool}}: {{name}} 일시 중지됨",
+      "poolResumed": "풀 {{pool}}: {{name}} 다시 시작됨",
+      "poolRemoved": "풀 {{pool}}: {{name}} 제거됨",
+      "poolFailed": "풀 {{pool}}: {{name}} 실패",
+      "startQueued": "시작이 대기 중입니다: {{reason}}",
+      "startBlocked": "시작이 거부되었습니다: {{reason}}",
+      "movedFresh": "워커가 {{from}}에서 {{to}}(으)로 옮겨 처음부터 다시 시작했습니다",
+      "resumed": "워커가 {{to}}에서 다시 시작했습니다({{from}}에 있었음). 턴 {{turn}}부터",
+      "moved": "워커가 {{from}}에서 {{to}}(으)로 옮겨 턴 {{turn}}부터 이어갑니다",
+      "queuedMoveFailed": "대기열에 있던 {{to}}(으)로의 이동이 실행되지 않았습니다: {{reason}}"
     }
   },
   "hostFolders": {

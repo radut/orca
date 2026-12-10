@@ -74,3 +74,8 @@ export const SessionArchiveImportCommitParams = lazyZodSchema(() =>
 
 /** Where a worker can move: this computer and every paired server. */
 export const WorkerMoveTargetsParams = lazyZodSchema(() => z.object({}))
+
+/** `worker-move --cancel`: drop the move queued for a worker's turn end. */
+export const WorkerMoveCancelParams = lazyZodSchema(() =>
+  z.object({ dispatch: z.string().min(1), from: z.string().min(1) })
+)

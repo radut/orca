@@ -8633,7 +8633,10 @@
     "notAvailable": "無法取得",
     "coordinator": {
       "selfTitle": "此協調器",
-      "self": "此協調器"
+      "self": "此協調器",
+      "basic": "基本模式：一個協調器，無備用",
+      "unavailable": "已開啟 HA；目前無法取得其狀態",
+      "ha": "HA：領導者 {{leader}}，自 {{since}}；上次接管 {{takeover}}；複本延遲 {{lag}}"
     },
     "host": {
       "lastSeen": "上次回應 {{age}}",
@@ -8711,7 +8714,7 @@
     },
     "moveDialog": {
       "target": "目標主機",
-      "description": "它會在目前回合結束時遷移，並在那裡從該回合繼續。"
+      "queuedDescription": "若處於閒置，會立即遷移。若正處於某個回合，遷移會加入佇列並在該回合結束時執行；之後在那裡從該回合繼續。"
     },
     "suspendDialog": {
       "title": "暫停 {{name}} 的閒置成員？",
@@ -8720,6 +8723,60 @@
     },
     "projectDialog": {
       "max": "同時執行的 worker"
+    },
+    "queuedMove": {
+      "badge": "本回合結束後遷移到 {{host}}",
+      "moving": "正在遷移到 {{host}}…",
+      "queued": "已加入佇列：目前回合結束後遷移到 {{host}}",
+      "warning": "屆時可能無法執行：{{reason}}",
+      "cancel": "取消遷移"
+    },
+    "state": {
+      "live": "線上",
+      "suspect": "無回應",
+      "away": "離開",
+      "left": "已退出",
+      "lost": "已遺失",
+      "workerRunning": "1 個 Worker 正在執行",
+      "workersRunning": "{{n}} 個 Worker 正在執行",
+      "noPlaced": "沒有已分派的 worker"
+    },
+    "age": {
+      "seconds": "{{n}} 秒前",
+      "minutes": "{{n}} 分鐘前",
+      "hours": "{{n}} 小時前",
+      "days": "{{n}} 天前"
+    },
+    "reason": {
+      "sleepNotice": "睡眠通知",
+      "silent": "超過寬限期仍無回應",
+      "owner": "由你標示",
+      "poolSuspended": "集區成員已暫停",
+      "evidenceGone": "其 Pod 或磁碟區已不存在",
+      "userConfirmed": "由你確認遺失",
+      "awayTtl": "離開時間過長"
+    },
+    "event": {
+      "hostSuspect": "{{name}} 停止回應",
+      "hostLive": "{{name}} 恢復回應",
+      "hostAway": "{{name}} 已離開（{{reason}}）",
+      "hostWoke": "{{name}} 已喚醒",
+      "hostRestarted": "{{name}} 已重新啟動",
+      "hostLost": "{{name}} 已遺失（{{reason}}）",
+      "hostLeft": "{{name}} 已退出機群",
+      "drainStarted": "正在清空 {{name}}",
+      "drainEnded": "{{name}} 重新接收工作",
+      "poolGrew": "集區 {{pool}} 擴充：{{name}}",
+      "poolSuspended": "集區 {{pool}}：{{name}} 已暫停",
+      "poolResumed": "集區 {{pool}}：{{name}} 已恢復",
+      "poolRemoved": "集區 {{pool}}：{{name}} 已移除",
+      "poolFailed": "集區 {{pool}}：{{name}} 失敗",
+      "startQueued": "一個啟動在等待：{{reason}}",
+      "startBlocked": "一個啟動被拒絕：{{reason}}",
+      "movedFresh": "一個 worker 從 {{from}} 遷移到 {{to}} 並重新開始",
+      "resumed": "一個 worker 在 {{to}} 上恢復（原在 {{from}}），從第 {{turn}} 回合起",
+      "moved": "一個 worker 從 {{from}} 遷移到 {{to}}，從第 {{turn}} 回合繼續",
+      "queuedMoveFailed": "佇列中遷移到 {{to}} 的操作未執行：{{reason}}"
     }
   },
   "hostFolders": {

@@ -8639,7 +8639,10 @@
     "notAvailable": "取得できません",
     "coordinator": {
       "selfTitle": "このコーディネーター",
-      "self": "このコーディネーター"
+      "self": "このコーディネーター",
+      "basic": "基本モード: コーディネーター 1 台、予備なし",
+      "unavailable": "HA オン。状態は現在取得できません",
+      "ha": "HA: リーダー {{leader}}（{{since}} から）、最後の引き継ぎ {{takeover}}、レプリカ遅延 {{lag}}"
     },
     "host": {
       "lastSeen": "最終応答 {{age}}",
@@ -8719,7 +8722,7 @@
     },
     "moveDialog": {
       "target": "移動先ホスト",
-      "description": "現在のターンの終わりに移動し、移動先でそのターンから続けます。"
+      "queuedDescription": "休止中ならすぐに移動します。ターンの途中なら移動はキューに入り、そのターンの終了時に実行され、そのターンから移動先で続行します。"
     },
     "suspendDialog": {
       "title": "{{name}} のアイドルなメンバーを一時停止しますか？",
@@ -8811,6 +8814,60 @@
     },
     "agents": {
       "more": "ほか {{n}} 件"
+    },
+    "queuedMove": {
+      "badge": "このターンの後に {{host}} へ移動",
+      "moving": "{{host}} へ移動中…",
+      "queued": "キューに追加しました: 現在のターンが終わると {{host}} に移動します",
+      "warning": "その時点で実行できない可能性があります: {{reason}}",
+      "cancel": "移動をキャンセル"
+    },
+    "state": {
+      "live": "稼働中",
+      "suspect": "応答なし",
+      "away": "不在",
+      "left": "離脱",
+      "lost": "喪失",
+      "workerRunning": "ワーカー1件が実行中",
+      "workersRunning": "ワーカー{{n}}件が実行中",
+      "noPlaced": "配置済みワーカーなし"
+    },
+    "age": {
+      "seconds": "{{n}} 秒前",
+      "minutes": "{{n}} 分前",
+      "hours": "{{n}} 時間前",
+      "days": "{{n}} 日前"
+    },
+    "reason": {
+      "sleepNotice": "スリープ通知",
+      "silent": "猶予時間を超えて応答なし",
+      "owner": "あなたが設定",
+      "poolSuspended": "プールのメンバーが一時停止",
+      "evidenceGone": "Pod またはボリュームが消えました",
+      "userConfirmed": "あなたが喪失を確認",
+      "awayTtl": "不在が長すぎます"
+    },
+    "event": {
+      "hostSuspect": "{{name}} が応答しなくなりました",
+      "hostLive": "{{name}} が再び応答しています",
+      "hostAway": "{{name}} が不在になりました（{{reason}}）",
+      "hostWoke": "{{name}} が復帰しました",
+      "hostRestarted": "{{name}} が再起動しました",
+      "hostLost": "{{name}} を喪失（{{reason}}）",
+      "hostLeft": "{{name}} がフリートから離脱しました",
+      "drainStarted": "{{name}} をドレイン中",
+      "drainEnded": "{{name}} が再び作業を受け付けます",
+      "poolGrew": "プール {{pool}} が拡大: {{name}}",
+      "poolSuspended": "プール {{pool}}: {{name}} を一時停止",
+      "poolResumed": "プール {{pool}}: {{name}} を再開",
+      "poolRemoved": "プール {{pool}}: {{name}} を削除",
+      "poolFailed": "プール {{pool}}: {{name}} が失敗",
+      "startQueued": "起動が待機中: {{reason}}",
+      "startBlocked": "起動が拒否されました: {{reason}}",
+      "movedFresh": "ワーカーが {{from}} から {{to}} へ移動し、最初からやり直しました",
+      "resumed": "ワーカーが {{to}} で再開しました（{{from}} から）。ターン {{turn}} から",
+      "moved": "ワーカーが {{from}} から {{to}} へ移動し、ターン {{turn}} から再開しました",
+      "queuedMoveFailed": "キューに入っていた {{to}} への移動は実行されませんでした: {{reason}}"
     }
   },
   "hostFolders": {
