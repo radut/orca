@@ -6,8 +6,12 @@ import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-
 import type { WorktreeWithInlineLineage } from '../../../../../../shared/worktree/lineage/workspace-lineage-graph'
 import type { WorktreeLineage } from '../../../../../../shared/worktree/lineage-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
-import { computeVisibleWorktrees, type VisibleWorktreeOptions } from './compute-visible-worktrees'
+import {
+  computeVisibleWorktreesMarkingHidden,
+  type VisibleWorktreeOptions
+} from './compute-visible-worktrees'
 import { countRepoStats } from './incremental-stamp-sort-delta'
+import { haveSameVisibleOptions } from './visible-worktree-options-equality'
 
 export type IncrementalVisibleWorktreesState = {
   readonly rowsByRepo: Record<string, Worktree[]>
@@ -15,56 +19,13 @@ export type IncrementalVisibleWorktreesState = {
   readonly options: VisibleWorktreeOptions
   readonly hiddenVmCheckouts: PendingVmCheckoutIndex
   readonly visibleWorktrees: Worktree[]
+  /** Forced rows the filters alone would hide, tagged Hidden in the list. */
+  readonly filterHiddenIdentities: ReadonlySet<string>
   readonly repoKeyCount: number
   readonly hasSameHostDuplicates: boolean
 }
 
 type WorktreeReplacement = { prev: Worktree; next: Worktree }
-
-function sameOptionalStringList(
-  a: readonly string[] | undefined,
-  b: readonly string[] | undefined
-): boolean {
-  return (
-    a === b ||
-    (a !== undefined && b !== undefined && a.length === b.length && a.every((v, i) => v === b[i]))
-  )
-}
-
-function haveSameVisibleOptions(a: VisibleWorktreeOptions, b: VisibleWorktreeOptions): boolean {
-  return (
-    a.filterRepoIds === b.filterRepoIds &&
-    a.showSleepingWorkspaces === b.showSleepingWorkspaces &&
-    a.tabsByWorktree === b.tabsByWorktree &&
-    a.ptyIdsByTabId === b.ptyIdsByTabId &&
-    a.browserTabsByWorktree === b.browserTabsByWorktree &&
-    a.worktreeIdsWithLiveAgent === b.worktreeIdsWithLiveAgent &&
-    a.worktreeIdsWithStructuredChat === b.worktreeIdsWithStructuredChat &&
-    a.sleepingSweepExemptWorktreeIds === b.sleepingSweepExemptWorktreeIds &&
-    a.botListedWorktreeIdentities === b.botListedWorktreeIdentities &&
-    a.hideDefaultBranchWorkspace === b.hideDefaultBranchWorkspace &&
-    a.hideAutomationGeneratedWorkspaces === b.hideAutomationGeneratedWorkspaces &&
-    a.hideCliCreatedWorkspaces === b.hideCliCreatedWorkspaces &&
-    a.hideDetachedHeadWorkspaces === b.hideDetachedHeadWorkspaces &&
-    a.hideWorkspacesFromOtherDevices === b.hideWorkspacesFromOtherDevices &&
-    a.hideWorkspacesByStatus === b.hideWorkspacesByStatus &&
-    a.hiddenWorkspaceStatusIds === b.hiddenWorkspaceStatusIds &&
-    a.statusColumns === b.statusColumns &&
-    a.pairedDeviceIdsByEnvironment === b.pairedDeviceIdsByEnvironment &&
-    a.alwaysShowDefaultBranchWorkspace === b.alwaysShowDefaultBranchWorkspace &&
-    a.repoMap === b.repoMap &&
-    a.hiddenProjects === b.hiddenProjects &&
-    a.workspaceHostScope === b.workspaceHostScope &&
-    a.visibleWorkspaceHostIds === b.visibleWorkspaceHostIds &&
-    a.defaultHostId === b.defaultHostId &&
-    a.worktreeLineageById === b.worktreeLineageById &&
-    a.lineageParentIdentities === b.lineageParentIdentities &&
-    a.injectLineageAncestors === b.injectLineageAncestors &&
-    a.preserveLineageParentOrder === b.preserveLineageParentOrder &&
-    a.sortedByHostIdentity === b.sortedByHostIdentity &&
-    sameOptionalStringList(a.forcedVisibleWorktreeIds, b.forcedVisibleWorktreeIds)
-  )
-}
 
 function haveSameVisibilityFields(a: Worktree, b: Worktree, checkBranchAndHead: boolean): boolean {
   return (
@@ -217,16 +178,15 @@ function fullComputeVisibleWorktrees(
 ): IncrementalVisibleWorktreesState {
   const indexedAll = getIndexedAllWorktrees(worktreesByRepo)
   const { rawCount, repoKeyCount } = countRepoStats(worktreesByRepo)
-  const visibleWorktrees = withoutHiddenVmWorktrees(
-    computeVisibleWorktrees(worktreesByRepo, sortedIds, options),
-    hiddenVmCheckouts
-  )
+  const visible = computeVisibleWorktreesMarkingHidden(worktreesByRepo, sortedIds, options)
+  const visibleWorktrees = withoutHiddenVmWorktrees(visible.worktrees, hiddenVmCheckouts)
   return {
     rowsByRepo: worktreesByRepo,
     sortedIds,
     options,
     hiddenVmCheckouts,
     visibleWorktrees,
+    filterHiddenIdentities: visible.filterHiddenIdentities,
     repoKeyCount,
     hasSameHostDuplicates: rawCount !== indexedAll.length
   }
