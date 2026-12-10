@@ -918,7 +918,8 @@
       "imageCountLimit": "В одном сообщении можно прикрепить до {{max}} изображений. Удалите другие изображения или разделите снимок экрана.",
       "disconnected": "Не удалось прикрепить (нет соединения)",
       "imageTooLarge": "Изображение слишком большое для прикрепления",
-      "permissionDenied": "Нет доступа к фото"
+      "permissionDenied": "Нет доступа к фото",
+      "cameraPermissionDenied": "Нет доступа к камере"
     },
     "textAttachmentPreview": {
       "unreadableReply": "Не удалось прочитать ответ для вложения. Повторите попытку.",
@@ -4167,7 +4168,8 @@
       "attachFailed": "Не удалось прикрепить изображение",
       "disconnected": "Не удалось прикрепить (нет подключения)",
       "imageTooLarge": "Изображение слишком большое для прикрепления",
-      "permissionDenied": "Нет доступа к фото"
+      "permissionDenied": "Нет доступа к фото",
+      "cameraPermissionDenied": "Нет доступа к камере"
     },
     "useMarkdownActions": {
       "copyFailed": "Не удалось скопировать",
@@ -4389,6 +4391,14 @@
       "unreachable": "Чат агента {{agent}} пока недоступен. Повторите через минуту.",
       "paneUnavailable": "Панели агента больше нет."
     },
+    "nativeChatAddContext": {
+      "title": "Добавить контекст",
+      "photos": "Фото",
+      "attachSelected": "Прикрепить ({{count}})",
+      "camera": "Камера",
+      "choosePhotos": "Выбрать фото",
+      "recentPhoto": "Недавнее фото"
+    },
     "nativeChatView": {
       "linkedMessageMissing": "Не удалось найти это сообщение.",
       "loading": "Загрузка разговора…"
@@ -4482,7 +4492,8 @@
       "desktopOnly": "Доступно в приложении на компьютере"
     },
     "terminalInputActions": {
-      "attach": "Прикрепить фото или файл"
+      "attach": "Прикрепить фото или файл",
+      "takePhoto": "Сделать фото"
     },
     "sidebar": {
       "backTo": "Назад: {{title}}",

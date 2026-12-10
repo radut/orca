@@ -878,7 +878,8 @@
       "imageCountLimit": "Puedes adjuntar hasta {{max}} imágenes por mensaje. Quita otras imágenes o divide la captura de pantalla.",
       "disconnected": "No se pudo adjuntar (sin conexión)",
       "imageTooLarge": "Imagen demasiado grande para adjuntarla",
-      "permissionDenied": "Permiso de acceso a las fotos denegado"
+      "permissionDenied": "Permiso de acceso a las fotos denegado",
+      "cameraPermissionDenied": "Permiso de cámara denegado"
     },
     "textAttachmentPreview": {
       "unreadableReply": "La respuesta del adjunto no se puede leer. Inténtalo de nuevo.",
@@ -4051,7 +4052,8 @@
       "attachFailed": "No se pudo adjuntar",
       "disconnected": "No se pudo adjuntar (desconectado)",
       "imageTooLarge": "Imagen demasiado grande para adjuntarla",
-      "permissionDenied": "Acceso a las fotos denegado"
+      "permissionDenied": "Acceso a las fotos denegado",
+      "cameraPermissionDenied": "Permiso de cámara denegado"
     },
     "useMarkdownActions": {
       "copyFailed": "No se pudo copiar",
@@ -4273,6 +4275,14 @@
       "unreachable": "El chat de {{agent}} aún no está disponible. Vuelve a intentarlo en un momento.",
       "paneUnavailable": "El panel del agente ya no está disponible."
     },
+    "nativeChatAddContext": {
+      "title": "Añadir contexto",
+      "photos": "Fotos",
+      "attachSelected": "Adjuntar ({{count}})",
+      "camera": "Cámara",
+      "choosePhotos": "Elegir fotos",
+      "recentPhoto": "Foto reciente"
+    },
     "nativeChatView": {
       "linkedMessageMissing": "No se pudo encontrar ese mensaje.",
       "loading": "Cargando conversación…"
@@ -4365,7 +4375,8 @@
       "desktopOnly": "Disponible en la app de escritorio"
     },
     "terminalInputActions": {
-      "attach": "Adjuntar una foto o un archivo"
+      "attach": "Adjuntar una foto o un archivo",
+      "takePhoto": "Hacer una foto"
     },
     "sidebar": {
       "backTo": "Volver a {{title}}",
