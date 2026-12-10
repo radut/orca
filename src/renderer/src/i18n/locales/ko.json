@@ -21580,6 +21580,13 @@
       "runReplyLabel": "명령에 응답",
       "runReplyPlaceholder": "응답을 입력하고 Enter로 보내기",
       "runStop": "중지",
+      "runUpdateHost": "실행하려면 {{host}}의 Orca를 업데이트하세요",
+      "runAsShell": "셸로 실행",
+      "runAsShellTitle": "이 블록을 셸 명령으로 실행할까요?",
+      "runAsShellWhere": "이 컴퓨터의 {{folder}}에서 실행됩니다.",
+      "runAsShellWhereHost": "{{host}}의 {{folder}}에서 실행됩니다.",
+      "runAsShellConfirm": "실행",
+      "codeBlockMore": "추가 작업",
       "runShowOutput": "출력 표시",
       "runHideOutput": "출력 숨기기",
       "context": {

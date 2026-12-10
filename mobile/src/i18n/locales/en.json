@@ -1954,7 +1954,12 @@
       "runFailed": "Could not run it",
       "runTimedOut": "Stopped after running too long",
       "runWaiting": "Waiting for input",
-      "runInteract": "Interact"
+      "runInteract": "Interact",
+      "runUpdateHost": "Update Orca on this computer to run this",
+      "runAsShell": "Run as shell",
+      "runAsShellTitle": "Run this block as shell commands?",
+      "moreActions": "More actions",
+      "cancel": "Cancel"
     },
     "markdownCarousel": {
       "label": "Image carousel",
