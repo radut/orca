@@ -10405,7 +10405,6 @@
     "budgetDialog": {
       "ram": "RAM de workers (GiB)",
       "cpu": "CPU de workers",
-      "max": "Workers a la vez",
       "title": "Presupuesto de workers en {{name}}"
     },
     "dialog": {
