@@ -9740,7 +9740,8 @@
     "tab": {
       "hosts": "Hosts ({{n}})",
       "pools": "Pools ({{n}})",
-      "events": "Events"
+      "events": "Events",
+      "history": "History"
     },
     "budgetDialog": {
       "ram": "Worker RAM (GiB)",
@@ -10017,6 +10018,38 @@
       "lendTitle": "Lend this coordinator’s logins to {{name}}?",
       "lendConfirm": "Logins from coordinator gives {{name}} full access, this coordinator’s logins included. Choose it only for a machine you control.",
       "lendLogins": "Lend logins"
+    },
+    "history": {
+      "strip": "Busy time per hour over the last 24 hours",
+      "empty": "Nothing finished here in the last 24 hours.",
+      "emptyWeek": "Nothing finished here in the last 7 days.",
+      "showMore": "Show more",
+      "showWeek": "Show the last 7 days",
+      "underMinute": "under 1 min",
+      "hoursMinutes": "{{h}} h {{m}} min",
+      "jobsToday": "jobs today: {{n}}",
+      "busyToday": "busy {{time}}",
+      "failuresToday": "failed: {{n}}",
+      "outcome": {
+        "done": "done",
+        "failed": "failed",
+        "stopped": "stopped",
+        "moved": "moved"
+      },
+      "aPod": "a pod",
+      "pod": {
+        "created": "{{name}} started",
+        "deleted": "{{name}} removed",
+        "failed": "{{name}} failed",
+        "suspended": "{{name}} suspended",
+        "resumed": "{{name}} resumed"
+      },
+      "thisComputer": "this computer",
+      "poolPod": "pool {{pool}}, pod {{name}}"
+    },
+    "worker": {
+      "minutes": "{{n}} min",
+      "hours": "{{n}} h"
     }
   },
   "hostRunLocation": {
