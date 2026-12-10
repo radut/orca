@@ -8797,7 +8797,6 @@
     "budgetDialog": {
       "ram": "Worker-RAM (GiB)",
       "cpu": "Worker-CPUs",
-      "max": "Worker gleichzeitig",
       "title": "Worker-Budget auf {{name}}"
     },
     "dialog": {
