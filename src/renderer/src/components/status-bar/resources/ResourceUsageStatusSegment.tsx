@@ -224,6 +224,7 @@ export function ResourceUsageStatusSegment(): React.JSX.Element {
               </div>
               {fleet ? (
                 <ResourceFleetUsage
+                  fleet={fleet}
                   coordinatorLabel={coordinatorLabel(fleet, localHostLabel(t))}
                   workers={fleetWorkerHosts(picks, fleet)}
                   pick={pick}
