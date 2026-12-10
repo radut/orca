@@ -1055,6 +1055,10 @@ const ORCA_CLI_BOTS_REFERENCE_MARKDOWN = [
   "",
   "A webhook is an automation started with `--on \"webhook.call ...\"`. No command prints its URL or key: the owner copies the URL with Copy URL on the automation's card in Orca. When the owner asks for the URL, tell them where that card is (this chat, or the bot's Chat when the conversation is a Slack, Linear or GitHub thread). Never build a URL from a hook id.",
   "",
+  "## Secrets",
+  "",
+  "When a task needs a token, password or key you don't have, never ask for it in a message: a value typed into a chat stays in its transcript. Run `ORCA secret request --name <NAME> --why \"<what it is for>\" --scope once -- <command>`. Your owner types the value on a masked card in Orca on their computer or phone, and the command runs with `<NAME>` in its environment. You see `<NAME> provided` followed by the command's own output with the value replaced by `[redacted:<NAME>]`, and the exit code is the command's. If you see `<NAME> declined` or `<NAME> expired` (the card went unanswered), the command did not run and the exit code is 1. Read the output before you report the result. `--scope once` keeps nothing, so ask again when a later command needs the value. Use `--scope bot` only when your owner wants the project to keep the value: it is sealed as a secret of your project, and it replaces a project secret already named `<NAME>` (including one bound to a connector). Your own later turns still don't receive it. Terminals and coding agents started in that project afterwards get it, but ones already running and bots don't. Never print, echo or save the value.",
+  "",
 ].join('\n')
 
 // oxfmt-ignore
