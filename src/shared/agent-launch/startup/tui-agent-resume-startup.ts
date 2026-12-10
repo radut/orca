@@ -37,6 +37,8 @@ export function buildAgentResumeStartupPlan(args: {
   isRemote?: boolean
   /** The caller chose the terminal folder on purpose, so Codex must not ask for the recorded one. */
   resumeInLaunchCwd?: boolean
+  /** The transcript names another host's folder (a moved worker); its session cwd is this host's. */
+  resumeInSessionCwd?: boolean
   /** Folder the resume shell starts in; an agent recorded elsewhere is resumed from its own folder (#16960). */
   launchCwd?: string | null
   /** Open a copy of the conversation instead of re-entering it; null for agents that cannot. */
@@ -54,10 +56,19 @@ export function buildAgentResumeStartupPlan(args: {
   if (!resumeArgv) {
     return null
   }
-  // Codex otherwise asks for its old folder, even if deleted (#17745). Keep before resume so argv removal preserves the folder choice.
+  // Codex otherwise asks for its old folder, even if deleted (#17745); --cd names the folder outright.
+  // Keep before resume so argv removal preserves the folder choice.
+  const codexFolder = args.resumeInLaunchCwd
+    ? args.launchCwd
+    : args.resumeInSessionCwd
+      ? (args.providerSession.cwd ?? args.launchCwd)
+      : null
+  const codexCd = codexFolder
+    ? ['--cd', parseWslUncPath(codexFolder)?.linuxPath ?? codexFolder]
+    : []
   const argv =
-    args.agent === 'codex' && args.resumeInLaunchCwd
-      ? [resumeArgv[0], '-c', 'tui.resume_cwd=current', ...resumeArgv.slice(1)]
+    args.agent === 'codex' && (args.resumeInLaunchCwd || args.resumeInSessionCwd)
+      ? [resumeArgv[0], '-c', 'tui.resume_cwd=current', ...codexCd, ...resumeArgv.slice(1)]
       : resumeArgv
   const shell = resolveStartupShell(args.platform, args.shell)
   // Why: Codex restores a resumed thread's saved permissions unless the launch passes one, so

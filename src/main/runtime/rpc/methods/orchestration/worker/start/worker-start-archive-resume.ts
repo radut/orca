@@ -181,7 +181,8 @@ export async function reopenArchivedWorker(
     args.worktreeId,
     resume.session,
     args.dispatchId,
-    args.launch.accountEnv
+    args.launch.accountEnv,
+    { resumeInWorktree: true }
   )
 }
 
