@@ -1474,7 +1474,8 @@
         "noLaunchCommand": "Orca no pudo crear un comando para iniciar {{agent}} aquí.",
         "didNotStart": "{{agent}} no se inició. Revisa el terminal y vuelve a intentarlo.",
         "suspended": "{{agent}} está suspendido en este terminal. Recupéralo con fg en lugar de reanudarlo otra vez."
-      }
+      },
+      "startNewSession": "Iniciar sesión nueva"
     },
     "agentWatchdog": {
       "killedOom": "{{agent}} se cerró porque el sistema se quedó sin memoria.",
@@ -5857,6 +5858,10 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "La terminal no se inicializó - la vista de la terminal no indicó que estuviera lista"
+    },
+    "agentExit": {
+      "exited": "{{agent}} ya no se está ejecutando en este terminal.",
+      "resumePreviousChat": "Reanudar chat anterior"
     }
   },
   "webShell": {

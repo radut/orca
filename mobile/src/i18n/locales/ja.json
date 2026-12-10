@@ -1427,7 +1427,8 @@
         "noLaunchCommand": "ここで {{agent}} を起動するコマンドを作成できませんでした。",
         "didNotStart": "{{agent}} が起動しませんでした。ターミナルを確認してから、もう一度お試しください。",
         "suspended": "{{agent}} はこのターミナルで一時停止しています。再開し直す代わりに fg で戻してください。"
-      }
+      },
+      "startNewSession": "新しいセッションを開始"
     },
     "agentWatchdog": {
       "killedOom": "システムのメモリ不足により {{agent}} が強制終了されました。",
@@ -5688,6 +5689,10 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "ターミナルを初期化できませんでした。ターミナルビューから準備完了の通知がありません。"
+    },
+    "agentExit": {
+      "exited": "{{agent}} はこのターミナルで実行されていません。",
+      "resumePreviousChat": "前回のチャットを再開"
     }
   },
   "webShell": {

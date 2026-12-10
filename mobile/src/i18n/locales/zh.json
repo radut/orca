@@ -1413,7 +1413,8 @@
         "noLaunchCommand": "Orca 无法在此处生成启动 {{agent}} 的命令。",
         "didNotStart": "{{agent}} 未能启动。请检查终端后重试。",
         "suspended": "{{agent}} 在此终端中已挂起。请用 fg 将其恢复，而不是再次恢复会话。"
-      }
+      },
+      "startNewSession": "开始新会话"
     },
     "agentWatchdog": {
       "killedOom": "系统内存不足，{{agent}} 已被终止。",
@@ -5666,6 +5667,10 @@
     },
     "webviewReadyWatchdog": {
       "initializeFailed": "终端未能初始化：未收到终端视图的就绪信号"
+    },
+    "agentExit": {
+      "exited": "{{agent}} 已不在此终端中运行。",
+      "resumePreviousChat": "恢复上一个聊天"
     }
   },
   "webShell": {
