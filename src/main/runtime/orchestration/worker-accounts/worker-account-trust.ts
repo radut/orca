@@ -16,18 +16,18 @@ export function hostTakesWorkerLogins(environmentId: string, peerFingerprint: st
   return lookup(environmentId, peerFingerprint) === 'owner'
 }
 
-// The tiers whose agents may run on this coordinator's accounts through its relay; anything else,
+// The tiers whose agents may run on this coordinator's accounts through its gateway; anything else,
 // an unknown tier included, may not.
-const RELAY_TIERS: ReadonlySet<string> = new Set<WorkerAccountTrustTier>(['owner', 'restricted'])
+const GATEWAY_TIERS: ReadonlySet<string> = new Set<WorkerAccountTrustTier>(['owner', 'restricted'])
 
 export function hostMayUseCoordinatorAccounts(
   environmentId: string,
   peerFingerprint: string
 ): boolean {
-  return RELAY_TIERS.has(lookup(environmentId, peerFingerprint))
+  return GATEWAY_TIERS.has(lookup(environmentId, peerFingerprint))
 }
 
-/** Whether a host still takes part (not left, not lost), checked on every relayed request. */
+/** Whether a host still takes part (not left, not lost), checked on every gateway request. */
 type HostLiveness = (environmentId: string) => boolean
 
 // Until the lease monitor installs its own, a paired host counts as present.
@@ -54,6 +54,6 @@ export function hostIsPresentAs(environmentId: string, peerFingerprint: string):
 }
 
 /** Trust and presence together: an unjoined, left or lost host stops getting answers at once. */
-export function hostMayRelayNow(environmentId: string, peerFingerprint: string): boolean {
+export function hostMayUseGatewayNow(environmentId: string, peerFingerprint: string): boolean {
   return hostLive(environmentId) && hostMayUseCoordinatorAccounts(environmentId, peerFingerprint)
 }
