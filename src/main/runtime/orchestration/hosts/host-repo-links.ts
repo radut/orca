@@ -34,9 +34,9 @@ function coordinatorCheckout(runtime: OrcaRuntimeService, selector: string): str
 }
 
 /**
- * Says which of this coordinator's checkouts a host's repository is: the relay serves git for work
+ * Says which of this coordinator's checkouts a host's repository is: the credential gateway serves git for work
  * there only from that checkout's remotes, and pushes only to its push remote. Without a link the
- * work has no git through the relay.
+ * work has no git through the credential gateway.
  */
 export async function setHostRepoLink(
   runtime: OrcaRuntimeService,

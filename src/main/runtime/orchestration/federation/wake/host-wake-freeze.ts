@@ -1,6 +1,6 @@
 import { performance } from 'node:perf_hooks'
 import type { OrchestrationDb } from '../../db/orchestration-db'
-import { isRelayPausedPty } from '../../db/federation/relay-pause-store'
+import { isGatewayPausedPty } from '../../db/federation/gateway-pause-store'
 import { withDispatchSignalLock } from './dispatch-signal-lock'
 import {
   addWakeHold,
@@ -134,8 +134,8 @@ export class HostWakeFreeze {
     if (hold.verdict !== 'go') {
       return
     }
-    // Paused for a lost relay as well: the relay's own resume continues it once the relay is back.
-    if (!isRelayPausedPty(db, hold.ptyId)) {
+    // Paused for a lost gateway as well: its own resume continues it once the gateway is back.
+    if (!isGatewayPausedPty(db, hold.ptyId)) {
       await this.deps.signalPty(hold.ptyId, 'SIGCONT')
     }
     countWakeResumeSend(db, hold, RESUME_SENDS)
