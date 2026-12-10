@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS host_jobs (
   -- The pairing generation the job was placed under; every call there is fenced to it.
   pairing_revision  INTEGER,
   host_name         TEXT NOT NULL,
-  -- The host repo the job names for git through the relay (--repo); null: none.
+  -- The host repo the job names for git through the credential gateway (--repo); null: none.
   host_repo         TEXT,
   -- The host incarnation the terminal was created under; another one means the terminal is gone.
   host_incarnation  TEXT,
