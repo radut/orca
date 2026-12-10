@@ -217,9 +217,15 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
     cancelledWait,
     lookAtRevision,
     lookAtEpoch,
+    runsOn,
     ...rest
   } = updates
   const next: Bot = { ...bot, ...rest }
+  if (runsOn === null) {
+    delete next.runsOn
+  } else if (runsOn !== undefined) {
+    next.runsOn = runsOn
+  }
   if (projectId === null) {
     delete next.projectId
   } else if (projectId !== undefined) {

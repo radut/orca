@@ -23,7 +23,11 @@ import { useClipboardWriter } from '../platform/clipboard/clipboard'
 import { SettingsNote, SettingsSection } from '../settings/settings-screen-frame'
 import type { AutomationHeaderBar } from './AutomationControls'
 import { mobileUsageLimitClock } from '../bots/mobile-usage-limit-copy'
-import { automationRunErrorText, automationRunStatusLabel } from './automation-run-presentation'
+import {
+  automationRunErrorText,
+  automationRunRanOnText,
+  automationRunStatusLabel
+} from './automation-run-presentation'
 import { canOpenAutomationRunAgent } from './automation-run-agent'
 import type { MobileAutomationRun } from './automation-reply-schema'
 import type { AutomationRunObservation } from './use-automation-runs'
@@ -67,6 +71,7 @@ export function AutomationRunDetails(props: {
   const run = full.run
   const runError = automationRunErrorText(run, t)
   const now = useNow(60_000)
+  const ranOnText = automationRunRanOnText((history.selected ?? props.run).ranOn, t)
   // The history row carries session updates; the fetched full run is cached.
   const sessionText = mobileRunSessionText(
     (history.selected ?? props.run).session,
@@ -222,6 +227,13 @@ export function AutomationRunDetails(props: {
           ) : null}
           {workspace ? (
             <ListRow title={t('automations.mobile.workspace', 'Workspace')} value={workspace} />
+          ) : null}
+          {ranOnText ? (
+            <ListRow
+              title={t('automations.mobile.ranOn', 'Ran on')}
+              subtitle={ranOnText}
+              subtitleLines={3}
+            />
           ) : null}
         </SettingsSection>
         {output === runError ? null : (

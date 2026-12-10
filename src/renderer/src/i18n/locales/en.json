@@ -21091,6 +21091,23 @@
           "keepPrevious": "Keep the previous run’s terminal or chat when a new run starts",
           "keepPreviousHint": "Earlier runs’ sessions stay open until their idle or waiting time runs out.",
           "closePreviousHint": "Each new run closes the previous run’s session first, so a time longer than the gap between runs has no effect."
+        },
+        "runsOn": {
+          "here": "This computer",
+          "servers": "Any VM",
+          "pool": "Pool {{name}}",
+          "any": "Any fleet worker",
+          "fieldLabel": "Runs on",
+          "retriesLabel": "If the worker is lost",
+          "failRun": "Fail the run",
+          "placeAgain": "Place again ×{{times}}",
+          "fleetHint": "Each run is placed like a worker. Logins come through the credential gateway; history and output stay on this computer.",
+          "hereHint": "Runs start on this computer, as without the fleet.",
+          "chatRunsHere": "Runs that continue a chat run on this computer, with that chat.",
+          "followsBot": "Without a choice here, runs follow the bot’s Runs on.",
+          "ranOn": "Fleet worker {{host}}",
+          "ranOnAfterLost": "Fleet worker {{host}} (after {{lost}} was lost)",
+          "lostOn": "Fleet worker {{host}} (lost)"
         }
       },
       "agent": {
@@ -29653,7 +29670,11 @@
       "newWorkspaceDidNotStart": "The new workspace and its agent did not start within {{seconds}} s.",
       "chatDidNotTakeRun": "The agent's chat did not take this run within {{seconds}} s.",
       "terminalDidNotStart": "The agent's terminal did not start within {{seconds}} s.",
-      "runCancelled": "Cancelled before Orca saw it finish."
+      "runCancelled": "Cancelled before Orca saw it finish.",
+      "fleetNeedsProject": "Runs on a fleet worker need a project to work in. Bind the bot to a project, or run it on this computer.",
+      "fleetNotPlaced": "No fleet worker took this run: {{reason}}",
+      "fleetWorkerLost": "The fleet worker {{host}} was lost during this run.",
+      "fleetWorkerFailed": "The run on {{host}} failed: {{reason}}"
     },
     "extraAgentArgs": {
       "errors": {
@@ -33007,7 +33028,12 @@
       "boundProject": "Bound project",
       "boundProjectDetail": "Optional. Leave unset to keep this bot as a standalone folder bot.",
       "standaloneBot": "None (standalone)",
-      "secretGrantDetail": "Allow this bot to use this project secret during owner-approved runs."
+      "secretGrantDetail": "Allow this bot to use this project secret during owner-approved runs.",
+      "runsOn": {
+        "title": "Runs on",
+        "group": "Fleet",
+        "description": "Where its automations’ runs in a new conversation go. An automation’s own choice wins; chats stay on this computer."
+      }
     },
     "items": {
       "activity": {

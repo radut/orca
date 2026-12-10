@@ -1341,6 +1341,7 @@
     "orchestration.dispatchLeaseResolve",
     "orchestration.wakeAnswer",
     "orchestration.hostList",
+    "orchestration.runsOnChoices",
     "orchestration.hostSet",
     "orchestration.hostRepoLink",
     "orchestration.hostRepoLinks",

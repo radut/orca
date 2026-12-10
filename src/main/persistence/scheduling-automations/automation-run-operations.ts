@@ -13,6 +13,7 @@ import {
 import { markAutomationRunResultIgnored } from './automation-run-ignored-results'
 import { guardAutomationRunUpdate, resultErrorCodeFields } from './automation-run-update-guard'
 import { flushRunUpdate } from './automation-run-session-update'
+import { keptLaunchFields } from './automation-run-kept-launch'
 import { normalizeSetupSkippedContent } from './automation-setup-skipped-content'
 import { invalidateLocalWorktreeMetadataPruneInputsForOwners } from '../../workspaces/catalog/local-worktree-metadata-prune-gate'
 import type { Automation } from '../../../shared/automations/automation-definition'
@@ -256,9 +257,7 @@ export function updateAutomationRun(
     ...(result.handledInTurn ? { handledInTurn: true as const } : {}),
     ...runStartFailureFlags(result, current),
     // Launch evidence is durable: the first recorded dispatch-start time survives later rewrites.
-    ...((current.launchedAt ?? result.launchedAt) !== undefined
-      ? { launchedAt: current.launchedAt ?? result.launchedAt }
-      : {}),
+    ...keptLaunchFields(current, result),
     ...(result.session ? { session: result.session } : {}),
     // Later updates (completion) keep the dispatch's note.
     ...(result.setupSkippedReason === 'setup-changed'
