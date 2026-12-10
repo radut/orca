@@ -170,6 +170,9 @@ export function MobileNativeChatOverlayContent({
   const visuals = useMobileNativeChatVisualRenderer(controller.nativeChatVisualSource)
   const replyReveals = useMobileNativeChatReplyReveals(folded, streaming !== null, sendSurfaceId)
   const itemSource = controller.nativeChatItemSource
+  const attachImage = controller.nativeChatAcceptsImages
+    ? (source: Parameters<typeof images.attachImage>[0]) => void images.attachImage(source)
+    : undefined
   const detailSource = useMobileNativeChatDetailSource(itemSource, fullContent.detail)
   const { mentionFiles, markdownLinks, openFile } = useMobileNativeChatFiles({
     controller,
@@ -350,16 +353,9 @@ export function MobileNativeChatOverlayContent({
                       composerScopeKey={controller.chatComposerScopeKey}
                       draftKey={controller.chatDraftKey}
                       onComposerTextChange={controller.setChatComposerText}
-                      onAttachImages={
-                        controller.nativeChatAcceptsImages
-                          ? (pick) => void images.attachImage(pick)
-                          : undefined
-                      }
-                      onPasteImages={
-                        controller.nativeChatAcceptsImages
-                          ? (paste) => void images.attachImage(paste)
-                          : undefined
-                      }
+                      onAttachImages={attachImage}
+                      onPasteImages={attachImage}
+                      onAttachFiles={images.attachFiles}
                       attachments={images.attachments}
                       onRemoveAttachment={images.removeAttachment}
                       isAttaching={images.isAttaching}

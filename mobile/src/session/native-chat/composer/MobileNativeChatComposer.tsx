@@ -53,10 +53,7 @@ const NO_FILE_PATHS: string[] = []
 const NO_ATTACHMENTS: PendingNativeChatImage[] = []
 const NO_FILES: PendingNativeChatFile[] = []
 
-type Props = MobileNativeChatComposerProps
-
-/** What a chat's composer sends through, which the chat view hands down from its route. */
-export type MobileNativeChatSendProps = Pick<Props, 'onSend' | 'sendFollowUp'>
+export type { MobileNativeChatSendProps } from './mobile-native-chat-composer-props'
 
 export function MobileNativeChatComposer({
   roomReplies,
@@ -77,6 +74,7 @@ export function MobileNativeChatComposer({
   contextUsage = null,
   onAttachImages,
   onPasteImages,
+  onAttachFiles,
   attachments = NO_ATTACHMENTS,
   onRemoveAttachment,
   isAttaching = false,
@@ -101,7 +99,7 @@ export function MobileNativeChatComposer({
   stop = null,
   sendFollowUp = null,
   steerHead
-}: Props): React.JSX.Element {
+}: MobileNativeChatComposerProps): React.JSX.Element {
   const inputStyles = useThemedStyles(inputStylesSheet)
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
@@ -343,7 +341,7 @@ export function MobileNativeChatComposer({
               >
                 <MobileNativeChatComposerAttachButton
                   onAttachImages={onAttachImages}
-                  onAttachFiles={structured?.onAttachFiles}
+                  onAttachFiles={structured ? structured.onAttachFiles : onAttachFiles}
                   structured={structured !== null}
                   isAttaching={isAttaching}
                   disabled={disabled || offline}
