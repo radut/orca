@@ -31844,7 +31844,6 @@
     "runsOn": "執行於 {{name}}",
     "kindLine": "類型：{{kind}}",
     "poolLine": "集區：{{pool}}",
-    "openInFleet": "按一下即可在 Fleet 中顯示",
-    "localCoordinator": "{{local}} · 協調器"
+    "openInFleet": "按一下即可在 Fleet 中顯示"
   }
 }

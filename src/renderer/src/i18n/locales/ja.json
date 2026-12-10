@@ -31859,7 +31859,6 @@
     "runsOn": "{{name}} で実行中",
     "kindLine": "種類: {{kind}}",
     "poolLine": "プール: {{pool}}",
-    "openInFleet": "クリックして Fleet で表示",
-    "localCoordinator": "{{local}} · コーディネーター"
+    "openInFleet": "クリックして Fleet で表示"
   }
 }

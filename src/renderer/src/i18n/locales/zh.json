@@ -32336,7 +32336,6 @@
     "runsOn": "运行于 {{name}}",
     "kindLine": "类型：{{kind}}",
     "poolLine": "池：{{pool}}",
-    "openInFleet": "点击在 Fleet 中显示",
-    "localCoordinator": "{{local}} · 协调器"
+    "openInFleet": "点击在 Fleet 中显示"
   }
 }
