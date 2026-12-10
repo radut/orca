@@ -1,3 +1,4 @@
+import { workspaceRunsOwnAccount } from '../../../providers/accounts/workspace-account-pin'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { AgentPhase } from '../../../../shared/agent-status/lifecycle/agent-transitions'
@@ -12,7 +13,7 @@ import type {
   AutomaticSwitchTerminalLimit
 } from '../../../providers/accounts/automatic-switch-adapter'
 import { automaticAccountSwitchReasonText } from '../../../providers/accounts/automatic-switch-reason'
-import { hostCooldownAccountKey } from '../../../providers/accounts/next-account-resolution'
+import { isAccountSpent } from './terminal-spent-account'
 import {
   isAgentPaneIdlePhase,
   TERMINAL_LIMIT_FOLLOWUP_TIMEOUT_MS,
@@ -45,17 +46,6 @@ export type TerminalUsageLimitDeps = {
 }
 
 const UNMOVED: TerminalLimitSwitchOutcome = { outcome: 'unmoved' }
-
-const isAccountSpent = (
-  adapter: AutomaticSwitchAdapter,
-  accountId: string | null,
-  cooldowns: Readonly<Record<string, number>> | undefined,
-  now: number
-): boolean =>
-  adapter.terminal?.isAccountSpent
-    ? adapter.terminal.isAccountSpent(accountId, cooldowns, now)
-    : (adapter.provider === 'claude' || adapter.provider === 'codex') &&
-      (cooldowns?.[hostCooldownAccountKey(adapter.provider, accountId)] ?? 0) > now
 
 /** Event-driven terminal usage-limit trigger and spent-account turn-end mover. */
 export class TerminalUsageLimit {
@@ -183,6 +173,10 @@ export class TerminalUsageLimit {
     const account = pane ? terminal.paneAccount(pane) : undefined
     if (!pane || account === undefined) {
       return UNMOVED
+    }
+    if (workspaceRunsOwnAccount(adapter.provider, pane.pty)) {
+      const reasonText = automaticAccountSwitchReasonText('workspace-pinned', adapter.label)
+      return limit === null ? UNMOVED : { outcome: 'unmoved', reasonText }
     }
     const mover = this.deps.paneMover()
     const paneMoved = (): boolean => {

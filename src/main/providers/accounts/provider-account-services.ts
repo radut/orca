@@ -26,6 +26,7 @@ import { resolveLinkedClaudeUsage, resolveLinkedCodexUsage } from './linked-acco
 import { linkedLoginSelection } from '../../agent-logins/agent-login-selection-route'
 import { resolveProviderUsagePolicy } from './provider-usage-policy'
 import { providerLiveUsageAccounts } from './provider-live-usage-accounts'
+import { installWorkspaceAccountPinStore } from './workspace-account-pin'
 
 export type ProviderAccountServices = {
   rateLimits: RateLimitService
@@ -53,6 +54,7 @@ export async function createProviderAccountServices(
   rateLimits.setLiveUsageAccountResolver(providerLiveUsageAccounts(() => store.getSettings()))
   rateLimits.setAccountUsageDeltasEnabled(accountSwitchingEnabled)
   setAntigravityAccountSwitchingEnabled(accountSwitchingEnabled)
+  installWorkspaceAccountPinStore(store)
   const codexRuntimeHome = new CodexRuntimeHomeService(store)
   const codexAccounts = new CodexAccountService(
     store,

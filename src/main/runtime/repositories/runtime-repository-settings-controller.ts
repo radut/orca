@@ -66,6 +66,9 @@ type RepositoryUpdates = Partial<
   hiddenAt?: Repo['hiddenAt'] | null
   /** Only `null` clears; `omitUndefined` drops a stripped (undefined) field so it never unbinds. */
   ghAccount?: GhAccountBinding | null
+  /** Only `null` clears a pin; a stripped (undefined) field leaves it. */
+  claudeAccountId?: string | null
+  codexAccountId?: string | null
   browserProfileId?: string | null
   /** `null` clears the repo's decision so the global default applies. */
   agentWorkspaceTrust?: Repo['agentWorkspaceTrust'] | null
