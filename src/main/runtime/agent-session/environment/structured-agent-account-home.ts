@@ -48,6 +48,10 @@ export async function resolveStructuredClaudeAccountHomePath(
   if (accountHome) {
     return accountHome
   }
+  if (pinned) {
+    // System default holds the pinned login, so a configured launch directory must not override it.
+    return deps.getClaudeConfigDirectory({ runtime: 'host' })?.trim() || join(homedir(), '.claude')
+  }
   return (
     deps.launchEnv.CLAUDE_CONFIG_DIR?.trim() ||
     deps
