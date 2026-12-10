@@ -1,4 +1,4 @@
-import { CheckCheck, Ellipsis, SquareTerminal, Trash2, WifiOff } from 'lucide-react-native'
+import { CheckCheck, Ellipsis, SquareTerminal, Trash2 } from 'lucide-react-native'
 import {
   useCallback,
   useDeferredValue,
@@ -29,6 +29,7 @@ import {
   AgentRowVisibilityContext,
   useAgentListViewability
 } from '../../agents/presentation/agent-spinner-visibility'
+import { useAgentlessWorkspacesSection } from '../../agents/MobileAgentListWorkspaceRows'
 import type { ActionSheetAction } from '../../components/sheets/ActionSheetModal'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { NavBarButton } from '../../components/nav-bar/NavBarButton'
@@ -41,16 +42,13 @@ import { useSerializedStoredState } from '../../storage/use-serialized-stored-st
 import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColorScheme, useMobileColors } from '../../theme/use-mobile-color-scheme'
-import type { HostProfile } from '../../host-catalog/host-profile'
 import { useHostDisplay } from '../../host-descriptors/use-host-display'
-import { formatTimeAgo } from '../../worktree/agent-lineage/agent-row-display'
 import {
   isDisclosureOpen,
   toggleDisclosure
 } from '../../worktree/agent-lineage/agent-child-disclosure'
-import { homeListStylesSheet } from '../home-list-styles'
-import { MobileHomeSectionHeading } from '../MobileHomeSectionHeading'
 import type { MobileHomeData } from '../use-mobile-home-data'
+import { AgentListSectionHeading } from './AgentListSectionHeading'
 import { MobileHomeAgentsBottomBar } from './MobileHomeAgentsBottomBar'
 import { MobileHomeTabEmpty } from './MobileHomeTabEmpty'
 import { useHomeTabComputer } from './MobileHomeTabComputer'
@@ -123,6 +121,14 @@ export function MobileHomeAgentsTab(props: {
   )
   const hostById = useMemo(() => new Map(hosts.map((host) => [host.id, host])), [hosts])
   const nameDesktops = hosts.length > 1 && hostFilter === null
+  const workspacesSection = useAgentlessWorkspacesSection({
+    agentList: activeAgentList,
+    hostFilter,
+    query: deferredQuery,
+    hosts,
+    nameDesktop: nameDesktops,
+    first: list.sections.length === 0
+  })
   const listed = useMemo(() => agentListRowsIn(list.sections), [list.sections])
   const unreadRows = useMemo(() => listed.filter((row) => row.unread === true), [listed])
   const clearableRows = useMemo(() => listed.filter((row) => row.clearable), [listed])
@@ -300,7 +306,12 @@ export function MobileHomeAgentsTab(props: {
           }
           ListEmptyComponent={
             data.hostCatalogLoaded && items.length === 0 ? (
-              <View style={styles.content}>{emptyState()}</View>
+              <View style={styles.content}>{workspacesSection ?? emptyState()}</View>
+            ) : undefined
+          }
+          ListFooterComponent={
+            items.length > 0 && workspacesSection ? (
+              <View style={styles.content}>{workspacesSection}</View>
             ) : undefined
           }
           initialNumToRender={12}
@@ -358,62 +369,6 @@ function useWhileActive<T>(value: T, active: boolean): T {
     setKept(value)
   }
   return active ? value : kept
-}
-
-function AgentListSectionHeading(props: {
-  section: AgentListSection
-  host: HostProfile | null
-  nameDesktop: boolean
-  first: boolean
-  now: number
-  /** The Done heading's "Clear": the same as Clear finished. */
-  onClear?: () => void
-}) {
-  const homeListStyles = useThemedStyles(homeListStylesSheet)
-  const t = useMobileTranslation()
-  const { section } = props
-  const desktop = useHostDisplay(props.host).title
-  if (section.kind === 'idle') {
-    return <View style={homeListStyles.headinglessGroup} />
-  }
-  const titles: Partial<Record<AgentListSection['kind'], string>> = {
-    'needs-you': t('agents.sections.needsYou', 'Needs you'),
-    failed: t('agents.sections.failed', 'Failed'),
-    working: t('agents.sections.working', 'Working'),
-    done: t('agents.sections.done', 'Done'),
-    desktop
-  }
-  const counted = section.kind !== 'workspace' && section.kind !== 'project'
-  const seen = section.lastSeen
-  const seenAgo =
-    seen?.at === undefined
-      ? null
-      : props.now - seen.at < 60_000
-        ? null
-        : formatTimeAgo(seen.at, props.now, t)
-  const aside = seen
-    ? seen.offline
-      ? seen.at === undefined
-        ? t('agents.sections.offline', 'Offline')
-        : seenAgo
-          ? t('agents.sections.offlineSeenAgo', 'Offline · seen {{ago}} ago', { ago: seenAgo })
-          : t('agents.sections.offlineSeenJustNow', 'Offline · seen just now')
-      : seenAgo
-        ? t('agents.sections.seenAgo', 'Seen {{ago}} ago', { ago: seenAgo })
-        : t('agents.sections.seenJustNow', 'Seen just now')
-    : props.nameDesktop && (section.kind === 'workspace' || section.kind === 'project')
-      ? desktop
-      : undefined
-  return (
-    <MobileHomeSectionHeading
-      title={titles[section.kind] ?? section.title ?? ''}
-      count={counted ? section.rows.length : undefined}
-      aside={props.onClear ? t('agents.sections.clear', 'Clear') : aside}
-      asideIcon={seen?.offline ? WifiOff : undefined}
-      onAsidePress={props.onClear}
-      first={props.first}
-    />
-  )
 }
 
 function AgentsEmpty(props: { title: string; message?: string }) {
