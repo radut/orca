@@ -27,8 +27,7 @@
       "pairingInvalidMessage": "Bilgisayardaki hesapları görmek için bu telefonu bilgisayarla yeniden eşleştirin.",
       "signedOut": "Oturum kapalı",
       "addAccount": "Hesap ekle",
-      "signIn": "Oturum aç",
-      "removeFailed": "Hesap kaldırılamadı"
+      "signIn": "Oturum aç"
     },
     "claude": {
       "usageSignInLabel": "Yeniden oturum aç",
@@ -89,6 +88,29 @@
       "remove": "Hesabı kaldır",
       "removeTitle": "{{account}} kaldırılsın mı?",
       "removeMessage": "Orca, kayıtlı bu {{agent}} oturumunu bilgisayardan siler. Bu işlem geri alınamaz."
+    },
+    "manage": {
+      "rename": "Yeniden adlandır",
+      "signInAgain": "Yeniden oturum aç",
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı",
+      "remove": "Hesabı kaldır",
+      "renameTitle": "Hesabı yeniden adlandır",
+      "renameHint": "Oturum açma e-postasını göstermek için boş bırakın.",
+      "renameFailed": "Hesap yeniden adlandırılamadı",
+      "removeTitle": "{{account}} kaldırılsın mı?",
+      "removeClaudeMessage": "Orca, bilgisayarda bu hesaba ait Claude klasörünü ve içinde kayıtlı oturumu siler. Sistem varsayılanı oturumunuz ve paylaşılan sohbet geçmişi kalır. Seçiliyse, başlattığınız bir sonraki Claude sistem varsayılanını kullanır.",
+      "removeCodexMessage": "Orca, bilgisayarda bu hesabın Codex klasörünü oturumu ve MCP oturumlarıyla birlikte siler. Bu işlem geri alınamaz. Seçiliyse, başlattığınız bir sonraki Codex sistem varsayılanını kullanır.",
+      "removeFailed": "Hesap kaldırılamadı",
+      "removed": "{{account}} kaldırıldı",
+      "orderFailed": "Hesap sırası kaydedilemedi",
+      "automaticSwitching": "Otomatik geçiş",
+      "automaticSwitchingDesktopOnly": "Otomatik geçişi ve duraklatılmış hesapları masaüstündeki Orca Ayarları'ndan açıp kapatın.",
+      "on": "Açık",
+      "off": "Kapalı",
+      "paused": "Duraklatıldı",
+      "actions": "Hesap işlemleri",
+      "longPressHint": "Yeniden adlandırmak, sıralamak veya kaldırmak için bir hesaba basılı tutun."
     }
   },
   "agentHistory": {
@@ -4585,10 +4607,6 @@
       "title": "Paylaşılan bağlantılar",
       "bots": "Botlar",
       "description": "Yayımladığınız bağlantılar."
-    },
-    "accounts": {
-      "claudeRemoveProfile": "Orca, bu hesaba ait Claude klasörünü ve klasörde saklanan oturum açma bilgilerini {{host}} üzerinden siler. Sistem varsayılanı oturumu ve onunla paylaşılan sohbet geçmişi korunur. Bu hesap seçiliyse bir sonraki Claude oturumu sistem varsayılanıyla açılır.",
-      "codexRemoveHome": "Orca, bu hesaba ait Codex klasörünü {{host}} üzerinden siler. Kayıtlı oturum açma bilgileri ve MCP oturumları da silinir. Bu işlem geri alınamaz. Bu hesap seçiliyse bir sonraki Codex oturumu sistem varsayılanıyla açılır."
     }
   },
   "sourceControl": {
@@ -6290,14 +6308,6 @@
           "StatusBar": {
             "c676918adc": "Sistem varsayılanı"
           }
-        }
-      },
-      "settings": {
-        "AccountsPane": {
-          "699680a328": "Hesabı Kaldır",
-          "remoteServerFallback": "uzak sunucu",
-          "63843e37e2": "Claude Hesabı Kaldırılsın mı?",
-          "0d47394635": "Codex Hesabı Kaldırılsın mı?"
         }
       }
     },

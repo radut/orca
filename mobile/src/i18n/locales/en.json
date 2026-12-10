@@ -256,10 +256,6 @@
       "bots": "Bots",
       "description": "Links you’ve published."
     },
-    "accounts": {
-      "claudeRemoveProfile": "Orca deletes this account's own Claude folder and the sign-in saved in it on {{host}}. Your System default login and chat history shared with it stay. If it is selected, the next Claude you start uses System default.",
-      "codexRemoveHome": "Orca deletes this account's Codex folder on {{host}}, including its sign-in and MCP logins. This cannot be undone. If it is selected, the next Codex you start uses System default."
-    },
     "hostChatSettings": {
       "autoNameFooter": "The chat’s agent names it from its first message.",
       "autoNameTitle": "Name chats automatically",
@@ -600,8 +596,7 @@
       "mcpWindow": "MCP",
       "signedOut": "Signed out",
       "signIn": "Sign in",
-      "addAccount": "Add account",
-      "removeFailed": "Could not remove account"
+      "addAccount": "Add account"
     },
     "claude": {
       "usageSignInLabel": "Sign in again",
@@ -662,6 +657,29 @@
       "remove": "Remove account",
       "removeTitle": "Remove {{account}}?",
       "removeMessage": "Orca deletes this saved {{agent}} login from the computer. This cannot be undone."
+    },
+    "manage": {
+      "rename": "Rename",
+      "signInAgain": "Sign in again",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove account",
+      "renameTitle": "Rename account",
+      "renameHint": "Leave empty to show the sign-in email.",
+      "renameFailed": "Could not rename account",
+      "removeTitle": "Remove {{account}}?",
+      "removeClaudeMessage": "Orca deletes this account's own Claude folder and the sign-in saved in it on the computer. Your System default login and chat history shared with it stay. If it is selected, the next Claude you start uses System default.",
+      "removeCodexMessage": "Orca deletes this account's Codex folder on the computer, including its sign-in and MCP logins. This cannot be undone. If it is selected, the next Codex you start uses System default.",
+      "removeFailed": "Could not remove account",
+      "removed": "Removed {{account}}",
+      "orderFailed": "Could not save account order",
+      "automaticSwitching": "Automatic switching",
+      "automaticSwitchingDesktopOnly": "Turn automatic switching and paused accounts on or off from Orca Settings on desktop.",
+      "on": "On",
+      "off": "Off",
+      "paused": "Paused",
+      "actions": "Account actions",
+      "longPressHint": "Touch and hold an account to rename, reorder or remove it."
     }
   },
   "agentHistory": {
@@ -9204,14 +9222,6 @@
           "StatusBar": {
             "c676918adc": "System default"
           }
-        }
-      },
-      "settings": {
-        "AccountsPane": {
-          "699680a328": "Remove account",
-          "remoteServerFallback": "the remote server",
-          "63843e37e2": "Remove Claude Account?",
-          "0d47394635": "Remove Codex Account?"
         }
       }
     },

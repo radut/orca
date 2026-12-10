@@ -27,8 +27,7 @@
       "weeklyWindow": "7 j",
       "signedOut": "Déconnecté",
       "addAccount": "Ajouter un compte",
-      "signIn": "Se connecter",
-      "removeFailed": "Impossible de supprimer le compte"
+      "signIn": "Se connecter"
     },
     "claude": {
       "usageSignInLabel": "Se reconnecter",
@@ -89,6 +88,29 @@
       "remove": "Supprimer le compte",
       "removeTitle": "Supprimer {{account}} ?",
       "removeMessage": "Orca supprime cette connexion {{agent}} enregistrée de l'ordinateur. Cette action est irréversible."
+    },
+    "manage": {
+      "rename": "Renommer",
+      "signInAgain": "Se reconnecter",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "remove": "Supprimer le compte",
+      "renameTitle": "Renommer le compte",
+      "renameHint": "Laissez vide pour afficher l'e-mail de connexion.",
+      "renameFailed": "Impossible de renommer le compte",
+      "removeTitle": "Supprimer {{account}} ?",
+      "removeClaudeMessage": "Orca supprime le dossier Claude propre à ce compte et la connexion qui y est enregistrée sur l'ordinateur. Votre connexion par défaut du système et l'historique de chat partagé sont conservés. S'il est sélectionné, le prochain Claude lancé utilisera la valeur par défaut du système.",
+      "removeCodexMessage": "Orca supprime le dossier Codex de ce compte sur l'ordinateur, y compris sa connexion et ses connexions MCP. Cette action est irréversible. S'il est sélectionné, le prochain Codex lancé utilisera la valeur par défaut du système.",
+      "removeFailed": "Impossible de supprimer le compte",
+      "removed": "{{account}} supprimé",
+      "orderFailed": "Impossible d'enregistrer l'ordre des comptes",
+      "automaticSwitching": "Changement automatique",
+      "automaticSwitchingDesktopOnly": "Activez ou désactivez le changement automatique et les comptes en pause depuis les Réglages d'Orca sur ordinateur.",
+      "on": "Activé",
+      "off": "Désactivé",
+      "paused": "En pause",
+      "actions": "Actions du compte",
+      "longPressHint": "Maintenez un compte appuyé pour le renommer, le déplacer ou le supprimer."
     }
   },
   "agentHistory": {
@@ -4709,10 +4731,6 @@
       "title": "Liens partagés",
       "bots": "Bots",
       "description": "Liens que vous avez publiés."
-    },
-    "accounts": {
-      "claudeRemoveProfile": "Orca supprime le dossier Claude propre à ce compte et la connexion qui y est enregistrée sur {{host}}. Votre connexion par défaut du système et l'historique de chat partagé avec elle sont conservés. Si ce compte est sélectionné, le prochain Claude que vous démarrez utilise la valeur par défaut du système.",
-      "codexRemoveHome": "Orca supprime le dossier Codex de ce compte sur {{host}}, y compris sa connexion et ses connexions MCP. Cette action est irréversible. Si ce compte est sélectionné, le prochain Codex que vous démarrez utilise la valeur par défaut du système."
     }
   },
   "sourceControl": {
@@ -6449,14 +6467,6 @@
           "StatusBar": {
             "c676918adc": "Valeur par défaut du système"
           }
-        }
-      },
-      "settings": {
-        "AccountsPane": {
-          "699680a328": "Supprimer le compte",
-          "remoteServerFallback": "le serveur distant",
-          "63843e37e2": "Supprimer le compte Claude ?",
-          "0d47394635": "Supprimer le compte Codex ?"
         }
       }
     },

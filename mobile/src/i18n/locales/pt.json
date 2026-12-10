@@ -27,8 +27,7 @@
       "pairingInvalidMessage": "Emparelhe novamente este telefone com seu desktop para ver suas contas.",
       "signedOut": "Desconectado",
       "addAccount": "Adicionar conta",
-      "signIn": "Entrar",
-      "removeFailed": "Não foi possível remover a conta"
+      "signIn": "Entrar"
     },
     "claude": {
       "usageSignInLabel": "Entrar novamente",
@@ -89,6 +88,29 @@
       "remove": "Remover conta",
       "removeTitle": "Remover {{account}}?",
       "removeMessage": "O Orca exclui este login salvo do {{agent}} do computador. Não é possível desfazer."
+    },
+    "manage": {
+      "rename": "Renomear",
+      "signInAgain": "Entrar novamente",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "remove": "Remover conta",
+      "renameTitle": "Renomear conta",
+      "renameHint": "Deixe em branco para mostrar o e-mail de login.",
+      "renameFailed": "Não foi possível renomear a conta",
+      "removeTitle": "Remover {{account}}?",
+      "removeClaudeMessage": "O Orca exclui a pasta do Claude própria desta conta e o login salvo nela no computador. Seu login padrão do sistema e o histórico de chats compartilhado permanecem. Se estiver selecionada, o próximo Claude iniciado usará o padrão do sistema.",
+      "removeCodexMessage": "O Orca exclui a pasta do Codex desta conta no computador, incluindo o login e os logins de MCP. Não é possível desfazer. Se estiver selecionada, o próximo Codex iniciado usará o padrão do sistema.",
+      "removeFailed": "Não foi possível remover a conta",
+      "removed": "{{account}} removida",
+      "orderFailed": "Não foi possível salvar a ordem das contas",
+      "automaticSwitching": "Troca automática",
+      "automaticSwitchingDesktopOnly": "Ative ou desative a troca automática e as contas pausadas nas Configurações do Orca no computador.",
+      "on": "Ativada",
+      "off": "Desativada",
+      "paused": "Pausada",
+      "actions": "Ações da conta",
+      "longPressHint": "Toque e segure uma conta para renomear, reordenar ou remover."
     }
   },
   "agentHistory": {
@@ -4707,10 +4729,6 @@
       "title": "Links compartilhados",
       "bots": "Bots",
       "description": "Links que você publicou."
-    },
-    "accounts": {
-      "claudeRemoveProfile": "O Orca exclui a pasta do Claude desta conta e o login salvo nela em {{host}}. Seu login do Padrão do sistema e o histórico de chats compartilhado com ele permanecem. Se ela estiver selecionada, o próximo Claude que você iniciar usará o Padrão do sistema.",
-      "codexRemoveHome": "O Orca exclui a pasta do Codex desta conta em {{host}}, incluindo o login e os logins de MCP. Isso não pode ser desfeito. Se ela estiver selecionada, o próximo Codex que você iniciar usará o Padrão do sistema."
     }
   },
   "sourceControl": {
@@ -6447,14 +6465,6 @@
           "StatusBar": {
             "c676918adc": "Padrão do sistema"
           }
-        }
-      },
-      "settings": {
-        "AccountsPane": {
-          "699680a328": "Remover Conta",
-          "remoteServerFallback": "o servidor remoto",
-          "63843e37e2": "Remover Conta do Claude?",
-          "0d47394635": "Remover Conta do Codex?"
         }
       }
     },
