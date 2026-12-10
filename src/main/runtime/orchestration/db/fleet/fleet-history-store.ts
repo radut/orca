@@ -1,4 +1,5 @@
 import type { OrchestrationDb } from '../orchestration-db'
+import { ABANDONED_HERE } from '../remote-owned/remote-dispatch-records'
 import { COORDINATOR_HOST_ID } from '../../../../../shared/orchestration/hosts/host-registry-contract'
 import type {
   FleetHistoryPod,
@@ -20,7 +21,7 @@ const LOCAL_SQL = `SELECT d.id AS dispatch_id, d.task_id AS task_id,
     f.environment_id AS environment_id, f.environment_name AS environment_name,
     ${ISO('COALESCE(d.dispatched_at, d.created_at)')} AS started_at, ${ISO(LOCAL_END)} AS ended_at,
     d.status AS status, w.state AS worker_state, d.last_failure AS last_failure,
-    w.worktree_id AS worktree_id
+    w.worktree_id AS worktree_id, 0 AS abandoned_here
   FROM dispatch_contexts d
   LEFT JOIN tasks t ON t.id = d.task_id
   LEFT JOIN worker_dispatches w ON w.dispatch_id = d.id
@@ -34,7 +35,7 @@ const REMOTE_SQL = `SELECT r.dispatch_id AS dispatch_id, r.task_id AS task_id,
     r.environment_id AS environment_id, NULL AS environment_name,
     ${ISO('r.created_at')} AS started_at, ${ISO('r.updated_at')} AS ended_at,
     r.status AS status, r.worker_state AS worker_state, r.last_failure AS last_failure,
-    r.worktree_id AS worktree_id
+    r.worktree_id AS worktree_id, r.task_settled_here = ${ABANDONED_HERE} AS abandoned_here
   FROM remote_dispatches r
   LEFT JOIN tasks t ON t.id = r.task_id
   WHERE r.dispatch_id NOT IN (SELECT id FROM dispatch_contexts)
@@ -81,12 +82,18 @@ export function workOutcome(row: {
   workerState: string | null
   lastFailure: string | null
   moved: boolean
+  /** Abandoned here while its server could not answer (e.g. fenced when its host was removed). */
+  abandonedHere?: boolean
 }): FleetWorkOutcome {
   if (row.moved) {
     return 'moved'
   }
   const stopped = ['stopped', 'abandoned', 'stop_unknown']
-  if (stopped.includes(row.workerState ?? '') || stopped.includes(row.lastFailure ?? '')) {
+  if (
+    row.abandonedHere ||
+    stopped.includes(row.workerState ?? '') ||
+    stopped.includes(row.lastFailure ?? '')
+  ) {
     return 'stopped'
   }
   if (row.status === 'completed' || row.workerState === 'succeeded') {
@@ -150,7 +157,8 @@ export function listFleetHistoryWork(
           status: text(row.status),
           workerState: text(row.worker_state),
           lastFailure: text(row.last_failure),
-          moved: moved.has(dispatchId)
+          moved: moved.has(dispatchId),
+          abandonedHere: row.abandoned_here === 1
         }),
         openable: text(row.worktree_id) !== null
       }

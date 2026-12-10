@@ -21107,7 +21107,10 @@
           "followsBot": "Without a choice here, runs follow the bot’s Runs on.",
           "ranOn": "Fleet worker {{host}}",
           "ranOnAfterLost": "Fleet worker {{host}} (after {{lost}} was lost)",
-          "lostOn": "Fleet worker {{host}} (lost)"
+          "lostOn": "Fleet worker {{host}} (lost)",
+          "hostMissing": "{{name}} (unavailable)",
+          "poolMissing": "Pool {{name}} (unavailable)",
+          "missingHint": "{{name}} isn’t in the fleet now, so runs can’t start there. Pick another place."
         }
       },
       "agent": {
@@ -33739,6 +33742,43 @@
         "one": "{{bots}} answers on Discord now. It stops until you sign in as @{{username}} again.",
         "many": "{{bots}} answer on Discord now. They stop until you sign in as @{{username}} again."
       }
+    },
+    "hostHistory": {
+      "runDone": "Done",
+      "runFailed": "Failed",
+      "runSkipped": "Skipped",
+      "runUnfinished": "Didn’t finish",
+      "actions": "Actions for {{bot}}",
+      "moveTo": "Move to",
+      "delete": "Delete",
+      "automations": "Automations",
+      "onEvents": "On events",
+      "scheduled": "Scheduled",
+      "off": "Off",
+      "runs": "Recent runs",
+      "noRuns": "No runs were kept.",
+      "olderHost": "This host’s Orca was too old to share its runs.",
+      "hostGone": "{{host}} · removed",
+      "hostAway": "{{host}} · can’t reach",
+      "title": "Bots from removed hosts",
+      "description": "Orca kept each bot’s purpose, automations and recent runs. Move a bot to use it again; its first chat offers to set up its automations.",
+      "readFailed": "Couldn’t read the kept bots.",
+      "empty": "No bots from removed hosts.",
+      "close": "Close",
+      "thisComputer": "This computer",
+      "moved": "{{bot}} is on {{place}} now.",
+      "deleteTitle": "Delete {{bot}}?",
+      "deleteDescription": "Its purpose, automations and kept runs are deleted from this computer. {{host}} is gone, so nothing else holds them.",
+      "deleteConfirm": "Delete bot",
+      "menu": "From a removed host…",
+      "botLineLastRun": "{{agent}} · last run {{when}}",
+      "seedName": "Name",
+      "seedPurpose": "Purpose",
+      "seedAutomation": "Offers to set up",
+      "moveHereTitle": "Make {{bot}} on this computer?",
+      "moveTitle": "Make {{bot}} on {{place}}?",
+      "moveDescription": "A new bot starts with this, and its first chat runs right away.",
+      "moveConfirm": "Make bot"
     }
   },
   "plugins": {
@@ -34581,6 +34621,8 @@
       "hostWoke": "{{name}} woke up",
       "hostRestarted": "{{name}} restarted",
       "hostLost": "{{name}} lost ({{reason}})",
+      "hostRemoved": "{{name}} was removed",
+      "hostRemovedFenced": "{{name}} was removed; {{count}} workers on it were stopped",
       "hostLeft": "{{name}} left the fleet",
       "drainStarted": "Draining {{name}}",
       "drainEnded": "{{name}} takes work again",
@@ -34839,6 +34881,16 @@
       "leaving": "Leaving the fleet",
       "remoteLine": "Remote host · not a fleet worker",
       "actions": "Host actions for {{name}}"
+    },
+    "removeHost": {
+      "menu": "Remove host…",
+      "title": "Remove {{name}}?",
+      "description": "Its history stays in Fleet history. It cannot come back unless you add it again.",
+      "confirm": "Remove host",
+      "force_one": "Stop {{count}} worker and remove",
+      "force_other": "Stop {{count}} workers and remove",
+      "forceUnknown": "Stop its workers and remove",
+      "busy": "Workers still run there. Removing it stops them."
     },
     "computerUse": {
       "ready": "Computer use",

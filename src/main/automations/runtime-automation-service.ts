@@ -20,6 +20,7 @@ import type { launchAutomationChatAgent } from './launch/automation-chat-agent-l
 import type { launchAutomationTerminalAgent } from './launch/automation-terminal-launch'
 import type { automationRunSetupSkip } from './launch/automation-run-setup-skip'
 import { fleetAutomationLaunchers } from './fleet/automation-fleet-wiring'
+import { armHostBotCopySweep } from '../bots/host-bot-copies/host-bot-copy-read'
 
 const MAX_REMEMBERED_LAUNCHES = 256
 
@@ -99,6 +100,8 @@ export function createRuntimeAutomationService(input: {
     }
   }
   const fleet = fleetAutomationLaunchers(runtime, store)
+  // Bots on fleet hosts are copied here as hosts answer, so a host's are kept once it is gone.
+  armHostBotCopySweep(runtime)
   const chatDispatcher: AutomationLauncher = Object.assign(
     async (request: Parameters<AutomationLauncher>[0]) => {
       const deps = chatLaunchDeps ?? (await loadChatLaunchDeps())

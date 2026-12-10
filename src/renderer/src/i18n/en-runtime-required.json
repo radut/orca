@@ -3709,6 +3709,8 @@
       "hostLeft": "{{name}} left the fleet",
       "hostLive": "{{name}} answers again",
       "hostLost": "{{name}} lost ({{reason}})",
+      "hostRemoved": "{{name}} was removed",
+      "hostRemovedFenced": "{{name}} was removed; {{count}} workers on it were stopped",
       "hostRestarted": "{{name}} restarted",
       "hostSuspect": "{{name}} stopped answering",
       "hostWoke": "{{name}} woke up",
@@ -3791,6 +3793,10 @@
       "silent": "silent past the grace period",
       "sleepNotice": "sleep notice",
       "userConfirmed": "confirmed lost by you"
+    },
+    "removeHost": {
+      "force_one": "Stop {{count}} worker and remove",
+      "force_other": "Stop {{count}} workers and remove"
     },
     "state": {
       "away": "Away",
