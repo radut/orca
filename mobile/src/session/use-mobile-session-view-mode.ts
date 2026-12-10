@@ -1,4 +1,5 @@
 import { settleSessionPreferenceRead } from './session-preference-read'
+import { useHostPendingViews } from './use-host-pending-views'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFocusEffect } from 'expo-router'
 import {
@@ -49,13 +50,25 @@ export type MobileSessionViewModeController = {
   toggleTabChatView: (tabId: string) => void
 }
 
-// Overlay per-tab overrides on the focus-reloaded device default so Settings changes apply without remounting or changing pinned sessions.
+const NO_HOST_VIEWS: ReadonlyMap<string, MobileSessionView> = new Map()
+
+// The host's stored view wins so every client opens a tab alike; per-tab overrides and the focus-reloaded device default cover hosts that store none.
 export function useMobileSessionViewMode(args: {
   hostId: string
   worktreeId: string
   onSelectTerminalView?: (tabId: string) => void
+  hostViews?: ReadonlyMap<string, MobileSessionView>
+  /** Resolves false when the host did not store the pick; it then stops overriding the host's view. */
+  onViewChosen?: (tabId: string, view: MobileSessionView) => Promise<boolean>
 }): MobileSessionViewModeController {
-  const { hostId, worktreeId, onSelectTerminalView } = args
+  const { hostId, worktreeId, hostViews = NO_HOST_VIEWS, onViewChosen, onSelectTerminalView } = args
+  const { pendingViews, pendingViewsRef, hostViewsRef, hold, settle } = useHostPendingViews(
+    hostId,
+    worktreeId,
+    hostViews
+  )
+  const onViewChosenRef = useRef(onViewChosen)
+  onViewChosenRef.current = onViewChosen
   const scope = useMemo(() => ({ hostId, worktreeId }), [hostId, worktreeId])
   const [settledScope, setSettledScope] = useState<typeof scope | null>(null)
   const [defaultViewReady, setDefaultViewReady] = useState(false)
@@ -137,6 +150,10 @@ export function useMobileSessionViewMode(args: {
 
   const isTabChatView = useCallback(
     (tabId: string): boolean => {
+      const chosen = pendingViews.get(tabId) ?? hostViews.get(tabId)
+      if (chosen) {
+        return chosen === 'chat'
+      }
       if (!isOverrideScope(viewOverridesState, hostId, worktreeId)) {
         return false
       }
@@ -144,7 +161,7 @@ export function useMobileSessionViewMode(args: {
       // Before scope hydration only explicit user toggles can enable chat; stale cross-host defaults must not.
       return (override ?? (viewOverridesState.loaded ? defaultView : 'terminal')) === 'chat'
     },
-    [defaultView, hostId, viewOverridesState, worktreeId]
+    [defaultView, hostId, hostViews, pendingViews, viewOverridesState, worktreeId]
   )
 
   const setTabView = useCallback(
@@ -166,6 +183,11 @@ export function useMobileSessionViewMode(args: {
         return
       }
       overrides.set(tabId, nextView)
+      // A launch default stays on this device; only a user's pick goes to the host.
+      const picked = nextView === 'launch-terminal' ? null : nextView
+      if (picked) {
+        hold(tabId, picked)
+      }
       const next = { ...currentScope, overrides }
       viewOverridesStateRef.current = next
       setViewOverridesState(next)
@@ -174,6 +196,18 @@ export function useMobileSessionViewMode(args: {
       runtime.currentOverrides = overrides
       const revision = (runtime.mutationRevisions.get(tabId) ?? 0) + 1
       runtime.mutationRevisions.set(tabId, revision)
+      if (picked) {
+        void onViewChosenRef.current?.(tabId, picked).then((stored) => {
+          // Only the latest pick in this scope settles; an older refusal leaves a newer pick pending.
+          if (
+            mountedRef.current &&
+            viewOverridesRuntimeRef.current === runtime &&
+            runtime.mutationRevisions.get(tabId) === revision
+          ) {
+            settle(tabId, picked, stored)
+          }
+        })
+      }
       // Enqueue individual writes immediately so remounts cannot reorder them or overwrite unrelated overrides.
       void updateSessionViewOverride(hostId, worktreeId, tabId, nextView).catch(async () => {
         if (!mountedRef.current || viewOverridesRuntimeRef.current !== runtime) {
@@ -208,16 +242,18 @@ export function useMobileSessionViewMode(args: {
         setViewOverridesState(reconciledState)
       })
     },
-    [ensureViewOverridesRuntime, hostId, onSelectTerminalView, worktreeId]
+    [ensureViewOverridesRuntime, hold, hostId, onSelectTerminalView, settle, worktreeId]
   )
 
   const toggleTabChatView = useCallback(
     (tabId: string) => {
       const current = viewOverridesStateRef.current
       const fallbackView = current.loaded ? defaultViewRef.current : 'terminal'
-      const currentlyChat =
-        isOverrideScope(current, hostId, worktreeId) &&
-        (current.overrides.get(tabId) ?? fallbackView) === 'chat'
+      const chosen = pendingViewsRef.current.get(tabId) ?? hostViewsRef.current.get(tabId)
+      const currentlyChat = chosen
+        ? chosen === 'chat'
+        : isOverrideScope(current, hostId, worktreeId) &&
+          (current.overrides.get(tabId) ?? fallbackView) === 'chat'
       setTabView(tabId, currentlyChat ? 'terminal' : 'chat')
     },
     [hostId, setTabView, worktreeId]

@@ -85,6 +85,7 @@ import type { UiCommandEventApi } from './api/window-ui/ui-command-event-api'
 import type { HistorySwipeUiApi } from './api/window-ui/ui-history-swipe-api'
 import type { PaneAgentRestartUiApi } from './api/window-ui/ui-pane-agent-restart-api'
 import type { MainKeyInputUiApi } from './api/window-ui/ui-main-key-input-api'
+import type { TabViewModeUiApi } from './api/window-ui/ui-tab-view-mode-api'
 import type { StartupDraftUiApi } from './api/window-ui/ui-startup-draft-api'
 import type { UiWindowApi } from './api/window-ui/ui-window-api'
 import type { BotLinkEventApi } from './api/bot-link-event-api'
@@ -194,7 +195,8 @@ export type PreloadApi = {
       StartupDraftUiApi &
       HistorySwipeUiApi &
       PaneAgentRestartUiApi &
-      MainKeyInputUiApi
+      MainKeyInputUiApi &
+      TabViewModeUiApi
   >
   runtime: RuntimeApi['runtime']
   runtimeEnvironments: RuntimeApi['runtimeEnvironments']
