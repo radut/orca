@@ -1,7 +1,10 @@
 import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
 import { isHeldAgentPromptDraft } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
 import { hasAntigravityIdleComposerBody } from '../../../../shared/terminal/input/antigravity-composer'
-import { readCopilotBarPasteDraft } from '../../../../shared/terminal/input/copilot-composer-draft'
+import {
+  readCopilotBarPasteDraft,
+  readCopilotPromptDraftForRetry
+} from '../../../../shared/terminal/input/copilot-composer-draft'
 import { readOpenCodeComposerDraft } from '../../../../shared/terminal/input/opencode-composer'
 import { readPiComposerDraft } from '../../../../shared/terminal/input/pi-composer'
 import {
@@ -154,7 +157,7 @@ export function readRecognizedAgentComposerDraftFromContext(
 
 /** Reads the composer's current draft from a projected screen, preferring cursor context when available. */
 export function readAgentComposerDraftFromScreen(
-  screen: Pick<RuntimeVisibleTerminalState, 'lines' | 'draft'>,
+  screen: Pick<RuntimeVisibleTerminalState, 'lines' | 'draft' | 'composerDraft'>,
   context: TerminalCursorContext | null,
   agent: TerminalAgent | null,
   isAntigravity: boolean
@@ -172,6 +175,12 @@ export function readAgentComposerDraftFromScreen(
   }
   if (agent === 'opencode' || agent === 'opencode2') {
     return (context && readOpenCodeComposerDraft(context)) ?? undefined
+  }
+  // Internal reads keep a held prompt's dim text; Copilot's paste chip lives outside it.
+  if ('composerDraft' in screen) {
+    return agent === 'copilot'
+      ? readCopilotPromptDraftForRetry(screen.composerDraft, context)
+      : screen.composerDraft
   }
   if (screen.draft !== undefined || agent !== 'copilot') {
     return screen.draft
