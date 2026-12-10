@@ -80,7 +80,15 @@
       "header": "Cambio de cuenta de {{agent}}",
       "accountNumber": "Cuenta {{n}}",
       "convertHelp": "Los chats pasan a la cuenta seleccionada; las terminales la usan cuando el agente se reinicia.",
-      "convertHelpClaude": "Los chats pasan a la cuenta seleccionada y los terminales en ejecución la usan desde su próxima solicitud. La cuenta que muestra Claude Code se actualiza cuando se reinicia."
+      "convertHelpClaude": "Los chats pasan a la cuenta seleccionada y los terminales en ejecución la usan desde su próxima solicitud. La cuenta que muestra Claude Code se actualiza cuando se reinicia.",
+      "add": "Añadir cuenta",
+      "addTitle": "Añadir cuenta de {{agent}}",
+      "addHint": "Orca cambia {{agent}} al nuevo inicio de sesión vacío. Inicia sesión desde el agente en el equipo para completarlo.",
+      "addPlaceholder": "Nombre, p. ej. Trabajo",
+      "addSubmit": "Añadir",
+      "remove": "Quitar cuenta",
+      "removeTitle": "¿Quitar {{account}}?",
+      "removeMessage": "Orca elimina este inicio de sesión guardado de {{agent}} del equipo. No se puede deshacer."
     }
   },
   "agentHistory": {

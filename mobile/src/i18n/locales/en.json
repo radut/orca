@@ -653,7 +653,15 @@
       "header": "{{agent}} account switching",
       "accountNumber": "Account {{n}}",
       "convertHelp": "Chats move to the selected account; terminals pick it up when the agent restarts.",
-      "convertHelpClaude": "Chats move to the selected account, and running terminals use it from their next request. The account Claude Code shows refreshes when it restarts."
+      "convertHelpClaude": "Chats move to the selected account, and running terminals use it from their next request. The account Claude Code shows refreshes when it restarts.",
+      "add": "Add account",
+      "addTitle": "Add {{agent}} account",
+      "addHint": "Orca switches {{agent}} to the new, empty login. Sign in from the agent on the computer to fill it.",
+      "addPlaceholder": "Name, e.g. Work",
+      "addSubmit": "Add",
+      "remove": "Remove account",
+      "removeTitle": "Remove {{account}}?",
+      "removeMessage": "Orca deletes this saved {{agent}} login from the computer. This cannot be undone."
     }
   },
   "agentHistory": {
