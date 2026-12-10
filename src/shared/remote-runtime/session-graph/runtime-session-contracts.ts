@@ -100,7 +100,9 @@ export type RuntimeStatus = {
   hostIncarnation?: string
   /** Work a remote home owns that this host froze after waking, until the home answers. */
   wakeHolds?: { dispatchId: string; wokeAt: string }[]
-  /** This worker host paused its remote-owned work because it lost the coordinator's relay. */
+  /** This worker host paused its remote-owned work because it lost the coordinator's gateway. */
+  gatewayPaused?: boolean
+  /** `gatewayPaused` under its name before the rename to credential gateway (one release). */
   relayPaused?: boolean
   /** Absent from older hosts and from hosts whose profile could not persist an installation id. */
   hostDescriptor?: RuntimeHostDescriptor
