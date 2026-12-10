@@ -1419,7 +1419,9 @@
     "orchestration.joinablePoolUpgradeCommand",
     "orchestration.poolManagerSync",
     "workspaceSpace.reclaimScan",
-    "workspaceSpace.reclaimApply"
+    "workspaceSpace.reclaimApply",
+    "orchestration.fleetHostReclaimScan",
+    "orchestration.fleetHostReclaimApply"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],

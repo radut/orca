@@ -9536,7 +9536,9 @@
       "workers": "Workers",
       "workersOf": "{{n}} of {{max}}",
       "usage": "Usage",
-      "full": "full, takes no new work ({{reason}})"
+      "full": "full, takes no new work ({{reason}})",
+      "lowDiskOpen": "Low disk on {{host}}: open Space",
+      "lowDisk": "Low disk"
     },
     "job": {
       "state": "job {{state}}"
@@ -9561,7 +9563,8 @@
       "open": "Open",
       "usage": "Usage by workspace",
       "trust": "Trust…",
-      "failed": "The coordinator refused: {{reason}}"
+      "failed": "The coordinator refused: {{reason}}",
+      "freeUpSpace": "Free up space…"
     },
     "projects": {
       "title": "Project limits"
@@ -9872,5 +9875,61 @@
     "poolLine": "Pool: {{pool}}",
     "openInFleetHint": "Shows it in Fleet",
     "signInLine": "Agents sign in with: {{trust}}"
+  },
+  "workspaceSpace": {
+    "reclaim": {
+      "diskFree": "{{free}} free of {{total}}",
+      "diskFreeOnly": "{{free}} free",
+      "action": {
+        "clear": "Clear",
+        "removeWorktree": "Remove worktree",
+        "remove": "Remove"
+      },
+      "scanningLong": "Measuring idle worktrees and caches…",
+      "needsUpdate": "Space on {{host}} needs an Orca update",
+      "description": "Idle worktrees, folders Orca no longer tracks and caches. Work that is not committed and pushed is never offered.",
+      "offerUnmanaged": "Offer folders Orca does not manage",
+      "offerUnmanagedHint": "Each still asks before it is deleted.",
+      "empty": "Nothing to free up here right now.",
+      "removing": "Removing…",
+      "confirm": {
+        "clearTitle": "Clear {{name}}?",
+        "removeTitle": "Remove {{name}}?",
+        "worktreeBody": "Removes the checkout ({{size}}) on {{host}}: {{path}}. Its branch stays. {{reason}}.",
+        "body": "This permanently deletes {{size}} on {{host}}: {{path}}. {{reason}}.",
+        "unmanagedWarning": "Orca does not manage this folder. Delete it only if you checked it."
+      },
+      "unknownSize": "an unknown amount",
+      "removed": "Removed on {{host}}",
+      "freed": "Freed {{size}} on {{host}}",
+      "notRemoved": "Not removed",
+      "title": "Free up space on {{host}}",
+      "group": {
+        "idle": "Idle workspaces, clean and pushed",
+        "caches": "Orca caches",
+        "unmanaged": "Git worktrees Orca does not manage",
+        "stray": "Folders that are no longer worktrees",
+        "kept": "Kept: has uncommitted or unpushed work",
+        "big": "Other big folders (shown only)"
+      },
+      "reason": {
+        "idle_one": "Clean, pushed, idle {{count}} day",
+        "idle_other": "Clean, pushed, idle {{count}} days",
+        "unmanaged": "Not managed by Orca · clean and pushed",
+        "notWorktree": "Not a git checkout · not managed",
+        "broken": "Its git link is gone, so its changes cannot be checked · not managed",
+        "updateCache": "Downloaded Orca update installers",
+        "chatScratch_one": "Chat scratch folders untouched for {{count}} day",
+        "chatScratch_other": "Chat scratch folders untouched for {{count}} days",
+        "bigCache": "Big cache folder; clear it yourself if unused",
+        "uncommitted": "Has uncommitted work",
+        "unpushed": "Has unpushed commits",
+        "gitUnknown": "Git could not confirm it is clean and pushed"
+      },
+      "name": {
+        "updates": "Orca update downloads",
+        "chatScratch": "Chat scratch folders"
+      }
+    }
   }
 }
