@@ -31871,7 +31871,8 @@
     "exhausted": "Nutzung aufgebraucht",
     "reach": {
       "live": "Chats wechseln zum neuen Konto; Terminals übernehmen es, wenn {{agent}} neu startet.",
-      "nextSession": "Laufende {{agent}}-Sitzungen behalten ihr Konto; untätige Chats und neue Sitzungen nutzen das neue."
+      "nextSession": "Laufende {{agent}}-Sitzungen behalten ihr Konto; untätige Chats und neue Sitzungen nutzen das neue.",
+      "liveClaude": "Chats wechseln zum neuen Konto, und laufende Terminals verwenden es ab ihrer nächsten Anfrage. Orca trägt es auch in die Claude-Konfiguration ein; das in Claude Code angezeigte Konto aktualisiert sich beim Neustart."
     },
     "title": "Kontowechsel",
     "description": "Beim Konvertieren wird die Anmeldung des ausgewählten Kontos über die eigene Anmeldedatei des Agenten kopiert; die aufgefrischte Anmeldung des Agenten wird vorher in ihrem Konto gesichert. Chats wechseln zum neuen Konto; Terminals übernehmen es, wenn der Agent neu startet. Beim Zurückkonvertieren bleibt die Datei des Agenten, wie sie ist.",
@@ -31906,7 +31907,8 @@
     },
     "accountNumber": "Konto {{n}}",
     "cardConvert": "Chats wechseln zum ausgewählten Konto; Terminals übernehmen es, wenn der Agent neu startet.",
-    "active": "Aktiv"
+    "active": "Aktiv",
+    "cardConvertClaude": "Chats wechseln zum ausgewählten Konto, und laufende Terminals verwenden es ab ihrer nächsten Anfrage. Das in Claude Code angezeigte Konto aktualisiert sich beim Neustart."
   },
   "fleet": {
     "member": {

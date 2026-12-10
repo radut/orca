@@ -34167,7 +34167,8 @@
     "exhausted": "Usage used up",
     "reach": {
       "live": "Chats move to the new account; terminals pick it up when {{agent}} restarts.",
-      "nextSession": "Running {{agent}} sessions keep their account; idle chats and new sessions use the new one."
+      "nextSession": "Running {{agent}} sessions keep their account; idle chats and new sessions use the new one.",
+      "liveClaude": "Chats move to the new account, and running terminals use it from their next request. Orca also names it in Claude's config; the account Claude Code shows refreshes when it restarts."
     },
     "title": "Account switching",
     "description": "Convert copies the selected account's sign-in over the agent's own sign-in file, and saves the agent's refreshed sign-in back to its account first. Chats move to the new account; terminals pick it up when the agent restarts. Convert back leaves the agent's file as it is.",
@@ -34202,7 +34203,8 @@
     },
     "accountNumber": "Account {{n}}",
     "cardConvert": "Chats move to the selected account; terminals pick it up when the agent restarts.",
-    "active": "Active"
+    "active": "Active",
+    "cardConvertClaude": "Chats move to the selected account, and running terminals use it from their next request. The account Claude Code shows refreshes when it restarts."
   },
   "fleet": {
     "member": {

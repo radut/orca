@@ -581,7 +581,8 @@
       "failed": "Could not change the account",
       "header": "{{agent}} account switching",
       "accountNumber": "Account {{n}}",
-      "convertHelp": "Chats move to the selected account; terminals pick it up when the agent restarts."
+      "convertHelp": "Chats move to the selected account; terminals pick it up when the agent restarts.",
+      "convertHelpClaude": "Chats move to the selected account, and running terminals use it from their next request. The account Claude Code shows refreshes when it restarts."
     }
   },
   "agentHistory": {

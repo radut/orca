@@ -74,7 +74,8 @@
       "failed": "無法更換帳號",
       "header": "{{agent}} 帳號切換",
       "accountNumber": "帳號 {{n}}",
-      "convertHelp": "聊天會改用所選帳號；終端機在代理程式重新啟動後使用所選帳號。"
+      "convertHelp": "聊天會改用所選帳號；終端機在代理程式重新啟動後使用所選帳號。",
+      "convertHelpClaude": "聊天會切換到所選帳戶，執行中的終端機從下一次請求起使用它。Claude Code 顯示的帳戶會在重新啟動後更新。"
     }
   },
   "agentHistory": {
