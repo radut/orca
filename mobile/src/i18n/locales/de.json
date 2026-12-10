@@ -667,7 +667,9 @@
       "xhighShort": "Sehr hoch"
     },
     "sessionOptionPickers": {
+      "appliesAfterTurn": "Wird nach diesem Durchgang angewendet",
       "dispatchUnconfirmed": "An den Agenten gesendet — nicht bestätigt",
+      "heldPickFailed": "Eine während des Durchgangs gewählte Einstellung wurde nicht angewendet.",
       "modelFullAccessLabel": "Modell, {{value}}, Vollzugriff",
       "modelLabel": "Modell, {{value}}",
       "permissions": "Berechtigungen",
@@ -678,7 +680,6 @@
       "noModelsMatch": "Keine Modelle zu „{{query}}“ gefunden",
       "permissionsLabel": "Berechtigungen, {{value}}",
       "settingsLocked": "Die Modelleinstellungen werden nach diesem Durchgang freigegeben.",
-      "workingAnnouncement": "Der Agent arbeitet. Die Modelleinstellungen werden nach diesem Durchgang freigegeben.",
       "title": "Chat-Optionen"
     },
     "sessionOptionRows": {

@@ -682,7 +682,6 @@
       "permissions": "Permissões",
       "permissionsLabel": "Permissões, {{value}}",
       "settingsLocked": "As configurações do modelo serão desbloqueadas quando este turno terminar.",
-      "workingAnnouncement": "O agente está trabalhando. As configurações do modelo serão desbloqueadas quando este turno terminar.",
       "title": "Opções do chat",
       "applying": "Aplicando…",
       "onAttach": "Aplica-se quando o chat se conectar",
