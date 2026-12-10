@@ -32353,10 +32353,16 @@
     "hostUsage": {
       "thisComputer": "Este equipo",
       "cpuShort": "CPU {{value}} %",
-      "ramShort": "RAM {{value}}",
-      "diskShort": "{{value}} libres",
       "aria": "Uso del host en {{host}}: {{summary}}",
       "tooltip": "Uso en {{host}}",
+      "cpuLetter": "C",
+      "ramLetter": "R",
+      "diskLetter": "D",
+      "cpuDetail": "CPU {{percent}} % · {{detail}}",
+      "cpuDetailNoLoad": "CPU {{detail}}",
+      "ramDetail": "RAM {{used}} de {{total}} GiB",
+      "diskFree": "Disco {{free}} libres",
+      "diskFreeOf": "Disco {{free}} libres de {{total}}",
       "agentsLabel": "Agentes en ejecución",
       "openInFleet": "Mostrar en Fleet",
       "menuItem": "Uso del host"

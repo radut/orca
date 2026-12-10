@@ -32775,10 +32775,16 @@
     "hostUsage": {
       "thisComputer": "Este computador",
       "cpuShort": "CPU {{value}}%",
-      "ramShort": "RAM {{value}}",
-      "diskShort": "{{value}} livres",
       "aria": "Uso do host em {{host}}: {{summary}}",
       "tooltip": "Uso em {{host}}",
+      "cpuLetter": "C",
+      "ramLetter": "R",
+      "diskLetter": "D",
+      "cpuDetail": "CPU {{percent}}% · {{detail}}",
+      "cpuDetailNoLoad": "CPU {{detail}}",
+      "ramDetail": "RAM {{used}} de {{total}} GiB",
+      "diskFree": "Disco {{free}} livres",
+      "diskFreeOf": "Disco {{free}} livres de {{total}}",
       "agentsLabel": "Agentes em execução",
       "openInFleet": "Mostrar no Fleet",
       "menuItem": "Uso do host"

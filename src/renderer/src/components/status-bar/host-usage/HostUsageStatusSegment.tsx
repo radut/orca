@@ -12,10 +12,16 @@ import {
   selectActiveUsageHostId,
   usageHostTarget
 } from './host-usage-active-host'
+import { hostRamGib } from '../../../../../shared/orchestration/hosts/host-usage-numbers'
+import type { HostResources } from '../../../../../shared/orchestration/hosts/host-resources-contract'
+import { hostResourceLevels } from '../../../../../shared/orchestration/fleet-dashboard/fleet-host-resource-history-contract'
 import {
-  formatHostRamShort,
-  hostCpuLoadPercent
-} from '../../../../../shared/orchestration/hosts/host-usage-numbers'
+  hostResourceMetrics,
+  type HostMetric,
+  type HostMetricId
+} from '../../../../../shared/orchestration/fleet-dashboard/fleet-host-metrics'
+import type { Translate } from '@/i18n/use-translate'
+import { HostMetricBar } from '../../fleet/FleetHostMetricBars'
 import { revealFleetHost } from './reveal-fleet-host'
 import { useHostUsage } from './use-host-usage'
 import { useHostAgents } from '../../fleet/use-host-agents'
@@ -64,18 +70,18 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
     return null
   }
   const res = reading.resources
-  const cpu = hostCpuLoadPercent(res)
-  const ram = formatHostRamShort(res)
   const hostName =
     environmentName ?? reading.machineName ?? t('statusBar.hostUsage.thisComputer', 'This computer')
-  const cpuText =
-    cpu === null ? null : t('statusBar.hostUsage.cpuShort', 'CPU {{value}}%', { value: cpu })
-  const ramText = t('statusBar.hostUsage.ramShort', 'RAM {{value}}', { value: ram })
-  const diskText =
-    res.diskFreeMib === null
-      ? null
-      : t('statusBar.hostUsage.diskShort', '{{value}} free', { value: formatMib(res.diskFreeMib) })
-  const summary = [cpuText, ramText, diskText].filter((part) => part !== null).join(' · ')
+  const metrics = hostResourceMetrics(t, hostResourceLevels(res)).filter(
+    (metric) => metric.id !== 'slots'
+  )
+  const lines = metrics.map((metric) => hostUsageLine(t, metric, res))
+  const letters: Record<HostMetricId, string> = {
+    cpu: t('statusBar.hostUsage.cpuLetter', 'C'),
+    memory: t('statusBar.hostUsage.ramLetter', 'R'),
+    disk: t('statusBar.hostUsage.diskLetter', 'D'),
+    slots: ''
+  }
   const fleetHostId = target.kind === 'environment' ? target.environmentId : 'local'
 
   return (
@@ -87,21 +93,42 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
               type="button"
               {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
               data-host-usage-segment=""
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 hover:bg-accent/70"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 whitespace-nowrap hover:bg-accent/70"
               aria-label={t('statusBar.hostUsage.aria', 'Host usage on {{host}}: {{summary}}', {
                 host: hostName,
-                summary
+                summary: lines.join(', ')
               })}
             >
-              <Gauge className="size-3 text-muted-foreground" />
-              <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
-                {summary}
+              <Gauge className="size-3 shrink-0 text-muted-foreground" />
+              <span className="flex h-[1lh] items-center gap-1.5 text-2xs" aria-hidden>
+                {/* Why: with no number beside it, an empty bar for an unmeasured value would read as 0%. */}
+                {metrics
+                  .filter((metric) => metric.percent !== null)
+                  .map((metric) => (
+                    <span key={metric.id} className="flex items-center gap-0.5">
+                      <span className="text-3xs leading-none font-medium text-muted-foreground">
+                        {letters[metric.id]}
+                      </span>
+                      {/* Why: the row never wraps, so bars give width as the window narrows; bg-muted is the frame's colour. */}
+                      <HostMetricBar
+                        metric={metric}
+                        className="h-1 w-[clamp(0.5rem,1.6vw,1.5rem)] bg-foreground/10"
+                      />
+                    </span>
+                  ))}
               </span>
             </button>
           </PopoverTrigger>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={6}>
-          {t('statusBar.hostUsage.tooltip', 'Usage on {{host}}', { host: hostName })}
+          <div className="font-medium">
+            {t('statusBar.hostUsage.tooltip', 'Usage on {{host}}', { host: hostName })}
+          </div>
+          {lines.map((line, index) => (
+            <div key={metrics[index].id} className="tabular-nums">
+              {line}
+            </div>
+          ))}
         </TooltipContent>
       </Tooltip>
       <PopoverContent
@@ -165,6 +192,36 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
       </PopoverContent>
     </Popover>
   )
+}
+
+/** "CPU 2% · load 0.3 · 8 cores", "RAM 4.7 of 7.8 GiB", "Disk 214.0 GiB free of 500.0 GiB". */
+function hostUsageLine(t: Translate, metric: HostMetric, res: HostResources): string {
+  switch (metric.id) {
+    case 'cpu':
+      return metric.percent === null
+        ? t('statusBar.hostUsage.cpuDetailNoLoad', 'CPU {{detail}}', { detail: metric.detail })
+        : t('statusBar.hostUsage.cpuDetail', 'CPU {{percent}}% · {{detail}}', {
+            percent: Math.round(metric.percent),
+            detail: metric.detail
+          })
+    case 'memory':
+      return t('statusBar.hostUsage.ramDetail', 'RAM {{used}} of {{total}} GiB', hostRamGib(res))
+    case 'disk': {
+      if (res.diskFreeMib === null) {
+        return ''
+      }
+      const free = formatMib(res.diskFreeMib)
+      const total = res.diskTotalMib ?? null
+      return total === null
+        ? t('statusBar.hostUsage.diskFree', 'Disk {{free}} free', { free })
+        : t('statusBar.hostUsage.diskFreeOf', 'Disk {{free}} free of {{total}}', {
+            free,
+            total: formatMib(total)
+          })
+    }
+    case 'slots':
+      return ''
+  }
 }
 
 /** The coordinator's fleet and history, read once each time the details open. */

@@ -31413,10 +31413,16 @@
     "hostUsage": {
       "thisComputer": "このコンピューター",
       "cpuShort": "CPU {{value}}%",
-      "ramShort": "RAM {{value}}",
-      "diskShort": "空き {{value}}",
       "aria": "{{host}} のホスト使用状況: {{summary}}",
       "tooltip": "{{host}} の使用状況",
+      "cpuLetter": "C",
+      "ramLetter": "R",
+      "diskLetter": "D",
+      "cpuDetail": "CPU {{percent}}% · {{detail}}",
+      "cpuDetailNoLoad": "CPU {{detail}}",
+      "ramDetail": "RAM {{used}} / {{total}} GiB",
+      "diskFree": "ディスク 空き {{free}}",
+      "diskFreeOf": "ディスク 空き {{free}} / {{total}}",
       "agentsLabel": "実行中の Agent",
       "openInFleet": "Fleet で表示",
       "menuItem": "ホスト使用状況"

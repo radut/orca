@@ -31836,10 +31836,16 @@
     "hostUsage": {
       "thisComputer": "Dieser Computer",
       "cpuShort": "CPU {{value}} %",
-      "ramShort": "RAM {{value}}",
-      "diskShort": "{{value}} frei",
       "aria": "Host-Auslastung auf {{host}}: {{summary}}",
       "tooltip": "Auslastung auf {{host}}",
+      "cpuLetter": "C",
+      "ramLetter": "R",
+      "diskLetter": "D",
+      "cpuDetail": "CPU {{percent}} % · {{detail}}",
+      "cpuDetailNoLoad": "CPU {{detail}}",
+      "ramDetail": "RAM {{used}} von {{total}} GiB",
+      "diskFree": "Datenträger {{free}} frei",
+      "diskFreeOf": "Datenträger {{free}} von {{total}} frei",
       "agentsLabel": "Laufende Agenten",
       "openInFleet": "In Fleet anzeigen",
       "menuItem": "Host-Auslastung"

@@ -32269,10 +32269,16 @@
     "hostUsage": {
       "thisComputer": "Bu bilgisayar",
       "cpuShort": "CPU %{{value}}",
-      "ramShort": "RAM {{value}}",
-      "diskShort": "{{value}} boş",
       "aria": "{{host}} ana bilgisayar kullanımı: {{summary}}",
       "tooltip": "{{host}} üzerindeki kullanım",
+      "cpuLetter": "C",
+      "ramLetter": "R",
+      "diskLetter": "D",
+      "cpuDetail": "CPU %{{percent}} · {{detail}}",
+      "cpuDetailNoLoad": "CPU {{detail}}",
+      "ramDetail": "RAM {{used}}/{{total}} GiB",
+      "diskFree": "Disk {{free}} boş",
+      "diskFreeOf": "Disk {{free}} boş, toplam {{total}}",
       "agentsLabel": "Çalışan ajanlar",
       "openInFleet": "Fleet’te göster",
       "menuItem": "Ana Bilgisayar Kullanımı"

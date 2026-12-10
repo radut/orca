@@ -32192,10 +32192,16 @@
     "hostUsage": {
       "thisComputer": "이 컴퓨터",
       "cpuShort": "CPU {{value}}%",
-      "ramShort": "RAM {{value}}",
-      "diskShort": "{{value}} 남음",
       "aria": "{{host}} 호스트 사용량: {{summary}}",
       "tooltip": "{{host}} 사용량",
+      "cpuLetter": "C",
+      "ramLetter": "R",
+      "diskLetter": "D",
+      "cpuDetail": "CPU {{percent}}% · {{detail}}",
+      "cpuDetailNoLoad": "CPU {{detail}}",
+      "ramDetail": "RAM {{used}} / {{total}} GiB",
+      "diskFree": "디스크 {{free}} 사용 가능",
+      "diskFreeOf": "디스크 {{total}} 중 {{free}} 사용 가능",
       "agentsLabel": "실행 중인 에이전트",
       "openInFleet": "Fleet에서 보기",
       "menuItem": "호스트 사용량"

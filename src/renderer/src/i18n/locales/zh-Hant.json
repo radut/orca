@@ -31398,10 +31398,16 @@
     "hostUsage": {
       "thisComputer": "這台電腦",
       "cpuShort": "CPU {{value}}%",
-      "ramShort": "記憶體 {{value}}",
-      "diskShort": "可用 {{value}}",
       "aria": "{{host}} 的主機用量：{{summary}}",
       "tooltip": "{{host}} 的用量",
+      "cpuLetter": "C",
+      "ramLetter": "R",
+      "diskLetter": "D",
+      "cpuDetail": "CPU {{percent}}% · {{detail}}",
+      "cpuDetailNoLoad": "CPU {{detail}}",
+      "ramDetail": "記憶體 {{used}} / {{total}} GiB",
+      "diskFree": "磁碟 可用 {{free}}",
+      "diskFreeOf": "磁碟 可用 {{free}}，共 {{total}}",
       "agentsLabel": "執行中的 Agent",
       "openInFleet": "在 Fleet 中顯示",
       "menuItem": "主機用量"

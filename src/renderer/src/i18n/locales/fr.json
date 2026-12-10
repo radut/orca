@@ -32344,10 +32344,16 @@
     "hostUsage": {
       "thisComputer": "Cet ordinateur",
       "cpuShort": "CPU {{value}} %",
-      "ramShort": "RAM {{value}}",
-      "diskShort": "{{value}} libres",
       "aria": "Utilisation de l’hôte {{host}} : {{summary}}",
       "tooltip": "Utilisation sur {{host}}",
+      "cpuLetter": "C",
+      "ramLetter": "R",
+      "diskLetter": "D",
+      "cpuDetail": "CPU {{percent}} % · {{detail}}",
+      "cpuDetailNoLoad": "CPU {{detail}}",
+      "ramDetail": "RAM {{used}} sur {{total}} GiB",
+      "diskFree": "Disque {{free}} libres",
+      "diskFreeOf": "Disque {{free}} libres sur {{total}}",
       "agentsLabel": "Agents en cours",
       "openInFleet": "Afficher dans Fleet",
       "menuItem": "Utilisation de l’hôte"

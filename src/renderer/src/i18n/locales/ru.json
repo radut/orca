@@ -33684,10 +33684,16 @@
     "hostUsage": {
       "thisComputer": "Этот компьютер",
       "cpuShort": "ЦП {{value}}%",
-      "ramShort": "ОЗУ {{value}}",
-      "diskShort": "свободно {{value}}",
       "aria": "Загрузка хоста {{host}}: {{summary}}",
       "tooltip": "Загрузка на {{host}}",
+      "cpuLetter": "C",
+      "ramLetter": "R",
+      "diskLetter": "D",
+      "cpuDetail": "CPU {{percent}}% · {{detail}}",
+      "cpuDetailNoLoad": "CPU {{detail}}",
+      "ramDetail": "ОЗУ {{used}} из {{total}} ГиБ",
+      "diskFree": "Диск: свободно {{free}}",
+      "diskFreeOf": "Диск: свободно {{free}} из {{total}}",
       "agentsLabel": "Запущенные агенты",
       "openInFleet": "Показать во Fleet",
       "menuItem": "Загрузка хоста"
