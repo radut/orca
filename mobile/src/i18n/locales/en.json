@@ -9558,7 +9558,8 @@
       "budget": "Worker budget…",
       "move": "Move…",
       "open": "Open",
-      "usage": "Usage by workspace"
+      "usage": "Usage by workspace",
+      "trust": "Trust…"
     },
     "projects": {
       "title": "Project limits"
@@ -9780,6 +9781,18 @@
       "terminal": "Terminal {{n}}",
       "pid": "pid {{pid}}",
       "title": "Usage by workspace"
+    },
+    "trustDialog": {
+      "title": "Trust in {{name}}",
+      "ownerConfirm": "Owner trust gives {{name}} full access, lent logins included. Give it only to a machine you control.",
+      "giveOwner": "Give full access",
+      "owner": "Owner",
+      "ownerHelp": "Full access: runs workers, gets lent logins and takes every move.",
+      "restricted": "Restricted",
+      "restrictedHelp": "Runs workers, but gets no lent logins and no moves that need more trust.",
+      "none": "None",
+      "noneHelp": "No work goes there until trust is raised.",
+      "ownerTitle": "Give {{name}} owner trust?"
     }
   },
   "hostRunLocation": {
