@@ -10,6 +10,8 @@ export type OrchestrationMailboxDeliveryFlight = {
   mailboxHandle?: string
   /** Typed driving input revision sampled right before this flight wrote its pointer. */
   typedInputRevisionAtWrite?: number
+  /** When the pointer write began: typing after it lands in the same composer line. */
+  pointerWriteStartedAt?: number
 }
 
 /** A mailbox waiting behind a terminal's in-flight pointer, with the types its waiters reserve. */
