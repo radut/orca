@@ -13,10 +13,13 @@ import { workerAccountCandidates } from './worker-account-candidates'
 import { pickWorkerAccount } from './worker-account-pick'
 import { recordWorkerAccountHandout } from './worker-account-handouts'
 import { hostMayUseCoordinatorAccounts, hostTakesWorkerLogins } from './worker-account-trust'
-import { getModelRelay, relayHostAddress } from '../../../model-relay/model-relay-runtime'
-import { relayGitCheckoutFor } from '../../../model-relay/model-relay-host-git'
-import { gitScopeFromCheckout } from '../../../model-relay/model-relay-git-scope'
-import type { ModelRelayGitScope } from '../../../model-relay/model-relay-launch-tokens'
+import {
+  getCredentialGateway,
+  gatewayHostAddress
+} from '../../../credential-gateway/credential-gateway-runtime'
+import { gatewayGitCheckoutFor } from '../../../credential-gateway/credential-gateway-host-git'
+import { gitScopeFromCheckout } from '../../../credential-gateway/credential-gateway-git-scope'
+import type { CredentialGatewayGitScope } from '../../../credential-gateway/credential-gateway-launch-tokens'
 import type { WorkerReviewPolicyValue } from '../../../../shared/orchestration/worker-accounts/worker-review-policy'
 import type { OrchestrationEntryCaller } from '../addressing/orchestration-caller-identity'
 import { resolveDispatchCallerWorktreeId } from '../../rpc/methods/orchestration/orchestration-caller-workspace'
@@ -26,6 +29,7 @@ import type { RemoteRunLinkRow } from '../db/remote-owned/remote-run-links'
 import { callRemoteOwnedServer } from '../federation/remote-owned/remote-owned-calls'
 import { serverSupports } from '../federation/remote-owned/remote-owned-server-capability'
 import { isWorkerFleetOn, refuseWhenWorkerFleetOff } from '../federation/worker-fleet-switch'
+import { gatewayGrantRefusal } from './worker-account-gateway-refusal'
 
 const GRANT_PUT_TIMEOUT_MS = 15_000
 
@@ -44,11 +48,11 @@ export async function grantWorkerAccountOnServer(args: {
   grantId: string
   /** Owner trust tier: only such a host is ever handed a login. */
   hostTrusted: boolean
-  /** Any tier but none: the host may run agents on this coordinator's accounts through its relay. */
-  hostMayRelay: boolean
+  /** Any tier but none: the host may run agents on this coordinator's accounts through its gateway. */
+  hostMayUseGateway: boolean
   serverTakesGrants: boolean
-  /** Set while this coordinator runs the model relay: a per-launch token in place of any login. */
-  relay?: RelayIssuer
+  /** Set while this coordinator runs the credential gateway: a per-launch token in place of any login. */
+  gateway?: GatewayIssuer
   send: SendGrant
 }): Promise<WorkerAccountGrantRefValue | undefined> {
   const { params } = args
@@ -60,8 +64,8 @@ export async function grantWorkerAccountOnServer(args: {
     return undefined
   }
   const agent = params.agent
-  if (args.relay && args.serverTakesGrants) {
-    return grantRelayLaunch({ ...args, agent, relay: args.relay })
+  if (args.gateway && args.serverTakesGrants) {
+    return grantGatewayLaunch({ ...args, agent, gateway: args.gateway })
   }
   if (!args.hostTrusted) {
     if (explicit) {
@@ -115,18 +119,18 @@ export async function grantWorkerAccountOnServer(args: {
   return ref
 }
 
-/** The relay path: the host gets a per-launch token and the relay's address, never a login. */
-export async function grantRelayLaunch(args: {
+/** The credential gateway path: the host gets a per-launch token and the credential gateway's address, never a login. */
+export async function grantGatewayLaunch(args: {
   runtime: Pick<OrcaRuntimeService, 'getAccountsSnapshot'>
   params: { account?: string }
   agent: WorkerAccountAgent
   serverName: string
   grantId: string
-  hostMayRelay: boolean
-  relay: RelayIssuer
+  hostMayUseGateway: boolean
+  gateway: GatewayIssuer
   send: SendGrant
 }): Promise<WorkerAccountGrantRefValue | undefined> {
-  if (!args.hostMayRelay) {
+  if (!args.hostMayUseGateway) {
     if (args.params.account !== undefined) {
       throw refusal(`${args.serverName} may not run agents on this computer's accounts.`)
     }
@@ -139,42 +143,42 @@ export async function grantRelayLaunch(args: {
   if (pick.kind === 'refused') {
     throw refusal(pick.reason)
   }
-  // System default is this coordinator's own CLI login, which the relay can use as well.
+  // System default is this coordinator's own CLI login, which the credential gateway can use as well.
   const accountId = pick.kind === 'account' ? pick.accountId : null
-  const issued = await args.relay(args.agent, accountId, args.grantId)
+  const issued = await args.gateway(args.agent, accountId, args.grantId)
   if ('refused' in issued) {
     if (args.params.account !== undefined) {
       throw refusal(`${args.serverName} cannot use this computer's accounts: ${issued.refused}`)
     }
     return undefined
   }
-  const { token, relayUrl, revoke } = issued
+  const { token, gatewayUrl, revoke } = issued
   const ref: WorkerAccountGrantRefValue = {
     grantId: args.grantId,
     agent: args.agent,
-    accountId: accountId ?? RELAY_SYSTEM_ACCOUNT
+    accountId: accountId ?? GATEWAY_SYSTEM_ACCOUNT
   }
   try {
     await args.send(
-      { ...ref, credential: { kind: 'model-relay-launch', token, relayUrl } },
+      { ...ref, credential: { kind: 'credential-gateway-launch', token, gatewayUrl } },
       GRANT_PUT_TIMEOUT_MS
     )
   } catch (error) {
     // Undelivered, so nobody may ever present it.
     revoke()
-    throw error
+    throw gatewayGrantRefusal(args.serverName, error)
   }
   return ref
 }
 
-export type RelayIssuer = (
+export type GatewayIssuer = (
   agent: WorkerAccountAgent,
   accountId: string | null,
   grantId: string
-) => Promise<{ token: string; relayUrl: string; revoke: () => void } | { refused: string }>
+) => Promise<{ token: string; gatewayUrl: string; revoke: () => void } | { refused: string }>
 
-/** The account id a relay grant names for the coordinator's own CLI login. */
-export const RELAY_SYSTEM_ACCOUNT = 'system'
+/** The account id a gateway grant names for the coordinator's own CLI login. */
+export const GATEWAY_SYSTEM_ACCOUNT = 'system'
 
 function refusal(message: string): OrchestrationError {
   return new OrchestrationError('invalid_argument', `${message} No effects were applied.`, {
@@ -190,7 +194,7 @@ export async function grantRemoteOwnedWorkerAccount(
   runtime: OrcaRuntimeService,
   server: OrchestrationWorkerServer,
   link: RemoteRunLinkRow,
-  params: RelayStartParams,
+  params: GatewayStartParams,
   requestKey: string,
   caller?: OrchestrationEntryCaller,
   review?: ReviewHandout
@@ -199,7 +203,7 @@ export async function grantRemoteOwnedWorkerAccount(
   accountGrant?: WorkerAccountGrantRefValue
   review?: WorkerReviewPolicyValue
 }> {
-  const gitScope = await relayGitScopeFor(runtime, server.environmentId, params, caller)
+  const gitScope = await gatewayGitScopeFor(runtime, server.environmentId, params, caller)
   const serverTakesGrants = await serverSupports(
     runtime,
     server,
@@ -212,7 +216,7 @@ export async function grantRemoteOwnedWorkerAccount(
       timeoutMs,
       whileLink: ['open']
     })
-  // Off: no login or relay grant leaves this Orca; an explicit --account says why.
+  // Off: no login or gateway grant leaves this Orca; an explicit --account says why.
   const fleetOn = isWorkerFleetOn(runtime)
   if (!fleetOn && params.account !== undefined) {
     refuseWhenWorkerFleetOff(runtime, '--account')
@@ -225,8 +229,11 @@ export async function grantRemoteOwnedWorkerAccount(
         serverName: server.name,
         grantId: grantIdFor(requestKey),
         hostTrusted: hostTakesWorkerLogins(server.environmentId, server.peerFingerprint),
-        hostMayRelay: hostMayUseCoordinatorAccounts(server.environmentId, server.peerFingerprint),
-        relay: relayIssuer(
+        hostMayUseGateway: hostMayUseCoordinatorAccounts(
+          server.environmentId,
+          server.peerFingerprint
+        ),
+        gateway: gatewayIssuer(
           gitScope,
           server.environmentId,
           server.peerFingerprint,
@@ -254,29 +261,29 @@ export async function grantRemoteOwnedWorkerAccount(
 /** The review policy and grants for a start (worker-review-grants), handed in by the start so this
  *  module never depends on it. Null: the workspace is not opted in. */
 export type ReviewHandout = (args: {
-  gitScope: ModelRelayGitScope | null
+  gitScope: CredentialGatewayGitScope | null
   serverTakesGrants: boolean
   send: SendGrant
 }) => Promise<WorkerReviewPolicyValue | null>
 
-/** Issues relay tokens for launches on `environmentId` while the relay runs; undefined otherwise. */
-export function relayIssuer(
-  gitScope: ModelRelayGitScope | null,
+/** Issues gateway tokens for launches on `environmentId` while the credential gateway runs; undefined otherwise. */
+export function gatewayIssuer(
+  gitScope: CredentialGatewayGitScope | null,
   environmentId: string,
   peerFingerprint: string,
   ownerTier: boolean
-): RelayIssuer | undefined {
-  const relay = getModelRelay()
-  if (!relay) {
+): GatewayIssuer | undefined {
+  const gateway = getCredentialGateway()
+  if (!gateway) {
     return undefined
   }
   return async (agent, accountId, grantId) => {
-    // The host's own relay address, with its client certificate made current first.
-    const address = await relayHostAddress(environmentId, peerFingerprint)
+    // The host's own gateway address, with its client certificate made current first.
+    const address = await gatewayHostAddress(environmentId, peerFingerprint)
     if ('refused' in address) {
       return address
     }
-    const token = relay.tokens.issue({
+    const token = gateway.tokens.issue({
       agent,
       accountId,
       environmentId,
@@ -287,11 +294,11 @@ export function relayIssuer(
       // Only an owner-tier host's launch may move to another account on a usage limit.
       mayUseAccounts: ownerTier ? 'any' : accountId === null ? [] : [accountId]
     })
-    return { token, relayUrl: address.relayUrl, revoke: () => relay.tokens.revoke(token) }
+    return { token, gatewayUrl: address.gatewayUrl, revoke: () => gateway.tokens.revoke(token) }
   }
 }
 
-type RelayStartParams = {
+type GatewayStartParams = {
   account?: string
   agent?: string
   from?: string
@@ -301,17 +308,17 @@ type RelayStartParams = {
 }
 
 /**
- * The repositories a launch may use through the relay, from the coordinator's own checkout of the
+ * The repositories a launch may use through the credential gateway, from the coordinator's own checkout of the
  * Task's project, never from the host: the caller's workspace for a new child, otherwise the
  * checkout the host registry maps the host's repository to. Null: no git for that launch.
  */
-async function relayGitScopeFor(
+async function gatewayGitScopeFor(
   runtime: OrcaRuntimeService,
   environmentId: string,
-  params: RelayStartParams,
+  params: GatewayStartParams,
   caller: OrchestrationEntryCaller | undefined
-): Promise<ModelRelayGitScope | null> {
-  if (!getModelRelay()) {
+): Promise<CredentialGatewayGitScope | null> {
+  if (!getCredentialGateway()) {
     return null
   }
   let checkout: string | null = null
@@ -322,7 +329,7 @@ async function relayGitScopeFor(
     )
     checkout = callerId?.split('::')[1] ?? null
   } else if (params.repo) {
-    checkout = await relayGitCheckoutFor(environmentId, params.repo)
+    checkout = await gatewayGitCheckoutFor(environmentId, params.repo)
   }
   return checkout ? gitScopeFromCheckout(checkout, { baseBranch: params.baseBranch }) : null
 }
