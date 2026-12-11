@@ -7,8 +7,18 @@ import {
   resolveWorktreeCreateAgentStartup
 } from './runtime-worktree-agent-startup'
 
+type AgentBuilder = Parameters<typeof resolveWorktreeCreateAgentStartup>[1]
+type AgentBuildArgs = Parameters<AgentBuilder>
+/** The new worktree's base and this create's account: a Claude launch reads both for project MCP. */
+type CreateLaunchInputs = { baseRef?: string; accountEnv?: Record<string, string> }
+
 type StartupBuilders = {
-  agent: Parameters<typeof resolveWorktreeCreateAgentStartup>[1]
+  agent: (
+    agent: AgentBuildArgs[0],
+    prompt: AgentBuildArgs[1],
+    preferences: AgentBuildArgs[2],
+    inputs: AgentBuildArgs[3] & CreateLaunchInputs
+  ) => ReturnType<AgentBuilder>
   draft: (
     draft: string,
     requestedAgent?: TuiAgent,
@@ -41,7 +51,13 @@ export async function resolveManagedWorktreeCreateStartup(
   }
   const agentStartup = args.startupDraft
     ? null
-    : await resolveWorktreeCreateAgentStartup(args, build.agent)
+    : await resolveWorktreeCreateAgentStartup(args, (agent, prompt, preferences, inputs) =>
+        build.agent(agent, prompt, preferences, {
+          ...inputs,
+          ...(args.baseBranch ? { baseRef: args.baseBranch } : {}),
+          ...(args.startupAccountEnv ? { accountEnv: args.startupAccountEnv } : {})
+        })
+      )
   const draftStartup =
     !args.startup && !agentStartup && args.startupDraft
       ? await build.draft(
