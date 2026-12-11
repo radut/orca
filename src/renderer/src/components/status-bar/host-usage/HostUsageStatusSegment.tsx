@@ -112,7 +112,7 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
                       {/* Why: the row never wraps, so bars give width as the window narrows; bg-muted is the frame's colour. */}
                       <HostMetricBar
                         metric={metric}
-                        className="h-1 w-[clamp(0.5rem,1.6vw,1.5rem)] bg-foreground/10"
+                        className="h-1.5 w-[clamp(1rem,3.2vw,3rem)] bg-foreground/10"
                       />
                     </span>
                   ))}
