@@ -8,7 +8,6 @@ import {
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { phoneWakeReport } from '../../../../shared/workspace/lifecycle/workspace-sleep'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { RuntimeTerminalWait } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import {
@@ -18,6 +17,7 @@ import {
   buildWorktreeStartupForDraft,
   resolveWorktreeStartupDraftAgent
 } from './runtime-worktree-agent-startup'
+import type { StartupForAgentInputs } from './startup-for-agent-inputs'
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { Worktree } from '../../../../shared/worktree/types'
 import type { WorktreeLineageResolution } from '../lineage/runtime-worktree-lineage-resolution'
@@ -202,28 +202,20 @@ export abstract class OrcaRuntimeWithActivateManagedWorktree extends OrcaRuntime
     agent: TuiAgent,
     prompt: string | undefined,
     launchPreferences?: AgentLaunchPreferences,
-    launchInputs?: {
-      agentArgs?: string | null
-      sessionOptions?: Parameters<typeof buildWorktreeStartupForAgent>[0]['sessionOptions']
-      extraAgentArgs?: string
-      suppressStartupUpdatePrompt?: boolean
-      launchSource?: string
-      onPromptCarry?: (carried: boolean) => void
-      forceLine?: true
-      /** The existing workspace it starts in; absent is a new workspace of `repo`. */
-      launchScope?: TerminalWorkspaceLaunchScope
-    }
+    launchInputs?: StartupForAgentInputs
   ): ReturnType<typeof buildWorktreeStartupForAgent> {
     if (!this.store) {
       throw new Error('runtime_unavailable')
     }
-    const { launchScope, ...startupInputs } = launchInputs ?? {}
+    const { launchScope, accountEnv, baseRef, ...startupInputs } = launchInputs ?? {}
     return buildWorktreeStartupForAgent({
       repo,
       agent,
       ...(prompt !== undefined ? { prompt } : {}),
       ...(launchPreferences ? { launchPreferences } : {}),
       ...startupInputs,
+      launchEnv: { ...this.accounts.hostLaunchEnvFor(agent), ...accountEnv },
+      baseRef: baseRef ?? repo.worktreeBaseRef,
       settings: this.store.getSettings(),
       getLaunchRuntime: (agent) => this.resolveStartupAgentLaunchRuntime(repo, agent, launchScope),
       toSessionOptions: (preferences) => this.toAgentSessionOptions(preferences)
