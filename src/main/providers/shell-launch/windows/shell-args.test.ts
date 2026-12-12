@@ -9,6 +9,13 @@ vi.mock('../../local-pty/local-pty-shell-ready-wrapper-generation', () => ({
   ensureShellReadyWrappersAt: () => true
 }))
 
+vi.mock('../../local-pty/local-pty-shell-ready', () => ({
+  getBashWrapperLaunchArgs: () => [
+    '--rcfile',
+    'C:\\Users\\Test User\\AppData\\Roaming\\orca\\shell-wrappers\\abc\\shell-ready\\bash\\rcfile'
+  ]
+}))
+
 describe('resolveWindowsShellLaunchArgs', () => {
   it.each(['echo ONE\necho TWO', 'echo C:\\'])(
     'delivers cmd.exe startup command %j through stdin instead of /K',
@@ -24,6 +31,19 @@ describe('resolveWindowsShellLaunchArgs', () => {
       expect(resolved.shellArgs).toEqual(['/K', 'chcp 65001 > nul'])
     }
   )
+
+  it('passes the Git Bash rcfile directly so MSYS2 does not keep an extra bash.exe alive', () => {
+    const resolved = resolveWindowsShellLaunchArgs(
+      'C:\\Program Files\\Git\\bin\\bash.exe',
+      'C:\\repo',
+      'C:\\Users\\Test User'
+    )
+    expect(resolved.shellArgs).toEqual([
+      '--rcfile',
+      'C:/Users/Test User/AppData/Roaming/orca/shell-wrappers/abc/shell-ready/bash/rcfile',
+      '-i'
+    ])
+  })
 
   // Runs the pane's real `cd` step in /bin/sh against a stub `wslpath`; returns where it lands.
   function startPaneIn(dir: string, wslpathScript: string | null): string {
