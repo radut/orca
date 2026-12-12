@@ -36671,7 +36671,6 @@
     "kindLine": "Kind: {{kind}}",
     "poolLine": "Pool: {{pool}}",
     "openInFleet": "Click to show it in Fleet",
-    "localCoordinator": "{{local}} · coordinator",
     "signInLine": "Agents sign in with: {{trust}}"
   }
 }
