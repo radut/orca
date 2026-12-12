@@ -1,5 +1,5 @@
 import { useContext, useRef, useState, useSyncExternalStore } from 'react'
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import {
   Copy,
   GitFork,
@@ -31,6 +31,7 @@ import { sayMobileNativeChatRewind } from '../../history/mobile-native-chat-rewi
 import { useMobileMessageTime } from '../messages/use-mobile-message-time'
 import { MobileNativeChatRewindContext } from './mobile-native-chat-rewind-context'
 import { MobileNativeChatRowOverlaysContext } from './mobile-native-chat-row-overlays'
+import { showPageSafeAlert } from '../../../../platform/alerts/page-safe-alert'
 
 const NO_SUBSCRIBE = () => () => {}
 
@@ -99,15 +100,16 @@ export function MobileNativeChatMessageActionsSheet({
     // Copy is silent; only a failure buzzes.
     void clipboard.writeText(value).catch((error: unknown) => {
       triggerError()
-      Alert.alert(
-        translate('chat.messageActionsSheet.copyFailed', 'Copy failed'),
-        error instanceof Error
-          ? error.message
-          : translate(
-              'chat.messageActionsSheet.clipboardRejected',
-              'The clipboard rejected the text.'
-            )
-      )
+      showPageSafeAlert({
+        title: translate('chat.messageActionsSheet.copyFailed', 'Copy failed'),
+        message:
+          error instanceof Error
+            ? error.message
+            : translate(
+                'chat.messageActionsSheet.clipboardRejected',
+                'The clipboard rejected the text.'
+              )
+      })
     })
   }
   const editAction: ActionSheetAction = {
