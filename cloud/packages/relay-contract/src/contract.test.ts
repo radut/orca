@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   MAX_EARLY_E2EE_HEADER_BYTES,
   decodeEarlyE2eeHeader,
-  decodeRelayPhoneAuthHeader
+  decodeRelayPhoneAuthHeader,
+  HostHelloAckSchema,
+  RELAY_HOST_CAPABILITY_WIDE_CONNECTION_LISTS,
+  relayHostConnectionLimit
 } from './control-messages.js'
 import { RelayAuthSchema } from './credential-messages.js'
 import {
@@ -50,5 +53,21 @@ describe('relay protocol contract', () => {
     expect(decodeRelayPhoneAuthHeader('A'.repeat(43))).toBeNull()
     expect(decodeRelayPhoneAuthHeader('Bearer ')).toBeNull()
     expect(decodeRelayPhoneAuthHeader(null)).toBeNull()
+  })
+
+  it('grants 32 connections only to hosts whose hello-ack decoder accepts them', () => {
+    expect(relayHostConnectionLimit(undefined)).toBe(8)
+    expect(relayHostConnectionLimit(['pending-conn-details'])).toBe(8)
+    expect(relayHostConnectionLimit(new Set([RELAY_HOST_CAPABILITY_WIDE_CONNECTION_LISTS]))).toBe(32)
+    const ack = (count: number) => ({
+      v: 1,
+      generation: 1,
+      controlResumeSecret: 'A'.repeat(43),
+      leaseExpiresAt: 1,
+      activeConnIds: Array.from({ length: count }, (_, index) => `conn-${index}`),
+      pendingConns: []
+    })
+    expect(HostHelloAckSchema.safeParse(ack(32)).success).toBe(true)
+    expect(HostHelloAckSchema.safeParse(ack(33)).success).toBe(false)
   })
 })
