@@ -35,6 +35,13 @@ import {
  * at a time) owned by the window that started it; that window receives the state and
  * tool-activity pushes, and closing it ends the session.
  */
+let transcriptLogForFlush: VoiceControlTranscriptLog | null = null
+
+/** Awaits the transcript log's pending async appends (callers that must see them on disk). */
+export function flushVoiceControlTranscriptWrites(): Promise<void> {
+  return transcriptLogForFlush?.flush() ?? Promise.resolve()
+}
+
 export function registerVoiceControlHandlers(store: Store, runtime: OrcaRuntimeService): void {
   let ownerWebContentsId: number | null = null
   // Cached at claim time — a getAllWindows().find() scan per push fires on every
@@ -110,6 +117,7 @@ export function registerVoiceControlHandlers(store: Store, runtime: OrcaRuntimeS
   const transcriptLog = new VoiceControlTranscriptLog(
     voiceControlTranscriptLogPath(app.getPath('userData'))
   )
+  transcriptLogForFlush = transcriptLog
   const recordTranscript = (
     entry: Parameters<VoiceControlTranscriptLog['append']>[0],
     options?: { durableText?: string }

@@ -68,7 +68,7 @@ vi.mock('../voice-control/voice-control-service', () => ({
   }
 }))
 
-import { registerVoiceControlHandlers } from './voice-control'
+import { flushVoiceControlTranscriptWrites, registerVoiceControlHandlers } from './voice-control'
 
 function fakeSender(id: number) {
   return { id, send: vi.fn(), isDestroyed: () => false }
@@ -242,6 +242,7 @@ describe('typed-input transcript privacy', () => {
     })
     // …but the durable log keeps only the placeholder — a pasted token must not sit on
     // disk or be replayed into a later session's instructions.
+    await flushVoiceControlTranscriptWrites()
     const logText = readFileSync(voiceControlTranscriptLogPath(tmpdir()), 'utf8')
     const lastLine = logText.trim().split('\n').at(-1) ?? ''
     expect(JSON.parse(lastLine)).toMatchObject({ kind: 'user', text: '(typed message)' })
