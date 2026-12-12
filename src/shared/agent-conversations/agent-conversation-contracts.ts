@@ -115,6 +115,11 @@ export type AgentSendResult =
   /** The chat refused it before admission; nothing was sent. */
   | { status: 'refused'; code: string; message: string }
 
+/** `idle`: the chat had no turn to stop. */
+export type AgentStopResult =
+  | { status: 'stopped' | 'idle'; orcaSessionId: string }
+  | { status: 'refused'; orcaSessionId: string; code: string; message: string }
+
 /** Only `done` says the turn that took this message ended, and only `success` that it answered. */
 export type AgentWaitResult = { orcaSessionId?: string; requestId: string } & AgentWaitVerdict
 
