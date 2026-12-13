@@ -1355,7 +1355,9 @@
     "workspaceSpace.getAnalysisPage",
     "worktree.persistSortOrder",
     "worktree.releaseBotHome",
-    "worktree.resolveCallerParent"
+    "worktree.resolveCallerParent",
+    "network.mobileBrowserTunnel",
+    "network.mobileBrowserTunnel.unsubscribe"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
