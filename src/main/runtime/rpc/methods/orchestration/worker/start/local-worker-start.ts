@@ -19,7 +19,7 @@ import { preflightWorkerLaunchMode } from './launch/worker-agent-host-preflight'
 import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
 import { EXISTING_WORKTREE_SETUP, placeWorkerAgent } from './placement/worker-start-agent-placement'
 import { resolveExistingWorkerWorkspace } from './placement/folder-worktree-placement'
-import { saveWorkerWorkspaceAccountPin } from './placement/worker-workspace-account-pin'
+import { pinWorkerAccount } from './placement/worker-workspace-account-pin'
 import { resolveWorkerWorktreeCreationTarget } from './placement/worker-worktree-creation'
 import type { WorkerStartInput } from './worker-start-input'
 import type { CoordinatorChatPermission } from './worker-chat-permission'
@@ -135,9 +135,6 @@ export async function startLocalWorker(args: {
   })
   let { mode } = preflight
   const { launch, warning: retryLaunchWarning } = preflight
-  if (resolvedWorktree && !createsWorktree) {
-    await saveWorkerWorkspaceAccountPin(runtime, resolvedWorktree.id, params, args.callerScope)
-  }
   if (followUp?.retainedChat) {
     await runtime.ensureStructuredAgentSessionHost()
   }
@@ -185,6 +182,10 @@ export async function startLocalWorker(args: {
     })
   }
   try {
+    // After Dispatch admission, so a refused start leaves no pin behind; before placement, so the agent launches on it.
+    if (resolvedWorktree && !createsWorktree) {
+      await pinWorkerAccount(runtime, resolvedWorktree.id, params, args.callerScope, onStage)
+    }
     placed = await placeWorkerAgent({
       runtime,
       db,
