@@ -3,6 +3,7 @@ import type { TaskSourceContext, WorkspaceRunContext } from '../../work-items/ta
 import type { AutomationRunEvent } from '../../automation-event-triggers'
 import type { AutomationTriggeredBy } from '../../bots/bot-acts-for'
 import { AUTOMATION_RUN_FAILURE_COPY } from './automation-run-failure-copy'
+import type { AutomationRunSessionState } from './automation-run-session'
 
 export type AutomationRunStatus =
   | 'pending'
@@ -190,6 +191,8 @@ export type AutomationRun = {
   setupSkippedContent?: SetupTrustMismatch
   /** Derived on read for non-final runs (never stored); older hosts omit it. */
   waiting?: AutomationRunWaiting
+  /** Its session's idle/waiting timer, or why it was closed. Older hosts omit it. */
+  session?: AutomationRunSessionState
 }
 
 export type AutomationRunSetupSkippedReason = 'setup-changed'
@@ -238,6 +241,7 @@ export type AutomationDispatchResult = Pick<
   launchedAt?: number
   setupSkippedReason?: AutomationRunSetupSkippedReason
   setupSkippedContent?: SetupTrustMismatch
+  session?: AutomationRunSessionState
 }
 
 /** Merge durable pre-start failure flags onto a run update; late results never flip a cancelled run to retryable. */
