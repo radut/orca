@@ -31,15 +31,13 @@ function poolResources(size: JoinablePool['size']): Record<string, Record<string
   }
 }
 
-/** The chart's own values.yaml with this pool's values set in place, so its comments stay. */
-export function renderPoolChartValues(
-  chartValuesYaml: string,
+/** This pool's chart values as paths and values; the link is never one of them. */
+export function poolChartSettings(
   pool: JoinablePool,
   coordinator: CoordinatorJoinEndpoint
-): string {
-  const doc = parseDocument(chartValuesYaml)
+): [string[], unknown][] {
   const image = splitImage(pool.image)
-  const set: [string[], unknown][] = [
+  return [
     [['coordinator', 'address'], coordinator.addresses[0] ?? ''],
     [['coordinator', 'port'], coordinator.port],
     [['coordinator', 'publicKey'], coordinator.publicKeyB64],
@@ -47,12 +45,25 @@ export function renderPoolChartValues(
     [['replicas'], pool.maxMembers],
     [['image', 'repository'], image.repository],
     [['image', 'digest'], image.digest],
-    [['join', 'existingSecret'], joinSecretName(pool)],
     [['join', 'key'], JOIN_SECRET_KEY],
     [['resources'], poolResources(pool.size)],
     [['persistence', 'enabled'], pool.persistentStorage ?? true],
     [['persistence', 'storageClass'], pool.storageClass ?? ''],
     [['persistence', 'size'], `${pool.storageGib}Gi`]
+  ]
+}
+
+/** The chart's own values.yaml with this pool's values set in place, so its comments stay; the
+ *  link is read from the Secret you manage (join-secret.yaml, or your secret manager). */
+export function renderPoolChartValues(
+  chartValuesYaml: string,
+  pool: JoinablePool,
+  coordinator: CoordinatorJoinEndpoint
+): string {
+  const doc = parseDocument(chartValuesYaml)
+  const set: [string[], unknown][] = [
+    ...poolChartSettings(pool, coordinator),
+    [['join', 'existingSecret'], joinSecretName(pool)]
   ]
   for (const [path, value] of set) {
     doc.setIn(path, doc.createNode(value))
