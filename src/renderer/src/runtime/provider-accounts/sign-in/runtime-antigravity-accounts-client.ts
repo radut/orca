@@ -31,7 +31,7 @@ import {
   runtimeEnvironmentSupportsCapability
 } from '../../rpc/compatibility/runtime-capability-proof'
 import { callRuntimeRpc, callRuntimeRpcResponse } from '../../rpc/calls/runtime-rpc-call'
-import { renameUnsupportedOnOldHost } from '../observations/runtime-provider-accounts-client'
+import { renameUnsupportedOnOldHost } from '../observations/provider-account-rename'
 import {
   invalidateWslAntigravityOwnerUsage,
   updateWslAntigravityAccountDisplayName
