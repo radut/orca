@@ -30,6 +30,7 @@ import {
   agentUsesWindowsConptyCsiURouting,
   createVisibleForegroundSampler
 } from './windows-conpty-routing-policy'
+import { createShellReturnStamp } from './shell-return-stamp'
 
 export function installPaneAgentIdentity(session: ConnectPanePtySession): void {
   // Share expected-agent derivation between 133;D confirmation and visible resampling so their identity guards cannot drift.
@@ -157,6 +158,7 @@ export function installPaneAgentIdentity(session: ConnectPanePtySession): void {
       session.isForegroundTrackingAllowed(ptyId)
     )
   }
+  const shellReturn = createShellReturnStamp()
   session.paneForegroundAgentTracker = createPaneForegroundAgentTracker({
     getPtyId: () => session.transport.getPtyId(),
     isTrackablePtyId: session.isForegroundTrackingAllowed,
@@ -170,7 +172,8 @@ export function installPaneAgentIdentity(session: ConnectPanePtySession): void {
         : window.api.pty.confirmForegroundProcess(id),
     isRemotePtyId: isRemoteExecutionHostPtyId,
     getExpectedIncarnationId: () => session.remotePtyIncarnationId ?? null,
-    publish: (entry) => useAppStore.getState().setPaneForegroundAgent(session.cacheKey, entry),
+    publish: (entry) =>
+      useAppStore.getState().setPaneForegroundAgent(session.cacheKey, shellReturn.stamp(entry)),
     getPublishedEntry: () => useAppStore.getState().paneForegroundAgentByPaneKey[session.cacheKey],
     // Why lazy: the completion coordinator is installed after this tracker.
     onAgentProcessRead: (process) =>
@@ -214,6 +217,7 @@ export function installPaneAgentIdentity(session: ConnectPanePtySession): void {
   })
   // Bytes and main facts share command-finished policy to preserve drop/interrupt semantics across authority modes.
   session.handleCommandFinished = (bestEffortExitCode: number | null): void => {
+    shellReturn.noteCommandFinished(bestEffortExitCode)
     session.clearCommandInferredPaneAgentAfterPtySideEffects()
     session.visibleForegroundSamplePending = false
     const shouldDeferStatusDrop = session.paneForegroundAgentTracker.onCommandFinished()
