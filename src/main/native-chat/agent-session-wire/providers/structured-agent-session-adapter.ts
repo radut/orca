@@ -1,5 +1,6 @@
 import type { McpAppToolResult } from '../../../../shared/native-chat/mcp-apps/native-chat-mcp-app'
 import type { StructuredMessageSteeringInputs } from '../../../../shared/agent-session/options/codex-message-compiler'
+import type { AgentSessionSkillReloadResult } from '../../../../shared/agent-session/options/protocol/agent-session-skill-reload'
 import type {
   AgentSessionMcpOperation,
   AgentSessionMcpResult
@@ -293,6 +294,8 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
   /** Undefined preserves the client catalog when the provider reports none. */
   readCommands?(sessionId: string): AgentSessionSlashCommand[] | undefined
   refreshCommands?(sessionId: string): Promise<void>
+  /** `/reload`: the running agent re-reads skills from disk. */
+  reloadSkills?(sessionId: string): Promise<AgentSessionSkillReloadResult>
   atRestCommands?: StructuredAgentSessionAtRestCommands
   /** Claim the live callback, build reply, commit journal CAS, then answer; reject unbuildable replies before commit. */
   answerPrompt(input: {
