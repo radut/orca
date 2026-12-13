@@ -3,8 +3,11 @@ import { useTranslate } from '@/i18n/use-translate'
 import { HostCombobox, type HostComboboxOption } from '@/components/host-picker/HostCombobox'
 import type { WorkerDockRowView } from './WorkerDockRow'
 import { WorkerDockMoveContext, type WorkerDockMoveTarget } from './worker-dock-move'
+import { fleetTrustChoice } from '../../../../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
+import { workerMoveTargetDetail } from '../../../../../../../shared/orchestration/fleet-dashboard/worker-move-targets'
 
-/** A running worker's "Move to…": another paired computer, or this one, from a bounded list. */
+/** A running worker's "Move to…": this coordinator or a fleet worker, each with its trust and free
+ *  RAM; a paired server that is a remote host only is listed disabled (Fleet makes it a worker). */
 export function WorkerDockMoveMenu({ row, pending }: { row: WorkerDockRowView; pending: boolean }) {
   const t = useTranslate()
   const mover = useContext(WorkerDockMoveContext)
@@ -33,7 +36,7 @@ export function WorkerDockMoveMenu({ row, pending }: { row: WorkerDockRowView; p
               disabled: true
             }
           ]
-        : toOptions(choices, here)
+        : toOptions(choices, here, t)
   return (
     <HostCombobox
       value=""
@@ -54,7 +57,7 @@ export function WorkerDockMoveMenu({ row, pending }: { row: WorkerDockRowView; p
       }}
       onChange={(id) => {
         const chosen = choices?.find((choice) => choice.id === id)
-        if (chosen) {
+        if (chosen && chosen.worker !== false) {
           mover.move(row, chosen)
         }
       }}
@@ -62,6 +65,29 @@ export function WorkerDockMoveMenu({ row, pending }: { row: WorkerDockRowView; p
   )
 }
 
-function toOptions(choices: readonly WorkerDockMoveTarget[], here: string): HostComboboxOption[] {
-  return choices.map((choice) => ({ id: choice.id, label: choice.name ?? here }))
+function toOptions(
+  choices: readonly WorkerDockMoveTarget[],
+  here: string,
+  t: ReturnType<typeof useTranslate>
+): HostComboboxOption[] {
+  const workersFirst = choices.toSorted(
+    (a, b) => Number(a.worker === false) - Number(b.worker === false)
+  )
+  return workersFirst.map((choice) => {
+    const label = choice.name ?? here
+    if (choice.worker === false) {
+      return {
+        id: choice.id,
+        label,
+        detail: t('components.native-chat.workerDock.moveNotWorker', 'not a worker'),
+        description: t(
+          'components.native-chat.workerDock.moveNotWorkerHint',
+          'Not a worker: make it one in Fleet.'
+        ),
+        disabled: true
+      }
+    }
+    const detail = workerMoveTargetDetail(t, choice, (tier) => fleetTrustChoice(t, tier).label)
+    return detail ? { id: choice.id, label, detail } : { id: choice.id, label }
+  })
 }
