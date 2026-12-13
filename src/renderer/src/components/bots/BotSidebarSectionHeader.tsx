@@ -9,6 +9,7 @@ import { BotCollapsedPreview } from './BotCollapsedPreview'
 import { BotsCollapseAllButton } from './BotsCollapseAllButton'
 import { BotSidebarHeaderTools } from './BotSidebarHeaderTools'
 import { BotSidebarNewMenu } from './BotSidebarNewMenu'
+import { useRemovedHostBots } from './host-bot-history/HostBotHistoryDialog'
 import type { useBotCollapseAll } from './use-bot-collapse-all'
 
 export function BotSidebarSectionHeader({
@@ -59,62 +60,71 @@ export function BotSidebarSectionHeader({
   onNewGroup: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  // Bots kept from removed fleet hosts are offered from the + menu; its dialog outlives the menu.
+  const removedHostBots = useRemovedHostBots()
   return (
-    <SidebarSectionHeader
-      title={t('bots.section.title', 'Bots')}
-      sectionId="bots"
-      reorderable={!windowScoped && reorderable}
-      flushTop={windowScoped}
-      fold={{
-        collapsed,
-        label: t(
-          'bots.section.summary',
-          '{{action}}, {{total}} bots, {{attention}} need you, {{unread}} unread, {{working}} working',
-          {
-            action: collapseLabel,
-            total: preview.total,
-            attention: preview.attention,
-            unread: preview.unread,
-            working: preview.working
-          }
-        ),
-        tooltip: collapseLabel,
-        onToggle: toggleBots
-      }}
-      titleAccessory={
-        !collapsed && collapseAll && !searchOpen ? (
-          <BotsCollapseAllButton collapseAll={collapseAll} />
-        ) : null
-      }
-      summary={
-        collapsed ? (
-          <BotCollapsedPreview facts={facts} onOpenBot={onOpenBot} onRenameBot={onRenameBot} />
-        ) : null
-      }
-      actions={
-        collapsed ? null : (
-          <>
-            {hasEntries || windowScoped ? (
-              <BotSidebarHeaderTools
-                entries={savedEntries}
-                searchOpen={searchOpen}
-                searchButtonRef={searchButtonRef}
-                onToggleSearch={onToggleSearch}
-                showSearch={showSearch}
+    <>
+      <SidebarSectionHeader
+        title={t('bots.section.title', 'Bots')}
+        sectionId="bots"
+        reorderable={!windowScoped && reorderable}
+        flushTop={windowScoped}
+        fold={{
+          collapsed,
+          label: t(
+            'bots.section.summary',
+            '{{action}}, {{total}} bots, {{attention}} need you, {{unread}} unread, {{working}} working',
+            {
+              action: collapseLabel,
+              total: preview.total,
+              attention: preview.attention,
+              unread: preview.unread,
+              working: preview.working
+            }
+          ),
+          tooltip: collapseLabel,
+          onToggle: toggleBots
+        }}
+        titleAccessory={
+          !collapsed && collapseAll && !searchOpen ? (
+            <BotsCollapseAllButton collapseAll={collapseAll} />
+          ) : null
+        }
+        summary={
+          collapsed ? (
+            <BotCollapsedPreview facts={facts} onOpenBot={onOpenBot} onRenameBot={onRenameBot} />
+          ) : null
+        }
+        actions={
+          collapsed ? null : (
+            <>
+              {hasEntries || windowScoped ? (
+                <BotSidebarHeaderTools
+                  entries={savedEntries}
+                  searchOpen={searchOpen}
+                  searchButtonRef={searchButtonRef}
+                  onToggleSearch={onToggleSearch}
+                  showSearch={showSearch}
+                />
+              ) : null}
+              <BotSidebarNewMenu
+                open={newMenuOpen}
+                onOpenChange={(open) => {
+                  removedHostBots.onMenuOpenChange(open)
+                  onNewMenuOpenChange(open)
+                }}
+                canCreateGroup={canCreateGroup}
+                hideNewGroupWhenUnavailable={windowScoped}
+                onNewBot={onNewBot}
+                onImport={onImport}
+                onNewGroup={onNewGroup}
+                onFromRemovedHost={removedHostBots.open}
               />
-            ) : null}
-            <BotSidebarNewMenu
-              open={newMenuOpen}
-              onOpenChange={onNewMenuOpenChange}
-              canCreateGroup={canCreateGroup}
-              hideNewGroupWhenUnavailable={windowScoped}
-              onNewBot={onNewBot}
-              onImport={onImport}
-              onNewGroup={onNewGroup}
-            />
-          </>
-        )
-      }
-    />
+            </>
+          )
+        }
+      />
+      {removedHostBots.dialog}
+    </>
   )
 }
