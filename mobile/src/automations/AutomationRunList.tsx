@@ -43,7 +43,9 @@ function AutomationRunRow(props: {
         ? sayAutomationRunEnglish(automationRunEventSourceKey(run))
         : t('automations.mobile.scheduled', 'Scheduled')
   const session = mobileRunSessionText(run.session, props.now, t, intlLocale)
-  const subtitle = props.ownPage ? trigger : `${status} · ${trigger}`
+  const ranOn = run.ranOn?.host
+  const lead = props.ownPage ? trigger : `${status} · ${trigger}`
+  const subtitle = ranOn ? `${lead} · ${ranOn}` : lead
   return (
     <ListRow
       title={props.ownPage ? status : run.title}
