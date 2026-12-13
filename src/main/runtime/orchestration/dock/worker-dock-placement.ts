@@ -27,22 +27,34 @@ export function workerDockPlacementField(
   return placement ? { placement } : {}
 }
 
-/** The joined columns workerDockWhereField reads: the remote host a federated dispatch runs on. */
+/** The joined columns workerDockWhereField reads: the remote host a federated dispatch runs on, and
+ *  the pool its pod belongs to (declared pools and joinable pools both label members pool=<name>). */
 export const WORKER_DOCK_WHERE_SQL = `fd.environment_name AS where_name,
+      (SELECT CASE WHEN json_valid(h.labels) THEN json_extract(h.labels, '$.pool') END
+        FROM host_registry h WHERE h.environment_id = fd.environment_id) AS where_pool_name,
       (EXISTS(SELECT 1 FROM host_pool_members m WHERE m.environment_id = fd.environment_id)
         OR EXISTS(SELECT 1 FROM host_registry h WHERE h.environment_id = fd.environment_id
           AND h.host_class = 'ephemeral')) AS where_pool`
 
-/** Where a dock row's worker runs; a local worker is named only while the fleet is on. */
-export function workerDockWhereField(
-  row: { remote?: unknown; where_name?: unknown; where_pool?: unknown },
-  localShown: boolean
-): { where?: WorkerDockPlace } {
-  if (row.remote === 1) {
-    const name = typeof row.where_name === 'string' ? row.where_name.trim() : ''
-    return {
-      where: { kind: row.where_pool === 1 ? 'pool' : 'host', ...(name ? { name } : {}) }
+const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '')
+
+/** Where a dock row's worker runs: a paired host, a pool's pod, or the chat's own computer. */
+export function workerDockWhereField(row: {
+  remote?: unknown
+  where_name?: unknown
+  where_pool?: unknown
+  where_pool_name?: unknown
+}): { where: WorkerDockPlace } {
+  if (row.remote !== 1) {
+    return { where: { kind: 'local' } }
+  }
+  const name = text(row.where_name)
+  const pool = text(row.where_pool_name)
+  return {
+    where: {
+      kind: row.where_pool === 1 || pool ? 'pool' : 'host',
+      ...(name ? { name } : {}),
+      ...(pool ? { pool } : {})
     }
   }
-  return localShown ? { where: { kind: 'local' } } : {}
 }
