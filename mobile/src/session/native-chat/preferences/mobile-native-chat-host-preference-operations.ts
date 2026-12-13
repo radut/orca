@@ -76,3 +76,14 @@ export async function readCurrentBotQueueFollowUps(client: RpcClient): Promise<b
   }
   return preference.value ?? false
 }
+
+// Replies with the host's settings after the write; the change event then updates every open chat.
+export const nativeChatQueueFollowUpsWrite = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'settings.update-native-chat-follow-up-behavior-or-skip',
+    method: 'settings.update',
+    acceptance: 'success-result-or-skip',
+    barrier: 'after-caller-barrier',
+    read: reportedBooleanSettingReader('nativeChatQueueFollowUps', 'follow-up-behavior')
+  })
+)
