@@ -31,6 +31,7 @@ import { BotChatPaging, FOLD_TOGGLE_CLASS, MENU_TAKES_PLACE } from './BotChatRow
 import { BotChatTreeWorkerRow } from './BotChatTreeWorkerRow'
 import { BotChatContextMenu, BotChatMoreButton, botChatHasMenu } from './BotChatRowMenu'
 import { openWorkspaceChatRow } from './bot-session-open'
+import { SHORT_MONTH_DAY } from '../../../../shared/i18n/regional-date-time-format'
 
 /** A chat row's second line, as the Chats tab shows it (the `@` list's chat rows too). With
  *  `liveAtEnd`, the chat's live state is left to the line's end (`ChatRowLive`), so the preview stays. */
@@ -88,7 +89,7 @@ function BotChatPreview({
   const t = useTranslate()
   const closed = chat.closedAt
     ? t('bots.chats.closedOn', 'closed {{date}}', {
-        date: uiDateTimeFormat({ month: 'short', day: 'numeric' }).format(chat.closedAt)
+        date: uiDateTimeFormat(SHORT_MONTH_DAY).format(chat.closedAt)
       })
     : null
   const preview =
