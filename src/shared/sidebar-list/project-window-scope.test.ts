@@ -14,7 +14,7 @@ import {
   type WindowOwnershipSnapshot
 } from '../window-ownership/window-claims'
 import { folderWorkspaceKey } from '../workspace/identity/workspace-scope'
-import { NO_WORKSPACE_ROW_FILTERS } from '../workspace-view/workspace-row-filters'
+import { NO_WORKSPACE_ROW_FILTERS, worktreeFacts } from '../workspace-view/workspace-row-filters'
 import { getWorktreeHostIdentity } from '../worktree/host-qualified-identity'
 import type { WorktreeLineage } from '../worktree/lineage-types'
 import type { Worktree } from '../worktree/types'
@@ -138,7 +138,7 @@ function buildProjectWindowRows(args: {
       isAutomationCreated: (w) => Boolean(w.automationProvenance),
       isCliCreated: (w) => Boolean(w.cliProvenance),
       isDetachedHead: () => false,
-      isMainWorktree: (w) => w.isMainWorktree,
+      ...worktreeFacts([]),
       isSleeping: () => false
     },
     worktreeLineageById: lineageById,
