@@ -140,7 +140,12 @@ export function MobileNativeChatForkProvider({
   }, [controller.hostId, worktreeId, draftTarget, tab?.id])
   const terminal = controller.activeSessionTab?.type === 'terminal'
   const createFork = useCallback(
-    async (agent: TuiAgent, forkFrom: StructuredAgentSessionForkSource, recap?: string) => {
+    async (
+      agent: TuiAgent,
+      forkFrom: StructuredAgentSessionForkSource,
+      recap?: string,
+      retry?: () => void
+    ) => {
       const current = latestController.current
       // A terminal chat forks into a new terminal resuming a cut copy of its transcript.
       if (current.activeSessionTab?.type === 'terminal' && !recap) {
@@ -153,7 +158,7 @@ export function MobileNativeChatForkProvider({
         })
         return
       }
-      return forkMobileStructuredChat(current, agent, forkFrom, recap)
+      return forkMobileStructuredChat(current, agent, forkFrom, recap, retry)
     },
     []
   )
@@ -215,7 +220,8 @@ export function MobileNativeChatForkProvider({
     sessionForkSupport: chat.nativeChatForkSupport,
     createFork,
     createNewChat,
-    terminal
+    terminal,
+    showToast: (message, durationMs) => latestController.current.showToast(message, durationMs)
   })
   const forkSheet = useMobileChatForkSheet({
     fork,
