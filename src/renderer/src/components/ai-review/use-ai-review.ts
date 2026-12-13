@@ -177,9 +177,8 @@ export function useAiReview(worktreeId: string | null): AiReviewState {
         })
       } catch (failure) {
         setError(aiReviewErrorMessage(failure))
-      } finally {
-        setStarting(false)
       }
+      setStarting(false)
     },
     [target, worktreeId]
   )
