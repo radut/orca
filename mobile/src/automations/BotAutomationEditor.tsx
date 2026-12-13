@@ -34,6 +34,7 @@ import {
   botAutomationUpdates,
   type BotAutomationDraft
 } from './bot-automation-edit-draft'
+import { BotAutomationRunsOnRows } from './BotAutomationRunsOnRows'
 import { BotAutomationTargetRows } from './BotAutomationTargetRows'
 import { BotAutomationWhenRows } from './BotAutomationWhenRows'
 import type { PresentAutomationSheet } from './AutomationSheets'
@@ -128,6 +129,8 @@ export function BotAutomationEditor(props: {
   const events = saved ? savedTriggers(saved) : []
   const changed = saved !== null && draft !== null && botAutomationChanged(saved, draft)
   const disabled = busy || !props.online || !draft
+  // The Runs and Runs on rows share the sheet presenter and the busy/offline lock.
+  const rowControls = { present: props.present, disabled }
   const onChanged = props.sheet?.onChanged
   useEffect(() => {
     onChanged?.(changed || busy)
@@ -394,8 +397,7 @@ export function BotAutomationEditor(props: {
             agents={agents}
             threadReplies={props.threadReplies}
             hasEventThread={botEventsHaveThreads(draft.eventsOnly, events)}
-            present={props.present}
-            disabled={disabled}
+            {...rowControls}
             onChange={(next) => change({ target: next })}
           />
         ) : (
@@ -404,6 +406,14 @@ export function BotAutomationEditor(props: {
             <ListGroup>{botRow}</ListGroup>
           </>
         )}
+        <BotAutomationRunsOnRows
+          client={client}
+          value={draft.runsOn}
+          botRunsOn={bot?.runsOn ?? null}
+          inChat={target?.runsIn === 'chat'}
+          {...rowControls}
+          onChange={(runsOn) => change({ runsOn })}
+        />
       </View>
     </View>
   )
