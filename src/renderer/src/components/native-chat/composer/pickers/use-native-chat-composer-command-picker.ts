@@ -14,6 +14,7 @@ import type { NativeChatStructuredComposerTransport } from '../submit/native-cha
 import { useNativeChatSideChatCommand } from './use-native-chat-side-chat-command'
 import { useNativeChatMentionNameMatches } from '../../native-chat-composer-room'
 import type { NativeChatComposerRoom } from '../native-chat-composer-types'
+import type { NativeChatComposerFieldProps } from '../../native-chat-composer-field-props'
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import { isNativeChatSideChatCommand } from '../../../../../../shared/native-chat/input/commands/native-chat-side-chat-command'
 
@@ -41,7 +42,10 @@ export function useNativeChatComposerCommandPicker(
       room: NativeChatComposerRoom | undefined
     }
 ): {
-  picker: NativeChatPickerState
+  picker: NativeChatPickerState & {
+    /** The Skills heading's actions; Reload only where `/reload` runs. */
+    skillActions: Pick<NativeChatComposerFieldProps, 'onRetrySkills' | 'onReloadSkills'>
+  }
   orcaCommands: NativeChatResumeCommand
   /** Send opens a `/btw` or `/side` draft as a side chat, so the editor shows it as one. */
   sideChat: boolean
@@ -132,18 +136,26 @@ export function useNativeChatComposerCommandPicker(
   const {
     consume: resumeConsume,
     matchesDraft: resumeMatches,
-    interceptPick: resumeIntercept
+    interceptPick: resumeIntercept,
+    reload
   } = resume
   const orcaCommands = useMemo(
     (): NativeChatResumeCommand => ({
       matchesDraft: (draft) => sideMatches(draft) || resumeMatches(draft),
       consume: (draft) => sideConsume(draft) || resumeConsume(draft),
-      interceptPick: (pick) => sideIntercept(resumeIntercept(pick))
+      interceptPick: (pick) => sideIntercept(resumeIntercept(pick)),
+      ...(reload ? { reload } : {})
     }),
-    [resumeConsume, resumeIntercept, resumeMatches, sideConsume, sideIntercept, sideMatches]
+    [reload, resumeConsume, resumeIntercept, resumeMatches, sideConsume, sideIntercept, sideMatches]
   )
   return {
-    picker,
+    picker: {
+      ...picker,
+      skillActions: {
+        onRetrySkills: listed.retrySkills,
+        ...(reload && mode === undefined ? { onReloadSkills: reload } : {})
+      }
+    },
     orcaCommands,
     sideChat: mode === undefined && structuredTransport?.sideChat !== undefined,
     sideChatOpening: side.opening,
