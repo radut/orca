@@ -35,10 +35,24 @@ export function buildAgentSessionHandoffContext(
   messages: readonly NativeChatMessage[],
   reservedChars = 0
 ): string {
-  const tools = selectToolEvidence(messages)
+  return buildAgentSessionHandoffExcerpt(messages, { reservedChars }).text
+}
+
+/** The excerpt, the user turns it carries and those it leaves out; tool evidence keeps its share of any budget. */
+export function buildAgentSessionHandoffExcerpt(
+  messages: readonly NativeChatMessage[],
+  {
+    reservedChars = 0,
+    budgetChars = MAX_CONTEXT_CHARS
+  }: { reservedChars?: number; budgetChars?: number } = {}
+): { text: string; turns: number; omittedTurns: number } {
+  const tools = selectToolEvidence(
+    messages,
+    Math.round((budgetChars * MAX_TOOL_CHARS) / MAX_CONTEXT_CHARS)
+  )
   const entries: ContextEntry[] = [...tools.entries]
   let remaining =
-    MAX_CONTEXT_CHARS -
+    budgetChars -
     Math.max(0, reservedChars) -
     contextEntryChars(entries) -
     OMISSION_MARKER.length -
@@ -60,12 +74,21 @@ export function buildAgentSessionHandoffContext(
     (left, right) => left.messageIndex - right.messageIndex || left.blockIndex - right.blockIndex
   )
   if (!entries.length) {
-    return ''
+    return { text: '', turns: 0, omittedTurns: 0 }
   }
-  return [
+  const isTurn = (message: NativeChatMessage | undefined): boolean =>
+    message?.role === 'user' && !message.queued && !message.unsent
+  const turns = new Set(
+    entries
+      .filter((entry) => isTurn(messages[entry.messageIndex]))
+      .map((entry) => entry.messageIndex)
+  ).size
+  const userTurns = messages.filter(isTurn).length
+  const text = [
     ...(omitted || tools.omitted ? [OMISSION_MARKER] : []),
     ...entries.map((entry) => entry.text)
   ].join('\n\n')
+  return { text, turns, omittedTurns: Math.max(0, userTurns - turns) }
 }
 
 function contextEntryChars(entries: readonly { text: string }[]): number {
@@ -111,7 +134,10 @@ function prioritizeConversation(messages: readonly NativeChatMessage[]): Convers
   )
 }
 
-function selectToolEvidence(messages: readonly NativeChatMessage[]): {
+function selectToolEvidence(
+  messages: readonly NativeChatMessage[],
+  maxChars: number
+): {
   entries: ContextEntry[]
   omitted: boolean
 } {
@@ -143,7 +169,7 @@ function selectToolEvidence(messages: readonly NativeChatMessage[]): {
     }
   }
   const entries: ContextEntry[] = []
-  let remaining = MAX_TOOL_CHARS
+  let remaining = maxChars
   let omitted = false
   for (let messageIndex = messages.length - 1; messageIndex >= 0; messageIndex--) {
     const pairs = pairsByMessage[messageIndex]
