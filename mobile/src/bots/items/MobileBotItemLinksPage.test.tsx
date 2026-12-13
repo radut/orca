@@ -71,6 +71,11 @@ vi.mock('react-native', () => {
   }
 })
 
+// The new-worker sheet reaches a settings frame; the real package loads untransformed react-native.
+vi.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 })
+}))
+
 vi.mock('../../components/bottom-drawer/BottomDrawer', () => {
   const React = require('react')
   return {
