@@ -61,8 +61,14 @@ export function effectiveRunsOn(
 
 export type RunsOnChoiceKind = 'here' | 'host' | 'servers' | 'pool' | 'any'
 
-/** One "Runs on" option; `on` is what is saved (null: this computer). */
-export type RunsOnChoice = { kind: RunsOnChoiceKind; on: string | null; name?: string }
+/** One "Runs on" option; `on` is what is saved (null: this computer). `missing`: a saved host or pool
+ *  the fleet no longer has, so runs can't be placed there. */
+export type RunsOnChoice = {
+  kind: RunsOnChoiceKind
+  on: string | null
+  name?: string
+  missing?: true
+}
 
 type ChoiceHost = {
   environmentId: string
@@ -112,9 +118,9 @@ export function runsOnChoiceOf(
     return { kind: 'servers', on }
   }
   if (on.startsWith('pool=') && !on.includes(',')) {
-    return { kind: 'pool', on, name: on.slice('pool='.length) }
+    return { kind: 'pool', on, name: on.slice('pool='.length), missing: true }
   }
-  return { kind: 'host', on, name: on }
+  return { kind: 'host', on, name: on, missing: true }
 }
 
 /** Where a fleet run ran, kept on the run so its owner's history says so. */
