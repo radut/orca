@@ -45,6 +45,7 @@ import {
 } from '../../session-lifecycle/projection/codex-automatic-terminal-adapter'
 import { runAdvanceBlockedCodexSelectionForResume } from '../../../codex/history/resume/codex-resume-account-eligibility'
 import { withLinkedLoginSwitching } from '../../../agent-logins/agent-login-slot-registry'
+import { switchAroundWorkspacePins } from '../../../providers/accounts/workspace-pinned-switch-cuts'
 
 export type HostAutomaticSwitchAdapterDeps = {
   settings: () => AccountSwitchSettings
@@ -274,12 +275,23 @@ export function createHostAutomaticSwitchAdapters(
   })
   return new Map<AutomaticSwitchProvider, AutomaticSwitchAdapter>([
     ...[
-      withLinkedLoginSwitching(managedAdapter('claude', 'Claude')),
-      withLinkedLoginSwitching(managedAdapter('codex', 'Codex')),
+      withWorkspacePins('claude', withLinkedLoginSwitching(managedAdapter('claude', 'Claude'))),
+      withWorkspacePins('codex', withLinkedLoginSwitching(managedAdapter('codex', 'Codex'))),
       antigravityAdapter
     ].map((adapter) => [adapter.provider, adapter] as const),
     ['opencode', openCode],
     ['opencode2', openCode],
     ['devin', devin]
   ])
+}
+
+/** Outside the linked-login wrap: a pinned workspace keeps its own account whichever way the agent switches. */
+function withWorkspacePins(
+  provider: 'claude' | 'codex',
+  adapter: AutomaticSwitchAdapter
+): AutomaticSwitchAdapter {
+  return {
+    ...adapter,
+    switch: (request) => switchAroundWorkspacePins({ ...request, provider }, adapter.switch)
+  }
 }
