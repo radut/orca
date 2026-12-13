@@ -11,7 +11,8 @@ vi.mock('@/runtime/hosts/wsl/wsl-distro-unregistered', () => ({
 }))
 vi.mock('@/store', async () => {
   const { paneSessionStub } = await import('../test-fixtures/pane-session-stub')
-  return { useAppStore: { getState: () => paneSessionStub() } }
+  // The exit path reads the pane's last agent from the live status map.
+  return { useAppStore: { getState: () => paneSessionStub({ agentStatusByPaneKey: new Map() }) } }
 })
 vi.mock('@/runtime/sync-runtime-graph/graph-sync-scheduler', () => ({
   scheduleRuntimeGraphSync: vi.fn()
