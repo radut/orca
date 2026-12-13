@@ -7,6 +7,7 @@ import type { BRIDGE_STORE_VERB } from '../mobile-web-shell/bridge/native-capabi
 import { BRIDGE_SHARED_AGENTS_VERB } from '../mobile-web-shell/bridge/native-capabilities/bridge-shared-agents-verb'
 import { serveSharedAgentsVerb } from '../bots/shared-agents/shared-agents-verb-server'
 import { phoneSharedAgents } from '../bots/shared-agents/phone-shared-agents'
+import type { BRIDGE_CHAT_FORK_VERB } from '../mobile-web-shell/bridge/native-capabilities/bridge-chat-fork-verb'
 import { useMediaHandleRegistry } from '../mobile-web-shell/native-capabilities/use-media-handle-registry'
 import { createNativeAudioCapture } from './audio-capture/native-audio'
 import {
@@ -26,7 +27,11 @@ import { directPairingInstallationIds } from '../host-descriptors/direct-pairing
 
 type ShellServedVerb = Exclude<
   BridgeNativeVerb,
-  'native.storage.read' | BridgeHostFileVerb | 'native.image.act' | typeof BRIDGE_STORE_VERB
+  | 'native.storage.read'
+  | BridgeHostFileVerb
+  | 'native.image.act'
+  | typeof BRIDGE_STORE_VERB
+  | typeof BRIDGE_CHAT_FORK_VERB
 >
 export type NativeDeviceVerb = Exclude<ShellServedVerb, 'native.browser.local'>
 
