@@ -68,6 +68,7 @@
 1 src/main/startup/diagnostics/event-loop-stall-probe.ts
 1 src/main/startup/main-window/synthetic-title-runtime.ts
 1 src/main/telemetry/wsl-usage-reporter.ts
+1 src/main/voice-control/realtime-sideband-socket.ts # why: live-session WebSocket ping/pong heartbeat; cleared when the sideband ends
 1 src/main/webhooks/webhook-recovery-sweep.ts
 1 src/main/wsl/orcad/wsl-orcad-connect-stop-fence.ts
 1 src/renderer/src/app-shell/storage/use-app-session-persistence.ts
