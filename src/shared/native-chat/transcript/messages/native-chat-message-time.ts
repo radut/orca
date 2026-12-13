@@ -1,3 +1,8 @@
+import {
+  createRegionalDateTimeFormat,
+  osDateTimeRegionKey
+} from '../../../i18n/regional-date-time-format'
+
 const timeFormat: Intl.DateTimeFormatOptions = {
   hour: 'numeric',
   minute: '2-digit'
@@ -14,16 +19,16 @@ function createNativeChatMessageTimeFormatter(
   timeZone: string | undefined
 ) {
   let tzOption: Pick<Intl.DateTimeFormatOptions, 'timeZone'> = timeZone ? { timeZone } : {}
-  let time: Intl.DateTimeFormat
+  let time: ReturnType<typeof createRegionalDateTimeFormat>
   try {
-    time = new Intl.DateTimeFormat(locale, { ...timeFormat, ...tzOption })
+    time = createRegionalDateTimeFormat({ ...timeFormat, ...tzOption }, locale)
   } catch (error) {
     // Broken/missing OS tzdata (e.g. Linux /etc/localtime) can yield 'Etc/Unknown' from resolvedOptions().
     if (!(error instanceof RangeError) || !tzOption.timeZone) {
       throw error
     }
     tzOption = {}
-    time = new Intl.DateTimeFormat(locale, timeFormat)
+    time = createRegionalDateTimeFormat(timeFormat, locale)
   }
   const dateOptions: Intl.DateTimeFormatOptions = {
     ...timeFormat,
@@ -31,20 +36,22 @@ function createNativeChatMessageTimeFormatter(
     month: 'short',
     day: 'numeric'
   }
-  const dateTime = new Intl.DateTimeFormat(locale, dateOptions)
-  const dateTimeWithYear = new Intl.DateTimeFormat(locale, { ...dateOptions, year: 'numeric' })
-  const full = new Intl.DateTimeFormat(locale, {
-    dateStyle: 'full',
-    timeStyle: 'long',
-    ...tzOption
-  })
-  const day = new Intl.DateTimeFormat(locale, { ...tzOption, month: 'short', day: 'numeric' })
-  const dayWithYear = new Intl.DateTimeFormat(locale, {
-    ...tzOption,
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric'
-  })
+  const dateTime = createRegionalDateTimeFormat(dateOptions, locale)
+  const dateTimeWithYear = createRegionalDateTimeFormat({ ...dateOptions, year: 'numeric' }, locale)
+  const full = createRegionalDateTimeFormat(
+    { dateStyle: 'full', timeStyle: 'long', ...tzOption },
+    locale
+  )
+  const day = createRegionalDateTimeFormat({ ...tzOption, month: 'short', day: 'numeric' }, locale)
+  const dayWithYear = createRegionalDateTimeFormat(
+    {
+      ...tzOption,
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    },
+    locale
+  )
 
   return {
     /** `yesterday` wraps the time in the UI language's "Yesterday {{time}}"; without it, yesterday shows its date. */
@@ -100,6 +107,7 @@ export function getNativeChatMessageDay(now: number): NativeChatMessageDay {
 let cached: {
   locale: string | undefined
   timeZone: string | undefined
+  region: string
   formatter: ReturnType<typeof createNativeChatMessageTimeFormatter>
 } | null = null
 
@@ -107,10 +115,17 @@ export function getNativeChatMessageTimeFormatter(
   locale?: string,
   { timeZone }: Partial<NativeChatMessageDay> = getNativeChatMessageDay(Date.now())
 ) {
-  if (!cached || cached.locale !== locale || cached.timeZone !== timeZone) {
+  const region = osDateTimeRegionKey()
+  if (
+    !cached ||
+    cached.locale !== locale ||
+    cached.timeZone !== timeZone ||
+    cached.region !== region
+  ) {
     cached = {
       locale,
       timeZone,
+      region,
       formatter: createNativeChatMessageTimeFormatter(locale, timeZone)
     }
   }
