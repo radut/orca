@@ -12,7 +12,10 @@ import {
   hasAntigravityWorkingComposerBox,
   isAntigravityScreenInputVeto
 } from '../wait/antigravity-readiness-screen'
-import { readCopilotBarPasteDraft } from '../../../../shared/terminal/input/copilot-composer-draft'
+import {
+  readCopilotBarPasteDraft,
+  readCopilotPromptDraftForRetry
+} from '../../../../shared/terminal/input/copilot-composer-draft'
 import { readOmpComposerDraft } from '../../../../shared/terminal/input/omp-composer'
 import { readOpenCodeComposerDraft } from '../../../../shared/terminal/input/opencode-composer'
 import { readPiComposerDraft } from '../../../../shared/terminal/input/pi-composer'
@@ -174,7 +177,7 @@ export function readRecognizedAgentComposerDraftFromContext(
 
 /** Reads the composer's current draft from a projected screen, preferring cursor context when available. */
 export function readAgentComposerDraftFromScreen(
-  screen: Pick<RuntimeVisibleTerminalState, 'lines' | 'draft'>,
+  screen: Pick<RuntimeVisibleTerminalState, 'lines' | 'draft' | 'composerDraft'>,
   context: TerminalCursorContext | null,
   agent: TerminalAgent | null,
   isAntigravity: boolean
@@ -192,6 +195,12 @@ export function readAgentComposerDraftFromScreen(
   const agentDraft = readPiOrOmpComposerDraft(context, agent)
   if (agentDraft !== null) {
     return agentDraft || undefined
+  }
+  // Internal reads keep a held prompt's dim text; Copilot's paste chip lives outside it.
+  if ('composerDraft' in screen) {
+    return agent === 'copilot'
+      ? readCopilotPromptDraftForRetry(screen.composerDraft, context)
+      : screen.composerDraft
   }
   if (screen.draft !== undefined || agent !== 'copilot') {
     return screen.draft
