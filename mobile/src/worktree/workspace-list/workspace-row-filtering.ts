@@ -7,13 +7,15 @@ import {
 } from '../../../../src/shared/project/catalog/hidden-projects'
 import {
   filterWorkspaceRows,
+  partitionWorkspaceRowsByFilters,
   type WorkspaceRowFactReader
 } from '../../../../src/shared/workspace-view/workspace-row-filters'
 import {
+  type ComposedSearchQuery,
   includesComposedSearchText,
   toComposedSearchQuery
 } from '../../../../src/shared/quick-open/quick-open-path-search'
-import type { FilterState, Worktree } from './workspace-list-types'
+import type { FilterState, WorkspaceListItem, Worktree } from './workspace-list-types'
 import type { WorkspaceStatusDefinition } from '../../../../src/shared/worktree/types'
 import { getWorkspaceStatus } from '../../../../src/shared/workspace/status/workspace-statuses'
 import { DEFAULT_WORKSPACE_STATUSES } from '../../../../src/shared/workspace/status/workspace-status-defaults'
@@ -100,36 +102,32 @@ function phoneRowFacts(
   }
 }
 
-export function filterWorktrees(
-  worktrees: Worktree[],
-  filters: FilterState,
-  search: string,
-  repoHostIdByRepoId: ReadonlyMap<string, ExecutionHostId> = new Map(),
-  hiddenProjects: HiddenProjects = NO_HIDDEN_PROJECTS,
-  /** The list's nesting; a hidden project's row under a folder workspace stays listed. */
-  childrenByParentIdentity?: ReadonlyMap<string, readonly Worktree[]>,
-  extraSearchMatch?: (worktree: Worktree) => boolean,
-  /** The board columns a row's status resolves against. */
-  workspaceStatuses: readonly WorkspaceStatusDefinition[] = DEFAULT_WORKSPACE_STATUSES
-): Worktree[] {
-  const result = filterWorkspaceRows(
-    worktrees,
-    filters,
-    phoneRowFacts(
-      worktrees,
-      repoHostIdByRepoId,
-      hiddenProjects,
-      childrenByParentIdentity,
-      workspaceStatuses
-    )
+export type SearchFilteredWorktrees = {
+  rows: Worktree[]
+  /** Search matches only the filters hide; listed anyway and tagged Hidden, as desktop Cmd+J does. */
+  filterHiddenIdentities: ReadonlySet<string>
+}
+
+const NO_FILTER_HIDDEN: ReadonlySet<string> = new Set()
+
+function matchesSearch(w: Worktree, q: ComposedSearchQuery): boolean {
+  return (
+    includesComposedSearchText(w.displayName.toLowerCase(), q) ||
+    includesComposedSearchText(w.branch.toLowerCase(), q) ||
+    includesComposedSearchText(w.repo.toLowerCase(), q)
   )
-  const q = toComposedSearchQuery(search.trim())
-  if (!q.lower) {
-    return result
-  }
+}
+
+/** Text matches, plus a project-group match and the rows nested under one, among the listed rows. */
+function listedSearchMatcher(
+  listed: readonly Worktree[],
+  q: ComposedSearchQuery,
+  extraSearchMatch: ((worktree: Worktree) => boolean) | undefined,
+  childrenByParentIdentity: ReadonlyMap<string, readonly Worktree[]> | undefined
+): (w: Worktree) => boolean {
   const extraDescendants = new Set<string>()
   if (extraSearchMatch && childrenByParentIdentity?.size) {
-    const queue = result.filter(extraSearchMatch).map(getWorktreeRowIdentity)
+    const queue = listed.filter(extraSearchMatch).map(getWorktreeRowIdentity)
     while (queue.length > 0) {
       for (const child of childrenByParentIdentity.get(queue.pop()!) ?? []) {
         const id = getWorktreeRowIdentity(child)
@@ -140,12 +138,80 @@ export function filterWorktrees(
       }
     }
   }
-  return result.filter(
-    (w) =>
-      includesComposedSearchText(w.displayName.toLowerCase(), q) ||
-      includesComposedSearchText(w.branch.toLowerCase(), q) ||
-      includesComposedSearchText(w.repo.toLowerCase(), q) ||
-      extraSearchMatch?.(w) === true ||
-      extraDescendants.has(getWorktreeRowIdentity(w))
+  return (w) =>
+    matchesSearch(w, q) ||
+    extraSearchMatch?.(w) === true ||
+    extraDescendants.has(getWorktreeRowIdentity(w))
+}
+
+export function filterWorktreesForSearch(
+  worktrees: Worktree[],
+  filters: FilterState,
+  search: string,
+  repoHostIdByRepoId: ReadonlyMap<string, ExecutionHostId> = new Map(),
+  hiddenProjects: HiddenProjects = NO_HIDDEN_PROJECTS,
+  /** The list's nesting; a hidden project's row under a folder workspace stays listed. */
+  childrenByParentIdentity?: ReadonlyMap<string, readonly Worktree[]>,
+  extraSearchMatch?: (worktree: Worktree) => boolean,
+  /** The board columns a row's status resolves against. */
+  workspaceStatuses: readonly WorkspaceStatusDefinition[] = DEFAULT_WORKSPACE_STATUSES
+): SearchFilteredWorktrees {
+  const facts = phoneRowFacts(
+    worktrees,
+    repoHostIdByRepoId,
+    hiddenProjects,
+    childrenByParentIdentity,
+    workspaceStatuses
   )
+  const q = toComposedSearchQuery(search.trim())
+  if (!q.lower) {
+    return {
+      rows: filterWorkspaceRows(worktrees, filters, facts),
+      filterHiddenIdentities: NO_FILTER_HIDDEN
+    }
+  }
+  const { visible, hiddenByFilters } = partitionWorkspaceRowsByFilters(worktrees, filters, facts)
+  const visibleMatches = visible.filter(
+    listedSearchMatcher(visible, q, extraSearchMatch, childrenByParentIdentity)
+  )
+  // A filter-hidden row is listed for its own text only, not for a matching group's name.
+  const hiddenMatches = hiddenByFilters.filter((w) => matchesSearch(w, q))
+  if (hiddenMatches.length === 0) {
+    return { rows: visibleMatches, filterHiddenIdentities: NO_FILTER_HIDDEN }
+  }
+  const listed = new Set([...visibleMatches, ...hiddenMatches])
+  return {
+    rows: worktrees.filter((w) => listed.has(w)),
+    filterHiddenIdentities: new Set(hiddenMatches.map(getWorktreeRowIdentity))
+  }
+}
+
+export function filterWorktrees(...args: Parameters<typeof filterWorktreesForSearch>): Worktree[] {
+  return filterWorktreesForSearch(...args).rows
+}
+
+/** Tags the listed rows the filters hide (see filterWorktreesForSearch). */
+export function withFilterHiddenTags<Item extends WorkspaceListItem>(
+  items: Item[],
+  filterHiddenIdentities: ReadonlySet<string>
+): Item[] {
+  if (filterHiddenIdentities.size === 0) {
+    return items
+  }
+  return items.map((item) =>
+    filterHiddenIdentities.has(getWorktreeRowIdentity(item.row))
+      ? { ...item, view: { ...item.view, filterHidden: true } }
+      : item
+  )
+}
+
+/** Search-filtered rows with a tagger for the rows only search kept listed. */
+export function filterWorktreesTaggingHidden(
+  ...args: Parameters<typeof filterWorktreesForSearch>
+): {
+  rows: Worktree[]
+  tagFilterHidden: <Item extends WorkspaceListItem>(items: Item[]) => Item[]
+} {
+  const { rows, filterHiddenIdentities } = filterWorktreesForSearch(...args)
+  return { rows, tagFilterHidden: (items) => withFilterHiddenTags(items, filterHiddenIdentities) }
 }
