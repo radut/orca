@@ -6,6 +6,11 @@ import {
 import { hookRootAnswerDeadline } from '../../../shared/agent-hook-listener/presence/hook-root-attempts'
 import { AgentHookServerRuntimeEnv } from './server-runtime-env'
 import { ClaudeAgentViewBridge } from '../../claude/agent-view/agent-view-bridge'
+import { ClaudeTerminalMailBridge } from '../../claude/terminal-mail/claude-terminal-mail-bridge'
+import {
+  CLAUDE_AGENT_VIEW_PATH,
+  CLAUDE_TERMINAL_MAIL_PATH
+} from '../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { AgentHookSource } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
@@ -17,6 +22,7 @@ import { ClaudePermissionHookHolds } from './claude-permission-hook-hold'
 export abstract class AgentHookServerStatusHookLifecycle extends AgentHookServerRuntimeEnv {
   protected readonly claudeContinuations = new ClaudeSessionContinuationTracker()
   readonly claudeAgentViews = this.createClaudeAgentViews()
+  readonly claudeTerminalMail = new ClaudeTerminalMailBridge()
   protected readonly claudePermissionHooks = new ClaudePermissionHookHolds()
   private statusHookInitialization: Promise<void> | null = null
   private restoredOwnersChecked: Promise<void> = Promise.resolve()
@@ -24,6 +30,7 @@ export abstract class AgentHookServerStatusHookLifecycle extends AgentHookServer
   protected stopStatusHookLifecycle(): void {
     this.claudeContinuations.requests.clear()
     this.claudeAgentViews.close()
+    this.claudeTerminalMail.clear()
     this.claudePermissionHooks.drain()
     clearAgentToolCallInputs()
   }
@@ -85,6 +92,23 @@ export abstract class AgentHookServerStatusHookLifecycle extends AgentHookServer
 
   /** A mod may stop checking in only where a click can probe its Claude process (a local pane with a
    *  recorded process; Windows records none from the .cmd fallback or a host that can't read creation times). Elsewhere it keeps the 5 s check-in and 15 s rule. */
+  /** The Claude view mod's own routes: its check-ins and the mail it polls for; null for any other path. */
+  protected async claudeViewRouteReply(pathname: string, body: unknown): Promise<object | null> {
+    if (pathname === CLAUDE_TERMINAL_MAIL_PATH) {
+      return this.claudeTerminalMail.receive(body)
+    }
+    if (pathname !== CLAUDE_AGENT_VIEW_PATH) {
+      return null
+    }
+    const { durable, observed, ...reply } = this.claudeAgentViews.receive(body, {
+      sameMachine: this.claudeViewMayGoQuiet(body)
+    })
+    // Acknowledged only once saved, so a quit before the save cannot strand an idle Claude;
+    // without the flag the mod registers again and keeps checking in.
+    const saved = (durable || observed) && (await this.claudeAgentViews.saved())
+    return saved ? { ...reply, durable, observed } : reply
+  }
+
   protected claudeViewMayGoQuiet(body: unknown): boolean {
     const paneKey =
       body && typeof body === 'object' && 'paneKey' in body && typeof body.paneKey === 'string'
@@ -158,6 +182,7 @@ export abstract class AgentHookServerStatusHookLifecycle extends AgentHookServer
     if (!enabled) {
       clearAgentToolCallInputs()
       this.claudeAgentViews.release()
+      this.claudeTerminalMail.clear()
       this.flushStatusPersistSync()
       this.stopOpenCodeBinderLoop()
       this.clearAllAssistantMessageRetries()
