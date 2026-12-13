@@ -1,5 +1,6 @@
 import {
   HostListParams,
+  HostRemoveParams,
   HostRepoLinkListParams,
   HostRepoLinkParams,
   HostSetParams,
@@ -68,6 +69,18 @@ export const ORCHESTRATION_HOST_REGISTRY_METHODS = [
       const { updateHostSettings } =
         await import('../../../orchestration/hosts/host-settings-update')
       return updateHostSettings(ctx.runtime, params, ctx)
+    }
+  }),
+  // Retires a fleet host that is gone: a person's act (app, phone or CLI), never an agent's or a peer's.
+  defineOrchestrationMethod({
+    name: 'orchestration.hostRemove',
+    access: { kind: 'localOnly', targets: {} },
+    permission: 'workspace',
+    share: 'not-shared',
+    params: HostRemoveParams,
+    handler: async (params, ctx) => {
+      const { removeFleetHost } = await import('../../../orchestration/hosts/fleet-host-removal')
+      return removeFleetHost(ctx.runtime, params, ctx)
     }
   }),
   defineOrchestrationMethod({
