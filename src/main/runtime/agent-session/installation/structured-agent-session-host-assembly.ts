@@ -1,5 +1,6 @@
 // Loaded on first host install: the host, router and every provider adapter stay out of startup.
 
+import { installNativeChatCardRepair } from '../../../native-chat/cards/native-chat-card-repair'
 import { writeStructuredAgentSessionOrcaNote } from '../../../native-chat/agent-session-wire/structured-agent-session-orca-note'
 import { subscribeTurnContextFeeds } from './structured-agent-session-turn-context-feeds'
 import { bindAtRestCommandContexts } from '../../../native-chat/agent-session-wire/options/at-rest-command-context'
@@ -202,6 +203,7 @@ export async function installOnJournal(
   subscribeTurnContextFeeds(turnContextHost, deps.turnContext, (sessionId, clientMessageId, body) =>
     writeStructuredAgentSessionOrcaNote(turnContextHost, sessionId, clientMessageId, body)
   )
+  installNativeChatCardRepair(host)
   let turnAttention:
     | ReturnType<NonNullable<StructuredAgentSessionRuntimeDeps['createTurnAttention']>>
     | undefined
