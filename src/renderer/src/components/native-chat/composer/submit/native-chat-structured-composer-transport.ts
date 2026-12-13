@@ -79,6 +79,8 @@ export type NativeChatStructuredComposerTransport = {
   fork?: { run: () => string | null }
   /** `/export [name]`: saves this chat as Markdown; absent before the chat has a session. */
   exportMarkdown?: { run: (requestedName?: string) => void }
+  /** Present only where the host's agent re-reads skills in place; resolves to the notice for `/reload`. */
+  reloadSkills?: () => Promise<string>
   onError: (message: string | null, detail?: NativeChatComposerErrorDetail) => void
   /** A local send: brings the latest into view at the press, not when the host answers. */
   onSubmitted?: () => void
