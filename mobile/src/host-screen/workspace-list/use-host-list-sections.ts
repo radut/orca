@@ -24,6 +24,7 @@ import {
   buildHostFeedSections,
   buildPreFeedSections
 } from '../sidebar-feed/host-sidebar-feed-sections'
+import { useHostFeedExtras } from '../sidebar-feed/host-feed-search-hidden-rows'
 import { useHostRepoIconDataUrls } from '../catalog/use-host-repo-icon-data-urls'
 import type { HostSidebarFeed } from '../sidebar-feed/use-host-sidebar-feed'
 import type { HostScreenState } from '../use-host-screen-state'
@@ -146,7 +147,6 @@ function useLegacyHostListSections({
 }
 
 const NO_SECTIONS: Section[] = []
-const PHONE_FEED_LINEAGE = { acceptLegacyLineage: true }
 
 function useFeedHostListSections({
   client,
@@ -182,16 +182,10 @@ function useFeedHostListSections({
       }),
     [state.view, projectOrderBy, domains, hostPlatform, isSearching]
   )
+  const extras = useHostFeedExtras(displayWorktrees, state, catalog, botListedIdentities)
   const built = useMemo(
-    // The phone keeps nesting by an older server's edges without instance ids, as it always has.
-    () =>
-      domains
-        ? buildSidebarFeedRows(domains, catalog, view, {
-            ...PHONE_FEED_LINEAGE,
-            botListedWorktreeIdentities: botListedIdentities
-          })
-        : null,
-    [domains, catalog, view, botListedIdentities]
+    () => (domains ? buildSidebarFeedRows(domains, catalog, view, extras) : null),
+    [domains, catalog, view, extras]
   )
   // Fall back only after an unreadable feed; before the first read, wait or retain the installed feed to avoid flashing a different list shape.
   const preFeed = feed?.kind === 'reopen'
@@ -208,7 +202,8 @@ function useFeedHostListSections({
             repoHostIdByRepoId: state.repoHostIdByRepoId,
             search: state.search,
             projectGroups: catalog.projectGroups,
-            repos: catalog.repos
+            repos: catalog.repos,
+            filterHiddenIdentities: extras.filterHiddenIdentities
           })
         : preFeed
           ? buildPreFeedSections({
@@ -223,6 +218,7 @@ function useFeedHostListSections({
           : NO_SECTIONS,
     [
       built,
+      extras,
       preFeed,
       catalog.projectGroups,
       catalog.repos,
