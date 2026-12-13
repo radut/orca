@@ -27,15 +27,15 @@ export function AgentLoginSlotRow({ slot, target }: Props): React.JSX.Element {
 
   async function run(method: string, params: Record<string, unknown> = {}): Promise<boolean> {
     setBusy(true)
-    try {
-      await changeAgentLoginSlots(target, method, { agent: slot.agent, ...params })
-      return true
-    } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : String(cause))
-      return false
-    } finally {
-      setBusy(false)
-    }
+    const ok = await changeAgentLoginSlots(target, method, { agent: slot.agent, ...params }).then(
+      () => true,
+      (cause: unknown) => {
+        toast.error(cause instanceof Error ? cause.message : String(cause))
+        return false
+      }
+    )
+    setBusy(false)
+    return ok
   }
 
   return (
