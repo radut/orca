@@ -23944,6 +23944,7 @@
         "clearingHold": "Clearing this chat…",
         "sendingPreviousMessage": "Sending your previous message…",
         "sendTemporarilyBlocked": "Can't send right now — wait for the current action to finish",
+        "permissionBlockedByOrganization": "Blocked by your organization's policy on this host",
         "permissionCycleShortcut": "{{shortcut}} to cycle",
         "effortChanged": "Effort: {{level}}",
         "permissionModeChanged": "Mode: {{mode}}"
