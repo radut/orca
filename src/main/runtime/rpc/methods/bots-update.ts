@@ -74,6 +74,9 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
       'Only the owner can change connector bindings through bots.update.'
     )
   }
+  if (u.runsOn !== undefined) {
+    ownerOnly(context, 'Only your owner chooses which computers your automations run on, in Orca.')
+  }
   let projectChanged = false
   const prior: { setup: Pick<Bot, 'agent' | 'launch'> | null } = { setup: null }
   const bot = await context.runtime.bots.update(params.botId, (current) => {
