@@ -13,6 +13,8 @@ import { formatMib } from '../../../../shared/orchestration/hosts/host-resources
 import type { FleetHost } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import {
   fleetAge,
+  fleetHostLastSeenAt,
+  fleetTrustChoice,
   fleetHostStateLabel,
   fleetHostStateReason
 } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
@@ -88,7 +90,7 @@ export function FleetHostCard({
               {reason ? ` · ${reason}` : ''}
               {' · '}
               {t('fleet.host.lastSeen', 'last seen {{age}}', {
-                age: fleetAge(t, host.lease?.lastSeenAt ?? host.facts?.observedAt, nowMs)
+                age: fleetAge(t, fleetHostLastSeenAt(host), nowMs)
               })}
             </span>
             <FleetComputerUseBadge host={host} />
@@ -101,7 +103,7 @@ export function FleetHostCard({
           <p className="mt-0.5 truncate text-xs text-muted-foreground">
             {[
               host.hostClass,
-              t('fleet.host.trust', 'trust {{tier}}', { tier: host.trust }),
+              fleetTrustChoice(t, host.trust).label,
               ...Object.entries(host.labels).map(([k, v]) => `${k}=${v}`),
               t('fleet.host.version', 'Orca {{version}}', {
                 version: host.facts?.appVersion ?? na
