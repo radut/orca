@@ -11,6 +11,7 @@ export function NativeChatComposerMenus({
   listboxId,
   onChooseItem,
   onRetrySkills,
+  onReloadSkills,
   onChooseMention,
   onHoverMention
 }: {
@@ -20,6 +21,7 @@ export function NativeChatComposerMenus({
   listboxId: string
   onChooseItem: (item: NativeChatPickerItem) => void
   onRetrySkills: () => void
+  onReloadSkills?: () => void
   onChooseMention: (path: string) => void
   onHoverMention?: (index: number) => void
 }): React.JSX.Element | null {
@@ -31,6 +33,7 @@ export function NativeChatComposerMenus({
         listboxId={listboxId}
         onChoose={onChooseItem}
         onRetry={onRetrySkills}
+        onReloadSkills={onReloadSkills}
       />
     )
   }
