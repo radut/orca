@@ -15,6 +15,11 @@ import {
   paneLiveSessions
 } from '../orchestration/workers/restart-resume/pane-runs-conversation'
 import { OrcaRuntimeWithWindowlessTerminalActivity } from '../sidebar-inputs/temporal/orca-runtime-windowless-terminal-activity'
+import {
+  createTerminalLimitResumeRuntime,
+  type ResumeLimitedTerminal
+} from '../terminal/recovery/terminal-limit-resume-runtime'
+import type { TerminalLimitResumes } from '../terminal/recovery/terminal-limit-resumes'
 
 type RestartResumeRuntime = Pick<
   OrcaRuntimeService,
@@ -202,6 +207,24 @@ export abstract class OrcaRuntimeWithTerminalWorkerRestartResume extends OrcaRun
     resume: this.terminalWorkerRestartResume,
     failLost: (dispatchId) => this.failLostRestartWorker(dispatchId)
   })
+
+  /** Usage-limited terminal agents Orca resumes at the earliest reset; kept across restarts. */
+  protected readonly limitResume = createTerminalLimitResumeRuntime({
+    settings: () => this.store?.getSettings(),
+    rateLimits: () => this.accounts.usageRateLimits(),
+    handleForPane: (paneKey) => this.getTerminalHandleForPaneKey(paneKey),
+    sendPrompt: async (handle, prompt, requestId) =>
+      (await sendRestartContinuePrompt(this, handle, prompt, requestId)) === true,
+    setTimer: unrefTimer,
+    worktreeOfPane: (paneKey) => this.getPtyRecordForPaneKey(paneKey)?.worktreeId,
+    changed: () => this.emitClientEvent({ type: 'terminalLimitResumesChanged' }),
+    notify: (notice, settings) => this.mobileNotifications.dispatchOwnerNotice(notice, settings),
+    fire: (entry) => this.resumeLimitedTerminal(entry)
+  })
+  get terminalLimitResumes(): TerminalLimitResumes {
+    return this.limitResume.schedule
+  }
+  protected abstract resumeLimitedTerminal: ResumeLimitedTerminal
 
   /** Its coordinator moves this resting worker to another account: it resumes there and goes on once. */
   resumeWorkerOnSwitchedAccount(
