@@ -1,3 +1,4 @@
+import { AgentLoginCardControls } from '../login-slots/AgentLoginCardControls'
 import { AlertTriangle } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -187,6 +188,11 @@ function CodexAccounts({
               }
             />
             {showSystem && renderCodexSystemDefaultButton(model, t)}
+            <AgentLoginCardControls
+              agent="codex"
+              target={accountOwner}
+              savedAccountIds={visibleCodexAccounts.map((account) => account.id)}
+            />
           </>
         )}
       </div>
