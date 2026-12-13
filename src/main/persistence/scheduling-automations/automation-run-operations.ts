@@ -13,6 +13,7 @@ import {
 } from '../../../shared/automations/history/automation-run'
 import { markAutomationRunResultIgnored } from './automation-run-ignored-results'
 import { guardAutomationRunUpdate, resultErrorCodeFields } from './automation-run-update-guard'
+import { flushRunUpdate } from './automation-run-session-update'
 import { normalizeSetupSkippedContent } from './automation-setup-skipped-content'
 import { invalidateLocalWorktreeMetadataPruneInputsForOwners } from '../../workspaces/catalog/local-worktree-metadata-prune-gate'
 import type { Automation } from '../../../shared/automations/automation-definition'
@@ -26,9 +27,7 @@ import {
   compareAutomationRunsNewestFirst,
   paginateAutomationRuns
 } from '../../../shared/automations/history/automation-run-cursor'
-import type { HostWorktreeTarget } from '../../../shared/worktree/host-qualified-identity'
-import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
-import { foldOccurrence, touchAutomation } from './automation-run-occurrence-folding'
+import { foldOccurrence } from './automation-run-occurrence-folding'
 import * as cm from './automation-context-migration'
 import * as runTracker from '../loading-store/automation-state/automation-runs-change-tracker'
 
@@ -251,6 +250,7 @@ export function updateAutomationRun(
     ...((current.launchedAt ?? result.launchedAt) !== undefined
       ? { launchedAt: current.launchedAt ?? result.launchedAt }
       : {}),
+    ...(result.session ? { session: result.session } : {}),
     // Later updates (completion) keep the dispatch's note.
     ...(result.setupSkippedReason === 'setup-changed'
       ? {
@@ -278,44 +278,6 @@ export function updateAutomationRun(
       'automation-run-finished'
     )
   }
-  const touchedAutomations = touchAutomation(operations.state, updated.automationId, now)
-  operations.flush({ touchedAutomations })
+  flushRunUpdate(operations, guarded.previous, updated, now)
   return updated
-}
-
-export function snapshotAutomationRunWorkspaceDisplayName(
-  operations: AutomationRunOperations,
-  target: HostWorktreeTarget,
-  displayName: string
-): number {
-  const normalizedDisplayName = cm.normalizeAutomationRunWorkspaceDisplayName(displayName)
-  if (!normalizedDisplayName) {
-    return 0
-  }
-  // Folder UUIDs are globally unique even when the run's project host differs.
-  const hostScoped = parseWorkspaceKey(target.id)?.type !== 'folder'
-  const prev = operations.state.automationRuns
-  const updatedRuns: AutomationRun[] = []
-  const next = (prev ?? []).map((run) => {
-    const same =
-      run.workspaceId !== target.id ||
-      (hostScoped && run.runContext && run.runContext.hostId !== target.hostId) ||
-      run.workspaceDisplayName === normalizedDisplayName
-    if (same) {
-      return run
-    }
-    const nextRun = { ...run, workspaceDisplayName: normalizedDisplayName }
-    updatedRuns.push(nextRun)
-    return nextRun
-  })
-  operations.state.automationRuns = next
-  operations.recordAutomationRunsDelta?.(
-    runTracker.computeUpdatedRunsDelta(updatedRuns),
-    prev,
-    next
-  )
-  if (updatedRuns.length > 0) {
-    operations.flush({ touchedAutomations: false })
-  }
-  return updatedRuns.length
 }
