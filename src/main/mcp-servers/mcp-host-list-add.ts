@@ -11,6 +11,7 @@ import {
   type HostEntry
 } from './mcp-host-list'
 import { mcpHostListFolder } from './mcp-host-list-folder'
+import { assertMcpServersAllowedByPolicy } from '../orca-profiles/managed-policy/managed-runtime-policy'
 
 /**
  * Adds each of `given` atomically in one write, as a server Orca signs in to when its address asks
@@ -33,6 +34,7 @@ export async function addMcpServers(
   folder = mcpHostListFolder()
 ): Promise<McpServer[]> {
   signal?.throwIfAborted()
+  assertMcpServersAllowedByPolicy(given.map((server) => server.name))
   if (nameGiven && given.length > 0) {
     const taken = new Set((await readHostEntries(folder)).entries.map((entry) => entry.server.name))
     for (const server of given) {
