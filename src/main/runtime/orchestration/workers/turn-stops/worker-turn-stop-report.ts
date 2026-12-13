@@ -16,8 +16,10 @@ import { describeApprovalClosed } from './worker-approval-text'
 import { describeStop, describeStopSubject } from './worker-turn-stop-wording'
 import type { AgentBackgroundWait } from '../../../../../shared/agent-status/lifecycle/agent-background-wait'
 import type { UnconfirmedStartEvidence } from './unconfirmed-start-evidence'
-import type { UsageLimitFacts } from './chat-worker-usage-limit-read'
 import type { UsageLimitStallTimers } from './chat-worker-usage-limit-stall'
+import type { WorkerQuietWaitFacts, WorkerRequestError } from './worker-turn-stop-facts'
+
+export type { WorkerRequestError }
 
 export type WorkerTurnStopReason =
   | 'finished'
@@ -74,7 +76,7 @@ export type WorkerTurnStop = {
   /** For `background-wait`: when the turn ended, what its background tasks run, and the pane whose
    *  row showed it (absent on a paired server's relayed copy). */
   backgroundWait?: AgentBackgroundWait & { paneKey?: string; chat?: true; fallbackPending?: true }
-}
+} & WorkerQuietWaitFacts
 
 /** What the report of a rest, as opposed to a worker gone, carries. */
 export type WorkerRestFact =
@@ -91,25 +93,6 @@ export type WorkerRestFact =
   | 'startEvidence'
   | 'blockedStart'
   | 'backgroundWait'
-
-export type WorkerRequestError = {
-  text: string
-  detail?: string
-  /** The shared failure kind, when the failure was typed. */
-  kind?: string
-  /** Minimum CLI release from `modelUnavailableUpdate`, when the error sentence already advises updating. */
-  agentUpdate?: string
-  /** A usage limit's reset and, when Orca continues the worker by itself, when (epoch ms). */
-  usageLimit?: UsageLimitFacts
-  /** Orca automatically continued this worker once after the error; normal status notice, not an action alert. */
-  autoContinued?: true
-  /** Orca already used this Dispatch's one automatic continuation; this recurrence escalates for coordinator action. */
-  autoContinueExhausted?: true
-  /** A terminal's failure, held back like its other rests while it waits for mail; a chat's is not. */
-  heldByWaits?: true
-  /** What the coordinator's mail carries about the failed request. */
-  facts: Record<string, unknown>
-}
 
 export type WorkerTurnStopDispatch =
   | { kind: 'local'; dispatch: DispatchContextRow }
