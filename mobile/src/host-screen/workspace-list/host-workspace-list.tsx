@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Platform, RefreshControl, SectionList, View } from 'react-native'
 import { isBotsListRow, useMobileBotsListParts } from '../../bots/use-mobile-bots-list-parts'
 import type { MobileBotGroupEditor } from '../../bots/use-mobile-bot-group-editor'
+import { MobileHostFleetSection } from '../../fleet/MobileHostFleetSection'
 import { useOptionalHostProtocolGates } from '../../components/host-connection/host-protocol-gates-context'
 import { isConnectionOutage } from '../../transport/connection/connection-health'
 import { WorktreeListRow } from '../../worktree/row-presentation/WorktreeListRow'
@@ -276,6 +277,12 @@ export function HostWorkspaceList({
       serverHosts={state.serverWorkspaces.hosts}
       serverRows={state.serverWorkspaces.worktrees}
       hostName={state.hostName}
+      // The coordinator's Fleet sits right above its Bots, which lead the list.
+      fleetSection={
+        hostId ? (
+          <MobileHostFleetSection hostId={hostId} navigate={actions.navigateFromHostList} />
+        ) : null
+      }
     />
   )
 
