@@ -65,6 +65,16 @@ describe('placeOnHosts', () => {
     expect(live.ok && live.ordered.map((h) => h.name)).toEqual(['e'])
   })
 
+  it('caps a pool pod set to Auto by room only; other hosts keep the default cap', () => {
+    const request = { selector: { kind: 'any' } as const, weight: 'heavy' as const }
+    const pod = host('pod', 'live', { hostClass: 'ephemeral', maxWorkers: null, load: 5 })
+    expect(placeOnHosts([pod], request).ok).toBe(true)
+    const capped = host('pod', 'live', { hostClass: 'ephemeral', maxWorkers: 5, load: 5 })
+    expect(placeOnHosts([capped], request).ok).toBe(false)
+    const server = host('box', 'live', { hostClass: 'server', maxWorkers: null, load: 2 })
+    expect(placeOnHosts([server], request).ok).toBe(false)
+  })
+
   it('sends nothing to a host the owner is draining', () => {
     const verdict = placeOnHosts([host('a', 'live', { draining: true })], {
       selector: { kind: 'any' },
