@@ -7,6 +7,7 @@ import type { useMobileStructuredSessionCommands } from './use-mobile-structured
 import type { MobileStructuredThreadGoal } from '../../input/tasks/use-mobile-structured-thread-goal'
 import type { MobileStructuredMcpPanel } from '../../mcp/use-mobile-structured-mcp-panel'
 import type { MobileStructuredAccountUsage } from '../../usage/use-mobile-structured-account-usage'
+import type { MobileStructuredSkillReload } from '../../skills/use-mobile-structured-skill-reload'
 
 const NO_COMMANDS: readonly AgentSessionConversationCommand[] = []
 
@@ -21,10 +22,12 @@ export function useMobileNativeChatStructuredComposer(args: {
   threadGoal: MobileStructuredThreadGoal | null
   mcpPanel: MobileStructuredMcpPanel | null
   accountUsage: MobileStructuredAccountUsage | null
+  skillReload?: MobileStructuredSkillReload | null
   onCommandNotice: (message: string) => void
 }): MobileNativeChatStructuredComposer | null {
   const { structured, acceptsFiles, compactInstructions, files, threadGoal, mcpPanel } = args
   const { accountUsage, onCommandNotice } = args
+  const skillReload = args.skillReload ?? null
   const conversationCommands = args.conversationCommands ?? NO_COMMANDS
   const { commands, onMenuOpen, setMenuOpen } = args.sessionCommands
   const { files: pendingFiles, attachFiles, attachPastedText, removeFiles } = files
@@ -58,6 +61,7 @@ export function useMobileNativeChatStructuredComposer(args: {
             threadGoal,
             mcpPanel,
             accountUsage,
+            skillReload,
             onCommandNotice
           }
         : null,
@@ -65,6 +69,7 @@ export function useMobileNativeChatStructuredComposer(args: {
       threadGoal,
       mcpPanel,
       accountUsage,
+      skillReload,
       onCommandNotice,
       acceptsFiles,
       attachFiles,
