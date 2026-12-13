@@ -19,6 +19,7 @@ import {
   terminalCut,
   isTerminalPaneCurrent,
   terminalSwitchReasonOutcome,
+  workspacePinnedOutcome,
   type TerminalLimitSwitchOutcome,
   type TerminalUsageLimitDeps
 } from './terminal-usage-limit-detect'
@@ -146,10 +147,7 @@ export class TerminalUsageLimit {
     }
   }
 
-  awaitLimitSwitch(
-    paneKey: string,
-    stateStartedAt: number
-  ): Promise<TerminalLimitSwitchOutcome> | null {
+  awaitLimitSwitch(paneKey: string, stateStartedAt: number): Pending | null {
     const entry = this.outcomeByPane.get(paneKey)
     return entry?.stateStartedAt === stateStartedAt
       ? entry.promise.then((outcome) => (entry.superseded ? { outcome: 'superseded' } : outcome))
@@ -181,11 +179,12 @@ export class TerminalUsageLimit {
       ? terminal.paneForKey(paneKey)
       : ((await withTimeout(terminal.panes(), WAIT, [])).find((c) => c.paneKey === paneKey) ?? null)
     const account = pane ? terminal.paneAccount(pane) : undefined
+    const pinned = pane && account !== undefined && workspacePinnedOutcome(adapter, pane.pty, limit)
     const onwardAccount =
       pane && resolveTerminalOnwardAccount(pending ?? undefined, adapter, pane, account)
     const onward = onwardAccount === null ? null : pending
-    if (!pane || account === undefined || (onward && !onwardAccount)) {
-      return UNMOVED
+    if (!pane || account === undefined || pinned || (onward && !onwardAccount)) {
+      return pinned || UNMOVED
     }
     const agy = adapter.provider === 'antigravity'
     const session = pane.session?.id
