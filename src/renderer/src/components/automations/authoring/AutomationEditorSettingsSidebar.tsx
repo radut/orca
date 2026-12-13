@@ -16,6 +16,7 @@ import AutomationProjectCombobox from './AutomationProjectCombobox'
 import { AutomationSchedulePicker } from './AutomationSchedulePicker'
 import { AutomationSessionField } from './AutomationSessionField'
 import { AutomationRunSessionCloseField } from './AutomationRunSessionCloseField'
+import { AutomationDraftRunsOnField } from './AutomationRunsOnField'
 import { AutomationSetupDecisionField } from './AutomationSetupDecisionField'
 import { AutomationWorkspaceField } from './AutomationWorkspaceField'
 import { AutomationDestinationField } from './AutomationDestinationField'
@@ -276,6 +277,11 @@ export function AutomationEditorSettingsSidebar({
         <div className="mb-4">
           <AutomationSessionField draft={draft} onDraftChange={onDraftChange} />
         </div>
+        <AutomationDraftRunsOnField
+          draft={draft}
+          pickerTriggerClassName={pickerTriggerClassName}
+          onDraftChange={onDraftChange}
+        />
         <div className="mb-4">
           <AutomationRunSessionCloseField
             draft={draft}
