@@ -119,13 +119,14 @@ function fenced(message: string): OrchestrationError {
 export function assertPeerWorkerPlacement(
   orchestrationCaller: OrchestrationEntryCaller | undefined,
   followUp: unknown,
-  params: { terminal?: string; crossStoreParent?: unknown },
+  params: { terminal?: string; with?: string; crossStoreParent?: unknown },
   placement: string
 ): void {
   if (
     orchestrationCaller?.kind === 'peer' &&
     !followUp &&
     !params.terminal &&
+    !params.with &&
     !params.crossStoreParent &&
     /^(current|new-child)$/.test(placement)
   ) {
@@ -160,4 +161,29 @@ export function qualifyLiveWorkerFollowUp(
       maxDepth: () => runtime.getNestedWorkerMaxDepth()
     })(runId, followUp)
   )
+}
+
+/** Only the paired Orca coordinating a Run stamps its agent owner on a worker workspace. */
+export function refuseBotOwnerFromNonPeer(
+  params: { botOwner?: unknown },
+  orchestrationCaller: OrchestrationEntryCaller | undefined
+): void {
+  if (params.botOwner && orchestrationCaller?.kind !== 'peer') {
+    throw new OrchestrationError(
+      'invalid_argument',
+      'Only the paired Orca coordinating a Run stamps its agent owner on a worker workspace. No effects were applied.',
+      { effectsApplied: false }
+    )
+  }
+}
+
+/** worker-start --item starts workers on this computer, where the item is. */
+export function refuseItemWorkerOnRemote(params: { origin?: string; on?: string }): void {
+  if (params.origin !== undefined && params.on) {
+    throw new OrchestrationError(
+      'invalid_argument',
+      "--item can't be combined with --on: worker-start --item starts workers on this computer, where the item is. No effects were applied.",
+      { effectsApplied: false }
+    )
+  }
 }
