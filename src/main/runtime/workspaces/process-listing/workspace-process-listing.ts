@@ -6,7 +6,7 @@ import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-
 import { createRepoRowExecutionHostLookup } from '../../../../shared/execution-host/worktree-execution-host-resolution'
 import { resolveWorktreeHostRouting } from '../catalog/worktree-launch-host-repo'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { RuntimeChatWorkerEvents } from '../../orchestration/workers/turn-stops/chat-worker-runtime-events'
+import { RuntimeWorktreeAgentRowInputs } from './runtime-worktree-agent-row-inputs'
 
 import type { RuntimeWorktreePsResult } from '../../../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { ResolvedWorktreeSnapshot } from '../catalog/runtime-resolved-worktree-cache'
@@ -27,7 +27,7 @@ import type { TabPerson } from '../../../bots/team-share/teammate-rules'
 import { loadWorktreePsHelpers, worktreePsView } from './worktree-ps-viewer'
 import { structuredHostBotChatSweeps } from './structured-host-bot-chat-sweeps'
 
-export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEvents {
+export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeWorktreeAgentRowInputs {
   protected readonly workerAutoReleaseActivity = new WorkerAutoReleaseActivity(
     () => this._orchestrationDb
   )
@@ -116,7 +116,7 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
         summary.isActive = true
       }
     }
-    const rowSources = ps.collectRuntimeWorktreeAgentSources({
+    const { rowSources, tabRanksOf } = await this.worktreeAgentRowInputs({
       mirroredWorktreeIdByTabId,
       connectedPtyEvidence,
       hookSnapshots: this.paneAgentStatuses(undefined, savedAgentRecords),
@@ -131,7 +131,8 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
       getSummary,
       conversationName: this.orchestrationSenderNames.agentRowNamer(),
       agentList: this.readAgentListPublication(),
-      agentListFallbacks: this.readAgentListFallbacks()
+      agentListFallbacks: this.readAgentListFallbacks(),
+      tabRanksOf
     })
 
     // Apply per-host pagination so hosts sorting last cannot disappear behind a global cap (#18104).
