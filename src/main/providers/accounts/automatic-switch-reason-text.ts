@@ -1,0 +1,129 @@
+import {
+  hasSwitchDestination,
+  switchDestinationBlock,
+  type SwitchDestinationAccount
+} from '../../../shared/agent-accounts/switch-destination'
+import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
+
+export const translateAutomaticSwitchText = (
+  key: string,
+  fallback: string,
+  values: Record<string, string>
+) =>
+  getRuntimeDesktopSurface().translateNotification?.(key, fallback, values) ??
+  fallback.replace(/\{\{(\w+)\}\}/g, (_, name: string) => values[name] ?? '')
+const translate = translateAutomaticSwitchText
+
+export type AutomaticAccountSwitchSkipReason =
+  | 'no-other-account'
+  | 'all-cooling-down'
+  | 'all-paused'
+  | 'not-signed-in'
+  | 'could-not-check'
+  | 'history-cannot-move'
+  | 'stays-on-profile'
+  | 'workspace-pinned'
+
+export const pickAutomaticSwitchSkipReason = (flags: {
+  historyBlocked?: boolean
+  coolingDown?: boolean
+  notSignedIn?: boolean
+  couldNotCheck?: boolean
+  paused?: boolean
+}): AutomaticAccountSwitchSkipReason =>
+  flags.historyBlocked
+    ? 'history-cannot-move'
+    : flags.coolingDown
+      ? 'all-cooling-down'
+      : flags.couldNotCheck
+        ? 'could-not-check'
+        : flags.paused
+          ? 'all-paused'
+          : flags.notSignedIn
+            ? 'not-signed-in'
+            : 'no-other-account'
+
+export function otherHostAccountsSkipReason(
+  accounts: readonly SwitchDestinationAccount[],
+  activeId: string | null,
+  paused: ReadonlySet<string>
+): 'no-other-account' | 'all-paused' | undefined {
+  return hasSwitchDestination(accounts, activeId, paused)
+    ? undefined
+    : accounts.some((a) => a.id !== activeId && switchDestinationBlock(a, paused) === 'paused')
+      ? 'all-paused'
+      : 'no-other-account'
+}
+
+export function automaticAccountSwitchReasonText(
+  reason: AutomaticAccountSwitchSkipReason,
+  agent: string,
+  profiles?: { from: string; to: string }
+): string {
+  switch (reason) {
+    case 'stays-on-profile':
+      return translate(
+        'accounts.automaticSwitchReason.staysOnProfile',
+        'This chat stays on {{from}}. New chats use {{to}}.',
+        { from: profiles?.from ?? agent, to: profiles?.to ?? agent }
+      )
+    case 'no-other-account':
+      return translate(
+        'accounts.automaticSwitchReason.noOtherAccount',
+        "{{agent}} is out of usage. You only have one {{agent}} account saved, so there's nothing to switch to.",
+        { agent }
+      )
+    case 'all-cooling-down':
+      return translate(
+        'accounts.automaticSwitchReason.allCoolingDown',
+        'All saved {{agent}} accounts are out of usage. This chat will continue once one resets.',
+        { agent }
+      )
+    case 'all-paused':
+      return translate(
+        'accounts.automaticSwitchReason.allPaused',
+        '{{agent}} is out of usage and your other accounts are paused. Resume one in Settings to switch.',
+        { agent }
+      )
+    case 'not-signed-in':
+      return translate(
+        'accounts.automaticSwitchReason.notSignedIn',
+        '{{agent}} is out of usage. Your other accounts need signing in again before Orca can switch.',
+        { agent }
+      )
+    case 'could-not-check':
+      return translate(
+        'accounts.automaticSwitchReason.couldNotCheck',
+        "Couldn't check the other {{agent}} accounts, so this chat stays on this one.",
+        { agent }
+      )
+    case 'history-cannot-move':
+      return translate(
+        'accounts.automaticSwitchReason.historyCannotMove',
+        "{{agent}} is out of usage, but this chat can't continue on another account. Start a new chat to use one.",
+        { agent }
+      )
+    case 'workspace-pinned':
+      return translate(
+        'accounts.automaticSwitchReason.workspacePinned',
+        "{{agent}} is out of usage on the account this workspace is set to use, so Orca didn't switch it. Choose another account for the workspace or its project to continue.",
+        { agent }
+      )
+  }
+}
+
+export function automaticAccountSwitchOnwardMovedText(from: string, to: string): string {
+  return translate(
+    'accounts.automaticSwitchReason.onwardMoved',
+    "{{from}} isn't signed in. Switched to {{to}}.",
+    { from, to }
+  )
+}
+
+export function automaticAccountSwitchOnwardStoppedText(from: string, agent: string): string {
+  return translate(
+    'accounts.automaticSwitchReason.onwardStopped',
+    "{{from}} isn't signed in, and no other {{agent}} account is ready. Sign in to {{from}} to continue.",
+    { from, agent }
+  )
+}
