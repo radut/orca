@@ -38,6 +38,16 @@ export const uiStateAndMenuCommandsApi = {
   },
   consumePendingOpenMobilePairing: (): Promise<{ environmentId?: string } | null> =>
     ipcRenderer.invoke('ui:consumePendingOpenMobilePairing'),
+  onCloseSettings: (callback: () => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent) => callback()
+    ipcRenderer.on('ui:closeSettings', listener)
+    return () => ipcRenderer.removeListener('ui:closeSettings', listener)
+  },
+  onNewBrowserTab: (callback: () => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent) => callback()
+    ipcRenderer.on('ui:newBrowserTab', listener)
+    return () => ipcRenderer.removeListener('ui:newBrowserTab', listener)
+  },
   consumePendingOpenSettings: (): Promise<boolean> =>
     ipcRenderer.invoke('ui:consumePendingOpenSettings'),
   openInMainWindow: (request: OpenInMainWindowRequest): Promise<{ ok: boolean }> =>
