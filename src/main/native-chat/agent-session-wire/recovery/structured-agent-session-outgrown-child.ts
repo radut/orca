@@ -83,7 +83,8 @@ export async function launchedUnderOtherAccount(
   child: OutgrownChildReading['child'],
   current: (() => Promise<AgentSessionAccountHome | null>) | undefined,
   currentKey: (() => string | null) | undefined,
-  authRetired?: () => boolean
+  authRetired?: () => boolean,
+  linkedKey?: () => string | null
 ): Promise<boolean> {
   if (!child || child.phase === 'starting' || child.close) {
     return false
@@ -97,7 +98,7 @@ export async function launchedUnderOtherAccount(
       return true
     }
   }
-  const key = child.accountKey === undefined ? null : (currentKey?.() ?? null)
+  const key = linkedKey?.() ?? (child.accountKey === undefined ? null : (currentKey?.() ?? null))
   return key !== null && key !== child.accountKey
 }
 
@@ -136,6 +137,7 @@ export async function retireOutgrownStructuredAgentSessionChild(
     launchAccountHome?: () => Promise<AgentSessionAccountHome | null>
     launchAccountKey?: () => string | null
     launchAuthRetired?: () => boolean
+    linkedAccountKey?: () => string | null
     launchToolsChanged?: () => Promise<boolean>
     launchCliOutdated?: () => Promise<boolean>
     /** The send about to be handed over; a new model pick may need the requested approval mode. */
@@ -166,7 +168,8 @@ export async function retireOutgrownStructuredAgentSessionChild(
         child,
         deps.launchAccountHome,
         deps.launchAccountKey,
-        deps.launchAuthRetired
+        deps.launchAuthRetired,
+        deps.linkedAccountKey
       ))
     ) {
       return
@@ -212,7 +215,8 @@ export async function retireOutgrownStructuredAgentSessionChild(
                     session.child,
                     deps.launchAccountHome,
                     deps.launchAccountKey,
-                    deps.launchAuthRetired
+                    deps.launchAuthRetired,
+                    deps.linkedAccountKey
                   ))
                 ? 'account'
                 : (await launchedWithOtherTools(session.child, deps.launchToolsChanged))
@@ -232,7 +236,8 @@ export async function retireOutgrownStructuredAgentSessionChild(
       session.child,
       deps.launchAccountHome,
       deps.launchAccountKey,
-      deps.launchAuthRetired
+      deps.launchAuthRetired,
+      deps.linkedAccountKey
     ))
   const canDropNonAgentChildWork = switchedSpentAccount && isPersonSend(deps.next)
   const unchanged = unchangedStructuredAgentSessionChild(session, child)
