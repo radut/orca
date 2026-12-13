@@ -1,6 +1,7 @@
 import {
   formatPreparationCheckoutIdentity,
   parsePreparationCheckoutIdentity,
+  refreshPreparationOwnershipMarkerIdentity,
   writePreparationOwnershipMarker,
   type PreparationCheckoutIdentity
 } from './worktree-preparation-ownership-marker'
@@ -101,6 +102,27 @@ async function readCheckoutIdentity(
     ino: stats.ino,
     birthtimeNs: stats.birthtimeNs > 0n ? stats.birthtimeNs : 0n
   }
+}
+
+/** Refresh recorded checkout identity when CoW seeding replaces the prepared directory inode. */
+export async function refreshPreparationCheckoutIdentity(
+  gitDir: string,
+  hostPath: string,
+  signal?: AbortSignal
+): Promise<void> {
+  const identityPath = toHostFilesystemPath(join(gitDir, CHECKOUT_IDENTITY_FILE))
+  try {
+    await lstat(identityPath)
+  } catch {
+    // Only refresh when an identity file was originally recorded (Git without `add --lock --reason`).
+    return
+  }
+  const identity = await readCheckoutIdentity(hostPath, signal).catch(() => null)
+  if (!identity) {
+    return
+  }
+  await writeFile(identityPath, `${formatPreparationCheckoutIdentity(identity)}\n`).catch(() => {})
+  await refreshPreparationOwnershipMarkerIdentity(hostPath, identity)
 }
 
 /** Proves a directory missing its .git file is still the original prepared checkout, not a replacement. */
