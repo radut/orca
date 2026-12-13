@@ -1,5 +1,6 @@
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { readServerLease } from '../db/federation/federation-lease-store'
+import { removedHostName } from '../db/fleet/fleet-event-store'
 import { onPoolMemberChange, type PoolMemberChange } from '../db/hosts/host-pool-member-observers'
 import { onHostStateWritten } from '../db/hosts/host-state-observers'
 import { onPlacementWait, ROOM_WAIT, type PlacementWaitNote } from '../hosts/host-placement-wait'
@@ -60,7 +61,11 @@ function hostName(db: OrchestrationDb, environmentId: string | null): string | n
   if (environmentId === null) {
     return null
   }
-  return readServerLease(db, environmentId)?.environmentName ?? environmentId
+  return (
+    readServerLease(db, environmentId)?.environmentName ??
+    removedHostName(db, environmentId) ??
+    environmentId
+  )
 }
 
 export function moveToFleet(db: OrchestrationDb, move: MovedWorker): FleetEventInput {
