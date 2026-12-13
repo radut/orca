@@ -212,6 +212,24 @@ export function MobileWorkerJoinSheets({
           pool
             ? [
                 {
+                  label: t('fleet.join.card.copyInstall', 'Copy install command'),
+                  icon: Copy,
+                  skipAutoClose: true,
+                  // The command holds a fresh pool link: clipboard only, never on screen.
+                  onPress: () =>
+                    void join.readInstallCommand(pool.pool.name).then((command) => {
+                      if (command !== null) {
+                        copy(
+                          command,
+                          t(
+                            'fleet.join.card.installCopied',
+                            'Install command copied. Run it where helm reaches the cluster; pods join and show up here.'
+                          )
+                        )
+                      }
+                    })
+                },
+                {
                   label: t('fleet.join.card.copy', 'Copy details'),
                   icon: Copy,
                   skipAutoClose: true,
