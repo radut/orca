@@ -19,6 +19,7 @@ import type {
 import type { CodexStateThreadInfo } from './foreign-sqlite-reader-protocol'
 import type { CodexStateDbBackfillRead } from './codex-state-db-backfill-result'
 import type { SiteCookieSourceRead } from './browser-site-cookie-source-result'
+import type { VibeKanbanSnapshotRead } from './vibe-kanban-snapshot-result'
 import type { CodexStateDbIndexedThreadsResult } from '../codex/history/index/codex-state-db'
 
 function defaultWorkerFactory(): Worker {
@@ -170,6 +171,14 @@ export function adoptCodexThreadProviderInWorker(request: {
   threadId: string
 }): Promise<boolean> {
   return sharedClient.adoptCodexThreadProvider(request)
+}
+
+/** `reposOnly` skips tasks and workspaces, for the sidebar's setup-script check. */
+export function readVibeKanbanSnapshotFromWorker(
+  dbPath: string,
+  reposOnly: boolean
+): Promise<VibeKanbanSnapshotRead> {
+  return sharedClient.readVibeKanbanSnapshot(dbPath, reposOnly)
 }
 
 export function readForeignBrowserHistory(
