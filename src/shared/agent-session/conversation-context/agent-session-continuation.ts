@@ -1,5 +1,6 @@
 import { splitOpenCodeSqliteCandidate } from '../lifecycle/provider-handles/opencode-sqlite-session-path'
 import { buildBoundedSessionTranscript } from './agent-session-fork-context'
+import { markdownCodeFenceFor } from '../../markdown/markdown-code-fence'
 import { normalizeAgentSessionConversationName } from '../conversation-naming/agent-session-conversation-name'
 import { defaultAgentChatLabel } from '../conversation-naming/agent-session-chat-label'
 import { conversationNameSeed } from '../../source-control/ai/generation/conversation-name-generation'
@@ -43,12 +44,6 @@ const TITLE_LABEL = 'Session: '
 
 /** The name a chat handed off before it was named records: the opening line clipped to a seed. */
 const OPENING_NAME_SEED = conversationNameSeed(CONTINUE_OPENING)
-
-function markdownFenceFor(value: string): string {
-  const matches = value.match(/`+/g)
-  const longest = matches?.reduce((length, fence) => Math.max(length, fence.length), 0) ?? 0
-  return '`'.repeat(Math.max(3, longest + 1))
-}
 
 export function hasFullAgentSessionContext(source: AgentSessionContinuationSource): boolean {
   return resolveAgentSessionContinuationTranscriptPath(source) !== null
@@ -165,11 +160,11 @@ function buildContextSection(args: {
   capturedTranscript: string | null
 }): string[] {
   if (args.transcriptPath) {
-    const fence = markdownFenceFor(args.transcriptPath)
+    const fence = markdownCodeFenceFor(args.transcriptPath)
     const pathBlock = [`${fence}text`, args.transcriptPath, fence]
     if (args.sourceKind === 'chat') {
       const transcript = args.capturedTranscript ?? ''
-      const textFence = markdownFenceFor(transcript)
+      const textFence = markdownCodeFenceFor(transcript)
       return [
         'Recent saved chat context (earlier messages may be omitted below):',
         `${textFence}text`,
@@ -204,7 +199,7 @@ function buildContextSection(args: {
   }
 
   const transcript = args.capturedTranscript ?? ''
-  const fence = markdownFenceFor(transcript)
+  const fence = markdownCodeFenceFor(transcript)
   return [
     args.sourceKind === 'chat'
       ? 'A saved session transcript was unavailable, so use these recent chat messages:'
