@@ -4,6 +4,7 @@ import {
 } from '../../../../shared/agent-status/contracts/agent-status-freshness'
 
 import { runtimeWorktreeAgentRowForked } from './runtime-worktree-agent-row-fork'
+import { orderByTabStrip } from '../../../../shared/workspace-layout/tab-groups/tab-strip-rank'
 import type {
   RuntimeWorktreeAgentRow,
   RuntimeWorktreePsSummary
@@ -113,6 +114,8 @@ export function attachRuntimeWorktreeAgentRows(args: {
   agentList?: AgentListPublication | null
   /** Reads and clears the host took without the window, by pane, newer than its verdicts. */
   agentListFallbacks?: ReadonlyMap<string, AgentListFallbackMarks>
+  /** A workspace's tab ranks; its rows follow the tab strip, as the desktop card's do. */
+  tabRanksOf?: (worktreeId: string) => ReadonlyMap<string, number>
 }): void {
   const { rowSources } = args
   const now = Date.now()
@@ -182,7 +185,15 @@ export function attachRuntimeWorktreeAgentRows(args: {
   }
   for (const [summary, rows] of rowsBySummary) {
     rows.sort((a, b) => a.stateStartedAt - b.stateStartedAt)
-    summary.agents = rows
+    summary.agents = args.tabRanksOf
+      ? [
+          ...orderByTabStrip(
+            rows,
+            (row) => rowSources.get(row.paneKey)?.tabId,
+            args.tabRanksOf(summary.worktreeId)
+          )
+        ]
+      : rows
     let hasForegroundWorkingAgent = false
     const monitoringSources: RuntimeWorktreeAgentSource[] = []
     for (const row of rows) {
