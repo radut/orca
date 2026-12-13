@@ -14,6 +14,7 @@ import { MobileSessionTitleBlock } from './MobileSessionTitleBlock'
 import { MobileHostRunChip } from '../fleet/MobileHostRunChip'
 import { MobileSessionTabMark } from './tabs/MobileSessionTabMark'
 import { MobileSessionTabsButton } from './tabs/MobileSessionTabsButton'
+import { MobileNextNeedsYouButton } from '../needs-you/MobileNextNeedsYouButton'
 import { isForkedChatTab } from './tabs/mobile-session-tab-rows'
 import { useMobileSessionTabSwipe } from './tabs/use-mobile-session-tab-swipe'
 import {
@@ -190,6 +191,7 @@ export function MobileSessionHeader({
           onPress={press(openMenu)}
         />
       )}
+      <MobileNextNeedsYouButton onNothingWaiting={(message) => controller.showToast(message)} />
       <MobileSessionTabsButton
         tabs={tabs}
         activeTabId={activeSessionTabId}
