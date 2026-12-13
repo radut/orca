@@ -22,6 +22,7 @@ import {
 import { cn } from '@/lib/class-names'
 import { withoutPendingNativeChatVisualDirectiveTail } from '../../../../../shared/native-chat/visuals/native-chat-visual-directive'
 import { NativeChatMarkdownCodeBlockContext } from './native-chat-markdown-code-block-context'
+import { remarkNativeChatInsightDividers } from './native-chat-markdown-insight-dividers'
 import { useNativeChatVisualMarkdownExtension } from '../media/visuals/native-chat-visual-markdown-extension'
 import {
   useNativeChatFileLinkExists,
@@ -125,6 +126,7 @@ function withFileDestinations(
     remarkPlugins: [
       ...(visualExtension?.remarkPlugins ?? []),
       remarkNativeChatFileDestinations,
+      remarkNativeChatInsightDividers,
       ...(mentions?.remarkPlugins ?? []),
       ...items.remarkPlugins
     ],
