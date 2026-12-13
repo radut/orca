@@ -1,9 +1,10 @@
+import { useWorkspaceStatusColumns } from '@/components/sidebar/workspace-status/presentation/use-workspace-board-statuses'
 import { useMemo, useSyncExternalStore } from 'react'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { useShallow } from '@/store/shallow'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useAppStore } from '@/store/index'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { readLiveRuntimePaneTitlesRecord } from '@/store/keyed-subscriptions/live-tab-title-store'
 import type { AppState } from '@/store/types'
 import { useRunnablePluginCommands } from '@/lib/plugins/commands/plugin-command-board-alias'
@@ -203,6 +204,14 @@ export function useWorktreeJumpPaletteStoreState({
     'workspacePortScan',
     (workspacePortScan) => workspacePortScan?.result ?? null
   )
+  const workspaceStatusFilter = useAppStoreFields(
+    ['hideWorkspacesByStatus', 'hiddenWorkspaceStatusIds'],
+    useShallow((s) => ({
+      hideWorkspacesByStatus: s.hideWorkspacesByStatus,
+      hiddenWorkspaceStatusIds: s.hiddenWorkspaceStatusIds
+    }))
+  )
+  const statusColumns = useWorkspaceStatusColumns()
   const openNewBrowserTabInActiveWorkspace = appStoreActions.openNewBrowserTabInActiveWorkspace
   const openNewMarkdownInActiveWorkspace = appStoreActions.openNewMarkdownInActiveWorkspace
   const openNewTerminalTabInActiveWorkspace = appStoreActions.openNewTerminalTabInActiveWorkspace
@@ -269,6 +278,8 @@ export function useWorktreeJumpPaletteStoreState({
     hideAutomationGeneratedWorkspaces,
     hideCliCreatedWorkspaces,
     hideDetachedHeadWorkspaces,
+    workspaceStatusFilter,
+    statusColumns,
     hideWorkspacesFromOtherDevices,
     showSleepingWorkspaces,
     alwaysShowDefaultBranchWorkspace,
