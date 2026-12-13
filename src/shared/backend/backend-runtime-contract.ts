@@ -7,6 +7,9 @@ import {
 } from '../remote-runtime/rpc/runtime-rpc-envelope'
 import type { BackendChannelLimits } from './backend-port-rpc-limits'
 import { BACKEND_INTEGRATION_IPC_INVOKE_CHANNELS } from './backend-integration-ipc-channels'
+import { BACKEND_CATALOG_IPC_INVOKE_CHANNELS } from './backend-catalog-ipc-channels'
+
+export { BACKEND_CATALOG_IPC_INVOKE_CHANNELS }
 
 /** Single error code returned when a forwarded desktop runtime call or stream loses its backend. */
 export const BACKEND_RUNTIME_UNAVAILABLE_CODE = 'backend_unavailable'
@@ -61,31 +64,6 @@ export const BACKEND_TERMINAL_NOTIFY_CHANNELS = [
 ] as const
 
 export type BackendTerminalNotifyChannel = (typeof BACKEND_TERMINAL_NOTIFY_CHANNELS)[number]
-
-export const BACKEND_CATALOG_IPC_INVOKE_CHANNELS = (
-  [
-    ['repos:list', 'repos:listWslMoved', 'repos:listHostCatalogSnapshots'],
-    ['repos:add', 'repos:create', 'repos:update', 'repos:removeForHost'],
-    ['repos:reorder', 'repos:reorderForHost', 'repos:isGitAvailable'],
-    ['repos:clone', 'repos:checkCloneTarget', 'repos:cloneAbort'],
-    ['repos:getDefaultCreateProjectParent', 'repos:getBaseRefDefault'],
-    ['repos:searchBaseRefs', 'repos:searchBaseRefDetails'],
-    ['projects:list', 'projects:create', 'projects:deleteStandalone', 'projects:update'],
-    ['projects:getMultiRepoStatus', 'projects:getCompanionFileDiff', 'projects:probeMemberPath'],
-    ['projects:listSecretBindings', 'projects:checkSecretsReadiness'],
-    ['projects:setSecretBinding', 'projects:deleteSecretBinding'],
-    ['projects:commitCompanionMember', 'projects:pushCompanionMember'],
-    ['projectHostSetups:list', 'projectHostSetups:create', 'projectHostSetups:setupExistingFolder'],
-    ['projectHostSetups:update', 'projectHostSetups:delete'],
-    ['projectGroups:list', 'projectGroups:create', 'projectGroups:delete'],
-    ['projectGroups:update', 'projectGroups:updateMany', 'projectGroups:moveProject'],
-    ['projectGroups:scanNested', 'projectGroups:cancelNestedScan', 'projectGroups:importNested'],
-    ['projectGroups:checkHooks', 'projectGroups:upgradeToMultiRepoProject'],
-    ['folderWorkspaces:list', 'folderWorkspaces:get', 'folderWorkspaces:getPathStatus'],
-    ['folderWorkspaces:create', 'folderWorkspaces:update', 'folderWorkspaces:delete'],
-    ['sparsePresets:list', 'sparsePresets:save', 'sparsePresets:remove']
-  ] as const
-).flat()
 
 export const BACKEND_CORE_IPC_INVOKE_CHANNELS = [
   ...BACKEND_CATALOG_IPC_INVOKE_CHANNELS,
