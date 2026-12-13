@@ -4,6 +4,7 @@ import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { HOST_OWNED_INTEGRATIONS, type HostOwnedIntegration } from './host-owned-integrations'
 import { AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS } from '../agent-accounts/automatic-switch-providers'
 import { HOST_CHAT_PREFERENCE_KEYS } from './host-chat-preferences'
+import { HOST_TERMINAL_PREFERENCE_KEYS } from './host-terminal-preferences'
 import {
   ProviderAccountOrderSchema,
   ProviderAccountOrderUpdateSchema
@@ -337,6 +338,8 @@ export function projectHostOwnedSettings(
       ...HOST_OWNED_INTEGRATIONS,
       // This computer's own chat preferences (host-chat-preferences.ts), which it reports beside these.
       ...HOST_CHAT_PREFERENCE_KEYS,
+      // This computer's own terminal settings (host-terminal-preferences.ts); it reports those its OS uses.
+      ...HOST_TERMINAL_PREFERENCE_KEYS,
       ...(automaticAccountSwitching ? (['experimentalAccountSwitching'] as const) : [])
     ]
   }
