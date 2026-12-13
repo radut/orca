@@ -31,6 +31,7 @@ import {
 import { renderResourceUsageKillDialog } from './popover/resource-usage-kill-dialog'
 import { HostRecoveryBlock } from './popover/resource-usage-host-notice-row'
 import { LocalOnlyGate } from './popover/resource-usage-machine-scope'
+import { ResourceFleetSection } from './fleet/ResourceFleetSection'
 import { UsageMachineSwitcher } from '../usage/UsageMachineSwitcher'
 
 export const ResourceUsageStatusSegment = React.memo(
@@ -225,6 +226,7 @@ export const ResourceUsageStatusSegment = React.memo(
                     )}
                   </div>
                 )}
+                <ResourceFleetSection open={open} machine={controller.machine} />
                 <OrphanTerminalsBanner
                   orphanCount={orphanCount}
                   endingOrphans={endingOrphans}
