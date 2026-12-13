@@ -31,7 +31,7 @@ function nativeChatFileAttachFailureMessage(error: unknown, fileName?: string): 
   if (error instanceof MobileFileTooLargeError) {
     return translate('chat.fileAttachment.overLimit', '{{fileName}} is over {{max}} MB', {
       fileName: error.fileName ?? translate('chat.fileAttachment.thatFile', 'That file'),
-      max: Math.floor(MOBILE_PICKED_FILE_MAX_BYTES / (1024 * 1024))
+      max: Math.floor((error.maxBytes ?? MOBILE_PICKED_FILE_MAX_BYTES) / (1024 * 1024))
     })
   }
   return fileName
