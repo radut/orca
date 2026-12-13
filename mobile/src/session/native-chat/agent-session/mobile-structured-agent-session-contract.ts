@@ -41,6 +41,7 @@ import type { MobileNativeChatRewindUnavailable } from '../transcript/message-ac
 import type { MobileNativeChatUsageLimit } from '../status/use-mobile-native-chat-usage-limit'
 import type { MobileStructuredMcpPanel } from '../mcp/use-mobile-structured-mcp-panel'
 import type { MobileStructuredAccountUsage } from '../usage/use-mobile-structured-account-usage'
+import type { MobileStructuredSkillReload } from '../skills/use-mobile-structured-skill-reload'
 import type { MobileStructuredAsyncQuestionSkip } from './use-mobile-structured-async-questions'
 
 type HarnessSwitchOptions = Readonly<Record<string, string>>
@@ -111,6 +112,8 @@ export type StructuredMobileSession = Omit<
     /** Null unless the host manages this agent's MCP servers. */
     mcpPanel: MobileStructuredMcpPanel | null
     accountUsage: MobileStructuredAccountUsage | null
+    /** Null unless the host's agent re-reads skills in place; `/reload` runs it. */
+    skillReload: MobileStructuredSkillReload | null
     /** "Rewind to here" for the chat's own turn openers; absent where the chat cannot rewind. */
     rewind: AgentSessionRewindSurface | undefined
     /** Why Rewind is unavailable when `rewind` is absent (legacy Codex history, old host, unsupported, connecting). */
