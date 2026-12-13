@@ -5,12 +5,13 @@ import { remoteServerPin } from '../../db/remote-owned/remote-run-links'
 import { deletedCoordinatorChat } from '../../../rpc/methods/orchestration/messaging/deleted-coordinator-chat'
 import { pullRemoteTurnAfterMail } from '../../../rpc/methods/orchestration/worker/move/remote-turn-pull'
 import { afterWorkerItemImported } from '../../worker-accounts/worker-account-limit-switch'
+import { runTransferHomeRequest } from '../../transfer/worker-transfer-home-request'
 
 type RemoteRunItem = Parameters<typeof importRemoteOwnedItem>[2] &
-  Parameters<typeof afterWorkerItemImported>[2]
+  Parameters<typeof afterWorkerItemImported>[2] & { kind?: string }
 
-/** Imports an item a Run this Orca coordinates there owns; then fetches a moved worker's turn and
- *  settles the account of a worker it reports on. */
+/** Imports an item a Run this Orca coordinates there owns; then fetches a moved worker's turn,
+ *  settles the account of a worker it reports on, and runs a transfer it asks for. */
 export async function importRemoteRunItem(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,
@@ -26,6 +27,7 @@ export async function importRemoteRunItem(
   pullRemoteTurnAfterMail(runtime, item.conversationId, item.payload)
   if (imported) {
     afterWorkerItemImported(runtime, db, item)
+    void runTransferHomeRequest(runtime, db, item)
   }
   return imported
 }
