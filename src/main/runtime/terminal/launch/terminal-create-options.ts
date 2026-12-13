@@ -1,4 +1,5 @@
 import type { WorktreeStartupFollowup } from '../../workspaces/startup/runtime-worktree-agent-startup'
+import type { AttachedLaunchRole } from '../../../../shared/agent-launch/permissions/attached-role-agent-args'
 import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
 import type { TeammateTabListKey } from '../../../bots/team-share/teammate-rules'
 import type {
@@ -53,6 +54,9 @@ export type TerminalCreateOptions = {
   /** Override Settings arguments for this agent (null means none); plan input is not a caller-supplied command and does not take launch ownership. */
   agentArgs?: string | null
   extraAgentArgs?: string
+  /** Main-internal: an attached tester or reviewer (arch §10); its agent CLI is told to hold to the
+   *  role (Claude deny rules, a Codex reviewer's read-only sandbox). Never taken from a client. */
+  attachedRole?: AttachedLaunchRole
   /** Main-internal: Orca, not a user, types into this `startupAgent` once it starts. */
   suppressStartupUpdatePrompt?: boolean
   /** Host-only runtime fact used to quote this launch; spawn must take its shell from that same fact, never client input. */
