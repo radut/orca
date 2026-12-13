@@ -6,6 +6,7 @@ import {
 } from './automation-schedule-parsing'
 import { cronHasPossibleOccurrence } from './automation-cron-occurrence'
 import { escapeTerminalControlCharacters } from '../../terminal/output/terminal-control-character-escape'
+import { CLOCK_TIME, regionalDateTimeFormat } from '../../i18n/regional-date-time-format'
 
 export type AutomationCronScheduleClassification =
   | { kind: 'hourly'; minute: number; label: string }
@@ -41,16 +42,11 @@ export function formatAutomationScheduleTime(hour: number, minute: number): stri
   return formatTime(hour, minute)
 }
 
-let timeFormat: Intl.DateTimeFormat | null = null
-
 // Why: a UTC instant has no DST gap, so a time skipped today (2:30 on spring-forward day) keeps its saved label.
 function formatTime(hour: number, minute: number): string {
-  timeFormat ??= new Intl.DateTimeFormat(undefined, {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'UTC'
-  })
-  return timeFormat.format(Date.UTC(2000, 0, 1, hour, minute))
+  return regionalDateTimeFormat(CLOCK_TIME, undefined, 'UTC').format(
+    Date.UTC(2000, 0, 1, hour, minute)
+  )
 }
 
 function getSingleSetValue(values: Set<number>): number | null {
