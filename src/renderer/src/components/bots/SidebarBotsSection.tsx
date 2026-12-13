@@ -28,14 +28,11 @@ import { useSharedBotRequests } from '@/runtime/hosts/shared-bot-hosts/shared-bo
 import { useBotGroupDelete } from './use-bot-group-delete'
 import { findBotGroupRoom, type BotGroup } from '../../../../shared/bots/bot-group'
 import { BotSidebarSectionHeader } from './BotSidebarSectionHeader'
+import { useBotSidebarCreate } from './use-bot-sidebar-create'
 import { getFolderWorkspaceHostIdentity } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { useBotHomeWorkers, useBotSidebarArrangement } from './use-bot-sidebar-arrangement'
 
-import {
-  LazyBotGroupMembersDialog,
-  LazyImportBotDialog,
-  LazyNewBotDialog
-} from './lazy-bot-dialogs'
+import { LazyBotGroupMembersDialog } from './lazy-bot-dialogs'
 import { useBotPreviewFacts } from './BotCollapsedPreview'
 import {
   botPreviewSignal,
@@ -98,13 +95,7 @@ export function SidebarBotsSection({
   const activeRoomId = useAppStore(selectActiveBotGroupRoomId)
   const activeGroupId = activeRoomId ? findBotGroupRoom(groups, activeRoomId)?.group.id : null
   const deleteGroup = useBotGroupDelete()
-  const [newBotOpen, setNewBotOpen] = useState(false)
-  const [newMenuOpen, setNewMenuOpen] = useState(false)
-  const openNewBot = (): void => {
-    setNewMenuOpen(false)
-    setNewBotOpen(true)
-  }
-  const [importOpen, setImportOpen] = useState(false)
+  const create = useBotSidebarCreate(onOpenBot)
   const [editingGroup, setEditingGroup] = useState<BotGroup | 'new' | null>(null)
   const [pendingRenameKey, setPendingRenameKey] = useState<string | null>(null)
   // Bots and groups share one list and one order; the folded header shows bots only.
@@ -206,8 +197,8 @@ export function SidebarBotsSection({
   const collapsed = showSectionBar ? savedCollapsed && !searchOpen : false
   const onShortcutWorkersChange = useBotWindowShortcutTargetsSync(windowScoped, entries, collapsed)
   // The + menu unmounts with the folded header's controls; a fold it didn't see must not reopen it on unfold.
-  if (collapsed && newMenuOpen) {
-    setNewMenuOpen(false)
+  if (collapsed && create.newMenuOpen) {
+    create.closeNewMenu()
   }
   const collapseAll = useBotCollapseAll(entries, savedEntries)
   const facts = useMemo(() => {
@@ -285,12 +276,13 @@ export function SidebarBotsSection({
           searchButtonRef={search.buttonRef}
           onToggleSearch={search.toggleOpen}
           showSearch={showSearch}
-          newMenuOpen={newMenuOpen}
-          onNewMenuOpenChange={setNewMenuOpen}
+          newMenuOpen={create.newMenuOpen}
+          onNewMenuOpenChange={create.onNewMenuOpenChange}
           canCreateGroup={bots.length >= 2}
-          onNewBot={openNewBot}
-          onImport={() => setImportOpen(true)}
+          onNewBot={create.openNewBot}
+          onImport={create.openImport}
           onNewGroup={() => setEditingGroup('new')}
+          onFromRemovedHost={create.openFromRemovedHost}
         />
       ) : null}
       {!collapsed && offlineStripDown ? <BotWindowOfflineStrip down={offlineStripDown} /> : null}
@@ -326,7 +318,7 @@ export function SidebarBotsSection({
               </div>
             ) : entries.length === 0 && unresolvedClaims.length === 0 ? (
               hasRequests || windowScoped || !knownNoBot ? null : (
-                <SidebarBotsEmptyState onNewBot={openNewBot} />
+                <SidebarBotsEmptyState onNewBot={create.openNewBot} />
               )
             ) : (
               <>
@@ -400,17 +392,7 @@ export function SidebarBotsSection({
           </div>
         </BotsRevealProvider>
       </BotSidebarSearchHost>
-      {newBotOpen ? (
-        <LazyNewBotDialog
-          open={newBotOpen}
-          onOpenChange={setNewBotOpen}
-          onCreated={onOpenBot}
-          onImport={() => setImportOpen(true)}
-        />
-      ) : null}
-      {importOpen ? (
-        <LazyImportBotDialog open={importOpen} onOpenChange={setImportOpen} onCreated={onOpenBot} />
-      ) : null}
+      {create.dialogs}
       {editingGroup ? (
         <LazyBotGroupMembersDialog
           group={editingGroup === 'new' ? undefined : editingGroup}
