@@ -1,6 +1,10 @@
 import { StringDecoder } from 'node:string_decoder'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
-import { detachInheritedReadable, type ProviderChild } from './provider-child'
+import {
+  detachInheritedReadable,
+  ignoreProviderTransportError,
+  type ProviderChild
+} from './provider-child'
 
 export const STDERR_TAIL_MAX_CHARS = 8192
 const STDERR_DETAIL_MAX_CHARS = 400
@@ -37,6 +41,8 @@ export class ProviderStderrTail {
     // Use a local decoder (never setEncoding) so detaching stops UTF-8 decoding too.
     child.stderr.on('data', this.onData)
     child.stderr.once('end', this.onEnd)
+    child.stderr.off('error', ignoreProviderTransportError)
+    child.stderr.on('error', ignoreProviderTransportError)
     this.detachStdoutOutput = options.onOutput
       ? observeReaderOutput(child.stdout, options.onOutput)
       : null
