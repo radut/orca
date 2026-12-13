@@ -64,3 +64,23 @@ export function fleetPoolMembersText(
     }
   )
 }
+
+/** What the pool's running members ask for together, from their size classes. */
+export function fleetPoolRequested(pool: FleetPool): {
+  cpu: number
+  memoryMib: number
+  pods: number
+} {
+  const live = pool.members.filter((m) => m.state !== 'suspended' && m.state !== 'failed')
+  return live.reduce(
+    (sum, member) => {
+      const size = member.sizeClass ? pool.pool.sizes?.[member.sizeClass] : undefined
+      return {
+        cpu: sum.cpu + (size?.cpu ?? 0),
+        memoryMib: sum.memoryMib + (size?.memoryMib ?? 0),
+        pods: sum.pods + 1
+      }
+    },
+    { cpu: 0, memoryMib: 0, pods: 0 }
+  )
+}
