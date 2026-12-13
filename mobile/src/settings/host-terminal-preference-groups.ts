@@ -25,29 +25,29 @@ function steps(min: number, max: number, step: number): number[] {
 }
 
 const AUTO_RATIO = 'auto'
-type NumberLabel = 'plain' | 'px' | 'percent' | 'times' | 'lines'
+type NumberFormat = 'plain' | 'px' | 'percent' | 'times' | 'lines'
 
 const PADDING_PX = [0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64]
 const SCROLLBACK_ROWS = [1_000, 2_000, 5_000, 10_000, 20_000, 50_000]
 
 // Presets per numeric preference; keys not listed offer only the computer's own value.
 const NUMBER_PRESETS: Partial<
-  Record<HostTerminalPreferenceKey, { values: number[]; label: NumberLabel }>
+  Record<HostTerminalPreferenceKey, { values: number[]; format: NumberFormat }>
 > = {
-  terminalFontSize: { values: steps(10, 24, 1), label: 'px' },
-  terminalFontWeight: { values: steps(100, 900, 100), label: 'plain' },
-  terminalFontWeightBold: { values: steps(100, 900, 100), label: 'plain' },
-  terminalLineHeight: { values: steps(1, 3, 0.1), label: 'times' },
-  terminalCursorOpacity: { values: steps(0, 1, 0.05), label: 'percent' },
-  terminalInactivePaneOpacity: { values: steps(0, 1, 0.05), label: 'percent' },
-  terminalBackgroundOpacity: { values: steps(0, 1, 0.05), label: 'percent' },
-  terminalDividerThicknessPx: { values: steps(1, 32, 1), label: 'px' },
-  terminalPaddingX: { values: PADDING_PX, label: 'px' },
-  terminalPaddingY: { values: PADDING_PX, label: 'px' },
-  terminalScrollSensitivity: { values: steps(0.5, 3, 0.25), label: 'times' },
-  terminalFastScrollSensitivity: { values: steps(1, 10, 0.5), label: 'times' },
-  terminalTuiScrollSensitivity: { values: steps(1, 10, 1), label: 'times' },
-  terminalScrollbackRows: { values: SCROLLBACK_ROWS, label: 'lines' }
+  terminalFontSize: { values: steps(10, 24, 1), format: 'px' },
+  terminalFontWeight: { values: steps(100, 900, 100), format: 'plain' },
+  terminalFontWeightBold: { values: steps(100, 900, 100), format: 'plain' },
+  terminalLineHeight: { values: steps(1, 3, 0.1), format: 'times' },
+  terminalCursorOpacity: { values: steps(0, 1, 0.05), format: 'percent' },
+  terminalInactivePaneOpacity: { values: steps(0, 1, 0.05), format: 'percent' },
+  terminalBackgroundOpacity: { values: steps(0, 1, 0.05), format: 'percent' },
+  terminalDividerThicknessPx: { values: steps(1, 32, 1), format: 'px' },
+  terminalPaddingX: { values: PADDING_PX, format: 'px' },
+  terminalPaddingY: { values: PADDING_PX, format: 'px' },
+  terminalScrollSensitivity: { values: steps(0.5, 3, 0.25), format: 'times' },
+  terminalFastScrollSensitivity: { values: steps(1, 10, 0.5), format: 'times' },
+  terminalTuiScrollSensitivity: { values: steps(1, 10, 1), format: 'times' },
+  terminalScrollbackRows: { values: SCROLLBACK_ROWS, format: 'lines' }
 }
 
 // The phone picks from presets; a value set on the computer stays selectable.
@@ -62,7 +62,7 @@ function numberChoices(
   if (!preset) {
     return { values: [], label: String }
   }
-  const labels: Record<NumberLabel, (value: number) => string> = {
+  const formats: Record<NumberFormat, (value: number) => string> = {
     plain: String,
     px: (value) => t('settings.hostTerminalPreferences.pixels', '{{count}} px', { count: value }),
     percent: (value) => `${Math.round(value * 100)}%`,
@@ -70,7 +70,7 @@ function numberChoices(
     lines: (value) =>
       t('settings.hostTerminalPreferences.rows', '{{count}} lines', { count: value })
   }
-  return { values: preset.values, label: labels[preset.label] }
+  return { values: preset.values, label: formats[preset.format] }
 }
 
 function preferenceRow(
