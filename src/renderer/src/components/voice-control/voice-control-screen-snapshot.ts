@@ -3,6 +3,7 @@ import type { Tab, TabGroup } from '../../../../shared/workspace-layout/tab-grou
 import type { Worktree } from '../../../../shared/worktree/types'
 import { getWorktreeGitIdentityDisplay } from '../../../../shared/worktree/row-display/git-identity-display'
 import { useAppStore } from '@/store'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 /**
  * Builds the describe_screen snapshot from renderer state. Pure over a narrow slice so
@@ -29,7 +30,7 @@ function tabTitle(tab: Tab): string {
 export function buildVoiceScreenSnapshot(source: VoiceScreenSnapshotSource): VoiceScreenSnapshot {
   const worktreeId = source.activeWorktreeId
   const worktree = worktreeId
-    ? Object.values(source.worktreesByRepo)
+    ? Object.values(selectWorktreesByRepo(source))
         .flat()
         .find((candidate) => candidate.id === worktreeId)
     : undefined

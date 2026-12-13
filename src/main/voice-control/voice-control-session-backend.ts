@@ -29,6 +29,7 @@ import {
 } from './voice-control-tracing'
 import type { VoiceTranscriptEntry } from './voice-control-transcript-log'
 import { VoiceControlWorkLedger } from './voice-control-work-ledger'
+import { OnDemandWatchdogTimer } from './voice-control-watchdog'
 import type { RuntimeWorktreePsSummary } from '../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 
@@ -110,7 +111,11 @@ export class VoiceControlSessionBackendImpl implements VoiceControlSessionBacken
   private roster: VoiceRosterEntry[] = []
   /** The follow-through ledger: outstanding dispatches plus announced watchdog findings. */
   private readonly ledger = new VoiceControlWorkLedger()
-  private watchdogTimer: ReturnType<typeof setInterval> | null = null
+  private readonly watchdog = new OnDemandWatchdogTimer(
+    WATCHDOG_INTERVAL_MS,
+    () => this.ledger.hasOutstanding(),
+    () => this.watchdogTick()
+  )
   private readonly commandAbort = new AbortController()
   private disposed = false
 
@@ -141,7 +146,6 @@ export class VoiceControlSessionBackendImpl implements VoiceControlSessionBacken
     if (this.deps.wakeMessages && this.deps.wakeMessages.length > 0) {
       void this.handleMail(this.deps.wakeMessages)
     }
-    this.watchdogTimer = setInterval(() => void this.watchdogTick(), WATCHDOG_INTERVAL_MS)
     this.deps.emitToolActivity({
       sessionId: this.deps.sessionId,
       tool: 'orchestration',
@@ -168,10 +172,7 @@ export class VoiceControlSessionBackendImpl implements VoiceControlSessionBacken
   dispose(): void {
     this.disposed = true
     this.commandAbort.abort()
-    if (this.watchdogTimer) {
-      clearInterval(this.watchdogTimer)
-      this.watchdogTimer = null
-    }
+    this.watchdog.stop()
     this.pump?.stop()
     this.pump = null
     this.sequencer?.disarm()
@@ -226,7 +227,7 @@ export class VoiceControlSessionBackendImpl implements VoiceControlSessionBacken
       focusPane: this.deps.focusPane,
       emitAgentActivity: this.deps.emitAgentActivity,
       recordDispatch: (paneKey: string, spokenName: string, task: string) =>
-        this.ledger.record(paneKey, spokenName, task),
+        this.recordDispatch(paneKey, spokenName, task),
       startAgentInWorktree: (entry, message, explicitAgent) =>
         startVoiceAgentInWorktree(
           {
@@ -238,7 +239,7 @@ export class VoiceControlSessionBackendImpl implements VoiceControlSessionBacken
             remoteRuntimeActive: this.deps.remoteRuntimeActive,
             refreshRoster: () => this.refreshRoster(),
             recordDispatch: (paneKey, spokenName, task) =>
-              this.ledger.record(paneKey, spokenName, task)
+              this.recordDispatch(paneKey, spokenName, task)
           },
           entry,
           message,
@@ -319,6 +320,11 @@ export class VoiceControlSessionBackendImpl implements VoiceControlSessionBacken
     }
     // Pane-less session mail: an update with no agent to name.
     return { paneKey: `run:${this.runId()}`, spokenName: 'update', attribute: false }
+  }
+
+  private recordDispatch(paneKey: string, spokenName: string, task: string): void {
+    this.ledger.record(paneKey, spokenName, task)
+    this.watchdog.arm()
   }
 
   private async watchdogTick(): Promise<void> {
