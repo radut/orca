@@ -95,6 +95,8 @@ export type HostBotListing =
       hostId: ExecutionHostId
       hostLabel: string
       reason: HostBotUnreachableReason
+      /** Known to hold no bots, so it says nothing (a gone pool pod would otherwise linger here). */
+      noBots?: true
     }
   | {
       kind: 'read-failed'
@@ -142,6 +144,12 @@ export function serverHostDownWord(host: MobileRelayHost, t: Translate): string 
   return (
     word ?? (host.relay === 'ready' && health !== 'disconnected' ? undefined : botsOfflineWord(t))
   )
+}
+
+/** A down server is known to hold no bots when its desktop says so (an older desktop can't) and this
+ *  phone's last read of it listed none. */
+export function holdsNoBots(desktopCount: number | undefined, lastListed = 0): boolean {
+  return desktopCount !== undefined && desktopCount === 0 && lastListed === 0
 }
 
 export function botsOfflineWord(t: Translate): string {
@@ -256,7 +264,15 @@ export function shownHostBotListings(
     if (!hydrated) {
       return []
     }
-    return [{ kind: 'unreachable', ...named, reason: serverUnreachableReason(host) }]
+    const lastBots = last?.kind === 'listed' ? last.bots.length : 0
+    return [
+      {
+        kind: 'unreachable',
+        ...named,
+        reason: serverUnreachableReason(host),
+        ...(holdsNoBots(host.bots, lastBots) ? { noBots: true } : {})
+      }
+    ]
   })
   return [...(local ? [local] : []), ...servers]
 }

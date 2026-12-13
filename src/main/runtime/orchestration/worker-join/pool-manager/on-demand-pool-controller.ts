@@ -208,7 +208,27 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
   return changes > 0 || state.demands.size > 0 || plan.status.starting > 0
 }
 
+/** Hosts whose joined member is gone are looked for at most this often (first: the first tick). */
+const ORPHAN_SWEEP_MS = 60_000
+let lastOrphanSweepMs = 0
+
+async function sweepOrphanedHosts(runtime: ControllerRuntime): Promise<void> {
+  const nowMs = Date.now()
+  if (nowMs - lastOrphanSweepMs < ORPHAN_SWEEP_MS) {
+    return
+  }
+  lastOrphanSweepMs = nowMs
+  const { retireOrphanedJoinedHosts } = await import('../../hosts/orphaned-joined-hosts')
+  await retireOrphanedJoinedHosts(runtime).catch((error: unknown) =>
+    console.warn(
+      '[pool-manager] could not retire hosts whose member is gone:',
+      error instanceof Error ? error.message : error
+    )
+  )
+}
+
 async function tickAll(runtime: ControllerRuntime): Promise<boolean> {
+  await sweepOrphanedHosts(runtime)
   let moving = false
   for (const pool of listJoinablePools(runtime.getOrchestrationDb())) {
     if (poolMode(pool) !== 'on-demand') {

@@ -33,7 +33,8 @@ export function BotSidebarSectionHeader({
   canCreateGroup,
   onNewBot,
   onImport,
-  onNewGroup
+  onNewGroup,
+  onFromRemovedHost
 }: {
   windowScoped: boolean
   reorderable: boolean
@@ -57,6 +58,7 @@ export function BotSidebarSectionHeader({
   onNewBot: () => void
   onImport: () => void
   onNewGroup: () => void
+  onFromRemovedHost?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -111,6 +113,7 @@ export function BotSidebarSectionHeader({
               onNewBot={onNewBot}
               onImport={onImport}
               onNewGroup={onNewGroup}
+              onFromRemovedHost={onFromRemovedHost}
             />
           </>
         )
