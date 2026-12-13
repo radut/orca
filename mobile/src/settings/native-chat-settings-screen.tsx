@@ -4,6 +4,7 @@ import { Platform } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { ListRow } from '../components/list/ListGroup'
 import { MobileSegmentedControl } from '../components/controls/MobileSegmentedControl'
+import { MobileSwitch } from '../components/controls/MobileSwitch'
 import { PickerModal, type PickerOption } from '../components/sheets/PickerModal'
 import type { Translate } from '../i18n/mobile-i18n'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -13,6 +14,10 @@ import {
   useNativeChatTextSettingsSnapshot,
   type NativeChatFont
 } from '../session/native-chat/preferences/native-chat-text-settings'
+import {
+  setQueueFollowUps,
+  useQueueFollowUps
+} from '../session/native-chat/preferences/mobile-queue-follow-ups-preference'
 import {
   nativeChatLineSpacingSegments,
   NativeChatTextSizeSlider,
@@ -54,6 +59,9 @@ export default function NativeChatSettingsScreen({ onBack }: { onBack?: () => vo
   const [draggedSize, setDraggedSize] = useState<number | null>(null)
   const size = draggedSize ?? settings.size
   const fonts = fontOptions(t)
+
+  const queueFollowUps = useQueueFollowUps()
+  const queueLabel = t('settings.nativeChatSettingsScreen.queueFollowUps', 'Queue follow-ups')
 
   // The slider's gesture needs a root here, as Terminal settings has.
   return (
@@ -113,6 +121,26 @@ export default function NativeChatSettingsScreen({ onBack }: { onBack?: () => vo
               testIDPrefix="chat-text-spacing-"
             />
           </StackedRow>
+        </SettingsSection>
+
+        <SettingsSection
+          footer={t(
+            'settings.nativeChatSettingsScreen.queueFollowUpsFooter',
+            'Messages you send from this phone while the agent works wait as cards until the turn ends. Off, they go into the running turn. Applies to chats on every computer.'
+          )}
+        >
+          <ListRow
+            key="queueFollowUps"
+            title={queueLabel}
+            accessory={
+              <MobileSwitch
+                accessibilityLabel={queueLabel}
+                value={queueFollowUps}
+                onValueChange={(next) => void setQueueFollowUps(next)}
+                testID="chat-queue-follow-ups"
+              />
+            }
+          />
         </SettingsSection>
 
         <HostChatSettingsSection />
