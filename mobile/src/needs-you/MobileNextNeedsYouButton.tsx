@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BellRing } from 'lucide-react-native'
-import { NavBarButton } from '../components/nav-bar/NavBarButton'
+import { View } from 'react-native'
+import { NavBarBadge, NavBarButton } from '../components/nav-bar/NavBarButton'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { useRpcClientContext } from '../transport/connection/client-context'
@@ -33,13 +34,19 @@ export function MobileNextNeedsYouButton(props: {
     }
   }
   return (
-    <NavBarButton
-      icon={BellRing}
-      accessibilityLabel={t('needsYou.next', 'Next that needs you')}
-      busy={busy}
-      disabled={busy}
-      badge={props.count ? { count: props.count, color: colors.agentQuestion } : undefined}
-      onPress={() => void open()}
-    />
+    <View>
+      <NavBarButton
+        icon={BellRing}
+        accessibilityLabel={t('needsYou.next', 'Next that needs you')}
+        busy={busy}
+        disabled={busy}
+        onPress={() => void open()}
+      />
+      {props.count ? (
+        <View pointerEvents="none">
+          <NavBarBadge count={props.count} color={colors.agentQuestion} />
+        </View>
+      ) : null}
+    </View>
   )
 }

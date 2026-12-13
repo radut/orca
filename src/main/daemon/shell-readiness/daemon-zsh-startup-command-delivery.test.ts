@@ -1,12 +1,14 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as pty from 'node-pty'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POSIX_SHELL_STARTUP_COMMAND_ENV } from '../../pty/shell-startup/posix-shell-startup-command'
 import { SHELL_STARTUP_FEATURE_ENV } from '../../pty/shell-startup/shell-startup-features'
-import { hasZsh, ZSH_PATH } from '../../pty/shell-startup/zsh-startup-hook-pty-harness'
 import { getShellLaunchConfig } from './shell-ready'
+
+const ZSH_PATH = ['/bin/zsh', '/usr/bin/zsh'].find((path) => existsSync(path)) ?? '/bin/zsh'
+const hasZsh = process.platform !== 'win32' && existsSync(ZSH_PATH)
 
 let scratch: string
 let previousUserDataPath: string | undefined
