@@ -8,6 +8,7 @@ import { isWorktreeRetiredByRemoval } from '../../worktree/removal/removal-visib
 import {
   filterWorkspaceRows,
   NO_WORKSPACE_ROW_FILTERS,
+  isHiddenByWorkspaceStatus,
   type WorkspaceRowFactReader,
   type WorkspaceRowFilters
 } from '../../workspace-view/workspace-row-filters'
@@ -15,6 +16,7 @@ import {
   getSidebarLineageParentsByIdentity,
   type SidebarLineageParentIdentities
 } from '../lineage/worktree-lineage-projection'
+import { sortWorktreesByRank } from './worktree-rank-sort'
 
 export type VisibleSidebarWorktreeInputs = {
   /** Every catalog row, one per host-qualified identity. */
@@ -78,6 +80,8 @@ export function selectVisibleSidebarWorktrees({
   // Hidden projects are no filter: neither a reveal nor a child's lineage brings their rows back;
   // only a folder workspace or a shown folder project's row above them lists them.
   const ancestorByIdentity = withoutHiddenProjectRows(everyAncestorByIdentity, facts)
+  const isExcludedAncestor = (row: Worktree): boolean =>
+    isHiddenByWorkspaceStatus(filters, facts, row)
 
   let all = filterWorkspaceRows(rows, filters, facts)
 
@@ -101,7 +105,8 @@ export function selectVisibleSidebarWorktrees({
       ancestorByIdentity,
       worktreeLineageById,
       selectedRepoIds,
-      lineageParentIdentities
+      lineageParentIdentities,
+      isExcludedAncestor
     )
   }
   all = sortWorktreesByRank(all, rankOf)
@@ -113,78 +118,9 @@ export function selectVisibleSidebarWorktrees({
         ancestorByIdentity,
         worktreeLineageById,
         selectedRepoIds,
-        lineageParentIdentities
+        lineageParentIdentities,
+        isExcludedAncestor
       )
-}
-
-const MAX_PACKED_RANK = 0xffff
-
-function sortWorktreesByRank(
-  worktrees: Worktree[],
-  rankOf: (worktree: Worktree) => number | undefined
-): Worktree[] {
-  const count = worktrees.length
-  if (count <= 1) {
-    return worktrees
-  }
-  if (count <= MAX_PACKED_RANK) {
-    const packed = new Uint32Array(count)
-    let alreadySorted = true
-    let allPackable = true
-    let previousRank = -1
-    for (let i = 0; i < count; i += 1) {
-      const raw = rankOf(worktrees[i])
-      let packedRank: number
-      if (raw === undefined) {
-        packedRank = MAX_PACKED_RANK
-      } else if (Number.isInteger(raw) && raw >= 0 && raw < MAX_PACKED_RANK) {
-        packedRank = raw
-      } else {
-        allPackable = false
-        break
-      }
-      packed[i] = ((packedRank << 16) | i) >>> 0
-      if (packedRank < previousRank) {
-        alreadySorted = false
-      }
-      previousRank = packedRank
-    }
-    if (allPackable) {
-      if (alreadySorted) {
-        return worktrees
-      }
-      packed.sort()
-      const sorted: Worktree[] = []
-      for (let i = 0; i < count; i += 1) {
-        sorted.push(worktrees[packed[i] & 0xffff])
-      }
-      return sorted
-    }
-  }
-  const ranks = new Float64Array(count)
-  let alreadySorted = true
-  let previousRank = -Infinity
-  for (let i = 0; i < count; i += 1) {
-    const rank = rankOf(worktrees[i]) ?? Infinity
-    ranks[i] = rank
-    if (rank < previousRank) {
-      alreadySorted = false
-    }
-    previousRank = rank
-  }
-  if (alreadySorted) {
-    return worktrees
-  }
-  const order: number[] = []
-  for (let i = 0; i < count; i += 1) {
-    order.push(i)
-  }
-  order.sort((a, b) => ranks[a] - ranks[b])
-  const sorted: Worktree[] = []
-  for (let i = 0; i < count; i += 1) {
-    sorted.push(worktrees[order[i]])
-  }
-  return sorted
 }
 
 /** Lineage ancestors are injected despite ordinary filters, so only these boundaries apply to them. */
@@ -253,7 +189,8 @@ function addVisibleLineageAncestors(
   ancestorByIdentity: ReadonlyMap<string, Worktree>,
   lineageById: Record<string, WorktreeLineage>,
   selectedRepoIds: ReadonlySet<string> | null,
-  lineageParentIdentities: SidebarLineageParentIdentities | undefined
+  lineageParentIdentities: SidebarLineageParentIdentities | undefined,
+  isExcludedAncestor: (row: Worktree) => boolean
 ): Worktree[] {
   const result: Worktree[] = []
   const included = new Set<string>()
@@ -288,8 +225,12 @@ function addVisibleLineageAncestors(
       return
     }
     const parent = parentByIdentity.get(identity)
-    // Repository filters are hard boundaries; ordinary filters may retain ancestors.
-    if (parent && (!selectedRepoIds || selectedRepoIds.has(parent.repoId))) {
+    // Repository and status filters are hard boundaries; ordinary filters may retain ancestors.
+    if (
+      parent &&
+      (!selectedRepoIds || selectedRepoIds.has(parent.repoId)) &&
+      !isExcludedAncestor(parent)
+    ) {
       if (visiting.has(identity)) {
         return
       }

@@ -27,6 +27,11 @@ import {
   type WindowOwnershipLookup
 } from '../../../../../../shared/window-ownership/window-ownership-lookup'
 import { isInactiveWorkspace } from '@/lib/workspace/activity/worktree-activity-state'
+import { getWorkspaceStatus } from '../../../../../../shared/workspace/status/workspace-statuses'
+import {
+  selectWorkspaceStatusesForHost,
+  type HostStatusColumnInputs
+} from '@/store/workspaces/status/host-workspace-status-columns'
 
 export type DesktopWorkspaceRowFactInputs = {
   repoMap: ReadonlyMap<string, Repo>
@@ -45,6 +50,8 @@ export type DesktopWorkspaceRowFactInputs = {
   /** Foreign-owned workspaces have their tabs evicted from this window's store, so never read as asleep. */
   windowOwnership?: WindowOwnershipLookup
   thisWindowKey?: string
+  /** Each row's status resolves against its own host's board columns. */
+  statusColumns: HostStatusColumnInputs
 }
 
 export function buildDesktopWorkspaceRowFactReader(
@@ -75,6 +82,8 @@ export function buildDesktopWorkspaceRowFactReader(
     isCliCreated: isCliCreatedWorkspace,
     isDetachedHead: isDetachedHeadWorkspace,
     isMainWorktree: (worktree) => worktree.isMainWorktree,
+    workspaceStatus: (worktree) =>
+      getWorkspaceStatus(worktree, selectWorkspaceStatusesForHost(inputs.statusColumns, worktree)),
     isSleeping: (worktree) => {
       if (
         checkOtherWindowOwner &&
