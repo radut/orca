@@ -91,7 +91,7 @@ import { peekBrowserHostLeaseRegistry } from '../browser-host/leases/browser-hos
 import { hasActivePairedPageHost } from '../browser-host/leases/browser-host-lease-controllers'
 import { peekBrowserHostRequestRegistry } from '../browser-host/leases/browser-host-request-registry'
 import { DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
-import { fleetDashboardOn, switchedRuntimeCapabilities } from './runtime-status-fleet'
+import { fleetCapabilitiesMask, switchedRuntimeCapabilities } from './runtime-status-fleet'
 import { supportsDurableTerminalPromptDelivery } from '../terminal/input/durable-terminal-prompt-delivery-support'
 import { RuntimeWorkspaceChangeEvents } from '../workspaces/catalog/runtime-workspace-change-events'
 import { BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY } from '../../../shared/bots/bot-item-version-capability'
@@ -178,7 +178,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       (floatingWorkspaceEnabled ? 1 << 24 : 0) |
       (supportsEngineScreencast ? 1 << 25 : 0) |
       (localStreamSidecar ? 1 << 26 : 0) |
-      (fleetDashboardOn(this.store?.getSettings?.()) ? 1 << 28 : 0)
+      (fleetCapabilitiesMask(this.store?.getSettings?.()) << 28)
 
     let capabilities = this.cachedCapabilities
     if (capabilities === null || capabilitiesMask !== this.cachedCapabilitiesMask) {
