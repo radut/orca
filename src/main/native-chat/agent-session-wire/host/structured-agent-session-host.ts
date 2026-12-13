@@ -1,4 +1,5 @@
 import * as usageLimit from '../recovery/structured-agent-session-host-background'
+import { readState as readUsageLimitState } from '../recovery/structured-agent-session-usage-limit-read'
 import { createStructuredAgentSessionConversationReads } from './structured-agent-session-conversation-reads'
 import { continuationContextReader as contextReader } from '../recovery/structured-agent-session-continuation-context'
 import { structuredAgentStartJournal } from '../acquisition/structured-agent-start-journal'
@@ -337,9 +338,7 @@ export class StructuredAgentSessionHost {
   subscribeTurnCompletions = this.clientDelivery.subscribeTurnCompletions
   private readonly idleCompaction = usageLimit.startIdleCompaction(this.mutationContext, this)
   readStatusSummary = this.clientDelivery.readStatusSummary
-  /** The usage-limit continue as the journal stands now, ahead of the next status publish. */
-  readUsageLimitContinue = async (id: string) =>
-    this.usageLimitContinue.readState(id, await this.clientDelivery.readUsageLimitCut(id))
+  readUsageLimitContinue = readUsageLimitState(this, this.clientDelivery.readUsageLimitCut)
   publishedWork = this.clientDelivery.readPublishedWork
 
   private collaborators = () => ({
