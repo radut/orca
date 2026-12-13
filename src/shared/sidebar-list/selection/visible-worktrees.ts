@@ -17,6 +17,7 @@ import {
   type SidebarLineageParentIdentities
 } from '../lineage/worktree-lineage-projection'
 import { sortWorktreesByRank } from './worktree-rank-sort'
+import { addForcedIdentities } from './forced-visible-identities'
 
 export type VisibleSidebarWorktreeInputs = {
   /** Every catalog row, one per host-qualified identity. */
@@ -35,10 +36,22 @@ export type VisibleSidebarWorktreeInputs = {
   injectLineageAncestors?: boolean
   preserveLineageParentOrder?: boolean
   forcedVisibleWorktreeIds?: readonly string[]
+  /** Host identities listed despite the filters (the active workspace); see filterHiddenIdentities. */
+  forcedVisibleWorktreeIdentities?: readonly string[]
+}
+
+export type VisibleSidebarWorktrees = {
+  worktrees: Worktree[]
+  /** Forced identities the filters alone would hide, so their rows can say so. */
+  filterHiddenIdentities: ReadonlySet<string>
 }
 
 /** The sidebar's visible worktrees, in display order, before grouping. */
-export function selectVisibleSidebarWorktrees({
+export function selectVisibleSidebarWorktrees(inputs: VisibleSidebarWorktreeInputs): Worktree[] {
+  return selectVisibleSidebarWorktreesMarkingHidden(inputs).worktrees
+}
+
+export function selectVisibleSidebarWorktreesMarkingHidden({
   rows,
   ancestorByIdentity: everyAncestorByIdentity,
   rankOf,
@@ -50,8 +63,9 @@ export function selectVisibleSidebarWorktrees({
   filterRepoIds,
   injectLineageAncestors,
   preserveLineageParentOrder,
-  forcedVisibleWorktreeIds
-}: VisibleSidebarWorktreeInputs): Worktree[] {
+  forcedVisibleWorktreeIds,
+  forcedVisibleWorktreeIdentities
+}: VisibleSidebarWorktreeInputs): VisibleSidebarWorktrees {
   const rowFacts = {
     ...projectFacts,
     isArchived: (row: Worktree) => projectFacts.isArchived(row) || isWorktreeRetiredByRemoval(row)
@@ -84,6 +98,11 @@ export function selectVisibleSidebarWorktrees({
     isHiddenByWorkspaceStatus(filters, facts, row)
 
   let all = filterWorkspaceRows(rows, filters, facts)
+  // Captured before any forcing, so a row forced twice still reads as filter-hidden.
+  const filteredIdentities =
+    forcedVisibleWorktreeIdentities && forcedVisibleWorktreeIdentities.length > 0
+      ? new Set(all.map(getWorktreeHostIdentity))
+      : undefined
 
   if (forcedVisibleWorktreeIds && forcedVisibleWorktreeIds.length > 0) {
     const includedIds = new Set(all.map((worktree) => worktree.id))
@@ -98,6 +117,14 @@ export function selectVisibleSidebarWorktrees({
     }
   }
 
+  const filterHiddenIdentities = addForcedIdentities(
+    all,
+    forcedVisibleWorktreeIdentities,
+    ancestorByIdentity,
+    rows,
+    filteredIdentities
+  )
+
   // Append unranked/new rows until the next sortEpoch. Manual placement follows the parent, even if a hidden child ranks higher.
   if (injectLineageAncestors !== false && preserveLineageParentOrder) {
     all = addVisibleLineageAncestors(
@@ -111,16 +138,18 @@ export function selectVisibleSidebarWorktrees({
   }
   all = sortWorktreesByRank(all, rankOf)
 
-  return injectLineageAncestors === false || preserveLineageParentOrder
-    ? all
-    : addVisibleLineageAncestors(
-        all,
-        ancestorByIdentity,
-        worktreeLineageById,
-        selectedRepoIds,
-        lineageParentIdentities,
-        isExcludedAncestor
-      )
+  const worktrees =
+    injectLineageAncestors === false || preserveLineageParentOrder
+      ? all
+      : addVisibleLineageAncestors(
+          all,
+          ancestorByIdentity,
+          worktreeLineageById,
+          selectedRepoIds,
+          lineageParentIdentities,
+          isExcludedAncestor
+        )
+  return { worktrees, filterHiddenIdentities }
 }
 
 /** Lineage ancestors are injected despite ordinary filters, so only these boundaries apply to them. */
