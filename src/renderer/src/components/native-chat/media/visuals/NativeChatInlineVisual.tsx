@@ -31,6 +31,7 @@ import {
 import { useNativeChatVisualDocument } from './use-native-chat-visual-document'
 import type { ArtifactWriteRequest } from '../../../../../../shared/artifacts/artifacts'
 import type { NativeChatVisualOwner } from './native-chat-visual-owner'
+import { NativeChatFollowUpSendContext } from '../../messages/follow-up/native-chat-follow-up-send'
 
 export function NativeChatVisualUnavailable(): React.JSX.Element {
   const t = useTranslate()
@@ -110,6 +111,9 @@ export function NativeChatInlineVisual({
   const [shareOpen, setShareOpen] = useState(false)
   const isVisible = useNativeChatPaneVisible()
   const forwardGesture = useContext(NativeChatForwardedGestureContext)
+  const followUp = useContext(NativeChatFollowUpSendContext)
+  // Only into the chat whose visual this is.
+  const onPrompt = followUp?.sessionId === owner.sessionId ? followUp.send : undefined
   const state = useNativeChatVisualDocument(
     { target: owner.target, sessionId: owner.sessionId, file },
     near && isVisible
@@ -172,6 +176,7 @@ export function NativeChatInlineVisual({
             themeScope={boxRef}
             onRetired={() => setRetired(true)}
             onReaderGesture={forwardGesture ?? undefined}
+            onPrompt={onPrompt}
           />
         </>
       ) : (
