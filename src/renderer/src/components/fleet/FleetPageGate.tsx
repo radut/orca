@@ -4,18 +4,21 @@ import { appStoreActions } from '@/store/actions'
 
 const FleetPage = lazy(() => import('./FleetPage'))
 
-/** The Fleet page exists only while its setting is on: turned off (or a stale restored view),
- *  it leaves the page, which ends its stream and reads. */
+/** This coordinator's Fleet page exists only while its setting is on: turned off (or a stale
+ *  restored view), it leaves the page, which ends its stream and reads. A paired server's fleet
+ *  follows that server's switch, which its calls enforce. */
 export function FleetPageGate(): React.JSX.Element | null {
-  const enabled = useAppStoreKey(
+  const localEnabled = useAppStoreKey(
     'settings',
     (settings) => settings?.experimentalFleetDashboard === true
   )
+  const remote = useAppStoreKey('fleetView', (fleetView) => fleetView.target.kind === 'environment')
   const settingsLoaded = useAppStoreKey(
     'settings',
     (settings) => settings !== null && settings !== undefined
   )
   const closeFleetPage = appStoreActions.closeFleetPage
+  const enabled = remote || localEnabled
   useEffect(() => {
     if (settingsLoaded && !enabled) {
       closeFleetPage()
