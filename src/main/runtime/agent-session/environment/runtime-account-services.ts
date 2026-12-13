@@ -15,6 +15,7 @@ export type RuntimeAccountServices = {
 }
 
 export type AccountsSnapshot = {
+  loginSlotRevision?: number
   opencode?: ManagedDataAccountsState
   devin?: ManagedDataAccountsState
   claude: ClaudeRateLimitAccountsState
