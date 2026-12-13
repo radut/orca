@@ -8,6 +8,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { useActiveEditorTransientDraft } from './active-diff-comment-drafts'
+import type { AiReviewNoteTag } from '../../../../shared/ai-review/ai-review-types'
+import { AiReviewNoteTagLine } from '../ai-review/AiReviewNoteTagLine'
 
 // Render note cards in per-zone React roots; keep persisted DiffComment names while UI says Note to distinguish PR review comments.
 
@@ -27,6 +29,8 @@ type Props = {
   observeRenderedSize?: boolean
   onSubmitEdit?: (body: string) => Promise<boolean>
   headerActions?: ReactNode
+  /** Set on a finding from an AI review pass. */
+  aiReview?: AiReviewNoteTag
 }
 
 function resizeDiffCommentTextarea(textarea: HTMLTextAreaElement): boolean {
@@ -50,7 +54,8 @@ export function DiffCommentCard({
   onContentResize,
   observeRenderedSize,
   onSubmitEdit,
-  headerActions
+  headerActions,
+  aiReview
 }: Props): React.JSX.Element {
   const t = useTranslate()
   // Zone cards live in separate React roots, so subscribe directly to language changes.
@@ -143,7 +148,9 @@ export function DiffCommentCard({
   const lineLabel =
     label === undefined ? getDiffCommentLineMetaLabel({ lineNumber, startLine }, t) : label
   const metaText = [
-    author || t('auto.components.diff.comments.DiffCommentCard.noteAuthorFallback', 'Note'),
+    author ||
+      aiReview?.reviewerLabel ||
+      t('auto.components.diff.comments.DiffCommentCard.noteAuthorFallback', 'Note'),
     lineLabel,
     createdAtLabel ||
       (sentAt ? t('auto.components.diff.comments.DiffCommentCard.sentMeta', 'sent') : null)
@@ -263,6 +270,8 @@ export function DiffCommentCard({
             </div>
           )}
         </div>
+
+        {aiReview ? <AiReviewNoteTagLine tag={aiReview} /> : null}
 
         {/* Quote Block */}
         {quote ? (
