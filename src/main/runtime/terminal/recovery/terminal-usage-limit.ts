@@ -49,7 +49,7 @@ export class TerminalUsageLimit {
   private sawEnabled = false
   private disposed = false
 
-  constructor(private readonly deps: TerminalUsageLimitDeps) {
+  constructor(readonly deps: TerminalUsageLimitDeps) {
     this.startedAt = deps.now()
     this.waiting = new TerminalWaitingQueue(
       this.outcomeByPane,
@@ -210,7 +210,7 @@ export class TerminalUsageLimit {
     )
   }
 
-  private adapterForAgent(agentType: string): AutomaticSwitchAdapter | undefined {
+  adapterForAgent(agentType: string): AutomaticSwitchAdapter | undefined {
     return [...this.deps.adapters().values()].find((a) =>
       a.terminal?.agents.some((agent) => agent === agentType)
     )
