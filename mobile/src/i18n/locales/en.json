@@ -11195,5 +11195,9 @@
         "chatScratch": "Chat scratch folders"
       }
     }
+  },
+  "needsYou": {
+    "nothingWaiting": "Nothing waiting on you",
+    "next": "Next that needs you"
   }
 }
