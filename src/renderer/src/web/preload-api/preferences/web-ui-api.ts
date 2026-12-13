@@ -205,6 +205,7 @@ export function createWebUiApi(): WebUiApi {
     onOpenSettings: () => noopUnsubscribe,
     onOpenMobilePairing: () => noopUnsubscribe,
     consumePendingOpenMobilePairing: () => Promise.resolve(null),
+    onCloseSettings: () => noopUnsubscribe,
     // Why: the web client has no native tray/menu bar, so it never queues an open-settings or quit request.
     consumePendingOpenSettings: () => Promise.resolve(false),
     onQuitAndStopAllSessions: () => noopUnsubscribe,
@@ -262,6 +263,7 @@ export function createWebUiApi(): WebUiApi {
     onToggleStatusBar: () => noopUnsubscribe,
     onMoveActiveTabToNewWindow: () => noopUnsubscribe,
     onDictationKeyDown: () => noopUnsubscribe,
+    onVoiceControlToggle: () => noopUnsubscribe,
     onActivateWorktree: () => noopUnsubscribe,
     onCreateTerminal: () => noopUnsubscribe,
     onRequestTerminalCreate: () => noopUnsubscribe,
