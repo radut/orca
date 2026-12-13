@@ -1,3 +1,13 @@
+import {
+  parseBooleanValue,
+  parseIdListValue,
+  parseIntegerInRange,
+  readCaseInsensitiveKey
+} from './orca-managed-policy-values'
+import { parseManagedRuntimePolicy, type ManagedRuntimePolicy } from './orca-managed-runtime-policy'
+
+export type { ManagedRuntimePolicy } from './orca-managed-runtime-policy'
+
 export const DEFAULT_MANAGED_OFFLINE_GRACE_HOURS = 72
 export const MAX_MANAGED_OFFLINE_GRACE_HOURS = 720
 
@@ -13,6 +23,7 @@ export type OrcaManagedPolicy = {
   ssoDomainHint?: string
   offlineGraceHours: number
   disableTelemetry?: boolean
+  runtime?: ManagedRuntimePolicy
   source: OrcaManagedPolicySource
 }
 
@@ -61,71 +72,12 @@ const ORG_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
 const SSO_DOMAIN_HINT_PATTERN =
   /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/
 
-function readCaseInsensitiveKey(
-  entries: readonly [string, unknown][],
-  target: string
-): { found: boolean; value: unknown } {
-  const lower = target.toLowerCase()
-  for (const [key, value] of entries) {
-    if (key.toLowerCase() === lower) {
-      return { found: true, value }
-    }
-  }
-  return { found: false, value: undefined }
-}
-
-function parseBooleanValue(value: unknown): boolean | null {
-  if (typeof value === 'boolean') {
-    return value
-  }
-  if (value === 1 || value === '1' || value === 'true' || value === 'TRUE') {
-    return true
-  }
-  if (value === 0 || value === '0' || value === 'false' || value === 'FALSE') {
-    return false
-  }
-  return null
-}
-
 function parseOrgIdsValue(value: unknown): string[] | null {
-  let candidates: unknown[]
-  if (Array.isArray(value)) {
-    candidates = value
-  } else if (typeof value === 'string') {
-    candidates = value
-      .split(/[\s,;]+/)
-      .map((entry) => entry.trim())
-      .filter((entry) => entry.length > 0)
-  } else {
-    return null
-  }
-  const parsed: string[] = []
-  for (const entry of candidates) {
-    if (typeof entry !== 'string') {
-      return null
-    }
-    const trimmed = entry.trim()
-    if (!ORG_ID_PATTERN.test(trimmed)) {
-      return null
-    }
-    if (!parsed.includes(trimmed)) {
-      parsed.push(trimmed)
-    }
-  }
-  return parsed
+  return parseIdListValue(value, ORG_ID_PATTERN)
 }
 
 function parseOfflineGraceHours(value: unknown): number | null {
-  const numeric =
-    typeof value === 'number'
-      ? value
-      : typeof value === 'string' && value.trim().length > 0
-        ? Number(value.trim())
-        : Number.NaN
-  if (!Number.isInteger(numeric) || numeric < 1 || numeric > MAX_MANAGED_OFFLINE_GRACE_HOURS) {
-    return null
-  }
-  return numeric
+  return parseIntegerInRange(value, 1, MAX_MANAGED_OFFLINE_GRACE_HOURS)
 }
 
 export function parseRawManagedPolicy(
@@ -231,6 +183,11 @@ export function parseRawManagedPolicy(
     }
   }
 
+  const parsedRuntime = parseManagedRuntimePolicy(entries, source)
+  if (!parsedRuntime.ok) {
+    return parsedRuntime.state
+  }
+
   const effectiveRequireSignIn = requireSignIn ?? Boolean(allowedOrgIds?.length)
   if (!effectiveRequireSignIn && allowedOrgIds?.length) {
     return {
@@ -240,7 +197,7 @@ export function parseRawManagedPolicy(
       errorCode: 'allowed-org-ids-without-sign-in'
     }
   }
-  if (!effectiveRequireSignIn && !disableTelemetry) {
+  if (!effectiveRequireSignIn && !disableTelemetry && !parsedRuntime.runtime) {
     return { status: 'none' }
   }
 
@@ -252,6 +209,7 @@ export function parseRawManagedPolicy(
       ...(ssoDomainHint ? { ssoDomainHint } : {}),
       offlineGraceHours,
       ...(disableTelemetry ? { disableTelemetry: true } : {}),
+      ...(parsedRuntime.runtime ? { runtime: parsedRuntime.runtime } : {}),
       source
     }
   }

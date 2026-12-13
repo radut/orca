@@ -125,6 +125,34 @@ describe('parseRawManagedPolicy', () => {
       }
     })
   })
+
+  it('parses agent restrictions without forcing sign-in, failing closed on bad values', () => {
+    const parsed = parseRawManagedPolicy(
+      { AllowedAgents: 'claude, codex', disableBypassPermissions: 1, allowedMcpServers: [] },
+      'windows-registry'
+    )
+    expect(parsed).toEqual({
+      status: 'active',
+      policy: {
+        requireSignIn: false,
+        offlineGraceHours: DEFAULT_MANAGED_OFFLINE_GRACE_HOURS,
+        runtime: {
+          allowedAgents: ['claude', 'codex'],
+          disableBypassPermissions: true,
+          allowedMcpServers: []
+        },
+        source: 'windows-registry'
+      }
+    })
+    expect(evaluateManagedAuthGate(parsed, { state: 'local' })).toBeUndefined()
+    expect(parseRawManagedPolicy({ allowedAgents: [] }, 'linux-etc').status).toBe('invalid')
+    expect(parseRawManagedPolicy({ allowedAgents: ['Claude Code'] }, 'linux-etc').status).toBe(
+      'invalid'
+    )
+    expect(
+      parseRawManagedPolicy({ disableBypassPermissions: 'sometimes' }, 'linux-etc').status
+    ).toBe('invalid')
+  })
 })
 
 describe('evaluateManagedAuthGate', () => {
