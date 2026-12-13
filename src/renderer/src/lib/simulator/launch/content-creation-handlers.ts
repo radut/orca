@@ -5,6 +5,10 @@ import {
 } from '@/lib/simulator/launch/simulator-launch-coordination'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { EMULATOR_SESSION_ENDED_EVENT } from '@/components/emulator-pane/session/use-emulator-pane-session-events'
+import { floatingTerminalCreateActions } from '@/components/floating-terminal/workspace/use-floating-terminal-create-actions'
+import { isFloatingWorkspacePanelFocused } from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
+import { toast } from 'sonner'
+import { useAppStore } from '@/store/index'
 import type { EmulatorEvent } from './content-creation-ipc-bridge'
 
 export function applyEmulatorAutoAttach({
@@ -44,4 +48,24 @@ export function applyEmulatorPaneFocus({ worktreeId }: EmulatorEvent<'onPaneFocu
 
 export function publishEmulatorSessionEnded(detail: EmulatorEvent<'onSessionEnded'>): void {
   window.dispatchEvent(new CustomEvent(EMULATOR_SESSION_ENDED_EVENT, { detail }))
+}
+
+export function openNewBrowserTabInActiveGroup(): void {
+  const store = useAppStore.getState()
+  if (isFloatingWorkspacePanelFocused()) {
+    floatingTerminalCreateActions.createFloatingBrowserTab()
+    return
+  }
+  const worktreeId = store.activeWorktreeId
+  if (!worktreeId) {
+    return
+  }
+  const targetGroupId =
+    store.activeGroupIdByWorktree[worktreeId] ?? store.groupsByWorktree[worktreeId]?.[0]?.id
+  if (!targetGroupId) {
+    return
+  }
+  void store.openNewBrowserTabInActiveWorkspace(targetGroupId).catch((error) => {
+    toast.error(error instanceof Error ? error.message : String(error))
+  })
 }
