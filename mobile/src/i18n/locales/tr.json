@@ -6677,6 +6677,7 @@
       "done": "Tamamlandı",
       "inProgress": "Devam ediyor",
       "inReview": "İncelemede",
+      "otherProjects": "Diğer projeler",
       "pinned": "Sabitlenenler"
     },
     "workspaceStatus": {
