@@ -1,4 +1,4 @@
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { agentTypeToIconAgent } from '../../../../shared/agent-status/presentation/agent-type-icon-agent'
 import { formatAgentTypeLabel } from '../../../../shared/agent-status/presentation/agent-type-label'
@@ -21,9 +21,9 @@ type AgentSpeakingChipProps = {
 }
 
 function AgentSpeakingChip({ paneKey, chip, outputLevel }: AgentSpeakingChipProps) {
-  const entry = useAppStoreKey(
-    'agentStatusByPaneKey',
-    (agentStatusByPaneKey) => agentStatusByPaneKey[paneKey]
+  const t = useTranslate()
+  const entry = useAppStoreKey('agentStatusByPaneKey', (agentStatusByPaneKey) =>
+    agentStatusByPaneKey.get(paneKey)
   )
   const agentType = entry?.agentType
   // The user knows agents by their roster names ("oak"), not their provider type —
@@ -32,11 +32,11 @@ function AgentSpeakingChip({ paneKey, chip, outputLevel }: AgentSpeakingChipProp
   const name =
     chip.spokenName ??
     (agentType && agentType !== 'unknown' ? formatAgentTypeLabel(agentType) : null) ??
-    translate('auto.components.voice.control.AgentSpeakingChips.2f19979ffd', 'Unknown agent')
+    t('auto.components.voice.control.AgentSpeakingChips.2f19979ffd', 'Unknown agent')
   const speaking = chip.activity === 'speaking'
   const stateLabel = speaking
-    ? translate('auto.components.voice.control.AgentSpeakingChips.d769377dd7', 'Speaking')
-    : translate('auto.components.voice.control.AgentSpeakingChips.eb42999570', 'Working…')
+    ? t('auto.components.voice.control.AgentSpeakingChips.d769377dd7', 'Speaking')
+    : t('auto.components.voice.control.AgentSpeakingChips.eb42999570', 'Working…')
 
   return (
     <span

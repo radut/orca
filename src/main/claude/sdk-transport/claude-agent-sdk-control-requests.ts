@@ -4,6 +4,7 @@ import type {
   SDKControlInterruptResponse
 } from '@anthropic-ai/claude-agent-sdk'
 import { createClaudeReloadControls } from './claude-agent-sdk-reload-requests'
+import { ClaudeControlRequestError, missingClaudeControl } from './claude-control-request-error'
 import {
   providerDiagnostic,
   withProviderDiagnostic
@@ -13,16 +14,7 @@ import type { ClaudeControlSurface } from './claude-agent-sdk-control-surface'
 
 export type { ClaudeControlSurface }
 
-export class ClaudeControlRequestError extends Error {
-  constructor(
-    readonly subtype: string,
-    message: string,
-    options?: ErrorOptions
-  ) {
-    super(message, options)
-    this.name = 'ClaudeControlRequestError'
-  }
-}
+export { ClaudeControlRequestError, missingClaudeControl }
 
 export const CLAUDE_DEFAULT_REQUEST_TIMEOUT_MS = 30_000
 
@@ -187,9 +179,6 @@ function claudeQueryMcpCallbackSubmitter(
     ? (name, callbackUrl): unknown => submit.call(query, name, callbackUrl)
     : null
 }
-
-export const missingClaudeControl = (subtype: string): Promise<never> =>
-  Promise.reject(new ClaudeControlRequestError(subtype, `this SDK exposes no ${subtype} request`))
 
 export type RunControl = <T>(
   subtype: string,
