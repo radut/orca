@@ -6,6 +6,7 @@ import { armGatewayCertRenewal } from './credential-gateway/gateway-client-issue
 import { installAttachedLifecycle } from '../workers/attach/attached-lifecycle'
 import { onWorkerSettled } from '../db/worker-dispatch/worker-settle-observers'
 import { noteRoomFreed } from './host-placement-wait'
+import { armWorkUsageSampler } from './work-usage-sampler'
 
 let wakesInstalled = false
 
@@ -20,5 +21,6 @@ export async function reconcileHostRegistry(runtime: OrcaRuntimeService): Promis
     onWorkerSettled(() => noteRoomFreed())
   }
   armGatewayCertRenewal(runtime)
+  armWorkUsageSampler(runtime)
   await Promise.all([reconcileJobs(runtime), reconcilePools(runtime)])
 }
