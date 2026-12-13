@@ -19,6 +19,15 @@ function completedRun(): AutomationRun {
 function drainWith(holdsLiveWork: boolean): Promise<number> {
   return createRunTerminalRetention({
     listRuns: () => [completedRun()],
+    ownsRunChat: () => false,
+    findAutomation: () => undefined,
+    closeDefaults: () => ({}),
+    observeRunSession: () => {
+      throw new Error('drain reads no session timers')
+    },
+    viewedNow: () => false,
+    closeRunTab: async () => false,
+    recordRunSession: async () => {},
     terminalClientUse: () => 'unused',
     runTerminalAlive: () => true,
     runPaneKept: () => true,
