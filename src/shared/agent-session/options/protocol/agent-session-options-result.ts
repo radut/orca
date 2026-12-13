@@ -7,6 +7,7 @@ import type {
   AgentSessionFastModeState,
   AgentSessionFastModeSupport
 } from '../../agent-session-wire'
+import type { AgentChatPermissionMode } from '../../../agent-launch/permissions/agent-chat-permission-mode'
 import type { AgentSessionModelOption } from '../model-catalog/agent-session-model-option'
 import type { AgentSessionCapabilities } from '../../capabilities/agent-session-capabilities'
 
@@ -52,6 +53,8 @@ export type AgentSessionOptionsResult = {
   /** The `models` ids the agent's own finished listing names, excluding host-added rows and
    *  unverified launch-only rows. Absent: nothing verified, as from an older host. */
   listedModelIds?: string[]
+  /** Permission modes the host's managed policy forbids; absent on older or unmanaged hosts. */
+  managedLockedPermissionModes?: readonly AgentChatPermissionMode[]
   /** Session/account/transport support. Absent means unknown, never unsupported. */
   fastModeSupport?: AgentSessionFastModeSupport
   current: {
