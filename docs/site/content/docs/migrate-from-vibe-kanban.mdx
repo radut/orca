@@ -1,0 +1,64 @@
+---
+title: Migrate from Vibe Kanban
+description: Bring your Vibe Kanban projects, setup scripts, and worktrees into Orca in one step, before or after Vibe Kanban shuts down.
+---
+
+import { Callout } from '@/components/docs/prose'
+
+Vibe Kanban is shutting down. Its workspaces are ordinary git worktrees on your computer, so Orca opens them where they are. Nothing is copied or moved, and uncommitted changes stay put.
+
+<Callout title="Used the hosted Vibe Kanban cloud?">
+  Issues created in the hosted cloud aren't on your computer, so Orca can't import them. Vibe Kanban
+  0.1.46 and older can export them as a zip of CSV files while the hosted service still runs.
+</Callout>
+
+## At a glance
+
+| Vibe Kanban                                 | Orca                                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Project / repository                        | Project                                                                                    |
+| Workspace (task attempt)                    | [Worktree](/docs/model/worktrees) and its card on the workspace board                      |
+| Task title and description                  | Card name and note                                                                         |
+| To do, In progress, In review, Done columns | Todo, In progress, In review, Done statuses on the board                                   |
+| Cancelled task, archived workspace          | Stays hidden; show it from **Show hidden worktrees** if you need it                        |
+| Setup script and archive script             | Local setup and archive commands in **Settings → Repository**                              |
+| Cleanup script                              | None — Orca has no after-every-turn hook                                                   |
+| Dev server script                           | A [Quick Command](/docs/terminal#quick-commands)                                           |
+| Copy files                                  | `.worktreeinclude` ([details](/docs/model/worktrees#shared-directories--gitignored-files)) |
+
+## Import
+
+1. Open the workspace board, click the settings button in its header, and choose **Import from Vibe Kanban…**. An empty board also shows the button.
+1. If you use a [Remote Orca Server](/docs/remote-servers), pick the computer that ran Vibe Kanban. Orca reads that computer's database there.
+1. Check the preview: the projects Orca will add, the setup scripts it will save, the worktrees it found on disk and the status each card gets.
+1. Click **Import**.
+
+Orca looks for Vibe Kanban's database in its usual place:
+
+| OS      | Path                                                                  |
+| ------- | --------------------------------------------------------------------- |
+| macOS   | `~/Library/Application Support/ai.bloop.vibe-kanban/db.v2.sqlite`     |
+| Linux   | `~/.local/share/vibe-kanban/db.v2.sqlite` (or under `$XDG_DATA_HOME`) |
+| Windows | `%APPDATA%\bloop\vibe-kanban\data\db.v2.sqlite`                       |
+
+If you moved it, enter its path in the dialog and click **Look again**.
+
+What the import does:
+
+- Adds each Vibe Kanban repository as an Orca project. Projects you already added are left as they are.
+- Saves a repository's setup and archive scripts as local commands, the same way the sidebar's **Add a setup script** card does — only when the project has no setup command yet. A project you add by hand later also offers the Vibe Kanban setup script on that card.
+- Shows each workspace's worktree in Orca and fills in its card: the task title (or the workspace name), the task description as the card's note, and the matching status. A name or note you already gave that worktree in Orca is kept.
+
+It only reads Vibe Kanban's files. Running it again only adds projects and worktrees that are new; cards it already filled in are left alone, so names, notes and statuses you change in Orca stay.
+
+Tasks that were never started have no worktree, and an Orca card is a worktree, so they stay in Vibe Kanban. The preview lists how many.
+
+## Pick up your agents
+
+Worktrees keep their paths, so your agent's history is still there: open the worktree, then the right sidebar's **Agents** tab ([Agent Session History](/docs/agents/session-history)) and click **Resume**. See [Migrate from Conductor](/docs/migrate-from-conductor#4-pick-up-your-agents) for Chat UI and resuming as a chat.
+
+## Retire Vibe Kanban
+
+1. Stop Vibe Kanban. Don't delete or archive workspaces in it: that removes the worktree Orca now uses.
+1. Keep Vibe Kanban's worktree folder (`/var/tmp/vibe-kanban/worktrees` on Linux, under your temp folder on macOS and Windows) while any of your worktrees still live there.
+1. When you're done with a worktree, delete it from Orca. After the last one, run `git worktree prune` in each repository.
