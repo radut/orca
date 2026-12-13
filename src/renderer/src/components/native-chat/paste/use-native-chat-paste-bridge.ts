@@ -6,6 +6,7 @@ import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
 import {
   NativeChatPasteRequest,
   findNativeChatPasteField,
+  isNativeChatEmbeddedTerminalTarget,
   nativeChatPasteUnavailableNotice,
   NATIVE_CHAT_PASTE_REQUEST_EVENT
 } from '@/components/native-chat/paste/native-chat-paste-request'
@@ -80,7 +81,7 @@ export function useNativeChatPasteBridge({
       return
     }
     const onPaste = (event: ClipboardEvent): void => {
-      if (event.defaultPrevented) {
+      if (event.defaultPrevented || isNativeChatEmbeddedTerminalTarget(event.target)) {
         return
       }
       if (isEditableTarget(event.target)) {
@@ -142,11 +143,12 @@ export function useNativeChatPasteBridge({
         return
       }
       const activeElement = document.activeElement
-      // Leave focused frames (e.g. `::orca-visual`) unclaimed so native paste reaches their inputs.
+      // Leave focused frames (e.g. `::orca-visual`) and run terminals unclaimed for their own paste.
       if (
         !(activeElement instanceof Element) ||
         !root.contains(activeElement) ||
-        activeElement instanceof HTMLIFrameElement
+        activeElement instanceof HTMLIFrameElement ||
+        isNativeChatEmbeddedTerminalTarget(activeElement)
       ) {
         return
       }
