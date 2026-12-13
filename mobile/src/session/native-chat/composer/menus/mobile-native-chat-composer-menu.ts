@@ -46,6 +46,8 @@ export type MobileComposerStructuredCatalog = {
   fork?: boolean
   /** `/usage` opens the chat's account usage. */
   accountUsage?: boolean
+  /** `/reload` makes the chat's agent re-read skills. */
+  reload?: boolean
 }
 
 export type MobileComposerCatalog = {
@@ -107,7 +109,7 @@ export function mobileComposerCatalog({
   }
 }
 
-/** Desktop's Orca rows: `/fork` and `/usage` run here; `/resume`, `/side` and `/btw` say they are desktop-only. */
+/** Desktop's Orca rows: `/fork`, `/usage` and `/reload` run here; `/resume`, `/side` and `/btw` say they are desktop-only. */
 function withMobileOrcaCommands(
   commands: readonly SlashCommandSuggestion[],
   structured: MobileComposerStructuredCatalog,
@@ -129,6 +131,14 @@ function withMobileOrcaCommands(
           fork: t(
             'components.native-chat.fork.commandDescription',
             'Fork this chat from its latest response'
+          )
+        }
+      : {}),
+    ...(structured.reload
+      ? {
+          reload: t(
+            'components.native-chat.reloadCommand.description',
+            'Reload skills from disk without restarting'
           )
         }
       : {})
