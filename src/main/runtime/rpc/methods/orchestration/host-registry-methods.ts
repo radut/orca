@@ -4,12 +4,37 @@ import {
   HostRepoLinkParams,
   HostSetParams,
   ProjectLimitListParams,
-  ProjectLimitSetParams
+  ProjectLimitSetParams,
+  RunsOnChoicesParams
 } from '../../../../../shared/rpc-contract/orchestration/orchestration-host-registry-params'
+import type { RunsOnChoice } from '../../../../../shared/automations/automation-runs-on'
 import type { HostListResult } from '../../../../../shared/orchestration/hosts/host-registry-contract'
 import { defineOrchestrationMethod } from './access/orchestration-method-access'
 
 export const ORCHESTRATION_HOST_REGISTRY_METHODS = [
+  defineOrchestrationMethod({
+    name: 'orchestration.runsOnChoices',
+    access: { kind: 'reads', targets: {}, collection: true },
+    permission: 'workspace',
+    share: 'not-shared',
+    params: RunsOnChoicesParams,
+    handler: async (
+      _params,
+      { runtime }
+    ): Promise<{ fleetOn: boolean; choices: RunsOnChoice[] }> => {
+      const { isWorkerFleetOn } =
+        await import('../../../orchestration/federation/worker-fleet-switch')
+      if (!isWorkerFleetOn(runtime)) {
+        return { fleetOn: false, choices: [] }
+      }
+      const { listRegisteredHosts } = await import('../../../orchestration/hosts/host-registry')
+      const { runsOnChoices } = await import('../../../../../shared/automations/automation-runs-on')
+      return {
+        fleetOn: true,
+        choices: runsOnChoices(await listRegisteredHosts(runtime, { refresh: 'never' }))
+      }
+    }
+  }),
   defineOrchestrationMethod({
     name: 'orchestration.hostList',
     access: { kind: 'reads', targets: {}, collection: true },
