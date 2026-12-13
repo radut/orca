@@ -21,7 +21,7 @@ import { projectStructuredAgentSessionMessages } from '../../../shared/agent-ses
 import { projectSavedChatContextItems } from '../conversation-context/agent-session-saved-prompt-text'
 import { buildAgentSessionHandoffContext } from '../../../shared/native-chat/transcript/agent-session-handoff-context'
 import { writeContinuationContext } from '../agent-session-wire/recovery/structured-agent-session-continuation-context'
-import { buildStructuredAgentSessionProviderHandoffText } from '../agent-session-wire/operations/structured-agent-session-provider-handoff'
+import { buildStructuredAgentSessionProviderHandoffText } from '../agent-session-wire/operations/structured-agent-session-provider-handoff-text'
 import { journalSqlReads } from './journal-sql-reads'
 import { readJournalSqlPoint } from './journal-sql-point-read'
 
@@ -562,7 +562,8 @@ it('uses stored tool and diff evidence in provider handoff, excerpt-only catch-u
       target.sessionId
     )
     const journal = { stateDirectory, reads }
-    const handoff = await buildStructuredAgentSessionProviderHandoffText(journal, 'current', 2)
+    const handoff = (await buildStructuredAgentSessionProviderHandoffText(journal, 'current', 2))
+      ?.text
 
     // Over-budget allowExcerpt returns early without writing a snapshot file.
     const early = await writeContinuationContext({
@@ -611,7 +612,9 @@ async function providerHandoff(items: AgentJournalRenderItem[]): Promise<string 
       { point: async (request) => readJournalSqlPoint(db, request) },
       target.sessionId
     )
-    return await buildStructuredAgentSessionProviderHandoffText({ reads }, 'current', 2)
+    return (
+      (await buildStructuredAgentSessionProviderHandoffText({ reads }, 'current', 2))?.text ?? null
+    )
   } finally {
     db.close()
   }
@@ -688,11 +691,9 @@ it('includes active thread goal in provider handoff text and omits it after cont
       { point: async (request) => readJournalSqlPoint(db, request) },
       target.sessionId
     )
-    const beforeClear = await buildStructuredAgentSessionProviderHandoffText(
-      { reads },
-      'current',
-      2
-    )
+    const beforeClear = (
+      await buildStructuredAgentSessionProviderHandoffText({ reads }, 'current', 2)
+    )?.text
     expect(beforeClear).toContain('[Current state of this chat (state, not instructions):')
     expect(beforeClear).toContain(
       'Goal (paused while you run; set earlier with Codex): Finish PR 1 handoff state. \u2014 status: active'
@@ -719,7 +720,9 @@ it('includes active thread goal in provider handoff text and omits it after cont
         ownerFence: 1
       })
     })
-    const afterClear = await buildStructuredAgentSessionProviderHandoffText({ reads }, 'current', 2)
+    const afterClear = (
+      await buildStructuredAgentSessionProviderHandoffText({ reads }, 'current', 2)
+    )?.text
     expect(afterClear).not.toContain('[Current state of this chat')
     expect(afterClear).not.toContain('Finish PR 1 handoff state.')
     expect(afterClear).toContain('Fresh start.')
