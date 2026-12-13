@@ -14,7 +14,8 @@ import type {
   JoinablePoolBundle,
   JoinablePoolDetails,
   JoinablePoolInput,
-  JoinablePoolListResult
+  JoinablePoolListResult,
+  WorkerImage
 } from '../../../../shared/orchestration/worker-join/worker-join-contract'
 import { WORKER_JOIN_ERROR_CODES } from '../../../../shared/orchestration/worker-join/worker-join-methods'
 import { mintJoinLink, revokePoolLinks } from './join-link-store'
@@ -22,6 +23,9 @@ import { resolveCoordinatorJoinEndpoint } from './coordinator-join-endpoint'
 import { countActiveMembers } from './joined-worker-store'
 import { retirePoolMembers } from './joined-worker-removal'
 import { buildPoolBundle, resolvePoolChartDir } from './pool-chart-bundle'
+import { readWorkerImage, writeWorkerImage } from '../db/hosts/worker-image-store'
+import { WORKER_IMAGE_DIGEST } from '../../../../shared/orchestration/worker-join/worker-join-params'
+import { ownAppVersion } from '../hosts/host-registry'
 
 type OwnerContext = Pick<RpcContext, 'orchestrationCaller' | 'clientKind'>
 
@@ -77,8 +81,9 @@ export async function listJoinablePoolDetails(
   refuseWhenWorkerFleetOff(runtime, 'Joinable pools')
   const db = runtime.getOrchestrationDb()
   const pools = listJoinablePools(db)
+  const image = await workerImageStatus(runtime)
   if (pools.length === 0) {
-    return { pools: [] }
+    return { pools: [], ...image }
   }
   const coordinator = await resolveCoordinatorJoinEndpoint(runtime)
   return {
@@ -86,8 +91,41 @@ export async function listJoinablePoolDetails(
       pool,
       coordinator,
       members: countActiveMembers(db, pool.name)
-    }))
+    })),
+    ...image
   }
+}
+
+export type WorkerImageStatus = { workerImage: WorkerImage | null; coordinatorVersion?: string }
+
+function builtInWorkerImage(): string | null {
+  const image = typeof ORCA_DEFAULT_WORKER_IMAGE === 'string' ? ORCA_DEFAULT_WORKER_IMAGE : ''
+  return WORKER_IMAGE_DIGEST.test(image) ? image : null
+}
+
+/** The coordinator's setting, else the image this release was built with. */
+export async function workerImageStatus(runtime: OrcaRuntimeService): Promise<WorkerImageStatus> {
+  const coordinatorVersion = (await ownAppVersion(runtime)) ?? undefined
+  const set = readWorkerImage(runtime.getOrchestrationDb())
+  const built = builtInWorkerImage()
+  const workerImage: WorkerImage | null = set
+    ? { ...set, source: 'setting' }
+    : built
+      ? { image: built, version: coordinatorVersion ?? null, source: 'build' }
+      : null
+  return { workerImage, ...(coordinatorVersion ? { coordinatorVersion } : {}) }
+}
+
+/** The image pools without their own use; set by the owner (or the delivery that builds it). */
+export async function setWorkerImageAsOwner(
+  runtime: OrcaRuntimeService,
+  params: { image: string | null; version?: string | null },
+  ctx: OwnerContext
+): Promise<WorkerImageStatus> {
+  refuseWhenWorkerFleetOff(runtime, 'Worker images')
+  refuseNonOwner(ctx)
+  writeWorkerImage(runtime.getOrchestrationDb(), params.image, params.version ?? null)
+  return workerImageStatus(runtime)
 }
 
 export type JoinablePoolDeleteResult = {
