@@ -23,7 +23,12 @@ export type TerminalAdapterLimitMatch = {
 /** The typed failure a terminal agent's turn ended on; null when it named none Orca words. */
 export function terminalRequestError(
   row: AgentStatusIpcPayload,
-  options?: { adapterLimit?: TerminalAdapterLimitMatch | null; reasonText?: string }
+  options?: {
+    adapterLimit?: TerminalAdapterLimitMatch | null
+    reasonText?: string
+    /** When Orca resumes the stopped turn by itself. */
+    continuesAt?: number
+  }
 ): WorkerRequestError | null {
   const adapterLimit = options?.adapterLimit
   // A time-only reset is read against when the turn stopped: a pane restored later keeps that day.
@@ -50,12 +55,20 @@ export function terminalRequestError(
   const text = `${redactFailure(error.text)}${options?.reasonText ? ` ${options.reasonText}` : ''}`
   const detail = error.detail && redactFailure(error.detail)
   const resetsAt = fact.kind === 'usageLimitReached' ? fact.usageLimit?.resetsAt : undefined
+  const continuesAt = fact.kind === 'usageLimitReached' ? options?.continuesAt : undefined
   return {
     text,
     ...(detail ? { detail } : {}),
     kind: fact.kind,
     heldByWaits: true,
-    ...(resetsAt !== undefined ? { usageLimit: { resetsAt } } : {}),
+    ...(resetsAt !== undefined || continuesAt !== undefined
+      ? {
+          usageLimit: {
+            ...(resetsAt !== undefined && { resetsAt }),
+            ...(continuesAt !== undefined && { continues: true, continuesAt })
+          }
+        }
+      : {}),
     facts: {
       stopReason: 'errored',
       agent: row.agentType ?? 'claude',
@@ -63,7 +76,10 @@ export function terminalRequestError(
       failureKind: fact.kind,
       error: text,
       ...(detail ? { detail } : {}),
-      ...(resetsAt !== undefined ? { resetsAt: new Date(resetsAt).toISOString() } : {})
+      ...(resetsAt !== undefined ? { resetsAt: new Date(resetsAt).toISOString() } : {}),
+      ...(continuesAt !== undefined
+        ? { continuesAt: new Date(continuesAt).toISOString(), orcaContinues: true }
+        : {})
     }
   }
 }
