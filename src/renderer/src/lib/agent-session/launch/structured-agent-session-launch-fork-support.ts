@@ -15,10 +15,8 @@ import {
   StructuredAgentSessionCreateRefusalError,
   StructuredAgentSessionCreateUnknownOutcomeError
 } from './structured-agent-session-launch-errors'
-import type {
-  AgentSessionHistoryPage,
-  AgentSessionHistoryResult
-} from '../../../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionHistoryResult } from '../../../../../shared/agent-session/agent-session-wire'
+import { readAgentSessionFullHistory } from '../../../../../shared/agent-session/view/agent-session-full-history-read'
 import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { StructuredAgentSessionLaunchIntent } from './structured-agent-session-launch-intent'
 
@@ -97,38 +95,20 @@ async function requiresInheritedOriginal(
   if (fork !== 'tip' || capabilities.portableFork) {
     return false
   }
-  const pages: AgentSessionHistoryPage[] = []
-  let history = await callStructuredAgentSession<AgentSessionHistoryResult>(
-    intent.target,
-    'agentSession.history',
-    { sessionId: source.sessionId, direction: 'tail', limit: 200 }
-  )
-  for (;;) {
-    if (!history.ok) {
-      throw new Error('Child history is unavailable')
-    }
-    pages.push(history.page)
-    if (!history.page.hasOlder) {
-      break
-    }
-    history = await callStructuredAgentSession<AgentSessionHistoryResult>(
+  const pages = await readAgentSessionFullHistory(source.sessionId, (request) =>
+    callStructuredAgentSession<AgentSessionHistoryResult>(
       intent.target,
       'agentSession.history',
-      {
-        sessionId: source.sessionId,
-        direction: 'before',
-        cursor: history.page.window.oldest ?? undefined,
-        limit: 200
-      }
+      request
     )
-  }
-  const items: AgentJournalRenderItem[] = pages.toReversed().flatMap((page) => page.items)
+  )
+  const items: AgentJournalRenderItem[] = pages.flatMap((page) => page.items)
   if (!items.some((item) => item.itemId === source.throughItemId)) {
     throw new Error('Child response is unavailable')
   }
   return nativeChatForkRequiresInheritedOriginal(items, fork, source.throughItemId, {
-    submissions: pages.toReversed().flatMap((page) => page.submissions),
-    latestTurn: pages[0]?.latestTurn
+    submissions: pages.flatMap((page) => page.submissions),
+    latestTurn: pages.at(-1)?.latestTurn
   })
 }
 
