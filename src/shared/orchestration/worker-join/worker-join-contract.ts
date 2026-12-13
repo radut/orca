@@ -72,6 +72,16 @@ export type WorkerImage = {
   source: 'setting' | 'build'
 }
 
+/** The published Helm chart pools install from: an oci:// reference and its version. setting: set on
+ *  this coordinator; build: the one this Orca's release published (its version is this Orca's). */
+export type WorkerChart = { ref: string; version: string; source: 'setting' | 'build' }
+
+/** The install command of a pool; it holds a fresh pool link, so it is copied and never shown. */
+export type JoinablePoolInstallCommand = { command: string }
+
+/** The pool's chart values (no secret: the link comes from a Secret you manage), for GitOps. */
+export type JoinablePoolValues = { fileName: string; yaml: string }
+
 /** Copy-paste details of a joinable pool (no secret in it). */
 export type JoinablePoolDetails = {
   pool: JoinablePool
@@ -114,5 +124,7 @@ export type JoinedWorkerListResult = { workers: JoinedWorker[] }
 export type JoinablePoolListResult = {
   pools: JoinablePoolDetails[]
   workerImage?: WorkerImage | null
+  /** The chart the install command uses; null: none known (set one with worker-chart-set). */
+  workerChart?: WorkerChart | null
   coordinatorVersion?: string
 }
