@@ -40,16 +40,8 @@ type OrcadAccountServices = {
     ) => Promise<AiVaultPrepareSessionResumeResult>
   }
   listCodexSessionHomes: () => string[]
-  attachToRuntime: (
-    runtime: Pick<
-      OrcaRuntimeService,
-      | 'setAccountServices'
-      | 'setCommitMessageAgentEnvironmentResolvers'
-      | 'getAutomaticSwitchRuntime'
-      | 'dispatchOwnerNotice'
-      | 'hasRunningAccountTerminal'
-    >
-  ) => void
+  /** The whole runtime: the fleet wiring binds to it once accounts are set. */
+  attachToRuntime: (runtime: OrcaRuntimeService) => void
 }
 
 /** WSL accounts remain desktop-owned, including pushed CODEX_HOME and structured launch selection. */
@@ -143,6 +135,10 @@ export async function createOrcadAccountServices(args: {
         (notice) => runtime.dispatchOwnerNotice(notice, store.getSettings().notifications),
         (agent) => runtime.hasRunningAccountTerminal(agent)
       )
+      // The fleet's host, pool and worker-account pieces bind once the runtime has its accounts.
+      void import('../../startup/runtime-startup/fleet-integration-wiring')
+        .then((m) => m.wireFleetPieces(runtime))
+        .catch((error: unknown) => console.warn('[fleet] wiring failed', error))
     }
   }
 }
