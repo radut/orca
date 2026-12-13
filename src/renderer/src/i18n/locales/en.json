@@ -7410,7 +7410,8 @@
             "portsTooltipWithExternal_one": "Ports — {{count}} workspace port · {{externalCount}} external",
             "portsTooltipWithExternal_other": "Ports — {{count}} workspace ports · {{externalCount}} external",
             "portsTooltip_one": "Ports — {{count}} workspace port",
-            "portsTooltip_other": "Ports — {{count}} workspace ports"
+            "portsTooltip_other": "Ports — {{count}} workspace ports",
+            "needsUpdate": "Ports on {{host}} need an Orca update"
           },
           "ResourceUsageStatusSegment": {
             "946d9f94d0": "Cancel",
@@ -35666,7 +35667,10 @@
       "diskLabel": "Disk free",
       "agentsLabel": "Agents running",
       "openInFleet": "Show in Fleet",
-      "menuItem": "Host Usage"
+      "menuItem": "Host Usage",
+      "agentsStartedTodayLabel": "Agents started today",
+      "agentsWaitingLabel": "Agents waiting",
+      "agentsIdleLabel": "Agents idle"
     }
   },
   "files": {
@@ -36103,8 +36107,7 @@
       "error": "The coordinator did not answer: {{reason}}",
       "loading": "Reading the fleet…",
       "sectionError": "Not available: {{reason}}",
-      "unreadable": "The coordinator answered in a form this Orca cannot read. Update Orca on both sides.",
-      "titleOf": "Fleet of {{name}}"
+      "unreadable": "The coordinator answered in a form this Orca cannot read. Update Orca on both sides."
     },
     "tab": {
       "hosts": "Hosts ({{n}})",
