@@ -1,0 +1,107 @@
+import * as z from 'zod'
+import { bindDeferredRpcOperation, defineRpcOperation } from '../transport/rpc/rpc-operation'
+import { rpcResultVariant } from '../transport/rpc/rpc-operation-result-reader'
+
+// The coordinator's own contract; only the outer shape is read here (see readFleetSnapshot).
+export const fleetSnapshotRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-snapshot',
+    method: 'orchestration.fleetSnapshot',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-snapshot', z.unknown())
+  })
+)
+
+export const fleetRefresh = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-refresh',
+    method: 'orchestration.fleetRefresh',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-refresh', z.unknown())
+  })
+)
+
+export const fleetHostDrain = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-host-drain',
+    method: 'orchestration.fleetHostDrain',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant(
+      'fleet-drain-plan',
+      z.object({
+        plan: z.array(
+          z.object({
+            dispatchId: z.string(),
+            title: z.string().nullable(),
+            to: z.string().nullable(),
+            why: z.string().nullable()
+          })
+        ),
+        jobs: z.array(z.object({ jobId: z.string(), command: z.string() }).passthrough())
+      })
+    )
+  })
+)
+
+export const fleetHostUndrain = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-host-undrain',
+    method: 'orchestration.fleetHostUndrain',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-undrain', z.unknown())
+  })
+)
+
+export const fleetHostAway = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-host-away',
+    method: 'orchestration.fleetHostAway',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-away', z.unknown())
+  })
+)
+
+export const fleetWorkerMove = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-worker-move',
+    method: 'orchestration.fleetWorkerMove',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-move', z.unknown())
+  })
+)
+
+export const fleetPoolSuspendIdle = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-pool-suspend-idle',
+    method: 'orchestration.fleetPoolSuspendIdle',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-suspend-idle', z.unknown())
+  })
+)
+
+export const fleetHostSet = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-host-set',
+    method: 'orchestration.hostSet',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-host-set', z.unknown())
+  })
+)
+
+export const fleetProjectLimitSet = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-project-limit-set',
+    method: 'orchestration.projectLimitSet',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-project-limit-set', z.unknown())
+  })
+)
