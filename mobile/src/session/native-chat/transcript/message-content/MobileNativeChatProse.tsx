@@ -26,6 +26,7 @@ import {
   type MobileNativeChatViewedImage
 } from '../message-actions/mobile-native-chat-row-overlays'
 import { MobileNativeChatMarkdownRowKeyContext } from '../viewport/mobile-native-chat-disclosure-store'
+import { MobileSettledReplyCodeBlockRunScope } from '../../../../components/markdown/blocks/mobile-code-block-run'
 import {
   isRenderableImageUri,
   readHostChatImage,
@@ -60,7 +61,8 @@ export function Prose({
   onLongPress,
   renderVisual,
   growing = false,
-  revealing = false
+  revealing = false,
+  settledReply = false
 }: {
   /** The transcript row, so a code block's wrap choice outlives the row's mount. */
   rowKey?: string
@@ -75,6 +77,8 @@ export function Prose({
   /** The reply may still be growing: a directive still being typed at its tail is held back. */
   growing?: boolean
   revealing?: boolean
+  /** A finished agent reply: only its shell blocks get Play. */
+  settledReply?: boolean
   /** Android only: routes a long press on a link span to the row's actions sheet. */
   onLongPress?: () => void
 }): React.JSX.Element | null {
@@ -147,24 +151,26 @@ export function Prose({
       ) : null
     }
     return (
-      <MobileNativeChatMarkdownRowKeyContext.Provider value={rowKey}>
-        <MobileNativeChatMarkdown
-          content={
-            renderVisual && (growing || revealing)
-              ? withoutPendingNativeChatVisualDirectiveTail(text)
-              : text
-          }
-          growing={growing || revealing}
-          streaming={growing || revealing}
-          renderVisual={renderVisual}
-          tone="reply"
-          // Where text selection is inline, long-press opens the message's menu instead, so it can't select.
-          rangeSelectable={!(INLINE_TEXT_SELECTION && onLongPress)}
-          {...prose}
-          onLongPress={onLongPress}
-          renderImage={renderImage}
-        />
-      </MobileNativeChatMarkdownRowKeyContext.Provider>
+      <MobileSettledReplyCodeBlockRunScope settled={settledReply && !growing && !revealing}>
+        <MobileNativeChatMarkdownRowKeyContext.Provider value={rowKey}>
+          <MobileNativeChatMarkdown
+            content={
+              renderVisual && (growing || revealing)
+                ? withoutPendingNativeChatVisualDirectiveTail(text)
+                : text
+            }
+            growing={growing || revealing}
+            streaming={growing || revealing}
+            renderVisual={renderVisual}
+            tone="reply"
+            // Where text selection is inline, long-press opens the message's menu instead, so it can't select.
+            rangeSelectable={!(INLINE_TEXT_SELECTION && onLongPress)}
+            {...prose}
+            onLongPress={onLongPress}
+            renderImage={renderImage}
+          />
+        </MobileNativeChatMarkdownRowKeyContext.Provider>
+      </MobileSettledReplyCodeBlockRunScope>
     )
   }
   if (isImageRefBlock(block)) {
