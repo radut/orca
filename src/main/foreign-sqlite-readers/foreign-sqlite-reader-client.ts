@@ -47,6 +47,11 @@ import {
   type OpenCodeGoStoredCredentialRead
 } from './opencode-go-credential-result'
 import {
+  parseVibeKanbanSnapshotRead,
+  vibeKanbanSnapshotReadFailure,
+  type VibeKanbanSnapshotRead
+} from './vibe-kanban-snapshot-result'
+import {
   openCodePromptFailureUnavailable,
   parseOpenCodePromptFailureResult,
   type OpenCodePromptFailureQuery,
@@ -71,6 +76,7 @@ export class ForeignSqliteReaderClient {
   private readonly codexThreadProviderAdopt: ForeignSqliteReaderLane<boolean>
   private readonly browserHistory: ForeignSqliteReaderLane<BrowserHistorySqliteReadResult>
   private readonly browserSiteCookieSource: ForeignSqliteReaderLane<SiteCookieSourceRead>
+  private readonly vibeKanbanSnapshot: ForeignSqliteReaderLane<VibeKanbanSnapshotRead>
   private indexedThreadsSeq = 0
 
   constructor(options: {
@@ -85,17 +91,20 @@ export class ForeignSqliteReaderClient {
       timeoutMs: options.timeoutMs ?? READ_TIMEOUT_MS[kind],
       idleTeardownMs: options.idleTeardownMs?.[kind] ?? DEFAULT_IDLE_TEARDOWN_MS[kind]
     })
-    this.cursorProfile = new ForeignSqliteReaderLane(
+    const lane = <T>(
+      kind: ForeignSqliteReaderKind,
+      parse: (value: unknown) => T | null,
+      failure: () => T
+    ) => new ForeignSqliteReaderLane(kind, parse, failure, settings(kind))
+    this.cursorProfile = lane(
       'cursorProfile',
       parseCursorProfileReadResult,
-      cursorProfileReadFailure,
-      settings('cursorProfile')
+      cursorProfileReadFailure
     )
-    this.openCodeBinderSessions = new ForeignSqliteReaderLane(
+    this.openCodeBinderSessions = lane(
       'openCodeBinderSessions',
       parseOpenCodeBinderSessions,
-      openCodeBinderSessionsFailure,
-      settings('openCodeBinderSessions')
+      openCodeBinderSessionsFailure
     )
     this.openCodePromptFailure = new ForeignSqliteReaderLane(
       'openCodePromptFailure',
@@ -104,18 +113,15 @@ export class ForeignSqliteReaderClient {
       { ...settings('openCodePromptFailure'), deadlineIncludesQueue: true }
     )
     // A failed read must stay distinct from absence: it withholds OPENCODE_API_KEY.
-    this.openCodeGoCredential = new ForeignSqliteReaderLane(
+    this.openCodeGoCredential = lane(
       'openCodeGoCredential',
       parseOpenCodeGoStoredCredential,
-      openCodeGoStoredCredentialUnreadable,
-      settings('openCodeGoCredential')
+      openCodeGoStoredCredentialUnreadable
     )
-    this.codexStateThreadInfo = new ForeignSqliteReaderLane(
-      'codexStateThreadInfo',
-      parseCodexStateThreadInfo,
-      () => ({ ok: false, error: 'Could not read Codex state database.' }),
-      settings('codexStateThreadInfo')
-    )
+    this.codexStateThreadInfo = lane('codexStateThreadInfo', parseCodexStateThreadInfo, () => ({
+      ok: false,
+      error: 'Could not read Codex state database.'
+    }))
     this.codexThreadGoalStatus = new ForeignSqliteReaderLane(
       'codexThreadGoalStatus',
       parseCodexThreadGoalStatus,
@@ -123,40 +129,36 @@ export class ForeignSqliteReaderClient {
       { ...settings('codexThreadGoalStatus'), deadlineIncludesQueue: true }
     )
     const backfillLane = () =>
-      new ForeignSqliteReaderLane(
-        'codexStateDbBackfill',
-        parseCodexStateDbBackfillRead,
-        codexStateDbBackfillReadFailure,
-        settings('codexStateDbBackfill')
-      )
+      lane('codexStateDbBackfill', parseCodexStateDbBackfillRead, codexStateDbBackfillReadFailure)
     this.codexStateDbBackfillWsl = backfillLane()
     this.codexStateDbBackfillHost = backfillLane()
     const indexedThreadsLane = () =>
-      new ForeignSqliteReaderLane(
+      lane(
         'codexStateDbIndexedThreads',
         parseCodexStateDbIndexedThreadsRead,
-        codexStateDbIndexedThreadsReadFailure,
-        settings('codexStateDbIndexedThreads')
+        codexStateDbIndexedThreadsReadFailure
       )
     this.codexStateDbIndexedThreadsWsl = indexedThreadsLane()
     this.codexStateDbIndexedThreadsHost = indexedThreadsLane()
-    this.codexThreadProviderAdopt = new ForeignSqliteReaderLane(
+    this.codexThreadProviderAdopt = lane(
       'codexThreadProviderAdopt',
       (value: unknown) => (typeof value === 'boolean' ? value : null),
-      () => false,
-      settings('codexThreadProviderAdopt')
+      () => false
     )
-    this.browserHistory = new ForeignSqliteReaderLane(
+    this.browserHistory = lane(
       'browserHistory',
       parseBrowserHistoryReadResult,
-      browserHistoryReadFailure,
-      settings('browserHistory')
+      browserHistoryReadFailure
     )
-    this.browserSiteCookieSource = new ForeignSqliteReaderLane(
+    this.browserSiteCookieSource = lane(
       'browserSiteCookieSource',
       parseSiteCookieSourceRead,
-      siteCookieSourceReadFailure,
-      settings('browserSiteCookieSource')
+      siteCookieSourceReadFailure
+    )
+    this.vibeKanbanSnapshot = lane(
+      'vibeKanbanSnapshot',
+      parseVibeKanbanSnapshotRead,
+      vibeKanbanSnapshotReadFailure
     )
   }
 
@@ -191,19 +193,12 @@ export class ForeignSqliteReaderClient {
   }
 
   dispose(): void {
-    this.cursorProfile.dispose()
-    this.openCodeBinderSessions.dispose()
-    this.openCodePromptFailure.dispose()
-    this.openCodeGoCredential.dispose()
-    this.codexStateThreadInfo.dispose()
-    this.codexThreadGoalStatus.dispose()
-    this.codexStateDbBackfillWsl.dispose()
-    this.codexStateDbBackfillHost.dispose()
-    this.codexStateDbIndexedThreadsWsl.dispose()
-    this.codexStateDbIndexedThreadsHost.dispose()
-    this.codexThreadProviderAdopt.dispose()
-    this.browserHistory.dispose()
-    this.browserSiteCookieSource.dispose()
+    // Every lane field, so a lane added later cannot be left running.
+    for (const field of Object.values(this)) {
+      if (field instanceof ForeignSqliteReaderLane) {
+        field.dispose()
+      }
+    }
   }
 
   readCodexStateThreadInfo(dbPath: string, threadId: string): Promise<CodexStateThreadInfo> {
@@ -318,5 +313,14 @@ export class ForeignSqliteReaderClient {
         nowMs
       }))
       .then((result) => (result.ok ? result.value : null))
+  }
+
+  readVibeKanbanSnapshot(dbPath: string, reposOnly: boolean): Promise<VibeKanbanSnapshotRead> {
+    return this.vibeKanbanSnapshot.read(JSON.stringify([dbPath, reposOnly]), (id) => ({
+      id,
+      kind: 'vibeKanbanSnapshot',
+      dbPath,
+      reposOnly
+    }))
   }
 }
