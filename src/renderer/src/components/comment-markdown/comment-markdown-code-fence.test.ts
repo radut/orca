@@ -34,7 +34,9 @@ describe('authored HTML fence closure', () => {
     ['a quote ending without a closer', '> ```html\n> <html>\n\nMore', false],
     ['a list ending without a closer', '- ```html\n  <html>\n\nMore', false],
     ['a delimiter kept as indented code', '```html\n<html>\n    ```\n', false],
-    ['an initial BOM', '\uFEFF~~~html\n<html>\n~~~\n', true]
+    ['an initial BOM', '\uFEFF~~~html\n<html>\n~~~\n', true],
+    ['a confirmed shell closer', '```bash\nls\n```\n', true],
+    ['a shell closer at the stream edge', '```sh\nls\n```', false]
   ])('recognizes %s', (_label, source, closed) => {
     expect(confirmed(source)).toEqual([closed])
   })
