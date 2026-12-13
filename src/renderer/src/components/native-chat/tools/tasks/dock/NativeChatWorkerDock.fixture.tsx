@@ -293,3 +293,19 @@ export const openRows360 = defineFixture({
   width: 360,
   render: () => <div className="pt-[260px]">{dock(true, rows)}</div>
 })
+// With the worker fleet on: one worker here, one on a paired host, one on a pool pod.
+const placed = [
+  worker(5, 'ORCA-22', 'Fix the login form', 'running', 4, { where: { kind: 'local' } }),
+  worker(6, 'ORCA-23', 'Run the e2e suite', 'idle', 7, {
+    where: { kind: 'host', name: 'build-box' }
+  }),
+  worker(7, 'ORCA-24', 'Profile the build', 'running', 2, {
+    progressNote: 'Timing the renderer bundle',
+    progressUpdatedAt: minutes(1),
+    where: { kind: 'pool', name: 'pool-member-7' }
+  })
+]
+export const openPlaces360 = defineFixture({
+  width: 360,
+  render: () => <div className="pt-[200px]">{dock(true, placed)}</div>
+})
