@@ -10314,5 +10314,25 @@
     "claudeUnrenderableContent": "Claude 傳送了 Orca 目前還無法顯示的內容",
     "commandNotStarted": "命令尚未開始執行。",
     "piDialogTooLarge": "Pi 要求的對話方塊過大，或超過可同時開啟的對話方塊上限，因此 Orca 已將其取消。"
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "這台電腦",
+      "coordinator": "協調器",
+      "paired": "已配對主機",
+      "vm": "虛擬機器",
+      "pod": "臨時 Pod",
+      "ssh": "SSH 主機"
+    },
+    "trust": {
+      "owner": "擁有者",
+      "restricted": "受限",
+      "none": "無"
+    },
+    "runsOn": "執行於 {{name}}",
+    "kindLine": "類型：{{kind}}",
+    "poolLine": "集區：{{pool}}",
+    "trustLine": "信任：{{trust}}",
+    "openInFleetHint": "在 Fleet 中顯示"
   }
 }
