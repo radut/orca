@@ -282,5 +282,10 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     keys: ['tab move'],
     load: async () =>
       (await import('../windows/tab-window-move-command.js')).TAB_WINDOW_MOVE_HANDLERS
+  },
+  {
+    name: 'needs-you',
+    keys: ['needs-you list', 'needs-you next'],
+    load: async () => (await import('../needs-you/needs-you.js')).NEEDS_YOU_HANDLERS
   }
 ]
