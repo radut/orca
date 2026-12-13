@@ -88,10 +88,13 @@ export function defaultHostSettings(environmentId: string): HostSettings {
 export const AUTO_MAX_WORKERS = 2
 
 export function effectiveMaxWorkers(
-  host: Pick<RegisteredHost, 'environmentId' | 'maxWorkers'>
+  host: Pick<RegisteredHost, 'environmentId' | 'maxWorkers' | 'hostClass'>
 ): number | null {
   if (host.maxWorkers !== null) {
     return host.maxWorkers
   }
-  return host.environmentId === COORDINATOR_HOST_ID ? null : AUTO_MAX_WORKERS
+  // Pool pods set to Auto take work while their room covers it; resource fit is their only limit.
+  return host.environmentId === COORDINATOR_HOST_ID || host.hostClass === 'ephemeral'
+    ? null
+    : AUTO_MAX_WORKERS
 }
