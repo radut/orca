@@ -31,6 +31,7 @@ import {
   formatAutomationDateTimeWithRelative
 } from '../automation-page-parts'
 import { AutomationRunStatusLabel } from './AutomationRunStatusDot'
+import { RunSessionStatus } from '../run-session/RunSessionStatus'
 import { AutomationRunRerunButton } from './AutomationRunRerunButton'
 import { formatAutomationCost, formatAutomationTokens } from './automation-usage-model'
 import {
@@ -138,7 +139,6 @@ export function AutomationRunDetailsPage({
     : { content: null }
   const reviewContent = setupReview?.content
   const { newer, older } = getAutomationRunNeighbors(runs, listedRun.id)
-  const needsCredentials = run.status === 'skipped_needs_interactive_auth'
 
   const stepRef = useRef({ newer, older, onSelectRun })
   useEffect(() => {
@@ -187,6 +187,8 @@ export function AutomationRunDetailsPage({
               {formatAutomationRunLabel(run, t, intlLocale)}
             </AutomationsPageTitle>
             <AutomationRunStatusLabel status={run.status} pill />
+            {/* The listed row carries session updates; the fetched full row is cached. */}
+            <RunSessionStatus session={listedRun.session} className="min-w-0" />
             <span className="flex-1" />
             {canRerun && automation ? (
               <AutomationRunRerunButton pending={isRerunPending} onRerun={onRerun} />
@@ -337,7 +339,7 @@ export function AutomationRunDetailsPage({
             onReview={reviewContent ? () => onReviewSetup(reviewContent) : undefined}
           />
         ) : null}
-        {needsCredentials ? (
+        {run.status === 'skipped_needs_interactive_auth' ? (
           <div
             role="alert"
             className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
