@@ -38,7 +38,8 @@ describe('what the page does with the app Fork sheet answer', () => {
     expect(run.runHere).toHaveBeenCalledWith(
       'claude',
       { ...target, hostCapabilities: undefined },
-      forkFrom
+      forkFrom,
+      undefined
     )
   })
 
