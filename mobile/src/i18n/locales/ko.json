@@ -64,6 +64,8 @@
       "newCode": "새 코드 받기",
       "openPage": "로그인 페이지 열기",
       "pasteStep": "코드 붙여넣기",
+      "clipboardEmpty": "클립보드가 비어 있습니다.",
+      "clipboardUnavailable": "클립보드를 읽을 수 없습니다.",
       "codePlaceholder": "페이지의 코드",
       "enterCodeStep": "이 코드 입력",
       "waitingForPage": "페이지에서 완료하기를 기다리는 중",

@@ -64,6 +64,8 @@
       "newCode": "Obtenir un nouveau code",
       "openPage": "Ouvrir la page de connexion",
       "pasteStep": "Coller le code",
+      "clipboardEmpty": "Le presse-papiers est vide.",
+      "clipboardUnavailable": "Impossible de lire le presse-papiers.",
       "codePlaceholder": "Code de la page",
       "enterCodeStep": "Saisir ce code",
       "waitingForPage": "En attente de la fin sur la page",
