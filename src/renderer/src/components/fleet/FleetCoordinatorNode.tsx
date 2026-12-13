@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
@@ -11,39 +11,14 @@ import {
   fleetWorkersText
 } from '../../../../shared/orchestration/fleet-dashboard/fleet-worker-text'
 import { FLEET_SNAPSHOT_UNREADABLE } from './use-fleet-dashboard'
-import { useFleetCoordinator, type FleetCoordinator } from './use-fleet-coordinator'
+import type { FleetCoordinator } from './use-fleet-coordinator'
 import { usePairedEnvironmentIds, type FleetCoordinatorRef } from './fleet-coordinators'
-import { FleetCoordinatorDialogs } from './FleetCoordinatorDialogs'
 import { FleetWorkerGroups } from './FleetWorkerGroups'
 import { FleetWorkerRow } from './FleetWorkerRow'
 import { FleetRemoteHostRow } from './FleetRemoteHostRow'
 import { FleetHostWorkers } from './FleetHostWorkers'
 import { FleetHostAgentList, useHostAgentsLine } from './FleetHostAgents'
 import { useHostAgents } from './use-host-agents'
-
-/** A coordinator the page does not read already: it reads its own fleet and owns its dialogs. */
-export function OwnFleetCoordinatorNode({
-  coordinatorRef,
-  onShowPools
-}: {
-  coordinatorRef: FleetCoordinatorRef
-  onShowPools: (ref: FleetCoordinatorRef) => void
-}): React.JSX.Element {
-  const [open, setOpen] = useState(false)
-  // Collapsed, it shows its last read and keeps no live subscription.
-  const coordinator = useFleetCoordinator(coordinatorRef, open)
-  return (
-    <>
-      <FleetCoordinatorNode
-        coordinator={coordinator}
-        open={open}
-        onToggle={() => setOpen((v) => !v)}
-        onShowPools={onShowPools}
-      />
-      <FleetCoordinatorDialogs coordinator={coordinator} />
-    </>
-  )
-}
 
 /** One remote Orca server at the top of the Hosts tree: its own room, then its workers. */
 export function FleetCoordinatorNode({
