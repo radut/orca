@@ -40,7 +40,8 @@ import { useMobileStructuredQueuedMessageControls } from '../input/queued-messag
 import { useMobileStructuredBackgroundTasks } from '../input/tasks/use-mobile-structured-background-tasks'
 import { useMobileStructuredSends } from '../composer/delivery/use-mobile-structured-sends'
 import { useMobileStructuredSendRecorded } from '../composer/delivery/mobile-structured-send-recorded-read'
-import { useMobileNativeChatQueueFollowUps as useQueueFollowUps } from '../preferences/use-mobile-native-chat-queue-follow-ups'
+import { useQueueFollowUpsFollowingShell } from '../preferences/mobile-queue-follow-ups-preference'
+import { useMobileBotQueueFollowUps } from '../preferences/use-mobile-bot-queue-follow-ups'
 import { useMobileStructuredStopOffer } from '../composer/delivery/use-mobile-structured-stop-offer'
 import { useMobileStructuredTurnIndicator } from '../transcript/ingestion/use-mobile-structured-turn-indicator'
 import { useMobileStructuredContextUsage } from '../composer/commands/use-mobile-structured-context-usage'
@@ -57,17 +58,15 @@ import { useMobileNativeChatUsageLimit } from '../status/use-mobile-native-chat-
 export function useMobileStructuredAgentSession(
   args: MobileStructuredAgentSessionArgs
 ): StructuredMobileSession {
-  const { agent, client, pairedHostClient: paired, connected, sessionId, enabled } = args
+  const { agent, client, connected, sessionId, enabled } = args
   const { sourceIdentity = '', onSendError, hostSupport, onCommandsChanged } = args
   const queueCapable = hostSupport?.queuedMessages === true
-  const queueFollowUps = useQueueFollowUps(
-    client,
-    connected && enabled,
-    sessionId,
-    paired,
-    enabled,
-    args.botChat
+  const botQueueFollowUps = useMobileBotQueueFollowUps(
+    args.botChat && sessionId ? (args.pairedHostClient ?? client) : null,
+    enabled
   )
+  const phoneQueueFollowUps = useQueueFollowUpsFollowingShell()
+  const queueFollowUps = botQueueFollowUps ?? phoneQueueFollowUps
   const sessionKey = structuredChatTranscriptIdentity(sourceIdentity, sessionId)
   const statusFeedEnabled = enabled && connected && hostSupport?.statusFeed === true
   const { effectiveAgent, stagedTargetSelection, hostStopping } =
