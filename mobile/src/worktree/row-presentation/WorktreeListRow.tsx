@@ -34,6 +34,7 @@ import { botWorkspaceLineAgent } from '../../../../src/shared/bots/bot-sidebar-w
 import { chatPaneKey } from '../../../../src/shared/agent-session/view/chat-pane-address'
 import { BotLineAgentLogos } from './BotLineAgentLogos'
 import { agentDotState } from '../agent-lineage/agent-row-display'
+import { rowShowsHostBadge } from './worktree-host-context-labels'
 import { useNow } from '../../hooks/use-now'
 import { BotLineAgentMore } from './BotLineAgentMore'
 import { AgentSpinner } from '../../agents/presentation/AgentSpinner'
@@ -128,10 +129,7 @@ function WorktreeListRowComponent({
     .join(', ')
   // Why: the desktop's compact card keeps an icon-only glyph for remote projects after the host badge goes.
   const showHostGlyph = !cardDetails.metaRow && isRemoteExecutionHostId(hostId)
-  // A bot's worker line names its computer only when it isn't the bot's (the Bots list sets that).
-  const showHostBadge = view.botWorkspace
-    ? Boolean(view.hostContextLabel)
-    : cardDetails.host && Boolean(view.hostContextLabel || view.hostContextHealthLabel)
+  const showHostBadge = rowShowsHostBadge(item, view, cardDetails.host, lineageDepth)
   // A bot's worker line has no agent list, so one logo says who works there, as on the desktop.
   const lineAgent = view.botWorkspace
     ? botWorkspaceLineAgent(
