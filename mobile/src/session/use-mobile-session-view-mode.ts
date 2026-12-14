@@ -177,11 +177,7 @@ export function useMobileSessionViewMode(args: {
           }
       const overrides = new Map(currentScope.overrides)
       overrides.set(tabId, nextView)
-      // A launch default stays on this device; only a user's pick goes to the host.
-      const picked = nextView === 'launch-terminal' ? null : nextView
-      if (picked) {
-        hold(tabId, picked)
-      }
+      hold(tabId, nextView)
       const next = { ...currentScope, overrides }
       viewOverridesStateRef.current = next
       setViewOverridesState(next)
@@ -190,18 +186,16 @@ export function useMobileSessionViewMode(args: {
       runtime.currentOverrides = overrides
       const revision = (runtime.mutationRevisions.get(tabId) ?? 0) + 1
       runtime.mutationRevisions.set(tabId, revision)
-      if (picked) {
-        void onViewChosenRef.current?.(tabId, picked).then((stored) => {
-          // Only the latest pick in this scope settles; an older refusal leaves a newer pick pending.
-          if (
-            mountedRef.current &&
-            viewOverridesRuntimeRef.current === runtime &&
-            runtime.mutationRevisions.get(tabId) === revision
-          ) {
-            settle(tabId, picked, stored)
-          }
-        })
-      }
+      void onViewChosenRef.current?.(tabId, nextView).then((stored) => {
+        // Only the latest pick in this scope settles; an older refusal leaves a newer pick pending.
+        if (
+          mountedRef.current &&
+          viewOverridesRuntimeRef.current === runtime &&
+          runtime.mutationRevisions.get(tabId) === revision
+        ) {
+          settle(tabId, nextView, stored)
+        }
+      })
       // Enqueue individual writes immediately so remounts cannot reorder them or overwrite unrelated overrides.
       void updateSessionViewOverride(hostId, worktreeId, tabId, nextView).catch(async () => {
         if (!mountedRef.current || viewOverridesRuntimeRef.current !== runtime) {
