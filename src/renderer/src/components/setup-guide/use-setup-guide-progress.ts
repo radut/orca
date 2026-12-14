@@ -6,7 +6,7 @@ import { isGitRepoKind } from '../../../../shared/repository/repo-kind'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { checkRuntimeHooks } from '@/runtime/repo-hooks/runtime-hooks-client'
 import { getLocalPreflightContext } from '@/runtime/hosts/preflight/local-preflight-context'
-import { hasEffectiveSetupCommand } from '@/runtime/repo-hooks/setup-script-status'
+import { hasEffectiveSetupCommand } from '../../../../shared/workspace-setup/setup-script-import-hook-settings'
 import { getProviderRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
 import {
   COMPUTER_USE_SKILL_NAME,
