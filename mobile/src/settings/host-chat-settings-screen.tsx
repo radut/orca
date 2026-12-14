@@ -28,6 +28,8 @@ import {
 import { hostChatSettingsRead, hostChatSettingWrite } from './host-chat-settings-operations'
 import { useHostChatQueueFollowUps } from './host-chat-queue-follow-ups'
 import { useHostWorkspaceSettingsSections } from './host-workspace-settings-sections'
+import { useHostAgentBehaviorEditor } from './host-agent-behavior-editor'
+import { useHostAgentLaunchEditor } from './host-agent-launch-editor'
 
 function idleStopLabel(minutes: number, t: Translate): string {
   if (minutes === NATIVE_CHAT_IDLE_STOP_NEVER) {
@@ -156,8 +158,13 @@ export default function HostChatSettingsScreen({
     }
   }
 
-  const title = t('settings.hostChatSettings.title', 'Settings on {{name}}', {
-    name: host?.name ?? t('settings.hostChatSettings.thisComputer', 'this computer')
+  const hostName = host?.name ?? t('settings.hostChatSettings.thisComputer', 'this computer')
+  const behavior = useHostAgentBehaviorEditor({ settings, write, hostName })
+  const launch = useHostAgentLaunchEditor({
+    client,
+    hostCapabilities,
+    hostName: host?.name,
+    onFailed: setFailed
   })
   const workspace = useHostWorkspaceSettingsSections({
     settings,
@@ -165,6 +172,7 @@ export default function HostChatSettingsScreen({
     hostName: host?.name,
     t
   })
+  const title = t('settings.hostChatSettings.title', 'Settings on {{name}}', { name: hostName })
   const idleStop = settings?.nativeChatIdleStopMinutes
   const switches = HOST_CHAT_SWITCH_KEYS.filter((key) => settings?.[key] !== undefined)
   const empty =
@@ -172,7 +180,10 @@ export default function HostChatSettingsScreen({
     switches.length === 0 &&
     idleStop === undefined &&
     queueFollowUps.value === null &&
-    !workspace.hasRows
+    !workspace.hasRows &&
+    !behavior.shown &&
+    launch.loaded &&
+    !launch.available
   const queueTitle = t('settings.hostChatSettings.queueFollowUpsTitle', 'Queue follow-ups')
 
   return (
@@ -181,6 +192,8 @@ export default function HostChatSettingsScreen({
       onBack={onBack}
       overlays={
         <>
+          {launch.overlays}
+          {behavior.overlays}
           {workspace.overlays}
           <PickerModal<string>
             visible={idlePickerOpen && idleStop !== undefined}
@@ -275,6 +288,8 @@ export default function HostChatSettingsScreen({
               />
             </SettingsSection>
           ) : null}
+          {launch.sections}
+          {behavior.sections}
           {workspace.sections}
           {failed ? (
             <SettingsNote error>
