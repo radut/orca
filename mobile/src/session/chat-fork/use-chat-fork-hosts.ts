@@ -3,6 +3,7 @@ import { AGENT_SESSION_CREATE_MESSAGE_RUNTIME_CAPABILITY } from '../../../../src
 import { AI_VAULT_CHAT_FORK_IMPORT_CAPABILITY } from '../../../../src/shared/ai-vault/resume/ai-vault-resume-preparation'
 import { AGENT_LAUNCH_SURFACE_RUNTIME_CAPABILITY } from '../../../../src/shared/agent-launch/contracts/agent-launch-runtime-capability'
 import { supportsMobileExistingAgentLaunch } from '../agent-launch/mobile-existing-agent-launch'
+import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { hostPickerOptions } from '../../host-catalog/selection/use-connected-host-picker'
 import { selectConnectableHostProfiles } from '../../host-catalog/host-catalog-selection'
 import type { HostProfile } from '../../host-catalog/host-profile'
@@ -28,6 +29,7 @@ export function useChatForkHosts(input: {
   currentClient: RpcClient | null
   currentCapabilities: readonly string[] | undefined
 }): readonly ChatForkHostRow[] {
+  const t = useMobileTranslation()
   const profiles = useHostProfiles()
   const otherIds = useMemo(
     () => profiles.filter((host) => host.id !== input.currentHostId).map((host) => host.id),
@@ -37,7 +39,7 @@ export function useChatForkHosts(input: {
   const clients = useAllHostClients(otherIds, { closeUnusedOnRelease: true })
   const capabilities = useHostCapabilities(clients)
   return useMemo(() => {
-    const options = new Map(hostPickerOptions([...profiles]).map((row) => [row.value, row]))
+    const options = new Map(hostPickerOptions(t, [...profiles]).map((row) => [row.value, row]))
     const current: ChatForkHostRow = {
       hostId: input.currentHostId,
       status: 'ready',
@@ -74,6 +76,7 @@ export function useChatForkHosts(input: {
     })
     return [current, ...others]
   }, [
+    t,
     profiles,
     otherIds,
     clients,

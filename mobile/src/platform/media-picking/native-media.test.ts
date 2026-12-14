@@ -176,6 +176,7 @@ describe('createNativeMediaVerbServer', () => {
           }
         ]
       }),
+      launchVideos: async () => ({ canceled: true, assets: [] }),
       launchFiles: async () => ({ canceled: true, assets: [] }),
       readClipboardImage: async () => null,
       stageBase64: () => 'file:///clip.png',
