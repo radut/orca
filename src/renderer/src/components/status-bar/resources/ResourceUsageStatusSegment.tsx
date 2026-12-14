@@ -1,5 +1,5 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Activity, Sparkles, Terminal } from 'lucide-react'
+import { Activity, Terminal } from 'lucide-react'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { ResourcePtyEndAllConfirmation } from './pty/ResourcePtyPanel'
 import { ResourcePtyTabBody } from './pty/ResourcePtyTabBody'
@@ -30,10 +30,13 @@ import {
   ResourceUsageCleanupPanel
 } from './popover/resource-usage-cleanup-panel'
 import { renderResourceUsageKillDialog } from './popover/resource-usage-kill-dialog'
-import { AppSection } from './popover/resource-usage-metrics'
+import { ResourceUsageAppHeader } from './popover/resource-usage-app-header'
 import { ResourceHostPickerRow } from './popover/resource-usage-host-picker-row'
-import { ResourceAppLeakHint } from './popover/resource-usage-app-leak-hint'
-import { useResourcePickedHost } from './use-resource-picked-host'
+import { useResourceFleetPick } from './fleet/use-resource-fleet-pick'
+import { ResourceUsageCleanupTabTrigger } from './popover/resource-usage-cleanup-tab-trigger'
+import { fleetWorkerHosts } from './fleet/resource-fleet-picks'
+import { ResourceFleetUsage } from './fleet/ResourceFleetUsage'
+import { coordinatorLabel, localHostLabel } from './fleet/resource-host-options'
 
 export const ResourceUsageStatusSegment = React.memo(
   function ResourceUsageStatusSegment(): React.JSX.Element {
@@ -90,7 +93,8 @@ export const ResourceUsageStatusSegment = React.memo(
       runKillConfirmed,
       openSpaceResults
     } = controller
-    const { hostGroup, selectedHostId, chooseHost, isLocal } = useResourcePickedHost(hostGroups)
+    const { fleets, picks, hostGroup, selectedHostId, chooseHost, isLocal, pick, fleet } =
+      useResourceFleetPick(open, hostGroups)
 
     return (
       <Popover
@@ -159,17 +163,10 @@ export const ResourceUsageStatusSegment = React.memo(
                       </span>
                     )}
                   </TabsTrigger>
-                  <TabsTrigger value="cleanup">
-                    <Sparkles aria-hidden="true" className="size-3" />
-                    {t('resourceManager.cleanup.tab', 'Cleanup')}
-                    {orphanCount > 0 ? (
-                      <span className="rounded-full bg-status-warning-background px-1.5 py-0.5 text-[10px] leading-none font-semibold text-status-warning-text tabular-nums">
-                        {orphanCount}
-                      </span>
-                    ) : spaceScanReady ? (
-                      <span className="size-1.5 rounded-full bg-theme-accent" aria-hidden />
-                    ) : null}
-                  </TabsTrigger>
+                  <ResourceUsageCleanupTabTrigger
+                    orphanCount={orphanCount}
+                    spaceScanReady={spaceScanReady}
+                  />
                 </TabsList>
                 <div className="min-w-0 flex-1" />
                 <div className="flex items-center">
@@ -207,25 +204,30 @@ export const ResourceUsageStatusSegment = React.memo(
                 )}
                 {daemonUnreachable && renderDaemonUnreachableBanner({ daemonActions }, t)}
                 {resourceSnapshot && (
-                  <div className="shrink-0 border-b border-border p-1">
-                    <AppSection
-                      app={resourceSnapshot.app}
-                      isCollapsed={appCollapsed}
-                      onToggle={() => setAppCollapsed((v) => !v)}
-                    />
-                    <ResourceAppLeakHint
-                      appMemory={resourceSnapshot.app.memory}
-                      localAgentMemory={ownerSplit?.agents.memory ?? 0}
-                    />
-                  </div>
+                  <ResourceUsageAppHeader
+                    app={resourceSnapshot.app}
+                    collapsed={appCollapsed}
+                    onToggle={() => setAppCollapsed((v) => !v)}
+                    localAgentMemory={ownerSplit?.agents.memory ?? 0}
+                  />
                 )}
                 <div className="shrink-0 px-1 pt-1">
                   <ResourceHostPickerRow
                     groups={hostGroups}
+                    fleets={fleets}
+                    picks={picks}
+                    pick={pick}
                     selectedHostId={selectedHostId}
                     onChoose={chooseHost}
                   />
                 </div>
+                {fleet ? (
+                  <ResourceFleetUsage
+                    coordinatorLabel={coordinatorLabel(fleet, localHostLabel(t))}
+                    workers={fleetWorkerHosts(picks, fleet)}
+                    pick={pick}
+                  />
+                ) : null}
                 {isLocal && ownerSplit && (
                   <div className="min-h-0 max-h-[40%] overflow-y-auto scrollbar-sleek">
                     {renderResourceUsageSummary(

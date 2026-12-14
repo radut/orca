@@ -4,12 +4,17 @@ import {
 } from '../../../../../../shared/execution-host/execution-host'
 import { uiCollator } from '@/i18n/ui-intl-formatters'
 import type { UnifiedProjectGroup, UnifiedWorktreeRow } from './resource-usage-merge-types'
+import type { ResourceHostKey } from '../fleet/resource-fleet-picks'
 
-/** Why a host shows no workspaces: it can't be reached, or runs an Orca too old to report them. */
-export type ResourceHostNotice = { status: 'unreachable' | 'update-required'; reason: string }
+/** Why a host shows no workspaces: it can't be reached, runs an Orca too old to report them, or is still being read (a note). */
+export type ResourceHostNotice = {
+  status: 'unreachable' | 'update-required' | 'note'
+  reason: string
+}
 
 export type ResourceHostGroup = {
-  hostId: ExecutionHostId
+  /** A fleet worker's group carries its picker key; every other group its execution host. */
+  hostId: ResourceHostKey
   label: string
   repos: UnifiedProjectGroup[]
   notice?: ResourceHostNotice
