@@ -16,6 +16,7 @@ import {
 } from '../../../../../src/shared/code-block-terminal-run'
 import type { CodeBlockScript } from '../../../../../src/shared/code-block-terminal-script'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
+import { isMobileMethodUnavailableError } from '../../../transport/rpc/mobile-method-unavailable'
 
 /** Where a running block's terminal opens: the session's own terminal tab, keyboard and accessory bar. */
 export type MobileCodeBlockRunTerminalView = {
@@ -25,18 +26,22 @@ export type MobileCodeBlockRunTerminalView = {
   returnFrom: (handle: string) => void
 }
 
-/** Play for this session's code blocks; `scope` keeps another workspace's runs apart. */
+/** Play for this session's code blocks; `scope` keeps another workspace's runs apart. A bot room
+ *  member's folder has no session tab to open, so its runs have no `terminal`. */
 export type MobileCodeBlockRunner = {
   scope: string
   run: CodeBlockScriptRunner
-  terminal: MobileCodeBlockRunTerminalView
+  terminal: MobileCodeBlockRunTerminalView | null
 }
 
-/** Runs a code block in a background terminal of this workspace and reports its output; null elsewhere. */
-export const MobileCodeBlockRunContext = createContext<MobileCodeBlockRunner | null>(null)
+/** Runs a code block in a background terminal of this workspace and reports its output; `outdated`
+ *  when the host's Orca predates Play, so the block says to update it; null elsewhere. */
+export type MobileCodeBlockRun = MobileCodeBlockRunner | 'outdated' | null
+
+export const MobileCodeBlockRunContext = createContext<MobileCodeBlockRun>(null)
 
 /** The session's runner. Code blocks never read it: only a settled agent reply hands it on to its own. */
-export const MobileSessionCodeBlockRunnerContext = createContext<MobileCodeBlockRunner | null>(null)
+export const MobileSessionCodeBlockRunnerContext = createContext<MobileCodeBlockRun>(null)
 
 // Outside React: Interact swaps the chat for the run's terminal, which unmounts the block.
 const runs = new Map<string, CodeBlockRunState>()
@@ -87,7 +92,7 @@ export function startMobileCodeBlockRun(
     if (state.status === 'running') {
       handle = state.terminal?.handle ?? handle
     } else if (handle) {
-      runner.terminal.returnFrom(handle)
+      runner.terminal?.returnFrom(handle)
     }
     setRun(key, state)
   })
@@ -120,49 +125,63 @@ function supportedResult(result: unknown): boolean {
     : false
 }
 
-type RunSupport = { client: RpcClient; worktreeId: string; supported: boolean }
+type RunSupport = {
+  client: RpcClient
+  worktreeId: string
+  supported: boolean | 'outdated'
+}
 
 /** The session's runner, once the host says its new terminals in `worktreeId` open a POSIX shell.
- *  A host without the check (older) or with PowerShell/cmd gets no Play. */
+ *  A host without the check (older) gets `outdated`; one with PowerShell/cmd gets no Play. */
 export function useMobileCodeBlockRunner(
   client: RpcClient | null,
   worktreeId: string | null,
-  terminal: MobileCodeBlockRunTerminalView
-): MobileCodeBlockRunner | null {
+  terminal: MobileCodeBlockRunTerminalView | null
+): MobileCodeBlockRun {
   const [support, setSupport] = useState<RunSupport | null>(null)
   useEffect(() => {
     if (!client || !worktreeId) {
       return
     }
     let current = true
-    const settle = (supported: boolean) => {
+    const settle = (supported: RunSupport['supported']) => {
       if (current) {
         setSupport({ client, worktreeId, supported })
       }
     }
     client
       .sendRequest('terminal.codeBlockRunSupport', { worktree: `id:${worktreeId}` })
-      .then((response) => settle(response.ok && supportedResult(response.result)))
+      .then((response) =>
+        settle(
+          response.ok
+            ? supportedResult(response.result)
+            : isMobileMethodUnavailableError(response.error.code, response.error.message)
+              ? 'outdated'
+              : false
+        )
+      )
       .catch(() => settle(false))
     return () => {
       current = false
     }
   }, [client, worktreeId])
   const supported =
-    support !== null &&
-    support.supported &&
-    support.client === client &&
-    support.worktreeId === worktreeId
+    support !== null && support.client === client && support.worktreeId === worktreeId
+      ? support.supported
+      : false
   return useMemo(
     () =>
-      client && worktreeId && supported
-        ? { scope: worktreeId, run: mobileCodeBlockRunner(client, worktreeId), terminal }
-        : null,
+      supported === 'outdated'
+        ? 'outdated'
+        : client && worktreeId && supported
+          ? { scope: worktreeId, run: mobileCodeBlockRunner(client, worktreeId), terminal }
+          : null,
     [client, worktreeId, supported, terminal]
   )
 }
 
-/** Hands the session's Play to the code blocks under it only when they are a settled agent reply. */
+/** Hands the session's Play to the code blocks under it only when they are a settled agent reply:
+ *  a growing reply's last block may still be partial, even when its fence looks closed. */
 export function MobileSettledReplyCodeBlockRunScope(props: {
   settled: boolean
   children: ReactNode
@@ -173,4 +192,14 @@ export function MobileSettledReplyCodeBlockRunScope(props: {
     { value: props.settled ? run : null },
     props.children
   )
+}
+
+/** A bot room member's turn: its blocks run in that member's own folder, not the session's. */
+export function MobileFolderCodeBlockRunScope(props: {
+  client: RpcClient
+  worktreeId: string | null
+  children: ReactNode
+}) {
+  const run = useMobileCodeBlockRunner(props.client, props.worktreeId, null)
+  return createElement(MobileSessionCodeBlockRunnerContext.Provider, { value: run }, props.children)
 }
