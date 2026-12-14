@@ -33,6 +33,7 @@ import { useTabCustomEditor } from '@/store/plugins/file-editors/plugin-custom-e
 import { EditorFileTabIcon, TabLeadingIcon, type TabLeadingIconSpec } from '../strip/TabLeadingIcon'
 import type { EditorFileTabProps } from './editor-file-tab-props'
 import { appStoreActions } from '@/store/actions'
+import { TabShortcutDigitBadge } from '../strip/TabShortcutDigitBadge'
 
 export default function EditorFileTab({
   file,
@@ -335,6 +336,7 @@ export default function EditorFileTab({
             handleMenuOpenChange(true)
           }}
         >
+          <TabShortcutDigitBadge tabId={file.tabId ?? file.id} />
           {isRenaming || menuOpen ? (
             tabRoot
           ) : (
