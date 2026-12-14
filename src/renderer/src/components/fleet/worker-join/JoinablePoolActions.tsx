@@ -8,6 +8,7 @@ import type { JoinablePoolDetails } from '../../../../../shared/orchestration/wo
 import { joinablePoolDetailsText } from '../../../../../shared/orchestration/fleet-dashboard/worker-join-display'
 import type { WorkerJoin } from './use-worker-join'
 import { copyText } from './worker-join-labels'
+import { PoolInstallCommandBlock } from './PoolInstallCommandBlock'
 
 type SaveRequest = { suggestedName: string; content: string; encoding: 'utf8' | 'base64' }
 
@@ -47,23 +48,6 @@ export function JoinablePoolActions({
         )
       )
       .then(() => setBusy(false))
-  }
-  const copyInstall = async (): Promise<void> => {
-    const command = await join.readInstallCommand(pool.name)
-    if (command === null) {
-      return
-    }
-    // The command holds the pool link: it goes to the clipboard only, never on screen.
-    if (await copyText(command)) {
-      toast.success(
-        t(
-          'fleet.join.card.installCopied',
-          'Install command copied. Run it where helm reaches the cluster; pods join and show up here.'
-        )
-      )
-    } else {
-      toast.error(t('fleet.join.copyFailed', 'Could not reach the clipboard.'))
-    }
   }
   const saveValues = async (): Promise<void> => {
     const values = await join.readValues(pool.name)
@@ -133,11 +117,8 @@ export function JoinablePoolActions({
       : null
   return (
     <div className="mt-3 grid gap-2">
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" disabled={busy || !chart} onClick={() => run(copyInstall)}>
-          <Terminal className="size-3.5" />
-          {t('fleet.join.card.copyInstall', 'Copy install command')}
-        </Button>
+      {chart ? <PoolInstallCommandBlock pool={pool} join={join} disabled={busy} /> : null}
+      <div className="flex flex-wrap gap-2 empty:hidden">
         {upgradeOffered ? (
           <Button
             size="sm"
@@ -159,7 +140,7 @@ export function JoinablePoolActions({
         {chart
           ? t(
               'fleet.join.card.installHint',
-              'One helm command makes the namespace, the join Secret and the pods; they join this coordinator by themselves. Each copy carries a new pool link.'
+              'One helm command makes the namespace, the join Secret and the pods; they join this coordinator by themselves. The pool link is a secret: Show reveals one, and each copy makes a new single-use link.'
             )
           : t(
               'fleet.join.card.noChart',
