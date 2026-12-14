@@ -10158,5 +10158,25 @@
   "hostCopy": {
     "mcpServerRemoved": "Orca hat diesen Server entfernt. Deine nächste Nachricht startet den Chat ohne ihn neu.",
     "transcriptUnavailable": "Transkript nicht verfügbar"
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Dieser Computer",
+      "coordinator": "Koordinator",
+      "paired": "Gekoppelter Host",
+      "vm": "Virtuelle Maschine",
+      "pod": "Kurzlebiger Pod",
+      "ssh": "SSH-Host"
+    },
+    "trust": {
+      "owner": "Besitzer",
+      "restricted": "Eingeschränkt",
+      "none": "Keine"
+    },
+    "runsOn": "Läuft auf {{name}}",
+    "kindLine": "Art: {{kind}}",
+    "poolLine": "Pool: {{pool}}",
+    "trustLine": "Vertrauen: {{trust}}",
+    "openInFleetHint": "Zeigt es in Fleet"
   }
 }

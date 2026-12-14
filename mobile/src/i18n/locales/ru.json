@@ -10564,5 +10564,25 @@
   "hostCopy": {
     "mcpServerRemoved": "Orca удалил этот сервер. Следующее сообщение перезапустит чат без него.",
     "transcriptUnavailable": "Расшифровка недоступна"
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Этот компьютер",
+      "coordinator": "Координатор",
+      "paired": "Сопряжённый хост",
+      "vm": "Виртуальная машина",
+      "pod": "Временный под",
+      "ssh": "SSH-хост"
+    },
+    "trust": {
+      "owner": "Владелец",
+      "restricted": "Ограниченное",
+      "none": "Нет"
+    },
+    "runsOn": "Работает на {{name}}",
+    "kindLine": "Тип: {{kind}}",
+    "poolLine": "Пул: {{pool}}",
+    "trustLine": "Доверие: {{trust}}",
+    "openInFleetHint": "Показывает во Fleet"
   }
 }

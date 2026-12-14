@@ -10185,5 +10185,25 @@
     "googleClientFileNoSecret": "這個電腦版應用程式用戶端檔案沒有用戶端密鑰。Google 只會在你建立用戶端後立即下載的檔案中附上密鑰。{{steps}}",
     "googleClientFileDamaged": "這個電腦版應用程式用戶端檔案已損壞。{{steps}}",
     "googleReadinessUnreachable": "無法連線至 Google。"
+  },
+  "hostRunLocation": {
+    "kind": {
+      "local": "這台電腦",
+      "coordinator": "協調器",
+      "paired": "已配對主機",
+      "vm": "虛擬機器",
+      "pod": "臨時 Pod",
+      "ssh": "SSH 主機"
+    },
+    "trust": {
+      "owner": "擁有者",
+      "restricted": "受限",
+      "none": "無"
+    },
+    "runsOn": "執行於 {{name}}",
+    "kindLine": "類型：{{kind}}",
+    "poolLine": "集區：{{pool}}",
+    "trustLine": "信任：{{trust}}",
+    "openInFleetHint": "在 Fleet 中顯示"
   }
 }
