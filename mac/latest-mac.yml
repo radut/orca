@@ -1,0 +1,8 @@
+version: 1.4.310-radut.202612142052
+files:
+  - url: https://github.com/radut/orca/releases/download/v1.4.310-radut.202612142052/OrcaRaduT-1.4.310-radut.202612142052-arm64-mac.zip
+    sha512: yEMjwu+2vjLAaqMPRDo0A+GERlI3JGBhK24q14nLO1LG4Fl+RyRYBSULIN6y7m1lHiiVy/QAYNl2q/QG5EyXJw==
+    size: 278408361
+path: https://github.com/radut/orca/releases/download/v1.4.310-radut.202612142052/OrcaRaduT-1.4.310-radut.202612142052-arm64-mac.zip
+sha512: yEMjwu+2vjLAaqMPRDo0A+GERlI3JGBhK24q14nLO1LG4Fl+RyRYBSULIN6y7m1lHiiVy/QAYNl2q/QG5EyXJw==
+releaseDate: '2026-12-14T22:31:29.000Z'
