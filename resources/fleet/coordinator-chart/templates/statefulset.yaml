@@ -91,6 +91,22 @@ spec:
         volumeMounts:
         - {name: ha-bin, mountPath: /opt/orca-ha/bin}
       {{- end }}
+      - name: machine-id
+        image: {{ $image }}
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        command: [/bin/sh, /opt/orca-coordinator/scripts/machine-id.sh, /var/lib/orca]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests: {cpu: 10m, memory: 16Mi}
+          limits: {memory: 64Mi}
+        volumeMounts:
+        - {name: scripts, mountPath: /opt/orca-coordinator/scripts}
+        - {name: home, mountPath: /var/lib/orca}
+        - {name: machine-id, mountPath: /run/orca-machine}
       - name: keys
         image: {{ $image }}
         imagePullPolicy: {{ .Values.image.pullPolicy }}
@@ -202,6 +218,8 @@ spec:
         - {name: ORCA_PAIRING_ADDRESS, value: {{ printf "%s:%v" (include "orca-coordinator.address" .) .Values.service.port | quote }}}
         - {name: ORCA_SERVE_PORT, value: "6768"}
         - {name: ORCA_ELECTRON_NO_SANDBOX, value: "1"}
+        # Pools and join links are worker fleet features; a headless serve has no setting to turn it on.
+        - {name: ORCA_WORKER_FLEET, value: "1"}
         - {name: ORCA_PAIRING_BOOTSTRAP_FILE, value: /run/orca-bootstrap/link}
         {{- if not $ha }}
         - {name: ORCA_COORDINATOR_EPOCH, value: {{ .Values.epoch | quote }}}
@@ -247,6 +265,7 @@ spec:
         - {name: identity, mountPath: /run/orca-identity, readOnly: true}
         - {name: ssh, mountPath: /run/orca-ssh, readOnly: true}
         - {name: bootstrap, mountPath: /run/orca-bootstrap, readOnly: true}
+        - {name: machine-id, mountPath: /etc/machine-id, subPath: machine-id, readOnly: true}
         {{- if $ha }}
         - {name: ha-scripts, mountPath: /opt/orca-ha/scripts, readOnly: true}
         - {name: ha-run, mountPath: /run/orca-ha}
@@ -276,6 +295,8 @@ spec:
         emptyDir: {medium: Memory, sizeLimit: 1Mi}
       - name: tmp
         emptyDir: {medium: Memory, sizeLimit: 16Mi}
+      - name: machine-id
+        emptyDir: {medium: Memory, sizeLimit: 1Mi}
       # The one-time pairing link; optional so a removed Secret never blocks a restart.
       - name: bootstrap
         secret:

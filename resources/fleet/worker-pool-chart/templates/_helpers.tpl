@@ -60,6 +60,49 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version }}
 - {{ printf "const s = require(\"node:net\").connect(%v, \"127.0.0.1\"); s.on(\"connect\", () => s.end()); s.on(\"error\", () => process.exit(1));" .Values.serve.port | quote }}
 {{- end -}}
 
+{{/* Init container: this pod's own machine id, mounted over /etc/machine-id (the image's copy is the
+same in every pod). Kept in the home so a restart keeps it: Orca binds its sealed credentials to it. */}}
+{{- define "orca-worker-pool.machineIdInit" -}}
+- name: machine-id
+  image: {{ include "orca-worker-pool.image" . }}
+  imagePullPolicy: {{ .Values.image.pullPolicy }}
+  command:
+    - /bin/sh
+    - -c
+    - |
+      set -eu
+      home=$1
+      saved="$home/.orca-machine-id"
+      valid() { printf '%s' "$1" | grep -Eq '^[0-9a-f]{32}$' && [ "$1" != 00000000000000000000000000000000 ]; }
+      id=$(cat "$saved" 2>/dev/null || true)
+      # A home whose credentials were sealed under the image's id before this init existed keeps that id.
+      if ! valid "$id" && [ -n "$(find "$home" -maxdepth 4 -name 'orcad-secret-store-*.json' 2>/dev/null | head -n 1)" ]; then
+        id=$(cat /etc/machine-id 2>/dev/null || true)
+      fi
+      valid "$id" || id=$(tr -d '-' </proc/sys/kernel/random/uuid)
+      printf '%s\n' "$id" >"$saved"
+      printf '%s\n' "$id" >/run/orca-machine/machine-id
+    - machine-id
+    - {{ .Values.serve.homePath | quote }}
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      memory: 64Mi
+  volumeMounts:
+    - name: home
+      mountPath: {{ .Values.serve.homePath }}
+    - name: machine-id
+      mountPath: /run/orca-machine
+{{- end -}}
+
 {{/* The worker pod spec without its home volume: the StatefulSet adds one, the manager a volume per pod. */}}
 {{- define "orca-worker-pool.workerPodSpec" -}}
 automountServiceAccountToken: false
@@ -80,6 +123,8 @@ securityContext:
   fsGroupChangePolicy: OnRootMismatch
   seccompProfile:
     type: RuntimeDefault
+initContainers:
+  {{- include "orca-worker-pool.machineIdInit" . | nindent 2 }}
 containers:
   - name: orca
     image: {{ include "orca-worker-pool.image" . }}
@@ -142,6 +187,10 @@ containers:
       - name: join
         mountPath: /etc/orca-join
         readOnly: true
+      - name: machine-id
+        mountPath: /etc/machine-id
+        subPath: machine-id
+        readOnly: true
       {{- with .Values.extraVolumeMounts }}
       {{- toYaml . | nindent 6 }}
       {{- end }}
@@ -165,6 +214,10 @@ volumes:
       items:
         - key: {{ .Values.join.key }}
           path: {{ .Values.join.key }}
+  - name: machine-id
+    emptyDir:
+      medium: Memory
+      sizeLimit: 1Mi
   {{- with .Values.extraVolumes }}
   {{- toYaml . | nindent 2 }}
   {{- end }}
