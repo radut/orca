@@ -161,36 +161,40 @@ export function createWorktreeEventRuntime(
     const before =
       getAuthoritativeDetectedWorktreeIds(state, repoId) ??
       getVisibleWorktreeIdsForRepo(state, repoId)
-    await state.fetchWorktrees(
-      repoId,
-      options?.forceLocalOwner
-        ? { forceLocalOwner: true, forceFresh: true }
-        : options?.executionHostId
-          ? {
-              executionHostId: options.executionHostId,
-              suppressRemoteLineageRefresh: true,
-              forceFresh: true
-            }
-          : { forceFresh: true }
-    )
     const lineageOwner = parseExecutionHostId(options?.executionHostId)
-    if (
+    // Both start now: the fresh listing must not wait (a later caller would join the pre-change
+    // one), and lineage arrives with it so a new child nests under its parent from its first render.
+    const lineage =
       options?.sortOrderOnly !== true ||
       lineageOwner?.kind !== 'runtime' ||
       renamed ||
       options.forceLocalOwner ||
       !isRemoteWorktreeLineageFresh(useAppStore.getState, lineageOwner.environmentId)
-    ) {
-      await useAppStore
-        .getState()
-        .fetchWorktreeLineage(
-          options?.forceLocalOwner
-            ? { forceLocalOwner: true }
-            : options?.executionHostId
-              ? { executionHostId: options.executionHostId }
-              : undefined
-        )
-    }
+        ? useAppStore
+            .getState()
+            .fetchWorktreeLineage(
+              options?.forceLocalOwner
+                ? { forceLocalOwner: true }
+                : options?.executionHostId
+                  ? { executionHostId: options.executionHostId }
+                  : undefined
+            )
+        : Promise.resolve()
+    await Promise.all([
+      lineage,
+      state.fetchWorktrees(
+        repoId,
+        options?.forceLocalOwner
+          ? { forceLocalOwner: true, forceFresh: true }
+          : options?.executionHostId
+            ? {
+                executionHostId: options.executionHostId,
+                suppressRemoteLineageRefresh: true,
+                forceFresh: true
+              }
+            : { forceFresh: true }
+      )
+    ])
     // ID changes unmount active panes; reactivate so tab reconciliation restores them immediately.
     if (renamedWasActive && renamed) {
       const renamedSelection = { ...selectionBeforeRename, worktreeId: renamed.newWorktreeId }
