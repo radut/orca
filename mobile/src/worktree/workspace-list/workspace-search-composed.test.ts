@@ -6,6 +6,7 @@ import { ProjectSectionCatalogSchema } from '../../../../src/shared/sidebar-list
 import { NO_WORKSPACE_ROW_FILTERS } from '../../../../src/shared/workspace-view/workspace-row-filters'
 import type { RuntimeWorktreeAgentRow } from '../../../../src/shared/worktree/catalog/runtime-worktree-contracts'
 import { toComposedSearchQuery } from '../../../../src/shared/quick-open/quick-open-path-search'
+import { prepareNameSearchQuery } from '../../../../src/shared/palette-match/name-search-match'
 import { agentListEntryMatches } from '../../agents/agent-list-row-text'
 import { matches as botLineMatches } from '../../bots/host-bot-entries-shared'
 import type { HomeAgentEntry } from '../catalog/home-worktree-info'
@@ -97,7 +98,7 @@ describe('phone search over decomposed host names', () => {
 
     const sections = narrowFeedSections(
       [hostSection, groupSection],
-      NFC_CAFE.toLowerCase(),
+      prepareNameSearchQuery(NFC_CAFE)!,
       new Set(['host-1'])
     )
 
