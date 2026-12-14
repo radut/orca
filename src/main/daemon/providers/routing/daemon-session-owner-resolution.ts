@@ -13,6 +13,7 @@ import { TerminalSessionOwnerUnverifiedError } from '../../protocol/daemon-error
 import { spawnDaemonAttachOnly } from './daemon-session-owner-attach'
 import { resolveDaemonSessionOwnerForAttach } from './daemon-session-owner-attach-lookup'
 import { probeDaemonSessionOwner } from './daemon-session-owner-liveness'
+import { hasProvenWslPtyRoute } from './daemon-session-owner-wsl-proof'
 import { awaitDaemonWorkWithinCallerDeadline } from '../../launch/daemon-request-deadline'
 
 export type DaemonSessionOwnerResolution<T extends IPtyProvider> =
@@ -39,6 +40,13 @@ export class DaemonSessionOwnerResolver<T extends IPtyProvider> {
     private readonly isProviderProvenGone?: (provider: T, error: unknown) => boolean
   ) {
     this.providers = [...providers]
+  }
+
+  admitProvider(provider: T): void {
+    if (!this.providers.includes(provider)) {
+      this.providers.push(provider)
+      this.invalidateInventory()
+    }
   }
 
   // Proven-gone providers contribute no rows, so removing them leaves in-flight inventories valid.
@@ -211,16 +219,7 @@ export class DaemonSessionOwnerResolver<T extends IPtyProvider> {
   }
 
   hasProvenWslPty(sessionId: string, expectedIncarnationId?: string): boolean {
-    const incarnation = this.getRouteIncarnation(sessionId)
-    return (
-      (expectedIncarnationId === undefined ||
-        incarnation === undefined ||
-        expectedIncarnationId === incarnation) &&
-      this.getVerifiedRoute(sessionId)?.hasProvenWslPty?.(
-        sessionId,
-        expectedIncarnationId ?? incarnation
-      ) === true
-    )
+    return hasProvenWslPtyRoute(this, sessionId, expectedIncarnationId)
   }
 
   private setRoute(sessionId: string, provider: T, incarnationId?: string): void {
