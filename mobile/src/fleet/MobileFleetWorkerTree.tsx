@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { ListGroup, ListRow, SectionHeader } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -44,6 +44,8 @@ function computerUseText(t: FleetTranslate, host: FleetHost): string | null {
 }
 import type { FleetCoordinatorChoice } from './use-fleet-coordinator-choices'
 import type { FleetUsageHost } from './use-mobile-fleet-host-memory'
+import type { FleetReclaimHost } from './use-mobile-fleet-reclaim'
+import { fleetHostLowDisk, MobileLowDiskChip } from './MobileFleetLowDisk'
 
 const AGENT_ROWS = 25
 
@@ -58,7 +60,8 @@ export function MobileFleetWorkerTree({
   others,
   onOpenCoordinator,
   agents,
-  onOpenUsage
+  onOpenUsage,
+  onOpenReclaim
 }: {
   snapshot: FleetSnapshot
   /** What this coordinator's own runtime lists running; null until read. */
@@ -71,6 +74,8 @@ export function MobileFleetWorkerTree({
   onOpenCoordinator: (choice: FleetCoordinatorChoice) => void
   /** Opens a host's usage by workspace; null when the coordinator cannot report it. */
   onOpenUsage: ((host: FleetUsageHost) => void) | null
+  /** Opens Free up space on a host; null when the coordinator cannot relay it. */
+  onOpenReclaim: ((host: FleetReclaimHost) => void) | null
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -80,6 +85,13 @@ export function MobileFleetWorkerTree({
     () => groupFleetWorkers(snapshot.hosts.items, snapshot.pools.items, joined ?? []),
     [joined, snapshot]
   )
+  const lowDisk = (host: FleetHost, name = host.name) =>
+    onOpenReclaim && fleetHostLowDisk(host) ? (
+      <MobileLowDiskChip
+        hostName={name}
+        onPress={() => onOpenReclaim({ id: host.environmentId, name })}
+      />
+    ) : undefined
   const open = (entry: FleetWorkerEntry) => {
     const worker = entry.joined
     if (worker && sheets) {
@@ -108,9 +120,17 @@ export function MobileFleetWorkerTree({
                   .join(' · ')
               : undefined
           }
+          accessory={self ? lowDisk(self, hostName) : undefined}
           navigates={onOpenUsage !== null}
           onPress={onOpenUsage ? () => onOpenUsage({ id: 'local', name: hostName }) : undefined}
         />
+        {onOpenReclaim ? (
+          <ListRow
+            title={t('fleet.action.freeUpSpace', 'Free up space…')}
+            accent
+            onPress={() => onOpenReclaim({ id: 'local', name: hostName })}
+          />
+        ) : null}
         {(agents?.agents ?? []).slice(0, AGENT_ROWS).map((agent) => (
           <ListRow
             key={agent.key}
@@ -143,6 +163,7 @@ export function MobileFleetWorkerTree({
         empty={t('fleet.tree.noMachines', 'No machine works for this coordinator yet.')}
         groups={tree.machines}
         onOpen={open}
+        lowDisk={lowDisk}
       />
       <WorkerPart
         title={t('fleet.tree.kubernetes', 'Kubernetes and pools ({{n}})', {
@@ -151,6 +172,7 @@ export function MobileFleetWorkerTree({
         empty={t('fleet.tree.noPods', 'No pod or pool member works for this coordinator yet.')}
         groups={tree.pooled}
         onOpen={open}
+        lowDisk={lowDisk}
       />
       {tree.remote.length > 0 ? (
         <>
@@ -173,6 +195,7 @@ export function MobileFleetWorkerTree({
                   .join(' · ')}
                 value={fleetHostStateLabel(t, entry.host)}
                 valueColor={fleetStateColor(colors, entry.host)}
+                accessory={lowDisk(entry.host)}
                 navigates
                 onPress={() => actions.setSheet({ kind: 'host', host: entry.host })}
               />
@@ -203,12 +226,14 @@ function WorkerPart({
   title,
   empty,
   groups,
-  onOpen
+  onOpen,
+  lowDisk
 }: {
   title: string
   empty: string
   groups: FleetWorkerGroup[]
   onOpen: (entry: FleetWorkerEntry) => void
+  lowDisk: (host: FleetHost) => ReactNode
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -258,6 +283,7 @@ function WorkerPart({
                 .join(' · ')}
               value={fleetHostStateLabel(t, entry.host)}
               valueColor={fleetStateColor(colors, entry.host)}
+              accessory={lowDisk(entry.host)}
               navigates
               onPress={() => onOpen(entry)}
             />
