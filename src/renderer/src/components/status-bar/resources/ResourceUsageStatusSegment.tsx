@@ -1,7 +1,8 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Activity, Sparkles, Terminal } from 'lucide-react'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { ResourcePtyPanel, type ResourcePtyEndAllConfirmation } from './pty/ResourcePtyPanel'
+import type { ResourcePtyEndAllConfirmation } from './pty/ResourcePtyPanel'
+import { ResourcePtyTabBody } from './pty/ResourcePtyTabBody'
 import React, { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
@@ -29,6 +30,10 @@ import {
   ResourceUsageCleanupPanel
 } from './popover/resource-usage-cleanup-panel'
 import { renderResourceUsageKillDialog } from './popover/resource-usage-kill-dialog'
+import { AppSection } from './popover/resource-usage-metrics'
+import { ResourceHostPickerRow } from './popover/resource-usage-host-picker-row'
+import { ResourceAppLeakHint } from './popover/resource-usage-app-leak-hint'
+import { useResourcePickedHost } from './use-resource-picked-host'
 
 export const ResourceUsageStatusSegment = React.memo(
   function ResourceUsageStatusSegment(): React.JSX.Element {
@@ -85,6 +90,7 @@ export const ResourceUsageStatusSegment = React.memo(
       runKillConfirmed,
       openSpaceResults
     } = controller
+    const { hostGroup, selectedHostId, chooseHost, isLocal } = useResourcePickedHost(hostGroups)
 
     return (
       <Popover
@@ -147,7 +153,7 @@ export const ResourceUsageStatusSegment = React.memo(
                   <TabsTrigger value="ptys">
                     <Terminal aria-hidden="true" className="size-3" />
                     {t('resourceManager.ptys', 'PTYs')}
-                    {controller.localPtyInventory.observedAt !== null && (
+                    {isLocal && controller.localPtyInventory.observedAt !== null && (
                       <span className="font-normal text-muted-foreground tabular-nums">
                         {controller.localPtyInventory.sessionInventory.count}
                       </span>
@@ -200,7 +206,27 @@ export const ResourceUsageStatusSegment = React.memo(
                   </p>
                 )}
                 {daemonUnreachable && renderDaemonUnreachableBanner({ daemonActions }, t)}
-                {ownerSplit && (
+                {resourceSnapshot && (
+                  <div className="shrink-0 border-b border-border p-1">
+                    <AppSection
+                      app={resourceSnapshot.app}
+                      isCollapsed={appCollapsed}
+                      onToggle={() => setAppCollapsed((v) => !v)}
+                    />
+                    <ResourceAppLeakHint
+                      appMemory={resourceSnapshot.app.memory}
+                      localAgentMemory={ownerSplit?.agents.memory ?? 0}
+                    />
+                  </div>
+                )}
+                <div className="shrink-0 px-1 pt-1">
+                  <ResourceHostPickerRow
+                    groups={hostGroups}
+                    selectedHostId={selectedHostId}
+                    onChoose={chooseHost}
+                  />
+                </div>
+                {isLocal && ownerSplit && (
                   <div className="min-h-0 max-h-[40%] overflow-y-auto scrollbar-sleek">
                     {renderResourceUsageSummary(
                       {
@@ -214,7 +240,8 @@ export const ResourceUsageStatusSegment = React.memo(
                   </div>
                 )}
                 <OrphanTerminalsBanner
-                  orphanCount={orphanCount}
+                  // Terminals with no tab are this computer's daemon's.
+                  orphanCount={isLocal ? orphanCount : 0}
                   endingOrphans={endingOrphans}
                   onEndOrphans={handleKillOrphans}
                   onOpenCleanup={() => controller.setSelectedTab('cleanup')}
@@ -223,7 +250,7 @@ export const ResourceUsageStatusSegment = React.memo(
                 {renderResourceUsagePopoverBody(
                   {
                     setPopoverBodyNode,
-                    hostGroups,
+                    hostGroup,
                     teammateRows,
                     resourceSnapshot,
                     memoryUnavailable,
@@ -241,8 +268,6 @@ export const ResourceUsageStatusSegment = React.memo(
                     sharedAgentUsage,
                     deleteWorktree,
                     handleKillSession,
-                    appCollapsed,
-                    setAppCollapsed,
                     daemonUnreachable,
                     runtimeHostResources
                   },
@@ -250,7 +275,8 @@ export const ResourceUsageStatusSegment = React.memo(
                 )}
               </TabsContent>
               <TabsContent value="ptys" className="min-h-0 data-[state=inactive]:hidden">
-                <ResourcePtyPanel
+                <ResourcePtyTabBody
+                  remoteHostLabel={isLocal ? null : (hostGroup?.label ?? '')}
                   active={controller.ptyViewActive}
                   inventory={controller.localPtyInventory}
                   actions={controller.ptyActions}

@@ -179,7 +179,7 @@ function stubHosts(): void {
   })
 }
 
-export const byHost380 = defineFixture({
+const byHostFixture = {
   width: 412,
   store: {
     workspaceSessionReady: true,
@@ -243,18 +243,17 @@ export const byHost380 = defineFixture({
       'repo-train::/srv/train': [tab('tab-gpu', 'repo-train::/srv/train', 'term-gpu-1', 'train.py')]
     }
   },
-  setup: stubHosts,
   render: () => (
     <div className="flex h-[640px] items-end justify-end">
       <ResourceUsageStatusSegment />
     </div>
   ),
-  interact: async (frame) => {
+  interact: async (frame: HTMLElement) => {
     frame.querySelector<HTMLButtonElement>('button[data-resource-manager-trigger]')?.click()
     for (let i = 0; i < 60; i++) {
       await new Promise(requestAnimationFrame)
       const popover = document.querySelector<HTMLElement>('[data-slot="popover-content"]')
-      if (popover?.querySelectorAll('[data-resource-host]').length === 4) {
+      if (popover?.querySelector('[data-resource-host]')) {
         popover.style.width = '380px'
         popover.style.maxHeight = '600px'
         break
@@ -263,4 +262,27 @@ export const byHost380 = defineFixture({
     // Leave time for each host's usage reading.
     await new Promise((resolve) => setTimeout(resolve, 400))
   }
+}
+
+function pickHost(hostId: string | null): () => void {
+  return () => {
+    stubHosts()
+    if (hostId) {
+      window.sessionStorage.setItem('orca.statusBar.resources.host', hostId)
+    } else {
+      window.sessionStorage.removeItem('orca.statusBar.resources.host')
+    }
+  }
+}
+
+export const pickedThisComputer380 = defineFixture({ ...byHostFixture, setup: pickHost(null) })
+
+export const pickedServer380 = defineFixture({
+  ...byHostFixture,
+  setup: pickHost('runtime:build-box')
+})
+
+export const pickedOldServer380 = defineFixture({
+  ...byHostFixture,
+  setup: pickHost('runtime:legacy')
 })

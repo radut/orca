@@ -14,7 +14,8 @@ import {
 } from './fleet-coordinators'
 import { FleetEventList } from './FleetEventList'
 import { FleetCoordinatorDialogs } from './FleetCoordinatorDialogs'
-import { FleetCoordinatorNode, OwnFleetCoordinatorNode } from './FleetCoordinatorNode'
+import { FleetCoordinatorNode } from './FleetCoordinatorNode'
+import { SettingsHostScopePicker } from '../settings/host-scope/SettingsHostScopePicker'
 import { FleetPoolsTab } from './FleetPoolsTab'
 import { FleetSectionError } from './FleetSectionError'
 
@@ -24,8 +25,8 @@ function isFleetTab(value: string): value is FleetTab {
   return value === 'hosts' || value === 'pools' || value === 'events'
 }
 
-/** Every coordinator this client reads as a tree of its workers; the selected one's pools,
- *  workers in detail and history, with the owner's actions. */
+/** One coordinator at a time, picked in the header like Settings picks its host: its tree of
+ *  workers, pools and history, with the owner's actions. */
 export default function FleetPage(): React.JSX.Element {
   const t = useTranslate()
   const closePage = useAppStore((s) => s.closeFleetPage)
@@ -40,6 +41,22 @@ export default function FleetPage(): React.JSX.Element {
   // Each open of the page (a sidebar button or menu) starts at the coordinator it named.
   useEffect(() => setSelected(opened), [opened, view.seq])
   const coordinators = useFleetCoordinators(opened)
+  const environments = useAppStore((s) => s.runtimeEnvironments)
+  const pickerEnvironments = useMemo(() => {
+    const keys = new Set(coordinators.map((c) => c.key))
+    return environments.filter((e) => keys.has(`env:${e.id}`))
+  }, [coordinators, environments])
+  const chooseHost = useCallback(
+    (target: FleetCoordinatorRef['target']) => {
+      const key = fleetTargetKey(target)
+      const next = coordinators.find((c) => c.key === key)
+      if (next) {
+        setSelected(next)
+        setSelectedOpen(true)
+      }
+    },
+    [coordinators]
+  )
   // The selected coordinator streams while its node is open or another tab shows it.
   const coordinator = useFleetCoordinator(selected, tab !== 'hosts' || selectedOpen)
   const { state } = coordinator
@@ -61,10 +78,14 @@ export default function FleetPage(): React.JSX.Element {
   return (
     <RailPage as="main">
       <RailPageHeader
-        title={
-          selected.label
-            ? t('fleet.page.titleOf', 'Fleet of {{name}}', { name: selected.label })
-            : t('fleet.page.title', 'Fleet')
+        title={t('fleet.page.title', 'Fleet')}
+        scope={
+          <SettingsHostScopePicker
+            scope={{ target: selected.target, available: true }}
+            environments={pickerEnvironments}
+            showLocal={coordinators.some((c) => c.key === 'local')}
+            onChoose={chooseHost}
+          />
         }
         meta={
           snapshot ? fleetCoordinatorLabel(t, snapshot.coordinator, coordinator.nowMs) : undefined
@@ -87,7 +108,7 @@ export default function FleetPage(): React.JSX.Element {
           <Tabs value={tab} onValueChange={(value) => setTab(isFleetTab(value) ? value : 'hosts')}>
             <TabsList>
               <TabsTrigger value="hosts">
-                {t('fleet.tab.hosts', 'Hosts ({{n}})', { n: coordinators.length })}
+                {t('fleet.tab.hosts', 'Hosts ({{n}})', { n: snapshot?.hosts.items.length ?? 0 })}
               </TabsTrigger>
               <TabsTrigger value="pools">
                 {t('fleet.tab.pools', 'Pools ({{n}})', {
@@ -100,23 +121,12 @@ export default function FleetPage(): React.JSX.Element {
             </TabsList>
             <TabsContent value="hosts">
               <div className="mt-3 space-y-3" data-fleet-coordinator-tree>
-                {coordinators.map((ref) =>
-                  ref.key === selected.key ? (
-                    <FleetCoordinatorNode
-                      key={ref.key}
-                      coordinator={coordinator}
-                      open={selectedOpen}
-                      onToggle={() => setSelectedOpen((v) => !v)}
-                      onShowPools={showPools}
-                    />
-                  ) : (
-                    <OwnFleetCoordinatorNode
-                      key={ref.key}
-                      coordinatorRef={ref}
-                      onShowPools={showPools}
-                    />
-                  )
-                )}
+                <FleetCoordinatorNode
+                  coordinator={coordinator}
+                  open={selectedOpen}
+                  onToggle={() => setSelectedOpen((v) => !v)}
+                  onShowPools={showPools}
+                />
               </div>
             </TabsContent>
             <TabsContent value="pools">
