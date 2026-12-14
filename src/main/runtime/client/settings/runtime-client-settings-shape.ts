@@ -20,6 +20,11 @@ import type {
 } from '../../../../shared/notifications/notification-settings-types'
 import type { SourceControlAiActionDefaults } from '../../../../shared/source-control/ai/recipes/source-control-ai-actions'
 import type { NativeChatDefaultSettings } from '../../../../shared/agent-launch/choices/structured-native-chat-launch-route'
+import {
+  mergeNativeChatAppearanceUpdate,
+  type HostChatPreferences,
+  type HostChatPreferenceUpdate
+} from '../../../../shared/settings/host-chat-preferences'
 
 export type RuntimeClientSettings = Pick<
   GlobalSettings,
@@ -81,7 +86,8 @@ export type RuntimeClientSettings = Pick<
   /** Where a phone's Linear account setup goes (the "New projects open on" host); the phone reads it once
    *  when setup starts so a later change cannot move the key. Absent on older hosts. */
   trackerAccountHost: ExecutionHostId
-} & ReportedHostOwnedSettings
+} & ReportedHostOwnedSettings &
+  HostChatPreferences
 
 export type HostTerminalThemeSettingKey =
   | 'terminalThemeDark'
@@ -175,7 +181,8 @@ export type RuntimeClientSettingsUpdate = Pick<
 > & {
   workspaceCleanupPolicy?: WorkspaceCleanupRulesInput
   hostNotifications?: Partial<HostNotificationSettings>
-} & Partial<HostOwnedSettings>
+} & Partial<HostOwnedSettings> &
+  HostChatPreferenceUpdate
 
 export function projectHostNotificationSettings(
   settings: NotificationSettings = getDefaultNotificationSettings()
@@ -186,7 +193,10 @@ export function projectHostNotificationSettings(
 
 export function buildRuntimeClientSettingsPatch(
   beforeSettings: Parameters<typeof legacyLaunchTextUpdates>[0] &
-    Pick<Partial<GlobalSettings>, 'workspaceCleanupPolicy' | 'notifications'>,
+    Pick<
+      Partial<GlobalSettings>,
+      'workspaceCleanupPolicy' | 'notifications' | 'nativeChatAppearance'
+    >,
   updates: RuntimeClientSettingsUpdate,
   platform: NodeJS.Platform
 ): Partial<GlobalSettings> {
@@ -195,10 +205,19 @@ export function buildRuntimeClientSettingsPatch(
     agentDefaultEnv,
     hostNotifications,
     workspaceCleanupPolicy,
+    nativeChatAppearance,
     ...otherUpdates
   } = updates
   return {
     ...otherUpdates,
+    ...(nativeChatAppearance !== undefined
+      ? {
+          nativeChatAppearance: mergeNativeChatAppearanceUpdate(
+            beforeSettings.nativeChatAppearance,
+            nativeChatAppearance
+          )
+        }
+      : {}),
     ...(workspaceCleanupPolicy !== undefined
       ? {
           workspaceCleanupPolicy: mergeWorkspaceCleanupRulesInput(
