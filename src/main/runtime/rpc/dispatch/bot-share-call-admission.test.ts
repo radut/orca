@@ -373,8 +373,7 @@ async function streamStatus(): Promise<string[]> {
   return streamed
 }
 
-const errorCode = (response: Awaited<ReturnType<typeof call>>) =>
-  response.ok ? null : response.error.code
+const errorCode = (r: Awaited<ReturnType<typeof call>>) => (r.ok ? null : r.error.code)
 
 describe('the share guard', () => {
   it('lists a teammate their own items by default and everyone’s when they ask, on the shared bot only', async () => {
@@ -792,8 +791,10 @@ describe('the share guard', () => {
         'agentSession.queuedMessageUpdate',
         'agentSession.queuedMessagesResume',
         'agentSession.queuedMessagesSendAll',
+        'agentSession.readCardStates',
         'agentSession.readVisual',
         'agentSession.readVisualImage',
+        'agentSession.writeCardState',
         'agentSession.respondToApproval',
         'agentSession.respondToQuestion',
         'agentSession.send',

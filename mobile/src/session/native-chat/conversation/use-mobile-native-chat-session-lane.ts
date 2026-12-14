@@ -60,6 +60,7 @@ export function useMobileNativeChatSessionLane({
     | 'nativeChatWorkerDock'
     | 'nativeChatPromptSuggestion'
     | 'nativeChatRewindUnavailable'
+    | 'nativeChatSendWithOutcome'
   >
 } {
   const appendComposerText: MobileComposerWriter = Object.assign(
@@ -137,7 +138,8 @@ export function useMobileNativeChatSessionLane({
       nativeChatWorkerApprovals: { ...workerApprovals, pairedServerAsks },
       nativeChatWorkerDock: workerDock,
       nativeChatPromptSuggestion: structured ? structuredSession.promptSuggestion : null,
-      nativeChatRewindUnavailable: structured ? structuredSession.rewindUnavailable : null
+      nativeChatRewindUnavailable: structured ? structuredSession.rewindUnavailable : null,
+      nativeChatSendWithOutcome: structured ? structuredSession.sendWithOutcome : null
     }
   }
 }
