@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { ArrowRightLeft } from 'lucide-react'
-import { toast } from 'sonner'
 import {
   DropdownMenuItem,
   DropdownMenuSub,
@@ -16,23 +15,19 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
-import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { getRuntimeTargetForWorktreeOwner } from '@/lib/files/access/file-owner-runtime-target'
 import { useBoundedHostRows } from '@/components/host-picker/use-bounded-host-rows'
 import { HostListSearchField } from '@/components/host-picker/HostListSearchField'
 import { HostListOverflowNote } from '@/components/host-picker/HostListOverflowNote'
+import type { WorkerDockMoveTarget } from '../../tools/tasks/dock/worker-dock-move'
 import {
-  readWorkerDockMoveTargets,
-  type WorkerDockMoveTarget
-} from '../../tools/tasks/dock/worker-dock-move'
+  chatMoveTargetRefusal,
+  loadChatMoveTargets,
+  runChatMove,
+  type ChatMoveSource
+} from './chat-move-actions'
 
-const HERE = 'here'
-const LOCAL = { kind: 'local' } as const
-
-/** The chat a move carries: a native chat, or a terminal pane running Claude or Codex. */
-export type ChatMoveSource =
-  | { kind: 'chat'; sessionId: string }
-  | { kind: 'terminal'; paneKey: string; worktreeId: string }
+export type { ChatMoveSource } from './chat-move-actions'
 
 /**
  * "Move to host…": this Orca seals the chat where it runs, rebuilds its worktree on the chosen
@@ -83,42 +78,16 @@ export function ChatMoveToHostMenuItem({
     return null
   }
   const load = async (): Promise<void> => {
-    try {
-      // This Orca coordinates every move: it is paired with the chat's host and the target.
-      const all = readWorkerDockMoveTargets(
-        await callRuntimeRpc(LOCAL, 'orchestration.workerMoveTargets', {})
-      )
-      setTargets(all.filter((target) => target.id !== (from ?? HERE)))
-    } catch {
-      setTargets([])
-    }
+    setTargets(await loadChatMoveTargets(from))
   }
   const move = async (target: WorkerDockMoveTarget): Promise<void> => {
-    const name = target.name ?? t('components.native-chat.move.thisComputer', 'this computer')
-    const pending = toast.loading(
-      t('components.native-chat.move.moving', 'Moving the chat to {{name}}…', { name })
-    )
-    try {
-      await callRuntimeRpc(LOCAL, 'orchestration.chatMove', {
-        source,
-        ...(from ? { from } : {}),
-        to: target.id
-      })
-      toast.success(t('components.native-chat.move.moved', 'Chat moved to {{name}}', { name }), {
-        id: pending
-      })
-      if (tabId) {
-        dispatchWorkspaceTabCommand({ type: 'close', target: { kind: 'tab', worktreeId, tabId } })
-      }
-      onMoved?.()
-    } catch (error) {
-      toast.error(
-        t('components.native-chat.move.failed', 'The chat was not moved: {{reason}}', {
-          reason: error instanceof Error ? error.message : String(error)
-        }),
-        { id: pending }
-      )
+    if (!(await runChatMove({ source, from, target, t }))) {
+      return
     }
+    if (tabId) {
+      dispatchWorkspaceTabCommand({ type: 'close', target: { kind: 'tab', worktreeId, tabId } })
+    }
+    onMoved?.()
   }
   return (
     <Sub
@@ -164,6 +133,7 @@ function ChatMoveHostRows({
   here: string
   onPick: (choice: WorkerDockMoveTarget) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const rows = useBoundedHostRows(
     choices.map((choice) => ({ id: choice.id, label: choice.name ?? here, choice }))
   )
@@ -173,7 +143,12 @@ function ChatMoveHostRows({
         <HostListSearchField value={rows.query} onChange={rows.setQuery} inMenu />
       ) : null}
       {rows.shown.map((row) => (
-        <Item key={row.id} onSelect={() => onPick(row.choice)}>
+        <Item
+          key={row.id}
+          disabled={chatMoveTargetRefusal(row.choice, t) !== null}
+          title={chatMoveTargetRefusal(row.choice, t) ?? undefined}
+          onSelect={() => onPick(row.choice)}
+        >
           {row.label}
         </Item>
       ))}

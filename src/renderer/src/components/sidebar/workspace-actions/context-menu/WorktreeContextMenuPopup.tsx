@@ -1,4 +1,10 @@
+import { useState } from 'react'
 import { WorktreeChatForkMenuItems } from './WorktreeChatForkMenuItems'
+import {
+  WorktreeMoveToHostMenuItem,
+  type WorktreeHostMoveRequest
+} from '../host-move/WorktreeMoveToHostMenuItem'
+import { WorktreeMoveToHostDialog } from '../host-move/WorktreeMoveToHostDialog'
 import {
   DropdownMenu,
   DropdownMenuItem,
@@ -48,6 +54,8 @@ export function WorktreeContextMenuPopup({
   agentRow: AgentRowMenuTarget | null
   openedFromKeyboard: boolean
 }): React.JSX.Element {
+  // Lives beside the menu: the confirm stays open after the menu closes.
+  const [hostMove, setHostMove] = useState<WorktreeHostMoveRequest | null>(null)
   const {
     batchDeleteWorktrees,
     contentClassName,
@@ -215,6 +223,13 @@ export function WorktreeContextMenuPopup({
                 disabled={isDeleting}
               />
               <WorktreeChatForkMenuItems worktreeId={worktree.id} disabled={isDeleting} />
+              <WorktreeMoveToHostMenuItem
+                worktreeId={worktree.id}
+                isFolder={folderWorkspaceId !== null}
+                agentPaneKey={openedFromAgentRow ? agentRowPaneKey(agentRow) : null}
+                disabled={isDeleting}
+                onPick={setHostMove}
+              />
               <WorktreeCopySubMenu model={model} />
               <WorktreeLineageSubMenu model={model} />
               <WorktreeProjectGroupSubMenu model={model} />
@@ -244,6 +259,12 @@ export function WorktreeContextMenuPopup({
         </AgentRowAwareMenuContent>
       </DropdownMenu>
       <WorktreeContextMenuOverlays model={model} />
+      <WorktreeMoveToHostDialog request={hostMove} onClose={() => setHostMove(null)} />
     </>
   )
+}
+
+/** The pane the agent row names; a sub-agent row has no tab of its own to move. */
+function agentRowPaneKey(row: AgentRowMenuTarget | null): string | null {
+  return row && row.agent.rowSource !== 'subagent' ? row.agent.paneKey : null
 }
