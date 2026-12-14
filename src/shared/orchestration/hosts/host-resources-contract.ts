@@ -13,6 +13,8 @@ export type HostResources = {
   load1: number | null
   /** Free space on the volume the host keeps worktrees on; null when it could not tell. */
   diskFreeMib: number | null
+  /** Size of that volume; absent from older hosts, null when it could not tell. */
+  diskTotalMib?: number | null
   /** Whether a pnpm content store already exists there (a warm dependency cache). */
   pnpmStore: boolean
 }

@@ -30,12 +30,17 @@ async function cgroupCpuLimit(): Promise<number | null> {
   return quota !== 'max' && Number.isFinite(cpus) && cpus > 0 ? cpus : null
 }
 
-/** Free disk where worktrees will go: the folder, or its nearest existing parent before it is made. */
-async function diskFreeMib(path: string): Promise<number | null> {
+export type VolumeSpaceMib = { freeMib: number; totalMib: number }
+
+/** Free and total disk where worktrees will go: the folder, or its nearest existing parent before it is made. */
+export async function readVolumeSpaceMib(path: string): Promise<VolumeSpaceMib | null> {
   for (let at = path; ; at = dirname(at)) {
     try {
       const stats = await statfs(at)
-      return Math.floor((stats.bavail * stats.bsize) / MIB)
+      return {
+        freeMib: Math.floor((stats.bavail * stats.bsize) / MIB),
+        totalMib: Math.floor((stats.blocks * stats.bsize) / MIB)
+      }
     } catch (error) {
       const missing = error instanceof Error && 'code' in error && error.code === 'ENOENT'
       if (!missing || dirname(at) === at) {
@@ -81,7 +86,7 @@ async function hasPnpmStore(): Promise<boolean> {
 export async function readHostResources(worktreeRoot: string | undefined): Promise<HostResources> {
   const total = ramTotalBytes()
   const [disk, pnpmStore, cpuLimit] = await Promise.all([
-    diskFreeMib(worktreeRoot || homedir()),
+    readVolumeSpaceMib(worktreeRoot || homedir()),
     hasPnpmStore(),
     cgroupCpuLimit()
   ])
@@ -92,7 +97,8 @@ export async function readHostResources(worktreeRoot: string | undefined): Promi
     cpuCount: cpuLimit === null ? cpus : Math.min(cpus, Math.max(1, Math.round(cpuLimit))),
     // Windows reports [0, 0, 0]: no load average there. In a pod this is the node's load.
     load1: process.platform === 'win32' ? null : Math.round(loadavg()[0] * 100) / 100,
-    diskFreeMib: disk,
+    diskFreeMib: disk?.freeMib ?? null,
+    diskTotalMib: disk?.totalMib ?? null,
     pnpmStore
   }
 }
