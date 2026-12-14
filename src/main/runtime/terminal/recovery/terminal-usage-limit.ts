@@ -23,6 +23,7 @@ import {
   observeTerminalLimitGate,
   rememberSettledOutcome,
   terminalLimitFailed,
+  workspacePinnedOutcome,
   type TerminalLimitSwitchOutcome,
   type TerminalUsageLimitDeps
 } from './terminal-usage-limit-detect'
@@ -176,8 +177,9 @@ export class TerminalUsageLimit {
       ? terminal.paneForKey(paneKey)
       : ((await terminal.panes()).find((candidate) => candidate.paneKey === paneKey) ?? null)
     const account = pane ? terminal.paneAccount(pane) : undefined
-    if (!pane || account === undefined) {
-      return UNMOVED
+    const pinned = pane && account !== undefined && workspacePinnedOutcome(adapter, pane.pty, limit)
+    if (!pane || account === undefined || pinned) {
+      return pinned || UNMOVED
     }
     const mover = this.deps.paneMover()
     const paneMoved = (): boolean => {

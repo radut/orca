@@ -28,6 +28,7 @@ import { resolveLinkedClaudeUsage, resolveLinkedCodexUsage } from './linked-acco
 import { linkedLoginSelection } from '../../agent-logins/agent-login-selection-route'
 import { resolveProviderUsagePolicy } from './provider-usage-policy'
 import { providerLiveUsageAccounts } from './provider-live-usage-accounts'
+import { installWorkspaceAccountPinStore } from './workspace-account-pin'
 
 export type ProviderAccountServices = {
   rateLimits: RateLimitService
@@ -62,6 +63,7 @@ export async function createProviderAccountServices(
     return method === 'gemini-api-key' || method === 'agent-platform' ? method : undefined
   }, onAntigravityChatAuthChanged)
   setAntigravityAccountSwitchingEnabled(accountSwitchingEnabled)
+  installWorkspaceAccountPinStore(store)
   const codexRuntimeHome = new CodexRuntimeHomeService(store)
   const codexAccounts = new CodexAccountService(
     store,
