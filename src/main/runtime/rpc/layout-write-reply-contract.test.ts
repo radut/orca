@@ -385,6 +385,9 @@ const NOT_LAYOUT_WRITES = new Set([
   'browser.tabAnnotations',
   'browser.tabProfileShow',
   'terminal.list',
+  'terminal.codeBlockRunSupport',
+  // Runs the block headless and returns its output; no tab opens.
+  'terminal.runCodeBlock',
   'terminal.chatAgentState',
   // Restarts the agent in the pane it already has.
   'terminal.restartAgent',

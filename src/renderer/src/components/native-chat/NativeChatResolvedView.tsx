@@ -55,6 +55,8 @@ import { useNativeChatLocalCommandAnswer } from './session/options/terminal/use-
 import { useNativeChatImageRuntimeContext } from './media/images/native-chat-image-runtime-context'
 import { appStoreActions } from '@/store/actions'
 import { useNativeChatAgentPresenceStatus } from './session/status/use-native-chat-agent-presence'
+import { NativeChatHostSetupContext } from './host-access/native-chat-host-setup'
+import { useNativeChatTerminalChatSetup } from './host-access/native-chat-terminal-chat-setup'
 
 export function NativeChatResolvedView({
   paneKey,
@@ -75,6 +77,7 @@ export function NativeChatResolvedView({
   const selectOwner = useMemo(() => createNativeChatRuntimeSelector(terminalTabId), [terminalTabId])
   const runtimeEnvironmentId = useAppStore(selectOwner)
   const imageRuntimeContext = useNativeChatImageRuntimeContext(terminalTabId)
+  const codeBlockSetup = useNativeChatTerminalChatSetup(imageRuntimeContext)
   const session = useNativeChatRetainedSession({
     paneKey,
     agent,
@@ -318,20 +321,28 @@ export function NativeChatResolvedView({
           ) : viewState.kind === 'empty' ? (
             <NativeChatEmptyState kind="empty" agent={agent} />
           ) : (
-            <NativeChatForkableTranscripts
-              fork={{ agent, sessionId, transcriptPath, terminalTabId, messages: session.messages }}
-              find={surface.find}
-              paneKey={paneKey}
-              ref={messageListRef}
-              session={sessionWithPending}
-              isVisible={isVisible}
-              isWorking={turnActive}
-              expandSignal={false}
-              {...turnTiming}
-              awaitingInput={awaitingInput}
-              deliveryNotices={deliveryNotices}
-              runtimeContext={imageRuntimeContext}
-            />
+            <NativeChatHostSetupContext.Provider value={codeBlockSetup}>
+              <NativeChatForkableTranscripts
+                fork={{
+                  agent,
+                  sessionId,
+                  transcriptPath,
+                  terminalTabId,
+                  messages: session.messages
+                }}
+                find={surface.find}
+                paneKey={paneKey}
+                ref={messageListRef}
+                session={sessionWithPending}
+                isVisible={isVisible}
+                isWorking={turnActive}
+                expandSignal={false}
+                {...turnTiming}
+                awaitingInput={awaitingInput}
+                deliveryNotices={deliveryNotices}
+                runtimeContext={imageRuntimeContext}
+              />
+            </NativeChatHostSetupContext.Provider>
           )}
         </NativeChatDockTranscript>
         <NativeChatDock active={isVisible}>
