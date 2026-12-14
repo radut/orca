@@ -7,12 +7,12 @@ import type {
   WorkerReviewChoice,
   WorkerReviewPolicyValue
 } from '../../../../shared/orchestration/worker-accounts/worker-review-policy'
-import type { ModelRelayGitScope } from '../../../model-relay/model-relay-launch-tokens'
+import type { CredentialGatewayGitScope } from '../../../credential-gateway/credential-gateway-launch-tokens'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import {
   grantIdFor,
-  grantRelayLaunch,
-  relayIssuer,
+  grantGatewayLaunch,
+  gatewayIssuer,
   type ReviewHandout
 } from './worker-account-grant-send'
 import { hostMayUseCoordinatorAccounts } from './worker-account-trust'
@@ -26,9 +26,9 @@ export function reviewGrantIdFor(requestKey: string, agent: WorkerAccountAgent):
   return `review-${digest.slice(0, 32)}`
 }
 
-/** Every relay grant a start can leave on its host: the worker's own and its review tokens. All
+/** Every gateway grant a start can leave on its host: the worker's own and its review tokens. All
  *  end together when the Dispatch settles, is stopped or abandoned. */
-export function startRelayGrantIds(requestKey: string): string[] {
+export function startGatewayGrantIds(requestKey: string): string[] {
   return [
     grantIdFor(requestKey),
     ...REVIEW_AGENTS.map((agent) => reviewGrantIdFor(requestKey, agent))
@@ -38,10 +38,10 @@ export function startRelayGrantIds(requestKey: string): string[] {
 export type ReviewGrant = { agent: WorkerAccountAgent; grantId: string; accountId: string }
 
 /**
- * Review launch tokens for one start (§7.8): per reviewer agent, a relay token bound to the start's
+ * Review launch tokens for one start (§7.8): per reviewer agent, a gateway token bound to the start's
  * grant family, reading the worker's repositories (never pushing) and using the model routes. Put on
  * the host like any grant; the host's review runs present them, never the worker. Empty when the
- * relay is off, the host may not use this coordinator's accounts, or the server takes no grants.
+ * gateway is off, the host may not use this coordinator's accounts, or the server takes no grants.
  */
 export async function grantReviewLaunches(args: {
   runtime: Pick<OrcaRuntimeService, 'getAccountsSnapshot'>
@@ -49,17 +49,17 @@ export async function grantReviewLaunches(args: {
   requestKey: string
   reviewers: readonly WorkerAccountAgent[]
   /** The worker's own scope; the review keeps only what it may read. */
-  gitScope: ModelRelayGitScope | null
+  gitScope: CredentialGatewayGitScope | null
   serverTakesGrants: boolean
   send: (grant: AccountGrantPutParamsValue, timeoutMs: number) => Promise<unknown>
 }): Promise<ReviewGrant[]> {
   const { server } = args
-  const readOnly: ModelRelayGitScope | null = args.gitScope
+  const readOnly: CredentialGatewayGitScope | null = args.gitScope
     ? { read: args.gitScope.read, push: null, protectedBranches: [] }
     : null
-  const relay = relayIssuer(readOnly, server.environmentId, server.peerFingerprint, false)
+  const gateway = gatewayIssuer(readOnly, server.environmentId, server.peerFingerprint, false)
   if (
-    !relay ||
+    !gateway ||
     !args.serverTakesGrants ||
     !hostMayUseCoordinatorAccounts(server.environmentId, server.peerFingerprint)
   ) {
@@ -68,15 +68,15 @@ export async function grantReviewLaunches(args: {
   const grants: ReviewGrant[] = []
   for (const agent of new Set(args.reviewers)) {
     const grantId = reviewGrantIdFor(args.requestKey, agent)
-    const ref = await grantRelayLaunch({
+    const ref = await grantGatewayLaunch({
       runtime: args.runtime,
       // No `account`: the coordinator's selected account, as for the worker's own start.
       params: {},
       serverName: server.name,
       grantId,
-      hostMayRelay: true,
+      hostMayUseGateway: true,
       agent,
-      relay,
+      gateway,
       send: args.send
     }).catch(() => {
       // Its put carries a token, so only that it failed is told; the worker starts without it.
@@ -109,7 +109,7 @@ export function installWorkerReviewPolicySource(source: ReviewPolicySource | nul
 
 /**
  * The review handout for one remote start: the review bot's choice for its workspace, plus a review
- * grant per reviewer agent. No grant (relay off, host not trusted with accounts) means no policy:
+ * grant per reviewer agent. No grant (gateway off, host not trusted with accounts) means no policy:
  * a review with nothing to run on is not handed out.
  */
 export function reviewHandoutFor(

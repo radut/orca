@@ -17,24 +17,26 @@ import { PAIRED_SERVER_ASKS_SCHEMA_SQL } from '../federation/paired-server-asks-
 import { WORKER_BOUND_TERMINAL_SCHEMA_SQL } from '../worker-terminal/worker-bound-terminals'
 import { FEDERATION_LEASE_SCHEMA_SQL } from '../federation/federation-lease-store'
 import { WAKE_HOLD_SCHEMA_SQL } from '../federation/wake-hold-store'
-import { RELAY_PAUSE_SCHEMA_SQL } from '../federation/relay-pause-store'
+import { GATEWAY_PAUSE_SCHEMA_SQL } from '../federation/gateway-pause-store'
 import { HOST_REGISTRY_SCHEMA_SQL } from '../hosts/host-registry-store'
 import { HOST_PLACEMENT_SCHEMA_SQL } from '../hosts/host-placement-store'
 import { HOST_WORK_NEEDS_SCHEMA_SQL } from '../hosts/host-work-needs-store'
 import { WORKER_ATTACHMENT_SCHEMA_SQL } from '../worker-dispatch/worker-attachment-store'
 import { HOST_JOB_SCHEMA_SQL } from '../hosts/host-job-store'
 import { HOST_POOL_SCHEMA_SQL } from '../hosts/host-pool-store'
-import { HOST_RELAY_CERT_SCHEMA_SQL } from '../hosts/host-relay-cert-store'
+import { HOST_GATEWAY_CERT_SCHEMA_SQL } from '../hosts/host-gateway-cert-store'
 import { HOST_REPO_SCHEMA_SQL } from '../hosts/host-repo-store'
 import { HOST_DRAIN_SCHEMA_SQL } from '../hosts/host-drain-store'
 import { HOST_FLEET_ROLE_SCHEMA_SQL } from '../hosts/host-fleet-role-store'
 import { WORKER_JOIN_SCHEMA_SQL } from '../../worker-join/worker-join-schema'
 import { FLEET_EVENT_SCHEMA_SQL } from '../fleet/fleet-event-store'
 import { QUEUED_MOVE_SCHEMA_SQL } from '../fleet/queued-move-store'
+import { renameLegacyGatewayTables } from './credential-gateway-table-rename'
 
 export function createTables(this: OrchestrationDb): void {
+  renameLegacyGatewayTables(this)
   this.db.exec(
-    `${createCoreTablesSql()}\n${createGraphTablesSql()}\n${REMOVED_WORK_SCHEMA_SQL}\n${BOT_REQUEST_SCHEMA_SQL}\n${BOT_REQUEST_OUTCOME_SCHEMA_SQL}\n${BOT_REQUEST_PENDING_NOTICE_SCHEMA_SQL}\n${BOT_CONVERSATION_ACTS_FOR_SCHEMA_SQL}\n${BOT_RUN_RESEND_SCHEMA_SQL}\n${MAIL_WAKE_ATTEMPT_SCHEMA_SQL}\n${REMOTE_OWNED_SCHEMA_SQL}\n${PEER_RUN_SCHEMA_SQL}\n${WORKER_PRESENCE_SCHEMA_SQL}\n${PAIRED_SERVER_ASKS_SCHEMA_SQL}\n${WORKER_BOUND_TERMINAL_SCHEMA_SQL}\n${FEDERATION_LEASE_SCHEMA_SQL}\n${WAKE_HOLD_SCHEMA_SQL}\n${RELAY_PAUSE_SCHEMA_SQL}\n${SESSION_ARCHIVE_SCHEMA_SQL}\n${HOST_REGISTRY_SCHEMA_SQL}\n${HOST_PLACEMENT_SCHEMA_SQL}\n${HOST_JOB_SCHEMA_SQL}\n${HOST_POOL_SCHEMA_SQL}\n${HOST_RELAY_CERT_SCHEMA_SQL}\n${HOST_REPO_SCHEMA_SQL}\n${HOST_WORK_NEEDS_SCHEMA_SQL}\n${WORKER_ATTACHMENT_SCHEMA_SQL}\n${HOST_DRAIN_SCHEMA_SQL}\n${FLEET_EVENT_SCHEMA_SQL}\n${QUEUED_MOVE_SCHEMA_SQL}\n${WORKER_JOIN_SCHEMA_SQL}\n${HOST_FLEET_ROLE_SCHEMA_SQL}`
+    `${createCoreTablesSql()}\n${createGraphTablesSql()}\n${REMOVED_WORK_SCHEMA_SQL}\n${BOT_REQUEST_SCHEMA_SQL}\n${BOT_REQUEST_OUTCOME_SCHEMA_SQL}\n${BOT_REQUEST_PENDING_NOTICE_SCHEMA_SQL}\n${BOT_CONVERSATION_ACTS_FOR_SCHEMA_SQL}\n${BOT_RUN_RESEND_SCHEMA_SQL}\n${MAIL_WAKE_ATTEMPT_SCHEMA_SQL}\n${REMOTE_OWNED_SCHEMA_SQL}\n${PEER_RUN_SCHEMA_SQL}\n${WORKER_PRESENCE_SCHEMA_SQL}\n${PAIRED_SERVER_ASKS_SCHEMA_SQL}\n${WORKER_BOUND_TERMINAL_SCHEMA_SQL}\n${FEDERATION_LEASE_SCHEMA_SQL}\n${WAKE_HOLD_SCHEMA_SQL}\n${GATEWAY_PAUSE_SCHEMA_SQL}\n${SESSION_ARCHIVE_SCHEMA_SQL}\n${HOST_REGISTRY_SCHEMA_SQL}\n${HOST_PLACEMENT_SCHEMA_SQL}\n${HOST_JOB_SCHEMA_SQL}\n${HOST_POOL_SCHEMA_SQL}\n${HOST_GATEWAY_CERT_SCHEMA_SQL}\n${HOST_REPO_SCHEMA_SQL}\n${HOST_WORK_NEEDS_SCHEMA_SQL}\n${WORKER_ATTACHMENT_SCHEMA_SQL}\n${HOST_DRAIN_SCHEMA_SQL}\n${FLEET_EVENT_SCHEMA_SQL}\n${QUEUED_MOVE_SCHEMA_SQL}\n${WORKER_JOIN_SCHEMA_SQL}\n${HOST_FLEET_ROLE_SCHEMA_SQL}`
   )
   // Unreleased builds saved each send's fence as NOT NULL; nothing reads it, and new rows carry none.
   if (this.hasColumn('structured_mail_sends', 'fence')) {

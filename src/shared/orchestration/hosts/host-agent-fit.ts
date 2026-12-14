@@ -1,7 +1,7 @@
 import { COORDINATOR_HOST_ID, type HostLogin, type RegisteredHost } from './host-registry-contract'
 
 /** The tiers whose agents may run on this coordinator's accounts (owner: handed a login;
- *  restricted: through its relay), as worker-account-trust decides at launch. */
+ *  restricted: through its gateway), as worker-account-trust decides at launch. */
 export const COORDINATOR_ACCOUNT_TIERS: readonly string[] = ['owner', 'restricted']
 
 /** Agents whose hosts report their logins; only for these can a shared login be seen. */
@@ -40,7 +40,7 @@ export function agentRefusal(
   agent: string,
   all: readonly HostWithLogins[],
   coordinatorLogins: readonly HostLogin[] | null,
-  /** The agent runs on one of this coordinator's accounts (handed out or relayed), not the host's. */
+  /** The agent runs on one of this coordinator's accounts (handed out or through the gateway), not the host's. */
   viaCoordinatorAccount = false
 ): string | null {
   if (host.environmentId === COORDINATOR_HOST_ID) {
@@ -57,7 +57,7 @@ export function agentRefusal(
     return `has no ${agent} CLI`
   }
   // Pool members are made fresh by a recipe and hold no logins of their own (the coordinator's
-  // relay serves them); they are never admitted or refused by logins.
+  // gateway serves them); they are never admitted or refused by logins.
   if (
     viaCoordinatorAccount ||
     !LOGIN_REPORTING_AGENTS.includes(agent) ||

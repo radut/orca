@@ -12,7 +12,7 @@ import type { PlacementCandidate } from '../../../../shared/orchestration/hosts/
 import { readHostLeaseStates } from './host-lease-states'
 import { hostFactsAreFresh, probeHostFacts, type HostFactsRuntime } from './host-facts'
 import { readHostLogins } from './host-logins'
-import { rememberPairing } from './relay/relay-git-mapping'
+import { rememberPairing } from './credential-gateway/gateway-git-mapping'
 import { readHostResources } from '../../hosts/host-resources'
 import { drainingHostIds } from '../db/hosts/host-drain-store'
 import { isFleetDashboardOn, type FleetSwitchHost } from '../fleet-dashboard/fleet-dashboard-switch'
