@@ -12,6 +12,7 @@ import type {
   FederationServerLease
 } from '../../../../shared/orchestration/federation/federation-lease-contract'
 import type { FleetEventInput } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import { onPoolPodChange, type PoolPodChange } from '../worker-join/pool-manager/pool-pod-changes'
 import { noteFleetChanged, recordFleetEvent } from './fleet-event-bus'
 import { isFleetDashboardOn } from './fleet-dashboard-switch'
 
@@ -70,6 +71,7 @@ export function moveToFleet(db: OrchestrationDb, move: MovedWorker): FleetEventI
     name: move.toName,
     dispatchId: move.toDispatchId,
     fromName: move.fromName || hostName(db, move.fromEnvironmentId),
+    fromDispatchId: move.fromDispatchId,
     toName: move.toName,
     turn: move.turn
   }
@@ -101,6 +103,18 @@ export function poolChangeToFleet(change: PoolMemberChange): FleetEventInput | n
   return null
 }
 
+/** An on-demand pool's pod made or deleted, under the same kinds as a recipe pool's members. */
+export function podChangeToFleet(change: PoolPodChange): FleetEventInput {
+  return {
+    ...NO_IDS,
+    kind: change.change === 'created' ? 'pool_member_created' : 'pool_member_removed',
+    environmentId: change.environmentId,
+    name: change.pod,
+    pool: change.pool,
+    reason: change.reason
+  }
+}
+
 export function waitToFleet(note: PlacementWaitNote): FleetEventInput {
   return {
     ...NO_IDS,
@@ -130,6 +144,7 @@ export function installFleetEventRecorder(runtime: RecorderRuntime): () => void 
       }
     }),
     onPoolMemberChange((change) => record(poolChangeToFleet(change))),
+    onPoolPodChange((change) => record(podChangeToFleet(change))),
     onPlacementWait((note) => record(waitToFleet(note))),
     // Facts and placed needs change a host's room with no transition; open dashboards re-read.
     onHostStateWritten(() => noteFleetChanged())

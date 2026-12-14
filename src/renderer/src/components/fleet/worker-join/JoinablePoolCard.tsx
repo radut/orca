@@ -13,6 +13,7 @@ import {
   poolMode
 } from '../../../../../shared/orchestration/worker-join/pool-on-demand-settings'
 
+import { FleetHistorySection } from '../FleetHistorySection'
 /** A joinable pool: its seats, pod size and image, and how to install it. */
 export function JoinablePoolCard({
   details,
@@ -129,6 +130,7 @@ export function JoinablePoolCard({
         ))}
       </dl>
       <JoinablePoolActions details={details} join={join} />
+      <FleetHistorySection scope={{ kind: 'pool', pool: pool.name }} />
     </section>
   )
 }
