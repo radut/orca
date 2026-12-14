@@ -36,7 +36,8 @@ import type { MobileNativeChatHostOutage } from './status/mobile-native-chat-hos
 import { MobileMarkdownLinksContext } from '../../components/markdown/links/mobile-markdown-links-context'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { useStopReadAloudWithChat } from '../../platform/read-aloud/read-aloud-turn'
+import { useChatOverlayStatus } from './status/use-mobile-chat-overlay-status'
+import { nativeChatImageHandlers } from './composer/attachments/mobile-native-chat-image-handlers'
 
 export type MobileNativeChatOverlayProps = {
   controller: MobileNativeChatController
@@ -119,6 +120,7 @@ export function MobileNativeChatOverlayContent({
 }: MobileNativeChatOverlayProps): React.JSX.Element {
   const session = controller.nativeChatSession
   const agent = controller.nativeChatAgent ?? ''
+  const agentNotice = useChatOverlayStatus(controller, activeSessionTabId, sessionId, sendSurfaceId)
   const fullContent = useMobileNativeChatMessageDetail(
     session.messages,
     controller.nativeChatItemSource
@@ -168,7 +170,6 @@ export function MobileNativeChatOverlayContent({
   })
   const visuals = useMobileNativeChatVisualRenderer(controller.nativeChatVisualSource)
   const replyReveals = useMobileNativeChatReplyReveals(folded, streaming !== null, sendSurfaceId)
-  useStopReadAloudWithChat(sendSurfaceId)
   const itemSource = controller.nativeChatItemSource
   const detailSource = useMobileNativeChatDetailSource(itemSource, fullContent.detail)
   const { mentionFiles, markdownLinks, openFile } = useMobileNativeChatFiles({
@@ -351,16 +352,10 @@ export function MobileNativeChatOverlayContent({
                       composerScopeKey={controller.chatComposerScopeKey}
                       draftKey={controller.chatDraftKey}
                       onComposerTextChange={controller.setChatComposerText}
-                      onAttachImages={
-                        controller.nativeChatAcceptsImages
-                          ? (pick) => void images.attachImage(pick)
-                          : undefined
-                      }
-                      onPasteImages={
-                        controller.nativeChatAcceptsImages
-                          ? (paste) => void images.attachImage(paste)
-                          : undefined
-                      }
+                      {...nativeChatImageHandlers(
+                        controller.nativeChatAcceptsImages,
+                        images.attachImage
+                      )}
                       attachments={images.attachments}
                       onRemoveAttachment={images.removeAttachment}
                       isAttaching={images.isAttaching}
@@ -373,6 +368,7 @@ export function MobileNativeChatOverlayContent({
                       onMicPressOut={onMicPressOut}
                       inputLockReason={inputLockReason}
                       hostOutage={hostOutage}
+                      agentNotice={agentNotice}
                       sendErrorMessage={
                         continueFailed
                           ? t(
