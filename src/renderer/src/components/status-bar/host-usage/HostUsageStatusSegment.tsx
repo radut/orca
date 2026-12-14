@@ -34,7 +34,7 @@ import type { FleetHistory } from '../../../../../shared/orchestration/fleet-das
 import { fleetOffer } from '../../fleet/fleet-coordinators'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
-/** CPU, RAM and disk of the host the focused workspace runs on; hidden when it reports none. */
+/** CPU, memory and disk of the host the focused workspace runs on; hidden when it reports none. */
 export function HostUsageStatusSegment(): React.JSX.Element | null {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
@@ -79,7 +79,7 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
   const lines = metrics.map((metric) => hostUsageLine(t, metric, res))
   const letters: Record<HostMetricId, string> = {
     cpu: t('statusBar.hostUsage.cpuLetter', 'C'),
-    memory: t('statusBar.hostUsage.ramLetter', 'R'),
+    memory: t('statusBar.hostUsage.ramLetter', 'M'),
     disk: t('statusBar.hostUsage.diskLetter', 'D'),
     slots: ''
   }
@@ -195,7 +195,7 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
   )
 }
 
-/** "CPU 2% · load 0.3 · 8 cores", "RAM 4.7 of 7.8 GiB", "Disk 214.0 GiB free of 500.0 GiB". */
+/** "CPU 2% · load 0.3 · 8 cores", "Memory 4.7 of 7.8 GiB", "Disk 214.0 GiB free of 500.0 GiB". */
 function hostUsageLine(t: Translate, metric: HostMetric, res: HostResources): string {
   switch (metric.id) {
     case 'cpu':
@@ -206,7 +206,7 @@ function hostUsageLine(t: Translate, metric: HostMetric, res: HostResources): st
             detail: metric.detail
           })
     case 'memory':
-      return t('statusBar.hostUsage.ramDetail', 'RAM {{used}} of {{total}} GiB', hostRamGib(res))
+      return t('statusBar.hostUsage.ramDetail', 'Memory {{used}} of {{total}} GiB', hostRamGib(res))
     case 'disk': {
       if (res.diskFreeMib === null) {
         return ''
