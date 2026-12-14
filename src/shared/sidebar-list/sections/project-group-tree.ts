@@ -1,6 +1,7 @@
 // The sidebar's project-group tree: which groups and projects show, in what order and depth.
 // The desktop sidebar and the paired phone both list through this walk.
 import type { ProjectGroup } from '../../project/groups/project-group-types'
+import { isReviewProjectGroup } from '../../project/groups/review-project-group'
 import type { ProjectSectionEntry, ProjectSectionRepo } from './project-section-grouping'
 import type { Repo } from '../../repository/repo-types'
 import type { ProjectOrderBy } from '../../ui-chrome/ui-chrome-types'
@@ -152,7 +153,8 @@ export function walkProjectGroupTree<V extends GroupedProjectEntry>(
 
   const walkProjectGroup = (projectGroup: ProjectGroup, depth: number): void => {
     const count = getProjectGroupSubtreeCount(projectGroup.id)
-    if (hideEmptyGroups && count === 0) {
+    // An empty review group is orchestration scaffolding; every host keeps one.
+    if (count === 0 && (hideEmptyGroups || isReviewProjectGroup(projectGroup))) {
       return
     }
     const repoEntries = sortRepoEntriesWithinGroup(groupByProjectGroupId.get(projectGroup.id) ?? [])
