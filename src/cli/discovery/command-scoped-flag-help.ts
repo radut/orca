@@ -203,12 +203,15 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
       '--retry-of <dispatch_id> Retry a failed Dispatch in its workspace unless --worktree or --terminal is set'
   },
   'orchestration worker-move': {
-    force:
-      '--force                Move now: cut the turn in progress instead of waiting for it to end'
+    force: '--force                Cut a turn in progress and move now instead of queueing the move'
   },
   'orchestration host-remove': {
     force:
-      '--force                Remove with its workers; refused from the CLI (use the Orca app or a paired phone)'
+      '--force                Remove with its workers (app and phone only; refused from the CLI)'
+  },
+  'worktree move': {
+    force:
+      '--force                Move chats that are in a turn: the turn is cut and the agent resumes there'
   },
   'orchestration run-show': {
     removed: '--removed              List the Tasks, Dispatches and workers removed from this Run',
@@ -217,10 +220,6 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'worktree rm': {
     force:
       '--force                Remove anyway: discards uncommitted and untracked files and unpushed submodule work, deletes a folder Git no longer tracks, and skips proof that terminals and agent sessions stopped; does not force branch deletion'
-  },
-  'worktree move': {
-    force:
-      '--force                Move chats that are in a turn: the turn is cut and the agent resumes there'
   },
   'worktree set': {
     unread: '--unread               Mark the workspace unread in the sidebar',
