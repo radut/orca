@@ -5607,6 +5607,30 @@
       "connectionChanged": "Orca サーバーとの接続が変更されました。再試行してください。",
       "targetCheckTimedOut": "実行中の Orca サーバーの確認がタイムアウトしました。",
       "desktopUpdateRequired": "この項目を編集するかリポジトリのオプションを読み込むには、Orca デスクトップを更新してください。"
+    },
+    "aiReview": {
+      "auto": "Agent のターンごとにレビュー",
+      "branch": "ブランチ vs {{baseRef}}",
+      "failed": "AI レビューを利用できません。このワークスペースが動くホストの Orca を更新してください。",
+      "findingCount": "指摘: {{total}}",
+      "findings": "指摘",
+      "interrupted": "レビューが中断されました",
+      "reviewers": "レビュアー",
+      "run": "レビューを実行",
+      "runAgain": "もう一度実行",
+      "severityBlocker": "ブロッカー",
+      "severityNit": "軽微",
+      "severityNote": "メモ",
+      "severityShouldFix": "修正推奨",
+      "stateCanceled": "キャンセル済み",
+      "stateDone": "完了",
+      "stateFailed": "失敗",
+      "stateQueued": "待機中",
+      "stateRunning": "レビュー中…",
+      "status": "状態",
+      "stop": "レビューを停止",
+      "title": "AI でレビュー",
+      "uncommitted": "未コミット"
     }
   },
   "tasks": {

@@ -5763,6 +5763,30 @@
       "connectionChanged": "A conexão com o servidor Orca mudou. Tente novamente.",
       "targetCheckTimedOut": "Tempo esgotado ao confirmar o servidor Orca de execução.",
       "desktopUpdateRequired": "Atualize o Orca desktop para editar este item ou carregar as opções do repositório."
+    },
+    "aiReview": {
+      "auto": "Revisar após cada turno do agente",
+      "branch": "Branch vs {{baseRef}}",
+      "failed": "Revisar com IA não está disponível. Atualize o Orca no host deste espaço de trabalho.",
+      "findingCount": "Achados: {{total}}",
+      "findings": "Achados",
+      "interrupted": "Revisão interrompida",
+      "reviewers": "Revisores",
+      "run": "Executar revisão",
+      "runAgain": "Executar de novo",
+      "severityBlocker": "Bloqueante",
+      "severityNit": "Detalhe",
+      "severityNote": "Nota",
+      "severityShouldFix": "Deve corrigir",
+      "stateCanceled": "Cancelado",
+      "stateDone": "Concluído",
+      "stateFailed": "Falhou",
+      "stateQueued": "Aguardando",
+      "stateRunning": "Revisando…",
+      "status": "Status",
+      "stop": "Parar revisão",
+      "title": "Revisar com IA",
+      "uncommitted": "Não commitadas"
     }
   },
   "tasks": {

@@ -5919,6 +5919,30 @@
       "connectionChanged": "Подключение к серверу Orca изменилось. Попробуйте снова.",
       "targetCheckTimedOut": "Истекло время ожидания подтверждения выполняющего сервера Orca.",
       "desktopUpdateRequired": "Обновите десктопную версию Orca, чтобы редактировать этот элемент или загрузить параметры его репозитория."
+    },
+    "aiReview": {
+      "auto": "Ревью после каждого хода агента",
+      "branch": "Ветка против {{baseRef}}",
+      "failed": "Ревью с ИИ недоступно. Обновите Orca на хосте этого рабочего пространства.",
+      "findingCount": "Замечания: {{total}}",
+      "findings": "Замечания",
+      "interrupted": "Ревью прервано",
+      "reviewers": "Ревьюеры",
+      "run": "Запустить ревью",
+      "runAgain": "Запустить снова",
+      "severityBlocker": "Блокер",
+      "severityNit": "Мелочь",
+      "severityNote": "Заметка",
+      "severityShouldFix": "Стоит исправить",
+      "stateCanceled": "Отменено",
+      "stateDone": "Готово",
+      "stateFailed": "Ошибка",
+      "stateQueued": "Ожидание",
+      "stateRunning": "Идёт ревью…",
+      "status": "Статус",
+      "stop": "Остановить ревью",
+      "title": "Ревью с ИИ",
+      "uncommitted": "Незакоммиченные"
     }
   },
   "tasks": {

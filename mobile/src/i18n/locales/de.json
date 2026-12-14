@@ -5611,6 +5611,30 @@
       "connectionChanged": "Die Verbindung zum Orca-Server hat sich geändert. Erneut versuchen.",
       "targetCheckTimedOut": "Zeitüberschreitung beim Bestätigen des ausführenden Orca-Servers.",
       "desktopUpdateRequired": "Aktualisiere Orca Desktop, um diesen Eintrag zu bearbeiten oder dessen Repository-Optionen zu laden."
+    },
+    "aiReview": {
+      "auto": "Nach jedem Agenten-Zug prüfen",
+      "branch": "Branch vs. {{baseRef}}",
+      "failed": "„Mit KI prüfen“ ist nicht verfügbar. Aktualisiere Orca auf dem Host dieses Workspaces.",
+      "findingCount": "Befunde: {{total}}",
+      "findings": "Befunde",
+      "interrupted": "Review unterbrochen",
+      "reviewers": "Reviewer",
+      "run": "Review starten",
+      "runAgain": "Erneut ausführen",
+      "severityBlocker": "Blocker",
+      "severityNit": "Kleinigkeit",
+      "severityNote": "Hinweis",
+      "severityShouldFix": "Sollte behoben werden",
+      "stateCanceled": "Abgebrochen",
+      "stateDone": "Fertig",
+      "stateFailed": "Fehlgeschlagen",
+      "stateQueued": "Wartet",
+      "stateRunning": "Prüft…",
+      "status": "Status",
+      "stop": "Review stoppen",
+      "title": "Mit KI prüfen",
+      "uncommitted": "Nicht committet"
     }
   },
   "tasks": {

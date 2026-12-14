@@ -5613,6 +5613,30 @@
       "connectionChanged": "Orca 서버 연결이 변경되었습니다. 다시 시도하세요.",
       "targetCheckTimedOut": "실행 중인 Orca 서버를 확인하는 중 시간이 초과되었습니다.",
       "desktopUpdateRequired": "이 항목을 편집하거나 저장소 옵션을 불러오려면 Orca 데스크톱을 업데이트하세요."
+    },
+    "aiReview": {
+      "auto": "에이전트 턴마다 리뷰",
+      "branch": "브랜치 vs {{baseRef}}",
+      "failed": "AI 리뷰를 사용할 수 없습니다. 이 워크스페이스가 실행되는 호스트의 Orca를 업데이트하세요.",
+      "findingCount": "발견 사항: {{total}}",
+      "findings": "발견 사항",
+      "interrupted": "리뷰가 중단됨",
+      "reviewers": "리뷰어",
+      "run": "리뷰 실행",
+      "runAgain": "다시 실행",
+      "severityBlocker": "차단",
+      "severityNit": "사소함",
+      "severityNote": "참고",
+      "severityShouldFix": "수정 권장",
+      "stateCanceled": "취소됨",
+      "stateDone": "완료",
+      "stateFailed": "실패",
+      "stateQueued": "대기 중",
+      "stateRunning": "리뷰 중…",
+      "status": "상태",
+      "stop": "리뷰 중지",
+      "title": "AI로 리뷰",
+      "uncommitted": "커밋 전"
     }
   },
   "tasks": {
