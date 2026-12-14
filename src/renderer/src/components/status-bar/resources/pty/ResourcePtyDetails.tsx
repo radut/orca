@@ -6,6 +6,8 @@ import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import type { ResourcePtyRow } from './resource-pty-view-model'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import { DATE_TIME_NUMERIC } from '../../../../../../shared/i18n/regional-date-time-format'
 
 export function resourcePtyBindingLabel(
   binding: ResourcePtyRow['binding'],
@@ -71,7 +73,9 @@ export function ResourcePtyDetails({
     ],
     [
       t('resourceManager.pty.observationTime', 'Observation time'),
-      observedAt === null ? unavailable : new Date(observedAt).toLocaleString(intlLocale),
+      observedAt === null
+        ? unavailable
+        : uiDateTimeFormat(DATE_TIME_NUMERIC, intlLocale).format(new Date(observedAt)),
       false
     ]
   ]
