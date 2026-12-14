@@ -222,9 +222,17 @@ function hasCommit(cwd: string, sha: string): Promise<boolean> {
   return gitSucceeds(cwd, ['cat-file', '-e', `${sha}^{commit}`])
 }
 
+const RESUMED_SUFFIX = /-resumed-\d+$/
+
+/** The branch a restore names from: a worker moved before keeps one counter, not a chain of them. */
+export function restoreBranchBase(branch: string): string {
+  return branch.replace(RESUMED_SUFFIX, '') || branch
+}
+
 async function freeBranchName(repoPath: string, wanted: string): Promise<string> {
+  const base = restoreBranchBase(wanted)
   for (let attempt = 0; attempt <= MAX_BRANCH_SUFFIX; attempt += 1) {
-    const name = attempt === 0 ? wanted : `${wanted}-resumed-${attempt}`
+    const name = attempt === 0 ? base : `${base}-resumed-${attempt}`
     const valid = await gitSucceeds(repoPath, ['check-ref-format', '--branch', name])
     const taken = await gitSucceeds(repoPath, ['show-ref', '--verify', '-q', `refs/heads/${name}`])
     if (valid && !taken) {
@@ -258,9 +266,10 @@ export async function findRestoredWorktree(
   repo: Pick<PackedRepo, 'head' | 'branch'>
 ): Promise<{ path: string; branch: string; dirty: boolean } | null> {
   const { head } = repo
-  // Only a branch a restore makes: the archived name, or one with a -resumed-<n> suffix.
+  // Only a branch a restore makes: the archived name's base, bare or with one -resumed-<n> suffix.
+  const base = repo.branch === null ? null : restoreBranchBase(repo.branch)
   const restoreBranch = (branch: string): boolean =>
-    repo.branch === null || branch === repo.branch || branch.startsWith(`${repo.branch}-resumed-`)
+    base === null || restoreBranchBase(branch) === base
   const listed = await gitOrNull(repoPath, ['worktree', 'list', '--porcelain'])
   for (const entry of (listed ?? '').split('\n\n')) {
     const fields = new Map(
