@@ -131,6 +131,7 @@ export function useResourceUsageStatusController() {
     openSlices.getResourceUsageDeferredSshSessionIdsByTabId(s, tabActive)
   )
   const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
+  const sshTargetLabels = useAppStore((s) => s.sshTargetLabels)
   const runtimeEnvironmentIds = useMemo(
     () =>
       collectRuntimeResourceEnvironmentIds([
@@ -235,6 +236,9 @@ export function useResourceUsageStatusController() {
     orphansActive: tabActive,
     resourceSnapshot: snapshot,
     runtimeHostResources,
+    runtimeHostNotices,
+    runtimeEnvironments,
+    sshTargetLabels,
     sessions,
     resourceSessionBindings,
     repos,
@@ -307,9 +311,6 @@ export function useResourceUsageStatusController() {
     setPopoverBodyNode,
     daemonActions,
     resourceSnapshot: snapshot,
-    memoryUnavailable: snapshot === null && memorySnapshotError !== null,
-    runtimeHostResources,
-    runtimeHostNotices,
     spaceScanReady,
     recordFeatureInteraction,
     ...derived,

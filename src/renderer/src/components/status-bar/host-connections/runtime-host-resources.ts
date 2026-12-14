@@ -99,21 +99,27 @@ export function toRuntimeHostResourceSamples(
   return samples
 }
 
-/** A paired server the panel cannot sample: shown as a row whose memory is unknown, not zero. */
-export type RuntimeHostResourceNotice = { environmentId: string; hostLabel: string; reason: string }
+/** A paired server the panel cannot sample: shown as a host whose memory is unknown, not zero. */
+export type RuntimeHostResourceNotice = {
+  environmentId: string
+  hostLabel: string
+  status: 'unreachable' | 'update-required'
+  reason: string
+}
 
 export function getRuntimeHostResourceNotices(
   results: Readonly<Record<string, RuntimeHostResourceResult>>,
   hostLabel: (environmentId: string) => string,
   t: Translate = translate
 ): RuntimeHostResourceNotice[] {
-  return Object.entries(results).flatMap(([environmentId, result]) => {
+  return Object.entries(results).flatMap(([environmentId, result]): RuntimeHostResourceNotice[] => {
     if (result.status === 'unreachable') {
       const label = hostLabel(environmentId)
       return [
         {
           environmentId,
           hostLabel: label,
+          status: 'unreachable',
           reason: t(
             'auto.components.status.bar.ResourceUsageStatusSegment.8a0472ab54',
             "Couldn't reach {{value0}}; its resources are unknown.",
@@ -128,11 +134,8 @@ export function getRuntimeHostResourceNotices(
         {
           environmentId,
           hostLabel: label,
-          reason: t(
-            'auto.components.status.bar.ResourceUsageStatusSegment.1ea066b73f',
-            'Update {{value0}} to see its resources.',
-            { value0: label }
-          )
+          status: 'update-required',
+          reason: t('resourceManager.host.needsUpdate', 'Per-workspace data needs an Orca update')
         }
       ]
     }

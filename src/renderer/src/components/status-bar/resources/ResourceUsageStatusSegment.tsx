@@ -56,10 +56,9 @@ export const ResourceUsageStatusSegment = React.memo(
       resourceSnapshot,
       memoryUnavailable,
       runtimeHostResources,
-      runtimeHostNotices,
       spaceScanReady,
       recordFeatureInteraction,
-      unifiedRepos,
+      hostGroups,
       teammateRows,
       orphanCount,
       triggerSessionCount,
@@ -224,7 +223,7 @@ export const ResourceUsageStatusSegment = React.memo(
                 {renderResourceUsagePopoverBody(
                   {
                     setPopoverBodyNode,
-                    unifiedRepos,
+                    hostGroups,
                     teammateRows,
                     resourceSnapshot,
                     memoryUnavailable,
@@ -245,7 +244,6 @@ export const ResourceUsageStatusSegment = React.memo(
                     appCollapsed,
                     setAppCollapsed,
                     daemonUnreachable,
-                    runtimeHostNotices,
                     runtimeHostResources
                   },
                   t
