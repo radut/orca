@@ -63,6 +63,7 @@
       "savedOn": "Gespeichert auf {{host}}",
       "newCode": "Neuen Code anfordern",
       "openPage": "Anmeldeseite öffnen",
+      "paste": "Einfügen",
       "pasteStep": "Code einfügen",
       "clipboardEmpty": "Die Zwischenablage ist leer.",
       "clipboardUnavailable": "Die Zwischenablage konnte nicht gelesen werden.",
