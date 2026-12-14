@@ -66,13 +66,36 @@ export function lastSharedTip(
   return row?.tip ?? null
 }
 
-export function recordWorkerTransfer(db: OrchestrationDb, t: RecordedTransfer): void {
+export function recordWorkerTransfer(
+  db: OrchestrationDb,
+  t: RecordedTransfer,
+  createdAt: string | null = null
+): void {
+  insertTransfer(db, 'INSERT', t, createdAt)
+}
+
+/** A transfer its coordinator ran, kept on a host one of its workers runs on; once per transfer. */
+export function noteWorkerTransfer(
+  db: OrchestrationDb,
+  t: RecordedTransfer,
+  createdAt: string
+): void {
+  insertTransfer(db, 'INSERT OR IGNORE', t, createdAt)
+}
+
+function insertTransfer(
+  db: OrchestrationDb,
+  verb: 'INSERT' | 'INSERT OR IGNORE',
+  t: RecordedTransfer,
+  createdAt: string | null
+): void {
   db.db
     .prepare(
-      `INSERT INTO worker_transfers
+      `${verb} INTO worker_transfers
          (transfer_id, kind, from_dispatch_id, to_dispatch_id, target_key, from_host, to_host, seq,
-          ref, tip, commit_count, files, inbox, review_workspace_id, bytes)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          ref, tip, commit_count, files, inbox, review_workspace_id, bytes, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+         COALESCE(?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')))`
     )
     .run(
       t.id,
@@ -89,7 +112,8 @@ export function recordWorkerTransfer(db: OrchestrationDb, t: RecordedTransfer): 
       JSON.stringify(t.files),
       t.inbox,
       t.reviewWorkspaceId,
-      t.bytes
+      t.bytes,
+      createdAt
     )
 }
 

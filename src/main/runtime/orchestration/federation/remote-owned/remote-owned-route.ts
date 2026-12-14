@@ -48,6 +48,7 @@ import {
 } from '../../../rpc/methods/orchestration/worker/start/worker-question-link'
 import { settleUnansweredAbandon, stopRemoteWorker } from './remote-owned-stop'
 import { routeStartByPlacement, startOn, type HostRouted } from '../../hosts/host-start-routing'
+import { runsOnThisOrca } from '../../transfer/worker-transfer-coordinator-calls'
 
 const LOCAL: HostRouted = { handled: false }
 // Long enough for a send that starts a follow-up worker there and waits for it to be ready.
@@ -77,7 +78,7 @@ export async function routeRemoteOwnedCall(
   ctx: RpcContext
 ): Promise<HostRouted> {
   const access = method.orchestrationAccess
-  if (!access || access.kind === 'localOnly' || ctx.orchestrationCaller?.kind === 'peer') {
+  if (!access || access.kind === 'localOnly' || runsOnThisOrca(ctx, request.method)) {
     return LOCAL
   }
   const values: Values = params && typeof params === 'object' ? { ...params } : {}
@@ -321,11 +322,7 @@ function seedNamedDispatches(db: OrchestrationDb, subject: RemoteSubject, answer
 }
 
 /** A retry of a start this Orca already took on today's path stays there, whatever the server runs now. */
-function holdsLocalReceipt(
-  db: OrchestrationDb,
-  ctx: RpcContext,
-  requestId: string | undefined
-): boolean {
+function holdsLocalReceipt(db: OrchestrationDb, ctx: RpcContext, requestId?: string): boolean {
   const caller =
     ctx.authenticatedCallerFingerprint ?? db.getOrCreateLocalMutationCallerFingerprint()
   return requestId !== undefined && db.getMutationReceipt(caller, requestId) !== undefined
