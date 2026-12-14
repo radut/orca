@@ -47,10 +47,9 @@ import {
   withQuestionLink
 } from '../../../rpc/methods/orchestration/worker/start/worker-question-link'
 import { settleUnansweredAbandon, stopRemoteWorker } from './remote-owned-stop'
+import { routeStartByPlacement, startOn, type HostRouted } from '../../hosts/host-start-routing'
 
-type Routed = { handled: false } | { handled: true; result: unknown }
-
-const LOCAL: Routed = { handled: false }
+const LOCAL: HostRouted = { handled: false }
 // Long enough for a send that starts a follow-up worker there and waits for it to be ready.
 const FORWARD_TIMEOUT_MS = 180_000
 // A read gives up soon on a sleeping server, whose socket stays open.
@@ -76,7 +75,7 @@ export async function routeRemoteOwnedCall(
   request: RpcRequest,
   params: unknown,
   ctx: RpcContext
-): Promise<Routed> {
+): Promise<HostRouted> {
   const access = method.orchestrationAccess
   if (!access || access.kind === 'localOnly' || ctx.orchestrationCaller?.kind === 'peer') {
     return LOCAL
@@ -87,8 +86,8 @@ export async function routeRemoteOwnedCall(
   const subject =
     request.method === 'orchestration.workerStart' ? undefined : remoteSubject(db, access, values)
   if (!subject) {
-    const on = access.server && stringField(values, access.server)
-    return on === undefined ? LOCAL : routeServerCall(runtime, request, access, values, ctx, on)
+    const on = startOn(request.method, values, access.server)
+    return routeStartByPlacement(routeServerCall, runtime, request, access, values, ctx, on)
   }
   checkDeclaredOrchestrationAccess(access, params, ctx)
   // The forward carries the ordinary contract, so the server would run a missing receipt anew.
@@ -149,7 +148,7 @@ async function routeServerCall(
   values: Values,
   ctx: RpcContext,
   on: string
-): Promise<Routed> {
+): Promise<HostRouted> {
   // A chat named by its session ID, or a bot item's start, is refused by the ordinary start before any server is asked.
   if (
     !SERVER_CALLS.has(request.method) ||

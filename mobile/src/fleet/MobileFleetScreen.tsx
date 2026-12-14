@@ -1,0 +1,144 @@
+// Host ⋯ › Fleet: the coordinator's hosts, pools and fleet log, with the owner's actions. Shown only
+// when the host lists orchestration.fleet-dashboard.v1, which it does while its Fleet page is on.
+import { useEffect, useState } from 'react'
+import { useLocalSearchParams } from 'expo-router'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Network, RefreshCw } from 'lucide-react-native'
+import { MobileStateView } from '../components/feedback/MobileStateView'
+import { TransientToast, useTransientToast } from '../components/feedback/TransientToast'
+import { MobileSegmentedControl } from '../components/controls/MobileSegmentedControl'
+import { NavBarButton } from '../components/nav-bar/NavBarButton'
+import { useHostProtocolGates } from '../components/host-connection/host-protocol-gates-context'
+import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
+import { useRouteHandoff } from '../navigation/route-handoff'
+import { useHostClient } from '../transport/connection/host-client-hooks'
+import { useRouteCapability } from '../worktree/execution-hosts/use-route-capability'
+import { McpPageFrame } from '../mcp-servers/McpPageFrame'
+import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import { fleetCoordinatorLabel } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
+import { FLEET_FEATURE_OFF, useMobileFleet } from './use-mobile-fleet'
+import { useMobileFleetActions } from './use-mobile-fleet-actions'
+import { MobileFleetEvents, MobileFleetHosts, MobileFleetPools } from './MobileFleetLists'
+import { MobileFleetSheets } from './MobileFleetSheets'
+import { useMobileFleetWorkerOpen } from './use-mobile-fleet-worker-open'
+
+type FleetTab = 'hosts' | 'pools' | 'events'
+
+function isFleetTab(value: string): value is FleetTab {
+  return value === 'hosts' || value === 'pools' || value === 'events'
+}
+
+export function MobileFleetScreen() {
+  const t = useMobileTranslation()
+  const locale = useMobileUiLocale()
+  const router = useRouteHandoff()
+  const insets = useSafeAreaInsets()
+  const { hostId = '' } = useLocalSearchParams<{ hostId: string }>()
+  const { client, state } = useHostClient(hostId)
+  const { statusPending } = useHostProtocolGates()
+  const capable = useRouteCapability(FLEET_DASHBOARD_RUNTIME_CAPABILITY)
+  const fleet = useMobileFleet(capable ? client : null, state === 'connected')
+  const { message, showToast } = useTransientToast()
+  const actions = useMobileFleetActions(client, fleet.reload, showToast)
+  const openWorker = useMobileFleetWorkerOpen(hostId, client, showToast)
+  const [tab, setTab] = useState<FleetTab>('hosts')
+  const snapshot = fleet.snapshot
+  // Turned off on the coordinator while open: leave, as the menu no longer offers it.
+  const off = fleet.error === FLEET_FEATURE_OFF
+  useEffect(() => {
+    if (off) {
+      router.back()
+    }
+  }, [off, router])
+  const nowMs = snapshot ? Date.parse(snapshot.at) : 0
+  return (
+    <>
+      <McpPageFrame
+        title={t('fleet.page.title', 'Fleet')}
+        subtitle={snapshot ? fleetCoordinatorLabel(t, snapshot.coordinator, nowMs) : undefined}
+        onBack={() => router.back()}
+        fill={!capable || snapshot === null}
+        trailing={
+          capable ? (
+            <NavBarButton
+              icon={RefreshCw}
+              accessibilityLabel={t('fleet.page.refresh', 'Ask hosts now')}
+              disabled={fleet.refreshing}
+              onPress={() => void fleet.refresh()}
+            />
+          ) : undefined
+        }
+      >
+        {!capable ? (
+          <MobileStateView
+            icon={Network}
+            loading={statusPending}
+            title={
+              statusPending
+                ? t('fleet.page.loading', 'Reading the fleet…')
+                : t(
+                    'fleet.mobile.off',
+                    'The Fleet page is off on this computer. Turn it on in Settings → Experimental there.'
+                  )
+            }
+          />
+        ) : snapshot === null ? (
+          <MobileStateView
+            icon={Network}
+            loading={fleet.error === null}
+            title={
+              fleet.error === null
+                ? t('fleet.page.loading', 'Reading the fleet…')
+                : fleet.error === 'unreadable'
+                  ? t(
+                      'fleet.page.unreadable',
+                      'The coordinator answered in a form this Orca cannot read. Update Orca on both sides.'
+                    )
+                  : t('fleet.page.error', 'The coordinator did not answer: {{reason}}', {
+                      reason: fleet.error
+                    })
+            }
+          />
+        ) : (
+          <>
+            <MobileSegmentedControl
+              fill
+              tabs
+              segments={[
+                {
+                  value: 'hosts',
+                  label: t('fleet.tab.hosts', 'Hosts ({{n}})', { n: snapshot.hosts.items.length })
+                },
+                {
+                  value: 'pools',
+                  label: t('fleet.tab.pools', 'Pools ({{n}})', { n: snapshot.pools.items.length })
+                },
+                { value: 'events', label: t('fleet.tab.events', 'Events') }
+              ]}
+              selected={tab}
+              onSelect={(value) => setTab(isFleetTab(value) ? value : 'hosts')}
+            />
+            {tab === 'hosts' ? (
+              <MobileFleetHosts hosts={snapshot.hosts.items} nowMs={nowMs} actions={actions} />
+            ) : tab === 'pools' ? (
+              <MobileFleetPools
+                pools={snapshot.pools.items}
+                projects={snapshot.projects.items}
+                nowMs={nowMs}
+                actions={actions}
+              />
+            ) : (
+              <MobileFleetEvents events={snapshot.events.items} locale={locale} />
+            )}
+          </>
+        )}
+      </McpPageFrame>
+      <MobileFleetSheets
+        actions={actions}
+        hosts={snapshot?.hosts.items ?? []}
+        onOpenWorker={openWorker}
+      />
+      <TransientToast message={message} bottomInset={insets.bottom} />
+    </>
+  )
+}

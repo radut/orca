@@ -1,0 +1,100 @@
+import { useCallback, useMemo, useState } from 'react'
+import { toast } from 'sonner'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { openOrchestrationCrewAgent } from '@/lib/agent-session/open/open-agent-message-sender'
+import { useTranslate } from '@/i18n/use-translate'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type {
+  FleetHost,
+  FleetHostWorker,
+  FleetPool,
+  FleetProjectLimit
+} from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+
+/** The dialog open now: each destructive or loosening action is confirmed in one. */
+export type FleetDialog =
+  | { kind: 'drain'; host: FleetHost }
+  | { kind: 'budget'; host: FleetHost }
+  | { kind: 'move'; host: FleetHost; worker: FleetHostWorker }
+  | { kind: 'suspendIdle'; pool: FleetPool }
+  | { kind: 'poolBudget'; pool: FleetPool }
+  | { kind: 'projectLimit'; project: FleetProjectLimit }
+
+export type FleetActions = {
+  dialog: FleetDialog | null
+  closeDialog: () => void
+  /** Runs one coordinator call, toasts its failure, re-reads the snapshot; true when it went through. */
+  run: (method: string, params: unknown) => Promise<boolean>
+  setAway: (host: FleetHost, expected: boolean) => void
+  undrain: (host: FleetHost) => void
+  openWorker: (worker: FleetHostWorker) => void
+  askDrain: (host: FleetHost) => void
+  askBudget: (host: FleetHost) => void
+  askMove: (host: FleetHost, worker: FleetHostWorker) => void
+  askSuspendIdle: (pool: FleetPool) => void
+  askPoolBudget: (pool: FleetPool) => void
+  askProjectLimit: (project: FleetProjectLimit) => void
+}
+
+function failureText(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message
+  }
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    return String(error.message)
+  }
+  return String(error)
+}
+
+/** Owner actions on the fleet; the coordinator refuses them from anyone but a person. */
+export function useFleetActions(target: RuntimeClientTarget, reload: () => void): FleetActions {
+  const t = useTranslate()
+  const [dialog, setDialog] = useState<FleetDialog | null>(null)
+  const run = useCallback(
+    async (method: string, params: unknown): Promise<boolean> => {
+      try {
+        await callRuntimeRpc(target, method, params)
+        return true
+      } catch (error) {
+        toast.error(
+          t('fleet.action.failed', 'The coordinator refused: {{reason}}', {
+            reason: failureText(error)
+          })
+        )
+        return false
+      } finally {
+        reload()
+      }
+    },
+    [reload, t, target]
+  )
+  return useMemo(
+    () => ({
+      dialog,
+      closeDialog: () => setDialog(null),
+      run,
+      setAway: (host, expected) =>
+        void run('orchestration.fleetHostAway', { host: host.environmentId, expected }),
+      undrain: (host) => void run('orchestration.fleetHostUndrain', { host: host.environmentId }),
+      openWorker: (worker) =>
+        void openOrchestrationCrewAgent(
+          {
+            partyKey: worker.dispatchId,
+            role: 'worker',
+            label: worker.title ?? worker.dispatchId,
+            agentKind: 'unknown',
+            status: worker.status ?? 'unknown',
+            openTarget: { kind: 'dispatch', address: `dispatch:${worker.dispatchId}` }
+          },
+          target
+        ),
+      askDrain: (host) => setDialog({ kind: 'drain', host }),
+      askBudget: (host) => setDialog({ kind: 'budget', host }),
+      askMove: (host, worker) => setDialog({ kind: 'move', host, worker }),
+      askSuspendIdle: (pool) => setDialog({ kind: 'suspendIdle', pool }),
+      askPoolBudget: (pool) => setDialog({ kind: 'poolBudget', pool }),
+      askProjectLimit: (project) => setDialog({ kind: 'projectLimit', project })
+    }),
+    [dialog, run, target]
+  )
+}
