@@ -23,6 +23,7 @@ import type {
 import { ApiKeyFileUnreadableError } from '../../credentials/api-key-file-unreadable-error'
 import type { CredentialWatchedProvider } from './credential-change-fingerprint'
 import { getHostKimiHome } from '../../kimi/kimi-runtime-home'
+import type { CodexRateLimitFetchOptions } from '../providers/codex/codex-rate-limit-fetch-options'
 
 const CODEX_RESET_REFRESH_RETRIES = 3
 const CODEX_RESET_REFRESH_DELAY_MS = 250
@@ -55,6 +56,7 @@ export abstract class RateLimitServiceFetchTargets extends RateLimitServiceResul
     skip: boolean
     homePath: string | null
     readingAccount?: UsageReadingAccount
+    backendUsageOnly?: boolean
   }> {
     const resolution = await this.codexHomePathResolver?.(target)
     if (!resolution) {
@@ -65,8 +67,22 @@ export abstract class RateLimitServiceFetchTargets extends RateLimitServiceResul
       : {
           skip: false,
           homePath: resolution.codexHomePath,
-          readingAccount: resolution.readingAccount
+          readingAccount: resolution.readingAccount,
+          backendUsageOnly: resolution.backendUsageOnly
         }
+  }
+
+  /** A resolved home's usage fetch: its path, whose it is, and whether it reads the backend only. */
+  protected codexHomeFetchOptions(home: {
+    homePath: string | null
+    readingAccount?: UsageReadingAccount
+    backendUsageOnly?: boolean
+  }): CodexRateLimitFetchOptions {
+    return {
+      codexHomePath: home.homePath,
+      readingAccount: home.readingAccount,
+      backendUsageOnly: home.backendUsageOnly
+    }
   }
 
   protected watchHostCredential(

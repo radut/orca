@@ -1,4 +1,6 @@
 import { translate } from '@/i18n/i18n'
+import { AgentLoginCardControls } from '../login-slots/AgentLoginCardControls'
+import { AgentLoginSystemDefaultName } from '../login-slots/AgentLoginSystemDefaultName'
 import type { Translate } from '@/i18n/use-translate'
 import { selectClaudeProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
 import {
@@ -159,7 +161,8 @@ function ClaudeAccounts({
                 renderClaudeAccountRow(account, model, t, intlLocale, handle)
               }
             />
-            {showSystem && (
+            {/* Converted: System default is the selected account's link, shown on its row. */}
+            {showSystem && !claudeAccounts.systemDefaultLinked && (
               <AccountCard
                 label={joinAccountDetails([
                   'Claude',
@@ -171,11 +174,17 @@ function ClaudeAccounts({
                 info={summary.systemUsage && <AccountUsageDetails limits={summary.systemUsage} />}
                 usage={<AccountUsageSummary limits={summary.systemUsage} />}
                 title={
-                  systemDefaultEmail
-                    ? t('accounts.claude.systemDefaultNamed', 'System default: {{value0}}', {
-                        value0: systemDefaultEmail
-                      })
-                    : t('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')
+                  <AgentLoginSystemDefaultName
+                    agent="claude"
+                    target={accountOwner}
+                    fallback={
+                      systemDefaultEmail
+                        ? t('accounts.claude.systemDefaultNamed', 'System default: {{value0}}', {
+                            value0: systemDefaultEmail
+                          })
+                        : t('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')
+                    }
+                  />
                 }
                 active={summary.systemActive}
                 detail={
@@ -228,6 +237,11 @@ function ClaudeAccounts({
                 </Button>
               </div>
             ) : null}
+            <AgentLoginCardControls
+              agent="claude"
+              target={accountOwner}
+              savedAccountIds={visibleClaudeAccounts.map((account) => account.id)}
+            />
           </>
         )}
       </div>

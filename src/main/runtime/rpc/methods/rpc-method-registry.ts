@@ -66,6 +66,7 @@ import { BROWSER_NETWORK_TUNNEL_METHODS } from './browser/browser-network-tunnel
 import { STATS_METHODS } from './host-management/stats'
 import { USAGE_ANALYTICS_METHODS } from './host-management/usage-analytics'
 import { ACCOUNT_METHODS } from './accounts/accounts'
+import { AGENT_LOGIN_SLOT_METHODS } from './accounts/agent-login-slot-methods'
 import { ANTIGRAVITY_ACCOUNT_METHODS } from './accounts/antigravity-accounts'
 import { ORCA_ACCOUNT_METHODS } from './orca-account'
 import { USAGE_CREDENTIAL_METHODS } from './accounts/usage-credentials'
@@ -183,6 +184,7 @@ const SERVICE_RPC_METHODS = [
   ...STATS_METHODS,
   ...USAGE_ANALYTICS_METHODS,
   ...ACCOUNT_METHODS,
+  ...AGENT_LOGIN_SLOT_METHODS,
   ...ANTIGRAVITY_ACCOUNT_METHODS,
   ...ORCA_ACCOUNT_METHODS,
   ...USAGE_CREDENTIAL_METHODS,

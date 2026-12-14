@@ -35,9 +35,9 @@ import {
 } from '../environment/structured-agent-shell-environment'
 import {
   usageLimitAccountSources,
-  usageLimitAutoContinueSwitchDeps,
-  withSavedAccounts
+  usageLimitAutoContinueSwitchDeps
 } from './usage-limit-account-usage'
+import { withSavedAccounts } from './linked-login-usage-limit-accounts'
 import type { StructuredAgentSessionRuntimeDeps } from './structured-agent-session-runtime-contract'
 import type { AutomaticAccountSwitchProvider } from '../../../../shared/settings/host-owned-settings'
 import { continuesAfterUsageLimit } from '../../../../shared/native-chat/settings/native-chat-usage-limit-auto-continue'

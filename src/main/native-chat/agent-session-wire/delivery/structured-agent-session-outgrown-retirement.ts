@@ -1,6 +1,7 @@
 // Replace a chat's agent the chat outgrew: before a send's handover, or after an account switch.
 
 import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import { linkedChatAccount } from '../../../agent-logins/agent-login-chat-account'
 import type { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
 import type {
   StructuredAgentSessionHostDeps,
@@ -67,7 +68,11 @@ function childAccountReads(deps: AccountReadsDeps, sessionId: string) {
       const record = deps.store.getRecord(sessionId)
       return record ? ((await deps.launchAccountHome?.(record, 'identity')) ?? null) : null
     },
-    launchAccountKey: () => deps.adapter.launchAccountKey?.(sessionId) ?? null
+    launchAccountKey: () => deps.adapter.launchAccountKey?.(sessionId) ?? null,
+    linkedAccountKey: () => {
+      const record = deps.store.getRecord(sessionId)
+      return record ? (linkedChatAccount(record)?.accountId ?? null) : null
+    }
   }
 }
 
@@ -76,11 +81,15 @@ export function structuredAgentSessionChildOnOtherAccount(
   sessions: ReadonlyMap<string, StructuredAgentSessionHostSession>,
   sessionId: string
 ): Promise<boolean> {
-  const { launchAccountHome, launchAccountKey } = childAccountReads(deps, sessionId)
+  const { launchAccountHome, launchAccountKey, linkedAccountKey } = childAccountReads(
+    deps,
+    sessionId
+  )
   return launchedUnderOtherAccount(
     sessions.get(sessionId)?.child ?? null,
     launchAccountHome,
-    launchAccountKey
+    launchAccountKey,
+    linkedAccountKey
   )
 }
 

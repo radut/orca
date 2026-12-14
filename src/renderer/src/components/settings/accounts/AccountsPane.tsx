@@ -36,6 +36,7 @@ import { createAccountsPaneRunners } from './accounts-pane-account-actions'
 import { renderAccountsLocationSection } from './scope/accounts-pane-location-section'
 import { isSystemDefaultActive } from './scope/system-default-lanes'
 import { renderClaudeAccountsSection } from './claude/accounts-pane-claude-section'
+import { AgentLoginSlotsSection } from './login-slots/AgentLoginSlotsSection'
 import { renderCodexAccountsSection } from './codex/accounts-pane-codex-section'
 import { renderGeminiAccountsSection } from './providers/accounts-pane-gemini-section'
 import { renderOpenCodeAccountsSection } from './providers/accounts-pane-opencode-section'
@@ -318,6 +319,7 @@ export function AccountsPane({
   const providerSections = [
     codexSectionShown ? renderCodexAccountsSection(model, t, intlLocale) : null,
     claudeSectionShown ? renderClaudeAccountsSection(model, t, intlLocale) : null,
+    <AgentLoginSlotsSection key="logins" target={accountOwner} query={searchQuery} />,
     matches(getAccountsAntigravitySearchEntries()) ? (
       <SettingsSearchScope
         key={`antigravity:${accountOwnerKey}:${accountRuntime.runtime}:${accountRuntime.wslDistro ?? ''}`}

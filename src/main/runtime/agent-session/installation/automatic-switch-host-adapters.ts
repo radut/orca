@@ -37,6 +37,7 @@ import {
   createCodexAutomaticTerminalAdapter,
   type CodexAutomaticTerminalRuntime
 } from '../../session-lifecycle/projection/codex-automatic-terminal-adapter'
+import { withLinkedLoginSwitching } from '../../../agent-logins/agent-login-slot-registry'
 
 export type HostAutomaticSwitchAdapterDeps = {
   settings: () => AccountSwitchSettings
@@ -228,8 +229,10 @@ export function createHostAutomaticSwitchAdapters(
   }
 
   return new Map(
-    [managedAdapter('claude', 'Claude'), managedAdapter('codex', 'Codex'), antigravityAdapter].map(
-      (adapter) => [adapter.provider, adapter]
-    )
+    [
+      withLinkedLoginSwitching(managedAdapter('claude', 'Claude')),
+      withLinkedLoginSwitching(managedAdapter('codex', 'Codex')),
+      antigravityAdapter
+    ].map((adapter) => [adapter.provider, adapter])
   )
 }

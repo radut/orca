@@ -1,3 +1,5 @@
+import { withLinkedAccountView } from '../../../agent-logins/agent-login-account-view'
+import { getAgentLoginSlotRevision } from '../../../agent-logins/agent-login-slot-registry'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { getManagedDataAccountService } from '../../../managed-data-accounts/service'
 import type { AccountsSnapshot, RuntimeAccountServices } from './runtime-account-services'
@@ -44,13 +46,15 @@ export async function readRuntimeAccountsSnapshot(
       const generations = rateLimits.getAccountRefreshGenerations()
       const accounts = {
         ...dataAccounts(),
-        claude: claudeAccounts.listAccounts(),
-        codex: await codexAccounts.listAccounts()
+        loginSlotRevision: getAgentLoginSlotRevision(),
+        claude: withLinkedAccountView('claude', claudeAccounts.listAccounts()),
+        codex: withLinkedAccountView('codex', await codexAccounts.listAccounts())
       }
       const { rateLimits: usage, usageRevision } = await rateLimits.getStateForAccountStream()
       const currentGenerations = rateLimits.getAccountRefreshGenerations()
       if (
         beforeRevision === revision &&
+        accounts.loginSlotRevision === getAgentLoginSlotRevision() &&
         generations.every((generation, index) => generation === currentGenerations[index])
       ) {
         return { snapshot: { ...accounts, rateLimits: usage }, generations, usageRevision }

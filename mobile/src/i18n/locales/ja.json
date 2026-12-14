@@ -68,6 +68,17 @@
       "enterCodeStep": "このコードを入力",
       "waitingForPage": "ページでの操作が終わるのを待っています",
       "signedInAs": "{{email}} としてサインインしました"
+    },
+    "loginSlots": {
+      "notSignedIn": "まだサインインしていません",
+      "exhaustedUntil": "{{time}} まで使用量の上限",
+      "exhausted": "使用量の上限",
+      "convert": "{{agent}} のアカウントを Orca が切り替えられるようにする",
+      "autoSwitch": "使用量が上限に達したらアカウントを切り替える",
+      "failed": "アカウントを切り替えられませんでした",
+      "header": "{{agent}} のアカウント切り替え",
+      "accountNumber": "アカウント {{n}}",
+      "convertHelp": "チャットは選択したアカウントに移ります。ターミナルでは Agent の再起動後に使われます。"
     }
   },
   "agentHistory": {

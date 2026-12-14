@@ -19,10 +19,10 @@ import { CLAUDE_NON_SUBSCRIPTION_ENV } from '../../../claude/structured/lifecycl
 import type { AccountSwitchSettings } from '../../../providers/accounts/automatic-account-switch'
 import { hostSelectionId } from '../../../providers/accounts/host-account-mutation-queue'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
+import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
+import { linkedLoginAccountUsage } from './linked-login-usage-limit-accounts'
 import { STALE_THRESHOLD_MS } from '../../../rate-limits/service/service-types'
 import { agyCooldownKey, agyQuotaGroup } from '../../../antigravity/agy-quota-group'
-import { agyUsageLimitAccounts } from '../../../antigravity/agy-usage-limit-accounts'
-import { restartIdleAgyChats } from '../../rpc/methods/accounts/antigravity-chat-backend'
 import type { StructuredAgentSessionHostDeps } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
 
 type AccountUsageReader = NonNullable<
@@ -143,6 +143,10 @@ export function usageLimitAccountSources(deps: UsageLimitAccountSourceDeps): {
           return { scope: JSON.stringify([home, 'non-subscription']) }
         }
       }
+      const linked = linkedLoginAccountUsage(provider, home, service)
+      if (linked) {
+        return linked
+      }
       const scope = JSON.stringify([home, 'subscription'])
       if (!reading) {
         // No reading has said where it was taken yet (a headless start polls nothing on its own).
@@ -170,20 +174,6 @@ export function usageLimitAccountSources(deps: UsageLimitAccountSourceDeps): {
         }
       }
     }
-  }
-}
-/** agy's saved accounts and sign-in methods share one home, so a hold reads which one starts now. */
-export function withSavedAccounts(
-  sources: ReturnType<typeof usageLimitAccountSources>,
-  readAntigravityChatAuth: () => unknown
-) {
-  const { witness, ...accounts } = agyUsageLimitAccounts(readAntigravityChatAuth, {
-    onDirectLoginChanged: () => restartIdleAgyChats({ runtime: 'host' })
-  })
-  return {
-    ...sources,
-    ...accounts,
-    accountWitness: (provider: string) => sources.accountWitness(provider) + witness(provider)
   }
 }
 
@@ -282,7 +272,10 @@ export function usageLimitAutoContinueSwitchDeps(
     { s: unknown; rl: unknown; rev: number; until: number; val?: number }
   >()
   return {
-    isEnabled: () => continuesAfterUsageLimit(settings()),
+    // A converted login always resumes at reset: its chats were promised to follow the account.
+    isEnabled: (provider?: string) =>
+      continuesAfterUsageLimit(settings()) ||
+      ((provider === 'claude' || provider === 'codex') && usesLinkedLogin(provider)),
     isAutomaticAccountSwitchingOn: () => settings().automaticAccountSwitching === true,
     allowSwitchForCut: (provider: string | undefined, turnEndedAt?: number) => {
       const floors = provider

@@ -68,6 +68,17 @@
       "enterCodeStep": "이 코드 입력",
       "waitingForPage": "페이지에서 완료하기를 기다리는 중",
       "signedInAs": "{{email}}(으)로 로그인됨"
+    },
+    "loginSlots": {
+      "notSignedIn": "아직 로그인하지 않음",
+      "exhaustedUntil": "{{time}}까지 사용량 소진",
+      "exhausted": "사용량 소진",
+      "convert": "Orca가 {{agent}} 계정을 바꿀 수 있게 하기",
+      "autoSwitch": "사용량이 소진되면 계정 바꾸기",
+      "failed": "계정을 바꾸지 못했습니다",
+      "header": "{{agent}} 계정 전환",
+      "accountNumber": "계정 {{n}}",
+      "convertHelp": "채팅은 선택한 계정으로 이동하고, 터미널은 에이전트를 다시 시작하면 새 계정을 사용합니다."
     }
   },
   "agentHistory": {

@@ -1,3 +1,4 @@
+import { withLinkedAccountView } from '../../../agent-logins/agent-login-account-view'
 import type { ClaudeAccountSwitchRunningSessions } from '../../../../shared/agent-accounts/claude/claude-account-switch-settings'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
@@ -12,7 +13,6 @@ import type {
   ManagedDataAccountProvider,
   ManagedDataAccountsState
 } from '../../../../shared/agent-accounts/managed-account-types'
-import type { CodexResetCreditRejectedBeforeProviderReason } from '../../../codex-accounts/account-management/codex-account-service-types'
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import type {
@@ -20,10 +20,7 @@ import type {
   HostAccountSignInProvider,
   HostAccountSignInStatus
 } from '../../../../shared/agent-accounts/host-account-sign-in-types'
-import type {
-  CodexRateLimitResetOutcome,
-  RuntimeTargetUsageProvider
-} from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { RuntimeTargetUsageProvider } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { CodexResetCreditExpectedScope } from '../../../../shared/agent-accounts/codex/codex-reset-credit-scope'
 import type { CommitMessageAgentEnvironmentResolvers } from '../../../text-generation/execution/commit-message-agent-environment'
 import {
@@ -48,18 +45,10 @@ import {
 import type { ManagedAccountNameProvider } from '../../../../shared/agent-accounts/managed-account-display-names'
 import type { AccountsSnapshot, RuntimeAccountServices } from './runtime-account-services'
 import { withCodexUsageRetry } from '../../../rate-limits/providers/codex/codex-usage-refresh-retry'
-
-export type CodexRateLimitResetRpcResult = {
-  scope: CodexResetCreditExpectedScope
-  snapshot: AccountsSnapshot
-} & (
-  | { outcome: CodexRateLimitResetOutcome }
-  | {
-      status: 'rejectedBeforeProvider'
-      retryDisposition: 'discardAttempt'
-      reason: CodexResetCreditRejectedBeforeProviderReason
-    }
-)
+import {
+  toCodexRateLimitResetRpcResult,
+  type CodexRateLimitResetRpcResult
+} from './runtime-codex-reset-credit-result'
 
 export class RuntimeAccountController {
   private services: RuntimeAccountServices | null = null
@@ -205,7 +194,7 @@ export class RuntimeAccountController {
   ): Promise<ClaudeAccountSelectResult> {
     const { claudeAccounts } = this.requireServices()
     if (options.movesRunningSessions) {
-      return claudeAccounts.selectAccount(accountId)
+      return withLinkedAccountView('claude', await claudeAccounts.selectAccount(accountId))
     }
     const before = claudeAccounts.listAccounts()
     // An answer to Ask selects nothing, so it can never undo a later switch.
@@ -222,22 +211,29 @@ export class RuntimeAccountController {
       ...(options.answersAsk ? { answersAskFor: accountId } : {}),
       ...(options.answersAsk && options.answersAskId ? { answersAskId: options.answersAskId } : {})
     })
-    return runningSessions ? { ...after, runningSessions } : after
+    const shown = withLinkedAccountView('claude', after)
+    return runningSessions ? { ...shown, runningSessions } : shown
   }
 
-  selectCodex(accountId: string | null): Promise<CodexRateLimitAccountsState> {
-    return this.requireServices().codexAccounts.selectAccount(accountId)
+  async selectCodex(accountId: string | null): Promise<CodexRateLimitAccountsState> {
+    return withLinkedAccountView(
+      'codex',
+      await this.requireServices().codexAccounts.selectAccount(accountId)
+    )
   }
 
   hostAccountSelection(provider: 'claude' | 'codex') {
     return provider === 'claude' ? this.services?.claudeAccounts : this.services?.codexAccounts
   }
 
-  selectCodexForTarget(
+  async selectCodexForTarget(
     accountId: string | null,
     target: CodexAccountSelectionTarget
   ): Promise<CodexRateLimitAccountsState> {
-    return this.requireServices().codexAccounts.selectAccountForTarget(accountId, target)
+    return withLinkedAccountView(
+      'codex',
+      await this.requireServices().codexAccounts.selectAccountForTarget(accountId, target)
+    )
   }
 
   async consumeCodexResetCredit(
@@ -246,23 +242,7 @@ export class RuntimeAccountController {
   ): Promise<CodexRateLimitResetRpcResult> {
     const { claudeAccounts, codexAccounts } = this.requireServices()
     const result = await codexAccounts.consumeRateLimitResetCredit(idempotencyKey, expectedScope)
-    // A phone replaces its whole snapshot with this one, so it keeps the OpenCode and Devin profiles.
-    const snapshot = {
-      ...readStreamDataAccountsSnapshot(),
-      claude: claudeAccounts.listAccounts(),
-      codex: result.codex,
-      rateLimits: result.rateLimits
-    }
-    if ('status' in result) {
-      return {
-        status: result.status,
-        retryDisposition: result.retryDisposition,
-        reason: result.reason,
-        scope: result.scope,
-        snapshot
-      }
-    }
-    return { outcome: result.outcome, scope: result.scope, snapshot }
+    return toCodexRateLimitResetRpcResult(result, claudeAccounts.listAccounts())
   }
 
   removeClaude(accountId: string): Promise<ClaudeRateLimitAccountsState> {
