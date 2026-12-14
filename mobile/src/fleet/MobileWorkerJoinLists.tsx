@@ -3,6 +3,7 @@ import { ListGroup, ListRow, SectionHeader } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { MobileWorkerJoin } from './use-mobile-worker-join'
 import type { WorkerJoinSheets } from './worker-join-sheet-state'
+import { joinablePoolRowValue } from '../../../src/shared/orchestration/fleet-dashboard/worker-join-display'
 
 /** Joinable pools on the Pools tab: create one, or open one's details to copy. */
 export function MobileJoinablePools({
@@ -27,11 +28,12 @@ export function MobileJoinablePools({
           <ListRow
             key={details.pool.name}
             title={details.pool.name}
-            subtitle={details.pool.namespace}
-            value={t('fleet.host.workersOf', '{{n}} of {{max}}', {
-              n: details.members,
-              max: details.pool.maxMembers
-            })}
+            subtitle={
+              details.needsHelmUpgrade?.length
+                ? `${details.pool.namespace} · ${t('fleet.join.card.needsHelm', 'Needs helm upgrade')}`
+                : details.pool.namespace
+            }
+            value={joinablePoolRowValue(t, details)}
             navigates
             onPress={() => sheets.open({ kind: 'pool', details })}
           />

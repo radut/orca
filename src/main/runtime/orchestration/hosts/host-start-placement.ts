@@ -27,6 +27,10 @@ import { readLocalLogins } from './host-logins'
 import { holdHost, serializedPlacement, withInFlight } from './host-placement-holds'
 import { withHostFits, type WorkLocality } from './host-fit-inputs'
 import { growForSelector, placementRefused } from './host-pool-placement'
+import { settlePoolDemand } from '../worker-join/pool-manager/on-demand-pool-controller'
+import { isPoolPodClosing } from '../worker-join/pool-manager/pool-pod-closing'
+import { randomUUID } from 'node:crypto'
+import type { StartSizeSource } from '../../../../shared/orchestration/worker-join/pool-on-demand-settings'
 import { projectLimitRefusal } from './project-worker-limit'
 
 /** When a spread plan's host was not taken: which it was and why not, so plan and reality compare. */
@@ -94,6 +98,8 @@ export type SelectorPlacement = {
   projectKeys?: readonly string[]
   /** The agent runs on one of this coordinator's accounts (--account given). */
   viaCoordinatorAccount?: boolean
+  /** Which needs the start set itself (sizes an on-demand pool's pod). */
+  sizeSource?: StartSizeSource
 }
 
 export type SelectorPlaced = {
@@ -113,6 +119,8 @@ export async function placeBySelector(
   placement: SelectorPlacement
 ): Promise<SelectorPlaced> {
   const { selector, weight, needs, agent, key, accepts } = placement
+  // One on-demand pod request per start, across its placement retries (a start may have no key).
+  const demandKey = key ?? randomUUID()
   const needsLogins = !!agent && LOGIN_REPORTING_AGENTS.includes(agent)
   const db = runtime.getOrchestrationDb()
   const on = formatHostSelector(selector)
@@ -131,7 +139,10 @@ export async function placeBySelector(
         throw placementRefused(`${projectFull}.`, undefined, true)
       }
       // Waiting for the step may have aged the reports: ask again any host whose report is old.
-      const fresh = await refreshedInStep(runtime, hosts)
+      // Pods of on-demand pools being deleted or wiped take nothing new.
+      const fresh = (await refreshedInStep(runtime, hosts)).filter(
+        (host) => !isPoolPodClosing(host.environmentId)
+      )
       const request = {
         selector,
         weight,
@@ -158,7 +169,8 @@ export async function placeBySelector(
             !verdict.ok && verdict.roomOnly === true,
             request,
             placement.locality,
-            accepts
+            accepts,
+            { key: demandKey, sizeSource: placement.sizeSource }
           )
       const environmentId = chosen?.environmentId ?? grown!.environmentId
       const pin: HostPlacementPin = {
@@ -169,6 +181,7 @@ export async function placeBySelector(
             : (await runtime.resolveOrchestrationWorkerServer(environmentId)).peerFingerprint
       }
       const placed = key ? claimHostPlacement(db, key, pin) : pin
+      settlePoolDemand(demandKey)
       const notes = [planDrift(verdict, placement.prefer, environmentId), grown?.note].filter(
         (n): n is string => !!n
       )
@@ -197,5 +210,10 @@ export async function placeBySelector(
       return { pin: placed, release, note: grown?.note, explanation }
     })
   }
-  return placeWithWait(key, placement.waitMs ?? 0, attempt)
+  try {
+    return await placeWithWait(key, placement.waitMs ?? 0, attempt)
+  } catch (error) {
+    settlePoolDemand(demandKey)
+    throw error
+  }
 }

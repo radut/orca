@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatMib } from '../../../../../shared/orchestration/hosts/host-resources-contract'
@@ -7,6 +7,8 @@ import { FleetMeter } from '../FleetMeter'
 import type { WorkerJoin } from './use-worker-join'
 import type { WorkerJoinDialogs } from './worker-join-dialog-state'
 import { JoinablePoolActions } from './JoinablePoolActions'
+import { OnDemandPoolStatus } from './OnDemandPoolStatus'
+import { poolMode } from '../../../../../shared/orchestration/worker-join/pool-on-demand-settings'
 
 /** A joinable pool: its seats, pod size and image, and how to install it. */
 export function JoinablePoolCard({
@@ -20,6 +22,7 @@ export function JoinablePoolCard({
 }): React.JSX.Element {
   const t = useTranslate()
   const { pool, coordinator } = details
+  const onDemand = poolMode(pool) === 'on-demand'
   const rows: [string, string][] = [
     [
       t('fleet.join.card.coordinator', 'Coordinator'),
@@ -28,15 +31,22 @@ export function JoinablePoolCard({
     [t('fleet.join.pool.namespace', 'Namespace'), pool.namespace],
     [t('fleet.join.pool.image', 'Image'), pool.image],
     [
-      t('fleet.join.card.podSize', 'Per pod'),
-      t('fleet.join.card.podSizeText', '{{cpu}} CPU · {{ram}} RAM · agents: {{agents}}', {
-        cpu: pool.size.cpu,
-        ram: formatMib(pool.size.memoryMib),
-        agents:
-          pool.memberMaxWorkers === null
-            ? t('fleet.join.card.agentsAuto', 'auto')
-            : String(pool.memberMaxWorkers)
-      })
+      onDemand
+        ? t('fleet.join.card.defaultPodSize', 'Default pod')
+        : t('fleet.join.card.podSize', 'Per pod'),
+      onDemand
+        ? t('fleet.join.card.onDemandSize', '{{cpu}} CPU · {{ram}} RAM · one worker per pod', {
+            cpu: pool.size.cpu,
+            ram: formatMib(pool.size.memoryMib)
+          })
+        : t('fleet.join.card.podSizeText', '{{cpu}} CPU · {{ram}} RAM · agents: {{agents}}', {
+            cpu: pool.size.cpu,
+            ram: formatMib(pool.size.memoryMib),
+            agents:
+              pool.memberMaxWorkers === null
+                ? t('fleet.join.card.agentsAuto', 'auto')
+                : String(pool.memberMaxWorkers)
+          })
     ],
     [
       t('fleet.join.card.disk', 'Disk'),
@@ -52,9 +62,24 @@ export function JoinablePoolCard({
           {pool.name}
           <span className="font-normal text-muted-foreground">
             {' · '}
-            {t('fleet.join.card.joinable', 'joinable')}
+            {onDemand
+              ? t('fleet.join.card.onDemand', 'on demand')
+              : t('fleet.join.card.joinable', 'joinable')}
           </span>
         </h3>
+        {(details.needsHelmUpgrade?.length ?? 0) > 0 ? (
+          <span className="rounded bg-status-warning-background px-1.5 py-0.5 text-[11px] text-status-warning-text">
+            {t('fleet.join.card.needsHelm', 'Needs helm upgrade')}
+          </span>
+        ) : null}
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={t('fleet.join.card.edit', 'Edit pool')}
+          onClick={() => dialogs.open({ kind: 'editPool', pool })}
+        >
+          <Pencil className="size-3.5" />
+        </Button>
         <Button
           variant="ghost"
           size="icon-xs"
@@ -64,7 +89,8 @@ export function JoinablePoolCard({
           <Trash2 className="size-3.5" />
         </Button>
       </header>
-      <div className="mt-2">
+      {onDemand ? <OnDemandPoolStatus details={details} /> : null}
+      <div className={onDemand ? 'hidden' : 'mt-2'}>
         <FleetMeter
           label={t('fleet.join.card.seats', 'Seats')}
           used={details.members}

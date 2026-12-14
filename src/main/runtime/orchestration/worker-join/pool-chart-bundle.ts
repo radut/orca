@@ -102,11 +102,13 @@ export type PoolBundleInput = {
   coordinator: CoordinatorJoinEndpoint
   /** Secret: written only into join-secret.yaml. */
   link: string
+  /** Secret: the on-demand manager's own link, beside the pool link. */
+  managerLink: string | null
   chartDir: string
 }
 
 export async function buildPoolBundle(input: PoolBundleInput): Promise<JoinablePoolBundle> {
-  const { pool, coordinator, link } = input
+  const { pool, coordinator, link, managerLink } = input
   const chart = await readChartFiles(input.chartDir)
   const version = chartVersion(chart)
   const root = `${pool.name}-orca-workers`
@@ -123,7 +125,7 @@ export async function buildPoolBundle(input: PoolBundleInput): Promise<JoinableP
     mode: 0o644
   })
   files.set(`${root}/join-secret.yaml`, {
-    content: Buffer.from(renderJoinSecretManifest(pool, link)),
+    content: Buffer.from(renderJoinSecretManifest(pool, link, managerLink)),
     mode: 0o600
   })
   const entries: TarEntry[] = [

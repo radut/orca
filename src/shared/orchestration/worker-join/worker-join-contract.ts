@@ -1,4 +1,6 @@
 import type { HostTrustTier, WorkWeight } from '../hosts/host-registry-contract'
+import type { JoinablePoolMode, OnDemandPoolSettings } from './pool-on-demand-settings'
+import type { PoolManagerStatus } from './pool-manager-contract'
 
 /** Machines ask to become workers of one coordinator with a link it minted; they then dial out to it. */
 
@@ -49,6 +51,14 @@ export type JoinablePool = {
   persistentStorage?: boolean
   storageClass: string | null
   storageGib: number
+  /** Absent (older pools): fixed. */
+  mode?: JoinablePoolMode
+  /** on-demand only; absent fields take the recommended defaults. */
+  onDemand?: OnDemandPoolSettings
+  /** The manager pod's resources and the chart's NetworkPolicy (chart values, on-demand only). */
+  managerCpu?: number
+  managerMemoryMib?: number
+  networkPolicy?: boolean
   createdAt: string
 }
 
@@ -87,6 +97,10 @@ export type JoinablePoolDetails = {
   pool: JoinablePool
   coordinator: CoordinatorJoinEndpoint
   members: number
+  /** on-demand pools: what their manager reported last; null before it joined. */
+  manager?: PoolManagerStatus | null
+  /** Chart values (by values.yaml key) that differ from what the manager runs: helm upgrade needed. */
+  needsHelmUpgrade?: string[]
 }
 
 /** One archive: chart/, join-secret.yaml and README.md side by side; the link is only in the Secret. */
