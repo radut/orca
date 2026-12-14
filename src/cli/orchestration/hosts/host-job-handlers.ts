@@ -21,7 +21,10 @@ const START_GRACE_MS = 60_000
 function jobLine(job: HostJob): string {
   const exit = job.exitCode === null ? '' : ` exit=${job.exitCode}`
   const error = job.error ? ` (${job.error})` : ''
-  return `${job.jobId} ${job.state}${exit} on ${job.hostName}: ${job.command}${error}`
+  const state = job.seeding
+    ? `starting (cloning ${job.seeding.hostRepo} into ${job.seeding.path} since ${job.seeding.since})`
+    : job.state
+  return `${job.jobId} ${state}${exit} on ${job.hostName}: ${job.command}${error}`
 }
 
 function formatShow(show: HostJobShow): string {

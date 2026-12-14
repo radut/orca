@@ -159,7 +159,7 @@ function newestFirst(pods: readonly ObservedPoolPod[]): ObservedPoolPod[] {
 
 /**
  * One reconcile step of an on-demand pool: which pods to make and delete so that every waiting
- * start gets a pod of its size, `minIdle` default-size pods stay ready, and the pool stays within
+ * start gets a pod of its size, `minIdle` free agent slots stay ready, and the pool stays within
  * its max pods and totals. Pure: the manager applies the plan and the next step sees the result.
  */
 export function planPoolPods(input: PoolPlanInput): PoolPlan {
@@ -259,19 +259,30 @@ export function planPoolPods(input: PoolPlanInput): PoolPlan {
     plan.delete.push({ name: pod.name, reason })
     totals = add(totals, pod.size, -1)
   }
+  // minIdle counts free agent slots: those left on pods with agents or taken by a start come first.
+  const freeOn = (pods: readonly ObservedPoolPod[]) =>
+    pods
+      .filter((pod) => podSizeCovers(pod.size, defaultSize))
+      .reduce((t, pod) => t + Math.max(0, room.get(pod.name) ?? 0), 0)
+  let warm = freeOn([
+    ...busyOpen,
+    ...idle.filter((pod) => takenIdle.has(pod.name)),
+    ...starting.filter((pod) => takenStarting.has(pod.name))
+  ])
   // Warm pods being made that no start took; beyond minIdle, those stuck without room go.
-  const warmStarting = starting.filter((pod) => !takenStarting.has(pod.name) && pod.demand === null)
-  for (const pod of newestFirst(warmStarting).slice(
-    0,
-    Math.max(0, warmStarting.length - settings.minIdle)
-  )) {
-    if (pod.problem?.kind === 'no-room') {
+  const warmStarting: ObservedPoolPod[] = []
+  const oldestWarmFirst = starting
+    .filter((p) => !takenStarting.has(p.name) && p.demand === null)
+    .sort((a, b) => a.createdAtMs - b.createdAtMs)
+  for (const pod of oldestWarmFirst) {
+    if (warm >= settings.minIdle && pod.problem?.kind === 'no-room') {
       doomed(pod, 'more idle pods than the pool keeps')
-      warmStarting.splice(warmStarting.indexOf(pod), 1)
+      continue
     }
+    warmStarting.push(pod)
+    warm += slotsOf(pod.size)
   }
   // Idle pods no start takes: kept warm while below minIdle (default size, clean disk), else deleted.
-  let warm = warmStarting.length
   const keptWarm: ObservedPoolPod[] = []
   for (const pod of idle) {
     if (takenIdle.has(pod.name)) {
@@ -279,7 +290,7 @@ export function planPoolPods(input: PoolPlanInput): PoolPlan {
     }
     const reusable = samePodSize(pod.size, defaultSize) && !(persistence && pod.used)
     if (reusable && warm < settings.minIdle) {
-      warm++
+      warm += slotsOf(pod.size)
       keptWarm.push(pod)
       continue
     }
@@ -305,7 +316,7 @@ export function planPoolPods(input: PoolPlanInput): PoolPlan {
         break
       }
       doomed(pod, 'room for a waiting start')
-      warm--
+      warm -= slotsOf(pod.size)
     }
     if (!fits(settings, totals, demand.size)) {
       plan.queued.push(demand.key)
@@ -318,13 +329,16 @@ export function planPoolPods(input: PoolPlanInput): PoolPlan {
   }
   const deleted = new Set(plan.delete.map((d) => d.name))
   plan.free = keptWarm.filter((pod) => pod.used && !deleted.has(pod.name)).map((pod) => pod.name)
+  warm += made
+    .filter((m) => podSizeCovers(m.create.size, defaultSize))
+    .reduce((t, m) => t + Math.max(0, m.room), 0)
   // Queued starts come before new warm pods.
   while (
     plan.queued.length === 0 &&
     warm < settings.minIdle &&
     fits(settings, totals, defaultSize)
   ) {
-    warm++
+    warm += slotsOf(defaultSize)
     totals = add(totals, defaultSize)
     plan.create.push({ size: defaultSize, demand: null, volume: newVolume() })
   }

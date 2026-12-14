@@ -90,7 +90,10 @@ export type FleetHostWorker = {
 }
 
 /** A command job as a host row lists it (no worktree path). */
-export type FleetHostJob = Pick<HostJob, 'jobId' | 'command' | 'state' | 'createdAt'>
+export type FleetHostJob = Pick<HostJob, 'jobId' | 'command' | 'state' | 'createdAt'> & {
+  /** The repo a pool pod clones for the job before it runs. */
+  seeding?: string
+}
 
 /** A pool as the dashboard lists it; its quota headroom is the last one read, with its time. */
 export type FleetPool = HostPoolStatus & { headroomAt: string | null }
