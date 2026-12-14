@@ -1,9 +1,8 @@
 // Who a login file signs in as, so a converted default login lands on the saved account it already
 // is instead of a row of its own. Ids decide where an agent names them; same bytes decide otherwise.
 import { createHash } from 'node:crypto'
-import { access, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { resolveClaudeGlobalConfigFile } from '../claude/configuration/claude-folder-trust-file'
+import { readFile } from 'node:fs/promises'
+import { resolveClaudeGlobalConfigFileAsync } from '../claude/configuration/claude-folder-trust-file-async'
 import { readCodexAuthIdentity } from '../codex-accounts/credentials/codex-auth-identity'
 
 export type AgentLoginIdentity = {
@@ -30,16 +29,10 @@ export async function claudeGlobalConfigPath(
   configDir: string | undefined,
   userHome: string
 ): Promise<string> {
-  const legacy = join(configDir ?? join(userHome, '.claude'), '.config.json').normalize('NFC')
-  const legacyExists = await access(legacy).then(
-    () => true,
-    () => false
-  )
-  return resolveClaudeGlobalConfigFile({
+  return resolveClaudeGlobalConfigFileAsync({
     env: { CLAUDE_CONFIG_DIR: configDir },
     homeDir: userHome,
-    style: process.platform === 'win32' ? 'win32' : 'posix',
-    exists: (path) => legacyExists && path === legacy
+    style: process.platform === 'win32' ? 'win32' : 'posix'
   })
 }
 

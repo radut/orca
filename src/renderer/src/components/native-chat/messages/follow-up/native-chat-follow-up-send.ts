@@ -45,7 +45,8 @@ export function useNativeChatFollowUpSend(
           completeNativeChatStructuredUserAction(
             agent,
             current,
-            admission === true ? current.onSubmitted : undefined
+            admission === true ? current.onSubmitted : undefined,
+            true
           )
           // A send made outside the slot (a starting chat's launch) has nothing to settle.
           if (!created) {

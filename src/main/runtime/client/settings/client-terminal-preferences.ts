@@ -35,13 +35,15 @@ export function projectPhonePreferences(
 
 /** Desktop terminal behaviour a phone's terminal follows, resolved so absence reads as an older host. */
 export function projectTerminalBehaviorSettings(
-  settings: Pick<
-    GlobalSettings,
-    | 'terminalCopyTrimsGutter'
-    | 'terminalScrollOnUserInput'
-    | 'terminalScrollbackRows'
-    | 'terminalWordSeparator'
-    | 'terminalAgentExitResumePrompt'
+  settings: Partial<
+    Pick<
+      GlobalSettings,
+      | 'terminalCopyTrimsGutter'
+      | 'terminalScrollOnUserInput'
+      | 'terminalScrollbackRows'
+      | 'terminalWordSeparator'
+      | 'terminalAgentExitResumePrompt'
+    >
   >
 ) {
   return {
