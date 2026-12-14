@@ -1,6 +1,7 @@
 import type React from 'react'
 import { Kanban } from 'lucide-react'
 import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { getWorkspaceStatusVisualMeta } from '../../workspace-status/presentation/workspace-status'
@@ -12,9 +13,9 @@ import { FilterToggleRow } from './FilterToggleRow'
 export function WorkspaceStatusFilterRows(): React.JSX.Element {
   const t = useTranslate()
   const hideByStatus = useAppStore((s) => s.hideWorkspacesByStatus)
-  const setHideByStatus = useAppStore((s) => s.setHideWorkspacesByStatus)
+  const setHideByStatus = appStoreActions.setHideWorkspacesByStatus
   const hiddenStatusIds = useAppStore((s) => s.hiddenWorkspaceStatusIds)
-  const setHiddenStatusIds = useAppStore((s) => s.setHiddenWorkspaceStatusIds)
+  const setHiddenStatusIds = appStoreActions.setHiddenWorkspaceStatusIds
   const statuses = useWorkspaceBoardStatuses()
   return (
     <>
