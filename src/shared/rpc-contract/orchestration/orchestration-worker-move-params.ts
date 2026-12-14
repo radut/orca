@@ -7,7 +7,8 @@ export const WorkerMoveParams = lazyZodSchema(() =>
     dispatch: z.string().min(1),
     /** A paired server's name or id, or `here`. */
     to: z.string().min(1),
-    from: z.string().min(1),
+    /** The moving coordinator. Only a person in Orca may leave it out: the chat's dock moves as its Run's coordinator. */
+    from: z.string().min(1).optional(),
     /** The project on the target; defaults to the one the worker was started with. */
     repo: z.string().min(1).optional(),
     force: z.boolean().optional(),

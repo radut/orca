@@ -7,6 +7,8 @@ import {
   type WorkerDockSnapshot
 } from '../../../../../../../shared/orchestration/dock/worker-dock'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
+import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES } from '../../../../../../../shared/orchestration/orchestration-session-caller-codes'
 import { createNonSecureContextUuid } from '../../../../../../../shared/identifiers/non-secure-context-uuid'
 import type { WorkerDockRowView } from './WorkerDockRow'
 import type { WorkerDockStopBlock } from './worker-dock-stop-check'
@@ -30,6 +32,14 @@ const NO_PENDING: ReadonlySet<string> = new Set()
 const message = (value: unknown) => (value instanceof Error ? value.message : String(value))
 /** A failure no Retry can change, such as a Stop for a worker that has already settled. */
 class FinalWorkerDockError extends Error {}
+/** A host from before dock moves named no caller: it wants `from`, or refuses the chat named as one. */
+function olderHostMoveRefusal(value: unknown): boolean {
+  return (
+    value instanceof RuntimeRpcCallError &&
+    (value.code === ORCHESTRATION_SESSION_CALLER_ERROR_CODES.chatNotDeclarable ||
+      (value.code === 'invalid_argument' && value.message.startsWith('from:')))
+  )
+}
 
 export function useWorkerDockOwnerActions(
   target: RuntimeClientTarget,
@@ -164,17 +174,26 @@ export function useWorkerDockOwnerActions(
               readWorkerDockMoveTargets(
                 await callRuntimeRpc(target, 'orchestration.workerMoveTargets', {})
               ),
+            // No `from`: a chat is never a declarable caller, so the host moves as the Run's coordinator.
             move: (row, to) =>
               track(new Set([row.id]), () =>
                 callRuntimeRpc(target, 'orchestration.workerMove', {
                   dispatch: row.dispatchId,
-                  to: to.id,
-                  from: party
+                  to: to.id
+                }).catch((value: unknown) => {
+                  throw olderHostMoveRefusal(value)
+                    ? new FinalWorkerDockError(
+                        t(
+                          'components.native-chat.workerDock.moveNeedsUpdate',
+                          "Couldn't move this worker: Orca on the computer that runs this chat needs an update first."
+                        )
+                      )
+                    : value
                 })
               )
           }
         : null,
-    [fleetOn, party, target, track]
+    [fleetOn, party, t, target, track]
   )
   return {
     pending,
