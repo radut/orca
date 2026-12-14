@@ -81,6 +81,13 @@ export function agentLoginUnsupportedText(slot: AgentLoginSlotView, t: Translate
 }
 
 export function agentLoginReachText(slot: AgentLoginSlotView, t: Translate): string {
+  // Why: Claude Code reloads its login file when its mtime changes, before each request.
+  if (slot.agent === 'claude' && (slot.reach === 'chat-restart' || slot.reach === 'live')) {
+    return t(
+      'agentLogins.reach.liveClaude',
+      "Chats move to the new account, and running terminals use it from their next request. Orca also names it in Claude's config; the account Claude Code shows refreshes when it restarts."
+    )
+  }
   return slot.reach === 'chat-restart' || slot.reach === 'live'
     ? t(
         'agentLogins.reach.live',
