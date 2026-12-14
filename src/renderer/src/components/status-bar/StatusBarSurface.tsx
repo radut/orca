@@ -33,6 +33,11 @@ const PortsStatusSegment = lazyWithRetry(() =>
     default: module.PortsStatusSegment
   }))
 )
+const HostUsageStatusSegment = lazyWithRetry(() =>
+  import('./host-usage/HostUsageStatusSegment').then((module) => ({
+    default: module.HostUsageStatusSegment
+  }))
+)
 const SshStatusSegment = lazyWithRetry(() =>
   import('./host-connections/SshStatusSegment').then((module) => ({
     default: module.SshStatusSegment
@@ -62,6 +67,7 @@ export function StatusBarSurface({
     showFloatingTerminalToggle,
     showFloatingWorkspaceAttentionDot,
     showGitBlame,
+    showHostUsage,
     showPorts,
     showResourceUsage,
     showSsh
@@ -103,6 +109,7 @@ export function StatusBarSurface({
           {showGitBlame ? <GitBlameStatusSegment /> : null}
           <React.Suspense fallback={null}>
             {petEnabled ? <PetStatusSegment /> : null}
+            {showHostUsage ? <HostUsageStatusSegment /> : null}
             {showResourceUsage ? <ResourceUsageStatusSegment /> : null}
             {showPorts ? <PortsStatusSegment /> : null}
             {showSsh ? <SshStatusSegment /> : null}
