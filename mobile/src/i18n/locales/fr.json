@@ -6654,6 +6654,7 @@
       "done": "Terminés",
       "inProgress": "En cours",
       "inReview": "En revue",
+      "otherProjects": "Autres projets",
       "pinned": "Épinglés"
     },
     "workspaceStatus": {
