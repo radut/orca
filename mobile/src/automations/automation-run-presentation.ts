@@ -5,6 +5,7 @@ import {
 import type { Translate } from '../i18n/mobile-i18n'
 import { uiDateTimeFormat } from '../i18n/ui-intl-locale'
 import type { MobileAutomationRun } from './automation-reply-schema'
+import { FLEET_RUN_FAILURE_COPY } from './automation-run-fleet-failure-copy'
 import {
   regionalDateTimeFormat,
   DATE_TIME_NUMERIC
@@ -103,6 +104,7 @@ const COPY: Record<
       ? t('automations.runFailures.managedHostServer', EN.managedHostServer, { host })
       : null
   },
+  ...FLEET_RUN_FAILURE_COPY,
   missedGraceWindow: (_params, t) =>
     t('automations.runFailures.missedGraceWindow', EN.missedGraceWindow),
   targetMissing: (_params, t) => t('automations.runFailures.targetMissing', EN.targetMissing),
@@ -286,4 +288,21 @@ export function automationRunErrorText(
     return run.error
   }
   return COPY[run.errorCode](run.errorParams, t) ?? run.error
+}
+
+/** Where a fleet run ran, as the desktop says it: "Fleet worker vm-2 (after pod-1 was lost)". */
+export function automationRunRanOnText(
+  ranOn: MobileAutomationRun['ranOn'],
+  t: Translate
+): string | null {
+  if (!ranOn) {
+    return null
+  }
+  const where = t('automations.mobile.ranOnHost', 'Fleet worker {{host}}', { host: ranOn.host })
+  const lost = ranOn.lostOn ?? []
+  return lost.length > 0
+    ? `${where} ${t('automations.mobile.ranOnAfterLost', '(after {{lost}} was lost)', {
+        lost: lost.join(', ')
+      })}`
+    : where
 }

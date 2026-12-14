@@ -23,11 +23,15 @@ export function assertAutomationRunContextMatchesTarget(
   }
 }
 
-/** How the automation's run sessions behave: reused, and when they close. */
+/** How the automation's run sessions behave: reused, when they close, and where they run. */
 export function automationSessionFields(
-  input: Pick<RuntimeAutomationCreateInput, 'reuseSession' | 'runSessionClose'>
-): Pick<AutomationCreateInput, 'reuseSession' | 'runSessionClose'> {
-  return { reuseSession: input.reuseSession, runSessionClose: input.runSessionClose }
+  input: Pick<RuntimeAutomationCreateInput, 'reuseSession' | 'runSessionClose' | 'runsOn'>
+): Pick<AutomationCreateInput, 'reuseSession' | 'runSessionClose' | 'runsOn'> {
+  return {
+    reuseSession: input.reuseSession,
+    runSessionClose: input.runSessionClose,
+    ...(input.runsOn ? { runsOn: input.runsOn } : {})
+  }
 }
 
 export type RuntimeAutomationTargetResolvers = {
