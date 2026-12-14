@@ -63,6 +63,7 @@
       "savedOn": "{{host}}에 저장됨",
       "newCode": "새 코드 받기",
       "openPage": "로그인 페이지 열기",
+      "paste": "붙여넣기",
       "pasteStep": "코드 붙여넣기",
       "clipboardEmpty": "클립보드가 비어 있습니다.",
       "clipboardUnavailable": "클립보드를 읽을 수 없습니다.",
