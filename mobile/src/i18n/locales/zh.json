@@ -63,6 +63,7 @@
       "savedOn": "保存在 {{host}}",
       "newCode": "获取新代码",
       "openPage": "打开登录页面",
+      "paste": "粘贴",
       "pasteStep": "粘贴代码",
       "clipboardEmpty": "剪贴板为空。",
       "clipboardUnavailable": "无法读取剪贴板。",

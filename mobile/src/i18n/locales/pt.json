@@ -63,6 +63,7 @@
       "savedOn": "Salvo em {{host}}",
       "newCode": "Obter um novo código",
       "openPage": "Abrir a página de login",
+      "paste": "Colar",
       "pasteStep": "Colar o código",
       "clipboardEmpty": "A área de transferência está vazia.",
       "clipboardUnavailable": "Não foi possível ler a área de transferência.",
