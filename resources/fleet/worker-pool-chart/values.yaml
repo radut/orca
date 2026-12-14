@@ -31,9 +31,12 @@ manager:
       memory: 512Mi
 
 image:
-  repository: ""
-  # sha256:<64 hex>; tags are refused.
+  # Orca's worker image; the published chart pins the delivery's digest below. Override both to use another.
+  repository: ghcr.io/stablyai/orca-worker
+  # sha256:<64 hex>; wins over tag when set.
   digest: ""
+  # Used only without a digest; empty = the chart's appVersion.
+  tag: ""
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []

@@ -18,6 +18,14 @@ import { FleetCoordinatorNode } from './FleetCoordinatorNode'
 import { SettingsHostScopePicker } from '../settings/host-scope/SettingsHostScopePicker'
 import { FleetPoolsTab } from './FleetPoolsTab'
 import { FleetSectionError } from './FleetSectionError'
+import {
+  FleetEditCoordinatorButton,
+  FleetNewMenu,
+  type FleetNewChoice
+} from './coordinator-install/FleetNewMenu'
+import { CreateCoordinatorDialog } from './coordinator-install/CreateCoordinatorDialog'
+import { FleetPairHostDialog } from './coordinator-install/FleetPairHostDialog'
+import { readK8sCoordinatorRecord } from './coordinator-install/k8s-coordinator-records'
 
 type FleetTab = 'hosts' | 'pools' | 'events'
 
@@ -71,6 +79,11 @@ export default function FleetPage(): React.JSX.Element {
     setTab('pools')
     openDialog({ kind: view.intent === 'joinablePool' ? 'pool' : 'link' })
   }, [onOpened, openDialog, view.intent, view.seq])
+  const [newDialog, setNewDialog] = useState<FleetNewChoice | null>(null)
+  const selectedEnvironmentId =
+    selected.target.kind === 'environment' ? selected.target.environmentId : null
+  // Read on each render: a pairing in the dialog may have just saved it.
+  const installed = selectedEnvironmentId ? readK8sCoordinatorRecord(selectedEnvironmentId) : null
   const showPools = useCallback((ref: FleetCoordinatorRef) => {
     setSelected(ref)
     setTab('pools')
@@ -96,11 +109,17 @@ export default function FleetPage(): React.JSX.Element {
           onClose: closePage
         }}
         actions={
-          <RailPageRefreshButton
-            label={t('fleet.page.refresh', 'Ask hosts now')}
-            busy={state.refreshing}
-            onRefresh={() => void state.refresh()}
-          />
+          <>
+            {installed ? (
+              <FleetEditCoordinatorButton onEdit={() => setNewDialog('editCoordinator')} />
+            ) : null}
+            <FleetNewMenu onChoose={setNewDialog} />
+            <RailPageRefreshButton
+              label={t('fleet.page.refresh', 'Ask hosts now')}
+              busy={state.refreshing}
+              onRefresh={() => void state.refresh()}
+            />
+          </>
         }
       />
       <RailPageScroll as="section" className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto">
@@ -157,6 +176,21 @@ export default function FleetPage(): React.JSX.Element {
         </div>
       </RailPageScroll>
       <FleetCoordinatorDialogs coordinator={coordinator} />
+      {newDialog === 'createCoordinator' ||
+      (newDialog === 'editCoordinator' && installed && selectedEnvironmentId) ? (
+        <CreateCoordinatorDialog
+          image={coordinator.join?.join.image ?? null}
+          editing={
+            newDialog === 'editCoordinator' && installed && selectedEnvironmentId
+              ? { environmentId: selectedEnvironmentId, form: installed }
+              : undefined
+          }
+          onClose={() => setNewDialog(null)}
+        />
+      ) : null}
+      {newDialog === 'pairHost' ? (
+        <FleetPairHostDialog onPaired={() => undefined} onClose={() => setNewDialog(null)} />
+      ) : null}
     </RailPage>
   )
 }
