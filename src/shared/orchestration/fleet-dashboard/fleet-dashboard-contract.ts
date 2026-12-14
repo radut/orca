@@ -39,7 +39,9 @@ export const FLEET_EVENT_KINDS = [
   'pool_member_removed',
   'pool_member_failed',
   'start_queued',
-  'start_blocked'
+  'start_blocked',
+  'commits_shared',
+  'files_sent'
 ] as const
 export type FleetEventKind = (typeof FLEET_EVENT_KINDS)[number]
 
@@ -56,7 +58,8 @@ export type FleetEvent = {
   fromName?: string | null
   toName?: string | null
   turn?: number | null
-  /** Why: an away/lost reason, the limit that blocked a start, a pool member's size class. */
+  /** Why: an away/lost reason, the limit that blocked a start, a pool member's size class; for a
+   *  transfer, what moved (commits or files and their size). */
   reason?: string | null
 }
 

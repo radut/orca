@@ -17,6 +17,7 @@ import { ORCHESTRATION_RESET_METHODS } from './runs/reset-methods'
 import { ORCHESTRATION_CALLER_METHODS } from './caller-show'
 import { ORCHESTRATION_HOST_REGISTRY_METHODS } from './host-registry-methods'
 import { ORCHESTRATION_HOST_JOB_METHODS } from './host-job-methods'
+import { ORCHESTRATION_WORKER_TRANSFER_METHODS } from './worker-transfer-methods'
 import { ORCHESTRATION_HOST_POOL_METHODS } from './host-pool-methods'
 import { ORCHESTRATION_JOINABLE_POOL_METHODS } from './joinable-pool-methods'
 import { ORCHESTRATION_FLEET_DASHBOARD_METHODS } from './fleet-dashboard-methods'
@@ -45,6 +46,7 @@ export const ORCHESTRATION_METHODS = requiringOrcadFeature('orchestration', [
   ...ORCHESTRATION_CALLER_METHODS,
   ...ORCHESTRATION_HOST_REGISTRY_METHODS,
   ...ORCHESTRATION_HOST_JOB_METHODS,
+  ...ORCHESTRATION_WORKER_TRANSFER_METHODS,
   ...ORCHESTRATION_HOST_POOL_METHODS,
   ...ORCHESTRATION_JOINABLE_POOL_METHODS,
   ...ORCHESTRATION_SPREAD_METHODS,
