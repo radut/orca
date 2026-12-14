@@ -69,10 +69,9 @@ it.skipIf(process.platform === 'win32').each([
         processName: foregroundProcess
       }
     }))
-    const rawWrite = write as unknown as (ptyId: string, data: string) => boolean
     runtime.setPtyController({
-      write: rawWrite,
-      writeWithSettlement: settledWriteStub(rawWrite),
+      write,
+      writeWithSettlement: settledWriteStub(write),
       kill: vi.fn(),
       getForegroundProcess: async () => (foregroundVisible ? foregroundProcess : null),
       supportsForegroundObservation: () => observationAvailable,

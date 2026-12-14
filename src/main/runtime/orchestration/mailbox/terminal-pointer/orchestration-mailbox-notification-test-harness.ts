@@ -2,7 +2,7 @@ import { settledWriteStub } from '../../../../providers/testing/settled-pty-writ
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { vi } from 'vitest'
+import { vi, type Mock } from 'vitest'
 import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type Database from '../../../../sqlite/sync-database'
@@ -128,7 +128,7 @@ class MailboxRuntime extends OrcaRuntimeService {
 
 export type MailboxNotificationHarness = {
   runtime: MailboxRuntime
-  write: ReturnType<typeof vi.fn>
+  write: Mock<(ptyId: string, data: string) => boolean>
   requestRepaint: ReturnType<typeof vi.fn>
 }
 
@@ -165,7 +165,7 @@ export async function createRuntime(
           : null
     }
   )
-  const write = vi.fn(() => true)
+  const write = vi.fn((_ptyId: string, _data: string) => true)
   const requestRepaint = vi.fn(async (_ptyId: string) => true)
   const size = options.size
   const foregroundProcess = options.foregroundProcess

@@ -16,7 +16,7 @@ vi.mock('@/store', () => ({ useAppStore: useAppStoreMock }))
 
 function mockAgentStatus(byPaneKey: Record<string, { agentType?: string }>): void {
   useAppStoreMock.mockImplementation((selector: (state: unknown) => unknown) =>
-    selector({ agentStatusByPaneKey: byPaneKey })
+    selector({ agentStatusByPaneKey: new Map(Object.entries(byPaneKey)) })
   )
 }
 
