@@ -31,15 +31,12 @@ import { useBotGroupDelete } from './use-bot-group-delete'
 import { findBotGroupRoom, type BotGroup } from '../../../../shared/bots/bot-group'
 import { BotSidebarNewMenu } from './BotSidebarNewMenu'
 import { BotSidebarHeaderTools } from './BotSidebarHeaderTools'
+import { useBotSidebarCreate } from './use-bot-sidebar-create'
 import { getFolderWorkspaceHostIdentity } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { useBotHomeWorkers, useBotSidebarArrangement } from './use-bot-sidebar-arrangement'
 import { botErrorMessage } from './bot-presentation'
 
-import {
-  LazyBotGroupMembersDialog,
-  LazyImportBotDialog,
-  LazyNewBotDialog
-} from './lazy-bot-dialogs'
+import { LazyBotGroupMembersDialog } from './lazy-bot-dialogs'
 import { BotCollapsedPreview, useBotPreviewFacts } from './BotCollapsedPreview'
 import {
   botPreviewSignal,
@@ -85,13 +82,7 @@ export function SidebarBotsSection({
   const activeRoomId = useAppStore(selectActiveBotGroupRoomId)
   const activeGroupId = activeRoomId ? findBotGroupRoom(groups, activeRoomId)?.group.id : null
   const deleteGroup = useBotGroupDelete()
-  const [newBotOpen, setNewBotOpen] = useState(false)
-  const [newMenuOpen, setNewMenuOpen] = useState(false)
-  const openNewBot = (): void => {
-    setNewMenuOpen(false)
-    setNewBotOpen(true)
-  }
-  const [importOpen, setImportOpen] = useState(false)
+  const create = useBotSidebarCreate(onOpenBot)
   const [editingGroup, setEditingGroup] = useState<BotGroup | 'new' | null>(null)
   const [pendingRenameKey, setPendingRenameKey] = useState<string | null>(null)
   // Bots and groups share one list and one order; the folded header shows bots only.
@@ -162,8 +153,8 @@ export function SidebarBotsSection({
   // (another writer) still leaves the results showing until the search ends.
   const collapsed = savedCollapsed && !searchOpen
   // The + menu unmounts with the folded header's controls; a fold it didn't see must not reopen it on unfold.
-  if (collapsed && newMenuOpen) {
-    setNewMenuOpen(false)
+  if (collapsed && create.newMenuOpen) {
+    create.closeNewMenu()
   }
   const collapseAll = useBotCollapseAll(entries, savedEntries)
   const facts = useMemo(() => {
@@ -300,12 +291,13 @@ export function SidebarBotsSection({
                 />
               ) : null}
               <BotSidebarNewMenu
-                open={newMenuOpen}
-                onOpenChange={setNewMenuOpen}
+                open={create.newMenuOpen}
+                onOpenChange={create.onNewMenuOpenChange}
                 canCreateGroup={bots.length >= 2}
-                onNewBot={openNewBot}
-                onImport={() => setImportOpen(true)}
+                onNewBot={create.openNewBot}
+                onImport={create.openImport}
                 onNewGroup={() => setEditingGroup('new')}
+                onFromRemovedHost={create.openFromRemovedHost}
               />
             </>
           )
@@ -344,7 +336,7 @@ export function SidebarBotsSection({
               )
             ) : entries.length === 0 ? (
               collapsed || hasRequests || !knownNoBot ? null : (
-                <SidebarBotsEmptyState onNewBot={openNewBot} />
+                <SidebarBotsEmptyState onNewBot={create.openNewBot} />
               )
             ) : collapsed ? null : (
               <>
@@ -399,17 +391,7 @@ export function SidebarBotsSection({
           </div>
         </BotsRevealProvider>
       </BotSidebarSearchHost>
-      {newBotOpen ? (
-        <LazyNewBotDialog
-          open={newBotOpen}
-          onOpenChange={setNewBotOpen}
-          onCreated={onOpenBot}
-          onImport={() => setImportOpen(true)}
-        />
-      ) : null}
-      {importOpen ? (
-        <LazyImportBotDialog open={importOpen} onOpenChange={setImportOpen} onCreated={onOpenBot} />
-      ) : null}
+      {create.dialogs}
       {editingGroup ? (
         <LazyBotGroupMembersDialog
           group={editingGroup === 'new' ? undefined : editingGroup}

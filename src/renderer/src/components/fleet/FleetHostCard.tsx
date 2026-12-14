@@ -25,6 +25,7 @@ import type { FleetActions } from './use-fleet-actions'
 import { FleetComputerUseBadge } from './FleetComputerUseBadge'
 import { FleetLowDiskBadge } from './FleetLowDiskBadge'
 import { FleetHostRoleMenuItems } from './FleetHostRoleMenuItems'
+import { FleetHostRemoveMenuItem } from './FleetHostRemoveDialog'
 
 const STATE_DOT: Record<string, string> = {
   live: 'bg-status-success',
@@ -230,7 +231,9 @@ function FleetHostMenu({
           <DropdownMenuItem variant="destructive" onSelect={onRemove}>
             {t('fleet.join.remove', 'Remove…')}
           </DropdownMenuItem>
-        ) : null}
+        ) : (
+          <FleetHostRemoveMenuItem host={host} actions={actions} />
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )
