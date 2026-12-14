@@ -10,6 +10,7 @@ import { AlertCircle, AlertTriangle, Globe, Info, Notebook } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { NativeChatForkedFromRow } from './NativeChatForkedFromRow'
 import { NativeChatHarnessSwitchedRow } from './NativeChatHarnessSwitchedRow'
+import { NativeChatContextHandoffRow } from './NativeChatContextHandoffRow'
 import { NativeChatAutomaticSwitchRow } from '../reasoning/NativeChatSwitchingAccountsLine'
 import { NativeChatAutoReviewDenialRow } from './NativeChatAutoReviewDenialRow'
 import { NativeChatPullRequestEventLine } from './NativeChatPullRequestEventLine'
@@ -116,6 +117,9 @@ export function NativeChatNoticeRow({
   }
   if (look.kind === 'harness-switched') {
     return <NativeChatHarnessSwitchedRow look={look} />
+  }
+  if (look.kind === 'context-handoff') {
+    return <NativeChatContextHandoffRow look={look} />
   }
   if (look.kind === 'automatic-switch') {
     return <NativeChatAutomaticSwitchRow look={look} />
