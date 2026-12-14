@@ -80,7 +80,15 @@
       "header": "Changement de compte {{agent}}",
       "accountNumber": "Compte {{n}}",
       "convertHelp": "Les chats passent au compte sélectionné ; les terminaux l’utilisent au redémarrage de l’agent.",
-      "convertHelpClaude": "Les chats passent au compte sélectionné, et les terminaux en cours l’utilisent dès leur prochaine requête. Le compte affiché par Claude Code se met à jour à son redémarrage."
+      "convertHelpClaude": "Les chats passent au compte sélectionné, et les terminaux en cours l’utilisent dès leur prochaine requête. Le compte affiché par Claude Code se met à jour à son redémarrage.",
+      "add": "Ajouter un compte",
+      "addTitle": "Ajouter un compte {{agent}}",
+      "addHint": "Orca bascule {{agent}} sur la nouvelle connexion vide. Connectez-vous depuis l'agent sur l'ordinateur pour la remplir.",
+      "addPlaceholder": "Nom, p. ex. Travail",
+      "addSubmit": "Ajouter",
+      "remove": "Supprimer le compte",
+      "removeTitle": "Supprimer {{account}} ?",
+      "removeMessage": "Orca supprime cette connexion {{agent}} enregistrée de l'ordinateur. Cette action est irréversible."
     }
   },
   "agentHistory": {
