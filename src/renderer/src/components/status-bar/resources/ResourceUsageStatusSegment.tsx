@@ -36,7 +36,6 @@ import { useResourceFleetPick } from './fleet/use-resource-fleet-pick'
 import { ResourceUsageCleanupTabTrigger } from './popover/resource-usage-cleanup-tab-trigger'
 import { fleetWorkerHosts } from './fleet/resource-fleet-picks'
 import { ResourceFleetUsage } from './fleet/ResourceFleetUsage'
-import { coordinatorLabel, localHostLabel } from './fleet/resource-host-options'
 
 export const ResourceUsageStatusSegment = React.memo(
   function ResourceUsageStatusSegment(): React.JSX.Element {
@@ -223,7 +222,7 @@ export const ResourceUsageStatusSegment = React.memo(
                 </div>
                 {fleet ? (
                   <ResourceFleetUsage
-                    coordinatorLabel={coordinatorLabel(fleet, localHostLabel(t))}
+                    fleet={fleet}
                     workers={fleetWorkerHosts(picks, fleet)}
                     pick={pick}
                   />
