@@ -1,5 +1,20 @@
-import type { CanUseTool, OnUserDialog, PermissionResult } from '@anthropic-ai/claude-agent-sdk'
-import type { ClaudePromptRegistry } from './claude-prompt-registry'
+import type {
+  CanUseTool,
+  ElicitationRequest,
+  ElicitationResult,
+  OnElicitation,
+  OnUserDialog,
+  PermissionResult
+} from '@anthropic-ai/claude-agent-sdk'
+import {
+  isClaudePermissionReply,
+  type ClaudePromptRegistration,
+  type ClaudePromptRegistry,
+  type ClaudePromptReply
+} from './claude-prompt-registry'
+import type { AcpRequestPresentation } from '../../../acp/acp-dialects/acp-dialect'
+import { completeFormElicitationPresentation } from '../../../acp/requests/acp-form-elicitation'
+import { acpUrlElicitationPresentation } from '../../../acp/requests/acp-url-elicitation'
 import type { ClaudeStructuredSessionEvent } from '../lifecycle/claude-structured-session-event'
 import type { ClaudeStreamJsonConnectionHandlers } from '../../claude-stream-json-connection'
 import type { ClaudeStructuredLaunch } from '../launch/claude-structured-launch-resolution'
@@ -50,9 +65,73 @@ function denySafeResult(toolUseId: string | undefined): PermissionResult {
   }
 }
 
+/** An MCP server's form or sign-in link on the cards Codex and ACP agents use; null when Orca can't show it. */
+function claudeElicitationPresentation(request: ElicitationRequest): AcpRequestPresentation | null {
+  const { message } = request
+  if (request.mode === 'url') {
+    try {
+      return acpUrlElicitationPresentation({
+        mode: 'url',
+        message,
+        elicitationId: request.elicitationId,
+        url: request.url
+      })
+    } catch {
+      return null
+    }
+  }
+  return completeFormElicitationPresentation({
+    mode: 'form',
+    message,
+    requestedSchema: request.requestedSchema
+  })
+}
+
+/** Shows the card and waits for the person; the provider's abort withdraws it without a reply. */
+function awaitPersonAnswer<T extends PermissionResult | ElicitationResult>(
+  deps: Pick<ClaudePermissionCallbackDeps, 'sessionId' | 'prompts' | 'emit'>,
+  registration: Omit<ClaudePromptRegistration, 'settle'>,
+  signal: AbortSignal,
+  unregistered: T,
+  ownReply: (reply: ClaudePromptReply) => T | null
+): Promise<T | null> {
+  return new Promise<T | null>((resolve) => {
+    let cancel = (): void => {}
+    const settle = (response: ClaudePromptReply | null): void => {
+      signal.removeEventListener('abort', cancel)
+      resolve(response === null ? null : ownReply(response))
+    }
+    const prompt = deps.prompts.register({ ...registration, settle })
+    if (!prompt) {
+      settle(unregistered)
+      return
+    }
+    cancel = (): void => {
+      if (deps.prompts.forgetIfPending(prompt)) {
+        deps.emit({
+          type: 'prompt-cancelled',
+          sessionId: deps.sessionId,
+          promptKey: prompt.promptKey,
+          ...(signal.reason === CLAUDE_AGENT_ENDED_ABORT ? { agentEnded: true } : {})
+        })
+        // Null tells the SDK to write no response to the cancelled request.
+        settle(null)
+      }
+    }
+    if (signal.aborted) {
+      // Abort events are not replayed for listeners added after cancellation.
+      cancel()
+      return
+    }
+    signal.addEventListener('abort', cancel, { once: true })
+    deps.emit({ type: 'prompt', sessionId: deps.sessionId, prompt })
+  })
+}
+
 /** Malformed requests are denied; provider cancellation forgets the callback without replying. */
 export function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDeps): {
   canUseTool: CanUseTool
+  onElicitation: OnElicitation
   onUserDialog: OnUserDialog
 } {
   const canUseTool: CanUseTool = (toolName, input, options) => {
@@ -69,14 +148,10 @@ export function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDep
     if (fullAccess && toolName && !needsUserAnswer(toolName, options)) {
       return Promise.resolve({ behavior: 'allow', updatedInput: input, ...echoed })
     }
-    return new Promise<PermissionResult | null>((resolve) => {
-      let cancel = (): void => {}
-      const settle = (response: PermissionResult | null): void => {
-        options.signal.removeEventListener('abort', cancel)
-        resolve(response)
-      }
-      const subject = claudePermissionSubject(toolName, input)
-      const prompt = deps.prompts.register({
+    const subject = claudePermissionSubject(toolName, input)
+    return awaitPersonAnswer(
+      deps,
+      {
         ...claudePermissionPresentation(options),
         ...(subject ? { subject } : {}),
         requestId: options.requestId,
@@ -84,38 +159,39 @@ export function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDep
         toolUseId: options.toolUseID,
         input,
         suggestions: options.suggestions ?? [],
-        settle,
         ...(options.agentID ? { agentId: options.agentID } : {})
-      })
-      if (!prompt) {
-        settle(denySafeResult(options.toolUseID))
-        return
-      }
-      cancel = (): void => {
-        if (deps.prompts.forgetIfPending(prompt)) {
-          deps.emit({
-            type: 'prompt-cancelled',
-            sessionId: deps.sessionId,
-            promptKey: prompt.promptKey,
-            ...(options.signal.reason === CLAUDE_AGENT_ENDED_ABORT ? { agentEnded: true } : {})
-          })
-          // Null tells the SDK to write no response to the cancelled request.
-          settle(null)
-        }
-      }
-      if (options.signal.aborted) {
-        // Abort events are not replayed for listeners added after cancellation.
-        cancel()
-        return
-      }
-      options.signal.addEventListener('abort', cancel, { once: true })
-      deps.emit({ type: 'prompt', sessionId: deps.sessionId, prompt })
-    })
+      },
+      options.signal,
+      denySafeResult(options.toolUseID),
+      (reply) => (isClaudePermissionReply(reply) ? reply : null)
+    )
+  }
+
+  // Full access never answers for the person: the server asked them, not for a permission.
+  const onElicitation: OnElicitation = (request, options) => {
+    const elicitation = deps.readOnly ? null : claudeElicitationPresentation(request)
+    if (!elicitation) {
+      return Promise.resolve({ action: 'decline' })
+    }
+    return awaitPersonAnswer(
+      deps,
+      {
+        requestId: options.requestId,
+        toolName: request.serverName || 'MCP',
+        toolUseId: options.requestId,
+        input: {},
+        suggestions: [],
+        elicitation
+      },
+      options.signal,
+      { action: 'decline' },
+      (reply) => (isClaudePermissionReply(reply) ? null : reply)
+    )
   }
 
   const onUserDialog: OnUserDialog = () => Promise.resolve({ behavior: 'cancelled' })
 
-  return { canUseTool, onUserDialog }
+  return { canUseTool, onElicitation, onUserDialog }
 }
 
 type ClaudeExitHandler = NonNullable<ClaudeStreamJsonConnectionHandlers['onExit']>
@@ -129,7 +205,7 @@ export function claudeLaunchPermissions(
 ): {
   handlers: Pick<
     ClaudeStreamJsonConnectionHandlers,
-    'canUseTool' | 'onUserDialog' | 'onStdout' | 'onReattach'
+    'canUseTool' | 'onElicitation' | 'onUserDialog' | 'onStdout' | 'onReattach'
   >
   /** Claude's mode in wire order; null without Full access, whose launches read no stdout. */
   orderedMode: (() => string | null | undefined) | null

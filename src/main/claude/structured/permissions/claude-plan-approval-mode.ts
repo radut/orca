@@ -1,5 +1,9 @@
-import type { PermissionMode, PermissionResult } from '@anthropic-ai/claude-agent-sdk'
-import type { ClaudePendingPrompt } from './claude-prompt-registry'
+import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk'
+import {
+  isClaudePermissionReply,
+  type ClaudePendingPrompt,
+  type ClaudePromptReply
+} from './claude-prompt-registry'
 import type { ClaudeSession } from '../claude-structured-session-state'
 import { claudeBypassRefused } from './claude-full-access-refusal'
 import {
@@ -79,14 +83,19 @@ export function leaveClaudePlanModeOnApproval(
       connection: Pick<ClaudeSession['connection'], 'setPermissionMode'>
     },
   prompt: Pick<ClaudePendingPrompt, 'toolName'>,
-  reply: PermissionResult,
+  reply: ClaudePromptReply,
   /** Written first, ahead of the allow: a kept agent's Full access picked in Plan is asked of Claude. */
   askFirst?: () => Promise<void> | undefined
 ): void {
   const mode = session.orderedPermissionMode
     ? session.orderedPermissionMode()
     : session.reportedOptions.reportedPermissionMode
-  if (prompt.toolName !== 'ExitPlanMode' || reply.behavior !== 'allow' || mode !== 'plan') {
+  if (
+    prompt.toolName !== 'ExitPlanMode' ||
+    !isClaudePermissionReply(reply) ||
+    reply.behavior !== 'allow' ||
+    mode !== 'plan'
+  ) {
     return
   }
   const leave = (): Promise<void> => {

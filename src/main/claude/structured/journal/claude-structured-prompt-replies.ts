@@ -9,20 +9,32 @@ import {
   claudePromptQuestions,
   isClaudePromptRecord,
   readClaudePromptString,
-  type ClaudePendingPrompt
+  type ClaudePendingPrompt,
+  type ClaudePromptRegistry,
+  type ClaudePromptReply
 } from '../permissions/claude-prompt-registry'
 
 /** Keep `cancel` for older cards; it now means dismissal. */
 export const CLAUDE_APPROVAL_DECISIONS = ['allow', 'allowForSession', 'deny', 'cancel'] as const
 export type ClaudeApprovalDecision = (typeof CLAUDE_APPROVAL_DECISIONS)[number]
 
-/** Questions require Stop; approvals can be dismissed without interrupting the session. */
-export const claudePromptCancelRoute: NonNullable<
-  StructuredAgentSessionAdapterStop['routePromptCancel']
-> = ({ prompt }) => (prompt.kind === 'question' ? { kind: 'stop' } : { kind: 'dismiss' })
+/** Questions require Stop; approvals and MCP server requests can be dismissed without interrupting the session. */
+export function claudePromptCancelRoute(
+  promptsOf: (sessionId: string) => ClaudePromptRegistry | undefined
+): NonNullable<StructuredAgentSessionAdapterStop['routePromptCancel']> {
+  return ({ sessionId, itemId, prompt }) =>
+    prompt.kind === 'question' && !promptsOf(sessionId)?.find(itemId)?.prompt.elicitation
+      ? { kind: 'stop' }
+      : { kind: 'dismiss' }
+}
+
+/** A dismissed MCP server request is cancelled; see `claudePermissionDismissal` for the rest. */
+export function claudePromptDismissal(prompt: ClaudePendingPrompt): ClaudePromptReply {
+  return prompt.elicitation ? { action: 'cancel' } : claudePermissionDismissal(prompt)
+}
 
 /** Dismissed plans and questions ask Claude to wait rather than revise or ask again. */
-export function claudePromptDismissal(prompt: ClaudePendingPrompt): PermissionResult {
+function claudePermissionDismissal(prompt: ClaudePendingPrompt): PermissionResult {
   return {
     behavior: 'deny',
     message:
@@ -118,7 +130,7 @@ function approvalResponse(
     }
   }
   if (decision === 'cancel') {
-    return claudePromptDismissal(prompt)
+    return claudePermissionDismissal(prompt)
   }
   const plan = prompt.subject?.kind === 'plan'
   return {
@@ -183,7 +195,11 @@ function questionResponse(
 export function buildClaudePromptReply(
   prompt: ClaudePendingPrompt,
   response: AgentSessionPromptResponse
-): PermissionResult {
+): ClaudePromptReply {
+  if (prompt.elicitation) {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the shared MCP form and link presentations answer in the MCP result shape.
+    return prompt.elicitation.reply(response) as ClaudePromptReply
+  }
   if (prompt.kind === 'approval') {
     if (response.kind !== 'option') {
       throw new Error(`Claude prompt ${prompt.promptKey} takes a decision, not answers`)

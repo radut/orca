@@ -80,6 +80,7 @@ export type StructuredAgentSessionAdapterStop = {
   /** Undefined routes through cancelTurn with the prompt. */
   routePromptCancel?(input: {
     sessionId: string
+    itemId: string
     prompt: AgentJournalApprovalItem | AgentJournalQuestionItem
   }): AgentSessionPromptCancelRoute | undefined
   /** Claim and commit dismissal before optional provider reply; Cancel/answer must share the claim. */

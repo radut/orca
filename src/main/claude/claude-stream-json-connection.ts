@@ -3,7 +3,8 @@ import { loadClaudeAgentSdk } from './claude-agent-sdk-loader'
 import { claudeStartupAnswerObservation } from './child-process/claude-startup-answer-observation'
 import type { ProviderProcessSpawner } from '../provider-process/provider-process-spawn'
 import type * as ClaudeAgentSdk from '@anthropic-ai/claude-agent-sdk'
-import type { CanUseTool, OnUserDialog, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk'
+import type { OnUserDialog, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk'
+import type { ClaudeAgentEndedHandlers } from './claude-agent-ended-abort'
 import { spawnProcess } from '@orca/process-host'
 import { buildClaudeChildProcessEnv } from './child-process/claude-child-process-environment'
 import { withoutInheritedClaudeConfigDir } from './structured/launch/claude-config-dir-pin'
@@ -49,15 +50,14 @@ export type ClaudeStreamJsonLaunch = {
   relayChatKey?: string
 }
 
-export type ClaudeStreamJsonConnectionHandlers = {
+/** `canUseTool` and `onElicitation`: the SDK handles request IDs, aborts and deduplication. */
+export type ClaudeStreamJsonConnectionHandlers = ClaudeAgentEndedHandlers & {
   onMessage?: (message: Record<string, unknown>) => void
   /** Raw stdout before the SDK reads it, for state that must keep wire order with permission requests. */
   onStdout?: (chunk: Buffer | string) => void
   /** The connection is to an agent kept from before this app, ahead of any of its output; may
    *  return a raw stdout observer for the kept connection. */
   onReattach?: () => ((chunk: string) => void) | void
-  /** The SDK handles request IDs, aborts and deduplication; cannot combine with permissionPromptToolName. */
-  canUseTool?: CanUseTool
   /** `request_user_dialog` control; the CLI only emits kinds declared in `supportedDialogKinds`. */
   onUserDialog?: OnUserDialog
   /** A transport/process fault; a physical root exit arrives marked observed and is followed by onExit. */
@@ -118,7 +118,7 @@ export async function openClaudeStreamJsonConnection(
       env: withOrcaClaudeChatEntrypoint(env, process.platform),
       pathToClaudeCodeExecutable: launch.pathToClaudeCodeExecutable,
       spawnClaudeCodeProcess: spawner.spawn,
-      ...spawner.agentEndedCanUseTool(handlers.canUseTool),
+      ...spawner.agentEndedHandlers(handlers),
       ...(handlers.onUserDialog ? { onUserDialog: handlers.onUserDialog } : {})
     }
   })

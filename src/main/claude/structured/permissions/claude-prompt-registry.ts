@@ -1,11 +1,23 @@
-import type { PermissionResult, PermissionUpdate } from '@anthropic-ai/claude-agent-sdk'
+import type {
+  ElicitationResult,
+  PermissionResult,
+  PermissionUpdate
+} from '@anthropic-ai/claude-agent-sdk'
+import type { AcpRequestPresentation } from '../../../acp/acp-dialects/acp-dialect'
 import type {
   AgentJournalApprovalMatchedAskRule,
   AgentJournalApprovalSubject
 } from '../../../../shared/agent-session/journal/agent-session-journal-approval-subject'
 
-/** Settles the SDK's `canUseTool` promise; `null` writes no provider response. */
-export type ClaudePromptSettle = (response: PermissionResult | null) => void
+/** A tool permission's answer, or an MCP server's form or link request's answer. */
+export type ClaudePromptReply = PermissionResult | ElicitationResult
+
+export function isClaudePermissionReply(reply: ClaudePromptReply): reply is PermissionResult {
+  return 'behavior' in reply
+}
+
+/** Settles the SDK's `canUseTool` or `onElicitation` promise; `null` writes no provider response. */
+export type ClaudePromptSettle = (response: ClaudePromptReply | null) => void
 
 export type ClaudePromptPresentation = {
   title?: string
@@ -30,6 +42,8 @@ export type ClaudePendingPrompt = ClaudePromptPresentation & {
   settle: ClaudePromptSettle
   /** The subagent the provider says asked; absent when the session's own agent did. */
   agentId?: string
+  /** An MCP server's request: its card and its reply come from the shared form and link presentations. */
+  elicitation?: AcpRequestPresentation
 }
 
 export type ClaudePromptRegistration = ClaudePromptPresentation & {
@@ -40,6 +54,7 @@ export type ClaudePromptRegistration = ClaudePromptPresentation & {
   suggestions: PermissionUpdate[]
   settle: ClaudePromptSettle
   agentId?: string
+  elicitation?: AcpRequestPresentation
 }
 
 export type ClaudePromptClaim = {
@@ -82,12 +97,13 @@ export class ClaudePromptRegistry {
       return null
     }
     const questions = toolName === 'AskUserQuestion' ? claudePromptQuestions(input) : []
+    const { elicitation } = registration
     const prompt: ClaudePendingPrompt = {
       requestId: registration.requestId,
       promptKey: registration.requestId,
       toolUseId,
       toolName,
-      kind: questions.length > 0 ? 'question' : 'approval',
+      kind: elicitation?.body.kind ?? (questions.length > 0 ? 'question' : 'approval'),
       input,
       suggestions: Array.isArray(registration.suggestions) ? registration.suggestions : [],
       ...(registration.title ? { title: registration.title } : {}),
@@ -100,7 +116,8 @@ export class ClaudePromptRegistry {
       ...(registration.personOnly ? { personOnly: true } : {}),
       questionIds: questions.map(questionId),
       settle: registration.settle,
-      ...(agentId ? { agentId } : {})
+      ...(agentId ? { agentId } : {}),
+      ...(elicitation ? { elicitation } : {})
     }
     this.prompts.set(prompt.promptKey, prompt)
     return prompt

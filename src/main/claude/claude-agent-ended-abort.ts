@@ -1,4 +1,4 @@
-import type { CanUseTool } from '@anthropic-ai/claude-agent-sdk'
+import type { CanUseTool, OnElicitation } from '@anthropic-ai/claude-agent-sdk'
 import type { ManagedProviderProcess } from '../provider-process/managed-provider-process'
 
 /** The reason Orca gives a Claude permission request's abort when the agent ended. The SDK aborts
@@ -17,23 +17,37 @@ export function claudeAgentEndedSignal(signal: AbortSignal, ended: () => boolean
   return marked.signal
 }
 
-/** The SDK's `canUseTool` option: requests it aborts after the child's output ended carry the
- *  agent-ended reason. `managed` is the child once spawned. */
-export function claudeAgentEndedCanUseTool(
-  canUseTool: CanUseTool | undefined,
+/** `canUseTool` cannot combine with permissionPromptToolName. */
+export type ClaudeAgentEndedHandlers = { canUseTool?: CanUseTool; onElicitation?: OnElicitation }
+
+/** The SDK's `canUseTool` and `onElicitation` options: requests they abort after the child's output
+ *  ended carry the agent-ended reason. `managed` is the child once spawned. */
+export function claudeAgentEndedHandlers(
+  { canUseTool, onElicitation }: ClaudeAgentEndedHandlers,
   managed: () => ManagedProviderProcess | null | undefined
-): { canUseTool?: CanUseTool } {
+): ClaudeAgentEndedHandlers {
   const ended = (): boolean => {
     const child = managed()
     return child?.child.stdout.readableEnded === true || child?.rootVerdict === 'exited'
   }
-  return canUseTool
-    ? {
-        canUseTool: (toolName, input, options) =>
-          canUseTool(toolName, input, {
-            ...options,
-            signal: claudeAgentEndedSignal(options.signal, ended)
-          })
-      }
-    : {}
+  return {
+    ...(canUseTool
+      ? {
+          canUseTool: (toolName, input, options) =>
+            canUseTool(toolName, input, {
+              ...options,
+              signal: claudeAgentEndedSignal(options.signal, ended)
+            })
+        }
+      : {}),
+    ...(onElicitation
+      ? {
+          onElicitation: (request, options) =>
+            onElicitation(request, {
+              ...options,
+              signal: claudeAgentEndedSignal(options.signal, ended)
+            })
+        }
+      : {})
+  }
 }

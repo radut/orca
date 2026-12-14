@@ -299,3 +299,24 @@ export function acpFormElicitationPresentation(
     }
   }
 }
+
+/** The form on the question card, or null when Orca can't show it or would cut off a required
+ *  field (accepting would send it incomplete). */
+export function completeFormElicitationPresentation(
+  params: unknown
+): AcpRequestPresentation | null {
+  let presentation: AcpRequestPresentation
+  try {
+    presentation = acpFormElicitationPresentation(params)
+  } catch {
+    return null
+  }
+  const { properties, required = [] } = formSchema.parse(params).requestedSchema
+  const requiredCount = new Set(required.filter((key) => Object.hasOwn(properties, key))).size
+  // Each shown required field is one question that can't be skipped.
+  const shown =
+    presentation.body.kind === 'question'
+      ? (presentation.body.questions ?? []).filter((question) => !question.skippable).length
+      : 0
+  return shown === requiredCount ? presentation : null
+}

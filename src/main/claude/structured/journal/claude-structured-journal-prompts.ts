@@ -7,7 +7,10 @@ import type {
 import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalTurnScope } from '../../../../shared/agent-session/journal/agent-session-journal-turn-scope'
 import { agentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
-import { cancelledJournalPromptBody } from '../../../native-chat/agent-session-journal/item-lifecycle/journal-prompt-body-bounds'
+import {
+  boundJournalPromptBody,
+  cancelledJournalPromptBody
+} from '../../../native-chat/agent-session-journal/item-lifecycle/journal-prompt-body-bounds'
 import type {
   StructuredAgentSessionEventSink,
   StructuredAgentSessionSinkAdmission
@@ -95,7 +98,7 @@ export class ClaudeJournalPrompts {
         this.deps.sink.appendItem(identity, body, options)
       }
     }
-    if (event.prompt.kind === 'question') {
+    if (event.prompt.kind === 'question' && !event.prompt.elicitation) {
       for (const question of (this.deps.questionItems ?? claudeQuestionItems)({
         sessionId: event.sessionId,
         prompt: event.prompt
@@ -109,7 +112,9 @@ export class ClaudeJournalPrompts {
         sessionId: event.sessionId,
         promptKey: event.prompt.promptKey
       })
-      const body = claudeApprovalItem(event.prompt)
+      const body = event.prompt.elicitation
+        ? boundJournalPromptBody(event.prompt.elicitation.body)
+        : claudeApprovalItem(event.prompt)
       items.push({ identity, body, turnScope })
       append(identity, body)
       this.deps.bindPromptItemId?.(agentJournalItemKey(identity), event.prompt.promptKey)
