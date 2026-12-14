@@ -6,6 +6,8 @@ import { fleetRoleRefusal } from '../../../../../../../shared/orchestration/host
 import { ramLeftMib } from '../../../../../../../shared/orchestration/hosts/host-resource-fit'
 import type { WorkerMoveTarget } from '../../../../../../../shared/orchestration/fleet-dashboard/worker-move-targets'
 import { MOVE_TO_HERE } from './worker-move-plan'
+import { listHostPools } from '../../../../../orchestration/db/hosts/host-pool-store'
+import { listJoinablePools } from '../../../../../orchestration/db/hosts/joinable-pool-store'
 
 /** This coordinator and every paired server, each with whether it takes workers (a remote host
  *  does not), its trust and its free RAM; chat moves use them all, worker moves the workers. */
@@ -34,4 +36,13 @@ export async function listWorkerMoveTargets(
     view(MOVE_TO_HERE, null, COORDINATOR_HOST_ID),
     ...servers.map((server) => view(server.environmentId, server.name, server.environmentId))
   ]
+}
+
+/** The pools a new worker can start in (`--on pool=<name>`): declared and joinable, by name. */
+export function listWorkerStartPools(
+  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>
+): string[] {
+  const db = runtime.getOrchestrationDb()
+  const names = [...listHostPools(db), ...listJoinablePools(db)].map((pool) => pool.name)
+  return [...new Set(names)].toSorted((a, b) => a.localeCompare(b))
 }

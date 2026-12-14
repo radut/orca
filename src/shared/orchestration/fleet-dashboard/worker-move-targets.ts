@@ -24,13 +24,21 @@ const WorkerMoveTargetsAnswer = lazyZodSchema(() =>
         trust: z.enum(HOST_TRUST_TIERS).optional(),
         ramLeftMib: z.number().nullable().optional()
       })
-    )
+    ),
+    /** Pools a new worker can start in; older coordinators omit it. */
+    pools: z.array(z.string()).optional().catch(undefined)
   })
 )
 
 export function readWorkerMoveTargets(answer: unknown): WorkerMoveTarget[] {
   const parsed = WorkerMoveTargetsAnswer.safeParse(answer)
   return parsed.success ? parsed.data.targets : []
+}
+
+/** The pools a new worker can start in, from the same answer; none from an older coordinator. */
+export function readWorkerStartPools(answer: unknown): string[] {
+  const parsed = WorkerMoveTargetsAnswer.safeParse(answer)
+  return parsed.success ? (parsed.data.pools ?? []) : []
 }
 
 /** "Worker system login · 3.2 GiB free"; null when the coordinator said neither. */
