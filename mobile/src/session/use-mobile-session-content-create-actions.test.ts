@@ -102,9 +102,7 @@ describe('useMobileSessionContentCreateActions mobile origin mark', () => {
     const sentPageId = harness.getSentPageId()
 
     // A session.tabs snapshot arriving while the host still loads the URL mounts the pane before RPC replies.
-    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, sentPageId, 'https://example.com')).toBe(
-      'mobile'
-    )
+    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, sentPageId)).toBe('mobile')
 
     await act(async () => {
       harness.replyCreate({
@@ -115,9 +113,7 @@ describe('useMobileSessionContentCreateActions mobile origin mark', () => {
       expect(await createPromise).toBe(true)
     })
 
-    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, sentPageId, 'https://example.com')).toBe(
-      'mobile'
-    )
+    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, sentPageId)).toBe('mobile')
     expect(harness.pendingBrowserFocusPageIdRef.current).toBe(sentPageId)
   })
 
@@ -130,9 +126,7 @@ describe('useMobileSessionContentCreateActions mobile origin mark', () => {
     })
 
     const sentPageId = harness.getSentPageId()
-    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, sentPageId, 'https://example.com')).toBe(
-      'mobile'
-    )
+    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, sentPageId)).toBe('mobile')
 
     await act(async () => {
       harness.replyCreate({
@@ -143,12 +137,9 @@ describe('useMobileSessionContentCreateActions mobile origin mark', () => {
       expect(await createPromise).toBe(true)
     })
 
-    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, sentPageId, 'https://example.com')).toBe(
-      'web'
-    )
-    expect(
-      getInitialMobileBrowserViewMode(WORKTREE_ID, 'host-minted-page', 'https://example.com')
-    ).toBe('mobile')
+    // Every page starts at phone width on the phone, marked or not.
+    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, sentPageId)).toBe('mobile')
+    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, 'host-minted-page')).toBe('mobile')
   })
 
   it('clears the provisional mobile origin mark when the host refuses browser.tabCreate', async () => {
@@ -160,9 +151,7 @@ describe('useMobileSessionContentCreateActions mobile origin mark', () => {
     })
 
     const sentPageId = harness.getSentPageId()
-    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, sentPageId, 'https://example.com')).toBe(
-      'mobile'
-    )
+    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, sentPageId)).toBe('mobile')
 
     await act(async () => {
       harness.replyCreate({
@@ -173,9 +162,8 @@ describe('useMobileSessionContentCreateActions mobile origin mark', () => {
       expect(await createPromise).toBe(false)
     })
 
-    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, sentPageId, 'https://example.com')).toBe(
-      'web'
-    )
+    // Every page starts at phone width on the phone, marked or not.
+    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, sentPageId)).toBe('mobile')
   })
 
   it('clears the provisional mark on known-unsent pre-send throws but preserves it on delivery-unknown failures', async () => {
@@ -185,9 +173,7 @@ describe('useMobileSessionContentCreateActions mobile origin mark', () => {
       preSendPromise = preSendHarness.getActions().handleCreateBrowser('https://example.com')
     })
     const preSendPageId = preSendHarness.getSentPageId()
-    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, preSendPageId, 'https://example.com')).toBe(
-      'mobile'
-    )
+    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, preSendPageId)).toBe('mobile')
 
     // Unmount before rejection to ensure module-level cleanup still runs.
     act(() => renderer?.unmount())
@@ -196,9 +182,8 @@ describe('useMobileSessionContentCreateActions mobile origin mark', () => {
       preSendHarness.rejectCreate(new Error('Client closed'))
       expect(await preSendPromise).toBe(false)
     })
-    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, preSendPageId, 'https://example.com')).toBe(
-      'web'
-    )
+    // Every page starts at phone width on the phone, marked or not.
+    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, preSendPageId)).toBe('mobile')
 
     const timeoutHarness = mountCreateActions()
     let timeoutPromise!: Promise<boolean>
@@ -210,8 +195,6 @@ describe('useMobileSessionContentCreateActions mobile origin mark', () => {
       timeoutHarness.rejectCreate(markRpcDeliveryUnknown(new Error('Request timed out')))
       expect(await timeoutPromise).toBe(false)
     })
-    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, timeoutPageId, 'https://example.com')).toBe(
-      'mobile'
-    )
+    expect(getInitialMobileBrowserViewMode(WORKTREE_ID, timeoutPageId)).toBe('mobile')
   })
 })
