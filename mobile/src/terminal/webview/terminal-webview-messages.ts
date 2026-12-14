@@ -14,6 +14,7 @@ export type TerminalHostSettings = {
   wordSeparator: string
   scrollOnUserInput: boolean
 }
+export type TerminalFindDirection = 'next' | 'previous'
 
 // The app's own colours for chrome drawn inside the terminal (the selection menu and handles).
 export type TerminalChromeColors = {
@@ -53,6 +54,15 @@ export type TerminalWebViewCommand =
   | { type: 'reset-zoom'; id?: number }
   | { type: 'cancel-select'; id?: number }
   | { type: 'do-select-all'; id?: number }
+  | {
+      type: 'find'
+      id?: number
+      query: string
+      direction: TerminalFindDirection
+      incremental: boolean
+      search?: number
+    }
+  | { type: 'clear-find'; id?: number; search?: number }
   | { type: 'set-theme'; id?: number; terminalTheme?: RuntimeMobileTerminalTheme }
   | { type: 'set-chrome'; id?: number; chrome: TerminalChromeColors }
   | {
