@@ -15630,6 +15630,7 @@
           "terminalPaddingX": "가로 여백",
           "terminalPaddingY": "세로 여백",
           "terminalScrollOnUserInput": "입력 시 맨 아래로 스크롤",
+          "terminalAgentExitResumePrompt": "중지된 에이전트 재개 제안",
           "terminalScrollSensitivity": "일반 스크롤 속도",
           "terminalThemeDark": "터미널 테마",
           "terminalThemeLight": "라이트 터미널 테마",
@@ -24450,7 +24451,9 @@
         "copyOnSelectDescription": "터미널이나 채팅에서 선택한 내용을 클립보드에 자동으로 복사합니다.",
         "scrollOnUserInputDescription": "위로 스크롤한 상태에서 입력하거나 붙여넣으면 최신 출력으로 이동합니다. 현재 위치를 유지하려면 끄세요.",
         "4ed43d5060": "복사 시 여백 자르기",
-        "4c690cdfc3": "입력 시 맨 아래로 스크롤"
+        "4c690cdfc3": "입력 시 맨 아래로 스크롤",
+        "agentExitResumeTitle": "중지된 에이전트 재개 제안",
+        "agentExitResumeDescription": "터미널의 에이전트가 충돌하거나 강제 종료되거나 터미널을 잃으면 대화를 재개할지 묻습니다. 정상 종료는 한 줄로만 제안합니다."
       },
       "terminal": {
         "clipboard": {
@@ -24494,7 +24497,11 @@
           "drop": "드롭",
           "accessibility": "접근성",
           "washedOut": "흐릿한",
-          "fastScroll": "빠른 스크롤"
+          "fastScroll": "빠른 스크롤",
+          "resume": "재개",
+          "crash": "충돌",
+          "exit": "종료",
+          "session": "세션"
         },
         "claudeCodeThemeSync": {
           "description": "이 컴퓨터의 Claude Code는 Orca 밖에서 실행할 때도 터미널 색상을 사용하고 테마 변경을 실시간으로 따라갑니다. 끄면 이전 Claude Code 테마로 복원됩니다. Claude Code에서 테마를 직접 고르면 동기화가 중단됩니다.",
@@ -27946,7 +27953,20 @@
       "body": "탭 및 알림 표시는 계속 작동합니다.",
       "gotIt": "확인"
     },
-    "inputAriaLabel": "터미널 입력"
+    "inputAriaLabel": "터미널 입력",
+    "agentExit": {
+      "resumePreviousChat": "이전 채팅 재개",
+      "terminalEndedTitle": "{{agent}} 실행 중에 터미널이 종료되었습니다",
+      "terminalEndedDetail": "터미널 프로세스가 종료 코드 {{code}}(으)로 종료되었습니다. 출력은 보존됩니다.",
+      "exited": "{{agent}}이(가) 종료되었습니다.",
+      "resumeBody": "이전 채팅을 재개하면 이 터미널에서 대화를 이어갈 수 있습니다.",
+      "killed": "{{agent}}이(가) 강제 종료되었습니다(종료 {{code}}, 주로 메모리 부족)",
+      "stoppedBySignal": "{{agent}}이(가) {{signal}}(으)로 중지되었습니다",
+      "exitedWithCode": "{{agent}}이(가) 코드 {{code}}(으)로 종료되었습니다",
+      "resuming": "{{agent}} 재개 중…",
+      "starting": "새 {{agent}} 세션을 시작하는 중…",
+      "startNewSession": "새 세션 시작"
+    }
   },
   "fileSearch": {
     "failed": "검색에 실패했습니다. 다시 시도하세요.",

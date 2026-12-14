@@ -16628,6 +16628,7 @@
           "terminalPaddingX": "Yatay Dolgu",
           "terminalPaddingY": "Dikey Dolgu",
           "terminalScrollOnUserInput": "Girişte En Alta Kaydır",
+          "terminalAgentExitResumePrompt": "Duran bir ajanı sürdürmeyi öner",
           "terminalScrollSensitivity": "Normal Kaydırma Hızı",
           "terminalThemeDark": "Terminal Teması",
           "terminalThemeLight": "Açık Terminal Teması",
@@ -25438,7 +25439,9 @@
         "copyOnSelectDescription": "Terminalde veya sohbette seçtiğiniz metni otomatik olarak panoya kopyalayın.",
         "scrollOnUserInputDescription": "Yukarı kaydırılmışken yazmak veya yapıştırmak en son çıktıya götürür. Konumunuzu korumak için kapatın.",
         "4ed43d5060": "Kopyalarken Kenar Boşluğunu Kırp",
-        "4c690cdfc3": "Girişte en alta kaydır"
+        "4c690cdfc3": "Girişte en alta kaydır",
+        "agentExitResumeTitle": "Duran bir ajanı sürdürmeyi öner",
+        "agentExitResumeDescription": "Bir terminaldeki ajan çöktüğünde, sonlandırıldığında veya terminalini kaybettiğinde konuşmasını sürdürmeyi sor. Normal çıkış bunu yalnızca tek satırda önerir."
       },
       "terminal": {
         "clipboard": {
@@ -25482,7 +25485,11 @@
           "drop": "bırak",
           "accessibility": "erişilebilirlik",
           "washedOut": "solgun",
-          "fastScroll": "hızlı kaydırma"
+          "fastScroll": "hızlı kaydırma",
+          "resume": "sürdür",
+          "crash": "çökme",
+          "exit": "çıkış",
+          "session": "oturum"
         },
         "claudeCodeThemeSync": {
           "description": "Bu bilgisayardaki Claude Code, Orca dışında da terminalinizin renklerini kullanır ve tema değişikliklerini anında uygular. Bu seçeneği kapatırsanız önceki Claude Code temanız geri yüklenir. Claude Code içinden bir tema seçerseniz eşitleme durur.",
@@ -27593,7 +27600,20 @@
       "body": "Sekme ve bildirim uyarıları çalışmaya devam ediyor.",
       "gotIt": "Anladım"
     },
-    "inputAriaLabel": "Terminal girişi"
+    "inputAriaLabel": "Terminal girişi",
+    "agentExit": {
+      "resumePreviousChat": "Önceki sohbeti sürdür",
+      "terminalEndedTitle": "{{agent}} çalışırken terminal sona erdi",
+      "terminalEndedDetail": "Terminal işlemi {{code}} çıkış koduyla sona erdi. Çıktısı korundu.",
+      "exited": "{{agent}} çıktı.",
+      "resumeBody": "Bu terminalde konuşmaya devam etmek için önceki sohbeti sürdürün.",
+      "killed": "{{agent}} sonlandırıldı (çıkış {{code}}, çoğunlukla bellek yetersizliği)",
+      "stoppedBySignal": "{{agent}}, {{signal}} ile durduruldu",
+      "exitedWithCode": "{{agent}} {{code}} koduyla çıktı",
+      "resuming": "{{agent}} sürdürülüyor…",
+      "starting": "Yeni bir {{agent}} oturumu başlatılıyor…",
+      "startNewSession": "Yeni oturum başlat"
+    }
   },
   "fileExplorer": {
     "root": {

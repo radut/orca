@@ -15630,6 +15630,7 @@
           "terminalPaddingX": "横のパディング",
           "terminalPaddingY": "縦のパディング",
           "terminalScrollOnUserInput": "入力時に最下部へスクロール",
+          "terminalAgentExitResumePrompt": "停止した Agent の再開を提案",
           "terminalScrollSensitivity": "通常スクロール速度",
           "terminalThemeDark": "ターミナルテーマ",
           "terminalThemeLight": "ライトターミナルテーマ",
@@ -24450,7 +24451,9 @@
         "copyOnSelectDescription": "ターミナルやチャットで選択したテキストをクリップボードに自動的にコピーします。",
         "scrollOnUserInputDescription": "上にスクロール中に入力または貼り付けを行うと、最新の出力に移動します。オフにすると現在の位置を維持します。",
         "4ed43d5060": "コピー時に余白をトリミングする",
-        "4c690cdfc3": "入力時に一番下へスクロール"
+        "4c690cdfc3": "入力時に一番下へスクロール",
+        "agentExitResumeTitle": "停止した Agent の再開を提案",
+        "agentExitResumeDescription": "ターミナル内の Agent がクラッシュした、強制終了された、またはターミナルを失ったときに、会話を再開するか確認します。通常の終了では 1 行で提案するだけです。"
       },
       "terminal": {
         "clipboard": {
@@ -24494,7 +24497,11 @@
           "drop": "ドロップ",
           "accessibility": "アクセシビリティ",
           "washedOut": "色あせ",
-          "fastScroll": "高速スクロール"
+          "fastScroll": "高速スクロール",
+          "crash": "クラッシュ",
+          "session": "セッション",
+          "resume": "再開",
+          "exit": "終了"
         },
         "claudeCodeThemeSync": {
           "description": "このコンピュータの Claude Code がターミナルの配色を使用し、Orca の外でもテーマの変更にリアルタイムで追従します。オフにすると、以前の Claude Code のテーマに戻ります。Claude Code でテーマを選ぶと同期は停止します。",
@@ -27946,7 +27953,20 @@
       "body": "タブおよび通知アラートは引き続き動作します。",
       "gotIt": "了解"
     },
-    "inputAriaLabel": "ターミナル入力"
+    "inputAriaLabel": "ターミナル入力",
+    "agentExit": {
+      "resumePreviousChat": "前回のチャットを再開",
+      "terminalEndedTitle": "{{agent}} の実行中にターミナルが終了しました",
+      "terminalEndedDetail": "ターミナルプロセスは終了コード {{code}} で終了しました。出力は保持されています。",
+      "exited": "{{agent}} が終了しました。",
+      "resumeBody": "前回のチャットを再開すると、このターミナルで会話を続けられます。",
+      "killed": "{{agent}} が強制終了されました (終了コード {{code}}、多くはメモリ不足)",
+      "stoppedBySignal": "{{agent}} は {{signal}} で停止しました",
+      "exitedWithCode": "{{agent}} はコード {{code}} で終了しました",
+      "resuming": "{{agent}} を再開しています…",
+      "starting": "新しい {{agent}} セッションを開始しています…",
+      "startNewSession": "新しいセッションを開始"
+    }
   },
   "fileSearch": {
     "failed": "検索失敗。もう一度お試しください",
