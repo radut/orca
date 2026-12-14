@@ -8,6 +8,7 @@ import {
 } from '../../../../shared/agent-launch/permissions/agent-chat-permission-support'
 import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { StructuredAgentSessionHostDeps } from '../host/structured-agent-session-host-types'
+import { isBypassPermissionsBlockedByPolicy } from '../../../orca-profiles/managed-policy/managed-runtime-policy'
 
 /** null for unregistered agents or agents without permission modes. */
 export async function structuredAgentSessionLaunchPermission(
@@ -27,9 +28,14 @@ export function structuredAgentSessionImmediatePermission(
     return null
   }
   // A tool-free run's child asks whatever the chat chose; reading the chat's mode would replace it.
-  return deps.toolFreeSession?.(record.sessionId)
-    ? 'ask'
-    : savedChatPermissionMode(support, record.permissionMode)
+  if (deps.toolFreeSession?.(record.sessionId)) {
+    return 'ask'
+  }
+  const saved = savedChatPermissionMode(support, record.permissionMode)
+  // Every launch reads this, so a chat saved in Full access runs at the policy's ceiling instead.
+  return saved === 'full-access' && isBypassPermissionsBlockedByPolicy()
+    ? (support.modes.findLast((mode) => mode !== 'full-access') ?? 'ask')
+    : saved
 }
 
 /** Only the exact live, positively unwritten input pins its acquisition compiler to Auto. */

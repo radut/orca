@@ -1,4 +1,5 @@
 import { publishedLegacyChatPermissionMode } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+import * as managedAgents from '../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { getClaudeAgentViewService } from '../../../claude/agent-view/agent-view-service'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
@@ -20,8 +21,6 @@ import { normalizeDefaultWorktreeHostId } from '../../../../shared/execution-hos
 import { getDefaultWorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { nativeChatQueueFollowUps } from '../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import { nativeChatShowsCiResultLines } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
-import { normalizeDesktopTerminalScrollbackRows } from '../../../../shared/terminal/replay/terminal-scrollback-policy'
-import { TERMINAL_DEFAULT_WORD_SEPARATOR } from '../../../../shared/terminal/input/terminal-word-separator'
 import type { TerminalQuickCommand } from '../../../../shared/terminal/quick-commands/terminal-quick-command-types'
 import { recordManagedHookInstallFailure } from '../../../agent-hooks/installation/install-telemetry'
 import { isWslHostOrcadProcess } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
@@ -56,7 +55,11 @@ import {
   withheldSharingSettings,
   type RuntimeSharingServicePresence
 } from './runtime-sharing-withheld-settings'
-import { assertWindowMaterial, projectPhonePreferences } from './client-terminal-preferences'
+import {
+  assertWindowMaterial,
+  projectPhonePreferences,
+  projectTerminalBehaviorSettings
+} from './client-terminal-preferences'
 
 export class RuntimeClientSettingsController {
   private reconciliationGeneration = 0
@@ -86,23 +89,13 @@ export class RuntimeClientSettingsController {
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
       defaultWorktreeHostId: normalizeDefaultWorktreeHostId(settings.defaultWorktreeHostId),
       newWorkspaceSetupOnly: false,
-      disabledTuiAgents: settings.disabledTuiAgents ?? [],
+      disabledTuiAgents: managedAgents.withManagedDisabledAgents(settings.disabledTuiAgents ?? []),
       agentCmdOverrides: settings.agentCmdOverrides ?? {},
       agentDefaultArgs: launchProfile.agentDefaultArgs,
       agentDefaultEnv: launchProfile.agentDefaultEnv,
       agentStatusHooksEnabled: settings.agentStatusHooksEnabled !== false,
       claudeSubagentNavigationEnabled: settings.claudeSubagentNavigationEnabled !== false,
-      // Mobile honors this Copy option; absence from older hosts means on (#19770).
-      terminalCopyTrimsGutter: settings.terminalCopyTrimsGutter !== false,
-      // Mobile honors Scroll to Bottom on Input; absence from older hosts means on.
-      terminalScrollOnUserInput: settings.terminalScrollOnUserInput !== false,
-      // Phones size their terminal scrollback and word selection the way this desktop's terminals do.
-      terminalScrollbackRows: normalizeDesktopTerminalScrollbackRows(
-        settings.terminalScrollbackRows
-      ),
-      terminalWordSeparator: settings.terminalWordSeparator ?? TERMINAL_DEFAULT_WORD_SEPARATOR,
-      // Phones offer an exited agent back only while this desktop does; absence from older hosts means on.
-      terminalAgentExitResumePrompt: settings.terminalAgentExitResumePrompt !== false,
+      ...projectTerminalBehaviorSettings(settings),
       defaultTaskSource: settings.defaultTaskSource ?? 'github',
       defaultTaskViewPreset: settings.defaultTaskViewPreset ?? 'issues',
       visibleTaskProviders: settings.visibleTaskProviders ?? [...TASK_PROVIDERS],
@@ -189,7 +182,10 @@ export class RuntimeClientSettingsController {
     const beforeSettings = this.store.getSettings()
     // Legacy clients can select an agent or a shell, but cannot select None.
     this.store.updateSettings(
-      buildRuntimeClientSettingsPatch(beforeSettings, updates, process.platform),
+      managedAgents.keepOwnDisabledAgents(
+        buildRuntimeClientSettingsPatch(beforeSettings, updates, process.platform),
+        beforeSettings.disabledTuiAgents
+      ),
       { notifyListeners: true }
     )
     const settings = this.store.getSettings()
