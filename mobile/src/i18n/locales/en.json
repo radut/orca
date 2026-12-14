@@ -3972,6 +3972,13 @@
     },
     "terminal": {
       "inputLabel": "Terminal input"
+    },
+    "chatMove": {
+      "moving": "Moving the chat to {{name}}…",
+      "moved": "Chat moved to {{name}}",
+      "failed": "The chat was not moved: {{reason}}",
+      "moveToHost": "Move to host…",
+      "pickHost": "Move this chat to"
     }
   },
   "chat": {
