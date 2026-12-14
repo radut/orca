@@ -81,5 +81,19 @@ export const WorkerImageSetParams = lazyZodSchema(() =>
     })
     .strict()
 )
+const OCI_CHART = /^oci:\/\/[a-z0-9][a-z0-9._/:-]*$/
+const CHART_VERSION = /^[0-9A-Za-z][0-9A-Za-z.+-]{0,63}$/
+
+export const WorkerChartSetParams = lazyZodSchema(() =>
+  z.union([
+    z
+      .object({
+        ref: z.string().max(512).regex(OCI_CHART),
+        version: z.string().regex(CHART_VERSION)
+      })
+      .strict(),
+    z.object({ ref: z.null() }).strict()
+  ])
+)
 export const WorkerImageGetParams = lazyZodSchema(() => z.object({}).strict())
 export const WorkerJoinLeaveLocalParams = lazyZodSchema(() => z.object({}).strict())

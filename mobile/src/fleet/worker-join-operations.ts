@@ -45,6 +45,10 @@ export const joinablePoolList = operation(
   'orchestration.joinable-pool-list',
   WORKER_JOIN_METHODS.poolList
 )
+export const joinablePoolInstallCommand = operation(
+  'orchestration.joinable-pool-install-command',
+  WORKER_JOIN_METHODS.poolInstallCommand
+)
 export const joinablePoolDelete = operation(
   'orchestration.joinable-pool-delete',
   WORKER_JOIN_METHODS.poolDelete

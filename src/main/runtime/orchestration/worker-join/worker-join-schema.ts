@@ -35,6 +35,12 @@ CREATE TABLE IF NOT EXISTS coordinator_worker_image (
   version     TEXT,
   updated_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+CREATE TABLE IF NOT EXISTS coordinator_worker_chart (
+  id          INTEGER PRIMARY KEY CHECK(id = 1),
+  ref         TEXT NOT NULL,
+  version     TEXT NOT NULL,
+  updated_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
 CREATE TABLE IF NOT EXISTS joinable_pools (
   name        TEXT PRIMARY KEY,
   config      TEXT NOT NULL,
