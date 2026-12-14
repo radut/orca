@@ -154,6 +154,10 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
       (await import('./agent-conversations/agent-conversation-methods')).AGENT_CONVERSATION_METHODS
   ),
   group(
+    ['chatHeartbeat.'],
+    async () => (await import('./chat-heartbeat/chat-heartbeat-methods')).CHAT_HEARTBEAT_METHODS
+  ),
+  group(
     ['nativeChat.'],
     async () => (await import('./native-chat/native-chat')).NATIVE_CHAT_METHODS,
     { streamingNames: ['nativeChat.subscribe'] }
