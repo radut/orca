@@ -40,5 +40,29 @@ export const WORKER_JOIN_COMMAND_SPECS: CommandSpec[] = [
     summary: 'List the machines that joined this coordinator as workers',
     usage: 'orca orchestration joined-workers [--json]',
     allowedFlags: [...GLOBAL_FLAGS]
+  },
+  {
+    path: ['orchestration', 'worker-image'],
+    summary: 'Show the worker image new joinable pools start with',
+    usage: 'orca orchestration worker-image [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      'The image set here, else the one this Orca release was built with. Create joinable pool prefills it; a pool keeps the image it was made with until you change it.'
+    ]
+  },
+  {
+    path: ['orchestration', 'worker-image-set'],
+    summary: 'Set the worker image new joinable pools start with',
+    usage:
+      'orca orchestration worker-image-set (--image <repository@sha256:digest> [--orca-version <version>] | --clear) [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'image', 'orca-version', 'clear'],
+    booleanFlags: ['clear'],
+    notes: [
+      'The image is pinned by digest, never a tag. --orca-version is the Orca version inside it; the app warns when it differs from this coordinator’s.',
+      'Yours to run outside an agent session. Existing pools keep their image; "Use current worker image" on a pool switches it.'
+    ],
+    examples: [
+      'orca orchestration worker-image-set --image ghcr.io/example/orca-worker@sha256:<digest> --orca-version 1.4.2'
+    ]
   }
 ]

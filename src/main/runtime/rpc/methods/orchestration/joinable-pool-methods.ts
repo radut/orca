@@ -1,7 +1,9 @@
 import {
   JoinablePoolCreateParams,
   JoinablePoolListParams,
-  JoinablePoolNameParams
+  JoinablePoolNameParams,
+  WorkerImageGetParams,
+  WorkerImageSetParams
 } from '../../../../../shared/orchestration/worker-join/worker-join-params'
 import { WORKER_JOIN_METHODS } from '../../../../../shared/orchestration/worker-join/worker-join-methods'
 import { defineOrchestrationMethod } from './access/orchestration-method-access'
@@ -43,5 +45,21 @@ export const ORCHESTRATION_JOINABLE_POOL_METHODS = [
     params: JoinablePoolNameParams,
     handler: async (params, ctx) =>
       (await admin()).joinablePoolBundleAsOwner(ctx.runtime, params.pool, ctx)
+  }),
+  defineOrchestrationMethod({
+    name: WORKER_JOIN_METHODS.workerImageGet,
+    access: { kind: 'reads', targets: {}, collection: true },
+    permission: 'workspace',
+    share: 'not-shared',
+    params: WorkerImageGetParams,
+    handler: async (_params, { runtime }) => (await admin()).workerImageStatus(runtime)
+  }),
+  defineOrchestrationMethod({
+    name: WORKER_JOIN_METHODS.workerImageSet,
+    access: { kind: 'localOnly', targets: {} },
+    permission: 'workspace',
+    share: 'not-shared',
+    params: WorkerImageSetParams,
+    handler: async (params, ctx) => (await admin()).setWorkerImageAsOwner(ctx.runtime, params, ctx)
   })
 ]

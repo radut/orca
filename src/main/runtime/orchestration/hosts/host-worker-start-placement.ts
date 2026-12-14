@@ -13,6 +13,7 @@ import { NO_HOLD } from './host-placement-holds'
 import { checkStartTarget } from './host-start-target'
 import { placeBySelector } from './host-start-placement'
 import { startNeeds } from './host-start-needs'
+import { observedRamMib } from '../db/hosts/work-usage-store'
 import { placeAttachedStart } from './host-attach-placement'
 import { paramsFor, placeOnNamedHost, type PlacedStart } from './host-named-placement'
 import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
@@ -61,7 +62,8 @@ export async function placeWorkerStart(
   if (on === undefined) {
     return { values, release: NO_HOLD }
   }
-  const { weight, needs } = startNeeds(values)
+  const db = runtime.getOrchestrationDb()
+  const { weight, needs } = startNeeds(values, (kind) => observedRamMib(db, kind))
   const agent = typeof values.agent === 'string' ? values.agent : null
   const selector = parseOn(on)
   const from = typeof values.from === 'string' ? values.from : undefined
