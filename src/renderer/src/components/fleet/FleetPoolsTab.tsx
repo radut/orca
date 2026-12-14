@@ -25,6 +25,7 @@ import type { FleetCoordinator } from './use-fleet-coordinator'
 import { FleetPoolCard } from './FleetPoolCard'
 import { FleetHostCard } from './FleetHostCard'
 import { FleetWorkerGroups } from './FleetWorkerGroups'
+import { FleetRemoteHostRow } from './FleetRemoteHostRow'
 import { FleetRegisterWorkerMenu } from './FleetRegisterWorkerMenu'
 import { FleetProjectLimits } from './FleetProjectLimits'
 import { FleetSectionError } from './FleetSectionError'
@@ -156,6 +157,9 @@ export function FleetPoolsTab({
                 onRemove={removeOf(entry)}
               />
             </li>
+          )}
+          renderRemote={(entry) => (
+            <FleetRemoteHostRow key={entry.host.environmentId} entry={entry} actions={actions} />
           )}
         />
         {join ? <WorkerJoinLinksList join={join.join} nowMs={nowMs} /> : null}

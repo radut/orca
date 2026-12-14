@@ -126,3 +126,23 @@ export const fleetHostAgentsRead = bindDeferredRpcOperation(
     read: rpcResultVariant('fleet-host-agents', z.unknown())
   })
 )
+
+export const fleetHostUseAsWorker = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-host-use-as-worker',
+    method: 'orchestration.fleetHostUseAsWorker',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-host-role', z.unknown())
+  })
+)
+
+export const fleetHostStopWorker = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-host-stop-worker',
+    method: 'orchestration.fleetHostStopWorker',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-host-role', z.unknown())
+  })
+)

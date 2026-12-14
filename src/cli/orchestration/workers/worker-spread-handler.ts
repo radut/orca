@@ -15,7 +15,16 @@ type Outcome = { index: number; host?: string; dispatchId?: string; note?: strin
 
 const MAX_TASKS = 64
 // Placement fields of a task the plan reads; the rest of its start stays here.
-const PLAN_FIELDS = ['weight', 'profile', 'ramMib', 'diskMib', 'agent', 'repo', 'account'] as const
+const PLAN_FIELDS = [
+  'weight',
+  'profile',
+  'ramMib',
+  'diskMib',
+  'needs',
+  'agent',
+  'repo',
+  'account'
+] as const
 
 function invalid(message: string): RuntimeClientError {
   return new RuntimeClientError('invalid_argument', message)

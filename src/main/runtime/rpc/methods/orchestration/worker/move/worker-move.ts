@@ -36,7 +36,7 @@ import { ARCHIVE_HERE, relayTurnForMove, type RelayedTurn } from './session-arch
 import { noticeWorkerMoved } from './worker-move-notice'
 import { reattachAfterMove } from './worker-move-attachments'
 import { requireLostSource } from './worker-move-lost-source'
-import { requireTargetProject } from './worker-move-target-check'
+import { requireMoveTarget, requireTargetProject } from './worker-move-target-check'
 import { withMoveTargetRoom } from './worker-move-target-room'
 import { requireMoveCallerCoordinates } from './worker-move-caller'
 import { noteWorkerPlacedByMove, noteWorkerSuperseded } from './worker-superseded-hooks'
@@ -122,10 +122,7 @@ export async function moveWorker(
       { effectsApplied: false }
     )
   }
-  // A lost worker was never sealed here; its archive is checked when it restores.
-  if (kind === 'moving') {
-    await requireTargetProject(runtime, params, source, target)
-  }
+  await requireMoveTarget(runtime, params, source, target, kind === 'moving')
   return withMoveTargetRoom(runtime, target, kind === 'moving', async () => {
     const move = takeMove(runtime, source, params.dispatch, kind, targetKey)
     movesInFlight.add(source.taskId)

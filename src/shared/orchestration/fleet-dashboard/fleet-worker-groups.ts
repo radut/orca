@@ -21,7 +21,12 @@ export type FleetWorkerGroup = {
   entries: FleetWorkerEntry[]
 }
 
-export type FleetWorkerTree = { machines: FleetWorkerGroup[]; pooled: FleetWorkerGroup[] }
+/** remote: paired servers that are remote hosts only (the worker fleet keeps placed work off them). */
+export type FleetWorkerTree = {
+  machines: FleetWorkerGroup[]
+  pooled: FleetWorkerGroup[]
+  remote: FleetWorkerEntry[]
+}
 
 function poolOf(
   host: FleetHost,
@@ -49,7 +54,8 @@ function appendTo(
 
 const byLabel = (a: FleetWorkerGroup, b: FleetWorkerGroup): number => a.label.localeCompare(b.label)
 
-/** A coordinator's workers (every host but itself), grouped by machine or by pool. */
+/** A coordinator's workers (every host but itself), grouped by machine or by pool; remote hosts
+ *  only apart, without worker rows. */
 export function groupFleetWorkers(
   hosts: readonly FleetHost[],
   pools: readonly FleetPool[],
@@ -78,11 +84,16 @@ export function groupFleetWorkers(
   }
   const machines = new Map<string, FleetWorkerGroup>()
   const pooled = new Map<string, FleetWorkerGroup>()
+  const remote: FleetWorkerEntry[] = []
   for (const host of hosts) {
     if (host.environmentId === COORDINATOR_HOST_ID) {
       continue
     }
     const join = joinedById.get(host.environmentId) ?? null
+    if (host.fleetRole === 'remote' && join === null) {
+      remote.push({ host, joined: null, pool: null })
+      continue
+    }
     const pool = poolOf(host, join, members)
     const entry = { host, joined: join, pool }
     if (pool !== null) {
@@ -99,7 +110,8 @@ export function groupFleetWorkers(
   }
   return {
     machines: [...machines.values()].sort(byLabel),
-    pooled: [...pooled.values()].sort(byLabel)
+    pooled: [...pooled.values()].sort(byLabel),
+    remote: remote.toSorted((a, b) => a.host.name.localeCompare(b.host.name))
   }
 }
 

@@ -25,6 +25,8 @@ import type { FleetCoordinator } from './use-fleet-coordinator'
 import { hostAgentsTarget } from './fleet-coordinators'
 import { useHostAgents } from './use-host-agents'
 import { FleetHostAgentList, useHostAgentsLine } from './FleetHostAgents'
+import { FleetComputerUseBadge } from './FleetComputerUseBadge'
+import { FleetHostRoleMenuItems } from './FleetHostRoleMenuItems'
 
 export const FLEET_STATE_DOT: Record<string, string> = {
   live: 'bg-status-success',
@@ -110,7 +112,10 @@ export function FleetWorkerRow({
             </span>
           </span>
         </button>
-        {host.drain ? (
+        <FleetComputerUseBadge host={host} />
+        {host.fleetRole === 'stopping' ? (
+          <Badge variant="outline">{t('fleet.role.leaving', 'Leaving the fleet')}</Badge>
+        ) : host.drain ? (
           <Badge variant="secondary">{t('fleet.host.draining', 'Draining')}</Badge>
         ) : null}
         <FleetWorkerMenu entry={entry} coordinator={coordinator} />
@@ -166,6 +171,7 @@ function FleetWorkerMenu({
         <DropdownMenuItem onSelect={() => actions.askBudget(host)}>
           {t('fleet.action.budget', 'Worker budget…')}
         </DropdownMenuItem>
+        <FleetHostRoleMenuItems host={host} actions={actions} />
         {joined && dialogs ? (
           <>
             <DropdownMenuSeparator />

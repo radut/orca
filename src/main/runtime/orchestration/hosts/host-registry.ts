@@ -16,6 +16,9 @@ import { rememberPairing } from './relay/relay-git-mapping'
 import { readHostResources } from '../../hosts/host-resources'
 import { drainingHostIds } from '../db/hosts/host-drain-store'
 import { isFleetDashboardOn, type FleetSwitchHost } from '../fleet-dashboard/fleet-dashboard-switch'
+import type { WorkerFleetHost } from '../federation/worker-fleet-switch'
+import { resolveHostRoles } from './host-fleet-role'
+import { readOwnComputerUse } from '../../hosts/host-computer-use'
 
 export type HostRegistryRuntime = HostFactsRuntime & {
   getOrchestrationDb(): OrchestrationDb
@@ -25,7 +28,8 @@ export type HostRegistryRuntime = HostFactsRuntime & {
   readWorktreeRoot?(): string | undefined
   /** Names this runtime to its updater, which knows the running version. */
   getRuntimeId?(): string
-} & FleetSwitchHost
+} & FleetSwitchHost &
+  WorkerFleetHost
 
 /** never: the stored facts only; stale: ask hosts whose facts are old; always: ask every host. */
 export type FactsRefresh = 'never' | 'stale' | 'always'
@@ -62,6 +66,7 @@ async function coordinatorFacts(runtime: HostRegistryRuntime): Promise<HostFacts
     installationId: null,
     agents: null,
     resources: await readHostResources(runtime.readWorktreeRoot?.()).catch(() => null),
+    computerUse: await readOwnComputerUse(() => runtime.requireStore?.().getSettings()),
     observedAt: new Date().toISOString()
   }
 }
@@ -159,6 +164,7 @@ export async function listRegisteredHosts(
   const loads = countHostLoads(db, [COORDINATOR_HOST_ID, ...servers.map((s) => s.environmentId)])
   // A drain only holds while the owner has Fleet on; turned off, the host takes work again.
   const draining = isFleetDashboardOn(runtime) ? drainingHostIds(db) : new Set<string>()
+  const roles = resolveHostRoles(runtime, servers, loads)
   const entries = [
     { environmentId: COORDINATOR_HOST_ID, name: COORDINATOR_HOST_ID, peerFingerprint: null },
     ...servers
@@ -180,7 +186,8 @@ export async function listRegisteredHosts(
       identityChangedAt: stored?.identityChangedAt ?? null,
       probeError: asked.get(environmentId)?.probeError ?? null,
       logins: asked.get(environmentId)?.logins ?? null,
-      ...(draining.has(environmentId) ? { draining: true } : {})
+      ...(draining.has(environmentId) ? { draining: true } : {}),
+      ...roles.get(environmentId)
     }
   })
 }
