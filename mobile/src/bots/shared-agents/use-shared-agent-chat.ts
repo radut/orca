@@ -122,6 +122,7 @@ export function useSharedAgentChat(args: {
     threadGoal: controller.nativeChatThreadGoal,
     mcpPanel: controller.nativeChatMcpPanel,
     accountUsage: controller.nativeChatAccountUsage,
+    skillReload: controller.nativeChatSkillReload,
     onCommandNotice: sendError.show
   })
   const [linkOpenMode, setLinkOpenMode] = useState(DEFAULT_LINK_OPEN_MODE)
