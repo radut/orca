@@ -1,3 +1,4 @@
+import { orchestrationPointerInputDeps } from '../orchestration-pointer-input-deps'
 import type { RuntimeLeafRecord } from '../terminal/records/runtime-terminal-state-records'
 import { hostWorkerTurnStopDeps } from '../orchestration/workers/turn-stops/worker-turn-stop-host-deps'
 import { CrewChanges } from '../orchestration/crew/crew-changes'
@@ -213,8 +214,7 @@ export abstract class OrcaRuntimeWithStopRequestedPtyIds extends OrcaRuntimeWith
     getTerminalProcessIncarnation: (handle) => this.getTerminalProcessIncarnation(handle),
     onRoutedMessageTypes: (mailboxHandle, types) =>
       this.messageWaiters.notifyRouted(mailboxHandle, types),
-    onForeignMailboxRouted: (mailboxHandle, messageType) =>
-      this.notifyMessageArrived(mailboxHandle, messageType)
+    onForeignMailboxRouted: (handle, type) => this.notifyMessageArrived(handle, type)
   })
 
   protected readonly orchestrationMailboxDeliveryTarget = new OrchestrationMailboxDeliveryTarget({
@@ -239,12 +239,12 @@ export abstract class OrcaRuntimeWithStopRequestedPtyIds extends OrcaRuntimeWith
     isAgentSettledForDelivery: this.checkDeliverySettledAndArmRecheck.bind(this),
     isPtyAwaitingUserInput: (ptyId) => this.isPtyAwaitingUserInput(ptyId),
     getMessageWaiters: (mailboxHandle) => this.messageWaiters.get(mailboxHandle),
-    getCliCommand: (terminalHandle) =>
-      this.getTerminalOrchestrationCliTarget(terminalHandle).cliCommand,
+    getCliCommand: (handle) => this.getTerminalOrchestrationCliTarget(handle).cliCommand,
     resolveSubmitTarget: (ptyId) => this.resolveOrchestrationPointerSubmitTarget(ptyId),
     isLeafPtyProvenAbsent: (ptyId) => this.isLeafPtyProvenAbsent(ptyId),
     redriveMailbox: this.deliverPendingMessagesForHandle.bind(this),
-    ...this.orchestrationPointerPty()
+    ...this.orchestrationPointerPty(),
+    ...orchestrationPointerInputDeps(this.terminalRunFacts)
   })
 
   protected readonly orchestrationStructuredMailboxPointerDelivery =
