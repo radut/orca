@@ -5,6 +5,7 @@ import { prepareBackendDaemon } from './core-daemon-startup'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { startRpcWithWorkerJoin } from '../runtime/orchestration/worker-join/worker-join-rpc-start'
 import {
   describeOrcadBindExposure,
   resolveOrcadBindHost
@@ -279,7 +280,7 @@ export async function activateBackendRuntime(
   runtime.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
-  await timed('rpc', () => rpc.start())
+  await timed('rpc', () => startRpcWithWorkerJoin(rpc, runtimeUserDataPath))
   // Nothing below may reach a client until a candidate's supervisor has durably committed it.
   const collectHealth = await commitOrcadCandidateWithHealth(
     () =>
