@@ -19,21 +19,20 @@ import type {
 } from '../../../../../shared/orchestration/worker-join/pool-manager-contract'
 import { WORKER_JOIN_METHODS } from '../../../../../shared/orchestration/worker-join/worker-join-methods'
 import { isWorkerFleetOn } from '../../federation/worker-fleet-switch'
-import { listJoinablePools } from '../../db/hosts/joinable-pool-store'
+import { listJoinablePools, noteRunningImage } from '../../db/hosts/joinable-pool-store'
 import { membersByPod, poolManager } from './pool-pod-members'
 import { noteRoomFreed } from '../../hosts/host-placement-wait'
 import { freePoolPodWorkspaces } from './pool-pod-free'
 import { podHostStillIdle, reopenPodHost } from './pool-pod-closing'
 import {
   closeHosts,
-  orphanVolumes,
-  podlessMembers,
+  freeVolumes,
   podStates,
-  retireDeletedPods,
+  volumesToDelete,
   type ControllerRuntime
 } from './pool-plan-effects'
+import { settleMembers } from './pool-member-pruning'
 import { forgetPodTokens, notePodTokens } from './pool-pod-tokens'
-import { noteParkedPods } from './parked-pool-pods'
 
 export type { ControllerRuntime }
 
@@ -48,6 +47,8 @@ type PoolState = {
   demands: Map<string, PoolDemand & { expiresAtMs: number }>
   status: PoolManagerStatus | null
   disconnectedSince: Map<string, number>
+  /** Members without a pod and a volume, since when (pruned after a grace period). */
+  podlessSince: Map<string, number>
   running: boolean
   freeing: Set<string>
 }
@@ -64,6 +65,7 @@ function stateOf(pool: string): PoolState {
       demands: new Map(),
       status: null,
       disconnectedSince: new Map(),
+      podlessSince: new Map(),
       running: false,
       freeing: new Set()
     }
@@ -116,9 +118,14 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
     delete: [],
     mark: []
   })
+  if (observed.chart?.image) {
+    noteRunningImage(runtime.getOrchestrationDb(), pool.name, observed.chart.image)
+  }
   const { byName, envByName } = membersByPod(runtime, pool.name, state.disconnectedSince, nowMs)
   // What the manager runs with, not the pool's edited settings (they apply after a helm upgrade).
   const persistence = observed.chart?.persistence ?? pool.persistentStorage === true
+  const reuse = persistence && observed.chart?.volumeRetire !== 'delete'
+  const demands = [...state.demands.values()]
   const plan = await closeHosts(
     runtime,
     planPoolPods({
@@ -127,14 +134,22 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
       persistence,
       pods: observed.pods,
       members: byName,
-      demands: [...state.demands.values()],
-      nowMs
+      demands,
+      nowMs,
+      // A volume whose member was removed cannot join again: it is deleted, never reused.
+      freeVolumes: reuse ? freeVolumes(observed).filter((v) => byName.has(v)) : []
     }),
     byName,
     envByName
   )
   const freed = await freePods(runtime, state, plan, envByName)
-  const deleteVolumes = orphanVolumes(observed, byName)
+  const deleteVolumes = volumesToDelete({
+    result: observed,
+    members: byName,
+    plan,
+    demands,
+    maxPods: settings.maxPods
+  })
   const changes =
     plan.create.length +
     plan.delete.length +
@@ -156,10 +171,15 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
   for (const name of plan.free) {
     reopenPodHost(envByName.get(name) ?? '')
   }
-  if (!persistence) {
-    await retireDeletedPods(runtime, plan, result, envByName)
-  }
-  noteParkedPods(pool.name, persistence ? podlessMembers(result, envByName) : [])
+  await settleMembers(runtime, pool.name, {
+    reuse,
+    plan,
+    result,
+    members: byName,
+    envByName,
+    podlessSince: state.podlessSince,
+    nowMs
+  })
   state.status = {
     connected: true,
     chart: result.chart,
