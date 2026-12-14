@@ -12,7 +12,6 @@ import {
 } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useTranslate } from '@/i18n/use-translate'
-import { HOST_TRUST_TIERS } from '../../../../../shared/orchestration/hosts/host-registry-contract'
 import { FleetDialogFrame } from '../FleetDialogFrame'
 import {
   POD_SIZE_KEYS,
@@ -25,6 +24,7 @@ import {
   type PodSizePreset
 } from '../../../../../shared/orchestration/fleet-dashboard/joinable-pool-form'
 import { trustTierLabel } from './worker-join-labels'
+import { FLEET_TRUST_CHOICES } from '../../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import type { WorkerJoin } from './use-worker-join'
 
 type TextField = Exclude<keyof JoinablePoolForm, 'trust' | 'persistentStorage'>
@@ -179,18 +179,20 @@ export function JoinablePoolDialog({
                 t('fleet.join.pool.auto', 'Auto')
               )}
               <div className="grid gap-1 text-sm">
-                <span>{t('fleet.join.dialog.trust', 'Starts at trust')}</span>
+                <span>{t('fleet.join.dialog.signIn', 'How agents sign in')}</span>
                 <Select
                   value={form.trust}
                   onValueChange={(value) =>
-                    set({ trust: HOST_TRUST_TIERS.find((tier) => tier === value) ?? 'restricted' })
+                    set({
+                      trust: FLEET_TRUST_CHOICES.find((tier) => tier === value) ?? 'restricted'
+                    })
                   }
                 >
-                  <SelectTrigger aria-label={t('fleet.join.dialog.trust', 'Starts at trust')}>
+                  <SelectTrigger aria-label={t('fleet.join.dialog.signIn', 'How agents sign in')}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {HOST_TRUST_TIERS.map((tier) => (
+                    {FLEET_TRUST_CHOICES.map((tier) => (
                       <SelectItem key={tier} value={tier}>
                         {trustTierLabel(t, tier)}
                       </SelectItem>

@@ -13,7 +13,9 @@ import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   fleetAge,
-  fleetHostStateLabel
+  fleetHostLastSeenAt,
+  fleetHostStateLabel,
+  fleetTrustChoice
 } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import {
   fleetResourceLine,
@@ -90,11 +92,7 @@ export function FleetWorkerRow({
                 {host.leaseState === null && agentsLine ? agentsLine : fleetHostStateLabel(t, host)}
                 {' · '}
                 {t('fleet.host.lastSeen', 'last seen {{age}}', {
-                  age: fleetAge(
-                    t,
-                    host.lease?.lastSeenAt ?? host.facts?.observedAt,
-                    coordinator.nowMs
-                  )
+                  age: fleetAge(t, fleetHostLastSeenAt(host), coordinator.nowMs)
                 })}
               </span>
             </span>
@@ -102,6 +100,7 @@ export function FleetWorkerRow({
               {[
                 host.leaseState !== null ? agentsLine : null,
                 fleetWorkersText(t, host),
+                fleetTrustChoice(t, host.trust).label,
                 resources ?? t('fleet.tree.noResources', 'no resources reported yet'),
                 joined && !joined.connected
                   ? t('fleet.join.workers.offline', 'not connected')

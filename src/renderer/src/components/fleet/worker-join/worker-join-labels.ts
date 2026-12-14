@@ -1,18 +1,13 @@
 import type { Translate } from '@/i18n/use-translate'
+import { fleetTrustChoice } from '../../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import type {
   HostTrustTier,
   WorkWeight
 } from '../../../../../shared/orchestration/hosts/host-registry-contract'
 
+/** How agents sign in on a joined host; the same names the Trust dialog uses. */
 export function trustTierLabel(t: Translate, tier: HostTrustTier): string {
-  switch (tier) {
-    case 'owner':
-      return t('fleet.join.trust.owner', 'Owner (full access)')
-    case 'restricted':
-      return t('fleet.join.trust.restricted', 'Restricted')
-    case 'none':
-      return t('fleet.join.trust.none', 'None (no work until raised)')
-  }
+  return fleetTrustChoice(t, tier).label
 }
 
 export function workWeightLabel(t: Translate, weight: WorkWeight): string {

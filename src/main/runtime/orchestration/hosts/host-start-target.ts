@@ -4,6 +4,7 @@ import type { HostPlacementPin } from '../db/hosts/host-placement-store'
 import { OrchestrationError } from '../orchestration-error'
 import {
   LOGIN_REPORTING_AGENTS,
+  missingOwnLoginRefusal,
   namedHostLoginRefusal
 } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { readHostLeaseStates } from './host-lease-states'
@@ -45,7 +46,13 @@ export function refuseUntrustedHost(
 export async function checkStartTarget(
   runtime: OrcaRuntimeService,
   selector: string,
-  options: { pin?: HostPlacementPin; agent?: string | null; refuseUntrusted?: boolean }
+  options: {
+    pin?: HostPlacementPin
+    agent?: string | null
+    refuseUntrusted?: boolean
+    /** The agent runs on a coordinator account (through the gateway), not a login of the host's. */
+    viaCoordinatorAccount?: boolean
+  }
 ): Promise<OrchestrationWorkerServer> {
   const server = await runtime.resolveOrchestrationWorkerServer(selector)
   rememberPairing(server.environmentId, server.peerFingerprint)
@@ -72,6 +79,11 @@ export async function checkStartTarget(
     const why = host && namedHostLoginRefusal(host, agent, hosts, coordinatorLogins)
     if (why) {
       throw refused(`${server.name} ${why}; remove that login there or start on another host.`)
+    }
+    const noLogin =
+      host && missingOwnLoginRefusal(host, agent, options.viaCoordinatorAccount === true)
+    if (noLogin) {
+      throw refused(`${server.name} ${noLogin}.`)
     }
   }
   return server

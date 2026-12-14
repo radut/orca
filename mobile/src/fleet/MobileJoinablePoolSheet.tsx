@@ -22,7 +22,7 @@ import {
 type TextKey = Exclude<keyof JoinablePoolForm, 'trust' | 'persistentStorage'>
 type Field = { key: TextKey; label: string; numeric: boolean; hint?: string; placeholder?: string }
 
-/** Create joinable pool on the phone: the desktop's fields and recommended values, restricted trust. */
+/** Create joinable pool on the phone: the desktop's fields and recommended values, Worker system login. */
 export function MobileJoinablePoolSheet({
   visible,
   onClose,
@@ -187,8 +187,8 @@ export function MobileJoinablePoolSheet({
         {storage.map(renderField)}
         <SettingsNote>
           {t(
-            'fleet.join.pool.mobileChartHint',
-            'Pods start at restricted trust. Once created, open the pool and copy its install command.'
+            'fleet.join.pool.mobileSignInHint',
+            'Pods start with Worker system login: agents use the login signed in on each pod. Once created, open the pool and copy its install command.'
           )}
         </SettingsNote>
       </ScrollView>

@@ -16,6 +16,7 @@ import type {
 } from '../../../../shared/execution-host/host-run-location'
 import type { HostTrustTier } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { fleetTrustChoice } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 
 const KIND_ICONS: Record<HostRunLocationKind, typeof Laptop> = {
   local: Laptop,
@@ -44,14 +45,7 @@ export function hostRunKindLabel(kind: HostRunLocationKind, t: Translate): strin
 }
 
 function trustLabel(trust: HostTrustTier, t: Translate): string {
-  switch (trust) {
-    case 'owner':
-      return t('hostRunLocation.trust.owner', 'Owner')
-    case 'restricted':
-      return t('hostRunLocation.trust.restricted', 'Restricted')
-    case 'none':
-      return t('hostRunLocation.trust.none', 'None')
-  }
+  return fleetTrustChoice(t, trust).label
 }
 
 /** Where a click takes the user: the coordinator's Fleet, scrolled to this host's card. */
@@ -114,7 +108,7 @@ export function HostRunLocationChipView({
     t('hostRunLocation.kindLine', 'Kind: {{kind}}', { kind: hostRunKindLabel(location.kind, t) }),
     location.pool ? t('hostRunLocation.poolLine', 'Pool: {{pool}}', { pool: location.pool }) : null,
     location.trust
-      ? t('hostRunLocation.trustLine', 'Trust: {{trust}}', {
+      ? t('hostRunLocation.signInLine', 'Agents sign in with: {{trust}}', {
           trust: trustLabel(location.trust, t)
         })
       : null,
