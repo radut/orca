@@ -38,7 +38,11 @@ import {
   workerDockDelegationsBackfillStarted
 } from './worker-dock-delegations'
 import { workerDockDelegationWake } from './worker-dock-delegation-wake'
-import { workerDockPlacementField as placementOf } from './worker-dock-placement'
+import {
+  workerDockPlacementField as placementOf,
+  WORKER_DOCK_WHERE_SQL,
+  workerDockWhereField
+} from './worker-dock-placement'
 
 const stateSql = `CASE f.state
   WHEN 'ready' THEN 'unavailable' WHEN 'succeeded' THEN CASE WHEN f.result_lost_at IS NOT NULL THEN 'unavailable' ELSE 'saving' END
@@ -63,6 +67,8 @@ export type WorkerDockReadOptions = {
   refreshElsewhere?: (ready: ReadonlyMap<string, readonly string[]>) => void
   /** Receives what the Other chats rows were read from, for a stream to watch. */
   onElsewhere?: (read: WorkerDockElsewhereRead) => void
+  /** Whether the worker fleet is on, so rows also name the chat's own computer. */
+  fleetOn?: () => boolean
 }
 
 function unrefreshed(
@@ -81,7 +87,7 @@ export function readWorkerDock(
   options: WorkerDockReadOptions = {}
 ): WorkerDockSnapshot {
   if (request.currentOnly !== true) {
-    return readWorkerDockOnce(db, request).snapshot
+    return readWorkerDockOnce(db, request, options).snapshot
   }
   const source = workerDockSession(request.party)
   // The one-time backfill commits on its own, never inside this read's snapshot transaction: only
@@ -103,11 +109,11 @@ export function readWorkerDock(
   const refresh = db.db.isTransaction ? undefined : options.refreshElsewhere
   const refreshed = refresh ? workerDockElsewhereReadyCandidates(db, source) : new Map()
   refresh?.(refreshed)
-  let read = readWorkerDockOnce(db, request)
+  let read = readWorkerDockOnce(db, request, options)
   // A worker became ready in between: refresh it and read once more.
   if (refresh && read.elsewhere && unrefreshed(read.elsewhere.ready, refreshed)) {
     refresh(read.elsewhere.ready)
-    read = readWorkerDockOnce(db, request)
+    read = readWorkerDockOnce(db, request, options)
   }
   if (read.elsewhere) {
     options.onElsewhere?.(read.elsewhere)
@@ -117,7 +123,8 @@ export function readWorkerDock(
 
 function readWorkerDockOnce(
   db: OrchestrationDb,
-  request: z.infer<typeof WorkerDockRead>
+  request: z.infer<typeof WorkerDockRead>,
+  options: WorkerDockReadOptions
 ): { snapshot: WorkerDockSnapshot; elsewhere?: WorkerDockElsewhereRead } {
   return readWorkerDockSnapshot(db.db, () => {
     const source = workerDockSession(request.party)
@@ -205,14 +212,16 @@ function readWorkerDockOnce(
         ? db.db
             .prepare(`SELECT f.dispatch_id, f.source, f.changed_at, f.report_id, f.reason,
       w.start_options, w.created_at, w.last_error, w.state,
-      EXISTS(SELECT 1 FROM federated_dispatches remote WHERE remote.dispatch_id = f.dispatch_id) AS remote, d.last_failure, d.progress_note, d.progress_updated_at, COALESCE(t.task_title, t.spec) AS title, t.display_name
+      fd.dispatch_id IS NOT NULL AS remote, ${WORKER_DOCK_WHERE_SQL}, d.last_failure, d.progress_note, d.progress_updated_at, COALESCE(t.task_title, t.spec) AS title, t.display_name
       FROM json_each(?) selected CROSS JOIN worker_dock_facts f ON f.dispatch_id = selected.value
       CROSS JOIN worker_dispatches w ON w.dispatch_id = f.dispatch_id
-      CROSS JOIN dispatch_contexts d ON d.id = f.dispatch_id CROSS JOIN tasks t ON t.id = d.task_id`)
+      CROSS JOIN dispatch_contexts d ON d.id = f.dispatch_id CROSS JOIN tasks t ON t.id = d.task_id
+      LEFT JOIN federated_dispatches fd ON fd.dispatch_id = f.dispatch_id`)
             .all(JSON.stringify(workers.map((row) => row.dispatchId)))
             .map((row) => [row.dispatch_id, row])
         : []
     )
+    const localShown = workers.length > 0 && options.fleetOn?.() === true
     const rows = workers.map((identity) => {
       const row = details.get(identity.dispatchId)
       if (!row) {
@@ -240,7 +249,8 @@ function readWorkerDockOnce(
         resultId: row.report_id ?? null,
         stoppable: row.state === 'ready' || row.state === 'start_unknown',
         ownerActionsAvailable: row.remote !== 1,
-        ...placementOf(db, identity.dispatchId)
+        ...placementOf(db, identity.dispatchId),
+        ...workerDockWhereField(row, localShown)
       })
     })
     if (workers.length < selected.length) {
