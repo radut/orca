@@ -228,7 +228,11 @@ const HELD_IN_TERMINAL: AgentSessionRefusalReasonWords = {
   action: 'actFirst'
 }
 
-const SAVED_IN_OTHER_FOLDER = causeWords('savedInOtherFolder', 'goElsewhere')
+const SAVED_IN_OTHER_FOLDER = causeWords(
+  'savedInOtherFolder',
+  'goElsewhere',
+  'continueInSavedFolder'
+)
 
 /** The chat a failed start's refusal named as holding the conversation, or null when it named
  *  none; absent where the refusal's owner was not kept, so who holds it is unknown. */
