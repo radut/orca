@@ -7,6 +7,7 @@ import { ORCHESTRATION_WORKER_APPROVAL_METHODS } from './worker-approval-answer'
 import { ORCHESTRATION_WORKER_TRANSCRIPT_METHODS } from './worker-transcript'
 import { ORCHESTRATION_SESSION_SEAL_METHODS } from './move/worker-session-seal'
 import { ORCHESTRATION_WORKER_MOVE_METHODS } from './move/worker-move'
+import { ORCHESTRATION_WORKER_MOVE_CANCEL_METHODS } from './move/worker-move-cancel'
 import { SESSION_ARCHIVE_TRANSFER_METHODS } from './move/session-archive-transfer-methods'
 
 export const ORCHESTRATION_WORKER_METHODS = [
@@ -19,5 +20,6 @@ export const ORCHESTRATION_WORKER_METHODS = [
   ...ORCHESTRATION_WORKER_TRANSCRIPT_METHODS,
   ...ORCHESTRATION_SESSION_SEAL_METHODS,
   ...ORCHESTRATION_WORKER_MOVE_METHODS,
+  ...ORCHESTRATION_WORKER_MOVE_CANCEL_METHODS,
   ...SESSION_ARCHIVE_TRANSFER_METHODS
 ]

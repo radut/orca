@@ -66,7 +66,10 @@ export function takeMove(
   return taken
 }
 
-export function describeSource(runtime: OrcaRuntimeService, dispatchId: string): MoveSource {
+export function describeSource(
+  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
+  dispatchId: string
+): MoveSource {
   const db = runtime.getOrchestrationDb()
   const remote = getRemoteDispatch(db, dispatchId)
   if (remote) {
@@ -108,7 +111,10 @@ export function serverHost(
   return { kind: 'server', link }
 }
 
-export function currentDispatchOf(runtime: OrcaRuntimeService, source: MoveSource): string | null {
+export function currentDispatchOf(
+  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
+  source: MoveSource
+): string | null {
   const db = runtime.getOrchestrationDb()
   return source.environmentId !== null
     ? (getLiveRemotePlacement(db, source.taskId)?.dispatch_id ?? null)
@@ -116,7 +122,10 @@ export function currentDispatchOf(runtime: OrcaRuntimeService, source: MoveSourc
 }
 
 /** The server the worker ran on, by the name its Run's link recorded; this computer when local. */
-export function sourceName(runtime: OrcaRuntimeService, source: MoveSource): string {
+export function sourceName(
+  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
+  source: MoveSource
+): string {
   const link = source.conversationId
     ? getRemoteRunLink(runtime.getOrchestrationDb(), source.conversationId)
     : undefined

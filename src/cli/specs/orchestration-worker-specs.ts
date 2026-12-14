@@ -126,12 +126,13 @@ export const ORCHESTRATION_WORKER_COMMAND_SPECS: CommandSpec[] = [
     summary:
       'Move a worker to another computer at its next rest, keeping its work and conversation',
     usage:
-      'orca orchestration worker-move --dispatch <dispatch_id> --to <server|here> [--repo <selector>] [--force | --lost] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'dispatch', 'to', 'repo', 'force', 'lost', 'from'],
+      'orca orchestration worker-move --dispatch <dispatch_id> (--to <server|here> [--repo <selector>] [--force | --lost] | --cancel) [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'dispatch', 'to', 'repo', 'force', 'lost', 'cancel', 'from'],
     notes: [
       'Stops the worker where it runs, archives its last turn (unpushed commits, uncommitted and untracked files, the agent conversation, unread mail) and resumes it on --to as a retry of the same Task.',
       '--to names a paired server, or here for this computer. Both must reach the same session archive.',
-      'A worker in a turn is refused; send the move again once it rests, or --force to cut the turn.',
+      'A worker in a turn is queued: it moves when the turn ends (one queued move per worker, a newer one replaces it), and a move that cannot run then is dropped with the reason. --force cuts the turn instead. Without the Fleet setting on, a worker in a turn is refused as before.',
+      '--cancel drops the move queued for --dispatch.',
       'Git-ignored files (dependencies, build output) are not moved; the target runs the project setup.',
       'The old worktree is kept on the source until you release it.',
       '--lost resumes a worker from its newest archived turn without stopping it on its server: only once its lease says lost (Kubernetes evidence, or server-lost by a person), or when a person asks in the app and the server does not answer.'
