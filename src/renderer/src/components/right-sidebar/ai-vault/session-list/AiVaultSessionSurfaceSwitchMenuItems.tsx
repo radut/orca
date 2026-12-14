@@ -1,6 +1,6 @@
 import { MessagesSquare, SquareTerminal } from 'lucide-react'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
-import { ContextMenuItem } from '@/components/ui/context-menu'
+import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
+import { ContextMenuItem, ContextMenuShortcut } from '@/components/ui/context-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
@@ -13,6 +13,7 @@ export function AiVaultSessionSurfaceSwitchMenuItems({
   tooltipSide,
   chatPending,
   onResumeInNewChat,
+  chatShortcut,
   onResumeInNewCli,
   cliPending = false
 }: {
@@ -21,11 +22,13 @@ export function AiVaultSessionSurfaceSwitchMenuItems({
   tooltipSide: 'left' | 'right'
   chatPending?: boolean
   onResumeInNewChat?: (event: Event) => void
+  chatShortcut?: string | null
   onResumeInNewCli?: (event: Event) => void
   cliPending?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const Item = menuKind === 'context' ? ContextMenuItem : DropdownMenuItem
+  const Shortcut = menuKind === 'context' ? ContextMenuShortcut : DropdownMenuShortcut
   return (
     <>
       {onResumeInNewChat ? (
@@ -41,6 +44,7 @@ export function AiVaultSessionSurfaceSwitchMenuItems({
                 'Resume in New Chat'
               )
             : t('components.tab.bar.SortableTabContextMenu.switchToChatView', 'Continue in chat')}
+          {chatShortcut ? <Shortcut>{chatShortcut}</Shortcut> : null}
         </Item>
       ) : null}
       {onResumeInNewCli ? (
