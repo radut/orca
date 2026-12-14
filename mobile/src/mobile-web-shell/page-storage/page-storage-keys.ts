@@ -79,7 +79,9 @@ export const PAGE_STORAGE_EXACT_KEYS = [
   'orca:terminalPredictiveEchoMode',
   'orca:terminalPredictiveEchoStyle',
   /** Explicit per-page Desktop site / Mobile view choices in the browser pane. */
-  'orca:browserViewModes'
+  'orca:browserViewModes',
+  /** Resources opened from a workspace: that workspace, or every one on its host. */
+  'orca:fleetResourcesScope'
 ] as const
 
 /**
@@ -99,7 +101,8 @@ export const NEGOTIATED_PAGE_STORAGE_KEYS = [
   'orca:terminalPredictiveEchoStyle',
   'orca:browserViewModes',
   CLOSED_BOT_GROUP_THREADS_PREFIX,
-  'orca:nativeChatQueueFollowUps'
+  'orca:nativeChatQueueFollowUps',
+  'orca:fleetResourcesScope'
 ] as const
 
 /** Whether a page that declared `storageKeys` (null: declared nothing) reads this key in `init`. */
