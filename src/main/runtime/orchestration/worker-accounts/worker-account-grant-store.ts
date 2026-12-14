@@ -19,6 +19,7 @@ import { linkGatewayCodexHistory } from './worker-gateway-codex-history'
 import { gatewayForwarderUrl } from '../../../credential-gateway/credential-gateway-host-forwarder'
 import { adoptLegacyGatewayDir } from '../../../credential-gateway/credential-gateway-legacy-dir'
 import { CREDENTIAL_GATEWAY_TOKEN_ENV } from '../../../credential-gateway/credential-gateway-env'
+import { CREDENTIAL_GATEWAY_CODEX_DIR } from '../../../codex/configuration/homes/codex-credential-gateway-home'
 
 /**
  * Logins a paired coordinator hands this host, one file per grant, private to this user and
@@ -58,7 +59,7 @@ export async function workerClaudeHome(userDataPath: string, peer: string): Prom
 export async function workerGatewayCodexHome(userDataPath: string, peer: string): Promise<string> {
   const root = peerRoot(userDataPath, peer)
   await checkGrantDirectory(userDataPath, root)
-  const dir = await adoptLegacyGatewayDir(root, 'codex-relay', 'codex-credential-gateway')
+  const dir = await adoptLegacyGatewayDir(root, 'codex-relay', CREDENTIAL_GATEWAY_CODEX_DIR)
   const home = join(dir, 'home')
   await checkGrantDirectory(userDataPath, home, true)
   return home
