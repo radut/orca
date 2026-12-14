@@ -32,13 +32,25 @@ export function FleetHostCard({
   host,
   nowMs,
   actions,
-  selfLabel = null
+  selfLabel = null,
+  details,
+  onRemove,
+  agentsLine = null,
+  children
 }: {
   host: FleetHost
   nowMs: number
   actions: FleetActions
   /** The coordinator's name when it is a paired server, not this computer. */
   selfLabel?: string | null
+  /** More facts for its subtitle, such as its pool or machine. */
+  details?: string[]
+  /** Set for a joined worker: retires it and revokes its credentials. */
+  onRemove?: () => void
+  /** What runs there, as the host itself lists it; replaces the placed-workers state when no lease is kept. */
+  agentsLine?: string | null
+  /** The host's own agents list, under its meters. */
+  children?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const na = t('fleet.notAvailable', 'not available')
@@ -69,7 +81,8 @@ export function FleetHostCard({
                 : host.name}
             </h3>
             <span className="text-xs text-muted-foreground">
-              {fleetHostStateLabel(t, host)}
+              {host.leaseState === null && agentsLine ? agentsLine : fleetHostStateLabel(t, host)}
+              {host.leaseState !== null && agentsLine ? ` · ${agentsLine}` : ''}
               {reason ? ` · ${reason}` : ''}
               {' · '}
               {t('fleet.host.lastSeen', 'last seen {{age}}', {
@@ -85,11 +98,14 @@ export function FleetHostCard({
               host.hostClass,
               t('fleet.host.trust', 'trust {{tier}}', { tier: host.trust }),
               ...Object.entries(host.labels).map(([k, v]) => `${k}=${v}`),
-              t('fleet.host.version', 'Orca {{version}}', { version: host.facts?.appVersion ?? na })
+              t('fleet.host.version', 'Orca {{version}}', {
+                version: host.facts?.appVersion ?? na
+              }),
+              ...(details ?? [])
             ].join(' · ')}
           </p>
         </div>
-        {isSelf ? null : <FleetHostMenu host={host} actions={actions} />}
+        {isSelf ? null : <FleetHostMenu host={host} actions={actions} onRemove={onRemove} />}
       </header>
       <div className="mt-3 space-y-1.5">
         <FleetMeter
@@ -155,6 +171,7 @@ export function FleetHostCard({
           }
         />
       </div>
+      {children}
       <FleetHostWorkers host={host} actions={actions} nowMs={nowMs} />
     </section>
   )
@@ -162,10 +179,12 @@ export function FleetHostCard({
 
 function FleetHostMenu({
   host,
-  actions
+  actions,
+  onRemove
 }: {
   host: FleetHost
   actions: FleetActions
+  onRemove?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const away = host.lease?.awayExpected === true || host.leaseState === 'away'
@@ -192,6 +211,11 @@ function FleetHostMenu({
         <DropdownMenuItem onSelect={() => actions.askBudget(host)}>
           {t('fleet.action.budget', 'Worker budget…')}
         </DropdownMenuItem>
+        {onRemove ? (
+          <DropdownMenuItem variant="destructive" onSelect={onRemove}>
+            {t('fleet.join.remove', 'Remove…')}
+          </DropdownMenuItem>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   )
