@@ -14,7 +14,7 @@ import {
   filterFolderWorkspacesFromOtherDevices,
   isWorkspaceOwnedBySomeoneElse
 } from '../../workspace-view/workspace-creator-visibility'
-import type { WorkspaceRowFilters } from '../../workspace-view/workspace-row-filters'
+import { worktreeFacts, type WorkspaceRowFilters } from '../../workspace-view/workspace-row-filters'
 import { getWorktreeHostIdentity } from '../../worktree/host-qualified-identity'
 import { hiddenProjectRowFacts, indexHiddenProjects } from '../../project/catalog/hidden-projects'
 import { collectActiveRowKeys } from '../selection/active-workspace'
@@ -162,7 +162,7 @@ export function planSidebarFeedRows(
       isAutomationCreated: (worktree) => factsOf(worktree)?.automationCreated === true,
       isCliCreated: (worktree) => factsOf(worktree)?.cliCreated === true,
       isDetachedHead: (worktree) => factsOf(worktree)?.detachedHead === true,
-      isMainWorktree: (worktree) => worktree.isMainWorktree,
+      ...worktreeFacts(view.workspaceStatuses),
       isSleeping: (worktree) => {
         const identity = getWorktreeHostIdentity(worktree)
         const activity = domains.activity.get(identity)

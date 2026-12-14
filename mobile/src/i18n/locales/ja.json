@@ -3166,7 +3166,9 @@
       "stillSaving": "まだ保存中…",
       "thisComputer": "このコンピュータ",
       "workspaceOptions": "ワークスペースのオプション",
-      "clearProjectFilter": "プロジェクトフィルターをクリア"
+      "clearProjectFilter": "プロジェクトフィルターをクリア",
+      "hideByStatus": "ステータスで非表示",
+      "hideStatus": "{{status}} のワークスペースを非表示"
     },
     "hostBottomBar": {
       "workspaceOptions": "ワークスペースのオプション",
