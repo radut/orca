@@ -9,6 +9,7 @@ import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/id
 import { placeWorkerStart } from './host-worker-start-placement'
 import type { PlacedStart } from './host-named-placement'
 import { linkWorkNeeds } from '../db/hosts/host-work-needs-store'
+import { armWorkUsageSampler } from './work-usage-sampler'
 import { recordWorkerAttachment } from '../db/worker-dispatch/worker-attachment-store'
 import type { PlacementExplanation } from '../../../../shared/orchestration/hosts/host-placement-explain'
 import { isWorkerFleetOn } from '../federation/worker-fleet-switch'
@@ -39,6 +40,7 @@ function linkStart(runtime: OrcaRuntimeService, placed: PlacedStart, result: unk
   const dispatchId = dispatchIdOf(result)
   if (placed.key && dispatchId) {
     linkWorkNeeds(runtime.getOrchestrationDb(), placed.key, { dispatchId })
+    armWorkUsageSampler(runtime)
   }
   if (placed.attach && dispatchId) {
     // The home side's own record of what this agent is attached to (the host keeps one too).
