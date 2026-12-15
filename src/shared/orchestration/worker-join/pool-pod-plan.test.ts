@@ -100,6 +100,48 @@ describe('planPoolPods', () => {
     expect(busyPods.create.map((c) => c.demand)).toEqual(['s6'])
     expect(busyPods.delete).toEqual([])
   })
+  it('counts free agent slots toward min idle: no warm pod while a running pod has room', () => {
+    const settings = { ...DEFAULT_ON_DEMAND_SETTINGS, minIdle: 2, maxPods: 5 }
+    const withRoom = planPoolPods(
+      input({
+        settings,
+        agentsPerPod: 3,
+        pods: [pod('busy'), pod('warm')],
+        members: new Map([
+          ['busy', { ...busy, agents: 1 }],
+          ['warm', idle]
+        ])
+      })
+    )
+    expect(withRoom.create).toEqual([])
+    expect(withRoom.delete).toEqual([
+      { name: 'warm', reason: 'more idle pods than the pool keeps' }
+    ])
+    // One slot left: a warm pod is kept (adding three), none is made.
+    const oneLeft = planPoolPods(
+      input({
+        settings,
+        agentsPerPod: 3,
+        pods: [pod('busy'), pod('warm')],
+        members: new Map([
+          ['busy', { ...busy, agents: 2 }],
+          ['warm', idle]
+        ])
+      })
+    )
+    expect(oneLeft.create).toEqual([])
+    expect(oneLeft.delete).toEqual([])
+    // A full pod: a warm pod is made.
+    const full = planPoolPods(
+      input({
+        settings,
+        agentsPerPod: 3,
+        pods: [pod('busy')],
+        members: new Map([['busy', { ...busy, agents: 3 }]])
+      })
+    )
+    expect(full.create).toEqual([{ size: DEF, demand: null, volume: null }])
+  })
   it('keeps min idle warm pods and creates them up to max pods', () => {
     const plan = planPoolPods(input({ settings: { ...DEFAULT_ON_DEMAND_SETTINGS, minIdle: 2 } }))
     expect(plan.create).toEqual([
