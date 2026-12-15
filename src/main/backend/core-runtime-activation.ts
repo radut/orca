@@ -245,8 +245,8 @@ export async function activateBackendRuntime(
   await registerHeadlessPtyRuntime(
     runtime,
     async (target, launchEnv, context) =>
-      (await codexAccountHomes.selectLaunchHome(target, launchEnv, context)) ??
-      (accountLaunch ? accountLaunch.prepareCodexHome(target, launchEnv, context) : null),
+      accountLaunch?.prepareCodexTerminalHome(target, launchEnv, context) ??
+      codexAccountHomes.selectLaunchHome(target, launchEnv, context),
     () => profileStore.getSettings(),
     accountLaunch?.prepareClaudeAuth,
     profileStore,
