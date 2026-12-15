@@ -57,6 +57,8 @@ export type FleetEvent = {
   dispatchId: string | null
   /** worker_moved/worker_resumed: where it came from and the archived turn it continued from. */
   fromName?: string | null
+  /** worker_moved/worker_resumed: the Dispatch it left, so the history shows that one as moved. */
+  fromDispatchId?: string | null
   toName?: string | null
   turn?: number | null
   /** Why: an away/lost reason, the limit that blocked a start, a pool member's size class; for a
