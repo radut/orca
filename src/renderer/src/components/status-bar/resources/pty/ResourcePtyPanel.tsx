@@ -25,6 +25,7 @@ import {
   type useResourcePtyActions
 } from './use-resource-pty-actions'
 import { useResourcePtyEndableGroups } from './use-resource-pty-endable-groups'
+import type { Worktree } from '../../../../../../shared/worktree/types'
 import { countEndAllRunningWork, useResourcePtyWorkspaceCheck } from './resource-pty-running-work'
 
 const EMPTY_PTY_ROWS: ReturnType<typeof buildResourcePtyRows> = []
@@ -49,6 +50,7 @@ type Props = Omit<Parameters<typeof buildResourcePtyRows>[0], 'sessions'> & {
   actions: ReturnType<typeof useResourcePtyActions>
   onNavigate: (tabId: string, paneKey: string | null) => void
   onConfirmEndAll: (confirmation: ResourcePtyEndAllConfirmation) => void
+  onSleepWorkspaces: (worktrees: readonly Worktree[]) => void
 }
 
 export function ResourcePtyPanel({
@@ -57,6 +59,7 @@ export function ResourcePtyPanel({
   actions,
   onNavigate,
   onConfirmEndAll,
+  onSleepWorkspaces,
   bindings,
   worktrees,
   repos,
@@ -345,6 +348,7 @@ export function ResourcePtyPanel({
           onActivate={activate}
           onEnd={end}
           onNavigate={onNavigate}
+          onSleepWorkspaces={onSleepWorkspaces}
         />
       </div>
       {selection.selectedItems.length > 0 && (

@@ -31,7 +31,7 @@ import {
 } from '../workspace-attribution/resource-session-bindings'
 import { navigateResourceSessionToTab, openResourceChat } from './resource-session-navigation'
 import { settleChatOpenFocus } from './resource-chat-open-focus'
-import { requiresKillConfirmation } from './resource-session-kill-confirmation'
+import * as killConfirmation from './resource-session-kill-confirmation'
 import { resolveResourceManagerWorktreeTarget } from './resource-manager-worktree-target'
 
 const killFailedMessage = (): string =>
@@ -76,8 +76,8 @@ export function useResourceUsageActions({
   workspaceSessionReady: boolean
   /** The terminal list is being read again because it was outdated; its ownership evidence can't skip a confirm. */
   sessionsRereading: boolean
-  killConfirm: UnifiedSessionRow | null
-  setKillConfirm: Dispatch<SetStateAction<UnifiedSessionRow | null>>
+  killConfirm: killConfirmation.ResourceKillConfirm | null
+  setKillConfirm: Dispatch<SetStateAction<killConfirmation.ResourceKillConfirm | null>>
   setKilling: Dispatch<SetStateAction<boolean>>
   mountedRef: MutableRefObject<boolean>
   cancelPopoverBodyFocusFrame: () => void
@@ -208,7 +208,7 @@ export function useResourceUsageActions({
       if (sessionsRereadingRef.current) {
         return
       }
-      if (!requiresKillConfirmation(session)) {
+      if (!killConfirmation.requiresKillConfirmation(session)) {
         setActionError(null)
         // Why: await the kill before refreshing, else the refresh re-reads the daemon list before the kill lands and re-adds the row.
         void (async () => {
@@ -222,7 +222,7 @@ export function useResourceUsageActions({
         })()
         return
       }
-      setKillConfirm(session)
+      setKillConfirm(killConfirmation.singleKillConfirm(session))
     },
     [refreshSessions, removeSession, setKillConfirm]
   )
@@ -266,13 +266,9 @@ export function useResourceUsageActions({
     if (!killConfirm) {
       return
     }
-    const target = killConfirm
     setKilling(true)
     setActionError(null)
-    try {
-      await window.api.pty.kill(target.sessionId)
-      removeSession(target.sessionId, target.incarnationId)
-    } catch {
+    if (await killConfirmation.killConfirmedSessions(killConfirm.sessions, removeSession)) {
       setActionError(killFailedMessage())
     }
     if (mountedRef.current) {
