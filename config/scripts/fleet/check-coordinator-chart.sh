@@ -31,6 +31,7 @@ refuse() { # <what> <args...>: must not render
 }
 refuse "a tag instead of a digest" --set image.digest=latest
 refuse "no service address" --set service.address=
+refuse "a DNS name as service address" --set service.address=coordinator.example.com
 refuse "HA without its replica store" --set ha.enabled=true
 refuse "a pairing value that is not a bootstrap link" --set pairing.existingSecret= --set-string pairing.bootstrap=secret
 # The link never shows in NOTES (they print on every helm status).
