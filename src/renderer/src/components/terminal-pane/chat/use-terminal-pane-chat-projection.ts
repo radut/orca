@@ -14,14 +14,11 @@ import {
   resolvePaneAgentSessionId
 } from '../../../lib/agent-session/identity/pane-agent-session-id'
 import { canOwnerResolveSleepingAgentId } from '../../../lib/agent-session/identity/sleeping-agent-id-owner'
-import { useAppStore } from '@/store/index'
-import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import {
   canPaneOfferResumeInNewChat,
   resolvePaneResumeInNewChatOffer
 } from '../../tab-bar/session-actions/tab-session-history-switch'
-import { resolveCliChatResumeSource } from '../../tab-bar/session-actions/cli-chat-resume-source'
-import { runCliChatResume } from '../../tab-bar/session-actions/cli-chat-resume-run'
+import { resumeTerminalInNewChat } from '../../tab-bar/session-actions/terminal-resume-in-new-chat'
 
 export function useTerminalPaneChatProjection({
   applyNativeChatLeafRoute,
@@ -187,6 +184,9 @@ export function useTerminalPaneChatProjection({
       ? makePaneKey(tabId, contextMenuLeafId)
       : null
   const contextMenuIsChatView = effectiveChatViewMode && contextMenuLeafId === chatLeafId
+  // The toggle shortcut resumes only the active pane, and only while the tab shows terminals.
+  const contextMenuResumeInChatTakesShortcut =
+    !effectiveChatViewMode && contextMenuLeafId !== null && contextMenuLeafId === activeLeafId
   const handleContextMenuToggleNativeChat = useCallback(() => {
     const leafId = getContextMenuLeafId()
     if (!leafId) {
@@ -199,13 +199,7 @@ export function useTerminalPaneChatProjection({
     if (!leafId) {
       return
     }
-    const source = resolveCliChatResumeSource(useAppStore.getState(), readRuntimeStatuses(), {
-      tab: { id: tabId, worktreeId },
-      paneKey: makePaneKey(tabId, leafId)
-    })
-    if (source) {
-      void runCliChatResume(source, true)
-    }
+    resumeTerminalInNewChat({ tabId, worktreeId, paneKey: makePaneKey(tabId, leafId) })
   }, [getContextMenuLeafId, tabId, worktreeId])
   return {
     menuAgentSessionId,
@@ -227,6 +221,7 @@ export function useTerminalPaneChatProjection({
     contextMenuIsChatView,
     handleContextMenuToggleNativeChat,
     contextMenuCanResumeInChat,
+    contextMenuResumeInChatTakesShortcut,
     handleContextMenuResumeInChat
   }
 }
