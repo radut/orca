@@ -4,6 +4,15 @@ import { OS_FILE_DROP_OWNER_ATTRIBUTE } from '../../../../../shared/file-import/
 export const NATIVE_CHAT_PASTE_REQUEST_EVENT = 'orca-native-chat-paste-request'
 export const NATIVE_CHAT_ROOT_SELECTOR = '[data-native-chat-root="true"]'
 
+const NATIVE_CHAT_EMBEDDED_TERMINAL_SELECTOR = '[data-native-chat-code-run-terminal]'
+
+/** A run's terminal inside the chat pastes into its own PTY, never the composer. */
+export function isNativeChatEmbeddedTerminalTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element && target.closest(NATIVE_CHAT_EMBEDDED_TERMINAL_SELECTOR) !== null
+  )
+}
+
 export function findNativeChatPasteOwner(target: EventTarget | null): Element | null {
   const card = target instanceof Element ? target.closest('[data-queued-message-editor]') : null
   return card?.hasAttribute(OS_FILE_DROP_OWNER_ATTRIBUTE) ? card : null
