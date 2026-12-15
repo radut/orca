@@ -57,11 +57,7 @@ import { botPeoplePicker } from '../../../../shared/bots/bot-chat-people'
 
 const SHARED = { id: 'bot-shared', folderWorkspaceId: 'home-shared' }
 const OTHER = { id: 'bot-other', folderWorkspaceId: 'home-other' }
-const SCOPE: BotShareCallerScope = {
-  kind: 'bot-share',
-  botId: SHARED.id,
-  accountId: 'acct-alice'
-}
+const SCOPE: BotShareCallerScope = { kind: 'bot-share', botId: SHARED.id, accountId: 'acct-alice' }
 const alice: BotRequestAsker = {
   kind: 'person',
   source: 'orca',
@@ -373,8 +369,7 @@ async function streamStatus(): Promise<string[]> {
   return streamed
 }
 
-const errorCode = (response: Awaited<ReturnType<typeof call>>) =>
-  response.ok ? null : response.error.code
+const errorCode = (r: Awaited<ReturnType<typeof call>>) => (r.ok ? null : r.error.code)
 
 describe('the share guard', () => {
   it('lists a teammate their own items by default and everyone’s when they ask, on the shared bot only', async () => {
@@ -792,8 +787,10 @@ describe('the share guard', () => {
         'agentSession.queuedMessageUpdate',
         'agentSession.queuedMessagesResume',
         'agentSession.queuedMessagesSendAll',
+        'agentSession.readCardStates',
         'agentSession.readVisual',
         'agentSession.readVisualImage',
+        'agentSession.writeCardState',
         'agentSession.respondToApproval',
         'agentSession.respondToQuestion',
         'agentSession.send',
