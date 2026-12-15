@@ -64,6 +64,8 @@
       "newCode": "获取新代码",
       "openPage": "打开登录页面",
       "pasteStep": "粘贴代码",
+      "clipboardEmpty": "剪贴板为空。",
+      "clipboardUnavailable": "无法读取剪贴板。",
       "codePlaceholder": "页面上的代码",
       "enterCodeStep": "输入此代码",
       "waitingForPage": "正在等待你在页面上完成",
