@@ -64,6 +64,8 @@
       "newCode": "Obter um novo código",
       "openPage": "Abrir a página de login",
       "pasteStep": "Colar o código",
+      "clipboardEmpty": "A área de transferência está vazia.",
+      "clipboardUnavailable": "Não foi possível ler a área de transferência.",
       "codePlaceholder": "Código da página",
       "enterCodeStep": "Digitar este código",
       "waitingForPage": "Aguardando você concluir na página",
