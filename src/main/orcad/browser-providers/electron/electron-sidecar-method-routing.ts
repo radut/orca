@@ -1,4 +1,5 @@
 import {
+  BROWSER_ISOLATED_SESSION_RUNTIME_CAPABILITY,
   BROWSER_MOUSE_CLICK_EXPECT_URL_CAPABILITY,
   requiredBrowserExpectUrlCapability
 } from '../../../../shared/browser/runtime/browser-runtime-capabilities'
@@ -34,11 +35,22 @@ export function buildSidecarRequestParams(
   return params
 }
 
-export function assertSidecarExpectUrlSupported(
+export function assertSidecarSupportsParams(
   method: string,
   params: Record<string, unknown>,
   sidecarCapabilities: readonly string[]
 ): void {
+  // An older engine would drop the flag and open a Load here page in a shared profile.
+  if (
+    method === 'browserTabCreate' &&
+    params.isolatedSession === true &&
+    !sidecarCapabilities.includes(BROWSER_ISOLATED_SESSION_RUNTIME_CAPABILITY)
+  ) {
+    throw new BrowserError(
+      'browser_command_unavailable',
+      'The installed Orca app that runs this server’s browser is too old to keep a page to itself.'
+    )
+  }
   if (
     params.expectUrl !== undefined &&
     !sidecarCapabilities.includes(requiredBrowserExpectUrlCapability(method))
