@@ -39,6 +39,10 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     state: '--state <state>        Only agents in this state: working, blocked, waiting or done'
   },
   'agent show': { id: AGENT_ID_FLAG_HELP },
+  'agent launch': {
+    account:
+      "--account <id|email|label|none> Save this account on the workspace first; none returns it to its project's account"
+  },
   'agent read': {
     id: AGENT_ID_FLAG_HELP,
     limit: '--limit <n>            Newest entries to return (default 20, at most 100)'
@@ -95,6 +99,8 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     limit: '--limit <n>            Maximum matching workspaces (default 50)'
   },
   'worktree create': {
+    account:
+      '--account <id|email|label> Saved Claude or Codex account the new workspace uses (with --agent)',
     branch: '--branch <name>        Git branch name to use instead of the prefixed default',
     reference:
       '--reference <url-or-jira-key> Attach an issue/review URL or Jira key; repeat for several',
