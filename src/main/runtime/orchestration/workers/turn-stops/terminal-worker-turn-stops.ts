@@ -47,6 +47,8 @@ export type TerminalWorkerTurnStopsDeps = WorkerTurnStopReportDeps & {
     stateStartedAt: number
   ) => Promise<TerminalLimitSwitchOutcome> | null
   classifyLimit?: (row: AgentStatusIpcPayload, now: number) => TerminalAdapterLimitMatch | null
+  /** When Orca resumes this stopped turn by itself, if it does. */
+  limitResumeAt?: (paneKey: string, stateStartedAt: number) => number | undefined
   setTimer: (run: () => void, delayMs: number) => { cancel: () => void }
   getHandle: (paneKey: string) => string | null
   getProcessIncarnation: (handle: string) => string | null
@@ -178,7 +180,8 @@ export class TerminalWorkerTurnStops {
       reason === 'errored'
         ? terminalRequestError(stop.row, {
             adapterLimit: this.deps.classifyLimit?.(stop.row, at),
-            reasonText: switchOutcome?.outcome === 'unmoved' ? switchOutcome.reasonText : undefined
+            reasonText: switchOutcome?.outcome === 'unmoved' ? switchOutcome.reasonText : undefined,
+            continuesAt: this.deps.limitResumeAt?.(stop.paneKey, stop.row.stateStartedAt)
           })
         : null
     // A clean finish has the agent's own last words; an error or prompt is on the screen.
