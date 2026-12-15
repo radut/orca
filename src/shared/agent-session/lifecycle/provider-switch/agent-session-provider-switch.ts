@@ -14,6 +14,9 @@ import {
 import type { StructuredAgentSessionTargetSelection } from '../../requests/structured-agent-session-send-mutation'
 
 export const AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION = 'harness-switched' as const
+export const AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION = 'context-handoff' as const
+/** The most handed-off text a marker keeps for the person to read back. */
+export const MAX_CONTEXT_HANDOFF_ROW_CHARS = 64_000
 
 const MAX_OPTION_KEY_OR_VALUE = 512
 const MAX_OPTIONS_COUNT = 32
@@ -46,6 +49,21 @@ export type AgentSessionHarnessSwitchRow = {
   toModel?: string
 }
 
+/** On the row recording what the first turn after a switch carried to the new harness. */
+export type AgentSessionContextHandoffRow = {
+  fromAgent: StructuredAgentId
+  toAgent: StructuredAgentId
+  /** User turns carried, and those left out of the excerpt. */
+  turns: number
+  omittedTurns: number
+  /** Estimated tokens of the carried text. */
+  tokens: number
+  /** The new agent was pointed at a file holding the whole chat record. */
+  fullRecord?: true
+  /** The text the new agent received, clipped for display. */
+  text: string
+}
+
 export type AgentSessionProviderSwitchFields = {
   /** Pending conversation context handoff after switching harnesses with prior history. */
   providerHandoff?: AgentSessionProviderHandoff
@@ -55,6 +73,10 @@ export type AgentSessionProviderSwitchFields = {
   providerSwitchDivider?: AgentSessionHarnessSwitchRow
   /** Passive next-turn agent pick staged from the composer; inherited by non-composer wakes. */
   stagedTargetSelection?: StructuredAgentSessionTargetSelection
+}
+
+export function contextHandoffItemId(switchedAtFence: number): string {
+  return `context-handoff:fence-${switchedAtFence}`
 }
 
 /** Each committed switch owns one divider row, named by its fence, so repair is idempotent. */
