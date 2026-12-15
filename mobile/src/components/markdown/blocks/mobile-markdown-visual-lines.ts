@@ -13,7 +13,7 @@ import {
   type NativeChatDirectiveBotCard
 } from '../../../../../src/shared/native-chat/bot-cards/native-chat-bot-card-kind'
 import { mobileMarkdownCodeLines } from '../parsing/mobile-markdown-tree'
-import { ORCA_UI_FILE_FENCE_LANGUAGE } from './mobile-markdown-orca-ui'
+import { ORCA_UI_FILE_FENCE_LANGUAGE } from './mobile-markdown-orca-ui-fence'
 // Private-use delimiters, as the preview normalizer's own code placeholders use.
 const PLACEHOLDER_PREFIX = '\uE000ORCA_VISUAL_'
 const PLACEHOLDER = /^\uE000ORCA_VISUAL_(\d+)\uE000$/
