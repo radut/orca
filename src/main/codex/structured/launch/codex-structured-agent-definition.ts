@@ -16,6 +16,7 @@ export const CODEX_STRUCTURED_AGENT: DirectoryAccountAgentDefinition = {
     fork: 'checkpoint',
     compact: true,
     mcpServers: true,
+    reloadSkills: true,
     // A goal change at rest starts the agent first.
     threadGoal: true,
     contextUsage: true,

@@ -473,6 +473,7 @@ const NOT_LAYOUT_WRITES = new Set([
   'agentSession.readVisual',
   'agentSession.readVisualImage',
   'agentSession.release',
+  'agentSession.reloadSkills',
   'agentSession.respondToApproval',
   'agentSession.respondToQuestion',
   'agentSession.restartLaunchSettled',

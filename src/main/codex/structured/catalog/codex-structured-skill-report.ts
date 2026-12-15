@@ -1,3 +1,7 @@
+import type {
+  AgentSessionReloadPart,
+  AgentSessionSkillReloadResult
+} from '../../../../shared/agent-session/options/protocol/agent-session-skill-reload'
 import type { AgentSessionSlashCommand } from '../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
@@ -48,23 +52,33 @@ export class CodexSkillReport {
     })
   }
 
-  private async list(forceReload: boolean): Promise<void> {
+  /** `/reload`: re-reads skills from disk now. */
+  reload = async (): Promise<AgentSessionReloadPart> =>
+    !this.unsupported && (await this.list(true))
+      ? {
+          status: 'reloaded',
+          count: this.commands?.filter((command) => command.kind === 'skill').length ?? 0
+        }
+      : { status: 'failed' }
+
+  private async list(forceReload: boolean): Promise<boolean> {
     try {
       const commands = await requestCodexSkillReport(this.deps.connection, this.deps.cwd, {
         forceReload,
         ...(this.deps.timeoutMs !== undefined ? { timeoutMs: this.deps.timeoutMs } : {})
       })
       if (!this.deps.isCurrent()) {
-        return
+        return false
       }
       if (JSON.stringify(commands) !== JSON.stringify(this.commands)) {
         this.commands = commands
         this.deps.publish()
       }
+      return true
     } catch (error) {
       if (isCodexSkillsListUnsupported(error)) {
         this.unsupported = true
-        return
+        return false
       }
       // Keep the last successful list on refresh failure.
       try {
@@ -76,6 +90,14 @@ export class CodexSkillReport {
       } catch {
         // Reporting must never reject an unawaited refresh.
       }
+      return false
     }
   }
+}
+
+/** `/reload` in a Codex chat; without a running child the next start lists skills anyway. */
+export async function reloadCodexSkills(
+  report: CodexSkillReport | undefined
+): Promise<AgentSessionSkillReloadResult> {
+  return report ? { status: 'reloaded', skills: await report.reload() } : { status: 'not-running' }
 }
