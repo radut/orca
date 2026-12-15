@@ -75,5 +75,17 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
       'Exits 0 only for done; 2 for timed_out; 1 otherwise. Read the reply with `orca agent read <id>`.'
     ],
     examples: ['orca agent wait 0d6f3f0e-6b0d-4b8e-9d4c-3f2a1b0c9d8e --timeout 300 --json']
+  },
+  {
+    path: ['agent', 'stop'],
+    summary: "Stop a chat agent's running turn, by its Orca session ID",
+    usage: 'orca agent stop <id> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'id'],
+    positionalArgs: ['id'],
+    notes: [
+      "Does what the chat's Stop button does on the host it runs on; add `--environment <host>` for a chat on a paired host. Terminal agents are refused.",
+      'A chat with no turn running is left as it is.'
+    ],
+    examples: ['orca agent stop orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json']
   }
 ]
