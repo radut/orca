@@ -1,7 +1,12 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
+import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
+import { makeTab } from '@/store/terminals/testing/terminal-tab.test-fixture'
 import { useAppStore } from '@/store/index'
 import { ResourceUsageStatusSegment } from '../ResourceUsageStatusSegment'
-import type { MemorySnapshot } from '../../../../../../shared/diagnostics/process-stats-types'
+import type {
+  MemorySnapshot,
+  WorktreeMemory
+} from '../../../../../../shared/diagnostics/process-stats-types'
 import { setLocalRuntimeCapabilitiesForTests } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
 import { FLEET_HISTORY_RUNTIME_CAPABILITY } from '../../../../../../shared/orchestration/fleet-dashboard/fleet-history-contract'
 import {
@@ -39,6 +44,25 @@ const LOCAL_SNAPSHOT: MemorySnapshot = {
   worktrees: [],
   totalCpu: 3.1,
   totalMemory: Math.round(1.2 * GiB)
+}
+
+function worktree(repoName: string, name: string, mb: number, terminals: number): WorktreeMemory {
+  return {
+    worktreeId: `${repoName}::/work/${name}`,
+    worktreeName: name,
+    repoId: repoName,
+    repoName,
+    cpu: terminals * 4.5,
+    memory: Math.round(mb * MiB),
+    sessions: Array.from({ length: terminals }, (_, i) => ({
+      sessionId: `${name}-term-${i}`,
+      paneKey: null,
+      pid: 4000 + i,
+      cpu: 4.5,
+      memory: Math.round((mb / terminals) * MiB)
+    })),
+    history: []
+  }
 }
 
 function stubFleet(pick: string | null): () => void {
@@ -120,4 +144,63 @@ export const fleetPickerOpen380 = defineFixture({
       ?.click()
     await new Promise((resolve) => setTimeout(resolve, 300))
   }
+})
+
+async function openRowMenu(frame: HTMLElement, rowSelector: string): Promise<void> {
+  await fleetFixture.interact(frame)
+  const row = document.querySelector<HTMLElement>(`[data-slot="popover-content"] ${rowSelector}`)
+  const rect = row?.getBoundingClientRect()
+  row?.dispatchEvent(
+    new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      button: 2,
+      clientX: (rect?.left ?? 0) + 40,
+      clientY: rect?.bottom ?? 0
+    })
+  )
+  await new Promise((resolve) => setTimeout(resolve, 300))
+}
+
+const LOCAL_WORKSPACE = worktree('billing-api', 'retry-webhooks', 1800, 2)
+
+export const localTerminalMenu380 = defineFixture({
+  ...fleetFixture,
+  store: {
+    workspaceSessionReady: true,
+    memorySnapshot: { ...LOCAL_SNAPSHOT, worktrees: [LOCAL_WORKSPACE] },
+    repos: [
+      {
+        id: 'billing-api',
+        path: '/work/billing-api',
+        displayName: 'billing-api',
+        badgeColor: '#3b82f6',
+        addedAt: 0
+      }
+    ],
+    worktreesByRepo: {
+      'billing-api': [
+        makeWorktree({
+          id: LOCAL_WORKSPACE.worktreeId,
+          repoId: 'billing-api',
+          path: '/work/retry-webhooks',
+          displayName: 'retry-webhooks'
+        })
+      ]
+    },
+    tabsByWorktree: {
+      [LOCAL_WORKSPACE.worktreeId]: [
+        makeTab({ id: 'tab-0', worktreeId: LOCAL_WORKSPACE.worktreeId, title: 'pnpm dev' })
+      ]
+    },
+    ptyIdsByTabId: { 'tab-0': LOCAL_WORKSPACE.sessions.map((session) => session.sessionId) }
+  },
+  setup: () => {
+    stubFleet('local')()
+    window.api.memory.getSnapshot = async () => ({
+      ...LOCAL_SNAPSHOT,
+      worktrees: [LOCAL_WORKSPACE]
+    })
+  },
+  interact: (frame: HTMLElement) => openRowMenu(frame, '[data-worktree-id]')
 })
