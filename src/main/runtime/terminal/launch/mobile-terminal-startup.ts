@@ -1,3 +1,12 @@
+import {
+  assertManagedAgentAllowed,
+  isManagedAgentBlocked
+} from '../../../orca-profiles/managed-policy/managed-runtime-policy'
+import {
+  agentLaunchExceedsManagedPermissions,
+  assertTuiLaunchWithinManagedPermissions,
+  plannedLaunchCheck
+} from '../../../agent-launch/managed-permission-launch-refusal'
 import { OrcaRuntimeWithRunCreateMobileSessionTerminal } from './mobile-terminal-renderer-create'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
@@ -92,7 +101,10 @@ export abstract class OrcaRuntimeWithResolveMobileSessionTerminalCommand extends
       return null
     }
     const settings = this.store.getSettings()
-    if (!isTuiAgentEnabled(record.agent, settings.disabledTuiAgents)) {
+    if (
+      !isTuiAgentEnabled(record.agent, settings.disabledTuiAgents) ||
+      isManagedAgentBlocked(record.agent)
+    ) {
       return null
     }
     const sessionOptions = this.toAgentSessionOptions(record.launchPreferences)
@@ -127,6 +139,10 @@ export abstract class OrcaRuntimeWithResolveMobileSessionTerminalCommand extends
       }),
       ...(record.resumeInWorktree ? { resumeInSessionCwd: true } : {})
     })
+    // A recorded bypass launch restores as a plain shell once policy forbids it.
+    if (agentLaunchExceedsManagedPermissions(plannedLaunchCheck(resumeInputs))) {
+      return null
+    }
     const startupPlan = buildAgentResumeStartupPlan(resumeInputs)
     if (!startupPlan) {
       return null
@@ -160,22 +176,25 @@ export abstract class OrcaRuntimeWithResolveMobileSessionTerminalCommand extends
       throw new Error('runtime_unavailable')
     }
     const settings = this.store.getSettings()
+    assertManagedAgentAllowed(opts.agent)
     if (!isTuiAgentEnabled(opts.agent, settings.disabledTuiAgents)) {
       throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
     }
     const launchRuntime = this.resolveAgentLaunchRuntime(workspace, opts.agent)
+    const launchInputs = resolveWslHostAgentLaunchInputs(
+      resolveAgentStartupPlanInputs({
+        agent: opts.agent,
+        settings,
+        // Quote for the execution host, even when the mobile client runs another OS.
+        platform: launchRuntime.platform,
+        shell: agentLaunchQuotingShell(launchRuntime),
+        // SSH uses relay-shim orca, never the local Linux orca-ide rename.
+        isRemote: Boolean(workspace.connectionId)
+      })
+    )
+    assertTuiLaunchWithinManagedPermissions(launchInputs)
     const startupPlan = buildAgentStartupPlan({
-      ...resolveWslHostAgentLaunchInputs(
-        resolveAgentStartupPlanInputs({
-          agent: opts.agent,
-          settings,
-          // Quote for the execution host, even when the mobile client runs another OS.
-          platform: launchRuntime.platform,
-          shell: agentLaunchQuotingShell(launchRuntime),
-          // SSH uses relay-shim orca, never the local Linux orca-ide rename.
-          isRemote: Boolean(workspace.connectionId)
-        })
-      ),
+      ...launchInputs,
       prompt: opts.agentPrompt ?? '',
       allowEmptyPromptLaunch: true
     })
