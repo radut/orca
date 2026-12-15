@@ -123,11 +123,7 @@ export const ResourceUsageStatusSegment = React.memo(
           {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
           className="flex h-[min(40rem,var(--radix-popover-content-available-height))] w-[26rem] max-w-[calc(100vw-2rem)] flex-col"
           onOpenAutoFocus={(event) => event.preventDefault()}
-          onCloseAutoFocus={(event) => {
-            if (takeChatOpenedClose()) {
-              event.preventDefault()
-            }
-          }}
+          onCloseAutoFocus={(event) => takeChatOpenedClose() && event.preventDefault()}
           // Why: activating a tab focuses xterm's DOM node; Radix would read that as focus-outside and close. Outside-click and Escape still close.
           onFocusOutside={(event) => event.preventDefault()}
           onInteractOutside={(event) => {
@@ -257,6 +253,7 @@ export const ResourceUsageStatusSegment = React.memo(
                     handleKillSession,
                     appCollapsed,
                     setAppCollapsed,
+                    rowMenuActions: controller.rowMenuActions,
                     daemonUnreachable,
                     hostRecovery:
                       serverEnvironmentId && serverProblem ? (
@@ -287,6 +284,7 @@ export const ResourceUsageStatusSegment = React.memo(
                     activityStamps={controller.ptyActivityStamps}
                     onNavigate={navigateToTab}
                     onConfirmEndAll={setEndAllConfirmation}
+                    onSleepWorkspaces={controller.rowMenuActions.sleepWorkspaces}
                   />
                 </LocalOnlyGate>
               </TabsContent>
