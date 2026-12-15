@@ -38,6 +38,7 @@ import type { ConnectionState } from '../../transport/connection/connection-stat
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useChatOverlayStatus } from './status/use-mobile-chat-overlay-status'
 import { nativeChatImageHandlers } from './composer/attachments/mobile-native-chat-image-handlers'
+import { useMobileWorkerDockOwner } from './input/tasks/use-mobile-worker-dock-actions'
 
 export type MobileNativeChatOverlayProps = {
   controller: MobileNativeChatController
@@ -166,7 +167,8 @@ export function MobileNativeChatOverlayContent({
     taskList,
     backgroundTasks: controller.nativeChatBackgroundTasks,
     workerDock: controller.nativeChatWorkerDock,
-    workerApprovals: controller.nativeChatWorkerApprovals.open
+    workerApprovals: controller.nativeChatWorkerApprovals.open,
+    workerDockOwner: useMobileWorkerDockOwner(controller.nativeChatItemSource, onToast)
   })
   const visuals = useMobileNativeChatVisualRenderer(controller.nativeChatVisualSource)
   const replyReveals = useMobileNativeChatReplyReveals(folded, streaming !== null, sendSurfaceId)
