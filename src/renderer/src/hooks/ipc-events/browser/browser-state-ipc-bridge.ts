@@ -157,17 +157,18 @@ export function registerBrowserStateIpcBridge(
   }
   unsubs.push(
     window.api.browser.onNavigationUpdate(({ browserPageId, url, title }) => {
-      if (isRuntimeEnvironmentActive() && !isLocalFloatingBrowserPage(browserPageId)) {
+      const store = useAppStore.getState()
+      const page = findPage(store.browserPagesByWorkspace, browserPageId)
+      // A queued automation update can arrive after page teardown cleared its URL.
+      if (!page || (isRuntimeEnvironmentActive() && !isLocalFloatingBrowserPage(browserPageId))) {
         return
       }
-      const store = useAppStore.getState()
       // The redacted live registry must precede the raw persisted store update.
       rememberLiveBrowserUrl(browserPageId, redactKagiSessionToken(url))
-      const existing = findPage(store.browserPagesByWorkspace, browserPageId)
-      if (existing && existing.url === url && existing.title === title && !existing.loading) {
+      if (page.url === url && page.title === title && !page.loading) {
         return
       }
-      if (!existing || existing.url !== url) {
+      if (page.url !== url) {
         store.setBrowserPageUrl(browserPageId, url)
       }
       store.updateBrowserPageState(browserPageId, { title, loading: false })
