@@ -12,6 +12,9 @@ export const ADOPTED_DIRECTORY_PROBE_MAX_OUTPUT_BYTES = 4_096
 // Static source travels in both host bundles; paths stay stdin data, never executable text.
 export const ADOPTED_DIRECTORY_PROBE_SOURCE = String.raw`
 const {realpath} = require('node:fs/promises');
+const {promisify} = require('node:util');
+// Only the native realpath reports macOS's own letter case.
+const resolvers = [realpath, promisify(require('node:fs').realpath.native)];
 const {isAbsolute, dirname, sep} = require('node:path');
 // Match normalizeRuntimePathForComparison; never resolve or normalize source dot segments.
 function comparison(raw) {
@@ -34,31 +37,49 @@ async function main() {
       typeof request.sourceCwd !== 'string' || !isAbsolute(request.workspaceCwd) ||
       /^[/\\]{2}wsl(?:\.localhost|\$)[/\\]/i.test(request.workspaceCwd)) throw Error('invalid request');
   const workspace = request.workspaceCwd;
-  const source = comparison(request.sourceCwd.trim());
+  const raw = request.sourceCwd.trim();
+  // Only Windows paths separate with a backslash; POSIX names may contain one.
+  const windowsSource = (value) => /^[A-Za-z]:[\\/]/.test(value) || value.startsWith('\\\\') || value.startsWith('//');
+  // The recorded spelling, then the folder it names: a link, /var for /private/var, or macOS's
+  // own letter case. A dot segment stays unresolved.
+  const sources = [raw];
+  if (!raw.split(/[\\/]/).some((segment) => segment === '.' || segment === '..')) {
+    for (const resolve of resolvers) {
+      const resolved = await resolve(raw).catch(() => null);
+      if (resolved && !sources.includes(resolved)) sources.push(resolved);
+    }
+  }
   let prefix = workspace;
   let unavailable = false;
   for (;;) {
-    const resolved = await realpath(prefix).catch(() => { unavailable = true; return null; });
     const suffix = workspace.slice(prefix.length);
-    const candidate = resolved && (suffix
-      ? (resolved.endsWith(sep) ? resolved.slice(0, -1) : resolved) +
-        (suffix.startsWith(sep) || (sep === '\\' && suffix.startsWith('/')) ? '' : sep) + suffix
-      : resolved);
-    const compared = candidate && comparison(candidate);
-    if (compared === source) {
-      process.stdout.write(JSON.stringify({version:1, matched:true}));
-      return;
+    const resolvedPrefixes = [];
+    for (const resolve of resolvers) {
+      const resolved = await resolve(prefix).catch(() => null);
+      if (resolved && !resolvedPrefixes.includes(resolved)) resolvedPrefixes.push(resolved);
     }
-    // A conversation saved in a sub-folder belongs to the workspace, as Session History lists it.
-    // Name it by the segments past the workspace, so the host can spell it from the workspace path.
-    if (compared && source.startsWith(/^(?:[a-z]:)?\/$/.test(compared) ? compared : compared + '/')) {
-      const depth = compared.split('/').filter(Boolean).length;
-      const raw = request.sourceCwd.trim();
-      // Only Windows paths separate with a backslash; POSIX names may contain one.
-      const windows = /^[A-Za-z]:[\\/]/.test(raw) || raw.startsWith('\\\\') || raw.startsWith('//');
-      const inside = raw.split(windows ? /[\\/]+/ : /\/+/).filter(Boolean).slice(depth).join('/');
-      process.stdout.write(JSON.stringify({version:1, matched:true, inside}));
-      return;
+    if (resolvedPrefixes.length === 0) unavailable = true;
+    for (const resolved of resolvedPrefixes) {
+      const candidate = suffix
+        ? (resolved.endsWith(sep) ? resolved.slice(0, -1) : resolved) +
+          (suffix.startsWith(sep) || (sep === '\\' && suffix.startsWith('/')) ? '' : sep) + suffix
+        : resolved;
+      const compared = comparison(candidate);
+      for (const spelled of sources) {
+        const source = comparison(spelled);
+        if (compared === source) {
+          process.stdout.write(JSON.stringify({version:1, matched:true}));
+          return;
+        }
+        // A conversation saved in a sub-folder belongs to the workspace, as Session History lists it.
+        // Name it by the segments past the workspace, so the host can spell it from the workspace path.
+        if (source.startsWith(/^(?:[a-z]:)?\/$/.test(compared) ? compared : compared + '/')) {
+          const depth = compared.split('/').filter(Boolean).length;
+          const inside = spelled.split(windowsSource(spelled) ? /[\\/]+/ : /\/+/).filter(Boolean).slice(depth).join('/');
+          process.stdout.write(JSON.stringify({version:1, matched:true, inside}));
+          return;
+        }
+      }
     }
     const parent = dirname(prefix);
     if (parent === prefix) break;
