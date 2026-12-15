@@ -44,8 +44,8 @@ export type QuestionNoticeWriter = (
   notice: QuestionNotice
 ) => 'told' | 'unverified' | 'sending' | 'held'
 
-// Takers that never run again: a caller with no agent behind it, or a drop.
-const NEVER_RUNS = /^(shell|reply|orca|dropped:.*)$/
+// Takers that never run again: a reply, Orca itself, or a drop. A shell caller runs while it checks.
+const NEVER_RUNS = /^(reply|orca|dropped:.*)$/
 
 const RESERVED_WAKE_TYPES = new Set(['heartbeat'])
 
