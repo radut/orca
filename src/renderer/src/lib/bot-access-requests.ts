@@ -208,7 +208,8 @@ export function takeAccessReview(
   return taken
 }
 
-const readRequests = (): readonly HostAccessRequest[] => requests
+/** Every host's pending requests as last listed, without subscribing. */
+export const readAccessRequests = (): readonly HostAccessRequest[] => requests
 const readReview = (): HostAccessRequest | null => review
 
 const subscribeToNothing = (): (() => void) => () => {}
@@ -217,7 +218,7 @@ const readNoRequests = (): readonly HostAccessRequest[] => NO_REQUESTS
 export function useAccessRequests(enabled = true): readonly HostAccessRequest[] {
   return useSyncExternalStore(
     enabled ? subscribe : subscribeToNothing,
-    enabled ? readRequests : readNoRequests
+    enabled ? readAccessRequests : readNoRequests
   )
 }
 
