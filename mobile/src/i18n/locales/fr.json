@@ -63,6 +63,7 @@
       "savedOn": "Enregistré sur {{host}}",
       "newCode": "Obtenir un nouveau code",
       "openPage": "Ouvrir la page de connexion",
+      "paste": "Coller",
       "pasteStep": "Coller le code",
       "clipboardEmpty": "Le presse-papiers est vide.",
       "clipboardUnavailable": "Impossible de lire le presse-papiers.",
