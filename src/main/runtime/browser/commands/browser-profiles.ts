@@ -34,12 +34,14 @@ import {
   closeServerPagesOfMissingProfiles
 } from './deleted-profile-server-pages'
 import type { RuntimeBrowserClientPlacement } from '../../../../shared/browser/client-hosting/runtime-browser-placement'
+import { isEphemeralBrowserProfileId } from '../../../browser/sessions/profiles/browser-ephemeral-profile-id'
 
 function requireBrowserProfile(profileId: string): BrowserSessionProfile {
   const profile =
     browserSessionRegistry.getProfile(profileId) ??
     (profileId === 'default' ? browserSessionRegistry.getDefaultProfile() : null)
-  if (!profile) {
+  // No other page may take a Load here page's jar.
+  if (!profile || isEphemeralBrowserProfileId(profile.id)) {
     throw new BrowserError('invalid_argument', `Browser profile ${profileId} was not found`)
   }
   return profile
@@ -125,6 +127,10 @@ export class RuntimeBrowserProfiles {
 
     // No-op switches must not tear down/remount the webview.
     const currentProfileId = browserManager.getSessionProfileIdForTab(browserPageId) ?? 'default'
+    // A Load here page keeps its own jar; moving it would leave that jar with no page to wipe it.
+    if (isEphemeralBrowserProfileId(currentProfileId)) {
+      throw new BrowserError('invalid_argument', 'This page keeps its own sign-in; open a new tab.')
+    }
     if (currentProfileId === profile.id) {
       return {
         browserPageId,

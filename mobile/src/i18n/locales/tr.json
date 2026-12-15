@@ -334,7 +334,19 @@
       "openOnNamed": "{{device}} üzerinde görüntüleniyor",
       "openOn": "Başka bir bilgisayarda görüntüleniyor",
       "offlineNamed": "{{device}} çevrimdışı",
-      "offline": "Bu sayfayı gösteren bilgisayar çevrimdışı"
+      "offline": "Bu sayfayı gösteren bilgisayar çevrimdışı",
+      "seeScreenshotNamed": "{{device}} ekran görüntüsünü gör",
+      "seeScreenshot": "Ekran görüntüsünü gör",
+      "loadHere": "Burada yükle",
+      "loadHereNoteNamed": "{{device}} oturumunla burada açılır. Yalnızca sen görebilirsin ve ayrıldığında kapanır.",
+      "loadHereNote": "Diğer bilgisayardaki oturumunla burada açılır. Yalnızca sen görebilirsin ve ayrıldığında kapanır.",
+      "screenshotFromNamed": "{{device}}, {{time}}",
+      "screenshotAt": "{{time}} itibarıyla alındı",
+      "screenshotCapturing": "Alınıyor…",
+      "refreshScreenshot": "Ekran görüntüsünü yenile",
+      "screenshotFailed": "Ekran görüntüsü alınamadı",
+      "signInNotCopiedNamed": "{{device}} oturumu olmadan açıldı",
+      "signInNotCopied": "Oturum olmadan açıldı"
     },
     "addressField": {
       "urlPlaceholder": "URL"

@@ -145,14 +145,15 @@ export async function copyBrowserPartitionCookies(
 export async function mergeCdpCookiesIntoSession(
   cookies: readonly CdpCookie[],
   destinationSession: Session,
-  options: { sameJar?: boolean } = {}
+  // `overwrite`: the source is the fresher sign-in, so its values replace what the target holds.
+  options: { sameJar?: boolean; overwrite?: boolean } = {}
 ): Promise<WslMoveBrowserCookieCopyCounts> {
   const destination = openCookieClearStore(destinationSession)
   try {
     return await withCookieMutationLock(destinationSession, async () => {
       const plan = planBrowserPartitionCookieCopy(
         cookies,
-        await destination.readAllCdpCookies(),
+        options.overwrite ? [] : await destination.readAllCdpCookies(),
         options
       )
       for (const identity of plan.writes) {

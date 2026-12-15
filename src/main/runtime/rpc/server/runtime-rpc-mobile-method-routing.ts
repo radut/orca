@@ -103,6 +103,8 @@ export const EXECUTION_HOST_METHODS = [
   'browser.profileList',
   'browser.reload',
   'browser.screencast',
+  // A still of a page a desktop draws; gated on browser.clientHost.phoneScreenshot.v1.
+  'browser.screenshot',
   'browser.screencast.ack',
   'browser.screencast.unsubscribe',
   // Gated on browser.mobile-stop.v1; older hosts refuse it here.
