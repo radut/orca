@@ -4,7 +4,7 @@ import { useAppStore } from '../../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useLiveRuntimePaneTitlesRecord } from '@/store/keyed-subscriptions/use-keyed-store-hooks'
 import { useDaemonActions } from '../../shared/useDaemonActions'
-import type { UnifiedSessionRow } from './workspace-attribution/resource-usage-merge-types'
+import type { ResourceKillConfirm } from './session-actions/resource-session-kill-confirmation'
 import type { ResourceSessionBindingInputs } from './workspace-attribution/resource-session-bindings'
 import type { SortOption } from './popover/resource-usage-resource-tree'
 import { folderWorkspaceToWorktree } from '../../../../../shared/folder-workspaces/folder-workspace-worktree'
@@ -15,6 +15,7 @@ import {
 } from './resource-usage-space-scan-ready'
 import { useResourceSessionInventory } from './inventory/use-resource-session-inventory'
 import { useResourceUsageActions } from './session-actions/use-resource-usage-actions'
+import { useResourceRowMenuActions } from './session-actions/use-resource-row-menu-actions'
 import { useResourceUsageDerivedModel } from './use-resource-usage-derived-model'
 import type { PtyListedSession } from '../../../../../shared/terminal/pty/lifecycle/pty-listed-session'
 import { useResourceShownMachine } from './use-resource-shown-machine'
@@ -81,7 +82,7 @@ export function useResourceUsageStatusController() {
     removeSessions
   } = useResourceSessionInventory(workspaceSessionReady, localResourcesActive || cleanupViewActive)
   const sessions = sessionInventory.sessions
-  const [killConfirm, setKillConfirm] = useState<UnifiedSessionRow | null>(null)
+  const [killConfirm, setKillConfirm] = useState<ResourceKillConfirm | null>(null)
   const [killing, setKilling] = useState(false)
   const [spaceScanSnapshot, setSpaceScanSnapshot] = useState<ResourceUsageSpaceScanSnapshot>({
     ready: false,
@@ -297,6 +298,7 @@ export function useResourceUsageStatusController() {
     spaceScanReady,
     recordFeatureInteraction,
     ...derived,
-    ...actions
+    ...actions,
+    rowMenuActions: useResourceRowMenuActions({ setKillConfirm, setOpen, sessionsRereading })
   }
 }
