@@ -1,5 +1,11 @@
 import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import {
+  nameSearchMatches,
+  prepareNameSearchQuery,
+  withNameSearchTypos,
+  type NameSearchQuery
+} from '../../../../src/shared/palette-match/name-search-match'
+import {
   createFolderParentListing,
   NO_HIDDEN_PROJECTS,
   type HiddenProjectRowRef,
@@ -10,11 +16,6 @@ import {
   partitionWorkspaceRowsByFilters,
   type WorkspaceRowFactReader
 } from '../../../../src/shared/workspace-view/workspace-row-filters'
-import {
-  type ComposedSearchQuery,
-  includesComposedSearchText,
-  toComposedSearchQuery
-} from '../../../../src/shared/quick-open/quick-open-path-search'
 import type { FilterState, WorkspaceListItem, Worktree } from './workspace-list-types'
 import type { WorkspaceStatusDefinition } from '../../../../src/shared/worktree/types'
 import { getWorkspaceStatus } from '../../../../src/shared/workspace/status/workspace-statuses'
@@ -110,18 +111,14 @@ export type SearchFilteredWorktrees = {
 
 const NO_FILTER_HIDDEN: ReadonlySet<string> = new Set()
 
-function matchesSearch(w: Worktree, q: ComposedSearchQuery): boolean {
-  return (
-    includesComposedSearchText(w.displayName.toLowerCase(), q) ||
-    includesComposedSearchText(w.branch.toLowerCase(), q) ||
-    includesComposedSearchText(w.repo.toLowerCase(), q)
-  )
+function matchesSearch(w: Worktree, q: NameSearchQuery): boolean {
+  return nameSearchMatches(q, [w.displayName, w.branch, w.repo])
 }
 
 /** Text matches, plus a project-group match and the rows nested under one, among the listed rows. */
 function listedSearchMatcher(
   listed: readonly Worktree[],
-  q: ComposedSearchQuery,
+  q: NameSearchQuery,
   extraSearchMatch: ((worktree: Worktree) => boolean) | undefined,
   childrenByParentIdentity: ReadonlyMap<string, readonly Worktree[]> | undefined
 ): (w: Worktree) => boolean {
@@ -163,19 +160,31 @@ export function filterWorktreesForSearch(
     childrenByParentIdentity,
     workspaceStatuses
   )
-  const q = toComposedSearchQuery(search.trim())
-  if (!q.lower) {
+  const q = prepareNameSearchQuery(search)
+  if (!q) {
     return {
       rows: filterWorkspaceRows(worktrees, filters, facts),
       filterHiddenIdentities: NO_FILTER_HIDDEN
     }
   }
   const { visible, hiddenByFilters } = partitionWorkspaceRowsByFilters(worktrees, filters, facts)
-  const visibleMatches = visible.filter(
-    listedSearchMatcher(visible, q, extraSearchMatch, childrenByParentIdentity)
-  )
-  // A filter-hidden row is listed for its own text only, not for a matching group's name.
-  const hiddenMatches = hiddenByFilters.filter((w) => matchesSearch(w, q))
+  const matchesOf = (query: NameSearchQuery) => ({
+    visibleMatches: visible.filter(
+      listedSearchMatcher(visible, query, extraSearchMatch, childrenByParentIdentity)
+    ),
+    // A filter-hidden row is listed for its own text only, not for a matching group's name.
+    hiddenMatches: hiddenByFilters.filter((w) => matchesSearch(w, query))
+  })
+  let matched = matchesOf(q)
+  // Typos only when no row matched exactly, as the desktop palette does.
+  const typoQuery =
+    matched.visibleMatches.length + matched.hiddenMatches.length === 0
+      ? withNameSearchTypos(q)
+      : null
+  if (typoQuery) {
+    matched = matchesOf(typoQuery)
+  }
+  const { visibleMatches, hiddenMatches } = matched
   if (hiddenMatches.length === 0) {
     return { rows: visibleMatches, filterHiddenIdentities: NO_FILTER_HIDDEN }
   }
@@ -206,9 +215,7 @@ export function withFilterHiddenTags<Item extends WorkspaceListItem>(
 }
 
 /** Search-filtered rows with a tagger for the rows only search kept listed. */
-export function filterWorktreesTaggingHidden(
-  ...args: Parameters<typeof filterWorktreesForSearch>
-): {
+export function filterWorktreesWithTagger(...args: Parameters<typeof filterWorktreesForSearch>): {
   rows: Worktree[]
   tagFilterHidden: <Item extends WorkspaceListItem>(items: Item[]) => Item[]
 } {
