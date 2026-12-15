@@ -16,6 +16,10 @@ import { RuntimeBrowserDialogs } from './browser-dialogs'
 import { RuntimeBrowserGrab } from './browser-grab-commands'
 import { RuntimeBrowserPageMenu } from './browser-page-menu'
 import { admitBrowserPageCommands } from './browser-command-page-admission'
+import {
+  isolatableBrowserTabCreate,
+  type IsolatableBrowserTabCreate
+} from '../tabs/browser-isolated-tab-create'
 
 export class RuntimeBrowserCommands {
   readonly browserSnapshot: RuntimeBrowserCommandTargets['browserSnapshot']
@@ -73,6 +77,7 @@ export class RuntimeBrowserCommands {
   readonly browserForward: RuntimeBrowserNavigation['browserForward']
   readonly browserCookieGet: RuntimeBrowserNetwork['browserCookieGet']
   readonly browserCookieSet: RuntimeBrowserNetwork['browserCookieSet']
+  readonly browserCookieImport: RuntimeBrowserNetwork['browserCookieImport']
   readonly browserCookieDelete: RuntimeBrowserNetwork['browserCookieDelete']
   readonly browserSetViewport: RuntimeBrowserNetwork['browserSetViewport']
   readonly browserSetGeolocation: RuntimeBrowserNetwork['browserSetGeolocation']
@@ -100,7 +105,7 @@ export class RuntimeBrowserCommands {
   readonly browserTabCurrent: RuntimeBrowserTabQueries['browserTabCurrent']
   readonly browserTabAnnotations: RuntimeBrowserTabQueries['browserTabAnnotations']
   readonly browserTabSwitch: RuntimeBrowserTabQueries['browserTabSwitch']
-  readonly browserTabCreate: RuntimeBrowserTabCreation['browserTabCreate']
+  readonly browserTabCreate: IsolatableBrowserTabCreate
   readonly browserOpenUrlOnClient: RuntimeBrowserTabCreation['browserOpenUrlOnClient']
   readonly browserTabClose: RuntimeBrowserTabClose['browserTabClose']
   readonly browserTabSetProfile: RuntimeBrowserProfiles['browserTabSetProfile']
@@ -224,6 +229,7 @@ export class RuntimeBrowserCommands {
     this.browserForward = navigation.browserForward.bind(navigation)
     this.browserCookieGet = network.browserCookieGet.bind(network)
     this.browserCookieSet = network.browserCookieSet.bind(network)
+    this.browserCookieImport = network.browserCookieImport.bind(network)
     this.browserCookieDelete = network.browserCookieDelete.bind(network)
     this.browserSetViewport = network.browserSetViewport.bind(network)
     this.browserSetGeolocation = network.browserSetGeolocation.bind(network)
@@ -251,7 +257,7 @@ export class RuntimeBrowserCommands {
     this.browserTabCurrent = queries.browserTabCurrent.bind(queries)
     this.browserTabAnnotations = queries.browserTabAnnotations.bind(queries)
     this.browserTabSwitch = queries.browserTabSwitch.bind(queries)
-    this.browserTabCreate = creation.browserTabCreate.bind(creation)
+    this.browserTabCreate = isolatableBrowserTabCreate(creation, host)
     this.browserOpenUrlOnClient = creation.browserOpenUrlOnClient.bind(creation)
     this.browserTabClose = close.browserTabClose.bind(close)
     this.browserTabSetProfile = profiles.browserTabSetProfile.bind(profiles)

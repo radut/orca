@@ -341,7 +341,19 @@
       "openOnNamed": "Em exibição em {{device}}",
       "openOn": "Em exibição em outro computador",
       "offlineNamed": "{{device}} está offline",
-      "offline": "O computador que exibe esta página está offline"
+      "offline": "O computador que exibe esta página está offline",
+      "seeScreenshotNamed": "Ver captura de {{device}}",
+      "seeScreenshot": "Ver captura",
+      "loadHere": "Carregar aqui",
+      "loadHereNoteNamed": "Abre aqui com o seu login de {{device}}. Só você pode vê-la, e ela fecha quando você sair.",
+      "loadHereNote": "Abre aqui com o seu login do outro computador. Só você pode vê-la, e ela fecha quando você sair.",
+      "screenshotFromNamed": "De {{device}} às {{time}}",
+      "screenshotAt": "Capturada às {{time}}",
+      "screenshotCapturing": "Capturando…",
+      "refreshScreenshot": "Atualizar captura",
+      "screenshotFailed": "Não foi possível obter a captura",
+      "signInNotCopiedNamed": "Aberta sem o login de {{device}}",
+      "signInNotCopied": "Aberta sem o login"
     },
     "addressField": {
       "urlPlaceholder": "URL"
