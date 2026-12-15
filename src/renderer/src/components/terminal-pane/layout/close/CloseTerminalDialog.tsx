@@ -5,7 +5,8 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle
+  DialogTitle,
+  focusDialogConfirmButton
 } from '@/components/ui/dialog'
 import { DialogCancel } from '@/components/ui/dialog-parts'
 import { Button } from '@/components/ui/button'
@@ -50,6 +51,7 @@ export default function CloseTerminalDialog({
     rearmReturnFocus()
     onCancel()
   }
+  const confirmButtonRef = useRef<HTMLButtonElement>(null)
   const [dontAskAgain, setDontAskAgain] = useState(false)
   const [previousOpen, setPreviousOpen] = useState(open)
   const [previousSubjectKey, setPreviousSubjectKey] = useState(subjectKey)
@@ -79,7 +81,13 @@ export default function CloseTerminalDialog({
         }
       }}
     >
-      <DialogContent size="confirm" initialFocus="cancel" onOpenAutoFocus={captureReturnFocus}>
+      <DialogContent
+        size="confirm"
+        onOpenAutoFocus={(event) => {
+          captureReturnFocus()
+          focusDialogConfirmButton(event, confirmButtonRef.current)
+        }}
+      >
         <CloseTerminalDialogBody
           open={open}
           reserveSleepSpace={reserveSleepSpace}
@@ -95,6 +103,7 @@ export default function CloseTerminalDialog({
           }
           checkboxId={checkboxId}
           sleepPending={sleepPending}
+          confirmButtonRef={confirmButtonRef}
           dontAskAgain={dontAskAgain}
           setDontAskAgain={setDontAskAgain}
           onCancel={cancel}
@@ -117,6 +126,7 @@ function CloseTerminalDialogBody({
   onSleepInstead,
   sleepPending,
   checkboxId,
+  confirmButtonRef,
   dontAskAgain,
   setDontAskAgain,
   onCancel,
@@ -129,6 +139,7 @@ function CloseTerminalDialogBody({
   onSleepInstead?: () => void
   sleepPending: boolean
   checkboxId: string
+  confirmButtonRef: React.RefObject<HTMLButtonElement | null>
   dontAskAgain: boolean
   setDontAskAgain: (value: boolean) => void
   onCancel: () => void
@@ -245,9 +256,11 @@ function CloseTerminalDialogBody({
           {t('auto.components.terminal.pane.CloseTerminalDialog.1d1a7a9c1f', 'Cancel')}
         </DialogCancel>
         <Button
+          ref={confirmButtonRef}
           type="button"
           variant="destructive"
           size="sm"
+          autoFocus
           onClick={() => onConfirm(dontAskAgain)}
         >
           {isAgent
