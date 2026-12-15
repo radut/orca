@@ -22,6 +22,7 @@ import {
 } from '../../orchestration/mailbox/terminal-pointer/mailbox-pointer-state'
 import { settlesForMidTurnInput, terminalDeliveryRefusal } from './terminal-delivery-refusal'
 import { ptyTuiIdleEvidence } from './tui-idle-evidence-source'
+import { deliveryTuiVerdict } from './terminal-delivery-tui-verdict'
 import { TUI_IDLE_QUIESCENCE_MS } from './terminal-idle-policy'
 import { evaluatePtyDeliveryHold, type PtyDeliveryHold } from './terminal-delivery-hold'
 import { isMailboxTerminalTakingInput } from '../../orchestration/mailbox/routing/mailbox-owner'
@@ -31,6 +32,7 @@ import {
   type ImmediateDeliveryHold,
   type MailboxDeliveryHold
 } from '../../orchestration/mailbox/delivery-hold/mailbox-delivery-hold'
+import { claudeTerminalPromptChannel } from '../../claude-terminal-prompt-channel'
 import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { receiptMailboxOwnershipHold } from '../../orchestration/mailbox/delivery-hold/receipt-mailbox-ownership'
 
@@ -282,7 +284,7 @@ export abstract class OrcaRuntimeWithResolveExitWaiters extends OrcaRuntimeWithB
     if (hold) {
       return { kind: hold }
     }
-    const { verdict, readScreenInputVeto } = this.deliveryTuiVerdict(pty)
+    const { verdict, readScreenInputVeto } = deliveryTuiVerdict(this.tuiIdleEvidenceSource, pty)
     return terminalDeliveryRefusal({
       verdict,
       recognizedAgent: !!this.getPaneTerminalAgent(ptyId),
@@ -290,23 +292,15 @@ export abstract class OrcaRuntimeWithResolveExitWaiters extends OrcaRuntimeWithB
     })
   }
 
-  private deliveryTuiVerdict(pty: RuntimePtyWorktreeRecord) {
-    const readWait = () => readTerminalWaitText(pty)
-    const evidence = ptyTuiIdleEvidence(this.tuiIdleEvidenceSource, pty, readWait)
-    // Why no blocked reader or cursor-draft veto: a lingering tail prompt would spin rechecks, and
-    // delivery runs `ptyDeliveryHold` first so its capped draft hold owns ready-lane draft checks.
-    const verdict = evaluateTuiIdle({
-      ...evidence,
-      readTailBlockedReason: () => null,
-      readComposerHoldsDraft: undefined
-    })
-    return { verdict, readScreenInputVeto: evidence.readScreenInputVeto }
-  }
-
   private ptyDeliveryHold(ptyId: string): PtyDeliveryHold {
+    const screenHold = this.readPtyDeliveryInputHold(ptyId)
+    // Mail sent through the agent's own prompt channel is never typed, so no draft is at risk.
+    if (!screenHold && claudeTerminalPromptChannel(this.getOrchestrationMailboxTerminal(ptyId))) {
+      return null
+    }
     return evaluatePtyDeliveryHold({
       ptyId,
-      screenHold: this.readPtyDeliveryInputHold(ptyId),
+      screenHold,
       facts: this.terminalRunFacts,
       state: this.readWholeScreenModel(ptyId),
       hydrationPending: this.headlessHydrationState.get(ptyId) === 'pending',
