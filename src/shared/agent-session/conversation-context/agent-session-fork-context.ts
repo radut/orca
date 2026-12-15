@@ -1,5 +1,6 @@
 import { trimAgentSessionContext } from '../requests/agent-session-context-budget'
 import { sliceTailAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
+import { markdownCodeFenceFor } from '../../markdown/markdown-code-fence'
 const MAX_FORK_CONTEXT_CHARS = 36_000
 const MAX_FORK_CAPTURE_SANITIZE_CHARS = MAX_FORK_CONTEXT_CHARS * 4
 const ESCAPE_CODE = 27
@@ -9,20 +10,6 @@ export type AgentSessionForkPromptInput = {
   capturedText: string
   sourceLabel?: string | null
   agentLabel?: string | null
-}
-
-function getMarkdownFenceForTranscript(value: string): string {
-  let longestFence = 0
-  let currentFence = 0
-  for (let index = 0; index < value.length; index++) {
-    if (value[index] === '`') {
-      currentFence++
-      longestFence = Math.max(longestFence, currentFence)
-    } else {
-      currentFence = 0
-    }
-  }
-  return '`'.repeat(Math.max(3, longestFence + 1))
 }
 
 function tailBoundForkCapture(value: string): string {
@@ -137,7 +124,7 @@ export function buildAgentSessionForkPrompt({
   if (!transcript) {
     return null
   }
-  const fence = getMarkdownFenceForTranscript(transcript)
+  const fence = markdownCodeFenceFor(transcript)
 
   const header = [
     'This is a fork of an existing Orca agent session.',
