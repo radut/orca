@@ -29,6 +29,11 @@ import {
   type PendingTerminalOnward
 } from './terminal-usage-limit-onward'
 import { trackTerminalOutcome } from './terminal-outcome-tracking'
+import {
+  limitResumeFor,
+  observeTerminalLimitResumes,
+  scheduleOutcomeResume
+} from './terminal-limit-resume-plan'
 
 export type { TerminalLimitSwitchOutcome, TerminalUsageLimitDeps }
 
@@ -54,11 +59,12 @@ export class TerminalUsageLimit {
   private readonly limitReached = new AutomaticSwitchLimitReachedDeduper()
   private readonly startedAt: number
   private sawEnabled = false
-  constructor(private readonly deps: TerminalUsageLimitDeps) {
+  constructor(readonly deps: TerminalUsageLimitDeps) {
     this.startedAt = deps.now()
   }
 
   observe(change: AgentPaneChange): void {
+    observeTerminalLimitResumes(this, change)
     const beganWorking =
       (change.kind === 'moved' && change.to === 'working') ||
       (change.kind === 'seeded' && change.fromTitle && change.phase === 'working')
@@ -146,7 +152,9 @@ export class TerminalUsageLimit {
       this.settledOutcomeKeys,
       change.paneKey,
       eligibleRow,
-      this.handle(change.paneKey, eligibleRow, adapter, limit, now),
+      this.handle(change.paneKey, eligibleRow, adapter, limit, now).then((outcome) =>
+        scheduleOutcomeResume(this.deps, outcome)
+      ),
       limit !== null
     )
   }
@@ -166,13 +174,13 @@ export class TerminalUsageLimit {
     return adapter && limit ? { provider: adapter.provider, label: adapter.label, limit } : null
   }
 
-  private adapterForAgent(agentType: string): AutomaticSwitchAdapter | undefined {
+  adapterForAgent(agentType: string): AutomaticSwitchAdapter | undefined {
     return [...this.deps.adapters().values()].find((a) =>
       a.terminal?.agents.some((agent) => agent === agentType)
     )
   }
 
-  private async handle(
+  async handle(
     paneKey: string,
     row: AgentStatusIpcPayload,
     adapter: AutomaticSwitchAdapter,
@@ -205,6 +213,7 @@ export class TerminalUsageLimit {
     if (limit === null) {
       return moveIfSpent(false)
     }
+    const withResume = limitResumeFor(this.deps, { paneKey, row, adapter, limit, account })
     limitMove = mover.noteLimitedPane(adapter.provider, paneKey)
     try {
       const turnEndedAt = row.mainAgent?.stateStartedAt ?? row.stateStartedAt
@@ -240,7 +249,10 @@ export class TerminalUsageLimit {
           }
           break
         }
-        if ((!onward && !fresh) || !isCurrent()) {
+        if (!onward && !fresh) {
+          return withResume(UNMOVED)
+        }
+        if (!isCurrent()) {
           return UNMOVED
         }
         const switchPromise = runTerminalSwitch({
@@ -271,10 +283,10 @@ export class TerminalUsageLimit {
       }
       const reasonOutcome = terminalSwitchReasonOutcome(result, adapter.label)
       if (reasonOutcome) {
-        return reasonOutcome
+        return withResume(reasonOutcome)
       }
       await mover.whenIdle(adapter.provider)
-      const outcome = await moveIfSpent(true)
+      const outcome = withResume(await moveIfSpent(true))
       maybeRememberTerminalOnward(
         this.pendingOnwardByPane,
         paneKey,
