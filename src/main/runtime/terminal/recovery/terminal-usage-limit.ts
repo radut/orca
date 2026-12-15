@@ -14,6 +14,7 @@ import {
   noteDisabledOrRemoteTerminalLimit,
   noteLocalTerminalLimit,
   observeTerminalLimitGate,
+  workspacePinnedOutcome,
   type TerminalLimitSwitchOutcome,
   type TerminalUsageLimitDeps
 } from './terminal-usage-limit-detect'
@@ -193,9 +194,10 @@ export class TerminalUsageLimit {
       ? terminal.paneForKey(paneKey)
       : ((await terminal.panes()).find((c) => c.paneKey === paneKey) ?? null)
     const account = pane ? terminal.paneAccount(pane) : undefined
+    const pinned = pane && account !== undefined && workspacePinnedOutcome(adapter, pane.pty, limit)
     const onwardAccount = pane && resolveTerminalOnwardAccount(onward, adapter, pane, account)
-    if (!pane || account === undefined || (onward && !onwardAccount)) {
-      return UNMOVED
+    if (!pane || account === undefined || pinned || (onward && !onwardAccount)) {
+      return pinned || UNMOVED
     }
     const mover = this.deps.paneMover()
     let limitMove: ReturnType<AutomaticPaneMover['noteLimitedPane']> | undefined
