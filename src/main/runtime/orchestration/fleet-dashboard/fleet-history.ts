@@ -1,6 +1,7 @@
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { readServerLease } from '../db/federation/federation-lease-store'
 import { listFleetHistoryPods, listFleetHistoryWork } from '../db/fleet/fleet-history-store'
+import { removedHostName } from '../db/fleet/fleet-event-store'
 import {
   FLEET_HISTORY_DEFAULT_HOURS,
   FLEET_HISTORY_DEFAULT_LIMIT,
@@ -22,7 +23,10 @@ export function readFleetHistory(
   const names = new Map<string, string | null>()
   const nameOf = (environmentId: string): string | null => {
     if (!names.has(environmentId)) {
-      names.set(environmentId, readServerLease(db, environmentId)?.environmentName ?? null)
+      names.set(
+        environmentId,
+        readServerLease(db, environmentId)?.environmentName ?? removedHostName(db, environmentId)
+      )
     }
     return names.get(environmentId) ?? null
   }
