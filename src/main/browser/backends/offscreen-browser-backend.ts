@@ -8,6 +8,7 @@ import type { AgentBrowserBridge } from '../agent-browser/agent-browser-bridge'
 import { BrowserError } from '../browser-error'
 import { browserSessionRegistry } from '../sessions/profiles/browser-session-registry'
 import { whenBrowserExtensionsStartFor } from '../extensions/profile-sessions/browser-extension-page-start'
+import { retireEphemeralBrowserProfileOnceUnused } from '../sessions/profiles/browser-ephemeral-profiles'
 import type { ServeBrowserPageState } from '../../runtime/browser/headless/serve-browser-tab-layout'
 import {
   abortAllOffscreenUnloadProbes,
@@ -234,6 +235,7 @@ export class OffscreenBrowserBackend implements BrowserBackend {
     }
     // Capture the live window before any await so a stale close cannot destroy a replacement tab.
     const win = this.windowsByPageId.get(browserPageId)
+    const profileId = this.browserManager.getSessionProfileIdForTab(browserPageId)
     if (!win) {
       if (await this.browserManager.closePopupPage(browserPageId)) {
         return
@@ -241,10 +243,12 @@ export class OffscreenBrowserBackend implements BrowserBackend {
       if (!this.windowsByPageId.has(browserPageId) && !this.pendingCreates.has(browserPageId)) {
         this.idleClock.untrack(browserPageId)
         this.browserManager.unregisterGuest(browserPageId, 'page-closed')
+        retireEphemeralBrowserProfileOnceUnused(profileId, (id) => this.pageIdsInProfile(id))
       }
       return
     }
     await this.releasePage(browserPageId, 'page-closed', win)
+    retireEphemeralBrowserProfileOnceUnused(profileId, (id) => this.pageIdsInProfile(id))
   }
 
   /** Frees an unused page's renderer; its saved tab stays listed and the next use restores it. */
