@@ -73,10 +73,8 @@ function chipText(location: HostRunLocation, t: Translate): string {
   if (!isThisComputer(location)) {
     return location.name
   }
-  const local = hostRunKindLabel('local', t)
-  return location.kind === 'coordinator'
-    ? t('hostRunLocation.localCoordinator', '{{local}} · coordinator', { local })
-    : local
+  // Coordinator is implied for this computer; the tooltip's kind line still names it.
+  return hostRunKindLabel('local', t)
 }
 
 /** Where a tab runs: icon per kind plus the host's name; this computer reads muted. */
