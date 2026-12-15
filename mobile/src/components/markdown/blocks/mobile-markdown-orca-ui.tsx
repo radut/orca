@@ -2,9 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react'
 import type { Code } from 'mdast'
 import { isOrcaUiFenceLanguage } from '../../../../../src/shared/native-chat/cards/orca-ui-fence'
 import { renderMobileMarkdownCarouselCode } from './MobileMarkdownImageCarousel'
-
-// A `::orca-ui{file}` line rides through the parser as a fence of this language holding the name.
-export const ORCA_UI_FILE_FENCE_LANGUAGE = 'orca-ui-file'
+import { ORCA_UI_FILE_FENCE_LANGUAGE } from './mobile-markdown-orca-ui-fence'
 
 /** Draws native cards (the chat provides it); elsewhere a card block stays code. */
 export const MobileMarkdownOrcaUiContext = createContext<{
