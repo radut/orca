@@ -33,7 +33,7 @@ import { useFleetHistory } from '../../fleet/use-fleet-history'
 import type { FleetHistory } from '../../../../../shared/orchestration/fleet-dashboard/fleet-history-contract'
 import { fleetOffer } from '../../fleet/fleet-coordinators'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /** CPU, memory and disk of the host the focused workspace runs on; hidden when it reports none. */
 export function HostUsageStatusSegment(): React.JSX.Element | null {
@@ -41,13 +41,16 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
   const [open, setOpen] = useState(false)
   const hostId = useAppStore(selectActiveUsageHostId)
   const target = useMemo(() => usageHostTarget(hostId), [hostId])
-  const contactKey = useAppStoreFields(['runtimeStatusByEnvironmentId'], (s) => {
-    const status =
-      target?.kind === 'environment'
-        ? s.runtimeStatusByEnvironmentId.get(target.environmentId)
-        : undefined
-    return `${status?.connectionGeneration ?? 0}:${status?.hostContactEpoch ?? 0}`
-  })
+  const contactKey = useAppStoreKey(
+    'runtimeStatusByEnvironmentId',
+    (runtimeStatusByEnvironmentId) => {
+      const status =
+        target?.kind === 'environment'
+          ? runtimeStatusByEnvironmentId.get(target.environmentId)
+          : undefined
+      return `${status?.connectionGeneration ?? 0}:${status?.hostContactEpoch ?? 0}`
+    }
+  )
   const reading = useHostUsage(target, contactKey)
   const environmentName = useAppStoreKey('runtimeEnvironments', (runtimeEnvironments) =>
     target?.kind === 'environment'
