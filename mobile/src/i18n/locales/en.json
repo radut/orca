@@ -2478,6 +2478,9 @@
         "role": {
           "generalPurpose": "General purpose"
         }
+      },
+      "reloadCommand": {
+        "description": "Reload skills from disk without restarting"
       }
     },
     "hostOfflineBanner": {
