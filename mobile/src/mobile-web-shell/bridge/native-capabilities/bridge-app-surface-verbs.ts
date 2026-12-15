@@ -1,0 +1,9 @@
+import { BRIDGE_BROWSER_NATIVE_VERBS, BRIDGE_BROWSER_VERB_NAMES } from './bridge-browser-verbs'
+import { BRIDGE_CHAT_FORK_NATIVE_VERB, BRIDGE_CHAT_FORK_VERB } from './bridge-chat-fork-verb'
+
+// Verbs the app serves with its own surfaces over the page: the phone-drawn browser and the Fork sheet.
+export const BRIDGE_APP_VERB_NAMES = [...BRIDGE_BROWSER_VERB_NAMES, BRIDGE_CHAT_FORK_VERB] as const
+export const BRIDGE_APP_NATIVE_VERBS = {
+  ...BRIDGE_BROWSER_NATIVE_VERBS,
+  ...BRIDGE_CHAT_FORK_NATIVE_VERB
+}
