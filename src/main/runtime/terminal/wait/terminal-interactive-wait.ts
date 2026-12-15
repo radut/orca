@@ -1,3 +1,4 @@
+import { assertManagedAgentAllowed } from '../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { heldLaunchConfig } from '../launch/launch-evidence'
 import type { TerminalIdentityReadContext } from '../query/terminal-identity-read-context'
 import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
@@ -314,6 +315,7 @@ export abstract class OrcaRuntimeWithGetTerminalInteractiveWait extends OrcaRunt
     if (!settings) {
       throw new Error('runtime_unavailable')
     }
+    assertManagedAgentAllowed(agent)
     if (!isTuiAgentEnabled(agent, settings.disabledTuiAgents)) {
       throw new OrchestrationError(
         'agent_unconfigured',
