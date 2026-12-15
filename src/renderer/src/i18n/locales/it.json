@@ -521,12 +521,6 @@
       "findUnavailable": "Trova nella pagina non è disponibile mentre questa pagina viene trasmessa dall’host remoto.",
       "selectionTooLargeToCopy": "La selezione è troppo grande per essere copiata da una pagina trasmessa dall’host remoto."
     },
-    "userAgentMigration": {
-      "degradedDescription": "Impossibile esaminare una vecchia scelta di identità del browser. Scegli Ripulita o Nativa nelle impostazioni del browser; le modifiche hanno effetto dopo un riavvio.",
-      "description": "Le impostazioni dello user agent per profilo sono state rimosse. Scegli Ripulita o Nativa nelle impostazioni del browser; le modifiche hanno effetto dopo un riavvio.",
-      "title": "L’identità del browser ora vale per tutta l’app",
-      "openSettings": "Apri Impostazioni"
-    },
     "request": {
       "pairedServerWorkspace": "Quest’area di lavoro gira su un server associato. Usa le schede del browser di quel server.",
       "floatingWorkspaceDisabled": "L’area di lavoro fluttuante è disattivata su questo desktop."
@@ -845,9 +839,6 @@
       "importing": "Importazione…",
       "submit": "Importa",
       "result": {
-        "passwordsCount": "{{count}} password aggiunte",
-        "cookiesCount": "{{count}} cookie importati",
-        "historyCount": "{{count}} pagine importate",
         "extensionsCount": "{{count}} installate",
         "extensionsAlready": "{{count}} già installate"
       },
@@ -2677,7 +2668,6 @@
         "retryAll": "Riprova tutti",
         "updateAllNarrow": "Aggiorna tutti",
         "retryAllNarrow": "Riprova tutti",
-        "manualHelp": "Aggiornamento manuale per {{name}}",
         "updatingCount": "{{value0}} in aggiornamento",
         "failedCount": "{{value0}} non riusciti",
         "failed": "Non riuscito"
@@ -4422,10 +4412,7 @@
         "moreHosts_many": "Altri {{count}} host. Cercane uno per nome."
       },
       "CodexRestartChip": {
-        "a4c8e1b2f7": "Codex è ancora connesso come {{value0}}",
         "c72a5fb234": "Riavvia",
-        "d3e8a1f4b2": "Account cambiato",
-        "9375620cc3": "Riavvia questa sessione per usare {{value0}}. Fino ad allora resta sull’account precedente.",
         "6133594b12": "Mantieni account precedente"
       },
       "FirstLaunchBanner": {
@@ -7263,9 +7250,6 @@
             "noUsageData": "Nessun dato di utilizzo",
             "detailed": "Dettagliato",
             "compact": "Compatto",
-            "detailedTooltip": "Utilizzo completo con barre, etichette e percentuali",
-            "compactTooltip": "Utilizzo sintetico: un riepilogo per provider",
-            "footerDetailAria": "Dettaglio utilizzo nel piè di pagina",
             "notChecked": "Non controllato",
             "modelWeeklyLimit": "Limite settimanale di {{model}}: {{usage}}",
             "resetsIn": "Si azzera tra {{duration}}",
@@ -10104,7 +10088,6 @@
           "9fec52de4b": "Come copiare il cookie",
           "remoteServerFallback": "il server remoto",
           "loadAccountsFailed": "Impossibile caricare gli account dei provider.",
-          "accountScopePrefix": "Ambito degli account",
           "accountScopeRemoteServerUnnamed": "Server remoto",
           "remoteEmptyClaudeAccounts": "Nessun account Claude gestito su {{value0}}. Usa l’accesso Claude predefinito di sistema; aggiungi gli account su quel server.",
           "remoteEmptyCodexAccounts": "Nessun account Codex gestito su {{value0}}. Usa l’accesso Codex predefinito di sistema; aggiungi gli account su quel server.",
@@ -10148,7 +10131,6 @@
               "9447604f08": "Chiave API di OpenCode Go"
             }
           },
-          "remoteScopeLocalAccountsKeptHostPicker": "Gli account gestiti su questo computer non sono cambiati. Per vederli, scegli questo computer nel menu Host in alto nelle Impostazioni.",
           "apiKeyUpdateFailed": "Aggiornamento della chiave API di MiniMax non riuscito.",
           "91a1b78e67": "Posizione degli account",
           "699680a328": "Rimuovi account",
@@ -14470,7 +14452,6 @@
         "LinearAgentSkillPane": {
           "title": "Linear",
           "description": "Come funziona Linear in Orca: sfoglia le issue, avvia aree di lavoro collegate e lascia che gli agenti aggiornino i ticket con /orca-linear.",
-          "skillTitle": "Skill Linear",
           "howToUse": "Prompt di esempio",
           "howToUseDescription": "Fai clic su una scheda per copiare un prompt. Usali in un worktree collegato a Linear dopo aver installato la skill.",
           "manageConnectionHint": "Controlla le aree di lavoro Linear collegate e le chiavi API in",
@@ -18624,7 +18605,6 @@
             "eb88125c6f": "✓ Verificato: Prova gratis funziona ancora.",
             "051c97d15a": ".pp-card[data-card=\"starter\"] .pp-cta",
             "4fa59ca545": "✓ Aggiornato",
-            "1bec24acc1": "@keyframes browserFlash { 0% { opacity: 0; } 20% { opacity: 0.85; } 100% { opacity: 0; } } @keyframes browserTabIn { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } } @keyframes browserViewIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }",
             "73bbb46073": "/pricing",
             "f39be6ca14": "/signup"
           },
@@ -18649,8 +18629,7 @@
             "22ae7b4d9d": "Una breve nota per il team: ecco cosa resta da fare prima del rilascio.",
             "5a55c00a81": "Piano di lancio",
             "218503f9f3": "salvato automaticamente",
-            "cda56c5915": "notes / launch-plan.md",
-            "e16479c1c5": "[data-slash-menu] [data-slash-row].slash-active { background: rgba(24,24,27,0.07); box-shadow: inset 0 0 0 1px rgba(24,24,27,0.06); } [data-md-active-line][data-role=\"active\"] { color: rgb(113 113 122); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; } [data-md-active-line][data-role=\"h1\"] { color: inherit; font-family: inherit; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; margin-top: 6px; } [data-md-caret] { display: inline-block; width: 1.5px; height: 1em; background: currentColor; vertical-align: -2px; margin-left: 1px; animation: md-caret-blink 1.05s steps(1) infinite; } @keyframes md-caret-blink { 0%, 50% { opacity: 1 } 51%, 100% { opacity: 0 } } @keyframes md-block-in { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } } @keyframes md-cursor-ripple { 0% { transform: scale(0.4); opacity: 0.9; } 100% { transform: scale(1.4); opacity: 0; } } [data-clicking=\"1\"] [data-cursor-ripple] { animation: md-cursor-ripple 460ms ease-out forwards; }"
+            "cda56c5915": "notes / launch-plan.md"
           },
           "FeatureWallBody": {
             "25ec5356d6": "Setup"
@@ -24529,10 +24508,6 @@
         "settings": "Impostazioni di accesso…",
         "switched": "Ora Antigravity usa {{method}}.",
         "switchFailed": "Impossibile cambiare il modo in cui Antigravity accede. Riprova.",
-        "confirmTitle": "Passare a {{method}}?",
-        "confirmBody": "Le chat di Antigravity in esecuzione su questo host si riavviano. Una risposta in corso si interrompe; le tue conversazioni restano.",
-        "cancel": "Annulla",
-        "confirm": "Passa",
         "otherWays": "Puoi invece accedere con una chiave API o con gcloud.",
         "moreOptions": "Altre opzioni…",
         "useApiKey": "Usa la tua chiave API di Gemini",
@@ -26911,17 +26886,10 @@
       "prCountSummary": "{{open}}/{{total}} PR",
       "prPopoverTitle": "Pull request",
       "refreshPrs": "Aggiorna pull request",
-      "createPrShort": "Crea PR",
       "noPr": "Nessuna PR",
       "prRefreshFailed": "Impossibile aggiornare lo stato della pull request.",
-      "committed": "Commit eseguito per {{name}} ({{hash}})",
-      "pushed": "Push eseguito di {{name}} su {{remote}} ({{branch}})",
       "batchCommitted": "Commit eseguito per {{summary}}",
       "batchPushed": "Push eseguito di {{repos}}",
-      "batchCommitStaged": "Commit dei file in stage ({{count}})",
-      "batchStageAllAndCommit": "Aggiungi tutto allo stage e commit ({{count}})",
-      "commitStaged": "Commit dei file in stage",
-      "stageAllAndCommit": "Aggiungi tutto allo stage e commit",
       "commitPlaceholder": "Messaggio di commit...",
       "batchPushPr": "Push e PR ({{count}})",
       "includedSummary": "{{included}} di {{total}} repository inclusi",
@@ -31489,7 +31457,7 @@
         "title": "Accedi per connettere",
         "note": "Il browser apre la pagina di accesso di Google. Il tuo accesso a Google resta su questo computer.",
         "warning": "Google mostrerà un avviso perché questa app è tua e appena creata. Scegli Avanzate, poi Vai a Orca, e spunta tutte le caselle nella schermata successiva.",
-        "noteOnHost": "Il browser di Orca per {{host}} apre la pagina di accesso di Google. Il tuo accesso a Google resta su {{host}}."
+        "noteOnHost": "Il browser apre la pagina di accesso di Google. Il tuo accesso a Google resta su {{host}}."
       },
       "connected": {
         "heading": "Google connesso",
@@ -32690,8 +32658,6 @@
       "createBotToConnect": "Crea un bot su {{host}} per connettere questo.",
       "botWorkspaceUnavailable": "L’area di lavoro di questo agente al momento non è disponibile qui, quindi la pagina non può aprirsi al suo interno.",
       "signIn": {
-        "waitingFirst": "Nel browser di Orca per {{host}}, accedi con l’account Orca che {{host}} deve usare. Verifica che la pagina mostri {{code}}.",
-        "waiting": "Approva nel browser di Orca per {{host}}. Verifica che la pagina mostri {{code}}.",
         "copied": "Link copiato.",
         "copyLink": "Copia link",
         "cancel": "Annulla",
@@ -33651,7 +33617,6 @@
       "setup": {
         "isIn": "{{name}} è su {{service}}",
         "pendingTitle": "In attesa dell’approvazione di un amministratore",
-        "pendingBody": "In {{org}} un amministratore di {{service}} deve autorizzare {{name}} ad accedere ai messaggi di gruppo perché possa leggere le risposte nei thread in cui non viene menzionato.",
         "pendingDetail": "Puoi usare i messaggi diretti e le menzioni <code>@{{name}}</code> quando l’app è attiva. Dopo l’approvazione di un amministratore funzionano anche le risposte senza <code>@{{name}}</code>.",
         "pendingStatus": "In attesa di approvazione in {{org}}…",
         "copyAdminLink": "Copia il link di approvazione",
@@ -33742,8 +33707,6 @@
         "removeNote": "Orca smette di ricevere richieste da {{service}} e rimuove le credenziali da {{host}}. L’app resta in {{service}}.",
         "removeConfirm": "Rimuovi",
         "howToAsk": "Invia un messaggio diretto a <code>{{name}}</code>, oppure menziona <code>@{{name}}</code> in un gruppo per avviare un thread. Rispondi all’interno del thread per continuare.",
-        "pendingAdmin": "In attesa dell’approvazione di un amministratore",
-        "pendingAdminDetail": "Un amministratore di {{org}} deve autorizzare l’accesso ai messaggi di gruppo perché {{name}} possa seguire le risposte senza <code>@{{name}}</code>.",
         "appSettings": "Impostazioni dell’app {{service}}",
         "exportDiagnostics": "Esporta dati diagnostici",
         "listensLocal": "Riceve messaggi finché {{host}} non è in sospensione.",
@@ -34073,9 +34036,7 @@
     "commandCopied": "Comando copiato",
     "commandNotCopied": "Impossibile copiare il comando",
     "copyCommand": "Copia",
-    "manualHint": "Esegui in un terminale:",
     "noOutput": "Il comando non ha prodotto output.",
-    "updateAll": "Aggiorna tutto",
     "thisComputer": "Questo computer",
     "statusUpdating": "Aggiornamento delle CLI",
     "statusCount_one": "{{count}} aggiornamento CLI",
@@ -34105,7 +34066,6 @@
     "toastFailedCount_many": "{{count}} aggiornamenti non riusciti",
     "toastClose": "Chiudi",
     "queued": "In coda",
-    "sectionHeading": "CLI",
     "failedStatus": "Non riuscito",
     "cliOnHost": "{{cli}} su {{host}}",
     "unreadAfterUpdate": "Impossibile leggere la versione di {{location}} dopo l’aggiornamento.",
