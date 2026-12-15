@@ -1,6 +1,6 @@
 // @protected-copy: preserve code controls used by approval prompts.
 import React, { useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Play, WrapText } from 'lucide-react'
+import { WrapText } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -17,8 +17,16 @@ import {
   startNativeChatCodeBlockRun,
   useNativeChatCodeBlockRun
 } from '../../host-access/native-chat-code-block-run'
-import { codeBlockTerminalScript } from '../../../../../../shared/code-block-terminal-script'
+import {
+  codeBlockTerminalScript,
+  unlabeledCodeBlockShellScript
+} from '../../../../../../shared/code-block-terminal-script'
 import { NativeChatCodeBlockRunOutput } from './NativeChatCodeBlockRunOutput'
+import {
+  NativeChatCodeRunAsShellMenu,
+  NativeChatCodeRunButton,
+  NativeChatCodeRunUpdateButton
+} from './NativeChatCodeBlockRunActions'
 import { toRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
 
 /** Code fences need their own copy target rather than the whole chat message. */
@@ -38,7 +46,7 @@ export function NativeChatCodeBlock({
   plain?: boolean
   /** Color only once on screen (an item's clamped, unvirtualized text); chat colors at once. */
   deferHighlight?: boolean
-  /** Only an agent's own reply offers Play; approval prompts and notices never do. */
+  /** Only an agent's own reply offers Play, once a block's text is complete; approval prompts and notices never do. */
   runnable?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -64,9 +72,16 @@ export function NativeChatCodeBlock({
   const setup = useNativeChatHostSetupView()
   const host = setup?.host
   const worktreeId = setup?.codeBlockWorktreeId
-  const canRun = runnable && host && worktreeId
+  // A streaming reply's block can run once its fence closed: its text no longer changes.
+  const complete = runnable && (!growing || fenceClosed)
+  const canRun = Boolean(complete && host && worktreeId)
+  const updateHost = complete && !worktreeId ? (setup?.codeBlockRunUpdateHost ?? null) : null
   const script = useMemo(
-    () => (canRun ? codeBlockTerminalScript(code, language) : null),
+    () => (canRun || updateHost ? codeBlockTerminalScript(code, language) : null),
+    [canRun, updateHost, code, language]
+  )
+  const shellGuess = useMemo(
+    () => (canRun && !language ? unlabeledCodeBlockShellScript(code) : null),
     [canRun, code, language]
   )
   const fallbackKey = useId()
@@ -84,20 +99,31 @@ export function NativeChatCodeBlock({
     blockKey && `code-run-hidden:${blockKey}`,
     false
   )
+  const running = runState?.status === 'running'
   const actions = code ? (
     <>
-      {host && worktreeId && script ? (
+      {canRun && host && worktreeId && script ? (
         <NativeChatCodeRunButton
-          running={runState?.status === 'running'}
+          running={running}
           onRun={() => startNativeChatCodeBlockRun(runKey, host, worktreeId, script)}
         />
       ) : null}
+      {updateHost && script ? <NativeChatCodeRunUpdateButton host={updateHost} /> : null}
       <NativeChatCodeWrapButton wrapped={wrapped} onToggle={() => setWrapped(!wrapped)} />
       <NativeChatCopyButton
         platformLineEndings
         text={code}
         label={t('components.native-chat.copyCode', 'Copy code')}
       />
+      {host && worktreeId && shellGuess ? (
+        <NativeChatCodeRunAsShellMenu
+          running={running}
+          script={shellGuess.script}
+          host={host}
+          worktreeId={worktreeId}
+          onRun={() => startNativeChatCodeBlockRun(runKey, host, worktreeId, shellGuess)}
+        />
+      ) : null}
     </>
   ) : null
 
@@ -142,7 +168,11 @@ export function NativeChatCodeBlock({
           'scrollbar-sleek m-0 max-w-full font-mono text-chat-code text-chat-code-foreground',
           wrapped ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : 'overflow-x-auto',
           // Margin, not padding: overflowing text scrolls under padding, so only a margin keeps it out from under the actions.
-          htmlDocument ? 'px-3 pt-0.5 pb-3' : language ? 'px-3.5 pt-0.5 pb-3' : 'mr-17 p-3 pr-1.5'
+          htmlDocument
+            ? 'px-3 pt-0.5 pb-3'
+            : language
+              ? 'px-3.5 pt-0.5 pb-3'
+              : cn('p-3 pr-1.5', shellGuess ? 'mr-24' : 'mr-17')
         )}
       >
         {highlights && language ? (
@@ -230,29 +260,6 @@ export function NativeChatDeferredCodeBlock(props: {
   sourceLine?: number
 }): React.JSX.Element {
   return <NativeChatCodeBlock {...props} deferHighlight />
-}
-
-function NativeChatCodeRunButton({
-  running,
-  onRun
-}: {
-  running: boolean
-  onRun: () => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  const label = t('components.native-chat.runInTerminal', 'Run')
-  return (
-    <button
-      type="button"
-      onClick={onRun}
-      disabled={running}
-      aria-label={label}
-      title={label}
-      className="flex size-6 shrink-0 items-center justify-center rounded-md text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-    >
-      <Play className="size-3.5" />
-    </button>
-  )
 }
 
 /** An agent reply's code block, which can run in the chat's workspace. */
