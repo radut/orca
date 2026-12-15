@@ -447,7 +447,19 @@
       "openOnNamed": "Отображается на {{device}}",
       "openOn": "Отображается на другом компьютере",
       "offlineNamed": "{{device}} не в сети",
-      "offline": "Компьютер, на котором открыта эта страница, не в сети"
+      "offline": "Компьютер, на котором открыта эта страница, не в сети",
+      "seeScreenshotNamed": "Посмотреть снимок с {{device}}",
+      "seeScreenshot": "Посмотреть снимок",
+      "loadHere": "Открыть здесь",
+      "loadHereNoteNamed": "Откроется здесь с вашим входом с {{device}}. Видите её только вы, и она закроется, когда вы уйдёте.",
+      "loadHereNote": "Откроется здесь с вашим входом с другого компьютера. Видите её только вы, и она закроется, когда вы уйдёте.",
+      "screenshotFromNamed": "С {{device}} в {{time}}",
+      "screenshotAt": "Снято в {{time}}",
+      "screenshotCapturing": "Снимаем…",
+      "refreshScreenshot": "Обновить снимок",
+      "screenshotFailed": "Не удалось получить снимок",
+      "signInNotCopiedNamed": "Открыто без входа с {{device}}",
+      "signInNotCopied": "Открыто без входа"
     },
     "interactions": {
       "rightClick": "Правый клик"

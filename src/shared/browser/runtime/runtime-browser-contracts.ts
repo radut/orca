@@ -262,6 +262,7 @@ export type BrowserCookie = {
 
 export type BrowserCookieGetResult = { cookies: BrowserCookie[] }
 export type BrowserCookieSetResult = { set: boolean }
+export type BrowserCookieCopyResult = { copied: number }
 export type BrowserCookieDeleteResult = { deleted: boolean }
 
 export type BrowserViewportResult = {
