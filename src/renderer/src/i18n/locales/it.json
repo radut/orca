@@ -2072,8 +2072,6 @@
         "showMore": "Mostra altre {{count}}",
         "notLoaded": "Nessun agente la carica"
       },
-      "askNewHomeChat": "Chiedi prima di una nuova chat principale",
-      "askNewHomeChatDescription": "Chiedi conferma prima che Nuova chat principale sostituisca la conversazione in corso del bot.",
       "tidyUp": {
         "readChats_one": "letta {{count}} chat",
         "readChats_other": "lette {{count}} chat",
@@ -2089,14 +2087,6 @@
         "moved_one": "Spostata {{count}} riga vecchia in memory/archive.md",
         "moved_other": "Spostate {{count}} righe vecchie in memory/archive.md",
         "moved_many": "Spostate {{count}} righe vecchie in memory/archive.md",
-        "reviewTitleNight": "Riordino di stanotte",
-        "reviewTitle": "Ultimo riordino",
-        "learned": "Appreso dalle chat",
-        "tidied": "Riordinato",
-        "undone": "Annullato: MEMORY.md è tornato com’era prima di questo riordino.",
-        "undoNote": "Annulla ripristina MEMORY.md com’era prima di questo riordino, tutto in una volta. Le copie nei file per argomento e nell’archivio restano.",
-        "undoAll": "Annulla riordino",
-        "openHistory": "Apri cronologia",
         "done": "Fine",
         "nowRunning": "Riordino già in corso.",
         "nowBusy": "Una chat è ancora al lavoro. Riprova quando ha finito.",
@@ -2104,22 +2094,14 @@
         "nowFailed": "Impossibile avviare il riordino. Riprova.",
         "undoSuperseded": "La memoria è cambiata dopo questo riordino, quindi è rimasta com’è.",
         "undoFailed": "Impossibile annullare il riordino.",
-        "everyNight": "Ogni notte dopo le 3",
-        "everyWeek": "Una volta a settimana, dopo le 3",
-        "everyNightLine": "Ogni notte dopo le 3, o appena il computer si riattiva",
-        "everyWeekLine": "Una volta a settimana dopo le 3, o appena il computer si riattiva",
         "title": "Manutenzione della memoria",
         "turnedOff": "Disattivato dopo 10 riordini consecutivi non riusciti. Ultimo errore: {{error}}",
         "onDescription": "Unisce le ripetizioni, segnala i fatti cambiati, smista i dettagli nei file per argomento e sposta le righe vecchie in memory/archive.md. Modifica solo i file di memoria; non può pubblicare né toccare i progetti.",
-        "every": "Frequenza",
-        "everyDescriptionAwake": "Se a quell’ora il computer è sospeso, si esegue appena si riattiva. Solo dopo notti con nuove chat. Ogni riordino usa il tuo piano {{agent}}, come una breve chat.",
         "lastTidied": "Ultimo riordino",
         "changes_one": "{{count}} modifica",
         "changes_other": "{{count}} modifiche",
         "changes_many": "{{count}} modifiche",
         "review": "Rivedi",
-        "never": "Non ancora. Il primo arriva dopo una notte con nuove chat.",
-        "whileRunning": "Orca deve essere in esecuzione su questo computer.",
         "tidying": "Riordino…",
         "now": "Riordina ora",
         "undoStale": "Nel frattempo è stato eseguito un riordino più recente. Rivedilo prima di annullare."
@@ -4365,7 +4347,6 @@
         "b35e92364b": "Computer Use",
         "cd50cec5d7": "Coordina più agenti di coding tramite Orca.",
         "58a868e8e4": "Orchestrazione",
-        "7c79d3b7bf": "Facoltativo",
         "f70ac54d38": "Account dei provider IA",
         "4121f7a0a2": "Gestisci gli agenti IA, imposta quello predefinito e personalizza i comandi.",
         "b49abbd2f7": "Agenti",
@@ -6119,24 +6100,14 @@
         },
         "cleanup": {
           "WorkspaceCleanupDialog": {
-            "3828408538": "Rimuovi {{value0}}",
-            "e97e4580c7": "Modificato",
-            "9623a5107d": "Commit senza push",
-            "e8b3741ff7": "Ignorato",
-            "a9957007eb": "Ignora {{value0}}",
-            "bef0adef9b": "Branch",
             "bbb1ab6a6f": "Seleziona {{value0}}",
             "7eee951968": "Analisi delle aree di lavoro",
             "191f0bc98e": "Chiudi",
-            "7f451a3e2c": "Impossibile ignorare il suggerimento di pulizia",
             "662b8ec3f8": "Analisi di pulizia delle aree di lavoro non riuscita",
-            "9cc26c019d": "Rimuovi",
             "0e2d235c63": "Analisi delle aree di lavoro pronta",
             "4a35c08764": "Rivedi",
             "47123d0108": "Raccolta delle informazioni sulle aree di lavoro. Puoi chiudere e tornare più tardi.",
-            "archivedStatus": "Archiviato",
             "mergedStatus": "Unito",
-            "unchangedStatus": "Nessun nuovo commit",
             "74f6c16279": "Indietro"
           },
           "backgroundRemoval": {
@@ -6147,24 +6118,9 @@
             "skippedPendingAncestor": "Saltata perché la rimozione di un’area di lavoro annidata non è ancora terminata."
           },
           "candidateRow": {
-            "gitLabel": "Git",
-            "contextLabel": "Contesto",
-            "flagsLabel": "Indicatori",
-            "collapseDetails": "Comprimi dettagli",
-            "expandDetails": "Espandi dettagli",
-            "cleanGit": "Git pulito",
-            "dirtyGit": "Git con modifiche",
             "unpushedCommits": "Commit senza push",
-            "gitUnknown": "Git sconosciuto",
-            "gitStatusUnknown": "Stato git sconosciuto",
-            "noUnpushedCommits": "Nessun commit senza push",
             "unpushedCommitsCount": "Commit senza push: {{value0}}",
             "uncommittedChanges": "Modifiche senza commit",
-            "terminalTabsCount": "Schede terminale: {{value0}}",
-            "editorTabsCount": "Schede editor: {{value0}}",
-            "browserTabsCount": "Schede browser: {{value0}}",
-            "diffNotesCount": "Note sul diff: {{value0}}",
-            "completedAgentsCount": "Agenti completati: {{value0}}",
             "mainWorkspaceBlocker": "Area di lavoro principale",
             "folderProjectBlocker": "Progetto cartella",
             "pinnedBlocker": "Fissata",
@@ -6979,7 +6935,6 @@
             "floatingTerminalNewActivity": "{{label}}, nuova attività",
             "4fba7dc1e7": "{{value0}} di saldo",
             "4025a6f62f": "Illimitato",
-            "a95969101f": "{{value0}} crediti",
             "codexSignInSuccess": "Accesso a Codex eseguito",
             "codexSignInError": "Accesso a Codex non riuscito. Riprova.",
             "cursorUsageMenu": "Utilizzo Cursor",
@@ -7215,7 +7170,7 @@
             "f8b8dbed85": "Utilizzo non disponibile",
             "remoteOwnerUnreachable": "Utilizzo non disponibile — impossibile raggiungere {{server}}",
             "remoteOwnerNoUsage": "Utilizzo non disponibile — {{server}} non comunica l’utilizzo. Aggiorna Orca su quell’host.",
-            "remoteOwnerNotConfigured": "Non configurato su {{server}}",
+            "remoteOwnerNotConfigured": "Non configurato",
             "claudeNoUsageFromHost": "Nessun dato di utilizzo da {{server}}",
             "claudeUnknownOnHost": "L’utilizzo di Claude non è disponibile da {{server}}. Forse lì non è stato eseguito l’accesso, oppure usa la fatturazione con chiave API.",
             "remoteOwnerSignInSavedHere": "L’accesso è salvato solo su questo computer.",
@@ -7235,7 +7190,6 @@
             "473d45cd0f": "Saldo {{value0}}",
             "f21b2ba897": "Crediti",
             "56c0d70577": "Illimitato",
-            "87b5bda4d3": "{{value0}} crediti disponibili",
             "minimax": {
               "expired": {
                 "label": "Accesso scaduto",
@@ -8454,7 +8408,6 @@
         },
         "AddRepoNestedImportStep": {
           "496f68cf8c": "Analisi dei repository. Fai clic per interrompere.",
-          "a32bef9516": "Interrompi analisi",
           "2f8298f3c3": "Interrompi analisi",
           "8db50afe1a": "Importa repository da cartella",
           "aa0247680d": "Importa separatamente",
@@ -8507,10 +8460,7 @@
         "AddRepoStartSteps": {
           "87596c1446": "Altri modi per aggiungere",
           "acf895cb42": "Aggiungi un progetto per iniziare a usare Orca.",
-          "d13757911c": "Aggiungi un progetto",
-          "d301db1c9a": "Analisi dei repository. Fai clic per interrompere.",
-          "69ea7f8dc4": "Interrompi analisi",
-          "9906cae183": "Interrompi analisi"
+          "d13757911c": "Aggiungi un progetto"
         },
         "AddRepoStepIndicator": {
           "3bb655c117": "Indietro"
@@ -9747,13 +9697,9 @@
           }
         },
         "PreservedBranchBatchReviewDialog": {
-          "f21976c9a8": "Seleziona i branch locali da eliminare forzatamente. I branch non selezionati restano nei propri repository.",
           "38c947f7c5": "Seleziona tutto",
-          "9602129d38": "{{value0}} di {{value1}} selezionati",
-          "ee39e872d5": "Potrebbe non essere unito",
           "676db406fd": "Head non disponibile",
-          "285e1e4882": "Annulla",
-          "keptReason": "Git li ha conservati perché potrebbero contenere commit non ancora uniti."
+          "285e1e4882": "Annulla"
         },
         "WorktreeListScrollToTopButton": {
           "jumpToTop": "Torna in cima"
@@ -11218,7 +11164,6 @@
         "RecentTabOrderControl": {
           "3b17c81ede": "Ordine della barra delle schede",
           "6e6a3fcc61": "Più recenti",
-          "a867a0889f": "Recenti o barra delle schede.",
           "b5cfdc0198": "Ordine delle schede"
         },
         "RepositoryHooksSection": {
@@ -11559,7 +11504,6 @@
           "cfa34f4465": "Nomi dei branch, ref di base e Git AI Author.",
           "b07041697f": "Connetti GitHub, GitLab, Linear e servizi di hosting del codice.",
           "c9ca101a3b": "Integrazioni",
-          "f9b77539fd": "Impostazioni predefinite delle aree di lavoro, configurazione dell’app e manutenzione.",
           "7807c11c4d": "Generali",
           "6855b0f77d": "Completa i flussi di lavoro principali che rendono Orca utile per far lavorare più agenti in parallelo.",
           "6d119427ef": "Checklist iniziale",
@@ -11576,7 +11520,6 @@
           "17bdee4ff1": "Scartare le impostazioni IA non salvate?",
           "084d8fac5b": "Privacy e sicurezza",
           "23931df7e8": "Host remoti",
-          "8bd117d669": "Interfaccia",
           "e1578cd4bc": "Flussi di lavoro",
           "9abb9be3bc": "Configurazione",
           "23c6874fdf": "Funzionalità IA",
@@ -16732,7 +16675,6 @@
             "cc474e0b8c": "Note",
             "e131cd7128": "Il controllo del codice sorgente è disponibile solo per i repository Git",
             "c07b236287": "Seleziona un’area di lavoro per vedere le modifiche",
-            "a5e5a11090": "Scarta tutto non riuscito — impossibile rimuovere i file dallo stage prima di scartarli",
             "8a5ba6a988": "Impossibile caricare il diff del commit",
             "fe5bd1a610": "Creazione della {{value0}}...",
             "812cb992ee": "Apri su {{value0}}",
@@ -17363,7 +17305,6 @@
               "discard": {
                 "confirmation": {
                   "2ae5a785b3": "Ignorare tutte le modifiche non in stage?",
-                  "ddf36f291c": "Le modifiche in stage verranno tolte dallo stage e ripristinate. I nuovi file in stage verranno eliminati. L’operazione è irreversibile.",
                   "5ddd8cac7f": "Ignorare tutte le modifiche in stage?",
                   "d4df3a61df": "Ignorare le modifiche a \"{{value0}}\"?",
                   "5c0bdbc4cb": "Ripristinare \"{{value0}}\"?",
@@ -24980,202 +24921,15 @@
     },
     "workspace": {
       "cleanup": {
-        "presentation": {
-          "gitlabMergeRequestNumber": "MR #{{value0}}",
-          "githubPullRequestNumber": "PR #{{value0}}"
-        },
         "browse": {
-          "noSizes": "Nessuna dimensione delle aree di lavoro ancora misurata.",
-          "noSizesDescription": "Le dimensioni compaiono dopo la misurazione dello spazio su disco.",
-          "measureSizesTitle": "Analizza le dimensioni delle aree di lavoro",
-          "searchPlaceholder": "Filtra per nome, repo, host…",
           "searchLabel": "Cerca aree di lavoro",
-          "filters": "Filtri",
-          "showingCount": "{{value0}} di {{value1}} visualizzate",
-          "clearFilters": "Cancella filtri",
-          "checkingGit": "Verifica dello stato git: {{value0}} rimanenti",
-          "facet": {
-            "git": "Git",
-            "review": "Revisione",
-            "ticket": "Ticket",
-            "location": "Posizione",
-            "safety": "Sicurezza",
-            "activity": "Attività",
-            "size": "Dimensione su disco",
-            "status": "Stato dell’area di lavoro",
-            "agent": "Agente",
-            "context": "Contesto locale"
-          },
-          "minAhead": "Commit avanti ≥",
-          "minBehind": "Commit indietro ≥",
-          "branchQuery": "Il branch contiene",
-          "prunable": "Eliminabile",
-          "locked": "Bloccato",
-          "reviewPresence": "PR / MR",
-          "reviewProvider": "Provider",
-          "ticketPresence": "Ticket collegato",
-          "host": "Host",
-          "repo": "Repository",
-          "pathPrefix": "Il percorso inizia con",
-          "blockerMode": "Corrispondenza blocchi",
-          "blockerModeAny": "Almeno uno",
-          "blockerModeNone": "Nessuno",
-          "blockers": "Blocchi",
-          "dismissed": "Ignorate",
-          "idleSignal": {
-            "lastVisited": "Non aperta",
-            "lastActivity": "Nessuna attività",
-            "created": "Creata prima di"
-          },
-          "idleMinDays": "Inattiva da almeno",
-          "days": "giorni",
-          "neverVisited": "Mai aperta",
-          "minSize": "Almeno",
-          "maxSize": "Al massimo",
-          "includeUnsized": "Includi aree di lavoro non misurate",
-          "matchStatusless": "Includi aree di lavoro senza stato",
-          "archived": "Archiviate",
-          "pinned": "Fissate",
-          "unread": "Non lette",
-          "comment": "Con commento",
-          "finishedAgents": "Agenti terminati",
-          "contextPresence": "Schede, terminali e commenti aperti",
-          "completelyEmpty": "Niente da perdere",
           "noWorkspaces": "Nessuna area di lavoro trovata.",
           "noMatches": "Nessuna area di lavoro corrisponde a questi filtri.",
-          "noMatchesDescription": "Tutte le aree di lavoro sono in un unico elenco — allarga un filtro o cancella i filtri.",
           "sortBy": "Ordina per",
-          "sort": {
-            "lastActivity": "Ultima attività",
-            "lastVisited": "Ultima apertura",
-            "created": "Creazione",
-            "size": "Dimensione",
-            "name": "Area di lavoro",
-            "repo": "Repository",
-            "path": "Percorso",
-            "host": "Host",
-            "workspaceStatus": "Stato",
-            "agent": "Agente",
-            "git": "Git",
-            "ahead": "Avanti",
-            "behind": "Indietro",
-            "branch": "Branch",
-            "review": "Revisione",
-            "ticket": "Ticket",
-            "localContext": "Contesto aperto",
-            "blockerCount": "Blocchi"
-          },
-          "git": {
-            "clean": "Pulito",
-            "dirty": "Modifiche senza commit",
-            "unpushed": "Commit senza push",
-            "unknown": "Non verificato"
-          },
-          "agent": {
-            "working": "Al lavoro",
-            "permission": "In attesa di una tua azione",
-            "idle": "Inattivo"
-          },
-          "review": {
-            "open": "Aperta",
-            "draft": "Bozza",
-            "merged": "Unita",
-            "closed": "Chiusa",
-            "unknown": "Sconosciuta",
-            "otherProvider": "Altro"
-          },
-          "ticket": {
-            "workItem": "Elemento di lavoro",
-            "linear": "Linear",
-            "issue": "Issue"
-          },
-          "triState": {
-            "any": "Qualsiasi",
-            "only": "Solo",
-            "exclude": "Escludi"
-          },
-          "presence": {
-            "any": "Qualsiasi",
-            "some": "Presente",
-            "none": "Assente"
-          },
-          "idleSignalField": "Criterio di inattività",
-          "openWorkspaceNamed": "Apri {{value0}}",
-          "openWorkspace": "Apri area di lavoro",
-          "measuringSizesProgress": "Analisi {{value0}}/{{value1}}",
-          "measuringSizes": "Analisi delle dimensioni",
-          "measureSizesFailed": "Impossibile analizzare le dimensioni delle aree di lavoro",
-          "gitStatusCheckFailed": "Controllo stato git non riuscito",
-          "gitStatusUnverified": "Impossibile verificare lo stato git",
           "deleteAnyway": "Elimina comunque",
-          "appliedFilters": "Filtri applicati",
-          "removeFilter": "Rimuovi filtro {{value0}}",
-          "chip": {
-            "idleDays": "Inattiva {{value0}} g+",
-            "neverVisited": "Mai aperta",
-            "minSize": "Almeno {{value0}} MB",
-            "maxSize": "Al massimo {{value0}} MB",
-            "excludesUnsized": "Solo misurate",
-            "excludesStatusless": "Con stato",
-            "list": "{{value0}}: {{value1}}",
-            "triState": "{{value0}}: {{value1}}",
-            "only": "Solo",
-            "exclude": "Escluso",
-            "minAhead": "Avanti {{value0}}+",
-            "minBehind": "Indietro {{value0}}+",
-            "branchQuery": "Branch: {{value0}}",
-            "pathPrefix": "Percorso: {{value0}}",
-            "presence": "{{value0}}: {{value1}}",
-            "has": "Presente",
-            "none": "Assente",
-            "completelyEmpty": "Niente da perdere",
-            "kind": {
-              "status": "Stato",
-              "agent": "Agente",
-              "git": "Git",
-              "review": "Revisione",
-              "reviewState": "Stato della revisione",
-              "reviewProvider": "Provider",
-              "ticket": "Ticket",
-              "ticketSource": "Origine del ticket",
-              "context": "Contesto",
-              "host": "Host",
-              "repo": "Repo",
-              "blocker": "Blocco",
-              "dismissed": "Ignorate",
-              "archived": "Archiviate",
-              "pinned": "Fissate",
-              "unread": "Non lette",
-              "comment": "Commento",
-              "prunable": "Eliminabile",
-              "locked": "Bloccato",
-              "finishedAgents": "Agenti terminati"
-            }
-          },
-          "selectionVanishedCount_one": "{{count}} area di lavoro selezionata non esiste più.",
-          "selectionVanishedCount_other": "{{count}} aree di lavoro selezionate non esistono più.",
-          "selectionVanishedCount_many": "{{count}} aree di lavoro selezionate non esistono più.",
-          "selectionWithheldCount_one": "{{count}} area di lavoro selezionata è nascosta dai filtri correnti ed è stata deselezionata.",
-          "selectionWithheldCount_other": "{{count}} aree di lavoro selezionate sono nascoste dai filtri correnti e sono state deselezionate.",
-          "selectionWithheldCount_many": "{{count}} aree di lavoro selezionate sono nascoste dai filtri correnti e sono state deselezionate.",
-          "lastActive": "Ultima attività {{value0}}",
-          "projectNamed": "Progetto: {{value0}}",
-          "pathLabel": "Percorso",
-          "copyPath": "Copia percorso",
-          "gitNotChecked": "Non verificato",
           "workspaceCount_one": "{{count}} area di lavoro",
           "workspaceCount_other": "{{count}} aree di lavoro",
-          "workspaceCount_many": "{{count}} aree di lavoro",
-          "restoreFailed": "Impossibile smettere di ignorare {{value0}}",
-          "ignoreTooltip": "Ignora: escludi dall’eliminazione multipla",
-          "stopIgnoring": "Non ignorare più",
-          "stopIgnoringNamed": "Non ignorare più {{value0}}",
-          "sortAscending": "crescente",
-          "sortDescending": "decrescente",
-          "gitNotCheckedOffline": "Non verificato (host offline)",
-          "sortedByOldestActivity": "Ordinate per attività meno recente",
-          "sortedByRecentActivity": "Ordinate per attività più recente",
-          "sortedBy": "Ordinate per {{field}}"
+          "workspaceCount_many": "{{count}} aree di lavoro"
         },
         "scan": {
           "progress": "Analisi delle aree di lavoro ({{value0}}/{{value1}})",
@@ -25212,12 +24966,6 @@
           "descriptionMany": "L’eliminazione interromperà il lavoro attuale di questi agent."
         },
         "candidateRow": {
-          "gitChip": {
-            "clean": "Pulito",
-            "dirty": "Con modifiche",
-            "unpushed": "Senza push",
-            "unknown": "Sconosciuto"
-          },
           "ignoredFilesBlocker": "File locali ignorati",
           "ignoredFilesNamed": "File ignorati: {{value0}}",
           "ignoredFilesUnchecked": "File ignorati non controllati del tutto",
@@ -25240,7 +24988,6 @@
           "title": "Rivedi aree di lavoro",
           "refresh": "Aggiorna",
           "checking": "Verifica delle modifiche",
-          "updatesAvailable": "Ci sono novità. Aggiorna",
           "scannedJustNow": "Scansione appena eseguita",
           "scannedSecondsAgo": "Scansione di {{count}} s fa",
           "scannedMinutesAgo": "Scansione di {{count}} min fa",
@@ -25248,9 +24995,6 @@
           "scannedWithSelections": "{{freshness}} · selezioni mantenute"
         },
         "row": {
-          "reviewLabel": "Revisione",
-          "statusLabel": "Stato",
-          "signalsLabel": "Segnali",
           "projectOnHost": "{{project}} · {{host}}",
           "notGit": "Non è un’area di lavoro git. Rimuovi invece il progetto da Orca.",
           "unreachable": "Impossibile raggiungere {{host}}. Riconnettiti per eliminarla, oppure rimuovila da Orca.",
@@ -25259,31 +25003,16 @@
           "uncommittedFiles_one": "{{count}} file senza commit",
           "uncommittedFiles_other": "{{count}} file senza commit",
           "uncommittedFiles_many": "{{count}} file senza commit",
-          "couldntCheck": "Impossibile verificare le modifiche",
-          "lastActiveLabel": "Ultima attività",
-          "activityUnknownShort": "Sconosciuta",
-          "lastActiveUnknownUnreachable": "Sconosciuta · Host remoto {{host}} non raggiungibile",
-          "lastActiveUnknownGitError": "Sconosciuta · Stato git non disponibile"
+          "couldntCheck": "Impossibile verificare le modifiche"
         },
         "group": {
-          "empty": "Nessuna area di lavoro qui.",
-          "nothingLocal": "Niente in locale",
-          "localFiles": "Contiene file locali",
-          "cannotDelete": "Impossibile eliminare",
-          "label": "Gruppi di aree di lavoro",
-          "selected": "{{count}} selezionate"
+          "nothingLocal": "Niente in locale"
         },
         "footer": {
-          "delete_one": "Elimina {{count}} area di lavoro",
-          "delete_other": "Elimina {{count}} aree di lavoro",
-          "delete_many": "Elimina {{count}} aree di lavoro",
           "selected": "{{count}} selezionate",
-          "waitForDelete": "Attendi la fine dell’eliminazione in corso.",
-          "clearSelection": "Cancella",
-          "selectedWithSize": "{{count}} selezionate · {{size}}"
+          "waitForDelete": "Attendi la fine dell’eliminazione in corso."
         },
         "selectAll": {
-          "partial": "{{selected}} di {{total}} selezionate",
           "all": "Seleziona tutte ({{count}})"
         },
         "runCard": {
@@ -30798,15 +30527,7 @@
       "mentionOwnChats": "Le tue altre chat",
       "mentionLabelChat": "Bot menzionato: {{name}}, chat"
     },
-    "newAgentChat": "Nuova chat {{agent}}",
     "newChatWithAgent": "Nuova chat con {{name}} · {{agent}}",
-    "sideChatsWith": "Chat parallele con {{name}}",
-    "newHomeChat": {
-      "action": "Nuova chat principale",
-      "hint": "riparte da zero",
-      "title": "Avviare una nuova chat principale?",
-      "description": "{{name}} mantiene anima e memoria, ma non questa conversazione."
-    },
     "agentSwitch": {
       "title": "Passare {{name}} a {{agent}}?",
       "description": "La chat principale di {{name}} riparte da zero su {{agent}}. La conversazione attuale resta nella cronologia.",
@@ -32893,8 +32614,6 @@
       "tomorrow": "Domani alle {{time}}",
       "twiceDailyAt": "due volte al giorno, alle {{first}} e alle {{second}}",
       "weekdays": "nei giorni feriali, {{schedule}}",
-      "tidyNightAfter": "Ogni notte dopo {{from}}, o appena questo computer si riattiva",
-      "tidyWeekAfter": "Una volta a settimana dopo {{from}}, o appena questo computer si riattiva",
       "lastNeededSignIn": "L’ultima esecuzione si è fermata per un accesso",
       "stopped": "Interrotta",
       "lookAroundSettings": "Impostazioni della ricognizione",
@@ -33184,10 +32903,6 @@
         "every2h": "2 h",
         "twiceDaily": "Due volte al giorno",
         "mornings": "Al mattino"
-      },
-      "tidyUpShort": {
-        "night": "Ogni notte",
-        "week": "Ogni settimana"
       },
       "youAndOthers_one": "Tu e {{count}} altro",
       "youAndOthers_other": "Tu e altri {{count}}",
@@ -34003,8 +33718,6 @@
         "tryItGroupExample": "@{{name}} controlla i log di staging",
         "connectBotTitle": "Collega {{name}} a {{service}}",
         "scanLead": "Inquadra il codice con l’app {{service}} o aprilo nel browser.",
-        "linkExpiredLead": "Link scaduto,",
-        "getNewLink": "richiedine uno nuovo",
         "waitingShort": "In attesa della scansione…",
         "copyLink": "Copia link"
       },
@@ -34377,9 +34090,6 @@
     "tryAgain": "Riprova",
     "update": "Aggiorna",
     "versions": "{{installed}} → {{latest}}",
-    "modelRequiresClaude": "Richiede Claude Code CLI {{version}}",
-    "modelRequiresCodex": "Richiede Codex CLI {{version}}",
-    "modelRequires": "Richiede {{product}} {{version}}",
     "claudeProduct": "Claude Code",
     "codexProduct": "Codex CLI",
     "grokProduct": "Grok Build",
@@ -34411,7 +34121,6 @@
     "statusCount_one": "{{count}} aggiornamento CLI",
     "statusCount_other": "{{count}} aggiornamenti CLI",
     "statusCount_many": "{{count}} aggiornamenti CLI",
-    "failedButton": "Aggiornamento non riuscito",
     "failedChip": "aggiornamento non riuscito",
     "failedChipLabel": "Aggiornamento non riuscito: vedi errore",
     "failedChipTooltip": "Aggiornamento non riuscito. Fai clic per i dettagli.",
@@ -34419,7 +34128,6 @@
     "failedDescription": "Orca ha eseguito <code>{{command}}</code> su <strong>{{host}}</strong> per aggiornare {{product}} da <strong>{{installedVersion}}</strong> a <strong>{{latestVersion}}</strong>, ma il comando non è riuscito.",
     "failedDescriptionNoCommand": "Impossibile aggiornare {{product}} su <strong>{{host}}</strong>.",
     "cardLabel": "Aggiornamenti delle CLI degli agenti",
-    "cardLater": "Più tardi",
     "toastUpdating_one": "Aggiornamento {{current}} di {{count}} CLI",
     "toastUpdating_other": "Aggiornamento {{current}} di {{count}} CLI",
     "toastUpdating_many": "Aggiornamento {{current}} di {{count}} CLI",
