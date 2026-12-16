@@ -48,5 +48,14 @@ export const LAZY_BROWSER_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
         'network.browserTunnel'
       ]
     }
+  ),
+  prefixRpcMethodGroup(
+    [],
+    async () =>
+      (await import('./browser/mobile-browser-network-tunnel')).MOBILE_BROWSER_TUNNEL_METHODS,
+    {
+      exactNames: ['network.mobileBrowserTunnel', 'network.mobileBrowserTunnel.unsubscribe'],
+      streamingNames: ['network.mobileBrowserTunnel']
+    }
   )
 ]
