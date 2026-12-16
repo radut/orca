@@ -334,7 +334,19 @@
       "openOnNamed": "{{device}} で表示中",
       "openOn": "別のコンピュータで表示中",
       "offlineNamed": "{{device}} はオフラインです",
-      "offline": "このページを表示しているコンピュータはオフラインです"
+      "offline": "このページを表示しているコンピュータはオフラインです",
+      "seeScreenshotNamed": "{{device}} のスクリーンショットを見る",
+      "seeScreenshot": "スクリーンショットを見る",
+      "loadHere": "ここで読み込む",
+      "loadHereNoteNamed": "{{device}} のサインインでここに開きます。表示されるのはあなただけで、離れると閉じます。",
+      "loadHereNote": "もう一方のコンピューターのサインインでここに開きます。表示されるのはあなただけで、離れると閉じます。",
+      "screenshotFromNamed": "{{device}}、{{time}}",
+      "screenshotAt": "{{time}} に取得",
+      "screenshotCapturing": "取得中…",
+      "refreshScreenshot": "スクリーンショットを更新",
+      "screenshotFailed": "スクリーンショットを取得できませんでした",
+      "signInNotCopiedNamed": "{{device}} のサインインなしで開きました",
+      "signInNotCopied": "サインインなしで開きました"
     },
     "addressField": {
       "urlPlaceholder": "URL"

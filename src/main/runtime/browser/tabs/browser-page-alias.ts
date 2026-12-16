@@ -1,5 +1,6 @@
 import type { RuntimeBrowserCommandHost } from '../commands/browser-command-contracts'
 import { resolveBrowserPageIdFromTabBar } from './browser-tab-listing'
+import { assertHandoffPageAllows } from '../../../browser/cookies/handoff/browser-handoff-page-access'
 
 export type BrowserPageAliasHost = Pick<
   RuntimeBrowserCommandHost,
@@ -26,7 +27,10 @@ export function resolveBrowserPageAlias(
     return page
   }
   const tabBar = host.readBrowserTabBar?.(worktreeId)
-  return tabBar?.length ? resolveBrowserPageIdFromTabBar(tabBar, page) : page
+  const resolved = tabBar?.length ? resolveBrowserPageIdFromTabBar(tabBar, page) : page
+  // A tab id must not lead to a Load here page the caller may not reach.
+  assertHandoffPageAllows(resolved)
+  return resolved
 }
 
 export async function resolveBrowserPageReference(
