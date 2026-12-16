@@ -6,7 +6,7 @@ import type {
 } from '../../../../../shared/agent-accounts/managed-account-types'
 import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
 import { fetchAccountsSnapshot } from './web-rate-limits-api'
-import { renameUnsupportedOnOldHost } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
+import { renameUnsupportedOnOldHost } from '@/runtime/provider-accounts/observations/provider-account-rename'
 
 export function createMiniMaxCredentialsApi(): NonNullable<
   Partial<PreloadApi>['minimaxCredentials']

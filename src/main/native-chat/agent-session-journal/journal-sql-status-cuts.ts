@@ -1,3 +1,4 @@
+import { TRANSIENT_RETRY_DELAY_MS, turnFailedTransiently } from './journal-sql-transient-failure'
 import { agentTurnVerdict } from '../../../shared/agent-status/lifecycle/agent-turn-outcome'
 import {
   readAgentJournalTurn,
@@ -127,12 +128,21 @@ function usageLimitCutForTurn(
     return { bounded: true, cut: null }
   }
   const limit = readJournalSqlTurnUsageLimit(state, latest.item.itemId, floor)
-  if (!limit) {
+  const turnEndedAt = latest.lifecycle.completedAt ?? latest.item.recoveredAt
+  const transient = !limit && turnEndedAt !== undefined && turnFailedTransiently(state, latest.item)
+  if (!limit && !transient) {
     return { bounded: false, cut: null }
   }
   const chainResult = readUsageLimitChain(state, latest.item.itemId, latest.position, budget)
   if (chainResult.bounded) {
     return { bounded: true, cut: null }
+  }
+  // An automatic continue the provider failed for a moment gets one retry: a retry's own turn is
+  // not opened by a usage-limit continue, so its chain is 0 and it never retries again.
+  const retryAt =
+    transient && chainResult.chain > 0 ? turnEndedAt! + TRANSIENT_RETRY_DELAY_MS : undefined
+  if (!limit && retryAt === undefined) {
+    return { bounded: false, cut: null }
   }
   const fence = state.itemFence(latest.item.itemId)
   const launchAccount = state.itemLaunchAccount(latest.item.itemId)
@@ -143,8 +153,8 @@ function usageLimitCutForTurn(
       chain: chainResult.chain,
       ...(fence === undefined ? {} : { fence }),
       ...(launchAccount ? { launchAccount } : {}),
-      ...limit,
-      turnEndedAt: latest.lifecycle.completedAt ?? latest.item.recoveredAt
+      ...(limit ?? (retryAt === undefined ? {} : { resetsAt: retryAt })),
+      turnEndedAt
     }
   }
 }
