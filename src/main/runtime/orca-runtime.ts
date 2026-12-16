@@ -9,7 +9,7 @@ import { botSessionHooks } from '../bots/bot-turn-ended'
 import type { RuntimeLinearCommandSurface } from './integrations/linear/runtime-linear-command-surface'
 import { installRuntimeLinearCommandSurface } from './integrations/linear/runtime-linear-command-surface'
 import { publishNativeChatPreferenceChanges } from './agent-session/launch/runtime-native-chat-preference-events'
-import { publishSettingsChanges } from './client/settings/runtime-settings-change-events'
+import { watchRuntimeSettings } from './client/settings/runtime-settings-change-events'
 import { publishWorkspaceViewChanges } from './client/settings/runtime-workspace-view-change-events'
 import { publishBotViewChanges } from '../bots/bot-view-change-publication'
 import { syncPRAutoRefreshCadence } from '../github/pull-requests/refresh/pr-auto-refresh-cadence-sync'
@@ -209,7 +209,7 @@ class OrcaRuntimeService extends OrcaRuntimeWithChatHeartbeats {
     publishWorkspaceViewChanges(this.store, (event) => this.emitClientEvent(event))
     publishBotViewChanges(this.store, this)
     publishNativeChatPreferenceChanges(this.store, (event) => this.emitClientEvent(event))
-    publishSettingsChanges(this.store, (event) => this.emitClientEvent(event))
+    watchRuntimeSettings(this.store, (event) => this.emitClientEvent(event))
     publishEveryonesActivityMarkChanges(this.store, (event) => this.emitClientEvent(event))
     announceAgentCliUpdatesFinished((event) => this.emitClientEvent(event))
     this.botSessions = botSessionHooks(this)
