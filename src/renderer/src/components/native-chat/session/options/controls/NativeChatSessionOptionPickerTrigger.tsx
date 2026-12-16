@@ -2,10 +2,14 @@ import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useTranslate } from '@/i18n/use-translate'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
+
+function appliesAfterTurnText(t: Translate): string {
+  return t('components.native-chat.composer.appliesAfterTurn', 'Applies when this turn finishes')
+}
 
 export function NativeChatSessionOptionPickerTrigger({
   triggerRef,
@@ -24,6 +28,8 @@ export function NativeChatSessionOptionPickerTrigger({
   disabled: boolean
   disabledReason: string | null
   dispatched: boolean
+  /** A pick made mid-turn is held until the turn finishes. */
+  appliesAfterTurn?: boolean
   triggerRef: React.Ref<HTMLButtonElement>
   onKeyDown: React.KeyboardEventHandler<HTMLButtonElement>
 }): React.JSX.Element {
@@ -106,8 +112,19 @@ export function NativeChatSessionOptionPickerTrigger({
               )}
             </div>
           ) : null}
+          {props.appliesAfterTurn ? <div>{appliesAfterTurnText(t)}</div> : null}
         </div>
       </TooltipContent>
     </Tooltip>
+  )
+}
+
+/** The popover's note that a pick made mid-turn waits for the turn to finish. */
+export function NativeChatAppliesAfterTurnNote(): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div role="status" className="border-t border-border px-3 py-1.5 text-xs text-muted-foreground">
+      {appliesAfterTurnText(t)}
+    </div>
   )
 }
