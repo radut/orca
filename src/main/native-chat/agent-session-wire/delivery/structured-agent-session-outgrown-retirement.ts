@@ -2,6 +2,7 @@
 
 import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { effectiveHandoverExecutionOptions } from './structured-agent-session-handover-dispatch'
+import { linkedChatAccount } from '../../../agent-logins/agent-login-chat-account'
 import type { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
 import type {
   StructuredAgentSessionHostDeps,
@@ -70,7 +71,11 @@ function childAccountReads(deps: AccountReadsDeps, sessionId: string) {
       return record ? ((await deps.launchAccountHome?.(record, 'identity')) ?? null) : null
     },
     launchAccountKey: () => deps.adapter.launchAccountKey?.(sessionId) ?? null,
-    launchAuthRetired: () => deps.adapter.launchAuthRetired?.(sessionId) === true
+    launchAuthRetired: () => deps.adapter.launchAuthRetired?.(sessionId) === true,
+    linkedAccountKey: () => {
+      const record = deps.store.getRecord(sessionId)
+      return record ? (linkedChatAccount(record)?.accountId ?? null) : null
+    }
   }
 }
 
@@ -79,15 +84,14 @@ export function structuredAgentSessionChildOnOtherAccount(
   sessions: ReadonlyMap<string, StructuredAgentSessionHostSession>,
   sessionId: string
 ): Promise<boolean> {
-  const { launchAccountHome, launchAccountKey, launchAuthRetired } = childAccountReads(
-    deps,
-    sessionId
-  )
+  const { launchAccountHome, launchAccountKey, launchAuthRetired, linkedAccountKey } =
+    childAccountReads(deps, sessionId)
   return launchedUnderOtherAccount(
     sessions.get(sessionId)?.child ?? null,
     launchAccountHome,
     launchAccountKey,
-    launchAuthRetired
+    launchAuthRetired,
+    linkedAccountKey
   )
 }
 
