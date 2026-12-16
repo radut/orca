@@ -5,6 +5,7 @@ import { ResourcePtyGroupRow } from './ResourcePtyGroupRow'
 import { ResourcePtyRow } from './ResourcePtyRow'
 import type { ResourcePtyActionStatus } from './resource-pty-action-status'
 import type { useResourcePtyEndableGroups } from './use-resource-pty-endable-groups'
+import type { Worktree } from '../../../../../../shared/worktree/types'
 
 export type ResourcePtyListItem =
   | { kind: 'group'; key: string; group: ResourcePtyGroup; open: boolean }
@@ -27,7 +28,8 @@ export function ResourcePtyList({
   onEndAll,
   onActivate,
   onEnd,
-  onNavigate
+  onNavigate,
+  onSleepWorkspaces
 }: {
   items: readonly ResourcePtyListItem[]
   scrollElement: HTMLDivElement | null
@@ -44,6 +46,7 @@ export function ResourcePtyList({
   onActivate: (row: PtyRow, event: React.MouseEvent, canSelect: boolean) => void
   onEnd: (row: PtyRow) => void
   onNavigate: (tabId: string, paneKey: string | null) => void
+  onSleepWorkspaces: (worktrees: readonly Worktree[]) => void
 }) {
   return (
     <VirtualizedList
@@ -63,6 +66,7 @@ export function ResourcePtyList({
             checking={checkingGroup === item.key}
             onToggle={onToggleGroup}
             onEndAll={onEndAll}
+            onSleepWorkspaces={onSleepWorkspaces}
           />
         ) : (
           <ResourcePtyRow
@@ -78,6 +82,7 @@ export function ResourcePtyList({
             onActivate={onActivate}
             onEnd={onEnd}
             onNavigate={onNavigate}
+            onSleepWorkspaces={onSleepWorkspaces}
           />
         )
       }
