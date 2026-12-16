@@ -5,7 +5,7 @@ import {
   placeOnHosts,
   type PlacementRequest
 } from '../../../../shared/orchestration/hosts/host-placement'
-import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
+import { reportsLogins } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import type { WorkWeight } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import { growPool, selectorPool } from './pools/host-pool-growth'
 import { hostFactsAreFresh } from './host-facts'
@@ -44,7 +44,7 @@ async function grownHostFits(
   locality: WorkLocality,
   accepts: ((environmentId: string) => Promise<boolean>) | undefined
 ): Promise<string | null> {
-  const needsLogins = !!request.agent && LOGIN_REPORTING_AGENTS.includes(request.agent)
+  const needsLogins = reportsLogins(request.agent)
   const hosts = await listRegisteredHosts(runtime, {
     refresh: 'always',
     logins: needsLogins,
