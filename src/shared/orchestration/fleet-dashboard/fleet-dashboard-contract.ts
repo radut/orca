@@ -1,3 +1,4 @@
+import type { WorktreeMemory } from '../../diagnostics/process-stats-types'
 import type { FederationServerLease } from '../federation/federation-lease-contract'
 import type { HostJob } from '../hosts/host-job-contract'
 import type { HostPoolStatus } from '../hosts/host-pool-contract'
@@ -142,3 +143,9 @@ export const FLEET_FEATURE_OFF_CODE = 'feature_off'
 
 /** Advertised while the coordinator's owner has the Fleet page on; the phone shows its screen then. */
 export const FLEET_DASHBOARD_RUNTIME_CAPABILITY = 'orchestration.fleet-dashboard.v1'
+
+/** Advertised with the Fleet page: orchestration.fleetHostMemory answers each host's usage by workspace. */
+export const FLEET_HOST_MEMORY_RUNTIME_CAPABILITY = 'orchestration.fleet-host-memory.v1'
+
+/** A host's terminals and their processes by workspace; null when the host is too old to say. */
+export type FleetHostMemory = { worktrees: WorktreeMemory[] | null }
