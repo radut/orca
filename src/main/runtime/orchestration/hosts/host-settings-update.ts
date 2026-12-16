@@ -126,7 +126,12 @@ export async function updateHostSettings(
   ) {
     writeResourcePolicy(db, environmentId, resourcePolicy)
   }
-  return { environmentId, settings, resourcePolicy }
+  // Read back as placement reads it, so the answer never claims a tier the registry does not hold.
+  return {
+    environmentId,
+    settings: hostSettings(db, environmentId, peerFingerprint),
+    resourcePolicy
+  }
 }
 
 /**
