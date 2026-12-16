@@ -151,6 +151,13 @@ type BrowserSiteCookieSourceRequest = {
   nowMs: number
 }
 
+type VibeKanbanSnapshotRequest = {
+  id: number
+  kind: 'vibeKanbanSnapshot'
+  dbPath: string
+  reposOnly: boolean
+}
+
 export type ForeignSqliteReaderRequest =
   | CursorProfileRequest
   | OpenCodeBinderSessionsRequest
@@ -163,6 +170,7 @@ export type ForeignSqliteReaderRequest =
   | CodexThreadProviderAdoptRequest
   | BrowserHistoryRequest
   | BrowserSiteCookieSourceRequest
+  | VibeKanbanSnapshotRequest
 
 export type ForeignSqliteReaderKind = ForeignSqliteReaderRequest['kind']
 
