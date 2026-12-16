@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef } from 'react'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { selectWorkspaceListOpen } from '@/components/app-rail/app-rail-layout'
@@ -30,6 +30,8 @@ import {
 } from '../../workspace-status/presentation/use-workspace-board-statuses'
 import type { WorkspaceKanbanDrawerProps } from './WorkspaceKanbanDrawer'
 import { appStoreActions } from '@/store/actions'
+import VibeKanbanImportDialog from '../vibe-kanban-import/VibeKanbanImportDialog'
+import { VibeKanbanImportEmptyBoardNotice } from '../vibe-kanban-import/VibeKanbanImportEmptyBoardNotice'
 
 export default function WorkspaceKanbanDrawerContent({
   leftSidebarStyle,
@@ -62,6 +64,21 @@ export default function WorkspaceKanbanDrawerContent({
   const laneScrollerRef = useRef<HTMLDivElement>(null)
   const areaSelectionOverlayRef = useRef<HTMLDivElement>(null)
   const { createWorktreeForStatus } = useWorkspaceKanbanCreateWorktree()
+  const [vibeKanbanImportOpen, setVibeKanbanImportOpen] = useState(false)
+  // Before session restore the catalog may still be filling; don't flash the empty-board notice.
+  const workspaceSessionReady = useAppStoreKey('workspaceSessionReady')
+  // The board's outside-dismiss would close it under the dialog; hold it open like a menu.
+  const handleVibeKanbanImportOpenChange = useCallback(
+    (nextOpen: boolean) => {
+      setVibeKanbanImportOpen(nextOpen)
+      onMenuOpenChange(nextOpen)
+    },
+    [onMenuOpenChange]
+  )
+  const openVibeKanbanImport = useCallback(
+    () => handleVibeKanbanImportOpenChange(true),
+    [handleVibeKanbanImportOpenChange]
+  )
   const manualOrderCatalog = useMemo(
     () => buildWorktreeManualOrderCatalog({ worktrees: allWorktrees, folderWorkspaces }),
     [allWorktrees, folderWorkspaces]
@@ -221,68 +238,80 @@ export default function WorkspaceKanbanDrawerContent({
   useContextualTour('workspace-board', open && !dragPreview, 'workspace_board_visible')
 
   return (
-    <WorkspaceKanbanDrawerView
-      areaSelectionOverlayRef={areaSelectionOverlayRef}
-      boardRef={boardRef}
-      dragPreview={dragPreview}
-      leftSidebarStyle={leftSidebarStyle}
-      onAreaSelectionPointerDown={handleAreaSelectionPointerDown}
-      onCardPointerDownCapture={onCardPointerDownCapture}
-      onOpenChange={onOpenChange}
-      onPinDragLeave={handlePinDragLeave}
-      onPinDragOver={handlePinDragOver}
-      open={open}
-      pinDragOver={pinDragOver}
-      preserveOpenForMenu={preserveOpenForMenu}
-      sidebarOpen={sidebarOpen}
-      sidebarWidth={sidebarWidth}
-      statusBarVisible={statusBarVisible}
-      headerProps={{
-        selectedCount: renderedSelectedWorktrees.length,
-        query,
-        isFiltering: hasQuery,
-        isTooLarge: isQueryTooLarge,
-        matchCount: matchingWorktreeIds?.size ?? boardWorktrees.length,
-        totalCount: boardWorktrees.length,
-        onQueryChange: setQuery,
-        onClearQuery: clearQuery,
-        workspaceStatuses: localWorkspaceStatuses,
-        syncTaskStatusFromWorkspaceBoard,
-        onSyncTaskStatusFromWorkspaceBoardChange: setSyncTaskStatusFromWorkspaceBoard,
-        onRenameStatus: handleRenameStatus,
-        onChangeStatusColor: handleChangeStatusColor,
-        onChangeStatusIcon: handleChangeStatusIcon,
-        onMoveStatus: handleMoveStatus,
-        onRemoveStatus: handleRemoveStatus,
-        onAddStatus: handleAddStatus,
-        onFilterMenuOpenChange: onMenuOpenChange,
-        onClose: handleHeaderClose
-      }}
-      laneGridProps={{
-        laneScrollerRef,
-        statuses: boardStatuses,
-        laneViews,
-        laneFullWorktreeIds,
-        hasQuery,
-        repoMap,
-        activeWorktreeIdentity,
-        columnWidth,
-        isResizingColumn,
-        dragOverStatus,
-        renderCards,
-        selectedWorktreeIds,
-        selectedWorktrees: renderedSelectedWorktrees,
-        onDragOver: handleDragOver,
-        onDragLeave: handleDragLeave,
-        onDrop: handleDrop,
-        onActivate: handleWorktreeActivate,
-        onSelectionGesture: updateSelectionForGesture,
-        onContextMenuSelect: selectRenderedForContextMenu,
-        onAssignWorkspaceStatus: moveWorktreesToStatus,
-        onCreateWorktree: createWorktreeForStatus,
-        onColumnResizeStart,
-        onColumnResizeKeyDown
-      }}
-    />
+    <>
+      <WorkspaceKanbanDrawerView
+        areaSelectionOverlayRef={areaSelectionOverlayRef}
+        boardRef={boardRef}
+        dragPreview={dragPreview}
+        emptyBoardNotice={
+          workspaceSessionReady && boardWorktrees.length === 0 && !hasQuery ? (
+            <VibeKanbanImportEmptyBoardNotice onImport={openVibeKanbanImport} />
+          ) : null
+        }
+        leftSidebarStyle={leftSidebarStyle}
+        onAreaSelectionPointerDown={handleAreaSelectionPointerDown}
+        onCardPointerDownCapture={onCardPointerDownCapture}
+        onOpenChange={onOpenChange}
+        onPinDragLeave={handlePinDragLeave}
+        onPinDragOver={handlePinDragOver}
+        open={open}
+        pinDragOver={pinDragOver}
+        preserveOpenForMenu={preserveOpenForMenu}
+        sidebarOpen={sidebarOpen}
+        sidebarWidth={sidebarWidth}
+        statusBarVisible={statusBarVisible}
+        headerProps={{
+          selectedCount: renderedSelectedWorktrees.length,
+          query,
+          isFiltering: hasQuery,
+          isTooLarge: isQueryTooLarge,
+          matchCount: matchingWorktreeIds?.size ?? boardWorktrees.length,
+          totalCount: boardWorktrees.length,
+          onQueryChange: setQuery,
+          onClearQuery: clearQuery,
+          workspaceStatuses: localWorkspaceStatuses,
+          syncTaskStatusFromWorkspaceBoard,
+          onSyncTaskStatusFromWorkspaceBoardChange: setSyncTaskStatusFromWorkspaceBoard,
+          onRenameStatus: handleRenameStatus,
+          onChangeStatusColor: handleChangeStatusColor,
+          onChangeStatusIcon: handleChangeStatusIcon,
+          onMoveStatus: handleMoveStatus,
+          onRemoveStatus: handleRemoveStatus,
+          onAddStatus: handleAddStatus,
+          onImportFromVibeKanban: openVibeKanbanImport,
+          onFilterMenuOpenChange: onMenuOpenChange,
+          onClose: handleHeaderClose
+        }}
+        laneGridProps={{
+          laneScrollerRef,
+          statuses: boardStatuses,
+          laneViews,
+          laneFullWorktreeIds,
+          hasQuery,
+          repoMap,
+          activeWorktreeIdentity,
+          columnWidth,
+          isResizingColumn,
+          dragOverStatus,
+          renderCards,
+          selectedWorktreeIds,
+          selectedWorktrees: renderedSelectedWorktrees,
+          onDragOver: handleDragOver,
+          onDragLeave: handleDragLeave,
+          onDrop: handleDrop,
+          onActivate: handleWorktreeActivate,
+          onSelectionGesture: updateSelectionForGesture,
+          onContextMenuSelect: selectRenderedForContextMenu,
+          onAssignWorkspaceStatus: moveWorktreesToStatus,
+          onCreateWorktree: createWorktreeForStatus,
+          onColumnResizeStart,
+          onColumnResizeKeyDown
+        }}
+      />
+      <VibeKanbanImportDialog
+        open={vibeKanbanImportOpen}
+        onOpenChange={handleVibeKanbanImportOpenChange}
+      />
+    </>
   )
 }
