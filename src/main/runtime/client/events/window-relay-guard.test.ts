@@ -74,6 +74,14 @@ const NOTICES: Record<string, Census> = {
   clientHostedBrowserRowsChanged: {
     fields: ['worktree'],
     args: (n) => [{ worktreeId: n.worktree, rows: [] }]
+  },
+  emulatorPaneFocus: {
+    fields: ['worktree'],
+    args: (n) => [n.worktree]
+  },
+  emulatorSessionEnded: {
+    fields: ['worktree'],
+    args: (n) => [n.worktree, 'SIM-1', true]
   }
 }
 const ACTS: Record<string, Census> = {
@@ -118,6 +126,10 @@ const ACTS: Record<string, Census> = {
   closeTerminalPane: { fields: ['worktree'], args: (n) => [TAB, LEAF, n.worktree] },
   closeTerminalTab: { fields: ['worktree'], args: (n) => [TAB, n.worktree] },
   resumeSleepingAgents: { fields: ['worktree'], args: (n) => [n.worktree, PANE] },
+  emulatorAutoAttach: {
+    fields: ['worktree'],
+    args: (n) => [n.worktree, { deviceUdid: 'SIM-1', streamUrl: '', wsUrl: '', backend: 'ios' }]
+  },
   setTabViewMode: {
     fields: ['worktree'],
     args: (n) => [{ worktreeId: n.worktree, tabId: TAB, viewMode: 'chat' }]

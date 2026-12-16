@@ -5,7 +5,6 @@ import type { PreloadApi } from './api-types'
 import { installBrowserFindListener } from './renderer/renderer-runtime'
 import { installInactiveWindowCacheCleanup } from './renderer/inactive-window-cache-cleanup'
 import { installHistorySwipeWheel } from './history-swipe/history-swipe-wheel'
-import { exposeLayoutOwner } from './renderer/layout-owner-bridge'
 import { appApi } from './api/app-bridge'
 import { orcaProfilesApi } from './api/profiles/orca-profiles-bridge'
 import { platformApi } from './api/platform-bridge'
@@ -80,6 +79,7 @@ import { notebookApi } from './api/document-preview/notebook-bridge'
 import { fsApi } from './api/filesystem/fs-bridge'
 import { gitApi } from './api/source-control/git-bridge'
 import { uiApi } from './api/window-ui/ui-bridge'
+import { ownershipApi } from './api/window-ui/ownership-bridge'
 import { statsApi } from './api/diagnostics/stats-bridge'
 import { memoryApi } from './api/diagnostics/memory-bridge'
 import { claudeUsageApi } from './api/agent-usage/claude-usage-bridge'
@@ -203,6 +203,7 @@ const api = {
   fs: fsApi,
   git: gitApi,
   ui: uiApi,
+  ownership: ownershipApi,
   stats: statsApi,
   memory: memoryApi,
   claudeUsage: claudeUsageApi,
@@ -231,8 +232,6 @@ const api = {
   speech: speechApi,
   voiceControl: voiceControlApi
 } satisfies PreloadApi
-
-exposeLayoutOwner(process.argv)
 
 if (process.contextIsolated) {
   try {

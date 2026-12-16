@@ -35,10 +35,7 @@ import {
   type HostSessionMirrorSettle
 } from '../hydration/mirror-settle'
 import { recordAgentFinishDropped } from '@/attention/agent-finish-drop-breadcrumb'
-import { settleAttentionRemovedBy } from '../../../store/slices/workspace-attention/attention-removal-follow-up'
-import { settleWorkspaceUnreadFlag } from '../../../store/slices/workspace-attention/workspace-unread-flag'
-import { hostSnapshotAffirmsWorktreeContents } from '../../../../../shared/remote-runtime/session-graph/host-session-snapshot-authority'
-import { isWebSessionTabsWorktreeRemovalFrame } from '../tracking/session-tabs-inventory-absence'
+import { recordDraft } from '@/store/record-transitions/keyed-record-transitions'
 
 /** Commit a reconciliation patch and return a receipt for its host evidence. */
 export function applyWebSessionTabsStorePatch(
@@ -218,27 +215,7 @@ export function applyWebSessionTabsStorePatch(
     return patch
   }
 
-  // Local closeTab settles inside the marker write. A paired host removes the tab in this patch instead.
-  settleAttentionRemovedBy(useAppStore.setState, useAppStore.getState, () => {
-    useAppStore.getState().updateAgentStatusState(runStorePatch)
-  })
-  for (const frame of hostMirrorVerdict.frames) {
-    if (
-      !frame.decision.apply ||
-      !frame.source ||
-      !hostSnapshotAffirmsWorktreeContents(frame.source) ||
-      isWebSessionTabsWorktreeRemovalFrame(frame.source)
-    ) {
-      continue
-    }
-    // A removal the marker diff cannot attribute (the row was already gone) still lowers a marker-raised flag.
-    settleWorkspaceUnreadFlag(
-      useAppStore.setState,
-      useAppStore.getState,
-      frame.worktreeId,
-      'markers'
-    )
-  }
+  useAppStore.getState().updateAgentStatusState(runStorePatch)
 
   for (const { environmentId, source, decision } of hostMirrorVerdict.frames) {
     if (decision.apply && source) {
@@ -261,4 +238,33 @@ export function applyWebSessionTabsStorePatch(
     console.warn('[web-session-tabs-sync] post-patch bookkeeping failed:', error)
   }
   return settleHostMirror
+}
+
+/** Drop committed-slept remote PTYs from mirrored live-activity state in one store write. */
+export function applySleptRemoteMirroredPtyDrops(
+  dropsByWorktree: ReadonlyMap<string, ReadonlySet<string>>
+): void {
+  if (dropsByWorktree.size === 0) {
+    return
+  }
+  useAppStore.setState((current) => {
+    const draft = recordDraft(current.ptyIdsByTabId)
+    for (const [worktreeId, slept] of dropsByWorktree) {
+      const scopedTabs = current.tabsByWorktree[worktreeId]
+      if (!scopedTabs || scopedTabs.length === 0 || slept.size === 0) {
+        continue
+      }
+      for (const tab of scopedTabs) {
+        const ptyIds = current.ptyIdsByTabId[tab.id]
+        if (ptyIds?.some((id) => slept.has(id))) {
+          draft.set(
+            tab.id,
+            ptyIds.filter((id) => !slept.has(id))
+          )
+        }
+      }
+    }
+    const next = draft.finish()
+    return next === current.ptyIdsByTabId ? current : { ptyIdsByTabId: next }
+  })
 }

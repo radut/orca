@@ -10,6 +10,7 @@ import type {
 import type { CommandHandler } from '../dispatch/dispatch'
 import { printHookWarning, printPreservedBranchWarning } from './worktree-removal-warnings'
 import { requestWorktreeRemoval } from './worktree-removal-request'
+import { followUpServerFlag } from '../hosts/remote-server-selection'
 import { printWorktreeRemovalOutcome } from './worktree-removal-outcome'
 import { removeIfFolderWorkspace, setIfFolderWorkspace } from './folder-workspace-mutations'
 import { formatWorktreeList, formatWorktreeShow } from './workspace-format'
@@ -32,8 +33,8 @@ import {
   resolveWorktreeCreateCwdContext,
   resolveCurrentWorktreeSelector
 } from '../workspace-selection/workspace-selector'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
-import { parseCliAgent, readCliAgentLaunch } from '../agents/agent-launch-request'
+import { getOptionalStartupAgent } from './worktree-startup-agent-flag'
+import { readCliAgentLaunch } from '../agents/agent-launch-request'
 import { createWorktreeWithAgent } from './worktree-create-agent-launch'
 import { printLineageSummary, printSetParentLine } from './worktree-lineage-summary'
 import { resolveCreateParentFields, resolveSetParentFields } from './worktree-parent-fields'
@@ -67,20 +68,6 @@ import {
   getCreateReferenceInputs,
   resolveReferenceInputs
 } from '../references/reference-input'
-
-function getOptionalStartupAgent(flags: Map<string, string | boolean>): TuiAgent | undefined {
-  const agent = getPresentStringFlag(flags, 'agent')
-  if (agent === undefined) {
-    const needsAgent = ['prompt', 'model', 'effort', 'surface', 'retry-launch'].find((name) =>
-      flags.has(name)
-    )
-    if (needsAgent) {
-      throw new RuntimeClientError('invalid_argument', `--${needsAgent} requires --agent`)
-    }
-    return undefined
-  }
-  return parseCliAgent(agent)
-}
 
 export const WORKTREE_HANDLERS: Record<string, CommandHandler> = {
   'worktree ps': runWorktreePs,
@@ -289,16 +276,20 @@ export const WORKTREE_HANDLERS: Record<string, CommandHandler> = {
       )
     }
     const caller = await findCallerInRemovalTarget(client, resolved.result.worktree)
-    const result = await requestWorktreeRemoval(client, {
-      worktree,
-      hostId,
-      ...(caller ? { caller } : {}),
-      force: flags.get('force') === true,
-      deleteBranch: flags.get('delete-branch') === true,
-      runHooks: flags.get('run-hooks') === true,
-      // Archive failure waivers protect user data separately from --force's PTY-stop waiver.
-      allowFailedArchiveHook: flags.get('allow-failed-archive-hook') === true
-    })
+    const result = await requestWorktreeRemoval(
+      client,
+      {
+        worktree,
+        hostId,
+        ...(caller ? { caller } : {}),
+        force: flags.get('force') === true,
+        deleteBranch: flags.get('delete-branch') === true,
+        runHooks: flags.get('run-hooks') === true,
+        // Archive failure waivers protect user data separately from --force's PTY-stop waiver.
+        allowFailedArchiveHook: flags.get('allow-failed-archive-hook') === true
+      },
+      followUpServerFlag(flags)
+    )
     printHookWarning(result.result, json)
     printPreservedBranchWarning(result.result, json)
     printWorktreeRemovalOutcome(result, json)

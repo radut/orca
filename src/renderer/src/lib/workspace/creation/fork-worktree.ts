@@ -57,7 +57,7 @@ export function forkCreationHostId(
 
 type CreatedForkWorktree = Awaited<
   ReturnType<ReturnType<typeof useAppStore.getState>['createWorktree']>
->['worktree']
+> & { executionHostId: ExecutionHostId | undefined }
 
 const forkNameTemplate = (name: string): string =>
   translate(
@@ -73,7 +73,7 @@ function forkDisplayName(sourceName: string): string {
   )
 }
 
-/** Creates a sibling worktree for a fork on its source's host; throws what creation threw.
+/** Creates a sibling worktree for a fork on its source's host, returning it with that host; throws what creation threw.
  *  Without `baseBranch` the new branch starts from the project's default base.
  *  Null when the person declined the project's setup hooks prompt. */
 export async function createForkWorktree(input: {
@@ -139,5 +139,5 @@ export async function createForkWorktree(input: {
       ...(input.nestUnderSource ? { parentWorktreeId: input.sourceWorktreeId } : {})
     }
   )
-  return created.worktree
+  return { ...created, executionHostId }
 }

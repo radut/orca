@@ -8,7 +8,6 @@ import {
 import type { FleetHost } from '../../../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import type { ResourceFleetPick } from './resource-fleet-picks'
 import type { ResourceFleet } from './use-resource-fleets'
-import { coordinatorLabel, localHostLabel } from './resource-host-options'
 import type { FleetHistoryScope } from '../../../../../../shared/orchestration/fleet-dashboard/fleet-history-summary'
 import { COORDINATOR_HOST_ID } from '../../../../../../shared/orchestration/hosts/host-registry-contract'
 import { HostResourceBars } from '../../../fleet/FleetHostMetricBars'
@@ -51,15 +50,16 @@ function pickHistoryScope(pick: ResourceFleetPick | null): FleetHistoryScope {
  *  lines, then the picked host's (or pool's) work history strip. */
 export function ResourceFleetUsage({
   fleet,
+  fleetLabel,
   workers,
   pick
 }: {
   fleet: ResourceFleet
+  fleetLabel: string
   workers: readonly FleetHost[]
   pick: ResourceFleetPick | null
 }): React.JSX.Element {
   const t = useTranslate()
-  const fleetLabel = coordinatorLabel(fleet, localHostLabel(t))
   const { history } = useFleetHistory(fleet.ref.target, fleet.snapshot.at, true)
   return (
     <div

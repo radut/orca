@@ -23,6 +23,7 @@ import {
   lastVerifiedRuntimeStatus,
   type RuntimeEnvironmentStatus
 } from '../../../../shared/remote-runtime/host-status/runtime-host-status'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /** The host one tab runs on: its own recorded host, then its terminal's PTY, then its workspace's. */
 export function selectTabExecutionHostId(
@@ -44,10 +45,10 @@ export function selectTabExecutionHostId(
 
 /** Chips show only while a fleet switch is on: without a fleet there is nothing to tell apart. */
 export function useFleetSwitchOn(): boolean {
-  return useAppStore(
-    (s) =>
-      s.settings?.experimentalFleetDashboard === true ||
-      s.settings?.experimentalWorkerFleet === true
+  return useAppStoreKey(
+    'settings',
+    (settings) =>
+      settings?.experimentalFleetDashboard === true || settings?.experimentalWorkerFleet === true
   )
 }
 
@@ -93,14 +94,16 @@ export function useHostRunLocation(hostId: ExecutionHostId, fleetOn: boolean): H
   const name = useAppStore(
     useCallback((s) => selectExecutionHostDisplayLabel(s, hostId, { t }), [hostId, t])
   )
-  const isVm = useAppStore(
-    (s) =>
+  const isVm = useAppStoreKey(
+    'runtimeEnvironments',
+    (runtimeEnvironments) =>
       environmentId !== null &&
-      s.runtimeEnvironments.some(
-        (e) => e.id === environmentId && isEphemeralVmRuntimeEnvironment(e)
-      )
+      runtimeEnvironments.some((e) => e.id === environmentId && isEphemeralVmRuntimeEnvironment(e))
   )
-  const localCoordinator = useAppStore((s) => s.settings?.experimentalFleetDashboard === true)
+  const localCoordinator = useAppStoreKey(
+    'settings',
+    (settings) => settings?.experimentalFleetDashboard === true
+  )
   const facts = useRuntimeHostStatusSelector(environmentId, selectStatusFacts)
   const registryIndex = useFleetHostRegistry(fleetOn)
   const registry =

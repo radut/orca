@@ -20,6 +20,7 @@ import {
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 const FOLLOW_SELECTION = '__selection__'
 
@@ -45,9 +46,9 @@ export function ProjectAccountRow({
     (draftWorktreeId ? getRepoIdFromWorktreeId(draftWorktreeId) : undefined)
   const repoHostId = entry.draftTarget?.executionHostId
   // The draft names its project's host; route by that owner, never by the focused host.
-  const repo = useAppStore((s) =>
+  const repo = useAppStoreKey('repos', (repos) =>
     repoId && repoHostId
-      ? s.repos.find((candidate) => repoMatchesHostIdentity(candidate, repoId, repoHostId))
+      ? repos.find((candidate) => repoMatchesHostIdentity(candidate, repoId, repoHostId))
       : undefined
   )
   const workspacePin = useAppStore((s) =>

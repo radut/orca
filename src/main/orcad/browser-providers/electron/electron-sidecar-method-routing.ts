@@ -1,4 +1,5 @@
 import {
+  BROWSER_ISOLATED_SESSION_RUNTIME_CAPABILITY,
   BROWSER_MOUSE_CLICK_EXPECT_URL_CAPABILITY,
   requiredBrowserExpectUrlCapability
 } from '../../../../shared/browser/runtime/browser-runtime-capabilities'
@@ -7,13 +8,49 @@ import {
   BrowserExpectedUrlMismatch
 } from '../../../../shared/browser/client-hosting/browser-expected-url'
 import { BrowserError } from '../../../browser/browser-error'
+import { getActiveRpcCaller } from '../../../runtime/rpc/callers/active-call'
+import { isAgentRpcCaller } from '../../../runtime/rpc/callers/rpc-caller-identity'
 import { browserExpectedUrlMismatchError } from '../../../browser/cdp/input/browser-expected-page-url'
+import type {
+  ElectronSidecarPage,
+  ElectronSidecarTabRegistry
+} from './electron-sidecar-tab-registry'
 
-export function assertSidecarExpectUrlSupported(
+export function buildSidecarRequestParams(
+  original: Record<string, unknown>
+): Record<string, unknown> {
+  const params: Record<string, unknown> = {
+    ...original,
+    worktree: undefined,
+    clipboardViewerId: undefined
+  }
+  if (params.captureClipboard === true) {
+    const caller = getActiveRpcCaller()
+    if (!caller || isAgentRpcCaller(caller)) {
+      params.captureClipboard = undefined
+    } else if (caller.kind === 'paired-device') {
+      params.clipboardViewerId = caller.deviceId
+    }
+  }
+  return params
+}
+
+export function assertSidecarSupportsParams(
   method: string,
   params: Record<string, unknown>,
   sidecarCapabilities: readonly string[]
 ): void {
+  // An older engine would drop the flag and open a Load here page in a shared profile.
+  if (
+    method === 'browserTabCreate' &&
+    params.isolatedSession === true &&
+    !sidecarCapabilities.includes(BROWSER_ISOLATED_SESSION_RUNTIME_CAPABILITY)
+  ) {
+    throw new BrowserError(
+      'browser_command_unavailable',
+      'The installed Orca app that runs this server’s browser is too old to keep a page to itself.'
+    )
+  }
   if (
     params.expectUrl !== undefined &&
     !sidecarCapabilities.includes(requiredBrowserExpectUrlCapability(method))
@@ -102,4 +139,43 @@ export function electronSidecarRuntimeMethodName(browserMethod: string): string 
     }
   }
   return `browser.${suffix[0].toLowerCase()}${suffix.slice(1)}`
+}
+
+export function resolveSidecarRequestTarget(args: {
+  method: string
+  rpcMethod: string
+  params: Record<string, unknown>
+  tabs: ElectronSidecarTabRegistry
+  worktreeId?: string
+  requestedPageId?: string
+  requestedIndex?: number
+  initialTargetPage?: ElectronSidecarPage
+}): { rpcMethod: string; targetPage?: ElectronSidecarPage } {
+  const { method, params, tabs, worktreeId, requestedPageId, requestedIndex } = args
+  let { rpcMethod } = args
+  let targetPage = args.initialTargetPage
+  if (method === 'browserTabCurrent' && worktreeId) {
+    targetPage = tabs.active(worktreeId)
+    rpcMethod = 'browser.tabShow'
+    params.page = targetPage.sidecarPageId
+  } else if (method === 'browserTabSwitch' || method === 'browserTabClose') {
+    targetPage = requestedPageId
+      ? tabs.require(requestedPageId, worktreeId)
+      : requestedIndex !== undefined
+        ? tabs.pageAt(worktreeId, requestedIndex)
+        : worktreeId
+          ? tabs.active(worktreeId)
+          : undefined
+    if (targetPage) {
+      params.page = targetPage.sidecarPageId
+      delete params.index
+    }
+  } else if (requestedPageId && method !== 'browserTabCreate') {
+    targetPage = tabs.require(requestedPageId, worktreeId)
+    params.page = targetPage.sidecarPageId
+  } else if (worktreeId && !TARGETLESS_BROWSER_METHODS[method]) {
+    targetPage = tabs.active(worktreeId)
+    params.page = targetPage.sidecarPageId
+  }
+  return { rpcMethod, targetPage }
 }

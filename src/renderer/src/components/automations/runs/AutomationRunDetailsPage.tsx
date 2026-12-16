@@ -1,14 +1,16 @@
+import type { AutomationPageBack } from '../AutomationsPageFrame'
 import React, { useEffect, useMemo, useRef, type CSSProperties } from 'react'
-import { ArrowUpRight, ChevronLeft, ChevronRight, KeyRound, Monitor } from 'lucide-react'
+import { ChevronLeft, ChevronRight, KeyRound, Monitor } from 'lucide-react'
 import { useShallow } from '@/store/shallow'
-import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { resolveNativeChatFontSizes } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import { withWindowNativeChatFontSize } from '../../native-chat/appearance/native-chat-appearance-style'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import { cn } from '@/lib/class-names'
 import { hasVisibleOverlay } from '@/lib/overlay-interaction/visible-overlay'
-import { isRowActivationKey } from '@/lib/list-interaction/list-row-interaction'
+import { AutomationRunWorkspaceLink } from './AutomationRunWorkspaceLink'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { Automation } from '../../../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
@@ -44,6 +46,7 @@ import { AutomationsPageFrame, AutomationsPageTitle } from '../AutomationsPageFr
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 
 export function AutomationRunDetailsPage({
+  back,
   nav,
   automation,
   run: listedRun,
@@ -61,6 +64,7 @@ export function AutomationRunDetailsPage({
   onReviewSetup,
   onSelectRun
 }: {
+  back: AutomationPageBack
   nav: React.ReactNode
   automation: Automation | null
   run: AutomationRun
@@ -83,9 +87,11 @@ export function AutomationRunDetailsPage({
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const { nativeChatAppearance, terminalFontSize } = useAppStore(
+  const { nativeChatAppearance, windowNativeChatFontSize, terminalFontSize } = useAppStoreFields(
+    ['settings', 'nativeChatFontSize'],
     useShallow((state) => ({
       nativeChatAppearance: state.settings?.nativeChatAppearance,
+      windowNativeChatFontSize: state.nativeChatFontSize,
       terminalFontSize: state.settings?.nativeChatAppearance?.matchTerminalInterface
         ? state.settings.terminalFontSize
         : undefined
@@ -93,7 +99,10 @@ export function AutomationRunDetailsPage({
   )
   const outputTextStyle = useMemo<CSSProperties & Record<`--${string}`, string>>(() => {
     const { fontSize, codeFontSize } = resolveNativeChatFontSizes({
-      nativeChatAppearance,
+      nativeChatAppearance: withWindowNativeChatFontSize(
+        nativeChatAppearance,
+        windowNativeChatFontSize
+      ),
       terminalFontSize
     })
     return {
@@ -101,7 +110,7 @@ export function AutomationRunDetailsPage({
       '--text-chat-code': `${codeFontSize}px`,
       '--chat-inline-code-ratio': `${codeFontSize / fontSize}em`
     }
-  }, [nativeChatAppearance, terminalFontSize])
+  }, [nativeChatAppearance, windowNativeChatFontSize, terminalFontSize])
   const full = useFullAutomationRun(listedRun, history)
   const run = full.run
   const failed = run.status === 'dispatch_failed'
@@ -131,7 +140,6 @@ export function AutomationRunDetailsPage({
     : { content: null }
   const reviewContent = setupReview?.content
   const { newer, older } = getAutomationRunNeighbors(runs, listedRun.id)
-  const needsCredentials = run.status === 'skipped_needs_interactive_auth'
 
   const stepRef = useRef({ newer, older, onSelectRun })
   useEffect(() => {
@@ -176,7 +184,7 @@ export function AutomationRunDetailsPage({
       <div className="flex flex-col gap-4 pt-5">
         <header className="@container/run-header min-w-0">
           <div className="flex min-w-0 items-center gap-2.5">
-            <AutomationsPageTitle>
+            <AutomationsPageTitle back={back}>
               {formatAutomationRunLabel(run, t, intlLocale)}
             </AutomationsPageTitle>
             <AutomationRunStatusLabel status={run.status} pill />
@@ -267,37 +275,11 @@ export function AutomationRunDetailsPage({
             {workspaceName ? <span aria-hidden="true">{'\u00a0·\u00a0'}</span> : dot}
             {workspaceName ? (
               <>
-                {workspaceActionLabel ? (
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    aria-label={
-                      workspaceName === workspaceActionLabel
-                        ? workspaceActionLabel
-                        : `${workspaceName}, ${workspaceActionLabel}`
-                    }
-                    className="cursor-pointer rounded-sm box-decoration-clone wrap-anywhere text-foreground outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                    onClick={onOpenWorkspace}
-                    onKeyDown={(event) => {
-                      if (isRowActivationKey(event)) {
-                        event.preventDefault()
-                        if (!event.repeat) {
-                          onOpenWorkspace()
-                        }
-                      }
-                    }}
-                  >
-                    {workspaceName}
-                    {'\u2060'}
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="ml-0.5 inline size-3 align-[-0.125em] text-muted-foreground"
-                    />
-                    {'\u2060'}
-                  </span>
-                ) : (
-                  <span className="wrap-anywhere">{workspaceName}</span>
-                )}
+                <AutomationRunWorkspaceLink
+                  workspaceName={workspaceName}
+                  actionLabel={workspaceActionLabel}
+                  onOpen={onOpenWorkspace}
+                />
                 {dot}
               </>
             ) : null}
@@ -339,7 +321,7 @@ export function AutomationRunDetailsPage({
             onReview={reviewContent ? () => onReviewSetup(reviewContent) : undefined}
           />
         ) : null}
-        {needsCredentials ? (
+        {run.status === 'skipped_needs_interactive_auth' ? (
           <div
             role="alert"
             className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"

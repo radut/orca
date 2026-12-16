@@ -41,6 +41,14 @@ export const CookieSet = lazyZodSchema(() =>
   })
 )
 
+// Rows are CDP cookies; the browser keeps only those `url`'s origin would be sent.
+export const CookieImport = lazyZodSchema(() =>
+  BrowserTarget.extend({
+    url: requiredString('Missing url'),
+    cookies: z.array(z.record(z.string(), z.unknown())).max(300)
+  })
+)
+
 export const CookieDelete = lazyZodSchema(() =>
   BrowserTarget.extend({
     name: requiredString('Missing cookie name'),
@@ -123,7 +131,9 @@ export const MouseButton = lazyZodSchema(() =>
     button: OptionalPlainString,
     modifiers: MouseModifiers,
     x: OptionalFiniteNumber,
-    y: OptionalFiniteNumber
+    y: OptionalFiniteNumber,
+    captureClipboard: z.literal(true).optional(),
+    clipboardViewerId: z.string().min(1).max(128).optional()
   })
 )
 

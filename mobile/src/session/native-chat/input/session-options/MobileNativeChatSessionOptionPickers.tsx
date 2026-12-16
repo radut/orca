@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { Keyboard, View } from 'react-native'
 import { Clock } from 'lucide-react-native'
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
-import { ListGroup, LIST_LEADING_INSET, SectionHeader } from '../../../../components/list/ListGroup'
+import { ListGroup, LIST_LEADING_INSET } from '../../../../components/list/ListGroup'
+import { MobileAgentIcon } from '../../../../components/icons/MobileAgentIcon'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
-import type { Translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { useMoreModelsShown } from './use-more-models-shown'
 import {
@@ -12,14 +12,11 @@ import {
   modelListNeedsSearch
 } from './MobileNativeChatModelSearchList'
 import {
-  isReadOnlySessionOptionValue,
   sessionOptionDispatchUnconfirmed,
   type SessionOptionDescriptor,
   type SessionOptionValue
 } from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
 import {
-  nativeChatModelPillLabel,
-  nativeChatOptionValuesLabel,
   nativeChatSessionOptionDisabledReason,
   nativeChatSessionOptionLabel
 } from '../../../../../../src/shared/native-chat/input/session-options/native-chat-session-option-labels'
@@ -35,11 +32,24 @@ import {
   descriptorRowElements,
   ModelPill,
   SessionOptionCaption,
-  SessionOptionSummaryRow,
-  showsSessionOptionAsSwitch
+  SessionOptionSummaryRow
 } from './MobileNativeChatSessionOptionRows'
-import { sortNativeChatSessionOptions } from '../../../../../../src/shared/native-chat/input/session-options/native-chat-session-option-snapshot'
-import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../../src/shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
+import {
+  MobileHarnessSwitchQueryBridge,
+  MobileNativeChatAgentSubPage,
+  MobileNativeChatAgentSummaryRow,
+  MobileNativeChatHarnessSwitchFooter,
+  resolvePickerLists,
+  resolvePickerPillCopy,
+  SESSION_OPTIONS_AGENT,
+  sessionOptionHomeRow
+} from './MobileNativeChatHarnessSwitchSection'
+import { MobileNativeChatNoticeContext } from '../../transcript/notices/mobile-native-chat-notice-context'
+import type { MobileStructuredHarnessSwitch } from '../../agent-session/mobile-structured-agent-session-contract'
+import type {
+  MobileHarnessSwitchPickerContext,
+  MobileHarnessSwitchPickerData
+} from './use-mobile-harness-switch-picker'
 import {
   permissionChoiceColor,
   permissionChoiceLeading,
@@ -48,6 +58,7 @@ import {
 import type { MobileNativeChatSessionOptionsController } from './use-mobile-native-chat-session-options'
 import { sessionOptionPickerStylesSheet as stylesSheet } from './mobile-native-chat-session-option-picker-styles'
 import {
+  MobileNativeChatContextRingButton,
   MobileNativeChatContextSection,
   type MobileNativeChatContext
 } from '../../composer/commands/MobileNativeChatContextUsage'
@@ -58,11 +69,15 @@ export type MobileNativeChatPickerPresentation = { page: string | null; refocus:
 
 /** The sheet's first page: every option at a glance. Other pages are a descriptor's id. */
 const SESSION_OPTIONS_HOME = '\u0000options'
+const SESSION_OPTIONS_CONTEXT = '\u0000context'
 
 export type MobileNativeChatSessionOptionPickersProps = {
   controller: MobileNativeChatSessionOptionsController
   // Block applies during composer send: the host’s body/Enter delay could submit the setting as prompt text.
   sendInFlight?: boolean
+  harnessSwitch?: MobileStructuredHarnessSwitch | null
+  harnessSwitchContext?: MobileHarnessSwitchPickerContext | null
+  harnessSwitchPicker?: MobileHarnessSwitchPickerData | null
 }
 
 type PresentationProps = {
@@ -75,20 +90,34 @@ type PresentationProps = {
   onDrawerAfterClose?: () => void
 }
 
-export function MobileNativeChatSessionOptionPickers({
-  controller,
-  sendInFlight = false,
-  title,
-  context,
-  presentation,
-  onNavigate,
-  onDrawerOpen,
-  onDrawerAfterClose
-}: MobileNativeChatSessionOptionPickersProps & PresentationProps): React.JSX.Element | null {
+export function MobileNativeChatSessionOptionPickers(
+  props: MobileNativeChatSessionOptionPickersProps & PresentationProps
+): React.JSX.Element | null {
+  if (props.harnessSwitch && props.harnessSwitchContext && !props.harnessSwitchPicker) {
+    return (
+      <MobileHarnessSwitchQueryBridge
+        harnessSwitch={props.harnessSwitch}
+        context={props.harnessSwitchContext}
+        sheetOpen={props.presentation?.page != null}
+      >
+        {(pickerData) => <PickersBody {...props} pickerData={pickerData} />}
+      </MobileHarnessSwitchQueryBridge>
+    )
+  }
+  return <PickersBody {...props} pickerData={props.harnessSwitchPicker ?? null} />
+}
+
+function PickersBody(
+  props: MobileNativeChatSessionOptionPickersProps &
+    PresentationProps & { pickerData: MobileHarnessSwitchPickerData | null }
+): React.JSX.Element | null {
+  const { controller, sendInFlight = false, harnessSwitch = null, pickerData = null } = props
+  const { title, context, presentation, onNavigate, onDrawerOpen, onDrawerAfterClose } = props
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const say = mobileNativeChatSessionOptionSay(t)
+  const { hostName } = useContext(MobileNativeChatNoticeContext)
   const open = presentation?.page != null
   const wasOpen = useRef(false)
   useEffect(() => {
@@ -98,31 +127,29 @@ export function MobileNativeChatSessionOptionPickers({
     wasOpen.current = open
   }, [open, controller.optionSurface])
   const { pendingId } = controller
-  const snapshot = controller.snapshot.filter((descriptor) => descriptor.id !== 'interactionMode')
-  const hasControls = snapshot.some((descriptor) => descriptor.settable)
-  const canOpen = !sendInFlight && pendingId === null && hasControls
+  const page = presentation?.page ?? null
+  const v = resolvePickerLists(controller.snapshot, harnessSwitch, pickerData, page)
+  const { permission, model, homeRows, activeDescriptor } = v
+  const canOpen = !sendInFlight && pendingId === null && v.hasControls
   useEffect(() => {
-    if (open && !hasControls) {
+    if (open && !v.hasControls) {
       onNavigate(null)
     }
-  }, [open, hasControls, onNavigate])
-  const model = snapshot.find((descriptor) => descriptor.category === 'model')
+  }, [open, v.hasControls, onNavigate])
   const moreModels = useMoreModelsShown(model)
-  const permission = snapshot.find(
-    (descriptor) => descriptor.id === AGENT_CHAT_PERMISSION_MODE_OPTION_ID
-  )
-  const homeView = hasControls && presentation?.page === SESSION_OPTIONS_HOME
-  const activeDescriptor = hasControls
-    ? snapshot.find((descriptor) => descriptor.id === presentation?.page)
-    : undefined
+  const homeView = v.hasControls && page === SESSION_OPTIONS_HOME
+  const usage = context?.usage ?? null
+  const contextView = usage !== null && page === SESSION_OPTIONS_CONTEXT
   const permissionView = activeDescriptor !== undefined && activeDescriptor === permission
-  // Decided on arriving at a page and kept through the close, so a listing landing mid-visit never swaps the sheet's layout.
-  const page = presentation?.page ?? null
   const [searchLayout, setSearchLayout] = useState<{ page: string | null; search: boolean }>({
     page: null,
     search: false
   })
-  if (page !== null && page !== searchLayout.page && (homeView || activeDescriptor !== undefined)) {
+  if (
+    page !== null &&
+    page !== searchLayout.page &&
+    (homeView || contextView || v.agentView || activeDescriptor !== undefined)
+  ) {
     setSearchLayout({
       page,
       search:
@@ -130,15 +157,10 @@ export function MobileNativeChatSessionOptionPickers({
     })
   }
   const searchSheet = searchLayout.search
-  const modelSearchView =
-    searchSheet && activeDescriptor !== undefined && activeDescriptor === model
-  const options = sortNativeChatSessionOptions(snapshot).filter(
-    (descriptor) => descriptor !== model && descriptor !== permission
-  )
-  const homeRows = [...(model ? [model] : []), ...options]
-  const turnPick = hasNativeChatTurnOptionPick(snapshot)
+  const modelSearchView = searchSheet && activeDescriptor === model
+  const turnPick = hasNativeChatTurnOptionPick(controller.snapshot)
 
-  if (!model && !permission && options.length === 0) {
+  if (!v.liveModel && !permission && v.liveOptions.length === 0 && !v.hasAgentSwitch) {
     return null
   }
   const busy = pendingId !== null || sendInFlight
@@ -146,26 +168,36 @@ export function MobileNativeChatSessionOptionPickers({
   const locked = (): boolean => busy
   const pageTurnPick = homeView ? turnPick : activeDescriptor?.appliesAfterTurn === true
   const reason = nativeChatSessionOptionDisabledReason(activeDescriptor?.disabledReason, say)
-  // An Own chat looks like the mode its agent reports, as an explicit pick of that mode would.
   const permissionValue = mobileEffectivePermissionValue(permission)
   const permissionColor = permissionChoiceColor(colors, permissionValue)
-  const permissionIcon = !model && permissionValue ? permissionModeIcon(permissionValue) : undefined
-  const primary = model
-    ? nativeChatModelPillLabel(model, say)
-    : mobileSessionOptionSummaryValue((permission ?? options[0])!, t)
-  const permissionDeferred = permission
-    ? mobileDeferredPermissionSummary(permission, t)?.full
-    : null
+  const permissionIcon =
+    !v.switchingTarget && !v.liveModel && permissionValue
+      ? permissionModeIcon(permissionValue)
+      : undefined
+  const deferredPermission = permission ? mobileDeferredPermissionSummary(permission, t) : null
+  const permissionDeferred = deferredPermission?.full
   const permissionReported = mobileReportedPermissionAccessibleValue(permission, t)
-  // The model pill names permission only to warn; a reported Full access also says it comes from the settings.
-  const modelPermission = permissionDeferred ?? (permissionColor ? permissionReported : undefined)
-  const secondary = (model && nativeChatOptionValuesLabel(options, say)) || null
-  // The pill shows only the model; its spoken name still carries effort and the permission it warns about.
-  const modelValue = [primary, secondary, model && modelPermission].filter(Boolean).join(' ')
+  const { primary, accessibleName: pillAccessibleName } = resolvePickerPillCopy(
+    v,
+    pickerData?.targetModelLabel,
+    permissionColor,
+    permissionDeferred,
+    permissionReported,
+    say,
+    t
+  )
 
   const closePicker = (): void => onNavigate(null)
   const goHome = (): void => onNavigate(SESSION_OPTIONS_HOME)
   const applyOption = (descriptor: SessionOptionDescriptor, value: SessionOptionValue): void => {
+    if (v.switchingTarget && descriptor !== permission) {
+      void pickerData?.setTargetOption(descriptor.id, value).then((applied) => {
+        if (applied) {
+          goHome()
+        }
+      })
+      return
+    }
     // A permission report can match a new explicit pick while the saved intent is Own.
     if (
       descriptor !== permission &&
@@ -187,13 +219,9 @@ export function MobileNativeChatSessionOptionPickers({
     })
   }
   const invokeAction = (descriptor: SessionOptionDescriptor): void => {
-    void controller.invokeAction(descriptor.id).then((invoked) => {
-      if (invoked) {
-        closePicker()
-      }
-    })
+    void controller.invokeAction(descriptor.id).then((invoked) => invoked && closePicker())
   }
-  const compact = context?.onCompact
+  const sheetVisible = homeView || contextView || v.agentView || activeDescriptor !== undefined
 
   return (
     <View style={styles.pillSlot}>
@@ -202,21 +230,12 @@ export function MobileNativeChatSessionOptionPickers({
         warning={permissionColor !== undefined}
         icon={permissionIcon}
         leading={controller.heldPick || turnPick ? Clock : undefined}
-        accessibleName={
-          model
-            ? permissionColor && !modelPermission
-              ? t(
-                  'chat.sessionOptionPickers.modelFullAccessLabel',
-                  'Model, {{value}}, full access',
-                  {
-                    value: modelValue
-                  }
-                )
-              : t('chat.sessionOptionPickers.modelLabel', 'Model, {{value}}', { value: modelValue })
-            : t('chat.sessionOptionPickers.permissionsLabel', 'Permissions, {{value}}', {
-                value: permissionDeferred ?? permissionReported ?? primary
-              })
+        leadingElement={
+          v.switchingTarget && v.pendingSwitch ? (
+            <MobileAgentIcon agentId={v.pendingSwitch.agent} size={15} />
+          ) : undefined
         }
+        accessibleName={pillAccessibleName}
         disabled={!canOpen}
         onPress={() => {
           if (!canOpen) {
@@ -227,10 +246,8 @@ export function MobileNativeChatSessionOptionPickers({
         }}
       />
       <BottomDrawer
-        visible={homeView || activeDescriptor !== undefined}
-        // Each page opens at its top, not at the last page's scroll.
+        visible={sheetVisible}
         scrollResetKey={presentation?.page ?? null}
-        // A searchable list holds its own scroll and keeps a fixed height, so the keyboard and filtering never resize it.
         fillAvailable={searchSheet}
         contentScrollable={!searchSheet}
         onClose={closePicker}
@@ -240,14 +257,18 @@ export function MobileNativeChatSessionOptionPickers({
           onDrawerAfterClose?.()
         }}
       >
-        {homeView || activeDescriptor ? (
+        {sheetVisible ? (
           <View style={[styles.sheet, searchSheet && styles.sheetFill]}>
             <View style={styles.header}>
               <SheetHeader
                 title={
-                  activeDescriptor
-                    ? nativeChatSessionOptionLabel(activeDescriptor, say)
-                    : (title ?? t('chat.sessionOptionPickers.title', 'Chat options'))
+                  v.agentView
+                    ? t('chat.sessionOptionPickers.agent', 'Agent')
+                    : contextView
+                      ? t('chat.contextUsage.title', 'Context')
+                      : activeDescriptor
+                        ? nativeChatSessionOptionLabel(activeDescriptor, say)
+                        : (title ?? t('chat.sessionOptionPickers.title', 'Chat options'))
                 }
                 subtitle={
                   pendingId !== null
@@ -256,21 +277,47 @@ export function MobileNativeChatSessionOptionPickers({
                       ? t('chat.sessionOptionPickers.onAttach', 'Applies when the chat attaches')
                       : undefined
                 }
-                {...(activeDescriptor
+                {...(v.agentView || contextView || activeDescriptor
                   ? { onBack: { label: t('common.back', 'Back'), onPress: goHome } }
                   : {})}
-                trailing={{ label: t('common.done', 'Done'), onPress: closePicker }}
+                leadingButton={
+                  homeView && usage ? (
+                    <MobileNativeChatContextRingButton
+                      usage={usage}
+                      onPress={() => onNavigate(SESSION_OPTIONS_CONTEXT)}
+                    />
+                  ) : undefined
+                }
+                {...(!v.agentView
+                  ? { trailing: { label: t('common.done', 'Done'), onPress: closePicker } }
+                  : {})}
               />
             </View>
             <View style={styles.pageTop} />
-            {activeDescriptor ? (
+            {v.agentView && harnessSwitch ? (
+              <MobileNativeChatAgentSubPage
+                agents={v.agentList}
+                harnessSwitch={harnessSwitch}
+                busy={busy}
+                hostName={hostName}
+                inventoryFailed={pickerData?.inventoryFailed === true}
+                onRetryInventory={pickerData?.retryInventory}
+                onPicked={goHome}
+              />
+            ) : contextView ? (
+              <MobileNativeChatContextSection
+                usage={usage}
+                onCompact={context?.onCompact}
+                onClose={closePicker}
+              />
+            ) : activeDescriptor ? (
               <>
                 {modelSearchView ? (
                   <MobileNativeChatModelSearchList
                     model={activeDescriptor}
                     disabled={busy}
                     moreChoices={moreModels}
-                    onSetOption={(value) => applyOption(activeDescriptor, value)}
+                    onSetOption={(v) => applyOption(activeDescriptor, v)}
                   />
                 ) : (
                   <ListGroup separatorInset={permissionView ? LIST_LEADING_INSET : undefined}>
@@ -278,14 +325,11 @@ export function MobileNativeChatSessionOptionPickers({
                       {
                         descriptor: activeDescriptor,
                         disabled: busy,
-                        onSetOption: (value) => applyOption(activeDescriptor, value),
+                        onSetOption: (v) => applyOption(activeDescriptor, v),
                         onInvokeAction: () => invokeAction(activeDescriptor),
                         ...(activeDescriptor === model ? { moreChoices: moreModels } : {}),
                         ...(permissionView
-                          ? {
-                              choiceLeading: (value: string) =>
-                                permissionChoiceLeading(colors, value)
-                            }
+                          ? { choiceLeading: (v: string) => permissionChoiceLeading(colors, v) }
                           : {})
                       },
                       t
@@ -315,13 +359,35 @@ export function MobileNativeChatSessionOptionPickers({
               </>
             ) : (
               <>
-                {homeRows.length > 0 ? (
+                {v.hasAgentSwitch || homeRows.length > 0 || permission ? (
                   <ListGroup>
+                    {v.hasAgentSwitch ? (
+                      <MobileNativeChatAgentSummaryRow
+                        agent={v.selectedAgent ?? v.activeAgent!}
+                        disabled={busy}
+                        onPress={() => onNavigate(SESSION_OPTIONS_AGENT)}
+                      />
+                    ) : null}
                     {homeRows.flatMap((descriptor) =>
-                      optionRow(descriptor, locked, applyOption, onNavigate, t)
+                      sessionOptionHomeRow(descriptor, locked, applyOption, onNavigate, t)
                     )}
+                    {permission ? (
+                      <SessionOptionSummaryRow
+                        label={t('chat.sessionOptionPickers.permissions', 'Permissions')}
+                        value={
+                          deferredPermission?.saved ??
+                          mobileSessionOptionSummaryValue(permission, t)
+                        }
+                        subtitle={deferredPermission?.timing}
+                        accessibleValue={permissionDeferred ?? permissionReported}
+                        valueColor={permissionColor}
+                        disabled={busy}
+                        onPress={() => onNavigate(permission.id)}
+                      />
+                    ) : null}
                   </ListGroup>
                 ) : null}
+                <MobileNativeChatHarnessSwitchFooter harnessSwitch={harnessSwitch} />
                 {turnPick ? (
                   <SessionOptionCaption>
                     {t(
@@ -330,39 +396,6 @@ export function MobileNativeChatSessionOptionPickers({
                     )}
                   </SessionOptionCaption>
                 ) : null}
-                {permission ? (
-                  <>
-                    <SectionHeader
-                      title={t('chat.sessionOptionPickers.permissions', 'Permissions')}
-                    />
-                    <ListGroup separatorInset={LIST_LEADING_INSET}>
-                      {descriptorRowElements(
-                        {
-                          descriptor: permission,
-                          disabled: busy,
-                          onSetOption: (value) => applyOption(permission, value),
-                          onInvokeAction: () => invokeAction(permission),
-                          choiceLeading: (value: string) => permissionChoiceLeading(colors, value)
-                        },
-                        t
-                      )}
-                    </ListGroup>
-                    {permissionDeferred ? (
-                      <SessionOptionCaption>{permissionDeferred}</SessionOptionCaption>
-                    ) : null}
-                  </>
-                ) : null}
-                <MobileNativeChatContextSection
-                  usage={context?.usage ?? null}
-                  {...(compact
-                    ? {
-                        onCompact: () => {
-                          closePicker()
-                          compact()
-                        }
-                      }
-                    : {})}
-                />
               </>
             )}
           </View>
@@ -370,47 +403,4 @@ export function MobileNativeChatSessionOptionPickers({
       </BottomDrawer>
     </View>
   )
-}
-
-/** A home row: a switch in place, or the current value with a chevron to its own list. */
-function optionRow(
-  descriptor: SessionOptionDescriptor,
-  locked: (descriptor: SessionOptionDescriptor) => boolean,
-  onSetOption: (descriptor: SessionOptionDescriptor, value: SessionOptionValue) => void,
-  onNavigate: (page: string) => void,
-  t: Translate
-): React.JSX.Element[] {
-  const say = mobileNativeChatSessionOptionSay(t)
-  const disabled = locked(descriptor) || !descriptor.settable
-  if (showsSessionOptionAsSwitch(descriptor)) {
-    return descriptorRowElements(
-      {
-        descriptor,
-        disabled,
-        onSetOption: (value) => onSetOption(descriptor, value),
-        onInvokeAction: () => onNavigate(descriptor.id)
-      },
-      t
-    )
-  }
-  return [
-    <SessionOptionSummaryRow
-      key={descriptor.id}
-      label={nativeChatSessionOptionLabel(descriptor, say)}
-      value={
-        descriptor.category === 'model'
-          ? nativeChatModelPillLabel(descriptor, say)
-          : mobileSessionOptionSummaryValue(descriptor, t)
-      }
-      subtitle={
-        sessionOptionDispatchUnconfirmed(descriptor)
-          ? t('chat.sessionOptionPickers.dispatchUnconfirmed', 'Sent to the agent — not confirmed')
-          : undefined
-      }
-      disabled={disabled}
-      onPress={
-        isReadOnlySessionOptionValue(descriptor) ? undefined : () => onNavigate(descriptor.id)
-      }
-    />
-  ]
 }

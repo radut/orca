@@ -34,6 +34,7 @@ import {
 } from './use-mobile-session-tab-summaries'
 import { SidebarFade } from './MobileSessionSidebarFade'
 import {
+  useMobileSessionKeepRunningOnClose,
   useMobileSessionTabStopConfirm,
   type MobileSessionTabStop
 } from './MobileSessionTabStopConfirm'
@@ -72,14 +73,14 @@ export function MobileSessionSidebar({
     hostId,
     worktreeId,
     worktreeName,
+    client,
     activeSessionTabId,
     switchSessionTab,
     handleCloseSessionTab,
     handleOpenNewTab,
     createTabBusy,
     connState,
-    statusDot,
-    client
+    statusDot
   } = controller
   const stopConfirm = useMobileSessionTabStopConfirm(
     handleCloseSessionTab,
@@ -106,6 +107,7 @@ export function MobileSessionSidebar({
     (tab, closingTogether) => latest.current.close(tab, closingTogether),
     []
   )
+  const keepsRunningOnClose = useMobileSessionKeepRunningOnClose(client, tabs)
   const onStopTabs = useCallback((stop: MobileSessionTabStop) => latest.current.ask(stop), [])
   const createDisabled = createTabBusy || connState !== 'connected'
   const pillBottom = insets.bottom + spacing.md
@@ -224,6 +226,7 @@ export function MobileSessionSidebar({
             onMoveTab={onMoveTab}
             onPick={onPick}
             onStopTabs={onStopTabs}
+            keepsRunningOnClose={keepsRunningOnClose}
             onCurrentLayout={revealCurrent}
           />
           <MobileSessionOtherWorkspaces

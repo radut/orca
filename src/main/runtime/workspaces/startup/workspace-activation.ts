@@ -8,7 +8,6 @@ import {
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { phoneWakeReport } from '../../../../shared/workspace/lifecycle/workspace-sleep'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { RuntimeTerminalWait } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import {
@@ -18,6 +17,7 @@ import {
   buildWorktreeStartupForDraft,
   resolveWorktreeStartupDraftAgent
 } from './runtime-worktree-agent-startup'
+import type { StartupForAgentInputs } from './startup-for-agent-inputs'
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { Worktree } from '../../../../shared/worktree/types'
 import type { WorktreeLineageResolution } from '../lineage/runtime-worktree-lineage-resolution'
@@ -105,7 +105,15 @@ export abstract class OrcaRuntimeWithActivateManagedWorktree extends OrcaRuntime
     if (targetsHost || targetsClients) {
       // Inactive renderer-owned panes may need desktop activation to gain PTYs.
       if (targetsHost) {
-        const requested = this.notifyHostActivateWorktree(repo.id, worktree.id)
+        const requested = this.notifyHostActivateWorktree(
+          repo.id,
+          worktree.id,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          { hostId: getRepoExecutionHostId(repo) }
+        )
         hostWindow = requested
           ? 'requested'
           : this.hasAuthoritativeWindow()
@@ -194,40 +202,22 @@ export abstract class OrcaRuntimeWithActivateManagedWorktree extends OrcaRuntime
     agent: TuiAgent,
     prompt: string | undefined,
     launchPreferences?: AgentLaunchPreferences,
-    launchInputs?: {
-      agentArgs?: string | null
-      sessionOptions?: Parameters<typeof buildWorktreeStartupForAgent>[0]['sessionOptions']
-      extraAgentArgs?: string
-      suppressStartupUpdatePrompt?: boolean
-      launchSource?: string
-      onPromptCarry?: (carried: boolean) => void
-      forceLine?: true
-      accountEnv?: Record<string, string>
-      baseRef?: string | undefined
-      /** The existing workspace it starts in; absent is a new workspace of `repo`. */
-      launchScope?: TerminalWorkspaceLaunchScope
-    }
+    launchInputs?: StartupForAgentInputs
   ): ReturnType<typeof buildWorktreeStartupForAgent> {
     if (!this.store) {
       throw new Error('runtime_unavailable')
     }
+    const { launchScope, accountEnv, baseRef, ...startupInputs } = launchInputs ?? {}
     return buildWorktreeStartupForAgent({
       repo,
       agent,
       ...(prompt !== undefined ? { prompt } : {}),
       ...(launchPreferences ? { launchPreferences } : {}),
-      ...(launchInputs?.agentArgs !== undefined ? { agentArgs: launchInputs.agentArgs } : {}),
-      ...(launchInputs?.sessionOptions ? { sessionOptions: launchInputs.sessionOptions } : {}),
-      ...(launchInputs?.extraAgentArgs ? { extraAgentArgs: launchInputs.extraAgentArgs } : {}),
-      ...(launchInputs?.suppressStartupUpdatePrompt ? { suppressStartupUpdatePrompt: true } : {}),
-      ...(launchInputs?.launchSource ? { launchSource: launchInputs.launchSource } : {}),
-      ...(launchInputs?.onPromptCarry ? { onPromptCarry: launchInputs.onPromptCarry } : {}),
-      ...(launchInputs?.forceLine ? { forceLine: true } : {}),
-      launchEnv: { ...this.accounts.hostLaunchEnvFor(agent), ...launchInputs?.accountEnv },
-      baseRef: launchInputs?.baseRef ?? repo.worktreeBaseRef,
+      ...startupInputs,
+      launchEnv: { ...this.accounts.hostLaunchEnvFor(agent), ...accountEnv },
+      baseRef: baseRef ?? repo.worktreeBaseRef,
       settings: this.store.getSettings(),
-      getLaunchRuntime: (agent) =>
-        this.resolveStartupAgentLaunchRuntime(repo, agent, launchInputs?.launchScope),
+      getLaunchRuntime: (agent) => this.resolveStartupAgentLaunchRuntime(repo, agent, launchScope),
       toSessionOptions: (preferences) => this.toAgentSessionOptions(preferences)
     })
   }

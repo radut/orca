@@ -1,9 +1,9 @@
 import { useCallback } from 'react'
-import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import { useRuntimeHostStatusViewSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { fleetOffer, type FleetOffer } from './fleet-coordinators'
 import type { FleetViewIntent } from '../../../../shared/orchestration/fleet-dashboard/fleet-view-request'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 
 /** A paired server's Fleet: what it offers, whether its Fleet page is showing, and how to open it. */
 export function useHostFleetOpen(
@@ -16,7 +16,8 @@ export function useHostFleetOpen(
 } {
   const offer = useRuntimeHostStatusViewSelector(environmentId, fleetOffer)
   const openFleetPage = appStoreActions.openFleetPage
-  const active = useAppStore(
+  const active = useAppStoreFields(
+    ['activeView', 'fleetView'],
     (s) =>
       s.activeView === 'fleet' &&
       s.fleetView.target.kind === 'environment' &&

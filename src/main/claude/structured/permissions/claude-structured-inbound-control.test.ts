@@ -4,10 +4,6 @@ import { REPLY_ONLY_REFUSAL, type ReadOnlySessionMode } from '../../../bots/bot-
 import { ClaudePromptRegistry } from './claude-prompt-registry'
 import { claudeLaunchPermissions } from './claude-structured-inbound-control'
 import { CLAUDE_AGENT_ENDED_ABORT } from '../../claude-agent-ended-abort'
-import {
-  buildClaudePromptReply,
-  claudePromptDismissal
-} from '../journal/claude-structured-prompt-replies'
 
 /** One permission request in a session launched with `readOnly`, and whether it showed a prompt. */
 function ask(
@@ -87,58 +83,5 @@ describe('Claude permission requests the SDK aborts', () => {
       promptKey: expect.any(String),
       ...cause
     })
-  })
-})
-
-describe("an MCP server's form in a Claude chat", () => {
-  function requestForm() {
-    const emit = vi.fn()
-    const { onElicitation } = claudeLaunchPermissions(
-      { sessionId: 's1', prompts: new ClaudePromptRegistry(), emit },
-      { options: {}, providerSessionId: 'p1' }
-    ).handlers
-    const result = onElicitation?.(
-      {
-        serverName: 'tickets',
-        message: 'File the ticket',
-        requestedSchema: {
-          type: 'object',
-          properties: {
-            title: { type: 'string', title: 'Title' },
-            points: { type: 'integer', title: 'Points' },
-            urgent: { type: 'boolean', title: 'Urgent' }
-          },
-          required: ['title']
-        }
-      },
-      { signal: new AbortController().signal, requestId: 'r1' }
-    )
-    const prompt = emit.mock.calls.find(([event]) => event.type === 'prompt')?.[0].prompt
-    return { result, prompt }
-  }
-
-  it('shows the form and accepts with the typed content', async () => {
-    const { result, prompt } = requestForm()
-    expect(prompt.kind).toBe('question')
-    prompt.settle(
-      buildClaudePromptReply(prompt, {
-        kind: 'answers',
-        answers: [
-          { questionId: 'q1', optionIds: [], other: 'Login fails' },
-          { questionId: 'q2', optionIds: [], other: '3' },
-          { questionId: 'q3', optionIds: ['o1'] }
-        ]
-      })
-    )
-    expect(await result).toEqual({
-      action: 'accept',
-      content: { title: 'Login fails', points: 3, urgent: true }
-    })
-  })
-
-  it('cancels a dismissed form', async () => {
-    const { result, prompt } = requestForm()
-    prompt.settle(claudePromptDismissal(prompt))
-    expect(await result).toEqual({ action: 'cancel' })
   })
 })

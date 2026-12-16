@@ -13,6 +13,7 @@ import type {
   MRComment
 } from '../../../../shared/gitlab/gitlab-types'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { gitLabEmojiMarkdown } from './gitlab-emoji-shortcodes'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { DATE_NUMERIC } from '../../../../shared/i18n/regional-date-time-format'
@@ -58,7 +59,7 @@ export function jobStatusTone(status: string): string {
 }
 
 export function showGitLabMutationError(error: unknown): void {
-  const message = error instanceof Error && error.message ? error.message : String(error)
+  const message = readIpcErrorDetail(error) ?? String(error)
   toast.error(
     message === 'undefined' || message === 'null'
       ? translate('auto.components.GitLabItemDialog.gitlabActionFailed', 'GitLab action failed.')

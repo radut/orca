@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
-import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import type { VoiceControlSession } from './voice-control-session'
 import { createVoiceControlSession } from './voice-control-session'
@@ -29,6 +28,7 @@ import {
   VOICE_CONTROL_ACTION_EVENT,
   type VoiceControlAction
 } from './voice-control-events'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /**
  * Owns the control session lifecycle in the renderer: start/stop races (run-id guards,
@@ -36,7 +36,7 @@ import {
  * and unmount teardown. Renders the indicator pill.
  */
 export function VoiceControlController() {
-  const settings = useAppStore((s) => s.settings)
+  const settings = useAppStoreKey('settings')
   useVoiceControlTranscriptToasts()
   const runIdRef = useRef(0)
   const sessionRef = useRef<VoiceControlSession | null>(null)

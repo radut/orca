@@ -1,3 +1,5 @@
+import type { UsageReadingAccount } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { CodexRateLimitFetchOptions } from '../providers/codex/codex-rate-limit-fetch-options'
 import { RateLimitServiceAccountRefresh } from './service-account-refresh'
 
 export abstract class RateLimitServiceLinkedAccountRefresh extends RateLimitServiceAccountRefresh {
@@ -16,5 +18,18 @@ export abstract class RateLimitServiceLinkedAccountRefresh extends RateLimitServ
     void refresh.catch((error: unknown) =>
       console.warn('[rate-limits] Could not read usage after a linked account change:', error)
     )
+  }
+
+  /** A resolved home's usage fetch: its path, whose it is, and whether it reads the backend only. */
+  protected codexHomeFetchOptions(home: {
+    homePath: string | null
+    readingAccount?: UsageReadingAccount
+    backendUsageOnly?: boolean
+  }): CodexRateLimitFetchOptions {
+    return {
+      codexHomePath: home.homePath,
+      readingAccount: home.readingAccount,
+      backendUsageOnly: home.backendUsageOnly
+    }
   }
 }

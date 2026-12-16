@@ -1,4 +1,5 @@
 import { redactCredentialAssignments } from './credential-assignment-redaction'
+import { replaceJwts } from './jwt-redaction'
 import { findKnownSecretSpans, replaceMergedSpans } from './known-secret-redaction'
 import { isServerPathKey, redactServerPaths } from './server-path-redaction'
 
@@ -8,8 +9,12 @@ import { isServerPathKey, redactServerPaths } from './server-path-redaction'
 
 const STANDALONE_BEARER = /\bBearer\s+[A-Za-z0-9._~+/=-]+/gi
 
+type ProviderPattern =
+  | { tag: string; re: RegExp }
+  | { tag: string; replace: (input: string, marker: string) => string }
+
 // Match specific providers first so sk-ant- retains its Anthropic tag.
-const PROVIDER_PATTERNS: { tag: string; re: RegExp }[] = [
+const PROVIDER_PATTERNS: ProviderPattern[] = [
   { tag: 'anthropic-key', re: /sk-ant-[a-zA-Z0-9_-]{40,}/g },
   { tag: 'openai-key', re: /sk-(?:proj-)?[a-zA-Z0-9_-]{32,}/g },
   { tag: 'github-token', re: /gh[pousr]_[A-Za-z0-9]{36,}/g },
@@ -19,10 +24,9 @@ const PROVIDER_PATTERNS: { tag: string; re: RegExp }[] = [
     tag: 'aws-secret-access-key',
     re: /aws_secret_access_key\s*[:=]\s*[A-Za-z0-9/+=]{40}/gi
   },
-  {
-    tag: 'jwt',
-    re: /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g
-  },
+  // Same matches as /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g, without its
+  // rescan of a long run from every "eyJ" inside it.
+  { tag: 'jwt', replace: replaceJwts },
   { tag: 'slack-token', re: /xox[baprsoe]-[A-Za-z0-9-]{10,}/g },
   {
     tag: 'pem',
@@ -90,28 +94,51 @@ function shouldDropAttributeKey(key: string, mode: RedactorMode): boolean {
   return false
 }
 
+/** Redacts concrete provider tokens, Bearer values, and URL credentials without rewriting prose or .env lines. */
+export function redactProviderTokens(input: string): string {
+  if (typeof input !== 'string' || input.length === 0) {
+    return input
+  }
+  return applyProviderPatterns(input, PROVIDER_PATTERNS)
+    .replace(STANDALONE_BEARER, '[redacted:labeled-kv]')
+    .replace(URL_USERINFO, '$1[redacted]@')
+}
+
+function applyProviderPatterns(input: string, patterns: readonly ProviderPattern[]): string {
+  let out = input
+  for (const pattern of patterns) {
+    const marker = `[redacted:${pattern.tag}]`
+    out = 're' in pattern ? out.replace(pattern.re, marker) : pattern.replace(out, marker)
+  }
+  return out
+}
+
 // Redaction tags are stable identifiers used by external NDJSON tools.
 function redactProviderAndKnownSecrets(input: string): string {
   const known = findKnownSecretSpans(input)
   if (known.length === 0) {
-    let out = input
-    for (const { tag, re } of PROVIDER_PATTERNS) {
-      out = out.replace(re, `[redacted:${tag}]`)
-    }
-    return out
+    return applyProviderPatterns(input, PROVIDER_PATTERNS)
   }
   // Found in the original text and merged, so neither kind can leave part of the other visible.
   const spans = [...known]
-  for (const { tag, re } of PROVIDER_PATTERNS) {
-    for (const match of input.matchAll(re)) {
+  for (const pattern of PROVIDER_PATTERNS) {
+    if (!('re' in pattern)) {
+      continue
+    }
+    for (const match of input.matchAll(pattern.re)) {
       spans.push({
         start: match.index,
         end: match.index + match[0].length,
-        mask: `[redacted:${tag}]`
+        mask: `[redacted:${pattern.tag}]`
       })
     }
   }
-  return replaceMergedSpans(input, spans)
+  // Matcher-function patterns (JWTs) have no spans; they run over the merged result.
+  const merged = replaceMergedSpans(input, spans)
+  return applyProviderPatterns(
+    merged,
+    PROVIDER_PATTERNS.filter((pattern) => !('re' in pattern))
+  )
 }
 
 /** Idempotent so sink, bundle and server passes can safely repeat. */
@@ -314,13 +341,17 @@ export function redactSpan(span: RedactableSpan, mode: RedactorMode = 'client'):
   }
 }
 
+/** Drops the body of a key block the text starts inside, as its cut BEGIN marker leaves the body
+ *  unrecognisable to any pattern. */
+export function dropPemBodyCutFromBegin(text: string): string {
+  const end = /-----END [A-Z ]+-----/.exec(text)
+  return end && text.lastIndexOf('-----BEGIN ', end.index) === -1
+    ? text.slice(end.index + end[0].length)
+    : text
+}
+
 /** Redacts the end of a longer text, which may begin inside a credential: drops the partial first
- *  line and a key block cut from its BEGIN marker, which no pattern could recognise any more. */
+ *  line and a key block cut from its BEGIN marker. */
 export function redactTextTail(tail: string): string {
-  const lines = tail.slice(tail.indexOf('\n') + 1 || tail.length)
-  const end = /-----END [A-Z ]+-----/.exec(lines)
-  const begin = lines.indexOf('-----BEGIN ')
-  return redactString(
-    end && (begin === -1 || begin > end.index) ? lines.slice(end.index + end[0].length) : lines
-  )
+  return redactString(dropPemBodyCutFromBegin(tail.slice(tail.indexOf('\n') + 1 || tail.length)))
 }

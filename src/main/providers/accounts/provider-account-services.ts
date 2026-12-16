@@ -23,12 +23,17 @@ import { AGY_HOST_SELECTION } from '../../antigravity/agy-account-selection'
 import { onAntigravityChatAuthChanged } from '../../antigravity/antigravity-chat-route'
 import { AntigravityChatAuthConfigSchema } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { createAntigravityAccountUsageRecorder } from '../../rate-limits/providers/antigravity/antigravity-account-usage'
+import {
+  installStatusBarUsagePolicySync,
+  type ProviderAccountStatusBarVisibilitySource
+} from './status-bar-usage-policy-sync'
 import { installAgentLoginSlots } from '../../agent-logins/agent-login-slot-registry'
 import { resolveLinkedClaudeUsage, resolveLinkedCodexUsage } from './linked-account-usage'
 import { linkedLoginSelection } from '../../agent-logins/agent-login-selection-route'
-import { resolveProviderUsagePolicy } from './provider-usage-policy'
 import { providerLiveUsageAccounts } from './provider-live-usage-accounts'
 import { installWorkspaceAccountPinStore } from './workspace-account-pin'
+
+export { installStatusBarUsagePolicySync, type ProviderAccountStatusBarVisibilitySource }
 
 export type ProviderAccountServices = {
   rateLimits: RateLimitService
@@ -43,6 +48,7 @@ export async function createProviderAccountServices(
   options: {
     codexAccountLifecycle?: ConstructorParameters<typeof CodexAccountService>[3]
     setClaudeStatusLineListener: (listener: (event: ClaudeStatusLineRateLimits) => void) => void
+    statusBarVisibility?: ProviderAccountStatusBarVisibilitySource
     readingsFilePath?: string
   }
 ): Promise<ProviderAccountServices> {
@@ -255,32 +261,7 @@ export async function createProviderAccountServices(
   })
   rateLimits.setGeminiCliOAuthEnabledResolver(() => store.getSettings().geminiCliOAuthEnabled)
   rateLimits.setClaudeOAuthUsageEnabledResolver(() => store.getSettings().claudeOAuthUsageEnabled)
-  // Cache the two status-bar fields so policy lookups never rebuild full persisted UI maps.
-  const initialUI = store.getUI()
-  let lastStatusBarVisible = initialUI?.statusBarVisible !== false
-  let lastStatusBarItems = initialUI?.statusBarItems
-  rateLimits.setProviderUsagePolicyResolver((provider, context) =>
-    resolveProviderUsagePolicy(
-      provider,
-      store.getSettings(),
-      { statusBarVisible: lastStatusBarVisible, statusBarItems: lastStatusBarItems },
-      context
-    )
-  )
-  store.onUIChanged((ui) => {
-    const nextVisible = ui?.statusBarVisible !== false
-    const nextItems = ui?.statusBarItems
-    const itemsChanged =
-      nextItems !== lastStatusBarItems &&
-      (nextItems?.length !== lastStatusBarItems?.length ||
-        nextItems?.some((item, index) => item !== lastStatusBarItems?.[index]))
-    if (nextVisible === lastStatusBarVisible && !itemsChanged) {
-      return
-    }
-    lastStatusBarVisible = nextVisible
-    lastStatusBarItems = nextItems
-    rateLimits.reconcileProviderUsage()
-  })
+  installStatusBarUsagePolicySync(store, rateLimits, options.statusBarVisibility)
   rateLimits.setNetworkProxySettingsResolver(() => store.getSettings())
   rateLimits.setInactiveClaudeAccountsResolver(() => {
     const settings = store.getSettings()

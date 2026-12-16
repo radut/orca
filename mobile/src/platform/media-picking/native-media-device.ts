@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard'
 import * as DocumentPicker from 'expo-document-picker'
-import { Directory, File as FsFile, Paths } from 'expo-file-system'
+import { Directory, FileMode, File as FsFile, Paths } from 'expo-file-system'
 import * as ImagePicker from 'expo-image-picker'
 import { agentReadableLibraryImageOptions } from '../../files/attachments/mobile-image-source-picker'
 import type { MediaHandleRegistry } from '../../mobile-web-shell/native-capabilities/media-handle-registry'
@@ -41,19 +41,19 @@ export function discardUnreturnedMediaFile(file: FsFile): void {
   }
 }
 
-// Use bytesSync(): Expo copy/open/stream paths require javaFile and reject content: URIs. The caller must weigh first because this read holds the whole file in memory.
+// Weigh before calling: on expo-file-system 58.0.13, File.copy() can produce empty files for piped content: URIs (#53385).
 // Files may be as large as an upload; copying them whole would hold the file in JS memory.
-function copyFileInChunks(source: FsFile, destination: FsFile): void {
-  const reader = source.open()
+async function copyFileInChunks(source: FsFile, destination: FsFile): Promise<void> {
+  const reader = source.open(FileMode.ReadOnly)
   try {
-    const writer = destination.open()
+    const writer = destination.open(FileMode.WriteOnly)
     try {
       for (;;) {
-        const bytes = reader.readBytesSync(STAGING_COPY_CHUNK_BYTES)
+        const bytes = await reader.readBytes(STAGING_COPY_CHUNK_BYTES)
         if (bytes.byteLength === 0) {
           return
         }
-        writer.writeBytesSync(bytes)
+        await writer.writeBytes(bytes)
       }
     } finally {
       writer.close()
@@ -63,13 +63,13 @@ function copyFileInChunks(source: FsFile, destination: FsFile): void {
   }
 }
 
-export function copyPickedMediaIntoCache(uri: string): string {
+export async function copyPickedMediaIntoCache(uri: string): Promise<string> {
   const destination = stagedMediaFile('bin')
   destination.create({ overwrite: true })
   try {
     const source = new FsFile(uri)
     if (uri.startsWith('file:')) {
-      copyFileInChunks(source, destination)
+      await copyFileInChunks(source, destination)
     } else {
       // Expo reads provider URIs only whole, so those stay within the in-memory image ceiling.
       if (source.size > CLIPBOARD_IMAGE_MAX_SOURCE_BYTES) {
@@ -78,7 +78,7 @@ export function copyPickedMediaIntoCache(uri: string): string {
           `a provider item is ${source.size} bytes, over the ${CLIPBOARD_IMAGE_MAX_SOURCE_BYTES} read whole`
         )
       }
-      destination.writeSync(source.bytesSync())
+      await destination.write(await source.bytes())
     }
   } catch (error) {
     // Remove the failed destination because callers never receive its URI.
@@ -136,11 +136,11 @@ export function nativeMediaDeviceDeps(
       })
     },
     readClipboardImage: () => Clipboard.getImageAsync({ format: 'png' }),
-    stageBase64: (base64) => {
+    stageBase64: async (base64) => {
       const file = stagedMediaFile('png')
       file.create({ overwrite: true })
       try {
-        file.writeSync(base64, { encoding: 'base64' })
+        await file.write(base64, { encoding: 'base64' })
       } catch (error) {
         discardUnreturnedMediaFile(file)
         throw error

@@ -11,6 +11,7 @@ import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../../shared/orchestra
 import { WORKER_JOIN_CAPABILITY } from '../../../../shared/orchestration/worker-join/worker-join-contract'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { selectActiveUsageHostId } from '../status-bar/host-usage/host-usage-active-host'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /** What a paired server offers here: nothing, its fleet, or its fleet and worker join. */
 export type FleetOffer = 'none' | 'fleet' | 'join'
@@ -33,8 +34,11 @@ export function fleetTargetKey(target: RuntimeClientTarget): string {
 
 /** This computer while its own Fleet is on, then every paired server that advertises its fleet. */
 export function useAvailableFleetCoordinators(): FleetCoordinatorRef[] {
-  const localOn = useAppStore((s) => s.settings?.experimentalFleetDashboard === true)
-  const environments = useAppStore((s) => s.runtimeEnvironments)
+  const localOn = useAppStoreKey(
+    'settings',
+    (settings) => settings?.experimentalFleetDashboard === true
+  )
+  const environments = useAppStoreKey('runtimeEnvironments')
   const statuses = useRuntimeStatusByEnvironmentId()
   return useMemo(() => {
     const list: FleetCoordinatorRef[] = localOn
@@ -63,7 +67,7 @@ export function useFleetCoordinators(opened: FleetCoordinatorRef): FleetCoordina
  *  offers its fleet; otherwise this computer. */
 export function useDefaultFleetRequest(): { target: RuntimeClientTarget; label?: string } {
   const focusedHostId = useAppStore(selectActiveUsageHostId)
-  const environments = useAppStore((s) => s.runtimeEnvironments)
+  const environments = useAppStoreKey('runtimeEnvironments')
   const statuses = useRuntimeStatusByEnvironmentId()
   const parsed = parseExecutionHostId(focusedHostId)
   if (parsed?.kind === 'runtime' && fleetOffer(statuses.get(parsed.environmentId)) !== 'none') {
@@ -93,6 +97,6 @@ export function hostAgentsTarget(
 
 /** The servers this client is paired with, by id. */
 export function usePairedEnvironmentIds(): ReadonlySet<string> {
-  const environments = useAppStore((s) => s.runtimeEnvironments)
+  const environments = useAppStoreKey('runtimeEnvironments')
   return useMemo(() => new Set(environments.map((e) => e.id)), [environments])
 }

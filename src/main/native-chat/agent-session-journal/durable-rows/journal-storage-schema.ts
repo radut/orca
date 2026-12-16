@@ -61,6 +61,7 @@ export const storedFailureFact = lazyZodSchema(() =>
       .optional(),
     usageLimit: z.object({ window: text, resetsAt: count }).optional(),
     neverReachedAgent: z.literal(true).optional(),
+    startFinal: z.literal(true).optional(),
     backgroundStop: text,
     requestTimeout: z.object({ method: z.string(), timeoutMs: z.number() }).optional()
   })
@@ -78,6 +79,7 @@ const sender = lazyZodSchema(() =>
     agent: salvaged,
     relation: salvaged,
     toConversation: salvaged,
+    answerDeliveryId: salvaged,
     bot: salvaged,
     host: salvaged,
     botAvatar: salvaged,
@@ -230,7 +232,8 @@ export const storedMessageBody = lazyZodSchema(() =>
         cutTurnId: z.string(),
         cutKind: z.enum(['restart', 'usage_limit']),
         origin: z.array(storedConnectorDelivery),
-        reportConversation: z.object({ source: z.string(), externalId: z.string() }).optional()
+        reportConversation: z.object({ source: z.string(), externalId: z.string() }).optional(),
+        reportAnswerDeliveryId: text
       })
       .optional(),
     tookOver: z

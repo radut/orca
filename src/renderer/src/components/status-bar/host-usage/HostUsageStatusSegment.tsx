@@ -33,6 +33,7 @@ import { useFleetHistory } from '../../fleet/use-fleet-history'
 import type { FleetHistory } from '../../../../../shared/orchestration/fleet-dashboard/fleet-history-contract'
 import { fleetOffer } from '../../fleet/fleet-coordinators'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /** CPU, memory and disk of the host the focused workspace runs on; hidden when it reports none. */
 export function HostUsageStatusSegment(): React.JSX.Element | null {
@@ -40,25 +41,33 @@ export function HostUsageStatusSegment(): React.JSX.Element | null {
   const [open, setOpen] = useState(false)
   const hostId = useAppStore(selectActiveUsageHostId)
   const target = useMemo(() => usageHostTarget(hostId), [hostId])
-  const contactKey = useAppStore((s) => {
-    const status =
-      target?.kind === 'environment'
-        ? s.runtimeStatusByEnvironmentId.get(target.environmentId)
-        : undefined
-    return `${status?.connectionGeneration ?? 0}:${status?.hostContactEpoch ?? 0}`
-  })
+  const contactKey = useAppStoreKey(
+    'runtimeStatusByEnvironmentId',
+    (runtimeStatusByEnvironmentId) => {
+      const status =
+        target?.kind === 'environment'
+          ? runtimeStatusByEnvironmentId.get(target.environmentId)
+          : undefined
+      return `${status?.connectionGeneration ?? 0}:${status?.hostContactEpoch ?? 0}`
+    }
+  )
   const reading = useHostUsage(target, contactKey)
-  const environmentName = useAppStore((s) =>
+  const environmentName = useAppStoreKey('runtimeEnvironments', (runtimeEnvironments) =>
     target?.kind === 'environment'
-      ? (s.runtimeEnvironments.find((env) => env.id === target.environmentId)?.name ?? null)
+      ? (runtimeEnvironments.find((env) => env.id === target.environmentId)?.name ?? null)
       : null
   )
-  const fleetOn = useAppStore((s) => s.settings?.experimentalFleetDashboard === true)
+  const fleetOn = useAppStoreKey(
+    'settings',
+    (settings) => settings?.experimentalFleetDashboard === true
+  )
   const openFleetPage = appStoreActions.openFleetPage
-  const coordinates = useAppStore((s) =>
-    target?.kind === 'environment'
-      ? fleetOffer(s.runtimeStatusByEnvironmentId.get(target.environmentId)) !== 'none'
-      : fleetOn
+  const coordinates = useAppStoreKey(
+    'runtimeStatusByEnvironmentId',
+    (runtimeStatusByEnvironmentId) =>
+      target?.kind === 'environment'
+        ? fleetOffer(runtimeStatusByEnvironmentId.get(target.environmentId)) !== 'none'
+        : fleetOn
   )
   // Why: read only while the details are open; the same host read the Fleet row shows.
   const hostAgents = useHostAgents(target, null, open)

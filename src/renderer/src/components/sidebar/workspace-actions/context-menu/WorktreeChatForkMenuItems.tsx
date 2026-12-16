@@ -6,11 +6,11 @@ import {
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
 import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { openNativeChatWorktreeFork } from '../../../native-chat/messages/actions/NativeChatWorktreeForkMenuItem'
 import { useNativeChatWorktreeForkOffered } from '../../../native-chat/messages/actions/native-chat-worktree-fork'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 const NO_TABS: readonly Tab[] = []
 
@@ -30,7 +30,10 @@ export function WorktreeChatForkMenuItems({
   disabled: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const tabs = useAppStore((state) => state.unifiedTabsByWorktree[worktreeId] ?? NO_TABS)
+  const tabs = useAppStoreKey(
+    'unifiedTabsByWorktree',
+    (unifiedTabsByWorktree) => unifiedTabsByWorktree[worktreeId] ?? NO_TABS
+  )
   const offered = useNativeChatWorktreeForkOffered(worktreeId)
   const chats = workspaceChats(tabs)
   if (chats.length === 0 || !offered) {

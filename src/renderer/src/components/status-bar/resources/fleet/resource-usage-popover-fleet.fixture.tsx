@@ -1,4 +1,6 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
+import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
+import { makeTab } from '@/store/terminals/testing/terminal-tab.test-fixture'
 import { useAppStore } from '@/store/index'
 import { ResourceUsageStatusSegment } from '../ResourceUsageStatusSegment'
 import type {
@@ -63,16 +65,6 @@ function worktree(repoName: string, name: string, mb: number, terminals: number)
   }
 }
 
-const MEMORY_BY_HOST: Record<string, WorktreeMemory[] | null> = {
-  'build-box-1': [
-    worktree('billing-api', 'retry-webhooks', 1800, 3),
-    worktree('billing-api', 'main', 620, 1),
-    worktree('atlas-web', 'search-ui', 940, 2)
-  ],
-  'ci-pool-0': [worktree('atlas-web', 'flaky-test', 1100, 2)],
-  'build-box-2': null
-}
-
 function stubFleet(pick: string | null): () => void {
   return () => {
     setLocalRuntimeCapabilitiesForTests([FLEET_HISTORY_RUNTIME_CAPABILITY])
@@ -81,7 +73,7 @@ function stubFleet(pick: string | null): () => void {
     const runtime: unknown = window.api.runtime
     Reflect.set(window.api, 'runtime', {
       ...(typeof runtime === 'object' ? runtime : {}),
-      call: async ({ method, params }: { method: string; params?: { host?: string } }) => {
+      call: async ({ method }: { method: string }) => {
         if (method === 'status.get') {
           return { ok: true, result: HOST_USAGE_FIXTURE_STATUS }
         }
@@ -91,12 +83,6 @@ function stubFleet(pick: string | null): () => void {
         if (method === 'orchestration.fleetHistory') {
           return { ok: true, result: HOST_USAGE_FIXTURE_HISTORY }
         }
-        if (method === 'orchestration.fleetHostMemory') {
-          const rows = MEMORY_BY_HOST[params?.host ?? '']
-          return rows
-            ? { ok: true, result: { worktrees: rows } }
-            : { ok: true, result: { worktrees: null } }
-        }
         return { ok: false, error: { code: 'method_not_found', message: method } }
       }
     })
@@ -104,9 +90,9 @@ function stubFleet(pick: string | null): () => void {
       settings: s.settings ? { ...s.settings, experimentalFleetDashboard: true } : s.settings
     }))
     if (pick) {
-      window.sessionStorage.setItem('orca.statusBar.resources.host', pick)
+      window.sessionStorage.setItem('orca.statusBar.resources.fleetPick', pick)
     } else {
-      window.sessionStorage.removeItem('orca.statusBar.resources.host')
+      window.sessionStorage.removeItem('orca.statusBar.resources.fleetPick')
     }
   }
 }
@@ -134,14 +120,10 @@ const fleetFixture = {
   }
 }
 
-export const fleetCoordinator380 = defineFixture({ ...fleetFixture, setup: stubFleet('local') })
+export const fleetCoordinator380 = defineFixture({ ...fleetFixture, setup: stubFleet(null) })
 export const fleetWorker380 = defineFixture({
   ...fleetFixture,
   setup: stubFleet('fleet:local/build-box-1')
-})
-export const fleetOldWorker380 = defineFixture({
-  ...fleetFixture,
-  setup: stubFleet('fleet:local/build-box-2')
 })
 export const fleetPool380 = defineFixture({
   ...fleetFixture,
@@ -154,7 +136,7 @@ export const fleetPod380 = defineFixture({
 
 export const fleetPickerOpen380 = defineFixture({
   ...fleetFixture,
-  setup: stubFleet('local'),
+  setup: stubFleet(null),
   interact: async (frame: HTMLElement) => {
     await fleetFixture.interact(frame)
     document
@@ -162,4 +144,63 @@ export const fleetPickerOpen380 = defineFixture({
       ?.click()
     await new Promise((resolve) => setTimeout(resolve, 300))
   }
+})
+
+async function openRowMenu(frame: HTMLElement, rowSelector: string): Promise<void> {
+  await fleetFixture.interact(frame)
+  const row = document.querySelector<HTMLElement>(`[data-slot="popover-content"] ${rowSelector}`)
+  const rect = row?.getBoundingClientRect()
+  row?.dispatchEvent(
+    new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      button: 2,
+      clientX: (rect?.left ?? 0) + 40,
+      clientY: rect?.bottom ?? 0
+    })
+  )
+  await new Promise((resolve) => setTimeout(resolve, 300))
+}
+
+const LOCAL_WORKSPACE = worktree('billing-api', 'retry-webhooks', 1800, 2)
+
+export const localTerminalMenu380 = defineFixture({
+  ...fleetFixture,
+  store: {
+    workspaceSessionReady: true,
+    memorySnapshot: { ...LOCAL_SNAPSHOT, worktrees: [LOCAL_WORKSPACE] },
+    repos: [
+      {
+        id: 'billing-api',
+        path: '/work/billing-api',
+        displayName: 'billing-api',
+        badgeColor: '#3b82f6',
+        addedAt: 0
+      }
+    ],
+    worktreesByRepo: {
+      'billing-api': [
+        makeWorktree({
+          id: LOCAL_WORKSPACE.worktreeId,
+          repoId: 'billing-api',
+          path: '/work/retry-webhooks',
+          displayName: 'retry-webhooks'
+        })
+      ]
+    },
+    tabsByWorktree: {
+      [LOCAL_WORKSPACE.worktreeId]: [
+        makeTab({ id: 'tab-0', worktreeId: LOCAL_WORKSPACE.worktreeId, title: 'pnpm dev' })
+      ]
+    },
+    ptyIdsByTabId: { 'tab-0': LOCAL_WORKSPACE.sessions.map((session) => session.sessionId) }
+  },
+  setup: () => {
+    stubFleet('local')()
+    window.api.memory.getSnapshot = async () => ({
+      ...LOCAL_SNAPSHOT,
+      worktrees: [LOCAL_WORKSPACE]
+    })
+  },
+  interact: (frame: HTMLElement) => openRowMenu(frame, '[data-worktree-id]')
 })

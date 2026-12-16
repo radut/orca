@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useAppStore } from '@/store'
 import { ChevronRight, MoreHorizontal } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -35,6 +34,7 @@ import { FleetComputerUseBadge } from './FleetComputerUseBadge'
 import { FleetHostRoleMenuItems } from './FleetHostRoleMenuItems'
 import { FleetHostRemoveMenuItem } from './FleetHostRemoveDialog'
 import { FleetHostMetricBars } from './FleetHostMetricBars'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 export const FLEET_STATE_DOT: Record<string, string> = {
   live: 'bg-status-success',
@@ -60,10 +60,10 @@ export function FleetWorkerRow({
   const t = useTranslate()
   const { host, joined } = entry
   // The seq of the open that asked for this row (a host chip), which starts it expanded.
-  const revealSeq = useAppStore((s) =>
-    s.fleetView.hostId === host.environmentId &&
-    fleetTargetKey(s.fleetView.target) === coordinator.ref.key
-      ? s.fleetView.seq
+  const revealSeq = useAppStoreKey('fleetView', (fleetView) =>
+    fleetView.hostId === host.environmentId &&
+    fleetTargetKey(fleetView.target) === coordinator.ref.key
+      ? fleetView.seq
       : null
   )
   const [toggled, setToggled] = useState<{ seq: number | null; open: boolean } | null>(null)

@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
 import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   workerDockClearable,
@@ -26,6 +25,7 @@ import {
   KEPT_PROMPT_VIEWS,
   useNativeChatViewGuard
 } from '../../../pane/ownership/native-chat-view-memory'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /** A strip failure and the retry of the request that failed; no retry when none applies.
  *  `attempt` names the attempt that failed, the same across its Retries, so focus that left with
@@ -174,7 +174,10 @@ export function useWorkerDockOwnerActions(
   }, [acknowledge, identities, track])
   // A move answers once the worker runs elsewhere; until then its row shows as busy. Moves are
   // part of the worker fleet: no Move while its switch is off.
-  const fleetOn = useAppStore((s) => s.settings?.experimentalWorkerFleet === true)
+  const fleetOn = useAppStoreKey(
+    'settings',
+    (settings) => settings?.experimentalWorkerFleet === true
+  )
   const openDispatchIds = useMemo(
     () =>
       identities

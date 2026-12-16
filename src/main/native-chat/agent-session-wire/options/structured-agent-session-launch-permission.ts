@@ -12,7 +12,7 @@ import { isBypassPermissionsBlockedByPolicy } from '../../../orca-profiles/manag
 
 /** null for unregistered agents or agents without permission modes. */
 export async function structuredAgentSessionLaunchPermission(
-  deps: Pick<StructuredAgentSessionHostDeps, 'agents' | 'toolFreeSession'>,
+  deps: Pick<StructuredAgentSessionHostDeps, 'agents' | 'isReadOnlySession'>,
   record: Pick<AgentSessionRecord, 'sessionId' | 'provider' | 'permissionMode'>
 ): Promise<AgentChatPermissionChoice | null> {
   return structuredAgentSessionImmediatePermission(deps, record)
@@ -20,15 +20,16 @@ export async function structuredAgentSessionLaunchPermission(
 
 /** A synchronous admission read for providers whose modes need no model-catalog evidence. */
 export function structuredAgentSessionImmediatePermission(
-  deps: Pick<StructuredAgentSessionHostDeps, 'agents' | 'toolFreeSession'>,
+  deps: Pick<StructuredAgentSessionHostDeps, 'agents' | 'isReadOnlySession'>,
   record: Pick<AgentSessionRecord, 'sessionId' | 'provider' | 'permissionMode'>
 ): AgentChatPermissionChoice | null {
   const support = agentChatPermissionModes(record.provider)
   if (!support || !deps.agents.definition(record.provider)) {
     return null
   }
-  // A tool-free run's child asks whatever the chat chose; reading the chat's mode would replace it.
-  if (deps.toolFreeSession?.(record.sessionId)) {
+  // A read-only run (a look or a tidy-up) launches asking whatever its chat chose, and Orca's
+  // allow-list answers its approvals only under Ask; reading the chat's mode would replace it.
+  if (deps.isReadOnlySession?.(record.sessionId)) {
     return 'ask'
   }
   const saved = savedChatPermissionMode(support, record.permissionMode)

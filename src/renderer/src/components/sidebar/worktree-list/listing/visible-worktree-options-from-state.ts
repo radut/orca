@@ -10,6 +10,12 @@ import {
   getPairedDeviceIdsByEnvironment
 } from '../../../../../../shared/workspace-view/workspace-creator-visibility'
 import type { VisibleWorktreeOptions } from './compute-visible-worktrees'
+import { MAIN_WINDOW_KEY } from '../../../../../../shared/window-ownership/window-claims'
+import {
+  canHidePoppedOut,
+  currentWindowKey
+} from '@/lib/workspace/ownership/window-ownership-client'
+import { getWindowOwnershipIndex } from '@/lib/workspace/ownership/window-ownership-index'
 import { indexHiddenProjects } from '../../../../../../shared/project/catalog/hidden-projects'
 
 const NO_WORKTREE_IDS: ReadonlySet<string> = new Set()
@@ -21,6 +27,10 @@ export function buildVisibleWorktreeOptionsFromState(
   repoMap: Map<string, Repo>
 ): VisibleWorktreeOptions {
   const defaultHostId = getSettingsFocusedExecutionHostId(state.settings)
+  const windowKind = typeof window !== 'undefined' ? window.api?.ownership?.windowKind : undefined
+  const thisWindowKey =
+    windowKind === 'workspace' || windowKind === 'tab' ? MAIN_WINDOW_KEY : currentWindowKey()
+  const actsAsMain = canHidePoppedOut({ effectiveWindowKey: thisWindowKey })
   return {
     filterRepoIds: state.filterRepoIds,
     showSleepingWorkspaces: state.showSleepingWorkspaces,
@@ -36,6 +46,9 @@ export function buildVisibleWorktreeOptionsFromState(
       state.unifiedTabsByWorktree,
       state.structuredChatSleptAtByPaneKey
     ),
+    windowOwnership: getWindowOwnershipIndex(),
+    thisWindowKey,
+    hidePoppedOutWorkspaces: state.hidePoppedOutWorkspaces === true && actsAsMain,
     hideDefaultBranchWorkspace: state.hideDefaultBranchWorkspace,
     hideAutomationGeneratedWorkspaces: state.hideAutomationGeneratedWorkspaces,
     hideCliCreatedWorkspaces: state.hideCliCreatedWorkspaces,

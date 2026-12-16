@@ -198,7 +198,9 @@ export class RuntimeAccountController {
     }
     const before = claudeAccounts.listAccounts()
     // An answer to Ask selects nothing, so it can never undo a later switch.
-    const after = options.answersAsk ? before : await claudeAccounts.selectAccount(accountId)
+    const after = options.answersAsk
+      ? await claudeAccounts.withSystemDefaultSignInStatus(before)
+      : await claudeAccounts.selectAccount(accountId)
     const account = before.accounts.find((candidate) => candidate.id === accountId)
     const target: ClaudeAccountSelectionTarget = account
       ? getClaudeSelectionTargetForAccount(account)
@@ -242,7 +244,7 @@ export class RuntimeAccountController {
   ): Promise<CodexRateLimitResetRpcResult> {
     const { claudeAccounts, codexAccounts } = this.requireServices()
     const result = await codexAccounts.consumeRateLimitResetCredit(idempotencyKey, expectedScope)
-    return toCodexRateLimitResetRpcResult(result, claudeAccounts.listAccounts())
+    return toCodexRateLimitResetRpcResult(result, await claudeAccounts.listAccountsAsync())
   }
 
   removeClaude(accountId: string): Promise<ClaudeRateLimitAccountsState> {
@@ -281,7 +283,9 @@ export class RuntimeAccountController {
 
   renameAccount(provider: ManagedAccountNameProvider, id: string, name: string | null) {
     const { claudeAccounts, codexAccounts } = this.requireServices()
-    return (provider === 'claude' ? claudeAccounts : codexAccounts).renameAccount(id, name)
+    return provider === 'claude'
+      ? claudeAccounts.withSystemDefaultSignInStatus(claudeAccounts.renameAccount(id, name))
+      : codexAccounts.renameAccount(id, name)
   }
 
   addCodexFromHome(

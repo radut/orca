@@ -120,29 +120,24 @@ export async function acquireOwner(
     }
     // A switch during acquisition leaves this child's account unknown until it can restart.
     const currentLink = linkedChatAccount(record)
-    const accountKey =
-      acquired.accountKey ??
-      (linkedAccount?.accountId === currentLink?.accountId &&
+    const linkedKey =
+      linkedAccount?.accountId === currentLink?.accountId &&
       linkedAccount?.switchedAt === currentLink?.switchedAt
         ? linkedAccount?.accountId
-        : undefined)
-    const launchedAccountId = acquired.launchedAccountId ?? accountKey
+        : undefined
+    const selectedAccountKey = acquired.accountKey ?? linkedKey
+    const launchAccount =
+      acquired.launchAccount.kind === 'fresh' && acquired.launchAccount.accountId === undefined
+        ? {
+            ...acquired.launchAccount,
+            accountId: acquired.accountKey === undefined ? linkedKey : undefined
+          }
+        : acquired.launchAccount
     const proved = await input.store.proveOwner({
       sessionId: record.sessionId,
       fence,
       ...(acquired.link ? { link: acquired.link } : {}),
-      ...(acquired.accountHome ? { launchedAccountHome: acquired.accountHome } : {}),
-      ...(launchedAccountId ? { launchedAccountId } : {}),
-      ...(acquired.reattached ? { reattached: true as const } : {}),
-      ...(acquired.movedAccountHome ? { movedAccountHome: acquired.movedAccountHome } : {}),
-      ...(acquired.accountRecipe
-        ? {
-            accountAcquisition: {
-              generation: acquired.acquisitionGeneration,
-              recipe: acquired.accountRecipe
-            }
-          }
-        : {}),
+      launchAccount,
       now: input.now()
     })
     if (record.lease.claimStatus !== 'live') {
@@ -155,10 +150,18 @@ export async function acquireOwner(
         input.telemetryCaller ?? (() => input.callerKey)
       )
     }
+    const accountHome =
+      acquired.launchAccount.kind === 'kept'
+        ? proved.launchedAccount?.accountHome
+        : acquired.launchAccount.kind === 'fresh'
+          ? acquired.launchAccount.accountHome
+          : undefined
+    // Reattached children keep their launch account, not the selection resolved at reattach.
+    const accountKey = acquired.launchAccount.kind === 'kept' ? undefined : selectedAccountKey
     return {
       record: proved,
       acquisitionGeneration: acquired.acquisitionGeneration,
-      ...(acquired.accountHome ? { accountHome: acquired.accountHome } : {}),
+      ...(accountHome ? { accountHome } : {}),
       ...(accountKey !== undefined ? { accountKey } : {})
     }
   } catch (error) {

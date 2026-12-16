@@ -30,6 +30,7 @@ export type PersistedUIWriteBaseline = {
   hideWorkspacesByStatus: boolean
   hiddenWorkspaceStatusIds: readonly string[]
   hideWorkspacesFromOtherDevices: boolean
+  hidePoppedOutWorkspaces: boolean
   alwaysShowDefaultBranchWorkspace: boolean
   explorerDisplayRootByWorktree: Record<string, string>
   showDotfilesByWorktree: Record<string, boolean>
@@ -68,6 +69,7 @@ const PERSISTED_UI_WRITE_BASELINE_FIELD_SET = {
   hideWorkspacesByStatus: true,
   hiddenWorkspaceStatusIds: true,
   hideWorkspacesFromOtherDevices: true,
+  hidePoppedOutWorkspaces: true,
   alwaysShowDefaultBranchWorkspace: true,
   explorerDisplayRootByWorktree: true,
   showDotfilesByWorktree: true,

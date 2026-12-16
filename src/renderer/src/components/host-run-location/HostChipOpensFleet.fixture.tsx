@@ -1,4 +1,3 @@
-import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
 import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
 import { defineFixture } from '../../component-fixtures/component-fixture'
@@ -7,6 +6,7 @@ import { FIXTURE_AT, fixtureFleetHost } from '../fleet/fleet-fixture-hosts'
 import { HostRunLocationChipView } from './HostRunLocationChip'
 import type { HostRunLocationView } from './use-host-run-location'
 import type { FleetSnapshot } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 // Made-up hosts: fixtures never show a real machine's name.
 const SERVER_A: HostRunLocationView = {
@@ -102,7 +102,7 @@ const environment = (id: string, name: string) => ({
 })
 
 function ChipThenFleet({ view }: { view: HostRunLocationView }): React.JSX.Element {
-  const fleetOpen = useAppStore((s) => s.activeView === 'fleet')
+  const fleetOpen = useAppStoreKey('activeView', (activeView) => activeView === 'fleet')
   return (
     <div className="flex flex-col bg-background">
       <div className="flex items-center gap-1 bg-sidebar p-2 text-[13px] text-sidebar-foreground">

@@ -2,6 +2,7 @@ import {
   captureWithTextBudget,
   OPENCODE_CAPTURE_RECORD_LIMIT
 } from '../opencode/sqlite/opencode-transcript-capture-limits'
+import { openOpenCodeDatabaseReadonly } from '../opencode/sqlite/session-scanner-opencode-sqlite-open'
 import type {
   AiVaultSession,
   AiVaultSessionPreviewMessage
@@ -25,7 +26,6 @@ import {
   parseOpenCode2MessageRow
 } from './session-scanner-opencode2-message'
 import type SyncDatabase from '../../../sqlite/sync-database'
-import { openOpenCodeDatabaseReadonly } from '../opencode/sqlite/session-scanner-opencode-sqlite-open'
 import { columnExists, tableExists } from '../../../opencode-usage/schema-helpers'
 import {
   sessionTokenTotal,
@@ -66,6 +66,10 @@ type PreviewRow = {
   type: string | null
   data: string
   time_created: number
+}
+
+function openReadonlyDatabase(dbPath: string): SyncDatabase {
+  return openOpenCodeDatabaseReadonly(dbPath)
 }
 
 function canReadOpenCode2Sessions(db: SyncDatabase): boolean {
@@ -243,7 +247,7 @@ export async function parseOpenCode2SqliteSession(args: {
   const { dbPath, sessionId, platform } = args
   let db: SyncDatabase | null = null
   try {
-    db = openOpenCodeDatabaseReadonly(dbPath)
+    db = openReadonlyDatabase(dbPath)
     if (!canReadOpenCode2Sessions(db)) {
       return null
     }

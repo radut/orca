@@ -41,7 +41,7 @@ export async function cancelStructuredAgentSessionPrompt(
   }
   const route = ctx.adapter.routePromptCancel?.({
     sessionId: ctx.sessionId,
-    itemId: validated.item.itemId,
+    itemId: input.prompt.itemId,
     prompt: validated.prompt
   })
   if (await isEndedGenerationPrompt(ctx, validated)) {

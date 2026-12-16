@@ -19,11 +19,15 @@ import { appStoreActions } from '@/store/actions'
 import { selectWorkspaceStatusesForHost } from '@/store/workspaces/status/host-workspace-status-columns'
 import { useActiveWorktree } from '@/store/workspaces/selection/use-selected-worktree'
 import { getWorkspaceStatus } from '../../../../shared/workspace/status/workspace-statuses'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 const CLOSE_LINGER_MS = 300
 
 export default function WorkspaceStatusPicker(): React.JSX.Element | null {
-  const visible = useAppStore((s) => s.activeModal === 'workspace-status-picker')
+  const visible = useAppStoreKey(
+    'activeModal',
+    (activeModal) => activeModal === 'workspace-status-picker'
+  )
   const [lingering, setLingering] = useState(visible)
   useEffect(() => {
     if (visible) {
@@ -48,9 +52,9 @@ function WorkspaceStatusPickerContent({ visible }: { visible: boolean }): React.
   const t = useTranslate()
   const closeModal = appStoreActions.closeModal
   const worktree = useActiveWorktree()
-  const workspaceStatuses = useAppStore((s) => s.workspaceStatuses)
-  const hostWorkspaceStatuses = useAppStore((s) => s.hostWorkspaceStatuses)
-  const removedRuntimeEnvironmentIds = useAppStore((s) => s.removedRuntimeEnvironmentIds)
+  const workspaceStatuses = useAppStoreKey('workspaceStatuses')
+  const hostWorkspaceStatuses = useAppStoreKey('hostWorkspaceStatuses')
+  const removedRuntimeEnvironmentIds = useAppStoreKey('removedRuntimeEnvironmentIds')
   // Why: a paired host offers its own columns, so its workspaces see them here too.
   const statuses = useMemo(
     () =>

@@ -1,7 +1,7 @@
 import * as DocumentPicker from 'expo-document-picker'
+import { FileMode } from 'expo-file-system'
 import * as ImagePicker from 'expo-image-picker'
 import {
-  ImageLibraryPermissionError,
   MOBILE_PICKED_FILE_MAX_BYTES,
   MobileFileTooLargeError,
   type MobilePickedFileSource,
@@ -37,10 +37,7 @@ type PickedFileAssets =
 
 // The Files app cannot reach the photo library on iOS, so recorded videos come from the library picker.
 async function launchLibraryVideos(): Promise<PickedFileAssets> {
-  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync()
-  if (!permission.granted) {
-    throw new ImageLibraryPermissionError()
-  }
+  // Expo’s OS library picker (PHPicker on iOS 14+, Photo Picker on Android) needs no permission preflight.
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['videos'],
     allowsMultipleSelection: true,
@@ -107,11 +104,11 @@ async function* readFileBytes(
   file: ReturnType<MobileImageFileFactory>,
   byteLength: number
 ): AsyncGenerator<Uint8Array> {
-  const handle = file.open()
+  const handle = file.open(FileMode.ReadOnly)
   try {
     let read = 0
     for (;;) {
-      const bytes = handle.readBytesSync(FILE_READ_CHUNK_BYTES)
+      const bytes = await handle.readBytes(FILE_READ_CHUNK_BYTES)
       if (bytes.byteLength === 0) {
         break
       }

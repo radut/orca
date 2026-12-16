@@ -16,10 +16,7 @@ import {
   nativeChatNoticeLook,
   type NativeChatNoticeTone
 } from '../../../../../../src/shared/native-chat/transcript/notices/native-chat-notice'
-import {
-  isTextBlock,
-  type NativeChatBlock
-} from '../../../../../../src/shared/native-chat/native-chat-types'
+import type { NativeChatBlock } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { readWholeAgentSessionFailureFact } from '../../../../../../src/shared/agent-session/failures/agent-session-failure'
 import { isAgentSessionSetupFailureKind } from '../../../../../../src/shared/agent-session/failures/agent-session-visible-failures'
 import { agentSessionFailureDetailText } from '../../../../../../src/shared/agent-session/failures/agent-session-failure-quoted-detail'
@@ -33,6 +30,7 @@ import {
   MobileNativeChatAutomaticSwitchDivider,
   MobileNativeChatCompactionDivider,
   MobileNativeChatDivider,
+  MobileNativeChatHarnessSwitchedDivider,
   mobileNativeChatDividerStylesSheet
 } from '../MobileNativeChatDivider'
 import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
@@ -43,7 +41,7 @@ import { mobileNativeChatNoticeStylesSheet } from './mobile-native-chat-notice-s
 import { MobileNativeChatToneIcon } from './MobileNativeChatToneIcon'
 import { nativeChatNoticeCopy } from './native-chat-notice-copy'
 import { MobileNativeChatHostStatusRow } from './MobileNativeChatHostStatusRow'
-import { noticeLineText } from './native-chat-notice-line-text'
+import { noticeLineText, quietNoticeText } from './native-chat-notice-line-text'
 import { nativeChatHostDetailText } from './native-chat-host-detail-text'
 import { nativeChatNoticeSignIn } from './native-chat-notice-sign-in'
 import { nativeChatReviewNoticeSummary } from './native-chat-review-notice-copy'
@@ -104,10 +102,7 @@ export function MobileNativeChatNoticeRow({
   }
 
   if (!notice) {
-    const text = blocks
-      .filter(isTextBlock)
-      .map((block) => block.text)
-      .join('\n')
+    const text = quietNoticeText(blocks, t)
     return text ? (
       <MobileNativeChatQuietNotice {...quiet}>{text}</MobileNativeChatQuietNotice>
     ) : null
@@ -203,7 +198,7 @@ export function MobileNativeChatNoticeRow({
     case 'compaction':
       return <MobileNativeChatCompactionDivider {...{ look, fontScale }} failureText={lineText} />
     case 'harness-switched':
-      return <MobileNativeChatDivider label={notice.text} fontScale={fontScale} />
+      return <MobileNativeChatHarnessSwitchedDivider look={look} fontScale={fontScale} />
     case 'context-handoff':
       return <MobileNativeChatContextHandoffRow {...{ look, fontScale, onLongPress }} />
     case 'automatic-switch':

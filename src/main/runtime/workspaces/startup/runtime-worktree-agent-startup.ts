@@ -147,6 +147,7 @@ export async function buildWorktreeStartupForDraft(
           ? { startupCommandDelivery: draftPlan.startupCommandDelivery }
           : {}),
         ...(draftPlan.env ? { env: draftPlan.env } : {}),
+        ...(draftPlan.sessionOptions ? { sessionOptions: draftPlan.sessionOptions } : {}),
         telemetry
       },
       launchRuntime
@@ -169,6 +170,7 @@ export async function buildWorktreeStartupForDraft(
         ? { startupCommandDelivery: startupPlan.startupCommandDelivery }
         : {}),
       ...(startupPlan.env ? { env: startupPlan.env } : {}),
+      ...(startupPlan.sessionOptions ? { sessionOptions: startupPlan.sessionOptions } : {}),
       telemetry
     },
     draftPaste: { agent, content },
@@ -215,9 +217,8 @@ export async function buildWorktreeStartupForAgent(
     sessionOptions:
       environment.sessionOptions ?? environment.toSessionOptions(environment.launchPreferences)
   })
-  const resolvedInputs = await declineProjectMcpForNewWorktree(settingsInputs, repo, environment)
   const prepared = await prepareWorktreeModelStartupInputs({
-    inputs: resolvedInputs,
+    inputs: await declineProjectMcpForNewWorktree(settingsInputs, repo, environment),
     cwd: repo.path,
     isWsl: !(launchRuntime instanceof Error) && isWslShellName(launchRuntime.pty.shellOverride)
   })
@@ -259,6 +260,7 @@ export async function buildWorktreeStartupForAgent(
         ? { startupCommandDelivery: startupPlan.startupCommandDelivery }
         : {}),
       ...(startupPlan.env ? { env: startupPlan.env } : {}),
+      ...(startupPlan.sessionOptions ? { sessionOptions: startupPlan.sessionOptions } : {}),
       telemetry: agentStartedTelemetry(agent, environment.launchSource)
     },
     launchRuntime,

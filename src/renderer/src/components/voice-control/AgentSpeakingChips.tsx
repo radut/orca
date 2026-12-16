@@ -3,7 +3,6 @@ import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { agentTypeToIconAgent } from '../../../../shared/agent-status/presentation/agent-type-icon-agent'
 import { formatAgentTypeLabel } from '../../../../shared/agent-status/presentation/agent-type-label'
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '@/store'
 import {
   useVoiceControlAgents,
   useVoiceControlOutputLevel,
@@ -11,6 +10,7 @@ import {
   useVoiceControlTranscriptPanelOpen,
   type VoiceControlAgentChip
 } from './voice-control-store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 type AgentSpeakingChipProps = {
   paneKey: string
@@ -22,7 +22,9 @@ type AgentSpeakingChipProps = {
 
 function AgentSpeakingChip({ paneKey, chip, outputLevel }: AgentSpeakingChipProps) {
   const t = useTranslate()
-  const entry = useAppStore((state) => state.agentStatusByPaneKey.get(paneKey))
+  const entry = useAppStoreKey('agentStatusByPaneKey', (agentStatusByPaneKey) =>
+    agentStatusByPaneKey.get(paneKey)
+  )
   const agentType = entry?.agentType
   // The user knows agents by their roster names ("oak"), not their provider type —
   // two Claude panes both labeled "Claude" told you nothing. Pane-less updates (watchdog

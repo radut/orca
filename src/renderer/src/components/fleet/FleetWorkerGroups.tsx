@@ -1,5 +1,4 @@
 import { Boxes, Monitor, MoreHorizontal, Server } from 'lucide-react'
-import { useAppStore } from '@/store'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -21,6 +20,7 @@ import { FleetHostMetricBars } from './FleetHostMetricBars'
 import { FLEET_STATE_DOT, FleetWorkerRemoveMenuItem } from './FleetWorkerRow'
 import { fleetTargetKey } from './fleet-coordinators'
 import type { FleetCoordinator } from './use-fleet-coordinator'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /** A coordinator's workers in two parts, VMs and machines then Kubernetes and pools, each grouped
  *  by machine or pool and each collapsible; renderEntry draws one worker (a compact row or a full
@@ -45,10 +45,10 @@ export function FleetWorkerGroups({
   const t = useTranslate()
   const coordinatorKey = coordinator.ref.key
   // A host chip opened Fleet on a host of this coordinator: the section holding it opens.
-  const revealHostId = useAppStore((s) =>
-    fleetTargetKey(s.fleetView.target) === coordinatorKey ? s.fleetView.hostId : null
+  const revealHostId = useAppStoreKey('fleetView', (fleetView) =>
+    fleetTargetKey(fleetView.target) === coordinatorKey ? fleetView.hostId : null
   )
-  const revealSeq = useAppStore((s) => s.fleetView.seq)
+  const revealSeq = useAppStoreKey('fleetView', (fleetView) => fleetView.seq)
   const revealSeqOf = (groups: FleetWorkerGroup[]): number | null =>
     revealHostId !== null &&
     groups.some(

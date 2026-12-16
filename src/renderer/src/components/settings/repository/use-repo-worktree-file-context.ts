@@ -7,6 +7,7 @@ import {
   parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { useAppStore } from '../../../store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useAppStoreWithHostStatuses } from '../../../store/slices/runtime-status/views/use-runtime-status-view'
 import { selectRuntimeAwareSshStatus } from '../../../store/slices/ssh/runtime-environment-ssh-selectors'
 import {
@@ -23,8 +24,8 @@ const EMPTY_WORKTREES: Worktree[] = []
 
 /** The repo's worktree that settings read files from (the active one, else the main one) and how to reach it on its host. */
 export function useRepoWorktreeFileContext(repo: Repo) {
-  const activeWorktreeId = useAppStore((state) => state.activeWorktreeId)
-  const repos = useAppStore((state) => state.repos)
+  const activeWorktreeId = useAppStoreKey('activeWorktreeId')
+  const repos = useAppStoreKey('repos')
   const allWorktreesForRepo = useAppStore(
     (state) => selectWorktreesByRepo(state)[repo.id] ?? EMPTY_WORKTREES
   )

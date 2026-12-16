@@ -254,7 +254,8 @@ export function revealActivationDeferredTabs(opts: {
     }
   }
   const next = grew ? new Set([...existing, ...immediateTabIds]) : existing
-  if (allTabIds.length > 0 && allTabIds.every((tabId) => next.has(tabId))) {
+  // No tabs left also ends the deferral; a kept restriction would block every tab created later.
+  if (allTabIds.every((tabId) => next.has(tabId))) {
     restrictions.delete(worktreeId)
     deferredMountTabIdsByWorktree.delete(worktreeId)
     return

@@ -3,8 +3,7 @@ import { loadClaudeAgentSdk } from './claude-agent-sdk-loader'
 import { claudeStartupAnswerObservation } from './child-process/claude-startup-answer-observation'
 import type { ProviderProcessSpawner } from '../provider-process/provider-process-spawn'
 import type * as ClaudeAgentSdk from '@anthropic-ai/claude-agent-sdk'
-import type { OnUserDialog, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk'
-import type { ClaudeAgentEndedHandlers } from './claude-agent-ended-abort'
+import type { CanUseTool, OnUserDialog, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk'
 import { spawnProcess } from '@orca/process-host'
 import { buildClaudeChildProcessEnv } from './child-process/claude-child-process-environment'
 import { withoutInheritedClaudeConfigDir } from './structured/launch/claude-config-dir-pin'
@@ -50,16 +49,19 @@ export type ClaudeStreamJsonLaunch = {
   relayChatKey?: string
 }
 
-/** `canUseTool` and `onElicitation`: the SDK handles request IDs, aborts and deduplication. */
-export type ClaudeStreamJsonConnectionHandlers = ClaudeAgentEndedHandlers & {
+export type ClaudeStreamJsonConnectionHandlers = {
   onMessage?: (message: Record<string, unknown>) => void
   /** Raw stdout before the SDK reads it, for state that must keep wire order with permission requests. */
   onStdout?: (chunk: Buffer | string) => void
   /** The connection is to an agent kept from before this app, ahead of any of its output; may
    *  return a raw stdout observer for the kept connection. */
   onReattach?: () => ((chunk: string) => void) | void
+  /** The SDK handles request IDs, aborts and deduplication; cannot combine with permissionPromptToolName. */
+  canUseTool?: CanUseTool
   /** `request_user_dialog` control; the CLI only emits kinds declared in `supportedDialogKinds`. */
   onUserDialog?: OnUserDialog
+  /** An MCP server's request for input; without it the SDK declines every one. */
+  onElicitation?: ClaudeAgentSdk.OnElicitation
   /** A transport/process fault; a physical root exit arrives marked observed and is followed by onExit. */
   onFault?: (error: Error) => void
   /** Report observed root exit once; expected stays true even after an unproven close attempt. */
@@ -80,6 +82,8 @@ export type ClaudeStreamJsonConnection = ClaudeControlSurface & {
   /** Settles once the CLI starts or its launch fails. */
   readonly spawned?: Promise<void>
   readonly closed: boolean
+  /** Its transport failed while no close was asked for and its agent was not seen to exit. */
+  readonly faulted?: boolean
   /** What the ladder has observed so far; read after a `close()` that returned false. */
   readonly exitVerdict: ClaudeChildExitVerdict
   readonly executableMissing?: boolean
@@ -118,7 +122,8 @@ export async function openClaudeStreamJsonConnection(
       env: withOrcaClaudeChatEntrypoint(env, process.platform),
       pathToClaudeCodeExecutable: launch.pathToClaudeCodeExecutable,
       spawnClaudeCodeProcess: spawner.spawn,
-      ...spawner.agentEndedHandlers(handlers),
+      ...spawner.agentEndedCanUseTool(handlers.canUseTool),
+      ...spawner.agentEndedOnElicitation(handlers.onElicitation),
       ...(handlers.onUserDialog ? { onUserDialog: handlers.onUserDialog } : {})
     }
   })
@@ -310,6 +315,9 @@ export async function openClaudeStreamJsonConnection(
     },
     get closed() {
       return closing || managed.rootVerdict === 'exited' || terminalError !== null
+    },
+    get faulted() {
+      return terminalError !== null && !closing && managed.rootVerdict !== 'exited'
     },
     get executableMissing() {
       return managed.executableMissing

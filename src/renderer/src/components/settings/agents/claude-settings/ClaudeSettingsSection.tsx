@@ -3,7 +3,6 @@ import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/
 import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   getRuntimeTargetHostId,
@@ -18,6 +17,7 @@ import { ClaudeSettingsEditor } from './ClaudeSettingsEditor'
 import type { ClaudeProjectFiles } from './claude-settings-scope-files'
 import { useClaudeSettingsScopes } from './use-claude-settings-scopes'
 import { CLAUDE_SETTINGS_SECTION_ID } from './claude-settings-section-id'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 export function ClaudeSettingsSection({
   hostScope
@@ -28,8 +28,8 @@ export function ClaudeSettingsSection({
   const environmentId = runtimeTargetEnvironmentId(hostScope.target)
   // A stable target, so the files are not reread on every render.
   const target = useMemo(() => runtimeTargetForOwnerEnvironment(environmentId), [environmentId])
-  const repos = useAppStore((state) => state.repos)
-  const activeWorktreeId = useAppStore((state) => state.activeWorktreeId)
+  const repos = useAppStoreKey('repos')
+  const activeWorktreeId = useAppStoreKey('activeWorktreeId')
   const hostRepos = useMemo(() => {
     const hostId = getRuntimeTargetHostId(target)
     return repos.filter((repo) => getRepoExecutionHostId(repo) === hostId)

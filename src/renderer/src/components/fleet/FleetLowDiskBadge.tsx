@@ -1,5 +1,4 @@
 import { Badge } from '@/components/ui/badge'
-import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -9,6 +8,7 @@ import {
 import type { FleetHost } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { isLowDisk } from '../../../../shared/workspace-disk-space/space-reclaim-classify'
 import { openSpaceReclaim } from '../status-bar/workspace-storage/reclaim/space-reclaim-open-store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /** "Low disk" on a host row; opens Space on it when this window can reach that host. */
 export function FleetLowDiskBadge({
@@ -21,8 +21,8 @@ export function FleetLowDiskBadge({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const res = host.facts?.resources ?? null
-  const paired = useAppStore((s) =>
-    s.runtimeEnvironments.some((env) => env.id === host.environmentId)
+  const paired = useAppStoreKey('runtimeEnvironments', (runtimeEnvironments) =>
+    runtimeEnvironments.some((env) => env.id === host.environmentId)
   )
   if (!res || !isLowDisk(res.diskFreeMib, res.diskTotalMib)) {
     return null

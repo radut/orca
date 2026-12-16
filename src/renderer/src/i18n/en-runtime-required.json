@@ -12,6 +12,10 @@
         "reviewBody_other": "{{count}} Antigravity sessions weren't moved to {{next}}."
       }
     },
+    "automaticSwitchReason": {
+      "allCoolingDownModel": "All saved {{agent}} accounts are out of {{model}} usage. This chat will continue once one resets.",
+      "allCoolingDownUnnamedModel": "All saved {{agent}} accounts are out of this model's usage. This chat will continue once one resets."
+    },
     "claude": {
       "switchSessions": {
         "body_one": "{{count}} Claude session is still running on {{previous}}. Restarting continues the conversation on {{next}}. Busy sessions stop their current work and restart now.",
@@ -50,11 +54,16 @@
     "hermesProduct": "Hermes Agent",
     "kiloProduct": "Kilo CLI",
     "kimiProduct": "Kimi Code",
+    "machinesCount": "{{count}} machines",
+    "machinesCount_one": "{{count}} machine",
+    "machinesCount_other": "{{count}} machines",
     "mimoCodeProduct": "MiMo Code",
     "ompProduct": "OMP",
     "opencode2Product": "OpenCode 2",
     "opencodeProduct": "OpenCode",
     "qwenCodeProduct": "Qwen Code",
+    "retryFailedCount_one": "Retry failed ({{count}})",
+    "retryFailedCount_other": "Retry failed ({{count}})",
     "statusCount_one": "{{count}} CLI update",
     "statusCount_other": "{{count}} CLI updates",
     "toastDone_one": "{{count}} CLI updated",
@@ -62,7 +71,9 @@
     "toastFailedCount_one": "{{count}} update failed",
     "toastFailedCount_other": "{{count}} updates failed",
     "toastUpdating_one": "Updating {{current}} of {{count}} CLI",
-    "toastUpdating_other": "Updating {{current}} of {{count}} CLIs"
+    "toastUpdating_other": "Updating {{current}} of {{count}} CLIs",
+    "updateAllCount_one": "Update all ({{count}})",
+    "updateAllCount_other": "Update all ({{count}})"
   },
   "agentLaunch": {
     "opencode": {
@@ -73,16 +84,7 @@
       "versionUnreadable": "Orca could not read the OpenCode version. Run the configured OpenCode command with --version to check its output, or omit the model choice."
     }
   },
-  "agentLogins": {
-    "notices": {
-      "allExhaustedAt": "Next reset: {{time}}. Orca changes to that account and continues then.",
-      "allExhaustedTitle": "Every {{agent}} account has used up its usage",
-      "allExhaustedUnknown": "Orca changes to the first account with usage again and continues then.",
-      "switchedBody": "Usage ran out on {{from}}; stopped work continues on {{account}}."
-    }
-  },
   "agentPicker": {
-    "searchAllModelsAndAgents": "Search all models and agents",
     "searchModels": "Search models"
   },
   "aiVault": {
@@ -138,6 +140,8 @@
         "activitySubagentCount_other": "{{count}} subagents running"
       },
       "NativeChatResumeToast": {
+        "didntResumeOn_one": "{{count}} agent didn’t resume on {{machine}}.",
+        "didntResumeOn_other": "{{count}} agents didn’t resume on {{machine}}.",
         "failedSome_one": "Resume failed: {{count}}/{{total}}",
         "failedSome_other": "Resume failed: {{count}}/{{total}}",
         "groupNeedsYou_one": "Needs you · {{count}}",
@@ -1767,6 +1771,18 @@
         "zapier": "Run actions in the apps you set up in Zapier"
       }
     },
+    "batchMenu": {
+      "deleteConfirm_one": "Delete {{count}} bot",
+      "deleteConfirm_other": "Delete {{count}} bots",
+      "deleteCount_one": "Delete {{count}} Bot…",
+      "deleteCount_other": "Delete {{count}} Bots…",
+      "deleteTitle_one": "Delete {{count}} bot?",
+      "deleteTitle_other": "Delete {{count}} bots?",
+      "pauseCount_one": "Pause {{count}} Bot",
+      "pauseCount_other": "Pause {{count}} Bots",
+      "resumeCount_one": "Resume {{count}} Bot",
+      "resumeCount_other": "Resume {{count}} Bots"
+    },
     "chats": {
       "moreMatches_one": "{{count}} more match. Search for more of a name to narrow it.",
       "moreMatches_other": "{{count}} more matches. Search for more of a name to narrow it.",
@@ -1959,6 +1975,7 @@
       "askedYou": "{{bot}} asked you",
       "couldNotFinish": "{{bot}} couldn't finish",
       "folderMissing": "\"{{automation}}\" couldn't start because the bot's folder is missing.",
+      "notDelivered": "\"{{automation}}\" couldn't deliver its result.",
       "sessionRefused": "\"{{automation}}\" couldn't start.",
       "turnEnded": "\"{{automation}}\" ended before it finished.",
       "webhookHourlyCap": "\"{{automation}}\" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it.",
@@ -2053,6 +2070,10 @@
       "removeAllPrompt_one": "Remove all {{count}}?",
       "removeAllPrompt_other": "Remove all {{count}}?"
     },
+    "windowMenu": {
+      "openCountInNewWindow_one": "Open {{count}} Bot in New Window",
+      "openCountInNewWindow_other": "Open {{count}} Bots in New Window"
+    },
     "workspaces": {
       "moreAgents": "{{count}} more agents",
       "moreAgents_one": "{{count}} more agent",
@@ -2116,6 +2137,14 @@
       "selectedElements_other": "{{count}} elements selected"
     },
     "import": {
+      "result": {
+        "cookiesCount_one": "{{count}} cookie imported",
+        "cookiesCount_other": "{{count}} cookies imported",
+        "historyCount_one": "{{count}} page imported",
+        "historyCount_other": "{{count}} pages imported",
+        "passwordsCount_one": "{{count}} password added",
+        "passwordsCount_other": "{{count}} passwords added"
+      },
       "sites": {
         "cookieCount_one": "{{count}} cookie",
         "cookieCount_other": "{{count}} cookies",
@@ -2279,9 +2308,7 @@
         "cleared": "Arrived before the chat was cleared. It won't go to {{name}}.",
         "notRead": "{{name}} hasn't read this yet. It goes with your next message.",
         "openRun": "Open run",
-        "read": "{{name}} read this with your next message.",
-        "sentWithMany": "Sent with {{count}} automation results",
-        "sentWithOne": "Sent with 1 automation result"
+        "read": "{{name}} read this with your next message."
       },
       "automationRun": {
         "accessibleName": "Automation run. {{label}}: {{name}}. {{reason}}.",
@@ -2553,6 +2580,7 @@
         "antigravityAccountTypeUnsupported": "Antigravity does not support the selected account type. Update Antigravity or change the account type in Settings.",
         "antigravityApiKeyMissing": "No Gemini API key is saved for Antigravity, and GEMINI_API_KEY isn't set. Add a key under Settings → Accounts → Antigravity.",
         "antigravityApiKeyUnreadable": "The Gemini API key saved for Antigravity can't be read on this computer. Save it again under Settings → Accounts → Antigravity.",
+        "antigravityAuthUnreachable": "Antigravity couldn't reach Google to verify your sign-in.",
         "antigravityCloudProjectMissing": "Google Agent Platform needs a Google Cloud project. Run `gcloud config set project <id>` or enter one in Settings.",
         "antigravityNotSignedIn": "Antigravity isn't signed in. Sign in under Settings → Accounts → Antigravity. Then send your message again.",
         "antigravitySystemNotSignedIn": "Antigravity isn't signed in. Sign in by running `agy` on the computer running this chat, then send your message again.",
@@ -2666,6 +2694,7 @@
         "sendToTryAgain": "Send your message to try again.",
         "sessionBackendChanged": "Antigravity is signed in differently now, so this chat continues in a new conversation that includes its earlier messages.",
         "sessionNotRestored": "{{agent}} couldn't reopen its earlier session, so this chat continues in a new one. {{agent}} doesn't remember the earlier messages.",
+        "sessionReplacedForMcpServers": "This chat's saved conversation may have an outdated MCP server setup, so it continues in a new conversation with its earlier messages.",
         "sessionRestoredWithHistory": "{{agent}} couldn't reopen its earlier session, so this chat continues in a new conversation that includes its earlier messages.",
         "signInFirst": "Sign in first.",
         "signInThenRunCommand": "Sign in, then run /{{command}} again.",
@@ -3109,7 +3138,9 @@
         "waitForCommand": "Wait for the /compact or /clear to finish.",
         "waitForStart": "Wait for the agent to finish starting.",
         "waitForTurn": "Wait for the agent to finish responding, or stop it.",
-        "waitMoment": "Wait a moment."
+        "waitForWorkerTask": "Try again after that task ends.",
+        "waitMoment": "Wait a moment.",
+        "workerTaskOpen": "This chat still has an open worker task."
       }
     },
     "notes": {
@@ -3351,170 +3382,9 @@
       "textMatchCount_other": "{{count}} text matches"
     }
   },
-  "fleet": {
-    "age": {
-      "days": "{{n}} d ago",
-      "hours": "{{n}} h ago",
-      "minutes": "{{n}} min ago",
-      "seconds": "{{n}} s ago"
-    },
-    "agents": {
-      "idle": "{{n}} idle",
-      "many": "{{n}} agents: {{states}}",
-      "none": "No agents running",
-      "one": "1 agent: {{states}}",
-      "stateIdle": "idle",
-      "stateStopped": "stopped",
-      "stateWaiting": "waiting",
-      "stateWorking": "working",
-      "waiting": "{{n}} waiting",
-      "working": "{{n}} working"
-    },
-    "coordinator": {
-      "basic": "Basic mode: one coordinator, no standby",
-      "ha": "HA: leader {{leader}} since {{since}}; last takeover {{takeover}}; replica lag {{lag}}",
-      "unavailable": "HA on; its status is not available now"
-    },
-    "event": {
-      "commitsShared": "Commits shared from {{from}} to {{to}}: {{what}}",
-      "drainEnded": "{{name}} takes work again",
-      "drainStarted": "Draining {{name}}",
-      "filesSent": "Files sent from {{from}} to {{to}}: {{what}}",
-      "hostAway": "{{name}} went away ({{reason}})",
-      "hostLeft": "{{name}} left the fleet",
-      "hostLive": "{{name}} answers again",
-      "hostLost": "{{name}} lost ({{reason}})",
-      "hostRemoved": "{{name}} was removed",
-      "hostRemovedFenced": "{{name}} was removed; {{count}} workers on it were stopped",
-      "hostRestarted": "{{name}} restarted",
-      "hostSuspect": "{{name}} stopped answering",
-      "hostWoke": "{{name}} woke up",
-      "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}",
-      "movedFresh": "A worker moved from {{from}} to {{to}} and started over",
-      "poolFailed": "Pool {{pool}}: {{name}} failed",
-      "poolGrew": "Pool {{pool}} grew: {{name}}",
-      "poolRemoved": "Pool {{pool}}: {{name}} removed",
-      "poolResumed": "Pool {{pool}}: {{name}} resumed",
-      "poolSuspended": "Pool {{pool}}: {{name}} suspended",
-      "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}",
-      "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
-      "spaceReclaimed": "Space freed on {{name}}: {{reason}}",
-      "startBlocked": "A start was refused: {{reason}}",
-      "startQueued": "A start is waiting: {{reason}}"
-    },
-    "history": {
-      "aPod": "a pod",
-      "busyToday": "busy {{time}}",
-      "failuresToday": "failed: {{n}}",
-      "hoursMinutes": "{{h}} h {{m}} min",
-      "jobsToday": "jobs today: {{n}}",
-      "outcome": {
-        "done": "done",
-        "failed": "failed",
-        "moved": "moved",
-        "stopped": "stopped"
-      },
-      "pod": {
-        "created": "{{name}} started",
-        "deleted": "{{name}} removed",
-        "failed": "{{name}} failed",
-        "resumed": "{{name}} resumed",
-        "suspended": "{{name}} suspended"
-      },
-      "poolPod": "pool {{pool}}, pod {{name}}",
-      "thisComputer": "this computer",
-      "underMinute": "under 1 min"
-    },
-    "host": {
-      "full": "full, takes no new work ({{reason}})"
-    },
-    "join": {
-      "error": {
-        "poolFull": "The pool has no free seat.",
-        "poolUnknown": "That pool no longer exists.",
-        "publicAddress": "The coordinator has only a public address. Workers join over a private network."
-      },
-      "expired": "expired",
-      "expires": "expires {{at}}",
-      "joined": "{{n}} joined",
-      "noExpiry": "no expiry",
-      "ondemand": {
-        "agentsShort": "{{used}}/{{slots}} agents",
-        "short": "{{busy}} busy · {{idle}} idle · {{starting}} starting / {{max}}",
-        "waitingManager": "Waiting for its manager to join"
-      },
-      "revoked": "revoked",
-      "ttlHour": "1 hour",
-      "ttlHours": "{{n}} hours",
-      "ttlMinutes": "{{n}} minutes",
-      "usedOf": "{{n}} of {{max}} used"
-    },
-    "move": {
-      "ramFree": "{{ram}} free"
-    },
-    "pool": {
-      "membersLine": "{{busy}} busy · {{idle}} idle · {{starting}} starting of {{max}}"
-    },
-    "queuedMove": {
-      "badge": "Moving to {{host}} after this turn",
-      "moving": "Moving to {{host}}…",
-      "queued": "Queued: moves to {{host}} when the current turn ends"
-    },
-    "reason": {
-      "awayTtl": "away too long",
-      "evidenceGone": "its pod or volume is gone",
-      "owner": "marked by you",
-      "poolSuspended": "pool member suspended",
-      "silent": "silent past the grace period",
-      "sleepNotice": "sleep notice",
-      "userConfirmed": "confirmed lost by you"
-    },
-    "removeHost": {
-      "force_one": "Stop {{count}} worker and remove",
-      "force_other": "Stop {{count}} workers and remove"
-    },
-    "state": {
-      "away": "Away",
-      "left": "Left",
-      "live": "Live",
-      "lost": "Lost",
-      "noPlaced": "No placed workers",
-      "suspect": "Not answering",
-      "workerRunning": "1 worker running",
-      "workersRunning": "{{n}} workers running"
-    },
-    "transfer": {
-      "commits": "{{n}} commits at {{ref}}",
-      "files": "{{n}} files in {{inbox}}",
-      "sharedFrom": "Shared from {{other}}: {{what}}",
-      "sharedWith": "Shared with {{other}}: {{what}}"
-    },
-    "tree": {
-      "diskFree": "{{free}} disk free",
-      "workers": "{{n}} workers",
-      "workersOf": "{{n}} of {{max}} workers"
-    },
-    "trustDialog": {
-      "coordinatorLogins": "Logins from coordinator",
-      "coordinatorLoginsHelp": "This coordinator lends its Claude and Codex logins to every agent it starts there. Full access.",
-      "notApproved": "Not approved yet",
-      "notApprovedHelp": "Not approved yet: choose how agents sign in. It takes no work until then.",
-      "systemLogin": "Worker system login",
-      "systemLoginHelp": "Agents run on this coordinator’s selected Claude or Codex account through its credential gateway and follow your switches; the login never leaves this coordinator. Without the gateway they use the login signed in on that host."
-    },
-    "usage": {
-      "cpu": "CPU {{value}}%",
-      "ram": "RAM {{value}}"
-    },
-    "worker": {
-      "accountFollows": "on {{account}} (follows your selection)",
-      "accountKept": "on {{account}}",
-      "accountLimited": "{{account}} at its usage limit",
-      "accountOld": "still on {{account}}, not your selected account",
-      "accountOrdinal": "Account {{n}}",
-      "accountSystem": "System default",
-      "continueOn": "Continue on {{account}}"
-    }
+  "gitGraph": {
+    "moreRefs_one": "{{count}} more branch or tag",
+    "moreRefs_other": "{{count}} more branches and tags"
   },
   "hostCopy": {
     "antigravityIdentifyUnreachable": "Could not reach Google to identify the Antigravity account; nothing was saved.",
@@ -3522,6 +3392,8 @@
     "antigravityKeychainUnanswered": "The keychain didn't answer. Unlock it and try again.",
     "antigravityMultipleSignInRequests": "Antigravity started more than one Google sign-in request.",
     "antigravitySigningInSelectLater": "Antigravity is signing in. Select an account after it finishes.",
+    "claudeUnrenderableContent": "Claude sent content Orca cannot display yet",
+    "commandNotStarted": "The command has not started yet.",
     "desktopClientSteps": "In Google Cloud Console, open Credentials ({{page}}), choose Create credentials › OAuth client ID › Desktop app, then click Download JSON in the \"OAuth client created\" dialog.",
     "gitAmInProgress": "Finish or abort the git am in progress before committing.",
     "googleClientFileDamaged": "This Desktop app client file is damaged. {{steps}}",
@@ -3550,6 +3422,7 @@
     "noMergeInProgress": "There is no merge in progress.",
     "orcaAccountOrgNotApproved": "This device is managed by your organization. Sign in with an account belonging to an approved organization.",
     "orcaAccountOrgPolicyInvalid": "This device has an invalid organization policy ({{error}}). Contact your IT administrator.",
+    "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Orca cancelled it.",
     "rebaseStateChanged": "Rebase state changed while checking.",
     "skillSourceAntigravityPlugin": "Antigravity plugin {{plugin}}",
     "skillSourceClaudePlugin": "Claude plugin {{plugin}}",
@@ -3573,6 +3446,7 @@
   },
   "menu": {
     "about": "About Orca",
+    "bringAllToFront": "Bring All to Front",
     "hide": "Hide Orca",
     "hideOthers": "Hide Others",
     "minimize": "Minimize",
@@ -3581,6 +3455,12 @@
     "toggleFullScreen": "Toggle Full Screen",
     "unhide": "Show All",
     "zoom": "Zoom"
+  },
+  "newWorkspace": {
+    "memberBaseBranches": {
+      "selected_one": "{{count}} of {{total}}",
+      "selected_other": "{{count}} of {{total}}"
+    }
   },
   "perfNotices": {
     "hiddenTabs": {
@@ -3655,6 +3535,8 @@
     },
     "endTerminalsWithNoTab_one": "End {{count}} terminal with no tab",
     "endTerminalsWithNoTab_other": "End {{count}} terminals with no tab",
+    "killAllTerminals_one": "Force-quits 1 terminal. Any unsaved work in its pane is lost. This can't be undone.",
+    "killAllTerminals_other": "Force-quits {{count}} terminals. Any unsaved work in their panes is lost. This can't be undone.",
     "pty": {
       "count_one": "{{count}} PTY",
       "count_other": "{{count}} PTYs",
@@ -3680,14 +3562,14 @@
       "alreadyPairedWslHost": "This server is already paired as \"{{name}}\". Orca manages it as a WSL host, so its pairing cannot be replaced here.",
       "hostSaveFailed": "Orca verified the host but could not save it. Check local settings storage and try again.",
       "idNeedsNewerOrca": "A server with this id already exists in a format that needs a newer version of Orca.",
-      "installLinkExpired": "This install link has expired. Make a new install command.",
-      "installLinkNotOffered": "The server offers no pairing for this link: it is still starting, or the link was used already.",
-      "installLinkProofMismatch": "The server at this address could not prove it was installed with this link. Nothing was paired.",
-      "installLinkStarting": "The new server does not answer yet. Wait until it has started, then try again.",
       "invalidPairingCode": "Invalid pairing code. Expected an orca://pair?... URL or bare pairing payload.",
       "managedDeployment": "Orca runs this server on an SSH host for you; its pairing cannot be replaced or removed here. To decommission it, run `orca environment stop --environment <name> --yes` or use Settings > Orca on your SSH hosts; for a host that is gone, run `orca environment forget --environment <name> --yes`.",
       "nameTaken": "A server named \"{{name}}\" already exists.",
       "repairCloudWorkspace": "This server belongs to a cloud workspace, which pairs it again when it resumes.",
+      "installLinkStarting": "The new server does not answer yet. Wait until it has started, then try again.",
+      "installLinkNotOffered": "The server offers no pairing for this link: it is still starting, or the link was used already.",
+      "installLinkExpired": "This install link has expired. Make a new install command.",
+      "installLinkProofMismatch": "The server at this address could not prove it was installed with this link. Nothing was paired.",
       "repairSaveFailed": "Orca verified the server but could not save the new pairing. Check local settings storage and try again.",
       "selfPairingCode": "This pairing code is for this Orca itself. Generate the code on the other computer instead.",
       "sshAccessChangePending": "This server's SSH access change didn't finish. Retry or cancel it under Settings > Remote Orca Servers > SSH access for paired servers before replacing its pairing or removing it.",
@@ -4073,6 +3955,10 @@
         "targetNotFolder": "\"{{name}}\" already exists at this location and is not a folder."
       }
     },
+    "windowMenu": {
+      "openCountInNewWindow_one": "Open {{count}} Workspace in New Window",
+      "openCountInNewWindow_other": "Open {{count}} Workspaces in New Window"
+    },
     "wslHosts": {
       "addErrors": {
         "alreadyAdded": "{{distro}} is already a host.",
@@ -4131,6 +4017,12 @@
       "deleteUntrackedFilesDescription_other": "This will permanently delete these {{count}} untracked files. This cannot be undone.",
       "unstagedFilesIncludingUntrackedDescription_one": "This will revert unstaged changes and permanently delete any untracked files among {{count}} file. This cannot be undone.",
       "unstagedFilesIncludingUntrackedDescription_other": "This will revert unstaged changes and permanently delete any untracked files among these {{count}} files. This cannot be undone."
+    },
+    "multiRepo": {
+      "selectedCount_one": "1 file selected",
+      "selectedCount_other": "{{count}} files selected",
+      "stagedCount_one": "{{count}} staged only",
+      "stagedCount_other": "{{count}} staged only"
     },
     "textGeneration": {
       "errors": {
@@ -4258,6 +4150,10 @@
       }
     }
   },
+  "tabWindow": {
+    "chip_one": "{{count}} tab in {{window}}",
+    "chip_other": "{{count}} tabs in {{window}}"
+  },
   "taskProviders": {
     "linear": {
       "truncated": {
@@ -4275,6 +4171,20 @@
     }
   },
   "terminal": {
+    "codexRestart": {
+      "bulkDeferredRemoteNote_one": "{{count}} remote session will restart when opened.",
+      "bulkDeferredRemoteNote_other": "{{count}} remote sessions will restart when opened.",
+      "bulkQueuedRemote_one": "Queued {{count}} remote Codex session to restart on {{account}} when opened.",
+      "bulkQueuedRemote_other": "Queued {{count}} remote Codex sessions to restart on {{account}} when opened.",
+      "bulkRestarting_one": "Restarting {{count}} Codex session on {{account}}.",
+      "bulkRestarting_other": "Restarting {{count}} Codex sessions on {{account}}.",
+      "confirmFreshSessions_one": "{{count}} starts a new chat",
+      "confirmFreshSessions_other": "{{count}} start a new chat",
+      "confirmTitle_one": "Restart {{count}} Codex session?",
+      "confirmTitle_other": "Restart {{count}} Codex sessions?",
+      "confirmWorkspaces_one": "{{count}} workspace",
+      "confirmWorkspaces_other": "{{count}} workspaces"
+    },
     "newerDaemonBanner": {
       "reopenTerminal": "Reopen {{count}} terminals",
       "reopenTerminal_one": "Reopen terminal",
@@ -4436,6 +4346,185 @@
     "entry": {
       "hostRowOffer_one": "{{count}} project opens this distro's files from Windows.",
       "hostRowOffer_other": "{{count}} projects open this distro's files from Windows."
+    },
+    "orchestrator": {
+      "autoMovedNoticeSkippedNamed_one": "{{count}} project stayed on this computer because its folder is already a project on the WSL host: {{names}}. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings.",
+      "autoMovedNoticeSkippedNamed_other": "{{count}} projects stayed on this computer because their folder is already a project on the WSL host: {{names}}. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings.",
+      "autoMovedNoticeSkipped_one": "{{count}} project stayed on this computer because its folder is already a project on the WSL host. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings.",
+      "autoMovedNoticeSkipped_other": "{{count}} projects stayed on this computer because their folder is already a project on the WSL host. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings."
+    }
+  },
+  "agentLogins": {
+    "notices": {
+      "allExhaustedAt": "Next reset: {{time}}. Orca changes to that account and continues then.",
+      "allExhaustedTitle": "Every {{agent}} account has used up its usage",
+      "allExhaustedUnknown": "Orca changes to the first account with usage again and continues then.",
+      "switchedBody": "Usage ran out on {{from}}; stopped work continues on {{account}}."
+    }
+  },
+  "fleet": {
+    "age": {
+      "days": "{{n}} d ago",
+      "hours": "{{n}} h ago",
+      "minutes": "{{n}} min ago",
+      "seconds": "{{n}} s ago"
+    },
+    "coordinator": {
+      "basic": "Basic mode: one coordinator, no standby",
+      "ha": "HA: leader {{leader}} since {{since}}; last takeover {{takeover}}; replica lag {{lag}}",
+      "unavailable": "HA on; its status is not available now"
+    },
+    "event": {
+      "drainEnded": "{{name}} takes work again",
+      "drainStarted": "Draining {{name}}",
+      "hostAway": "{{name}} went away ({{reason}})",
+      "hostLeft": "{{name}} left the fleet",
+      "hostLive": "{{name}} answers again",
+      "hostLost": "{{name}} lost ({{reason}})",
+      "hostRestarted": "{{name}} restarted",
+      "hostSuspect": "{{name}} stopped answering",
+      "hostWoke": "{{name}} woke up",
+      "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}",
+      "movedFresh": "A worker moved from {{from}} to {{to}} and started over",
+      "poolFailed": "Pool {{pool}}: {{name}} failed",
+      "poolGrew": "Pool {{pool}} grew: {{name}}",
+      "poolRemoved": "Pool {{pool}}: {{name}} removed",
+      "poolResumed": "Pool {{pool}}: {{name}} resumed",
+      "poolSuspended": "Pool {{pool}}: {{name}} suspended",
+      "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
+      "startBlocked": "A start was refused: {{reason}}",
+      "startQueued": "A start is waiting: {{reason}}",
+      "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}",
+      "filesSent": "Files sent from {{from}} to {{to}}: {{what}}",
+      "commitsShared": "Commits shared from {{from}} to {{to}}: {{what}}",
+      "spaceReclaimed": "Space freed on {{name}}: {{reason}}",
+      "hostRemoved": "{{name}} was removed",
+      "hostRemovedFenced": "{{name}} was removed; {{count}} workers on it were stopped"
+    },
+    "history": {
+      "aPod": "a pod",
+      "busyToday": "busy {{time}}",
+      "failuresToday": "failed: {{n}}",
+      "hoursMinutes": "{{h}} h {{m}} min",
+      "jobsToday": "jobs today: {{n}}",
+      "outcome": {
+        "done": "done",
+        "failed": "failed",
+        "moved": "moved",
+        "stopped": "stopped"
+      },
+      "pod": {
+        "created": "{{name}} started",
+        "deleted": "{{name}} removed",
+        "failed": "{{name}} failed",
+        "resumed": "{{name}} resumed",
+        "suspended": "{{name}} suspended"
+      },
+      "poolPod": "pool {{pool}}, pod {{name}}",
+      "thisComputer": "this computer",
+      "underMinute": "under 1 min"
+    },
+    "reason": {
+      "awayTtl": "away too long",
+      "evidenceGone": "its pod or volume is gone",
+      "owner": "marked by you",
+      "poolSuspended": "pool member suspended",
+      "silent": "silent past the grace period",
+      "sleepNotice": "sleep notice",
+      "userConfirmed": "confirmed lost by you"
+    },
+    "state": {
+      "away": "Away",
+      "left": "Left",
+      "live": "Live",
+      "lost": "Lost",
+      "suspect": "Not answering",
+      "workerRunning": "1 worker running",
+      "workersRunning": "{{n}} workers running",
+      "noPlaced": "No placed workers"
+    },
+    "join": {
+      "error": {
+        "poolFull": "The pool has no free seat.",
+        "poolUnknown": "That pool no longer exists.",
+        "publicAddress": "The coordinator has only a public address. Workers join over a private network."
+      },
+      "expired": "expired",
+      "expires": "expires {{at}}",
+      "joined": "{{n}} joined",
+      "noExpiry": "no expiry",
+      "revoked": "revoked",
+      "ttlHour": "1 hour",
+      "ttlHours": "{{n}} hours",
+      "ttlMinutes": "{{n}} minutes",
+      "usedOf": "{{n}} of {{max}} used",
+      "ondemand": {
+        "agentsShort": "{{used}}/{{slots}} agents",
+        "short": "{{busy}} busy · {{idle}} idle · {{starting}} starting / {{max}}",
+        "waitingManager": "Waiting for its manager to join"
+      }
+    },
+    "agents": {
+      "idle": "{{n}} idle",
+      "many": "{{n}} agents: {{states}}",
+      "none": "No agents running",
+      "one": "1 agent: {{states}}",
+      "stateIdle": "idle",
+      "stateWaiting": "waiting",
+      "stateWorking": "working",
+      "waiting": "{{n}} waiting",
+      "working": "{{n}} working",
+      "stateStopped": "stopped"
+    },
+    "tree": {
+      "diskFree": "{{free}} disk free",
+      "workers": "{{n}} workers",
+      "workersOf": "{{n}} of {{max}} workers"
+    },
+    "queuedMove": {
+      "badge": "Moving to {{host}} after this turn",
+      "moving": "Moving to {{host}}…",
+      "queued": "Queued: moves to {{host}} when the current turn ends"
+    },
+    "usage": {
+      "cpu": "CPU {{value}}%",
+      "ram": "RAM {{value}}"
+    },
+    "trustDialog": {
+      "coordinatorLogins": "Logins from coordinator",
+      "coordinatorLoginsHelp": "This coordinator lends its Claude and Codex logins to every agent it starts there. Full access.",
+      "notApprovedHelp": "Not approved yet: choose how agents sign in. It takes no work until then.",
+      "systemLoginHelp": "Agents run on this coordinator’s selected Claude or Codex account through its credential gateway and follow your switches; the login never leaves this coordinator. Without the gateway they use the login signed in on that host.",
+      "notApproved": "Not approved yet",
+      "systemLogin": "Worker system login"
+    },
+    "host": {
+      "full": "full, takes no new work ({{reason}})"
+    },
+    "transfer": {
+      "commits": "{{n}} commits at {{ref}}",
+      "files": "{{n}} files in {{inbox}}",
+      "sharedFrom": "Shared from {{other}}: {{what}}",
+      "sharedWith": "Shared with {{other}}: {{what}}"
+    },
+    "move": {
+      "ramFree": "{{ram}} free"
+    },
+    "pool": {
+      "membersLine": "{{busy}} busy · {{idle}} idle · {{starting}} starting of {{max}}"
+    },
+    "removeHost": {
+      "force_one": "Stop {{count}} worker and remove",
+      "force_other": "Stop {{count}} workers and remove"
+    },
+    "worker": {
+      "accountFollows": "on {{account}} (follows your selection)",
+      "accountKept": "on {{account}}",
+      "accountLimited": "{{account}} at its usage limit",
+      "accountOld": "still on {{account}}, not your selected account",
+      "accountOrdinal": "Account {{n}}",
+      "accountSystem": "System default",
+      "continueOn": "Continue on {{account}}"
     }
   }
 }

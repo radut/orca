@@ -50,6 +50,9 @@ export function HeroPaired({
                 <div className="mp-paired-meta">
                   {t('auto.components.mobile.MobileHero.94829abdb1', 'Paired')}{' '}
                   {uiDateTimeFormat(DATE_NUMERIC, intlLocale).format(new Date(device.pairedAt))}
+                  {device.keyFingerprint ? (
+                    <span className="ml-2 font-mono text-[11px]">{device.keyFingerprint}</span>
+                  ) : null}
                 </div>
               </div>
               <button

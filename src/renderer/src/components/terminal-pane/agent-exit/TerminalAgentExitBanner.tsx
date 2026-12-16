@@ -13,6 +13,7 @@ import { terminalAgentExitOffer } from '../../../../../shared/terminal/agent-exi
 import { nativeChatAgentRestartFailureText } from '../../native-chat/session/status/native-chat-agent-restart-copy'
 import { PaneTopWarningBanner } from '../appearance/pane-top-banner/PaneTopWarningBanner'
 import { useTerminalAgentExit, type TerminalAgentExit } from './use-terminal-agent-exit'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /** Offers a terminal's exited agent back in place: asks after a crash or kill, one quiet line after a clean exit. */
 export function TerminalAgentExitBanner({
@@ -22,7 +23,10 @@ export function TerminalAgentExitBanner({
   tabId: string
   leafId: string
 }): React.JSX.Element | null {
-  const enabled = useAppStore((state) => state.settings?.terminalAgentExitResumePrompt !== false)
+  const enabled = useAppStoreKey(
+    'settings',
+    (settings) => settings?.terminalAgentExitResumePrompt !== false
+  )
   return enabled ? <TerminalAgentExitWatch paneKey={makePaneKey(tabId, leafId)} /> : null
 }
 

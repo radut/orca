@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useAppStore } from '@/store'
 import { fetchProviderAccountsSnapshot } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import { wslHostDistroForTarget } from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
@@ -9,6 +8,7 @@ import type { ExecutionHostId } from '../../../../../shared/execution-host/execu
 import { parseWslUncPath } from '../../../../../shared/file-access/wsl-paths'
 import { PROJECT_AGENT_ACCOUNT_PIN_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/account-runtime-capabilities'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 export type AgentAccountChoice = { id: string; label: string }
 
@@ -33,8 +33,8 @@ export function useHostAgentAccounts(
 ): HostAgentAccounts | null {
   const target = host ? pinHostTarget(host.hostId, host.path) : null
   // A WSL host's orcad runs in a distro, whose sessions follow that distro's selection.
-  const wslHost = useAppStore((s) =>
-    target ? wslHostDistroForTarget(target, s.runtimeEnvironments) !== null : false
+  const wslHost = useAppStoreKey('runtimeEnvironments', (runtimeEnvironments) =>
+    target ? wslHostDistroForTarget(target, runtimeEnvironments) !== null : false
   )
   const environmentId = target?.kind === 'environment' ? target.environmentId : null
   const usable = Boolean(agent && target && !wslHost)

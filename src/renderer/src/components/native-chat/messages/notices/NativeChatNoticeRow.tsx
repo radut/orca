@@ -1,4 +1,5 @@
 import { useContext } from 'react'
+import { hostCopyStatusRowText } from '@/lib/host-copy/host-copy-text'
 import { NativeChatGoalCheckNotice } from './NativeChatGoalCheckNotice'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { BotTidyUpLine } from '@/components/bots/BotTidyUpLine'
@@ -7,7 +8,6 @@ import { nativeChatBotCard } from '../../native-chat-bot-cards'
 import { nativeChatSwitchNoticeText } from './native-chat-switch-notice-text'
 import { NativeChatPermissionNextMessageRow } from './NativeChatPermissionNextMessageRow'
 import { AlertCircle, AlertTriangle, Globe, Info, Notebook } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 import { NativeChatForkedFromRow } from './NativeChatForkedFromRow'
 import { NativeChatHarnessSwitchedRow } from './NativeChatHarnessSwitchedRow'
 import { NativeChatContextHandoffRow } from './NativeChatContextHandoffRow'
@@ -90,7 +90,6 @@ export function NativeChatNoticeRow({
   suppressUsageLimitRow?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  useTranslation()
   const inSubagentSheet = useContext(NativeChatInSubagentSheet)
   const orcaStopView = useNativeChatOrcaStopView()
 
@@ -157,18 +156,15 @@ export function NativeChatNoticeRow({
   }
   if (block.botContext) {
     const { botId, changed } = block.botContext
+    const text = changed.map((change) => BOT_CONTEXT_WORDS[change]()).join(' · ')
     return (
       <NativeChatEventRow
         icon={<Notebook aria-hidden className="size-3.5" />}
+        label={text}
         timestamp={timestamp}
+        onOpen={() => openBotSettings(botId, changed.length === 1 ? changed[0] : undefined)}
       >
-        <button
-          type="button"
-          onClick={() => openBotSettings(botId, changed.length === 1 ? changed[0] : undefined)}
-          className="truncate rounded-sm text-left hover:text-chat-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {changed.map((change) => BOT_CONTEXT_WORDS[change]()).join(' · ')}
-        </button>
+        {text}
       </NativeChatEventRow>
     )
   }
@@ -268,7 +264,8 @@ export function NativeChatNoticeRow({
         { continueAvailable, remoteHost },
         sayNativeChatOrcaStopTranslated
       )
-    : nativeChatFailureNoticeText({
+    : (hostCopyStatusRowText(block, t) ??
+      nativeChatFailureNoticeText({
         text: block.text,
         failure,
         agentName,
@@ -277,7 +274,7 @@ export function NativeChatNoticeRow({
         remoteHost,
         wslDistro,
         t
-      })
+      }))
   const failureDetail = agentSessionFailureDetailText(failure)
   // The dock's card says the chat's current stop, and a past one leaves only Antigravity's sign-in
   // offer; a current notice the card is not saying (e.g. a /compact's) keeps its full row.

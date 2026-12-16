@@ -15,28 +15,18 @@ import {
 } from '../../../../../../../workspace-hooks/effective-hook-config'
 import { joinWorkerStartWarnings } from '../launch/worker-launch-preferences'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
-import type { WorkspaceKey } from '../../../../../../../../shared/workspace/identity/workspace-scope'
 import {
   folderWorkspaceKey,
   parseWorkspaceKey
 } from '../../../../../../../../shared/workspace/identity/workspace-scope'
 import type { WorkerEffect, WorkerSetupReceipt } from './worker-placement-topology'
+import type { WorkerWorktreeCreationTarget } from './worker-worktree-creation-target'
 import type { CrossStoreParentRef } from '../../../../../../../../shared/worktree/lineage-types'
 import type { WorkspaceBotOwner } from '../../../../../../../../shared/worktree/types'
 import { bindWorkerTerminal } from '../../../../../../orchestration/db/worker-terminal/worker-bound-terminals'
 import { repoWorktreeHostScope } from '../../../../../../orchestration/terminal-authority/release/terminal-less-worker-release'
 
-/** The repo a new worker worktree is created in, and its parent for `new-child`. */
-export type WorkerWorktreeCreationTarget = {
-  repoSelector: string
-  parentWorktreeId?: string
-  /** Set instead of `parentWorktreeId` when the caller is a folder workspace (a bot's home, say). */
-  parentFolderWorkspace?: WorkspaceKey
-  /** The paired coordinator's own workspace, on its machine. */
-  crossStoreParent?: CrossStoreParentRef
-  /** Durable bot owner passed by the paired coordinator for this worker's workspace. */
-  botOwner?: WorkspaceBotOwner
-}
+export type { WorkerWorktreeCreationTarget }
 
 export async function resolveWorkerWorktreeCreationTarget(args: {
   runtime: Pick<OrcaRuntimeService, 'showManagedWorktree'>
@@ -47,7 +37,10 @@ export async function resolveWorkerWorktreeCreationTarget(args: {
   botOwner?: WorkspaceBotOwner
 }): Promise<WorkerWorktreeCreationTarget> {
   const { requestedWorktree, repo } = args
-  const botOwner = args.botOwner ? { botOwner: { ...args.botOwner, how: 'created' as const } } : {}
+  const placement = requestedWorktree === 'new-top-level' ? { placement: 'top-level' as const } : {}
+  const botOwner = args.botOwner
+    ? { botOwner: { ...args.botOwner, how: 'created' as const, ...placement } }
+    : {}
   // An explicit repo is all a top-level worktree needs, so callers outside a worktree can use it.
   if (requestedWorktree === 'new-top-level' && repo) {
     return { repoSelector: repo, ...botOwner }

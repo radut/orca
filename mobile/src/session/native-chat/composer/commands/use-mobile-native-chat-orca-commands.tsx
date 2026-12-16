@@ -129,6 +129,7 @@ export function useMobileNativeChatOrcaCommands(input: {
       notice(mobileDesktopOnlyCommandNotice(translate)),
     usageSheet: accountUsage ? (
       <MobileNativeChatAccountUsageSheet
+        agent={agent}
         usage={usageOpenFor ?? accountUsage}
         open={usageOpenFor === accountUsage}
         onClose={() => setUsageOpenFor(null)}

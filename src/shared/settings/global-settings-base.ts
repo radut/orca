@@ -6,6 +6,7 @@ import type { AiReviewGlobalSettings } from '../ai-review/ai-review-types'
 import type { AntigravityChatAuthSettings } from '../agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { FleetDashboardSettings } from '../orchestration/fleet-dashboard/fleet-dashboard-settings'
 import type { EmulatorOpeningSettings } from '../emulator/emulator-opening-preferences'
+import type { EmulatorClipboardSettings } from '../emulator/emulator-clipboard-settings'
 import type { BrowserExtensionGlobalSettings } from '../browser/extensions/browser-extension-settings'
 import type { ClaudeAgentViewSettings } from '../agent-hook-listener/providers/claude/view/claude-agent-view'
 import type { WorktreeCardDisplaySettings } from '../worktree/card-display-settings-types'
@@ -50,6 +51,7 @@ import type { ManagedAccountNameSettings } from '../agent-accounts/managed-accou
 import type { NewTabMenuSettings } from '../new-tab-menu/new-tab-menu-layout'
 import type { UiLanguageSettings } from '../i18n/ui-language-settings'
 import type { ChatDeleteSettings } from '../agent-session/chat-deletion/orca-chat-delete'
+import type { MobilePairingRelaySettings } from '../remote-runtime/pairing/mobile-pairing-relay-settings'
 import type { UpdateGlobalSettings } from '../updater/automatic-update-mode'
 import type { AutomationRunCloseSettings } from '../automations/history/automation-run-session'
 import type { AutomaticAccountSwitchSettings } from './host-owned-settings'
@@ -87,6 +89,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   WorkspaceChatHistorySettings &
   ProjectGroupingClientSettings &
   EmulatorOpeningSettings &
+  EmulatorClipboardSettings &
   SshRemoteControlSettings &
   ClaudeAgentViewSettings &
   NativeChatGlobalSettings &
@@ -130,6 +133,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   NewTabMenuSettings &
   UiLanguageSettings &
   ChatDeleteSettings &
+  MobilePairingRelaySettings &
   FloatingWorkspaceRolloutSettings &
   WorkspaceBoardRolloutSettings &
   WslDriveLegacyGitSetting & {
@@ -149,4 +153,6 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     pausedAccounts?: PausedAccounts
     /** Why: a Claude rate-limit reset spends a saved reset grant on the live account; applies only when one kind fits. */
     skipClaudeRateLimitResetConfirm: boolean
+    /** Why: Force Push can overwrite others' commits on the remote; keep this skip separate from local confirmations. */
+    skipForcePushConfirm: boolean
   } & CustomAcpAgentSettings

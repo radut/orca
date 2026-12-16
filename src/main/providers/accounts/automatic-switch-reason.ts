@@ -4,6 +4,7 @@ import type {
 } from '../../../shared/agent-accounts/managed-account-types'
 import {
   automaticAccountSwitchAfter,
+  mergeAutomaticAccountSwitchHandledCuts,
   readAutomaticAccountSwitchHandledCuts,
   type AutomaticAccountSwitchProvider,
   type AutomaticAccountSwitchSettings
@@ -14,10 +15,7 @@ import type { GlobalSettings } from '../../../shared/settings/global-settings-ty
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { AntigravityAccountVault } from '../../antigravity/native-account-store'
 import type { OrderedAccountProvider } from '../../../shared/agent-accounts/provider-account-order'
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
-import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
-
-const MAX_HANDLED_SWITCH_CUTS = 64
+import type { AutomaticAccountSwitchSkipReason } from './automatic-switch-reason-text'
 
 export type AccountSwitchSettings = ReturnType<RuntimeStore['getSettings']> &
   Pick<
@@ -72,13 +70,10 @@ export function recordHandledSwitchCuts(
   handledCutIds: readonly string[]
 ): Pick<AutomaticAccountSwitchSettings, 'automaticAccountSwitchHandledCuts'> {
   const seen = readAutomaticAccountSwitchHandledCuts(settings, provider)
-  for (const id of handledCutIds) {
-    seen.add(id)
-  }
   return {
     automaticAccountSwitchHandledCuts: {
       ...settings.automaticAccountSwitchHandledCuts,
-      [provider]: [...seen].slice(-MAX_HANDLED_SWITCH_CUTS)
+      [provider]: mergeAutomaticAccountSwitchHandledCuts(seen, handledCutIds)
     }
   }
 }
@@ -92,13 +87,20 @@ export function restoreAutomaticSwitchStatePatch(
     AutomaticAccountSwitchSettings,
     'accountCooldowns' | 'automaticAccountSwitchHandledCuts'
   >,
-  recorded: Pick<AutomaticAccountSwitchSettings, 'accountCooldowns'>,
+  recorded: Pick<
+    AutomaticAccountSwitchSettings,
+    'accountCooldowns' | 'automaticAccountSwitchHandledCuts'
+  >,
   provider: AutomaticAccountSwitchProvider
 ): Pick<
   AutomaticAccountSwitchSettings,
   'accountCooldowns' | 'automaticAccountSwitchHandledCuts'
 > | null {
-  if (latest.accountCooldowns?.[provider] !== recorded.accountCooldowns?.[provider]) {
+  if (
+    latest.accountCooldowns?.[provider] !== recorded.accountCooldowns?.[provider] ||
+    latest.automaticAccountSwitchHandledCuts?.[provider] !==
+      recorded.automaticAccountSwitchHandledCuts?.[provider]
+  ) {
     return null
   }
   return {
@@ -127,121 +129,15 @@ export async function persistRejectedSwitchAccounts(
   }
 }
 
-const translate = (key: string, fallback: string, values: Record<string, string>) =>
-  getRuntimeDesktopSurface().translateNotification?.(key, fallback, values) ??
-  fallback.replace(/\{\{(\w+)\}\}/g, (_, name: string) => values[name] ?? '')
-
-export type AutomaticAccountSwitchSkipReason =
-  | 'no-other-account'
-  | 'all-cooling-down'
-  | 'all-paused'
-  | 'not-signed-in'
-  | 'could-not-check'
-  | 'history-cannot-move'
-  | 'workspace-pinned'
-
-export const pickAutomaticSwitchSkipReason = (flags: {
-  historyBlocked?: boolean
-  coolingDown?: boolean
-  notSignedIn?: boolean
-  couldNotCheck?: boolean
-  paused?: boolean
-}): AutomaticAccountSwitchSkipReason =>
-  flags.historyBlocked
-    ? 'history-cannot-move'
-    : flags.coolingDown
-      ? 'all-cooling-down'
-      : flags.couldNotCheck
-        ? 'could-not-check'
-        : flags.paused
-          ? 'all-paused'
-          : flags.notSignedIn
-            ? 'not-signed-in'
-            : 'no-other-account'
-
-export function otherHostAccountsSkipReason(
-  accounts: readonly (ClaudeManagedAccount | CodexManagedAccount)[],
-  activeId: string | null,
-  paused: ReadonlySet<string>
-): 'no-other-account' | 'all-paused' | undefined {
-  const other = accounts.filter(
-    (a) =>
-      a.id !== activeId &&
-      ('managedAuthPath' in a ? a.managedAuthRuntime : a.managedHomeRuntime) !== 'wsl' &&
-      !('managedHomePath' in a && parseWslUncPath(a.managedHomePath))
-  )
-  return other.some((a) => !paused.has(a.id))
-    ? undefined
-    : other.length
-      ? 'all-paused'
-      : 'no-other-account'
-}
-
-export function automaticAccountSwitchReasonText(
-  reason: AutomaticAccountSwitchSkipReason,
-  agent: string
-): string {
-  switch (reason) {
-    case 'no-other-account':
-      return translate(
-        'accounts.automaticSwitchReason.noOtherAccount',
-        "{{agent}} is out of usage. You only have one {{agent}} account saved, so there's nothing to switch to.",
-        { agent }
-      )
-    case 'all-cooling-down':
-      return translate(
-        'accounts.automaticSwitchReason.allCoolingDown',
-        'All saved {{agent}} accounts are out of usage. This chat will continue once one resets.',
-        { agent }
-      )
-    case 'all-paused':
-      return translate(
-        'accounts.automaticSwitchReason.allPaused',
-        '{{agent}} is out of usage and your other accounts are paused. Resume one in Settings to switch.',
-        { agent }
-      )
-    case 'not-signed-in':
-      return translate(
-        'accounts.automaticSwitchReason.notSignedIn',
-        '{{agent}} is out of usage. Your other accounts need signing in again before Orca can switch.',
-        { agent }
-      )
-    case 'could-not-check':
-      return translate(
-        'accounts.automaticSwitchReason.couldNotCheck',
-        "Couldn't check the other {{agent}} accounts, so this chat stays on this one.",
-        { agent }
-      )
-    case 'history-cannot-move':
-      return translate(
-        'accounts.automaticSwitchReason.historyCannotMove',
-        "{{agent}} is out of usage, but this chat can't continue on another account. Start a new chat to use one.",
-        { agent }
-      )
-    case 'workspace-pinned':
-      return translate(
-        'accounts.automaticSwitchReason.workspacePinned',
-        "{{agent}} is out of usage on the account this workspace is set to use, so Orca didn't switch it. Choose another account for the workspace or its project to continue.",
-        { agent }
-      )
-  }
-}
-
-export function automaticAccountSwitchOnwardMovedText(from: string, to: string): string {
-  return translate(
-    'accounts.automaticSwitchReason.onwardMoved',
-    "{{from}} isn't signed in. Switched to {{to}}.",
-    { from, to }
-  )
-}
-
-export function automaticAccountSwitchOnwardStoppedText(from: string, agent: string): string {
-  return translate(
-    'accounts.automaticSwitchReason.onwardStopped',
-    "{{from}} isn't signed in, and no other {{agent}} account is ready. Sign in to {{from}} to continue.",
-    { from, agent }
-  )
-}
+export {
+  automaticAccountSwitchOnwardMovedText,
+  automaticAccountSwitchOnwardStoppedText,
+  automaticAccountSwitchReasonText,
+  otherHostAccountsSkipReason,
+  pickAutomaticSwitchSkipReason,
+  translateAutomaticSwitchText,
+  type AutomaticAccountSwitchSkipReason
+} from './automatic-switch-reason-text'
 
 export function markAntigravityVaultAccountSignedOut(
   service: {
@@ -284,13 +180,14 @@ export function stopOnwardSwitchCuts<T>(
   hop: number | undefined,
   saveState: (
     patch: Pick<AutomaticAccountSwitchSettings, 'automaticAccountSwitchHandledCuts'>
-  ) => void
+  ) => void,
+  stopEntryOf?: (cut: T) => string
 ) {
   saveState(
     recordHandledSwitchCuts(
       settings,
       provider,
-      cuts.map((c) => `${cutIdOf(c)}:stop`)
+      cuts.map((c) => (stopEntryOf ? stopEntryOf(c) : `${cutIdOf(c)}:stop`))
     )
   )
   return {

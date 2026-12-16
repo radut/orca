@@ -145,7 +145,6 @@ export function MobileNativeChatOverlayContent({
   useLayoutEffect(() => senderSource?.updateDock(dockWorkers), [senderSource, dockWorkers])
   useLayoutEffect(() => () => senderSource?.updateDock(), [senderSource])
   const queued = controller.nativeChatQueued
-  const workerDockOwner = useMobileWorkerDockOwner(controller.nativeChatItemSource, onToast)
   const composerTray = useMobileNativeChatComposerTray({
     queued: {
       cards: queued.cards,
@@ -169,7 +168,7 @@ export function MobileNativeChatOverlayContent({
     backgroundTasks: controller.nativeChatBackgroundTasks,
     workerDock: controller.nativeChatWorkerDock,
     workerApprovals: controller.nativeChatWorkerApprovals.open,
-    workerDockOwner
+    workerDockOwner: useMobileWorkerDockOwner(controller.nativeChatItemSource, onToast)
   })
   const replyReveals = useMobileNativeChatReplyReveals(folded, streaming !== null, sendSurfaceId)
   const itemSource = controller.nativeChatItemSource
@@ -348,6 +347,7 @@ export function MobileNativeChatOverlayContent({
                       onSend={images.sendNativeChat}
                       sendSurfaceId={sendSurfaceId}
                       sessionId={sessionId}
+                      pickedTargetSelection={controller.nativeChatPickedTargetSelection}
                       getSendCompletionGeneration={getSendCompletionGeneration}
                       getComposerEditGeneration={controller.getChatComposerEditGeneration}
                       pending={controller.chatPending}

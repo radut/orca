@@ -3,21 +3,38 @@ import type {
   PermissionResult,
   PermissionUpdate
 } from '@anthropic-ai/claude-agent-sdk'
-import type { AcpRequestPresentation } from '../../../acp/acp-dialects/acp-dialect'
 import type {
   AgentJournalApprovalMatchedAskRule,
   AgentJournalApprovalSubject
 } from '../../../../shared/agent-session/journal/agent-session-journal-approval-subject'
+import type {
+  AgentJournalApprovalItem,
+  AgentJournalQuestionItem
+} from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentSessionPromptResponse } from '../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 
-/** A tool permission's answer, or an MCP server's form or link request's answer. */
+/** A tool permission or question answers `canUseTool`; an MCP server's form answers `onElicitation`. */
 export type ClaudePromptReply = PermissionResult | ElicitationResult
 
-export function isClaudePermissionReply(reply: ClaudePromptReply): reply is PermissionResult {
-  return 'behavior' in reply
+export function isClaudeElicitationReply(reply: ClaudePromptReply): reply is ElicitationResult {
+  return 'action' in reply
 }
 
 /** Settles the SDK's `canUseTool` or `onElicitation` promise; `null` writes no provider response. */
 export type ClaudePromptSettle = (response: ClaudePromptReply | null) => void
+
+/** Prefix separating MCP elicitation prompt keys from `canUseTool` request IDs. */
+export const CLAUDE_MCP_ELICITATION_PROMPT_PREFIX = 'mcp-elicitation:'
+
+/** An MCP server's request for input: the card Orca draws, and how the person's answer reads back.
+ *  `reply(null)` is a dismissal. */
+export type ClaudeElicitationForm = {
+  body: AgentJournalApprovalItem | AgentJournalQuestionItem
+  reply: (response: AgentSessionPromptResponse | null) => ElicitationResult
+  /** Server name + elicitation ID for URL completion (`elicitation_complete`) correlation. */
+  serverName?: string
+  elicitationId?: string
+}
 
 export type ClaudePromptPresentation = {
   title?: string
@@ -42,8 +59,15 @@ export type ClaudePendingPrompt = ClaudePromptPresentation & {
   settle: ClaudePromptSettle
   /** The subagent the provider says asked; absent when the session's own agent did. */
   agentId?: string
-  /** An MCP server's request: its card and its reply come from the shared form and link presentations. */
-  elicitation?: AcpRequestPresentation
+  /** Present when an MCP server asked, not a tool call. */
+  elicitation?: ClaudeElicitationForm
+}
+
+export type ClaudeElicitationRegistration = {
+  requestId: string
+  serverName: string
+  form: ClaudeElicitationForm
+  settle: ClaudePromptSettle
 }
 
 export type ClaudePromptRegistration = ClaudePromptPresentation & {
@@ -54,7 +78,6 @@ export type ClaudePromptRegistration = ClaudePromptPresentation & {
   suggestions: PermissionUpdate[]
   settle: ClaudePromptSettle
   agentId?: string
-  elicitation?: AcpRequestPresentation
 }
 
 export type ClaudePromptClaim = {
@@ -97,13 +120,12 @@ export class ClaudePromptRegistry {
       return null
     }
     const questions = toolName === 'AskUserQuestion' ? claudePromptQuestions(input) : []
-    const { elicitation } = registration
     const prompt: ClaudePendingPrompt = {
       requestId: registration.requestId,
       promptKey: registration.requestId,
       toolUseId,
       toolName,
-      kind: elicitation?.body.kind ?? (questions.length > 0 ? 'question' : 'approval'),
+      kind: questions.length > 0 ? 'question' : 'approval',
       input,
       suggestions: Array.isArray(registration.suggestions) ? registration.suggestions : [],
       ...(registration.title ? { title: registration.title } : {}),
@@ -116,8 +138,30 @@ export class ClaudePromptRegistry {
       ...(registration.personOnly ? { personOnly: true } : {}),
       questionIds: questions.map(questionId),
       settle: registration.settle,
-      ...(agentId ? { agentId } : {}),
-      ...(elicitation ? { elicitation } : {})
+      ...(agentId ? { agentId } : {})
+    }
+    this.prompts.set(prompt.promptKey, prompt)
+    return prompt
+  }
+
+  /** An MCP form has no tool call; its request ID stands in for one, which no subagent owns. */
+  registerElicitation(registration: ClaudeElicitationRegistration): ClaudePendingPrompt | null {
+    const requestId = readClaudePromptString(registration.requestId)
+    if (!requestId) {
+      return null
+    }
+    const promptKey = `${CLAUDE_MCP_ELICITATION_PROMPT_PREFIX}${requestId}`
+    const prompt: ClaudePendingPrompt = {
+      requestId,
+      promptKey,
+      toolUseId: promptKey,
+      toolName: `mcp__${registration.serverName}`,
+      kind: registration.form.body.kind,
+      input: {},
+      suggestions: [],
+      questionIds: [],
+      settle: registration.settle,
+      elicitation: registration.form
     }
     this.prompts.set(prompt.promptKey, prompt)
     return prompt

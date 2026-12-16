@@ -8,12 +8,15 @@ import {
 } from '../../../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { clientReadsOptionsWithoutModel } from '../structured-agent-session-policy'
 import {
+  requireStructuredAgentAudience,
   requireStructuredSessionHost as requireSessionHost,
   structuredCallerFor as callerFor
 } from '../creation/structured-agent-session-gate'
+import { isAgentSessionProviderSwitchReleased } from '../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import {
   RespondParams,
-  SetOptionParams
+  SetOptionParams,
+  SetTargetSelectionParams
 } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
 import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-continue-params'
 import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-rename-params'
@@ -63,6 +66,19 @@ export const STRUCTURED_AGENT_SESSION_PROMPT_RESPONSE_METHODS = [
         { ...callerFor(ctx), readsOptionsWithoutModel: clientReadsOptionsWithoutModel(ctx) },
         params
       )
+    }
+  }),
+  defineMethod({
+    name: 'agentSession.setTargetSelection',
+    permission: 'workspace',
+    share: SHARE_BY_ENVELOPE_SESSION,
+    params: SetTargetSelectionParams,
+    handler: async (params, ctx) => {
+      const host = requireSessionHost(ctx, params.envelope.sessionId)
+      if (params.targetSelection !== null && isAgentSessionProviderSwitchReleased()) {
+        requireStructuredAgentAudience(ctx, params.targetSelection.agent)
+      }
+      return host.mutations.setTargetSelection(callerFor(ctx), params)
     }
   })
 ]

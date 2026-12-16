@@ -26,6 +26,7 @@ import {
   runChatMove,
   type ChatMoveSource
 } from './chat-move-actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 export type { ChatMoveSource } from './chat-move-actions'
 
@@ -67,7 +68,10 @@ export function ChatMoveToHostMenuItem({
 }): React.JSX.Element | null {
   const { Sub, Trigger, Content, Item } = MENU_PARTS[menuKind]
   const t = useTranslate()
-  const fleetOn = useAppStore((s) => s.settings?.experimentalWorkerFleet === true)
+  const fleetOn = useAppStoreKey(
+    'settings',
+    (settings) => settings?.experimentalWorkerFleet === true
+  )
   // The paired server the chat runs on; null when it runs on this computer.
   const from = useAppStore((s) => {
     const owner = getRuntimeTargetForWorktreeOwner(s, worktreeId)

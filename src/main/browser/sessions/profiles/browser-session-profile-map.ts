@@ -1,4 +1,5 @@
 import type { BrowserSessionProfile } from '../../../../shared/browser/workspaces/browser-workspace-types'
+import { isEphemeralBrowserProfileId } from './browser-ephemeral-profile-id'
 
 /** Profiles by id, with lazy partition and session indexes invalidated on mutation. */
 export class BrowserSessionProfileMap extends Map<string, BrowserSessionProfile> {
@@ -23,9 +24,19 @@ export class BrowserSessionProfileMap extends Map<string, BrowserSessionProfile>
     super.clear()
   }
 
+  invalidateSessionIndex(): void {
+    this.idsBySession = null
+  }
+
+  /** What lists and saves show: every profile but Load here's in-memory ones. */
+  listed(): BrowserSessionProfile[] {
+    return [...this.values()].filter((profile) => !isEphemeralBrowserProfileId(profile.id))
+  }
+
   idForSession(
     candidate: Electron.Session,
-    fromPartition: (partition: string) => Electron.Session
+    fromPartition: (partition: string) => Electron.Session,
+    isDeferred?: (partition: string) => boolean
   ): string | null {
     const cached = this.idsBySession?.get(candidate)
     if (cached !== undefined) {
@@ -33,6 +44,9 @@ export class BrowserSessionProfileMap extends Map<string, BrowserSessionProfile>
     }
     let id: string | null = null
     for (const profile of this.values()) {
+      if (isDeferred?.(profile.partition)) {
+        continue
+      }
       if (fromPartition(profile.partition) === candidate) {
         id = profile.id
         break

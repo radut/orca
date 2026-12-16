@@ -19,6 +19,16 @@ import {
   type DiffCommentBaseMutation
 } from '../../../../shared/file-review/diff-comment-mutation'
 
+/** Create-time write only; never persisted. A create at a reused path replaces the old row. */
+export type WorktreeMetaCreateMutation = {
+  replaceExisting?: true
+}
+
+export type WorktreeMetaUpdateInput = Partial<WorktreeMeta> &
+  WorkspaceAttachmentMutation &
+  DiffCommentBaseMutation &
+  WorktreeMetaCreateMutation
+
 type WorktreeMetaIdentity = {
   instanceId: string
   hostId: ExecutionHostId
@@ -40,21 +50,23 @@ function createDefaultWorktreeMeta(): WorktreeMeta {
 
 export function mergeWorktreeMetaForWrite(
   existing: WorktreeMeta | undefined,
-  updates: Partial<WorktreeMeta> & WorkspaceAttachmentMutation & DiffCommentBaseMutation,
+  updates: WorktreeMetaUpdateInput,
   identity?: WorktreeMetaIdentity
 ): WorktreeMeta {
   const {
     diffCommentsBase: _diffCommentsBase,
     deliveredDiffCommentSnapshots,
+    replaceExisting,
     ...metaUpdates
   } = updates
+  const base = replaceExisting ? undefined : existing
   if (metaUpdates.diffComments !== undefined || deliveredDiffCommentSnapshots !== undefined) {
-    metaUpdates.diffComments = applyDiffCommentWrite(existing?.diffComments, updates)
+    metaUpdates.diffComments = applyDiffCommentWrite(base?.diffComments, updates)
   }
-  const normalizedUpdates = normalizeWorkspaceAttachmentUpdate(existing, metaUpdates)
+  const normalizedUpdates = normalizeWorkspaceAttachmentUpdate(base, metaUpdates)
   const updated = {
-    ...(existing ?? createDefaultWorktreeMeta()),
-    ...normalizeGitHubPRSuppressionUpdate(normalizedUpdates, existing?.linkedPR),
+    ...(base ?? createDefaultWorktreeMeta()),
+    ...normalizeGitHubPRSuppressionUpdate(normalizedUpdates, base?.linkedPR),
     ...identity
   }
   const nextInstanceId = identity?.instanceId ?? metaUpdates.instanceId
@@ -62,7 +74,12 @@ export function mergeWorktreeMetaForWrite(
     Boolean(existing?.instanceId) &&
     Boolean(nextInstanceId) &&
     existing!.instanceId !== nextInstanceId
-  for (const key of ['botOwner', 'automationProvenance', 'cliProvenance'] as const) {
+  for (const key of [
+    'botOwner',
+    'automationProvenance',
+    'cliProvenance',
+    'orchestrationProvenance'
+  ] as const) {
     if (
       (rotatingInstance && metaUpdates[key] === undefined) ||
       (Object.hasOwn(metaUpdates, key) && metaUpdates[key] === undefined)

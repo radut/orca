@@ -22,8 +22,8 @@ const SILENT = Symbol('silent')
 
 export type ClaudeKeptAgentHandlers = {
   canUseTool?: CanUseTool
-  onElicitation?: OnElicitation
   onUserDialog?: OnUserDialog
+  onElicitation?: OnElicitation
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -242,22 +242,25 @@ export class ClaudeKeptAgentResponder {
       return result === null ? SILENT : result
     }
     if (subtype === 'elicitation') {
-      // As the SDK does: unanswered without a handler means declined.
       if (!this.handlers.onElicitation) {
         return { action: 'decline' }
       }
-      const mode = request.mode === 'url' ? 'url' : request.mode === 'form' ? 'form' : undefined
+      if (
+        (request.mode !== undefined && request.mode !== 'form' && request.mode !== 'url') ||
+        (request.requested_schema !== undefined && !isRecord(request.requested_schema))
+      ) {
+        return { action: 'decline' }
+      }
+      const requestedSchema = request.requested_schema
       const result = await this.handlers.onElicitation(
         {
           serverName: String(request.mcp_server_name ?? ''),
           message: String(request.message ?? ''),
           ...defined({
-            mode,
+            mode: request.mode,
+            requestedSchema,
             url: optionalString(request.url),
             elicitationId: optionalString(request.elicitation_id),
-            requestedSchema: isRecord(request.requested_schema)
-              ? request.requested_schema
-              : undefined,
             title: optionalString(request.title),
             displayName: optionalString(request.display_name),
             description: optionalString(request.description)

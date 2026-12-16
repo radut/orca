@@ -8,7 +8,8 @@ import type { Repo } from '../repository/repo-types'
 import { cloneDefaultWorkspaceStatuses } from '../workspace/status/workspace-statuses'
 import {
   NO_WORKSPACE_ROW_FILTERS,
-  type WorkspaceRowFactReader
+  type WorkspaceRowFactReader,
+  worktreeFacts
 } from '../workspace-view/workspace-row-filters'
 import { getWorktreeHostIdentity } from '../worktree/host-qualified-identity'
 import type { WorktreeLineage } from '../worktree/lineage-types'
@@ -68,9 +69,8 @@ function rowFacts(hiddenProjects: HiddenProjects): WorkspaceRowFactReader<Worktr
     isAutomationCreated: () => false,
     isCliCreated: () => false,
     isDetachedHead: () => false,
-    isMainWorktree: (row) => row.isMainWorktree,
-    isSleeping: () => false,
-    workspaceStatus: () => 'todo'
+    ...worktreeFacts([]),
+    isSleeping: () => false
   }
 }
 
@@ -124,6 +124,7 @@ function renderedSidebar(repos: Repo[], rows: Worktree[], parentOf: [Worktree, W
         case 'imported-worktrees-card':
         case 'new-external-worktrees-inbox':
         case 'pending-creation':
+        case 'project-window-marker':
           return []
       }
     })

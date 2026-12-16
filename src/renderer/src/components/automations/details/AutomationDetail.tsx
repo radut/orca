@@ -1,3 +1,4 @@
+import type { AutomationPageBack } from '../AutomationsPageFrame'
 import { AutomationWontFireNote } from './AutomationWontFireNote'
 import { runSessionDetailProperties } from '../run-session/run-session-close-format'
 import React from 'react'
@@ -8,7 +9,7 @@ import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import type { Automation } from '../../../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
 import { automationCadenceLabel } from './automation-when-label'
-import { formatUiNarrowDuration } from '@/i18n/relative-time-format'
+import { precheckDetailProperty } from './automation-precheck-detail'
 import {
   AUTOMATION_EDITOR_SECTION_LABEL_CLASS,
   AutomationRunErrorNotice
@@ -50,6 +51,7 @@ type AutomationDetailProps = {
   runsNotice?: AutomationActionNotice | null
   onRecoverHistory?: (action: AutomationHostRecoveryAction) => void
   onOpenRun: (run: AutomationRun) => void
+  back: AutomationPageBack
   onShowAllRuns: () => void
   /** Moves a row its host's Orca server now serves onto that server. */
   onMigrate?: (automation: Automation) => void
@@ -136,6 +138,7 @@ export function AutomationDetail({
   runsNotice = null,
   onRecoverHistory = NO_HISTORY_RECOVERY,
   onOpenRun,
+  back,
   onShowAllRuns,
   onMigrate,
   isMigrating
@@ -200,24 +203,7 @@ export function AutomationDetail({
       value: formatGrace(automation.missedRunGraceMinutes, t)
     },
     ...runSessionDetailProperties(automation, t, intlLocale),
-    {
-      key: 'precheck',
-      label: t('auto.components.automations.AutomationDetail.e353ab9516', 'Precheck'),
-      value: automation.precheck
-        ? t(
-            'auto.components.automations.AutomationDetail.precheckEnabled',
-            'Enabled, {{timeout}}',
-            {
-              timeout: formatUiNarrowDuration(
-                automation.precheck.timeoutSeconds,
-                'second',
-                intlLocale
-              )
-            }
-          )
-        : t('auto.components.automations.AutomationDetail.precheckNone', 'None'),
-      title: automation.precheck?.command
-    }
+    precheckDetailProperty(automation.precheck, t, intlLocale)
   ]
 
   const executionProperties: DetailProperty[] = [
@@ -313,7 +299,9 @@ export function AutomationDetail({
     <div className="flex w-full flex-col gap-5 pt-5">
       <header className="min-w-0">
         <div className="flex min-w-0 items-center gap-2.5">
-          <AutomationsPageTitle title={automation.name}>{automation.name}</AutomationsPageTitle>
+          <AutomationsPageTitle back={back} title={automation.name}>
+            {automation.name}
+          </AutomationsPageTitle>
           <Badge variant={automation.enabled ? 'secondary' : 'outline'} className="shrink-0">
             {automation.enabled && !needsMigration ? (
               <span className="size-1.5 rounded-full bg-status-success" aria-hidden="true" />

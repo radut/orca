@@ -1,3 +1,4 @@
+import { combineUnsubscribes } from './combine-unsubscribes'
 import type { IPtyProvider, PtySpawnOptions } from '../../../providers/pty/provider-contract'
 import type { PtyProcessInfo } from '../../../providers/pty/process-info'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
@@ -7,9 +8,6 @@ import { DaemonSessionOwnerResolver } from './daemon-session-owner-resolution'
 export class DegradedDaemonOwnerRecovery {
   private readonly attachResolver: DaemonSessionOwnerResolver<IPtyProvider>
   private readonly livenessResolver: DaemonSessionOwnerResolver<DaemonPtyAdapter>
-  private readonly identityUnsubscribes: (() => void)[] = []
-  private readonly identitySubscribed = new Set<DaemonPtyAdapter>()
-  private identityTracking = false
 
   constructor(
     private readonly readProviders: () => readonly IPtyProvider[],
@@ -95,6 +93,9 @@ export class DegradedDaemonOwnerRecovery {
     const aliveProviders = new Map<string, Set<DaemonPtyAdapter>>()
     for (const adapter of this.readDaemonAdapters()) {
       const result = await adapter.reconcileOnStartup(validWorktreeIds)
+      if (!this.readDaemonAdapters().includes(adapter)) {
+        continue
+      }
       for (const id of result.alive) {
         alive.push(id)
         const providers = aliveProviders.get(id) ?? new Set<DaemonPtyAdapter>()
@@ -129,17 +130,50 @@ export class DegradedDaemonOwnerRecovery {
     this.livenessResolver.forgetRoute(sessionId)
   }
 
-  subscribeIdentityChanges(): (() => void)[] {
-    this.identityTracking = true
-    this.syncCollections()
-    return [
-      () => {
-        this.identityTracking = false
-        for (const unsubscribe of this.identityUnsubscribes.splice(0)) {
-          unsubscribe()
+  // Why: current's events must flow even while it stays out of inventory until its probe succeeds.
+  subscribe(
+    fallback: IPtyProvider,
+    adapters: DaemonPtyAdapter[],
+    legacy: DaemonPtyAdapter[],
+    adopt: ((adapter: DaemonPtyAdapter) => void) | undefined,
+    data: Parameters<IPtyProvider['onData']>[0],
+    exit: Parameters<IPtyProvider['onExit']>[0]
+  ): () => void {
+    const subscriptions = new Map<IPtyProvider, (() => void)[]>(
+      [fallback, ...adapters].map((p) => [p, [p.onData(data), p.onExit(exit)]])
+    )
+    for (const adapter of adapters) {
+      const listeners = subscriptions.get(adapter)!
+      if (adapter.onDaemonIdentityChanged) {
+        listeners.push(
+          adapter.onDaemonIdentityChanged(() => {
+            this.attachResolver.invalidateProvider(adapter)
+            this.livenessResolver.invalidateProvider(adapter)
+          })
+        )
+      }
+      if (!legacy.includes(adapter)) {
+        continue
+      }
+      const release = (retained: boolean) => {
+        combineUnsubscribes(listeners)()
+        subscriptions.delete(adapter)
+        legacy.splice(legacy.indexOf(adapter), 1)
+        this.attachResolver.dropProvider(adapter, true)
+        this.livenessResolver.dropProvider(adapter, true)
+        if (retained && adopt) {
+          adopt(adapter)
+        } else {
+          void adapter.disconnectOnly().catch(() => {})
         }
       }
-    ]
+      if (adapter.isRetainedForChats?.()) {
+        release(true)
+      } else if (adapter.onLegacyReleased) {
+        listeners.push(adapter.onLegacyReleased(release))
+      }
+    }
+    return () => subscriptions.forEach((listeners) => combineUnsubscribes(listeners)())
   }
 
   // Why: current stays out of inventory until its spawn probe succeeds, then joins the live collections.
@@ -149,23 +183,6 @@ export class DegradedDaemonOwnerRecovery {
     }
     for (const adapter of this.readDaemonAdapters()) {
       this.livenessResolver.admitProvider(adapter)
-      this.subscribeAdapterIdentity(adapter)
     }
-  }
-
-  private subscribeAdapterIdentity(adapter: DaemonPtyAdapter): void {
-    if (!this.identityTracking || this.identitySubscribed.has(adapter)) {
-      return
-    }
-    this.identitySubscribed.add(adapter)
-    if (typeof adapter.onDaemonIdentityChanged !== 'function') {
-      return
-    }
-    this.identityUnsubscribes.push(
-      adapter.onDaemonIdentityChanged(() => {
-        this.attachResolver.invalidateProvider(adapter)
-        this.livenessResolver.invalidateProvider(adapter)
-      })
-    )
   }
 }

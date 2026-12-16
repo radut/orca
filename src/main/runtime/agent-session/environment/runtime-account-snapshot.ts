@@ -47,7 +47,7 @@ export async function readRuntimeAccountsSnapshot(
       const accounts = {
         ...dataAccounts(),
         loginSlotRevision: getAgentLoginSlotRevision(),
-        claude: withLinkedAccountView('claude', claudeAccounts.listAccounts()),
+        claude: withLinkedAccountView('claude', await claudeAccounts.listAccountsAsync()),
         codex: withLinkedAccountView('codex', await codexAccounts.listAccounts())
       }
       const { rateLimits: usage, usageRevision } = await rateLimits.getStateForAccountStream()

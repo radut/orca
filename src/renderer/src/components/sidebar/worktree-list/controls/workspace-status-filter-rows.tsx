@@ -1,6 +1,5 @@
 import type React from 'react'
 import { Kanban } from 'lucide-react'
-import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -8,13 +7,14 @@ import { getWorkspaceStatusVisualMeta } from '../../workspace-status/presentatio
 import { translateWorkspaceBoardStatusLabel } from '../../workspace-status/presentation/workspace-board-status-label'
 import { useWorkspaceBoardStatuses } from '../../workspace-status/presentation/use-workspace-board-statuses'
 import { FilterToggleRow } from './FilterToggleRow'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /** "Hide by status", then one switch per board status while it is on. */
 export function WorkspaceStatusFilterRows(): React.JSX.Element {
   const t = useTranslate()
-  const hideByStatus = useAppStore((s) => s.hideWorkspacesByStatus)
+  const hideByStatus = useAppStoreKey('hideWorkspacesByStatus')
   const setHideByStatus = appStoreActions.setHideWorkspacesByStatus
-  const hiddenStatusIds = useAppStore((s) => s.hiddenWorkspaceStatusIds)
+  const hiddenStatusIds = useAppStoreKey('hiddenWorkspaceStatusIds')
   const setHiddenStatusIds = appStoreActions.setHiddenWorkspaceStatusIds
   const statuses = useWorkspaceBoardStatuses()
   return (

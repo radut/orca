@@ -26,6 +26,7 @@ import { SpaceReclaimList } from './space-reclaim-list'
 import { useSpaceReclaimOpen } from './space-reclaim-open-store'
 import { useSpaceReclaimHosts } from './use-space-reclaim-hosts'
 import { useSpaceReclaimScan } from './use-space-reclaim-scan'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /** "Free up space": what fills the picked host's disk and what may safely go. */
 export function SpaceReclaimDialog(): React.JSX.Element {
@@ -33,8 +34,8 @@ export function SpaceReclaimDialog(): React.JSX.Element {
   const hostId = useSpaceReclaimOpen((s) => s.hostId)
   const open = useSpaceReclaimOpen((s) => s.open)
   const close = useSpaceReclaimOpen((s) => s.close)
-  const idleDays = useAppStore((s) =>
-    normalizeSpaceReclaimIdleDays(s.settings?.workspaceSpaceReclaimIdleDays)
+  const idleDays = useAppStoreKey('settings', (settings) =>
+    normalizeSpaceReclaimIdleDays(settings?.workspaceSpaceReclaimIdleDays)
   )
   const updateSettings = appStoreActions.updateSettings
   const hosts = useSpaceReclaimHosts()

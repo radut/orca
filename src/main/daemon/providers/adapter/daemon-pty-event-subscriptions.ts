@@ -1,3 +1,4 @@
+import type { DaemonClient } from '../../transport/client/daemon-client'
 import type { DaemonPtyRouterDataEvent } from '../../protocol/daemon-pty-router-events'
 import { removeDaemonListener } from '../../observability/daemon-listener-registry'
 import { emitPtyListeners } from './daemon-pty-listener-emission'
@@ -64,10 +65,22 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
     })
   }
 
-  dispose(): void {
+  isRetainedForChats = (): boolean => this.client.getDaemonIdentity()?.retainedForChats === true
+  protected removeRecoveryListener?: () => void
+  onLegacyReleased(listener: (retained: boolean) => void): () => void {
+    this.client.legacyReleaseListeners.add(listener)
+    return () => this.client.legacyReleaseListeners.delete(listener)
+  }
+  /** Detach PTY listeners and timers while keeping the authenticated client alive for chat relays. */
+  detachForRetainedRelays = (): DaemonClient => (this.dispose(false), this.client)
+  dispose(disconnectClient = true): void {
     this.removeRetirementReconnectListener()
+    this.removeRuntimeDisconnectListener()
+    this.removeRecoveryListener?.()
+    this.removeRecoveryListener = undefined
     this.staleBundleRecheck.cancel()
     this.respawnAdoptionClosed = true
+    this.activeSessionIds.clear()
     this.sessionsAwaitingDaemonRecovery.clear()
     this.writeRecoveryAttempted = false
     this.releasePendingRespawnAdoptionLease()
@@ -89,6 +102,9 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
     this.identityChangeListeners.length = 0
     this.removeEventListener?.()
     this.removeEventListener = null
+    if (!disconnectClient) {
+      return
+    }
     // Daemon-side teardown writes final checkpoints; adapter disposal marks history ended to prevent false restores.
     if (this.historyManager) {
       void this.historyManager
@@ -202,9 +218,7 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
   }
 
   /** Whether an idle-retirement attempt still refuses new terminals here. */
-  isIdleRetirementAdmissionClosed(): boolean {
-    return this.idleRetirementAdmissionClosed
-  }
+  isIdleRetirementAdmissionClosed = (): boolean => this.idleRetirementAdmissionClosed
 
   /** Reopens admission an idle-retirement attempt fenced without retiring the daemon. */
   releaseIdleRetirementFence(): void {
@@ -263,9 +277,8 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
   /** Reopens respawn and disconnect fences after a failed-startup cleanup disconnects an idle adapter. */
   rearmAfterDisconnectOnly(): void {
     this.disconnectOnlyPromise = null
-    if (this.idleRetirementState !== 'retiring' && this.idleRetirementState !== 'unverifiable') {
-      this.respawnAdoptionClosed = false
-    }
+    this.respawnAdoptionClosed &&=
+      this.idleRetirementState === 'retiring' || this.idleRetirementState === 'unverifiable'
   }
 
   protected async finishDisconnectOnly(keepHistoryShutdowns: Promise<void>[]): Promise<void> {

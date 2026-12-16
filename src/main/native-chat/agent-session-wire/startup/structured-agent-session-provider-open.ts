@@ -3,6 +3,7 @@ import { structuredAgentSessionImmediatePermission } from '../options/structured
 import { canFirstStartAutoFallBack } from './structured-agent-session-refused-auto-fallback'
 import { assertManagedChatAllowed } from '../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+import { sameProviderChild } from '../host/structured-agent-session-provider-child'
 import type { StructuredAgentSessionProviderChildIdentity } from '../host/structured-agent-session-host-types'
 import {
   settleStructuredAgentSessionProviderStarted,
@@ -105,12 +106,16 @@ async function openAndSettle(
   if (acquisitionGeneration === null) {
     throw new Error('An unopened provider child has no acquisition generation')
   }
+  const liveChild = context.sessions.get(sessionId)?.child
+  const accountHome =
+    liveChild && sameProviderChild(liveChild, child) ? liveChild.accountHome : undefined
   const result = await waitForPromiseWithSignal(
     context.deps.adapter.open({
       sessionId,
       fence: child.fence,
       acquisitionGeneration,
       signal,
+      ...(accountHome ? { accountHome } : {}),
       permissionMode: () => {
         const record = context.deps.store.getRecord(sessionId)
         return record ? structuredAgentSessionImmediatePermission(context.deps, record) : null

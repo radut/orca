@@ -1,16 +1,19 @@
 import type { PermissionResult, PermissionUpdate } from '@anthropic-ai/claude-agent-sdk'
+import { parseAgentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type {
   AgentSessionPromptResponse,
   AgentSessionQuestionAnswer
 } from '../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import type { StructuredAgentSessionAdapterStop } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-stop'
+import type { ClaudeSession } from '../claude-structured-session-state'
 import { optionAnswerWithDescription } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-option-answer'
 import {
+  CLAUDE_MCP_ELICITATION_PROMPT_PREFIX,
   claudePromptQuestions,
+  isClaudeElicitationReply,
   isClaudePromptRecord,
   readClaudePromptString,
   type ClaudePendingPrompt,
-  type ClaudePromptRegistry,
   type ClaudePromptReply
 } from '../permissions/claude-prompt-registry'
 
@@ -18,23 +21,39 @@ import {
 export const CLAUDE_APPROVAL_DECISIONS = ['allow', 'allowForSession', 'deny', 'cancel'] as const
 export type ClaudeApprovalDecision = (typeof CLAUDE_APPROVAL_DECISIONS)[number]
 
-/** Questions require Stop; approvals and MCP server requests can be dismissed without interrupting the session. */
+function isClaudeMcpElicitationItemId(sessionId: string, itemId: string): boolean {
+  const identity = parseAgentJournalItemKey(itemId)
+  return (
+    identity?.provider === 'orca' &&
+    identity.clientMessageId.startsWith(
+      `claude-prompt:${sessionId}:${CLAUDE_MCP_ELICITATION_PROMPT_PREFIX}`
+    )
+  )
+}
+
+/** Questions require Stop; approvals and MCP forms can be dismissed without interrupting the
+ *  session. A dismissed form tells its MCP server the person cancelled, and Claude carries on. */
 export function claudePromptCancelRoute(
-  promptsOf: (sessionId: string) => ClaudePromptRegistry | undefined
+  sessions: ReadonlyMap<string, Pick<ClaudeSession, 'prompts'>>
 ): NonNullable<StructuredAgentSessionAdapterStop['routePromptCancel']> {
-  return ({ sessionId, itemId, prompt }) =>
-    prompt.kind === 'question' && !promptsOf(sessionId)?.find(itemId)?.prompt.elicitation
-      ? { kind: 'stop' }
-      : { kind: 'dismiss' }
+  return ({ sessionId, itemId, prompt }) => {
+    if (prompt.kind !== 'question') {
+      return { kind: 'dismiss' }
+    }
+    const found = sessions.get(sessionId)?.prompts.find(itemId)
+    const isElicitation = found
+      ? Boolean(found.prompt.elicitation)
+      : isClaudeMcpElicitationItemId(sessionId, itemId)
+    return isElicitation ? { kind: 'dismiss' } : { kind: 'stop' }
+  }
 }
 
-/** A dismissed MCP server request is cancelled; see `claudePermissionDismissal` for the rest. */
+/** Dismissed plans and questions ask Claude to wait rather than revise or ask again; a dismissed
+ *  MCP form tells its server the person cancelled. */
 export function claudePromptDismissal(prompt: ClaudePendingPrompt): ClaudePromptReply {
-  return prompt.elicitation ? { action: 'cancel' } : claudePermissionDismissal(prompt)
-}
-
-/** Dismissed plans and questions ask Claude to wait rather than revise or ask again. */
-function claudePermissionDismissal(prompt: ClaudePendingPrompt): PermissionResult {
+  if (prompt.elicitation) {
+    return prompt.elicitation.reply(null)
+  }
   return {
     behavior: 'deny',
     message:
@@ -45,6 +64,14 @@ function claudePermissionDismissal(prompt: ClaudePendingPrompt): PermissionResul
           : 'User denied this action.',
     toolUseID: prompt.toolUseId
   }
+}
+
+function toolDismissal(prompt: ClaudePendingPrompt): PermissionResult {
+  const reply = claudePromptDismissal(prompt)
+  if (isClaudeElicitationReply(reply)) {
+    throw new Error(`Claude prompt ${prompt.promptKey} is an MCP form, not a tool call`)
+  }
+  return reply
 }
 
 function isClaudeApprovalDecision(optionId: string): optionId is ClaudeApprovalDecision {
@@ -130,7 +157,7 @@ function approvalResponse(
     }
   }
   if (decision === 'cancel') {
-    return claudePermissionDismissal(prompt)
+    return toolDismissal(prompt)
   }
   const plan = prompt.subject?.kind === 'plan'
   return {
@@ -197,8 +224,7 @@ export function buildClaudePromptReply(
   response: AgentSessionPromptResponse
 ): ClaudePromptReply {
   if (prompt.elicitation) {
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the shared MCP form and link presentations answer in the MCP result shape.
-    return prompt.elicitation.reply(response) as ClaudePromptReply
+    return prompt.elicitation.reply(response)
   }
   if (prompt.kind === 'approval') {
     if (response.kind !== 'option') {

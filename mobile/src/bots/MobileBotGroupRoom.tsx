@@ -28,12 +28,12 @@ import { botGroupReplyDraft } from '../../../src/shared/bots/bot-group-mentions'
 import { useMobileBotGroupComposer } from './use-mobile-bot-group-composer'
 import { MobileBotGroupDeleteConfirm } from './MobileBotGroupDeleteConfirm'
 import { botGroupMenuActions } from './bot-group-menu-actions'
-import { groupNewThread, groupSend, groupStop } from './bot-group-operations'
+import { useMobileBotQueueFollowUps } from '../session/native-chat/preferences/use-mobile-bot-queue-follow-ups'
+import { groupNewThread, sendGroupPost, groupStop } from './bot-group-operations'
 import { MobileBotGroupRoomBar } from './MobileBotGroupRoomBar'
 import { useMobileBotGroupThreads } from './use-closed-bot-group-threads'
 import { MobileBotFaceStack } from './MobileBotFaceStack'
 import { useMobileBotGroupTranscript } from './use-mobile-bot-group-transcript'
-import { randomV4Uuid } from '../platform/random-v4-uuid'
 import { groupStylesSheet } from './mobile-bot-group-styles'
 import { MobileBotGroupMembers } from './MobileBotGroupMembers'
 import { MobileBotGroupPost } from './MobileBotGroupPost'
@@ -52,9 +52,6 @@ import {
   useMobileBotGroupDictation
 } from './use-mobile-bot-group-dictation'
 import { useThemedStyles } from '../theme/themed-styles'
-
-/** The group's picture before its name, a chat avatar's 24pt slot. */
-const NAV_FACES = 24
 
 export function MobileBotGroupRoom({
   client,
@@ -110,6 +107,8 @@ export function MobileBotGroupRoom({
     setError
   )
   const { data, group: anyRoomGroup, apply, bots, readers } = transcript
+  // Null until the paired desktop reports it, so the execution host applies its own.
+  const followUps = useMobileBotQueueFollowUps(executionHost ? pairedHostClient : null, visible)
   const botFolderById = useMemo(
     () => new Map(bots.map((bot) => [bot.id, bot.folderWorkspaceId] as const)),
     [bots]
@@ -194,7 +193,8 @@ export function MobileBotGroupRoom({
         }
         title={anyRoomGroup?.name ?? t('bots.groups.group', 'Group')}
         titleLeading={
-          faces.length > 0 ? <MobileBotFaceStack faces={faces} slot={NAV_FACES} /> : undefined
+          // The group's picture before its name, a chat avatar's 24pt slot.
+          faces.length > 0 ? <MobileBotFaceStack faces={faces} slot={24} /> : undefined
         }
         subtitle={
           workingCount > 0
@@ -243,6 +243,7 @@ export function MobileBotGroupRoom({
                 key={message.id}
                 message={message}
                 client={client}
+                hostKey={hostBotsKey(hostId, executionHost)}
                 visible={visible && connected}
                 botFolderById={botFolderById}
                 sessions={sessions}
@@ -309,16 +310,14 @@ export function MobileBotGroupRoom({
               const sent = photos.images
               photos.clearSent(sent.map((image) => image.id))
               try {
-                const result = groupSend.interpret(
-                  await groupSend.request(client, {
-                    groupId,
-                    revision: group.revision,
-                    threadId: threads.threadId,
-                    messageId: randomV4Uuid(),
-                    text,
-                    ...(sent.length > 0 ? { images: sent.map((image) => image.path) } : {})
-                  })
-                )
+                const result = await sendGroupPost(client, {
+                  groupId,
+                  revision: group.revision,
+                  threadId: threads.threadId,
+                  text,
+                  queueFollowUps: followUps,
+                  images: sent.map((image) => image.path)
+                })
                 apply({ kind: 'sent', message: result.message })
                 setError(null)
                 return true

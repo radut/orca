@@ -15,7 +15,6 @@ import { Input } from '@/components/ui/input'
 import { HostCombobox } from '@/components/host-picker/HostCombobox'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
 import {
   applyVibeKanbanImport,
   previewVibeKanbanImport
@@ -29,6 +28,7 @@ import type { VibeKanbanImportResult } from '../../../../../../shared/vibe-kanba
 import { translateWorkspaceBoardStatusLabel } from '../../workspace-status/presentation/workspace-board-status-label'
 import { VibeKanbanImportPreviewView } from './VibeKanbanImportPreviewView'
 import { VibeKanbanImportResultView } from './VibeKanbanImportResultView'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 type Phase =
   | { kind: 'loading' }
@@ -57,7 +57,7 @@ function VibeKanbanImportDialogOpen({
   const t = useTranslate()
   const mountedRef = useMountedRef()
   // Only Orca runtimes can open SQLite; SSH-only hosts have none.
-  const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
+  const runtimeEnvironments = useAppStoreKey('runtimeEnvironments')
   const hosts = useMemo(
     () => [
       {

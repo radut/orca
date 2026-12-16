@@ -5,6 +5,7 @@ import type {
 } from '../../shared/agent-accounts/managed-account-types'
 import { ClaudeAccountRegistration } from './sign-in/claude-account-registration'
 import { claudeStateFileAsync, readClaudeFolderLoginAsync } from './sign-in/claude-account-folder'
+import { withClaudeSystemDefaultSignInStatus } from './selection/claude-system-default-sign-in'
 import {
   ClaudeAccountSelection,
   type ClaudeAccountRuntime,
@@ -111,8 +112,13 @@ export class ClaudeAccountService {
         ),
       router.systemDefaultLoginAsync()
     ])
-    return this.selection.list()
+    return this.withSystemDefaultSignInStatus(this.selection.list())
   }
+
+  readonly withSystemDefaultSignInStatus = (
+    state: ClaudeRateLimitAccountsState
+  ): Promise<ClaudeRateLimitAccountsState> =>
+    withClaudeSystemDefaultSignInStatus(state, () => this.runtimeAuth.router.systemDefaultHome())
 
   addAccount(
     target: ClaudeAccountSelectionTarget = {},
@@ -128,13 +134,19 @@ export class ClaudeAccountService {
     return this.signInHidden({ accountId }, copyLink)
   }
 
+  private mutateAccounts(
+    operation: () => Promise<ClaudeRateLimitAccountsState>
+  ): Promise<ClaudeRateLimitAccountsState> {
+    return this.serializeMutation(() => operation().then(this.withSystemDefaultSignInStatus))
+  }
+
   /** Adds a host account, or re-authenticates `accountId`, through a code pasted on another device. */
   signInWithPastedCode(
     channel: HostAccountSignInChannel,
     accountId?: string
   ): Promise<ClaudeRateLimitAccountsState> {
     this.supersedePendingLogin()
-    return this.serializeMutation(() =>
+    return this.mutateAccounts(() =>
       this.registration.signIn(accountId ? { accountId } : { runtime: 'host' }, (folder) =>
         runClaudePastedCodeLogin(folder, this.runProxiedLoginCommand, channel, (cancel) => {
           this.cancelPendingClaudeLogin = cancel
@@ -163,7 +175,7 @@ export class ClaudeAccountService {
   finishSignIn(
     signIn: Omit<ClaudeAccountSignIn, 'configDir'>
   ): Promise<ClaudeRateLimitAccountsState> {
-    return this.serializeMutation(() => this.registration.finish(signIn))
+    return this.mutateAccounts(() => this.registration.finish(signIn))
   }
 
   /** Preserve saved accounts when cancelling sign-in. */
@@ -173,7 +185,7 @@ export class ClaudeAccountService {
 
   removeAccount(accountId: string): Promise<ClaudeRateLimitAccountsState> {
     this.supersedePendingLogin()
-    return this.serializeMutation(() => this.trackSelection(() => this.selection.remove(accountId)))
+    return this.mutateAccounts(() => this.trackSelection(() => this.selection.remove(accountId)))
   }
 
   // Outside the mutation queue: a pending sign-in can hold it for minutes, and this
@@ -198,12 +210,8 @@ export class ClaudeAccountService {
     }
   }
 
-  async selectAccount(accountId: string | null): Promise<ClaudeRateLimitAccountsState> {
-    if (await routeAdoptedSelection('claude', accountId)) {
-      return this.listAccounts()
-    }
-    this.supersedePendingLogin()
-    return this.serializeMutation(() => this.trackSelection(() => this.selection.select(accountId)))
+  selectAccount(accountId: string | null): Promise<ClaudeRateLimitAccountsState> {
+    return this.selectAccountForTarget(accountId)
   }
 
   async selectAccountForTarget(
@@ -215,7 +223,7 @@ export class ClaudeAccountService {
       return this.listAccounts()
     }
     this.supersedePendingLogin()
-    return this.serializeMutation(() =>
+    return this.mutateAccounts(() =>
       this.trackSelection(() => this.selection.select(accountId, target))
     )
   }
@@ -312,7 +320,7 @@ export class ClaudeAccountService {
     // Expose the link promise before queueing so the renderer can request it immediately.
     const signInLink = copyLink ? Promise.withResolvers<string | null>() : null
     this.pendingSignInLink = signInLink?.promise ?? null
-    return this.serializeMutation(async () => {
+    return this.mutateAccounts(async () => {
       try {
         return await this.registration.signIn(request, (folder) =>
           runClaudeLoginSession(

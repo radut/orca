@@ -63,7 +63,12 @@ export function subscribeRuntimeAccountChanges(
                   snapshot: {
                     ...snapshots.dataAccounts(),
                     loginSlotRevision: getAgentLoginSlotRevision(),
-                    claude: withLinkedAccountView('claude', services.claudeAccounts.listAccounts()),
+                    claude: withLinkedAccountView(
+                      'claude',
+                      await services.claudeAccounts.withSystemDefaultSignInStatus(
+                        services.claudeAccounts.listAccounts()
+                      )
+                    ),
                     codex: withLinkedAccountView(
                       'codex',
                       await services.codexAccounts.listAccounts()

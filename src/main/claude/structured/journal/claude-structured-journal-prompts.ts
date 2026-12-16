@@ -15,6 +15,7 @@ import type {
   StructuredAgentSessionEventSink,
   StructuredAgentSessionSinkAdmission
 } from '../../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
+import { ClaudeUrlElicitations } from './claude-url-elicitations'
 import {
   claudeApprovalItem,
   claudePromptIdentity,
@@ -58,6 +59,7 @@ function cancelledPromptBody(
 
 export class ClaudeJournalPrompts {
   private readonly items = new Map<string, ClaudeJournalPromptEntry>()
+  private readonly urlElicitations: ClaudeUrlElicitations
   private pendingCancellationTotal = 0
 
   get size(): number {
@@ -81,7 +83,9 @@ export class ClaudeJournalPrompts {
         prompt: Extract<ClaudeStructuredSessionEvent, { type: 'prompt' }>['prompt']
       ) => AgentJournalProducerLinkage
     }
-  ) {}
+  ) {
+    this.urlElicitations = new ClaudeUrlElicitations(deps.sink)
+  }
 
   /** Attribute the card to its asker; any pending card still puts the session in attention. */
   handle(event: Extract<ClaudeStructuredSessionEvent, { type: 'prompt' }>): void {
@@ -98,7 +102,27 @@ export class ClaudeJournalPrompts {
         this.deps.sink.appendItem(identity, body, options)
       }
     }
-    if (event.prompt.kind === 'question' && !event.prompt.elicitation) {
+    const form = event.prompt.elicitation
+    if (form) {
+      const identity = claudePromptIdentity({
+        sessionId: event.sessionId,
+        promptKey: event.prompt.promptKey
+      })
+      const body = boundJournalPromptBody(form.body)
+      items.push({ identity, body, turnScope })
+      append(identity, body)
+      this.deps.bindPromptItemId?.(agentJournalItemKey(identity), event.prompt.promptKey)
+      if (body.kind === 'approval' && form.elicitationId && form.serverName !== undefined) {
+        this.urlElicitations.track({
+          promptKey: event.prompt.promptKey,
+          identity,
+          body,
+          turnScope,
+          serverName: form.serverName,
+          elicitationId: form.elicitationId
+        })
+      }
+    } else if (event.prompt.kind === 'question') {
       for (const question of (this.deps.questionItems ?? claudeQuestionItems)({
         sessionId: event.sessionId,
         prompt: event.prompt
@@ -112,9 +136,7 @@ export class ClaudeJournalPrompts {
         sessionId: event.sessionId,
         promptKey: event.prompt.promptKey
       })
-      const body = event.prompt.elicitation
-        ? boundJournalPromptBody(event.prompt.elicitation.body)
-        : claudeApprovalItem(event.prompt)
+      const body = claudeApprovalItem(event.prompt)
       items.push({ identity, body, turnScope })
       append(identity, body)
       this.deps.bindPromptItemId?.(agentJournalItemKey(identity), event.prompt.promptKey)
@@ -220,6 +242,7 @@ export class ClaudeJournalPrompts {
   }
 
   cancel(promptKey: string, agentEnded?: true): StructuredAgentSessionSinkAdmission {
+    this.urlElicitations.forget(promptKey)
     const open = this.items.get(promptKey)
     if (open && agentEnded) {
       open.cancelCause = 'agentEnded'
@@ -252,8 +275,13 @@ export class ClaudeJournalPrompts {
     return ADMITTED
   }
 
-  resolve(promptKey: string): void {
+  resolve(promptKey: string, accepted = true): void {
     this.deletePrompt(promptKey)
+    this.urlElicitations.resolve(promptKey, accepted)
+  }
+
+  completeElicitation(message: Record<string, unknown>, at: number): boolean {
+    return this.urlElicitations.complete(message, at)
   }
 
   /** Orca is interrupting the turn: a card it drops now records that the turn ended. Returns the
@@ -295,6 +323,7 @@ export class ClaudeJournalPrompts {
 
   clear(): void {
     this.items.clear()
+    this.urlElicitations.clear()
     this.pendingCancellationTotal = 0
   }
 }

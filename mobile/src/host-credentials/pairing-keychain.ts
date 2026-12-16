@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as SecureStore from 'expo-secure-store'
 import { Platform } from 'react-native'
+import { multiGetAsyncStorage } from '../storage/async-storage-batch'
 
 // Why: THIS_DEVICE_ONLY keeps credentials off iCloud Keychain and backups; AFTER_FIRST_UNLOCK lets
 // notification actions (Watch Yes/No/Reply) reach the host while the phone is locked.
@@ -80,11 +81,33 @@ function presenceStorageKey(key: string): string {
   return `${PRESENCE_STORAGE_PREFIX}${key}`
 }
 
-async function loadPresenceGeneration(key: string): Promise<number | null> {
+async function loadPresenceAndGeneration(key: string): Promise<{
+  presenceGeneration: number | null
+  loadedGeneration?: LoadedGeneration
+}> {
   if (Platform.OS !== 'android') {
-    return null
+    return { presenceGeneration: null }
   }
-  return parsePresenceGeneration(await AsyncStorage.getItem(presenceStorageKey(key)))
+  if (cachedGeneration === null) {
+    const [presenceRaw = null, generationRaw = null] = await multiGetAsyncStorage([
+      presenceStorageKey(key),
+      GENERATION_STORAGE_KEY
+    ])
+    const loadedGeneration = parseGeneration(generationRaw)
+    if (loadedGeneration.reliable) {
+      cachedGeneration = {
+        generation: loadedGeneration.generation,
+        pending: loadedGeneration.pending
+      }
+    }
+    return {
+      presenceGeneration: parsePresenceGeneration(presenceRaw),
+      loadedGeneration
+    }
+  }
+  return {
+    presenceGeneration: parsePresenceGeneration(await AsyncStorage.getItem(presenceStorageKey(key)))
+  }
 }
 
 async function loadGeneration(): Promise<LoadedGeneration> {
@@ -179,7 +202,7 @@ export async function readPairingKeychainItem(
   if (signal?.aborted) {
     return null
   }
-  const presenceGeneration = await loadPresenceGeneration(key)
+  const { presenceGeneration, loadedGeneration } = await loadPresenceAndGeneration(key)
   if (signal?.aborted) {
     return null
   }
@@ -192,7 +215,7 @@ export async function readPairingKeychainItem(
     }
     return value
   }
-  const loaded = await loadGeneration()
+  const loaded = loadedGeneration ?? (await loadGeneration())
   const firstCandidate = loaded.reliable ? loaded.generation : MAX_GENERATION
   for (let candidate = firstCandidate; candidate >= 0 && !signal?.aborted; candidate -= 1) {
     const value = await SecureStore.getItemAsync(key, optionsForGeneration(candidate))

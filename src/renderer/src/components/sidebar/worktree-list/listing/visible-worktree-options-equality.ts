@@ -25,6 +25,9 @@ export function haveSameVisibleOptions(
     a.worktreeIdsWithLiveAgent === b.worktreeIdsWithLiveAgent &&
     a.worktreeIdsWithStructuredChat === b.worktreeIdsWithStructuredChat &&
     a.sleepingSweepExemptWorktreeIds === b.sleepingSweepExemptWorktreeIds &&
+    a.windowOwnership === b.windowOwnership &&
+    a.thisWindowKey === b.thisWindowKey &&
+    a.hidePoppedOutWorkspaces === b.hidePoppedOutWorkspaces &&
     a.botListedWorktreeIdentities === b.botListedWorktreeIdentities &&
     a.hideDefaultBranchWorkspace === b.hideDefaultBranchWorkspace &&
     a.hideAutomationGeneratedWorkspaces === b.hideAutomationGeneratedWorkspaces &&

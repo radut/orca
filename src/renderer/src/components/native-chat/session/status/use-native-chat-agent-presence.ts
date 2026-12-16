@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useShallow } from '@/store/shallow'
-import { useAppStore } from '../../../../store/index'
 import {
   NATIVE_CHAT_AGENT_PRESENT,
   nextNativeChatAgentPresence,
@@ -14,6 +13,7 @@ import { useNativeChatAgentRestart } from './use-native-chat-agent-restart'
 import { useNativeChatHostWatchdog } from './use-native-chat-host-watchdog'
 import { useNativeChatAgentWatchdogControls } from './use-native-chat-agent-watchdog-controls'
 import type { ChatAgentWatchdogState } from '../../../../../../shared/native-chat/agent-presence/chat-agent-watchdog-policy'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 
 /** An exited agent pauses sending and working state; the notices say why and what changed. */
 export function useNativeChatAgentPresenceStatus(args: {
@@ -84,7 +84,8 @@ export function useNativeChatAgentPresence(
   /** A chat's host watchdog verdict; terminals have none. */
   hostState: ChatAgentWatchdogState | null = null
 ): { presence: NativeChatAgentPresence; dismissRestart: () => void } {
-  const foreground = useAppStore(
+  const foreground = useAppStoreFields(
+    ['paneForegroundAgentByPaneKey'],
     useShallow((state) => {
       const entry = state.paneForegroundAgentByPaneKey[paneKey]
       return {
@@ -97,7 +98,7 @@ export function useNativeChatAgentPresence(
     })
   )
   // `updatedAt` is stamped on this machine's receipt, so it orders against the local exit clock.
-  const workingSince = useAppStore((state) => {
+  const workingSince = useAppStoreFields(['agentStatusByPaneKey'], (state) => {
     const entry = state.agentStatusByPaneKey.get(paneKey)
     return entry?.state === 'working' ? entry.updatedAt : null
   })

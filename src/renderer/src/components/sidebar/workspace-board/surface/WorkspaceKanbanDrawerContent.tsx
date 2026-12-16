@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { selectWorkspaceListOpen } from '@/components/app-rail/app-rail-layout'
 import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
 import { useRepoMap } from '@/store/repos/use-repository-catalog'
@@ -44,28 +45,28 @@ export default function WorkspaceKanbanDrawerContent({
   const allWorktrees = useAllWorktrees()
   const folderWorkspaces = useAppStore((s) => selectFolderWorkspaces(s))
   const repoMap = useRepoMap()
-  const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
-  const activeWorkspaceExecutionHostId = useAppStore((s) => s.activeWorkspaceExecutionHostId)
+  const activeWorktreeId = useAppStoreKey('activeWorktreeId')
+  const activeWorkspaceExecutionHostId = useAppStoreKey('activeWorkspaceExecutionHostId')
   const updateWorktreeMeta = appStoreActions.updateWorktreeMeta
   const updateWorktreesMeta = appStoreActions.updateWorktreesMeta
-  const localWorkspaceStatuses = useAppStore((s) => s.workspaceStatuses)
+  const localWorkspaceStatuses = useAppStoreKey('workspaceStatuses')
   const boardStatuses = useWorkspaceBoardStatuses()
   const offeredStatuses = useAllOfferedWorkspaceStatuses()
   const setWorkspaceStatuses = appStoreActions.setWorkspaceStatuses
-  const syncTaskStatusFromWorkspaceBoard = useAppStore((s) => s.syncTaskStatusFromWorkspaceBoard)
+  const syncTaskStatusFromWorkspaceBoard = useAppStoreKey('syncTaskStatusFromWorkspaceBoard')
   const setSyncTaskStatusFromWorkspaceBoard = appStoreActions.setSyncTaskStatusFromWorkspaceBoard
-  const workspaceBoardColumnWidth = useAppStore((s) => s.workspaceBoardColumnWidth)
+  const workspaceBoardColumnWidth = useAppStoreKey('workspaceBoardColumnWidth')
   const setWorkspaceBoardColumnWidth = appStoreActions.setWorkspaceBoardColumnWidth
-  const sortBy = useAppStore((s) => s.sortBy)
+  const sortBy = useAppStoreKey('sortBy')
   const sidebarOpen = useAppStore(selectWorkspaceListOpen)
-  const sidebarWidth = useAppStore((s) => s.sidebarWidth)
+  const sidebarWidth = useAppStoreKey('sidebarWidth')
   const boardRef = useRef<HTMLDivElement>(null)
   const laneScrollerRef = useRef<HTMLDivElement>(null)
   const areaSelectionOverlayRef = useRef<HTMLDivElement>(null)
   const { createWorktreeForStatus } = useWorkspaceKanbanCreateWorktree()
   const [vibeKanbanImportOpen, setVibeKanbanImportOpen] = useState(false)
   // Before session restore the catalog may still be filling; don't flash the empty-board notice.
-  const workspaceSessionReady = useAppStore((s) => s.workspaceSessionReady)
+  const workspaceSessionReady = useAppStoreKey('workspaceSessionReady')
   // The board's outside-dismiss would close it under the dialog; hold it open like a menu.
   const handleVibeKanbanImportOpenChange = useCallback(
     (nextOpen: boolean) => {

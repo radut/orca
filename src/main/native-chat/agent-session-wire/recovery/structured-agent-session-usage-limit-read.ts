@@ -6,5 +6,5 @@ export function readState(
   host: { usageLimitContinue: Pick<StructuredAgentSessionUsageLimitContinue, 'readState'> },
   readCut: StructuredAgentSessionClientDelivery['readUsageLimitCut']
 ) {
-  return async (id: string) => host.usageLimitContinue.readState(id, await readCut(id))
+  return async (id: string) => host.usageLimitContinue.readState(id, await readCut(id, true))
 }

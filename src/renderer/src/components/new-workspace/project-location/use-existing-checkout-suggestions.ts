@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useAppStore } from '@/store'
 import { callRuntimeRpc } from '../../../runtime/rpc/calls/runtime-rpc-call'
 import { getProjectCloneCheckTarget } from '../../../store/projects/project-host-routing'
 import { getHostSettingOverride } from '../../../../../shared/execution-host/host-setting-overrides'
@@ -9,6 +8,7 @@ import type {
   FindExistingCheckoutsArgs
 } from '../../../../../shared/project/host-setup/existing-checkout-suggestions'
 import type { RepoKind } from '../../../../../shared/repository/repo-types'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 export type ExistingCheckoutSuggestionsState = {
   loading: boolean
@@ -44,8 +44,8 @@ export function useExistingCheckoutSuggestions(args: {
   remoteUrl: string
 }): ExistingCheckoutSuggestionsState {
   const { hostId, projectName, projectKind, remoteUrl } = args
-  const hostWorktreeRoot = useAppStore((state) =>
-    getHostSettingOverride(state.settings, hostId, 'defaultWorktreeLocation')
+  const hostWorktreeRoot = useAppStoreKey('settings', (settings) =>
+    getHostSettingOverride(settings, hostId, 'defaultWorktreeLocation')
   )
   const [state, setState] = useState<ExistingCheckoutSuggestionsState>({
     loading: true,

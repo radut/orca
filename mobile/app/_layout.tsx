@@ -17,7 +17,7 @@ import {
 import { StatusBar } from 'expo-status-bar'
 import * as SplashScreen from 'expo-splash-screen'
 import * as Notifications from 'expo-notifications'
-import { startMobileAppearance } from '../src/theme/mobile-appearance'
+import { APPEARANCE_STORAGE_KEY, startMobileAppearance } from '../src/theme/mobile-appearance'
 import { themedStyleSheet, useThemedStyles } from '../src/theme/themed-styles'
 import { useMobileColorScheme, useMobileColors } from '../src/theme/use-mobile-color-scheme'
 import { navigationThemeForScheme } from '../src/theme/navigation-theme'
@@ -44,7 +44,8 @@ import { SideSafeArea } from '../src/layout/side-safe-area'
 import { BotLinkRouter } from '../src/bots/BotLinkRouter'
 import { SideRailProvider } from '../src/layout/side-rail'
 import { useFollowDeviceUiLocale } from '../src/i18n/use-follow-device-ui-locale'
-import { startMobileUiLanguage } from '../src/i18n/ui-language-preference'
+import { startMobileUiLanguage, UI_LANGUAGE_STORAGE_KEY } from '../src/i18n/ui-language-preference'
+import { multiGetAsyncStorage } from '../src/storage/async-storage-batch'
 import { readDeviceDateTimeRegion } from '../src/i18n/device-date-time-region'
 import { setOsDateTimeRegion } from '../../src/shared/i18n/regional-date-time-format'
 import { subscribeMobileUiLanguage } from '../src/i18n/mobile-i18n'
@@ -62,10 +63,17 @@ export function ErrorBoundary(props: ErrorBoundaryProps) {
 
 // Keep splash visible until React content is ready to avoid a blank frame.
 SplashScreen.preventAutoHideAsync()
+// Batch splash-blocking appearance and UI language reads into one AsyncStorage.multiGet query.
+const bootPreferences = multiGetAsyncStorage([
+  APPEARANCE_STORAGE_KEY,
+  UI_LANGUAGE_STORAGE_KEY
+]).catch((): readonly (string | null)[] => [null, null])
 // Apply the phone's scheme before the first render; the saved choice lands under the splash.
-const appearanceReady = startMobileAppearance()
+const appearanceReady = startMobileAppearance(
+  bootPreferences.then(([appearance = null]) => appearance)
+)
 // Likewise the UI language: the saved choice and its catalog load under the splash.
-const languageReady = startMobileUiLanguage()
+const languageReady = startMobileUiLanguage(bootPreferences.then(([, language = null]) => language))
 // Before any screen formats a date; pages get it in their init.
 setOsDateTimeRegion(readDeviceDateTimeRegion())
 

@@ -135,7 +135,7 @@ export function usageLimitAccountSources(deps: UsageLimitAccountSourceDeps): {
         })
         const env = await environment.resolveAgentEnvironment('claude')
         if (CLAUDE_NON_SUBSCRIPTION_ENV.some((name) => env[name]?.trim())) {
-          return { scope: JSON.stringify([home, 'non-subscription']) }
+          return { scope: JSON.stringify([home, 'non-subscription']), nonSubscription: true }
         }
       }
       const linked = linkedLoginAccountUsage(provider, home, service)

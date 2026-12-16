@@ -80,6 +80,7 @@ export type StructuredAgentSessionAdapterStop = {
   /** Undefined routes through cancelTurn with the prompt. */
   routePromptCancel?(input: {
     sessionId: string
+    /** The card's journal item, so an adapter can tell its own kinds of card apart. */
     itemId: string
     prompt: AgentJournalApprovalItem | AgentJournalQuestionItem
   }): AgentSessionPromptCancelRoute | undefined

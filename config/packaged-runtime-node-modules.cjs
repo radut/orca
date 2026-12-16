@@ -49,6 +49,7 @@ const PACKAGED_RUNTIME_PACKAGE_ROOTS = [
   'smol-toml',
   'ssh2',
   'tweetnacl',
+  'undici',
   'ws',
   'yaml',
   'zod'
@@ -99,7 +100,8 @@ const CLAUDE_AGENT_SDK_UNUSED_ENTRIES = [
   join('@anthropic-ai', 'claude-agent-sdk', 'browser-sdk.js'),
   join('@anthropic-ai', 'claude-agent-sdk', 'bridge.mjs'),
   join('@anthropic-ai', 'claude-agent-sdk', 'core.mjs'),
-  join('@anthropic-ai', 'claude-agent-sdk', 'extractFromBunfs.js')
+  join('@anthropic-ai', 'claude-agent-sdk', 'extractFromBunfs.js'),
+  join('@anthropic-ai', 'claude-agent-sdk', 'testing.mjs')
 ]
 // Package entry points prunePackagedBuildOnlyArtifacts deletes on purpose; the import guard skips them.
 const PRUNED_UNUSED_RUNTIME_ENTRIES = [...CLAUDE_AGENT_SDK_UNUSED_ENTRIES]

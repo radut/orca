@@ -22,7 +22,7 @@ import { translate } from '@/i18n/i18n'
 import { nativeChatSkillReloadCommand } from './native-chat-skill-reload-command'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { nativeChatShowsPromptSuggestions } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import {
   canSaveNativeChatMarkdown,
@@ -145,16 +145,13 @@ export function useNativeChatStructuredComposerTransport(args: {
   const reloadsSkills = hostAgent?.capabilities.reloadSkills === true
   const { fork, sideChat } = forks
   // Turned off while one shows: the read restarts without asking, and this hides what it held.
-  const showsPromptSuggestions = useAppStore((state) =>
-    nativeChatShowsPromptSuggestions(state.settings)
+  const showsPromptSuggestions = useAppStoreKey('settings', (settings) =>
+    nativeChatShowsPromptSuggestions(settings)
   )
   return useMemo((): NativeChatStructuredComposerTransport => {
     const threadGoal = controller.threadGoal
     const mcpPanel = managesMcp
       ? { ...mcpTray, agent: props.agent, agentLabel: structuredAgentLabel(props.agent) }
-      : undefined
-    const reloadSkills = reloadsSkills
-      ? nativeChatSkillReloadCommand(props.target, props.sessionId, controller.refreshCommands)
       : undefined
     // A held host takes no turn; pausing or clearing a goal starts none.
     const changeThreadGoal = threadGoal?.hostChanges
@@ -171,13 +168,16 @@ export function useNativeChatStructuredComposerTransport(args: {
           ? {
               open: () =>
                 openNativeChatAccountUsageModal({
+                  provider: props.agent,
                   sessionId: props.sessionId,
                   target: props.target
                 })
             }
           : undefined,
       mcpPanel,
-      ...(reloadSkills ? { reloadSkills } : {}),
+      reloadSkills: reloadsSkills
+        ? nativeChatSkillReloadCommand(props.target, props.sessionId, controller.refreshCommands)
+        : undefined,
       fork: nativeChatForkCommand({ fork, sideChat }, controller.isWorking, props.agent),
       ...(worktreeId && transportEnabled && canSaveNativeChatMarkdown()
         ? {

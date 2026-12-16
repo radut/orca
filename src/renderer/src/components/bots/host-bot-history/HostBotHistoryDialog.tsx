@@ -16,7 +16,6 @@ import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirm
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { ownBotHost } from '@/lib/bot-hosts'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
 import {
   hostBotCopyCreateParams,
   type HostBotCopy,
@@ -31,6 +30,7 @@ import {
   type HostBotHistoryActions,
   type HostBotMoveTarget
 } from './HostBotHistoryList'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 type HostCopiesReply = { hosts: HostBotCopyHost[] }
 
@@ -273,7 +273,10 @@ export function useRemovedHostBots(): {
   open: (() => void) | undefined
   dialog: React.ReactNode
 } {
-  const workerFleetOn = useAppStore((s) => s.settings?.experimentalWorkerFleet === true)
+  const workerFleetOn = useAppStoreKey(
+    'settings',
+    (settings) => settings?.experimentalWorkerFleet === true
+  )
   const kept = useGoneHostBotCopies(workerFleetOn)
   const [dialogOpen, setDialogOpen] = useState(false)
   return {

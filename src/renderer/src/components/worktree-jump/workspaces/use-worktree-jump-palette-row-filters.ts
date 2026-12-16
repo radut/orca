@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { useAppStore } from '@/store'
 import { getStructuredChatWorktreeIds } from '@/components/sidebar/worktree-list/listing/visible-worktree-activity-inputs'
 import { buildDesktopWorkspaceRowFactReader } from '@/components/sidebar/worktree-list/listing/desktop-workspace-row-facts'
 import { getLiveAgentStatusByWorktreeId } from '@/lib/workspace/activity/worktree-activity-state'
@@ -16,6 +15,7 @@ import type { HiddenProjects } from '../../../../../shared/project/catalog/hidde
 import { getWorktreeHostIdentity } from '../../../../../shared/worktree/host-qualified-identity'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import type { WorktreeJumpPaletteWorktreesInput } from './worktree-jump-palette-worktrees-input'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 type PaletteRowFilterInput = Pick<
   WorktreeJumpPaletteWorktreesInput,
@@ -80,9 +80,9 @@ export function useWorktreeJumpPaletteRowFilters(
         : EMPTY_PAIRED_DEVICE_IDS_BY_ENVIRONMENT,
     [hideWorkspacesFromOtherDevices, runtimeEnvironments, runtimeStatusByEnvironmentId]
   )
-  const sidebarRepoIds = useAppStore((s) => s.filterRepoIds)
-  const sidebarHostIds = useAppStore((s) => s.visibleWorkspaceHostIds)
-  const sidebarHostScope = useAppStore((s) => s.workspaceHostScope)
+  const sidebarRepoIds = useAppStoreKey('filterRepoIds')
+  const sidebarHostIds = useAppStoreKey('visibleWorkspaceHostIds')
+  const sidebarHostScope = useAppStoreKey('workspaceHostScope')
   const worktreeIdsWithStructuredChat = getStructuredChatWorktreeIds(
     showSleepingWorkspaces,
     input.unifiedTabsByWorktree,

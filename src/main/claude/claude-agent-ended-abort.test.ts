@@ -3,19 +3,17 @@ import { PassThrough } from 'node:stream'
 import type { CanUseTool } from '@anthropic-ai/claude-agent-sdk'
 import { expect, it } from 'vitest'
 import type { ManagedProviderProcess } from '../provider-process/managed-provider-process'
-import { CLAUDE_AGENT_ENDED_ABORT, claudeAgentEndedHandlers } from './claude-agent-ended-abort'
+import { CLAUDE_AGENT_ENDED_ABORT, claudeAgentEndedCanUseTool } from './claude-agent-ended-abort'
 
 it("gives the SDK's abort the agent-ended reason only once Claude's output ended", async () => {
   const stdout = new PassThrough()
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stub supplies only the fields the ended check reads.
   const managed = { child: { stdout }, rootVerdict: 'running' } as unknown as ManagedProviderProcess
   const signals: AbortSignal[] = []
-  const { canUseTool } = claudeAgentEndedHandlers(
-    {
-      canUseTool: (_tool, _input, { signal }) => {
-        signals.push(signal)
-        return new Promise(() => {})
-      }
+  const { canUseTool } = claudeAgentEndedCanUseTool(
+    (_tool, _input, { signal }) => {
+      signals.push(signal)
+      return new Promise(() => {})
     },
     () => managed
   )

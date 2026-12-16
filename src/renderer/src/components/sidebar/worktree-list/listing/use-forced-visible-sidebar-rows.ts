@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
+import { useBotListedWorktreeIdentities } from '@/components/bots/use-bot-listed-worktree-identities'
 import type { AppState } from '@/store/types'
 import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
 import { getActiveSidebarWorkspaceId } from '../../../../../../shared/workspace/identity/workspace-scope'
@@ -28,5 +29,16 @@ export function useForcedVisibleSidebarRows(
       forcedVisibleWorktreeIdentities: activeIdentity ? [activeIdentity] : undefined
     }),
     [agentSendTargetWorktreeId, activeIdentity]
+  )
+}
+
+/** The planner's row overrides: rows listed despite the filters, and rows bots list in their own place. */
+export function useSidebarFeedRowOverrides(agentSendTargetWorktreeId: string | null) {
+  const forcedVisible = useForcedVisibleSidebarRows(agentSendTargetWorktreeId)
+  // The window-model list leaves these out too (compute-visible-worktrees.ts).
+  const botListedWorktreeIdentities = useBotListedWorktreeIdentities()
+  return useMemo(
+    () => ({ ...forcedVisible, botListedWorktreeIdentities }),
+    [forcedVisible, botListedWorktreeIdentities]
   )
 }

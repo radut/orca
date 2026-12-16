@@ -150,17 +150,15 @@ export abstract class LegacyWorkerRuntimeRecovery extends RuntimeWorkspaceSessio
       // Continued chats are working again, and replayed hooks have been probed once.
       const { cutByLastRun, automatic } = await bound(launch)
       const host = getStructuredAgentSessionHost()
+      const lastOutput = (sessionId: string) =>
+        host?.readStatusSummary(sessionId)?.lastAssistantMessage
       if (host && !this.dismissalWatched.has(host)) {
         this.dismissalWatched.add(host)
         host.restartResume.onDismissed((dismissed) => {
           const db = this.getExistingOrchestrationDb()
           if (db) {
             reportDismissedCutWorkers(
-              {
-                db,
-                reportDeps: this.workerTurnStopReportDeps,
-                lastOutput: (sessionId) => host.readStatusSummary(sessionId)?.lastAssistantMessage
-              },
+              { db, reportDeps: this.workerTurnStopReportDeps, lastOutput },
               dismissed
             )
           }
@@ -187,7 +185,7 @@ export abstract class LegacyWorkerRuntimeRecovery extends RuntimeWorkspaceSessio
               lineageRoot: (sessionId) =>
                 isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId,
               open: (sessionId) => host.revealSession(sessionId).catch(() => null),
-              lastOutput: (sessionId) => host.readStatusSummary(sessionId)?.lastAssistantMessage,
+              lastOutput,
               offeredCuts: () => host.restartResume.offeredCuts(),
               cutOf: (sessionId, offered) => host.restartResume.cutOf(sessionId, offered)
             }

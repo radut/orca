@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -29,6 +28,7 @@ import {
 import { CreateCoordinatorDialog } from './coordinator-install/CreateCoordinatorDialog'
 import { FleetPairHostDialog } from './coordinator-install/FleetPairHostDialog'
 import { readK8sCoordinatorRecord } from './coordinator-install/k8s-coordinator-records'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 type FleetTab = 'hosts' | 'pools' | 'events'
 
@@ -42,7 +42,7 @@ export default function FleetPage(): React.JSX.Element {
   const t = useTranslate()
   const closePage = appStoreActions.closeFleetPage
   useRailPageEscape(closePage)
-  const view = useAppStore((s) => s.fleetView)
+  const view = useAppStoreKey('fleetView')
   const opened = useMemo<FleetCoordinatorRef>(
     () => ({ key: fleetTargetKey(view.target), target: view.target, label: view.label }),
     [view.target, view.label]
@@ -59,7 +59,7 @@ export default function FleetPage(): React.JSX.Element {
     }
   }, [opened, view.hostId, view.seq])
   const coordinators = useFleetCoordinators(opened)
-  const environments = useAppStore((s) => s.runtimeEnvironments)
+  const environments = useAppStoreKey('runtimeEnvironments')
   const pickerEnvironments = useMemo(() => {
     const keys = new Set(coordinators.map((c) => c.key))
     return environments.filter((e) => keys.has(`env:${e.id}`))

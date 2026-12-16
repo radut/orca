@@ -28,6 +28,7 @@ import {
   workspaceMovableChats,
   type WorkspaceMovableChat
 } from './workspace-movable-chats'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 const NO_TABS: readonly Tab[] = []
 
@@ -64,12 +65,18 @@ export function WorktreeMoveToHostMenuItem({
   onPick: (request: WorktreeHostMoveRequest) => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const fleetOn = useAppStore((s) => s.settings?.experimentalWorkerFleet === true)
+  const fleetOn = useAppStoreKey(
+    'settings',
+    (settings) => settings?.experimentalWorkerFleet === true
+  )
   const from = useAppStore((s) => {
     const owner = getRuntimeTargetForWorktreeOwner(s, worktreeId)
     return owner?.kind === 'environment' ? owner.environmentId : null
   })
-  const tabs = useAppStore((s) => s.unifiedTabsByWorktree[worktreeId] ?? NO_TABS)
+  const tabs = useAppStoreKey(
+    'unifiedTabsByWorktree',
+    (unifiedTabsByWorktree) => unifiedTabsByWorktree[worktreeId] ?? NO_TABS
+  )
   const rows = useWorktreeAgentRows(worktreeId, fleetOn)
   const [targets, setTargets] = useState<WorkerDockMoveTarget[] | null>(null)
   useEffect(() => {

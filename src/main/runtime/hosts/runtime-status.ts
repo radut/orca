@@ -8,6 +8,8 @@ import {
   BROWSER_TAB_PROFILE_SWITCH_RUNTIME_CAPABILITY,
   BROWSER_CLIENT_HOST_RUNTIME_CAPABILITY,
   BROWSER_CLIENT_PROFILE_SWITCH_RUNTIME_CAPABILITY,
+  BROWSER_CLIENT_PAGE_LOAD_ON_HOST_RUNTIME_CAPABILITY,
+  BROWSER_ISOLATED_SESSION_RUNTIME_CAPABILITY,
   BROWSER_HEADLESS_RUNTIME_CAPABILITY,
   BROWSER_IDENTITY_RUNTIME_CAPABILITY,
   BROWSER_FLOATING_WORKSPACE_RUNTIME_CAPABILITY,
@@ -59,21 +61,9 @@ import {
   TERMINAL_PROMPT_DELIVERY_RUNTIME_CAPABILITY,
   TERMINAL_PAIRED_PARKING_RUNTIME_CAPABILITY
 } from '../../../shared/terminal/runtime-policy/terminal-runtime-capabilities'
-import type { RuntimeDegradation } from '../../../shared/remote-runtime/protocol/runtime-capability-degradation'
-
-import {
-  type RuntimeStatus,
-  BROWSER_UNAVAILABLE_ERROR_CODE,
-  browserUnavailableMessage
-} from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import {
-  TERMINAL_PERSISTENCE_DEGRADATION_CAPABILITY,
-  TERMINAL_PERSISTENCE_UNAVAILABLE_CODE,
-  TERMINAL_PERSISTENCE_UNAVAILABLE_MESSAGE
-} from '../../../shared/remote-runtime/protocol/runtime-capability-degradation'
+import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { MOBILE_WEB_BUNDLE_CAPABILITY } from '../../../shared/mobile-web-bundle/mobile-web-bundle-capability'
 import { hasValidBundledMobileWebBundle } from '../rpc/methods/mobile-delivery/bundled-mobile-web-bundle'
-import { runtimeTerminalDegradation } from '../terminal/launch/native-terminal-availability'
 import { isWindowsProcessStartTimeAvailable } from '../../windows/windows-process-table'
 import { WORKTREE_CREATE_MIN_RETENTION_MS } from '../workspaces/creation/worktree-create-idempotency'
 
@@ -95,6 +85,7 @@ import { fleetCapabilitiesMask, switchedRuntimeCapabilities } from './runtime-st
 import { supportsDurableTerminalPromptDelivery } from '../terminal/input/durable-terminal-prompt-delivery-support'
 import { RuntimeWorkspaceChangeEvents } from '../workspaces/catalog/runtime-workspace-change-events'
 import { BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY } from '../../../shared/bots/bot-item-version-capability'
+import { buildRuntimeStatusDegradations } from './runtime-status-degradations'
 import { windowsTerminalShellStatus } from './runtime-status-windows-shell'
 
 export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEvents {
@@ -120,6 +111,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     const supportsProfileCookieClear = engineHas(BROWSER_PROFILE_COOKIE_CLEAR_CAPABILITY)
     const supportsEngineScreencast = engineHas(BROWSER_SCREENCAST_LOCAL_STREAM_RUNTIME_CAPABILITY)
     const localStreamSidecar = canBrowse && isBrowserEngineSidecarLaunch()
+    const canIsolate = hasOffscreen || engineHas(BROWSER_ISOLATED_SESSION_RUNTIME_CAPABILITY)
     const disableSharedControl = process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL === '1'
     const disablePairedParking = process.env.ORCA_E2E_DISABLE_PAIRED_TERMINAL_PARKING === '1'
     const disableAuthSessionTabs =
@@ -178,6 +170,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       (floatingWorkspaceEnabled ? 1 << 24 : 0) |
       (supportsEngineScreencast ? 1 << 25 : 0) |
       (localStreamSidecar ? 1 << 26 : 0) |
+      (canIsolate ? 1 << 27 : 0) |
       (fleetCapabilitiesMask(this.store?.getSettings?.()) << 28)
 
     let capabilities = this.cachedCapabilities
@@ -193,6 +186,9 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
           // Out-of-process sidecar engines do not report navigation history flags; keep client arrows enabled.
           (capability !== BROWSER_TAB_HISTORY_STATE_RUNTIME_CAPABILITY || canBrowse) &&
           (capability !== BROWSER_CLIENT_HOST_RUNTIME_CAPABILITY || canHostClientPages) &&
+          // Load here opens the desktop's page in this host's own window-less browser, in a jar of its own.
+          (capability !== BROWSER_CLIENT_PAGE_LOAD_ON_HOST_RUNTIME_CAPABILITY ||
+            (canHostClientPages && canIsolate)) &&
           // A host whose client pages all take Default cannot apply a Profile switch; hide the submenu.
           (capability !== BROWSER_CLIENT_PROFILE_SWITCH_RUNTIME_CAPABILITY ||
             clientPagesTakeAnyProfile) &&
@@ -259,32 +255,11 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
         (leases !== undefined && hasActivePairedPageHost(leases) === true) ||
         (desktopBrowserBridge && Boolean(peekDesktopBrowserBridgeRegistry(this)?.hasAttachment())))
     const cause = hasPairedDesktopBrowser ? null : rawCause
-    const terminalDegradation = runtimeTerminalDegradation()
-    const persistentPtysUnavailable = !this.canRecoverPersistentLocalPtysFn()
-    let degradations: RuntimeDegradation[] | undefined
-    if (cause || terminalDegradation || persistentPtysUnavailable) {
-      degradations = []
-      if (cause) {
-        degradations.push({
-          code: BROWSER_UNAVAILABLE_ERROR_CODE,
-          capability: BROWSER_HEADLESS_RUNTIME_CAPABILITY,
-          message: browserUnavailableMessage(cause.reason, cause.detail),
-          reason: cause.reason,
-          ...(cause.detail ? { detail: cause.detail } : {})
-        })
-      }
-      if (terminalDegradation) {
-        degradations.push(terminalDegradation)
-      }
-      // Hosts that never wire this check default to true and claim nothing.
-      if (persistentPtysUnavailable) {
-        degradations.push({
-          code: TERMINAL_PERSISTENCE_UNAVAILABLE_CODE,
-          capability: TERMINAL_PERSISTENCE_DEGRADATION_CAPABILITY,
-          message: TERMINAL_PERSISTENCE_UNAVAILABLE_MESSAGE
-        })
-      }
-    }
+    const degradations = buildRuntimeStatusDegradations(
+      this,
+      cause,
+      this.canRecoverPersistentLocalPtysFn
+    )
     return {
       runtimeId: this.runtimeId,
       rendererGraphEpoch: this.rendererGraphEpoch,

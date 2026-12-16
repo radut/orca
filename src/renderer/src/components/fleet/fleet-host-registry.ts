@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import { useAppStore } from '@/store'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
@@ -7,6 +6,7 @@ import { fleetOffer, fleetTargetKey } from './fleet-coordinators'
 import type { HostRunRegistryFacts } from '../../../../shared/execution-host/host-run-location'
 import type { HostListResult } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /** A host as a coordinator this client reads registers it; `environmentId` is that coordinator's id for it. */
 export type FleetRegistryHit = {
@@ -112,8 +112,11 @@ function subscribe(listener: () => void): () => void {
 /** The fleets this client can read: this computer's while its Fleet is on, and every paired
  *  server advertising one. Empty while the fleet switch is off, so nothing is asked. */
 function useReadableCoordinators(enabled: boolean): RuntimeClientTarget[] {
-  const localOn = useAppStore((s) => s.settings?.experimentalFleetDashboard === true)
-  const environments = useAppStore((s) => s.runtimeEnvironments)
+  const localOn = useAppStoreKey(
+    'settings',
+    (settings) => settings?.experimentalFleetDashboard === true
+  )
+  const environments = useAppStoreKey('runtimeEnvironments')
   const statuses = useRuntimeStatusByEnvironmentId()
   return useMemo(() => {
     if (!enabled) {

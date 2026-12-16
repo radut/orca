@@ -11,6 +11,7 @@ import {
 import { RuntimeHostAccessForm } from '../../runtime-access/RuntimeHostAccessForm'
 import type { RuntimeHostAccessFailure } from '../../runtime-access/RuntimeHostAccessFailureAlert'
 import { parseBootstrapPairingLink } from '../../../../../shared/remote-runtime/pairing/bootstrap-pairing-link'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 async function pairHost(
   request: { name: string; pairingCode: string; allowLoopback: boolean },
@@ -37,7 +38,7 @@ export function FleetPairHostDialog({
   onClose: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const environments = useAppStore((state) => state.runtimeEnvironments)
+  const environments = useAppStoreKey('runtimeEnvironments')
   const [name, setName] = useState('')
   const [link, setLink] = useState('')
   const [busy, setBusy] = useState(false)

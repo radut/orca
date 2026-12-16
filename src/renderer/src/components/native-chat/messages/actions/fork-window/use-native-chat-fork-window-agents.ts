@@ -6,6 +6,7 @@ import { chatProviderAgents } from '@/runtime/native-chat/agent-catalogs/chat-pr
 import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
 import { isTuiAgentEnabled } from '../../../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 export type NativeChatForkAgents = {
   /** The chat's own agent first, then the enabled agents the workspace's host can start. */
@@ -24,7 +25,7 @@ export function useNativeChatForkAgents(
   worktreeId: string | null,
   sourceAgent: TuiAgent
 ): NativeChatForkAgents {
-  const disabled = useAppStore((state) => state.settings?.disabledTuiAgents)
+  const disabled = useAppStoreKey('settings', (settings) => settings?.disabledTuiAgents)
   const [found, setFound] = useState<Found | null>(null)
   useEffect(() => {
     if (!worktreeId) {

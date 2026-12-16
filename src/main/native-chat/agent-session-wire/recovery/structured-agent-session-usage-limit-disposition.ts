@@ -70,13 +70,17 @@ export function isUsageLimitCutStillBlocked(
 
 /** Everything but a reset to wait for: Orca would continue this cut once it has one. */
 export function usageLimitCutContinuable(
-  host: Pick<UsageLimitContinueDeps['host'], 'store' | 'usageLimitAutoContinue'>,
+  host: Pick<
+    UsageLimitContinueDeps['host'],
+    'store' | 'usageLimitAutoContinue' | 'ephemeralSession'
+  >,
   id: string,
   cut: HostUsageLimitCut
 ): boolean {
   const record = host.store.getRecord(id)
   return (
     cut.chain < USAGE_LIMIT_CONTINUE_CHAIN_LIMIT &&
+    host.ephemeralSession?.(id) !== true &&
     record !== null &&
     !cutPredatesProviderSwitch(record, cut) &&
     host.usageLimitAutoContinue?.isEnabled(record.provider) === true &&
@@ -200,6 +204,7 @@ export function readUsageLimitCutDispositionForController(
       continuable:
         cut !== null &&
         isEnabled(record?.provider) &&
+        deps.host.ephemeralSession?.(id) !== true &&
         holds.schedulable(id, cut, deps.now()) &&
         record?.location.executionHostId === deps.host.store.hostId &&
         deps.host.usageLimitAutoContinue?.isSupersededRun?.(id, cut.turnEndedAt) !== true &&
