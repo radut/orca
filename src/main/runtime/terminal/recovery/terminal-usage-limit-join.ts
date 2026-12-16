@@ -11,6 +11,7 @@ import {
   isTerminalAccountSpent,
   terminalCut,
   terminalSwitchReasonOutcome,
+  workspacePinnedOutcome,
   type TerminalLimitSwitchOutcome,
   type TerminalUsageLimitDeps
 } from './terminal-usage-limit-detect'
@@ -117,6 +118,10 @@ export async function continueLimitedTerminal(
     deps
   } = args
   const { paneKey } = pane
+  const pinned = workspacePinnedOutcome(adapter, pane.pty, limit)
+  if (pinned) {
+    return pinned
+  }
   const terminal = adapter.terminal!
   const agy = adapter.provider === 'antigravity'
   const prediction = limit.cause === 'prediction-denied'
