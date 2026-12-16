@@ -27,8 +27,8 @@ export function workerDockStateLabel(t: Translate, state: WorkerDockEntry['state
       return t('components.native-chat.workerDock.needsYou', 'Waiting on you')
   }
 }
-/** Where the worker runs: this computer, a pool pod, or the paired host's own name; '' when the
- *  host did not say (fleet off, or an older host). */
+/** Where the worker runs: this computer, a pool's pod, or the paired host's own name; '' when the
+ *  host did not say (an older host). */
 export function workerDockPlaceLabel(t: Translate, where: WorkerDockEntry['where']): string {
   if (!where) {
     return ''
@@ -37,7 +37,9 @@ export function workerDockPlaceLabel(t: Translate, where: WorkerDockEntry['where
     case 'local':
       return t('components.native-chat.workerDock.thisComputer', 'This computer')
     case 'pool':
-      return t('components.native-chat.workerDock.poolPod', 'Pool pod')
+      return where.pool
+        ? t('components.native-chat.workerDock.poolNamedPod', '{{pool}} pod', { pool: where.pool })
+        : t('components.native-chat.workerDock.poolPod', 'Pool pod')
     case 'host':
       return where.name ?? t('components.native-chat.workerDock.pairedHost', 'Paired host')
   }
