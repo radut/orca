@@ -19,11 +19,12 @@ import { nativeSpeechDeviceEngine } from './speech/native-speech-device'
 import { serveNativeClipboardVerb } from './clipboard/native-clipboard'
 import { serveNativeAnnounceVerb } from './accessibility/native-accessibility-announce'
 import { serveNativeLinkOpenVerb } from './external-links/native-link-open-verb'
-import { createNativeMediaVerbServer } from './media-picking/native-media'
+import { createAddContextMediaServer } from './media-picking/native-add-context-server'
 import { discardStagedMedia, nativeMediaDeviceDeps } from './media-picking/native-media-device'
 import { recomputeOn } from '../hooks/recompute-on'
 import { BRIDGE_DIRECT_PAIRINGS_VERB } from '../mobile-web-shell/bridge/native-capabilities/bridge-direct-pairings-verb'
 import { directPairingInstallationIds } from '../host-descriptors/direct-pairing-installations'
+import type { AddContextPresenter } from './media-picking/native-recent-photos'
 
 type ShellServedVerb = Exclude<
   BridgeNativeVerb,
@@ -40,7 +41,8 @@ export function useNativeDeviceVerbs(
   sessionId: string | null,
   // The page's own computer: its shared agents and direct pairings are the ones the page reads.
   hostId: string,
-  reportsSkippedMedia: boolean
+  reportsSkippedMedia: boolean,
+  presentAddContext?: AddContextPresenter
 ): (verb: NativeDeviceVerb, params: unknown) => Promise<unknown> {
   const reportsSkippedMediaRef = useRef(reportsSkippedMedia)
   useLayoutEffect(() => {
@@ -49,10 +51,11 @@ export function useNativeDeviceVerbs(
   const registry = useMediaHandleRegistry({ sessionId, discard: discardStagedMedia })
   const serveMedia = useMemo(
     () =>
-      createNativeMediaVerbServer(
-        nativeMediaDeviceDeps(registry, () => reportsSkippedMediaRef.current)
+      createAddContextMediaServer(
+        nativeMediaDeviceDeps(registry, () => reportsSkippedMediaRef.current),
+        presentAddContext
       ),
-    [registry]
+    [registry, presentAddContext]
   )
   // A new session is a new document; close any mic its predecessor left open.
   const audio = useMemo(
