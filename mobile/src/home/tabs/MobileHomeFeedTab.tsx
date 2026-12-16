@@ -8,6 +8,8 @@ import Animated, {
   type LayoutAnimationsValues
 } from 'react-native-reanimated'
 import { NavBarButton } from '../../components/nav-bar/NavBarButton'
+import { MobileNextNeedsYouButton } from '../../needs-you/MobileNextNeedsYouButton'
+import { TransientToast, useTransientToast } from '../../components/feedback/TransientToast'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useResponsiveLayout } from '../../layout/responsive-layout'
@@ -49,6 +51,7 @@ export function MobileHomeFeedTab(props: {
   const t = useMobileTranslation()
   const { isWideLayout, contentMaxWidth } = useResponsiveLayout()
   const { data } = props
+  const nextToast = useTransientToast()
   const [refreshing, setRefreshing] = useState(false)
   const animate = useFeedMotion(props.active)
   const tabTitle = useMobileHomeTabTitle()
@@ -59,17 +62,29 @@ export function MobileHomeFeedTab(props: {
       title={title}
       tabTitle={tabTitle}
       trailing={
-        <NavBarButton
-          icon={Settings}
-          accessibilityLabel={t('common.settings', 'Settings')}
-          onPress={props.onOpenSettings}
-        />
+        <>
+          <MobileNextNeedsYouButton
+            count={data.agentsNeedingYou.length + data.bots.needsYou}
+            onNothingWaiting={nextToast.showToast}
+          />
+          <NavBarButton
+            icon={Settings}
+            accessibilityLabel={t('common.settings', 'Settings')}
+            onPress={props.onOpenSettings}
+          />
+        </>
       }
     />
   )
+  const toast = <TransientToast message={nextToast.message} bottomInset={props.bottomInset} />
   // Keychain reads can outlast the splash; show the title instead of a blank frame.
   if (!data.homeListsReady) {
-    return header
+    return (
+      <>
+        {header}
+        {toast}
+      </>
+    )
   }
   if (data.hostCatalog.length === 0) {
     return (
@@ -81,6 +96,7 @@ export function MobileHomeFeedTab(props: {
           onScanCode={props.onPairDesktop}
           onPasteCode={props.onPastePairingCode}
         />
+        {toast}
       </>
     )
   }
@@ -157,6 +173,7 @@ export function MobileHomeFeedTab(props: {
           </FeedSection>
         </FeedMotionContext>
       </ScrollAnimated.ScrollView>
+      {toast}
     </>
   )
 }
