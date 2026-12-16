@@ -24,7 +24,7 @@ import {
   resolveNormalizedAntigravityTargetKey
 } from './antigravity-target-usage-read'
 import { hostSystemDefaultUsageId } from '../../../shared/agent-accounts/host-system-default-usage'
-import { RateLimitServiceAccountRefresh } from './service-account-refresh'
+import { RateLimitServiceLinkedAccountRefresh } from './service-linked-account-refresh'
 
 // Why: a hung WSL probe must not pin the renderer's owner usage read forever.
 const TARGET_USAGE_READ_TIMEOUT_MS = 30_000
@@ -34,7 +34,7 @@ const PROVIDERS: readonly TargetUsageReadProvider[] = ['claude', 'codex', 'copil
 
 type ProviderRead = { reading: ProviderRateLimits | null; readingAccountId?: string | null }
 
-export abstract class RateLimitServiceTargetUsageRead extends RateLimitServiceAccountRefresh {
+export abstract class RateLimitServiceTargetUsageRead extends RateLimitServiceLinkedAccountRefresh {
   private selectedHostClaudeAccountIdResolver: (() => string | null) | null = null
 
   setSelectedHostClaudeAccountIdResolver(resolver: () => string | null): void {
@@ -255,8 +255,7 @@ export abstract class RateLimitServiceTargetUsageRead extends RateLimitServiceAc
       return { reading: null }
     }
     const reading = await fetchCodexRateLimits({
-      codexHomePath: home.homePath,
-      readingAccount: home.readingAccount,
+      ...this.codexHomeFetchOptions(home),
       networkProxySettings: this.networkProxySettingsResolver?.(),
       signal: combinedSignal
     })
