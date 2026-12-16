@@ -28,6 +28,7 @@ import {
   withoutWindowsDriveMountDirs
 } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
+import { isBuiltinAcpAgent } from './acp-agent-id'
 import type {
   AcpHostBackendInput,
   AcpHostBackendSettings,
@@ -61,7 +62,10 @@ export function resolveAcpLaunchCommand(
       }
     )
   const { managedRuntime } = spec
-  if (!managedRuntime || hasExplicitTuiLaunchCommand(settings, spec.agent)) {
+  if (
+    !managedRuntime ||
+    (isBuiltinAcpAgent(spec.agent) && hasExplicitTuiLaunchCommand(settings, spec.agent))
+  ) {
     return resolve(pathEnv)
   }
   const pin = managedRuntime.pin()
@@ -102,7 +106,10 @@ export async function resolveAcpLaunchCommandAsync(
       }
     )
   const { managedRuntime } = spec
-  if (!managedRuntime || hasExplicitTuiLaunchCommand(settings, spec.agent)) {
+  if (
+    !managedRuntime ||
+    (isBuiltinAcpAgent(spec.agent) && hasExplicitTuiLaunchCommand(settings, spec.agent))
+  ) {
     return resolve(pathEnv)
   }
   const pin = managedRuntime.pin()
@@ -243,6 +250,7 @@ export async function acpHostBackendInput(
   let commandResolutionError: Error | undefined
   const explicitCommand =
     !backend.spec.ignoreAgentCommandSetting &&
+    isBuiltinAcpAgent(backend.spec.agent) &&
     hasExplicitTuiLaunchCommand(settings, backend.spec.agent)
   if (explicitCommand) {
     try {
