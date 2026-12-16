@@ -3,21 +3,32 @@ import { View } from 'react-native'
 import { Gauge } from 'lucide-react-native'
 import { ListGroup, ListRow, SectionHeader } from '../components/list/ListGroup'
 import { MobileStateView } from '../components/feedback/MobileStateView'
+import { MobileSegmentedControl } from '../components/controls/MobileSegmentedControl'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { formatBytes } from '../../../src/shared/text/format-bytes'
-import type { WorktreeMemory } from '../../../src/shared/diagnostics/process-stats-types'
+import type { ResourceSortOption } from '../../../src/shared/diagnostics/resource-row-order'
+import { layout, spacing } from '../theme/mobile-theme'
 import type { FleetHostMemoryState } from './use-mobile-fleet-host-memory'
+import { groupFleetUsage, largest, type FleetUsageWorktree } from './fleet-usage-groups'
+import { cpuValue, MobileFleetUsageHeader, MobileFleetUsageRow } from './MobileFleetUsageRow'
 
-/** Percent of one core, as desktop shows it (can pass 100 on several cores). */
-function cpuValue(cpu: number): string {
-  return cpu.toFixed(cpu >= 10 ? 0 : 1)
+type Translate = ReturnType<typeof useMobileTranslation>
+
+function toggled(set: ReadonlySet<string>, id: string): ReadonlySet<string> {
+  const next = new Set(set)
+  if (!next.delete(id)) {
+    next.add(id)
+  }
+  return next
 }
 
-/** A host's workspaces by memory, as the desktop's resource usage lists them; a workspace opens to
- *  its terminals. */
+/** A host's usage as the desktop's resource popover lists it: projects, their workspaces, and a
+ *  workspace's terminals indented under it, in a sort the person picks. */
 export function MobileFleetHostUsage({ state }: { state: FleetHostMemoryState }) {
   const t = useMobileTranslation()
+  const [sort, setSort] = useState<ResourceSortOption>('memory')
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set())
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set())
   if (state.kind !== 'sampled') {
     return (
       <MobileStateView
@@ -36,24 +47,60 @@ export function MobileFleetHostUsage({ state }: { state: FleetHostMemoryState })
     )
   }
   const { worktrees } = state
-  const total = worktrees.reduce((sum, wt) => sum + wt.memory, 0)
-  const cpu = worktrees.reduce((sum, wt) => sum + wt.cpu, 0)
-  const toggle = (id: string) =>
-    setOpen((prev) => {
-      const next = new Set(prev)
-      if (!next.delete(id)) {
-        next.add(id)
-      }
-      return next
-    })
+  const groups = groupFleetUsage(worktrees, sort)
+  const showProjects = groups.length > 1
+  const max = {
+    group: { cpu: largest(groups.map((g) => g.cpu)), memory: largest(groups.map((g) => g.memory)) },
+    worktree: {
+      cpu: largest(worktrees.map((wt) => wt.cpu)),
+      memory: largest(worktrees.map((wt) => wt.memory))
+    }
+  }
+  const worktreeRows = (wt: FleetUsageWorktree, level: number) => {
+    const expanded = open.has(wt.worktreeId)
+    const hasTerminals = wt.sessions.length > 0
+    return [
+      <MobileFleetUsageRow
+        key={wt.worktreeId}
+        level={level}
+        title={wt.worktreeName}
+        subtitle={[
+          !showProjects && wt.repoName !== wt.worktreeName ? wt.repoName : null,
+          t('fleet.usage.terminalCount', '{{count}} terminals', { count: wt.sessions.length })
+        ]
+          .filter((part): part is string => part !== null)
+          .join(' · ')}
+        cpu={wt.cpu}
+        memory={wt.memory}
+        maxCpu={max.worktree.cpu}
+        maxMemory={max.worktree.memory}
+        expanded={hasTerminals ? expanded : undefined}
+        onPress={hasTerminals ? () => setOpen((prev) => toggled(prev, wt.worktreeId)) : undefined}
+      />,
+      ...(expanded ? terminalRows(t, wt, level + 1, max.worktree) : [])
+    ]
+  }
   return (
     <View>
+      <SectionHeader first title={t('fleet.usage.sortBy', 'Sort by')} />
+      <View style={{ paddingHorizontal: layout.groupInset, paddingBottom: spacing.sm }}>
+        <MobileSegmentedControl<ResourceSortOption>
+          fill
+          selected={sort}
+          onSelect={setSort}
+          testIDPrefix="fleet-usage-sort-"
+          segments={[
+            { value: 'memory', label: t('fleet.usage.sort.memory', 'Memory') },
+            { value: 'cpu', label: t('fleet.usage.sort.cpu', 'CPU') },
+            { value: 'name', label: t('fleet.usage.sort.name', 'Name') }
+          ]}
+        />
+      </View>
       <SectionHeader
-        first
-        title={t('fleet.usage.summary', '{{memory}} · CPU {{cpu}}% in {{n}} workspaces', {
-          memory: formatBytes(total),
-          cpu: cpuValue(cpu),
-          n: worktrees.length
+        title={t('fleet.usage.summary', '{{memory}} · CPU {{cpu}}% in {{count}} workspaces', {
+          memory: formatBytes(worktrees.reduce((sum, wt) => sum + wt.memory, 0)),
+          cpu: cpuValue(worktrees.reduce((sum, wt) => sum + wt.cpu, 0)),
+          count: worktrees.length
         })}
       />
       <ListGroup>
@@ -62,25 +109,30 @@ export function MobileFleetHostUsage({ state }: { state: FleetHostMemoryState })
             title={t('fleet.usage.empty', 'No terminals or agents run on this host.')}
             wrapTitle
           />
-        ) : null}
-        {worktrees.flatMap((wt) => {
-          const expanded = open.has(wt.worktreeId)
+        ) : (
+          <MobileFleetUsageHeader />
+        )}
+        {groups.flatMap((group) => {
+          if (!showProjects) {
+            return group.worktrees.flatMap((wt) => worktreeRows(wt, 0))
+          }
+          const isCollapsed = collapsed.has(group.repoId)
           return [
-            <ListRow
-              key={wt.worktreeId}
-              title={wt.worktreeName}
-              subtitle={[
-                wt.repoName !== wt.worktreeName ? wt.repoName : null,
-                t('fleet.usage.terminals', '{{n}} terminals', { n: wt.sessions.length }),
-                t('fleet.usage.cpu', 'CPU {{value}}%', { value: cpuValue(wt.cpu) })
-              ]
-                .filter((part): part is string => part !== null)
-                .join(' · ')}
-              value={formatBytes(wt.memory)}
-              expanded={wt.sessions.length > 0 ? expanded : undefined}
-              onPress={wt.sessions.length > 0 ? () => toggle(wt.worktreeId) : undefined}
+            <MobileFleetUsageRow
+              key={`project:${group.repoId}`}
+              level={0}
+              title={group.repoName}
+              subtitle={t('fleet.usage.workspaceCount', '{{count}} workspaces', {
+                count: group.worktrees.length
+              })}
+              cpu={group.cpu}
+              memory={group.memory}
+              maxCpu={max.group.cpu}
+              maxMemory={max.group.memory}
+              expanded={!isCollapsed}
+              onPress={() => setCollapsed((prev) => toggled(prev, group.repoId))}
             />,
-            ...(expanded ? sessionRows(t, wt) : [])
+            ...(isCollapsed ? [] : group.worktrees.flatMap((wt) => worktreeRows(wt, 1)))
           ]
         })}
       </ListGroup>
@@ -88,19 +140,25 @@ export function MobileFleetHostUsage({ state }: { state: FleetHostMemoryState })
   )
 }
 
-function sessionRows(t: ReturnType<typeof useMobileTranslation>, wt: WorktreeMemory) {
-  return wt.sessions.map((session, index) => (
-    <ListRow
+function terminalRows(
+  t: Translate,
+  wt: FleetUsageWorktree,
+  level: number,
+  max: { cpu: number; memory: number }
+) {
+  return wt.sessions.map((session) => (
+    <MobileFleetUsageRow
       key={`${wt.worktreeId}:${session.sessionId}`}
-      title={t('fleet.usage.terminal', 'Terminal {{n}}', { n: index + 1 })}
-      subtitle={[
-        session.pid > 0 ? t('fleet.usage.pid', 'pid {{pid}}', { pid: session.pid }) : null,
-        t('fleet.usage.cpu', 'CPU {{value}}%', { value: cpuValue(session.cpu) })
-      ]
-        .filter((part): part is string => part !== null)
-        .join(' · ')}
-      subtitleMono
-      value={formatBytes(session.memory)}
+      level={level}
+      title={t('fleet.usage.terminal', 'Terminal {{n}}', { n: session.number })}
+      subtitle={
+        session.pid > 0 ? t('fleet.usage.pid', 'pid {{pid}}', { pid: session.pid }) : undefined
+      }
+      mono
+      cpu={session.cpu}
+      memory={session.memory}
+      maxCpu={max.cpu}
+      maxMemory={max.memory}
     />
   ))
 }
