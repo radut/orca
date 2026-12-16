@@ -1,4 +1,5 @@
 import { publishedLegacyChatPermissionMode } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+import * as managedAgents from '../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { getClaudeAgentViewService } from '../../../claude/agent-view/agent-view-service'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
@@ -85,7 +86,7 @@ export class RuntimeClientSettingsController {
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
       defaultWorktreeHostId: normalizeDefaultWorktreeHostId(settings.defaultWorktreeHostId),
       newWorkspaceSetupOnly: false,
-      disabledTuiAgents: settings.disabledTuiAgents ?? [],
+      disabledTuiAgents: managedAgents.withManagedDisabledAgents(settings.disabledTuiAgents ?? []),
       agentCmdOverrides: settings.agentCmdOverrides ?? {},
       agentDefaultArgs: launchProfile.agentDefaultArgs,
       agentDefaultEnv: launchProfile.agentDefaultEnv,
@@ -175,7 +176,10 @@ export class RuntimeClientSettingsController {
     const beforeSettings = this.store.getSettings()
     // Legacy clients can select an agent or a shell, but cannot select None.
     this.store.updateSettings(
-      buildRuntimeClientSettingsPatch(beforeSettings, updates, process.platform),
+      managedAgents.keepOwnDisabledAgents(
+        buildRuntimeClientSettingsPatch(beforeSettings, updates, process.platform),
+        beforeSettings.disabledTuiAgents
+      ),
       { notifyListeners: true }
     )
     const settings = this.store.getSettings()
