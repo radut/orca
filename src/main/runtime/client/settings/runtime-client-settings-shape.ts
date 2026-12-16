@@ -41,6 +41,7 @@ export type RuntimeClientSettings = Pick<
   | 'terminalScrollOnUserInput'
   | 'terminalScrollbackRows'
   | 'terminalWordSeparator'
+  | 'terminalAgentExitResumePrompt'
   | 'defaultTaskSource'
   | 'defaultTaskViewPreset'
   | 'visibleTaskProviders'
