@@ -18110,7 +18110,6 @@
           "16a9f0446a": "Nessuna impostazione di Ghostty da importare",
           "ad19e5c916": "Importazione…",
           "906c4373fe": "impostazioni",
-          "moreTerminalOptions": "Altre opzioni del terminale, tra cui font, cursore e palette, in <settings>Impostazioni → Terminale</settings>",
           "8ca01945f2": "Divisori"
         },
         "use": {
@@ -20092,7 +20091,6 @@
       "contextual": {
         "tours": {
           "ContextualTourControl": {
-            "186eecc34f": "Assegna automaticamente il nome all’area di lavoro dal primo messaggio all’agente",
             "731c5573df": "Nome automatico dal primo messaggio"
           },
           "ContextualTourOverlaySurface": {
@@ -21510,22 +21508,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "Premi due volte {{value0}}"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "Stella aggiunta, grazie!",
-            "githubOpened": "GitHub aperto",
-            "opening": "Apertura…",
-            "starring": "Aggiunta stella…",
-            "openGithub": "Apri GitHub",
-            "starOnGithub": "Metti una stella su GitHub",
-            "onboardingCompleted": "Configurazione iniziale completata!",
-            "body": "Se Orca ti sta piacendo, una stella su GitHub aiuta altri sviluppatori a scoprirlo.",
-            "dismiss": "Ignora",
-            "later": "Più tardi"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "Copia"
@@ -22393,9 +22375,6 @@
           "title": "Come vuoi lavorare con gli agenti?",
           "pickWhereAgentsOpen": "Scegli dove si aprono i nuovi agenti."
         },
-        "agentChat": {
-          "subtitle": "Scegli un agente per l’interfaccia chat. Gli agenti senza supporto chat si aprono invece in un terminale."
-        },
         "agentTerminal": {
           "subtitle": "Orca funziona con ogni agente CLI. Scegli quello che userai più spesso."
         }
@@ -22412,25 +22391,21 @@
         },
         "looks": {
           "activeNow": "adesso",
-          "browsePlugins": "Sfoglia i plugin",
           "browseThemePlugins": "Sfoglia i plugin di temi",
           "colorMode": "Modalità colore",
           "darkLook": "Stile scuro",
           "darkLooks": "Stili scuri",
           "lightLook": "Stile chiaro",
           "lightLooks": "Stili chiari",
-          "moreThemes": "Altri temi",
           "next": "Altri stili",
           "orcaDark": "Orca Dark",
           "orcaLight": "Orca Light",
-          "pluginsHint": "Altri temi sono disponibili come plugin.",
           "previous": "Stili precedenti",
           "showsWhenDark": "Mostrato quando il sistema è in modalità scura",
           "showsWhenLight": "Mostrato quando il sistema è in modalità chiara",
           "slotLabel": "Stile da modificare",
           "sourceBuiltIn": "Integrato",
-          "sourceCommunity": "Palette del terminale",
-          "themes": "Tema"
+          "sourceCommunity": "Palette del terminale"
         },
         "changeAnyTime": "Puoi cambiarlo quando vuoi nelle Impostazioni."
       },
@@ -22452,9 +22427,7 @@
       },
       "agentStep": {
         "worksInChat": "Funziona nell’interfaccia chat",
-        "chatAgents": "Agenti con interfaccia chat",
         "terminalAgents": "Disponibili come agenti da terminale",
-        "terminalAgentsHint": "Nessun supporto per l’interfaccia chat, quindi si aprono in un terminale.",
         "chatAvailable": "Chat disponibile",
         "agentsOpenIn": "Gli agenti si aprono in",
         "terminalUi": "Interfaccia terminale",
