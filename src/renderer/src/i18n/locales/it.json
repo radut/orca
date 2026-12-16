@@ -5903,7 +5903,6 @@
                 "c377a4f06a": "Search",
                 "c392c749a6": "API REST",
                 "bb227706a6": "REST",
-                "budget_scope_prefix": "Ambito della quota",
                 "remainingOfLimitResetsIn": "{{remaining}} di {{limit}} rimanenti · si azzera tra {{reset}}"
               }
             }
@@ -13982,8 +13981,6 @@
               "cards": {
                 "c90f2ef419": "Ricontrolla",
                 "dd3529015d": "Disconnetti {{value0}}",
-                "8b2408a8e5": "Jira è connesso per questo runtime. Ricontrolla se l’elenco dei siti connessi sembra non aggiornato.",
-                "8c20e76308": "Ogni sito Jira connesso ha un token salvato dal runtime attivo.",
                 "c24e56c532": "Prova",
                 "3e7c10d286": "Verifica...",
                 "a2c0015fb8": "Verificato",
@@ -13991,16 +13988,11 @@
                 "60996beda6": "Aggiungi sito Jira",
                 "7ca5ffffdb": "Sfoglia e crea issue di Jira Cloud e inizia a lavorarci.",
                 "a1093a06c7": "Verifica dell’accesso a Jira prima di mostrare le azioni di configurazione.",
-                "cef18762a2": "Aggiungi l’accesso con una chiave API personale dalle impostazioni di Linear. Le chiavi con accesso completo vedono tutti i team raggiungibili dal proprietario della chiave.",
-                "6224fe9d34": "Ogni area di lavoro Linear connessa ha una chiave salvata dal runtime attivo. Le chiavi con accesso completo coprono tutti i team accessibili al proprietario; le chiavi limitate si possono sostituire in qualsiasi momento.",
                 "1a12e33fe5": "Aggiungi accesso a Linear",
                 "622c224082": "Aggiungi accesso all’area di lavoro",
                 "eae4a9f16b": "Aggiungi l’accesso a Linear per sfogliare e collegare le issue.",
                 "fe9231215b": "Verifica dell’accesso a Linear prima di mostrare le azioni di configurazione.",
                 "disconnect_all": "Disconnetti",
-                "account_scope_prefix": "Ambito dell’account",
-                "2d60ec7921": "Connetti un sito Jira Cloud con un token API, o un Jira self-hosted con un token di accesso personale oppure nome utente e password. Le credenziali vengono inviate al runtime remoto selezionato e salvate lì con la cifratura supportata dal runtime.",
-                "977e360b71": "Connetti un sito Jira Cloud con un token API, o un Jira self-hosted con un token di accesso personale oppure nome utente e password. Le credenziali vengono salvate in locale e cifrate quando l’archiviazione del runtime locale lo supporta.",
                 "statusConnected": "Connesso",
                 "statusNotConnected": "Non connesso",
                 "linearTokenName": "Il tuo token API di Linear",
@@ -14068,12 +14060,8 @@
         },
         "providerAccountScope": {
           "remoteServer": "Server remoto: {{value0}}",
-          "remoteServerRateLimit": "Il budget API di {{value0}} viene letto dalla CLI su questo server remoto. Scegli un altro host nel menu Host in cima alle Impostazioni per vederne il budget.",
-          "localRateLimit": "Il budget API di {{value0}} viene letto dalla CLI su questo client desktop. Scegli un server nel menu Host in cima alle Impostazioni per vederne il budget.",
           "remoteServerCredentialsDefaultHost": "Le credenziali e le verifiche dell’account di questo provider appartengono a questo server remoto. Per usare un altro host, cambia l’host predefinito in Impostazioni > Server Orca remoti.",
-          "localCredentialsDefaultHost": "Le credenziali e le verifiche dell’account di questo provider appartengono a questo client desktop. Per usare un server, cambia l’host predefinito in Impostazioni > Server Orca remoti.",
-          "remoteServerIntegration": "Questo account è salvato sul server remoto. Le modifiche che apporti qui verranno applicate sul server. Per cambiare host, usa il menu Host in cima alle impostazioni.",
-          "localIntegration": "Questo account è salvato sul client desktop. Per vedere l’account di un server, selezionalo nel menu Host in cima alle impostazioni."
+          "localCredentialsDefaultHost": "Le credenziali e le verifiche dell’account di questo provider appartengono a questo client desktop. Per usare un server, cambia l’host predefinito in Impostazioni > Server Orca remoti."
         },
         "settingOwnership": {
           "clientDefault": "Predefinito del client",
@@ -14350,10 +14338,8 @@
                   "installed": "Installata",
                   "notInstalled": "Non installata",
                   "recheck": "Ricontrolla",
-                  "description": "Consenti agli agenti di leggere e modificare le attività di Linear. La configurazione guidata completa (connessione + skill + visibilità) è in Impostazioni → Origini delle attività.",
                   "copyFailed": "Impossibile copiare il comando.",
                   "copyCommand": "Copia comando",
-                  "installedDescription": "Skill dell’agente installata. Per aggiornarla, esegui:",
                   "copiedCommand": "Comando copiato."
                 }
               },
@@ -18492,7 +18478,6 @@
                 "14e144f7a7": "Budget API di GitLab",
                 "0a891e8935": "API REST",
                 "953f7c6062": "Questo host GitLab non ha restituito le intestazioni dei limiti di richieste.",
-                "budget_scope_prefix": "Ambito del budget",
                 "resetUnknown": "sconosciuto",
                 "remainingOfLimit": "{{remaining}} rimanenti su {{limit}}, si azzera tra {{reset}}"
               }
@@ -21623,13 +21608,7 @@
         "dismiss": "Ho capito"
       },
       "LinuxPackageInstallRecoveryCard": {
-        "e3de29c86a": "Mostra pacchetto",
-        "55c86654b7": "Copia comando di installazione",
-        "53e1559f99": "Installazione manuale necessaria",
-        "a7ac6ec78b": "Orca ha scaricato il pacchetto di sistema. Esci da Orca prima di completare l’aggiornamento da un terminale.",
-        "82c6dbea00": "Copia il comando, esci da Orca ed eseguilo in un terminale di sistema sul computer in cui è installato Orca. Riapri Orca al termine.",
         "53c4b8e148": "Nessun agente di autenticazione utilizzabile ha risposto alla richiesta di installazione con privilegi.",
-        "c732bcbf8f": "Verifica del pacchetto...",
         "aa57fa4f80": "Comando copiato. Esci da Orca, eseguilo in un terminale di sistema per installare {{value0}}, poi riapri Orca.",
         "b7e7c5bc95": "Orca verifica il file scaricato con i metadati della versione nel momento in cui genera questo comando. La firma del pacchetto di sistema non viene verificata e Orca non può garantire il file dopo quel momento."
       },
@@ -22428,7 +22407,6 @@
       "agentStep": {
         "worksInChat": "Funziona nell’interfaccia chat",
         "terminalAgents": "Disponibili come agenti da terminale",
-        "chatAvailable": "Chat disponibile",
         "agentsOpenIn": "Gli agenti si aprono in",
         "terminalUi": "Interfaccia terminale",
         "noAgentsForChat": "<em>Nessun agente trovato nel tuo PATH.</em> L’interfaccia chat funziona con {{agents}}. Installane uno, oppure continua e aggiungi un agente più tardi.",
@@ -26141,7 +26119,6 @@
           "stopAgentInWorkspaceTitle": "Fermare l’agente in “{{name}}”?",
           "stopRunningCommandTitle": "Fermare il comando in esecuzione?",
           "agentWorkStops": "Il lavoro in corso si interrompe e non riprende.",
-          "sleepWorkspaceInstead": "Sospendi area di lavoro",
           "stopAgentSentence": "Ferma agente",
           "stopAndClose": "Ferma e chiudi"
         }
@@ -26192,13 +26169,11 @@
     "integrations": {
       "linear": {
         "disconnectFailed": "Impossibile disconnettere Linear.",
-        "updateHostToChange": "Aggiorna Orca su {{host}} per modificare da qui l’accesso a Linear.",
-        "hostUnreachable": "Impossibile leggere l’accesso a Linear da {{host}}. Al suo posto non vengono mostrati i dati di questo computer."
+        "updateHostToChange": "Aggiorna Orca su {{host}} per modificare da qui l’accesso a Linear."
       },
       "jira": {
         "disconnectFailed": "Impossibile disconnettere Jira.",
-        "updateHostToChange": "Aggiorna Orca su {{host}} per modificare da qui l’accesso a Jira.",
-        "hostUnreachable": "Impossibile leggere l’accesso a Jira da {{host}}. Al suo posto non vengono mostrati i dati di questo computer."
+        "updateHostToChange": "Aggiorna Orca su {{host}} per modificare da qui l’accesso a Jira."
       },
       "statusUnavailable": "Non disponibile"
     },
