@@ -298,6 +298,7 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     nativeChatThreadGoal: activeChatStructured ? structuredNativeChat.threadGoal : null,
     nativeChatMcpPanel: activeChatStructured ? structuredNativeChat.mcpPanel : null,
     nativeChatAccountUsage: activeChatStructured ? structuredNativeChat.accountUsage : null,
+    nativeChatSkillReload: activeChatStructured ? structuredNativeChat.skillReload : null,
     nativeChatRewind: activeChatStructured ? structuredNativeChat.rewind : undefined,
     ...workspaceCatalog,
     handleNativeChatSend: activeChatStructured ? structuredSend.send : terminalSend.send,
