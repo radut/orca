@@ -1,6 +1,7 @@
 import type {
   BrowserCookieGetResult,
   BrowserCookieSetResult,
+  BrowserCookieCopyResult,
   BrowserCookieDeleteResult,
   BrowserCookie,
   BrowserViewportResetResult,
@@ -54,6 +55,20 @@ export class AgentBrowserBridge extends AgentBrowserBridgeInteractionCommands {
     return this.enqueueTargetedCommand(worktreeId, browserPageId, async (sessionName) => {
       const args = agentBrowserCookieSetArguments(cookie)
       return (await this.execAgentBrowser(sessionName, args)) as BrowserCookieSetResult
+    })
+  }
+
+  /** Writes another browser's cookies into a Load here page's own in-memory session, keeping partition keys. */
+  async cookieImport(
+    url: string,
+    cookies: readonly unknown[],
+    worktreeId?: string,
+    browserPageId?: string
+  ): Promise<BrowserCookieCopyResult> {
+    return this.enqueueTargetedCommand(worktreeId, browserPageId, async (_sessionName, target) => {
+      const { writeOriginCookieHandoff } =
+        await import('../cookies/handoff/browser-origin-cookie-handoff')
+      return writeOriginCookieHandoff(this.requireTargetWebContents(target).session, url, cookies)
     })
   }
 

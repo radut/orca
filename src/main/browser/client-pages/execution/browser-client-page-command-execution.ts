@@ -1,11 +1,21 @@
-import type { BrowserClientAutomationMethod } from '../../../../shared/browser/client-hosting/browser-client-automation-protocol'
+import { webContents } from 'electron'
+import {
+  BROWSER_CLIENT_COOKIE_HANDOFF_DESKTOP_TIMEOUT_MS,
+  BROWSER_CLIENT_COOKIE_HANDOFF_METHOD,
+  type BrowserClientAutomationMethod
+} from '../../../../shared/browser/client-hosting/browser-client-automation-protocol'
+import { readOriginCookiesForHandoff } from '../../cookies/handoff/browser-origin-cookie-handoff'
+import { originCookieHandoffUrl } from '../../cookies/handoff/browser-origin-cookie-scope'
 import type { BrowserClientHostCommandEvent } from '../../../../shared/browser/client-hosting/browser-client-host-protocol'
 import {
   BROWSER_CLIENT_FILE_CHANNEL_REQUIRED_ERROR,
   requiresBrowserClientFileChannel
 } from '../../../../shared/browser/client-hosting/browser-client-file-channel-methods'
 import { AGENT_DOWNLOAD_START_TIMEOUT_MS } from '../../../../shared/browser/downloads/agent-download-timing'
-import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
+import {
+  withTimeout,
+  withTimeoutResult
+} from '../../../../shared/concurrency/promise-timeout-fallback'
 import { normalizeBrowserNavigationUrl } from '../../../../shared/browser/navigation/browser-url'
 import { executeBrowserClientUploadCommand } from '../../client-hosts/file-transfers/browser-client-upload-command'
 import type { BrowserClientPageCommandExecutorDependencies } from './browser-client-page-command-executor-dependencies'
@@ -73,6 +83,9 @@ export async function executeBrowserClientPageAutomationCommand(
   assertBrowserClientPageCommandNotAborted(signal)
   assertCurrentBrowserClientPageRenderer(page.renderer)
   const method = event.command.method
+  if (method === BROWSER_CLIENT_COOKIE_HANDOFF_METHOD) {
+    return handOffBrowserClientPageCookies(page, event.command.agent, event.command.params)
+  }
   refuseDesktopFileAccess(method, event.command.params)
   // An older server still forwards these; refuse with the sentence a newer one gives up front.
   const dataRefusal = browserClientPageDesktopDataRefusal(method, event.command.params)
@@ -132,6 +145,33 @@ export async function executeBrowserClientPageAutomationCommand(
     staging: files.uploadStaging,
     run
   })
+}
+
+/** A person's Load here on their phone: the cookies this page's own session sends to the origin it shows. */
+async function handOffBrowserClientPageCookies(
+  page: BrowserClientRetainedPage,
+  agent: boolean | undefined,
+  params: Record<string, unknown>
+): Promise<{ cookies: unknown[] }> {
+  // Older hosts omit `agent`, and an agent never reads this desktop's cookies.
+  if (agent !== false) {
+    throw new BrowserClientPageCommandError('browser_client_cookies_unsupported')
+  }
+  const guest = webContents.fromId(page.registration.webContentsId)
+  const requested = originCookieHandoffUrl(params.url)
+  const shown = originCookieHandoffUrl(guest?.getURL())
+  // Only the origin the page shows right now, never one the host names.
+  if (!guest || guest.isDestroyed() || !requested || !shown || requested.origin !== shown.origin) {
+    throw new BrowserClientPageCommandError('browser_client_cookie_handoff_origin_mismatch')
+  }
+  const read = await withTimeoutResult(
+    readOriginCookiesForHandoff(guest.session, shown),
+    BROWSER_CLIENT_COOKIE_HANDOFF_DESKTOP_TIMEOUT_MS
+  )
+  if (!read.ok) {
+    throw new BrowserClientPageCommandError('browser_client_cookie_handoff_timeout')
+  }
+  return { cookies: read.value }
 }
 
 // Commands come from the page's runtime, so a path or file: URL must never name this desktop's files.
