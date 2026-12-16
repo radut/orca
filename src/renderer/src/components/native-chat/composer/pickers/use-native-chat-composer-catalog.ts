@@ -7,7 +7,7 @@ import type {
 } from '../../../../../../shared/native-chat/input/commands/native-chat-slash-commands'
 import { nativeChatSessionSkills } from '../../../../../../shared/native-chat/input/commands/native-chat-skill-visibility'
 import { structuredSessionSlashCommands } from '../../../../../../shared/agent-session/view/structured-agent-session-slash-menu'
-import { withNativeChatResumeCommand } from '@/components/native-chat/composer/pickers/use-native-chat-resume-command'
+import { withNativeChatResumeCommand } from './native-chat-resume-command-rows'
 import { withNativeChatSideChatRows } from '@/components/native-chat/composer/pickers/use-native-chat-side-chat-command'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
 
@@ -32,6 +32,7 @@ export function useNativeChatComposerCatalog(
   const mcpPanel = structuredTransport?.mcpPanel !== undefined
   const fork = structuredTransport?.fork !== undefined
   const exportMarkdown = structuredTransport?.exportMarkdown !== undefined
+  const reload = structuredTransport?.reloadSkills !== undefined
   const sideChat = structuredTransport?.sideChat !== undefined
   const sideChatNotReady = structuredTransport?.sideChat?.notReadyReason ?? null
   const agentCommands = useMemo(() => {
@@ -48,7 +49,8 @@ export function useNativeChatComposerCatalog(
       accountUsage,
       fork,
       undefined,
-      exportMarkdown
+      exportMarkdown,
+      reload
     )
     return sideChat ? withNativeChatSideChatRows(commands, sideChatNotReady) : commands
   }, [
@@ -57,6 +59,7 @@ export function useNativeChatComposerCatalog(
     menuAgent,
     exportMarkdown,
     fork,
+    reload,
     sideChat,
     sideChatNotReady,
     compactInstructions,
