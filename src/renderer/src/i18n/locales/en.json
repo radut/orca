@@ -23834,7 +23834,10 @@
         "mentionChecking": "Checking the bot's chat…",
         "clearingHold": "Clearing this chat…",
         "sendingPreviousMessage": "Sending your previous message…",
-        "sendTemporarilyBlocked": "Can't send right now — wait for the current action to finish"
+        "sendTemporarilyBlocked": "Can't send right now — wait for the current action to finish",
+        "permissionCycleShortcut": "{{shortcut}} to cycle",
+        "effortChanged": "Effort: {{level}}",
+        "permissionModeChanged": "Mode: {{mode}}"
       },
       "tool": {
         "exitCode": "exit {{value0}}",
@@ -30326,6 +30329,9 @@
       "editorNavigateBack": "Navigate back",
       "editorNavigateForward": "Navigate forward",
       "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
+      "chatCyclePermissionMode": "Cycle permission mode",
+      "chatRaiseEffort": "Raise effort",
+      "chatLowerEffort": "Lower effort",
       "chatExportMarkdown": "Export chat as Markdown",
       "needsYouNext": "Next that needs you"
     },
