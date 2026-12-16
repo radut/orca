@@ -4,6 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatMib } from '../../../../../shared/orchestration/hosts/host-resources-contract'
 import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from '../composition/status-bar-context-menu-policy'
@@ -33,7 +34,6 @@ import type { FleetHistory } from '../../../../../shared/orchestration/fleet-das
 import { fleetOffer } from '../../fleet/fleet-coordinators'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import { appStoreActions } from '@/store/actions'
 
 /** CPU, RAM and disk of the host the focused workspace runs on; hidden when it reports none. */
 export function HostUsageStatusSegment(): React.JSX.Element | null {
