@@ -26,6 +26,7 @@ import { useMobileFleetActions } from './use-mobile-fleet-actions'
 import { MobileFleetEvents, MobileFleetPools } from './MobileFleetLists'
 import { MobileFleetSheets } from './MobileFleetSheets'
 import { MobileFleetRoleSheets } from './MobileFleetRoleSheets'
+import { MobileRemoveHostSheet } from './MobileRemoveHostSheet'
 import { MobileFleetTrustSheets } from './MobileFleetTrustSheets'
 import { useMobileFleetWorkerOpen } from './use-mobile-fleet-worker-open'
 import { WORKER_JOIN_CAPABILITY } from '../../../src/shared/orchestration/worker-join/worker-join-contract'
@@ -359,6 +360,12 @@ export function MobileFleetScreen() {
         onOpenReclaim={openReclaim}
       />
       <MobileFleetRoleSheets actions={actions} />
+      <MobileRemoveHostSheet
+        host={actions.sheet?.kind === 'removeHost' ? actions.sheet.host : null}
+        client={client}
+        onClose={actions.close}
+        onRemoved={fleet.reload}
+      />
       <MobileFleetTrustSheets actions={actions} />
       {joinable ? (
         <MobileWorkerJoinSheets
