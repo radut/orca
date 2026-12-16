@@ -20,4 +20,11 @@ if helm template example "$chart" -f "$values" --set image.digest=latest >/dev/n
   echo "a tag-only image rendered" >&2
   exit 1
 fi
+# Never an empty image: Orca's repository by default, and without a digest the chart's appVersion as tag.
+app=$(sed -n 's/^appVersion: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' "$chart/Chart.yaml")
+if ! grep -q '^  repository: ghcr.io/stablyai/orca-worker$' "$chart/values.yaml" ||
+  ! helm template example "$chart" -f "$values" --set image.digest= | grep -q "image: [^ @]*:$app$"; then
+  echo "the default image is not ghcr.io/stablyai/orca-worker:<appVersion>" >&2
+  exit 1
+fi
 echo "worker pool chart: lint and golden render OK"
