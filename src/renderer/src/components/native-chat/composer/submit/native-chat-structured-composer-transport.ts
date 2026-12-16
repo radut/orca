@@ -77,6 +77,8 @@ export type NativeChatStructuredComposerTransport = {
   mcpPanel?: NativeChatMcpTrayState & { agent: string; agentLabel: string }
   /** Present only where this chat can fork; `run` answers with a notice when it didn't fork. */
   fork?: { run: () => string | null }
+  /** `/export [name]`: saves this chat as Markdown; absent before the chat has a session. */
+  exportMarkdown?: { run: (requestedName?: string) => void }
   onError: (message: string | null, detail?: NativeChatComposerErrorDetail) => void
   /** A local send: brings the latest into view at the press, not when the host answers. */
   onSubmitted?: () => void
