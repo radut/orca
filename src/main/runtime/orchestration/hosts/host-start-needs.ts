@@ -7,6 +7,11 @@ import {
 } from '../../../../shared/orchestration/hosts/host-resources-contract'
 import { usageKind } from '../db/hosts/work-usage-store'
 import { parseHostCapabilities } from '../../../../shared/orchestration/hosts/host-fleet-role-contract'
+import type { StartSizeSource } from '../../../../shared/orchestration/worker-join/pool-on-demand-settings'
+
+function positiveNumber(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined
+}
 
 function positiveInt(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined
@@ -30,6 +35,8 @@ export function startNeeds(
 ): {
   weight: WorkWeight
   needs: WorkNeeds
+  /** Which needs the start set itself or got from history (sizes an on-demand pod). */
+  source: StartSizeSource
 } {
   const weight: WorkWeight = values.weight === 'light' ? 'light' : 'heavy'
   const named = WORK_PROFILES.find((p) => p === values.profile)
@@ -41,13 +48,25 @@ export function startNeeds(
     named === undefined && ramMib === undefined && observed
       ? observed(usageKind(agent, profile ?? weight))
       : null
+  const diskMib = positiveInt(values.diskMib)
+  const cpu = positiveNumber(values.cpu)
   return {
     weight,
+    source: {
+      ...(cpu !== undefined ? { cpu: 'explicit' as const } : {}),
+      ...(ramMib !== undefined
+        ? { ram: 'explicit' as const }
+        : seen !== null
+          ? { ram: 'observed' as const }
+          : {}),
+      ...(diskMib !== undefined ? { disk: 'explicit' as const } : {})
+    },
     needs: workNeeds({
       weight,
       profile,
       ramMib,
-      diskMib: positiveInt(values.diskMib),
+      diskMib,
+      cpu,
       ...(seen !== null ? { observedRamMib: clampObserved(seen, profile ?? weight) } : {}),
       capabilities: parseHostCapabilities(values.needs)
     })
