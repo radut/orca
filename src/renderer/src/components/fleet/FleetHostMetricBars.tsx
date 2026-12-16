@@ -33,6 +33,39 @@ function percentText(percent: number | null): string {
   return percent === null ? '—' : `${Math.round(percent)}%`
 }
 
+/** One metric's track and fill in its colour and tone; the caller sizes the track and may recolour it.
+ *  Without a `label` the bar is decorative, for a control that names the values itself. */
+export function HostMetricBar({
+  metric,
+  label,
+  className
+}: {
+  metric: HostMetric
+  label?: string
+  className?: string
+}): React.JSX.Element {
+  const width = Math.min(100, Math.max(0, metric.percent ?? 0))
+  const meter =
+    label === undefined
+      ? { 'aria-hidden': true }
+      : {
+          role: 'meter',
+          'aria-label': label,
+          'aria-valuemin': 0,
+          'aria-valuemax': 100,
+          'aria-valuenow': metric.percent === null ? undefined : Math.round(width),
+          'aria-valuetext': `${percentText(metric.percent)}, ${metric.detail}`
+        }
+  return (
+    <div className={cn('overflow-hidden rounded-full bg-muted', className)} {...meter}>
+      <div
+        className={cn('h-full rounded-full', fillClass(metric.id, hostMetricTone(metric.percent)))}
+        style={{ width: `${width}%` }}
+      />
+    </div>
+  )
+}
+
 /** Labeled bars, percentage right, detail under each on one line; `compact` fits a popover's
  *  width with the shorter detail, the full one in the tooltip. */
 export function HostMetricBarList({
@@ -61,7 +94,6 @@ export function HostMetricBarList({
     >
       {metrics.map((metric) => {
         const tone = hostMetricTone(metric.percent)
-        const width = Math.min(100, Math.max(0, metric.percent ?? 0))
         return (
           <li key={metric.id} className="min-w-0">
             <div className="flex items-baseline justify-between gap-2">
@@ -76,20 +108,7 @@ export function HostMetricBarList({
                 {percentText(metric.percent)}
               </span>
             </div>
-            <div
-              className="mt-0.5 h-1 overflow-hidden rounded-full bg-muted"
-              role="meter"
-              aria-label={labels[metric.id]}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={metric.percent === null ? undefined : Math.round(width)}
-              aria-valuetext={`${percentText(metric.percent)}, ${metric.detail}`}
-            >
-              <div
-                className={cn('h-full rounded-full', fillClass(metric.id, tone))}
-                style={{ width: `${width}%` }}
-              />
-            </div>
+            <HostMetricBar metric={metric} label={labels[metric.id]} className="mt-0.5 h-1" />
             <div
               className="mt-0.5 truncate text-muted-foreground tabular-nums"
               title={metric.detail}
