@@ -35,12 +35,11 @@ export const ORCHESTRATION_SCOPED_FLAG_HELP: Record<string, Record<string, strin
       '--retry-of <dispatch_id> Retry a failed Dispatch in its workspace unless --worktree or --terminal is set'
   },
   'orchestration worker-move': {
-    force:
-      '--force                Move now: cut the turn in progress instead of waiting for it to end'
+    force: '--force                Cut a turn in progress and move now instead of queueing the move'
   },
   'orchestration host-remove': {
     force:
-      '--force                Remove with its workers; refused from the CLI (use the Orca app or a paired phone)'
+      '--force                Remove with its workers (app and phone only; refused from the CLI)'
   },
   'orchestration run-show': {
     removed: '--removed              List the Tasks, Dispatches and workers removed from this Run',
