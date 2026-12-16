@@ -1,11 +1,9 @@
-import { getDefaultRepoHookSettings } from '../../../../shared/workspace-setup/repo-hook-settings-defaults'
 import { resolveHookCommandSourcePolicy } from '../../../../shared/workspace-setup/hooks/hook-command-source-policy'
 import type { SetupScriptImportCandidate } from '../../../../shared/workspace-setup/setup-script-imports'
-import type { RepoHookSettings } from '../../../../shared/workspace-setup/orca-yaml-hook-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { HookCheckResult } from '@/runtime/repo-hooks/runtime-hooks-client'
 import { isRuntimeScopeForbiddenError } from '@/runtime/rpc/calls/runtime-rpc-result'
-import { hasEffectiveSetupCommand } from './setup-script-status'
+import { hasEffectiveSetupCommand } from '../../../../shared/workspace-setup/setup-script-import-hook-settings'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
@@ -186,33 +184,6 @@ export function sanitizeSetupScriptPromptDismissals(value: unknown): readonly st
     }
   }
   return next
-}
-
-export function buildImportedHookSettings(
-  repo: Repo,
-  candidate: SetupScriptImportCandidate,
-  hasSharedHooks: boolean
-): RepoHookSettings {
-  const defaults = getDefaultRepoHookSettings()
-  const current = repo.hookSettings
-  return {
-    ...defaults,
-    ...current,
-    setupRunPolicy: current?.setupRunPolicy ?? defaults.setupRunPolicy,
-    // Imported local commands need authority unless a shared hook exists, in which case run-both preserves it.
-    commandSourcePolicy:
-      current?.commandSourcePolicy === 'local-only'
-        ? 'local-only'
-        : hasSharedHooks
-          ? 'run-both'
-          : 'local-only',
-    scripts: {
-      ...defaults.scripts,
-      ...current?.scripts,
-      setup: candidate.setup,
-      archive: candidate.archive ?? current?.scripts?.archive ?? defaults.scripts.archive
-    }
-  }
 }
 
 export type DetectedSetupPreviewContent = {
