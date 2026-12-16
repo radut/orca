@@ -1,4 +1,5 @@
 import { Container, Cpu, Laptop, Network, Server, SquareTerminal } from 'lucide-react'
+import { appStoreActions } from '@/store/actions'
 import { cn } from '@/lib/class-names'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -15,7 +16,6 @@ import type {
 } from '../../../../shared/execution-host/host-run-location'
 import type { HostTrustTier } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import { fleetTrustChoice } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
-import { appStoreActions } from '@/store/actions'
 
 const KIND_ICONS: Record<HostRunLocationKind, typeof Laptop> = {
   local: Laptop,
