@@ -10,6 +10,7 @@ import type { RateLimitState } from '../../../../../shared/agent-usage/rate-limi
 
 // Mirrors OrcaRuntime.getAccountsSnapshot() / the accounts.subscribe payload.
 export type ProviderAccountsSnapshot = {
+  loginSlotRevision?: number
   claude: ClaudeRateLimitAccountsState
   codex: CodexRateLimitAccountsState
   rateLimits: RateLimitState | null
