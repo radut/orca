@@ -6,6 +6,7 @@ import { getConnectionExecutionHostId } from '../../../../shared/execution-host/
 import { attachOnlyViewOf, attachViewAfterHiddenStart } from '../pane/attach-only-view'
 import { attachPaneView } from './attach-pane'
 import { isActiveManagedAuthBlocked } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { assertCallerAgentLaunchAllowed } from '../../../agent-launch/managed-permission-launch-refusal'
 
 export function installPtySpawnIpcHandler(deps: PtySpawnIpcDeps): void {
   const ipcMain = getPtyIpc()
@@ -15,6 +16,7 @@ export function installPtySpawnIpcHandler(deps: PtySpawnIpcDeps): void {
     if (isActiveManagedAuthBlocked()) {
       throw new Error('Sign in is required by your organization before starting terminals.')
     }
+    assertCallerAgentLaunchAllowed(args, process.platform)
     try {
       const startupPromise = getLocalPtyStartupPromise(
         getConnectionExecutionHostId(args.connectionId)

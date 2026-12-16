@@ -1,3 +1,4 @@
+import { withManagedPermissionLocks } from '../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { rebindKeptStructuredAgentSessionAgent } from '../startup/structured-agent-session-kept-agent'
 import {
   cancelStructuredAgentSessionTurn,
@@ -174,7 +175,10 @@ export function structuredAgentSessionMutationDelegates(
     readOptions: (
       sessionId: string,
       reader: StructuredAgentSessionOptionsReader = IN_PROCESS_OPTIONS_READER
-    ) => readStructuredAgentSessionOptions(context(), sessionId, reader),
+    ) =>
+      readStructuredAgentSessionOptions(context(), sessionId, reader).then(
+        withManagedPermissionLocks
+      ),
     settleLateDispatch: (input: Parameters<typeof settleStructuredAgentSessionLateDispatch>[1]) =>
       settleStructuredAgentSessionLateDispatch(context(), input),
     removeStatus: (sessions: readonly RemovedStatusSession[]) => context().removeStatus(sessions)
