@@ -1,3 +1,4 @@
+import { pickAgentAccountPins } from '../../../../shared/agent-accounts/agent-account-pin'
 import { formatTerminalStartFailure } from '../../../../shared/terminal/pty/lifecycle/terminal-start-failure'
 import { readableWslDistroHoldText } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
 import { RuntimeLineageError } from '../lineage/runtime-lineage-error'
@@ -17,6 +18,7 @@ import {
   mergeRuntimeFolderWorkspace
 } from '../catalog/runtime-folder-workspace'
 import type { RuntimeManagedWorktreeCreateArgs } from './runtime-managed-worktree-create-types'
+import { folderWorktreeLinkFields } from './folder-worktree-link-fields'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type {
   WorktreeStartupDraftPaste,
@@ -128,36 +130,11 @@ export async function createRuntimeFolderWorktree(args: {
       orchestrationProvenance: request.orchestrationProvenance,
       botOwner: request.botOwner,
       creatorProvenance: request.creatorProvenance ?? { kind: 'host' },
-      ...(request.linkedIssue !== undefined ? { linkedIssue: request.linkedIssue } : {}),
-      ...(request.linkedPR !== undefined ? { linkedPR: request.linkedPR } : {}),
-      ...(request.linkedLinearIssue !== undefined
-        ? { linkedLinearIssue: request.linkedLinearIssue }
-        : {}),
-      ...(request.linkedLinearIssueWorkspaceId !== undefined
-        ? { linkedLinearIssueWorkspaceId: request.linkedLinearIssueWorkspaceId }
-        : {}),
-      ...(request.linkedLinearIssueOrganizationUrlKey !== undefined
-        ? { linkedLinearIssueOrganizationUrlKey: request.linkedLinearIssueOrganizationUrlKey }
-        : {}),
-      ...(request.linkedGitLabIssue !== undefined
-        ? { linkedGitLabIssue: request.linkedGitLabIssue }
-        : {}),
-      ...(request.linkedGitLabMR !== undefined ? { linkedGitLabMR: request.linkedGitLabMR } : {}),
-      ...(request.linkedBitbucketPR !== undefined
-        ? { linkedBitbucketPR: request.linkedBitbucketPR }
-        : {}),
-      ...(request.linkedAzureDevOpsPR !== undefined
-        ? { linkedAzureDevOpsPR: request.linkedAzureDevOpsPR }
-        : {}),
-      ...(request.linkedGiteaPR !== undefined ? { linkedGiteaPR: request.linkedGiteaPR } : {}),
-      ...(request.linkedWorkItem !== undefined ? { linkedWorkItem: request.linkedWorkItem } : {}),
-      ...(request.linkedItems !== undefined ? { linkedItems: request.linkedItems } : {}),
-      ...(request.linkedTaskSourceContext !== undefined
-        ? { linkedTaskSourceContext: request.linkedTaskSourceContext }
-        : {}),
+      ...folderWorktreeLinkFields(request),
       ...(args.createdWithAgent ? { createdWithAgent: args.createdWithAgent } : {}),
       ...(request.comment !== undefined ? { comment: request.comment } : {}),
       ...(request.manualOrder !== undefined ? { manualOrder: request.manualOrder } : {}),
+      ...pickAgentAccountPins(request),
       ...(request.workspaceStatus !== undefined ? { workspaceStatus: request.workspaceStatus } : {})
     })
   )
