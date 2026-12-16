@@ -10,7 +10,7 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 // The decoded snapshot leaves usageMetadata untyped; read only the strings the copy needs.
-function readStatusCopySource(limits: ProviderRateLimits): UsageStatusCopySource {
+export function readStatusCopySource(limits: ProviderRateLimits): UsageStatusCopySource {
   const metadata: unknown = limits.usageMetadata
   if (typeof metadata !== 'object' || metadata === null) {
     return { provider: limits.provider, error: limits.error }
