@@ -1,3 +1,6 @@
+import { AgentLoginSlotsSection } from './agent-login-slots-section'
+import { AgentLoginCardRows } from './agent-login-card-rows'
+import { SystemDefaultAccountRow } from './system-default-account-row'
 import { useEffect, useState, useCallback } from 'react'
 import { View, ScrollView, ActivityIndicator } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -24,17 +27,15 @@ import {
   getAccountUsageReadings,
   getActiveProviderRateLimits,
   getInactiveProviderUsage,
-  getSystemDefaultProviderUsage,
-  hasActiveProviderUsage
+  getSystemDefaultProviderUsage
 } from './usage/usage-selectors'
 import { getProviderDisplayName } from '../../../src/shared/agent-usage/display/usage-provider-windows'
-import { ProviderUsageWindows } from './ProviderUsageWindows'
+import { AccountUsageDetail } from './usage/AccountUsageDetail'
 import {
   getActiveCodexAccountIdForRateLimitTarget,
   getCodexResetCreditSummary
 } from './usage/codex-reset-credit'
 import { CodexResetCreditAction } from './usage/CodexResetCreditAction'
-import { UsageStatusNote } from './usage/UsageStatusNote'
 import { useCodexResetCreditAction } from './usage/use-codex-reset-credit-action'
 import { ConfirmModal } from '../components/sheets/ConfirmModal'
 import { TransientToast, useTransientToast } from '../components/feedback/TransientToast'
@@ -89,6 +90,7 @@ export function MobileAccountsScreen() {
   })
   const { snapshot, live, refreshing, acceptSnapshot } = accounts
   const [providerAccountsReload, setProviderAccountsReload] = useState(0)
+  const loginSlotsReload = `${providerAccountsReload}:${snapshot?.loginSlotRevision ?? 0}`
   const refresh = useCallback(async () => {
     setProviderAccountsReload((value) => value + 1)
     await accounts.refresh()
@@ -233,22 +235,12 @@ export function MobileAccountsScreen() {
         />
         <ListGroup>
           {/* A blocked row drops its press instead of dimming, so the picked one keeps full contrast. */}
-          <ListRow
-            key="default"
-            title={t('accounts.screen.default', 'System default')}
-            subtitle={t('accounts.screen.agentLogin', "Use the agent's own login")}
-            detail={
-              hasActiveProviderUsage(sysUsage.limits) ? (
-                <ProviderUsageWindows
-                  limits={sysUsage.limits}
-                  now={now}
-                  isFetching={sysUsage.isFetching}
-                  showEmptyWindows
-                />
-              ) : undefined
-            }
+          <SystemDefaultAccountRow
+            usage={sysUsage}
+            now={now}
             accessory={busyAccountId === `${provider}:default` ? spinner : undefined}
             selected={activeAccountId === null}
+            linked={state.systemDefaultLinked === true}
             onPress={switchBlocked ? undefined : () => void selectAccount(provider, null)}
           />
           {accounts.orderedAccounts[provider].map((account) => {
@@ -285,15 +277,7 @@ export function MobileAccountsScreen() {
                 // A signed-out account has no usage to show until it signs in again.
                 detail={
                   signedOut ? undefined : (
-                    <>
-                      <ProviderUsageWindows
-                        limits={usage}
-                        now={now}
-                        isFetching={isFetching}
-                        showEmptyWindows
-                      />
-                      {usage ? <UsageStatusNote limits={usage} /> : null}
-                    </>
+                    <AccountUsageDetail usage={usage} now={now} isFetching={isFetching} />
                   )
                 }
                 accessory={busyAccountId === account.id ? spinner : undefined}
@@ -308,6 +292,16 @@ export function MobileAccountsScreen() {
               />
             )
           })}
+          <AgentLoginCardRows
+            agent={provider}
+            client={client}
+            reloadKey={loginSlotsReload}
+            savedAccountIds={state.accounts.map((account) => account.id)}
+            activeUsage={activeUsage}
+            now={now}
+            onNotice={setNotice}
+            onChanged={() => void refresh()}
+          />
           {signIn.addRow(provider, state.accounts)}
           {resetCredit && codexResetSupported && resetScope && connState === 'connected' ? (
             <CodexResetCreditAction
@@ -391,6 +385,11 @@ export function MobileAccountsScreen() {
               onSwitched={refresh}
               onNotice={setNotice}
               onToast={showToast}
+            />
+            <AgentLoginSlotsSection
+              client={client}
+              reloadKey={loginSlotsReload}
+              onNotice={setNotice}
             />
             {signIn.supported ? null : <ManageOnDesktopHint />}
           </>
