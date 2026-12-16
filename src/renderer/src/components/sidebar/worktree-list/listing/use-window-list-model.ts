@@ -58,6 +58,7 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
   )
   const {
     visibleWorktrees: rawVisibleWorktrees,
+    filterHiddenIdentities,
     pairedDeviceIdsByEnvironment,
     botListedWorktreeIdentities
   } = useVisibleSidebarWorktrees({
@@ -167,5 +168,5 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
         : rawRowModel,
     [projectWindowScope, rawRowModel]
   )
-  return { visibleWorktrees, visibleScope, externalWorktreeCards, rowModel }
+  return { visibleWorktrees, filterHiddenIdentities, visibleScope, externalWorktreeCards, rowModel }
 }
