@@ -32,6 +32,7 @@ import {
   type CodexAccountSelectionTarget
 } from '../../../shared/agent-accounts/codex/codex-selection-lane'
 import { hostSystemDefaultUsageId } from '../../../shared/agent-accounts/host-system-default-usage'
+import { routeAdoptedSelection } from '../../agent-logins/agent-login-selection-route'
 
 type CodexAccountSelectionDependencies = {
   store: Store
@@ -159,6 +160,10 @@ export class CodexAccountSelection {
     target?: CodexAccountSelectionTarget,
     beforeCommit?: () => void
   ): Promise<CodexRateLimitAccountsState> {
+    // A converted Codex moves its one login link instead; WSL keeps its own selection.
+    if (target?.runtime !== 'wsl' && (await routeAdoptedSelection('codex', accountId))) {
+      return this.snapshot()
+    }
     let effectiveTarget = target
     if (accountId !== null) {
       const account = this.requireAccount(accountId)
