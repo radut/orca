@@ -482,7 +482,9 @@ describe('VoiceControlSessionBackendImpl', () => {
     })
     const backend = new VoiceControlSessionBackendImpl(deps)
     backend.start()
-    await new Promise((resolve) => setTimeout(resolve, 10))
+    await vi.waitFor(() =>
+      expect(sent.some((e) => e.type === 'conversation.item.create')).toBe(true)
+    )
     // The provider locks the session voice after the first reply — no voice dance.
     expect(sent.some((e) => e.type === 'session.update')).toBe(false)
     const item = sent.find((e) => e.type === 'conversation.item.create')
@@ -522,7 +524,7 @@ describe('VoiceControlSessionBackendImpl', () => {
       ]
     })
     backend.start()
-    await new Promise((resolve) => setTimeout(resolve, 10))
+    await vi.waitFor(() => expect(sent.some((e) => e.type === 'response.create')).toBe(true))
     expect(JSON.stringify(sent.find((e) => e.type === 'conversation.item.create'))).toContain(
       'login fix shipped'
     )
@@ -538,7 +540,7 @@ describe('VoiceControlSessionBackendImpl', () => {
     })
     const backend = new VoiceControlSessionBackendImpl(deps)
     backend.start()
-    await new Promise((resolve) => setTimeout(resolve, 10))
+    await vi.waitFor(() => expect(sent.some((e) => e.type === 'response.create')).toBe(true))
     // The reply's response.create carries the gate's correlation ref; the chip clears
     // only when THAT response reports done.
     const ref = String(sent.find((e) => e.type === 'response.create')?.event_id)
@@ -562,7 +564,7 @@ describe('VoiceControlSessionBackendImpl', () => {
     })
     const backend = new VoiceControlSessionBackendImpl(deps)
     backend.start()
-    await new Promise((resolve) => setTimeout(resolve, 10))
+    await vi.waitFor(() => expect(sent.some((e) => e.type === 'response.create')).toBe(true))
     // Single-agent persona: unattributed — no name prefix, first-person relay even in
     // the fixture's per-agent mode.
     const item = sent.find((e) => e.type === 'conversation.item.create')
@@ -576,7 +578,7 @@ describe('VoiceControlSessionBackendImpl', () => {
   // Live failure this guards: a progress update cleared the pane's ledger entry, so a
   // later stop opened no dormant watcher and the eventual completion never woke anyone.
   it('a progress reply keeps the work outstanding; only completion clears it', async () => {
-    const { deps } = harness()
+    const { deps, sent } = harness()
     const batches: MessageRow[][] = [
       [mailRow({ type: 'status', sender_pane_key: PANE, body: 'still on it' })],
       [mailRow({ type: 'worker_done', sender_pane_key: PANE, body: 'login fix shipped' })]
@@ -606,13 +608,12 @@ describe('VoiceControlSessionBackendImpl', () => {
     expect(backend.outstandingPanes()).toEqual([PANE])
 
     releaseWake()
-    await new Promise((resolve) => setTimeout(resolve, 10))
+    await vi.waitFor(() => expect(JSON.stringify(sent)).toContain('still on it'))
     // Status is progress, not completion — the follow-through is still owed.
     expect(backend.hasOutstandingWork()).toBe(true)
 
     releaseWake()
-    await new Promise((resolve) => setTimeout(resolve, 10))
-    expect(backend.hasOutstandingWork()).toBe(false)
+    await vi.waitFor(() => expect(backend.hasOutstandingWork()).toBe(false))
     backend.dispose()
   })
 })
