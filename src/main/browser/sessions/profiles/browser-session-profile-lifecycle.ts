@@ -120,7 +120,7 @@ export async function clearBrowserProfileCookies(
     ctx.persistMeta({
       ...(profileId === 'default'
         ? { defaultSource: null, pendingCookieDbPath: null }
-        : { profiles: [...ctx.profiles.values()].filter((p) => p.id !== 'default') }),
+        : { profiles: ctx.profiles.listed().filter((p) => p.id !== 'default') }),
       pendingCookieImports
     })
     ctx.onProfilesChanged()

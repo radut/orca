@@ -38,7 +38,7 @@ import {
   syncSidecarTabMetadata
 } from './electron-sidecar-session-tabs'
 import {
-  assertSidecarExpectUrlSupported,
+  assertSidecarSupportsParams,
   buildSidecarRequestParams,
   electronSidecarRuntimeMethodName,
   resolveSidecarRequestTarget,
@@ -189,8 +189,8 @@ export class ElectronServeBrowserProcess {
         onMissingPage: (page) => this.retirePage(host, page)
       })
     }
-    // The sidecar is the installed app, which can be older and would drop expectUrl or positioned mouse x/y.
-    assertSidecarExpectUrlSupported(method, original, this.sidecarCapabilities)
+    // The sidecar is the installed app, which can be older and would drop expectUrl, mouse x/y or isolatedSession.
+    assertSidecarSupportsParams(method, original, this.sidecarCapabilities)
     const worktreeId =
       typeof original.worktree === 'string'
         ? (await host.resolveBrowserWorkspace(original.worktree)).id

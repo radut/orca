@@ -87,6 +87,7 @@ const BROWSER_COMMAND_NAMES = [
   'browserFullScreenshot',
   'browserCookieGet',
   'browserCookieSet',
+  'browserCookieImport',
   'browserCookieDelete',
   'browserSetViewport',
   'browserSetGeolocation',
