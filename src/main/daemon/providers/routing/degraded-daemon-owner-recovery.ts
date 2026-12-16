@@ -10,19 +10,22 @@ export class DegradedDaemonOwnerRecovery {
   private readonly livenessResolver: DaemonSessionOwnerResolver<DaemonPtyAdapter>
 
   constructor(
-    providers: readonly IPtyProvider[],
-    private readonly daemonAdapters: DaemonPtyAdapter[],
+    private readonly readProviders: () => readonly IPtyProvider[],
+    private readonly readDaemonAdapters: () => readonly DaemonPtyAdapter[],
     private readonly routes: Map<string, IPtyProvider>,
     private readonly spawnFresh: (opts: PtySpawnOptions) => Promise<PtySpawnResult>
   ) {
-    this.attachResolver = new DaemonSessionOwnerResolver(providers, routes)
-    this.livenessResolver = new DaemonSessionOwnerResolver(daemonAdapters, routes)
+    this.attachResolver = new DaemonSessionOwnerResolver<IPtyProvider>([], routes)
+    this.livenessResolver = new DaemonSessionOwnerResolver<DaemonPtyAdapter>([], routes)
   }
 
-  resolveFencedOwner = (id: string, incarnationId: string) =>
-    this.attachResolver.resolveTermination(id, incarnationId)
+  resolveFencedOwner = (id: string, incarnationId: string) => {
+    this.syncCollections()
+    return this.attachResolver.resolveTermination(id, incarnationId)
+  }
 
   spawn = async (opts: PtySpawnOptions): Promise<PtySpawnResult> => {
+    this.syncCollections()
     if (opts.attachOnly && opts.sessionId) {
       return await this.attachResolver.spawnAttachOnly({ ...opts, sessionId: opts.sessionId })
     }
@@ -37,20 +40,30 @@ export class DegradedDaemonOwnerRecovery {
   observesForeground = (id: string): boolean =>
     this.routes.get(id)?.supportsForegroundObservation?.(id) === true
 
-  getVerifiedRoute = (id: string): IPtyProvider | undefined =>
-    this.attachResolver.getVerifiedRoute(id)
+  getVerifiedRoute = (id: string): IPtyProvider | undefined => {
+    this.syncCollections()
+    return this.attachResolver.getVerifiedRoute(id)
+  }
 
-  hasProvenWslPty = (id: string, expectedIncarnationId?: string): boolean =>
-    this.attachResolver.hasProvenWslPty(id, expectedIncarnationId)
+  hasProvenWslPty = (id: string, expectedIncarnationId?: string): boolean => {
+    this.syncCollections()
+    return this.attachResolver.hasProvenWslPty(id, expectedIncarnationId)
+  }
 
-  probe = async (sessionId: string): Promise<boolean | null> =>
-    await this.livenessResolver.probe(sessionId)
+  probe = async (sessionId: string): Promise<boolean | null> => {
+    this.syncCollections()
+    return await this.livenessResolver.probe(sessionId)
+  }
 
-  discoverRoutes = async (): Promise<void> => await this.attachResolver.discoverRoutes()
+  discoverRoutes = async (): Promise<void> => {
+    this.syncCollections()
+    await this.attachResolver.discoverRoutes()
+  }
 
   async listProcesses(
     opts?: Parameters<IPtyProvider['listProcesses']>[0]
   ): Promise<PtyProcessInfo[]> {
+    this.syncCollections()
     const ids = opts?.targetOwnerOnly ? opts.ptyIds : undefined
     // Only established routes skip owner resolution; stop and liveness proofs never take this path.
     if (!ids || ids.some((id) => !this.routes.has(id))) {
@@ -74,12 +87,13 @@ export class DegradedDaemonOwnerRecovery {
     alive: string[]
     killed: string[]
   }> {
+    this.syncCollections()
     const alive: string[] = []
     const killed: string[] = []
     const aliveProviders = new Map<string, Set<DaemonPtyAdapter>>()
-    for (const adapter of this.daemonAdapters.slice()) {
+    for (const adapter of this.readDaemonAdapters()) {
       const result = await adapter.reconcileOnStartup(validWorktreeIds)
-      if (!this.daemonAdapters.includes(adapter)) {
+      if (!this.readDaemonAdapters().includes(adapter)) {
         continue
       }
       for (const id of result.alive) {
@@ -102,27 +116,33 @@ export class DegradedDaemonOwnerRecovery {
   }
 
   recordRoute(sessionId: string, provider: IPtyProvider, incarnationId?: string): void {
+    this.syncCollections()
     this.attachResolver.recordRoute(sessionId, provider, incarnationId)
-    const adapter = this.daemonAdapters.find((candidate) => candidate === provider)
+    const adapter = this.readDaemonAdapters().find((candidate) => candidate === provider)
     if (adapter) {
       this.livenessResolver.recordRoute(sessionId, adapter, incarnationId)
     }
   }
 
   forgetRoute(sessionId: string): void {
+    this.syncCollections()
     this.attachResolver.forgetRoute(sessionId)
     this.livenessResolver.forgetRoute(sessionId)
   }
 
+  // Why: current's events must flow even while it stays out of inventory until its probe succeeds.
   subscribe(
-    providers: IPtyProvider[],
+    fallback: IPtyProvider,
+    adapters: DaemonPtyAdapter[],
     legacy: DaemonPtyAdapter[],
     adopt: ((adapter: DaemonPtyAdapter) => void) | undefined,
     data: Parameters<IPtyProvider['onData']>[0],
     exit: Parameters<IPtyProvider['onExit']>[0]
   ): () => void {
-    const subscriptions = new Map(providers.map((p) => [p, [p.onData(data), p.onExit(exit)]]))
-    for (const adapter of this.daemonAdapters.slice()) {
+    const subscriptions = new Map<IPtyProvider, (() => void)[]>(
+      [fallback, ...adapters].map((p) => [p, [p.onData(data), p.onExit(exit)]])
+    )
+    for (const adapter of adapters) {
       const listeners = subscriptions.get(adapter)!
       if (adapter.onDaemonIdentityChanged) {
         listeners.push(
@@ -139,7 +159,6 @@ export class DegradedDaemonOwnerRecovery {
         combineUnsubscribes(listeners)()
         subscriptions.delete(adapter)
         legacy.splice(legacy.indexOf(adapter), 1)
-        this.daemonAdapters.splice(this.daemonAdapters.indexOf(adapter), 1)
         this.attachResolver.dropProvider(adapter, true)
         this.livenessResolver.dropProvider(adapter, true)
         if (retained && adopt) {
@@ -155,5 +174,15 @@ export class DegradedDaemonOwnerRecovery {
       }
     }
     return () => subscriptions.forEach((listeners) => combineUnsubscribes(listeners)())
+  }
+
+  // Why: current stays out of inventory until its spawn probe succeeds, then joins the live collections.
+  private syncCollections(): void {
+    for (const provider of this.readProviders()) {
+      this.attachResolver.admitProvider(provider)
+    }
+    for (const adapter of this.readDaemonAdapters()) {
+      this.livenessResolver.admitProvider(adapter)
+    }
   }
 }
