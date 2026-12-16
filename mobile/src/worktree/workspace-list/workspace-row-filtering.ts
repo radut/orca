@@ -168,7 +168,7 @@ export function filterWorktreesForSearch(
         filterWorkspaceRows(worktrees, filters, facts),
         worktrees,
         childrenByParentIdentity,
-        (w) => !isPhoneRowInHiddenProject(w, repoHostIdByRepoId, hiddenProjects)
+        (w) => !facts.isInHiddenProject(w)
       ),
       filterHiddenIdentities: NO_FILTER_HIDDEN
     }
