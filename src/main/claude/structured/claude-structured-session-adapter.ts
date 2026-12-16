@@ -1,6 +1,7 @@
 import { dispatchClaudeCommand } from './turns/claude-structured-command-dispatch'
 import { isKillDeliveredExitReceipt } from './lifecycle/claude-kill-delivered-exit-receipt'
 import * as mcpSkills from './mcp-skills/claude-mcp-skill-session'
+import { reloadClaudeSkills } from './mcp-skills/claude-skill-reload'
 import { claudeAcquireFailure } from '../sdk-transport/claude-startup-failure'
 import { createClaudeMcpApps } from './mcp-apps/claude-mcp-apps'
 import { claudeStartPublication, openClaudeStart } from './startup/claude-structured-start-ending'
@@ -210,6 +211,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
   relayOpenWork = controlActions.claudeRelayOpenWorkOf(this.sessions)
   readCommands = (id: string) => mcpSkills.claudeSessionCommands(this.sessions.get(id))
   refreshCommands = (id: string) => mcpSkills.refreshClaudeMcpSkills(this.sessions.get(id))
+  reloadSkills = (id: string) => reloadClaudeSkills(this.sessions.get(id))
   manageMcp: NonNullable<StructuredAgentSessionAdapter['manageMcp']> = (record, operation) =>
     mcpSkills.manageClaudeMcpWithSkills(this.sessions, record.sessionId, operation)
   readonly mcpApps = createClaudeMcpApps(this.sessions)
@@ -253,14 +255,11 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
     this.endings.retire(input.sessionId)
     return this.afterClose(input.sessionId, () => this.releaseProviderSession(input))
   }
-  acknowledgeSessionRelease = (sessionId: string): void =>
-    void this.settledExitErrors.delete(sessionId)
+  acknowledgeSessionRelease = (id: string): void => void this.settledExitErrors.delete(id)
   startupEnding = (sessionId: string, generation: string) => this.endings.get(sessionId, generation)
   retireStartup = (id: string, generation: string) => this.endings.retire(id, generation)
-  hasOwnedAcquisition = (sessionId: string): boolean =>
-    this.acquisitions.get(sessionId) !== undefined ||
-    this.sessions.has(sessionId) ||
-    this.exits.has(sessionId)
+  hasOwnedAcquisition = (id: string): boolean =>
+    this.acquisitions.get(id) !== undefined || this.sessions.has(id) || this.exits.has(id)
 
   /** A close clears the session's tasks outside `emit`; its ending still reaches the host. */
   private async afterClose(sessionId: string, close: () => Promise<boolean>): Promise<boolean> {
