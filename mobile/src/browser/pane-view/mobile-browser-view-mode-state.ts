@@ -155,12 +155,12 @@ export type InitialMobileBrowserViewModeOptions = {
 export function getInitialMobileBrowserViewMode(
   worktreeId: string,
   browserPageId: string | null,
-  url = 'about:blank',
+  _url?: string,
   options?: InitialMobileBrowserViewModeOptions
 ): MobileBrowserViewMode {
   const pageKey = makeBrowserViewModePageKey(worktreeId, browserPageId)
   if (!pageKey) {
-    return options?.isTablet ? 'web' : defaultMobileBrowserViewMode(url)
+    return options?.isTablet ? 'web' : 'mobile'
   }
   const saved = browserViewModeByPageKey.get(pageKey)
   if (saved) {
@@ -178,7 +178,8 @@ export function getInitialMobileBrowserViewMode(
   if (options?.isTablet) {
     return 'web'
   }
-  return phoneOpenedPageKeys.has(pageKey) ? 'mobile' : defaultMobileBrowserViewMode(url)
+  // The choice lives on the phone: every page starts at phone width here unless this phone chose otherwise.
+  return 'mobile'
 }
 
 /** A page the phone opened is read on the phone, so it starts at phone width. */
@@ -198,15 +199,6 @@ export function unmarkPhoneOpenedBrowserPage(worktreeId: string, browserPageId: 
     return
   }
   phoneOpenedPageKeys.delete(pageKey)
-}
-
-function defaultMobileBrowserViewMode(url: string): MobileBrowserViewMode {
-  try {
-    const parsed = new URL(url)
-    return parsed.protocol === 'file:' && /\.html?$/i.test(parsed.pathname) ? 'mobile' : 'web'
-  } catch {
-    return 'web'
-  }
 }
 
 export function saveMobileBrowserViewMode(
