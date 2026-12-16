@@ -1,4 +1,4 @@
-import { appendFileSync, mkdirSync, readFileSync, statSync, renameSync } from 'node:fs'
+import { appendFile, mkdir, readFile, rename, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { VoiceTranscriptEntry } from '../../shared/voice-control-types'
 
@@ -19,42 +19,53 @@ const MAX_LOG_BYTES = 1024 * 1024
 const READBACK_LIMIT = 200
 
 export class VoiceControlTranscriptLog {
-  // mkdir once per log; the size is one statSync at first append (covering a previous
+  // mkdir once per log; the size is one stat at first append (covering a previous
   // run's file), then tracked in memory — this class is the file's only writer per run.
   private dirReady = false
   private logBytes: number | null = null
+  // Appends run in call order so lines never interleave and reads see every earlier append.
+  private writes: Promise<void> = Promise.resolve()
 
   constructor(private readonly filePath: string) {}
 
-  append(entry: VoiceTranscriptEntry): void {
+  append(entry: VoiceTranscriptEntry): Promise<void> {
+    this.writes = this.writes.then(() => this.write(entry))
+    return this.writes
+  }
+
+  async read(): Promise<VoiceTranscriptEntry[]> {
+    await this.writes
+    return readVoiceTranscriptLog(this.filePath)
+  }
+
+  private async write(entry: VoiceTranscriptEntry): Promise<void> {
     try {
       if (!this.dirReady) {
-        mkdirSync(dirname(this.filePath), { recursive: true })
+        await mkdir(dirname(this.filePath), { recursive: true })
         this.dirReady = true
       }
       const line = `${JSON.stringify(entry)}\n`
-      this.logBytes ??= statSync(this.filePath, { throwIfNoEntry: false })?.size ?? 0
+      this.logBytes ??= await stat(this.filePath).then(
+        (stats) => stats.size,
+        () => 0
+      )
       if (this.logBytes > MAX_LOG_BYTES) {
         // One generation of history is enough for a convenience log.
-        renameSync(this.filePath, `${this.filePath}.1`)
+        await rename(this.filePath, `${this.filePath}.1`)
         this.logBytes = 0
       }
-      appendFileSync(this.filePath, line, 'utf8')
+      await appendFile(this.filePath, line, 'utf8')
       this.logBytes += Buffer.byteLength(line, 'utf8')
     } catch {
       // A convenience log must never break the session it records.
     }
   }
-
-  read(): VoiceTranscriptEntry[] {
-    return readVoiceTranscriptLog(this.filePath)
-  }
 }
 
-export function readVoiceTranscriptLog(filePath: string): VoiceTranscriptEntry[] {
+export async function readVoiceTranscriptLog(filePath: string): Promise<VoiceTranscriptEntry[]> {
   let raw: string
   try {
-    raw = readFileSync(filePath, 'utf8')
+    raw = await readFile(filePath, 'utf8')
   } catch {
     return []
   }
