@@ -711,6 +711,11 @@ import {
   GmailSendParams
 } from './google-write-params'
 import {
+  AcpRegistryAgentParams,
+  CustomAcpAgentCheckParams,
+  CustomAcpAgentSignInParams
+} from './host-management/acp-registry-params'
+import {
   AgentCliAutoPlanParams,
   AgentCliAutoResultParams,
   AgentCliAutoRunParams,
@@ -1528,6 +1533,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.zcodePlanClearApiKey': null,
   'accounts.zcodePlanCredentialsStatus': null,
   'accounts.zcodePlanSaveApiKey': UsageCredentialApiKeyParams,
+  'acpRegistry.install': AcpRegistryAgentParams,
+  'acpRegistry.list': null,
+  'acpRegistry.remove': AcpRegistryAgentParams,
   'agent.launch': AgentLaunch,
   'agent.launchReplay': AgentLaunchReplay,
   'agent.list': AgentListParams,
@@ -2031,6 +2039,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'credentialGateway.csr': GatewayClientCsrParams,
   'credentialGateway.reset': GatewayClientCsrParams,
   'credentialGateway.toolConfig': GatewayClientCsrParams,
+  'customAcpAgent.check': CustomAcpAgentCheckParams,
+  'customAcpAgent.health': CustomAcpAgentCheckParams,
+  'customAcpAgent.signIn': CustomAcpAgentSignInParams,
   'desktop.openMobilePairing': DesktopOpenMobilePairingParamsSchema,
   'desktop.openWindowInBackground': null,
   'desktopBrowserBridge.attach': DesktopBrowserBridgeAttachParams,
