@@ -45,7 +45,7 @@ function pairedHosts(own: RuntimeClient): OrcaMcpHosts {
       }
       const key = isLocalEnvironmentSelector(host)
         ? LOCAL_ENVIRONMENT
-        : await resolveEnvironmentSelectorForStore(host, async () => [])
+        : (await resolveEnvironmentSelectorForStore(host, async () => [])).selector
       let client = clients.get(key)
       if (!client) {
         // null suppresses the ambient ORCA_PAIRING_CODE / ORCA_ENVIRONMENT, as `--environment` does.
