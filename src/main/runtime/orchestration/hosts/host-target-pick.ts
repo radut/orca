@@ -5,7 +5,7 @@ import {
   parseHostSelector,
   type HostSelector
 } from '../../../../shared/orchestration/hosts/host-selector'
-import { LOGIN_REPORTING_AGENTS } from '../../../../shared/orchestration/hosts/host-agent-fit'
+import { reportsLogins } from '../../../../shared/orchestration/hosts/host-agent-fit'
 import { listRegisteredHosts, type HostRegistryRuntime } from './host-registry'
 import { readLocalLogins } from './host-logins'
 import { withHostFits, withInFlight } from './host-fit-inputs'
@@ -61,7 +61,7 @@ export async function pickWorkerTarget(
     throw error
   }
   const agent = request.agent ?? null
-  const needsLogins = !!agent && LOGIN_REPORTING_AGENTS.includes(agent)
+  const needsLogins = reportsLogins(agent)
   const [hosts, coordinatorLogins] = await Promise.all([
     listRegisteredHosts(runtime, {
       refresh: 'stale',
