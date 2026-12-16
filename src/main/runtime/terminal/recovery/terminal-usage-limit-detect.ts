@@ -1,3 +1,4 @@
+import { workspaceRunsOwnAccount } from '../../../providers/accounts/workspace-account-pin'
 import { automaticAccountSwitchReasonText } from '../../../providers/accounts/automatic-switch-reason'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { usageLimitResetsAt } from '../../../../shared/agent-session/failures/agent-session-usage-limit'
@@ -278,4 +279,17 @@ export function isTerminalPaneCurrent(
     (!terminal.paneForKey ||
       (cur?.pty.ptyId === pane.pty.ptyId && cur?.pty.incarnationId === pane.pty.incarnationId))
   )
+}
+
+/** A workspace pinned to its own account stays on it; a limit says why it did not move. */
+export function workspacePinnedOutcome(
+  adapter: AutomaticSwitchAdapter,
+  pty: Parameters<typeof workspaceRunsOwnAccount>[1],
+  limit: unknown
+): TerminalLimitSwitchOutcome | null {
+  if (!workspaceRunsOwnAccount(adapter.provider, pty)) {
+    return null
+  }
+  const reasonText = automaticAccountSwitchReasonText('workspace-pinned', adapter.label)
+  return limit === null ? { outcome: 'unmoved' } : { outcome: 'unmoved', reasonText }
 }
