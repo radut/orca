@@ -80,7 +80,15 @@
       "header": "{{agent}} のアカウント切り替え",
       "accountNumber": "アカウント {{n}}",
       "convertHelp": "チャットは選択したアカウントに移ります。ターミナルでは Agent の再起動後に使われます。",
-      "convertHelpClaude": "チャットは選択したアカウントに移り、実行中のターミナルは次のリクエストからそれを使用します。Claude Code に表示されるアカウントは再起動時に更新されます。"
+      "convertHelpClaude": "チャットは選択したアカウントに移り、実行中のターミナルは次のリクエストからそれを使用します。Claude Code に表示されるアカウントは再起動時に更新されます。",
+      "add": "アカウントを追加",
+      "addTitle": "{{agent}} アカウントを追加",
+      "addHint": "Orca は {{agent}} を新しい空のログインに切り替えます。コンピューター上でサインインして設定してください。",
+      "addPlaceholder": "名前（例: 仕事）",
+      "addSubmit": "追加",
+      "remove": "アカウントを削除",
+      "removeTitle": "{{account}} を削除しますか？",
+      "removeMessage": "Orca はこの保存済みの {{agent}} ログインをコンピューターから削除します。元に戻せません。"
     }
   },
   "agentHistory": {
