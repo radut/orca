@@ -15,6 +15,7 @@ import {
   type HostSelector
 } from '../../../../shared/orchestration/hosts/host-selector'
 import { placeBySelector } from './host-start-placement'
+import { refuseUnseededPoolJob } from './host-job-pool-worktree'
 import { placeOnNamedHost } from './host-named-placement'
 import { attachedJobTarget } from './host-job-attach'
 import { workNeeds } from '../../../../shared/orchestration/hosts/host-resources-contract'
@@ -130,6 +131,9 @@ async function placeJob(
     const { release } = await named(server.environmentId, server.name)
     return { ...serverTarget(server), name: server.name, release }
   }
+  await refuseUnseededPoolJob(runtime, selector, worktree, (env) =>
+    hasWorktree(runtime, env, worktree)
+  )
   const { pin, release } = await placeBySelector(runtime, {
     selector,
     weight,
