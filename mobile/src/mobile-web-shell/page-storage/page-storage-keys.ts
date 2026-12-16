@@ -33,6 +33,8 @@ export const TERMINAL_SETTINGS_STORAGE_KEYS = [
   'orca:terminalLinkOpenMode',
   /** Chat text size, font and spacing, so an open chat follows Settings too. */
   'orca:nativeChatText',
+  /** The phone's Queue follow-ups switch, so an open chat follows Settings too. */
+  'orca:nativeChatQueueFollowUps',
   /** Used or remaining on usage bars, so an open Accounts page follows Settings. */
   'orca:usagePercentageDisplay',
   'orca:fileExplorerCompactFolders',
@@ -64,6 +66,8 @@ export const PAGE_STORAGE_EXACT_KEYS = [
   'orca:terminalFontStyle',
   /** Chat text size, font and spacing; a pinch in a chat saves here. */
   'orca:nativeChatText',
+  /** Whether this phone's sends wait as cards while the agent works. */
+  'orca:nativeChatQueueFollowUps',
   /** The New Tab sheet's Chat or CLI pick. */
   'orca:newAgentSurface',
   /** Whether usage bars show the percentage used or remaining. */
@@ -100,7 +104,8 @@ export const NEGOTIATED_PAGE_STORAGE_KEYS = [
   'orca:terminalPredictiveEchoStyle',
   'orca:browserViewModes',
   'orca:nativeChat:recentMentions',
-  CLOSED_BOT_GROUP_THREADS_PREFIX
+  CLOSED_BOT_GROUP_THREADS_PREFIX,
+  'orca:nativeChatQueueFollowUps'
 ] as const
 
 /** Whether a page that declared `storageKeys` (null: declared nothing) reads this key in `init`. */
