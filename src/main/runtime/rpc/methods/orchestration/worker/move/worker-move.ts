@@ -37,7 +37,10 @@ import { requireMoveTarget, requireTargetProject } from './worker-move-target-ch
 import { withMoveTargetRoom } from './worker-move-target-room'
 import { requireMoveCallerCoordinates } from './worker-move-caller'
 import { noteWorkerPlacedByMove, noteWorkerSuperseded } from './worker-superseded-hooks'
-import { refuseWhenWorkerFleetOff } from '../../../../../orchestration/federation/worker-fleet-switch'
+import {
+  isWorkerFleetOn,
+  refuseWhenWorkerFleetOff
+} from '../../../../../orchestration/federation/worker-fleet-switch'
 import { moveCallerContext, ownerMoveCaller } from './worker-move-coordinator'
 
 type MoveParams = z.infer<typeof WorkerMoveParams> & { from: string }
@@ -81,12 +84,20 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: WorkerMoveTargetsParams,
-    handler: async (_params, { runtime }) => {
-      refuseWhenWorkerFleetOff(runtime, 'Moving a worker')
-      const { listWorkerMoveTargets, listWorkerStartPools } =
+    handler: async (params, { runtime }) => {
+      const { listWorkerMoveTargets, listWorkerStartPools, listOwnStartTarget } =
         await import('./worker-move-target-list')
+      // A new worker still starts here with the fleet off: this computer and its agents only.
+      if (params.forStart && !isWorkerFleetOn(runtime)) {
+        return { targets: [await listOwnStartTarget(runtime)], pools: [], fleet: false }
+      }
+      refuseWhenWorkerFleetOff(runtime, 'Moving a worker')
       // Pools ride along for the dock's "New worker in pool": the same answer, one call.
-      return { targets: await listWorkerMoveTargets(runtime), pools: listWorkerStartPools(runtime) }
+      return {
+        targets: await listWorkerMoveTargets(runtime, { agentsHere: params.forStart === true }),
+        pools: listWorkerStartPools(runtime),
+        fleet: true
+      }
     }
   })
 ]

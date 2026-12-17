@@ -9,6 +9,8 @@ import { isPersonCaller } from '../../access/worker-approval-access'
 import { refuseWhenWorkerFleetOff } from '../../../../../orchestration/federation/worker-fleet-switch'
 import { moveCallerContext } from '../move/worker-move-coordinator'
 import { startWorker } from '../worker-start-method'
+import { COORDINATOR_HOST_ID } from '../../../../../../../shared/orchestration/hosts/host-registry-contract'
+import { MOVE_TO_HERE } from '../move/worker-move-plan'
 
 export const ORCHESTRATION_CHAT_WORKER_START_METHODS = [
   defineOrchestrationMethod({
@@ -34,22 +36,22 @@ async function startChatWorker(
     )
   }
   const acting = await moveCallerContext(ctx, params.chat)
-  const values = { spec: params.spec, from: params.chat }
-  if (!params.pool) {
+  const values = {
+    spec: params.spec,
+    from: params.chat,
+    ...(params.agent ? { agent: params.agent } : {})
+  }
+  const on = params.on ?? (params.pool ? `pool=${params.pool}` : undefined)
+  if (!on || on === COORDINATOR_HOST_ID || on === MOVE_TO_HERE) {
     return startWorker(WorkerStartParams.parse(values), acting)
   }
-  refuseWhenWorkerFleetOff(ctx.runtime, 'Starting a worker in a pool')
-  return startInPool(acting, {
-    ...values,
-    on: `pool=${params.pool}`,
-    // The pod has no checkout of the chat's workspace: it makes its own, as a move does.
-    worktree: 'new-top-level'
-  })
+  refuseWhenWorkerFleetOff(ctx.runtime, 'Starting a worker on another computer')
+  return startPlaced(acting, { ...values, on })
 }
 
-/** The pool path `worker-start --on pool=<name>` takes: placement picks (or makes) a pod, then the
- *  start runs there, or by today's remote attachment on an older pod. */
-async function startInPool(ctx: RpcContext, values: Record<string, unknown>): Promise<unknown> {
+/** The path `worker-start --on <host>|any|pool=<name>` takes: placement picks the host (a pool may
+ *  make a pod), then the start runs there, or by today's remote attachment on an older host. */
+async function startPlaced(ctx: RpcContext, values: Record<string, unknown>): Promise<unknown> {
   const { runtime } = ctx
   const { placeWorkerStart } =
     await import('../../../../../orchestration/hosts/host-worker-start-placement')
@@ -58,7 +60,10 @@ async function startInPool(ctx: RpcContext, values: Record<string, unknown>): Pr
     await import('../../../../../orchestration/federation/remote-owned/remote-owned-start')
   const placed = await placeWorkerStart(runtime, values, ctx, undefined)
   try {
-    const start = WorkerStartParams.parse(placed.values)
+    const start = WorkerStartParams.parse(
+      // Another host has no checkout of the chat's workspace: it makes its own, as a move does.
+      placed.values.on ? { ...placed.values, worktree: 'new-top-level' } : placed.values
+    )
     const server = start.on ? await runtime.resolveOrchestrationWorkerServer(start.on) : null
     const result =
       server && (await serverOwnsPlacedWorkers(runtime, server))
