@@ -79,13 +79,12 @@ import { peekBrowserHostLeaseRegistry } from '../browser-host/leases/browser-hos
 import { hasActivePairedPageHost } from '../browser-host/leases/browser-host-lease-controllers'
 import { peekBrowserHostRequestRegistry } from '../browser-host/leases/browser-host-request-registry'
 import { DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
-import { darkSwitchRuntimeCapabilities } from '../construction/dark-switch-runtime-capabilities'
+import { fleetDashboardOn, switchedRuntimeCapabilities } from './runtime-status-fleet'
 import { supportsDurableTerminalPromptDelivery } from '../terminal/input/durable-terminal-prompt-delivery-support'
 import { RuntimeWorkspaceChangeEvents } from '../workspaces/catalog/runtime-workspace-change-events'
 import { BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY } from '../../../shared/bots/bot-item-version-capability'
-import { resolveAvailableWindowsTerminalShell } from '../../../shared/shell/launch/windows-terminal-shell'
-import { readCachedGitBashAvailability } from '../../pty/shell-startup/git-bash'
 import { buildRuntimeStatusDegradations } from './runtime-status-degradations'
+import { windowsTerminalShellStatus } from './runtime-status-windows-shell'
 
 export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEvents {
   private cachedCapabilitiesMask = -1
@@ -167,7 +166,8 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       (clientPagesTakeAnyProfile ? 1 << 23 : 0) |
       (floatingWorkspaceEnabled ? 1 << 24 : 0) |
       (supportsEngineScreencast ? 1 << 25 : 0) |
-      (localStreamSidecar ? 1 << 26 : 0)
+      (localStreamSidecar ? 1 << 26 : 0) |
+      (fleetDashboardOn(this.store?.getSettings?.()) ? 1 << 28 : 0)
 
     let capabilities = this.cachedCapabilities
     if (capabilities === null || capabilitiesMask !== this.cachedCapabilitiesMask) {
@@ -226,7 +226,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
           : []),
         ...(hasRecipeVmWaker ? [HOST_RECIPE_VM_WAKE_CAPABILITY] : []),
         ...(desktopBrowserBridge ? [DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY] : []),
-        ...darkSwitchRuntimeCapabilities(),
+        ...switchedRuntimeCapabilities(this.store?.getSettings?.()),
         // Dev/serve installs may lack or have a partial out/mobile-web; advertise only when manifest.json validates.
         ...(mobileWebBundle ? [MOBILE_WEB_BUNDLE_CAPABILITY] : [])
       )
@@ -253,11 +253,6 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       cause,
       this.canRecoverPersistentLocalPtysFn
     )
-    const gitBashAvailable =
-      process.platform === 'win32' ? readCachedGitBashAvailability() : undefined
-    const configuredShell = settings?.terminalWindowsShell ?? null
-    const terminalWindowsShell =
-      resolveAvailableWindowsTerminalShell(configuredShell, gitBashAvailable) ?? null
     const peerFingerprint = this.agentProjections.readPeerFingerprint()
     return {
       runtimeId: this.runtimeId,
@@ -276,8 +271,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       hostPlatform: process.platform,
       machineName: this.readMachineName(),
       ...(peerFingerprint ? { peerFingerprint } : {}),
-      terminalWindowsShell,
-      ...(gitBashAvailable !== undefined ? { gitBashAvailable } : {}),
+      ...windowsTerminalShellStatus(settings?.terminalWindowsShell ?? null),
       floatingWorkspaceEnabled,
       protocolVersion: RUNTIME_PROTOCOL_VERSION,
       minCompatibleMobileVersion: MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION
