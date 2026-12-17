@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import {
-  isWorkerAccountAgent,
+  workerAccountAgentOf,
   WORKER_ACCOUNT_SELECTED,
   type AccountGrantPutParamsValue,
   type WorkerAccountAgent,
@@ -45,10 +45,11 @@ export async function grantWorkerAccountOnServer(args: {
   gateway?: GatewayIssuer
   send: SendGrant
 }): Promise<WorkerAccountGrantRefValue | undefined> {
-  const { agent, account } = args.params
-  if (!isWorkerAccountAgent(agent)) {
+  const { account } = args.params
+  const agent = workerAccountAgentOf(args.params.agent)
+  if (!agent) {
     if (account !== undefined) {
-      throw refusal('--account with --on needs --agent claude or --agent codex.')
+      throw refusal('--account with --on needs --agent claude, claude-agent-teams or codex.')
     }
     return undefined
   }
