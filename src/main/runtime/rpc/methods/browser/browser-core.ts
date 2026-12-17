@@ -38,6 +38,7 @@ import { BROWSER_PAGE_MENU_METHODS } from './browser-page-menu-rpc-methods'
 import { BROWSER_PROFILE_METHODS } from './browser-profile-rpc-methods'
 import { CertificateProceed } from '../../../../../shared/rpc-contract/browser/browser-core-params'
 import { BROWSER_TAB_LIFECYCLE_METHODS } from './browser-tab-lifecycle-rpc-methods'
+import { handoffPageAllows } from '../../../../browser/cookies/handoff/browser-handoff-page-access'
 
 export const BROWSER_CORE_METHODS = [
   defineMethod({
@@ -102,7 +103,12 @@ export const BROWSER_CORE_METHODS = [
     name: 'browser.tabList',
     ...notShared('workspace'),
     params: TabList,
-    handler: async (params, { runtime }) => runtime.browserTabList(params)
+    handler: async (params, { runtime, caller }) => {
+      const listed = await runtime.browserTabList(params)
+      // A Load here page is listed only to the phone that opened it.
+      const tabs = listed.tabs.filter((tab) => handoffPageAllows(tab.browserPageId, caller))
+      return tabs.length === listed.tabs.length ? listed : { ...listed, tabs }
+    }
   }),
   defineMethod({
     name: 'browser.tabShow',
