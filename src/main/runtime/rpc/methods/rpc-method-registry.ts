@@ -36,6 +36,7 @@ import { AI_VAULT_METHODS } from './history/ai-vault'
 import { AI_VAULT_FORK_TRANSFER_METHODS } from './history/ai-vault-fork-transfer'
 import { MANAGED_RUNTIME_INSTALL_METHODS } from './host-management/managed-runtime-install'
 import { AGENT_CLI_UPDATE_METHODS } from './host-management/agent-cli-update'
+import { ACP_REGISTRY_METHODS } from './host-management/acp-registry'
 import { SSH_METHODS } from './ssh/ssh'
 import { PLUGIN_LIST_METHODS } from './plugins/plugin-list-rpc'
 import { PLUGIN_METHODS } from './plugins/plugins'
@@ -121,6 +122,7 @@ const CORE_RPC_METHODS = [
   ...AI_VAULT_FORK_TRANSFER_METHODS,
   ...MANAGED_RUNTIME_INSTALL_METHODS,
   ...AGENT_CLI_UPDATE_METHODS,
+  ...ACP_REGISTRY_METHODS,
   ...PAIRED_SERVER_ASKS_METHODS,
   ...SECRET_REQUEST_METHODS,
   ...REFERENCE_METHODS,
