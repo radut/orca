@@ -4,6 +4,7 @@ import {
   isFloatingWorkspaceKeyTarget
 } from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
 import { dispatchDictationControl } from '@/components/dictation/dictation-control-events'
+import { dispatchVoiceControlAction } from '@/components/voice-control/voice-control-events'
 import {
   getKeybindingContext,
   type AppShortcutState
@@ -56,7 +57,8 @@ type RoutedWindowShortcutAction = Exclude<WindowShortcutAction, { type: 'forceRe
 
 const WINDOW_SHORTCUT_ACTION_IDS: readonly KeybindingActionId[] = [
   ...KEYBINDING_DEFINITIONS.filter(isKeybindingInterceptedByMainProcess).map(({ id }) => id),
-  'voice.dictation'
+  'voice.dictation',
+  'voice.control'
 ]
 const NO_PLUGIN_COMMANDS: readonly ActivePluginCommand[] = []
 
@@ -100,6 +102,8 @@ function runWindowShortcutAction(
       return navigateWorktreeHistoryFromShortcut(action.direction)
     case 'dictationKeyDown':
       return dispatchDictationControl('toggle')
+    case 'voiceControlToggle':
+      return dispatchVoiceControlAction('toggle')
   }
 }
 
