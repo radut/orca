@@ -108,6 +108,10 @@ export function installMainWindowShortcutRouting(args: {
         }
       })
     }
+    if (event.defaultPrevented) {
+      doubleTapDetector.reset()
+      return
+    }
     if (focus.isShortcutRecorderFocused()) {
       return
     }

@@ -24,8 +24,8 @@ import {
   type WorkerTurnStopDispatch,
   type WorkerTurnStopReportDeps
 } from './worker-turn-stop-report'
-import { awaitsAPerson, isWorkerGone, isWorkerStartRest } from './worker-turn-stop-wording'
-import { storedWords } from './stored-rest-words'
+import { isWorkerGone, isWorkerStartRest } from './worker-turn-stop-wording'
+import { restPresence, storedWords } from './stored-rest-words'
 import { startOutcomeReportIdFor } from './start-outcome-report'
 
 const LIVE_ATTACHMENT_STATES: readonly string[] = POTENTIALLY_LIVE_REMOTE_ATTACHMENT_STATES
@@ -56,7 +56,7 @@ export type WorkerObservation =
       /** The whole id, for a report those builds did not key by a stop. */
       legacyReportId?: string
       /** A rest the coordinator already knows of: recorded with nothing to report. */
-      unreported?: true
+      unreported?: true | ((current: WorkerPresenceRow | null) => boolean)
     }
   | {
       presence: 'gone'
@@ -121,14 +121,14 @@ export function observeWorker(
       ? pendingOrSent
       : reconcileWorkerReport(db, target, pendingOrSent, deps)
   }
-  const { rest } = observation
+  const { rest, unreported } = observation
+  const quiet = typeof unreported === 'function' ? unreported(current) : unreported
   // A rest proves its turn ran, though a missed hook may have hidden the turn's start.
   if (target.kind === 'local' && !isWorkerStartRest(rest.reason)) {
     confirmUnknownWorkerStart(db, dispatchId)
   }
-  const presence = awaitsAPerson(rest.reason) ? 'prompt' : 'resting'
   // Seen again, a rest keeps the report stored when it was first seen: its words are not redacted again.
-  const seen = current?.presence === presence && current.fence === observation.fence
+  const { presence, seen } = restPresence(rest.reason, current, observation.fence)
   // Seen again, an undecided rest is decided again: what held it back may have cleared.
   const sent = reconcileWorkerReport(
     db,
@@ -136,7 +136,7 @@ export function observeWorker(
     nextWorkerPresence(current, {
       presence,
       fence: observation.fence,
-      report: observation.unreported ? null : storedReport(rest, observation, !seen)
+      report: quiet ? null : storedReport(rest, observation, !seen)
     }),
     deps
   )

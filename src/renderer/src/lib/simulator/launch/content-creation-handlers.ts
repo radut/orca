@@ -1,0 +1,71 @@
+import { ensureSimulatorTab } from '@/lib/simulator/tabs/ensure-simulator-tab'
+import {
+  isManualSimulatorLaunchPending,
+  rememberPrelaunchedSimulatorSession
+} from '@/lib/simulator/launch/simulator-launch-coordination'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+import { EMULATOR_SESSION_ENDED_EVENT } from '@/components/emulator-pane/session/use-emulator-pane-session-events'
+import { floatingTerminalCreateActions } from '@/components/floating-terminal/workspace/use-floating-terminal-create-actions'
+import { isFloatingWorkspacePanelFocused } from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
+import { toast } from 'sonner'
+import { useAppStore } from '@/store/index'
+import type { EmulatorEvent } from './content-creation-ipc-bridge'
+
+export function applyEmulatorAutoAttach({
+  worktreeId,
+  info,
+  openTab
+}: EmulatorEvent<'onAutoAttach'>): void {
+  const publish = (): void => {
+    window.dispatchEvent(
+      new CustomEvent('orca:emulator-auto-attach', { detail: { worktreeId, info } })
+    )
+  }
+  if (openTab === false) {
+    // Another person's attach: a pane already showing the simulator follows it; no tab opens.
+    publish()
+    return
+  }
+  if (isManualSimulatorLaunchPending(worktreeId)) {
+    // Why: manual launches pre-attach so the ready pane opens in the right split, not as a hidden tab in this group.
+    rememberPrelaunchedSimulatorSession(worktreeId, info)
+    return
+  }
+  ensureSimulatorTab(worktreeId, {
+    surfacePane: false,
+    executionHostId: LOCAL_EXECUTION_HOST_ID
+  })
+  // A watcher can find an already-mounted simulator; publish stream info without reattaching it.
+  window.setTimeout(publish, 0)
+}
+
+export function applyEmulatorPaneFocus({ worktreeId }: EmulatorEvent<'onPaneFocus'>): void {
+  ensureSimulatorTab(worktreeId, {
+    surfacePane: true,
+    executionHostId: LOCAL_EXECUTION_HOST_ID
+  })
+}
+
+export function publishEmulatorSessionEnded(detail: EmulatorEvent<'onSessionEnded'>): void {
+  window.dispatchEvent(new CustomEvent(EMULATOR_SESSION_ENDED_EVENT, { detail }))
+}
+
+export function openNewBrowserTabInActiveGroup(): void {
+  const store = useAppStore.getState()
+  if (isFloatingWorkspacePanelFocused()) {
+    floatingTerminalCreateActions.createFloatingBrowserTab()
+    return
+  }
+  const worktreeId = store.activeWorktreeId
+  if (!worktreeId) {
+    return
+  }
+  const targetGroupId =
+    store.activeGroupIdByWorktree[worktreeId] ?? store.groupsByWorktree[worktreeId]?.[0]?.id
+  if (!targetGroupId) {
+    return
+  }
+  void store.openNewBrowserTabInActiveWorkspace(targetGroupId).catch((error) => {
+    toast.error(error instanceof Error ? error.message : String(error))
+  })
+}

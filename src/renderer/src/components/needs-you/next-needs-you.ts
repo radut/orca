@@ -6,7 +6,7 @@ import { useAppStore } from '@/store'
 import { botRefKey, callBotRpc } from '@/lib/bot-hosts'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
 import {
-  readAccessRequests,
+  readRequests,
   reviewAccessRequest,
   type HostAccessRequest
 } from '@/lib/bot-access-requests'
@@ -99,7 +99,7 @@ export async function readDesktopNeedsYou(now = Date.now()): Promise<DesktopNeed
   return [
     ...agentNeedsYouEntries(allThreads),
     ...(await itemNeedsYouEntries(botsEnabled, now)),
-    ...(botsEnabled ? accessNeedsYouEntries(readAccessRequests(), now) : [])
+    ...(botsEnabled ? accessNeedsYouEntries(readRequests(), now) : [])
   ]
 }
 

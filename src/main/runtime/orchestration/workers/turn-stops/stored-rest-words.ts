@@ -1,5 +1,5 @@
 import { sliceTailAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-text-slice'
-import { redactFailure } from './worker-turn-stop-wording'
+import { awaitsAPerson, redactFailure } from './worker-turn-stop-wording'
 
 // Kept with an undecided rest; the report shows only the end of it.
 export const STORED_OUTPUT_MAX_CHARS = 2_000
@@ -41,4 +41,14 @@ export function restoredWords(lastOutput: unknown, redacted: unknown): string | 
     return undefined
   }
   return lastOutput.length >= STORED_OUTPUT_MAX_CHARS ? RESTORED_OUTPUT_OMITTED : lastOutput
+}
+
+/** A rest's presence, and whether its worker already rests that way under the same fence. */
+export function restPresence(
+  reason: Parameters<typeof awaitsAPerson>[0],
+  current: { presence: string; fence: string | null } | null | undefined,
+  fence: string
+): { presence: 'prompt' | 'resting'; seen: boolean } {
+  const presence = awaitsAPerson(reason) ? 'prompt' : 'resting'
+  return { presence, seen: current?.presence === presence && current.fence === fence }
 }

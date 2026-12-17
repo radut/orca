@@ -5,6 +5,7 @@ import { withSupportedCodexCli } from '../../../codex/structured/launch/codex-cl
 import { codexStructuredLaunchPart } from '../../../codex/structured/launch/codex-structured-launch-resolution'
 import { claudeStructuredLaunchPart } from '../../../claude/structured/launch/claude-structured-launch-resolution'
 import { withClaudeWorkspaceTrust } from '../../../claude/structured/launch/claude-structured-workspace-trust'
+import { withCursorAcpWorkspaceTrust } from '../../../cursor/cursor-acp-workspace-trust'
 import { claudeNamingInvocation } from '../../../claude/conversation-naming/claude-naming-invocation'
 import { createClaudeCommandCatalogProbe } from '../../../claude/command-catalog/claude-command-catalog-probe'
 import { CodexStructuredSessionAdapter } from '../../../codex/structured/session-lifecycle/codex-structured-session-adapter'
@@ -193,13 +194,15 @@ function createAcpAdapter(
     const savedSession = savedProviderTurns(context)
     const definition = acpStructuredAgentDefinition(spec)
     const sources = structuredAgentLaunchSources(context)
-    const part = acpStructuredLaunchPart(spec, {
+    const rawPart = acpStructuredLaunchPart(spec, {
       savedSession,
       ...deps.acpLaunchCommand,
       resolveLaunchArgs: () => deps.resolveLaunchArgs(spec.agent),
       dataDirectory: deps.stateDirectory,
       logger: deps.logger
     })
+    const part =
+      spec.agent === 'cursor' ? withCursorAcpWorkspaceTrust(rawPart, deps.workspaceTrust) : rawPart
     return new AcpStructuredSessionAdapter({
       spec,
       textTaskLaunch: {
@@ -296,9 +299,7 @@ export const STRUCTURED_AGENT_RUNTIME_REGISTRATIONS: readonly StructuredAgentRun
   STRUCTURED_AGENT_RUNTIME_CATALOG.map(registrationWithAdapter)
 
 /** A custom ACP agent's registration while the host's settings define it; null otherwise. */
-export function customAcpRuntimeRegistration(
-  agent: string
-): StructuredAgentRuntimeRegistration | null {
+export function customAcpRuntimeRegistration(agent: string) {
   const entry = customAcpRuntimeCatalogEntry(agent)
   return entry ? { ...entry.metadata, createAdapter: createAcpAdapter(entry.spec) } : null
 }

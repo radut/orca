@@ -1,4 +1,5 @@
 import { COMPUTER_WAIT_DEFAULT_TIMEOUT_MS } from '../../shared/computer/computer-wait-timeout'
+import { SECRET_REQUEST_FLAG_HELP } from './command-scoped-flag-help-secret'
 import { ORCHESTRATION_SCOPED_FLAG_HELP } from './command-scoped-flag-help-orchestration'
 
 // File focus differs from terminal create's shared --focus help.
@@ -17,13 +18,7 @@ const SKILLS_FORCE_FLAG_HELP =
   '--force                Replace skipped copies where possible, moving each to ~/.agents/.orca-skill-backups first.'
 
 const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
-  'secret request': {
-    name: '--name <NAME>          The env var the secret is handed over as (letters, digits, _)',
-    why: '--why <text>           What it is for, shown to your owner on the card',
-    scope: '--scope <scope>        project (default), bot or once: where the value is kept',
-    project: '--project <id>         The project to keep it in, when the workspace has none',
-    timeout: '--timeout <seconds>    How long to wait for an answer (default 1800)'
-  },
+  'secret request': SECRET_REQUEST_FLAG_HELP,
   'bot item add': {
     title: BOT_ITEM_TITLE_HELP,
     for: '--for bot:<name>       Make the item for another bot'
@@ -131,6 +126,13 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     publisher: '--publisher <name>     Repository owner; only for Orca older than 1.4.246',
     id: '--id <id>              Plugin id (default: the folder name)',
     name: '--name <display name>  Plugin name shown in Orca'
+  },
+  'host name': {
+    name: '--name <name>          Name reported to clients by the selected runtime'
+  },
+  'environment add': {
+    name: '--name <name>          Local name for this server, used with --environment',
+    'pairing-code': '--pairing-code <code>  Pairing code for the server you want to save'
   },
   'environment update': {
     force: '--force                Restart over running terminals instead of deferring the update',

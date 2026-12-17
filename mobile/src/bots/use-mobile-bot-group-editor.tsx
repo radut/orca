@@ -184,7 +184,7 @@ export function useMobileBotGroupEditor(controller: HostScreenController): Mobil
           executionHost={currentDeleting.hostId}
           group={currentDeleting.group}
           onClose={() => setDeleting(null)}
-          onDeleted={changed}
+          onDeleted={() => changed(currentDeleting.hostId)}
           onError={controller.state.setActionError}
           hostName={executionHostName(currentDeleting.hostId)}
         />
@@ -207,7 +207,7 @@ export function useMobileBotGroupEditor(controller: HostScreenController): Mobil
           }}
           onSaved={(group) => {
             const on = currentEditing.hostId
-            changed()
+            changed(on)
             if (currentEditing.ticket !== editRequest.current) {
               return
             }

@@ -27,14 +27,8 @@ export type TerminalLimitResumeDeps = {
 export type TerminalLimitResumeContext = {
   deps: TerminalUsageLimitDeps
   adapterForAgent: (agentType: string) => AutomaticSwitchAdapter | undefined
-  /** The usage-limit switch and move, as a fresh stop runs it. */
-  handle: (
-    paneKey: string,
-    row: AgentStatusIpcPayload,
-    adapter: AutomaticSwitchAdapter,
-    limit: AutomaticSwitchTerminalLimit,
-    now: number
-  ) => Promise<TerminalLimitSwitchOutcome>
+  /** The usage-limit switch and move, run again for the pane's current stop. */
+  switchAtReset: (paneKey: string) => Promise<TerminalLimitSwitchOutcome>
 }
 
 // A resume that could not switch tries again no sooner than this.
@@ -77,43 +71,12 @@ export function terminalLimitResumePlan(
   }
 }
 
-/** Gives an unmoved outcome of this stop its resume, while one is still ahead. */
-export function limitResumeFor(
-  deps: Pick<TerminalUsageLimitDeps, 'resumes' | 'now'>,
-  stop: {
-    paneKey: string
-    row: AgentStatusIpcPayload
-    adapter: Pick<AutomaticSwitchAdapter, 'provider' | 'label'>
-    limit: AutomaticSwitchTerminalLimit
-    account: string | null
-  }
-): (outcome: TerminalLimitSwitchOutcome) => TerminalLimitSwitchOutcome {
-  return (outcome) => {
-    if (outcome.outcome !== 'unmoved') {
-      return outcome
-    }
-    const { paneKey, row, adapter, limit, account } = stop
-    const resume = terminalLimitResumePlan(deps, paneKey, row, adapter, limit, account)
-    return resume && resume.resumeAt > deps.now() ? { ...outcome, resume } : outcome
-  }
-}
-
-/** A fresh stop no account took is scheduled to resume. */
-export function scheduleOutcomeResume(
-  deps: Pick<TerminalUsageLimitDeps, 'resumes'>,
-  outcome: TerminalLimitSwitchOutcome
-): TerminalLimitSwitchOutcome {
-  if (outcome.outcome === 'unmoved' && outcome.resume) {
-    deps.resumes?.schedule().schedule(outcome.resume)
-  }
-  return outcome
-}
-
 /** A due resume: continue on the pane's own account, or switch to the one that reset first. */
 export async function resumeTerminalAtReset(
-  { deps, adapterForAgent, handle }: TerminalLimitResumeContext,
+  context: TerminalLimitResumeContext,
   entry: TerminalLimitResume
 ): Promise<TerminalLimitResumeFire> {
+  const { deps } = context
   const resumes = deps.resumes
   const row = deps.readHookRow(entry.paneKey)
   const now = deps.now()
@@ -141,16 +104,14 @@ export async function resumeTerminalAtReset(
     // An open dialog or a terminal not yet back holds the prompt; try again shortly.
     return (await resumes.sendContinue(entry.paneKey)) ? 'done' : again()
   }
-  const adapter = row.agentType ? adapterForAgent(row.agentType) : undefined
-  const limit = adapter?.terminal?.limit?.(row, now) ?? null
-  if (!adapter || !limit || !deps.isSwitchingEnabled()) {
+  if (!deps.isSwitchingEnabled()) {
     return 'done'
   }
-  const outcome = await handle(entry.paneKey, row, adapter, limit, now)
+  const outcome = await context.switchAtReset(entry.paneKey)
   if (outcome.outcome !== 'unmoved') {
     return 'done'
   }
-  const next = outcome.resume
+  const next = await planPaneResume(context, entry.paneKey)
   if (!next) {
     return again()
   }
@@ -162,6 +123,18 @@ export async function resumeTerminalAtReset(
         onOwnAccount: next.onOwnAccount
       }
     : 'done'
+}
+
+/** A stop no account took resumes at the earliest reset across accounts. */
+export function scheduleUnmovedStopResume(
+  context: TerminalLimitResumeContext,
+  paneKey: string,
+  outcome: TerminalLimitSwitchOutcome
+): TerminalLimitSwitchOutcome {
+  if (outcome.outcome === 'unmoved' && context.deps.resumes) {
+    scheduleTerminalReset(context, paneKey)
+  }
+  return outcome
 }
 
 /** A new turn ends a pane's resume; with switching off, no other account can take a stop, so it
@@ -186,15 +159,27 @@ export function observeTerminalLimitResumes(
       ? isAgentPaneIdlePhase(change.to) && !isAgentPaneIdlePhase(change.from)
       : change.kind === 'seeded' && !change.fromTitle && isAgentPaneIdlePhase(change.phase)
   if (ended && change.workspace?.sshHostId === null && !context.deps.isSwitchingEnabled()) {
-    scheduleOwnTerminalReset(context, change.paneKey)
+    scheduleTerminalReset(context, change.paneKey)
   }
 }
 
-/** With switching off no other account can take the stop: it resumes on its own at its reset. */
-function scheduleOwnTerminalReset(
+function scheduleTerminalReset(context: TerminalLimitResumeContext, paneKey: string): void {
+  void planPaneResume(context, paneKey)
+    .then((resume) => {
+      if (resume && resume.resumeAt > context.deps.now()) {
+        context.deps.resumes?.schedule().schedule(resume)
+      }
+    })
+    .catch((error: unknown) =>
+      console.warn('[runtime] scheduling a terminal usage-limit resume failed', { paneKey, error })
+    )
+}
+
+/** The resume of a pane's current limit stop, read from its row and its pane's account. */
+async function planPaneResume(
   { deps, adapterForAgent }: TerminalLimitResumeContext,
   paneKey: string
-): void {
+): Promise<TerminalLimitResume | undefined> {
   const resumes = deps.resumes
   const row = deps.readHookRow(paneKey)
   if (
@@ -205,27 +190,19 @@ function scheduleOwnTerminalReset(
     !row.agentType ||
     !resumes.continuesAfterLimit()
   ) {
-    return
+    return undefined
   }
   const adapter = adapterForAgent(row.agentType)
   const terminal = adapter?.terminal
   const limit = terminal?.limit?.(row, deps.now()) ?? null
   if (!adapter || !terminal || !limit) {
-    return
+    return undefined
   }
-  void (async () => {
-    const pane = terminal.paneForKey
-      ? terminal.paneForKey(paneKey)
-      : ((await terminal.panes()).find((candidate) => candidate.paneKey === paneKey) ?? null)
-    const account = pane ? terminal.paneAccount(pane) : undefined
-    const resume =
-      account === undefined
-        ? undefined
-        : terminalLimitResumePlan(deps, paneKey, row, adapter, limit, account)
-    if (resume && resume.resumeAt > deps.now()) {
-      resumes.schedule().schedule(resume)
-    }
-  })().catch((error: unknown) =>
-    console.warn('[runtime] scheduling a terminal usage-limit resume failed', { paneKey, error })
-  )
+  const pane = terminal.paneForKey
+    ? terminal.paneForKey(paneKey)
+    : ((await terminal.panes()).find((candidate) => candidate.paneKey === paneKey) ?? null)
+  const account = pane ? terminal.paneAccount(pane) : undefined
+  return account === undefined
+    ? undefined
+    : terminalLimitResumePlan(deps, paneKey, row, adapter, limit, account)
 }

@@ -96,6 +96,8 @@ export type RuntimeStatus = {
   hostPlatform?: NodeJS.Platform
   /** Optional display name reported by the answering runtime. */
   machineName?: string
+  /** Orchestration peer fingerprint of this runtime's persistent E2EE key, when available. */
+  peerFingerprint?: string
   /** Changes when the host or container restarts (terminals gone), not when Orca restarts. Absent on older hosts. */
   hostIncarnation?: string
   /** Work a remote home owns that this host froze after waking, until the home answers. */

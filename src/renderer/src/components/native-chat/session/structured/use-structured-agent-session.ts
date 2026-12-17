@@ -155,7 +155,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     target,
     state,
     contextFloor,
-    enabled: providerVisible
+    enabled: providerVisible && args.readRailOutline !== false
   })
 
   const agentName = structuredAgentLabel(agent)
@@ -206,10 +206,13 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     send,
     agent
   })
+  const liveQueue = transportEnabled && readCurrent && state.status === 'ready'
   const queuedController = useStructuredAgentSessionQueuedMessages({
     ...transportState,
     enabled: queueCapability === 'supported' && transportState.fence !== null,
     batchCurrent: readCurrent && !conversationBusy,
+    nextWhileMonitoring:
+      liveQueue && transportState.backgroundTasks.isMonitoring ? state.nextQueuedMessageId : null,
     hasPendingPrompt: prompts.length > 0,
     isWorking,
     chatAgent: agent,

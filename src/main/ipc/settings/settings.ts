@@ -60,13 +60,18 @@ export function registerSettingsHandlers(
     }
   })
 
-  const readSettings = async (): Promise<GlobalSettings> =>
-    showManagedDisabledAgents(
-      withEffectiveSharedCodexServersSetting(
-        await readSettingsWithRuntimeEnvironmentPreference(store, registryRoot())
-      )
-    )
-  ipcMain.handle('settings:get', readSettings)
+  // A paired enable is visible in memory before the writer can confirm or roll it back.
+  const pendingRailSaves = new Set<Promise<GlobalSettings>>()
+  const readSettledSettings = async (): Promise<GlobalSettings> => {
+    while (pendingRailSaves.size) {
+      await Promise.allSettled(pendingRailSaves)
+    }
+    return showManagedDisabledAgents(withEffectiveSharedCodexServersSetting(store.getSettings()))
+  }
+  ipcMain.handle('settings:get', async () => {
+    await readSettingsWithRuntimeEnvironmentPreference(store, registryRoot())
+    return readSettledSettings()
+  })
 
   ipcMain.handle(
     'settings:set-perf-notice-off',
@@ -96,13 +101,15 @@ export function registerSettingsHandlers(
         { prBotAuthorOverrides: next },
         { notifyListeners: true, originWebContentsId: event.sender.id }
       )
-      return withEffectiveSharedCodexServersSetting(store.getSettings())
+      return readSettledSettings()
     }
   )
 
   // PTYs can bind before hydration; transport authority selection needs persisted settings synchronously.
   ipcMain.on('settings:get-sync', async (event) => {
-    event.returnValue = await readSettings()
+    event.returnValue = withEffectiveSharedCodexServersSetting(
+      await readSettingsWithRuntimeEnvironmentPreference(store, registryRoot())
+    )
   })
 
   ipcMain.handle('settings:set', async (event, args: Partial<GlobalSettings>) => {
@@ -111,7 +118,8 @@ export function registerSettingsHandlers(
       store,
       agentAwakeService,
       event,
-      args
+      args,
+      pendingRailSaves
     )
     if ('appIcon' in sanitizedArgs && before.appIcon !== result.appIcon) {
       const { applyAppIcon } = await import('../../window/desktop-integration/app-icon')
@@ -122,7 +130,7 @@ export function registerSettingsHandlers(
         await import('../../ai-vault-search/session-search-enablement')
       applySessionSearchSettingsChange(before, result)
     }
-    return showManagedDisabledAgents(withEffectiveSharedCodexServersSetting(store.getSettings()))
+    return readSettledSettings()
   })
 
   ipcMain.handle(
@@ -139,14 +147,11 @@ export function registerSettingsHandlers(
           await import('../../../shared/remote-runtime/host-store/runtime-environment-store')
         environmentId = (await resolveEnvironment(registryRoot(), requestedId)).id
       }
-      return showManagedDisabledAgents(
-        withEffectiveSharedCodexServersSetting(
-          store.updateSettings(
-            { activeRuntimeEnvironmentId: environmentId },
-            { notifyListeners: true, originWebContentsId: event.sender.id }
-          )
-        )
+      store.updateSettings(
+        { activeRuntimeEnvironmentId: environmentId },
+        { notifyListeners: true, originWebContentsId: event.sender.id }
       )
+      return readSettledSettings()
     }
   )
 

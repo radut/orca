@@ -1,7 +1,4 @@
-import {
-  holdNativeChatSend,
-  useDeliverNativeChatHeldSends
-} from '../../session/status/native-chat-held-sends'
+import * as heldSends from '../../session/status/native-chat-held-sends'
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
 import { mayHoldAgentReferences } from '../../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
@@ -79,13 +76,14 @@ export function useNativeChatComposerSubmit(args: {
   send: (intent?: NativeChatComposerSendIntent) => void
   goalMode: NativeChatComposerGoalMode
   messageDelivery: boolean
+  orcaCommand: boolean
 } {
   const { caret, disabled, draft, draftScopeKey, imageAttachments, sendPty, sendStructured } = args
   const held = args.held === true
   const heldReason = args.heldReason
   const agentGone = args.agentGone === true
   // Messages kept while the agent was gone go once it is back.
-  useDeliverNativeChatHeldSends(draftScopeKey, agentGone || disabled, sendPty)
+  heldSends.useDeliverNativeChatHeldSends(draftScopeKey, agentGone || disabled, sendPty)
   const { agent, orcaCommands, setCaret, setDraft, structuredTransport, submitEmpty, textareaRef } =
     args
   const reportedMentionHold = useRef(false)
@@ -259,7 +257,7 @@ export function useNativeChatComposerSubmit(args: {
           setGoal(intent)
         }
       } else if (!structuredTransport && agentGone) {
-        holdNativeChatSend(draftScopeKey, draft)
+        heldSends.holdNativeChatSend(draftScopeKey, draft)
         setDraft('')
         setCaret(0)
       } else if (!structuredTransport) {
@@ -301,9 +299,10 @@ export function useNativeChatComposerSubmit(args: {
   const commandText = structuredTransport
     ? resolveNativeChatPastedText(draftScopeKey, draft)
     : draft
+  const orcaCommand = orcaCommands?.matchesDraft(draft) === true
   const messageDelivery =
     !(active && threadGoal !== undefined) &&
-    !orcaCommands?.matchesDraft(draft) &&
+    !orcaCommand &&
     !(
       structuredTransport &&
       !promptHasInteractionModeSkill(
@@ -319,5 +318,5 @@ export function useNativeChatComposerSubmit(args: {
         structuredTransport.mcpPanel !== undefined
       )
     )
-  return { send, goalMode, messageDelivery }
+  return { send, goalMode, messageDelivery, orcaCommand }
 }

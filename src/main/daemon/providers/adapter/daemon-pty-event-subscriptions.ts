@@ -73,6 +73,12 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
   }
   /** Detach PTY listeners and timers while keeping the authenticated client alive for chat relays. */
   detachForRetainedRelays = (): DaemonClient => (this.dispose(false), this.client)
+  // Restart leaves history recoverable while permanently closing this adapter's spawn path.
+  retireForRestart(): void {
+    this.dispose(false)
+    this.client.disconnect()
+  }
+
   dispose(disconnectClient = true): void {
     this.removeRetirementReconnectListener()
     this.removeRuntimeDisconnectListener()
@@ -272,13 +278,6 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
       this.disconnectOnlyPromise = this.finishDisconnectOnly([...this.keepHistoryShutdowns])
     }
     await this.disconnectOnlyPromise
-  }
-
-  /** Reopens respawn and disconnect fences after a failed-startup cleanup disconnects an idle adapter. */
-  rearmAfterDisconnectOnly(): void {
-    this.disconnectOnlyPromise = null
-    this.respawnAdoptionClosed &&=
-      this.idleRetirementState === 'retiring' || this.idleRetirementState === 'unverifiable'
   }
 
   protected async finishDisconnectOnly(keepHistoryShutdowns: Promise<void>[]): Promise<void> {

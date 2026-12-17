@@ -19,8 +19,10 @@ import { NativeChatSessionHistoryScopeContext } from '../../native-chat-session-
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
 
 const FORK_DRAFT = /^\/fork(?:\s+([\s\S]*))?$/i
+const FORK_DRAFT_MATCH = /^\s*\/fork(?:\s|$)/i
 const MCP_DRAFT = /^\/mcp\s*$/i
 const EXPORT_DRAFT = /^\/export(?:\s+([\s\S]*))?$/i
+const EXPORT_DRAFT_MATCH = /^\s*\/export(?:\s|$)/i
 const RELOAD_DRAFT = /^\/reload\s*$/i
 
 /** Parse optional /resume search text using host command syntax; null for other drafts. */
@@ -210,14 +212,14 @@ export function useNativeChatResumeCommand(args: {
   const matchesDraft = useCallback(
     (draft: string): boolean =>
       structured &&
-      !isPickedSkill(draft) &&
       (parseNativeChatResumeDraft(draft) !== null ||
         (usage !== undefined && /^\/usage\s*$/i.test(draft)) ||
         // Before goal mode too, so `/mcp` never becomes an objective.
         (mcp !== undefined && MCP_DRAFT.test(draft)) ||
         (reloadSkills !== undefined && RELOAD_DRAFT.test(draft)) ||
-        (fork !== undefined && FORK_DRAFT.test(draft.trim())) ||
-        (exportMarkdown !== undefined && EXPORT_DRAFT.test(draft.trim()))),
+        (fork !== undefined && FORK_DRAFT_MATCH.test(draft)) ||
+        (exportMarkdown !== undefined && EXPORT_DRAFT_MATCH.test(draft))) &&
+      !isPickedSkill(draft),
     [exportMarkdown, fork, isPickedSkill, mcp, reloadSkills, structured, usage]
   )
   const consume = useCallback(

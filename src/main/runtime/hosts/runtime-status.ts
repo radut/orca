@@ -260,6 +260,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       cause,
       this.canRecoverPersistentLocalPtysFn
     )
+    const peerFingerprint = this.agentProjections.readPeerFingerprint()
     return {
       runtimeId: this.runtimeId,
       rendererGraphEpoch: this.rendererGraphEpoch,
@@ -276,6 +277,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       ...(windowsProcessStartTimeAvailable ? { windowsProcessStartTimeAvailable } : {}),
       hostPlatform: process.platform,
       machineName: this.readMachineName(),
+      ...(peerFingerprint ? { peerFingerprint } : {}),
       ...windowsTerminalShellStatus(settings?.terminalWindowsShell ?? null),
       floatingWorkspaceEnabled,
       protocolVersion: RUNTIME_PROTOCOL_VERSION,

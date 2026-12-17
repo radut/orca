@@ -38,6 +38,8 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       providerSession: AgentProviderSessionMetadata | null
       followupPrompt?: string
       followupBeforePaste?: (ptyId: string) => Promise<string | undefined>
+      assertBeforeCreate?: () => void
+      assertBeforeFollowup?: () => void
       alreadyAtRest?: boolean
       useSelectedAccount?: true
       claudeResumeFolder?: ClaudeResumeFolder
@@ -114,12 +116,10 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       if (await liveElsewhere()) {
         return refuse('busy')
       }
+      const { leafId } = pane
       const shownTab = this.mobileSessionTabsByWorktree
         .get(pty.worktreeId)
-        ?.tabs.find(
-          (tab) =>
-            tab.type === 'terminal' && tab.parentTabId === tabId && tab.leafId === pane.leafId
-        )
+        ?.tabs.find((t) => t.type === 'terminal' && t.parentTabId === tabId && t.leafId === leafId)
       // A chat stays a chat: the new terminal keeps the pane's view.
       const viewMode = shownTab?.type === 'terminal' ? shownTab.viewMode : undefined
       // Before stillCurrent (the last awaited check) and the stop, whose exit clears the hook rows:
@@ -131,7 +131,6 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       if (seedCapture.busy) {
         return refuse('busy')
       }
-      const { historySeed } = seedCapture
       if (
         !(await Promise.resolve()
           .then(stillCurrent)
@@ -218,6 +217,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
                   agent: session.agent,
                   prompt,
                   beforePaste: session.followupBeforePaste,
+                  assertBeforePromptWrite: session.assertBeforeFollowup,
                   onSettled: followup.resolve
                 }
               }),
@@ -229,9 +229,10 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
             ...(viewMode ? { viewMode } : {}),
             presentation: 'background',
             identity: { tabId, leafId: pane.leafId },
-            ...(historySeed ? { historySeed } : {}),
+            ...(seedCapture.historySeed ? { historySeed: seedCapture.historySeed } : {}),
             reopensPane: true,
             onPtySpawnDispatched: () => {
+              session.assertBeforeCreate?.()
               dispatched = true
             },
             onPtyCreated: claim.bind

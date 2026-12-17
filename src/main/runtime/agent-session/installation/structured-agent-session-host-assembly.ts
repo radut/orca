@@ -1,3 +1,4 @@
+import { pruneSharedCodexProofs } from '../../../codex/app-server/shared-servers/codex-shared-server-pool'
 // Loaded on first host install: the host, router and every provider adapter stay out of startup.
 
 import { installNativeChatCardRepair } from '../../../native-chat/cards/native-chat-card-repair'
@@ -182,6 +183,7 @@ export async function installOnJournal(
     endPooledRunPart: (sessionId, workload) =>
       store.updateRecord(sessionId, { kind: 'pooled-run-part-ended', workload })
   })
+  const stopCodexProofPruning = store.onRecordsChanged(pruneSharedCodexProofs)
   if (deps.attentionDelivery) {
     const installed = host
     const delivery = deps.attentionDelivery
@@ -261,6 +263,7 @@ export async function installOnJournal(
     setStructuredAgentSessionHost(host)
     turnAttention?.start()
   } catch (error) {
+    stopCodexProofPruning()
     turnAttention?.stop()
     stopTurnAttention?.()
     detachCatalog?.()
@@ -280,6 +283,7 @@ export async function installOnJournal(
       deps.logger
     ),
     stopBackgroundWork: () => {
+      stopCodexProofPruning()
       turnAttention?.stop()
       stopTurnAttention?.()
       const namingStopped = providerNaming.stop()

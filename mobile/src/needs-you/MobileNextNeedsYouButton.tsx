@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BellRing } from 'lucide-react-native'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { NavBarBadge, NavBarButton } from '../components/nav-bar/NavBarButton'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
@@ -42,11 +42,9 @@ export function MobileNextNeedsYouButton(props: {
         disabled={busy}
         onPress={() => void open()}
       />
-      {props.count ? (
-        <View pointerEvents="none">
-          <NavBarBadge count={props.count} color={colors.agentQuestion} />
-        </View>
-      ) : null}
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <NavBarBadge count={props.count ?? 0} color={colors.agentQuestion} />
+      </View>
     </View>
   )
 }

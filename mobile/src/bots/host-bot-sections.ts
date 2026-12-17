@@ -28,7 +28,7 @@ import {
 import { lazyHostBotLineage } from './host-bot-worker-lines'
 import type { Translate } from '../i18n/mobile-i18n'
 import { capHostBotEntries, type HostBotsCap } from './host-bots-cap'
-import { cantReachLine } from './offline-bot-hosts-line'
+import { cantReachLine, unreachableBotHostLine } from './offline-bot-hosts-line'
 
 export type { HostBotListing } from './host-bot-listing'
 export type { HostBotSectionInputs } from './host-bot-entries'
@@ -62,7 +62,10 @@ export function defaultNewBotHostId(listings: readonly HostBotListing[]): Execut
  *  which the project list leaves out as the desktop's does. */
 export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSections {
   const { listings, t } = inputs
-  if (listings.length === 0) {
+  const loading = inputs.loading === true
+  const showLoading = inputs.showLoading ?? loading
+  const discoveryFailed = inputs.discoveryFailed === true
+  if (listings.length === 0 && !showLoading && !discoveryFailed) {
     return NO_BOTS
   }
   const local = listings.find((listing) => listing.hostId === LOCAL_EXECUTION_HOST_ID)
@@ -73,7 +76,7 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
   const endLines: BotsListEndLine[] = []
   /** A host whose bots don't list keeps the homes it marks out of its folders, and says why in one
    *  line. A host too old to mark them can't be told apart from real folders. */
-  const hideHomes = (hostId: ExecutionHostId): boolean => {
+  const unlisted = (hostId: ExecutionHostId, text: string | null, always: boolean): void => {
     let hid = false
     for (const row of inputs.rows) {
       if (row.botHome === true && hostOf(row) === hostId) {
@@ -81,10 +84,7 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
         hid = true
       }
     }
-    return hid
-  }
-  const unlisted = (hostId: ExecutionHostId, text: string, always: boolean): void => {
-    if (hideHomes(hostId) || always) {
+    if ((hid || always) && text !== null) {
       endLines.push({ key: `unlisted:${hostId}`, text })
     }
   }
@@ -137,19 +137,20 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
       continue
     }
     if (listing.kind === 'read-failed') {
-      unlisted(
-        listing.hostId,
-        t('bots.list.readFailed', 'Couldn’t load the bots on {{host}}.', { host }),
-        false
-      )
+      const text = t('bots.list.readFailed', 'Couldn’t load bots on {{host}}. Pull to retry.', {
+        host
+      })
+      if (listing.keepFoldersInProjects) {
+        // A ready server's failed read keeps its folders in Projects while surfacing pull-to-retry.
+        endLines.push({ key: `unlisted:${listing.hostId}`, text })
+      } else {
+        unlisted(listing.hostId, text, true)
+      }
       continue
     }
     if (listing.kind === 'unreachable') {
-      // Its bots aren't listed until it connects, and their homes don't show as folders meanwhile.
-      hideHomes(listing.hostId)
-      if (!listing.noBots) {
-        cantReach.push({ hostId: listing.hostId, label: host })
-      }
+      // Marked bot homes stay out of Projects during relay unavailability.
+      unlisted(listing.hostId, unreachableBotHostLine(listing, host, cantReach, t), true)
       continue
     }
     const hostRows = inputs.rows.filter((row) => hostOf(row) === listing.hostId)
@@ -163,8 +164,15 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
   if (offlineLine) {
     endLines.push(offlineLine)
   }
-  const newBotHostId = defaultNewBotHostId(listings)
-  if (total === 0 && !newBotHostId && endLines.length === 0) {
+  if (discoveryFailed) {
+    endLines.push({
+      key: 'relay-discovery-failed',
+      text: t('bots.list.discoveryFailed', 'Couldn’t check servers. Pull to retry.')
+    })
+  }
+  const suppressEmptyActions = total === 0 && loading
+  const newBotHostId = suppressEmptyActions ? null : defaultNewBotHostId(listings)
+  if (total === 0 && !newBotHostId && endLines.length === 0 && !showLoading) {
     return { sections: [], listedIdentities }
   }
   // The paired computer's Bot options order and filter every computer's bots: Manual keeps this
@@ -191,7 +199,7 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
       ? [{ key: 'paused-matches', text: pausedMatchesLine(pausedMatches, t) }]
       : []
     : [
-        ...(total === 0 && newBotHostId
+        ...(total === 0 && newBotHostId && !loading && endLines.length === 0
           ? [{ key: 'no-bots', text: t('bots.list.noBotsYet', 'No bots yet.') }]
           : []),
         ...endLines
@@ -219,6 +227,7 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
         // What the list shows: rows the options hide leave the count, as on the desktop; a search counts its matches.
         count: arranged.length,
         lines,
+        ...(showLoading && !searching ? { loading: true } : {}),
         ...(newBotHostId ? { newBotHostId } : {}),
         // Groups are this computer's: New group counts its bots alone, whatever the search hides.
         botCount: local?.kind === 'listed' ? local.bots.length : 0,
@@ -271,6 +280,7 @@ function botsSection(
   parts: {
     count: number
     lines: BotsListEndLine[]
+    loading?: boolean
     newBotHostId?: ExecutionHostId
     botCount?: number
     botPreview?: NonNullable<Section['botPreview']>

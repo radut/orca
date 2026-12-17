@@ -3,6 +3,7 @@ import type {
   OfflineBotHost
 } from '../worktree/workspace-list/workspace-list-types'
 import type { Translate } from '../i18n/mobile-i18n'
+import { hostBotUnreachableLine, type HostBotListing } from './host-bot-listing'
 
 /** One server that can't be reached says so by name; several say how many, and name them on tap. */
 export function cantReachLine(
@@ -26,4 +27,22 @@ export function cantReachLine(
         text: t('bots.list.hostsOffline', '{{count}} hosts offline', { count: hosts.length }),
         offlineHosts: hosts
       }
+}
+
+/** A plain unreachable server joins the shared can't-reach line (`cantReach`) and one known to hold
+ *  no bots says nothing (null); any other reason says why in its own line. */
+export function unreachableBotHostLine(
+  listing: Extract<HostBotListing, { kind: 'unreachable' }>,
+  host: string,
+  cantReach: OfflineBotHost[],
+  t: Translate
+): string | null {
+  if (listing.noBots) {
+    return null
+  }
+  if (listing.reason !== 'disconnected') {
+    return hostBotUnreachableLine(listing.reason, host, t)
+  }
+  cantReach.push({ hostId: listing.hostId, label: host })
+  return null
 }

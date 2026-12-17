@@ -23,6 +23,7 @@ import {
 import { pressedStyle } from '../../../../theme/mobile-theme'
 import { MobileOutputLinks } from '../../../../components/markdown/links/MobileOutputLinks'
 import { useThemedStyles } from '../../../../theme/themed-styles'
+import type { MobileNativeChatFullToolOutput } from '../tool-results/use-mobile-native-chat-full-tool-output'
 
 // Keep full-content state per row so live transcript revisions cannot overwrite the reader’s requested expansion.
 
@@ -57,12 +58,14 @@ export function MobileNativeChatToolOutput({
   body,
   type,
   rootIdentity,
-  positionKey
+  positionKey,
+  fullOutput
 }: {
   body: NativeChatToolResultBlock
   type: TextStyle
   rootIdentity: string
   positionKey: string
+  fullOutput?: MobileNativeChatFullToolOutput
 }): React.JSX.Element {
   const toolStyles = useThemedStyles(toolStylesSheet)
   const styles = useThemedStyles(stylesSheet)
@@ -86,16 +89,39 @@ export function MobileNativeChatToolOutput({
       ),
     [body, client, sessionId]
   )
+  const controlled = fullOutput !== undefined && fullOutputItemId !== undefined
+  const controlledText = controlled && fullOutput.whole ? fullOutput.text : null
   const current =
     detail?.body === body && detail.client === client && detail.sessionId === sessionId
       ? detail
       : null
-  const full = current?.full
-  const clipped = isNativeChatToolOutputClipped(body, { expanded, fullLoaded: Boolean(full) })
+  const full = controlled ? undefined : current?.full
+  const displayOutput = controlledText ?? output
+  // Keep the 4,000-char display cap after automatic full-output reads so opening a sheet never
+  // lays out multi-megabyte output unasked; Copy output already holds fullOutput.text.
+  const clipped =
+    controlledText !== null
+      ? isNativeChatToolOutputClipped(
+          { ...body, output: controlledText, fullOutputItemId: undefined },
+          { expanded, fullLoaded: false }
+        )
+      : isNativeChatToolOutputClipped(body, { expanded, fullLoaded: Boolean(full) })
   const partial = useMemo(() => (full ? nativeChatToolOutputPartialSizes(full) : null), [full])
+  const load: Load =
+    controlled && controlledText === null
+      ? fullOutput.loading
+        ? 'loading'
+        : fullOutput.headOnly
+          ? 'failed'
+          : 'idle'
+      : (current?.load ?? 'idle')
   const showFull = (): void => {
-    if (fullOutputItemId === undefined || source === null) {
+    if (controlledText !== null || fullOutputItemId === undefined || source === null) {
       setExpanded(true)
+      return
+    }
+    if (controlled) {
+      fullOutput.retry()
       return
     }
     setDetail({ body, client, sessionId, load: 'loading' })
@@ -133,8 +159,8 @@ export function MobileNativeChatToolOutput({
             <MobileOutputLinks shown={full.head} cutAtEnd={full.truncated} />
           ) : (
             <MobileOutputLinks
-              shown={expanded ? output : truncateToolDetail(output)}
-              full={output}
+              shown={expanded ? displayOutput : truncateToolDetail(displayOutput)}
+              full={displayOutput}
             />
           )}
         </Text>
@@ -151,7 +177,7 @@ export function MobileNativeChatToolOutput({
         <ShowFull
           label={t('session.nativeChatFullContent.showFullOutput', 'Show full output')}
           failedLabel={t('session.nativeChatFullContent.loadOutputFailed', 'Retry full output')}
-          load={current?.load ?? 'idle'}
+          load={load}
           onPress={showFull}
         />
       ) : null}

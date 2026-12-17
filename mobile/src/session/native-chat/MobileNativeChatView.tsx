@@ -219,9 +219,8 @@ export function MobileNativeChatView({
   const loadEarlierNearTop = hasMore && olderPages === 'idle' ? loadEarlier : undefined
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const { contentOffset } = e.nativeEvent
       recordScrollMetrics(e.nativeEvent)
-      if (contentOffset.y < 60 && scrollMayLoadEarlier()) {
+      if (e.nativeEvent.contentOffset.y < 60 && scrollMayLoadEarlier()) {
         loadEarlierNearTop?.()
       }
     },
@@ -293,6 +292,7 @@ export function MobileNativeChatView({
   const footer = mobileNativeChatListFooter({
     awaitingInput,
     liveLine: turns.liveLine,
+    gapAbove: turns.footerGap,
     agent,
     onToggleReasoning: turns.onToggleReasoning,
     fontScale,

@@ -12,6 +12,7 @@ import {
 } from '../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
 import { agentJournalSubmissionReturnedToCard } from '../../../shared/agent-session/requests/agent-session-queued-submission'
 import type { JournalSqlStatusContext } from './journal-sql-status-context'
+import type { AgentSessionUsageLimit } from '../../../shared/agent-session/failures/agent-session-usage-limit'
 import type { JournalStatusItem } from './journal-status-items'
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import {
@@ -143,7 +144,6 @@ function usageLimitCutForTurn(
   if (!limit && retryAt === undefined) {
     return { bounded: false, cut: null }
   }
-  const resetsAt = limit ? limit.resetsAt : retryAt
   const fence = state.itemFence(latest.item.itemId)
   const launchAccount = state.itemLaunchAccount(latest.item.itemId)
   return {
@@ -153,8 +153,7 @@ function usageLimitCutForTurn(
       chain: chainResult.chain,
       ...(fence === undefined ? {} : { fence }),
       ...(launchAccount ? { launchAccount } : {}),
-      ...(resetsAt !== undefined ? { resetsAt } : {}),
-      ...(limit?.window ? { window: limit.window } : {}),
+      ...(limit ?? (retryAt === undefined ? {} : { resetsAt: retryAt })),
       turnEndedAt
     }
   }
@@ -197,7 +196,12 @@ export function readUsageLimitChain(
   state: JournalSqlStatusContext,
   turnItemId: string,
   initialPosition: JournalStatusItem['position'],
-  budget?: JournalCutRowBudget
+  budget?: JournalCutRowBudget,
+  acceptPredecessor?: (
+    current: string,
+    previous: JournalStatusItem,
+    limit: AgentSessionUsageLimit
+  ) => boolean
 ): { bounded: boolean; chain: number } {
   let current = state.displayed(turnItemId)
   let currentPosition = initialPosition
@@ -277,6 +281,9 @@ export function readUsageLimitChain(
       reset === undefined ||
       usageLimitContinueTag({ turnItemId: previous.item.itemId, resetsAt: reset }) !== tag
     ) {
+      break
+    }
+    if (acceptPredecessor && !acceptPredecessor(current.itemId, previous, limit)) {
       break
     }
     chain++
