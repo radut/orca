@@ -31,6 +31,7 @@ import { useNativeChatComposerSubmit } from './submit/use-native-chat-composer-s
 import { useNativeChatComposerCommandPicker } from './pickers/use-native-chat-composer-command-picker'
 import { useUploadNotices as useUp } from '../attachments/uploads/native-chat-upload-refusal-copy'
 import type * as C from './native-chat-composer-types'
+import { nativeChatComposerTargetKey } from './submit/native-chat-composer-target'
 
 type ComposerHandle = C.NativeChatComposerHandle
 
@@ -188,13 +189,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       setDraft,
       setCaret,
       setActiveSuggestion,
-      targetKey: JSON.stringify([
-        paneKey,
-        targetPtyId,
-        structuredTransport?.sessionId,
-        structuredTransport?.worktreeId,
-        structuredTransport?.runtimeEnvironmentId
-      ]),
+      targetKey: nativeChatComposerTargetKey(paneKey, targetPtyId, structuredTransport),
       agent,
       disabled,
       resolveAttachmentOwner: fileDrops.resolveAttachmentOwner,
@@ -348,7 +343,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       alternateSend: sendButton.alternateSend,
       setActiveSuggestion: picker.navigateSuggestion,
       setDraft,
-      setCaret
+      setCaret,
+      sessionOptionKeys: launchPrompt ? undefined : sessionOptions.keys
     })
 
     const open = mentions.autocomplete.mode !== 'none'

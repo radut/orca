@@ -22,6 +22,7 @@ import {
   stepNativeChatPromptRecall,
   type NativeChatComposerRecall
 } from '../../drafts/native-chat-sent-prompt-history'
+import type { NativeChatSessionOptionKeys } from '../../session/options/controls/use-native-chat-session-option-shortcuts'
 
 export type UseNativeChatComposerKeyDownArgs = {
   inputRef?: RefObject<NativeChatComposerInput | null>
@@ -51,6 +52,8 @@ export type UseNativeChatComposerKeyDownArgs = {
   setActiveSuggestion: Dispatch<SetStateAction<number>>
   setDraft: Dispatch<SetStateAction<string>>
   setCaret: Dispatch<SetStateAction<number>>
+  /** The permission-mode and effort chords. */
+  sessionOptionKeys?: NativeChatSessionOptionKeys
 }
 
 export function useNativeChatComposerKeyDown({
@@ -74,7 +77,8 @@ export function useNativeChatComposerKeyDown({
   alternateSend,
   setActiveSuggestion,
   setDraft,
-  setCaret
+  setCaret,
+  sessionOptionKeys
 }: UseNativeChatComposerKeyDownArgs): KeyboardEventHandler<HTMLElement> {
   // Read through a ref: the transcript changes on every streamed frame.
   const recallRef = useRef(recall)
@@ -94,7 +98,8 @@ export function useNativeChatComposerKeyDown({
       if (event.key === 'Escape' && event.defaultPrevented && autocomplete.mode === 'none') {
         return
       }
-      if (mentionKey?.(event, activeSuggestion)) {
+      // Before the picker's arrows: the effort chords are modified arrows.
+      if (sessionOptionKeys?.effort(event) || mentionKey?.(event, activeSuggestion)) {
         return
       }
 
@@ -158,6 +163,10 @@ export function useNativeChatComposerKeyDown({
         applyMarkdownKey(event, inputRef?.current ?? null)
       ) {
         event.preventDefault()
+        return
+      }
+      // After list nesting, which keeps Shift+Tab inside a list item.
+      if (autocomplete.mode === 'none' && sessionOptionKeys?.mode(event)) {
         return
       }
       if (event.key === (isMacPlatform() ? 'Meta' : 'Control') && !event.repeat) {
@@ -239,7 +248,8 @@ export function useNativeChatComposerKeyDown({
       alternateSend,
       setActiveSuggestion,
       setCaret,
-      setDraft
+      setDraft,
+      sessionOptionKeys
     ]
   )
 }
