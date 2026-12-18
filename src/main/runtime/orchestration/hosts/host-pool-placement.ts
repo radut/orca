@@ -18,7 +18,7 @@ import {
   selectorOnDemandPool
 } from '../worker-join/pool-manager/on-demand-pool-placement'
 
-/** waitPool: the pool was full; waitRoom: hosts lacked room only. Either way a start allowed to
+/** waitPool: the pool was full; waitRoom: a matching host lacked room only. Either way a start allowed to
  *  wait may get room later. */
 export function placementRefused(
   message: string,
@@ -79,7 +79,7 @@ export async function growForSelector(
   selector: HostSelector,
   weight: WorkWeight,
   refusal: string | null,
-  /** Every matching host lacked room only: a start may wait for it. */
+  /** A matching host lacked room only: a start may wait for it. */
   roomOnly: boolean,
   request: PlacementRequest,
   locality: WorkLocality,
