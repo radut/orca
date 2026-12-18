@@ -8,7 +8,7 @@ import {
   audioStopParamsSchema,
   audioStopResultSchema
 } from './bridge-audio-verbs'
-import { BRIDGE_BROWSER_NATIVE_VERBS, BRIDGE_BROWSER_VERB_NAMES } from './bridge-browser-verbs'
+import { BRIDGE_APP_NATIVE_VERBS, BRIDGE_APP_VERB_NAMES } from './bridge-app-surface-verbs'
 import {
   mediaPickParamsSchema,
   mediaPickResultSchema,
@@ -62,7 +62,7 @@ export const BRIDGE_NATIVE_VERB_NAMES = [
   'native.document.view',
   'native.file.share',
   'native.image.act',
-  ...BRIDGE_BROWSER_VERB_NAMES,
+  ...BRIDGE_APP_VERB_NAMES,
   BRIDGE_SPEECH_VERB,
   BRIDGE_STORE_VERB,
   'native.a11y.announce',
@@ -277,7 +277,7 @@ export const BRIDGE_NATIVE_VERBS: Readonly<Record<BridgeNativeVerb, BridgeNative
     params: storeParamsSchema,
     result: storeResultSchema
   },
-  ...BRIDGE_BROWSER_NATIVE_VERBS,
+  ...BRIDGE_APP_NATIVE_VERBS,
   'native.a11y.announce': {
     params: a11yAnnounceParamsSchema,
     result: a11yAnnounceResultSchema
