@@ -23715,8 +23715,6 @@
         "openRun": "Apri esecuzione",
         "notRead": "{{name}} non l’ha ancora letto. Verrà inviato con il tuo prossimo messaggio.",
         "read": "{{name}} l’ha letto con il tuo prossimo messaggio.",
-        "sentWithOne": "Inviato con 1 risultato di automazione",
-        "sentWithMany": "Inviato con {{count}} risultati di automazione",
         "cleared": "Arrivato prima che la chat venisse svuotata. Non verrà inviato a {{name}}."
       },
       "slashCommandDescriptions": {
