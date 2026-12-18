@@ -24,14 +24,11 @@ import {
   type WorkerTurnStopDispatch,
   type WorkerTurnStopReportDeps
 } from './worker-turn-stop-report'
-import { awaitsAPerson, isWorkerGone, isWorkerStartRest } from './worker-turn-stop-wording'
+import { isWorkerGone, isWorkerStartRest } from './worker-turn-stop-wording'
+import { restPresence, storedWords } from './stored-rest-words'
 import { startOutcomeReportIdFor } from './start-outcome-report'
-import { sliceTailAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-text-slice'
 
 const LIVE_ATTACHMENT_STATES: readonly string[] = POTENTIALLY_LIVE_REMOTE_ATTACHMENT_STATES
-
-// Kept with an undecided rest; the report shows only the end of it.
-const STORED_OUTPUT_MAX_CHARS = 2_000
 
 export type WorkerRest = Pick<WorkerTurnStop, WorkerRestFact> & {
   reason: Exclude<WorkerTurnStop['reason'], WorkerGone['reason']>
@@ -130,14 +127,16 @@ export function observeWorker(
   if (target.kind === 'local' && !isWorkerStartRest(rest.reason)) {
     confirmUnknownWorkerStart(db, dispatchId)
   }
+  // Seen again, a rest keeps the report stored when it was first seen: its words are not redacted again.
+  const { presence, seen } = restPresence(rest.reason, current, observation.fence)
   // Seen again, an undecided rest is decided again: what held it back may have cleared.
   const sent = reconcileWorkerReport(
     db,
     target,
     nextWorkerPresence(current, {
-      presence: awaitsAPerson(rest.reason) ? 'prompt' : 'resting',
+      presence,
       fence: observation.fence,
-      report: quiet ? null : storedReport(rest, observation)
+      report: quiet ? null : storedReport(rest, observation, !seen)
     }),
     deps
   )
@@ -225,13 +224,12 @@ function isDispatchOpen(db: OrchestrationDb, target: WorkerTurnStopDispatch): bo
 
 function storedReport(
   report: RestReport,
-  legacy: { legacyStopKey: string; legacyReportId?: string }
+  legacy: { legacyStopKey: string; legacyReportId?: string },
+  withQuietWaitWords = false
 ): string {
-  // Trailing blank lines must not take the place of the words before them.
-  const lastOutput = report.lastOutput?.trimEnd()
   return JSON.stringify({
     ...report,
-    lastOutput: lastOutput && sliceTailAtCodeUnitLimit(lastOutput, STORED_OUTPUT_MAX_CHARS),
+    ...storedWords(report, withQuietWaitWords),
     legacyStopKey: legacy.legacyStopKey,
     ...(legacy.legacyReportId ? { legacyReportId: legacy.legacyReportId } : {})
   })
