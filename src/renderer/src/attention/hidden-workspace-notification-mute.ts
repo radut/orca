@@ -15,22 +15,22 @@ import {
 } from '@/store/workspaces/catalog/workspace-record-fields'
 
 /** Apply sidebar kind filters with project/host filters lifted so lineage and host twins follow sidebar visibility. Muting suppresses unread/banner/sound/push.
- * Fail open until settings/UI and terminal reconnect hydrate, or when the workspace is unknown; restored rows otherwise look asleep. */
+ * Hide sleeping is lifted too: an alerting workspace is awake, so it could only silence alerts this renderer cannot see (a chat with no tab, a just-exited agent).
+ * Fail open until settings/UI hydrate, or when the workspace is unknown. */
 export function isWorkspaceNotificationMutedBySidebarFilters(
   state: AppState,
   statuses: RuntimeStatuses,
   workspaceId: string
 ): boolean {
-  if (
-    state.settings?.notifications?.notifyHiddenWorkspaces !== false ||
-    !state.persistedUIReady ||
-    !state.workspaceSessionReady ||
-    !sidebarHasActiveFilters(state, { ignorePoppedOut: true })
-  ) {
+  if (state.settings?.notifications?.notifyHiddenWorkspaces !== false || !state.persistedUIReady) {
+    return false
+  }
+  const sleepFree = { ...state, showSleepingWorkspaces: true }
+  if (!sidebarHasActiveFilters(sleepFree, { ignorePoppedOut: true })) {
     return false
   }
   const repoMap = getIndexedRepoMap(state.repos)
-  const inputs = buildVisibleWorktreeOptionsFromState(state, statuses, repoMap)
+  const inputs = buildVisibleWorktreeOptionsFromState(sleepFree, statuses, repoMap)
   const scope = parseWorkspaceKey(workspaceId)
   if (scope?.type === 'folder') {
     const folder = selectFolderWorkspaces(state).find((item) => item.id === scope.folderWorkspaceId)
