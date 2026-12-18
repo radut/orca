@@ -2768,6 +2768,11 @@
         "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
         "turnedOff_other": "Look around turned off: the last {{count}} looks failed. Turn it back on in Settings."
       },
+      "markdownExport": {
+        "linesOmitted": "… {{count}} more lines",
+        "linesOmitted_one": "… {{count}} more line",
+        "linesOmitted_other": "… {{count}} more lines"
+      },
       "mcp": {
         "status": {
           "tools_one": "{{count}} tool",
