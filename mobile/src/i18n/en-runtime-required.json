@@ -528,10 +528,10 @@
       }
     },
     "list": {
-      "showMoreBots_one": "Show {{count}} more bot",
-      "showMoreBots_other": "Show {{count}} more bots",
       "hostsOffline_one": "{{count}} host offline",
-      "hostsOffline_other": "{{count}} hosts offline"
+      "hostsOffline_other": "{{count}} hosts offline",
+      "showMoreBots_one": "Show {{count}} more bot",
+      "showMoreBots_other": "Show {{count}} more bots"
     },
     "memory": {
       "topicLines_one": "{{count}} line",
