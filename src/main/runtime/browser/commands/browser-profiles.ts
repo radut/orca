@@ -35,12 +35,14 @@ import {
   closeServerPagesOfMissingProfiles
 } from './deleted-profile-server-pages'
 import type { RuntimeBrowserClientPlacement } from '../../../../shared/browser/client-hosting/runtime-browser-placement'
+import * as EphemeralProfile from '../../../browser/sessions/profiles/browser-ephemeral-profile-id'
 
 function requireBrowserProfile(profileId: string): BrowserSessionProfile {
   const profile =
     browserSessionRegistry.getProfile(profileId) ??
     (profileId === 'default' ? browserSessionRegistry.getDefaultProfile() : null)
-  if (!profile) {
+  // No other page may take a Load here page's jar.
+  if (!profile || EphemeralProfile.isEphemeralBrowserProfileId(profile.id)) {
     throw new BrowserError('invalid_argument', `Browser profile ${profileId} was not found`)
   }
   return profile
@@ -127,6 +129,7 @@ export class RuntimeBrowserProfiles {
 
     // No-op switches must not tear down/remount the webview.
     const currentProfileId = browserManager.getSessionProfileIdForTab(browserPageId) ?? 'default'
+    EphemeralProfile.assertPageProfileSwitchable(currentProfileId)
     if (currentProfileId === profile.id) {
       return {
         browserPageId,

@@ -8,6 +8,8 @@ import {
   BROWSER_TAB_PROFILE_SWITCH_RUNTIME_CAPABILITY,
   BROWSER_CLIENT_HOST_RUNTIME_CAPABILITY,
   BROWSER_CLIENT_PROFILE_SWITCH_RUNTIME_CAPABILITY,
+  BROWSER_CLIENT_PAGE_LOAD_ON_HOST_RUNTIME_CAPABILITY,
+  BROWSER_ISOLATED_SESSION_RUNTIME_CAPABILITY,
   BROWSER_HEADLESS_RUNTIME_CAPABILITY,
   BROWSER_IDENTITY_RUNTIME_CAPABILITY,
   BROWSER_FLOATING_WORKSPACE_RUNTIME_CAPABILITY,
@@ -109,6 +111,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     const supportsProfileCookieClear = engineHas(BROWSER_PROFILE_COOKIE_CLEAR_CAPABILITY)
     const supportsEngineScreencast = engineHas(BROWSER_SCREENCAST_LOCAL_STREAM_RUNTIME_CAPABILITY)
     const localStreamSidecar = canBrowse && isBrowserEngineSidecarLaunch()
+    const canIsolate = hasOffscreen || engineHas(BROWSER_ISOLATED_SESSION_RUNTIME_CAPABILITY)
     const disableSharedControl = process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL === '1'
     const disablePairedParking = process.env.ORCA_E2E_DISABLE_PAIRED_TERMINAL_PARKING === '1'
     const disableAuthSessionTabs =
@@ -167,6 +170,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       (floatingWorkspaceEnabled ? 1 << 24 : 0) |
       (supportsEngineScreencast ? 1 << 25 : 0) |
       (localStreamSidecar ? 1 << 26 : 0) |
+      (canIsolate ? 1 << 27 : 0) |
       (fleetCapabilitiesMask(this.store?.getSettings?.()) << 28)
 
     let capabilities = this.cachedCapabilities
@@ -182,6 +186,9 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
           // Out-of-process sidecar engines do not report navigation history flags; keep client arrows enabled.
           (capability !== BROWSER_TAB_HISTORY_STATE_RUNTIME_CAPABILITY || canBrowse) &&
           (capability !== BROWSER_CLIENT_HOST_RUNTIME_CAPABILITY || canHostClientPages) &&
+          // Load here opens the desktop's page in this host's own window-less browser, in a jar of its own.
+          (capability !== BROWSER_CLIENT_PAGE_LOAD_ON_HOST_RUNTIME_CAPABILITY ||
+            (canHostClientPages && canIsolate)) &&
           // A host whose client pages all take Default cannot apply a Profile switch; hide the submenu.
           (capability !== BROWSER_CLIENT_PROFILE_SWITCH_RUNTIME_CAPABILITY ||
             clientPagesTakeAnyProfile) &&

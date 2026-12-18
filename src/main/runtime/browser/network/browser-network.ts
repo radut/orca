@@ -4,6 +4,7 @@ import type {
   BrowserCookieDeleteResult,
   BrowserCookieGetResult,
   BrowserCookieSetResult,
+  BrowserCookieCopyResult,
   BrowserGeolocationResult,
   BrowserInterceptDisableResult,
   BrowserInterceptEnableResult,
@@ -55,6 +56,15 @@ export class RuntimeBrowserNetwork {
     return this.targets
       .requireAgentBrowserBridge()
       .cookieSet(params, target.worktreeId, target.browserPageId)
+  }
+
+  async browserCookieImport(
+    params: { url: string; cookies: readonly unknown[] } & BrowserCommandTargetParams
+  ): Promise<BrowserCookieCopyResult> {
+    const target = await this.targets.resolveBrowserCommandTarget(params)
+    return this.targets
+      .requireAgentBrowserBridge()
+      .cookieImport(params.url, params.cookies, target.worktreeId, target.browserPageId)
   }
 
   async browserCookieDelete(

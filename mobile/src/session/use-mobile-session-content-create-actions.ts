@@ -17,8 +17,21 @@ import { isRpcDeliveryUnknown } from '../transport/rpc/rpc-delivery-ambiguity'
 import { isFileExistsErrorMessage } from '../files/mutation-ownership/file-exists-error'
 import type { MobileSessionTab } from './tabs/mobile-session-tabs'
 import type { MobileSessionTerminalCreateActionsModel } from '../terminal/session/creation/use-mobile-session-terminal-create-actions'
+import { markLoadHerePage, unmarkLoadHerePage } from '../browser/load-here/mobile-load-here-pages'
 
 const PENDING_BROWSER_FOCUS_TIMEOUT_MS = 15_000
+
+/** Load here: reopen a desktop-drawn page on the host in a jar of its own, signed in with that desktop's cookies. */
+export type MobileBrowserLoadFrom = {
+  browserPageId: string
+  onCookies: (copied: number | null) => void
+}
+
+export type MobileCreateBrowser = (
+  rawUrl?: string,
+  profileId?: string,
+  loadFrom?: MobileBrowserLoadFrom
+) => Promise<boolean>
 
 export function useMobileSessionContentCreateActions(
   scope: MobileSessionTerminalCreateActionsModel
@@ -110,7 +123,11 @@ export function useMobileSessionContentCreateActions(
     }
   }
 
-  async function handleCreateBrowser(rawUrl = 'about:blank', profileId?: string): Promise<boolean> {
+  async function handleCreateBrowser(
+    rawUrl = 'about:blank',
+    profileId?: string,
+    loadFrom?: MobileBrowserLoadFrom
+  ): Promise<boolean> {
     if (!client || creatingBrowser) {
       return false
     }
@@ -136,6 +153,9 @@ export function useMobileSessionContentCreateActions(
     // Mark a preallocated id before sending so snapshots arriving before the reply mount in mobile view.
     const provisionalPageId = createBrowserPageId()
     markPhoneOpenedBrowserPage(worktreeId, provisionalPageId)
+    if (loadFrom) {
+      markLoadHerePage(worktreeId, provisionalPageId)
+    }
     setCreatingBrowser(true)
     setCreateError('')
     let responseReceived = false
@@ -148,7 +168,8 @@ export function useMobileSessionContentCreateActions(
           page: provisionalPageId,
           activate: true,
           waitForRegistration: true,
-          ...(profileId ? { profileId } : {})
+          ...(profileId ? { profileId } : {}),
+          ...(loadFrom ? { cookiesFromPage: loadFrom.browserPageId } : {})
         },
         { timeoutMs: 30_000 }
       )
@@ -160,12 +181,17 @@ export function useMobileSessionContentCreateActions(
         () => sessionBrowserTabCreate.interpret(response),
         ''
       )
+      loadFrom?.onCookies(created.cookiesCopied ?? null)
       // Reconcile module-level mobile origin marks even if the screen unmounted while create was in flight.
       if (created.browserPageId) {
         if (created.browserPageId !== provisionalPageId) {
           // Older hosts drop tabCreate.page and mint their own id.
           unmarkPhoneOpenedBrowserPage(worktreeId, provisionalPageId)
           markPhoneOpenedBrowserPage(worktreeId, created.browserPageId)
+          if (loadFrom) {
+            unmarkLoadHerePage(worktreeId, provisionalPageId)
+            markLoadHerePage(worktreeId, created.browserPageId)
+          }
         }
       } else {
         unmarkPhoneOpenedBrowserPage(worktreeId, provisionalPageId)

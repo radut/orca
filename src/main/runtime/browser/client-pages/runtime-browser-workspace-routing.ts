@@ -13,7 +13,10 @@ import {
   type ClientHostedBrowserRpcRoute,
   routeRuntimeBrowserClientAutomation
 } from './runtime-browser-client-automation'
-import { getRuntimeBrowserPageRegistry } from './runtime-browser-page-registry'
+import {
+  getRuntimeBrowserPageRegistry,
+  type RuntimeBrowserClientPage
+} from './runtime-browser-page-registry'
 import { getBrowserHostLeaseRegistry } from '../../browser-host/leases/browser-host-lease-registry-instance'
 import { getBrowserHostRequestRegistry } from '../../browser-host/leases/browser-host-request-registry'
 import {
@@ -65,6 +68,19 @@ export abstract class OrcaRuntimeWithBrowserWorkspaceRouting extends OrcaRuntime
     })
     // This UI action acknowledges accepted intent; the command owns load completion.
     void completion.catch(() => {})
+  }
+
+  /** A client-hosted page listed in this workspace, or null. */
+  async clientPageInWorkspace(
+    browserPageId: string,
+    worktree: string
+  ): Promise<RuntimeBrowserClientPage | null> {
+    const page = getRuntimeBrowserPageRegistry(this).getPage(browserPageId)
+    if (!page) {
+      return null
+    }
+    const workspace = await this.resolveBrowserWorkspace(worktree)
+    return toWireWorkspaceId(page.workspaceId) === workspace.id ? page : null
   }
 
   /** Resolve the current host key; native/WSL runtime ids and SSH provider epochs expire on restart. Missing workspaces are gone; reconnect/repair is temporary and never authorizes page retirement. */
