@@ -6,7 +6,16 @@ import type {
 } from '../host/structured-agent-session-host-types'
 import type { StructuredAgentSessionStartClaim } from '../startup/structured-agent-session-agent-start'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
-import type { StructuredAgentSessionConversationDelivery } from './structured-agent-session-host-delivery'
+import type { SqlAgentSessionJournal } from '../../agent-session-journal/journal-sql-store'
+
+/** The delivery members a linked restart wraps; generic so the delivery's inferred type stays acyclic. */
+type LinkedRestartDelivery = {
+  closed: (sessionId: string) => void
+  afterCommit: (sessionId: string, journal: SqlAgentSessionJournal) => void
+  afterSettleEdge: (sessionId: string, journal: SqlAgentSessionJournal) => void
+  offAccount: (sessionId: string, committed: () => boolean) => Promise<void>
+  dispose: () => void
+}
 
 export type StartProviderChild = (
   sessionId: string,
@@ -136,9 +145,7 @@ export function createLinkedAccountRestarts(
     dispose: () => pending.clear(),
     /** The delivery with linked restarts woven in: woken on commits, dropped on close, and
      *  requested instead of a retire when the chat's linked account moves. */
-    around(
-      delivery: StructuredAgentSessionConversationDelivery
-    ): StructuredAgentSessionConversationDelivery {
+    around<D extends LinkedRestartDelivery>(delivery: D): D {
       return {
         ...delivery,
         closed: this.forgetFirst(delivery.closed),
