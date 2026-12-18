@@ -108,7 +108,7 @@ export const ORCHESTRATION_WORKER_JOIN_METHODS = [
       const [{ listJoinedWorkers }, { coordinatorWorkerTunnels }, { isPersonCaller }] =
         await Promise.all([
           import('../../../orchestration/worker-join/joined-worker-store'),
-          import('../../../orchestration/worker-join/worker-join-wiring'),
+          import('../../../orchestration/worker-join/coordinator-worker-tunnels-instance'),
           import('./access/worker-approval-access')
         ])
       const tunnels = coordinatorWorkerTunnels()
