@@ -979,6 +979,7 @@ import {
   WorkerTransferDiscardParams,
   WorkerTransferHavesParams,
   WorkerTransferListParams,
+  WorkerTransferNoteParams,
   WorkerTransferPackParams,
   WorkerTransferReadParams,
   WorkerTransferReceiveParams
@@ -2575,6 +2576,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerTransferDiscard': WorkerTransferDiscardParams,
   'orchestration.workerTransferHaves': WorkerTransferHavesParams,
   'orchestration.workerTransferList': WorkerTransferListParams,
+  'orchestration.workerTransferNote': WorkerTransferNoteParams,
   'orchestration.workerTransferPack': WorkerTransferPackParams,
   'orchestration.workerTransferRead': WorkerTransferReadParams,
   'orchestration.workerTransferReceive': WorkerTransferReceiveParams,
