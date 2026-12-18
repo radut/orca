@@ -41,10 +41,16 @@ it('starts a lent login past first-run screens and the autocompact notice, chang
   writeFileSync(join(user, '.claude.json'), JSON.stringify({ theme: 'light', env: { K: 'v' } }))
   await prepareWorkerClaudeHome(grant)
   const fresh = JSON.parse(readFileSync(join(grant, '.claude.json'), 'utf8'))
-  expect(fresh).toMatchObject({ theme: 'light', hasCompletedOnboarding: true })
+  expect(fresh).toMatchObject({
+    theme: 'light',
+    hasCompletedOnboarding: true,
+    bypassPermissionsModeAccepted: true
+  })
   expect(fresh.env).toBeUndefined()
   expect(fresh.modelSettings).toBeUndefined()
   expect(skipsAutocompactNotice(fresh)).toBe(true)
+  const settings = JSON.parse(readFileSync(join(grant, 'settings.json'), 'utf8'))
+  expect(settings).toEqual({ skipDangerousModePermissionPrompt: true })
 
   // A home Claude already ran in keeps its own userID.
   writeFileSync(join(grant, '.claude.json'), JSON.stringify({ userID: 'abc123', numStartups: 4 }))
