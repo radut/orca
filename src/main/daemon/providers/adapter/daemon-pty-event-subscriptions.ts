@@ -224,9 +224,7 @@ export abstract class DaemonPtyEventSubscriptions extends DaemonPtySessionInvent
   }
 
   /** Whether an idle-retirement attempt still refuses new terminals here. */
-  isIdleRetirementAdmissionClosed(): boolean {
-    return this.idleRetirementAdmissionClosed
-  }
+  isIdleRetirementAdmissionClosed = (): boolean => this.idleRetirementAdmissionClosed
 
   /** Reopens admission an idle-retirement attempt fenced without retiring the daemon. */
   releaseIdleRetirementFence(): void {

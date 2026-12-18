@@ -4,7 +4,6 @@ import {
   isStartupDiagnosticsEnabled,
   logStartupDiagnostic
 } from '../../../startup/diagnostics/startup-diagnostics'
-import { checkDaemonHealth } from '../../health/daemon-health'
 import {
   collectPinnedDaemonVersions,
   recheckPinnedDaemonVersions
@@ -51,11 +50,10 @@ import { DaemonPtyRouter } from '../routing/daemon-pty-router'
 import { isDaemonRestartInFlight, isElevatedDaemonRestartInFlight } from './daemon-restart-state'
 import { requireFreshDaemonLaunch } from './daemon-provider-deferred-restart'
 import { DaemonSpawner, getDaemonPidPath } from '../../launch/daemon-spawner'
+import { fallBackToLegacyDaemons, probeCurrentDaemonCanSpawn } from './daemon-legacy-fallback-init'
+import type { CurrentDaemonAttempt } from './daemon-legacy-fallback-init'
 import { clearSeveredDaemon, installSeveredDaemonController } from './daemon-host-image-state'
-import {
-  createSeveredDaemonController,
-  hasSeveredDaemonBeenReplaced
-} from './daemon-severed-restart'
+import { createSeveredDaemonController } from './daemon-severed-restart'
 
 // Use in-process timestamps: daemon init overlaps window loading and harness stderr can arrive late.
 function logDaemonMilestone(event: string, details: Record<string, unknown> = {}): void {
@@ -113,8 +111,24 @@ export async function initDaemonPtyProvider(
   let legacyAdapters: DaemonPtyAdapter[] = []
   let routedAdapter: DaemonProvider | undefined
   let committed = false
+  const legacyScope = { ...options, runtimeDir, newSpawner, isCanceled: isInstallCanceled }
+  // Current startup failure still installs when a legacy daemon has sessions.
+  const fallBack = async (error: unknown, current?: CurrentDaemonAttempt): Promise<void> => {
+    committed = await fallBackToLegacyDaemons(legacyScope, error, current)
+    if (committed) {
+      options.onCommitted?.()
+    }
+  }
   try {
-    const info = await newSpawner.ensureRunning(signal, options.manualRestart ? null : undefined)
+    const info = await newSpawner
+      .ensureRunning(signal, options.manualRestart ? null : undefined)
+      .catch(async (error: unknown) => {
+        await fallBack(error)
+        return null
+      })
+    if (!info) {
+      return
+    }
     // Reclaim superseded hosts after every adoption or spawn, retaining current and live-pinned versions.
     void pruneOldDaemonHosts(collectPinnedDaemonVersions(runtimeDir), () =>
       recheckPinnedDaemonVersions(runtimeDir)
@@ -127,8 +141,13 @@ export async function initDaemonPtyProvider(
     }
 
     newAdapter = createCurrentDaemonAdapter(newSpawner, info, runtimeDir, getHistoryDir())
-    // Overlap temporary and permanent leases so adoption never leaves a gap.
-    await newAdapter.establishLifecycleLease()
+    try {
+      // Overlap temporary and permanent leases so adoption never leaves a gap.
+      await newAdapter.establishLifecycleLease()
+    } catch (error) {
+      await fallBack(error, { adapter: newAdapter, info, quarantine })
+      return
+    }
     releaseDaemonAdoptionLease(newSpawner.getHandle())
     if (isInstallCanceled()) {
       return
@@ -171,11 +190,7 @@ export async function initDaemonPtyProvider(
             legacy: legacyAdapters,
             onLegacyRetainedForChats,
             fallback: getLocalPtyProvider(),
-            // A severed daemon can pass health checks; require a new incarnation before routing fresh terminals.
-            probeCurrentDaemonSpawn: async () =>
-              (quarantine !== 'host-image-severed' ||
-                hasSeveredDaemonBeenReplaced(getDaemonPidPath(runtimeDir))) &&
-              (await checkDaemonHealth(info.socketPath, info.tokenPath)) === 'healthy'
+            probeCurrentDaemonSpawn: probeCurrentDaemonCanSpawn(info, runtimeDir, quarantine)
           })
         : legacyAdapters.length > 0 || isHoldingForNewerProtocolDaemon()
           ? new DaemonPtyRouter({
