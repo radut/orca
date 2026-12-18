@@ -1,6 +1,7 @@
 import type { Store } from '../../persistence/loading-store/store'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { VoiceSettings } from '../../../shared/speech/speech-types'
+import type { RuntimeStoreFleetSettings } from './runtime-store-fleet-settings'
 
 export type RuntimeStore = {
   getRepos: Store['getRepos']
@@ -207,10 +208,6 @@ export type RuntimeStore = {
     // Read by the launch-line carry rule to name the shell a local line is typed into.
     terminalDefaultShell?: GlobalSettings['terminalDefaultShell']
     floatingTerminalEnabled?: GlobalSettings['floatingTerminalEnabled']
-    // The Fleet page's switch: fleet RPCs, the fleet log and drains act only while it is on.
-    experimentalFleetDashboard?: GlobalSettings['experimentalFleetDashboard']
-    // The worker fleet's switch: leases, wake holds, moves, placement and logins act only while it is on.
-    experimentalWorkerFleet?: GlobalSettings['experimentalWorkerFleet']
     floatingTerminalCwd?: GlobalSettings['floatingTerminalCwd']
     floatingTerminalTrustedCwds?: GlobalSettings['floatingTerminalTrustedCwds']
     agentStatusHooksEnabled?: GlobalSettings['agentStatusHooksEnabled']
@@ -298,7 +295,7 @@ export type RuntimeStore = {
     aiVaultSearch?: GlobalSettings['aiVaultSearch']
     sourceControlAi?: GlobalSettings['sourceControlAi']
     commitMessageAi?: GlobalSettings['commitMessageAi']
-  }
+  } & RuntimeStoreFleetSettings
   // Unknown return lets mocks return void; runtime reads persisted settings on next access, never this return.
   updateSettings?: (
     updates: Partial<GlobalSettings>,
