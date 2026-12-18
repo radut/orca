@@ -75,7 +75,7 @@ export function MobileNativeChatComposer({
   structured = null,
   sessionOptions,
   contextUsage = null,
-  onAttachImage,
+  onAttachImages,
   onPasteImages,
   attachments = NO_ATTACHMENTS,
   imageSource,
@@ -319,11 +319,13 @@ export function MobileNativeChatComposer({
                     void handleSend(editSession ? undefined : { alternate: true }, true)
                     return !editSession
                   }
-                  if (!(
-                    afterDraftInHold &&
-                    followUp?.offersChoice === true &&
-                    followUp.action === 'steer'
-                  )) {
+                  if (
+                    !(
+                      afterDraftInHold &&
+                      followUp?.offersChoice === true &&
+                      followUp.action === 'steer'
+                    )
+                  ) {
                     // Nothing of its own to send, so the head card goes; the queue decides whether it may.
                     headChord?.run(followUp?.offersChoice === true)
                   }
@@ -349,7 +351,7 @@ export function MobileNativeChatComposer({
                 {...{ micActive, micStarting, micProcessing, cancelRef }}
               >
                 <MobileNativeChatComposerAttachButton
-                  onAttachImage={onAttachImage}
+                  onAttachImages={onAttachImages}
                   onAttachFiles={structured?.onAttachFiles}
                   structured={structured !== null}
                   isAttaching={isAttaching}
