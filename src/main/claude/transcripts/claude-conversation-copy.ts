@@ -10,6 +10,7 @@ import { resolveSessionFilePath } from '../../native-chat/session-file-resolver'
 import { materializeClaudeConversationTranscript } from './claude-rewind-transcript'
 import type { ClaudeForkCheckpoint } from './claude-conversation-fork-boundary'
 import { encodeClaudeProjectPath } from '../../ai-vault/scanners/claude/claude-project-dir-encoding'
+import { AGENT_SESSION_FORK_COPY_TIMEOUT_MS } from '../../../shared/agent-session/lifecycle/operations/agent-session-fork-create-timeout'
 
 // Claude names a longer path's bucket with a hash Orca cannot reproduce.
 const CLAUDE_PLAIN_BUCKET_NAME_MAX_LENGTH = 200
@@ -74,7 +75,7 @@ export const copyClaudeConversation: NonNullable<
       'Claude could not find the saved context for this response. Open the source chat and try again.'
     )
   const signal = AbortSignal.any([
-    AbortSignal.timeout(60_000),
+    AbortSignal.timeout(AGENT_SESSION_FORK_COPY_TIMEOUT_MS),
     ...(input.signal ? [input.signal] : [])
   ])
   const destinationHome = requireLegacyAgentSessionAccountHome(input.accountHome).path
