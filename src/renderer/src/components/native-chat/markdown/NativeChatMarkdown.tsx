@@ -371,9 +371,11 @@ export function NativeChatMarkdown({
   const fileLinkRootName = useNativeChatFileLinkRootName()
   const { githubRepo } = useContext(NativeChatLinkPeekContext)
   const contentGrowing = growing || streaming
+  // Only an agent's own reply draws ```orca-ui blocks as cards; anywhere else they stay code.
+  const cards = visualExtension !== undefined
   const codeBlockContext = useMemo(
-    () => ({ rowKey, growing: contentGrowing }),
-    [rowKey, contentGrowing]
+    () => ({ rowKey, growing: contentGrowing, cards }),
+    [rowKey, contentGrowing, cards]
   )
   return (
     <NativeChatMarkdownCodeBlockContext.Provider value={codeBlockContext}>

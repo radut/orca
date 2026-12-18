@@ -1231,6 +1231,10 @@ import {
   AttachmentUploadIdParams,
   AttachmentUploadStartParams
 } from './structured-agent-session/agent-session-attachment-params'
+import {
+  ReadCardStatesParams,
+  WriteCardStateParams
+} from './structured-agent-session/agent-session-card-state-params'
 import { CurrentRequestsParams } from './structured-agent-session/agent-session-current-requests-params'
 import {
   ReadVisualImageParams,
@@ -1613,6 +1617,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.queuedMessageUpdate': QueuedMessageUpdateParams,
   'agentSession.queuedMessagesResume': QueuedMessagesResumeParams,
   'agentSession.queuedMessagesSendAll': QueuedMessagesSendAllParams,
+  'agentSession.readCardStates': ReadCardStatesParams,
   'agentSession.readVisual': ReadVisualParams,
   'agentSession.readVisualImage': ReadVisualImageParams,
   'agentSession.regenerateName': OptionsParams,
@@ -1644,6 +1649,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.threadGoal': ThreadGoalParams,
   'agentSession.toolCaller': ToolCallerParams,
   'agentSession.unsubscribe': UnsubscribeParams,
+  'agentSession.writeCardState': WriteCardStateParams,
   'agentSessionAttachment.read': AttachmentReadParams,
   'agentSessionAttachment.readTextChunk': AttachmentTextReadParams,
   'agentSessionAttachment.uploadAbort': AttachmentUploadIdParams,
