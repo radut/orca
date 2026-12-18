@@ -5,7 +5,7 @@ import { EASE_OUT } from '../../components/motion/sheet-motion-values'
 export const HOME_BAR_TABS = ['feed', 'bots', 'agents', 'usage'] as const
 export type HomeBarTabId = (typeof HOME_BAR_TABS)[number]
 
-export const HOME_TABS = [...HOME_BAR_TABS, 'automations', 'activity'] as const
+export const HOME_TABS = [...HOME_BAR_TABS, 'fleet', 'automations', 'activity'] as const
 export type HomeTabId = (typeof HOME_TABS)[number]
 
 /** M0's strong ease-out, as Reanimated's easing. */

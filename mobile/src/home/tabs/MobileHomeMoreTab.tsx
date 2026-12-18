@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router'
 import { useRef, useState } from 'react'
 import type { HostInstance } from 'react-native'
-import { Bell, ListTodo, Settings, Zap } from 'lucide-react-native'
+import { Bell, ListTodo, Network, Settings, Zap } from 'lucide-react-native'
 import Svg, { Path } from 'react-native-svg'
 import { PullDownMenu } from '../../components/nav-bar/PullDownMenu'
 import { PickerModal } from '../../components/sheets/PickerModal'
@@ -33,7 +33,12 @@ export function MobileHomeMoreTab(props: {
         ref={anchorRef}
         icon={MoreIcon}
         label={t('home.tabs.more', 'More')}
-        selected={props.active === 'activity' || props.active === 'automations' || open}
+        selected={
+          props.active === 'activity' ||
+          props.active === 'automations' ||
+          props.active === 'fleet' ||
+          open
+        }
         expanded={open}
         badge={props.activityBadge}
         onPress={() => setOpen(true)}
@@ -51,6 +56,13 @@ export function MobileHomeMoreTab(props: {
               status: props.activityBadge > 0 ? String(props.activityBadge) : undefined,
               checked: props.active === 'activity',
               onPress: () => props.onSelect('activity')
+            },
+            {
+              id: 'fleet',
+              label: t('home.tabs.fleet', 'Fleet'),
+              icon: Network,
+              checked: props.active === 'fleet',
+              onPress: () => props.onSelect('fleet')
             },
             {
               id: 'automations',
