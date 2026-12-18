@@ -2492,7 +2492,6 @@
         "failed": "실패",
         "unexpected": "예기치 않게 중지됨",
         "stopping": "중지하는 중…",
-        "stateOnHost": "{{state}} · {{host}}에서",
         "unavailable": "상태 알 수 없음"
       },
       "steer": {

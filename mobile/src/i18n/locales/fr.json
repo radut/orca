@@ -2564,7 +2564,6 @@
         "failed": "Échec",
         "unexpected": "Arrêté de manière inattendue",
         "stopping": "Arrêt en cours…",
-        "stateOnHost": "{{state}} · sur {{host}}",
         "unavailable": "État inconnu"
       },
       "steer": {

@@ -2599,7 +2599,6 @@
         "coordinator": "Ожидает координатора",
         "saving": "Сохранение результата…",
         "unexpected": "Неожиданно остановлен",
-        "stateOnHost": "{{state}} · на {{host}}",
         "unavailable": "Статус неизвестен"
       },
       "steer": {

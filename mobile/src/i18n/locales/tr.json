@@ -2477,7 +2477,6 @@
         "failed": "Başarısız oldu",
         "unexpected": "Beklenmedik şekilde durdu",
         "stopping": "Durduruluyor…",
-        "stateOnHost": "{{state}} · {{host}} üzerinde",
         "unavailable": "Durum bilinmiyor"
       },
       "steer": {
