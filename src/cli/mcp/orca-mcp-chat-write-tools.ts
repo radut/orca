@@ -2,6 +2,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import * as z from 'zod'
 import { RuntimeClientError } from '../runtime/connection/types'
+import type { RuntimeClient } from '../runtime/client'
 import { agentSendError } from '../agents/agent-send-wait'
 import { callAgentStop } from '../agents/agent-stop'
 import {
@@ -11,9 +12,40 @@ import {
   readCliAgentLaunch
 } from '../agents/agent-launch-request'
 import { normalizeAgentReference } from '../tab-reference/copied-tab-reference'
+import { isNativeChatAgent } from '../../shared/agent-launch/permissions/agent-chat-permission-support'
 import type { AgentSendResult } from '../../shared/agent-conversations/agent-conversation-contracts'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/orca-session-address-prefix'
-import { chatArg, hostArg, json, WRITE, type OrcaMcpHosts } from './orca-mcp-tool-args'
+import { guarded, mcpErrorText } from './orca-mcp-errors'
+import { sendToTerminalAgent } from './orca-mcp-terminal-tools'
+import {
+  chatArg,
+  hostArg,
+  json,
+  terminalArg,
+  workspaceArg,
+  WRITE,
+  type OrcaMcpHosts
+} from './orca-mcp-tool-args'
+
+async function sendToChat(client: RuntimeClient, chat: string, text: string, now?: boolean) {
+  const { result } = await client
+    .call<AgentSendResult>('agent.send', {
+      id: normalizeAgentReference(chat),
+      text,
+      ...(now ? { now: true } : {})
+    })
+    .catch((error: unknown) => {
+      throw agentSendError(error, client)
+    })
+  if (result.status === 'refused') {
+    throw new RuntimeClientError(result.code, `${result.message} Nothing was sent.`)
+  }
+  return {
+    requestId: result.receipt.requestId,
+    chat: `${ORCA_SESSION_ADDRESS_PREFIX}${result.receipt.orcaSessionId}`,
+    delivery: result.receipt.delivery
+  }
+}
 
 export function registerOrcaMcpChatWriteTools(server: McpServer, hosts: OrcaMcpHosts): void {
   server.registerTool(
@@ -21,26 +53,34 @@ export function registerOrcaMcpChatWriteTools(server: McpServer, hosts: OrcaMcpH
     {
       title: 'Start a chat',
       description:
-        'Start an agent as a chat in a workspace, in the background, with an optional first prompt. It runs with your Orca settings for that agent, and its approvals show in Orca.',
+        'Start an agent as a chat in a workspace, in the background, with an optional first prompt; pick the agent with list_agents. With a prompt a chat returns a `requestId` for wait_for_chat; a terminal agent returns its `terminal`, and its prompt can take up to a minute while the agent gets ready. It runs with your Orca settings for that agent, and its approvals show in Orca.',
       inputSchema: {
         host: hostArg,
-        workspace: z.string().min(1).describe('A workspace `id` from list_workspaces.'),
-        agent: z.string().min(1).describe('The agent to start, such as `claude` or `codex`.'),
+        workspace: workspaceArg,
+        agent: z.string().min(1).describe('An agent `id` from list_agents, such as `claude`.'),
         prompt: z.string().min(1).optional(),
-        model: z.string().min(1).optional().describe('A provider model id for this agent.')
+        model: z.string().min(1).optional().describe('A model `id` from list_models.'),
+        surface: z
+          .enum(['chat', 'terminal'])
+          .optional()
+          .describe('`terminal` for an agent list_agents marks `chat: false`; default `chat`.')
       },
       annotations: WRITE
     },
-    async ({ host, workspace, agent, prompt, model }) => {
+    guarded(async ({ host, workspace, agent, prompt, model, surface }) => {
       const client = await hosts.client(host)
-      const flags = new Map<string, string | boolean>([['surface', 'chat']])
-      if (prompt) {
+      const tuiAgent = parseCliAgent(agent)
+      const asChat = surface !== 'terminal'
+      // A chat takes its first prompt as a message, so the reply can be waited on like any other.
+      const promptAsMessage = prompt !== undefined && asChat && isNativeChatAgent(tuiAgent)
+      const flags = new Map<string, string | boolean>([['surface', asChat ? 'chat' : 'terminal']])
+      if (prompt && !promptAsMessage) {
         flags.set('prompt', prompt)
       }
       if (model) {
         flags.set('model', model)
       }
-      const launch = readCliAgentLaunch(flags, parseCliAgent(agent), { createsWorktree: false })
+      const launch = readCliAgentLaunch(flags, tuiAgent, { createsWorktree: false })
       const capabilities = await getAgentLaunchCapabilities(client)
       if (!capabilities) {
         throw new RuntimeClientError(
@@ -55,17 +95,31 @@ export function registerOrcaMcpChatWriteTools(server: McpServer, hosts: OrcaMcpH
         capabilities
       )
       const { outcome } = result
+      const chat =
+        outcome.kind === 'structured' ? `${ORCA_SESSION_ADDRESS_PREFIX}${outcome.sessionId}` : null
+      let first: Record<string, unknown> = result.prompt ? { prompt: result.prompt.outcome } : {}
+      if (promptAsMessage && chat) {
+        // The chat already runs, so a refused prompt is reported, never thrown away with it.
+        first = await sendToChat(client, chat, prompt).then(
+          ({ requestId, delivery }) => ({ requestId, prompt: delivery }),
+          (error: unknown) => ({ prompt: 'not_sent', promptError: mcpErrorText(error) })
+        )
+      } else if (promptAsMessage) {
+        first = {
+          prompt: 'not_sent',
+          promptError:
+            'Orca started a terminal agent instead of a chat. Send the prompt with send_message to its `terminal` once wait_for_chat says it is idle.'
+        }
+      }
       return json({
-        chat:
-          outcome.kind === 'structured'
-            ? `${ORCA_SESSION_ADDRESS_PREFIX}${outcome.sessionId}`
-            : null,
+        chat,
+        ...(outcome.kind === 'terminal' ? { terminal: outcome.handle } : {}),
         workspace: result.worktreeId,
         why: result.receipt.detail,
-        ...(result.prompt ? { prompt: result.prompt.outcome } : {}),
+        ...first,
         ...(result.warning ? { warning: result.warning } : {})
       })
-    }
+    })
   )
 
   server.registerTool(
@@ -73,35 +127,25 @@ export function registerOrcaMcpChatWriteTools(server: McpServer, hosts: OrcaMcpH
     {
       title: 'Send a message to a chat',
       description:
-        'Send a message to a chat, as a person typing it. A busy chat queues it behind its current turn; `now` steers the running turn instead. Follow it with wait_for_chat.',
+        'Send a message to a chat, or to a terminal agent by its `terminal`, as a person typing it. A busy chat queues it behind its current turn; `now` steers the running turn instead. Follow it with wait_for_chat.',
       inputSchema: {
         host: hostArg,
-        chat: chatArg,
+        chat: chatArg.optional(),
+        terminal: terminalArg.optional(),
         text: z.string().min(1),
-        now: z.boolean().optional()
+        now: z.boolean().optional().describe('Chats only: steer the running turn.')
       },
       annotations: WRITE
     },
-    async ({ host, chat, text, now }) => {
-      const client = await hosts.client(host)
-      const { result } = await client
-        .call<AgentSendResult>('agent.send', {
-          id: normalizeAgentReference(chat),
-          text,
-          ...(now ? { now: true } : {})
-        })
-        .catch((error: unknown) => {
-          throw agentSendError(error, client)
-        })
-      if (result.status === 'refused') {
-        throw new RuntimeClientError(result.code, `${result.message} Nothing was sent.`)
+    guarded(async ({ host, chat, terminal, text, now }) => {
+      if (!chat === !terminal) {
+        throw new RuntimeClientError('invalid_argument', 'Pass either `chat` or `terminal`.')
       }
-      return json({
-        requestId: result.receipt.requestId,
-        chat: `${ORCA_SESSION_ADDRESS_PREFIX}${result.receipt.orcaSessionId}`,
-        delivery: result.receipt.delivery
-      })
-    }
+      const client = await hosts.client(host)
+      return terminal
+        ? sendToTerminalAgent(client, terminal, text)
+        : json(await sendToChat(client, chat ?? '', text, now))
+    })
   )
 
   server.registerTool(
@@ -112,13 +156,13 @@ export function registerOrcaMcpChatWriteTools(server: McpServer, hosts: OrcaMcpH
       inputSchema: { host: hostArg, chat: chatArg },
       annotations: { ...WRITE, idempotentHint: true }
     },
-    async ({ host, chat }, { signal }) => {
+    guarded(async ({ host, chat }, { signal }) => {
       const client = await hosts.client(host)
       const { result } = await callAgentStop(client, chat, signal)
       if (result.status === 'refused') {
         throw new RuntimeClientError(result.code, `${result.message} Nothing was stopped.`)
       }
       return json(result)
-    }
+    })
   )
 }
