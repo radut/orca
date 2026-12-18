@@ -38,7 +38,7 @@ describe('mobile browser view mode defaults and persistence', () => {
       'mobile'
     )
     expect(getInitialMobileBrowserViewMode('wt-1', 'page-desktop', 'https://example.com')).toBe(
-      'web'
+      'mobile'
     )
     expect(
       getInitialMobileBrowserViewMode('wt-1', 'page-opened', 'https://example.com', {

@@ -52,6 +52,10 @@ export const PAIRED_DESKTOP_METHODS = [
   'runtime.clientEvents.unsubscribe',
   // Its shell has no network: the host that served the page fetches a Markdown file's remote images.
   'linkPreview.image',
+  // Tunnel frames arrive on this Mac's socket, so a relayed server could never receive them. The Mac reaches local
+  // and SSH workspaces itself; a server's workspace is unknown here, so the phone falls back to streaming.
+  'network.mobileBrowserTunnel',
+  'network.mobileBrowserTunnel.unsubscribe',
   'diagnostics.memory',
   'stats.summary',
   'ui.get',
