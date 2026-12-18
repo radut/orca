@@ -36143,8 +36143,7 @@
       "hostStopped": "{{host}} 已停止。请在 {{machine}} 上启动它以使用这些转发。",
       "hostAsleep": "{{host}} 已休眠。唤醒后，这些转发将恢复正常：在其上打开终端即可唤醒。",
       "hostNeedsUpdate": "需要先在 {{machine}} 上更新 {{host}}，这些转发才能正常工作。"
-    },
-    "transcriptUnavailable": "无法获取对话记录"
+    }
   },
   "rightSidebar": {
     "loadingNamedPanel": "正在加载 {{panel}}…",

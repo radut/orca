@@ -36790,8 +36790,7 @@
       "hostStopped": "{{host}} está detenido. Inícialo en {{machine}} para usar estos reenvíos.",
       "hostAsleep": "{{host}} está en reposo. Estos reenvíos volverán a funcionar cuando se reactive: abre una terminal en él para reactivarlo.",
       "hostNeedsUpdate": "{{host}} necesita una actualización en {{machine}} antes de que estos reenvíos funcionen."
-    },
-    "transcriptUnavailable": "Transcripción no disponible"
+    }
   },
   "rightSidebar": {
     "loadingNamedPanel": "Cargando {{panel}}…",
