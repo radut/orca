@@ -1360,7 +1360,13 @@
         "gitBlameToggleDescription": "Geçerli satırı en son kimin, ne zaman değiştirdiğini görün. Commit'i açmak için tıklayın.",
         "antigravityToggleDescription": "Etkin çalışma alanının abonelik kullanımı.",
         "copilotToggleDescription": "Copilot CLI hesabınızda kalan yapay zekâ kredileri.",
-        "deepseekToggleDescription": "Ön ödemeli API bakiyesi."
+        "deepseekToggleDescription": "Ön ödemeli API bakiyesi.",
+        "hostUsageTitle": "Ana bilgisayar kullanımı",
+        "hostUsageDescription": "Etkin çalışma alanının çalıştığı ana bilgisayarın CPU, bellek ve boş disk alanını gösterir.",
+        "hostUsageKeywordCpu": "cpu",
+        "hostUsageKeywordRam": "ram",
+        "hostUsageKeywordDisk": "disk",
+        "hostUsageToggleDescription": "Etkin ana bilgisayarın CPU yükünü, belleğini ve boş disk alanını gösterir. Ayrıntılar için tıklayın."
       },
       "menuBarIcon": {
         "description": "macOS menü çubuğundan Orca'ya erişin ve etkinliği kontrol edin.",
@@ -35621,6 +35627,22 @@
       "blockedUntilReset": "Sınır ({{window}}) {{duration}} içinde sıfırlanana kadar engellendi",
       "blockedUntilResetUnknown": "Sınır ({{window}}) sıfırlanana kadar engellendi",
       "cursorModelsPool": "Cursor Modelleri"
+    },
+    "hostUsage": {
+      "thisComputer": "Bu bilgisayar",
+      "cpuShort": "CPU %{{value}}",
+      "ramShort": "RAM {{value}}",
+      "diskShort": "{{value}} boş",
+      "aria": "{{host}} ana bilgisayar kullanımı: {{summary}}",
+      "tooltip": "{{host}} üzerindeki kullanım",
+      "cpuLabel": "CPU sayısı",
+      "loadLabel": "Yük (1 dk)",
+      "ramLabel": "Bellek",
+      "ramDetail": "{{total}} içinden {{used}} kullanımda",
+      "diskLabel": "Boş disk",
+      "agentsLabel": "Çalışan ajanlar",
+      "openInFleet": "Fleet’te göster",
+      "menuItem": "Ana Bilgisayar Kullanımı"
     }
   },
   "workspaceCleanup": {
