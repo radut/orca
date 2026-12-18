@@ -1,14 +1,13 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 import { pipeline } from 'node:stream'
-import { refuse } from './credential-gateway-access'
+import { refuse } from './credential-gateway-refusal'
+import { boundUpstream, logStreamEnd } from './credential-gateway-request-limits'
 
 const REGISTRY_HOST = 'registry.npmjs.org'
 const REGISTRY_URL = `https://${REGISTRY_HOST}/`
 /** Sent by the host's forwarder: the address its tools use for the credential gateway, e.g. http://127.0.0.1:6791. */
 export const GATEWAY_BASE_HEADER = 'x-orca-credential-gateway-base'
-/** The header under its name before the rename, from a host still on that build. */
-export const LEGACY_GATEWAY_BASE_HEADER = 'x-orca-relay-base'
 const MAX_METADATA_BYTES = 64 * 1024 * 1024
 const PATH = /^\/npm\/[A-Za-z0-9@%._\-/]*$/
 
@@ -18,7 +17,12 @@ function rewritesTarballs(contentType: string | undefined): boolean {
 }
 
 /** `/npm/…`: reads from the public registry (no publish, no login), tarball links kept on the credential gateway. */
-export function gatewayNpm(req: IncomingMessage, res: ServerResponse, ownUrl: string): void {
+export function gatewayNpm(
+  req: IncomingMessage,
+  res: ServerResponse,
+  ownUrl: string,
+  log?: (line: string) => void
+): void {
   const path = (req.url ?? '').split('?')[0]
   if (
     (req.method !== 'GET' && req.method !== 'HEAD') ||
@@ -28,7 +32,7 @@ export function gatewayNpm(req: IncomingMessage, res: ServerResponse, ownUrl: st
     refuse(res, 403, 'The credential gateway carries only registry reads.')
     return
   }
-  const base = req.headers[GATEWAY_BASE_HEADER] ?? req.headers[LEGACY_GATEWAY_BASE_HEADER]
+  const base = req.headers[GATEWAY_BASE_HEADER]
   const gatewayBase = `${typeof base === 'string' && /^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(base) ? base : ownUrl}/npm/`
   const upstream = httpsRequest(
     {
@@ -47,7 +51,7 @@ export function gatewayNpm(req: IncomingMessage, res: ServerResponse, ownUrl: st
         res.writeHead(answer.statusCode ?? 502, {
           'content-type': contentType ?? 'application/octet-stream'
         })
-        pipeline(answer, res, () => {})
+        pipeline(answer, res, logStreamEnd(log, 'registry read'))
         return
       }
       const chunks: Buffer[] = []
@@ -75,5 +79,6 @@ export function gatewayNpm(req: IncomingMessage, res: ServerResponse, ownUrl: st
   upstream.on('error', () =>
     refuse(res, 502, 'The credential gateway could not reach the registry.')
   )
+  boundUpstream(upstream, res)
   upstream.end()
 }

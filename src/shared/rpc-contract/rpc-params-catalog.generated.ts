@@ -855,8 +855,7 @@ import {
 } from './orca-account-params'
 import {
   GatewayClientCertPutParams,
-  GatewayClientCsrParams,
-  LegacyGatewayClientCertPutParams
+  GatewayClientCsrParams
 } from './orchestration/credential-gateway-params'
 import { ApprovalAnswerParams } from './orchestration/orchestration-approval-answer-params'
 import {
@@ -2737,10 +2736,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'projectHostSetup.update': ProjectHostSetupUpdate,
   'reference.find': ReferenceFind,
   'reference.list': ReferenceList,
-  'relayClient.certPut': LegacyGatewayClientCertPutParams,
-  'relayClient.csr': GatewayClientCsrParams,
-  'relayClient.reset': GatewayClientCsrParams,
-  'relayClient.toolConfig': GatewayClientCsrParams,
   'repo.add': RepoPath,
   'repo.addRemote': RepoAddRemote,
   'repo.baseRefDefault': RepoSelector,
