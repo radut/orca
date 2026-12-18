@@ -904,6 +904,8 @@
     "claudePlugins.list",
     "claudePlugins.listAvailable",
     "claudePlugins.run",
+    "claudeSettings.editUser",
+    "claudeSettings.readUser",
     "computer.capabilities",
     "computer.click",
     "computer.drag",

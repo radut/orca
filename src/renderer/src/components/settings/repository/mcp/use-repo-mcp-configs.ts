@@ -3,13 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useMountedRef } from '@/hooks/useMountedRef'
-import { composeWorktreeId, getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
-import {
-  getRepoExecutionHostId,
-  getRepoSshConnectionId,
-  getWorktreeExecutionHostId,
-  parseExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
 import {
   canInspectLocalMcpConfigRoot,
   inspectMcpConfigContent,
@@ -17,13 +10,6 @@ import {
   MCP_STARTER_CONFIG
 } from '../../../../../../shared/mcp/configuration/mcp-config'
 import { useAppStore } from '../../../../store/index'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useAppStoreWithHostStatuses } from '../../../../store/slices/runtime-status/views/use-runtime-status-view'
-import { selectRuntimeAwareSshStatus } from '../../../../store/slices/ssh/runtime-environment-ssh-selectors'
-import {
-  worktreeHostMatchOptions,
-  worktreeMatchesHost
-} from '../../../../store/slices/worktrees/listing/worktree-host-ownership'
 import { joinPath } from '../../../../lib/path'
 import { extractIpcErrorMessage } from '../../../../runtime/errors/ipc-error'
 import { isWindowsUserAgent } from '../../../../app-shell/platform/user-agent-platform'
@@ -37,14 +23,9 @@ import {
   assertFileWriteApplied,
   missingOrIdenticalPrecondition
 } from '../../../../../../shared/file-write/file-write-disk-precondition'
-import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../../../shared/worktree/types'
-import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import { appStoreActions } from '@/store/actions'
-
-const EMPTY_WORKTREES: Worktree[] = []
+import { useRepoWorktreeFileContext } from '../use-repo-worktree-file-context'
 
 export function useRepoMcpConfigs(repo: Repo) {
   const t = useTranslate()
@@ -52,27 +33,6 @@ export function useRepoMcpConfigs(repo: Repo) {
   const setActiveView = appStoreActions.setActiveView
   const setActiveWorktree = appStoreActions.setActiveWorktree
   const ensureWorktreeRootGroup = appStoreActions.ensureWorktreeRootGroup
-  const activeWorktreeId = useAppStoreKey('activeWorktreeId')
-  const repos = useAppStoreKey('repos')
-  const allWorktreesForRepo = useAppStore(
-    (state) => selectWorktreesByRepo(state)[repo.id] ?? EMPTY_WORKTREES
-  )
-  // Paths belong to the repo row’s host, independent of focused host.
-  const repoHostId = getRepoExecutionHostId(repo)
-  const repoHost = parseExecutionHostId(repoHostId)
-  const runtimeEnvironmentId = repoHost?.kind === 'runtime' ? repoHost.environmentId : null
-  const connectionId = getRepoSshConnectionId(repo) ?? undefined
-  const worktreesForRepo = useMemo(() => {
-    const options = worktreeHostMatchOptions({ repos }, repo.id, repoHostId)
-    return allWorktreesForRepo.filter((worktree) =>
-      worktreeMatchesHost(worktree, repoHostId, options)
-    )
-  }, [allWorktreesForRepo, repo.id, repoHostId, repos])
-  const sshConnectionStatus = useAppStoreWithHostStatuses((state, statuses) =>
-    connectionId
-      ? selectRuntimeAwareSshStatus(state, statuses, runtimeEnvironmentId, connectionId)
-      : null
-  )
   const [configs, setConfigs] = useState<LoadedMcpConfigInspection[]>([])
   const [loading, setLoading] = useState(true)
   const [createConfirm, setCreateConfirm] = useState(false)
@@ -84,35 +44,15 @@ export function useRepoMcpConfigs(repo: Repo) {
   )
 
   const isWindows = isWindowsUserAgent()
-  const targetWorktree = useMemo((): Pick<Worktree, 'id' | 'path' | 'hostId'> => {
-    if (activeWorktreeId && getRepoIdFromWorktreeId(activeWorktreeId) === repo.id) {
-      const active = worktreesForRepo.find((worktree) => worktree.id === activeWorktreeId)
-      if (active) {
-        return active
-      }
-      // Another host’s active row cannot lend this repo its worktree ID.
-      if (!allWorktreesForRepo.some((worktree) => worktree.id === activeWorktreeId)) {
-        return { id: activeWorktreeId, path: repo.path }
-      }
-    }
-    return (
-      worktreesForRepo.find((worktree) => worktree.isMainWorktree) ??
-      worktreesForRepo.find((worktree) => worktree.path === repo.path) ??
-      worktreesForRepo[0] ?? { id: composeWorktreeId(repo.id, repo.path), path: repo.path }
-    )
-  }, [activeWorktreeId, allWorktreesForRepo, repo.id, repo.path, worktreesForRepo])
-  const targetWorktreeId = targetWorktree.id
-  const targetRootPath = targetWorktree.path
-  const targetHostId = getWorktreeExecutionHostId(targetWorktree, repo)
-  const fileContext = useMemo(
-    (): RuntimeFileOperationArgs => ({
-      target: runtimeTargetForOwnerEnvironment(runtimeEnvironmentId),
-      worktreeId: targetWorktreeId,
-      worktreePath: targetRootPath,
-      connectionId
-    }),
-    [connectionId, runtimeEnvironmentId, targetRootPath, targetWorktreeId]
-  )
+  const {
+    connectionId,
+    runtimeEnvironmentId,
+    sshConnectionStatus,
+    targetWorktreeId,
+    targetRootPath,
+    targetHostId,
+    fileContext
+  } = useRepoWorktreeFileContext(repo)
   const detectedCount = useMemo(() => configs.filter((config) => config.exists).length, [configs])
   const inspectionUnavailable = inspectionUnavailableMessage !== null
   const visibleConfigs = useMemo(
