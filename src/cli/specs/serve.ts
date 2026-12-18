@@ -103,9 +103,9 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
       'macOS writes a LaunchAgent; Linux writes a systemd user unit. Both run `orca serve --supervise --no-pairing` for this profile, so the server restarts with growing delays and gives up after repeated failures instead of looping.',
       'The service never prints a pairing link to its log. Pair clients with `orca pair` while it runs, or from the desktop app.',
       'On Linux the service stops at logout unless lingering is on (`loginctl enable-linger`); install reports it.',
+      'Windows registers a per-user Task Scheduler task that starts at logon and runs `orca.exe serve --no-pairing` without --supervise (not available on Windows yet), so Task Scheduler restarts it up to 5 times, a minute apart. The task runs through `conhost.exe --headless` to keep the console hidden; some endpoint security tools flag that pattern. It serves only the default profile, because a task cannot set ORCA_USER_DATA_PATH.',
       "Reinstalling replaces the unit and clears a previous give-up. --command defaults to the installed Orca app's `orca` command on PATH (`orca-ide` on Linux) and must not be a launcher tied to one Orca version. --dry-run prints the unit without installing it.",
-      "Needs the Orca app installed on this machine. The `orca` command in an Orca terminal on an SSH host belongs to that connection's server and cannot install a service.",
-      'Not available on Windows yet.'
+      "Needs the Orca app installed on this machine. The `orca` command in an Orca terminal on an SSH host belongs to that connection's server and cannot install a service."
     ],
     examples: [
       'orca serve service install',
