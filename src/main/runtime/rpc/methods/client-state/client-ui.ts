@@ -1,3 +1,4 @@
+import { showManagedDisabledAgents } from '../../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { normalizeJiraQuickFilterState } from '../../../../../shared/jira/jira-quick-filters'
 import { JiraQuickFilterStateParam } from '../../../../../shared/rpc-contract/jira/jira-quick-filter-params'
 import {
@@ -98,7 +99,10 @@ export const CLIENT_UI_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: null,
-    handler: (_params, { runtime }) => ({ settings: runtime.getClientAgentLaunchSettings() })
+    // Agents the host's policy blocks read as disabled, so every client's pickers leave them out.
+    handler: (_params, { runtime }) => ({
+      settings: showManagedDisabledAgents(runtime.getClientAgentLaunchSettings())
+    })
   }),
   defineMethod({
     name: 'settings.mutateAgentLaunch',
@@ -106,7 +110,7 @@ export const CLIENT_UI_METHODS = [
     share: 'not-shared',
     params: AgentLaunchSettingsMutation,
     handler: async (params, { runtime }) => ({
-      settings: await runtime.mutateClientAgentLaunchSettings(params)
+      settings: showManagedDisabledAgents(await runtime.mutateClientAgentLaunchSettings(params))
     })
   }),
   defineMethod({

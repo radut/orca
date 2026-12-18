@@ -29,11 +29,44 @@ For enterprise control over plugin sources, see [Centrally managed catalogs](/do
 
 Key names are matched case-insensitively (`RequireSignIn` and `requireSignIn` are both accepted).
 
+## Agent restrictions (enforced by the host)
+
+These keys restrict what agents may do. They are enforced by the Orca process that runs the agents (Orca Desktop for local work, `orcad` / `orca serve` for remote hosts and pool workers) on its own machine, for every client: desktop, CLI, and mobile. A modified client cannot bypass them, because the host refuses the request.
+
+| Key                        | Type                                                              | Default    | Behavior                                                                                                                                                                                                                                                                        |
+| -------------------------- | ----------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `allowedAgents`            | `string[]` or comma-separated string (`REG_MULTI_SZ` or `REG_SZ`) | _Optional_ | Only these agents (Orca agent ids such as `claude`, `codex`, `gemini`) start, in terminals or chats. Other agents disappear from agent pickers, and existing chats of other agents can't start their agent. Must not be empty.                                                  |
+| `disableBypassPermissions` | Boolean (or DWORD `1`)                                            | `false`    | Agents can't run in Full access. Terminal launches whose arguments, command override, or environment carry a bypass or any custom permission flag are refused. Chats saved in Full access run at the agent's broadest other mode, and Full access is locked in the chat picker. |
+| `allowedMcpServers`        | `string[]` or comma-separated string (`REG_MULTI_SZ` or `REG_SZ`) | _Optional_ | Only MCP servers with these names can be added to the host's MCP server list or given to agents. An empty list allows none.                                                                                                                                                     |
+
+Example `/etc/orca/managed-policy.json`:
+
+```json
+{
+  "allowedAgents": ["claude", "codex"],
+  "disableBypassPermissions": true,
+  "allowedMcpServers": ["github", "linear"]
+}
+```
+
+A policy with only these keys doesn't require sign-in. Unknown agent ids in `allowedAgents` are allowed by the parser but never match an agent, so a policy written for a newer Orca never widens access. A malformed value fails closed like the other keys.
+
+Refusals name the policy, for example `Agent gemini is not allowed by your organization's policy.` On remote hosts, put the policy on the host machine: that host's policy governs the chats and terminals it runs.
+
+What these keys don't cover:
+
+- A shell is still a shell: someone can type an agent's command into a terminal. Pin each agent CLI with its own managed settings as well (for example Claude Code's `managed-settings.json` with `permissions.disableBypassPermissionsMode`, and `managed-mcp.json`).
+- Chats set to follow the agent's own permission settings keep doing so.
+- MCP servers in an agent's own config files are managed by that agent, not by Orca.
+- `allowedMcpServers` matches server names, not addresses or commands: anyone who can edit the host's MCP server list can point an allowed name at another server. Pair it with the agent's own managed MCP settings where the destination matters.
+- Model choice and network access happen inside the agent's process; use the agent's own managed settings.
+
 ## Security model
 
 - **Fail-closed:** If an OS managed policy exists but is malformed, symlinked, or unreadable, Orca locks with a policy error rather than falling back to unmanaged mode.
 - **Endpoint pinning:** On packaged builds with an active managed policy, `ORCA_CLOUD_*` environment overrides are ignored.
 - **Full-surface gating:** While non-compliant, Orca blocks the workspace shell, direct PTY IPC, and non-auth `orcad` / CLI RPCs.
+- **Load at startup:** Orca and `orcad` read the policy when they start. Restart them after changing it.
 
 ## Deploying with Orca Cloud
 

@@ -23990,7 +23990,8 @@
         "uploadIncomplete": "{{name}} didn't finish uploading. {{reason}}",
         "permissionCycleShortcut": "{{shortcut}} to cycle",
         "effortChanged": "Effort: {{level}}",
-        "permissionModeChanged": "Mode: {{mode}}"
+        "permissionModeChanged": "Mode: {{mode}}",
+        "permissionBlockedByOrganization": "Blocked by your organization's policy on this host"
       },
       "tool": {
         "exitCode": "exit {{value0}}",
