@@ -1,3 +1,4 @@
+import { AgentLoginSystemDefaultName } from '../login-slots/AgentLoginSystemDefaultName'
 import type { Translate } from '@/i18n/use-translate'
 import { selectCodexProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
 import { AccountCard } from '../account-card'
@@ -49,7 +50,7 @@ export function renderCodexSystemDefaultButton(
         })
   return (
     <AccountCard
-      title={title}
+      title={<AgentLoginSystemDefaultName agent="codex" target={accountOwner} fallback={title} />}
       label={joinAccountDetails(['Codex', title, systemCodexIdentity?.email, accountRuntime.label])}
       selecting={codexAction === 'select:system'}
       info={reading && <AccountUsageDetails limits={reading} />}

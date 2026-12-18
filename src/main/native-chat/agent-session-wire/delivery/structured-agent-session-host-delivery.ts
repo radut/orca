@@ -21,7 +21,6 @@ import {
   launchToolsRefreshDue,
   type StructuredAgentSessionDeliveryLoopDeps
 } from './structured-agent-session-delivery-loop-deps'
-import type { StructuredAgentSessionStartClaim } from '../startup/structured-agent-session-agent-start'
 import type { StructuredAgentSessionStartReadiness } from '../startup/structured-agent-session-start-readiness'
 import type {
   StructuredAgentSessionHostDeps,
@@ -41,6 +40,7 @@ import {
 } from './structured-agent-session-outgrown-retirement'
 import { closeWhatTheUserClosed } from '../structured-agent-session-user-closed-sends'
 import { recoverStructuredAgentSessionKeptOpen } from '../host/structured-agent-session-kept-at-open'
+import { createLinkedAccountRestarts, type StartProviderChild } from './linked-chat-restarts'
 import { StructuredAgentSessionKeptOpens } from './structured-agent-session-kept-open-reconciler'
 import type { StructuredAgentSessionAcquireAborts } from '../startup/structured-agent-session-acquire-aborts'
 import type { StructuredAgentSessionStopEnding } from '../termination/structured-agent-session-host-stop-event'
@@ -66,10 +66,7 @@ export function createStructuredAgentSessionConversationDelivery(input: {
   sessions: Map<string, StructuredAgentSessionHostSession>
   serialize: <T>(sessionId: string, task: () => Promise<T>) => Promise<T>
   trackStart: <T>(start: Promise<T>) => Promise<T>
-  startProviderChild: (
-    sessionId: string,
-    startedFor: string
-  ) => Promise<StructuredAgentSessionStartClaim>
+  startProviderChild: StartProviderChild
   readiness: (
     sessionId: string,
     child: StructuredAgentSessionProviderChildIdentity
@@ -117,6 +114,7 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     stopOutgrownAgent: (sessionId, onlyIf) =>
       stopAgent(sessionId, { cause: 'evict', resting: true, ...(onlyIf ? { onlyIf } : {}) })
   })
+  const linkedRestarts = createLinkedAccountRestarts(input, () => loop, retireOutgrownChild)
   const openConversation = (id: string) =>
     openStructuredAgentSessionConversation({ deps, sessions, adoptOpened }, id)
   const pendingGoneRunRepairs = createStructuredAgentSessionPendingGoneRunRepairs(input)
@@ -127,7 +125,7 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     wakeDelivery: (id) => void loop.wake(id)
   })
   const loop = new StructuredAgentSessionDeliveryLoop({
-    activityChanged: (id) => sessions.get(id)?.workChanged?.(),
+    activityChanged: linkedRestarts.wakeFirst((id) => sessions.get(id)?.workChanged?.()),
     sessions,
     adapter: deps.adapter,
     agents: deps.agents,
@@ -268,7 +266,8 @@ export function createStructuredAgentSessionConversationDelivery(input: {
         )
     }
   })
-  return {
+  // A linked login's chat restarts on the same session; others wait for their next send.
+  return linkedRestarts.around({
     loop,
     pendingGoneRunRepairs,
     closed: (sessionId: string) => {
@@ -302,5 +301,5 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     },
     open: (sessionId: string, options?: StructuredAgentSessionConversationOpenOptions) =>
       openStructuredAgentSessionConversation({ deps, sessions, adoptOpened }, sessionId, options)
-  }
+  })
 }
