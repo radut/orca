@@ -19,6 +19,7 @@ import {
   MobileAgentSectionList,
   type AgentSectionListActions
 } from '../../agents/MobileAgentSectionList'
+import { useAgentlessWorkspacesSection } from '../../agents/MobileAgentListWorkspaceRows'
 import type { ActionSheetAction } from '../../components/sheets/ActionSheetModal'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { NavBarButton } from '../../components/nav-bar/NavBarButton'
@@ -110,6 +111,14 @@ export function MobileHomeAgentsTab(props: {
     [activeAgentList, view, hostFilter, filterQuery]
   )
   const nameDesktops = hosts.length > 1 && hostFilter === null
+  const workspacesSection = useAgentlessWorkspacesSection({
+    agentList: activeAgentList,
+    hostFilter,
+    query: filterQuery,
+    hosts,
+    nameDesktop: nameDesktops,
+    first: list.sections.length === 0
+  })
   // Bulk actions reach every row the list holds, never only the shown slice.
   const listed = useMemo(() => agentListRowsIn(list.sections), [list.sections])
   const unreadRows = useMemo(() => listed.filter((row) => row.unread === true), [listed])
@@ -311,7 +320,16 @@ export function MobileHomeAgentsTab(props: {
         actions={sectionActions}
         onClearDone={clearDone}
         tabTitle={tabTitle}
-        empty={data.hostCatalogLoaded ? <View style={styles.content}>{emptyState()}</View> : null}
+        empty={
+          data.hostCatalogLoaded ? (
+            <View style={styles.content}>{workspacesSection ?? emptyState()}</View>
+          ) : null
+        }
+        footer={
+          list.sections.length > 0 && workspacesSection ? (
+            <View style={styles.content}>{workspacesSection}</View>
+          ) : null
+        }
         contentContainerStyle={[
           { paddingBottom: barHeight + spacing.sm },
           isWideLayout && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' }

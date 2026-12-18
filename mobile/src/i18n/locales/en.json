@@ -9924,7 +9924,8 @@
       "more": "More"
     },
     "search": {
-      "placeholder": "Search agents"
+      "placeholder": "Search agents and workspaces",
+      "noAgent": "No agent"
     },
     "sections": {
       "needsYou": "Needs you",
@@ -9940,7 +9941,8 @@
       "idle": "Idle",
       "results": "Results",
       "needYouCount_one": "{{count}} needs you",
-      "needYouCount_other": "{{count}} need you"
+      "needYouCount_other": "{{count}} need you",
+      "workspaces": "Workspaces"
     },
     "swipe": {
       "read": "Read",
