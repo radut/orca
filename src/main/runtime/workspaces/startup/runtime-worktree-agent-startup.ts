@@ -28,6 +28,7 @@ import {
 import { agentCommandOverrideDetectionOptions } from '../../../preflight/installed-agent-detection'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { RuntimeManagedWorktreeCreateArgs } from '../creation/runtime-managed-worktree-create-types'
+import { declineProjectMcpForNewWorktree } from '../../../claude/configuration/claude-project-mcp-decline'
 
 export type WorktreeStartupDraftPaste = { agent: TuiAgent; content: string }
 export type WorktreeStartupFollowup = {
@@ -189,6 +190,9 @@ export async function buildWorktreeStartupForAgent(
     onPromptCarry?: (carried: boolean) => void
     /** Plan the full line at any size; onPromptCarry still reports a prompt the plan moved after startup. */
     forceLine?: true
+    /** Host account routing and this launch's account, over Orca's env; the new worktree's base. */
+    launchEnv?: Readonly<Record<string, string>>
+    baseRef?: string | undefined
   }
 ): Promise<{
   agent: TuiAgent
@@ -201,7 +205,7 @@ export async function buildWorktreeStartupForAgent(
     throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
   }
   const { platform, shell, launchRuntime } = environment.getLaunchRuntime(agent)
-  const resolvedInputs = resolveAgentStartupPlanInputs({
+  const settingsInputs = resolveAgentStartupPlanInputs({
     agent,
     settings,
     platform,
@@ -214,7 +218,7 @@ export async function buildWorktreeStartupForAgent(
       environment.sessionOptions ?? environment.toSessionOptions(environment.launchPreferences)
   })
   const prepared = await prepareWorktreeModelStartupInputs({
-    inputs: resolvedInputs,
+    inputs: await declineProjectMcpForNewWorktree(settingsInputs, repo, environment),
     cwd: repo.path,
     isWsl: !(launchRuntime instanceof Error) && isWslShellName(launchRuntime.pty.shellOverride)
   })
