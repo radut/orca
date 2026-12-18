@@ -29,6 +29,7 @@ import { AUTOMATION_METHODS } from './automations/automations'
 import { AUTOMATIC_WORK_METHODS } from './automations/automatic-work'
 import { ARTIFACT_METHODS } from './artifacts/artifacts'
 import { SKILL_METHODS } from './skills/skills'
+import { CLAUDE_PLUGIN_METHODS } from './skills/claude-plugins'
 import { LINK_PREVIEW_METHODS } from './link-preview/link-preview'
 import { DIAGNOSTICS_METHODS } from './host-management/diagnostics'
 import { MANAGED_SERVER_METHODS } from './host-management/managed-server'
@@ -167,6 +168,7 @@ const SERVICE_RPC_METHODS = [
   ...COMPUTER_METHODS,
   ...AUTOMATIC_WORK_METHODS,
   ...SKILL_METHODS,
+  ...CLAUDE_PLUGIN_METHODS,
   ...LINK_PREVIEW_METHODS,
   ...DIAGNOSTICS_METHODS,
   ...MANAGED_SERVER_METHODS,
