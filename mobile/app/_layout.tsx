@@ -48,6 +48,8 @@ import { useFollowDeviceUiLocale } from '../src/i18n/use-follow-device-ui-locale
 import { startMobileUiLanguage, UI_LANGUAGE_STORAGE_KEY } from '../src/i18n/ui-language-preference'
 import { multiGetAsyncStorage } from '../src/storage/async-storage-batch'
 import { FEED_PREVIEW_LAYOUT_KEY, seedFeedPreviewLayout } from '../src/home/feed-preview-layout'
+import { readDeviceDateTimeRegion } from '../src/i18n/device-date-time-region'
+import { setOsDateTimeRegion } from '../../src/shared/i18n/regional-date-time-format'
 import { subscribeMobileUiLanguage } from '../src/i18n/mobile-i18n'
 import { startDeviceStore } from '../src/device-store/device-store'
 import { startJsStallWatch } from '../src/diagnostics/js-stall-watch'
@@ -77,6 +79,8 @@ const appearanceReady = startMobileAppearance(
 const languageReady = startMobileUiLanguage(bootPreferences.then(([, language = null]) => language))
 // Feed's last shape rides the same read, so its first frame keeps each section's room.
 seedFeedPreviewLayout(bootPreferences.then(([, , layout = null]) => layout))
+// Before any screen formats a date; pages get it in their init.
+setOsDateTimeRegion(readDeviceDateTimeRegion())
 
 // Create orca-desktop channel at boot: background FCM can arrive before socket subscription, and Android drops unknown-channel pushes.
 void ensureDesktopNotificationChannel().catch(() => {})
