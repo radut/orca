@@ -19,11 +19,10 @@ function message(id: string): NativeChatMessage {
   }
 }
 
-let renderer: ReactTestRenderer | undefined
+const renderers: ReactTestRenderer[] = []
 
 afterEach(() => {
-  act(() => renderer?.unmount())
-  renderer = undefined
+  act(() => renderers.splice(0).forEach((renderer) => renderer.unmount()))
 })
 
 async function mount() {
@@ -56,7 +55,7 @@ async function mount() {
     return null
   }
   await act(async () => {
-    renderer = create(createElement(Harness))
+    renderers.push(create(createElement(Harness)))
   })
   const current = () => {
     if (!state) {

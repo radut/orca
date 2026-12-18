@@ -1123,10 +1123,7 @@
       "cardLayout": "Layout a schede",
       "showProperties": "Mostra proprietà",
       "cardDisplay": "Visualizzazione schede",
-      "showSleeping": "In sospensione",
       "exceptDefaultBranch": "Tranne il branch predefinito",
-      "showDefaultBranch": "Branch predefinito",
-      "show": "Mostra",
       "localMac": "Mac locale",
       "localWindows": "Windows locale",
       "localLinux": "Linux locale",
@@ -1136,10 +1133,6 @@
       "done": "Fine",
       "reset": "Ripristina",
       "computers": "Computer",
-      "showAutomationWorkspaces": "Automazioni",
-      "showCliWorkspaces": "CLI",
-      "showOtherDevicesWorkspaces": "Altri dispositivi",
-      "showNoBranch": "Nessun branch",
       "saving": "Salvataggio…",
       "stillSaving": "Salvataggio in corso…",
       "clearProjectFilter": "Rimuovi il filtro del progetto"
@@ -3696,9 +3689,6 @@
       "yes": "Sì"
     },
     "tabsSheet": {
-      "needsYou": "Richiede te",
-      "working": "In corso",
-      "everythingElse": "Tutto il resto",
       "closeTab": "Chiudi {{title}}",
       "panes_one": "{{count}} riquadro",
       "panes_other": "{{count}} riquadri",
@@ -3707,7 +3697,6 @@
       "stopWaiting": "{{title}} ti aspetta. Chiudere la scheda lo interrompe.",
       "stopWorking": "{{title}} sta ancora lavorando. Chiudere la scheda lo interrompe.",
       "stopConfirm": "Ferma e chiudi",
-      "olderCount": "{{count}} più vecchi",
       "closeFinished_one": "Chiudi {{count}} scheda terminata",
       "closeFinished_other": "Chiudi {{count}} schede terminate",
       "closeFinished_many": "Chiudi {{count}} schede terminate",
@@ -3811,7 +3800,6 @@
     },
     "composer": {
       "addToMessage": "Aggiungi al messaggio",
-      "attachImage": "Allega immagine",
       "askAnything": "Chiedi qualsiasi cosa",
       "cancelEditing": "Annulla modifica",
       "saveEditedMessage": "Salva il messaggio modificato",
@@ -3907,7 +3895,6 @@
       "closed": "Non inviato prima della chiusura di Orca"
     },
     "sessionOptionPickers": {
-      "workingAnnouncement": "L’agente sta lavorando. Le impostazioni del modello si sbloccano al termine di questo turno.",
       "title": "Opzioni chat",
       "modelFullAccessLabel": "Modello, {{value}}, accesso completo",
       "modelLabel": "Modello, {{value}}",
