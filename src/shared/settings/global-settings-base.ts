@@ -54,6 +54,7 @@ import type { UiLanguageSettings } from '../i18n/ui-language-settings'
 import type { ChatDeleteSettings } from '../agent-session/chat-deletion/orca-chat-delete'
 import type { MobilePairingRelaySettings } from '../remote-runtime/pairing/mobile-pairing-relay-settings'
 import type { UpdateGlobalSettings } from '../updater/automatic-update-mode'
+import type { AutomationRunCloseSettings } from '../automations/history/automation-run-session'
 import type { AutomaticAccountSwitchSettings } from './host-owned-settings'
 import type { GeminiUsageSettings } from '../agent-usage/gemini-usage-settings'
 import type { UncHostGlobalSettings } from '../file-access/unc-host'
@@ -82,6 +83,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   UncHostGlobalSettings &
   TerminalDividerSettings &
   TerminalPredictiveEchoGlobalSettings &
+  AutomationRunCloseSettings &
   GeminiUsageSettings &
   UpdateGlobalSettings &
   WorkspaceChatHistorySettings &
