@@ -248,7 +248,7 @@ export function WorktreeContextMenuPopup({
               <WorktreeChatForkMenuItems worktreeId={worktree.id} disabled={isDeleting} />
               <WorktreeMoveToHostMenuItem
                 worktreeId={worktree.id}
-                isFolder={folderWorkspaceId !== null}
+                folderWorkspaceId={folderWorkspaceId}
                 agentPaneKey={openedFromAgentRow ? agentRowPaneKey(agentRow) : null}
                 disabled={isDeleting}
                 onPick={setHostMove}
