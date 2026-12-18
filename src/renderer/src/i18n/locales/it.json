@@ -4931,7 +4931,6 @@
         "setupFailedShort": "Non riuscito",
         "setupExitCode": "Codice di uscita {{code}}",
         "localOnly": "Solo locale",
-        "needsGitRepo": "Serve un repo Git",
         "editingPreset": "Modifica del preset",
         "unsavedChanges": "Modifiche non salvate",
         "unsavedPresetCreateHint": "Modifiche al preset non salvate. Salvale o annullale in Avanzate per creare."
