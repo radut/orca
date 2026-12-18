@@ -82,7 +82,8 @@ const ids = {
   mixedChat: chat(5),
   bobsChat: chat(6),
   unrecordedChat: chat(7),
-  alicesOtherBotChat: chat(8)
+  alicesOtherBotChat: chat(8),
+  deletedChat: chat(9)
 }
 const SESSIONS: { id: string; bot: typeof SHARED; actsFor: BotRequestAsker[] | null }[] = [
   { id: ids.alicesChat, bot: SHARED, actsFor: [alice] },
@@ -112,7 +113,7 @@ beforeEach(() => {
   directory = mkdtempSync(join(tmpdir(), 'bot-share-admission-'))
   db = new OrchestrationDb(join(directory, 'orchestration.db'))
   runtime = new OrcaRuntimeService()
-  vi.spyOn(runtime, 'getOrchestrationDb').mockReturnValue(db)
+  Object.assign(runtime, { getOrchestrationDb: () => db, getExistingOrchestrationDb: () => db })
   // The guard opens the chat host first; this one is already installed below.
   vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockRejectedValue(new Error('installed'))
   const linkedBot = (bot: typeof SHARED): Bot =>
@@ -191,6 +192,9 @@ beforeEach(() => {
       // Every chat on the host, as the owner's own stream carries them.
       subscribeStatus: ({ emit }: { emit: (event: unknown) => void }) => {
         const summary = (sessionId: string) => ({ sessionId, agent: 'claude' })
+        // Removal tombstones replay ahead of a reconnecting reader's snapshot: closed chats still on
+        // record, and one deleted while the reader was away.
+        emit({ type: 'removed', sessionIds: [ids.deletedChat, ...SESSIONS.map(({ id }) => id)] })
         emit({
           type: 'snapshot',
           sessions: SESSIONS.map(({ id }) => summary(id)),
@@ -200,6 +204,9 @@ beforeEach(() => {
         for (const { id } of SESSIONS) {
           emit({ type: 'status', session: summary(id) })
         }
+        // Out of scope with its record kept, a chat this stream was sent still leaves it.
+        workspaceOf.set(ids.alicesChat, folderWorkspaceKey(OTHER.folderWorkspaceId))
+        emit({ type: 'removed', sessionIds: SESSIONS.map(({ id }) => id) })
         return () => {}
       }
     } as unknown as StructuredAgentSessionHost
@@ -337,7 +344,8 @@ const StatusEvent = z.discriminatedUnion('type', [
     conversationNames: z.array(Session),
     namingActiveSessionIds: z.array(z.string())
   }),
-  z.object({ type: z.literal('status'), session: Session })
+  z.object({ type: z.literal('status'), session: Session }),
+  z.object({ type: z.literal('removed'), sessionIds: z.array(z.string()) })
 ])
 
 async function streamStatus(): Promise<string[]> {
@@ -354,7 +362,9 @@ async function streamStatus(): Promise<string[]> {
                 ...event.conversationNames.map((note) => `name:${note.sessionId}`),
                 ...event.namingActiveSessionIds.map((sessionId) => `naming:${sessionId}`)
               ]
-            : [`status:${event.session.sessionId}`])
+            : event.type === 'status'
+              ? [`status:${event.session.sessionId}`]
+              : event.sessionIds.map((sessionId) => `removed:${sessionId}`))
         )
       }
     },
@@ -711,14 +721,12 @@ describe('the share guard', () => {
     expect(errorCode(await call('bots.chats.seen', undefined))).toBe('forbidden')
   })
 
-  it('streams a teammate the status of every chat of the shared agent alone', async () => {
+  it('streams a teammate the status and removals of every chat of the shared agent alone', async () => {
     const theirs = SESSIONS.filter((session) => session.bot === SHARED).map((session) => session.id)
-    expect(await streamStatus()).toEqual([
-      ...theirs.map((id) => `snapshot:${id}`),
-      ...theirs.map((id) => `name:${id}`),
-      ...theirs.map((id) => `naming:${id}`),
-      ...theirs.map((id) => `status:${id}`)
-    ])
+    const frames = ['removed', 'snapshot', 'name', 'naming', 'status', 'removed']
+    const live = frames.flatMap((kind) => theirs.map((id) => `${kind}:${id}`))
+    // A replayed removal hides another bot's closed chat but still clears a deleted chat's row.
+    expect(await streamStatus()).toEqual([`removed:${ids.deletedChat}`, ...live])
   })
 
   it('gives a teammate the shared bot’s roster line with where it is linked, without its SOUL.md', async () => {
@@ -769,83 +777,81 @@ describe('the share guard', () => {
     // The shared agent's connectors are teammate-connectors.test.ts's.
     const connectors = /^(bots\.(composio|googleSetup|slack|tools)|google|webhooks)\./
     const shared = botShareMethodNames().filter((name) => !connectors.test(name))
-    expect(shared.sort()).toEqual(
-      [
-        'agentSession.cancel',
-        'agentSession.currentRequests',
-        'agentSession.earlierOperations',
-        'agentSession.find',
-        'agentSession.history',
-        'agentSession.item',
-        'agentSession.liveTextShown',
-        'agentSession.modelCatalog',
-        'agentSession.options',
-        'agentSession.queuedMessageDelete',
-        'agentSession.queuedMessageEditHold',
-        'agentSession.queuedMessageMove',
-        'agentSession.queuedMessageSend',
-        'agentSession.queuedMessageUpdate',
-        'agentSession.queuedMessagesResume',
-        'agentSession.queuedMessagesSendAll',
-        'agentSession.readCardStates',
-        'agentSession.readVisual',
-        'agentSession.readVisualImage',
-        'agentSession.writeCardState',
-        'agentSession.respondToApproval',
-        'agentSession.respondToQuestion',
-        'agentSession.send',
-        'agentSession.setOption',
-        'agentSession.setTargetSelection',
-        'agentSession.subscribe',
-        'agentSession.subscribeStatus',
-        'agentSession.unsubscribe',
-        'agentSessionAttachment.read',
-        'agentSessionAttachment.readTextChunk',
-        'agentSessionAttachment.uploadAbort',
-        'agentSessionAttachment.uploadAppend',
-        'agentSessionAttachment.uploadCommit',
-        'agentSessionAttachment.uploadStart',
-        'agentSessionAttachment.uploadStream',
-        'bots.agentChoices',
-        'bots.avatar.read',
-        'bots.chat.open',
-        'bots.chat.reset',
-        'bots.chatTree',
-        'bots.chats',
-        'bots.chats.own',
-        'bots.chats.search',
-        'bots.items.owner.comment',
-        'bots.items.owner.list',
-        'bots.items.owner.mark',
-        'bots.items.owner.opened',
-        'bots.items.owner.reassign',
-        'bots.items.owner.show',
-        'bots.items.owner.snooze',
-        'bots.items.owner.status',
-        'bots.list',
-        'bots.offer.answer',
-        'bots.roster',
-        'bots.session.start',
-        'botShare.provisionPhone',
-        'botShare.revokePhone',
-        'pairing.getEndpoints',
-        'pairing.provisionRelay',
-        'status.get',
-        'bots.activity',
-        'bots.discord.state',
-        'bots.github.state',
-        'bots.linear.state',
-        'files.list',
-        'files.read',
-        'files.readChunk',
-        'files.readDir',
-        'files.readPreview',
-        'files.searchPaths',
-        'files.stat',
-        'files.watch',
-        'bots.update'
-      ].sort()
-    )
+    expect(shared.sort()).toEqual([
+      'agentSession.cancel',
+      'agentSession.currentRequests',
+      'agentSession.earlierOperations',
+      'agentSession.find',
+      'agentSession.history',
+      'agentSession.item',
+      'agentSession.liveTextShown',
+      'agentSession.modelCatalog',
+      'agentSession.options',
+      'agentSession.queuedMessageDelete',
+      'agentSession.queuedMessageEditHold',
+      'agentSession.queuedMessageMove',
+      'agentSession.queuedMessageSend',
+      'agentSession.queuedMessageUpdate',
+      'agentSession.queuedMessagesResume',
+      'agentSession.queuedMessagesSendAll',
+      'agentSession.readCardStates',
+      'agentSession.readVisual',
+      'agentSession.readVisualImage',
+      'agentSession.respondToApproval',
+      'agentSession.respondToQuestion',
+      'agentSession.send',
+      'agentSession.setOption',
+      'agentSession.setTargetSelection',
+      'agentSession.subscribe',
+      'agentSession.subscribeStatus',
+      'agentSession.unsubscribe',
+      'agentSession.writeCardState',
+      'agentSessionAttachment.read',
+      'agentSessionAttachment.readTextChunk',
+      'agentSessionAttachment.uploadAbort',
+      'agentSessionAttachment.uploadAppend',
+      'agentSessionAttachment.uploadCommit',
+      'agentSessionAttachment.uploadStart',
+      'agentSessionAttachment.uploadStream',
+      'botShare.provisionPhone',
+      'botShare.revokePhone',
+      'bots.activity',
+      'bots.agentChoices',
+      'bots.avatar.read',
+      'bots.chat.open',
+      'bots.chat.reset',
+      'bots.chatTree',
+      'bots.chats',
+      'bots.chats.own',
+      'bots.chats.search',
+      'bots.discord.state',
+      'bots.github.state',
+      'bots.items.owner.comment',
+      'bots.items.owner.list',
+      'bots.items.owner.mark',
+      'bots.items.owner.opened',
+      'bots.items.owner.reassign',
+      'bots.items.owner.show',
+      'bots.items.owner.snooze',
+      'bots.items.owner.status',
+      'bots.linear.state',
+      'bots.list',
+      'bots.offer.answer',
+      'bots.roster',
+      'bots.session.start',
+      'bots.update',
+      'files.list',
+      'files.read',
+      'files.readChunk',
+      'files.readDir',
+      'files.readPreview',
+      'files.searchPaths',
+      'files.stat',
+      'files.watch',
+      'pairing.getEndpoints',
+      'pairing.provisionRelay',
+      'status.get'
+    ])
     const scoped = ALL_RPC_METHODS.filter(
       (method) => method.share !== 'not-shared' && method.share.kind === 'scoped'
     ).map((method) => method.name)

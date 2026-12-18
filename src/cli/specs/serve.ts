@@ -37,7 +37,7 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
       'Serve accepts clients from localhost, LAN (10/8, 172.16/12, 192.168/16, link-local, fc00::/7) and Tailscale (100.64/10, fd7a:115c:a1e0::/48) addresses. Public addresses are also accepted with --allow-public, when --pairing-address is a hostname or public IP, once a paired device has connected from one, or while devices paired before this check existed remain paired. Addresses inside a network prefix of one of this host interfaces (for example same-network global IPv6) count as LAN. --refuse-public refuses public addresses in every case and cannot be combined with --allow-public. The startup log states which applies.',
       '--join-file <path> makes this server a worker of the coordinator that minted the join link in that file (for example a Kubernetes Secret mounted read-only). It then prints no pairing offer, pairs with nothing else and dials the coordinator itself, so --bind 127.0.0.1 is enough. Needs ORCA_WORKER_FLEET=1 or the worker fleet setting.',
       'Use --recipe-json with --project-root from VM recipes to print the recipe result JSON and leave the server running.',
-      'Use --mobile-pairing to print a mobile-scoped pairing QR/link instead of the default runtime-environment pairing link. To pair later without restarting, run `orca pair`.',
+      'Use --mobile-pairing to print a mobile-scoped pairing QR/link instead of the default runtime-environment pairing link. Without --pairing-address it advertises the LAN or Tailscale address `orca pair --mobile` picks. To pair later without restarting, run `orca pair`.',
       'Each start prints a new link and retires the unused one the previous start printed.',
       'On a packaged macOS app serve runs Electron, which needs a desktop login; over SSH with nobody logged in, set ORCA_SERVE_RUNTIME=orcad to run the Node server instead (it has no in-app updater).',
       "Without --grant-desktop-control, Orca won't drive this machine's desktop (orca computer) for a paired client. Anything with a terminal here can, and a paired client can open terminals.",
@@ -103,9 +103,9 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
       'macOS writes a LaunchAgent; Linux writes a systemd user unit. Both run `orca serve --supervise --no-pairing` for this profile, so the server restarts with growing delays and gives up after repeated failures instead of looping.',
       'The service never prints a pairing link to its log. Pair clients with `orca pair` while it runs, or from the desktop app.',
       'On Linux the service stops at logout unless lingering is on (`loginctl enable-linger`); install reports it.',
+      'Windows registers a per-user Task Scheduler task that starts at logon and runs `orca.exe serve --no-pairing` without --supervise (not available on Windows yet), so Task Scheduler restarts it up to 5 times, a minute apart. The task runs through `conhost.exe --headless` to keep the console hidden; some endpoint security tools flag that pattern. It serves only the default profile, because a task cannot set ORCA_USER_DATA_PATH.',
       "Reinstalling replaces the unit and clears a previous give-up. --command defaults to the installed Orca app's `orca` command on PATH (`orca-ide` on Linux) and must not be a launcher tied to one Orca version. --dry-run prints the unit without installing it.",
-      "Needs the Orca app installed on this machine. The `orca` command in an Orca terminal on an SSH host belongs to that connection's server and cannot install a service.",
-      'Not available on Windows yet.'
+      "Needs the Orca app installed on this machine. The `orca` command in an Orca terminal on an SSH host belongs to that connection's server and cannot install a service."
     ],
     examples: [
       'orca serve service install',

@@ -10,7 +10,7 @@ import {
   orcaStopCauseOfRow,
   type NativeChatOrcaStopCut
 } from '../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
-import { agentJournalSubmissionReturnedToCard } from '../../../shared/agent-session/requests/agent-session-queued-submission'
+import { nonRequestUserSubmission } from './journal-sql-non-request-submission'
 import type { JournalSqlStatusContext } from './journal-sql-status-context'
 import type { AgentSessionUsageLimit } from '../../../shared/agent-session/failures/agent-session-usage-limit'
 import type { JournalStatusItem } from './journal-status-items'
@@ -31,15 +31,6 @@ import {
 } from './journal-sql-usage-limit-lookup'
 
 export { readJournalSqlTurnUsageLimit } from './journal-sql-usage-limit-lookup'
-
-/** A refused send its queued card took back is not a request; only user rows need the lookup. */
-function returnedToCard(state: JournalSqlStatusContext, item: JournalStatusItem['item']): boolean {
-  if (item.body.kind !== 'message' || item.body.role !== 'user') {
-    return false
-  }
-  const send = state.inputForItem(item.itemId)
-  return send !== undefined && agentJournalSubmissionReturnedToCard(send)
-}
 
 /** Merge only the two request-boundary families; command exclusions use current point lookups. */
 export function latestRequestBoundary(
@@ -78,7 +69,7 @@ export function latestRequestBoundary(
     budget,
     ({ item }) =>
       isStructuredAgentSessionNonRequestRow(item, commands) ||
-      returnedToCard(state, item) ||
+      nonRequestUserSubmission(state, item) ||
       (!(item.body.kind === 'message' && item.body.role === 'user') &&
         !readAgentJournalTurn(item.body))
   )
@@ -250,7 +241,7 @@ export function readUsageLimitChain(
       (candidate) =>
         openerKeys.has(candidate.item.itemId) ||
         isStructuredAgentSessionNonRequestRow(candidate.item, commands) ||
-        returnedToCard(state, candidate.item)
+        nonRequestUserSubmission(state, candidate.item)
     )
     if (prevScan.kind === 'bounded') {
       return { bounded: true, chain }

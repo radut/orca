@@ -121,13 +121,14 @@ export async function trySeedWorktreeFromReadyCowTemplate(args: {
     )
     const configPromise =
       entry.commonDir && entry.configFingerprint !== null
-        ? readEffectiveCheckoutConfigFingerprint(repoPath, entry.commonDir, options)
+        ? readEffectiveCheckoutConfigFingerprint(repoPath, entry.commonDir, dstGitDir, options)
         : Promise.resolve(entry.configFingerprint)
+    // Observe rejection at creation so an abort during lockPromise never triggers unhandledRejection.
+    void configPromise.catch(() => {})
 
     try {
       await lockPromise
     } catch (error) {
-      configPromise.catch(() => {})
       if (error instanceof WorktreePreparationLockOwnershipError) {
         void discardCowTemplateEntry(entry)
         return 'fallback'
@@ -139,7 +140,7 @@ export async function trySeedWorktreeFromReadyCowTemplate(args: {
     }
 
     if (entry.commonDir && entry.configFingerprint !== null) {
-      // Retire the template if effective local/global/included checkout or filter config changed.
+      // Retire the template if the target's effective checkout or filter config differs, including branch includes.
       const currentFingerprint = await configPromise
       if (currentFingerprint === null || currentFingerprint !== entry.configFingerprint) {
         void discardCowTemplateEntry(entry)
@@ -190,7 +191,7 @@ export async function trySeedWorktreeFromReadyCowTemplate(args: {
 
     if (!headMatches) {
       const workers = await checkoutWorkersGitArgs(repoPath, options)
-      // Bare `reset --hard` updates index+tree to HEAD without moving an attached branch; detached prep may advance HEAD.
+      // Match `git worktree add` (`--no-recurse-submodules`) so `submodule.recurse=true` never fails on fresh checkouts.
       const resetArgs = resetToTargetHead
         ? [...workers, 'reset', '--hard', '--no-recurse-submodules', targetHead]
         : [...workers, 'reset', '--hard', '--no-recurse-submodules']

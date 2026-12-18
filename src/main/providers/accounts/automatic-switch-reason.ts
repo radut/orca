@@ -20,7 +20,10 @@ import type { AutomaticAccountSwitchSkipReason } from './automatic-switch-reason
 export type AccountSwitchSettings = ReturnType<RuntimeStore['getSettings']> &
   Pick<
     AutomaticAccountSwitchSettings,
-    'automaticAccountSwitching' | 'accountCooldowns' | 'automaticAccountSwitchHandledCuts'
+    | 'automaticAccountSwitching'
+    | 'accountCooldowns'
+    | 'accountFallbackCooldowns'
+    | 'automaticAccountSwitchHandledCuts'
   > &
   Partial<Pick<GlobalSettings, 'httpProxyUrl' | 'httpProxyBypassRules' | 'pausedAccounts'>>
 
@@ -46,6 +49,7 @@ export function sameAutomaticSwitchSettings(
     automaticAccountSwitchAfter(latest, provider) ===
       automaticAccountSwitchAfter(before, provider) &&
     latest.accountCooldowns?.[provider] === before.accountCooldowns?.[provider] &&
+    latest.accountFallbackCooldowns?.[provider] === before.accountFallbackCooldowns?.[provider] &&
     latest.automaticAccountSwitchHandledCuts?.[provider] ===
       before.automaticAccountSwitchHandledCuts?.[provider] &&
     samePausedAccountIds(latest.pausedAccounts?.[provider], before.pausedAccounts?.[provider]) &&
@@ -78,43 +82,43 @@ export function recordHandledSwitchCuts(
   }
 }
 
-export function restoreAutomaticSwitchStatePatch(
-  latest: Pick<
-    AutomaticAccountSwitchSettings,
-    'accountCooldowns' | 'automaticAccountSwitchHandledCuts'
-  >,
-  before: Pick<
-    AutomaticAccountSwitchSettings,
-    'accountCooldowns' | 'automaticAccountSwitchHandledCuts'
-  >,
-  recorded: Pick<
-    AutomaticAccountSwitchSettings,
-    'accountCooldowns' | 'automaticAccountSwitchHandledCuts'
-  >,
-  provider: AutomaticAccountSwitchProvider
-): Pick<
+type SwitchStatePatch = Pick<
   AutomaticAccountSwitchSettings,
-  'accountCooldowns' | 'automaticAccountSwitchHandledCuts'
-> | null {
+  'accountCooldowns' | 'automaticAccountSwitchHandledCuts' | 'accountFallbackCooldowns'
+>
+
+export function restoreAutomaticSwitchStatePatch(
+  latest: SwitchStatePatch,
+  before: SwitchStatePatch,
+  recorded: SwitchStatePatch,
+  p: AutomaticAccountSwitchProvider
+): SwitchStatePatch | null {
+  const restore = restoreAutomaticAccountSwitchProviderMap
   if (
-    latest.accountCooldowns?.[provider] !== recorded.accountCooldowns?.[provider] ||
-    latest.automaticAccountSwitchHandledCuts?.[provider] !==
-      recorded.automaticAccountSwitchHandledCuts?.[provider]
+    latest.automaticAccountSwitchHandledCuts?.[p] !==
+    recorded.automaticAccountSwitchHandledCuts?.[p]
   ) {
     return null
   }
-  return {
-    accountCooldowns: restoreAutomaticAccountSwitchProviderMap(
-      latest.accountCooldowns,
-      provider,
-      before.accountCooldowns?.[provider]
-    ),
-    automaticAccountSwitchHandledCuts: restoreAutomaticAccountSwitchProviderMap(
+  const patch: SwitchStatePatch = {
+    automaticAccountSwitchHandledCuts: restore(
       latest.automaticAccountSwitchHandledCuts,
-      provider,
-      before.automaticAccountSwitchHandledCuts?.[provider]
+      p,
+      before.automaticAccountSwitchHandledCuts?.[p]
     )
   }
+  if (latest.accountCooldowns?.[p] === recorded.accountCooldowns?.[p]) {
+    patch.accountCooldowns = restore(latest.accountCooldowns, p, before.accountCooldowns?.[p])
+    const fb = recorded.accountFallbackCooldowns?.[p]
+    if (fb !== undefined && latest.accountFallbackCooldowns?.[p] === fb) {
+      patch.accountFallbackCooldowns = restore(
+        latest.accountFallbackCooldowns,
+        p,
+        before.accountFallbackCooldowns?.[p]
+      )
+    }
+  }
+  return patch
 }
 
 export async function persistRejectedSwitchAccounts(

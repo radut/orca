@@ -7,6 +7,7 @@ import { NativeChatHostSetupContext } from '../native-chat/host-access/native-ch
 import { useNativeChatTerminalChatSetup } from '../native-chat/host-access/native-chat-terminal-chat-setup'
 import { createNativeChatFileLinkExistence } from '../native-chat/links/actions/native-chat-file-link-existence'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
+import type { ConfinedFolder } from '@/components/terminal-pane/links/files/terminal-file-open-deps'
 import type { NativeChatFileLinkContext } from '../native-chat/links/actions/native-chat-file-link-context'
 import { botTarget, type BotOnHost } from '@/lib/bot-hosts'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
@@ -17,7 +18,7 @@ import {
 
 type GroupFileContext = {
   fileLinkContext: NativeChatFileLinkContext
-  runtimeContext: RuntimeFileOperationArgs
+  runtimeContext: RuntimeFileOperationArgs & ConfinedFolder
   existence: ReturnType<typeof createNativeChatFileLinkExistence>
 }
 type FileOwner = { id: string; folderWorkspaceId: string }

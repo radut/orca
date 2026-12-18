@@ -51,7 +51,8 @@ import {
 import {
   DesktopBrowserBridgeAttachParams,
   DesktopBrowserBridgeResultChunkParams,
-  DesktopBrowserBridgeResultParams
+  DesktopBrowserBridgeResultParams,
+  DesktopBrowserBridgeSetUnroutedStatusParams
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
 import {
   MobileBrowserTunnelParams,
@@ -525,6 +526,7 @@ import {
 import {
   ConnectorAct,
   ConnectorLeaveThread,
+  ConnectorPostOwner,
   ConnectorReact,
   ConnectorReply,
   ConnectorSlackMirrorPost,
@@ -2055,6 +2057,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'computer.typeText': TypeText,
   'connector.act': ConnectorAct,
   'connector.leaveThread': ConnectorLeaveThread,
+  'connector.postOwner': ConnectorPostOwner,
   'connector.react': ConnectorReact,
   'connector.reply': ConnectorReply,
   'connector.slackMirror.post': ConnectorSlackMirrorPost,
@@ -2076,6 +2079,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'desktopBrowserBridge.fileRead': DesktopBrowserBridgeFileReadParams,
   'desktopBrowserBridge.result': DesktopBrowserBridgeResultParams,
   'desktopBrowserBridge.resultChunk': DesktopBrowserBridgeResultChunkParams,
+  'desktopBrowserBridge.setUnroutedStatus': DesktopBrowserBridgeSetUnroutedStatusParams,
   'diagnostics.memory': DiagnosticsMemoryParams,
   'emulator.attach': AttachParamsOfEmulatorParams,
   'emulator.availability': EmulatorAvailabilityParams,
@@ -2418,6 +2422,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'linear.testConnection': WorkspaceSelection,
   'linear.updateIssue': IssueUpdateOfLinearParams,
   'linkPreview.get': LinkPreviewGetParams,
+  'linkPreview.image': LinkPreviewGetParams,
   'managedRuntime.cancel': ManagedRuntimeCancelParams,
   'managedRuntime.install': ManagedRuntimeAgentParams,
   'managedRuntime.remove': ManagedRuntimeAgentParams,

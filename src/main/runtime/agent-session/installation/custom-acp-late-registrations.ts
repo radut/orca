@@ -8,17 +8,30 @@ import type {
 } from './structured-agent-runtime-registration-types'
 import { customAcpRuntimeRegistration } from './structured-agent-runtime-registrations'
 
-export function customAcpLateRegistrations(context: StructuredAgentAdapterContext): {
+export function customAcpLateRegistrations(
+  context: StructuredAgentAdapterContext,
+  builtIn: readonly { adapter: StructuredAgentRuntimeAdapter }[]
+): {
   late: StructuredAgentLateRegistrations
   /** Every adapter built so far, a removed agent's included, so closing the host closes its chats. */
   adapters: readonly StructuredAgentRuntimeAdapter[]
+  /** The built-in adapters and every custom one built so far. */
+  allAdapters: () => StructuredAgentRuntimeAdapter[]
   /** Called before shutdown snapshots the adapters, so none is created that it would not close. */
   closing: () => void
+  /** Stops creating adapters, then closes every chat of the built-in and custom ones. */
+  closeAll: () => Promise<void>
 } {
   const adapters: StructuredAgentRuntimeAdapter[] = []
+  const allAdapters = () => [...builtIn.map((registration) => registration.adapter), ...adapters]
   let closing = false
   return {
     adapters,
+    allAdapters,
+    closeAll: async () => {
+      closing = true
+      await Promise.all(allAdapters().map((adapter) => adapter.closeAll()))
+    },
     closing: () => {
       closing = true
     },

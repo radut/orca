@@ -27,7 +27,7 @@ import { ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY } from '../../../
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
 import type { RemoteRunLinkRow } from '../db/remote-owned/remote-run-links'
 import { callRemoteOwnedServer } from '../federation/remote-owned/remote-owned-calls'
-import { serverSupports } from '../federation/remote-owned/remote-owned-server-capability'
+import { serverSupports } from '../federation/remote-owned/remote-owned-capabilities'
 import { isWorkerFleetOn, refuseWhenWorkerFleetOff } from '../federation/worker-fleet-switch'
 import { gatewayGrantRefusal } from './worker-account-gateway-refusal'
 

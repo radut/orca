@@ -6,6 +6,10 @@ import { normalizeRuntimePathForComparison } from '../../../../shared/file-acces
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { automaticAccountSwitchAfter } from '../../../../shared/settings/host-owned-settings'
 import {
+  createAccountRecoveryDeps,
+  type AccountRecoveryOptions
+} from './account-recovery-turn-feed'
+import {
   continuesAfterUsageLimit,
   lowerSwitchFloorForCut
 } from '../../../../shared/native-chat/settings/native-chat-usage-limit-auto-continue'
@@ -16,9 +20,15 @@ import type { AccountSwitchSettings } from '../../../providers/accounts/automati
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
 import { linkedLoginAccountUsage } from './linked-login-usage-limit-accounts'
-import { agyQuotaGroup } from '../../../antigravity/agy-quota-group'
 import type { StructuredAgentSessionHostDeps } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
-import { earliestOtherCoolingDownAccountResetAt } from './earliest-cooling-down-account'
+import {
+  earliestOtherCoolingDownAccountResetAt,
+  isSwitchProvider,
+  type SwitchRateLimits
+} from './earliest-cooling-down-account'
+import * as demandEval from '../../../../shared/agent-accounts/next-account-in-order'
+import * as cdCodec from '../../../../shared/agent-accounts/account-cooldown-codec'
+import { hostSelectionId } from '../../../providers/accounts/host-account-mutation-queue'
 
 type AccountUsageReader = NonNullable<
   NonNullable<StructuredAgentSessionHostDeps['usageLimitAutoContinue']>['accountUsage']
@@ -176,22 +186,19 @@ export { earliestOtherCoolingDownAccountResetAt }
 
 export function usageLimitAutoContinueSwitchDeps(
   settings: () => Partial<AccountSwitchSettings>,
-  rateLimits: () => Pick<
-    RateLimitService,
-    'cachedAccountUsage' | 'cachedAntigravityAccounts' | 'cachedUsageRevision'
-  > | null,
-  updateSettings?: (patch: Partial<GlobalSettings>) => void
+  rateLimits: () => (SwitchRateLimits & Partial<Pick<RateLimitService, 'onUsageRevision'>>) | null,
+  updateSettings?: (patch: Partial<GlobalSettings>) => void,
+  recovery?: AccountRecoveryOptions
 ) {
-  const cache = new Map<
-    string,
-    { s: unknown; rl: unknown; rev: number; until: number; val?: number }
-  >()
+  type CE = { s: unknown; rl: unknown; rev: number; until: number; val?: number }
+  const cache = new Map<string, CE>()
   return {
     // A converted login always resumes at reset: its chats were promised to follow the account.
     isEnabled: (provider?: string) =>
       continuesAfterUsageLimit(settings()) ||
       ((provider === 'claude' || provider === 'codex') && usesLinkedLogin(provider)),
     isAutomaticAccountSwitchingOn: () => settings().automaticAccountSwitching === true,
+    ...createAccountRecoveryDeps(settings, rateLimits, updateSettings, recovery),
     allowSwitchForCut: (provider: string | undefined, turnEndedAt?: number) => {
       const floors = provider
         ? lowerSwitchFloorForCut(provider, settings(), turnEndedAt)
@@ -201,34 +208,35 @@ export function usageLimitAutoContinueSwitchDeps(
       }
     },
     earliestSwitchResetAt: (
-      record: { provider: string; options?: { model?: string } },
+      rec: { provider: string; options?: { model?: string } } & {
+        location?: { executionHostId?: string; wslDistro?: string | null }
+        launchedAccount?: { accountId?: string | null }
+      },
       now: number,
       at?: number
     ) => {
-      const [s, p] = [settings(), record.provider]
-      if (
-        s.automaticAccountSwitching !== true ||
-        (p !== 'claude' && p !== 'codex' && p !== 'antigravity') ||
-        (at !== undefined && at <= automaticAccountSwitchAfter(s, p))
-      ) {
+      const [s, p] = [settings(), rec.provider]
+      if (s.automaticAccountSwitching !== true || !isSwitchProvider(p)) {
         return undefined
       }
-      const rl = rateLimits()
+      if (at !== undefined && at <= automaticAccountSwitchAfter(s, p)) {
+        return undefined
+      }
+      const [rl, m, srcId] = [rateLimits(), rec.options?.model, rec.launchedAccount?.accountId]
       const rev = rl?.cachedUsageRevision() ?? 0
-      const key = p === 'antigravity' ? `antigravity:${agyQuotaGroup(record.options?.model)}` : p
+      const rawSrc = srcId ?? (p === 'antigravity' ? '' : (hostSelectionId(p, s) ?? ''))
+      const src = rawSrc ? cdCodec.canonicalCooldownPayerId(p, rawSrc) : ''
+      const d = demandEval.deriveAccountQuotaDemand({ provider: p, model: m })
+      const key = `${rec.location?.executionHostId ?? 'local'}:${rec.location?.wslDistro ?? 'host'}|${src}|${d.provider}:${d.scope}`
       const hit = cache.get(key)
       if (hit && hit.s === s && hit.rl === rl && hit.rev === rev && now < hit.until) {
         return hit.val
       }
       const fresh = { staleAt: Number.POSITIVE_INFINITY }
-      const val = earliestOtherCoolingDownAccountResetAt(
-        p,
-        s,
-        now,
-        rl,
-        record.options?.model,
-        fresh
-      )
+      const val = earliestOtherCoolingDownAccountResetAt(p, s, now, rl, m, fresh, srcId)
+      if (cache.size >= 64) {
+        cache.clear()
+      }
       cache.set(key, { s, rl, rev, until: Math.min(val ?? now + 10_000, fresh.staleAt), val })
       return val
     }

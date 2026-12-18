@@ -57,7 +57,10 @@ async function providerHandoffWindowTokens(
   journal: Pick<AgentSessionJournal, 'reads'>,
   record: Pick<AgentSessionRecord, 'options' | 'providerHandoff'> | null | undefined
 ): Promise<number | undefined> {
-  const usage = await journal.reads.contextUsage().catch(() => null)
+  const usage = await journal.reads
+    .optionsContext(true)
+    .then((context) => context.contextUsage ?? null)
+    .catch(() => null)
   const used = usage?.used
   const model = record?.options?.model
   if (used?.kind === 'report' && model && used.model === model) {

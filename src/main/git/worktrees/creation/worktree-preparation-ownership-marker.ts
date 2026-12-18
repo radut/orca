@@ -225,21 +225,3 @@ export function parsePreparationOwnershipMarker(raw: string): PreparationOwnersh
     return null
   }
 }
-
-/** CoW seeding replaces the prepared checkout's inode; orphan cleanup must find the new identity. */
-export async function refreshPreparationOwnershipMarkerIdentity(
-  worktreePath: string,
-  identity: PreparationCheckoutIdentity
-): Promise<void> {
-  const target = resolvePreparationOwnershipMarkerPath(worktreePath)
-  const raw = target ? await readUtf8File(target.markerHostPath).catch(() => null) : null
-  const marker = raw ? parsePreparationOwnershipMarker(raw) : null
-  if (!target || !marker) {
-    return
-  }
-  const checkoutIdentity = formatPreparationCheckoutIdentity(identity)
-  await writeFile(
-    target.markerHostPath,
-    `${JSON.stringify({ ...marker, checkoutIdentity })}\n`
-  ).catch(() => {})
-}

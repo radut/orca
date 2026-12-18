@@ -5,6 +5,7 @@ import { AGENT_SESSION_AGENTS_METHOD } from '../../../../shared/agent-session/ag
 import { AGENT_SESSION_AVAILABILITY_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-agent-availability'
 import { AGENT_SESSION_ATTACHMENT_STREAM_METHOD } from '../../../../shared/agent-session/agent-session-attachment-upload-stream'
 import { prefixRpcMethodGroup as group, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
+import { loadOrchestrationDbClass } from '../../orchestration/db/orchestration-db-class'
 import { LAZY_BROWSER_RPC_METHOD_GROUPS } from './lazy-browser-rpc-method-groups'
 import { LAZY_HOST_RPC_METHOD_GROUPS } from './lazy-host-rpc-method-groups'
 import { LAZY_INTEGRATION_RPC_METHOD_GROUPS } from './lazy-integration-rpc-method-groups'
@@ -102,29 +103,30 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   }),
   group(
     ['orchestration.'],
-    async () => (await import('./orchestration/orchestration')).ORCHESTRATION_METHODS,
+    async () => {
+      const [{ ORCHESTRATION_METHODS }] = await Promise.all([
+        import('./orchestration/orchestration'),
+        loadOrchestrationDbClass()
+      ])
+      return ORCHESTRATION_METHODS
+    },
     { streamingNames: ORCHESTRATION_STREAMING_METHOD_NAMES }
   ),
   ...LAZY_BROWSER_RPC_METHOD_GROUPS,
   group(
     ['accounts.'],
     async () => {
-      const [
-        { ACCOUNT_METHODS },
-        { AGENT_LOGIN_SLOT_METHODS },
-        { ANTIGRAVITY_ACCOUNT_METHODS },
-        { USAGE_CREDENTIAL_METHODS }
-      ] = await Promise.all([
+      const [accounts, slots, agy, usage] = await Promise.all([
         import('./accounts/accounts'),
         import('./accounts/agent-login-slot-methods'),
         import('./accounts/antigravity-accounts'),
         import('./accounts/usage-credentials')
       ])
       return [
-        ...ACCOUNT_METHODS,
-        ...AGENT_LOGIN_SLOT_METHODS,
-        ...ANTIGRAVITY_ACCOUNT_METHODS,
-        ...USAGE_CREDENTIAL_METHODS
+        ...accounts.ACCOUNT_METHODS,
+        ...slots.AGENT_LOGIN_SLOT_METHODS,
+        ...agy.ANTIGRAVITY_ACCOUNT_METHODS,
+        ...usage.USAGE_CREDENTIAL_METHODS
       ]
     },
     { streamingNames: ACCOUNT_STREAMING_METHOD_NAMES }
@@ -138,11 +140,13 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     ['usage.'],
     async () => (await import('./host-management/usage-analytics')).USAGE_ANALYTICS_METHODS
   ),
-  group(
-    ['pairedServerAsks.'],
-    async () =>
-      (await import('./paired-server-asks/paired-server-asks-methods')).PAIRED_SERVER_ASKS_METHODS
-  ),
+  group(['pairedServerAsks.'], async () => {
+    const [{ PAIRED_SERVER_ASKS_METHODS }] = await Promise.all([
+      import('./paired-server-asks/paired-server-asks-methods'),
+      loadOrchestrationDbClass()
+    ])
+    return PAIRED_SERVER_ASKS_METHODS
+  }),
   group(
     ['secretRequests.'],
     async () => (await import('./secret-requests/secret-request-methods')).SECRET_REQUEST_METHODS,

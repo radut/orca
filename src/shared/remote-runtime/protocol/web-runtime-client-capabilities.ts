@@ -23,6 +23,7 @@ import {
   TERMINAL_QUICK_COMMAND_LONG_PROMPTS_RUNTIME_CAPABILITY
 } from '../../terminal/quick-commands/terminal-quick-command-capabilities'
 import { GOOGLE_TRIGGERS_RUNTIME_CAPABILITY } from '../../google/google-connect-types'
+import { BOTS_CHAT_TREE_CONNECTOR_ORIGINS_CAPABILITY } from '../../bot-runtime-capabilities'
 import { FLEET_TRIGGERS_RUNTIME_CAPABILITY } from '../../automation-fleet-triggers'
 import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '../../orchestration/orchestration-runtime-capabilities'
 
@@ -52,5 +53,7 @@ export const WEB_RUNTIME_CLIENT_CAPABILITIES = [
   // History's Show more counts the rows a host hid, so a chat may list once.
   AI_VAULT_CHAT_ROWS_CLIENT_CAPABILITY,
   // Browser window driven by the user: worker approvals and dock owner actions count as a person.
-  ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY
+  ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY,
+  // Renders Discord/Telegram/Lark/iMessage chat origins; without it the host sends `side`.
+  BOTS_CHAT_TREE_CONNECTOR_ORIGINS_CAPABILITY
 ] as const

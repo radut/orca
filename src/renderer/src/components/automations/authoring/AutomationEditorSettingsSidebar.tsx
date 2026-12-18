@@ -47,6 +47,7 @@ type AutomationEditorSettingsSidebarProps = {
   repoMap: Map<string, Repo>
   worktrees: Worktree[]
   settings: GlobalSettings | null
+  attempted: boolean
   draft: AutomationDraft
   visibleAgents: AgentCatalogEntry[]
   pickerTriggerClassName: string
@@ -75,6 +76,7 @@ export function AutomationEditorSettingsSidebar({
   repoMap,
   worktrees,
   settings,
+  attempted,
   draft,
   visibleAgents,
   pickerTriggerClassName,
@@ -160,6 +162,7 @@ export function AutomationEditorSettingsSidebar({
   const schedulePicker = (label: string, onSetUpEvents?: () => void) => (
     <Field className="mb-4" labelClassName={AUTOMATION_EDITOR_SECTION_LABEL_CLASS} label={label}>
       <AutomationSchedulePicker
+        attempted={attempted}
         draft={draft}
         validateAdvancedSchedule={isValidAutomationSchedule}
         onDraftChange={onDraftChange}

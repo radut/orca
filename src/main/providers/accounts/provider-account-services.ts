@@ -110,7 +110,7 @@ export async function createProviderAccountServices(
       .then(({ noteChatNotMovedToAccount }) =>
         noteChatNotMovedToAccount(getStructuredAgentSessionHost(), {
           ...chat,
-          to: AGY_HOST_SELECTION.label(chat.to) ?? 'the selected account'
+          to: AGY_HOST_SELECTION.label(chat.to)
         })
       )
       .catch((error: unknown) => {

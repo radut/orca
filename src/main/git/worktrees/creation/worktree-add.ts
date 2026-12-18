@@ -1,15 +1,16 @@
 import { dirname } from 'node:path'
 import { GitCommandTimeoutError } from '../../../../shared/git/commands/git-command-timeout'
-import { checkoutWorkersGitArgs } from './checkout-workers-git-args'
+import { assertNoPendingWorktreeRemovalConflict } from '../../../workspaces/removal/worktree-removal-table'
+import { invalidateWslLinkedWorktreeGitRouting } from '../../command-runner/host-routing/wsl-linked-worktree-git-routing'
 import { withRepoRefMaintenancePaused } from '../../refs/maintenance/local-repo-ref-maintenance'
 import { runWithGitReadCacheInvalidation } from '../../source-control/git-read-cache-invalidation'
-import { invalidateWslLinkedWorktreeGitRouting } from '../../command-runner/host-routing/wsl-linked-worktree-git-routing'
-import { formatWorktreeStartPoint } from './worktree-base-ref-probe'
-import type { AddWorktreeOptions, AddWorktreeResult } from '../worktree-operation-options'
-import { worktreeAddTimeoutMessage } from '../worktree-operation-options'
 import { bumpWorktreeScanGeneration } from '../catalog/worktree-scan-cache'
-import { assertNoPendingWorktreeRemovalConflict } from '../../../workspaces/removal/worktree-removal-table'
-import { createWorktreeCheckoutProgressReader } from './worktree-checkout-progress'
+import {
+  worktreeAddTimeoutMessage,
+  type AddWorktreeOptions,
+  type AddWorktreeResult
+} from '../worktree-operation-options'
+import { checkoutWorkersGitArgs } from './checkout-workers-git-args'
 import { supportsGitHookRun } from './git-hook-run-support'
 import {
   configurePushAutoSetupRemote,
@@ -18,9 +19,11 @@ import {
   trackSameNameRemoteBase,
   type WorktreeAddBaseContext
 } from './worktree-add-base-config'
+import { runWorktreeAddWithMissingRegistrationRecovery } from './worktree-add-missing-registration'
+import { formatWorktreeStartPoint } from './worktree-base-ref-probe'
+import { createWorktreeCheckoutProgressReader } from './worktree-checkout-progress'
 import { addWorktreeWithCowTemplate } from './worktree-cow-add'
 import { getReadyCowTemplate } from './worktree-cow-template'
-import { runWorktreeAddWithMissingRegistrationRecovery } from './worktree-add-missing-registration'
 
 export {
   configurePushAutoSetupRemote,
@@ -137,11 +140,8 @@ async function performAddWorktree(
           onStderr: checkoutProgress?.read
         }))
   } catch (error) {
-    // Settle the refresh and advisory suggestion before leaving the caller's maintenance pause on failure.
-    await Promise.all([
-      baseContext?.pendingLocalBaseRefRefresh,
-      baseContext?.pendingLocalBaseRefUpdateSuggestion
-    ])
+    // Settle the refresh before leaving the caller's maintenance pause on failure.
+    await baseContext?.pendingLocalBaseRefRefresh
     if (error instanceof GitCommandTimeoutError) {
       error.message = worktreeAddTimeoutMessage(error.timeoutMs)
     }
@@ -173,10 +173,8 @@ async function performAddWorktree(
 
   // Git >= 2.37 can set an upstream on first push; --local intentionally writes shared repo config.
   await configurePushAutoSetupRemote(worktreePath, options)
-  const [localBaseRefRefresh, localBaseRefUpdateSuggestion] = await Promise.all([
-    baseContext?.pendingLocalBaseRefRefresh,
-    baseContext?.pendingLocalBaseRefUpdateSuggestion
-  ])
+  const localBaseRefRefresh = await baseContext?.pendingLocalBaseRefRefresh
+  const { localBaseRefUpdateSuggestion } = baseContext ?? {}
   return {
     result: {
       ...(localBaseRefRefresh ? { localBaseRefRefresh } : {}),

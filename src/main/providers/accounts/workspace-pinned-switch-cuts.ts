@@ -1,6 +1,7 @@
 import type {
   AutomaticAccountSwitchCut,
-  AutomaticAccountSwitchResult
+  AutomaticAccountSwitchResult,
+  AutomaticSwitchAdapter
 } from './automatic-switch-adapter'
 import { workspaceRunsOwnAccount } from './workspace-account-pin'
 
@@ -32,4 +33,15 @@ export async function switchAroundWorkspacePins<
   return 'reasons' in result
     ? { reasons: [...result.reasons, ...reasons] }
     : { ...result, skippedReasons: [...(result.skippedReasons ?? []), ...reasons] }
+}
+
+/** Outside the linked-login wrap: a pinned workspace keeps its own account whichever way the agent switches. */
+export function withWorkspacePins(
+  provider: 'claude' | 'codex',
+  adapter: AutomaticSwitchAdapter
+): AutomaticSwitchAdapter {
+  return {
+    ...adapter,
+    switch: (request) => switchAroundWorkspacePins({ ...request, provider }, adapter.switch)
+  }
 }

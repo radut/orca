@@ -1,4 +1,4 @@
-import { preloadWorktreeViewport } from '@/components/sidebar/worktree-list/viewport/WorktreeViewport'
+import { preloadWorktreeList } from '@/components/sidebar/worktree-list/listing/worktree-list-chunks'
 import { FileExplorer } from '@/components/right-sidebar/right-sidebar-panel-loaders'
 import { useEffect, useRef } from 'react'
 import { restoreLocalStructuredChatsAtStartup } from '@/runtime/native-chat/local-sessions/local-structured-chats'
@@ -9,6 +9,7 @@ import { useAppStore } from '../../store/index'
 import { hydrateStartupSessionStores, loadWorkspaceLayoutStreams } from './startup-session-stores'
 import { useStartupActions } from './use-app-startup-actions'
 import { waitForNativeChatDraftsAtStartup } from '../../components/native-chat/drafts/native-chat-draft-startup'
+import { createStartupWorktreeBatch } from '../../store/slices/worktrees/listing/worktree-refresh-pool'
 import { WORKTREE_REFRESH_CONCURRENCY } from '../../store/slices/worktrees/listing/worktree-slice-constants'
 import { sweepRestoredCodexPanesForStaleAccounts } from '../../lib/agent-session/accounts/codex/codex-stale-pane-sweep'
 import { fetchWorkspaceSessionWithRuntimeHostOwners } from '../../lib/workspace/persistence/workspace-session-host-hydration'
@@ -119,7 +120,7 @@ export function useAppStartupHydration(onOnboardingLoaded: (state: OnboardingSta
         )
         // Warm visible rows while project groups and workspace sessions are still loading.
         if (!cancelled && persistedUI.sidebarOpen && useAppStore.getState().repos.length > 0) {
-          preloadWorktreeViewport()
+          preloadWorktreeList()
         }
         await timeRendererStartupStep('repo-catalog-settlement', () =>
           actions.awaitLocalRepoCatalogSettlement()
@@ -174,10 +175,14 @@ export function useAppStartupHydration(onOnboardingLoaded: (state: OnboardingSta
               // Disconnected SSH restores local metadata; only runtime-owned repos need placeholders.
               parseExecutionHostId(getRepoExecutionHostId(repo))?.kind !== 'runtime'
           )
+          const waitForStartupBatch = createStartupWorktreeBatch(hydrationRepos.length)
           await gitEnvironmentPromise
           await timeRendererStartupStep('fetch-hydration-worktrees', () =>
             mapWithConcurrency(hydrationRepos, WORKTREE_REFRESH_CONCURRENCY, (repo) =>
-              actions.fetchWorktrees(repo.id, { executionHostId: getRepoExecutionHostId(repo) })
+              actions.fetchWorktrees(repo.id, {
+                executionHostId: getRepoExecutionHostId(repo),
+                waitForStartupBatch
+              })
             )
           )
           return sessionRead

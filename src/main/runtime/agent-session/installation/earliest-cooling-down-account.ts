@@ -1,13 +1,22 @@
 // Which other saved account resets first while every other one is spent, for an automatic switch.
 import { switchDestinationBlock } from '../../../../shared/agent-accounts/switch-destination'
-import { subscriptionSpentUntil } from '../../../../shared/agent-accounts/next-account-in-order'
+import * as demandEval from '../../../../shared/agent-accounts/next-account-in-order'
+import * as cdCodec from '../../../../shared/agent-accounts/account-cooldown-codec'
 import { getObservedAccountUsage } from '../../../../shared/agent-usage/rate-limits/account-usage-observations'
+import { usageSignedOutAt } from '../../../../shared/agent-usage/rate-limits/usage-sign-out'
 import { readPausedAccountIds } from '../../../../shared/settings/paused-accounts'
+import { effectiveProviderCooldowns } from '../../../../shared/settings/account-fallback-cooldowns'
 import type { AccountSwitchSettings } from '../../../providers/accounts/automatic-account-switch'
 import { hostSelectionId } from '../../../providers/accounts/host-account-mutation-queue'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import { STALE_THRESHOLD_MS } from '../../../rate-limits/service/service-types'
-import { agyCooldownUntil, agyQuotaGroup } from '../../../antigravity/agy-quota-group'
+
+export type SwitchRateLimits = Pick<
+  RateLimitService,
+  'cachedAccountUsage' | 'cachedAntigravityAccounts' | 'cachedUsageRevision'
+>
+export const isSwitchProvider = (p: string): p is 'claude' | 'codex' | 'antigravity' =>
+  p === 'claude' || p === 'codex' || p === 'antigravity'
 
 /** When automatic switching is on and every other switchable account for `provider` is cooling down,
  *  returns the earliest cooldown end (> now); otherwise undefined. */
@@ -19,76 +28,57 @@ export function earliestOtherCoolingDownAccountResetAt(
 
 /** The other account that resets first, and when, while every other one is cooling down. */
 export function earliestOtherCoolingDownAccount(
-  provider: string,
-  settings: Partial<AccountSwitchSettings>,
+  p: string,
+  s: Partial<AccountSwitchSettings>,
   now: number,
-  rateLimits?: Pick<RateLimitService, 'cachedAccountUsage' | 'cachedAntigravityAccounts'> | null,
+  rl?: Pick<SwitchRateLimits, 'cachedAccountUsage' | 'cachedAntigravityAccounts'> | null,
   model?: string,
-  freshness?: { staleAt: number }
+  freshness?: { staleAt: number },
+  sourceId?: string | null
 ): { at: number; accountId: string } | undefined {
-  if (settings.automaticAccountSwitching !== true) {
+  if (s.automaticAccountSwitching !== true || !isSwitchProvider(p)) {
     return undefined
   }
-  const minUntil = <T extends { accountId: string } | { id: string }>(
-    items: readonly T[],
-    resetFor: (item: T) => number | undefined
-  ) => {
-    let earliest: { at: number; accountId: string } | undefined
-    for (const item of items) {
-      const until = resetFor(item)
-      if (until === undefined) {
-        return undefined
-      }
-      if (!earliest || until < earliest.at) {
-        earliest = { at: until, accountId: 'accountId' in item ? item.accountId : item.id }
-      }
+  const paused = readPausedAccountIds(s, p)
+  const demand = demandEval.deriveAccountQuotaDemand({ provider: p, model })
+  const obs = p === 'antigravity' ? undefined : rl?.cachedAccountUsage(p, true)
+  const cd = cdCodec.indexProviderCooldowns(p, effectiveProviderCooldowns(s, p, obs, now))
+  type RLArg = Parameters<typeof demandEval.evaluatePayerDemand>[1]
+  const check = (id: string, r: RLArg, auth?: { lastAuthenticatedAt: number }) => {
+    const payers = [cdCodec.hostCooldownPayer(p, id)]
+    const o = { payers, cd, staleMs: STALE_THRESHOLD_MS, retainStale: p !== 'antigravity', auth }
+    const v = demandEval.evaluatePayerDemand(demand, r, now, o)
+    if (freshness && v.freshUntil !== undefined) {
+      freshness.staleAt = Math.min(freshness.staleAt, v.freshUntil - 1)
     }
-    return earliest && earliest.at > 0 && Number.isFinite(earliest.at) ? earliest : undefined
+    return { accountId: id, v }
   }
-  if (provider === 'claude' || provider === 'codex') {
-    const activeId = hostSelectionId(provider, settings)
-    const paused = readPausedAccountIds(settings, provider)
-    const others = (
-      (provider === 'claude' ? settings.claudeManagedAccounts : settings.codexManagedAccounts) ?? []
-    ).filter((a) => a.id !== activeId && !switchDestinationBlock(a, paused))
-    const cooldowns = settings.accountCooldowns?.[provider]
-    const observations = rateLimits?.cachedAccountUsage(provider)
-    return minUntil(others, (account) => {
-      const cd = cooldowns?.[account.id]
-      let until = cd !== undefined && Number.isFinite(cd) && cd > now ? cd : undefined
-      const reading =
-        observations &&
-        getObservedAccountUsage(observations, {
-          accountId: account.id,
-          runtime: 'host',
-          wslDistro: null
-        })
-      const fresh = reading && now - reading.updatedAt <= STALE_THRESHOLD_MS
-      // Like the picker: an older reading still counts until its spent window's known reset.
-      if (reading && (fresh || reading.updatedAt >= account.lastAuthenticatedAt)) {
-        if (fresh && freshness) {
-          freshness.staleAt = Math.min(freshness.staleAt, reading.updatedAt + STALE_THRESHOLD_MS)
-        }
-        const spent = subscriptionSpentUntil(reading, undefined, now)
-        if (typeof spent === 'number' && Number.isFinite(spent) && spent > now) {
-          until = until === undefined ? spent : Math.max(until, spent)
-        }
+  let checked: { accountId: string; v: demandEval.PayerDemandVerdict }[]
+  if (p === 'antigravity') {
+    const agy = rl?.cachedAntigravityAccounts() ?? []
+    const c = (id: string) => cdCodec.canonicalCooldownPayerId(p, id)
+    const sc = typeof sourceId === 'string' ? c(sourceId) : sourceId
+    const isSrc = (a: (typeof agy)[number]) =>
+      sourceId !== undefined ? c(a.accountId) === sc : Boolean(a.selected ?? a.active)
+    const ok = (a: (typeof agy)[number]) => !isSrc(a) && !paused.has(a.accountId)
+    checked = agy.length > 1 ? agy.filter(ok).map((a) => check(a.accountId, a.rateLimits)) : []
+  } else {
+    const activeId = sourceId !== undefined ? sourceId : hostSelectionId(p, s)
+    const roster = (p === 'claude' ? s.claudeManagedAccounts : s.codexManagedAccounts) ?? []
+    checked = roster.flatMap((a) => {
+      if (a.id === activeId || switchDestinationBlock(a, paused)) {
+        return []
       }
-      return until
+      const r =
+        obs && getObservedAccountUsage(obs, { accountId: a.id, runtime: 'host', wslDistro: null })
+      const out = Math.max(a.signedOutAt ?? -Infinity, (r && usageSignedOutAt(r)) ?? -Infinity)
+      return out >= a.lastAuthenticatedAt ? [] : [check(a.id, r, a)]
     })
   }
-  if (provider === 'antigravity') {
-    const accounts = rateLimits?.cachedAntigravityAccounts()
-    if (!accounts || accounts.length < 2) {
-      return undefined
-    }
-    const paused = readPausedAccountIds(settings, 'antigravity')
-    const others = accounts.filter(
-      (a) => !(a.selected ?? a.active) && !switchDestinationBlock({ id: a.accountId }, paused)
-    )
-    const group = agyQuotaGroup(model)
-    const cooldowns = settings.accountCooldowns?.antigravity
-    return minUntil(others, (account) => agyCooldownUntil(cooldowns, account.accountId, group, now))
-  }
-  return undefined
+  const at = demandEval.earliestViablePayerResetAt(
+    checked.map((entry) => entry.v),
+    now
+  )
+  const first = at === undefined ? undefined : checked.find((entry) => entry.v.freesAt === at)
+  return at !== undefined && first ? { at, accountId: first.accountId } : undefined
 }

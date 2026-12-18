@@ -17,7 +17,7 @@ import type { BrowserSessionProfile } from '../../../../shared/browser/workspace
 import { browserSessionRegistry } from '../../../browser/sessions/profiles/browser-session-registry'
 import { browserManager } from '../../../browser/guest-lifecycle/manager/browser-manager'
 import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
-import { resolveReadyBrowserTargetWindowId } from '../tabs/browser-target-window'
+import { resolveReadyBrowserTargetWindow } from '../tabs/browser-target-window'
 import { waitForTabRegistration } from '../../../ipc/browser/browser-tab-registration-wait'
 import type {
   BrowserCommandTargetParams,
@@ -35,14 +35,14 @@ import {
   closeServerPagesOfMissingProfiles
 } from './deleted-profile-server-pages'
 import type { RuntimeBrowserClientPlacement } from '../../../../shared/browser/client-hosting/runtime-browser-placement'
-import { isEphemeralBrowserProfileId } from '../../../browser/sessions/profiles/browser-ephemeral-profile-id'
+import * as EphemeralProfile from '../../../browser/sessions/profiles/browser-ephemeral-profile-id'
 
 function requireBrowserProfile(profileId: string): BrowserSessionProfile {
   const profile =
     browserSessionRegistry.getProfile(profileId) ??
     (profileId === 'default' ? browserSessionRegistry.getDefaultProfile() : null)
   // No other page may take a Load here page's jar.
-  if (!profile || isEphemeralBrowserProfileId(profile.id)) {
+  if (!profile || EphemeralProfile.isEphemeralBrowserProfileId(profile.id)) {
     throw new BrowserError('invalid_argument', `Browser profile ${profileId} was not found`)
   }
   return profile
@@ -129,10 +129,7 @@ export class RuntimeBrowserProfiles {
 
     // No-op switches must not tear down/remount the webview.
     const currentProfileId = browserManager.getSessionProfileIdForTab(browserPageId) ?? 'default'
-    // A Load here page keeps its own jar; moving it would leave that jar with no page to wipe it.
-    if (isEphemeralBrowserProfileId(currentProfileId)) {
-      throw new BrowserError('invalid_argument', 'This page keeps its own sign-in; open a new tab.')
-    }
+    EphemeralProfile.assertPageProfileSwitchable(currentProfileId)
     if (currentProfileId === profile.id) {
       return {
         browserPageId,
@@ -165,16 +162,19 @@ export class RuntimeBrowserProfiles {
     requireBrowserProfile(profile.id)
     const ownerWorktreeId =
       target.worktreeId ?? browserManager.getWorktreeIdForTab(browserPageId) ?? undefined
-    const windowId = await resolveReadyBrowserTargetWindowId(
+    const targetWindow = await resolveReadyBrowserTargetWindow(
       this.host,
       { worktreeId: ownerWorktreeId, hostId: target.hostId, browserPageId },
       10_000
     )
+    if (targetWindow.remainingMs <= 0) {
+      throw new Error('Tab profile update timed out')
+    }
     requireBrowserProfile(profile.id)
     const reply = await getRuntimeDesktopSurface().requestRenderer<{
       requestId: string
       error?: string
-    }>(windowId, {
+    }>(targetWindow.windowId, {
       channel: 'browser:requestTabSetProfile',
       replyChannel: 'browser:tabSetProfileReply',
       payload: {
@@ -182,7 +182,7 @@ export class RuntimeBrowserProfiles {
         profileId: profile.id,
         sessionPartition: profile.partition
       },
-      timeoutMs: 10_000,
+      timeoutMs: targetWindow.remainingMs,
       timeoutMessage: 'Tab profile update timed out'
     })
     if (reply.error) {

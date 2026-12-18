@@ -1,7 +1,6 @@
 import {
   formatPreparationCheckoutIdentity,
   parsePreparationCheckoutIdentity,
-  refreshPreparationOwnershipMarkerIdentity,
   writePreparationOwnershipMarker,
   type PreparationCheckoutIdentity
 } from './worktree-preparation-ownership-marker'
@@ -121,10 +120,10 @@ export async function refreshPreparationCheckoutIdentity(
   if (!identity) {
     return
   }
-  await writeFile(identityPath, `${formatPreparationCheckoutIdentity(identity)}\n`).catch(() => {})
-  await refreshPreparationOwnershipMarkerIdentity(hostPath, identity)
+  await writeFile(identityPath, `${identity.dev}:${identity.ino}:${identity.birthtimeNs}\n`).catch(
+    () => {}
+  )
 }
-
 /** Proves a directory missing its .git file is still the original prepared checkout, not a replacement. */
 export async function matchesRecordedPreparationCheckoutIdentity(
   gitDir: string,

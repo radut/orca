@@ -1,29 +1,25 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { wslDistroForCommand } from '../../../../shared/file-access/wsl-paths'
-import type {
-  LocalBaseRefRefreshResult,
-  LocalBaseRefUpdateSuggestion
-} from '../../../../shared/worktree/base-refs/base-ref-drift-types'
+import type { LocalBaseRefRefreshResult } from '../../../../shared/worktree/base-refs/base-ref-drift-types'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import { resolveGitDir } from '../../source-control/resolve-git-dir'
 import { parseGitConfigFlag, resolveGitCommonDir } from '../sparse-checkout/worktree-sparse-state'
 import {
   gitExecOptions,
   type AddWorktreeOptions,
+  type AddWorktreeResult,
   type GitWorktreeExecOptions
 } from '../worktree-operation-options'
 import { parseRemoteTrackingLocalBaseRef } from './remote-tracking-local-base-ref'
 import { resolveEffectiveWorktreeBase } from './worktree-base-ref-probe'
 import { gitConfigWrite } from './worktree-config-write'
 
-export type WorktreeAddBaseContext = {
+export type WorktreeAddBaseContext = Pick<AddWorktreeResult, 'localBaseRefUpdateSuggestion'> & {
   effectiveBase: string
   effectiveBaseOid?: string
   /** Never rejects; refresh can overlap creation from the remote-tracking commit. */
   pendingLocalBaseRefRefresh?: Promise<LocalBaseRefRefreshResult | undefined>
-  /** Never rejects; read-only drift inspection can overlap checkout/move. */
-  pendingLocalBaseRefUpdateSuggestion?: Promise<LocalBaseRefUpdateSuggestion | undefined>
   /** Call once the create succeeded; updates a checked-out base in the background. */
   updateCheckedOutLocalBase?: () => void
 }
@@ -72,21 +68,16 @@ export async function resolveWorktreeAddBaseContext(
             return undefined
           })
       : undefined
-  const pendingLocalBaseRefUpdateSuggestion =
+  const localBaseRefUpdateSuggestion =
     suggestsLocalBaseUpdate && baseRefresh
-      ? baseRefresh
-          .getLocalBaseRefUpdateSuggestionForWorktreeCreate(
-            repoPath,
-            baseBranch,
-            effectiveBase,
-            options.remoteTrackingBase,
-            options,
-            verifiedOid
-          )
-          .catch((error: unknown) => {
-            console.warn('addWorktree: local base ref update suggestion failed unexpectedly', error)
-            return undefined
-          })
+      ? await baseRefresh.getLocalBaseRefUpdateSuggestionForWorktreeCreate(
+          repoPath,
+          baseBranch,
+          effectiveBase,
+          options.remoteTrackingBase,
+          options,
+          verifiedOid
+        )
       : undefined
   return {
     effectiveBase,
@@ -105,7 +96,7 @@ export async function resolveWorktreeAddBaseContext(
             )
         }
       : {}),
-    ...(pendingLocalBaseRefUpdateSuggestion ? { pendingLocalBaseRefUpdateSuggestion } : {})
+    ...(localBaseRefUpdateSuggestion ? { localBaseRefUpdateSuggestion } : {})
   }
 }
 

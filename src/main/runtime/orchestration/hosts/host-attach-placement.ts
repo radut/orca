@@ -3,7 +3,7 @@ import type { RpcContext } from '../../rpc/core'
 import { OrchestrationError } from '../orchestration-error'
 import { remoteForwardKey } from '../federation/remote-owned/remote-forward-caller'
 import { getRemoteDispatch } from '../db/remote-owned/remote-dispatch-records'
-import { serverSupports } from '../federation/remote-owned/remote-owned-server-capability'
+import { serverSupports } from '../federation/remote-owned/remote-owned-capabilities'
 import { COORDINATOR_HOST_ID } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import { ORCHESTRATION_WORKER_ATTACH_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
 import {

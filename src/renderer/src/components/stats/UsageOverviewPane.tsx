@@ -17,8 +17,6 @@ import { appStoreActions } from '@/store/actions'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { DATE_TIME_NUMERIC } from '../../../../shared/i18n/regional-date-time-format'
 
-const RECENT_DAY_COUNT = 42
-
 function formatPercent(value: number | null): string {
   if (value === null) {
     return 'n/a'
@@ -116,10 +114,7 @@ export function UsageOverviewPane(): React.JSX.Element {
       openCodeSummary
     ]
   )
-  const recentDays = useMemo(
-    () => getRecentUsageDays(overview.daily, RECENT_DAY_COUNT),
-    [overview.daily]
-  )
+  const recentDays = useMemo(() => getRecentUsageDays(overview), [overview])
   const isScanning = overview.providers.some((provider) => provider.isScanning)
 
   const failures = [

@@ -9,8 +9,6 @@ import type { MobileStructuredMcpPanel } from '../../mcp/use-mobile-structured-m
 import type { MobileStructuredAccountUsage } from '../../usage/use-mobile-structured-account-usage'
 import type { MobileStructuredSkillReload } from '../../skills/use-mobile-structured-skill-reload'
 
-const NO_COMMANDS: readonly AgentSessionConversationCommand[] = []
-
 export function useMobileNativeChatStructuredComposer(args: {
   structured: boolean
   sessionCommands: ReturnType<typeof useMobileStructuredSessionCommands>
@@ -26,9 +24,8 @@ export function useMobileNativeChatStructuredComposer(args: {
   onCommandNotice: (message: string) => void
 }): MobileNativeChatStructuredComposer | null {
   const { structured, acceptsFiles, compactInstructions, files, threadGoal, mcpPanel } = args
-  const { accountUsage, onCommandNotice } = args
+  const { accountUsage, conversationCommands, onCommandNotice } = args
   const skillReload = args.skillReload ?? null
-  const conversationCommands = args.conversationCommands ?? NO_COMMANDS
   const { commands, onMenuOpen, setMenuOpen } = args.sessionCommands
   const { files: pendingFiles, attachFiles, attachPastedText, removeFiles } = files
   // Memoize commands separately so attachment changes cannot rebuild the menu catalog.

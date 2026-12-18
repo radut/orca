@@ -6,12 +6,7 @@ import { publishClientHostLost } from './paired-runtime-browser-client-host-loss
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { app } from 'electron'
-import {
-  BROWSER_CLIENT_AUTOMATION_HOST_CAPABILITY,
-  BROWSER_CLIENT_COOKIE_HANDOFF_HOST_CAPABILITY,
-  BROWSER_CLIENT_EXPECT_URL_HOST_CAPABILITY,
-  BROWSER_CLIENT_MOUSE_CLICK_EXPECT_URL_HOST_CAPABILITY
-} from '../../../../shared/browser/client-hosting/browser-client-automation-protocol'
+import * as AutomationProtocol from '../../../../shared/browser/client-hosting/browser-client-automation-protocol'
 import { BROWSER_CLIENT_FILE_CHANNEL_HOST_CAPABILITY } from '../../../../shared/browser/client-hosting/browser-client-file-channel-protocol'
 import {
   BROWSER_CLIENT_PAGE_INITIALIZATION_CAPABILITY,
@@ -43,6 +38,7 @@ import {
   retireBrowserClientPageAutomation
 } from '../../client-pages/execution/browser-client-page-automation-runtime'
 import {
+  readBrowserClientGuestUrl,
   selectBrowserClientPageRenderer,
   whenBrowserClientPageRendererAvailable
 } from '../../client-pages/renderer/browser-client-page-renderer-runtime'
@@ -126,6 +122,7 @@ const browserClientHosts =
             storageScope: next.storageScope,
             retainNetworkRoute,
             selectRenderer: selectBrowserClientPageRenderer,
+            readGuestUrl: readBrowserClientGuestUrl,
             routeSessions: browserRouteSessionRegistry,
             routeWebContents: browserRouteWebContentsRegistry,
             guestBinding: createBrowserClientPageGuestBinding(browserManager),
@@ -157,11 +154,11 @@ const browserClientHosts =
               BROWSER_CLIENT_PAGE_INITIALIZATION_CAPABILITY,
               BROWSER_CLIENT_PAGE_LAZY_INITIALIZATION_CAPABILITY,
               BROWSER_CLIENT_PROFILE_SWITCH_CAPABILITY,
-              BROWSER_CLIENT_AUTOMATION_HOST_CAPABILITY,
-              BROWSER_CLIENT_EXPECT_URL_HOST_CAPABILITY,
-              BROWSER_CLIENT_MOUSE_CLICK_EXPECT_URL_HOST_CAPABILITY,
+              AutomationProtocol.BROWSER_CLIENT_AUTOMATION_HOST_CAPABILITY,
+              AutomationProtocol.BROWSER_CLIENT_EXPECT_URL_HOST_CAPABILITY,
+              AutomationProtocol.BROWSER_CLIENT_MOUSE_CLICK_EXPECT_URL_HOST_CAPABILITY,
               BROWSER_CLIENT_FILE_CHANNEL_HOST_CAPABILITY,
-              BROWSER_CLIENT_COOKIE_HANDOFF_HOST_CAPABILITY
+              AutomationProtocol.BROWSER_CLIENT_COOKIE_HANDOFF_HOST_CAPABILITY
             ],
             handler,
             acquireInitialization: (event) => executor?.acquireInitialization(event),
@@ -231,8 +228,9 @@ export async function startPairedRuntimeBrowserClientHost(options: {
     ...authorityIdentity
   })
   const previous = clientHostRouteIdentities.get(options.environment.id)
-  clientHostRouteIdentities.set(options.environment.id, routeIdentity)
+  // An in-flight cookie clear uses object identity to detect route replacement.
   if (JSON.stringify(previous) !== JSON.stringify(routeIdentity)) {
+    clientHostRouteIdentities.set(options.environment.id, routeIdentity)
     notifyRouteProfilesChanged()
   }
   return authority

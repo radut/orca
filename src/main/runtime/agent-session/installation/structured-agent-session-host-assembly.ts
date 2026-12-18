@@ -4,6 +4,7 @@ import { pruneSharedCodexProofs } from '../../../codex/app-server/shared-servers
 import { installNativeChatCardRepair } from '../../../native-chat/cards/native-chat-card-repair'
 import { writeStructuredAgentSessionOrcaNote } from '../../../native-chat/agent-session-wire/structured-agent-session-orca-note'
 import { subscribeTurnContextFeeds } from './structured-agent-session-turn-context-feeds'
+import { subscribeAccountRecoveryFeed } from './account-recovery-turn-feed'
 import { bindAtRestCommandContexts } from '../../../native-chat/agent-session-wire/options/at-rest-command-context'
 import { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { StructuredAgentSessionAdapterRouter } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-router'
@@ -34,10 +35,7 @@ import {
 } from '../ownership/structured-agent-session-owner-probe'
 import { installProviderRelayDurability } from '../../../provider-relay/app-provider-relays'
 import { installProviderRelayRecords } from '../../../provider-relay/provider-relay-placed-records'
-import type {
-  StructuredAgentAdapterContext,
-  StructuredAgentRuntimeAdapter
-} from './structured-agent-runtime-registration-types'
+import type { StructuredAgentAdapterContext } from './structured-agent-runtime-registration-types'
 import { STRUCTURED_AGENT_RUNTIME_REGISTRATIONS } from './structured-agent-runtime-registrations'
 import { customAcpLateRegistrations } from './custom-acp-late-registrations'
 import { createStructuredAgentSessionLifecycleDelivery } from '../lifecycle/structured-agent-session-lifecycle-delivery'
@@ -62,7 +60,7 @@ export async function installOnJournal(
     // An agent that publishes an observed exit only after its own close work drains it here.
     drainObservedExits: async () => {
       await Promise.all(
-        allAdapters().map((adapter) => adapter.drainObservedExits?.() ?? Promise.resolve())
+        custom.allAdapters().map((adapter) => adapter.drainObservedExits?.() ?? Promise.resolve())
       )
     }
   })
@@ -81,16 +79,9 @@ export async function installOnJournal(
   const registrations = STRUCTURED_AGENT_RUNTIME_REGISTRATIONS.map(
     ({ definition, createAdapter }) => ({ definition, adapter: createAdapter(context) })
   )
-  const custom = customAcpLateRegistrations(context)
-  const allAdapters = (): StructuredAgentRuntimeAdapter[] => [
-    ...registrations.map((registration) => registration.adapter),
-    ...custom.adapters
-  ]
+  const custom = customAcpLateRegistrations(context, registrations)
   const agents = new StructuredAgentRegistry(registrations, custom.late)
-  const adapter = new StructuredAgentSessionAdapterRouter(agents, async () => {
-    custom.closing()
-    await Promise.all(allAdapters().map((adapter) => adapter.closeAll()))
-  })
+  const adapter = new StructuredAgentSessionAdapterRouter(agents, () => custom.closeAll())
   const providerNaming = createStructuredAgentSessionProviderNaming({
     adapter,
     logger: deps.logger
@@ -137,6 +128,9 @@ export async function installOnJournal(
     ...(deps.onProviderSwitched ? { onProviderSwitched: deps.onProviderSwitched } : {}),
     ...(deps.resolveDefaultTargetSelection
       ? { resolveDefaultTargetSelection: deps.resolveDefaultTargetSelection }
+      : {}),
+    ...(deps.configuredPermissionMode
+      ? { configuredPermissionMode: deps.configuredPermissionMode }
       : {}),
     onChildEnded: (sessionId) => {
       const record = store.getRecord(sessionId)
@@ -202,18 +196,30 @@ export async function installOnJournal(
     })
   }
   const turnContextHost = host
-  subscribeTurnContextFeeds(turnContextHost, deps.turnContext, (sessionId, clientMessageId, body) =>
-    writeStructuredAgentSessionOrcaNote(turnContextHost, sessionId, clientMessageId, body)
+  subscribeTurnContextFeeds(
+    turnContextHost,
+    deps.turnContext,
+    (sessionId, clientMessageId, body) =>
+      writeStructuredAgentSessionOrcaNote(turnContextHost, sessionId, clientMessageId, body),
+    (sessionId, keys) =>
+      void store.updateRecord(sessionId, { kind: 'bot-context-keys', keys }).catch(() => {})
   )
   installNativeChatCardRepair(host)
   let turnAttention:
     | ReturnType<NonNullable<StructuredAgentSessionRuntimeDeps['createTurnAttention']>>
     | undefined
+  let stopAccountRecovery: (() => void) | undefined
   let stopTurnAttention: (() => void) | undefined
   let stopChatFileSweep: (() => void) | undefined
   let stopCommands: (() => void) | undefined
   let detachCatalog: (() => void) | undefined
   try {
+    stopAccountRecovery = subscribeAccountRecoveryFeed(
+      host,
+      store,
+      deps.usageLimitAutoContinue?.noteTurnSucceeded,
+      deps.usageLimitAutoContinue?.subscribeFallbackCooldownUsageRecovery
+    )
     turnAttention = deps.createTurnAttention?.()
     if (turnAttention) {
       const installed = host
@@ -263,12 +269,14 @@ export async function installOnJournal(
     setStructuredAgentSessionHost(host)
     turnAttention?.start()
   } catch (error) {
+    stopAccountRecovery?.()
     stopCodexProofPruning()
     turnAttention?.stop()
     stopTurnAttention?.()
     detachCatalog?.()
     stopCommands?.()
     stopChatFileSweep?.()
+    deps.turnContext?.dispose?.()
     await providerNaming.stop()
     throw error
   }
@@ -283,6 +291,7 @@ export async function installOnJournal(
       deps.logger
     ),
     stopBackgroundWork: () => {
+      stopAccountRecovery?.()
       stopCodexProofPruning()
       turnAttention?.stop()
       stopTurnAttention?.()
@@ -290,6 +299,7 @@ export async function installOnJournal(
       detachCatalog?.()
       stopCommands?.()
       stopChatFileSweep?.()
+      deps.turnContext?.dispose?.()
       return namingStopped
     }
   }

@@ -7,6 +7,7 @@ import type { OrderedAccountProvider } from '../../../../shared/agent-accounts/p
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { withTimeoutResult } from '../../../../shared/concurrency/promise-timeout-fallback'
+import { roomReadingAt } from '../../../../shared/settings/account-fallback-cooldowns'
 import {
   automaticAccountSwitchAfter,
   type AutomaticAccountSwitchProvider
@@ -45,7 +46,7 @@ import {
 } from '../../session-lifecycle/projection/codex-automatic-terminal-adapter'
 import { runAdvanceBlockedCodexSelectionForResume } from '../../../codex/history/resume/codex-resume-account-eligibility'
 import { withLinkedLoginSwitching } from '../../../agent-logins/agent-login-slot-registry'
-import { switchAroundWorkspacePins } from '../../../providers/accounts/workspace-pinned-switch-cuts'
+import { withWorkspacePins } from '../../../providers/accounts/workspace-pinned-switch-cuts'
 
 export type HostAutomaticSwitchAdapterDeps = {
   settings: () => AccountSwitchSettings
@@ -57,6 +58,7 @@ export type HostAutomaticSwitchAdapterDeps = {
     provider: OrderedAccountProvider
   ) => ReturnType<RuntimeAccountController['hostAccountSelection']>
   usageRateLimits: () => RateLimitService | null
+  hasRecoveredAfter?: (provider: OrderedAccountProvider, key: string, since: number) => boolean
   structuredAgentLaunchEnv: (
     provider: OrderedAccountProvider,
     settings: AccountSwitchSettings
@@ -102,8 +104,17 @@ export function createHostAutomaticSwitchAdapters(
       revision += 1
     }
   })
-  const claudeTerminal = createClaudeAutomaticTerminalAdapter(terminalRuntime, () => revision)
-  const codexTerminal = createCodexAutomaticTerminalAdapter(terminalRuntime)
+  const rec = (p: OrderedAccountProvider) =>
+    deps.hasRecoveredAfter
+      ? (k: string, s: number) => deps.hasRecoveredAfter!(p, k, s)
+      : (k: string, s: number) =>
+          roomReadingAt(deps.usageRateLimits()?.cachedAccountUsage(p, true), p, k, s) !== undefined
+  const claudeTerminal = createClaudeAutomaticTerminalAdapter(
+    terminalRuntime,
+    () => revision,
+    rec('claude')
+  )
+  const codexTerminal = createCodexAutomaticTerminalAdapter(terminalRuntime, rec('codex'))
   const agyTerminal = createAntigravityAutomaticTerminalAdapter(terminalRuntime)
 
   const managedAdapter = (
@@ -175,6 +186,9 @@ export function createHostAutomaticSwitchAdapters(
                 store.updateSettings?.(patch)
               },
               rateLimits: deps.usageRateLimits(),
+              hasRecoveredAfter: deps.hasRecoveredAfter
+                ? (k: string, s: number) => deps.hasRecoveredAfter!(provider, k, s)
+                : undefined,
               markSignedOut: (id, signedOutAt) => selection.markAccountSignedOut(id, signedOutAt),
               now: Date.now,
               launchEnv: () => ({
@@ -283,15 +297,4 @@ export function createHostAutomaticSwitchAdapters(
     ['opencode2', openCode],
     ['devin', devin]
   ])
-}
-
-/** Outside the linked-login wrap: a pinned workspace keeps its own account whichever way the agent switches. */
-function withWorkspacePins(
-  provider: 'claude' | 'codex',
-  adapter: AutomaticSwitchAdapter
-): AutomaticSwitchAdapter {
-  return {
-    ...adapter,
-    switch: (request) => switchAroundWorkspacePins({ ...request, provider }, adapter.switch)
-  }
 }
