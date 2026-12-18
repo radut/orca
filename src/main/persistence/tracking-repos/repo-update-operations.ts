@@ -1,3 +1,4 @@
+import { takeAgentAccountPinClears } from '../../../shared/agent-accounts/agent-account-pin'
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
@@ -128,6 +129,8 @@ export class RepoUpdatePersistenceOperations {
       externalWorktreeDiscoverySuppressedAt?: Repo['externalWorktreeDiscoverySuppressedAt'] | null
       hiddenAt?: Repo['hiddenAt'] | null
       ghAccount?: GhAccountBinding | null
+      claudeAccountId?: string | null
+      codexAccountId?: string | null
       browserProfileId?: string | null
       agentWorkspaceTrust?: Repo['agentWorkspaceTrust'] | null
     }
@@ -210,18 +213,13 @@ export class RepoUpdatePersistenceOperations {
       delete repo.issueSourcePreference
       delete sanitizedUpdates.issueSourcePreference
     }
-    if ('browserProfileId' in sanitizedUpdates && sanitizedUpdates.browserProfileId == null) {
-      delete repo.browserProfileId
-      delete sanitizedUpdates.browserProfileId
+    for (const key of ['browserProfileId', 'agentWorkspaceTrust', 'ghAccount'] as const) {
+      if (key in sanitizedUpdates && sanitizedUpdates[key] == null) {
+        delete repo[key]
+        delete sanitizedUpdates[key]
+      }
     }
-    if ('agentWorkspaceTrust' in sanitizedUpdates && sanitizedUpdates.agentWorkspaceTrust == null) {
-      delete repo.agentWorkspaceTrust
-      delete sanitizedUpdates.agentWorkspaceTrust
-    }
-    if ('ghAccount' in sanitizedUpdates && sanitizedUpdates.ghAccount == null) {
-      delete repo.ghAccount
-      delete sanitizedUpdates.ghAccount
-    }
+    takeAgentAccountPinClears(repo, sanitizedUpdates)
     if ('worktreeBasePath' in sanitizedUpdates && sanitizedUpdates.worktreeBasePath === undefined) {
       delete repo.worktreeBasePath
       delete sanitizedUpdates.worktreeBasePath

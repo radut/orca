@@ -1,6 +1,15 @@
 import { terminalPendingLabel } from './launch-menu/new-tab-agent-menu-model'
 import { createPortal } from 'react-dom'
-import { Suspense, useCallback, useImperativeHandle, useRef, type ReactNode, type Ref } from 'react'
+import {
+  Suspense,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref
+} from 'react'
+import { ProjectAccountRow } from './ProjectAccountRow'
 import { CornerDownLeft, MessageSquare, SquareTerminal } from 'lucide-react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { Button } from '@/components/ui/button'
@@ -105,16 +114,21 @@ export function AgentLaunchSetupFooter({
   entry,
   ref,
   disabled,
+  accountRow,
   terminalBlocked,
   onLaunch
 }: {
   entry: AgentPickerEntry
   ref?: Ref<AgentLaunchSetupFooterHandle>
   disabled?: boolean
+  /** Shows the project's account above the prompt; launches hold, the prompt stays editable, while a pick saves. */
+  accountRow?: boolean
   terminalBlocked?: boolean
   onLaunch: (surface: AgentPickerSurface, prompt?: string) => boolean | void | Promise<boolean>
 }): React.JSX.Element {
   const t = useTranslate()
+  const accountSave = useState(false)
+  const launchBlocked = accountSave[0]
   const composer = useRef<NativeChatComposerHandle>(null)
   // A launch asked for while the lazy composer is still loading; it submits on mount.
   const pendingLaunch = useRef(false)
@@ -128,7 +142,7 @@ export function AgentLaunchSetupFooter({
   // Enter launches the default way; a Launch button names its own before it submits the prompt.
   const surface = useRef(entry.defaultSurface)
   const launch = (next: AgentPickerSurface): void => {
-    if (disabled || (next === 'terminal' && terminalBlocked)) {
+    if (disabled || launchBlocked || (next === 'terminal' && terminalBlocked)) {
       return
     }
     // The composer resolves pastes and pending files, then hands the text to onLaunch.
@@ -143,6 +157,7 @@ export function AgentLaunchSetupFooter({
   useImperativeHandle(ref, () => ({ launch }))
   return (
     <>
+      {accountRow ? <ProjectAccountRow {...{ entry, disabled }} save={accountSave} /> : null}
       <div
         className="border-t border-border px-3 pt-3 pb-2"
         onKeyDownCapture={(event) => {
@@ -157,7 +172,7 @@ export function AgentLaunchSetupFooter({
             composerRef={attachComposer}
             disabled={disabled}
             onLaunch={(prompt) =>
-              surface.current === 'terminal' && terminalBlocked
+              launchBlocked || (surface.current === 'terminal' && terminalBlocked)
                 ? false
                 : onLaunch(surface.current, prompt)
             }
@@ -168,7 +183,7 @@ export function AgentLaunchSetupFooter({
       <div className="flex items-center px-3 pb-3">
         <AgentLaunchSurfaceButtons
           entry={entry}
-          disabled={disabled}
+          disabled={disabled || launchBlocked}
           verb="launch"
           primary={entry.defaultSurface}
           unavailable={terminalBlocked ? { terminal: terminalPendingLabel(t) } : undefined}
