@@ -10553,6 +10553,26 @@
     "commandNotStarted": "命令尚未开始。",
     "piDialogTooLarge": "Pi 请求的对话框过大或超出了同时打开的对话框数量限制，因此 Orca 已将其取消。"
   },
+  "hostRunLocation": {
+    "kind": {
+      "local": "这台电脑",
+      "coordinator": "协调器",
+      "paired": "已配对主机",
+      "vm": "虚拟机",
+      "pod": "临时 Pod",
+      "ssh": "SSH 主机"
+    },
+    "trust": {
+      "owner": "所有者",
+      "restricted": "受限",
+      "none": "无"
+    },
+    "runsOn": "运行于 {{name}}",
+    "kindLine": "类型：{{kind}}",
+    "poolLine": "池：{{pool}}",
+    "trustLine": "信任：{{trust}}",
+    "openInFleetHint": "在 Fleet 中显示"
+  },
   "activity": {
     "access": {
       "title": "{{person}} 想向 {{bot}} 提问",
