@@ -862,6 +862,7 @@ import {
   FleetRefreshParams,
   FleetSnapshotParams,
   FleetSubscribeParams,
+  FleetWorkerMoveCancelParams,
   FleetWorkerMoveParams
 } from './orchestration/orchestration-fleet-dashboard-params'
 import {
@@ -932,6 +933,7 @@ import {
   SessionArchiveReadParams,
   SessionArchiveSealParams,
   SessionArchiveSupersedeParams,
+  WorkerMoveCancelParams,
   WorkerMoveParams,
   WorkerMoveTargetsParams
 } from './orchestration/orchestration-worker-move-params'
@@ -2421,6 +2423,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.fleetSnapshot': FleetSnapshotParams,
   'orchestration.fleetSubscribe': FleetSubscribeParams,
   'orchestration.fleetWorkerMove': FleetWorkerMoveParams,
+  'orchestration.fleetWorkerMoveCancel': FleetWorkerMoveCancelParams,
   'orchestration.gateCreate': GateCreateParams,
   'orchestration.gateList': GateListParams,
   'orchestration.gateResolve': GateResolveParams,
@@ -2497,6 +2500,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerLeaveLocal': WorkerJoinLeaveLocalParams,
   'orchestration.workerList': WorkerListParams,
   'orchestration.workerMove': WorkerMoveParams,
+  'orchestration.workerMoveCancel': WorkerMoveCancelParams,
   'orchestration.workerMoveTargets': WorkerMoveTargetsParams,
   'orchestration.workerRead': WorkerReadParams,
   'orchestration.workerRelease': WorkerDispatchParamsOfOrchestrationWorkerReleaseSchemasParams,
