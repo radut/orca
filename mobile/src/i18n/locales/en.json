@@ -2581,6 +2581,9 @@
         "changes_one": "{{count}} change",
         "changes_other": "{{count}} changes",
         "tidiedMemory": "Tidied memory"
+      },
+      "reloadCommand": {
+        "description": "Reload skills from disk without restarting"
       }
     },
     "hostOfflineBanner": {

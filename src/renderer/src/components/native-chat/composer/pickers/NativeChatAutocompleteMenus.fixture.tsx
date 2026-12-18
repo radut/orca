@@ -2,7 +2,13 @@ import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { NativeChatPickerMenu } from './NativeChatAutocompleteMenus'
 import { nativeChatAppearanceStyle } from '../../appearance/native-chat-appearance-style'
 
-function CommandMenu({ invertedAccent = false }: { invertedAccent?: boolean }) {
+function CommandMenu({
+  invertedAccent = false,
+  reload = false
+}: {
+  invertedAccent?: boolean
+  reload?: boolean
+}) {
   return (
     <div
       className="native-chat-appearance bg-chat-canvas p-4 pt-40"
@@ -21,11 +27,24 @@ function CommandMenu({ invertedAccent = false }: { invertedAccent?: boolean }) {
             triggerKey: '/:0',
             prefix: '/',
             dispatchable: true,
-            grouped: false,
+            grouped: reload,
             commandsEnabled: true,
             skillsEnabled: true,
             skillStatus: 'ready',
             items: [
+              ...(reload
+                ? [
+                    {
+                      kind: 'command' as const,
+                      id: 'reload',
+                      name: 'reload',
+                      token: '/reload',
+                      description: 'Reload skills from disk without restarting',
+                      skillCollision: false,
+                      orcaOwned: true as const
+                    }
+                  ]
+                : []),
               {
                 kind: 'command',
                 id: 'compact',
@@ -35,14 +54,18 @@ function CommandMenu({ invertedAccent = false }: { invertedAccent?: boolean }) {
                 argumentHint: '<instructions>',
                 skillCollision: false
               },
-              {
-                kind: 'command',
-                id: 'clear',
-                name: 'clear',
-                token: '/clear',
-                description: 'Clear conversation context',
-                skillCollision: false
-              },
+              ...(reload
+                ? []
+                : [
+                    {
+                      kind: 'command' as const,
+                      id: 'clear',
+                      name: 'clear',
+                      token: '/clear',
+                      description: 'Clear conversation context',
+                      skillCollision: false
+                    }
+                  ]),
               {
                 kind: 'skill',
                 id: 'skill:demo',
@@ -58,6 +81,7 @@ function CommandMenu({ invertedAccent = false }: { invertedAccent?: boolean }) {
           listboxId="command-menu"
           onChoose={() => {}}
           onRetry={() => {}}
+          {...(reload ? { onReloadSkills: () => {} } : {})}
         />
       </div>
     </div>
@@ -70,3 +94,5 @@ export const invertedAccent = defineFixture({
   width: 560,
   render: () => <CommandMenu invertedAccent />
 })
+
+export const reloadSkills = defineFixture({ width: 560, render: () => <CommandMenu reload /> })
