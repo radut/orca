@@ -9,12 +9,19 @@ export function registerContentCreationIpcBridge(
   unsubs: (() => void)[],
   isRuntimeEnvironmentActive: () => boolean
 ): void {
+  // Simulator tab code loads on the first emulator event; the runtime gate reads arrival-time state.
+  const handlers = createLazyEventBridge(() => import('./content-creation-handlers'))
+  unsubs.push(handlers.dispose)
+  const unsubscribeNewBrowserTab = window.api.ui.onNewBrowserTab?.(
+    handlers.bind((module) => module.openNewBrowserTabInActiveGroup())
+  )
+  if (unsubscribeNewBrowserTab) {
+    unsubs.push(unsubscribeNewBrowserTab)
+  }
   const emulator = window.api.emulator
   if (!emulator) {
     return
   }
-  // Simulator tab code loads on the first emulator event; the runtime gate reads arrival-time state.
-  const handlers = createLazyEventBridge(() => import('./content-creation-handlers'))
   const unlessRuntime =
     <T>(deliver: (payload: T) => void) =>
     (payload: T): void => {
@@ -23,7 +30,6 @@ export function registerContentCreationIpcBridge(
       }
     }
   unsubs.push(
-    handlers.dispose,
     emulator.onAutoAttach(
       unlessRuntime(
         handlers.bind((module, payload: EmulatorEvent<'onAutoAttach'>) =>
