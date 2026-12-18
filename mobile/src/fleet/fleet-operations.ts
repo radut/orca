@@ -207,3 +207,14 @@ export const fleetHostReclaimApply = bindDeferredRpcOperation(
     read: rpcResultVariant('fleet-host-reclaim-apply', z.unknown())
   })
 )
+
+// The coordinator's own contract; only the outer shape is read here (see readFleetHistoryReply).
+export const fleetHistoryRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-history',
+    method: 'orchestration.fleetHistory',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-history', z.unknown())
+  })
+)
