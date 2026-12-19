@@ -14,11 +14,11 @@ import {
 import {
   filterWorkspaceRows,
   partitionWorkspaceRowsByFilters,
+  getWorkspaceStatusOnHost,
   type WorkspaceRowFactReader
 } from '../../../../src/shared/workspace-view/workspace-row-filters'
 import type { FilterState, WorkspaceListItem, Worktree } from './workspace-list-types'
 import type { WorkspaceStatusDefinition } from '../../../../src/shared/worktree/types'
-import { getWorkspaceStatus } from '../../../../src/shared/workspace/status/workspace-statuses'
 import { DEFAULT_WORKSPACE_STATUSES } from '../../../../src/shared/workspace/status/workspace-status-defaults'
 import { resolveWorktreeHostId } from '../row-presentation/worktree-host-context-labels'
 import { withFilteredOutAncestors } from './workspace-lineage-ancestors'
@@ -100,7 +100,8 @@ function phoneRowFacts(
     // Why the guess: #8873's exemption must fail open on hosts that predate isMainWorktree.
     isMainWorktree: (w) => w.isMainWorktree ?? guessDefaultBranchWorkspace(w),
     isSleeping: (w) => !isWorktreeActive(w),
-    workspaceStatus: (w) => getWorkspaceStatus(w, statuses)
+    workspaceStatus: (w) =>
+      getWorkspaceStatusOnHost(w, resolveWorktreeHostId(w, repoHostIdByRepoId), statuses)
   }
 }
 
