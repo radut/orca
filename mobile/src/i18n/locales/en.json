@@ -4448,6 +4448,22 @@
     "terminal": {
       "inputLabel": "Terminal input"
     },
+    "nativeChatMarkdown": {
+      "share": "Share as Markdown",
+      "failed": "Couldn’t share this chat.",
+      "untitled": "Chat",
+      "user": "User",
+      "assistant": "Assistant",
+      "agent": "Agent",
+      "model": "Model",
+      "date": "Date",
+      "toolDone": "done",
+      "toolFailed": "failed",
+      "toolNoResult": "no result",
+      "imageOmitted": "image omitted",
+      "linesOmitted_one": "… {{count}} more line",
+      "linesOmitted_other": "… {{count}} more lines"
+    },
     "chatMove": {
       "moving": "Moving the chat to {{name}}…",
       "moved": "Chat moved to {{name}}",
