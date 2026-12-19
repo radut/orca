@@ -239,7 +239,7 @@ export class RemoteRuntimeCompatGate {
     timeoutMs: number
     signal?: AbortSignal
     callbacks: Parameters<typeof subscribeWebSocket<TResult>>[4]
-  }): Promise<{ unsubscribe: () => void }> {
+  }): Promise<Awaited<ReturnType<typeof subscribeWebSocket>>> {
     const connection = await this.resolveLiveConnection(args.method, args.connection)
     if (this.relayed ? !this.relayedHostStatus : !this.checked) {
       const status = await this.send<RuntimeStatus>({
@@ -286,7 +286,8 @@ export class RemoteRuntimeCompatGate {
           }
         }
       )
-      return { unsubscribe: () => handle.close() }
+      // A relayed socket reaches the relay machine, not the host, so it carries no requests.
+      return { ...handle, sendRequest: undefined }
     }
     const handle = await args.transport.subscribeWebSocket<TResult>(
       connection,
@@ -296,7 +297,7 @@ export class RemoteRuntimeCompatGate {
       args.callbacks,
       { signal: args.signal }
     )
-    return { unsubscribe: () => handle.close() }
+    return handle
   }
 
   noteVerifiedStatus(status: RuntimeStatus): void {
