@@ -15,7 +15,8 @@ import type { MobileChatForkSheetSource } from './MobileChatForkSheet'
 export type ChatForkRunHere = (
   agent: TuiAgent,
   target: ChatForkRunTarget,
-  forkFrom: StructuredAgentSessionForkSource
+  forkFrom: StructuredAgentSessionForkSource,
+  retry?: () => void
 ) => Promise<void>
 
 /** What the page tells the app's Fork sheet about its chat and the response it forks from. */
@@ -54,6 +55,8 @@ export async function settleShellAnswer(
     copyOffered: () => boolean
     runHere: ChatForkRunHere
     showToast: (message: string, durationMs?: number) => void
+    /** Asks the shell again, for a failure's Retry. */
+    retry?: () => void
   }
 ): Promise<void> {
   if (answer.outcome === 'done') {
@@ -77,6 +80,7 @@ export async function settleShellAnswer(
   await deps.runHere(
     source.agent,
     { ...target, hostCapabilities: target.hostCapabilities },
-    forkFrom
+    forkFrom,
+    deps.retry
   )
 }
