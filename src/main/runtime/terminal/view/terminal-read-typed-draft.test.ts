@@ -25,7 +25,7 @@ describe('terminal read composer draft', () => {
     const projection = await projectVisible(
       `${frame}\r\n❯ \x1b[2mproceed with the release\r\n  and close the pull request\x1b[22m\x1b[1A\x1b[3G`
     )
-    expect(projection.draft).toBeUndefined()
+    expect(projection.draft).toBe('')
     expect(projection.lines.join('\n')).not.toContain('proceed with the release')
   })
 
