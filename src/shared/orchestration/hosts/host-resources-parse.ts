@@ -25,6 +25,7 @@ export function parseHostResources(value: unknown): HostResources | null {
     cpuCount,
     load1: finiteOrNull(value.load1),
     diskFreeMib: finiteOrNull(value.diskFreeMib),
+    diskTotalMib: finiteOrNull(value.diskTotalMib),
     pnpmStore: value.pnpmStore === true
   }
 }
