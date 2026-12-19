@@ -3,10 +3,14 @@ import { View } from 'react-native'
 import { ListGroup, ListRow, SectionHeader } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
-import type { FleetSnapshot } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import type {
+  FleetHost,
+  FleetSnapshot
+} from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import {
   fleetCoordinatorLabel,
-  fleetHostStateLabel
+  fleetHostStateLabel,
+  type FleetTranslate
 } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import {
   fleetGroupLoad,
@@ -27,6 +31,17 @@ import type { JoinedWorker } from '../../../src/shared/orchestration/worker-join
 import type { MobileFleetActions } from './use-mobile-fleet-actions'
 import type { WorkerJoinSheets } from './worker-join-sheet-state'
 import { fleetStateColor } from './fleet-state-color'
+
+/** Computer use the host offers its coordinator; null when it offers none (or does not say). */
+function computerUseText(t: FleetTranslate, host: FleetHost): string | null {
+  const offer = host.facts?.computerUse ?? null
+  if (offer === null || offer.state === 'off') {
+    return null
+  }
+  return offer.state === 'ready'
+    ? t('fleet.computerUse.ready', 'Computer use')
+    : t('fleet.computerUse.unavailable', 'Computer use unavailable')
+}
 import type { FleetCoordinatorChoice } from './use-fleet-coordinator-choices'
 
 const AGENT_ROWS = 25
@@ -131,6 +146,33 @@ export function MobileFleetWorkerTree({
         groups={tree.pooled}
         onOpen={open}
       />
+      {tree.remote.length > 0 ? (
+        <>
+          <SectionHeader
+            title={t('fleet.tree.remoteHosts', 'Hosts, not workers ({{n}})', {
+              n: tree.remote.length
+            })}
+          />
+          <ListGroup>
+            {tree.remote.map((entry) => (
+              <ListRow
+                key={entry.host.environmentId}
+                title={entry.host.name}
+                subtitle={[
+                  t('fleet.role.remoteLine', 'Remote host · not a fleet worker'),
+                  computerUseText(t, entry.host)
+                ]
+                  .filter((part): part is string => part !== null)
+                  .join(' · ')}
+                value={fleetHostStateLabel(t, entry.host)}
+                valueColor={fleetStateColor(colors, entry.host)}
+                navigates
+                onPress={() => actions.setSheet({ kind: 'host', host: entry.host })}
+              />
+            ))}
+          </ListGroup>
+        </>
+      ) : null}
       {others.length > 0 ? (
         <>
           <SectionHeader title={t('fleet.tree.otherCoordinators', 'Other coordinators')} />
@@ -197,6 +239,10 @@ function WorkerPart({
                 fleetWorkersText(t, entry.host),
                 fleetResourceLine(t, entry.host) ??
                   t('fleet.tree.noResources', 'no resources reported yet'),
+                entry.host.fleetRole === 'stopping'
+                  ? t('fleet.role.leaving', 'Leaving the fleet')
+                  : null,
+                computerUseText(t, entry.host),
                 entry.joined && !entry.joined.connected
                   ? t('fleet.join.workers.offline', 'not connected')
                   : null
