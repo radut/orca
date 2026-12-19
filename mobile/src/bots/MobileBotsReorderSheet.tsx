@@ -1,7 +1,7 @@
 // Reorder the computer's bots and groups, one order shared with its sidebar, when it sorts them Manual.
 // The phone's host list is virtualized, so the drag happens here, on the drag list Terminal shortcuts use.
 import { useCallback, useState } from 'react'
-import { Alert, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import Animated, {
   useAnimatedRef,
   useAnimatedScrollHandler,
@@ -31,6 +31,7 @@ import type { ListedHostBots } from './host-bot-listing'
 import { mobileBotAvatarSource } from './host-bot-row-facts'
 import { MobileBotAvatar } from './MobileBotAvatar'
 import { MobileBotFaceStack } from './MobileBotFaceStack'
+import { showPageSafeAlert } from '../platform/alerts/page-safe-alert'
 
 const ROW_HEIGHT = 60
 const FACE = LIST_FACE_SLOT
@@ -178,7 +179,7 @@ function Content({
       // The host's order stands; the list shows it again.
       setDropped(null)
       triggerError()
-      Alert.alert(error instanceof Error ? error.message : String(error))
+      showPageSafeAlert({ title: error instanceof Error ? error.message : String(error) })
     })
   }
   return (
