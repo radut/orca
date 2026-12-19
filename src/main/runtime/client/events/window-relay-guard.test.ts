@@ -129,6 +129,10 @@ const ACTS: Record<string, Census> = {
   emulatorAutoAttach: {
     fields: ['worktree'],
     args: (n) => [n.worktree, { deviceUdid: 'SIM-1', streamUrl: '', wsUrl: '', backend: 'ios' }]
+  },
+  setTabViewMode: {
+    fields: ['worktree'],
+    args: (n) => [{ worktreeId: n.worktree, tabId: TAB, viewMode: 'chat' }]
   }
 }
 const ASYNC = [
