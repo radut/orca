@@ -37488,6 +37488,65 @@
   "agentCatalog": {
     "customAcpAgent": "Custom ACP agent"
   },
+  "vibeKanbanImport": {
+    "menuItem": "Import from Vibe Kanban…",
+    "toast": {
+      "done": "Imported from Vibe Kanban"
+    },
+    "title": "Import from Vibe Kanban",
+    "description": "Adds Vibe Kanban's projects, setup scripts and existing worktrees to Orca. Nothing is copied or moved, and Vibe Kanban's files are only read.",
+    "host": "Computer that ran Vibe Kanban",
+    "loading": "Looking for Vibe Kanban…",
+    "notFound": "No Vibe Kanban database on this computer. If you moved it, enter the path to db.v2.sqlite.",
+    "pathLabel": "Path to db.v2.sqlite",
+    "lookAgain": "Look again",
+    "close": "Done",
+    "importing": "Importing…",
+    "import": "Import",
+    "emptyBoard": "No workspaces yet. Coming from Vibe Kanban? Bring your projects and worktrees over.",
+    "vkStatus": {
+      "todo": "To do",
+      "inprogress": "In progress",
+      "inreview": "In review",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "repo": {
+      "setupScript": "Setup script",
+      "missing": "Missing",
+      "inOrca": "In Orca",
+      "new": "New"
+    },
+    "workspace": {
+      "hidden": "Stays hidden",
+      "none": "No worktrees left on disk.",
+      "skipped": "{{count}} workspaces are skipped because their worktree or project folder is gone.",
+      "skipped_one": "1 workspace is skipped because its worktree or project folder is gone.",
+      "skipped_other": "{{count}} workspaces are skipped because their worktree or project folder is gone."
+    },
+    "section": {
+      "projects": "Projects ({{count}})",
+      "workspaces": "Workspaces with a worktree ({{count}})",
+      "tasks": "Local tasks ({{count}})",
+      "scripts": "Setup scripts to save ({{count}})"
+    },
+    "tasks": {
+      "unstarted": "{{count}} tasks were never started. Orca cards are workspaces, so they stay in Vibe Kanban.",
+      "unstarted_one": "1 task was never started. Orca cards are workspaces, so it stays in Vibe Kanban.",
+      "unstarted_other": "{{count}} tasks were never started. Orca cards are workspaces, so they stay in Vibe Kanban."
+    },
+    "result": {
+      "repos": "Projects added: {{added}}. Already in Orca: {{existing}}.",
+      "scripts": "{{count}} setup scripts saved",
+      "workspaces": "Worktrees shown: {{shown}}. Cards filled in: {{cards}}.",
+      "failures": "{{count}} items could not be imported",
+      "scripts_one": "1 setup script saved",
+      "scripts_other": "{{count}} setup scripts saved",
+      "failures_one": "1 item could not be imported",
+      "failures_other": "{{count}} items could not be imported"
+    },
+    "thisComputer": "This computer"
+  },
   "forms": {
     "required": "This field is required.",
     "port": "Enter a port from 1 to 65535."
