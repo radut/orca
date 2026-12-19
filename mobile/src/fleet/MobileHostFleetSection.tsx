@@ -8,7 +8,9 @@ import { useOptionalRouteCapability } from '../worktree/execution-hosts/use-rout
 import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { fleetHostStateLabel } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import { WORKER_JOIN_CAPABILITY } from '../../../src/shared/orchestration/worker-join/worker-join-contract'
+import { fleetPoolCount } from '../../../src/shared/orchestration/fleet-dashboard/worker-join-display'
 import { useMobileFleet } from './use-mobile-fleet'
+import { useMobileJoinablePools } from './use-mobile-joinable-pools'
 import { fleetStateColor } from './fleet-state-color'
 
 const PREVIEW_ROWS = 3
@@ -39,7 +41,11 @@ function FleetSection({ hostId, navigate }: { hostId: string; navigate: (path: s
   )
   const live = hosts.filter((h) => h.leaseState === 'live').length
   const away = hosts.length - live
-  const pools = fleet.snapshot?.pools.items.length ?? 0
+  const joinablePools = useMobileJoinablePools(
+    joinable && state === 'connected' ? client : null,
+    fleet.snapshot?.at ?? null
+  )
+  const pools = fleetPoolCount(fleet.snapshot?.pools.items, joinablePools)
   return (
     <>
       <SectionHeader
