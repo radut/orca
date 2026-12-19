@@ -36473,8 +36473,7 @@
     "runsOn": "{{name}} üzerinde çalışıyor",
     "kindLine": "Tür: {{kind}}",
     "poolLine": "Havuz: {{pool}}",
-    "openInFleet": "Fleet içinde göstermek için tıklayın",
-    "localCoordinator": "{{local}} · koordinatör"
+    "openInFleet": "Fleet içinde göstermek için tıklayın"
   },
   "forms": {
     "required": "Bu alan zorunludur.",

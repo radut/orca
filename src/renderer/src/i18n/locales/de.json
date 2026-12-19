@@ -36489,8 +36489,7 @@
     "runsOn": "Läuft auf {{name}}",
     "kindLine": "Art: {{kind}}",
     "poolLine": "Pool: {{pool}}",
-    "openInFleet": "Klicken, um es in Fleet zu zeigen",
-    "localCoordinator": "{{local}} · Koordinator"
+    "openInFleet": "Klicken, um es in Fleet zu zeigen"
   },
   "forms": {
     "required": "Dieses Feld ist erforderlich.",
