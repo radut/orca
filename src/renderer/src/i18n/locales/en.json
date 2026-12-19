@@ -29938,7 +29938,20 @@
     "cleanupLocalOnly": "Cleanup shows {{host}} only",
     "showMachine": "Show {{host}}",
     "killAllLocalSessionsMenu": "Kill all local sessions…",
-    "unknownValue": "Unknown"
+    "unknownValue": "Unknown",
+    "fleet": {
+      "title": "Fleet usage · {{name}}",
+      "hosts": "Hosts",
+      "hostsValue": "{{busy}} busy · {{idle}} idle · {{workers}} workers",
+      "cpu": "CPU",
+      "cpuCount": "{{n}} CPUs",
+      "cpuValue": "{{value}}% of {{n}} CPUs",
+      "members": "Members",
+      "requested": "Requested",
+      "requestedValue": "{{cpu}} CPUs · {{memory}}",
+      "runs": "Runs",
+      "allWorkers": "All workers"
+    }
   },
   "browserExtensions": {
     "permission": {
