@@ -3,6 +3,7 @@ import Database from '../../../../sqlite/sync-database'
 import { journalDomainDatabasePath } from '../../../agent-session-journal/database/journal-host-database'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import { AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-context-handoff'
 import {
   claudeAndCodexDeclared,
   structuredAgentsDeclaringNothing
@@ -71,15 +72,16 @@ async function appendAssistantReply(
   await current.host.flushStreamedEvents(SESSION)
 }
 
-async function listDividers(current: QueuedMessageTestRig) {
+async function listDividers(
+  current: QueuedMessageTestRig,
+  presentation: string = AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION
+) {
   const page = await current.host.history({ sessionId: SESSION, direction: 'tail' })
   if (!page.ok) {
     throw new Error('history refused')
   }
   return page.page.items.filter(
-    (item) =>
-      item.body.kind === 'status' &&
-      item.body.presentation === AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION
+    (item) => item.body.kind === 'status' && item.body.presentation === presentation
   )
 }
 
@@ -124,6 +126,11 @@ describe('send-bound in-chat switching at handover', () => {
     const codexId = current.dispatch.mock.calls[before]![0].clientMessageId
     await current.settleAccepted(codexId, 'codex-1')
     expect(current.store.getRecord(SESSION)?.providerHandoff).toBeUndefined()
+    const markers = await listDividers(current, AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION)
+    expect(markers).toHaveLength(1)
+    expect(markers[0]!.body).toMatchObject({
+      contextHandoff: { fromAgent: 'claude', toAgent: 'codex', turns: 1, omittedTurns: 0 }
+    })
 
     const followUp = await current.send('Second Codex turn', undefined, {
       fence: current.store.getConversation(SESSION)!.currentFence,
@@ -135,6 +142,7 @@ describe('send-bound in-chat switching at handover', () => {
       'Claude inspected auth.ts.'
     )
     expect(await listDividers(current)).toHaveLength(1)
+    expect(await listDividers(current, AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION)).toHaveLength(1)
   })
 
   it('2. queued switch waits while busy, switches at handover, and drops stale outgoing-agent card options', async () => {

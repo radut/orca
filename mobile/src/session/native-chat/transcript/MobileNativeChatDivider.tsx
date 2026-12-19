@@ -7,6 +7,7 @@ import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { nativeChatCompactionLabel } from './notices/native-chat-notice-copy'
 import { chatRowType, TURN_LINE_HEIGHT } from './messages/mobile-native-chat-message-styles'
+import { mobileTuiAgentLabel } from '../../../agents/mobile-tui-agents'
 import type { NativeChatNoticeLook } from '../../../../../src/shared/native-chat/transcript/notices/native-chat-notice'
 
 /** A quiet line across the transcript with a label in the middle; a compaction's runs or fails. */
@@ -88,6 +89,22 @@ export function MobileNativeChatAutomaticSwitchDivider({
           { from: look.from, to: look.to }
         )
   return <MobileNativeChatDivider label={label} fontScale={fontScale} Icon={ArrowLeftRight} />
+}
+
+/** Where the chat switched from one agent to another. */
+export function MobileNativeChatHarnessSwitchedDivider({
+  look,
+  fontScale
+}: {
+  look: Extract<NativeChatNoticeLook, { kind: 'harness-switched' }>
+  fontScale: number
+}): React.JSX.Element {
+  const t = useMobileTranslation()
+  const label = t('chat.notice.harnessSwitched', 'Switched from {{from}} to {{to}}', {
+    from: mobileTuiAgentLabel(look.fromAgent),
+    to: mobileTuiAgentLabel(look.toAgent)
+  })
+  return <MobileNativeChatDivider label={label} fontScale={fontScale} />
 }
 
 export const mobileNativeChatDividerStylesSheet = themedStyleSheet((colors) => ({

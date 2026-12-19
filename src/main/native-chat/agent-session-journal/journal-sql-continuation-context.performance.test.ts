@@ -13,7 +13,7 @@ import { readJournalDomainContinuation } from './journal-sql-continuation-contex
 import { settleJournalLazyOutputs, storeJournalItemOutput } from './journal-stored-output'
 import { journalSqlReads } from './journal-sql-reads'
 import { readJournalSqlPoint } from './journal-sql-point-read'
-import { buildStructuredAgentSessionProviderHandoffText } from '../agent-session-wire/operations/structured-agent-session-provider-handoff'
+import { buildStructuredAgentSessionProviderHandoffText } from '../agent-session-wire/operations/structured-agent-session-provider-handoff-text'
 import { readReplacementCatchUp } from '../agent-session-wire/structured-agent-session-replacement-catch-up'
 
 const metrics = vi.hoisted(() => ({
@@ -151,7 +151,7 @@ function handoffSends(db: Database.Database) {
   )
   const journal = { reads, stateDirectory: '' }
   return [
-    () => buildStructuredAgentSessionProviderHandoffText(journal, 'current', 2),
+    async () => (await buildStructuredAgentSessionProviderHandoffText(journal, 'current', 2))?.text,
     async () =>
       (
         await readReplacementCatchUp(journal, {

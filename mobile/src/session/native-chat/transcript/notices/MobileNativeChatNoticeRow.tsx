@@ -1,5 +1,4 @@
 import { MobileNativeChatGoalCheckNotice } from './MobileNativeChatGoalCheckNotice'
-import { mobileTuiAgentLabel } from '../../../../agents/mobile-tui-agents'
 import * as Fallback from '../../../../../../src/shared/native-chat/transcript/notices/claude-model-fallback'
 import * as CodexReroute from '../../../../../../src/shared/native-chat/transcript/notices/codex-model-reroute'
 import { MobileNativeChatPermissionNextMessageRow } from './MobileNativeChatPermissionNextMessageRow'
@@ -26,6 +25,7 @@ import {
   MobileNativeChatAutomaticSwitchDivider,
   MobileNativeChatCompactionDivider,
   MobileNativeChatDivider,
+  MobileNativeChatHarnessSwitchedDivider,
   mobileNativeChatDividerStylesSheet
 } from '../MobileNativeChatDivider'
 import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
@@ -51,6 +51,7 @@ import { MobileNativeChatUsageLimitCard } from './MobileNativeChatUsageLimitStat
 import { MobileAntigravityVerificationAction } from './MobileAntigravityVerificationAction'
 import { MobileNativeChatQuietNotice } from './MobileNativeChatQuietNotice'
 import { MobileNativeChatNoticeDisclosure } from './MobileNativeChatNoticeDisclosure'
+import { MobileNativeChatContextHandoffRow } from './MobileNativeChatContextHandoffRow'
 import { sheetPrimaryButtonStylesSheet } from '../../../../components/sheets/SheetPrimaryButton'
 import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
 
@@ -193,15 +194,9 @@ export function MobileNativeChatNoticeRow({
     case 'compaction':
       return <MobileNativeChatCompactionDivider {...{ look, fontScale }} failureText={lineText} />
     case 'harness-switched':
-      return (
-        <MobileNativeChatDivider
-          label={t('chat.notice.harnessSwitched', 'Switched from {{from}} to {{to}}', {
-            from: mobileTuiAgentLabel(look.fromAgent),
-            to: mobileTuiAgentLabel(look.toAgent)
-          })}
-          fontScale={fontScale}
-        />
-      )
+      return <MobileNativeChatHarnessSwitchedDivider look={look} fontScale={fontScale} />
+    case 'context-handoff':
+      return <MobileNativeChatContextHandoffRow {...{ look, fontScale, onLongPress }} />
     case 'automatic-switch':
       return <MobileNativeChatAutomaticSwitchDivider look={look} fontScale={fontScale} />
     case 'forked-from': {
