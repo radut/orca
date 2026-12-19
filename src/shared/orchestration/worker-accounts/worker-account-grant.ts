@@ -31,6 +31,15 @@ export const WorkerAccountGrantRef = lazyZodSchema(() =>
 )
 export type WorkerAccountGrantRefValue = z.infer<typeof WorkerAccountGrantRef>
 
+// Built inside the lazy schema below, not at module load.
+const gatewayToken = () =>
+  z.string().regex(/^o(cg|rl)_[A-Za-z0-9_-]{20,128}$/, 'Invalid gateway token')
+const gatewayAddress = () =>
+  z
+    .string()
+    .max(512)
+    .regex(/^https?:\/\/[A-Za-z0-9.:[\]-]+(:\d{1,5})?$/, 'Invalid credential gateway address')
+
 /** A long-lived Claude setup token never refreshes, so a worker using it races no other machine.
  *  A Codex login does refresh: the worker holds it alone under an epoch until it gives it back. */
 export const WorkerAccountCredential = lazyZodSchema(() =>
@@ -40,14 +49,17 @@ export const WorkerAccountCredential = lazyZodSchema(() =>
       token: z.string().min(20).max(4096).regex(/^\S+$/, 'Invalid token')
     }),
     z.object({
-      /** No login at all: the agent sends its model calls to the coordinator's relay with this
-       *  per-launch token, and the coordinator attaches its own login there. */
+      /** No login at all: the agent sends its model calls to the coordinator's credential gateway
+       *  with this per-launch token, and the coordinator attaches its own login there. */
+      kind: z.literal('credential-gateway-launch'),
+      token: gatewayToken(),
+      gatewayUrl: gatewayAddress()
+    }),
+    // Its name before the rename to credential gateway, from a coordinator still on that build.
+    z.object({
       kind: z.literal('model-relay-launch'),
-      token: z.string().regex(/^orl_[A-Za-z0-9_-]{20,128}$/, 'Invalid relay token'),
-      relayUrl: z
-        .string()
-        .max(512)
-        .regex(/^https?:\/\/[A-Za-z0-9.:[\]-]+(:\d{1,5})?$/, 'Invalid relay address')
+      token: gatewayToken(),
+      relayUrl: gatewayAddress()
     }),
     z.object({
       kind: z.literal('codex-auth-lease'),
@@ -75,12 +87,20 @@ export function credentialFitsAgent(
   agent: WorkerAccountAgent,
   credential: WorkerAccountCredentialValue
 ): boolean {
-  if (credential.kind === 'model-relay-launch') {
+  if (gatewayLaunchUrl(credential) !== null) {
     return true
   }
   return agent === 'claude'
     ? credential.kind === 'claude-setup-token'
     : credential.kind === 'codex-auth-lease'
+}
+
+/** The credential gateway address of a gateway launch, under either of its names; null otherwise. */
+export function gatewayLaunchUrl(credential: WorkerAccountCredentialValue): string | null {
+  if (credential.kind === 'credential-gateway-launch') {
+    return credential.gatewayUrl
+  }
+  return credential.kind === 'model-relay-launch' ? credential.relayUrl : null
 }
 
 export const AccountGrantRevokeParams = lazyZodSchema(() =>
