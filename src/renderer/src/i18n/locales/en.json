@@ -23640,6 +23640,7 @@
         "claudeAccountFolderMissing": "The selected Claude account's folder is missing. Sign in to it again or choose another account.",
         "claudeAccountSetupFailed": "The selected Claude account could not be set up. Try again or choose another account.",
         "codexSystemHomeMissing": "Codex’s System Default folder was missing when this chat tried to start. On the computer running this chat, use a terminal with the same HOME as this chat and run `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` with the same supported Codex installation. Once Codex has created ~/.codex, stop that command and retry the chat.",
+        "pinnedAccountUnavailable": "The {{agent}} account pinned to this project or workspace was removed or its folder is missing. Choose another account or Active account in its settings.",
         "agentCommandNotRunnable": "{{agent}}'s Command in Settings → Agents must start with a program Orca can find. Variables, pipes and other shell syntax aren't supported; use the Environment setting for variables. Change it or reset it.",
         "agentCommandFailed": "{{agent}}'s Command in Settings → Agents didn't start {{agent}}: {{detail}}. Change it or reset it.",
         "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",
@@ -29033,7 +29034,7 @@
       "notSignedIn": "{{agent}} is out of usage. Your other accounts need signing in again before Orca can switch.",
       "couldNotCheck": "Couldn't check the other {{agent}} accounts, so this chat stays on this one.",
       "historyCannotMove": "{{agent}} is out of usage, but this chat can't continue on another account. Start a new chat to use one.",
-      "workspacePinned": "{{agent}} is out of usage on the account this workspace is set to use, so Orca didn't switch it. Choose another account for the workspace or its project to continue.",
+      "workspacePinned": "{{agent}} is out of usage on the account this workspace is set to use, so Orca didn't switch it. To continue, choose another account in the workspace's details, which wins over its project's, then start a new session.",
       "staysOnProfile": "This chat stays on {{from}}. New chats use {{to}}.",
       "onwardMoved": "{{from}} isn't signed in. Switched to {{to}}.",
       "onwardStopped": "{{from}} isn't signed in, and no other {{agent}} account is ready. Sign in to {{from}} to continue."
@@ -29385,7 +29386,9 @@
       "followActive": "Active account ({{account}})",
       "followActiveDefault": "Active account",
       "removedAccount": "Removed account",
-      "followProject": "Project account ({{account}})"
+      "followProject": "Project account ({{account}})",
+      "followProjectRemoved": "Project account (removed)",
+      "systemDefault": "System default"
     },
     "workspacePin": {
       "updateRemote": "Update Orca on that computer to choose the account this workspace uses."
