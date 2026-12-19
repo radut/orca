@@ -3595,6 +3595,8 @@
     },
     "endTerminalsWithNoTab_one": "End {{count}} terminal with no tab",
     "endTerminalsWithNoTab_other": "End {{count}} terminals with no tab",
+    "killAllTerminals_one": "Force-quits 1 terminal. Any unsaved work in its pane is lost. This can't be undone.",
+    "killAllTerminals_other": "Force-quits {{count}} terminals. Any unsaved work in their panes is lost. This can't be undone.",
     "pty": {
       "count_one": "{{count}} PTY",
       "count_other": "{{count}} PTYs",

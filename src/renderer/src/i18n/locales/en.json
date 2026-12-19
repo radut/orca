@@ -30485,7 +30485,9 @@
       "endCount": "End {{count}}",
       "notEnded": "Not ended",
       "endRefusedCount_one": "Could not end {{count}} terminal.",
-      "endRefusedCount_other": "Could not end {{count}} terminals."
+      "endRefusedCount_other": "Could not end {{count}} terminals.",
+      "endAllUnavailable": "None of these PTYs can be ended right now.",
+      "sleepUnbound": "These PTYs have no tab, so sleeping a workspace would not end them."
     },
     "resources": "Resources",
     "ptys": "PTYs",
@@ -30550,7 +30552,21 @@
       "requestedValue": "{{cpu}} CPUs · {{memory}}",
       "runs": "Runs",
       "allWorkers": "All workers"
-    }
+    },
+    "killPairedUnavailable": "This terminal runs on a paired server and can only be ended there.",
+    "sleepWorkspace": "Sleep workspace",
+    "sleepNoWorkspace": "Not a workspace open in this window, so it cannot sleep from here.",
+    "killTerminalItem": "Kill",
+    "killAllNone": "No terminals are running here.",
+    "killAllPairedUnavailable": "These terminals run on a paired server and can only be ended there.",
+    "killAllTerminalsItem": "Kill all terminals",
+    "killAllTitle": "Kill all terminals in {{name}}?",
+    "killAllTerminals_one": "Force-quits 1 terminal. Any unsaved work in its pane is lost. This can't be undone.",
+    "killAllTerminals_other": "Force-quits {{count}} terminals. Any unsaved work in their panes is lost. This can't be undone.",
+    "killAllConfirm": "Kill {{count}}",
+    "sleepAllWorkspaces": "Sleep all workspaces",
+    "sleepDeleting": "This workspace is being deleted.",
+    "sleepNothingOpen": "No open terminals, browsers or chats in this workspace to close."
   },
   "browserExtensions": {
     "permission": {
