@@ -3,6 +3,7 @@ import { MOBILE_AGENT_SESSION_RPC_METHODS } from './runtime-rpc-mobile-agent-ses
 import { PAIRED_DESKTOP_METHODS } from './runtime-rpc-mobile-paired-desktop-methods'
 import { MOBILE_BOT_RPC_METHODS } from './runtime-rpc-mobile-bot-methods'
 import { MOBILE_FLEET_UPDATE_AND_REVIEW_RPC_METHODS } from './runtime-rpc-mobile-fleet-methods'
+import { MOBILE_HOST_ASK_RPC_METHODS } from './runtime-rpc-mobile-host-ask-methods'
 import { MOBILE_MCP_SERVER_RPC_METHODS } from './runtime-rpc-mobile-mcp-server-methods'
 import { MOBILE_ORCA_ACCOUNT_RPC_METHODS } from './runtime-rpc-mobile-orca-account-methods'
 import { MOBILE_PROJECT_RPC_METHODS } from './runtime-rpc-mobile-project-methods'
@@ -246,10 +247,7 @@ export const EXECUTION_HOST_METHODS = [
   // Read-only: the chat's worker strip. Stop and Clear stay on the desktop (the host refuses a phone).
   'orchestration.workerDockRead',
   'orchestration.workerDockSubscribe',
-  // A paired server's prompt waits on this computer for its person, as on its phone. Released phones'
-  // per-agent server lists get method_not_found and hide; each server's switch is in Settings › Bots.
-  'pairedServerAsks.list',
-  'pairedServerAsks.decide',
+  ...MOBILE_HOST_ASK_RPC_METHODS,
   // The worker's own host keeps it open and owns its countdown; older phones still report typing and viewing.
   'orchestration.workerTerminalUserInput',
   'orchestration.workerChatTouch',
