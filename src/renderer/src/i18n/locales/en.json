@@ -26119,6 +26119,21 @@
         "minutesSeconds": "{{minutes}}m {{seconds}}s",
         "hoursMinutesSeconds": "{{hours}}h {{minutes}}m {{seconds}}s"
       },
+      "cards": {
+        "partlyShown": "Part of this card could not be shown",
+        "notShown": "This card could not be shown",
+        "moreIssues": "+{{count}} more",
+        "sendFailed": "Couldn't send that to the agent",
+        "removed": "Card removed",
+        "fileUnavailable": "{{file}} could not be read from the chat folder",
+        "filterOptions": "Filter",
+        "remoteImageBlocked": "Image not shown: cards show only images embedded in the card",
+        "trendUp": "Up",
+        "trendDown": "Down",
+        "trendFlat": "Flat",
+        "updatedEarlier": "Updated a card from earlier in this chat",
+        "unsaved": "This card's changes are too large to save, so they stay on this screen only"
+      },
       "reloadCommand": {
         "action": "Reload",
         "description": "Reload skills from disk without restarting",

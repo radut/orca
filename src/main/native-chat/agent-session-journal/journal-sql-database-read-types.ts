@@ -16,6 +16,7 @@ import type {
 } from '../../../shared/agent-session/journal/journal-connector-reply'
 import type { JournalStoredOutputPreparedRow } from './journal-stored-output-oversized'
 import type { BotMemorySources } from '../../../shared/bots/bot-memory-source'
+import type { JournalCardStateRow } from './card-state/journal-card-state'
 
 export type JournalSqlStoredRecords = Omit<LoadedAgentSessionStoreState, 'sessionTabs'> & {
   sessionTabs: [tabId: string, sessionId: string][] | null
@@ -61,6 +62,7 @@ export type JournalSqlDatabaseRead =
       turnStartedAt: number
     }
   | { kind: 'stored-output-prepare-oversized'; rowid: number }
+  | { kind: 'card-states'; sessionId: string; surfaceIds: readonly string[] }
   | { kind: 'usage-limit-chats'; sessionIds: readonly string[] }
   | { kind: 'running-root-chats'; sessionIds: readonly string[] }
   | {
@@ -99,6 +101,7 @@ export type JournalSqlDatabaseReadResult =
   | { kind: 'deleted-chats'; chats: DeletedChat[] }
   | { kind: 'connector-replies'; rows: JournalConnectorReplyRow[] }
   | { kind: 'connector-reply-unsent'; unsent: boolean }
+  | { kind: 'card-states'; rows: JournalCardStateRow[] }
   | JournalStoredOutputPreparedRow
   | { kind: 'usage-limit-chats'; sessionIds: string[] | null }
   | { kind: 'running-root-chats'; sessionIds: string[] | null }
