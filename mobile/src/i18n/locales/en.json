@@ -11419,6 +11419,10 @@
       }
     }
   },
+  "needsYou": {
+    "nothingWaiting": "Nothing waiting on you",
+    "next": "Next that needs you"
+  },
   "activity": {
     "access": {
       "title": "{{person}} wants to ask {{bot}}"
