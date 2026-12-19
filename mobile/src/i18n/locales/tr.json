@@ -64,6 +64,8 @@
       "newCode": "Yeni kod al",
       "openPage": "Oturum açma sayfasını aç",
       "pasteStep": "Kodu yapıştır",
+      "clipboardEmpty": "Pano boş.",
+      "clipboardUnavailable": "Pano okunamadı.",
       "codePlaceholder": "Sayfadaki kod",
       "enterCodeStep": "Bu kodu gir",
       "waitingForPage": "Sayfada bitirmen bekleniyor",
