@@ -1,5 +1,6 @@
 import {
   JoinablePoolCreateParams,
+  JoinablePoolInstallCommandParams,
   JoinablePoolListParams,
   JoinablePoolNameParams,
   JoinablePoolUpdateParams,
@@ -113,9 +114,14 @@ export const ORCHESTRATION_JOINABLE_POOL_METHODS = [
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
-    params: JoinablePoolNameParams,
+    params: JoinablePoolInstallCommandParams,
     handler: async (params, ctx) =>
-      (await admin()).joinablePoolInstallCommandAsOwner(ctx.runtime, params.pool, ctx)
+      (await admin()).joinablePoolInstallCommandAsOwner(
+        ctx.runtime,
+        params.pool,
+        ctx,
+        params.preview === true
+      )
   }),
   defineOrchestrationMethod({
     name: WORKER_JOIN_METHODS.poolValues,
