@@ -6,6 +6,8 @@ import {
   type buildWorktreeStartupForDraft,
   resolveWorktreeCreateAgentStartup
 } from './runtime-worktree-agent-startup'
+import { assertManagedAgentAllowed } from '../../../orca-profiles/managed-policy/managed-runtime-policy'
+import { assertAgentLaunchWithinManagedPermissions } from '../../../agent-launch/managed-permission-launch-refusal'
 
 type AgentBuilder = Parameters<typeof resolveWorktreeCreateAgentStartup>[1]
 type AgentBuildArgs = Parameters<AgentBuilder>
@@ -37,6 +39,15 @@ export async function resolveManagedWorktreeCreateStartup(
   build: StartupBuilders
 ) {
   const requestedAgent = args.startupAgent ?? args.createdWithAgent
+  for (const agent of [
+    args.startup || args.startupAgent || args.startupDraft ? requestedAgent : undefined,
+    args.startupDraftAgent,
+    args.startupDraftPaste?.agent
+  ]) {
+    if (agent) {
+      assertManagedAgentAllowed(agent)
+    }
+  }
   const requestedAgentEnabled =
     requestedAgent !== undefined ? isTuiAgentEnabled(requestedAgent, disabledTuiAgents) : false
   if ((args.startup || args.startupAgent) && requestedAgent && !requestedAgentEnabled) {
@@ -96,6 +107,21 @@ export async function resolveManagedWorktreeCreateStartup(
       draftStartup?.agent ??
       (requestedAgentEnabled ? requestedAgent : undefined))
   const effectiveDraftPaste = args.startupDraftPaste ?? draftStartup?.draftPaste
+  const startedAgent = effectiveStartup?.launchAgent ?? effectiveCreatedWithAgent
+  if (effectiveStartup && startedAgent) {
+    assertManagedAgentAllowed(startedAgent)
+    // The built command already carries flags compiled from session options and launch preferences.
+    assertAgentLaunchWithinManagedPermissions({
+      agent: startedAgent,
+      texts: [effectiveStartup.command],
+      env: effectiveStartup.env,
+      platform:
+        startupLaunchRuntime && !(startupLaunchRuntime instanceof Error)
+          ? startupLaunchRuntime.platform
+          : process.platform,
+      shell: undefined
+    })
+  }
   return {
     effectiveStartup,
     effectiveStartupFollowup,
