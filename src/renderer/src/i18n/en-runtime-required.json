@@ -2884,6 +2884,19 @@
         "resolver": "Answered on {{device}}",
         "unavailable": "Selected answer unavailable"
       },
+      "reloadCommand": {
+        "failed": "Couldn’t reload skills. Try /reload again.",
+        "nextMessage": "Changes apply from your next message. Plugins, hooks and MCP servers aren’t reloaded; they change when the agent restarts.",
+        "notRunning": "This chat’s agent isn’t running. It reads skills from disk when it next starts.",
+        "outputStylesFailed": "Couldn’t reload output styles.",
+        "outputStylesReloaded_one": "Reloaded {{count}} output style.",
+        "outputStylesReloaded_other": "Reloaded {{count}} output styles.",
+        "pending": "Reloading skills…",
+        "skillsFailed": "Couldn’t reload skills.",
+        "skillsReloaded_one": "Reloaded {{count}} skill.",
+        "skillsReloaded_other": "Reloaded {{count}} skills.",
+        "unsupported": "This chat can’t reload skills while it runs. They change when its agent restarts."
+      },
       "sessionOptionErrors": {
         "afterStartOnly": "This option is only available after the session starts.",
         "agentPickerOnly": "This option must be changed in the agent picker.",

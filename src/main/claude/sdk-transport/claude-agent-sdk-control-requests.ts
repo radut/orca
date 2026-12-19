@@ -1,14 +1,17 @@
 import type {
   McpServerStatus,
-  PermissionMode,
   Query,
   SDKControlInterruptResponse
 } from '@anthropic-ai/claude-agent-sdk'
+import { createClaudeReloadControls } from './claude-agent-sdk-reload-requests'
 import {
   providerDiagnostic,
   withProviderDiagnostic
 } from '../../../shared/agent-session/failures/agent-session-failure'
 import * as appControls from './claude-agent-sdk-mcp-app-controls'
+import type { ClaudeControlSurface } from './claude-agent-sdk-control-surface'
+
+export type { ClaudeControlSurface }
 
 export class ClaudeControlRequestError extends Error {
   constructor(
@@ -185,10 +188,10 @@ function claudeQueryMcpCallbackSubmitter(
     : null
 }
 
-const missingClaudeControl = (subtype: string): Promise<never> =>
+export const missingClaudeControl = (subtype: string): Promise<never> =>
   Promise.reject(new ClaudeControlRequestError(subtype, `this SDK exposes no ${subtype} request`))
 
-type RunControl = <T>(
+export type RunControl = <T>(
   subtype: string,
   invoke: (query: ClaudeControlQuery) => Promise<T>,
   timeoutMs?: number | null
@@ -225,36 +228,6 @@ function createClaudeMcpControls(run: RunControl): ClaudeMcpControls {
         30_000
       ).then(() => {})
   }
-}
-
-export type ClaudeControlSurface = {
-  interrupt: (
-    options?: ClaudeControlOptions & { cancelQueued?: boolean }
-  ) => Promise<SDKControlInterruptResponse | undefined>
-  /** True only when the CLI confirms it withdrew that message before it ran. */
-  cancelAsyncMessage: (uuid: string, options?: ClaudeControlOptions) => Promise<boolean>
-  setModel: (model: string | undefined, options?: ClaudeControlOptions) => Promise<void>
-  setPermissionMode: (mode: PermissionMode, options?: ClaudeControlOptions) => Promise<void>
-  applyFlagSettings: (
-    settings: Parameters<Query['applyFlagSettings']>[0],
-    options?: ClaudeControlOptions
-  ) => Promise<void>
-  stopTask: (taskId: string, options?: ClaudeControlOptions) => Promise<void>
-  /** The blocking subagent or command started by `toolUseId` returns at once and keeps running. */
-  backgroundTask: (toolUseId: string, options?: ClaudeControlOptions) => Promise<boolean>
-  supportedModels: (options?: ClaudeControlOptions) => Promise<unknown[]>
-  mcpServerStatus: () => ReturnType<Query['mcpServerStatus']>
-  /** Initialization is untimed; child exit closes the query. */
-  initializationResult: () => Promise<unknown>
-  getSettings: (options?: ClaudeControlOptions) => Promise<unknown>
-  /** The `/context` breakdown; older CLIs reject the request and the caller shows nothing. */
-  getContextUsage: (options?: ClaudeControlOptions) => Promise<unknown>
-  /** Names `sessionId` as the user's rename; refused once the CLI has moved to another session. */
-  renameSession: (title: string, sessionId: string, options?: ClaudeControlOptions) => Promise<void>
-  /** The `/mcp` panel's requests; test connections leave it out. */
-  mcp?: ClaudeMcpControls
-  /** Stops or restarts the CLI generating prompt suggestions; a new process starts unpaused. */
-  setPromptSuggestionsPaused?: (paused: boolean, options?: ClaudeControlOptions) => Promise<void>
 }
 
 type InterruptingQuery = {
@@ -309,6 +282,7 @@ export function createClaudeControlSurface(query: ClaudeControlQuery): ClaudeCon
       run('list_models', (query) => query.supportedModels(), options?.timeoutMs),
     mcpServerStatus: () => run('mcp_status', (query) => query.mcpServerStatus()),
     initializationResult: () => run('initialize', (query) => query.initializationResult(), null),
+    ...createClaudeReloadControls(run),
     getContextUsage: (options) =>
       run(
         'get_context_usage',
