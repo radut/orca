@@ -28,6 +28,7 @@ import {
   withoutWindowsDriveMountDirs
 } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
+import { isBuiltinAcpAgent } from './acp-agent-id'
 import type {
   AcpHostBackendInput,
   AcpHostBackendSettings,
@@ -38,6 +39,10 @@ const withCommandSettingArgs = (spec: AcpLaunchSpec, resolved: StructuredAgentCo
   spec.commandSettingArgs
     ? { ...resolved, prefixArgs: spec.commandSettingArgs(resolved.prefixArgs) }
     : resolved
+
+/** Only a built-in agent's command setting replaces its managed runtime; a custom agent's command is its own. */
+const builtinCommandOverride = (...args: Parameters<typeof hasExplicitTuiLaunchCommand>) =>
+  isBuiltinAcpAgent(args[1]) && hasExplicitTuiLaunchCommand(...args)
 
 /** Prefer explicit commands, then managed releases, then complete pinned copies on PATH. */
 export function resolveAcpLaunchCommand(
@@ -69,7 +74,7 @@ export function resolveAcpLaunchCommand(
       )
     )
   const { managedRuntime } = spec
-  if (!managedRuntime || hasExplicitTuiLaunchCommand(settings, spec.agent)) {
+  if (!managedRuntime || builtinCommandOverride(settings, spec.agent)) {
     return resolve(pathEnv)
   }
   const pin = managedRuntime.pin()
@@ -113,7 +118,7 @@ export async function resolveAcpLaunchCommandAsync(
       )
     )
   const { managedRuntime } = spec
-  if (!managedRuntime || hasExplicitTuiLaunchCommand(settings, spec.agent)) {
+  if (!managedRuntime || builtinCommandOverride(settings, spec.agent)) {
     return resolve(pathEnv)
   }
   const pin = managedRuntime.pin()
@@ -253,8 +258,7 @@ export async function acpHostBackendInput(
   let prefixArgs: string[] = []
   let commandResolutionError: Error | undefined
   const explicitCommand =
-    !backend.spec.ignoreAgentCommandSetting &&
-    hasExplicitTuiLaunchCommand(settings, backend.spec.agent)
+    !backend.spec.ignoreAgentCommandSetting && builtinCommandOverride(settings, backend.spec.agent)
   if (explicitCommand) {
     try {
       const resolved = await resolveAcpLaunchCommandAsync(backend.spec, env, {
