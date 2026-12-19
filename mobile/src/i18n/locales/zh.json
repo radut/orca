@@ -2503,7 +2503,6 @@
         "failed": "失败",
         "unexpected": "意外停止",
         "stopping": "正在停止…",
-        "stateOnHost": "{{state}} · 在 {{host}}",
         "unavailable": "状态未知"
       },
       "steer": {

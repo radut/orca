@@ -2364,7 +2364,10 @@
         "failed": "Failed",
         "unexpected": "Stopped unexpectedly",
         "stopping": "Stopping…",
-        "stateOnHost": "{{state}} · on {{host}}",
+        "statePlace": "{{state}} · {{place}}",
+        "thisComputer": "This computer",
+        "poolPod": "Pool pod",
+        "pairedHost": "Paired host",
         "unavailable": "Status unknown"
       },
       "slashCommandDescriptions": {
