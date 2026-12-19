@@ -67,8 +67,6 @@ export type WorkerDockReadOptions = {
   refreshElsewhere?: (ready: ReadonlyMap<string, readonly string[]>) => void
   /** Receives what the Other chats rows were read from, for a stream to watch. */
   onElsewhere?: (read: WorkerDockElsewhereRead) => void
-  /** Whether the worker fleet is on, so rows also name the chat's own computer. */
-  fleetOn?: () => boolean
 }
 
 function unrefreshed(
@@ -87,7 +85,7 @@ export function readWorkerDock(
   options: WorkerDockReadOptions = {}
 ): WorkerDockSnapshot {
   if (request.currentOnly !== true) {
-    return readWorkerDockOnce(db, request, options).snapshot
+    return readWorkerDockOnce(db, request).snapshot
   }
   const source = workerDockSession(request.party)
   // The one-time backfill commits on its own, never inside this read's snapshot transaction: only
@@ -109,11 +107,11 @@ export function readWorkerDock(
   const refresh = db.db.isTransaction ? undefined : options.refreshElsewhere
   const refreshed = refresh ? workerDockElsewhereReadyCandidates(db, source) : new Map()
   refresh?.(refreshed)
-  let read = readWorkerDockOnce(db, request, options)
+  let read = readWorkerDockOnce(db, request)
   // A worker became ready in between: refresh it and read once more.
   if (refresh && read.elsewhere && unrefreshed(read.elsewhere.ready, refreshed)) {
     refresh(read.elsewhere.ready)
-    read = readWorkerDockOnce(db, request, options)
+    read = readWorkerDockOnce(db, request)
   }
   if (read.elsewhere) {
     options.onElsewhere?.(read.elsewhere)
@@ -123,8 +121,7 @@ export function readWorkerDock(
 
 function readWorkerDockOnce(
   db: OrchestrationDb,
-  request: z.infer<typeof WorkerDockRead>,
-  options: WorkerDockReadOptions
+  request: z.infer<typeof WorkerDockRead>
 ): { snapshot: WorkerDockSnapshot; elsewhere?: WorkerDockElsewhereRead } {
   return readWorkerDockSnapshot(db.db, () => {
     const source = workerDockSession(request.party)
@@ -221,7 +218,6 @@ function readWorkerDockOnce(
             .map((row) => [row.dispatch_id, row])
         : []
     )
-    const localShown = workers.length > 0 && options.fleetOn?.() === true
     const rows = workers.map((identity) => {
       const row = details.get(identity.dispatchId)
       if (!row) {
@@ -250,7 +246,7 @@ function readWorkerDockOnce(
         stoppable: row.state === 'ready' || row.state === 'start_unknown',
         ownerActionsAvailable: row.remote !== 1,
         ...placementOf(db, identity.dispatchId),
-        ...workerDockWhereField(row, localShown)
+        ...workerDockWhereField(row)
       })
     })
     if (workers.length < selected.length) {
