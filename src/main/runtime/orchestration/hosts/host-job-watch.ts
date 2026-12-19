@@ -9,6 +9,7 @@ import {
 import type { HostJobState } from '../../../../shared/orchestration/hosts/host-job-contract'
 import { readHostLeases } from './host-lease-states'
 import { noteRoomFreed } from './host-placement-wait'
+import { endJobSeed } from './host-job-seed-state'
 
 import { JobHostChangedError, jobTerminalCalls } from './host-job-terminal'
 
@@ -70,6 +71,8 @@ export function settleHostJob(
   jobId: string,
   change: { state: HostJobState; exitCode?: number | null; error?: string }
 ): void {
+  // A settled job's clone no longer widens the host's gateway scope.
+  endJobSeed(jobId)
   if (updateHostJob(runtime.getOrchestrationDb(), jobId, change)) {
     mailJobEnd(runtime, jobId)
     jobEnded?.(jobId)
