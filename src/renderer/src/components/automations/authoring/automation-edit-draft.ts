@@ -39,6 +39,7 @@ export function buildAutomationEditDraft(automation: Automation): AutomationDraf
     }),
     reuseSession: automation.workspaceMode === 'existing' && automation.reuseSession,
     runSessionClose: automation.runSessionClose ?? {},
+    runsOn: automation.runsOn ?? null,
     precheckCommand: automation.precheck?.command ?? '',
     precheckTimeoutSeconds: String(automation.precheck?.timeoutSeconds ?? 60),
     preset: schedule?.preset ?? (hasCustomSchedule ? 'custom' : 'weekdays'),

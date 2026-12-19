@@ -1,6 +1,6 @@
 import type { AutomationPageBack } from '../AutomationsPageFrame'
 import React, { useEffect, useMemo, useRef, type CSSProperties } from 'react'
-import { ArrowUpRight, ChevronLeft, ChevronRight, Monitor } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Monitor } from 'lucide-react'
 import { useShallow } from '@/store/shallow'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { resolveNativeChatFontSizes } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import { cn } from '@/lib/class-names'
 import { hasVisibleOverlay } from '@/lib/overlay-interaction/visible-overlay'
-import { isRowActivationKey } from '@/lib/list-interaction/list-row-interaction'
+import { AutomationRunWorkspaceLink } from './AutomationRunWorkspaceLink'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { Automation } from '../../../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
@@ -19,6 +19,7 @@ import { sayAutomationRun } from '../../native-chat/automation-run/automation-ru
 import { automationAgentLabel } from '../authoring/automation-bot-runs-in-chat'
 import { getAutomationRunContent } from './automation-run-content'
 import { automationRunErrorText } from './automation-run-error-copy'
+import { automationRunRanOnLabel } from './automation-run-workspace-display'
 import { useFullAutomationRun } from './use-full-automation-run'
 import { pendingAutomationSetupReview } from '../authoring/automation-setup-review'
 import type { SetupTrustMismatch } from '../../../../../shared/worktree/create-types'
@@ -256,6 +257,13 @@ export function AutomationRunDetailsPage({
                 {dot}
               </span>
             ) : null}
+            {run.ranOn ? (
+              // The placement's reasons, as worker-start --on explains them.
+              <span title={run.ranOn.why}>
+                {automationRunRanOnLabel(run.ranOn, t)}
+                {dot}
+              </span>
+            ) : null}
             {run.outputSnapshot?.truncated ? (
               <span>
                 {t(
@@ -269,37 +277,11 @@ export function AutomationRunDetailsPage({
             {workspaceName ? <span aria-hidden="true">{'\u00a0·\u00a0'}</span> : dot}
             {workspaceName ? (
               <>
-                {workspaceActionLabel ? (
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    aria-label={
-                      workspaceName === workspaceActionLabel
-                        ? workspaceActionLabel
-                        : `${workspaceName}, ${workspaceActionLabel}`
-                    }
-                    className="cursor-pointer rounded-sm box-decoration-clone wrap-anywhere text-foreground outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                    onClick={onOpenWorkspace}
-                    onKeyDown={(event) => {
-                      if (isRowActivationKey(event)) {
-                        event.preventDefault()
-                        if (!event.repeat) {
-                          onOpenWorkspace()
-                        }
-                      }
-                    }}
-                  >
-                    {workspaceName}
-                    {'\u2060'}
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="ml-0.5 inline size-3 align-[-0.125em] text-muted-foreground"
-                    />
-                    {'\u2060'}
-                  </span>
-                ) : (
-                  <span className="wrap-anywhere">{workspaceName}</span>
-                )}
+                <AutomationRunWorkspaceLink
+                  workspaceName={workspaceName}
+                  actionLabel={workspaceActionLabel}
+                  onOpen={onOpenWorkspace}
+                />
                 {dot}
               </>
             ) : null}
