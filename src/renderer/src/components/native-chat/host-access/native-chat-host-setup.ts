@@ -266,8 +266,8 @@ export function useNativeChatHostSetup(input: NativeChatHostSetupInput): NativeC
   const update = useNativeChatCliUpdate(input.target, input.agent, input.onRechecked)
   const { target } = input
   const codeBlockRun = useNativeChatCodeBlockRunPlace(target, input.worktreeId)
-  // Play types a POSIX-quoted `sh` line; PowerShell and cmd can't run it, while fish, bash and zsh can.
-  const codeBlockWorktreeId = shell === 'posix' ? codeBlockRun.worktreeId : null
+  // The run place checks the workspace's own shell: a local WSL workspace runs Play in its distro.
+  const codeBlockWorktreeId = codeBlockRun.worktreeId
   const unresolvedFailureRows = useNativeChatUnresolvedFailureRows(input.journalItems)
   const rows = input.hasSignInNotice ? rowsBesideStreamedText(input.journalItems) : undefined
   const switchedToSignInAccount = useMemo(
