@@ -45,6 +45,7 @@ export type TerminalContextMenuProps = {
   onToggleNativeChat: () => void
   /** Agents that cannot toggle in place may still continue their conversation in a new chat. */
   canResumeInNewNativeChat: boolean
+  resumeInNewNativeChatTakesShortcut: boolean
   onResumeInNewNativeChat: () => void
   onCopyAgentSessionContext: () => void
   quickCommandHosts: TerminalQuickCommandMenuHost[]

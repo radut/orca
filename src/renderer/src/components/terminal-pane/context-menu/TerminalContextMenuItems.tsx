@@ -62,6 +62,7 @@ export function TerminalContextMenuItems({
   isNativeChatView,
   onToggleNativeChat,
   canResumeInNewNativeChat,
+  resumeInNewNativeChatTakesShortcut,
   onResumeInNewNativeChat,
   onCopyAgentSessionContext,
   quickCommandHosts,
@@ -162,6 +163,9 @@ export function TerminalContextMenuItems({
         <DropdownMenuItem onSelect={onResumeInNewNativeChat}>
           <MessageSquare />
           {t('components.tab.bar.SortableTabContextMenu.switchToChatView', 'Continue in chat')}
+          {resumeInNewNativeChatTakesShortcut && shortcuts.nativeChat ? (
+            <DropdownMenuShortcut>{shortcuts.nativeChat}</DropdownMenuShortcut>
+          ) : null}
         </DropdownMenuItem>
       ) : null}
       <DropdownMenuSeparator />
