@@ -10769,6 +10769,26 @@
     "commandNotStarted": "La commande n’a pas encore démarré.",
     "piDialogTooLarge": "Pi a demandé une boîte de dialogue trop grande ou dépassant la limite de boîtes de dialogue ouvertes ; Orca l’a donc annulée."
   },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Cet ordinateur",
+      "coordinator": "Coordinateur",
+      "paired": "Hôte appairé",
+      "vm": "Machine virtuelle",
+      "pod": "Pod éphémère",
+      "ssh": "Hôte SSH"
+    },
+    "trust": {
+      "owner": "Propriétaire",
+      "restricted": "Restreinte",
+      "none": "Aucune"
+    },
+    "runsOn": "S’exécute sur {{name}}",
+    "kindLine": "Type : {{kind}}",
+    "poolLine": "Pool : {{pool}}",
+    "trustLine": "Confiance : {{trust}}",
+    "openInFleetHint": "L’affiche dans Fleet"
+  },
   "activity": {
     "access": {
       "title": "{{person}} souhaite solliciter {{bot}}"
