@@ -49,7 +49,7 @@ export class OffscreenBrowserBackend implements BrowserBackend {
   private readonly idleClock: OffscreenPageIdleClock
 
   constructor(
-    private readonly browserManager: BrowserManager,
+    protected readonly browserManager: BrowserManager,
     private readonly options: {
       getAgentBrowserBridge?: () => Pick<
         AgentBrowserBridge,
