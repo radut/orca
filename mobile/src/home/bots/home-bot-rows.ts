@@ -1,11 +1,9 @@
 // Every paired computer's bots, and its relayed servers', as one list: Home's Bots tab and Feed's section.
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
 import type { BotGroup } from '../../../../src/shared/bots/bot-group'
-import type { BotComputerAnswer } from '../../bots/bot-link-host-reads'
 import type { PhoneBot } from '../../bots/host-bots-operations'
 import { botHomeWorktreeId, hostBotsKey } from '../../bots/host-bots-read'
 import type { Translate } from '../../i18n/mobile-i18n'
-import { pairedNewBotComputers, type NewBotComputer } from '../../bots/new-bot-computers'
 import type { KeptComputerBots } from '../../bots/kept-computer-bots'
 import type { HomeBotOwnWork } from './home-bot-own-work-query'
 import {
@@ -219,7 +217,10 @@ export function homeBotRows(input: HomeBotRowsInput): HomeBots {
       continue
     }
     if (answer.kind === 'unreachable') {
-      why('unreachable')
+      // A down server its desktop knows holds no bots says nothing (`holdsNoBots`).
+      if (own || entry.knownBots !== 0) {
+        why('unreachable')
+      }
       continue
     }
     if (answer.kind !== 'bots') {
@@ -326,18 +327,4 @@ export function homeBotRows(input: HomeBotRowsInput): HomeBots {
     awaiting,
     activityByHost
   }
-}
-
-/** Runs on from Home: every computer Home knows. One without a live answer stays listed, "Checking…"
- *  while it may answer and "Offline" while it is down, and takes no bot until it answers. */
-export function homeNewBotComputers(bots: HomeBots, t: Translate): NewBotComputer[] {
-  const asAnswered = bots.computers.map((computer): BotComputerAnswer =>
-    computer.mode === 'live'
-      ? computer
-      : {
-          ...computer,
-          answer: { kind: computer.mode === 'offline' ? 'unreachable' : 'unreadable' }
-        }
-  )
-  return pairedNewBotComputers(asAnswered, (computer) => bots.labels.get(computer.key) ?? '', t)
 }
