@@ -36176,8 +36176,7 @@
       "error": "Der Koordinator hat nicht geantwortet: {{reason}}",
       "loading": "Flotte wird gelesen…",
       "sectionError": "Nicht verfügbar: {{reason}}",
-      "unreadable": "Der Koordinator hat in einer Form geantwortet, die diese Orca nicht lesen kann. Aktualisieren Sie Orca auf beiden Seiten.",
-      "titleOf": "Flotte von {{name}}"
+      "unreadable": "Der Koordinator hat in einer Form geantwortet, die diese Orca nicht lesen kann. Aktualisieren Sie Orca auf beiden Seiten."
     },
     "tab": {
       "hosts": "Hosts ({{n}})",

@@ -36160,8 +36160,7 @@
       "error": "协调器没有响应：{{reason}}",
       "loading": "正在读取机群…",
       "sectionError": "不可用：{{reason}}",
-      "unreadable": "协调器的回复格式此 Orca 无法读取。请在两端更新 Orca。",
-      "titleOf": "{{name}} 的机群"
+      "unreadable": "协调器的回复格式此 Orca 无法读取。请在两端更新 Orca。"
     },
     "tab": {
       "hosts": "主机（{{n}}）",
