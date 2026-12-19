@@ -26,10 +26,10 @@ import {
 } from './journal-sql-usage-limit-lookup'
 import {
   latestRequestBoundary,
-  nonRequestUserSubmission,
   readUsageLimitChain,
   usageLimitCutForBoundary
 } from './journal-sql-status-cuts'
+import { nonRequestUserSubmission } from './journal-sql-non-request-submission'
 
 const isAgyTurn = (itemId: string): boolean => itemId.startsWith('legacy:antigravity:')
 const isFailedTurn = (

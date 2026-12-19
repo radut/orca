@@ -71,6 +71,16 @@ export const PAIRED_DESKTOP_METHODS = [
   'accounts.hostSignInSubmitCode',
   'accounts.hostSignInWait',
   'accounts.list',
+  // The Mac's own agent login links, which the phone's accounts screen converts and switches.
+  'accounts.loginSlots',
+  'accounts.loginSlotsAdd',
+  'accounts.loginSlotsAddAgent',
+  'accounts.loginSlotsAutoSwitch',
+  'accounts.loginSlotsConvert',
+  'accounts.loginSlotsRemove',
+  'accounts.loginSlotsRemoveAgent',
+  'accounts.loginSlotsRevert',
+  'accounts.loginSlotsSwitch',
   // The paired desktop owns the cloud session. Phones may only read the library.
   'artifacts.mobileAvailability',
   'artifacts.mobileList',
