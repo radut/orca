@@ -10,7 +10,7 @@ export function createHiddenWorkspacesSearchEntry(): SettingsSearchEntry {
     ),
     description: translate(
       'auto.components.settings.NotificationsPane.e4b5e909ff',
-      'Turn off to mute desktop and phone alerts and hide unread dots for workspaces hidden by the sidebar’s Hide switches.'
+      'Turn off to mute desktop and phone alerts and hide unread dots for workspaces hidden by the sidebar’s Hide switches, except Hide sleeping.'
     ),
     keywords: [
       ...translateSearchKeyword(
