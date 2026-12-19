@@ -1489,6 +1489,7 @@
     "review.subscribe",
     "orchestration.workerMoveCancel",
     "orchestration.fleetWorkerMoveCancel",
+    "orchestration.fleetWorkerContinueOn",
     "orchestration.fleetHostUseAsWorker",
     "orchestration.fleetHostStopWorker",
     "orchestration.fleetComputerUseOffer",
