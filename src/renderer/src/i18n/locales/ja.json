@@ -933,6 +933,7 @@
           "indentation": "インデント",
           "long_lines": "長い行",
           "about": "バージョン情報",
+          "orcaUpdates": "Orca のアップデート",
           "aboutTitle": "バージョン情報",
           "nest": "ネスト",
           "nonOrca": "Orca 以外",
@@ -990,7 +991,7 @@
         "title": "タブ"
       },
       "about": {
-        "title": "Orca のアップデート",
+        "title": "アップデート",
         "version": "Orca {{version}}"
       },
       "inlineBlameTitle": "Git blame を行内に表示",
@@ -2363,19 +2364,17 @@
       "bunAotRuntime": {
         "title": "Bun AOT ランタイム",
         "description": "ネイティブランタイムをダウンロードし、起動を高速化してメモリ使用量を減らします。",
-        "copy": "バックグラウンドヘルパーをネイティブの Bun AOT ランタイムで実行し、起動の高速化とメモリ使用量の削減を行います。オフにすると Electron に戻ります。この実験的スイッチは再起動後に非表示になります。",
+        "copy": "Bun AOT（約 88 MB）をダウンロードし、バックグラウンドヘルパーの起動を高速化してメモリ使用量を減らします。再起動後に適用します。オフにすると Electron に戻ります。",
         "active": "このセッションで有効です。",
         "toggleLabel": "Bun AOT ランタイムを切り替え",
         "restartBanner": "ランタイムの変更を適用するには Orca を再起動してください。",
-        "restartDisableBanner": "Electron に戻すには Orca を再起動してください。この実験的スイッチは再起動後に非表示になります。",
-        "hiddenOnCloseBanner": "この実験的機能は新規オプトインが一時停止されており、設定を閉じるとこのスイッチは非表示になります。",
         "restarting": "再起動中…",
         "restartNow": "今すぐ再起動",
         "dialog": {
           "disableTitle": "再起動して標準ランタイムに戻す",
           "readyTitle": "Bun AOT ランタイムの準備完了",
           "downloadTitle": "Bun AOT ランタイムをダウンロード中",
-          "disableDesc": "再起動後、標準の Electron ヘルパーランタイムに戻ります。この実験的機能は新規オプトインが一時停止されており、再起動後にこのスイッチは非表示になります。",
+          "disableDesc": "再起動後、標準の Electron ヘルパーランタイムに戻ります。",
           "readyDesc": "Orca を再起動すると、コンパイル済みの Bun AOT ランタイムでバックグラウンドヘルパーが起動します。",
           "downloadDesc": "このマシン用のネイティブ Bun AOT ヘルパーバイナリを取得しています。いつでもキャンセルして標準ランタイムのまま利用できます。"
         },
@@ -8070,10 +8069,12 @@
           "removeBatchGit_other": "{{count}} 個のワークツリーとそのブランチを削除します（未マージのブランチは保持されます）。",
           "removeWithChildrenFolder_other": "このワークスペースと {{count}} 件の子ワークスペースを Orca から削除します。ディスク上のフォルダーは保持されます。",
           "removeWithChildrenMixed_other": "このワークスペースと {{count}} 個の子ワークスペースを Orca から削除します。Git ワークツリーとマージ済みブランチはディスクから削除され、フォルダーワークスペースはディスクに残ります。",
-          "removeWithChildrenGit_other": "このワークスペースと {{count}} 個の子ワークスペースをディスクから削除します。マージ済みブランチも削除されます。",
+          "alsoDeletesChildren_one": "{{count}} 個の子ワークスペースも削除します。",
+          "alsoDeletesChildren_other": "{{count}} 個の子ワークスペースも削除します。",
+          "keepsChildren_one": "{{count}} 個の子ワークスペースを保持します。",
+          "keepsChildren_other": "{{count}} 個の子ワークスペースを保持します。",
           "removeSingleFolderFromOrca": "Orca から削除します。ディスク上のフォルダーは保持されます。",
           "deleteSingleWorktreeAndBranch": "このワークスペースをディスクから削除します。マージ済みブランチも削除されます。",
-          "removeWithChildrenGit_one": "このワークスペースと {{count}} 個の子ワークスペースをディスクから削除します。マージ済みブランチも削除されます。",
           "removeWithChildrenFolder_one": "このワークスペースと {{count}} 件の子ワークスペースを Orca から削除します。ディスク上のフォルダーは保持されます。",
           "removeWithChildrenMixed_one": "このワークスペースと {{count}} 個の子ワークスペースを Orca から削除します。Git ワークツリーとマージ済みブランチはディスクから削除され、フォルダーワークスペースはディスクに残ります。",
           "removeBatchFolder_one": "<target>{{count}} 件のワークスペース</target>を Orca から削除します。ディスク上のプロジェクトフォルダーは削除されません。",
@@ -19104,6 +19105,10 @@
           "copyPng": "PNG としてコピー",
           "copiedPng": "PNG としてコピーしました",
           "copyPngFailed": "画像をコピーできませんでした",
+          "download": "ダウンロード",
+          "downloadFailed": "画像をダウンロードできませんでした",
+          "openImage": "画像を開く",
+          "downloadBlocked": "サーバーがこのページからの画像のダウンロードを許可していません。",
           "previous": "前の画像",
           "next": "次の画像"
         },
@@ -22207,8 +22212,6 @@
       },
       "agentSurface": {
         "chat": {
-          "shortLabel": "チャット",
-          "shortDescription": "整形されたメッセージと差分",
           "label": "チャット UI",
           "description": "Agent がチャットで返信し、メッセージや差分がレンダリングされて表示されます。",
           "recommended": "おすすめ",
@@ -22216,7 +22219,6 @@
           "noneDetected": "検出された Agent はいずれもチャット UI に対応していません。"
         },
         "terminal": {
-          "shortDescription": "各 Agent 専用の CLI",
           "label": "ターミナル",
           "description": "各 Agent 独自の CLI を、提供されているそのままの形で使用します。すべての CLI Agent で使えます。"
         },
@@ -22714,7 +22716,13 @@
           "triedSearchWeb": "ウェブ検索を試行",
           "task": "タスク",
           "scheduling": "スケジュール中",
-          "scheduled": "スケジュール済み"
+          "scheduled": "スケジュール済み",
+          "checkingSubagents": "サブ Agent を確認中",
+          "checkedSubagents": "サブ Agent を確認しました",
+          "stoppingSubagent": "サブ Agent を停止中",
+          "stoppedSubagent": "サブ Agent を停止しました",
+          "stoppingSubagents": "すべてのサブ Agent を停止中",
+          "stoppedSubagents": "すべてのサブ Agent を停止しました"
         },
         "runBrowserOne": "ブラウザを使用しました",
         "runPlanOne": "計画を更新しました",
@@ -28371,7 +28379,6 @@
       "signIn": "サインイン",
       "moreSignInOptions": "その他のサインインオプション",
       "copySignInLink": "代わりにサインインリンクをコピー",
-      "signInLinkCopied": "サインインリンクをコピーしました。別のアカウントでサインインするには、プライベートウィンドウで開いてください。",
       "signInLinkCopyFailed": "リンクをコピーできませんでした。",
       "switchSessions": {
         "busy": "作業中",
@@ -35106,7 +35113,12 @@
         "qrGeneric": "{{service}} に接続できませんでした。",
         "appAlreadyLinkedHost": "この {{service}} アプリはすでに {{host}} で接続されています。そちらで接続を解除するか、別のアプリを使用してください。",
         "appAlreadyLinkedLocal": "この {{service}} アプリはすでにこのコンピューターで接続されています。先に接続を解除するか、別のアプリを使用してください。",
-        "appAlreadyLinked": "この {{service}} アプリはすでに別のコンピューターで接続されています。そちらで接続を解除するか、別のアプリを使用してください。"
+        "appAlreadyLinked": "この {{service}} アプリはすでに別のコンピューターで接続されています。そちらで接続を解除するか、別のアプリを使用してください。",
+        "manualGeneric": "{{service}} に接続できませんでした。もう一度お試しください。",
+        "apiRefused": "{{service}} が接続を拒否しました: {{reason}}",
+        "platformPolicy": "{{service}} がこのアプリをブロックしました（プラットフォームポリシー）。",
+        "botFeatureDisabled": "{{service}} Developer Console でこのアプリのボット機能を有効にしてください。",
+        "network": "{{service}} に接続できませんでした（ネットワークまたはプロキシ）。"
       },
       "whoCanAsk": {
         "peopleIn": "{{org}} のユーザー",

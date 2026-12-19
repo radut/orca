@@ -2,12 +2,15 @@
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import {
-  AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION,
   AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION,
+  AGENT_SESSION_MODEL_SWITCHED_PRESENTATION
+} from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import {
+  AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION,
   MAX_CONTEXT_HANDOFF_ROW_CHARS,
   contextHandoffItemId,
   type AgentSessionContextHandoffRow
-} from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+} from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-context-handoff'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { projectStructuredAgentSessionMessages } from '../../../../shared/agent-session/view/structured-agent-session-message-projection'
@@ -130,6 +133,7 @@ export async function buildStructuredAgentSessionProviderHandoffText(
       !(
         item.body.kind === 'status' &&
         (item.body.presentation === AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION ||
+          item.body.presentation === AGENT_SESSION_MODEL_SWITCHED_PRESENTATION ||
           item.body.presentation === AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION)
       )
   )

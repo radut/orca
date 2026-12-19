@@ -131,11 +131,7 @@ export class RuntimeBrowserProfiles {
     const currentProfileId = browserManager.getSessionProfileIdForTab(browserPageId) ?? 'default'
     EphemeralProfile.assertPageProfileSwitchable(currentProfileId)
     if (currentProfileId === profile.id) {
-      return {
-        browserPageId,
-        profileId: profile.id,
-        profileLabel: profile.label
-      }
+      return { browserPageId, profileId: profile.id, profileLabel: profile.label }
     }
 
     const offscreen = this.host.getOffscreenBrowserBackend()
@@ -237,9 +233,13 @@ export class RuntimeBrowserProfiles {
   async browserProfileList(): Promise<BrowserProfileListResult> {
     return {
       profiles: browserSessionRegistry.listProfiles(),
+      defaultProfileId: browserSessionRegistry.getDefaultProfileId(),
       executorRuntimeId: this.host.getRuntimeId()
     }
   }
+
+  browserProfileSetDefault = async (p: { profileId: string | null }) =>
+    (await import('./browser-profile-cookie-import')).setDefaultRuntimeBrowserProfile(p.profileId)
 
   async browserProfileCreate(params: {
     label: string

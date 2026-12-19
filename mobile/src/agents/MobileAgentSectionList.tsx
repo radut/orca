@@ -64,8 +64,6 @@ export function MobileAgentSectionList(props: {
   onClearDone?: () => void
   tabTitle: MobileHomeTabTitleState
   empty: ReactElement | null
-  /** Shown after the rows and any groups pager. */
-  footer?: ReactElement | null
   refreshControl: ReactElement
   contentContainerStyle: StyleProp<ViewStyle>
 }) {
@@ -190,14 +188,7 @@ export function MobileAgentSectionList(props: {
         renderSectionFooter={renderSectionFooter}
         ItemSeparatorComponent={AgentSeparator}
         ListEmptyComponent={props.empty ?? undefined}
-        ListFooterComponent={
-          groupsMore || props.footer ? (
-            <>
-              {groupsMore}
-              {props.footer}
-            </>
-          ) : undefined
-        }
+        ListFooterComponent={groupsMore}
         initialNumToRender={12}
         maxToRenderPerBatch={10}
         windowSize={5}

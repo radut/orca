@@ -2,10 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import Database from '../../../../sqlite/sync-database'
 import { journalDomainDatabasePath } from '../../../agent-session-journal/database/journal-host-database'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
-import {
-  AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION,
-  AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION
-} from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import { AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import { AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-context-handoff'
 import {
   claudeAndCodexDeclared,
   structuredAgentsDeclaringNothing

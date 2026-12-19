@@ -1,11 +1,9 @@
 // Every paired computer's bots, and its relayed servers', as one list: Home's Bots tab and Feed's section.
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
 import type { BotGroup } from '../../../../src/shared/bots/bot-group'
-import type { BotComputerAnswer } from '../../bots/bot-link-host-reads'
 import type { PhoneBot } from '../../bots/host-bots-operations'
 import { botHomeWorktreeId, hostBotsKey } from '../../bots/host-bots-read'
 import type { Translate } from '../../i18n/mobile-i18n'
-import { pairedNewBotComputers, type NewBotComputer } from '../../bots/new-bot-computers'
 import type { KeptComputerBots } from '../../bots/kept-computer-bots'
 import type { HomeBotOwnWork } from './home-bot-own-work-query'
 import {
@@ -258,7 +256,9 @@ export function homeBotRows(input: HomeBotRowsInput): HomeBots {
       rows.push(...keptRows(place, answer, entry.mode, groups, lastActivity, input.now, input.t))
     } else {
       const homes = homesOf(pairedHostId)
-      const workersOf = own ? workersByHome(input.worktreeInfo[pairedHostId]) : null
+      const workersOf = own
+        ? workersByHome(input.worktreeInfo[pairedHostId], entry.installationId)
+        : null
       const access = input.botsByHost[pairedHostId]?.accessRequests[entry.key] ?? []
       // Only the paired computer's own agents answered its own-work read.
       const ownWork = own ? input.ownWorkByHost?.[pairedHostId] : undefined
@@ -272,7 +272,7 @@ export function homeBotRows(input: HomeBotRowsInput): HomeBots {
             homes.get(homeAgentsKey(entry.executionHost, home)) ?? NO_AGENTS,
             input.now,
             {
-              workers: workersOf?.(home, ownWork?.othersWork?.[bot.id]),
+              workers: workersOf?.(home, bot, ownWork?.othersWork?.[bot.id]),
               access,
               ...(ownWork
                 ? { own: { chats: ownWork.chats[bot.id], others: ownWork.othersWork?.[bot.id] } }
@@ -327,18 +327,4 @@ export function homeBotRows(input: HomeBotRowsInput): HomeBots {
     awaiting,
     activityByHost
   }
-}
-
-/** Runs on from Home: every computer Home knows. One without a live answer stays listed, "Checking…"
- *  while it may answer and "Offline" while it is down, and takes no bot until it answers. */
-export function homeNewBotComputers(bots: HomeBots, t: Translate): NewBotComputer[] {
-  const asAnswered = bots.computers.map((computer): BotComputerAnswer =>
-    computer.mode === 'live'
-      ? computer
-      : {
-          ...computer,
-          answer: { kind: computer.mode === 'offline' ? 'unreachable' : 'unreadable' }
-        }
-  )
-  return pairedNewBotComputers(asAnswered, (computer) => bots.labels.get(computer.key) ?? '', t)
 }

@@ -1,15 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 
-/** Stored rows of an in-chat harness switch: its divider and what the first turn after it carried. */
-export const storedHarnessSwitch = lazyZodSchema(() =>
-  z.object({
-    fromAgent: z.string(),
-    toAgent: z.string(),
-    toModel: z.string().optional()
-  })
-)
-
+/** The stored row of what the first turn after an in-chat harness switch carried. */
 export const storedContextHandoff = lazyZodSchema(() =>
   z.object({
     fromAgent: z.string(),

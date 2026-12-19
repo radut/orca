@@ -2,6 +2,7 @@ import { lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { lstat, readFile, realpath } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 
 type HostCodexManagedHomeOwnershipOptions = {
   candidatePath: string
@@ -11,6 +12,10 @@ type HostCodexManagedHomeOwnershipOptions = {
 }
 
 export const MISSING_MANAGED_HOME_MESSAGE = 'Managed Codex home directory does not exist on disk.'
+
+/** Proven absence of the home itself, as host, mounted and in-distro WSL checks report it. */
+export const isMissingManagedCodexHome = (error: unknown): boolean =>
+  error instanceof Error && error.message === MISSING_MANAGED_HOME_MESSAGE
 
 export const MANAGED_HOME_MARKER = '.orca-managed-home'
 /**
@@ -48,9 +53,6 @@ export type HostCodexManagedHomeVerdict =
 
 /** Thrown for a proven trust failure; safe to clear selection on. */
 export class UntrustedManagedCodexHomeError extends Error {}
-
-export const PINNED_CODEX_HOME_UNUSABLE_MESSAGE =
-  "The Codex account this workspace or project uses can't be used. Choose another account for it."
 
 /** Refuse the operation while preserving selection, credentials and home directories. */
 export class ManagedCodexHomeTemporarilyUnavailableError extends Error {
@@ -251,3 +253,20 @@ export function assertOwnedHostCodexManagedHomePath(
 
 /** An account folder whose home may be Orca's, before ownership is checked. */
 export type CodexAccountHomeCandidate = { accountsRoot: string; accountId: string }
+
+/** After a refused ownership check: permission and I/O errors leave the home's state unknown. A WSL
+ *  home counts only when its distro proves it: Windows' errno for an unreachable guest is unverified. */
+export async function isManagedCodexHomeProvenAbsent(
+  path: string,
+  assertError: unknown
+): Promise<boolean> {
+  if (isMissingManagedCodexHome(assertError) || parseWslUncPath(path)) {
+    return isMissingManagedCodexHome(assertError)
+  }
+  try {
+    await lstat(path)
+    return false
+  } catch (error) {
+    return isDefinitiveAbsence(error)
+  }
+}

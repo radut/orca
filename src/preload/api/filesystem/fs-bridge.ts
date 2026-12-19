@@ -36,6 +36,10 @@ import type {
   LocalLogTailWatchArgs
 } from '../../../shared/file-content/local-log-tail-types'
 import type { PreloadApi } from '../../api-types'
+import type {
+  PreviewRangeReadArgs,
+  PreviewRangeReadResult
+} from '../../../shared/file-preview/preview-range-read-contract'
 
 export const fsApi = {
   getPathForFile: (file: File): string => webUtils.getPathForFile(file),
@@ -74,7 +78,7 @@ export const fsApi = {
     mimeType?: string
     fileIdentity?: string
   }> => ipcRenderer.invoke('fs:readFile', args),
-  readPreviewRange: (args: { url: string; offset: number; length: number }): Promise<Uint8Array> =>
+  readPreviewRange: (args: PreviewRangeReadArgs): Promise<PreviewRangeReadResult> =>
     ipcRenderer.invoke('fs:readPreviewRange', args),
   grantRuntimeFilePreview: (
     args: RemoteFilePreviewAddress

@@ -48,6 +48,7 @@ import {
 } from '../../../mcp-servers/mcp-host-list-health-checks'
 import { parseBotToolPaste } from '../../../../shared/bot-tool-paste'
 import { readBotToolDetails, resolveBotToolInput } from '../../../bots/bot-tool-details'
+import { lazyAgentAccountLaunchContext } from '../../agent-session/launch/structured-agent-account-launch-env'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { resolveAgentHostCli } from './agent-host-cli'
 import { appendOrcaChatCard } from '../../orca-chat-card'
@@ -75,14 +76,14 @@ export async function botToolsHome(rt: OrcaRuntimeService, bot: Bot, agent = bot
   })
 }
 
-/** A tools folder with the agent CLI and account a new chat runs for Claude Code and Codex. */
+/** A tools folder with the CLI and account a new Claude Code or Codex chat runs; else its env. */
 export async function toolsHomeFor(
   runtime: OrcaRuntimeService,
   agent: BotAgent,
   folder: BotToolsFolder
 ): Promise<BotToolsHome> {
   if (agent !== 'claude' && agent !== 'codex') {
-    return { ...folder, agent }
+    return { ...folder, agent, resolveLaunch: lazyAgentAccountLaunchContext(agent, runtime) }
   }
   return { ...folder, agent, ...(await resolveAgentHostCli(runtime, agent)) }
 }

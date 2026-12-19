@@ -111,14 +111,14 @@ export type SessionOptionSetResult = {
   refused?: true
 }
 
+type SavedSessionOptions = {
+  model?: string
+  valuesByModel?: Record<string, Record<string, SessionOptionValue>>
+}
+
+// Keep interactive picks separate from dormant model and effort records left by older releases.
 export type PersistedNativeChatSessionOptions = Partial<
-  Record<
-    string,
-    {
-      model?: string
-      valuesByModel?: Record<string, Record<string, SessionOptionValue>>
-    }
-  >
+  Record<string, SavedSessionOptions & { interactive?: SavedSessionOptions }>
 >
 
 export type NativeChatSessionOptionSettingsMutation =

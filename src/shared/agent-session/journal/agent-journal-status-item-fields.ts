@@ -1,10 +1,8 @@
 import type { AgentSessionForkedFromMark } from '../conversation-naming/agent-session-fork-name'
 import type { AgentSessionProviderContextBoundary } from '../conversation-context/agent-session-provider-context'
 import type { AgentSessionCompactionTokens } from '../conversation-context/agent-session-compaction'
-import type {
-  AgentSessionContextHandoffRow,
-  AgentSessionHarnessSwitchRow
-} from '../lifecycle/provider-switch/agent-session-provider-switch'
+import type { AgentSessionHarnessSwitchRow } from '../lifecycle/provider-switch/agent-session-provider-switch'
+import type { AgentSessionContextHandoffRow } from '../lifecycle/provider-switch/agent-session-context-handoff'
 import type { AgentJournalTurnLifecycle } from './agent-journal-turn-lifecycle'
 import type {
   AgentJournalBoundedPayload,

@@ -2131,6 +2131,7 @@
           "indentation": "indentation",
           "long_lines": "long lines",
           "about": "about",
+          "orcaUpdates": "Orca Updates",
           "aboutTitle": "About",
           "nest": "nest",
           "nonOrca": "non-Orca",
@@ -2188,7 +2189,7 @@
         "title": "Tabs"
       },
       "about": {
-        "title": "Orca Updates",
+        "title": "Updates",
         "version": "Orca {{version}}"
       },
       "inlineBlameTitle": "Inline Git blame",
@@ -3516,19 +3517,17 @@
       "bunAotRuntime": {
         "title": "Bun AOT runtime",
         "description": "Download a native runtime for faster startup and lower memory use.",
-        "copy": "Run background helpers on the native Bun AOT runtime for faster startup and lower memory use. Turn off to switch back to Electron; this experimental switch will be hidden after restart.",
+        "copy": "Download Bun AOT (~88 MB) to start background helpers faster and use less memory. Restart to apply. Turn off to switch back to Electron.",
         "active": "Active in this session.",
         "toggleLabel": "Toggle Bun AOT runtime",
         "restartBanner": "Restart Orca to apply the runtime change.",
-        "restartDisableBanner": "Restart Orca to switch back to Electron. This experimental switch will be hidden after restart.",
-        "hiddenOnCloseBanner": "This experimental switch is paused for new opt-ins and will be hidden after you close Settings.",
         "restarting": "Restarting…",
         "restartNow": "Restart now",
         "dialog": {
           "disableTitle": "Restart to restore standard runtime",
           "readyTitle": "Bun AOT runtime ready",
           "downloadTitle": "Downloading Bun AOT runtime",
-          "disableDesc": "Orca will switch back to the standard Electron helper runtime on restart. This experimental switch is paused for new opt-ins and will be hidden after restart.",
+          "disableDesc": "Orca will switch back to the standard Electron helper runtime on restart.",
           "readyDesc": "Restart Orca to launch background helpers with the compiled Bun AOT runtime.",
           "downloadDesc": "Fetching the native Bun AOT helper binary for your machine. You can cancel anytime to stay on the standard runtime."
         },
@@ -4973,6 +4972,9 @@
           "antigravityNoQuotaReportedExit": "Antigravity usage is not available. The Antigravity CLI did not report a quota (exit {{code}}).",
           "antigravitySignedOut": "Antigravity usage is not available. Sign in with `agy` to report this account’s quota.",
           "antigravityRefreshCancelled": "Antigravity usage refresh was cancelled.",
+          "antigravityCliTooOld": "Antigravity usage needs agy {{minVersion}} or newer (found {{detectedVersion}}). Update the agy CLI to show quota in the status bar.",
+          "antigravityCliVersionUnreadable": "Antigravity usage is unavailable because the agy CLI version could not be read. Update agy to {{minVersion}} or newer.",
+          "antigravityUnifiedSessionCliTooOld": "Antigravity usage needs agy {{minVersion}} or newer for the active unified session (found {{detectedVersion}}). Run `agy update` to show accurate quota.",
           "zcodeAccountChanged": "ZCode Coding Plan account changed during refresh"
         }
       },
@@ -7684,7 +7686,11 @@
             "7c129b08ff": "Loading host…"
           },
           "nativeChatCliFork": {
-            "cannotOpenInCli": "This session cannot be opened in the CLI."
+            "cannotOpenInCli": "This session cannot be opened in the CLI.",
+            "queuedPromptsTitle": "Queued prompts won't move to terminal",
+            "queuedPromptsDescription_one": "This chat has {{count}} queued prompt. Terminal sessions can't carry over Orca's prompt queue — it stays in the chat and may still run there.",
+            "queuedPromptsDescription_other": "This chat has {{count}} queued prompts. Terminal sessions can't carry over Orca's prompt queue — they stay in the chat and may still run there.",
+            "queuedPromptsUnknownDescription": "Orca couldn't check whether this chat has queued prompts. Terminal sessions can't carry over Orca's prompt queue — any queued prompts stay in the chat and may still run there."
           },
           "tabCreateEntry": {
             "fileNotFound": "File not found: {{path}}",
@@ -9405,8 +9411,10 @@
           "removeWithChildrenFolder_other": "Removes this workspace and {{count}} children from Orca. Folders on disk are kept.",
           "removeWithChildrenMixed_one": "Removes this workspace and {{count}} child from Orca. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.",
           "removeWithChildrenMixed_other": "Removes this workspace and {{count}} children from Orca. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.",
-          "removeWithChildrenGit_one": "Deletes this workspace and {{count}} child from disk. Merged branches are deleted too.",
-          "removeWithChildrenGit_other": "Deletes this workspace and {{count}} children from disk. Merged branches are deleted too.",
+          "alsoDeletesChildren_one": "Also deletes {{count}} child workspace.",
+          "alsoDeletesChildren_other": "Also deletes {{count}} child workspaces.",
+          "keepsChildren_one": "Keeps {{count}} child workspace.",
+          "keepsChildren_other": "Keeps {{count}} child workspaces.",
           "removeSingleFolderFromOrca": "Removes it from Orca. The folder on disk is kept.",
           "deleteSingleWorktreeAndBranch": "Deletes this workspace from disk. Merged branches are deleted too."
         },
@@ -20404,7 +20412,9 @@
           "previous": "Previous image",
           "next": "Next image",
           "download": "Download",
-          "downloadFailed": "Could not download the image"
+          "downloadFailed": "Could not download the image",
+          "openImage": "Open image",
+          "downloadBlocked": "The server does not let this page download the image."
         },
         "MermaidBlock": {
           "dcc132e691": "Diagram error:",
@@ -21037,6 +21047,9 @@
           "micDisconnected": "Microphone disconnected. Dictation stopped.",
           "cloudLimitReached": "Dictation stopped at the 10-minute cloud limit.",
           "retryUnmatched": "Retry couldn't tell which words were already typed, so it inserted them all."
+        },
+        "queued-send": {
+          "canceled": "Send canceled because you left the draft. Your text is still saved as a draft."
         },
         "dictation-transcript-delivery": {
           "copiedAfterFailedInsert": "Dictation couldn't be inserted, so it was copied to the clipboard.",
@@ -23538,8 +23551,6 @@
       },
       "agentSurface": {
         "chat": {
-          "shortLabel": "Chat",
-          "shortDescription": "Rendered messages and diffs",
           "label": "Chat UI",
           "description": "Agents reply in a chat, with rendered messages and diffs.",
           "recommended": "Recommended",
@@ -23547,7 +23558,6 @@
           "noneDetected": "None of your detected agents work in Chat UI."
         },
         "terminal": {
-          "shortDescription": "Each agent’s own CLI",
           "label": "Terminal",
           "description": "Each agent's own CLI, exactly as it ships. Works with every CLI agent."
         },
@@ -23630,6 +23640,7 @@
         "claudeAccountFolderMissing": "The selected Claude account's folder is missing. Sign in to it again or choose another account.",
         "claudeAccountSetupFailed": "The selected Claude account could not be set up. Try again or choose another account.",
         "codexSystemHomeMissing": "Codex’s System Default folder was missing when this chat tried to start. On the computer running this chat, use a terminal with the same HOME as this chat and run `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` with the same supported Codex installation. Once Codex has created ~/.codex, stop that command and retry the chat.",
+        "pinnedAccountUnavailable": "The {{agent}} account pinned to this project or workspace was removed or its folder is missing. Choose another account or Active account in its settings.",
         "agentCommandNotRunnable": "{{agent}}'s Command in Settings → Agents must start with a program Orca can find. Variables, pipes and other shell syntax aren't supported; use the Environment setting for variables. Change it or reset it.",
         "agentCommandFailed": "{{agent}}'s Command in Settings → Agents didn't start {{agent}}: {{detail}}. Change it or reset it.",
         "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",
@@ -24166,7 +24177,13 @@
           "triedSearchWeb": "Tried to search the web",
           "task": "Task",
           "scheduling": "Scheduling",
-          "scheduled": "Scheduled"
+          "scheduled": "Scheduled",
+          "checkingSubagents": "Checking on subagents",
+          "checkedSubagents": "Checked on subagents",
+          "stoppingSubagent": "Stopping a subagent",
+          "stoppedSubagent": "Stopped a subagent",
+          "stoppingSubagents": "Stopping all subagents",
+          "stoppedSubagents": "Stopped all subagents"
         },
         "runBrowserOne": "Used the browser",
         "runPlanOne": "Updated the plan",
@@ -27318,6 +27335,9 @@
       "integrations": {
         "hostBadgeShowing": "Showing integrations from {{value0}}.",
         "hostBadgeLocalUnchanged": "Sign-ins on this computer are unchanged."
+      },
+      "plugins": {
+        "localOnlyNotice": "Plugins installed on this computer. {{host}} keeps its own plugins."
       }
     },
     "agentChildRow": {
@@ -29014,7 +29034,7 @@
       "notSignedIn": "{{agent}} is out of usage. Your other accounts need signing in again before Orca can switch.",
       "couldNotCheck": "Couldn't check the other {{agent}} accounts, so this chat stays on this one.",
       "historyCannotMove": "{{agent}} is out of usage, but this chat can't continue on another account. Start a new chat to use one.",
-      "workspacePinned": "{{agent}} is out of usage on the account this workspace is set to use, so Orca didn't switch it. Choose another account for the workspace or its project to continue.",
+      "workspacePinned": "{{agent}} is out of usage on the account this workspace is set to use, so Orca didn't switch it. To continue, choose another account in the workspace's details, which wins over its project's, then start a new session.",
       "staysOnProfile": "This chat stays on {{from}}. New chats use {{to}}.",
       "onwardMoved": "{{from}} isn't signed in. Switched to {{to}}.",
       "onwardStopped": "{{from}} isn't signed in, and no other {{agent}} account is ready. Sign in to {{from}} to continue."
@@ -29172,7 +29192,17 @@
       "chatsUseKey": "New chats use this key",
       "chatsUseLogin": "New chats use this login",
       "terminalUses": "agy in the terminal uses this account",
-      "chatsUseActive": "New chats use the active account"
+      "chatsUseActive": "New chats use the active account",
+      "verificationTitle": "Account verification required",
+      "verificationOpenedBody": "Finished verifying in your browser? Sign in again to complete setup, or request a fresh link.",
+      "verificationBody": "Google requires verification for this Antigravity plan. Complete Google's check in your browser, then sign in again.",
+      "verificationHelpBody": "Google requires verification for this Antigravity plan. Update agy CLI to get a direct verification link here, or check Google verification help, then sign in again.",
+      "openVerificationAgain": "Open verification link",
+      "verifyGoogleAccount": "Verify Google account",
+      "googleVerificationHelp": "Google verification help",
+      "copyVerificationLink": "Copy link",
+      "verificationLinkMeta": "{{host}} · Verification links expire after a few minutes.",
+      "dismissVerification": "Dismiss"
     },
     "claude": {
       "added": "Account added. Select it to use it for the next Claude you start.",
@@ -29191,7 +29221,6 @@
       "signIn": "Sign in",
       "moreSignInOptions": "More sign-in options",
       "copySignInLink": "Copy sign-in link instead",
-      "signInLinkCopied": "Sign-in link copied. Open it in a private window to sign in with a different account.",
       "signInLinkCopyFailed": "Could not copy the link.",
       "switchSessions": {
         "title": "Switched to {{account}}",
@@ -29257,7 +29286,10 @@
         "about": "About Claude usage checks"
       },
       "organizationSuffix": "Organization ···{{suffix}}",
-      "personalOrganization": "Personal"
+      "personalOrganization": "Personal",
+      "signedInAsOther": "Signed in as {{value0}} instead. Sign in again to use this account",
+      "signedInAsOtherInfo": "Needs attention · Signed in as {{value0}} instead",
+      "signedInAsOtherShort": "Signed in as {{value0}} instead"
     },
     "codex": {
       "signInAgain": "Sign in again",
@@ -29299,6 +29331,7 @@
       }
     },
     "remoteCodexAddFailed": "Could not add a Codex account on {{value0}}.",
+    "removedWithLeftovers": "Account removed with files left",
     "selection": {
       "claudeRemoteWslDefaultUnavailable": "Switching this host's WSL lane back to the system default isn't available from here yet.",
       "claudeSwitchesHostOnly": "Switches the host only. WSL keeps its current Claude account.",
@@ -29354,7 +29387,9 @@
       "followActive": "Active account ({{account}})",
       "followActiveDefault": "Active account",
       "removedAccount": "Removed account",
-      "followProject": "Project account ({{account}})"
+      "followProject": "Project account ({{account}})",
+      "followProjectRemoved": "Project account (removed)",
+      "systemDefault": "System default"
     },
     "workspacePin": {
       "updateRemote": "Update Orca on that computer to choose the account this workspace uses."
@@ -31268,6 +31303,7 @@
     },
     "runFailures": {
       "botProviderErrorNotSaved": "The bot's turn failed, but this run did not save the provider's error. The original Chat may contain more details.",
+      "providerDetail": "Error: {{detail}}",
       "noDispatchHost": "No Orca window was available to launch the automation.",
       "unevaluableSchedule": "Orca could not evaluate this automation and skipped the occurrence.",
       "noRunnableHost": "This automation has no host to run on.",
@@ -35688,7 +35724,12 @@
         "qrGeneric": "Could not connect to {{service}}.",
         "appAlreadyLinkedHost": "This {{service}} app is already connected on {{host}}. Disconnect it there, or use a separate app.",
         "appAlreadyLinkedLocal": "This {{service}} app is already connected on this computer. Disconnect it first, or use a separate app.",
-        "appAlreadyLinked": "This {{service}} app is already connected on another computer. Disconnect it there, or use a separate app."
+        "appAlreadyLinked": "This {{service}} app is already connected on another computer. Disconnect it there, or use a separate app.",
+        "manualGeneric": "Could not connect to {{service}}. Try again.",
+        "apiRefused": "{{service}} refused the connection: {{reason}}",
+        "platformPolicy": "{{service}} blocked this app (platform policy).",
+        "botFeatureDisabled": "Turn on the bot feature for this app in the {{service}} developer console.",
+        "network": "Couldn't reach {{service}} (network or proxy)."
       },
       "whoCanAsk": {
         "peopleIn": "People in {{org}}",
@@ -37611,15 +37652,20 @@
   },
   "secretRequests": {
     "card": {
-      "once": "Used for this request only, then forgotten.",
-      "keptForBot": "Kept sealed on this host as a secret of {{keptIn}}'s project, granted to {{keptIn}}. The project's terminals and agents get it too.",
-      "keptForProject": "Kept sealed on this host as a secret of {{keptIn}}, given to the project's terminals and agents.",
+      "once": "Used for this request only, not kept as a project secret. Orca on this host holds it in memory until it restarts, only to mask it in output.",
+      "keptForProject": "Kept sealed on this host as a secret of {{keptIn}}, replacing any {{name}} there. The project's terminals and agents get it; bot turns don't.",
       "title": "An agent asks for {{name}}",
       "onHost": "On {{hostName}}",
       "valueLabel": "Value for {{name}}",
       "privacy": "The value stays out of the agent's chat and is masked in its command output, but the agent can still use it.",
       "decline": "Decline",
-      "provide": "Provide"
+      "provide": "Provide",
+      "verify": "Only checked against the value set on this host and never handed to the agent; it learns only whether it matched. Nothing is saved; a match stays in memory until Orca restarts, only to mask it in output.",
+      "verifyTitle": "An agent asks you to confirm {{name}}",
+      "tryAgain": "That didn't match. Try again ({{left}} of {{total}} left).",
+      "check": "Check",
+      "setsVerifyValue": "Sealed on this host for agents to check your answers against later. They never receive it.",
+      "setTitle": "Set {{name}} to check later"
     }
   },
   "agentMenu": {

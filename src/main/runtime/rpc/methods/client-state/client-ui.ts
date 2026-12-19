@@ -1,11 +1,5 @@
 import { showManagedDisabledAgents } from '../../../../orca-profiles/managed-policy/managed-runtime-policy'
-import { normalizeJiraQuickFilterState } from '../../../../../shared/jira/jira-quick-filters'
-import { JiraQuickFilterStateParam } from '../../../../../shared/rpc-contract/jira/jira-quick-filter-params'
-import {
-  normalizeJiraSavedFilterState,
-  mutateJiraSavedFilterState
-} from '../../../../../shared/jira/jira-saved-filters'
-import { JiraSavedFilterMutationParam } from '../../../../../shared/rpc-contract/jira/jira-saved-filter-params'
+import { CLIENT_JIRA_FILTER_METHODS } from './client-jira-filters'
 import {
   omitPairingLocalUiFields,
   type PairedUiState
@@ -56,44 +50,7 @@ function uiForCaller(
 }
 
 export const CLIENT_UI_METHODS = [
-  defineMethod({
-    name: 'ui.getJiraQuickFilters',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: null,
-    handler: (_params, { runtime }) =>
-      normalizeJiraQuickFilterState(runtime.getUIState().jiraQuickFilterState)
-  }),
-  defineMethod({
-    name: 'ui.setJiraQuickFilters',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: JiraQuickFilterStateParam,
-    handler: (params, { runtime }) => {
-      const state = normalizeJiraQuickFilterState(params)
-      runtime.updateUIState({ jiraQuickFilterState: state })
-      return state
-    }
-  }),
-  defineMethod({
-    name: 'ui.getJiraSavedFilters',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: null,
-    handler: (_params, { runtime }) =>
-      normalizeJiraSavedFilterState(runtime.getUIState().jiraSavedFilterState)
-  }),
-  defineMethod({
-    name: 'ui.mutateJiraSavedFilters',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: JiraSavedFilterMutationParam,
-    handler: (params, { runtime }) => {
-      const state = mutateJiraSavedFilterState(runtime.getUIState().jiraSavedFilterState, params)
-      runtime.updateUIState({ jiraSavedFilterState: state })
-      return state
-    }
-  }),
+  ...CLIENT_JIRA_FILTER_METHODS,
   defineMethod({
     name: 'settings.getAgentLaunch',
     permission: 'workspace',
@@ -215,10 +172,12 @@ export const CLIENT_UI_METHODS = [
     params: NativeChatSessionOptionsMutation,
     handler: async (params, { runtime }) => {
       const mutation = withoutSendCheckedEffortPicks(params)
-      if (mutation.type === 'apply-picks' && mutation.picks.length === 0) {
-        return { ok: true as const }
+      if (mutation.type === 'apply-picks' && mutation.sessionId && mutation.picks.length) {
+        const bot = await keepSessionPicksOnBot(runtime.bots, mutation)
+        if (!bot && mutation.agent === 'codex') {
+          runtime.updateClientNativeChatSessionOptions(mutation)
+        }
       }
-      await keepSessionPicksOnBot(runtime.bots, mutation)
       return { ok: true as const }
     }
   }),

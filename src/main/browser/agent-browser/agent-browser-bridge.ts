@@ -1,9 +1,4 @@
 import type {
-  BrowserCookieGetResult,
-  BrowserCookieSetResult,
-  BrowserCookieCopyResult,
-  BrowserCookieDeleteResult,
-  BrowserCookie,
   BrowserViewportResetResult,
   BrowserViewportResult,
   BrowserGeolocationResult,
@@ -14,6 +9,13 @@ import type {
   BrowserConsoleResult,
   BrowserNetworkLogResult
 } from '../../../shared/browser/runtime/runtime-browser-contracts'
+import type {
+  BrowserCookieGetResult,
+  BrowserCookieSetResult,
+  BrowserCookieCopyResult,
+  BrowserCookieDeleteResult,
+  BrowserCookie
+} from '../../../shared/browser/runtime/runtime-browser-cookie-contracts'
 import { BrowserError } from '../browser-error'
 import { parseShellArgs } from '../../../shared/shell-args'
 import { getActiveRpcCaller } from '../../runtime/rpc/callers/active-call'

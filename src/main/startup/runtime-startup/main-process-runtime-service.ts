@@ -1,8 +1,7 @@
 import { bindAgentLoginNotices } from '../../agent-logins/agent-login-slot-registry'
 import {
   desktopWorkspaceSleepPlatform,
-  installDesktopWorkspaceVmWaker,
-  configureDesktopCloudServices
+  installDesktopWorkspaceVmWaker
 } from '../../runtime/construction/desktop-workspace-services'
 import { wireFleetPieces } from './fleet-integration-wiring'
 import {
@@ -53,7 +52,7 @@ import { fullAppWindows, onAppWindowsChanged } from '../../window/app-window-reg
 import {
   attachSharedRuntimeHostPorts,
   bindSharedRuntimeAgentHooks,
-  configureSharedBotShareClient,
+  configureSharedCloudServices,
   createSharedOrcaRuntime
 } from '../../backend/shared-runtime-construction'
 
@@ -259,8 +258,11 @@ export function configureRuntimeServices(
   if (!claudeAccounts || !codexAccounts || !rateLimits) {
     throw new Error('Account services must be initialized before runtime wiring')
   }
-  configureDesktopCloudServices(runtime, () => store.getSettings(), userDataPath)
-  configureSharedBotShareClient(runtime, { userDataPath, isPackaged })
+  configureSharedCloudServices(runtime, {
+    userDataPath,
+    isPackaged,
+    getSettings: () => store.getSettings()
+  })
   runtime.setAccountServices({ claudeAccounts, codexAccounts, rateLimits })
   installWslOrcadAccountShim(store)
   runtime.setCommitMessageAgentEnvironmentResolvers({

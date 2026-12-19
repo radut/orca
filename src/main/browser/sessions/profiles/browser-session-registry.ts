@@ -29,8 +29,10 @@ import {
 } from './browser-session-lazy-init'
 import {
   clearBrowserProfileCookies,
+  clearProfilePendingCookieImport,
   createBrowserSessionProfile,
   deleteBrowserSessionProfile,
+  setDefaultBrowserSessionProfile,
   updateBrowserSessionProfileSource,
   type BrowserSessionProfileLifecycleContext
 } from './browser-session-profile-lifecycle'
@@ -65,6 +67,7 @@ class BrowserSessionRegistry {
   private activeOrcaProfileId = DEFAULT_LOCAL_ORCA_PROFILE_ID
   private metadataPathOverride: string | null = null
   private defaultPartition = ORCA_BROWSER_PARTITION
+  private defaultProfileId: string | null = null
   // Why: profiles change from IPC, the CLI and managed-profile owners; open windows and paired clients only learn of it here.
   onProfilesChanged: (() => void) | null = null
   onProfileDeleted: ((profileId: string) => Promise<void>) | null = null
@@ -80,6 +83,7 @@ class BrowserSessionRegistry {
     this.defaultPartition = getOrcaProfileBrowserDefaultPartition(options.orcaProfileId)
     this.profiles.clear()
     this.lazyInit.reset()
+    this.defaultProfileId = null
     this.resetDefaultProfile(null)
   }
 
@@ -130,6 +134,9 @@ class BrowserSessionRegistry {
       this.resetDefaultProfile(meta.defaultSource)
     }
     const hydrated = this.hydrateFromPersisted(meta.profiles)
+    if (this.defaultProfileId === null) {
+      this.syncDefaultProfileId(meta.defaultProfileId)
+    }
 
     // Defer default profile partition creation until a restored tab or first browser action needs it.
     this.lazyInit.deferIfUnmaterialized(this.getDefaultProfile().partition)
@@ -224,6 +231,11 @@ class BrowserSessionRegistry {
     }))
   }
 
+  private syncDefaultProfileId(candidate: string | null): void {
+    this.defaultProfileId =
+      candidate && candidate !== 'default' && this.profiles.has(candidate) ? candidate : null
+  }
+
   private lifecycleContext(): BrowserSessionProfileLifecycleContext {
     return {
       profiles: this.profiles,
@@ -232,8 +244,11 @@ class BrowserSessionRegistry {
         const meta = this.loadPersistedMeta(true)
         this.resetDefaultProfile(meta.defaultSource)
         this.hydrateFromPersisted(meta.profiles)
+        this.syncDefaultProfileId(meta.defaultProfileId)
       },
       persistMeta: (updates) => this.persistMeta(updates, true),
+      getDefaultProfileId: () => this.getDefaultProfileId(),
+      setDefaultProfileId: (profileId) => this.syncDefaultProfileId(profileId),
       clearPendingCookieImport: (partition) => this.clearPendingCookieImport(partition),
       onProfilesChanged: () => this.onProfilesChanged?.(),
       defaultPartition: this.defaultPartition,
@@ -241,26 +256,19 @@ class BrowserSessionRegistry {
     }
   }
 
-  async clearPendingCookieImport(partition: string): Promise<void> {
-    const staging = await import('../../cookies/staging/browser-session-cookie-staging')
-    await staging.clearPendingBrowserCookieImport({
-      metadataPath: this.metadataPath,
-      defaultPartition: this.defaultPartition,
-      partition
-    })
-  }
+  clearPendingCookieImport = (partition: string): Promise<void> =>
+    clearProfilePendingCookieImport(this.metadataPath, this.defaultPartition, partition)
 
-  getDefaultProfile(): BrowserSessionProfile {
-    return this.profiles.get('default')!
-  }
-
-  getProfile(profileId: string): BrowserSessionProfile | null {
-    return this.profiles.get(profileId) ?? null
-  }
-
-  listProfiles(): BrowserSessionProfile[] {
-    return this.profiles.listed()
-  }
+  getDefaultProfile = (): BrowserSessionProfile => this.profiles.get('default')!
+  getDefaultProfileId = (): string | null =>
+    this.defaultProfileId && this.profiles.has(this.defaultProfileId) ? this.defaultProfileId : null
+  getDefaultNewTabProfile = (): BrowserSessionProfile =>
+    (this.defaultProfileId && this.profiles.get(this.defaultProfileId)) || this.getDefaultProfile()
+  setDefaultProfile = (profileId: string | null): BrowserSessionProfile | null =>
+    setDefaultBrowserSessionProfile(this.lifecycleContext(), profileId)
+  getProfile = (profileId: string): BrowserSessionProfile | null =>
+    this.profiles.get(profileId) ?? null
+  listProfiles = (): BrowserSessionProfile[] => this.profiles.listed()
 
   listMaterializedProfiles(): BrowserSessionProfile[] {
     return [...this.profiles.values()].filter(
@@ -281,20 +289,14 @@ class BrowserSessionRegistry {
   }
 
   /** The local browser profile a partition belongs to; tabs attach only in these. */
-  profileIdForPartition(partition: string): string | null {
-    return this.profiles.idForPartition(partition)
-  }
+  profileIdForPartition = (partition: string): string | null =>
+    this.profiles.idForPartition(partition)
 
-  resolvePartition(profileId: string | null | undefined): string {
-    return this.resolveKnownPartition(profileId) ?? this.defaultPartition
-  }
+  resolvePartition = (profileId: string | null | undefined): string =>
+    this.resolveKnownPartition(profileId) ?? this.defaultPartition
 
-  resolveKnownPartition(profileId: string | null | undefined): string | null {
-    if (!profileId) {
-      return this.defaultPartition
-    }
-    return this.profiles.get(profileId)?.partition ?? null
-  }
+  resolveKnownPartition = (profileId: string | null | undefined): string | null =>
+    !profileId ? this.defaultPartition : (this.profiles.get(profileId)?.partition ?? null)
 
   setupRoutePartitionPolicies(partition: string, browserProfileId: string): Promise<void> {
     this.requireRouteBrowserProfile(browserProfileId)

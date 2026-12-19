@@ -24,11 +24,11 @@ import { AGENT_SESSION_ORCA_STOP_PRESENTATION } from '../../../agent-session/lif
 import { NATIVE_CHAT_STOPPED_BEFORE_START_PRESENTATION } from '../pending-sends/native-chat-stopped-before-start'
 import { LOOK_AROUND_OFF_NOTE_PRESENTATION } from '../../../bots/bot-look-around-off-note'
 import { AGENT_SESSION_FORKED_FROM_PRESENTATION } from '../../../agent-session/lifecycle/records/agent-session-fork'
+import { AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION } from '../../../agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import {
   AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION,
-  AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION,
   type AgentSessionContextHandoffRow
-} from '../../../agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+} from '../../../agent-session/lifecycle/provider-switch/agent-session-context-handoff'
 import type { NativeChatBlock, NativeChatTextBlock } from '../../native-chat-types'
 import type { AgentSessionCompactionTokens } from '../../../agent-session/conversation-context/agent-session-compaction'
 import {

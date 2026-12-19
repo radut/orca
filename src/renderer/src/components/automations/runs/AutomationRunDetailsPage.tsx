@@ -1,6 +1,6 @@
 import type { AutomationPageBack } from '../AutomationsPageFrame'
 import React, { useEffect, useMemo, useRef, type CSSProperties } from 'react'
-import { ChevronLeft, ChevronRight, KeyRound, Monitor } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Monitor } from 'lucide-react'
 import { useShallow } from '@/store/shallow'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { resolveNativeChatFontSizes } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
@@ -27,12 +27,14 @@ import type { SelectedAutomationRunHistoryOutcome } from './use-selected-automat
 import {
   AUTOMATION_EDITOR_SECTION_LABEL_CLASS,
   AutomationRunErrorNotice,
+  AutomationRunProviderDetails,
   AutomationRunSetupSkippedNotice,
   formatAutomationDateTime,
   formatAutomationDateTimeWithRelative
 } from '../automation-page-parts'
 import { AutomationRunStatusLabel } from './AutomationRunStatusDot'
 import { RunSessionStatus } from '../run-session/RunSessionStatus'
+import { AutomationRunCredentialsNotice } from './AutomationRunCredentialsNotice'
 import { AutomationRunRerunButton } from './AutomationRunRerunButton'
 import { formatAutomationCost, formatAutomationTokens } from './automation-usage-model'
 import {
@@ -322,27 +324,11 @@ export function AutomationRunDetailsPage({
           />
         ) : null}
         {run.status === 'skipped_needs_interactive_auth' ? (
-          <div
-            role="alert"
-            className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-          >
-            <span className="min-w-0 flex-1 wrap-anywhere">
-              {errorText ??
-                t(
-                  'auto.components.automations.runIdentity.needsCredentials',
-                  '{{host}} needs credentials to reconnect, so this run did not start.',
-                  { host: hostLabel }
-                )}
-            </span>
-            {onSignIn ? (
-              <Button type="button" variant="outline" size="xs" onClick={onSignIn}>
-                <KeyRound className="size-3.5" />
-                {t('auto.components.automations.runIdentity.signIn', 'Sign in to {{host}}', {
-                  host: hostLabel
-                })}
-              </Button>
-            ) : null}
-          </div>
+          <AutomationRunCredentialsNotice
+            errorText={errorText}
+            hostLabel={hostLabel}
+            onSignIn={onSignIn}
+          />
         ) : failed ? (
           <AutomationRunErrorNotice
             label={t('auto.components.automations.runIdentity.runFailed', 'Run failed.')}
@@ -353,6 +339,7 @@ export function AutomationRunDetailsPage({
                 'This run did not start, and no reason was recorded.'
               )
             }
+            details={<AutomationRunProviderDetails key={run.id} run={run} shown={errorText} />}
           />
         ) : null}
 

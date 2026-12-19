@@ -105,6 +105,8 @@ export type RuntimeClientSettings = Pick<
   trackerAccountHost: ExecutionHostId
   /** The window materials this host's OS draws; absent on older hosts. */
   windowMaterialChoices?: readonly WindowMaterial[]
+  /** Set from when a history cleanup change applies here until it is saved, as a restart could revert it. */
+  historyCleanupUnsaved?: true
 } & ReportedHostOwnedSettings &
   HostChatPreferences &
   Partial<Record<HostTerminalPreferenceKey, HostTerminalPreferenceValue>>

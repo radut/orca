@@ -28,7 +28,6 @@
 1 src/renderer/src/components/agent/AgentInstallOffers.tsx:wildcard
 1 src/renderer/src/components/agent/AgentLaunchPromptComposer.tsx:wildcard
 3 src/renderer/src/components/agent/AgentSettingsDialog.tsx:wildcard
-1 src/renderer/src/components/agent/ProjectAccountRow.tsx:wildcard
 1 src/renderer/src/components/agent/launch-menu/agent-menu-launch-facts.ts:wildcard
 3 src/renderer/src/components/agent/launch-menu/agent-menu-shortcut-labels.ts:wildcard
 1 src/renderer/src/components/agent/launch-menu/custom-acp-agent-menu-items.tsx:wildcard
@@ -393,7 +392,6 @@
 1 src/renderer/src/components/sidebar/worktree-list/listing/use-agent-send-target.ts:wildcard
 1 src/renderer/src/components/sidebar/worktree-list/listing/use-empty-project-placeholders.ts:wildcard
 2 src/renderer/src/components/sidebar/worktree-list/listing/use-folder-path-statuses.ts:wildcard
-1 src/renderer/src/components/sidebar/worktree-list/listing/use-forced-visible-sidebar-rows.ts:wildcard
 1 src/renderer/src/components/sidebar/worktree-list/listing/use-hidden-main-checkouts.ts:wildcard
 2 src/renderer/src/components/sidebar/worktree-list/listing/use-section-rows.ts:wildcard
 1 src/renderer/src/components/sidebar/worktree-list/listing/use-sort-order.ts:wildcard

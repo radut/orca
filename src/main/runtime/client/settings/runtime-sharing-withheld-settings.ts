@@ -1,6 +1,6 @@
 import type { WithholdableHostOwnedSettingKey } from '../../../../shared/settings/host-owned-settings'
 
-/** Which Orca cloud services this host registered; headless hosts register none. */
+/** Which Orca cloud services this host registered; hosts that predate them register none. */
 export type RuntimeSharingServicePresence = {
   artifacts(): boolean
   skills(): boolean

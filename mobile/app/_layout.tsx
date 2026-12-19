@@ -48,6 +48,7 @@ import { useFollowDeviceUiLocale } from '../src/i18n/use-follow-device-ui-locale
 import { startMobileUiLanguage, UI_LANGUAGE_STORAGE_KEY } from '../src/i18n/ui-language-preference'
 import { multiGetAsyncStorage } from '../src/storage/async-storage-batch'
 import { FEED_PREVIEW_LAYOUT_KEY, seedFeedPreviewLayout } from '../src/home/feed-preview-layout'
+import { HOME_TAB_ORDER_KEY, seedHomeTabOrder } from '../src/home/tabs/home-tab-order'
 import { readDeviceDateTimeRegion } from '../src/i18n/device-date-time-region'
 import { setOsDateTimeRegion } from '../../src/shared/i18n/regional-date-time-format'
 import { subscribeMobileUiLanguage } from '../src/i18n/mobile-i18n'
@@ -69,8 +70,9 @@ SplashScreen.preventAutoHideAsync()
 const bootPreferences = multiGetAsyncStorage([
   APPEARANCE_STORAGE_KEY,
   UI_LANGUAGE_STORAGE_KEY,
-  FEED_PREVIEW_LAYOUT_KEY
-]).catch((): readonly (string | null)[] => [null, null, null])
+  FEED_PREVIEW_LAYOUT_KEY,
+  HOME_TAB_ORDER_KEY
+]).catch((): readonly (string | null)[] => [null, null, null, null])
 // Apply the phone's scheme before the first render; the saved choice lands under the splash.
 const appearanceReady = startMobileAppearance(
   bootPreferences.then(([appearance = null]) => appearance)
@@ -79,6 +81,7 @@ const appearanceReady = startMobileAppearance(
 const languageReady = startMobileUiLanguage(bootPreferences.then(([, language = null]) => language))
 // Feed's last shape rides the same read, so its first frame keeps each section's room.
 seedFeedPreviewLayout(bootPreferences.then(([, , layout = null]) => layout))
+seedHomeTabOrder(bootPreferences.then(([, , , tabOrder = null]) => tabOrder))
 // Before any screen formats a date; pages get it in their init.
 setOsDateTimeRegion(readDeviceDateTimeRegion())
 
@@ -278,6 +281,7 @@ export default function RootLayout() {
                       options={{ headerShown: false, presentation: 'modal', gestureEnabled: false }}
                     />
                     <Stack.Screen name="settings" options={{ headerShown: false }} />
+                    <Stack.Screen name="host-settings" options={{ headerShown: false }} />
                     <Stack.Screen name="appearance-settings" options={{ headerShown: false }} />
                     <Stack.Screen name="terminal-settings" options={{ headerShown: false }} />
                     <Stack.Screen name="terminal-font-settings" options={{ headerShown: false }} />

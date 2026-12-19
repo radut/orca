@@ -2,10 +2,13 @@ import { join } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { toWindowsWslPath } from '../../shared/file-access/wsl-paths'
 import { resolveLocalAccountRuntimeTarget } from '../../shared/agent-accounts/local-account-runtime'
+import { CLAUDE_ACCOUNT_NEEDS_SIGN_IN_MESSAGE } from '../../shared/agent-accounts/claude/claude-sign-in-link'
 import type { Store } from '../persistence/loading-store/store'
 import { isWslDistroRunning } from '../wsl/discovery/wsl-background-distro-gate'
 import { getDefaultWslDistro, getWslHome } from '../wsl/discovery/distro-catalog'
 import { ClaudeProfileRouter } from './profiles/routing/claude-profile-router'
+import { isClaudeAccountFolderMismatchedAsync } from './profiles/routing/claude-account-usage-preparation'
+import { refreshInBackground } from './profiles/routing/claude-profile-pointer-refresh'
 import { ClaudeWslProfileRouter } from './profiles/wsl/claude-profile-wsl-router'
 import {
   installClaudeObservedConfigDirs,
@@ -64,8 +67,47 @@ export class ClaudeRuntimeAuthService {
         usageError: `WSL distro ${wsl.distro} is not running.`
       }
     }
+    if (!wsl) {
+      // A System default login change must reach pinned panes' pointers before their next `claude`.
+      try {
+        await this.router.writePointer()
+      } catch (error) {
+        console.warn('[claude-runtime-auth] Could not refresh the Claude account pointers:', error)
+      }
+    }
     try {
-      return await (wsl ? wsl.router.preparation(wsl.distro) : this.router.preparation())
+      if (wsl) {
+        return await wsl.router.preparation(wsl.distro)
+      }
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const selected = this.router.selectedProfile()
+        if (!selected) {
+          return this.router.preparation()
+        }
+        const mismatched = await isClaudeAccountFolderMismatchedAsync(
+          this.router,
+          selected.accountId
+        )
+        const current = this.router.selectedProfile()
+        if (current?.accountId !== selected.accountId) {
+          continue
+        }
+        if (mismatched) {
+          return {
+            configDir: selected.home,
+            envPatch: {},
+            provenance: 'profile:unavailable',
+            usageError: CLAUDE_ACCOUNT_NEEDS_SIGN_IN_MESSAGE
+          }
+        }
+        return this.router.preparation()
+      }
+      return {
+        configDir: '',
+        envPatch: {},
+        provenance: 'profile:unavailable',
+        usageError: 'Claude account selection changed while reading auth.'
+      }
     } catch (error) {
       // An unavailable account must not interrupt polling other providers.
       return {
@@ -80,18 +122,14 @@ export class ClaudeRuntimeAuthService {
   async syncForCurrentSelection(target?: ClaudeAccountSelectionTarget): Promise<void> {
     await this.serializeMutation(async () => {
       const wsl = this.wslRouteFor(target)
-      if (wsl) {
-        await this.publishWsl(wsl.router, wsl.distro)
-      } else {
-        this.router.publish()
-      }
+      await (wsl ? this.publishWsl(wsl.router, wsl.distro) : this.router.publish())
     })
   }
 
   /** Startup and rollback must not boot stopped distros. */
   async publishAll(): Promise<void> {
     await this.serializeMutation(async () => {
-      this.router.publish()
+      await this.router.publish()
       const router = this.wslRouter
       if (router) {
         const distros = await router.runningDistros()
@@ -113,22 +151,33 @@ export class ClaudeRuntimeAuthService {
     return { configDir: home, readPath: toWindowsWslPath(home, wsl.distro) }
   }
 
+  /** Throws when a host folder stays. A WSL folder may stay (removal goes on): `left` when deleting
+   *  it failed, `unchecked` when the home moved off the checked one, so nothing was deleted. */
   async removeAccountFolder(
     accountId: string,
-    target: ClaudeAccountSelectionTarget
-  ): Promise<void> {
+    target: ClaudeAccountSelectionTarget,
+    verifiedWslHome?: string
+  ): Promise<'removed' | 'left' | 'unchecked'> {
     const wsl = this.wslRouteFor(target)
     if (!wsl) {
-      await this.router.removeAccount(accountId)
-      return
+      await this.router.removeAccount(accountId).catch((error: unknown) => {
+        // The account stays: write its checked route over the refusal the failed removal left.
+        refreshInBackground(this.router.writePointer())
+        throw error
+      })
+      return 'removed'
     }
     // Deleted distros must not block account removal.
-    await wsl.router.removeAccount(wsl.distro, accountId).catch((error: unknown) => {
-      console.warn(
-        `[claude-profile] Could not delete the Claude account folder in WSL ${wsl.distro}:`,
-        error
-      )
-    })
+    return wsl.router.removeAccount(wsl.distro, accountId, verifiedWslHome).then(
+      (deleted) => (deleted ? 'removed' : 'unchecked'),
+      (error: unknown) => {
+        console.warn(
+          `[claude-profile] Could not delete the Claude account folder in WSL ${wsl.distro}:`,
+          error
+        )
+        return 'left' as const
+      }
+    )
   }
 
   /** Install skills and plugins in System default so accounts can share them. */

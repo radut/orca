@@ -15,6 +15,7 @@ import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/
 import { isMacPlatform } from '../../pane/routing/native-chat-shortcut'
 import type { NativeChatMentionFiles } from '../pickers/use-native-chat-mention-files'
 import type { NativeChatFollowUpBehavior } from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
+import type { NativeChatSteerChordHold } from '../../../../../../shared/native-chat/input/composer/use-native-chat-steer-chord-preview'
 import type { NativeChatComposerSendIntent } from '../submit/native-chat-composer-send-intent'
 import {
   isNativeChatRecallActive,
@@ -49,6 +50,8 @@ export type UseNativeChatComposerKeyDownArgs = {
   chordSteersHead?: boolean
   /** What Cmd/Ctrl+Enter does for a typed draft, when it differs from plain Enter. */
   alternateSend?: NativeChatFollowUpBehavior | undefined
+  /** Shared hold tracker from the chord preview hook. */
+  chordHold?: NativeChatSteerChordHold
   setActiveSuggestion: Dispatch<SetStateAction<number>>
   setDraft: Dispatch<SetStateAction<string>>
   setCaret: Dispatch<SetStateAction<number>>
@@ -75,6 +78,7 @@ export function useNativeChatComposerKeyDown({
   steerHead,
   chordSteersHead = false,
   alternateSend,
+  chordHold,
   setActiveSuggestion,
   setDraft,
   setCaret,
@@ -83,7 +87,6 @@ export function useNativeChatComposerKeyDown({
   // Read through a ref: the transcript changes on every streamed frame.
   const recallRef = useRef(recall)
   recallRef.current = recall
-  const chordQueuedRef = useRef(false)
   return useCallback(
     (event) => {
       if (isComposing() || event.nativeEvent.isComposing || event.keyCode === 229) {
@@ -169,10 +172,6 @@ export function useNativeChatComposerKeyDown({
       if (autocomplete.mode === 'none' && sessionOptionKeys?.mode(event)) {
         return
       }
-      if (event.key === (isMacPlatform() ? 'Meta' : 'Control') && !event.repeat) {
-        chordQueuedRef.current = false
-        return
-      }
       const modified = event.key === 'Enter' && (isMacPlatform() ? event.metaKey : event.ctrlKey)
       // Why before Shift+Enter: that adds a newline, and this chord leaves the draft alone.
       if (modified && event.shiftKey) {
@@ -190,10 +189,10 @@ export function useNativeChatComposerKeyDown({
         } else if (draft.trim() !== '' || hasAttachments) {
           // The other thing than the setting, for this one message.
           if (alternateSend === 'queue') {
-            chordQueuedRef.current = true
+            chordHold?.spend()
           }
           send({ alternate: true })
-        } else if (chordSteersHead && !event.repeat && !chordQueuedRef.current) {
+        } else if (chordSteersHead && !event.repeat && !chordHold?.spent()) {
           // Nothing of its own to steer, so the head card goes; skip if this hold just queued a draft.
           steerHead?.()
         }
@@ -246,6 +245,7 @@ export function useNativeChatComposerKeyDown({
       steerHead,
       chordSteersHead,
       alternateSend,
+      chordHold,
       setActiveSuggestion,
       setCaret,
       setDraft,

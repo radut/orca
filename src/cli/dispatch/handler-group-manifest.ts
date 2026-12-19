@@ -1,5 +1,6 @@
 import type { CommandHandler } from './dispatch'
 import { AGENT_HANDLER_GROUPS } from '../agents/agent-handler-groups'
+import { TERMINAL_HANDLER_GROUPS } from '../terminals/terminal-handler-groups'
 import { AUTH_HANDLER_GROUP } from '../accounts/auth-handler-group'
 import { FLEET_HANDLER_GROUPS } from './orchestration-fleet-handler-group'
 import { BOT_HANDLER_GROUPS } from '../bots/bot-handler-groups'
@@ -8,6 +9,7 @@ import { JIRA_HANDLER_GROUP } from '../jira/jira-handler-group'
 import { REVIEW_HANDLER_GROUP } from '../review/review-handler-group'
 import { LINEAR_HANDLER_GROUP } from '../linear/linear-handler-group'
 import { REFERENCE_HANDLER_GROUP } from '../references/reference-handler-group'
+import { TUI_HANDLER_GROUP } from '../tui/tui-handler-group'
 import { SERVE_PAIRING_HANDLER_GROUPS } from '../server/serve-pairing-handler-groups'
 import { PLUGIN_HANDLER_GROUPS } from '../plugins/plugin-handler-groups'
 import { HOST_HANDLER_GROUPS } from '../hosts/host-handler-groups'
@@ -24,6 +26,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   JIRA_HANDLER_GROUP,
   LINEAR_HANDLER_GROUP,
   REFERENCE_HANDLER_GROUP,
+  TUI_HANDLER_GROUP,
   {
     name: 'core',
     keys: ['claude-teams', 'open', 'serve', 'status'],
@@ -109,23 +112,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('../files/file.js')).FILE_HANDLERS
   },
   REVIEW_HANDLER_GROUP,
-  {
-    name: 'terminal',
-    keys: [
-      'terminal list',
-      'terminal show',
-      'terminal read',
-      'terminal send',
-      'terminal wait',
-      'terminal rename',
-      'terminal set-pane-title',
-      'terminal create',
-      'terminal switch',
-      'terminal close',
-      'terminal split'
-    ],
-    load: async () => (await import('../terminals/terminal.js')).TERMINAL_HANDLERS
-  },
+  ...TERMINAL_HANDLER_GROUPS,
   ...BROWSER_HANDLER_GROUPS,
   {
     name: 'orchestration',
@@ -236,7 +223,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   ...BOT_HANDLER_GROUPS,
   {
     name: 'secret',
-    keys: ['secret request'],
+    keys: ['secret request', 'secret set'],
     load: async () => (await import('../secrets/secret-request.js')).SECRET_HANDLERS
   },
   {

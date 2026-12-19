@@ -8,6 +8,15 @@ import { RuntimeRpcBinaryRouting } from './runtime-rpc-binary-routing'
 import { classifyRuntimeLongPoll, type RuntimeLongPollClass } from './runtime-rpc-long-poll'
 import { OWNER_RPC_CALLER_SCOPE, type RpcCallerScope } from '../callers/rpc-caller-scope'
 import { LOCAL_CLI_RPC_CALLER } from '../callers/rpc-caller-identity'
+import { isEndResult } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-protocol'
+
+// Local NDJSON subscriptions admitted on the primary runtime socket (`orca chat attach`, `orca terminal attach`, `orca tui`).
+const LOCAL_JSON_STREAM_METHODS = new Set([
+  'agentSession.subscribe',
+  'agentSession.subscribeStatus',
+  'runtime.clientEvents.subscribe',
+  'terminal.subscribe'
+])
 
 // Short calls that stop on disconnect without long-poll keepalives or admission slots.
 const DISCONNECT_FORWARDED_METHODS = new Set([
@@ -72,43 +81,60 @@ export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
     }
   }
 
-  /** Streaming Unix-socket dispatch for local sidecar proxies (e.g. orcad browser.screencast). */
+  /** Streaming Unix-socket dispatch for browser.screencast and opted-in local subscriptions. */
   protected async handleStreamingMessage(
     rawMessage: string,
     reply: (response: string) => void,
     context?: RpcMessageContext
   ): Promise<void> {
+    const finishUnary = (response: RpcResponse): void => {
+      reply(JSON.stringify(response))
+      context?.endStream?.()
+    }
     if (this.idleStopFenced || this.candidateFenced) {
-      reply(JSON.stringify(this.idleStopRefusal(rawMessage)))
+      finishUnary(this.idleStopRefusal(rawMessage))
       return
     }
     if (!rawMessage) {
-      reply(
-        JSON.stringify(
-          this.buildError('unknown', 'request_too_large', 'RPC request exceeds the maximum size')
-        )
+      finishUnary(
+        this.buildError('unknown', 'request_too_large', 'RPC request exceeds the maximum size')
       )
       return
     }
     const parsed = this.parseAndAuth(rawMessage)
     if ('error' in parsed) {
-      reply(JSON.stringify(parsed.error))
+      finishUnary(parsed.error)
       return
     }
     const { request, callerScope } = parsed
-    // Only browser.screencast streams over local Unix sockets; keep unary methods on handleMessage.
-    if (request.method !== 'browser.screencast') {
-      reply(JSON.stringify(await this.handleMessage(rawMessage, context)))
-      return
-    }
-    await this.dispatcher.dispatchStreaming(request, reply, {
+    const dispatchOptions = {
       connectionId: context?.connectionId,
       sendBinary: context?.sendBinary,
       signal: context?.signal,
       connectionSignal: context?.signal,
       caller: LOCAL_CLI_RPC_CALLER,
       callerScope
-    })
+    }
+    if (request.method === 'browser.screencast' && context?.sendBinary) {
+      await this.dispatcher.dispatchStreaming(request, reply, dispatchOptions)
+      return
+    }
+    if (!LOCAL_JSON_STREAM_METHODS.has(request.method)) {
+      finishUnary(await this.handleMessage(rawMessage, context))
+      return
+    }
+    const sendReply = (response: RpcResponse): void => {
+      reply(JSON.stringify(response))
+      if (!response.ok || !response.streaming || isEndResult(response.result)) {
+        context?.endStream?.()
+      }
+    }
+    try {
+      await this.dispatcher.dispatchStreamingObjects(request, sendReply, dispatchOptions)
+    } catch (error) {
+      context?.endStream?.()
+      throw error
+    }
   }
 
   protected dispatchUnixMessage(
@@ -126,8 +152,9 @@ export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
         }
       } catch {}
       reply(JSON.stringify(this.buildError(id, 'internal_error', message)))
+      context?.endStream?.()
     }
-    if (context?.sendBinary) {
+    if (context?.sendBinary || context?.streaming) {
       return this.trackClientRequest(() => this.handleStreamingMessage(msg, reply, context)).catch(
         fail
       )

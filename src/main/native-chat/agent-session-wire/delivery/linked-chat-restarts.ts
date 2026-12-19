@@ -1,3 +1,4 @@
+import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { linkedChatAccount } from '../../../agent-logins/agent-login-chat-account'
 import { isUsageLimitChatOpen } from '../recovery/structured-agent-session-usage-limit-disposition'
 import type {
@@ -17,9 +18,10 @@ type LinkedRestartDelivery = {
   dispose: () => void
 }
 
+/** A linked-account restart starts the child with no submission behind it. */
 export type StartProviderChild = (
   sessionId: string,
-  startedFor?: string
+  submission?: Pick<AgentJournalSubmission, 'clientMessageId' | 'origin' | 'queuedMessageId'>
 ) => Promise<StructuredAgentSessionStartClaim>
 
 export function createLinkedAccountRestarts(
@@ -37,7 +39,7 @@ export function createLinkedAccountRestarts(
     continuingId: undefined,
     next: undefined,
     committed: () => boolean
-  ) => Promise<void>
+  ) => Promise<unknown>
 ) {
   const input = {
     delivering: (sessionId: string) => loop().isRunning(sessionId),

@@ -192,12 +192,18 @@ export class ClaudeWslProfileRouter {
     return profile.home
   }
 
-  /** Wait for setup so it cannot recreate the folder; guest rm preserves linked history. */
-  async removeAccount(distro: string, accountId: string): Promise<void> {
+  /** Wait for setup so it cannot recreate the folder; guest rm preserves linked history.
+   *  A defined verifiedHome deletes only that profile home: false when the home moved off it. */
+  async removeAccount(distro: string, accountId: string, verifiedHome?: string): Promise<boolean> {
     await this.setups.get(accountId)?.catch(() => {})
     const { home } = await this.resolve(distro)
-    const folder = posix.dirname(wslClaudeProfile(home, distro, accountId).profile.home)
+    const profileHome = wslClaudeProfile(home, distro, accountId).profile.home
+    if (verifiedHome !== undefined && verifiedHome !== profileHome) {
+      return false
+    }
+    const folder = posix.dirname(profileHome)
     await runGuest(distro, { script: 'rm -rf -- "$1"', args: [folder], loginPath: 'none' })
+    return true
   }
 
   /** Falling back would run the wrong account. */
@@ -282,6 +288,16 @@ async function runGuest(distro: string, spec: WslSpec, timeoutMs = 15_000): Prom
     throw new Error(`WSL ${distro}: ${describeWslProcessFailure(result)}`)
   }
   return result.stdout.trim()
+}
+
+/** Run a short guest shell step for WSL re-auth staging. */
+export async function runWslClaudeStagingScript(
+  distro: string,
+  script: string,
+  args: string[],
+  input?: string
+): Promise<void> {
+  await runGuest(distro, { script, args, input, loginPath: 'none' })
 }
 
 /** Run guest setup with the pinned Node runtime. */

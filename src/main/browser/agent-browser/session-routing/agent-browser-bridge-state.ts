@@ -12,6 +12,8 @@ import type { QueuedCommand } from '../command-queue/agent-browser-queued-comman
 import type { SessionState } from '../session-lifecycle/agent-browser-session-state'
 import { assertAgentBrowserOperands } from '../protocol/agent-browser-operands'
 import { resolvePassthroughFrameScopeEffect } from '../observation/agent-browser-snapshot-dom-fallback'
+import type { BrowserAuthNoticeProfile } from '../observation/browser-auth-notice'
+import { resolveBrowserAuthNoticeProfile } from '../observation/browser-auth-notice-profile'
 import { handoffPageAllows } from '../../cookies/handoff/browser-handoff-page-access'
 
 export abstract class AgentBrowserBridgeState {
@@ -126,6 +128,12 @@ export abstract class AgentBrowserBridgeState {
 
   protected isSessionScopedToChildFrame(sessionName: string): boolean {
     return this.sessions.get(sessionName)?.scopedToChildFrame === true
+  }
+
+  protected resolveAuthNoticeProfile(browserPageId: string): BrowserAuthNoticeProfile {
+    return resolveBrowserAuthNoticeProfile(
+      this.browserManager.getSessionProfileIdForTab(browserPageId)
+    )
   }
 
   // Reject flag-like operands on typed commands and verify unpinned refs belong to the targeted page.

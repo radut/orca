@@ -301,6 +301,7 @@
       "automationsTitle": "Automations",
       "days_one": "{{count}} day",
       "days_other": "{{count}} days",
+      "hostsLoadFailed": "Couldn’t load your computers.",
       "hours_one": "{{count}} hour",
       "hours_other": "{{count}} hours",
       "idleCompactionFooter": "Compacts a large idle Claude chat before its prompt cache expires, so your next message uses less of your limit.",
@@ -308,6 +309,7 @@
       "idleStopFooter": "Ends a chat’s agent after it sits idle this long, to free memory. The chat stays; your next message starts the agent again.",
       "idleStopNever": "Never",
       "idleStopTitle": "Stop idle agents after",
+      "loadFailed": "Couldn’t load this computer’s settings.",
       "loading": "Loading…",
       "minutes_one": "{{count}} minute",
       "minutes_other": "{{count}} minutes",
@@ -321,7 +323,9 @@
       "unsupported": "Update Orca on this computer to change its settings here.",
       "usageLimitFooter": "When a usage limit resets, Orca tells the chat to continue where it left off.",
       "usageLimitTitle": "Continue after a usage limit",
-      "writeFailed": "This computer didn’t save the change. Try again."
+      "writeFailed": "This computer didn’t save the change. Try again.",
+      "writeUnconfirmed": "This computer didn’t confirm the change. Showing the settings it reports now.",
+      "writeUnconfirmedStale": "This computer didn’t confirm the change, and its settings couldn’t be reloaded. Reopen this screen to check."
     },
     "hostTerminalTheme": {
       "darkTitle": "Dark theme",
@@ -380,6 +384,7 @@
       "launchFooter": "Arguments and environment variables this computer adds when it starts the agent. Saved values stay on the computer.",
       "launchTitle": "Launch settings",
       "next": "Next",
+      "readFailed": "Couldn’t load this computer’s agent settings.",
       "remove": "Remove",
       "replace": "Replace value",
       "replaceValue": "Saved value · enter to replace",
@@ -903,13 +908,14 @@
       "off": "Off",
       "paused": "Paused",
       "actions": "Account actions",
-      "longPressHint": "Touch and hold an account to rename, reorder or remove it."
+      "longPressHint": "Touch and hold an account for more actions."
     },
     "pin": {
       "removedAccount": "Removed account",
       "followActive": "Active account ({{account}})",
       "followActiveDefault": "Active account",
-      "followProject": "Project account ({{account}})"
+      "followProject": "Project account ({{account}})",
+      "systemDefault": "System default"
     }
   },
   "agentHistory": {
@@ -1322,7 +1328,8 @@
       "chooseComputer": "{{desktop}}, choose another computer",
       "fleet": "Fleet",
       "more": "More",
-      "activity": "Activity"
+      "activity": "Activity",
+      "sessions": "Sessions"
     },
     "usage": {
       "refresh": "Refresh usage",
@@ -1404,7 +1411,16 @@
     },
     "more": {
       "tasksNeedsComputer": "Connect a computer to see its tasks",
-      "settings": "Settings"
+      "settings": "Settings",
+      "artifacts": "Artifacts",
+      "artifactsOn": "Open Artifacts on",
+      "alwaysFirst": "Always first",
+      "artifactsNeedsComputer": "Connect a computer with Artifacts to see them",
+      "hostsChanged": "Connected computers changed. Try again.",
+      "inMore": "In More",
+      "reorderExplainer": "Drag to reorder. The top 3 show in your tab bar.",
+      "saveFailed": "Could not save tab order. Previous order restored.",
+      "resetOrder": "Reset"
     }
   },
   "hooks": {
@@ -3503,7 +3519,8 @@
       "checks": "Checks"
     },
     "routeScreen": {
-      "openingWorkspace": "Opening workspace"
+      "openingWorkspace": "Opening workspace",
+      "openingItem": "Opening item"
     },
     "sheets": {
       "newTab": "New tab",
@@ -4102,6 +4119,7 @@
       "claudeAccountFolderMissing": "The selected Claude account's folder is missing. Sign in to it again or choose another account.",
       "claudeAccountSetupFailed": "The selected Claude account could not be set up. Try again or choose another account.",
       "codexSystemHomeMissing": "Codex’s System Default folder was missing when this chat tried to start. On the computer running this chat, use a terminal with the same HOME as this chat and run `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` with the same supported Codex installation. Once Codex has created ~/.codex, stop that command and retry the chat.",
+      "pinnedAccountUnavailable": "The {{agent}} account pinned to this project or workspace was removed or its folder is missing. Choose another account or Active account in its settings.",
       "agentCommandNotRunnable": "{{agent}}'s Command in Settings → Agents must be a program path or name Orca can find, with no arguments or variables. Change it or reset it.",
       "agentCommandFailed": "{{agent}}'s Command in Settings → Agents didn't start {{agent}}: {{detail}}. Change it or reset it.",
       "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",
@@ -4854,7 +4872,13 @@
       "scheduling": "Scheduling",
       "scheduled": "Scheduled",
       "opensDetails": "Opens its details",
-      "loadedSkill": "Loaded {{value0}} skill"
+      "loadedSkill": "Loaded {{value0}} skill",
+      "checkingSubagents": "Checking on subagents",
+      "checkedSubagents": "Checked on subagents",
+      "stoppingSubagent": "Stopping a subagent",
+      "stoppedSubagent": "Stopped a subagent",
+      "stoppingSubagents": "Stopping all subagents",
+      "stoppedSubagents": "Stopped all subagents"
     },
     "nativeChatUserMessageFold": {
       "showLess": "Show less",
@@ -10519,6 +10543,9 @@
           "antigravityNoQuotaReportedExit": "Antigravity usage is not available. The Antigravity CLI did not report a quota (exit {{code}}).",
           "antigravitySignedOut": "Antigravity usage is not available. Sign in with `agy` to report this account’s quota.",
           "antigravityRefreshCancelled": "Antigravity usage refresh was cancelled.",
+          "antigravityCliTooOld": "Antigravity usage needs agy {{minVersion}} or newer (found {{detectedVersion}}). Update the agy CLI to show quota in the status bar.",
+          "antigravityCliVersionUnreadable": "Antigravity usage is unavailable because the agy CLI version could not be read. Update agy to {{minVersion}} or newer.",
+          "antigravityUnifiedSessionCliTooOld": "Antigravity usage needs agy {{minVersion}} or newer for the active unified session (found {{detectedVersion}}). Run `agy update` to show accurate quota.",
           "zcodeAccountChanged": "ZCode Coding Plan account changed during refresh"
         }
       },
@@ -10544,16 +10571,10 @@
       "actions": "Actions for {{title}}",
       "workers_one": "{{count}} worker",
       "workers_other": "{{count}} workers",
-      "noMatches": "No agents match “{{query}}”",
-      "emptyTitle": "No agents running",
-      "emptyBody": "Start an agent in any workspace and it shows up here.",
       "unread": "Unread",
       "hideWorkers": "Hide {{workers}}",
       "showWorkers": "Show {{workers}}",
-      "pairComputer": "Pair a computer to see its agents here.",
       "noComputerTitle": "No computer connected",
-      "noComputerBody": "Agents show up here once a computer connects.",
-      "loading": "Loading agents…",
       "showMore": "Show {{shown}} more",
       "remaining": "{{left}} remaining",
       "showMoreWorkspaces_one": "Show {{count}} more workspace",
@@ -10591,10 +10612,6 @@
       "clearFinished": "Clear finished",
       "more": "More"
     },
-    "search": {
-      "placeholder": "Search agents and workspaces",
-      "noAgent": "No agent"
-    },
     "sections": {
       "needsYou": "Needs you",
       "failed": "Failed",
@@ -10609,8 +10626,7 @@
       "idle": "Idle",
       "results": "Results",
       "needYouCount_one": "{{count}} needs you",
-      "needYouCount_other": "{{count}} need you",
-      "workspaces": "Workspaces"
+      "needYouCount_other": "{{count}} need you"
     },
     "swipe": {
       "read": "Read",
@@ -11499,25 +11515,27 @@
     "next": "Next that needs you"
   },
   "secretRequests": {
-    "once": "Used for this request only, then forgotten.",
-    "keptForBot": "Kept sealed on the host as a secret of {{keptIn}}'s project, granted to {{keptIn}}. The project's terminals and agents get it too.",
-    "keptForProject": "Kept sealed on the host as a secret of {{keptIn}}, given to the project's terminals and agents.",
+    "once": "Used for this request only, not kept as a project secret. Orca on the host holds it in memory until it restarts, only to mask it in output.",
+    "keptForProject": "Kept sealed on the host as a secret of {{keptIn}}, replacing any {{name}} there. The project's terminals and agents get it; bot turns don't.",
     "subtitle": "An agent asks for a secret",
     "decline": "Decline",
     "provide": "Provide",
     "valueLabel": "Value for {{name}}",
-    "privacy": "The value stays out of the agent's chat and is masked in its command output, but the agent can still use it."
+    "privacy": "The value stays out of the agent's chat and is masked in its command output, but the agent can still use it.",
+    "verifySubtitle": "An agent asks you to confirm a secret",
+    "verify": "Only checked against the value set on the host and never handed to the agent; it learns only whether it matched. Nothing is saved; a match stays in memory until Orca restarts, only to mask it in output.",
+    "tryAgain": "That didn't match. Try again ({{left}} of {{total}} left).",
+    "check": "Check",
+    "setsVerifyValue": "Sealed on the host for agents to check your answers against later. They never receive it.",
+    "setSubtitle": "Set a secret to check later"
   },
   "activity": {
     "access": {
-      "title": "{{person}} wants to ask {{bot}}",
-      "state": "Access request"
+      "title": "{{person}} wants to ask {{bot}}"
     },
     "options": {
+      "localClear": "Cleared here. Sync with other devices wasn’t confirmed.",
       "clearRead": "Clear read"
-    },
-    "sections": {
-      "updates": "Updates"
     },
     "empty": {
       "itemsFailed": "Couldn’t load some bot items",
@@ -11530,8 +11548,65 @@
       "body": "Agents that need you, finished turns and bot asks show up here."
     },
     "filter": {
-      "unread": "Unread",
-      "all": "All"
+      "unread": "Unread"
     }
+  },
+  "artifacts": {
+    "checkFailed": "Couldn’t check artifact sharing. Try again to check this computer.",
+    "openError": "Couldn’t open the link",
+    "back": "Back to artifacts",
+    "phone": "Use phone layout",
+    "desktop": "Use desktop layout",
+    "browser": "Open in browser",
+    "previewError": "Preview unavailable",
+    "previewHint": "Check your connection or open the link in your browser.",
+    "retry": "Try again",
+    "previewLoading": "Opening artifact…",
+    "results": "Search results",
+    "today": "Today",
+    "week": "Previous 7 days",
+    "older": "Older",
+    "close": "Close artifacts",
+    "refresh": "Refresh artifacts",
+    "search": "Search artifacts",
+    "loading": "Loading artifacts…",
+    "signIn": "Sign in on your computer",
+    "error": "Couldn’t load artifacts",
+    "disabled": "Artifact sharing is off on this computer.",
+    "unconfigured": "Artifacts aren’t configured on this computer.",
+    "signInHint": "Sign in to Orca on {{host}}, then try again.",
+    "noResults": "No matches in loaded artifacts",
+    "clear": "Clear search",
+    "empty": "No artifacts yet",
+    "emptyHint": "HTML and Markdown files you publish from Orca will appear here.",
+    "retryMore": "Try loading more again",
+    "more": "Load more artifacts",
+    "expired": "Link expired",
+    "offline": "Computer disconnected",
+    "reconnect": "Reconnect your computer to see its artifacts."
+  },
+  "homeSessions": {
+    "search": "Search sessions",
+    "noMatches": "No sessions match “{{query}}”",
+    "emptyTitle": "No sessions yet",
+    "pairComputer": "Pair a computer to see its sessions here.",
+    "loading": "Loading sessions…",
+    "noComputerBody": "Sessions show up here once a computer connects.",
+    "emptyBody": "Start an agent and its session shows up here.",
+    "segments": {
+      "workspaces": "Workspaces"
+    }
+  },
+  "homeWorkspaces": {
+    "groupByComputer": "Computer",
+    "noMatches": "No workspaces match “{{query}}”",
+    "emptyTitle": "No workspaces",
+    "pairComputer": "Pair a computer to see its workspaces here.",
+    "loading": "Loading workspaces…",
+    "noComputerBody": "Workspaces show up here once a computer connects.",
+    "filteredTitle": "No workspaces match these filters",
+    "clearFilters": "Clear filters",
+    "emptyBody": "Create a workspace and it shows up here.",
+    "search": "Search workspaces"
   }
 }

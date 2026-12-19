@@ -13,6 +13,7 @@ import { isWorkspaceOwnedBySomeoneElse } from '../../workspace-view/workspace-cr
 import { worktreeFacts, type WorkspaceRowFilters } from '../../workspace-view/workspace-row-filters'
 import type { WorkspaceSortBy as SortBy } from '../../workspace-view/workspace-row-sort'
 import { getWorktreeHostIdentity } from '../../worktree/host-qualified-identity'
+import { indexFeedWorktrees } from './sidebar-feed-worktree-index'
 import {
   hiddenProjectRowFacts,
   indexHiddenProjects,
@@ -115,23 +116,7 @@ export function planSidebarFeedRows(
   const { defaultHostId, groupBy } = view
   const { workspaces, worktrees: allWorktrees, folderWorkspaces, repoMap } = index
   const byIdentity = new Map(workspaces.map((entry) => [entry.identity, entry]))
-  const worktreeMap = new Map<string, Worktree>()
-  const ancestorByIdentity = new Map<string, Worktree>()
-  const worktreesByRepo: Record<string, Worktree[]> = {}
-  for (const worktree of allWorktrees) {
-    if (!worktreeMap.has(worktree.id)) {
-      worktreeMap.set(worktree.id, worktree)
-    }
-    if (!worktree.isArchived) {
-      ancestorByIdentity.set(getWorktreeHostIdentity(worktree), worktree)
-    }
-    const repoWorktrees = worktreesByRepo[worktree.repoId]
-    if (repoWorktrees) {
-      repoWorktrees.push(worktree)
-    } else {
-      worktreesByRepo[worktree.repoId] = [worktree]
-    }
-  }
+  const { worktreeMap, ancestorByIdentity, worktreesByRepo } = indexFeedWorktrees(allWorktrees)
   // Each row carries its own edge (sidebar-feed-worktrees.ts); an id-keyed map would keep one host's.
   const lineageById = NO_LINEAGE_MAP
   const retained = new Set(domains.retention?.retainedIds)
@@ -161,8 +146,9 @@ export function planSidebarFeedRows(
     forcedVisibleWorktreeIds: extras.forcedVisibleWorktreeIds,
     lineageParentIdentities: index.lineageParentIdentities
   })
+  const feedHostId = (worktree: Worktree) => feedWorktreeHostId(index, worktree, defaultHostId)
   const resolveWorktreeHostId = (worktree: Worktree): ExecutionHostId =>
-    feedWorktreeHostId(index, worktree, defaultHostId) ?? defaultHostId
+    feedHostId(worktree) ?? defaultHostId
 
   const { worktrees: visibleWorktrees, filterHiddenIdentities } =
     selectVisibleSidebarWorktreesMarkingHidden({
@@ -176,6 +162,7 @@ export function planSidebarFeedRows(
         scopedAncestorByIdentity,
         resolveWorktreeHostId
       ),
+      botListedWorktreeIdentities: isTabScope ? undefined : extras.botListedWorktreeIdentities,
       rankOf: (worktree) => rankByIdentity.get(getWorktreeHostIdentity(worktree)),
       filters: effectiveFilters,
       facts: {
@@ -183,14 +170,14 @@ export function planSidebarFeedRows(
         ...hiddenProjectRowFacts(hiddenProjects),
         isFolderWorkspace: () => false,
         repoId: (worktree) => worktree.repoId,
-        hostId: (worktree) => feedWorktreeHostId(index, worktree, defaultHostId),
+        hostId: feedHostId,
         isOtherClient: (worktree) =>
           isWorkspaceOwnedBySomeoneElse(worktree, pairedDeviceIdsByEnvironment),
         isDefaultBranch: (worktree) => factsOf(worktree)?.defaultBranch === true,
         isAutomationCreated: (worktree) => factsOf(worktree)?.automationCreated === true,
         isCliCreated: (worktree) => factsOf(worktree)?.cliCreated === true,
         isDetachedHead: (worktree) => factsOf(worktree)?.detachedHead === true,
-        ...worktreeFacts(view.workspaceStatuses),
+        ...worktreeFacts(view.workspaceStatuses, feedHostId),
         isSleeping: (worktree) => {
           if (ownershipFilter.isWorktreeForeignOwned(worktree, resolveWorktreeHostId(worktree))) {
             return false
@@ -227,7 +214,9 @@ export function planSidebarFeedRows(
     visibleHostIdSet,
     defaultHostId,
     hideWorkspacesFromOtherDevices: view.filters.hideWorkspacesFromOtherDevices,
-    pairedDeviceIdsByEnvironment
+    pairedDeviceIdsByEnvironment,
+    statusFilters: effectiveFilters,
+    workspaceStatuses: view.workspaceStatuses
   })
   const visibleFolderWorkspaces = ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces)
   const { visibleProjectGroups } = folderScope
