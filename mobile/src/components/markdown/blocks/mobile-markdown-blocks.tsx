@@ -10,7 +10,6 @@ import { Square, SquareCheck } from 'lucide-react-native'
 import { Pressable, Text as NativeText, View, type StyleProp, type TextStyle } from 'react-native'
 import type { NativeChatVisualDirective } from '../../../../../src/shared/native-chat/visuals/native-chat-visual-directive'
 import { isMobileMermaidLanguage } from './mobile-mermaid-language'
-import { renderMobileMarkdownCarouselCode } from './MobileMarkdownImageCarousel'
 import { mobileMathMeasureText } from '../math/mobile-markdown-math-nodes'
 import {
   mobileMarkdownTableColumnWidths,
@@ -21,6 +20,7 @@ import {
   mobileMarkdownVisualPlaceholderIndex
 } from './mobile-markdown-visual-lines'
 import { MobileMarkdownBotCard } from './MobileMarkdownBotCard'
+import { mobileMarkdownFenceOf } from './mobile-markdown-orca-ui'
 import type { NativeChatDirectiveBotCard } from '../../../../../src/shared/native-chat/bot-cards/native-chat-bot-card-kind'
 import {
   openMarkdownHref,
@@ -93,21 +93,18 @@ function renderCode(node: Code, key: number, ctx: MarkdownBlockContext): ReactNo
       <MermaidDiagram key={`${node.value}:${occurrence}`} source={node.value} base={MERMAID_BASE} />
     )
   }
-  return (
-    (!ctx.growing && closed
-      ? renderMobileMarkdownCarouselCode(node.lang, node.value, key, ctx.renderImage)
-      : null) ?? (
-      <MobileMarkdownCodeBlock
-        key={key}
-        code={node.value}
-        language={node.lang ?? undefined}
-        codeText={ctx.styles.codeText}
-        textScale={ctx.textScale}
-        sourceLine={node.position?.start.line}
-        streaming={ctx.growing && !closed}
-      />
-    )
+  const code = (
+    <MobileMarkdownCodeBlock
+      key={key}
+      code={node.value}
+      language={node.lang ?? undefined}
+      codeText={ctx.styles.codeText}
+      textScale={ctx.textScale}
+      sourceLine={node.position?.start.line}
+      streaming={ctx.growing && !closed}
+    />
   )
+  return mobileMarkdownFenceOf(node, key, ctx, closed, code) ?? code
 }
 
 function renderList(node: List, key: number, ctx: MarkdownBlockContext, depth: number): ReactNode {
