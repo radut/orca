@@ -16,8 +16,26 @@ import { acpRelayFloors } from '../acp-relay-turns'
 // every message's saved rows join to exactly the agent's text (none lost, none repeated, none on
 // another message's row); after a crash a line may show twice, but none is lost.
 
-const SEEDS = Number(process.env.ACP_ORDERING_SEEDS ?? 3000)
 const STEPS = 160
+/** Every run covers these seeds, then a window the CI run's id moves through the rest (none locally). */
+const FIXED_SEEDS = 600
+const ROTATING_SEEDS = 400
+const ROTATION_SPAN = 100_000
+
+/** `ACP_ORDERING_FROM` and `ACP_ORDERING_SEEDS` pick one range instead (a sweep, or a failing seed). */
+function seedRanges(): { from: number; count: number }[] {
+  const from = process.env.ACP_ORDERING_FROM
+  const count = process.env.ACP_ORDERING_SEEDS
+  if (from !== undefined || count !== undefined) {
+    return [{ from: Number(from ?? 1), count: Number(count ?? FIXED_SEEDS) }]
+  }
+  const run = Number(process.env.CI_PIPELINE_ID ?? process.env.GITHUB_RUN_ID ?? 0) || 0
+  const window = (run * ROTATING_SEEDS) % ROTATION_SPAN
+  return [
+    { from: 1, count: FIXED_SEEDS },
+    { from: FIXED_SEEDS + 1 + window, count: ROTATING_SEEDS }
+  ]
+}
 
 function random(seed: number): () => number {
   let state = seed >>> 0
@@ -244,8 +262,11 @@ class Journal {
     this.attachText = new Map()
   }
 
-  read(line: string): void {
-    const params = ChunkLine.safeParse(JSON.parse(line)).data?.params
+  read(line: string, parsed: unknown): void {
+    if (!line.includes('"messageId"')) {
+      return
+    }
+    const params = ChunkLine.safeParse(parsed).data?.params
     if (!params) {
       return
     }
@@ -285,8 +306,8 @@ async function run(
     stdout.push = (chunk: unknown) => {
       if (typeof chunk === 'string') {
         const line = chunk.trimEnd()
-        journal.read(line)
         const parsed: unknown = JSON.parse(line)
+        journal.read(line, parsed)
         if (typeof parsed === 'object' && parsed !== null && 'params' in parsed) {
           turns.observeSessionUpdate(parsed.params)
         }
@@ -448,10 +469,16 @@ function replaysInOrder(text: string, got: string): boolean {
 }
 
 describe('ACP relay orderings', () => {
-  // Thousands of seeded runs take a few seconds, past the default on slow runners.
+  // A thousand seeded runs take seconds, past the default on slow runners.
   it('saves every message whole across seeded orderings of output, acks, cuts and restarts', async () => {
     const failures: string[] = []
-    for (let seed = 1; seed <= SEEDS && failures.length < 5; seed += 1) {
+    const seeds = seedRanges().flatMap(({ from, count }) =>
+      Array.from({ length: count }, (_, at) => from + at)
+    )
+    for (const seed of seeds) {
+      if (failures.length >= 5) {
+        break
+      }
       // Odd seeds also crash: then a line saved twice may show twice, but none may be lost.
       const { expected, saved, crashed } = await run(seed, seed % 2 === 1)
       for (const [key, text] of expected) {
