@@ -1,12 +1,18 @@
 import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { SshConnection } from './ssh-connection'
+import type * as TransportSelection from '../system-transport/ssh-transport-selection'
 
 const { spawnProbe } = vi.hoisted(() => ({ spawnProbe: vi.fn() }))
 vi.mock('./channels/ssh-connection-session-channels', () => ({
   spawnTrackedSystemSshChannel: spawnProbe
 }))
 vi.mock('../config/ssh-g-config-resolution', () => ({ resolveWithSshG: async () => null }))
+// Real ~/.ssh reads would let the retry's fake-timer sleep start after runAllTimersAsync returns.
+vi.mock('../system-transport/ssh-transport-selection', async (importOriginal) => ({
+  ...(await importOriginal<typeof TransportSelection>()),
+  requiresSystemSshForSecurityKey: async () => false
+}))
 
 const proxyClosed = 'Connection closed by UNKNOWN port 65535'
 const serverClosed = 'Connection closed by 203.0.113.8 port 22'
