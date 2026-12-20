@@ -4458,6 +4458,29 @@
       "commitsShared": "Commits shared from {{from}} to {{to}}: {{what}}",
       "spaceReclaimed": "Space freed on {{name}}: {{reason}}"
     },
+    "history": {
+      "aPod": "a pod",
+      "busyToday": "busy {{time}}",
+      "failuresToday": "failed: {{n}}",
+      "hoursMinutes": "{{h}} h {{m}} min",
+      "jobsToday": "jobs today: {{n}}",
+      "outcome": {
+        "done": "done",
+        "failed": "failed",
+        "moved": "moved",
+        "stopped": "stopped"
+      },
+      "pod": {
+        "created": "{{name}} started",
+        "deleted": "{{name}} removed",
+        "failed": "{{name}} failed",
+        "resumed": "{{name}} resumed",
+        "suspended": "{{name}} suspended"
+      },
+      "poolPod": "pool {{pool}}, pod {{name}}",
+      "thisComputer": "this computer",
+      "underMinute": "under 1 min"
+    },
     "reason": {
       "awayTtl": "away too long",
       "evidenceGone": "its pod or volume is gone",
