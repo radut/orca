@@ -10,6 +10,7 @@ import type {
   FleetPool,
   FleetProjectLimit
 } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import type { WorkerTransfer } from '../../../../shared/orchestration/transfer/worker-transfer-contract'
 import {
   queuedMoveAnswer,
   queuedMoveToast
@@ -42,6 +43,8 @@ export type FleetActions = {
   /** Moves now when the worker rests, else queues it for the turn's end (toasted); true when it went through. */
   move: (dispatchId: string, to: string) => Promise<boolean>
   cancelMove: (worker: FleetHostWorker) => void
+  /** The commits and files shared from or to a worker (share, send-files). */
+  listTransfers: (dispatchId: string) => Promise<WorkerTransfer[]>
   askSuspendIdle: (pool: FleetPool) => void
   askPoolBudget: (pool: FleetPool) => void
   askProjectLimit: (project: FleetProjectLimit) => void
@@ -138,6 +141,17 @@ export function useFleetActions(target: RuntimeClientTarget, reload: () => void)
       move,
       cancelMove: (worker) =>
         void run('orchestration.fleetWorkerMoveCancel', { dispatch: worker.dispatchId }),
+      listTransfers: async (dispatchId) => {
+        const result = await callRuntimeRpc(target, 'orchestration.workerTransferList', {
+          dispatch: dispatchId
+        })
+        const transfers =
+          typeof result === 'object' && result !== null && 'transfers' in result
+            ? result.transfers
+            : null
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: orchestration.workerTransferList answers { transfers: WorkerTransfer[] } (worker-transfer-methods.ts).
+        return Array.isArray(transfers) ? (transfers as WorkerTransfer[]) : []
+      },
       askSuspendIdle: (pool) => setDialog({ kind: 'suspendIdle', pool }),
       askPoolBudget: (pool) => setDialog({ kind: 'poolBudget', pool }),
       askProjectLimit: (project) => setDialog({ kind: 'projectLimit', project }),
