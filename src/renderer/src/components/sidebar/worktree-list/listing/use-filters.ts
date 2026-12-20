@@ -171,3 +171,4 @@ export function useSidebarWorktreeFilters() {
 
   return { filterState, hasFilters, clearFilters, revealWorkspaceFilters }
 }
+export { SidebarFilterHiddenRowsContext } from './filter-hidden-rows-context'
