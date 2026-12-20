@@ -32,6 +32,7 @@ import {
 } from '../claude-profile-paths'
 import type { ClaudeProfileSetupReport } from '../setup/claude-profile-setup'
 import { runClaudeProfileSetupInWorker } from '../setup/claude-profile-setup-worker'
+import { ClaudeProfileAccountSetupRuns } from './claude-profile-account-setup-runs'
 import type { ClaudeEnvPatch } from '../../runtime-auth/environment'
 import type { ClaudeRuntimeAuthPreparation } from '../../runtime-auth/runtime-auth-types'
 import {
@@ -66,7 +67,7 @@ export type ClaudeProfileRouterSettings = Pick<
 /** Mirror the settings selection to a pointer file for Claude in existing terminals. */
 export class ClaudeProfileRouter {
   readonly pointerPath: string
-  private readonly setups = new Map<string, Promise<ClaudeProfileSetupReport>>()
+  private readonly setups = new ClaudeProfileAccountSetupRuns((profile) => this.runSetup(profile))
   private readonly removalLock = profileLifecycle.createAccountRemovalLock()
   private readonly homesCache: ClaudeProfileHomesCache
   private env: NodeJS.ProcessEnv
@@ -187,7 +188,7 @@ export class ClaudeProfileRouter {
   }
 
   private setUpInBackground(profile: ClaudeProfileDescriptor): void {
-    this.setUp(profile).catch((error: unknown) => {
+    this.setups.start(profile).catch((error: unknown) => {
       console.warn('[claude-profile] Account setup failed:', error)
     })
   }
@@ -206,7 +207,7 @@ export class ClaudeProfileRouter {
     if (profile) {
       await profileLifecycle.prepareClaudeProfileForLaunch(
         profile,
-        (value) => this.setUp(value),
+        (value) => this.setups.start(value),
         this.args.refreshWaitMs
       )
     }
@@ -220,7 +221,7 @@ export class ClaudeProfileRouter {
 
   async prepareAccount(accountId: string): Promise<string> {
     const profile = this.describe(accountId)
-    const report = await this.setUp(profile).catch(() => null)
+    const report = await this.setups.start(profile).catch(() => null)
     if (report?.outcome !== 'prepared') {
       throw new Error(CLAUDE_PROFILE_SETUP_FAILED_MESSAGE)
     }
@@ -229,7 +230,12 @@ export class ClaudeProfileRouter {
 
   /** Wait for setup before deleting so it cannot recreate the folder or race junction unlinking. */
   removeAccount(accountId: string): Promise<void> {
-    return this.removalLock.remove(this.args.dataRoot, accountId, this.setups, this.homesCache)
+    return this.removalLock.remove(
+      this.args.dataRoot,
+      accountId,
+      this.setups.inFlight,
+      this.homesCache
+    )
   }
 
   /** A legacy snapshot records copy-based account switching. */
@@ -249,22 +255,16 @@ export class ClaudeProfileRouter {
     return readUserClaudeConfigDir(this.env)
   }
 
+  /** Trimmed but unresolved: Claude Code keys its Keychain login on the literal spelling. */
+  userConfigDirAsSet(): string | undefined {
+    return readUserClaudeConfigDirAsSet(this.env)?.trim()
+  }
+
   private describe(accountId: string): ClaudeProfileDescriptor {
     return describeClaudeProfile(this.args.dataRoot, accountId, {
       executionHostId: 'local',
       runtime: 'host'
     })
-  }
-
-  /** Reuse in-flight setup per account. */
-  private setUp(profile: ClaudeProfileDescriptor): Promise<ClaudeProfileSetupReport> {
-    const running = this.setups.get(profile.accountId)
-    if (running) {
-      return running
-    }
-    const run = this.runSetup(profile).finally(() => this.setups.delete(profile.accountId))
-    this.setups.set(profile.accountId, run)
-    return run
   }
 
   private async runSetup(profile: ClaudeProfileDescriptor): Promise<ClaudeProfileSetupReport> {
