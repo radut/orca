@@ -49,6 +49,27 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     }
   },
   {
+    id: 'needsYou.next',
+    title: 'Next that needs you',
+    group: 'Global',
+    scope: 'global',
+    searchKeywords: [
+      'shortcut',
+      'needs you',
+      'next',
+      'waiting',
+      'question',
+      'approval',
+      'permission'
+    ],
+    // Why: off Mac a Ctrl+Alt letter skips the physical-key fallback (AltGr guard).
+    defaultBindings: {
+      darwin: ['Mod+Alt+N'],
+      linux: ['Mod+Shift+L'],
+      win32: ['Mod+Shift+L']
+    }
+  },
+  {
     id: 'chat.find',
     title: 'Find in chat',
     group: 'Chat',
