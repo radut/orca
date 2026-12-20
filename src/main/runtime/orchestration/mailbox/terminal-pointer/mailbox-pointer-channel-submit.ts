@@ -30,7 +30,11 @@ export function submitPointerThroughChannel(args: {
   flight: OrchestrationMailboxDeliveryFlight
   state: OrchestrationMailboxPointerState
   getDb: () => OrchestrationDb | null
-  settle: (ptyId: string, flight: OrchestrationMailboxDeliveryFlight) => void
+  settle: (
+    ptyId: string,
+    flight: OrchestrationMailboxDeliveryFlight,
+    excludedMailbox?: string | null
+  ) => void
   redrive: (mailboxHandle: string, force?: boolean) => void
 }): void {
   const { ptyId, flight, mailboxHandle, newestSequence, state } = args
@@ -40,6 +44,8 @@ export function submitPointerThroughChannel(args: {
     if (!state.isCurrentFlight(ptyId, flight)) {
       return
     }
+    // Refused mail waits for its scheduled retry, not the parked delivery this settle drains.
+    let excluded: string | null = null
     try {
       const db = args.getDb()
       if (outcome === 'submitted') {
@@ -54,6 +60,7 @@ export function submitPointerThroughChannel(args: {
       } else if (outcome === 'refused') {
         db?.releaseMailboxPointerEnter(ids, target, [MAILBOX_POINTER_WRITE_ATTEMPTED])
         if (state.clearWatermark(mailboxHandle, newestSequence, ptyId, flight)) {
+          excluded = mailboxHandle
           setTimeout(() => args.redrive(mailboxHandle, true), REFUSED_PROMPT_RETRY_MS).unref?.()
         }
       } else {
@@ -63,7 +70,7 @@ export function submitPointerThroughChannel(args: {
     } catch {
       // Runtime teardown can close the DB while a submission is settling.
     } finally {
-      args.settle(ptyId, flight)
+      args.settle(ptyId, flight, excluded)
     }
   }
   args.channel(args.text).then(settleWith, () => settleWith('unverifiable'))
