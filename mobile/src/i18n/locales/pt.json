@@ -2558,7 +2558,6 @@
         "failed": "Falhou",
         "unexpected": "Parou inesperadamente",
         "stopping": "Parando…",
-        "stateOnHost": "{{state}} · em {{host}}",
         "unavailable": "Status desconhecido"
       },
       "steer": {
