@@ -30,7 +30,6 @@
 3 src/renderer/src/components/agent/AgentSettingsDialog.tsx:wildcard
 1 src/renderer/src/components/agent/launch-menu/agent-menu-launch-facts.ts:wildcard
 3 src/renderer/src/components/agent/launch-menu/agent-menu-shortcut-labels.ts:wildcard
-1 src/renderer/src/components/agent/launch-menu/custom-acp-agent-menu-items.tsx:wildcard
 2 src/renderer/src/components/agent/launch-menu/use-agent-menu-detection.ts:wildcard
 1 src/renderer/src/components/agent/launch-menu/use-agent-menu-settings-subscription.ts:wildcard
 2 src/renderer/src/components/agent/launch-menu/use-new-tab-agent-menu-rows.ts:wildcard
@@ -439,7 +438,7 @@
 1 src/renderer/src/components/tab-bar/strip/use-tab-shortcut-digit.ts:wildcard
 1 src/renderer/src/components/tab-group/TabGroupPanel.tsx:wildcard
 1 src/renderer/src/components/tab-group/landing/SplitPaneLanding.tsx:wildcard
-2 src/renderer/src/components/tab-group/landing/split-pane-landing-agents.tsx:wildcard
+1 src/renderer/src/components/tab-group/landing/split-pane-landing-agents.tsx:wildcard
 1 src/renderer/src/components/tab-group/panel/TabWindowStripChips.tsx:wildcard
 2 src/renderer/src/components/tab-group/workspace-model/useTabGroupWorkspaceModel.ts:wildcard
 1 src/renderer/src/components/task-page/github/issue-status/StatusCell.tsx:wildcard
