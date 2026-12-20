@@ -4398,5 +4398,15 @@
       "autoMovedNoticeSkipped_one": "{{count}} project stayed on this computer because its folder is already a project on the WSL host. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings.",
       "autoMovedNoticeSkipped_other": "{{count}} projects stayed on this computer because their folder is already a project on the WSL host. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings."
     }
+  },
+  "agentLogins": {
+    "notices": {
+      "accountNumber": "Account {{n}}",
+      "allExhaustedAt": "Next reset: {{time}}. Orca changes to that account and continues then.",
+      "allExhaustedTitle": "Every {{agent}} account has used up its usage",
+      "allExhaustedUnknown": "Orca changes to the first account with usage again and continues then.",
+      "switchedBody": "Usage ran out on {{from}}; stopped work continues on {{account}}.",
+      "switchedTitle": "{{agent}} now uses {{account}}"
+    }
   }
 }

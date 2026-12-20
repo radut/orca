@@ -99,8 +99,7 @@ export class UsageLimitAccountHolds {
       launchFence: record?.launchedAccount?.fence,
       runtimeFence: record?.lease?.runtimeFence
     }
-    let scope: UsageLimitAccountScope | undefined
-    let selected: string | undefined
+    let scope: UsageLimitAccountScope | undefined, selected: string | undefined
     let movedTo: AgentSessionAccountHome | null = null
     let savedMove: ReturnType<UsageLimitSavedAccountResets['move']> = null
     let relaunchedOn: AgentSessionAccountHome | null = null
@@ -116,6 +115,7 @@ export class UsageLimitAccountHolds {
       this.savedAccounts.note(record.provider, hitAccountId, resetsAt, group, now)
     }
     try {
+      await host.usageLimitAutoContinue?.noteUsageLimit?.(record, hit.accountId, limited)
       // WSL readings never reach this host, so a WSL launch keeps the cut's own reset.
       if (record && record.location.wslDistro === null) {
         // Off WSL a launch home follows only the provider's selection, never the chat.
