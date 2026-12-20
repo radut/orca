@@ -22,6 +22,8 @@ export function WorkerJoinDialogs({
       return <WorkerJoinLinkDialog join={join} onClose={dialogs.close} />
     case 'pool':
       return <JoinablePoolDialog join={join} onClose={dialogs.close} />
+    case 'editPool':
+      return <JoinablePoolDialog join={join} pool={dialog.pool} onClose={dialogs.close} />
     case 'remove':
       return (
         <ConfirmDialog
