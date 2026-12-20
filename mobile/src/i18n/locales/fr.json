@@ -341,7 +341,19 @@
       "openOnNamed": "Affichée sur {{device}}",
       "openOn": "Affichée sur un autre ordinateur",
       "offlineNamed": "{{device}} est hors ligne",
-      "offline": "L'ordinateur qui affiche cette page est hors ligne"
+      "offline": "L'ordinateur qui affiche cette page est hors ligne",
+      "seeScreenshotNamed": "Voir la capture de {{device}}",
+      "seeScreenshot": "Voir la capture",
+      "loadHere": "Charger ici",
+      "loadHereNoteNamed": "S'ouvre ici avec votre connexion depuis {{device}}. Vous seul la voyez, et elle se ferme quand vous la quittez.",
+      "loadHereNote": "S'ouvre ici avec votre connexion depuis l'autre ordinateur. Vous seul la voyez, et elle se ferme quand vous la quittez.",
+      "screenshotFromNamed": "De {{device}} à {{time}}",
+      "screenshotAt": "Capturée à {{time}}",
+      "screenshotCapturing": "Capture…",
+      "refreshScreenshot": "Actualiser la capture",
+      "screenshotFailed": "Impossible d’obtenir une capture",
+      "signInNotCopiedNamed": "Ouverte sans la connexion de {{device}}",
+      "signInNotCopied": "Ouverte sans la connexion"
     },
     "addressField": {
       "urlPlaceholder": "URL"

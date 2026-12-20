@@ -1,7 +1,11 @@
 import { notShared } from '../../core'
 import { isAgentRpcCaller } from '../../callers/rpc-caller-identity'
+import { isBrowserEngineSidecarLaunch } from '../../callers/browser-engine-sidecar-launch'
+import { BrowserError } from '../../../../browser/browser-error'
+import { forgetHandoffPage } from '../../../../browser/cookies/handoff/browser-handoff-page-access'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
 import { selectsInList } from '../../../../bots/team-share/teammate-rules'
+import { loadClientPageOnHost } from '../../../browser/client-pages/client-page-load-on-host'
 import { TabClose } from '../../../../../shared/rpc-contract/browser/browser-params'
 import {
   BrowserOpenUrlParams,
@@ -13,14 +17,24 @@ export const BROWSER_TAB_LIFECYCLE_METHODS = [
     name: 'browser.tabCreate',
     ...notShared('workspace'),
     params: BrowserTabCreateParams,
-    handler: async (params, { runtime, caller, pairedDeviceId, clientKind, signal, callerScope }) =>
-      runtime.browserTabCreate(params, {
+    handler: async (params, context) => {
+      const { runtime, caller, pairedDeviceId, clientKind, signal, callerScope } = context
+      const tabCaller = {
         ...(pairedDeviceId ? { pairedDeviceId } : {}),
         clientKind,
         ...(pairedDeviceId && isAgentRpcCaller(caller) ? { agent: true as const } : {}),
         signal,
         selectsHostList: selectsInList(callerScope, 'host')
-      })
+      }
+      const { cookiesFromPage } = params
+      // Only an orcad asks this way, of its browser engine; elsewhere Load here (cookiesFromPage) opens one.
+      if (params.isolatedSession && !isBrowserEngineSidecarLaunch()) {
+        throw new BrowserError('forbidden', 'Only Load here opens a page in its own jar.')
+      }
+      return cookiesFromPage
+        ? loadClientPageOnHost(runtime, { ...params, cookiesFromPage }, tabCaller, context)
+        : runtime.browserTabCreate(params, tabCaller)
+    }
   }),
   defineLayoutWriteMethod({
     name: 'browser.openUrl',
@@ -35,6 +49,9 @@ export const BROWSER_TAB_LIFECYCLE_METHODS = [
     params: TabClose,
     handler: async (params, { runtime }) => {
       const closed = await runtime.browserTabClose(params)
+      if (params.page) {
+        forgetHandoffPage(params.page)
+      }
       // A served page's close is applied through a tracked write; the reply waits for it.
 
       await runtime.serveBrowserTabs.closesSettled()

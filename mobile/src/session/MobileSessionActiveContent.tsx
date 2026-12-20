@@ -228,6 +228,7 @@ export function MobileSessionActiveContent(props: {
           keyboardLift={keyboardLift}
           bottomInset={controller.insets.bottom}
           onToast={controller.showToast}
+          createBrowserRef={controller.handleCreateBrowserRef}
         />
         {toast}
       </View>
