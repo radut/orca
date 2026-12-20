@@ -75,3 +75,37 @@ export function computeWatchdogFindings(options: {
 export function watchdogFindingKey(finding: WatchdogFinding): string {
   return `${finding.paneKey}:${finding.kind}`
 }
+
+/** Ticks every intervalMs only while hasWork() holds, so an idle session schedules nothing. */
+export class OnDemandWatchdogTimer {
+  private timer: ReturnType<typeof setTimeout> | null = null
+  private stopped = false
+
+  constructor(
+    private readonly intervalMs: number,
+    private readonly hasWork: () => boolean,
+    private readonly tick: () => Promise<void>
+  ) {}
+
+  arm(): void {
+    if (this.stopped || this.timer) {
+      return
+    }
+    this.timer = setTimeout(() => {
+      void this.tick().finally(() => {
+        this.timer = null
+        if (this.hasWork()) {
+          this.arm()
+        }
+      })
+    }, this.intervalMs)
+  }
+
+  stop(): void {
+    this.stopped = true
+    if (this.timer) {
+      clearTimeout(this.timer)
+      this.timer = null
+    }
+  }
+}
