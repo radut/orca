@@ -393,7 +393,6 @@
 1 src/renderer/src/components/sidebar/worktree-list/listing/use-agent-send-target.ts:wildcard
 1 src/renderer/src/components/sidebar/worktree-list/listing/use-empty-project-placeholders.ts:wildcard
 2 src/renderer/src/components/sidebar/worktree-list/listing/use-folder-path-statuses.ts:wildcard
-1 src/renderer/src/components/sidebar/worktree-list/listing/use-forced-visible-sidebar-rows.ts:wildcard
 1 src/renderer/src/components/sidebar/worktree-list/listing/use-hidden-main-checkouts.ts:wildcard
 2 src/renderer/src/components/sidebar/worktree-list/listing/use-section-rows.ts:wildcard
 1 src/renderer/src/components/sidebar/worktree-list/listing/use-sort-order.ts:wildcard
