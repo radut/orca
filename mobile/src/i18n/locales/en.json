@@ -4647,7 +4647,8 @@
       "sendFailedWaitForAgent": "Couldn't send — tap Send to retry once the agent finishes",
       "stoppedBeforeSent": "Stopped before it was sent",
       "scheduledMissed": "Not sent — its time passed at {{time}}",
-      "scheduledSends": "Sends {{time}}"
+      "scheduledSends": "Sends {{time}}",
+      "memoryHeld": "Waiting for memory — sends once the computer has memory to spare"
     },
     "offlineQueue": {
       "failed": "Couldn't send — tap Send to retry",

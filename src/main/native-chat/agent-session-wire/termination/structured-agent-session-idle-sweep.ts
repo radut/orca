@@ -53,6 +53,15 @@ export type StructuredAgentSessionIdleSweepDeps = {
   onTick?: (now: number) => Promise<void> | void
 }
 
+/** The host's chat resource settings: the idle stop, and the memory under which new work waits. */
+export type StructuredAgentSessionIdleSweepHostDeps = Pick<
+  StructuredAgentSessionIdleSweepDeps,
+  'intervalMs' | 'idleMs' | 'onTick'
+> & {
+  /** Read every send and tick; 0 never holds a message for memory. */
+  lowMemoryHoldMib?: () => number
+}
+
 export type StructuredAgentSessionChildWorkReads = {
   /** Ended-generation turns/prompts cannot retain children; null means no held conversation. */
   currentWork: () => Promise<JournalWorkAnswer<'child-work'> | null>

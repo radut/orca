@@ -26332,6 +26332,11 @@
         "tooFar": "Pick a time within the next year.",
         "unavailable": "Can't change the time right now. Try again."
       },
+      "memoryHold": {
+        "sendAnyway": "Send anyway",
+        "sendAnywayHint": "Send now, even though this computer is low on memory",
+        "waiting": "Waiting for memory — Orca sends it once this computer has memory to spare"
+      },
       "turnUndo": {
         "action": {
           "merge": "Put back the turn's lines, keep later edits",
@@ -26833,7 +26838,13 @@
         "agentAutoRestartCopy": "When a chat's agent is killed or crashes, Orca resumes it in the same session with the same settings, up to 3 times in 10 minutes. Never after /exit or Ctrl+C.",
         "agentAutoRestartTitle": "Restart stopped chat agents",
         "agentAutoRestartSearchCrash": "crash",
-        "agentAutoRestartSearchMemory": "out of memory"
+        "agentAutoRestartSearchMemory": "out of memory",
+        "lowMemoryHoldTitle": "Hold new messages when memory is under",
+        "lowMemoryHoldCopy": "Messages that would start or wake an agent wait until memory recovers, then go one at a time. Messages to a working agent and replies to its questions are never held.",
+        "lowMemoryHoldSearchMemory": "memory",
+        "lowMemoryHoldSearchRam": "RAM",
+        "lowMemoryHoldOff": "Off",
+        "lowMemoryHoldRecommended": "{{limit}} (recommended)"
       },
       "voice": {
         "dictationLanguage": {
