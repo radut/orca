@@ -36075,8 +36075,7 @@
       "error": "協調器沒有回應：{{reason}}",
       "loading": "正在讀取機群…",
       "sectionError": "無法取得：{{reason}}",
-      "unreadable": "協調器的回覆格式此 Orca 無法讀取。請在兩端更新 Orca。",
-      "titleOf": "{{name}} 的機群"
+      "unreadable": "協調器的回覆格式此 Orca 無法讀取。請在兩端更新 Orca。"
     },
     "tab": {
       "hosts": "主機（{{n}}）",
