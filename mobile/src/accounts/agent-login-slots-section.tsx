@@ -7,6 +7,7 @@ import { ListGroup, ListRow, SectionHeader } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { agentLoginSubtitle, useMobileAgentLoginSlots } from './use-mobile-agent-login-slots'
+import { useAgentLoginSlotEdits } from './use-agent-login-slot-edits'
 
 function SlotGroup({
   slot,
@@ -18,6 +19,7 @@ function SlotGroup({
   onRun: (method: string, params: Record<string, unknown>) => void
 }) {
   const t = useMobileTranslation()
+  const edits = useAgentLoginSlotEdits(onRun, busy)
   if (!slot.adopted) {
     return (
       <ListGroup>
@@ -34,44 +36,49 @@ function SlotGroup({
     )
   }
   return (
-    <ListGroup>
-      {slot.logins.map((login) => {
-        const selected = login.id === slot.activeLoginId
-        return (
-          <ListRow
-            key={login.id}
-            title={
-              login.label ||
-              t('accounts.loginSlots.accountNumber', 'Account {{n}}', { n: login.ordinal ?? 1 })
-            }
-            subtitle={agentLoginSubtitle(login, t)}
-            selected={selected}
-            disabled={busy || !login.signedIn}
-            onPress={
-              selected
-                ? undefined
-                : () => onRun('loginSlotsSwitch', { agent: slot.agent, loginId: login.id })
-            }
-          />
-        )
-      })}
-      <ListRow
-        title={t('accounts.loginSlots.autoSwitch', 'Change account when usage runs out')}
-        accessory={
-          <MobileSwitch
-            value={slot.autoSwitch}
-            disabled={busy}
-            accessibilityLabel={t(
-              'accounts.loginSlots.autoSwitch',
-              'Change account when usage runs out'
-            )}
-            onValueChange={(enabled: boolean) =>
-              onRun('loginSlotsAutoSwitch', { agent: slot.agent, enabled })
-            }
-          />
-        }
-      />
-    </ListGroup>
+    <>
+      <ListGroup>
+        {slot.logins.map((login) => {
+          const selected = login.id === slot.activeLoginId
+          return (
+            <ListRow
+              key={login.id}
+              title={
+                login.label ||
+                t('accounts.loginSlots.accountNumber', 'Account {{n}}', { n: login.ordinal ?? 1 })
+              }
+              subtitle={agentLoginSubtitle(login, t)}
+              selected={selected}
+              disabled={busy}
+              onPress={
+                selected || !login.signedIn
+                  ? undefined
+                  : () => onRun('loginSlotsSwitch', { agent: slot.agent, loginId: login.id })
+              }
+              {...edits.rowProps(slot, login)}
+            />
+          )
+        })}
+        {edits.addRow(slot)}
+        <ListRow
+          title={t('accounts.loginSlots.autoSwitch', 'Change account when usage runs out')}
+          accessory={
+            <MobileSwitch
+              value={slot.autoSwitch}
+              disabled={busy}
+              accessibilityLabel={t(
+                'accounts.loginSlots.autoSwitch',
+                'Change account when usage runs out'
+              )}
+              onValueChange={(enabled: boolean) =>
+                onRun('loginSlotsAutoSwitch', { agent: slot.agent, enabled })
+              }
+            />
+          }
+        />
+      </ListGroup>
+      {edits.overlay}
+    </>
   )
 }
 
