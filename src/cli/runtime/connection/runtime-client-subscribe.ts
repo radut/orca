@@ -16,7 +16,9 @@ import type { RuntimeSourceFence } from './runtime-source-fence'
 import type { RemoteRuntimeCompatGate } from './remote-runtime-compat-gate'
 import { openLocalRuntimeStream } from './local-stream-transport'
 import { loadWebSocketTransport } from '../client-lazy-loaders'
-import { RuntimeClientError } from './types'
+import { RuntimeClientError, RuntimeRpcFailureError } from './types'
+import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
+import type { RemoteRuntimeTransportSubscription } from '../../../shared/remote-runtime/requests/remote-runtime-subscription-contract'
 
 export type RuntimeStreamCallbacks<TResult> = {
   onResponse: (response: RuntimeRpcResponse<TResult>) => void
@@ -26,6 +28,8 @@ export type RuntimeStreamCallbacks<TResult> = {
 
 export type RuntimeStreamSubscription = {
   unsubscribe: () => void
+  /** Request/reply on the stream's own socket; absent where only `RuntimeClient.call` reaches the host. */
+  request?: (method: string, params: unknown, timeoutMs: number) => Promise<unknown>
 }
 
 export function buildRemoteCliStatusResult(
@@ -71,7 +75,7 @@ export async function subscribeRuntimeClient<TResult>(args: {
       loadWebSocketTransport(),
       args.getRemote()
     ])
-    return await remoteCompat.subscribe<TResult>({
+    const { close, sendRequest } = await remoteCompat.subscribe<TResult>({
       transport,
       connection: connection!,
       method: args.method,
@@ -80,6 +84,8 @@ export async function subscribeRuntimeClient<TResult>(args: {
       signal: args.signal,
       callbacks: args.callbacks
     })
+    const unsubscribe = (): void => close()
+    return sendRequest ? { unsubscribe, request: streamRequest(sendRequest) } : { unsubscribe }
   }
   const metadata = readMetadata(args.userDataPath)
   try {
@@ -102,5 +108,25 @@ export async function subscribeRuntimeClient<TResult>(args: {
       throw runtimeNotRunningError()
     }
     throw error
+  }
+}
+
+// A paired host's subscription socket answers requests, sparing each one a new handshake.
+function streamRequest(
+  sendRequest: NonNullable<RemoteRuntimeTransportSubscription['sendRequest']>
+): NonNullable<RuntimeStreamSubscription['request']> {
+  return async (method, params, timeoutMs) => {
+    let response
+    try {
+      response = await sendRequest(method, params, timeoutMs)
+    } catch (error) {
+      throw error instanceof RemoteRuntimeClientError
+        ? new RuntimeClientError(error.code, error.message, error.data)
+        : error
+    }
+    if (response.ok === false) {
+      throw new RuntimeRpcFailureError(response)
+    }
+    return response.result
   }
 }
