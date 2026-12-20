@@ -458,7 +458,6 @@
 1 src/renderer/src/components/terminal-pane/account-restart/CodexRestartChip.tsx:wildcard
 1 src/renderer/src/components/terminal-pane/account-restart/detached/codex-detached-pane-restart-scheduler.ts:wildcard
 1 src/renderer/src/components/terminal-pane/account-restart/use-ready-pane-account-restarts.ts:wildcard
-1 src/renderer/src/components/terminal-pane/agent-exit/use-terminal-agent-exit.ts:wildcard
 1 src/renderer/src/components/terminal-pane/chat/TerminalPaneNativeChatPortal.tsx:wildcard
 1 src/renderer/src/components/terminal-pane/chat/TerminalPaneResumeInChatButton.tsx:wildcard
 1 src/renderer/src/components/terminal-pane/chat/use-terminal-pane-chat-projection.ts:wildcard
@@ -539,7 +538,6 @@
 1 src/renderer/src/hooks/ipc-events/mobile-driver/mobile-terminal-close-ipc-bridge.ts:wildcard
 1 src/renderer/src/hooks/ipc-events/mobile-driver/runtime-file-position.ts:wildcard
 1 src/renderer/src/hooks/ipc-events/native-app/os-markdown-file-open-bridge.ts:wildcard
-1 src/renderer/src/hooks/ipc-events/terminal/pane-agent-restart-ipc-bridge.ts:wildcard
 2 src/renderer/src/hooks/ipc-events/workspace-catalog/background-worktree-removal-bridge.ts:wildcard
 1 src/renderer/src/hooks/skills/discovery/use-active-skill-discovery-runtime-target.ts:wildcard
 1 src/renderer/src/hooks/skills/installation/use-bundled-skill-install-action.ts:wildcard

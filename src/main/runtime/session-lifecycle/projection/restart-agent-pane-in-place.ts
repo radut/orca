@@ -8,8 +8,9 @@ import { replacedPaneBindingState } from '../../../persistence/loading-store/ter
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorktreeSleepResumeRecorder } from '../../terminal/stop/worktree-sleep-resume-records'
 import type { AgentProviderSessionMetadata } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
-import { withLaunchModelArgs } from '../../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
+import { paneRestartLaunchConfig } from '../../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
 import type { AgentSessionResumeClaim } from './agent-session-resume-claims'
+import { withoutStoppedPaneTerminal } from './stopped-pane-terminal'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 import { personWorkspacePartition } from '../../../../shared/workspace-session/teammate-homes-session-partition'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
@@ -77,7 +78,6 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
     try {
       // Resolved before the stop, so nothing after it can leave the pane without its agent.
       const { providerSession } = session
-      const recipe = session.launchConfig ?? pty.launchConfig ?? undefined
       const resume = await this.resolveTerminalWorkspaceLaunchScope(
         `id:${physicalWorkspaceOf(pty.worktreeId)}`
       )
@@ -86,9 +86,15 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
             ? this.resolveMobileSessionResumeCommand(workspace, {
                 ...session,
                 providerSession,
-                launchConfig: session.keepLaunchModel ? withLaunchModelArgs(recipe) : recipe
+                launchConfig: paneRestartLaunchConfig(session, pty.launchConfig)
               })
-            : this.resolveMobileSessionTerminalCommand(workspace, { agent: session.agent })
+            : this.resolveMobileSessionTerminalCommand(workspace, {
+                agent: session.agent,
+                // A chat's own Start new keeps its recorded command, arguments and env, as the window's does.
+                ...(session.keepLaunchModel
+                  ? { recordedLaunch: paneRestartLaunchConfig(session, pty.launchConfig) }
+                  : {})
+              })
         )
         .catch(() => null)
       if (!resume) {
@@ -297,28 +303,13 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
     leafId: string,
     ptyId: string
   ): void {
-    const snapshot = this.mobileSessionTabsByWorktree.get(worktreeId)
-    let changed = false
-    const tabs = snapshot?.tabs.map((tab) => {
-      if (tab.type !== 'terminal' || tab.parentTabId !== tabId) {
-        return tab
-      }
-      const own = tab.leafId === leafId && tab.ptyId === ptyId
-      const layout = tab.parentLayout
-      const inLayout = layout?.ptyIdsByLeafId?.[leafId] === ptyId
-      if (!own && !inLayout) {
-        return tab
-      }
-      changed = true
-      const { [leafId]: _stopped, ...ptyIdsByLeafId } = layout?.ptyIdsByLeafId ?? {}
-      return {
-        ...tab,
-        ...(own ? { ptyId: null, incarnationId: null } : {}),
-        ...(layout && inLayout ? { parentLayout: { ...layout, ptyIdsByLeafId } } : {})
-      }
+    const next = withoutStoppedPaneTerminal(this.mobileSessionTabsByWorktree.get(worktreeId), {
+      tabId,
+      leafId,
+      ptyId
     })
-    if (snapshot && tabs && changed) {
-      this.storeMobileSessionSnapshot(worktreeId, { ...snapshot, tabs })
+    if (next) {
+      this.storeMobileSessionSnapshot(worktreeId, next)
       this.scheduleMobileSessionTabsChanged(worktreeId)
     }
   }
