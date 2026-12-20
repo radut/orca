@@ -63,6 +63,7 @@
       "savedOn": "{{host}} に保存",
       "newCode": "新しいコードを取得",
       "openPage": "サインインページを開く",
+      "paste": "貼り付け",
       "pasteStep": "コードを貼り付け",
       "clipboardEmpty": "クリップボードは空です。",
       "clipboardUnavailable": "クリップボードを読み取れませんでした。",
