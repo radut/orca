@@ -3,10 +3,11 @@ import { mkdir, mkdtemp, rename, rm, stat } from 'node:fs/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { dirname, join } from 'node:path'
 import { createGunzip } from 'node:zlib'
-import { refuse } from './credential-gateway-access'
+import { refuse } from './credential-gateway-refusal'
 import { emitGatewayPush } from './credential-gateway-push-events'
 import { basicAuthorization, type ForgeCredential } from './credential-gateway-git-credentials'
 import { credentialGatewayEnv } from './credential-gateway-env'
+import { isolatedGitEnv } from './credential-gateway-git-env'
 import { hooked, hookMirror } from './credential-gateway-git-mirror-hook'
 
 /** Mirrors never grow past this; a push beyond it is refused with that reason. */
@@ -32,7 +33,7 @@ export type MirrorPush = {
 export type MirrorGit = typeof git
 
 /** git with the forge's login in its env (never its arguments), no prompts, no user config. */
-function git(
+async function git(
   args: string[],
   options: {
     credential?: ForgeCredential
@@ -46,10 +47,7 @@ function git(
     config.push(['http.extraHeader', `Authorization: ${basicAuthorization(options.credential)}`])
   }
   const env: Record<string, string> = {
-    PATH: process.env.PATH ?? '/usr/bin:/bin',
-    HOME: process.env.HOME ?? '/',
-    GIT_TERMINAL_PROMPT: '0',
-    GIT_CONFIG_NOSYSTEM: '1',
+    ...(await isolatedGitEnv()),
     GIT_CONFIG_COUNT: String(config.length),
     ...options.env
   }
@@ -79,8 +77,8 @@ function git(
 }
 
 /** The coordinator's bare copy of one repository, made whole in a temporary place and moved into
- *  position, so no push ever meets it without its hook and settings. A mirror made before the rename
- *  to credential gateway, or moved with its folder, is hooked again in place first. */
+ *  position, so no push ever meets it without its hook and settings. A mirror moved with its folder
+ *  is hooked again in place first. */
 export function ensureMirror(root: string, forge: string, repo: string): Promise<string> {
   const mirror = join(root, forge.toLowerCase(), `${repo.toLowerCase()}.git`)
   // One at a time per mirror: a second push waits for the first one's hooking instead of redoing it.
@@ -212,14 +210,8 @@ function ownerKey(branch: string): string {
 }
 
 async function branchOwner(mirror: string, branch: string): Promise<string | null> {
-  // Owners recorded before the rename to credential gateway are read under their old key.
-  for (const key of [ownerKey(branch), `relay-owner.${branch}.task`]) {
-    const answer = await git(['-C', mirror, 'config', '--get', key])
-    if (answer.code === 0) {
-      return answer.stdout.toString('utf8').trim()
-    }
-  }
-  return null
+  const answer = await git(['-C', mirror, 'config', '--get', ownerKey(branch)])
+  return answer.code === 0 ? answer.stdout.toString('utf8').trim() : null
 }
 
 /** Refuses a push to the forge's default branch, or to a branch the forge has that another task made. */
