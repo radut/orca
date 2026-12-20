@@ -10813,6 +10813,26 @@
     "commandNotStarted": "El comando aún no ha comenzado.",
     "piDialogTooLarge": "Pi solicitó un diálogo demasiado grande o que superó el límite de diálogos abiertos, por lo que Orca lo canceló."
   },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Este equipo",
+      "coordinator": "Coordinador",
+      "paired": "Host emparejado",
+      "vm": "Máquina virtual",
+      "pod": "Pod efímero",
+      "ssh": "Host SSH"
+    },
+    "trust": {
+      "owner": "Propietario",
+      "restricted": "Restringido",
+      "none": "Ninguna"
+    },
+    "runsOn": "Se ejecuta en {{name}}",
+    "kindLine": "Tipo: {{kind}}",
+    "poolLine": "Grupo: {{pool}}",
+    "trustLine": "Confianza: {{trust}}",
+    "openInFleetHint": "Lo muestra en Fleet"
+  },
   "workspaceRepos": {
     "defaults": "Valores predeterminados del proyecto",
     "load": "No se pudieron cargar los repos. Al crear se usarán los valores predeterminados del proyecto.",
