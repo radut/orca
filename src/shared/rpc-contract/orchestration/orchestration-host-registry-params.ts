@@ -39,6 +39,16 @@ export const HostSetParams = lazyZodSchema(() =>
     .strict()
 )
 
+/** Retires a fleet host that is not live (name or environment id); force stops its workers first. */
+export const HostRemoveParams = lazyZodSchema(() =>
+  z
+    .object({
+      host: z.string().min(1).max(256),
+      force: z.boolean().optional()
+    })
+    .strict()
+)
+
 /** Links a host's repository to one of this coordinator's checkouts (or removes the link). */
 export const HostRepoLinkParams = lazyZodSchema(() =>
   z
