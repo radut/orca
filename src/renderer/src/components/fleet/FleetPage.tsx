@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { RailPage, RailPageScroll } from '@/components/rail-page/RailPage'
@@ -28,7 +29,6 @@ import { CreateCoordinatorDialog } from './coordinator-install/CreateCoordinator
 import { FleetPairHostDialog } from './coordinator-install/FleetPairHostDialog'
 import { readK8sCoordinatorRecord } from './coordinator-install/k8s-coordinator-records'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { appStoreActions } from '@/store/actions'
 
 type FleetTab = 'hosts' | 'pools' | 'events'
 
