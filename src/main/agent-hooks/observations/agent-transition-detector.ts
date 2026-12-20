@@ -311,8 +311,14 @@ export class AgentTransitionDetector {
   isHostListRow(
     row: Pick<AgentStatusIpcPayload, 'paneKey' | 'worktreeId' | 'orchestration' | 'connectionId'>
   ): boolean {
-    const worktreeId = resolveAgentStatusWorktreeId(row, { get: this.deps.resolveTabWorktreeId })
-    return this.isHostListPane(row.paneKey, worktreeId)
+    return this.isHostListPane(row.paneKey, this.worktreeIdOf(row))
+  }
+
+  /** The workspace the host lists file `row` under, from its tab when the row names none. */
+  worktreeIdOf(
+    row: Pick<AgentStatusIpcPayload, 'paneKey' | 'worktreeId' | 'orchestration' | 'connectionId'>
+  ): string | null {
+    return resolveAgentStatusWorktreeId(row, { get: this.deps.resolveTabWorktreeId })
   }
 
   private emit(change: AgentPaneChange): void {
