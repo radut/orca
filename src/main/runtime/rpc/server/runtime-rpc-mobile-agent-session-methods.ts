@@ -9,6 +9,9 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   'agentSession.ensure',
   'agentSession.reveal',
   'agentSession.send',
+  // A chat's heartbeat runs on the host that runs the chat.
+  'chatHeartbeat.list',
+  'chatHeartbeat.set',
   'agentSession.cancel',
   // Continue a turn Orca's own stop cut off; phones gate on agent-session.continue-interrupted.phone.v1.
   'agentSession.continueInterrupted',
