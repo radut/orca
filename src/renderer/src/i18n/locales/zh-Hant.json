@@ -35937,7 +35937,7 @@
       "aria": "{{host}} 的主機用量：{{summary}}",
       "tooltip": "{{host}} 的用量",
       "cpuLetter": "C",
-      "ramLetter": "R",
+      "ramLetter": "M",
       "diskLetter": "D",
       "cpuDetail": "CPU {{percent}}% · {{detail}}",
       "cpuDetailNoLoad": "CPU {{detail}}",
