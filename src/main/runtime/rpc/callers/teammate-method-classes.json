@@ -1469,7 +1469,10 @@
     "credentialGateway.certPut",
     "orchestration.fleetHostMemory",
     "orchestration.workerImageGet",
-    "orchestration.workerImageSet"
+    "orchestration.workerImageSet",
+    "orchestration.workerChartSet",
+    "orchestration.joinablePoolInstallCommand",
+    "orchestration.joinablePoolValues"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
