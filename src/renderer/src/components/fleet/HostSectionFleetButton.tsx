@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { Network } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -8,11 +7,7 @@ import {
   ContextMenuItem,
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
-import { useRuntimeHostStatusViewSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import { fleetOffer } from './fleet-coordinators'
-import type { FleetViewIntent } from '../../../../shared/orchestration/fleet-dashboard/fleet-view-request'
-import { useAppStoreFields } from '@/store/use-app-store-keys'
-import { appStoreActions } from '@/store/actions'
+import { useHostFleetOpen } from './use-host-fleet-open'
 
 /** A paired server that coordinates a fleet: its Fleet button in the sidebar header, with the
  *  join actions on right-click. Shown only while that server advertises its fleet. */
@@ -24,20 +19,7 @@ export function HostSectionFleetButton({
   label: string
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const offer = useRuntimeHostStatusViewSelector(environmentId, fleetOffer)
-  const openFleetPage = appStoreActions.openFleetPage
-  const active = useAppStoreFields(
-    ['activeView', 'fleetView'],
-    (s) =>
-      s.activeView === 'fleet' &&
-      s.fleetView.target.kind === 'environment' &&
-      s.fleetView.target.environmentId === environmentId
-  )
-  const open = useCallback(
-    (intent?: FleetViewIntent) =>
-      openFleetPage({ target: { kind: 'environment', environmentId }, intent, label }),
-    [environmentId, label, openFleetPage]
-  )
+  const { offer, active, open } = useHostFleetOpen(environmentId, label)
   if (offer === 'none') {
     return null
   }
