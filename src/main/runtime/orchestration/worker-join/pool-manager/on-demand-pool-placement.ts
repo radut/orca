@@ -92,9 +92,9 @@ export async function wakeOnDemandMember(
   }
   const { settlePoolDemand, poolManagerStatus } = await import('./on-demand-pool-controller')
   // Volumes exist only when the running chart keeps them, whatever the pool's edited settings say.
-  const persistence =
-    poolManagerStatus(pool.name)?.chart?.persistence ?? pool.persistentStorage === true
-  if (!persistence || isConnected(worker.tunnelId)) {
+  const chart = poolManagerStatus(pool.name)?.chart
+  const persistence = chart?.persistence ?? pool.persistentStorage === true
+  if (!persistence || chart?.volumeRetire === 'delete' || isConnected(worker.tunnelId)) {
     return
   }
   const key = `wake:${environmentId}`
