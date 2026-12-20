@@ -1,3 +1,4 @@
+import { workspaceRunsOwnAccount } from '../../../providers/accounts/workspace-account-pin'
 import { NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE } from '../../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
 import { awaitWithinDeadline } from '../../../../shared/concurrency/promise-timeout-fallback'
 import type { AgentPhase } from '../../../../shared/agent-status/lifecycle/agent-transitions'
@@ -82,6 +83,10 @@ export class AutomaticPaneMover {
       }
       if (!terminal.resumes || pane.cannotFollow) {
         return { moved: false, reason: 'cannot_follow' }
+      }
+      // A pinned workspace's pane restarts on its own account, so a switch never moves it.
+      if (workspaceRunsOwnAccount(provider, pane.pty)) {
+        return { moved: false, reason: 'workspace_pinned' }
       }
       const account = terminal.paneAccount(pane)
       if (
