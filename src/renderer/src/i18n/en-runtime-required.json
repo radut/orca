@@ -4372,6 +4372,26 @@
       "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes."
     }
   },
+  "vibeKanbanImport": {
+    "result": {
+      "failures": "{{count}} items could not be imported",
+      "failures_one": "1 item could not be imported",
+      "failures_other": "{{count}} items could not be imported",
+      "scripts": "{{count}} setup scripts saved",
+      "scripts_one": "1 setup script saved",
+      "scripts_other": "{{count}} setup scripts saved"
+    },
+    "tasks": {
+      "unstarted": "{{count}} tasks were never started. Orca cards are workspaces, so they stay in Vibe Kanban.",
+      "unstarted_one": "1 task was never started. Orca cards are workspaces, so it stays in Vibe Kanban.",
+      "unstarted_other": "{{count}} tasks were never started. Orca cards are workspaces, so they stay in Vibe Kanban."
+    },
+    "workspace": {
+      "skipped": "{{count}} workspaces are skipped because their worktree or project folder is gone.",
+      "skipped_one": "1 workspace is skipped because its worktree or project folder is gone.",
+      "skipped_other": "{{count}} workspaces are skipped because their worktree or project folder is gone."
+    }
+  },
   "workspace": {
     "links": {
       "linkedCount_one": "{{count}} linked",

@@ -12,6 +12,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { isENOENT } from '../../filesystem/local-file-io/filesystem-path-containment'
 import { resolveRepoForExecutionHost } from '../worktrees/repo-host-ownership'
 import type { WorktreeIpcContext } from '../worktrees/worktree-ipc-context'
+import { readVibeKanbanSetupCandidate } from '../../vibe-kanban-import/vibe-kanban-setup-candidate'
 
 export function registerWorktreeHookInspectionHandler(
   context: Pick<WorktreeIpcContext, 'store'>,
@@ -45,6 +46,7 @@ export function registerWorktreeHookInspectionHandler(
           }
         },
         {
+          vibeKanbanCandidate: () => readVibeKanbanSetupCandidate(repo.path),
           fileExists: async (relativePath) => {
             const filePath = windowsFsPath(joinWorktreeRelativePath(repo.path, relativePath))
             try {
