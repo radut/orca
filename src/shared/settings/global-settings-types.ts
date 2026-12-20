@@ -219,6 +219,12 @@ export type GlobalSettings = GlobalSettingsBase & {
   nativeChatInheritShellEnvironment?: boolean
   /** Login-shell variable names structured chat inherits while the whole environment is off. */
   nativeChatShellEnvironmentVariables?: string[]
+  /** Whether new agent sessions on this host get `sharedInstructions`; absent means on. */
+  sharedInstructionsEnabled?: boolean
+  /** The owner's standing instructions for every new agent session this host starts. */
+  sharedInstructions?: string
+  /** Bots, automations and orchestration workers get them too; absent means on. */
+  sharedInstructionsForBots?: boolean
   /** Last explicit native-chat model + option selections; live panes need an applied/dispatched record before showing a value. */
   nativeChatSessionOptions?: PersistedNativeChatSessionOptions
   /** Legacy client permission control and host-support marker; kept valid for old peers. */

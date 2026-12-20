@@ -53,6 +53,7 @@ export type StructuredAgentLaunchSources = {
     /** See `StructuredAgentDefinition.instructionsEachStart`. */
     eachStart: boolean
   ) => Promise<string | null>
+  resolveSharedInstructions?: (record: AgentSessionRecord) => string | null
   /** Rereads the base environment after a lookup that started at `askedAt` found no program in
    *  it; absent never retries. */
   refreshAfterMissingProgram?: (askedAt: number) => Promise<void>
@@ -91,6 +92,9 @@ export type StructuredAgentLaunchBasis = {
   visuals(): Promise<NativeChatVisualsLaunch | null>
   /** Null when there are none. A resumed conversation keeps the ones it started with, in both agents. */
   instructions(linkedSkills?: string | null): Promise<string | null>
+  /** The host owner's standing instructions; a part adds them only where its agent takes them
+   *  without a project file, and never lets them stop a launch. */
+  sharedInstructions?(): string | null
   /** The MCP servers Orca adds (a bot's own and the host's list); none for a read-only session.
    *  `relays`: the part starts this launch's agent under the terminal daemon; the first call decides. */
   toolServers(relays?: boolean): Promise<SessionMcpTools>
@@ -217,6 +221,7 @@ async function composedPart<L>(
               )
             : linkedSkills)())
     })(),
+    sharedInstructions: once(() => sources.resolveSharedInstructions?.(record) ?? null),
     // A read-only session gets none: Look around keeps every tool off.
     toolServers: once(async (relays: boolean = false) => {
       const cwd = await launchDirectory()
@@ -335,9 +340,8 @@ export function structuredAgentLaunchSources(
     ...(deps.resolveAgentCommandSettings
       ? { resolveCommandSettings: deps.resolveAgentCommandSettings }
       : {}),
-    ...(deps.resolveSessionInstructions
-      ? { resolveInstructions: deps.resolveSessionInstructions }
-      : {}),
+    resolveInstructions: deps.resolveSessionInstructions,
+    resolveSharedInstructions: deps.resolveSessionSharedInstructions,
     ...(deps.readOnlySession ? { readOnlySession: deps.readOnlySession } : {}),
     ...(deps.resolveSessionToolServers
       ? { resolveToolServers: deps.resolveSessionToolServers }

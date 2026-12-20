@@ -1,4 +1,5 @@
 import { sharedCodexServerPool } from '../../app-server/shared-servers/codex-shared-server-pool'
+import { withSharedInstructions } from '../../../../shared/agent-instructions/shared-instructions'
 import { waitForConfirmedCodexThreadUnload } from '../../app-server/codex-thread-closings'
 import { KeptProviderRelayUnreachableError } from '../../../provider-relay/app-provider-relays'
 import { deliverHostMcpServers } from '../../../mcp-servers/session-host-mcp-delivery'
@@ -221,8 +222,9 @@ export function codexStructuredLaunchPart(
       })
     }
     const linkedSkills = await basis.linkedSkills()
-    const developerInstructions = await basis.instructions(
-      linkedSkillsSection(linkedSkills.projects, [])
+    const developerInstructions = withSharedInstructions(
+      await basis.instructions(linkedSkillsSection(linkedSkills.projects, [])),
+      basis.sharedInstructions?.() ?? null
     )
     // Codex merges a same-named server from Orca into one of its own, so that one runs alone.
     // Its tools may take the daemon's front unless the run is kept on a shared server, which has
