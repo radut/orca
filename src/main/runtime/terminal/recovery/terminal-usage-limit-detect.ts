@@ -21,11 +21,13 @@ import type {
 } from '../../../providers/accounts/automatic-switch-adapter'
 import { isHostAccountCoolingDown } from '../../../../shared/agent-accounts/next-account-in-order'
 import type { AutomaticSwitchLimitReachedDeduper } from '../../../telemetry/automatic-account-switch-limit-telemetry'
+import type { TerminalLimitResume } from '../../../../shared/terminal/limit-resume/terminal-limit-resume'
+import type { TerminalLimitResumeDeps } from './terminal-limit-resume-plan'
 import type { AutomaticPaneMover } from '../../session-lifecycle/projection/automatic-pane-move'
 
 export type TerminalLimitSwitchOutcome =
   | { outcome: 'moved'; continued: boolean }
-  | { outcome: 'unmoved'; reasonText?: string }
+  | { outcome: 'unmoved'; reasonText?: string; resume?: TerminalLimitResume }
   | { outcome: 'superseded' }
 
 export type TerminalUsageLimitDeps = {
@@ -38,6 +40,8 @@ export type TerminalUsageLimitDeps = {
   readCooldowns: (provider: AutomaticSwitchProvider) => Readonly<Record<string, number>> | undefined
   attemptTimeoutMs?: number
   now: () => number
+  /** Resume at reset when no other account takes the stop; absent, a stop just waits. */
+  resumes?: TerminalLimitResumeDeps
 }
 
 export const isTerminalAccountSpent = (
