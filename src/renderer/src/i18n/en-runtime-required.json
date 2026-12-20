@@ -3661,6 +3661,12 @@
       "continueOn": "Continue on {{account}}"
     }
   },
+  "flows": {
+    "list": {
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps"
+    }
+  },
   "gitGraph": {
     "moreRefs_one": "{{count}} more branch or tag",
     "moreRefs_other": "{{count}} more branches and tags"
