@@ -1,11 +1,14 @@
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
+import { TUI_AGENT_DISPLAY_NAMES } from '../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
 import type { ChatForkRecapScope } from '../../../../src/shared/agent-session/conversation-context/chat-fork-recap'
 import type { StructuredAgentSessionForkSource } from '../../../../src/shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import {
+  BRIDGE_CHAT_FORK_LABEL_MAX_CHARS,
   BRIDGE_CHAT_FORK_RECAP_MAX_CHARS,
   type BridgeChatForkParams,
   type BridgeChatForkResult
 } from '../../mobile-web-shell/bridge/native-capabilities/bridge-chat-fork-verb'
+import { sliceAtCodeUnitLimit } from '../../../../src/shared/text/surrogate-safe-text-slice'
 import { chatForkCopy } from './chat-fork-copy'
 import type { ChatForkRunTarget } from './chat-fork-run'
 import type { ChatForkPreset } from './chat-fork-selection'
@@ -30,7 +33,13 @@ export function chatForkShellParams(
     const text = recap(scope, forkFrom.throughItemId)
     return text && text.length <= BRIDGE_CHAT_FORK_RECAP_MAX_CHARS ? text : null
   }
+  // Always sent: it tells the app this page reads a target's name and base.
+  const label = sliceAtCodeUnitLimit(
+    source.label?.trim() || TUI_AGENT_DISPLAY_NAMES[source.agent],
+    BRIDGE_CHAT_FORK_LABEL_MAX_CHARS
+  )
   return {
+    label,
     worktreeId: source.worktreeId,
     agent: source.agent,
     surface: source.surface,
