@@ -32,7 +32,6 @@ function isRunAs(value: string): value is NativeChatForkRunAs {
 /** Host, workspace, agent and run mode, each already set to the window's default. */
 export function NativeChatForkWindowTargetFields(props: {
   id: string
-  busy: boolean
   hosts: readonly NativeChatForkHostChoice[]
   hostId: string
   onHostChange: (hostId: string) => void
@@ -51,7 +50,7 @@ export function NativeChatForkWindowTargetFields(props: {
   onRunAsChange: (runAs: NativeChatForkRunAs) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const { id, busy } = props
+  const { id } = props
   const hostOptions = props.hosts.map((host, index): HostComboboxOption => ({
     id: host.id,
     label: host.label,
@@ -80,7 +79,6 @@ export function NativeChatForkWindowTargetFields(props: {
             id={`${id}-host`}
             value={props.hostId}
             options={hostOptions}
-            disabled={busy}
             onChange={props.onHostChange}
           />
         </div>
@@ -92,7 +90,6 @@ export function NativeChatForkWindowTargetFields(props: {
         {props.workspaceKinds.length > 1 ? (
           <Select
             value={props.workspace.kind}
-            disabled={busy}
             onValueChange={(value) => {
               if (isWorkspaceKind(value)) {
                 props.onWorkspaceChange(
@@ -121,7 +118,6 @@ export function NativeChatForkWindowTargetFields(props: {
               worktrees={props.worktrees}
               value={existingId}
               triggerClassName="w-full"
-              disabled={busy}
               onValueChange={(worktreeId) =>
                 props.onWorkspaceChange({ kind: 'existing', worktreeId })
               }
@@ -142,7 +138,6 @@ export function NativeChatForkWindowTargetFields(props: {
         </Label>
         <Select
           value={props.agent}
-          disabled={busy}
           onValueChange={(value) => {
             const picked = props.agents.find((agent) => agent === value)
             if (picked) {
@@ -177,7 +172,6 @@ export function NativeChatForkWindowTargetFields(props: {
       {props.runAsShown ? (
         <RadioGroup
           value={props.runAs}
-          disabled={busy}
           onValueChange={(value) => {
             if (isRunAs(value)) {
               props.onRunAsChange(value)
