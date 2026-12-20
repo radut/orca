@@ -1,5 +1,6 @@
 import {
   detectTerminalComposerDraft,
+  readTerminalComposerTypedDraft,
   type TerminalComposerDraft
 } from '../../../shared/terminal/input/terminal-composer-draft'
 import type { HeadlessEmulator } from './headless-emulator'
@@ -11,6 +12,24 @@ type TerminalProjectionEmulator = Pick<
   HeadlessEmulator,
   'getBufferTailRows' | 'getVisibleRows' | 'getVisibleBufferRange' | 'getCursorLineContext'
 >
+
+function projectedComposer(
+  emulator: TerminalProjectionEmulator,
+  options?: TerminalGridReadOptions
+): {
+  region: ReturnType<typeof detectTerminalComposerDraft>
+  typed: string | undefined
+  composerDraft: string | undefined
+} {
+  const context = emulator.getCursorLineContext(undefined, options)
+  const region = detectTerminalComposerDraft(context)
+  const typed = readTerminalComposerTypedDraft(context)
+  return {
+    region: region ?? typed,
+    typed: typed?.text || undefined,
+    composerDraft: region?.text
+  }
+}
 
 export function projectTerminalRows(
   rows: HeadlessTerminalRow[],
@@ -50,18 +69,18 @@ export function projectTerminalTailLines(
   emulator: TerminalProjectionEmulator,
   limit: number
 ): { lines: string[]; tailRows: RuntimeTerminalRowMetadata[]; draft?: string } {
-  const draft = detectTerminalComposerDraft(emulator.getCursorLineContext())
-  const range = draft ? emulator.getVisibleBufferRange() : null
+  const { region, typed } = projectedComposer(emulator)
+  const range = region ? emulator.getVisibleBufferRange() : null
   const visibleCount =
     range && range.endExclusive === range.totalLength ? range.endExclusive - range.start : 0
   // At the bottom the viewport is already the tail's suffix. Include it all before filtering blanks.
   const tail = emulator.getBufferTailRows(limit >= visibleCount ? limit : visibleCount)
-  if (draft && visibleCount > 0) {
-    blankComposerRows(tail, draft, tail.length - visibleCount)
+  if (region && visibleCount > 0) {
+    blankComposerRows(tail, region, tail.length - visibleCount)
   }
   return {
     ...projectTerminalRows(tail, limit),
-    ...(draft ? { draft: draft.text } : {})
+    ...(typed ? { draft: typed } : {})
   }
 }
 
@@ -72,15 +91,17 @@ export function projectTerminalVisibleLines(
   lines: string[]
   tailRows: RuntimeTerminalRowMetadata[]
   draft?: string
+  composerDraft: string | undefined
 } {
   const visible = emulator.getVisibleRows(options)
-  const draft = detectTerminalComposerDraft(emulator.getCursorLineContext(undefined, options))
-  if (draft) {
-    blankComposerRows(visible, draft)
+  const { region, typed, composerDraft } = projectedComposer(emulator, options)
+  if (region) {
+    blankComposerRows(visible, region)
   }
   return {
     ...projectTerminalRows(visible),
-    ...(draft ? { draft: draft.text } : {})
+    ...(typed ? { draft: typed } : {}),
+    composerDraft
   }
 }
 
