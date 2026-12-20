@@ -22,14 +22,16 @@ import type { FleetActions } from './use-fleet-actions'
 export function FleetActionDialogs({
   actions,
   hosts,
-  target
+  target,
+  selfLabel = null
 }: {
   actions: FleetActions
   hosts: FleetHost[]
   target: RuntimeClientTarget
+  selfLabel?: string | null
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const self = t('fleet.coordinator.self', 'this coordinator')
+  const self = selfLabel ?? t('fleet.coordinator.self', 'this coordinator')
   const hostName = (id: string | null): string =>
     id === null || id === 'local' ? self : (hosts.find((h) => h.environmentId === id)?.name ?? id)
   const dialog = actions.dialog
