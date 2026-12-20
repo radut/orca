@@ -1,20 +1,13 @@
 import { terminalPendingLabel } from './launch-menu/new-tab-agent-menu-model'
 import { createPortal } from 'react-dom'
-import {
-  Suspense,
-  useCallback,
-  useImperativeHandle,
-  useRef,
-  useState,
-  type ReactNode,
-  type Ref
-} from 'react'
-import { ProjectAccountRow } from './ProjectAccountRow'
+import { Suspense, useCallback, useImperativeHandle, useRef, type ReactNode, type Ref } from 'react'
+import { ProjectAccountRow, projectAccountSaveKey } from './ProjectAccountRow'
 import { CornerDownLeft, MessageSquare, SquareTerminal } from 'lucide-react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { Button } from '@/components/ui/button'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import type { NativeChatComposerHandle } from '../native-chat/composer/native-chat-composer-types'
 import { NativeChatSessionOptionRows } from '../native-chat/session/options/controls/NativeChatSessionOptionRows'
@@ -127,8 +120,8 @@ export function AgentLaunchSetupFooter({
   onLaunch: (surface: AgentPickerSurface, prompt?: string) => boolean | void | Promise<boolean>
 }): React.JSX.Element {
   const t = useTranslate()
-  const accountSave = useState(false)
-  const launchBlocked = accountSave[0]
+  const launchBlocked =
+    useAppStoreEntry('projectAccountPinSaves', projectAccountSaveKey(entry)) === 'saving'
   const composer = useRef<NativeChatComposerHandle>(null)
   // A launch asked for while the lazy composer is still loading; it submits on mount.
   const pendingLaunch = useRef(false)
@@ -157,7 +150,7 @@ export function AgentLaunchSetupFooter({
   useImperativeHandle(ref, () => ({ launch }))
   return (
     <>
-      {accountRow ? <ProjectAccountRow {...{ entry, disabled }} save={accountSave} /> : null}
+      {accountRow ? <ProjectAccountRow {...{ entry, disabled }} /> : null}
       <div
         className="border-t border-border px-3 pt-3 pb-2"
         onKeyDownCapture={(event) => {
