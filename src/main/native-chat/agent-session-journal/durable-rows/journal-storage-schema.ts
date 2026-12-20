@@ -18,6 +18,8 @@ import {
 } from '../../../../shared/agent-session/journal/agent-session-status-row-schemas'
 import { storedRefusalReference } from './journal-storage-refusal-schema'
 import * as botSchema from '../journal-storage-bot-schema'
+import { storedContextHandoff } from './journal-storage-switch-schema'
+import { messageSource, salvaged, sender } from './journal-storage-message-source-schema'
 
 // What saved outcomes declare beyond the wire's open schemas, which read only the keys their
 // readers use: the shared definitions are reused and completed here. A persisted type gaining a key
@@ -70,66 +72,6 @@ export const storedFailureFact = lazyZodSchema(() =>
   })
 )
 
-// A sender's reader salvages any value of a known key, so only the keys are storage's to close.
-const salvaged = lazyZodSchema(() => z.unknown().optional())
-const sender = lazyZodSchema(() =>
-  z.object({
-    party: z
-      .object({ address: salvaged, terminalHandle: salvaged, orcaSessionId: salvaged })
-      .nullable()
-      .optional(),
-    name: salvaged,
-    agent: salvaged,
-    relation: salvaged,
-    toConversation: salvaged,
-    answerDeliveryId: salvaged,
-    bot: salvaged,
-    host: salvaged,
-    botAvatar: salvaged,
-    botId: salvaged,
-    botHostId: salvaged,
-    teammate: salvaged
-  })
-)
-const orchestration = lazyZodSchema(() =>
-  z.discriminatedUnion('message', [
-    z.object({
-      message: z.literal('mail-notice'),
-      mailbox: salvaged,
-      dispatchId: salvaged,
-      messages: z
-        .array(
-          z.object({
-            messageId: salvaged,
-            runId: salvaged,
-            from: salvaged,
-            content: z
-              .object({ subject: salvaged, body: salvaged, payload: salvaged })
-              .nullable()
-              .optional(),
-            ownerSourced: salvaged
-          })
-        )
-        .nullable()
-        .optional(),
-      itemOwner: z.object({ botId: salvaged, name: salvaged }).nullable().optional()
-    }),
-    z.object({
-      message: z.literal('task'),
-      runId: salvaged,
-      taskId: salvaged,
-      dispatchId: salvaged
-    })
-  ])
-)
-const messageSource = lazyZodSchema(() =>
-  z.object({
-    kind: salvaged,
-    senders: z.array(sender.nullable()).nullable().optional(),
-    orchestration: orchestration.nullable().optional()
-  })
-)
-
 const storedConnectorDelivery = lazyZodSchema(() =>
   z.object({
     account: z.string(),
@@ -165,6 +107,7 @@ const block = lazyZodSchema(() =>
         })
         .optional(),
       harnessSwitch: AgentJournalHarnessSwitchSchema.optional(),
+      contextHandoff: storedContextHandoff.optional(),
       compaction: z
         .object({
           tokensBefore: z.number().optional(),

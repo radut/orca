@@ -51,6 +51,7 @@ import { MobileNativeChatUsageLimitCard } from './MobileNativeChatUsageLimitStat
 import { MobileAntigravityVerificationAction } from './MobileAntigravityVerificationAction'
 import { MobileNativeChatQuietNotice } from './MobileNativeChatQuietNotice'
 import { MobileNativeChatNoticeDisclosure } from './MobileNativeChatNoticeDisclosure'
+import { MobileNativeChatContextHandoffRow } from './MobileNativeChatContextHandoffRow'
 import { sheetPrimaryButtonStylesSheet } from '../../../../components/sheets/SheetPrimaryButton'
 import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
 
@@ -194,6 +195,8 @@ export function MobileNativeChatNoticeRow({
       return <MobileNativeChatCompactionDivider {...{ look, fontScale }} failureText={lineText} />
     case 'harness-switched':
       return <MobileNativeChatHarnessSwitchedDivider look={look} fontScale={fontScale} />
+    case 'context-handoff':
+      return <MobileNativeChatContextHandoffRow {...{ look, fontScale, onLongPress }} />
     case 'automatic-switch':
       return <MobileNativeChatAutomaticSwitchDivider look={look} fontScale={fontScale} />
     case 'forked-from': {
