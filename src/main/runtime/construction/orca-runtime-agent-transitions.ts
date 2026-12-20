@@ -68,7 +68,7 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     resumes: this.limitResume.deps
   })
   protected resumeLimitedTerminal = resumeTerminalAtReset.bind(null, this.terminalUsageLimit)
-  private readonly terminalAgentPhonePush = new TerminalAgentPhonePush({
+  protected readonly terminalAgentPhonePush = new TerminalAgentPhonePush({
     // Pending desktop windows seed missed state without announcing it; do not duplicate their phone pushes.
     hasWindow: () =>
       this.authoritativeWindowId === null

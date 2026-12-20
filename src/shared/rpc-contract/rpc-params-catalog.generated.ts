@@ -600,6 +600,15 @@ import {
   TerminalArtifactFileChunk,
   TerminalArtifactFileWrite
 } from './filesystem/files-terminal-artifact-params'
+import {
+  FlowDraftIdParams,
+  FlowDraftStartParams,
+  FlowIdParams,
+  FlowRunIdParams,
+  FlowRunStartParams,
+  FlowRunStepParams,
+  FlowSaveParams
+} from './flows/flow-params'
 import { BindableAccounts, ValidateAccountBinding } from './github/github-account-binding-params'
 import { UploadGitHubAttachment } from './github/github-attachment-params'
 import { CreateIssue, Issue, IssueComment, UpdateIssue } from './github/github-issue-params'
@@ -646,6 +655,7 @@ import {
 import {
   GitHubRepoIssueSource,
   RepoIssueCommandRead,
+  RepoLabelsParams,
   RepoSelector,
   RepoWithGitHubAccountExpectation,
   RepoWithHost,
@@ -1134,6 +1144,10 @@ import {
   AiReviewStatusParams
 } from './source-control/ai-review-params'
 import { BitbucketConnectParams } from './source-control/bitbucket-params'
+import {
+  GitBringChangesInApply,
+  GitBringChangesInUndo
+} from './source-control/git-bring-changes-in-params'
 import {
   GitAbortOperation,
   GitBlame,
@@ -2152,6 +2166,17 @@ export const RPC_PARAMS_BY_METHOD = {
   'files.writeBase64Chunk': FileWriteBase64Chunk,
   'files.writeIfUnchanged': FileWriteIfUnchanged,
   'files.writeTerminalArtifact': TerminalArtifactFileWrite,
+  'flows.delete': FlowIdParams,
+  'flows.draft': FlowDraftStartParams,
+  'flows.draftShow': FlowDraftIdParams,
+  'flows.get': FlowIdParams,
+  'flows.list': null,
+  'flows.run': FlowRunStartParams,
+  'flows.runShow': FlowRunIdParams,
+  'flows.runStop': FlowRunIdParams,
+  'flows.save': FlowSaveParams,
+  'flows.stepContinue': FlowRunStepParams,
+  'flows.stepRetry': FlowRunStepParams,
   'folderWorkspace.create': FolderWorkspaceCreate,
   'folderWorkspace.delete': FolderWorkspaceDelete,
   'folderWorkspace.getPathStatus': FolderWorkspacePathStatus,
@@ -2164,6 +2189,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.blame': GitBlame,
   'git.branchCompare': GitBranchCompare,
   'git.branchDiff': GitBranchDiff,
+  'git.bringChangesInApply': GitBringChangesInApply,
+  'git.bringChangesInPreview': WorktreeSelectorOfGitCoreParams,
+  'git.bringChangesInUndo': GitBringChangesInUndo,
   'git.bulkDiscard': GitBulkDiscard,
   'git.bulkStage': GitBulkStage,
   'git.bulkUnstage': GitBulkPaths,
@@ -2223,7 +2251,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'github.listAssignableUsers': RepoWithGitHubAccountExpectation,
   'github.listBindableAccounts': BindableAccounts,
   'github.listIssues': IssuesList,
-  'github.listLabels': RepoWithGitHubAccountExpectation,
+  'github.listLabels': RepoLabelsParams,
   'github.listWorkItems': WorkItemsList,
   'github.markPRDraft': MarkPrDraft,
   'github.markPRReadyForReview': MarkPrReadyForReview,

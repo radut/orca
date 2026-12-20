@@ -19,12 +19,14 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { FooterKey } from '@/components/worktree-jump/rows/worktree-jump-palette-row-content'
-import { translate } from '@/i18n/i18n'
+import { getIntlLocale, translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import type { RegionalDateTimeFormat } from '../../../../../shared/i18n/regional-date-time-format'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { requestBrowserFocus } from '../host-guest/input/browser-focus'
 import type { BrowserPageDocLocation } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import { formatDayHeading, getHistoryFormats } from './browser-history-date-formats'
+import { startOfLocalDay } from '../../../../../shared/automations/scheduling/automation-cron-occurrence'
 import { formatKeybinding } from '../../../../../shared/keybindings/formatting'
 import type { RemovedBrowserHistory } from '@/store/slices/browser/browser-slice-contract'
 import type { BrowserAddressBarSuggestion } from '../assemble-chrome/address-bar/browser-address-bar-suggestions'
@@ -51,6 +53,35 @@ export default function BrowserHistoryDialog(
 ): React.JSX.Element | null {
   const open = useAppStoreKey('browserHistoryPageId', (id) => id === props.pageId)
   return open ? <BrowserHistoryDialogContent {...props} /> : null
+}
+
+const HISTORY_DAY: Intl.DateTimeFormatOptions = { dateStyle: 'full' }
+const HISTORY_TIME: Intl.DateTimeFormatOptions = { timeStyle: 'short' }
+
+function getHistoryFormats(intlLocale: string = getIntlLocale()): {
+  dateFormat: RegionalDateTimeFormat
+  timeFormat: RegionalDateTimeFormat
+} {
+  return {
+    dateFormat: uiDateTimeFormat(HISTORY_DAY, intlLocale),
+    timeFormat: uiDateTimeFormat(HISTORY_TIME, intlLocale)
+  }
+}
+
+function formatDayHeading(
+  startsAt: number,
+  now: number,
+  dateFormat: RegionalDateTimeFormat,
+  t: Translate = translate
+): string {
+  const today = startOfLocalDay(now)
+  if (startsAt === today) {
+    return t('browser.history.today', 'Today')
+  }
+  if (startsAt === startOfLocalDay(today - 1)) {
+    return t('browser.history.yesterday', 'Yesterday')
+  }
+  return dateFormat.format(startsAt)
 }
 
 const CLEAR_RANGES: readonly BrowserHistoryClearRange[] = ['hour', 'today', 'all']
@@ -121,7 +152,7 @@ function BrowserHistoryDialogContent({
       onOpenChange={(next) => !next && close()}
       shouldFilter={false}
       onCloseAutoFocus={(event) => {
-        if (event.defaultPrevented || !openedRowRef.current) {
+        if (!openedRowRef.current) {
           return
         }
         // Request page focus after dialog teardown so its focus trap cannot pull it back.

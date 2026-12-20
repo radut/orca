@@ -1,27 +1,17 @@
 import { orderMainWorktreeFirst } from '../../../../src/shared/sidebar-list/sections/section-order'
 import { withFolderWorkspacesLast } from './folder-workspace-lane-order'
-import { prepareNameSearchQuery } from '../../../../src/shared/palette-match/name-search-match'
-import { placeholderProjectRepos } from './placeholder-project-repos'
-import { prGroupOfPsLinkedPR } from '../../../../src/shared/sidebar-list/feed-facts/workspace-review-facts'
+import { searchWorkspaceList } from './workspace-list-typo-search'
 import {
   buildWorktreeOccurrencePlan,
   type WorktreeOccurrenceSection
 } from '../../../../src/shared/sidebar-list/lineage/worktree-occurrence-plan'
 import type { WorkspaceStatusDefinition } from '../../../../src/shared/worktree/types'
-import {
-  getWorkspaceStatusGroupKey,
-  withDefaultWorkspaceStatuses
-} from '../../../../src/shared/workspace/status/workspace-statuses'
-import { getPlacedWorkspaceStatus } from '../../../../src/shared/workspace/status/workspace-status-placement'
+import { withDefaultWorkspaceStatuses } from '../../../../src/shared/workspace/status/workspace-statuses'
 import { DEFAULT_WORKSPACE_STATUSES } from '../../../../src/shared/workspace/status/workspace-status-defaults'
 import {
   getMobileOccurrenceRows,
   getMobileWorkspaceLineageChildren
 } from '../agent-lineage/mobile-workspace-lineage'
-import {
-  getPRLaneKey,
-  PR_GROUP_ORDER
-} from '../../../../src/shared/workspace-view/workspace-pr-groups'
 import type { FilterState, Section, SectionRepo, Worktree } from './workspace-list-types'
 import type {
   WorkspaceGroupBy,
@@ -47,11 +37,11 @@ import {
   indexHiddenProjects,
   withoutHiddenFilterRepoIds
 } from '../../../../src/shared/project/catalog/hidden-projects'
-import { filterWorktreesWithTagger, phoneHiddenRowChecks } from './workspace-row-filtering'
+import { phoneHiddenRowChecks } from './workspace-row-filtering'
 import { hiddenMainCheckouts } from './hidden-main-checkouts'
 import { buildSectionRepoMap } from './section-repo-map'
 import { withoutUnlistedHostPlaceholders } from '../project-sections/projects-listed-elsewhere'
-import { translateWorkspaceStatusLabel } from './workspace-status-label'
+import { prStatusLanes, workspaceStatusLanes } from './workspace-status-lanes'
 import { keepHiddenRowsBelowFolders } from '../../../../src/shared/sidebar-list/folders/folder-workspace-occurrences'
 import type { ProjectGroup } from '../../../../src/shared/project/groups/project-group-types'
 import {
@@ -139,30 +129,40 @@ export function buildMobileWorkspacePlan(
     lineageStores,
     listedFilterIds
   )
-  const { rows: filtered, tagFilterHidden } = filterWorktreesWithTagger(
+  const repoMap = buildSectionRepoMap(projectCatalog.repos, worktrees, t)
+  const projectIndex = buildProjectGroupingIndex(projectCatalog.grouping ?? undefined)
+  const {
+    found: { rows: filtered, tagFilterHidden },
+    placeholderRepos
+  } = searchWorkspaceList({
+    search,
     worktrees,
     filters,
-    search,
     repoHostIdByRepoId,
     hiddenProjects,
     childrenByParentIdentity,
-    groupSearch.matchesRow,
-    withDefaultWorkspaceStatuses(workspaceStatuses)
-  )
-  const hiddenRows = phoneHiddenRowChecks(repoHostIdByRepoId, hiddenProjects)
-  const sorted = keepHiddenRowsBelowFolders({
-    rows: sortWorktrees(filtered, sortMode, Date.now(), hostSortsByStamps(worktrees)),
-    folderRows: filtered.filter((w) => w.workspaceKind === 'folder-workspace'),
-    childrenByParentIdentity,
-    identityOf: getWorktreeRowIdentity,
-    isHidden: hiddenRows.isHidden,
-    isFolderProjectAnchor: hiddenRows.isFolderProjectAnchor
+    workspaceStatuses: withDefaultWorkspaceStatuses(workspaceStatuses),
+    repos: projectCatalog.repos,
+    listedFilterIds,
+    groupSearch,
+    listsPlaceholders: groupMode === 'repo',
+    unlistedHostIds: projectCatalog.unlistedHostIds,
+    projectKeyOf: (repoId) => getProjectGroupingForRepo(repoId, repoMap, projectIndex).key
   })
-  const repoMap = buildSectionRepoMap(projectCatalog.repos, worktrees, t)
-  const projectIndex = buildProjectGroupingIndex(projectCatalog.grouping ?? undefined)
+  const hiddenRows = phoneHiddenRowChecks(repoHostIdByRepoId, hiddenProjects)
+  const sorted = sortWorktrees(filtered, sortMode, Date.now(), hostSortsByStamps(worktrees))
+  const visibleRows = hiddenProjects.any
+    ? keepHiddenRowsBelowFolders({
+        rows: sorted,
+        folderRows: filtered.filter((w) => w.workspaceKind === 'folder-workspace'),
+        childrenByParentIdentity,
+        identityOf: getWorktreeRowIdentity,
+        ...hiddenRows
+      })
+    : sorted
   let groupTreePlacements = new Map<string, GroupTreePlacement>()
   const occurrencePlan = buildWorktreeOccurrencePlan({
-    rows: sorted,
+    rows: visibleRows,
     childrenByParentIdentity,
     identityOf: getWorktreeRowIdentity,
     isPinned: (worktree) => isWorktreePinned(worktree, pinnedIds),
@@ -189,15 +189,8 @@ export function buildMobileWorkspacePlan(
           childrenByParentIdentity,
           hiddenRows.isHidden
         )
-        const representedRepoIds = new Set(worktrees.map((w) => w.repoId))
         const placeholderRepoIds = withoutUnlistedHostPlaceholders(
-          placeholderProjectRepos(
-            projectCatalog.repos,
-            representedRepoIds,
-            listedFilterIds,
-            prepareNameSearchQuery(search),
-            groupSearch.matchedGroupIds
-          ),
+          placeholderRepos,
           folderLane.projectRows,
           (w) => folderLane.groupingRootOf(w).repoId,
           projectCatalog.unlistedHostIds,
@@ -235,50 +228,18 @@ export function buildMobileWorkspacePlan(
         })
         groupTreePlacements = tree.placements
         sections.push(...tree.sections)
-      } else if (groupMode === 'workspace-status') {
-        const renderableWorkspaceStatuses = withDefaultWorkspaceStatuses(workspaceStatuses)
-        const byStatus = new Map<string, Worktree[]>()
-        for (const w of canonicalGroupWorktrees) {
-          const root = displayRootByIdentity.get(getWorktreeRowIdentity(w))
-          const key = getPlacedWorkspaceStatus(w, root, renderableWorkspaceStatuses)
-          const list = byStatus.get(key) ?? []
-          list.push(w)
-          byStatus.set(key, list)
-        }
-        for (const status of renderableWorkspaceStatuses) {
-          const items = byStatus.get(status.id)
-          if (items?.length) {
-            sections.push(
-              makeSection(
-                getWorkspaceStatusGroupKey(status.id),
-                translateWorkspaceStatusLabel(status, t),
-                withFolderWorkspacesLast(items)
+      } else if (groupMode === 'workspace-status' || groupMode === 'pr-status') {
+        const lanes =
+          groupMode === 'workspace-status'
+            ? workspaceStatusLanes(
+                canonicalGroupWorktrees,
+                (w) => displayRootByIdentity.get(getWorktreeRowIdentity(w)),
+                withDefaultWorkspaceStatuses(workspaceStatuses),
+                t
               )
-            )
-          }
-        }
-      } else if (groupMode === 'pr-status') {
-        const byGroup = new Map<string, Worktree[]>()
-        for (const w of canonicalGroupWorktrees) {
-          const key = prGroupOfPsLinkedPR(w.linkedPR)
-          const list = byGroup.get(key)
-          if (list) {
-            list.push(w)
-          } else {
-            byGroup.set(key, [w])
-          }
-        }
-        for (const groupKey of PR_GROUP_ORDER) {
-          const items = byGroup.get(groupKey)
-          if (items && items.length > 0) {
-            sections.push(
-              makeSection(
-                getPRLaneKey(groupKey),
-                groupLabels[groupKey],
-                withFolderWorkspacesLast(items)
-              )
-            )
-          }
+            : prStatusLanes(canonicalGroupWorktrees, groupLabels)
+        for (const lane of lanes) {
+          sections.push(makeSection(lane.key, lane.title, withFolderWorkspacesLast(lane.rows)))
         }
       }
       return sections.map((section): PlannedSection & WorktreeOccurrenceSection<Worktree> => ({

@@ -5,7 +5,6 @@ import type { RuntimeTerminalCreate } from '../../../../../../../../shared/termi
 
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
-import { suggestCreatureNameForPaths } from '../../../../../../../../shared/worktree/naming/worktree-name-suggestion'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import {
@@ -15,6 +14,7 @@ import {
 } from '../../../../../../../workspace-hooks/effective-hook-config'
 import { joinWorkerStartWarnings } from '../launch/worker-launch-preferences'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
+import { wasCreatedWorktreeSetupSkipped } from '../../../../../../../workspace-hooks/created-worktree-setup-trust'
 import {
   folderWorkspaceKey,
   parseWorkspaceKey
@@ -25,6 +25,7 @@ import type { CrossStoreParentRef } from '../../../../../../../../shared/worktre
 import type { WorkspaceBotOwner } from '../../../../../../../../shared/worktree/types'
 import { bindWorkerTerminal } from '../../../../../../orchestration/db/worker-terminal/worker-bound-terminals'
 import { repoWorktreeHostScope } from '../../../../../../orchestration/terminal-authority/release/terminal-less-worker-release'
+import { resolveWorkerWorktreeName } from './worker-worktree-name'
 
 export type { WorkerWorktreeCreationTarget }
 
@@ -86,40 +87,6 @@ export async function resolveWorkerWorktreeCreationTarget(args: {
     repoSelector: repo ?? callerWorktree.repoId,
     ...(requestedWorktree === 'new-child' ? { parentWorktreeId: callerWorktree.id } : {})
   }
-}
-
-/** No --name gets the creature name a nameless UI create gets, so first-work rename can replace it. */
-export async function resolveWorkerWorktreeName(
-  runtime: {
-    listManagedWorktrees(
-      repoSelector: undefined,
-      limit: number
-    ): Promise<{ worktrees: readonly { path: string }[] }>
-    listRetiredWorktreeNames(repoSelector: string): Promise<{
-      retiredNamesByRepo: Record<string, readonly string[]>
-      retiredNameTiersByRepo: Record<string, number>
-    }>
-  },
-  repoSelector: string,
-  name: string | undefined
-): Promise<{ name: string; nameWasGenerated?: true }> {
-  if (name) {
-    return { name }
-  }
-  // Live names dedupe across projects like the sidebar's; retired names only within this one.
-  const [listed, retired] = await Promise.all([
-    runtime.listManagedWorktrees(undefined, Number.MAX_SAFE_INTEGER),
-    runtime.listRetiredWorktreeNames(repoSelector)
-  ])
-  const generated = suggestCreatureNameForPaths(
-    listed.worktrees.map((worktree) => worktree.path),
-    undefined,
-    {
-      names: Object.values(retired.retiredNamesByRepo).flat(),
-      exhaustedTiers: Math.max(0, ...Object.values(retired.retiredNameTiersByRepo))
-    }
-  )
-  return { name: generated, nameWasGenerated: true }
 }
 
 const SESSION_ADDRESS = 'orca_session_id:'
@@ -246,7 +213,7 @@ export async function createWorkerWorktree(args: {
     effects,
     residualResources: effects
   })
-  const effectiveDecision = created.setupTrustMismatch ? 'skip' : setupLaunch.decision
+  const effectiveDecision = wasCreatedWorktreeSetupSkipped(created) ? 'skip' : setupLaunch.decision
   const setupReceipt = {
     requested: params.setup ?? 'inherit',
     effective: effectiveDecision,

@@ -29,12 +29,8 @@ import type {
   ImportItemResult,
   ResolveDroppedPathsResult
 } from '../../../shared/file-import/filesystem-import-result'
-import type {
-  LocalLogTailChangedPayload,
-  LocalLogTailReadArgs,
-  LocalLogTailReadResult,
-  LocalLogTailWatchArgs
-} from '../../../shared/file-content/local-log-tail-types'
+import type { FileChangedPayload } from '../../../shared/file-watch/file-watch-types'
+import { localLogTailApi } from './local-log-tail-bridge'
 import type { PreloadApi } from '../../api-types'
 import type {
   PreviewRangeReadArgs,
@@ -90,21 +86,7 @@ export const fsApi = {
     isImage?: true
     size?: number
   } | null> => ipcRenderer.invoke('fs:grantRuntimeFilePreview', args),
-  readLocalLogTail: (args: LocalLogTailReadArgs): Promise<LocalLogTailReadResult> =>
-    ipcRenderer.invoke('fs:readLocalLogTail', args),
-  startLocalLogTail: (args: LocalLogTailWatchArgs): Promise<void> =>
-    ipcRenderer.invoke('fs:startLocalLogTail', args),
-  stopLocalLogTail: (args: { subscriptionId: string }): Promise<void> =>
-    ipcRenderer.invoke('fs:stopLocalLogTail', args),
-  onLocalLogTailChanged: (
-    callback: (payload: LocalLogTailChangedPayload) => void
-  ): (() => void) => {
-    const listener = (
-      _event: Electron.IpcRendererEvent,
-      payload: LocalLogTailChangedPayload
-    ): void => callback(payload)
-    return subscribeToIpc('fs:localLogTailChanged', listener)
-  },
+  ...localLogTailApi,
   downloadFile: (args: {
     filePath: string
     connectionId: string
@@ -287,6 +269,12 @@ export const fsApi = {
   onFsChanged: (callback) => {
     const listener = (_: Electron.IpcRendererEvent, p: FsChangedPayload) => callback(p)
     return subscribeToIpc('fs:changed', listener)
+  },
+  watchFile: (args) => ipcRenderer.invoke('fs:watchFile', args),
+  unwatchFile: (id) => ipcRenderer.invoke('fs:unwatchFile', id),
+  onFileChanged: (callback) => {
+    const listener = (_: Electron.IpcRendererEvent, p: FileChangedPayload) => callback(p)
+    return subscribeToIpc('fs:fileChanged', listener)
   },
   onWatchPaused: (callback) => {
     const listener = (_: Electron.IpcRendererEvent, p: FsWatchPausedPayload) => callback(p)

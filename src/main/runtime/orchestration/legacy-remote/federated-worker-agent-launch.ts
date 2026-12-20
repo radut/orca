@@ -14,7 +14,7 @@ import {
 import { joinWorkerStartWarnings } from '../../rpc/methods/orchestration/worker/start/launch/worker-launch-preferences'
 import { WORKER_START_VOCABULARY } from '../../rpc/methods/orchestration/structured-workers/orchestration-worker-start-mode'
 import type { WorkerSetupReceipt } from '../../rpc/methods/orchestration/worker/start/placement/worker-placement-topology'
-import { resolveWorkerWorktreeName } from '../../rpc/methods/orchestration/worker/start/placement/worker-worktree-creation'
+import { resolveWorkerWorktreeName } from '../../rpc/methods/orchestration/worker/start/placement/worker-worktree-name'
 import {
   appendFederationSetupEffect,
   appendFederationTerminalEffects,
@@ -158,7 +158,12 @@ export async function launchFederatedWorkerAgent(args: {
         })
         const setup: WorkerSetupReceipt = {
           requested: params.setup ?? 'inherit',
-          effective: result.setupTrustMismatch ? 'skip' : setupLaunch.decision,
+          effective:
+            result.setupTrustMismatch ||
+            result.setupReceipt?.state === 'skipped' ||
+            result.setupReceipt?.unapprovedSharedSetupSkipped
+              ? 'skip'
+              : setupLaunch.decision,
           source: args.setupSource,
           hookFound: result.setupReceipt?.hookFound ?? false,
           startupPolicy: result.setupReceipt?.startupPolicy ?? 'start-immediately',

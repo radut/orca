@@ -102,9 +102,54 @@ export async function withClaudeLaunchAccountPin(
   followDesktopSelection = false,
   pinTarget: ClaudeLaunchPinTarget = {}
 ): Promise<Record<string, string>> {
+  const account = await resolveClaudeLaunchAccount(
+    router,
+    env,
+    recordHome,
+    followDesktopSelection,
+    pinTarget
+  )
+  if (router && account.pinnedSystemDefault) {
+    // Probe with the directory the spawn will use, so its refusals and this probe share a key.
+    const pinned = { ...env }
+    pinSystemDefaultConfigDir(router, pinned)
+    return pinned
+  }
+  return { ...env, ...claudeConfigDirEnvPatch(account.home, { env }) }
+}
+
+/** The home a launch runs under now: its workspace's or project's pin, else the current selection,
+ *  not the record's old home. A pinned account's missing folder refuses: writing there recreates it. */
+export async function claudeLaunchAccountHome(
+  router: Pick<ClaudeProfileRouter, 'systemDefaultHome' | 'savedAccount'> | undefined,
+  env: Record<string, string>,
+  recordHome: string,
+  followDesktopSelection: boolean,
+  pinTarget: ClaudeLaunchPinTarget = {}
+): Promise<string> {
+  return (
+    await resolveClaudeLaunchAccount(
+      router,
+      env,
+      recordHome,
+      followDesktopSelection,
+      pinTarget,
+      true
+    )
+  ).home
+}
+
+async function resolveClaudeLaunchAccount(
+  router: Pick<ClaudeProfileRouter, 'systemDefaultHome' | 'savedAccount'> | undefined,
+  env: Record<string, string>,
+  recordHome: string,
+  followDesktopSelection: boolean,
+  pinTarget: ClaudeLaunchPinTarget,
+  checkPinnedFolder = false
+): Promise<{ home: string; pinnedSystemDefault: boolean }> {
   if (!router) {
     const home = followDesktopSelection ? defaultClaudeConfigDir(env) : recordHome
-    return { ...env, ...claudeConfigDirEnvPatch(home, { env }) }
+    return { home, pinnedSystemDefault: false }
   }
   const pin =
     pinTarget.probedPin !== undefined
@@ -114,36 +159,10 @@ export async function withClaudeLaunchAccountPin(
   const home = await resolveStructuredClaudeAccountHomePath({
     launchEnv: env,
     wslDistro: null,
-    purpose: 'identity',
+    ...(checkPinnedFolder && pin ? {} : { purpose: 'identity' as const }),
     ...(pinTarget.worktreeId ? { worktreeId: pinTarget.worktreeId } : {}),
     pin,
     getClaudeConfigDirectory: () => systemDefaultHome
   })
-  if (pin && home === systemDefaultHome.trim()) {
-    // Probe with the directory the spawn will use, so its refusals and this probe share a key.
-    const pinned = { ...env }
-    pinSystemDefaultConfigDir(router, pinned)
-    return pinned
-  }
-  return { ...env, ...claudeConfigDirEnvPatch(home, { env }) }
-}
-
-/** The home a launch runs under now: the current selection, not the record's old home. */
-export async function claudeLaunchAccountHome(
-  router: Pick<ClaudeProfileRouter, 'systemDefaultHome'> | undefined,
-  env: Record<string, string>,
-  recordHome: string,
-  followDesktopSelection: boolean,
-  worktreeId?: string
-): Promise<string> {
-  if (router) {
-    return resolveStructuredClaudeAccountHomePath({
-      launchEnv: env,
-      wslDistro: null,
-      purpose: 'identity',
-      ...(worktreeId ? { worktreeId } : {}),
-      getClaudeConfigDirectory: () => router.systemDefaultHome()
-    })
-  }
-  return followDesktopSelection ? defaultClaudeConfigDir(env) : recordHome
+  return { home, pinnedSystemDefault: Boolean(pin) && home === systemDefaultHome.trim() }
 }

@@ -1,10 +1,10 @@
-import type { Element } from 'hast'
 import type { CommentMarkdownExtension } from '@/components/comment-markdown/CommentMarkdown'
 import {
   MarkdownList,
   MarkdownListItem,
   markdownNodeDirection
 } from '@/components/comment-markdown/markdown-text-direction'
+import { isBoldOnlyParagraph } from './native-chat-bold-paragraph'
 
 // A heading gets twice the 10px block gap above it and just the block gap under it, so it reads as
 // the start of what follows: blocks with wider margins (tables, code, quotes, headings) take the
@@ -18,13 +18,6 @@ const HEADING_SPACING =
 // another bold line. `:where` keeps its weight low so cards' own paragraph margins still win.
 const PARAGRAPH_SPACING = 'my-2.5 first:mt-0 last:mb-0'
 const BOLD_LINE_HEADING_SPACING = `${PARAGRAPH_SPACING} [:where(.native-chat-markdown)>&:where(:not(:first-child,:last-child,:is(h1,h2,h3,h4,h5,h6,[data-bold-line])+p))]:mt-5 [:where(.native-chat-markdown)>&+:is(div,pre,blockquote,hr,h1,h2,h3,h4,h5,h6)]:mt-2.5`
-
-function isBoldOnlyParagraph(node: Element | undefined): boolean {
-  const content = node?.children.filter(
-    (child) => child.type !== 'text' || child.value.trim() !== ''
-  )
-  return content?.length === 1 && content[0].type === 'element' && content[0].tagName === 'strong'
-}
 
 function nativeChatHeading(
   Tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6',

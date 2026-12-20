@@ -4,9 +4,10 @@ import { pairedNewBotComputers, type NewBotComputer } from '../../bots/new-bot-c
 import type { HomeBots } from './home-bot-rows'
 
 /** Runs on from Home: every computer Home knows. One without a live answer stays listed, "Checking…"
- *  while it may answer and "Offline" while it is down, and takes no bot until it answers. */
+ *  while it may answer and "Offline" while it is down, and takes no bot until it answers; a stale
+ *  answer can still show rows, but never authorizes creation. */
 export function homeNewBotComputers(bots: HomeBots, t: Translate): NewBotComputer[] {
-  const asAnswered = bots.computers.map((computer): BotComputerAnswer =>
+  const asAnswered = bots.computers.map((computer): BotComputerAnswer & { readFailed?: true } =>
     computer.mode === 'live'
       ? computer
       : {

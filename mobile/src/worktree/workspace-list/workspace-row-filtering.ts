@@ -63,6 +63,37 @@ export function phoneHiddenRowChecks(
   }
 }
 
+function hiddenWorkspacePredicate(
+  worktrees: readonly Worktree[],
+  repoHostIdByRepoId: ReadonlyMap<string, ExecutionHostId>,
+  hiddenProjects: HiddenProjects,
+  childrenByParentIdentity: ReadonlyMap<string, readonly Worktree[]> | undefined
+): (w: Worktree) => boolean {
+  if (!hiddenProjects.any) {
+    return () => false
+  }
+  const { isHidden, isFolderProjectAnchor } = phoneHiddenRowChecks(
+    repoHostIdByRepoId,
+    hiddenProjects
+  )
+  if (!childrenByParentIdentity?.size) {
+    return isHidden
+  }
+  const parentByChild = new Map<string, string>()
+  for (const [parent, children] of childrenByParentIdentity) {
+    for (const child of children) {
+      parentByChild.set(getWorktreeRowIdentity(child), parent)
+    }
+  }
+  const isListedByFolderParent = createFolderParentListing(
+    (id) => parentByChild.get(id),
+    isFolderProjectAnchor
+      ? new Set(worktrees.filter(isFolderProjectAnchor).map(getWorktreeRowIdentity))
+      : undefined
+  )
+  return (w) => isHidden(w) && !isListedByFolderParent(getWorktreeRowIdentity(w))
+}
+
 function phoneRowFacts(
   worktrees: readonly Worktree[],
   repoHostIdByRepoId: ReadonlyMap<string, ExecutionHostId>,
@@ -70,24 +101,14 @@ function phoneRowFacts(
   childrenByParentIdentity: ReadonlyMap<string, readonly Worktree[]> | undefined,
   statuses: readonly WorkspaceStatusDefinition[]
 ): WorkspaceRowFactReader<Worktree> {
-  const parentByChild = new Map(
-    [...(childrenByParentIdentity ?? [])].flatMap(([parent, children]) =>
-      children.map((child) => [getWorktreeRowIdentity(child), parent] as const)
-    )
-  )
-  const { isHidden, isFolderProjectAnchor } = phoneHiddenRowChecks(
-    repoHostIdByRepoId,
-    hiddenProjects
-  )
-  const isListedByFolderParent = createFolderParentListing(
-    (id) => parentByChild.get(id),
-    isFolderProjectAnchor
-      ? new Set(worktrees.filter(isFolderProjectAnchor).map(getWorktreeRowIdentity))
-      : undefined
-  )
   return {
     isArchived: (w) => w.isArchived === true,
-    isInHiddenProject: (w) => isHidden(w) && !isListedByFolderParent(getWorktreeRowIdentity(w)),
+    isInHiddenProject: hiddenWorkspacePredicate(
+      worktrees,
+      repoHostIdByRepoId,
+      hiddenProjects,
+      childrenByParentIdentity
+    ),
     isProjectHidden: hiddenProjects.isProjectHidden,
     isFolderWorkspace: (w) => w.workspaceKind === 'folder-workspace',
     repoId: (w) => w.repoId,
@@ -124,8 +145,9 @@ function listedSearchMatcher(
   extraSearchMatch: ((worktree: Worktree) => boolean) | undefined,
   childrenByParentIdentity: ReadonlyMap<string, readonly Worktree[]> | undefined
 ): (w: Worktree) => boolean {
-  const extraDescendants = new Set<string>()
+  let extraDescendants: Set<string> | undefined
   if (extraSearchMatch && childrenByParentIdentity?.size) {
+    extraDescendants = new Set<string>()
     const queue = listed.filter(extraSearchMatch).map(getWorktreeRowIdentity)
     while (queue.length > 0) {
       for (const child of childrenByParentIdentity.get(queue.pop()!) ?? []) {
@@ -140,13 +162,14 @@ function listedSearchMatcher(
   return (w) =>
     matchesSearch(w, q) ||
     extraSearchMatch?.(w) === true ||
-    extraDescendants.has(getWorktreeRowIdentity(w))
+    extraDescendants?.has(getWorktreeRowIdentity(w)) === true
 }
 
 export function filterWorktreesForSearch(
   worktrees: Worktree[],
   filters: FilterState,
-  search: string,
+  /** A prepared query filters with it alone; text also retries with typos when nothing matched. */
+  search: string | NameSearchQuery | null,
   repoHostIdByRepoId: ReadonlyMap<string, ExecutionHostId> = new Map(),
   hiddenProjects: HiddenProjects = NO_HIDDEN_PROJECTS,
   /** The list's nesting; a hidden project's row under a folder workspace stays listed. */
@@ -162,7 +185,7 @@ export function filterWorktreesForSearch(
     childrenByParentIdentity,
     workspaceStatuses
   )
-  const q = prepareNameSearchQuery(search)
+  const q = typeof search === 'string' ? prepareNameSearchQuery(search) : search
   if (!q) {
     return {
       rows: withFilteredOutAncestors(
@@ -183,9 +206,9 @@ export function filterWorktreesForSearch(
     hiddenMatches: hiddenByFilters.filter((w) => matchesSearch(w, query))
   })
   let matched = matchesOf(q)
-  // Typos only when no row matched exactly, as the desktop palette does.
+  // Typos only when no row matched exactly, as the desktop palette does; a prepared query is the caller's.
   const typoQuery =
-    matched.visibleMatches.length + matched.hiddenMatches.length === 0
+    typeof search === 'string' && matched.visibleMatches.length + matched.hiddenMatches.length === 0
       ? withNameSearchTypos(q)
       : null
   if (typoQuery) {

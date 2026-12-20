@@ -1,3 +1,4 @@
+import type { MobileDiffReviewMutation } from '../../../../shared/file-review/diff-comment-types'
 import type { WithAgentAccountPinUpdates } from '../../../../shared/agent-accounts/agent-account-pin'
 import { createRepoRowExecutionHostLookup } from '../../../../shared/execution-host/worktree-execution-host-resolution'
 import type { GitPushTarget, WorkspaceBotOwner, Worktree } from '../../../../shared/worktree/types'
@@ -43,7 +44,7 @@ type Updates = WithAgentAccountPinUpdates<Omit<Partial<WorktreeMeta>, 'pushTarge
     /** Write only while the current parent is this workspace key; else refuse, so a newer move stands. */
     ifParentWorkspace?: string
   }
-}
+} & MobileDiffReviewMutation
 
 type Ports = {
   resolveWorktree: (selector: string) => Promise<ResolvedWorktree>

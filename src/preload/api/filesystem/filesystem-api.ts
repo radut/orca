@@ -18,12 +18,8 @@ import type {
   StagedRuntimeUploadSource as StagedExternalImportSource,
   RuntimeUploadFileStreamRequest
 } from '../../../shared/file-import/runtime-upload-staging-contract'
-import type {
-  LocalLogTailChangedPayload,
-  LocalLogTailReadArgs,
-  LocalLogTailReadResult,
-  LocalLogTailWatchArgs
-} from '../../../shared/file-content/local-log-tail-types'
+import type { FileWatchApi } from '../../../shared/file-watch/file-watch-types'
+import type { LocalLogTailApi } from './local-log-tail-api'
 import type { SshMutationExpectation } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { LocalFileAccess } from '../../../shared/file-access/local-file-access'
 import type { RemoteFilePreviewAddress } from '../../../shared/file-preview/remote-file-preview-address'
@@ -59,8 +55,10 @@ export type ExportApi = {
   htmlToPdf: (args: { html: string; title: string }) => Promise<PdfExportResult>
 }
 
+type FsWatchAndLogTailApi = FileWatchApi & LocalLogTailApi
+
 export type FilesystemApi = {
-  fs: {
+  fs: FsWatchAndLogTailApi & {
     getPathForFile?: (file: File) => string
     prepareDroppedPaths: (args: PrepareDroppedPathsRequest) => Promise<PreparedDroppedPaths>
     readFileChunk: (args: {
@@ -109,10 +107,6 @@ export type FilesystemApi = {
       isImage?: true
       size?: number
     } | null>
-    readLocalLogTail: (args: LocalLogTailReadArgs) => Promise<LocalLogTailReadResult>
-    startLocalLogTail: (args: LocalLogTailWatchArgs) => Promise<void>
-    stopLocalLogTail: (args: { subscriptionId: string }) => Promise<void>
-    onLocalLogTailChanged: (callback: (payload: LocalLogTailChangedPayload) => void) => () => void
     downloadFile: (args: {
       filePath: string
       connectionId: string

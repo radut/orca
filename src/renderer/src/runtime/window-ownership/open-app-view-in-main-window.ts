@@ -47,6 +47,9 @@ function applyMainWindowViewRequest(request: OpenInMainWindowRequest): void {
     case 'activity':
       store.openActivityPage()
       return
+    case 'agents':
+      store.openAgentWallPage()
+      return
     case 'app-update':
       store.setUpdateCardCollapsed(false)
   }

@@ -755,106 +755,101 @@ describe('the share guard', () => {
       liveTabCount: 0,
       liveLeafCount: 0
     })
-    const shared = new Set([
-      'runtimeId',
-      'rendererGraphEpoch',
-      'graphStatus',
-      'authoritativeWindowId',
-      'liveTabCount',
-      'liveLeafCount',
-      'runtimeProtocolVersion',
-      'minCompatibleRuntimeClientVersion',
-      'capabilities',
-      'appVersion',
-      'protocolVersion',
-      'minCompatibleMobileVersion'
-    ])
+    const shared = new Set(
+      'runtimeId rendererGraphEpoch graphStatus authoritativeWindowId liveTabCount liveLeafCount runtimeProtocolVersion minCompatibleRuntimeClientVersion capabilities appVersion protocolVersion minCompatibleMobileVersion'.split(
+        ' '
+      )
+    )
     expect(Object.keys(status ?? {}).filter((key) => !shared.has(key))).toEqual([])
   })
 
   // The whole share surface, read off each method's own decision: a change here is a security review.
   it('shares exactly these methods, each scoped one with its view', () => {
     // The shared agent's connectors are teammate-connectors.test.ts's.
-    const connectors = /^(bots\.(composio|googleSetup|slack|tools)|google|webhooks)\./
-    const shared = botShareMethodNames().filter((name) => !connectors.test(name))
-    expect(shared.sort()).toEqual([
-      'agentSession.cancel',
-      'agentSession.currentRequests',
-      'agentSession.earlierOperations',
-      'agentSession.find',
-      'agentSession.history',
-      'agentSession.item',
-      'agentSession.liveTextShown',
-      'agentSession.modelCatalog',
-      'agentSession.options',
-      'agentSession.queuedMessageDelete',
-      'agentSession.queuedMessageEditHold',
-      'agentSession.queuedMessageMove',
-      'agentSession.queuedMessageSend',
-      'agentSession.queuedMessageUpdate',
-      'agentSession.queuedMessagesResume',
-      'agentSession.queuedMessagesSendAll',
-      'agentSession.readCardStates',
-      'agentSession.readVisual',
-      'agentSession.readVisualImage',
-      'agentSession.respondToApproval',
-      'agentSession.respondToQuestion',
-      'agentSession.send',
-      'agentSession.setOption',
-      'agentSession.setTargetSelection',
-      'agentSession.subscribe',
-      'agentSession.subscribeStatus',
-      'agentSession.unsubscribe',
-      'agentSession.writeCardState',
-      'agentSessionAttachment.read',
-      'agentSessionAttachment.readTextChunk',
-      'agentSessionAttachment.uploadAbort',
-      'agentSessionAttachment.uploadAppend',
-      'agentSessionAttachment.uploadCommit',
-      'agentSessionAttachment.uploadStart',
-      'agentSessionAttachment.uploadStream',
-      'botShare.provisionPhone',
-      'botShare.revokePhone',
-      'bots.activity',
-      'bots.agentChoices',
-      'bots.avatar.read',
-      'bots.chat.open',
-      'bots.chat.reset',
-      'bots.chatTree',
-      'bots.chats',
-      'bots.chats.own',
-      'bots.chats.search',
-      'bots.discord.state',
-      'bots.github.state',
-      'bots.items.owner.comment',
-      'bots.items.owner.list',
-      'bots.items.owner.mark',
-      'bots.items.owner.opened',
-      'bots.items.owner.reassign',
-      'bots.items.owner.show',
-      'bots.items.owner.snooze',
-      'bots.items.owner.status',
-      'bots.linear.state',
-      'bots.list',
-      'bots.offer.answer',
-      'bots.roster',
-      'bots.session.start',
-      'bots.update',
-      'files.list',
-      'files.read',
-      'files.readChunk',
-      'files.readDir',
-      'files.readPreview',
-      'files.searchPaths',
-      'files.stat',
-      'files.watch',
-      'pairing.getEndpoints',
-      'pairing.provisionRelay',
-      'status.get'
-    ])
-    const scoped = ALL_RPC_METHODS.filter(
-      (method) => method.share !== 'not-shared' && method.share.kind === 'scoped'
-    ).map((method) => method.name)
+    const shared = botShareMethodNames().filter(
+      (name) => !/^(bots\.(composio|googleSetup|slack|tools)|google|webhooks)\./.test(name)
+    )
+    expect(shared.sort()).toEqual(
+      [
+        'agentSession.cancel',
+        'agentSession.currentRequests',
+        'agentSession.earlierOperations',
+        'agentSession.find',
+        'agentSession.history',
+        'agentSession.item',
+        'agentSession.liveTextShown',
+        'agentSession.modelCatalog',
+        'agentSession.options',
+        'agentSession.queuedMessageDelete',
+        'agentSession.queuedMessageEditHold',
+        'agentSession.queuedMessageMove',
+        'agentSession.queuedMessageSend',
+        'agentSession.queuedMessageUpdate',
+        'agentSession.queuedMessagesResume',
+        'agentSession.queuedMessagesSendAll',
+        'agentSession.readCardStates',
+        'agentSession.readVisual',
+        'agentSession.readVisualImage',
+        'agentSession.respondToApproval',
+        'agentSession.respondToQuestion',
+        'agentSession.send',
+        'agentSession.setOption',
+        'agentSession.setTargetSelection',
+        'agentSession.subscribe',
+        'agentSession.subscribeStatus',
+        'agentSession.subscribeTurnCompletions',
+        'agentSession.unsubscribe',
+        'agentSession.writeCardState',
+        'agentSessionAttachment.read',
+        'agentSessionAttachment.readTextChunk',
+        'agentSessionAttachment.uploadAbort',
+        'agentSessionAttachment.uploadAppend',
+        'agentSessionAttachment.uploadCommit',
+        'agentSessionAttachment.uploadStart',
+        'agentSessionAttachment.uploadStream',
+        'bots.agentChoices',
+        'bots.avatar.read',
+        'bots.chat.open',
+        'bots.chat.reset',
+        'bots.chatTree',
+        'bots.chats',
+        'bots.chats.own',
+        'bots.chats.search',
+        'bots.items.owner.comment',
+        'bots.items.owner.list',
+        'bots.items.owner.mark',
+        'bots.items.owner.opened',
+        'bots.items.owner.reassign',
+        'bots.items.owner.show',
+        'bots.items.owner.snooze',
+        'bots.items.owner.status',
+        'bots.list',
+        'bots.offer.answer',
+        'bots.roster',
+        'bots.session.start',
+        'botShare.provisionPhone',
+        'botShare.revokePhone',
+        'pairing.getEndpoints',
+        'pairing.provisionRelay',
+        'status.get',
+        'bots.activity',
+        'bots.discord.state',
+        'bots.github.state',
+        'bots.linear.state',
+        'files.list',
+        'files.read',
+        'files.readChunk',
+        'files.readDir',
+        'files.readPreview',
+        'files.searchPaths',
+        'files.stat',
+        'files.watch',
+        'bots.update'
+      ].sort()
+    )
+    const scoped = ALL_RPC_METHODS.flatMap((m) =>
+      m.share !== 'not-shared' && m.share.kind === 'scoped' ? [m.name] : []
+    )
     expect(scoped.sort()).toEqual([...BOT_SHARE_SCOPED_METHODS].sort())
   })
 })

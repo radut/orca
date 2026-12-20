@@ -47,7 +47,7 @@ type Entry = MobileSessionTabEntry<MobileSessionTabRow>
 const entryTabKey = (entry: Entry): string =>
   entry.kind === 'split' ? entry.key : desktopTabKey(entry.tab.tab)
 
-/** Every tab in the workspace, in the tab bar's order; tap one to go there, × to close it, hold to move it. */
+/** Every tab in the workspace, in the tab bar's order; tap one to go there, × to close it (a bot's Home has none), hold to move it. */
 // Memoized: a session update that leaves the tabs alone redraws the sidebar's shell, not every row.
 export const MobileSessionSidebarTabs = memo(function MobileSessionSidebarTabs({
   activeSessionTabId,
@@ -159,9 +159,9 @@ export const MobileSessionSidebarTabs = memo(function MobileSessionSidebarTabs({
           .filter(Boolean)
           .join(', ')}
         current={row.tab.id === activeSessionTabId}
-        closeLabel={closeLabel(row.title)}
+        closeLabel={row.botAvatar ? undefined : closeLabel(row.title)}
         onPress={() => onPick(row.tab)}
-        onClose={() => closeRows(row.tab.id, [row])}
+        onClose={row.botAvatar ? undefined : () => closeRows(row.tab.id, [row])}
         onCurrentLayout={onCurrentLayout}
       >
         <SidebarRowMark

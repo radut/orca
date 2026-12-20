@@ -4,7 +4,7 @@ import { Laptop } from 'lucide-react-native'
 import { MobileStateButton, MobileStateView } from '../../components/feedback/MobileStateView'
 import { MobilePendingButton } from '../../components/controls/MobilePendingButton'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { useClipboardWriter } from '../../platform/clipboard/clipboard'
+import { useMobileCopyFeedback } from '../../platform/clipboard/use-mobile-copy-feedback'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { triggerError } from '../../platform/haptics/haptics'
 import { radii, spacing, type } from '../../theme/mobile-theme'
@@ -44,9 +44,9 @@ export function MobileBrowserClientHostState({
   onToast: (message: string, durationMs?: number) => void
 }) {
   const t = useMobileTranslation()
+  const { copyText, copiedText, copiedLabel, copyAnnouncement } = useMobileCopyFeedback()
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
-  const clipboard = useClipboardWriter()
   const [viewingScreenshot, setViewingScreenshot] = useState(false)
   const [loadingHere, setLoadingHere] = useState(false)
   const copyableUrl = isBlankBrowserUrl(url) ? null : url
@@ -87,28 +87,31 @@ export function MobileBrowserClientHostState({
     : null
   const copyAction = copyableUrl
     ? {
-        label: t('session.linkActionSheet.copyLink', 'Copy link'),
+        label:
+          copiedText === copyableUrl
+            ? copiedLabel
+            : t('session.linkActionSheet.copyLink', 'Copy link'),
         onPress: () => {
-          void clipboard.writeText(copyableUrl).then(
-            () => onToast(t('session.sheets.linkCopied', 'Link copied')),
-            () => {
-              triggerError()
-              onToast(t('session.sheets.copyLinkFailed', "Couldn't copy link"), 1500)
-            }
-          )
+          void copyText(copyableUrl, () => {
+            triggerError()
+            onToast(t('session.sheets.copyLinkFailed', "Couldn't copy link"), 1500)
+          })
         }
       }
     : null
   if (!screenshotPageId && !loadHere) {
     return (
-      <MobileStateView
-        icon={Laptop}
-        title={title}
-        message={externalUrl ?? url}
-        action={openAction ?? copyAction}
-        secondaryAction={openAction ? copyAction : null}
-        bottomInset={bottomInset}
-      />
+      <>
+        {copyAnnouncement}
+        <MobileStateView
+          icon={Laptop}
+          title={title}
+          message={externalUrl ?? url}
+          action={openAction ?? copyAction}
+          secondaryAction={openAction ? copyAction : null}
+          bottomInset={bottomInset}
+        />
+      </>
     )
   }
   const loadHereNote = device
@@ -151,55 +154,58 @@ export function MobileBrowserClientHostState({
     }
   }
   return (
-    <MobileStateView
-      icon={Laptop}
-      title={title}
-      message={externalUrl ?? url}
-      bottomInset={bottomInset}
-    >
-      <View style={styles.asks}>
-        {screenshotPageId ? (
-          <MobilePendingButton
-            label={
-              device
-                ? t('browser.clientHost.seeScreenshotNamed', 'See screenshot from {{device}}', {
-                    device
-                  })
-                : t('browser.clientHost.seeScreenshot', 'See screenshot')
-            }
-            onPress={() => setViewingScreenshot(true)}
-            disabled={loadingHere}
-            numberOfLines={0}
-            style={styles.primary}
-            labelStyle={styles.primaryLabel}
-            spinnerColor={colors.bgBase}
-          />
-        ) : null}
-        {loadHere ? (
-          <MobilePendingButton
-            label={t('browser.clientHost.loadHere', 'Load here')}
-            accessibilityHint={loadHereNote}
-            pending={loadingHere}
-            onPress={() => void runLoadHere()}
-            numberOfLines={0}
-            style={screenshotPageId ? styles.secondary : styles.primary}
-            labelStyle={screenshotPageId ? styles.secondaryLabel : styles.primaryLabel}
-            spinnerColor={screenshotPageId ? colors.textSecondary : colors.bgBase}
-          />
-        ) : null}
-        {loadHere ? (
-          <Text style={styles.note} importantForAccessibility="no">
-            {loadHereNote}
-          </Text>
-        ) : null}
-        {openAction || copyAction ? (
-          <View style={styles.links}>
-            {openAction ? <MobileStateButton {...openAction} inRow /> : null}
-            {copyAction ? <MobileStateButton {...copyAction} inRow /> : null}
-          </View>
-        ) : null}
-      </View>
-    </MobileStateView>
+    <>
+      {copyAnnouncement}
+      <MobileStateView
+        icon={Laptop}
+        title={title}
+        message={externalUrl ?? url}
+        bottomInset={bottomInset}
+      >
+        <View style={styles.asks}>
+          {screenshotPageId ? (
+            <MobilePendingButton
+              label={
+                device
+                  ? t('browser.clientHost.seeScreenshotNamed', 'See screenshot from {{device}}', {
+                      device
+                    })
+                  : t('browser.clientHost.seeScreenshot', 'See screenshot')
+              }
+              onPress={() => setViewingScreenshot(true)}
+              disabled={loadingHere}
+              numberOfLines={0}
+              style={styles.primary}
+              labelStyle={styles.primaryLabel}
+              spinnerColor={colors.bgBase}
+            />
+          ) : null}
+          {loadHere ? (
+            <MobilePendingButton
+              label={t('browser.clientHost.loadHere', 'Load here')}
+              accessibilityHint={loadHereNote}
+              pending={loadingHere}
+              onPress={() => void runLoadHere()}
+              numberOfLines={0}
+              style={screenshotPageId ? styles.secondary : styles.primary}
+              labelStyle={screenshotPageId ? styles.secondaryLabel : styles.primaryLabel}
+              spinnerColor={screenshotPageId ? colors.textSecondary : colors.bgBase}
+            />
+          ) : null}
+          {loadHere ? (
+            <Text style={styles.note} importantForAccessibility="no">
+              {loadHereNote}
+            </Text>
+          ) : null}
+          {openAction || copyAction ? (
+            <View style={styles.links}>
+              {openAction ? <MobileStateButton {...openAction} inRow /> : null}
+              {copyAction ? <MobileStateButton {...copyAction} inRow /> : null}
+            </View>
+          ) : null}
+        </View>
+      </MobileStateView>
+    </>
   )
 }
 

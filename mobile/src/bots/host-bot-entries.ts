@@ -10,18 +10,21 @@ import {
 import { LOCAL_EXECUTION_HOST_ID } from '../../../src/shared/execution-host/execution-host'
 import { parseWorkspaceKey } from '../../../src/shared/workspace/identity/workspace-scope'
 import { composeWorktreeHostIdentity } from '../../../src/shared/worktree/host-qualified-identity'
-import { botLineNameFilter } from './host-bot-line-name-search'
+import * as nameSearch from '../../../src/shared/palette-match/name-search-match'
 import { getWorktreeDotStatus } from '../worktree/workspace-list/workspace-list-ordering'
 import type { WorkspaceListItem, Worktree } from '../worktree/workspace-list/workspace-list-types'
 import { resolveWorktreeHostId } from '../worktree/row-presentation/worktree-host-context-labels'
 import { botStatusLine, mobileBotAvatarSource } from './host-bot-row-facts'
 import { matchBotSearchText } from '../../../src/shared/bots/bot-sidebar-search'
+import {
+  isBotSidebarEntryShown,
+  type BotSidebarView
+} from '../../../src/shared/bots/bot-sidebar-view'
 import { botTemplateText } from '../../../src/shared/bots/bot-template-text'
 import type { ListedHostBots } from './host-bot-listing'
 import {
   drawHostBotGroupEntry,
   hostAgentsByPaneKey,
-  hostBotsById,
   listedHostBotGroups
 } from './host-bot-group-row'
 import { hostBotWorkerLines, type lazyHostBotLineage } from './host-bot-worker-lines'
@@ -44,13 +47,43 @@ import {
 
 export type { HostBotSectionInputs, DrawnBotEntry, BotHostNames }
 
+/** Every ready host's bots, with typo recovery only once no shown bot's workspace matched exactly on
+ *  any host: a match under a bot the options hide shows nothing. */
+export function drawSearchedHostBots(
+  readyHosts: readonly (readonly [ListedHostBots, readonly Worktree[]])[],
+  inputs: HostBotSectionInputs,
+  lineageOf: ReturnType<typeof lazyHostBotLineage>,
+  hosts: BotHostNames,
+  view: Pick<BotSidebarView, 'hidePausedBots' | 'hideSleepingBots'>
+): ReturnType<typeof drawHostBotEntries>[] {
+  const drawHosts = (query: nameSearch.NameSearchQuery | null) =>
+    readyHosts.map(([listing, rows]) =>
+      drawHostBotEntries(listing, rows, inputs, lineageOf, hosts, query)
+    )
+  const exactQuery = nameSearch.prepareNameSearchQuery(inputs.search)
+  const exactHosts = drawHosts(exactQuery)
+  const typoQuery =
+    exactQuery &&
+    !exactHosts.some((host) =>
+      host.drawn.some(
+        (drawn) =>
+          drawn.lineMatched &&
+          isBotSidebarEntryShown(drawn.entry, view, () => drawn.activity.asleep)
+      )
+    )
+      ? nameSearch.withNameSearchTypos(exactQuery)
+      : null
+  return typoQuery ? drawHosts(typoQuery) : exactHosts
+}
+
 /** One host's bots and groups, drawn as rows, and every row identity they take from the projects. */
 export function drawHostBotEntries(
   listing: ListedHostBots,
   hostRows: readonly Worktree[],
   inputs: HostBotSectionInputs,
   lineageOf: ReturnType<typeof lazyHostBotLineage>,
-  hosts: BotHostNames
+  hosts: BotHostNames,
+  nameQuery: nameSearch.NameSearchQuery | null
 ): { drawn: DrawnBotEntry[]; listed: Set<string>; total: number } {
   const shown = inputs.drawRow
   const { hostId } = listing
@@ -69,9 +102,7 @@ export function drawHostBotEntries(
     folderHomes
   )
   const agentByPaneKey = hostAgentsByPaneKey(hostRows)
-  const botsById = (listing.groups?.length ?? 0) > 0 ? hostBotsById(listing.bots) : listing.bots
   const query = inputs.search.trim().toLowerCase()
-  const filterLinesByName = botLineNameFilter(inputs.search)
   // A server's bots aren't in the paired computer's roster.
   const purposes = query && hostId === LOCAL_EXECUTION_HOST_ID ? inputs.purposes : undefined
   const listed = new Set<string>()
@@ -98,7 +129,7 @@ export function drawHostBotEntries(
             offline,
             drawnHome: shown(home.row),
             sectionListKey: `bot-group:${identity(home.row)}`,
-            bots: botsById,
+            bots: listing.bots,
             agentByPaneKey,
             homeRow: home.row,
             homeActivityAt: activityAt([home.row])
@@ -228,13 +259,16 @@ export function drawHostBotEntries(
       }
     }
     const placed = chatItems ?? lines.map(place)
-    const shownLines = filterLinesByName(placed)
+    const shownLines = nameQuery
+      ? placed.filter((l) => nameSearch.nameSearchMatches(nameQuery, [l.row.displayName]))
+      : placed
     if (!nameMatches && !purposeMatch && shownLines.length === 0) {
       continue
     }
     drawn.push({
       entry,
       items: [botRow, ...(listsUnder ? shownLines : [])],
+      ...(nameQuery && shownLines.length > 0 ? { lineMatched: true } : {}),
       // Every listed workspace counts, nested ones too: Hide bot workspaces lists them under this bot alone.
       live:
         !offline &&

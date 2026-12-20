@@ -52,6 +52,9 @@ function createNativeChatMessageTimeFormatter(
     },
     locale
   )
+  /** Always names the day: "Dec 15, 2:15 PM". */
+  const formatDated = (date: Date, now = new Date()): string =>
+    date.getFullYear() === now.getFullYear() ? dateTime.format(date) : dateTimeWithYear.format(date)
 
   return {
     /** `yesterday` wraps the time in the UI language's "Yesterday {{time}}"; without it, yesterday shows its date. */
@@ -62,10 +65,9 @@ function createNativeChatMessageTimeFormatter(
       if (yesterday && isDayBefore(date, now)) {
         return yesterday(time.format(date))
       }
-      return date.getFullYear() === now.getFullYear()
-        ? dateTime.format(date)
-        : dateTimeWithYear.format(date)
+      return formatDated(date, now)
     },
+    formatDated,
     /** For a narrow column: today's time, else only the day, with `yesterday` as its word. */
     formatCompact(date: Date, now = new Date(), yesterday?: string): string {
       if (date.toDateString() === now.toDateString()) {
