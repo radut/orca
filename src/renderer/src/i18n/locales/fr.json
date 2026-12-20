@@ -11382,7 +11382,7 @@
           "c258cb96dc": "Choisir le son de notification",
           "2a2033c388": "Choisissez l'alerte jouée par Orca lors d'une notification bureau.",
           "b6fc369244": "Un terminal en arrière-plan émet un caractère de sonnerie.",
-          "e4b5e909ff": "Désactivez pour couper les alertes de bureau et de téléphone et masquer les points non lus des espaces de travail masqués par les interrupteurs Masquer de la barre latérale.",
+          "e4b5e909ff": "Désactivez pour couper les alertes de bureau et de téléphone et masquer les points non lus des espaces de travail masqués par les interrupteurs Masquer de la barre latérale, sauf Masquer les espaces en veille.",
           "55f901a59b": "Un agent de codage termine et devient inactif.",
           "deff6d30da": "Notifications système natives pour les événements en arrière-plan.",
           "0fadad17ce": "Impossible de lire le son de notification",
