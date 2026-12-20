@@ -128,11 +128,13 @@ export function AppNotificationCards({
       {!stackIntro ? intro : null}
       <NotificationCardStack>
         {stackIntro ? intro : null}
-        <Suspense fallback={null}>
-          <OverlayBoundary boundaryId="overlay.secret-requests" resetKey={activeView}>
-            <SecretRequestCards />
-          </OverlayBoundary>
-        </Suspense>
+        {mainWindow ? (
+          <Suspense fallback={null}>
+            <OverlayBoundary boundaryId="overlay.secret-requests" resetKey={activeView}>
+              <SecretRequestCards />
+            </OverlayBoundary>
+          </Suspense>
+        ) : null}
         {mainWindow && chatUiHereCornerCardOpen ? (
           <Suspense fallback={null}>
             <OverlayBoundary boundaryId="overlay.chat-ui-here-corner-card" resetKey={activeView}>
