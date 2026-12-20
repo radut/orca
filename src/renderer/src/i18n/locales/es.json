@@ -37289,8 +37289,7 @@
     "runsOn": "Se ejecuta en {{name}}",
     "kindLine": "Tipo: {{kind}}",
     "poolLine": "Grupo: {{pool}}",
-    "openInFleet": "Haz clic para verlo en Fleet",
-    "localCoordinator": "{{local}} · coordinador"
+    "openInFleet": "Haz clic para verlo en Fleet"
   },
   "forms": {
     "required": "Este campo es obligatorio.",
