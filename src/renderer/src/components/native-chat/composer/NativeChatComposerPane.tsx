@@ -11,6 +11,7 @@ import { useNativeChatDraftEvents } from './editor/use-native-chat-draft-events'
 import { useNativeChatComposerRecall } from '../drafts/use-native-chat-composer-recall'
 import { useNativeChatLaunchDraftAdoption } from '../drafts/use-native-chat-launch-draft-adoption'
 import { useNativeChatComposerMentions } from '../native-chat-composer-room'
+import { nativeChatMentionScope } from './pickers/use-native-chat-host-sessions'
 import { NativeChatComposerRoomProvider } from '../NativeChatComposerRoomProvider'
 import { NativeChatComposerDetails } from './controls/NativeChatComposerDetails'
 import { NativeChatComposerField } from './editor/NativeChatComposerField'
@@ -134,9 +135,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       })
     const { completeItem } = picker
     const mentions = useNativeChatComposerMentions(room, draft, picker, {
-      terminalTabId,
-      structuredWorktreeId: structuredTransport?.worktreeId,
-      caret,
+      ...nativeChatMentionScope(terminalTabId, structuredTransport, paneKey, targetPtyId),
+      caretState,
       notices
     })
 
@@ -378,7 +378,11 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
         data-native-chat-composer-scope={draftScopeKey}
         data-composer-has-notices={hasNotices ? '' : undefined}
       >
-        <NativeChatComposerRoomProvider mentions={mentions} uploadCtx={up.uploadCtx}>
+        <NativeChatComposerRoomProvider
+          mentions={mentions}
+          uploadCtx={up.uploadCtx}
+          hostScope={{ terminalTabId, structuredWorktreeId: structuredTransport?.worktreeId }}
+        >
           <NativeChatComposerField
             {...{ draftScopeKey, textareaRef, sideChat, draft, disabled, hasPty, canSend }}
             positionTarget={editSession ? undefined : terminalTabId}
