@@ -8,6 +8,7 @@ const MOBILE_FLEET_RPC_METHODS = [
   'orchestration.fleetEvents',
   'orchestration.fleetSubscribe',
   'orchestration.fleetRefresh',
+  'orchestration.fleetHostMemory',
   'orchestration.fleetHostDrain',
   'orchestration.fleetHostUndrain',
   'orchestration.fleetHostAway',
