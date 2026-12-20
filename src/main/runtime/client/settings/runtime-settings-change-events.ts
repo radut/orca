@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { RuntimeClientEvent } from '../../../../shared/remote-runtime/session-graph/runtime-client-events'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
+import { installCustomAcpAgentSettings } from '../../../acp/custom/custom-acp-agent-registry'
 
 /** Tells clients which top-level settings changed, so a phone re-reads only what it shows. */
 export function publishSettingsChanges(
@@ -22,4 +23,13 @@ export function publishSettingsChanges(
       emit({ type: 'settingsChanged', keys })
     }
   })
+}
+
+/** Publishes setting changes to clients and keeps the host's custom ACP agents in sync. */
+export function watchRuntimeSettings(
+  store: Pick<RuntimeStore, 'getSettings' | 'onSettingsChanged'> | null,
+  emit: (event: RuntimeClientEvent) => void
+): void {
+  publishSettingsChanges(store, emit)
+  installCustomAcpAgentSettings(store)
 }
