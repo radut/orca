@@ -1,6 +1,7 @@
 import { useSubmitAttempt } from '@/components/ui/field-error'
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
 import type { AutomationRunSessionClose } from '../../../../../shared/automations/history/automation-run-session'
+import type { AutomationRunsOn } from '../../../../../shared/automations/automation-runs-on'
 import React from 'react'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { selectAgentLaunchRouteView } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
@@ -73,6 +74,8 @@ export type AutomationDraft = {
   reuseSession: boolean
   /** Absent on a new automation: its runs follow the Settings defaults. */
   runSessionClose?: AutomationRunSessionClose
+  /** With the worker fleet on, where its runs go; null or absent: this computer (or the bot's choice). */
+  runsOn?: AutomationRunsOn | null
   precheckCommand: string
   precheckTimeoutSeconds: string
   preset: AutomationSchedulePreset

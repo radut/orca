@@ -1,0 +1,36 @@
+import {
+  AUTOMATION_RUN_FAILURE_COPY as EN,
+  type AutomationRunFailureCode
+} from '../../../src/shared/automations/history/automation-run-failure-copy'
+import type { Translate } from '../i18n/mobile-i18n'
+import type { MobileAutomationRun } from './automation-reply-schema'
+
+type FleetRunFailureCode = Extract<AutomationRunFailureCode, `fleet${string}`>
+
+/** Sentences for runs the fleet could not place or lost a worker under. */
+export const FLEET_RUN_FAILURE_COPY: Record<
+  FleetRunFailureCode,
+  (params: MobileAutomationRun['errorParams'], t: Translate) => string | null
+> = {
+  fleetNeedsProject: (_params, t) =>
+    t('automations.runFailures.fleetNeedsProject', EN.fleetNeedsProject),
+  fleetNotPlaced: (params, t) => {
+    const reason = params?.reason
+    return typeof reason === 'string'
+      ? t('automations.runFailures.fleetNotPlaced', EN.fleetNotPlaced, { reason })
+      : null
+  },
+  fleetWorkerLost: (params, t) => {
+    const host = params?.host
+    return typeof host === 'string'
+      ? t('automations.runFailures.fleetWorkerLost', EN.fleetWorkerLost, { host })
+      : null
+  },
+  fleetWorkerFailed: (params, t) => {
+    const host = params?.host
+    const reason = params?.reason
+    return typeof host === 'string' && typeof reason === 'string'
+      ? t('automations.runFailures.fleetWorkerFailed', EN.fleetWorkerFailed, { host, reason })
+      : null
+  }
+}
