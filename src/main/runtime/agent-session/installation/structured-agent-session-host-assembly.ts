@@ -36,6 +36,7 @@ import { installProviderRelayDurability } from '../../../provider-relay/app-prov
 import { installProviderRelayRecords } from '../../../provider-relay/provider-relay-placed-records'
 import type { StructuredAgentAdapterContext } from './structured-agent-runtime-registration-types'
 import { STRUCTURED_AGENT_RUNTIME_REGISTRATIONS } from './structured-agent-runtime-registrations'
+import { customAcpLateRegistrations } from './custom-acp-late-registrations'
 import { createStructuredAgentSessionLifecycleDelivery } from '../lifecycle/structured-agent-session-lifecycle-delivery'
 import { createStructuredAgentSessionDispatchFollowUps } from '../lifecycle/structured-agent-session-dispatch-followups'
 import type { CatalogOwner } from '../model-catalog/structured-agent-model-catalog-wiring'
@@ -58,7 +59,7 @@ export async function installOnJournal(
     // An agent that publishes an observed exit only after its own close work drains it here.
     drainObservedExits: async () => {
       await Promise.all(
-        registrations.map(({ adapter }) => adapter.drainObservedExits?.() ?? Promise.resolve())
+        custom.allAdapters().map((adapter) => adapter.drainObservedExits?.() ?? Promise.resolve())
       )
     }
   })
@@ -77,9 +78,11 @@ export async function installOnJournal(
   const registrations = STRUCTURED_AGENT_RUNTIME_REGISTRATIONS.map(
     ({ definition, createAdapter }) => ({ definition, adapter: createAdapter(context) })
   )
-  const agents = new StructuredAgentRegistry(registrations)
+  const custom = customAcpLateRegistrations(context, registrations)
+  const agents = new StructuredAgentRegistry(registrations, custom.late)
   const adapter = new StructuredAgentSessionAdapterRouter(agents, async () => {
-    await Promise.all(registrations.map((registration) => registration.adapter.closeAll()))
+    custom.closing()
+    await Promise.all(custom.allAdapters().map((adapter) => adapter.closeAll()))
   })
   const providerNaming = createStructuredAgentSessionProviderNaming({
     adapter,
