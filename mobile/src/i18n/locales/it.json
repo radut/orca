@@ -308,7 +308,6 @@
       "versions": "{{installed}} → {{latest}}",
       "addsModels": "{{versions}} · aggiunge {{models}}",
       "update": "Aggiorna",
-      "commandCopied": "Comando copiato",
       "commandNotCopied": "Impossibile copiare il comando",
       "title": "Aggiornamenti",
       "updateAll": "Aggiorna tutti",
@@ -6176,10 +6175,7 @@
       "itemMissing": "L’elemento non si trova su questo computer."
     },
     "activity": {
-      "loading": "Caricamento attività…",
-      "unavailable": "L’attività non è disponibile su questo host.",
-      "readFailedTitle": "Impossibile caricare l’attività",
-      "unavailableTitle": "Attività non disponibile"
+      "loading": "Caricamento attività…"
     },
     "automations": {
       "couldNotFinish": "Impossibile terminare",
@@ -6241,7 +6237,6 @@
       "orcaAccount": "Account Orca",
       "folder": "Cartella",
       "copyPath": "Copia percorso",
-      "pathCopied": "Percorso copiato",
       "copyFailed": "Impossibile copiare",
       "withAccess": "{{service}} {{people}} con accesso",
       "requests_one": "{{count}} richiesta",
@@ -6995,13 +6990,11 @@
       "showFewer": "Mostra meno",
       "title": "Chat",
       "search": "Cerca chat e worker",
-      "noMatch": "Nessuna chat o worker corrisponde.",
       "empty": "Le chat secondarie, i thread Slack e Linear e le esecuzioni delle automazioni compaiono qui, ciascuna con i worker che avvia.",
       "newTag": "Nuovo",
       "olderStep": "Mostra altri 8 · {{count}} più vecchi",
       "older": "Mostra {{count}} più vecchi",
       "terminalRunDesktopOnly": "Esecuzione nel terminale · aprila in Automazioni sul computer",
-      "searchFailed": "Impossibile cercare nelle chat di questo bot.",
       "searchRetry": "Riprova",
       "handedOverInline": "trasferito",
       "fromClosedChatInline": "da chat chiusa",
@@ -7257,7 +7250,6 @@
       },
       "empty": {
         "title": "Ancora nessun elemento",
-        "body": "Quando {{bot}} prende in carico qualcosa per te, compare qui con quello che sta facendo e quello che gli serve da te.",
         "needsYou": "Niente richiede te.",
         "allClear": "Niente richiede te",
         "filtered": "Nessun elemento corrisponde."
@@ -8140,7 +8132,6 @@
         "originAnonymous": "Da un link condiviso",
         "back": "Indietro",
         "continue": "Continua",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
         "link": "Link",
         "paste": "Incolla",
         "have": "Hai già questo bot",
@@ -8405,7 +8396,6 @@
         "install": "Orca non è ancora installato in {{workspace}}. Un amministratore Linear lo installa una volta per tutti.",
         "copyForAdmin": "Copia link amministratore",
         "installing": "In attesa dell’installazione…",
-        "copied": "Link copiato.",
         "connectTitle": "Connettiti a Linear",
         "close": "Chiudi",
         "tryIt": "Provalo su qualsiasi issue Linear",
