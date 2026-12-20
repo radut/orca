@@ -1322,6 +1322,7 @@ import {
   LiveTextShownParams,
   SubscribeParams
 } from './structured-agent-session/structured-agent-session-subscribe-params'
+import { TurnUndoParams } from './structured-agent-session/structured-agent-session-turn-undo-params'
 import { CancelUsageLimitContinueParams } from './structured-agent-session/usage-limit-continue-params'
 import { CreateAgentSessionParams, EnsureAgentSessionParams } from './terminal/agent-session-params'
 import { TerminalInferCodexQuestionSkip } from './terminal/terminal-codex-question-params'
@@ -1664,6 +1665,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.subscribeTurnCompletions': SubscribeTurnCompletionsParams,
   'agentSession.threadGoal': ThreadGoalParams,
   'agentSession.toolCaller': ToolCallerParams,
+  'agentSession.turnUndo': TurnUndoParams,
   'agentSession.unsubscribe': UnsubscribeParams,
   'agentSession.writeCardState': WriteCardStateParams,
   'agentSessionAttachment.read': AttachmentReadParams,

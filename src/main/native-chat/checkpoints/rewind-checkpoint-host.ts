@@ -18,6 +18,7 @@ import {
   workspaceScopesOverlap,
   type WorkspaceScope
 } from './rewind-checkpoint-workspace-scope'
+import { createTurnUndoHost } from './turn-undo/turn-undo-host'
 
 export type StructuredAgentSessionRewindCheckpoints = {
   captureTurnBaseline: (
@@ -45,6 +46,8 @@ export type StructuredAgentSessionRewindCheckpoints = {
     upstream?: StructuredAgentSessionHostDeps['observeCommittedRows']
   ) => NonNullable<StructuredAgentSessionHostDeps['observeCommittedRows']>
   deleteSessionCheckpoints: (sessionId: string) => Promise<void>
+  turnUndo: ReturnType<typeof createTurnUndoHost>['turnUndo']
+  turnUndoCompletionSubscriber: ReturnType<typeof createTurnUndoHost>['turnCompletionSubscriber']
 }
 
 export function createStructuredAgentSessionRewindCheckpoints(
@@ -111,6 +114,23 @@ export function createStructuredAgentSessionRewindCheckpoints(
     }
   }
 
+  const sessionActive = async (sessionId: string, signal?: AbortSignal): Promise<boolean> => {
+    const { deps, sessions, conversationDelivery, runtimeState, clientDelivery } = readHost()
+    return (
+      (runtimeState.startFlights?.has(sessionId) ?? false) ||
+      (conversationDelivery?.loop.isRunning(sessionId) ?? false) ||
+      runtimeState.hasDeliveryWork(sessionId) ||
+      clientDelivery.childWorkOpen(sessionId) ||
+      (
+        await hostStructuredAgentSessionCurrentWork(
+          { store: deps.store, sessions },
+          sessionId,
+          signal
+        ).catch(() => null)
+      )?.working() === true
+    )
+  }
+
   const isWorkspaceBusy = async (
     cwd: string,
     wslDistro: string | null,
@@ -120,7 +140,7 @@ export function createStructuredAgentSessionRewindCheckpoints(
     if (signal?.aborted) {
       return false
     }
-    const { deps, sessions, conversationDelivery, runtimeState, clientDelivery } = readHost()
+    const { deps, sessions, runtimeState } = readHost()
     const targetRecord = deps.store.getRecord(excludingSessionId)
     const targetWorkspaceId = targetRecord?.location.workspaceId
     const targetDistro = normalizeWorkspaceWslDistro(cwd, wslDistro)
@@ -166,30 +186,27 @@ export function createStructuredAgentSessionRewindCheckpoints(
           overlaps = workspaceScopesOverlap(targetScope, otherScope)
         }
       }
-      if (!overlaps) {
-        continue
-      }
-      const active =
-        (runtimeState.startFlights?.has(otherId) ?? false) ||
-        (conversationDelivery?.loop.isRunning(otherId) ?? false) ||
-        runtimeState.hasDeliveryWork(otherId) ||
-        clientDelivery.childWorkOpen(otherId) ||
-        (
-          await hostStructuredAgentSessionCurrentWork(
-            { store: deps.store, sessions },
-            otherId,
-            signal
-          ).catch(() => null)
-        )?.working() === true
-      if (active) {
+      if (overlaps && (await sessionActive(otherId, signal))) {
         return true
       }
     }
     return false
   }
 
+  const turnUndo = createTurnUndoHost({
+    getService,
+    providerOf: (sessionId) => readHost().deps.store.getRecord(sessionId)?.provider,
+    workspaceOf: (sessionId) => readHost().deps.store.getRecord(sessionId)?.location.workspaceId,
+    sessionActive: (sessionId) => sessionActive(sessionId),
+    isWorkspaceBusy
+  })
+
   return {
+    turnUndo: turnUndo.turnUndo,
+    turnUndoCompletionSubscriber: turnUndo.turnCompletionSubscriber,
     captureTurnBaseline: async (sessionId, clientMessageId, signal, skipSnapshot) => {
+      // Every new send ends the pending turn's claim to an after-turn checkpoint, captured or not.
+      turnUndo.beforeBaseline(sessionId)
       const { deps } = readHost()
       const record = deps.store.getRecord(sessionId)
       const shouldCapture =
@@ -226,14 +243,16 @@ export function createStructuredAgentSessionRewindCheckpoints(
         }
         return
       }
-      await getService().captureTurnBaseline({
-        sessionId,
+      const turn = {
         itemId: agentJournalSubmissionKey(clientMessageId),
         cwd: dir.cwd,
         wslDistro: dir.wslDistro,
-        ...(workspaceId !== undefined ? { workspaceId } : {}),
-        signal
-      })
+        ...(workspaceId !== undefined ? { workspaceId } : {})
+      }
+      await getService().captureTurnBaseline({ sessionId, ...turn, signal })
+      if (!signal?.aborted) {
+        turnUndo.afterBaseline(sessionId, turn)
+      }
     },
     checkRewindCheckpoint: (sessionId, itemId, signal) =>
       getService().checkRewindCheckpoint({ sessionId, itemId, isWorkspaceBusy, signal }),
@@ -265,9 +284,15 @@ export function createStructuredAgentSessionRewindCheckpoints(
           : removed
         if (toPrune.length > 0) {
           void getService().pruneAfterRewind(sessionId, toPrune)
+          void turnUndo.pruneAfterRewind(sessionId, toPrune)
         }
       }
     },
-    deleteSessionCheckpoints: (sessionId) => getService().deleteSessionCheckpoints(sessionId)
+    deleteSessionCheckpoints: async (sessionId) => {
+      await Promise.all([
+        getService().deleteSessionCheckpoints(sessionId),
+        turnUndo.deleteSessionCheckpoints(sessionId)
+      ])
+    }
   }
 }
