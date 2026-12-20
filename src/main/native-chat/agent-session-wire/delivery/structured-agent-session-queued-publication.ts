@@ -1,6 +1,6 @@
 import { restoreJournalSqlFailure } from '../../agent-session-journal/journal-sql-failure'
 import {
-  QUEUED_MESSAGE_PAUSED_SEND_FAILED,
+  queuedMessagePausedReasonFields,
   type AgentSessionQueueBatchBlock,
   type AgentSessionQueuedMessage,
   type AgentSessionQueuePause
@@ -124,10 +124,7 @@ function computePublishedQueuedMessages(
       ...(!journalDomainAdmittedPersonal(row) ? { unattended: true as const } : {}),
       ...(itemOwner ? { itemOwner } : {}),
       ...(held ? { paused: true as const } : {}),
-      // Unknown stored reasons remain plain holds.
-      ...(held && row.holdReason === QUEUED_MESSAGE_PAUSED_SEND_FAILED
-        ? { pausedReason: row.holdReason }
-        : {}),
+      ...(held ? queuedMessagePausedReasonFields(row.holdReason) : {}),
       ...(row.state === 'returned' ? { returnedReason: row.returnedReason } : {}),
       ...(returnedRejection ? { returnedRejection } : {}),
       ...(steers ? { steers: true as const } : {}),

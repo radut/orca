@@ -193,7 +193,7 @@ export function applyJournalSqlSendAdmission(
       staleMail = queue && next.kind === 'selected' && next.owed === 'stale'
     }
   }
-  queue ||= operation.owesWork === true
+  queue ||= operation.owesWork === true || operation.holdReason !== undefined
   if (failedTurn && queue) {
     return staleMail
       ? empty({
@@ -247,7 +247,8 @@ export function applyJournalSqlSendAdmission(
             ? { optionsAgent: eligibility.record.provider }
             : {}),
           targetSelection: input.targetSelection,
-          deliveryMode: operation.deliveryMode,
+          deliveryMode: operation.holdReason !== undefined ? 'queue' : operation.deliveryMode,
+          ...(operation.holdReason !== undefined ? { holdReason: operation.holdReason } : {}),
           steerIntoTurnItemId: operation.steerIntoTurnItemId,
           unattended: !operation.fromPerson,
           ...(input.origin === 'client' ? { requireAttachments: true as const } : {})

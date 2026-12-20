@@ -171,6 +171,7 @@ export async function attemptStructuredAgentSessionSend(args: {
     expectedRuntimeFence: fence,
     body,
     ...(entry.delivery ? { delivery: entry.delivery } : {}),
+    ...(entry.sendAt !== undefined ? { sendAt: entry.sendAt } : {}),
     ...(entry.options ? { options: entry.options } : {}),
     ...(entry.selection !== undefined ? { selection: entry.selection } : {}),
     ...(sendOptionsAgent ? { optionsAgent: sendOptionsAgent } : {}),

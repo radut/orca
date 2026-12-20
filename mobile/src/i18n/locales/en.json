@@ -4645,7 +4645,9 @@
       "couldNotSend": "Couldn't send",
       "couldNotSendRetryAfterTurn": "Couldn't send · retry after this turn",
       "sendFailedWaitForAgent": "Couldn't send — tap Send to retry once the agent finishes",
-      "stoppedBeforeSent": "Stopped before it was sent"
+      "stoppedBeforeSent": "Stopped before it was sent",
+      "scheduledMissed": "Not sent — its time passed at {{time}}",
+      "scheduledSends": "Sends {{time}}"
     },
     "offlineQueue": {
       "failed": "Couldn't send — tap Send to retry",
