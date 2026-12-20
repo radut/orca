@@ -11,6 +11,7 @@ import {
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import {
   activeWorkspaceRowFilterKeys,
+  getWorkspaceStatusOnHost,
   type WorkspaceRowFilters
 } from '../../../../../../shared/workspace-view/workspace-row-filters'
 import { resolveVisibleWorkspaceHostIds } from '../../../../../../shared/workspace-view/workspace-host-visibility'
@@ -38,6 +39,11 @@ import { createSleepingSweepHiddenCheck } from './sleeping-sweep-visibility'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { readBotHiddenWorktreeIdentities } from '@/components/bots/use-bot-listed-worktree-identities'
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
+import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
+import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+
+// Mirrors WorktreeList's model choice: desktop windows list main's feed (plan-sidebar-feed-rows.ts).
+const SIDEBAR_LISTS_MAIN_FEED = ORCA_SIDEBAR_INPUTS_IS_MAIN && !isPairedWebClientWindow()
 
 export type SidebarWorktreeFilters = ReturnType<typeof useSidebarWorktreeFilters>
 
@@ -96,8 +102,14 @@ const REVEAL_WORKSPACE: Record<keyof WorkspaceRowFilters, (context: RevealContex
       state.setShowSleepingWorkspaces(true)
     }
   },
-  hideWorkspacesByStatus: ({ state, worktree }) => {
-    const status = getWorkspaceStatus(worktree, selectWorkspaceStatusesForHost(state, worktree))
+  hideWorkspacesByStatus: ({ state, worktree, repo, targetHostId }) => {
+    // Resolve as the list hiding the row does: folders and main's feed keep a runtime row's own id.
+    const status =
+      parseWorkspaceKey(worktree.id)?.type === 'folder'
+        ? getWorkspaceStatusOnHost(worktree, targetHostId, state.workspaceStatuses)
+        : SIDEBAR_LISTS_MAIN_FEED
+          ? getWorkspaceStatusOnHost(worktree, repo ? targetHostId : null, state.workspaceStatuses)
+          : getWorkspaceStatus(worktree, selectWorkspaceStatusesForHost(state, worktree))
     if (state.hiddenWorkspaceStatusIds.includes(status)) {
       state.setHiddenWorkspaceStatusIds(
         state.hiddenWorkspaceStatusIds.filter((id) => id !== status)
