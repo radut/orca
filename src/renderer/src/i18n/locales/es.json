@@ -16024,6 +16024,7 @@
           "terminalPaddingX": "Relleno horizontal",
           "terminalPaddingY": "Relleno vertical",
           "terminalScrollOnUserInput": "Desplazar al final al escribir",
+          "terminalAgentExitResumePrompt": "Ofrecer reanudar un agente que se detuvo",
           "terminalScrollSensitivity": "Velocidad de desplazamiento normal",
           "terminalThemeDark": "Tema de terminal",
           "terminalThemeLight": "Tema claro de terminal",
@@ -25151,7 +25152,9 @@
         "copyOnSelectDescription": "Copia automáticamente el texto seleccionado en terminales y chats.",
         "scrollOnUserInputDescription": "Salta a la salida más reciente al escribir o pegar.",
         "4ed43d5060": "Recortar sangría al copiar",
-        "4c690cdfc3": "Desplazar al final al escribir"
+        "4c690cdfc3": "Desplazar al final al escribir",
+        "agentExitResumeTitle": "Ofrecer reanudar un agente que se detuvo",
+        "agentExitResumeDescription": "Cuando un agente en un terminal falla, se cierra a la fuerza o pierde su terminal, preguntar si reanudar su conversación. Una salida normal solo lo ofrece en una línea."
       },
       "terminal": {
         "clipboard": {
@@ -25195,7 +25198,11 @@
           "drop": "soltar",
           "accessibility": "accesibilidad",
           "washedOut": "descolorido",
-          "fastScroll": "desplazamiento rápido"
+          "fastScroll": "desplazamiento rápido",
+          "crash": "fallo",
+          "session": "sesión",
+          "resume": "reanudar",
+          "exit": "salir"
         },
         "claudeCodeThemeSync": {
           "description": "Sincroniza los colores de Claude Code en este equipo, incluso fuera de Orca. Desactívalo para restaurar el tema anterior. Elegir un tema en Claude Code detiene la sincronización.",
@@ -28626,6 +28633,19 @@
       "gotIt": "Entendido"
     },
     "inputAriaLabel": "Entrada de terminal",
+    "agentExit": {
+      "resumePreviousChat": "Reanudar chat anterior",
+      "terminalEndedTitle": "El terminal terminó mientras {{agent}} se ejecutaba",
+      "terminalEndedDetail": "El proceso del terminal terminó con el código de salida {{code}}. Su salida se conserva.",
+      "exited": "{{agent}} salió.",
+      "resumeBody": "Reanuda el chat anterior para continuar la conversación en este terminal.",
+      "killed": "{{agent}} fue terminado a la fuerza (salida {{code}}, a menudo por falta de memoria)",
+      "stoppedBySignal": "{{agent}} fue detenido por {{signal}}",
+      "exitedWithCode": "{{agent}} salió con el código {{code}}",
+      "resuming": "Reanudando {{agent}}…",
+      "starting": "Iniciando una nueva sesión de {{agent}}…",
+      "startNewSession": "Iniciar nueva sesión"
+    },
     "close": {
       "queuedTitle": "¿Detener el trabajo en estas pestañas?",
       "queuedWarning": "Desactivar las confirmaciones afecta a todas las solicitudes de cierre pendientes.",
