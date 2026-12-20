@@ -21,9 +21,9 @@ export const MCP_COMMAND_SPECS: CommandSpec[] = [
     booleanFlags: ['read-only'],
     notes: [
       'Add it to an MCP client as a command: `claude mcp add orca -- orca mcp serve`, `codex mcp add orca -- orca mcp serve`, or `{ "command": "orca", "args": ["mcp", "serve"] }` in Cursor and others.',
-      'Tools: list_hosts, list_projects, list_workspaces, list_chats, read_chat and wait_for_chat read; start_chat, send_message and stop_chat change things and are marked so clients ask first. --read-only offers only the reading tools.',
+      'Tools: list_hosts, list_projects, list_workspaces, list_agents, list_models, list_chats, read_chat, read_terminal, wait_for_chat and workspace_status read; create_workspace, start_chat, send_message and stop_chat change things and are marked so clients ask first. --read-only offers only the reading tools.',
       'Each tool takes an optional host from list_hosts, so chats on paired Orca servers work too; --environment picks the host used when a call names none.',
-      'A started chat runs with your Orca settings for that agent, and its approvals show in Orca and on paired phones.'
+      'A started chat runs with your Orca settings for that agent, and its approvals and questions show in Orca and on paired phones; the tools report them but never answer them.'
     ],
     examples: ['orca mcp serve', 'orca mcp serve --read-only']
   },
