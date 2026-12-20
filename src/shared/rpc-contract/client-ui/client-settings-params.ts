@@ -19,6 +19,7 @@ import { PR_AUTO_REFRESH_CADENCES } from '../../source-control/hosted-review/rev
 import { HOST_OWNED_SETTING_UPDATE_SHAPE } from '../../settings/host-owned-settings'
 import { HostChatNamingUpdateSchema } from '../../settings/host-chat-naming-settings'
 import { HOST_CHAT_PREFERENCE_UPDATE_SHAPE } from '../../settings/host-chat-preferences'
+import { HOST_TERMINAL_PREFERENCE_UPDATE_SHAPE } from '../../settings/host-terminal-preferences'
 
 export const TaskProviderParam = lazyZodSchema(() =>
   z.custom<TaskProvider>(isTaskProvider, {
@@ -122,6 +123,7 @@ export const SettingsUpdate = lazyZodSchema(() =>
     .object({
       ...HOST_OWNED_SETTING_UPDATE_SHAPE,
       ...HOST_CHAT_PREFERENCE_UPDATE_SHAPE,
+      ...HOST_TERMINAL_PREFERENCE_UPDATE_SHAPE,
       machineName: z.string().trim().max(MACHINE_NAME_MAX_LENGTH).optional(),
       worktreeVisibilityDefaults: WorktreeVisibilityDefaultsUpdate.optional(),
       defaultTuiAgent: z
