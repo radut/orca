@@ -33,7 +33,10 @@ function FleetSection({ hostId, navigate }: { hostId: string; navigate: (path: s
   const fleet = useMobileFleet(client, state === 'connected')
   const joinable = useOptionalRouteCapability(WORKER_JOIN_CAPABILITY)
   const fleetPath = `/h/${encodeURIComponent(hostId)}/fleet`
-  const hosts = (fleet.snapshot?.hosts.items ?? []).filter((h) => h.environmentId !== 'local')
+  // Fleet workers only: a paired server that is a remote host stays in the full screen's own list.
+  const hosts = (fleet.snapshot?.hosts.items ?? []).filter(
+    (h) => h.environmentId !== 'local' && h.fleetRole !== 'remote'
+  )
   const live = hosts.filter((h) => h.leaseState === 'live').length
   const away = hosts.length - live
   const pools = fleet.snapshot?.pools.items.length ?? 0
