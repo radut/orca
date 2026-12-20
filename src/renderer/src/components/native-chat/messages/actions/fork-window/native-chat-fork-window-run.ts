@@ -1,4 +1,5 @@
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
+import { useAppStore } from '@/store'
 import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { ExecutionHostId } from '../../../../../../../shared/execution-host/execution-host'
 import {
@@ -33,6 +34,8 @@ export type NativeChatForkWindowSelection = {
   runAs: NativeChatForkRunAs
   newWorktree: { name: string; displayName: string; base: NativeChatWorktreeForkBase }
   task: string
+  /** The forked chat's name; empty keeps the name the host gives it. */
+  chatName: string
 }
 
 /** The exact copy on the chat's own host: the paths the fork menu always took. */
@@ -40,11 +43,11 @@ async function runSameHostFork(
   source: NativeChatForkWindowSource,
   selection: NativeChatForkWindowSelection
 ): Promise<boolean> {
-  const { throughItemId, draft, workspace } = selection
+  const { throughItemId, draft, workspace, chatName } = selection
   const report = { target: source.target, sessionId: source.sessionId, label: source.label }
   const subagent = selection.runAs === 'subagent'
   if (workspace.kind === 'this') {
-    void source.request(throughItemId, undefined, undefined, draft)
+    void source.request(throughItemId, undefined, undefined, draft, chatName)
     return true
   }
   if (workspace.kind === 'new-worktree') {
@@ -57,6 +60,7 @@ async function runSameHostFork(
       name: selection.newWorktree.name,
       displayName: selection.newWorktree.displayName,
       mode: subagent ? 'subagent' : 'worktree',
+      chatName,
       ...(draft ? { draft } : {}),
       ...(subagent ? { subagent: { ...report, task: selection.task } } : {})
     })
@@ -67,11 +71,11 @@ async function runSameHostFork(
     if (question === null) {
       return false
     }
-    void source.request(throughItemId, { question }, destination)
+    void source.request(throughItemId, { question }, destination, undefined, chatName)
     return true
   }
   activateAndRevealWorktree(workspace.worktreeId, { sidebarRevealBehavior: 'auto' })
-  void source.request(throughItemId, undefined, destination, draft)
+  void source.request(throughItemId, undefined, destination, draft, chatName)
   return true
 }
 
@@ -96,8 +100,29 @@ async function forkTargetWorktree(
   })
 }
 
-/** Runs the confirmed fork; false keeps the window open, because nothing was created. */
+// The window closes before its fork starts, so a reopened one must not start the same fork again.
+const running = new Set<string>()
+
+/** Runs the confirmed fork after its window closed; false when nothing was created or the same
+ *  fork is still running. */
 export async function runNativeChatForkWindow(
+  source: NativeChatForkWindowSource,
+  selection: NativeChatForkWindowSelection,
+  signal?: AbortSignal
+): Promise<boolean> {
+  const key = `${source.sessionId}\n${selection.throughItemId}`
+  if (running.has(key)) {
+    return false
+  }
+  running.add(key)
+  try {
+    return await runConfirmedFork(source, selection, signal)
+  } finally {
+    running.delete(key)
+  }
+}
+
+async function runConfirmedFork(
   source: NativeChatForkWindowSource,
   selection: NativeChatForkWindowSelection,
   signal?: AbortSignal
@@ -114,6 +139,7 @@ export async function runNativeChatForkWindow(
   if (route === 'recap' && recap === null) {
     return false
   }
+  const shownAtClick = useAppStore.getState().activeWorktreeId
   const worktreeId = await forkTargetWorktree(source, selection)
   if (worktreeId === null) {
     return false
@@ -127,6 +153,7 @@ export async function runNativeChatForkWindow(
           hostLabel: selection.hostLabel,
           targetWorktreeId: worktreeId,
           openAs: selection.openAs,
+          name: selection.chatName,
           ...(selection.draft ? { draft: selection.draft } : {}),
           ...(signal ? { signal } : {})
         })
@@ -136,6 +163,8 @@ export async function runNativeChatForkWindow(
           hostId: selection.hostId,
           openAs: selection.openAs,
           worktreeId,
+          name: selection.chatName,
+          reveal: useAppStore.getState().activeWorktreeId === shownAtClick,
           ...(selection.draft ? { draft: selection.draft } : {}),
           ...(signal ? { signal } : {})
         })

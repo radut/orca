@@ -21,12 +21,19 @@ import {
   createUnopenedRootRecovery,
   type UnopenedRootRecovery
 } from './structured-agent-session-unopened-root-recovery'
+import { hostLowMemoryGate } from './structured-agent-session-low-memory-gate'
+import {
+  createScheduledSendRelease,
+  type ScheduledSendReleaseDeps
+} from './structured-agent-session-scheduled-sends'
 export type { AccountSwitchVerdict } from './structured-agent-session-switch-verdicts'
 
 export type UsageLimitSweepDeps = UsageLimitContinueDeps & {
   accountSwitch?: ReturnType<typeof createAccountSwitchController>
   unopenedRoots?: UnopenedRootRecovery
   stopRootCommits?: () => void
+  /** Rides the sweep's timer: other host-held sends that wait for a time. */
+  onTick?: () => void
 }
 
 export type UsageLimitDeliveryHooks = {
@@ -39,9 +46,10 @@ export type UsageLimitDeliveryHooks = {
 
 export function start(
   context: StructuredAgentSessionMutationContext,
-  host: Parameters<typeof usageLimitContinueHostCalls>[0] & {
-    reconcileRestartLeases?: () => Promise<void>
-  },
+  host: Parameters<typeof usageLimitContinueHostCalls>[0] &
+    Pick<ScheduledSendReleaseDeps, 'queuedMessageSend'> & {
+      reconcileRestartLeases?: () => Promise<void>
+    },
   {
     conversationDelivery,
     clientDelivery: delivery,
@@ -65,6 +73,31 @@ export function start(
   const readLoaded = (id: string) => delivery.readUsageLimitCut(id, true)
   let limit: StructuredAgentSessionUsageLimitContinue | undefined
   const hasUnreconciled = () => context.deps.store.hasUnreconciledLease()
+  const agentBusy = (id: string): boolean => {
+    const child = context.sessions.get(id)?.child
+    return (
+      conversationDelivery.hasPendingWake(id) ||
+      runtimeState.hasDeliveryWork(id) ||
+      (child != null &&
+        (child.phase === 'starting' ||
+          context.childWorkOpen(id) ||
+          context.deps.journalDatabase.isSessionActive(id)))
+    )
+  }
+  const scheduledSends = createScheduledSendRelease({
+    database: db,
+    logger: context.deps.logger,
+    now: context.now,
+    settling: hasUnreconciled,
+    chatOpen: (id) => isUsageLimitChatOpen(context.deps.store, id),
+    fence: (id) => context.deps.store.getConversation(id)?.currentFence,
+    agentBusy,
+    usageLimited: (id) => limit?.blocksSend(id) ?? Promise.resolve(false),
+    serialize: context.serialize,
+    openConversation: context.openConversation,
+    memory: hostLowMemoryGate(context),
+    queuedMessageSend: host.queuedMessageSend
+  })
   const unopenedRoots = createUnopenedRootRecovery({
     openDeps: context.deps,
     store: context.deps.store,
@@ -115,20 +148,11 @@ export function start(
       readLoaded,
       delivery.reobserveTurnEnd
     ),
-    agentBusy: (id) => {
-      const child = context.sessions.get(id)?.child
-      return (
-        conversationDelivery.hasPendingWake(id) ||
-        runtimeState.hasDeliveryWork(id) ||
-        (child != null &&
-          (child.phase === 'starting' ||
-            context.childWorkOpen(id) ||
-            context.deps.journalDatabase.isSessionActive(id)))
-      )
-    },
+    agentBusy,
     hasLiveAgent: (id) => context.sessions.get(id)?.child != null,
     unopenedRoots,
     stopRootCommits: db.onSessionCommit(unopenedRoots.committed),
+    onTick: scheduledSends.tick,
     now: context.now
   })
   conversationDelivery.pendingGoneRunRepairs?.bindRecovered((id) => limit?.recovered(id))

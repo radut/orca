@@ -16,7 +16,10 @@ import {
   QueuedMessageActionParams,
   QueuedMessagesResumeParams
 } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
-import { QueuedMessagesSendAllParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-core-params'
+import {
+  QueuedMessageScheduleParams,
+  QueuedMessagesSendAllParams
+} from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-core-params'
 import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-continue-params'
 import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-rename-params'
 import {
@@ -102,6 +105,17 @@ export const STRUCTURED_AGENT_SESSION_QUEUED_METHODS = [
     params: QueuedMessageMoveParams,
     handler: async (params, ctx) =>
       requireSessionHost(ctx, params.envelope.sessionId).queuedMessageMove(callerFor(ctx), params)
+  }),
+  defineMethod({
+    name: 'agentSession.queuedMessageSchedule',
+    permission: 'workspace',
+    share: SHARE_BY_ENVELOPE_SESSION,
+    params: QueuedMessageScheduleParams,
+    handler: async (params, ctx) =>
+      requireSessionHost(ctx, params.envelope.sessionId).queuedMessageSchedule(
+        callerFor(ctx),
+        params
+      )
   }),
   defineMethod({
     name: 'agentSession.queuedMessagesResume',

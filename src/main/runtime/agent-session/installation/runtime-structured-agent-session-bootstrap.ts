@@ -27,6 +27,7 @@ import { structuredAgentSettingGates } from '../launch/structured-agent-setting-
 import { structuredChatWorkspaceTrustDecision } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import { claudeCliFlagSupport } from '../../../claude/cli-capabilities/claude-cli-flag-support'
 import { nativeChatIdleStopMs } from '../../../../shared/native-chat/settings/native-chat-idle-stop'
+import { nativeChatLowMemoryHoldMib } from '../../../../shared/native-chat/settings/native-chat-low-memory-hold'
 import type { prWatchWorkspaceSources } from '../lifecycle/pr-watch-workspace-sources'
 import { workerDockFailureSink } from '../../orchestration/dock/worker-dock-provider-failures'
 import { botStructuredSessionWiring } from '../../../bots/bot-structured-session-wiring'
@@ -37,6 +38,7 @@ import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { hostAntigravityChatCanSwitchAccount } from '../../../antigravity/antigravity-chat-can-switch-account'
 import { acpAutoVersionFallbackAllowed } from '../../../acp/launch/acp-launch-registry'
 import type { StructuredAgentSessionStatusSink } from '../../../native-chat/agent-session-wire/observations/structured-agent-session-status-ownership'
+import { sharedInstructionsFor } from '../../../../shared/agent-instructions/shared-instructions'
 import { workspaceRecordGone } from '../../workspaces/catalog/workspace-record-gone'
 
 type StructuredHostDeps = Exclude<
@@ -147,6 +149,10 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         logger
       )
     )
+    const botDeps = context.botStructuredSessionHostDeps(
+      () => context.requireStore(),
+      botStructuredSessionWiring
+    )
     return {
       legacySessionTabIds: context.legacySessionTabIds,
       teammateHomeBots: context.teammateHomeBots,
@@ -154,16 +160,20 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       claimKeyId: context.claimKeyId,
       logger,
       ...context.structuredAgentCatalogDependencies(),
-      ...context.botStructuredSessionHostDeps(
-        () => context.requireStore(),
-        botStructuredSessionWiring
-      ),
+      ...botDeps,
+      resolveSessionSharedInstructions: (record) =>
+        sharedInstructionsFor(
+          context.requireStore().getSettings(),
+          botDeps.isBotHome(record.location.workspaceId) ||
+            isStructuredWorkerChat(context.getOrchestrationDbIfAvailable(), record)
+        ),
       claudeCliFlags: claudeCliFlagSupport,
       usageLimitAutoContinue: context.usageLimitAutoContinueHostDeps(),
       isWorkspaceGone: (workspaceId, hostId) =>
         workspaceRecordGone(context.requireStore(), workspaceId, hostId),
       idleSweep: {
         idleMs: () => nativeChatIdleStopMs(context.requireStore().getSettings()),
+        lowMemoryHoldMib: () => nativeChatLowMemoryHoldMib(context.requireStore().getSettings()),
         onTick: context.onIdleSweepTick
       },
       idleCompaction: {

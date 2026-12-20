@@ -11,6 +11,8 @@ import type { AgentProviderSessionMetadata } from '../../../../shared/agent-sess
 import { paneRestartLaunchConfig } from '../../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
 import type { AgentSessionResumeClaim } from './agent-session-resume-claims'
 import { withoutStoppedPaneTerminal } from './stopped-pane-terminal'
+import { stillCurrentLater, stillCurrentNow } from './restart-still-current'
+import { structuredResumeAllowed } from './restart-structured-ownership'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 import { personWorkspacePartition } from '../../../../shared/workspace-session/teammate-homes-session-partition'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
@@ -100,6 +102,10 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       if (!resume) {
         return { ok: false, reason: 'no_resume_command' }
       }
+      // A chat's own resume names its conversation directly, past the terminal input checks.
+      if (session.keepLaunchModel && !(await structuredResumeAllowed(resume.command, this))) {
+        return { ok: false, reason: 'busy' }
+      }
       const ownPaneKey = makePaneKey(tabId, pane.leafId)
       const resumed = providerSession ? { agent: session.agent, providerSession } : null
       // Held from before the live-pane check, so no other resume can start this conversation
@@ -137,11 +143,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       if (seedCapture.busy) {
         return refuse('busy')
       }
-      if (
-        !(await Promise.resolve()
-          .then(stillCurrent)
-          .catch(() => false))
-      ) {
+      if (!(await stillCurrentLater(stillCurrent))) {
         return refuse('busy')
       }
       // A conversation started outside Orca holds no claim; it may have appeared during that await.
@@ -156,6 +158,10 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
           this.paneOfPty(current).paneKey !== recorded.paneKey
         ) {
           return 'not_local'
+        }
+        // A synchronous stillCurrent is asked again at the stop itself: a cancel may land during the awaits since.
+        if (stillCurrentNow(stillCurrent) === false) {
+          return 'busy'
         }
         return this.restartRefusalBeforeStop(current) ?? (beforeStop(current) ? null : 'busy')
       }

@@ -122,11 +122,20 @@ export class StructuredAgentSessionUsageLimitContinue {
 
   tick = (): Promise<void> => this.schedule.tick()
 
+  /** A send now would meet the chat's usage limit, so Orca's own send waits like a queued one. */
+  blocksSend = async (id: string): Promise<boolean> => {
+    const read = await this.cold.read(id)
+    return isUsageLimitCutStillBlocked(id, this.activeCut(id, read), this.holds, this.deps.now())
+  }
+
   start(): void {
     this.shown = new Set(openUsageLimitChats(this.deps.host.store))
     this.shown.forEach((id) => this.deps.unopenedRoots?.mark(id))
     this.deps.unopenedRoots?.tick()
-    this.timer = setInterval(() => void this.tick(), 10_000)
+    this.timer = setInterval(() => {
+      void this.tick()
+      this.deps.onTick?.()
+    }, 10_000)
     this.timer.unref?.()
     this.stopAccounts = this.deps.host.usageLimitAutoContinue?.subscribeAccounts?.(this.tick)
     this.stopSettings = subscribeUsageLimitSettings({

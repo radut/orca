@@ -17,7 +17,6 @@ import type { NativeChatPaneForks } from '@/components/native-chat/messages/acti
 import { useAppStore } from '@/store'
 import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { NativeChatForkWindowHost } from './fork-window/NativeChatForkWindow'
-import { useNativeChatOrcaStopView } from '../notices/native-chat-orca-stop-context'
 import { nativeChatWorktreeForkSourceBranch } from './native-chat-worktree-fork'
 import { useNativeChatWorktreeForkRequest } from './native-chat-worktree-fork-requests'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
@@ -43,6 +42,10 @@ function openChatWorkspaceId(sessionId: string, fallback: string): string {
   )
 }
 import {
+  NativeChatTurnUndoContext,
+  useNativeChatTurnUndoSurface
+} from '@/components/native-chat/tools/diffs/turn-undo/native-chat-turn-undo-context'
+import {
   NativeChatWaitingAgentMailContext,
   NativeChatWaitingAgentMailRowsContext,
   type NativeChatWaitingAgentMail
@@ -55,6 +58,8 @@ export function NativeChatRowActionsProvider({
   chat,
   forks,
   messages,
+  working,
+  usageLimited,
   children
 }: {
   /** With the composer's transport: card clicks and other transcript sends go through it. */
@@ -70,14 +75,17 @@ export function NativeChatRowActionsProvider({
   forks: NativeChatPaneForks
   /** The transcript a Fork window cuts from. */
   messages: readonly NativeChatMessage[]
+  /** The chat is working, so no finished turn's files may be undone yet. */
+  working: boolean
+  /** Every Fork window, however it opens, suggests another agent at a usage limit. */
+  usageLimited: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   const worktreeId = useNativeChatTabOwnerWorktreeId(pane.tabId)
   const { agent, target } = pane
-  // Every Fork window, however it opens, suggests another agent at a usage limit.
-  const usageLimited = useNativeChatOrcaStopView().usageLimitTurnItemId !== null
   useNativeChatWorktreeForkRequest(pane.tabId, forks.fork?.openWorktreeForkLatest)
   const followUp = useNativeChatFollowUpSend(pane.transport, agent)
+  const turnUndo = useNativeChatTurnUndoSurface(target, pane.sessionId, agent, working)
   // An unreachable host cannot open the source, so its divider shows plain words until it returns.
   const sourceOpenable = useAppStoreWithHostStatuses(
     (state, statuses) =>
@@ -110,7 +118,7 @@ export function NativeChatRowActionsProvider({
             <NativeChatWaitingAgentMailContext.Provider value={chat.waitingAgentMail}>
               <NativeChatWaitingAgentMailRowsContext.Provider value={chat.waitingAgentRows}>
                 <NativeChatFollowUpSendContext value={followUp}>
-                  {children}
+                  <NativeChatTurnUndoContext value={turnUndo}>{children}</NativeChatTurnUndoContext>
                 </NativeChatFollowUpSendContext>
               </NativeChatWaitingAgentMailRowsContext.Provider>
             </NativeChatWaitingAgentMailContext.Provider>

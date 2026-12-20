@@ -59,6 +59,27 @@ function sniffedImageType(bytes: Uint8Array): string {
   return type || (startsWithSvgRoot(bytes, bytes.byteLength) ? 'image/svg+xml' : '')
 }
 
+// Counted as it streams, since a missing or wrong Content-Length must not let it fill memory; null
+// once past the limit, read no further.
+async function readBoundedBlob(response: Response): Promise<Blob | null> {
+  if (Number(response.headers.get('content-length')) > PREVIEW_IMAGE_MAX_BYTES) {
+    void response.body?.cancel()
+    return null
+  }
+  const reader = response.body?.getReader()
+  const pieces: Uint8Array<ArrayBuffer>[] = []
+  let total = 0
+  for (let read = await reader?.read(); read && !read.done; read = await reader?.read()) {
+    total += read.value.byteLength
+    if (total > PREVIEW_IMAGE_MAX_BYTES) {
+      void reader?.cancel()
+      return null
+    }
+    pieces.push(read.value)
+  }
+  return new Blob(pieces)
+}
+
 // orca-media has no fetch support; main reads it only for the renderer that minted the URL.
 async function readPreviewImageBlob(src: string): Promise<Blob> {
   const pieces: Uint8Array<ArrayBuffer>[] = []
@@ -105,7 +126,11 @@ async function fetchImageBlob(src: string): Promise<Blob | 'unreadable' | null> 
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`.trim())
   }
-  const blob = await response.blob()
+  const blob = await readBoundedBlob(response)
+  // Too large to keep whole: save the PNG of what is shown instead.
+  if (!blob) {
+    return null
+  }
   const type = sniffedImageType(
     new Uint8Array(await blob.slice(0, PREVIEW_RANGE_READ_MAX_BYTES).arrayBuffer())
   )

@@ -466,6 +466,7 @@ const NOT_LAYOUT_WRITES = new Set([
   'agentSession.queuedMessageDelete',
   'agentSession.queuedMessageEditHold',
   'agentSession.queuedMessageMove',
+  'agentSession.queuedMessageSchedule',
   'agentSession.queuedMessageSend',
   'agentSession.queuedMessageUpdate',
   'agentSession.queuedMessagesResume',
@@ -493,6 +494,7 @@ const NOT_LAYOUT_WRITES = new Set([
   'agentSession.skipAsyncQuestions',
   'agentSession.threadGoal',
   'agentSession.toolCaller',
+  'agentSession.turnUndo',
   'agentSession.unsubscribe'
 ])
 

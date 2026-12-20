@@ -19,6 +19,8 @@ export type AgentSessionTabOpen = {
   targetGroupId?: string
   afterTabId?: string
   activate: boolean
+  /** The tab's name before its chat names it, such as a fork's. */
+  label?: string
   /** Today's draw, for a twin main may route to a paired server. */
   drawHere: () => Tab
 }
@@ -32,7 +34,7 @@ export function openAgentSessionTabThroughLayoutOwner(
 ): OpenedAgentSessionTab | null {
   const { worktreeId, sessionId, tabId } = open
   const state = useAppStore.getState()
-  const label = defaultAgentChatLabel(open.agent)
+  const label = open.label ?? defaultAgentChatLabel(open.agent)
   const placement = contentTabOpenPlacement(state, worktreeId, tabId, {
     targetGroupId: open.targetGroupId,
     afterTabId: open.afterTabId,

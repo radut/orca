@@ -105,7 +105,16 @@ function mergeNoteFields(
       copyField(merged, after, key)
     }
   }
-  return merged
+  // A sent mark belongs to the revision that was sent, so the result keeps only a mark for its own text;
+  // a writer that left delivery alone keeps another device's mark on the same text.
+  const isCurrentText = matchesDeliveredDiffComment(merged, current)
+  const sentAt =
+    matchesDeliveredDiffComment(merged, after) && (before.sentAt !== after.sentAt || !isCurrentText)
+      ? after.sentAt
+      : isCurrentText
+        ? current.sentAt
+        : undefined
+  return { ...merged, sentAt }
 }
 
 // Why: a writer's list can predate another device's edits, so apply only what it changed since its base.
@@ -122,8 +131,18 @@ export function mergeDiffCommentMutation(
       return [comment]
     }
     const after = requestedById.get(comment.id)
+    // A person's edit made after the writer's base is not that writer's to remove or reword,
+    // unless the writer is itself a person's edit.
+    const editedSinceBase = comment.updatedAt !== before.updatedAt
     if (!after) {
-      return []
+      return editedSinceBase ? [comment] : []
+    }
+    if (
+      editedSinceBase &&
+      after.updatedAt === before.updatedAt &&
+      !matchesDeliveredDiffComment(after, before)
+    ) {
+      return [comment]
     }
     const beforeJson = JSON.stringify(before)
     if (beforeJson === JSON.stringify(after)) {
@@ -134,9 +153,14 @@ export function mergeDiffCommentMutation(
     ]
   })
   const currentIds = new Set(current.map((comment) => comment.id))
-  const added = requested.filter(
-    (comment) => !baseById.has(comment.id) && !currentIds.has(comment.id)
-  )
+  // New notes, and a person's edit of a note another writer removed meanwhile: what they typed stays.
+  const added = requested.filter((comment) => {
+    if (currentIds.has(comment.id)) {
+      return false
+    }
+    const before = baseById.get(comment.id)
+    return !before || comment.updatedAt !== before.updatedAt
+  })
   return [...retained, ...added]
 }
 

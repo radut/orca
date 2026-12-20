@@ -80,6 +80,9 @@ export class StructuredAgentSessionHost {
     // Collaborators share a logger wrapper that cannot fail the operation it reports.
     this.deps = deps = sessionLogger.withNeverThrowingLogger(deps)
     deps.rewindCheckpoints = this.rewindCheckpoints
+    this.clientDelivery.subscribeTurnCompletions(
+      this.rewindCheckpoints.turnUndoCompletionSubscriber
+    )
     this.clientDelivery.watchAtRestCommands(deps.adapter)
     this.background = new Background(
       deps,
@@ -264,6 +267,7 @@ export class StructuredAgentSessionHost {
   queuedMessageDelete = this.queued.queuedMessageDelete
   queuedMessageMove = this.queued.queuedMessageMove
   queuedMessagesResume = this.queued.queuedMessagesResume
+  queuedMessageSchedule = this.queued.queuedMessageSchedule
   queuedMessageUpdate = this.queued.queuedMessageUpdate
   queuedMessageEditHold = this.queued.queuedMessageEditHold
 
@@ -282,6 +286,7 @@ export class StructuredAgentSessionHost {
 
   rewind = this.mutations.rewind
   checkRewindCheckpoint = this.rewindCheckpoints.checkRewindCheckpoint
+  turnUndo = this.rewindCheckpoints.turnUndo
   deleteSessionCheckpoints = this.rewindCheckpoints.deleteSessionCheckpoints
 
   conversationCommand = this.conversationCommands.run

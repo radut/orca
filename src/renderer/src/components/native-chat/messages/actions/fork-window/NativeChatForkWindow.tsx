@@ -1,6 +1,6 @@
 import { Bot } from 'lucide-react'
 import { NativeChatForkIcon } from '@/components/native-chat/messages/actions/NativeChatForkIcon'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -10,10 +10,12 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useTranslate } from '@/i18n/use-translate'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
+import { AGENT_SESSION_CONVERSATION_NAME_MAX_LENGTH } from '../../../../../../../shared/agent-session/conversation-naming/agent-session-conversation-name'
 import type { NativeChatWorktreeForkDialog } from '../use-native-chat-fork'
 import type { NativeChatForkWindowSource } from './native-chat-fork-window-source'
 import { runNativeChatForkWindow } from './native-chat-fork-window-run'
@@ -38,25 +40,6 @@ export function NativeChatForkWindowHost({
   ) : null
 }
 
-/** Holds the busy flag across `work`; a second press while it runs does nothing. */
-async function runWithBusyFlag(
-  busyRef: { current: boolean },
-  setBusy: (busy: boolean) => void,
-  work: () => Promise<void>
-): Promise<void> {
-  if (busyRef.current) {
-    return
-  }
-  busyRef.current = true
-  setBusy(true)
-  try {
-    await work()
-  } finally {
-    busyRef.current = false
-    setBusy(false)
-  }
-}
-
 function ForkWindow({
   dialog,
   source
@@ -66,33 +49,31 @@ function ForkWindow({
 }): React.JSX.Element {
   const t = useTranslate()
   const id = useId()
-  const state = useNativeChatForkWindowState(source, dialog.mode)
-  const [busy, setBusy] = useState(false)
-  const busyRef = useRef(false)
-  const abortRef = useRef<AbortController | null>(null)
+  const defaultChatName = t(
+    'components.native-chat.fork.window.chatNameDefault',
+    '{{name}} (Fork)',
+    {
+      name: source.label.trim() || getAgentLabel(source.agent)
+    }
+  )
+  const state = useNativeChatForkWindowState(source, dialog.mode, defaultChatName)
   const confirmRef = useRef<HTMLButtonElement | null>(null)
-  // A pane that unmounts mid-copy stops relaying; a host-side transfer expires on its own.
-  useEffect(() => () => abortRef.current?.abort(), [])
   const subagent = state.runAs === 'subagent'
   const fork = (): void => {
     if (!state.ready) {
       return
     }
     const selection = state.selection(dialog.throughItemId, dialog.draft)
-    void runWithBusyFlag(busyRef, setBusy, async () => {
-      const abort = new AbortController()
-      abortRef.current = abort
-      if (await runNativeChatForkWindow(source, selection, abort.signal)) {
-        dialog.close()
-      }
-    })
+    // The window closes at once; the fork's tab, or a toast until it has one, shows its progress.
+    dialog.close()
+    void runNativeChatForkWindow(source, selection)
   }
   const agentLabel = getAgentLabel(state.agent)
   const description =
     state.route === 'recap'
       ? t(
           'components.native-chat.fork.window.recapDescription',
-          '{{agent}} starts with a recap of this chat, up to this point, as its first message. The recap is written here, without asking any model. This chat stays as it is.',
+          '{{agent}} opens with a recap of this chat, up to this point, as an unsent draft for you to review and send. The recap is written here, without asking any model. This chat stays as it is.',
           { agent: agentLabel }
         )
       : state.route === 'relay'
@@ -109,7 +90,7 @@ function ForkWindow({
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open && !busyRef.current) {
+        if (!open) {
           dialog.close()
         }
       }}
@@ -166,9 +147,20 @@ function ForkWindow({
                     )}
             </p>
           ) : null}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${id}-chat-name`}>
+              {t('components.native-chat.fork.window.chatNameLabel', 'Chat name')}
+            </Label>
+            <Input
+              id={`${id}-chat-name`}
+              value={state.chatName}
+              maxLength={AGENT_SESSION_CONVERSATION_NAME_MAX_LENGTH}
+              placeholder={defaultChatName}
+              onChange={(event) => state.setChatName(event.target.value)}
+            />
+          </div>
           <NativeChatForkWindowTargetFields
             id={id}
-            busy={busy}
             hosts={state.hostChoices}
             hostId={state.host.id}
             onHostChange={state.selectHost}
@@ -187,7 +179,6 @@ function ForkWindow({
           />
           <NativeChatForkWindowOpenAsFields
             id={id}
-            busy={busy}
             agent={state.agent}
             surfaces={state.surfaces}
             openAs={state.openAs}
@@ -203,7 +194,6 @@ function ForkWindow({
               slug={state.worktree.slug}
               base={state.worktree.base}
               branch={state.worktree.branch}
-              busy={busy}
               onNameChange={state.worktree.setName}
               onBaseChange={state.worktree.setBase}
             />
@@ -216,7 +206,6 @@ function ForkWindow({
               <Textarea
                 id={`${id}-task`}
                 value={state.task}
-                disabled={busy}
                 rows={4}
                 placeholder={t(
                   'components.native-chat.fork.subagent.taskPlaceholder',
@@ -227,16 +216,14 @@ function ForkWindow({
             </div>
           ) : null}
           <DialogFooter>
-            <Button type="button" variant="outline" disabled={busy} onClick={dialog.close}>
+            <Button type="button" variant="outline" onClick={dialog.close}>
               {t('components.native-chat.fork.worktree.cancel', 'Cancel')}
             </Button>
-            <Button ref={confirmRef} type="submit" disabled={busy || !state.ready}>
+            <Button ref={confirmRef} type="submit" disabled={!state.ready}>
               {subagent ? <Bot className="size-4" /> : <NativeChatForkIcon className="size-4" />}
-              {busy
-                ? t('components.native-chat.fork.window.forking', 'Forking…')
-                : subagent
-                  ? t('components.native-chat.fork.subagent.confirm', 'Start subagent')
-                  : t('components.native-chat.fork.worktree.confirm', 'Fork')}
+              {subagent
+                ? t('components.native-chat.fork.subagent.confirm', 'Start subagent')
+                : t('components.native-chat.fork.worktree.confirm', 'Fork')}
             </Button>
           </DialogFooter>
         </form>

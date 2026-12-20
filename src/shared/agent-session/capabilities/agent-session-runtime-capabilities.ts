@@ -78,6 +78,9 @@ export const AGENT_SESSION_QUEUED_MESSAGE_SKILLS_EDIT_RUNTIME_CAPABILITY =
 
 export const AGENT_SESSION_QUEUED_MESSAGE_REORDER_RUNTIME_CAPABILITY =
   'agent-session.queued-message-reorder.v1' as const
+// Strict send params refuse `sendAt` and older hosts lack queuedMessageSchedule; never offer Send later without it.
+export const AGENT_SESSION_SCHEDULED_SEND_RUNTIME_CAPABILITY =
+  'agent-session.scheduled-send.v1' as const
 // Strict update params accept images only when advertised; otherwise Save edits text alone.
 export const AGENT_SESSION_QUEUED_MESSAGE_IMAGE_EDIT_RUNTIME_CAPABILITY =
   'agent-session.queued-message-image-edit.v1' as const
@@ -107,6 +110,8 @@ export const AGENT_SESSION_REWIND_RECOVERY_CAPABILITY = 'agent-session.rewind-re
 // Why: strict older hosts reject `restoreFiles` on agentSession.rewind and lack agentSession.rewindCheckpoint.
 export const AGENT_SESSION_REWIND_FILES_RUNTIME_CAPABILITY =
   'agent-session.rewind-files.v1' as const
+// Why: older hosts lack agentSession.turnUndo and capture no after-turn checkpoints.
+export const AGENT_SESSION_TURN_UNDO_RUNTIME_CAPABILITY = 'agent-session.turn-undo.v1' as const
 // Why: hosts before this advertise rewind.v1 but refuse agentSession.rewind from a phone.
 export const AGENT_SESSION_PHONE_REWIND_RUNTIME_CAPABILITY =
   'agent-session.rewind.phone.v1' as const
@@ -227,6 +232,7 @@ export const AGENT_SESSION_RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
     AGENT_SESSION_QUEUED_COMMANDS_RUNTIME_CAPABILITY,
     AGENT_SESSION_QUEUED_MESSAGE_EDIT_RUNTIME_CAPABILITY,
     AGENT_SESSION_QUEUED_MESSAGE_REORDER_RUNTIME_CAPABILITY,
+    AGENT_SESSION_SCHEDULED_SEND_RUNTIME_CAPABILITY,
     AGENT_SESSION_QUEUED_MESSAGE_IMAGE_EDIT_RUNTIME_CAPABILITY,
     AGENT_SESSION_QUEUED_MESSAGE_SKILLS_EDIT_RUNTIME_CAPABILITY,
     AGENT_SESSION_CONTINUE_INTERRUPTED_RUNTIME_CAPABILITY,
@@ -240,6 +246,7 @@ export const AGENT_SESSION_RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
     AGENT_SESSION_REWIND_RUNTIME_CAPABILITY,
     AGENT_SESSION_REWIND_RECOVERY_CAPABILITY,
     AGENT_SESSION_REWIND_FILES_RUNTIME_CAPABILITY,
+    AGENT_SESSION_TURN_UNDO_RUNTIME_CAPABILITY,
     AGENT_SESSION_PHONE_REWIND_RUNTIME_CAPABILITY,
     AGENT_SESSION_PHONE_RESTART_RESUME_RUNTIME_CAPABILITY,
     AGENT_SESSION_CONVERSATION_OUTLINE_RUNTIME_CAPABILITY,

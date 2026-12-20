@@ -408,7 +408,15 @@
       "surfaceChat": "Chat",
       "surfaceFooter": "The default for agents {{host}} starts itself, such as from its CLI or orchestration workers.",
       "surfaceTerminal": "Terminal",
-      "surfaceTitle": "Open agents as"
+      "surfaceTitle": "Open agents as",
+      "sharedInstructionsTitle": "Standing instructions",
+      "sharedInstructionsEnabled": "Use standing instructions",
+      "sharedInstructionsText": "Instructions",
+      "sharedInstructionsEmpty": "None",
+      "sharedInstructionsForBots": "Also use for bots and workers",
+      "sharedInstructionsFooter": "Every new agent session on this host gets these. They add to the project's and your own instruction files; where they conflict, the project's rules win. Agents that read instructions only from project files don't get them.",
+      "sharedInstructionsPlaceholder": "Answer briefly.\nNever push without asking.",
+      "sharedInstructionsCount": "{{length}} of {{max}} characters. Applies to new sessions."
     },
     "hostChatPreferences": {
       "openedPullRequests": "Opened pull requests",
@@ -4637,7 +4645,10 @@
       "couldNotSend": "Couldn't send",
       "couldNotSendRetryAfterTurn": "Couldn't send · retry after this turn",
       "sendFailedWaitForAgent": "Couldn't send — tap Send to retry once the agent finishes",
-      "stoppedBeforeSent": "Stopped before it was sent"
+      "stoppedBeforeSent": "Stopped before it was sent",
+      "scheduledMissed": "Not sent — its time passed at {{time}}",
+      "scheduledSends": "Sends {{time}}",
+      "memoryHeld": "Waiting for memory — sends once the computer has memory to spare"
     },
     "offlineQueue": {
       "failed": "Couldn't send — tap Send to retry",
@@ -5232,6 +5243,7 @@
         "opening": "Opening the fork on {{host}}…",
         "offline": "{{host}} isn’t connected. Connect to it, then fork again.",
         "notNow": "This response can’t be forked right now. Wait for the chat to finish, then try again.",
+        "olderAppNewWorktree": "Update the Orca app to fork into a new worktree on this host from here.",
         "noRecap": "There’s nothing in this chat yet to hand to another agent.",
         "tooLarge": "This chat is too large to copy to another host. Fork it with another agent instead.",
         "busy": "{{host}} is copying other chats. Wait a moment, then fork again.",
@@ -5248,7 +5260,10 @@
         "contextCurrent": "Current context (since the last compact or clear)",
         "contextHistory": "Full history up to here",
         "recapNoCopy": "An exact copy can’t reach this host or kind, so {{agent}} starts with a recap of this chat up to here, sent as its first message when you fork.",
-        "forking": "Forking the {{agent}} chat…"
+        "forking": "Forking the {{agent}} chat…",
+        "name": "Chat name",
+        "nameDefault": "{{name}} (Fork)",
+        "notOnScreen": "This chat is no longer on screen, so it wasn’t forked. Open it, then fork again."
       },
       "mark": "Fork ·",
       "markedName": "{{mark}} {{name}}",
@@ -5792,7 +5807,8 @@
     },
     "agentSession": {
       "launchFailed": "Could not open {{agent}} chat.",
-      "launchUnconfirmed": "The {{agent}} chat result could not be confirmed."
+      "launchUnconfirmed": "The {{agent}} chat result could not be confirmed.",
+      "hostUnanswered": "The host didn’t answer. Reconnect, then try again."
     },
     "fileAttachment": {
       "attachFailed": "Couldn't attach that file",
@@ -6560,7 +6576,8 @@
       "status": "Status",
       "stop": "Stop review",
       "title": "Review with AI",
-      "uncommitted": "Uncommitted"
+      "uncommitted": "Uncommitted",
+      "updatesStopped": "Live review updates stopped. Reopen this sheet to resume them."
     }
   },
   "newWorkspace": {

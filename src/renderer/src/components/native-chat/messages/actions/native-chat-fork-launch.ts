@@ -1,5 +1,3 @@
-import { agentSessionForkSourceFailureWords } from '../../../../../../shared/agent-session/failures/agent-session-fork-source-failure-words'
-import { sayAgentSessionFailureTranslated } from '../notices/agent-session-failure-words-text'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
@@ -8,15 +6,15 @@ import { createNonSecureContextUuid } from '../../../../../../shared/identifiers
 import { startStructuredAgentLaunch } from '@/lib/agent-session/launch/structured-agent-session-launch'
 import { captureStructuredLaunchSurfaceAddress } from '@/lib/agent-session/launch/structured-agent-session-launch-surface'
 import type { StructuredLaunchSurfaceAddress } from '@/lib/agent-session/launch/structured-agent-session-launch-record'
-import { STRUCTURED_LAUNCH_FORK_UNSUPPORTED_REFUSAL } from '@/lib/agent-session/launch/structured-agent-session-launch-fork-support'
-import { structuredLaunchFailure } from '@/lib/agent-session/launch/structured-agent-session-launch-failure'
 import type { StructuredPromptDeliveryResult } from '@/lib/agent-session/launch/structured-agent-session-launch-callers'
-import { hostPermissionRefusedText } from '@/lib/agent-session/launch/structured-agent-session-launch-permission-notice'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
+import { StructuredAgentSessionCreateAbandonedError } from '@/lib/agent-session/launch/structured-agent-session-launch-errors'
+import { StructuredAgentSessionLaunchCancelledError } from '@/lib/agent-session/launch/structured-agent-session-launch-recovery'
 import {
-  StructuredAgentSessionCreateAbandonedError,
-  StructuredAgentSessionCreateRefusalError
-} from '@/lib/agent-session/launch/structured-agent-session-launch-errors'
+  forkFailureDetail,
+  reportNativeChatForkFailure,
+  type NativeChatForkFailureShown
+} from './native-chat-fork-failure'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { StructuredAgentSessionForkSource } from '../../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import {
@@ -25,6 +23,17 @@ import {
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { nameForkedStructuredChat } from '@/runtime/native-chat/naming/structured-chat-fork-name'
+import {
+  forgetNativeChatPendingFork,
+  type NativeChatPendingForkMessage
+} from './native-chat-fork-pending'
+import {
+  failNativeChatForkTab,
+  openNativeChatForkTab,
+  settleNativeChatForkTabReady,
+  type NativeChatForkTabChat
+} from './native-chat-fork-tab'
 
 export type NativeChatForkRequest = {
   agent: TuiAgent
@@ -38,6 +47,10 @@ export type NativeChatForkRequest = {
   draft?: string
   /** Starts the same fork again from a failure's toast. */
   retry?: () => void
+  /** Saved as the fork's own name once it exists. */
+  name?: string
+  /** What its tab shows until the chat exists. */
+  pending?: { sourceLabel: string; messages: readonly NativeChatPendingForkMessage[] }
 }
 
 /** Right after the source chat's tab, in that tab's group; read at the click, before the tab can move. */
@@ -82,16 +95,8 @@ export async function launchNativeChatFork(
   request: NativeChatForkRequest & { side?: NativeChatSideChatRequest }
 ): Promise<NativeChatForkOutcome> {
   const question = request.side?.question
-  // A long chat's copy can take a while; the toast says so at once and becomes the failure if any.
-  const progress =
-    request.side === undefined
-      ? toast.loading(
-          translate('components.native-chat.fork.forking', 'Forking the {{agent}} chat…', {
-            agent: structuredAgentLabel(request.agent)
-          })
-        )
-      : undefined
-  const failed = { id: progress, retry: request.retry }
+  const opensTab = request.side === undefined
+  const failed: NativeChatForkFailureShown = { id: undefined, retry: request.retry }
   let launch: ReturnType<typeof startStructuredAgentLaunch>
   try {
     launch = startStructuredAgentLaunch(request.worktreeId, request.agent, {
@@ -99,8 +104,8 @@ export async function launchNativeChatFork(
       executionHostId: executionHostIdFor(request.target),
       forkFrom: request.forkFrom,
       forkRequiresInheritedOriginal: request.forkRequiresInheritedOriginal,
-      // A side chat is selected once it sits beside its source.
-      activate: request.side === undefined,
+      // A fork's tab opens at the click below; a side chat is selected once it sits beside its source.
+      activate: false,
       surfaceAddress: request.surfaceAddress,
       ...(question
         ? { prompt: question, promptKeptByCaller: true as const }
@@ -112,6 +117,58 @@ export async function launchNativeChatFork(
     reportNativeChatForkFailure(request.agent, error, false, failed)
     return question ? { question: 'failed' } : {}
   }
+  const chat: NativeChatForkTabChat = {
+    worktreeId: request.worktreeId,
+    sessionId: launch.sessionId,
+    executionHostId: launch.executionHostId,
+    agent: request.agent
+  }
+  const tabId = opensTab
+    ? openNativeChatForkTab(chat, request.surfaceAddress, {
+        sourceLabel: request.pending?.sourceLabel ?? structuredAgentLabel(request.agent),
+        messages: request.pending?.messages ?? [],
+        ...(request.name ? { name: request.name } : {})
+      })
+    : null
+  // Without a tab to show it, a toast says the fork is on its way and becomes the failure if any.
+  if (opensTab && tabId === null) {
+    failed.id = toast.loading(
+      translate('components.native-chat.fork.forking', 'Forking the {{agent}} chat…', {
+        agent: structuredAgentLabel(request.agent)
+      })
+    )
+  }
+  const settle = (failure: { error: unknown } | null): void => {
+    if (!failure) {
+      if (request.name) {
+        void nameForkedStructuredChat(chat.executionHostId, chat.sessionId, request.name)
+      }
+      if (tabId !== null) {
+        settleNativeChatForkTabReady(chat, request.name ?? structuredAgentLabel(request.agent))
+      }
+      return
+    }
+    if (forkStopped(failure.error)) {
+      forgetNativeChatPendingFork(chat.sessionId)
+      return
+    }
+    const unconfirmed = launch.isVisibilityUnknown()
+    // Retry on the tab rechecks an unconfirmed fork under the same id, so it never makes a second one.
+    const kept =
+      tabId !== null &&
+      failNativeChatForkTab(
+        chat,
+        forkFailureDetail(structuredAgentLabel(request.agent), failure.error),
+        (again) =>
+          void again.then(
+            () => settle(null),
+            (error: unknown) => settle({ error })
+          )
+      )
+    if (!kept) {
+      reportNativeChatForkFailure(request.agent, failure.error, unconfirmed, failed)
+    }
+  }
   const failure = await launch.launchResult.then(
     () => null,
     (error: unknown) => ({ error })
@@ -120,27 +177,40 @@ export async function launchNativeChatFork(
   const delivery = launch.promptDeliveryResult
     ? await sideQuestionDelivery(launch.promptDeliveryResult)
     : undefined
-  const chat = forkChat(launch)
-  if (
-    progress !== undefined &&
-    (!failure || failure.error instanceof StructuredAgentSessionCreateAbandonedError)
-  ) {
-    toast.dismiss(progress)
+  if (failed.id !== undefined && (!failure || forkStopped(failure.error))) {
+    toast.dismiss(failed.id)
   }
   if (delivery === 'unconfirmed') {
+    if (!failure && request.name) {
+      void nameForkedStructuredChat(chat.executionHostId, chat.sessionId, request.name)
+    }
     reportSideQuestion(request.agent, delivery)
-    return { chat, question: delivery }
+    return { chat: forkChat(launch), question: delivery }
   }
-  if (failure && !(failure.error instanceof StructuredAgentSessionCreateAbandonedError)) {
+  settle(failure)
+  if (failure && !forkStopped(failure.error)) {
     const unconfirmed = launch.isVisibilityUnknown()
-    reportNativeChatForkFailure(request.agent, failure.error, unconfirmed, failed)
-    return { ...(unconfirmed ? { chat } : {}), ...(delivery ? { question: delivery } : {}) }
+    return {
+      ...(unconfirmed ? { chat: forkChat(launch) } : {}),
+      ...(delivery ? { question: delivery } : {})
+    }
   }
   // The fork may have said so too, but it stays in the background.
   if (delivery === 'failed') {
     reportSideQuestion(request.agent, delivery)
   }
-  return { ...(failure ? {} : { chat }), ...(delivery ? { question: delivery } : {}) }
+  return {
+    ...(failure ? {} : { chat: forkChat(launch) }),
+    ...(delivery ? { question: delivery } : {})
+  }
+}
+
+/** Left on purpose: its tab closed, or its workspace went away. */
+function forkStopped(error: unknown): boolean {
+  return (
+    error instanceof StructuredAgentSessionCreateAbandonedError ||
+    error instanceof StructuredAgentSessionLaunchCancelledError
+  )
 }
 
 function forkChat(launch: ReturnType<typeof startStructuredAgentLaunch>) {
@@ -193,79 +263,4 @@ function reportSideQuestion(agent: TuiAgent, delivery: 'failed' | 'unconfirmed')
       )
     }
   )
-}
-
-/** Replaces the fork's progress toast, when it has one; only a fork known not to exist offers Retry. */
-function reportNativeChatForkFailure(
-  agent: TuiAgent,
-  error: unknown,
-  unconfirmed: boolean,
-  shown: { id: string | number | undefined; retry: (() => void) | undefined }
-): void {
-  const agentLabel = structuredAgentLabel(agent)
-  if (unconfirmed) {
-    toast.error(
-      translate('components.native-chat.fork.unconfirmed', "{{agent}} couldn't confirm the fork", {
-        agent: agentLabel
-      }),
-      {
-        id: shown.id,
-        description: translate(
-          'components.native-chat.fork.unconfirmedDetail',
-          'It may have opened anyway. Check Session History before forking again.'
-        )
-      }
-    )
-    return
-  }
-  toast.error(
-    translate('components.native-chat.fork.failed', "{{agent}} couldn't fork this chat", {
-      agent: agentLabel
-    }),
-    {
-      id: shown.id,
-      description: forkFailureDetail(agentLabel, error),
-      ...(shown.retry
-        ? {
-            action: {
-              label: translate('components.native-chat.fork.retry', 'Retry'),
-              onClick: shown.retry
-            }
-          }
-        : {})
-    }
-  )
-}
-
-function forkFailureDetail(agentLabel: string, error: unknown): string {
-  const code = error instanceof StructuredAgentSessionCreateRefusalError ? error.code : undefined
-  if (code === STRUCTURED_LAUNCH_FORK_UNSUPPORTED_REFUSAL) {
-    return translate(
-      'components.native-chat.fork.hostUnsupported',
-      'This host runs an older Orca. Update Orca on the host, then try again.'
-    )
-  }
-  if (code === 'structured_agent_session_host_permission') {
-    return hostPermissionRefusedText(agentLabel, 'refused')
-  }
-  const sourceFailure =
-    error instanceof StructuredAgentSessionCreateRefusalError
-      ? agentSessionForkSourceFailureWords(
-          error.message,
-          agentLabel,
-          sayAgentSessionFailureTranslated
-        )
-      : null
-  if (sourceFailure) {
-    return sourceFailure
-  }
-  const causeText = structuredLaunchFailure(error)?.causeText
-  if (causeText) {
-    return causeText
-  }
-  // The host words its own fork refusals ("hasn't finished this response yet").
-  if (code !== undefined && error instanceof Error && error.message && error.message !== code) {
-    return error.message
-  }
-  return translate('components.native-chat.fork.failedDetail', 'Your chat is unchanged. Try again.')
 }

@@ -50,6 +50,15 @@ export function submitPointerThroughChannel(args: {
     if (!state.isCurrentFlight(ptyId, flight)) {
       return
     }
+    if (outcome === 'refused') {
+      // The flight holds until the release lands: settled first, a working edge would mark the mail delivered.
+      try {
+        args.getDb()?.releaseMailboxPointerEnter(ids, target, [MAILBOX_POINTER_WRITE_ATTEMPTED])
+      } catch {
+        setTimeout(() => settleWith(outcome), REFUSED_PROMPT_RETRY_MS).unref?.()
+        return
+      }
+    }
     // Refused mail waits for its scheduled retry, not the parked delivery this settle drains.
     let excluded: string | null = null
     try {
@@ -64,7 +73,6 @@ export function submitPointerThroughChannel(args: {
           args.redrive(mailboxHandle)
         }
       } else if (outcome === 'refused') {
-        db?.releaseMailboxPointerEnter(ids, target, [MAILBOX_POINTER_WRITE_ATTEMPTED])
         if (state.clearWatermark(mailboxHandle, newestSequence, ptyId, flight)) {
           excluded = mailboxHandle
           setTimeout(() => args.redrive(mailboxHandle, true), REFUSED_PROMPT_RETRY_MS).unref?.()

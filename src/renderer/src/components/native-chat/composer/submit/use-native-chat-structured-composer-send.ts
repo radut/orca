@@ -1,4 +1,5 @@
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
+import { translate } from '@/i18n/i18n'
 import {
   readNativeChatReplyTarget,
   nativeChatReplyCustody,
@@ -102,6 +103,16 @@ export function useNativeChatStructuredComposerSend({
         structuredTransport
       )
       if (interactionPrefix && pendingModeScopeRef.current === draftScopeKey) {
+        return false
+      }
+      // Only a message waits for its time; a command or a mode change acts on the chat now.
+      if (intent?.sendAt !== undefined && (hostCommand || interactionPrefix)) {
+        structuredTransport.onError(
+          translate(
+            'components.native-chat.sendLater.commandRefused',
+            "Commands can't be sent later. Send it now, or write it as a message."
+          )
+        )
         return false
       }
       const refusal = nativeChatStructuredSendRefusal({

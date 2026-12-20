@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react'
+import { useContext, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { NATIVE_CHAT_TURN_DIFF_SETTING_SECTION_ID } from '../../../settings/chat/native-chat-turn-diff-setting-target'
@@ -23,6 +24,20 @@ import {
   type NativeChatTurnDiffFile
 } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import { visibleWithOverflow } from '../../../../../../shared/list-overflow'
+import { AGENT_SESSION_TURN_UNDO_MAX_FILES } from '../../../../../../shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
+import { NativeChatTurnUndoContext } from './turn-undo/native-chat-turn-undo-context'
+import { NativeChatTurnUndoButton } from './turn-undo/NativeChatTurnUndoButton'
+import {
+  NativeChatTurnUndoDialog,
+  type NativeChatTurnUndoRequest
+} from './turn-undo/NativeChatTurnUndoDialog'
+
+const undoFileOf = (file: NativeChatTurnDiffFile) => ({
+  path: file.path,
+  ...(file.oldPath ? { oldPath: file.oldPath } : {}),
+  ...(file.created ? { created: true as const } : {}),
+  ...(file.deleted ? { deleted: true as const } : {})
+})
 
 function TurnDiffFilePatches({ file }: { file: NativeChatTurnDiffFile }): React.JSX.Element {
   return (
@@ -44,10 +59,12 @@ function TurnDiffFilePatches({ file }: { file: NativeChatTurnDiffFile }): React.
 
 function TurnDiffFileRow({
   file,
-  hideButton
+  hideButton,
+  onUndo
 }: {
   file: NativeChatTurnDiffFile
   hideButton?: React.ReactNode
+  onUndo?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const name = nativeChatEditFileBaseName(file.path)
@@ -77,6 +94,12 @@ function TurnDiffFileRow({
           action={openAction}
         />
         {hideButton}
+        {onUndo ? (
+          <NativeChatTurnUndoButton
+            label={t('components.native-chat.turnUndo.undoFile', 'Undo changes to this file')}
+            onClick={onUndo}
+          />
+        ) : null}
         <Button
           variant="ghost"
           size="icon-xs"
@@ -101,11 +124,27 @@ function TurnDiffFileRow({
 }
 
 export function NativeChatTurnDiffRollup({
-  diff
+  diff,
+  turnKey
 }: {
   diff: NativeChatTurnDiff
+  /** The turn's opening item, which names its checkpoints. */
+  turnKey?: string
 }): React.JSX.Element {
   const t = useTranslate()
+  const undoSurface = useContext(NativeChatTurnUndoContext)
+  const [undoRequest, setUndoRequest] = useState<NativeChatTurnUndoRequest | null>(null)
+  const worktreePath = useNativeChatFileOpen()?.worktreePath ?? null
+  // A partial diff would undo only what loaded; a working chat's files are still moving.
+  const undo =
+    undoSurface && !undoSurface.working && turnKey && !diff.truncated
+      ? (files: readonly NativeChatTurnDiffFile[]) =>
+          setUndoRequest({
+            itemId: turnKey,
+            files: files.map(undoFileOf),
+            single: files.length === 1
+          })
+      : undefined
   const { open: showAll, setOpen: setShowAll } = useNativeChatDisclosure(
     `turn-diff-files:${diff.files[0]?.edits[0]?.target.messageId}`,
     false
@@ -145,6 +184,12 @@ export function NativeChatTurnDiffRollup({
             ) : null}
           </span>
           {hideButton}
+          {undo && diff.files.length <= AGENT_SESSION_TURN_UNDO_MAX_FILES ? (
+            <NativeChatTurnUndoButton
+              label={t('components.native-chat.turnUndo.undoTurn', "Undo this turn's changes")}
+              onClick={() => undo(diff.files)}
+            />
+          ) : null}
         </div>
       )}
       <div className="space-y-0.5">
@@ -153,6 +198,7 @@ export function NativeChatTurnDiffRollup({
             key={file.path}
             file={file}
             hideButton={single ? hideButton : undefined}
+            {...(undo ? { onUndo: () => undo([file]) } : {})}
           />
         ))}
         {remaining > 0 ? (
@@ -163,6 +209,14 @@ export function NativeChatTurnDiffRollup({
           </Button>
         ) : null}
       </div>
+      {undoRequest && undoSurface ? (
+        <NativeChatTurnUndoDialog
+          surface={undoSurface}
+          request={undoRequest}
+          shownPath={(path) => getRelativePathInsideRoot(path, worktreePath) ?? path}
+          onClose={() => setUndoRequest(null)}
+        />
+      ) : null}
     </div>
   )
 }

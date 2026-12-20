@@ -1,6 +1,8 @@
 import type { UnreadAgentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import type { AgentJournalCursor } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { MemoryHoldReason } from '../../../../shared/agent-session/requests/agent-session-memory-hold'
+import type { ScheduledSendHoldReason } from '../../../../shared/agent-session/requests/agent-session-scheduled-send'
 import type { QUEUED_MESSAGE_PAUSED_SEND_FAILED } from '../../../../shared/agent-session/requests/agent-session-queued-message-wire'
 import type { AgentSessionExecutionOptions } from '../../../../shared/agent-session/options/protocol/agent-session-execution-options'
 import type { StructuredAgentSessionTargetSelection } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
@@ -16,6 +18,8 @@ export const QUEUED_MESSAGE_HELD_PROVIDER_SWITCH = 'provider_switch' as const
 export type QueuedMessageHoldReason =
   | typeof QUEUED_MESSAGE_PAUSED_SEND_FAILED
   | typeof QUEUED_MESSAGE_HELD_PROVIDER_SWITCH
+  | ScheduledSendHoldReason
+  | MemoryHoldReason
 
 /** Edited legacy uncertain deliveries require explicit Send; publish as a plain hold. */
 export const QUEUED_MESSAGE_HELD_DELIVERY_UNCONFIRMED = 'delivery_unconfirmed'

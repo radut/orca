@@ -1,5 +1,6 @@
 import { piConversationFiles, readPiSessionHeader, samePiDirectory } from './pi-session-header'
 export { readPiSessionHeader, samePiDirectory } from './pi-session-header'
+import { withSharedInstructions } from '../../../../shared/agent-instructions/shared-instructions'
 import { isAbsolute } from 'node:path'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import {
@@ -212,8 +213,11 @@ export function piRpcLaunchPart(
       ...(await basis.ownSkills()),
       ...(linkedRoot ? [linkedRoot.skillsRoot] : [])
     ]
-    const instructions = await basis.instructions(
-      linkedSkillsSection(linked.projects, linkedRoot ? [] : linked.projects)
+    const instructions = withSharedInstructions(
+      await basis.instructions(
+        linkedSkillsSection(linked.projects, linkedRoot ? [] : linked.projects)
+      ),
+      basis.sharedInstructions?.() ?? null
     )
     const instructionsFile = instructions
       ? await writeAcpInstructionsFile(deps.dataDirectory, identity.sessionId, instructions)

@@ -1,3 +1,4 @@
+import { isBuiltinAcpAgent } from './acp-agent-id'
 import {
   antigravityChatAuthEnvironment,
   launchAntigravityChatAuth
@@ -30,11 +31,8 @@ import { resolveAcpLaunchResume } from '../session/start/acp-session-reopen-fail
 import * as skillRoots from './acp-structured-launch-skill-roots'
 import { linkedSkillsSection } from '../../native-chat/native-chat-skill-roots'
 import { noteManagedServerUse } from '../../node-runtime/managed-runtime-release'
-import {
-  acpInstructionsWithVisuals,
-  acpVisualsLaunch,
-  canLoadAcpVisuals
-} from './acp-visuals-instructions'
+import { acpVisualsLaunch, canLoadAcpVisuals } from './acp-visuals-instructions'
+import { acpInstructionsWithOwner } from './acp-shared-instructions-launch'
 import { withAcpToolFreeFolder } from '../session/acp-tool-free-run'
 export type { AcpToolFreeStore } from '../session/acp-tool-free-run'
 export { acpProcessEnvironment } from './acp-launch-invocation'
@@ -167,11 +165,13 @@ export function acpStructuredLaunchPart(
     // Only a folder with skills: these agents read it once, so a later link reaches them as a list.
     const linkedRoot = linked.projects.length > 0 ? linked.root : null
     const roots = [...(visuals ? [visuals.skill] : []), ...(linkedRoot ? [linkedRoot] : [])]
+    // Only a skill loader reads the version; a custom agent has none, so skip its probe.
+    const wantVersion = roots.length > 0 && (isBuiltinAcpAgent(spec.agent) || !!spec.skillRoots)
     // PATH may have changed since chat creation; a kept-only reattach never runs the program.
     const versioned = await resolveAcpVersionedSpec(
       invocation,
       basis,
-      { cwd, chat: identity.sessionId, wantVersion: roots.length > 0 },
+      { cwd, chat: identity.sessionId, wantVersion },
       deps.probeVersion
     )
     const { probedVersion, launchedVersion, spec: effectiveSpec } = versioned
@@ -204,7 +204,7 @@ export function acpStructuredLaunchPart(
     const { tools, toolsOff } = mcp
     const unloaded = linkedRoot && loaded.includes(linkedRoot) ? [] : linked.projects
     const own = await basis.instructions(linkedSkillsSection(linked.projects, unloaded))
-    const delivered = await acpInstructionsWithVisuals(
+    const delivered = await acpInstructionsWithOwner(
       spec,
       deps,
       {
@@ -214,7 +214,8 @@ export function acpStructuredLaunchPart(
         cwd,
         version: probedVersion
       },
-      visuals && !skillLoaded ? visuals : null
+      visuals && !skillLoaded ? visuals : null,
+      basis.sharedInstructions?.() ?? null
     )
     const instructions = delivered.launch
     const visualsLoaded =

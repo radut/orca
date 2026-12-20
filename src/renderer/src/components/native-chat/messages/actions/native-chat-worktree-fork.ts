@@ -6,6 +6,7 @@ import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-a
 import {
   createForkWorktree,
   forkableWorktreeBranch,
+  forkDisplayName,
   forkWorkspaceName
 } from '@/lib/workspace/creation/fork-worktree'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
@@ -81,33 +82,41 @@ export function nativeChatWorktreeForkPlan(
   }
   return {
     name: index === 1 ? base : `${base}-${index}`,
-    displayName: index === 1 ? `Fork of ${sourceTitle}` : `Fork ${index} of ${sourceTitle}`
+    displayName:
+      index === 1
+        ? forkDisplayName(sourceTitle)
+        : translate(
+            'components.native-chat.fork.worktree.numberedDisplayName',
+            'Fork {{number}} of {{name}}',
+            { number: index, name: sourceTitle }
+          )
   }
 }
 
 /** What the subagent is asked to do, plus where to send its report: back into this chat.
- *  Null (already reported) when the address can't be read: a subagent must not start without it. */
+ *  Null (already reported) when this chat's address can't be read, so no subagent starts without it. */
 export async function nativeChatSubagentFirstMessage(
   task: string,
   report: { target: RuntimeClientTarget; sessionId: string; label: string }
 ): Promise<string | null> {
-  let address: string | null
+  let address: string | null = null
+  let failure: string | undefined
   try {
-    // Null only for a chat without an Orca session id, which has no address to report to.
     address = await resolveStructuredSessionOrcaSessionId(report.target, report.sessionId)
   } catch (error) {
+    failure = error instanceof Error ? error.message : undefined
+  }
+  if (address === null) {
     toast.error(
       translate(
-        'components.native-chat.fork.worktree.reportAddressFailed',
-        'Couldn’t find this chat’s address for the subagent to report back to'
+        'components.native-chat.fork.subagent.addressFailed',
+        'Couldn’t read this chat’s address, so the subagent couldn’t be told where to report back. Try again.'
       ),
-      { description: error instanceof Error ? error.message : undefined }
+      { description: failure }
     )
     return null
   }
-  return address
-    ? `${task}\n\nWork on this on your own. When you are done, report what you did and found to the chat you were forked from.\n${agentReferenceNote(report.label, address)}`
-    : task
+  return `${task}\n\nWork on this on your own. When you are done, report what you did and found to the chat you were forked from.\n${agentReferenceNote(report.label, address)}`
 }
 
 /** Creates a fork's worktree nested under its source and says so; null (already reported) when it can't. */
@@ -130,6 +139,13 @@ export async function createNativeChatForkWorktree(input: {
     )
     return null
   }
+  // The fork's tab can't open before its worktree exists, so this toast shows the step until then.
+  const progress = toast.loading(
+    translate(
+      'components.native-chat.fork.worktree.creating',
+      'Creating the worktree for the fork…'
+    )
+  )
   let created: Awaited<ReturnType<typeof createForkWorktree>>
   try {
     created = await createForkWorktree({
@@ -150,11 +166,12 @@ export async function createNativeChatForkWorktree(input: {
         'components.native-chat.fork.worktree.createFailed',
         'Couldn’t create the worktree'
       ),
-      { description: error instanceof Error ? error.message : undefined }
+      { id: progress, description: error instanceof Error ? error.message : undefined }
     )
     return null
   }
   if (!created) {
+    toast.dismiss(progress)
     return null
   }
   const forked = created.worktree
@@ -163,6 +180,7 @@ export async function createNativeChatForkWorktree(input: {
       name: forked.displayName
     }),
     {
+      id: progress,
       description: `${forked.path}${forked.branch ? ` · ${shortBranch(forked.branch)}` : ''}`
     }
   )
@@ -182,31 +200,32 @@ export async function runNativeChatWorktreeFork(input: {
   mode?: NativeChatWorktreeForkMode
   /** Your message, left unsent in the fork's composer. */
   draft?: string
+  /** The forked chat's name (not the worktree's). */
+  chatName?: string
   /** With mode subagent: its task, and the chat it reports back to. */
   subagent?: { task: string; target: RuntimeClientTarget; sessionId: string; label: string }
 }): Promise<boolean> {
   const subagent = input.mode === 'subagent' ? input.subagent : undefined
-  // Before the worktree exists, so a subagent never starts without its way to report back.
-  const question = subagent
-    ? await nativeChatSubagentFirstMessage(subagent.task, subagent)
-    : undefined
-  if (question === null) {
+  // Read before the worktree exists, so a failed lookup leaves nothing behind.
+  const question = subagent ? await nativeChatSubagentFirstMessage(subagent.task, subagent) : null
+  if (subagent && question === null) {
     return false
   }
+  const shownAtClick = useAppStore.getState().activeWorktreeId
   const createdId = await createNativeChatForkWorktree(input)
   if (createdId === null) {
     return false
   }
-  if (!subagent) {
+  // Moves to the new worktree only if you're still where you forked from; its toast says when it's ready.
+  if (!subagent && useAppStore.getState().activeWorktreeId === shownAtClick) {
     activateAndRevealWorktree(createdId, { sidebarRevealBehavior: 'auto' })
   }
   const draft = subagent ? undefined : input.draft
-  const outcome = await input.request(
-    input.throughItemId,
-    question !== undefined ? { question } : undefined,
-    { worktreeId: createdId },
-    ...(draft ? [draft] : [])
-  )
+  const side = question === null ? undefined : { question }
+  const destination = { worktreeId: createdId }
+  const outcome = input.chatName
+    ? await input.request(input.throughItemId, side, destination, draft, input.chatName)
+    : await input.request(input.throughItemId, side, destination, ...(draft ? [draft] : []))
   // A launch failure is already reported; a fork that never started says so here.
   if (outcome === undefined) {
     toast.error(
