@@ -1,7 +1,8 @@
 import type { TerminalIdentityReadContext } from '../../terminal/query/terminal-identity-read-context'
 import { getWorkerTerminalAutoReleaseScheduler } from '../terminal-authority/release/worker-terminal-auto-release-scheduler'
 import type { OrchestrationDb } from './orchestration-db'
-import { constructOrchestrationDb, orchestrationDbClassLoaded } from './orchestration-db-class'
+import { orchestrationDbClassLoaded } from './orchestration-db-class'
+import { openRuntimeOrchestrationDb } from './open-runtime-orchestration-db'
 import { hasOrchestrationState } from './orchestration-state-probe'
 import {
   OrchestrationDbMaintenance,
@@ -70,7 +71,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
       throw new Error('The orchestration database is closed for quit.')
     }
     if (!this._orchestrationDb) {
-      const db = constructOrchestrationDb(this.orchestrationDbPath())
+      const db = openRuntimeOrchestrationDb(this.orchestrationDbPath())
       this._orchestrationDb = db
       // Preserve off-main-thread WAL checkpointing for receipt writes without arming an idle 5s poll timer.
       const checkpoints = checkpointOffMainThread(db, { pollWhenIdle: false })
