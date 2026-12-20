@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Plus, Trash } from 'lucide-react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type { AiReviewCustomReviewer } from '../../../../../shared/ai-review/ai-review-types'
@@ -10,6 +10,7 @@ import { Textarea } from '../../ui/textarea'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import { getAiReviewSettingsSearchEntry } from './commit-message-ai-search'
 
@@ -22,6 +23,8 @@ const CUSTOM_COMMAND_EXAMPLE = ['my-reviewer', '--json', '{prompt}'].join(' ')
 type Props = {
   settings: GlobalSettings
 }
+
+type AiReviewSettingsValue = NonNullable<GlobalSettings['aiReview']>
 
 function reviewerId(label: string, taken: readonly AiReviewCustomReviewer[]): string {
   const base =
@@ -42,8 +45,19 @@ function AiReviewSettings({ settings }: Props): React.JSX.Element {
   const [template, setTemplate] = useState(saved.promptTemplate ?? '')
   const [draft, setDraft] = useState({ label: '', command: '' })
   const custom = saved.customReviewers ?? []
-  const write = (patch: Partial<NonNullable<GlobalSettings['aiReview']>>): void =>
-    void appStoreActions.updateSettings({ aiReview: { ...saved, ...patch } })
+  // Saves run one at a time, each built from the settings the previous one left, so quick edits
+  // never undo each other.
+  const queue = useRef<Promise<unknown>>(Promise.resolve())
+  const write = (
+    change: (latest: AiReviewSettingsValue) => Partial<AiReviewSettingsValue>
+  ): void => {
+    queue.current = queue.current
+      .then(() => {
+        const latest = useAppStore.getState().settings?.aiReview ?? {}
+        return appStoreActions.updateSettings({ aiReview: { ...latest, ...change(latest) } })
+      })
+      .catch(() => {})
+  }
 
   return (
     <div className="space-y-3">
@@ -65,7 +79,7 @@ function AiReviewSettings({ settings }: Props): React.JSX.Element {
           rows={6}
           variant="code"
           onChange={(event) => setTemplate(event.target.value)}
-          onBlur={() => write({ promptTemplate: template.trim() ? template : undefined })}
+          onBlur={() => write(() => ({ promptTemplate: template.trim() ? template : undefined }))}
         />
       </div>
       <div className="space-y-1.5">
@@ -89,7 +103,11 @@ function AiReviewSettings({ settings }: Props): React.JSX.Element {
                 label: reviewer.label
               })}
               onClick={() =>
-                write({ customReviewers: custom.filter((entry) => entry.id !== reviewer.id) })
+                write((latest) => ({
+                  customReviewers: (latest.customReviewers ?? []).filter(
+                    (entry) => entry.id !== reviewer.id
+                  )
+                }))
               }
             >
               <Trash className="size-3" />
@@ -116,11 +134,12 @@ function AiReviewSettings({ settings }: Props): React.JSX.Element {
             disabled={!draft.label.trim() || !draft.command.trim()}
             onClick={() => {
               const label = draft.label.trim()
-              write({
-                customReviewers: [
-                  ...custom,
-                  { id: reviewerId(label, custom), label, command: draft.command.trim() }
-                ]
+              const command = draft.command.trim()
+              write((latest) => {
+                const listed = latest.customReviewers ?? []
+                return {
+                  customReviewers: [...listed, { id: reviewerId(label, listed), label, command }]
+                }
               })
               setDraft({ label: '', command: '' })
             }}
