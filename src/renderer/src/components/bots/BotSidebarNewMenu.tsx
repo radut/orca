@@ -3,6 +3,7 @@ import {
   Bot as BotIcon,
   Download,
   FolderPlus,
+  History,
   LayoutTemplate,
   Link2,
   Plus,
@@ -30,7 +31,8 @@ export function BotSidebarNewMenu({
   onNewBot,
   onImport,
   onNewGroup,
-  onNewFolder
+  onNewFolder,
+  onFromRemovedHost
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -40,6 +42,8 @@ export function BotSidebarNewMenu({
   onImport: () => void
   onNewGroup: () => void
   onNewFolder?: () => void
+  /** Set while bots of a removed fleet host are kept here, to move one back into use. */
+  onFromRemovedHost?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const newBotLabel = t('bots.section.newBot', 'New bot')
@@ -119,6 +123,12 @@ export function BotSidebarNewMenu({
           <Download />
           {t('bots.import.menu', 'Import from another app…')}
         </DropdownMenuItem>
+        {onFromRemovedHost ? (
+          <DropdownMenuItem onSelect={onFromRemovedHost}>
+            <History />
+            {t('bots.hostHistory.menu', 'From a removed host…')}
+          </DropdownMenuItem>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   )

@@ -16,7 +16,7 @@ import type { HelloPayloadValue } from './worker-tunnel-handshake'
 export type JoinRuntime = Pick<
   OrcaRuntimeService,
   'getOrchestrationDb' | 'resolveOrchestrationWorkerServer'
->
+> & { getFederationLeases?: () => unknown }
 
 export type JoinHello = Extract<HelloPayloadValue, { mode: 'join' }>
 
