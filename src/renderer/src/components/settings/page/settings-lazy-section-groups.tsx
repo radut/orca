@@ -40,6 +40,7 @@ const SETUP_WORKFLOW_SECTIONS = new Set([
   'automations',
   'artifacts',
   'share-skills',
+  'claude-plugins',
   'shared-links',
   'session-history',
   'workspace-cleanup'
@@ -97,6 +98,7 @@ const LazySetupWorkflowGroup = lazyWithPreload(() =>
           {m.renderAutomationsSettingsSection(context, t)}
           {m.renderArtifactsSettingsSection(context, t)}
           {m.renderShareSkillsSettingsSection(context, t)}
+          {m.renderClaudePluginsSettingsSection(context, t)}
           {m.renderSharedLinksSettingsSection(context, t)}
           {m.renderSessionHistorySettingsSection(context, t)}
         </>

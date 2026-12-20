@@ -8,6 +8,7 @@ import { getGitPaneSearchEntries } from '@/components/settings/source-control/gi
 import { getMobileEmulatorSearchEntries } from '@/components/settings/mobile/emulator/mobile-emulator-search'
 import { getQuickCommandsPaneSearchEntries } from '@/components/settings/quick-commands/quick-commands-search'
 import { getShareSkillsSettingsSearchEntries } from '@/components/settings/skills/sharing/share-skills-settings-search'
+import { getClaudePluginsSettingsSearchEntries } from '@/components/settings/skills/claude-plugins/claude-plugins-settings-search'
 import { getTasksPaneSearchEntries } from '@/components/settings/tasks/tasks-search'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -23,6 +24,7 @@ import {
   ListChecks,
   PanelsTopLeft,
   Play,
+  Puzzle,
   SquareTerminal,
   TabletSmartphone
 } from 'lucide-react'
@@ -70,6 +72,17 @@ export function buildWorkflowSettingsSections(
       searchEntries: getShareSkillsSettingsSearchEntries(),
       group: 'workflows',
       badge: t('auto.hooks.useSettingsNavigationMetadata.40d80bad8a', 'Beta')
+    },
+    {
+      id: 'claude-plugins',
+      title: t('settings.claudePlugins.title', 'Claude Code Plugins'),
+      description: t(
+        'settings.claudePlugins.description',
+        'Install, update and turn on Claude Code plugins and their marketplaces.'
+      ),
+      icon: Puzzle,
+      searchEntries: getClaudePluginsSettingsSearchEntries(),
+      group: 'workflows'
     },
     // Bots run on this computer, so their links are managed here, beside skill links.
     // Skill links show without bots; the pane explains bot links when bots are off.
