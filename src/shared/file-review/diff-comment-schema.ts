@@ -48,6 +48,7 @@ export const DiffCommentSchema = lazyZodSchema(() =>
 
 export const DiffCommentDeliverySnapshotSchema = lazyZodSchema(() =>
   DiffCommentSchema.pick({
+    aiReview: true,
     id: true,
     body: true,
     filePath: true,
