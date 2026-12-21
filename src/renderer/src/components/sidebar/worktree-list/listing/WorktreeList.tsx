@@ -39,7 +39,7 @@ import { NOOP_WORKSPACE_BOARD_DRAG_PREVIEW_CALLBACK } from '../drag/drop-commit-
 import { useAgentSendTargetWorktreeId } from './use-agent-send-target'
 import { useProjectGroupDialogs } from '../rows/use-project-group-dialogs'
 import { useSidebarRevealRequests } from '../navigation/use-reveal-requests'
-import { useSidebarWorktreeFilters } from './use-filters'
+import { SidebarFilterHiddenRowsContext, useSidebarWorktreeFilters } from './use-filters'
 import { useSidebarWorktreeSelection } from '../navigation/use-selection'
 import { useWindowSidebarListModel } from './use-window-list-model'
 import { useMainSidebarListModel } from './use-main-list-model'
@@ -163,7 +163,7 @@ const WorktreeList = React.memo(function WorktreeList({
   const projectWindowScope = useCurrentWindowProjectScope()
   const { filterState, hasFilters, clearFilters, revealWorkspaceFilters } =
     useSidebarWorktreeFilters()
-  const { visibleWorktrees, visibleScope, externalWorktreeCards, rowModel } = useSidebarListModel({
+  const listModel = useSidebarListModel({
     filterState,
     sortBy,
     groupBy,
@@ -186,11 +186,11 @@ const WorktreeList = React.memo(function WorktreeList({
     agentSendTargetWorktreeId,
     projectWindowScope
   })
+  const { visibleWorktrees, visibleScope, externalWorktreeCards, rowModel } = listModel
   const visibleProjectRepoIdsBySection = useMemo(
     () => new Map(rowModel.occurrencePlan.sections.map(({ key, group }) => [key, group.repoIds])),
     [rowModel.occurrencePlan]
   )
-  const effectiveCollapsedGroups = rowModel.effectiveCollapsedGroups
   const { markedSectionRows, projectCollapseKeys } = useMarkedSidebarRows(rowModel, {
     visibleWorktrees,
     groupBy,
@@ -209,7 +209,7 @@ const WorktreeList = React.memo(function WorktreeList({
     [rowModel.occurrencePlan, visibleScope.visibleProjectGroupsForRows]
   )
   const { allProjectsCollapsed, handleToggleAllProjects, recordSectionToggleScrollAnchorRef } =
-    useToggleAllProjects(projectCollapseKeys, effectiveCollapsedGroups)
+    useToggleAllProjects(projectCollapseKeys, rowModel.effectiveCollapsedGroups)
   // Full-page Tasks/Activity views have no selected worktree card; the shortcut starts from the same one.
   const activeCardWorktreeId = useAppStore(selectSidebarCycleOrigin)
   const selection = useSidebarWorktreeSelection({
@@ -276,7 +276,7 @@ const WorktreeList = React.memo(function WorktreeList({
   }
 
   return (
-    <>
+    <SidebarFilterHiddenRowsContext.Provider value={listModel.filterHiddenIdentities}>
       {projectsCollapseTarget && projectCollapseKeys.length > 0
         ? createPortal(
             <ProjectsCollapseAllButton
@@ -323,7 +323,7 @@ const WorktreeList = React.memo(function WorktreeList({
         toggleGroup={handleToggleGroup}
         onToggleAllProjects={projectCollapseKeys.length > 0 ? handleToggleAllProjects : undefined}
         recordSectionToggleScrollAnchorRef={recordSectionToggleScrollAnchorRef}
-        collapsedGroups={effectiveCollapsedGroups}
+        collapsedGroups={rowModel.effectiveCollapsedGroups}
         handleCreateForRepo={openHeaderCreateComposer}
         handleOpenRepoSettings={handleOpenRepoSettings}
         handleOpenWorktreeVisibility={handleOpenWorktreeVisibility}
@@ -392,7 +392,7 @@ const WorktreeList = React.memo(function WorktreeList({
         scrollOffsetRef={scrollOffsetRef}
         scrollAnchorRef={scrollAnchorRef}
       />
-    </>
+    </SidebarFilterHiddenRowsContext.Provider>
   )
 })
 
