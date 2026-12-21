@@ -59,12 +59,11 @@ export function useMobileChatForkSheet(input: {
       retry?: () => void
     ): Promise<void> => {
       const current = latestController.current
-      // The sheet's own paths beside this chat, and a new worktree's prompts, close it first; a fork
-      // copied or launched through this sheet keeps it open to show progress.
+      // Only the sheet's own paths beside this chat close it first. A new worktree's prompts present
+      // over the open sheet: iOS drops an Alert raised while its Modal is still dismissing.
       const ownPath =
         target.path === 'same' || (target.path === 'recap' && target.openAs === 'chat')
-      const keepOpen =
-        target.workspace.kind === 'existing' || (target.workspace.kind === 'this' && !ownPath)
+      const keepOpen = target.workspace.kind !== 'this' || !ownPath
       busyRef.current = true
       setBusy(keepOpen)
       if (!keepOpen) {
