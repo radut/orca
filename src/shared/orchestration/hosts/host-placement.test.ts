@@ -112,6 +112,15 @@ describe('placeOnHosts', () => {
     expect(light.ok && light.ordered.map((h) => h.name)).toEqual(['b', 'local'])
   })
 
+  it('lets heavy work wait for a full server when --on any also matches the coordinator', () => {
+    const request = { selector: { kind: 'any' } as const, weight: 'heavy' as const }
+    const full = host('box', 'live', { maxWorkers: 4, load: 4 })
+    expect(placeOnHosts([host('local', null), full], request)).toMatchObject({ roomOnly: true })
+    expect(placeOnHosts([host('local', null)], request)).toMatchObject({ roomOnly: false })
+    const noAgent = placeOnHosts([host('local', null), full], { ...request, agent: 'claude' })
+    expect(noAgent).toMatchObject({ roomOnly: false })
+  })
+
   it('skips full, silent and excluded hosts and orders the rest by load', () => {
     const verdict = placeOnHosts(
       [
