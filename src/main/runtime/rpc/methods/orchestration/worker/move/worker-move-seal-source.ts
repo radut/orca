@@ -12,10 +12,11 @@ export async function sealSource(
   source: MoveSource,
   dispatchId: string,
   generation: number,
-  force: boolean
+  force: boolean,
+  basis: readonly string[] | null
 ): Promise<void> {
   if (source.conversationId === null) {
-    await sealWorkerForMove(runtime, dispatchId, generation, force)
+    await sealWorkerForMove(runtime, dispatchId, generation, force, basis)
     return
   }
   const link = getRemoteRunLink(runtime.getOrchestrationDb(), source.conversationId)
@@ -28,7 +29,7 @@ export async function sealSource(
   }
   await callRemoteOwnedServer(runtime, link, {
     method: 'orchestration.sessionArchiveSeal',
-    params: { dispatch: dispatchId, generation, force },
+    params: { dispatch: dispatchId, generation, force, ...(basis ? { basis } : {}) },
     timeoutMs: SEAL_TIMEOUT_MS,
     whileLink: ['open']
   })
