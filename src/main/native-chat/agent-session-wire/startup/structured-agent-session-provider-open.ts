@@ -1,6 +1,7 @@
 import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
 import { structuredAgentSessionImmediatePermission } from '../options/structured-agent-session-launch-permission'
 import { canFirstStartAutoFallBack } from './structured-agent-session-refused-auto-fallback'
+import { assertManagedChatAllowed } from '../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import { sameProviderChild } from '../host/structured-agent-session-provider-child'
 import type { StructuredAgentSessionProviderChildIdentity } from '../host/structured-agent-session-host-types'
@@ -97,6 +98,10 @@ async function openAndSettle(
   signal: AbortSignal
 ): Promise<'ready' | 'stale' | Error> {
   signal.throwIfAborted()
+  const provider = context.deps.store.getRecord(sessionId)?.provider
+  if (provider) {
+    assertManagedChatAllowed(provider)
+  }
   const acquisitionGeneration = child.generation
   if (acquisitionGeneration === null) {
     throw new Error('An unopened provider child has no acquisition generation')

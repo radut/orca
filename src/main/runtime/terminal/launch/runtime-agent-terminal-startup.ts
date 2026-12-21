@@ -43,6 +43,7 @@ import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui
 import { resolveWslSessionContext } from '../../../daemon/pty-subprocess/wsl-session-context'
 import { assertTuiAgentLaunchEnabled } from '../../../agent-launch/disabled-agent-launch-refusal'
 import { withRoleArgs } from '../../../../shared/agent-launch/permissions/attached-role-agent-args'
+import * as policy from '../../../agent-launch/managed-permission-launch-refusal'
 import { resolveWslHostAgentLaunchInputs } from './wsl-host-agent-terminal-launch'
 import { declineUndecidedProjectMcpServers } from '../../../claude/configuration/claude-project-mcp-decline'
 
@@ -107,6 +108,9 @@ export async function resolveAgentTerminalCreateOptions(
   })
   if (shellRefusal) {
     throw shellRefusal
+  }
+  if (!plannedAgent && store) {
+    policy.assertCallerAgentLaunchAllowed(opts, agentLaunchPlatformForScope(store, workspace))
   }
   if (opts.startupAgent) {
     // Missing plans must not fall through to a shell that never becomes ready; supplied commands/resume identities contradict fresh launch plans.
@@ -196,6 +200,7 @@ async function buildRuntimeAgentTerminalStartupOptions(
     hostIdentity: host.hostIdentity,
     signal: opts.signal
   }
+  policy.assertTuiLaunchWithinManagedPermissions(scope.inputs)
   // TEMPORARY (createAgentSession parity, removed with force-line): a draft skips the carry rule.
   const { plan: startupPlan, promptCarried } =
     opts.startupPromptDelivery === 'draft' || forceLine
