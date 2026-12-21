@@ -26310,6 +26310,54 @@
         "save": "Save",
         "start": "Start",
         "everyPlaceholder": "10m"
+      },
+      "turnUndo": {
+        "action": {
+          "merge": "Put back the turn's lines, keep later edits",
+          "remove": "Remove (the turn created it)",
+          "restore": "Put back"
+        },
+        "cancel": "Cancel",
+        "checking": "Checking files…",
+        "confirm_one": "Undo {{count}} file",
+        "confirm_other": "Undo {{count}} files",
+        "description": "Puts files back as they were before this turn. The chat stays as it is, and the agent is told on its next message. Edits made since then are kept.",
+        "done": {
+          "redo_one": "Redid changes to {{count}} file",
+          "redo_other": "Redid changes to {{count}} files",
+          "skipped_one": "{{count}} left alone",
+          "skipped_other": "{{count}} left alone",
+          "undo_one": "Undid changes to {{count}} file",
+          "undo_other": "Undid changes to {{count}} files"
+        },
+        "recordedOnly": "Only changes made through the agent's edit tools are covered. What its shell commands changed may not be.",
+        "redo": "Redo",
+        "skip": {
+          "maybeExisted": "Kept: can't prove this turn created it (Git may have ignored it before)",
+          "alreadyUndone": "Already as it was",
+          "binary": "Binary file: can't be undone here",
+          "caseRename": "Renamed only by letter case",
+          "changedSince": "Changed again since, in the same place",
+          "converted": "Git converts this file (filter or encoding)",
+          "existsAgain": "A file is there again",
+          "notAFile": "Not a plain file (link or folder)",
+          "notRecorded": "Not captured on disk (ignored by Git?)",
+          "outside": "Outside this workspace",
+          "tooLarge": "Too large to undo here",
+          "writeFailed": "Couldn't write this file"
+        },
+        "titleFile": "Undo changes to this file?",
+        "titleTurn": "Undo this turn's changes?",
+        "unavailable": {
+          "agent": "This agent's edits can't be undone here.",
+          "busy": "An agent is working in this workspace. Try again when it is idle.",
+          "failed": "Couldn't undo these changes.",
+          "gitBusy": "Git is busy in this workspace. Try again.",
+          "location": "Files in WSL can't be undone here yet.",
+          "noCheckpoint": "Orca didn't record this turn's files, so it can't undo them. Turns are recorded in Git workspaces when nothing else works there at the same time."
+        },
+        "undoFile": "Undo changes to this file",
+        "undoTurn": "Undo this turn's changes"
       }
     },
     "tab": {
