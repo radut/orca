@@ -37,8 +37,7 @@ export const HOST_ACCOUNT_REAUTH_RUNTIME_CAPABILITY = 'accounts.host-sign-in-rea
 // Why separate: the two above shipped before phones could call the sign-in; Windows hosts never advertise it.
 export const MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY =
   'accounts.mobile-host-sign-in.v1' as const
-
-// Why: older phone allowlists reject accounts.removeClaude/removeCodex, so phones hide Remove without it.
+// Why: older hosts refuse a phone's accounts.removeClaude/removeCodex, so the phone hides Remove there.
 export const MOBILE_ACCOUNT_REMOVE_RUNTIME_CAPABILITY = 'accounts.mobile-remove.v1' as const
 
 export const ACCOUNT_RUNTIME_CAPABILITIES = [
