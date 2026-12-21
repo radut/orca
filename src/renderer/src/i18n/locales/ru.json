@@ -1486,7 +1486,13 @@
         "gitBlameToggleDescription": "Кто и когда последним изменил текущую строку. Нажмите, чтобы открыть коммит.",
         "antigravityToggleDescription": "Использование подписки для активного рабочего пространства.",
         "copilotToggleDescription": "Остаток кредитов ИИ в вашей учётной записи Copilot CLI.",
-        "deepseekToggleDescription": "Предоплаченный баланс API."
+        "deepseekToggleDescription": "Предоплаченный баланс API.",
+        "hostUsageTitle": "Загрузка хоста",
+        "hostUsageDescription": "Показывать ЦП, память и свободное место на диске хоста, где работает активное рабочее пространство.",
+        "hostUsageKeywordCpu": "цп",
+        "hostUsageKeywordRam": "озу",
+        "hostUsageKeywordDisk": "диск",
+        "hostUsageToggleDescription": "Показывать нагрузку ЦП, память и свободное место на диске активного хоста. Нажмите для подробностей."
       },
       "menuBarIcon": {
         "description": "Открывайте Orca и проверяйте активность из строки меню macOS.",
@@ -37122,6 +37128,22 @@
       "blockedUntilReset": "Заблокировано до сброса лимита {{window}} через {{duration}}",
       "blockedUntilResetUnknown": "Заблокировано до сброса лимита {{window}}",
       "cursorModelsPool": "Модели Cursor"
+    },
+    "hostUsage": {
+      "thisComputer": "Этот компьютер",
+      "cpuShort": "ЦП {{value}}%",
+      "ramShort": "ОЗУ {{value}}",
+      "diskShort": "свободно {{value}}",
+      "aria": "Загрузка хоста {{host}}: {{summary}}",
+      "tooltip": "Загрузка на {{host}}",
+      "cpuLabel": "ЦП",
+      "loadLabel": "Нагрузка (1 мин)",
+      "ramLabel": "Память",
+      "ramDetail": "занято {{used}} из {{total}}",
+      "diskLabel": "Свободно на диске",
+      "agentsLabel": "Запущенные агенты",
+      "openInFleet": "Показать во Fleet",
+      "menuItem": "Загрузка хоста"
     }
   },
   "files": {
