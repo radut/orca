@@ -5242,6 +5242,7 @@
         "opening": "Opening the fork on {{host}}…",
         "offline": "{{host}} isn’t connected. Connect to it, then fork again.",
         "notNow": "This response can’t be forked right now. Wait for the chat to finish, then try again.",
+        "olderAppNewWorktree": "Update the Orca app to fork into a new worktree on this host from here.",
         "noRecap": "There’s nothing in this chat yet to hand to another agent.",
         "tooLarge": "This chat is too large to copy to another host. Fork it with another agent instead.",
         "busy": "{{host}} is copying other chats. Wait a moment, then fork again.",
@@ -5258,7 +5259,9 @@
         "contextCurrent": "Current context (since the last compact or clear)",
         "contextHistory": "Full history up to here",
         "recapNoCopy": "An exact copy can’t reach this host or kind, so {{agent}} starts with a recap of this chat up to here, sent as its first message when you fork.",
-        "forking": "Forking the {{agent}} chat…"
+        "forking": "Forking the {{agent}} chat…",
+        "name": "Chat name",
+        "nameDefault": "{{name}} (Fork)"
       },
       "mark": "Fork ·",
       "markedName": "{{mark}} {{name}}",
@@ -5802,7 +5805,8 @@
     },
     "agentSession": {
       "launchFailed": "Could not open {{agent}} chat.",
-      "launchUnconfirmed": "The {{agent}} chat result could not be confirmed."
+      "launchUnconfirmed": "The {{agent}} chat result could not be confirmed.",
+      "hostUnanswered": "The host didn’t answer. Reconnect, then try again."
     },
     "fileAttachment": {
       "attachFailed": "Couldn't attach that file",
