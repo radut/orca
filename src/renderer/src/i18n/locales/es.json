@@ -302,7 +302,13 @@
         "gitBlameToggleDescription": "Consulta quién cambió por última vez la línea actual y cuándo. Haz clic para abrir la confirmación.",
         "antigravityToggleDescription": "Uso de la suscripción del espacio de trabajo activo.",
         "deepseekToggleDescription": "Saldo prepago de la API.",
-        "copilotToggleDescription": "Créditos de IA restantes de tu cuenta de Copilot CLI."
+        "copilotToggleDescription": "Créditos de IA restantes de tu cuenta de Copilot CLI.",
+        "hostUsageTitle": "Uso del host",
+        "hostUsageDescription": "Muestra la CPU, la memoria y el disco libre del host donde se ejecuta el espacio de trabajo activo.",
+        "hostUsageKeywordCpu": "cpu",
+        "hostUsageKeywordRam": "ram",
+        "hostUsageKeywordDisk": "disco",
+        "hostUsageToggleDescription": "Muestra la carga de CPU, la memoria y el disco libre del host activo. Haz clic para ver detalles."
       },
       "menuBarIcon": {
         "description": "Accede a Orca y consulta la actividad desde la barra de menús de macOS.",
@@ -36502,6 +36508,22 @@
       "blockedUntilReset": "Bloqueado hasta que el límite {{window}} se restablezca en {{duration}}",
       "blockedUntilResetUnknown": "Bloqueado hasta que el límite {{window}} se restablezca",
       "cursorModelsPool": "Modelos de Cursor"
+    },
+    "hostUsage": {
+      "thisComputer": "Este equipo",
+      "cpuShort": "CPU {{value}} %",
+      "ramShort": "RAM {{value}}",
+      "diskShort": "{{value}} libres",
+      "aria": "Uso del host en {{host}}: {{summary}}",
+      "tooltip": "Uso en {{host}}",
+      "cpuLabel": "CPU",
+      "loadLabel": "Carga (1 min)",
+      "ramLabel": "Memoria",
+      "ramDetail": "{{used}} de {{total}} en uso",
+      "diskLabel": "Disco libre",
+      "agentsLabel": "Agentes en ejecución",
+      "openInFleet": "Mostrar en Fleet",
+      "menuItem": "Uso del host"
     }
   },
   "workspaceCleanup": {
