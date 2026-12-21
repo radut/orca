@@ -37,6 +37,53 @@ it('keeps offering a quote whose text its own tab hides from layout', () => {
   act(() => root.unmount())
 })
 
+it('waits for the pointer to lift and the selection to settle before offering a quote, then clears at once', () => {
+  vi.useFakeTimers()
+  page.selected = null
+  const container = document.createElement('div')
+  const words = document.createElement('p')
+  words.textContent = 'the final passage'
+  document.body.append(container, words)
+  const root = createRoot(container)
+  act(() => root.render(<QuoteTab />))
+  const pointer = (type: string) => {
+    act(() => {
+      document.dispatchEvent(new PointerEvent(type, { pointerId: 1 }))
+    })
+  }
+  const select = (text: string | null) => {
+    act(() => {
+      page.selected = null
+      const range = document.createRange()
+      range.selectNodeContents(words)
+      document.getSelection()!.removeAllRanges()
+      if (text !== null) {
+        document.getSelection()!.addRange(range)
+      }
+      page.selected = text
+      document.dispatchEvent(new Event('selectionchange'))
+    })
+  }
+  const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+
+  pointer('pointerdown')
+  select('the')
+  wait(900)
+  expect(container.textContent).toBe('')
+  pointer('pointerup')
+  wait(200)
+  select('the final passage')
+  wait(200)
+  expect(container.textContent).toBe('')
+  wait(200)
+  expect(container.textContent).toBe('the final passage')
+  select(null)
+  expect(container.textContent).toBe('')
+  act(() => root.unmount())
+  words.remove()
+  vi.useRealTimers()
+})
+
 it('does not render a quote cached before the last tab unmounted', () => {
   const rendered: (string | null)[] = []
   function RecordingTab() {
