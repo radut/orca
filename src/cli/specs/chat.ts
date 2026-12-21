@@ -29,5 +29,24 @@ export const CHAT_COMMAND_SPECS: CommandSpec[] = [
       'orca chat close --session <sessionId>',
       'orca chat close --session <sessionId> --json'
     ]
+  },
+  {
+    path: ['chat', 'heartbeat'],
+    summary: 'Keep nudging an idle chat with a message',
+    usage:
+      'orca chat heartbeat [--chat <id>] [--every <10m>] [--message <text>] [--max <n|off>] [--off] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'chat', 'every', 'message', 'max', 'off'],
+    booleanFlags: ['off'],
+    notes: [
+      '--chat takes an Orca session ID from `orca agent list`, or a terminal handle running an agent. Run inside a chat or agent terminal, it defaults to that one.',
+      'Each time the agent has sat idle for --every (default 10m: 90s, 10m, 1h), Orca sends --message (default "continue"). A turn still running, an open question or permission prompt, or someone typing skips the beat.',
+      '--max <n> stops after n beats; --max off removes the cap. --off stops the heartbeat; an agent that has finished its work runs `orca chat heartbeat --off` itself. With no other flag, prints the current heartbeat.',
+      'Setting a heartbeat again replaces it and starts its count over.'
+    ],
+    examples: [
+      'orca chat heartbeat --chat <sessionId> --every 10m --message "continue" --max 20',
+      'orca chat heartbeat --chat term_123 --every 30m',
+      'orca chat heartbeat --off'
+    ]
   }
 ]
