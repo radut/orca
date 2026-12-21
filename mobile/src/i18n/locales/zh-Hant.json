@@ -64,6 +64,8 @@
       "newCode": "取得新代碼",
       "openPage": "開啟登入頁面",
       "pasteStep": "貼上代碼",
+      "clipboardEmpty": "剪貼簿是空的。",
+      "clipboardUnavailable": "無法讀取剪貼簿。",
       "codePlaceholder": "頁面上的代碼",
       "enterCodeStep": "輸入此代碼",
       "waitingForPage": "正在等待你在頁面上完成",
