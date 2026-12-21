@@ -1,12 +1,14 @@
 import { ImeInput } from '@/lib/text-input/ime/ime-text-field'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowDown, ArrowUp, Plus, Settings, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Import, Plus, Settings, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -28,6 +30,7 @@ type WorkspaceKanbanSettingsMenuProps = {
   onMoveStatus: (statusId: string, direction: -1 | 1) => void
   onRemoveStatus: (statusId: string) => void
   onAddStatus: () => void
+  onImportFromVibeKanban: () => void
 }
 
 export default function WorkspaceKanbanSettingsMenu({
@@ -39,7 +42,8 @@ export default function WorkspaceKanbanSettingsMenu({
   onChangeStatusIcon,
   onMoveStatus,
   onRemoveStatus,
-  onAddStatus
+  onAddStatus,
+  onImportFromVibeKanban
 }: WorkspaceKanbanSettingsMenuProps): React.JSX.Element {
   const t = useTranslate()
   const { i18n } = useTranslation()
@@ -211,6 +215,11 @@ export default function WorkspaceKanbanSettingsMenu({
             {t('auto.components.sidebar.WorkspaceKanbanSettingsMenu.79eb990aa4', 'Add status')}
           </Button>
         </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={onImportFromVibeKanban}>
+          <Import className="size-3.5" />
+          {t('vibeKanbanImport.menuItem', 'Import from Vibe Kanban…')}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
