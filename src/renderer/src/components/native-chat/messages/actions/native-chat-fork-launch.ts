@@ -25,6 +25,7 @@ import {
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { nameForkedStructuredChat } from '@/runtime/native-chat/naming/structured-chat-fork-name'
 
 export type NativeChatForkRequest = {
   agent: TuiAgent
@@ -38,6 +39,8 @@ export type NativeChatForkRequest = {
   draft?: string
   /** Starts the same fork again from a failure's toast. */
   retry?: () => void
+  /** Saved as the fork's own name once it exists. */
+  name?: string
 }
 
 /** Right after the source chat's tab, in that tab's group; read at the click, before the tab can move. */
@@ -126,6 +129,9 @@ export async function launchNativeChatFork(
     (!failure || failure.error instanceof StructuredAgentSessionCreateAbandonedError)
   ) {
     toast.dismiss(progress)
+  }
+  if (!failure && request.name) {
+    void nameForkedStructuredChat(chat.executionHostId, chat.sessionId, request.name)
   }
   if (delivery === 'unconfirmed') {
     reportSideQuestion(request.agent, delivery)
