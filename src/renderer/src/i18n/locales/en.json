@@ -37225,6 +37225,19 @@
       "force_other": "Stop {{count}} workers and remove",
       "forceUnknown": "Stop its workers and remove",
       "busy": "Workers still run there. Removing it stops them."
+    },
+    "resources": {
+      "metric": {
+        "cpu": "CPU",
+        "memory": "Memory",
+        "disk": "Disk",
+        "slots": "Worker slots"
+      },
+      "cores": "{{count}} cores",
+      "load": "load {{load}} · {{count}} cores",
+      "usedOf": "{{used}} of {{total}}",
+      "free": "{{free}} free",
+      "slotsUncapped": "{{used}} running · no cap"
     }
   },
   "hostRunLocation": {
