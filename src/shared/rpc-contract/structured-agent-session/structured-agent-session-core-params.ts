@@ -122,12 +122,21 @@ export const SendParams = lazyZodSchema(() =>
         })
         .strict()
         .optional(),
+      /** Hold as a card until then (epoch ms); gate on agent-session.scheduled-send.v1. */
+      sendAt: z.number().int().positive().optional(),
       body: SendBody
     })
     .strict()
     .refine(
       (value) => value.options === undefined || value.selection === undefined,
       'Choose options or selection'
+    )
+    .refine(
+      (value) =>
+        value.sendAt === undefined ||
+        (value.usageLimitContinuation === undefined &&
+          value.usageLimitContinuationOfTurnItemId === undefined),
+      'A continuation cannot be sent later'
     )
 )
 
@@ -193,6 +202,17 @@ export const QueuedMessageActionParams = lazyZodSchema(() =>
     .object({
       envelope: MutationEnvelope,
       messageId: Identifier('Invalid queued message id')
+    })
+    .strict()
+)
+
+/** Set when a held card sends; gate on agent-session.scheduled-send.v1. */
+export const QueuedMessageScheduleParams = lazyZodSchema(() =>
+  z
+    .object({
+      envelope: MutationEnvelope,
+      messageId: Identifier('Invalid queued message id'),
+      sendAt: z.number().int().positive()
     })
     .strict()
 )

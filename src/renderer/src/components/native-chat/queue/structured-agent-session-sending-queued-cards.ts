@@ -1,4 +1,5 @@
 import { toast } from 'sonner'
+import { scheduledSendHoldReason } from '../../../../../shared/agent-session/requests/agent-session-scheduled-send'
 import type { AgentJournalSubmission } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type {
   AgentSessionQueuedMessage,
@@ -49,7 +50,8 @@ export function sendingQueuedMessageCards(
     position: Number.MAX_SAFE_INTEGER - entries.length + index,
     ...queuedMessageCardContent(entry.body, chatAgent),
     state: 'waiting',
-    hold: 'sending'
+    hold: 'sending',
+    ...(entry.sendAt !== undefined ? { pausedReason: scheduledSendHoldReason(entry.sendAt) } : {})
   }))
 }
 
@@ -58,6 +60,7 @@ export function pendingSendsOutsideQueuedCards<
   Send extends {
     clientMessageId: string
     delivery?: 'queue-if-active'
+    sendAt?: number
     phase?: string
     uploadState?: 'uploading' | 'failed'
   }
@@ -67,8 +70,7 @@ export function pendingSendsOutsideQueuedCards<
     (entry) =>
       !held.has(entry.clientMessageId) &&
       !(
-        isWorking &&
-        entry.delivery === 'queue-if-active' &&
+        ((isWorking && entry.delivery === 'queue-if-active') || entry.sendAt !== undefined) &&
         entry.phase !== 'unconfirmed' &&
         entry.uploadState === undefined
       )
@@ -82,7 +84,7 @@ export function pendingQueueSendsOnTheirWay(
   isWorking: boolean,
   submissions: readonly AgentJournalSubmission[]
 ): StructuredAgentSessionPendingSend[] {
-  if (!isWorking || pending.length === 0) {
+  if (pending.length === 0) {
     return []
   }
   const recorded = handedOffQueuedMessageIds(submissions)
@@ -96,7 +98,7 @@ export function pendingQueueSendsOnTheirWay(
     (entry) =>
       entry.phase === 'sending' &&
       entry.uploadState === undefined &&
-      entry.delivery === 'queue-if-active' &&
+      ((isWorking && entry.delivery === 'queue-if-active') || entry.sendAt !== undefined) &&
       !recorded.has(entry.clientMessageId)
   )
 }
