@@ -180,10 +180,22 @@ export abstract class OrcaRuntimeWithResolveMobileSessionTerminalCommand extends
     const stored = this.store.getSettings()
     assertManagedAgentAllowed(opts.agent)
     const recorded = opts.recordedLaunch
-    const settings = recorded?.agentCommand
+    // A recorded launch replays its own command and model; the recipe keeps no effort, so today's options stay.
+    const settings = recorded
       ? {
           ...stored,
-          agentCmdOverrides: { ...stored.agentCmdOverrides, [opts.agent]: recorded.agentCommand }
+          agentLaunchChoices: {
+            ...stored.agentLaunchChoices,
+            [opts.agent]: { ...stored.agentLaunchChoices?.[opts.agent], model: undefined }
+          },
+          ...(recorded.agentCommand
+            ? {
+                agentCmdOverrides: {
+                  ...stored.agentCmdOverrides,
+                  [opts.agent]: recorded.agentCommand
+                }
+              }
+            : {})
         }
       : stored
     if (!isTuiAgentEnabled(opts.agent, settings.disabledTuiAgents)) {
@@ -208,6 +220,8 @@ export abstract class OrcaRuntimeWithResolveMobileSessionTerminalCommand extends
     assertTuiLaunchWithinManagedPermissions(launchInputs)
     const startupPlan = buildAgentStartupPlan({
       ...launchInputs,
+      // The recorded env goes into the plan, so the launch and the recipe it saves agree.
+      ...(recorded ? { agentEnv: { ...launchInputs.agentEnv, ...recorded.agentEnv } } : {}),
       prompt: opts.agentPrompt ?? '',
       allowEmptyPromptLaunch: true
     })
@@ -219,10 +233,7 @@ export abstract class OrcaRuntimeWithResolveMobileSessionTerminalCommand extends
     }
     return {
       command: startupPlan.launchCommand,
-      env:
-        recorded && Object.keys(recorded.agentEnv).length > 0
-          ? { ...startupPlan.env, ...recorded.agentEnv }
-          : startupPlan.env,
+      env: startupPlan.env,
       // Codex real-home resumes need envToDelete to strip inherited CODEX_HOME.
       envToDelete: opts.envToDelete,
       launchConfig: startupPlan.launchConfig,
