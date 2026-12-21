@@ -2522,7 +2522,6 @@
         "failed": "失敗",
         "unexpected": "予期せず停止しました",
         "stopping": "停止中…",
-        "stateOnHost": "{{state}} · {{host}} 上",
         "unavailable": "状態不明"
       },
       "steer": {
