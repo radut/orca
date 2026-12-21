@@ -36350,8 +36350,7 @@
       "error": "Koordinatör yanıt vermedi: {{reason}}",
       "loading": "Filo okunuyor…",
       "sectionError": "Mevcut değil: {{reason}}",
-      "unreadable": "Koordinatör bu Orca'nın okuyamadığı bir biçimde yanıt verdi. Orca'yı iki tarafta da güncelleyin.",
-      "titleOf": "{{name}} filosu"
+      "unreadable": "Koordinatör bu Orca'nın okuyamadığı bir biçimde yanıt verdi. Orca'yı iki tarafta da güncelleyin."
     },
     "tab": {
       "hosts": "Ana makineler ({{n}})",
