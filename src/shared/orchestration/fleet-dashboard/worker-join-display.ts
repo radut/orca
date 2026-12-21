@@ -113,13 +113,17 @@ function onDemandLines(details: JoinablePoolDetails): string[] {
   ]
 }
 
-/** The pool row's value: seats for a fixed pool; busy / idle / starting of max for an on-demand one. */
+/** The pool row's value: seats for a fixed pool; busy / idle / starting of max for an on-demand one,
+ *  or that its manager has not joined yet. */
 export function joinablePoolRowValue(t: FleetTranslate, details: JoinablePoolDetails): string {
   if (poolMode(details.pool) !== 'on-demand') {
     return t('fleet.host.workersOf', '{{n}} of {{max}}', {
       n: details.members,
       max: details.pool.maxMembers
     })
+  }
+  if (!details.manager?.connected) {
+    return t('fleet.join.ondemand.waitingManager', 'Waiting for its manager to join')
   }
   const counts = details.manager?.counts ?? {
     busy: 0,
@@ -133,6 +137,14 @@ export function joinablePoolRowValue(t: FleetTranslate, details: JoinablePoolDet
     '{{busy}} busy · {{idle}} idle · {{starting}} starting / {{max}}',
     counts
   )
+}
+
+/** Every pool the coordinator has, as desktop Fleet counts them: its host pools and joinable pools. */
+export function fleetPoolCount(
+  hostPools: readonly unknown[] | null | undefined,
+  joinablePools: readonly unknown[] | null | undefined
+): number {
+  return (hostPools?.length ?? 0) + (joinablePools?.length ?? 0)
 }
 
 /** The coordinator's refusal codes in words; anything else keeps its own message. */
