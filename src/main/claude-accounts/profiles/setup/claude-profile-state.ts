@@ -117,15 +117,16 @@ export function selectSharedClaudeProfileState(
 }
 
 /** For a home another Orca's workers use: past first-run screens, and none of the user's own
- *  configuration (env, helpers, MCP servers, folder approvals). Its full-access workers would stop
- *  on Claude's one-time bypass-mode disclaimer, which nobody there can answer. */
+ *  configuration (env, helpers, MCP servers, folder approvals). Its workers would stop on Claude's
+ *  one-time bypass-mode disclaimer or auto-mode setup notice, which nobody there can answer. */
 export function selectUnattendedClaudeState(
   source: Record<string, unknown>
 ): Record<string, unknown> {
   return {
     ...selectConfigFields(source, ['theme']),
     hasCompletedOnboarding: true,
-    bypassPermissionsModeAccepted: true
+    bypassPermissionsModeAccepted: true,
+    autoModeEnvSetup: { dismissedAt: Date.now() }
   }
 }
 
@@ -178,6 +179,11 @@ export function mergeClaudeProfileState(
     if (key === 'hasCompletedOnboarding') {
       if (!Object.hasOwn(current, key)) {
         config[key] = true
+      }
+    } else if (key === 'autoModeEnvSetup' && isPlainRecord(value)) {
+      const own = current[key]
+      if (own === undefined || isPlainRecord(own)) {
+        config[key] = { ...value, ...own }
       }
     } else if (key === 'customApiKeyResponses' && isPlainRecord(value)) {
       config[key] = mergeRejectedApiKeys(current[key], value)
