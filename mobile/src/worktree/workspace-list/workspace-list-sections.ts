@@ -129,6 +129,8 @@ export function buildMobileWorkspacePlan(
     lineageStores,
     listedFilterIds
   )
+  const repoMap = buildSectionRepoMap(projectCatalog.repos, worktrees, t)
+  const projectIndex = buildProjectGroupingIndex(projectCatalog.grouping ?? undefined)
   const {
     found: { rows: filtered, tagFilterHidden },
     placeholderRepos
@@ -142,7 +144,10 @@ export function buildMobileWorkspacePlan(
     workspaceStatuses: withDefaultWorkspaceStatuses(workspaceStatuses),
     repos: projectCatalog.repos,
     listedFilterIds,
-    groupSearch
+    groupSearch,
+    listsPlaceholders: groupMode === 'repo',
+    unlistedHostIds: projectCatalog.unlistedHostIds,
+    projectKeyOf: (repoId) => getProjectGroupingForRepo(repoId, repoMap, projectIndex).key
   })
   const hiddenRows = phoneHiddenRowChecks(repoHostIdByRepoId, hiddenProjects)
   const sorted = sortWorktrees(filtered, sortMode, Date.now(), hostSortsByStamps(worktrees))
@@ -155,8 +160,6 @@ export function buildMobileWorkspacePlan(
         ...hiddenRows
       })
     : sorted
-  const repoMap = buildSectionRepoMap(projectCatalog.repos, worktrees, t)
-  const projectIndex = buildProjectGroupingIndex(projectCatalog.grouping ?? undefined)
   let groupTreePlacements = new Map<string, GroupTreePlacement>()
   const occurrencePlan = buildWorktreeOccurrencePlan({
     rows: visibleRows,
