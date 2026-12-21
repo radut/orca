@@ -711,6 +711,10 @@
       "accountSwitchToUnknown": "Finishing this turn on {{from}}. Your next message uses the selected account.",
       "antigravityNativeAccountChanged": "The native Antigravity account changed. Select the account again in Accounts before launching agy.",
       "codexModelRerouted": "Codex switched models: {{from}} → {{to}}.",
+      "contextHandoffOmitted_one": "{{count}} earlier turn left out",
+      "contextHandoffOmitted_other": "{{count}} earlier turns left out",
+      "contextHandoff_one": "Context handed off from {{from}} ({{count}} turn, ~{{tokens}} tokens)",
+      "contextHandoff_other": "Context handed off from {{from}} ({{count}} turns, ~{{tokens}} tokens)",
       "modelFallback": "Claude switched models: {{from}} → {{to}}.",
       "permissionNextMessage": "{{mode}} applies from your next message. Stop this reply to apply it now.",
       "permissionOwnNextMessage": "{{agent}} settings apply from your next message. Stop this reply to apply them now."
