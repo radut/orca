@@ -4554,7 +4554,8 @@
       "stateWaiting": "waiting",
       "stateWorking": "working",
       "waiting": "{{n}} waiting",
-      "working": "{{n}} working"
+      "working": "{{n}} working",
+      "stateStopped": "stopped"
     },
     "tree": {
       "diskFree": "{{free}} disk free",
