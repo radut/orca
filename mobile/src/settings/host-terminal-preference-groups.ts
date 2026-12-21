@@ -25,6 +25,31 @@ function steps(min: number, max: number, step: number): number[] {
 }
 
 const AUTO_RATIO = 'auto'
+type NumberLabel = 'plain' | 'px' | 'percent' | 'times' | 'lines'
+
+const PADDING_PX = [0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64]
+const SCROLLBACK_ROWS = [1_000, 2_000, 5_000, 10_000, 20_000, 50_000]
+
+// Presets per numeric preference; keys not listed offer only the computer's own value.
+const NUMBER_PRESETS: Partial<
+  Record<HostTerminalPreferenceKey, { values: number[]; label: NumberLabel }>
+> = {
+  terminalFontSize: { values: steps(10, 24, 1), label: 'px' },
+  terminalFontWeight: { values: steps(100, 900, 100), label: 'plain' },
+  terminalFontWeightBold: { values: steps(100, 900, 100), label: 'plain' },
+  terminalLineHeight: { values: steps(1, 3, 0.1), label: 'times' },
+  terminalCursorOpacity: { values: steps(0, 1, 0.05), label: 'percent' },
+  terminalInactivePaneOpacity: { values: steps(0, 1, 0.05), label: 'percent' },
+  terminalBackgroundOpacity: { values: steps(0, 1, 0.05), label: 'percent' },
+  terminalDividerThicknessPx: { values: steps(1, 32, 1), label: 'px' },
+  terminalPaddingX: { values: PADDING_PX, label: 'px' },
+  terminalPaddingY: { values: PADDING_PX, label: 'px' },
+  terminalScrollSensitivity: { values: steps(0.5, 3, 0.25), label: 'times' },
+  terminalFastScrollSensitivity: { values: steps(1, 10, 0.5), label: 'times' },
+  terminalTuiScrollSensitivity: { values: steps(1, 10, 1), label: 'times' },
+  terminalScrollbackRows: { values: SCROLLBACK_ROWS, label: 'lines' }
+}
+
 // The phone picks from presets; a value set on the computer stays selectable.
 function numberChoices(
   key: HostTerminalPreferenceKey,
@@ -33,42 +58,19 @@ function numberChoices(
   values: number[]
   label: (value: number) => string
 } {
-  const px = (value: number): string =>
-    t('settings.hostTerminalPreferences.pixels', '{{count}} px', { count: value })
-  const percent = (value: number): string => `${Math.round(value * 100)}%`
-  const times = (value: number): string => `${value}×`
-  switch (key) {
-    case 'terminalFontSize':
-      return { values: steps(10, 24, 1), label: px }
-    case 'terminalFontWeight':
-    case 'terminalFontWeightBold':
-      return { values: steps(100, 900, 100), label: String }
-    case 'terminalLineHeight':
-      return { values: steps(1, 3, 0.1), label: times }
-    case 'terminalCursorOpacity':
-    case 'terminalInactivePaneOpacity':
-    case 'terminalBackgroundOpacity':
-      return { values: steps(0, 1, 0.05), label: percent }
-    case 'terminalDividerThicknessPx':
-      return { values: steps(1, 32, 1), label: px }
-    case 'terminalPaddingX':
-    case 'terminalPaddingY':
-      return { values: [0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64], label: px }
-    case 'terminalScrollSensitivity':
-      return { values: steps(0.5, 3, 0.25), label: times }
-    case 'terminalFastScrollSensitivity':
-      return { values: steps(1, 10, 0.5), label: times }
-    case 'terminalTuiScrollSensitivity':
-      return { values: steps(1, 10, 1), label: times }
-    case 'terminalScrollbackRows':
-      return {
-        values: [1_000, 2_000, 5_000, 10_000, 20_000, 50_000],
-        label: (value) =>
-          t('settings.hostTerminalPreferences.rows', '{{count}} lines', { count: value })
-      }
-    default:
-      return { values: [], label: String }
+  const preset = NUMBER_PRESETS[key]
+  if (!preset) {
+    return { values: [], label: String }
   }
+  const labels: Record<NumberLabel, (value: number) => string> = {
+    plain: String,
+    px: (value) => t('settings.hostTerminalPreferences.pixels', '{{count}} px', { count: value }),
+    percent: (value) => `${Math.round(value * 100)}%`,
+    times: (value) => `${value}×`,
+    lines: (value) =>
+      t('settings.hostTerminalPreferences.rows', '{{count}} lines', { count: value })
+  }
+  return { values: preset.values, label: labels[preset.label] }
 }
 
 function preferenceRow(
