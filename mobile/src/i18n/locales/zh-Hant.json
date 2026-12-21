@@ -2465,7 +2465,6 @@
         "failed": "失敗",
         "unexpected": "意外停止",
         "stopping": "正在停止…",
-        "stateOnHost": "{{state}} · 在 {{host}}",
         "unavailable": "狀態未知"
       },
       "slackMirror": {
