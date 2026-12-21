@@ -12,7 +12,8 @@ describe('saved tab order', () => {
       'agents',
       'activity',
       'automations',
-      'artifacts'
+      'artifacts',
+      'fleet'
     ])
   })
 
@@ -24,7 +25,8 @@ describe('saved tab order', () => {
       'usage',
       'automations',
       'tasks',
-      'artifacts'
+      'artifacts',
+      'fleet'
     ])
   })
 

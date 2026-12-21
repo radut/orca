@@ -9,7 +9,8 @@ export const HOME_DESTINATIONS = [
   'usage',
   'automations',
   'tasks',
-  'artifacts'
+  'artifacts',
+  'fleet'
 ] as const
 export type HomeDestinationId = (typeof HOME_DESTINATIONS)[number]
 
