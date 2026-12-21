@@ -1,6 +1,7 @@
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { COORDINATOR_HOST_ID } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import { readHostIncarnation } from '../../hosts/host-incarnation'
+import { OrchestrationError } from '../orchestration-error'
 
 /** Where a job runs, as placed: every call there is fenced to this pairing. */
 export type JobTarget = {
@@ -14,7 +15,9 @@ export class JobHostChangedError extends Error {}
 
 /** What a job needs of its host's terminals, here or on a paired server. */
 export type JobTerminalCalls = {
-  /** Idempotent per job ID: a retry adopts the terminal an earlier try made. */
+  /** Idempotent per job ID: a retry finds the terminal an earlier try made and fails, never
+   *  typing the line twice. The shell starts bare and the line is typed once its host registered
+   *  it: a host refuses a terminal whose process ended before it registered it. */
   create(input: {
     worktree: string
     command: string
@@ -33,6 +36,28 @@ const CALL_MARGIN_MS = 10_000
 const CREATE_TIMEOUT_MS = 60_000
 // The client identity local job terminals are deduplicated under.
 const LOCAL_JOB_CLIENT = 'orchestration-jobs'
+// What a startup command sets for a shell, so no update prompt reads the typed line instead.
+const JOB_SHELL_ENV = { DISABLE_AUTO_UPDATE: 'true' }
+
+/** A terminal an earlier try made is never typed into: that try may have typed the line already. */
+function madeByThisCall(created: unknown, hostName: string): void {
+  if (field(created, 'isReattach') === true) {
+    throw new Error(
+      `The job's terminal on ${hostName} was made by an earlier try; its command is not typed again.`
+    )
+  }
+}
+
+/** The typed line's write, refused when the host wrote nothing (the command did not run). */
+function sentLine(send: unknown): void {
+  if (field(send, 'accepted') !== true) {
+    const reason = field(send, 'refusedReason')
+    throw new OrchestrationError(
+      'terminal_send_refused',
+      `The host refused to type the job's command${typeof reason === 'string' ? ` (${reason})` : ''}.`
+    )
+  }
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -80,21 +105,30 @@ async function tailOrPreview(
 
 function localCalls(runtime: OrcaRuntimeService): JobTerminalCalls {
   return {
-    create: async ({ worktree, command, title, jobId }) =>
-      (
-        await runtime.dedupeTerminalCreate(
-          LOCAL_JOB_CLIENT,
-          worktree,
-          jobId,
-          true,
-          (selector, handle) =>
-            runtime.createTerminal(selector, {
-              command,
-              title,
-              ...(handle ? { preAllocatedHandle: handle } : {})
-            })
+    create: async ({ worktree, command, title, jobId }) => {
+      const created = await runtime.dedupeTerminalCreate(
+        LOCAL_JOB_CLIENT,
+        worktree,
+        jobId,
+        true,
+        (selector, preAllocatedHandle) =>
+          runtime.createTerminal(selector, {
+            title,
+            env: JOB_SHELL_ENV,
+            ...(preAllocatedHandle ? { preAllocatedHandle } : {})
+          })
+      )
+      madeByThisCall(created, 'this host')
+      const { handle } = created
+      sentLine(
+        await runtime.sendTerminal(
+          handle,
+          { text: command, enter: true },
+          { inputKind: 'orchestration' }
         )
-      ).handle,
+      )
+      return handle
+    },
     waitExit: async (handle, timeoutMs) =>
       exitOf(await runtime.waitForTerminal(handle, { condition: 'exit', timeoutMs })),
     tail: (handle, lines) =>
@@ -130,18 +164,30 @@ function remoteCalls(runtime: OrcaRuntimeService, target: JobTarget): JobTermina
         'terminal.create',
         {
           worktree,
-          command,
           title,
+          env: JOB_SHELL_ENV,
           keepOpen: true,
           clientMutationId: jobId,
           reconcileExisting: true
         },
         CREATE_TIMEOUT_MS
       )
-      const handle = field(field(created, 'terminal'), 'handle')
+      const terminal = field(created, 'terminal')
+      const handle = field(terminal, 'handle')
       if (typeof handle !== 'string') {
         throw new Error('The host created no terminal for the job.')
       }
+      madeByThisCall(terminal, 'its host')
+      sentLine(
+        field(
+          await call(
+            'terminal.send',
+            { terminal: handle, text: command, enter: true },
+            CALL_MARGIN_MS
+          ),
+          'send'
+        )
+      )
       return handle
     },
     waitExit: async (handle, timeoutMs) =>
