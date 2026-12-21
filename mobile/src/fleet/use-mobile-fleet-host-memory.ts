@@ -22,7 +22,7 @@ export type FleetHostMemoryState =
 
 const LOADING: FleetHostMemoryState = { kind: 'loading' }
 
-/** One fleet host's usage by workspace, heaviest first; re-read every 30 s while shown. */
+/** One fleet host's usage by workspace; re-read every 30 s while shown. The screen sorts it. */
 export function useMobileFleetHostMemory(client: RpcClient | null, host: string | null) {
   // Kept with the host it is for, so another host's answer never shows while the new one loads.
   const [last, setRead] = useState<{ host: string | null; state: FleetHostMemoryState }>({
@@ -44,7 +44,7 @@ export function useMobileFleetHostMemory(client: RpcClient | null, host: string 
         await fleetHostMemoryRead.request(client, { host })
       )
       const worktrees = parseMemorySnapshotWorktrees(reply)
-      next = worktrees ? { kind: 'sampled', worktrees: byMemory(worktrees) } : { kind: 'old' }
+      next = worktrees ? { kind: 'sampled', worktrees } : { kind: 'old' }
     } catch (failure) {
       next =
         failure instanceof RpcRefusedError &&
@@ -71,10 +71,4 @@ export function useMobileFleetHostMemory(client: RpcClient | null, host: string 
   }, [read])
 
   return { state: last.host === host ? last.state : LOADING, refreshing, refresh }
-}
-
-function byMemory(worktrees: WorktreeMemory[]): WorktreeMemory[] {
-  return [...worktrees]
-    .sort((a, b) => b.memory - a.memory || a.worktreeName.localeCompare(b.worktreeName))
-    .map((wt) => ({ ...wt, sessions: [...wt.sessions].sort((a, b) => b.memory - a.memory) }))
 }
