@@ -4665,6 +4665,7 @@
       "waiting": "Sends when the desktop is back",
       "behind": "Waiting — a message ahead needs attention",
       "closed": "Not sent before Orca closed",
+      "agentGone": "Not sent: the agent had stopped. Tap Send to send it now",
       "waitingForAgent": "Sends when the agent is running again"
     },
     "sessionOptionPickers": {
@@ -5883,6 +5884,7 @@
       "resumePreviousSession": "Resume previous session",
       "resuming": "Resuming {{agent}}…",
       "starting": "Starting a new {{agent}} session…",
+      "unconfirmed": "Couldn't confirm {{agent}} started. Waiting for the terminal to show whether it is running.",
       "failed": {
         "noResume": "Orca has no {{agent}} session to resume in this terminal. Start a new session instead.",
         "heldElsewhere": "Another terminal is already running this {{agent}} session.",
