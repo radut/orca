@@ -25315,7 +25315,8 @@
           "created": "Created {{name}}",
           "nameLabel": "Name",
           "whereName": "The worktree’s folder and branch are named {{name}} (the branch with your prefix). The exact folder and branch show once it’s created.",
-          "numberedDisplayName": "Fork {{number}} of {{name}}"
+          "numberedDisplayName": "Fork {{number}} of {{name}}",
+          "creating": "Creating the worktree for the fork…"
         },
         "subagent": {
           "taskLabel": "Task",
@@ -25356,7 +25357,6 @@
           "runAsOpen": "Open it",
           "runAsSubagent": "Background subagent",
           "runAsSubagentHint": "Works on a task in another workspace on this host with the same agent, and reports back here.",
-          "forking": "Forking…",
           "openAsLabel": "Open as",
           "openAsChat": "Chat",
           "openAsTerminal": "Terminal (CLI)",
@@ -25390,7 +25390,14 @@
         "unknownSourceTooltip": "Fork of another chat",
         "forking": "Forking the {{agent}} chat…",
         "retry": "Retry",
-        "fromMessageUnsupported": "This agent can fork only from its latest response, so it can’t fork from here."
+        "fromMessageUnsupported": "This agent can fork only from its latest response, so it can’t fork from here.",
+        "ready": "{{name}} is ready",
+        "open": "Open",
+        "close": "Close",
+        "pendingTitle": "Fork of {{chat}}",
+        "forkingFrom": "Forking from {{chat}}",
+        "copiedMessages": "Messages this fork copies",
+        "stepStarting": "Copying the chat and starting {{agent}}…"
       },
       "importPlan": {
         "comes": "Comes over",
