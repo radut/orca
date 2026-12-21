@@ -34,7 +34,7 @@ export type WorkerEffect = {
   createdAt?: number
   /** JSON WorkerTerminalHostScope where a created worktree lives, so remote/SSH workspaces never match local ones. */
   hostScope?: string
-  /** A created worktree's branch, so a coordinator relaying its pushes can bind them to it. */
+  /** A created worktree's branch, so a coordinator carrying its pushes through the credential gateway can bind them to it. */
   branch?: string
   state?: string
   tabId?: string
