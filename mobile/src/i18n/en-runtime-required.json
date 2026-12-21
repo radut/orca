@@ -1203,6 +1203,10 @@
       "reviewNotes_one": "{{count}} review note",
       "reviewNotes_other": "{{count}} review notes"
     },
+    "nativeChatMarkdown": {
+      "linesOmitted_one": "… {{count}} more line",
+      "linesOmitted_other": "… {{count}} more lines"
+    },
     "queuedMessageCardRow": {
       "images_one": "{{count}} image",
       "images_other": "{{count}} images"
