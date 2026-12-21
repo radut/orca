@@ -47,6 +47,8 @@ import { worktreeListRowStylesSheet } from './worktree-list-row-styles'
 import { WorktreeFilterHiddenBadge } from './WorktreeFilterHiddenBadge'
 import { PrStateIcon } from '../../source-control/review/status/PrStateIcon'
 import { WorktreeUnsavedName } from './WorktreeUnsavedName'
+import { getProjectRootRowTitle } from './project-root-row-title'
+import { worktreeRowMetaText } from './worktree-row-meta-text'
 import { SwipeRowActions } from '../../components/list/SwipeRowActions'
 
 type Props = {
@@ -109,17 +111,18 @@ function WorktreeListRowComponent({
   const status = view.botFacts?.status ?? rowStatus
   const isSleeping = status !== null && !isWorktreeActive(item)
   const isFolderWorkspace = item.workspaceKind === 'folder-workspace'
-  const folderMeta =
-    item.comment?.trim() || item.path || t('components.worktreeListRow.folder', 'Folder')
-  const metaText =
-    view.botFacts?.statusLine ??
-    (isFolderWorkspace ? folderMeta : item.branch.replace(/^refs\/heads\//, ''))
+  const metaText = worktreeRowMetaText(item, view.botFacts?.statusLine, () =>
+    t('components.worktreeListRow.folder', 'Folder')
+  )
   const lineageDepth = Math.max(0, view.lineageDepth ?? 0)
   const indent = projectGroupRowIndent(item, view) + lineageDepth * 18
   const count = view.lineageChildCount ?? 0
   const shouldHideRepo = hideRepo && !view.showProjectName
+  // Under its own project header a root keeps its branch name; elsewhere "main" alone names nothing.
+  const projectTitle = shouldHideRepo || view.botWorkspace ? null : getProjectRootRowTitle(item)
+  const showBranch = cardDetails.identity || (projectTitle !== null && cardDetails.metaRow)
   const showRepoChip = cardDetails.repoInTitle && !shouldHideRepo && !isFolderWorkspace
-  const showRepoInMetaRow = !cardDetails.repoInTitle && !shouldHideRepo
+  const showRepoInMetaRow = !cardDetails.repoInTitle && !shouldHideRepo && projectTitle === null
   const hostId = view.hostContextHostId ?? item.hostId
   const prState = item.linkedPR?.state ?? ''
   const prColor = prStateColor(prState, colors)
@@ -147,8 +150,7 @@ function WorktreeListRowComponent({
     : null
   // Why: like the desktop, skip a blank meta lane when every part of it is off.
   const showMetaRow =
-    cardDetails.metaRow &&
-    (lineageDepth > 0 || showHostBadge || showRepoInMetaRow || cardDetails.identity)
+    cardDetails.metaRow && (lineageDepth > 0 || showHostBadge || showRepoInMetaRow || showBranch)
   // Agent rows take their own taps, so they share the card's long-press menu.
   const openActions = onLongPress
     ? () => {
@@ -300,7 +302,7 @@ function WorktreeListRowComponent({
                 ]}
                 numberOfLines={1}
               >
-                {item.displayName || item.repo}
+                {projectTitle ?? (item.displayName || item.repo)}
               </Text>
               {/* A bot's worker line has no room for PR marks; the desktop drops them there too. */}
               {!view.botWorkspace && cardDetails.pr && item.linkedPR && (
@@ -355,7 +357,7 @@ function WorktreeListRowComponent({
                     </Text>
                   </>
                 )}
-                {cardDetails.identity && (
+                {showBranch && (
                   <Text style={styles.branchName} numberOfLines={1}>
                     {metaText}
                   </Text>

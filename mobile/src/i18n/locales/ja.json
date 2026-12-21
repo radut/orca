@@ -6798,6 +6798,7 @@
       "done": "完了",
       "inProgress": "進行中",
       "inReview": "レビュー中",
+      "otherProjects": "その他のプロジェクト",
       "pinned": "ピン留め済み"
     },
     "workspaceStatus": {
