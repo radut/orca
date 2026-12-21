@@ -157,8 +157,11 @@ export class DirectRpcClient implements RpcClient {
 
   isDeviceKeyAuthenticated = (): boolean => this.socketSession?.isDeviceKeyAuthenticated() ?? false
 
-  getAuthenticatedDeviceKeyId = (): string | null =>
-    this.socketSession?.getAuthenticatedDeviceKeyId() ?? null
+  getAuthenticatedDeviceKeyId = () => this.socketSession?.getAuthenticatedDeviceKeyId() ?? null
+
+  get browserTunnel() {
+    return this.socketFactory.browserTunnel
+  }
 
   onStateChange = (listener: (state: ConnectionState) => void): (() => void) =>
     this.connectionState.addListener(listener)
