@@ -10700,7 +10700,7 @@
           "c258cb96dc": "Elige sonido de notificación",
           "2a2033c388": "Elige la alerta que Orca reproduce cuando se entrega una notificación de escritorio.",
           "b6fc369244": "Un terminal en segundo plano emite un carácter de campana.",
-          "e4b5e909ff": "Desactívalo para silenciar avisos de escritorio y teléfono y ocultar puntos de no leído para los espacios de trabajo ocultos con los interruptores Ocultar de la barra lateral.",
+          "e4b5e909ff": "Desactívalo para silenciar avisos de escritorio y teléfono y ocultar puntos de no leído para los espacios de trabajo ocultos con los interruptores Ocultar de la barra lateral, salvo Ocultar en reposo.",
           "55f901a59b": "Un agente de programación termina y queda inactivo.",
           "deff6d30da": "Notificaciones nativas del sistema para eventos en segundo plano.",
           "0fadad17ce": "No se pudo reproducir el sonido de notificación",
