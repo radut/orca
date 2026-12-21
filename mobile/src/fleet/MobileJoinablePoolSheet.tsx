@@ -188,7 +188,7 @@ export function MobileJoinablePoolSheet({
         <SettingsNote>
           {t(
             'fleet.join.pool.mobileChartHint',
-            'Pods start at restricted trust. Download the chart archive from the desktop.'
+            'Pods start at restricted trust. Once created, open the pool and copy its install command.'
           )}
         </SettingsNote>
       </ScrollView>
