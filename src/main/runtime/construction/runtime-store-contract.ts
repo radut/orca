@@ -223,6 +223,7 @@ export type RuntimeStore = {
     terminalThemeDark?: GlobalSettings['terminalThemeDark']
     terminalThemeLight?: GlobalSettings['terminalThemeLight']
     terminalUseSeparateLightTheme?: GlobalSettings['terminalUseSeparateLightTheme']
+    terminalAgentExitResumePrompt?: GlobalSettings['terminalAgentExitResumePrompt']
     agentDefaultSurface?: GlobalSettings['agentDefaultSurface']
     agentDefaultSurfaceChosen?: GlobalSettings['agentDefaultSurfaceChosen']
     nativeChatProviders?: GlobalSettings['nativeChatProviders']
@@ -301,7 +302,4 @@ export type RuntimeStore = {
     updates: Partial<GlobalSettings>,
     options?: { notifyListeners?: boolean; originWebContentsId?: number }
   ) => unknown
-  updateSettingsAndFlush?: Store['updateSettingsAndFlush']
-  isWritesFrozen?: Store['isWritesFrozen']
-  onSettingsChanged?: Store['onSettingsChanged']
-}
+} & Partial<Pick<Store, 'updateSettingsAndFlush' | 'isWritesFrozen' | 'onSettingsChanged'>>
