@@ -28,7 +28,7 @@ import {
   withoutWindowsDriveMountDirs
 } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
-import { isBuiltinAcpAgent } from './acp-agent-id'
+import { isBuiltinAcpAgent, type AcpAgentId } from './acp-agent-id'
 import type {
   AcpHostBackendInput,
   AcpHostBackendSettings,
@@ -41,8 +41,10 @@ const withCommandSettingArgs = (spec: AcpLaunchSpec, resolved: StructuredAgentCo
     : resolved
 
 /** Only a built-in agent's command setting replaces its managed runtime; a custom agent's command is its own. */
-const builtinCommandOverride = (...args: Parameters<typeof hasExplicitTuiLaunchCommand>) =>
-  isBuiltinAcpAgent(args[1]) && hasExplicitTuiLaunchCommand(...args)
+const builtinCommandOverride = (
+  settings: Parameters<typeof hasExplicitTuiLaunchCommand>[0],
+  agent: AcpAgentId
+) => isBuiltinAcpAgent(agent) && hasExplicitTuiLaunchCommand(settings, agent)
 
 /** Prefer explicit commands, then managed releases, then complete pinned copies on PATH. */
 export function resolveAcpLaunchCommand(
