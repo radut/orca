@@ -115,6 +115,7 @@ export function MobileNativeChatView({
   inputLockReason,
   hostOutage = null,
   agentNotice = null,
+  agentExited = false,
   sendErrorMessage,
   onClearSendError,
   onDismissSendError,
@@ -155,8 +156,7 @@ export function MobileNativeChatView({
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const insets = useSafeAreaInsets()
-  const bottomPad = keyboardInset > 0 ? keyboardInset + insets.bottom : insets.bottom
-  const rootStyle = [styles.root, { paddingBottom: bottomPad }]
+  const rootStyle = [styles.root, { paddingBottom: insets.bottom + Math.max(0, keyboardInset) }]
   const { fontScale, pinchGesture } = useMobileNativeChatPinchGesture()
   const { font, lineSpacing } = useNativeChatTextSettings()
 
@@ -188,6 +188,7 @@ export function MobileNativeChatView({
   const offlineQueue = useMobileNativeChatOfflineQueue({
     scope: draftKey,
     inputLockReason: inputLockReason ?? null,
+    agentExited,
     held: structuredActivityUi
       ? status !== 'ready'
       : (ask ?? permission ?? question ?? collapsedPrompt ?? awaitingInput) != null,
@@ -198,8 +199,7 @@ export function MobileNativeChatView({
     async (...send: Parameters<typeof onSend>): Promise<boolean> => {
       // Retire the previous notice before this action can report a new one.
       onClearSendError?.()
-      const accepted = await offlineQueue.send(...send)
-      if (!accepted) {
+      if (!(await offlineQueue.send(...send))) {
         return false
       }
       jumpToTail()

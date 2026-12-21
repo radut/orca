@@ -340,6 +340,7 @@ export function selectItemRow(
     <ListRow
       key={item.value}
       title={copy.label}
+      wrapTitle={descriptor.category === 'model' || descriptor.id === 'model'}
       subtitle={
         item.managed
           ? t(

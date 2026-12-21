@@ -5,7 +5,7 @@ import {
   type AutomationRunFailureCode
 } from '../../../../../shared/automations/history/automation-run-failure-copy'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
-import { FLEET_RUN_FAILURE_COPY } from './automation-run-fleet-error-copy'
+import { FLEET_RUN_FAILURE_COPY, type RunFailureCopy } from './automation-run-fleet-error-copy'
 
 // One whole sentence per non-ready setup state; unknown states keep the stored English.
 const SETUP_STATE_COPY: Record<string, (t: Translate) => string> = {
@@ -39,10 +39,7 @@ export function projectHostSetupStateCopy(
 }
 
 // null = unusable params; caller shows the stored English `error`.
-const COPY: Record<
-  AutomationRunFailureCode,
-  (params: AutomationRun['errorParams']) => string | null
-> = {
+const COPY: RunFailureCopy = {
   noDispatchHost: () => translate('automations.runFailures.noDispatchHost', EN.noDispatchHost),
   unevaluableSchedule: () =>
     translate('automations.runFailures.unevaluableSchedule', EN.unevaluableSchedule),
@@ -177,18 +174,20 @@ const COPY: Record<
       })
     ),
   watchTimedOut: () => translate('automations.runFailures.watchTimedOut', EN.watchTimedOut),
-  wslDistroStopped: (params) => {
-    const distro = params?.distro
-    return typeof distro === 'string'
-      ? translate('automations.runFailures.wslDistroStopped', EN.wslDistroStopped, { distro })
-      : null
-  },
-  wslBridgeOffline: (params) => {
-    const distro = params?.distro
-    return typeof distro === 'string'
-      ? translate('automations.runFailures.wslBridgeOffline', EN.wslBridgeOffline, { distro })
-      : null
-  },
+  wslDistroStopped: (params) =>
+    withParam(params, 'distro', (distro) =>
+      translate('automations.runFailures.wslDistroStopped', EN.wslDistroStopped, { distro })
+    ),
+  wslBridgeOffline: (params) =>
+    withParam(params, 'distro', (distro) =>
+      translate('automations.runFailures.wslBridgeOffline', EN.wslBridgeOffline, { distro })
+    ),
+  wslBridgeOfflineDrive: (params) =>
+    withParam(params, 'distro', (distro) =>
+      translate('automations.runFailures.wslBridgeOfflineDrive', EN.wslBridgeOfflineDrive, {
+        distro
+      })
+    ),
   botsOff: () => translate('automations.runFailures.botsOff', EN.botsOff),
   botsOffByTeam: () => translate('automations.runFailures.botsOffByTeam', EN.botsOffByTeam),
   botMissing: () => translate('automations.runFailures.botMissing', EN.botMissing),
@@ -235,7 +234,7 @@ function withSeconds(
 /** A named param from the run; without it the caller shows the stored English `error`. */
 function withParam(
   params: AutomationRun['errorParams'],
-  name: 'agent' | 'missingCommandLine',
+  name: 'agent' | 'missingCommandLine' | 'distro',
   copy: (value: string) => string
 ): string | null {
   const value = params?.[name]

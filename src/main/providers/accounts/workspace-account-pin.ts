@@ -1,6 +1,8 @@
 import {
   AGENT_ACCOUNT_PIN_LABELS,
   SYSTEM_DEFAULT_ACCOUNT_PIN,
+  agentAccountPinField,
+  type AgentAccountPins,
   resolveAgentAccountPin,
   type AccountPinTarget,
   type AgentAccountPin,
@@ -9,8 +11,14 @@ import {
 import { folderIdOfSelector } from '../../../shared/workspace/identity/workspace-scope'
 import { physicalWorkspaceOf } from '../../../shared/workspace/identity/person-workspace-key'
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
+} from '../../../shared/execution-host/execution-host'
 import type { Store } from '../../persistence/loading-store/store'
+import type { FolderHostWorkspace } from '../../../shared/folder-workspaces/folder-workspace-execution-host'
+import { getFolderWorkspaceHostId } from '../../../shared/folder-workspaces/folder-workspace-host-id'
+import type { ProjectGroup } from '../../../shared/project/groups/project-group-types'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { InvalidArgumentError } from '../../runtime/rpc/rpc-argument-errors'
 import { AGENT_SESSION_FAILURE_COPY } from '../../../shared/agent-session/failures/agent-session-failure-copy'
@@ -118,10 +126,14 @@ function pinnedAccountRuntime(
   return !saved ? 'removed' : wsl ? 'wsl' : 'host'
 }
 
+type PinUpdates = { claudeAccountId?: string | null; codexAccountId?: string | null }
+
 /** A pin write naming a saved WSL account would be acknowledged and then ignored, since host
- *  launches never run one; refuse it at the write instead. */
+ *  launches never run one; refuse it at the write instead. A newly chosen removed account is refused
+ *  too; `stored` (the row's current pins, `{}` for a new row) lets a re-sent one through. */
 export function assertHostAccountPinUpdates(
-  updates: { claudeAccountId?: string | null; codexAccountId?: string | null },
+  updates: PinUpdates,
+  stored?: AgentAccountPins,
   store: WorkspaceAccountPinStore | undefined = installed
 ): void {
   const settings = store?.getSettings?.()
@@ -130,13 +142,56 @@ export function assertHostAccountPinUpdates(
     throw new InvalidArgumentError('Account pins need account services on this host.')
   }
   for (const agent of ['claude', 'codex'] as const) {
-    const accountId = updates[agent === 'claude' ? 'claudeAccountId' : 'codexAccountId']
-    if (settings && accountId && pinnedAccountRuntime(agent, accountId, settings) === 'wsl') {
+    const field = agentAccountPinField(agent)
+    const accountId = updates[field]
+    const runtime = settings && accountId ? pinnedAccountRuntime(agent, accountId, settings) : null
+    if (runtime === 'wsl') {
       throw new InvalidArgumentError(
         `That ${AGENT_ACCOUNT_PIN_LABELS[agent]} account signs in inside WSL; a workspace can only use one of this computer's own accounts.`
       )
     }
+    if (runtime === 'removed' && stored && accountId !== stored[field]) {
+      throw new InvalidArgumentError(
+        `That ${AGENT_ACCOUNT_PIN_LABELS[agent]} account is no longer saved on this computer; choose another one.`
+      )
+    }
   }
+}
+
+/** SSH sessions run the remote machine's own sign-in, so a pin there would be saved and ignored;
+ *  clearing one still works. */
+export function assertNoSshAccountPin(
+  hostId: ExecutionHostId | null | undefined,
+  updates: { claudeAccountId?: string | null; codexAccountId?: string | null }
+): void {
+  if (hostId?.startsWith('ssh:') && (updates.claudeAccountId || updates.codexAccountId)) {
+    throw new InvalidArgumentError(
+      "SSH sessions use the remote machine's own sign-in; a workspace can only use one of this computer's own accounts."
+    )
+  }
+}
+
+/** A pin write's check by host: SSH refuses, this computer judges its own, another host its own.
+ *  A row with nothing stored yet (`undefined`) holds no pin, so a removed account is refused there too. */
+export function assertRepoAccountPinUpdates(
+  hostId: ExecutionHostId,
+  updates: PinUpdates,
+  stored: AgentAccountPins | undefined
+): void {
+  assertNoSshAccountPin(hostId, updates)
+  if (hostId === LOCAL_EXECUTION_HOST_ID) {
+    assertHostAccountPinUpdates(updates, stored ?? {})
+  }
+}
+
+/** A folder workspace's pin write, judged against its row as read just before the write. */
+export function assertFolderWorkspacePinUpdates(
+  workspace: (AgentAccountPins & FolderHostWorkspace) | undefined,
+  projectGroups: readonly ProjectGroup[],
+  updates: PinUpdates
+): void {
+  assertNoSshAccountPin(workspace && getFolderWorkspaceHostId(workspace, projectGroups), updates)
+  assertHostAccountPinUpdates(updates, workspace ?? {})
 }
 
 /** The saved host account (or System default) a workspace runs `agent` on, or null when it follows

@@ -1,4 +1,8 @@
-import type { PairedRuntimeConnection } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
+import { isHostPlatform } from '../../../shared/execution-host/host-platform-label'
+import {
+  pairedRuntimeConnectionToken,
+  type PairedRuntimeConnection
+} from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import {
   describeRuntimeCompatBlock,
   evaluateRuntimeCompat
@@ -86,6 +90,21 @@ export class RemoteRuntimeCompatGate {
     if (this.relayed) {
       return await this.sendRelayed(args, connection, this.relayed)
     }
+    const response = await this.sendDirect<TResult>(args, connection)
+    if (response.ok) {
+      this.recordUsage(
+        connection,
+        response._meta.runtimeId,
+        args.method === 'status.get' ? response.result : undefined
+      )
+    }
+    return response
+  }
+
+  private async sendDirect<TResult>(
+    args: Parameters<RemoteRuntimeCompatGate['send']>[0],
+    connection: PairedRuntimeConnection
+  ): Promise<RuntimeRpcResponse<TResult>> {
     if (!args.requestSelection && (this.checked || args.method === 'status.get')) {
       return args.transport.sendWebSocketRequest<TResult>(
         connection,
@@ -106,16 +125,32 @@ export class RemoteRuntimeCompatGate {
           throw new RuntimeRpcFailureError(response)
         }
         this.noteVerifiedStatus(response.result)
-        if (this.environmentSelector) {
-          recordRuntimeEnvironmentUsage(this.userDataPath, this.environmentSelector, {
-            runtimeId: response._meta.runtimeId
-          })
-        }
+        this.recordUsage(connection, response._meta.runtimeId, response.result)
       },
       args.envelope,
       args.requestSelection,
       args.signal
     )
+  }
+
+  // A relayed reply names the WSL host. Only its machine's preflight describes the pairing.
+  private recordUsage(
+    connection: PairedRuntimeConnection,
+    runtimeId: string,
+    status?: unknown
+  ): void {
+    if (!this.environmentSelector) {
+      return
+    }
+    const platform =
+      status && typeof status === 'object' && 'hostPlatform' in status
+        ? status.hostPlatform
+        : undefined
+    recordRuntimeEnvironmentUsage(this.userDataPath, this.environmentSelector, {
+      runtimeId,
+      hostPlatform: isHostPlatform(platform) ? platform : undefined,
+      pairingDeviceToken: pairedRuntimeConnectionToken(connection)
+    })
   }
 
   // Every relayed call is vetted on its own socket: the machine's status that vouches for the relay
@@ -213,9 +248,7 @@ export class RemoteRuntimeCompatGate {
         // The machine relays every call, so it must speak this client's protocol too.
         assertRuntimeCompatible(status.result)
         machineRuntimeId = status._meta.runtimeId
-        recordRuntimeEnvironmentUsage(this.userDataPath, route.pairedEnvironmentId, {
-          runtimeId: status._meta.runtimeId
-        })
+        this.recordUsage(connection, machineRuntimeId, status.result)
       },
       { ...call.envelope, executionHost: route.executionHost },
       call.selection,
@@ -231,15 +264,18 @@ export class RemoteRuntimeCompatGate {
     )
   }
 
-  async subscribe<TResult>(args: {
-    transport: Required<WebSocketTransport>
+  /** Wakes or re-pairs as a send would and checks the host once, before a stream opens on it.
+   *  A relayed host also names the machine it is reached through, for the stream's own check. */
+  async prepareSubscribe(args: {
+    transport: WebSocketTransport
     connection: PairedRuntimeConnection
     method: string
-    params: unknown
     timeoutMs: number
     signal?: AbortSignal
-    callbacks: Parameters<typeof subscribeWebSocket<TResult>>[4]
-  }): Promise<Awaited<ReturnType<typeof subscribeWebSocket>>> {
+  }): Promise<{
+    connection: PairedRuntimeConnection
+    relay: { route: RelayedWslRoute; name: string; userDataPath: string } | null
+  }> {
     const connection = await this.resolveLiveConnection(args.method, args.connection)
     if (this.relayed ? !this.relayedHostStatus : !this.checked) {
       const status = await this.send<RuntimeStatus>({
@@ -254,50 +290,12 @@ export class RemoteRuntimeCompatGate {
         this.noteVerifiedStatus(status.result)
       }
     }
-    if (this.relayed) {
-      const route = this.relayed
-      const name = await (this.relayMachineName ??= this.readMachineName(route.pairedEnvironmentId))
-      const handle = await args.transport.subscribeWebSocket<TResult>(
-        connection,
-        args.method,
-        args.params,
-        args.timeoutMs,
-        args.callbacks,
-        {
-          signal: args.signal,
-          envelope: { executionHost: route.executionHost },
-          beforeSubscribe: async (sendRequest) => {
-            // Verify machine relay support on the same authenticated socket before routing.
-            // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: status.get replies with RuntimeStatus.
-            const status = (await sendRequest(
-              'status.get',
-              undefined,
-              args.timeoutMs
-            )) as RuntimeRpcResponse<RuntimeStatus>
-            if (status.ok === false) {
-              throw new RuntimeRpcFailureError(status)
-            }
-            assertMachineRelays(status, name)
-            assertRuntimeCompatible(status.result)
-            recordRuntimeEnvironmentUsage(this.userDataPath, route.pairedEnvironmentId, {
-              runtimeId: status._meta.runtimeId
-            })
-            this.checked = true
-          }
-        }
-      )
-      // A relayed socket reaches the relay machine, not the host, so it carries no requests.
-      return { ...handle, sendRequest: undefined }
+    if (!this.relayed) {
+      return { connection, relay: null }
     }
-    const handle = await args.transport.subscribeWebSocket<TResult>(
-      connection,
-      args.method,
-      args.params,
-      args.timeoutMs,
-      args.callbacks,
-      { signal: args.signal }
-    )
-    return handle
+    const route = this.relayed
+    const name = await (this.relayMachineName ??= this.readMachineName(route.pairedEnvironmentId))
+    return { connection, relay: { route, name, userDataPath: this.userDataPath } }
   }
 
   noteVerifiedStatus(status: RuntimeStatus): void {

@@ -2645,7 +2645,6 @@
       "loadFolderFailed": "Impossibile caricare la cartella",
       "retryLoading": "Riprova a caricare {{path}}",
       "openFolder": "Apri la cartella {{name}}",
-      "fileUnavailable": "{{name}} non disponibile su mobile",
       "previewFile": "Anteprima del file {{name}}",
       "openAtLine": "Apri {{name}} alla riga {{line}}",
       "showMore": "Mostra altri {{rows}}",

@@ -139,6 +139,7 @@ export async function retireOutgrownStructuredAgentSessionChild(
     launchAccountHome?: () => Promise<AgentSessionAccountHome | null>
     launchAccountKey?: () => string | null
     launchAuthRetired?: () => boolean
+    launchAuthSwitched?: () => boolean
     linkedAccountKey?: () => string | null
     launchToolsChanged?: () => Promise<boolean>
     launchCliOutdated?: () => Promise<boolean>
@@ -242,15 +243,15 @@ export async function retireOutgrownStructuredAgentSessionChild(
     return 'current'
   }
   const spentAccount = reason === 'usage-limit' || reason === 'signed-out'
-  // Once switched away from a spent account, open in-process subagents no longer hold replacement,
-  // and a person's explicit send also retires over background commands instead of failing at once.
+  // Once switched away from a spent account (excluding same-account auth retirement), open
+  // subagents no longer hold replacement, and a person's send also retires over background commands.
   const switchedSpentAccount =
     spentAccount &&
     (await launchedUnderOtherAccount(
       session.child,
       deps.launchAccountHome,
       deps.launchAccountKey,
-      deps.launchAuthRetired,
+      deps.launchAuthSwitched,
       deps.linkedAccountKey
     ))
   const canDropNonAgentChildWork = switchedSpentAccount && isPersonSend(deps.next)

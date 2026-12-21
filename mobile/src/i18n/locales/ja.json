@@ -765,6 +765,7 @@
       "waiting": "デスクトップに再接続すると送信されます",
       "behind": "待機中 — 前のメッセージに対応が必要です",
       "closed": "Orca が閉じる前に送信されませんでした",
+      "agentGone": "未送信: Agentが停止していました。今すぐ送るには送信をタップしてください",
       "waitingForAgent": "Agentが再び実行されると送信されます"
     },
     "receipt": {
@@ -2942,7 +2943,6 @@
       "add": "追加"
     },
     "fileExplorerRow": {
-      "fileUnavailable": "「{{name}}」はモバイルでは利用できません",
       "loadFolderFailed": "フォルダーを読み込めませんでした",
       "loadedOfTotal": "{{total}} 件中 {{loaded}} 件",
       "loading": "読み込み中…",
@@ -3267,7 +3267,9 @@
     "start": {
       "title": "新規作成",
       "sideChatWith": "サイドチャットを始める",
-      "allBots": "すべての Bots"
+      "allBots": "すべての Bots",
+      "search": "検索",
+      "noBots": "ボットはありません"
     },
     "more": {
       "tasksNeedsComputer": "コンピュータに接続すると、そのタスクを確認できます",
@@ -7094,6 +7096,7 @@
       },
       "wslDistroStopped": "WSL ディストリビューション {{distro}} が停止しているため、このスケジュール実行では起動しませんでした。ディストリビューションを起動するか、「今すぐ実行」を使ってください。起動中は以降の実行が行われます。",
       "wslBridgeOffline": "Windows から開いている {{distro}} のプロジェクトはオフラインです。{{distro}} ホストに移動するか、Orca から削除してください。",
+      "wslBridgeOfflineDrive": "{{distro}} 経由で開いている Windows ドライブ上のプロジェクトはオフラインです。Windows ドライブのパスで開くか、Orca から削除してください。",
       "botsOff": "設定でボットがオフになっているため、Orca はこの実行をスキップしました。",
       "botsOffByTeam": "チームによってボットがオフになっているため、Orca はこの実行をスキップしました。",
       "botMissing": "このオートメーションを実行するボットはもう存在しません。",
@@ -10855,6 +10858,13 @@
     "notSent": "クラッシュレポートが送信されませんでした。接続を確認して、もう一度お試しください。",
     "details": "詳細",
     "sendReport": "レポートを送信",
+    "test": {
+      "title": "クラッシュテスト",
+      "message": "クラッシュレポートを確認するためのテストです。どのテストでもアプリに意図的に障害を発生させます。",
+      "screen": "この画面でエラーを発生させる",
+      "native": "ネイティブコードをクラッシュさせる",
+      "app": "アプリをクラッシュさせる"
+    },
     "dontSend": "送信しない"
   }
 }

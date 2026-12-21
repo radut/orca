@@ -43,6 +43,7 @@ import { CodexComposerPredictions } from '../turns/codex-composer-predictions'
 import { codexHoldsLiveProviderProcess } from './codex-live-provider-process'
 import { prepareCodexSessionDelete } from './codex-structured-session-close'
 import * as cliFreshness from '../launch/codex-launched-cli-freshness'
+import { isCodexSessionAuthRetired } from '../launch/codex-auth-retirement'
 
 export class CodexStructuredSessionAdapter implements SessionAdapter {
   private readonly sessions = new Map<string, CodexSession>()
@@ -203,6 +204,8 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
 
   holdsLiveProviderProcess = codexHoldsLiveProviderProcess(this.sessions, this.acquisitions)
   requiresCliUpgradeRestart = cliFreshness.codexCliUpgradeRestart(this.sessions)
+  launchAuthRetired: NonNullable<SessionAdapter['launchAuthRetired']> = (sessionId) =>
+    isCodexSessionAuthRetired(this.sessions.get(sessionId))
 
   backgroundTaskStops: NonNullable<SessionAdapter['backgroundTaskStops']> = (sessionId) =>
     backgroundStops.codexBackgroundTaskStops(this.sessions.get(sessionId))

@@ -19,6 +19,7 @@ import { loadWebSocketTransport } from '../client-lazy-loaders'
 import { RuntimeClientError, RuntimeRpcFailureError } from './types'
 import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
 import type { RemoteRuntimeTransportSubscription } from '../../../shared/remote-runtime/requests/remote-runtime-subscription-contract'
+import { subscribeThroughCompatGate } from './remote-runtime-compat-subscribe'
 
 export type RuntimeStreamCallbacks<TResult> = {
   onResponse: (response: RuntimeRpcResponse<TResult>) => void
@@ -75,7 +76,7 @@ export async function subscribeRuntimeClient<TResult>(args: {
       loadWebSocketTransport(),
       args.getRemote()
     ])
-    const { close, sendRequest } = await remoteCompat.subscribe<TResult>({
+    const { close, sendRequest } = await subscribeThroughCompatGate<TResult>(remoteCompat, {
       transport,
       connection: connection!,
       method: args.method,

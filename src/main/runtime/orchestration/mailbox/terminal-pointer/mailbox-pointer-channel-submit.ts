@@ -66,8 +66,9 @@ export function submitPointerThroughChannel(args: {
       if (outcome === 'submitted') {
         db?.markMailboxPointerEnterAttempted(ids, target)
         db?.settleMailboxPointerEnter(ids, target, [MAILBOX_POINTER_ENTER_ATTEMPTED], {
-          kind: 'terminal',
-          handle: args.terminalHandle
+          taker: { kind: 'terminal', handle: args.terminalHandle },
+          // The channel handed the mail to the agent's turn.
+          inTurn: true
         })
         if (state.clearWatermark(mailboxHandle, newestSequence, ptyId, flight)) {
           args.redrive(mailboxHandle)

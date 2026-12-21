@@ -35,16 +35,16 @@ import {
   agentLaunchProjectRuntime,
   resolveTerminalAgentLaunchRuntime
 } from './agent-launch-scope-runtime'
-import { resolveQoderTerminalCommand } from './qoder-terminal-command-resolution'
+import {
+  isQoderLaunchAgent,
+  resolveQoderTerminalCommand
+} from './qoder-terminal-command-resolution'
 import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { resolveWslSessionContext } from '../../../daemon/pty-subprocess/wsl-session-context'
 import { assertTuiAgentLaunchEnabled } from '../../../agent-launch/disabled-agent-launch-refusal'
 import { withHostSharedInstructions } from '../../../agent-instructions/shared-instructions-terminal'
 import { withRoleArgs } from '../../../../shared/agent-launch/permissions/attached-role-agent-args'
-import {
-  assertCallerAgentLaunchAllowed,
-  assertTuiLaunchWithinManagedPermissions
-} from '../../../agent-launch/managed-permission-launch-refusal'
+import * as policy from '../../../agent-launch/managed-permission-launch-refusal'
 import { resolveWslHostAgentLaunchInputs } from './wsl-host-agent-terminal-launch'
 import { declineUndecidedProjectMcpServers } from '../../../claude/configuration/claude-project-mcp-decline'
 
@@ -111,7 +111,7 @@ export async function resolveAgentTerminalCreateOptions(
     throw shellRefusal
   }
   if (!plannedAgent && store) {
-    assertCallerAgentLaunchAllowed(opts, agentLaunchPlatformForScope(store, workspace))
+    policy.assertCallerAgentLaunchAllowed(opts, agentLaunchPlatformForScope(store, workspace))
   }
   if (opts.startupAgent) {
     // Missing plans must not fall through to a shell that never becomes ready; supplied commands/resume identities contradict fresh launch plans.
@@ -202,7 +202,7 @@ async function buildRuntimeAgentTerminalStartupOptions(
     signal: opts.signal
   }
   scope.inputs = await withHostSharedInstructions(scope.inputs, settings, opts)
-  assertTuiLaunchWithinManagedPermissions(scope.inputs)
+  policy.assertTuiLaunchWithinManagedPermissions(scope.inputs)
   // TEMPORARY (createAgentSession parity, removed with force-line): a draft skips the carry rule.
   const { plan: startupPlan, promptCarried } =
     opts.startupPromptDelivery === 'draft' || forceLine
@@ -264,14 +264,14 @@ async function buildRuntimeAgentTerminalStartupOptions(
   }
 }
 
-/** Qoder ships under two command names; the launch runs whichever the machine that runs it has. */
+/** Each Qoder agent ships under a primary command and an alias; the launch runs whichever the machine has. */
 function resolveQoderLaunchCommand(
   launch: TerminalCreateOptions,
   workspace: TerminalWorkspaceLaunchScope,
   store: RuntimeStore,
   runtime: AgentLaunchRuntime | undefined
 ): Promise<TerminalCreateOptions> {
-  if (launch.launchAgent !== 'qoder') {
+  if (!isQoderLaunchAgent(launch.launchAgent)) {
     return Promise.resolve(launch)
   }
   if (workspace.connectionId) {

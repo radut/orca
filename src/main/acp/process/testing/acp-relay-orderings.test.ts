@@ -16,6 +16,7 @@ import { acpRelayFloors } from '../acp-relay-turns'
 // every message's saved rows join to exactly the agent's text (none lost, none repeated, none on
 // another message's row); after a crash a line may show twice, but none is lost.
 
+// 3000 seeds took ~38s on ARM CI and timed out at 60s on x86, so each run stays at 1000.
 const STEPS = 160
 /** Every run covers these seeds, then a window the CI run's id moves through the rest (none locally). */
 const FIXED_SEEDS = 600
@@ -469,7 +470,7 @@ function replaysInOrder(text: string, got: string): boolean {
 }
 
 describe('ACP relay orderings', () => {
-  // A thousand seeded runs take seconds, past the default on slow runners.
+  // A thousand seeded runs take ~13s on ARM CI, past the default timeout.
   it('saves every message whole across seeded orderings of output, acks, cuts and restarts', async () => {
     const failures: string[] = []
     const seeds = seedRanges().flatMap(({ from, count }) =>

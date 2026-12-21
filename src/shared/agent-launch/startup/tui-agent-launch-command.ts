@@ -18,7 +18,7 @@ import {
 import type { AgentLaunchProfileSettings } from '../choices/tui-agent-launch-defaults'
 import { readLaunchPermissionChoice } from '../permissions/tui-agent-permission-choice'
 import type { SessionOptionValue } from '../../native-chat/input/native-chat-session-options'
-import { agentArgTerminatorIndex } from '../../agent-session/options/launch/agent-session-option-agent-args'
+import { insertBeforeTerminator, launchModelRecipe } from './launch-model-placement'
 import { getTuiAgentLaunchCommand, TUI_AGENT_CONFIG } from '../catalog/tui-agent-config'
 import {
   quoteStartupArg,
@@ -26,7 +26,6 @@ import {
   type AgentStartupShell
 } from './tui-agent-startup-shell'
 import type { TuiAgent } from '../catalog/tui-agent'
-import { sessionModelArgs } from './tui-agent-session-model-args'
 import {
   STARTUP_UPDATE_PROMPT_SUPPRESSION_ARGS,
   STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV
@@ -74,7 +73,13 @@ export type ResolvedAgentLaunchCommand =
   | {
       ok: true
       command: string
-      resumeLaunch: { agentCommand: string; agentArgs?: string; launchModelArgs?: string }
+      resumeLaunch: {
+        agentCommand: string
+        agentArgs?: string
+        launchModelArgs?: string
+        launchModelCommand?: string
+        launchModelAgentArgs?: string
+      }
       appliedSessionOptions: Record<string, SessionOptionValue>
       startupEnv?: Readonly<Record<string, string>>
     }
@@ -177,41 +182,39 @@ export function resolveAgentLaunchCommand(args: {
       ? insertBeforeTerminator(args.agent, initialTokens, suppressionArgs)
       : initialTokens
   // Claude resumes keep the launch model; agy also needs it, but must not replay --effort (#39556).
-  const resumeModelArgs = getAgentResumeLaunchModelArgs(args.agent, resolvedOptions.args)
-  const resumeOptionArgs = [...resumeModelArgs, ...(resolvedOptions.permissionArgs ?? [])]
-  const resumeArgs = render(insertBeforeTerminator(args.agent, keptTokens, resumeOptionArgs))
-  // Kept apart from a resume recipe that leaves the chosen model out: only a pane restart puts it back.
-  const launchModelArgs =
-    resumeModelArgs.length > 0 || args.agent === 'antigravity'
-      ? ''
-      : render(sessionModelArgs(resolvedOptions.args))
+  const resumeOptionArgs = [
+    ...getAgentResumeLaunchModelArgs(args.agent, resolvedOptions.args),
+    ...(resolvedOptions.permissionArgs ?? [])
+  ]
+  const resumeTokens = insertBeforeTerminator(args.agent, keptTokens, resumeOptionArgs)
+  const resumeArgs = render(resumeTokens)
+  const recordsArgs =
+    keptTokens.length !== rawTokens.length ||
+    keptTokens.some((token, index) => token !== rawTokens[index]) ||
+    Boolean(resolvedOptions.permissionArgs) ||
+    resumeOptionArgs.length > 0
+  // Most agents' resume leaves the model out; a pane restart puts it back from this record.
+  const placedModel = launchModelRecipe({
+    agent: args.agent,
+    launchArgs: resolvedOptions.args,
+    resumeTokens,
+    render,
+    withArgs,
+    rawArgs: recordsArgs ? null : { ...trailingTokens, text: args.agentArgs?.trim() ?? '' }
+  })
   return {
     ok: true,
     command: withArgs(render(launchTokens), launchHead),
     resumeLaunch: {
       agentCommand: withArgs(resumeArgs),
-      ...(keptTokens.length !== rawTokens.length ||
-      keptTokens.some((token, index) => token !== rawTokens[index]) ||
-      resolvedOptions.permissionArgs ||
-      resumeOptionArgs.length > 0
-        ? { agentArgs: resumeArgs }
-        : {}),
-      ...(launchModelArgs ? { launchModelArgs } : {})
+      ...(recordsArgs ? { agentArgs: resumeArgs } : {}),
+      ...placedModel
     },
     appliedSessionOptions: resolvedOptions.appliedValues,
     ...(args.suppressStartupUpdatePrompt && STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV[args.agent]
       ? { startupEnv: STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV[args.agent] }
       : {})
   }
-}
-
-function insertBeforeTerminator(
-  agent: TuiAgent,
-  tokens: readonly string[],
-  inserted: readonly string[]
-): string[] {
-  const terminator = agentArgTerminatorIndex(agent, tokens)
-  return [...tokens.slice(0, terminator), ...inserted, ...tokens.slice(terminator)]
 }
 
 /** Resolve authored defaults against the original raw text before compiling either into argv. */

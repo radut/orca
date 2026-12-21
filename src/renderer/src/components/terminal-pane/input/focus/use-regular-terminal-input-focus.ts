@@ -158,7 +158,7 @@ export function useRegularTerminalInputFocus({
       }
       if (
         (event.target instanceof Node && container.contains(event.target)) ||
-        isFocusKeepingPress(event)
+        isFocusKeepingPress(event.target, event.button)
       ) {
         return
       }
@@ -171,7 +171,7 @@ export function useRegularTerminalInputFocus({
       releaseTerminalFocusForOutsidePointerDown({
         container,
         activeElement,
-        press: event,
+        pointerTarget: event.target,
         syncFocused,
         outsideVerified: true
       })

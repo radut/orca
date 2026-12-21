@@ -5,12 +5,13 @@ import {
 } from '../../../../../shared/automations/history/automation-run-failure-copy'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
 
-type FleetRunFailureCode = Extract<AutomationRunFailureCode, `fleet${string}`>
+/** A run failure's sentence per code; null = unusable params, so the stored English shows. */
+export type RunFailureCopy<Code extends AutomationRunFailureCode = AutomationRunFailureCode> =
+  Record<Code, (params: AutomationRun['errorParams']) => string | null>
 
 /** Sentences for runs the fleet could not place or lost a worker under. */
-export const FLEET_RUN_FAILURE_COPY: Record<
-  FleetRunFailureCode,
-  (params: AutomationRun['errorParams']) => string | null
+export const FLEET_RUN_FAILURE_COPY: RunFailureCopy<
+  Extract<AutomationRunFailureCode, `fleet${string}`>
 > = {
   fleetNeedsProject: () =>
     translate('automations.runFailures.fleetNeedsProject', EN.fleetNeedsProject),

@@ -10,6 +10,7 @@ import { partyReadsMail } from '../../addressing/role-mailbox-reader'
 import { authenticatedTeammateSender } from './teammate-sender-identity'
 import { admitRelayedTeammate } from './relayed-teammate-admission'
 import type { SendRecipientWarning } from '../../../rpc/methods/orchestration/messaging/send-recipient-warning'
+import { replySubject } from '../../../../../shared/orchestration/mailbox/reply-subject'
 import type { SendParams } from '../../../rpc/methods/orchestration/messaging/send-params'
 
 /** The payload key of a worker's mail to a teammate on another host, which a server queues home. */
@@ -121,6 +122,27 @@ type TeammateSendParams = Pick<
   Partial<Record<(typeof LOCAL_ONLY_SEND_FIELDS)[number], unknown>>
 
 /** Fields of a send no other host can read. */
+/** A reply to mail from a teammate on another host goes back through the Run's coordinator. */
+export function queueTeammateReplyHome(
+  runtime: OrcaRuntimeService,
+  reply: { from?: string; body: string },
+  original: MessageRow,
+  ctx: Pick<RpcContext, 'orchestrationCaller' | 'orchestrationCompatibilityEvidence'>
+): QueuedTeammateMail | undefined {
+  return queueTeammateMailHome(runtime, ctx, {
+    from: reply.from,
+    to: original.from_handle,
+    type: 'status',
+    localOnly: [],
+    replyTo: original,
+    mail: {
+      subject: replySubject(original.subject),
+      body: reply.body,
+      threadId: original.thread_id ?? original.id
+    }
+  })
+}
+
 export const LOCAL_ONLY_SEND_FIELDS = [
   'payload',
   'item',

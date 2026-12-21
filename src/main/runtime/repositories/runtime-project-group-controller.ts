@@ -1,3 +1,6 @@
+import { THREAD_HOME_REQUEST } from '../../../shared/folder-workspaces/thread-home'
+import { ensureThreadHome, isThreadHomeAllocation } from './thread-home'
+import { assertFolderWorkspacePinUpdates } from '../../providers/accounts/workspace-account-pin'
 import type {
   RuntimeProjectGroupDependencies,
   FolderWorkspaceUpdates
@@ -175,6 +178,20 @@ export class RuntimeProjectGroupController {
     if (!store?.createFolderWorkspace) {
       throw new FolderWorkspaceCreateRefusedError('runtime_unavailable')
     }
+    if (input.projectGroupId === THREAD_HOME_REQUEST) {
+      if (!isThreadHomeAllocation(input)) {
+        throw new FolderWorkspaceCreateRefusedError('invalid_thread_home_request')
+      }
+      return ensureThreadHome(store, (projectGroupId) =>
+        this.createFolderWorkspace({
+          projectGroupId,
+          name: 'Home',
+          agentLaunchMode: 'structured',
+          setupDecision: 'skip',
+          creatorProvenance: input.creatorProvenance
+        })
+      )
+    }
     const createFolder = store.createFolderWorkspace.bind(store)
     const projectGroups = store.getProjectGroups?.() ?? []
     const group = projectGroups.find((entry) => entry.id === input.projectGroupId)
@@ -276,6 +293,9 @@ export class RuntimeProjectGroupController {
       // The path check awaited; a twin added meanwhile must not receive this update.
       assertUniqueIdWhenRequired(store, folderWorkspaceId, options)
     }
+    // Judged at the write, after the path check's await, so an account removed meanwhile is not saved.
+    const current = store.getFolderWorkspaces?.().find((entry) => entry.id === folderWorkspaceId)
+    assertFolderWorkspacePinUpdates(current, store.getProjectGroups?.() ?? [], updates)
     const updated = store.updateFolderWorkspace(folderWorkspaceId, updates)
     if (updated) {
       this.deps.notifyReposChanged()

@@ -74,6 +74,7 @@ function childAccountReads(deps: AccountReadsDeps, sessionId: string) {
     },
     launchAccountKey: () => deps.adapter.launchAccountKey?.(sessionId) ?? null,
     launchAuthRetired: () => deps.adapter.launchAuthRetired?.(sessionId) === true,
+    launchAuthSwitched: () => deps.adapter.launchAuthSwitched?.(sessionId) === true,
     linkedAccountKey: () => {
       const record = deps.store.getRecord(sessionId)
       return record ? (linkedChatAccount(record)?.accountId ?? null) : null

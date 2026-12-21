@@ -10,10 +10,8 @@ import type { WorktreeBaseStatusEvent } from '../../../shared/worktree/base-refs
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import type { MobileDiffReviewMutation } from '../../../shared/file-review/diff-comment-types'
 import type { GitPushTarget, WorkspaceBotOwner } from '../../../shared/worktree/types'
-import {
-  persistRuntimeManagedWorktreeSortOrder,
-  updateRuntimeManagedWorktreeMetadata
-} from './metadata/runtime-managed-worktree-metadata'
+import { updateRuntimeManagedWorktreeMetadata } from './metadata/runtime-managed-worktree-metadata'
+import { persistRuntimeManagedWorktreeSortOrder } from './metadata/runtime-managed-worktree-sort-order'
 import { releaseBotHomeOwners } from './metadata/release-bot-home-owners'
 import type { CrossStoreParentRef } from '../../../shared/worktree/lineage-types'
 import { RuntimeWorktreeReviewBase } from './metadata/runtime-worktree-review-base'
@@ -114,12 +112,19 @@ export abstract class RuntimeWorkspaceMetadata extends RuntimeWorktreeReviewBase
         }
       } & MobileDiffReviewMutation,
     writer: RpcCallerScope | undefined,
-    options?: { beforeCommit?: () => void }
+    options?: { beforeCommit?: () => void; afterCommit?: () => void }
   ) {
     if (!this.store) {
       throw new Error('runtime_unavailable')
     }
-    const updates = ownsHostReadMarks(writer) ? requested : { ...requested, isUnread: undefined }
+    // A teammate cannot mark notes as the host's AI findings or strip that mark from them.
+    const updates = ownsHostReadMarks(writer)
+      ? requested
+      : {
+          ...requested,
+          isUnread: undefined,
+          ...(requested.diffComments ? { keepStoredReviewTags: true as const } : {})
+        }
     // A folder workspace's only lineage is its workspace link; other fields stay git-only as before.
     const { lineage, handedOverBotOwner, ...rest } = updates
     const folder =
@@ -179,6 +184,7 @@ export abstract class RuntimeWorkspaceMetadata extends RuntimeWorktreeReviewBase
       updates: nextUpdates,
       store: this.store,
       ...(options?.beforeCommit ? { beforeCommit: options.beforeCommit } : {}),
+      ...(options?.afterCommit ? { afterCommit: options.afterCommit } : {}),
       ports: {
         resolveWorktree: (selector) => this.resolveGitWorktreeSelector(selector),
         resolveParent: (selector, options) => this.worktreeLineage.resolveParent(selector, options),

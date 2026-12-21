@@ -40,6 +40,7 @@ export const DiffCommentSchema = lazyZodSchema(() =>
     scope: z.enum(['unstaged', 'staged', 'branch']).optional(),
     oldPath: z.string().optional(),
     diffIdentity: z.string().optional(),
+    unstagedDiffContentId: z.string().optional(),
     aiReview: AiReviewNoteTagSchema.optional(),
     side: z.literal('modified')
   })
@@ -47,6 +48,7 @@ export const DiffCommentSchema = lazyZodSchema(() =>
 
 export const DiffCommentDeliverySnapshotSchema = lazyZodSchema(() =>
   DiffCommentSchema.pick({
+    aiReview: true,
     id: true,
     body: true,
     filePath: true,

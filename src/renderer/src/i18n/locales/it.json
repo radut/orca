@@ -4562,7 +4562,6 @@
         "ba8e329d92": "Segna come non visto",
         "3f79ffc8b7": "Apri i dettagli della PR per vedere i revisori attuali.",
         "5c1c973855": "Rimuovi revisore",
-        "commentTooLarge": "Il commento è troppo lungo per essere inviato in sicurezza.",
         "timeline": {
           "someone": "qualcuno",
           "activity": "Attività",
@@ -4671,7 +4670,6 @@
         "3a051b8ade": "Elemento di lavoro",
         "32f8bef818": "Nessun output nel log.",
         "4168eb2c51": "Risolvi",
-        "commentTooLarge": "Il commento è troppo lungo per essere inviato in sicurezza.",
         "gitlabActionFailed": "Azione GitLab non riuscita.",
         "approvalsRemainingOfRequired_one": "Manca {{count}} approvazione su {{required}} richieste",
         "approvalsRemainingOfRequired_other": "Mancano {{count}} approvazioni su {{required}} richieste",
@@ -4704,8 +4702,7 @@
         "fa132c8aed": "Impossibile aggiungere il commento.",
         "ea21952aa3": "Impossibile aggiornare la issue Jira.",
         "666cfdd835": "Sconosciuto",
-        "ef21405c6d": "Issue Jira",
-        "commentTooLarge": "Il commento è troppo lungo per essere inviato in sicurezza."
+        "ef21405c6d": "Issue Jira"
       },
       "Landing": {
         "f9eaa9e12d": "Aggiungi progetto",
@@ -4827,7 +4824,6 @@
         "39883467f4": "Issue Linear",
         "fda549766e": "{{value0}} per commentare",
         "d71cd3003e": "+ Assegnatario",
-        "commentTooLarge": "Il commento è troppo lungo per essere inviato in sicurezza.",
         "openAttachedWorkspace": "Apri l’area di lavoro collegata alla issue",
         "openWorkspace": "Apri area di lavoro",
         "moreWorkspaceActions": "Altre azioni sull’area di lavoro della issue",
@@ -5053,7 +5049,6 @@
         "19628e058d": "Impossibile aggiungere il commento di revisione.",
         "56ec6eafb7": "Apri i dettagli della PR per vedere i revisori attuali.",
         "7f964a365a": "Rimuovi revisore",
-        "commentTooLarge": "Il commento è troppo lungo per essere inviato in sicurezza.",
         "checkActionRequiredHint": "Richiede un’azione manuale su GitHub (ad es. approvare l’esecuzione) per sbloccare il merge.",
         "6b1d5ee3e4": "Nessun dettaglio in linea disponibile per questo controllo.",
         "e04c027d98": "Impossibile caricare i dettagli del controllo.",
@@ -5762,8 +5757,7 @@
                 "c3e829b4d9": "Salva",
                 "463d030ae4": "Elimina",
                 "8564f58542": "Modifica",
-                "5f104bf855": "Ancora nessun commento.",
-                "commentTooLarge": "Il commento è troppo lungo per essere inviato in sicurezza."
+                "5f104bf855": "Ancora nessun commento."
               },
               "LabelsEditor": {
                 "34dd57d6c8": "Caricamento…",
@@ -16589,7 +16583,6 @@
             "c03d7c952f": "aggiunto da loro",
             "5b176fa431": "eliminato da entrambi",
             "31f6d46278": "Non risolto",
-            "2c417432b7": "Risolto localmente",
             "f3a8b2c1d0e5": "Inserisci un titolo per la {{value0}}.",
             "e2b7a1c0d9f4": "Impossibile creare la {{value0}}",
             "hugeRepoIgnorePrompt": "Questo repository ha troppe modifiche attive. Vuoi aggiungere \"{{value0}}\" a .gitignore?",
@@ -18938,7 +18931,6 @@
                 "agent": {
                   "setup": {
                     "state": {
-                      "35dea1ae12": "Il controllo degli agenti è pronto.",
                       "skillNotInstalled": "La skill della CLI Orca non è ancora installata.",
                       "c94ff11e91": "Impossibile ricontrollare lo stato del setup."
                     }
@@ -19889,7 +19881,6 @@
             "2b3ce6d394": "Annulla",
             "e05063cfc1": "Riga {{value0}}",
             "c845170b3b": "Righe {{value0}}-{{value1}}",
-            "commentTooLarge": "Il commento è troppo lungo per essere inviato in sicurezza.",
             "f6c449191e": "Aggiungi una nota per l’IA",
             "5fa4bfebaa": "Aggiungi nota",
             "5e9b3d0c2e": "Aggiunta..."
@@ -26032,8 +26023,6 @@
           "stopChatAgentTitle": "Fermare l’agente in questa chat?",
           "stopAgentInWorkspaceTitle": "Fermare l’agente in “{{name}}”?",
           "stopRunningCommandTitle": "Fermare il comando in esecuzione?",
-          "agentWorkStops": "Il lavoro in corso si interrompe e non riprende.",
-          "stopAgentSentence": "Ferma agente",
           "stopAndClose": "Ferma e chiudi"
         }
       }
@@ -29218,15 +29207,11 @@
     "fewerModels": "Meno modelli",
     "moreModelsWithCount": "Altri modelli ({{total}})",
     "select": "Seleziona agente",
-    "promptPlaceholder": "Aggiungi un prompt (facoltativo): / per le skill, @ per i file",
-    "promptPlaceholderFilesOnly": "Aggiungi un prompt (facoltativo): @ per i file",
     "agentNotInstalled": "{{agent}} non è installato su questo computer.",
     "agentNotInstalledOnHost": "{{agent}} non è installato su questo host.",
     "installAgent": "Installa {{agent}}",
     "chatTag": "(Chat)",
     "agents": "Agenti",
-    "openAsChat": "Apri come chat",
-    "openAsTerminal": "Apri come terminale",
     "openIn": "Apri in",
     "surfaceChat": "Chat",
     "surfaceTerminal": "Terminale"
@@ -32865,7 +32850,6 @@
         "links": "Link",
         "showLess": "Mostra meno",
         "showMore": "Mostra di più",
-        "subWhere": "Elemento {{number}} · {{chat}}",
         "showEarlier": "Mostra precedenti",
         "next": "Elemento successivo",
         "previous": "Elemento precedente",

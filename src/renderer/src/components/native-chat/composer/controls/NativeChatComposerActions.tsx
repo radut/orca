@@ -76,7 +76,7 @@ export type NativeChatComposerActionsProps = {
   contextUsage?: NativeChatContextUsageSummary | null
   /** The chat's agent, whose permission modes the picker describes. */
   agent?: string
-  /** A launch prompt: Attach and dictation are its only controls; launching is the panel's. */
+  /** A launch prompt: dictation is its only control; launching is the panel's. */
   launchPrompt?: boolean
 }
 
@@ -230,12 +230,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     />
   )
   if (launchPrompt) {
-    return (
-      <div className="flex w-full items-center justify-between text-muted-foreground">
-        {attach}
-        {dictation}
-      </div>
-    )
+    return <div className="flex items-center text-muted-foreground">{dictation}</div>
   }
 
   const left: NativeChatComposerControl[] = [

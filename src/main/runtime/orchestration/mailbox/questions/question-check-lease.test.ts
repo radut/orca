@@ -4,7 +4,8 @@ import '../../db/contract-constants'
 import '../../db/messages/mailbox-routing-page'
 import '../../db/dispatch-row-writer'
 import { noteQuestionEdge } from '../../db/messages/question-edges'
-import { QUESTION_CHECK_LEASE_MS, QuestionReconciler } from './question-reconciler'
+import { QuestionReconciler } from './question-reconciler'
+import { QUESTION_CHECK_LEASE_MS } from './question-check-lease'
 
 // A script coordinator: its terminal is closed (or never ran an agent), it reads mail with `check`.
 const HANDLE = 'term_closed_script_coordinator'
@@ -14,13 +15,11 @@ describe('a question a script coordinator takes by checking mail', () => {
   let db: OrchestrationDb
   let reconciler: QuestionReconciler
   let stop: () => void
-  let now: number
   let told: string[]
 
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], now: 1_000 })
     db = new OrchestrationDb(':memory:')
-    now = 0
     told = []
     reconciler = new QuestionReconciler(db, {
       reads: {
@@ -38,8 +37,7 @@ describe('a question a script coordinator takes by checking mail', () => {
         return 'told'
       },
       sessionParty: (sessionId) => `session:${sessionId}`,
-      terminalParty: () => null,
-      now: () => now
+      terminalParty: () => null
     })
     stop = reconciler.start()
   })
@@ -56,8 +54,7 @@ describe('a question a script coordinator takes by checking mail', () => {
     }
   }
 
-  function check(at: number, take?: () => string): string | undefined {
-    now = at
+  function check(take?: () => string): string | undefined {
     noteQuestionEdge({ kind: 'checking', taker: TAKER, open: true })
     const id = take?.()
     noteQuestionEdge({ kind: 'checking', taker: TAKER, open: false })
@@ -80,18 +77,17 @@ describe('a question a script coordinator takes by checking mail', () => {
   }
 
   it('holds the question while the script keeps checking, and tells once its checks stop', async () => {
-    const id = check(1_000, takeQuestion)
+    const id = check(takeQuestion)
     await settle()
     expect(told).toEqual([])
 
-    check(1_000 + QUESTION_CHECK_LEASE_MS - 1)
+    vi.advanceTimersByTime(QUESTION_CHECK_LEASE_MS - 1)
+    check()
     await settle()
-    now = 1_000 + QUESTION_CHECK_LEASE_MS + 1
-    vi.advanceTimersByTime(QUESTION_CHECK_LEASE_MS + 1)
+    vi.advanceTimersByTime(2)
     await settle()
     expect(told).toEqual([])
 
-    now = 1_000 + 2 * QUESTION_CHECK_LEASE_MS
     vi.advanceTimersByTime(QUESTION_CHECK_LEASE_MS)
     await settle()
     expect(told).toEqual([id])

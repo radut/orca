@@ -23,6 +23,7 @@ import {
 } from './mobile-review-notes-sync'
 import type { DiffComment } from '../../../../../src/shared/file-review/diff-comment-types'
 import type { DiffNotesDelivery } from './mobile-review-comment-state'
+import { useReviewNoteAnnouncement } from './use-review-note-announcement'
 import type { MobileSessionDocumentReadersModel } from '../../../files/session-documents/use-mobile-session-document-readers'
 import { recomputeOn } from '../../../hooks/recompute-on'
 
@@ -34,6 +35,7 @@ const DELIVERED_CLEANUP_REQUEST_OPTIONS: SendRequestOptions = {}
 export function useMobileSessionDiffComments(scope: MobileSessionDocumentReadersModel) {
   const {
     worktreeId,
+    activeSessionTabIdRef,
     isFloatingWorkspaceRoute,
     client,
     connState,
@@ -45,6 +47,10 @@ export function useMobileSessionDiffComments(scope: MobileSessionDocumentReaders
     showToast
   } = scope
   const clipboard = useClipboardWriter()
+  const { noteAnnouncement, announceNoteAdded } = useReviewNoteAnnouncement(
+    activeSessionTabIdRef,
+    showToast
+  )
   // Hold notes until prompt-delivery reply, beyond the create lock, so resend cannot launch another agent with the same notes.
   const sendingDiffCommentIdsRef = useRef<ReadonlySet<string>>(new Set())
   const [sendingDiffCommentIds, setSendingDiffCommentIds] = useState<ReadonlySet<string>>(
@@ -92,7 +98,11 @@ export function useMobileSessionDiffComments(scope: MobileSessionDocumentReaders
 
   // Shows `next` at once, then the host's merged list; on failure drops only this change.
   const saveDiffComments = useCallback(
-    async (next: DiffComment[], options: SendRequestOptions = NOTES_REQUEST_OPTIONS) => {
+    async (
+      next: DiffComment[],
+      options: SendRequestOptions = NOTES_REQUEST_OPTIONS,
+      delivered?: readonly DiffComment[]
+    ) => {
       const sync = notesSync
       const save = { base: diffCommentsRef.current, next }
       sync.pending = [...sync.pending, save]
@@ -110,7 +120,9 @@ export function useMobileSessionDiffComments(scope: MobileSessionDocumentReaders
             {
               worktree: `id:${worktreeId}`,
               diffComments: [...rebased],
-              diffCommentsBase: [...base]
+              diffCommentsBase: [...base],
+              // Lets the host also clear a delivered finding handed over to a new id; older hosts ignore it.
+              ...(delivered ? { deliveredDiffCommentSnapshots: [...delivered] } : {})
             },
             options
           )
@@ -163,11 +175,13 @@ export function useMobileSessionDiffComments(scope: MobileSessionDocumentReaders
       if (!result.comment) {
         return false
       }
+      const sync = notesSync
+      const sourceTab = activeSessionTabIdRef.current
       setDiffCommentBusy(true)
       triggerSelection()
       try {
         await saveDiffComments(result.comments)
-        showToast(translate('session.useDiffComments.noteAdded', 'Note added'))
+        announceNoteAdded(sourceTab, () => sync.active)
         return true
       } catch (err) {
         triggerError()
@@ -182,7 +196,15 @@ export function useMobileSessionDiffComments(scope: MobileSessionDocumentReaders
         setDiffCommentBusy(false)
       }
     },
-    [diffCommentBusy, saveDiffComments, showToast, worktreeId]
+    [
+      activeSessionTabIdRef,
+      announceNoteAdded,
+      diffCommentBusy,
+      notesSync,
+      saveDiffComments,
+      showToast,
+      worktreeId
+    ]
   )
 
   const deleteDiffCommentForFile = useCallback(
@@ -269,19 +291,15 @@ export function useMobileSessionDiffComments(scope: MobileSessionDocumentReaders
 
   const clearDeliveredDiffComments = useCallback(
     async (delivered: readonly DiffComment[]): Promise<void> => {
-      const previous = diffCommentsRef.current
-      const next = removeDeliveredMobileDiffComments(previous, delivered)
-      if (next.length === previous.length) {
+      // Nothing here may match when a rerun handed the note over; the host still clears it then.
+      if (delivered.length === 0) {
         return
       }
+      const next = removeDeliveredMobileDiffComments(diffCommentsRef.current, delivered)
       setDiffCommentBusy(true)
-      try {
-        await saveDiffComments(next, DELIVERED_CLEANUP_REQUEST_OPTIONS)
-      } catch {
-        // saveDiffComments already restored the delivered notes.
-      } finally {
-        setDiffCommentBusy(false)
-      }
+      // saveDiffComments already restored the delivered notes on failure.
+      await saveDiffComments(next, DELIVERED_CLEANUP_REQUEST_OPTIONS, delivered).catch(() => {})
+      setDiffCommentBusy(false)
     },
     [saveDiffComments]
   )
@@ -293,7 +311,8 @@ export function useMobileSessionDiffComments(scope: MobileSessionDocumentReaders
     sendDiffCommentsToAgent,
     sendingDiffCommentIds,
     sendDiffNotesToNewAgent,
-    clearDeliveredDiffComments
+    clearDeliveredDiffComments,
+    noteAnnouncement
   }
 }
 

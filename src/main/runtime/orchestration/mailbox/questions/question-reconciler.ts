@@ -5,6 +5,7 @@
 // taker with no agent (a script) holds its questions while it checks mail, until its lease ends.
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { listenForQuestionEdges, type QuestionEdge } from '../../db/messages/question-edges'
+import { QuestionCheckLeases } from './question-check-lease'
 import {
   awaitingQuestions,
   awaitingTakers,
@@ -29,16 +30,15 @@ export type QuestionReconcilerDeps = {
   /** The taker key of a chat or terminal agent, from a live session id or a pty. */
   sessionParty(sessionId: string): string
   terminalParty(ptyId: string): string | null
-  /** Tests only: the clock the check lease reads. */
-  now?: () => number
 }
 
-/** How long after its last check a taker with no agent still counts as reading its questions. */
-export const QUESTION_CHECK_LEASE_MS = 60_000
+type TerminalTaker = { ptyId: string; paneKeys: readonly string[]; awaitingTurn: Set<string> }
 
 export class QuestionReconciler {
   /** Takers holding a question whose asker may be owed a notice. */
   private readonly awaiting = new Set<string>()
+  /** Terminal takers' pty and panes, kept past a disconnect, and asks held for their next turn. */
+  private readonly terminalTakers = new Map<string, TerminalTaker>()
   /** Linked workers (and their helpers), to the takers whose questions they were started for. */
   private readonly linked = new Map<string, Set<string>>()
   /** Mailboxes whose mail held a taker at its last decision. */
@@ -50,9 +50,7 @@ export class QuestionReconciler {
   /** What changed while each running decision read its facts (`party:`, `mailbox:`, `dispatch:`). */
   private readonly changing = new Set<Set<string>>()
   private readonly chains = new Map<string, Promise<void>>()
-  /** Takers reading mail with `check`: how many checks are open, and when the last one ended. */
-  private readonly checks = new Map<string, { open: number; endedAt: number }>()
-  private readonly leaseTimers = new Map<string, ReturnType<typeof setTimeout>>()
+  private readonly leases = new QuestionCheckLeases(this.awaiting, (t) => this.request(t))
 
   constructor(
     private readonly db: OrchestrationDb,
@@ -89,8 +87,23 @@ export class QuestionReconciler {
 
   terminalChanged(party: string | null, working: boolean): void {
     if (party && this.watching()) {
+      if (working) {
+        this.terminalTakers.get(party)?.awaitingTurn.clear()
+      }
       this.partyChanged(party, working)
     }
+  }
+
+  /** A pane's phase changed: re-decides the terminal takers it showed other than `party`. */
+  paneChanged(paneKey: string, party: string | null): void {
+    this.revisitTerminalTakers(
+      (taker, terminal) => taker !== party && terminal.paneKeys.includes(paneKey)
+    )
+  }
+
+  /** A PTY can disconnect without another agent phase. Re-read its original taker's facts. */
+  ptyChanged(ptyId: string | null): void {
+    this.revisitTerminalTakers((_, terminal) => ptyId === null || terminal.ptyId === ptyId)
   }
 
   /** Decides this taker's questions, after any decision already running for it. */
@@ -124,20 +137,56 @@ export class QuestionReconciler {
 
   /** Whether any question waits on an edge; false skips every lookup. */
   watching(): boolean {
-    return this.awaiting.size > 0 || this.linked.size > 0 || this.changing.size > 0
+    return this.awaiting.size + this.terminalTakers.size + this.linked.size + this.changing.size > 0
   }
 
   private changed(key: string): void {
     this.changing.forEach((keys) => keys.add(key))
   }
 
+  private revisitTerminalTakers(match: (taker: string, terminal: TerminalTaker) => boolean): void {
+    for (const [taker, terminal] of this.terminalTakers) {
+      if (match(taker, terminal)) {
+        this.partyChanged(taker, false)
+      }
+    }
+  }
+
+  /** Tracks a terminal taker; questions its idle terminal took in a turn wait for that turn. */
+  private noteTerminalTake(taker: string, ids: readonly string[], inTurn: boolean): void {
+    this.changed(`party:${taker}`)
+    const terminal = this.deps.reads.terminal(taker.slice('terminal:'.length))
+    if (!terminal?.takesInput || terminal.asking) {
+      return
+    }
+    const { ptyId, paneKeys, working } = terminal
+    if (working) {
+      this.terminalTakers.set(taker, { ptyId, paneKeys, awaitingTurn: new Set() })
+      return
+    }
+    const prior = this.terminalTakers.get(taker)
+    const awaitingTurn = prior?.ptyId === ptyId ? prior.awaitingTurn : new Set<string>()
+    if (inTurn) {
+      // The read or submit that wakes this terminal can precede its working hook.
+      ids.forEach((id) => awaitingTurn.add(id))
+    }
+    this.terminalTakers.set(taker, { ptyId, paneKeys, awaitingTurn })
+  }
+
   private onEdge(edge: QuestionEdge): void {
     switch (edge.kind) {
       case 'take':
+        if (edge.taker.startsWith('terminal:')) {
+          this.noteTerminalTake(edge.taker, edge.ids, edge.inTurn)
+        }
+        this.request(edge.taker)
+        return
+      case 'coordinator':
+        this.terminalTakers.get(edge.taker)?.awaitingTurn.delete(edge.messageId)
         this.request(edge.taker)
         return
       case 'checking':
-        return this.checked(edge.taker, edge.open)
+        return this.leases.checked(edge.taker, edge.open)
       case 'dispatch':
         this.changed(`dispatch:${edge.id}`)
         if (this.awaiting.size > 0) {
@@ -146,8 +195,10 @@ export class QuestionReconciler {
         return
       case 'mailbox':
         return this.mailboxChanged(edge.mailbox)
-      case 'pane':
-        return this.terminalChanged(this.deps.terminalParty(edge.ptyId), false)
+      case 'pane': {
+        const party = this.deps.terminalParty(edge.ptyId)
+        return party ? this.terminalChanged(party, false) : this.ptyChanged(edge.ptyId)
+      }
       case 'reachable':
         if (this.awaiting.size > 0) {
           remoteAskTakers(this.db, edge.environmentId).forEach((taker) => this.request(taker))
@@ -158,57 +209,6 @@ export class QuestionReconciler {
           this.mailboxesOf(edge.ids).forEach((mailbox) => this.mailboxChanged(mailbox))
         }
     }
-  }
-
-  private now(): number {
-    return this.deps.now?.() ?? Date.now()
-  }
-
-  private checked(taker: string, open: boolean): void {
-    const check = this.checks.get(taker) ?? { open: 0, endedAt: 0 }
-    this.checks.set(
-      taker,
-      open
-        ? { ...check, open: check.open + 1 }
-        : { open: Math.max(0, check.open - 1), endedAt: this.now() }
-    )
-    // A wait that ended starts the lease, so a held question gets its timer.
-    if (!open && this.awaiting.has(taker)) {
-      this.request(taker)
-    }
-  }
-
-  /** When this taker stops counting as reading by checking; null when it already does not. */
-  private checkLeaseEnd(taker: string): number | null {
-    const check = this.checks.get(taker)
-    if (!check) {
-      return null
-    }
-    if (check.open > 0) {
-      return Number.POSITIVE_INFINITY
-    }
-    const end = check.endedAt + QUESTION_CHECK_LEASE_MS
-    if (end > this.now()) {
-      return end
-    }
-    this.checks.delete(taker)
-    return null
-  }
-
-  private holdUntilLeaseEnds(taker: string): void {
-    const end = this.checkLeaseEnd(taker)
-    if (end === null || end === Number.POSITIVE_INFINITY) {
-      return
-    }
-    const timer = setTimeout(
-      () => {
-        this.leaseTimers.delete(taker)
-        this.request(taker)
-      },
-      end - this.now() + 1
-    )
-    timer.unref?.()
-    this.leaseTimers.set(taker, timer)
   }
 
   private mailboxChanged(mailbox: string): void {
@@ -237,8 +237,6 @@ export class QuestionReconciler {
   }
 
   private forget(taker: string): void {
-    clearTimeout(this.leaseTimers.get(taker))
-    this.leaseTimers.delete(taker)
     this.awaiting.delete(taker)
     for (const map of [this.linked, this.watched]) {
       for (const [key, takers] of map) {
@@ -254,6 +252,7 @@ export class QuestionReconciler {
     const awaiting = awaitingQuestions(this.db, taker)
     const questions = awaiting.map((question) => question.messageId)
     if (questions.length === 0) {
+      this.terminalTakers.delete(taker)
       this.forget(taker)
       this.unverified.delete(taker)
       return
@@ -272,12 +271,7 @@ export class QuestionReconciler {
     let facts: QuestionPartyFacts
     try {
       write = await this.deps.notices(taker, questions)
-      facts = await readQuestionPartyFacts(
-        this.db,
-        this.deps.reads,
-        parties,
-        (party) => this.checkLeaseEnd(party) !== null
-      )
+      facts = await readQuestionPartyFacts(this.db, this.deps.reads, parties, this.leases.reading)
     } finally {
       this.changing.delete(changes)
     }
@@ -296,6 +290,11 @@ export class QuestionReconciler {
     if (changedWhileRead('party')) {
       this.request(taker)
     } else if (!changedWhileRead('running')) {
+      // A delivery pass hands a terminal no mail once it is gone or stops taking input.
+      const turnCanStart = facts.mailboxes(taker).length > 0
+      if (facts.running(taker) || !turnCanStart) {
+        this.terminalTakers.get(taker)?.awaitingTurn.clear()
+      }
       this.record(taker, parties, facts, this.tell(taker, facts, write))
       return
     }
@@ -309,6 +308,9 @@ export class QuestionReconciler {
       this.db,
       facts,
       (notice) => {
+        if (this.terminalTakers.get(taker)?.awaitingTurn.has(notice.messageId)) {
+          return 'held'
+        }
         const result = write(notice)
         unverified ||= result === 'unverified'
         return result
@@ -332,10 +334,10 @@ export class QuestionReconciler {
   ): void {
     this.forget(taker)
     if (held.length === 0) {
+      this.terminalTakers.delete(taker)
       return
     }
     this.awaiting.add(taker)
-    this.holdUntilLeaseEnds(taker)
     for (const party of parties) {
       if (party !== taker) {
         this.add(this.linked, party, taker)
