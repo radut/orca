@@ -1,11 +1,17 @@
 import React from 'react'
-import { ChevronDown, ChevronRight, Globe, Trash2, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, Trash2, X } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import type { BrowserWorkspace } from '../../../../../../shared/browser/workspaces/browser-workspace-types'
 import { ORPHAN_WORKTREE_ID } from '../../../../../../shared/terminal/pty/orphan-worktree-id'
 import type { Worktree } from '../../../../../../shared/worktree/types'
+import { ResourceRowContextMenu } from './resource-row-context-menu'
+import {
+  pairedServerKillReason,
+  resourceKillTerminalAction,
+  resourceKillAllAction,
+  resourceSleepAction
+} from './resource-row-menu-actions'
 import { UNATTRIBUTED_REPO_ID } from '../workspace-attribution/merge-snapshot-and-sessions'
 import type {
   UnifiedSessionRow,
@@ -19,6 +25,7 @@ import {
 } from './resource-usage-metrics'
 import { isResourceSessionActivationKey } from '../session-actions/resource-session-navigation'
 import { ChatRows } from './resource-usage-chat-row'
+import { BrowserRow } from './resource-usage-browser-row'
 import { firstRuntimePaneTitle } from '../workspace-attribution/resource-session-labels'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -32,6 +39,13 @@ type SessionRowProps = {
   level: number
   onNavigate: (tabId: string, paneKey: string | null) => void
   onKill: (session: UnifiedSessionRow) => void
+  onSleep: (worktrees: readonly Worktree[]) => void
+}
+
+/** The kill target named as the row reads now, so a confirm shows the live title. */
+function withCurrentLabel(session: UnifiedSessionRow): UnifiedSessionRow {
+  const current = currentLabel(session)
+  return current === session.label ? session : { ...session, label: current }
 }
 
 type RuntimePaneTitles = ReturnType<typeof useAppStore.getState>['runtimePaneTitlesByTabId']
@@ -87,7 +101,8 @@ export function SessionRow({
   worktreeId,
   level,
   onNavigate,
-  onKill
+  onKill,
+  onSleep
 }: SessionRowProps): React.JSX.Element {
   const clickable = session.tabId !== null && session.bound
   const handleClick = (): void => {
@@ -97,55 +112,68 @@ export function SessionRow({
   }
 
   return (
-    <div
-      className={cn(RESOURCE_ROW_CLS, clickable && 'cursor-pointer')}
-      onClick={clickable ? handleClick : undefined}
-      role={clickable ? 'button' : undefined}
-      tabIndex={clickable ? 0 : -1}
-      onKeyDown={
-        clickable
-          ? (e) => {
-              if (isResourceSessionActivationKey(e.key)) {
-                e.preventDefault()
-                handleClick()
-              }
-            }
-          : undefined
-      }
-      data-worktree-id={worktreeId}
+    <ResourceRowContextMenu
+      actions={() => [
+        resourceKillTerminalAction(session.readOnly ? pairedServerKillReason() : null, () =>
+          onKill(withCurrentLabel(session))
+        ),
+        resourceSleepAction([worktreeId], onSleep)
+      ]}
     >
-      <ResourceRowLead
-        level={level}
-        icon={
-          <span
-            className={cn(
-              'size-1.5 rounded-full',
-              session.bound ? 'bg-status-success' : 'bg-muted-foreground/40'
-            )}
-          />
+      <div
+        className={cn(RESOURCE_ROW_CLS, clickable && 'cursor-pointer')}
+        onClick={clickable ? handleClick : undefined}
+        role={clickable ? 'button' : undefined}
+        tabIndex={clickable ? 0 : -1}
+        onKeyDown={
+          clickable
+            ? (e) => {
+                if (isResourceSessionActivationKey(e.key)) {
+                  e.preventDefault()
+                  handleClick()
+                }
+              }
+            : undefined
         }
+        data-worktree-id={worktreeId}
       >
-        {session.liveTitleTabId ? (
-          <LiveTitleLabel tabId={session.liveTitleTabId} fallback={session.label} />
-        ) : (
-          <span className={ROW_NAME_CLS} title={session.label}>
-            {session.label}
-          </span>
-        )}
-      </ResourceRowLead>
-      <MetricPair
-        cpu={session.cpu}
-        memory={session.memory}
-        secondary
-        action={
-          session.readOnly ? undefined : session.liveTitleTabId ? (
-            <LiveTitleKillButton tabId={session.liveTitleTabId} session={session} onKill={onKill} />
+        <ResourceRowLead
+          level={level}
+          icon={
+            <span
+              className={cn(
+                'size-1.5 rounded-full',
+                session.bound ? 'bg-status-success' : 'bg-muted-foreground/40'
+              )}
+            />
+          }
+        >
+          {session.liveTitleTabId ? (
+            <LiveTitleLabel tabId={session.liveTitleTabId} fallback={session.label} />
           ) : (
-            <SessionKillButton name={session.label} session={session} onKill={onKill} />
-          )
-        }
-      />
-    </div>
+            <span className={ROW_NAME_CLS} title={session.label}>
+              {session.label}
+            </span>
+          )}
+        </ResourceRowLead>
+        <MetricPair
+          cpu={session.cpu}
+          memory={session.memory}
+          secondary
+          action={
+            session.readOnly ? undefined : session.liveTitleTabId ? (
+              <LiveTitleKillButton
+                tabId={session.liveTitleTabId}
+                session={session}
+                onKill={onKill}
+              />
+            ) : (
+              <SessionKillButton name={session.label} session={session} onKill={onKill} />
+            )
+          }
+        />
+      </div>
+    </ResourceRowContextMenu>
   )
 }
 
@@ -167,11 +195,14 @@ function SessionKillButton({
         <button
           type="button"
           // Why: the clickable row turns Enter/Space into navigation; the × must handle its own keys.
-          onKeyDown={(e) => e.stopPropagation()}
+          onKeyDown={(e) => {
+            if (isResourceSessionActivationKey(e.key)) {
+              e.stopPropagation()
+            }
+          }}
           onClick={(e) => {
             e.stopPropagation()
-            const current = currentLabel(session)
-            onKill(current === session.label ? session : { ...session, label: current })
+            onKill(withCurrentLabel(session))
           }}
           className={ROW_ACTION_BUTTON_CLS}
           aria-label={label}
@@ -200,24 +231,6 @@ function LiveTitleKillButton({
   return <SessionKillButton name={liveTitle || session.label} session={session} onKill={onKill} />
 }
 
-function BrowserRow({
-  browser,
-  level
-}: {
-  browser: BrowserWorkspace
-  level: number
-}): React.JSX.Element {
-  const label = browser.title?.trim() || browser.label?.trim() || browser.url
-  return (
-    <div className={RESOURCE_ROW_CLS} title={label}>
-      <ResourceRowLead level={level} icon={<Globe className="size-3" aria-hidden />}>
-        <span className="min-w-0 flex-1 truncate text-muted-foreground">{label}</span>
-      </ResourceRowLead>
-      <MetricPair cpu={null} memory={null} />
-    </div>
-  )
-}
-
 /** Memoized: an unchanged workspace row skips redrawing when another workspace or machine updates. */
 export const WorktreeRow = React.memo(function WorktreeRow({
   worktree,
@@ -229,6 +242,8 @@ export const WorktreeRow = React.memo(function WorktreeRow({
   onNavigate,
   onDelete,
   onKillSession,
+  onKillAll,
+  onSleep,
   navigateToTab,
   onOpenChat
 }: {
@@ -242,6 +257,8 @@ export const WorktreeRow = React.memo(function WorktreeRow({
   onNavigate: (worktreeId: string) => void
   onDelete: (worktreeId: string) => void
   onKillSession: (session: UnifiedSessionRow) => void
+  onKillAll: (label: string, sessions: readonly UnifiedSessionRow[]) => void
+  onSleep: (worktrees: readonly Worktree[]) => void
   navigateToTab: (tabId: string, paneKey: string | null) => void
   onOpenChat: (worktreeId: string, agentSessionId: string, runtimeHostId?: string) => void
 }): React.JSX.Element {
@@ -261,104 +278,114 @@ export const WorktreeRow = React.memo(function WorktreeRow({
 
   return (
     <div>
-      <div className={RESOURCE_ROW_CLS}>
-        <ResourceRowLead
-          level={level}
-          icon={
-            hasResources ? (
-              <button
-                type="button"
-                onClick={() => onToggle(worktree.worktreeId)}
-                className="-m-1 flex p-1"
-                aria-expanded={!isCollapsed}
-                aria-label={
-                  isCollapsed
-                    ? t(
-                        'auto.components.status.bar.ResourceUsageStatusSegment.c4a8968bdd',
-                        'Expand workspace'
-                      )
-                    : t(
-                        'auto.components.status.bar.ResourceUsageStatusSegment.bbcd9b7b85',
-                        'Collapse workspace'
-                      )
-                }
-              >
-                {isCollapsed ? (
-                  <ChevronRight className="size-3" />
-                ) : (
-                  <ChevronDown className="size-3" />
-                )}
-              </button>
-            ) : null
-          }
-        >
-          <button
-            type="button"
-            onClick={() => onNavigate(worktree.worktreeId)}
-            aria-label={t(
-              'auto.components.status.bar.ResourceUsageStatusSegment.d659d71d2d',
-              'Resume workspace {{value0}}',
-              { value0: rowLabel }
-            )}
-            title={rowLabel}
-            className="flex h-full min-w-0 flex-1 items-center gap-1.5 text-left focus-visible:outline-none focus-visible:underline disabled:cursor-default"
-            disabled={!isNavigable}
+      <ResourceRowContextMenu
+        actions={() => [
+          resourceSleepAction([worktree.worktreeId], onSleep),
+          resourceKillAllAction(rowLabel, worktree.sessions, onKillAll)
+        ]}
+      >
+        <div className={RESOURCE_ROW_CLS}>
+          <ResourceRowLead
+            level={level}
+            icon={
+              hasResources ? (
+                <button
+                  type="button"
+                  onClick={() => onToggle(worktree.worktreeId)}
+                  className="-m-1 flex p-1"
+                  aria-expanded={!isCollapsed}
+                  aria-label={
+                    isCollapsed
+                      ? t(
+                          'auto.components.status.bar.ResourceUsageStatusSegment.c4a8968bdd',
+                          'Expand workspace'
+                        )
+                      : t(
+                          'auto.components.status.bar.ResourceUsageStatusSegment.bbcd9b7b85',
+                          'Collapse workspace'
+                        )
+                  }
+                >
+                  {isCollapsed ? (
+                    <ChevronRight className="size-3" />
+                  ) : (
+                    <ChevronDown className="size-3" />
+                  )}
+                </button>
+              ) : null
+            }
           >
-            <span className="truncate font-medium">
-              {worktree.teammate && (
-                <ConnectorAvatar
-                  avatarUrl={null}
-                  name={worktree.teammate.name}
-                  className="mr-1.5 inline-flex size-4 align-text-bottom"
-                />
+            <button
+              type="button"
+              onClick={() => onNavigate(worktree.worktreeId)}
+              aria-label={t(
+                'auto.components.status.bar.ResourceUsageStatusSegment.d659d71d2d',
+                'Resume workspace {{value0}}',
+                { value0: rowLabel }
               )}
-              {rowLabel}
-            </span>
-            {/* Use execution-host evidence; missing samples also occur during local warm reattach. */}
-            {worktree.isRemote && (
-              <span className="shrink-0 text-2xs text-muted-foreground">
-                {t('auto.components.status.bar.ResourceUsageStatusSegment.21cacb16d1', '· remote')}
+              title={rowLabel}
+              className="flex h-full min-w-0 flex-1 items-center gap-1.5 text-left focus-visible:outline-none focus-visible:underline disabled:cursor-default"
+              disabled={!isNavigable}
+            >
+              <span className="truncate font-medium">
+                {worktree.teammate && (
+                  <ConnectorAvatar
+                    avatarUrl={null}
+                    name={worktree.teammate.name}
+                    className="mr-1.5 inline-flex size-4 align-text-bottom"
+                  />
+                )}
+                {rowLabel}
               </span>
-            )}
-          </button>
-        </ResourceRowLead>
-        <MetricPair
-          cpu={worktree.cpu}
-          memory={worktree.memory}
-          action={
-            showWorktreeActions ? (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={() => onDelete(worktree.worktreeId)}
-                    disabled={isMainWorktree}
-                    aria-label={t(
-                      'auto.components.status.bar.ResourceUsageStatusSegment.16bc3c998a',
-                      'Delete workspace {{value0}}',
-                      { value0: rowLabel }
-                    )}
-                    className={ROW_ACTION_BUTTON_CLS}
-                  >
-                    <Trash2 className="size-3" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="top" sideOffset={4} className="z-[70] max-w-[200px]">
-                  {isMainWorktree
-                    ? t(
-                        'auto.components.status.bar.ResourceUsageStatusSegment.946724a70a',
-                        'The main workspace cannot be deleted.'
-                      )
-                    : t(
-                        'auto.components.status.bar.ResourceUsageStatusSegment.a82253b458',
-                        'Delete workspace.'
+              {/* Use execution-host evidence; missing samples also occur during local warm reattach. */}
+              {worktree.isRemote && (
+                <span className="shrink-0 text-2xs text-muted-foreground">
+                  {t(
+                    'auto.components.status.bar.ResourceUsageStatusSegment.21cacb16d1',
+                    '· remote'
+                  )}
+                </span>
+              )}
+            </button>
+          </ResourceRowLead>
+          <MetricPair
+            cpu={worktree.cpu}
+            memory={worktree.memory}
+            action={
+              showWorktreeActions ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => onDelete(worktree.worktreeId)}
+                      disabled={isMainWorktree}
+                      aria-label={t(
+                        'auto.components.status.bar.ResourceUsageStatusSegment.16bc3c998a',
+                        'Delete workspace {{value0}}',
+                        { value0: rowLabel }
                       )}
-                </TooltipContent>
-              </Tooltip>
-            ) : undefined
-          }
-        />
-      </div>
+                      className={ROW_ACTION_BUTTON_CLS}
+                    >
+                      <Trash2 className="size-3" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" sideOffset={4} className="z-[70] max-w-[200px]">
+                    {isMainWorktree
+                      ? t(
+                          'auto.components.status.bar.ResourceUsageStatusSegment.946724a70a',
+                          'The main workspace cannot be deleted.'
+                        )
+                      : t(
+                          'auto.components.status.bar.ResourceUsageStatusSegment.a82253b458',
+                          'Delete workspace.'
+                        )}
+                  </TooltipContent>
+                </Tooltip>
+              ) : undefined
+            }
+          />
+        </div>
+      </ResourceRowContextMenu>
 
       {!isCollapsed && worktree.chats && (
         <ChatRows
@@ -379,6 +406,7 @@ export const WorktreeRow = React.memo(function WorktreeRow({
             level={level + 1}
             onNavigate={navigateToTab}
             onKill={onKillSession}
+            onSleep={onSleep}
           />
         ))}
       {!isCollapsed &&
