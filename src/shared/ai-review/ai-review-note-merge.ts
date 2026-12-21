@@ -88,6 +88,8 @@ function withoutReviewer(
   }
   return {
     ...note,
+    // A new id: a person's edit of the note as it was must not land on another finding's text.
+    id: `${note.id}:${next.reviewerId}`,
     body: next.body,
     aiReview: {
       ...tag,
