@@ -47,6 +47,8 @@ export const phoneBotSchema = z.looseObject({
   // What Activity cleared of its items, on any device.
   itemActivityMarks: BotSchema.shape.itemActivityMarks,
   itemsCleared: BotSchema.shape.itemsCleared,
+  // Where its automations run when they name no place of their own.
+  runsOn: BotSchema.shape.runsOn,
   // So a wait's row in its chats says it was cancelled.
   cancelledWaits: BotSchema.shape.cancelledWaits,
   // The Home Chat, where Up next's Start puts its request.
