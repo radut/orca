@@ -186,6 +186,23 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       set((state) => ({
         activeView: state.previousViewBeforeFleet
       })),
+    openAgentWallPage: () => {
+      if (!isMainWindow()) {
+        routeAppViewToMainWindow({ view: 'agents' })
+        return
+      }
+      get().recordViewVisit('agents')
+      set((state) => ({
+        activeView: 'agents',
+        previousViewBeforeAgentWall:
+          state.activeView === 'agents' ? state.previousViewBeforeAgentWall : state.activeView
+      }))
+    },
+    closeAgentWallPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeAgentWall,
+        worktreeNavHistoryIndex: rewindHistoryIndexPastView(state, 'agents')
+      })),
     openPluginsPage: () => {
       if (!isMainWindow()) {
         routeAppViewToMainWindow({ view: 'plugins' })
