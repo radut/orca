@@ -12,6 +12,8 @@ export type JournalSendAdmission = {
   steerIntoTurnItemId?: string
   deliveryMode: 'queue' | 'steer'
   queueOnly?: true
+  /** Always queue, held under this reason (a send set for later). */
+  holdReason?: string
   continuationOfTurnItemId?: string
   continuationMode?: 'usage-limit' | 'failed-turn'
   expectedContinuationLaunch?: JournalContinuationLaunch
