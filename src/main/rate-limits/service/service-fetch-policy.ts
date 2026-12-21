@@ -23,6 +23,7 @@ import {
 } from '../providers/claude/claude-usage-result'
 import { readUserClaudeConfigDir } from '../../claude-accounts/profiles/claude-profile-paths'
 import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
+import { usesLinkedLogin } from '../../agent-logins/agent-login-selection-route'
 
 import type {
   LiveUsageAccountResolver,
@@ -129,6 +130,9 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceLiveUs
   }
 
   protected claudeUsageWithoutOAuth(): ProviderRateLimits {
+    if (this.claudeFetchTarget.runtime === 'host' && usesLinkedLogin('claude')) {
+      return claudeOAuthUsageDisabledResult()
+    }
     const live = this.liveClaudeUsage ? withoutResetWindows(this.liveClaudeUsage, Date.now()) : null
     return live?.session || live?.weekly ? live : claudeOAuthUsageDisabledResult()
   }
