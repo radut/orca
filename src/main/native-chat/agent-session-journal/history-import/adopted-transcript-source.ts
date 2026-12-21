@@ -11,12 +11,15 @@ import { extractString } from '../../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../../ai-vault/parsing/session-json-object'
 import { asRecord } from '../../../ai-vault/parsing/session-record-fields'
 
-import { extractCopilotSessionRecordIdentity } from '../../../copilot/copilot-session-identity'
+import {
+  createCopilotSessionFolders,
+  extractCopilotSessionRecordIdentity
+} from '../../../copilot/copilot-session-identity'
 import { readKimiWireSessionWorkDir } from '../../../ai-vault/scanners/kimi/session-scanner-kimi-paths'
 import { parseHermesSqliteSessionViaWorker } from '../../../ai-vault/scanners/hermes/session-scanner-hermes-worker'
 import { readOpenCodeTranscriptSignalViaWorker } from '../../../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn'
 import { admitTranscriptPath } from '../../transcript-discovery/transcript-path-admission'
-import { adoptedSourceFolder } from './adopted-source-folder'
+import { adoptedIdentityFolder } from './adopted-source-folder'
 import {
   encodeClaudeProjectPaths,
   isClaudeProjectOwnBucketName
@@ -36,7 +39,12 @@ export type AdoptedTranscriptSource = {
   conversationStore?: string
 }
 
-type AdoptedSourceIdentity = { sessionId: string | null; cwd: string | null }
+type AdoptedSourceIdentity = {
+  sessionId: string | null
+  cwd: string | null
+  /** Older folders the conversation worked in, newest first; Copilot moves with resume and /cwd. */
+  earlierCwds?: string[]
+}
 
 export async function assertAdoptedSourceIdentity(
   source: AdoptedTranscriptSource,
@@ -56,7 +64,7 @@ export async function assertAdoptedSourceIdentity(
   }
   // Create resolves a sub-folder conversation's source to that folder, so the import matches exactly.
   if (
-    (await adoptedSourceFolder(source.workspaceCwd, actual.cwd, signal, agent)) !==
+    (await adoptedIdentityFolder(source.workspaceCwd, actual, signal, agent)) !==
     source.workspaceCwd
   ) {
     throw otherFolderRefusal()
@@ -85,6 +93,7 @@ export function adoptedTranscriptSourceObserver(input: {
       : null
   let cwd: string | null = null
   let sawCodexMetadata = false
+  const copilotFolders = createCopilotSessionFolders()
   /** The conversation's recorded identity, read after every line is observed. */
   const identity = async (): Promise<AdoptedSourceIdentity> => {
     if (input.agent === 'grok') {
@@ -106,11 +115,17 @@ export function adoptedTranscriptSourceObserver(input: {
     ) {
       throw new Error('The saved conversation header does not match its file identity.')
     }
+    let earlierCwds: string[] | undefined
+    if (input.agent === 'copilot') {
+      const newestFirst = copilotFolders.newestFirst()
+      cwd = newestFirst[0] ?? null
+      earlierCwds = newestFirst.slice(1)
+    }
     // Moved or copied chats keep their old cwd; Claude and Grok resume from the cwd's bucket regardless.
     if (isWorkspaceCwdBucket(input.agent, input.filePath, input.source.workspaceCwd)) {
       cwd = input.source.workspaceCwd
     }
-    return { sessionId, cwd }
+    return { sessionId, cwd, ...(earlierCwds?.length ? { earlierCwds } : {}) }
   }
   function observeRecord(record: Record<string, unknown> | null): boolean {
     if (!record) {
@@ -133,7 +148,9 @@ export function adoptedTranscriptSourceObserver(input: {
     } else if (input.agent === 'copilot') {
       const copilot = extractCopilotSessionRecordIdentity(record)
       sessionId ??= copilot?.sessionId ?? null
-      cwd ??= copilot?.cwd ?? null
+      copilotFolders.observe(copilot)
+      // A later resume or /cwd moves the session, so its folder is known only at the end.
+      return false
     }
     return cwd !== null
   }
@@ -141,6 +158,10 @@ export function adoptedTranscriptSourceObserver(input: {
   return {
     /** True once the line stream has given the conversation's folder. */
     observe(line: string): boolean {
+      // Copilot's folder records are all session events; skip parsing the rest of a long file.
+      if (input.agent === 'copilot' && !line.includes('"session.')) {
+        return false
+      }
       return observeRecord(parseJsonObject(line))
     },
     identity,
@@ -232,7 +253,7 @@ export async function resolveAdoptedTranscriptFolder(
   const { source } = input
   const transcriptAgent = folderCheckedTranscriptAgent(input.agent)
   try {
-    let actual: { cwd: string | null } | null = null
+    let actual: Pick<AdoptedSourceIdentity, 'cwd' | 'earlierCwds'> | null = null
     if (input.agent === 'hermes') {
       const session = await parseHermesSqliteSessionViaWorker({
         dbPath: input.filePath,
@@ -250,9 +271,9 @@ export async function resolveAdoptedTranscriptFolder(
     if (!actual?.cwd) {
       return source.workspaceCwd
     }
-    const folder = await adoptedSourceFolder(
+    const folder = await adoptedIdentityFolder(
       source.workspaceCwd,
-      actual.cwd,
+      actual,
       input.signal,
       input.agent
     )
@@ -279,7 +300,8 @@ async function readAdoptedTranscriptHeadIdentity(input: AdoptedTranscriptFolderI
     const found = new AbortController()
     try {
       const raw = createReadStream(input.filePath, {
-        end: ADOPTED_FOLDER_HEAD_BYTES - 1,
+        // Copilot records a resume or /cwd anywhere in the file, so its folder needs all of it.
+        end: input.agent === 'copilot' ? undefined : ADOPTED_FOLDER_HEAD_BYTES - 1,
         signal: input.signal ? AbortSignal.any([input.signal, found.signal]) : found.signal
       })
       await decodeTranscriptStream(
@@ -292,7 +314,9 @@ async function readAdoptedTranscriptHeadIdentity(input: AdoptedTranscriptFolderI
           }
           return null
         },
-        false
+        // Copilot's last line may move the session; the import reads it too.
+        input.agent === 'copilot',
+        ADOPTED_FOLDER_HEAD_BYTES
       )
     } catch (error) {
       if (!found.signal.aborted || input.signal?.aborted) {
