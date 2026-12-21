@@ -56,6 +56,7 @@ export function shouldShowAgentDashboardButton(
 }
 
 const FleetSidebarEntry = lazyWithRetry(() => import('../../fleet/FleetSidebarEntry'))
+const AgentWallSidebarEntry = lazyWithRetry(() => import('../../agent-wall/AgentWallSidebarEntry'))
 const AgentDashboardSidebarEntry = lazyWithRetry(
   () => import('../../dashboard/sidebar/AgentDashboardSidebarEntry')
 )
@@ -275,6 +276,9 @@ const SidebarNav = React.memo(function SidebarNav({
               <HideSidebarMenu onHide={hideAutomationsButton} />
             </ContextMenu>
           ) : null}
+          <React.Suspense fallback={null}>
+            <AgentWallSidebarEntry />
+          </React.Suspense>
           {showFleetButton ? (
             <React.Suspense fallback={null}>
               <FleetSidebarEntry />
