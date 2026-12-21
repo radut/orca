@@ -13,5 +13,7 @@ export function isBuiltinAcpAgent(agent: AcpAgentId): agent is TuiAgent {
 }
 
 /** Only a built-in agent's command setting replaces its managed runtime; a custom agent's command is its own. */
-export const builtinCommandOverride = (...args: Parameters<typeof hasExplicitTuiLaunchCommand>) =>
-  isBuiltinAcpAgent(args[1]) && hasExplicitTuiLaunchCommand(...args)
+export const builtinCommandOverride = (
+  settings: Parameters<typeof hasExplicitTuiLaunchCommand>[0],
+  agent: AcpAgentId
+) => isBuiltinAcpAgent(agent) && hasExplicitTuiLaunchCommand(settings, agent)
