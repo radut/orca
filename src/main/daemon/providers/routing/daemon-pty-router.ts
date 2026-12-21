@@ -7,6 +7,7 @@ import { DaemonPtyAdapterSubscriptionFanout } from './daemon-pty-adapter-subscri
 import type {
   IPtyProvider,
   PtyProviderBufferSnapshotOptions,
+  PtySignalDelivery,
   PtySpawnOptions
 } from '../../../providers/pty/provider-contract'
 import type { PtyBackgroundStreamEvent } from '../../../providers/pty/events'
@@ -194,7 +195,7 @@ export class DaemonPtyRouter implements IPtyProvider {
       this.sessionAdapters,
       this.ownerResolver
     )
-  sendSignal = async (id: string, signal: string): Promise<void> =>
+  sendSignal = async (id: string, signal: string): Promise<PtySignalDelivery> =>
     this.adapterFor(id).sendSignal(id, signal)
   getCwd = (id: string): Promise<string> => this.adapterFor(id).getCwd(id)
   getInitialCwd = (id: string): Promise<string> => this.adapterFor(id).getInitialCwd(id)
@@ -244,9 +245,7 @@ export class DaemonPtyRouter implements IPtyProvider {
     return (await this.adapterFor(id).confirmShellForeground?.(id)) ?? false
   }
 
-  async serialize(ids: string[]): Promise<string> {
-    return this.current.serialize(ids)
-  }
+  serialize = async (ids: string[]): Promise<string> => this.current.serialize(ids)
 
   async revive(state: string): Promise<void> {
     await this.current.revive(state)
