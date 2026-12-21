@@ -36316,8 +36316,7 @@
       "hostStopped": "{{host}}이(가) 중지되었습니다. 이 포워딩을 사용하려면 {{machine}}에서 시작하세요.",
       "hostAsleep": "{{host}}이(가) 절전 상태입니다. 깨우면 이 포워딩이 다시 작동합니다. 깨우려면 해당 호스트에서 터미널을 여세요.",
       "hostNeedsUpdate": "이 포워딩이 작동하려면 {{machine}}에서 {{host}}을(를) 업데이트해야 합니다."
-    },
-    "transcriptUnavailable": "대화 기록을 사용할 수 없음"
+    }
   },
   "agentLogins": {
     "converted": "전환 가능",
