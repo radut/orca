@@ -1,7 +1,6 @@
 import type { MobileDiffReviewMutation } from '../../../../shared/file-review/diff-comment-types'
 import { omitUndefinedValues } from '../../../../shared/rpc-contract/client-ui/ui-update-value-tolerance-params'
 import type { WithAgentAccountPinUpdates } from '../../../../shared/agent-accounts/agent-account-pin'
-import { createRepoRowExecutionHostLookup } from '../../../../shared/execution-host/worktree-execution-host-resolution'
 import type { GitPushTarget, WorkspaceBotOwner, Worktree } from '../../../../shared/worktree/types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import {
@@ -10,18 +9,13 @@ import {
   worktreeWorkspaceKey
 } from '../../../../shared/workspace/identity/workspace-scope'
 import { splitWorktreeId } from '../../../../shared/worktree/id'
-import type { WorktreeSortOrderUpdate } from '../../../../shared/worktree/metadata/sort-order-update'
 import { stripOrcaProvenanceMetaUpdates } from '../../../workspaces/removal/worktree-removal-safety'
 import { isRemovedFolderWorkspaceInstance } from '../../../workspaces/catalog/folder-workspace-meta-presence'
 import { worktreeRowTarget } from '../../../persistence/host-qualified-worktree-meta'
-import {
-  writeWorktreeSortOrder,
-  type WorktreeSortOrderRequest
-} from '../../../persistence/worktree-sort-order-write'
+import { assertRepoAccountPinUpdates } from '../../../providers/accounts/workspace-account-pin'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import {
   isWslMoveSourceHost,
-  isWslMoveWorkspaceBlocked,
   shouldDropWslMoveProjectUpdate,
   wslMoveProjectRefForWorkspace
 } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
@@ -116,17 +110,26 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
   if (clearPushTarget) {
     persisted.pushTarget = undefined
   }
-  // Checked just before each write, with no await between, so nothing moves it in between.
-  const assertParentUnchanged = (): void => {
+  // Judged after every await, so an account removed meanwhile is not saved.
+  const assertPinWritable = (): void =>
+    assertRepoAccountPinUpdates(
+      target.hostId,
+      metaUpdates,
+      args.store.peekWorktreeMetaForHost?.(target.id, target.hostId)
+    )
+  // Checked just before a lineage write, with no await between, so nothing moves it in between and
+  // a refused pin leaves the request unsaved rather than half saved.
+  const assertLineageWritable = (): void => {
     if (
       lineage?.ifParentWorkspace !== undefined &&
       currentParentWorkspaceKey(args.store, worktree.id) !== lineage.ifParentWorkspace
     ) {
       throw new Error(`${LINEAGE_PARENT_CHANGED}: the workspace was moved since.`)
     }
+    assertPinWritable()
   }
   if (lineage?.noParent === true) {
-    assertParentUnchanged()
+    assertLineageWritable()
     args.store.removeWorktreeLineage?.(target)
   } else if (lineage?.crossStoreParent) {
     // Trusted like any paired mutation, unverified here: a forged ref only nests falsely and readers drop cycles.
@@ -140,7 +143,7 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
         'Worktree instance identity or lineage storage was unavailable.'
       )
     }
-    assertParentUnchanged()
+    assertLineageWritable()
     const recorded = args.store.setCrossStoreWorkspaceLineage(
       {
         childWorkspaceKey: worktreeWorkspaceKey(worktree.id),
@@ -169,7 +172,7 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
       .catch((error: unknown) => {
         throw explicitParentError(error)
       })
-    assertParentUnchanged()
+    assertLineageWritable()
     const recorded =
       parent.type === 'folder'
         ? recordFolderParent(args.store, target, worktree, parent)
@@ -195,6 +198,7 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
   if (isRemovedFolderWorkspaceInstance(args.store, worktree.id, executionHostId)) {
     throw new Error('selector_not_found')
   }
+  assertPinWritable()
   args.beforeCommit?.()
   args.store.setWorktreeMeta(target, metadataUpdates)
   args.afterCommit?.()
@@ -209,41 +213,6 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
     }
   }
   return args.ports.showWorktree(`id:${worktree.id}`)
-}
-
-export function persistRuntimeManagedWorktreeSortOrder(args: {
-  orderedIds: WorktreeSortOrderRequest['orderedIds']
-  hostIds?: WorktreeSortOrderRequest['hostIds']
-  store: RuntimeStore
-  invalidateResolved: () => void
-  /** `sortOrders` omitted: the repo has same-id copies, which an id-keyed patch cannot tell apart. */
-  notifyChanged: (repoId: string, sortOrders?: WorktreeSortOrderUpdate[]) => void
-}): { updated: number } {
-  const repos = createRepoRowExecutionHostLookup(args.store.getRepos())
-  // Skip moving projects but save/publish the rest; report only written orders.
-  const updates = writeWorktreeSortOrder(
-    args.store,
-    { orderedIds: args.orderedIds, hostIds: args.hostIds },
-    (worktreeId) => isWslMoveWorkspaceBlocked(args.store, worktreeId),
-    Date.now(),
-    repos
-  )
-  if (updates.length === 0) {
-    return { updated: 0 }
-  }
-  args.invalidateResolved()
-  const updatesByRepo = new Map<string, WorktreeSortOrderUpdate[]>()
-  for (const update of updates) {
-    const repoId = splitWorktreeId(update.worktreeId)?.repoId
-    if (repoId) {
-      updatesByRepo.set(repoId, [...(updatesByRepo.get(repoId) ?? []), update])
-    }
-  }
-  for (const [repoId, sortOrders] of updatesByRepo) {
-    const isTwin = repos.registrationHostsFor(repoId).size > 1
-    args.notifyChanged(repoId, isTwin ? undefined : sortOrders)
-  }
-  return { updated: updates.length }
 }
 
 type HostTarget = NonNullable<ReturnType<typeof worktreeRowTarget>>
