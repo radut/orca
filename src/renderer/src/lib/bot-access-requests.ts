@@ -208,6 +208,7 @@ export function takeAccessReview(
   return taken
 }
 
+/** Every host's pending requests as last listed, without subscribing. */
 export const readRequests = (): readonly HostAccessRequest[] => requests
 const readReview = (): HostAccessRequest | null => review
 
