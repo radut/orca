@@ -17,9 +17,10 @@ export function NativeChatForkAction({
 }) {
   const t = useTranslate()
   const label = t('components.native-chat.fork.action', 'Fork from this response')
-  // Disabled while support is still being learned; an unoffered row keeps an empty slot of this size.
+  // Disabled while support is still being learned or this row's fork opens; an unoffered row keeps
+  // an empty slot of this size.
   const disabledReason =
-    fork.pendingItemId !== null
+    fork.pendingItemId === itemId
       ? t('components.native-chat.fork.pending', 'Forking this chat…')
       : fork.support.kind === 'unknown'
         ? t('components.native-chat.fork.checking', 'Checking whether this chat can fork…')
