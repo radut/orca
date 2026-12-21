@@ -45,11 +45,11 @@ async function prunePodlessMembers(
   if (due.length === 0) {
     return new Set()
   }
-  const { retireJoinedHost } = await import('../joined-worker-removal')
+  const { retireGoneMember } = await import('../../hosts/orphaned-joined-hosts')
   const retired = new Set<string>()
   for (const environmentId of due) {
     try {
-      await retireJoinedHost(runtime, environmentId)
+      await retireGoneMember(runtime, environmentId, 'pod-deleted')
       podlessSince.delete(environmentId)
       retired.add(environmentId)
     } catch (error) {

@@ -151,6 +151,20 @@ export const fleetHostStopWorker = bindDeferredRpcOperation(
   })
 )
 
+// Interpreted only on success: a refusal's code (host_busy) is read off the raw reply.
+export const hostRemove = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.host-remove',
+    method: 'orchestration.hostRemove',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant(
+      'host-removed',
+      z.object({ environmentId: z.string(), name: z.string() }).passthrough()
+    )
+  })
+)
+
 // Only what the session header's host chip reads of the coordinator's host registry.
 export const fleetHostRegistryRead = bindDeferredRpcOperation(
   defineRpcOperation({
