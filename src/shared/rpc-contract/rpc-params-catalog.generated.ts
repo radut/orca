@@ -58,6 +58,7 @@ import {
   MobileBrowserTunnelParams,
   MobileBrowserTunnelUnsubscribeParams
 } from '../browser/network/tunnels/mobile-browser-tunnel-protocol'
+import { ClaudePluginsRunParams } from '../claude-plugins/claude-plugin-manager-contract'
 import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
 import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
 import {
@@ -2023,6 +2024,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'browser.zoom': PageZoom,
   'chatHeartbeat.list': ChatHeartbeatListParams,
   'chatHeartbeat.set': ChatHeartbeatSetParams,
+  'claudePlugins.list': null,
+  'claudePlugins.listAvailable': null,
+  'claudePlugins.run': ClaudePluginsRunParams,
   'clipboard.abortImageUpload': AbortImageUpload,
   'clipboard.appendImageUploadChunk': AppendImageUploadChunk,
   'clipboard.commitImageUpload': CommitImageUpload,
