@@ -1,4 +1,5 @@
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
+import { hasExplicitTuiLaunchCommand } from '../../../shared/agent-launch/startup/tui-agent-launch-command-override'
 import {
   isCustomAcpAgentId,
   type CustomAcpAgentId
@@ -10,3 +11,9 @@ export type AcpAgentId = TuiAgent | CustomAcpAgentId
 export function isBuiltinAcpAgent(agent: AcpAgentId): agent is TuiAgent {
   return !isCustomAcpAgentId(agent)
 }
+
+/** Only a built-in agent's command setting replaces its managed runtime; a custom agent's command is its own. */
+export const builtinCommandOverride = (
+  settings: Parameters<typeof hasExplicitTuiLaunchCommand>[0],
+  agent: AcpAgentId
+) => isBuiltinAcpAgent(agent) && hasExplicitTuiLaunchCommand(settings, agent)

@@ -17,23 +17,18 @@ export function customAcpLateRegistrations(
   adapters: readonly StructuredAgentRuntimeAdapter[]
   /** The built-in adapters and every custom one built so far. */
   allAdapters: () => StructuredAgentRuntimeAdapter[]
-  /** Called before shutdown snapshots the adapters, so none is created that it would not close. */
-  closing: () => void
-  /** Stops creating adapters, then closes every chat of the built-in and custom ones. */
+  /** Stops new custom adapters before snapshotting, so none is created that it would not close. */
   closeAll: () => Promise<void>
 } {
   const adapters: StructuredAgentRuntimeAdapter[] = []
-  const allAdapters = () => [...builtIn.map((registration) => registration.adapter), ...adapters]
   let closing = false
+  const allAdapters = () => [...builtIn.map((registration) => registration.adapter), ...adapters]
   return {
     adapters,
     allAdapters,
     closeAll: async () => {
       closing = true
       await Promise.all(allAdapters().map((adapter) => adapter.closeAll()))
-    },
-    closing: () => {
-      closing = true
     },
     late: {
       definition: (agent) => customAcpRuntimeRegistration(agent)?.definition ?? null,

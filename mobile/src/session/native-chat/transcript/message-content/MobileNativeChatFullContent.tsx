@@ -4,6 +4,7 @@ import { truncateToolDetail } from '../../../../../../src/shared/native-chat/too
 import {
   isNativeChatToolOutputClipped,
   nativeChatToolFullPayload,
+  nativeChatToolOutputText,
   nativeChatToolOutputPartialSizes
 } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-output'
 import type {
@@ -97,15 +98,20 @@ export function MobileNativeChatToolOutput({
       : null
   const full = controlled ? undefined : current?.full
   const displayOutput = controlledText ?? output
+  const shownSource = full?.head ?? displayOutput
+  const shownOutput = useMemo(() => nativeChatToolOutputText(shownSource), [shownSource])
   // Keep the 4,000-char display cap after automatic full-output reads so opening a sheet never
   // lays out multi-megabyte output unasked; Copy output already holds fullOutput.text.
   const clipped =
     controlledText !== null
       ? isNativeChatToolOutputClipped(
-          { ...body, output: controlledText, fullOutputItemId: undefined },
+          { ...body, output: shownOutput, fullOutputItemId: undefined },
           { expanded, fullLoaded: false }
         )
-      : isNativeChatToolOutputClipped(body, { expanded, fullLoaded: Boolean(full) })
+      : isNativeChatToolOutputClipped(
+          { ...body, output: shownOutput },
+          { expanded, fullLoaded: Boolean(full) }
+        )
   const partial = useMemo(() => (full ? nativeChatToolOutputPartialSizes(full) : null), [full])
   const load: Load =
     controlled && controlledText === null
@@ -156,11 +162,11 @@ export function MobileNativeChatToolOutput({
           style={[toolStyles.codeText, type, isError && toolStyles.errorText]}
         >
           {full ? (
-            <MobileOutputLinks shown={full.head} cutAtEnd={full.truncated} />
+            <MobileOutputLinks shown={shownOutput} cutAtEnd={full.truncated} />
           ) : (
             <MobileOutputLinks
-              shown={expanded ? displayOutput : truncateToolDetail(displayOutput)}
-              full={displayOutput}
+              shown={expanded ? shownOutput : truncateToolDetail(shownOutput)}
+              full={shownOutput}
             />
           )}
         </Text>

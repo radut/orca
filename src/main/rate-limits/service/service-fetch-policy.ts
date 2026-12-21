@@ -13,6 +13,8 @@ import {
   type GatedUsageProvider,
   type ProviderUsagePolicy
 } from './service-types'
+import * as sibling from './service-sibling-provider-result'
+import type { FetchAllCyclePrepared } from './full-cycle-prepared'
 import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
 import type { NormalizedClaudeAccountSelectionTarget } from '../../claude-accounts/selection/runtime-selection'
@@ -23,7 +25,6 @@ import {
 } from '../providers/claude/claude-usage-result'
 import { readUserClaudeConfigDir } from '../../claude-accounts/profiles/claude-profile-paths'
 import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
-import { usesLinkedLogin } from '../../agent-logins/agent-login-selection-route'
 
 import type {
   LiveUsageAccountResolver,
@@ -130,9 +131,6 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceLiveUs
   }
 
   protected claudeUsageWithoutOAuth(): ProviderRateLimits {
-    if (this.claudeFetchTarget.runtime === 'host' && usesLinkedLogin('claude')) {
-      return claudeOAuthUsageDisabledResult()
-    }
     const live = this.liveClaudeUsage ? withoutResetWindows(this.liveClaudeUsage, Date.now()) : null
     return live?.session || live?.weekly ? live : claudeOAuthUsageDisabledResult()
   }
@@ -160,12 +158,35 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceLiveUs
     )
   }
 
-  // Claude's Retry-After and Antigravity's interactive sign-in hold bind automated checks; user refreshes may pass.
+  // User refreshes can bypass automated Retry-After and interactive sign-in holds.
   protected shouldSkipAutomatedFetch(
     provider: ActiveRateLimitProvider,
     limits: ProviderRateLimits | null
   ): boolean {
-    return (provider === 'claude' || provider === 'antigravity') && this.isRetryAfterActive(limits)
+    return (
+      (provider === 'claude' || provider === 'antigravity' || provider === 'mistral-vibe') &&
+      this.isRetryAfterActive(limits)
+    )
+  }
+
+  protected resolveMistralVibeFetch(
+    settled: sibling.SettledProviderResult | null,
+    cycle: FetchAllCyclePrepared
+  ): ProviderRateLimits | null {
+    if (!this.isProviderUsageEnabled('mistral-vibe')) {
+      return providerDisabledUsageSnapshot('mistral-vibe')
+    }
+    if (cycle.providerSignals['mistral-vibe'].aborted) {
+      return this.state.mistralVibe
+    }
+    const previous = cycle.previousState.mistralVibe
+    if (!settled) {
+      // A Retry-After hold can outlast the monthly window.
+      return previous && withoutResetWindows(previous, Date.now())
+    }
+    const fresh = sibling.settleSiblingProviderResult('mistral-vibe', settled)
+    this.trackActiveFailureStreak('mistral-vibe', fresh)
+    return this.applyStalePolicy(fresh, previous)
   }
 
   protected resolveClaudeFetchApply(

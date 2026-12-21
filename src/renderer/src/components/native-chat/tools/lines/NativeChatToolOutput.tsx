@@ -12,6 +12,7 @@ import {
   isNativeChatToolOutputClipped,
   NATIVE_CHAT_TOOL_OUTPUT_COPY,
   nativeChatToolFullPayload,
+  nativeChatToolOutputText,
   nativeChatToolOutputPartialSizes
 } from '../../../../../../shared/native-chat/tools/native-chat-tool-output'
 import { useNativeChatVisualOwner } from '@/components/native-chat/media/visuals/native-chat-visual-owner'
@@ -43,7 +44,12 @@ export function NativeChatToolOutput({
   const full = current?.full
   const loading = current?.loading === true
   const failed = current?.failed === true
-  const clipped = isNativeChatToolOutputClipped(body, { expanded, fullLoaded: Boolean(full) })
+  const source = full?.head ?? body.output
+  const output = useMemo(() => nativeChatToolOutputText(source), [source])
+  const clipped = isNativeChatToolOutputClipped(
+    { ...body, output },
+    { expanded, fullLoaded: Boolean(full) }
+  )
   const partial = useMemo(() => (full ? nativeChatToolOutputPartialSizes(full) : null), [full])
 
   const showFull = async (): Promise<void> => {
@@ -86,11 +92,11 @@ export function NativeChatToolOutput({
         )}
       >
         {full ? (
-          <NativeChatOutputLinks shown={full.head} cutAtEnd={full.truncated} />
+          <NativeChatOutputLinks shown={output} cutAtEnd={full.truncated} />
         ) : (
           <NativeChatOutputLinks
-            shown={expanded ? body.output : truncateToolDetail(body.output)}
-            full={body.output}
+            shown={expanded ? output : truncateToolDetail(output)}
+            full={output}
           />
         )}
       </pre>

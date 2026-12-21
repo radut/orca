@@ -5,7 +5,6 @@ import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import {
   agentLaunchQuotingShell,
-  remoteExecutionPlatform,
   type AgentLaunchRuntime
 } from '../../../../shared/agent-launch/startup/agent-launch-runtime'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
@@ -24,23 +23,16 @@ import {
 } from './agent-launch-typed-line-shell'
 import { resolveTerminalStartupCwd } from '../../../../shared/shell/launch/terminal-startup-cwd'
 import { resolveAgentStartupPlanInputs } from '../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
+import { withAntigravityAgentViewOnStart } from '../../../antigravity/antigravity-cli-settings'
 import { agentStartedTelemetry } from '../../../agent-launch/agent-started-telemetry'
 import { terminalShellOverrideRefusal } from './terminal-shell-override-host-support'
-import {
-  resolvePlainTerminalProjectRuntime,
-  resolvePlainTerminalPtyOptions
-} from '../../../workspaces/execution-host/local-project-runtime-resolution'
+import { resolvePlainTerminalProjectRuntime } from '../../../workspaces/execution-host/local-project-runtime-resolution'
 import {
   agentLaunchPlatformForScope,
   agentLaunchProjectRuntime,
   resolveTerminalAgentLaunchRuntime
 } from './agent-launch-scope-runtime'
-import {
-  isQoderLaunchAgent,
-  resolveQoderTerminalCommand
-} from './qoder-terminal-command-resolution'
-import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { resolveWslSessionContext } from '../../../daemon/pty-subprocess/wsl-session-context'
+import { resolveQoderLaunchCommand } from './qoder-terminal-launch-command'
 import { assertTuiAgentLaunchEnabled } from '../../../agent-launch/disabled-agent-launch-refusal'
 import { withHostSharedInstructions } from '../../../agent-instructions/shared-instructions-terminal'
 import { withRoleArgs } from '../../../../shared/agent-launch/permissions/attached-role-agent-args'
@@ -173,25 +165,27 @@ async function buildRuntimeAgentTerminalStartupOptions(
   const cwd = resolveTerminalStartupCwd(workspace.path, opts.cwd) ?? workspace.path
   const scope = {
     inputs: resolveWslHostAgentLaunchInputs(
-      withRoleArgs(
-        opts.attachedRole,
-        await declineUndecidedProjectMcpServers(
-          resolveAgentStartupPlanInputs({
-            agent,
-            settings,
-            platform: runtime.platform,
-            isRemote,
-            ...(opts.agentArgs !== undefined ? { agentArgs: opts.agentArgs } : {}),
-            ...(opts.extraAgentArgs !== undefined ? { extraAgentArgs: opts.extraAgentArgs } : {}),
-            shell: agentLaunchQuotingShell(runtime),
-            sessionOptions: sessionOptions ?? host.toSessionOptions(opts.launchPreferences),
-            ...(opts.suppressStartupUpdatePrompt ? { suppressStartupUpdatePrompt: true } : {})
-          }),
-          {
-            launchSource: opts.launchSource,
-            projectDir: cwd,
-            env: { ...host.launchEnvFor?.(agent), ...opts.accountEnv }
-          }
+      await withAntigravityAgentViewOnStart(
+        withRoleArgs(
+          opts.attachedRole,
+          await declineUndecidedProjectMcpServers(
+            resolveAgentStartupPlanInputs({
+              agent,
+              settings,
+              platform: runtime.platform,
+              isRemote,
+              ...(opts.agentArgs !== undefined ? { agentArgs: opts.agentArgs } : {}),
+              ...(opts.extraAgentArgs !== undefined ? { extraAgentArgs: opts.extraAgentArgs } : {}),
+              shell: agentLaunchQuotingShell(runtime),
+              sessionOptions: sessionOptions ?? host.toSessionOptions(opts.launchPreferences),
+              ...(opts.suppressStartupUpdatePrompt ? { suppressStartupUpdatePrompt: true } : {})
+            }),
+            {
+              launchSource: opts.launchSource,
+              projectDir: cwd,
+              env: { ...host.launchEnvFor?.(agent), ...opts.accountEnv }
+            }
+          )
         )
       ),
       opts.env?.PATH
@@ -262,46 +256,6 @@ async function buildRuntimeAgentTerminalStartupOptions(
     // A bare command the user typed stays out of launch accounting, as before.
     ...(opts.startupAgent ? { telemetry: agentStartedTelemetry(agent, opts.launchSource) } : {})
   }
-}
-
-/** Each Qoder agent ships under a primary command and an alias; the launch runs whichever the machine has. */
-function resolveQoderLaunchCommand(
-  launch: TerminalCreateOptions,
-  workspace: TerminalWorkspaceLaunchScope,
-  store: RuntimeStore,
-  runtime: AgentLaunchRuntime | undefined
-): Promise<TerminalCreateOptions> {
-  if (!isQoderLaunchAgent(launch.launchAgent)) {
-    return Promise.resolve(launch)
-  }
-  if (workspace.connectionId) {
-    return resolveQoderTerminalCommand(launch, {
-      connectionId: workspace.connectionId,
-      shell: resolveStartupShell(remoteExecutionPlatform(workspace.path))
-    })
-  }
-  // A command its caller quoted runs under the spawn's own rule; its tokens are what is searched.
-  const fact = runtime ?? {
-    platform: agentLaunchPlatformForScope(store, workspace),
-    pty: resolvePlainTerminalPtyOptions(
-      store,
-      store.getSettings(),
-      workspace.id,
-      launch.shellOverride,
-      workspace,
-      launch.tabId
-    )
-  }
-  // Where the process runs: a `\\wsl$` cwd first, then a WSL shell, as the spawn decides it.
-  const wsl = resolveWslSessionContext({
-    cwd: resolveTerminalStartupCwd(workspace.path, launch.cwd) ?? workspace.path,
-    shellOverride: fact.pty.shellOverride,
-    terminalWindowsWslDistro: fact.pty.terminalWindowsWslDistro
-  })
-  return resolveQoderTerminalCommand(launch, {
-    context: wsl ? { wslDistro: wsl.distro } : {},
-    shell: agentLaunchQuotingShell(fact)
-  })
 }
 
 export async function prepareHostAgentTerminalLaunch(

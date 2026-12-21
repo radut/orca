@@ -295,6 +295,7 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
   retireStartup?(sessionId: string, acquisitionGeneration: string): void
   /** Undefined preserves the client catalog when the provider reports none. */
   readCommands?(sessionId: string): AgentSessionSlashCommand[] | undefined
+  commandsPending?(sessionId: string, includeRecovery?: boolean): boolean | undefined
   refreshCommands?(sessionId: string): Promise<void>
   /** `/reload`: the running agent re-reads skills from disk. */
   reloadSkills?(sessionId: string): Promise<AgentSessionSkillReloadResult>

@@ -9258,8 +9258,7 @@
       "offlineSeenAgo": "Offline · visto {{ago}} fa",
       "offlineSeenJustNow": "Offline · visto adesso",
       "seenAgo": "Visto {{ago}} fa",
-      "seenJustNow": "Visto adesso",
-      "clear": "Cancella"
+      "seenJustNow": "Visto adesso"
     },
     "swipe": {
       "read": "Letto",

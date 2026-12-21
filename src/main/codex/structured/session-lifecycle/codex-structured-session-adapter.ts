@@ -1,7 +1,6 @@
 import * as codexGoneRun from '../threads/codex-gone-run-catch-up'
 import { createCodexMcpApps } from '../mcp-apps/codex-mcp-apps'
 import { copyCodexConversation } from '../../codex-conversation-copy'
-import { reloadCodexSkills } from '../catalog/codex-structured-skill-report'
 import { readCodexSessionAccountUsage } from './codex-session-account-usage'
 import { manageCodexSessionMcp } from './codex-session-mcp'
 import * as permission from '../turns/codex-structured-turn-permission'
@@ -92,10 +91,13 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
   catchUpGoneRun = codexGoneRun.catchUpCodexGoneRun
   proveGoneRunUsageLimit = codexGoneRun.proveCodexGoneRunUsageLimit
 
-  readCommands: NonNullable<SessionAdapter['readCommands']> = (sessionId) =>
-    this.sessions.get(sessionId)?.skillReport?.read()
+  readCommands = (id: string) => this.sessions.get(id)?.skillReport?.read()
 
-  reloadSkills = (id: string) => reloadCodexSkills(this.sessions.get(id)?.skillReport)
+  commandsPending = (id: string, includeRecovery?: boolean) =>
+    this.sessions.get(id)?.skillReport?.pending(includeRecovery)
+  refreshCommands = async (id: string) => this.sessions.get(id)?.skillReport?.refreshMenu()
+
+  reloadSkills = (id: string) => opt.reloadCodexSkills(this.sessions.get(id)?.skillReport)
 
   readonly atRestCommands: CodexStructuredSessionAdapterDeps['atRestCommands']
 
@@ -164,7 +166,7 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
     if (event.type === 'notification') {
       turnEnd.noteCodexTurnOpened(session, event.method, event.params)
       if (event.method === CODEX_SKILLS_CHANGED_METHOD) {
-        session.skillReport?.refresh(true)
+        session.skillReport?.invalidate()
       }
       cliFreshness.observeCodexNotificationModelNotFound(session, event.method, event.params)
     }
@@ -288,8 +290,7 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
     recoverCodexRewindAtStart(this.sessions, input, this.deps.requestTimeoutMs)
 
   startupEnding = (id: string, generation: string) => this.acquisitions.endings.get(id, generation)
-  retireStartup = (id: string, generation: string) =>
-    this.acquisitions.endings.retire(id, generation)
+  retireStartup = (id: string, gen: string) => this.acquisitions.endings.retire(id, gen)
 
   compact: NonNullable<SessionAdapter['compact']> = (input) =>
     prompts.compactCodexStructuredSession(this.sessions, input, this.deps.requestTimeoutMs)

@@ -30,6 +30,7 @@ export const worktreeSliceInitialState: Pick<
   | 'folderActivityStamps'
   | 'hasHydratedWorktreePurge'
   | 'startupWorktreeRefreshCompleted'
+  | 'startupSessionHydrated'
 > = {
   worktreesByRepo: {},
   detectedWorktreesByRepo: {},
@@ -57,5 +58,6 @@ export const worktreeSliceInitialState: Pick<
   worktreeActivityStamps: NO_ACTIVITY_STAMPS,
   folderActivityStamps: NO_ACTIVITY_STAMPS,
   hasHydratedWorktreePurge: false,
-  startupWorktreeRefreshCompleted: false
+  startupWorktreeRefreshCompleted: false,
+  startupSessionHydrated: false
 }

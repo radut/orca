@@ -1,3 +1,4 @@
+import { recoverStructuredSessionQuestions } from '../../agent-session/lifecycle/structured-session-question-recovery'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { StructuredAgentSessionHostRequest } from '../../agent-session/installation/structured-agent-session-runtime'
 import { backfillInstalledBotBackgroundChats } from '../../../bots/bot-background-chat-backfill'
@@ -124,8 +125,7 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeWorktreeAgentR
       mirroredWorktreeIdByTabId,
       connectedPtyEvidence,
       hookSnapshots: this.paneAgentStatuses(undefined, savedAgentRecords),
-      readStructuredSummary,
-      screenMayHoldDialog: (ptyId) => this.screenMayHoldAgentDialog(ptyId)
+      readStructuredSummary
     })
     ps.attachRuntimeWorktreeAgentRows({
       summaries,
@@ -233,7 +233,9 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeWorktreeAgentR
 
   /** Admission needs only the ledger; a later chat host must reuse this store. */
   async openAgentSessionRecordStore(): Promise<AgentSessionRecordStore> {
-    return (await openAgentSessionRecordStoreOnce(this.recordStoreLocation())).store
+    const opened = await openAgentSessionRecordStoreOnce(this.recordStoreLocation())
+    recoverStructuredSessionQuestions(this.mobileNotifications, opened)
+    return opened.store
   }
 
   /** CI-line watches run on every host once it serves (`admit`), whether or not a chat was ever opened. */
@@ -311,7 +313,7 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeWorktreeAgentR
         botAttentionDeliveryDeps: () => this.botAttentionDeliveryDeps(),
         readOrchestrationForPaneKey: (paneKey) =>
           this.agentOrchestrationProjection.getForPaneKey(paneKey),
-        dispatchMobileNotification: (event) => this.mobileNotifications.dispatch(event),
+        dispatchMobileNotification: this.dispatchMobileNotification,
         // Through the command surface, so a kept desktop banner hears its prompt settle too.
         reconcileStructuredPromptAttention: (state) =>
           this.reconcileStructuredPromptAttention(state),

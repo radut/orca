@@ -29970,7 +29970,6 @@
         "copyLink": "Copia collegamento",
         "linkUntil": "(vale una volta, fino a {{time}}).",
         "linkOnce": "(vale una volta).",
-        "tryIt": "Provalo in qualsiasi canale o messaggio diretto",
         "preview": {
           "label": "Menziona @{{name}} in Slack per chiedergli.",
           "now": "ora",
@@ -30268,14 +30267,6 @@
       "mentionLabelChat": "Bot menzionato: {{name}}, chat"
     },
     "newChatWithAgent": "Nuova chat con {{name}} · {{agent}}",
-    "agentSwitch": {
-      "title": "Passare {{name}} a {{agent}}?",
-      "description": "La chat principale di {{name}} riparte da zero su {{agent}}. La conversazione attuale resta nella cronologia.",
-      "kept": "Mantenuti: anima, memoria, automazioni, connettori",
-      "notKept": "Non mantenuta: la conversazione attuale",
-      "threads": "I thread Slack con una chat Orca esistente mantengono l’agente di quella chat",
-      "action": "Passa a {{agent}}"
-    },
     "avatar": {
       "intake": {
         "tooBig": "L’immagine supera i 10 MB.",

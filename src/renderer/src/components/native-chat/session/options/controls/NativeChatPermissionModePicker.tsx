@@ -16,14 +16,10 @@ import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
   AGENT_CHAT_PERMISSION_MODE_OPTION_ID,
-  isAgentChatPermissionChoice,
   isAgentChatPermissionMode,
   type AgentChatPermissionMode
 } from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
-import {
-  agentChatPermissionModes,
-  savedChatPermissionMode
-} from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-support'
+import { agentChatPermissionModes } from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-support'
 import { agentPermissionSettingsSourceName } from '../../../../../../../shared/agent-launch/permissions/agent-permission-settings-source'
 import { nativeChatPermissionSettingsHint } from './native-chat-permission-settings-hint'
 import type {
@@ -329,6 +325,8 @@ export function composerPermissionChoices(
   reported: string | undefined
   settingsAgent: string | undefined
   modes: AgentChatPermissionMode[]
+  /** Picking for an agent the chat switches to: none of this chat's values apply. */
+  switching: boolean
   /** Modes the host's managed policy refuses: listed, never selectable. */
   managedModes: AgentChatPermissionMode[]
 } | null {
@@ -347,13 +345,11 @@ export function composerPermissionChoices(
   }
   return {
     descriptor,
-    current:
-      switchSupport && isAgentChatPermissionChoice(current)
-        ? savedChatPermissionMode(switchSupport, current)
-        : current,
-    reported: switchSupport ? undefined : descriptor.kind.reportedValue,
+    current: switchAgent ? undefined : current,
+    reported: switchAgent ? undefined : descriptor.kind.reportedValue,
     settingsAgent: descriptor.kind.settingsAgent,
     modes,
+    switching: switchSupport !== null,
     managedModes: descriptor.kind.choices
       .filter((choice) => choice.managed)
       .map((choice) => choice.value)
@@ -378,7 +374,7 @@ export function NativeChatComposerPermissionPicker({
   if (!surface || !choices) {
     return null
   }
-  const { descriptor, current, reported, settingsAgent, modes, managedModes } = choices
+  const { descriptor, current, reported, settingsAgent, modes, switching, managedModes } = choices
   return (
     <NativeChatPermissionModePicker
       current={current}
@@ -387,8 +383,10 @@ export function NativeChatComposerPermissionPicker({
       appearance="icon"
       modes={modes}
       managedModes={managedModes}
-      activeValue={descriptor.valueSource === 'dispatched' ? descriptor.activeValue : undefined}
-      agent={agent ?? settingsAgent ?? null}
+      activeValue={
+        !switchAgent && descriptor.valueSource === 'dispatched' ? descriptor.activeValue : undefined
+      }
+      agent={switching ? switchAgent : (agent ?? settingsAgent ?? null)}
       disabled={!descriptor.settable}
       onSelect={(mode) => {
         // The report can match a new explicit pick while the chat still follows agent settings.

@@ -1,6 +1,11 @@
 // Keep Electron imports out: both desktop and orcad bundle these account services.
 import { setAntigravityAccountSwitchingEnabled } from '../../antigravity/native-account-host'
 import { getClaudeAgentViewService } from '../../claude/agent-view/agent-view-service'
+import {
+  ensureAgentHookBirthProof,
+  pendingAgentHookBirthProof
+} from '../../agent-hooks/installation/agent-hook-birth-proof'
+import { createAgentViewReconciler } from './provider-agent-view-reconcile'
 import type { Store } from '../../persistence/loading-store/store'
 import { RateLimitService } from '../../rate-limits/service/rate-limit-service'
 import { UsageReadingsStore } from '../../rate-limits/readings/usage-readings-store'
@@ -31,6 +36,7 @@ import { installAgentLoginSlots } from '../../agent-logins/agent-login-slot-regi
 import { resolveLinkedClaudeUsage, resolveLinkedCodexUsage } from './linked-account-usage'
 import { linkedLoginSelection } from '../../agent-logins/agent-login-selection-route'
 import { providerLiveUsageAccounts } from './provider-live-usage-accounts'
+import { readMiniMaxUsageConfig } from '../../minimax/minimax-usage-config'
 import { installWorkspaceAccountPinStore } from './workspace-account-pin'
 
 export { installStatusBarUsagePolicySync, type ProviderAccountStatusBarVisibilitySource }
@@ -53,7 +59,8 @@ export async function createProviderAccountServices(
   }
 ): Promise<ProviderAccountServices> {
   const agentView = getClaudeAgentViewService()
-  void agentView.reconcile(store.getSettings())
+  const reconcileAgentView = createAgentViewReconciler(store, agentView)
+  reconcileAgentView(ensureAgentHookBirthProof(store))
   const rateLimits = new RateLimitService()
   if (options.readingsFilePath) {
     rateLimits.setReadingsStore(new UsageReadingsStore(options.readingsFilePath))
@@ -162,7 +169,14 @@ export async function createProviderAccountServices(
     store.getSettings()
   )
   store.onSettingsChanged((updates, settings) => {
-    void agentView.reconcile(settings)
+    reconcileAgentView(pendingAgentHookBirthProof(), settings)
+    if (
+      'agentHookAdmission' in updates ||
+      'agentStatusHooksEnabled' in updates ||
+      'disabledTuiAgents' in updates
+    ) {
+      claudeRuntimeAuth.router.resumeDeferredHooks()
+    }
     if (
       'disabledTuiAgents' in updates ||
       'claudeManagedAccounts' in updates ||
@@ -257,22 +271,7 @@ export async function createProviderAccountServices(
     async () =>
       (await import('../../opencode/accounts/opencode-go-api-key-store')).readOpenCodeGoApiKey()
   )
-  rateLimits.setMiniMaxConfigResolver(async () => {
-    const settings = store.getSettings()
-    const { readMiniMaxApiKey } = await import('../../minimax/minimax-api-key-store')
-    const apiKey = (await readMiniMaxApiKey()) ?? ''
-    const sessionCookie = apiKey
-      ? ''
-      : ((await (await import('../../minimax/minimax-cookie-store')).readMiniMaxSessionCookie()) ??
-        '')
-    return {
-      sessionCookie,
-      groupId: settings.minimaxGroupId,
-      models: settings.minimaxUsageModels,
-      endpoint: settings.minimaxEndpoint,
-      apiKey
-    }
-  })
+  rateLimits.setMiniMaxConfigResolver(() => readMiniMaxUsageConfig(store.getSettings()))
   rateLimits.setZcodePlanConfigResolver(async () => {
     const { readZcodePlanApiKey } = await import('../../zcode/zcode-plan-api-key-store')
     return {

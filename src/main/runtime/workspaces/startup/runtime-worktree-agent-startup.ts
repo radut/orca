@@ -1,4 +1,5 @@
 import { prepareWorktreeModelStartupInputs } from './runtime-worktree-model-startup'
+import { withAntigravityAgentViewOnStart } from '../../../antigravity/antigravity-cli-settings'
 import type { SessionOptionValue } from '../../../../shared/native-chat/input/native-chat-session-options'
 import { agentStartedTelemetry } from '../../../agent-launch/agent-started-telemetry'
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
@@ -127,7 +128,7 @@ export async function buildWorktreeStartupForDraft(
       : {})
   })
   const prepared = await prepareWorktreeModelStartupInputs({
-    inputs: resolvedInputs,
+    inputs: await withAntigravityAgentViewOnStart(resolvedInputs),
     environment,
     launchRuntime
   })
@@ -155,7 +156,8 @@ export async function buildWorktreeStartupForDraft(
   const startupPlan = buildAgentStartupPlan({
     ...launchArgs,
     prompt: '',
-    allowEmptyPromptLaunch: true
+    allowEmptyPromptLaunch: true,
+    pastesPromptAfterStart: true
   })
   if (!startupPlan) {
     return null
@@ -217,7 +219,9 @@ export async function buildWorktreeStartupForAgent(
       environment.sessionOptions ?? environment.toSessionOptions(environment.launchPreferences)
   })
   const prepared = await prepareWorktreeModelStartupInputs({
-    inputs: await declineProjectMcpForNewWorktree(settingsInputs, repo, environment),
+    inputs: await withAntigravityAgentViewOnStart(
+      await declineProjectMcpForNewWorktree(settingsInputs, repo, environment)
+    ),
     environment,
     launchRuntime
   })
@@ -272,6 +276,13 @@ export async function buildWorktreeStartupForAgent(
   }
 }
 
+type BuiltWorktreeStartup = {
+  agent: TuiAgent
+  startup: WorktreeStartupLaunch
+  followup?: WorktreeStartupFollowup
+  launchRuntime: AgentLaunchRuntime | Error
+}
+
 export async function resolveWorktreeCreateAgentStartup(
   args: Omit<RuntimeManagedWorktreeCreateArgs, 'repoSelector' | 'name'>,
   build: (
@@ -287,19 +298,7 @@ export async function resolveWorktreeCreateAgentStartup(
       onPromptCarry?: (carried: boolean) => void
       forceLine?: true
     }
-  ) =>
-    | Promise<{
-        agent: TuiAgent
-        startup: WorktreeStartupLaunch
-        followup?: WorktreeStartupFollowup
-        launchRuntime: AgentLaunchRuntime | Error
-      }>
-    | {
-        agent: TuiAgent
-        startup: WorktreeStartupLaunch
-        followup?: WorktreeStartupFollowup
-        launchRuntime: AgentLaunchRuntime | Error
-      }
+  ) => Promise<BuiltWorktreeStartup> | BuiltWorktreeStartup
 ) {
   if (args.startup || !args.startupAgent) {
     return null

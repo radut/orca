@@ -33,7 +33,7 @@ import {
 import { bindCodexResumeDispatchValidator, shouldSkipCodexResumePrep } from './codex-resume'
 import type { PtySpawnHostEnv, PtySpawnHostEnvArgs } from './spawn-host-env-types'
 import { inheritOmpLaunchEnvironment } from './omp-launch-environment'
-import { promoteAgentTeamsShimPath } from './path'
+import { createPtyHostBaseEnv, promoteAgentTeamsShimPath } from './path'
 import { clearProviderPtyState } from '../provider/state-cleanup'
 
 export type { PtySpawnCodexResumeDeps, PtySpawnHostEnv } from './spawn-host-env-types'
@@ -175,7 +175,7 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
   }
   const wslDistro = target.runtime === 'wsl' ? args.expectedWslDistro : null
   // Preserve caller environment for reused renderer/split requests.
-  const env = { ...baseEnv }
+  const env = createPtyHostBaseEnv(baseEnv, isWsl || target.runtime === 'wsl')
   try {
     await inheritOmpLaunchEnvironment(env, { isWsl, launchAgent: args.launchAgent, launchCommand })
     await awaitWslAgentPluginGuestReadiness({
@@ -243,7 +243,7 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
     )
     stampRuntimeSourceEnv(env, getRuntimeSourceStamp(deps.runtime, userDataPath))
     promoteAgentTeamsShimPath(env, args.requestedAgentTeamsPath)
-    await applyGrantedLaunchLogin(env, getAppEnvironment().getPath('userData'))
+    await applyGrantedLaunchLogin(env, userDataPath)
     if (process.platform === 'win32' && env[SETUP_AGENT_SEQUENCE_SETUP_SCRIPT_ENV]) {
       // Why: same-protocol daemons from older builds don't add this WSLENV entry themselves.
       addWslEnvKeys(env, [SETUP_AGENT_SEQUENCE_SETUP_SCRIPT_ENV])

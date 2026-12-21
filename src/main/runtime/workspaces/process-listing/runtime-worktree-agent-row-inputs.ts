@@ -5,7 +5,9 @@ import type { RuntimeWorktreeAgentSourcesArgs } from './runtime-worktree-agent-s
 /** What `worktree.ps` adds to the hook-reported agent rows: agents only a terminal title names,
  *  and each workspace's tab order for sorting its rows. */
 export abstract class RuntimeWorktreeAgentRowInputs extends RuntimeChatWorkerEvents {
-  protected async worktreeAgentRowInputs(hookArgs: RuntimeWorktreeAgentSourcesArgs): Promise<{
+  protected async worktreeAgentRowInputs(
+    hookArgs: Omit<RuntimeWorktreeAgentSourcesArgs, 'screenMayHoldDialog'>
+  ): Promise<{
     rowSources: Map<string, RuntimeWorktreeAgentSource>
     tabRanksOf: (worktreeId: string) => ReadonlyMap<string, number>
   }> {
@@ -20,7 +22,10 @@ export abstract class RuntimeWorktreeAgentRowInputs extends RuntimeChatWorkerEve
       import('./runtime-worktree-identified-agent-sources'),
       import('./runtime-worktree-agent-tab-order')
     ])
-    const hookSources = collectRuntimeWorktreeAgentSources(hookArgs)
+    const hookSources = collectRuntimeWorktreeAgentSources({
+      ...hookArgs,
+      screenMayHoldDialog: (ptyId) => this.screenMayHoldAgentDialog(ptyId)
+    })
     const rowSources = new Map(hookSources)
     for (const source of collectIdentifiedTerminalAgentSources({
       ptys: this.ptysById.values(),

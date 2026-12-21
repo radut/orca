@@ -1,3 +1,4 @@
+import { structuredQuestionStatusObserver } from './structured-agent-session-question-status-observer'
 import { pruneSharedCodexProofs } from '../../../codex/app-server/shared-servers/codex-shared-server-pool'
 // Loaded on first host install: the host, router and every provider adapter stay out of startup.
 
@@ -50,7 +51,6 @@ export async function installOnJournal(
   { journalDatabase, store }: OpenedAgentSessionRecordStore,
   catalogOwner: CatalogOwner
 ): Promise<InstalledRuntime> {
-  const envResolvers = catalogOwner.environment
   let host: StructuredAgentSessionHost | null = null
   let chatFileCleanup: ChatFileCleanup | null = null
   const lifecycle = createStructuredAgentSessionLifecycleDelivery({
@@ -68,7 +68,7 @@ export async function installOnJournal(
     deps,
     store,
     journalDatabase,
-    environment: envResolvers,
+    environment: catalogOwner.environment,
     deliverLifecycle: lifecycle.deliver,
     followUps: createStructuredAgentSessionDispatchFollowUps({
       host: () => host,
@@ -81,26 +81,22 @@ export async function installOnJournal(
   )
   const custom = customAcpLateRegistrations(context, registrations)
   const agents = new StructuredAgentRegistry(registrations, custom.late)
-  const adapter = new StructuredAgentSessionAdapterRouter(agents, () => custom.closeAll())
+  const adapter = new StructuredAgentSessionAdapterRouter(agents, custom.closeAll)
   const providerNaming = createStructuredAgentSessionProviderNaming({
     adapter,
     logger: deps.logger
   })
   const isReadOnly = (sessionId: string): boolean =>
     (deps.readOnlySession?.(sessionId) ?? null) !== null
-  const nameProvider = (record: AgentSessionRecord): void => {
+  const nameProvider = (record: AgentSessionRecord, inheritance = false): void => {
     if (!isReadOnly(record.sessionId)) {
-      void providerNaming.push(record)
+      void providerNaming.push(record, inheritance)
     }
   }
   host = new StructuredAgentSessionHost({
     store,
     adapter,
-    nameProviderConversation: (record) => {
-      if (!isReadOnly(record.sessionId)) {
-        void providerNaming.push(record, true)
-      }
-    },
+    nameProviderConversation: (record) => nameProvider(record, true),
     agents,
     recoveryCapsule: new AgentSessionRecoveryCapsule(deps.stateDirectory),
     journalDatabase,
@@ -137,7 +133,7 @@ export async function installOnJournal(
       return record && chatFileCleanup ? chatFileCleanup.chatAgentEnded(record) : Promise.resolve()
     },
     observeCommittedRows: observePRWatchCommittedRows,
-    ...(deps.onSessionStatusChanged ? { onSessionStatusChanged: deps.onSessionStatusChanged } : {}),
+    onSessionStatusChanged: structuredQuestionStatusObserver(deps, store),
     bindWorkerRuntime: deps.bindWorkerRuntime,
     ...(deps.readWorkerDockPresence ? { readWorkerDockPresence: deps.readWorkerDockPresence } : {}),
     ...(deps.sessionMembershipCurrent
@@ -192,7 +188,8 @@ export async function installOnJournal(
           event.type === 'prompt' ? event.prompt.sessionId : event.completion.sessionId
         delivery.deliver(event, installed.readStatusSummary(sessionId))
       },
-      onState: delivery.reconcile
+      onState: delivery.reconcile,
+      onClosed: delivery.forget
     })
   }
   const turnContextHost = host
@@ -277,6 +274,7 @@ export async function installOnJournal(
     stopCommands?.()
     stopChatFileSweep?.()
     deps.turnContext?.dispose?.()
+    deps.attentionDelivery?.clear()
     await providerNaming.stop()
     throw error
   }
@@ -300,6 +298,7 @@ export async function installOnJournal(
       stopCommands?.()
       stopChatFileSweep?.()
       deps.turnContext?.dispose?.()
+      deps.attentionDelivery?.clear()
       return namingStopped
     }
   }

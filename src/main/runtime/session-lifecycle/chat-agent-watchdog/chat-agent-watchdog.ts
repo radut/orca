@@ -122,8 +122,9 @@ export class ChatAgentWatchdog {
       paneKey,
       this.restartsInFlight.has(paneKey) || this.restartProofDeadline.has(paneKey)
     )
+    // Saved at once, an attempt in flight too: a host stopped before it settles must not restore a pending resume.
     const record = this.records.get(paneKey)
-    if (record?.state.phase === 'restarting' && !this.restartsInFlight.has(paneKey)) {
+    if (record?.state.phase === 'restarting') {
       this.update(paneKey, { ...record, state: { ...record.state, phase: 'gave-up' } })
     }
   }
@@ -186,12 +187,14 @@ export class ChatAgentWatchdog {
       return
     }
     const at = this.deps.now()
-    const exitCode = this.finishes.take(pane.ptyId, reported, at)
+    const taken = this.finishes.take(pane.ptyId, reported, at)
     // A stopped (Ctrl+Z) agent still holds its session until `fg`: nothing to do.
-    if (exitCode === 'suspended') {
+    if (taken === 'suspended') {
       return
     }
-    const cause = classifyChatAgentExit(exitCode)
+    const exitCode = taken === 'ended-stopped' ? null : taken
+    // A stopped job ends only by a signal someone sent it (`kill %1`): ended on purpose, never restarted.
+    const cause = taken === 'ended-stopped' ? 'interrupted' : classifyChatAgentExit(exitCode)
     // Claimed before the slow kernel-log read, so a second report of the same exit stops here.
     const exited: ChatAgentWatchdogRecord = {
       ...record,

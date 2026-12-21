@@ -1,4 +1,5 @@
 import { normalizeAgentAccountPinUpdates } from '../../../shared/agent-accounts/agent-account-pin'
+import type { AgentAccountPinUpdates } from '../../../shared/agent-accounts/agent-account-pin'
 import type { BrowserWindow } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type { Store } from '../../persistence/loading-store/store'
@@ -81,10 +82,10 @@ export function registerRepoUpdateHandler(
             | null
           hiddenAt?: Repo['hiddenAt'] | null
           ghAccount?: GhAccountBinding | null
-          claudeAccountId?: string | null
-          codexAccountId?: string | null
           browserProfileId?: string | null
-        }
+          importedExternalWorktreePathsBase?: string[]
+          forgottenWorktreePathsRestore?: string[]
+        } & AgentAccountPinUpdates
       }
     ): Promise<Repo | null> => {
       if (isWslMoveSourceHost(args.hostId)) {
@@ -210,28 +211,14 @@ export function registerRepoUpdateHandler(
       ) {
         delete updates.externalWorktreeVisibilityPromptDismissedAt
       }
-      // Null clears discovery suppression across the transport.
-      if (
-        'externalWorktreeDiscoverySuppressedAt' in updates &&
-        updates.externalWorktreeDiscoverySuppressedAt === null
-      ) {
-        updates.externalWorktreeDiscoverySuppressedAt = undefined
-      } else if (
-        'externalWorktreeDiscoverySuppressedAt' in updates &&
-        updates.externalWorktreeDiscoverySuppressedAt !== undefined &&
-        (typeof updates.externalWorktreeDiscoverySuppressedAt !== 'number' ||
-          !Number.isFinite(updates.externalWorktreeDiscoverySuppressedAt))
-      ) {
-        delete updates.externalWorktreeDiscoverySuppressedAt
-      }
-      if ('hiddenAt' in updates && updates.hiddenAt === null) {
-        updates.hiddenAt = undefined
-      } else if (
-        'hiddenAt' in updates &&
-        updates.hiddenAt !== undefined &&
-        (typeof updates.hiddenAt !== 'number' || !Number.isFinite(updates.hiddenAt))
-      ) {
-        delete updates.hiddenAt
+      // Null clears these timestamps across the transport.
+      for (const key of ['externalWorktreeDiscoverySuppressedAt', 'hiddenAt'] as const) {
+        const value: unknown = updates[key]
+        if (value === null) {
+          updates[key] = undefined
+        } else if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value))) {
+          delete updates[key]
+        }
       }
       if (
         'externalWorktreeInboxBaselinePaths' in updates &&
@@ -242,13 +229,17 @@ export function registerRepoUpdateHandler(
           delete updates.externalWorktreeInboxBaselinePaths
         }
       }
-      if (
-        'importedExternalWorktreePaths' in updates &&
-        updates.importedExternalWorktreePaths !== undefined
-      ) {
-        const value = updates.importedExternalWorktreePaths as unknown
-        if (!Array.isArray(value) || !value.every((entry) => typeof entry === 'string')) {
-          delete updates.importedExternalWorktreePaths
+      for (const key of [
+        'importedExternalWorktreePaths',
+        'importedExternalWorktreePathsBase',
+        'forgottenWorktreePathsRestore'
+      ] as const) {
+        const value: unknown = updates[key]
+        if (
+          value !== undefined &&
+          (!Array.isArray(value) || !value.every((entry) => typeof entry === 'string'))
+        ) {
+          delete updates[key]
         }
       }
       // Null clears Source Control AI; retain the field as undefined for the store update.

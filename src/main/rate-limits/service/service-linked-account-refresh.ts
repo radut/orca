@@ -1,4 +1,9 @@
-import type { UsageReadingAccount } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type {
+  ProviderRateLimits,
+  UsageReadingAccount
+} from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { usesLinkedLogin } from '../../agent-logins/agent-login-selection-route'
+import { claudeOAuthUsageDisabledResult } from '../providers/claude/claude-usage-result'
 import type { CodexRateLimitFetchOptions } from '../providers/codex/codex-rate-limit-fetch-options'
 import { RateLimitServiceAccountRefresh } from './service-account-refresh'
 
@@ -18,6 +23,13 @@ export abstract class RateLimitServiceLinkedAccountRefresh extends RateLimitServ
     void refresh.catch((error: unknown) =>
       console.warn('[rate-limits] Could not read usage after a linked account change:', error)
     )
+  }
+
+  /** A linked host login reads usage from its login file, never a live status line. */
+  protected override claudeUsageWithoutOAuth(): ProviderRateLimits {
+    return this.claudeFetchTarget.runtime === 'host' && usesLinkedLogin('claude')
+      ? claudeOAuthUsageDisabledResult()
+      : super.claudeUsageWithoutOAuth()
   }
 
   /** A resolved home's usage fetch: its path, whose it is, and whether it reads the backend only. */

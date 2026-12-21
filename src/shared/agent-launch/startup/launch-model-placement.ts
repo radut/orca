@@ -1,15 +1,12 @@
-import { agentArgTerminatorIndex } from '../../agent-session/options/launch/agent-session-option-agent-args'
+import {
+  agentArgTerminatorIndex,
+  insertBeforeAgentArgTerminator
+} from '../../agent-session/options/launch/agent-session-option-agent-args'
 import { sessionModelArgs } from './tui-agent-session-model-args'
 import type { TuiAgent } from '../catalog/tui-agent'
 
-/** Options go before the agent's own `--`, after which it reads every word as a positional. */
-export function insertBeforeTerminator(
-  agent: TuiAgent,
-  tokens: readonly string[],
-  inserted: readonly string[]
-): string[] {
-  const terminator = agentArgTerminatorIndex(agent, tokens)
-  return [...tokens.slice(0, terminator), ...inserted, ...tokens.slice(terminator)]
+export function sameTokens(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((token, index) => token === b[index])
 }
 
 // What a recipe's schemas accept (workspace-session-sleeping-agents.ts); the model is optional, the rest is not.
@@ -42,7 +39,7 @@ export function launchModelRecipe(input: {
     return null
   }
   const modelText = render(model)
-  const placed = insertBeforeTerminator(agent, resumeTokens, model)
+  const placed = insertBeforeAgentArgTerminator(agent, resumeTokens, model)
   let placedArgs = render(placed)
   if (rawArgs) {
     const at = rawArgs.spans[agentArgTerminatorIndex(agent, rawArgs.tokens)]?.start
