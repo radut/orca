@@ -24637,8 +24637,7 @@
         "preview": "Anteprima allegato"
       },
       "needsYou": {
-        "tag": "Ti aspetta",
-        "open": "Apri"
+        "tag": "Ti aspetta"
       },
       "botFold": {
         "count": "{{count}} aggiornamenti",
