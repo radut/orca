@@ -1,6 +1,7 @@
 import * as codexGoneRun from '../threads/codex-gone-run-catch-up'
 import { createCodexMcpApps } from '../mcp-apps/codex-mcp-apps'
 import { copyCodexConversation } from '../../codex-conversation-copy'
+import { reloadCodexSkills } from '../catalog/codex-structured-skill-report'
 import { readCodexSessionAccountUsage } from './codex-session-account-usage'
 import { manageCodexSessionMcp } from './codex-session-mcp'
 import * as permission from '../turns/codex-structured-turn-permission'
@@ -93,6 +94,8 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
 
   readCommands: NonNullable<SessionAdapter['readCommands']> = (sessionId) =>
     this.sessions.get(sessionId)?.skillReport?.read()
+
+  reloadSkills = (id: string) => reloadCodexSkills(this.sessions.get(id)?.skillReport)
 
   readonly atRestCommands: CodexStructuredSessionAdapterDeps['atRestCommands']
 
