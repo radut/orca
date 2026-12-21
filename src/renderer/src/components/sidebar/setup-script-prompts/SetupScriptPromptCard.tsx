@@ -5,7 +5,6 @@ import { useAppStoreKey, useAppStoreEntry } from '@/store/use-app-store-keys'
 import { track } from '@/diagnostics/telemetry/telemetry'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import {
-  buildImportedHookSettings,
   formatCandidateProvenance,
   formatCandidateSource,
   getDetectedSetupPreviewContent,
@@ -13,6 +12,7 @@ import {
   isSilentSetupScriptPromptState
 } from '@/runtime/repo-hooks/setup-script-prompt'
 import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
+import { buildImportedHookSettings } from '../../../../../shared/workspace-setup/setup-script-import-hook-settings'
 import type { SetupScriptImportCandidate } from '../../../../../shared/workspace-setup/setup-script-imports'
 import { buildSetupScriptPromptActionTelemetry } from '../../../../../shared/workspace-setup/setup-script-telemetry'
 import { showSavedInProjectSettingsToast } from './SetupScriptPromptToast'

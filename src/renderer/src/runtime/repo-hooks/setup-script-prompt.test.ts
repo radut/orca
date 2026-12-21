@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getSetupConfig } from '../../../../shared/workspace-setup/hooks/orca-hook-setup-config'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import { buildImportedHookSettings } from './setup-script-prompt'
+import { buildImportedHookSettings } from '../../../../shared/workspace-setup/setup-script-import-hook-settings'
 
 const repo: Repo = {
   id: 'repo-1',
