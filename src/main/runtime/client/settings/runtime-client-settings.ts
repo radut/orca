@@ -33,24 +33,23 @@ import {
   buildRuntimeClientSettingsPatch,
   projectHostNotificationSettings,
   projectRuntimeClientSettingsDefaults,
-  projectRuntimeClientSettingsUpdateReply,
   runtimeClientSettingsUpdateMovesWorktreeRoots,
   type RuntimeClientSettings,
   type RuntimeClientSettingsUpdate,
   type RuntimeHostDisplayLabelOverrides
 } from './runtime-client-settings-shape'
+import { projectRuntimeClientSettingsUpdateReply } from './runtime-client-settings-update-reply'
 import { normalizeNewTabMenuLayout } from '../../../../shared/new-tab-menu/new-tab-menu-layout'
 import { projectSourceControlLaunchRecipes } from './runtime-client-source-control-ai-projection'
 import * as hookReconcile from './runtime-client-settings-hook-reconcile'
 import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
 import { projectTerminalClientSettings } from './runtime-client-terminal-settings'
 import { trackAutomaticAccountSwitchingSettingUpdate } from '../../../telemetry/automatic-account-switch-limit-telemetry'
-
-/** Which Orca cloud services this host registered; hosts that predate them register none. */
-export type RuntimeSharingServicePresence = {
-  artifacts(): boolean
-  skills(): boolean
-}
+import { projectHostChatPreferences } from '../../../../shared/settings/host-chat-preferences'
+import {
+  withheldSharingSettings,
+  type RuntimeSharingServicePresence
+} from './runtime-sharing-withheld-settings'
 
 export class RuntimeClientSettingsController {
   private reconciliationGeneration = 0
@@ -74,13 +73,8 @@ export class RuntimeClientSettingsController {
     // Older clients read permission from composed argument text, before a stored choice existed.
     const launchProfile = composeAgentLaunchProfile(settings, process.platform)
     return {
-      // Withheld without a service: clients treat absence as "ask the host", which names the real cause.
-      ...projectHostOwnedSettings(settings, [
-        ...(this.sharingServices?.artifacts() === false
-          ? (['artifactSharingEnabled'] as const)
-          : []),
-        ...(this.sharingServices?.skills() === false ? (['agentSkillSharingEnabled'] as const) : [])
-      ]),
+      ...projectHostOwnedSettings(settings, withheldSharingSettings(this.sharingServices)),
+      ...projectHostChatPreferences(settings),
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
       defaultWorktreeHostId: normalizeDefaultWorktreeHostId(settings.defaultWorktreeHostId),
       newWorkspaceSetupOnly: false,
