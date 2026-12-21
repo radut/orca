@@ -18,7 +18,7 @@ import type { StructuredAgentSessionSendOutcome } from '../session/structured/de
 import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import type { QueuedMessageCard } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
 import type { StructuredAgentSessionAsyncQuestionSkip } from './use-structured-agent-session-async-question-skip'
-import { steeringQueuedMessageEchoes } from '../queue/structured-agent-session-sending-queued-cards'
+import { steeringQueuedMessageEchoes } from '../../../../../shared/agent-session/view/structured-agent-session-steering-echoes'
 import {
   NativeChatViewTabContext,
   releaseNativeChatViewTabs
