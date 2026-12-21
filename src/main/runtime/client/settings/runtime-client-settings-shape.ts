@@ -37,6 +37,13 @@ import {
   type HostChatPreferences,
   type HostChatPreferenceUpdate
 } from '../../../../shared/settings/host-chat-preferences'
+import {
+  hostTerminalPreferencePatch,
+  type HostTerminalPreferenceKey,
+  type HostTerminalPreferenceUpdate,
+  type HostTerminalPreferenceValue
+} from '../../../../shared/settings/host-terminal-preferences'
+import type { WindowMaterial } from '../../../../shared/app-lifecycle/windows/window-material'
 
 export type RuntimeClientSettings = Pick<
   GlobalSettings,
@@ -104,8 +111,11 @@ export type RuntimeClientSettings = Pick<
   /** Where a phone's Linear account setup goes (the "New projects open on" host); the phone reads it once
    *  when setup starts so a later change cannot move the key. Absent on older hosts. */
   trackerAccountHost: ExecutionHostId
+  /** The window materials this host's OS draws; absent on older hosts. */
+  windowMaterialChoices?: readonly WindowMaterial[]
 } & ReportedHostOwnedSettings &
-  HostChatPreferences
+  HostChatPreferences &
+  Partial<Record<HostTerminalPreferenceKey, HostTerminalPreferenceValue>>
 
 export function projectRuntimeClientSettingsDefaults(
   settings: Parameters<typeof hostNativeChatDefaults>[0] &
@@ -184,7 +194,8 @@ export type RuntimeClientSettingsUpdate = Pick<
   hostNotifications?: Partial<HostNotificationSettings>
   chatNaming?: HostChatNamingUpdate
 } & Partial<HostOwnedSettings> &
-  HostChatPreferenceUpdate
+  HostChatPreferenceUpdate &
+  HostTerminalPreferenceUpdate
 
 export function projectHostNotificationSettings(
   settings: NotificationSettings = getDefaultNotificationSettings()
@@ -223,6 +234,8 @@ export function buildRuntimeClientSettingsPatch(
     workspaceCleanupPolicy,
     chatNaming,
     nativeChatAppearance,
+    terminalMinimumContrastRatio,
+    terminalDefaultShellArgs,
     ...otherUpdates
   } = updates
   return {
@@ -238,6 +251,7 @@ export function buildRuntimeClientSettingsPatch(
     ...(chatNaming !== undefined
       ? { sourceControlAi: applyHostChatNamingUpdate(beforeSettings, chatNaming) }
       : {}),
+    ...hostTerminalPreferencePatch({ terminalMinimumContrastRatio, terminalDefaultShellArgs }),
     ...(workspaceCleanupPolicy !== undefined
       ? {
           workspaceCleanupPolicy: mergeWorkspaceCleanupRulesInput(
