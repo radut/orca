@@ -24035,6 +24035,7 @@
         "permissionCycleShortcut": "{{shortcut}} to cycle",
         "effortChanged": "Effort: {{level}}",
         "permissionModeChanged": "Mode: {{mode}}",
+        "permissionBlockedByOrganization": "Blocked by your organization's policy on this host",
         "searchBotChats": "Search chats"
       },
       "tool": {
