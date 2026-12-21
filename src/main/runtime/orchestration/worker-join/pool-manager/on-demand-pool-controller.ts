@@ -9,8 +9,7 @@ import {
 } from '../../../../../shared/orchestration/worker-join/pool-on-demand-settings'
 import {
   planPoolPods,
-  type PoolDemand,
-  type PoolPlan
+  type PoolDemand
 } from '../../../../../shared/orchestration/worker-join/pool-pod-plan'
 import type {
   PoolManagerStatus,
@@ -20,10 +19,10 @@ import type {
 import { WORKER_JOIN_METHODS } from '../../../../../shared/orchestration/worker-join/worker-join-methods'
 import { isWorkerFleetOn } from '../../federation/worker-fleet-switch'
 import { listJoinablePools, noteRunningImage } from '../../db/hosts/joinable-pool-store'
-import { membersByPod, poolManager } from './pool-pod-members'
+import { membersByPod, poolManager, syncPodsSlots } from './pool-pod-members'
 import { noteRoomFreed } from '../../hosts/host-placement-wait'
-import { freePoolPodWorkspaces } from './pool-pod-free'
-import { podHostStillIdle, reopenPodHost } from './pool-pod-closing'
+import { freePlannedPods } from './pool-pod-free'
+import { reopenPodHost } from './pool-pod-closing'
 import {
   closeHosts,
   freeVolumes,
@@ -126,6 +125,8 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
   const persistence = observed.chart?.persistence ?? pool.persistentStorage === true
   const reuse = persistence && observed.chart?.volumeRetire !== 'delete'
   const demands = [...state.demands.values()]
+  const agentsPerPod = pool.memberMaxWorkers ?? observed.chart?.agentsPerPod ?? null
+  syncPodsSlots(runtime.getOrchestrationDb(), observed.pods, envByName, agentsPerPod)
   const plan = await closeHosts(
     runtime,
     planPoolPods({
@@ -136,13 +137,14 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
       members: byName,
       demands,
       nowMs,
+      agentsPerPod,
       // A volume whose member was removed cannot join again: it is deleted, never reused.
       freeVolumes: reuse ? freeVolumes(observed).filter((v) => byName.has(v)) : []
     }),
     byName,
     envByName
   )
-  const freed = await freePods(runtime, state, plan, envByName)
+  const freed = await freePlannedPods(runtime, state.freeing, plan.free, envByName)
   const deleteVolumes = volumesToDelete({
     result: observed,
     members: byName,
@@ -183,7 +185,7 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
   state.status = {
     connected: true,
     chart: result.chart,
-    pods: podStates(result, byName),
+    pods: podStates(result, byName, agentsPerPod),
     counts: plan.status,
     lastSyncAt: new Date(nowMs).toISOString(),
     lastError: result.errors.length ? result.errors.join('; ') : null
@@ -192,41 +194,6 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
     noteRoomFreed()
   }
   return changes > 0 || state.demands.size > 0 || plan.status.starting > 0
-}
-
-/** Used pods the plan keeps warm: their worker's workspaces are removed first (once, in the background). */
-async function freePods(
-  runtime: ControllerRuntime,
-  state: PoolState,
-  plan: PoolPlan,
-  envByName: Map<string, string>
-): Promise<string[]> {
-  const done: string[] = []
-  for (const name of plan.free) {
-    const environmentId = envByName.get(name)
-    if (!environmentId || state.freeing.has(name)) {
-      continue
-    }
-    state.freeing.add(name)
-    try {
-      const db = runtime.getOrchestrationDb()
-      if (
-        await freePoolPodWorkspaces(runtime, environmentId, () =>
-          podHostStillIdle(db, environmentId)
-        )
-      ) {
-        done.push(name)
-      }
-    } catch (error) {
-      console.warn(
-        `[pool-manager] could not clean pod ${name}:`,
-        error instanceof Error ? error.message : error
-      )
-    } finally {
-      state.freeing.delete(name)
-    }
-  }
-  return done
 }
 
 async function tickAll(runtime: ControllerRuntime): Promise<boolean> {
