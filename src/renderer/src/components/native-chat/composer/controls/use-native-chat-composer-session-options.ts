@@ -5,6 +5,10 @@ import type { NativeChatSendHandle } from '../../session/terminal/send/native-ch
 import type { NativeChatPtySessionOptionsSurface } from '../../../../../../shared/native-chat/input/session-options/native-chat-pty-session-options'
 import { nativeChatCommandOpensTerminal } from '../../../../../../shared/native-chat/input/commands/native-chat-agent-profiles'
 import { useCallback, useMemo, useState } from 'react'
+import {
+  useNativeChatSessionOptionShortcuts,
+  type NativeChatSessionOptionKeys
+} from '../../session/options/controls/use-native-chat-session-option-shortcuts'
 import type {
   SessionOptionDescriptor,
   SessionOptionSetResult,
@@ -64,6 +68,8 @@ export function useNativeChatComposerSessionOptions({
   }
   surface: SessionOptionsSurface | null
   snapshot: SessionOptionDescriptor[]
+  /** The permission-mode and effort chords. */
+  keys: NativeChatSessionOptionKeys
 } {
   const { dispatch, isDispatching } = useNativeChatSessionOptionCommand({
     agent,
@@ -113,13 +119,22 @@ export function useNativeChatComposerSessionOptions({
     },
     [agent, onSwitchToTerminal]
   )
+  const surface = notingSurface ?? pty.surface
+  const snapshot = structuredTransport ? structured.snapshot : pty.snapshot
+  const keys = useNativeChatSessionOptionShortcuts({
+    surface,
+    snapshot,
+    isWorking,
+    switchAgent: structuredTransport?.harnessSwitch?.pendingSwitch?.agent
+  })
   return {
     ptyCommandRouting: {
       isDispatchingSessionOption: isDispatching,
       sessionOptionsSurface: pty.surface,
       onCommandSent
     },
-    surface: notingSurface ?? pty.surface,
-    snapshot: structuredTransport ? structured.snapshot : pty.snapshot
+    surface,
+    snapshot,
+    keys
   }
 }
