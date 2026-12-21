@@ -1,12 +1,12 @@
 import { RuntimeStructuredChatServices } from '../../agent-session/installation/runtime-structured-chat-services'
 import type { RuntimeWorktreeAgentSource } from './runtime-worktree-agent-source'
-import type { collectRuntimeWorktreeAgentSources } from './runtime-worktree-agent-sources'
+import type { RuntimeWorktreeAgentSourcesArgs } from './runtime-worktree-agent-sources'
 
 /** What `worktree.ps` adds to the hook-reported agent rows: agents only a terminal title names,
  *  and each workspace's tab order for sorting its rows. */
 export abstract class RuntimeWorktreeAgentRowInputs extends RuntimeStructuredChatServices {
   protected async worktreeAgentRowInputs(
-    hookArgs: Omit<Parameters<typeof collectRuntimeWorktreeAgentSources>[0], 'screenMayHoldDialog'>
+    hookArgs: Omit<RuntimeWorktreeAgentSourcesArgs, 'screenMayHoldDialog'>
   ): Promise<{
     rowSources: Map<string, RuntimeWorktreeAgentSource>
     tabRanksOf: (worktreeId: string) => ReadonlyMap<string, number>
