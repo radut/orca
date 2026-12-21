@@ -34,8 +34,7 @@ import {
 import type { NativeChatComposerSendIntent } from './native-chat-composer-send-intent'
 import type { NativeChatStructuredComposerTransport } from './native-chat-structured-composer-transport'
 import type { NativeChatComposerImageAttachment } from '../../attachments/chips/native-chat-image-attachment'
-import { nativeChatAttachImagesAgainReason } from '../../attachments/chips/native-chat-image-reattach'
-import { translate } from '@/i18n/i18n'
+import { nativeChatStructuredSendRefusal } from './native-chat-structured-send-refusal'
 import {
   captureNativeChatComposerSubmission,
   subscribeToNativeChatComposerDraftAppend
@@ -105,27 +104,15 @@ export function useNativeChatStructuredComposerSend({
       if (interactionPrefix && pendingModeScopeRef.current === draftScopeKey) {
         return false
       }
-      // Blocked hosts cannot take turns/conversation commands; option commands only configure later turns.
-      if (
-        structuredTransport.sendBlockedReason !== undefined &&
-        (!hostCommand || structuredAgentSessionCommandChangesConversation(text, agent))
-      ) {
-        structuredTransport.onError(structuredTransport.sendBlockedReason)
-        return false
-      }
-      // A command picked while images await re-attaching would send them without a file.
-      const attachAgain = nativeChatAttachImagesAgainReason(attachments)
-      if (attachAgain) {
-        structuredTransport.onError(attachAgain)
-        return false
-      }
-      if (attachments.length > 0 && hostCommand) {
-        structuredTransport.onError(
-          translate(
-            'components.native-chat.composer.commandAttachmentsUnsupported',
-            'Remove attachments before using a chat-session command.'
-          )
-        )
+      const refusal = nativeChatStructuredSendRefusal({
+        agent,
+        text,
+        isHostCommand: Boolean(hostCommand),
+        attachments,
+        sendBlockedReason: structuredTransport.sendBlockedReason
+      })
+      if (refusal) {
+        structuredTransport.onError(refusal)
         return false
       }
       // A conversation command reveals at the press, not after its round trip; options move nothing.
@@ -279,7 +266,8 @@ export function useNativeChatStructuredComposerSend({
           completeNativeChatStructuredUserAction(
             agent,
             structuredTransport,
-            revealsTranscript && (!hostCommand || isCurrent()) ? revealAdmitted : undefined
+            revealsTranscript && (!hostCommand || isCurrent()) ? revealAdmitted : undefined,
+            !hostCommand
           )
           consume()
           return true
