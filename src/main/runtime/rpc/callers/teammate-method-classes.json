@@ -704,6 +704,7 @@
     "agent.read",
     "agent.send",
     "agent.show",
+    "agent.stop",
     "agent.wait",
     "chatHeartbeat.list",
     "chatHeartbeat.set",

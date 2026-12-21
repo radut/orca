@@ -38,6 +38,12 @@ export const AgentSendParams = lazyZodSchema(() =>
   })
 )
 
+export const AgentStopParams = lazyZodSchema(() =>
+  z.object({
+    id: requiredString('Missing agent ID')
+  })
+)
+
 export const AgentWaitParams = lazyZodSchema(() =>
   z.object({
     requestId: z

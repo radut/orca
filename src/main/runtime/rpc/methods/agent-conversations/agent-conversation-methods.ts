@@ -4,6 +4,7 @@ import {
   AgentReadParams,
   AgentSendParams,
   AgentShowParams,
+  AgentStopParams,
   AgentWaitParams
 } from '../../../../../shared/rpc-contract/agent-conversation-params'
 import type {
@@ -11,6 +12,7 @@ import type {
   AgentReadResult,
   AgentSendResult,
   AgentShowResult,
+  AgentStopResult,
   AgentWaitResult
 } from '../../../../../shared/agent-conversations/agent-conversation-contracts'
 import {
@@ -20,13 +22,15 @@ import {
 import { resolveAgentConversation } from '../../../agent-conversations/agent-conversation-address'
 import { readAgentConversation } from '../../../agent-conversations/agent-conversation-read'
 import { sendToAgentConversation } from '../../../agent-conversations/agent-conversation-send'
+import { stopAgentConversation } from '../../../agent-conversations/agent-conversation-stop'
 import { waitForAgentSend } from '../../../agent-conversations/agent-conversation-wait'
 
 // Listing reads every workspace's open agents, so no workspace page may hide one.
 const AGENT_LIST_WORKTREE_LIMIT = 10_000
 
-/** `orca agent list/show/read/send/wait`: agents by their Orca session ID. Only `send` writes: one
- *  message into a chat, kept under its request ID; the rest never send to, start or wake an agent. */
+/** `orca agent list/show/read/send/wait/stop`: agents by their Orca session ID. `send` writes one
+ *  message into a chat, kept under its request ID, and `stop` stops a chat's turn; the rest never
+ *  send to, start or wake an agent. */
 export const AGENT_CONVERSATION_METHODS = [
   defineMethod({
     name: 'agent.list',
@@ -76,5 +80,12 @@ export const AGENT_CONVERSATION_METHODS = [
     share: 'not-shared',
     params: AgentWaitParams,
     handler: async (params, ctx): Promise<AgentWaitResult> => waitForAgentSend(ctx, params)
+  }),
+  defineMethod({
+    name: 'agent.stop',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: AgentStopParams,
+    handler: async (params, ctx): Promise<AgentStopResult> => stopAgentConversation(ctx, params)
   })
 ]
