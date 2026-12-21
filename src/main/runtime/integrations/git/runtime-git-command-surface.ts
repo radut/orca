@@ -53,6 +53,7 @@ type RuntimeGitCommandName =
   | 'getRuntimeGitRemoteFileUrl'
   | 'getRuntimeGitRemoteCommitUrl'
   | 'getRuntimeGitBlame'
+  | 'bringChangesInRuntimeGit'
 
 export type RuntimeGitCommandSurface = Pick<RuntimeGitCommands, RuntimeGitCommandName>
 
@@ -115,6 +116,7 @@ export function installRuntimeGitCommandSurface(
     discardRuntimeGitPath: commands.discardRuntimeGitPath.bind(commands),
     getRuntimeGitRemoteFileUrl: commands.getRuntimeGitRemoteFileUrl.bind(commands),
     getRuntimeGitRemoteCommitUrl: commands.getRuntimeGitRemoteCommitUrl.bind(commands),
-    getRuntimeGitBlame: commands.getRuntimeGitBlame.bind(commands)
+    getRuntimeGitBlame: commands.getRuntimeGitBlame.bind(commands),
+    bringChangesInRuntimeGit: commands.bringChangesInRuntimeGit.bind(commands)
   } satisfies RuntimeGitCommandSurface)
 }

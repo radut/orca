@@ -4,6 +4,10 @@ import type { RuntimeGitStagingCommands } from './runtime-git-staging-commands'
 import type { RuntimeGitStatusCommands } from './runtime-git-status-commands'
 import type { RuntimeGitSyncCommands } from './runtime-git-sync-commands'
 import type { RuntimeGitCommandHost } from './runtime-git-command-target'
+import type {
+  RuntimeBringChangesInCall,
+  RuntimeBringChangesInReply
+} from './runtime-git-bring-changes-in'
 
 function lazyInstance<T>(factory: () => Promise<T>): () => Promise<T> {
   let promise: Promise<T> | null = null
@@ -71,6 +75,9 @@ export class RuntimeGitCommands {
   readonly bulkUnstageRuntimeGitPaths: RuntimeGitStagingCommands['bulkUnstageRuntimeGitPaths']
   readonly bulkDiscardRuntimeGitPaths: RuntimeGitStagingCommands['bulkDiscardRuntimeGitPaths']
   readonly discardRuntimeGitPath: RuntimeGitStagingCommands['discardRuntimeGitPath']
+  readonly bringChangesInRuntimeGit: (
+    call: RuntimeBringChangesInCall
+  ) => Promise<RuntimeBringChangesInReply>
 
   constructor(host: RuntimeGitCommandHost) {
     const getStatus = lazyInstance(() =>
@@ -192,5 +199,7 @@ export class RuntimeGitCommands {
       (await getStaging()).bulkDiscardRuntimeGitPaths(...args)
     this.discardRuntimeGitPath = async (...args) =>
       (await getStaging()).discardRuntimeGitPath(...args)
+    this.bringChangesInRuntimeGit = async (call) =>
+      (await import('./runtime-git-bring-changes-in')).runRuntimeBringChangesIn(host, call)
   }
 }

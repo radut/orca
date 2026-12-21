@@ -1137,6 +1137,10 @@ import {
 } from './source-control/ai-review-params'
 import { BitbucketConnectParams } from './source-control/bitbucket-params'
 import {
+  GitBringChangesInApply,
+  GitBringChangesInUndo
+} from './source-control/git-bring-changes-in-params'
+import {
   GitAbortOperation,
   GitBlame,
   GitBranchCompare,
@@ -2166,6 +2170,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.blame': GitBlame,
   'git.branchCompare': GitBranchCompare,
   'git.branchDiff': GitBranchDiff,
+  'git.bringChangesInApply': GitBringChangesInApply,
+  'git.bringChangesInPreview': WorktreeSelectorOfGitCoreParams,
+  'git.bringChangesInUndo': GitBringChangesInUndo,
   'git.bulkDiscard': GitBulkDiscard,
   'git.bulkStage': GitBulkStage,
   'git.bulkUnstage': GitBulkPaths,
