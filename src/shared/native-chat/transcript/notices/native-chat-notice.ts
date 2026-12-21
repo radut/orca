@@ -29,6 +29,10 @@ import {
   AGENT_SESSION_MODEL_SWITCHED_PRESENTATION,
   type AgentSessionHarnessSwitchRow
 } from '../../../agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import {
+  AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION,
+  type AgentSessionContextHandoffRow
+} from '../../../agent-session/lifecycle/provider-switch/agent-session-context-handoff'
 import type { NativeChatBlock, NativeChatTextBlock } from '../../native-chat-types'
 import type { AgentSessionCompactionTokens } from '../../../agent-session/conversation-context/agent-session-compaction'
 import {
@@ -72,6 +76,8 @@ export type NativeChatNoticeLook =
       /** A model change on the same agent; clients without model endpoints show the row's text. */
       sameAgent: boolean
     } & AgentSessionHarnessSwitchRow)
+  /** What the first turn after a harness switch carried, which opens to the exact text. */
+  | ({ kind: 'context-handoff' } & AgentSessionContextHandoffRow)
   /** Laid out in columns, so drawn in monospace. */
   | ({ kind: 'automatic-switch' } & AutomaticSwitchMove)
   | { kind: 'command-output' }
@@ -146,6 +152,9 @@ export function nativeChatNoticeLook(
   ) {
     const row = block.harnessSwitch
     return { kind: 'harness-switched', ...row, sameAgent: row.fromAgent === row.toAgent }
+  }
+  if (presentation === AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION && block.contextHandoff) {
+    return { kind: 'context-handoff', ...block.contextHandoff }
   }
   const move = readAutomaticSwitchMove(messageId, block.text)
   if (move) {
