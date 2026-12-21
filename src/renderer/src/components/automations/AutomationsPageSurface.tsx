@@ -1,6 +1,6 @@
 import { useBots } from '@/lib/bot-catalog'
 import { automationTargetLabel } from './authoring/automation-bot-target-label'
-import React, { useMemo, useRef } from 'react'
+import React, { useRef } from 'react'
 import { RailPage } from '@/components/rail-page/RailPage'
 import { RailPageHeader, RailPageRefreshButton } from '@/components/rail-page/RailPageHeader'
 import { useAppStore } from '@/store/index'
@@ -15,7 +15,7 @@ import {
   automationProjectName,
   type AutomationListRow
 } from './listing/automation-list-row-identity'
-import { AutomationOwnerConflictNotice } from './hosts/AutomationOwnerConflictNotice'
+import { useAutomationOwnerNotice } from './hosts/use-automation-owner-notice'
 import type { AutomationsPageController } from './use-automations-page-controller'
 import { AutomationRunsDashboardSurface } from './runs/AutomationRunsDashboardSurface'
 import { AutomationRunDetailsPage } from './runs/AutomationRunDetailsPage'
@@ -50,7 +50,6 @@ export function AutomationsPageSurface({
     setup,
     runPage,
     presentation,
-    pageRefresh,
     editorActions,
     migrateAction,
     managementActions,
@@ -77,8 +76,6 @@ export function AutomationsPageSurface({
     setRunHistoryReloadToken,
     isDetailOpen,
     setIsDetailOpen,
-    ownerAction,
-    setOwnerAction,
     isLoading,
     pageView,
     setPageView,
@@ -98,24 +95,7 @@ export function AutomationsPageSurface({
     }
   }
   const { isRunNowPending } = useAutomationsPageRouting(controller, mainRef)
-  const ownerNotice = useMemo(
-    () =>
-      ownerAction?.notice ? (
-        <AutomationOwnerConflictNotice
-          notice={ownerAction.notice}
-          className="mt-3"
-          onRecover={(action) => {
-            setOwnerAction(null)
-            hostCatalog.recover(action, ownerAction.host)
-            if (action === 'retry') {
-              void pageRefresh.refresh()
-            }
-          }}
-          onDismiss={() => setOwnerAction(null)}
-        />
-      ) : null,
-    [hostCatalog, ownerAction, pageRefresh, setOwnerAction]
-  )
+  const ownerNotice = useAutomationOwnerNotice(controller)
 
   const rootCrumb: AutomationsCrumb = {
     key: 'root',
@@ -135,7 +115,7 @@ export function AutomationsPageSurface({
       items={items.filter((item): item is AutomationsCrumb => item !== null)}
     />
   )
-  const { label, count, tabs } = useAutomationsListChrome(controller)
+  const { label, count, tabs, flowsPage } = useAutomationsListChrome(controller)
   const header = (actions?: React.ReactNode): React.ReactNode => (
     <RailPageHeader
       title={label}
@@ -169,6 +149,9 @@ export function AutomationsPageSurface({
           notice={ownerNotice}
         />
       )
+    }
+    if (pageView === 'flows') {
+      return flowsPage(header(), ownerNotice)
     }
     if (pageView === 'runs') {
       return (
