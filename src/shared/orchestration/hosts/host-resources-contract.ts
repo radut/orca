@@ -47,6 +47,7 @@ export type WorkNeedsRequest = {
   profile?: WorkProfile
   ramMib?: number
   diskMib?: number
+  cpu?: number
   /** What this kind of work used here lately; replaces the profile's RAM, still counts as the profile. */
   observedRamMib?: number
   capabilities?: readonly HostCapability[]
@@ -56,12 +57,13 @@ export type WorkNeedsRequest = {
 export function workNeeds(request: WorkNeedsRequest): WorkNeeds {
   const profile = request.profile ?? request.weight
   const base = PROFILE_NEEDS[profile]
-  const custom = request.ramMib !== undefined || request.diskMib !== undefined
+  const custom =
+    request.ramMib !== undefined || request.diskMib !== undefined || request.cpu !== undefined
   return {
     profile: custom ? 'custom' : profile,
     ramMib: request.ramMib ?? request.observedRamMib ?? base.ramMib,
     diskMib: request.diskMib ?? base.diskMib,
-    cpu: base.cpu,
+    cpu: request.cpu ?? base.cpu,
     ...(request.capabilities?.length ? { capabilities: [...request.capabilities] } : {})
   }
 }
