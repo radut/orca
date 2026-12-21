@@ -408,7 +408,15 @@
       "surfaceChat": "Chat",
       "surfaceFooter": "The default for agents {{host}} starts itself, such as from its CLI or orchestration workers.",
       "surfaceTerminal": "Terminal",
-      "surfaceTitle": "Open agents as"
+      "surfaceTitle": "Open agents as",
+      "sharedInstructionsTitle": "Standing instructions",
+      "sharedInstructionsEnabled": "Use standing instructions",
+      "sharedInstructionsText": "Instructions",
+      "sharedInstructionsEmpty": "None",
+      "sharedInstructionsForBots": "Also use for bots and workers",
+      "sharedInstructionsFooter": "Every new agent session on this host gets these. They add to the project's and your own instruction files; where they conflict, the project's rules win. Agents that read instructions only from project files don't get them.",
+      "sharedInstructionsPlaceholder": "Answer briefly.\nNever push without asking.",
+      "sharedInstructionsCount": "{{length}} of {{max}} characters. Applies to new sessions."
     },
     "hostChatPreferences": {
       "openedPullRequests": "Opened pull requests",

@@ -42,6 +42,7 @@ import {
 import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { resolveWslSessionContext } from '../../../daemon/pty-subprocess/wsl-session-context'
 import { assertTuiAgentLaunchEnabled } from '../../../agent-launch/disabled-agent-launch-refusal'
+import { withHostSharedInstructions } from '../../../agent-instructions/shared-instructions-terminal'
 import { withRoleArgs } from '../../../../shared/agent-launch/permissions/attached-role-agent-args'
 import * as policy from '../../../agent-launch/managed-permission-launch-refusal'
 import { resolveWslHostAgentLaunchInputs } from './wsl-host-agent-terminal-launch'
@@ -200,6 +201,7 @@ async function buildRuntimeAgentTerminalStartupOptions(
     hostIdentity: host.hostIdentity,
     signal: opts.signal
   }
+  scope.inputs = await withHostSharedInstructions(scope.inputs, settings, opts)
   policy.assertTuiLaunchWithinManagedPermissions(scope.inputs)
   // TEMPORARY (createAgentSession parity, removed with force-line): a draft skips the carry rule.
   const { plan: startupPlan, promptCarried } =

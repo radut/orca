@@ -1,5 +1,4 @@
 import { prepareWorktreeModelStartupInputs } from './runtime-worktree-model-startup'
-import { isWslShellName } from '../../../../shared/shell/launch/local-windows-terminal-runtime'
 import type { SessionOptionValue } from '../../../../shared/native-chat/input/native-chat-session-options'
 import { agentStartedTelemetry } from '../../../agent-launch/agent-started-telemetry'
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
@@ -129,8 +128,8 @@ export async function buildWorktreeStartupForDraft(
   })
   const prepared = await prepareWorktreeModelStartupInputs({
     inputs: resolvedInputs,
-    cwd: repo.path,
-    isWsl: !(launchRuntime instanceof Error) && isWslShellName(launchRuntime.pty.shellOverride)
+    environment,
+    launchRuntime
   })
   const launchArgs = prepared.inputs
   const telemetry = agentStartedTelemetry(agent, environment.launchSource)
@@ -219,8 +218,8 @@ export async function buildWorktreeStartupForAgent(
   })
   const prepared = await prepareWorktreeModelStartupInputs({
     inputs: await declineProjectMcpForNewWorktree(settingsInputs, repo, environment),
-    cwd: repo.path,
-    isWsl: !(launchRuntime instanceof Error) && isWslShellName(launchRuntime.pty.shellOverride)
+    environment,
+    launchRuntime
   })
   const planInputs = prepared.inputs
   const prompt = environment.prompt ?? ''

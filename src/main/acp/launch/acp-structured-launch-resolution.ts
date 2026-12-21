@@ -31,11 +31,8 @@ import { resolveAcpLaunchResume } from '../session/start/acp-session-reopen-fail
 import * as skillRoots from './acp-structured-launch-skill-roots'
 import { linkedSkillsSection } from '../../native-chat/native-chat-skill-roots'
 import { noteManagedServerUse } from '../../node-runtime/managed-runtime-release'
-import {
-  acpInstructionsWithVisuals,
-  acpVisualsLaunch,
-  canLoadAcpVisuals
-} from './acp-visuals-instructions'
+import { acpVisualsLaunch, canLoadAcpVisuals } from './acp-visuals-instructions'
+import { acpInstructionsWithOwner } from './acp-shared-instructions-launch'
 import { withAcpToolFreeFolder } from '../session/acp-tool-free-run'
 export type { AcpToolFreeStore } from '../session/acp-tool-free-run'
 export { acpProcessEnvironment } from './acp-launch-invocation'
@@ -207,7 +204,7 @@ export function acpStructuredLaunchPart(
     const { tools, toolsOff } = mcp
     const unloaded = linkedRoot && loaded.includes(linkedRoot) ? [] : linked.projects
     const own = await basis.instructions(linkedSkillsSection(linked.projects, unloaded))
-    const delivered = await acpInstructionsWithVisuals(
+    const delivered = await acpInstructionsWithOwner(
       spec,
       deps,
       {
@@ -217,7 +214,8 @@ export function acpStructuredLaunchPart(
         cwd,
         version: probedVersion
       },
-      visuals && !skillLoaded ? visuals : null
+      visuals && !skillLoaded ? visuals : null,
+      basis.sharedInstructions?.() ?? null
     )
     const instructions = delivered.launch
     const visualsLoaded =

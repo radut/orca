@@ -1941,7 +1941,26 @@
         "loading": "Reading the ACP registry…",
         "empty": "No agents match."
       },
-      "clearDefault": "Clear default agent"
+      "clearDefault": "Clear default agent",
+      "sharedInstructions": {
+        "title": "Standing instructions",
+        "description": "Every new agent session on this host gets these, whatever the agent. They add to the project's and your own instruction files and never replace them; where they conflict, the project's rules win.",
+        "searchInstructions": "instructions",
+        "searchRules": "rules",
+        "searchPrompt": "system prompt",
+        "enabled": "Use standing instructions",
+        "enabledDescription": "Applies to new sessions. Chats and terminals already open keep what they started with.",
+        "textLabel": "Instructions",
+        "placeholder": "Answer briefly.\nNever push without asking.",
+        "count": "{{length}} / {{max}} characters",
+        "discard": "Discard",
+        "save": "Save",
+        "forBots": "Also use for bots and workers",
+        "forBotsDescription": "Bots and orchestration workers get them after their own instructions, which stay as they are. Automation runs get them like any new session.",
+        "reach": "Passed through each agent’s own launch options, never written into your files or the project. Chats with {{folderOnly}} or a custom agent don’t get them: those agents read instructions only from files in the project. In a terminal, {{terminal}} get them when this host plans the launch (new workspaces, the phone, the CLI, workers and automations), not from a new desktop tab, over SSH or inside WSL, nor when the agent’s arguments set their own system prompt.",
+        "searchAgentsFile": "AGENTS.md",
+        "searchClaudeFile": "CLAUDE.md"
+      }
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "symlink",

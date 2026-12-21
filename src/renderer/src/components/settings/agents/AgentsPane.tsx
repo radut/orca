@@ -65,6 +65,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { AgentWorkspaceTrustSetting } from './behavior/AgentWorkspaceTrustSetting'
 import { CustomAcpAgentsSetting } from './custom-acp/CustomAcpAgentsSetting'
 import { AcpRegistryCatalogSetting } from './acp-registry/AcpRegistryCatalogSetting'
+import { SharedInstructionsSetting } from './behavior/SharedInstructionsSetting'
 import { ClaudeSettingsSection } from './claude-settings/ClaudeSettingsSection'
 
 type AgentSettingProps = {
@@ -109,6 +110,7 @@ export function AgentsPane({
       {/* Installs run on the host in scope, which saves the agent in its own settings. */}
       {hostScope.available ? <AcpRegistryCatalogSetting target={hostScope.target} /> : null}
       <ClaudeSettingsSection hostScope={hostScope} />
+      <SharedInstructionsSetting {...{ settings, updateSettings, hostScope }} />
       <SettingsGroup>
         <SearchableSetting
           className="@container"
