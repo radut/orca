@@ -600,6 +600,15 @@ import {
   TerminalArtifactFileChunk,
   TerminalArtifactFileWrite
 } from './filesystem/files-terminal-artifact-params'
+import {
+  FlowDraftIdParams,
+  FlowDraftStartParams,
+  FlowIdParams,
+  FlowRunIdParams,
+  FlowRunStartParams,
+  FlowRunStepParams,
+  FlowSaveParams
+} from './flows/flow-params'
 import { BindableAccounts, ValidateAccountBinding } from './github/github-account-binding-params'
 import { UploadGitHubAttachment } from './github/github-attachment-params'
 import { CreateIssue, Issue, IssueComment, UpdateIssue } from './github/github-issue-params'
@@ -2158,6 +2167,17 @@ export const RPC_PARAMS_BY_METHOD = {
   'files.writeBase64Chunk': FileWriteBase64Chunk,
   'files.writeIfUnchanged': FileWriteIfUnchanged,
   'files.writeTerminalArtifact': TerminalArtifactFileWrite,
+  'flows.delete': FlowIdParams,
+  'flows.draft': FlowDraftStartParams,
+  'flows.draftShow': FlowDraftIdParams,
+  'flows.get': FlowIdParams,
+  'flows.list': null,
+  'flows.run': FlowRunStartParams,
+  'flows.runShow': FlowRunIdParams,
+  'flows.runStop': FlowRunIdParams,
+  'flows.save': FlowSaveParams,
+  'flows.stepContinue': FlowRunStepParams,
+  'flows.stepRetry': FlowRunStepParams,
   'folderWorkspace.create': FolderWorkspaceCreate,
   'folderWorkspace.delete': FolderWorkspaceDelete,
   'folderWorkspace.getPathStatus': FolderWorkspacePathStatus,
