@@ -38023,8 +38023,7 @@
     "runsOn": "Работает на {{name}}",
     "kindLine": "Тип: {{kind}}",
     "poolLine": "Пул: {{pool}}",
-    "openInFleet": "Нажмите, чтобы показать во Fleet",
-    "localCoordinator": "{{local}} · координатор"
+    "openInFleet": "Нажмите, чтобы показать во Fleet"
   },
   "forms": {
     "commentLeadingWhitespace": "Удалите лишние пробелы или пустые строки в начале комментария.",
