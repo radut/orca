@@ -28,12 +28,14 @@ import { RELAYED_WSL_WAKE_READ_METHOD } from '../../../shared/remote-runtime/rel
 
 import type {
   sendWebSocketRequest,
-  sendWebSocketRequestWithStatusPreflight
+  sendWebSocketRequestWithStatusPreflight,
+  subscribeWebSocket
 } from './websocket-transport'
 
 type WebSocketTransport = {
   sendWebSocketRequest: typeof sendWebSocketRequest
   sendWebSocketRequestWithStatusPreflight: typeof sendWebSocketRequestWithStatusPreflight
+  subscribeWebSocket?: typeof subscribeWebSocket
 }
 
 export class RemoteRuntimeCompatGate {
@@ -49,6 +51,29 @@ export class RemoteRuntimeCompatGate {
     private readonly relayed: RelayedWslRoute | null = null
   ) {}
 
+  private async resolveLiveConnection(
+    method: string,
+    fallback: PairedRuntimeConnection
+  ): Promise<PairedRuntimeConnection> {
+    // A recipe VM's server is gone while the VM sleeps; only the desktop that owns it can wake it.
+    if (
+      this.environmentSelector &&
+      (await prepareRecipeVmEnvironmentCall(
+        this.userDataPath,
+        this.environmentSelector,
+        method
+      )) === 'reload'
+    ) {
+      // A resume re-pairs the VM's server: this and later requests use the saved pairing.
+      this.connectionAfterWake = await resolveRemoteConnection(
+        this.userDataPath,
+        null,
+        this.environmentSelector
+      )
+    }
+    return this.connectionAfterWake ?? fallback
+  }
+
   async send<TResult>(args: {
     transport: WebSocketTransport
     connection: PairedRuntimeConnection
@@ -61,23 +86,7 @@ export class RemoteRuntimeCompatGate {
     /** `orca status` on a relayed WSL host: a probe that never wakes it. */
     relayedStatusProbe?: boolean
   }): Promise<RuntimeRpcResponse<TResult>> {
-    // A recipe VM's server is gone while the VM sleeps; only the desktop that owns it can wake it.
-    if (
-      this.environmentSelector &&
-      (await prepareRecipeVmEnvironmentCall(
-        this.userDataPath,
-        this.environmentSelector,
-        args.method
-      )) === 'reload'
-    ) {
-      // A resume re-pairs the VM's server: this and later requests use the saved pairing.
-      this.connectionAfterWake = await resolveRemoteConnection(
-        this.userDataPath,
-        null,
-        this.environmentSelector
-      )
-    }
-    const connection = this.connectionAfterWake ?? args.connection
+    const connection = await this.resolveLiveConnection(args.method, args.connection)
     if (this.relayed) {
       return await this.sendRelayed(args, connection, this.relayed)
     }
@@ -253,6 +262,40 @@ export class RemoteRuntimeCompatGate {
     return (
       environments.find((saved) => saved.id === pairedEnvironmentId)?.name ?? pairedEnvironmentId
     )
+  }
+
+  /** Wakes or re-pairs as a send would and checks the host once, before a stream opens on it.
+   *  A relayed host also names the machine it is reached through, for the stream's own check. */
+  async prepareSubscribe(args: {
+    transport: WebSocketTransport
+    connection: PairedRuntimeConnection
+    method: string
+    timeoutMs: number
+    signal?: AbortSignal
+  }): Promise<{
+    connection: PairedRuntimeConnection
+    relay: { route: RelayedWslRoute; name: string; userDataPath: string } | null
+  }> {
+    const connection = await this.resolveLiveConnection(args.method, args.connection)
+    if (this.relayed ? !this.relayedHostStatus : !this.checked) {
+      const status = await this.send<RuntimeStatus>({
+        ...args,
+        method: 'status.get',
+        params: undefined
+      })
+      if (status.ok === false) {
+        throw new RuntimeRpcFailureError(status)
+      }
+      if (!this.relayed) {
+        this.noteVerifiedStatus(status.result)
+      }
+    }
+    if (!this.relayed) {
+      return { connection, relay: null }
+    }
+    const route = this.relayed
+    const name = await (this.relayMachineName ??= this.readMachineName(route.pairedEnvironmentId))
+    return { connection, relay: { route, name, userDataPath: this.userDataPath } }
   }
 
   noteVerifiedStatus(status: RuntimeStatus): void {
