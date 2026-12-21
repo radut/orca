@@ -1,7 +1,6 @@
 import { orderMainWorktreeFirst } from '../../../../src/shared/sidebar-list/sections/section-order'
 import { withFolderWorkspacesLast } from './folder-workspace-lane-order'
-import { prepareNameSearchQuery } from '../../../../src/shared/palette-match/name-search-match'
-import { placeholderProjectRepos } from './placeholder-project-repos'
+import { searchWorkspaceList } from './workspace-list-typo-search'
 import {
   buildWorktreeOccurrencePlan,
   type WorktreeOccurrenceSection
@@ -38,7 +37,7 @@ import {
   indexHiddenProjects,
   withoutHiddenFilterRepoIds
 } from '../../../../src/shared/project/catalog/hidden-projects'
-import { filterWorktreesWithTagger, phoneHiddenRowChecks } from './workspace-row-filtering'
+import { phoneHiddenRowChecks } from './workspace-row-filtering'
 import { hiddenMainCheckouts } from './hidden-main-checkouts'
 import { buildSectionRepoMap } from './section-repo-map'
 import { withoutUnlistedHostPlaceholders } from '../project-sections/projects-listed-elsewhere'
@@ -130,16 +129,21 @@ export function buildMobileWorkspacePlan(
     lineageStores,
     listedFilterIds
   )
-  const { rows: filtered, tagFilterHidden } = filterWorktreesWithTagger(
+  const {
+    found: { rows: filtered, tagFilterHidden },
+    placeholderRepos
+  } = searchWorkspaceList({
+    search,
     worktrees,
     filters,
-    search,
     repoHostIdByRepoId,
     hiddenProjects,
     childrenByParentIdentity,
-    groupSearch.matchesRow,
-    withDefaultWorkspaceStatuses(workspaceStatuses)
-  )
+    workspaceStatuses: withDefaultWorkspaceStatuses(workspaceStatuses),
+    repos: projectCatalog.repos,
+    listedFilterIds,
+    groupSearch
+  })
   const hiddenRows = phoneHiddenRowChecks(repoHostIdByRepoId, hiddenProjects)
   const sorted = sortWorktrees(filtered, sortMode, Date.now(), hostSortsByStamps(worktrees))
   const visibleRows = hiddenProjects.any
@@ -182,15 +186,8 @@ export function buildMobileWorkspacePlan(
           childrenByParentIdentity,
           hiddenRows.isHidden
         )
-        const representedRepoIds = new Set(worktrees.map((w) => w.repoId))
         const placeholderRepoIds = withoutUnlistedHostPlaceholders(
-          placeholderProjectRepos(
-            projectCatalog.repos,
-            representedRepoIds,
-            listedFilterIds,
-            prepareNameSearchQuery(search),
-            groupSearch.matchedGroupIds
-          ),
+          placeholderRepos,
           folderLane.projectRows,
           (w) => folderLane.groupingRootOf(w).repoId,
           projectCatalog.unlistedHostIds,
