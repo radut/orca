@@ -124,6 +124,15 @@ export const CLIENT_UI_METHODS = [
       if (params.workspaceDir !== undefined && (plugin || isAgentRpcCaller(caller))) {
         throw new InvalidArgumentError('Change the workspace folder from Orca Settings.')
       }
+      // Every later session, bots and workers included, would carry what an agent wrote here.
+      if (
+        (params.sharedInstructions !== undefined ||
+          params.sharedInstructionsEnabled !== undefined ||
+          params.sharedInstructionsForBots !== undefined) &&
+        (plugin || isAgentRpcCaller(caller))
+      ) {
+        throw new InvalidArgumentError('Change standing instructions from Orca Settings.')
+      }
       if (params.botsEnabled !== undefined) {
         assertTeamAllowsBots()
       }

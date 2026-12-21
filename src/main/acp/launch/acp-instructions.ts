@@ -65,6 +65,8 @@ export type AcpInstructionsDelivery = {
   launch: AcpInstructionsLaunchInput
   /** Optional resume-only session `_meta` delivering a shared server's per-chat visuals scratch path. */
   resumeVisualsMeta?: (scratchFolder: string) => Record<string, unknown>
+  /** Places a file in the session's folder while it opens, so only Orca's own text goes this way. */
+  placedInFolder?: true
 }
 
 type AcpInstructionsLaunchInput = (input: {
@@ -192,9 +194,12 @@ export const deliverDroidInstructions = deliverAppendSystemPromptFileInstruction
 
 // Cursor reads its folder's rules once per process, at its first open, and keeps none with the
 // session, so every open places them.
-export const deliverCursorInstructions = givenEachStart(async ({ text }) => ({
-  aroundSessionOpen: (cwd) => placeCursorOpeningRule(cwd, text)
-}))
+export const deliverCursorInstructions: AcpInstructionsDelivery = {
+  ...givenEachStart(async ({ text }) => ({
+    aroundSessionOpen: (cwd) => placeCursorOpeningRule(cwd, text)
+  })),
+  placedInFolder: true
+}
 
 // Hermes builds its system prompt from the folder's `.hermes.md` at the first turn and again at
 // each compaction, so the file stays; every launch rewrites it with the current text. Only Hermes
