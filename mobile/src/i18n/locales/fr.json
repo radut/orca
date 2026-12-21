@@ -10547,7 +10547,6 @@
     "budgetDialog": {
       "ram": "RAM des workers (Gio)",
       "cpu": "CPU des workers",
-      "max": "Workers simultanés",
       "title": "Budget des workers sur {{name}}"
     },
     "dialog": {
