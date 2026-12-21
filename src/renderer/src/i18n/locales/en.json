@@ -36854,6 +36854,27 @@
       "unavailableHint": "Offered, but not usable now: {{reason}}"
     }
   },
+  "hostRunLocation": {
+    "kind": {
+      "local": "This computer",
+      "coordinator": "Coordinator",
+      "paired": "Paired host",
+      "vm": "Virtual machine",
+      "pod": "Ephemeral pod",
+      "ssh": "SSH host"
+    },
+    "trust": {
+      "owner": "Owner",
+      "restricted": "Restricted",
+      "none": "None"
+    },
+    "runsOn": "Runs on {{name}}",
+    "kindLine": "Kind: {{kind}}",
+    "poolLine": "Pool: {{pool}}",
+    "trustLine": "Trust: {{trust}}",
+    "openInFleet": "Click to show it in Fleet",
+    "localCoordinator": "{{local}} · coordinator"
+  },
   "forms": {
     "commentLeadingWhitespace": "Remove extra spaces or blank lines at the start of the comment.",
     "positiveInteger": "Enter a whole number greater than zero.",
