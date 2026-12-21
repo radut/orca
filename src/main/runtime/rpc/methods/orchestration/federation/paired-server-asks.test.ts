@@ -536,13 +536,21 @@ describe('agents on a paired server messaging an agent on this computer', () => 
       )
     )
 
+    // The loop's next pull waits in the transport, so none starts after the leave and lists it again.
+    let release!: () => void
+    state.refusing = new Promise((resolve) => (release = resolve))
+    state.connected = false
     // A person's removal settles while the pairing still holds its credential, then the store drops it.
     await settlePairedServerAsksOnRemoval(rig.computer.runtime, 'env_s')
     state.removed = true
+    release()
 
     expect(access()).toBeNull()
-    // A pull already on its way may land after the leave; the loop then finds the pairing gone.
-    await vi.waitFor(() => expect(listeningClients(rig.server.runtime, 'install_a')).toEqual([]))
+    // The held pull is refused; the loop then finds the pairing gone and ends.
+    await vi.waitFor(() =>
+      expect(activePairedServerAsks(rig.computer.runtime, 'env_s')).toBeUndefined()
+    )
+    expect(listeningClients(rig.server.runtime, 'install_a')).toEqual([])
     expect(awaiting(sent.message.id)).toBeNull()
     expect(awaiting(waiting.message.id)).toBeNull()
   })
