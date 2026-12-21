@@ -119,9 +119,10 @@ export const AI_REVIEW_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: AiReviewCancelParams,
-    handler: async (params) => {
+    handler: async (params, { runtime }) => {
+      const target = await runtime.resolveAiReviewTarget(params.worktree)
       const { cancelAiReviewRun } = await import('../../../../../ai-review/ai-review-run-registry')
-      return { canceled: cancelAiReviewRun(params.runId) }
+      return { canceled: cancelAiReviewRun(params.runId, target.worktreeId) }
     }
   }),
   // Emits every status change of runs in one worktree; the first frame is the latest run, if any.
