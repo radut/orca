@@ -22,7 +22,6 @@ import { useReopenDoneWorkspaceOnChatSend } from './composer/delivery/mobile-nat
 type ControllerArgs = Parameters<typeof useMobileNativeChatActiveResolution>[0] & {
   botChat?: boolean
   itemLink?: Parameters<typeof useMobileNativeChatSessionLane>[0]['itemLink']
-  client: RpcClient | null
   /** The route's paired host; differs from `client` only when a server executes the workspace. */
   pairedHostClient: RpcClient | null
   deviceTokenRef: MutableRefObject<string | null>
