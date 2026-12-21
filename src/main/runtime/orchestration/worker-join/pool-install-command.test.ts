@@ -33,14 +33,15 @@ describe.skipIf(process.platform === 'win32')('pool install command', () => {
     const args = execFileSync('sh', ['-c', command.replace(/^helm /, `printf '%s\\n' `)], {
       encoding: 'utf-8'
     }).split('\n')
-    expect(args.slice(0, 6)).toEqual([
+    // One version, as the ref's tag: helm refuses a tag next to a different --version.
+    expect(args.slice(0, 5)).toEqual([
       'upgrade',
       '--install',
       'gpu',
-      chart.ref,
-      '--version',
-      '1.2.3'
+      `${chart.ref}:1.2.3`,
+      '--namespace'
     ])
+    expect(args).not.toContain('--version')
     // Helm's own unescaping of --set values: \, is a comma, \\ a backslash.
     const linkArg = args.find((a) => a.startsWith('join.link='))
     expect(linkArg?.slice('join.link='.length).replace(/\\(.)/g, '$1')).toBe(link)
