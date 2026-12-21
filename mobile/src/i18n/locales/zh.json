@@ -334,7 +334,19 @@
       "openOnNamed": "正在 {{device}} 上显示",
       "openOn": "正在另一台电脑上显示",
       "offlineNamed": "{{device}} 已离线",
-      "offline": "显示此页面的电脑已离线"
+      "offline": "显示此页面的电脑已离线",
+      "seeScreenshotNamed": "查看 {{device}} 的截图",
+      "seeScreenshot": "查看截图",
+      "loadHere": "在此加载",
+      "loadHereNoteNamed": "以你在 {{device}} 上的登录状态在此打开。只有你能看到，离开时会关闭。",
+      "loadHereNote": "以你在另一台电脑上的登录状态在此打开。只有你能看到，离开时会关闭。",
+      "screenshotFromNamed": "来自 {{device}}，{{time}}",
+      "screenshotAt": "截取于 {{time}}",
+      "screenshotCapturing": "正在截取…",
+      "refreshScreenshot": "刷新截图",
+      "screenshotFailed": "无法获取截图",
+      "signInNotCopiedNamed": "已打开，未带 {{device}} 的登录",
+      "signInNotCopied": "已打开，未带登录"
     },
     "addressField": {
       "urlPlaceholder": "URL"
