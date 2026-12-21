@@ -17,6 +17,7 @@ import {
   FleetProjectLimitDialog
 } from './FleetLimitDialogs'
 import type { FleetActions } from './use-fleet-actions'
+import { FleetStopWorkerDialog, FleetUseAsWorkerDialog } from './FleetHostRoleDialogs'
 
 /** Whichever fleet dialog is open now. */
 export function FleetActionDialogs({
@@ -53,6 +54,10 @@ export function FleetActionDialogs({
       return <FleetPoolBudgetDialog pool={dialog.pool} actions={actions} />
     case 'projectLimit':
       return <FleetProjectLimitDialog project={dialog.project} actions={actions} />
+    case 'useAsWorker':
+      return <FleetUseAsWorkerDialog host={dialog.host} actions={actions} />
+    case 'stopWorker':
+      return <FleetStopWorkerDialog host={dialog.host} actions={actions} />
     case 'suspendIdle':
       return <SuspendIdleDialog poolName={dialog.pool.pool.name} actions={actions} />
     case 'move':
@@ -117,10 +122,13 @@ function MoveDialog({
 }): React.JSX.Element {
   const t = useTranslate()
   // Where placement would send work: live (or never watched), not draining, not the source.
-  // Paired servers and pool members only (bounded), never the SSH host catalog.
+  // Paired servers and pool members only (bounded), never the SSH host catalog; fleet workers only.
   const choices = hosts.filter(
     (h) =>
-      h.environmentId !== from && !h.drain && (h.leaseState === null || h.leaseState === 'live')
+      h.environmentId !== from &&
+      !h.drain &&
+      (h.fleetRole === undefined || h.fleetRole === 'worker') &&
+      (h.leaseState === null || h.leaseState === 'live')
   )
   const [to, setTo] = useState<string | null>(choices[0]?.environmentId ?? null)
   const [busy, setBusy] = useState(false)

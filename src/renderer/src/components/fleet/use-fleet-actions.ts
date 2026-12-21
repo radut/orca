@@ -23,6 +23,8 @@ export type FleetDialog =
   | { kind: 'suspendIdle'; pool: FleetPool }
   | { kind: 'poolBudget'; pool: FleetPool }
   | { kind: 'projectLimit'; project: FleetProjectLimit }
+  | { kind: 'useAsWorker'; host: FleetHost }
+  | { kind: 'stopWorker'; host: FleetHost }
 
 export type FleetActions = {
   dialog: FleetDialog | null
@@ -41,6 +43,8 @@ export type FleetActions = {
   askSuspendIdle: (pool: FleetPool) => void
   askPoolBudget: (pool: FleetPool) => void
   askProjectLimit: (project: FleetProjectLimit) => void
+  askUseAsWorker: (host: FleetHost) => void
+  askStopWorker: (host: FleetHost) => void
 }
 
 function failureText(error: unknown): string {
@@ -133,7 +137,9 @@ export function useFleetActions(target: RuntimeClientTarget, reload: () => void)
         void run('orchestration.fleetWorkerMoveCancel', { dispatch: worker.dispatchId }),
       askSuspendIdle: (pool) => setDialog({ kind: 'suspendIdle', pool }),
       askPoolBudget: (pool) => setDialog({ kind: 'poolBudget', pool }),
-      askProjectLimit: (project) => setDialog({ kind: 'projectLimit', project })
+      askProjectLimit: (project) => setDialog({ kind: 'projectLimit', project }),
+      askUseAsWorker: (host) => setDialog({ kind: 'useAsWorker', host }),
+      askStopWorker: (host) => setDialog({ kind: 'stopWorker', host })
     }),
     [dialog, move, run, target]
   )
