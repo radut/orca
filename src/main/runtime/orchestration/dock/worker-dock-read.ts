@@ -43,6 +43,7 @@ import {
   WORKER_DOCK_WHERE_SQL,
   workerDockWhereField
 } from './worker-dock-placement'
+import { readRemoteOwnedDockRows, remoteOwnedDockIdentities } from './worker-dock-remote-owned'
 
 const stateSql = `CASE f.state
   WHEN 'ready' THEN 'unavailable' WHEN 'succeeded' THEN CASE WHEN f.result_lost_at IS NOT NULL THEN 'unavailable' ELSE 'saving' END
@@ -193,6 +194,8 @@ function readWorkerDockOnce(
     if (providerFailures?.length) {
       identities.push(...providerFailures)
     }
+    const remoteOwned = readRemoteOwnedDockRows(db, source)
+    identities.push(...remoteOwnedDockIdentities(remoteOwned))
     identities.sort(compareWorkerDockEntries)
     const found = request.anchor ? identities.findIndex((row) => row.id === request.anchor) : 0
     const center = Math.max(0, found)
@@ -201,9 +204,9 @@ function readWorkerDockOnce(
         ? center
         : Math.max(0, center - (request.direction === 'before' ? 49 : 10))
     const selected = request.includeRows === false ? [] : identities.slice(start, start + 50)
-    const workers = providerFailures?.length
-      ? selected.filter((row) => !row.kind || row.kind === 'worker')
-      : selected
+    const workers = selected.filter(
+      (row) => (!row.kind || row.kind === 'worker') && !remoteOwned.has(row.dispatchId)
+    )
     const details = new Map(
       workers.length
         ? db.db
@@ -218,7 +221,7 @@ function readWorkerDockOnce(
             .map((row) => [row.dispatch_id, row])
         : []
     )
-    const rows = workers.map((identity) => {
+    const local = workers.map((identity) => {
       const row = details.get(identity.dispatchId)
       if (!row) {
         throw new Error('Worker dock snapshot changed inside its read transaction.')
@@ -249,11 +252,13 @@ function readWorkerDockOnce(
         ...workerDockWhereField(row)
       })
     })
-    if (workers.length < selected.length) {
+    const rows = [...local, ...selected.flatMap((row) => remoteOwned.get(row.dispatchId) ?? [])]
+    const failures = selected.filter((row) => row.kind && row.kind !== 'worker')
+    if (failures.length) {
       rows.push(
         ...readProviderFailureRows(
           db,
-          selected.filter((row) => row.kind && row.kind !== 'worker').map((row) => row.id)
+          failures.map((row) => row.id)
         )
       )
     }
