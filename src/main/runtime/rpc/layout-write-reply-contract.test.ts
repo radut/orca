@@ -455,6 +455,8 @@ const NOT_LAYOUT_WRITES = new Set([
   'agentSession.queuedMessagesSendAll',
   'agentSession.readVisual',
   'agentSession.readVisualImage',
+  'agentSession.readCardStates',
+  'agentSession.writeCardState',
   'agentSession.release',
   'agentSession.reloadSkills',
   'agentSession.respondToApproval',

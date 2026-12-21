@@ -2,6 +2,7 @@ import { structuredQuestionStatusObserver } from './structured-agent-session-que
 import { pruneSharedCodexProofs } from '../../../codex/app-server/shared-servers/codex-shared-server-pool'
 // Loaded on first host install: the host, router and every provider adapter stay out of startup.
 
+import { installNativeChatCardRepair } from '../../../native-chat/cards/native-chat-card-repair'
 import { writeStructuredAgentSessionOrcaNote } from '../../../native-chat/agent-session-wire/structured-agent-session-orca-note'
 import { subscribeTurnContextFeeds } from './structured-agent-session-turn-context-feeds'
 import { subscribeAccountRecoveryFeed } from './account-recovery-turn-feed'
@@ -87,19 +88,15 @@ export async function installOnJournal(
   })
   const isReadOnly = (sessionId: string): boolean =>
     (deps.readOnlySession?.(sessionId) ?? null) !== null
-  const nameProvider = (record: AgentSessionRecord): void => {
+  const nameProvider = (record: AgentSessionRecord, inheritance = false): void => {
     if (!isReadOnly(record.sessionId)) {
-      void providerNaming.push(record)
+      void providerNaming.push(record, inheritance)
     }
   }
   host = new StructuredAgentSessionHost({
     store,
     adapter,
-    nameProviderConversation: (record) => {
-      if (!isReadOnly(record.sessionId)) {
-        void providerNaming.push(record, true)
-      }
-    },
+    nameProviderConversation: (record) => nameProvider(record, true),
     agents,
     recoveryCapsule: new AgentSessionRecoveryCapsule(deps.stateDirectory),
     journalDatabase,
@@ -204,6 +201,7 @@ export async function installOnJournal(
     (sessionId, keys) =>
       void store.updateRecord(sessionId, { kind: 'bot-context-keys', keys }).catch(() => {})
   )
+  installNativeChatCardRepair(host)
   let turnAttention:
     | ReturnType<NonNullable<StructuredAgentSessionRuntimeDeps['createTurnAttention']>>
     | undefined
