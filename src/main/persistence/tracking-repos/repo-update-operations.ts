@@ -1,3 +1,4 @@
+import { takeAgentAccountPinClears } from '../../../shared/agent-accounts/agent-account-pin'
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
@@ -131,6 +132,8 @@ export class RepoUpdatePersistenceOperations {
       externalWorktreeDiscoverySuppressedAt?: Repo['externalWorktreeDiscoverySuppressedAt'] | null
       hiddenAt?: Repo['hiddenAt'] | null
       ghAccount?: GhAccountBinding | null
+      claudeAccountId?: string | null
+      codexAccountId?: string | null
       browserProfileId?: string | null
       agentWorkspaceTrust?: Repo['agentWorkspaceTrust'] | null
     } & ExternalWorktreeImportBase
@@ -214,12 +217,20 @@ export class RepoUpdatePersistenceOperations {
       delete repo.issueSourcePreference
       delete sanitizedUpdates.issueSourcePreference
     }
-    for (const key of ['browserProfileId', 'agentWorkspaceTrust', 'ghAccount'] as const) {
+    const nullClears = [
+      'browserProfileId',
+      'agentWorkspaceTrust',
+      'ghAccount',
+      'externalWorktreeDiscoverySuppressedAt',
+      'hiddenAt'
+    ] as const
+    for (const key of nullClears) {
       if (key in sanitizedUpdates && sanitizedUpdates[key] == null) {
         delete repo[key]
         delete sanitizedUpdates[key]
       }
     }
+    takeAgentAccountPinClears(repo, sanitizedUpdates)
     if ('worktreeBasePath' in sanitizedUpdates && sanitizedUpdates.worktreeBasePath === undefined) {
       delete repo.worktreeBasePath
       delete sanitizedUpdates.worktreeBasePath
@@ -246,21 +257,6 @@ export class RepoUpdatePersistenceOperations {
     ) {
       // Stamp legacy visibility safety once so later toggles retain it.
       repo.externalWorktreeVisibilityLegacy = externalWorktreeVisibilityLegacy
-    }
-    if (
-      'externalWorktreeDiscoverySuppressedAt' in sanitizedUpdates &&
-      (sanitizedUpdates.externalWorktreeDiscoverySuppressedAt === undefined ||
-        sanitizedUpdates.externalWorktreeDiscoverySuppressedAt === null)
-    ) {
-      delete repo.externalWorktreeDiscoverySuppressedAt
-      delete sanitizedUpdates.externalWorktreeDiscoverySuppressedAt
-    }
-    if (
-      'hiddenAt' in sanitizedUpdates &&
-      (sanitizedUpdates.hiddenAt === undefined || sanitizedUpdates.hiddenAt === null)
-    ) {
-      delete repo.hiddenAt
-      delete sanitizedUpdates.hiddenAt
     }
     if (
       'sourceControlAi' in sanitizedUpdates &&

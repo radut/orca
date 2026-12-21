@@ -1,3 +1,5 @@
+import type { AgentAccountPinUpdates } from '../../../shared/agent-accounts/agent-account-pin'
+import { readWorkspaceAccountPinFlag } from '../../accounts/workspace-account-pin-flag'
 import type { CommandHandler } from '../../dispatch/dispatch'
 import { printResult } from '../../output/command-result-output'
 import { withReceiptNext } from '../receipt-next-text'
@@ -32,11 +34,12 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
     // it came from.
     const wakeNote = await readWorkerStartWakeNote(client)
     await refuseAgentServerRoute('worker-start', ctx)
+    const accountPin = await readWorkerAccountPin(ctx)
     if (flags.has('spread')) {
       await runWorkerSpread(ctx, await buildWorkerStartParams(ctx), wakeNote)
       return
     }
-    const params = await buildWorkerStartParams(ctx)
+    const params = { ...(await buildWorkerStartParams(ctx)), ...accountPin }
     // Once a start was sent, the note prints however it ends: started, recovered or thrown.
     const result = await callOrchestrationMutation<WorkerStartAgentReceipt>(
       client,
@@ -124,4 +127,23 @@ export async function keepWorkerOpen(client: RuntimeClient, dispatch: string): P
   } catch (error) {
     return error instanceof RuntimeClientError ? error.code : 'keep_open_failed'
   }
+}
+
+/** `--pin-account`: the host creates the new workspace on it or saves it on the one it resolves.
+ *  `--account` stays the one launch's coordinator account and never touches the workspace. */
+async function readWorkerAccountPin(
+  ctx: Parameters<CommandHandler>[0]
+): Promise<AgentAccountPinUpdates | undefined> {
+  if (!ctx.flags.has('pin-account')) {
+    return undefined
+  }
+  // Account ids belong to one computer, and this command resolves them on the one it reaches.
+  const clash = ['on', 'spread', 'with', 'terminal', 'retry-of'].find((flag) => ctx.flags.has(flag))
+  if (clash) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `--pin-account cannot combine with --${clash}. Set the account on that workspace with orca worktree set --agent <id> --account, or run this worker on one account with --account.`
+    )
+  }
+  return readWorkspaceAccountPinFlag(ctx, getOptionalStringFlag(ctx.flags, 'agent'), 'pin-account')
 }

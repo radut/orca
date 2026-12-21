@@ -2178,6 +2178,12 @@
       "iconPickErrors": {
         "notPng": "Repo icons must be PNG files.",
         "tooLarge": "Repo icon image must be 256KB or smaller."
+      },
+      "agentAccount": {
+        "title": "Account",
+        "description": "New Claude and Codex terminals, chats, automations and workers in this project use this account, whatever account is active elsewhere. A workspace can choose its own in its details.",
+        "saveFailed": "Couldn't save the account. The Orca on this project's host may need an update.",
+        "none": "No saved Claude or Codex accounts this project can use. Add one in Settings → AI Provider Accounts on the computer that runs it. SSH and WSL projects use the sign-in on that machine."
       }
     },
     "editor": {
@@ -28734,6 +28740,7 @@
       "notSignedIn": "{{agent}} is out of usage. Your other accounts need signing in again before Orca can switch.",
       "couldNotCheck": "Couldn't check the other {{agent}} accounts, so this chat stays on this one.",
       "historyCannotMove": "{{agent}} is out of usage, but this chat can't continue on another account. Start a new chat to use one.",
+      "workspacePinned": "{{agent}} is out of usage on the account this workspace is set to use, so Orca didn't switch it. Choose another account for the workspace or its project to continue.",
       "staysOnProfile": "This chat stays on {{from}}. New chats use {{to}}.",
       "onwardMoved": "{{from}} isn't signed in. Switched to {{to}}.",
       "onwardStopped": "{{from}} isn't signed in, and no other {{agent}} account is ready. Sign in to {{from}} to continue."
@@ -29097,6 +29104,15 @@
         "keyring": "API key saved by Vibe in the system keyring",
         "oidc": "Vibe browser sign-in"
       }
+    },
+    "pin": {
+      "followActive": "Active account ({{account}})",
+      "followActiveDefault": "Active account",
+      "removedAccount": "Removed account",
+      "followProject": "Project account ({{account}})"
+    },
+    "workspacePin": {
+      "updateRemote": "Update Orca on that computer to choose the account this workspace uses."
     }
   },
   "fileSearch": {
@@ -29497,6 +29513,10 @@
         "provisionFailed": "The VM was not created, or creation was interrupted. Open Settings to destroy or remove it."
       },
       "suspendFailed": "Failed to suspend VM workspace"
+    },
+    "account": {
+      "title": "Account",
+      "help": "New Claude and Codex sessions in this workspace use this account instead of the project’s."
     }
   },
   "tabHoverCard": {
@@ -31001,7 +31021,12 @@
     "agents": "Agents",
     "openIn": "Open in",
     "surfaceChat": "Chat",
-    "surfaceTerminal": "Terminal"
+    "surfaceTerminal": "Terminal",
+    "projectAccount": "Account",
+    "projectAccountLabel": "{{agent}} account for this project",
+    "projectAccountWorkspaceHint": "Saved for this project. This workspace uses {{account}}, set in its details.",
+    "projectAccountHint": "Saved for this project. New sessions here use it, in a terminal or a chat.",
+    "projectAccountSaveFailed": "Could not save the account. Pick it again to retry."
   },
   "automations": {
     "externalManagers": {
