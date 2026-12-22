@@ -36311,8 +36311,7 @@
       "error": "코디네이터가 응답하지 않았습니다: {{reason}}",
       "loading": "플릿을 읽는 중…",
       "sectionError": "사용할 수 없음: {{reason}}",
-      "unreadable": "코디네이터의 응답을 이 Orca가 읽을 수 없습니다. 양쪽 모두 Orca를 업데이트하세요.",
-      "titleOf": "{{name}}의 플릿"
+      "unreadable": "코디네이터의 응답을 이 Orca가 읽을 수 없습니다. 양쪽 모두 Orca를 업데이트하세요."
     },
     "tab": {
       "hosts": "호스트 ({{n}})",
