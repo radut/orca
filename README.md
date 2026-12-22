@@ -1,5 +1,5 @@
 > [!NOTE]
-> **This is a fork of [stablyai/orca](https://github.com/stablyai/orca).** `main` here is the current fork build (1.4.317+radut.202612211749): upstream main plus every patch of this fork, including the worker fleet ([stablyai/orca#60519](https://github.com/stablyai/orca/pull/60519)).
+> **This is a fork of [stablyai/orca](https://github.com/stablyai/orca).** `main` here is the current fork build (1.4.318+radut.202612220413): upstream main plus every patch of this fork, including the worker fleet ([stablyai/orca#60519](https://github.com/stablyai/orca/pull/60519)).
 > **Download:** [latest release](https://github.com/radut/orca/releases/latest): macOS `.dmg` (Apple silicon) and Linux `.deb` (x64), each with its `.sha256`. Installed builds update themselves from [radut.github.io/orca](https://radut.github.io/orca/latest).
 > **How to set it up:** [Get started](https://pub.radut.dev/orca-get-started.html) (install, pair worker computers, start workers, phone). Fork builds are not official Orca releases.
 <h1 align="center">

@@ -9,7 +9,15 @@ import {
   readUsageLimitCandidateSessions,
   type HostUsageLimitCut
 } from './structured-agent-session-usage-limit-chain'
-import { isUsageLimitChatOpen } from './structured-agent-session-usage-limit-disposition'
+import type { UsageLimitAccountHolds } from './structured-agent-session-usage-limit-account-hold'
+import {
+  type UsageLimitContinueAttempt,
+  isUsageLimitChatOpen
+} from './structured-agent-session-usage-limit-disposition'
+import {
+  usageLimitMailHoldUpdater,
+  type UsageLimitMailHoldWake
+} from './structured-agent-session-usage-limit-mail-hold'
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import { agentSessionRunLaunchFence } from '../../../../shared/agent-session/lifecycle/agent-session-run-placement'
 import { structuredAgentSessionChildHasOpenWork } from '../termination/structured-agent-session-idle-sweep'
@@ -27,9 +35,17 @@ import {
   type ScheduledSendReleaseDeps
 } from './structured-agent-session-scheduled-sends'
 export type { AccountSwitchVerdict } from './structured-agent-session-switch-verdicts'
+export type { UsageLimitMailHoldWake } from './structured-agent-session-usage-limit-mail-hold'
 
 export type UsageLimitSweepDeps = UsageLimitContinueDeps & {
   accountSwitch?: ReturnType<typeof createAccountSwitchController>
+  updateMailHold?: (
+    id: string,
+    saved: HostUsageLimitCut,
+    cut: HostUsageLimitCut,
+    holds: UsageLimitAccountHolds,
+    attempts: ReadonlyMap<string, UsageLimitContinueAttempt>
+  ) => UsageLimitMailHoldWake | undefined
   unopenedRoots?: UnopenedRootRecovery
   stopRootCommits?: () => void
   /** Rides the sweep's timer: other host-held sends that wait for a time. */
@@ -49,6 +65,7 @@ export function start(
   host: Parameters<typeof usageLimitContinueHostCalls>[0] &
     Pick<ScheduledSendReleaseDeps, 'queuedMessageSend'> & {
       reconcileRestartLeases?: () => Promise<void>
+      wakeQueuedMessages: (id: string) => void
     },
   {
     conversationDelivery,
@@ -150,6 +167,7 @@ export function start(
     ),
     agentBusy,
     hasLiveAgent: (id) => context.sessions.get(id)?.child != null,
+    updateMailHold: usageLimitMailHoldUpdater(context, host),
     unopenedRoots,
     stopRootCommits: db.onSessionCommit(unopenedRoots.committed),
     onTick: scheduledSends.tick,

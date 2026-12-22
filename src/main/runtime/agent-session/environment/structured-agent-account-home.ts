@@ -74,6 +74,8 @@ export type StructuredCodexLaunchHomeInput = {
   launchEnv: NodeJS.ProcessEnv
   worktreeId?: string
   pollWindowsSandboxMarker?: boolean
+  assertHome?: (home: string | null) => void | Promise<void>
+  reusePreparedLaunch?: boolean
 }
 
 export type StructuredCodexAccountHomeDeps = {

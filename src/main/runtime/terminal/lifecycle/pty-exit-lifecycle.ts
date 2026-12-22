@@ -82,6 +82,7 @@ export abstract class OrcaRuntimeWithOnPtyExit extends RuntimeTerminalWorkerMode
       exitCode < 0 &&
       options.hostExitConfirmed !== true
     forgetAgyTerminalAuthority(ptyId)
+    this.codeBlockRuns.forgetPty(ptyId)
     // Why: collect before retirePtyAgentLaunchAuthority, which deletes the restored-authority
     // receipt a receipt-only pane's key comes from.
     const exitPaneKeys = this.collectAgentStatusPaneKeysForPty(ptyId)
@@ -178,6 +179,7 @@ export abstract class OrcaRuntimeWithOnPtyExit extends RuntimeTerminalWorkerMode
       this.terminalViewSubscribers.clearSubscribers(ptyId)
       this.mainDaemonAttachments.forget(ptyId)
       this.mobileDisplayModes.delete(ptyId)
+      this.mobileDisplayModeChoices.delete(ptyId)
       this.resizeListeners.delete(ptyId)
       this.lastRendererSizes.delete(ptyId)
       this.releaseRecentPtyOutput(ptyId, pty)
@@ -217,7 +219,7 @@ export abstract class OrcaRuntimeWithOnPtyExit extends RuntimeTerminalWorkerMode
         retirement = this.flushRetainedPaneGrid(ptyId)
       }
       this.dropLayoutQueue(ptyId)
-      this.freshSubscribeGuard.delete(ptyId)
+      this.freshSubscribeGuard.clear(ptyId)
       this.cancelPendingDriverMutations(ptyId)
       // Cold restore can reuse ids during delayed Enter; revoke it before it injects into a replacement.
       this.orchestrationMailboxNotifications.retirePty(ptyId)

@@ -4312,7 +4312,8 @@
     },
     "nativeChatView": {
       "loading": "Loading conversation…",
-      "linkedMessageMissing": "Couldn’t find that message."
+      "linkedMessageMissing": "Couldn’t find that message.",
+      "sendInRoom": "Send messages in the group chat."
     },
     "contentState": {
       "connectingTo": "Connecting to {{host}}…",
@@ -4574,7 +4575,8 @@
       "removeImage": "Remove image",
       "uploadingFile": "Uploading {{name}}",
       "removeFile": "Remove {{name}}",
-      "uploadingImage": "Uploading image"
+      "uploadingImage": "Uploading image",
+      "imageNumber": "Image #{{number}}"
     },
     "useImageUpload": {
       "imageCountLimit": "Up to {{max}} images per message. Remove other images or split the screenshot.",
@@ -4665,6 +4667,8 @@
       "waiting": "Sends when the desktop is back",
       "behind": "Waiting — a message ahead needs attention",
       "closed": "Not sent before Orca closed",
+      "member": "Send this message in the group chat.",
+      "unsent": "Unsent",
       "agentGone": "Not sent: the agent had stopped. Tap Send to send it now",
       "waitingForAgent": "Sends when the agent is running again"
     },

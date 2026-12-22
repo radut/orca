@@ -1,3 +1,4 @@
+import { replaceCodexAuth } from '../../codex/structured/launch/codex-auth-epoch'
 import { randomUUID } from 'node:crypto'
 import { copyFileSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
@@ -200,10 +201,12 @@ export class CodexAccountRegistration {
     }
     try {
       await login(stagingHomePath)
-      await this.dependencies.managedHomes.importAuthFromHome(
-        stagingHomePath,
-        managedHomePath,
-        accountId
+      await replaceCodexAuth(managedHomePath, () =>
+        this.dependencies.managedHomes.importAuthFromHome(
+          stagingHomePath,
+          managedHomePath,
+          accountId
+        )
       )
     } finally {
       try {

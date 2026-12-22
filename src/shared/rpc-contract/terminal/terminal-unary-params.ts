@@ -11,6 +11,8 @@ import {
   listSupportedWindowsShellOverrides
 } from '../../shell/launch/windows-terminal-shell'
 
+import { TerminalHandle } from './terminal-handle-params'
+
 export * from './terminal-handle-params'
 
 // Refuse at the authoritative host boundary instead of returning an opaque relay spawn failure.
@@ -137,6 +139,8 @@ export const AgentTeamsPrepareLaunch = lazyZodSchema(() =>
   z.object({
     paneKey: requiredString('Missing pane key'),
     env: z.record(z.string(), z.string()).optional(),
+    argv: z.array(z.string()).optional(),
+    cwd: OptionalString,
     prepareAuth: z.boolean().optional()
   })
 )
@@ -151,5 +155,12 @@ export const TerminalRunCodeBlock = lazyZodSchema(() =>
     worktree: requiredString('Missing worktree selector'),
     script: requiredString('Missing script'),
     shell: z.enum(['bash', 'zsh', 'sh'])
+  })
+)
+
+// Whether the host saw a run's start mark in its own terminal's output stream.
+export const TerminalCodeBlockRunStarted = lazyZodSchema(() =>
+  TerminalHandle.extend({
+    mark: z.string().regex(/^__orca_run_[0-9a-f]{32}$/, 'Invalid run mark')
   })
 )
