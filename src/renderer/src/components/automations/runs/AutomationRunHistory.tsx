@@ -298,7 +298,7 @@ export function AutomationRunHistory({
                     }}
                   >
                     <AutomationRunIdentityCell run={run} />
-                    <AutomationRunResultCell status={run.status} />
+                    <AutomationRunResultCell status={run.status} session={run.session} />
                     <AutomationRunWorkspaceCell display={workspaceLabel} />
                     <AutomationRunSpendCell
                       estimatedCostUsd={run.usage?.estimatedCostUsd}
