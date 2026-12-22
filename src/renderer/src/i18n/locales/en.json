@@ -25965,6 +25965,28 @@
       "groupMember": {
         "sendInRoom": "Send messages in the group chat."
       },
+      "markdownExport": {
+        "exportAction": "Export as Markdown…",
+        "copyAction": "Copy as Markdown",
+        "commandDescription": "Export this chat as Markdown",
+        "argumentHint": "[file name]",
+        "copied": "Chat copied as Markdown",
+        "saved": "Chat exported",
+        "failed": "Unable to export this chat",
+        "untitled": "Chat",
+        "user": "User",
+        "assistant": "Assistant",
+        "agent": "Agent",
+        "model": "Model",
+        "date": "Date",
+        "toolDone": "done",
+        "toolFailed": "failed",
+        "toolNoResult": "no result",
+        "imageOmitted": "image omitted",
+        "linesOmitted_one": "… {{count}} more line",
+        "linesOmitted_other": "… {{count}} more lines",
+        "linesOmitted": "… {{count}} more lines"
+      },
       "agentPresence": {
         "exited": "{{agent}} is no longer running in this terminal. Sending is paused so nothing is typed into the shell.",
         "exitedWithCode": "{{agent}} exited (exit {{code}}). Sending is paused so nothing is typed into the shell.",
@@ -30577,6 +30599,7 @@
       "editorNavigateBack": "Navigate back",
       "editorNavigateForward": "Navigate forward",
       "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
+      "chatExportMarkdown": "Export chat as Markdown",
       "needsYouNext": "Next that needs you"
     },
     "group": {
