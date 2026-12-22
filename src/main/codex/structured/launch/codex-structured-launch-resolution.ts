@@ -1,5 +1,6 @@
 import { launchAccountFencedError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { sharedCodexServerPool } from '../../app-server/shared-servers/codex-shared-server-pool'
+import { withSharedInstructions } from '../../../../shared/agent-instructions/shared-instructions'
 import { waitForConfirmedCodexThreadUnload } from '../../app-server/codex-thread-closings'
 import { KeptProviderRelayUnreachableError } from '../../../provider-relay/app-provider-relays'
 import { deliverHostMcpServers } from '../../../mcp-servers/session-host-mcp-delivery'
@@ -149,17 +150,6 @@ async function readCodexStructuredInvocation(
   return { ...invocation, environment }
 }
 
-export function withLaunchModel(
-  resolved: CodexStructuredLaunch,
-  options: Readonly<Record<string, string>> | undefined
-): CodexStructuredLaunch {
-  if (options === undefined) {
-    return resolved
-  }
-  const { model: _savedNextModel, ...settings } = resolved
-  return { ...settings, ...(options.model ? { model: options.model } : {}) }
-}
-
 /** Derive resume identity from the durable record and the account from the selection. */
 export function codexStructuredLaunchPart(
   deps: CodexStructuredLaunchPartDeps
@@ -236,8 +226,9 @@ export function codexStructuredLaunchPart(
       })
     }
     const linkedSkills = await basis.linkedSkills()
-    const developerInstructions = await basis.instructions(
-      linkedSkillsSection(linkedSkills.projects, [])
+    const developerInstructions = withSharedInstructions(
+      await basis.instructions(linkedSkillsSection(linkedSkills.projects, [])),
+      basis.sharedInstructions?.() ?? null
     )
     // Codex merges a same-named server from Orca into one of its own, so that one runs alone.
     // Its tools may take the daemon's front unless the run is kept on a shared server, which has

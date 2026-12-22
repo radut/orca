@@ -97,6 +97,8 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
     linkedSkills: string | null,
     eachStart: boolean
   ) => Promise<string | null>
+  /** The host owner's standing instructions for a session (`sharedInstructionsFor`); null adds none. */
+  resolveSessionSharedInstructions?: (record: AgentSessionRecord) => string | null
   /** See `StructuredAgentLaunchSources.readOnlySession`. */
   readOnlySession?: (sessionId: string) => ReadOnlySessionMode | null
   /** See `StructuredAgentLaunchSources.prepareLaunch`. */
