@@ -3,9 +3,9 @@ import type { AppState } from '../../types'
 import type { DiffComment } from '../../../../../shared/file-review/diff-comment-types'
 import {
   createDeliveredDiffCommentMatcher,
-  matchesDeliveredDiffComment,
   type DiffCommentDeliverySnapshot
 } from '../../../../../shared/file-review/diff-comment-mutation'
+import { createDeliveredCleanup } from '../../../../../shared/file-review/diff-comment-delivered-hand-over'
 import { readOwnedDiffComments, type DiffCommentOwner } from './diff-comment-owner'
 import { writeDiffCommentsToHost } from './diff-comment-host-write'
 import {
@@ -26,6 +26,8 @@ export function enqueueDeliveredDiffCommentCleanup(
   owner: DiffCommentOwner,
   snapshots: readonly DiffCommentDeliverySnapshot[]
 ): Promise<void> {
+  // The list as the cleanup was asked for; a later local removal must not be undone by its answer.
+  const askedWith = readOwnedDiffComments(get(), owner) ?? []
   return enqueueDiffCommentHostWrite(owner, async () => {
     if (!readOwnedDiffComments(get(), owner)) {
       throw new Error('The workspace copy is gone; review notes were not saved.')
@@ -40,18 +42,32 @@ export function enqueueDeliveredDiffCommentCleanup(
     if (saved.some(createDeliveredDiffCommentMatcher(snapshots))) {
       throw new DeliveredCleanupNotAppliedError()
     }
-    const expected = new Map(snapshots.map((note) => [note.id, note]))
+    const cleanup = createDeliveredCleanup(snapshots)
     const authoritative = new Map(saved.map((note) => [note.id, note]))
+    // Rule: a cleaned note takes in the host's later notes of its chain that this list did not hold
+    // when the cleanup was asked for; one listed then and gone now was removed here, so it stays gone.
+    const chainNotes = saved.filter((note) => note.aiReview?.handOver)
+    const listedThen = new Set(chainNotes.length > 0 ? askedWith.map((note) => note.id) : [])
+    const unlisted = chainNotes.filter((note) => !listedThen.has(note.id))
     const reconcile = (notes: DiffComment[]): DiffComment[] | null => {
+      const listed = new Set(notes.map((note) => note.id))
       let changed = false
       const next = notes.flatMap((note) => {
-        const snapshot = expected.get(note.id)
-        if (!snapshot || !matchesDeliveredDiffComment(note, snapshot)) {
+        if (!cleanup.touches(note)) {
           return [note]
         }
         changed = true
+        const root = note.aiReview?.handOver?.root ?? note.id
+        const count = note.aiReview?.handOver?.count ?? 0
+        const later = unlisted.filter(
+          (other) =>
+            !listed.has(other.id) &&
+            other.aiReview?.handOver?.root === root &&
+            other.aiReview.handOver.count > count
+        )
+        later.forEach((other) => listed.add(other.id))
         const current = authoritative.get(note.id)
-        return current ? [current] : []
+        return [...(current ? [current] : []), ...later]
       })
       return changed ? next : null
     }
