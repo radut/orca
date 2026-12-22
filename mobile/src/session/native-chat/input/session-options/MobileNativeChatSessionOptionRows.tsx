@@ -341,13 +341,20 @@ export function selectItemRow(
       key={item.value}
       title={copy.label}
       wrapTitle={descriptor.category === 'model' || descriptor.id === 'model'}
-      subtitle={copy.description}
+      subtitle={
+        item.managed
+          ? t(
+              'chat.sessionOptionRows.blockedByOrganization',
+              "Blocked by your organization's policy on this host"
+            )
+          : copy.description
+      }
       leading={choiceLeading ? (choiceLeading(item.value) ?? null) : undefined}
       value={
         showLegacyTag && item.legacy ? t('chat.sessionOptionRows.legacyTag', 'Legacy') : undefined
       }
       selected={item.value === marked}
-      disabled={disabled || !descriptor.settable}
+      disabled={disabled || !descriptor.settable || item.managed === true}
       onPress={() => onSetOption(item.value)}
     />
   )

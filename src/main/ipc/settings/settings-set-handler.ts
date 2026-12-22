@@ -4,6 +4,7 @@ import {
   pendingAgentHookBirthProof
 } from '../../agent-hooks/installation/agent-hook-birth-proof'
 import { prepareAgentCliConsent } from '../../agent-cli-update/agent-cli-consent'
+import { keepOwnDisabledAgents } from '../../orca-profiles/managed-policy/managed-runtime-policy'
 import type { IpcMainInvokeEvent } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
@@ -74,6 +75,10 @@ export async function handleSettingsSet(
   const changesCli =
     'agentCliUpdateMode' in sanitizedArgs || 'checkAgentCliUpdates' in sanitizedArgs
   const saveConsent = changesCli ? prepareAgentCliConsent(store, sanitizedArgs) : undefined
+  Object.assign(
+    sanitizedArgs,
+    keepOwnDisabledAgents(sanitizedArgs, store.getSettings().disabledTuiAgents)
+  )
   if ('automaticUpdateMode' in sanitizedArgs) {
     Object.assign(
       sanitizedArgs,

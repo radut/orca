@@ -11,6 +11,7 @@ import {
 import { registerLazySettingsImportAndAppIconHandlers } from './lazy-settings-import-and-app-icon-ipc'
 import type { AgentAwakeService } from '../../power/agent-awake-service'
 import { normalizeComputerAwakeMode } from '../../../shared/app-lifecycle/computer-awake-mode'
+import { showManagedDisabledAgents } from '../../orca-profiles/managed-policy/managed-runtime-policy'
 import { applyAutomaticUpdatesSetting } from '../../updater/updater-service-slot'
 import { readSettingsWithRuntimeEnvironmentPreference } from '../runtime-environments/catalog/runtime-environment-preference'
 import { getRuntimeEnvironmentRegistryRoot } from '../runtime-environments/catalog/runtime-environment-registry-root'
@@ -71,11 +72,14 @@ export function registerSettingsHandlers(
           : {})
       })
     }
-    const rendererUpdates =
+    const codexUpdates =
       'experimentalSharedCodexServers' in updates ||
       'experimentalSharedCodexServersUserSet' in updates
         ? { ...updates, experimentalSharedCodexServers: sharedCodexServersEnabled(settings) }
         : updates
+    const rendererUpdates = codexUpdates.disabledTuiAgents
+      ? showManagedDisabledAgents(codexUpdates)
+      : codexUpdates
     for (const window of BrowserWindow.getAllWindows()) {
       const isOrigin =
         originWebContentsId !== undefined && window.webContents.id === originWebContentsId
@@ -91,7 +95,7 @@ export function registerSettingsHandlers(
     while (pendingRailSaves.size) {
       await Promise.allSettled(pendingRailSaves)
     }
-    return withEffectiveSharedCodexServersSetting(store.getSettings())
+    return showManagedDisabledAgents(withEffectiveSharedCodexServersSetting(store.getSettings()))
   }
   ipcMain.handle('settings:get', async () => {
     await readSettingsWithRuntimeEnvironmentPreference(store, registryRoot())
