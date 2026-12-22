@@ -43,6 +43,8 @@ export function ignoresRemoteSelection(
 export function hostFlagNamesFleetHost(commandPath: readonly string[]): boolean {
   return (
     commandPath[0] === 'orchestration' &&
-    ['host-set', 'host-role', 'host-repo-link', 'host-repo-links'].includes(commandPath[1] ?? '')
+    ['host-set', 'host-role', 'host-remove', 'host-repo-link', 'host-repo-links'].includes(
+      commandPath[1] ?? ''
+    )
   )
 }
