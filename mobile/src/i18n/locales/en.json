@@ -384,6 +384,7 @@
       "launchFooter": "Arguments and environment variables this computer adds when it starts the agent. Saved values stay on the computer.",
       "launchTitle": "Launch settings",
       "next": "Next",
+      "readFailed": "Couldn’t load this computer’s agent settings.",
       "remove": "Remove",
       "replace": "Replace value",
       "replaceValue": "Saved value · enter to replace",
