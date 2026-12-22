@@ -1478,6 +1478,7 @@
     "credentialGateway.reset",
     "credentialGateway.certPut",
     "orchestration.fleetHostMemory",
+    "orchestration.fleetHostResourceHistory",
     "orchestration.workerImageGet",
     "orchestration.workerImageSet",
     "orchestration.workerChartSet",
