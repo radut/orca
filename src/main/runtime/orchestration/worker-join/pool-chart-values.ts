@@ -50,6 +50,7 @@ export function renderPoolChartValues(
     [['join', 'existingSecret'], joinSecretName(pool)],
     [['join', 'key'], JOIN_SECRET_KEY],
     [['resources'], poolResources(pool.size)],
+    [['persistence', 'enabled'], pool.persistentStorage ?? true],
     [['persistence', 'storageClass'], pool.storageClass ?? ''],
     [['persistence', 'size'], `${pool.storageGib}Gi`]
   ]
@@ -105,8 +106,14 @@ helm upgrade --install ${pool.name} ./chart --namespace ${pool.namespace}
 - \`join-secret.yaml\` holds the join link. Keep it out of git: apply it as is, or put its \`${JOIN_SECRET_KEY}\` value into
   your secret manager as Secret \`${joinSecretName(pool)}\` in namespace \`${pool.namespace}\`.
 - \`chart/values.yaml\` has no secret, so the chart can live in git and be deployed by Argo CD or Flux.
-- Scale with \`--set replicas=N\`; the pool has ${pool.maxMembers} seats. A member keeps its seat across restarts
-  while its volume stays.
+- Scale with \`--set replicas=N\`; the pool has ${pool.maxMembers} seats (one per pod). ${
+    pool.persistentStorage === false
+      ? 'Pods use temporary disk: a restarted pod starts empty, takes its old seat again and its work moves to another host.'
+      : 'A member keeps its seat and its work across restarts while its volume stays.'
+  }
+- The image is fixed in \`chart/values.yaml\`. To move to a newer one, download the chart again from Orca (it carries
+  the pool's image; "Use current worker image" on the pool in Orca sets the coordinator's) and run the
+  \`helm upgrade\` above.
 - To take a member away, drain or remove it in Orca and scale down. A member removed without scaling down is
   retired and does not join again.
 - Downloading the chart again from Orca makes a new link and revokes the pool's earlier links; members that

@@ -8,7 +8,9 @@ import { withHostFits } from '../hosts/host-fit-inputs'
 import { waitingStarts } from '../hosts/host-placement-wait'
 import { listRegisteredHosts } from '../hosts/host-registry'
 import { listProjectLimitStatus } from '../hosts/project-limit-admin'
-import { hostRoom } from '../../../../shared/orchestration/hosts/host-resource-fit'
+import { hostFullReason, hostRoom } from '../../../../shared/orchestration/hosts/host-resource-fit'
+import { startNeeds } from '../hosts/host-start-needs'
+import { observedRamMib } from '../db/hosts/work-usage-store'
 import type {
   FleetHost,
   FleetHostJob,
@@ -77,10 +79,12 @@ async function readHosts(runtime: OrcaRuntimeService): Promise<FleetHost[]> {
     const view = fleetJobView(job)
     jobs.set(job.environmentId, [...(jobs.get(job.environmentId) ?? []), view])
   }
+  // What an agent start with no sizing of its own would ask for now.
+  const nextStart = startNeeds({}, (kind) => observedRamMib(db, kind)).needs
   return withHostFits(db, listed, {}).map(
     ({ probeError: _probeError, logins: _logins, fit, ...host }) => ({
       ...host,
-      ...(fit ? { room: hostRoom(fit) } : {}),
+      ...(fit ? { room: { ...hostRoom(fit), full: hostFullReason(host, fit, nextStart) } } : {}),
       lease: leaseView(leases.get(host.environmentId)),
       workers: listFleetHostWorkers(db, host.environmentId),
       jobs: jobs.get(host.environmentId) ?? [],
