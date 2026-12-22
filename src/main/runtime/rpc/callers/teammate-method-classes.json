@@ -1417,6 +1417,7 @@
     "terminal.restartAgent",
     "terminal.codeBlockRunSupport",
     "terminal.runCodeBlock",
+    "terminal.codeBlockRunStarted",
     "accounts.loginSlots",
     "accounts.loginSlotsConvert",
     "accounts.loginSlotsRevert",
