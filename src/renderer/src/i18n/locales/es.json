@@ -37007,8 +37007,7 @@
       "error": "El coordinador no respondió: {{reason}}",
       "loading": "Leyendo la flota…",
       "sectionError": "No disponible: {{reason}}",
-      "unreadable": "El coordinador respondió en un formato que este Orca no puede leer. Actualiza Orca en ambos lados.",
-      "titleOf": "Flota de {{name}}"
+      "unreadable": "El coordinador respondió en un formato que este Orca no puede leer. Actualiza Orca en ambos lados."
     },
     "tab": {
       "hosts": "Hosts ({{n}})",
