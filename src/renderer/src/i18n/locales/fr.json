@@ -36990,8 +36990,7 @@
       "hostStopped": "{{host}} est arrêté. Démarrez-le sur {{machine}} pour utiliser ces redirections.",
       "hostAsleep": "{{host}} est en veille. Ces redirections fonctionneront à nouveau dès son réveil : ouvrez un terminal dessus pour le réveiller.",
       "hostNeedsUpdate": "{{host}} doit être mis à jour sur {{machine}} pour que ces redirections fonctionnent."
-    },
-    "transcriptUnavailable": "Transcription indisponible"
+    }
   },
   "rightSidebar": {
     "loadingNamedPanel": "Chargement de {{panel}}…",

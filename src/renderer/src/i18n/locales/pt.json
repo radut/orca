@@ -36872,8 +36872,7 @@
       "hostStopped": "{{host}} está parado. Inicie-o em {{machine}} para usar estes encaminhamentos.",
       "hostAsleep": "{{host}} está suspenso. Estes encaminhamentos voltam a funcionar assim que ele for despertado: abra um terminal nele para despertá-lo.",
       "hostNeedsUpdate": "{{host}} precisa de uma atualização em {{machine}} para que estes encaminhamentos funcionem."
-    },
-    "transcriptUnavailable": "Transcrição indisponível"
+    }
   },
   "rightSidebar": {
     "loadingNamedPanel": "Carregando {{panel}}…",

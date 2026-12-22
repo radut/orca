@@ -36198,8 +36198,7 @@
       "hostStopped": "{{host}} ist gestoppt. Starte den Host auf {{machine}}, um diese Weiterleitungen zu nutzen.",
       "hostAsleep": "{{host}} befindet sich im Ruhezustand. Diese Weiterleitungen funktionieren wieder, sobald er aufgeweckt wird: Öffne ein Terminal darauf, um ihn aufzuwecken.",
       "hostNeedsUpdate": "{{host}} benötigt ein Update auf {{machine}}, bevor diese Weiterleitungen funktionieren."
-    },
-    "transcriptUnavailable": "Transkript nicht verfügbar"
+    }
   },
   "rightSidebar": {
     "loadingNamedPanel": "{{panel}} wird geladen…",
