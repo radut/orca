@@ -1,62 +1,20 @@
 // The workers a restart resume holds: each reopens or binds once, and ends bound or given up.
 
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import type { RuntimeTerminalPromptSubmitHold } from '../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
+import type { WorkerAccountGrantRefValue } from '../../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import { continueResumedWorker } from './resumed-worker-continue'
-import type { OrchestrationDb } from '../../db/orchestration-db'
+import type { TerminalWorkerRestartResumeDeps } from './restart-resume-deps'
 import {
   isWorkerRestartResumeOpen,
   rebindRestartedWorkerTerminal,
   type WorkerRestartResumeClaim
 } from '../../db/worker-dispatch/worker-restart-resume'
-import type { WorkerResumeSession } from '../../db/dispatch-context/worker-follow-up-lineage'
 
 /** A reopen that never answers is a lost worker, not a coordinator left waiting. */
 export const RESTART_RESUME_REOPEN_WAIT_MS = 90_000
 /** Conversations reopened at once; a restart that took many workers starts them a few at a time. */
 const RESTART_RESUME_REOPEN_CONCURRENCY = 3
 
-export type TerminalWorkerRestartResumeDeps = {
-  getDb: () => OrchestrationDb | null
-  resumeWorkOnRestart: () => boolean
-  /** Resumes the conversation in a new terminal of the workspace; null when it cannot. */
-  reopen: (
-    worktreeId: string,
-    session: WorkerResumeSession,
-    mutationId: string
-  ) => Promise<{ handle: string } | null>
-  terminalAuthority: (
-    handle: string
-  ) => { paneKey: string; processIncarnation: string; hostScope?: string } | null
-  handleForPane: (paneKey: string) => string | null
-  /** What this pane's live agent runs, as far as its hooks have said. */
-  paneConversation: (paneKey: string, sessionId: string) => 'own' | 'other' | 'unknown'
-  /** The conversations this pane's live agent reported. */
-  paneSessions: (paneKey: string) => readonly string[]
-  /** Resolves once the resumed agent's composer takes input; false when it never does. */
-  waitForAgentReady: (handle: string, agent: TuiAgent) => Promise<boolean>
-  /** False when the agent provably did not start the turn; the hold when Orca left it unsubmitted. */
-  sendPrompt: (
-    handle: string,
-    prompt: string,
-    operationId: string
-  ) => Promise<boolean | { withheldFor: RuntimeTerminalPromptSubmitHold }>
-  /** The continue prompt waits unsent behind a dialog or typing: its coordinator is told once. */
-  reportContinueWithheld: (
-    dispatchId: string,
-    handle: string,
-    hold: RuntimeTerminalPromptSubmitHold
-  ) => Promise<void>
-  /** A terminal this resume opened for a Dispatch that settled meanwhile; nobody owns its agent. */
-  closeTerminal: (handle: string) => Promise<unknown>
-  /** Decides again a rest the worker's report was held back for; no wait outlives its lost terminal. */
-  decideHeldRest: (dispatchId: string) => void
-  /** The resumed worker is up but could not be asked to continue: its coordinator hears it rests. */
-  reportResting: (paneKey: string) => Promise<void>
-  /** A resume now waits on a person: the restart offer is read again where it is shown. */
-  offersChanged: () => void
-  setTimer: (run: () => void, delayMs: number) => { cancel: () => void }
-}
+export type { HomeAnswer, TerminalWorkerRestartResumeDeps } from './restart-resume-deps'
 
 export type PaneRestartOwner = {
   exited: boolean
@@ -84,6 +42,11 @@ export type HeldWorker = {
   settled?: (resumed: boolean) => void
   /** That Resume's answer, which a repeat Resume shares. */
   answer?: Promise<boolean>
+  /** Waiting on its home's answer before the pane that came back takes the Dispatch. */
+  awaitingHome?: true
+  /** An account switch: the grant it reopens on, and its own reopen key per switch. */
+  switchTo?: WorkerAccountGrantRefValue
+  mutationId?: string
 }
 
 export abstract class RestartResumeHolds {
@@ -169,10 +132,20 @@ export abstract class RestartResumeHolds {
       return false
     }
     this.reopening.add(dispatchId)
+    const gate = this.deps.homeAnswer?.(dispatchId) ?? null
+    const answer = gate ? await gate : null
+    if (answer && (answer.verdict === 'superseded' || !this.held.has(dispatchId))) {
+      // The home moved it on while this host was gone: it never starts here.
+      this.reopening.delete(dispatchId)
+      this.giveUp(dispatchId)
+      answer.settle()
+      return false
+    }
     await this.reopenSlot()
     try {
       return await this.reopenNow(dispatchId, worker)
     } finally {
+      answer?.settle()
       this.reopening.delete(dispatchId)
       this.reopensRunning -= 1
       this.reopenQueue.shift()?.()
@@ -200,7 +173,13 @@ export abstract class RestartResumeHolds {
       return Promise.resolve(false)
     }
     const { worktreeId, session } = worker.claim
-    const reopened = this.deps.reopen(worktreeId, session, `${dispatchId}:restart-resume`)
+    const reopened = this.deps.reopen(
+      worktreeId,
+      session,
+      worker.mutationId ?? `${dispatchId}:restart-resume`,
+      dispatchId,
+      worker.switchTo
+    )
     let timedOut: (() => void) | undefined
     const timer = this.deps.setTimer(() => {
       console.warn('[orchestration] resuming a terminal worker after a restart timed out', {
