@@ -38,16 +38,17 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     isCurrent: () => boolean
   ): Promise<void> {
     if (this.server) {
+      this.hookPaneAgent = options?.hookPaneAgent ?? this.hookPaneAgent
       if (options?.statusHooksEnabled !== undefined) {
-        this.setStatusHooksEnabled(options.statusHooksEnabled)
+        this.setStatusHooksEnabled(options.statusHooksEnabled, options.allowLocalHook)
       }
       return
     }
+    this.hookPaneAgent = options?.hookPaneAgent
+    this.allowLocalHook = options?.allowLocalHook
     this.statusHooksEnabled = options?.statusHooksEnabled !== false
 
-    if (options?.env) {
-      this.env = options.env
-    }
+    this.env = options?.env || this.env
     if (options?.userDataPath) {
       // Namespace dev endpoints per instance; packaged endpoints stay stable for PTY reconnect.
       this.configureEndpointPaths(options.userDataPath, options.endpointNamespace)
@@ -109,7 +110,9 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
           res.end()
           return
         }
-        const claudeReply = await this.claudeViewRouteReply(pathname, body)
+        const claudeReply = this.acceptsClaudeRoute(body)
+          ? await this.claudeViewRouteReply(pathname, body)
+          : null
         if (claudeReply) {
           res.writeHead(200, { 'content-type': 'application/json' })
           res.end(JSON.stringify(claudeReply))
@@ -122,7 +125,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
           return
         }
         if (pathname === CLAUDE_STATUSLINE_PATHNAME) {
-          const form = readClaudeStatusLineForm(body)
+          const form = this.acceptsClaudeRoute(body) ? readClaudeStatusLineForm(body) : null
           if (form) {
             const statusLineEvent = readClaudeStatusLineRateLimits(form)
             if (statusLineEvent) {

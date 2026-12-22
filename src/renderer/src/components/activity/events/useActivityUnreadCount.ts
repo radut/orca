@@ -9,6 +9,7 @@ import type { AgentStatusEntry } from '../../../../../shared/agent-status/contra
 import { freshActivityLiveAgentState, isHistoricalActivityState } from './activity-event-state'
 import { readWebChatMark } from '@/store/slices/agent-status/structured-sessions/chat-read-mark-aliases'
 import { useAllBotOthersWorkPaneKeys } from '@/lib/bot-own-work'
+import { isAgentPaneSetAside } from '../../../../../shared/agent-status/presentation/agent-snooze'
 
 type ActivityUnreadCountSource = Pick<
   AppState,
@@ -16,6 +17,9 @@ type ActivityUnreadCountSource = Pick<
 > & {
   /** Per-pane "Clear completed" cutoffs; hidden events must not count as unread. */
   activityClearedAtByPaneKey?: Record<string, number>
+  /** Snoozed and hidden panes are out of every list until they come back. */
+  snoozedAtByPaneKey?: Record<string, number>
+  hiddenAtByPaneKey?: Record<string, number>
   /** Shared-agent panes belonging to other people, excluded from the viewer's unread badge. */
   othersPaneKeys?: ReadonlySet<string>
 }
@@ -50,7 +54,7 @@ export function countActivityUnread(source: ActivityUnreadCountSource, now = Dat
   const { projection } = source.agentStatusByPaneKey
   for (const [paneKey, entry] of source.agentStatusByPaneKey.entries()) {
     seenPaneKeys.add(paneKey)
-    if (source.othersPaneKeys?.has(paneKey)) {
+    if (source.othersPaneKeys?.has(paneKey) || isAgentPaneSetAside(source, paneKey)) {
       continue
     }
     // Panes with no workspace row have no Activity row to clear.
@@ -78,6 +82,8 @@ const createActivityUnreadCountSelector = () =>
       migrationUnsupportedByPtyId: AppState['migrationUnsupportedByPtyId'],
       acknowledgedAgentsByPaneKey: AppState['acknowledgedAgentsByPaneKey'],
       activityClearedAtByPaneKey: AppState['activityClearedAtByPaneKey'],
+      snoozedAtByPaneKey: AppState['snoozedAtByPaneKey'],
+      hiddenAtByPaneKey: AppState['hiddenAtByPaneKey'],
       // Closing a tab can drop a pane's row without a status write.
       _rowOwnersRevision: number,
       othersPaneKeys: ReadonlySet<string>
@@ -87,6 +93,8 @@ const createActivityUnreadCountSelector = () =>
         migrationUnsupportedByPtyId,
         acknowledgedAgentsByPaneKey,
         activityClearedAtByPaneKey,
+        snoozedAtByPaneKey,
+        hiddenAtByPaneKey,
         othersPaneKeys
       })
   )
@@ -100,6 +108,8 @@ export function useActivityUnreadCount(): number {
       state.migrationUnsupportedByPtyId,
       state.acknowledgedAgentsByPaneKey,
       state.activityClearedAtByPaneKey,
+      state.snoozedAtByPaneKey,
+      state.hiddenAtByPaneKey,
       state.agentStatusByPaneKey.projection.rowOwnersRevision(),
       othersPaneKeys
     )

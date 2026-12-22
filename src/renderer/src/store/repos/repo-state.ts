@@ -66,6 +66,7 @@ export type RepoUpdate = Partial<
     | 'defaultJiraProject'
     | 'forkSyncMode'
     | 'agentWorkspaceTrust'
+    | 'toolAllowlist'
     | 'externalWorktreeVisibilityPromptDismissedAt'
     | 'externalWorktreeInboxBaselinePaths'
     | 'importedExternalWorktreePaths'
@@ -85,6 +86,7 @@ export type RepoUpdate = Partial<
   codexAccountId?: string | null
   workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
   browserProfileId?: string | null
+  agentSandbox?: Repo['agentSandbox'] | null
   /** The import list the write started from, so main applies only its change. */
   importedExternalWorktreePathsBase?: string[]
   /** Forgotten paths a rolled-back import released, forgotten again if it un-imports them. */

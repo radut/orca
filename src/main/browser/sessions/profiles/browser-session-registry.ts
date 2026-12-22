@@ -56,6 +56,7 @@ type ExtensionIdListUpdate = (byProfile: Record<string, string[]>) => Record<str
 export type BrowserSessionRegistryProfileOptions = {
   orcaProfileId: string
   profileDirectory: string
+  allowUnreadKeychain?: boolean
 }
 
 // This registry supplies the partition allowlist used by will-attach-webview.
@@ -82,7 +83,7 @@ class BrowserSessionRegistry {
     this.metadataPathOverride = join(options.profileDirectory, BROWSER_SESSION_META_FILE_NAME)
     this.defaultPartition = getOrcaProfileBrowserDefaultPartition(options.orcaProfileId)
     this.profiles.clear()
-    this.lazyInit.reset()
+    this.lazyInit.reset(options.allowUnreadKeychain === true)
     this.defaultProfileId = null
     this.resetDefaultProfile(null)
   }
@@ -309,9 +310,8 @@ class BrowserSessionRegistry {
     }
   }
 
-  clearRoutePartitionPolicies(partition: string): void {
+  clearRoutePartitionPolicies = (partition: string): void =>
     clearBrowserRoutePartitionPolicies(partition)
-  }
 
   createProfile(
     scope: BrowserSessionProfileScope,

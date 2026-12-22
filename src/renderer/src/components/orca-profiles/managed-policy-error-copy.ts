@@ -42,6 +42,11 @@ export function managedPolicyErrorText(
         'orcaProfiles.managedPolicy.errors.invalidDisableTelemetry',
         'Invalid disableTelemetry value in managed policy.'
       )
+    case 'invalid-feature-switch':
+      return t(
+        'orcaProfiles.managedPolicy.errors.invalidFeatureSwitch',
+        'Invalid disableRemotePairing, disableRelay or disableArtifactPublishing value in managed policy.'
+      )
     case 'allowed-org-ids-without-sign-in':
       return t(
         'orcaProfiles.managedPolicy.errors.allowedOrgIdsWithoutSignIn',

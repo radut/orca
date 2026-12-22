@@ -864,7 +864,9 @@
     "diffCard": {
       "copyDiff": "차이점 복사",
       "diffGap": "표시되지 않는 줄",
-      "diffTruncated": "변경 일부 생략"
+      "diffTruncated": "변경 일부 생략",
+      "linesAdded": "추가된 줄 수",
+      "linesRemoved": "삭제된 줄 수"
     },
     "hostStatus": {
       "continuedOutside": "이 채팅 밖에서 이어졌습니다.",
@@ -1661,6 +1663,7 @@
       "attachFailed": "해당 파일을 첨부하지 못했습니다",
       "uploadFailed": "{{name}}을(를) 업로드하지 못했습니다",
       "overLimit": "{{fileName}}이(가) {{max}} MB를 초과합니다",
+      "tooLargeToPick": "{{fileName}}은(는) 너무 커서 선택할 수 없습니다",
       "thatFile": "해당 파일"
     },
     "promptSend": {

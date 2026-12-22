@@ -1,5 +1,5 @@
 import React from 'react'
-import { Bell, BellOff, Copy, ExternalLink, PanelRight, X } from 'lucide-react'
+import { AlarmClock, Bell, BellOff, Copy, ExternalLink, EyeOff, PanelRight, X } from 'lucide-react'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -20,6 +20,7 @@ import {
   isClearableActivityThread
 } from './activity-clear-completed'
 import { activityThreadRowCopy } from '../threads/activity-thread-presentation'
+import { appStoreActions } from '@/store/actions'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 
 type CopyTarget = { key: string; label: string; value: string }
@@ -190,14 +191,13 @@ function ActivityThreadSingleMenuItems({
           ? t('auto.components.activity.ActivityThreadContextMenu.markRead', 'Mark Read')
           : t('auto.components.activity.ActivityThreadContextMenu.markUnread', 'Mark Unread')}
       </ContextMenuItem>
+      <ContextMenuSeparator />
+      <SetAsideMenuItems threads={[thread]} />
       {isClearableActivityThread(thread) ? (
-        <>
-          <ContextMenuSeparator />
-          <ContextMenuItem onSelect={() => clearActivityThread(thread)}>
-            <X className="size-3.5" />
-            {t('auto.components.activity.ActivityThreadContextMenu.clear', 'Clear from List')}
-          </ContextMenuItem>
-        </>
+        <ContextMenuItem onSelect={() => clearActivityThread(thread)}>
+          <X className="size-3.5" />
+          {t('auto.components.activity.ActivityThreadContextMenu.clear', 'Clear from List')}
+        </ContextMenuItem>
       ) : null}
     </>
   )
@@ -244,6 +244,7 @@ function ActivityThreadBulkMenuItems({
         </ContextMenuItem>
       )}
       <ContextMenuSeparator />
+      <SetAsideMenuItems threads={targets} />
       <ContextMenuItem
         disabled={clearable.length === 0}
         onSelect={() => clearCompletedActivity(clearable)}
@@ -256,6 +257,27 @@ function ActivityThreadBulkMenuItems({
               { count: clearable.length, defaultValue_one: 'Clear {{count}} Agent from List' }
             )
           : t('auto.components.activity.ActivityThreadContextMenu.clear', 'Clear from List')}
+      </ContextMenuItem>
+    </>
+  )
+}
+
+function SetAsideMenuItems({
+  threads
+}: {
+  threads: readonly AgentPaneThread[]
+}): React.JSX.Element {
+  const t = useTranslate()
+  const paneKeys = threads.map((thread) => thread.paneKey)
+  return (
+    <>
+      <ContextMenuItem onSelect={() => appStoreActions.snoozeAgents(paneKeys)}>
+        <AlarmClock className="size-3.5" />
+        {t('auto.components.activity.ActivityThreadContextMenu.snooze', 'Snooze Until Next Reply')}
+      </ContextMenuItem>
+      <ContextMenuItem onSelect={() => appStoreActions.hideAgents(paneKeys)}>
+        <EyeOff className="size-3.5" />
+        {t('auto.components.activity.ActivityThreadContextMenu.hide', 'Hide')}
       </ContextMenuItem>
     </>
   )

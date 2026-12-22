@@ -1,3 +1,5 @@
+import type { GitPushTarget } from '../../../shared/worktree/types'
+import type { AgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
 import type { GroupHookCheckResult } from '../../../shared/project/groups/project-group-hooks'
 import type {
   ExistingCheckoutSuggestion,
@@ -89,6 +91,7 @@ export type RepositoryApi = {
         | 'projectGroupId'
         | 'forkSyncMode'
         | 'agentWorkspaceTrust'
+        | 'toolAllowlist'
       >
     > & {
       projectGroupOrder?: number | null
@@ -102,6 +105,7 @@ export type RepositoryApi = {
       codexAccountId?: string | null
       workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
       browserProfileId?: string | null
+      agentSandbox?: AgentSandboxPolicy | null
       importedExternalWorktreePathsBase?: string[]
       forgottenWorktreePathsRestore?: string[]
     }
@@ -194,8 +198,11 @@ export type ProjectsApi = {
     selectedPaths?: string[]
     expectedStatus?: string
     stageAllIfIndexEmpty?: boolean
-  }) => Promise<{ commitHash: string; committedStagedOnly: boolean }>
+  }) => Promise<{ commitHash: string; committedStagedOnly: boolean; statusToken?: string }>
   pushCompanionMember: (args: {
+    pushTarget?: GitPushTarget
+    forceWithLease?: boolean
+    setUpstream?: boolean
     expectedStatus?: string
     worktreeId: string
     memberRootPath: string

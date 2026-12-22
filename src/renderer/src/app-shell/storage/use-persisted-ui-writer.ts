@@ -68,14 +68,25 @@ function createPersistedUIWriteController(): PersistedUIWriteController {
       return
     }
     const state = useAppStore.getState()
-    const baseline = state.persistedUIWriteBaseline
+    let baseline = state.persistedUIWriteBaseline
     let marks: Partial<WebChatReadMarks> | undefined
     if (isWebClientLocation()) {
       const {
         activityClearedAtByPaneKey,
         manuallyUnreadTurnsByPaneKey,
+        snoozedAtByPaneKey,
+        hiddenAtByPaneKey,
         ...hostAndOtherLocalChanges
       } = changed
+      // Snoozes and hides reach the host per key through activity-mark-host-sync alone.
+      if ((snoozedAtByPaneKey || hiddenAtByPaneKey) && baseline) {
+        baseline = {
+          ...baseline,
+          ...(snoozedAtByPaneKey && { snoozedAtByPaneKey }),
+          ...(hiddenAtByPaneKey && { hiddenAtByPaneKey })
+        }
+        useAppStore.setState({ persistedUIWriteBaseline: baseline })
+      }
       // A host with its own mark store hears read marks from activity-mark-host-sync, per key and in its keys;
       // until its capabilities are known they wait here, so an older host's own reads are never overwritten whole.
       const hostOwnsMarks = webHostOwnsActivityMarks()

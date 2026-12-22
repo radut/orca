@@ -31,6 +31,53 @@ const agentActivityClearWrite = bindDeferredRpcOperation(
   })
 )
 
+const agentActivityMarkWrite = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'agentActivity.mobile-set-aside',
+    method: 'agentActivity.mark',
+    acceptance: 'require-result-or-throw',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('marked', z.object({ revision: z.number() }))
+  })
+)
+
+const agentActivityMarksRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'agentActivity.mobile-hidden-read',
+    method: 'agentActivity.marks',
+    acceptance: 'require-result-or-throw',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant(
+      'marks',
+      z.object({
+        marks: z
+          .object({ hiddenAtByPaneKey: z.record(z.string(), z.unknown()).optional() })
+          .optional()
+      })
+    )
+  })
+)
+
+/** Clears a desktop's hidden agents, so its lists show them again. */
+async function showHiddenAgents(client: RpcClient): Promise<void> {
+  const { marks } = agentActivityMarksRead.interpret(
+    await agentActivityMarksRead.request(client, {}, { failWhenDisconnected: true })
+  )
+  const keys = Object.keys(marks?.hiddenAtByPaneKey ?? {})
+  for (let start = 0; start < keys.length; start += PANE_KEYS_PER_REQUEST) {
+    const shown = Object.fromEntries(
+      keys.slice(start, start + PANE_KEYS_PER_REQUEST).map((key) => [key, null])
+    )
+    agentActivityMarkWrite.interpret(
+      await agentActivityMarkWrite.request(
+        client,
+        { patch: { hiddenAtByPaneKey: shown } },
+        { failWhenDisconnected: true }
+      )
+    )
+  }
+}
+
 export type AgentActivityFailure = Readonly<{ hostId: string; needsDesktopWindow: boolean }>
 
 export async function sendAgentActivity(
@@ -42,7 +89,14 @@ export async function sendAgentActivity(
   const { upToTimestamp, ...requestOptions } = options ?? {}
   for (let start = 0; start < paneKeys.length; start += PANE_KEYS_PER_REQUEST) {
     const chunk = paneKeys.slice(start, start + PANE_KEYS_PER_REQUEST)
-    if ('cleared' in change) {
+    if ('setAside' in change) {
+      // The host stamps these with its own clock; any positive value asks for now.
+      const marks = Object.fromEntries(chunk.map((paneKey) => [paneKey, 1]))
+      const field = change.setAside === 'hide' ? 'hiddenAtByPaneKey' : 'snoozedAtByPaneKey'
+      agentActivityMarkWrite.interpret(
+        await agentActivityMarkWrite.request(client, { patch: { [field]: marks } }, requestOptions)
+      )
+    } else if ('cleared' in change) {
       agentActivityClearWrite.interpret(
         await agentActivityClearWrite.request(
           client,
@@ -182,9 +236,11 @@ export function useAgentActivityWrites(
                   upToTimestamp
                 })
               } catch (error) {
-                if (!(
-                  error instanceof Error && error.message.includes('agent_activity_not_clearable')
-                )) {
+                if (
+                  !(
+                    error instanceof Error && error.message.includes('agent_activity_not_clearable')
+                  )
+                ) {
                   throw error
                 }
                 refused = true
@@ -216,5 +272,23 @@ export function useAgentActivityWrites(
     [refetchHost]
   )
 
-  return { pendingActivity: pending, apply }
+  /** Every connected desktop shows its hidden agents again; returns the desktops that refused. */
+  const showHidden = useCallback(async (): Promise<string[]> => {
+    const connected = clientsRef.current.filter(({ client }) => client.getState() === 'connected')
+    const failed = await Promise.all(
+      connected.map(async ({ hostId, client }) => {
+        try {
+          await showHiddenAgents(client)
+          return null
+        } catch {
+          return hostId
+        } finally {
+          await refetchHost(hostId)
+        }
+      })
+    )
+    return failed.filter((hostId) => hostId !== null)
+  }, [refetchHost])
+
+  return { pendingActivity: pending, apply, showHidden }
 }

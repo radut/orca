@@ -1,5 +1,7 @@
+import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
+import { replacedPaneBindingState } from '../../../persistence/loading-store/terminal-bindings/replaced-pane-binding'
 import { OrcaRuntimeWithAgentSessionResumeOwnership } from './agent-session-resume-ownership'
-import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
+import { makePaneKey, parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import {
   normalizeAgentProviderSession,
   type AgentProviderSessionMetadata,
@@ -9,6 +11,7 @@ import { agentProviderSessionsEqual } from '../../../../shared/agent-session/lif
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import {
+  LOCAL_EXECUTION_HOST_ID,
   getConnectionExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
@@ -19,6 +22,7 @@ import type { ResumedAgentSession } from './agent-session-resume-claims'
 import { worktreeIdsEqual } from '../../../../shared/worktree/id'
 import { WslHostWindowsOnlyAgentError } from '../../terminal/launch/wsl-host-agent-terminal-launch'
 import { withAgentSessionAccountEnv } from '../../agent-session/environment/agent-session-account-env'
+import { withoutStoppedPaneTerminal } from './stopped-pane-terminal'
 
 export type AgentSessionResumeRefusal =
   | 'window_owns_wake'
@@ -220,6 +224,47 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
       handle: tab.terminal,
       paneKey: makePaneKey(tab.parentTabId, tab.leafId),
       ptyId: tab.ptyId
+    }
+  }
+
+  protected restartRefusalBeforeStop(
+    pty: RuntimePtyWorktreeRecord
+  ): 'viewer_cannot_follow' | 'saved_layout_differs' | null {
+    if (!this.terminalViewSubscribers.everyRemoteViewFollowsHostRespawn(pty.ptyId)) {
+      return 'viewer_cannot_follow'
+    }
+    const recorded = this.paneOfPty(pty)
+    const leafId = parsePaneKey(recorded.paneKey ?? '')?.leafId
+    const saved = this.store?.getWorkspaceSession?.(LOCAL_EXECUTION_HOST_ID)
+    const taken =
+      saved !== undefined &&
+      recorded.tabId !== null &&
+      leafId !== undefined &&
+      replacedPaneBindingState(saved, {
+        worktreeId: pty.worktreeId,
+        tabId: recorded.tabId,
+        leafId,
+        ptyId: pty.ptyId
+      }) === 'taken'
+    return taken ? 'saved_layout_differs' : null
+  }
+
+  /** The terminal service refuses to reattach a terminal it was told to kill, so the pane's row
+   *  stops naming it, as the saved layout already does. */
+  protected forgetStoppedPaneTerminal(
+    worktreeId: string,
+    tabId: string,
+    leafId: string,
+    ptyId: string
+  ): void {
+    const next = withoutStoppedPaneTerminal(this.mobileSessionTabsByWorktree.get(worktreeId), {
+      tabId,
+      leafId,
+      ptyId
+    })
+    if (next) {
+      this.storeMobileSessionSnapshot(worktreeId, next)
+      this.scheduleMobileSessionTabsChanged(worktreeId)
     }
   }
 }

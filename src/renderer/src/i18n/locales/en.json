@@ -227,7 +227,8 @@
       "noWorkspace": "Nothing is open",
       "fullPageView": "This page has no row in the sidebar",
       "archived": "Archived workspaces aren’t listed in the sidebar",
-      "botsOff": "Bots are turned off, so this bot isn’t listed",
+      "botsOff": "Bots aren’t shown in the sidebar, so this bot isn’t listed",
+      "projectsHidden": "Show Projects and workspaces to reveal this workspace",
       "botHidden": "This bot is paused and hidden by Bot options",
       "renameBotPage": "A bot’s or group’s page isn’t a worktree. To rename it, use Rename in its row’s menu.",
       "renameUnlisted": "This workspace isn’t listed in the sidebar right now, so it can’t be renamed there."
@@ -1212,6 +1213,28 @@
     "refreshingDetails": "Refreshing check details…"
   },
   "settings": {
+    "sidebarSections": {
+      "title": "Sidebar sections",
+      "hide": "Hide this section",
+      "customize": "Customize sidebar",
+      "open": "Sidebar settings",
+      "intro": {
+        "title": "Make the sidebar yours",
+        "body": "Show only the sections you use: Projects, Bots, or the new Threads view.",
+        "notNow": "Not now",
+        "preview": "Try it",
+        "previewTitle": "Choose your sections",
+        "previewBody": "The sidebar updates as you switch. Go back to undo your changes.",
+        "failed": "Could not save sidebar settings. Try again.",
+        "laterTitle": "Sidebar left as it was",
+        "laterDescription": "You can show or hide sections anytime in Settings › Appearance.",
+        "keptTitle": "Sidebar sections saved",
+        "keptDescription": "You can change them anytime in Settings › Appearance."
+      },
+      "description": "Keep at least one section visible.",
+      "projects": "Projects and workspaces",
+      "botsUnavailable": "Bots are turned off."
+    },
     "chat": {
       "permissionsAgentsLink": "Settings → Agents",
       "permissionsTitle": "Permissions for new chats",
@@ -2307,6 +2330,16 @@
         "keywordAccount": "account",
         "keywordClaude": "claude",
         "keywordCodex": "codex"
+      },
+      "agentSandbox": {
+        "title": "Run agents in a sandbox",
+        "description": "Agents Orca starts here can write only inside the workspace, temp and cache folders, and their own settings folders. Uses sandbox-exec on macOS and bubblewrap (bwrap) on Linux; agents do not start if it is missing.",
+        "network": "Network",
+        "allow": "Allow",
+        "localOnly": "Local only",
+        "localOnlyHint": "For local models; blocks cloud agents. On Linux this also blocks localhost.",
+        "windows": "Not supported on Windows yet. Agents here run without the sandbox.",
+        "keyword": "sandbox"
       }
     },
     "editor": {
@@ -3300,6 +3333,9 @@
         "remoteHostUnsupported": "Update Orca on this host or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> to configure the Gitea server URL.",
         "loadFailed": "Could not load the saved Gitea server URL for this host.",
         "retryLoad": "Retry"
+      },
+      "azureDevOps": {
+        "selfHostedBaseUrlHint": "For self-hosted Azure DevOps Server, also set ORCA_AZURE_DEVOPS_API_BASE_URL."
       }
     },
     "deleteAccount": {
@@ -3618,10 +3654,6 @@
           "bots": "bots",
           "items": "items"
         }
-      },
-      "threadsView": {
-        "title": "Threads view",
-        "description": "Show agent conversations across workspaces in the sidebar."
       }
     },
     "recoverServer": {
@@ -3782,6 +3814,30 @@
     "openIn": {
       "labelRequired": "Enter a menu label to save this app.",
       "commandRequired": "Enter a terminal command to save this app."
+    },
+    "managedPolicy": {
+      "label": "Managed by your organization",
+      "artifactsDisabled": "Managed by your organization. Publishing artifacts is turned off on this device.",
+      "relayDisabled": "Managed by your organization. Orca Relay is turned off on this device. Use LAN.",
+      "pairingDisabled": "Pairing new devices is turned off on this device. Devices paired before stay listed below.",
+      "accessGrantsDisabled": "Creating new access links is turned off on this device. You can still remove existing access.",
+      "pairingLinksTitle": "Pairing links are turned off",
+      "pairingLinksHelp": "Managed by your organization. Adding hosts from pairing links is turned off on this device."
+    },
+    "repositoryToolAllowlist": {
+      "title": "Tool allowlist",
+      "description": "Claude chats in this project run listed tools without asking. It applies only where the chat would ask (Ask, Accept edits, Auto); Full access and questions to you are unchanged.",
+      "keywordPermissions": "permissions",
+      "keywordTools": "tools",
+      "keywordMcp": "MCP",
+      "unmatched": "Other tools",
+      "ask": "Ask",
+      "deny": "Refuse",
+      "format": "One tool name per line, as Claude names it (Bash, Edit, mcp__server__tool). mcp__server covers all of that server’s tools.",
+      "claude": "Claude",
+      "claudeOverride": "Claude tool list",
+      "useProject": "Project list",
+      "ownList": "Own list"
     }
   },
   "menu": {
@@ -5958,6 +6014,11 @@
         "statusNeedsLocalRepo": "Needs a local repo",
         "readyForReview": "Ready for review",
         "mergeOptions": "Merge options",
+        "autofix": "Autofix",
+        "autofixTooltip": "Fix CI and conflicts until green",
+        "autofixNothing": "No broken checks or conflicts.",
+        "autofixStarted": "Started an AI agent to fix CI and conflicts.",
+        "autofixFailed": "Failed to start an AI agent for CI and conflicts: {{value0}}",
         "moreActions": "More actions",
         "markedReady": "Pull request marked ready",
         "markReadyFailed": "Failed to mark ready",
@@ -5972,7 +6033,9 @@
         "dd94111c18": "Collapse all",
         "openFileOnGitHub": "Open file on GitHub",
         "review": "Review",
-        "reviewOnGitHub": "Review on GitHub"
+        "reviewOnGitHub": "Review on GitHub",
+        "addEvidence": "Add evidence",
+        "addEvidenceHint": "Add screenshots or videos to the Verification section"
       },
       "QuickOpen": {
         "1dbd3f59ff": "Move",
@@ -6350,7 +6413,8 @@
         "gitlabSearchMrs": "Search GitLab merge requests",
         "blockedBadge": "Blocked",
         "blockedByOpenIssues_one": "Blocked by {{count}} open issue",
-        "blockedByOpenIssues_other": "Blocked by {{count}} open issues"
+        "blockedByOpenIssues_other": "Blocked by {{count}} open issues",
+        "prInbox": "Waiting on me"
       },
       "Terminal": {
         "73768427cf": "Close",
@@ -11449,8 +11513,8 @@
           "dd6f0a1d45": "Pet",
           "0e89a574ae": "Floating animated pet in the bottom-right corner.",
           "nativeChat": {
-            "resumeTitle": "Resume running chats on restart",
-            "resumeCopy": "Resume chats that were working when Orca quit or updated.",
+            "resumeTitle": "Resume running agents on restart",
+            "resumeCopy": "Continue interrupted chats when Orca restarts. After this computer reboots, also reopen supported terminal agents and ask those that were working to continue.",
             "resumeToggleLabel": "Toggle automatic resume after a restart",
             "shellEnvNamesLabel": "Variables to pass from your shell",
             "shellEnvNamePlaceholder": "Variable name",
@@ -11857,7 +11921,9 @@
           "174f4a3c6d": "Control terminals and agents from your phone.",
           "682293cadf": "Show the Orca Mobile button at the top of the left sidebar.",
           "d4f2b65f30": "Show the Orca Mobile shortcut in the sidebar.",
-          "49089c92b3": "Show Orca Mobile button"
+          "49089c92b3": "Show Orca Mobile button",
+          "signInOutro": ", then sign in or pair below.",
+          "accountAccessNote": "Phones signed in to your account can open this computer."
         },
         "NotificationsPane": {
           "2772d2f257": "Skip notifications when the triggering worktree is already visible.",
@@ -15033,7 +15099,7 @@
                   "52f75876be": "Pull requests and commit statuses for detected repositories",
                   "0b5242f8a2": "{{value0}} · Pull requests and commit statuses",
                   "40f678df73": "Azure DevOps credentials are configured but could not authenticate. Check the token, API base URL, and repository permissions, then restart Orca if environment variables changed.",
-                  "7bd345e3f6": "only when Orca cannot derive the API base URL from the git remote.",
+                  "7bd345e3f6": "for self-hosted Azure DevOps Server or when Orca cannot derive the API base URL from the git remote.",
                   "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": ". Set",
                   "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
@@ -19551,7 +19617,16 @@
           "defaultDeviceName": "A device",
           "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}} connected over Tailnet.",
-          "okay": "Okay"
+          "okay": "Okay",
+          "accountPhoneTitle": "Phone connected",
+          "accountPhoneBody": "{{deviceName}} connected using your Orca account."
+        },
+        "phoneRemoval": {
+          "title": "Remove {{deviceName}}?",
+          "description": "It will be signed out of Orca and can’t open your computers anymore.",
+          "remove": "Remove",
+          "removedHere": "Removed from this computer",
+          "stillSignedIn": "Orca couldn’t sign the phone out yet, so it can still open your other computers. Orca will keep trying."
         }
       },
       "gitlab": {
@@ -21050,6 +21125,16 @@
         },
         "fileOwnership": {
           "remoteExternalFileUnavailable": "External local files are not available for remote workspaces."
+        },
+        "diff": {
+          "hunkRevert": {
+            "action": "Revert hunk",
+            "confirm": {
+              "title": "Revert hunk and save {{name}}?",
+              "description": "This file has unsaved edits. Reverting the hunk saves the file, including those edits.",
+              "action": "Revert and save"
+            }
+          }
         }
       },
       "diff": {
@@ -22405,7 +22490,9 @@
           "clearMany_other": "Clear {{count}} Agents from List",
           "clearMany": "Clear {{count}} Agents from List",
           "markManyRead": "Mark {{count}} Agents Read",
-          "markManyUnread": "Mark {{count}} Agents Unread"
+          "markManyUnread": "Mark {{count}} Agents Unread",
+          "snooze": "Snooze Until Next Reply",
+          "hide": "Hide"
         }
       },
       "confirmation": {
@@ -27932,6 +28019,7 @@
       },
       "hostMove": {
         "moveToComputer": "Move to computer…",
+        "bringBack": "Bring back to {{name}}",
         "agentNotMovable": "Only a Claude or Codex agent with a conversation moves to another computer",
         "confirmTitle": "Move to {{name}}?",
         "confirmDescription": "“{{chat}}” and its workspace move to {{name}}.",
@@ -28458,7 +28546,9 @@
         "stackRegistrationFailed": "The pull request was created, but GitHub could not add it to the stack. Retry to finish stack registration."
       },
       "baseHeadTitleRequired": "base branch, head branch, and title are required.",
-      "baseAndTitleRequired": "base branch and title are required."
+      "baseAndTitleRequired": "base branch and title are required.",
+      "authRequiredAzureDevOps": "Azure DevOps is not authenticated. Next step: set ORCA_AZURE_DEVOPS_TOKEN in this environment (and ORCA_AZURE_DEVOPS_API_BASE_URL for self-hosted servers).",
+      "signInHintAzureDevOps": "Set ORCA_AZURE_DEVOPS_TOKEN (and ORCA_AZURE_DEVOPS_API_BASE_URL for self-hosted servers)"
     },
     "variables": {
       "basePrompt": "Orca’s built-in prompt for this action, including the context Orca knows how to gather safely.",
@@ -31524,7 +31614,9 @@
     "pasteImageFile": "Paste the image as a file to attach it to GitHub.",
     "imageUploadFailed": "Could not attach image: {{message}}",
     "imageUploadError": "GitHub could not upload this image.",
-    "waitForImageUploads": "Wait for images to finish uploading, then retry Create PR."
+    "waitForImageUploads": "Wait for images to finish uploading, then retry Create PR.",
+    "evidenceNoRepo": "Open this GitHub repository before adding evidence.",
+    "evidenceUploadFailed": "Could not attach {{name}}: {{message}}"
   },
   "agentPicker": {
     "refreshModels": "Refresh models",
@@ -31657,7 +31749,10 @@
       "fleetNeedsProject": "Runs on a fleet worker need a project to work in. Bind the bot to a project, or run it on this computer.",
       "fleetNotPlaced": "No fleet worker took this run: {{reason}}",
       "fleetWorkerLost": "The fleet worker {{host}} was lost during this run.",
-      "fleetWorkerFailed": "The run on {{host}} failed: {{reason}}"
+      "fleetWorkerFailed": "The run on {{host}} failed: {{reason}}",
+      "sessionClosedWaiting": "Orca closed this run’s session after it waited for input longer than the waiting limit; the agent never reported a result.",
+      "sessionClosedIdle": "Orca closed this run’s session after it stayed idle longer than the idle limit; the agent never reported a result.",
+      "sessionClosedBeforeResult": "Orca closed this run’s session before its agent reported a result."
     },
     "extraAgentArgs": {
       "errors": {
@@ -37113,7 +37208,8 @@
         "invalidSsoDomainHint": "Invalid ssoDomainHint value in managed policy.",
         "invalidOfflineGraceHours": "offlineGraceHours must be an integer between 1 and {{max}}.",
         "invalidDisableTelemetry": "Invalid disableTelemetry value in managed policy.",
-        "allowedOrgIdsWithoutSignIn": "allowedOrgIds cannot be set when requireSignIn is false."
+        "allowedOrgIdsWithoutSignIn": "allowedOrgIds cannot be set when requireSignIn is false.",
+        "invalidFeatureSwitch": "Invalid disableRemotePairing, disableRelay or disableArtifactPublishing value in managed policy."
       }
     }
   },
@@ -38103,7 +38199,9 @@
     "expand": "Expand threads",
     "collapse": "Collapse threads",
     "reopen": "Reopen thread",
-    "markDone": "Mark as done",
+    "moveToDone": "Move to Done",
+    "finished": "Agent finished",
+    "finishedUnread": "Agent finished · Unread",
     "delete": "Delete thread",
     "deleteTitle": "Delete thread “{{title}}”?",
     "deleteClosed": "This removes the thread from the sidebar. Saved sessions and workspace files are kept.",
@@ -38138,7 +38236,10 @@
     "projectName": "Project name",
     "agentIcon": "Agent icon",
     "timestamp": "Last activity time",
-    "status": "Status indicator"
+    "status": "Status indicator",
+    "snooze": "Snooze until next reply",
+    "hide": "Hide",
+    "showHidden": "Show hidden"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL distro '{{distro}}' is not running.",
@@ -38283,6 +38384,21 @@
       "noReport": "No report.",
       "stop": "Stop the run",
       "title": "{{step}} is waiting for you"
+    }
+  },
+  "workspacePorts": {
+    "share": {
+      "create": "Share Link",
+      "copyAgain": "Copy Share Link",
+      "revoke": "Stop Sharing",
+      "until": "Shared until {{time}}",
+      "copied": "Copied a share link for port {{port}}",
+      "copiedDetail": "Paired desktops and teammates can open it until {{time}}.",
+      "failed": "Couldn't share port {{port}}",
+      "revoked": "Stopped sharing port {{port}}",
+      "revokeFailed": "Couldn't stop sharing port {{port}}",
+      "unknownHost": "Couldn't open the shared port {{port}}",
+      "unknownHostDetail": "This computer is not paired with the host that shared it, and no agent on it is shared with you."
     }
   }
 }

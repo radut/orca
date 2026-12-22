@@ -4,7 +4,7 @@ import {
   onRestartHoldAnswer,
   settleRestartHold
 } from '../../federation/wake/restart-holds'
-import type { HomeAnswer } from './restart-resume-holds'
+import type { HomeAnswer } from './restart-resume-deps'
 
 type HomeRuntime = { getOrchestrationDb(): OrchestrationDb }
 

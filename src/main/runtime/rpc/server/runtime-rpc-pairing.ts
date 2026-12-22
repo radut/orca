@@ -7,7 +7,7 @@ import type { DeviceRegistry } from './pairing/device-registry'
 import type { BotShareDeviceStore } from './pairing/bot-share-device-store'
 import type { DesktopPairingNotification } from '../../../../shared/remote-runtime/pairing/desktop-pairing-notification'
 import type { DeviceScope } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { TokenDeviceEntry } from './pairing/device-entry'
+import type { AccountPhone, TokenDeviceEntry } from './pairing/device-entry'
 import type { E2EEKeypair } from './pairing/e2ee-keypair'
 import type { MobileSocketWiring } from '../mobile/mobile-socket-wiring'
 import type {
@@ -184,8 +184,7 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
           hostLabelOverrides: () =>
             getHostDisplayLabelOverrides(this.runtime.requireStore().getSettings()),
           getWorkspaceSession: (hostId) => this.runtime.getWorkspaceSessionForHost(hostId),
-          recipeEnvironmentsFor: (hostId) =>
-            this.runtime.describeRecipeWorkspaceEnvironments(hostId),
+          recipeEnvironmentsFor: (id) => this.runtime.describeRecipeWorkspaceEnvironments(id),
           ...createRecipeVmRelayLookups(this.userDataPath, () =>
             this.runtime.peekStore()?.getRepos()
           ),
@@ -264,6 +263,8 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     createdByDeviceId?: string
     // Pre-allocated id for automatic Relay offers whose invite mints before persisting to orca-devices.json.
     deviceId?: string
+    // A new offer beside any other (PendingOfferOptions).
+    accountPhone?: AccountPhone
   }):
     | PairingOfferUnavailable
     | {
@@ -291,12 +292,15 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
         {
           offerTtlMs: args.offerTtlMs,
           createdByDeviceId: args.createdByDeviceId,
+          accountPhone: args.accountPhone,
           ...(args.deviceId ? { deviceId: args.deviceId } : {})
         }
       ] as const
       device = args.rotate
         ? deviceRegistry.rotatePendingDevice(...argsList)
-        : deviceRegistry.getOrCreatePendingDevice(...argsList)
+        : args.accountPhone
+          ? deviceRegistry.addDevice(...argsList)
+          : deviceRegistry.getOrCreatePendingDevice(...argsList)
     } catch (error) {
       console.error('[runtime] Failed to persist pairing credential:', error)
       return pairingUnavailable('device_registry_unavailable', DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE)

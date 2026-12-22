@@ -11,8 +11,11 @@ import type { RuntimeTerminalSend } from '../../../../../shared/terminal/runtime
 import {
   assertTerminalSendExactPtyBinding,
   canonicalMobileViewportClient,
-  commitMobileInputFloorClaim,
+  chatAgentPresenceGuard,
+  startupDialogGuard,
   getTerminalSendGuardRefusedReason,
+  partiallyWrittenSend,
+  trackSendWrites,
   terminalInputSourceForClient,
   isTerminalSendGuardNotWritable,
   resolveMobileFloorClientId,
@@ -114,7 +117,8 @@ export const TERMINAL_SEND_METHODS = [
         ) {
           return refusedSend(params.terminal)
         }
-        // A chat never types into the shell its agent left behind; the client holds the message.
+        // A chat pane's shell is refused when this host knows or just read that its agent left; the client holds the
+        // message. An inconclusive read with no recorded exit still sends.
         const chatRefusal = await runtime.chatSendRefusal(params.terminal, params.chatInput)
         if (
           (leaf?.ptyId && isTerminalInputPaused(runtime, leaf.ptyId, inputSource)) ||
@@ -176,28 +180,22 @@ export const TERMINAL_SEND_METHODS = [
             return refusedSend(params.terminal, refusedReason)
           }
         }
-        const { requireStartupDialog } = params
-        // Checked right before the bytes go out: the card's keys are aimed from the screen it was read off.
-        const assertStartupDialogCurrent =
-          requireStartupDialog !== undefined
-            ? (ptyId?: string): void => {
-                if (!ptyId || !runtime.claimStartupDialogChoice(ptyId, requireStartupDialog)) {
-                  throw new Error('terminal_guard_not_writable')
-                }
-              }
-            : undefined
+        const assertStartupDialogCurrent = startupDialogGuard(runtime, params.requireStartupDialog)
         const assertCodeBlockRunGoing = runtime.codeBlockRuns.writeGuard(leaf?.ptyId ?? undefined)
         const mobileFloorClientId = resolveMobileFloorClientId(driver, canonicalClient)
         const mobileFloorClaim: MobileInputFloorClaimHolder = { current: null }
+        const assertChatAgentPresent = chatAgentPresenceGuard(runtime, params)
         const beforeWrite =
           assertSequenceBinding ||
           assertSendPreconditions ||
           assertCodeBlockRunGoing ||
+          assertChatAgentPresent ||
           assertStartupDialogCurrent ||
           (orchestrationMutation && params.agentPrompt === true)
             ? async (ptyId?: string): Promise<void> => {
                 assertSequenceBinding?.(ptyId)
                 await assertSendPreconditions?.(ptyId)
+                await assertChatAgentPresent?.()
                 assertSequenceBinding?.(ptyId)
                 assertStartupDialogCurrent?.(ptyId)
                 assertCodeBlockRunGoing?.(ptyId)
@@ -225,6 +223,7 @@ export const TERMINAL_SEND_METHODS = [
               }
             : undefined
         const answered = observeQuestionAnswerSend(params, runtime)
+        const writes = trackSendWrites(params, mobileFloorClientId, mobileFloorClaim)
         let result
         let acceptedPromptCheckpoint: { send: RuntimeTerminalSend } | undefined
         try {
@@ -264,15 +263,16 @@ export const TERMINAL_SEND_METHODS = [
                     : {}),
                   ...(params.enter === true ? { waitForLaunchComposer: true as const } : {}),
                   ...(reserveWrite ? { reserveWrite } : {}),
-                  ...(params.inputKind !== 'query-reply' && mobileFloorClientId
-                    ? { afterWrite: () => commitMobileInputFloorClaim(mobileFloorClaim) }
-                    : {})
+                  afterWrite: writes.afterWrite
                 }
               )
         } catch (error) {
           mobileFloorClaim.current?.rollback()
           if (acceptedPromptCheckpoint) {
             return acceptedPromptCheckpoint
+          }
+          if (writes.any) {
+            return partiallyWrittenSend(params.terminal)
           }
           const refusedReason = getTerminalSendGuardRefusedReason(error)
           if (refusedReason) {

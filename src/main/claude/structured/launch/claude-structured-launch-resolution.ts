@@ -2,9 +2,10 @@ import { claudeBotSessionOptions } from './claude-bot-session-options'
 import { withSessionMcpToolsEnv } from '../../../mcp-servers/session-mcp-tools'
 import {
   followsDesktopClaudeSelection,
-  claudeLaunchPinTarget,
-  prepareClaudeLaunchAccount,
-  withClaudeLaunchAccountPin
+  prepareClaudeTarget,
+  claudeTargetEnv,
+  claudeAccountProbe,
+  prepareClaudeLaunchAccount
 } from './claude-launch-account'
 import { assertStructuredAgentResolutionCurrent } from '../../../native-chat/agent-launch/structured-agent-command-resolution'
 import { activeProviderContext } from '../../../../shared/agent-session/conversation-context/agent-session-provider-context'
@@ -20,7 +21,6 @@ import {
 import type { ClaudeStructuredAuthPolicy } from '../../../claude-accounts/runtime-auth/claude-structured-auth-policy'
 import {
   claudeChildEnvAsync,
-  claudeProbeEnvAsync,
   resolveClaudeChildEnvSources,
   type ClaudeChildEnvSources,
   type ClaudeEnvDeps
@@ -156,21 +156,18 @@ export function claudeStructuredLaunchPart(
     const sources = await resolveClaudeChildEnvSources(envDeps)
     const followDesktopSelection =
       !keptAccountHome && (await followsDesktopClaudeSelection(sources.overlay))
-    // Overlap the version probe with remaining launch preparation.
-    const probeEnv = await claudeProbeEnvAsync(sources)
-    const pinTarget = claudeLaunchPinTarget(router, record.location.workspaceId)
-    const probeLaunch = {
-      command: sources.command,
-      prefixArgs: sources.prefixArgs,
+    const bound = basis.targetAccount
+      ? await prepareClaudeTarget(router, basis, sources, !!keptAccountHome, followDesktopSelection)
+      : undefined
+    const { pinTarget, ...probeLaunch } = await claudeAccountProbe(
+      sources,
       cwd,
-      env: await withClaudeLaunchAccountPin(
-        router,
-        probeEnv,
-        accountHome.path,
-        followDesktopSelection,
-        pinTarget
-      )
-    }
+      router,
+      accountHome.path,
+      followDesktopSelection,
+      bound,
+      record.location.workspaceId
+    )
     const launchFlags = resolveClaudeLaunchFlags(
       { ...deps, prepareVisuals: basis.visuals },
       record.sessionId,
@@ -223,7 +220,7 @@ export function claudeStructuredLaunchPart(
     const {
       command,
       prefixArgs,
-      env: baseEnv
+      env: invocationEnv
     } = await resolveClaudeStructuredInvocation(
       envDeps,
       (base) =>
@@ -240,13 +237,16 @@ export function claudeStructuredLaunchPart(
       sources,
       { runtimeOnPath: false }
     )
-    const accountRecipe = await prepareClaudeLaunchAccount(
-      router,
-      baseEnv,
-      accountHome.path,
-      followDesktopSelection,
-      pinTarget
-    )
+    const baseEnv = bound ? claudeTargetEnv(invocationEnv, bound) : invocationEnv
+    const accountRecipe =
+      bound ??
+      (await prepareClaudeLaunchAccount(
+        router,
+        baseEnv,
+        accountHome.path,
+        followDesktopSelection,
+        pinTarget
+      ))
     const launchHome = accountRecipe.home
     // Read the config of the account directory the spawn pins, as session acquisition does.
     const launchEnv = { ...baseEnv, ...claudeConfigDirEnvPatch(launchHome, { env: baseEnv }) }

@@ -528,7 +528,9 @@
     "diffCard": {
       "copyDiff": "Copiar diff",
       "diffGap": "Linhas não exibidas",
-      "diffTruncated": "Diff truncado"
+      "diffTruncated": "Diff truncado",
+      "linesAdded": "Linhas adicionadas",
+      "linesRemoved": "Linhas removidas"
     },
     "hostStatus": {
       "continuedOutside": "Continuou fora deste chat.",
@@ -1709,6 +1711,7 @@
       "attachFailed": "Não foi possível anexar esse arquivo",
       "uploadFailed": "Não foi possível enviar {{name}}",
       "overLimit": "{{fileName}} excede {{max}} MB",
+      "tooLargeToPick": "{{fileName}} é grande demais para ser selecionado",
       "thatFile": "Esse arquivo"
     },
     "promptSend": {

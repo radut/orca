@@ -24,9 +24,26 @@ type ActivityActions = Pick<
   | 'applyActivityClearedAt'
   | 'manuallyUnreadTurnsByPaneKey'
   | 'clearManuallyUnreadTurns'
+  | 'snoozedAtByPaneKey'
+  | 'snoozeAgents'
+  | 'hiddenAtByPaneKey'
+  | 'hideAgents'
+  | 'showHiddenAgents'
 >
 
 const ACKNOWLEDGEMENT_REFRESH_MS = 24 * 60 * 60 * 1000
+
+function stampPanes(
+  record: Record<string, number>,
+  paneKeys: readonly string[]
+): Record<string, number> {
+  const draft = recordDraft(record)
+  const now = Date.now()
+  for (const key of paneKeys) {
+    draft.set(key, now)
+  }
+  return draft.finish()
+}
 
 export function createUiActivityActions(set: UISliceSet, _get: UISliceGet): ActivityActions {
   return {
@@ -150,6 +167,20 @@ export function createUiActivityActions(set: UISliceSet, _get: UISliceGet): Acti
         }
         const next = cleared.finish()
         return next === s.activityClearedAtByPaneKey ? s : { activityClearedAtByPaneKey: next }
-      })
+      }),
+    snoozedAtByPaneKey: {},
+    snoozeAgents: (paneKeys) =>
+      set((s) => {
+        const next = stampPanes(s.snoozedAtByPaneKey, paneKeys)
+        return next === s.snoozedAtByPaneKey ? s : { snoozedAtByPaneKey: next }
+      }),
+    hiddenAtByPaneKey: {},
+    hideAgents: (paneKeys) =>
+      set((s) => {
+        const next = stampPanes(s.hiddenAtByPaneKey, paneKeys)
+        return next === s.hiddenAtByPaneKey ? s : { hiddenAtByPaneKey: next }
+      }),
+    showHiddenAgents: () =>
+      set((s) => (Object.keys(s.hiddenAtByPaneKey).length === 0 ? s : { hiddenAtByPaneKey: {} }))
   }
 }

@@ -103,6 +103,7 @@ import {
   WorkerJoinLinkRevokeParams,
   WorkerJoinLocalParams
 } from '../orchestration/worker-join/worker-join-params'
+import { RenewPhonePassParamsSchema } from '../phone-pass-contract'
 import {
   OrcadDeclareClientParamsSchema,
   OrcadPeerDesktopsParamsSchema
@@ -1024,6 +1025,7 @@ import {
   WorkspaceArchiveSealParams,
   WorkspaceArchiveSettleParams,
   WorkspaceMoveDescribeParams,
+  WorkspaceMoveOriginParams,
   WorkspaceMoveParams,
   WorkspaceMovePrecheckParams
 } from './orchestration/orchestration-workspace-move-params'
@@ -1195,6 +1197,7 @@ import {
   GitTaskFolderCommitMember,
   GitTaskFolderMember,
   GitTaskFolderMemberDiff,
+  GitTaskFolderPushMember,
   GitTaskFolderStatus
 } from './source-control/git-task-folder-params'
 import {
@@ -1438,7 +1441,8 @@ import {
   WorkspacePortKillParams,
   WorkspacePortProbePageParams,
   WorkspacePortScanHostParams,
-  WorkspacePortScanParams
+  WorkspacePortScanParams,
+  WorkspacePortShareParams
 } from './workspaces/workspace-ports-params'
 import { SetCollapsedParams } from './workspaces/workspace-view-collapse-params'
 import { WorktreeCreate, WorktreePrefetchCreateBase } from './workspaces/worktree-create-params'
@@ -2246,6 +2250,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.taskFolderCommitMember': GitTaskFolderCommitMember,
   'git.taskFolderMemberDiff': GitTaskFolderMemberDiff,
   'git.taskFolderPushMember': GitTaskFolderMember,
+  'git.taskFolderPushReviewedMember': GitTaskFolderPushMember,
   'git.taskFolderStatus': GitTaskFolderStatus,
   'git.undoLocalBaseBranchSync': GitLocalBaseBranchSyncOperation,
   'git.unstage': GitFilePath,
@@ -2701,6 +2706,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workspaceArchiveSettle': WorkspaceArchiveSettleParams,
   'orchestration.workspaceMove': WorkspaceMoveParams,
   'orchestration.workspaceMoveDescribe': WorkspaceMoveDescribeParams,
+  'orchestration.workspaceMoveOrigin': WorkspaceMoveOriginParams,
   'orchestration.workspaceMovePrecheck': WorkspaceMovePrecheckParams,
   'pairedServerAsks.decide': PairedServerAskDecideParams,
   'pairedServerAsks.list': PairedServerAskListParams,
@@ -2718,6 +2724,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'pairing.pairedDesktop.revokeMobile': PairedDesktopRevokeMobileParamsSchema,
   'pairing.provisionRelay': PairingProvisionRelayParamsSchema,
   'pairing.registerDeviceKey': RegisterDeviceKeyParamsSchema,
+  'pairing.renewPhonePass': RenewPhonePassParamsSchema,
   'pairing.revokeDevice': PairingRevokeDeviceParamsSchema,
   'plugins.catalogAdd': PluginCatalogAddParams,
   'plugins.catalogList': null,
@@ -3017,9 +3024,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspaceCleanup.scanStream': WorkspaceCleanupScanParams,
   'workspacePorts.kill': WorkspacePortKillParams,
   'workspacePorts.killHost': WorkspacePortKillHostParams,
+  'workspacePorts.listShares': null,
   'workspacePorts.probePage': WorkspacePortProbePageParams,
+  'workspacePorts.revokeShare': WorkspacePortShareParams,
   'workspacePorts.scan': WorkspacePortScanParams,
   'workspacePorts.scanHost': WorkspacePortScanHostParams,
+  'workspacePorts.share': WorkspacePortShareParams,
   'workspaceSpace.analyze': WorkspaceSpaceScanParams,
   'workspaceSpace.analyzeStream': WorkspaceSpaceScanParams,
   'workspaceSpace.cancel': WorkspaceSpaceScanParams,

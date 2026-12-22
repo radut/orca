@@ -27,7 +27,15 @@ export type WorkerAccountSwitchOutcome =
 export abstract class RestartResumeHandoffs extends RestartResumeHolds {
   /** A pane that restored its own agent takes the Dispatch only once the work's home says go; on
    *  'superseded' its agent is stopped there, never asked to continue. */
-  protected async bindOnceHomeAgrees(
+  protected bindOnceHomeAgrees(
+    dispatchId: string,
+    worker: HeldWorker,
+    handle: string
+  ): Promise<void> {
+    return this.bindAfterHomeAnswer(dispatchId, worker, handle).catch(() => this.giveUp(dispatchId))
+  }
+
+  private async bindAfterHomeAnswer(
     dispatchId: string,
     worker: HeldWorker,
     handle: string

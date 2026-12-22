@@ -170,6 +170,8 @@ ORCA worktree rm --worktree id:<repoId>::<worktreePath> --force --json
 
 Ports: `ORCA ports --json` lists the listening ports Orca tied to the current workspace (`--worktree <selector>` for another one, `--all` for every listener on that workspace's host). Each row has `port`, `pid`, `processName`, `connectHost`, `protocol`, and `kind` (`workspace`, `container`, or `external`). Only `workspace` rows have `owner` (with `owner.confidence`: `cwd` or `command`) and, when the dev server printed one in an Orca terminal, `advertisedUrl`. Use this to find a dev server's port instead of running `lsof` yourself. If `unavailableReason` is set, the scan could not run on that host. Native folder workspaces need `--all`, because Orca does not tie ports to them. SSH workspaces opened directly from this app report `unavailableReason` for now; a workspace on a managed Orca server is scanned on that server.
 
+PR autofix: `ORCA pr autofix <number> [--rounds <n>] [--agent <id>] [--worktree <selector>] --json` starts one agent in the review's workspace (GitHub PR or GitLab MR) with the failing check logs and conflict state; it fixes, pushes, waits for CI and repeats until green or for at most `--rounds` rounds (default 3). The round limit lives in the agent's prompt; Orca does not stop it.
+
 Workspace cleanup: `ORCA workspace cleanup preview --json` shows what the user's cleanup rules would remove now and why each other workspace stays (`rows[].evaluation`). `ORCA workspace cleanup run --json` runs the rules now, on the same path as the scheduled runner (every workspace is re-checked right before removal, nothing is forced), and prints the finished run's rows. `ORCA workspace cleanup report --json` lists recent runs; `nextRunAt` is null when no rule is on. `ORCA workspace cleanup rules --json` reads the host-wide rules (on older 5-rule hosts, `botWorkspaces` is omitted from `--json` output and shown as unsupported in text). `ORCA workspace cleanup rules set --rule bot-workspaces --off` turns one rule off while keeping other settings; `--on` turns it on. Project overrides still apply. Saving can schedule automatic cleanup under enabled rules; disabling does not undo removals or cancel an already-running deletion. Target another host with `--environment`. Run cleanup or change rules only when the user explicitly asks.
 
 Use `repo set --external-worktree-visibility show` to show a repo's non-Orca worktrees.
@@ -219,6 +221,15 @@ ORCA worktree create --name task --parent-worktree active --setup skip --json
 - `--activate` and `--run-hooks` switch the user's view to the new worktree, so pass them only when the user asked to switch to it. `--agent` alone stays in the background.
 - Let Orca choose setup terminal placement from repo settings, including tab vs split behavior.
 - `worktree create` makes a new checkout. For a fresh agent in the **current** checkout, use `ORCA agent launch --agent codex --json`.
+
+## PR evidence
+
+```text
+ORCA pr attach-media 128 ./before.png ./after.png --json
+ORCA pr attach-media https://github.com/acme/web/pull/128 ./smoke.webm --json
+```
+
+- Uploads PNG, JPEG, GIF, WebP, SVG, MP4, MOV or WebM files (10 MB each) to GitHub and appends them to the PR description's Verification block; an http(s) URL is linked instead of uploaded. A URL already in the block is not added again, but each run uploads its files again. Pass `--repo` when not inside the PR's workspace, and always with `--environment`. Pair with `ORCA screenshot` to prove a UI change.
 
 ## Review and issue references
 

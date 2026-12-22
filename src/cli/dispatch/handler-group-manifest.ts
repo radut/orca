@@ -28,6 +28,11 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   REFERENCE_HANDLER_GROUP,
   TUI_HANDLER_GROUP,
   {
+    name: 'pr',
+    keys: ['pr attach-media'],
+    load: async () => (await import('../pull-requests/pr-attach-media.js')).PR_HANDLERS
+  },
+  {
     name: 'core',
     keys: ['claude-teams', 'open', 'serve', 'status'],
     load: async () => (await import('../runtime/commands/cli-lifecycle-handlers.js')).CORE_HANDLERS
@@ -268,6 +273,11 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     name: 'ports',
     keys: ['ports'],
     load: async () => (await import('../workspace-ports/ports.js')).PORTS_HANDLERS
+  },
+  {
+    name: 'pr',
+    keys: ['pr autofix'],
+    load: async () => (await import('../reviews/pr-autofix.js')).PR_AUTOFIX_HANDLERS
   },
   {
     name: 'window',

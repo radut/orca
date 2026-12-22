@@ -288,6 +288,7 @@ export function useMobileHomeData() {
     activityNeedsYou,
     accountsByHost,
     applyAgentActivity: agentActivity.apply,
+    showHiddenAgents: agentActivity.showHidden,
     activeAgents,
     activePending,
     bots,

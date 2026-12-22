@@ -65,6 +65,9 @@ export const EXECUTION_HOST_METHODS = [
   'agent.wait',
   // Read state lives with the host whose worktree.ps reports it.
   'agentActivity.clear',
+  // Snooze and hide are host marks; the phone sends them as ones, and reads them to show the hidden.
+  'agentActivity.mark',
+  'agentActivity.marks',
   'agentActivity.setRead',
   'agentTeams.prepareLaunch',
   'agentTeams.tmuxCompat',

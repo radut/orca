@@ -3,7 +3,6 @@ import { formatAgentTypeLabel } from '../../../../../../src/shared/agent-status/
 import { describeLoadError } from '../../../../components/feedback/load-error-description'
 import type { NativeChatEmptyStateCopy } from '../../../../../../src/shared/native-chat/native-chat-empty-state'
 import { isRootAgentJournalItem } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-producer'
-import { isVisuallyEmptyNativeChatAssistantMessage } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-row-content'
 import { stripNoiseMessages } from '../../../../../../src/shared/native-chat/transcript/messages/native-chat-noise'
 import { nativeChatStreamingMessage } from '../../../../../../src/shared/native-chat/transcript/streaming/native-chat-streaming'
 import { isAgentSessionReplyBoundary } from '../../../../../../src/shared/agent-session/journal/agent-session-reply-boundary'
@@ -115,11 +114,7 @@ export function foldMobileNativeChatMessages(
 }
 
 export function isMobileNativeChatSource(message: NativeChatMessage): boolean {
-  return (
-    isRootAgentJournalItem(message) &&
-    !isUndrawnProviderFrameMessage(message) &&
-    !isVisuallyEmptyNativeChatAssistantMessage(message)
-  )
+  return isRootAgentJournalItem(message) && !isUndrawnProviderFrameMessage(message)
 }
 
 export function prepareMobileNativeChatMessages(

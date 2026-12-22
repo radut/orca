@@ -1,6 +1,7 @@
 import { SHARE_BY_ENVELOPE_SESSION } from '../../../../../../shared/bots/bot-share-rpc-methods'
-import { defineMethod } from '../../../core'
-import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
+import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+import { defineMethod, InvalidArgumentError, type RpcContext } from '../../../core'
+import { isPersonRpcCaller } from '../../../callers/rpc-caller-identity'
 import {
   isBypassPermissionsBlockedByPolicy,
   ManagedPolicyRefusalError,
@@ -23,28 +24,38 @@ import '../../../../../../shared/rpc-contract/structured-agent-session/structure
 import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-queued-edit-params'
 import { RespondToQuestionParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-question-params'
 
+function requirePersonInteractionCaller(ctx: RpcContext, action: string): void {
+  if (!isPersonRpcCaller(ctx) || ctx.orchestrationCaller !== undefined) {
+    throw new InvalidArgumentError(`Only a person using Orca desktop or mobile can ${action}.`)
+  }
+}
+
 export const STRUCTURED_AGENT_SESSION_PROMPT_RESPONSE_METHODS = [
   defineMethod({
     name: 'agentSession.respondToApproval',
     permission: 'workspace',
     share: SHARE_BY_ENVELOPE_SESSION,
     params: RespondParams,
-    handler: async (params, ctx) =>
-      requireSessionHost(ctx, params.envelope.sessionId).respondToPrompt(callerFor(ctx), {
+    handler: async (params, ctx) => {
+      requirePersonInteractionCaller(ctx, 'answer agent session prompts')
+      return requireSessionHost(ctx, params.envelope.sessionId).respondToPrompt(callerFor(ctx), {
         ...params,
         kind: 'approval'
       })
+    }
   }),
   defineMethod({
     name: 'agentSession.respondToQuestion',
     permission: 'workspace',
     share: SHARE_BY_ENVELOPE_SESSION,
     params: RespondToQuestionParams,
-    handler: async (params, ctx) =>
-      requireSessionHost(ctx, params.envelope.sessionId).respondToPrompt(callerFor(ctx), {
+    handler: async (params, ctx) => {
+      requirePersonInteractionCaller(ctx, 'answer agent session prompts')
+      return requireSessionHost(ctx, params.envelope.sessionId).respondToPrompt(callerFor(ctx), {
         ...params,
         kind: 'question'
       })
+    }
   }),
   defineMethod({
     name: 'agentSession.setOption',
@@ -52,15 +63,14 @@ export const STRUCTURED_AGENT_SESSION_PROMPT_RESPONSE_METHODS = [
     share: SHARE_BY_ENVELOPE_SESSION,
     params: SetOptionParams,
     handler: async (params, ctx) => {
-      if (
-        params.key === AGENT_CHAT_PERMISSION_MODE_OPTION_ID &&
-        params.value === 'full-access' &&
-        isBypassPermissionsBlockedByPolicy()
-      ) {
-        const agent = requireSessionHost(ctx, params.envelope.sessionId).sessionAgent(
-          params.envelope.sessionId
-        )
-        throw new ManagedPolicyRefusalError(managedBypassRefusal(agent ?? 'this agent'))
+      if (params.key === AGENT_CHAT_PERMISSION_MODE_OPTION_ID) {
+        requirePersonInteractionCaller(ctx, 'change agent session permission mode')
+        if (params.value === 'full-access' && isBypassPermissionsBlockedByPolicy()) {
+          const agent = requireSessionHost(ctx, params.envelope.sessionId).sessionAgent(
+            params.envelope.sessionId
+          )
+          throw new ManagedPolicyRefusalError(managedBypassRefusal(agent ?? 'this agent'))
+        }
       }
       return requireSessionHost(ctx, params.envelope.sessionId).setOption(
         { ...callerFor(ctx), readsOptionsWithoutModel: clientReadsOptionsWithoutModel(ctx) },

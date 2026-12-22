@@ -3,6 +3,7 @@ import { withSupportedCodexCli } from '../../../codex/structured/launch/codex-cl
 import { codexStructuredLaunchPart } from '../../../codex/structured/launch/codex-structured-launch-resolution'
 import { claudeStructuredLaunchPart } from '../../../claude/structured/launch/claude-structured-launch-resolution'
 import { withClaudeWorkspaceTrust } from '../../../claude/structured/launch/claude-structured-workspace-trust'
+import { withClaudeToolAllowlist } from '../../../claude/structured/launch/claude-structured-tool-allowlist'
 import { withCursorAcpWorkspaceTrust } from '../../../cursor/cursor-acp-workspace-trust'
 import { claudeNamingInvocation } from '../../../claude/conversation-naming/claude-naming-invocation'
 import { createClaudeCommandCatalogProbe } from '../../../claude/command-catalog/claude-command-catalog-probe'
@@ -157,22 +158,25 @@ function createClaudeAdapter(
     resolveLaunch: composeStructuredLaunch(
       CLAUDE_STRUCTURED_AGENT,
       structuredAgentLaunchSources(context),
-      withClaudeWorkspaceTrust(
-        claudeStructuredLaunchPart({
-          resolveLaunchArgs: () => deps.resolveLaunchArgs('claude'),
-          ...(deps.resolveClaudeCommand ? { resolveCommand: deps.resolveClaudeCommand } : {}),
-          resolveAuthPolicy: deps.resolveClaudeAuthPolicy,
-          ...(deps.nativeChatClaudeArtifactTool
-            ? { artifactTool: deps.nativeChatClaudeArtifactTool }
-            : {}),
-          attachmentDirectory: agentSessionAttachmentStoreRoot(deps.stateDirectory),
-          ...(deps.claudeCliFlags ? { cliFlags: deps.claudeCliFlags } : {}),
-          ...(deps.nativeChatPromptSuggestions
-            ? { promptSuggestions: deps.nativeChatPromptSuggestions }
-            : {}),
-          ...optionalBackgroundCompaction(deps.nativeChatBackgroundCompaction)
-        }),
-        deps.workspaceTrust
+      withClaudeToolAllowlist(
+        withClaudeWorkspaceTrust(
+          claudeStructuredLaunchPart({
+            resolveLaunchArgs: () => deps.resolveLaunchArgs('claude'),
+            ...(deps.resolveClaudeCommand ? { resolveCommand: deps.resolveClaudeCommand } : {}),
+            resolveAuthPolicy: deps.resolveClaudeAuthPolicy,
+            ...(deps.nativeChatClaudeArtifactTool
+              ? { artifactTool: deps.nativeChatClaudeArtifactTool }
+              : {}),
+            attachmentDirectory: agentSessionAttachmentStoreRoot(deps.stateDirectory),
+            ...(deps.claudeCliFlags ? { cliFlags: deps.claudeCliFlags } : {}),
+            ...(deps.nativeChatPromptSuggestions
+              ? { promptSuggestions: deps.nativeChatPromptSuggestions }
+              : {}),
+            ...optionalBackgroundCompaction(deps.nativeChatBackgroundCompaction)
+          }),
+          deps.workspaceTrust
+        ),
+        deps.workspaceTrust?.workspaceToolAllowlist
       )
     ),
     ...optionalBackgroundCompaction(deps.nativeChatBackgroundCompaction),

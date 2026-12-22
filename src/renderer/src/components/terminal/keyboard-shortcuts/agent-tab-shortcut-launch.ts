@@ -27,7 +27,8 @@ import type { TerminalAgentTabShortcut } from './terminal-agent-tab-shortcut'
 import { launchCustomAcpAgentChat } from '@/lib/agent-session/launch/new-tab/launch-custom-acp-agent-chat'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 
-function botChatDefaults(worktreeId: string, agent: TuiAgent) {
+/** A bot home's saved model, effort and access for a new chat with `agent` there. */
+export function botChatDefaults(worktreeId: string, agent: TuiAgent) {
   const state = useAppStore.getState()
   if (!workspaceMayHaveAgent(worktreeId) || !selectBotsEnabled(state) || !isBotAgent(agent)) {
     return undefined

@@ -1,8 +1,10 @@
 import { publishedLegacyChatPermissionMode } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import * as managedAgents from '../../../orca-profiles/managed-policy/managed-runtime-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { SharingUnavailableOnHostError } from '../../../../shared/remote-runtime/host-status/sharing-unavailable-on-host'
-import { isTeamFeatureBlocked } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import {
+  artifactSharingHostBlock,
+  assertArtifactSharingSwitchEditable
+} from '../../../artifacts/artifact-sharing-host-policy'
 import { applyPRBotAuthorOverride } from '../../../../shared/source-control/review-comments/pr-bot-author-overrides'
 import { TASK_PROVIDERS } from '../../../../shared/work-items/task-providers'
 import {
@@ -21,7 +23,6 @@ import { HistoryCleanupSave } from './runtime-client-history-cleanup-save'
 import { projectChatPreferences } from '../../agent-session/launch/runtime-native-chat-preference-events'
 import type { TerminalQuickCommand } from '../../../../shared/terminal/quick-commands/terminal-quick-command-types'
 import { hermesLaunchNeedsPlugin } from '../../../hermes/hermes-arguments-profile'
-import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { normalizePRAutoRefreshCadence } from '../../../../shared/source-control/hosted-review/review-refresh-policy'
 import {
   agentLaunchSettingsMutationUpdates,
@@ -60,14 +61,7 @@ export class RuntimeClientSettingsController {
   private readonly historyCleanup = new HistoryCleanupSave()
 
   constructor(
-    private readonly store: Pick<
-      RuntimeStore,
-      | 'getSettings'
-      | 'updateSettings'
-      | 'flushPendingOrThrowAsync'
-      | 'runDurableMutation'
-      | 'isWritesFrozen'
-    > | null,
+    private readonly store: hookReconcile.SettingsStore | null,
     private readonly notifyReposChanged: (() => void) | undefined = undefined,
     private readonly sharingServices: RuntimeSharingServicePresence | undefined = undefined,
     private readonly isHeadless: () => boolean = () => false
@@ -125,13 +119,7 @@ export class RuntimeClientSettingsController {
       floatingTerminalNewTabMenuLayout: normalizeNewTabMenuLayout(
         settings.floatingTerminalNewTabMenuLayout
       ),
-      ...(this.sharingServices?.artifacts() === false
-        ? {}
-        : {
-            artifactSharingBlockedByTeam: isTeamFeatureBlocked(
-              ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing
-            )
-          }),
+      ...(this.sharingServices?.artifacts() === false ? {} : artifactSharingHostBlock()),
       worktreeVisibilityDefaults: settings.worktreeVisibilityDefaults ?? { external: 'hide' },
       workspaceCleanupPolicy: settings.workspaceCleanupPolicy ?? getDefaultWorkspaceCleanupRules(),
       machineName: settings.machineName ?? '',
@@ -141,6 +129,8 @@ export class RuntimeClientSettingsController {
         sttModel: settings.voice?.sttModel ?? ''
       },
       nativeChatPermissionMode: publishedLegacyChatPermissionMode(settings),
+      // The watchdog restarts unless switched off, so an unset value reads as on.
+      nativeChatAgentAutoRestart: settings.nativeChatAgentAutoRestart !== false,
       ...projectChatPreferences(settings),
       hostNotifications: projectHostNotificationSettings(settings.notifications),
       trackerAccountHost: getSettingsFocusedExecutionHostId(settings),
@@ -171,22 +161,30 @@ export class RuntimeClientSettingsController {
       if (this.sharingServices?.artifacts() === false) {
         throw new SharingUnavailableOnHostError('artifacts')
       }
-      if (isTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)) {
-        throw new Error('Artifact sharing is turned off by your team.')
-      }
+      assertArtifactSharingSwitchEditable()
     }
     assertWindowMaterial(updates.windowMaterial)
-    const beforeSettings = this.store.getSettings()
     const heldProof = hookReconcile.pendingBirthProof()
+    const pending = hookReconcile.loadAgentHookEdit(this.store, updates, heldProof)
+    const hooks = pending ? await pending : null
+    let beforeSettings = this.store.getSettings()
     // Legacy clients can select an agent or a shell, but cannot select None.
     const patch = managedAgents.keepOwnDisabledAgents(
       buildRuntimeClientSettingsPatch(beforeSettings, updates, process.platform),
       beforeSettings.disabledTuiAgents
     )
-    this.historyCleanup.apply(this.store, updates, patch)
+    if (hooks) {
+      const saved = await hooks.saveAgentHookEdit(this.store, patch)
+      beforeSettings = saved.before
+      if (!hookReconcile.isModeOnlyHookEdit(updates)) {
+        await saved.hookResult
+      }
+    } else {
+      this.historyCleanup.apply(this.store, updates, patch)
+    }
     const settings = this.store.getSettings()
     trackAutomaticAccountSwitchingSettingUpdate(beforeSettings, settings, updates)
-    await hookReconcile.reconcileAgentView(beforeSettings, settings, updates, this.store)
+    await hookReconcile.reconcileAgentView(beforeSettings, settings, updates, this.store, heldProof)
     // Nesting or workspaceDir changes move the worktree roots the base-directory watcher follows.
     if (runtimeClientSettingsUpdateMovesWorktreeRoots(updates)) {
       this.notifyReposChanged?.()

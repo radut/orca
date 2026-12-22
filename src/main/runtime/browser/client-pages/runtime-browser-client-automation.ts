@@ -6,6 +6,7 @@ import { actOnRuntimeBrowserInitialization } from './runtime-browser-page-initia
 import { isSameBrowserUrl } from '../../../../shared/browser/client-hosting/browser-expected-url'
 import type { BrowserExecutionHostKeyResolution } from './runtime-browser-client-page-adoption'
 import { BrowserError } from '../../../browser/browser-error'
+import { stripWithheldActionEffectsPage } from '../../../browser/agent-browser/agent-browser-withheld-page-text'
 import {
   BROWSER_CLIENT_COOKIE_HANDOFF_METHOD,
   BrowserClientAutomationMethod
@@ -192,7 +193,11 @@ async function issueOnClientPage(
       ? browserExpectedUrlMismatchError(result.expectedUrlMismatch)
       : browserClientNavigationFailure(method, params, result.errorCode, result.errorMessage)
   }
-  return redactClientBrowserAutomationResult(method, result.value, params)
+  const redacted = redactClientBrowserAutomationResult(method, result.value, params)
+  return stripWithheldActionEffectsPage(redacted, {
+    browserPageId: page.browserPageId,
+    workspaceId: page.workspaceId
+  })
 }
 
 async function resolveTargetPage(

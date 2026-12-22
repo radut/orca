@@ -520,7 +520,9 @@
     "diffCard": {
       "copyDiff": "複製差異",
       "diffGap": "部分行未顯示",
-      "diffTruncated": "差異已截斷"
+      "diffTruncated": "差異已截斷",
+      "linesAdded": "新增行數",
+      "linesRemoved": "刪除行數"
     },
     "hostStatus": {
       "continuedOutside": "已在此聊天外繼續對話。",
@@ -1661,6 +1663,7 @@
       "attachFailed": "無法附加該檔案",
       "uploadFailed": "無法上傳 {{name}}",
       "overLimit": "{{fileName}} 超過 {{max}} MB",
+      "tooLargeToPick": "{{fileName}} 太大，無法選取",
       "thatFile": "該檔案"
     },
     "promptSend": {

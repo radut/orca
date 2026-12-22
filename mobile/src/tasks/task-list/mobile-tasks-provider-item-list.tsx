@@ -4,6 +4,7 @@ import { spacing, type MobileColorScheme } from '../../theme/mobile-theme'
 import { themedStyleSheet } from '../../theme/themed-styles'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { SectionHeader } from '../../components/list/ListGroup'
+import { MobileStateButton } from '../../components/feedback/MobileStateView'
 import { ignoreKeptRowPress, renderMobileTasksListState } from './mobile-tasks-list-state'
 import { MobileTaskRow, MobileTaskRowSeparator } from './mobile-task-row'
 import type { TaskListEntry } from '../mobile-tasks-project-workspace-types'
@@ -24,6 +25,8 @@ function listHeading(model: ConnectionPresentationModel): string {
         return t('tasks.providerItemList.yourPullRequests', 'Your pull requests')
       case 'review':
         return t('tasks.providerItemList.needsYourReview', 'Needs your review')
+      case 'inbox':
+        return t('tasks.providerItemList.waitingOnYou', 'Waiting on you')
       case 'issues':
         return t('tasks.providerItemList.openIssues', 'Open issues')
     }
@@ -61,6 +64,7 @@ export function renderMobileTasksProviderItemList(
     colors,
     displayedEntries,
     githubCanLoadUncountedNextPage,
+    githubCanRetryPage,
     githubCanShowPagination,
     githubMode,
     githubPages,
@@ -71,6 +75,7 @@ export function renderMobileTasksProviderItemList(
     provider,
     refreshTasks,
     refreshing,
+    retryGitHubPage,
     sortedItems,
     taskUiReady
   } = model
@@ -86,6 +91,8 @@ export function renderMobileTasksProviderItemList(
     githubMode === 'items' &&
     githubCanShowPagination &&
     (githubPages.length < githubTotalPages || githubCanLoadUncountedNextPage)
+  const canRetryPage =
+    taskUiReady && provider === 'github' && githubMode === 'items' && githubCanRetryPage
   const sectioned = displayedEntries[0]?.type === 'section'
   return (
     <FlatList
@@ -111,6 +118,13 @@ export function renderMobileTasksProviderItemList(
         githubPaginationLoading ? (
           <View style={styles.footer}>
             <ActivityIndicator size="small" color={colors.textMuted} />
+          </View>
+        ) : canRetryPage ? (
+          <View style={styles.footer}>
+            <MobileStateButton
+              label={model.t('common.retry', 'Retry')}
+              onPress={() => void retryGitHubPage()}
+            />
           </View>
         ) : undefined
       }

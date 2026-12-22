@@ -1,10 +1,12 @@
-// Activity's read / clear / manual-unread marks, keyed by pane, as one host stores them, and the merge every
+// Activity's read / clear / manual-unread / snooze / hide marks, keyed by pane, as one host stores them, and the merge every
 // device's per-key change goes through. Hosts apply changes in arrival order; values live in the host's clock.
 
 export const ACTIVITY_MARK_FIELDS = [
   'acknowledgedAgentsByPaneKey',
   'activityClearedAtByPaneKey',
-  'manuallyUnreadTurnsByPaneKey'
+  'manuallyUnreadTurnsByPaneKey',
+  'snoozedAtByPaneKey',
+  'hiddenAtByPaneKey'
 ] as const
 
 /** Past a window's own cap a host evicts the oldest marks (never an open pane's) down to this, not one at a time. */
@@ -42,6 +44,7 @@ export function capActivityReadMarks(
  * - A read never moves back (max), so two devices reading in either order agree; null still deletes (unread).
  * - Read and clear stamps are capped at `hostNow`: a device whose clock runs ahead can't hide turns still to come.
  * - Clear and manual unread take the last write, so Undo can lower a clear cutoff.
+ * - A snooze or hide is stamped with `hostNow`, so the host's own turn clock decides when a snooze ends.
  */
 export function applyActivityMarkPatch(
   marks: ActivityMarks,
@@ -68,6 +71,8 @@ export function applyActivityMarkPatch(
         continue
       } else if (field === 'manuallyUnreadTurnsByPaneKey') {
         value = raw
+      } else if (field === 'snoozedAtByPaneKey' || field === 'hiddenAtByPaneKey') {
+        value = hostNow
       } else {
         const capped = Math.min(raw, hostNow)
         // A stored read past the host clock (a fast device's or a whole-record write) is bounded first.

@@ -27,6 +27,8 @@ const createAgentAttentionSelector = () =>
       migrationUnsupportedByPtyId: AppState['migrationUnsupportedByPtyId'],
       acknowledgedAgentsByPaneKey: AppState['acknowledgedAgentsByPaneKey'],
       activityClearedAtByPaneKey: AppState['activityClearedAtByPaneKey'],
+      snoozedAtByPaneKey: AppState['snoozedAtByPaneKey'],
+      hiddenAtByPaneKey: AppState['hiddenAtByPaneKey'],
       runtimeAgentOrchestrationByPaneKey: AppState['runtimeAgentOrchestrationByPaneKey'],
       // Closing a tab can drop a pane's row without a status write.
       _rowOwnersRevision: number,
@@ -40,6 +42,8 @@ const createAgentAttentionSelector = () =>
           migrationUnsupportedByPtyId,
           acknowledgedAgentsByPaneKey,
           activityClearedAtByPaneKey,
+          snoozedAtByPaneKey,
+          hiddenAtByPaneKey,
           runtimeAgentOrchestrationByPaneKey,
           ptyIdsByTabId
         },
@@ -111,6 +115,8 @@ export function useActivityInboxAttention(): ActivityInboxAttention {
       state.migrationUnsupportedByPtyId,
       state.acknowledgedAgentsByPaneKey,
       state.activityClearedAtByPaneKey,
+      state.snoozedAtByPaneKey,
+      state.hiddenAtByPaneKey,
       state.runtimeAgentOrchestrationByPaneKey,
       state.agentStatusByPaneKey.projection.rowOwnersRevision(),
       state.ptyIdsByTabId,

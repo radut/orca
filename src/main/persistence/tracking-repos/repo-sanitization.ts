@@ -2,6 +2,11 @@ import {
   normalizeRepoAgentAccountId,
   REPO_AGENT_ACCOUNT_FIELDS
 } from '../../../shared/agent-accounts/agent-account-pin'
+import { normalizeRepoToolAllowlist } from '../../../shared/agent-launch/permissions/agent-tool-allowlist'
+import {
+  sanitizeAgentSandboxPolicy,
+  type AgentSandboxPolicy
+} from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
 import type { RepoProjectHostSetupMethod } from '../../../shared/project/project-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { editorFormatterSchema } from '../../../shared/editor/formatting/editor-formatter'
@@ -85,6 +90,7 @@ export function sanitizeRepoUpdatesForPersistence<
       | 'worktreeBasePath'
       | 'projectHostSetupMethod'
       | 'forkSyncMode'
+      | 'toolAllowlist'
       | 'defaultJiraProject'
       | 'customWorktreeVisibilitySources'
       | 'worktreeVisibilitySourcePreferences'
@@ -95,6 +101,7 @@ export function sanitizeRepoUpdatesForPersistence<
     codexAccountId?: string | null
     browserProfileId?: string | null
     agentWorkspaceTrust?: Repo['agentWorkspaceTrust'] | null
+    agentSandbox?: AgentSandboxPolicy | null
   }
 >(updates: T): T {
   const sanitized = { ...updates }
@@ -165,12 +172,28 @@ export function sanitizeRepoUpdatesForPersistence<
       sanitized.forkSyncMode = forkSyncMode
     }
   }
+  if ('agentSandbox' in sanitized && sanitized.agentSandbox != null) {
+    const agentSandbox = sanitizeAgentSandboxPolicy(sanitized.agentSandbox)
+    if (agentSandbox === undefined) {
+      delete sanitized.agentSandbox
+    } else {
+      sanitized.agentSandbox = agentSandbox
+    }
+  }
   if ('agentWorkspaceTrust' in sanitized && sanitized.agentWorkspaceTrust !== null) {
     const agentWorkspaceTrust = sanitizeAgentWorkspaceTrustDecision(sanitized.agentWorkspaceTrust)
     if (agentWorkspaceTrust === undefined) {
       delete sanitized.agentWorkspaceTrust
     } else {
       sanitized.agentWorkspaceTrust = agentWorkspaceTrust
+    }
+  }
+  if ('toolAllowlist' in sanitized) {
+    const toolAllowlist = normalizeRepoToolAllowlist(sanitized.toolAllowlist)
+    if (toolAllowlist === undefined) {
+      delete sanitized.toolAllowlist
+    } else {
+      sanitized.toolAllowlist = toolAllowlist
     }
   }
   if (

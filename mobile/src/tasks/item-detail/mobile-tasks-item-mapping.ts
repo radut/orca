@@ -59,6 +59,7 @@ export function normalizeGitHubPreset(value: unknown): GitHubPreset {
     value === 'prs' ||
     value === 'my-prs' ||
     value === 'review' ||
+    value === 'inbox' ||
     value === 'issues'
     ? value
     : 'issues'
