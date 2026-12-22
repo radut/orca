@@ -1,4 +1,4 @@
-import { memo, useContext, useEffect, useRef, useState } from 'react'
+import { Fragment, memo, useContext, useEffect, useRef, useState } from 'react'
 import { ChevronRight, Package, RotateCcw } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
@@ -8,7 +8,8 @@ import {
   groupNativeChatMentionValues,
   nativeChatMentionAnnouncement,
   nativeChatMentionEmptyText,
-  nativeChatMentionTitle
+  nativeChatMentionTitle,
+  useNativeChatMentionMemberLookup
 } from '../../NativeChatMentionOption'
 import { PickerGroupHeading } from '../../NativeChatPickerGroupHeading'
 import { NativeChatRoomContext } from '../../native-chat-room-context'
@@ -16,7 +17,6 @@ import type { ComposerAutocomplete } from '../../../../../../shared/native-chat/
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import { localizeSkillUnavailableReason } from '../../../../../../shared/native-chat/input/composer/native-chat-reported-skill'
 import type { NativeChatMentionFiles } from './use-native-chat-mention-files'
-import { nativeChatMentionValue } from '../native-chat-composer-types'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import {
   getPickerAnnotation,
@@ -252,9 +252,7 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
   }, [selectedIndex, mention.files, drilled, chats?.drill.activeIndex])
 
   // A bot's chats are read once its row has been highlighted or hovered a moment.
-  const memberOf = (value: string) =>
-    room?.mentions.find((mention) => nativeChatMentionValue(mention) === value) ??
-    room?.agents?.find((mention) => nativeChatMentionValue(mention) === value)
+  const memberOf = useNativeChatMentionMemberLookup(room)
   const matchOf = (value: string) => room?.matches?.find((match) => match.value === value)
   const [hovered, setHovered] = useState<string | null>(null)
   const highlighted = memberOf(files[selectedIndex] ?? '')?.id ?? null
@@ -295,6 +293,8 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
     )
   }
 
+  // Only bots or members make a room; the host's chats and terminals alone do not.
+  const botRoom = (room?.mentions.length ?? 0) > 0
   const statusText =
     files.length > 0
       ? null
@@ -304,20 +304,20 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
           ? t('components.native-chat.composer.filesLoadFailed', "Couldn't load files")
           : room?.withFiles && room.unavailable.length > 0
             ? null
-            : nativeChatMentionEmptyText(room !== null, room?.query)
-  // The room's bots lead, then this chat's crew agents, then files, each under its heading.
-  const { bots, agentCount, listed } = groupNativeChatMentionValues(
-    files,
-    room?.mentions,
-    room?.agents
-  )
+            : nativeChatMentionEmptyText(botRoom, room?.query)
+  // The room's bots lead, then its crew agents, files, and the host's chats and terminals.
+  const { bots, groups, fileCount } = groupNativeChatMentionValues(files, room?.mentions, {
+    agents: room?.agents,
+    chats: room?.host?.chats,
+    terminals: room?.host?.terminals
+  })
   const recent = Math.min(room?.recentCount ?? 0, bots)
-  const fileCount = files.length - listed
+  const listed = files.length - fileCount
   const grouped = room?.withFiles === true && bots + room.unavailable.length > 0
-  const botsHeaded = grouped || agentCount > 0 || recent > 0
+  const botsHeaded = grouped || listed > bots || recent > 0
   // Paused bots are listed in the Bots group too, so they keep its heading when no other bot matches.
   const pausedListed = grouped && (room?.unavailable.length ?? 0) > 0
-  const headed = grouped || agentCount > 0
+  const headed = grouped || listed > bots
   const option = (path: string, index: number) => {
     const member = room ? memberOf(path) : undefined
     const selected = index === selectedIndex
@@ -331,7 +331,7 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
         onChoose={() => onChoose(path)}
         onHover={room && onHover ? () => onHover(index) : undefined}
         onPointerEnter={member?.id ? () => setHovered(member.id ?? null) : undefined}
-        title={room ? nativeChatMentionTitle(path, room.mentions) : undefined}
+        title={room ? nativeChatMentionTitle(path, member ? [member] : undefined) : undefined}
         // Room for the Chats action; important, as the row's own px-2 comes later in the CSS.
         className={cn(member && 'items-center', opens && '!pr-20')}
       >
@@ -381,14 +381,14 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
         {files.slice(recent, bots).map((path, index) => option(path, index + recent))}
       </div>
       {grouped ? <NativeChatUnavailableMentions room={room} /> : null}
-      {agentCount > 0 ? <PickerGroupHeading kind="agents" /> : null}
-      <div className="flex flex-col gap-0.5">
-        {files.slice(bots, listed).map((path, index) => option(path, index + bots))}
-      </div>
-      {headed && files.length > listed ? <PickerGroupHeading kind="files" /> : null}
-      <div className="flex flex-col gap-0.5">
-        {files.slice(listed).map((path, index) => option(path, index + listed))}
-      </div>
+      {groups.map(({ kind, from, to }) => (
+        <Fragment key={`${kind}-${from}`}>
+          {kind !== 'files' || headed ? <PickerGroupHeading kind={kind} /> : null}
+          <div className="flex flex-col gap-0.5">
+            {files.slice(from, to).map((path, index) => option(path, index + from))}
+          </div>
+        </Fragment>
+      ))}
       {statusText ? (
         <PickerStatus>
           {mention.loading ? <LoadingSpinner className="size-3.5" /> : null}
@@ -397,7 +397,7 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
       ) : null}
       <div aria-live="polite" className="sr-only">
         {nativeChatMentionAnnouncement(
-          room?.withFiles,
+          botRoom ? room?.withFiles : undefined,
           bots,
           fileCount,
           statusText,

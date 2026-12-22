@@ -1,12 +1,20 @@
 import { parseOrcaSessionAddress } from '../../agent-session/identity/orca-session-address'
+import { hostSessionReferenceNote } from './orchestration-host-session-notes'
 
 export type OrchestrationAgentReference = {
   label: string
   address: string
   hostKey: string
+  /** A chat or terminal picked under `@`; absent for an agent, which gets mail. */
+  kind?: AgentReferenceKind
+  /** A terminal agent's `orca_session_id:` address, so the note can page its transcript. */
+  session?: string
   /** The agent's logo on its composer pill; never part of the sent text. */
   agentType?: string
 }
+
+export { isAgentReferenceKind, type AgentReferenceKind } from './orchestration-host-session-notes'
+import type { AgentReferenceKind } from './orchestration-host-session-notes'
 
 export function isPublicOrchestrationAddress(address: string): boolean {
   return (
@@ -35,8 +43,16 @@ export function agentReferenceToken(reference: OrchestrationAgentReference): str
   return `@${reference.label}${AGENT_REFERENCE_MARK}${reference.address})`
 }
 
-/** The routing line a sent message ends with, one per mentioned agent. */
-export function agentReferenceNote(label: string, address: string): string {
+/** The routing line a sent message ends with, one per mentioned agent, chat or terminal. */
+export function agentReferenceNote(
+  label: string,
+  address: string,
+  kind?: AgentReferenceKind,
+  session?: string
+): string {
+  if (kind) {
+    return hostSessionReferenceNote(label, address, kind, session)
+  }
   return `[Orca agent "${label}": ${address} — message it with orca orchestration send --to ${address} --subject '<topic>' --body '<message>']`
 }
 
