@@ -11839,7 +11839,7 @@
           "c258cb96dc": "Choose notification sound",
           "2a2033c388": "Choose the alert Orca plays when a desktop notification is delivered.",
           "b6fc369244": "A background terminal emits a bell character.",
-          "e4b5e909ff": "Turn off to mute desktop and phone alerts and hide unread dots for workspaces hidden by the sidebar’s Hide switches.",
+          "e4b5e909ff": "Turn off to mute desktop and phone alerts and hide unread dots for workspaces hidden by the sidebar’s Hide switches, except Hide sleeping.",
           "55f901a59b": "A coding agent finishes and becomes idle.",
           "deff6d30da": "Native system notifications for background events.",
           "0fadad17ce": "Notification sound could not be played",
