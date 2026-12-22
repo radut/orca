@@ -36,8 +36,8 @@ import {
 
 /** Event-driven terminal usage-limit trigger and spent-account turn-end mover. */
 export class TerminalUsageLimit {
-  private readonly outcomeByPane = new Map<string, outcomes.TerminalOutcomeEntry>()
-  private readonly settledOutcomeKeys = new Set<string>()
+  protected readonly outcomeByPane = new Map<string, outcomes.TerminalOutcomeEntry>()
+  protected readonly settledOutcomeKeys = new Set<string>()
   private readonly pendingOnwardByPane = new Map<string, PendingTerminalOnward>()
   private readonly inFlightSwitchByProvider = new Map<
     AutomaticSwitchAdapter['provider'],
@@ -46,7 +46,7 @@ export class TerminalUsageLimit {
   private readonly limitReached = new AutomaticSwitchLimitReachedDeduper()
   private readonly startedAt: number
   private sawEnabled = false
-  constructor(private readonly deps: TerminalUsageLimitDeps) {
+  constructor(readonly deps: TerminalUsageLimitDeps) {
     this.startedAt = deps.now()
   }
 
@@ -169,13 +169,13 @@ export class TerminalUsageLimit {
     )
   }
 
-  private adapterForAgent(agentType: string): AutomaticSwitchAdapter | undefined {
+  adapterForAgent(agentType: string): AutomaticSwitchAdapter | undefined {
     return [...this.deps.adapters().values()].find((a) =>
       a.terminal?.agents.some((agent) => agent === agentType)
     )
   }
 
-  private async handle(
+  protected async handle(
     row: AgentStatusIpcPayload,
     adapter: AutomaticSwitchAdapter,
     limit: AutomaticSwitchTerminalLimit,
