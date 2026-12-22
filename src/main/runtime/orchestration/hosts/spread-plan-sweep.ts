@@ -25,6 +25,7 @@ import { readLocalLogins } from './host-logins'
 import { withHostFits } from './host-fit-inputs'
 import { withInFlight } from './host-placement-holds'
 import { startNeeds } from './host-start-needs'
+import { observedRamMib } from '../db/hosts/work-usage-store'
 import { projectKeysFor, projectWorkerCount } from './project-worker-limit'
 import { POOL_HEADROOM_PLAN_MAX_AGE_MS, readPoolHeadroom } from './pools/host-pool-growth'
 import { workerAccountCandidates } from '../worker-accounts/worker-account-candidates'
@@ -182,7 +183,7 @@ export async function buildSpreadPlan(
     ])
   )
   const tasks: SpreadTask[] = params.tasks.map((t, index) => {
-    const { weight, needs } = startNeeds(t)
+    const { weight, needs } = startNeeds(t, (kind) => observedRamMib(db, kind))
     return {
       index,
       weight,
