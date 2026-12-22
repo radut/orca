@@ -10,6 +10,8 @@ import {
   SectionHeader
 } from '../../components/list/ListGroup'
 import { MobileAgentIcon } from '../../components/icons/MobileAgentIcon'
+import { TextField } from '../../components/composer-input/TextField'
+import { AGENT_SESSION_CONVERSATION_NAME_MAX_LENGTH } from '../../../../src/shared/agent-session/conversation-naming/agent-session-conversation-name'
 import { newWorktreeFormStylesSheet } from '../../new-workspace/creation/forms/new-worktree-form-styles'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
 import { SheetPrimaryButton } from '../../components/sheets/SheetPrimaryButton'
@@ -33,6 +35,7 @@ import {
   MobileChatForkPickers,
   type ChatForkPickerView
 } from './MobileChatForkPickers'
+import { defaultChatForkName } from './chat-fork-name'
 import { useChatForkHosts } from './use-chat-fork-hosts'
 import { useChatForkTargetAgents, useChatForkWorkspaceRows } from './use-chat-fork-target'
 
@@ -40,6 +43,8 @@ export type MobileChatForkSheetSource = ChatForkSource & {
   worktreeId: string
   client: RpcClient | null
   capabilities: readonly string[] | undefined
+  /** The chat's shown name, which the fork's default name starts from. */
+  label?: string
 }
 
 /** One Fork sheet: host, workspace, agent and how it runs, each with a default, so Fork works at once. */
@@ -52,12 +57,19 @@ export function MobileChatForkSheet(props: {
   onConfirm: (target: ChatForkRunTarget) => void
   onClose: () => void
   onAfterClose: () => void
+  /** An older served page drops a name on a fork it runs itself, on its own host. */
+  nameOnlyOnOtherHosts?: boolean
 }): React.JSX.Element {
   const styles = useThemedStyles(newWorktreeFormStylesSheet)
   const t = useMobileTranslation()
   const { source } = props
   const [picks, setPicks] = useState<ChatForkPicks>({})
   const [view, setView] = useState<ChatForkPickerView | null>(null)
+  const defaultName = defaultChatForkName(
+    t,
+    source.label?.trim() || TUI_AGENT_DISPLAY_NAMES[source.agent]
+  )
+  const [name, setName] = useState(defaultName)
   const hosts = useChatForkHosts({
     currentHostId: source.hostId,
     currentClient: source.client,
@@ -81,6 +93,7 @@ export function MobileChatForkSheet(props: {
   })
   const { agent, workspace } = selection
   const host = hosts.find((row) => row.hostId === selection.hostId)
+  const nameShown = !props.nameOnlyOnOtherHosts || selection.hostId !== source.hostId
   const pick = (next: ChatForkPicks): void =>
     setPicks((previous) => ({
       ...previous,
@@ -95,6 +108,8 @@ export function MobileChatForkSheet(props: {
     if (!selection.openAs) {
       return
     }
+    // A cleared field keeps the name the host gives the fork.
+    const chosenName = nameShown ? name.trim() : ''
     props.onConfirm({
       hostId: selection.hostId,
       hostLabel: host?.label ?? selection.hostId,
@@ -104,7 +119,8 @@ export function MobileChatForkSheet(props: {
       runAs: selection.runAs,
       path: selection.path,
       openAs: selection.openAs,
-      recapScope: selection.recapScope
+      recapScope: selection.recapScope,
+      ...(chosenName ? { name: chosenName } : {})
     })
   }
   const usageLimitNote =
@@ -156,6 +172,20 @@ export function MobileChatForkSheet(props: {
             }}
           />
         </View>
+        {nameShown ? (
+          <>
+            <SectionHeader title={t('chat.fork.sheet.name', 'Chat name')} />
+            <TextField
+              value={name}
+              onChangeText={setName}
+              placeholder={defaultName}
+              editable={!props.busy}
+              maxLength={AGENT_SESSION_CONVERSATION_NAME_MAX_LENGTH}
+              autoCapitalize="sentences"
+              returnKeyType="done"
+            />
+          </>
+        ) : null}
         <SectionHeader title={t('chat.fork.sheet.host', 'Host')} />
         <ListGroup>
           <ListRow
@@ -247,6 +277,13 @@ export function MobileChatForkSheet(props: {
         selection={selection}
         onPick={pick}
         onClose={() => setView(null)}
+        onAfterClose={() => {
+          // A picker hides the drawer, so a dismissal then settles through the picker's close.
+          if (!props.visible) {
+            setView(null)
+            props.onAfterClose()
+          }
+        }}
       />
     </BottomDrawerModalHost>
   )

@@ -35,6 +35,7 @@ export type MobileTerminalCreateOptions = {
   sourceChatImport?: ChatForkImportLaunchRef
   /** A shared agent's teammate: a terminal chat it forks must be one of its own list's terminals. */
   teammateCaller?: boolean
+  forkName?: string
   targetGroupId?: string
   command?: string
   shellOverride?: string
@@ -120,6 +121,7 @@ export abstract class OrcaRuntimeWithCreateMobileSessionTerminal extends OrcaRun
       sourceChatFork?: { sessionId: string; throughEntryId?: string }
       sourceChatImport?: ChatForkImportLaunchRef
       teammateCaller?: boolean
+      forkName?: string
       targetGroupId?: string
       command?: string
       shellOverride?: string
