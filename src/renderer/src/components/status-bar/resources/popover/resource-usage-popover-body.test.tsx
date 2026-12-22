@@ -75,6 +75,7 @@ function renderBody(options: {
         handleKillSession: vi.fn(),
         appCollapsed: true,
         setAppCollapsed: vi.fn(),
+        rowMenuActions: { handleKillAllSessions: vi.fn(), sleepWorkspaces: vi.fn() },
         daemonUnreachable: false
       },
       testTranslate
