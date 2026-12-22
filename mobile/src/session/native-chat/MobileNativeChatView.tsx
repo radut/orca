@@ -114,6 +114,7 @@ export function MobileNativeChatView({
   onMicPressOut,
   inputLockReason,
   hostOutage = null,
+  agentNotice = null,
   sendErrorMessage,
   onClearSendError,
   onDismissSendError,
@@ -222,9 +223,8 @@ export function MobileNativeChatView({
   const loadEarlierNearTop = hasMore && olderPages === 'idle' ? loadEarlier : undefined
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const { contentOffset } = e.nativeEvent
       recordScrollMetrics(e.nativeEvent)
-      if (contentOffset.y < 60 && scrollMayLoadEarlier()) {
+      if (e.nativeEvent.contentOffset.y < 60 && scrollMayLoadEarlier()) {
         loadEarlierNearTop?.()
       }
     },
@@ -321,6 +321,7 @@ export function MobileNativeChatView({
         lockReason={offlineQueue.lockReason}
         waitingText={composerPlaceholder}
         hostOutage={hostOutage}
+        agentNotice={agentNotice}
       />
       <MobileNativeChatSendErrorBanner message={banner} onDismiss={onDismissSendError} />
       <MobileNativeChatQueueAbovePromptContext value={promptShown}>
