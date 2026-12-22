@@ -16,6 +16,7 @@ import {
   type TerminalLimitSwitchOutcome,
   type TerminalUsageLimitDeps
 } from './terminal-usage-limit-detect'
+import { workspacePinnedOutcome } from './terminal-usage-limit-pinned'
 import {
   maybeRememberTerminalOnward,
   moveLimitedTerminalPane,
@@ -148,6 +149,14 @@ export async function continueLimitedTerminal(
   })
   if (!switched.ok || !isCurrent() || args.worker?.dispatchId !== args.dispatchId) {
     return UNMOVED
+  }
+  // A workspace pinned while the switch ran keeps its pane, so it reports why like one pinned before.
+  const pinnedMeanwhile = workspacePinnedOutcome(adapter, pane, limit, {
+    turnEndedAt,
+    now: deps.now()
+  })
+  if (pinnedMeanwhile) {
+    return pinnedMeanwhile
   }
   const denied = prediction || onward?.cause === 'quota'
   const reason = terminalSwitchReasonOutcome(switched.value, adapter.label, denied)
