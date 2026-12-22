@@ -10,7 +10,7 @@ import type {
   AgentModelCatalogService
 } from '../../agent-model-catalog/agent-model-catalog-service-contract'
 import type { StructuredAgentSessionDeliveryLoop } from '../delivery/structured-agent-session-delivery-loop'
-import type { StructuredAgentSessionIdleSweepDeps } from '../termination/structured-agent-session-idle-sweep'
+import type { StructuredAgentSessionIdleSweepHostDeps } from '../termination/structured-agent-session-idle-sweep-host-deps'
 import type * as OpenTypes from './structured-agent-session-conversation-open'
 import type * as IdleRefresh from './structured-agent-session-idle-child-history-refresh'
 import type { createStructuredAgentSessionConversationLifetime as createLifetime } from '../termination/structured-agent-session-conversation-lifetime'
@@ -225,7 +225,7 @@ export type StructuredAgentSessionHostDeps = {
   /** Whether picking another saved Antigravity account moves this usage-limited chat; absent: never. */
   canSwitchAntigravityAccount?: (record: AgentSessionRecord) => Promise<boolean>
   now?: () => number
-  idleSweep?: Pick<StructuredAgentSessionIdleSweepDeps, 'intervalMs' | 'idleMs' | 'onTick'>
+  idleSweep?: StructuredAgentSessionIdleSweepHostDeps
   /** Read when a turn ends and again before compacting, so a settings change applies at once. */
   idleCompaction?: { enabled: () => boolean }
   usageLimitAutoContinue?: usageLimitAccounts.UsageLimitAccountSwitching & {

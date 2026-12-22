@@ -10,7 +10,7 @@ import {
 /** The hold a send set for later is admitted under, or why its time cannot be used. */
 export function scheduledSendAdmission(
   sendAt: number | undefined,
-  now: number,
+  now: () => number,
   command: boolean
 ): { holdReason: string } | { refusal: AgentSessionWireRefusal } | null {
   if (sendAt === undefined) {
@@ -25,7 +25,7 @@ export function scheduledSendAdmission(
       )
     }
   }
-  const refusal = scheduledSendTimeRefusal(sendAt, now)
+  const refusal = scheduledSendTimeRefusal(sendAt, now())
   if (refusal) {
     return {
       refusal: refuseUnclassified(
