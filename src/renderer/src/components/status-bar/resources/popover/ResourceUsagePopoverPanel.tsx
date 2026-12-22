@@ -11,6 +11,7 @@ import {
 } from './resource-usage-popover-summary'
 import { renderResourceUsagePopoverBody } from './resource-usage-popover-body'
 import { OrphanTerminalsBanner, ResourceUsageCleanupPanel } from './resource-usage-cleanup-panel'
+import { ResourceFleetSection } from '../fleet/ResourceFleetSection'
 import { HostRecoveryBlock } from './resource-usage-host-notice-row'
 import { LocalOnlyGate } from './resource-usage-machine-scope'
 import { UsageMachineSwitcher } from '../../usage/UsageMachineSwitcher'
@@ -157,6 +158,7 @@ export function ResourceUsagePopoverPanel({
               )}
             </div>
           )}
+          <ResourceFleetSection open={controller.open} machine={controller.machine} />
           <OrphanTerminalsBanner
             orphanCount={orphanCount}
             endingOrphans={endingOrphans}
