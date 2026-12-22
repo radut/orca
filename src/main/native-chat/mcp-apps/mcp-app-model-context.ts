@@ -34,6 +34,14 @@ class McpAppModelContext {
     }
   }
 
+  /** Orca's own note, carried as written, under a key no app row id takes. */
+  setNote(key: string, text: string): void {
+    // A second note before the next prompt adds to the first rather than replacing it.
+    const earlier = this.latest.get(key)
+    this.latest.delete(key)
+    this.latest.set(key, earlier ? `${earlier}\n${text}` : text)
+  }
+
   empty(): boolean {
     return this.latest.size === 0
   }
@@ -72,6 +80,20 @@ export function setMcpAppModelContext(sessionId: string, update: McpAppModelCont
   if (context.empty()) {
     return
   }
+  contexts.set(sessionId, context)
+  for (const oldest of contexts.keys()) {
+    if (contexts.size <= MAX_CHATS) {
+      break
+    }
+    contexts.delete(oldest)
+  }
+}
+
+/** A note from Orca itself that the chat's next turn carries once, like an app's context. */
+export function setOrcaAgentNote(sessionId: string, key: string, text: string): void {
+  const context = contexts.get(sessionId) ?? new McpAppModelContext()
+  context.setNote(`orca-note:${key}`, text)
+  contexts.delete(sessionId)
   contexts.set(sessionId, context)
   for (const oldest of contexts.keys()) {
     if (contexts.size <= MAX_CHATS) {
