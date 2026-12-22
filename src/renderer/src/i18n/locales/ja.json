@@ -36645,8 +36645,7 @@
     "runsOn": "{{name}} で実行中",
     "kindLine": "種類: {{kind}}",
     "poolLine": "プール: {{pool}}",
-    "openInFleet": "クリックして Fleet で表示",
-    "localCoordinator": "{{local}} · コーディネーター"
+    "openInFleet": "クリックして Fleet で表示"
   },
   "forms": {
     "commentLeadingWhitespace": "コメントの先頭にある余分なスペースや空行を削除してください。",
