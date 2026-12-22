@@ -31,6 +31,7 @@ import {
 import { ExpectedPageUrlGuard } from '../../../browser/cdp/input/browser-expected-page-url'
 
 const AgentBrowserCurrentUrl = lazyZodSchema(() => z.object({ url: z.string() }))
+const ISOLATED_TAB_UNAVAILABLE = "This server's browser can't keep a page to itself."
 
 export class ExternalChromiumBrowserProcess {
   private readonly session: ExternalChromiumBrowserSession
@@ -103,6 +104,10 @@ export class ExternalChromiumBrowserProcess {
   ): Promise<unknown> {
     const params = (args[0] ?? {}) as Record<string, unknown>
     if (method === 'browserTabCreate') {
+      // One shared profile here: a page can't get a jar of its own.
+      if (params.isolatedSession === true) {
+        throw new BrowserError('browser_command_unavailable', ISOLATED_TAB_UNAVAILABLE)
+      }
       return this.tabs.createTab(host, params)
     }
     if (method === 'browserTabList') {

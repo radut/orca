@@ -12,6 +12,7 @@ export {
 export { browserSessionRegistry } from '../sessions/profiles/browser-session-registry'
 export { reverifyLocalBrowserWebRtcPolicies } from '../network/egress/local-browser-webrtc-policy'
 export { OffscreenBrowserBackend } from '../backends/offscreen-browser-backend'
+export { EphemeralProfileOffscreenBrowserBackend } from '../backends/ephemeral-profile-offscreen-browser-backend'
 export { memorySaverIdleMs } from '../backends/offscreen-page-idle-freeing'
 export {
   browserSessionsInitialized,
