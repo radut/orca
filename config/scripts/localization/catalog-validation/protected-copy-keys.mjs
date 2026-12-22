@@ -62,6 +62,7 @@ export const PINNED_PROTECTED_COPY = [
       'components.native-chat.composer.permissionAskSharedDescription',
       'components.native-chat.composer.permissionAuto',
       'components.native-chat.composer.permissionAutoDescription',
+      'components.native-chat.composer.permissionBlockedByOrganization',
       'components.native-chat.composer.permissionCycleShortcut',
       'components.native-chat.composer.permissionFromAgentSettings',
       'components.native-chat.composer.permissionFullAccess',
