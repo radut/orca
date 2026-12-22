@@ -8,7 +8,6 @@ import { holdClosedStructuredAgentSessionSends } from '../termination/structured
 import type { SqlAgentSessionJournal as AgentSessionJournal } from '../../agent-session-journal/journal-sql-store'
 import {
   openStructuredAgentSessionConversation,
-  resettleOpenStructuredAgentSessionConversation,
   settleGoneStructuredAgentSessionGeneration,
   type OpenedStructuredAgentSessionConversation,
   type StructuredAgentSessionConversationOpenOptions
@@ -16,6 +15,7 @@ import {
 import type { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
 import type { StructuredAgentSessionDeliveryOrder } from './structured-agent-session-delivery-order'
 import { StructuredAgentSessionDeliveryLoop } from './structured-agent-session-delivery-loop'
+import { resettleOpenChatsOnDeathEvidence } from './structured-agent-session-death-evidence-resettle'
 
 import {
   launchToolsRefreshDue,
@@ -40,6 +40,7 @@ import {
 import { createPendingOffAccountRetirements } from './structured-agent-session-pending-off-account'
 import { closeWhatTheUserClosed } from '../structured-agent-session-user-closed-sends'
 import { recoverStructuredAgentSessionKeptOpen } from '../host/structured-agent-session-kept-at-open'
+import { createLinkedAccountRestarts, type StartProviderChild } from './linked-chat-restarts'
 import { StructuredAgentSessionKeptOpens } from './structured-agent-session-kept-open-reconciler'
 import type { StructuredAgentSessionAcquireAborts } from '../startup/structured-agent-session-acquire-aborts'
 import type { StructuredAgentSessionStopEnding } from '../termination/structured-agent-session-host-stop-event'
@@ -65,7 +66,7 @@ export function createStructuredAgentSessionConversationDelivery(input: {
   sessions: Map<string, StructuredAgentSessionHostSession>
   serialize: <T>(sessionId: string, task: () => Promise<T>) => Promise<T>
   trackStart: <T>(start: Promise<T>) => Promise<T>
-  startProviderChild: StructuredAgentSessionDeliveryLoopDeps['startProviderChild']
+  startProviderChild: StartProviderChild
   readiness: (
     sessionId: string,
     child: StructuredAgentSessionProviderChildIdentity
@@ -110,6 +111,7 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     stopOutgrownAgent: (sessionId, onlyIf) =>
       input.stopAgent(sessionId, { cause: 'evict', resting: true, ...(onlyIf ? { onlyIf } : {}) })
   })
+  const linkedRestarts = createLinkedAccountRestarts(input, () => loop, retireOutgrownChild)
   const openConversation = (id: string) =>
     openStructuredAgentSessionConversation({ deps, sessions, adoptOpened }, id)
   const pendingGoneRunRepairs = createStructuredAgentSessionPendingGoneRunRepairs(input)
@@ -129,7 +131,7 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     logger: deps.logger
   })
   const loop = new StructuredAgentSessionDeliveryLoop({
-    activityChanged: (id) => sessions.get(id)?.workChanged?.(),
+    activityChanged: linkedRestarts.wakeFirst((id) => sessions.get(id)?.workChanged?.()),
     onParked: offAccount.retryIfPending,
     sessions,
     adapter: deps.adapter,
@@ -253,27 +255,9 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     deliveryOrder,
     loop
   })
-  // Queue death-proof revisions without awaiting: the writer may already hold session serialization.
-  const stopResettling = deps.store.onDeathEvidence((sessionId) => {
-    const session = sessions.get(sessionId)
-    // User-close retires its handle; the next open can derive proof.
-    if (session && session.child?.close?.cause !== 'user-close') {
-      void input
-        .trackStart(
-          input.serialize(sessionId, () =>
-            resettleOpenStructuredAgentSessionConversation(deps, sessionId, sessions.get(sessionId))
-          )
-        )
-        .catch((error: unknown) =>
-          deps.logger.warn('resettling an open chat after its owner died failed', {
-            scope: 'death-evidence-resettle',
-            sessionId,
-            error
-          })
-        )
-    }
-  })
-  return {
+  const stopResettling = resettleOpenChatsOnDeathEvidence(input)
+  // A linked login's chat restarts on the same session; others wait for their next send.
+  return linkedRestarts.around({
     loop,
     pendingGoneRunRepairs,
     closed: (sessionId: string) => {
@@ -305,5 +289,5 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     },
     open: (sessionId: string, options?: StructuredAgentSessionConversationOpenOptions) =>
       openStructuredAgentSessionConversation({ deps, sessions, adoptOpened }, sessionId, options)
-  }
+  })
 }

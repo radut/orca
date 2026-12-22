@@ -234,7 +234,8 @@
 2 src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-config-compatibility.ts
 2 src/main/codex-accounts/runtime-home/legacy-host/runtime-home-service-legacy-migration.ts
 9 src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts # Codex launch prep from #43365 already merged; unblocks main, async follow-up owed
-8 src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts
+1 src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch-read-only.ts # the read-only launch home resolution moved here from runtime-home-service-launch.ts (net 0)
+7 src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts
 8 src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts
 1 src/main/codex-accounts/runtime-home/runtime-home-service-paths.ts
 1 src/main/codex-accounts/runtime-home/runtime-home-service-sync.ts

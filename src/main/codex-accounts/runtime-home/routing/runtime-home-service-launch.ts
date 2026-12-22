@@ -1,11 +1,11 @@
 import { launchAccountFencedError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { resolveHostCodexSessionSourceHome } from '../../../codex/history/rollouts/codex-session-source-home'
+import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
 import { startSystemCodexSessionBridgeInBackground } from '../../../codex/history/bridges/codex-session-bridge'
 import { isCodexHistorySharedAcrossAccounts } from './codex-history-sharing'
 import {
   getOrcaManagedCodexHomePath,
   getSystemCodexHomePath,
-  resolveOrcaManagedCodexHomePath,
   syncSystemCodexResourcesIntoManagedHome
 } from '../../../codex/configuration/homes/codex-home-paths'
 import { syncSystemConfigIntoManagedCodexHome } from '../../../codex/configuration/settings/codex-config-mirror'
@@ -18,23 +18,18 @@ import {
   markCodexSessionBackfillMarkerPending
 } from '../../../codex/history/backfill/codex-session-backfill-marker'
 import { resolveCodexSessionBackfillPaths } from '../../../codex/history/backfill/codex-session-backfill-paths'
-import { ManagedCodexHomeTemporarilyUnavailableError } from '../../managed-homes/host-codex-managed-home-ownership'
-import {
-  resolveHostLaunchHomeReadOnlyAsync,
-  type ResolvedHostLaunchHome
-} from './self-contained-managed-home-resolution'
 import {
   assertStableHostLaunchHome,
   prepareHostAccountHistoryForLaunch,
   prepareHostManagedAccountLaunch,
   type VerifiedStableHostLaunchHome
 } from './runtime-home-launch-fencing'
-import { CodexRuntimeHomeRouting } from './runtime-home-service-home-routing'
+import { CodexRuntimeHomeLaunchReadOnly } from './runtime-home-service-launch-read-only'
 import { blockedWslDistroForExec } from '../../../wsl/discovery/wsl-background-exec-gate'
 import { getWslHomeAsync } from '../../../wsl/discovery/distro-catalog'
 import type { CodexHomeLaunchOptions } from '../runtime-home-service-types'
 
-export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeRouting {
+export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeLaunchReadOnly {
   protected initializeLastSyncedState(): void {
     const settings = this.store.getSettings()
     const activeAccount = this.getActiveAccount(
@@ -86,6 +81,9 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeRouting {
       void this.syncWslConfigAndGlobalInstructionsForLaunch(wslTarget, homePath)
       void this.prepareWslAccountHistory(wslTarget, homePath)
       return homePath
+    }
+    if (usesLinkedLogin('codex')) {
+      return null
     }
     const hadSelfContainedAccount =
       Boolean(initialStableHome?.selfContained) ||
@@ -155,57 +153,6 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeRouting {
     return this.getRuntimeHomePath()
   }
 
-  private resolveUntrustedManagedFallbackHomeReadOnly(env?: NodeJS.ProcessEnv): string | null {
-    // Predict launch's route after deselection while leaving the selection untouched.
-    return hasCustomCodexHomeOverrideForLaunch(env) ? resolveOrcaManagedCodexHomePath() : null
-  }
-
-  private resolveNonManagedHostHomeReadOnly(env?: NodeJS.ProcessEnv): string | null {
-    // Avoid getRuntimeHomePath(), which creates the mirror directory.
-    return this.isHostSystemDefaultRealHomeSelected(env) ? null : resolveOrcaManagedCodexHomePath()
-  }
-
-  private resolveHostCodexHomeForLaunchReadOnlyAsync(
-    launchEnv?: NodeJS.ProcessEnv,
-    failOnDrift = false
-  ): Promise<ResolvedHostLaunchHome> {
-    return resolveHostLaunchHomeReadOnlyAsync({
-      getSelfContainedAccount: () => this.getSelfContainedManagedHostAccount(),
-      resolveSelfContainedHomeAsync: (a) => this.resolveSelfContainedManagedHomeAsync(a),
-      resolveNonManagedHome: () => this.resolveNonManagedHostHomeReadOnly(launchEnv),
-      resolveUntrustedFallbackHome: () =>
-        this.resolveUntrustedManagedFallbackHomeReadOnly(launchEnv),
-      failOnDrift
-    })
-  }
-
-  /** Resolve the launch home without side effects for catalog reads; null means real ~/.codex. */
-  resolveHostCodexHomePathForLaunchReadOnly(launchEnv?: NodeJS.ProcessEnv): string | null {
-    const account = this.getSelfContainedManagedHostAccount()
-    if (!account) {
-      return this.resolveNonManagedHostHomeReadOnly(launchEnv)
-    }
-    const resolved = this.resolveSelfContainedManagedHome(account)
-    if (resolved.kind === 'owned') {
-      return resolved.homePath
-    }
-    if (resolved.kind === 'indeterminate') {
-      // Keep reads under the selected account; an unreadable home cannot imply system default.
-      throw new ManagedCodexHomeTemporarilyUnavailableError()
-    }
-    return this.resolveUntrustedManagedFallbackHomeReadOnly(launchEnv)
-  }
-
-  /** Resolves synchronously when no managed host account is selected, and asynchronously otherwise. */
-  resolveHostCodexHomePathForLaunchReadOnlyNonBlocking(
-    launchEnv?: NodeJS.ProcessEnv
-  ): string | null | Promise<string | null> {
-    if (!this.getSelfContainedManagedHostAccount()) {
-      return this.resolveNonManagedHostHomeReadOnly(launchEnv)
-    }
-    return this.resolveHostCodexHomeForLaunchReadOnlyAsync(launchEnv).then((res) => res.homePath)
-  }
-
   async prepareForCodexLaunchAsync(
     target?: CodexAccountSelectionTarget,
     launchEnv?: NodeJS.ProcessEnv,
@@ -224,6 +171,9 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeRouting {
       })
     }
     if (target?.runtime !== 'wsl') {
+      if (usesLinkedLogin('codex')) {
+        return null
+      }
       await prepareHostAccountHistoryForLaunch({
         assertHome: options?.assertHome,
         getSelfContainedAccount: () => this.getSelfContainedManagedHostAccount(),

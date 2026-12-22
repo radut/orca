@@ -12,6 +12,12 @@ export type UsageLimitAccountSwitching = {
   noteTurnSucceeded?: (record: AgentSessionRecord, startedAt: number) => void
   /** Subscribes to rate-limit state updates that clear recovered fallback cooldowns. */
   subscribeFallbackCooldownUsageRecovery?: () => () => void
+  /** Records a converted login's limit on the account it ran as, so its switch can move on. */
+  noteUsageLimit?: (
+    record: AgentSessionRecord | null | undefined,
+    accountId: string | undefined,
+    limited: { resetsAt?: number; turnEndedAt?: number }
+  ) => Promise<void>
 }
 
 export type UsageLimitAccountUsage = {

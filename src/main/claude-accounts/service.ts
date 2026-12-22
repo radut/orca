@@ -14,6 +14,7 @@ import {
   type ClaudeAccountUsage
 } from './selection/claude-account-selection'
 import { runClaudeCommandProcess } from './sign-in/claude-command-process'
+import { proxiedClaudeLoginCommand } from './sign-in/claude-proxied-login-command'
 import { runClaudeLoginSession } from './sign-in/claude-login-session'
 import { runClaudePastedCodeLogin } from './sign-in/claude-pasted-code-login'
 import type { HostAccountSignInChannel } from '../../shared/agent-accounts/host-account-sign-in-types'
@@ -25,6 +26,7 @@ import {
 } from '../providers/accounts/host-account-mutation-queue'
 import type { NetworkProxySettings } from '../../shared/network/network-proxy'
 import type { ClaudeSelectionOutcome } from './selection/claude-account-selection-sync'
+import { routeAdoptedSelection } from '../agent-logins/agent-login-selection-route'
 
 // Sign-in only reads the proxy, so selection and registration never see network fields.
 type ClaudeAccountServiceStore = Omit<ClaudeAccountStore, 'getSettings'> & {
@@ -78,18 +80,10 @@ export class ClaudeAccountService {
     })
   }
 
-  private readonly runProxiedLoginCommand: typeof runClaudeCommandProcess = (
-    args,
-    config,
-    timeoutMs,
-    options
-  ) => {
-    const { httpProxyUrl, httpProxyBypassRules } = this.store.getSettings()
-    return this.runLoginCommand(args, config, timeoutMs, {
-      ...options,
-      networkProxySettings: { httpProxyUrl, httpProxyBypassRules }
-    })
-  }
+  private readonly runProxiedLoginCommand = proxiedClaudeLoginCommand(
+    (...args) => this.runLoginCommand(...args),
+    () => this.store.getSettings()
+  )
 
   listAccounts(mode?: 'folders'): ClaudeRateLimitAccountsState {
     return this.selection.list(mode)
@@ -214,14 +208,17 @@ export class ClaudeAccountService {
   }
 
   selectAccount(accountId: string | null): Promise<ClaudeRateLimitAccountsState> {
-    this.supersedePendingLogin()
-    return this.mutateAccounts(() => this.trackSelection(() => this.selection.select(accountId)))
+    return this.selectAccountForTarget(accountId)
   }
 
-  selectAccountForTarget(
+  async selectAccountForTarget(
     accountId: string | null,
     target?: ClaudeAccountSelectionTarget
   ): Promise<ClaudeRateLimitAccountsState> {
+    // A converted Claude switches its one login link; WSL keeps its own selection.
+    if (target?.runtime !== 'wsl' && (await routeAdoptedSelection('claude', accountId))) {
+      return this.listAccounts()
+    }
     this.supersedePendingLogin()
     return this.mutateAccounts(() =>
       this.trackSelection(() => this.selection.select(accountId, target))
