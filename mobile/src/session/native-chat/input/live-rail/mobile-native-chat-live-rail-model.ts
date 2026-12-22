@@ -136,3 +136,16 @@ export function liveRailPills(work: LiveRailWork): LiveRailPill[] {
 export function liveRailLoneStop(only: LiveRailPill): { task: LiveRailTask } | null {
   return only.lone && only.kind === 'tasks' && only.task?.stopId ? { task: only.task } : null
 }
+
+/** As the desktop's Move: a running worker this chat owns, not already settling or stopping. */
+export function liveRailWorkerMovable(worker: LiveRailWorker): boolean {
+  const failed = worker.state === 'failed' || worker.state === 'unexpected'
+  return (
+    worker.kind === 'worker' &&
+    worker.ownerActionsAvailable !== false &&
+    (!failed || (worker.state === 'unexpected' && !worker.settlement)) &&
+    worker.stoppable &&
+    worker.state !== 'saving' &&
+    worker.state !== 'stopping'
+  )
+}
