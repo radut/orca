@@ -20,6 +20,7 @@ import { readMobileNativeChatItem } from './native-chat/transcript/projection/mo
 import {
   forkMobileStructuredChatIntoWorktree,
   mobileSubagentForkAvailable,
+  type MobileWorktreeForkBase,
   type MobileWorktreeForkMode
 } from './mobile-structured-chat-worktree-fork'
 import { useMobileWorktreeForkRequest } from './native-chat/history/mobile-native-chat-worktree-fork-requests'
@@ -148,6 +149,7 @@ export function MobileNativeChatForkProvider({
       agent: TuiAgent,
       forkFrom: StructuredAgentSessionForkSource,
       recap?: string,
+      name?: string,
       retry?: () => void
     ) => {
       const current = latestController.current
@@ -157,12 +159,13 @@ export function MobileNativeChatForkProvider({
           sourceChatFork: {
             sessionId: forkFrom.sessionId,
             agent,
-            throughEntryId: forkFrom.throughItemId
+            throughEntryId: forkFrom.throughItemId,
+            ...(name ? { name } : {})
           }
         })
         return
       }
-      return forkMobileStructuredChat(current, agent, forkFrom, recap, retry)
+      return forkMobileStructuredChat(current, agent, forkFrom, recap, name, retry)
     },
     []
   )
@@ -181,13 +184,17 @@ export function MobileNativeChatForkProvider({
       forkFrom: StructuredAgentSessionForkSource,
       mode: MobileWorktreeForkMode,
       recap?: string,
-      openIn?: Parameters<typeof forkMobileStructuredChatIntoWorktree>[0]['openIn']
+      openIn?: Parameters<typeof forkMobileStructuredChatIntoWorktree>[0]['openIn'],
+      chatName?: string,
+      base?: MobileWorktreeForkBase
     ) => {
       const current = latestController.current
       return forkMobileStructuredChatIntoWorktree({
         mode,
         recap,
         openIn,
+        chatName,
+        base,
         terminal: current.activeSessionTab?.type === 'terminal',
         sourceLabel: current.activeSessionTab?.title || undefined,
         client: current.client,

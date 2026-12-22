@@ -2,6 +2,11 @@ import { toast } from 'sonner'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { ensureDetectedAgentsForWorktree } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
+import {
+  nameContinuation,
+  notifyDeliveryFailed,
+  notifyDeliveryUnconfirmed
+} from './launch-agent-session-continuation-notices'
 
 import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import { useAppStore } from '@/store/index'
@@ -9,7 +14,7 @@ import {
   acquireAgentLaunchChoices,
   AgentLaunchChoiceCancelled
 } from '../inventory/host-chat-program-acquisition'
-import { agentChoicePending } from '../inventory/host-chat-program'
+import { agentChoiceOpensAsChat, agentChoicePending } from '../inventory/host-chat-program'
 import { worktreeLaunchWorkspace } from '../routing/agent-launch-route-input'
 import { isTuiAgentEnabled } from '../../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { LaunchSource } from '../../../../../../shared/telemetry/schemas/telemetry-property-schemas'
@@ -44,6 +49,8 @@ type LaunchAgentSessionContinuationArgs = {
   agentArgs?: string | null
   /** Leaves the prompt in the new session's composer for you to edit and send. */
   keepPromptUnsent?: boolean
+  /** The new session's name, on its tab or as its chat's own name. */
+  name?: string
   replacedSessionId?: string
 }
 
@@ -90,6 +97,7 @@ async function ensureAgentAvailable(
     route === 'terminal-tui'
       ? choices.detected?.includes(agent)
       : choices.offered.includes(agent) ||
+        explicitChatOpens(agent, worktreeId, choices.detected) ||
         agentChoicePending(useAppStore.getState(), agent, worktreeLaunchWorkspace(worktreeId), null)
   ) {
     return true
@@ -103,6 +111,16 @@ async function ensureAgentAvailable(
     )
   )
   return false
+}
+
+/** Whether `agent` opens as a chat there when chat is asked for, whatever its default surface. */
+export function explicitChatOpens(
+  agent: TuiAgent,
+  worktreeId: string,
+  detected: readonly TuiAgent[] | null
+): boolean {
+  const state = useAppStore.getState()
+  return agentChoiceOpensAsChat(state, agent, worktreeLaunchWorkspace(worktreeId), detected, 'chat')
 }
 
 function resolveContinuationPromptDelivery(
@@ -129,6 +147,7 @@ export async function launchAgentSessionContinuation({
   chatSessionOptions,
   agentArgs,
   keepPromptUnsent,
+  name,
   replacedSessionId
 }: LaunchAgentSessionContinuationArgs): Promise<boolean> {
   const label = getAgentLabel(agent)
@@ -155,11 +174,17 @@ export async function launchAgentSessionContinuation({
         return
       }
       toast.success(
-        translate(
-          'components.agentSessionContinuation.sent',
-          'Session context sent to {{agent}} in a new session.',
-          { agent: label }
-        ),
+        keepPromptUnsent
+          ? translate(
+              'components.agentSessionContinuation.staged',
+              'Session context added to a new {{agent}} session as a draft. Review it, then send it.',
+              { agent: label }
+            )
+          : translate(
+              'components.agentSessionContinuation.sent',
+              'Session context sent to {{agent}} in a new session.',
+              { agent: label }
+            ),
         {
           description: workspaceName,
           duration: Infinity,
@@ -242,6 +267,9 @@ export async function launchAgentSessionContinuation({
         console.warn('[bots] Failed to settle continued Home Chat:', error)
       })
   }
+  if (name) {
+    nameContinuation(result, name, executionHostId)
+  }
 
   if (result.promptDeliveryResult) {
     void result.promptDeliveryResult
@@ -256,40 +284,4 @@ export async function launchAgentSessionContinuation({
       })
   }
   return true
-}
-
-function notifyDeliveryFailed(agentLabel: string, prompt: string): void {
-  toast.error(
-    translate(
-      'components.agentSessionContinuation.deliveryFailed',
-      'The new {{agent}} session started, but its context could not be sent.',
-      { agent: agentLabel }
-    ),
-    copyPromptToastAction(prompt)
-  )
-}
-
-/** The prompt was written to the PTY but the agent never showed an input-ready composer. */
-function notifyDeliveryUnconfirmed(agentLabel: string, prompt: string): void {
-  toast.warning(
-    translate(
-      'components.agentSessionContinuation.deliveryUnconfirmed',
-      'Orca could not confirm {{agent}} received the session context. Check the new session, and paste it yourself if its input is empty.',
-      { agent: agentLabel }
-    ),
-    copyPromptToastAction(prompt)
-  )
-}
-
-function copyPromptToastAction(prompt: string): {
-  action: { label: string; onClick: () => void }
-} {
-  return {
-    action: {
-      label: translate('components.agentSessionContinuation.copyPrompt', 'Copy prompt'),
-      onClick: () => {
-        void window.api.ui.writeClipboardText(prompt)
-      }
-    }
-  }
 }
