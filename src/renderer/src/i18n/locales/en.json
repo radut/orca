@@ -38082,7 +38082,8 @@
       "working": "Working",
       "done": "Finished",
       "idle": "Idle",
-      "all": "All"
+      "all": "All",
+      "failed": "Failed"
     },
     "tile": {
       "noMessage": "Nothing written yet"
@@ -38101,6 +38102,109 @@
         "allAgents": "all agents",
         "allChats": "all chats"
       }
+    }
+  },
+  "flows": {
+    "detail": {
+      "delete": "Delete flow",
+      "edit": "Edit",
+      "loading": "Loading flow…",
+      "noRuns": "No runs yet. Press Run to start the first one.",
+      "run": "Run",
+      "startText": "Starting text",
+      "startTextPlaceholder": "Optional: what this run is about",
+      "stop": "Stop"
+    },
+    "draft": {
+      "agent": "Drafting agent",
+      "hint": "The agent only drafts. Its steps replace the list below; nothing runs until you save and press Run.",
+      "needsWorkspace": "Pick where the flow runs first; the agent drafts there.",
+      "openAgent": "Open the agent",
+      "placeholder": "Write it, two reviewers, I approve, then fix the findings",
+      "start": "Draft steps",
+      "title": "Describe it",
+      "working": "Drafting steps…"
+    },
+    "editor": {
+      "addStep": "Add step",
+      "cancel": "Cancel",
+      "editTitle": "Edit flow",
+      "firstStep": "Write",
+      "instructions": "Instructions",
+      "instructionsPlaceholder": "What this agent should do",
+      "maxSteps": "At most {{max}} steps",
+      "moveDown": "Move down",
+      "moveUp": "Move up",
+      "name": "Name",
+      "namePlaceholder": "Write, review, fix",
+      "newStepName": "Step {{n}}",
+      "newTitle": "New flow",
+      "noHost": "Orca couldn’t tell which computer runs this workspace.",
+      "removeStep": "Remove step",
+      "runsAfter": "Runs after and gets the results of:",
+      "save": "Save",
+      "stepName": "Step name",
+      "steps": "Steps",
+      "unnamed": "Unnamed step",
+      "waitForMe": "Wait for me",
+      "waitHint": "The run pauses here and shows you the earlier results. Continue goes on; Stop ends the run.",
+      "workspace": "Runs in",
+      "workspaceFixed": "A saved flow keeps its workspace. Make a new flow for another one."
+    },
+    "history": {
+      "noStartText": "No starting text",
+      "title": "Past runs"
+    },
+    "list": {
+      "back": "All flows",
+      "empty": "No flows yet. Press New flow to describe your first one.",
+      "intro": "A flow is a saved chain of agent steps. Describe it once, then run it with one button.",
+      "loading": "Loading flows…",
+      "neverRan": "Never ran",
+      "new": "New flow",
+      "unsupportedHosts": "Some connected servers didn’t answer; flows there need a newer Orca server.",
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps"
+    },
+    "palette": {
+      "newDescription": "Describe a chain of agents in words and save it as steps.",
+      "newTitle": "New flow",
+      "openDescription": "Saved chains of agent steps, with their runs.",
+      "openTitle": "Open flows",
+      "verbs": {
+        "chain": "chain of agents",
+        "flow": "flow",
+        "pipeline": "pipeline"
+      }
+    },
+    "run": {
+      "done": "Done",
+      "failed": "Failed",
+      "needsYou": "Needs you",
+      "running": "Running",
+      "stopped": "Stopped"
+    },
+    "step": {
+      "attempt": "Try {{n}}",
+      "done": "Done",
+      "failed": "Failed",
+      "needsYou": "Needs you",
+      "retry": "Retry",
+      "skipped": "Skipped",
+      "waitKind": "Wait for me",
+      "waiting": "Waiting",
+      "working": "Working",
+      "startsAfter": "Starts after {{steps}}",
+      "skippedHint": "Did not run: the run stopped or an earlier step failed.",
+      "failedHint": "Stopped before it reported. Open it to see why.",
+      "waitHint": "Waiting for you to continue."
+    },
+    "tab": "Flows",
+    "wait": {
+      "continue": "Continue",
+      "noReport": "No report.",
+      "stop": "Stop the run",
+      "title": "{{step}} is waiting for you"
     }
   }
 }
