@@ -372,6 +372,8 @@ const NOT_LAYOUT_WRITES = new Set([
   'terminal.codeBlockRunSupport',
   // Runs the block headless and returns its output; no tab opens.
   'terminal.runCodeBlock',
+  // Reads a run's start and exit marks; changes no tab.
+  'terminal.codeBlockRunStarted',
   'terminal.chatAgentState',
   // Restarts the agent in the pane it already has.
   'terminal.restartAgent',
