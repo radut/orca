@@ -11,6 +11,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ChatPermissionSetting } from './ChatPermissionSetting'
 import { NativeChatShellEnvironmentSetting } from './NativeChatShellEnvironmentSetting'
 import { NativeChatIdleStopSetting } from './NativeChatIdleStopSetting'
+import { NativeChatLowMemoryHoldSetting } from './NativeChatLowMemoryHoldSetting'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { nativeChatQueueFollowUps } from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import {
@@ -64,6 +65,7 @@ export function ChatBehaviorSetting({
     entries.resumeOnRestart,
     entries.agentAutoRestart,
     entries.idleStop,
+    entries.lowMemoryHold,
     ...(hostContinuesUsageLimits ? [entries.autoContinueAfterUsageLimit] : []),
     entries.idleCompaction,
     entries.backgroundCompaction,
@@ -150,6 +152,7 @@ export function ChatBehaviorSetting({
           description={entries.idleStop.description}
         />
       </SearchableSetting>
+      <NativeChatLowMemoryHoldSetting {...{ settings, updateSettings, hostScope, forceVisible }} />
       {hostContinuesUsageLimits ? (
         <SearchableSetting
           {...entries.autoContinueAfterUsageLimit}
