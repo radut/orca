@@ -106,7 +106,7 @@ export class StructuredAgentSessionHost {
       // Quit drains tracked starts before eviction so their children are stopped.
       trackStart: (start) => this.tasks.trackAttach(start),
       startProviderChild: (id, submission) =>
-        claimAgent(this.attachContext(), id, submission.clientMessageId),
+        claimAgent(this.attachContext(), id, submission?.clientMessageId),
       readiness: (id, child) => this.runtimeState.startupAttempts.readiness(id, child),
       stopAgent: (id, ending) => this.lifetime.stopAgent(id, ending),
       clientDelivery: this.clientDelivery,
