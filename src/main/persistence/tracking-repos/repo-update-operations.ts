@@ -1,4 +1,5 @@
 import { takeAgentAccountPinClears } from '../../../shared/agent-accounts/agent-account-pin'
+import type { AgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
@@ -136,6 +137,7 @@ export class RepoUpdatePersistenceOperations {
       codexAccountId?: string | null
       browserProfileId?: string | null
       agentWorkspaceTrust?: Repo['agentWorkspaceTrust'] | null
+      agentSandbox?: AgentSandboxPolicy | null
     } & ExternalWorktreeImportBase
   ): Repo | null {
     const repo = findRepoRowForHostScopedWrite(
@@ -220,6 +222,7 @@ export class RepoUpdatePersistenceOperations {
     const nullClears = [
       'browserProfileId',
       'agentWorkspaceTrust',
+      'agentSandbox',
       'ghAccount',
       'externalWorktreeDiscoverySuppressedAt',
       'hiddenAt'
