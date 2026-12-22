@@ -1485,7 +1485,10 @@
     "orchestration.workerTransferReceive",
     "orchestration.workerTransferChunk",
     "orchestration.workerTransferApply",
-    "orchestration.workerTransferDiscard"
+    "orchestration.workerTransferDiscard",
+    "orchestration.joinablePoolUpdate",
+    "orchestration.joinablePoolUpgradeCommand",
+    "orchestration.poolManagerSync"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
