@@ -36205,8 +36205,7 @@
       "hostStopped": "{{host}} durduruldu. Bu yönlendirmeleri kullanmak için {{machine}} üzerinde başlatın.",
       "hostAsleep": "{{host}} uyku modunda. Uyandırıldığında bu yönlendirmeler tekrar çalışır: uyandırmak için üzerinde bir terminal açın.",
       "hostNeedsUpdate": "Bu yönlendirmelerin çalışması için {{machine}} üzerinde {{host}} güncellenmelidir."
-    },
-    "transcriptUnavailable": "Döküm kullanılamıyor"
+    }
   },
   "rightSidebar": {
     "loadingNamedPanel": "{{panel}} yükleniyor…",

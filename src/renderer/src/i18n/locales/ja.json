@@ -36319,8 +36319,7 @@
       "hostStopped": "{{host}} は停止しています。これらの転送を使うには {{machine}} で起動してください。",
       "hostAsleep": "{{host}} はスリープ中です。スリープを解除すると、これらの転送は再び機能します。解除するには、そのホストでターミナルを開いてください。",
       "hostNeedsUpdate": "これらの転送を機能させるには、{{machine}} で {{host}} を更新する必要があります。"
-    },
-    "transcriptUnavailable": "トランスクリプトを利用できません"
+    }
   },
   "rightSidebar": {
     "loadingNamedPanel": "{{panel}} を読み込み中…",
