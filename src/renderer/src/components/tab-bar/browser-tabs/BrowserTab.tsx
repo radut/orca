@@ -42,6 +42,7 @@ import { formatBrowserTabUrlLabel, getBrowserTabLabel } from './browser-tab-labe
 import { isBlankBrowserUrl } from '@/lib/browser/palette/browser-palette-search'
 import { appStoreActions } from '@/store/actions'
 import { TabCloseGlyph } from '../strip/TabCloseGlyph'
+import { TabShortcutDigitBadge } from '../strip/TabShortcutDigitBadge'
 
 export default function BrowserTab({
   tab,
@@ -226,6 +227,7 @@ export default function BrowserTab({
             handleMenuOpenChange(true)
           }}
         >
+          <TabShortcutDigitBadge tabId={tab.id} />
           {menuOpen ? (
             tabRoot
           ) : (
