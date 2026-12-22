@@ -102,6 +102,13 @@ export class ExternalChromiumBrowserProcess {
   ): Promise<unknown> {
     const params = (args[0] ?? {}) as Record<string, unknown>
     if (method === 'browserTabCreate') {
+      // One shared profile here: a page can't get a jar of its own.
+      if (params.isolatedSession === true) {
+        throw new BrowserError(
+          'browser_command_unavailable',
+          "This server's browser can't keep a page to itself."
+        )
+      }
       return this.tabs.createTab(host, params)
     }
     if (method === 'browserTabList') {

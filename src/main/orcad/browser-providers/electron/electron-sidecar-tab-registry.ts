@@ -13,6 +13,7 @@ import {
   type ElectronSidecarPageMetaPatch,
   type ElectronSidecarTab
 } from './electron-sidecar-tab-schemas'
+import { assertHandoffPageAllows } from '../../../browser/cookies/handoff/browser-handoff-page-access'
 
 export { ElectronSidecarTabSchema, type ElectronSidecarPage, type ElectronSidecarPageMetaPatch }
 
@@ -152,7 +153,7 @@ export class ElectronSidecarTabRegistry {
         `Browser page ${publicPageId} was not found in this worktree.`
       )
     }
-    return page
+    return reachable(page)
   }
 
   active(worktreeId?: string): ElectronSidecarPage {
@@ -161,7 +162,7 @@ export class ElectronSidecarTabRegistry {
     if (!page) {
       throw new BrowserError('browser_no_tab', 'No browser tab is active in this worktree.')
     }
-    return page
+    return reachable(page)
   }
 
   pageAt(worktreeId: string | undefined, index: number): ElectronSidecarPage {
@@ -176,7 +177,7 @@ export class ElectronSidecarTabRegistry {
     if (!page) {
       throw new BrowserError('browser_tab_not_found', `Browser tab index ${index} was not found.`)
     }
-    return page
+    return reachable(page)
   }
 
   pageForSidecar(sidecarPageId: string): ElectronSidecarPage | undefined {
@@ -299,4 +300,10 @@ export class ElectronSidecarTabRegistry {
       return page ? (page.worktreeId ?? null) : (reported ?? null)
     }
   }
+}
+
+// A phone's Load here page answers only that phone's person, as if no other caller could see it.
+function reachable(page: ElectronSidecarPage): ElectronSidecarPage {
+  assertHandoffPageAllows(page.publicPageId)
+  return page
 }

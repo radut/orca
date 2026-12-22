@@ -12,11 +12,9 @@ import type { QueuedCommand } from '../command-queue/agent-browser-queued-comman
 import type { SessionState } from '../session-lifecycle/agent-browser-session-state'
 import { assertAgentBrowserOperands } from '../protocol/agent-browser-operands'
 import { resolvePassthroughFrameScopeEffect } from '../observation/agent-browser-snapshot-dom-fallback'
-import {
-  toBrowserAuthNoticeProfile,
-  type BrowserAuthNoticeProfile
-} from '../observation/browser-auth-notice'
-import { browserSessionRegistry } from '../../sessions/profiles/browser-session-registry'
+import type { BrowserAuthNoticeProfile } from '../observation/browser-auth-notice'
+import { resolveBrowserAuthNoticeProfile } from '../observation/browser-auth-notice-profile'
+import { handoffPageAllows } from '../../cookies/handoff/browser-handoff-page-access'
 
 export abstract class AgentBrowserBridgeState {
   // Routes hold page IDs, so a page freed while hidden stays the target and restores on use.
@@ -133,11 +131,9 @@ export abstract class AgentBrowserBridgeState {
   }
 
   protected resolveAuthNoticeProfile(browserPageId: string): BrowserAuthNoticeProfile {
-    const rawProfileId = this.browserManager.getSessionProfileIdForTab(browserPageId)
-    const profile =
-      browserSessionRegistry.getProfile(rawProfileId ?? 'default') ??
-      browserSessionRegistry.getDefaultProfile()
-    return toBrowserAuthNoticeProfile(profile)
+    return resolveBrowserAuthNoticeProfile(
+      this.browserManager.getSessionProfileIdForTab(browserPageId)
+    )
   }
 
   // Reject flag-like operands on typed commands and verify unpinned refs belong to the targeted page.
@@ -218,7 +214,8 @@ export abstract class AgentBrowserBridgeState {
     const tabs = this.browserManager.getWebContentsIdByTabId()
     const webContentsId = tabs.get(browserPageId)
     if (webContentsId !== undefined) {
-      return !worktreeId || this.browserManager.getWorktreeIdForTab(browserPageId) === worktreeId
+      return handoffPageAllows(browserPageId) &&
+        (!worktreeId || this.browserManager.getWorktreeIdForTab(browserPageId) === worktreeId)
         ? webContentsId
         : undefined
     }
@@ -227,6 +224,7 @@ export abstract class AgentBrowserBridgeState {
       .find((page) => page.browserPageId === browserPageId)
     return popup &&
       tabs.has(popup.openerBrowserPageId) &&
+      handoffPageAllows(popup.openerBrowserPageId) &&
       (!worktreeId ||
         this.browserManager.getWorktreeIdForTab(popup.openerBrowserPageId) === worktreeId)
       ? popup.webContentsId
@@ -236,7 +234,10 @@ export abstract class AgentBrowserBridgeState {
   protected registeredTabsWithoutPopups(worktreeId?: string): Map<string, number> {
     const tabs = new Map<string, number>()
     for (const [tabId, wcId] of this.browserManager.getWebContentsIdByTabId()) {
-      if (!worktreeId || this.browserManager.getWorktreeIdForTab(tabId) === worktreeId) {
+      if (
+        handoffPageAllows(tabId) &&
+        (!worktreeId || this.browserManager.getWorktreeIdForTab(tabId) === worktreeId)
+      ) {
         tabs.set(tabId, wcId)
       }
     }

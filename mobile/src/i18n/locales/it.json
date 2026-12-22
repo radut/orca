@@ -2451,7 +2451,19 @@
       "openOnNamed": "Visibile su {{device}}",
       "openOn": "Visibile su un altro computer",
       "offlineNamed": "{{device}} è offline",
-      "offline": "Il computer che mostra questa pagina è offline"
+      "offline": "Il computer che mostra questa pagina è offline",
+      "seeScreenshotNamed": "Vedi screenshot da {{device}}",
+      "seeScreenshot": "Vedi screenshot",
+      "loadHere": "Carica qui",
+      "loadHereNoteNamed": "Si apre qui con il tuo accesso da {{device}}. Solo tu puoi vederla e si chiude quando esci.",
+      "loadHereNote": "Si apre qui con il tuo accesso dall'altro computer. Solo tu puoi vederla e si chiude quando esci.",
+      "screenshotFromNamed": "Da {{device}} alle {{time}}",
+      "screenshotAt": "Acquisito alle {{time}}",
+      "screenshotCapturing": "Acquisizione…",
+      "refreshScreenshot": "Aggiorna screenshot",
+      "screenshotFailed": "Impossibile ottenere uno screenshot",
+      "signInNotCopiedNamed": "Aperta senza l'accesso di {{device}}",
+      "signInNotCopied": "Aperta senza l'accesso"
     },
     "addressField": {
       "urlPlaceholder": "URL"
