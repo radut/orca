@@ -116,6 +116,10 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
   ),
   prefixRpcMethodGroup(['skills.'], async () => (await import('./skills/skills')).SKILL_METHODS),
   prefixRpcMethodGroup(
+    ['claudePlugins.'],
+    async () => (await import('./skills/claude-plugins')).CLAUDE_PLUGIN_METHODS
+  ),
+  prefixRpcMethodGroup(
     ['linkPreview.'],
     async () => (await import('./link-preview/link-preview')).LINK_PREVIEW_METHODS
   ),
