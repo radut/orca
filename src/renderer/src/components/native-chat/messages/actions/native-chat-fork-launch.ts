@@ -36,6 +36,8 @@ export type NativeChatForkRequest = {
   surfaceAddress: StructuredLaunchSurfaceAddress
   /** Text left unsent in the fork's composer, as when forking from one of your own messages. */
   draft?: string
+  /** Starts the same fork again from a failure's toast. */
+  retry?: () => void
 }
 
 /** Right after the source chat's tab, in that tab's group; read at the click, before the tab can move. */
@@ -80,6 +82,16 @@ export async function launchNativeChatFork(
   request: NativeChatForkRequest & { side?: NativeChatSideChatRequest }
 ): Promise<NativeChatForkOutcome> {
   const question = request.side?.question
+  // A long chat's copy can take a while; the toast says so at once and becomes the failure if any.
+  const progress =
+    request.side === undefined
+      ? toast.loading(
+          translate('components.native-chat.fork.forking', 'Forking the {{agent}} chat…', {
+            agent: structuredAgentLabel(request.agent)
+          })
+        )
+      : undefined
+  const failed = { id: progress, retry: request.retry }
   let launch: ReturnType<typeof startStructuredAgentLaunch>
   try {
     launch = startStructuredAgentLaunch(request.worktreeId, request.agent, {
@@ -97,7 +109,7 @@ export async function launchNativeChatFork(
           : {})
     })
   } catch (error) {
-    reportNativeChatForkFailure(request.agent, error, false)
+    reportNativeChatForkFailure(request.agent, error, false, failed)
     return question ? { question: 'failed' } : {}
   }
   const failure = await launch.launchResult.then(
@@ -109,13 +121,19 @@ export async function launchNativeChatFork(
     ? await sideQuestionDelivery(launch.promptDeliveryResult)
     : undefined
   const chat = forkChat(launch)
+  if (
+    progress !== undefined &&
+    (!failure || failure.error instanceof StructuredAgentSessionCreateAbandonedError)
+  ) {
+    toast.dismiss(progress)
+  }
   if (delivery === 'unconfirmed') {
     reportSideQuestion(request.agent, delivery)
     return { chat, question: delivery }
   }
   if (failure && !(failure.error instanceof StructuredAgentSessionCreateAbandonedError)) {
     const unconfirmed = launch.isVisibilityUnknown()
-    reportNativeChatForkFailure(request.agent, failure.error, unconfirmed)
+    reportNativeChatForkFailure(request.agent, failure.error, unconfirmed, failed)
     return { ...(unconfirmed ? { chat } : {}), ...(delivery ? { question: delivery } : {}) }
   }
   // The fork may have said so too, but it stays in the background.
@@ -177,7 +195,13 @@ function reportSideQuestion(agent: TuiAgent, delivery: 'failed' | 'unconfirmed')
   )
 }
 
-function reportNativeChatForkFailure(agent: TuiAgent, error: unknown, unconfirmed: boolean): void {
+/** Replaces the fork's progress toast, when it has one; only a fork known not to exist offers Retry. */
+function reportNativeChatForkFailure(
+  agent: TuiAgent,
+  error: unknown,
+  unconfirmed: boolean,
+  shown: { id: string | number | undefined; retry: (() => void) | undefined }
+): void {
   const agentLabel = structuredAgentLabel(agent)
   if (unconfirmed) {
     toast.error(
@@ -185,6 +209,7 @@ function reportNativeChatForkFailure(agent: TuiAgent, error: unknown, unconfirme
         agent: agentLabel
       }),
       {
+        id: shown.id,
         description: translate(
           'components.native-chat.fork.unconfirmedDetail',
           'It may have opened anyway. Check Session History before forking again.'
@@ -197,7 +222,18 @@ function reportNativeChatForkFailure(agent: TuiAgent, error: unknown, unconfirme
     translate('components.native-chat.fork.failed', "{{agent}} couldn't fork this chat", {
       agent: agentLabel
     }),
-    { description: forkFailureDetail(agentLabel, error) }
+    {
+      id: shown.id,
+      description: forkFailureDetail(agentLabel, error),
+      ...(shown.retry
+        ? {
+            action: {
+              label: translate('components.native-chat.fork.retry', 'Retry'),
+              onClick: shown.retry
+            }
+          }
+        : {})
+    }
   )
 }
 
