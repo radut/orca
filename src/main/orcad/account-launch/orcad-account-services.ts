@@ -1,5 +1,5 @@
 import { launchAccountFencedError } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
-import type { RuntimeConstructionDependencies } from '../../runtime/construction/runtime-construction-dependencies'
+import type { StructuredCodexLaunchHomeInput } from '../../runtime/agent-session/environment/structured-agent-account-home'
 import type { Store } from '../../persistence/loading-store/store'
 import { bindAgentLoginNotices } from '../../agent-logins/agent-login-slot-registry'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
@@ -23,12 +23,12 @@ import { resolveHostAgentBaseEnvironment } from '../../runtime/agent-session/env
 import { isWslHostOrcadProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 
-type StructuredLaunchInput = Parameters<
-  NonNullable<RuntimeConstructionDependencies['prepareCodexStructuredLaunch']>
->[0]
+type StructuredLaunchInput = StructuredCodexLaunchHomeInput
 
 type OrcadAccountServices = {
   prepareCodexHome: ReturnType<typeof createCodexRuntimeHomeLaunchPreparation>
+  /** A terminal's Codex home: a pin saved on this host, else the client's, else the host's. */
+  prepareCodexTerminalHome: GetSelectedCodexHomePath
   prepareClaudeAuth: PrepareClaudeAuth
   /** Pin auto-resume to the account home that recorded the session. */
   prepareCodexSessionResume: PrepareCodexSessionResume
@@ -94,6 +94,11 @@ export async function createOrcadAccountServices(args: {
   })
   return {
     prepareCodexHome,
+    prepareCodexTerminalHome: async (target, launchEnv, context) =>
+      (codexRuntimeHome.getPinnedHostAccount(target)
+        ? null
+        : await clientCodexHomes.selectLaunchHome(target, launchEnv, context)) ??
+      prepareCodexHome(target, launchEnv, context),
     prepareClaudeAuth,
     // Client-owned sessions live outside the host’s trusted home list.
     prepareCodexSessionResume: async (resumeArgs) =>
@@ -101,12 +106,21 @@ export async function createOrcadAccountServices(args: {
         ? null
         : resumeLaunch.prepareCodexSessionResumeForLaunch(resumeArgs),
     runtimeDeps: {
-      prepareCodexStructuredLaunch: async ({ launchEnv, targetAccount, ...context }) => {
+      prepareCodexStructuredLaunch: async ({
+        launchEnv,
+        targetAccount,
+        worktreeId,
+        ...context
+      }) => {
         if (targetAccount) {
           if (await clientCodexHomes.readLaunchHome(launchEnv)) {
             throw launchAccountFencedError()
           }
           return prepareCodexHome(undefined, launchEnv, context, targetAccount)
+        }
+        // A pin saved on this host wins over the account the client's selection sent.
+        if (codexRuntimeHome.getPinnedHostAccount({ worktreeId })) {
+          return prepareCodexHome({ worktreeId }, launchEnv, context)
         }
         const { assertHome, reusePreparedLaunch } = context
         return (
@@ -116,7 +130,12 @@ export async function createOrcadAccountServices(args: {
           })) ?? prepareCodexHome(undefined, launchEnv, context)
         )
       },
-      resolveCodexStructuredLaunchHome: ({ launchEnv }) => {
+      resolveCodexStructuredLaunchHome: ({ launchEnv, worktreeId }) => {
+        if (codexRuntimeHome.getPinnedHostAccount({ worktreeId })) {
+          return codexRuntimeHome.resolveHostCodexHomePathForLaunchReadOnlyNonBlocking(launchEnv, {
+            worktreeId
+          })
+        }
         const clientHome = clientCodexHomes.readLaunchHome(launchEnv)
         if (clientHome instanceof Promise) {
           return clientHome.then(
