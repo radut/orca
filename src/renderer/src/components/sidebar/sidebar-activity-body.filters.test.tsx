@@ -17,7 +17,8 @@ vi.mock('../activity/threads/use-agent-pane-threads', async (importOriginal) => 
   const none = { storeData, allThreads: [] }
   return {
     ...(await importOriginal<typeof AgentPaneThreadsModule>()),
-    useAllAgentPaneThreads: () => (threads.empty ? none : listed)
+    useAllAgentPaneThreads: () => (threads.empty ? none : listed),
+    useListedAgentPaneThreads: () => (threads.empty ? none : listed)
   }
 })
 

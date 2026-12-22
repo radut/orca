@@ -31,6 +31,16 @@ const agentActivityClearWrite = bindDeferredRpcOperation(
   })
 )
 
+const agentActivityMarkWrite = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'agentActivity.mobile-set-aside',
+    method: 'agentActivity.mark',
+    acceptance: 'require-result-or-throw',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('marked', z.object({ revision: z.number() }))
+  })
+)
+
 export type AgentActivityFailure = Readonly<{ hostId: string; needsDesktopWindow: boolean }>
 
 export async function sendAgentActivity(
@@ -42,7 +52,17 @@ export async function sendAgentActivity(
   const { upToTimestamp, ...requestOptions } = options ?? {}
   for (let start = 0; start < paneKeys.length; start += PANE_KEYS_PER_REQUEST) {
     const chunk = paneKeys.slice(start, start + PANE_KEYS_PER_REQUEST)
-    if ('cleared' in change) {
+    if ('setAside' in change) {
+      // The host stamps a snooze with its own clock; any positive value asks for now.
+      const marks = Object.fromEntries(chunk.map((paneKey) => [paneKey, 1]))
+      agentActivityMarkWrite.interpret(
+        await agentActivityMarkWrite.request(
+          client,
+          { patch: { snoozedAtByPaneKey: marks } },
+          requestOptions
+        )
+      )
+    } else if ('cleared' in change) {
       agentActivityClearWrite.interpret(
         await agentActivityClearWrite.request(
           client,
@@ -182,9 +202,11 @@ export function useAgentActivityWrites(
                   upToTimestamp
                 })
               } catch (error) {
-                if (!(
-                  error instanceof Error && error.message.includes('agent_activity_not_clearable')
-                )) {
+                if (
+                  !(
+                    error instanceof Error && error.message.includes('agent_activity_not_clearable')
+                  )
+                ) {
                   throw error
                 }
                 refused = true

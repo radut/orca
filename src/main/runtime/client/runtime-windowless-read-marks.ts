@@ -1,5 +1,6 @@
 import { activityMarkRegistryForStore } from './activity-marks/activity-mark-registry'
 import { publishEveryonesActivityMarkChanges } from './activity-marks/teammate-activity-marks'
+import { endSnoozesOnReply } from './activity-marks/snooze-reveal'
 import {
   getCommittedStoreTrustedOrcaHooks,
   mutateStoreTrustedOrcaHooks,
@@ -48,5 +49,13 @@ export abstract class OrcaRuntimeWithWindowlessReadMarks extends OrcaRuntimeWith
         this.agentList.noteMarksChanged(paneKeys ?? null)
       }
     })
+    const registry = activityMarkRegistryForStore(this.store)
+    if (registry) {
+      endSnoozesOnReply(
+        registry,
+        (listener) => this.subscribeAgentStatusRowChanges(listener),
+        (paneKeys) => this.readAgentStatusOfPanes(paneKeys)
+      )
+    }
   }
 }
