@@ -53,8 +53,6 @@ export function useShellChatForkSheet(
   sheet: React.JSX.Element | null
 } {
   const [pending, setPending] = useState<Pending | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [progress, setProgress] = useState<string | null>(null)
   const open = useRef<Pending | null>(null)
   const running = useRef(false)
   const sheetClosed = useRef<(() => void) | null>(null)
@@ -138,18 +136,17 @@ export function useShellChatForkSheet(
         return
       }
       running.current = true
-      setBusy(true)
+      // The sheet closes at once; the page says how the fork went once it ends.
+      setPending((shown) => (shown ? { ...shown, visible: false } : null))
       void runOnOtherHost(params, target, {
         client,
         hostId,
         acquireHost,
         openSession: (targetHostId, worktreeId, name) =>
           openMobileSession({ hostId: targetHostId, worktreeId, name }),
-        onProgress: setProgress
+        onProgress: () => {}
       }).then((notices) => {
         running.current = false
-        setBusy(false)
-        setProgress(null)
         finish({ outcome: 'done', notices })
       })
     },
@@ -180,8 +177,6 @@ export function useShellChatForkSheet(
           canSubagent: params.canSubagent,
           ...(params.label ? { label: params.label } : {})
         }}
-        busy={busy}
-        progress={progress}
         nameOnlyOnOtherHosts={!bridgeChatForkPageReadsTargetExtras(params)}
         onConfirm={confirm}
         onClose={() => {
