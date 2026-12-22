@@ -2,6 +2,7 @@ import { useContext, useMemo, useState, useSyncExternalStore } from 'react'
 import { tuiAgentDisplayName } from '../../../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
 import { nativeChatSideChatCommandToken } from '../../../../../../src/shared/native-chat/input/commands/native-chat-side-chat-command'
 import { translate } from '../../../../i18n/mobile-i18n'
+import { agentSessionSkillReloadPendingNotice } from '../../../../../../src/shared/agent-session/view/agent-session-skill-reload-notice'
 import { MobileNativeChatForkContext } from '../../history/use-mobile-native-chat-fork'
 import { MobileNativeChatAccountUsageSheet } from '../../usage/MobileNativeChatAccountUsageSheet'
 import {
@@ -36,7 +37,7 @@ function forkNotice(outcome: 'pending' | 'working' | 'none', agent: string | nul
 }
 
 /** A structured chat's Orca commands, run by the composer before a send as desktop's are:
- *  `/fork` and `/usage` run here, `/resume`, `/side` and `/btw` are refused, never sent as text. */
+ *  `/fork`, `/usage` and `/reload` run here, `/resume`, `/side` and `/btw` are refused, never sent as text. */
 export function useMobileNativeChatOrcaCommands(input: {
   structured: MobileNativeChatStructuredComposer | null
   agent: string | null
@@ -53,14 +54,20 @@ export function useMobileNativeChatOrcaCommands(input: {
     () => fork?.commandOffered() ?? false
   )
   const accountUsage = structured?.accountUsage ?? null
+  const skillReload = structured?.skillReload ?? null
   const [usageOpenFor, setUsageOpenFor] = useState<typeof accountUsage>(null)
   const baseCatalog = structured?.catalog
   const catalog = useMemo<MobileComposerStructuredCatalog | undefined>(
     () =>
       baseCatalog && !editing
-        ? { ...baseCatalog, fork: forkOffered, accountUsage: accountUsage !== null }
+        ? {
+            ...baseCatalog,
+            fork: forkOffered,
+            accountUsage: accountUsage !== null,
+            reload: skillReload !== null
+          }
         : baseCatalog,
-    [accountUsage, baseCatalog, editing, forkOffered]
+    [accountUsage, baseCatalog, editing, forkOffered, skillReload]
   )
 
   const notice = (message: string): true => {
@@ -99,6 +106,12 @@ export function useMobileNativeChatOrcaCommands(input: {
     if (command === 'usage' && accountUsage && !rest) {
       setUsageOpenFor(accountUsage)
       clearDraft()
+      return true
+    }
+    if (command === 'reload' && skillReload && !rest) {
+      clearDraft()
+      notice(agentSessionSkillReloadPendingNotice(translate))
+      void skillReload().then(notice)
       return true
     }
     if (command === 'fork' && fork && forkOffered) {
