@@ -165,6 +165,7 @@ type CodexThreadProviderAdoptRequest = {
   codexHomePath: string
   sqliteHomeEnv: string | null
   threadId: string
+  rolloutPath: string | null
 }
 
 type BrowserHistoryRequest = {
