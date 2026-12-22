@@ -8,6 +8,16 @@ import { MobileNativeChatRowOverlaysContext } from '../message-actions/mobile-na
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { stylesSheet } from './mobile-native-chat-message-styles'
 import { useThemedStyles } from '../../../../theme/themed-styles'
+import { Ellipsis } from 'lucide-react-native'
+import {
+  chatActionButton,
+  chatActionEnd,
+  chatActionIcon,
+  chatActionStart
+} from '../../../../components/code-presentation/MobileSourceCopyButton'
+import { LONG_PRESS_SELECTS_WORDS } from '../../../../platform/text-selection/inline-text-selection'
+import { pressedStyle } from '../../../../theme/mobile-theme'
+import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 
 /** A settled reply's copy and ⋯ (its time, fork and the rest); your own message and interim or live
  *  replies show nothing (long-press opens their menu), and screen readers get a "More actions" button. */
@@ -21,6 +31,7 @@ export function MobileNativeChatMessageMeta({
   screenReaderOnly?: boolean
 }): React.JSX.Element | null {
   const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
   const { openActions } = useContext(MobileNativeChatRowOverlaysContext)
   const content = deriveNativeChatRowContent(message.blocks)
@@ -32,14 +43,29 @@ export function MobileNativeChatMessageMeta({
     // Nothing shows under your own message; long-press opens its actions sheet. Screen readers get this
     // invisible "More actions" button after the bubble instead, since grouping the bubble into one element
     // would hide its own controls (an attached image's button) from them.
-    return (
+    // Where a long press on words selects them, the button shows as ⋯ so the menu stays one tap away.
+    const button = (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('chat.message.moreActions', 'More actions')}
         onPress={() => openActions(message, 'press', rewindable ? { rewindable } : undefined)}
-        style={styles.screenReaderOnly}
-      />
+        style={
+          LONG_PRESS_SELECTS_WORDS
+            ? ({ pressed }) => [
+                chatActionButton,
+                chatActionStart,
+                chatActionEnd,
+                pressed && pressedStyle
+              ]
+            : styles.screenReaderOnly
+        }
+      >
+        {LONG_PRESS_SELECTS_WORDS ? (
+          <Ellipsis {...chatActionIcon} color={colors.textMuted} />
+        ) : null}
+      </Pressable>
     )
+    return LONG_PRESS_SELECTS_WORDS ? <View style={styles.metaActions}>{button}</View> : button
   }
   return (
     <View style={styles.metaActions}>
