@@ -1,5 +1,5 @@
 import React from 'react'
-import { ChevronDown, ExternalLink, GitMerge, LoaderCircle, Wrench } from 'lucide-react'
+import { ChevronDown, ExternalLink, GitMerge, LoaderCircle, Sparkles, Wrench } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -49,9 +49,10 @@ export function PRStatusStrip({
   actions: PullRequestStateActions
   /** Fix checks launches an agent in a registered repo; without one the action is unavailable. */
   canFixChecks: boolean
-  /** A Fix checks request or launch is in flight. */
+  /** A Fix checks or Autofix request or launch is in flight. */
   fixChecksPending: boolean
-  onFixChecks: () => void
+  /** Autofix starts one agent that loops on CI and conflicts until green or out of rounds. */
+  onFixChecks: (request: 'checks' | 'autofix') => void
 }): React.JSX.Element {
   const t = useTranslate()
   const actionItem = { ...item, state: localState }
@@ -70,7 +71,7 @@ export function PRStatusStrip({
       size="toolbar"
       disabled={!canFixChecks || fixChecksPending}
       aria-busy={fixChecksPending}
-      onClick={onFixChecks}
+      onClick={() => onFixChecks('checks')}
     >
       {fixChecksPending ? (
         <LoaderCircle className="size-3.5 animate-spin" />
@@ -80,6 +81,32 @@ export function PRStatusStrip({
       {t('auto.components.PullRequestPage.c808db1dd1', 'Fix checks')}
     </Button>
   )
+  const hasConflicts = item.mergeable === 'CONFLICTING'
+  const autofixButton =
+    brokenCount > 0 || hasConflicts ? (
+      // Why: the label drops at narrow widths so Merge keeps its room; hover or focus still names it.
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            size="toolbar"
+            className="shrink-0"
+            disabled={!canFixChecks || fixChecksPending}
+            aria-label={t('auto.components.PullRequestPage.autofix', 'Autofix')}
+            onClick={() => onFixChecks('autofix')}
+          >
+            <Sparkles className="size-3.5" />
+            <span className="@max-lg:hidden">
+              {t('auto.components.PullRequestPage.autofix', 'Autofix')}
+            </span>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={6}>
+          {t('auto.components.PullRequestPage.autofixTooltip', 'Fix CI and conflicts until green')}
+        </TooltipContent>
+      </Tooltip>
+    ) : null
 
   if (localState === 'merged') {
     label = item.baseRefName
@@ -106,6 +133,7 @@ export function PRStatusStrip({
     trailing = (
       <>
         {brokenCount > 0 ? fixChecksButton('outline') : null}
+        {autofixButton}
         <Button
           type="button"
           size="toolbar"
@@ -140,18 +168,22 @@ export function PRStatusStrip({
     const mergeVariant = brokenCount > 0 ? 'outline' : 'merge'
     trailing =
       chip.kind === 'conflicts' && brokenCount === 0 ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="toolbar"
-          onClick={(event) => openAppHttpLink(item.url, { event })}
-        >
-          <ExternalLink className="size-3.5" />
-          {t('auto.components.PullRequestPage.8ecda455a0', 'Open on GitHub')}
-        </Button>
+        <>
+          {autofixButton}
+          <Button
+            type="button"
+            variant="outline"
+            size="toolbar"
+            onClick={(event) => openAppHttpLink(item.url, { event })}
+          >
+            <ExternalLink className="size-3.5" />
+            {t('auto.components.PullRequestPage.8ecda455a0', 'Open on GitHub')}
+          </Button>
+        </>
       ) : (
         <>
           {brokenCount > 0 ? fixChecksButton('default') : null}
+          {autofixButton}
           <DropdownMenu modal={false}>
             <ButtonGroup className="min-w-0">
               {/* Why: the label can truncate, so hover or keyboard focus shows the full action name. */}
