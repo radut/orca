@@ -8112,7 +8112,10 @@
       "showMoreBots_one": "Show {{count}} more bot",
       "showMoreBots_other": "Show {{count}} more bots",
       "paused": "Paused",
-      "pausedSummary": "{{title}}, {{count}} bots, {{attention}} need you"
+      "pausedSummary": "{{title}}, {{count}} bots, {{attention}} need you",
+      "hostsOffline_one": "{{count}} host offline",
+      "hostsOffline_other": "{{count}} hosts offline",
+      "hostsOffline": "{{count}} hosts offline"
     },
     "chats": {
       "replying": "Replying…",
@@ -9870,6 +9873,45 @@
     "memoryHistory": {
       "tidyUp": "Tidy-up"
     },
+    "offlineHosts": {
+      "title": "Offline hosts",
+      "message": "Their bots show when they’re back. Remove a host that is gone for good.",
+      "remove": "Remove {{host}}",
+      "history": "Bots on {{host}}",
+      "manage": "Manage",
+      "manageHint": "Lists them to remove or review"
+    },
+    "hostHistory": {
+      "runDone": "Done",
+      "runFailed": "Failed",
+      "runSkipped": "Skipped",
+      "runUnfinished": "Didn’t finish",
+      "automations": "Automations",
+      "onEvents": "On events",
+      "scheduled": "Scheduled",
+      "off": "Off",
+      "runs": "Recent runs",
+      "noRuns": "No runs were kept.",
+      "olderHost": "This host’s Orca was too old to share its runs.",
+      "moveToMenu": "Move to…",
+      "delete": "Delete",
+      "thisComputer": "This computer",
+      "mobileTitle": "Bots kept from {{host}}",
+      "readFailed": "Couldn’t read the kept bots.",
+      "mobileEmpty": "Orca kept no bots of {{host}}.",
+      "mobileDescription": "Orca kept each bot’s purpose, automations and recent runs. Move a bot to use it again.",
+      "moveTo": "Move to",
+      "deleteTitle": "Delete {{bot}}?",
+      "mobileDeleteMessage": "Its purpose, automations and kept runs are deleted from the coordinator.",
+      "deleteConfirm": "Delete bot",
+      "seedName": "Name",
+      "seedPurpose": "Purpose",
+      "seedAutomation": "Offers to set up",
+      "moveHereTitle": "Make {{bot}} on this computer?",
+      "moveTitle": "Make {{bot}} on {{place}}?",
+      "moveDescription": "A new bot starts with this, and its first chat runs right away.",
+      "moveConfirm": "Make bot"
+    },
     "newAgentChatUnavailable": "Unavailable"
   },
   "mobileWebShell": {
@@ -11115,7 +11157,9 @@
       "resumed": "A worker resumed on {{to}} (was on {{from}}) from turn {{turn}}",
       "moved": "A worker moved from {{from}} to {{to}}, resumed from turn {{turn}}",
       "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}",
-      "spaceReclaimed": "Space freed on {{name}}: {{reason}}"
+      "spaceReclaimed": "Space freed on {{name}}: {{reason}}",
+      "hostRemoved": "{{name}} was removed",
+      "hostRemovedFenced": "{{name}} was removed; {{count}} workers on it were stopped"
     },
     "role": {
       "useTitle": "Use {{name}} as a fleet worker?",
@@ -11222,7 +11266,20 @@
       "inChat": "Runs in its chat, on this computer.",
       "followsBot": "Follows its agent: {{place}}",
       "title": "Runs on",
-      "botHere": "Its automations run on {{host}}."
+      "botHere": "Its automations run on {{host}}.",
+      "hostMissing": "{{name}} (unavailable)",
+      "poolMissing": "Pool {{name}} (unavailable)",
+      "missingHint": "{{name}} isn’t in the fleet now, so runs can’t start there. Pick another place."
+    },
+    "removeHost": {
+      "menu": "Remove host…",
+      "title": "Remove {{name}}?",
+      "description": "Its history stays in Fleet history. It cannot come back unless you add it again.",
+      "confirm": "Remove host",
+      "forceShort": "Stop and remove",
+      "busy": "Workers still run there. Removing it stops them.",
+      "removing": "Removing…",
+      "offline": "Not connected to the coordinator."
     }
   },
   "hostRunLocation": {
