@@ -87,9 +87,7 @@ export function NativeChatSendLaterButton({
           <DropdownMenuItem onSelect={() => setPicking(true)}>
             {t('components.native-chat.sendLater.pickTime', 'Pick date and time…')}
           </DropdownMenuItem>
-          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-            {nativeChatSendLaterTimeZone()}
-          </DropdownMenuLabel>
+          <DropdownMenuLabel>{nativeChatSendLaterTimeZone()}</DropdownMenuLabel>
         </DropdownMenuContent>
       </DropdownMenu>
       <NativeChatSendLaterDialog
