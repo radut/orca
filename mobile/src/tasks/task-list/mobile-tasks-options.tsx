@@ -281,6 +281,14 @@ export function prPresetOptions(t: Translate): PickerOption<GitHubPreset>[] {
       value: 'review',
       label: t('tasks.options.needsReview', 'Needs review'),
       subtitle: t('tasks.options.reviewRequestsDescription', 'Review requests assigned to you')
+    },
+    {
+      value: 'inbox',
+      label: t('tasks.options.waitingOnMe', 'Waiting on me'),
+      subtitle: t(
+        'tasks.options.waitingOnMeDescription',
+        'Review requests, and your pull requests with failing checks or changes requested'
+      )
     }
   ]
 }

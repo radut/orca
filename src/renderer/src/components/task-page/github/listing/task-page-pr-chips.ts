@@ -5,22 +5,40 @@ import {
   withQualifier
 } from '../../../../../../shared/work-items/task-query'
 import type { ParsedTaskQuery } from '../../../../../../shared/work-items/task-query'
-import { getTaskPresetQuery } from '../../../../../../shared/work-items/task-preset-query'
+import {
+  getTaskPresetQuery,
+  PR_INBOX_CLAUSE
+} from '../../../../../../shared/work-items/task-preset-query'
 import type { TaskViewPresetId } from '../../../../../../shared/ui-chrome/ui-chrome-types'
 
 export type GitHubPRStateChip = 'open' | 'merged' | 'closed' | 'all'
-export type GitHubPRWhoChip = 'everyone' | 'mine' | 'reviewing'
+export type GitHubPRWhoChip = 'everyone' | 'mine' | 'reviewing' | 'inbox'
 
 // Why: saved PR presets are the open-state rows of the state × who grid.
 const PR_PRESET_BY_WHO: Record<GitHubPRWhoChip, TaskViewPresetId> = {
   everyone: 'prs',
   mine: 'my-prs',
-  reviewing: 'review'
+  reviewing: 'review',
+  inbox: 'inbox'
+}
+
+export function hasPRInboxClause(query: ParsedTaskQuery): boolean {
+  return query.freeText.includes(PR_INBOX_CLAUSE)
+}
+
+function withPRInboxClause(query: string, inbox: boolean): string {
+  const parsed = parseTaskQuery(query)
+  const rest = parsed.freeText.replaceAll(PR_INBOX_CLAUSE, '').replace(/\s+/g, ' ').trim()
+  parsed.freeText = inbox ? [PR_INBOX_CLAUSE, rest].filter(Boolean).join(' ') : rest
+  return serializeTaskQuery(parsed)
 }
 
 /** Patch the query's qualifiers, keeping every other filter and free text. */
 export function patchGitHubTaskQuery(query: string, change: PRFilterChange): string {
   let next = query
+  if ('inbox' in change) {
+    next = withPRInboxClause(next, change.inbox === true)
+  }
   if (change.selection) {
     const { qualifier, value, selected } = change.selection
     const parsed = parseTaskQuery(next)
@@ -93,6 +111,11 @@ export function isOnlyMeAuthor(query: ParsedTaskQuery): boolean {
 
 /** Who means author or reviewer, independent of assignee, labels and text; other people light no chip. */
 export function deriveGitHubPRWhoChip(query: ParsedTaskQuery): GitHubPRWhoChip | null {
+  if (hasPRInboxClause(query)) {
+    return query.authors.length === 0 && query.reviewRequested === null && query.reviewedBy === null
+      ? 'inbox'
+      : null
+  }
   if (query.reviewedBy !== null) {
     return null
   }
@@ -107,12 +130,12 @@ export function deriveGitHubPRWhoChip(query: ParsedTaskQuery): GitHubPRWhoChip |
 
 export function gitHubPRWhoChange(who: GitHubPRWhoChip): PRFilterChange {
   if (who === 'mine') {
-    return { authors: ['@me'], reviewer: null }
+    return { authors: ['@me'], reviewer: null, inbox: false }
   }
   if (who === 'reviewing') {
-    return { authors: [], reviewer: { kind: 'requested', login: '@me' } }
+    return { authors: [], reviewer: { kind: 'requested', login: '@me' }, inbox: false }
   }
-  return { authors: [], reviewer: null }
+  return { authors: [], reviewer: null, inbox: who === 'inbox' }
 }
 
 export function gitHubPRWhoPreset(who: GitHubPRWhoChip): TaskViewPresetId {

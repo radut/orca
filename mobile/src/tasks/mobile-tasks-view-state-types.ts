@@ -10,7 +10,7 @@ export type GitHubTaskKind = 'issues' | 'prs'
 
 export type GitHubMode = GitHubTaskKind | 'project'
 
-export type GitHubPreset = 'issues' | 'my-issues' | 'prs' | 'my-prs' | 'review'
+export type GitHubPreset = 'issues' | 'my-issues' | 'prs' | 'my-prs' | 'review' | 'inbox'
 
 export type GitLabView = 'project' | 'todos'
 

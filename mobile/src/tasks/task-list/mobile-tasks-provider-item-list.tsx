@@ -25,6 +25,8 @@ function listHeading(model: ConnectionPresentationModel): string {
         return t('tasks.providerItemList.yourPullRequests', 'Your pull requests')
       case 'review':
         return t('tasks.providerItemList.needsYourReview', 'Needs your review')
+      case 'inbox':
+        return t('tasks.providerItemList.waitingOnYou', 'Waiting on you')
       case 'issues':
         return t('tasks.providerItemList.openIssues', 'Open issues')
     }
