@@ -188,6 +188,7 @@
 1 src/main/claude-accounts/service.ts
 1 src/main/claude-accounts/sign-in/claude-account-folder.ts
 7 src/main/claude-accounts/sign-in/claude-command-process.ts
+1 src/main/claude-settings/claude-user-settings-file.ts # one guarded settings.json write per user save in the Claude settings editor; same shared sync compare-and-swap writer the Codex config editor uses
 2 src/main/claude-usage/store.ts
 2 src/main/claude-usage/transcript-file-discovery.ts
 11 src/main/claude/agent-view/agent-view-install.ts
@@ -1143,6 +1144,7 @@
 1 src/main/runtime/rpc/methods/bots-tools-owned-sign-in.ts
 5 src/main/runtime/rpc/methods/bots-tools.ts # +1 botOwnTool now reads the credential store in its own file; it always did, through botToolSignInState
 1 src/main/runtime/rpc/methods/browser/browser-identity-rpc.ts
+1 src/main/runtime/rpc/methods/claude-settings/claude-user-settings-methods.ts # RPC entry for that one per-save guarded write
 15 src/main/runtime/rpc/methods/computer/computer.ts
 1 src/main/runtime/rpc/methods/google-files.ts
 1 src/main/runtime/rpc/methods/host-management/managed-runtime-install.ts
