@@ -279,6 +279,7 @@ export function ConversationTab({
     >
       <div className="flex min-w-0 flex-col gap-4">
         <ConversationDescription
+          evidenceEnabled={item.type === 'pr'}
           imageUploadAddress={() => {
             const slug = item.type === 'pr' ? (prRepo ?? bodySlug) : markdownGitHubRepo
             return (item.type === 'pr' || projectOrigin) && slug
