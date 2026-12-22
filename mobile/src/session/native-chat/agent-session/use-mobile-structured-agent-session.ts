@@ -28,7 +28,7 @@ import { useMobileStructuredHarnessSwitch } from './use-mobile-structured-harnes
 import { queuedAgentSwitch } from '../../../../../src/shared/agent-session/view/structured-agent-session-queued-cards'
 import { useMobileStructuredPromptResponses } from '../input/prompts/use-mobile-structured-prompt-responses'
 import { useMobileStructuredAgentOptions } from '../input/session-options/use-mobile-structured-agent-options'
-import { useMobileStructuredAccountUsage } from '../usage/use-mobile-structured-account-usage'
+import { useMobileStructuredHostCommands } from './use-mobile-structured-host-commands'
 import { useHostModelCatalogCache } from '../input/session-options/mobile-host-model-catalog-query'
 import { useMobileStructuredCommandController } from '../composer/commands/use-mobile-structured-command-controller'
 import { useMobileStructuredSessionOptionStamp } from '../input/session-options/use-mobile-structured-session-option-stamp'
@@ -288,7 +288,7 @@ export function useMobileStructuredAgentSession(
     ),
     threadGoal: goal.threadGoal,
     mcpPanel: mcp.mcpPanel,
-    accountUsage: useMobileStructuredAccountUsage(args, accountUsageReported),
+    ...useMobileStructuredHostCommands(args, accountUsageReported),
     usageLimit: useMobileNativeChatUsageLimit(args, state, {
       busy: busy || sendsOut.sending(),
       send: rewindState.sendWithOutcome
