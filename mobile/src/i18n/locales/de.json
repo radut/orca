@@ -10607,6 +10607,26 @@
     "commandNotStarted": "Der Befehl wurde noch nicht gestartet.",
     "piDialogTooLarge": "Pi hat einen Dialog angefordert, der zu groß war oder das Limit für offene Dialoge überschritten hat, daher hat Orca ihn abgebrochen."
   },
+  "hostRunLocation": {
+    "kind": {
+      "local": "Dieser Computer",
+      "coordinator": "Koordinator",
+      "paired": "Gekoppelter Host",
+      "vm": "Virtuelle Maschine",
+      "pod": "Kurzlebiger Pod",
+      "ssh": "SSH-Host"
+    },
+    "trust": {
+      "owner": "Besitzer",
+      "restricted": "Eingeschränkt",
+      "none": "Keine"
+    },
+    "runsOn": "Läuft auf {{name}}",
+    "kindLine": "Art: {{kind}}",
+    "poolLine": "Pool: {{pool}}",
+    "trustLine": "Vertrauen: {{trust}}",
+    "openInFleetHint": "Zeigt es in Fleet"
+  },
   "workspaceRepos": {
     "defaults": "Projektstandards",
     "load": "Repos konnten nicht geladen werden. Beim Erstellen werden die Projektstandards verwendet.",
