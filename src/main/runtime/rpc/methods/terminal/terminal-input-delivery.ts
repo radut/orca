@@ -16,6 +16,7 @@ import {
 } from '../../../../../shared/terminal/input/terminal-input'
 import type { TerminalViewportClient } from './terminal-stream-types'
 import { getTerminalInputSequenceLedger } from './terminal-input-sequence-ledger'
+import { writeUnverifiable } from '../../../../../shared/terminal/pty/lifecycle/pty-write-settlement'
 
 export function terminalInputSourceForClient(
   client: TerminalViewportClient | undefined,
@@ -228,10 +229,43 @@ export async function commitMobileInputFloorClaim(
   }
 }
 
+/** A chat send's check again at each write: the agent can leave while the send waits for focus or between chunks. */
+export function chatAgentPresenceGuard(
+  runtime: Pick<OrcaRuntimeService, 'chatSendRefusal'>,
+  params: { terminal: string; chatInput?: true }
+): (() => Promise<void>) | undefined {
+  if (params.chatInput !== true) {
+    return undefined
+  }
+  return async () => {
+    if (await runtime.chatSendRefusal(params.terminal, true)) {
+      throw new Error('terminal_guard_agent_exited')
+    }
+  }
+}
+
+/** Checked right before the bytes go out: the card's keys are aimed from the screen it was read off. */
+export function startupDialogGuard(
+  runtime: Pick<OrcaRuntimeService, 'claimStartupDialogChoice'>,
+  requireStartupDialog: string | undefined
+): ((ptyId?: string) => void) | undefined {
+  if (requireStartupDialog === undefined) {
+    return undefined
+  }
+  return (ptyId) => {
+    if (!ptyId || !runtime.claimStartupDialogChoice(ptyId, requireStartupDialog)) {
+      throw new Error('terminal_guard_not_writable')
+    }
+  }
+}
+
 export function getTerminalSendGuardRefusedReason(
   error: unknown
-): 'no-agent' | 'permission' | 'approval-unseen' | undefined {
+): 'no-agent' | 'permission' | 'approval-unseen' | 'agent-exited' | undefined {
   const message = error instanceof Error ? error.message : String(error)
+  if (message.includes('terminal_guard_agent_exited')) {
+    return 'agent-exited'
+  }
   if (message.includes('terminal_guard_permission')) {
     return 'permission'
   }
@@ -262,4 +296,34 @@ export function assertTerminalSendExactPtyBinding(
     // Fall through to the stable guarded-send result below.
   }
   throw new Error('terminal_guard_not_writable')
+}
+
+/** A send that failed after some of its bytes went out: what arrived is unknown, so it is never reported as refused. */
+export function partiallyWrittenSend(handle: string) {
+  return {
+    send: {
+      handle,
+      accepted: false,
+      bytesWritten: 0,
+      writeSettlement: writeUnverifiable('partial_write', true)
+    }
+  }
+}
+
+/** A send's afterWrite: notes that bytes went out, and commits a deliberate mobile send's floor claim. */
+export function trackSendWrites(
+  params: { inputKind?: string },
+  mobileFloorClientId: string | null | undefined,
+  claim: MobileInputFloorClaimHolder
+) {
+  const writes = {
+    any: false,
+    afterWrite: async (): Promise<void> => {
+      writes.any = true
+      if (params.inputKind !== 'query-reply' && mobileFloorClientId) {
+        await commitMobileInputFloorClaim(claim)
+      }
+    }
+  }
+  return writes
 }
