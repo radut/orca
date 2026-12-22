@@ -285,7 +285,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                     <NativeChatRowActionsProvider
                       pane={{ ...activeProps, transport }}
                       chat={submits.rows}
-                      {...{ forks, messages: controller.messages }}
+                      {...{ forks, messages: controller.messages, working: controller.isWorking }}
                     >
                       <NativeChatOrcaStopContext.Provider value={continuation.view}>
                         <NativeChatHostSetupContext.Provider value={setup}>
