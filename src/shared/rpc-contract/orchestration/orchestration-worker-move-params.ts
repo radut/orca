@@ -73,10 +73,21 @@ export const SessionArchiveImportCommitParams = lazyZodSchema(() =>
   z.object({ ...archiveRef(), importId: z.uuid(), manifest: z.unknown() })
 )
 
-/** Where a worker can move: this computer and every paired server. */
+/** Where a worker can move (this computer and every paired server) and the pools it can start in. */
 export const WorkerMoveTargetsParams = lazyZodSchema(() => z.object({}))
 
 /** `worker-move --cancel`: drop the move queued for a worker's turn end. */
 export const WorkerMoveCancelParams = lazyZodSchema(() =>
   z.object({ dispatch: z.string().min(1), from: z.string().min(1) })
+)
+
+/** A person starts a worker from a chat's Workers list, as that chat: on this computer, or on a pod
+ *  of `pool` (`--on pool=<name>`). */
+export const ChatWorkerStartParams = lazyZodSchema(() =>
+  z.object({
+    /** The coordinator chat's `orca_session_id:` address. */
+    chat: z.string().min(1).max(256),
+    spec: z.string().trim().min(1).max(20_000),
+    pool: z.string().min(1).max(128).optional()
+  })
 )
