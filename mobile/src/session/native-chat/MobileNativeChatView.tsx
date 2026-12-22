@@ -116,6 +116,7 @@ export function MobileNativeChatView({
   inputLockReason,
   hostOutage = null,
   agentNotice = null,
+  agentExited = false,
   sendErrorMessage,
   onClearSendError,
   onDismissSendError,
@@ -156,8 +157,7 @@ export function MobileNativeChatView({
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const insets = useSafeAreaInsets()
-  const bottomPad = keyboardInset > 0 ? keyboardInset + insets.bottom : insets.bottom
-  const rootStyle = [styles.root, { paddingBottom: bottomPad }]
+  const rootStyle = [styles.root, { paddingBottom: insets.bottom + Math.max(0, keyboardInset) }]
   const { fontScale, pinchGesture } = useMobileNativeChatPinchGesture()
   const { font, lineSpacing } = useNativeChatTextSettings()
 
@@ -190,6 +190,7 @@ export function MobileNativeChatView({
   const offlineQueue = useMobileNativeChatOfflineQueue({
     scope: draftKey,
     inputLockReason: inputLockReason ?? null,
+    agentExited,
     held:
       member ||
       (structuredActivityUi

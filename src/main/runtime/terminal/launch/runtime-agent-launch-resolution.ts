@@ -52,6 +52,8 @@ export function copySleepingAgentLaunchConfig(
     agentEnv: { ...config.agentEnv },
     ...(config.ompResumeFilePath ? { ompResumeFilePath: config.ompResumeFilePath } : {}),
     ...(config.launchModelArgs ? { launchModelArgs: config.launchModelArgs } : {}),
+    ...(config.launchModelCommand ? { launchModelCommand: config.launchModelCommand } : {}),
+    ...(config.launchModelAgentArgs ? { launchModelAgentArgs: config.launchModelAgentArgs } : {}),
     ...(config.forkParentSessionId ? { forkParentSessionId: config.forkParentSessionId } : {})
   }
 }
