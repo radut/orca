@@ -1,5 +1,6 @@
 import type { AutomationPageBack } from '../AutomationsPageFrame'
 import { AutomationWontFireNote } from './AutomationWontFireNote'
+import { runSessionDetailProperties } from '../run-session/run-session-close-format'
 import React from 'react'
 import { MessageSquare } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -8,7 +9,7 @@ import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import type { Automation } from '../../../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
 import { automationCadenceLabel } from './automation-when-label'
-import { formatUiNarrowDuration } from '@/i18n/relative-time-format'
+import { precheckDetailProperty } from './automation-precheck-detail'
 import {
   AUTOMATION_EDITOR_SECTION_LABEL_CLASS,
   AutomationRunErrorNotice
@@ -201,24 +202,8 @@ export function AutomationDetail({
       label: t('auto.components.automations.AutomationDetail.missedRunGrace', 'Missed-run grace'),
       value: formatGrace(automation.missedRunGraceMinutes, t)
     },
-    {
-      key: 'precheck',
-      label: t('auto.components.automations.AutomationDetail.e353ab9516', 'Precheck'),
-      value: automation.precheck
-        ? t(
-            'auto.components.automations.AutomationDetail.precheckEnabled',
-            'Enabled, {{timeout}}',
-            {
-              timeout: formatUiNarrowDuration(
-                automation.precheck.timeoutSeconds,
-                'second',
-                intlLocale
-              )
-            }
-          )
-        : t('auto.components.automations.AutomationDetail.precheckNone', 'None'),
-      title: automation.precheck?.command
-    }
+    ...runSessionDetailProperties(automation, t, intlLocale),
+    precheckDetailProperty(automation.precheck, t, intlLocale)
   ]
 
   const executionProperties: DetailProperty[] = [
