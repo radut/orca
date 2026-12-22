@@ -279,6 +279,17 @@ export class RewindCheckpointService {
     )
   }
 
+  /** What Undo of a turn's files shares with Rewind: its rows, restore fence and pruning. */
+  turnUndoAccess() {
+    return {
+      storage: this.storage,
+      logger: this.logger,
+      runRestore: <T>(row: RewindCheckpointRow, sessionId: string, task: () => Promise<T>) =>
+        this.workspaceLocks.runRestore(row.cwd, row.wslDistro, task, { sessionId }),
+      scheduleExcessPrune: (scope: string) => this.cleaner.scheduleExcessPrune(scope)
+    }
+  }
+
   pruneAfterRewind = (sessionId: string, removedItemIds: readonly string[]) =>
     this.cleaner.pruneAfterRewind(sessionId, removedItemIds)
 
