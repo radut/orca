@@ -49,17 +49,20 @@ describe('native chat visual CSP isolation (STA-23203)', () => {
     const omitted = buildNativeChatVisualDocument({
       html: visualHtml,
       channel: 'chan',
+      gestureKey: 'key',
       theme: THEME
     })
     const denied = buildNativeChatVisualDocument({
       html: visualHtml,
       channel: 'chan',
+      gestureKey: 'key',
       theme: THEME,
       allowExternalOrigins: false
     })
     const allowed = buildNativeChatVisualDocument({
       html: visualHtml,
       channel: 'chan',
+      gestureKey: 'key',
       theme: THEME,
       allowExternalOrigins: true
     })
@@ -108,6 +111,7 @@ describe('native chat visual CSP isolation (STA-23203)', () => {
     const localDoc = buildNativeChatVisualDocument({
       html: withLocalImage.html,
       channel: 'c1',
+      gestureKey: 'key',
       theme: THEME,
       allowExternalOrigins: !withLocalImage.hasLocalImages
     })
@@ -148,6 +152,7 @@ describe('native chat visual CSP isolation (STA-23203)', () => {
     const cdnDoc = buildNativeChatVisualDocument({
       html: cdnOnly.html,
       channel: 'c2',
+      gestureKey: 'key',
       theme: THEME,
       allowExternalOrigins: !cdnOnly.hasLocalImages
     })
