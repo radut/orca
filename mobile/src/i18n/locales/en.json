@@ -4669,6 +4669,7 @@
       "closed": "Not sent before Orca closed",
       "member": "Send this message in the group chat.",
       "unsent": "Unsent",
+      "agentGone": "Not sent: the agent had stopped. Tap Send to send it now",
       "waitingForAgent": "Sends when the agent is running again"
     },
     "sessionOptionPickers": {
@@ -5887,6 +5888,7 @@
       "resumePreviousSession": "Resume previous session",
       "resuming": "Resuming {{agent}}…",
       "starting": "Starting a new {{agent}} session…",
+      "unconfirmed": "Couldn't confirm {{agent}} started. Waiting for the terminal to show whether it is running.",
       "failed": {
         "noResume": "Orca has no {{agent}} session to resume in this terminal. Start a new session instead.",
         "heldElsewhere": "Another terminal is already running this {{agent}} session.",
