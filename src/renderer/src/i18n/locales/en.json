@@ -1393,7 +1393,13 @@
         "antigravityToggleDescription": "Subscription usage for the active workspace.",
         "deepseekToggleDescription": "Prepaid API balance.",
         "copilotToggleDescription": "AI credits remaining on your Copilot CLI account.",
-        "mistralVibeToggleDescription": "Monthly budget from the Vibe CLI."
+        "mistralVibeToggleDescription": "Monthly budget from the Vibe CLI.",
+        "hostUsageKeywordDisk": "disk",
+        "hostUsageTitle": "Host usage",
+        "hostUsageDescription": "Show CPU, memory and free disk of the host the active workspace runs on.",
+        "hostUsageToggleDescription": "Show CPU load, memory and free disk of the active host. Click it for details.",
+        "hostUsageKeywordCpu": "cpu",
+        "hostUsageKeywordRam": "ram"
       },
       "menuBarIcon": {
         "description": "Access Orca and check activity from the macOS menu bar.",
@@ -36032,6 +36038,22 @@
       "blockedUntilReset": "Blocked until the {{window}} limit resets in {{duration}}",
       "blockedUntilResetUnknown": "Blocked until the {{window}} limit resets",
       "cursorModelsPool": "Cursor Models"
+    },
+    "hostUsage": {
+      "thisComputer": "This computer",
+      "cpuShort": "CPU {{value}}%",
+      "ramShort": "RAM {{value}}",
+      "diskShort": "{{value}} free",
+      "aria": "Host usage on {{host}}: {{summary}}",
+      "tooltip": "Usage on {{host}}",
+      "cpuLabel": "CPUs",
+      "loadLabel": "Load (1 min)",
+      "ramLabel": "Memory",
+      "ramDetail": "{{used}} of {{total}} used",
+      "diskLabel": "Disk free",
+      "agentsLabel": "Agents running",
+      "openInFleet": "Show in Fleet",
+      "menuItem": "Host Usage"
     }
   },
   "files": {

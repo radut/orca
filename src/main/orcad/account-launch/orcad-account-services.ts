@@ -44,8 +44,10 @@ type OrcadAccountServices = {
     ) => Promise<AiVaultPrepareSessionResumeResult>
   }
   listCodexSessionHomes: () => string[]
-  /** The whole runtime: the fleet wiring binds to it once accounts are set. */
-  attachToRuntime: (runtime: OrcaRuntimeService) => void
+  attachToRuntime: (
+    // The whole runtime: the fleet's pieces bind to it here too.
+    runtime: OrcaRuntimeService
+  ) => void
 }
 
 /** WSL accounts remain desktop-owned, including pushed CODEX_HOME and structured launch selection. */
