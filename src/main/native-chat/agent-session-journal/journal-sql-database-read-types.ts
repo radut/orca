@@ -1,3 +1,4 @@
+import type { JournalScheduledSend } from './journal-sql-scheduled-sends'
 import type { PRWatchRead, PRWatchReadValues } from '../../github/pr-watch/pr-watch-storage'
 import type {
   RewindCheckpointRead,
@@ -66,6 +67,7 @@ export type JournalSqlDatabaseRead =
   | { kind: 'stored-output-prepare-oversized'; rowid: number }
   | { kind: 'card-states'; sessionId: string; surfaceIds: readonly string[] }
   | { kind: 'usage-limit-chats'; sessionIds: readonly string[] }
+  | { kind: 'scheduled-sends' }
   | { kind: 'running-root-chats'; sessionIds: readonly string[] }
   | {
       kind: 'turns-ran-since'
@@ -106,6 +108,7 @@ export type JournalSqlDatabaseReadResult =
   | { kind: 'card-states'; rows: JournalCardStateRow[] }
   | JournalStoredOutputPreparedRow
   | { kind: 'usage-limit-chats'; sessionIds: string[] | null }
+  | { kind: 'scheduled-sends'; sends: JournalScheduledSend[] }
   | { kind: 'running-root-chats'; sessionIds: string[] | null }
   | { kind: 'turns-ran-since'; sessionIds: string[]; unconverted: string[] }
   | { kind: 'bot-memory-sources-batch'; sources: BotMemorySources; unconverted: string[] }
