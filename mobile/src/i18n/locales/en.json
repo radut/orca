@@ -11108,6 +11108,7 @@
       "workers": {
         "pool": "pool {{name}}",
         "joined": "joined {{age}}",
+        "connected": "connected",
         "offline": "not connected"
       },
       "links": {
@@ -11191,6 +11192,7 @@
       "kubernetes": "Kubernetes and pools ({{n}})",
       "machine": "{{name}} · {{n}} servers on one machine",
       "machines": "VMs and machines ({{n}})",
+      "manager": "Manager {{name}}",
       "noMachines": "No machine works for this coordinator yet.",
       "noPods": "No pod or pool member works for this coordinator yet.",
       "noResources": "no resources reported yet",
