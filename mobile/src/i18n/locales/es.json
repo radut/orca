@@ -64,6 +64,8 @@
       "newCode": "Obtener un código nuevo",
       "openPage": "Abrir la página de inicio de sesión",
       "pasteStep": "Pegar el código",
+      "clipboardEmpty": "El portapapeles está vacío.",
+      "clipboardUnavailable": "No se pudo leer el portapapeles.",
       "codePlaceholder": "Código de la página",
       "enterCodeStep": "Introducir este código",
       "waitingForPage": "Esperando a que termines en la página",
