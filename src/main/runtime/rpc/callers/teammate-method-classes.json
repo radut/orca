@@ -1534,7 +1534,18 @@
     "workspaceSpace.reclaimApply",
     "orchestration.fleetHostReclaimScan",
     "orchestration.fleetHostReclaimApply",
-    "orchestration.workerTransferNote"
+    "orchestration.workerTransferNote",
+    "flows.list",
+    "flows.get",
+    "flows.save",
+    "flows.delete",
+    "flows.run",
+    "flows.runShow",
+    "flows.runStop",
+    "flows.stepRetry",
+    "flows.stepContinue",
+    "flows.draft",
+    "flows.draftShow"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
