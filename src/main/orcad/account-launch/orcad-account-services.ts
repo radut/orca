@@ -94,7 +94,7 @@ export async function createOrcadAccountServices(args: {
   return {
     prepareCodexHome,
     prepareCodexTerminalHome: async (target, launchEnv, context) =>
-      (codexRuntimeHome.getPinnedHostAccount(target)
+      (codexRuntimeHome.hasHostAccountPin(target)
         ? null
         : await clientCodexHomes.selectLaunchHome(target, launchEnv, context)) ??
       prepareCodexHome(target, launchEnv, context),
@@ -113,17 +113,16 @@ export async function createOrcadAccountServices(args: {
         assertHome,
         reusePreparedLaunch
       }) => {
-        const fence = { assertHome, reusePreparedLaunch }
-        if (codexRuntimeHome.getPinnedHostAccount({ worktreeId })) {
-          return prepareCodexHome({ worktreeId }, launchEnv, { pollWindowsSandboxMarker, ...fence })
-        }
-        return (
-          (await clientCodexHomes.selectLaunchHome(undefined, launchEnv, fence)) ??
-          prepareCodexHome(undefined, launchEnv, { pollWindowsSandboxMarker, ...fence })
-        )
+        const launchContext = { pollWindowsSandboxMarker, assertHome, reusePreparedLaunch }
+        return codexRuntimeHome.hasHostAccountPin({ worktreeId })
+          ? prepareCodexHome({ worktreeId }, launchEnv, launchContext)
+          : ((await clientCodexHomes.selectLaunchHome(undefined, launchEnv, {
+              assertHome,
+              reusePreparedLaunch
+            })) ?? prepareCodexHome(undefined, launchEnv, launchContext))
       },
       resolveCodexStructuredLaunchHome: ({ launchEnv, worktreeId }) => {
-        if (codexRuntimeHome.getPinnedHostAccount({ worktreeId })) {
+        if (codexRuntimeHome.hasHostAccountPin({ worktreeId })) {
           return codexRuntimeHome.resolveHostCodexHomePathForLaunchReadOnlyNonBlocking(launchEnv, {
             worktreeId
           })
