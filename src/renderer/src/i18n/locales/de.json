@@ -36627,7 +36627,6 @@
       "stateIdle": "untätig",
       "error": "Agenten nicht lesbar: {{reason}}",
       "bot": "Bot {{name}}",
-      "more": "und {{n}} weitere",
       "placed": "Platzierte Worker ({{n}})"
     },
     "queuedMove": {
