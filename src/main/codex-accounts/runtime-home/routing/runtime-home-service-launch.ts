@@ -61,7 +61,8 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeLaunchReadO
       options?.assertHome
         ? assertStableHostLaunchHome({
             assertHome: options.assertHome,
-            resolveReadOnly: () => this.resolveHostCodexHomeForLaunchReadOnlyAsync(launchEnv, true)
+            resolveReadOnly: () =>
+              this.resolveHostCodexHomeForLaunchReadOnlyAsync(launchEnv, true, target)
           })
         : Promise.resolve(null)
     const sharedBefore = isCodexHistorySharedAcrossAccounts(this.store.getSettings())
@@ -81,6 +82,11 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeLaunchReadO
       void this.syncWslConfigAndGlobalInstructionsForLaunch(wslTarget, homePath)
       void this.prepareWslAccountHistory(wslTarget, homePath)
       return homePath
+    }
+    // A pinned launch runs its own account's home, even while a converted login is linked in place.
+    const pinned = this.getPinnedHostAccount(target)
+    if (pinned) {
+      return this.preparePinnedManagedHomeForLaunch(pinned, options, initialStableHome)
     }
     if (usesLinkedLogin('codex')) {
       return null
@@ -167,8 +173,14 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeLaunchReadO
     if (options?.assertHome) {
       await assertStableHostLaunchHome({
         assertHome: options.assertHome,
-        resolveReadOnly: () => this.resolveHostCodexHomeForLaunchReadOnlyAsync(launchEnv, true)
+        resolveReadOnly: () =>
+          this.resolveHostCodexHomeForLaunchReadOnlyAsync(launchEnv, true, target)
       })
+    }
+    const pinned = this.getPinnedHostAccount(target)
+    if (pinned) {
+      await this.prepareAccountHistory(this.resolvePinnedManagedHome(pinned), { forLaunch: true })
+      return this.prepareForCodexLaunch(target, launchEnv, options)
     }
     if (target?.runtime !== 'wsl') {
       if (usesLinkedLogin('codex')) {
