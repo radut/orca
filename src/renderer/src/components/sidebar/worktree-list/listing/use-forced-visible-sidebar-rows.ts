@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useBotHiddenWorktreeIdentities } from '@/components/bots/use-bot-listed-worktree-identities'
 import type { AppState } from '@/store/types'
+import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
 import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
 import { getActiveSidebarWorkspaceId } from '../../../../../../shared/workspace/identity/workspace-scope'
 
@@ -10,10 +11,25 @@ export type ForcedVisibleSidebarRows = {
   forcedVisibleWorktreeIdentities?: readonly string[]
 }
 
-function selectActiveWorktreeIdentity(state: AppState): string | null {
+// Every field findKnownWorktreeById reads, so a row arriving after activation still resolves.
+const ACTIVE_IDENTITY_FIELDS = [
+  'activeWorkspaceKey',
+  'activeWorktreeId',
+  'activeWorkspaceExecutionHostId',
+  'worktreesByRepo',
+  'folderWorkspaces',
+  'repos',
+  'projectGroups',
+  'detectedWorktreesByRepo',
+  'floatingWorkspacePath'
+] as const
+
+function selectActiveWorktreeIdentity(
+  state: Pick<AppState, (typeof ACTIVE_IDENTITY_FIELDS)[number]>
+): string | null {
   const id = getActiveSidebarWorkspaceId(state.activeWorkspaceKey, state.activeWorktreeId)
   const worktree = id
-    ? state.getKnownWorktreeById(id, state.activeWorkspaceExecutionHostId ?? undefined)
+    ? findKnownWorktreeById(state, id, state.activeWorkspaceExecutionHostId ?? undefined)
     : undefined
   return worktree ? composeWorktreeHostIdentity(worktree.hostId, worktree.id) : null
 }
@@ -22,7 +38,7 @@ function selectActiveWorktreeIdentity(state: AppState): string | null {
 export function useForcedVisibleSidebarRows(
   agentSendTargetWorktreeId: string | null
 ): ForcedVisibleSidebarRows {
-  const activeIdentity = useAppStore(selectActiveWorktreeIdentity)
+  const activeIdentity = useAppStoreFields(ACTIVE_IDENTITY_FIELDS, selectActiveWorktreeIdentity)
   return useMemo(
     () => ({
       forcedVisibleWorktreeIds: agentSendTargetWorktreeId ? [agentSendTargetWorktreeId] : undefined,
