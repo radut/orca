@@ -3804,6 +3804,15 @@
     "openIn": {
       "labelRequired": "Enter a menu label to save this app.",
       "commandRequired": "Enter a terminal command to save this app."
+    },
+    "managedPolicy": {
+      "label": "Managed by your organization",
+      "artifactsDisabled": "Managed by your organization. Publishing artifacts is turned off on this device.",
+      "relayDisabled": "Managed by your organization. Orca Relay is turned off on this device. Use LAN.",
+      "pairingDisabled": "Pairing new devices is turned off on this device. Devices paired before stay listed below.",
+      "accessGrantsDisabled": "Creating new access links is turned off on this device. You can still remove existing access.",
+      "pairingLinksTitle": "Pairing links are turned off",
+      "pairingLinksHelp": "Managed by your organization. Adding hosts from pairing links is turned off on this device."
     }
   },
   "menu": {
@@ -37193,7 +37202,8 @@
         "invalidSsoDomainHint": "Invalid ssoDomainHint value in managed policy.",
         "invalidOfflineGraceHours": "offlineGraceHours must be an integer between 1 and {{max}}.",
         "invalidDisableTelemetry": "Invalid disableTelemetry value in managed policy.",
-        "allowedOrgIdsWithoutSignIn": "allowedOrgIds cannot be set when requireSignIn is false."
+        "allowedOrgIdsWithoutSignIn": "allowedOrgIds cannot be set when requireSignIn is false.",
+        "invalidFeatureSwitch": "Invalid disableRemotePairing, disableRelay or disableArtifactPublishing value in managed policy."
       }
     }
   },

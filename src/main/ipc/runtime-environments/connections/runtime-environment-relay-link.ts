@@ -21,6 +21,8 @@ import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remo
 import type { SharedHostLinkEntry } from '../../../../shared/remote-runtime/relay/client/shared-host-relay-link'
 import { NODE_RELAY_CLIENT_PLATFORM } from '../../../../shared/remote-runtime/relay/client/node/node-relay-client-platform'
 import { pairedRuntimeConnectionIdentity } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
+import { isManagedFeatureSwitchOn } from '../../../orca-profiles/managed-policy/managed-policy-state'
+import { MANAGED_FEATURE_REFUSALS } from '../../../../shared/orca-profiles/orca-managed-feature-refusals'
 
 // Test-only Relay pairings keep their resume credential for this app run; a restart pairs again.
 const entries = new Map<string, SharedHostLinkEntry>()
@@ -69,6 +71,15 @@ export function relayControlChannelOpener(
       memory
     })
     return (events) => {
+      if (isManagedFeatureSwitchOn('disableRelay')) {
+        return {
+          ok: false,
+          error: new RemoteRuntimeClientError(
+            'relay_disabled_by_policy',
+            MANAGED_FEATURE_REFUSALS.disableRelay
+          )
+        }
+      }
       if (!allowed()) {
         return { ok: false, error: relayOneLinkOffError() }
       }
