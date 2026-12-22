@@ -1364,6 +1364,8 @@
     "updater.install",
     "updater.restartImpact",
     "usage.call",
+    "vibeKanbanImport.apply",
+    "vibeKanbanImport.preview",
     "webhooks.call",
     "window.claim",
     "window.destinations",

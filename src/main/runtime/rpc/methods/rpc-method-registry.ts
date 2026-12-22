@@ -3,6 +3,7 @@ import { DESKTOP_WINDOW_METHODS } from './host-management/desktop-window'
 import { SPACE_RECLAIM_METHODS } from './workspace-space/space-reclaim-methods'
 import { AGENT_HOOK_METHODS } from './agent-hooks/agent-hooks'
 import { CLAUDE_USER_SETTINGS_METHODS } from './claude-settings/claude-user-settings-methods'
+import { VIBE_KANBAN_IMPORT_METHODS } from './projects/vibe-kanban-import-methods'
 import { HOST_CAPABILITY_METHODS } from './host-management/host-capabilities'
 import { RUNTIME_CLIENT_CAPABILITY_METHODS } from './client-events/runtime-client-capabilities'
 import { SIDEBAR_REPO_ICON_METHODS } from './sidebar-inputs/sidebar-repo-icons'
@@ -115,6 +116,7 @@ const CORE_RPC_METHODS = [
   ...DESKTOP_WINDOW_METHODS,
   ...AGENT_HOOK_METHODS,
   ...CLAUDE_USER_SETTINGS_METHODS,
+  ...VIBE_KANBAN_IMPORT_METHODS,
   ...REPO_METHODS,
   ...WORKTREE_METHODS,
   ...ARTIFACT_METHODS,
