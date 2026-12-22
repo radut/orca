@@ -13,7 +13,7 @@ export type AiReviewDiff = {
   patch: string
   /** Branch findings belong to the branch diff; uncommitted ones show for staged and unstaged files alike. */
   scope?: DiffReviewScope
-  /** The tree oid a snapshot review covers; it is the run's diff hash. */
+  /** The tree oid a snapshot review covers. */
   treeOid?: string
 }
 
