@@ -8,7 +8,7 @@ import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-r
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorktreeSleepResumeRecorder } from '../../terminal/stop/worktree-sleep-resume-records'
 import type { AgentProviderSessionMetadata } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
-import { withLaunchModelArgs } from '../../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
+import { paneRestartLaunchConfig } from '../../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
 import type { AgentSessionResumeClaim } from './agent-session-resume-claims'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 import { personWorkspacePartition } from '../../../../shared/workspace-session/teammate-homes-session-partition'
@@ -89,7 +89,6 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
             session: providerSession
           }))
         : undefined
-      const recipe = session.launchConfig ?? pty.launchConfig ?? undefined
       const resume = await this.resolveTerminalWorkspaceLaunchScope(
         `id:${physicalWorkspaceOf(pty.worktreeId)}`
       )
@@ -98,9 +97,15 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
             ? this.resolveMobileSessionResumeCommand(workspace, {
                 ...session,
                 providerSession,
-                launchConfig: session.keepLaunchModel ? withLaunchModelArgs(recipe) : recipe
+                launchConfig: paneRestartLaunchConfig(session, pty.launchConfig)
               })
-            : this.resolveMobileSessionTerminalCommand(workspace, { agent: session.agent })
+            : this.resolveMobileSessionTerminalCommand(workspace, {
+                agent: session.agent,
+                // A chat's own Start new keeps its recorded command, arguments and env, as the window's does.
+                ...(session.keepLaunchModel
+                  ? { recordedLaunch: paneRestartLaunchConfig(session, pty.launchConfig) }
+                  : {})
+              })
         )
         .catch(() => null)
       if (!resume) {
