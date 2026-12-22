@@ -95,7 +95,7 @@ export async function createOrcadAccountServices(args: {
   return {
     prepareCodexHome,
     prepareCodexTerminalHome: async (target, launchEnv, context) =>
-      (codexRuntimeHome.getPinnedHostAccount(target)
+      (codexRuntimeHome.hasHostAccountPin(target)
         ? null
         : await clientCodexHomes.selectLaunchHome(target, launchEnv, context)) ??
       prepareCodexHome(target, launchEnv, context),
@@ -119,7 +119,7 @@ export async function createOrcadAccountServices(args: {
           return prepareCodexHome(undefined, launchEnv, context, targetAccount)
         }
         // A pin saved on this host wins over the account the client's selection sent.
-        if (codexRuntimeHome.getPinnedHostAccount({ worktreeId })) {
+        if (codexRuntimeHome.hasHostAccountPin({ worktreeId })) {
           return prepareCodexHome({ worktreeId }, launchEnv, context)
         }
         const { assertHome, reusePreparedLaunch } = context
@@ -131,7 +131,7 @@ export async function createOrcadAccountServices(args: {
         )
       },
       resolveCodexStructuredLaunchHome: ({ launchEnv, worktreeId }) => {
-        if (codexRuntimeHome.getPinnedHostAccount({ worktreeId })) {
+        if (codexRuntimeHome.hasHostAccountPin({ worktreeId })) {
           return codexRuntimeHome.resolveHostCodexHomePathForLaunchReadOnlyNonBlocking(launchEnv, {
             worktreeId
           })
