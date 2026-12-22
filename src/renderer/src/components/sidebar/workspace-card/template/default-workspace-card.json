@@ -114,6 +114,7 @@
                 },
                 { "el": "NotificationsMuted", "when": "!vars.hasWindowMarker" },
                 { "el": "WslBridgeOffline", "when": "!vars.hasWindowMarker" },
+                { "el": "WorkerHost", "when": "!vars.hasWindowMarker && !place.compactLine" },
                 {
                   "el": "HostBadge",
                   "when": "vars.v1 && !vars.metaRow && vars.hostBadge",
