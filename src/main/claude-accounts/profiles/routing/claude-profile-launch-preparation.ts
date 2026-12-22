@@ -11,6 +11,7 @@ import type { ClaudeProfileRouter, ClaudeProfileRouterSettings } from './claude-
 import { existsSync } from 'node:fs'
 import { removeClaudeAccountFolder } from '../../sign-in/claude-account-folder'
 import { retireClaudeProjectPointer } from './claude-profile-project-pin'
+import { reconcileRetiredPointersAgain } from './claude-profile-pointer-refresh'
 import { claudeProfileMarkerPath, type ClaudeProfileDescriptor } from '../claude-profile-paths'
 import type { ClaudeProfileSetupReport } from '../setup/claude-profile-setup'
 import { claudeProfileSetupFailed } from './claude-profile-launch-errors'
@@ -50,6 +51,7 @@ function createAccountRemovalLock() {
       homesCache: { invalidateAccountHomes: () => void }
     ): Promise<void> {
       const previous = removals.get(accountId)
+      let restoreFailed = false
       const run = (async () => {
         await previous?.catch(() => {})
         await pendingSetup?.catch(() => {})
@@ -65,6 +67,7 @@ function createAccountRemovalLock() {
             try {
               await restore()
             } catch (restoreError) {
+              restoreFailed = true
               console.warn(
                 '[claude-profile] Could not restore a pinned account pointer:',
                 restoreError
@@ -82,6 +85,10 @@ function createAccountRemovalLock() {
       } finally {
         if (removals.get(accountId) === run) {
           removals.delete(accountId)
+        }
+        // Only once unregistered: reconciliation skips an account whose removal is still running.
+        if (restoreFailed) {
+          reconcileRetiredPointersAgain()
         }
       }
     }
