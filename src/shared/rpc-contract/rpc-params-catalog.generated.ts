@@ -83,6 +83,7 @@ import {
 import { WorkerReviewPolicySetParams } from '../orchestration/worker-accounts/worker-review-policy'
 import {
   JoinablePoolCreateParams,
+  JoinablePoolInstallCommandParams,
   JoinablePoolListParams,
   JoinablePoolNameParams,
   JoinablePoolUpdateParams,
@@ -2499,7 +2500,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.joinablePoolBundle': JoinablePoolNameParams,
   'orchestration.joinablePoolCreate': JoinablePoolCreateParams,
   'orchestration.joinablePoolDelete': JoinablePoolNameParams,
-  'orchestration.joinablePoolInstallCommand': JoinablePoolNameParams,
+  'orchestration.joinablePoolInstallCommand': JoinablePoolInstallCommandParams,
   'orchestration.joinablePoolList': JoinablePoolListParams,
   'orchestration.joinablePoolUpdate': JoinablePoolUpdateParams,
   'orchestration.joinablePoolUpgradeCommand': JoinablePoolNameParams,

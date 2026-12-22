@@ -53,6 +53,8 @@ export type MobileWorkerJoin = {
   deletePool: (name: string) => Promise<boolean>
   /** One helm command holding a fresh pool link; copied, never shown. null when refused. */
   readInstallCommand: (pool: string) => Promise<string | null>
+  /** The same command with its pool links masked; mints nothing. */
+  readInstallCommandPreview: (pool: string) => Promise<string | null>
 }
 
 /** Join links, joined workers and joinable pools of the paired coordinator. */
@@ -191,6 +193,14 @@ export function useMobileWorkerJoin(
     readInstallCommand: async (pool) => {
       const answer = await run(async (c) =>
         joinablePoolInstallCommand.interpret(await joinablePoolInstallCommand.request(c, { pool }))
+      )
+      return answer ? readInstallCommand(answer.value) : null
+    },
+    readInstallCommandPreview: async (pool) => {
+      const answer = await run(async (c) =>
+        joinablePoolInstallCommand.interpret(
+          await joinablePoolInstallCommand.request(c, { pool, preview: true })
+        )
       )
       return answer ? readInstallCommand(answer.value) : null
     }
