@@ -42,6 +42,7 @@ import {
   getHostedReviewCreationDefaultsSearchEntry,
   getShowSourceControlAiActionsSearchEntry
 } from './commit-message-ai-search'
+import { aiReviewSettingsSection } from './AiReviewSettingsSection'
 
 type CommitMessageAiPaneProps = {
   settings: GlobalSettings
@@ -284,6 +285,8 @@ export function CommitMessageAiPane({
       />
     )
   }
+
+  sections.push(aiReviewSettingsSection(searchQuery, { settings, updateSettings }, t))
 
   return (
     <div
