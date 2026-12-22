@@ -12,17 +12,34 @@ type ServerLeaseListResult = {
     name: string
     lease: FederationServerLease | null
     dispatchCount: number
+    /** Absent from runtimes that predate the work counts. */
+    watched?: boolean
+    workers?: number
+    /** Null when the server did not answer. */
+    terminals?: number | null
   }[]
   dispatches: FederationDispatchLease[]
 }
 
+function workLine(server: ServerLeaseListResult['servers'][number]): string {
+  if (server.workers === undefined) {
+    return ''
+  }
+  const terminals = server.terminals ?? 'unknown'
+  return `, workers ${server.workers}, terminals ${terminals}`
+}
+
 function serverLine(server: ServerLeaseListResult['servers'][number]): string {
   const lease = server.lease
+  const work = workLine(server)
   if (!lease) {
-    return `${server.name} (${server.environmentId}) unwatched: no work of this Orca runs there`
+    return server.watched
+      ? `${server.name} (${server.environmentId}) watched: live terminals of any client run there${work}`
+      : `${server.name} (${server.environmentId}) unwatched: no work of this Orca runs there${work}`
   }
   const seen = lease.lastSeenAt ? ` last seen ${lease.lastSeenAt}` : ''
-  const unwatched = lease.watched === false ? ' (not watched: no work of this Orca runs there)' : ''
+  const watched = server.watched ?? lease.watched
+  const unwatched = watched === false ? ' (not watched: no work of this Orca runs there)' : ''
   const lost = lease.state === 'lost' ? ` lost ${lease.lostAt} (${lease.lostReason})` : ''
   const away =
     lease.state === 'away'
@@ -31,7 +48,7 @@ function serverLine(server: ServerLeaseListResult['servers'][number]): string {
   const condition = lease.condition
     ? ` [${lease.condition}: re-pair or remove it, or run server-lost]`
     : ''
-  return `${server.name} (${server.environmentId}) ${lease.state}${unwatched}${lease.relayPaused ? ' (paused: no relay)' : ''}${away}${seen}${lost}${condition}, ${server.dispatchCount} dispatch(es)`
+  return `${server.name} (${server.environmentId}) ${lease.state}${unwatched}${lease.relayPaused ? ' (paused: no relay)' : ''}${away}${seen}${lost}${condition}, ${server.dispatchCount} dispatch(es)${work}`
 }
 
 function dispatchLine(lease: FederationDispatchLease): string {
