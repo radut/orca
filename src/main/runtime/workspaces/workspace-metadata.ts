@@ -10,10 +10,8 @@ import type { WorktreeBaseStatusEvent } from '../../../shared/worktree/base-refs
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import type { MobileDiffReviewMutation } from '../../../shared/file-review/diff-comment-types'
 import type { GitPushTarget, WorkspaceBotOwner } from '../../../shared/worktree/types'
-import {
-  persistRuntimeManagedWorktreeSortOrder,
-  updateRuntimeManagedWorktreeMetadata
-} from './metadata/runtime-managed-worktree-metadata'
+import { updateRuntimeManagedWorktreeMetadata } from './metadata/runtime-managed-worktree-metadata'
+import { persistRuntimeManagedWorktreeSortOrder } from './metadata/runtime-managed-worktree-sort-order'
 import { releaseBotHomeOwners } from './metadata/release-bot-home-owners'
 import type { CrossStoreParentRef } from '../../../shared/worktree/lineage-types'
 import { RuntimeWorktreeReviewBase } from './metadata/runtime-worktree-review-base'
