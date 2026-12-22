@@ -7,21 +7,22 @@ import type {
 } from '../host/structured-agent-session-host-types'
 import type { StructuredAgentSessionStartClaim } from '../startup/structured-agent-session-agent-start'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
+import type { SqlAgentSessionJournal } from '../../agent-session-journal/journal-sql-store'
+
+/** The delivery members a linked restart wraps; generic so the delivery's inferred type stays acyclic. */
+type LinkedRestartDelivery = {
+  closed: (sessionId: string) => void
+  afterCommit: (sessionId: string, journal: SqlAgentSessionJournal) => void
+  afterSettleEdge: (sessionId: string, journal: SqlAgentSessionJournal) => void
+  offAccount: (sessionId: string, committed: () => boolean) => Promise<void>
+  dispose: () => void
+}
 
 /** A linked-account restart starts the child with no submission behind it. */
 export type StartProviderChild = (
   sessionId: string,
   submission?: Pick<AgentJournalSubmission, 'clientMessageId' | 'origin' | 'queuedMessageId'>
 ) => Promise<StructuredAgentSessionStartClaim>
-
-/** The delivery hooks a linked restart wraps; generic so the delivery's inferred type stays acyclic. */
-type LinkedRestartDelivery = {
-  closed: (sessionId: string) => void
-  afterCommit: (sessionId: string, ...rest: never[]) => void
-  afterSettleEdge: (sessionId: string, ...rest: never[]) => void
-  offAccount: (sessionId: string, committed: () => boolean) => Promise<unknown>
-  dispose: () => void
-}
 
 export function createLinkedAccountRestarts(
   host: {
@@ -146,7 +147,7 @@ export function createLinkedAccountRestarts(
     dispose: () => pending.clear(),
     /** The delivery with linked restarts woven in: woken on commits, dropped on close, and
      *  requested instead of a retire when the chat's linked account moves. */
-    around<Delivery extends LinkedRestartDelivery>(delivery: Delivery): Delivery {
+    around<D extends LinkedRestartDelivery>(delivery: D): D {
       return {
         ...delivery,
         closed: this.forgetFirst(delivery.closed),
