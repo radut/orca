@@ -50,9 +50,56 @@ export function withLaunchModelArgs(
   }
   return {
     ...config,
-    ...(config.agentCommand ? { agentCommand: `${config.agentCommand} ${model}` } : {}),
-    agentArgs: config.agentArgs ? `${config.agentArgs} ${model}` : model
+    ...(config.agentCommand ? { agentCommand: beforeTerminator(config.agentCommand, model) } : {}),
+    agentArgs: config.agentArgs ? beforeTerminator(config.agentArgs, model) : model
   }
+}
+
+/** Options go before a recorded `--`, after which an agent reads every word as a positional. */
+function beforeTerminator(command: string, option: string): string {
+  const at = terminatorIndex(command)
+  return at === -1
+    ? `${command} ${option}`
+    : `${command.slice(0, at)}${option} ${command.slice(at)}`
+}
+
+/** Where the first bare or quoted `--` word of a shell-quoted command starts; -1 when there is none. */
+function terminatorIndex(command: string): number {
+  let start = -1
+  let word = ''
+  let quote: '"' | "'" | null = null
+  for (let i = 0; i <= command.length; i++) {
+    const ch = command[i]
+    if (ch === '\\' && !quote && i + 1 < command.length) {
+      // A POSIX escape outside quotes, as in `'it'\''s'`: the next character is literal and opens no quote.
+      start = start === -1 ? i : start
+      word += ch + command[++i]
+      continue
+    }
+    if (quote) {
+      if (ch === quote) {
+        quote = null
+      } else if (ch !== undefined) {
+        word += ch
+      }
+      continue
+    }
+    if (ch === undefined || ch === ' ') {
+      if (start !== -1 && word === '--') {
+        return start
+      }
+      start = -1
+      word = ''
+      continue
+    }
+    start = start === -1 ? i : start
+    if (ch === '"' || ch === "'") {
+      quote = ch
+    } else {
+      word += ch
+    }
+  }
+  return -1
 }
 
 /** A pane restart's recipe: the caller's (when the pane's own was retired by the agent's exit), else the pane's. */
