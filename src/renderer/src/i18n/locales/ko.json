@@ -24511,6 +24511,9 @@
         "checking": "확인 중…",
         "notAvailable": "이 채팅에서는 사용할 수 없음"
       },
+      "runReplyRefused": "터미널이 응답을 받지 않았습니다",
+      "runStopRefused": "터미널이 중지를 받지 않았습니다",
+      "runTooLong": "이 블록은 너무 길어 여기서 실행할 수 없습니다. 터미널에 복사하세요",
       "reply": {
         "action": "답장",
         "showOriginal": "원본 메시지 보기",

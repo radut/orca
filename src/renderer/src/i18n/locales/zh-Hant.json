@@ -25476,6 +25476,9 @@
         "checking": "正在檢查…",
         "notAvailable": "無法在此聊天中使用"
       },
+      "runReplyRefused": "終端機未接收該回覆",
+      "runStopRefused": "終端機未接收停止",
+      "runTooLong": "此程式碼區塊太長，無法在此執行；請將其複製到終端機",
       "reply": {
         "action": "回覆",
         "showOriginal": "顯示原始訊息",

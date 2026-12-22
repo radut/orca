@@ -25489,6 +25489,9 @@
       "signIn": {
         "title": "Sohbete başlamak için {{agent}} oturumunuzu açın"
       },
+      "runReplyRefused": "Terminal yanıtı almadı",
+      "runStopRefused": "Terminal Durdur komutunu almadı",
+      "runTooLong": "Bu blok burada çalıştırmak için çok uzun; bir terminale kopyalayın",
       "reply": {
         "action": "Yanıtla",
         "showOriginal": "Asıl mesajı göster",

@@ -24824,6 +24824,9 @@
         "checking": "Comprobando…",
         "notAvailable": "No disponible para este chat"
       },
+      "runReplyRefused": "La terminal no aceptó la respuesta",
+      "runStopRefused": "La terminal no aceptó Detener",
+      "runTooLong": "Este bloque es demasiado largo para ejecutarlo aquí; cópialo en una terminal",
       "reply": {
         "action": "Responder",
         "showOriginal": "Mostrar el mensaje original",

@@ -24516,6 +24516,9 @@
         "checking": "確認中…",
         "notAvailable": "このチャットでは利用できません"
       },
+      "runReplyRefused": "ターミナルが応答を受け付けませんでした",
+      "runStopRefused": "ターミナルが停止を受け付けませんでした",
+      "runTooLong": "このブロックは長すぎてここでは実行できません。ターミナルにコピーしてください",
       "reply": {
         "action": "返信",
         "showOriginal": "元のメッセージを表示",

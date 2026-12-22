@@ -25480,6 +25480,9 @@
         "checking": "Vérification…",
         "notAvailable": "Non disponible pour ce chat"
       },
+      "runReplyRefused": "Le terminal n’a pas pris la réponse",
+      "runStopRefused": "Le terminal n’a pas pris Arrêter",
+      "runTooLong": "Ce bloc est trop long pour être exécuté ici ; copiez-le dans un terminal",
       "reply": {
         "action": "Répondre",
         "showOriginal": "Afficher le message d’origine",
