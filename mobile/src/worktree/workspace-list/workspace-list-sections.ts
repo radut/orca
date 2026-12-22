@@ -37,7 +37,7 @@ import {
   isRepoHidden,
   withoutHiddenFilterRepoIds
 } from '../../../../src/shared/project/catalog/hidden-projects'
-import { filterWorktrees, phoneHiddenRowChecks } from './workspace-row-filtering'
+import { filterWorktreesTaggingHidden, phoneHiddenRowChecks } from './workspace-row-filtering'
 import { buildSectionRepoMap } from './section-repo-map'
 import { withoutUnlistedHostPlaceholders } from '../project-sections/projects-listed-elsewhere'
 import { prStatusLanes, workspaceStatusLanes } from './workspace-status-lanes'
@@ -128,7 +128,7 @@ export function buildMobileWorkspacePlan(
     lineageStores,
     listedFilterIds
   )
-  const filtered = filterWorktrees(
+  const { rows: filtered, tagFilterHidden } = filterWorktreesTaggingHidden(
     worktrees,
     filters,
     search,
@@ -259,7 +259,7 @@ export function buildMobileWorkspacePlan(
       return occurrencePlan.sections.flatMap(({ items: _i, placement: _p, ...section }) => {
         const data = getMobileOccurrenceRows(occurrencePlan, section.key, eff, hostContextOf)
         const listed = placeInProjectGroupTree(
-          { ...section, data },
+          { ...section, data: tagFilterHidden(data) },
           groupTreePlacements.get(section.key),
           eff
         )
