@@ -51,7 +51,7 @@ it.each([false, true])(
       expect(read(join(a, 'sessions', 'private.jsonl'))).toBe('private')
       expect(existsSync(join(system, 'sessions', 'private.jsonl'))).toBe(false)
     }
-    const remote = orcad(null)!.runtimeDeps
+    const remote = (await orcad(null))!.runtimeDeps
     expect(await remote.prepareCodexStructuredLaunch(input)).toBe(a)
     const systemInput = {
       ...input,
@@ -68,8 +68,8 @@ it.each([false, true])(
     expect(await desktop.prepareCodexStructuredLaunch(systemInput)).toBeNull()
     expect(await remote.prepareCodexStructuredLaunch(systemInput)).toBeNull()
     expect(read(join(system, 'config.toml'))).not.toContain('daemon_auto_start')
-    expect(orcad(null, true)).toBeNull()
-    const pushed = orcad(b)!.runtimeDeps
+    expect(await orcad(null, true)).toBeNull()
+    const pushed = (await orcad(b))!.runtimeDeps
     await expect(pushed.prepareCodexStructuredLaunch(input)).rejects.toMatchObject({
       reason: 'accountSwitchInProgress'
     })
