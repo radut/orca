@@ -10,6 +10,8 @@ export type PoolChartValues = {
   persistence: boolean
   /** What a retired pod's volume does (persistence.onRetire); absent from older managers: reuse. */
   volumeRetire?: 'reuse' | 'delete'
+  /** The chart's agentsPerPod; null or absent: Auto (by the pod's size). The pool's own setting wins. */
+  agentsPerPod?: number | null
   storageClass: string | null
   storageGib: number
   managerCpu: number
@@ -45,6 +47,9 @@ export type PoolManagerPod = {
   state: 'busy' | 'idle' | 'starting' | 'waiting-room' | 'failed'
   size: JoinablePoolSize
   problem: string | null
+  /** Agents running there, and how many it may run at once (absent from older coordinators). */
+  agents?: number
+  slots?: number
 }
 
 /** What the coordinator knows of an on-demand pool's manager. */
