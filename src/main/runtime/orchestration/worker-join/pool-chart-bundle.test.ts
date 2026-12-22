@@ -51,6 +51,7 @@ describe('joinable pool bundle', () => {
       pool,
       coordinator: { addresses: ['10.0.0.10'], port: 6768, publicKeyB64: 'K'.repeat(44) },
       link: LINK,
+      managerLink: null,
       chartDir: chartDir ?? ''
     })
     expect(bundle.fileName).toBe('gpu-orca-workers-0.1.0.tgz')
@@ -62,6 +63,7 @@ describe('joinable pool bundle', () => {
       'gpu-orca-workers/chart/templates/NOTES.txt',
       'gpu-orca-workers/chart/templates/_helpers.tpl',
       'gpu-orca-workers/chart/templates/join-secret.yaml',
+      'gpu-orca-workers/chart/templates/manager.yaml',
       'gpu-orca-workers/chart/templates/networkpolicy.yaml',
       'gpu-orca-workers/chart/templates/pdb.yaml',
       'gpu-orca-workers/chart/templates/serviceaccount.yaml',

@@ -21,6 +21,7 @@ import { placeWithWait } from './host-placement-wait'
 import { withHostFits } from './host-fit-inputs'
 import { placementRefused } from './host-pool-placement'
 import { projectLimitRefusal } from './project-worker-limit'
+import { isPoolPodClosing } from '../worker-join/pool-manager/pool-pod-closing'
 
 type Values = Record<string, unknown>
 
@@ -90,6 +91,9 @@ export async function placeOnNamedHost(
       // The owner's drain stops work named straight to the host too; waiting would not help.
       if (host?.draining) {
         throw placementRefused(`${target.name} is draining.`)
+      }
+      if (isPoolPodClosing(target.environmentId)) {
+        throw placementRefused(`${target.name} is an on-demand pod being removed or cleaned.`)
       }
       const notHere = host
         ? (fleetRoleRefusal(host) ?? capabilityRefusal(host, target.needs.capabilities))
