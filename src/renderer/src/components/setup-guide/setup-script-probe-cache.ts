@@ -5,7 +5,7 @@ import {
 } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { checkRuntimeHooks, type HookCheckResult } from '@/runtime/repo-hooks/runtime-hooks-client'
-import { hasEffectiveSetupCommand } from '@/runtime/repo-hooks/setup-script-status'
+import { hasEffectiveSetupCommand } from '../../../../shared/workspace-setup/setup-script-import-hook-settings'
 import {
   INITIAL_SETUP_SCRIPT_PROBE_STATE,
   type SetupScriptProbeState

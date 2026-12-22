@@ -31,6 +31,8 @@ export type SetupScriptImportCandidate = {
 
 export type SetupScriptImportFileRead = (relativePath: string) => Promise<string | null>
 export type SetupScriptImportFileExists = (relativePath: string) => Promise<boolean>
+/** Candidates kept outside the repo, such as another tool's database on the same host. */
+export type SetupScriptImportHostCandidate = () => Promise<SetupScriptImportCandidate | null>
 
 const SUPERSET_CONFIG_PATH = '.superset/config.json'
 const SUPERSET_LOCAL_CONFIG_PATH = '.superset/config.local.json'
@@ -38,7 +40,10 @@ const CMUX_CONFIG_PATHS = ['.cmux/cmux.json', 'cmux.json'] as const
 
 export async function inspectSetupScriptImportCandidates(
   readFile: SetupScriptImportFileRead,
-  options?: { fileExists?: SetupScriptImportFileExists }
+  options?: {
+    fileExists?: SetupScriptImportFileExists
+    vibeKanbanCandidate?: SetupScriptImportHostCandidate
+  }
 ): Promise<SetupScriptImportCandidate[]> {
   const boundedReadFile: SetupScriptImportFileRead = async (relativePath) => {
     const content = await readFile(relativePath)
@@ -49,6 +54,7 @@ export async function inspectSetupScriptImportCandidates(
   const candidates = await Promise.all([
     inspectSupersetConfig(boundedReadFile),
     inspectConductorConfig(boundedReadFile),
+    options?.vibeKanbanCandidate?.() ?? null,
     inspectCodexEnvironmentConfig(boundedReadFile),
     inspectCmuxConfig(boundedReadFile),
     inspectCursorEnvironmentConfig(boundedReadFile),
