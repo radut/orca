@@ -15,6 +15,7 @@ import CommentMarkdown, {
 import type { CommentMarkdownLinkClickHandler } from '@/components/comment-markdown/comment-markdown-element-renderers'
 import { createDocumentCommentMarkdownComponents } from '@/components/comment-markdown/comment-markdown-element-renderers'
 import { cn } from '@/lib/class-names'
+import { withoutPendingCodexAutomationCard } from '../../../../../shared/agent-session/view/messages/codex-automation-cards'
 import { withoutPendingNativeChatVisualDirectiveTail } from '../../../../../shared/native-chat/visuals/native-chat-visual-directive'
 import { NativeChatMarkdownCodeBlockContext } from './native-chat-markdown-code-block-context'
 import { NATIVE_CHAT_TEXT_BLOCK_COMPONENTS } from './native-chat-markdown-text-blocks'
@@ -315,6 +316,7 @@ export function NativeChatMarkdown({
   const fileLinkRootName = useNativeChatFileLinkRootName()
   const { githubRepo } = useContext(NativeChatLinkPeekContext)
   const contentGrowing = growing || streaming
+  const shownContent = streaming ? withoutPendingCodexAutomationCard(content) : content
   // Only an agent's own reply draws ```orca-ui blocks as cards; anywhere else they stay code.
   const cards = visualExtension !== undefined
   const codeBlockContext = useMemo(
@@ -339,8 +341,8 @@ export function NativeChatMarkdown({
           allowFileUriLinks={onLinkClick !== undefined}
           content={
             visualExtension && streaming
-              ? withoutPendingNativeChatVisualDirectiveTail(content)
-              : content
+              ? withoutPendingNativeChatVisualDirectiveTail(shownContent)
+              : shownContent
           }
           math
           extension={extension}

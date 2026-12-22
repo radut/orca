@@ -5,7 +5,6 @@ import type { BackendCoreProfileShutdown } from './core-profile-shutdown'
 import { prepareBackendDaemon } from './core-daemon-startup'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
-import { sweepLeftoverWorktreeTrash } from '../workspaces/removal/worktree-trash-startup-sweep'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { startRpcWithWorkerJoin } from '../runtime/orchestration/worker-join/worker-join-rpc-start'
 import {
@@ -46,7 +45,8 @@ import {
   registerOrcadRuntimeShutdownSteps,
   repairOrcadDuplicatePtyPanes,
   startOrcadHostSearchAndModels,
-  startOrcadManagedRuntimeReleases
+  startOrcadManagedRuntimeReleases,
+  sweepOrcadWorktreeTrash
 } from '../orcad/host-runtime/orcad-runtime-attachments'
 
 export async function activateBackendRuntime(
@@ -117,13 +117,13 @@ export async function activateBackendRuntime(
     console.warn('[orcad] Could not prepare the profile CLI launcher', error)
   })
   const idleExitStartup = beginOrcadIdleExit(runtimeUserDataPath)
-  const { applyOrcadSessionScannerIdleTimeout } =
+  const { configureOrcadSessionScanner } =
     await import('../orcad/host-runtime/orcad-session-scanner-idle')
-  await applyOrcadSessionScannerIdleTimeout()
+  await configureOrcadSessionScanner(runtimeUserDataPath)
   // Initialize sealing before Store load unseals protected settings.
   await timed('secret-store', () => host.prepareSecrets(runtimeUserDataPath))
   const { store: profileStore, authority: profileStateAuthority } = await timed('profile', () =>
-    createOrcadProfileStateStartup(runtimeUserDataPath)
+    createOrcadProfileStateStartup(runtimeUserDataPath, host.onPersistenceSaveDelayChanged)
   )
   profileShutdown.store = profileStore
   await host.prepareFirstRunEducation?.(profileStore)
@@ -268,7 +268,7 @@ export async function activateBackendRuntime(
     observedStatusCapture
   )
   registerCleanup(hooks)
-  await publishOrcadRuntimeGraph(runtime)
+  await publishOrcadRuntimeGraph(runtime, { permanentHeadless: !host.desktopTerminal })
 
   const connector = await installOrcadConnectorHost(runtime, profileStore, registerCleanup)
 
@@ -297,7 +297,7 @@ export async function activateBackendRuntime(
   await agentHookServer.openHeldIngress()
   void scheduleRebootRecovery(runtime, profileStore, agentHookServer, getDaemonProvider())
   worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
-  sweepLeftoverWorktreeTrash(profileStore)
+  sweepOrcadWorktreeTrash(profileStore, worktreeRemovalLifetime.signal)
   const { automations } = startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()
   relay.start(rpc)

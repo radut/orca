@@ -13,10 +13,10 @@ import { useNativeChatLaunchDraftAdoption } from '../drafts/use-native-chat-laun
 import { useNativeChatComposerMentions } from '../native-chat-composer-room'
 import { nativeChatMentionScope } from './pickers/use-native-chat-host-sessions'
 import { NativeChatComposerRoomProvider } from '../NativeChatComposerRoomProvider'
-import { NativeChatComposerDetails } from './controls/NativeChatComposerDetails'
+import { NativeChatComposerDetails, useWorkspaceProps } from './controls/NativeChatComposerDetails'
 import { NativeChatComposerField } from './editor/NativeChatComposerField'
 import { useNativeChatComposerAttachments } from '../attachments/chips/use-native-chat-composer-attachments'
-import { nativeChatComposerSendState } from './submit/native-chat-composer-send-state'
+import { useNativeChatComposerSendState } from './submit/native-chat-composer-send-state'
 import { useNativeChatSteerChordPreview } from './controls/use-native-chat-steer-chord-preview'
 import { useNativeChatComposerHandle } from './editor/use-native-chat-composer-handle'
 import { useNativeChatFileDrops } from '../attachments/intake/use-native-chat-file-drops'
@@ -50,6 +50,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       canSend = true,
       unavailableHint,
       isWorking = false,
+      turnActive,
       isStopping = false,
       afterStop,
       onStop,
@@ -215,13 +216,12 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       onSubmitted,
       readTerminalDraft: launchSeed?.readTerminalDraft
     }
-    const workspace = { terminalTabId, structuredTransport, isWorking }
+    const paneWorkspace = { terminalTabId, structuredTransport, isWorking, turnActive, paneKey }
     const sessionOptions = useNativeChatComposerSessionOptions({
       ...ptyCommandTarget,
-      ...workspace,
+      ...paneWorkspace,
       targetPtyId,
-      onSwitchToTerminal,
-      paneKey
+      onSwitchToTerminal
     })
 
     // What every send does to the box once it takes the draft.
@@ -276,14 +276,14 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       setCaret
     })
 
-    const { sendHeld, ...sendButton } = nativeChatComposerSendState({
+    const { sendHeld, ...sendButton } = useNativeChatComposerSendState({
       agent,
       draft,
       messageDelivery: submission.messageDelivery,
       imageAttachments,
       pastedTextSaving: attachments.pastedTextSaving,
       disabled,
-      ...workspace,
+      ...paneWorkspace,
       editSession,
       canStop: hasPty && onStop !== undefined,
       orcaCommand: submission.orcaCommand,
@@ -361,6 +361,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       flushPendingAttachments: attachments.flushPendingAttachments
     })
 
+    const workspace = useWorkspaceProps(terminalTabId, structuredTransport, isWorking)
     const workspaceFooter =
       editSession || launchPrompt ? undefined : <NativeChatComposerDetails {...workspace} />
     const dict = Dictation.useNativeChatDictation(textareaRef, disabled)
@@ -403,8 +404,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             onPaste={handlePasteEvent}
             pickerListboxId={picker.listboxId}
             onChoosePickerItem={goalMode.interceptPick(orcaCommands.interceptPick(completeItem))}
-            goalMode={goalMode}
-            {...picker.skillActions}
+            {...{ goalMode, ...picker.skillActions }}
             onChooseMentionFile={mentions.chooseMention}
             onRemoveImageAttachment={attachments.removeImageAttachment}
             onAttach={fileDrops.pickAttachments}

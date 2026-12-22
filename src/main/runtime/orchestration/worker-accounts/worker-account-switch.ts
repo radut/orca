@@ -10,7 +10,7 @@ import { OrchestrationError } from '../orchestration-error'
 import type {
   WorkerAccountSwitchChange,
   WorkerAccountSwitchOutcome
-} from '../workers/restart-resume/terminal-worker-restart-resume'
+} from '../workers/restart-resume/restart-resume-handoffs'
 import { putWorkerAccountGrant, readStoredGrant } from './worker-account-grant-store'
 
 type SwitchRuntime = {

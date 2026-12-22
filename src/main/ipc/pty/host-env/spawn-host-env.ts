@@ -187,6 +187,7 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
       launchCommand
     })
     await getClaudeAgentViewService().readyForLaunch({
+      awaitingHookDecision: hooks.awaitingHookDecision,
       settings: ptySettings,
       isWsl,
       launchAgent: args.launchAgent,
@@ -196,7 +197,10 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
     const [agentsOnPath, wslHookRelay, claudeSideloadRefused, hasPairedRemoteClients] =
       await Promise.all([
         agentStatusHooksEnabled
-          ? detectBareShellPluginAgentsOnPath(ptySettings)
+          ? detectBareShellPluginAgentsOnPath(
+              ptySettings,
+              args.launchAgent || launchCommand?.trim() ? undefined : hooks.pluginFiles
+            )
           : Promise.resolve(undefined),
         isWsl && agentStatusHooksEnabled ? loadWslHookRelayManager() : Promise.resolve(null),
         agentStatusHooksEnabled && claudeEnabled

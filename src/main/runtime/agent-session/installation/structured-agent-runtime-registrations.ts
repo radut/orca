@@ -1,9 +1,9 @@
 import { registerAcpRelayAgent } from '../../../acp/process/acp-relay-work-markers'
+import { freshCatalogListsModel } from '../model-catalog/fresh-model-listing'
 import { withSupportedCodexCli } from '../../../codex/structured/launch/codex-cli-installation-error'
 import { codexStructuredLaunchPart } from '../../../codex/structured/launch/codex-structured-launch-resolution'
 import { claudeStructuredLaunchPart } from '../../../claude/structured/launch/claude-structured-launch-resolution'
-import { withClaudeWorkspaceTrust } from '../../../claude/structured/launch/claude-structured-workspace-trust'
-import { withClaudeToolAllowlist } from '../../../claude/structured/launch/claude-structured-tool-allowlist'
+import { withClaudeWorkspacePolicy } from '../../../claude/structured/launch/claude-structured-tool-allowlist'
 import { withCursorAcpWorkspaceTrust } from '../../../cursor/cursor-acp-workspace-trust'
 import { claudeNamingInvocation } from '../../../claude/conversation-naming/claude-naming-invocation'
 import { createClaudeCommandCatalogProbe } from '../../../claude/command-catalog/claude-command-catalog-probe'
@@ -158,25 +158,22 @@ function createClaudeAdapter(
     resolveLaunch: composeStructuredLaunch(
       CLAUDE_STRUCTURED_AGENT,
       structuredAgentLaunchSources(context),
-      withClaudeToolAllowlist(
-        withClaudeWorkspaceTrust(
-          claudeStructuredLaunchPart({
-            resolveLaunchArgs: () => deps.resolveLaunchArgs('claude'),
-            ...(deps.resolveClaudeCommand ? { resolveCommand: deps.resolveClaudeCommand } : {}),
-            resolveAuthPolicy: deps.resolveClaudeAuthPolicy,
-            ...(deps.nativeChatClaudeArtifactTool
-              ? { artifactTool: deps.nativeChatClaudeArtifactTool }
-              : {}),
-            attachmentDirectory: agentSessionAttachmentStoreRoot(deps.stateDirectory),
-            ...(deps.claudeCliFlags ? { cliFlags: deps.claudeCliFlags } : {}),
-            ...(deps.nativeChatPromptSuggestions
-              ? { promptSuggestions: deps.nativeChatPromptSuggestions }
-              : {}),
-            ...optionalBackgroundCompaction(deps.nativeChatBackgroundCompaction)
-          }),
-          deps.workspaceTrust
-        ),
-        deps.workspaceTrust?.workspaceToolAllowlist
+      withClaudeWorkspacePolicy(
+        claudeStructuredLaunchPart({
+          resolveLaunchArgs: () => deps.resolveLaunchArgs('claude'),
+          ...(deps.resolveClaudeCommand ? { resolveCommand: deps.resolveClaudeCommand } : {}),
+          resolveAuthPolicy: deps.resolveClaudeAuthPolicy,
+          ...(deps.nativeChatClaudeArtifactTool
+            ? { artifactTool: deps.nativeChatClaudeArtifactTool }
+            : {}),
+          attachmentDirectory: agentSessionAttachmentStoreRoot(deps.stateDirectory),
+          ...(deps.claudeCliFlags ? { cliFlags: deps.claudeCliFlags } : {}),
+          ...(deps.nativeChatPromptSuggestions
+            ? { promptSuggestions: deps.nativeChatPromptSuggestions }
+            : {}),
+          ...optionalBackgroundCompaction(deps.nativeChatBackgroundCompaction)
+        }),
+        deps.workspaceTrust
       )
     ),
     ...optionalBackgroundCompaction(deps.nativeChatBackgroundCompaction),
@@ -258,6 +255,12 @@ function createAcpAdapter(
         }
       },
       ...(deps.readProcessStartTime ? { readProcessStartTime: deps.readProcessStartTime } : {}),
+      freshlyListsModel: (sessionId, model) =>
+        freshCatalogListsModel(context.host()?.deps.modelCatalog, {
+          agent: spec.agent,
+          sessionId,
+          model
+        }),
       hasActiveWorkerDispatch: deps.hasActiveWorkerDispatch,
       ...optionalBackgroundCompaction(deps.nativeChatBackgroundCompaction),
       onDispatchSettledLate: followUps.onDispatchSettledLate,
@@ -305,11 +308,8 @@ export function customAcpRuntimeRegistration(agent: string) {
 }
 
 /** The registration of `agent`; null for an agent this runtime does not drive. */
-export function structuredAgentRuntimeRegistration(
+export const structuredAgentRuntimeRegistration = (
   agent: string
-): StructuredAgentRuntimeRegistration | null {
-  return (
-    STRUCTURED_AGENT_RUNTIME_REGISTRATIONS.find(({ definition }) => definition.agent === agent) ??
-    customAcpRuntimeRegistration(agent)
-  )
-}
+): StructuredAgentRuntimeRegistration | null =>
+  STRUCTURED_AGENT_RUNTIME_REGISTRATIONS.find(({ definition }) => definition.agent === agent) ??
+  customAcpRuntimeRegistration(agent)

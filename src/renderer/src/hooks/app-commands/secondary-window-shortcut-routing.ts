@@ -27,6 +27,7 @@ import type { KeybindingActionId, KeybindingContext } from '../../../../shared/k
 import { resolveWindowShortcutDispatch } from '../../../../shared/keybindings/window-shortcut-dispatch'
 import {
   getWindowShortcutActionId,
+  isPunctuationIndexJump,
   matchesRecentTabSwitcherChord,
   resolveWindowShortcutAction,
   windowShortcutActionCapturesTerminal,
@@ -175,13 +176,14 @@ export function createSecondaryWindowShortcutRouter(
     if (decision === 'consume') {
       return true
     }
-    // Why here, as in main's router: only a global plugin command (hasActiveWorktree=false) replaces what Orca would run.
+    // Why here, as in main's router: only a global plugin command replaces what Orca would run, except on a punctuation key.
     const pluginCommand = findPluginCommandForKeybinding(
       state.pluginCommands,
       input,
       shortcutPlatform,
       state.keybindings,
-      false,
+      isPunctuationIndexJump(action, input, shortcutPlatform) &&
+        Boolean(useAppStore.getState().activeWorktreeId),
       {
         context,
         terminalShortcutPolicy: normalizeTerminalShortcutPolicy(state.terminalShortcutPolicy)

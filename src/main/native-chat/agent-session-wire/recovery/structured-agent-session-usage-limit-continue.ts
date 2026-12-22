@@ -39,9 +39,11 @@ import {
   readCleanupUsageLimitWaitForController,
   readUsageLimitCutDispositionForController,
   usageLimitCutContinuable,
+  waitingForManualContinue,
   type UsageLimitCutDisposition
 } from './structured-agent-session-usage-limit-disposition'
 
+import { SelectedAccountChats } from './structured-agent-session-usage-limit-selected'
 export { readSavedUsageLimitCut } from './structured-agent-session-usage-limit-chain'
 
 /** Scheduling is derived from the current cut; only a person's cancellation survives restart. */
@@ -55,6 +57,7 @@ export class StructuredAgentSessionUsageLimitContinue {
   private readonly cancelling = new Set<string>()
   private readonly holds: UsageLimitAccountHolds
   private readonly cold: UsageLimitColdCuts
+  readonly selected: SelectedAccountChats
   private readonly schedule: UsageLimitSweepSchedule
   private shown = new Set<string>()
   private readonly limitedProviders: UsageLimitProviderTracker
@@ -73,17 +76,25 @@ export class StructuredAgentSessionUsageLimitContinue {
   constructor(private readonly deps: UsageLimitSweepDeps) {
     this.startedAt = deps.now()
     this.holds = new UsageLimitAccountHolds(deps.agentHasOpenWork, deps.accountSwitch?.isMoved)
-    const switchReset = (id: string, cut: HostUsageLimitCut) =>
-      this.holds.withSwitchReset(id, timedQuota(deps, id, cut))
     this.cold = new UsageLimitColdCuts({
       ...deps,
       logger: deps.host.logger,
-      switchReset,
+      switchReset: (id: string, cut: HostUsageLimitCut) =>
+        this.holds.withSwitchReset(id, timedQuota(deps, id, cut)),
       isOpen: (id) => !this.disposed && isUsageLimitChatOpen(deps.host.store, id)
     })
     this.limitedProviders = new UsageLimitProviderTracker(
       deps.host.usageLimitAutoContinue?.setUsageLimitedProviders
     )
+    this.selected = new SelectedAccountChats({
+      deps,
+      holds: this.holds,
+      cold: this.cold,
+      attempts: this.attempts,
+      activeCut: this.activeCut,
+      tick: this.tick,
+      available: (id) => !this.disposed && !deps.agentBusy?.(id)
+    })
     this.schedule = new UsageLimitSweepSchedule({
       store: deps.host.store,
       cold: this.cold,
@@ -98,6 +109,7 @@ export class StructuredAgentSessionUsageLimitContinue {
           cold: this.cold,
           attempts: this.attempts,
           restarts: this.restarts,
+          selected: this.selected,
           candidates,
           scopedIds,
           onSwept,
@@ -132,6 +144,7 @@ export class StructuredAgentSessionUsageLimitContinue {
     this.shown = new Set(openUsageLimitChats(this.deps.host.store))
     this.shown.forEach((id) => this.deps.unopenedRoots?.mark(id))
     this.deps.unopenedRoots?.tick()
+    // Scheduled sends tick with the sweep.
     this.timer = setInterval(() => {
       void this.tick()
       this.deps.onTick?.()
@@ -176,6 +189,7 @@ export class StructuredAgentSessionUsageLimitContinue {
     this.cold.clear()
     this.attempts.clear()
     this.restarts.clear()
+    this.selected.retain(new Set())
     this.holds.clear()
     this.deps.accountSwitch?.clear()
   }
@@ -222,6 +236,7 @@ export class StructuredAgentSessionUsageLimitContinue {
   }
 
   private retainShown(visible: readonly string[]): void {
+    const { accountSwitch } = this.deps
     this.shown = retainUsageLimitShown({
       visible,
       prevShown: this.shown,
@@ -230,7 +245,7 @@ export class StructuredAgentSessionUsageLimitContinue {
       told: this.told,
       attempts: this.attempts,
       hasRecord: (id) => !!this.deps.host.store.getRecord(id),
-      retainables: [this.limitedProviders, this.cold, this.holds, this.deps.accountSwitch]
+      retainables: [this.selected, this.limitedProviders, this.cold, this.holds, accountSwitch]
     })
   }
 
@@ -280,7 +295,9 @@ export class StructuredAgentSessionUsageLimitContinue {
     )
 
   private eligible = (id: string, cut: HostUsageLimitCut): cut is Cut =>
-    this.continuable(id, cut) && this.holds.schedulable(id, cut, this.deps.now())
+    this.continuable(id, cut) &&
+    !waitingForManualContinue(this.deps, this.holds, id, cut) &&
+    this.holds.schedulable(id, cut, this.deps.now())
 
   private continuable = (id: string, cut: HostUsageLimitCut): boolean =>
     !this.disposed &&

@@ -11,18 +11,16 @@ import type { RuntimeTerminalSend } from '../../../../../shared/terminal/runtime
 import {
   assertTerminalSendExactPtyBinding,
   canonicalMobileViewportClient,
-  chatAgentPresenceGuard,
-  startupDialogGuard,
   getTerminalSendGuardRefusedReason,
-  partiallyWrittenSend,
-  trackSendWrites,
   terminalInputSourceForClient,
   isTerminalSendGuardNotWritable,
+  terminalSendAfterWrite,
   resolveMobileFloorClientId,
   validateMobileQueryReplyClientId,
-  isDroppedTerminalQueryReply,
   type MobileInputFloorClaimHolder
 } from './terminal-input-delivery'
+import * as guards from './terminal-send-guards'
+import { isDroppedTerminalQueryReply } from './terminal-query-reply-drop'
 import { updateViewportForClient } from './terminal-viewport-update'
 import {
   assertTerminalSendTextsWithinLimit,
@@ -107,13 +105,7 @@ export const TERMINAL_SEND_METHODS = [
         if (
           queryReplyClientId &&
           leaf?.ptyId &&
-          isDroppedTerminalQueryReply(
-            runtime,
-            leaf.ptyId,
-            canonicalClient,
-            queryReplyClientId,
-            params.text!
-          )
+          isDroppedTerminalQueryReply(runtime, leaf.ptyId, queryReplyClientId, params)
         ) {
           return refusedSend(params.terminal)
         }
@@ -180,11 +172,11 @@ export const TERMINAL_SEND_METHODS = [
             return refusedSend(params.terminal, refusedReason)
           }
         }
-        const assertStartupDialogCurrent = startupDialogGuard(runtime, params.requireStartupDialog)
+        const assertStartupDialogCurrent = guards.startupDialogGuard(runtime, params)
         const assertCodeBlockRunGoing = runtime.codeBlockRuns.writeGuard(leaf?.ptyId ?? undefined)
         const mobileFloorClientId = resolveMobileFloorClientId(driver, canonicalClient)
         const mobileFloorClaim: MobileInputFloorClaimHolder = { current: null }
-        const assertChatAgentPresent = chatAgentPresenceGuard(runtime, params)
+        const assertChatAgentPresent = guards.chatAgentPresenceGuard(runtime, params)
         const beforeWrite =
           assertSequenceBinding ||
           assertSendPreconditions ||
@@ -223,7 +215,13 @@ export const TERMINAL_SEND_METHODS = [
               }
             : undefined
         const answered = observeQuestionAnswerSend(params, runtime)
-        const writes = trackSendWrites(params, mobileFloorClientId, mobileFloorClaim)
+        const afterWrite = terminalSendAfterWrite(
+          runtime,
+          params,
+          mobileFloorClientId,
+          mobileFloorClaim
+        )
+        const writes = guards.trackSendWrites(afterWrite)
         let result
         let acceptedPromptCheckpoint: { send: RuntimeTerminalSend } | undefined
         try {
@@ -232,6 +230,7 @@ export const TERMINAL_SEND_METHODS = [
                 inputKind: 'driving',
                 inputSource,
                 beforeWrite,
+                ...(afterWrite ? { afterWrite } : {}),
                 observationSignal: signal,
                 ...(orchestrationMutation
                   ? {
@@ -272,7 +271,7 @@ export const TERMINAL_SEND_METHODS = [
             return acceptedPromptCheckpoint
           }
           if (writes.any) {
-            return partiallyWrittenSend(params.terminal)
+            return guards.partiallyWrittenSend(params.terminal)
           }
           const refusedReason = getTerminalSendGuardRefusedReason(error)
           if (refusedReason) {

@@ -31,6 +31,7 @@ import {
 import { ExpectedPageUrlGuard } from '../../../browser/cdp/input/browser-expected-page-url'
 
 const AgentBrowserCurrentUrl = lazyZodSchema(() => z.object({ url: z.string() }))
+const ISOLATED_TAB_UNAVAILABLE = "This server's browser can't keep a page to itself."
 
 export class ExternalChromiumBrowserProcess {
   private readonly session: ExternalChromiumBrowserSession
@@ -41,15 +42,12 @@ export class ExternalChromiumBrowserProcess {
   private available = false
 
   constructor(agentBrowserPath: string, launch: ExternalChromiumLaunch, statePath: string) {
-    this.session = new ExternalChromiumBrowserSession(agentBrowserPath, launch, statePath)
+    const onLaunch = (relaunched: boolean): void => this.tabs.resetOffline(relaunched)
+    this.session = new ExternalChromiumBrowserSession(agentBrowserPath, launch, statePath, onLaunch)
     this.tabs = new ExternalChromiumTabRegistry(
       this.session,
-      (agentPageId) => {
-        this.childFrameScopedPages.delete(agentPageId)
-      },
-      () => {
-        this.childFrameScopedPages.clear()
-      }
+      (agentPageId) => this.childFrameScopedPages.delete(agentPageId),
+      () => this.childFrameScopedPages.clear()
     )
   }
 
@@ -108,10 +106,7 @@ export class ExternalChromiumBrowserProcess {
     if (method === 'browserTabCreate') {
       // One shared profile here: a page can't get a jar of its own.
       if (params.isolatedSession === true) {
-        throw new BrowserError(
-          'browser_command_unavailable',
-          "This server's browser can't keep a page to itself."
-        )
+        throw new BrowserError('browser_command_unavailable', ISOLATED_TAB_UNAVAILABLE)
       }
       return this.tabs.createTab(host, params)
     }
@@ -168,7 +163,7 @@ export class ExternalChromiumBrowserProcess {
     }
 
     const page = await this.tabs.resolveTargetPage(host, params)
-    const { switched, tab: selectedTab } = await this.session.selectPage(page.agentPageId)
+    const { switched, tab: selectedTab } = await this.tabs.selectPage(page.agentPageId)
     if (switched) {
       this.childFrameScopedPages.clear()
     }
@@ -298,7 +293,13 @@ export class ExternalChromiumBrowserProcess {
       const files: unknown[] = Array.isArray(params.files) ? params.files : []
       await assertUploadFilesExist(files.map(String))
     }
-    const command = externalChromiumCommandArguments(method, params)
+    const toggled = method === 'browserSetOffline' && params.state == null
+    if (toggled && verifyExpectedUrl) {
+      // The URL check can relaunch Chromium. Choose the direction only after that check.
+      await verifyExpectedUrl()
+      session = this.session
+    }
+    const command = externalChromiumCommandArguments(method, params, this.tabs.offlineMode(page))
     if (!command) {
       throw new BrowserError(
         'browser_command_unavailable',
@@ -311,7 +312,8 @@ export class ExternalChromiumBrowserProcess {
       this.heldButtons,
       page.agentPageId,
       method,
-      command
+      command,
+      (offline) => this.tabs.recordOfflineChange(page, offline, toggled)
     )
     return normalizeExternalChromiumCommandResult(method, params, result)
   }

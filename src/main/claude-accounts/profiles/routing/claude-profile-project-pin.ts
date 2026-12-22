@@ -212,3 +212,23 @@ function unrefreshedPin(
     return null
   }
 }
+
+/** Prepares the routed account; when the route moved meanwhile the new account is prepared too,
+ *  and only the account the route settles on can fail the launch. */
+export async function prepareRoutedProfile<T extends { accountId: string }>(
+  route: () => T | null,
+  prepare: (profile: T) => Promise<unknown>
+): Promise<void> {
+  let profile = route()
+  while (profile) {
+    const id = profile.accountId
+    const error = await prepare(profile).catch((error: unknown) => error)
+    profile = route()
+    if (profile?.accountId === id) {
+      if (error) {
+        throw error
+      }
+      return
+    }
+  }
+}

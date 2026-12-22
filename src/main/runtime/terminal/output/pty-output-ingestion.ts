@@ -28,6 +28,7 @@ import {
 } from './pty-chunk-osc-title-prescan'
 import { recordPtyExplicitAgentStatus } from './pty-explicit-agent-status'
 import { CodeBlockRuns } from './code-block-runs'
+import { ingestProgramResumeOutput } from '../../../agent-hooks/server/program-status/program-resume-records'
 
 export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePtyExecutionContext {
   readonly codeBlockRuns = new CodeBlockRuns()
@@ -141,6 +142,12 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePty
 
     const pty = this.getOrCreatePtyWorktreeRecord(ptyId)
     const leaves = this.getLeavesForPty(ptyId)
+    // The report's MAC names its pane: try every key this PTY could have been spawned under.
+    ingestProgramResumeOutput(ptyId, data, pty?.connectionId ?? null, () => [
+      pty?.spawnPaneKey,
+      pty?.paneKey,
+      ...leaves.map((leaf) => this.makeRuntimePaneKey(leaf))
+    ])
     const ptyPendingAnsiBefore = pty?.tailPendingAnsi ?? null
     const leafMatchesPty =
       pty && leaves.length > 0 ? prepareLeafTailMirrorMatches(pty, leaves) : null

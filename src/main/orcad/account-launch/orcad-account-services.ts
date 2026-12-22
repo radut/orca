@@ -1,3 +1,4 @@
+import { launchAccountFencedError } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import type { StructuredCodexLaunchHomeInput } from '../../runtime/agent-session/environment/structured-agent-account-home'
 import type { Store } from '../../persistence/loading-store/store'
 import { bindAgentLoginNotices } from '../../agent-logins/agent-login-slot-registry'
@@ -105,21 +106,29 @@ export async function createOrcadAccountServices(args: {
         ? null
         : resumeLaunch.prepareCodexSessionResumeForLaunch(resumeArgs),
     runtimeDeps: {
-      // A pin saved on this host wins over the account the client's selection sent.
       prepareCodexStructuredLaunch: async ({
         launchEnv,
+        targetAccount,
         worktreeId,
-        pollWindowsSandboxMarker,
-        assertHome,
-        reusePreparedLaunch
+        ...context
       }) => {
-        const launchContext = { pollWindowsSandboxMarker, assertHome, reusePreparedLaunch }
-        return codexRuntimeHome.hasHostAccountPin({ worktreeId })
-          ? prepareCodexHome({ worktreeId }, launchEnv, launchContext)
-          : ((await clientCodexHomes.selectLaunchHome(undefined, launchEnv, {
-              assertHome,
-              reusePreparedLaunch
-            })) ?? prepareCodexHome(undefined, launchEnv, launchContext))
+        if (targetAccount) {
+          if (await clientCodexHomes.readLaunchHome(launchEnv)) {
+            throw launchAccountFencedError()
+          }
+          return prepareCodexHome(undefined, launchEnv, context, targetAccount)
+        }
+        // A pin saved on this host wins over the account the client's selection sent.
+        if (codexRuntimeHome.hasHostAccountPin({ worktreeId })) {
+          return prepareCodexHome({ worktreeId }, launchEnv, context)
+        }
+        const { assertHome, reusePreparedLaunch } = context
+        return (
+          (await clientCodexHomes.selectLaunchHome(undefined, launchEnv, {
+            assertHome,
+            reusePreparedLaunch
+          })) ?? prepareCodexHome(undefined, launchEnv, context)
+        )
       },
       resolveCodexStructuredLaunchHome: ({ launchEnv, worktreeId }) => {
         if (codexRuntimeHome.hasHostAccountPin({ worktreeId })) {

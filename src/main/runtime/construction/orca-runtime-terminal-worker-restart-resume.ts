@@ -2,9 +2,7 @@ import { ORCHESTRATION_READINESS_TIMEOUT_MS } from '../../../shared/orchestratio
 import type { OrcaRuntimeService } from '../orca-runtime'
 import {
   TerminalWorkerRestartResume,
-  type TerminalWorkerRestartResumeDeps,
-  type WorkerAccountSwitchChange,
-  type WorkerAccountSwitchOutcome
+  type TerminalWorkerRestartResumeDeps
 } from '../orchestration/workers/restart-resume/terminal-worker-restart-resume'
 import { awaitHomeAnswer } from '../orchestration/workers/restart-resume/restart-home-answer'
 import { workerFleetOn } from '../orchestration/federation/worker-fleet-switch'
@@ -14,6 +12,10 @@ import {
   paneConversation,
   paneLiveSessions
 } from '../orchestration/workers/restart-resume/pane-runs-conversation'
+import type {
+  WorkerAccountSwitchChange,
+  WorkerAccountSwitchOutcome
+} from '../orchestration/workers/restart-resume/restart-resume-handoffs'
 import { OrcaRuntimeWithWindowlessTerminalActivity } from '../sidebar-inputs/temporal/orca-runtime-windowless-terminal-activity'
 import {
   createTerminalLimitResumeRuntime,

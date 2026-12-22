@@ -168,7 +168,8 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
               />
             </Pressable>
           ) : null}
-          {code ? (
+          {/* An open fence keeps its buttons from its first line, so the header never grows. */}
+          {code || streaming ? (
             <>
               <Pressable
                 style={({ pressed }) => [paddedIconButton, pressed && pressedStyle]}

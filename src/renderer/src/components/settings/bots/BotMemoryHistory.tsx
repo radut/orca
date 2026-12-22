@@ -16,11 +16,15 @@ import {
   type BotMemoryHistoryKind
 } from '../../../../../shared/bots/bot-memory-history-copy'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { CLOCK_TIME, SHORT_MONTH_DAY } from '../../../../../shared/i18n/regional-date-time-format'
+import {
+  CLOCK_TIME,
+  SHORT_MONTH_DAY,
+  type RegionalDateTimeFormat
+} from '../../../../../shared/i18n/regional-date-time-format'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-function dayLabel(at: number, now: Date): string {
+function dayLabel(at: number, now: Date, dayFormat: RegionalDateTimeFormat): string {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
   if (at >= today) {
     return translate('settings.bots.memoryHistory.today', 'Today')
@@ -28,7 +32,8 @@ function dayLabel(at: number, now: Date): string {
   if (at >= today - DAY_MS) {
     return translate('settings.bots.memoryHistory.yesterday', 'Yesterday')
   }
-  return uiDateTimeFormat(SHORT_MONTH_DAY).format(at)
+  const date = new Date(at)
+  return Number.isNaN(date.getTime()) ? date.toString() : dayFormat.format(date)
 }
 
 const ROW_ICONS: Record<BotMemoryHistoryKind, React.JSX.Element> = {
@@ -132,6 +137,7 @@ export function BotMemoryHistory({
   onChanged: () => Promise<void>
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
   // Days are named as of the load.
   const [loaded, setLoaded] = useState<{ rows: BotMemoryHistoryView[]; now: Date } | null>(null)
   const [open, setOpen] = useState<string | null>(null)
@@ -177,9 +183,10 @@ export function BotMemoryHistory({
     )
   }
 
+  const dayFormat = uiDateTimeFormat(SHORT_MONTH_DAY, intlLocale)
   const groups: { day: string; rows: BotMemoryHistoryView[] }[] = []
   for (const row of rows) {
-    const day = dayLabel(row.at, now)
+    const day = dayLabel(row.at, now, dayFormat)
     const last = groups.at(-1)
     if (last && last.day === day) {
       last.rows.push(row)

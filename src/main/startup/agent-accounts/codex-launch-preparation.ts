@@ -11,16 +11,16 @@ export const prepareCodexRuntimeHomeForLaunch = createCodexRuntimeHomeLaunchPrep
 export const codexStructuredLaunchHomeResolvers = {
   prepareCodexStructuredLaunch: ({
     launchEnv,
+    targetAccount,
     worktreeId,
-    pollWindowsSandboxMarker,
-    assertHome,
-    reusePreparedLaunch
+    ...context
   }: StructuredCodexLaunchHomeInput) =>
-    prepareCodexRuntimeHomeForLaunch(worktreeId ? { worktreeId } : undefined, launchEnv, {
-      pollWindowsSandboxMarker,
-      assertHome,
-      reusePreparedLaunch
-    }),
+    prepareCodexRuntimeHomeForLaunch(
+      worktreeId ? { worktreeId } : undefined,
+      launchEnv,
+      context,
+      targetAccount
+    ),
   // Throw like preparation: null would silently key the catalog to the system home instead of the account.
   resolveCodexStructuredLaunchHome: ({ launchEnv, worktreeId }: StructuredCodexLaunchHomeInput) => {
     const runtimeHome = state.core.codexRuntimeHome

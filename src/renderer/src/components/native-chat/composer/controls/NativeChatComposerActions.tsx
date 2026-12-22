@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { getScreenSubmitShortcutLabel } from '@/lib/keyboard/screen-submit-shortcut'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { NativeChatFollowUpBehavior } from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import type {
   SessionOptionDescriptor,
@@ -119,7 +120,8 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   useUiLanguageRevision()
   const saveReason =
     editSession && sendDisabled && saveReasonId ? editSession.saveBlockedReason : undefined
-  const roomReplies = useContext(NativeChatRoomContext)?.replies
+  const room = useContext(NativeChatRoomContext)
+  const roomReplies = room?.replies
   const sendsLater =
     useContext(NativeChatSendLaterContext) &&
     !editSession &&
@@ -145,25 +147,36 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     }
   }
   const sendReason = stops ? null : (sendBlockedReason ?? null)
-  const sendHint =
-    sendReason ??
-    (!stops && alternateSend
-      ? alternateSend === 'steer'
-        ? steerInterrupts
-          ? t(
-              'components.native-chat.composer.alternateInterruptHint',
-              '{{shortcut}} to interrupt & send',
-              {
-                shortcut: getScreenSubmitShortcutLabel()
-              }
-            )
-          : t('components.native-chat.composer.alternateSteerHint', '{{shortcut}} to steer', {
-              shortcut: getScreenSubmitShortcutLabel()
-            })
-        : t('components.native-chat.composer.alternateQueueHint', '{{shortcut}} to queue', {
-            shortcut: getScreenSubmitShortcutLabel()
-          })
-      : null)
+  const enterToSend = useAppStoreKey(
+    'settings',
+    (settings) => settings?.nativeChatEnterToSend !== false
+  )
+  const sendHintParts =
+    stops || editSession
+      ? []
+      : [
+          t('components.native-chat.composer.sendShortcutHint', '{{shortcut}} to send', {
+            shortcut: enterToSend
+              ? t('components.native-chat.composer.enterKey', 'Enter')
+              : getScreenSubmitShortcutLabel()
+          }),
+          alternateSend === 'steer'
+            ? steerInterrupts
+              ? t(
+                  'components.native-chat.composer.alternateInterruptHint',
+                  '{{shortcut}} to interrupt & send',
+                  { shortcut: getScreenSubmitShortcutLabel() }
+                )
+              : t('components.native-chat.composer.alternateSteerHint', '{{shortcut}} to steer', {
+                  shortcut: getScreenSubmitShortcutLabel()
+                })
+            : alternateSend === 'queue'
+              ? t('components.native-chat.composer.alternateQueueHint', '{{shortcut}} to queue', {
+                  shortcut: getScreenSubmitShortcutLabel()
+                })
+              : null
+        ].filter((part) => part !== null)
+  const sendHint = sendReason ?? (sendHintParts.join(' · ') || null)
   const interruptsPreview =
     steerInterrupts && isWorking && (steerPreview === 'steer' || steerPreview === 'steer-queued')
   const steerPreviewLabel =
@@ -301,12 +314,17 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
         />
       )
     },
-    ...(contextUsage
+    ...(contextUsage || room?.holdsContextUsage
       ? [
           {
             id: 'context',
-            priority: 0,
-            content: <NativeChatContextUsageRing usage={contextUsage} />
+            // A room's ring holds its place: folding it away would move it, or leave an empty menu.
+            priority: room?.holdsContextUsage ? undefined : 0,
+            content: contextUsage ? (
+              <NativeChatContextUsageRing usage={contextUsage} />
+            ) : (
+              <span aria-hidden className="size-7 pointer-coarse:size-11" />
+            )
           }
         ]
       : []),

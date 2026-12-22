@@ -1,3 +1,26 @@
+import type { PaneRestartWorker } from '../../terminal/lifecycle/pane-restart-worker'
+import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import type { AgentProviderSessionMetadata } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
+import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
+import type { ClaudeResumeFolder } from '../../../../shared/agent-launch/startup/claude-resume-folder'
+
+export type PaneRestartSession = {
+  agent: TuiAgent
+  providerSession: AgentProviderSessionMetadata | null
+  followupPrompt?: string
+  followupBeforePaste?: (ptyId: string) => Promise<string | undefined>
+  sameAccount?: () => boolean
+  assertBeforeFollowup?: () => void
+  worker?: PaneRestartWorker
+  alreadyAtRest?: boolean
+  useSelectedAccount?: true
+  claudeResumeFolder?: ClaudeResumeFolder
+  /** The launch recipe to resume with when the pane's own was retired by the agent's exit. */
+  launchConfig?: NonNullable<RuntimePtyWorktreeRecord['launchConfig']>
+  /** A chat's own restart resumes with the model it was launched with; account moves keep the recipe as is. */
+  keepLaunchModel?: boolean
+}
+
 export type AgentPaneRestartRefusal =
   /** Not a live terminal of this host's own (an SSH relay or another server's pane). */
   | 'not_local'

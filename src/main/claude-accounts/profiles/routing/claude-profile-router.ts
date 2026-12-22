@@ -1,3 +1,5 @@
+import { checkSavedAccounts, checkCopiedAddress } from '../setup/claude-profile-copied-address'
+import { sharedAddressCheck } from './claude-profile-address-checks'
 import {
   claudeAccountUsagePreparation,
   claudeHostLaunchEnv,
@@ -55,6 +57,7 @@ export type ClaudeProfileRouterSettings = Pick<
   | 'activeClaudeManagedAccountId'
   | 'activeClaudeManagedAccountIdsByRuntime'
   | 'agentStatusHooksEnabled'
+  | 'agentDefaultEnv'
   | 'agentHookAdmission'
   | 'disabledTuiAgents'
 >
@@ -66,6 +69,7 @@ export class ClaudeProfileRouter {
   private readonly homesCache: ClaudeProfileHomesCache
   private env: NodeJS.ProcessEnv
   private readonly envReady: Promise<unknown>
+  private readonly checks = new Map<string, Promise<string>>()
   /** False until the login shell's CLAUDE_CONFIG_DIR is known. */
   shellEnvResolved: boolean
   constructor(
@@ -96,6 +100,19 @@ export class ClaudeProfileRouter {
           }
         })
     this.setup = new profileLifecycle.ClaudeProfileSetup(args, this, this.envReady, this.homesCache)
+    void this.envReady
+      .then(() => checkSavedAccounts(this))
+      .catch(() => console.warn('[claude-profile] Could not check saved accounts'))
+  }
+
+  checkAddress(id: string): Promise<string> {
+    return sharedAddressCheck(this.checks, id, () =>
+      this.envReady.then(() => {
+        const { dataRoot, getSettings } = this.args
+        const defaults = getSettings().agentDefaultEnv?.claude
+        return checkCopiedAddress(this.describe(id), dataRoot, this.userHome, this.env, defaults)
+      })
+    )
   }
 
   get removalLock(): profileLifecycle.ClaudeProfileSetup['removalLock'] {
@@ -200,15 +217,18 @@ export class ClaudeProfileRouter {
     }
     // Login changes since publication can change the route.
     await this.writePointer()
-    const profile = this.routedProfile(claudePin.revalidatedPin(this, pinned, this.removalLock))
-    if (profile) {
-      await profileLifecycle.prepareClaudeProfileForLaunch(
-        profile,
-        (value) => this.setup.setUp(value),
-        this.args.refreshWaitMs
-      )
-    }
+    await claudePin.prepareRoutedProfile(
+      () => this.routedProfile(claudePin.revalidatedPin(this, pinned, this.removalLock)),
+      (profile) => this.prepareManagedLaunch(profile)
+    )
     return this.preparation(pinned)
+  }
+
+  private prepareManagedLaunch(profile: ClaudeProfileDescriptor, explicit = false) {
+    const setup = this.setup.setUp(profile)
+    const check = this.checkAddress(profile.accountId)
+    const wait = explicit ? null : this.args.refreshWaitMs
+    return profileLifecycle.prepareClaudeProfileForLaunch(profile, setup, check, wait)
   }
 
   /** Public so pinned launches can name an account's folder and its pointer. */
@@ -216,8 +236,12 @@ export class ClaudeProfileRouter {
     return this.describe(accountId).home
   }
 
-  async prepareAccount(accountId: string): Promise<string> {
+  async prepareAccount(accountId: string, purpose: 'launch' | 'setup' = 'setup'): Promise<string> {
     const profile = this.describe(accountId)
+    if (purpose === 'launch') {
+      await this.prepareManagedLaunch(profile, true)
+      return profile.home
+    }
     const report = await this.setup.setUp(profile).catch(() => null)
     if (report?.outcome !== 'prepared') {
       throw new Error(CLAUDE_PROFILE_SETUP_FAILED_MESSAGE)
@@ -227,7 +251,8 @@ export class ClaudeProfileRouter {
 
   /** Wait for setup before deleting so it cannot recreate the folder or race junction unlinking. */
   removeAccount(accountId: string): Promise<void> {
-    return this.setup.removeAccount(accountId)
+    const pending = this.checks.get(accountId)
+    return this.setup.removeAccount(accountId, pending).finally(() => this.checks.delete(accountId))
   }
 
   /** A legacy snapshot records copy-based account switching. */
@@ -248,9 +273,7 @@ export class ClaudeProfileRouter {
   }
 
   /** Trimmed but unresolved: Claude Code keys its Keychain login on the literal spelling. */
-  userConfigDirAsSet(): string | undefined {
-    return readUserClaudeConfigDirAsSet(this.env)?.trim()
-  }
+  userConfigDirAsSet = (): string | undefined => readUserClaudeConfigDirAsSet(this.env)?.trim()
 
   private describe(accountId: string): ClaudeProfileDescriptor {
     return describeClaudeProfile(this.args.dataRoot, accountId, {

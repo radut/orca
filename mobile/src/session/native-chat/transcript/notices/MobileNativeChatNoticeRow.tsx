@@ -298,6 +298,8 @@ export function MobileNativeChatNoticeRow({
         </View>
       )
     }
+    case 'pi-goal-event':
+      return <MobileNativeChatQuietNotice {...quiet}>{notice.text}</MobileNativeChatQuietNotice>
     case 'aside':
       return (
         <MobileNativeChatQuietNotice {...quiet}>

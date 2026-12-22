@@ -16,6 +16,7 @@ import {
   type TerminalLimitSwitchOutcome,
   type TerminalUsageLimitDeps
 } from './terminal-usage-limit-detect'
+import { workspacePinnedOutcome } from './terminal-usage-limit-pinned'
 import {
   maybeRememberTerminalOnward,
   moveLimitedTerminalPane,
@@ -149,13 +150,22 @@ export async function continueLimitedTerminal(
   if (!switched.ok || !isCurrent() || args.worker?.dispatchId !== args.dispatchId) {
     return UNMOVED
   }
+  // A workspace pinned while the switch ran keeps its pane, so it reports why like one pinned before.
+  const pinnedMeanwhile = workspacePinnedOutcome(adapter, pane, limit, {
+    turnEndedAt,
+    now: deps.now()
+  })
+  if (pinnedMeanwhile) {
+    return pinnedMeanwhile
+  }
   const denied = prediction || onward?.cause === 'quota'
   const reason = terminalSwitchReasonOutcome(switched.value, adapter.label, denied)
   const freshLimit = recorded || recordOffHost()
   if (reason && !freshLimit) {
     return reason
   }
-  const root = automaticSwitchCutIdentity(`terminal:${paneKey}`, originalCut)
+  const originalId = onward?.originalId ?? `terminal:${paneKey}`
+  const root = automaticSwitchCutIdentity(originalId, originalCut)
   const ack =
     agy &&
     !!account &&
@@ -187,7 +197,8 @@ export async function continueLimitedTerminal(
     originalCut,
     outcome,
     deps.readHookRow(paneKey)?.stateStartedAt,
-    args.stateStartedAt()
+    args.stateStartedAt(),
+    originalId
   )
   trackTerminalSwitchContinued(adapter.provider, switched.value, outcome, deps.now() - turnEndedAt)
   return outcome

@@ -8,7 +8,7 @@ export type RuntimeStoreSettings = Partial<
 > & {
   agentCliUpdateMode?: GlobalSettings['agentCliUpdateMode']
   checkAgentCliUpdates?: boolean
-  agentCliAutoUpdatePromptSeen?: boolean
+  agentCliAutoUpdateDefault?: GlobalSettings['agentCliAutoUpdateDefault']
   telemetry?: GlobalSettings['telemetry']
   browserClientHostedRemoteEnabled?: GlobalSettings['browserClientHostedRemoteEnabled']
   autoRenameBranchFromWork?: GlobalSettings['autoRenameBranchFromWork']

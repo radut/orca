@@ -1,5 +1,6 @@
 import type { AgentSessionAccountKind } from '../../../../shared/agent-session/failures/agent-session-availability'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import type { TargetAccount } from '../launch/structured-agent-account-route'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { claudeRoutedHomeAsync } from '../../../claude-accounts/profiles/routing/claude-profile-routed-home'
@@ -73,6 +74,9 @@ export async function resolveStructuredClaudeAccountHomePath(
 export type StructuredCodexLaunchHomeInput = {
   launchEnv: NodeJS.ProcessEnv
   worktreeId?: string
+  /** Prepares this account's home without changing the selected account. */
+  targetAccount?: TargetAccount
+  onVerified?: (check: (path: string | null) => Promise<void>) => void
   pollWindowsSandboxMarker?: boolean
   assertHome?: (home: string | null) => void | Promise<void>
   reusePreparedLaunch?: boolean

@@ -1,4 +1,5 @@
 import type { StructuredAgentSessionCloseWork } from '../../../native-chat/agent-session-wire/termination/structured-agent-session-close-work'
+import type { StructuredAgentSessionEvictedBy } from '../../../native-chat/agent-session-wire/termination/structured-agent-session-stop-cause'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { OrcaRuntimeService } from '../../orca-runtime'
@@ -41,6 +42,7 @@ export type StructuredSessionSurface = {
 }
 
 export type StructuredAgentSessionCloseOptions = {
+  evictedBy: StructuredAgentSessionEvictedBy
   runtime?: StructuredSessionSurfaceRuntime
   surface?: StructuredSessionSurface | null
   afterClose?: () => void
@@ -58,7 +60,7 @@ export type StructuredAgentSessionCloseOptions = {
 
 export async function closeStructuredAgentSessionChild(
   sessionId: string,
-  options: StructuredAgentSessionCloseOptions = {}
+  options: StructuredAgentSessionCloseOptions
 ): Promise<StructuredAgentSessionCloseOutcome> {
   const host = getStructuredAgentSessionHost()
   if (!host) {
@@ -78,7 +80,7 @@ export async function closeStructuredAgentSessionChild(
     options.runtime,
     options.skipBotHandover
   )
-  const admitClose = options.admitClose
+  const { admitClose, keepPersonInputAfter, evictedBy } = options
   const startingOrWindingDown = () =>
     host.reads.agentStarting(sessionId) || host.reads.startWindingDown(sessionId)
   const wasStarting = startingOrWindingDown()
@@ -94,7 +96,7 @@ export async function closeStructuredAgentSessionChild(
     })
   let closeFailure: string | undefined
   try {
-    await host.close(sessionId, 'evict', admit, options.keepPersonInputAfter)
+    await host.close(sessionId, 'evict', { admit, keepPersonInputAfter, evictedBy })
   } catch (error) {
     closeFailure = error instanceof Error ? error.message : String(error)
   } finally {
@@ -115,14 +117,7 @@ export async function closeStructuredAgentSessionChild(
       stopped: false,
       closeAttempted: true,
       reason: STARTING_AGENT_STOPPING_REASON,
-      whenStartEnds: settleCancelledStart(
-        host,
-        sessionId,
-        surface,
-        options.runtime,
-        options.chatGone,
-        handOver
-      )
+      whenStartEnds: settleCancelledStart(host, sessionId, surface, options, handOver)
     }
   }
   if (!admitted || !structuredSessionCloseSettled(sessionId)) {
@@ -154,8 +149,7 @@ async function settleCancelledStart(
   host: StructuredAgentSessionHost,
   sessionId: string,
   surface: StructuredSessionSurface | null,
-  runtime: StructuredSessionSurfaceRuntime | undefined,
-  chatGone: true | undefined,
+  { runtime, chatGone }: StructuredAgentSessionCloseOptions,
   handOver: (() => Promise<unknown>) | null
 ): Promise<boolean> {
   try {
@@ -250,14 +244,16 @@ async function retireClosedChatTabs(
 }
 
 /** Bookkeeping cannot invalidate native proof or reach a surface created after admission.
- *  `background`: the chat keeps working with no tab, so it stays open. */
+ *  `background`: the chat keeps working with no tab, so it stays open. `keep`: asked as the hide
+ *  commits; true keeps the tab. */
 export async function retireCapturedStructuredSessionSurface(
   host: StructuredAgentSessionHost,
   sessionId: string,
   surface: StructuredSessionSurface | null,
   runtime?: StructuredSessionSurfaceRuntime,
   background = false,
-  requireInstalledHost = false
+  requireInstalledHost = false,
+  keep?: () => boolean
 ): Promise<{ committed: boolean; error?: unknown }> {
   const current = (hidden = false) =>
     (!requireInstalledHost || getStructuredAgentSessionHost() === host) &&
@@ -273,7 +269,7 @@ export async function retireCapturedStructuredSessionSurface(
       deferHiddenNotice: true,
       ...(background ? { background } : {}),
       check: () => {
-        if (!current()) {
+        if (!current() || keep?.()) {
           throw obsolete
         }
       }

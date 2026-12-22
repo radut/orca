@@ -31,10 +31,11 @@ import {
   botItemSnoozeSlots
 } from '../../../../../shared/bots/bot-item-snooze'
 import { formatBotItemSnoozeTime } from './bot-item-snooze-time'
+import { useBotItemOffline } from './bot-item-offline-context'
 import { CLOCK_TIME } from '../../../../../shared/i18n/regional-date-time-format'
 
 const rowClass =
-  'flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50'
+  'flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50'
 
 export type SnoozePicker = { picking: boolean; day: Date; minutes: number }
 
@@ -61,6 +62,7 @@ export function BotItemSnoozeDialog({
   onClose: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const offline = useBotItemOffline()
   const now = useNow(30_000, open)
   const timeLabel = useId()
   const summary = useId()
@@ -72,6 +74,9 @@ export function BotItemSnoozeDialog({
   const until = slot === null ? null : botItemSnoozeAt(pickedDay, slot)
   const slotLabel = uiDateTimeFormat(CLOCK_TIME)
   const submit = (): void => {
+    if (offline) {
+      return
+    }
     if (until !== null) {
       onSnooze(until)
     }
@@ -148,7 +153,7 @@ export function BotItemSnoozeDialog({
               <Button
                 type="submit"
                 size="sm"
-                disabled={until === null}
+                disabled={offline || until === null}
                 aria-describedby={until === null ? undefined : summary}
               >
                 {t('bots.items.snooze.menu', 'Snooze')}
@@ -161,9 +166,14 @@ export function BotItemSnoozeDialog({
               <button
                 key={preset.id}
                 type="button"
+                disabled={offline}
                 className={rowClass}
                 autoFocus={index === 0}
-                onClick={() => onSnooze(preset.at)}
+                onClick={() => {
+                  if (!offline) {
+                    onSnooze(preset.at)
+                  }
+                }}
               >
                 <span className="flex-1">{botItemSnoozePresetName(preset, t)}</span>
                 <span className="text-muted-foreground tabular-nums">

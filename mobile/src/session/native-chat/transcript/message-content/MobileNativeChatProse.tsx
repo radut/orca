@@ -17,6 +17,7 @@ import {
   type NativeChatMessage
 } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { isAgentSessionHostStatusPresentation } from '../../../../../../src/shared/agent-session/view/agent-session-host-status-rows'
+import { withoutPendingCodexAutomationCard } from '../../../../../../src/shared/agent-session/view/messages/codex-automation-cards'
 import { withoutPendingNativeChatVisualDirectiveTail } from '../../../../../../src/shared/native-chat/visuals/native-chat-visual-directive'
 import { stripNativeChatAttachmentTokens } from '../../../../../../src/shared/native-chat/attachments/native-chat-text-attachment-references'
 import { MobileNativeChatMarkdownRowKeyContext } from '../viewport/mobile-native-chat-disclosure-store'
@@ -145,17 +146,19 @@ export function Prose({
         />
       ) : null
     }
+    const shownText = growing || revealing ? withoutPendingCodexAutomationCard(text) : text
     return (
       <MobileSettledReplyCodeBlockRunScope settled={settledReply && !growing && !revealing}>
         <MobileNativeChatMarkdownRowKeyContext.Provider value={rowKey}>
           <MobileNativeChatMarkdown
             content={
               renderVisual && (growing || revealing)
-                ? withoutPendingNativeChatVisualDirectiveTail(text)
-                : text
+                ? withoutPendingNativeChatVisualDirectiveTail(shownText)
+                : shownText
             }
             growing={growing || revealing}
             streaming={growing || revealing}
+            fadeWords
             renderVisual={renderVisual}
             tone="reply"
             // Where long-press opens the message's menu even on words, they can't select inline.

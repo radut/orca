@@ -108,8 +108,8 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     sessions,
     retainedWork,
     readStopping: input.clientDelivery.readStopping,
-    stopOutgrownAgent: (sessionId, onlyIf) =>
-      input.stopAgent(sessionId, { cause: 'evict', resting: true, ...(onlyIf ? { onlyIf } : {}) })
+    stopOutgrownAgent: (id, onlyIf) =>
+      input.stopAgent(id, { cause: 'evict', evictedBy: 'outgrown-agent', resting: true, onlyIf })
   })
   const linkedRestarts = createLinkedAccountRestarts(input, () => loop, retireOutgrownChild)
   const openConversation = (id: string) =>
@@ -139,10 +139,10 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     serialize: input.serialize,
     trackStart: input.trackStart,
     startProviderChild: input.startProviderChild,
-    stopPermissionTransitionChild: (sessionId) => input.stopAgent(sessionId, { cause: 'evict' }),
+    stopPermissionTransitionChild: (id, evictedBy) =>
+      input.stopAgent(id, { cause: 'evict', evictedBy }),
     retireOutgrownChild,
-    childOnOtherAccount: (sessionId) =>
-      structuredAgentSessionChildOnOtherAccount(deps, sessions, sessionId),
+    childOnOtherAccount: (id) => structuredAgentSessionChildOnOtherAccount(deps, sessions, id),
     switchForSubmission: switchHooks.switchForSubmission,
     clearProviderHandoff,
     ...(deps.onMessageAdmitted ? { onMessageAdmitted: deps.onMessageAdmitted } : {}),
