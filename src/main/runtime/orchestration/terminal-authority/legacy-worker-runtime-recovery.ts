@@ -12,6 +12,7 @@ import {
 } from '../../agent-session/lifecycle/structured-agent-session-launch-continuation'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
+  boundRestartSweep,
   reportDismissedCutWorkers,
   reportWorkerStopsAcrossRestart
 } from '../workers/turn-stops/restart-worker-stop-report'
@@ -143,27 +144,27 @@ export abstract class LegacyWorkerRuntimeRecovery extends RuntimeWorkspaceSessio
   private async reportWorkerStopsAcrossRestart(
     launch: Promise<{ cutByLastRun: ReadonlySet<string>; automatic: boolean }>
   ): Promise<void> {
+    // The waits below are bounded: a recorded wait's notice does not wait on them past 10 minutes.
+    const bound = boundRestartSweep(this.terminalWorkerTurnStops, this.terminalWorkerRestartResume)
     try {
       // Continued chats are working again, and replayed hooks have been probed once.
-      const { cutByLastRun, automatic } = await launch
+      const { cutByLastRun, automatic } = await bound(launch)
       const host = getStructuredAgentSessionHost()
+      const lastOutput = (sessionId: string) =>
+        host?.readStatusSummary(sessionId)?.lastAssistantMessage
       if (host && !this.dismissalWatched.has(host)) {
         this.dismissalWatched.add(host)
         host.restartResume.onDismissed((dismissed) => {
           const db = this.getExistingOrchestrationDb()
           if (db) {
             reportDismissedCutWorkers(
-              {
-                db,
-                reportDeps: this.workerTurnStopReportDeps,
-                lastOutput: (sessionId) => host.readStatusSummary(sessionId)?.lastAssistantMessage
-              },
+              { db, reportDeps: this.workerTurnStopReportDeps, lastOutput },
               dismissed
             )
           }
         })
       }
-      await agentHookServer.whenRestoredOwnersChecked()
+      await bound(agentHookServer.whenRestoredOwnersChecked())
       const db = this.getExistingOrchestrationDb()
       if (!db) {
         return
@@ -173,8 +174,7 @@ export abstract class LegacyWorkerRuntimeRecovery extends RuntimeWorkspaceSessio
         reportDeps: this.workerTurnStopReportDeps,
         reportRestingPane: (paneKey) => this.terminalWorkerTurnStops.reportRestingPane(paneKey),
         reportUnconfirmedStart: (dispatchId) => this.reportUnconfirmedWorkerStart(dispatchId),
-        armBackgroundWait: (dispatchId) =>
-          this.terminalWorkerTurnStops.backgroundWaits.arm(db, dispatchId),
+        backgroundWaitCustody: this.terminalWorkerTurnStops.backgroundWaits.custody,
         armUsageLimitStall: this.workerTurnStopReportDeps.usageLimitStall?.arm,
         armUsageLimitStallsLater: this.workerTurnStopReportDeps.usageLimitStall?.rescanLater,
         resuming: (dispatchId) => this.terminalWorkerRestartResume.isResumingThisStart(dispatchId),
@@ -185,7 +185,7 @@ export abstract class LegacyWorkerRuntimeRecovery extends RuntimeWorkspaceSessio
               lineageRoot: (sessionId) =>
                 isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId,
               open: (sessionId) => host.revealSession(sessionId).catch(() => null),
-              lastOutput: (sessionId) => host.readStatusSummary(sessionId)?.lastAssistantMessage,
+              lastOutput,
               offeredCuts: () => host.restartResume.offeredCuts(),
               cutOf: (sessionId, offered) => host.restartResume.cutOf(sessionId, offered)
             }
