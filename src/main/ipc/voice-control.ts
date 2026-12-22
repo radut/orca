@@ -114,7 +114,7 @@ export function registerVoiceControlHandlers(store: Store, runtime: OrcaRuntimeS
     entry: Parameters<VoiceControlTranscriptLog['append']>[0],
     options?: { durableText?: string }
   ): void => {
-    transcriptLog.append(
+    void transcriptLog.append(
       options?.durableText !== undefined && (entry.kind === 'user' || entry.kind === 'assistant')
         ? { ...entry, text: options.durableText }
         : entry
