@@ -1,5 +1,7 @@
 import { orderMainWorktreeFirst } from '../../../../src/shared/sidebar-list/sections/section-order'
 import { withFolderWorkspacesLast } from './folder-workspace-lane-order'
+import { prepareNameSearchQuery } from '../../../../src/shared/palette-match/name-search-match'
+import { placeholderProjectRepos } from './placeholder-project-repos'
 import {
   buildWorktreeOccurrencePlan,
   type WorktreeOccurrenceSection
@@ -34,10 +36,9 @@ import type { ProjectOrderBy } from '../../../../src/shared/ui-chrome/ui-chrome-
 import type { Translate } from '../../i18n/mobile-i18n'
 import {
   indexHiddenProjects,
-  isRepoHidden,
   withoutHiddenFilterRepoIds
 } from '../../../../src/shared/project/catalog/hidden-projects'
-import { filterWorktreesTaggingHidden, phoneHiddenRowChecks } from './workspace-row-filtering'
+import { filterWorktreesWithTagger, phoneHiddenRowChecks } from './workspace-row-filtering'
 import { buildSectionRepoMap } from './section-repo-map'
 import { withoutUnlistedHostPlaceholders } from '../project-sections/projects-listed-elsewhere'
 import { prStatusLanes, workspaceStatusLanes } from './workspace-status-lanes'
@@ -128,7 +129,7 @@ export function buildMobileWorkspacePlan(
     lineageStores,
     listedFilterIds
   )
-  const { rows: filtered, tagFilterHidden } = filterWorktreesTaggingHidden(
+  const { rows: filtered, tagFilterHidden } = filterWorktreesWithTagger(
     worktrees,
     filters,
     search,
@@ -182,15 +183,12 @@ export function buildMobileWorkspacePlan(
         )
         const representedRepoIds = new Set(worktrees.map((w) => w.repoId))
         const placeholderRepoIds = withoutUnlistedHostPlaceholders(
-          projectCatalog.repos.filter(
-            (repo) =>
-              !representedRepoIds.has(repo.id) &&
-              !isRepoHidden(repo) &&
-              (listedFilterIds.length === 0 || listedFilterIds.includes(repo.id)) &&
-              (!query ||
-                groupSearch.matchesRepoName(repo) ||
-                (repo.projectGroupId != null &&
-                  groupSearch.matchedGroupIds.has(repo.projectGroupId)))
+          placeholderProjectRepos(
+            projectCatalog.repos,
+            representedRepoIds,
+            listedFilterIds,
+            prepareNameSearchQuery(search),
+            groupSearch.matchedGroupIds
           ),
           folderLane.projectRows,
           (w) => folderLane.groupingRootOf(w).repoId,
