@@ -21,6 +21,17 @@ export function queuedRowToolsMask(toolCount: number): string {
   return `linear-gradient(to left, transparent ${toolCount * 25}px, #000 ${toolCount * 25 + 16}px)`
 }
 
+/** The text's mask and the expanded row's padding for this many revealed tools. */
+export function queuedRowToolsStyle(toolCount: number): React.CSSProperties & {
+  '--queued-tools-mask': string
+  '--queued-tools-width': string
+} {
+  return {
+    '--queued-tools-mask': queuedRowToolsMask(toolCount),
+    '--queued-tools-width': `calc(max(24px, calc(var(--spacing) * 6)) * ${toolCount} + ${toolCount - 1}px)`
+  }
+}
+
 export function QueuedMessageRowTool({
   label,
   disabled,

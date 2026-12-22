@@ -35,6 +35,7 @@ import type {
 } from '../session/structured/writes/use-structured-agent-session-mutate'
 import { createQueueBatchCardSource } from '../../../../../shared/agent-session/view/structured-agent-session-queue-batch'
 import { useStructuredAgentSessionQueueBatch } from './use-structured-agent-session-queue-actions'
+import { queuedMessageRescheduler } from '../send-later/native-chat-queued-reschedule'
 
 type QueueController = ReturnType<typeof useStructuredAgentSessionQueuedMessages>
 type OptionalQueueControls = 'reorder' | 'steerInterrupts' | 'mailSteerInterrupts' | 'sendAll'
@@ -311,6 +312,7 @@ export function useStructuredAgentSessionQueuedMessages(args: {
     pending,
     steer,
     remove,
+    ...(enabled ? { reschedule: queuedMessageRescheduler(admit) } : {}),
     edit: editing.begin,
     editCapable: editing.capable,
     editor: editing.editor,

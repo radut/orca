@@ -26359,6 +26359,27 @@
         "start": "Start",
         "everyPlaceholder": "10m"
       },
+      "sendLater": {
+        "button": "Send later",
+        "changeTime": "Change time",
+        "commandRefused": "Commands can't be sent later. Send it now, or write it as a message.",
+        "dateTime": "Date and time",
+        "dialogDescription": "Orca keeps the message and sends it to this chat at that time, after any turn that is running then.",
+        "dialogTitle": "Send later",
+        "gone": "This message was already sent or removed.",
+        "inOneHour": "In 1 hour",
+        "missed": "Not sent — Orca was off or the chat was closed at {{time}}",
+        "pickFuture": "Pick a time in the future.",
+        "pickTime": "Pick date and time…",
+        "schedule": "Schedule",
+        "sends": "Sends {{time}}",
+        "sendsAt": "Sends {{time}}",
+        "thisEvening": "This evening",
+        "timeZone": "Time zone: {{zone}}",
+        "tomorrowMorning": "Tomorrow morning",
+        "tooFar": "Pick a time within the next year.",
+        "unavailable": "Can't change the time right now. Try again."
+      },
       "turnUndo": {
         "action": {
           "merge": "Put back the turn's lines, keep later edits",
