@@ -14,7 +14,7 @@ import type {
 } from './mailbox-pointer-state'
 import { MAILBOX_POINTER_WRITE_ATTEMPTED } from '../../db/messages/mailbox-pointer-enter-state'
 import {
-  REFUSED_PROMPT_RETRY_MS,
+  releasePointerReservation,
   submitPointerThroughChannel,
   type AgentPromptChannel
 } from './mailbox-pointer-channel-submit'
@@ -91,6 +91,7 @@ export function stageOrchestrationMailboxPointer<TWaiter extends OrchestrationMe
       args.redrive(args.mailboxHandle)
       return
     }
+    args.state.claims.staged(ptyId, flight)
   } catch {
     // The reservation may already be durable; recovery decides whether redrive is safe.
     args.settle(ptyId, flight)
@@ -124,22 +125,20 @@ export function stageOrchestrationMailboxPointer<TWaiter extends OrchestrationMe
     args.state.deactivateWatermark(args.mailboxHandle, args.newestSequence, ptyId, flight)
     args.settle(ptyId, flight)
   }
-  // Nothing has reached the agent yet: release the reservation and retry after a pause.
-  const releaseBeforeHandoff = (): void => {
-    try {
-      args.deps
-        .getDb()
-        ?.releaseMailboxPointerEnter(flight.stagedMessageIds, reservationTarget, [
-          MAILBOX_POINTER_WRITE_ATTEMPTED
-        ])
-    } catch {
-      // Runtime teardown can close the DB; recovery revalidates the reservation.
-    }
-    if (args.state.clearWatermark(args.mailboxHandle, args.newestSequence, ptyId, flight)) {
-      setTimeout(() => args.redrive(args.mailboxHandle, true), REFUSED_PROMPT_RETRY_MS).unref?.()
-    }
-    args.settle(ptyId, flight)
+  const releaseArgs = {
+    ptyId,
+    processIncarnation: expectedTarget.processIncarnation,
+    mailboxHandle: args.mailboxHandle,
+    newestSequence: args.newestSequence,
+    flight,
+    state: args.state,
+    getDb: args.deps.getDb,
+    settle: args.settle,
+    redrive: args.redrive
   }
+  // Nothing has reached the agent yet: release the reservation and retry after a pause.
+  const releaseBeforeHandoff = (): void =>
+    releasePointerReservation(releaseArgs, [MAILBOX_POINTER_WRITE_ATTEMPTED])
   try {
     pointer = formatMessagePointer(
       args.messages.length,
@@ -156,18 +155,10 @@ export function stageOrchestrationMailboxPointer<TWaiter extends OrchestrationMe
   try {
     if (channel) {
       submitPointerThroughChannel({
+        ...releaseArgs,
         channel,
         text: pointer,
-        ptyId,
-        processIncarnation: expectedTarget.processIncarnation,
         terminalHandle: expectedTarget.terminal.handle,
-        mailboxHandle: args.mailboxHandle,
-        newestSequence: args.newestSequence,
-        flight,
-        state: args.state,
-        getDb: args.deps.getDb,
-        settle: args.settle,
-        redrive: args.redrive,
         ownsMailbox: () => {
           const target = args.deps.resolveSubmitTarget(ptyId)
           return (
@@ -178,6 +169,11 @@ export function stageOrchestrationMailboxPointer<TWaiter extends OrchestrationMe
           )
         }
       })
+      return
+    }
+    // The hold may have admitted this mail for a channel that went stale since, skipping its draft check.
+    if (args.deps.isPtyHeldForTypedPointer?.(ptyId)) {
+      releaseBeforeHandoff()
       return
     }
     flight.pointerWriteStartedAt = Date.now()
