@@ -13,6 +13,7 @@ import { readCodexThreadGoalStatus } from './readers/codex-thread-goal-status'
 import { readCodexStateDbBackfillInWorker } from './readers/codex-state-db-backfill'
 import { readCodexStateDbIndexedThreads } from '../codex/history/index/codex-state-db'
 import { adoptCodexThreadForHome } from './readers/codex-thread-provider-adopt'
+import { readVibeKanbanSnapshot } from './readers/vibe-kanban-snapshot'
 
 /** Structured-clone requests may carry unknown kinds despite the static type. */
 export function handleForeignSqliteReaderRequest(
@@ -101,6 +102,12 @@ export function handleForeignSqliteReaderRequest(
           id,
           ok: true,
           value: readBrowserHistorySqlite(request.dbPath, request.format)
+        }
+      case 'vibeKanbanSnapshot':
+        return {
+          id,
+          ok: true,
+          value: readVibeKanbanSnapshot(request.dbPath, request.reposOnly)
         }
     }
     return unknownKind(id, kind)
