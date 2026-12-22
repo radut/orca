@@ -45,6 +45,7 @@ import {
   type CodexAutomaticTerminalRuntime
 } from '../../session-lifecycle/projection/codex-automatic-terminal-adapter'
 import { runAdvanceBlockedCodexSelectionForResume } from '../../../codex/history/resume/codex-resume-account-eligibility'
+import { withLinkedLoginSwitching } from '../../../agent-logins/agent-login-slot-registry'
 
 export type HostAutomaticSwitchAdapterDeps = {
   settings: () => AccountSwitchSettings
@@ -287,8 +288,8 @@ export function createHostAutomaticSwitchAdapters(
   })
   return new Map<AutomaticSwitchProvider, AutomaticSwitchAdapter>([
     ...[
-      managedAdapter('claude', 'Claude'),
-      managedAdapter('codex', 'Codex'),
+      withLinkedLoginSwitching(managedAdapter('claude', 'Claude')),
+      withLinkedLoginSwitching(managedAdapter('codex', 'Codex')),
       antigravityAdapter
     ].map((adapter) => [adapter.provider, adapter] as const),
     ['opencode', openCode],
