@@ -164,6 +164,7 @@ export function openStructuredAgentSessionProvisionalTab(args: {
   /** The tab the chat opens right after, in that tab's group. */
   afterTabId?: string
   activate?: boolean
+  label?: string
 }): OpenedAgentSessionTab {
   const state = useAppStore.getState()
   const existing = findStructuredLaunchTab(args)
@@ -192,7 +193,7 @@ export function openStructuredAgentSessionProvisionalTab(args: {
       entityId: args.sessionId,
       executionHostId: args.executionHostId,
       agentSessionAgent: args.agent,
-      label: defaultAgentChatLabel(args.agent),
+      label: args.label ?? defaultAgentChatLabel(args.agent),
       targetGroupId,
       ...(args.afterTabId ? { afterTabId: args.afterTabId } : {}),
       activate: args.activate !== false
@@ -215,6 +216,7 @@ export function openStructuredAgentSessionProvisionalTab(args: {
     // A reserved slot names where the chat goes: after the tab before it.
     ...(args.afterTabId ? { afterTabId: args.afterTabId } : slotAnchor(address, args.worktreeId)),
     activate: args.activate !== false,
+    ...(args.label ? { label: args.label } : {}),
     drawHere
   })
   return sent ?? drawHere()
