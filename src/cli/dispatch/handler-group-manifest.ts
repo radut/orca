@@ -28,6 +28,11 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   REFERENCE_HANDLER_GROUP,
   TUI_HANDLER_GROUP,
   {
+    name: 'pr',
+    keys: ['pr attach-media'],
+    load: async () => (await import('../pull-requests/pr-attach-media.js')).PR_HANDLERS
+  },
+  {
     name: 'core',
     keys: ['claude-teams', 'open', 'serve', 'status'],
     load: async () => (await import('../runtime/commands/cli-lifecycle-handlers.js')).CORE_HANDLERS
