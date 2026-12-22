@@ -123,11 +123,13 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       if (await liveElsewhere()) {
         return refuse('busy')
       }
-      const shownTab = this.mobileSessionTabsByWorktree
-        .get(pty.worktreeId)
-        ?.tabs.find((t) => t.type === 'terminal' && t.parentTabId === tabId && t.leafId === leafId)
-      // A chat stays a chat: the new terminal keeps the pane's view.
-      const viewMode = shownTab?.type === 'terminal' ? shownTab.viewMode : undefined
+      const paneTab = () =>
+        this.mobileSessionTabsByWorktree
+          .get(pty.worktreeId)
+          ?.tabs.find(
+            (t) => t.type === 'terminal' && t.parentTabId === tabId && t.leafId === leafId
+          )
+      const shownTab = paneTab()
       // Before stillCurrent (the last awaited check) and the stop, whose exit clears the hook rows:
       // a failed replacement still resumes from it.
       const resumeRecord = await this.sleepResumeRecords
@@ -212,6 +214,9 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
           return refuse('create_failed')
         }
         worker?.assertCreate()
+        // A chat stays a chat: the new terminal keeps the pane's view, as changed during the stop if its tab is left.
+        const viewTab = paneTab() ?? shownTab
+        const viewMode = viewTab?.type === 'terminal' ? viewTab.viewMode : undefined
         const prompt = stopResult.keptOldAccount ? undefined : session.followupPrompt
         const followup = prompt ? Promise.withResolvers<boolean>() : undefined
         const created = await this.createRuntimeOwnedMobileSessionTerminal(
