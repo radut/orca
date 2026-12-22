@@ -6,6 +6,7 @@ import {
 } from '../../../../../shared/automations/history/automation-run-failure-copy'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
 import { FLEET_RUN_FAILURE_COPY, type RunFailureCopy } from './automation-run-fleet-error-copy'
+import { SESSION_CLOSE_RUN_FAILURE_COPY } from './automation-run-session-close-error-copy'
 
 // One whole sentence per non-ready setup state; unknown states keep the stored English.
 const SETUP_STATE_COPY: Record<string, (t: Translate) => string> = {
@@ -194,6 +195,7 @@ const COPY: RunFailureCopy = {
   botFolderMissing: () =>
     translate('automations.runFailures.botFolderMissing', EN.botFolderMissing),
   runCancelled: () => translate('automations.runFailures.runCancelled', EN.runCancelled),
+  ...SESSION_CLOSE_RUN_FAILURE_COPY,
   botPaused: (params) => {
     const bot = params?.bot
     return typeof bot === 'string'
@@ -202,7 +204,6 @@ const COPY: RunFailureCopy = {
   },
   earlierRunQueued: () =>
     translate('automations.runFailures.earlierRunQueued', EN.earlierRunQueued),
-  sessionBusy: () => translate('automations.runFailures.sessionBusy', EN.sessionBusy),
   precheckDidNotExit: (params) =>
     withSeconds(params, (seconds) =>
       translate('automations.runFailures.precheckDidNotExit', EN.precheckDidNotExit, { seconds })

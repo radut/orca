@@ -31779,7 +31779,10 @@
       "fleetNeedsProject": "Runs on a fleet worker need a project to work in. Bind the bot to a project, or run it on this computer.",
       "fleetNotPlaced": "No fleet worker took this run: {{reason}}",
       "fleetWorkerLost": "The fleet worker {{host}} was lost during this run.",
-      "fleetWorkerFailed": "The run on {{host}} failed: {{reason}}"
+      "fleetWorkerFailed": "The run on {{host}} failed: {{reason}}",
+      "sessionClosedWaiting": "Orca closed this run’s session after it waited for input longer than the waiting limit; the agent never reported a result.",
+      "sessionClosedIdle": "Orca closed this run’s session after it stayed idle longer than the idle limit; the agent never reported a result.",
+      "sessionClosedBeforeResult": "Orca closed this run’s session before its agent reported a result."
     },
     "extraAgentArgs": {
       "errors": {
