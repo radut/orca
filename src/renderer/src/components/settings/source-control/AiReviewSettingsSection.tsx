@@ -10,6 +10,7 @@ import { Textarea } from '../../ui/textarea'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { useTranslate } from '@/i18n/use-translate'
+import { appStoreActions } from '@/store/actions'
 import { getAiReviewSettingsSearchEntry } from './commit-message-ai-search'
 
 // Literal syntax the user types, not prose to translate.
@@ -20,7 +21,6 @@ const CUSTOM_COMMAND_EXAMPLE = ['my-reviewer', '--json', '{prompt}'].join(' ')
 
 type Props = {
   settings: GlobalSettings
-  updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
 }
 
 function reviewerId(label: string, taken: readonly AiReviewCustomReviewer[]): string {
@@ -36,14 +36,14 @@ function reviewerId(label: string, taken: readonly AiReviewCustomReviewer[]): st
   return id
 }
 
-function AiReviewSettings({ settings, updateSettings }: Props): React.JSX.Element {
+function AiReviewSettings({ settings }: Props): React.JSX.Element {
   const t = useTranslate()
   const saved = settings.aiReview ?? {}
   const [template, setTemplate] = useState(saved.promptTemplate ?? '')
   const [draft, setDraft] = useState({ label: '', command: '' })
   const custom = saved.customReviewers ?? []
   const write = (patch: Partial<NonNullable<GlobalSettings['aiReview']>>): void =>
-    void updateSettings({ aiReview: { ...saved, ...patch } })
+    void appStoreActions.updateSettings({ aiReview: { ...saved, ...patch } })
 
   return (
     <div className="space-y-3">
