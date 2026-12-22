@@ -5,7 +5,9 @@ import type { BackendCoreProfileShutdown } from './core-profile-shutdown'
 import { prepareBackendDaemon } from './core-daemon-startup'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
+import { sweepLeftoverWorktreeTrash } from '../workspaces/removal/worktree-trash-startup-sweep'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { startRpcWithWorkerJoin } from '../runtime/orchestration/worker-join/worker-join-rpc-start'
 import {
   describeOrcadBindExposure,
   resolveOrcadBindHost
@@ -276,7 +278,7 @@ export async function activateBackendRuntime(
   runtime.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
-  await timed('rpc', () => rpc.start())
+  await timed('rpc', () => startRpcWithWorkerJoin(rpc, runtimeUserDataPath))
   // Nothing below may reach a client until a candidate's supervisor has durably committed it.
   const collectHealth = await commitOrcadCandidateWithHealth(
     () =>
@@ -295,18 +297,7 @@ export async function activateBackendRuntime(
   await agentHookServer.openHeldIngress()
   void scheduleRebootRecovery(runtime, profileStore, agentHookServer, getDaemonProvider())
   worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
-  void import('../workspaces/removal/worktree-trash')
-    .then(async ({ collectWorktreeTrashSweepRoots, sweepStaleWorktreeTrash }) =>
-      sweepStaleWorktreeTrash(
-        await collectWorktreeTrashSweepRoots(profileStore.getRepos(), profileStore.getSettings(), {
-          signal: worktreeRemovalLifetime.signal
-        }),
-        { signal: worktreeRemovalLifetime.signal }
-      )
-    )
-    .catch((error) => {
-      console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
-    })
+  sweepLeftoverWorktreeTrash(profileStore)
   const { automations } = startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()
   relay.start(rpc)
