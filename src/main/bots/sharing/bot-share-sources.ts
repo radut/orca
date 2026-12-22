@@ -4,6 +4,7 @@ import { readdir, readFile, realpath } from 'node:fs/promises'
 import { basename, relative, sep } from 'node:path'
 import { isConnectorTrigger } from '../../../shared/automation-event-triggers'
 import { isGoogleTrigger } from '../../../shared/automation-google-triggers'
+import { isFleetTrigger } from '../../../shared/automation-fleet-triggers'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import {
   BOT_AVATAR_FILE,
@@ -99,9 +100,7 @@ function readAutomations(
   automations: readonly Automation[],
   leftOut: BotShareable['leftOut']
 ): Pick<BotShareable, 'schedules' | 'eventSuggestions'> {
-  const own = automations.filter(
-    (automation) => automation.bot?.botId === bot.id && !automation.once
-  )
+  const own = automations.filter(({ bot: owner, once }) => owner?.botId === bot.id && !once)
   const schedules: BotShareable['schedules'] = []
   const eventSuggestions: BotShareable['eventSuggestions'] = []
   for (const automation of own) {
@@ -118,7 +117,8 @@ function readAutomations(
       })
       continue
     }
-    for (const trigger of automation.on) {
+    // A fleet event names the owner's own hosts and pools, which a receiver doesn't have.
+    for (const trigger of automation.on.filter((on) => !isFleetTrigger(on))) {
       if (!isConnectorTrigger(trigger) && !isGoogleTrigger(trigger)) {
         leftOut.push({ kind: 'automation', name: automation.name, why: 'webhook' })
         continue
