@@ -13,9 +13,14 @@ export function selectedHostClaudeAccountId(
     : getSelectedClaudeAccountIdForTarget(settings, { runtime: 'host' })
 }
 
-/** The home host launches read: a converted login is linked into System default's folder. */
+/** The home host launches read: a converted login is linked into System default's folder, but a
+ *  pinned launch runs its own account's folder even then. */
 export function claudeLaunchHome(
-  router: Pick<ClaudeProfileRouter, 'systemDefaultHome' | 'routedHome'>
+  router: Pick<ClaudeProfileRouter, 'systemDefaultHome' | 'routedHome'>,
+  pinnedAccountId?: string | null
 ): string | null {
+  if (pinnedAccountId) {
+    return router.routedHome('checked', pinnedAccountId)
+  }
   return usesLinkedLogin('claude') ? router.systemDefaultHome() : router.routedHome()
 }
