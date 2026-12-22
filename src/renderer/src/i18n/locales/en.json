@@ -23965,6 +23965,9 @@
         "uploadNotSent": "Not sent: can't reach {{host}}.",
         "uploadHostUnreachable": "Can't reach {{host}}.",
         "uploadIncomplete": "{{name}} didn't finish uploading. {{reason}}",
+        "permissionCycleShortcut": "{{shortcut}} to cycle",
+        "effortChanged": "Effort: {{level}}",
+        "permissionModeChanged": "Mode: {{mode}}",
         "searchBotChats": "Search chats"
       },
       "tool": {
@@ -30635,7 +30638,10 @@
       "editorNavigateForward": "Navigate forward",
       "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
       "chatExportMarkdown": "Export chat as Markdown",
-      "needsYouNext": "Next that needs you"
+      "needsYouNext": "Next that needs you",
+      "chatCyclePermissionMode": "Cycle permission mode",
+      "chatRaiseEffort": "Raise effort",
+      "chatLowerEffort": "Lower effort"
     },
     "group": {
       "global": "Global",

@@ -86,6 +86,33 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     defaultBindings: platformBindings(['Mod+Shift+S'])
   },
   {
+    id: 'chat.cyclePermissionMode',
+    title: 'Cycle permission mode',
+    group: 'Chat',
+    scope: 'chat',
+    searchKeywords: ['shortcut', 'chat', 'permission', 'mode', 'plan', 'accept edits', 'cycle'],
+    defaultBindings: platformBindings(['Shift+Tab']),
+    // Why: Claude Code's own chord; it runs only from the chat prompt, where Shift+Tab types nothing.
+    allowShiftOnlyKeybindings: true
+  },
+  {
+    id: 'chat.raiseEffort',
+    title: 'Raise effort',
+    group: 'Chat',
+    scope: 'chat',
+    searchKeywords: ['shortcut', 'chat', 'effort', 'reasoning', 'thinking', 'raise', 'increase'],
+    // Why: Shift+Arrow selects prompt text, and Mod+Shift+Arrow is worktree navigation.
+    defaultBindings: platformBindings(['Mod+Alt+ArrowUp'])
+  },
+  {
+    id: 'chat.lowerEffort',
+    title: 'Lower effort',
+    group: 'Chat',
+    scope: 'chat',
+    searchKeywords: ['shortcut', 'chat', 'effort', 'reasoning', 'thinking', 'lower', 'decrease'],
+    defaultBindings: platformBindings(['Mod+Alt+ArrowDown'])
+  },
+  {
     id: 'terminal.toggleNativeChat',
     title: 'Switch between Chat UI and terminal',
     group: 'Chat',
