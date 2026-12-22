@@ -5,6 +5,7 @@ import { Button } from '../ui/button'
 import { Card } from '../ui/card'
 import { Input } from '../ui/input'
 import { SecuritySurface } from '../ui/security-surface'
+import { SECRET_VERIFY_TRIES } from '../../../../shared/secret-requests/secret-request-contract'
 import {
   respondToSecretRequest,
   useSecretRequests,
@@ -37,19 +38,26 @@ export function SecretRequestCard({
     )
   }
 
-  const kept =
-    card.scope === 'once'
-      ? t('secretRequests.card.once', 'Used for this request only, then forgotten.')
-      : card.scope === 'bot'
+  const verifyTriesLeft = card.verify?.triesLeft
+  const kept = card.setsVerifyValue
+    ? t(
+        'secretRequests.card.setsVerifyValue',
+        'Sealed on this host for agents to check your answers against later. They never receive it.'
+      )
+    : verifyTriesLeft !== undefined
+      ? t(
+          'secretRequests.card.verify',
+          'Only checked against the value set on this host and never handed to the agent; it learns only whether it matched. Nothing is saved; a match stays in memory until Orca restarts, only to mask it in output.'
+        )
+      : card.scope === 'once'
         ? t(
-            'secretRequests.card.keptForBot',
-            "Kept sealed on this host as a secret of {{keptIn}}'s project, granted to {{keptIn}}. The project's terminals and agents get it too.",
-            { keptIn: card.keptIn ?? '' }
+            'secretRequests.card.once',
+            'Used for this request only, not kept as a project secret. Orca on this host holds it in memory until it restarts, only to mask it in output.'
           )
         : t(
             'secretRequests.card.keptForProject',
-            "Kept sealed on this host as a secret of {{keptIn}}, given to the project's terminals and agents.",
-            { keptIn: card.keptIn ?? '' }
+            "Kept sealed on this host as a secret of {{keptIn}}, replacing any {{name}} there. The project's terminals and agents get it; bot turns don't.",
+            { keptIn: card.keptIn ?? '', name: card.name }
           )
 
   return (
@@ -67,7 +75,17 @@ export function SecretRequestCard({
           <div className="flex items-center gap-2">
             <KeyRound className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <h3 id={headingId} className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
-              {t('secretRequests.card.title', 'An agent asks for {{name}}', { name: card.name })}
+              {verifyTriesLeft !== undefined
+                ? t('secretRequests.card.verifyTitle', 'An agent asks you to confirm {{name}}', {
+                    name: card.name
+                  })
+                : card.setsVerifyValue
+                  ? t('secretRequests.card.setTitle', 'Set {{name}} to check later', {
+                      name: card.name
+                    })
+                  : t('secretRequests.card.title', 'An agent asks for {{name}}', {
+                      name: card.name
+                    })}
             </h3>
           </div>
           {hostName ? (
@@ -93,13 +111,28 @@ export function SecretRequestCard({
             disabled={busy}
             onChange={(event) => setValue(event.target.value)}
           />
-          {failure ? <p className="text-xs text-destructive">{failure}</p> : null}
-          <p className="text-xs text-muted-foreground">
-            {t(
-              'secretRequests.card.privacy',
-              "The value stays out of the agent's chat and is masked in its command output, but the agent can still use it."
-            )}
-          </p>
+          {failure ? (
+            <p className="text-xs text-destructive">{failure}</p>
+          ) : verifyTriesLeft !== undefined && verifyTriesLeft < SECRET_VERIFY_TRIES ? (
+            <p className="text-xs text-destructive">
+              {t(
+                'secretRequests.card.tryAgain',
+                "That didn't match. Try again ({{left}} of {{total}} left).",
+                {
+                  left: verifyTriesLeft,
+                  total: SECRET_VERIFY_TRIES
+                }
+              )}
+            </p>
+          ) : null}
+          {verifyTriesLeft === undefined && !card.setsVerifyValue ? (
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'secretRequests.card.privacy',
+                "The value stays out of the agent's chat and is masked in its command output, but the agent can still use it."
+              )}
+            </p>
+          ) : null}
           <div className="flex justify-end gap-2">
             <Button
               type="button"
@@ -114,7 +147,9 @@ export function SecretRequestCard({
               {t('secretRequests.card.decline', 'Decline')}
             </Button>
             <Button type="submit" size="sm" disabled={busy || value.length === 0}>
-              {t('secretRequests.card.provide', 'Provide')}
+              {verifyTriesLeft !== undefined
+                ? t('secretRequests.card.check', 'Check')
+                : t('secretRequests.card.provide', 'Provide')}
             </Button>
           </div>
         </form>
