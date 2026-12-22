@@ -30458,7 +30458,8 @@
       "pageSearch": "Search this page",
       "editorNavigateBack": "Navigate back",
       "editorNavigateForward": "Navigate forward",
-      "editorGoToSymbolInWorkspace": "Go to symbol in workspace"
+      "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
+      "needsYouNext": "Next that needs you"
     },
     "group": {
       "global": "Global",
@@ -37359,6 +37360,23 @@
     "poolLine": "Pool: {{pool}}",
     "openInFleet": "Click to show it in Fleet",
     "signInLine": "Agents sign in with: {{trust}}"
+  },
+  "needsYou": {
+    "next": {
+      "title": "Next that needs you",
+      "description": "Open the oldest agent, item or request waiting on you, on any computer.",
+      "verbs": {
+        "needsYou": "needs you",
+        "nextWaiting": "next waiting",
+        "nextQuestion": "next question",
+        "nextApproval": "next approval"
+      }
+    },
+    "pill": {
+      "label": "{{count}} waiting on you"
+    },
+    "nothingWaiting": "Nothing waiting on you",
+    "readFailed": "Could not check what is waiting on you"
   },
   "forms": {
     "commentLeadingWhitespace": "Remove extra spaces or blank lines at the start of the comment.",
