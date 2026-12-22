@@ -1,6 +1,6 @@
-import { Play, TextWrap } from 'lucide-react-native'
+import { Ellipsis, Play, TextWrap } from 'lucide-react-native'
 import { memo, useContext, useId, useMemo } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Alert, Pressable, Text, View } from 'react-native'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { highlightMobileCode } from '../../../files/session-documents/mobile-file-syntax'
 import {
@@ -19,7 +19,11 @@ import { scaledMarkdownText, stylesSheet } from '../mobile-markdown-styles'
 import { MarkdownText } from '../mobile-markdown-text'
 import { MobileMarkdownEdgeFadeScroll } from './MobileMarkdownEdgeFadeScroll'
 import { useThemedStyles } from '../../../theme/themed-styles'
-import { codeBlockTerminalScript } from '../../../../../src/shared/code-block-terminal-script'
+import {
+  codeBlockTerminalScript,
+  unlabeledCodeBlockShellScript,
+  type CodeBlockScript
+} from '../../../../../src/shared/code-block-terminal-script'
 import {
   MobileCodeBlockRunContext,
   startMobileCodeBlockRun,
@@ -56,12 +60,22 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
   const t = useMobileTranslation()
   // In chat the transcript keeps the wrap choice, never persisted; elsewhere it is local.
   const rowKey = useContext(MobileNativeChatMarkdownRowKeyContext)
-  const run = useContext(MobileCodeBlockRunContext)
-  const command = useMemo(() => codeBlockTerminalScript(code, language), [code, language])
+  const runOffer = useContext(MobileCodeBlockRunContext)
+  const run = runOffer === 'outdated' ? null : runOffer
+  const command = useMemo(
+    () => (runOffer ? codeBlockTerminalScript(code, language) : null),
+    [runOffer, code, language]
+  )
+  // An unlabeled block that reads like commands runs only from its menu, never from Play.
+  const shellGuess = useMemo(
+    () => (run && !language ? unlabeledCodeBlockShellScript(code) : null),
+    [run, code, language]
+  )
   const fallbackKey = useId()
   const runKey = `${run?.scope ?? ''}:${rowKey && sourceLine !== undefined ? `${rowKey}:${sourceLine}` : fallbackKey}`
   const runState = useMobileCodeBlockRun(runKey)
   const runHandle = runState?.status === 'running' ? runState.terminal?.handle : undefined
+  const runTerminal = run?.terminal
   const [wrapped, setWrapped] = useMobileNativeChatDisclosure(
     rowKey && sourceLine !== undefined ? `code-wrap:${rowKey}:${sourceLine}` : undefined,
     false
@@ -80,6 +94,27 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
       {segments ? <MobileSyntaxSegments segments={segments} /> : code}
     </MarkdownText>
   )
+  const start = (block: CodeBlockScript) => {
+    if (run) {
+      startMobileCodeBlockRun(runKey, run, block)
+    }
+  }
+  const offerRunAsShell = () => {
+    if (!shellGuess) {
+      return
+    }
+    Alert.alert(
+      t('components.markdownBlocks.runAsShellTitle', 'Run this block as shell commands?'),
+      shellGuess.script,
+      [
+        { text: t('components.markdownBlocks.cancel', 'Cancel'), style: 'cancel' },
+        {
+          text: t('components.markdownBlocks.runAsShell', 'Run as shell'),
+          onPress: () => start(shellGuess)
+        }
+      ]
+    )
+  }
   const wrapLabel = wrapped
     ? t('components.markdownBlocks.disableLineWrap', 'Disable line wrap')
     : t('components.markdownBlocks.wrapLines', 'Wrap lines')
@@ -91,6 +126,31 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
           {language || t('components.markdownBlocks.codeLabel', 'Code')}
         </Text>
         <View style={styles.codeActions}>
+          {command && runOffer === 'outdated' ? (
+            <Pressable
+              style={({ pressed }) => [
+                styles.codeWrapButton,
+                RUN_BUTTON_SIZE,
+                pressed && pressedStyle
+              ]}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t(
+                'components.markdownBlocks.runUpdateHost',
+                'Update Orca on this computer to run this'
+              )}
+              onPress={() =>
+                Alert.alert(
+                  t(
+                    'components.markdownBlocks.runUpdateHost',
+                    'Update Orca on this computer to run this'
+                  )
+                )
+              }
+            >
+              <Play size={16} color={colors.textMuted} opacity={0.5} />
+            </Pressable>
+          ) : null}
           {run && command ? (
             <Pressable
               style={({ pressed }) => [
@@ -102,7 +162,7 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
               disabled={runState?.status === 'running'}
               accessibilityRole="button"
               accessibilityLabel={t('components.markdownBlocks.runInTerminal', 'Run')}
-              onPress={() => startMobileCodeBlockRun(runKey, run, command)}
+              onPress={() => start(command)}
             >
               <Play
                 size={16}
@@ -134,6 +194,19 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
               />
             </>
           ) : null}
+          {shellGuess ? (
+            <Pressable
+              style={({ pressed }) => [paddedIconButton, pressed && pressedStyle]}
+              accessibilityRole="button"
+              accessibilityLabel={t('components.markdownBlocks.moreActions', 'More actions')}
+              disabled={runState?.status === 'running'}
+              onPress={offerRunAsShell}
+            >
+              <View style={styles.codeWrapButton}>
+                <Ellipsis size={16} color={colors.textMuted} />
+              </View>
+            </Pressable>
+          ) : null}
         </View>
       </View>
       <View style={styles.codeBody}>
@@ -147,7 +220,7 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
         <MobileCodeBlockRunOutput
           state={runState}
           textScale={textScale}
-          onInteract={run && runHandle ? () => void run.terminal.open(runHandle) : null}
+          onInteract={runTerminal && runHandle ? () => void runTerminal.open(runHandle) : null}
         />
       ) : null}
     </View>
