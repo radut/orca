@@ -79,7 +79,8 @@
       "failed": "Konto konnte nicht gewechselt werden",
       "header": "{{agent}}-Kontowechsel",
       "accountNumber": "Konto {{n}}",
-      "convertHelp": "Chats wechseln zum ausgewählten Konto; Terminals übernehmen es, wenn der Agent neu startet."
+      "convertHelp": "Chats wechseln zum ausgewählten Konto; Terminals übernehmen es, wenn der Agent neu startet.",
+      "convertHelpClaude": "Chats wechseln zum ausgewählten Konto, und laufende Terminals verwenden es ab ihrer nächsten Anfrage. Das in Claude Code angezeigte Konto aktualisiert sich beim Neustart."
     }
   },
   "agentHistory": {
