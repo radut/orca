@@ -60,6 +60,8 @@ export function createUiAgentActions(
   | 'applyActivityClearedAt'
   | 'manuallyUnreadTurnsByPaneKey'
   | 'clearManuallyUnreadTurns'
+  | 'snoozedAtByPaneKey'
+  | 'snoozeAgents'
 > {
   return {
     ...createUiActivityActions(set, get),

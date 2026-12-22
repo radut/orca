@@ -65,6 +65,8 @@ export const EXECUTION_HOST_METHODS = [
   'agent.wait',
   // Read state lives with the host whose worktree.ps reports it.
   'agentActivity.clear',
+  // A snooze is a host mark; the phone sends it as one.
+  'agentActivity.mark',
   'agentActivity.setRead',
   'agentTeams.prepareLaunch',
   'agentTeams.tmuxCompat',

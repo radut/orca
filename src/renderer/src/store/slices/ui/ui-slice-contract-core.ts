@@ -192,6 +192,9 @@ export type UISliceCore = {
   /** Session-local protection for turns explicitly marked unread. */
   manuallyUnreadTurnsByPaneKey: Record<string, number>
   clearManuallyUnreadTurns: (paneKeys: string[]) => void
+  /** When each pane was snoozed; its host ends the snooze when the agent next finishes or asks. */
+  snoozedAtByPaneKey: Record<string, number>
+  snoozeAgents: (paneKeys: readonly string[]) => void
   activeView: TopLevelView
   previousViewBeforeTasks: Exclude<UiViewHistory, 'tasks'>
   previousViewBeforeSettings: Exclude<UiViewHistory, 'settings'>
