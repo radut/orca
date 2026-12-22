@@ -37326,8 +37326,7 @@
     "runsOn": "Executa em {{name}}",
     "kindLine": "Tipo: {{kind}}",
     "poolLine": "Pool: {{pool}}",
-    "openInFleet": "Clique para mostrar no Fleet",
-    "localCoordinator": "{{local}} · coordenador"
+    "openInFleet": "Clique para mostrar no Fleet"
   },
   "forms": {
     "commentLeadingWhitespace": "Remova os espaços ou as linhas em branco em excesso no início do comentário.",
