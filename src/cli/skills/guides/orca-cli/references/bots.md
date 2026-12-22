@@ -22,3 +22,7 @@ Open a guide with `ORCA skills get orca-cli --reference <name>` only when the co
 | Slack cards | `slack-cards` | Block Kit JSON schema & examples (only when a chart, table, or visual comparison beats plain text) |
 | Setup & import | `google-setup`, `composio`, `bot-import` | Setting up Google from scratch, Composio apps/events, or importing a bot from another app |
 | Workers | `ORCA skills get orchestration` | Multi-worker specs, task DAGs, `--on <server>`, and worker recovery |
+
+## Secrets
+
+When a task needs a token, password or key you don't have, never ask for it in a message: a value typed into a chat stays in its transcript. Run `ORCA secret request --name <NAME> --why "<what it is for>" --scope bot -- <command>`. Your owner types the value on a masked card in Orca on their computer or phone; the command runs with `<NAME>` in its environment, and you see only `<NAME> provided` or `<NAME> declined`. `--scope bot` keeps it sealed as a secret of your project and grants it to you for later turns; every terminal and agent in that project gets it too, and it replaces a project secret already named `<NAME>` (including one bound to a connector). Use `--scope once`, which keeps nothing, when the value is for this command only or when your project may already have a secret with that name. Never print, echo or save the value.
