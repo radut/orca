@@ -58,6 +58,8 @@ import type { LayoutCommand } from '../../../../shared/workspace-layout/workspac
 import type { EmulatorBridge } from '../../../emulator/emulator-bridge'
 import { createRuntimeEmulatorCommandHost } from '../../emulator/runtime-emulator-command-host'
 
+type PendingRestoreTimer = { timer: ReturnType<typeof setTimeout>; clientId: string }
+
 export abstract class OrcaRuntimeWithTerminalDrivers extends OrcaRuntimeWithFitOverrideListeners {
   abstract ensureEmulatorBridge(): Promise<EmulatorBridge | null>
   abstract currentLocalStructuredSessionPresentation(
@@ -198,6 +200,8 @@ export abstract class OrcaRuntimeWithTerminalDrivers extends OrcaRuntimeWithFitO
 
   serveBrowserPageNavigated(page: ServeBrowserPageState): void {
     this.serveBrowserTabs.navigated(page)
+    // A phone drawing the tab itself gets no screencast; the tab list is how it learns the page's address.
+    this.notifyMobileSessionTabsChanged(page.worktreeId)
   }
 
   abstract ensureAgentBrowserBridge(): Promise<typeof this.agentBrowserBridge>
@@ -311,10 +315,7 @@ export abstract class OrcaRuntimeWithTerminalDrivers extends OrcaRuntimeWithFitO
   protected resizeSuppressedUntil = 0
 
   // Delay restore 300ms to avoid tab-switch thrashing; key by PTY so one client leaving two terminals retains both timers.
-  protected pendingRestoreTimers = new Map<
-    string,
-    { timer: ReturnType<typeof setTimeout>; clientId: string }
-  >()
+  protected pendingRestoreTimers = new Map<string, PendingRestoreTimer>()
 
   // Inline resized events carry fresh scrollback and monotonic layout seq so mobile drops stale transitions (docs/mobile-terminal-layout-state-machine.md).
   protected resizeListeners = new Map<string, Set<(event: TerminalResizeEvent) => void>>()
