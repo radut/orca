@@ -192,6 +192,12 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'automations watch-pr': {
     for: '--for <length>         Deadline this long from now, like 45m, 2h or 1h30m, up to a year (default 2h; not with --by)'
   },
+  'pr autofix': {
+    pr: '--pr <number>          GitHub PR or GitLab MR number (also the positional argument)',
+    rounds: '--rounds <n>           Most fix rounds the agent runs, 1 to 10 (default 3)',
+    agent: '--agent <id>           Agent to start; default is your default agent',
+    focus: '--focus                Switch to the new agent tab'
+  },
   ...ORCHESTRATION_SCOPED_FLAG_HELP,
   'worktree rm': {
     force:
