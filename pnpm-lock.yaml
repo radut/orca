@@ -242,6 +242,9 @@ importers:
       '@anthropic-ai/claude-agent-sdk':
         specifier: 0.3.346
         version: 0.3.346(@anthropic-ai/sdk@0.122.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(zod@4.6.7)
+      '@modelcontextprotocol/sdk':
+        specifier: 1.32.2
+        version: 1.32.2(supports-color@7.2.0)(zod@4.6.7)
       '@orca/process-host':
         specifier: workspace:*
         version: link:src/packages/process-host
@@ -312,9 +315,6 @@ importers:
       '@jridgewell/trace-mapping':
         specifier: 0.3.31
         version: 0.3.31
-      '@modelcontextprotocol/sdk':
-        specifier: 1.32.2
-        version: 1.32.2(supports-color@7.2.0)(zod@4.6.7)
       '@monaco-editor/react':
         specifier: ^4.7.0
         version: 4.7.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(monaco-editor@0.55.1(patch_hash=8b1b7ac9840b72d26e30c6355d04cd6fdb45ced35d7e39a8aa8bd462fae15169))(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
