@@ -8,6 +8,7 @@ import { GrokUsagePane } from './GrokUsagePane'
 import { OpenCodeUsagePane } from './OpenCodeUsagePane'
 import { MuseUsagePane } from './MuseUsagePane'
 import { UsageOverviewPane } from './UsageOverviewPane'
+import { MonthlySpendCapsSection } from './MonthlySpendCapsSection'
 import {
   StatsHostCaption,
   StatsHostScope,
@@ -279,6 +280,8 @@ function StatsPaneContent({
           )}
         </div>
       </div>
+
+      <MonthlySpendCapsSection />
     </div>
   )
 }
