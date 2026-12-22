@@ -127,11 +127,12 @@ export function useMobileBotGroupEditor(controller: HostScreenController): Mobil
   const currentEditing = editing?.pairedHostId === hostId ? editing : null
   const deleteClient = currentDeleting ? scopedClient(currentDeleting.hostId) : null
   const editClient = currentEditing ? scopedClient(currentEditing.hostId) : null
-  const editingHostName =
-    currentEditing && currentEditing.hostId !== LOCAL_EXECUTION_HOST_ID
-      ? (controller.bots.find((listing) => listing.hostId === currentEditing.hostId)?.hostLabel ??
+  const executionHostName = (executionHostId: ExecutionHostId | undefined): string =>
+    executionHostId && executionHostId !== LOCAL_EXECUTION_HOST_ID
+      ? (controller.bots.find((listing) => listing.hostId === executionHostId)?.hostLabel ??
         controller.state.hostName)
       : controller.state.hostName
+  const editingHostName = executionHostName(currentEditing?.hostId)
   const sheets = (
     <>
       {/* Tap-opened, so it drops from the "+" like the page's ⋯ menu, and stays silent. */}
@@ -185,6 +186,7 @@ export function useMobileBotGroupEditor(controller: HostScreenController): Mobil
           onClose={() => setDeleting(null)}
           onDeleted={() => changed(currentDeleting.hostId)}
           onError={controller.state.setActionError}
+          hostName={executionHostName(currentDeleting.hostId)}
         />
       ) : null}
       {currentEditing && editClient ? (
