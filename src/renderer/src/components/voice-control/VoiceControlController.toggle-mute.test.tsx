@@ -20,8 +20,15 @@ vi.mock('@/components/ui/tooltip', () => ({
   TooltipContent: ({ children }: { children: ReactNode }) => <>{children}</>
 }))
 
-const { useAppStoreMock } = vi.hoisted(() => ({ useAppStoreMock: vi.fn() }))
-vi.mock('@/store', () => ({ useAppStore: useAppStoreMock }))
+const { storeState } = vi.hoisted(() => ({
+  storeState: { current: {} as Record<string, unknown> }
+}))
+vi.mock('@/store', () => ({
+  useAppStore: Object.assign(
+    (selector: (state: unknown) => unknown) => selector(storeState.current),
+    { getState: () => storeState.current, subscribe: () => () => {} }
+  )
+}))
 
 const { createSessionMock, setMutedMock, sessionStopMock, teardownLocalMock } = vi.hoisted(() => ({
   createSessionMock: vi.fn(),
@@ -57,15 +64,13 @@ beforeEach(() => {
     teardownLocal: teardownLocalMock,
     stop: sessionStopMock
   })
-  useAppStoreMock.mockImplementation((selector: (state: unknown) => unknown) =>
-    selector({
-      settings: undefined,
-      keybindings: undefined,
-      openSettingsPage: vi.fn(),
-      openSettingsTarget: vi.fn(),
-      setSettingsSearchQuery: vi.fn()
-    })
-  )
+  storeState.current = {
+    settings: undefined,
+    keybindings: undefined,
+    openSettingsPage: vi.fn(),
+    openSettingsTarget: vi.fn(),
+    setSettingsSearchQuery: vi.fn()
+  }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: stub covers exactly the api surface the controller touches; the full PreloadApi is fixture weight.
   globalThis.window.api = {
     ui: { onVoiceControlToggle: () => vi.fn() },
