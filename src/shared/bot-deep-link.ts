@@ -38,6 +38,8 @@ export type BotDeepLinkOutcome =
   | ({ kind: 'access-request' } & BotAccessRequestDeepLink)
   | { kind: 'bot-share'; shareId: string }
   | { kind: 'bot-item'; botId: string; botItem: number }
+  // `environmentId`: the link's host as paired or shared here; null when this computer has neither.
+  | { kind: 'port-share'; port: number; environmentId: string | null }
 
 const ACCESS_REQUEST_PATH = 'access-request'
 
