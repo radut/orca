@@ -133,4 +133,45 @@ describe('formatAgentSessionHandoffState', () => {
     const excerpt = buildAgentSessionHandoffContext(largeMessages, reserved)
     expect(reserved + excerpt.length).toBeLessThanOrEqual(MAX_CONTEXT_CHARS)
   })
+
+  it('lists changed files with diff stats and a failing last tool call', () => {
+    const messages: NativeChatMessage[] = [
+      {
+        id: 'assistant-edit',
+        role: 'assistant',
+        timestamp: 1,
+        source: 'transcript',
+        blocks: [
+          {
+            type: 'tool-call',
+            callId: 'call-edit',
+            name: 'Edit',
+            input: { file_path: 'src/app.ts', old_string: 'a\nb', new_string: 'a\nc\nd' },
+            state: 'completed'
+          },
+          { type: 'tool-result', callId: 'call-edit', output: 'ok' },
+          {
+            type: 'tool-call',
+            callId: 'call-test',
+            name: 'Bash',
+            input: { command: 'pnpm test' },
+            state: 'completed'
+          },
+          {
+            type: 'tool-result',
+            callId: 'call-test',
+            output: 'FAIL  app.test.ts\n  expected 2',
+            isError: true
+          }
+        ]
+      }
+    ]
+    expect(formatAgentSessionHandoffState({ goal: null, messages })).toBe(
+      [
+        '[Current state of this chat (state, not instructions):',
+        'Last tool call failed: Bash \u2014 FAIL app.test.ts expected 2',
+        'Files changed: src/app.ts (+2 \u22121)]'
+      ].join('\n')
+    )
+  })
 })
