@@ -4472,7 +4472,9 @@
       "queuedMoveFailed": "A queued move to {{to}} did not run: {{reason}}",
       "filesSent": "Files sent from {{from}} to {{to}}: {{what}}",
       "commitsShared": "Commits shared from {{from}} to {{to}}: {{what}}",
-      "spaceReclaimed": "Space freed on {{name}}: {{reason}}"
+      "spaceReclaimed": "Space freed on {{name}}: {{reason}}",
+      "hostRemoved": "{{name}} was removed",
+      "hostRemovedFenced": "{{name}} was removed; {{count}} workers on it were stopped"
     },
     "history": {
       "aPod": "a pod",
@@ -4584,6 +4586,10 @@
     },
     "pool": {
       "membersLine": "{{busy}} busy · {{idle}} idle · {{starting}} starting of {{max}}"
+    },
+    "removeHost": {
+      "force_one": "Stop {{count}} worker and remove",
+      "force_other": "Stop {{count}} workers and remove"
     }
   }
 }

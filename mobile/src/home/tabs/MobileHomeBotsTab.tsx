@@ -5,6 +5,10 @@ import type { HostInstance } from 'react-native'
 import { BOT_HERO_FACE } from '../../bots/MobileBotAvatar'
 import { MobileBotFaceStack } from '../../bots/MobileBotFaceStack'
 import { MobileBotsListEnd } from '../../bots/MobileBotsSectionHeader'
+import {
+  MobileOfflineBotHostsSheet,
+  useOfflineBotHostsSheet
+} from '../../bots/MobileOfflineBotHostsSheet'
 import { pairedHostIdOfBotsKey } from '../../bots/host-bots-read'
 import { ListGroup } from '../../components/list/ListGroup'
 import { HostUpdateNotice } from '../../host-update-notice/HostUpdateNotice'
@@ -71,6 +75,7 @@ export function MobileHomeBotsTab(props: {
   const [filter, setFilter] = useState(DEFAULT_HOME_BOTS_FILTER)
   const [barHeight, setBarHeight] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
+  const offlineHosts = useOfflineBotHostsSheet()
   const newRef = useRef<HostInstance>(null)
   const { onBarHeightChange } = props
   const onBarHeight = useCallback(
@@ -155,6 +160,7 @@ export function MobileHomeBotsTab(props: {
         onClose={() => setMenuOpen(false)}
       />
       {newGroup.sheets}
+      <MobileOfflineBotHostsSheet hosts={offlineHosts.hosts} onClose={offlineHosts.close} />
     </>
   )
   const { rows } = data.bots
@@ -343,7 +349,11 @@ export function MobileHomeBotsTab(props: {
             {narrowed ? null : (
               <>
                 {notice.lines.length > 0 ? (
-                  <MobileBotsListEnd lines={notice.lines} underRows={rows.length > 0} />
+                  <MobileBotsListEnd
+                    lines={notice.lines}
+                    underRows={rows.length > 0}
+                    onManageHosts={offlineHosts.open}
+                  />
                 ) : null}
                 {notice.updates.length > 0 ? <HomeBotsUpdateRows entries={notice.updates} /> : null}
               </>

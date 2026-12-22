@@ -389,6 +389,7 @@ export function HostWorkspaceList({
           renderItem={renderItem}
         />
       )}
+      {bots.sheets}
     </>
   )
 }
