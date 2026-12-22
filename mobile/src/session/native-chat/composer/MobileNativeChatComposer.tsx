@@ -44,7 +44,7 @@ import { useMobileNativeChatComposerCollapse } from './field/use-mobile-native-c
 import { useMobileNativeChatSteerChordPreview } from './field/use-mobile-native-chat-steer-chord-preview'
 import { useMobileNativeChatComposerGoalMode } from './commands/use-mobile-native-chat-composer-goal-mode'
 import { useMobileNativeChatOrcaCommands } from './commands/use-mobile-native-chat-orca-commands'
-import type { MobileNativeChatComposerProps as Props } from './mobile-native-chat-composer-props'
+import type { MobileNativeChatComposerProps } from './mobile-native-chat-composer-props'
 import { MobileNativeChatMcpTray } from '../mcp/MobileNativeChatMcpTray'
 import { MobileNativeChatEdgeTabs } from './hidden-characters/MobileNativeChatEdgeTabs'
 import { tuiAgentDisplayName } from '../../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
@@ -54,8 +54,7 @@ const NO_FILE_PATHS: string[] = []
 const NO_ATTACHMENTS: PendingNativeChatImage[] = []
 const NO_FILES: PendingNativeChatFile[] = []
 
-/** What a chat's composer sends through, which the chat view hands down from its route. */
-export type MobileNativeChatSendProps = Pick<Props, 'onSend' | 'sendFollowUp'>
+export type { MobileNativeChatSendProps } from './mobile-native-chat-composer-props'
 
 export function MobileNativeChatComposer({
   roomReplies,
@@ -76,6 +75,7 @@ export function MobileNativeChatComposer({
   contextUsage = null,
   onAttachImages,
   onPasteImages,
+  onAttachFiles,
   attachments = NO_ATTACHMENTS,
   imageSource,
   onRemoveAttachment,
@@ -88,7 +88,6 @@ export function MobileNativeChatComposer({
   onMicPressIn,
   onMicPressOut,
   disabled = false,
-  readOnly = false,
   offline = false,
   sendDisabled = false,
   placeholder,
@@ -102,7 +101,7 @@ export function MobileNativeChatComposer({
   stop = null,
   sendFollowUp = null,
   steerHead
-}: Props): React.JSX.Element {
+}: MobileNativeChatComposerProps): React.JSX.Element {
   const inputStyles = useThemedStyles(inputStylesSheet)
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
@@ -175,7 +174,6 @@ export function MobileNativeChatComposer({
     stripFieldEdit: hidden.stripEdit,
     focusField: () => fieldRef.current?.focus()
   })
-  const suggestions = readOnly ? [] : menu.rows
   const dictation = useMobileNativeChatComposerDictation({
     draftScopeKey,
     value,
@@ -231,11 +229,11 @@ export function MobileNativeChatComposer({
   }
 
   const modes = mobileNativeChatComposerModes({
-    options: readOnly ? undefined : sessionOptions?.controller,
+    options: sessionOptions?.controller,
     structured: structured !== null,
     editing: editSession !== undefined,
     offline,
-    goalMenu: readOnly ? undefined : goal.menu,
+    goalMenu: goal.menu,
     goalActive: goal.chip !== null,
     commands: menu.commands,
     contextUsage,
@@ -258,7 +256,7 @@ export function MobileNativeChatComposer({
     attachmentCount === 0 &&
     !isAttaching &&
     !micLive &&
-    suggestions.length === 0
+    menu.rows.length === 0
   // Idle and empty, the composer is one pill; focus, a draft, an attachment, an open picker or a context warning keeps it whole.
   const collapsed =
     composerIdle &&
@@ -278,7 +276,7 @@ export function MobileNativeChatComposer({
     snapshot: sessionOptions?.controller.snapshot,
     followUp: editSession ? null : followUp,
     steerHead: editSession ? undefined : headChord,
-    pickerOpen: suggestions.length > 0,
+    pickerOpen: menu.rows.length > 0,
     sendAlternate: () => void handleSend({ alternate: true }, true)
   })
   const composerPromptSuggestion =
@@ -289,7 +287,7 @@ export function MobileNativeChatComposer({
     <View ref={groupRef} testID="native-chat-composer-group">
       <MobileNativeChatComposerSuggestions
         anchorRef={groupRef}
-        rows={suggestions}
+        rows={menu.rows}
         onPick={menu.pick}
         onOpenBotChats={menu.openBotChats}
         nestedScrollEnabled={editSession ? true : undefined}
@@ -298,9 +296,7 @@ export function MobileNativeChatComposer({
         {editSession ? null : <MobileNativeChatMcpTray panel={structured?.mcpPanel} />}
         {orca.usageSheet}
         {goal.strip}
-        {readOnly ? null : (
-          <MobileNativeChatEdgeTabs {...{ value, onChangeText, fieldRef, hidden, editSession }} />
-        )}
+        <MobileNativeChatEdgeTabs {...{ value, onChangeText, fieldRef, hidden, editSession }} />
         <Animated.View style={[styles.bar, collapse.frame]} testID="native-chat-composer">
           <View
             style={[styles.barContent, collapsed && styles.barContentPill]}
@@ -309,20 +305,23 @@ export function MobileNativeChatComposer({
             {collapsed ? null : <MobileNativeChatContextLimitLine {...modes.context} />}
             <MobileNativeChatComposerAttachments
               {...{ images: attachments, files, imageSource }}
-              onRemoveImage={readOnly || editSession?.locked ? undefined : onRemoveAttachment}
-              onRemoveFile={readOnly || editSession?.locked ? undefined : structured?.onRemoveFile}
+              onRemoveImage={editSession?.locked ? undefined : onRemoveAttachment}
+              onRemoveFile={editSession?.locked ? undefined : structured?.onRemoveFile}
             />
             <Animated.View style={[collapse.field, collapse.fade]}>
               <MobileNativeChatComposerPromptSuggestionSurface
                 ref={fieldRef}
-                {...{ collapsed, fieldPlaceholder, mentionBots, draftScopeKey }}
+                collapsed={collapsed}
+                fieldPlaceholder={fieldPlaceholder}
                 promptSuggestion={composerPromptSuggestion}
                 onAcceptSuggestion={menu.acceptSuggestion}
                 value={menu.display.text}
                 skillToken={menu.skillToken}
+                mentionBots={mentionBots}
+                draftScopeKey={draftScopeKey}
                 onChangeText={menu.onFieldChange}
                 onKeyboardSubmit={() => {
-                  if (readOnly || menu.submit()) {
+                  if (menu.submit()) {
                     return
                   }
                   if (editSession || value.trim() !== '' || attachmentCount > 0) {
@@ -346,7 +345,7 @@ export function MobileNativeChatComposer({
                   dictation.readSelection(menu.dictationAnchor(e))
                   menu.onSelectionChange(e.nativeEvent.selection)
                 }}
-                editable={!readOnly && !editSession?.locked}
+                editable={!editSession?.locked}
               />
             </Animated.View>
             <View
@@ -358,7 +357,7 @@ export function MobileNativeChatComposer({
               >
                 <MobileNativeChatComposerAttachButton
                   onAttachImages={onAttachImages}
-                  onAttachFiles={structured?.onAttachFiles}
+                  onAttachFiles={structured ? structured.onAttachFiles : onAttachFiles}
                   structured={structured !== null}
                   isAttaching={isAttaching}
                   disabled={disabled || offline}
@@ -369,11 +368,14 @@ export function MobileNativeChatComposer({
                 {collapsed ? null : (
                   <MobileNativeChatComposerModeRow
                     fade={collapse.fade}
-                    {...{ roomReplies, sessionOptions, focused, fieldRef }}
+                    roomReplies={roomReplies}
+                    sessionOptions={sessionOptions}
                     title={tuiAgentDisplayName(agent ?? '') ?? undefined}
                     context={modes.context}
                     sendInFlight={sending || isAttaching}
                     picker={pickerState}
+                    focused={focused}
+                    fieldRef={fieldRef}
                     goalChip={goal.chip}
                   />
                 )}
@@ -406,7 +408,7 @@ export function MobileNativeChatComposer({
     <MobileNativeChatComposerAllocation
       anchorRef={groupRef}
       fieldRef={fieldRef}
-      hasMenu={suggestions.length > 0}
+      hasMenu={menu.rows.length > 0}
     >
       {content}
     </MobileNativeChatComposerAllocation>
