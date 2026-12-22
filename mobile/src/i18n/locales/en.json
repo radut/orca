@@ -301,6 +301,7 @@
       "automationsTitle": "Automations",
       "days_one": "{{count}} day",
       "days_other": "{{count}} days",
+      "hostsLoadFailed": "Couldn’t load your computers.",
       "hours_one": "{{count}} hour",
       "hours_other": "{{count}} hours",
       "idleCompactionFooter": "Compacts a large idle Claude chat before its prompt cache expires, so your next message uses less of your limit.",
@@ -308,6 +309,7 @@
       "idleStopFooter": "Ends a chat’s agent after it sits idle this long, to free memory. The chat stays; your next message starts the agent again.",
       "idleStopNever": "Never",
       "idleStopTitle": "Stop idle agents after",
+      "loadFailed": "Couldn’t load this computer’s settings.",
       "loading": "Loading…",
       "minutes_one": "{{count}} minute",
       "minutes_other": "{{count}} minutes",
@@ -321,7 +323,9 @@
       "unsupported": "Update Orca on this computer to change its settings here.",
       "usageLimitFooter": "When a usage limit resets, Orca tells the chat to continue where it left off.",
       "usageLimitTitle": "Continue after a usage limit",
-      "writeFailed": "This computer didn’t save the change. Try again."
+      "writeFailed": "This computer didn’t save the change. Try again.",
+      "writeUnconfirmed": "This computer didn’t confirm the change. Showing the settings it reports now.",
+      "writeUnconfirmedStale": "This computer didn’t confirm the change, and its settings couldn’t be reloaded. Reopen this screen to check."
     },
     "hostTerminalTheme": {
       "darkTitle": "Dark theme",
