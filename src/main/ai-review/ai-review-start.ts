@@ -25,7 +25,7 @@ export type AiReviewRunRequest = {
   origin?: string
   /** Cancel the workspace's running review and start this one, e.g. for a newer agent turn. */
   supersede?: boolean
-  /** Return the latest run unchanged when it reviewed the same diff with the same reviewers. */
+  /** Return the latest run unchanged when it reviewed the same diff with the same reviewers, prompt and origin. */
   skipIfSameDiff?: boolean
   /** In-process callers only: extra launch env per reviewer agent (e.g. a dispatch's review policy). */
   agentEnv?: AiReviewAgentEnv
@@ -33,10 +33,11 @@ export type AiReviewRunRequest = {
 
 export type AiReviewStartResult = { run: AiReviewRunStatus; skipped?: true }
 
-// A snapshot's tree alone does not fix its diff: a base such as HEAD can move, so the patch is hashed too.
-function diffHash(diff: AiReviewDiff, range: AiReviewRange): string {
+// A snapshot's tree alone does not fix its diff: a base such as HEAD can move, so the patch is hashed
+// too. The prompt is part of it, since a run under another prompt reviewed for something else.
+function diffHash(diff: AiReviewDiff, range: AiReviewRange, prompt: string | undefined): string {
   return createHash('sha256')
-    .update(JSON.stringify([range, diff.files, diff.untracked]))
+    .update(JSON.stringify([range, diff.files, diff.untracked, prompt ?? null]))
     .update('\0')
     .update(diff.patch)
     .digest('hex')
@@ -45,9 +46,14 @@ function diffHash(diff: AiReviewDiff, range: AiReviewRange): string {
 function sameReview(
   latest: AiReviewRunStatus | undefined,
   hash: string,
-  reviewerIds: readonly string[]
+  reviewerIds: readonly string[],
+  origin: string | undefined
 ): latest is AiReviewRunStatus {
   if (!latest || latest.diffHash !== hash || latest.state === 'interrupted') {
+    return false
+  }
+  // A caller reads findings by its origin, so another origin's run would show it none.
+  if (latest.origin !== origin) {
     return false
   }
   const ran = new Set(latest.reviewers.map((reviewer) => reviewer.reviewerId))
@@ -65,9 +71,10 @@ export async function startAiReview(
     throw new Error('Pick at least one reviewer.')
   }
   const diff = await collectAiReviewDiff(target.cwd, request.range, target.gitOptions)
-  const hash = diffHash(diff, request.range)
+  const promptTemplate = request.promptTemplate ?? target.hostSettings?.promptTemplate
+  const hash = diffHash(diff, request.range, promptTemplate)
   const latest = getLatestAiReviewRun(target.worktreeId)
-  if (request.skipIfSameDiff && sameReview(latest, hash, reviewerIds)) {
+  if (request.skipIfSameDiff && sameReview(latest, hash, reviewerIds, request.origin)) {
     return { run: latest, skipped: true }
   }
   // Reviewers of a snapshot read its own files, never the live working tree.
@@ -123,11 +130,6 @@ export async function startAiReview(
     isCanceled: () => canceled,
     laneId
   }
-  void executeAiReviewRun(
-    ctx,
-    reviewerIds,
-    diff,
-    request.promptTemplate ?? target.hostSettings?.promptTemplate
-  ).finally(() => snapshot?.dispose())
+  void executeAiReviewRun(ctx, reviewerIds, diff, promptTemplate).finally(() => snapshot?.dispose())
   return { run: status }
 }
