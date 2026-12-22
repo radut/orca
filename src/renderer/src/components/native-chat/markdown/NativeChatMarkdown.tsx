@@ -277,8 +277,10 @@ export function NativeChatMarkdown({
   const onLinkClick = useNativeChatLinkClick()
   const wordFadeArmed = useWordFadeArmed(fadeFrom !== undefined && fadeAnimates)
   const visualExtension = useNativeChatVisualMarkdownExtension(visualMessageId)
-  const mentionNames = withBoundBotMentions(useContext(NativeChatMentionNamesContext), content)
-  const everyone = useContext(NativeChatMentionEveryoneContext)
+  const roomNames = useContext(NativeChatMentionNamesContext)
+  const mentionNames = useMemo(() => withBoundBotMentions(roomNames, content), [roomNames, content])
+  // Names only a sent message's notes supplied chip those, never `@everyone`.
+  const everyone = useContext(NativeChatMentionEveryoneContext) && Boolean(roomNames?.length)
   // A Slack message's drawn form has its tokens drawn already.
   const chatSlackPeople = useContext(NativeChatSlackPeopleContext)
   const slackPeople = slackMentions ? null : chatSlackPeople
