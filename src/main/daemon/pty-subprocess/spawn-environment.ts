@@ -39,6 +39,8 @@ const PANE_IDENTITY_ENV_KEYS = [
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
   'ORCA_AGENT_LAUNCH_TOKEN',
+  // Program Resume (OSC 7577): each pane gets its own; an inherited token is another terminal's.
+  'OSC7577_TOKEN',
   // Not identity but equally per-spawn: an inherited copy names another launch's CLI.
   'ORCA_WSL_CLI_DIR',
   'JCODE_RUNTIME_DIR',

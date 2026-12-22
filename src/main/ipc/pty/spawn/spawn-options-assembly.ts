@@ -28,6 +28,7 @@ import { planClaudeRootLaunch } from '../../../../shared/agent-launch/permission
 import { injectTerminalProjectEnv } from './terminal-project-env'
 import { withClaudeForkResumeFallback } from './claude-fork-resume-fallback'
 import type { PtySpawnIpcArgs } from '../ipc/spawn-types'
+import { programResumeSpawnOptions } from '../../../agent-hooks/server/program-status/program-resume-records'
 
 type TrustInput = Parameters<typeof applyAgentWorkspaceTrustToSpawn>[0]
 
@@ -194,10 +195,9 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
         ? withCodexStartupImageCommand(command, shell)
         : command
   }
-  if (rootLaunch) {
-    spawnOptions.startupNotice = rootLaunch.notice
-  }
+  spawnOptions.startupNotice = rootLaunch?.notice
   applyAgentSandboxToSpawn(input, launchAgent, shell, spawnOptions)
+  Object.assign(spawnOptions, await programResumeSpawnOptions(spawnOptions, input, shell))
   if (args.worktreeId !== undefined) {
     spawnOptions.worktreeId = args.worktreeId
   }
