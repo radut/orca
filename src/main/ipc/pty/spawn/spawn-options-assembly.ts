@@ -13,6 +13,7 @@ import { withCodexStartupImageCommand } from '../../../../shared/agent-launch/st
 import { prepareOpenCodePtyLaunch } from '../../../opencode/opencode-pty-launch'
 import { planCodexNoDaemonLaunch } from '../../../pty/shell-startup/codex-no-daemon-launch-command'
 import { applyAgentWorkspaceTrustToSpawn } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
+import { applyAgentSandboxToSpawn } from '../../../agent-launch/sandbox/agent-sandbox-launch'
 import type { PtySpawnOptions } from '../../../providers/pty/provider-contract'
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import { getStartupTerminalIngressIntent } from '../host-env/terminal-startup-color-query-replies'
@@ -169,7 +170,11 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
     ...(launchAgent ? { launchAgent } : {}),
     ...(input.spawnIntent ? { spawnIntent: input.spawnIntent } : {}),
     ...(input.isNewSession ? { isNewSession: true } : {}),
-    envToDelete: input.envToDelete
+    envToDelete: input.envToDelete,
+    ...(args.commandDelivery !== undefined ? { commandDelivery: args.commandDelivery } : {}),
+    ...(args.startupCommandDelivery !== undefined
+      ? { startupCommandDelivery: args.startupCommandDelivery }
+      : {})
   }
   if (!connectionId && !input.isDaemonHostSpawn) {
     spawnOptions.codexHomePathOverride = { value: input.selectedCodexHomePath }
@@ -192,12 +197,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
   if (rootLaunch) {
     spawnOptions.startupNotice = rootLaunch.notice
   }
-  if (args.commandDelivery !== undefined) {
-    spawnOptions.commandDelivery = args.commandDelivery
-  }
-  if (args.startupCommandDelivery !== undefined) {
-    spawnOptions.startupCommandDelivery = args.startupCommandDelivery
-  }
+  applyAgentSandboxToSpawn(input, launchAgent, shell, spawnOptions)
   if (args.worktreeId !== undefined) {
     spawnOptions.worktreeId = args.worktreeId
   }
