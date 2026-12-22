@@ -37985,5 +37985,42 @@
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL distro '{{distro}}' is not running.",
     "startAndRetry": "Start and retry"
+  },
+  "agentWall": {
+    "openFailed": "This chat could not be opened.",
+    "title": "Agent wall",
+    "close": "Close agent wall",
+    "closeTooltip": "Close · Esc",
+    "empty": "No agents yet. Start one in any workspace to see it here.",
+    "noMatches": "No agents match these filters.",
+    "sidebar": {
+      "waiting_one": "{{count}} needs you",
+      "waiting_other": "{{count}} need you"
+    },
+    "state": {
+      "attention": "Needs you",
+      "working": "Working",
+      "done": "Finished",
+      "idle": "Idle",
+      "all": "All"
+    },
+    "tile": {
+      "noMessage": "Nothing written yet"
+    },
+    "search": "Search agents",
+    "stateFilter": "Show",
+    "filter": {
+      "project": "Project",
+      "clear": "Clear filters"
+    },
+    "palette": {
+      "title": "Open agent wall",
+      "description": "See every agent chat as a tile, those that need you first.",
+      "verbs": {
+        "agentWall": "agent wall",
+        "allAgents": "all agents",
+        "allChats": "all chats"
+      }
+    }
   }
 }
