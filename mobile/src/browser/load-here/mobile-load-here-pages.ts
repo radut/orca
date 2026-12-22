@@ -1,0 +1,17 @@
+// Pages this phone opened with Load here: each holds a desktop's sign-in and closes once the phone leaves it.
+const loadHerePageKeys = new Set<string>()
+
+const pageKey = (worktreeId: string, browserPageId: string): string =>
+  JSON.stringify([worktreeId, browserPageId])
+
+export function markLoadHerePage(worktreeId: string, browserPageId: string): void {
+  loadHerePageKeys.add(pageKey(worktreeId, browserPageId))
+}
+
+export function unmarkLoadHerePage(worktreeId: string, browserPageId: string): void {
+  loadHerePageKeys.delete(pageKey(worktreeId, browserPageId))
+}
+
+export function isLoadHerePage(worktreeId: string, browserPageId: string | null): boolean {
+  return browserPageId !== null && loadHerePageKeys.has(pageKey(worktreeId, browserPageId))
+}

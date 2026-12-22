@@ -7,7 +7,10 @@ import { isSameBrowserUrl } from '../../../../shared/browser/client-hosting/brow
 import type { BrowserExecutionHostKeyResolution } from './runtime-browser-client-page-adoption'
 import { BrowserError } from '../../../browser/browser-error'
 import { stripWithheldActionEffectsPage } from '../../../browser/agent-browser/agent-browser-withheld-page-text'
-import { BrowserClientAutomationMethod } from '../../../../shared/browser/client-hosting/browser-client-automation-protocol'
+import {
+  BROWSER_CLIENT_COOKIE_HANDOFF_METHOD,
+  BrowserClientAutomationMethod
+} from '../../../../shared/browser/client-hosting/browser-client-automation-protocol'
 import {
   browserClientPageRefusal,
   readableBrowserClientPageRefusal
@@ -44,7 +47,12 @@ export async function routeRuntimeBrowserClientAutomation(
   options: ClientAutomationRoute
 ): Promise<ClientHostedBrowserRpcRoute> {
   const method = BrowserClientAutomationMethod.safeParse(options.method)
-  if (!method.success || !isRecord(options.params)) {
+  // The cookie handoff is only a phone's Load here, never a routed call.
+  if (
+    !method.success ||
+    method.data === BROWSER_CLIENT_COOKIE_HANDOFF_METHOD ||
+    !isRecord(options.params)
+  ) {
     return { handled: false }
   }
   const page = await resolveTargetPage(
