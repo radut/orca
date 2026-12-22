@@ -1,4 +1,4 @@
-import { CheckCheck, Ellipsis, SquareTerminal, Trash2 } from 'lucide-react-native'
+import { CheckCheck, Ellipsis, Eye, SquareTerminal, Trash2 } from 'lucide-react-native'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { RefreshControl, View, type HostInstance } from 'react-native'
 import {
@@ -222,7 +222,17 @@ export function MobileHomeAgentsTab(props: {
         icon: Trash2,
         disabled: clearableRows.length === 0,
         onPress: clearFinished
-      }
+      },
+      ...(props.handlers.onShowHidden
+        ? [
+            {
+              id: 'show-hidden',
+              label: t('agents.options.showHidden', 'Show hidden'),
+              icon: Eye,
+              onPress: props.handlers.onShowHidden
+            }
+          ]
+        : [])
     ]
   ]
 

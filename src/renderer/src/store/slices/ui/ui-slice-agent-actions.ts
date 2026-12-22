@@ -62,6 +62,9 @@ export function createUiAgentActions(
   | 'clearManuallyUnreadTurns'
   | 'snoozedAtByPaneKey'
   | 'snoozeAgents'
+  | 'hiddenAtByPaneKey'
+  | 'hideAgents'
+  | 'showHiddenAgents'
 > {
   return {
     ...createUiActivityActions(set, get),

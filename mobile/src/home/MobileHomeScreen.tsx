@@ -60,7 +60,7 @@ export function MobileHomeScreen() {
   const signInFirst = startsWithSignIn(usePhoneAccountState())
   // A list that could not be read is empty too, but not proof that nothing is paired.
   const atStart = signInFirst && data.hostCatalogAuthoritative && data.hostCatalog.length === 0
-  const { sortedHosts, applyAgentActivity } = data
+  const { sortedHosts } = data
   useHomeSparePage(data.hostCatalogLoaded ? sortedHosts.map((host) => host.id) : [])
   const insets = useSafeAreaInsets()
   const openMobileHostEdit = useOpenMobileHostEdit()
@@ -98,7 +98,7 @@ export function MobileHomeScreen() {
   const bottomCovered = tabBarHeight + (barHeights[tab] ?? 0)
   // The pill floats over whatever screen is on top, so only a focused Home asks it to clear Home's bars.
   useMobileDictationClearance(focused && !atStart ? bottomCovered : 0)
-  const agentActions = useAgentListRowActions(bottomCovered, sortedHosts, applyAgentActivity)
+  const agentActions = useAgentListRowActions(bottomCovered, sortedHosts, data)
 
   const selectTab = useCallback((next: HomeTabId) => {
     setTab(next)

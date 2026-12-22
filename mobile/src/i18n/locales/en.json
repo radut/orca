@@ -10677,7 +10677,8 @@
       "markRead": "Mark as read",
       "markUnread": "Mark as unread",
       "clear": "Clear from list",
-      "snooze": "Snooze until next reply"
+      "snooze": "Snooze until next reply",
+      "hide": "Hide"
     },
     "groupBy": {
       "status": "Status",
@@ -10692,6 +10693,7 @@
       "unreadOnly": "Unread only",
       "markAllRead": "Mark all read",
       "clearFinished": "Clear finished",
+      "showHidden": "Show hidden",
       "more": "More"
     },
     "sections": {

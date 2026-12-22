@@ -20,12 +20,12 @@ import { isAgentPaneSetAside } from '../../../../../shared/agent-status/presenta
 
 const PUBLISH_INTERVAL_MS = 250
 
-type SetAsideMarks = Pick<AppState, 'snoozedAtByPaneKey'>
+type SetAsideMarks = Pick<AppState, 'snoozedAtByPaneKey' | 'hiddenAtByPaneKey'>
 
-/** Panes whose snooze changed; these records are small and rarely written. */
+/** Panes whose snooze or hide changed; these records are small and rarely written. */
 function changedSetAsidePanes(previous: SetAsideMarks, next: SetAsideMarks): Set<string> {
   const panes = new Set<string>()
-  for (const field of ['snoozedAtByPaneKey'] as const) {
+  for (const field of ['snoozedAtByPaneKey', 'hiddenAtByPaneKey'] as const) {
     if (previous[field] === next[field]) {
       continue
     }
@@ -91,7 +91,10 @@ function startPublisher(): Publisher {
       }
     }
     acknowledgedAt = acknowledged
-    const setAside: SetAsideMarks = { snoozedAtByPaneKey: state.snoozedAtByPaneKey }
+    const setAside: SetAsideMarks = {
+      snoozedAtByPaneKey: state.snoozedAtByPaneKey,
+      hiddenAtByPaneKey: state.hiddenAtByPaneKey
+    }
     if (setAsideAt) {
       tracker.markPanes(changedSetAsidePanes(setAsideAt, setAside))
     }
