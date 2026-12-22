@@ -3,6 +3,8 @@ import { Bot, ChevronDown } from 'lucide-react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { useAppStore } from '../../../store/index'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
@@ -65,7 +67,8 @@ export function LandingDefaultAgentItem({
     readNewAgentTabDefault(state, worktreeId)
   )
   const shortcut = useOptionalShortcutLabel('tab.newAgent')
-  const customDefaultName = useAppStore(
+  const customDefaultName = useAppStoreFields(
+    workspaceOwnerKeys,
     (state) => customAcpDefaultAgentForWorktree(state, worktreeId)?.name ?? null
   )
   const agentLabel = defaultAgent
