@@ -40,6 +40,7 @@ import {
   WorktreeCardFolderPath
 } from '../metadata/worktree-card-meta-items'
 import { WorktreeHostContextBadge } from '../host/WorktreeHostContextBadge'
+import { WorkerHostChip } from '@/components/host-run-location/WorkerHostChip'
 import { WorktreeTitleInlineRename } from '../identity/WorktreeTitleInlineRename'
 import { useWorktreeCardRolledUpUnread } from '../surface/worktree-card-title-status'
 import { WorktreeCardTitleStatus } from '../surface/worktree-card-title-status-row'
@@ -335,6 +336,9 @@ export const CARD_IDENTITY_PARTS = {
   )),
   WslBridgeOffline: part([], (_props, _children, card) => (
     <WorktreeCardWslBridgeOfflineBadge repo={card.repo} path={card.worktree.path} />
+  )),
+  WorkerHost: part([], (_props, _children, { worktree }) => (
+    <WorkerHostChip worktreeId={worktree.id} />
   )),
   DeleteQuickAction: part([], (_props, _children, card) => (
     <WorktreeCardDeleteQuickAction
