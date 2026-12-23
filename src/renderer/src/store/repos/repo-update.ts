@@ -11,6 +11,8 @@ import { normalizeRepoBadgeColor } from '../../../../shared/repository/appearanc
 import { normalizeGhAccountBinding } from '../../../../shared/github/accounts/account-binding'
 import { normalizeJiraProjectReference } from '../../../../shared/jira/jira-project-reference'
 import { sanitizeAgentWorkspaceTrustDecision } from '../../../../shared/agent-launch/permissions/agent-workspace-trust-decision'
+import { mergeAgentSandbox } from './repo-update-agent-sandbox'
+import { repoUpdateFieldDropped } from './repo-update-dropped-fields'
 import { findRepoForHost, repoMatchesHostIdentity } from './repo-host-identity'
 import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-host-identity'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
@@ -172,18 +174,7 @@ export function createRepoUpdateActions(
           ) {
             return false
           }
-          // A host from before hidden projects drops the field, which would otherwise read as hidden.
-          if (
-            sanitizedUpdates.hiddenAt !== undefined &&
-            (updatedRepo?.hiddenAt ?? null) !== sanitizedUpdates.hiddenAt
-          ) {
-            return false
-          }
-          // A host from before per-repo browser profiles drops the field and still answers with its row.
-          if (
-            sanitizedUpdates.browserProfileId !== undefined &&
-            (updatedRepo?.browserProfileId ?? null) !== sanitizedUpdates.browserProfileId
-          ) {
+          if (repoUpdateFieldDropped(sanitizedUpdates, updatedRepo)) {
             return false
           }
           set((s) => {
@@ -217,6 +208,7 @@ export function createRepoUpdateActions(
                 browserProfileId,
                 claudeAccountId,
                 codexAccountId,
+                agentSandbox,
                 ...updatesWithoutClearSentinels
               } = sanitizedUpdates
               mergedRepo = { ...mergedRepo, ...updatesWithoutClearSentinels }
@@ -276,6 +268,7 @@ export function createRepoUpdateActions(
                 mergedRepo = { ...mergedRepo, browserProfileId }
               }
               mergedRepo = withAgentAccountPins(mergedRepo, { claudeAccountId, codexAccountId })
+              mergedRepo = mergeAgentSandbox(mergedRepo, agentSandbox)
               return s.githubSourceCollections?.adopt(mergedRepo) ?? mergedRepo
             })
             return {
