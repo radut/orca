@@ -38452,5 +38452,20 @@
       "stop": "Stop the run",
       "title": "{{step}} is waiting for you"
     }
+  },
+  "workspacePorts": {
+    "share": {
+      "create": "Share Link",
+      "copyAgain": "Copy Share Link",
+      "revoke": "Stop Sharing",
+      "until": "Shared until {{time}}",
+      "copied": "Copied a share link for port {{port}}",
+      "copiedDetail": "Paired desktops and teammates can open it until {{time}}.",
+      "failed": "Couldn't share port {{port}}",
+      "revoked": "Stopped sharing port {{port}}",
+      "revokeFailed": "Couldn't stop sharing port {{port}}",
+      "unknownHost": "Couldn't open the shared port {{port}}",
+      "unknownHostDetail": "This computer is not paired with the host that shared it, and no agent on it is shared with you."
+    }
   }
 }

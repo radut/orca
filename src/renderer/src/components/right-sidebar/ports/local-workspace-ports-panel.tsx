@@ -39,6 +39,11 @@ import type { PortForwardEntry } from '../../../../../shared/remote-runtime/ssh/
 import { useRuntimeEnvironmentCapability } from '@/runtime/rpc/compatibility/use-runtime-environment-capability'
 import { NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/workspace-ports-runtime-capabilities'
 import { appStoreActions } from '@/store/actions'
+import {
+  createPortShareLink,
+  revokePortShareLink,
+  usePortShares
+} from '@/lib/workspace-ports/port-share-actions'
 
 const NO_FORWARDS: readonly PortForwardEntry[] = []
 
@@ -239,6 +244,28 @@ export function LocalWorkspacePortsPanel({
     [forwardedKeys]
   )
   const onForwardPort = canForward ? handleForwardPort : undefined
+  // A teammate's view of a shared host never shares: only the host's owner makes links.
+  const shareTarget = sharedHost ? null : runtimeTarget
+  const shares = usePortShares(isVisible ? shareTarget : null)
+  const handleSharePort = useCallback(
+    (port: WorkspacePort) => {
+      if (shareTarget) {
+        void createPortShareLink(shareTarget, port.port)
+      }
+    },
+    [shareTarget]
+  )
+  const handleRevokePortShare = useCallback(
+    (port: WorkspacePort) => {
+      if (shareTarget) {
+        void revokePortShareLink(shareTarget, port.port)
+      }
+    },
+    [shareTarget]
+  )
+  const portShareProps = shareTarget
+    ? { shares, onSharePort: handleSharePort, onRevokePortShare: handleRevokePortShare }
+    : {}
 
   const { activePorts, otherWorkspacePorts, externalPorts } = useMemo(
     () => getLocalWorkspacePortSections(displayScan, activeRepoId, activeWorktree?.id),
@@ -329,6 +356,7 @@ export function LocalWorkspacePortsPanel({
             onOpenInBrowser={handleOpenPortInBrowser}
             onForwardPort={onForwardPort}
             isPortForwarded={isPortForwarded}
+            {...portShareProps}
           />
           <LocalPortSection
             id="other"
@@ -341,6 +369,7 @@ export function LocalWorkspacePortsPanel({
             onOpenInBrowser={handleOpenPortInBrowser}
             onForwardPort={onForwardPort}
             isPortForwarded={isPortForwarded}
+            {...portShareProps}
           />
           <LocalPortSection
             id="external"
@@ -353,6 +382,7 @@ export function LocalWorkspacePortsPanel({
             onOpenInBrowser={handleOpenPortInBrowser}
             onForwardPort={onForwardPort}
             isPortForwarded={isPortForwarded}
+            {...portShareProps}
           />
         </>
       )}
