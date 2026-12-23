@@ -3817,6 +3817,21 @@
       "accessGrantsDisabled": "Creating new access links is turned off on this device. You can still remove existing access.",
       "pairingLinksTitle": "Pairing links are turned off",
       "pairingLinksHelp": "Managed by your organization. Adding hosts from pairing links is turned off on this device."
+    },
+    "repositoryToolAllowlist": {
+      "title": "Tool allowlist",
+      "description": "Claude chats in this project run listed tools without asking. It applies only where the chat would ask (Ask, Accept edits, Auto); Full access and questions to you are unchanged.",
+      "keywordPermissions": "permissions",
+      "keywordTools": "tools",
+      "keywordMcp": "MCP",
+      "unmatched": "Other tools",
+      "ask": "Ask",
+      "deny": "Refuse",
+      "format": "One tool name per line, as Claude names it (Bash, Edit, mcp__server__tool). mcp__server covers all of that server’s tools.",
+      "claude": "Claude",
+      "claudeOverride": "Claude tool list",
+      "useProject": "Project list",
+      "ownList": "Own list"
     }
   },
   "menu": {
