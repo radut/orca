@@ -11,6 +11,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ChatPermissionSetting } from './ChatPermissionSetting'
 import { NativeChatShellEnvironmentSetting } from './NativeChatShellEnvironmentSetting'
 import { NativeChatIdleStopSetting } from './NativeChatIdleStopSetting'
+import { NativeChatAgentAutoRestartSetting } from './NativeChatAgentAutoRestartSetting'
 import { NativeChatSendShortcutSetting } from './NativeChatSendShortcutSetting'
 import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-shortcut-label'
 import { nativeChatSendShortcut } from '../../../../../shared/native-chat/input/composer/native-chat-send-shortcut'
@@ -65,6 +66,7 @@ export function ChatBehaviorSetting({
       ? [getChatPermissionSearchEntry(typedPermissions)]
       : []),
     entries.resumeOnRestart,
+    entries.agentAutoRestart,
     entries.idleStop,
     ...(hostContinuesUsageLimits ? [entries.autoContinueAfterUsageLimit] : []),
     entries.idleCompaction,
@@ -122,6 +124,12 @@ export function ChatBehaviorSetting({
           }
         />
       </SearchableSetting>
+      <NativeChatAgentAutoRestartSetting
+        entry={entries.agentAutoRestart}
+        settings={settings}
+        updateSettings={updateSettings}
+        forceVisible={forceVisible}
+      />
       <SearchableSetting
         {...entries.idleStop}
         id={entries.idleStop.targetSectionId}
