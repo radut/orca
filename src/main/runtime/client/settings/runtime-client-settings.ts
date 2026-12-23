@@ -1,8 +1,10 @@
 import { publishedLegacyChatPermissionMode } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import * as managedAgents from '../../../orca-profiles/managed-policy/managed-runtime-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { SharingUnavailableOnHostError } from '../../../../shared/remote-runtime/host-status/sharing-unavailable-on-host'
-import { isTeamFeatureBlocked } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import {
+  artifactSharingHostBlock,
+  assertArtifactSharingSwitchEditable
+} from '../../../artifacts/artifact-sharing-host-policy'
 import { applyPRBotAuthorOverride } from '../../../../shared/source-control/review-comments/pr-bot-author-overrides'
 import { TASK_PROVIDERS } from '../../../../shared/work-items/task-providers'
 import {
@@ -117,13 +119,7 @@ export class RuntimeClientSettingsController {
       floatingTerminalNewTabMenuLayout: normalizeNewTabMenuLayout(
         settings.floatingTerminalNewTabMenuLayout
       ),
-      ...(this.sharingServices?.artifacts() === false
-        ? {}
-        : {
-            artifactSharingBlockedByTeam: isTeamFeatureBlocked(
-              ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing
-            )
-          }),
+      ...(this.sharingServices?.artifacts() === false ? {} : artifactSharingHostBlock()),
       worktreeVisibilityDefaults: settings.worktreeVisibilityDefaults ?? { external: 'hide' },
       workspaceCleanupPolicy: settings.workspaceCleanupPolicy ?? getDefaultWorkspaceCleanupRules(),
       machineName: settings.machineName ?? '',
@@ -163,9 +159,7 @@ export class RuntimeClientSettingsController {
       if (this.sharingServices?.artifacts() === false) {
         throw new SharingUnavailableOnHostError('artifacts')
       }
-      if (isTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)) {
-        throw new Error('Artifact sharing is turned off by your team.')
-      }
+      assertArtifactSharingSwitchEditable()
     }
     assertWindowMaterial(updates.windowMaterial)
     const heldProof = hookReconcile.pendingBirthProof()

@@ -1,6 +1,9 @@
-import type {
-  OrcaManagedPolicy,
-  OrcaManagedPolicyLoadState
+import {
+  ORCA_MANAGED_FEATURE_SWITCHES,
+  type OrcaManagedFeatureSwitch,
+  type OrcaManagedFeatureSwitches,
+  type OrcaManagedPolicy,
+  type OrcaManagedPolicyLoadState
 } from '../../../shared/orca-profiles/orca-managed-policy'
 import { loadManagedPolicy } from './managed-policy-reader'
 
@@ -26,6 +29,20 @@ export function getManagedPolicyState(): OrcaManagedPolicyLoadState {
 
 export function getActiveManagedPolicy(): OrcaManagedPolicy | undefined {
   return currentState.status === 'active' ? currentState.policy : undefined
+}
+
+export function isManagedFeatureSwitchOn(name: OrcaManagedFeatureSwitch): boolean {
+  return getActiveManagedPolicy()?.[name] === true
+}
+
+export function getManagedFeatureSwitches(): OrcaManagedFeatureSwitches | undefined {
+  const switches: OrcaManagedFeatureSwitches = {}
+  for (const name of ORCA_MANAGED_FEATURE_SWITCHES) {
+    if (isManagedFeatureSwitchOn(name)) {
+      switches[name] = true
+    }
+  }
+  return Object.keys(switches).length > 0 ? switches : undefined
 }
 
 /** True whenever an OS managed policy is present (active OR malformed/fail-closed). */

@@ -12,6 +12,8 @@ import { MobilePairingLocalPathSwitch } from '../../../mobile/MobilePairingLocal
 import { useMobilePairingRelayLocalPath } from '../../../mobile/use-mobile-pairing-relay-local-path'
 import type { PairingNetworkInterface } from '../../../../../../shared/remote-runtime/pairing/pairing-address-auto-selection'
 import type { MobilePairingConnectionMode } from '../../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
+import { useManagedFeatureSwitch } from '@/lib/orca-team-policy'
+import { ManagedByOrganizationRow } from '../../form-controls/ManagedByOrganizationRow'
 
 type MobilePairingSetupSectionProps = {
   connectionMode: MobilePairingConnectionMode
@@ -57,10 +59,21 @@ export function MobilePairingSetupSection({
   const t = useTranslate()
   const usingRelay = connectionMode === 'automatic'
   const relayLocalPath = useMobilePairingRelayLocalPath()
+  const pairingManaged = useManagedFeatureSwitch('disableRemotePairing')
   const [addressDisclosureOpen, setAddressDisclosureOpen] = useState(false)
   const addressRevealRef = useSettingsTargetReveal<HTMLDivElement>(() =>
     setAddressDisclosureOpen(true)
   )
+  if (pairingManaged) {
+    return (
+      <ManagedByOrganizationRow
+        description={t(
+          'settings.managedPolicy.pairingDisabled',
+          'Pairing new devices is turned off on this device. Devices paired before stay listed below.'
+        )}
+      />
+    )
+  }
   // Render search/custom-address pickers outright; a collapse trigger cannot close pinned-open state.
   const addressDisclosurePinned = addressDisclosureForcedOpen || selectedAddressIsCustom
   // Relay can use main’s default LAN endpoint; LAN-only requires an explicit reachable address.
