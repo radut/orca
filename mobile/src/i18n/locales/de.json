@@ -334,7 +334,19 @@
       "openOnNamed": "Wird auf {{device}} angezeigt",
       "openOn": "Wird auf einem anderen Computer angezeigt",
       "offlineNamed": "{{device}} ist offline",
-      "offline": "Der Computer, der diese Seite anzeigt, ist offline"
+      "offline": "Der Computer, der diese Seite anzeigt, ist offline",
+      "seeScreenshotNamed": "Screenshot von {{device}} ansehen",
+      "seeScreenshot": "Screenshot ansehen",
+      "loadHere": "Hier laden",
+      "loadHereNoteNamed": "Öffnet sich hier mit deiner Anmeldung von {{device}}. Nur du siehst die Seite, und sie wird geschlossen, wenn du sie verlässt.",
+      "loadHereNote": "Öffnet sich hier mit deiner Anmeldung vom anderen Computer. Nur du siehst die Seite, und sie wird geschlossen, wenn du sie verlässt.",
+      "screenshotFromNamed": "Von {{device}} um {{time}}",
+      "screenshotAt": "Aufgenommen um {{time}}",
+      "screenshotCapturing": "Wird aufgenommen…",
+      "refreshScreenshot": "Screenshot aktualisieren",
+      "screenshotFailed": "Screenshot konnte nicht abgerufen werden",
+      "signInNotCopiedNamed": "Ohne die Anmeldung von {{device}} geöffnet",
+      "signInNotCopied": "Ohne die Anmeldung geöffnet"
     },
     "addressField": {
       "urlPlaceholder": "URL"
