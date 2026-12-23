@@ -22,6 +22,7 @@ import type { ResumedAgentSession } from './agent-session-resume-claims'
 import { worktreeIdsEqual } from '../../../../shared/worktree/id'
 import { WslHostWindowsOnlyAgentError } from '../../terminal/launch/wsl-host-agent-terminal-launch'
 import { withAgentSessionAccountEnv } from '../../agent-session/environment/agent-session-account-env'
+import { withoutStoppedPaneTerminal } from './stopped-pane-terminal'
 
 export type AgentSessionResumeRefusal =
   | 'window_owns_wake'
@@ -256,28 +257,13 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
     leafId: string,
     ptyId: string
   ): void {
-    const snapshot = this.mobileSessionTabsByWorktree.get(worktreeId)
-    let changed = false
-    const tabs = snapshot?.tabs.map((tab) => {
-      if (tab.type !== 'terminal' || tab.parentTabId !== tabId) {
-        return tab
-      }
-      const own = tab.leafId === leafId && tab.ptyId === ptyId
-      const layout = tab.parentLayout
-      const inLayout = layout?.ptyIdsByLeafId?.[leafId] === ptyId
-      if (!own && !inLayout) {
-        return tab
-      }
-      changed = true
-      const { [leafId]: _stopped, ...ptyIdsByLeafId } = layout?.ptyIdsByLeafId ?? {}
-      return {
-        ...tab,
-        ...(own ? { ptyId: null, incarnationId: null } : {}),
-        ...(layout && inLayout ? { parentLayout: { ...layout, ptyIdsByLeafId } } : {})
-      }
+    const next = withoutStoppedPaneTerminal(this.mobileSessionTabsByWorktree.get(worktreeId), {
+      tabId,
+      leafId,
+      ptyId
     })
-    if (snapshot && tabs && changed) {
-      this.storeMobileSessionSnapshot(worktreeId, { ...snapshot, tabs })
+    if (next) {
+      this.storeMobileSessionSnapshot(worktreeId, next)
       this.scheduleMobileSessionTabsChanged(worktreeId)
     }
   }
