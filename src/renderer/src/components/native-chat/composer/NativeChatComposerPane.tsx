@@ -221,10 +221,11 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
     const sessionOptions = useNativeChatComposerSessionOptions({
       ...ptyCommandTarget,
       terminalTabId,
+      structuredTransport,
+      isWorking,
       targetPtyId,
       onSwitchToTerminal,
-      paneKey,
-      structuredTransport
+      paneKey
     })
 
     // What every send does to the box once it takes the draft.
@@ -402,8 +403,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             onPaste={handlePasteEvent}
             pickerListboxId={picker.listboxId}
             onChoosePickerItem={goalMode.interceptPick(orcaCommands.interceptPick(completeItem))}
-            goalMode={goalMode}
-            onRetrySkills={picker.retrySkills}
+            {...{ goalMode, onRetrySkills: picker.retrySkills }}
             onChooseMentionFile={mentions.chooseMention}
             onRemoveImageAttachment={attachments.removeImageAttachment}
             onAttach={fileDrops.pickAttachments}
