@@ -142,6 +142,11 @@ export function fleetEventText(t: FleetTranslate, event: FleetEvent): string {
     case 'worker_moved':
     case 'worker_resumed':
       return fleetMoveText(t, event, here)
+    case 'worker_move_failed':
+      return t('fleet.event.queuedMoveFailed', 'A queued move to {{to}} did not run: {{reason}}', {
+        to: event.toName ?? here,
+        reason
+      })
     case 'pool_member_created':
       return t('fleet.event.poolGrew', 'Pool {{pool}} grew: {{name}}', {
         pool: event.pool ?? '',
