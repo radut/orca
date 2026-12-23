@@ -1386,6 +1386,12 @@
         "antigravityToggleDescription": "Abonnementnutzung für den aktiven Arbeitsbereich.",
         "copilotToggleDescription": "Verbleibende KI-Credits deines Copilot-CLI-Kontos.",
         "deepseekToggleDescription": "API-Prepaid-Guthaben.",
+        "hostUsageTitle": "Host-Auslastung",
+        "hostUsageDescription": "CPU, Arbeitsspeicher und freien Speicherplatz des Hosts anzeigen, auf dem der aktive Arbeitsbereich läuft.",
+        "hostUsageKeywordCpu": "cpu",
+        "hostUsageKeywordRam": "ram",
+        "hostUsageKeywordDisk": "festplatte",
+        "hostUsageToggleDescription": "CPU-Last, Arbeitsspeicher und freien Speicherplatz des aktiven Hosts anzeigen. Klicke darauf für Details.",
         "mistralVibeToggleDescription": "Monatsbudget aus der Vibe-CLI."
       },
       "menuBarIcon": {
@@ -35871,6 +35877,22 @@
       "blockedUntilReset": "Gesperrt, bis das Limit ({{window}}) in {{duration}} zurückgesetzt wird",
       "blockedUntilResetUnknown": "Gesperrt, bis das Limit ({{window}}) zurückgesetzt wird",
       "cursorModelsPool": "Cursor-Modelle"
+    },
+    "hostUsage": {
+      "thisComputer": "Dieser Computer",
+      "cpuShort": "CPU {{value}} %",
+      "ramShort": "RAM {{value}}",
+      "diskShort": "{{value}} frei",
+      "aria": "Host-Auslastung auf {{host}}: {{summary}}",
+      "tooltip": "Auslastung auf {{host}}",
+      "cpuLabel": "CPUs",
+      "loadLabel": "Last (1 Min.)",
+      "ramLabel": "Arbeitsspeicher",
+      "ramDetail": "{{used}} von {{total}} belegt",
+      "diskLabel": "Freier Speicherplatz",
+      "agentsLabel": "Laufende Agenten",
+      "openInFleet": "In Fleet anzeigen",
+      "menuItem": "Host-Auslastung"
     }
   },
   "workspaceCleanup": {
