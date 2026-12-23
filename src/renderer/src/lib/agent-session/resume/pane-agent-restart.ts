@@ -110,7 +110,14 @@ export function getLastPaneAgent(
   state: AppState,
   paneKey: string
 ): { agent: TuiAgent; sessionId: string | null } | null {
-  const entry = state.agentStatusByPaneKey.get(paneKey)
+  return lastPaneAgentOf(paneKey, state.agentStatusByPaneKey.get(paneKey))
+}
+
+/** The same, from the pane's own status row, for a reader that subscribes to that row alone. */
+export function lastPaneAgentOf(
+  paneKey: string,
+  entry: ReturnType<AppState['agentStatusByPaneKey']['get']>
+): { agent: TuiAgent; sessionId: string | null } | null {
   if (entry && isTuiAgent(entry.agentType)) {
     const session = normalizeAgentProviderSession(entry.providerSession)
     const remembered = lastRunningByPaneKey.get(paneKey)
@@ -202,6 +209,7 @@ export async function restartPaneAgent(
   const pane = parsePaneKey(request.paneKey)
   const executor = pane ? executors.get(pane.tabId) : undefined
   const state = useAppStore.getState()
+  // A teammate's viewed workspace is theirs: its panes restart on their own Orca.
   const tabEntry = pane
     ? ownWorkspaceEntries(state.tabsByWorktree)
         .map(([worktreeId, tabs]) => ({ worktreeId, tab: tabs.find((t) => t.id === pane.tabId) }))
@@ -209,6 +217,13 @@ export async function restartPaneAgent(
     : undefined
   if (!pane || !executor || !tabEntry?.tab) {
     return refuse('pane_unavailable')
+  }
+  // Phones see no exit code, so a suspended agent's resume is refused here, where the pane is known.
+  if (
+    request.mode === 'resume' &&
+    state.paneForegroundAgentByPaneKey[request.paneKey]?.suspendedAgent
+  ) {
+    return refuse('suspended')
   }
   // Why: restarting here would only reattach to the host's live shell, never stopping it.
   const hostTerminal = executor.hostTerminal(pane.leafId)
@@ -228,7 +243,11 @@ export async function restartPaneAgent(
   let startup: PaneAgentRestartStartup | null
   try {
     if (request.mode === 'fresh') {
-      startup = buildPaneAgentFreshStartup(source.agent, target, source.launchConfig)
+      startup = buildPaneAgentFreshStartup(
+        source.agent,
+        target,
+        withLaunchModelArgs(source.launchConfig)
+      )
     } else {
       const { providerSession, agent } = source
       if (!providerSession || !isResumableTuiAgent(agent)) {
@@ -236,10 +255,6 @@ export async function restartPaneAgent(
       }
       if (isSessionHeldByAnotherPane(state, request.paneKey, providerSession.id)) {
         return refuse('held_elsewhere')
-      }
-      // Phones see no exit code, so a suspended agent's resume is refused here, where the pane is known.
-      if (state.paneForegroundAgentByPaneKey[request.paneKey]?.suspendedAgent) {
-        return refuse('suspended')
       }
       // The pane's own Resume relaunches with the model it was started with, not only its session.
       startup = buildPaneAgentResumeStartup(
