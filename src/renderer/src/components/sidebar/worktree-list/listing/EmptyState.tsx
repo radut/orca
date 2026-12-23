@@ -7,10 +7,11 @@ import {
   openProjectWindowCreateComposer
 } from '@/lib/workspace/creation/project-window-create-target'
 import { appStoreActions } from '@/store/actions'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { everyUserProjectHidden } from '../../../../../../shared/project/catalog/hidden-projects'
 import type { ProjectWindowScope } from '../../../../../../shared/sidebar-list/project-window-scope'
 import { watchHeldRename } from '../navigation/watch-pending-sidebar-rename'
+import { selectHasListedWorkspaces } from './sidebar-empty-state-gate'
 
 export function SidebarWorktreeListEmptyState({
   hasFilters,
@@ -34,6 +35,10 @@ export function SidebarWorktreeListEmptyState({
         ? watchHeldRename(() => appStoreActions.clearPendingRevealWorktreeId(rename))
         : undefined,
     [rename]
+  )
+  const hasListedWorkspaces = useAppStoreFields(
+    ['startupWorktreeRefreshCompleted', 'hasAppliedWorktreeListing', 'folderWorkspaces'],
+    selectHasListedWorkspaces
   )
   const projectScope = projectWindowScope?.kind === 'project' ? projectWindowScope : null
   const scopedRepo = useMemo(
@@ -79,7 +84,7 @@ export function SidebarWorktreeListEmptyState({
               )}
             </span>
           )}
-          {hasFilters ? (
+          {hasFilters && hasListedWorkspaces ? (
             <Button
               variant="secondary"
               size="xs"
