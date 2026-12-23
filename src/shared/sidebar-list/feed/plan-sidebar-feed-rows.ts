@@ -36,9 +36,10 @@ import type { HostSectionOption, HostSectionRow } from '../hosts/host-section-ro
 import type { PinnedWorktreeDisplayPolicy, Row, WorktreeGroupBy } from '../row-types'
 import type { SidebarFeedWindowExtras } from '../sidebar-feed-extras'
 import type { SidebarFeedDomains } from './sidebar-feed-domains'
+import { feedPendingCreations } from './sidebar-feed-pending-creations'
 import { planSidebarRows } from '../sidebar-row-plan'
 import {
-  selectVisibleSidebarWorktrees,
+  selectVisibleSidebarWorktreesMarkingHidden,
   withoutBotListedWorktrees
 } from '../selection/visible-worktrees'
 import { isIdleWorkspaceActivity } from '../feed-facts/workspace-activity-facts'
@@ -89,6 +90,7 @@ export type SidebarFeedRows = {
 
 export type SidebarFeedPlan = {
   visibleWorktrees: Worktree[]
+  filterHiddenIdentities: ReadonlySet<string>
   plan: ReturnType<typeof planSidebarRows>
   worktreeMap: Map<string, Worktree>
   lineageById: Record<string, WorktreeLineage>
@@ -166,49 +168,51 @@ export function planSidebarFeedRows(
   const resolveWorktreeHostId = (worktree: Worktree): ExecutionHostId =>
     feedWorktreeHostId(index, worktree, defaultHostId) ?? defaultHostId
 
-  const everyVisibleWorktree = selectVisibleSidebarWorktrees({
-    rows: ownershipFilter.filterWorktrees(
-      isTabScope
-        ? scopedWorktrees
-        : withoutBotListedWorktrees(scopedWorktrees, extras.botListedWorktreeIdentities),
-      resolveWorktreeHostId
-    ),
-    ancestorByIdentity: ownershipFilter.filterAncestors(
-      scopedAncestorByIdentity,
-      resolveWorktreeHostId
-    ),
-    botListedWorktreeIdentities: isTabScope ? undefined : extras.botListedWorktreeIdentities,
-    rankOf: (worktree) => rankByIdentity.get(getWorktreeHostIdentity(worktree)),
-    filters: effectiveFilters,
-    facts: {
-      isArchived: (worktree) => worktree.isArchived,
-      ...hiddenProjectRowFacts(hiddenProjects),
-      isFolderWorkspace: () => false,
-      repoId: (worktree) => worktree.repoId,
-      hostId: (worktree) => feedWorktreeHostId(index, worktree, defaultHostId),
-      isOtherClient: (worktree) =>
-        isWorkspaceOwnedBySomeoneElse(worktree, pairedDeviceIdsByEnvironment),
-      isDefaultBranch: (worktree) => factsOf(worktree)?.defaultBranch === true,
-      isAutomationCreated: (worktree) => factsOf(worktree)?.automationCreated === true,
-      isCliCreated: (worktree) => factsOf(worktree)?.cliCreated === true,
-      isDetachedHead: (worktree) => factsOf(worktree)?.detachedHead === true,
-      ...worktreeFacts(view.workspaceStatuses),
-      isSleeping: (worktree) => {
-        if (ownershipFilter.isWorktreeForeignOwned(worktree, resolveWorktreeHostId(worktree))) {
-          return false
+  const { worktrees: everyVisibleWorktree, filterHiddenIdentities } =
+    selectVisibleSidebarWorktreesMarkingHidden({
+      rows: ownershipFilter.filterWorktrees(
+        isTabScope
+          ? scopedWorktrees
+          : withoutBotListedWorktrees(scopedWorktrees, extras.botListedWorktreeIdentities),
+        resolveWorktreeHostId
+      ),
+      ancestorByIdentity: ownershipFilter.filterAncestors(
+        scopedAncestorByIdentity,
+        resolveWorktreeHostId
+      ),
+      botListedWorktreeIdentities: isTabScope ? undefined : extras.botListedWorktreeIdentities,
+      rankOf: (worktree) => rankByIdentity.get(getWorktreeHostIdentity(worktree)),
+      filters: effectiveFilters,
+      facts: {
+        isArchived: (worktree) => worktree.isArchived,
+        ...hiddenProjectRowFacts(hiddenProjects),
+        isFolderWorkspace: () => false,
+        repoId: (worktree) => worktree.repoId,
+        hostId: (worktree) => feedWorktreeHostId(index, worktree, defaultHostId),
+        isOtherClient: (worktree) =>
+          isWorkspaceOwnedBySomeoneElse(worktree, pairedDeviceIdsByEnvironment),
+        isDefaultBranch: (worktree) => factsOf(worktree)?.defaultBranch === true,
+        isAutomationCreated: (worktree) => factsOf(worktree)?.automationCreated === true,
+        isCliCreated: (worktree) => factsOf(worktree)?.cliCreated === true,
+        isDetachedHead: (worktree) => factsOf(worktree)?.detachedHead === true,
+        ...worktreeFacts(view.workspaceStatuses),
+        isSleeping: (worktree) => {
+          if (ownershipFilter.isWorktreeForeignOwned(worktree, resolveWorktreeHostId(worktree))) {
+            return false
+          }
+          const identity = getWorktreeHostIdentity(worktree)
+          const activity = domains.activity.get(identity)
+          return !retained.has(identity) && (!activity || isIdleWorkspaceActivity(activity))
         }
-        const identity = getWorktreeHostIdentity(worktree)
-        const activity = domains.activity.get(identity)
-        return !retained.has(identity) && (!activity || isIdleWorkspaceActivity(activity))
-      }
-    },
-    worktreeLineageById: lineageById,
-    lineageParentIdentities: index.lineageParentIdentities,
-    isFolderProjectAnchor: hiddenProjects.isFolderProjectAnchor,
-    filterRepoIds: effectiveFilters.filterRepoIds,
-    preserveLineageParentOrder: view.sortBy === 'manual',
-    forcedVisibleWorktreeIds
-  })
+      },
+      worktreeLineageById: lineageById,
+      lineageParentIdentities: index.lineageParentIdentities,
+      isFolderProjectAnchor: hiddenProjects.isFolderProjectAnchor,
+      filterRepoIds: effectiveFilters.filterRepoIds,
+      preserveLineageParentOrder: view.sortBy === 'manual',
+      forcedVisibleWorktreeIds,
+      forcedVisibleWorktreeIdentities: extras.forcedVisibleWorktreeIdentities
+    })
   const visibleWorktrees = withoutRelayedWslCopies(
     everyVisibleWorktree,
     getWorktreeHostIdentity,
@@ -240,16 +244,7 @@ export function planSidebarFeedRows(
     getFolderWorkspaceHostIdentity,
     relayedWslCopies
   )
-  const listed = new Set(workspaces.map((entry) => entry.worktree.id))
-  const pendingCreations =
-    projectWindowScope?.kind === 'pending'
-      ? []
-      : [...domains.creations].flatMap(([creationId, creation]) =>
-          (creation.worktreeId !== undefined && listed.has(creation.worktreeId)) ||
-          (projectWindowScope?.kind === 'project' && creation.repoId !== projectWindowScope.repoId)
-            ? []
-            : [{ creationId, repoId: creation.repoId }]
-        )
+  const pendingCreations = feedPendingCreations(domains, workspaces, projectWindowScope)
   const hostOptions = buildFeedHostOptions(domains, repos, view)
   const placeholderRepoIds = projectWindowScope
     ? new Set<string>()
@@ -299,6 +294,7 @@ export function planSidebarFeedRows(
   })
   return {
     visibleWorktrees,
+    filterHiddenIdentities,
     plan,
     worktreeMap,
     lineageById,
