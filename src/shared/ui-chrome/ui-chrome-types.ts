@@ -1,7 +1,14 @@
 import type { LinearConcreteWorkspaceId } from '../linear/workspace-types'
 import type { LinearCustomViewModel } from '../linear/project-types'
 
-export type TaskViewPresetId = 'all' | 'issues' | 'review' | 'my-issues' | 'my-prs' | 'prs'
+export type TaskViewPresetId =
+  | 'all'
+  | 'issues'
+  | 'review'
+  | 'my-issues'
+  | 'my-prs'
+  | 'prs'
+  | 'inbox'
 
 export type OpenInApplication = {
   id: string

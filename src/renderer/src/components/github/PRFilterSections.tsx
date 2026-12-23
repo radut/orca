@@ -20,6 +20,7 @@ export type PRFilterChange = {
   selection?: { qualifier: 'authors' | 'labels'; value: string; selected: boolean }
   state?: 'open' | 'closed' | 'merged' | 'all'
   draft?: boolean
+  inbox?: boolean
 }
 
 export type SectionKey = 'author' | 'label' | 'reviewer' | 'assignee'
