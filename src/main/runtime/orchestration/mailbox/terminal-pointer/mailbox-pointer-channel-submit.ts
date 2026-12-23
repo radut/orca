@@ -10,8 +10,12 @@ import type {
 
 /** `refused`: the prompt never reached the agent; `unverifiable`: it may have. */
 export type AgentPromptOutcome = 'submitted' | 'refused' | 'unverifiable'
-/** Submits a prompt as a turn of the agent's own, without typing into its terminal. */
-export type AgentPromptChannel = (text: string) => Promise<AgentPromptOutcome>
+/** Submits a prompt as a turn of the agent's own, without typing into its terminal; `isCurrent`
+ *  is asked when the agent takes it, and a stale prompt is refused instead. */
+export type AgentPromptChannel = (
+  text: string,
+  isCurrent: () => boolean
+) => Promise<AgentPromptOutcome>
 
 /** A prompt the agent declined is offered again only after this, so a refusing hook cannot spin. */
 export const REFUSED_PROMPT_RETRY_MS = 5000
@@ -36,6 +40,8 @@ export function submitPointerThroughChannel(args: {
     excludedMailbox?: string | null
   ) => void
   redrive: (mailboxHandle: string, force?: boolean) => void
+  /** Whether this terminal still owns the mailbox, as the typed path rechecks before Enter. */
+  ownsMailbox: () => boolean
 }): void {
   const { ptyId, flight, mailboxHandle, newestSequence, state } = args
   const ids = flight.stagedMessageIds
@@ -74,5 +80,8 @@ export function submitPointerThroughChannel(args: {
       args.settle(ptyId, flight, excluded)
     }
   }
-  args.channel(args.text).then(settleWith, () => settleWith('unverifiable'))
+  // A retired flight's mail may already be marked delivered by a working edge, so only a current
+  // flight refuses: its release still holds the reservation.
+  const isCurrent = (): boolean => !state.isCurrentFlight(ptyId, flight) || args.ownsMailbox()
+  args.channel(args.text, isCurrent).then(settleWith, () => settleWith('unverifiable'))
 }

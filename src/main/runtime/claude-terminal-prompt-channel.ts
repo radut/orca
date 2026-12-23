@@ -8,5 +8,5 @@ export function claudeTerminalPromptChannel(
 ): AgentPromptChannel | null {
   const mail = agentHookServer.claudeTerminalMail
   const paneKey = terminal?.paneKeys.find((key) => mail.isLive(key))
-  return paneKey ? (text) => mail.submit(paneKey, text) : null
+  return paneKey ? (text, isCurrent) => mail.submit(paneKey, text, isCurrent) : null
 }
