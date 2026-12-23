@@ -44,6 +44,7 @@ import {
   closeAdmittedEnvironmentStore,
   useInlineEnvironmentStoreForCli
 } from '../shared/remote-runtime/host-store/runtime-environment-store-execution'
+import { orcaArgvBeforeSecretCommand } from './secrets/secret-request-argv'
 
 const COMMAND_PATHS = COMMAND_SPECS.flatMap((spec) => specPaths(spec))
 
@@ -86,7 +87,7 @@ export async function runCliMain(
     argv.length === 1 && /^https?:\/\//i.test(argv[0]) ? ['open-url', '--url', argv[0]] : argv
   const parsed = normalizeCommandPositionals(
     COMMAND_SPECS,
-    parseArgs(commandArgv, COMMAND_PATHS, COMMAND_SPECS)
+    parseArgs(orcaArgvBeforeSecretCommand(commandArgv), COMMAND_PATHS, COMMAND_SPECS)
   )
   const helpPath = resolveHelpPath(parsed)
   if (helpPath !== null) {
