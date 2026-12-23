@@ -73,7 +73,14 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
   },
   handler: async (
     params,
-    { orchestrationCaller, runtime, recordMutationReceipt, orchestrationMutation, signal },
+    {
+      orchestrationCaller,
+      orchestrationCompatibilityEvidence,
+      runtime,
+      recordMutationReceipt,
+      orchestrationMutation,
+      signal
+    },
     access
   ) => {
     const db = runtime.getOrchestrationDb()
@@ -175,7 +182,10 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
       )
     }
     // Mail from a teammate on another host: the reply goes back through the Run's coordinator.
-    const teammateReply = queueTeammateReplyHome(runtime, { orchestrationCaller }, params, original)
+    const teammateReply = queueTeammateReplyHome(runtime, params, original, {
+      orchestrationCaller,
+      orchestrationCompatibilityEvidence
+    })
     if (teammateReply) {
       db.markAsRead([original.id], { kind: 'reply' })
       return recordReceiptBeforeNudge(recordMutationReceipt, teammateReply, () => {})
