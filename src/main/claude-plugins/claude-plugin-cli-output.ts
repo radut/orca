@@ -117,7 +117,7 @@ export function parseClaudeMarketplaces(stdout: string): ClaudeMarketplace[] {
 }
 
 function stripFailureMark(line: string): string {
-  return line.replace(/^\s*[✘✗×]\s*/u, '').trim()
+  return line.replace(/^\s*[\u2718\u2717\u00d7]\s*/u, '').trim()
 }
 
 /** The result line a mutating `--json` command prints last; stderr when it printed none. */
