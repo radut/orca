@@ -3455,7 +3455,9 @@
       "stillSaving": "Wird noch gespeichert…",
       "thisComputer": "Dieser Computer",
       "workspaceOptions": "Arbeitsbereichsoptionen",
-      "clearProjectFilter": "Projektfilter zurücksetzen"
+      "clearProjectFilter": "Projektfilter zurücksetzen",
+      "hideByStatus": "Nach Status ausblenden",
+      "hideStatus": "Arbeitsbereiche mit Status {{status}} ausblenden"
     },
     "hostBottomBar": {
       "workspaceOptions": "Arbeitsbereichsoptionen",
