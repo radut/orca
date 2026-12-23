@@ -1372,6 +1372,7 @@
       "windowWeekly": "주간",
       "windowWeeklyModel": "모델별 주간",
       "switchAccount": "계정 전환",
+      "switchAgent": "에이전트 전환",
       "accounts": "계정",
       "accountUnavailable": "이 채팅을 다른 계정으로 옮길 수 없습니다. 다른 에이전트에게 인계하세요.",
       "title": "사용량 한도",

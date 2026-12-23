@@ -1028,6 +1028,7 @@
       "windowWeekly": "週間",
       "windowWeeklyModel": "モデル別の週間",
       "switchAccount": "アカウントを切り替え",
+      "switchAgent": "Agent を切り替え",
       "accounts": "アカウント",
       "accountUnavailable": "このチャットは別のアカウントに移せません。別の Agent に引き継いでください。",
       "title": "使用量の上限",
