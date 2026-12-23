@@ -14,6 +14,20 @@ export const MCP_COMMAND_SPECS: CommandSpec[] = [
     examples: ['orca mcp list --json']
   },
   {
+    path: ['mcp', 'serve'],
+    summary: 'Run Orca as a stdio MCP server for outside agents and apps',
+    usage: 'orca mcp serve [--read-only] [--environment <host>]',
+    allowedFlags: [...CLI_GLOBAL_FLAGS, 'read-only'],
+    booleanFlags: ['read-only'],
+    notes: [
+      'Add it to an MCP client as a command: `claude mcp add orca -- orca mcp serve`, `codex mcp add orca -- orca mcp serve`, or `{ "command": "orca", "args": ["mcp", "serve"] }` in Cursor and others.',
+      'Tools: list_hosts, list_projects, list_workspaces, list_chats, read_chat and wait_for_chat read; start_chat, send_message and stop_chat change things and are marked so clients ask first. --read-only offers only the reading tools.',
+      'Each tool takes an optional host from list_hosts, so chats on paired Orca servers work too; --environment picks the host used when a call names none.',
+      'A started chat runs with your Orca settings for that agent, and its approvals show in Orca and on paired phones.'
+    ],
+    examples: ['orca mcp serve', 'orca mcp serve --read-only']
+  },
+  {
     path: ['mcp', 'connect'],
     summary: "Run one of this host's MCP servers over stdio for an agent's own MCP config",
     usage: 'orca mcp connect <id> --agent <agent> [--workspace <id> | --outside-workspace]',
