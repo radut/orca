@@ -22493,7 +22493,8 @@
           "clearMany_other": "Clear {{count}} Agents from List",
           "clearMany": "Clear {{count}} Agents from List",
           "markManyRead": "Mark {{count}} Agents Read",
-          "markManyUnread": "Mark {{count}} Agents Unread"
+          "markManyUnread": "Mark {{count}} Agents Unread",
+          "snooze": "Snooze Until Next Reply"
         }
       },
       "confirmation": {
@@ -38274,7 +38275,8 @@
     "projectName": "Project name",
     "agentIcon": "Agent icon",
     "timestamp": "Last activity time",
-    "status": "Status indicator"
+    "status": "Status indicator",
+    "snooze": "Snooze until next reply"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL distro '{{distro}}' is not running.",

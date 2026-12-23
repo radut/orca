@@ -1,5 +1,6 @@
 // Activity as an inbox (app rail on): it lists what is addressed to you, requests only you can move and
 // outcomes, read or not, until you clear them; never work that is merely running. Live progress stays on workspace cards.
+import { isAgentPaneSetAside } from '../../../../../shared/agent-status/presentation/agent-snooze'
 import type { AppState } from '@/store/types'
 import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -117,7 +118,9 @@ type AgentAttentionSource = Pick<
   | 'acknowledgedAgentsByPaneKey'
   | 'activityClearedAtByPaneKey'
 > &
-  Partial<Pick<AppState, 'ptyIdsByTabId' | 'runtimeAgentOrchestrationByPaneKey'>>
+  Partial<
+    Pick<AppState, 'ptyIdsByTabId' | 'runtimeAgentOrchestrationByPaneKey' | 'snoozedAtByPaneKey'>
+  >
 
 /**
  * Whether any agent waits on you or has an outcome you haven't read; stops at the first. `isBotWorkspace` says
@@ -145,7 +148,12 @@ export function hasActivityInboxAgentAttention(
   for (const [paneKey, entry] of source.agentStatusByPaneKey.entries()) {
     // Panes with no workspace row have no Activity row to clear; child workers are never listed.
     const worktreeId = projection.rowWorktree(paneKey)
-    if (!worktreeId || isChildWorkerEntry(entry) || runtimeOrchestration?.[paneKey] !== undefined) {
+    if (
+      !worktreeId ||
+      isChildWorkerEntry(entry) ||
+      runtimeOrchestration?.[paneKey] !== undefined ||
+      isAgentPaneSetAside(source, paneKey)
+    ) {
       continue
     }
     const mutedAt = Math.max(

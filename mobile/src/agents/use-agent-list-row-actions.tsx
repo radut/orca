@@ -1,4 +1,4 @@
-import { ArrowUpRight, Copy, Eye, EyeOff, Folder, X } from 'lucide-react-native'
+import { AlarmClock, ArrowUpRight, Copy, Eye, EyeOff, Folder, X } from 'lucide-react-native'
 import { useCallback, useMemo, useState } from 'react'
 import { Alert } from 'react-native'
 import { ActionSheetModal, type ActionSheetAction } from '../components/sheets/ActionSheetModal'
@@ -13,7 +13,7 @@ import type { AgentActivityFailure } from './use-agent-activity-writes'
 
 /**
  * Tap opens the agent's tab and marks it read; long-press offers it, its workspace, its title and
- * the desktop's read and clear. Shared by Feed and Agents.
+ * the desktop's read, clear and snooze. Shared by Feed and Agents.
  */
 export function useAgentListRowActions(
   toastBottomInset: number,
@@ -135,6 +135,14 @@ export function useAgentListRowActions(
           () => Alert.alert(t('agents.actions.copyFailed', 'Couldn’t copy the title'))
         )
       }
+    },
+    {
+      id: 'snooze',
+      label: t('agents.actions.snooze', 'Snooze until next reply'),
+      icon: AlarmClock,
+      disabled: row.offline,
+      hint: offlineHint,
+      onPress: () => change([row], { setAside: 'snooze' })
     },
     ...(row.clearable
       ? [
