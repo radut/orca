@@ -26,6 +26,7 @@ import { sendAgentTurn } from '../orchestration/turn-delivery/send-agent-turn'
 import { OrchestrationError } from '../orchestration/orchestration-error'
 import { resolveAgentConversation } from './agent-conversation-address'
 import { AgentConversationRefusal } from './agent-conversation-refusal'
+import type { OrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address'
 
 type SendRequest = { id: string; text: string; now?: boolean }
 
@@ -144,15 +145,17 @@ function resumedBody(
   )
 }
 
-async function admitTarget(
+/** The chat an Orca session ID names, as it runs on this host now; every refusal ends with `nothingDone`. */
+export async function resolveRunningChat(
   ctx: RpcContext,
-  request: SendRequest
-): Promise<{ target: AgentSendCheckpoint; body: AgentJournalMessageItem }> {
-  const resolved = await resolveAgentConversation(ctx.runtime, request.id)
+  id: string,
+  nothingDone: string
+): Promise<{ orcaSessionId: OrcaSessionId; sessionId: string }> {
+  const resolved = await resolveAgentConversation(ctx.runtime, id)
   if (resolved.kind === 'terminal') {
     throw new AgentConversationRefusal(
       CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This Orca host can't send to terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
+      `Agent ${resolved.orcaSessionId} is a terminal agent. This Orca host can't reach terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. ${nothingDone}`
     )
   }
   const { record, store, orcaSessionId } = resolved
@@ -162,23 +165,34 @@ async function admitTarget(
   if (running.kind === 'other-host') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${orcaSessionId} runs on another host. Send to it there, or add \`--environment <host>\`. Nothing was sent.`
+      `Agent ${orcaSessionId} runs on another host. Reach it there, or add \`--environment <host>\`. ${nothingDone}`
     )
   }
   if (running.kind === 'unverifiable') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Orca can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in Orca and try again. Nothing was sent.`
+      `Orca can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in Orca and try again. ${nothingDone}`
     )
   }
-  const { sessionId } = running
-  if (sessionId.startsWith('bot-group-')) {
+  if (running.sessionId.startsWith('bot-group-')) {
     // As the chat's own send refuses: a group member speaks through its room, for its audience.
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${orcaSessionId} belongs to a bot group. Send through the group's conversation instead. Nothing was sent.`
+      `Agent ${orcaSessionId} belongs to a bot group. Use the group's conversation instead. ${nothingDone}`
     )
   }
+  return { orcaSessionId, sessionId: running.sessionId }
+}
+
+async function admitTarget(
+  ctx: RpcContext,
+  request: SendRequest
+): Promise<{ target: AgentSendCheckpoint; body: AgentJournalMessageItem }> {
+  const { orcaSessionId, sessionId } = await resolveRunningChat(
+    ctx,
+    request.id,
+    'Nothing was sent.'
+  )
   const host = await requireInstalledStructuredHost(ctx, sessionId)
   const writable = host.deps.store.requireWritableRecord(sessionId)
   if (isBareStructuredAgentSessionClearCommand(request.text, writable.provider)) {
