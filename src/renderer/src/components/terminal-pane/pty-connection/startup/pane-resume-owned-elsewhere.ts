@@ -5,8 +5,7 @@ import type {
   SleepingAgentSessionRecord
 } from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { agentProviderSessionsEqual } from '../../../../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
-import { parsePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
-import { stablePaneHasLivePty } from '@/lib/agent-session/resume/sleeping-agent-pane-ownership'
+import { findLiveProviderSessionPaneKey } from '@/lib/agent-session/resume/live-provider-session-pane'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import type { PendingStartupCommand } from './fresh-spawn-types'
 import { paneResumeRecord } from './pane-resume-record'
@@ -16,20 +15,10 @@ const SESSION_RUNNING_ELSEWHERE_NOTICE =
 
 function providerSessionLiveInAnotherPane(resume: SleepingAgentSessionRecord): boolean {
   const state = useAppStore.getState()
-  return Array.from(state.agentStatusByPaneKey.values()).some((entry) => {
-    const pane = entry.paneKey === resume.paneKey ? null : parsePaneKey(entry.paneKey)
-    return (
-      pane !== null &&
-      entry.agentType === resume.agent &&
-      agentProviderSessionsEqual(resume.agent, entry.providerSession, resume.providerSession) &&
-      stablePaneHasLivePty(
-        pane.tabId,
-        pane.leafId,
-        state.ptyIdsByTabId,
-        state.terminalLayoutsByTabId[pane.tabId]
-      )
-    )
-  })
+  return (
+    findLiveProviderSessionPaneKey(state, resume.agent, resume.providerSession, resume.paneKey) !==
+    null
+  )
 }
 
 function providerSessionQueuedInAnotherTab(

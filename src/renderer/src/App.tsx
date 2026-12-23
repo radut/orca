@@ -12,6 +12,7 @@ import PinnedTabCloseDialog from './components/terminal-pane/layout/close/Pinned
 import RunningTerminalCloseDialog from './components/terminal-pane/layout/close/RunningTerminalCloseDialog'
 import BotFollowUpsChangeDialog from './components/bots/BotFollowUpsChangeDialog'
 import WorktreeBaseFallbackDialog from './components/sidebar/workspace-creation/base-ref-update/WorktreeBaseFallbackDialog'
+import LiveSessionResumeDialog from './components/agent-session-continuation/LiveSessionResumeDialog'
 import AccountSwitchDialog from './components/provider-accounts/account-switch/AccountSwitchDialog'
 import { UnreadDockBadgeSync } from './attention/unread/UnreadDockBadgeSync'
 import { isWebClientLocation } from './app-shell/platform/web-client-location'
@@ -226,6 +227,7 @@ function App(): React.JSX.Element {
           </LazyBackgroundService>
           {/* One account-link confirm at a time, over whatever screen the owner is on. */}
           <WorktreeBaseFallbackDialog />
+          <LiveSessionResumeDialog />
           <BotFollowUpsChangeDialog />
           <AccountSwitchDialog agent="claude" />
           <AccountSwitchDialog agent="antigravity" />
