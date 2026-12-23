@@ -10135,7 +10135,10 @@
         "keepsPrevious": "keeps the previous run’s terminal or chat",
         "row": "Session",
         "policyRow": "Close run session"
-      }
+      },
+      "ranOnHost": "Fleet worker {{host}}",
+      "ranOnAfterLost": "(after {{lost}} was lost)",
+      "ranOn": "Ran on"
     },
     "orphanIssues": {
       "hostReselection": "Edit this automation and reselect its host before running it.",
@@ -10214,7 +10217,11 @@
         "approval": "The agent is waiting for you to approve an action.",
         "signIn": "The agent is waiting for you to sign in.",
         "prompt": "The agent stopped at a prompt that needs your answer."
-      }
+      },
+      "fleetNeedsProject": "Runs on a fleet worker need a project to work in. Bind the bot to a project, or run it on this computer.",
+      "fleetNotPlaced": "No fleet worker took this run: {{reason}}",
+      "fleetWorkerLost": "The fleet worker {{host}} was lost during this run.",
+      "fleetWorkerFailed": "The run on {{host}} failed: {{reason}}"
     },
     "botTarget": {
       "fieldLabel": "Bot or project",
@@ -11299,6 +11306,21 @@
     "worker": {
       "minutes": "{{n}} min",
       "hours": "{{n}} h"
+    },
+    "runsOn": {
+      "here": "This computer",
+      "servers": "Any VM",
+      "pool": "Pool {{name}}",
+      "any": "Any fleet worker",
+      "retriesShort": "×{{times}}",
+      "lostTitle": "If the worker is lost",
+      "failRun": "Fail the run",
+      "placeAgain": "Place again ×{{times}}",
+      "detail": "Runs on a fleet worker take its logins from the credential gateway. History stays on this computer.",
+      "inChat": "Runs in its chat, on this computer.",
+      "followsBot": "Follows its agent: {{place}}",
+      "title": "Runs on",
+      "botHere": "Its automations run on {{host}}."
     }
   },
   "hostRunLocation": {
