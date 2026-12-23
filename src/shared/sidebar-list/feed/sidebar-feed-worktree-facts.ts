@@ -31,19 +31,20 @@ export function feedWorktreeRowFacts(args: {
 }): WorkspaceRowFactReader<Worktree> {
   const { domains, index, defaultHostId, factsOf, ownershipFilter, resolveWorktreeHostId } = args
   const pairedDeviceIdsByEnvironment = feedPairedDeviceIdsByEnvironment(domains)
+  const hostId = (worktree: Worktree) => feedWorktreeHostId(index, worktree, defaultHostId)
   return {
     isArchived: (worktree) => worktree.isArchived,
     ...hiddenProjectRowFacts(args.hiddenProjects),
     isFolderWorkspace: () => false,
     repoId: (worktree) => worktree.repoId,
-    hostId: (worktree) => feedWorktreeHostId(index, worktree, defaultHostId),
+    hostId,
     isOtherClient: (worktree) =>
       isWorkspaceOwnedBySomeoneElse(worktree, pairedDeviceIdsByEnvironment),
     isDefaultBranch: (worktree) => factsOf(worktree)?.defaultBranch === true,
     isAutomationCreated: (worktree) => factsOf(worktree)?.automationCreated === true,
     isCliCreated: (worktree) => factsOf(worktree)?.cliCreated === true,
     isDetachedHead: (worktree) => factsOf(worktree)?.detachedHead === true,
-    ...worktreeFacts(args.workspaceStatuses),
+    ...worktreeFacts(args.workspaceStatuses, hostId),
     isSleeping: (worktree) => {
       if (ownershipFilter.isWorktreeForeignOwned(worktree, resolveWorktreeHostId(worktree))) {
         return false

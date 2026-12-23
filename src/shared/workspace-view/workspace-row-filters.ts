@@ -1,7 +1,7 @@
-import type { ExecutionHostId } from '../execution-host/execution-host'
+import { parseExecutionHostId, type ExecutionHostId } from '../execution-host/execution-host'
 import { DONE_WORKSPACE_STATUS_ID } from '../workspace/status/workspace-status-defaults'
 import { getWorkspaceStatus } from '../workspace/status/workspace-statuses'
-import type { WorkspaceStatusDefinition, Worktree } from '../worktree/types'
+import type { WorkspaceStatus, WorkspaceStatusDefinition, Worktree } from '../worktree/types'
 import type { PersistedUIState } from '../orca-profiles/persisted-ui-state-types'
 import {
   WORKSPACE_KINDS,
@@ -82,12 +82,18 @@ export type WorkspaceRowFactReader<Row> = {
   workspaceStatus: (row: Row) => string
 }
 
-/** A worktree row's own facts for the row filters: whether it is the main checkout, and its board status. */
-export function worktreeFacts(statuses: readonly WorkspaceStatusDefinition[]) {
+/** A worktree row's own facts for the row filters: whether it is the main checkout, and its board status
+ *  (resolved on its own host when `hostIdOf` is given, as getWorkspaceStatusOnHost does). */
+export function worktreeFacts(
+  statuses: readonly WorkspaceStatusDefinition[],
+  hostIdOf?: (worktree: Worktree) => string | null | undefined
+) {
   return {
     isMainWorktree: (worktree: Pick<Worktree, 'isMainWorktree'>) => worktree.isMainWorktree,
-    workspaceStatus: (worktree: Pick<Worktree, 'workspaceStatus'>) =>
-      getWorkspaceStatus(worktree, statuses)
+    workspaceStatus: (worktree: Worktree) =>
+      hostIdOf
+        ? getWorkspaceStatusOnHost(worktree, hostIdOf(worktree), statuses)
+        : getWorkspaceStatus(worktree, statuses)
   }
 }
 
@@ -101,6 +107,20 @@ export function isHiddenByWorkspaceStatus<Row>(
     filters.hideWorkspacesByStatus &&
     filters.hiddenWorkspaceStatusIds.includes(read.workspaceStatus(row))
   )
+}
+
+/** A row's status as its own host files it. A paired runtime's row (incl. its SSH rows) keeps its id: the
+ *  listing host's columns may lack that runtime's own, and their default would misfile it. */
+export function getWorkspaceStatusOnHost(
+  row: { workspaceStatus?: WorkspaceStatus; runtimeOwnerEnvironmentId?: string },
+  hostId: string | null | undefined,
+  statuses: readonly WorkspaceStatusDefinition[]
+): string {
+  const runtimeOwned =
+    !!row.runtimeOwnerEnvironmentId?.trim() || parseExecutionHostId(hostId)?.kind === 'runtime'
+  return runtimeOwned && row.workspaceStatus
+    ? row.workspaceStatus
+    : getWorkspaceStatus(row, statuses)
 }
 
 /** Exempt the main checkout from sleeping sweeps, including detached/offline mains that may be a project’s only entry point (#8873). */
