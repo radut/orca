@@ -281,6 +281,9 @@ export class ClaudeProfileRouter {
     return readUserClaudeConfigDir(this.env)
   }
 
+  /** Trimmed but unresolved: Claude Code keys its Keychain login on the literal spelling. */
+  userConfigDirAsSet = (): string | undefined => readUserClaudeConfigDirAsSet(this.env)?.trim()
+
   private describe(accountId: string): ClaudeProfileDescriptor {
     return describeClaudeProfile(this.args.dataRoot, accountId, {
       executionHostId: 'local',
