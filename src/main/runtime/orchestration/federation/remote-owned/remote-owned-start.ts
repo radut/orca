@@ -20,6 +20,7 @@ import {
 } from '../../../rpc/methods/orchestration/worker/start/worker-retry-launch-defaults'
 import { resolveFederatedWorkerStartBudgets } from '../../../rpc/methods/orchestration/worker/start/launch/worker-start-budgets'
 import { OrchestrationError } from '../../orchestration-error'
+import { recordStartRepo } from '../../db/hosts/host-repo-store'
 import { nameRefusingComputer } from '../../../rpc/methods/orchestration/worker/start/launch/worker-agent-host-preflight'
 import { prepareWorkerStartCard } from '../../workers/launch/worker-start-card'
 import { workerLaunchAgent } from '../../workers/launch/worker-launch-observation'
@@ -38,6 +39,8 @@ import { attemptHereRetriedOnServer, withQuestionLeftHere } from './remote-owned
 import { serverSupports } from './remote-owned-capabilities'
 import { callRemoteOwnedServer } from './remote-owned-calls'
 import { resolveRemoteOwnedWorktreeLinkage } from '../cross-machine-child-parent'
+import { grantRemoteOwnedWorkerAccount } from '../../worker-accounts/worker-account-grant-send'
+import { reviewHandoutFor } from '../../worker-accounts/worker-review-grants'
 import { remoteForwardKey } from './remote-forward-caller'
 import { resolveDispatchCreator } from '../../../rpc/methods/orchestration/runs/dispatch-creator'
 import {
@@ -137,6 +140,7 @@ export async function startRemoteOwnedWorker(
   // An older CLI sends no request ID; the start still runs, but a retry cannot find it.
   const forward = remoteForwardKey(runtime, ctx, params.from, callerRequestId ?? randomUUID())!
   const taskId = existingTask?.id ?? adoptedTaskId(forward.key)
+  recordStartRepo(db, taskId, server.environmentId, params, ctx.orchestrationCaller)
   const budgets = resolveFederatedWorkerStartBudgets(params.timeoutMs)
   // Before any link is written: a Task an earlier pairing with this server placed is not reused there.
   refuseTaskOfClosedPairing(db, taskId, server)
@@ -189,6 +193,16 @@ export async function startRemoteOwnedWorker(
   let retryWarning = launch.warning
   let receipt: unknown
   try {
+    // After the reservation, so a refused start puts no login; its key makes a retry put the same one.
+    const account = await grantRemoteOwnedWorkerAccount(
+      runtime,
+      server,
+      link,
+      launch.params,
+      forward.key,
+      ctx.orchestrationCaller,
+      reviewHandoutFor(runtime, server, forward.key, launch.params)
+    )
     const called = await callRemoteStartWithRetryLaunchFallback({
       inherited: params.inheritedLaunchPreferences,
       retryWorktree: params,
@@ -197,7 +211,7 @@ export async function startRemoteOwnedWorker(
       send: ({ model, effort }) =>
         callRemoteOwnedServer(runtime, link, {
           method: 'orchestration.workerStart',
-          params: { ...baseParams, model, effort },
+          params: { ...baseParams, ...account, model, effort },
           timeoutMs: budgets.attachDeadlineMs,
           requestId: forward.key,
           whileLink: ['open']
