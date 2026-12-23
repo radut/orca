@@ -8,6 +8,7 @@ import {
 import { preflightWorkerLaunchMode } from './launch/worker-agent-host-preflight'
 import { EXISTING_WORKTREE_SETUP, placeWorkerAgent } from './placement/worker-start-agent-placement'
 import { resolveExistingWorkerWorkspace } from './placement/folder-worktree-placement'
+import { saveWorkerWorkspaceAccountPin } from './placement/worker-workspace-account-pin'
 import { resolveWorkerWorktreeCreationTarget } from './placement/worker-worktree-creation'
 import type { LocalWorkerStartRequest } from './worker-start-input'
 import {
@@ -100,6 +101,9 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<u
   })
   let { mode } = preflight
   const { launch, warning: retryLaunchWarning } = preflight
+  if (resolvedWorktree && !createsWorktree) {
+    await saveWorkerWorkspaceAccountPin(runtime, resolvedWorktree.id, params, args.callerScope)
+  }
   if (followUp?.retainedChat) {
     await runtime.ensureStructuredAgentSessionHost()
   }
