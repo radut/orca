@@ -1,4 +1,8 @@
-import { recentChatAgentRestarts } from '../../../../shared/native-chat/agent-presence/chat-agent-watchdog-policy'
+import {
+  classifyChatAgentExit,
+  nextChatAgentRestartDelay,
+  recentChatAgentRestarts
+} from '../../../../shared/native-chat/agent-presence/chat-agent-watchdog-policy'
 import type { ChatAgentWatchdogPane, ChatAgentWatchdogRecord } from './chat-agent-watchdog-types'
 
 /** The record of an agent just seen running, keeping what the pane no longer reports, or null when unchanged. */
@@ -7,10 +11,13 @@ export function chatAgentRunningRecord(
   record: ChatAgentWatchdogRecord | undefined,
   now: number
 ): ChatAgentWatchdogRecord | null {
-  const transcriptPath = pane.transcriptPath ?? record?.state.transcriptPath
+  // A path or recipe is carried forward only with its own session: never a predecessor's under a successor's ID.
+  const inherited =
+    !pane.sessionId || pane.sessionId === record?.state.sessionId ? record : undefined
+  const transcriptPath = pane.transcriptPath ?? inherited?.state.transcriptPath
   const next: ChatAgentWatchdogRecord = {
     seenPtyId: pane.ptyId,
-    launchConfig: pane.launchConfig ?? record?.launchConfig,
+    launchConfig: pane.launchConfig ?? inherited?.launchConfig,
     state: {
       phase: 'running',
       agent: pane.agent,
@@ -35,4 +42,41 @@ export function chatAgentStartedRecord(
 ): ChatAgentWatchdogRecord {
   const attempts = [...recentChatAgentRestarts(record.state.attempts, now), now]
   return { ...record, state: { ...record.state, attempts, nextAttemptAt: undefined } }
+}
+
+/** The record of an automatic attempt scheduled now, with its delay; null once the window's budget is spent. */
+export function chatAgentScheduledRecord(
+  record: ChatAgentWatchdogRecord,
+  now: number
+): { record: ChatAgentWatchdogRecord; delay: number } | null {
+  // Published pruned, so the notice's attempt number matches the delay.
+  const attempts = recentChatAgentRestarts(record.state.attempts, now)
+  const delay = nextChatAgentRestartDelay(attempts, now)
+  if (delay === null) {
+    return null
+  }
+  const state = {
+    ...record.state,
+    phase: 'restarting' as const,
+    attempts,
+    nextAttemptAt: now + delay
+  }
+  return { record: { ...record, state }, delay }
+}
+
+/** The record of an exit the shell finishes gave; null for a stopped (Ctrl+Z) agent, which holds its session
+ *  until `fg`. */
+export function chatAgentExitedRecord(
+  record: ChatAgentWatchdogRecord,
+  taken: number | null | 'suspended' | 'ended-stopped',
+  at: number
+): ChatAgentWatchdogRecord | null {
+  if (taken === 'suspended') {
+    return null
+  }
+  const exitCode = taken === 'ended-stopped' ? null : taken
+  // A stopped job ends only by a signal someone sent it (`kill %1`): ended on purpose, never restarted.
+  const cause = taken === 'ended-stopped' ? 'interrupted' : classifyChatAgentExit(exitCode)
+  const exit = { at, exitCode, cause, oom: false }
+  return { ...record, state: { ...record.state, phase: 'exited', exit } }
 }

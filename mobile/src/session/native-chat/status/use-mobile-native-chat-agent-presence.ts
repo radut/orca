@@ -47,6 +47,11 @@ export function useMobileNativeChatAgentPresence(args: {
   useLayoutEffect(() => {
     sessionIdRef.current = args.sessionId
   }, [args.sessionId])
+  // Why layout: a switched-away terminal's late answer must not land between this commit and its effect cleanup.
+  const committedTerminalRef = useRef(terminal)
+  useLayoutEffect(() => {
+    committedTerminalRef.current = terminal
+  }, [terminal])
   const readsRef = useRef({ terminal, seenRunning: false, goneReads: 0 })
   const readNowRef = useRef<() => void>(() => {})
   const lastReadRef = useRef<MobileNativeChatAgentPresenceRead>({
@@ -96,7 +101,12 @@ export function useMobileNativeChatAgentPresence(args: {
         return
       }
       const reads = readsRef.current
-      if (disposed || reads.terminal !== terminal || sequence < appliedRead) {
+      if (
+        disposed ||
+        committedTerminalRef.current !== terminal ||
+        reads.terminal !== terminal ||
+        sequence < appliedRead
+      ) {
         return
       }
       appliedRead = sequence
