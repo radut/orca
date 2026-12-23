@@ -10,7 +10,7 @@ import type { ProjectSectionModel } from '../sections/project-section-grouping'
 import type { Repo } from '../../repository/repo-types'
 import type { ProjectOrderBy } from '../../ui-chrome/ui-chrome-types'
 import { isWorkspaceOwnedBySomeoneElse } from '../../workspace-view/workspace-creator-visibility'
-import type { WorkspaceRowFilters } from '../../workspace-view/workspace-row-filters'
+import { worktreeFacts, type WorkspaceRowFilters } from '../../workspace-view/workspace-row-filters'
 import type { WorkspaceSortBy as SortBy } from '../../workspace-view/workspace-row-sort'
 import { withoutRelayedWslCopies } from '../../remote-runtime/relay/relayed-wsl-listed-copies'
 import { getFolderWorkspaceHostIdentity } from '../../folder-workspaces/folder-workspace-worktree'
@@ -192,7 +192,7 @@ export function planSidebarFeedRows(
       isAutomationCreated: (worktree) => factsOf(worktree)?.automationCreated === true,
       isCliCreated: (worktree) => factsOf(worktree)?.cliCreated === true,
       isDetachedHead: (worktree) => factsOf(worktree)?.detachedHead === true,
-      isMainWorktree: (worktree) => worktree.isMainWorktree,
+      ...worktreeFacts(view.workspaceStatuses),
       isSleeping: (worktree) => {
         if (ownershipFilter.isWorktreeForeignOwned(worktree, resolveWorktreeHostId(worktree))) {
           return false
