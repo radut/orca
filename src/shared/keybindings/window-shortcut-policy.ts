@@ -43,6 +43,7 @@ export type WindowShortcutAction =
   | { type: 'jumpToTabIndex'; index: number }
   | { type: 'worktreeHistoryNavigate'; direction: 'back' | 'forward' }
   | { type: 'dictationKeyDown' }
+  | { type: 'voiceControlToggle' }
 
 function platformPrimaryModifier(
   input: Pick<WindowShortcutInput, 'meta' | 'control'>,
@@ -161,17 +162,11 @@ export function resolveWindowShortcutAction(
 ): WindowShortcutAction | null {
   const { floatingWorkspaceShortcutsActive, ...options } = resolveOptions
   if (keybindingMatchesAction('worktree.history.back', input, platform, keybindings, options)) {
-    return {
-      type: 'worktreeHistoryNavigate',
-      direction: 'back'
-    }
+    return { type: 'worktreeHistoryNavigate', direction: 'back' }
   }
 
   if (keybindingMatchesAction('worktree.history.forward', input, platform, keybindings, options)) {
-    return {
-      type: 'worktreeHistoryNavigate',
-      direction: 'forward'
-    }
+    return { type: 'worktreeHistoryNavigate', direction: 'forward' }
   }
 
   if (
@@ -228,6 +223,10 @@ export function resolveWindowShortcutAction(
 
   if (keybindingMatchesAction('voice.dictation', input, platform, keybindings, options)) {
     return { type: 'dictationKeyDown' }
+  }
+
+  if (keybindingMatchesAction('voice.control', input, platform, keybindings, options)) {
+    return { type: 'voiceControlToggle' }
   }
 
   if (keybindingMatchesAction('view.tasks', input, platform, keybindings, options)) {
@@ -323,6 +322,8 @@ export function getWindowShortcutActionId(action: WindowShortcutAction): Keybind
       return action.direction === 'back' ? 'worktree.history.back' : 'worktree.history.forward'
     case 'dictationKeyDown':
       return 'voice.dictation'
+    case 'voiceControlToggle':
+      return 'voice.control'
     case 'jumpToWorktreeIndex':
       return 'workspace.selectByIndex'
     case 'jumpToTabIndex':
