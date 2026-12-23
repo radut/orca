@@ -135,8 +135,8 @@ function AutomationRunResultCell({
 }): React.JSX.Element {
   return (
     <div className="flex min-w-0 flex-col items-start">
-      {/* Shrink so a long translation truncates instead of overflowing into Workspace. */}
-      <AutomationRunStatusLabel status={status} className="shrink" />
+      {/* Bound the width so a long translation truncates instead of overflowing into Workspace. */}
+      <AutomationRunStatusLabel status={status} className="max-w-full" />
       <RunSessionStatus session={session} className="mt-0.5 max-w-full" />
     </div>
   )
