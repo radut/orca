@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent-config'
 import { TUI_AGENT_DISPLAY_NAMES } from '../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
@@ -15,6 +15,8 @@ import type { ChatForkPreset } from './chat-fork-selection'
 import { chatForkRecapOf, chatForkSheetSource } from './chat-fork-sheet-source'
 import { useChatForkShellHandoff } from './use-chat-fork-shell-handoff'
 import { MobileChatForkSheet } from './MobileChatForkSheet'
+
+const SHEET_CLOSE_FALLBACK_MS = 1_000
 
 type SheetRequest = { message: NativeChatMessage; preset: ChatForkPreset; visible: boolean }
 
@@ -33,9 +35,15 @@ export function useMobileChatForkSheet(input: {
 } {
   const { fork, latestController, createFork, createWorktreeFork, executionHost } = input
   const [request, setRequest] = useState<SheetRequest | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [progress, setProgress] = useState<string | null>(null)
   const busyRef = useRef(false)
+  const sheetClosed = useRef<(() => void) | null>(null)
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
   const ctx = useRpcClientContext()
   const openMobileSession = useOpenMobileSession()
   const close = useCallback(
@@ -59,17 +67,17 @@ export function useMobileChatForkSheet(input: {
       retry?: () => void
     ): Promise<void> => {
       const current = latestController.current
-      // Only the sheet's own paths beside this chat close it first. A new worktree's prompts present
-      // over the open sheet: iOS drops an Alert raised while its Modal is still dismissing.
-      const ownPath =
-        target.path === 'same' || (target.path === 'recap' && target.openAs === 'chat')
-      const keepOpen = target.workspace.kind !== 'this' || !ownPath
       busyRef.current = true
-      setBusy(keepOpen)
-      if (!keepOpen) {
-        close()
-        // A long chat's copy takes a while; its reply's Fork button spins until it ends.
-        current.showToast(chatForkCopy.forking(TUI_AGENT_DISPLAY_NAMES[agent]), 3000)
+      // The sheet closes at once and the fork runs behind it; toasts say how it goes.
+      const closed = new Promise<void>((resolve) => {
+        sheetClosed.current = resolve
+        setTimeout(resolve, SHEET_CLOSE_FALLBACK_MS)
+      })
+      close()
+      current.showToast(chatForkCopy.forking(TUI_AGENT_DISPLAY_NAMES[agent]), 3000)
+      // A new worktree asks its branch in an Alert, which iOS drops while the sheet's Modal closes.
+      if (target.workspace.kind === 'new') {
+        await closed
       }
       try {
         await runChatFork(
@@ -85,9 +93,22 @@ export function useMobileChatForkSheet(input: {
             createFork,
             createWorktreeFork,
             acquireHost,
-            openSession: (hostId, worktreeId, name) =>
-              openMobileSession({ hostId, worktreeId, name }),
-            onProgress: setProgress,
+            // A fork that ends after you moved on stays in its workspace's list instead of taking you there.
+            openSession: (hostId, worktreeId, name) => {
+              const now = latestController.current
+              if (
+                mounted.current &&
+                now.worktreeId === current.worktreeId &&
+                now.activeSessionTab?.id === current.activeSessionTab?.id
+              ) {
+                openMobileSession({ hostId, worktreeId, name })
+              }
+            },
+            onProgress: (step) => {
+              if (step) {
+                current.showToast(step, 3000)
+              }
+            },
             showToast: current.showToast
           },
           target,
@@ -100,9 +121,6 @@ export function useMobileChatForkSheet(input: {
         current.showToast(chatForkCopy.failed(TUI_AGENT_DISPLAY_NAMES[target.agent], detail), 4000)
       } finally {
         busyRef.current = false
-        setBusy(false)
-        setProgress(null)
-        close()
       }
     },
     [acquireHost, close, createFork, createWorktreeFork, latestController, openMobileSession]
@@ -156,11 +174,13 @@ export function useMobileChatForkSheet(input: {
         visible={request.visible}
         preset={request.preset}
         source={source}
-        busy={busy}
-        progress={progress}
         onConfirm={confirm}
         onClose={close}
-        onAfterClose={() => setRequest((current) => (current?.visible ? current : null))}
+        onAfterClose={() => {
+          sheetClosed.current?.()
+          sheetClosed.current = null
+          setRequest((current) => (current?.visible ? current : null))
+        }}
       />
     )
   }
