@@ -64,6 +64,8 @@
       "newCode": "Neuen Code anfordern",
       "openPage": "Anmeldeseite öffnen",
       "pasteStep": "Code einfügen",
+      "clipboardEmpty": "Die Zwischenablage ist leer.",
+      "clipboardUnavailable": "Die Zwischenablage konnte nicht gelesen werden.",
       "codePlaceholder": "Code von der Seite",
       "enterCodeStep": "Diesen Code eingeben",
       "waitingForPage": "Warten, bis du auf der Seite fertig bist",

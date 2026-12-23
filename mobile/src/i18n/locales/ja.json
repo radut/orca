@@ -64,6 +64,8 @@
       "newCode": "新しいコードを取得",
       "openPage": "サインインページを開く",
       "pasteStep": "コードを貼り付け",
+      "clipboardEmpty": "クリップボードは空です。",
+      "clipboardUnavailable": "クリップボードを読み取れませんでした。",
       "codePlaceholder": "ページに表示されたコード",
       "enterCodeStep": "このコードを入力",
       "waitingForPage": "ページでの操作が終わるのを待っています",
