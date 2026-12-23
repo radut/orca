@@ -22,6 +22,7 @@ import {
   WorkspaceCleanupWorkspaceLine,
   workspaceCleanupRowKey
 } from './workspace-cleanup-workspace-line'
+import { SHORT_MONTH_DAY_TIME } from '../../../../../shared/i18n/regional-date-time-format'
 
 // A run can list up to 200 rows per group; past five they scroll at about five and a half rows.
 const CAPPED_GROUP =
@@ -99,12 +100,7 @@ function ActivityRun({
       : null
   ].filter((part) => part !== null)
   const separator = t('components.settings.workspaceCleanup.listSeparator', ', ')
-  const when = uiDateTimeFormat({
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit'
-  }).format(run.startedAt)
+  const when = uiDateTimeFormat(SHORT_MONTH_DAY_TIME).format(run.startedAt)
   return (
     <div data-settings-row="" className="@container py-3">
       <button
