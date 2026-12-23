@@ -7,11 +7,13 @@ import { placeholderProjectRepos } from './placeholder-project-repos'
 import type { ProjectGroupSearchScope } from './workspace-list-search'
 import type { SectionRepo } from './workspace-list-types'
 import { filterWorktreesWithTagger } from './workspace-row-filtering'
+import { withoutUnlistedHostPlaceholders } from '../project-sections/projects-listed-elsewhere'
 
 type RowSearchArgs = Parameters<typeof filterWorktreesWithTagger>
 
 /** The list's rows and empty projects for a search: exact first, with typos only once rows, groups
- *  and empty projects all missed, so one part's typo matches never hide another part's exact ones. */
+ *  and the empty projects that would list all missed, so one part's typo matches never hide another
+ *  part's exact ones. */
 export function searchWorkspaceList(args: {
   search: string
   worktrees: RowSearchArgs[0]
@@ -23,6 +25,10 @@ export function searchWorkspaceList(args: {
   repos: readonly SectionRepo[]
   listedFilterIds: readonly string[]
   groupSearch: ProjectGroupSearchScope
+  /** Empty projects list only when grouped by project, and never one listed on an unlisted host. */
+  listsPlaceholders: boolean
+  unlistedHostIds: readonly string[] | undefined
+  projectKeyOf: (repoId: string) => string
 }): { found: ReturnType<typeof filterWorktreesWithTagger>; placeholderRepos: SectionRepo[] } {
   const searchRows = (query: NameSearchQuery | null) =>
     filterWorktreesWithTagger(
@@ -53,7 +59,16 @@ export function searchWorkspaceList(args: {
     exactQuery &&
     exact.found.rows.length === 0 &&
     args.groupSearch.matchedGroupIds.size === 0 &&
-    exact.placeholderRepos.length === 0
+    !(
+      args.listsPlaceholders &&
+      withoutUnlistedHostPlaceholders(
+        exact.placeholderRepos,
+        [],
+        (w) => w.repoId,
+        args.unlistedHostIds,
+        args.projectKeyOf
+      ).length > 0
+    )
       ? withNameSearchTypos(exactQuery)
       : null
   return typoQuery
