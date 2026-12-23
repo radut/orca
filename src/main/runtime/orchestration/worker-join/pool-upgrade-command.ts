@@ -4,7 +4,7 @@ import type {
 } from '../../../../shared/orchestration/worker-join/worker-join-contract'
 import type { PoolChartValues } from '../../../../shared/orchestration/worker-join/pool-manager-contract'
 import { poolChartOwnSettings } from './pool-chart-values'
-import { renderHelmSets, shellWord } from './pool-install-command'
+import { renderHelmSets, shellWord } from '../../../../shared/orchestration/helm/helm-command-words'
 
 /**
  * The chart values the pool's settings name but its manager does not run with (by values.yaml
