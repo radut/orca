@@ -29333,6 +29333,12 @@
       "runHere": "Run immediately in the current terminal.",
       "insertHere": "Insert in the current terminal and wait for Enter.",
       "newTabRun": "The tab bar always runs this command in a new terminal."
+    },
+    "claudePaneLogin": {
+      "expired": "Claude here runs on {{account}}, whose login expired. Sign in again to keep using it here.",
+      "moveAndResume": "Move to {{selected}} and resume",
+      "needsRestart": "Claude here uses a config folder that isn't one of Orca's accounts, so it ignores {{selected}}. Start Claude in a new terminal to use it.",
+      "wrongAccount": "Claude here keeps {{account}}. New Claude sessions start on {{selected}}."
     }
   },
   "fileExplorer": {
@@ -29718,7 +29724,10 @@
       "personalOrganization": "Personal",
       "signedInAsOther": "Signed in as {{value0}} instead. Sign in again to use this account",
       "signedInAsOtherInfo": "Needs attention · Signed in as {{value0}} instead",
-      "signedInAsOtherShort": "Signed in as {{value0}} instead"
+      "signedInAsOtherShort": "Signed in as {{value0}} instead",
+      "signedInAgain": "Signed in again as {{value0}} on {{value1}}.",
+      "signedInAgainRunning": "Claude already running on this account uses the new login from its next message.",
+      "signedInAgainNotSelected": "Claude already running on this account uses the new login from its next message. New Claude sessions start on {{value0}}, the selected account."
     },
     "codex": {
       "signInAgain": "Sign in again",

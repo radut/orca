@@ -38,6 +38,7 @@ import {
 } from './native-chat-sign-in-account'
 import { useNativeChatTerminalSignIn } from './native-chat-terminal-sign-in'
 import { nativeChatSignInHostLabel } from '../pane/ownership/use-structured-agent-session-host-label'
+import { useHostAccountsSnapshot } from '@/runtime/provider-accounts/observations/use-host-accounts-snapshot'
 
 const SIGN_IN_FAILURE_KINDS: ReadonlySet<string> = new Set([
   'notSignedIn',
@@ -143,6 +144,7 @@ function useNativeChatSignIn(
   ).length
   const managed = useManagedAccountSignIn(
     managedProvider,
+    input.target,
     accountId,
     input.failure,
     signInFailureRows
@@ -245,13 +247,27 @@ function useNativeChatInstall(
 
 /** Sign-in and install for a chat's own host; each is null where that host can't run it. */
 export function useNativeChatHostSetup(input: NativeChatHostSetupInput): NativeChatHostSetup {
-  // Why local only: the hidden sign-in runs on this device, and local chats run on its host.
+  // A server's managed account signs in on that server, from its own account list.
   // Codex only when the failure names its managed account, as mobile's notice does.
   const t = useTranslate()
-  const accountId = useAppStoreKey('settings', (settings) =>
-    activeManagedSignInAccountId(settings, input)
+  const hostAccounts = useHostAccountsSnapshot(
+    input.target,
+    input.agent === 'claude' || input.agent === 'codex'
   )
-  const rawSignInAccountLabel = useAppStore((s) => activeSignInAccountLabel(s, input, accountId))
+  const localAccountId = useAppStoreKey('settings', (settings) =>
+    input.target.kind === 'local' ? activeManagedSignInAccountId(settings, input) : null
+  )
+  const accountId =
+    input.target.kind === 'local'
+      ? localAccountId
+      : activeManagedSignInAccountId(null, input, hostAccounts)
+  const localSignInAccountLabel = useAppStore((s) =>
+    input.target.kind === 'local' ? activeSignInAccountLabel(s, input, accountId) : undefined
+  )
+  const rawSignInAccountLabel =
+    input.target.kind === 'local'
+      ? localSignInAccountLabel
+      : activeSignInAccountLabel({ settings: null, rateLimits: {} }, input, accountId, hostAccounts)
   const hostLabel = useAppStore((s) =>
     input.hasSignInNotice ? nativeChatSignInHostLabel(s, input.target, t) : null
   )

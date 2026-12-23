@@ -8,12 +8,15 @@ import {
   useClaudeAccountSigningIn
 } from './claude-account-sign-in-pending'
 import type { NativeChatSignIn } from './native-chat-host-setup'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
 const SIGN_IN_TO_ACCOUNT = { claude: signInToClaudeAccount, codex: signInToCodexAccount }
 
 /** Offer selected-account sign-in until successful, then report signed in until the failure or failure-row count changes. */
 export function useManagedAccountSignIn(
   provider: keyof typeof SIGN_IN_TO_ACCOUNT,
+  /** The chat's host: a server's account signs in there. */
+  owner: RuntimeClientTarget,
   accountId: string | null,
   failure: unknown,
   failureRows: number
@@ -31,7 +34,7 @@ export function useManagedAccountSignIn(
     if (!accountId || !beginClaudeAccountSignIn(accountId)) {
       return
     }
-    void SIGN_IN_TO_ACCOUNT[provider](accountId)
+    void SIGN_IN_TO_ACCOUNT[provider](accountId, owner)
       .then((signedIn) => {
         // Why Claude only: Codex chats don't count failure rows, so a later failure couldn't clear it.
         if (signedIn && provider === 'claude') {
@@ -39,7 +42,7 @@ export function useManagedAccountSignIn(
         }
       })
       .finally(() => endClaudeAccountSignIn(accountId))
-  }, [provider, accountId, failure, failureRows, setSignedInFor])
+  }, [provider, owner, accountId, failure, failureRows, setSignedInFor])
   const signedInSinceFailure =
     signedInFor !== null &&
     signedInFor.accountId === accountId &&
