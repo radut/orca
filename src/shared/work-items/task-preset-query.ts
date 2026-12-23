@@ -6,8 +6,13 @@ export const TASK_VIEW_PRESET_IDS = [
   'prs',
   'my-prs',
   'review',
+  'inbox',
   'all'
 ] as const satisfies readonly TaskViewPresetId[]
+
+// Why: one advanced search covers both halves, so the list keeps a single search budget and page order.
+export const PR_INBOX_CLAUSE =
+  '(review-requested:@me OR (author:@me (review:changes_requested OR status:failure)))'
 
 const TASK_VIEW_PRESET_ID_SET: ReadonlySet<string> = new Set(TASK_VIEW_PRESET_IDS)
 
@@ -30,6 +35,8 @@ export function getTaskPresetQuery(presetId: TaskViewPresetId | null): string {
       return 'author:@me is:pr is:open'
     case 'review':
       return 'review-requested:@me is:pr is:open'
+    case 'inbox':
+      return `is:pr is:open ${PR_INBOX_CLAUSE}`
     case null:
       return 'is:issue is:open'
   }
