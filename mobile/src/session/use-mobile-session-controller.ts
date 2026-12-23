@@ -43,6 +43,7 @@ import { useMobileSessionStoredChatTab } from './use-mobile-session-stored-chat-
 import { useMobileSessionPanelRouteActions } from './use-mobile-session-panel-route-actions'
 import { useMobileTerminalFind } from '../terminal/session/find/use-mobile-terminal-find'
 import { useMobileSessionBot } from './use-mobile-session-bot'
+import { useMobileLoadHereTabClose } from '../browser/load-here/use-mobile-load-here-tab-close'
 
 export function useMobileSessionController() {
   const foundation = useMobileSessionFoundation()
@@ -190,6 +191,7 @@ export function useMobileSessionController() {
     contentCreateActions,
     useMobileSessionCloseActions(contentCreateActions)
   )
+  useMobileLoadHereTabClose(closeActions)
   const bulkClose = Object.assign(closeActions, useMobileSessionBulkClose(closeActions))
   const presentation = Object.assign(bulkClose, useMobileSessionPresentation(bulkClose))
   const terminalFind = Object.assign(presentation, {
