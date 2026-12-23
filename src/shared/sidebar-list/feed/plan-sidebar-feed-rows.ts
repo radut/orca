@@ -81,6 +81,8 @@ export type SidebarFeedCatalog = {
 
 export type SidebarFeedRows = {
   visibleWorktrees: Worktree[]
+  /** Forced rows only the filters hid, by each row's own host identity. */
+  filterHiddenIdentities: ReadonlySet<string>
   rows: Row[]
   sectionRows: HostSectionRow[]
   /** Row keys of every occurrence of the desktop's open workspace; a pinned duplicate shows twice. */
@@ -216,7 +218,8 @@ export function planSidebarFeedRows(
     hideWorkspacesFromOtherDevices: view.filters.hideWorkspacesFromOtherDevices,
     pairedDeviceIdsByEnvironment,
     statusFilters: effectiveFilters,
-    workspaceStatuses: view.workspaceStatuses
+    workspaceStatuses: view.workspaceStatuses,
+    forcedVisibleIdentities: extras.forcedVisibleWorktreeIdentities
   })
   const visibleFolderWorkspaces = ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces)
   const { visibleProjectGroups } = folderScope
@@ -284,7 +287,9 @@ export function planSidebarFeedRows(
   })
   return {
     visibleWorktrees,
-    filterHiddenIdentities,
+    filterHiddenIdentities: folderScope.filterHiddenIdentities.size
+      ? new Set([...filterHiddenIdentities, ...folderScope.filterHiddenIdentities])
+      : filterHiddenIdentities,
     plan,
     worktreeMap,
     lineageById,
