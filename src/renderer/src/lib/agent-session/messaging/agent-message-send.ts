@@ -8,6 +8,7 @@ import type {
   StructuredAgentSessionSent
 } from '@/components/native-chat/session/structured/delivery/structured-agent-session-send-runtime'
 import { relaunchFailedStructuredAgentSessionWithMessage } from '../launch/structured-agent-session-launch-message'
+import { getStructuredAgentSessionLaunchLifecycle } from '../launch/structured-agent-session-launch-registry'
 import type { AgentMessageTarget } from './agent-message-target'
 import {
   isStructuredSessionStarting,
@@ -56,15 +57,19 @@ export async function sendMessageToAgent(args: {
     return { status: 'not-writable', code: 'session-send-refused' }
   }
   // A chat still starting takes no send yet: the notes wait, as its composer would.
-  if (isStructuredSessionStarting(worktreeId, target.sessionId)) {
+  if (getStructuredAgentSessionLaunchLifecycle(worktreeId, target.sessionId) === 'pending') {
     return { status: 'not-ready', code: 'session-send-refused' }
   }
+  // A failed or unanswered start is restarted with the notes as its first message.
   const relaunched = relaunchFailedStructuredAgentSessionWithMessage(
     worktreeId,
     target.sessionId,
     prompt,
     { callerKeepsText: true }
   )
+  if (!relaunched && isStructuredSessionStarting(worktreeId, target.sessionId)) {
+    return { status: 'not-ready', code: 'session-send-refused' }
+  }
   if (relaunched) {
     const result = await relaunched
     return result.delivered
