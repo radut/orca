@@ -18,6 +18,7 @@ import { getRuntimeSourceStamp } from '../../../runtime/hosts/platform-probe/hos
 import { buildPtyHostEnv } from './assembly'
 import { codexLaunchAccountPin } from '../../../../shared/agent-accounts/launch-account-pin'
 import { applyGrantedLaunchLogin } from '../../../runtime/orchestration/worker-accounts/worker-account-grant-spawn'
+import { selectTerminalCodexHome } from './codex-pin-unavailable-home'
 import { detectBareShellPluginAgentsOnPath } from '../../../agent-hooks/installation/bare-shell-plugin-agent-presence'
 import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import { runAsWslLaunchUserAct } from '../../../wsl/discovery/wsl-background-exec-gate'
@@ -77,8 +78,8 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
   const launchesCodex = args.launchAgent === 'codex'
   // A launch pinned to its own account takes that home; the host's selection stays untouched.
   const pinnedCodexHome = args.preAdopted ? null : codexLaunchAccountPin(baseEnv)
-  const selectLaunchCodexHome = async (): Promise<string | null> =>
-    (await deps.getSelectedCodexHomePath?.(target, baseEnv, { launchesCodex })) ?? null
+  const selectLaunchCodexHome = (): Promise<string | null> =>
+    selectTerminalCodexHome(deps.getSelectedCodexHomePath, target, baseEnv, launchesCodex)
   let selectedCodexHomePath = pinnedCodexHome
     ? pinnedCodexHome
     : !args.preAdopted

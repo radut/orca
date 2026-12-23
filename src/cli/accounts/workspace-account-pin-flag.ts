@@ -1,11 +1,22 @@
 import type { HandlerContext } from '../dispatch/dispatch'
-import type { AgentAccountPinUpdates } from '../../shared/agent-accounts/agent-account-pin'
+import {
+  AGENT_ACCOUNT_ID_PATTERN,
+  agentAccountPinField,
+  type AgentAccountPinUpdates
+} from '../../shared/agent-accounts/agent-account-pin'
 import { PROJECT_AGENT_ACCOUNT_PIN_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/account-runtime-capabilities'
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { getOptionalStringFlag } from '../arguments/flags'
+import { getPresentNonBlankStringFlag } from '../arguments/flags'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { resolveWorkspaceAccountPin } from './account-selection'
 import { folderIdOfSelector } from '../../shared/workspace/identity/workspace-scope'
+import { projectGroupIdFromRepoId } from '../../shared/folder-workspaces/folder-workspace-worktree'
+import {
+  getWorktreeExecutionHostId,
+  parseExecutionHostId
+} from '../../shared/execution-host/execution-host'
+import type { Repo } from '../../shared/repository/repo-types'
+import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtime-worktree-contracts'
 
 /**
  * `--account` (worker-start: `--pin-account`) with `--agent claude|codex`: the saved account the
@@ -16,7 +27,7 @@ export async function readWorkspaceAccountPinFlag(
   agent: string | undefined,
   flag: 'account' | 'pin-account' = 'account'
 ): Promise<AgentAccountPinUpdates | undefined> {
-  const query = getOptionalStringFlag(ctx.flags, flag)
+  const query = getPresentNonBlankStringFlag(ctx.flags, flag)
   if (query === undefined) {
     return undefined
   }
@@ -34,7 +45,20 @@ export async function readWorkspaceAccountPinFlag(
       'This Orca cannot pin a workspace to an account. Update Orca on the computer that runs the workspace. Nothing was changed.'
     )
   }
-  const { field, accountId } = await resolveWorkspaceAccountPin(ctx, agent, query)
+  const { field, accountId } = await resolveWorkspaceAccountPin(ctx, agent, query).catch(
+    (error: unknown) => {
+      // A replay must resend the accepted pin; an account removed since then no longer resolves.
+      const replay = ctx.flags.has('retry-request') || ctx.flags.has('retry-launch')
+      const gone = error instanceof RuntimeClientError && error.message.startsWith('No managed ')
+      if (!replay || !gone || (agent !== 'claude' && agent !== 'codex')) {
+        throw error
+      }
+      if (!AGENT_ACCOUNT_ID_PATTERN.test(query)) {
+        throw error
+      }
+      return { field: agentAccountPinField(agent), accountId: query }
+    }
+  )
   return { [field]: accountId }
 }
 
@@ -45,6 +69,7 @@ export async function saveWorkspaceAccountPin(
   worktree: string,
   pin: AgentAccountPinUpdates
 ): Promise<void> {
+  await refuseSshWorkspaceAccountPin(client, worktree)
   const folderWorkspaceId = folderIdOfSelector(worktree)
   if (folderWorkspaceId === undefined) {
     await client.call('worktree.set', { worktree, ...pin })
@@ -55,4 +80,26 @@ export async function saveWorkspaceAccountPin(
     requireUniqueId: true,
     updates: pin
   })
+}
+
+// SSH terminals sign in on the remote machine and never read a host account pin.
+async function refuseSshWorkspaceAccountPin(
+  client: HandlerContext['client'],
+  worktree: string
+): Promise<void> {
+  const record = (
+    await client.call<{ worktree: RuntimeWorktreeRecord }>('worktree.show', { worktree })
+  ).result.worktree
+  // A folder workspace's repoId names its project group, not a saved repo; its projected hostId decides.
+  const repo =
+    record.hostId !== undefined || projectGroupIdFromRepoId(record.repoId) !== null
+      ? undefined
+      : (await client.call<{ repo: Repo }>('repo.show', { repo: `id:${record.repoId}` })).result
+          .repo
+  if (parseExecutionHostId(getWorktreeExecutionHostId(record, repo))?.kind === 'ssh') {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      '--account cannot pin an SSH workspace; its agents sign in on the remote machine. Nothing was changed.'
+    )
+  }
 }
