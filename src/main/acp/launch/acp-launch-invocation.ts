@@ -1,4 +1,5 @@
 // What a chat's or probe's launch runs, and what resolving it reads.
+import { isBypassPermissionsBlockedByPolicy } from '../../orca-profiles/managed-policy/managed-runtime-policy'
 import type {
   StructuredAgentCommand,
   StructuredAgentCommandSettings,
@@ -209,6 +210,7 @@ export async function resolveAcpLaunchUserOverrides(
   }
   const fullAccess =
     allowUserOverrides &&
+    !isBypassPermissionsBlockedByPolicy() &&
     (basis.permissionMode === 'full-access' ||
       (basis.permissionMode === 'own' &&
         (await spec.ownPermissionGrantsFullAccess?.(env)) === true))

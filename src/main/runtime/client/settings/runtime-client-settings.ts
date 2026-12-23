@@ -1,4 +1,5 @@
 import { publishedLegacyChatPermissionMode } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+import * as managedAgents from '../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { SharingUnavailableOnHostError } from '../../../../shared/remote-runtime/host-status/sharing-unavailable-on-host'
 import { isTeamFeatureBlocked } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
@@ -76,7 +77,7 @@ export class RuntimeClientSettingsController {
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
       defaultWorktreeHostId: normalizeDefaultWorktreeHostId(settings.defaultWorktreeHostId),
       newWorkspaceSetupOnly: false,
-      disabledTuiAgents: settings.disabledTuiAgents ?? [],
+      disabledTuiAgents: managedAgents.withManagedDisabledAgents(settings.disabledTuiAgents ?? []),
       agentCmdOverrides: settings.agentCmdOverrides ?? {},
       agentDefaultArgs: launchProfile.agentDefaultArgs,
       agentDefaultEnv: launchProfile.agentDefaultEnv,
@@ -168,7 +169,11 @@ export class RuntimeClientSettingsController {
     const pending = hookReconcile.loadAgentHookEdit(this.store, updates, heldProof)
     const hooks = pending ? await pending : null
     let beforeSettings = this.store.getSettings()
-    const patch = buildRuntimeClientSettingsPatch(beforeSettings, updates, process.platform)
+    // Legacy clients can select an agent or a shell, but cannot select None.
+    const patch = managedAgents.keepOwnDisabledAgents(
+      buildRuntimeClientSettingsPatch(beforeSettings, updates, process.platform),
+      beforeSettings.disabledTuiAgents
+    )
     if (hooks) {
       const saved = await hooks.saveAgentHookEdit(this.store, patch)
       beforeSettings = saved.before
