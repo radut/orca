@@ -28,6 +28,7 @@ import { useNativeChatCliUpdate } from './native-chat-cli-update'
 import { useNativeChatAgySignIn } from './native-chat-agy-sign-in'
 import { useNativeChatUnresolvedFailureRows } from './use-native-chat-unresolved-failure-rows'
 import { useNativeChatHostShell } from './native-chat-host-shell'
+import { useNativeChatCodeBlockRunPlace } from './native-chat-code-block-run-place'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { didLatestAutomaticSwitchMoveTo } from '../../../../../shared/agent-session/journal/automatic-switch-note'
 import { rowsBesideStreamedText } from '../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
@@ -88,8 +89,10 @@ type NativeChatInstall = {
 export type NativeChatHostSetup = {
   signIn: NativeChatSignIn | null
   install: NativeChatInstall | null
-  /** The chat's workspace on `host`, where Play runs its shell blocks; null when that host's terminals aren't POSIX. */
+  /** The chat's workspace on `host`, where Play runs its shell blocks; null where that host can't run them. */
   codeBlockWorktreeId?: string | null
+  /** The chat's host when its Orca is too old to run blocks: Play says to update it there. */
+  codeBlockRunUpdateHost?: string | null
   /** The user's own CLI update on the chat's host; null for agents Orca can't update. */
   update?: AgentCliUpdateView | null
   /** The chat's host, so setup links open Settings on it. */
@@ -261,8 +264,10 @@ export function useNativeChatHostSetup(input: NativeChatHostSetupInput): NativeC
     input.agent === 'antigravity' && signIn === null ? undefined : rawSignInAccountLabel
   const install = useNativeChatInstall(input, terminal)
   const update = useNativeChatCliUpdate(input.target, input.agent, input.onRechecked)
+  const { target } = input
+  const codeBlockRun = useNativeChatCodeBlockRunPlace(target, input.worktreeId)
   // Play types a POSIX-quoted `sh` line; PowerShell and cmd can't run it, while fish, bash and zsh can.
-  const codeBlockWorktreeId = shell === 'posix' ? input.worktreeId : null
+  const codeBlockWorktreeId = shell === 'posix' ? codeBlockRun.worktreeId : null
   const unresolvedFailureRows = useNativeChatUnresolvedFailureRows(input.journalItems)
   const rows = input.hasSignInNotice ? rowsBesideStreamedText(input.journalItems) : undefined
   const switchedToSignInAccount = useMemo(
@@ -275,7 +280,8 @@ export function useNativeChatHostSetup(input: NativeChatHostSetupInput): NativeC
       install,
       update,
       codeBlockWorktreeId,
-      host: input.target,
+      codeBlockRunUpdateHost: codeBlockRun.updateHost,
+      host: target,
       unresolvedFailureRows,
       ...(signInAccountLabel ? { signInAccountLabel } : {}),
       ...(switchedToSignInAccount ? { switchedToSignInAccount } : {}),
@@ -286,7 +292,8 @@ export function useNativeChatHostSetup(input: NativeChatHostSetupInput): NativeC
       install,
       update,
       codeBlockWorktreeId,
-      input.target,
+      codeBlockRun.updateHost,
+      target,
       unresolvedFailureRows,
       signInAccountLabel,
       switchedToSignInAccount,
