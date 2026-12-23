@@ -40,6 +40,7 @@ import '../startup/structured-agent-session-startup-attempt'
 import { mintStructuredAgentSessionStartupAttempt } from '../startup/structured-agent-session-startup-attempt-mint'
 import { noteAgentProcessChat } from '../../../memory/agent-process-registry'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import { linkedChatAccount } from '../../../agent-logins/agent-login-chat-account'
 
 /** Runtime labels identify the holder, not process identity. */
 function sameOwnerProcess(
@@ -110,6 +111,7 @@ export async function acquireOwner(
       ...(input.accountFence ? { accountFence: input.accountFence } : {})
     })
     const progress = input.onStartupAttempt?.(attempt)
+    const linkedAccount = linkedChatAccount(record)
     const acquired: AgentSessionAcquisition & NamedCheck = await input.adapter
       .acquire({
         ...attempt,
@@ -199,11 +201,26 @@ export async function acquireOwner(
         throw new Error('agent_session_ownership_unknown')
       }
     }
+    // A switch during acquisition leaves this child's account unknown until it can restart.
+    const currentLink = linkedChatAccount(record)
+    const linkedKey =
+      linkedAccount?.accountId === currentLink?.accountId &&
+      linkedAccount?.switchedAt === currentLink?.switchedAt
+        ? linkedAccount?.accountId
+        : undefined
+    const selectedAccountKey = acquired.accountKey ?? linkedKey
+    const launchAccount =
+      acquired.launchAccount.kind === 'fresh' && acquired.launchAccount.accountId === undefined
+        ? {
+            ...acquired.launchAccount,
+            accountId: acquired.accountKey === undefined ? linkedKey : undefined
+          }
+        : acquired.launchAccount
     const proved = await input.store.proveOwner({
       sessionId: record.sessionId,
       fence,
       ...(acquired.link ? { link: acquired.link } : {}),
-      launchAccount: acquired.launchAccount,
+      launchAccount,
       now: input.now()
     })
     if (record.lease.claimStatus !== 'live') {
@@ -226,8 +243,8 @@ export async function acquireOwner(
     const accountKey =
       acquired.launchAccount.kind === 'kept'
         ? (acquired.launchAccount.keptAccountKey ??
-          (input.restartAccountCurrent ? acquired.accountKey : undefined))
-        : acquired.accountKey
+          (input.restartAccountCurrent ? selectedAccountKey : undefined))
+        : selectedAccountKey
     const accountTarget =
       acquired.launchAccount.kind === 'kept' ? undefined : acquired.accountTarget
     return {
