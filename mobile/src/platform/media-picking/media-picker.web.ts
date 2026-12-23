@@ -260,10 +260,14 @@ function addContextOpener(verbs: NativeVerbs): MediaPicker['openAddContext'] {
       await releaseAllStagedMedia(verbs, items)
       return { choice }
     }
+    const skipped = await captureLastPickSkipped(verbs)
     return {
       choice,
       images: {
-        [Symbol.asyncIterator]: () => readPicked(verbs, items, 'library')
+        [Symbol.asyncIterator]: async function* () {
+          yield* readPicked(verbs, items, 'library')
+          throwSkippedImageError(skipped)
+        }
       },
       // Releasing a handle the reader already released is a normal false.
       release: () => void releaseAllStagedMedia(verbs, items)
