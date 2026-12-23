@@ -1,5 +1,6 @@
 import { isBotGroupMemberSession } from '../../../../shared/bots/bot-group'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
+import { scheduleQueuedStructuredAgentMessage } from './structured-agent-session-queued-schedule'
 import type {
   StructuredAgentSessionCaller,
   StructuredAgentSessionHostSession
@@ -197,6 +198,10 @@ export function wireStructuredAgentSessionQueuedMessages(
     queuedMessagesResume: (
       caller: StructuredAgentSessionCaller,
       params: Parameters<typeof resumeStructuredAgentQueue>[2]
-    ) => resumeStructuredAgentQueue(context(), caller, params)
+    ) => resumeStructuredAgentQueue(context(), caller, params),
+    queuedMessageSchedule: (
+      caller: StructuredAgentSessionCaller,
+      params: Parameters<typeof scheduleQueuedStructuredAgentMessage>[2]
+    ) => scheduleQueuedStructuredAgentMessage(context(), caller, params)
   }
 }
