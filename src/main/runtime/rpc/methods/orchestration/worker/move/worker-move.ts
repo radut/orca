@@ -1,5 +1,4 @@
 import type { z } from 'zod'
-import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { RpcContext } from '../../../../core'
 import { WorkerStartParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
 import {
@@ -7,7 +6,6 @@ import {
   WorkerMoveTargetsParams
 } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-move-params'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
-import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/remote-run-links'
 import type { OrchestrationWorkerServer } from '../../../../../orchestration/federation/environment-transport'
 import { settleRemoteAttemptHere } from '../../../../../orchestration/db/remote-owned/remote-placements'
 import {
@@ -16,11 +14,9 @@ import {
   setTaskMovePhase,
   type TaskMoveGenerationRow
 } from '../../../../../orchestration/db/session-archive/session-archive-records'
-import { callRemoteOwnedServer } from '../../../../../orchestration/federation/remote-owned/remote-owned-calls'
 import { startRemoteOwnedWorker } from '../../../../../orchestration/federation/remote-owned/remote-owned-start'
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
 import { startWorker } from '../worker-start-method'
-import { sealWorkerForMove } from './worker-session-seal'
 import {
   describeSource,
   movesInFlight,
@@ -31,7 +27,8 @@ import {
   takeMove,
   type MoveSource
 } from './worker-move-plan'
-import { claimLease, federationLeases, releaseUnusedMoveLease } from './worker-move-leases'
+import { sealSource } from './worker-move-seal-source'
+import { claimLease, federationLeases, releaseFailedMoveLease } from './worker-move-leases'
 import { ARCHIVE_HERE, relayTurnForMove, type RelayedTurn } from './session-archive-relay'
 import { noticeWorkerMoved } from './worker-move-notice'
 import { reattachAfterMove } from './worker-move-attachments'
@@ -42,8 +39,6 @@ import { requireMoveCallerCoordinates } from './worker-move-caller'
 import { noteWorkerPlacedByMove, noteWorkerSuperseded } from './worker-superseded-hooks'
 import { refuseWhenWorkerFleetOff } from '../../../../../orchestration/federation/worker-fleet-switch'
 import { moveCallerContext, ownerMoveCaller } from './worker-move-coordinator'
-
-const SEAL_TIMEOUT_MS = 180_000
 
 type MoveParams = z.infer<typeof WorkerMoveParams> & { from: string }
 export type WorkerMoveCaller = Pick<
@@ -167,6 +162,7 @@ async function runMove(
     )
   }
   let unsealed = move.phase === 'sealing'
+  let starting = false
   try {
     if (unsealed) {
       await sealSource(runtime, source, params.dispatch, move.generation, params.force === true)
@@ -195,6 +191,7 @@ async function runMove(
       await requireTargetProject(runtime, { ...params, repo }, source, target)
     }
     setTaskMovePhase(db, source.taskId, move.generation, 'starting')
+    starting = true
     const receipt = await startOnTarget(ctx, params, move, target?.name, relayed)
     const moved = dispatchIdOf(receipt)
     finishTaskMove(db, source.taskId, move.generation, moved)
@@ -228,39 +225,13 @@ async function runMove(
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     failTaskMove(db, source.taskId, move.generation, message, null)
-    // Seal refused, so it still runs there: the lease goes back for the next (or queued) move.
-    if (unsealed && kind === 'moving') {
-      releaseUnusedMoveLease(leases, params.dispatch, operationId, at(), error)
-    }
+    releaseFailedMoveLease(leases, params.dispatch, operationId, at(), error, {
+      kind,
+      unsealed,
+      starting
+    })
     throw error
   }
-}
-
-async function sealSource(
-  runtime: OrcaRuntimeService,
-  source: MoveSource,
-  dispatchId: string,
-  generation: number,
-  force: boolean
-): Promise<void> {
-  if (source.conversationId === null) {
-    await sealWorkerForMove(runtime, dispatchId, generation, force)
-    return
-  }
-  const link = getRemoteRunLink(runtime.getOrchestrationDb(), source.conversationId)
-  if (!link) {
-    throw new OrchestrationError(
-      'remote_link_closed',
-      "The worker's server link is closed. No effects were applied.",
-      { effectsApplied: false }
-    )
-  }
-  await callRemoteOwnedServer(runtime, link, {
-    method: 'orchestration.sessionArchiveSeal',
-    params: { dispatch: dispatchId, generation, force },
-    timeoutMs: SEAL_TIMEOUT_MS,
-    whileLink: ['open']
-  })
 }
 
 async function startOnTarget(
