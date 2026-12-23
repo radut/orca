@@ -3,7 +3,8 @@ import { MobileNewBotSheet } from '../../bots/MobileNewBotSheet'
 import { botPlaceClient, useOpenBotHome } from '../../bots/use-open-bot-home'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { homeNewBotComputers, type HomeBots } from './home-bot-rows'
+import type { HomeBots } from './home-bot-rows'
+import { homeNewBotComputers } from './home-new-bot-computers'
 
 /** Home's New bot: the computer's own sheet, with Runs on across every connected computer. Mounted
  *  only from opening until it has closed, so a closed sheet reads and maps nothing. */
