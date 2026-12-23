@@ -1,3 +1,5 @@
+import { pickAgentAccountPins } from '../../../../../../../../shared/agent-accounts/agent-account-pin'
+import type { AgentAccountPinUpdates } from '../../../../../../../../shared/agent-accounts/agent-account-pin'
 import type { RuntimeTerminalCreate } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 /** Create PTY worktrees agent-first; structured workers create sessions afterwards without startup agents. Setup/default tabs/lineage stay identical. */
 
@@ -15,27 +17,17 @@ import { OrchestrationError } from '../../../../../../orchestration/orchestratio
 import { wasCreatedWorktreeSetupSkipped } from '../../../../../../../workspace-hooks/created-worktree-setup-trust'
 import {
   folderWorkspaceKey,
-  parseWorkspaceKey,
-  type WorkspaceKey
+  parseWorkspaceKey
 } from '../../../../../../../../shared/workspace/identity/workspace-scope'
 import type { WorkerEffect, WorkerSetupReceipt } from './worker-placement-topology'
+import type { WorkerWorktreeCreationTarget } from './worker-worktree-creation-target'
 import type { CrossStoreParentRef } from '../../../../../../../../shared/worktree/lineage-types'
 import type { WorkspaceBotOwner } from '../../../../../../../../shared/worktree/types'
 import { bindWorkerTerminal } from '../../../../../../orchestration/db/worker-terminal/worker-bound-terminals'
 import { repoWorktreeHostScope } from '../../../../../../orchestration/terminal-authority/release/terminal-less-worker-release'
 import { resolveWorkerWorktreeName } from './worker-worktree-name'
 
-/** The repo a new worker worktree is created in, and its parent for `new-child`. */
-export type WorkerWorktreeCreationTarget = {
-  repoSelector: string
-  parentWorktreeId?: string
-  /** Set instead of `parentWorktreeId` when the caller is a folder workspace (a bot's home, say). */
-  parentFolderWorkspace?: WorkspaceKey
-  /** The paired coordinator's own workspace, on its machine. */
-  crossStoreParent?: CrossStoreParentRef
-  /** Durable bot owner passed by the paired coordinator for this worker's workspace. */
-  botOwner?: WorkspaceBotOwner
-}
+export type { WorkerWorktreeCreationTarget }
 
 export async function resolveWorkerWorktreeCreationTarget(args: {
   runtime: Pick<OrcaRuntimeService, 'showManagedWorktree'>
@@ -107,7 +99,7 @@ export async function createWorkerWorktree(args: {
   target: WorkerWorktreeCreationTarget
   /** Recorded on the new workspace's lineage, so it reads as this worker's. */
   orchestrationContext?: { taskId: string; orchestrationRunId: string }
-  params: {
+  params: AgentAccountPinUpdates & {
     name?: string
     baseBranch?: string
     displayName?: string
@@ -159,6 +151,7 @@ export async function createWorkerWorktree(args: {
     displayName: params.displayName,
     ...(params.displayName !== undefined ? { displayNameKind: 'user' as const } : {}),
     comment: params.comment,
+    ...pickAgentAccountPins(params),
     // setupDecision runs setup without the legacy runHooks activation side effect.
     runHooks: false,
     setupDecision: setupLaunch.decision,

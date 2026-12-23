@@ -51,7 +51,7 @@ export class ClaudeRuntimeAuthService {
     purpose?: 'launch' | 'push'
   ): Promise<ClaudeRuntimeAuthPreparation> {
     const wsl = this.wslRouteFor(target)
-    return wsl ? wsl.router.prepareLaunch(wsl.distro, purpose) : this.router.prepareLaunch()
+    return wsl ? wsl.router.prepareLaunch(wsl.distro, purpose) : this.router.prepareLaunch(target)
   }
 
   async prepareForRateLimitFetch(

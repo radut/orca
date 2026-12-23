@@ -6,10 +6,11 @@ import {
   resolveHostLaunchHomeReadOnlyAsync,
   type ResolvedHostLaunchHome
 } from './self-contained-managed-home-resolution'
-import { CodexRuntimeHomeRouting } from './runtime-home-service-home-routing'
+import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
+import { CodexRuntimeHomePinnedHome } from './runtime-home-service-pinned-home'
 
 /** Side-effect-free predictions of the home a host Codex launch would use. */
-export abstract class CodexRuntimeHomeLaunchReadOnly extends CodexRuntimeHomeRouting {
+export abstract class CodexRuntimeHomeLaunchReadOnly extends CodexRuntimeHomePinnedHome {
   protected resolveUntrustedManagedFallbackHomeReadOnly(env?: NodeJS.ProcessEnv): string | null {
     // Predict launch's route after deselection while leaving the selection untouched.
     return hasCustomCodexHomeOverrideForLaunch(env) ? resolveOrcaManagedCodexHomePath() : null
@@ -20,14 +21,19 @@ export abstract class CodexRuntimeHomeLaunchReadOnly extends CodexRuntimeHomeRou
     return this.isHostSystemDefaultRealHomeSelected(env) ? null : resolveOrcaManagedCodexHomePath()
   }
 
-  protected resolveHostCodexHomeForLaunchReadOnlyAsync(
+  protected async resolveHostCodexHomeForLaunchReadOnlyAsync(
     launchEnv?: NodeJS.ProcessEnv,
-    failOnDrift = false
+    failOnDrift = false,
+    pinTarget?: CodexAccountSelectionTarget
   ): Promise<ResolvedHostLaunchHome> {
-    if (usesLinkedLogin('codex')) {
-      return Promise.resolve({ homePath: null, selfContained: null })
+    const pinned = this.getPinnedHostAccount(pinTarget)
+    if (pinned) {
+      return { homePath: this.resolvePinnedManagedHome(pinned), selfContained: null }
     }
-    return resolveHostLaunchHomeReadOnlyAsync({
+    if (usesLinkedLogin('codex')) {
+      return { homePath: null, selfContained: null }
+    }
+    return await resolveHostLaunchHomeReadOnlyAsync({
       getSelfContainedAccount: () => this.getSelfContainedManagedHostAccount(),
       resolveSelfContainedHomeAsync: (a) => this.resolveSelfContainedManagedHomeAsync(a),
       resolveNonManagedHome: () => this.resolveNonManagedHostHomeReadOnly(launchEnv),
@@ -38,7 +44,14 @@ export abstract class CodexRuntimeHomeLaunchReadOnly extends CodexRuntimeHomeRou
   }
 
   /** Resolve the launch home without side effects for catalog reads; null means real ~/.codex. */
-  resolveHostCodexHomePathForLaunchReadOnly(launchEnv?: NodeJS.ProcessEnv): string | null {
+  resolveHostCodexHomePathForLaunchReadOnly(
+    launchEnv?: NodeJS.ProcessEnv,
+    pinTarget?: CodexAccountSelectionTarget
+  ): string | null {
+    const pinned = this.getPinnedHostAccount(pinTarget)
+    if (pinned) {
+      return this.resolvePinnedManagedHome(pinned)
+    }
     if (usesLinkedLogin('codex')) {
       return null
     }
@@ -59,8 +72,13 @@ export abstract class CodexRuntimeHomeLaunchReadOnly extends CodexRuntimeHomeRou
 
   /** Resolves synchronously when no managed host account is selected, and asynchronously otherwise. */
   resolveHostCodexHomePathForLaunchReadOnlyNonBlocking(
-    launchEnv?: NodeJS.ProcessEnv
+    launchEnv?: NodeJS.ProcessEnv,
+    pinTarget?: CodexAccountSelectionTarget
   ): string | null | Promise<string | null> {
+    const pinned = this.getPinnedHostAccount(pinTarget)
+    if (pinned) {
+      return this.resolvePinnedManagedHome(pinned)
+    }
     if (usesLinkedLogin('codex')) {
       return null
     }
