@@ -24,6 +24,8 @@ type ActivityActions = Pick<
   | 'applyActivityClearedAt'
   | 'manuallyUnreadTurnsByPaneKey'
   | 'clearManuallyUnreadTurns'
+  | 'snoozedAtByPaneKey'
+  | 'snoozeAgents'
 >
 
 const ACKNOWLEDGEMENT_REFRESH_MS = 24 * 60 * 60 * 1000
@@ -150,6 +152,20 @@ export function createUiActivityActions(set: UISliceSet, _get: UISliceGet): Acti
         }
         const next = cleared.finish()
         return next === s.activityClearedAtByPaneKey ? s : { activityClearedAtByPaneKey: next }
+      }),
+    snoozedAtByPaneKey: {},
+    snoozeAgents: (paneKeys) =>
+      set((s) => {
+        if (paneKeys.length === 0) {
+          return s
+        }
+        const now = Date.now()
+        const snoozed = recordDraft(s.snoozedAtByPaneKey)
+        for (const key of paneKeys) {
+          snoozed.set(key, now)
+        }
+        const next = snoozed.finish()
+        return next === s.snoozedAtByPaneKey ? s : { snoozedAtByPaneKey: next }
       })
   }
 }

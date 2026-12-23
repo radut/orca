@@ -73,8 +73,10 @@ export type AgentListInput = Readonly<{
   pendingActivity?: Readonly<Record<string, { change: AgentActivityChange; through: number }>>
 }>
 
-/** A read or clear the phone asked its desktop for. */
-export type AgentActivityChange = Readonly<{ unread: boolean } | { cleared: true }>
+/** A read, clear or snooze the phone asked its desktop for. */
+export type AgentActivityChange = Readonly<
+  { unread: boolean } | { cleared: true } | { setAside: 'snooze' }
+>
 
 function keyPart(value: string): string {
   return value.replaceAll('%', '%25').replaceAll(':', '%3A')
@@ -124,7 +126,10 @@ export function hostAgents(input: AgentListInput, hostId: string): HostAgents {
   // Only what the desktop lists, less what the phone just cleared; a cleared agent's workers stay, as roots.
   const entries = (liveAgents ?? info?.lastSeenAgents ?? info?.agents ?? []).filter((entry) => {
     const change = pending(rowKey(entry.executionHost?.id, entry.agent.paneKey), entry)
-    return entry.agent.activity?.listed !== false && !(change && 'cleared' in change)
+    return (
+      entry.agent.activity?.listed !== false &&
+      !(change && ('cleared' in change || 'setAside' in change))
+    )
   })
   const entryByKey = new Map(
     entries.map((entry) => [rowKey(entry.executionHost?.id, entry.agent.paneKey), entry])
