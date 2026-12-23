@@ -3,15 +3,22 @@ import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
 import {
   LOCAL_EXECUTION_HOST_ID,
+  parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
-import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
+import {
+  getExecutionHostIdForWorktree,
+  runtimeEnvironmentIdOrLocalUnlessTwin
+} from '@/lib/workspace/ownership/worktree-runtime-owner'
 import {
   buildAiVaultCliForkStartupForWorktree,
   captureAiVaultCliForkOwner,
   readAiVaultCliForkLaunchSettings
 } from '@/lib/agent-session/resume/history/ai-vault-session-fork-startup'
-import { launchAiVaultSessionAndReveal } from '@/lib/agent-session/resume/history/launch-ai-vault-session-and-reveal'
+import {
+  aiVaultLaunchFailureText,
+  launchAiVaultSessionAndRevealOutcome
+} from '@/lib/agent-session/resume/history/launch-ai-vault-session-and-reveal'
 import { updateNativeChatComposerDraft } from '@/components/native-chat/drafts/native-chat-composer-draft-store'
 import type { NativeChatForkOutcome } from './native-chat-fork-launch'
 
@@ -73,6 +80,8 @@ export async function launchNativeChatTerminalFork(input: {
   throughItemId: string
   destinationWorktreeId?: string
   draft?: string
+  /** The copy's name, shown on its tab and given to Claude. */
+  name?: string
 }): Promise<NativeChatForkOutcome> {
   const state = useAppStore.getState()
   const worktreeId = input.destinationWorktreeId ?? input.source.worktreeId
@@ -117,7 +126,8 @@ export async function launchNativeChatTerminalFork(input: {
       ...(forked.filePath ? { filePath: forked.filePath } : {}),
       cwd: worktree?.path ?? '',
       executionHostId,
-      ...(input.draft ? { draft: input.draft } : {})
+      ...(input.draft ? { draft: input.draft } : {}),
+      ...(input.name ? { name: input.name } : {})
     })
   } catch (error) {
     failure(error)
@@ -125,7 +135,8 @@ export async function launchNativeChatTerminalFork(input: {
   return {}
 }
 
-/** Resumes a copied Claude conversation, already placed on `executionHostId`, in a new terminal tab. */
+/** Resumes a copied Claude conversation, already placed on `executionHostId`, in a new terminal tab;
+ *  throws when the tab doesn't open. */
 export async function resumeClaudeCopyInNewTerminalTab(input: {
   worktreeId: string
   sessionId: string
@@ -133,6 +144,8 @@ export async function resumeClaudeCopyInNewTerminalTab(input: {
   cwd: string
   executionHostId: ExecutionHostId
   draft?: string
+  /** The copy's name, shown on its tab and given to Claude. */
+  name?: string
 }): Promise<void> {
   // The copy launches with the settings of the host that runs it, like any other CLI fork.
   const owner = captureAiVaultCliForkOwner(input.executionHostId)
@@ -153,9 +166,16 @@ export async function resumeClaudeCopyInNewTerminalTab(input: {
     },
     copied: true,
     owner,
-    settings
+    settings,
+    ...(input.name ? { displayName: input.name } : {})
   })
-  if (!startup) {
+  const target = parseExecutionHostId(input.executionHostId)
+  // The tab opens where the bare worktree id resolves; an id another host shares can land elsewhere.
+  const opensOnTarget =
+    target?.kind !== 'runtime' ||
+    runtimeEnvironmentIdOrLocalUnlessTwin(useAppStore.getState(), input.worktreeId) ===
+      target.environmentId
+  if (!startup || !opensOnTarget) {
     throw new Error(
       translate(
         'auto.components.right.sidebar.AiVaultPanel.resumeInNewCliUnavailable',
@@ -163,11 +183,19 @@ export async function resumeClaudeCopyInNewTerminalTab(input: {
       )
     )
   }
-  const tabId = await launchAiVaultSessionAndReveal({
+  const launched = await launchAiVaultSessionAndRevealOutcome({
     agent: 'claude',
     worktreeId: input.worktreeId,
     ...startup
   })
+  if ('failed' in launched) {
+    throw new Error(aiVaultLaunchFailureText('claude', launched.failed))
+  }
+  // A paired host's tab is its mirror here, which the draft waits for.
+  const { tabId, mirrored } = launched.opened
+  if (tabId && !mirrored && input.name) {
+    useAppStore.getState().setTabCustomTitle(tabId, input.name, { recordInteraction: false })
+  }
   if (tabId && input.draft) {
     leaveDraftInNewTab(tabId, input.draft)
   }
