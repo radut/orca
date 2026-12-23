@@ -14,6 +14,7 @@ import {
   joinablePoolCreate,
   joinablePoolDelete,
   joinablePoolList,
+  joinablePoolInstallCommand,
   joinedWorkerList,
   joinedWorkerRemove,
   workerJoinLinkCreate,
@@ -25,6 +26,7 @@ import {
   readJoinLinks,
   readJoinablePools,
   readJoinedWorkers,
+  readInstallCommand,
   readWorkerImageStatus
 } from './worker-join-readers'
 
@@ -41,6 +43,8 @@ export type MobileWorkerJoin = {
   removeWorker: (environmentId: string) => Promise<boolean>
   createPool: (pool: JoinablePoolInput) => Promise<boolean>
   deletePool: (name: string) => Promise<boolean>
+  /** One helm command holding a fresh pool link; copied, never shown. null when refused. */
+  readInstallCommand: (pool: string) => Promise<string | null>
 }
 
 /** Join links, joined workers and joinable pools of the paired coordinator. */
@@ -156,6 +160,12 @@ export function useMobileWorkerJoin(
     deletePool: async (pool) =>
       (await run(async (c) =>
         joinablePoolDelete.interpret(await joinablePoolDelete.request(c, { pool }))
-      )) !== null
+      )) !== null,
+    readInstallCommand: async (pool) => {
+      const answer = await run(async (c) =>
+        joinablePoolInstallCommand.interpret(await joinablePoolInstallCommand.request(c, { pool }))
+      )
+      return answer ? readInstallCommand(answer.value) : null
+    }
   }
 }
