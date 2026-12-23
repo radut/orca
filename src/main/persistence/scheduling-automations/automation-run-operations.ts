@@ -13,6 +13,7 @@ import {
 } from '../../../shared/automations/history/automation-run'
 import { markAutomationRunResultIgnored } from './automation-run-ignored-results'
 import { guardAutomationRunUpdate, resultErrorCodeFields } from './automation-run-update-guard'
+import { flushRunUpdate } from './automation-run-session-update'
 import { normalizeSetupSkippedContent } from './automation-setup-skipped-content'
 import { invalidateLocalWorktreeMetadataPruneInputsForOwners } from '../../workspaces/catalog/local-worktree-metadata-prune-gate'
 import type { Automation } from '../../../shared/automations/automation-definition'
@@ -26,7 +27,7 @@ import {
   compareAutomationRunsNewestFirst,
   paginateAutomationRuns
 } from '../../../shared/automations/history/automation-run-cursor'
-import { foldOccurrence, touchAutomation } from './automation-run-occurrence-folding'
+import { foldOccurrence } from './automation-run-occurrence-folding'
 import * as cm from './automation-context-migration'
 import * as runTracker from '../loading-store/automation-state/automation-runs-change-tracker'
 export { snapshotAutomationRunWorkspaceDisplayName } from './automation-run-workspace-name-snapshot'
@@ -250,6 +251,7 @@ export function updateAutomationRun(
     ...((current.launchedAt ?? result.launchedAt) !== undefined
       ? { launchedAt: current.launchedAt ?? result.launchedAt }
       : {}),
+    ...(result.session ? { session: result.session } : {}),
     // Later updates (completion) keep the dispatch's note.
     ...(result.setupSkippedReason === 'setup-changed'
       ? {
@@ -277,7 +279,6 @@ export function updateAutomationRun(
       'automation-run-finished'
     )
   }
-  const touchedAutomations = touchAutomation(operations.state, updated.automationId, now)
-  operations.flush({ touchedAutomations })
+  flushRunUpdate(operations, guarded.previous, updated, now)
   return updated
 }
