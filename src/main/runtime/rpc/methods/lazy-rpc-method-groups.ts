@@ -43,7 +43,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     return [...AI_VAULT_METHODS, ...AI_VAULT_FORK_TRANSFER_METHODS]
   }),
   group(
-    ['credentialGateway.', 'relayClient.'],
+    ['credentialGateway.'],
     async () =>
       (await import('./credential-gateway/credential-gateway-methods')).GATEWAY_CLIENT_METHODS
   ),
