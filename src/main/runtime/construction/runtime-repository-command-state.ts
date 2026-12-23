@@ -12,6 +12,8 @@ import type { RuntimeTerminalAgentStatus } from '../../../shared/terminal/runtim
 import type { HostPRCache } from '../../github/pull-requests/refresh/host-pr-cache-backfill'
 import { repoIdsWithCachedOpenPR } from '../../github/pull-requests/refresh/host-pr-cache-read'
 import { RuntimeGitCommands } from '../integrations/git/orca-runtime-git'
+import type { AiReviewTarget } from '../../ai-review/ai-review-host'
+import { localAiReviewTarget } from './runtime-ai-review-target'
 import {
   LazyRuntimeGitHubRepositoryQueryCommands,
   LazyRuntimeHostedReviewCommands,
@@ -109,6 +111,15 @@ export abstract class OrcaRuntimeWithRepositoryCommands extends OrcaRuntimeWithF
 
   protected abstract getExistingTerminalHandlesForPtyId(ptyId: string): string[]
   abstract structuredAgentModelCatalog(): Promise<AgentModelCatalogService | undefined>
+
+  /** The worktree a Review with AI run uses, on this host; SSH hosts this process does not serve throw. */
+  async resolveAiReviewTarget(selector: string): Promise<AiReviewTarget> {
+    return localAiReviewTarget(
+      await this.resolveRuntimeGitTarget(selector),
+      this.requireStore().getSettings(),
+      this.accounts.getCommitMessageAgentEnvironment()
+    )
+  }
 
   abstract notifyBranchRenamed(repoId: string): void
   abstract assertNoLiveChildWorker(ids: string | readonly string[], hostId?: ExecutionHostId): void
