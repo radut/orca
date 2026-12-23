@@ -220,6 +220,15 @@ ORCA worktree create --name task --parent-worktree active --setup skip --json
 - Let Orca choose setup terminal placement from repo settings, including tab vs split behavior.
 - `worktree create` makes a new checkout. For a fresh agent in the **current** checkout, use `ORCA agent launch --agent codex --json`.
 
+## PR evidence
+
+```text
+ORCA pr attach-media 128 ./before.png ./after.png --json
+ORCA pr attach-media https://github.com/acme/web/pull/128 ./smoke.webm --json
+```
+
+- Uploads PNG, JPEG, GIF, WebP, SVG, MP4, MOV or WebM files (10 MB each) to GitHub and appends them to the PR description's Verification block; an http(s) URL is linked instead of uploaded. A URL already in the block is not added again, but each run uploads its files again. Pass `--repo` when not inside the PR's workspace, and always with `--environment`. Pair with `ORCA screenshot` to prove a UI change.
+
 ## Review and issue references
 
 ```text
