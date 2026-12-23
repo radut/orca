@@ -1370,6 +1370,7 @@
     "ui.recordFeatureInteraction",
     "ui.set",
     "ui.setJiraQuickFilters",
+    "ui.setTabNotificationMuted",
     "ui.setWorkspaceNotificationMuted",
     "updater.check",
     "updater.download",

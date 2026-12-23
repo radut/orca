@@ -32,6 +32,7 @@ import { useWorkspaceOnPairedHost } from '../navigation/workspace-execution-host
 import { isTerminalPhoneDisplayMode } from '../terminal/session/pane-layout/terminal-phone-display-mode'
 import { getMobileTerminalActionSheetActions } from '../terminal/session/tab-actions/mobile-terminal-action-sheet-actions'
 import { useMobileWorkerKeepOpenActions, workerSubjectOf } from './tabs/mobile-worker-auto-close'
+import { useMobileTabNotificationMuteActions } from './tabs/use-mobile-tab-notification-mute-actions'
 import type { MobileSessionTab } from './tabs/mobile-session-tabs'
 import {
   mobileSessionHeaderMenuScopeKey,
@@ -103,6 +104,11 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
   const workerActions = useMobileWorkerKeepOpenActions(
     controller.client,
     menu.visible ? workerSubjectOf(menu.tab ?? undefined) : null
+  )
+  const muteActions = useMobileTabNotificationMuteActions(
+    controller.client,
+    connState,
+    menu.visible ? menu.tab : null
   )
   // Prefetch on an active browser tab so the profile footer is ready before the menu opens.
   const wantsBrowserProfiles =
@@ -335,7 +341,7 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
         footer={browserProfileFooter}
         // A builder, so a closed menu scans no tabs on the header's renders.
         groups={() => [
-          [...tabRows(), ...workerActions],
+          [...tabRows(), ...muteActions, ...workerActions],
           workspace,
           menuTab ? closeActions(menuTab) : []
         ]}

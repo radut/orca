@@ -63,6 +63,7 @@ export const PAIRED_DESKTOP_METHODS = [
   'ui.mutateOrcaHookTrust',
   'ui.recordFeatureInteraction',
   'ui.set',
+  'ui.setTabNotificationMuted',
   'ui.setWorkspaceNotificationMuted',
   // The desktop's accounts pane and project pickers target its active runtime, not a workspace's host.
   'accounts.consumeCodexResetCredit',
