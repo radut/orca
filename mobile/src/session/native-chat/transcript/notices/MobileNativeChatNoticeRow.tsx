@@ -59,6 +59,7 @@ import { MobileNativeChatBotNotice, mobileNativeChatIsBotNotice } from './Mobile
 import { MobileNativeChatNoticeDisclosure } from './MobileNativeChatNoticeDisclosure'
 import { MobileNativeChatSessionDivider } from './MobileNativeChatSessionDivider'
 import { mobileNativeChatSessionContinuation } from './mobile-native-chat-boundary-notice'
+import { MobileNativeChatContextHandoffRow } from './MobileNativeChatContextHandoffRow'
 import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
 
 function toneColor(colors: MobilePalette, tone: NativeChatNoticeTone): string {
@@ -198,6 +199,8 @@ export function MobileNativeChatNoticeRow({
       return <MobileNativeChatCompactionDivider {...{ look, fontScale }} failureText={lineText} />
     case 'harness-switched':
       return <MobileNativeChatHarnessSwitchedDivider look={look} fontScale={fontScale} />
+    case 'context-handoff':
+      return <MobileNativeChatContextHandoffRow {...{ look, fontScale, onLongPress }} />
     case 'automatic-switch':
       return <MobileNativeChatAutomaticSwitchDivider look={look} fontScale={fontScale} />
     case 'forked-from': {
