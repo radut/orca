@@ -852,6 +852,7 @@
       "openPage": "Open the sign-in page",
       "copied": "Copied",
       "copyLink": "Copy link",
+      "paste": "Paste",
       "pasteStep": "Paste the code",
       "clipboardEmpty": "The clipboard is empty.",
       "clipboardUnavailable": "Could not read the clipboard.",
