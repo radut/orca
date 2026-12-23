@@ -185,7 +185,6 @@
 1 src/renderer/src/components/native-chat/links/previews/native-chat-github-link-preview.ts:wildcard
 1 src/renderer/src/components/native-chat/links/previews/native-chat-github-repo.ts:wildcard
 2 src/renderer/src/components/native-chat/markdown/code/NativeChatCodeBlockRunActions.tsx:wildcard
-1 src/renderer/src/components/native-chat/media/images/native-chat-image-runtime-context.ts:wildcard
 1 src/renderer/src/components/native-chat/messages/actions/NativeChatRowActionsProvider.tsx:wildcard
 1 src/renderer/src/components/native-chat/messages/actions/fork-window/use-native-chat-fork-window-hosts.ts:wildcard
 1 src/renderer/src/components/native-chat/messages/actions/native-chat-side-chat-placement.ts:wildcard
@@ -196,7 +195,6 @@
 1 src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.tsx:wildcard
 1 src/renderer/src/components/native-chat/pane/actions/NativeChatResumeInCliButton.tsx:wildcard
 1 src/renderer/src/components/native-chat/pane/move/ChatMoveToHostMenuItem.tsx:wildcard
-1 src/renderer/src/components/native-chat/pane/ownership/use-native-chat-tab-owner.ts:wildcard
 2 src/renderer/src/components/native-chat/pane/ownership/use-structured-agent-session-host-label.ts:wildcard
 1 src/renderer/src/components/native-chat/pane/routing/NativeChatSurfaceHost.tsx:wildcard
 1 src/renderer/src/components/native-chat/pane/routing/StructuredAgentSessionPaneOverlayLayer.tsx:wildcard
