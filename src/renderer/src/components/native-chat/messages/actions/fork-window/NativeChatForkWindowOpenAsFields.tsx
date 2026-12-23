@@ -24,7 +24,6 @@ function isRecapScope(value: string): value is ChatForkRecapScope {
 /** Open as (chat or terminal) and, for a recap, how much of the chat it hands over. */
 export function NativeChatForkWindowOpenAsFields(props: {
   id: string
-  busy: boolean
   agent: TuiAgent
   surfaces: Readonly<Record<ChatForkSurface, boolean>>
   openAs: ChatForkSurface | null
@@ -34,7 +33,7 @@ export function NativeChatForkWindowOpenAsFields(props: {
   onRecapScopeChange: (scope: ChatForkRecapScope) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const { id, busy } = props
+  const { id } = props
   const agent = getAgentLabel(props.agent)
   const surfaceLabel: Record<ChatForkSurface, string> = {
     chat: t('components.native-chat.fork.window.openAsChat', 'Chat'),
@@ -61,7 +60,7 @@ export function NativeChatForkWindowOpenAsFields(props: {
         </Label>
         <Select
           value={props.openAs ?? ''}
-          disabled={busy || props.openAs === null}
+          disabled={props.openAs === null}
           onValueChange={(value) => {
             if (isSurface(value) && props.surfaces[value]) {
               props.onOpenAsChange(value)
@@ -92,7 +91,6 @@ export function NativeChatForkWindowOpenAsFields(props: {
           </Label>
           <Select
             value={props.recapScope}
-            disabled={busy}
             onValueChange={(value) => {
               if (isRecapScope(value)) {
                 props.onRecapScopeChange(value)
