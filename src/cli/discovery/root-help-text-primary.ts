@@ -166,6 +166,7 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '  claude-teams              Start Claude Code Agent Teams in the current Orca terminal',
   '',
   'Chats:',
+  '  chat attach               Attach an interactive terminal view to a live Orca Chat session',
   '  chat rename               Rename a chat tab',
   '  chat close                Close a chat tab (history stays)',
   '  chat heartbeat            Keep nudging an idle chat with a message',
