@@ -1,6 +1,7 @@
 import type { McpAppToolResult } from '../../../../shared/native-chat/mcp-apps/native-chat-mcp-app'
 import type { StructuredMessageSteeringInputs } from '../../../../shared/agent-session/options/codex-message-compiler'
 import type * as McpOpt from '../../../../shared/agent-session/options/protocol/agent-session-mcp'
+import type { AgentSessionSkillReloadResult } from '../../../../shared/agent-session/options/protocol/agent-session-skill-reload'
 import type { PrepareStructuredRewind } from './structured-agent-session-rewind-contract'
 import type { ProviderProcessCloseOptions } from '../../../provider-process/provider-process-close'
 import type { NativeCopyCoverage } from '../../agent-session-journal/context-epochs/journal-history-origin'
@@ -295,6 +296,8 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
   readCommands?(sessionId: string): AgentSessionSlashCommand[] | undefined
   commandsPending?(sessionId: string, includeRecovery?: boolean): boolean | undefined
   refreshCommands?(sessionId: string): Promise<void>
+  /** `/reload`: the running agent re-reads skills from disk. */
+  reloadSkills?(sessionId: string): Promise<AgentSessionSkillReloadResult>
   atRestCommands?: StructuredAgentSessionAtRestCommands
   /** Claim the live callback, build reply, commit journal CAS, then answer; reject unbuildable replies before commit. */
   answerPrompt(input: {
