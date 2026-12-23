@@ -8,6 +8,7 @@ import { printResult } from '../output/command-result-output'
 import { getOptionalPositiveIntegerFlag, getPresentStringFlag } from '../arguments/flags'
 import { readRetryRequestFlag } from '../orchestration/recovery/retry-request-flag'
 import { RuntimeClientError } from '../runtime/connection/types'
+import type { RuntimeClient } from '../runtime/client'
 import { attachUnverifiedTerminalPromptRecovery } from '../runtime/connection/terminal-prompt-mutation-recovery'
 import { getTerminalHandle } from './terminal-selector'
 
@@ -30,7 +31,34 @@ export const terminalSendHandler: CommandHandler = async ({ flags, client, cwd, 
   if (waitSubmitSeconds && waitSubmitSeconds > 3600) {
     throw new RuntimeClientError('invalid_argument', '--wait-submit must be at most 3600 seconds.')
   }
-  const waitSubmitMs = waitSubmitSeconds ? waitSubmitSeconds * 1000 : undefined
+  const result = await sendTerminalInput(client, {
+    terminal: await getTerminalHandle(flags, cwd, client),
+    text,
+    enter,
+    interrupt,
+    retryRequest,
+    waitSubmitMs: waitSubmitSeconds ? waitSubmitSeconds * 1000 : undefined
+  })
+  printResult(result, json, formatTerminalSend)
+  if (!result.result.send.accepted) {
+    process.exitCode = 1
+  }
+}
+
+/** Types into a terminal; text with Enter goes as an agent prompt with a delivery receipt when the host can. */
+export async function sendTerminalInput(
+  client: RuntimeClient,
+  input: {
+    terminal: string
+    text: string | undefined
+    enter: boolean
+    interrupt: boolean
+    retryRequest?: string
+    waitSubmitMs?: number
+  }
+) {
+  const { text, enter, interrupt, retryRequest, waitSubmitMs } = input
+  const promptCandidate = !!text && enter && !interrupt
   let promptDeliverySupported = false
   let promptDeliveryRuntimeId: string | null = null
   if (promptCandidate) {
@@ -59,7 +87,7 @@ export const terminalSendHandler: CommandHandler = async ({ flags, client, cwd, 
     )
   }
   const params = {
-    terminal: await getTerminalHandle(flags, cwd, client),
+    terminal: input.terminal,
     text,
     enter,
     interrupt,
@@ -105,12 +133,5 @@ export const terminalSendHandler: CommandHandler = async ({ flags, client, cwd, 
     }
   }
   const warnings = terminalSendWarnings(result.result.send)
-  printResult(
-    warnings.length > 0 ? { ...result, result: { ...result.result, warnings } } : result,
-    json,
-    formatTerminalSend
-  )
-  if (!result.result.send.accepted) {
-    process.exitCode = 1
-  }
+  return warnings.length > 0 ? { ...result, result: { ...result.result, warnings } } : result
 }

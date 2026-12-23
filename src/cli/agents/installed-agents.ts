@@ -23,19 +23,24 @@ export const INSTALLED_AGENT_HANDLERS: Record<string, CommandHandler> = {
           })
         ).result.worktree
       : undefined
-    const response = await readInstalledAgentsWithFallback(client, worktree)
-    const { settings } = response.result
-    // Launch refuses agents turned off in Settings → Agents, so they are not offered here.
-    const disabled = new Set(settings?.disabledTuiAgents ?? [])
-    const agents = response.result.agents
-      .filter((id) => !disabled.has(id))
-      .map((id) => ({
-        id,
-        name: TUI_AGENT_DISPLAY_NAMES[id] ?? id,
-        default: settings?.defaultTuiAgent === id
-      }))
-    printResult<InstalledAgentsResult>({ ...response, result: { agents } }, json, formatInstalled)
+    printResult(await listEnabledAgents(client, worktree), json, formatInstalled)
   }
+}
+
+/** The agents this host (or workspace) can start: installed and not turned off in Settings. */
+export async function listEnabledAgents(client: RuntimeClient, worktree?: RuntimeWorktreeRecord) {
+  const response = await readInstalledAgentsWithFallback(client, worktree)
+  const { settings } = response.result
+  // Launch refuses agents turned off in Settings → Agents, so they are not offered here.
+  const disabled = new Set(settings?.disabledTuiAgents ?? [])
+  const agents = response.result.agents
+    .filter((id) => !disabled.has(id))
+    .map((id) => ({
+      id,
+      name: TUI_AGENT_DISPLAY_NAMES[id] ?? id,
+      default: settings?.defaultTuiAgent === id
+    }))
+  return { ...response, result: { agents } satisfies InstalledAgentsResult }
 }
 
 export function readInstalledAgents(client: RuntimeClient, worktree?: RuntimeWorktreeRecord) {
