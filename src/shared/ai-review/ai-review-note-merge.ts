@@ -47,8 +47,9 @@ export function findingToNote(finding: AiReviewFinding, ctx: AiReviewNoteContext
   }
 }
 
+// A sent note, or one the user edited (`updatedAt`), is no longer the reviewer's to replace.
 function isOpenReviewNote(note: DiffComment): note is DiffComment & { aiReview: AiReviewNoteTag } {
-  return note.aiReview !== undefined && note.sentAt === undefined
+  return note.aiReview !== undefined && note.sentAt === undefined && note.updatedAt === undefined
 }
 
 function overlaps(a: DiffComment, b: DiffComment): boolean {
@@ -156,6 +157,48 @@ export function applyReviewerFindings(
     }
   }
   return result
+}
+
+export type AiReviewFindingFilter = { runId?: string; origin?: string; reviewerId?: string }
+
+/**
+ * The note as the filter's finding: unchanged when its primary finding matches, led by the joined
+ * reviewer's finding when only that one matches, or null when none does.
+ */
+export function aiReviewNoteForFilter(
+  note: DiffComment,
+  filter: AiReviewFindingFilter
+): DiffComment | null {
+  const tag = note.aiReview
+  // Joined findings share the note's run and origin.
+  if (
+    !tag ||
+    (filter.runId && tag.runId !== filter.runId) ||
+    (filter.origin && tag.origin !== filter.origin)
+  ) {
+    return null
+  }
+  if (!filter.reviewerId || tag.reviewerId === filter.reviewerId) {
+    return note
+  }
+  const also = tag.also ?? []
+  const match = also.find((entry) => entry.reviewerId === filter.reviewerId)
+  if (!match) {
+    return null
+  }
+  const primary = alsoEntry({ ...note, aiReview: tag })
+  const rest = [primary, ...also.filter((entry) => entry !== match)]
+  return {
+    ...note,
+    body: match.body,
+    aiReview: {
+      ...tag,
+      reviewerId: match.reviewerId,
+      reviewerLabel: match.reviewerLabel,
+      title: match.title,
+      also: rest
+    }
+  }
 }
 
 export function aiReviewSeverityRank(severity: AiReviewSeverity): number {
