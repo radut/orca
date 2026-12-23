@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
+import { useAppStoreFieldsWhen, useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import { repoMatchesHostIdentity } from '@/store/repos/repo-host-identity'
+import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
 import { Button } from '../ui/button'
 import {
   DropdownMenu,
@@ -12,7 +13,10 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger
 } from '../ui/dropdown-menu'
-import { useHostAgentAccounts } from '../provider-accounts/agent-account-pin/use-host-agent-accounts'
+import {
+  agentAccountPinChoices,
+  useHostAgentAccounts
+} from '../provider-accounts/agent-account-pin/use-host-agent-accounts'
 import {
   agentAccountPinField,
   type AgentAccountPinAgent
@@ -20,7 +24,6 @@ import {
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 const FOLLOW_SELECTION = '__selection__'
 
@@ -51,27 +54,47 @@ export function ProjectAccountRow({
       ? repos.find((candidate) => repoMatchesHostIdentity(candidate, repoId, repoHostId))
       : undefined
   )
-  const workspacePin = useAppStore((s) =>
-    agent && draftWorktreeId
-      ? s.getKnownWorktreeById(draftWorktreeId)?.[agentAccountPinField(agent)]
-      : undefined
+  const launchHostId = repo ? getRepoExecutionHostId(repo) : undefined
+  // Worktree ids repeat across hosts; the pin that applies is the one on the launch's host.
+  const workspacePin = useAppStoreFieldsWhen(
+    Boolean(agent && draftWorktreeId && launchHostId),
+    [
+      'worktreesByRepo',
+      'folderWorkspaces',
+      'repos',
+      'projectGroups',
+      'detectedWorktreesByRepo',
+      'floatingWorkspacePath'
+    ],
+    (s) =>
+      agent && draftWorktreeId
+        ? findKnownWorktreeById(s, draftWorktreeId, launchHostId)?.[agentAccountPinField(agent)]
+        : undefined,
+    undefined
   )
   const accounts = useHostAgentAccounts(
     agent,
-    repo ? { hostId: getRepoExecutionHostId(repo), path: repo.path } : null
+    repo && launchHostId ? { hostId: launchHostId, path: repo.path } : null
   )
-  if (!agent || !repo || !accounts || accounts.choices.length === 0) {
+  const storedPin = agent && repo ? repo[agentAccountPinField(agent)] : undefined
+  // A pin to a removed account refuses launches, so its menu stays even with no saved accounts.
+  if (!agent || !repo || !accounts || (accounts.choices.length === 0 && !storedPin)) {
     return null
   }
   const field = agentAccountPinField(agent)
-  const pinned = accounts.choices.find((choice) => choice.id === repo[field])
+  const choices = agentAccountPinChoices(accounts)
+  const pinned = choices.find((choice) => choice.id === storedPin)
+  const removedLabel = t('accounts.pin.removedAccount', 'Removed account')
+  const selected = storedPin ?? FOLLOW_SELECTION
   // A new pick keeps the menu open until it saves, so a failure shows here.
   const keepOpenUntilSaved = (value: string) => (event: Event) => {
-    if (value !== (pinned?.id ?? FOLLOW_SELECTION)) {
+    if (value !== selected) {
       event.preventDefault()
     }
   }
-  const workspaceAccount = accounts.choices.find((choice) => choice.id === workspacePin)
+  const workspaceAccount = workspacePin
+    ? (choices.find((choice) => choice.id === workspacePin) ?? { label: removedLabel })
+    : undefined
   const followLabel = accounts.activeLabel
     ? t('accounts.pin.followActive', 'Active account ({{account}})', {
         account: accounts.activeLabel
@@ -100,16 +123,17 @@ export function ProjectAccountRow({
             className="min-w-0 max-w-full"
           >
             <span className="truncate text-xs">
-              {workspaceAccount?.label ?? pinned?.label ?? followLabel}
+              {workspaceAccount?.label ??
+                (storedPin ? (pinned?.label ?? removedLabel) : followLabel)}
             </span>
             <ChevronDown className="size-3 shrink-0" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" collisionPadding={8} className="w-72">
           <DropdownMenuRadioGroup
-            value={pinned?.id ?? FOLLOW_SELECTION}
+            value={selected}
             onValueChange={(value) => {
-              if (saving || value === (pinned?.id ?? FOLLOW_SELECTION)) {
+              if (saving || value === selected) {
                 return
               }
               setFailed(false)
@@ -135,7 +159,12 @@ export function ProjectAccountRow({
             >
               {followLabel}
             </DropdownMenuRadioItem>
-            {accounts.choices.map((choice) => (
+            {storedPin && !pinned ? (
+              <DropdownMenuRadioItem value={storedPin} disabled>
+                {removedLabel}
+              </DropdownMenuRadioItem>
+            ) : null}
+            {choices.map((choice) => (
               <DropdownMenuRadioItem
                 key={choice.id}
                 value={choice.id}
