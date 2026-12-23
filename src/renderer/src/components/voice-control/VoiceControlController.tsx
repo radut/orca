@@ -28,7 +28,7 @@ import {
   VOICE_CONTROL_ACTION_EVENT,
   type VoiceControlAction
 } from './voice-control-events'
-import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /**
  * Owns the control session lifecycle in the renderer: start/stop races (run-id guards,
@@ -36,7 +36,7 @@ import { appStoreActions } from '@/store/actions'
  * and unmount teardown. Renders the indicator pill.
  */
 export function VoiceControlController() {
-  const settings = appStoreActions.settings
+  const settings = useAppStoreKey('settings')
   useVoiceControlTranscriptToasts()
   const runIdRef = useRef(0)
   const sessionRef = useRef<VoiceControlSession | null>(null)
