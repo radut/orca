@@ -125,7 +125,9 @@ export function createUsageService(host: UsageStoreHost) {
         costUsd: t.estimatedCostUsd,
         partlyUnpriced: t.hasUnpricedModels && t.estimatedCostUsd !== null,
         tokens: t.tokens,
-        pricesKnown: true
+        pricesKnown: true,
+        month: t.day.slice(0, 7),
+        monthCostUsd: t.monthCostUsd
       }
     )
   })
@@ -137,7 +139,9 @@ export function createUsageService(host: UsageStoreHost) {
         costUsd: t.estimatedCostUsd,
         partlyUnpriced: t.hasUnpricedModels && t.estimatedCostUsd !== null,
         tokens: t.tokens,
-        pricesKnown: true
+        pricesKnown: true,
+        month: t.day.slice(0, 7),
+        monthCostUsd: t.monthCostUsd
       }
     )
   })
@@ -150,7 +154,9 @@ export function createUsageService(host: UsageStoreHost) {
         costUsd: t.estimatedCostUsd,
         partlyUnpriced: false,
         tokens: t.tokens,
-        pricesKnown: true
+        pricesKnown: true,
+        month: t.day.slice(0, 7),
+        monthCostUsd: t.monthCostUsd
       }
     )
   })
