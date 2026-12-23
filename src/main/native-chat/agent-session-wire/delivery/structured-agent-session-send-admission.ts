@@ -37,6 +37,7 @@ import {
 } from '../operations/structured-agent-session-target-selection'
 import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import { scheduledSendAdmission } from './structured-agent-session-scheduled-send-admission'
+import { memoryHoldAdmission } from './structured-agent-session-memory-hold-admission'
 import {
   compactionAdmissionBlocked,
   type ConversationCommandAdmissionContext
@@ -109,11 +110,9 @@ export async function admitStructuredAgentSessionSend(
   queueOnly = false
 ): Promise<TurnOutcome<AgentSessionSendResult> | null> {
   const record = context.deps.store.getRecord?.(ctx.sessionId)
-  const scheduled = scheduledSendAdmission(
-    params.sendAt,
-    context.now(),
-    params.body.command !== undefined
-  )
+  const scheduled =
+    scheduledSendAdmission(params.sendAt, () => context.now(), params.body.command !== undefined) ??
+    memoryHoldAdmission(context, ctx.sessionId, params, queueOnly)
   if (scheduled && 'refusal' in scheduled) {
     return { ok: false as const, refusal: scheduled.refusal }
   }
