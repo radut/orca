@@ -1953,6 +1953,7 @@
         "verifying": "Verifying…",
         "removing": "Removing…",
         "failed": "It didn’t finish.",
+        "removalUnknown": "Orca couldn’t confirm the removal finished.",
         "health": "Health",
         "remove": "Remove",
         "update": "Update",
