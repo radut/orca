@@ -1,5 +1,5 @@
 import { HOST_RESTART_REFUSALS } from '../projection/pane-agent-restart-for-client'
-import { OrcaRuntimeWithWindowOwnership } from '../../window-ownership/orca-runtime-window-ownership'
+import { OrcaRuntimeWithAgentSuspension } from './agent-suspension-runtime'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { isResumableTuiAgent } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
@@ -20,6 +20,7 @@ import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-te
 import { ChatAgentHeadlessHydration } from './chat-agent-headless-hydration'
 import { sessionFilesPresent } from './chat-agent-session-file-check'
 import { requestChatAgentRestartInWindow } from './chat-agent-window-restart'
+import { cancelRestartOnSession } from './chat-agent-restart-cancels'
 import type { PaneAgentRestartResult } from '../../../../shared/native-chat/agent-presence/pane-agent-restart-contract'
 import {
   loadChatAgentWatchdogRecords,
@@ -30,7 +31,7 @@ const HEARTBEAT_MS = 10_000
 
 /** Every chat pane's agent is watched on the host itself, so a headless server notices and resumes a
  *  killed agent with no window or phone attached. */
-export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWindowOwnership {
+export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithAgentSuspension {
   private chatAgentWatchdogInstance: ChatAgentWatchdog | null = null
   private chatAgentHistory: ChatAgentHistoryKeeper | null = null
   private chatAgentHeartbeat: ReturnType<typeof setTimeout> | null = null
@@ -38,7 +39,7 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
   private chatAgentWatchdogLoaded: Promise<void> = Promise.resolve()
   private readonly chatAgentHydration = new ChatAgentHeadlessHydration()
 
-  override registerPty(...args: Parameters<OrcaRuntimeWithWindowOwnership['registerPty']>) {
+  override registerPty(...args: Parameters<OrcaRuntimeWithAgentSuspension['registerPty']>) {
     const registered = super.registerPty(...args)
     this.kickChatAgentHeartbeat()
     return registered
@@ -135,25 +136,28 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
     return pane && watchdog && (await watchdog.confirmGone(pane)) ? 'agent-exited' : undefined
   }
 
-  protected override isPaneAgentSuspended(ptyId: string): boolean {
-    return this.chatAgentWatchdogInstance?.finishes.isSuspended(ptyId) ?? false
+  protected override onSuspendedAgentResumed(ptyId: string): void {
+    this.chatAgentWatchdogInstance?.finishes.forget(ptyId)
+  }
+
+  protected override onSuspendedAgentExited(ptyId: string): void {
+    this.chatAgentWatchdogInstance?.finishes.endSuspension(ptyId, Date.now())
   }
 
   /** The user chose an action on the exit notice: no automatic resume may race it. With `sessionId`, only
    *  while the chat is still on that conversation. */
   async cancelChatAgentAutoRestart(handle: string, sessionId?: string): Promise<void> {
     const watchdog = await this.loadedChatAgentWatchdog()
-    const ptyId = this.resolveLiveLeafForHandle(handle)?.ptyId
-    const pane = ptyId ? this.chatAgentPaneForPty(ptyId) : null
-    if (pane && watchdog) {
-      cancelOnSession(watchdog, pane.paneKey, sessionId)
+    const paneKey = this.chatAgentPaneKeyForHandle(handle)
+    if (paneKey && watchdog) {
+      cancelRestartOnSession(watchdog, paneKey, sessionId)
     }
   }
 
   async cancelChatAgentAutoRestartForPaneKey(paneKey: string, sessionId?: string): Promise<void> {
     const watchdog = await this.loadedChatAgentWatchdog()
     if (watchdog) {
-      cancelOnSession(watchdog, paneKey, sessionId)
+      cancelRestartOnSession(watchdog, paneKey, sessionId)
     }
   }
 
@@ -172,7 +176,8 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
     this.chatAgentHistory = history
     const watchdog = new ChatAgentWatchdog({
       listChatPanes: () => this.listChatAgentPanes(),
-      readForeground: (ptyId, agent) => this.readLaunchedAgentForeground(ptyId, agent),
+      readForeground: (ptyId, agent) =>
+        this.readAgentForeground(ptyId, agent, watchdog.finishes.isSuspended(ptyId)),
       readOomKill: readKernelOomKillSince,
       restart: (pane, record, stillWanted) => this.restartChatAgentPane(pane, record, stillWanted),
       autoRestartEnabled: () => this.store?.getSettings?.()?.nativeChatAgentAutoRestart !== false,
@@ -338,12 +343,5 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
       stillWanted
     )
     return result.ok ? { ok: true } : { ok: false, reason: HOST_RESTART_REFUSALS[result.reason] }
-  }
-}
-
-// Compared right before cancelling: a recovery that moved the chat on meanwhile keeps its retries.
-function cancelOnSession(watchdog: ChatAgentWatchdog, paneKey: string, sessionId?: string): void {
-  if (sessionId === undefined || watchdog.recordOf(paneKey)?.state.sessionId === sessionId) {
-    watchdog.cancelRestart(paneKey)
   }
 }
