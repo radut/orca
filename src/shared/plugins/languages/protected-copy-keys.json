@@ -2117,6 +2117,7 @@
     "orcaProfiles.managedPolicy.errors.allowedOrgIdsWithoutSignIn",
     "orcaProfiles.managedPolicy.errors.invalidAllowedOrgIds",
     "orcaProfiles.managedPolicy.errors.invalidDisableTelemetry",
+    "orcaProfiles.managedPolicy.errors.invalidFeatureSwitch",
     "orcaProfiles.managedPolicy.errors.invalidOfflineGraceHours",
     "orcaProfiles.managedPolicy.errors.invalidRequireSignIn",
     "orcaProfiles.managedPolicy.errors.invalidSsoDomainHint",
