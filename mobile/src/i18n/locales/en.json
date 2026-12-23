@@ -853,6 +853,8 @@
       "copied": "Copied",
       "copyLink": "Copy link",
       "pasteStep": "Paste the code",
+      "clipboardEmpty": "The clipboard is empty.",
+      "clipboardUnavailable": "Could not read the clipboard.",
       "codePlaceholder": "Code from the page",
       "signingIn": "Signing in…",
       "continue": "Continue",
