@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { BottomDrawerModalHost } from '../components/bottom-drawer/bottom-drawer-modal-host'
 import { ListRow } from '../components/list/ListGroup'
 import { MobileSwitch } from '../components/controls/MobileSwitch'
 import { PickerModal } from '../components/sheets/PickerModal'
@@ -79,12 +80,19 @@ export default function HostChatSettingsScreen({
   const cleanupRetry = settings?.historyCleanupUnsaved === true
 
   const hostName = host?.name ?? t('settings.hostChatSettings.thisComputer', 'this computer')
-  const behavior = useHostAgentBehaviorEditor({ settings, write: writeKey, hostName })
+  const behavior = useHostAgentBehaviorEditor({
+    settings,
+    write: writeKey,
+    saving: locked,
+    hostName
+  })
   const launch = useHostAgentLaunchEditor({
     client,
     hostCapabilities,
     hostName: host?.name,
-    onFailed: (failed) => sync.setWriteNotice(failed ? 'failed' : null)
+    enqueue: (run) => sync.mutate(run),
+    onFailed: () => sync.setWriteNotice('failed'),
+    onUnconfirmed: () => sync.setWriteNotice('launchUnconfirmed')
   })
   const workspace = useHostWorkspaceSettingsSections({
     settings,
@@ -171,17 +179,21 @@ export default function HostChatSettingsScreen({
       />
     ) : null
   const unverified = sync.unverified || queueFollowUps.unverified
+  // A lost launch save is told once its reload settles, as the rows then show what the host kept.
+  const launchNotice = writeNotice === 'launchUnconfirmed' ? launch.reload : null
   const notice = (
     <HostChatWriteNote
       t={t}
       kind={
         writeNotice === 'failed'
           ? 'failed'
-          : writeNotice !== null || cleanupRetry || (unverified && !saving)
-            ? 'unconfirmed'
-            : null
+          : launchNotice === 'pending'
+            ? null
+            : writeNotice !== null || cleanupRetry || (unverified && !saving)
+              ? 'unconfirmed'
+              : null
       }
-      stale={readFailed || writeNotice === 'unreadable' || unverified}
+      stale={readFailed || writeNotice === 'unreadable' || unverified || launchNotice === 'stale'}
     />
   )
 
@@ -190,7 +202,7 @@ export default function HostChatSettingsScreen({
       title={title}
       onBack={onBack}
       overlays={
-        <>
+        <BottomDrawerModalHost>
           {launch.overlays}
           {behavior.overlays}
           {workspace.overlays}
@@ -221,7 +233,7 @@ export default function HostChatSettingsScreen({
             }}
             onClose={() => setAutomationPicker(null)}
           />
-        </>
+        </BottomDrawerModalHost>
       }
     >
       {client && settings === null ? (
