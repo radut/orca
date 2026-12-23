@@ -1714,6 +1714,7 @@
       "attachFailed": "Não foi possível anexar esse arquivo",
       "uploadFailed": "Não foi possível enviar {{name}}",
       "overLimit": "{{fileName}} excede {{max}} MB",
+      "tooLargeToPick": "{{fileName}} é grande demais para ser selecionado",
       "thatFile": "Esse arquivo"
     },
     "promptSend": {
