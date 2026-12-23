@@ -39,3 +39,9 @@ export const WorkspacePortKillHostParams = lazyZodSchema(() =>
     port: requiredNumber('Missing port')
   })
 )
+
+export const WorkspacePortShareParams = lazyZodSchema(() =>
+  z.object({
+    port: z.number().int().min(1).max(65_535)
+  })
+)

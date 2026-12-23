@@ -4,9 +4,11 @@ import {
   WorkspacePortKillParams,
   WorkspacePortProbePageParams,
   WorkspacePortScanHostParams,
-  WorkspacePortScanParams
+  WorkspacePortScanParams,
+  WorkspacePortShareParams
 } from '../../../../../shared/rpc-contract/workspaces/workspace-ports-params'
 import { probeWorkspacePortPage } from '../../../../ports/workspace-port-page-probe'
+import { listPortShares, revokePortShare, sharePort } from '../../../../ports/port-shares'
 
 export const WORKSPACE_PORT_METHODS = [
   defineMethod({
@@ -55,5 +57,27 @@ export const WORKSPACE_PORT_METHODS = [
         pid: params.pid,
         port: params.port
       })
+  }),
+  // Owner-only (teammates are refused every method outside their table): a link is never made for them.
+  defineMethod({
+    name: 'workspacePorts.share',
+    permission: 'host-admin',
+    share: 'not-shared',
+    params: WorkspacePortShareParams,
+    handler: async (params) => sharePort(params.port)
+  }),
+  defineMethod({
+    name: 'workspacePorts.listShares',
+    permission: 'host-admin',
+    share: 'not-shared',
+    params: null,
+    handler: async () => listPortShares()
+  }),
+  defineMethod({
+    name: 'workspacePorts.revokeShare',
+    permission: 'host-admin',
+    share: 'not-shared',
+    params: WorkspacePortShareParams,
+    handler: async (params) => ({ revoked: revokePortShare(params.port) })
   })
 ]
