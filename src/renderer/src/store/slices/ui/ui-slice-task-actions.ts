@@ -37,6 +37,7 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
     previousViewBeforePlugins: 'terminal',
     previousViewBeforeArtifacts: 'terminal',
     previousViewBeforeFleet: 'terminal',
+    previousViewBeforeAgentWall: 'terminal',
     fleetView: LOCAL_FLEET_VIEW,
     setActiveView: (view) => set({ activeView: view }),
     taskPageData: {},
