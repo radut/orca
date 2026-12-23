@@ -25512,6 +25512,9 @@
         "terminalFailed": "Couldn’t fork this chat",
         "terminalHostTooOld": "Update Orca on the host that runs this chat, then fork again.",
         "terminalNoWorktree": "The new worktree isn’t available yet. Try again.",
+        "draftNotPlaced": "Your message wasn’t added to the new chat",
+        "draftCopy": "Copy message",
+        "draftCopyFailed": "Couldn’t copy the message",
         "windowTooltip": "Fork from this response: choose the host, workspace and agent, or press Enter for a new tab here.",
         "fromMessageTabWindow": "Edit in a new tab…",
         "window": {
