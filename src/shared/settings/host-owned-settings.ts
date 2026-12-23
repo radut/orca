@@ -18,6 +18,7 @@ import { PausedAccountsSchema } from './paused-accounts'
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
 import { DEFAULT_RUN_SESSION_CLOSE } from '../automations/history/automation-run-session'
 import { SHARED_INSTRUCTIONS_HOST_SETTINGS } from '../agent-instructions/shared-instructions'
+import { NATIVE_CHAT_AGENT_RECOVERY_HOST_SETTINGS } from '../native-chat/settings/native-chat-agent-recovery-host-settings'
 import { NESTED_WORKER_MAX_DEPTH_DEFAULT } from '../orchestration/workers/nested-worker-depth'
 import {
   DEFAULT_TERMINAL_THEME_DARK,
@@ -142,7 +143,6 @@ const HostOwnedSettingsSchema = z.object({
   deleteAgentTranscriptsWithWorkspace: z.boolean(),
   nativeChatAutoName: z.boolean(),
   antigravityChatNaming: z.boolean(),
-  nativeChatAutoContinueAfterUsageLimit: z.boolean(),
   nativeChatIdleStopMinutes: z.number().min(0),
   nativeChatLowMemoryHoldMib: z.number().int().min(0),
   // The host that runs an automation closes its run sessions on these; 0 means never.
@@ -151,12 +151,11 @@ const HostOwnedSettingsSchema = z.object({
   nativeChatIdleCompaction: z.boolean(),
   nativeChatBackgroundCompaction: z.boolean(),
   nativeChatClaudeArtifactTool: z.boolean(),
-  // The host's chat watchdog restarts its own panes' agents, so the switch must live there.
-  nativeChatAgentAutoRestart: z.boolean(),
   nativeChatInheritShellEnvironment: z.boolean(),
   // Names are filtered when a chat starts (normalizeNativeChatShellEnvironmentVariables).
   nativeChatShellEnvironmentVariables: z.array(z.string()),
   ...SHARED_INSTRUCTIONS_HOST_SETTINGS.shape,
+  ...NATIVE_CHAT_AGENT_RECOVERY_HOST_SETTINGS.shape,
   // Launches the host starts itself (CLI, orchestration workers); desktop launches send their own.
   agentDefaultSurface: z.enum(['chat', 'terminal']),
   terminalScopeHistoryByWorktree: z.boolean(),
@@ -197,7 +196,6 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   deleteAgentTranscriptsWithWorkspace: false,
   nativeChatAutoName: true,
   antigravityChatNaming: false,
-  nativeChatAutoContinueAfterUsageLimit: true,
   nativeChatIdleStopMinutes: DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES,
   nativeChatLowMemoryHoldMib: 0,
   automationRunIdleCloseMinutes: DEFAULT_RUN_SESSION_CLOSE.idleMinutes,
@@ -205,11 +203,10 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   nativeChatIdleCompaction: true,
   nativeChatBackgroundCompaction: false,
   nativeChatClaudeArtifactTool: false,
-  // Absent means on.
-  nativeChatAgentAutoRestart: true,
   nativeChatInheritShellEnvironment: true,
   nativeChatShellEnvironmentVariables: [],
   ...SHARED_INSTRUCTIONS_HOST_SETTINGS.fallbacks,
+  ...NATIVE_CHAT_AGENT_RECOVERY_HOST_SETTINGS.fallbacks,
   agentDefaultSurface: 'terminal',
   terminalScopeHistoryByWorktree: true,
   terminalThemeDark: DEFAULT_TERMINAL_THEME_DARK,

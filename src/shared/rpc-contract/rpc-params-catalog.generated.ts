@@ -1271,7 +1271,10 @@ import {
 } from './structured-agent-session/agent-session-visual-params'
 import { SkipAsyncQuestionsParams } from './structured-agent-session/skip-async-questions-params'
 import { AutoReviewApprovalParams } from './structured-agent-session/structured-agent-session-auto-review-params'
-import { ContinueInterruptedParams } from './structured-agent-session/structured-agent-session-continue-params'
+import {
+  ContinueInterruptedParams,
+  ResurrectParams
+} from './structured-agent-session/structured-agent-session-continue-params'
 import {
   AttachParams,
   CancelParams,
@@ -1669,6 +1672,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.restartResumableDismiss': RestartResumableParams,
   'agentSession.restartResume': RestartResumeParams,
   'agentSession.resumeUsageLimitContinue': CancelUsageLimitContinueParams,
+  'agentSession.resurrect': ResurrectParams,
   'agentSession.reveal': RevealParams,
   'agentSession.rewind': RewindParams,
   'agentSession.rewindCheckpoint': RewindCheckpointParams,

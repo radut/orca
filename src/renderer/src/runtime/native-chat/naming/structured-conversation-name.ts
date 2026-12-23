@@ -137,13 +137,18 @@ export function useStructuredChatTabConversationName(
   return useStructuredChatTabNaming(tab).name
 }
 
+/** The host that runs a chat tab's session: the one recorded on the tab, else its workspace's. */
+export function useStructuredChatTabOwner(
+  tab: Pick<Tab, 'worktreeId' | 'executionHostId'> | undefined
+): string | null {
+  return useAppStateValue((state) => (tab ? structuredAgentSessionOwnerForTab(state, tab) : null))
+}
+
 /** The open tab's shown name and fork mark, from the host recorded on that tab. */
 export function useStructuredChatTabNaming(
   tab: Pick<Tab, 'entityId' | 'worktreeId' | 'executionHostId'> | undefined
 ): StructuredChatNaming {
-  const owner = useAppStateValue((state) =>
-    tab ? structuredAgentSessionOwnerForTab(state, tab) : null
-  )
+  const owner = useStructuredChatTabOwner(tab)
   return useStructuredChatNaming(owner, tab?.entityId)
 }
 
@@ -151,9 +156,7 @@ export function useStructuredChatTabNaming(
 export function useStructuredChatTabNamingFailure(
   tab: Pick<Tab, 'entityId' | 'worktreeId' | 'executionHostId'> | undefined
 ): StructuredChatTabNamingFailure | null {
-  const owner = useAppStateValue((state) =>
-    tab ? structuredAgentSessionOwnerForTab(state, tab) : null
-  )
+  const owner = useStructuredChatTabOwner(tab)
   const error = useStructuredConversationNamingError(owner, tab?.entityId)
   const sessionId = tab?.entityId
   return useMemo(
@@ -172,9 +175,7 @@ export type StructuredChatTabNamingFailure = {
 export function useStructuredChatTabPreWorkStagedAgent(
   tab: Pick<Tab, 'entityId' | 'worktreeId' | 'executionHostId'> | undefined
 ): string | null {
-  const owner = useAppStateValue((state) =>
-    tab ? structuredAgentSessionOwnerForTab(state, tab) : null
-  )
+  const owner = useStructuredChatTabOwner(tab)
   const sessionId = tab?.entityId
   const viewActive = useAppStateViewActive()
   const feed = useMemo(() => {
