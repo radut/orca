@@ -39,6 +39,7 @@ import { installUnreadWorkerReportDispatchesSchema } from './messages/unread-wor
 import { installOpenBotRequestsSchema } from './bot-requests/bot-request-open-index'
 import { WorkerDockSourcePresence } from './worker-dock-source-presence'
 import { registerOrchestrationDbClass } from './orchestration-db-class'
+import { remoteOwnedDockNotice } from '../dock/worker-dock-remote-owned'
 
 class OrchestrationDbCore {
   readonly crewChanges = new CrewChanges()
@@ -178,9 +179,8 @@ class OrchestrationDbCore {
           this.noteWorkerChanged(dispatchId)
         }
       },
-      () => {
-        this.armedAutoReleasePaneKeys = null
-      }
+      () => void (this.armedAutoReleasePaneKeys = null),
+      remoteOwnedDockNotice(this as unknown as OrchestrationDb)
     )
     hardenOrchestrationDatabaseFiles(dbPath)
     this.db.onActivity(() => this.idleShrink.noteActivity(this.getShrinkableDb))
