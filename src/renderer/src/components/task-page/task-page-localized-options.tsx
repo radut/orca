@@ -120,7 +120,8 @@ export const getGitHubPRWhoChips = createLocalizedCatalog(
     {
       id: 'reviewing',
       label: translate('auto.components.TaskPage.gitlabInvolvementReviewing', 'Reviewing')
-    }
+    },
+    { id: 'inbox', label: translate('auto.components.TaskPage.prInbox', 'Waiting on me') }
   ]
 )
 
