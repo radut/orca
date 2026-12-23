@@ -25,6 +25,9 @@ import { NativeChatComposerPermissionPicker } from '../../session/options/contro
 import { NativeChatComposerGoalChip } from './NativeChatComposerGoalChip'
 import { NativeChatComposerPrimaryButton } from './NativeChatComposerPrimaryButton'
 import { NativeChatAttachButton } from './NativeChatAttachButton'
+import { NativeChatSendLaterButton } from '../../send-later/NativeChatSendLaterButton'
+import { NativeChatSendLaterContext } from '../../send-later/native-chat-send-later-context'
+import type { NativeChatComposerSendIntent } from '../submit/native-chat-composer-send-intent'
 import { NativeChatDictationButton } from './NativeChatDictationButton'
 import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
 import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
@@ -57,7 +60,7 @@ export type NativeChatComposerActionsProps = {
   onDictationToggle: () => void
   onDictationHoldStart: () => void
   onDictationHoldEnd: () => void
-  onSend: () => void
+  onSend: (intent?: NativeChatComposerSendIntent) => void
   /** Cmd/Ctrl is held: Send names, and a click runs, what Cmd/Ctrl+Enter would do. */
   steerPreview?: NativeChatSteerChordPreview | null
   /** Sending into the running turn cancels it first: mid-turn steer previews read Interrupt & send. */
@@ -121,6 +124,12 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     editSession && sendDisabled && saveReasonId ? editSession.saveBlockedReason : undefined
   const room = useContext(NativeChatRoomContext)
   const roomReplies = room?.replies
+  const sendsLater =
+    useContext(NativeChatSendLaterContext) &&
+    !editSession &&
+    !onExitGoalMode &&
+    !launchPrompt &&
+    hasDraft
   const mode = useNativeChatPlanMode({
     surface: sessionOptionsSurface,
     snapshot: sessionOptionsSnapshot,
@@ -317,6 +326,20 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
         ]
       : []),
     { id: 'dictation', priority: 2, content: dictation },
+    ...(sendsLater
+      ? [
+          {
+            id: 'send-later',
+            priority: 3,
+            content: (
+              <NativeChatSendLaterButton
+                disabled={sendDisabled}
+                onSendLater={(sendAt) => onSend({ sendAt })}
+              />
+            )
+          }
+        ]
+      : []),
     ...(draftNotSaved
       ? [{ id: 'draft', priority: 1, content: <NativeChatComposerDraftNotSavedIcon shown /> }]
       : []),

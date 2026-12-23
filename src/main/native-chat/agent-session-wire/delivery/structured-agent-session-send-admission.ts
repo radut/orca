@@ -36,6 +36,7 @@ import {
   resolveAdmittedTargetSelection
 } from '../operations/structured-agent-session-target-selection'
 import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
+import { scheduledSendAdmission } from './structured-agent-session-scheduled-send-admission'
 import {
   compactionAdmissionBlocked,
   type ConversationCommandAdmissionContext
@@ -59,6 +60,8 @@ export type StructuredSendAdmissionParams = {
   usageLimitContinuation?: { turnItemId: string; resetsAt: number; resetFromSwitch: true }
   expectedContinuationLaunch?: JournalContinuationLaunch
   expectedEpoch?: string
+  /** Hold the message as a card until then (epoch ms). */
+  sendAt?: number
   /** Asked inside the admission write, right before it commits; a throw refuses the send as itself. */
   admitting?: () => void
 }
@@ -106,6 +109,14 @@ export async function admitStructuredAgentSessionSend(
   queueOnly = false
 ): Promise<TurnOutcome<AgentSessionSendResult> | null> {
   const record = context.deps.store.getRecord?.(ctx.sessionId)
+  const scheduled = scheduledSendAdmission(
+    params.sendAt,
+    context.now(),
+    params.body.command !== undefined
+  )
+  if (scheduled && 'refusal' in scheduled) {
+    return { ok: false as const, refusal: scheduled.refusal }
+  }
   let { targetSelection, inheritedFromStaged } = resolveAdmittedTargetSelection(params, record)
   if (
     targetSelection &&
@@ -229,6 +240,7 @@ export async function admitStructuredAgentSessionSend(
         ...(params.steerIntoTurnItemId ? { steerIntoTurnItemId: params.steerIntoTurnItemId } : {}),
         ...(switchOwesWork ? { owesWork: true as const } : {}),
         ...(queueOnly ? { queueOnly: true } : {}),
+        ...(scheduled ? { holdReason: scheduled.holdReason } : {}),
         ...(params.usageLimitContinuationOfTurnItemId !== undefined
           ? { continuationOfTurnItemId: params.usageLimitContinuationOfTurnItemId }
           : params.failedTurnContinuationOfTurnItemId !== undefined
