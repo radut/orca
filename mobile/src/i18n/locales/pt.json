@@ -1031,7 +1031,8 @@
       "imageCountLimit": "Você pode anexar até {{max}} imagens por mensagem. Remova outras imagens ou divida a captura de tela.",
       "disconnected": "Falha ao anexar (desconectado)",
       "imageTooLarge": "Imagem grande demais para anexar",
-      "permissionDenied": "Permissão de acesso às fotos negada"
+      "permissionDenied": "Permissão de acesso às fotos negada",
+      "cameraPermissionDenied": "Permissão da câmera negada"
     },
     "textAttachmentPreview": {
       "unreadableReply": "A resposta do anexo não pode ser lida. Tente novamente.",
@@ -4655,6 +4656,14 @@
       "switchToDesktop": "Alternar para o modo desktop",
       "switchToPhone": "Alternar para o modo celular"
     },
+    "nativeChatAddContext": {
+      "title": "Adicionar contexto",
+      "photos": "Fotos",
+      "attachSelected": "Anexar ({{count}})",
+      "camera": "Câmera",
+      "choosePhotos": "Escolher fotos",
+      "recentPhoto": "Foto recente"
+    },
     "terminalLiveInputStatus": {
       "listening": "Ouvindo",
       "preparingMic": "Preparando microfone",
@@ -4742,7 +4751,8 @@
       "attachFailed": "Falha ao anexar",
       "disconnected": "Falha ao anexar (desconectado)",
       "imageTooLarge": "Imagem grande demais para anexar",
-      "permissionDenied": "Permissão de acesso às fotos negada"
+      "permissionDenied": "Permissão de acesso às fotos negada",
+      "cameraPermissionDenied": "Permissão da câmera negada"
     },
     "useMarkdownActions": {
       "copyFailed": "Não foi possível copiar",
@@ -5052,7 +5062,8 @@
       "desktopOnly": "Disponível no app desktop"
     },
     "terminalInputActions": {
-      "attach": "Anexar uma foto ou um arquivo"
+      "attach": "Anexar uma foto ou um arquivo",
+      "takePhoto": "Tirar uma foto"
     },
     "sidebar": {
       "backTo": "Voltar para {{title}}",
