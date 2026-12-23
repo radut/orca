@@ -7,7 +7,12 @@ import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { startFixChecksAgent } from '@/lib/source-control/checks/fix-checks-agent-launch'
 import { launchWorkItemDirect } from '@/lib/workspace/creation/work-item/launch-work-item-direct'
-import { buildFixBrokenChecksPrompt } from '../../../../../shared/source-control/checks/pr-checks-fix-prompt'
+import {
+  buildFixBrokenChecksPrompt,
+  collectFixChecksPromptDetails,
+  getBrokenChecks
+} from '../../../../../shared/source-control/checks/pr-checks-fix-prompt'
+import { buildPrAutofixPrompt } from '../../../../../shared/source-control/checks/pr-autofix-prompt'
 import type { SourceControlAiWriteTarget } from '../../../../../shared/source-control/ai/settings/source-control-ai-recipe-save'
 import { saveSourceControlAiActionRecipeForTarget } from '../../right-sidebar/source-control/ai/recipe-persistence'
 import type {
@@ -16,7 +21,13 @@ import type {
 } from '../../../../../shared/source-control/ai/recipes/source-control-ai-actions'
 import { translate } from '@/i18n/i18n'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
-import type { PRCheckDetail } from '../../../../../shared/github/checks/check-types'
+import type {
+  PRCheckDetail,
+  PRCheckRunDetails
+} from '../../../../../shared/github/checks/check-types'
+
+/** What the status bar asked the Checks tab to start. */
+export type PRFixRequest = 'checks' | 'autofix' | null
 
 type StoreState = ReturnType<typeof useAppStore.getState>
 
@@ -167,5 +178,68 @@ export async function fixBrokenPullRequestChecks(args: {
     )
   } finally {
     args.setFixingChecks(false)
+  }
+}
+
+/** Starts one agent that fixes red checks and conflicts, then re-checks after each push. */
+export async function autofixPullRequest(args: {
+  targetRepoId: string | null
+  pending: boolean
+  item: GitHubWorkItem
+  list: PRCheckDetail[]
+  loadDetails: (check: PRCheckDetail) => Promise<PRCheckRunDetails | null>
+  setPending: (value: boolean) => void
+  setFixChecksComposerPrompt: (value: string | null) => void
+}): Promise<void> {
+  if (!args.targetRepoId || args.pending) {
+    return
+  }
+  const hasConflicts = args.item.mergeable === 'CONFLICTING'
+  if (getBrokenChecks(args.list).length === 0 && !hasConflicts) {
+    toast.message(
+      translate('auto.components.PullRequestPage.autofixNothing', 'No broken checks or conflicts.')
+    )
+    return
+  }
+  args.setPending(true)
+  try {
+    const basePrompt = buildPrAutofixPrompt({
+      provider: 'github',
+      reviewNumber: args.item.number,
+      reviewTitle: args.item.title,
+      reviewUrl: args.item.url,
+      baseRefName: args.item.baseRefName,
+      checks: args.list,
+      checkRunDetailsByCheckKey: await collectFixChecksPromptDetails(args.list, args.loadDetails),
+      hasConflicts
+    })
+    const started = await startFixChecksAgent({
+      item: args.item,
+      repoId: args.targetRepoId,
+      basePrompt,
+      launchSource: 'task_page',
+      telemetrySource: 'sidebar',
+      onSetupRequired: () => args.setFixChecksComposerPrompt(basePrompt),
+      openModalFallback: () => args.setFixChecksComposerPrompt(basePrompt)
+    })
+    if (started) {
+      toast.success(
+        translate(
+          'auto.components.PullRequestPage.autofixStarted',
+          'Started an AI agent to fix CI and conflicts.'
+        )
+      )
+    }
+  } catch (err) {
+    console.error('Failed to start autofix agent', err)
+    toast.error(
+      translate(
+        'auto.components.PullRequestPage.autofixFailed',
+        'Failed to start an AI agent for CI and conflicts: {{value0}}',
+        { value0: err instanceof Error ? err.message : String(err) }
+      )
+    )
+  } finally {
+    args.setPending(false)
   }
 }
