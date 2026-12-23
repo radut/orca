@@ -484,6 +484,7 @@ import {
   ScreencastUnsubscribe
 } from './browser/browser-screencast-params'
 import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser/browser-tab-create-params'
+import { ClaudeUserSettingsEditParams } from './claude-settings/claude-user-settings-params'
 import {
   ClaimLegacyJournalRetirementParams,
   ClientEventsSubscribeParams,
@@ -2039,6 +2040,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'claudePlugins.list': null,
   'claudePlugins.listAvailable': null,
   'claudePlugins.run': ClaudePluginsRunParams,
+  'claudeSettings.editUser': ClaudeUserSettingsEditParams,
+  'claudeSettings.readUser': null,
   'clipboard.abortImageUpload': AbortImageUpload,
   'clipboard.appendImageUploadChunk': AppendImageUploadChunk,
   'clipboard.commitImageUpload': CommitImageUpload,
