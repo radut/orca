@@ -67,6 +67,7 @@ function createFixture(stopReceipt: unknown) {
     resolveOrchestrationWorkerServer: async () => SERVER,
     callOrchestrationWorkerServer,
     notifyMessageArrived: vi.fn(),
+    getFederationLeases: vi.fn(),
     readMachineName: () => 'home-a',
     getPeerServerAnswerStatus: () => undefined
   }
