@@ -25,6 +25,7 @@ import { useMobileFleetActions } from './use-mobile-fleet-actions'
 import { MobileFleetEvents, MobileFleetPools } from './MobileFleetLists'
 import { MobileFleetSheets } from './MobileFleetSheets'
 import { MobileFleetRoleSheets } from './MobileFleetRoleSheets'
+import { MobileFleetTrustSheets } from './MobileFleetTrustSheets'
 import { useMobileFleetWorkerOpen } from './use-mobile-fleet-worker-open'
 import { WORKER_JOIN_CAPABILITY } from '../../../src/shared/orchestration/worker-join/worker-join-contract'
 import { useMobileWorkerJoin } from './use-mobile-worker-join'
@@ -270,6 +271,7 @@ export function MobileFleetScreen() {
         onOpenUsage={openUsage}
       />
       <MobileFleetRoleSheets actions={actions} />
+      <MobileFleetTrustSheets actions={actions} />
       {joinable ? (
         <MobileWorkerJoinSheets
           join={join}
