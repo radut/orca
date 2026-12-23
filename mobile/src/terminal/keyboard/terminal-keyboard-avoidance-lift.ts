@@ -30,6 +30,12 @@ export function computeActiveTerminalKeyboardLift(
   if (metrics.altScreen) {
     return keyboardLift
   }
+  // A grid taller than its frame rests pinned to the frame's bottom, so measure the caret up from there.
+  if (pitch && metrics.rows * pitch > terminalFrameHeight) {
+    const anchorRow = Math.max(metrics.cursorY, metrics.contentBottomRow)
+    const anchorBottom = terminalFrameHeight - (metrics.rows - anchorRow - 2) * pitch
+    return Math.min(keyboardLift, Math.max(0, anchorBottom - dockTop))
+  }
   const rowHeight = terminalFrameHeight / metrics.rows
   return Math.min(keyboardLift, anchorOverflow(metrics, rowHeight, dockTop))
 }
