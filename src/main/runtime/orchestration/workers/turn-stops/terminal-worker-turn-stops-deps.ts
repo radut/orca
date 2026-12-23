@@ -12,6 +12,8 @@ export type TerminalWorkerTurnStopsDeps = WorkerTurnStopReportDeps & {
     stateStartedAt: number
   ) => Promise<TerminalLimitSwitchOutcome> | null
   classifyLimit?: (row: AgentStatusIpcPayload, now: number) => TerminalAdapterLimitMatch | null
+  /** When Orca resumes this stopped turn by itself, if it does. */
+  limitResumeAt?: (paneKey: string, stateStartedAt: number) => number | undefined
   setTimer: (run: () => void, delayMs: number) => { cancel: () => void }
   getHandle: (paneKey: string) => string | null
   getProcessIncarnation: (handle: string) => string | null
