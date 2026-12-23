@@ -1,4 +1,3 @@
-import { Settings } from 'lucide-react-native'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Animated as ScrollAnimated, RefreshControl } from 'react-native'
 import Animated, {
@@ -8,9 +7,7 @@ import Animated, {
   type LayoutAnimationsValues
 } from 'react-native-reanimated'
 import { rowWorks } from '../../agents/agent-list-rows'
-import { NavBarButton } from '../../components/nav-bar/NavBarButton'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
-import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useResponsiveLayout } from '../../layout/responsive-layout'
 import { peekSettledHostList } from '../../host-catalog/host-list-load-sharing'
 import { spacing } from '../../theme/mobile-theme'
@@ -31,7 +28,7 @@ import {
   useWaitOver
 } from '../feed-preview-layout'
 import { HOME_EASE_OUT } from './home-tabs'
-import { MobileHomeTabHeader, useMobileHomeTabTitle } from './MobileHomeTabHeader'
+import { useFeedTabHeader } from './use-feed-tab-header'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { FeedSearch, type FeedSearchProps } from '../search/FeedSearch'
 
@@ -51,27 +48,11 @@ export function MobileHomeFeedTab(
   }
 ) {
   const colors = useMobileColors()
-  const t = useMobileTranslation()
   const { isWideLayout, contentMaxWidth } = useResponsiveLayout()
   const { data } = props
   const [refreshing, setRefreshing] = useState(false)
   const animate = useFeedMotion(props.active)
-  const tabTitle = useMobileHomeTabTitle()
-  const title = t('home.tabs.feed', 'Feed')
-  // Settings lives here only, so it shows on every Feed state, pairing and loading included.
-  const header = (
-    <MobileHomeTabHeader
-      title={title}
-      tabTitle={tabTitle}
-      trailing={
-        <NavBarButton
-          icon={Settings}
-          accessibilityLabel={t('common.settings', 'Settings')}
-          onPress={props.onOpenSettings}
-        />
-      }
-    />
-  )
+  const { header, toast, tabTitle } = useFeedTabHeader(props)
   const catalogIn = data.hostCatalogLoaded
   // Each section settles once per launch; a later refresh or reconnect never brings placeholders back.
   const botsDone = useLatch(catalogIn && data.bots.firstListed)
@@ -120,7 +101,12 @@ export function MobileHomeFeedTab(
   // An unpaired phone never flashes placeholders: they wait for a computer the phone last knew.
   const expectedComputers = peekedComputers ?? preview.computerCount ?? 0
   if (!catalogIn && expectedComputers === 0) {
-    return header
+    return (
+      <>
+        {header}
+        {toast}
+      </>
+    )
   }
   if (catalogIn && data.hostCatalog.length === 0) {
     return (
@@ -133,6 +119,7 @@ export function MobileHomeFeedTab(
           onScanCode={props.onPairDesktop}
           onPasteCode={props.onPastePairingCode}
         />
+        {toast}
       </>
     )
   }
@@ -236,6 +223,7 @@ export function MobileHomeFeedTab(
           </FeedMotionContext>
         </ScrollAnimated.ScrollView>
       </FeedSearch>
+      {toast}
     </>
   )
 }
