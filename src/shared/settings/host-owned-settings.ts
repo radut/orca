@@ -144,6 +144,7 @@ const HostOwnedSettingsSchema = z.object({
   antigravityChatNaming: z.boolean(),
   nativeChatAutoContinueAfterUsageLimit: z.boolean(),
   nativeChatIdleStopMinutes: z.number().min(0),
+  nativeChatLowMemoryHoldMib: z.number().int().min(0),
   // The host that runs an automation closes its run sessions on these; 0 means never.
   automationRunIdleCloseMinutes: z.number().int().min(0).max(43_200),
   automationRunWaitingCloseMinutes: z.number().int().min(0).max(43_200),
@@ -198,6 +199,7 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   antigravityChatNaming: false,
   nativeChatAutoContinueAfterUsageLimit: true,
   nativeChatIdleStopMinutes: DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES,
+  nativeChatLowMemoryHoldMib: 0,
   automationRunIdleCloseMinutes: DEFAULT_RUN_SESSION_CLOSE.idleMinutes,
   automationRunWaitingCloseMinutes: DEFAULT_RUN_SESSION_CLOSE.waitingMinutes,
   nativeChatIdleCompaction: true,
