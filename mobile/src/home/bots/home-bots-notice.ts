@@ -1,5 +1,11 @@
-import { hostBotsKey } from '../../bots/host-bots-read'
+import { canonicalExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
+import { cantReachLine } from '../../bots/offline-bot-hosts-line'
+import { hostBotsKey, pairedHostIdOfBotsKey } from '../../bots/host-bots-read'
 import type { Translate } from '../../i18n/mobile-i18n'
+import type {
+  BotsListEndLine,
+  OfflineBotHost
+} from '../../worktree/workspace-list/workspace-list-types'
 import type { HomeBots, HomeBotsUnavailable } from './home-bot-rows'
 
 type HomeBotsNotice =
@@ -14,7 +20,7 @@ type HomeBotsNotice =
   | {
       kind: 'lines'
       failures: HomeBotsUnavailable[]
-      lines: { key: string; text: string }[]
+      lines: BotsListEndLine[]
       /** Computers too old to list bots, each shown as the update notice under the rows. */
       updates: readonly HomeBotsUnavailable[]
     }
@@ -85,12 +91,16 @@ export function homeBotsNotice(
   if (empty && failures.length === reasons.length) {
     return { kind: 'failed', failures }
   }
+  // Down servers say so in one line together, which opens them to remove or look back at.
+  const offlineServers = reasons.flatMap((entry) => offlineServerOf(entry) ?? [])
+  const serversLine = cantReachLine(offlineServers, t)
   const quiet = reasons.filter(
-    (entry): entry is QuietReason => entry.reason === 'off' || entry.reason === 'unreachable'
+    (entry): entry is QuietReason =>
+      (entry.reason === 'off' || entry.reason === 'unreachable') && !offlineServerOf(entry)
   )
   // Several out of reach say so once: Feed lists which.
   const away = distinct(quiet.filter((entry) => entry.reason === 'unreachable'))
-  const lines = quiet
+  const lines: BotsListEndLine[] = quiet
     .filter((entry) => away.length < 2 || entry.reason !== 'unreachable')
     .map((entry) => ({ key: `${entry.reason}:${entry.key}`, text: endLine(entry, t) }))
   if (away.length > 1) {
@@ -102,6 +112,9 @@ export function homeBotsNotice(
         { count: away.length }
       )
     })
+  }
+  if (serversLine) {
+    lines.push(serversLine)
   }
   const updates = distinct(reasons.filter((entry) => entry.reason === 'update'))
   return { kind: 'lines', lines, failures, updates }
@@ -163,4 +176,14 @@ function emptyNotice(
           { host: one.label }
         )
   }
+}
+
+/** A relayed server that can't be reached, by its `hostBotsKey`; a paired computer's own is undefined. */
+function offlineServerOf(entry: HomeBotsUnavailable): OfflineBotHost | undefined {
+  const pairedHostId = pairedHostIdOfBotsKey(entry.key)
+  if (entry.reason !== 'unreachable' || entry.desktopLabel === undefined || !pairedHostId) {
+    return undefined
+  }
+  const hostId = canonicalExecutionHostId(entry.key.slice(pairedHostId.length + 1))
+  return hostId ? { hostId, label: entry.label, pairedHostId } : undefined
 }
