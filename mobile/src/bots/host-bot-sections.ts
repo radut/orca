@@ -20,7 +20,7 @@ import type {
 import { resolveWorktreeHostId } from '../worktree/row-presentation/worktree-host-context-labels'
 import type { HostBotListing, ListedHostBots } from './host-bot-listing'
 import {
-  drawHostBotEntries,
+  drawSearchedHostBots,
   type BotHostNames,
   type DrawnBotEntry,
   type HostBotSectionInputs
@@ -126,6 +126,7 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
   )
   const drawn: DrawnBotEntry[] = []
   let total = 0
+  const readyHosts: [ListedHostBots, Worktree[]][] = []
   for (const listing of listings) {
     const host = listing.hostLabel
     if (listing.kind === 'update-needed') {
@@ -154,11 +155,13 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
       continue
     }
     const hostRows = inputs.rows.filter((row) => hostOf(row) === listing.hostId)
-    const drawnHost = drawHostBotEntries(listing, hostRows, inputs, lineageOf, hosts)
+    readyHosts.push([listing, hostRows])
+    groupHomes(listing, hostRows).forEach((identity) => listedIdentities.add(identity))
+  }
+  for (const drawnHost of drawSearchedHostBots(readyHosts, inputs, lineageOf, hosts)) {
     drawn.push(...drawnHost.drawn)
     drawnHost.listed.forEach((identity) => listedIdentities.add(identity))
     total += drawnHost.total
-    groupHomes(listing, hostRows).forEach((identity) => listedIdentities.add(identity))
   }
   const offlineLine = cantReachLine(cantReach, t)
   if (offlineLine) {
