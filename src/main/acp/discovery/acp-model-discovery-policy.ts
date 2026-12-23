@@ -155,6 +155,9 @@ export type AcpSessionModelDiscovery = {
   listsCommandsInChatFolder?: true
   /** Whether this release answers a new session only after every provider listed its models. */
   waitsForEveryProvider?(version: string): boolean
+  /** Lists even when none of the above can remove the listing session, which the agent may keep
+   *  in its history; pair with `inPrivateFolder` and `listsOnDemand` so it only runs on request. */
+  keepsListingSession?: true
 }
 
 export type AcpListingSession = {
