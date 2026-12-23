@@ -16,7 +16,8 @@ vi.mock('react-native', () => ({
   View: 'View'
 }))
 vi.mock('../../../../platform/text-selection/inline-text-selection', () => ({
-  INLINE_TEXT_SELECTION: false
+  INLINE_TEXT_SELECTION: false,
+  LONG_PRESS_SELECTS_WORDS: false
 }))
 vi.mock('../../../../i18n/use-mobile-translation', () => ({
   useMobileTranslation: () => (_key: string, fallback: string) => fallback
