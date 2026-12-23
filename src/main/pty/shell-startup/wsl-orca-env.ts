@@ -97,6 +97,8 @@ export function addOrcaWslInteropEnv(env: Record<string, string>): void {
     // Workspace identity must remain untranslated.
     'ORCA_WORKSPACE_ID/u',
     'ORCA_AGENT_LAUNCH_TOKEN/u',
+    // The pane's Program Resume (OSC 7577) token; WSL programs report through it too.
+    'OSC7577_TOKEN/u',
     `${ORCA_SCRUB_SAFE_LAUNCH_ENV}/u`,
     // Select the pane-owning OpenCode variant when native and WSL installs coexist.
     'ORCA_OPENCODE_AGENT/u',
