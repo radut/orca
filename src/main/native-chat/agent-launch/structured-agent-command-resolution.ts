@@ -9,14 +9,11 @@ import {
 import {
   expandHomeArgs,
   isSpawnableCommand,
-  pathEnvRelativeTo,
   resolveExecutableCommand,
   type resolveCliCommand
 } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
-import {
-  resolveCliCommandAsync,
-  resolveExecutableCommandAsync
-} from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
+import { resolveExecutableCommandAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
+import { bareCommandAbsentFromSpawnPath } from './bare-command-spawn-path'
 import { isCodexAppFallback } from '../../../shared/shell/command-resolution/codex-app-launcher'
 import {
   hasExplicitTuiLaunchCommand,
@@ -40,6 +37,8 @@ import {
 } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { managedAgentCommandFor } from '../../managed-agent-cli/managed-agent-cli-registry'
 import { readWindowsDiscoveryPath } from '../../pty/environment/windows-app-path'
+
+export { bareCommandAbsentFromSpawnPath }
 
 export type StructuredAgentResolutionOperation = {
   deadline?: number
@@ -206,7 +205,11 @@ export function resolveStructuredAgentCommand(
   if (isCustomAcpAgentId(agent) || !hasExplicitTuiLaunchCommand(settings, agent)) {
     // WSL PATH may contain drive-mounted Windows shims after native entries.
     const command = stock.command ?? agent
-    const resolved = resolveGuestNativeProgram(command, options, stock.resolve)
+    // A custom agent's path names one file; PATH lookup would try it under each PATH entry first.
+    const resolved =
+      !stock.resolve && isCustomAcpAgentId(agent) && /[\\/]|^[A-Za-z]:/.test(command)
+        ? (expandHomeArgs([command], options.homePath)[0] ?? command)
+        : resolveGuestNativeProgram(command, options, stock.resolve)
     return finalizeStockCommand(agent, command, resolved, options)
   }
   return finalizeOverride(agent, settings, options, resolveOverride(agent, settings, options))
@@ -222,7 +225,10 @@ export async function resolveStructuredAgentCommandAsync(
   // A custom agent has no Command setting: its own command is the whole definition.
   if (isCustomAcpAgentId(agent) || !hasExplicitTuiLaunchCommand(settings, agent)) {
     const command = stock.command ?? agent
-    const resolved = await resolveGuestNativeProgramAsync(command, options)
+    const resolved =
+      isCustomAcpAgentId(agent) && /[\\/]|^[A-Za-z]:/.test(command)
+        ? ((await resolveExecutableCommandAsync(command, options)) ?? command)
+        : await resolveGuestNativeProgramAsync(command, options)
     return finalizeStockCommand(agent, command, resolved, options)
   }
   return finalizeOverride(
@@ -237,25 +243,6 @@ export type ProgramSearch<T> = {
   signal?: AbortSignal
   env: (resolved: T) => NodeJS.ProcessEnv | undefined
   cwd?: () => Promise<string> | string
-}
-
-/** Whether spawning bare `program` in `cwd` would miss: the spawn searches only PATH, and a
- *  relative or empty POSIX entry there under `cwd`. */
-export async function bareCommandAbsentFromSpawnPath(
-  program: string,
-  pathEnv: string | undefined,
-  cwd: string,
-  signal?: AbortSignal
-): Promise<boolean> {
-  if (/[\\/]/.test(program)) {
-    return false
-  }
-  const found = await resolveCliCommandAsync(program, {
-    pathEnv: pathEnvRelativeTo(pathEnv, cwd),
-    installDirAllowed: () => false,
-    ...(signal ? { signal } : {})
-  })
-  return !isAbsolute(found)
 }
 
 /** Bare names may resolve only at spawn through a relative PATH entry under the launch cwd. */
