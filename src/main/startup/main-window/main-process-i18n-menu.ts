@@ -1,6 +1,7 @@
 import { app, BrowserWindow } from 'electron'
 import { MAIN_WINDOW_KEY } from '../../../shared/window-ownership/window-claims'
 import { setMainUiLanguage } from '../../i18n/main-i18n'
+import { getOsDateTimeRegion } from '../../i18n/os-date-time-region'
 import {
   registerAppMenu,
   rebuildAppMenu,
@@ -105,6 +106,8 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
     throw new Error('Store must be initialized before menu')
   }
   await setMainUiLanguage(settingsSource.getSettings().uiLanguage)
+  // Main's own dates (serve output, notifications) follow the OS clock before any window asks.
+  getOsDateTimeRegion()
   logStartupMilestone('i18n-ready')
   wireWindowMenuRegistrySync()
   registerAppMenu({
