@@ -95,8 +95,10 @@ export async function runGenerationRequest(input: {
   if (lookupElapsedMs >= budgetMs) {
     return timedOut
   }
-  const remainingTimeoutMs =
-    lookupElapsedMs > 0 || input.timeoutMs ? budgetMs - lookupElapsedMs : undefined
+  // Each attempt, retries included, gets only what is left of the request's budget.
+  const tracksBudget = lookupElapsedMs > 0 || Boolean(input.timeoutMs)
+  const remainingTimeoutMs = (): number | undefined =>
+    tracksBudget ? budgetMs - (Date.now() - lookupStartedAt) : undefined
   const localPlan = (result: Extract<typeof planned, { ok: true }>) =>
     input.target.kind === 'local'
       ? { ...result.plan, args: result.localArgs, binary: managedBinary ?? result.plan.binary }
@@ -107,7 +109,8 @@ export async function runGenerationRequest(input: {
   })
   const plan = localPlan(planned)
   const launch = (
-    plan: CommitMessagePlan<GenerationArgument>
+    plan: CommitMessagePlan<GenerationArgument>,
+    attemptTimeoutMs: number | undefined
   ): Promise<InternalTextGenerationResult> =>
     input.target.kind === 'remote'
       ? runRemoteSourceControlPlan({
@@ -122,7 +125,7 @@ export async function runGenerationRequest(input: {
             operation: input.operation,
             spawnAgent: input.spawnAgent,
             shouldExecute: input.shouldExecute,
-            ...(remainingTimeoutMs !== undefined ? { timeoutMs: remainingTimeoutMs } : {}),
+            ...(attemptTimeoutMs !== undefined ? { timeoutMs: attemptTimeoutMs } : {}),
             legacyVariantFlag:
               input.params.agentId === 'opencode' && input.operation !== 'jira-issue-summary'
           })
@@ -133,16 +136,22 @@ export async function runGenerationRequest(input: {
             operation: input.operation,
             spawnAgent: input.spawnAgent,
             shouldExecute: input.shouldExecute,
-            ...(remainingTimeoutMs !== undefined ? { timeoutMs: remainingTimeoutMs } : {})
+            ...(attemptTimeoutMs !== undefined ? { timeoutMs: attemptTimeoutMs } : {})
           })
   const execute = (
     plan: CommitMessagePlan<GenerationArgument>
-  ): Promise<InternalTextGenerationResult> =>
-    remainingTimeoutMs === undefined
-      ? launch(plan)
-      : launch(plan).then((result) =>
-          !result.success && result.errorCode === 'timedOut' ? { ...result, ...timedOut } : result
-        )
+  ): Promise<InternalTextGenerationResult> => {
+    const remaining = remainingTimeoutMs()
+    if (remaining === undefined) {
+      return launch(plan, undefined)
+    }
+    if (remaining <= 0) {
+      return Promise.resolve(timedOut)
+    }
+    return launch(plan, remaining).then((result) =>
+      !result.success && result.errorCode === 'timedOut' ? { ...result, ...timedOut } : result
+    )
+  }
   let result = await runClaudeGenerationAttempts({
     agentId: input.params.agentId,
     canOmitEffort: Boolean(params.thinkingLevel),
