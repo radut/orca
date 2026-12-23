@@ -22,7 +22,8 @@ function slotView(ui: Readonly<PersistedUIState>, accountId: string): PersistedU
     acknowledgedAgentsByPaneKey: slot?.acknowledgedAgentsByPaneKey,
     activityClearedAtByPaneKey: slot?.activityClearedAtByPaneKey,
     manuallyUnreadTurnsByPaneKey: slot?.manuallyUnreadTurnsByPaneKey,
-    snoozedAtByPaneKey: slot?.snoozedAtByPaneKey
+    snoozedAtByPaneKey: slot?.snoozedAtByPaneKey,
+    hiddenAtByPaneKey: slot?.hiddenAtByPaneKey
   }
 }
 

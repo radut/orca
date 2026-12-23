@@ -9,7 +9,8 @@ const EMPTY: ActivityMarks = {
   acknowledgedAgentsByPaneKey: {},
   activityClearedAtByPaneKey: {},
   manuallyUnreadTurnsByPaneKey: {},
-  snoozedAtByPaneKey: {}
+  snoozedAtByPaneKey: {},
+  hiddenAtByPaneKey: {}
 }
 const NOW = 1_000
 
