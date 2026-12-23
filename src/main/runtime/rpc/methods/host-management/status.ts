@@ -20,6 +20,8 @@ import {
 } from '../mobile-delivery/bundled-mobile-web-bundle'
 import { warmGitBashAvailabilityWithin } from '../../../../pty/shell-startup/git-bash'
 import { sessionTabsHideAllAgentSessions } from '../session-tabs/session-tab-agent-status-projection'
+import { isWorkerFleetOn } from '../../../orchestration/federation/worker-fleet-switch'
+import { readOwnComputerUse } from '../../../hosts/host-computer-use'
 
 export function receiptStatus(context: RpcContext) {
   const token = isConsentDesktop(context) && context.runtime.agentCliAutoUpdate().loaded?.token()
@@ -83,6 +85,10 @@ export const STATUS_METHODS = [
       // A cached miss can expire while other providers answer.
       await ensureBundledMobileWebBundleCheckedAsync()
       const hostDescriptor = getPublishedHostDescriptor(runtime.getRuntimeId())
+      // What a coordinator may require of this host; only said while the worker fleet is on.
+      const hostComputerUse = isWorkerFleetOn(runtime)
+        ? await readOwnComputerUse(() => runtime.requireStore().getSettings())
+        : null
       return {
         ...runtime.getStatus(),
         ...receiptStatus(context),
@@ -90,6 +96,7 @@ export const STATUS_METHODS = [
         ...(hostDescriptor ? { hostDescriptor } : {}),
         ...(hostMachine ? { hostMachine } : {}),
         ...(hostResources ? { hostResources } : {}),
+        ...(hostComputerUse ? { hostComputerUse } : {}),
         ...(pairedDeviceId ? { pairedDeviceId } : {}),
         // A phone holding a desktop pairing link sees no chats; this tells it why.
         ...(sessionTabsHideAllAgentSessions(clientKind, clientCapabilities)
