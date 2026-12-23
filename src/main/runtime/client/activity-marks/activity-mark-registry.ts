@@ -40,7 +40,8 @@ function readMarks(ui: Readonly<ActivityMarkUI>): ActivityMarks {
     acknowledgedAgentsByPaneKey: ui.acknowledgedAgentsByPaneKey ?? EMPTY,
     activityClearedAtByPaneKey: ui.activityClearedAtByPaneKey ?? EMPTY,
     manuallyUnreadTurnsByPaneKey: ui.manuallyUnreadTurnsByPaneKey ?? EMPTY,
-    snoozedAtByPaneKey: ui.snoozedAtByPaneKey ?? EMPTY
+    snoozedAtByPaneKey: ui.snoozedAtByPaneKey ?? EMPTY,
+    hiddenAtByPaneKey: ui.hiddenAtByPaneKey ?? EMPTY
   }
 }
 
@@ -49,7 +50,8 @@ function storedRecords(ui: Readonly<ActivityMarkUI>): Partial<Record<ActivityMar
     acknowledgedAgentsByPaneKey: ui.acknowledgedAgentsByPaneKey,
     activityClearedAtByPaneKey: ui.activityClearedAtByPaneKey,
     manuallyUnreadTurnsByPaneKey: ui.manuallyUnreadTurnsByPaneKey,
-    snoozedAtByPaneKey: ui.snoozedAtByPaneKey
+    snoozedAtByPaneKey: ui.snoozedAtByPaneKey,
+    hiddenAtByPaneKey: ui.hiddenAtByPaneKey
   }
 }
 
@@ -280,7 +282,8 @@ function snapshot(marks: ActivityMarks): ActivityMarkPatch {
     acknowledgedAgentsByPaneKey: { ...marks.acknowledgedAgentsByPaneKey },
     activityClearedAtByPaneKey: { ...marks.activityClearedAtByPaneKey },
     manuallyUnreadTurnsByPaneKey: { ...marks.manuallyUnreadTurnsByPaneKey },
-    snoozedAtByPaneKey: { ...marks.snoozedAtByPaneKey }
+    snoozedAtByPaneKey: { ...marks.snoozedAtByPaneKey },
+    hiddenAtByPaneKey: { ...marks.hiddenAtByPaneKey }
   }
 }
 

@@ -97,7 +97,8 @@ export function rebaseWindowActivityMarks(
     acknowledgedAgentsByPaneKey: incoming.acknowledgedAgentsByPaneKey,
     activityClearedAtByPaneKey: incoming.activityClearedAtByPaneKey,
     manuallyUnreadTurnsByPaneKey: incoming.manuallyUnreadTurnsByPaneKey,
-    snoozedAtByPaneKey: incoming.snoozedAtByPaneKey
+    snoozedAtByPaneKey: incoming.snoozedAtByPaneKey,
+    hiddenAtByPaneKey: incoming.hiddenAtByPaneKey
   }
   for (const field of ACTIVITY_MARK_FIELDS) {
     rebased[field] = rebaseActivityMarkRecord(
