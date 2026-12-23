@@ -25,6 +25,8 @@ export type ChatAgentRestartOutcome = { ok: true } | { ok: false; reason: string
 
 export type ChatAgentWatchdogDeps = {
   listChatPanes: () => ChatAgentWatchdogPane[]
+  /** False until this run has listed every restored terminal; absent means it always has. */
+  censusComplete?: () => boolean
   readForeground: (ptyId: string, agent: TuiAgent) => Promise<'agent' | 'shell' | 'unknown'>
   readOomKill: (sinceMs: number) => Promise<boolean>
   restart: (
