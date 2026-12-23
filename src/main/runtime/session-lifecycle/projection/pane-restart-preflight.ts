@@ -18,6 +18,7 @@ import type { AutomaticSwitchTerminalPane } from '../../../providers/accounts/au
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import { OrcaRuntimeWithResumeAgentSessionInWorkspace } from './resume-agent-session-in-workspace'
 import { isLocalLivePty } from '../../terminal/identity/terminal-pane-account-match'
+import { withLaunchModelArgs } from '../../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
 import type { AgentPaneRestartResult, PaneRestartSession } from './restart-agent-pane-types'
 
 export abstract class OrcaRuntimeWithPaneRestartPreflight extends OrcaRuntimeWithResumeAgentSessionInWorkspace {
@@ -150,15 +151,11 @@ export abstract class OrcaRuntimeWithPaneRestartPreflight extends OrcaRuntimeWit
 
   protected abstract readonly sleepResumeRecords: WorktreeSleepResumeRecorder
 
-  protected paneWasActive(worktreeId: string, tabId: string, leafId: string) {
-    return (
-      this.mobileSessionTabsByWorktree
-        .get(worktreeId)
-        ?.tabs.some(
-          (t) =>
-            t.type === 'terminal' && t.parentTabId === tabId && t.leafId === leafId && t.isActive
-        ) === true
-    )
+  protected paneTerminalTab(worktreeId: string, tabId: string, leafId: string) {
+    const tab = this.mobileSessionTabsByWorktree
+      .get(worktreeId)
+      ?.tabs.find((t) => t.type === 'terminal' && t.parentTabId === tabId && t.leafId === leafId)
+    return tab?.type === 'terminal' ? tab : undefined
   }
 
   // Left as a slept pane is: its next view starts it afresh and resumes the conversation.
@@ -277,11 +274,12 @@ export abstract class OrcaRuntimeWithPaneRestartPreflight extends OrcaRuntimeWit
         if (exact && workspace.connectionId) {
           return null
         }
+        const recipe = session.launchConfig ?? pty.launchConfig ?? undefined
         return providerSession
           ? this.resolveMobileSessionResumeCommand(workspace, {
               ...session,
               providerSession,
-              launchConfig: pty.launchConfig ?? undefined
+              launchConfig: session.keepLaunchModel ? withLaunchModelArgs(recipe) : recipe
             })
           : ((this.store &&
               resolveRecordedFreshAntigravityRestartCommand(
