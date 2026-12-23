@@ -34,6 +34,7 @@ import { MobileBotWorkerLine } from '../../bots/MobileBotChatRows'
 import { groupBotLineAgents } from '../../../../src/shared/bots/bot-sidebar-workspaces'
 import { chatPaneKey } from '../../../../src/shared/agent-session/view/chat-pane-address'
 import { BotLineAgentLogos } from './BotLineAgentLogos'
+import { rowShowsHostBadge } from './worktree-host-context-labels'
 import { BotLineAgentMore } from './BotLineAgentMore'
 import { AgentSpinner } from '../../agents/presentation/AgentSpinner'
 import { HostContextPill } from './HostContextPill'
@@ -127,10 +128,7 @@ function WorktreeListRowComponent({
     .join(', ')
   // Why: the desktop's compact card keeps an icon-only glyph for remote projects after the host badge goes.
   const showHostGlyph = !cardDetails.metaRow && isRemoteExecutionHostId(hostId)
-  // A bot's worker line names its computer only when it isn't the bot's (the Bots list sets that).
-  const showHostBadge = view.botWorkspace
-    ? Boolean(view.hostContextLabel)
-    : cardDetails.host && Boolean(view.hostContextLabel || view.hostContextHealthLabel)
+  const showHostBadge = rowShowsHostBadge(item, view, cardDetails.host, lineageDepth)
   // Each host row is a pane. Provider subagents nest inside it.
   const lineAgent =
     view.botWorkspace && !view.botChatLine && !view.botFacts
