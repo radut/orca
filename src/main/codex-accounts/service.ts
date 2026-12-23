@@ -193,8 +193,8 @@ export class CodexAccountService {
 
   // Cancel before queueing: abandoned logins hold the slot needed by later user account actions.
   // Background resets share the queue without superseding logins.
-  private supersedePendingLogin(): void {
-    if (this.cancelPendingLogin()) {
+  private supersedePendingLogin(cancel = this.cancelPendingCodexLogin): void {
+    if (cancel?.()) {
       console.info('[codex-accounts] Cancelled a pending Codex login superseded by a new request.')
     }
   }
@@ -215,12 +215,13 @@ export class CodexAccountService {
     return this.serializeMutation(() => this.registration.reauthenticate(accountId, options))
   }
 
-  async removeAccount(
-    accountId: string,
-    expectedEmail?: string
-  ): Promise<CodexRateLimitAccountsState> {
-    this.supersedePendingLogin()
-    return this.serializeMutation(() => this.selection.remove(accountId, expectedEmail))
+  removeAccount(accountId: string, expectedEmail?: string): Promise<CodexRateLimitAccountsState> {
+    // A refused removal must not cancel a pending re-auth, and a login started later is not ours to cancel.
+    const pendingCancel = this.cancelPendingCodexLogin
+    return this.selection.assertRemovalEmail(accountId, expectedEmail).then(() => {
+      this.supersedePendingLogin(pendingCancel)
+      return this.serializeMutation(() => this.selection.remove(accountId, expectedEmail))
+    })
   }
 
   // Outside the mutation queue: a pending sign-in can hold it for minutes, and this
@@ -250,7 +251,7 @@ export class CodexAccountService {
 
   async selectAccount(accountId: string | null): Promise<CodexRateLimitAccountsState> {
     this.supersedePendingLogin()
-    return this.serializeMutation(() => this.selection.select(accountId))
+    return this.mutations.person(() => this.selection.select(accountId), 'select')
   }
 
   async selectAccountForTarget(
@@ -258,7 +259,7 @@ export class CodexAccountService {
     target?: CodexAccountSelectionTarget
   ): Promise<CodexRateLimitAccountsState> {
     this.supersedePendingLogin()
-    return this.serializeMutation(() => this.selection.select(accountId, target))
+    return this.mutations.person(() => this.selection.select(accountId, target), 'select')
   }
 
   selectHostAccountIfIdle(accountId: string, beforeCommit: (stillIdle: () => boolean) => void) {

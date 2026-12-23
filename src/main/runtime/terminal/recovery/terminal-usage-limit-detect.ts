@@ -37,7 +37,10 @@ export type TerminalUsageLimitDeps = {
   hostLaunchHome: (provider: AutomaticSwitchProvider) => Promise<AgentSessionAccountHome | null>
   readHookRow: (paneKey: string) => AgentStatusIpcPayload | null
   phaseOf: (paneKey: string) => AgentPhase
-  readCooldowns: (provider: AutomaticSwitchProvider) => Readonly<Record<string, number>> | undefined
+  readCooldowns: (
+    provider: AutomaticSwitchProvider,
+    now: number
+  ) => Readonly<Record<string, number>> | undefined
   attemptTimeoutMs?: number
   now: () => number
   /** Resume at reset when no other account takes the stop; absent, a stop just waits. */

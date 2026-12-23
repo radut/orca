@@ -34,3 +34,20 @@ export const FLEET_RUN_FAILURE_COPY: Record<
       : null
   }
 }
+
+/** Where a fleet run ran, as the desktop says it: "Fleet worker vm-2 (after pod-1 was lost)". */
+export function automationRunRanOnText(
+  ranOn: MobileAutomationRun['ranOn'],
+  t: Translate
+): string | null {
+  if (!ranOn) {
+    return null
+  }
+  const where = t('automations.mobile.ranOnHost', 'Fleet worker {{host}}', { host: ranOn.host })
+  const lost = ranOn.lostOn ?? []
+  return lost.length > 0
+    ? `${where} ${t('automations.mobile.ranOnAfterLost', '(after {{lost}} was lost)', {
+        lost: lost.join(', ')
+      })}`
+    : where
+}

@@ -22,6 +22,7 @@ import {
   type MobileRecentPhotoPick
 } from '../../../../platform/media-picking/media-picker-contract'
 import {
+  NATIVE_CHAT_IMAGE_UPLOAD_RECONNECT_WAIT_MS,
   uploadMobileNativeChatImages,
   type PendingNativeChatImage
 } from './mobile-native-chat-image-attachment'
@@ -35,9 +36,6 @@ import {
   fitMobileAgentImages,
   MobileImageCountError
 } from '../../../../files/attachments/mobile-agent-image-fit'
-
-// Covers a Wi-Fi to cellular handoff or relay redial; a longer outage still ends the pick with the images already uploaded.
-const NATIVE_CHAT_IMAGE_UPLOAD_RECONNECT_WAIT_MS = 20_000
 
 type CurrentRef<T> = { readonly current: T }
 export type MobileComposerImageSource =
@@ -54,6 +52,7 @@ export function useMobileNativeChatImageUpload(args: {
   connState: ConnectionState
   scopeKey: string | null
   structuredNativeChat: boolean
+  attachmentSessionId?: string | null
   showToast: ShowToast
   onImagesUploaded: (
     scope: MobileNativeChatDraftDestination,
@@ -67,6 +66,7 @@ export function useMobileNativeChatImageUpload(args: {
 } {
   const {
     activeHandleRef,
+    attachmentSessionId,
     client,
     connState,
     getActiveWorktreeConnectionId,
@@ -97,7 +97,7 @@ export function useMobileNativeChatImageUpload(args: {
         connState !== 'connected' ||
         (!activeHandleRef.current && !structuredNativeChat)
       ) {
-        release?.()
+        release?.([])
         return
       }
       const destination = mobileNativeChatDraftDestination(scope)
@@ -107,7 +107,7 @@ export function useMobileNativeChatImageUpload(args: {
         countNativeChatDraftImagesInFlight(destination.scope)
       // Refuse before opening the picker or mutating pending state when no slot is left.
       if (availableSlots() < 1) {
-        release?.()
+        release?.([])
         onError?.()
         showToast(
           translate(
@@ -131,6 +131,7 @@ export function useMobileNativeChatImageUpload(args: {
         await uploadMobileNativeChatImages(source, {
           canContinue: () => destination.active,
           client,
+          attachmentSessionId,
           getConnectionId: getActiveWorktreeConnectionId,
           waitForReconnect: async () =>
             (await waitForRpcClientReconnected(
@@ -190,7 +191,7 @@ export function useMobileNativeChatImageUpload(args: {
       } catch (error) {
         uploadError = error
       } finally {
-        release?.()
+        const published: string[] = []
         // Release the reservation and revalidate buffered tiles against the final destination in one turn.
         reservation.release()
         if (uploadedImages.length > 0 && destination.active) {
@@ -206,8 +207,10 @@ export function useMobileNativeChatImageUpload(args: {
           const toPublish = uploadedImages.slice(0, publishableSlots)
           if (toPublish.length > 0) {
             onImagesUploaded(destination, toPublish)
+            published.push(...toPublish.map((image) => image.previewUri))
           }
         }
+        release?.(published)
         if (started) {
           attachingCount.current -= 1
           if (attachingCount.current === 0) {
@@ -266,6 +269,7 @@ export function useMobileNativeChatImageUpload(args: {
     },
     [
       activeHandleRef,
+      attachmentSessionId,
       client,
       connState,
       getActiveWorktreeConnectionId,

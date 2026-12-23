@@ -30,6 +30,8 @@ import { resolveResumeLaunchRecipe } from '../../../../../shared/agent-launch/ch
 import { resolveAgentLaunchCommand } from '../../../../../shared/agent-launch/startup/tui-agent-launch-command'
 import { resolveStartupShell } from '../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { withPowerShellCallOperator } from '../../../../../shared/agent-launch/startup/powershell-call-operator'
+import { recordedFreshAntigravityRestartStartup } from './antigravity-fresh-restart-startup'
+import { paneStillRunsAgent } from './pane-still-runs-agent'
 import type { AppState } from '@/store/types'
 import type { AccountRestartAgent } from '@/store/terminals/terminal-contracts'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
@@ -223,27 +225,23 @@ export function buildPaneAccountRestartStartup(
     return resume
   }
   // Why: a fresh agy replaces whatever runs there, so the pane must still show agy, not another agent or its shell.
-  if (agent === 'antigravity' && !paneStillRunsAgent(agent, args)) {
-    return null
+  if (agent === 'antigravity') {
+    if (!paneStillRunsAgent(agent, args)) {
+      return null
+    }
+    const state = useAppStore.getState()
+    const recorded = recordedFreshAntigravityRestartStartup(state, args, () =>
+      resolveAccountRestartLaunchTarget(
+        state,
+        args,
+        readCachedLocalProjectRuntime(state, args.worktreeId, args.lookupCache)
+      )
+    )
+    if (recorded) {
+      return recorded
+    }
   }
   return buildFreshAccountRestartStartup(agent, args)
-}
-
-function paneStillRunsAgent(agent: AccountRestartAgent, args: AccountRestartPane): boolean {
-  const state = useAppStore.getState()
-  const paneKey = makePaneKey(args.tabId, args.leafId)
-  const entry = state.agentStatusByPaneKey.get(paneKey)
-  const foreground = state.paneForegroundAgentByPaneKey[paneKey]
-  if (foreground?.shellForeground || (foreground?.agent && foreground.agent !== agent)) {
-    return false
-  }
-  if (entry) {
-    return entry.agentType === agent
-  }
-  const tab = state.tabsByWorktree[args.worktreeId]?.find(
-    (candidate) => candidate.id === args.tabId
-  )
-  return foreground?.agent === agent || tab?.launchAgent === agent
 }
 
 export function buildFreshAccountRestartStartup(

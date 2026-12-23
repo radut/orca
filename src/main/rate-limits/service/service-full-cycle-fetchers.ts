@@ -6,7 +6,6 @@ import type {
 import type { NetworkProxySettings } from '../../../shared/network/network-proxy'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
 import type { ActiveClaudeOutcomeHooks } from './service-inactive-claude-fetch'
-import type { GrokAuthReadResult } from '../providers/grok/grok-auth'
 import type { OpenCodeGoApiKeyResolution } from '../providers/opencode-go/opencode-go-api-key-source'
 import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
 import { startFullCycleCodexFetch } from './service-full-cycle-codex-fetch'
@@ -120,7 +119,7 @@ export type StartFullCycleProviderFetchesArgs = {
   miniMaxDisabled: boolean
   miniMaxConfigResult: MiniMaxResolvedConfig
   grokDisabled: boolean
-  grokAuthReadResult: GrokAuthReadResult | null
+  fetchGrok: (signal: AbortSignal) => Promise<ProviderRateLimits>
   geminiDisabled: boolean
   geminiCliOAuthEnabled: boolean
   cursorDisabled: boolean
@@ -206,14 +205,7 @@ export function startFullCycleProviderFetches(
   const grokResultPromise = settleSiblingProviderFetch(
     args.grokDisabled
       ? Promise.resolve(providerDisabledUsageSnapshot('grok'))
-      : import('../providers/grok/grok-fetcher').then(({ fetchGrokRateLimits }) =>
-          grokSignal.aborted
-            ? providerDisabledUsageSnapshot('grok')
-            : fetchGrokRateLimits({
-                signal: grokSignal,
-                authReadResult: args.grokAuthReadResult ?? undefined
-              })
-        )
+      : args.fetchGrok(grokSignal)
   )
 
   const geminiResultPromise = settleSiblingProviderFetch(

@@ -21,7 +21,6 @@ import { createBridgeHostConnectorReturn } from './bridge-host-connector-return'
 import { createBridgeHostTerminalKeyRail } from './bridge-host-terminal-key-rail'
 import { createBridgeNotifyForwarder } from '../host-streams/bridge-host-notify'
 import { createBridgeHostRoute } from './bridge-host-route'
-import { pageStorageForReader } from '../page-storage/page-storage-keys'
 import { createBridgeVerdictHold, isDesktopBound } from './bridge-host-verdict-hold'
 import type { BridgeHost, BridgeHostOptions } from './bridge-host-contract'
 
@@ -138,7 +137,7 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
           host,
           ownsHostArea: options.ownsHostArea === true,
           hostStatus: options.readHostStatus?.() ?? null,
-          ...pageStorageForReader(options.readStorage(), pageReaders.storageKeys),
+          ...pageReaders.storageForInit(options.readStorage(), refreshTerminalShortcuts),
           refreshTerminalShortcuts
         })
       )
@@ -269,6 +268,7 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
         streamFrames.ack(message.id, message.seq)
         return
       case 'notify':
+        pageReaders.noteStorageWrite(message)
         forwardNotify(message)
         return
       case 'close':

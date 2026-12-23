@@ -11,6 +11,7 @@ import {
   PinOff,
   Smartphone
 } from 'lucide-react-native'
+import { MobileBotFaceIcon } from '../../components/icons/MobileBotFaceIcon'
 import { workspaceAccountMenuActions } from './workspace-account-menu-action'
 import { DELEGATED_PHONE_SERVER_OFFER_RUNTIME_CAPABILITY } from '../../../../src/shared/remote-runtime/pairing/delegated-phone-server-offer-contract'
 import { useServerOwnPairingRequest } from './server-own-pairing'
@@ -111,7 +112,7 @@ export function useWorkspaceRowMenuActions(args: {
           {
             id: 'handToBot',
             label: t('hostScreen.hostScreenOverlays.handOffToBot', 'To a bot'),
-            icon: Bot,
+            icon: MobileBotFaceIcon,
             onPress: () => onHandToBot(row)
           }
         ]
@@ -126,7 +127,7 @@ export function useWorkspaceRowMenuActions(args: {
             ...handOffChoices[0],
             id: 'handOff',
             label: handOffLabel,
-            icon: Bot,
+            icon: handOffChoices[0].id === 'handToBot' ? MobileBotFaceIcon : Bot,
             renderIcon: undefined,
             // The bot form and the two-way choice are steps; only agent history is a page.
             navigates: handOffChoices.length === 1 && handOffChoices[0].navigates === true,
@@ -197,11 +198,11 @@ export function useWorkspaceRowMenuActions(args: {
       onPress: () => onRename(row)
     },
     ...serverOwnPairing,
-    ...workspaceAccountMenuActions({
+    ...workspaceAccountMenuActions(row, {
       onServer: Boolean(server.server),
       hostCapabilities,
       t,
-      onPress: () => onChooseAccount(row)
+      onChooseAccount
     }),
     // A server row's columns are that server's own, which the desktop does not relay to the phone yet.
     ...(status === null

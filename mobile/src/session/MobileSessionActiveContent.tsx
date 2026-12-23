@@ -76,6 +76,7 @@ export function MobileSessionActiveContent(props: {
     toast: toastContent,
     handleTerminalInteraction,
     handleTerminalTap,
+    openingLinkPageId: openingPage,
     nativeChatSendError,
     nativeChatOverlayInputLockReason,
     nativeChatController,
@@ -222,7 +223,8 @@ export function MobileSessionActiveContent(props: {
         <MobileBrowserTabBody
           key={activeBrowserTab.browserPageId ?? activeBrowserTab.id}
           hostId={hostId}
-          client={client}
+          // Starting the stream early can exhaust the guest registration timeout before create returns.
+          client={openingPage && activeBrowserTab.browserPageId === openingPage ? null : client}
           worktreeId={worktreeId}
           tab={activeBrowserTab}
           screencastSupported={controller.browserScreencastSupported}

@@ -10,6 +10,7 @@ import { journalDomainQueueRow } from './journal-domain-queue-rows'
 import { nextJournalDomainQueueCard } from './journal-domain-submission-consume'
 import {
   journalFailureHoldsMail,
+  journalRoomPostWaits,
   readJournalDomainQueueStopState
 } from './journal-domain-queue-pauses'
 import { readJournalSqlSweepCut } from './journal-sql-signed-out-continue'
@@ -190,7 +191,11 @@ export function applyJournalSqlSendAdmission(
       staleMail = queue && next.kind === 'selected' && next.owed === 'stale'
     }
   }
+  // Orca's own continue, sent for nobody, goes ahead of a group's posts.
+  const post =
+    (input.origin !== 'host' || input.source) && !orchestrationMailNotice(input.body.from)
   queue ||= operation.owesWork === true || operation.holdReason !== undefined
+  queue ||= !!post && journalRoomPostWaits(db, scope, facts)
   if (failedTurn && queue) {
     return staleMail
       ? empty({

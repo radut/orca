@@ -197,6 +197,8 @@ export function usageLimitAutoContinueSwitchDeps(
     isEnabled: (provider?: string) =>
       continuesAfterUsageLimit(settings()) ||
       ((provider === 'claude' || provider === 'codex') && usesLinkedLogin(provider)),
+    manualSwitchAt: (provider: string) =>
+      isSwitchProvider(provider) ? (settings().automaticAccountSwitchFloors?.[provider] ?? 0) : 0,
     isAutomaticAccountSwitchingOn: () => settings().automaticAccountSwitching === true,
     ...createAccountRecoveryDeps(settings, rateLimits, updateSettings, recovery),
     allowSwitchForCut: (provider: string | undefined, turnEndedAt?: number) => {

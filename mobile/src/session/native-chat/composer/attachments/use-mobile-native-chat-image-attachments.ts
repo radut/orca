@@ -72,6 +72,7 @@ type Args = {
   ) => Promise<MobileNativeChatSendOutcome>
   /** Structured sessions send attachments without the terminal paste path. */
   readonly structuredNativeChat: boolean
+  readonly attachmentSessionId: string | null
   /** A structured chat's stored files ride the next send beside its images. */
   readonly files?: readonly PendingNativeChatFile[]
   /** Drops the files a send carried once the host took it. */
@@ -87,6 +88,7 @@ type Args = {
 }
 
 export type MobileNativeChatImageAttachments = {
+  readonly phoneAttachments: boolean
   /** Pending chips for the active scope (tab) only. */
   readonly attachments: PendingNativeChatImage[]
   readonly isAttaching: boolean
@@ -116,16 +118,14 @@ export function useMobileNativeChatImageAttachments({
   connState,
   scopeKey,
   enabled,
-  showToast,
   onSendError,
   baseSend,
   structuredNativeChat,
   files = NO_FILES,
   onFilesSent,
   readSeededLaunchDraft,
-  onUploadStart,
-  onError,
-  sleep = defaultSleep
+  sleep = defaultSleep,
+  ...upload
 }: Args): MobileNativeChatImageAttachments {
   const images = useMobileNativeChatDraftInputs(scopeKey, 'images')
   const pending = useMobileNativeChatDraftInputs(scopeKey, 'pending')
@@ -138,10 +138,8 @@ export function useMobileNativeChatImageAttachments({
     connState,
     scopeKey,
     structuredNativeChat,
-    showToast,
-    onImagesUploaded: addMobileNativeChatDraftImages,
-    onUploadStart,
-    onError
+    ...upload,
+    onImagesUploaded: addMobileNativeChatDraftImages
   })
 
   const removeAttachment = useCallback(
@@ -335,6 +333,7 @@ export function useMobileNativeChatImageAttachments({
   )
 
   return {
+    phoneAttachments: Boolean(upload.attachmentSessionId),
     attachments,
     isAttaching: isAttaching || (pending ?? 0) > 0,
     attachImage,

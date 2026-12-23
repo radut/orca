@@ -1,8 +1,10 @@
 import {
   AUTOMATION_RUN_FAILURE_COPY as EN,
+  automationRunBlockedPrompt,
   type AutomationRunFailureCode
 } from '../../../src/shared/automations/history/automation-run-failure-copy'
 import type { Translate } from '../i18n/mobile-i18n'
+import { blockedAgentText } from './automation-blocked-agent-text'
 import { uiDateTimeFormat } from '../i18n/ui-intl-locale'
 import type { MobileAutomationRun } from './automation-reply-schema'
 import { FLEET_RUN_FAILURE_COPY } from './automation-run-fleet-failure-copy'
@@ -291,25 +293,12 @@ export function automationRunErrorText(
   run: Pick<MobileAutomationRun, 'error' | 'errorCode' | 'errorParams'>,
   t: Translate
 ): string | null {
-  if (run.error === null || !isAutomationRunFailureCode(run.errorCode)) {
-    return run.error
-  }
-  return COPY[run.errorCode](run.errorParams, t) ?? run.error
-}
-
-/** Where a fleet run ran, as the desktop says it: "Fleet worker vm-2 (after pod-1 was lost)". */
-export function automationRunRanOnText(
-  ranOn: MobileAutomationRun['ranOn'],
-  t: Translate
-): string | null {
-  if (!ranOn) {
+  if (run.error === null) {
     return null
   }
-  const where = t('automations.mobile.ranOnHost', 'Fleet worker {{host}}', { host: ranOn.host })
-  const lost = ranOn.lostOn ?? []
-  return lost.length > 0
-    ? `${where} ${t('automations.mobile.ranOnAfterLost', '(after {{lost}} was lost)', {
-        lost: lost.join(', ')
-      })}`
-    : where
+  if (!isAutomationRunFailureCode(run.errorCode)) {
+    const blocked = automationRunBlockedPrompt(run.error)
+    return blocked ? blockedAgentText(blocked, t) : run.error
+  }
+  return COPY[run.errorCode](run.errorParams, t) ?? run.error
 }

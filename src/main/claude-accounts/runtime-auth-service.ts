@@ -48,10 +48,11 @@ export class ClaudeRuntimeAuthService {
   }
 
   prepareForClaudeLaunch(
-    target?: ClaudeAccountSelectionTarget
+    target?: ClaudeAccountSelectionTarget,
+    purpose?: 'launch' | 'push'
   ): Promise<ClaudeRuntimeAuthPreparation> {
     const wsl = this.wslRouteFor(target)
-    return wsl ? wsl.router.prepareLaunch(wsl.distro) : this.router.prepareLaunch(target)
+    return wsl ? wsl.router.prepareLaunch(wsl.distro, purpose) : this.router.prepareLaunch(target)
   }
 
   async prepareForRateLimitFetch(
@@ -152,7 +153,8 @@ export class ClaudeRuntimeAuthService {
   }
 
   /** Throws when a host folder stays. A WSL folder may stay (removal goes on): `left` when deleting
-   *  it failed, `unchecked` when the home moved off the checked one, so nothing was deleted. */
+   *  it failed, `unchecked` when the home moved off the checked one or could not be read, so
+   *  nothing was deleted. */
   async removeAccountFolder(
     accountId: string,
     target: ClaudeAccountSelectionTarget,

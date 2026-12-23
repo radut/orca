@@ -6,6 +6,7 @@ import type {
 } from '../workspace-attribution/resource-usage-merge-types'
 
 import type { Translate } from '@/i18n/use-translate'
+import { resourceChatName } from './resource-chat-name'
 import { resourceProjectGroupLabel } from './resource-project-group-label'
 import {
   sortResourceRows as sortRows,
@@ -17,7 +18,7 @@ export type SortOption = ResourceSortOption
 const chatRow = (chat: ChatAgentMemory) => ({
   cpu: chat.cpu,
   memory: chat.memory,
-  name: chat.name?.trim() || chat.agent,
+  name: resourceChatName(chat),
   id: chat.agentSessionId
 })
 

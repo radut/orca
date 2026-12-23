@@ -41,14 +41,14 @@ async function joinOrRunTerminalSwitch(
   const { inFlightMap, adapter, account, limit, resetAt, onward, deps, isCurrent, deadline } = args
   const { provider } = adapter
   const shared = provider !== 'antigravity' ? inFlightMap : undefined
-  const needsSwitch = () =>
+  const needsSwitch = (now: number) =>
     limit.cause === 'prediction-denied' ||
     onward !== undefined ||
-    resetAt > deps.now() ||
-    isTerminalAccountSpent(adapter, account, deps.readCooldowns(provider), deps.now(), limit.group)
+    resetAt > now ||
+    isTerminalAccountSpent(adapter, account, deps.readCooldowns(provider, now), now, limit.group)
   for (
     let attempt = 0;
-    attempt < 2 && adapter.terminal!.hostAccount() === account && needsSwitch();
+    attempt < 2 && adapter.terminal!.hostAccount() === account && needsSwitch(deps.now());
     attempt++
   ) {
     const inFlight = shared?.get(provider)
@@ -187,6 +187,13 @@ export async function continueLimitedTerminal(
     isCurrent,
     canContinue
   })
+  // A pin set while the move waited stops it too, so its pane says why like one pinned before.
+  const pinnedDuringMove =
+    outcome.outcome === 'unmoved' &&
+    workspacePinnedOutcome(adapter, pane, limit, { turnEndedAt, now: deps.now() })
+  if (pinnedDuringMove) {
+    return pinnedDuringMove
+  }
   maybeRememberTerminalOnward(
     args.pendingOnwardByPane,
     paneKey,

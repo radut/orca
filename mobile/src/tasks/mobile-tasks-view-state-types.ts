@@ -8,17 +8,14 @@ import type { JiraIssueFilter } from '../../../src/shared/jira/jira-types'
 
 export type GitHubTaskKind = 'issues' | 'prs'
 
-export type GitHubMode = GitHubTaskKind | 'project'
-
-export type GitHubPreset = 'issues' | 'my-issues' | 'prs' | 'my-prs' | 'review' | 'inbox'
+// A desktop setting can hold the PR inbox preset.
+type GitHubPreset = 'issues' | 'my-issues' | 'prs' | 'my-prs' | 'review' | 'inbox'
 
 export type GitLabView = 'project' | 'todos'
 
 export type GitLabFilter = 'opened' | 'merged' | 'closed' | 'all'
 
 export type LinearFilter = 'assigned' | 'created' | 'all' | 'completed'
-
-export type LinearViewMode = 'list' | 'board'
 
 export type LinearGroupBy = 'none' | 'status' | 'assignee' | 'priority' | 'team'
 

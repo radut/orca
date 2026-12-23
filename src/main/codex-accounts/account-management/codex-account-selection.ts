@@ -15,10 +15,9 @@ import { codexAuthIdentityContradictsAccount } from '../credentials/codex-auth-i
 import { hasStoredCodexSubscription } from '../credentials/managed-codex-auth-readiness'
 import type { CodexAccountServiceLifecycle } from './codex-account-service-types'
 import { toCodexManagedAccountSummary } from './codex-account-service-types'
-import { codexHomeEmailForRemoval, codexHomeLeftMessage } from './codex-removal-identity'
+import { assertCodexRemovalEmail, codexHomeLeftMessage } from './codex-removal-identity'
 import type { ManagedHomeRemoval } from '../managed-homes/codex-managed-home-lifecycle'
 import {
-  assertManagedAccountEmail,
   normalizeManagedAccountDisplayName,
   withManagedAccountDisplayName
 } from '../../../shared/agent-accounts/managed-account-display-names'
@@ -96,12 +95,15 @@ export class CodexAccountSelection {
     return account
   }
 
-  async remove(accountId: string, expectedEmail?: string): Promise<CodexRateLimitAccountsState> {
+  /** Refuses a confirmed removal whose row vanished or now signs in another email. */
+  async assertRemovalEmail(accountId: string, expectedEmail: string | undefined): Promise<void> {
     const account = this.requireAccount(accountId)
-    if (expectedEmail !== undefined) {
-      const email = await codexHomeEmailForRemoval(this.dependencies.readIdentityFromHome, account)
-      assertManagedAccountEmail(expectedEmail, () => email)
-    }
+    await assertCodexRemovalEmail(this.dependencies.readIdentityFromHome, account, expectedEmail)
+  }
+
+  async remove(accountId: string, expectedEmail?: string): Promise<CodexRateLimitAccountsState> {
+    await this.assertRemovalEmail(accountId, expectedEmail)
+    const account = this.requireAccount(accountId)
     const settings = this.dependencies.store.getSettings()
     const nextAccounts = settings.codexManagedAccounts.filter((entry) => entry.id !== accountId)
     const previousSelection = normalizeCodexRuntimeSelection(settings)

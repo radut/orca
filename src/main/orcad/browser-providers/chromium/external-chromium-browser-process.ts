@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import type { RuntimeBrowserCommandHost } from '../../../runtime/browser/commands/browser-command-contracts'
 import type { RuntimeBrowserCommands } from '../../../runtime/browser/commands/browser-commands'
+import { notifyRuntimeBrowserEngineTabsChanged } from '../../../runtime/browser/installation/runtime-browser-engine-tab-events'
 import { BrowserError } from '../../../browser/browser-error'
 import { assertUploadFilesExist } from '../../../browser/cdp/input/browser-upload-files'
 import {
@@ -29,9 +30,9 @@ import {
   type ExternalChromiumCommandBudgetOptions
 } from './external-chromium-command-budget'
 import { ExpectedPageUrlGuard } from '../../../browser/cdp/input/browser-expected-page-url'
+import { refuseIsolatedTab } from './external-chromium-isolated-tab'
 
 const AgentBrowserCurrentUrl = lazyZodSchema(() => z.object({ url: z.string() }))
-const ISOLATED_TAB_UNAVAILABLE = "This server's browser can't keep a page to itself."
 
 export class ExternalChromiumBrowserProcess {
   private readonly session: ExternalChromiumBrowserSession
@@ -47,7 +48,8 @@ export class ExternalChromiumBrowserProcess {
     this.tabs = new ExternalChromiumTabRegistry(
       this.session,
       (agentPageId) => this.childFrameScopedPages.delete(agentPageId),
-      () => this.childFrameScopedPages.clear()
+      () => this.childFrameScopedPages.clear(),
+      notifyRuntimeBrowserEngineTabsChanged
     )
   }
 
@@ -104,11 +106,7 @@ export class ExternalChromiumBrowserProcess {
   ): Promise<unknown> {
     const params = (args[0] ?? {}) as Record<string, unknown>
     if (method === 'browserTabCreate') {
-      // One shared profile here: a page can't get a jar of its own.
-      if (params.isolatedSession === true) {
-        throw new BrowserError('browser_command_unavailable', ISOLATED_TAB_UNAVAILABLE)
-      }
-      return this.tabs.createTab(host, params)
+      return this.tabs.createTab(host, refuseIsolatedTab(params))
     }
     if (method === 'browserTabList') {
       return this.tabs.listTabs(host, params)
