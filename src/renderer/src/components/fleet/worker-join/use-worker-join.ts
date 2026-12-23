@@ -59,6 +59,8 @@ export type WorkerJoin = {
   deletePool: (name: string) => Promise<boolean>
   /** One helm command holding a fresh pool link: copy it, never show it; null when refused. */
   readInstallCommand: (pool: string) => Promise<string | null>
+  /** The same command with its pool links masked; mints nothing. */
+  readInstallCommandPreview: (pool: string) => Promise<string | null>
   /** values.yaml for a Secret managed elsewhere; null when refused. */
   readValues: (pool: string) => Promise<JoinablePoolValues | null>
   /** The archive (chart, join Secret, README); null when refused. */
@@ -203,6 +205,13 @@ export function useWorkerJoin(
       readInstallCommand: async (pool) =>
         (await call<JoinablePoolInstallCommand>(WORKER_JOIN_METHODS.poolInstallCommand, { pool }))
           ?.value.command ?? null,
+      readInstallCommandPreview: async (pool) =>
+        (
+          await call<JoinablePoolInstallCommand>(WORKER_JOIN_METHODS.poolInstallCommand, {
+            pool,
+            preview: true
+          })
+        )?.value.command ?? null,
       readValues: async (pool) =>
         (await call<JoinablePoolValues>(WORKER_JOIN_METHODS.poolValues, { pool }))?.value ?? null,
       readBundle: async (pool) =>
