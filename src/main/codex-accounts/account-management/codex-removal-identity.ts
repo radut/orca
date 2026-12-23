@@ -1,5 +1,6 @@
 import type { CodexManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { assertManagedAccountEmail } from '../../../shared/agent-accounts/managed-account-display-names'
 import type { CodexAuthIdentity } from '../credentials/codex-auth-identity'
 import { isMissingManagedCodexHome } from '../managed-homes/host-codex-managed-home-ownership'
 
@@ -33,4 +34,16 @@ export async function codexHomeEmailForRemoval(
     throw new Error(CODEX_HOME_UNVERIFIED_MESSAGE)
   }
   return identity.email
+}
+
+/** Refuses a confirmed removal whose home now signs in another email; no expected email skips the check. */
+export async function assertCodexRemovalEmail(
+  readIdentityFromHome: (home: string, accountId: string) => Promise<CodexAuthIdentity>,
+  account: CodexManagedAccount,
+  expectedEmail: string | undefined
+): Promise<void> {
+  if (expectedEmail !== undefined) {
+    const email = await codexHomeEmailForRemoval(readIdentityFromHome, account)
+    assertManagedAccountEmail(expectedEmail, () => email)
+  }
 }
