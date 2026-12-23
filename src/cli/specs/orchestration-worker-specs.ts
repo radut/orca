@@ -6,7 +6,7 @@ export const ORCHESTRATION_WORKER_COMMAND_SPECS: CommandSpec[] = [
     path: ['orchestration', 'worker-start'],
     summary: 'Start one supervised worker on the Run home or a connected Orca server',
     usage:
-      'orca orchestration worker-start (--task <task_id> | --spec <text> | --spec-file <path|->) [--keep-open] [--on <server|local|any|key=value,...>] [--with <dispatch_id> [--role <peer|tester|reviewer>] [--keep]] [--spread <here|vms|k8s|all|selector> [--count <n> | --tasks-file <path|->] [--explain]] [--weight <light|heavy>] [--profile <light|agent|heavy|typecheck>] [--ram <size>] [--disk <size>] [--cpu <n>] [--needs computer-use] [--queue-ms <n>] [--worktree <current|selector|new-child|new-top-level>] (--agent <agent> | --terminal <handle>) [--task-title <text>] [--deps <json_array>] [--parent <task_id>] [--account <id|selected|spread>] [--model <id>] [--effort <level>] [--name <name>] [--repo <selector>] [--base-branch <ref>] [--display-name <text>] [--comment <text>] [--setup <run|skip|inherit>] [--retry-of <dispatch_id>] [--timeout-ms <n>] [--run <run_id>] [--from <handle>] [--retry-request <id>] [--item <n>] [--for <message_id>] [--json]',
+      'orca orchestration worker-start (--task <task_id> | --spec <text> | --spec-file <path|->) [--keep-open] [--on <server|local|any|key=value,...>] [--with <dispatch_id> [--role <peer|tester|reviewer>] [--keep]] [--spread <here|vms|k8s|all|selector> [--count <n> | --tasks-file <path|->] [--explain]] [--weight <light|heavy>] [--profile <light|agent|heavy|typecheck>] [--ram <size>] [--disk <size>] [--cpu <n>] [--needs computer-use] [--queue-ms <n>] [--worktree <current|selector|new-child|new-top-level>] (--agent <agent> | --terminal <handle>) [--task-title <text>] [--deps <json_array>] [--parent <task_id>] [--account <id|selected|spread>] [--pin-account <id|email|label|none>] [--model <id>] [--effort <level>] [--name <name>] [--repo <selector>] [--base-branch <ref>] [--display-name <text>] [--comment <text>] [--setup <run|skip|inherit>] [--retry-of <dispatch_id>] [--timeout-ms <n>] [--run <run_id>] [--from <handle>] [--retry-request <id>] [--item <n>] [--for <message_id>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'task',
@@ -32,6 +32,7 @@ export const ORCHESTRATION_WORKER_COMMAND_SPECS: CommandSpec[] = [
       'comment',
       'setup',
       'agent',
+      'pin-account',
       'model',
       'effort',
       'terminal',
@@ -82,6 +83,7 @@ export const ORCHESTRATION_WORKER_COMMAND_SPECS: CommandSpec[] = [
       'Retrying a remote-owned Dispatch here keeps only --agent, not --model or --effort, because this Orca stores no start options for server-owned workers.',
       '--spec-file reads the spec from a file (relative to the current directory) or stdin (-) on this machine, so quotes and backticks need no shell escaping.',
       "--account runs a Claude, Claude Agent Teams or Codex worker on one saved account of the coordinator: an account id, selected (its own selected account, the default), or spread (the account with the most usage left, else the one that resets first). It never changes any computer's selected account, and the worker starts in a terminal. With --on, the coordinator hands the worker that account's login over the paired connection; it needs a server that supports it.",
+      'Workers use the Claude or Codex account their workspace or its project is set to, like every other launch there. --pin-account (with --agent claude|codex) sets it: a new worktree is created on that account, and the existing one the worker runs in (for current, the coordinator workspace) saves it first, as `orca worktree set --account` does. It cannot combine with --on, --spread, --with, --terminal or --retry-of; --account still wins for that one launch.',
       '--keep-open keeps the worker open after it finishes, as worker-keep-open does right after start.',
       'The call exits 0 for ready, and in the concise view for a start whose turn was not yet observed (--full exits 1 for anything but ready). Failed or outcome_unknown exits 1 and JSON includes stage/failedStage, setup, effects, residualResources, and recovery commands when needed.'
     ]
