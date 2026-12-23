@@ -8528,7 +8528,9 @@
             "noListPrice": "Cost unknown: no list price for this model",
             "logsHaveNoPrices": "Cost unknown: {{provider}} logs have no prices",
             "partlyPriced": "Estimated at API list prices. Some models have no price, so the real cost is higher.",
-            "listPrices": "Estimated at API list prices"
+            "listPrices": "Estimated at API list prices",
+            "monthlyCapUnknown": "Monthly cap {{cap}}: no estimate for this month yet",
+            "monthlyCap": "This month: ~{{amount}} of {{cap}} cap ({{percent}}%)"
           },
           "UsageOptionsMenu": {
             "title": "Usage options",
@@ -8543,6 +8545,10 @@
             "localActive": "Local · Active",
             "localBadge": "Local",
             "noMachines": "No matching machines"
+          },
+          "monthlySpendCap": {
+            "title": "{{provider}} spend passed {{threshold}}% of your monthly cap",
+            "body": "About {{amount}} of {{cap}} this month, estimated from local logs. Orca does not stop agents."
           }
         }
       },
@@ -8778,7 +8784,8 @@
             "d6e9f0a1b2": "credits",
             "a3b6c7d8e9": "grok usage",
             "9f2a3b4c5d": "xai",
-            "museKeyword": "muse"
+            "museKeyword": "muse",
+            "monthlySpendCap": "monthly spend cap"
           }
         },
         "usage": {
@@ -8855,6 +8862,12 @@
           "remoteCaption": "Stats and usage recorded on {{value0}}. Enable and Refresh act on {{value0}}.",
           "tooOldTitle": "{{value0}} can't report usage yet",
           "tooOldBody": "It runs an older version of Orca. Update Orca on {{value0}} to see its token usage here."
+        },
+        "MonthlySpendCaps": {
+          "title": "Monthly spend caps",
+          "description": "For API-key logins with usage tracking on. Orca warns once at 70% and 85% of this month's estimated cost and tints the status bar. It never stops agents.",
+          "none": "No cap",
+          "unit": "USD / month"
         }
       },
       "sparse": {
