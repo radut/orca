@@ -942,13 +942,8 @@
       "addAccountsOnComputer": "Aggiungi gli account in Orca sul computer, in Impostazioni → Account.",
       "openComputerAccountsHint": "Apre gli account di questo computer"
     },
-    "activeAgents": {
-      "heading": "Attivi",
-      "seeAll": "Vedi tutti gli agenti"
-    },
     "bots": {
       "noBotsTitle": "Ancora nessun bot",
-      "seeAll": "Vedi tutti i bot",
       "offOneBody": "Per attivarli, apri Orca su {{host}} e vai in Impostazioni › Bot › Abilita i bot.",
       "offServerBody": "Per attivarli, apri Orca su {{desktop}} e vai in Impostazioni › Bot › Abilita i bot su {{host}}.",
       "offManyTitle": "I bot sono disattivati sui tuoi computer",
@@ -970,10 +965,6 @@
       "pairComputer": "Abbina un computer per vedere i suoi bot qui.",
       "needsNewerOrca": "I bot richiedono una versione più recente.",
       "search": "Cerca bot",
-      "filterNeedsYou": "Solo in attesa di te",
-      "filterPaused": "In pausa",
-      "filterPausedLabel": "Mostra i bot in pausa",
-      "clearSearchAndFilters": "Cancella ricerca e filtri",
       "newGroupOn": "Nuovo gruppo su",
       "new": "Nuovo bot o gruppo"
     },
