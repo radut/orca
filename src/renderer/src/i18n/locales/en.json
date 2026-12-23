@@ -2306,7 +2306,10 @@
         "title": "Account",
         "description": "New Claude and Codex terminals, chats, automations and workers in this project use this account, whatever account is active elsewhere. A workspace can choose its own in its details.",
         "saveFailed": "Couldn't save the account. The Orca on this project's host may need an update.",
-        "none": "No saved Claude or Codex accounts this project can use. Add one in Settings → AI Provider Accounts on the computer that runs it. SSH and WSL projects use the sign-in on that machine."
+        "none": "No saved Claude or Codex accounts this project can use. Add one in Settings → AI Provider Accounts on the computer that runs it. SSH and WSL projects use the sign-in on that machine.",
+        "keywordAccount": "account",
+        "keywordClaude": "claude",
+        "keywordCodex": "codex"
       }
     },
     "editor": {
@@ -3695,7 +3698,10 @@
       "errorInvalidPermissions": "“permissions” in this file has an unexpected shape, so it was left unchanged.",
       "errorInvalidHook": "A hook needs an event and a command; the matcher must be one line.",
       "errorInvalidHooks": "“hooks” in this file has an unexpected shape, so it was left unchanged.",
-      "rulePlaceholder": "Bash(npm run test:*)"
+      "rulePlaceholder": "Bash(npm run test:*)",
+      "searchSettingsJson": "settings.json",
+      "searchSettingsLocalJson": "settings.local.json",
+      "searchClaude": "claude"
     },
     "claudePlugins": {
       "title": "Claude Code Plugins",
