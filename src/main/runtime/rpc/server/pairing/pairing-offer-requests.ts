@@ -31,6 +31,7 @@ import {
   isWorkerRole,
   WORKER_ROLE_PAIRING_GUIDANCE
 } from '../../../orchestration/worker-join/worker-role'
+import { managedPairingRefusal } from './managed-pairing-refusal'
 
 export type PairingOfferServer = Pick<
   RuntimeRpcPairing,
@@ -102,6 +103,10 @@ export async function requestMobilePairingOffer(
   if (isWorkerRole()) {
     return pairingUnavailable('role_worker', WORKER_ROLE_PAIRING_GUIDANCE)
   }
+  const refusal = managedPairingRefusal(args.connectionMode !== 'local-only')
+  if (refusal) {
+    return refusal
+  }
   const relayOnly = args.connectionMode !== 'local-only' && args.localPath === false
   const ip = relayOnly ? null : await pairingAddress(server, args.address, lookup)
   // Relay works without a direct candidate; LAN-only must refuse when none is usable.
@@ -141,6 +146,10 @@ export async function requestRuntimePairingOffer(
 ): Promise<ReturnType<PairingOfferServer['createPairingOffer']>> {
   if (isWorkerRole()) {
     return pairingUnavailable('role_worker', WORKER_ROLE_PAIRING_GUIDANCE)
+  }
+  const refusal = managedPairingRefusal(false)
+  if (refusal) {
+    return refusal
   }
   const ip = await pairingAddress(server, args.address, lookup)
   if (!ip) {

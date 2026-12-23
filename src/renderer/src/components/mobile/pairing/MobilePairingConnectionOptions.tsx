@@ -5,7 +5,7 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useOrcaProfileAuthStatusRefresh } from '@/components/orca-profiles/use-orca-profile-auth-status-refresh'
 import { cn } from '@/lib/class-names'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import { useManagedFeatureSwitch, useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import type { MobileRelayStatus } from '../../../../../shared/remote-runtime/relay/mobile-relay-status'
 import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
@@ -55,7 +55,9 @@ export function MobilePairingConnectionOptions({
 }): React.JSX.Element {
   const t = useTranslate()
   const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const relayBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.mobileRelay)
+  const relayManaged = useManagedFeatureSwitch('disableRelay')
+  const relayBlocked =
+    useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.mobileRelay) || relayManaged
   const relayStatus = useMobileRelayStatus()
   const signedIn = authStatus?.state === 'connected'
   const reconnectRequired = authStatus?.state === 'reconnect-required'
@@ -90,17 +92,22 @@ export function MobilePairingConnectionOptions({
   }
 
   const relayCell = relayStatus.cellUrl ? relayCellLabel(relayStatus.cellUrl) : null
-  const relayDescription = relayBlocked
-    ? t('settings.mobile.teamDisabledRelay', 'Orca Relay is turned off by your team. Use LAN.')
-    : relayUnavailable
-      ? t(
-          'auto.components.settings.MobilePairingConnectionOptions.relayUnavailable',
-          'Orca Relay isn’t available in this build. Use LAN.'
-        )
-      : t(
-          'auto.components.settings.MobilePairingConnectionOptions.anywhereDescription',
-          'Phone can be on cellular or any Wi‑Fi. Sign-in required for Relay only.'
-        )
+  const relayDescription = relayManaged
+    ? t(
+        'settings.managedPolicy.relayDisabled',
+        'Managed by your organization. Orca Relay is turned off on this device. Use LAN.'
+      )
+    : relayBlocked
+      ? t('settings.mobile.teamDisabledRelay', 'Orca Relay is turned off by your team. Use LAN.')
+      : relayUnavailable
+        ? t(
+            'auto.components.settings.MobilePairingConnectionOptions.relayUnavailable',
+            'Orca Relay isn’t available in this build. Use LAN.'
+          )
+        : t(
+            'auto.components.settings.MobilePairingConnectionOptions.anywhereDescription',
+            'Phone can be on cellular or any Wi‑Fi. Sign-in required for Relay only.'
+          )
 
   useOrcaProfileAuthStatusRefresh()
 
