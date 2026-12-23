@@ -95,7 +95,7 @@ export function missingOwnLoginRefusal(
     return null
   }
   const name = agent === 'codex' ? 'Codex' : 'Claude'
-  return `has no ${name} login: sign in there or set its trust to Owner`
+  return `has no ${name} login: sign it in there, choose "Logins from coordinator" for it in the Fleet view, or run the credential gateway and pass --account selected`
 }
 
 /** For a host named directly: only a login it is known to share refuses it. */
