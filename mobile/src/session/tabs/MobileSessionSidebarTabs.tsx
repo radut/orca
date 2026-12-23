@@ -13,6 +13,7 @@ import {
   buildMobileSessionTabRow,
   desktopTabKey,
   groupMobileSessionSplitTabs,
+  mobileSessionSplitDefaultPane,
   type MobileSessionTabEntry,
   type MobileSessionTabRow,
   type MobileSessionTabSummary
@@ -152,8 +153,7 @@ export const MobileSessionSidebarTabs = memo(function MobileSessionSidebarTabs({
     const { panes } = entry
     const target =
       panes.find((pane) => pane.tab.id === activeSessionTabId) ??
-      panes.find((pane) => pane.tab.isActive) ??
-      panes[0]
+      mobileSessionSplitDefaultPane(panes)
     const splitKey = `split:${entry.key}`
     return [
       ...present(splitKey, (key) => (

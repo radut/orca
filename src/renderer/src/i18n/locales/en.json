@@ -1951,6 +1951,7 @@
         "verifying": "Verifying…",
         "removing": "Removing…",
         "failed": "It didn’t finish.",
+        "removalUnknown": "Orca couldn’t confirm the removal finished.",
         "health": "Health",
         "remove": "Remove",
         "update": "Update",
@@ -2576,6 +2577,10 @@
         "link": "Link a project",
         "search": "Search projects",
         "noMatch": "No projects match your search.",
+        "noProjects": "No projects on this bot’s host yet.",
+        "loadingProjects": "Loading projects…",
+        "projectsFailed": "Couldn’t load this host’s projects.",
+        "otherHost": "On another host. {{bot}} can only load skills from projects on its own host.",
         "title": "Skills",
         "listedTitle": "{{agent}} can’t load these skills directly.",
         "listedBody": "{{bot}} gets a list of them in its instructions and reads one when it fits. They won’t appear in its / menu.",
@@ -24063,6 +24068,8 @@
         "permissionDenied": "{{agent}} denied permission. View details.",
         "safetyReviewApproved": "{{agent}} approved this action. View details.",
         "safetyReview": "{{agent}} reported a safety review warning. View details.",
+        "configurationWarning": "{{agent}} configuration warning. View details.",
+        "deprecationNotice": "{{agent}} deprecation notice. View details.",
         "autoReviewDenied": "{{agent}}'s automatic review denied: {{action}}",
         "autoReviewNoReason": "No reason was given.",
         "autoReviewApprove": "Approve once",
@@ -29410,7 +29417,7 @@
       "notSignedIn": "{{agent}} is out of usage. Your other accounts need signing in again before Orca can switch.",
       "couldNotCheck": "Couldn't check the other {{agent}} accounts, so this chat stays on this one.",
       "historyCannotMove": "{{agent}} is out of usage, but this chat can't continue on another account. Start a new chat to use one.",
-      "workspacePinned": "{{agent}} is out of usage on the account this workspace is set to use, so Orca didn't switch it. To continue, choose another account in the workspace's details, which wins over its project's, then start a new session.",
+      "workspacePinned": "{{agent}} is out of usage on this chat's account. This workspace is set to use its own account, so Orca didn't switch the chat. New sessions use the workspace's account. To change it, open the workspace's details; its account wins over the project's.",
       "staysOnProfile": "This chat stays on {{from}}. New chats use {{to}}.",
       "onwardMoved": "{{from}} isn't signed in. Switched to {{to}}.",
       "onwardStopped": "{{from}} isn't signed in, and no other {{agent}} account is ready. Sign in to {{from}} to continue."
@@ -32599,7 +32606,8 @@
         "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
         "handOffExpired": "That hand-off expired or was already used. Try again.",
         "tripExpired": "Slack didn’t finish. A newer sign-in may have replaced it. Start again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Sign in with Slack again from this one."
+        "wrongAccount": "This sign-in was started from another Orca account. Sign in with Slack again from this one.",
+        "orcaLimit": "Orca can’t add more bots to this Slack workspace right now. You can still connect only this one."
       },
       "howToAsk": "Mention <code>@{{name}}</code> in a channel, or send it a direct message.",
       "handOff": {
@@ -32676,7 +32684,15 @@
       "connect": {
         "linked": "Slack linked."
       },
-      "setupTitle": "Set up Slack"
+      "setupTitle": "Set up Slack",
+      "orca": {
+        "only": "Connect only {{name}}",
+        "already": "{{workspace}} already has Orca in Slack. Press Allow there to add {{name}}.",
+        "waitingDetail": "Finish in Slack. If an admin has to approve Orca, come back here once they do.",
+        "continue": "Continue in Slack",
+        "ownApproval": "Slack wants {{name}} approved separately.",
+        "adding": "Adding {{name}} to Slack…"
+      }
     },
     "whoCanAsk": {
       "searching": "Searching…",

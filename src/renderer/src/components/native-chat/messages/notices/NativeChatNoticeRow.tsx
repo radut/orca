@@ -9,20 +9,14 @@ import { nativeChatBotCard } from '../../native-chat-bot-cards'
 import { nativeChatSwitchNoticeText } from './native-chat-switch-notice-text'
 import { NativeChatPermissionNextMessageRow } from './NativeChatPermissionNextMessageRow'
 import { AlertCircle, AlertTriangle, Globe, Info, Notebook } from 'lucide-react'
-import { NativeChatForkedFromRow } from './NativeChatForkedFromRow'
-import { NativeChatHarnessSwitchedRow } from './NativeChatHarnessSwitchedRow'
-import { NativeChatContextHandoffRow } from './NativeChatContextHandoffRow'
-import { NativeChatAutomaticSwitchRow } from '../reasoning/NativeChatSwitchingAccountsLine'
+import { nativeChatSessionChangeNoticeRow } from './native-chat-session-change-notice-row'
 import { NativeChatAutoReviewDenialRow } from './NativeChatAutoReviewDenialRow'
 import { NativeChatPullRequestEventLine } from './NativeChatPullRequestEventLine'
 import { NativeChatEventRow } from '../events/NativeChatEventRow'
 import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../../../../shared/native-chat/transcript/notices/native-chat-pull-request-event'
 import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { NativeChatChecklist } from '../../tools/tasks/NativeChatTaskList'
-import {
-  planDocumentChecklist,
-  planStepLabelMarkdown
-} from '../../../../../../shared/native-chat/input/task-lists/native-chat-plan-checklist'
+import * as PlanChecklist from '../../../../../../shared/native-chat/input/task-lists/native-chat-plan-checklist'
 import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { translate } from '@/i18n/i18n'
@@ -130,17 +124,9 @@ export function NativeChatNoticeRow({
     )
   }
   const look = nativeChatNoticeLook(block, messageId)
-  if (look.kind === 'forked-from') {
-    return <NativeChatForkedFromRow look={look} />
-  }
-  if (look.kind === 'harness-switched') {
-    return <NativeChatHarnessSwitchedRow look={look} />
-  }
-  if (look.kind === 'context-handoff') {
-    return <NativeChatContextHandoffRow look={look} />
-  }
-  if (look.kind === 'automatic-switch') {
-    return <NativeChatAutomaticSwitchRow look={look} />
+  const sessionChangeRow = nativeChatSessionChangeNoticeRow(look)
+  if (sessionChangeRow) {
+    return sessionChangeRow
   }
   if (look.kind === 'divider') {
     return (
@@ -201,7 +187,7 @@ export function NativeChatNoticeRow({
     return <NativeChatPermissionNextMessageRow look={look} />
   }
   if (look.kind === 'plan') {
-    const checklist = planDocumentChecklist(block.text)
+    const checklist = PlanChecklist.planDocumentChecklist(block.text)
     return (
       <Card className="gap-3 py-3 shadow-xs">
         <CardHeader className="px-4">
@@ -213,7 +199,7 @@ export function NativeChatNoticeRow({
           {checklist ? (
             <NativeChatChecklist
               list={checklist}
-              renderLabel={(text) => planMarkdown(planStepLabelMarkdown(text))}
+              renderLabel={(text) => planMarkdown(PlanChecklist.planStepLabelMarkdown(text))}
             />
           ) : (
             planMarkdown(block.text, messageId === undefined ? undefined : `plan:${messageId}`)
@@ -241,26 +227,38 @@ export function NativeChatNoticeRow({
       />
     )
   }
-  if (look.kind === 'settled-permission') {
+  if (look.kind === 'settled-permission' || look.kind === 'codex-notice') {
     const agent = agentName ?? look.agent
     const summary =
-      look.decision === 'approved'
-        ? t(
-            'components.native-chat.notices.safetyReviewApproved',
-            '{{agent}} approved this action. View details.',
-            { agent }
-          )
-        : look.decision === 'denied'
+      look.kind === 'codex-notice'
+        ? look.label === 'configuration'
           ? t(
-              'components.native-chat.notices.permissionDenied',
-              '{{agent}} denied permission. View details.',
+              'components.native-chat.notices.configurationWarning',
+              '{{agent}} configuration warning. View details.',
               { agent }
             )
           : t(
-              'components.native-chat.notices.safetyReview',
-              '{{agent}} reported a safety review warning. View details.',
+              'components.native-chat.notices.deprecationNotice',
+              '{{agent}} deprecation notice. View details.',
               { agent }
             )
+        : look.decision === 'approved'
+          ? t(
+              'components.native-chat.notices.safetyReviewApproved',
+              '{{agent}} approved this action. View details.',
+              { agent }
+            )
+          : look.decision === 'denied'
+            ? t(
+                'components.native-chat.notices.permissionDenied',
+                '{{agent}} denied permission. View details.',
+                { agent }
+              )
+            : t(
+                'components.native-chat.notices.safetyReview',
+                '{{agent}} reported a safety review warning. View details.',
+                { agent }
+              )
     const payload = block.providerFrame?.payload
     return (
       <Details.NativeChatDetailsDisclosure

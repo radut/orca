@@ -1,7 +1,7 @@
 // Perf contract for STA-32758 (#77647): opening or refreshing mobile Tasks "For you" must issue one
 // GitHub list RPC per project (not three) and cap concurrent in-flight GitHub list RPCs at 4 across
 // both batch-capable hosts and older desktops falling back to github.listWorkItems.
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { hashKey, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -14,6 +14,14 @@ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { RpcResponse } from '../../transport/rpc/rpc-wire-types'
 import type { RepoSummary } from '../mobile-tasks-provider-detail-types'
 import type { TaskItem } from '../mobile-tasks-project-workspace-types'
+import {
+  createServerRepoListDiffer,
+  hostedReposSignature,
+  parseTaskRepoKey
+} from '../repositories/hosted-repo-selection'
+import { taskListKey } from '../screen-state/task-query-storage'
+import { diffCachedHostedQueries, staleCachedHostedQueries } from './hosted-stream-cache-diff'
+import { readStreamSnapshotSource, recordStreamSnapshotSource } from './task-stream-cache-sync'
 import { useMobileTasksProviderLoadActions } from './use-mobile-tasks-provider-load-actions'
 import { useTaskStreams, type TaskStreamsModel } from './use-task-streams'
 
@@ -86,6 +94,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function createForYouHarness(options: {
   repoCount: number
+  selectedRepoIds?: readonly string[]
   supportsBatch: boolean
   io: ReturnType<typeof countIo>
   queryClient?: QueryClient
@@ -162,14 +171,19 @@ function createForYouHarness(options: {
   const queryClient =
     options.queryClient ?? new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const noop = () => {}
-  const selectedRepoIds = new Set(repos.map((repo) => repo.id))
+  const initialSelectedIds = options.selectedRepoIds ?? repos.map((repo) => repo.id)
   const selectedLinearTeamIds = new Set<string>()
   const repoListEnsureLoaded = async () => repos
   const jiraConnection = { connected: false, sites: [], selection: null, credentialError: null }
   let latest!: TaskStreamsModel
+  let setSelectedRepoIdsState!: (next: Set<string>) => void
 
   function useHarness() {
     const [items, setItems] = useState<TaskItem[]>([])
+    const [selectedRepoIds, setSelectedRepoIds] = useState<Set<string>>(
+      () => new Set(initialSelectedIds)
+    )
+    setSelectedRepoIdsState = setSelectedRepoIds
     const clientRef = useRef<RpcClient | null>(client)
     const defaultLinearTeamSelectionRef = useRef<string[] | null>(null)
     const jiraAccountBindingRef = useRef(null)
@@ -192,6 +206,7 @@ function createForYouHarness(options: {
       keepSettings: noop,
       linearConnected: false,
       repoListEnsureLoaded,
+      repos,
       selectedGitLabTodoRepoId: null,
       selectedLinearTeamIds,
       selectedLinearWorkspaceId: null,
@@ -226,7 +241,13 @@ function createForYouHarness(options: {
     queryClient,
     sent,
     pending,
+    repos,
     model: () => latest,
+    setSelectedRepoIds: (ids: readonly string[]) => {
+      act(() => {
+        setSelectedRepoIdsState(new Set(ids))
+      })
+    },
     getPeakInFlight: () => peakInFlight,
     resetMetrics: () => {
       sent.length = 0
@@ -405,6 +426,66 @@ describe('mobile Tasks For you GitHub list RPC budget (STA-32758 / #77647)', () 
     )
   })
 
+  it('issues zero RPCs when reopening For you within 60s after narrowing the project filter at N=10 and 10N=100 (STA-32918)', async () => {
+    const io = startIo()
+    type FilteredReopenState = {
+      repoCount: number
+      narrowedIds: string[]
+      allIds: string[]
+      client: RpcClient
+      queryClient: QueryClient
+      pending: (() => void)[]
+      reopen: ReturnType<typeof createForYouHarness> | null
+    }
+    await expectIoAtScale<FilteredReopenState>(
+      async (size) => {
+        const repoCount = size + 1
+        const first = createForYouHarness({ repoCount, supportsBatch: true, io })
+        const allIds = first.repos.map((repo) => repo.id)
+        const narrowedIds = allIds.slice(1)
+        first.mount()
+        await drainStreams(first.pending, first.model)
+        first.setSelectedRepoIds(narrowedIds)
+        await drainStreams(first.pending, first.model)
+        first.unmount()
+        return {
+          repoCount,
+          narrowedIds,
+          allIds,
+          client: first.client,
+          queryClient: first.queryClient,
+          pending: first.pending,
+          reopen: null
+        }
+      },
+      async (state) => {
+        state.reopen = createForYouHarness({
+          repoCount: state.repoCount,
+          selectedRepoIds: state.narrowedIds,
+          supportsBatch: true,
+          io,
+          client: state.client,
+          queryClient: state.queryClient,
+          pending: state.pending
+        })
+        state.reopen.mount()
+        await drainStreams(state.pending, state.reopen.model)
+        // Switching back to the wider cached filter within 60s must also stay at 0 RPCs.
+        state.reopen.setSelectedRepoIds(state.allIds)
+        await drainStreams(state.pending, state.reopen.model)
+      },
+      {
+        n: 10,
+        ceiling: { fs: 0, rpc: 0, sql: 0 },
+        io,
+        cleanup: (state) => {
+          state.reopen?.unmount()
+          state.queryClient.clear()
+        }
+      }
+    )
+  })
+
   it('falls back to github.listWorkItems on older desktops with exact probe count and peak concurrency 4', async () => {
     const io = startIo()
     const harness = createForYouHarness({ repoCount: 10, supportsBatch: false, io })
@@ -446,6 +527,103 @@ describe('mobile Tasks For you GitHub list RPC budget (STA-32758 / #77647)', () 
     } finally {
       harness.unmount()
       harness.queryClient.clear()
+    }
+  })
+
+  it('scans projects linearly O(P + L) instead of O(P * L) across 20 saved GitHub lists x 200 projects on open/reconnect (STA-32969)', () => {
+    const projectCount = 200
+    const savedListCount = 20
+    const baseRepos = makeRepos(projectCount)
+    let projectIdReads = 0
+    const instrumentedRepos: RepoSummary[] = baseRepos.map((repo) => {
+      const tracked = { ...repo }
+      const repoId = repo.id
+      Object.defineProperty(tracked, 'id', {
+        enumerable: true,
+        get: () => {
+          projectIdReads += 1
+          return repoId
+        }
+      })
+      return tracked
+    })
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    try {
+      for (let index = 0; index < savedListCount; index += 1) {
+        const repo = baseRepos[index]!
+        const key = taskListKey('host-1', {
+          provider: 'github',
+          kind: 'issues',
+          query: `is:issue is:open label:list-${index}`,
+          repos: repo.id
+        })
+        queryClient.setQueryData(key, { items: [] })
+        recordStreamSnapshotSource(queryClient, hashKey(key), hostedReposSignature([repo]))
+      }
+
+      projectIdReads = 0
+      const stale = staleCachedHostedQueries({
+        queryClient,
+        hostId: 'host-1',
+        repos: instrumentedRepos,
+        readSnapshotSource: readStreamSnapshotSource
+      })
+
+      expect(stale.resetStreamHashes.size).toBe(0)
+      expect(stale.resetListHashes.size).toBe(0)
+      // Single pass over P=200 repos + O(1) lookup per L=20 saved lists (240 vs 12,040 before fix).
+      expect(projectIdReads).toBeLessThanOrEqual(projectCount * 2 + savedListCount * 4)
+
+      // Live server-repo diff across the same 20 saved lists x 200 projects must also scale as O(P + L).
+      const lateServerRepo: RepoSummary = {
+        id: 'server-late',
+        displayName: 'server-late',
+        path: '/srv/late',
+        kind: 'git',
+        executionHostId: 'runtime:late'
+      }
+      projectIdReads = 0
+      const differ = createServerRepoListDiffer({
+        repos: [...instrumentedRepos, lateServerRepo],
+        previousServerRepos: [],
+        nextServerRepos: [lateServerRepo]
+      })
+      const diff = diffCachedHostedQueries({
+        queryClient,
+        hostId: 'host-1',
+        nextIndex: differ.nextIndex,
+        readSnapshotSource: readStreamSnapshotSource,
+        diffForRepoKey: (repoKey) => differ.diffSelection(parseTaskRepoKey(repoKey)),
+        diffForInbox: (inboxSource) => differ.diffSelection(new Set(), inboxSource || null)
+      })
+      expect(diff.resetStreamHashes.size).toBe(0)
+      expect(diff.resetListHashes.size).toBe(0)
+      expect(projectIdReads).toBeLessThanOrEqual(projectCount * 4 + savedListCount * 4)
+
+      // Unfiltered (all-project) saved lists also reuse the precomputed index in O(P + L).
+      const allSig = hostedReposSignature(baseRepos)
+      for (let index = 0; index < savedListCount; index += 1) {
+        const key = taskListKey('host-1', {
+          provider: 'github',
+          kind: 'issues',
+          query: `is:issue is:open label:all-${index}`,
+          repos: ''
+        })
+        queryClient.setQueryData(key, { items: [] })
+        recordStreamSnapshotSource(queryClient, hashKey(key), allSig)
+      }
+      projectIdReads = 0
+      const staleWithAll = staleCachedHostedQueries({
+        queryClient,
+        hostId: 'host-1',
+        repos: instrumentedRepos,
+        readSnapshotSource: readStreamSnapshotSource
+      })
+      expect(staleWithAll.resetListHashes.size).toBe(0)
+      expect(projectIdReads).toBeLessThanOrEqual(projectCount * 4 + savedListCount * 4)
+    } finally {
+      queryClient.clear()
     }
   })
 })

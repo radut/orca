@@ -5,20 +5,38 @@ import { uiDateTimeFormat } from '../i18n/ui-intl-locale'
 import {
   CLOCK_TIME,
   SHORT_MONTH_DAY,
-  SHORT_WEEKDAY_TIME
+  SHORT_WEEKDAY_TIME,
+  type RegionalDateTimeFormat
 } from '../../../src/shared/i18n/regional-date-time-format'
 
 const WEEK_MS = 6 * 24 * 60 * 60_000
 
 /** "1:40 AM" today, "Tue 1:40 AM" within the week, else "Nov 24". */
 export function mobileUsageLimitClock(at: number, now: number, intlLocale: string): string {
-  const today = new Date(at).toDateString() === new Date(now).toDateString()
-  const options = today
-    ? CLOCK_TIME
-    : Math.abs(at - now) < WEEK_MS
-      ? SHORT_WEEKDAY_TIME
-      : SHORT_MONTH_DAY
-  return uiDateTimeFormat(options, intlLocale).format(at)
+  return createMobileUsageLimitClock(now, intlLocale)(at)
+}
+
+/** One set of formatters for a list sharing the same clock and locale. */
+export function createMobileUsageLimitClock(
+  now: number,
+  intlLocale: string
+): (at: number) => string {
+  const today = new Date(now).toDateString()
+  let time: RegionalDateTimeFormat | undefined
+  let weekday: RegionalDateTimeFormat | undefined
+  let date: RegionalDateTimeFormat | undefined
+  return (at) => {
+    if (new Date(at).toDateString() === today) {
+      time ??= uiDateTimeFormat(CLOCK_TIME, intlLocale)
+      return time.format(at)
+    }
+    if (Math.abs(at - now) < WEEK_MS) {
+      weekday ??= uiDateTimeFormat(SHORT_WEEKDAY_TIME, intlLocale)
+      return weekday.format(at)
+    }
+    date ??= uiDateTimeFormat(SHORT_MONTH_DAY, intlLocale)
+    return date.format(at)
+  }
 }
 
 /** "Continues 1:40 AM", or "Hit limit · resets 1:40 AM" when Orca won't continue it. */

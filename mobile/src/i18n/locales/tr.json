@@ -764,6 +764,8 @@
       "behind": "Bekliyor — öndeki bir mesajın ilgilenilmesi gerekiyor",
       "closed": "Orca kapanmadan önce gönderilmedi",
       "agentGone": "Gönderilmedi: ajan durmuştu. Şimdi göndermek için Gönder'e dokunun",
+      "member": "Bu mesajı grup sohbetinde gönderin.",
+      "unsent": "Gönderilmedi",
       "waitingForAgent": "Ajan yeniden çalışınca gönderilir"
     },
     "receipt": {
@@ -2941,6 +2943,7 @@
     "fileExplorerPanel": {
       "backToSession": "Oturuma dön",
       "closeFiles": "Dosyaları kapat",
+      "contentSearchIncomplete": "Dosya içeriklerindeki bazı eşleşmeler eksik olabilir.",
       "emptyState": "Dosya bulunamadı",
       "loadFailed": "Dosyalar yüklenemedi",
       "title": "Dosyalar",
@@ -4992,7 +4995,8 @@
     },
     "nativeChatView": {
       "linkedMessageMissing": "Bu mesaj bulunamadı.",
-      "loading": "Konuşma yükleniyor…"
+      "loading": "Konuşma yükleniyor…",
+      "sendInRoom": "Mesajları grup sohbetinde gönderin."
     },
     "tabsSheet": {
       "closeTab": "{{title}} sekmesini kapat",
@@ -5097,7 +5101,8 @@
       "tryAgain": "Tekrar deneyin.",
       "unavailable": "{{agent}} sohbetleri bu bilgisayarda kullanılamıyor.",
       "uncheckable": "Orca bu terminalde neyin çalıştığını kontrol edemedi. Tekrar deneyin.",
-      "unconfirmed": "Orca sohbetin açıldığını doğrulayamadı. Tekrar denemeden önce sekmelerinizi kontrol edin."
+      "unconfirmed": "Orca sohbetin açıldığını doğrulayamadı. Tekrar denemeden önce sekmelerinizi kontrol edin.",
+      "workerTaskOpen": "Bu terminalde hâlâ açık bir çalışan görevi var. Görev bittikten sonra tekrar deneyin."
     },
     "textSizeSheet": {
       "chatTitle": "Sohbet metni",
@@ -6563,7 +6568,8 @@
       "openIssues": "Açık sorunlar",
       "closedIssues": "Kapalı issue’lar",
       "closedPullRequests": "Kapalı pull request’ler",
-      "mergedPullRequests": "Birleştirilen pull request’ler"
+      "mergedPullRequests": "Birleştirilen pull request’ler",
+      "showMore": "Daha fazla göster"
     },
     "itemDetailPage": {
       "checkPassed": "Geçti",
@@ -6605,6 +6611,7 @@
       "createLinearIssueFailed": "Linear sorunu oluşturulamadı",
       "createProviderIssueFailed": "{{provider}} sorunu oluşturulamadı",
       "createTaskFailed": "Görev oluşturulamadı",
+      "gitlabInboxSourceUnavailable": "Seçili gelen kutusu kaynağı kullanılamıyor.",
       "loadGitLabTasksFailed": "GitLab görevleri yüklenemedi",
       "loadGitHubTasksFailed": "GitHub görevleri yüklenemedi",
       "loadLinearContextFailed": "Linear bağlamı yüklenemedi",
@@ -6806,6 +6813,10 @@
     }
   },
   "worktree": {
+    "serverHostHealth": {
+      "startOnComputer": "Bilgisayarda başlat",
+      "openOnComputer": "Bilgisayarda aç"
+    },
     "desktopWslHostNotice": {
       "yourComputer": "bilgisayarınız",
       "distroHost": "WSL dağıtımı {{distro}}",
@@ -7305,6 +7316,12 @@
               "expired": {
                 "apiKey": "DeepSeek API anahtarı reddedildi. Ayarlar bölümünden değiştirin."
               }
+            },
+            "mistralVibe": {
+              "refresh": {
+                "label": "Yenilemek için Vibe’ı çalıştırın",
+                "message": "Orca’nın çalıştığı bilgisayarda bir terminal açıp vibe komutunu çalıştırın. Başlamasını bekleyip kullanımı tekrar sorgulayın."
+              }
             }
           },
           "StatusBar": {
@@ -7646,7 +7663,8 @@
         "unknownBot": "Bu bot henüz Orca Cloud’da görünmüyor. Bir dakika sonra yeniden deneyin.",
         "wrongWorkspace": "Bu botun Slack uygulaması başka bir çalışma alanında. Önce uygulamayı Slack’ten kaldırın.",
         "notInstalled": "Önce bu botu Slack’e ekleyin.",
-        "unreachable": "Orca Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin."
+        "unreachable": "Orca Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
+        "orcaLimit": "Orca şu anda bu Slack çalışma alanına daha fazla bot ekleyemiyor. Yine de yalnızca bu botu bağlayabilirsiniz."
       },
       "setup": {
         "checking": "Slack denetleniyor…",
@@ -7728,6 +7746,14 @@
         "whyNeeded": "Orca’nın bu çalışma alanı için çalışan bir Slack belirteci yok.",
         "continue": "Devam et",
         "stopped": "Slack, {{host}} sunucusunun kullandığı belirteci artık kabul etmiyor."
+      },
+      "orca": {
+        "only": "Yalnızca {{name}} botunu bağla",
+        "already": "{{workspace}} için Slack’te Orca zaten var. {{name}} botunu eklemek için orada İzin Ver’e basın.",
+        "waitingDetail": "Kurulumu Slack’te tamamlayın. Orca’yı bir yöneticinin onaylaması gerekiyorsa onaydan sonra buraya dönün.",
+        "continue": "Slack’te devam et",
+        "adding": "{{name}} Slack’e ekleniyor…",
+        "ownApproval": "Slack, {{name}} için ayrı onay istiyor."
       }
     },
     "cloudSignIn": {

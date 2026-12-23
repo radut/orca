@@ -82,9 +82,12 @@ export async function start(agent: 'codex' | 'claude' = 'codex') {
     )
   const agentWait = async (requestId: string, timeoutMs = 500): Promise<AgentWaitResult> =>
     resultOf<AgentWaitResult>(await dispatch('agent.wait', { requestId, timeoutMs }))
-  /** Orca quits and starts again over the same orchestration database and chat records. */
-  const restart = async (): Promise<void> => {
-    await current.quitRestartHostProcess()
+  /** Orca quits and starts again over the same orchestration database and chat records.
+   *  `whileClosed` edits the saved chat between the two, when no host holds its position. */
+  const restart = async (whileClosed?: () => Promise<void>): Promise<void> => {
+    await current.host.flushAllStreamedEvents()
+    await whileClosed?.()
+    current.crashRestartHostProcess()
     setStructuredAgentSessionHost(current.host)
     h.reopenDatabase()
     dispatcher = new RpcDispatcher({ runtime: state.runtime, methods: AGENT_CONVERSATION_METHODS })
