@@ -3,6 +3,7 @@ import { HIDDEN_WINDOW_FRAME_PUMP_STOP_CHANNEL } from '../shared/app-lifecycle/w
 import { installHiddenWindowFramePump } from './renderer/hidden-window-frame-pump'
 import type { PreloadApi } from './api-types'
 import { installBrowserFindListener } from './renderer/renderer-runtime'
+import { installInactiveWindowCacheCleanup } from './renderer/inactive-window-cache-cleanup'
 import { installHistorySwipeWheel } from './history-swipe/history-swipe-wheel'
 import { appApi } from './api/app-bridge'
 import { orcaProfilesApi } from './api/profiles/orca-profiles-bridge'
@@ -108,6 +109,7 @@ import { speechApi } from './api/speech/speech-bridge'
 import { voiceControlApi } from './api/voice-control-bridge'
 
 installBrowserFindListener()
+installInactiveWindowCacheCleanup()
 
 const telemetryTrackApi: PreloadApi['telemetryTrack'] = (name, props) =>
   ipcRenderer.invoke('telemetry:track', name, props)
