@@ -28,13 +28,6 @@ const LazyAutoNameFailedIndicator = lazyWithRetry(
   { reloadKey: 'auto-name-failed-indicator' }
 )
 
-const LazyWorktreeCardSshHostControl = lazyWithRetry(
-  () =>
-    import('../host/WorktreeCardSshHostControl').then((module) => ({
-      default: module.WorktreeCardSshHostControl
-    })),
-  { reloadKey: 'worktree-card-ssh-host-control' }
-)
 import {
   WorktreeCardConflictBadge,
   WorktreeCardFolderPath
@@ -46,6 +39,7 @@ import {
   useWorktreeCardRolledUpUnread,
   useWorktreeCardTitleStatus
 } from '../surface/worktree-card-title-status'
+import { WorktreeCardLineAgent } from '../surface/WorktreeCardLineAgent'
 import { WorktreeCardLineEnd, worktreeLineMark } from '../surface/WorktreeCardLineEnd'
 import { WorktreeCardTitleStatus } from '../surface/worktree-card-title-status-row'
 import { ReviewIcon } from '@/components/github/review-status-icon'
@@ -63,6 +57,7 @@ import { cn } from '@/lib/class-names'
 import { observeOffscreenAnimation } from '@/lib/window-activity/offscreen-animation-pause'
 import { handleShimmerAnimationStart } from '@/components/ui/shared-animation-clock'
 import { cardElement } from './card-template-compiler'
+import { cardSshControl } from './card-ssh-host-control'
 
 type Card = WorktreeCardController
 const part = cardElement<Card>
@@ -106,29 +101,14 @@ function CardTitle({
   )
 }
 
+function CardLineAgent({ card }: { card: Card }): React.JSX.Element | null {
+  const status = useWorktreeCardTitleStatus()
+  return status ? <WorktreeCardLineAgent card={card} status={status} /> : null
+}
+
 function CardLineEnd({ card }: { card: Card }): React.JSX.Element | null {
   const status = useWorktreeCardTitleStatus()
   return status ? <WorktreeCardLineEnd card={card} status={status} /> : null
-}
-
-function sshControl(props: Readonly<Record<string, unknown>>, card: Card): React.ReactNode {
-  const { repo } = card
-  if (!repo?.connectionId) {
-    return null
-  }
-  return (
-    <React.Suspense fallback={null}>
-      <LazyWorktreeCardSshHostControl
-        targetId={repo.connectionId}
-        targetLabel={card.sshTargetLabel || repo.displayName}
-        status={card.sshStatus}
-        targetRemoved={card.sshTargetRemoved}
-        sshOwnerEnvironmentId={card.sshOwnerEnvironmentId}
-        iconOnly={props.iconOnly === true}
-        onPointerDown={card.stopQuickActionPointerPropagation}
-      />
-    </React.Suspense>
-  )
 }
 
 function CardHostBadge({
@@ -282,6 +262,7 @@ export const CARD_IDENTITY_PARTS = {
         )}
     </>
   )),
+  LineAgent: part([], (_props, _children, card) => <CardLineAgent card={card} />),
   TitleStatus: part([], (_props, _children, card) =>
     card.compactLine ? <CardLineEnd card={card} /> : <WorktreeCardTitleStatus />
   ),
@@ -315,7 +296,7 @@ export const CARD_IDENTITY_PARTS = {
       />
     ) : null
   ),
-  SshControl: part(['iconOnly'], (props, _children, card) => sshControl(props, card)),
+  SshControl: part(['iconOnly'], (props, _children, card) => cardSshControl(props, card)),
   RuntimeHostMark: part(['narrowOnly'], (props, _children, card) => (
     <WorktreeCardRuntimeHostMark
       hostId={card.runtimeHostId}

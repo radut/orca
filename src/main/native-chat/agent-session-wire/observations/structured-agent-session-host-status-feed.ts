@@ -18,6 +18,7 @@ import {
 import { structuredAgentSessionConversationFence } from '../host/structured-agent-session-provider-child'
 import type { StructuredAgentSessionConversationNaming } from '../host/structured-agent-session-host-types'
 import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
+import type { HostChatResurrectionSetting } from '../recovery/structured-agent-session-host-resurrection'
 import type { StructuredAgentSessionAdapter } from '../providers/structured-agent-session-adapter'
 
 /** Resolve deps lazily because field initializers run before host constructor assignments. */
@@ -41,6 +42,7 @@ export function createStructuredAgentSessionHostStatusFeed(args: {
     conversationNaming?: StructuredAgentSessionConversationNaming
     quietTurnEnd?: StructuredAgentSessionStatusFeedDeps['quietTurnEnd']
     isBotHome?: StructuredAgentSessionStatusFeedDeps['isBotHome']
+    chatResurrection?: Pick<HostChatResurrectionSetting, 'observe'>
   }
   onPublished?: StructuredAgentSessionStatusFeedDeps['onPublished']
   onAgentStarted?: (sessionId: string) => void
@@ -84,6 +86,8 @@ export function createStructuredAgentSessionHostStatusFeed(args: {
     starting: args.starting,
     compacting: args.compacting,
     readUsageLimitContinue: args.readUsageLimitContinue,
+    resurrection: (sessionId, observed) =>
+      args.deps().chatResurrection?.observe?.(sessionId, observed),
     switchHoldsEnd: args.switchHoldsEnd,
     runningPermissionMode: (sessionId) => args.deps().adapter?.runningPermissionMode?.(sessionId),
     onPublished: args.onPublished,

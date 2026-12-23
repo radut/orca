@@ -1,6 +1,8 @@
 import type { WebSocket } from 'ws'
 import type {
   WsOutboundBackpressureQueue,
+  WsOutboundEnqueueOptions,
+  WsOutboundEnqueueResult,
   WsOutboundQueuePriority
 } from '../../../../../shared/network/websocket/ws-outbound-backpressure-queue'
 import {
@@ -33,6 +35,7 @@ const HIGH_PRIORITY_MOBILE_E2EE_RPC_METHODS = [
   'agentSession.send',
   'agentSession.cancel',
   'agentSession.continueInterrupted',
+  'agentSession.resurrect',
   'agentSession.respondToApproval',
   'agentSession.respondToQuestion',
   'agentSession.queuedMessageSend',
@@ -153,6 +156,14 @@ export class MobileE2EEDesktopOutboundOwner {
     const priority: WsOutboundQueuePriority =
       plain.kind === 'text' && isHighPriorityMobileE2EEMethod(method) ? 'high' : 'normal'
     return this.enqueue(this.v2Queue, item, bytes, method, priority)
+  }
+
+  /** A frame a share's lane already sealed: sent as it is, and in its lane's own order. */
+  enqueueLaneFrame(
+    plaintext: Uint8Array,
+    options: WsOutboundEnqueueOptions
+  ): WsOutboundEnqueueResult | null {
+    return this.v2Queue?.enqueueCancelable({ kind: 'binary', plaintext }, options) ?? null
   }
 
   private enqueue<T>(

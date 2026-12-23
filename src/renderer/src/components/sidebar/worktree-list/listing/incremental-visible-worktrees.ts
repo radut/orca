@@ -10,8 +10,8 @@ import {
   computeVisibleWorktreesMarkingHidden,
   type VisibleWorktreeOptions
 } from './compute-visible-worktrees'
-import { countRepoStats } from './incremental-stamp-sort-delta'
 import { haveSameVisibleOptions } from './visible-worktree-options-equality'
+import { countRepoStats } from './incremental-stamp-sort-delta'
 
 export type IncrementalVisibleWorktreesState = {
   readonly rowsByRepo: Record<string, Worktree[]>

@@ -30,12 +30,10 @@ import {
   shouldStripInheritedOrcaCodexHome
 } from './codex-home'
 import { bindCodexResumeDispatchValidator, shouldSkipCodexResumePrep } from './codex-resume'
-import type { PtySpawnHostEnv, PtySpawnHostEnvArgs } from './spawn-host-env-types'
 import { inheritOmpLaunchEnvironment } from './omp-launch-environment'
 import { createPtyHostBaseEnv, promoteAgentTeamsShimPath } from './path'
+import type { PtySpawnHostEnv, PtySpawnHostEnvArgs } from './spawn-host-env-types'
 import { clearProviderPtyState } from '../provider/state-cleanup'
-
-export type { PtySpawnCodexResumeDeps, PtySpawnHostEnv } from './spawn-host-env-types'
 
 /**
  * Every spawn but a passive restore is a launch someone asked for, so its prep may start the WSL
@@ -232,6 +230,7 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
       claudeSubagentNavigationEnabled: ptySettings?.claudeSubagentNavigationEnabled,
       claudeSideloadRefused,
       networkProxySettings: ptySettings,
+      explicitEnv: baseEnv,
       routeBrowserOpensToClient: deps.runtime?.shouldRelayTerminalBrowserOpens?.(),
       hasPairedRemoteClients,
       hostAllowsOsc52Clipboard: ptySettings?.terminalAllowOsc52Clipboard !== false,

@@ -11,6 +11,7 @@ import { retireNativeChatTab } from '@/components/native-chat/session/native-cha
 import { releaseRemovedChatTabsLater } from '@/components/native-chat/session/native-chat-removed-tab-releaser'
 import { retireStructuredAgentSessionReadOwner } from '@/components/native-chat/session/structured/read/structured-agent-session-read-owner-registry'
 import { anotherChatTabInWorktree, closedChatPaneTabIds } from './closed-chat-pane-ownership'
+import { closedChatRecording } from './recently-closed-chat-tabs'
 import type { TabsSlice, TabsSliceGet, TabsSliceSet } from './tabs-slice-contract'
 import { collapseWorktreeGroupLayout } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
 import { findGroupForTab, findTabAndWorktree } from './tab-group-state'
@@ -30,6 +31,7 @@ import {
   structuredAgentSessionTargetForTab
 } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { omitRecordKeys } from '../worktrees/teardown/record-key-omission'
+import { closedTabAttentionAndMute, withoutTabMutes } from './closed-tab-notification-mutes'
 import { removeTabsAttention } from '../workspace-attention/subject-attention-transitions'
 import { settleAttentionRemovedBy } from '../workspace-attention/attention-removal-follow-up'
 import { closeContentTabThroughLayoutOwner } from './content-tab-close-through-layout-owner'
@@ -89,6 +91,11 @@ export function createTabsCloseActions(
           worktreeId,
           (other) => other.executionHostId === tab.executionHostId
         )
+      const recordClosedChat = closedChatRecording(
+        get,
+        tab,
+        opts?.recordClose === 'user' && !retainedChatView
+      )
       if (tab.contentType === 'agent-session' && !retainedChatView) {
         const provisional =
           shouldRetainStructuredAgentSessionLaunchTab(worktreeId, tab.entityId) ||
@@ -213,6 +220,7 @@ export function createTabsCloseActions(
               ...(nextUnreadTerminalTabs !== current.unreadTerminalTabs
                 ? { unreadTerminalTabs: nextUnreadTerminalTabs }
                 : {}),
+              ...withoutTabMutes(current, terminalEntityId ? [tabId, terminalEntityId] : [tabId]),
               ...structuredAttention,
               // Why: closing the last tab can leave the worktree selected but render-empty, so write the landing-state fallback directly.
               ...(shouldDeactivateWorktree ? emptiedWorktreeLandingPatch(current, worktreeId) : {}),
@@ -241,6 +249,7 @@ export function createTabsCloseActions(
           closeHere: () => {
             closeHere()
             retireEditor()
+            recordClosedChat()
           },
           // An editor close lands through closeFile, which owns its content.
           ...(isEditorTabContentType(tab.contentType) || opts?.preserveWorktreeSelection
@@ -249,17 +258,23 @@ export function createTabsCloseActions(
           // A chat tab owns its markers; nothing else retires them.
           ...(tab.contentType === 'agent-session'
             ? {
-                closed: () =>
+                closed: () => {
+                  recordClosedChat()
                   settleAttentionRemovedBy(
                     set,
                     get,
                     // The tab is gone by now, so its chat's pane address is named here.
                     () =>
                       set((current) =>
-                        removeTabsAttention(current, [tabId], closedChatPaneTabIds(current, tab))
+                        closedTabAttentionAndMute(
+                          current,
+                          tabId,
+                          closedChatPaneTabIds(current, tab)
+                        )
                       ),
                     { before: state }
                   )
+                }
               }
             : {}),
           ...(isEditorTabContentType(tab.contentType) ? { closed: retireEditor } : {})
@@ -272,6 +287,7 @@ export function createTabsCloseActions(
       }
       closeHere()
       retireEditor()
+      recordClosedChat()
       if (opts?.recordInteraction !== false) {
         get().recordFeatureInteraction?.('terminal-tabs')
       }

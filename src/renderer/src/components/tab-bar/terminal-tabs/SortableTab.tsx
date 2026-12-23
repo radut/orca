@@ -15,6 +15,7 @@ import { getDropIndicatorClasses, getTabRootStateClasses } from '../strip/drop-i
 import { preventMiddleButtonDefault } from '../strip/middle-button-default-guard'
 import { useSortableTabRename } from './use-sortable-tab-rename'
 import { useTabRenameReturnFocus } from './use-tab-rename-return-focus'
+import { TabNotificationsMutedBadge } from './TabNotificationsMutedBadge'
 import { SortableTabCloseButton } from './SortableTabCloseButton'
 import { TabHostChip } from '../../host-run-location/TabHostChips'
 import { useSortableTabContextMenu } from './use-sortable-tab-context-menu'
@@ -44,10 +45,10 @@ import {
 import { useTabChatHeartbeatTarget } from '@/runtime/native-chat/chat-heartbeat/use-tab-chat-heartbeat-target'
 
 import {
-  LazyNativeChatNamingErrorBlock,
   LazyNativeChatNamingFailedDialog,
   LazySortableTabContextMenu
 } from './sortable-tab-lazy-surfaces'
+import { sortableTabHoverAlert } from './sortable-tab-hover-alert'
 
 export default function SortableTab({
   tab,
@@ -79,8 +80,10 @@ export default function SortableTab({
   canSplitTerminal = true,
   nativeChat,
   namingFailure,
+  resurrection,
   closable = true,
   canPin = true,
+  canMuteNotifications = true,
   isBotHome = false,
   canContinueInTerminal = true,
   identityIcon,
@@ -258,6 +261,7 @@ export default function SortableTab({
         />
       )}
       <TabLeadingIcon spec={leadingIcon} isActive={isActive} />
+      {canMuteNotifications && !isEditing && <TabNotificationsMutedBadge tabId={tab.id} />}
       {isEditing ? (
         <TabRenameInput
           ref={setRenameInputElement}
@@ -360,15 +364,11 @@ export default function SortableTab({
               icon={
                 <TabLeadingIcon spec={{ ...leadingIcon, showUnreadActivity: false }} isActive />
               }
-              alert={
-                naming
-                  ? (dismiss) => (
-                      <React.Suspense fallback={null}>
-                        <LazyNativeChatNamingErrorBlock naming={naming} onDismiss={dismiss} />
-                      </React.Suspense>
-                    )
-                  : undefined
-              }
+              alert={sortableTabHoverAlert(
+                naming,
+                resurrection,
+                tabAgent ? getAgentLabel(tabAgent) : ''
+              )}
             >
               {tabRoot}
             </TabHoverCard>
@@ -392,6 +392,7 @@ export default function SortableTab({
             isPinned={isPinned}
             closable={closable}
             canPin={canPin}
+            canMuteNotifications={canMuteNotifications}
             canContinueInTerminal={canContinueInTerminal}
             onActivate={onActivate}
             onClose={onClose}

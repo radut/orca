@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useBotHiddenWorktreeIdentities } from '@/components/bots/use-bot-listed-worktree-identities'
+import { useRelayedWslCopies } from '@/runtime/hosts/relayed-wsl-hosts/relayed-wsl-copies-in-use'
 import type { AppState } from '@/store/types'
 import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
 import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
@@ -48,13 +49,14 @@ export function useForcedVisibleSidebarRows(
   )
 }
 
-/** The planner's row overrides: rows listed despite the filters, and rows bots list in their own place. */
+/** The planner's row overrides: rows listed despite the filters, rows bots list in their own place, and relayed WSL copies. */
 export function useSidebarFeedRowOverrides(agentSendTargetWorktreeId: string | null) {
   const forcedVisible = useForcedVisibleSidebarRows(agentSendTargetWorktreeId)
   // The window-model list leaves these out too (compute-visible-worktrees.ts).
   const botListedWorktreeIdentities = useBotHiddenWorktreeIdentities()
+  const relayedWslCopies = useRelayedWslCopies()
   return useMemo(
-    () => ({ ...forcedVisible, botListedWorktreeIdentities }),
-    [forcedVisible, botListedWorktreeIdentities]
+    () => ({ ...forcedVisible, botListedWorktreeIdentities, relayedWslCopies }),
+    [forcedVisible, botListedWorktreeIdentities, relayedWslCopies]
   )
 }

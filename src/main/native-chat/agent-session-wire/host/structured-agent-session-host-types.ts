@@ -1,3 +1,4 @@
+import type { HostChatResurrectionSetting } from '../recovery/structured-agent-session-host-resurrection'
 import type { ReplayProgress } from '../startup/structured-agent-session-replay-progress'
 import type { ConfiguredPermissionModeReader } from '../operations/structured-agent-session-provider-handoff'
 import type { SupersededRunCheck } from '../recovery/superseded-scheduled-automation-sessions'
@@ -224,6 +225,7 @@ export type StructuredAgentSessionHostDeps = {
   idleSweep?: StructuredAgentSessionIdleSweepHostDeps
   /** Read when a turn ends and again before compacting, so a settings change applies at once. */
   idleCompaction?: { enabled: () => boolean }
+  chatResurrection?: HostChatResurrectionSetting
   usageLimitAutoContinue?: usageLimitAccounts.UsageLimitAccountSwitching & {
     /** With a provider: whether that agent's chats continue on their own (a converted login does). */
     isEnabled: (provider?: AgentSessionRecord['provider']) => boolean

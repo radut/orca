@@ -29,9 +29,9 @@ import { useMobileBotGroupComposer } from './use-mobile-bot-group-composer'
 import { MobileBotGroupDeleteConfirm } from './MobileBotGroupDeleteConfirm'
 import { botGroupMenuActions } from './bot-group-menu-actions'
 import { useMobileBotQueueFollowUps } from '../session/native-chat/preferences/use-mobile-bot-queue-follow-ups'
-import { groupNewThread, sendGroupPost, groupStop } from './bot-group-operations'
+import { sendGroupPost, groupStop } from './bot-group-operations'
 import { MobileBotGroupRoomBar } from './MobileBotGroupRoomBar'
-import { useMobileBotGroupThreads } from './use-closed-bot-group-threads'
+import { useMobileBotGroupThreads, useStartBotGroupThread } from './use-closed-bot-group-threads'
 import { MobileBotFaceStack } from './MobileBotFaceStack'
 import { useMobileBotGroupTranscript } from './use-mobile-bot-group-transcript'
 import { groupStylesSheet } from './mobile-bot-group-styles'
@@ -94,7 +94,12 @@ export function MobileBotGroupRoom({
   const { text: draft, edit: setDraft } = composerDraft
   const [error, setError] = useState<string | null>(null)
   const [menu, setMenu] = useState<'actions' | 'members' | 'replies' | 'delete' | null>(null)
-  const [startingThread, setStartingThread] = useState(false)
+  const { startThread, startingThread } = useStartBotGroupThread(
+    client,
+    groupId,
+    threads.openRoom,
+    setError
+  )
   const [itemsOpen, setItemsOpen] = useState(false)
   const itemsOnPhone = useRouteCapability(BOTS_ITEMS_RUNTIME_CAPABILITY)
   const takesPhotos = useRouteCapability(BOTS_GROUP_ATTACHMENTS_RUNTIME_CAPABILITY)
@@ -145,18 +150,10 @@ export function MobileBotGroupRoom({
       setError(botFailureMessage(error) ?? String(error))
     }
   }
-  const startThread = async () => {
-    if (startingThread) {
-      return
-    }
-    setStartingThread(true)
-    try {
-      const result = groupNewThread.interpret(await groupNewThread.request(client, { groupId }))
-      threads.openRoom(result.threadId)
-    } catch (error) {
-      setError(botFailureMessage(error) ?? String(error))
-    } finally {
-      setStartingThread(false)
+  const stopBot = (botId: string) => void stop(botId)
+  const replyToBot = (botId: string) => {
+    if (group) {
+      setDraft((current) => botGroupReplyDraft(botId, current, group, bots))
     }
   }
   const workingCount =
@@ -248,10 +245,8 @@ export function MobileBotGroupRoom({
                 botFolderById={botFolderById}
                 sessions={sessions}
                 fontScale={fontScale}
-                onStop={(botId) => void stop(botId)}
-                onReply={(botId) =>
-                  group && setDraft(botGroupReplyDraft(botId, draft, group, bots))
-                }
+                onStop={stopBot}
+                onReply={replyToBot}
               />
             ))
           }

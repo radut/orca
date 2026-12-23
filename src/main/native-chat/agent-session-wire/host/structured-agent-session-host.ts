@@ -21,11 +21,14 @@ import { StructuredAgentSessionBackgroundTaskChannel as Background } from '../pu
 import { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
 import { createStructuredAgentSessionPublicationWiring } from './structured-agent-session-publication-wiring'
 import * as resume from '../recovery/structured-agent-session-restart-resume-host'
+import * as revive from '../recovery/structured-agent-session-host-resurrection'
 import { structuredAgentSessionHostRestartResumeSurfaces } from '../recovery/structured-agent-session-restart-resume-wiring'
 import * as conversation from '../delivery/structured-agent-session-host-delivery'
 import { wireStructuredAgentSessionQueuedMessages as wireQueuedMessages } from '../delivery/structured-agent-session-queued-wiring'
 import * as sessionLogger from './structured-agent-session-logger'
 import { createStructuredAgentSessionWorkspaceSleeper } from '../termination/structured-agent-session-workspace-sleep'
+import { assessUpdateChats } from '../termination/structured-agent-session-update'
+import { startingSessionIds as startingIds } from './structured-agent-session-starting-ids'
 import { createStructuredAgentSessionRewindCheckpoints as createCheckpoints } from '../../checkpoints/rewind-checkpoint-host'
 
 export class StructuredAgentSessionHost {
@@ -75,14 +78,13 @@ export class StructuredAgentSessionHost {
   readonly restartResume: ReturnType<typeof resume.createStructuredAgentSessionRestartResume>
 
   readonly usageLimitContinue: ReturnType<typeof usageLimit.start>
+  readonly resurrection: revive.HostResurrection | undefined
 
   constructor(readonly deps: HostTypes.StructuredAgentSessionHostDeps) {
     // Collaborators share a logger wrapper that cannot fail the operation it reports.
     this.deps = deps = sessionLogger.withNeverThrowingLogger(deps)
     deps.rewindCheckpoints = this.rewindCheckpoints
-    this.clientDelivery.subscribeTurnCompletions(
-      this.rewindCheckpoints.turnUndoCompletionSubscriber
-    )
+    this.subscribeTurnCompletions(this.rewindCheckpoints.turnUndoCompletionSubscriber)
     this.clientDelivery.watchAtRestCommands(deps.adapter)
     this.background = new Background(
       deps,
@@ -151,19 +153,17 @@ export class StructuredAgentSessionHost {
     this.usageLimitContinue = usageLimit.start(this.mutationContext(), this, this.collaborators())
     this.runtimeState.startLeaseRenewal()
     this.lifetime.idleSweep.start()
+    this.resurrection = revive.start(this.collaborators(), this.attachContext, this.queued.refresh)
   }
 
   private now = (): number => this.deps.now?.() ?? Date.now()
 
   hasSession = (sessionId: string): boolean => this.sessions.has(sessionId)
   loadedSessionIds = this.sessions.loadedSessionIds
-  startingSessionIds = (): string[] => [
-    ...new Set([
-      ...this.runtimeState.startFlights.startingSessionIds(),
-      ...this.runtimeState.acquireAborts.activeSessionIds()
-    ])
-  ]
+  startingSessionIds = (): string[] => startingIds(this.runtimeState)
   chatSessionCount = (): number => this.runtimeState.startFlights.countWith(this.loadedSessionIds())
+  assessUpdateChats = (stillFenced?: () => boolean, allowRestartResume?: boolean) =>
+    assessUpdateChats(this.collaborators(), stillFenced, allowRestartResume)
   private readonly contexts = createStructuredAgentSessionHostContexts(() => ({
     deps: this.deps,
     tasks: this.tasks,
@@ -238,7 +238,7 @@ export class StructuredAgentSessionHost {
   stopDelivery = () => {
     this.clientDelivery.stopDelivery()
     ;[this.conversationDelivery, this.queued.drain, this.background].forEach((d) => d.dispose())
-    ;[this.usageLimitContinue, this.idleCompaction].forEach((background) => background.dispose())
+    ;[this.usageLimitContinue, this.idleCompaction, this.resurrection].forEach((b) => b?.dispose())
   }
 
   async flushAllStreamedEvents(options?: { trigger?: 'quit' | 'update' }): Promise<void> {

@@ -36,7 +36,8 @@ export type MobileTerminalSessionTab = Partial<
   isActive: boolean
 }
 
-type MobileSessionTabLike =
+type MobileSessionTabLike = MobileSessionTabFields & { isPinned?: boolean }
+type MobileSessionTabFields =
   | MobileTerminalSessionTab
   | {
       type: 'markdown'
@@ -127,13 +128,10 @@ function mobileSessionTabEqual(
   a: MobileSessionTabLike,
   b: MobileSessionTabLike | undefined
 ): boolean {
-  if (
-    !b ||
-    a.type !== b.type ||
-    a.id !== b.id ||
-    a.title !== b.title ||
-    a.isActive !== b.isActive
-  ) {
+  if (!b || a.type !== b.type || a.id !== b.id || a.isPinned !== b.isPinned) {
+    return false
+  }
+  if (a.title !== b.title || a.isActive !== b.isActive) {
     return false
   }
   switch (a.type) {

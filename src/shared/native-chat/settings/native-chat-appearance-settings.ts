@@ -1,3 +1,4 @@
+import type { NativeChatSendShortcut } from '../input/composer/native-chat-send-shortcut'
 import type { NativeChatProviderChoices } from './native-chat-providers'
 
 export type NativeChatAppearanceSettings = {
@@ -35,6 +36,8 @@ export type NativeChatGlobalSettings = {
   nativeChatProviders?: NativeChatProviderChoices
   /** Own sends bring the latest into view; off keeps a reader who scrolled up in place. Absent means on. */
   nativeChatScrollToLatestOnSend?: boolean
+  /** With `mod-enter`, Cmd/Ctrl+Enter sends and Enter adds a line. Absent means `enter`. */
+  nativeChatSendShortcut?: NativeChatSendShortcut
   /** The changed-files card under each turn that edited files. Absent means on. */
   nativeChatTurnDiffSummary?: boolean
   /** Lines saying how CI went on a pull request the chat opened or pushed to. Absent means on. */
@@ -43,8 +46,6 @@ export type NativeChatGlobalSettings = {
   nativeChatMarkNewMessages?: boolean
   /** Markdown styled as it is typed in the chat composer; the text sent is unchanged. Absent means on. */
   nativeChatComposerMarkdown?: boolean
-  /** Off makes Enter insert a newline and Cmd/Ctrl+Enter send; absent means on. */
-  nativeChatEnterToSend?: boolean
   /** The agent's suggested next prompt in an empty composer. Absent means on. */
   nativeChatPromptSuggestions?: boolean
   /** The computer, folder, branch and sign-in row under the composer; off for new profiles, on for older ones. */

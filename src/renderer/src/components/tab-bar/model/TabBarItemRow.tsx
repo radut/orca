@@ -1,3 +1,4 @@
+import { useStructuredChatTabAlerts } from '@/components/native-chat/resurrection/native-chat-resurrection'
 import { memo } from 'react'
 import { shallow } from '@/store/shallow'
 import type { GitFileStatus } from '../../../../../shared/git/status/git-status-types'
@@ -13,7 +14,6 @@ import { chatTabLabel, getTabDragLabel } from './tab-bar-item-label'
 import type { TabBarItemActions } from './use-tab-bar-item-actions'
 import {
   useStructuredChatTabNaming,
-  useStructuredChatTabNamingFailure,
   useStructuredChatTabPreWorkPresentation
 } from '@/runtime/native-chat/naming/structured-conversation-name'
 import { readStructuredChatSessionNamingOnTabHost } from '@/runtime/native-chat/naming/structured-chat-tab-name'
@@ -116,7 +116,7 @@ function TabBarItemRow({
   )
   const chatTabItem = item.type === 'agent-session' ? item.data : undefined
   const chatNaming = useStructuredChatTabNaming(chatTabItem)
-  const namingFailure = useStructuredChatTabNamingFailure(chatTabItem)
+  const { namingFailure, resurrection } = useStructuredChatTabAlerts(chatTabItem)
   const bot = useBotForChatTab(worktreeId, chatTabItem?.executionHostId)
   // `bot` is the tab's own host's, or for a tab saved without a host the local bot once this app's
   // records own the workspace; the session then names its Home, as the close command tests it.
@@ -279,6 +279,7 @@ function TabBarItemRow({
         nativeChat={nativeChat}
         // A tab the user named does not show the generated name, so neither does its failure.
         namingFailure={customLabel || chatNaming.userNamed ? null : namingFailure}
+        resurrection={resurrection}
         fork={fork}
         closable={!isBotChat}
         canPin={!ruledSideChat}
@@ -337,6 +338,7 @@ function TabBarItemRow({
             effectiveItem.data.customLabel ?? effectiveItem.data.label
           ).catch((error: unknown) => toast.error(botGroupRenameErrorMessage(error)))
         }}
+        canMuteNotifications={false}
         identityIcon={<BotGroupTabIcon members={room.members} />}
         identityDetail={
           room.members.length > 0 ? room.members.map((member) => member.name).join(', ') : undefined

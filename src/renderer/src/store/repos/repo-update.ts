@@ -2,18 +2,15 @@ import { withSanitizedToolAllowlist } from '../../../../shared/agent-launch/perm
 import type { StateCreator } from 'zustand'
 import type { AppState } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import {
-  agentAccountPinsDropped,
-  withAgentAccountPins
-} from '../../../../shared/agent-accounts/agent-account-pin'
+import { withAgentAccountPins } from '../../../../shared/agent-accounts/agent-account-pin'
+import { hostDroppedRepoUpdate } from './repo-update-host-drops'
 import { sanitizeRepoIcon } from '../../../../shared/repository/appearance/repo-icon'
 import { normalizeRepoBadgeColor } from '../../../../shared/repository/appearance/repo-badge-color'
 import { normalizeGhAccountBinding } from '../../../../shared/github/accounts/account-binding'
 import { normalizeJiraProjectReference } from '../../../../shared/jira/jira-project-reference'
 import { sanitizeAgentWorkspaceTrustDecision } from '../../../../shared/agent-launch/permissions/agent-workspace-trust-decision'
+import { findRepoForHost, isSameRepoTarget, repoMatchesHostIdentity } from './repo-host-identity'
 import { mergeAgentSandbox } from './repo-update-agent-sandbox'
-import { repoUpdateFieldDropped } from './repo-update-dropped-fields'
-import { findRepoForHost, repoMatchesHostIdentity } from './repo-host-identity'
 import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-host-identity'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -136,6 +133,15 @@ export function createRepoUpdateActions(
       const ownerTarget = getProjectSetupRuntimeTarget(ownerHostId)
       const updateChainKey = getRepoHostIdentityForParts(projectId, ownerHostId)
       const applyRepoUpdate = async () => {
+        if (options?.expectedRepo) {
+          // A paired server accepts only a bare repo ID. Refuse ambiguous or replaced registrations.
+          const matches = get().repos.filter((r) =>
+            repoMatchesHostIdentity(r, projectId, ownerHostId)
+          )
+          if (matches.length !== 1 || !isSameRepoTarget(matches[0], options.expectedRepo)) {
+            return false
+          }
+        }
         // Why at dispatch: an earlier queued update (an account change) may legitimately replace the owner.
         const sourceOwner = get().githubSourceCollections?.capture(
           get().repos.find((r) => repoMatchesHostIdentity(r, projectId, ownerHostId)) ?? ownerRepo
@@ -158,23 +164,7 @@ export function createRepoUpdateActions(
                     { timeoutMs: 15_000 }
                   )
                 ).repo
-          if (
-            sanitizedUpdates.projectGroupOrder !== undefined &&
-            (!updatedRepo ||
-              (updatedRepo.projectGroupOrder ?? null) !== sanitizedUpdates.projectGroupOrder)
-          ) {
-            return false
-          }
-          // A host from before account pins or dictionaries drops them and still answers with its row.
-          if (
-            agentAccountPinsDropped(sanitizedUpdates, updatedRepo) ||
-            (sanitizedUpdates.dictationTerms !== undefined &&
-              JSON.stringify(updatedRepo?.dictationTerms ?? []) !==
-                JSON.stringify(sanitizedUpdates.dictationTerms))
-          ) {
-            return false
-          }
-          if (repoUpdateFieldDropped(sanitizedUpdates, updatedRepo)) {
+          if (hostDroppedRepoUpdate(sanitizedUpdates, updatedRepo)) {
             return false
           }
           set((s) => {

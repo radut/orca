@@ -1,4 +1,4 @@
-import type { GitPushTarget } from '../../../shared/worktree/types'
+import type { GitPushLease, GitPushTarget } from '../../../shared/worktree/types'
 import type { AgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
 import type { GroupHookCheckResult } from '../../../shared/project/groups/project-group-hooks'
 import type {
@@ -202,7 +202,7 @@ export type ProjectsApi = {
   }) => Promise<{ commitHash: string; committedStagedOnly: boolean; statusToken?: string }>
   pushCompanionMember: (args: {
     pushTarget?: GitPushTarget
-    forceWithLease?: boolean
+    forceWithLease?: boolean | GitPushLease
     setUpstream?: boolean
     expectedStatus?: string
     worktreeId: string

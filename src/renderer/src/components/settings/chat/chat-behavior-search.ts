@@ -7,8 +7,9 @@ export { NATIVE_CHAT_AGENT_AUTO_RESTART_SETTING_SECTION_ID } from './native-chat
 import { NATIVE_CHAT_RESUME_SETTING_SECTION_ID } from './native-chat-resume-setting-target'
 import { getNativeChatAgentAutoRestartSearchEntry } from './native-chat-agent-auto-restart-search-entry'
 import { NATIVE_CHAT_USAGE_LIMIT_CONTINUE_SETTING_SECTION_ID } from './native-chat-usage-limit-continue-setting-target'
+import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-shortcut-label'
 import { getChatBehaviorCompactionEntries } from './chat-behavior-compaction-search'
-import { getNativeChatEnterToSendSearchEntry } from './native-chat-enter-to-send-search-entry'
+import { getNativeChatLowMemoryHoldSearchEntry } from './native-chat-low-memory-hold-search-entry'
 
 export const getChatBehaviorTitle = (t: Translate = translate): string =>
   t('components.settings.nativeChat.behaviorTitle', 'Behavior')
@@ -67,24 +68,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
       )
     ]
   },
-  lowMemoryHold: {
-    targetSectionId: 'chat-low-memory-hold',
-    title: translate(
-      'components.settings.nativeChat.lowMemoryHoldTitle',
-      'Hold new messages when memory is under'
-    ),
-    description: translate(
-      'components.settings.nativeChat.lowMemoryHoldCopy',
-      'Messages that would start or wake an agent wait until memory recovers, then go one at a time. Messages to a working agent and replies to its questions are never held.'
-    ),
-    keywords: [
-      ...translateSearchKeyword(
-        'components.settings.nativeChat.lowMemoryHoldSearchMemory',
-        'memory'
-      ),
-      ...translateSearchKeyword('components.settings.nativeChat.lowMemoryHoldSearchRam', 'RAM')
-    ]
-  },
+  lowMemoryHold: getNativeChatLowMemoryHoldSearchEntry(),
   ...getChatBehaviorCompactionEntries(),
   claudeArtifactTool: {
     targetSectionId: 'chat-claude-artifact-tool',
@@ -108,19 +92,38 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
       )
     ]
   },
+  sendShortcut: {
+    targetSectionId: 'chat-send-shortcut',
+    title: translate('components.settings.nativeChat.sendShortcutTitle', 'Send messages with'),
+    description: translate(
+      'components.settings.nativeChat.sendShortcutCopy',
+      'Choose {{shortcut}} to add new lines with Enter.',
+      { shortcut: getNativeChatSendShortcutLabel('mod-enter') }
+    ),
+    keywords: [
+      ...translateSearchKeyword(
+        'components.settings.nativeChat.sendShortcutSearchNewLine',
+        'new line',
+        { aliases: ['newline', 'enter', 'return', 'cmd+enter', 'ctrl+enter', 'shift+enter'] }
+      ),
+      ...translateSearchKeyword(
+        'components.settings.nativeChat.sendShortcutSearchShortcut',
+        'keyboard shortcut'
+      )
+    ]
+  },
   queueFollowUps: {
     targetSectionId: 'chat-queue-follow-ups',
     title: translate('components.settings.nativeChat.followUpBehaviorTitle', 'Queue follow-ups'),
     description: translate(
       'components.settings.nativeChat.followUpBehaviorCopy',
-      'Hold messages and images until the turn ends. When Enter sends messages, Cmd/Ctrl+Enter reverses this for one message. With an empty box, it sends the first queued message now.'
+      'Hold messages and images until the turn ends. Cmd/Ctrl+Enter reverses this for one message. With an empty box, it sends the first queued message now.'
     ),
     keywords: [
       ...translateSearchKeyword('components.settings.nativeChat.queueSearchQueue', 'queue'),
       ...translateSearchKeyword('components.settings.nativeChat.queueSearchSteer', 'steer')
     ]
   },
-  enterToSend: getNativeChatEnterToSendSearchEntry(),
   scrollToLatestOnSend: {
     targetSectionId: 'chat-scroll-to-latest-on-send',
     title: translate(

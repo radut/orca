@@ -14,6 +14,7 @@ import { checkStartTarget, hostLendsSelectedAccount } from './host-start-target'
 import { placeBySelector } from './host-start-placement'
 import { startNeeds } from './host-start-needs'
 import { observedRamMib } from '../db/hosts/work-usage-store'
+import { weighStart } from './heavy-work-advisor'
 import { placeAttachedStart } from './host-attach-placement'
 import { paramsFor, placeOnNamedHost, type PlacedStart } from './host-named-placement'
 import { reportsLogins } from '../../../../shared/orchestration/hosts/host-agent-fit'
@@ -73,6 +74,7 @@ export async function placeWorkerStart(
   }
   const db = runtime.getOrchestrationDb()
   const { weight, needs, source } = startNeeds(values, (kind) => observedRamMib(db, kind))
+  const weighed = weighStart(db, values)
   const agent = typeof values.agent === 'string' ? values.agent : null
   const selector = parseOn(on)
   const asked = typeof values.queueMs === 'number' ? values.queueMs : undefined
@@ -107,7 +109,7 @@ export async function placeWorkerStart(
       waitMs,
       projectKeys: projectKeysOf(runtime.getOrchestrationDb(), values)
     })
-    return { values: paramsFor({ ...values, ...account }, environmentId), ...named, key }
+    return { values: paramsFor({ ...values, ...account }, environmentId), ...named, key, weighed }
   }
   const earlier = key ? findHostPlacement(runtime.getOrchestrationDb(), key) : null
   const placed = earlier
@@ -137,7 +139,8 @@ export async function placeWorkerStart(
       release: placed.release,
       note: placed.note,
       explanation: placed.explanation,
-      key
+      key,
+      weighed
     }
   } catch (error) {
     placed.release()

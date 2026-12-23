@@ -102,12 +102,15 @@ export abstract class OrcaRuntimeWithSleepResolvedWorktreeTerminals extends Orca
       ) {
         return sleptNothing(livePtyIds)
       }
+      // The release found no terminal here, so a live one was opened since. A throw keeps the workspace awake.
+      if (workerRelease && livePtyIds.size > 0) {
+        throw new Error('terminal_worktree_sleep_terminal_opened')
+      }
       generation = ++this.terminalSleepGeneration
       for (const ptyId of livePtyIds) {
         pendingPtyIds.add(ptyId)
         terminalHandlesByPtyId[ptyId] = this.getTerminalHandlesForPtyId(ptyId)
       }
-      const liveTerminalHandles = handlesOf(livePtyIds)
       this.terminalSleepStateByHostWorktree.set(key, {
         worktreeId: listWorkspaceId,
         generation,
@@ -122,7 +125,7 @@ export abstract class OrcaRuntimeWithSleepResolvedWorktreeTerminals extends Orca
         generation,
         phase: 'started',
         ptyIds: [...livePtyIds].sort(),
-        terminalHandles: liveTerminalHandles
+        terminalHandles: handlesOf(livePtyIds)
       })
       if (committedPtyIds.size > 0) {
         this.emitClientEvent({
@@ -135,14 +138,13 @@ export abstract class OrcaRuntimeWithSleepResolvedWorktreeTerminals extends Orca
         })
       }
       if (livePtyIds.size === 0) {
-        const terminalHandles = handlesOf(committedPtyIds)
         this.terminalSleepStateByHostWorktree.set(key, {
           worktreeId: listWorkspaceId,
           generation,
           phase: 'sleeping',
           ...(workerRelease && !priorPartialState ? { workerRelease } : {}),
           ptyIds: [...committedPtyIds].sort(),
-          terminalHandles,
+          terminalHandles: handlesOf(committedPtyIds),
           terminalHandlesByPtyId
         })
         fullyCommitted = true

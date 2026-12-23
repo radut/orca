@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { useWorktreeJumpPaletteRowFilters } from './use-worktree-jump-palette-row-filters'
 import { sortWorktreesSmart } from '../../../../../shared/sidebar-list/sorting/smart-sort'
-import { buildWorktreeChecksReviewIndex } from '@/components/cmd-j/worktree-checks-review-index'
 import { orderEmptyQueryWorktrees } from '@/lib/workspace/search/palette/order-empty-query-worktrees'
 import {
   getWorktreePaletteSearchScope,
@@ -13,6 +12,7 @@ import {
   resolvePaletteWorktree
 } from '@/lib/workspace/search/palette-repo-resolution'
 import { indexHiddenProjects } from '../../../../../shared/project/catalog/hidden-projects'
+import { useWithoutRelayedWslCopies } from '@/runtime/hosts/relayed-wsl-hosts/relayed-wsl-copies-in-use'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { EMPTY_SORTED_WORKTREES } from '../worktree-jump-palette-model'
 import { buildWorktreeJumpPaletteDocumentIndex } from '../tabs/worktree-jump-palette-document-index'
@@ -21,6 +21,7 @@ import {
   createPaletteWorktreeArrayReuse
 } from './worktree-jump-palette-worktree-maps'
 import type { WorktreeJumpPaletteWorktreesInput } from './worktree-jump-palette-worktrees-input'
+import { useWorktreeJumpPaletteChecksReview } from './use-worktree-jump-palette-checks-review'
 
 export function useWorktreeJumpPaletteWorktrees({
   paletteSearchQuery,
@@ -70,30 +71,32 @@ export function useWorktreeJumpPaletteWorktrees({
     () => indexHiddenProjects(repos, defaultHostId),
     [repos, defaultHostId]
   )
-  const { emptyQueryVisibleWorktrees, filterHiddenIdentities } = useWorktreeJumpPaletteRowFilters({
-    workspaces,
-    filterPredicate,
-    agentStatusByPaneKey,
-    tabsByWorktree,
-    hideDefaultBranchWorkspace,
-    hideAutomationGeneratedWorkspaces,
-    hideCliCreatedWorkspaces,
-    hideDetachedHeadWorkspaces,
-    hideWorkspacesFromOtherDevices,
-    workspaceStatusFilter,
-    statusColumns,
-    showSleepingWorkspaces,
-    alwaysShowDefaultBranchWorkspace,
-    ptyIdsByTabId,
-    browserTabsByWorktree,
-    unifiedTabsByWorktree,
-    structuredChatSleptAtByPaneKey,
-    runtimeEnvironments,
-    runtimeStatusByEnvironmentId,
-    repoMap,
-    defaultHostId,
-    hiddenProjects
-  })
+  const { emptyQueryVisibleWorktrees: emptyQueryRows, filterHiddenIdentities } =
+    useWorktreeJumpPaletteRowFilters({
+      workspaces,
+      filterPredicate,
+      agentStatusByPaneKey,
+      tabsByWorktree,
+      hideDefaultBranchWorkspace,
+      hideAutomationGeneratedWorkspaces,
+      hideCliCreatedWorkspaces,
+      hideDetachedHeadWorkspaces,
+      hideWorkspacesFromOtherDevices,
+      workspaceStatusFilter,
+      statusColumns,
+      showSleepingWorkspaces,
+      alwaysShowDefaultBranchWorkspace,
+      ptyIdsByTabId,
+      browserTabsByWorktree,
+      unifiedTabsByWorktree,
+      structuredChatSleptAtByPaneKey,
+      runtimeEnvironments,
+      runtimeStatusByEnvironmentId,
+      repoMap,
+      defaultHostId,
+      hiddenProjects
+    })
+  const emptyQueryVisibleWorktrees = useWithoutRelayedWslCopies(emptyQueryRows)
   const { visibleWorktreesForState, switchableWorktreesForRows } = useMemo(
     () =>
       orderEmptyQueryWorktrees({
@@ -149,7 +152,7 @@ export function useWorktreeJumpPaletteWorktrees({
     migrationUnsupportedByPtyId,
     terminalLayoutsByTabId
   ])
-  const sortedWorktrees = useMemo(
+  const matchableWorktrees = useMemo(
     () =>
       hasQuery
         ? browserSortedWorktrees.filter((worktree) =>
@@ -158,6 +161,7 @@ export function useWorktreeJumpPaletteWorktrees({
         : searchScopeWorktrees,
     [hasQuery, browserSortedWorktrees, searchScopeWorktrees, hiddenProjects]
   )
+  const sortedWorktrees = useWithoutRelayedWslCopies(matchableWorktrees)
   const paletteWorktreeIndex = useMemo(
     () => buildPaletteWorktreeIndex(browserSortedWorktrees),
     [browserSortedWorktrees]
@@ -172,17 +176,13 @@ export function useWorktreeJumpPaletteWorktrees({
     () => buildWorktreeJumpPaletteWorktreeMaps(browserSortedWorktrees),
     [browserSortedWorktrees]
   )
-  const checksReviewByWorktree = useMemo(
-    () =>
-      buildWorktreeChecksReviewIndex({
-        worktrees: workspaces,
-        repoByHostIdentity,
-        prCache,
-        hostedReviewCache,
-        settings
-      }),
-    [workspaces, hostedReviewCache, prCache, repoByHostIdentity, settings]
-  )
+  const checksReviewByWorktree = useWorktreeJumpPaletteChecksReview({
+    worktrees: workspaces,
+    repoByHostIdentity,
+    prCache,
+    hostedReviewCache,
+    settings
+  })
   const worktreeDocuments = useMemo(
     () =>
       buildWorktreeJumpPaletteDocumentIndex({

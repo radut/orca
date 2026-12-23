@@ -3,6 +3,7 @@ import type { ChatAccountSignIn } from '../../../../accounts/sign-in/use-chat-ac
 import { createContext } from 'react'
 import type { MobileStructuredInterruptedContinue } from '../../composer/delivery/use-mobile-structured-interrupted-continue'
 import type { MobileNativeChatUsageLimit } from '../../status/use-mobile-native-chat-usage-limit'
+import type { MobileNativeChatResurrection } from '../../status/use-mobile-native-chat-resurrection'
 
 /** What a notice row needs: the Orca host behind the chat (null when unnamed), the agent, and Continue for an Orca-stopped turn. */
 export type MobileNativeChatNoticeView = {
@@ -16,6 +17,8 @@ export type MobileNativeChatNoticeView = {
   onRunInTerminal?: (command: string) => void
   /** The usage-limit row the person can act on; null when none can be. */
   usageLimit?: MobileNativeChatUsageLimit | null
+  /** The chat's agent is down: why, its tries, and Resurrect now on its error row. */
+  resurrection?: MobileNativeChatResurrection | null
   /** Opens the accounts of the host that runs this chat; absent when the phone can't reach them. */
   openAccounts?: () => void
   /** Signs the chat's managed account in again on its host; absent where the phone can't. */
@@ -49,3 +52,6 @@ export const MobileNativeChatNoticeContext = createContext<MobileNativeChatNotic
 export const MobileNativeChatForkedFromContext = createContext<
   ((sourceSessionId: string) => void) | undefined
 >(undefined)
+
+/** Hands this chat to another agent the person picks; absent where the host can't start one. */
+export const MobileNativeChatSwitchAgentContext = createContext<(() => void) | undefined>(undefined)

@@ -11,6 +11,11 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ChatPermissionSetting } from './ChatPermissionSetting'
 import { NativeChatShellEnvironmentSetting } from './NativeChatShellEnvironmentSetting'
 import { NativeChatIdleStopSetting } from './NativeChatIdleStopSetting'
+import { NativeChatAgentAutoRestartSetting } from './NativeChatAgentAutoRestartSetting'
+import { NativeChatAutoResurrectSetting } from './NativeChatAutoResurrectSetting'
+import { NativeChatSendShortcutSetting } from './NativeChatSendShortcutSetting'
+import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-shortcut-label'
+import { nativeChatSendShortcut } from '../../../../../shared/native-chat/input/composer/native-chat-send-shortcut'
 import { NativeChatLowMemoryHoldSetting } from './NativeChatLowMemoryHoldSetting'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { nativeChatQueueFollowUps } from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
@@ -64,14 +69,15 @@ export function ChatBehaviorSetting({
       : []),
     entries.resumeOnRestart,
     entries.agentAutoRestart,
+    entries.autoResurrect,
     entries.idleStop,
     entries.lowMemoryHold,
     ...(hostContinuesUsageLimits ? [entries.autoContinueAfterUsageLimit] : []),
     entries.idleCompaction,
     entries.backgroundCompaction,
     entries.claudeArtifactTool,
+    entries.sendShortcut,
     ...(hostQueuesMessages ? [entries.queueFollowUps] : []),
-    entries.enterToSend,
     entries.scrollToLatestOnSend,
     entries.markNewMessages,
     entries.linkPreviews,
@@ -86,6 +92,7 @@ export function ChatBehaviorSetting({
     return null
   }
   const resumeOnRestartEnabled = settings.nativeChatResumeWorkOnRestart === true
+  const sendShortcut = nativeChatSendShortcut(settings)
   const queueFollowUps = nativeChatQueueFollowUps(settings)
   const scrollToLatestOnSend = nativeChatScrollsToLatestOnSend(settings)
   const markNewMessages = nativeChatMarksNewMessages(settings)
@@ -121,24 +128,16 @@ export function ChatBehaviorSetting({
           }
         />
       </SearchableSetting>
-      <SearchableSetting
-        {...entries.agentAutoRestart}
-        id={entries.agentAutoRestart.targetSectionId}
+      <NativeChatAgentAutoRestartSetting
+        entry={entries.agentAutoRestart}
+        settings={settings}
+        hostScope={hostScope}
         forceVisible={forceVisible}
-        className="max-w-none"
-      >
-        <NativeChatHostSwitchSetting
-          settings={settings}
-          hostScope={hostScope}
-          settingKey="nativeChatAgentAutoRestart"
-          label={entries.agentAutoRestart.title}
-          description={entries.agentAutoRestart.description}
-          ariaLabel={t(
-            'components.settings.nativeChat.agentAutoRestartToggle',
-            'Toggle automatic restart of chat agents'
-          )}
-        />
-      </SearchableSetting>
+      />
+      <NativeChatAutoResurrectSetting
+        {...{ settings, hostScope, forceVisible }}
+        entry={entries.autoResurrect}
+      />
       <SearchableSetting
         {...entries.idleStop}
         id={entries.idleStop.targetSectionId}
@@ -239,6 +238,19 @@ export function ChatBehaviorSetting({
           ariaLabel={entries.claudeArtifactTool.title}
         />
       </SearchableSetting>
+      <SearchableSetting
+        {...entries.sendShortcut}
+        id={entries.sendShortcut.targetSectionId}
+        forceVisible={forceVisible}
+        className="max-w-none"
+      >
+        <NativeChatSendShortcutSetting
+          settings={settings}
+          updateSettings={updateSettings}
+          title={entries.sendShortcut.title}
+          description={entries.sendShortcut.description}
+        />
+      </SearchableSetting>
       {hostQueuesMessages ? (
         <SearchableSetting
           {...entries.queueFollowUps}
@@ -248,30 +260,21 @@ export function ChatBehaviorSetting({
         >
           <SettingsSwitchRow
             label={entries.queueFollowUps.title}
-            description={entries.queueFollowUps.description}
+            description={
+              sendShortcut === 'enter'
+                ? entries.queueFollowUps.description
+                : t(
+                    'components.settings.nativeChat.followUpBehaviorShortcutCopy',
+                    'Hold messages and images until the turn ends. {{shortcut}} reverses this for one message. With an empty box, it sends the first queued message now.',
+                    { shortcut: getNativeChatSendShortcutLabel(sendShortcut, 'alternate') }
+                  )
+            }
             checked={queueFollowUps}
             ariaLabel={entries.queueFollowUps.title}
             onChange={() => updateSettings({ nativeChatQueueFollowUps: !queueFollowUps })}
           />
         </SearchableSetting>
       ) : null}
-      <SearchableSetting
-        {...entries.enterToSend}
-        id={entries.enterToSend.targetSectionId}
-        forceVisible={forceVisible}
-        className="max-w-none"
-      >
-        <SettingsSwitchRow
-          label={entries.enterToSend.title}
-          description={entries.enterToSend.description}
-          checked={settings.nativeChatEnterToSend !== false}
-          onChange={() =>
-            updateSettings({
-              nativeChatEnterToSend: settings.nativeChatEnterToSend === false
-            })
-          }
-        />
-      </SearchableSetting>
       <SearchableSetting
         {...entries.scrollToLatestOnSend}
         id={entries.scrollToLatestOnSend.targetSectionId}

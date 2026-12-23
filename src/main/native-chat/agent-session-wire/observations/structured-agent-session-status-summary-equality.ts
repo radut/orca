@@ -1,3 +1,4 @@
+import { agentSessionResurrectionsEqual } from '../../../../shared/agent-session/lifecycle/agent-session-resurrection'
 import { agentProviderSessionsEqual } from '../../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import { agentSessionBackgroundTasksEqual } from '../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
@@ -26,6 +27,7 @@ export function structuredStatusSummariesEqual(
     a.hostExecutionOwned === b.hostExecutionOwned &&
     a.hostExecutionPhase === b.hostExecutionPhase &&
     a.restartResume?.phase === b.restartResume?.phase &&
+    agentSessionResurrectionsEqual(a.resurrection, b.resurrection) &&
     a.usageLimitSwitch?.turnItemId === b.usageLimitSwitch?.turnItemId &&
     a.rewindBlockedReason === b.rewindBlockedReason &&
     // State clocks affect ranking; undated idle/live-child rows also use publication time as evidence.

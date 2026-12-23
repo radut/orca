@@ -1,7 +1,12 @@
 import {
   getManagedAccountDisplayName,
+  getManagedAccountInlineLabel,
   getOptionalEmailAccountInlineLabel
 } from '../../../../../shared/agent-accounts/managed-account-display-names'
+import type {
+  ClaudeRateLimitAccountsState,
+  CodexRateLimitAccountsState
+} from '../../../../../shared/agent-accounts/managed-account-types'
 import type {
   AgentSessionAccountKind,
   AgentSessionUnavailable
@@ -93,33 +98,50 @@ export function nativeChatAgySignedOutBeforeSend(
   return agySignedOut === true && (submissions?.length ?? 0) === 0 ? AGY_SIGNED_OUT : null
 }
 
-/** Local managed account id that sign-in targets for Claude/Codex, or null. */
+type HostManagedAccounts = {
+  claude: Pick<ClaudeRateLimitAccountsState, 'activeAccountId' | 'activeAccountIdsByRuntime'>
+  codex: Pick<CodexRateLimitAccountsState, 'activeAccountId' | 'activeAccountIdsByRuntime'>
+}
+
+/** Managed account id that sign-in targets for Claude/Codex on the chat's host, or null. A server's
+ *  selection comes from its own account list; this device's from its settings. */
 export function activeManagedSignInAccountId(
   settings: GlobalSettings | null | undefined,
   input: {
     agent: string
     account: AgentSessionAccountKind | undefined
     target: RuntimeClientTarget
-  }
+  },
+  host?: HostManagedAccounts | null
 ): string | null {
-  if (!settings || input.target.kind !== 'local') {
+  const selection =
+    input.target.kind === 'local'
+      ? settings && {
+          claude: {
+            activeAccountId: settings.activeClaudeManagedAccountId ?? null,
+            activeAccountIdsByRuntime: settings.activeClaudeManagedAccountIdsByRuntime
+          },
+          codex: {
+            activeAccountId: settings.activeCodexManagedAccountId ?? null,
+            activeAccountIdsByRuntime: settings.activeCodexManagedAccountIdsByRuntime
+          }
+        }
+      : host
+  if (!selection) {
     return null
   }
   if (input.agent === 'claude' && input.account !== 'system') {
     return (
-      settings.activeClaudeManagedAccountIdsByRuntime?.host ??
-      settings.activeClaudeManagedAccountId ??
-      null
+      selection.claude.activeAccountIdsByRuntime?.host ?? selection.claude.activeAccountId ?? null
     )
   }
   return input.agent === 'codex' && input.account === 'managed'
-    ? (settings.activeCodexManagedAccountIdsByRuntime?.host ??
-        settings.activeCodexManagedAccountId ??
-        null)
+    ? (selection.codex.activeAccountIdsByRuntime?.host ?? selection.codex.activeAccountId ?? null)
     : null
 }
 
-/** Display label for the local saved account that sign-in targets (Claude/Codex/Antigravity). */
+/** Display label for the saved account that sign-in targets (Claude/Codex/Antigravity); a server's
+ *  Claude/Codex names come from its own account list. */
 export function activeSignInAccountLabel(
   state: {
     settings: GlobalSettings | null | undefined
@@ -129,10 +151,16 @@ export function activeSignInAccountLabel(
     }
   },
   input: { agent: string; target: RuntimeClientTarget },
-  accountId: string | null
+  accountId: string | null,
+  host?: {
+    claude: Pick<ClaudeRateLimitAccountsState, 'accounts'>
+    codex: Pick<CodexRateLimitAccountsState, 'accounts'>
+  } | null
 ): string | undefined {
   if (input.target.kind !== 'local') {
-    return undefined
+    const accounts = input.agent === 'codex' ? host?.codex.accounts : host?.claude.accounts
+    const account = accountId ? accounts?.find((a) => a.id === accountId) : undefined
+    return account ? getManagedAccountInlineLabel(account) || undefined : undefined
   }
   if (input.agent === 'antigravity') {
     if (state.rateLimits.antigravityTarget?.runtime === 'wsl') {

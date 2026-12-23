@@ -352,6 +352,7 @@ import {
   BotChatSearch,
   BotChatTreeRead,
   BotChats,
+  BotChatsClose,
   BotChatsOwn,
   BotChatsSeen,
   BotHostCopiesList,
@@ -497,7 +498,10 @@ import {
   SettingsUpdate
 } from './client-ui/client-settings-params'
 import { UiMutateOrcaHookTrust } from './client-ui/client-ui-hook-trust-params'
-import { UiSetWorkspaceNotificationMuted } from './client-ui/client-ui-notification-mute-params'
+import {
+  UiSetTabNotificationMuted,
+  UiSetWorkspaceNotificationMuted
+} from './client-ui/client-ui-notification-mute-params'
 import { FeatureInteractionIdParam, UiUpdate } from './client-ui/client-ui-params'
 import { ClientWorkspaceViewParams } from './client-ui/client-workspace-view-params'
 import { SidebarSessionBeginParams } from './client-ui/sidebar-session-params'
@@ -1267,7 +1271,10 @@ import {
 } from './structured-agent-session/agent-session-visual-params'
 import { SkipAsyncQuestionsParams } from './structured-agent-session/skip-async-questions-params'
 import { AutoReviewApprovalParams } from './structured-agent-session/structured-agent-session-auto-review-params'
-import { ContinueInterruptedParams } from './structured-agent-session/structured-agent-session-continue-params'
+import {
+  ContinueInterruptedParams,
+  ResurrectParams
+} from './structured-agent-session/structured-agent-session-continue-params'
 import {
   AttachParams,
   CancelParams,
@@ -1459,7 +1466,7 @@ import {
   WorktreeListParams,
   WorktreePreviewNestedRemoval,
   WorktreePsParams,
-  WorktreeRemove,
+  WorktreeRemoveRequest,
   WorktreeResolveCallerParent,
   WorktreeResolveMrBase,
   WorktreeResolvePrBase,
@@ -1665,6 +1672,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.restartResumableDismiss': RestartResumableParams,
   'agentSession.restartResume': RestartResumeParams,
   'agentSession.resumeUsageLimitContinue': CancelUsageLimitContinueParams,
+  'agentSession.resurrect': ResurrectParams,
   'agentSession.reveal': RevealParams,
   'agentSession.rewind': RewindParams,
   'agentSession.rewindCheckpoint': RewindCheckpointParams,
@@ -1746,6 +1754,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.chatTree': BotChatTreeRead,
   'bots.chats': BotChats,
   'bots.chats.adoptContinuedHome': BotChatAdoptContinuedHome,
+  'bots.chats.close': BotChatsClose,
   'bots.chats.open': BotChatOpen,
   'bots.chats.own': BotChatsOwn,
   'bots.chats.search': BotChatSearch,
@@ -2990,6 +2999,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'ui.set': UiUpdate,
   'ui.setCollapsed': SetCollapsedParams,
   'ui.setJiraQuickFilters': JiraQuickFilterStateParam,
+  'ui.setTabNotificationMuted': UiSetTabNotificationMuted,
   'ui.setWorkspaceNotificationMuted': UiSetWorkspaceNotificationMuted,
   'updater.check': UpdaterCheckParams,
   'updater.download': null,
@@ -3067,7 +3077,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'worktree.resolveMrBase': WorktreeResolveMrBase,
   'worktree.resolvePrBase': WorktreeResolvePrBase,
   'worktree.restore': WorktreeRestore,
-  'worktree.rm': WorktreeRemove,
+  'worktree.rm': WorktreeRemoveRequest,
   'worktree.runApprovedSetup': WorktreeRunApprovedSetup,
   'worktree.set': WorktreeSet,
   'worktree.show': WorktreeShow,

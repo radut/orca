@@ -1,6 +1,38 @@
+import { once, type EventEmitter } from 'node:events'
 import type { Readable } from 'node:stream'
+import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
 
-export function readBootstrapStatus(stream: Readable): {
+const EXIT_USAGE = 64
+
+/** An owner that ended before its status line says why by its exit code; 64 is a helper built
+ *  from another Orca version that refused this launch's arguments. */
+export async function withOwnerExitCode(
+  raw: EventEmitter & { exitCode?: number | null },
+  error: unknown
+): Promise<unknown> {
+  if (!(error instanceof Error) || !('exitCode' in raw)) {
+    return error
+  }
+  const code =
+    raw.exitCode ??
+    (await withTimeout(
+      once(raw, 'exit').then(([exit]: unknown[]) => exit),
+      1_000,
+      null
+    ).catch(() => null))
+  if (typeof code !== 'number') {
+    return error
+  }
+  const why = code === EXIT_USAGE ? ': the provider helper does not match this Orca build' : ''
+  return new Error(`${error.message} (provider helper exited with code ${code}${why})`, {
+    cause: error
+  })
+}
+
+export function readBootstrapStatus(
+  stream: Readable,
+  owner?: EventEmitter & { exitCode?: number | null }
+): {
   initial: Promise<{ leaderPid: number; watcherPid: number }>
   ended: Promise<number | null>
   checkGated: () => void
@@ -95,8 +127,16 @@ export function readBootstrapStatus(stream: Readable): {
       fail()
     }
   })
+  // Why the owner ended before its status line is in its exit code.
+  const explained = owner
+    ? initial.catch(async (error: unknown) => {
+        throw await withOwnerExitCode(owner, error)
+      })
+    : initial
+  // A spawn that fails before start() awaits the status line must not leave this unhandled.
+  void explained.catch(() => {})
   return {
-    initial,
+    initial: explained,
     ended,
     checkGated: () => {
       if (failed || endedNormally) {

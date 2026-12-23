@@ -9,16 +9,13 @@ import { getLogicalRepoOrderRankById } from '../sections/project-section-order'
 import type { ProjectSectionModel } from '../sections/project-section-grouping'
 import type { Repo } from '../../repository/repo-types'
 import type { ProjectOrderBy } from '../../ui-chrome/ui-chrome-types'
-import { isWorkspaceOwnedBySomeoneElse } from '../../workspace-view/workspace-creator-visibility'
-import { worktreeFacts, type WorkspaceRowFilters } from '../../workspace-view/workspace-row-filters'
+import type { WorkspaceRowFilters } from '../../workspace-view/workspace-row-filters'
 import type { WorkspaceSortBy as SortBy } from '../../workspace-view/workspace-row-sort'
+import { withoutRelayedWslCopies } from '../../remote-runtime/relay/relayed-wsl-listed-copies'
+import { getFolderWorkspaceHostIdentity } from '../../folder-workspaces/folder-workspace-worktree'
 import { getWorktreeHostIdentity } from '../../worktree/host-qualified-identity'
+import { indexHiddenProjects, NO_HIDDEN_PROJECTS } from '../../project/catalog/hidden-projects'
 import { indexFeedWorktrees } from './sidebar-feed-worktree-index'
-import {
-  hiddenProjectRowFacts,
-  indexHiddenProjects,
-  NO_HIDDEN_PROJECTS
-} from '../../project/catalog/hidden-projects'
 import {
   buildFeedHostOptions,
   feedPairedDeviceIdsByEnvironment,
@@ -35,13 +32,14 @@ import type { HostSectionOption, HostSectionRow } from '../hosts/host-section-ro
 import type { PinnedWorktreeDisplayPolicy, Row, WorktreeGroupBy } from '../row-types'
 import type { SidebarFeedWindowExtras } from '../sidebar-feed-extras'
 import type { SidebarFeedDomains } from './sidebar-feed-domains'
+import { feedPendingCreations } from './sidebar-feed-pending-creations'
+import { feedWorktreeRowFacts } from './sidebar-feed-worktree-facts'
 import { planSidebarRows } from '../sidebar-row-plan'
 import { getHiddenMainCheckouts } from '../selection/hidden-main-checkouts'
 import {
   selectVisibleSidebarWorktreesMarkingHidden,
   withoutBotListedWorktrees
 } from '../selection/visible-worktrees'
-import { isIdleWorkspaceActivity } from '../feed-facts/workspace-activity-facts'
 import { prGroupOfReviewFact } from '../feed-facts/workspace-review-facts'
 import { resolveFeedFolderScope } from '../project-window-folder-scope'
 import {
@@ -127,6 +125,8 @@ export function planSidebarFeedRows(
   const pairedDeviceIdsByEnvironment = feedPairedDeviceIdsByEnvironment(domains)
   const projectWindowScope = extras.projectWindowScope
   const isTabScope = projectWindowScope?.kind === 'tab'
+  // A scoped window shows one route's rows, so there is no direct copy to list instead.
+  const relayedWslCopies = projectWindowScope ? undefined : extras.relayedWslCopies
   const hiddenProjects = isTabScope ? NO_HIDDEN_PROJECTS : indexHiddenProjects(repos, defaultHostId)
   const ownershipFilter = createPoppedOutOwnershipFilter(
     extras.hidePoppedOutWorkspaces === true && !projectWindowScope,
@@ -152,7 +152,7 @@ export function planSidebarFeedRows(
   const resolveWorktreeHostId = (worktree: Worktree): ExecutionHostId =>
     feedHostId(worktree) ?? defaultHostId
 
-  const { worktrees: visibleWorktrees, filterHiddenIdentities } =
+  const { worktrees: everyVisibleWorktree, filterHiddenIdentities } =
     selectVisibleSidebarWorktreesMarkingHidden({
       rows: ownershipFilter.filterWorktrees(
         isTabScope
@@ -167,28 +167,17 @@ export function planSidebarFeedRows(
       botListedWorktreeIdentities: isTabScope ? undefined : extras.botListedWorktreeIdentities,
       rankOf: (worktree) => rankByIdentity.get(getWorktreeHostIdentity(worktree)),
       filters: effectiveFilters,
-      facts: {
-        isArchived: (worktree) => worktree.isArchived,
-        ...hiddenProjectRowFacts(hiddenProjects),
-        isFolderWorkspace: () => false,
-        repoId: (worktree) => worktree.repoId,
-        hostId: feedHostId,
-        isOtherClient: (worktree) =>
-          isWorkspaceOwnedBySomeoneElse(worktree, pairedDeviceIdsByEnvironment),
-        isDefaultBranch: (worktree) => factsOf(worktree)?.defaultBranch === true,
-        isAutomationCreated: (worktree) => factsOf(worktree)?.automationCreated === true,
-        isCliCreated: (worktree) => factsOf(worktree)?.cliCreated === true,
-        isDetachedHead: (worktree) => factsOf(worktree)?.detachedHead === true,
-        ...worktreeFacts(view.workspaceStatuses, feedHostId),
-        isSleeping: (worktree) => {
-          if (ownershipFilter.isWorktreeForeignOwned(worktree, resolveWorktreeHostId(worktree))) {
-            return false
-          }
-          const identity = getWorktreeHostIdentity(worktree)
-          const activity = domains.activity.get(identity)
-          return !retained.has(identity) && (!activity || isIdleWorkspaceActivity(activity))
-        }
-      },
+      facts: feedWorktreeRowFacts({
+        domains,
+        index,
+        defaultHostId,
+        hiddenProjects,
+        workspaceStatuses: view.workspaceStatuses,
+        factsOf,
+        ownershipFilter,
+        resolveWorktreeHostId,
+        retained
+      }),
       worktreeLineageById: lineageById,
       lineageParentIdentities: index.lineageParentIdentities,
       isFolderProjectAnchor: hiddenProjects.isFolderProjectAnchor,
@@ -197,6 +186,11 @@ export function planSidebarFeedRows(
       forcedVisibleWorktreeIds,
       forcedVisibleWorktreeIdentities: extras.forcedVisibleWorktreeIdentities
     })
+  const visibleWorktrees = withoutRelayedWslCopies(
+    everyVisibleWorktree,
+    getWorktreeHostIdentity,
+    relayedWslCopies
+  )
 
   const visibleHostIdSet = getVisibleSidebarHostIdSet(
     view.visibleWorkspaceHostIds,
@@ -221,18 +215,12 @@ export function planSidebarFeedRows(
     workspaceStatuses: view.workspaceStatuses,
     forcedVisibleIdentities: extras.forcedVisibleWorktreeIdentities
   })
-  const visibleFolderWorkspaces = ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces)
-  const { visibleProjectGroups } = folderScope
-  const listed = new Set(workspaces.map((entry) => entry.worktree.id))
-  const pendingCreations =
-    projectWindowScope?.kind === 'pending'
-      ? []
-      : [...domains.creations].flatMap(([creationId, creation]) =>
-          (creation.worktreeId !== undefined && listed.has(creation.worktreeId)) ||
-          (projectWindowScope?.kind === 'project' && creation.repoId !== projectWindowScope.repoId)
-            ? []
-            : [{ creationId, repoId: creation.repoId }]
-        )
+  const visibleFolderWorkspaces = withoutRelayedWslCopies(
+    ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces),
+    getFolderWorkspaceHostIdentity,
+    relayedWslCopies
+  )
+  const pendingCreations = feedPendingCreations(domains, workspaces, projectWindowScope)
   const hostOptions = buildFeedHostOptions(domains, repos, view)
   const placeholderRepoIds = projectWindowScope
     ? new Set<string>()
@@ -261,7 +249,7 @@ export function planSidebarFeedRows(
     lineageParentIdentities: index.lineageParentIdentities,
     worktreeMap,
     nestLineage: true,
-    projectGroups: visibleProjectGroups,
+    projectGroups: folderScope.visibleProjectGroups,
     placeholderRepoIds,
     importedWorktreesByRepo: filterRepoCandidateMapForProjectWindow(
       extras.importedWorktreesByRepo,
@@ -294,7 +282,7 @@ export function planSidebarFeedRows(
     worktreeMap,
     lineageById,
     placeholderRepoIds,
-    visibleProjectGroups,
+    visibleProjectGroups: folderScope.visibleProjectGroups,
     visibleFolderWorkspaces,
     orderedHostOptions: orderHostSectionOptions(
       hostOptions,

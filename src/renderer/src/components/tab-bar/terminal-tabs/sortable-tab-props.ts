@@ -1,3 +1,4 @@
+import type { NativeChatTabResurrection } from '@/components/native-chat/resurrection/native-chat-resurrection'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import type { TerminalAgent } from '../../../../../shared/agent-status/identity/terminal-agent'
 import type { TabDragItemData } from '../../tab-group/drag/tab-drag-data'
@@ -45,10 +46,14 @@ export type SortableTabProps = {
   nativeChat?: NativeChatTabSession
   /** A native chat whose generated name failed, unless the user named the tab. */
   namingFailure?: StructuredChatTabNamingFailure | null
+  /** A native chat whose agent is down, with what its host is doing about it. */
+  resurrection?: NativeChatTabResurrection | null
   /** False for a tab that stays open, such as a bot's Home; it also cannot be pinned or renamed. */
   closable?: boolean
   /** False for a bot's side chats: only its Home holds the left. A pinned one can still be unpinned. */
   canPin?: boolean
+  /** False for tabs whose notifications are owned by member sessions rather than this tab id (e.g. bot group rooms). */
+  canMuteNotifications?: boolean
   /** A bot's Home: marked so it reads as the one chat that stays first. */
   isBotHome?: boolean
   /** False for a bot's chats, which stay native chats. */

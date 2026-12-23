@@ -1,5 +1,5 @@
 > [!NOTE]
-> **This is a fork of [stablyai/orca](https://github.com/stablyai/orca).** `main` here is the current fork build (1.4.320+radut.202612230850): upstream main plus every patch of this fork, including the worker fleet ([stablyai/orca#60519](https://github.com/stablyai/orca/pull/60519)).
+> **This is a fork of [stablyai/orca](https://github.com/stablyai/orca).** `main` here is the current fork build (1.4.321+radut.202612232208): upstream main plus every patch of this fork, including the worker fleet ([stablyai/orca#60519](https://github.com/stablyai/orca/pull/60519)).
 > **Download:** [latest release](https://github.com/radut/orca/releases/latest): macOS `.dmg` (Apple silicon) and Linux `.deb` (x64), each with its `.sha256`. Installed builds update themselves from [radut.github.io/orca](https://radut.github.io/orca/latest).
 > **How to set it up:** [Get started](https://pub.radut.dev/orca-get-started.html) (install, pair worker computers, start workers, phone). Fork builds are not official Orca releases.
 <h1 align="center">
@@ -313,12 +313,7 @@ Pair with your desktop app to monitor and steer your agents from your phone.
 
 - **Discord:** Join the community on **[Discord](https://discord.gg/fzjDKHxv8Q)**.
 - **Twitter / X:** Follow **[@orca_build](https://x.com/orca_build)** for updates and announcements.
-- **WeChat:** Scan to join the Orca community WeChat group.
-
-  <img src="docs/assets/wechat-qr.png" alt="WeChat QR code for the Orca community group" width="160" />
-
-  If the group is full, check back in 24 hours.
-
+- **WeChat:** [Join the Orca community on WeChat](https://orca.dev/wechat). If the group is full, check back in 24 hours.
 - **Feedback &amp; Ideas:** We ship fast. Missing something? [Request a new feature](https://github.com/stablyai/orca/issues).
 - **Privacy:** See the [privacy &amp; telemetry docs](https://orca.dev/docs/telemetry) for what anonymous usage data Orca collects and how to opt out.
 - **Show Support:** [Star](https://github.com/stablyai/orca) this repo to follow along with our daily ships.

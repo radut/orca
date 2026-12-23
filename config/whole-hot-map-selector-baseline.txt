@@ -173,7 +173,6 @@
 1 src/renderer/src/components/languages/use-ui-language-selection.ts:wildcard
 1 src/renderer/src/components/managed-runtime/ManagedRuntimeRemoveDialog.tsx:wildcard
 1 src/renderer/src/components/native-chat/NativeChatBotCreateOfferCard.tsx:wildcard
-1 src/renderer/src/components/native-chat/NativeChatResolvedView.tsx:wildcard
 2 src/renderer/src/components/native-chat/NativeChatSignInOffer.tsx:wildcard
 1 src/renderer/src/components/native-chat/automation-run/NativeChatAutomationRunBody.tsx:wildcard
 1 src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.tsx:wildcard
@@ -183,12 +182,9 @@
 3 src/renderer/src/components/native-chat/host-access/native-chat-host-setup.ts:wildcard
 1 src/renderer/src/components/native-chat/host-access/native-chat-host-shell.ts:wildcard
 1 src/renderer/src/components/native-chat/host-access/use-native-chat-host-outage.ts:wildcard
-1 src/renderer/src/components/native-chat/links/actions/use-native-chat-file-link-context.ts:wildcard
-1 src/renderer/src/components/native-chat/links/actions/use-native-chat-file-link-existence.tsx:wildcard
 1 src/renderer/src/components/native-chat/links/previews/native-chat-github-link-preview.ts:wildcard
 1 src/renderer/src/components/native-chat/links/previews/native-chat-github-repo.ts:wildcard
 2 src/renderer/src/components/native-chat/markdown/code/NativeChatCodeBlockRunActions.tsx:wildcard
-1 src/renderer/src/components/native-chat/media/images/native-chat-image-runtime-context.ts:wildcard
 1 src/renderer/src/components/native-chat/messages/actions/NativeChatRowActionsProvider.tsx:wildcard
 1 src/renderer/src/components/native-chat/messages/actions/fork-window/use-native-chat-fork-window-hosts.ts:wildcard
 1 src/renderer/src/components/native-chat/messages/actions/native-chat-side-chat-placement.ts:wildcard
@@ -199,7 +195,6 @@
 1 src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.tsx:wildcard
 1 src/renderer/src/components/native-chat/pane/actions/NativeChatResumeInCliButton.tsx:wildcard
 1 src/renderer/src/components/native-chat/pane/move/ChatMoveToHostMenuItem.tsx:wildcard
-1 src/renderer/src/components/native-chat/pane/ownership/use-native-chat-tab-owner.ts:wildcard
 2 src/renderer/src/components/native-chat/pane/ownership/use-structured-agent-session-host-label.ts:wildcard
 1 src/renderer/src/components/native-chat/pane/routing/NativeChatSurfaceHost.tsx:wildcard
 1 src/renderer/src/components/native-chat/pane/routing/StructuredAgentSessionPaneOverlayLayer.tsx:wildcard
@@ -599,7 +594,7 @@
 3 src/renderer/src/runtime/native-chat/model-catalogs/host-model-catalog-snapshots-sync.ts:wildcard
 1 src/renderer/src/runtime/native-chat/model-catalogs/model-menu-invalidation.ts:wildcard
 1 src/renderer/src/runtime/native-chat/naming/legacy-chat-rename-migration.ts:wildcard
-3 src/renderer/src/runtime/native-chat/naming/structured-conversation-name.ts:wildcard
+1 src/renderer/src/runtime/native-chat/naming/structured-conversation-name.ts:wildcard
 1 src/renderer/src/runtime/provider-accounts/ownership/use-active-account-owner.ts:wildcard
 3 src/renderer/src/runtime/rpc/targets/use-worktree-runtime-target.ts:wildcard
 3 src/renderer/src/runtime/sync-runtime-graph/use-runtime-graph-sync.ts:wildcard

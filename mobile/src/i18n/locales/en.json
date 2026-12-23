@@ -647,6 +647,7 @@
       "serverUpdateAnyway": "Update {{server}} anyway?",
       "updateAnyway": "Update anyway",
       "notNow": "Not now",
+      "updateAnywayLegacyChats": "Current chats and terminals can keep running. This older server could interrupt messages sent during the update. Wait until it finishes to send more.",
       "updateAnywayUncounted": "Orca couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals Orca’s server runs itself will end.",
       "updateAnywayCounted": "Terminals are running on this host. They keep running through the update, and their panes reconnect when Orca’s server restarts.",
       "serverUpdatedTo": "{{server}} updated to {{version}}",
@@ -1219,7 +1220,12 @@
       "cloudModelNeedsKey": "Needs an OpenAI key",
       "openAiCompatibleLabel": "OpenAI-compatible",
       "inUseNeedsUpdate": "Dictation is already in use on another device. {{update}} to dictate from both.",
-      "connectionTooSlow": "Connection is too slow for voice dictation. Try again when the connection improves."
+      "connectionTooSlow": "Connection is too slow for voice dictation. Try again when the connection improves.",
+      "modelInUse": "This speech model is busy. Wait a moment and try again.",
+      "modelNotDownloadable": "This speech model cannot be downloaded.",
+      "modelUnknown": "This speech model is no longer available.",
+      "modelNotDeletable": "This speech model cannot be deleted.",
+      "dictationUnavailable": "Voice dictation is unavailable right now."
     },
     "controls": {
       "start": "Dictate",
@@ -5062,6 +5068,7 @@
       "reachedNamed": "{{agent}} hit its {{window}} limit.",
       "reached": "{{agent}} hit its usage limit.",
       "switchAccount": "Switch account",
+      "switchAgent": "Switch agent",
       "accounts": "Accounts",
       "accountUnavailable": "This chat cannot move to another account. Hand it off to another agent instead.",
       "title": "Usage limit",
@@ -6059,6 +6066,20 @@
       "earlierMessages": "Earlier messages",
       "notCarriedOver": "Not carried over",
       "carriedOver": "Carried over"
+    },
+    "resurrection": {
+      "reasonExited": "{{agent}} stopped unexpectedly.",
+      "reasonStartStopped": "{{agent}} took too long to start, so Orca stopped it.",
+      "reasonStartFailed": "{{agent}} couldn't start.",
+      "resultOk": "{{agent}} is running again.",
+      "resultFailed": "{{agent}} still couldn't start.",
+      "lastTry": "Last try: {{time}}",
+      "trying": "Trying to bring it back now…",
+      "nextTry": "Next automatic try: {{time}}",
+      "noAutomaticTry": "No automatic try is scheduled.",
+      "resurrectNow": "Resurrect now",
+      "resurrectNowHint": "Starts the agent again on its host and resumes this chat.",
+      "theAgent": "The agent"
     }
   },
   "sourceControl": {

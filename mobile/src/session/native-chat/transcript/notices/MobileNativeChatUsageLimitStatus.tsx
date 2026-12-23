@@ -26,7 +26,10 @@ import {
   nativeChatUsageLimitMeta,
   nativeChatUsageLimitTitle
 } from './native-chat-usage-limit-copy'
-import { MobileNativeChatNoticeContext } from './mobile-native-chat-notice-context'
+import {
+  MobileNativeChatNoticeContext,
+  MobileNativeChatSwitchAgentContext
+} from './mobile-native-chat-notice-context'
 
 /** True from the reset on; re-renders once when it passes. */
 function useResetPassed(resetsAt: number | undefined): boolean {
@@ -67,6 +70,7 @@ export function MobileNativeChatUsageLimitCard({
   const { usageLimit, openAccounts, openAntigravityAccounts, toast } = useContext(
     MobileNativeChatNoticeContext
   )
+  const switchAgent = useContext(MobileNativeChatSwitchAgentContext)
   const [open, setOpen] = useMobileNativeChatDisclosure(undefined, false)
   // Views without a toast (a shared agent's chat) say a refused change on the card instead.
   const [failed, setFailed] = useState(false)
@@ -211,6 +215,16 @@ export function MobileNativeChatUsageLimitCard({
             compactText
             navigates
             onPress={switchAccount}
+          />
+        </View>
+      ) : null}
+      {switchAgent && answered && waiting ? (
+        <View style={styles.row}>
+          <ListRow
+            title={t('chat.usageLimit.switchAgent', 'Switch agent')}
+            compactText
+            navigates
+            onPress={switchAgent}
           />
         </View>
       ) : null}

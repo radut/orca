@@ -1,3 +1,4 @@
+import type { AgentSessionResurrection } from './lifecycle/agent-session-resurrection'
 import type { StructuredAgentSessionBotRequest } from './requests/structured-agent-session-bot-request'
 import type { AgentSessionForkNaming } from './conversation-naming/agent-session-fork-name'
 import type { AgentSessionNamingError } from './conversation-naming/agent-session-naming-error'
@@ -231,6 +232,9 @@ export type AgentSessionStatusSummary = {
   restartResume?: {
     phase: 'queued' | 'starting' | 'continued' | 'refused' | 'unconfirmed' | 'skipped'
   }
+  /** The chat's agent is down and this host brings it back: why, its last try and its next one.
+   *  Host memory only; older hosts omit it. */
+  resurrection?: AgentSessionResurrection
   /** Display only: the held usage-limit turn another saved account may take over. Never saved; older hosts omit it. */
   usageLimitSwitch?: { turnItemId: string }
   latestPrompt: string
