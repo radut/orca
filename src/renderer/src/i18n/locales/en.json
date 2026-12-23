@@ -2332,6 +2332,16 @@
         "keywordAccount": "account",
         "keywordClaude": "claude",
         "keywordCodex": "codex"
+      },
+      "agentSandbox": {
+        "title": "Run agents in a sandbox",
+        "description": "Agents Orca starts here can write only inside the workspace, temp and cache folders, and their own settings folders. Uses sandbox-exec on macOS and bubblewrap (bwrap) on Linux; agents do not start if it is missing.",
+        "network": "Network",
+        "allow": "Allow",
+        "localOnly": "Local only",
+        "localOnlyHint": "For local models; blocks cloud agents. On Linux this also blocks localhost.",
+        "windows": "Not supported on Windows yet. Agents here run without the sandbox.",
+        "keyword": "sandbox"
       }
     },
     "editor": {

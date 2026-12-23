@@ -1,4 +1,5 @@
 import type { GitPushLease, GitPushTarget } from '../../../shared/worktree/types'
+import type { AgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
 import type { GroupHookCheckResult } from '../../../shared/project/groups/project-group-hooks'
 import type {
   ExistingCheckoutSuggestion,
@@ -104,6 +105,7 @@ export type RepositoryApi = {
       codexAccountId?: string | null
       workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
       browserProfileId?: string | null
+      agentSandbox?: AgentSandboxPolicy | null
       importedExternalWorktreePathsBase?: string[]
       forgottenWorktreePathsRestore?: string[]
     }
