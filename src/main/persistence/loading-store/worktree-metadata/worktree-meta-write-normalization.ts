@@ -60,6 +60,7 @@ export function mergeWorktreeMetaForWrite(
 ): WorktreeMeta {
   const {
     diffCommentsBase: _diffCommentsBase,
+    keepStoredReviewTags: _keepStoredReviewTags,
     deliveredDiffCommentSnapshots,
     mobileDiffReviewFileKey,
     replaceExisting,
