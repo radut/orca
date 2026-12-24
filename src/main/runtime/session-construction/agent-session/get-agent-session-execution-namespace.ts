@@ -1,3 +1,5 @@
+import { assertManagedAgentAllowed } from '../../../orca-profiles/managed-policy/managed-runtime-policy'
+import { assertTuiLaunchWithinManagedPermissions } from '../../../agent-launch/managed-permission-launch-refusal'
 import { OrcaRuntimeWithResolveWorktreeRemovalTarget } from '../../workspaces/workspace-removal-target'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
@@ -164,6 +166,7 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
       canonicalWorktreeId: workspace.id
     })
     const settings = this.store.getSettings()
+    assertManagedAgentAllowed(request.agent)
     if (!isTuiAgentEnabled(request.agent, settings.disabledTuiAgents)) {
       throw new Error('Selected agent is disabled. Choose an enabled agent before resuming.')
     }
@@ -182,32 +185,32 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
             resolveLocalLaunchRuntime({ launchRuntime }, workspace, this.store).wsl?.distro ?? null
           )
         : undefined
-    const startup = buildAgentResumeStartupPlan(
-      resolveWslHostAgentResumeInputs({
-        agent: request.agent,
-        providerSession: identity.providerSession,
-        cmdOverrides: {
-          ...settings.agentCmdOverrides,
-          ...(installedCommand ? { [request.agent]: installedCommand } : {})
-        },
-        ...(restored ?? {
-          agentArgs:
-            request.agentArgs !== undefined
-              ? request.agentArgs
-              : resolveTuiAgentLaunchRawArgs(request.agent, settings, undefined, shell),
-          agentEnv: resolveTuiAgentLaunchEnv(request.agent, settings)
-        }),
-        ompResumeFilePath: restored?.ompResumeFilePath ?? request.ompResumeFilePath,
-        sessionOptions: this.toAgentSessionOptions(request.launchPreferences),
-        sessionOptionsOverrideAgentArgs: Boolean(request.launchPreferences),
-        platform,
-        agentHostPlatform: isRemote
-          ? undefined
-          : localAgentHostPlatform(platform, launchRuntime.pty.shellOverride),
-        shell,
-        isRemote
-      })
-    )
+    const resumeInputs = resolveWslHostAgentResumeInputs({
+      agent: request.agent,
+      providerSession: identity.providerSession,
+      cmdOverrides: {
+        ...settings.agentCmdOverrides,
+        ...(installedCommand ? { [request.agent]: installedCommand } : {})
+      },
+      ...(restored ?? {
+        agentArgs:
+          request.agentArgs !== undefined
+            ? request.agentArgs
+            : resolveTuiAgentLaunchRawArgs(request.agent, settings, undefined, shell),
+        agentEnv: resolveTuiAgentLaunchEnv(request.agent, settings)
+      }),
+      ompResumeFilePath: restored?.ompResumeFilePath ?? request.ompResumeFilePath,
+      sessionOptions: this.toAgentSessionOptions(request.launchPreferences),
+      sessionOptionsOverrideAgentArgs: Boolean(request.launchPreferences),
+      platform,
+      agentHostPlatform: isRemote
+        ? undefined
+        : localAgentHostPlatform(platform, launchRuntime.pty.shellOverride),
+      shell,
+      isRemote
+    })
+    assertTuiLaunchWithinManagedPermissions(resumeInputs)
+    const startup = buildAgentResumeStartupPlan(resumeInputs)
     if (!startup) {
       throw new Error('agent_session_identity_required')
     }
