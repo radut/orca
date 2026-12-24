@@ -28285,6 +28285,14 @@
       "web": {
         "pairFromTerminal": "To pair a phone with this server, open a terminal and run `orca pair --mobile`."
       }
+    },
+    "liveSessionResume": {
+      "title": "This session is open in {{place}}",
+      "description": "{{agent}} is still running it there. Resuming it a second time can corrupt the conversation.",
+      "resumeAnyway": "Resume anyway",
+      "fork": "Fork instead",
+      "goTo": "Go to it",
+      "anotherPane": "another pane"
     }
   },
   "dashboardPopout": {
