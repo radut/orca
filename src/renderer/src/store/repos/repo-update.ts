@@ -1,6 +1,8 @@
 import type { StateCreator } from 'zustand'
 import type { AppState } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
+import { withAgentAccountPins } from '../../../../shared/agent-accounts/agent-account-pin'
+import { hostDroppedRepoUpdate } from './repo-update-host-drops'
 import { sanitizeRepoIcon } from '../../../../shared/repository/appearance/repo-icon'
 import { normalizeRepoBadgeColor } from '../../../../shared/repository/appearance/repo-badge-color'
 import { normalizeGhAccountBinding } from '../../../../shared/github/accounts/account-binding'
@@ -161,33 +163,7 @@ export function createRepoUpdateActions(
                     { timeoutMs: 15_000 }
                   )
                 ).repo
-          if (
-            sanitizedUpdates.projectGroupOrder !== undefined &&
-            (!updatedRepo ||
-              (updatedRepo.projectGroupOrder ?? null) !== sanitizedUpdates.projectGroupOrder)
-          ) {
-            return false
-          }
-          // A host from before dictionaries drops the field and still answers with its row.
-          if (
-            sanitizedUpdates.dictationTerms !== undefined &&
-            JSON.stringify(updatedRepo?.dictationTerms ?? []) !==
-              JSON.stringify(sanitizedUpdates.dictationTerms)
-          ) {
-            return false
-          }
-          // A host from before hidden projects drops the field, which would otherwise read as hidden.
-          if (
-            sanitizedUpdates.hiddenAt !== undefined &&
-            (updatedRepo?.hiddenAt ?? null) !== sanitizedUpdates.hiddenAt
-          ) {
-            return false
-          }
-          // A host from before per-repo browser profiles drops the field and still answers with its row.
-          if (
-            sanitizedUpdates.browserProfileId !== undefined &&
-            (updatedRepo?.browserProfileId ?? null) !== sanitizedUpdates.browserProfileId
-          ) {
+          if (hostDroppedRepoUpdate(sanitizedUpdates, updatedRepo)) {
             return false
           }
           set((s) => {
@@ -219,6 +195,8 @@ export function createRepoUpdateActions(
                 agentWorktreeVisibility,
                 workspaceCleanupPolicy,
                 browserProfileId,
+                claudeAccountId,
+                codexAccountId,
                 ...updatesWithoutClearSentinels
               } = sanitizedUpdates
               mergedRepo = { ...mergedRepo, ...updatesWithoutClearSentinels }
@@ -277,6 +255,7 @@ export function createRepoUpdateActions(
               } else if (browserProfileId !== undefined) {
                 mergedRepo = { ...mergedRepo, browserProfileId }
               }
+              mergedRepo = withAgentAccountPins(mergedRepo, { claudeAccountId, codexAccountId })
               return s.githubSourceCollections?.adopt(mergedRepo) ?? mergedRepo
             })
             return {
