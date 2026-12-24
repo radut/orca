@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { callRemoteOwnedServer } from '../federation/remote-owned/remote-owned-calls'
-import { serverSupports } from '../federation/remote-owned/remote-owned-server-capability'
+import { serverSupports } from '../federation/remote-owned/remote-owned-capabilities'
 import { OrchestrationError } from '../orchestration-error'
 import { ORCHESTRATION_WORKER_TRANSFER_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { recordFleetEvent } from '../fleet-dashboard/fleet-event-bus'
