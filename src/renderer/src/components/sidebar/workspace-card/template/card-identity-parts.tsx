@@ -26,18 +26,12 @@ const LazyAutoNameFailedIndicator = lazyWithRetry(
   { reloadKey: 'auto-name-failed-indicator' }
 )
 
-const LazyWorktreeCardSshHostControl = lazyWithRetry(
-  () =>
-    import('../host/WorktreeCardSshHostControl').then((module) => ({
-      default: module.WorktreeCardSshHostControl
-    })),
-  { reloadKey: 'worktree-card-ssh-host-control' }
-)
 import {
   WorktreeCardConflictBadge,
   WorktreeCardFolderPath
 } from '../metadata/worktree-card-meta-items'
 import { CardHostBadge } from '../host/CardHostBadge'
+import { WorkerHostChip } from '@/components/host-run-location/WorkerHostChip'
 import { WorktreeTitleInlineRename } from '../identity/WorktreeTitleInlineRename'
 import {
   useWorktreeCardRolledUpUnread,
@@ -61,6 +55,7 @@ import { cn } from '@/lib/class-names'
 import { observeOffscreenAnimation } from '@/lib/window-activity/offscreen-animation-pause'
 import { handleShimmerAnimationStart } from '@/components/ui/shared-animation-clock'
 import { cardElement } from './card-template-compiler'
+import { cardSshControl } from './card-ssh-host-control'
 
 type Card = WorktreeCardController
 const part = cardElement<Card>
@@ -112,26 +107,6 @@ function CardLineAgent({ card }: { card: Card }): React.JSX.Element | null {
 function CardLineEnd({ card }: { card: Card }): React.JSX.Element | null {
   const status = useWorktreeCardTitleStatus()
   return status ? <WorktreeCardLineEnd card={card} status={status} /> : null
-}
-
-function sshControl(props: Readonly<Record<string, unknown>>, card: Card): React.ReactNode {
-  const { repo } = card
-  if (!repo?.connectionId) {
-    return null
-  }
-  return (
-    <React.Suspense fallback={null}>
-      <LazyWorktreeCardSshHostControl
-        targetId={repo.connectionId}
-        targetLabel={card.sshTargetLabel || repo.displayName}
-        status={card.sshStatus}
-        targetRemoved={card.sshTargetRemoved}
-        sshOwnerEnvironmentId={card.sshOwnerEnvironmentId}
-        iconOnly={props.iconOnly === true}
-        onPointerDown={card.stopQuickActionPointerPropagation}
-      />
-    </React.Suspense>
-  )
 }
 
 function sidebarLabel(text: string, tooltip: unknown): React.ReactNode {
@@ -302,7 +277,7 @@ export const CARD_IDENTITY_PARTS = {
       />
     ) : null
   ),
-  SshControl: part(['iconOnly'], (props, _children, card) => sshControl(props, card)),
+  SshControl: part(['iconOnly'], (props, _children, card) => cardSshControl(props, card)),
   RuntimeHostMark: part(['narrowOnly'], (props, _children, card) => (
     <WorktreeCardRuntimeHostMark
       hostId={card.runtimeHostId}
@@ -340,6 +315,9 @@ export const CARD_IDENTITY_PARTS = {
   )),
   WslBridgeOffline: part([], (_props, _children, card) => (
     <WorktreeCardWslBridgeOfflineBadge repo={card.repo} path={card.worktree.path} />
+  )),
+  WorkerHost: part([], (_props, _children, { worktree }) => (
+    <WorkerHostChip worktreeId={worktree.id} />
   )),
   DeleteQuickAction: part([], (_props, _children, card) => (
     <WorktreeCardDeleteQuickAction
