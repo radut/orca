@@ -13,7 +13,7 @@ import { recordRuntimeEnvironmentUsage } from '../../../shared/remote-runtime/ho
 import { prepareRecipeVmEnvironmentCall } from '../pairing/recipe-vm-wake-gate'
 import { sendReconnectingWslHost } from '../pairing/wsl-host-reconnect-gate'
 import { resolveRemoteConnection } from '../pairing/runtime-remote-pairing'
-import { RuntimeRpcFailureError } from './types'
+import { RuntimeClientError, RuntimeRpcFailureError } from './types'
 import {
   assertRuntimeCompatible,
   isHostUnreachable,
