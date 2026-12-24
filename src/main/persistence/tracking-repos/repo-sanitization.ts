@@ -2,6 +2,7 @@ import {
   normalizeRepoAgentAccountId,
   REPO_AGENT_ACCOUNT_FIELDS
 } from '../../../shared/agent-accounts/agent-account-pin'
+import { normalizeRepoToolAllowlist } from '../../../shared/agent-launch/permissions/agent-tool-allowlist'
 import type { RepoProjectHostSetupMethod } from '../../../shared/project/project-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { editorFormatterSchema } from '../../../shared/editor/formatting/editor-formatter'
@@ -85,6 +86,7 @@ export function sanitizeRepoUpdatesForPersistence<
       | 'worktreeBasePath'
       | 'projectHostSetupMethod'
       | 'forkSyncMode'
+      | 'toolAllowlist'
       | 'defaultJiraProject'
       | 'customWorktreeVisibilitySources'
       | 'worktreeVisibilitySourcePreferences'
@@ -171,6 +173,14 @@ export function sanitizeRepoUpdatesForPersistence<
       delete sanitized.agentWorkspaceTrust
     } else {
       sanitized.agentWorkspaceTrust = agentWorkspaceTrust
+    }
+  }
+  if ('toolAllowlist' in sanitized) {
+    const toolAllowlist = normalizeRepoToolAllowlist(sanitized.toolAllowlist)
+    if (toolAllowlist === undefined) {
+      delete sanitized.toolAllowlist
+    } else {
+      sanitized.toolAllowlist = toolAllowlist
     }
   }
   if (

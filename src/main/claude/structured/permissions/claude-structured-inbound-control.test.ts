@@ -4,17 +4,27 @@ import { REPLY_ONLY_REFUSAL, type ReadOnlySessionMode } from '../../../bots/bot-
 import { ClaudePromptRegistry } from './claude-prompt-registry'
 import { claudeLaunchPermissions } from './claude-structured-inbound-control'
 import { CLAUDE_AGENT_ENDED_ABORT } from '../../claude-agent-ended-abort'
+import {
+  AGENT_TOOL_ALLOWLIST_DENIAL,
+  type AgentToolAllowlistRule
+} from '../../../../shared/agent-launch/permissions/agent-tool-allowlist'
 
 /** One permission request in a session launched with `readOnly`, and whether it showed a prompt. */
 function ask(
   readOnly: ReadOnlySessionMode | undefined,
   toolName: string,
-  input: Record<string, unknown>
+  input: Record<string, unknown>,
+  toolAllowlist?: AgentToolAllowlistRule
 ) {
   const emit = vi.fn()
   const { canUseTool } = claudeLaunchPermissions(
     { sessionId: 's1', prompts: new ClaudePromptRegistry(), emit },
-    { options: {}, providerSessionId: 'p1', ...(readOnly ? { readOnly } : {}) }
+    {
+      options: {},
+      providerSessionId: 'p1',
+      ...(readOnly ? { readOnly } : {}),
+      ...(toolAllowlist ? { toolAllowlist: () => toolAllowlist } : {})
+    }
   ).handlers
   if (!canUseTool) {
     throw new Error('Claude launches always answer permission requests')
@@ -56,6 +66,36 @@ describe('Claude permission requests in a read-only session (#56822)', () => {
 
   it('still asks the person in a normal chat', () => {
     expect(ask(undefined, 'Bash', ORCA_READ).prompted).toBe(true)
+  })
+})
+
+describe('Claude permission requests under a project tool allowlist', () => {
+  const list: AgentToolAllowlistRule = { tools: ['Edit', 'mcp__github'], unmatched: 'deny' }
+
+  it.each([
+    [undefined, 'Edit', 'allow'],
+    [undefined, 'mcp__github__create_issue', 'allow'],
+    [undefined, 'mcp__github_evil__create_issue', 'deny'],
+    [undefined, 'Bash', 'deny'],
+    ['look-around', 'Edit', 'deny']
+  ] as const)('readOnly %s: %s is %s without a prompt', async (readOnly, tool, behavior) => {
+    const { result, prompted } = ask(readOnly, tool, {}, list)
+    expect(prompted).toBe(false)
+    expect(await result).toMatchObject({ behavior, toolUseID: 't1' })
+  })
+
+  it('refuses an unlisted tool with the allowlist reason', async () => {
+    expect(await ask(undefined, 'Bash', {}, list).result).toMatchObject({
+      message: AGENT_TOOL_ALLOWLIST_DENIAL
+    })
+  })
+
+  it('still asks the person for questions and for unmatched tools under Ask', () => {
+    expect(
+      ask(undefined, 'AskUserQuestion', {}, { tools: ['AskUserQuestion'], unmatched: 'deny' })
+        .prompted
+    ).toBe(true)
+    expect(ask(undefined, 'Bash', {}, { ...list, unmatched: 'ask' }).prompted).toBe(true)
   })
 })
 
