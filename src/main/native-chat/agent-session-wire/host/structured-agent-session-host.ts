@@ -81,6 +81,7 @@ export class StructuredAgentSessionHost {
     // Collaborators share a logger wrapper that cannot fail the operation it reports.
     this.deps = deps = sessionLogger.withNeverThrowingLogger(deps)
     deps.rewindCheckpoints = this.rewindCheckpoints
+    this.subscribeTurnCompletions(this.rewindCheckpoints.turnUndoCompletionSubscriber)
     this.clientDelivery.watchAtRestCommands(deps.adapter)
     this.background = new Background(
       deps,
@@ -155,12 +156,10 @@ export class StructuredAgentSessionHost {
 
   hasSession = (sessionId: string): boolean => this.sessions.has(sessionId)
   loadedSessionIds = this.sessions.loadedSessionIds
-  startingSessionIds = (): string[] => [
-    ...new Set([
-      ...this.runtimeState.startFlights.startingSessionIds(),
-      ...this.runtimeState.acquireAborts.activeSessionIds()
-    ])
-  ]
+  startingSessionIds = (): string[] => {
+    const { startFlights: starts, acquireAborts: aborts } = this.runtimeState
+    return [...new Set([...starts.startingSessionIds(), ...aborts.activeSessionIds()])]
+  }
   chatSessionCount = (): number => this.runtimeState.startFlights.countWith(this.loadedSessionIds())
   assessUpdateChats = (stillFenced?: () => boolean, allowRestartResume?: boolean) =>
     assessUpdateChats(this.collaborators(), stillFenced, allowRestartResume)
@@ -286,6 +285,7 @@ export class StructuredAgentSessionHost {
 
   rewind = this.mutations.rewind
   checkRewindCheckpoint = this.rewindCheckpoints.checkRewindCheckpoint
+  turnUndo = this.rewindCheckpoints.turnUndo
   deleteSessionCheckpoints = this.rewindCheckpoints.deleteSessionCheckpoints
 
   conversationCommand = this.conversationCommands.run
