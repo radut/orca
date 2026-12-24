@@ -36,6 +36,7 @@ import { createOrchestrationEnvironmentTransport } from '../../ipc/runtime-envir
 import { createRemoteServerLayoutTransport } from '../../ipc/runtime-environments/workspace-layout/remote-server-layout-transport'
 import { lazyHostPoolRecipes } from '../../ipc/runtime-environments/pools/lazy-host-pool-recipes'
 import { installHostPoolRecipes } from '../../runtime/orchestration/hosts/pools/host-pool-recipe-port'
+import { mayHoldGatewayCredentials } from '../../runtime/orchestration/db/hosts/host-gateway-cert-store'
 import { trackRuntimeEnvironmentVerifiedTransitions } from '../../ipc/runtime-environments/status/runtime-environment-verified-transitions'
 import { onRuntimeEnvironmentStatusPublished } from '../../ipc/runtime-environments/status/runtime-environment-status-owner'
 import { installWslOrcadAccountShim } from '../wsl-startup/wsl-orcad-account-env-wiring'
@@ -226,24 +227,19 @@ export function initializeMainProcessRuntime(
     import('../../runtime/orchestration/federation/paired-server-asks/paired-server-ask-removal')
   // Best effort while the credential still exists: what is owed goes back and the server hears it.
   setBeforeRuntimeEnvironmentRemoval(async (environmentId) => {
-    // An unjoined host's gateway tokens die with it.
-    const { revokeGatewayLaunchesOfEnvironment } =
-      await import('../../credential-gateway/credential-gateway-runtime')
-    revokeGatewayLaunchesOfEnvironment(runtime, environmentId)
+    // An unjoined host's gateway tokens die with it; with none ever issued there is nothing to load.
+    if (mayHoldGatewayCredentials(runtime.getOrchestrationDb(), environmentId)) {
+      const { revokeGatewayLaunchesOfEnvironment } =
+        await import('../../credential-gateway/credential-gateway-runtime')
+      revokeGatewayLaunchesOfEnvironment(runtime, environmentId)
+    }
     return (await pairedServerAskRemoval()).settlePairedServerAsksOnRemoval(runtime, environmentId)
   })
   setAfterRuntimeEnvironmentRemoval(async (environmentId) => {
     runtime.remoteServerLayouts.forgetEnvironment(environmentId, { removeLastSeen: true })
     ;(await pairedServerAskRemoval()).settleRemovedPairedServerAsks(runtime, environmentId)
   })
-  wireFleetPieces(runtime)
-  // Off unless ORCA_CREDENTIAL_GATEWAY_LISTEN names where workers' model traffic comes in.
-  void import('../../credential-gateway/credential-gateway-runtime')
-    .then(({ startCredentialGatewayFromEnvironment }) =>
-      startCredentialGatewayFromEnvironment(runtime)
-    )
-    .then((stop) => stop && deps.registerCleanup(() => void stop()))
-    .catch(() => console.warn('[credential-gateway] could not start'))
+  wireFleetPieces(runtime, deps.registerCleanup)
   return runtime
 }
 
