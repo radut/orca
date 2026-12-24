@@ -1,10 +1,5 @@
 import { showManagedDisabledAgents } from '../../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { CLIENT_JIRA_FILTER_METHODS } from './client-jira-filters'
-import {
-  omitPairingLocalUiFields,
-  type PairedUiState
-} from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
-import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import { isWorkspaceHostScope } from '../../../../../shared/orcad-migration/orcad-migration-client-state-value-validation'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../../core'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
@@ -12,7 +7,6 @@ import { PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS } from '../../../../../shared/set
 import { keepSessionPicksOnBot } from '../../../../bots/bot-session-option-picks'
 import { assertTeamAllowsBots, botsBlockedByTeam } from '../../../../bots/bot-team-policy'
 import { withoutSendCheckedEffortPicks } from '../../../../native-chat/agent-session-wire/options/send-checked-effort-picks'
-import { isHostOwnPhone } from '../../callers/host-own-phone'
 import { omitChatNamingForNonDesktopCaller } from '../../../client/settings/runtime-client-settings-update-reply'
 import { isAgentRpcCaller } from '../../callers/rpc-caller-identity'
 import {
@@ -25,7 +19,11 @@ import {
   UiUpdate
 } from '../../../../../shared/rpc-contract/client-ui/client-ui-params'
 import { UiMutateOrcaHookTrust } from '../../../../../shared/rpc-contract/client-ui/client-ui-hook-trust-params'
-import { UiSetWorkspaceNotificationMuted } from '../../../../../shared/rpc-contract/client-ui/client-ui-notification-mute-params'
+import { omitPairingLocalUiFields } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
+import { uiForCaller } from './client-ui-for-caller'
+import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
+import { isHostOwnPhone } from '../../callers/host-own-phone'
+import { CLIENT_UI_NOTIFICATION_MUTE_METHODS } from './client-ui-notification-mute-methods'
 // Keep schema/PersistedUIState parity assertions in the typecheck graph so drift fails before reaching paired clients.
 
 import { TerminalQuickCommandsUpdate } from '../../../../../shared/rpc-contract/terminal/terminal-quick-command-params'
@@ -34,22 +32,6 @@ import {
   assertTerminalQuickCommandMutationReadableForClient,
   projectTerminalQuickCommandsForClient
 } from '../terminal/terminal-quick-command-client-capabilities'
-
-function uiForCaller(
-  state: PersistedUIState,
-  context: Pick<RpcContext, 'clientKind' | 'pairedDeviceParentId' | 'runtime'>
-): PairedUiState & Pick<PersistedUIState, 'hideWorkspacesFromOtherDevices'> {
-  const committedState: PersistedUIState = {
-    ...state,
-    trustedOrcaHooks:
-      context.runtime.getCommittedTrustedOrcaHooks?.() ?? state.trustedOrcaHooks ?? {}
-  }
-  const ui = omitPairingLocalUiFields(committedState)
-  // Presence tells the phone this host shares the filter; older hosts omit it, preserving the phone's local value.
-  return isHostOwnPhone(context)
-    ? { ...ui, hideWorkspacesFromOtherDevices: state.hideWorkspacesFromOtherDevices === true }
-    : ui
-}
 
 const isPairedDesktopPerson = (ctx: RpcContext): boolean =>
   ctx.callerScope?.kind === 'runtime-paired' &&
@@ -251,26 +233,7 @@ export const CLIENT_UI_METHODS = [
       return { ui: uiForCaller(persisted, context) }
     }
   }),
-  defineMethod({
-    name: 'ui.setWorkspaceNotificationMuted',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: UiSetWorkspaceNotificationMuted,
-    handler: ({ worktreeId, muted }, context) => {
-      const next = { ...context.runtime.getUIState().notificationsMutedByWorktree }
-      if (muted) {
-        next[worktreeId] = true
-      } else {
-        delete next[worktreeId]
-      }
-      return {
-        ui: uiForCaller(
-          context.runtime.updateUIState({ notificationsMutedByWorktree: next }),
-          context
-        )
-      }
-    }
-  }),
+  ...CLIENT_UI_NOTIFICATION_MUTE_METHODS,
   defineMethod({
     name: 'ui.recordFeatureInteraction',
     permission: 'workspace',

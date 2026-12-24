@@ -32,6 +32,7 @@ import type {
   NotificationDispatchRequest,
   NotificationSettings
 } from '../../../../shared/notifications/notification-settings-types'
+import { isPaneKeyTabNotificationMuted } from '../../../../shared/notifications/tab-notification-mute'
 import { buildNotificationOptions } from '../../../ipc/notifications/notification-options'
 import type { MobileNotificationDispatchEvent } from './runtime-mobile-notification-controller'
 import { TerminalAgentTurnNews } from './terminal-agent-turn-news'
@@ -61,6 +62,8 @@ export type TerminalAgentPhonePushDeps = {
   /** In-memory only, as the window's: the alert must not wait on a lookup. */
   readWorkspaceLabels: (worktreeId: string, paneKey: string) => TerminalAgentWorkspaceLabels
   isWorkspaceMuted: (worktreeId: string) => boolean
+  /** The user's per-tab "Mute Notifications" map. */
+  readMutedTabIds?: () => Readonly<Record<string, boolean>> | undefined
   /** Skips pushes and bells for panes outside the owner's host lists (e.g. teammate work). */
   isHostListPane?: (paneKey: string, worktreeId: string | null | undefined) => boolean
   readBotWorkspacePlace?: (
@@ -212,6 +215,7 @@ export class TerminalAgentPhonePush {
     if (
       this.deps.hasWindow() ||
       this.deps.isWorkspaceMuted(worktreeId) ||
+      isPaneKeyTabNotificationMuted(this.deps.readMutedTabIds?.(), paneKey) ||
       this.isHostListPane?.(paneKey, worktreeId) === false ||
       isCoordinatorOnlyNews(turnState, readOrchestration) ||
       isBotSpawnedNewsMuted(

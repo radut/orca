@@ -31,6 +31,7 @@ import {
   structuredAgentSessionTargetForTab
 } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { omitRecordKeys } from '../worktrees/teardown/record-key-omission'
+import { closedTabAttentionAndMute, withoutTabMutes } from './closed-tab-notification-mutes'
 import { removeTabsAttention } from '../workspace-attention/subject-attention-transitions'
 import { settleAttentionRemovedBy } from '../workspace-attention/attention-removal-follow-up'
 import { closeContentTabThroughLayoutOwner } from './content-tab-close-through-layout-owner'
@@ -219,6 +220,7 @@ export function createTabsCloseActions(
               ...(nextUnreadTerminalTabs !== current.unreadTerminalTabs
                 ? { unreadTerminalTabs: nextUnreadTerminalTabs }
                 : {}),
+              ...withoutTabMutes(current, terminalEntityId ? [tabId, terminalEntityId] : [tabId]),
               ...structuredAttention,
               // Why: closing the last tab can leave the worktree selected but render-empty, so write the landing-state fallback directly.
               ...(shouldDeactivateWorktree ? emptiedWorktreeLandingPatch(current, worktreeId) : {}),
@@ -264,7 +266,11 @@ export function createTabsCloseActions(
                     // The tab is gone by now, so its chat's pane address is named here.
                     () =>
                       set((current) =>
-                        removeTabsAttention(current, [tabId], closedChatPaneTabIds(current, tab))
+                        closedTabAttentionAndMute(
+                          current,
+                          tabId,
+                          closedChatPaneTabIds(current, tab)
+                        )
                       ),
                     { before: state }
                   )

@@ -9,3 +9,12 @@ export const UiSetWorkspaceNotificationMuted = lazyZodSchema(() =>
     })
     .strict()
 )
+
+export const UiSetTabNotificationMuted = lazyZodSchema(() =>
+  z
+    .object({
+      tabId: z.string().min(1),
+      muted: z.boolean()
+    })
+    .strict()
+)
