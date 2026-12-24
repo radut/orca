@@ -45,6 +45,7 @@ type MobileSessionNativeChatDictationScope = Pick<
   | 'activeSessionTab'
   | 'showToast'
   | 'resetLiveInputFocus'
+  | 'sessionTabs'
   | 'sessionTabsRef'
   | 'activeSessionTabIdRef'
   | 'isFolderWorkspaceRoute'
