@@ -32,7 +32,7 @@ async function updateOverRpc(changes: Record<string, unknown>): Promise<Repo> {
   const controller = new RuntimeRepositorySettingsController({
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: update reaches only getRepo and updateRepo.
     getStore: () => store as unknown as RuntimeStore,
-    resolveRepo: async () => repo,
+    selectRepos: () => [repo],
     forgetTerminalTopology: () => undefined,
     invalidateResolvedWorktrees: () => undefined,
     invalidateWorktreeScan: () => undefined,
