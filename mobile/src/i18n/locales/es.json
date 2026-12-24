@@ -787,6 +787,7 @@
       "waiting": "Se enviará cuando el escritorio vuelva",
       "behind": "En espera: un mensaje anterior necesita atención",
       "closed": "No se envió antes de cerrar Orca",
+      "agentGone": "No enviado: el agente se había detenido. Toca Enviar para enviarlo ahora",
       "member": "Envía este mensaje en el chat de grupo.",
       "unsent": "Sin enviar",
       "waitingForAgent": "Se envía cuando el agente vuelva a ejecutarse"
