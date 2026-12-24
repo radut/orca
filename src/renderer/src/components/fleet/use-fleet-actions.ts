@@ -19,6 +19,7 @@ import {
 export type FleetDialog =
   | { kind: 'drain'; host: FleetHost }
   | { kind: 'budget'; host: FleetHost }
+  | { kind: 'trust'; host: FleetHost }
   | { kind: 'move'; host: FleetHost; worker: FleetHostWorker }
   | { kind: 'suspendIdle'; pool: FleetPool }
   | { kind: 'poolBudget'; pool: FleetPool }
@@ -36,6 +37,7 @@ export type FleetActions = {
   openWorker: (worker: FleetHostWorker) => void
   askDrain: (host: FleetHost) => void
   askBudget: (host: FleetHost) => void
+  askTrust: (host: FleetHost) => void
   askMove: (host: FleetHost, worker: FleetHostWorker) => void
   /** Moves now when the worker rests, else queues it for the turn's end (toasted); true when it went through. */
   move: (dispatchId: string, to: string) => Promise<boolean>
@@ -131,6 +133,7 @@ export function useFleetActions(target: RuntimeClientTarget, reload: () => void)
         ),
       askDrain: (host) => setDialog({ kind: 'drain', host }),
       askBudget: (host) => setDialog({ kind: 'budget', host }),
+      askTrust: (host) => setDialog({ kind: 'trust', host }),
       askMove: (host, worker) => setDialog({ kind: 'move', host, worker }),
       move,
       cancelMove: (worker) =>
