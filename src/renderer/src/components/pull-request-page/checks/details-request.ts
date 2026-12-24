@@ -52,35 +52,7 @@ export function requestPullRequestCheckDetails(args: {
     )
   }
   args.setChecksState((current) => beginGitHubChecksTabDetails(current, args.key, requestId))
-  const detailsRequest = withGitHubCheckDetailsTimeout((signal) =>
-    args.runtimeHost
-      ? callRuntimeRpc<Awaited<ReturnType<typeof window.api.gh.prCheckDetails>>>(
-          { kind: 'environment', environmentId: args.runtimeHost.environmentId },
-          'github.prCheckDetails',
-          {
-            repo: getGitHubRuntimeRepoId(args.sourceContext, args.repoId ?? args.item.repoId),
-            checkRunId: args.check.checkRunId,
-            workflowRunId: args.check.workflowRunId,
-            checkName: args.check.name,
-            url: args.check.url,
-            prRepo: args.prRepo,
-            // Only a click or Retry asks: the user's act may start a stopped WSL distro.
-            wakeWslDistro: true
-          },
-          { timeoutMs: 30_000, signal }
-        )
-      : window.api.gh.prCheckDetails({
-          repoPath: args.repoPath ?? '',
-          repoId: args.repoId ?? undefined,
-          sourceContext: args.sourceContext,
-          checkRunId: args.check.checkRunId,
-          workflowRunId: args.check.workflowRunId,
-          checkName: args.check.name,
-          url: args.check.url,
-          prRepo: args.prRepo,
-          wakeWslDistro: true
-        })
-  )
+  const detailsRequest = fetchPullRequestCheckDetails(args, args.check)
   void detailsRequest
     .then((rawDetails) => {
       const details = normalizeCheckRunDetailsLogTails(rawDetails)
@@ -115,4 +87,49 @@ export function requestPullRequestCheckDetails(args: {
               )
       })
     })
+}
+
+type CheckDetailsSource = {
+  runtimeHost: GitHubRuntimeHost | null
+  sourceContext?: TaskSourceContext | null
+  repoId: string | null
+  repoPath: string | null
+  item: GitHubWorkItem
+  prRepo: GitHubOwnerRepo | null
+}
+
+/** One check's details from the PR's host, local or runtime, under the details deadline. */
+export function fetchPullRequestCheckDetails(
+  args: CheckDetailsSource,
+  check: PRCheckDetail
+): ReturnType<typeof window.api.gh.prCheckDetails> {
+  return withGitHubCheckDetailsTimeout((signal) =>
+    args.runtimeHost
+      ? callRuntimeRpc<Awaited<ReturnType<typeof window.api.gh.prCheckDetails>>>(
+          { kind: 'environment', environmentId: args.runtimeHost.environmentId },
+          'github.prCheckDetails',
+          {
+            repo: getGitHubRuntimeRepoId(args.sourceContext, args.repoId ?? args.item.repoId),
+            checkRunId: check.checkRunId,
+            workflowRunId: check.workflowRunId,
+            checkName: check.name,
+            url: check.url,
+            prRepo: args.prRepo,
+            // Only a user's act asks: it may start a stopped WSL distro.
+            wakeWslDistro: true
+          },
+          { timeoutMs: 30_000, signal }
+        )
+      : window.api.gh.prCheckDetails({
+          repoPath: args.repoPath ?? '',
+          repoId: args.repoId ?? undefined,
+          sourceContext: args.sourceContext,
+          checkRunId: check.checkRunId,
+          workflowRunId: check.workflowRunId,
+          checkName: check.name,
+          url: check.url,
+          prRepo: args.prRepo,
+          wakeWslDistro: true
+        })
+  )
 }

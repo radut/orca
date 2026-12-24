@@ -24,6 +24,7 @@ import { WorkItemDetailsErrorPane } from '@/components/github-item-dialog/load-i
 import { GHEditSection } from '../edit/section'
 import { usePullRequestStateActions } from '../actions/pull-request-state-actions'
 import { PRStatusStrip } from '../actions/status-strip'
+import type { PRFixRequest } from '../checks/fix-launch'
 import { PullRequestPageHeader } from './header'
 import { PullRequestPageTabs } from './tabs-shell'
 
@@ -250,7 +251,7 @@ function PullRequestPageItem({
     onMutated: invalidateCurrentDetailsCache
   })
   // Why: Fix checks opens the Checks tab's own dialog, so the bar leaves a request for that tab to take on mount.
-  const [fixChecksRequested, setFixChecksRequested] = useState(false)
+  const [fixChecksRequested, setFixChecksRequested] = useState<PRFixRequest>(null)
   const [fixingChecks, setFixingChecks] = useState(false)
   const showStatusStrip = workItem.type === 'pr' && !error
 
@@ -300,7 +301,7 @@ function PullRequestPageItem({
             onTabChange={(nextTab) => {
               // Why: a Fix checks request belongs to that one trip to Checks; leaving drops it.
               if (nextTab !== 'checks') {
-                setFixChecksRequested(false)
+                setFixChecksRequested(null)
               }
               setTab(nextTab)
             }}
@@ -336,16 +337,16 @@ function PullRequestPageItem({
                   viewerReview={details?.viewerReview}
                   approveReady={stateActions.verdictReady}
                   canFixChecks={Boolean(effectiveRepoId)}
-                  fixChecksPending={fixChecksRequested || fixingChecks}
-                  onFixChecks={() => {
-                    setFixChecksRequested(true)
+                  fixChecksPending={fixChecksRequested !== null || fixingChecks}
+                  onFixChecks={(request) => {
+                    setFixChecksRequested(request)
                     setTab('checks')
                   }}
                 />
               ) : null
             }
             fixChecksRequested={fixChecksRequested}
-            onFixChecksRequestHandled={() => setFixChecksRequested(false)}
+            onFixChecksRequestHandled={() => setFixChecksRequested(null)}
             onFixingChecksChange={setFixingChecks}
           />
         )}
