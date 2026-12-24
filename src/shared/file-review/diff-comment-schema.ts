@@ -1,5 +1,6 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
+import { AiReviewNoteTagSchema } from '../ai-review/ai-review-schema'
 
 export const MobileDiffReviewSchema = lazyZodSchema(() =>
   z.object({
@@ -40,6 +41,7 @@ export const DiffCommentSchema = lazyZodSchema(() =>
     oldPath: z.string().optional(),
     diffIdentity: z.string().optional(),
     unstagedDiffContentId: z.string().optional(),
+    aiReview: AiReviewNoteTagSchema.optional(),
     side: z.literal('modified')
   })
 )
