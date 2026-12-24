@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
 import { ListGroup, SectionHeader } from '../../../../components/list/ListGroup'
+import { ListRow } from '../../../../components/list/ListRow'
+import { ArrowRightLeft, Plus } from 'lucide-react-native'
 import { MobilePendingButton } from '../../../../components/controls/MobilePendingButton'
 import { MobileNativeChatStopCircle, STOP_CIRCLE_SIZE } from './MobileNativeChatStopCircle'
 import { MobileAgentIcon } from '../../../../components/icons/MobileAgentIcon'
@@ -24,6 +26,7 @@ import {
 import {
   liveRailPlanDone,
   liveRailWorkerFailed,
+  liveRailWorkerMovable,
   type LiveRailTask,
   type LiveRailWork,
   type LiveRailWorker
@@ -46,6 +49,8 @@ type SheetContent = {
   /** Whether the host takes a Stop for one task; a nested row's stored canStop isn't enough. */
   supportsTaskStop: boolean
   onOpenWorker: ((dispatchId: string, name: string) => void) | null
+  onMoveWorker: ((worker: LiveRailWorker) => void) | null
+  onNewWorker: (() => void) | null
 }
 
 type Props = {
@@ -99,7 +104,9 @@ function RunningSheetContent(): React.JSX.Element {
     onStopTask,
     offersStopAll,
     supportsTaskStop,
-    onOpenWorker
+    onOpenWorker,
+    onMoveWorker,
+    onNewWorker
   } = useRunningSheet()
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
@@ -120,7 +127,7 @@ function RunningSheetContent(): React.JSX.Element {
     )
   ]
   const workerRow = (worker: LiveRailWorker, settled: boolean) => (
-    <WorkerRow key={worker.id} worker={worker} settled={settled} onOpenWorker={onOpenWorker} />
+    <WorkerRow key={worker.id} {...{ worker, settled, onOpenWorker, onMoveWorker }} />
   )
   const plan = work.plan
   return (
@@ -173,6 +180,17 @@ function RunningSheetContent(): React.JSX.Element {
               {workers.map((worker) => workerRow(worker, false))}
             </ListGroup>
           </>
+        ) : null}
+        {onNewWorker ? (
+          <View style={styles.newWorker}>
+            <ListGroup>
+              <ListRow
+                title={t('components.native-chat.workerDock.newWorker', 'New worker')}
+                leading={<Plus size={16} color={colors.textPrimary} strokeWidth={2} />}
+                onPress={onNewWorker}
+              />
+            </ListGroup>
+          </View>
         ) : null}
         {offersStopAll ? (
           <MobilePendingButton
@@ -235,13 +253,17 @@ function TaskRow({
 function WorkerRow({
   worker,
   settled,
-  onOpenWorker
+  onOpenWorker,
+  onMoveWorker
 }: {
   worker: LiveRailWorker
   settled: boolean
   onOpenWorker: SheetContent['onOpenWorker']
+  onMoveWorker: SheetContent['onMoveWorker']
 }) {
   const t = useMobileTranslation()
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const { dispatchId, name } = worker
   return (
     <Row
@@ -251,7 +273,23 @@ function WorkerRow({
       detailTone={worker.question ? 'amber' : settled ? 'red' : null}
       time={worker.startedAt && !settled ? <ElapsedTime startedAt={worker.startedAt} /> : null}
       onPress={onOpenWorker && !worker.question ? () => onOpenWorker(dispatchId, name) : undefined}
-      button={null}
+      button={
+        onMoveWorker && liveRailWorkerMovable(worker) ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t(
+              'components.native-chat.workerDock.moveName',
+              'Move {{name}} to another computer',
+              { name: liveRailWorkerName(worker) }
+            )}
+            hitSlop={spacing.sm}
+            style={({ pressed }) => [styles.move, pressed && styles.pressed]}
+            onPress={() => onMoveWorker(worker)}
+          >
+            <ArrowRightLeft size={16} color={colors.textMuted} strokeWidth={2} />
+          </Pressable>
+        ) : null
+      }
     />
   )
 }
@@ -361,6 +399,8 @@ const stylesSheet = themedStyleSheet((colors) => ({
     fontVariant: ['tabular-nums']
   },
   button: { width: BUTTON_WIDTH, alignItems: 'center' },
+  move: { padding: spacing.xs },
+  newWorker: { paddingTop: spacing.md },
   plan: { paddingHorizontal: ROW_PAD, paddingVertical: spacing.sm },
   note: {
     color: colors.textMuted,
