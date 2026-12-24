@@ -151,6 +151,8 @@ const HostOwnedSettingsSchema = z.object({
   nativeChatBackgroundCompaction: z.boolean(),
   nativeChatClaudeArtifactTool: z.boolean(),
   ...promptSuggestionsHost.PROMPT_SUGGESTIONS_HOST_SETTING_SCHEMA,
+  // The host's chat watchdog restarts its own panes' agents, so the switch must live there.
+  nativeChatAgentAutoRestart: z.boolean(),
   nativeChatInheritShellEnvironment: z.boolean(),
   // Names are filtered when a chat starts (normalizeNativeChatShellEnvironmentVariables).
   nativeChatShellEnvironmentVariables: z.array(z.string()),
@@ -202,6 +204,8 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   nativeChatBackgroundCompaction: false,
   nativeChatClaudeArtifactTool: false,
   ...promptSuggestionsHost.PROMPT_SUGGESTIONS_HOST_SETTING_FALLBACKS,
+  // Absent means on.
+  nativeChatAgentAutoRestart: true,
   nativeChatInheritShellEnvironment: true,
   nativeChatShellEnvironmentVariables: [],
   agentDefaultSurface: 'terminal',

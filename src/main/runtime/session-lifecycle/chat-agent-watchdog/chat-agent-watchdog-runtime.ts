@@ -1,4 +1,3 @@
-import { access } from 'node:fs/promises'
 import { HOST_RESTART_REFUSALS } from '../projection/pane-agent-restart-for-client'
 import { OrcaRuntimeWithWindowOwnership } from '../../window-ownership/orca-runtime-window-ownership'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
@@ -17,18 +16,17 @@ import type {
 import { readKernelOomKillSince } from './chat-agent-oom-probe'
 import { ChatAgentHistoryKeeper } from './chat-agent-history-keeper'
 import { chatTabPaneKey } from './chat-tab-pane-key'
-import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
-import type {
-  PaneAgentRestartReply,
-  PaneAgentRestartResult
-} from '../../../../shared/native-chat/agent-presence/pane-agent-restart-contract'
+import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
+import { ChatAgentHeadlessHydration } from './chat-agent-headless-hydration'
+import { sessionFilesPresent } from './chat-agent-session-file-check'
+import { requestChatAgentRestartInWindow } from './chat-agent-window-restart'
+import type { PaneAgentRestartResult } from '../../../../shared/native-chat/agent-presence/pane-agent-restart-contract'
 import {
   loadChatAgentWatchdogRecords,
   saveChatAgentWatchdogRecords
 } from './chat-agent-watchdog-store'
 
 const HEARTBEAT_MS = 10_000
-const WINDOW_RESTART_TIMEOUT_MS = 15_000
 
 /** Every chat pane's agent is watched on the host itself, so a headless server notices and resumes a
  *  killed agent with no window or phone attached. */
@@ -38,12 +36,17 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
   private chatAgentHeartbeat: ReturnType<typeof setTimeout> | null = null
   /** Settles once the last run's records are loaded, so no read or send answers before them. */
   private chatAgentWatchdogLoaded: Promise<void> = Promise.resolve()
-  private readonly chatAgentHydratedWorktrees = new Set<string>()
+  private readonly chatAgentHydration = new ChatAgentHeadlessHydration()
 
   override registerPty(...args: Parameters<OrcaRuntimeWithWindowOwnership['registerPty']>) {
     const registered = super.registerPty(...args)
     this.kickChatAgentHeartbeat()
     return registered
+  }
+
+  protected override onPtyWorkspaceAssigned(pty: RuntimePtyWorktreeRecord): void {
+    super.onPtyWorkspaceAssigned(pty)
+    this.chatAgentHydration.note(pty)
   }
 
   protected override onShellCommandFinished(ptyId: string, exitCode: number | null): void {
@@ -53,8 +56,6 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
 
   override async getTerminalAgentStatus(handle: string): Promise<RuntimeTerminalAgentStatus> {
     const status = await super.getTerminalAgentStatus(handle)
-    this.kickChatAgentHeartbeat()
-    await this.chatAgentWatchdogLoaded
     const chatAgent = await this.chatAgentStateForHandle(handle)
     return chatAgent ? { ...status, chatAgent } : status
   }
@@ -62,8 +63,7 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
   /** A window's own chat pane, which it names by pane key rather than by terminal handle. The launch recipe comes
    *  without its env, which never leaves the host: a Resume keeps the model and flags after Orca restarted. */
   async chatAgentStateForPaneKey(paneKey: string): Promise<ChatAgentWatchdogState | null> {
-    this.kickChatAgentHeartbeat()
-    const record = this.chatAgentWatchdogInstance?.recordOf(paneKey)
+    const record = (await this.loadedChatAgentWatchdog())?.recordOf(paneKey)
     if (!record) {
       return null
     }
@@ -74,8 +74,9 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
   }
 
   async chatAgentStateForHandle(handle: string): Promise<ChatAgentWatchdogState | null> {
+    const watchdog = await this.loadedChatAgentWatchdog()
     const paneKey = this.chatAgentPaneKeyForHandle(handle)
-    const state = paneKey ? this.chatAgentWatchdogInstance?.recordOf(paneKey)?.state : null
+    const state = paneKey ? watchdog?.recordOf(paneKey)?.state : null
     return state && paneKey
       ? ((await this.chatAgentHistory?.describe(paneKey, state)) ?? state)
       : null
@@ -86,19 +87,29 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
     paneKey?: string
     terminal?: string
   }): Promise<string | null> {
+    const watchdog = await this.loadedChatAgentWatchdog()
     const paneKey = target.terminal
       ? this.chatAgentPaneKeyForHandle(target.terminal)
       : target.paneKey
-    const state = paneKey ? this.chatAgentWatchdogInstance?.recordOf(paneKey)?.state : null
+    const state = paneKey ? watchdog?.recordOf(paneKey)?.state : null
     return paneKey && state
       ? ((await this.chatAgentHistory?.savedText(paneKey, state)) ?? null)
       : null
   }
 
   /** What a Resume of this chat's agent names when the caller knows no session: the saved one and its recipe. */
-  chatAgentResumeRecord(handle: string): ChatAgentWatchdogRecord | null {
+  async chatAgentResumeRecord(handle: string): Promise<ChatAgentWatchdogRecord | null> {
+    const watchdog = await this.loadedChatAgentWatchdog()
     const paneKey = this.chatAgentPaneKeyForHandle(handle)
-    return (paneKey ? this.chatAgentWatchdogInstance?.recordOf(paneKey) : null) ?? null
+    return (paneKey ? watchdog?.recordOf(paneKey) : null) ?? null
+  }
+
+  /** The watchdog once the last run's records are in: a read or cancel before them would miss a saved exit. */
+  private async loadedChatAgentWatchdog(): Promise<ChatAgentWatchdog | null> {
+    const watchdog = this.startChatAgentWatchdog()
+    this.kickChatAgentHeartbeat()
+    await this.chatAgentWatchdogLoaded
+    return watchdog
   }
 
   private chatAgentPaneKeyForHandle(handle: string): string | null {
@@ -114,25 +125,28 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
     if (chatInput !== true) {
       return undefined
     }
-    const watchdog = this.startChatAgentWatchdog()
-    this.kickChatAgentHeartbeat()
-    await this.chatAgentWatchdogLoaded
+    const watchdog = await this.loadedChatAgentWatchdog()
     const ptyId = this.resolveLiveLeafForHandle(handle)?.ptyId
     const pane = ptyId ? this.chatAgentPaneForPty(ptyId) : null
     return pane && watchdog && (await watchdog.confirmGone(pane)) ? 'agent-exited' : undefined
   }
 
+  protected override isPaneAgentSuspended(ptyId: string): boolean {
+    return this.chatAgentWatchdogInstance?.isSuspended(ptyId) ?? false
+  }
+
   /** The user chose an action on the exit notice: no automatic resume may race it. */
-  cancelChatAgentAutoRestart(handle: string): void {
+  async cancelChatAgentAutoRestart(handle: string): Promise<void> {
+    const watchdog = await this.loadedChatAgentWatchdog()
     const ptyId = this.resolveLiveLeafForHandle(handle)?.ptyId
     const pane = ptyId ? this.chatAgentPaneForPty(ptyId) : null
     if (pane) {
-      this.chatAgentWatchdogInstance?.cancelRestart(pane.paneKey)
+      watchdog?.cancelRestart(pane.paneKey)
     }
   }
 
-  cancelChatAgentAutoRestartForPaneKey(paneKey: string): void {
-    this.chatAgentWatchdogInstance?.cancelRestart(paneKey)
+  async cancelChatAgentAutoRestartForPaneKey(paneKey: string): Promise<void> {
+    ;(await this.loadedChatAgentWatchdog())?.cancelRestart(paneKey)
   }
 
   private startChatAgentWatchdog(): ChatAgentWatchdog | null {
@@ -152,7 +166,7 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
       listChatPanes: () => this.listChatAgentPanes(),
       readForeground: (ptyId, agent) => this.readLaunchedAgentForeground(ptyId, agent),
       readOomKill: readKernelOomKillSince,
-      restart: (pane, record) => this.restartChatAgentPane(pane, record),
+      restart: (pane, record, stillWanted) => this.restartChatAgentPane(pane, record, stillWanted),
       autoRestartEnabled: () => this.store?.getSettings?.()?.nativeChatAgentAutoRestart !== false,
       save: (records) => {
         saveChatAgentWatchdogRecords(userDataPath, records)
@@ -248,22 +262,16 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
   /** A headless host fills its tab list only when a client asks for it; after an Orca restart with nothing
    *  attached, the watchdog asks for every workspace that has a live terminal here, as a client's list would. */
   private hydrateChatAgentWorktrees(): void {
-    for (const pty of this.ptysById.values()) {
-      const { worktreeId } = pty
-      if (
-        pty.connected &&
-        pty.connectionId === null &&
-        !this.mobileSessionTabsByWorktree.has(worktreeId) &&
-        !this.chatAgentHydratedWorktrees.has(worktreeId)
-      ) {
-        // Once per workspace: one with no tabs to restore would otherwise be read again every heartbeat.
-        this.chatAgentHydratedWorktrees.add(worktreeId)
-        this.hydrateHeadlessMobileSessionTabsFromWorkspaceSession(worktreeId, {
-          allowAttachedWindow: true,
-          onlyRuntimeOwnedTerminals: true
-        })
-        this.hydrateHeadlessMobileSessionTabsFromWorkspaceSession(worktreeId)
-      }
+    const due = this.chatAgentHydration.takeDue(
+      (ptyId) => this.ptysById.get(ptyId),
+      (worktreeId) => this.mobileSessionTabsByWorktree.has(worktreeId)
+    )
+    for (const worktreeId of due) {
+      this.hydrateHeadlessMobileSessionTabsFromWorkspaceSession(worktreeId, {
+        allowAttachedWindow: true,
+        onlyRuntimeOwnedTerminals: true
+      })
+      this.hydrateHeadlessMobileSessionTabsFromWorkspaceSession(worktreeId)
     }
   }
 
@@ -278,36 +286,22 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
       // A serve host has no window: the host restarts the pane itself.
       return null
     }
-    const reply = await getRuntimeDesktopSurface()
-      .requestRenderer<PaneAgentRestartReply>(windowId, {
-        channel: 'terminal:requestPaneAgentRestart',
-        replyChannel: 'terminal:paneAgentRestartReply',
-        payload: {
-          paneKey: pane.paneKey,
-          mode: 'resume',
-          agent: pane.agent,
-          sessionId: record.state.sessionId,
-          transcriptPath: record.state.transcriptPath ?? null,
-          ...(record.launchConfig ? { launchConfig: record.launchConfig } : {})
-        },
-        timeoutMs: WINDOW_RESTART_TIMEOUT_MS,
-        timeoutMessage: 'Agent restart timed out'
-      })
-      .catch(() => null)
-    return reply && (reply.result.ok || reply.result.reason !== 'pane_unavailable')
-      ? reply.result
-      : null
+    return requestChatAgentRestartInWindow(windowId, pane, record)
   }
 
   private async restartChatAgentPane(
     pane: ChatAgentWatchdogPane,
-    record: ChatAgentWatchdogRecord
+    record: ChatAgentWatchdogRecord,
+    stillWanted: () => boolean
   ): Promise<ChatAgentRestartOutcome> {
     const pty = this.ptysById.get(pane.ptyId)
     if (!pty || !isResumableTuiAgent(pane.agent)) {
       return { ok: false, reason: 'no_resume' }
     }
     // A window that shows the pane restarts it there, as its Resume button does; the host restarts the rest.
+    if (!stillWanted()) {
+      return { ok: false, reason: 'held_elsewhere' }
+    }
     const viaWindow = await this.restartChatAgentInWindow(pane, record)
     if (viaWindow) {
       return viaWindow.ok ? { ok: true } : { ok: false, reason: viaWindow.reason }
@@ -320,22 +314,21 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithWi
       return { ok: false, reason: 'no_resume' }
     }
     // A missing history file is a session the agent cannot resume: the user picks a restart with history.
-    const { transcriptPath } = providerSession
-    if (
-      transcriptPath &&
-      !(await access(transcriptPath).then(
-        () => true,
-        () => false
-      ))
-    ) {
+    const savedPath =
+      providerSession.id === record.state.sessionId ? record.state.transcriptPath : undefined
+    if (!(await sessionFilesPresent([providerSession.transcriptPath, savedPath]))) {
       return { ok: false, reason: 'no_resume' }
     }
-    const result = await this.restartAgentPaneInPlace(pane.ptyId, {
-      agent: pane.agent,
-      providerSession,
-      keepLaunchModel: true,
-      ...(record.launchConfig ? { launchConfig: record.launchConfig } : {})
-    })
+    const result = await this.restartAgentPaneInPlace(
+      pane.ptyId,
+      {
+        agent: pane.agent,
+        providerSession,
+        keepLaunchModel: true,
+        ...(record.launchConfig ? { launchConfig: record.launchConfig } : {})
+      },
+      stillWanted
+    )
     return result.ok ? { ok: true } : { ok: false, reason: HOST_RESTART_REFUSALS[result.reason] }
   }
 }
