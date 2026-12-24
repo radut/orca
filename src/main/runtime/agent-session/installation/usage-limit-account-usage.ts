@@ -3,15 +3,8 @@ import { realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
-import { switchDestinationBlock } from '../../../../shared/agent-accounts/switch-destination'
-import * as demandEval from '../../../../shared/agent-accounts/next-account-in-order'
-import * as cdCodec from '../../../../shared/agent-accounts/account-cooldown-codec'
-import { getObservedAccountUsage } from '../../../../shared/agent-usage/rate-limits/account-usage-observations'
-import { usageSignedOutAt } from '../../../../shared/agent-usage/rate-limits/usage-sign-out'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import { readPausedAccountIds } from '../../../../shared/settings/paused-accounts'
 import { automaticAccountSwitchAfter } from '../../../../shared/settings/host-owned-settings'
-import { effectiveProviderCooldowns } from '../../../../shared/settings/account-fallback-cooldowns'
 import {
   createAccountRecoveryDeps,
   type AccountRecoveryOptions
@@ -24,12 +17,14 @@ import { nativeChatShellEnvironmentPolicy } from '../../../../shared/native-chat
 import { createStructuredAgentEnvironmentResolvers } from '../environment/structured-agent-shell-environment'
 import { CLAUDE_NON_SUBSCRIPTION_ENV } from '../../../claude/structured/lifecycle/claude-structured-acquisition-message'
 import type { AccountSwitchSettings } from '../../../providers/accounts/automatic-account-switch'
-import { hostSelectionId } from '../../../providers/accounts/host-account-mutation-queue'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
 import { linkedLoginAccountUsage } from './linked-login-usage-limit-accounts'
-import { STALE_THRESHOLD_MS } from '../../../rate-limits/service/service-types'
 import type { StructuredAgentSessionHostDeps } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
+import {
+  earliestOtherCoolingDownAccountResetAt,
+  type SwitchRateLimits
+} from './earliest-cooling-down-account'
 
 type AccountUsageReader = NonNullable<
   NonNullable<StructuredAgentSessionHostDeps['usageLimitAutoContinue']>['accountUsage']
@@ -183,61 +178,7 @@ export function usageLimitAccountSources(deps: UsageLimitAccountSourceDeps): {
   }
 }
 
-type SwitchRateLimits = Pick<
-  RateLimitService,
-  'cachedAccountUsage' | 'cachedAntigravityAccounts' | 'cachedUsageRevision'
->
-const isSwitchProvider = (p: string): p is 'claude' | 'codex' | 'antigravity' =>
-  p === 'claude' || p === 'codex' || p === 'antigravity'
-export function earliestOtherCoolingDownAccountResetAt(
-  p: string,
-  s: Partial<AccountSwitchSettings>,
-  now: number,
-  rl?: Pick<SwitchRateLimits, 'cachedAccountUsage' | 'cachedAntigravityAccounts'> | null,
-  model?: string,
-  freshness?: { staleAt: number },
-  sourceId?: string | null
-): number | undefined {
-  if (s.automaticAccountSwitching !== true || !isSwitchProvider(p)) {
-    return undefined
-  }
-  const paused = readPausedAccountIds(s, p)
-  const demand = demandEval.deriveAccountQuotaDemand({ provider: p, model })
-  const obs = p === 'antigravity' ? undefined : rl?.cachedAccountUsage(p, true)
-  const cd = cdCodec.indexProviderCooldowns(p, effectiveProviderCooldowns(s, p, obs, now))
-  type RLArg = Parameters<typeof demandEval.evaluatePayerDemand>[1]
-  const check = (id: string, r: RLArg, auth?: { lastAuthenticatedAt: number }) => {
-    const payers = [cdCodec.hostCooldownPayer(p, id)]
-    const o = { payers, cd, staleMs: STALE_THRESHOLD_MS, retainStale: p !== 'antigravity', auth }
-    const v = demandEval.evaluatePayerDemand(demand, r, now, o)
-    if (freshness && v.freshUntil !== undefined) {
-      freshness.staleAt = Math.min(freshness.staleAt, v.freshUntil - 1)
-    }
-    return v
-  }
-  if (p === 'antigravity') {
-    const agy = rl?.cachedAntigravityAccounts() ?? []
-    const c = (id: string) => cdCodec.canonicalCooldownPayerId(p, id)
-    const sc = typeof sourceId === 'string' ? c(sourceId) : sourceId
-    const isSrc = (a: (typeof agy)[number]) =>
-      sourceId !== undefined ? c(a.accountId) === sc : Boolean(a.selected ?? a.active)
-    const ok = (a: (typeof agy)[number]) => !isSrc(a) && !paused.has(a.accountId)
-    const vs = agy.length > 1 ? agy.filter(ok).map((a) => check(a.accountId, a.rateLimits)) : []
-    return demandEval.earliestViablePayerResetAt(vs, now)
-  }
-  const activeId = sourceId !== undefined ? sourceId : hostSelectionId(p, s)
-  const roster = (p === 'claude' ? s.claudeManagedAccounts : s.codexManagedAccounts) ?? []
-  const vs = roster.flatMap((a) => {
-    if (a.id === activeId || switchDestinationBlock(a, paused)) {
-      return []
-    }
-    const r =
-      obs && getObservedAccountUsage(obs, { accountId: a.id, runtime: 'host', wslDistro: null })
-    const out = Math.max(a.signedOutAt ?? -Infinity, (r && usageSignedOutAt(r)) ?? -Infinity)
-    return out >= a.lastAuthenticatedAt ? [] : [check(a.id, r, a)]
-  })
-  return demandEval.earliestViablePayerResetAt(vs, now)
-}
+export { earliestOtherCoolingDownAccountResetAt }
 
 export function usageLimitAutoContinueSwitchDeps(
   settings: () => Partial<AccountSwitchSettings>,
