@@ -28,6 +28,8 @@ import { mobileRunSessionText } from './run-session-copy'
 const AutomationRunRow = memo(function AutomationRunRow(props: {
   run: MobileAutomationRun
   time: string
+  now: number
+  intlLocale: string
   ownPage?: boolean
   onSelect: (run: MobileAutomationRun) => void
 }) {
@@ -40,7 +42,7 @@ const AutomationRunRow = memo(function AutomationRunRow(props: {
       : run.trigger === 'event'
         ? sayAutomationRunEnglish(automationRunEventSourceKey(run))
         : t('automations.mobile.scheduled', 'Scheduled')
-  const session = mobileRunSessionText(run.session, props.now, t, intlLocale)
+  const session = mobileRunSessionText(run.session, props.now, t, props.intlLocale)
   const ranOn = run.ranOn?.host
   const lead = props.ownPage ? trigger : `${status} · ${trigger}`
   const subtitle = ranOn ? `${lead} · ${ranOn}` : lead
@@ -51,11 +53,16 @@ const AutomationRunRow = memo(function AutomationRunRow(props: {
       subtitleLines={1}
       value={time}
       navigates
-      accessibilityLabel={t('automations.mobile.runSummary', '{{title}}, {{status}}, {{date}}', {
-        title: run.title,
-        status,
-        date: time
-      })}
+      accessibilityLabel={[
+        t('automations.mobile.runSummary', '{{title}}, {{status}}, {{date}}', {
+          title: run.title,
+          status,
+          date: time
+        }),
+        session
+      ]
+        .filter(Boolean)
+        .join(', ')}
       onPress={() => props.onSelect(run)}
     />
   )
@@ -76,6 +83,8 @@ function useAutomationRunRows(
         key={run.id}
         run={run}
         time={formatTime(run.startedAt ?? run.scheduledFor)}
+        now={now}
+        intlLocale={intlLocale}
         ownPage={ownPage}
         onSelect={onSelect}
       />
