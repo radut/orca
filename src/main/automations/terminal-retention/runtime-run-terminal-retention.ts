@@ -57,6 +57,8 @@ export function createRuntimeRunTerminalRetention(
   const findAutomation = (automationId: string): Automation | undefined =>
     store.listAutomations().find((automation) => automation.id === automationId)
   const chats = chatsOf(findAutomation)
+  const storedStatus = (run: AutomationRun): AutomationRun['status'] | undefined =>
+    store.listAutomationRuns(run.automationId).find(({ id }) => id === run.id)?.status
   // Shared workspaces must close run panes rather than accumulate sleeping tabs.
   const runOwnsWorkspace = (run: AutomationRun): boolean => {
     const provenance = run.workspaceId
@@ -131,11 +133,12 @@ export function createRuntimeRunTerminalRetention(
             )
             return null
           })
-      // A person may have opened or typed in it while the snapshot was read or the sleep waited, or
-      // a reused run may have sent it a new prompt.
+      // A person may have opened or typed in it while the snapshot was read or the sleep waited, a
+      // reused run may have sent it a new prompt, or its observer may have recorded the result.
       const unchanged = (): boolean => {
         const current = observeRunSession(runtime, run)
         return (
+          storedStatus(run) === run.status &&
           runOwnHandle(runtime, run) === handle &&
           !current.typedByUser &&
           current.phase === observed.phase &&
@@ -143,29 +146,26 @@ export function createRuntimeRunTerminalRetention(
           !(run.terminalPtyId && runtime.hasRawTerminalViewSubscriber(run.terminalPtyId))
         )
       }
-      // Saved only once the close still stands, so a kept session's screen stays out of run history.
       if (!unchanged()) {
         return false
       }
-      if (outputSnapshot) {
-        await service.markDispatchResult({ ...keptRunOutcome(run), outputSnapshot })
-        if (!unchanged()) {
-          return false
-        }
-      }
       // A completed run's own workspace sleeps, as retention always did, so its tab stays resumable;
       // recordRunSession clears its PTY with the closed session in one write.
-      if (run.status === 'completed' && runOwnsWorkspace(run)) {
-        return (await sleepRunPty(run, unchanged)) && 'slept'
+      const outcome =
+        run.status === 'completed' && runOwnsWorkspace(run)
+          ? (await sleepRunPty(run, unchanged)) && ('slept' as const)
+          : // Pane-scoped, so a person's split in the run's tab keeps running; the tab goes with its last pane.
+            await closeRunPane(runtime, handle, isFinalAutomationRunStatus(run.status), unchanged)
+      // Saved only once the close stands, so a kept session's screen stays out of run history. A
+      // failed save loses this screen; holding the close on it would stall closing on a failing store.
+      if (outcome && outputSnapshot) {
+        await service
+          .markDispatchResult({ ...keptRunOutcome(run), outputSnapshot })
+          .catch((error: unknown) => {
+            console.warn('[automations] could not save a closed run terminal screen:', error)
+          })
       }
-      // Pane-scoped, so a person's split in the run's tab keeps running; the tab goes with its last pane.
-      const closed = await closeRunPane(
-        runtime,
-        handle,
-        isFinalAutomationRunStatus(run.status),
-        unchanged
-      )
-      return closed === true ? 'closed' : closed
+      return outcome === true ? 'closed' : outcome
     },
     recordRunSession: (run, session, closed, keepPane) =>
       recordRunSession(service, run, session, closed, keepPane),
@@ -216,6 +216,7 @@ export function createRuntimeRunTerminalRetention(
       const unfinished = run.status === 'dispatched'
       await service.markDispatchResult({
         runId: run.id,
+        yieldsToFinal: true,
         status: unfinished ? 'dispatch_failed' : run.status,
         error: unfinished
           ? (run.error ?? 'The agent exited without reporting completion.')
