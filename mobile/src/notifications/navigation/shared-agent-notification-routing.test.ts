@@ -30,6 +30,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
   default: { getItem: async () => null, setItem: async () => {} }
 }))
 vi.mock('expo-secure-store', () => ({
+  AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 1,
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 0,
   getItemAsync: async () => null,
   setItemAsync: async () => {},
