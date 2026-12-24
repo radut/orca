@@ -11,7 +11,7 @@ import {
 import { LOCAL_EXECUTION_HOST_ID } from '../../../src/shared/execution-host/execution-host'
 import { parseWorkspaceKey } from '../../../src/shared/workspace/identity/workspace-scope'
 import { composeWorktreeHostIdentity } from '../../../src/shared/worktree/host-qualified-identity'
-import { botLineNameFilter } from './host-bot-line-name-search'
+import * as nameSearch from '../../../src/shared/palette-match/name-search-match'
 import { getWorktreeDotStatus } from '../worktree/workspace-list/workspace-list-ordering'
 import type { WorkspaceListItem, Worktree } from '../worktree/workspace-list/workspace-list-types'
 import { resolveWorktreeHostId } from '../worktree/row-presentation/worktree-host-context-labels'
@@ -65,14 +65,35 @@ export function hostGroupHomeIdentities(
   })
 }
 
+/** Every ready host's bots, with typo recovery only once no bot's workspace matched exactly on any host. */
+export function drawSearchedHostBots(
+  readyHosts: readonly (readonly [ListedHostBots, readonly Worktree[]])[],
+  inputs: HostBotSectionInputs,
+  lineageOf: ReturnType<typeof lazyHostBotLineage>,
+  hosts: BotHostNames
+): ReturnType<typeof drawHostBotEntries>[] {
+  const drawHosts = (query: nameSearch.NameSearchQuery | null) =>
+    readyHosts.map(([listing, rows]) =>
+      drawHostBotEntries(listing, rows, inputs, lineageOf, hosts, query)
+    )
+  const exactQuery = nameSearch.prepareNameSearchQuery(inputs.search)
+  const exactHosts = drawHosts(exactQuery)
+  const typoQuery =
+    exactQuery && !exactHosts.some((host) => host.lineMatched)
+      ? nameSearch.withNameSearchTypos(exactQuery)
+      : null
+  return typoQuery ? drawHosts(typoQuery) : exactHosts
+}
+
 /** One host's bots and groups, drawn as rows, and every row identity they take from the projects. */
 export function drawHostBotEntries(
   listing: ListedHostBots,
   hostRows: readonly Worktree[],
   inputs: HostBotSectionInputs,
   lineageOf: ReturnType<typeof lazyHostBotLineage>,
-  hosts: BotHostNames
-): { drawn: DrawnBotEntry[]; listed: Set<string>; total: number } {
+  hosts: BotHostNames,
+  nameQuery: nameSearch.NameSearchQuery | null
+): { drawn: DrawnBotEntry[]; listed: Set<string>; total: number; lineMatched: boolean } {
   const shown = inputs.drawRow
   const { hostId } = listing
   const hostKey = hostBotsKey(inputs.pairedHostId, hostId)
@@ -94,11 +115,11 @@ export function drawHostBotEntries(
   )
   let agentByPaneKey: ReturnType<typeof hostAgentsByPaneKey> | undefined
   const query = inputs.search.trim().toLowerCase()
-  const filterLinesByName = botLineNameFilter(inputs.search)
   // A server's bots aren't in the paired computer's roster.
   const purposes = query && hostId === LOCAL_EXECUTION_HOST_ID ? inputs.purposes : undefined
   const listed = new Set<string>()
   const drawn: DrawnBotEntry[] = []
+  let lineMatched = false
   const offline = listing.offline
   const host =
     hostId === LOCAL_EXECUTION_HOST_ID
@@ -252,7 +273,10 @@ export function drawHostBotEntries(
       }
     }
     const placed = chatItems ?? lines.map(place)
-    const shownLines = filterLinesByName(placed)
+    const shownLines = nameQuery
+      ? placed.filter((l) => nameSearch.nameSearchMatches(nameQuery, [l.row.displayName]))
+      : placed
+    lineMatched ||= shownLines.length > 0 && nameQuery !== null
     if (!nameMatches && !purposeMatch && shownLines.length === 0) {
       continue
     }
@@ -282,5 +306,5 @@ export function drawHostBotEntries(
       }
     })
   }
-  return { drawn, listed, total: entries.length }
+  return { drawn, listed, total: entries.length, lineMatched }
 }
