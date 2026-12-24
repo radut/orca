@@ -216,7 +216,7 @@ export function useMobileNativeChatFork(input: {
     (message: NativeChatMessage) =>
       void start(
         message,
-        (agent, forkFrom, retry) => createFork(agent, forkFrom, undefined, retry),
+        (agent, forkFrom, retry) => createFork(agent, forkFrom, undefined, undefined, retry),
         'copy'
       ),
     [createFork, start]
