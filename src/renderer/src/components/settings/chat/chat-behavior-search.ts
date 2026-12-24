@@ -10,6 +10,7 @@ import { NATIVE_CHAT_USAGE_LIMIT_CONTINUE_SETTING_SECTION_ID } from './native-ch
 import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-shortcut-label'
 import { getChatBehaviorCompactionEntries } from './chat-behavior-compaction-search'
 import { getNativeChatPromptSuggestionsSearchEntry } from './native-chat-prompt-suggestions-search-entry'
+import { getNativeChatLowMemoryHoldSearchEntry } from './native-chat-low-memory-hold-search-entry'
 
 export const getChatBehaviorTitle = (t: Translate = translate): string =>
   t('components.settings.nativeChat.behaviorTitle', 'Behavior')
@@ -68,6 +69,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
       )
     ]
   },
+  lowMemoryHold: getNativeChatLowMemoryHoldSearchEntry(),
   ...getChatBehaviorCompactionEntries(),
   claudeArtifactTool: {
     targetSectionId: 'chat-claude-artifact-tool',

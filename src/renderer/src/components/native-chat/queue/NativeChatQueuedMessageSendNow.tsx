@@ -1,6 +1,7 @@
 import { CircleStop, CornerDownRight, Send } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import { readMemoryHold } from '../../../../../shared/agent-session/requests/agent-session-memory-hold'
 import {
   queuedMessageCardSendNowAction,
   type QueuedMessageSendNowAction
@@ -8,7 +9,7 @@ import {
 
 /** Steer's, Interrupt's or Send's label and tooltip (`queuedMessageCardSendNowAction`). */
 export function queuedMessageCardSendNow(
-  card: Parameters<typeof queuedMessageCardSendNowAction>[0],
+  card: Parameters<typeof queuedMessageCardSendNowAction>[0] & { pausedReason?: string },
   agentWorking: boolean,
   steerInterrupts: boolean,
   t: Translate = translate
@@ -19,6 +20,16 @@ export function queuedMessageCardSendNow(
   hint: string
 } {
   const action = queuedMessageCardSendNowAction(card, agentWorking, steerInterrupts)
+  if (action === 'send' && readMemoryHold(card.pausedReason)) {
+    return {
+      action,
+      label: t('components.native-chat.memoryHold.sendAnyway', 'Send anyway'),
+      hint: t(
+        'components.native-chat.memoryHold.sendAnywayHint',
+        'Send now, even though this computer is low on memory'
+      )
+    }
+  }
   if (action === 'send') {
     return {
       action,
