@@ -63,6 +63,10 @@ export const MOBILE_BOT_RPC_METHODS = [
   'bots.groups.turnRows',
   'bots.groups.update',
   'bots.imessage.setup',
+  // Run on the coordinator the phone is paired with: its copies of gone fleet hosts' bots.
+  'bots.hostCopies.delete',
+  'bots.hostCopies.list',
+  'bots.hostCopies.revive',
   'bots.import.sources',
   'bots.items.owner.comment',
   'bots.items.owner.list',

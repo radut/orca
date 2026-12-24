@@ -11,16 +11,13 @@ import { BOTS_GROUP_KEY } from '../../../src/shared/sidebar-list/sections/group-
 import { composeWorktreeHostIdentity } from '../../../src/shared/worktree/host-qualified-identity'
 import type {
   BotsListEndLine,
+  OfflineBotHost,
   Section,
   WorkspaceListItem,
   Worktree
 } from '../worktree/workspace-list/workspace-list-types'
 import { resolveWorktreeHostId } from '../worktree/row-presentation/worktree-host-context-labels'
-import {
-  hostBotUnreachableLine,
-  type HostBotListing,
-  type ListedHostBots
-} from './host-bot-listing'
+import type { HostBotListing, ListedHostBots } from './host-bot-listing'
 import {
   drawHostBotEntries,
   hostGroupHomeIdentities,
@@ -31,6 +28,7 @@ import {
 import { lazyHostBotLineage } from './host-bot-worker-lines'
 import type { Translate } from '../i18n/mobile-i18n'
 import { capHostBotEntries, type HostBotsCap } from './host-bots-cap'
+import { cantReachLine, unreachableBotHostLine } from './offline-bot-hosts-line'
 
 export type { HostBotListing } from './host-bot-listing'
 export type { HostBotSectionInputs } from './host-bot-entries'
@@ -79,7 +77,7 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
   let markedHomesByHost: Map<ExecutionHostId, Worktree[]> | undefined
   /** A host whose bots don't list keeps the homes it marks out of its folders, and says why in one
    *  line. A host too old to mark them can't be told apart from real folders. */
-  const unlisted = (hostId: ExecutionHostId, text: string, always: boolean): void => {
+  const unlisted = (hostId: ExecutionHostId, text: string | null, always: boolean): void => {
     let hid = false
     const hide = (row: Worktree): void => {
       listedIdentities.add(composeWorktreeHostIdentity(hostId, row.worktreeId))
@@ -98,10 +96,11 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
       )
       markedHomesByHost.get(hostId)?.forEach(hide)
     }
-    if (hid || always) {
+    if ((hid || always) && text !== null) {
       endLines.push({ key: `unlisted:${hostId}`, text })
     }
   }
+  const cantReach: OfflineBotHost[] = []
   const searching = inputs.search.trim().length > 0
   if (botsOff) {
     if (local.groups?.length) {
@@ -168,7 +167,7 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
     }
     if (listing.kind === 'unreachable') {
       // Marked bot homes stay out of Projects during relay unavailability.
-      unlisted(listing.hostId, hostBotUnreachableLine(listing.reason, host, t), true)
+      unlisted(listing.hostId, unreachableBotHostLine(listing, host, cantReach, t), true)
       continue
     }
     if (listing.bots.length === 0 && !listing.groups?.length) {
@@ -182,6 +181,8 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
     total += drawnHost.total
     hostGroupHomeIdentities(listing, hostRows).forEach((identity) => listedIdentities.add(identity))
   }
+  const offlineLine = cantReachLine(cantReach, t)
+  endLines.push(...(offlineLine ? [offlineLine] : []))
   if (discoveryFailed) {
     endLines.push({
       key: 'relay-discovery-failed',
