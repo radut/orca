@@ -168,7 +168,8 @@ function listedSearchMatcher(
 export function filterWorktreesForSearch(
   worktrees: Worktree[],
   filters: FilterState,
-  search: string,
+  /** A prepared query filters with it alone; text also retries with typos when nothing matched. */
+  search: string | NameSearchQuery | null,
   repoHostIdByRepoId: ReadonlyMap<string, ExecutionHostId> = new Map(),
   hiddenProjects: HiddenProjects = NO_HIDDEN_PROJECTS,
   /** The list's nesting; a hidden project's row under a folder workspace stays listed. */
@@ -184,7 +185,7 @@ export function filterWorktreesForSearch(
     childrenByParentIdentity,
     workspaceStatuses
   )
-  const q = prepareNameSearchQuery(search)
+  const q = typeof search === 'string' ? prepareNameSearchQuery(search) : search
   if (!q) {
     return {
       rows: withFilteredOutAncestors(
@@ -205,9 +206,9 @@ export function filterWorktreesForSearch(
     hiddenMatches: hiddenByFilters.filter((w) => matchesSearch(w, query))
   })
   let matched = matchesOf(q)
-  // Typos only when no row matched exactly, as the desktop palette does.
+  // Typos only when no row matched exactly, as the desktop palette does; a prepared query is the caller's.
   const typoQuery =
-    matched.visibleMatches.length + matched.hiddenMatches.length === 0
+    typeof search === 'string' && matched.visibleMatches.length + matched.hiddenMatches.length === 0
       ? withNameSearchTypos(q)
       : null
   if (typoQuery) {
