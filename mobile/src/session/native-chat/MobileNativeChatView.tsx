@@ -117,6 +117,7 @@ export function MobileNativeChatView({
   inputLockReason,
   hostOutage = null,
   agentNotice = null,
+  agentExited = false,
   sendErrorMessage,
   onClearSendError,
   onDismissSendError,
@@ -197,19 +198,19 @@ export function MobileNativeChatView({
   const offlineQueue = useMobileNativeChatOfflineQueue({
     scope: draftKey,
     inputLockReason: inputLockReason ?? null,
+    agentExited,
     held: member || (structuredActivityUi ? status !== 'ready' : waitingOnYou),
     send: onSend,
     readTargetSelection: useCallback(() => pickedTargetSelection, [pickedTargetSelection])
   })
   // Typed card fallbacks still need the host's refusal. Never add them to a member's queue.
-  const sendMessage = member ? onSend : offlineQueue.send
   const handleSend = useCallback(
     async (...send: Parameters<typeof onSend>): Promise<boolean> => {
       // Retire the previous notice before this action can report a new one.
       onClearSendError?.()
-      return sendWithPin(() => sendMessage(...send))
+      return sendWithPin(() => (member ? onSend : offlineQueue.send)(...send))
     },
-    [sendMessage, onClearSendError, sendWithPin]
+    [member, onSend, offlineQueue.send, onClearSendError, sendWithPin]
   )
 
   const dictating = Boolean(micActive || micStarting || micProcessing)

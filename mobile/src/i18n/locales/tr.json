@@ -777,6 +777,7 @@
       "waiting": "Masaüstü geri geldiğinde gönderilecek",
       "behind": "Bekliyor — öndeki bir mesajın ilgilenilmesi gerekiyor",
       "closed": "Orca kapanmadan önce gönderilmedi",
+      "agentGone": "Gönderilmedi: ajan durmuştu. Şimdi göndermek için Gönder'e dokunun",
       "member": "Bu mesajı grup sohbetinde gönderin.",
       "unsent": "Gönderilmedi",
       "waitingForAgent": "Ajan yeniden çalışınca gönderilir"

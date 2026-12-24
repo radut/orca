@@ -782,6 +782,7 @@
       "waiting": "桌面端恢复连接后发送",
       "behind": "等待中 — 前面的消息需要处理",
       "closed": "Orca 关闭前未发送",
+      "agentGone": "未发送：代理已停止。点按发送即可立即发送",
       "member": "请在群聊中发送这条消息。",
       "unsent": "未发送",
       "waitingForAgent": "代理再次运行后发送"
