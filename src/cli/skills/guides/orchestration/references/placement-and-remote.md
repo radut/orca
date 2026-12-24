@@ -156,6 +156,34 @@ of files that exist only here, out of the spec. The listing cannot prove a
 worker can start there. If the start is refused or the server does not answer,
 report it; do not try another machine.
 
+## Heavy work
+
+With a fleet (worker hosts, a pool), keep heavy work off the coordinator:
+it makes your own chat slow and has run machines out of memory.
+
+1. Classify. Heavy: a full `check:changed`, a whole-repo typecheck, builds,
+   test suites, mobile or native toolchains, large merges. Light: reading,
+   reviews, small edits, replies. Orca also learns what earlier fleet runs of
+   the same kind cost in that repo (duration, peak memory and CPU) and, after
+   3 runs, that history decides over the words of the spec. `--weight` decides
+   over both.
+2. Start a heavy Task without `--on` first, or with the `--on` you already
+   know. Without `--on`, Orca answers:
+   - light, or no worker host at all: it starts here.
+   - `heavy_work_placement`: it started nothing and names a host, as in
+     `heavy: full check took 25 min / 5.0 GiB / 3.2 CPU (median of last 3 runs); placed on host-b (VM, 9.0 GiB free, no heavy run in flight)`.
+     Start it again with that `--on`, following "Which machine" for the repo
+     there. VMs come before pool members; when no VM or pod is large enough
+     it names `--on pool=<p> --ram <n>g`, which makes a pod that size that
+     stays idle for the next heavy run.
+   - `placement_needs_decision`: nothing fits. Ask the user which host, or
+     whether to wait (`--queue-ms`); keep the worker's Task open meanwhile.
+3. An explicit `--on` always wins. `--on local` runs heavy work here: use it
+   only when the user said so.
+4. One full check per host at a time. Do not start a second one on a host
+   whose worker is still running one; wait for it or use another host. Never
+   run heavy commands in your own shell as coordinator; give them to a worker.
+
 ## Agents on another server
 
 To message an agent that already runs on a paired server, send with `--on`,
