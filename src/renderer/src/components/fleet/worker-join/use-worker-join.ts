@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { toast } from 'sonner'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
@@ -51,6 +52,10 @@ export type WorkerJoin = {
   revokeLink: (id: string) => Promise<boolean>
   removeWorker: (environmentId: string) => Promise<boolean>
   createPool: (pool: JoinablePoolInput) => Promise<JoinablePoolDetails | null>
+  /** Saves every setting; the manager applies its own at once, chart values wait for helm. */
+  updatePool: (pool: JoinablePoolInput) => Promise<JoinablePoolDetails | null>
+  /** `helm upgrade --reuse-values` with what changed; null when refused. */
+  readUpgradeCommand: (pool: string) => Promise<string | null>
   deletePool: (name: string) => Promise<boolean>
   /** One helm command holding a fresh pool link: copy it, never show it; null when refused. */
   readInstallCommand: (pool: string) => Promise<string | null>
@@ -61,6 +66,7 @@ export type WorkerJoin = {
 }
 
 const EMPTY = { items: null, error: null }
+const ON_DEMAND_REFRESH_MS = 10_000
 
 function failure(error: unknown): { code: string | null; message: string } {
   if (error instanceof RuntimeRpcCallError) {
@@ -135,6 +141,18 @@ export function useWorkerJoin(
   }, [enabled, revision, target, tick])
 
   const reload = useCallback(() => setTick((n) => n + 1), [])
+  // On-demand pools change by themselves (pods start, end, queue): re-read while one is shown.
+  const hasOnDemand = pools.items?.some((p) => p.pool.mode === 'on-demand') ?? false
+  useEffect(() => {
+    if (!enabled || !hasOnDemand) {
+      return
+    }
+    return installWindowVisibilityInterval({
+      run: () => setTick((n) => n + 1),
+      intervalMs: ON_DEMAND_REFRESH_MS,
+      slowWhileUnfocused: true
+    })
+  }, [enabled, hasOnDemand])
 
   const call = useCallback(
     async <R>(method: string, params: unknown): Promise<{ value: R } | null> => {
@@ -172,6 +190,14 @@ export function useWorkerJoin(
         (await call<unknown>(WORKER_JOIN_METHODS.workerRemove, { host })) !== null,
       createPool: async (pool) =>
         (await call<JoinablePoolDetails>(WORKER_JOIN_METHODS.poolCreate, { pool }))?.value ?? null,
+      updatePool: async (pool) => {
+        const answer = await call<JoinablePoolDetails>(WORKER_JOIN_METHODS.poolUpdate, { pool })
+        reload()
+        return answer?.value ?? null
+      },
+      readUpgradeCommand: async (pool) =>
+        (await call<JoinablePoolInstallCommand>(WORKER_JOIN_METHODS.poolUpgradeCommand, { pool }))
+          ?.value.command ?? null,
       deletePool: async (pool) =>
         (await call<unknown>(WORKER_JOIN_METHODS.poolDelete, { pool })) !== null,
       readInstallCommand: async (pool) =>
