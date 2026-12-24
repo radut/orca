@@ -20,8 +20,8 @@ import {
   queuedMessageReturnedNotice,
   type QueuedMessageCard
 } from '../../../../../../src/shared/agent-session/view/structured-agent-session-queued-cards'
-import { readScheduledSendHold } from '../../../../../../src/shared/agent-session/requests/agent-session-scheduled-send'
 import { mobileScheduledSendCaption } from './mobile-scheduled-send-caption'
+import type { SupportedUiLocale } from '../../../../../../src/shared/i18n/ui-locale'
 // The shared projection decides each card's hold; this layer words it for the phone.
 
 export type MobileQueuedMessageCard = QueuedMessageCard & {
@@ -38,7 +38,8 @@ function queuedMessageCardCaption(
   statedFailures: readonly AgentSessionFailureFact[],
   t: Translate,
   hostUpdate: string | undefined,
-  agentWorking: boolean
+  agentWorking: boolean,
+  uiLocale: SupportedUiLocale
 ): string | null {
   switch (card.hold) {
     case 'returned': {
@@ -51,8 +52,9 @@ function queuedMessageCardCaption(
         : mobileAgentSessionWriteNoticeText(notice, t, hostUpdate)
     }
     case 'paused':
-      if (readScheduledSendHold(card.pausedReason)) {
-        return mobileScheduledSendCaption(card.pausedReason, t)
+      const held = mobileScheduledSendCaption(card.pausedReason, t, uiLocale)
+      if (held) {
+        return held
       }
       // Absent or unknown (newer host) marker: a plain pause, promising no release rule.
       if (card.pausedReason !== QUEUED_MESSAGE_PAUSED_SEND_FAILED) {
@@ -103,6 +105,8 @@ export function mobileQueuedMessageCards(
     statedFailures?: readonly AgentSessionFailureFact[]
     /** The chat's computer's shared update line, so a returned card's update notice names it. */
     hostUpdate?: string
+    /** Read by the calling hook, so a held card's time follows the UI language. */
+    uiLocale?: SupportedUiLocale
   } = {}
 ): MobileQueuedMessageCard[] {
   // The transcript draws a steer on its way into the running turn, as on desktop: it gets no card.
@@ -123,7 +127,8 @@ export function mobileQueuedMessageCards(
       facts.statedFailures ?? [],
       t,
       facts.hostUpdate,
-      facts.agentWorking === true
+      facts.agentWorking === true,
+      facts.uiLocale ?? 'en'
     )
   }))
 }

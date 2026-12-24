@@ -10,6 +10,7 @@ import {
 import { HOST_CHAT_PREFERENCE_KEYS } from './host-chat-preferences'
 import { HOST_TERMINAL_PREFERENCE_KEYS } from './host-terminal-preferences'
 export * from './automatic-switch-walk-cuts'
+export { hostAcceptsSettingWrite } from './host-setting-write-compat'
 import * as accountOrder from './provider-account-order-schema'
 import { PausedAccountsSchema } from './paused-accounts'
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
@@ -142,6 +143,7 @@ const HostOwnedSettingsSchema = z.object({
   antigravityChatNaming: z.boolean(),
   nativeChatAutoContinueAfterUsageLimit: z.boolean(),
   nativeChatIdleStopMinutes: z.number().min(0),
+  nativeChatLowMemoryHoldMib: z.number().int().min(0),
   // The host that runs an automation closes its run sessions on these; 0 means never.
   automationRunIdleCloseMinutes: z.number().int().min(0).max(43_200),
   automationRunWaitingCloseMinutes: z.number().int().min(0).max(43_200),
@@ -197,6 +199,7 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   antigravityChatNaming: false,
   nativeChatAutoContinueAfterUsageLimit: true,
   nativeChatIdleStopMinutes: DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES,
+  nativeChatLowMemoryHoldMib: 0,
   automationRunIdleCloseMinutes: DEFAULT_RUN_SESSION_CLOSE.idleMinutes,
   automationRunWaitingCloseMinutes: DEFAULT_RUN_SESSION_CLOSE.waitingMinutes,
   nativeChatIdleCompaction: true,
@@ -252,46 +255,10 @@ export const PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS: readonly HostOwnedSettingKey
   'orchestrationCoordinatorApprovalsEnabled'
 ]
 
-// COMPAT(host-setting-writes): hosts older than `hostSettingWrites` accept exactly the keys they report from this set.
-const HOST_SETTINGS_WRITABLE_WHEN_REPORTED: ReadonlySet<string> = new Set<HostOwnedSettingKey>([
-  'branchPrefix',
-  'branchPrefixCustom',
-  'nestWorkspaces',
-  'refreshLocalBaseRefOnWorktreeCreate',
-  'localBaseRefSuggestionDismissed',
-  'codexShareHistoryAcrossAccounts',
-  'deleteChatHistoryWithWorkspace',
-  'deleteOrcaChatsWithWorkspace',
-  'deleteAgentTranscriptsWithWorkspace',
-  'nativeChatAutoContinueAfterUsageLimit',
-  'nativeChatIdleStopMinutes',
-  'nativeChatInheritShellEnvironment',
-  'nativeChatShellEnvironmentVariables',
-  'agentDefaultSurface',
-  'terminalThemeDark',
-  'terminalThemeLight',
-  'terminalUseSeparateLightTheme',
-  'antigravityGoogleSignIn',
-  'antigravityServerAutoUpdateEnabled',
-  'providerAccountOrder',
-  'nativeChatAutoName'
-])
-
 /** `host` for every setting declared above. Host settings still on their own transports (agent launch,
  *  notifications, workspace cleanup) are not declared yet, so only label a row whose setting you checked. */
 export function settingScope(key: keyof GlobalSettings): SettingScope {
   return key in HostOwnedSettingsSchema.shape ? 'host' : 'this-computer'
-}
-
-/** Whether the host that sent `settings` accepts a write to `key` (settings.update is strict). */
-export function hostAcceptsSettingWrite(
-  settings: Readonly<Record<string, unknown>>,
-  key: HostOwnedSettingKey
-): boolean {
-  const accepted = settings.hostSettingWrites
-  return Array.isArray(accepted)
-    ? accepted.includes(key)
-    : HOST_SETTINGS_WRITABLE_WHEN_REPORTED.has(key)
 }
 
 /** Optional fields for the strict settings.update schema. */

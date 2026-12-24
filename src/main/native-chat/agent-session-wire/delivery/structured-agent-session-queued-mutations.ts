@@ -1,6 +1,7 @@
 // Commit action receipts with effects so lost replies replay without ledger admission.
 // Published cards own rendered text; mutation answers carry none.
 
+import * as releasedHold from './structured-agent-session-released-hold'
 import { contextStructuredAgentSessionCurrentWork } from '../observations/structured-agent-session-current-work'
 import { isSystemMailWithdrawalCaller } from '../../agent-session-journal/writing/mail-withdrawal-receipts'
 import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
@@ -16,10 +17,8 @@ import {
   type AgentSessionQueuedMessageDeleteResult,
   type AgentSessionQueuedMessagesResumeResult
 } from '../../../../shared/agent-session/requests/agent-session-queued-message-wire'
-import {
-  QueuedMessageNotConsumableError,
-  QueuedMessageNotOwedError
-} from '../../agent-session-journal/queued-messages/queued-message-consume-error'
+import { QueuedMessageNotConsumableError } from '../../agent-session-journal/queued-messages/queued-message-consume-error'
+import { QueuedMessageNotOwedError } from '../../agent-session-journal/queued-messages/queued-message-consume-error'
 import { refusingNewerOrcaJournal } from '../../agent-session-journal/replay/journal-open-failure'
 import {
   journalRowReceiptResult,
@@ -92,9 +91,9 @@ type QueuedAction = { envelope: AgentSessionMutationEnvelope; messageId: string 
 export async function sendQueuedStructuredAgentMessage(
   context: StructuredAgentSessionMutationContext,
   caller: StructuredAgentSessionCaller,
-  { envelope, ...fields }: QueuedAction & { expectedBodyFingerprint?: string }
+  { envelope, ...fields }: releasedHold.QueuedMessageSendParams
 ): Promise<AgentSessionMutationResult<AgentSessionSendResult>> {
-  const { messageId, expectedBodyFingerprint } = fields
+  const { messageId, expectedBodyFingerprint, expectHoldReason } = fields
   const operationId = envelope.clientOperationId
   /** Sending a pick now while a turn runs ends that turn once the card is marked to go next. */
   let interruptTurnId: string | null = null
@@ -122,8 +121,8 @@ export async function sendQueuedStructuredAgentMessage(
         return invalid('Answer the pending request before sending this message.')
       }
       const row = await Promise.resolve(ctx.journal.queuedMessages.get(messageId))
-      if (!row) {
-        return invalid('No queued message by that id.')
+      if (!row || (await releasedHold.moved(ctx.journal.queuedMessages, row, expectHoldReason))) {
+        return invalid(row ? 'This queued message changed.' : 'No queued message by that id.')
       }
       if (row.state === 'withdrawn') {
         return invalid('This queued message was withdrawn.')

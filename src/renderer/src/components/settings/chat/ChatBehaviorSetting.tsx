@@ -15,6 +15,7 @@ import { NativeChatAgentAutoRestartSetting } from './NativeChatAgentAutoRestartS
 import { NativeChatSendShortcutSetting } from './NativeChatSendShortcutSetting'
 import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-shortcut-label'
 import { nativeChatSendShortcut } from '../../../../../shared/native-chat/input/composer/native-chat-send-shortcut'
+import { NativeChatLowMemoryHoldSetting } from './NativeChatLowMemoryHoldSetting'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { nativeChatQueueFollowUps } from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import {
@@ -68,6 +69,7 @@ export function ChatBehaviorSetting({
     entries.resumeOnRestart,
     entries.agentAutoRestart,
     entries.idleStop,
+    entries.lowMemoryHold,
     ...(hostContinuesUsageLimits ? [entries.autoContinueAfterUsageLimit] : []),
     entries.idleCompaction,
     entries.backgroundCompaction,
@@ -143,6 +145,7 @@ export function ChatBehaviorSetting({
           description={entries.idleStop.description}
         />
       </SearchableSetting>
+      <NativeChatLowMemoryHoldSetting {...{ settings, updateSettings, hostScope, forceVisible }} />
       {hostContinuesUsageLimits ? (
         <SearchableSetting
           {...entries.autoContinueAfterUsageLimit}
