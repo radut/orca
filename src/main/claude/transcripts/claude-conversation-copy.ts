@@ -8,8 +8,11 @@ import { AgentConversationCopyError } from '../../native-chat/conversation-adopt
 import type { StructuredAgentSessionAdapter } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import type { StructuredAgentSessionConversationCopyInput } from '../../native-chat/agent-session-wire/providers/structured-agent-session-conversation-copy-input'
 import { resolveSessionFilePath } from '../../native-chat/session-file-resolver'
+import { SYSTEM_DEFAULT_ACCOUNT_PIN } from '../../../shared/agent-accounts/agent-account-pin'
+import { isAgentSessionPreSpawnError } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import {
   claudeLaunchAccountHome,
+  claudeLaunchPinTarget,
   followsDesktopClaudeSelection
 } from '../structured/launch/claude-launch-account'
 import { claudeLastLaunchedHome } from '../structured/launch/claude-structured-launch-home'
@@ -89,13 +92,25 @@ export async function copyClaudeConversation(
   ])
   const recordHome = requireLegacyAgentSessionAccountHome(input.accountHome).path
   const destinationBucket = claudeDestinationBucket(input.destinationCwd)
+  const router = getClaudeProfileRouter()
   // A branch is a new chat: write its fork where its launch will look.
-  const destinationHome = await claudeLaunchAccountHome(
-    getClaudeProfileRouter(),
-    launchEnv,
-    recordHome,
-    await followsDesktopClaudeSelection(launchEnv)
-  )
+  let destinationHome: string
+  let pinned = false
+  try {
+    // A fork launches in its source chat's workspace, under that workspace's pin.
+    const pinTarget = claudeLaunchPinTarget(router, input.identity.workspaceId)
+    pinned = Boolean(pinTarget.probedPin) && pinTarget.probedPin !== SYSTEM_DEFAULT_ACCOUNT_PIN
+    destinationHome = await claudeLaunchAccountHome(
+      router,
+      launchEnv,
+      recordHome,
+      await followsDesktopClaudeSelection(launchEnv),
+      pinTarget
+    )
+  } catch (error) {
+    // A pin that cannot run must say why rather than fail as a generic copy error.
+    throw isAgentSessionPreSpawnError(error) ? new AgentConversationCopyError(error.message) : error
+  }
   const lastLaunchedHome = input.record && claudeLastLaunchedHome(input.record)
   const source = await resolveClaudeForkSource({
     checkpoint: input.checkpoint,
@@ -114,6 +129,8 @@ export async function copyClaudeConversation(
         'projects',
         destinationBucket ?? basename(dirname(source.sourcePath))
       ),
+      // The pin's folder was checked; an account removed since must not get it back.
+      ...(pinned ? { existingRoot: destinationHome } : {}),
       title: input.title,
       signal
     })) ?? Promise.reject(unavailable())
