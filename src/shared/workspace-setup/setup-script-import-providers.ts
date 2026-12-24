@@ -1,6 +1,7 @@
 export const SETUP_SCRIPT_IMPORT_PROVIDERS = [
   'superset',
   'conductor',
+  'vibe-kanban',
   'codex',
   'cmux',
   'cursor',
