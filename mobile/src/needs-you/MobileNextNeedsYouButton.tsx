@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { BellRing } from 'lucide-react-native'
 import { StyleSheet, View } from 'react-native'
-import { NavBarBadge, NavBarButton } from '../components/nav-bar/NavBarButton'
+import { NavBarButton } from '../components/nav-bar/NavBarButton'
+import { CountBadge } from '../components/feedback/CountBadge'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
+import { spacing } from '../theme/mobile-theme'
 import { useRpcClientContext } from '../transport/connection/client-context'
 import { useOpenNotificationRoute } from '../notifications/navigation/use-open-notification-route'
 import { phoneNeedsYouTarget, readPhoneNeedsYou, takeNextPhoneNeedsYou } from './phone-needs-you'
@@ -43,8 +45,13 @@ export function MobileNextNeedsYouButton(props: {
         onPress={() => void open()}
       />
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <NavBarBadge count={props.count ?? 0} color={colors.agentQuestion} />
+        <CountBadge count={props.count ?? 0} ringColor={colors.bgBase} style={styles.badge} />
       </View>
     </View>
   )
 }
+
+// Over the button's top-right corner.
+const styles = StyleSheet.create({
+  badge: { position: 'absolute', top: -spacing.xs, right: -spacing.xs }
+})
