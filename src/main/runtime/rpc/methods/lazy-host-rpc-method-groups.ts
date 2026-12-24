@@ -16,6 +16,10 @@ export const LAZY_HOST_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
       (await import('./claude-settings/claude-user-settings-methods')).CLAUDE_USER_SETTINGS_METHODS
   ),
   prefixRpcMethodGroup(
+    ['vibeKanbanImport.'],
+    async () => (await import('./projects/vibe-kanban-import-methods')).VIBE_KANBAN_IMPORT_METHODS
+  ),
+  prefixRpcMethodGroup(
     ['agentHooks.'],
     async () => (await import('./agent-hooks/agent-hooks')).AGENT_HOOK_METHODS
   ),
