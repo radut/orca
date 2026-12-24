@@ -13,20 +13,11 @@ export function getChatBehaviorCompactionEntries() {
         'components.settings.nativeChat.autoResurrectCopy',
         "When a chat's agent couldn't start or stopped on its own, tries again after 10 seconds, 1 minute, 5 minutes, then every 30 minutes, and resumes the same chat."
       ),
-      keywords: [
-        ...translateSearchKeyword(
-          'components.settings.nativeChat.autoResurrectSearchRetry',
-          'retry'
-        ),
-        ...translateSearchKeyword(
-          'components.settings.nativeChat.autoResurrectSearchResurrect',
-          'resurrect'
-        ),
-        ...translateSearchKeyword(
-          'components.settings.nativeChat.autoResurrectSearchCrash',
-          'crash'
-        )
-      ]
+      keywords: searchKeywords([
+        ['components.settings.nativeChat.autoResurrectSearchRetry', 'retry'],
+        ['components.settings.nativeChat.autoResurrectSearchResurrect', 'resurrect'],
+        ['components.settings.nativeChat.autoResurrectSearchCrash', 'crash']
+      ])
     },
     idleCompaction: {
       targetSectionId: 'chat-idle-compaction',

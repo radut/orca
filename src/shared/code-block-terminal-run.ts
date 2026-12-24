@@ -1,8 +1,9 @@
 /** Runs a chat code block in a background terminal and reads its output back for the chat to show under it. */
 import type { RuntimeTerminalRead } from './terminal/runtime/runtime-terminal-contracts'
 import type { CodeBlockScript } from './code-block-terminal-script'
+import type { RpcMethodName } from './rpc-contract/rpc-params-catalog.generated'
 
-export type CodeBlockRunCall = <T>(method: string, params: unknown) => Promise<T>
+export type CodeBlockRunCall = <T>(method: RpcMethodName, params: unknown) => Promise<T>
 
 export type CodeBlockRunState =
   | {

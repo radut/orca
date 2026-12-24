@@ -122,7 +122,7 @@ export function setRendererOsDateTimeRegion(region: OsDateTimeRegion | null): vo
   const before = osDateTimeRegionKey()
   setOsDateTimeRegion(region)
   if (osDateTimeRegionKey() !== before && regionalFormatsBuilt()) {
-    notifyTranslationScope()
+    translationScopeListeners.notify()
   }
 }
 

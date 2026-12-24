@@ -68,14 +68,14 @@ export const getTerminalAgentExitResumeSearchEntry = createLocalizedCatalog(() =
       'components.settings.TerminalInteraction.agentExitResumeDescription',
       'When an agent in a terminal crashes, is killed or loses its terminal, ask to resume its conversation. A normal exit only offers it in one line.'
     ),
-    keywords: [
-      ...translateSearchKeyword('auto.components.settings.terminal.search.39ea7c0d28', 'terminal'),
-      ...translateSearchKeyword('auto.components.settings.terminal.search.agent', 'agent'),
-      ...translateSearchKeyword('components.settings.terminal.search.resume', 'resume'),
-      ...translateSearchKeyword('components.settings.terminal.search.crash', 'crash'),
-      ...translateSearchKeyword('components.settings.terminal.search.exit', 'exit'),
-      ...translateSearchKeyword('components.settings.terminal.search.session', 'session')
-    ]
+    keywords: searchKeywords([
+      ['auto.components.settings.terminal.search.39ea7c0d28', 'terminal'],
+      ['auto.components.settings.terminal.search.agent', 'agent'],
+      ['components.settings.terminal.search.resume', 'resume'],
+      ['components.settings.terminal.search.crash', 'crash'],
+      ['components.settings.terminal.search.exit', 'exit'],
+      ['components.settings.terminal.search.session', 'session']
+    ])
   }
 ])
 

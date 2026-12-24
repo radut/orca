@@ -9,6 +9,7 @@ import type {
   FlowRunView,
   FlowSummary
 } from '../../../../shared/flows/flow-run-types'
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 
 /** The host that runs a workspace, and so stores and runs the flows that work in it. */
 export function flowTargetForWorkspace(workspaceId: string): RuntimeClientTarget | null {
@@ -20,8 +21,11 @@ export function flowTargetKey(target: RuntimeClientTarget): string {
   return target.kind === 'environment' ? target.environmentId : 'local'
 }
 
-const call = <T>(target: RuntimeClientTarget, method: string, params?: unknown): Promise<T> =>
-  callRuntimeRpc<T>(target, method, params, { timeoutMs: 30_000 })
+const call = <T>(
+  target: RuntimeClientTarget,
+  method: RpcMethodName,
+  params?: unknown
+): Promise<T> => callRuntimeRpc<T>(target, method, params, { timeoutMs: 30_000 })
 
 export const flowRpc = {
   list: (target: RuntimeClientTarget) =>

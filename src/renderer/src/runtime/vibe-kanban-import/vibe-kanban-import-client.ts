@@ -23,7 +23,7 @@ export function previewVibeKanbanImport(
   hostId: ExecutionHostId,
   databasePath: string
 ): Promise<VibeKanbanImportPreviewReply> {
-  return callRuntimeRpc(
+  return callRuntimeRpc<VibeKanbanImportPreviewReply>(
     hostTarget(hostId),
     'vibeKanbanImport.preview',
     sourceParams(databasePath),
@@ -37,7 +37,12 @@ export function applyVibeKanbanImport(
   hostId: ExecutionHostId,
   databasePath: string
 ): Promise<VibeKanbanImportResult> {
-  return callRuntimeRpc(hostTarget(hostId), 'vibeKanbanImport.apply', sourceParams(databasePath), {
-    timeoutMs: IMPORT_TIMEOUT_MS
-  })
+  return callRuntimeRpc<VibeKanbanImportResult>(
+    hostTarget(hostId),
+    'vibeKanbanImport.apply',
+    sourceParams(databasePath),
+    {
+      timeoutMs: IMPORT_TIMEOUT_MS
+    }
+  )
 }

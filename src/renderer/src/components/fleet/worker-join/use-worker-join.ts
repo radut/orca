@@ -24,6 +24,7 @@ import type {
 } from '../../../../../shared/orchestration/worker-join/worker-join-contract'
 import type { HostTrustTier } from '../../../../../shared/orchestration/hosts/host-registry-contract'
 import { workerJoinFailureText } from '../../../../../shared/orchestration/fleet-dashboard/worker-join-display'
+import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 
 export type WorkerJoinLinkRequest = {
   kind: JoinLinkKind
@@ -98,7 +99,7 @@ export function useWorkerJoin(
     // Per read: a later target or revision makes this one's answers stale.
     let live = true
     const read = <T, R>(
-      method: string,
+      method: RpcMethodName,
       pick: (result: R) => T[],
       set: (list: WorkerJoinList<T>) => void
     ): void => {
@@ -157,7 +158,7 @@ export function useWorkerJoin(
   }, [enabled, hasOnDemand])
 
   const call = useCallback(
-    async <R>(method: string, params: unknown): Promise<{ value: R } | null> => {
+    async <R>(method: RpcMethodName, params: unknown): Promise<{ value: R } | null> => {
       const answer = await callRuntimeRpc<R>(target, method, params).then(
         (value) => ({ value }),
         (error: unknown) => {

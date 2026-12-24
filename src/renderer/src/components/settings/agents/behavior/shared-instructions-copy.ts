@@ -17,19 +17,11 @@ export function getSharedInstructionsDescription(t: Translate = translate): stri
 
 export function getSharedInstructionsSearchKeywords(): string[] {
   return searchKeywords([
-    { key: 'settings.agents.sharedInstructions.searchInstructions', fallback: 'instructions' },
-    { key: 'settings.agents.sharedInstructions.searchRules', fallback: 'rules' },
-    { key: 'settings.agents.sharedInstructions.searchPrompt', fallback: 'system prompt' },
-    {
-      key: 'settings.agents.sharedInstructions.searchAgentsFile',
-      fallback: 'AGENTS.md',
-      englishOnly: true
-    },
-    {
-      key: 'settings.agents.sharedInstructions.searchClaudeFile',
-      fallback: 'CLAUDE.md',
-      englishOnly: true
-    }
+    ['settings.agents.sharedInstructions.searchInstructions', 'instructions'],
+    ['settings.agents.sharedInstructions.searchRules', 'rules'],
+    ['settings.agents.sharedInstructions.searchPrompt', 'system prompt'],
+    ['settings.agents.sharedInstructions.searchAgentsFile', 'AGENTS.md', { englishOnly: true }],
+    ['settings.agents.sharedInstructions.searchClaudeFile', 'CLAUDE.md', { englishOnly: true }]
   ])
 }
 

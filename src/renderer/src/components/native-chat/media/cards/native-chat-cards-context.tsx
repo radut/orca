@@ -5,7 +5,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { structuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-support'
 import { AGENT_SESSION_CARDS_RUNTIME_CAPABILITY } from '../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
-import type { AgentSessionReadCardStatesResult } from '../../../../../../shared/rpc-contract/structured-agent-session/agent-session-card-state-params'
+import type {
+  AgentSessionReadCardStatesResult,
+  AgentSessionWriteCardStateResult
+} from '../../../../../../shared/rpc-contract/structured-agent-session/agent-session-card-state-params'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { OrcaUiComponent } from '../../../../../../shared/native-chat/cards/orca-ui-catalog'
@@ -83,7 +86,10 @@ function nativeChatCardHost(target: RuntimeClientTarget, sessionId: string): Orc
           })
         : null,
     writeState: (edit) =>
-      callRuntimeRpc(target, 'agentSession.writeCardState', { sessionId, ...edit })
+      callRuntimeRpc<AgentSessionWriteCardStateResult>(target, 'agentSession.writeCardState', {
+        sessionId,
+        ...edit
+      })
   }
 }
 

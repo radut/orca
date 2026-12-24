@@ -16,6 +16,11 @@ export type HiddenAgentResumeDeferral = {
   hiddenAgentResumeHeldTarget?: HibernatedWakeTarget | null
   hiddenAgentResumeHold?: () => boolean
   hiddenAgentResumeHoldKey?: string
+  /** This pane's own resume attempt's hold, and the record key it holds. */
+  agentResumeAttemptHold?: (() => boolean) | null
+  agentResumeAttemptHoldPaneKey?: string | null
+  /** A main-owned start was sent and main has not published its status yet. */
+  mainPaneStartRequestInFlight?: boolean
 }
 
 // Mirrors waitsForMainPaneStart: main's start-to-attach window has no renderer connect in flight.
