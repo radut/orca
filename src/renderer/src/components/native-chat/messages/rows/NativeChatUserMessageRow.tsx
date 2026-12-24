@@ -1,4 +1,5 @@
 import { useContext } from 'react'
+import { parseOrcaUiActionMessage } from '../../../../../../shared/native-chat/cards/orca-ui-action-message'
 import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
 import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSignInRow'
 import { NativeChatUserBubble } from './NativeChatUserBubble'
@@ -170,8 +171,11 @@ export function NativeChatUserMessageRow({
   }
   // The quote a reply carries is for the agent; the user sees it as one compact line. Orca never
   // writes one into a connector asker's words, so text shaped like it there shows as typed.
-  const replyQuote = from || message.asker ? null : nativeChatReplyQuoteOf(markdown)
-  const shownMarkdown = replyQuote?.rest ?? markdown
+  // A card click's message shows its line; the action after it is for the agent.
+  const ownWords =
+    (from || message.asker ? null : parseOrcaUiActionMessage(markdown)?.line) ?? markdown
+  const replyQuote = from || message.asker ? null : nativeChatReplyQuoteOf(ownWords)
+  const shownMarkdown = replyQuote?.rest ?? ownWords
   const rewindAction = rewind && !sending ? { itemId: message.id, surface: rewind } : undefined
   const showsMeta =
     !from &&
@@ -285,7 +289,7 @@ export function NativeChatUserMessageRow({
       ) : null}
       {showsMeta ? (
         <UserMessageMeta
-          markdown={markdown}
+          markdown={ownWords}
           messageId={message.id}
           timestamp={message.timestamp}
           replyable={replyable}
