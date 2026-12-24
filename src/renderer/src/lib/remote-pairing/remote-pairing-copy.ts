@@ -126,6 +126,11 @@ export function translateRemotePairingFailureDescription(
         'auto.components.settings.RuntimeHostAccessForm.differentServerHelp',
         'This pairing link is for a different server. Create the link on the server you are re-pairing.'
       )
+    case 'disabled-by-policy':
+      return t(
+        'settings.managedPolicy.pairingLinksHelp',
+        'Managed by your organization. Adding hosts from pairing links is turned off on this device.'
+      )
     case 'host-unreachable':
       return t(
         'auto.components.settings.RuntimeHostAccessForm.unavailableHelp',

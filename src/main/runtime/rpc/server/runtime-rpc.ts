@@ -2,7 +2,12 @@
 import { RuntimeRpcMobilePairing } from './runtime-rpc-mobile-pairing'
 import { UnixSocketTransport } from '../transports/unix-socket-transport'
 import { publishHostDescriptor } from '../../hosts/platform-probe/host-descriptor'
-import type { OrcaRuntimeRpcServerOptions } from './runtime-rpc-pairing-types'
+import type {
+  MobilePairingOffer,
+  MobilePairingOfferArgs,
+  OrcaRuntimeRpcServerOptions
+} from './runtime-rpc-pairing-types'
+import { managedPairingRefusal } from './pairing/managed-pairing-refusal'
 import { peerViewEnded } from '../../../bots/team-share/teammate-peer-view-request'
 import { onSharedHostOneLinkTurnedOff } from '../../../bots/team-share/shared-host-one-link-switch'
 import { onTeamSharingSwitched } from '../../../bots/team-share/team-sharing-switch'
@@ -46,6 +51,16 @@ export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
     })
     this.stopFollowingLanes = onSharedHostOneLinkTurnedOff(() =>
       this.mobileSocketWiring?.closeLanes()
+    )
+  }
+
+  /** Refused by this device's managed policy before anything opens LAN exposure or mints a Relay code. */
+  override async createMobilePairingOffer(
+    args: MobilePairingOfferArgs
+  ): Promise<MobilePairingOffer> {
+    return (
+      managedPairingRefusal(args.connectionMode !== 'local-only') ??
+      super.createMobilePairingOffer(args)
     )
   }
 
