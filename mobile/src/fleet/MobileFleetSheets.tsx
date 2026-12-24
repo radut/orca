@@ -2,6 +2,7 @@ import {
   ArrowRightLeft,
   Cpu,
   Gauge,
+  HardDrive,
   LogOut,
   MemoryStick,
   PauseCircle,
@@ -27,6 +28,8 @@ import { fleetTrustChoice } from '../../../src/shared/orchestration/fleet-dashbo
 import { workerMoveTargetDetail } from '../../../src/shared/orchestration/fleet-dashboard/worker-move-targets'
 import type { BudgetField, MobileFleetActions } from './use-mobile-fleet-actions'
 import type { FleetUsageHost } from './use-mobile-fleet-host-memory'
+import type { FleetReclaimHost } from './use-mobile-fleet-reclaim'
+import { fleetHostLowDisk } from './MobileFleetLowDisk'
 
 const MIB_PER_GIB = 1024
 
@@ -44,13 +47,16 @@ export function MobileFleetSheets({
   actions,
   hosts,
   onOpenWorker,
-  onOpenUsage
+  onOpenUsage,
+  onOpenReclaim
 }: {
   actions: MobileFleetActions
   hosts: FleetHost[]
   onOpenWorker: (host: FleetHost, worker: FleetHostWorker) => void
   /** Opens a host's usage by workspace; null when the coordinator cannot report it. */
   onOpenUsage: ((host: FleetUsageHost) => void) | null
+  /** Opens Free up space on a host; null when the coordinator cannot relay it. */
+  onOpenReclaim: ((host: FleetReclaimHost) => void) | null
 }) {
   const t = useMobileTranslation()
   const { sheet, close, setSheet } = actions
@@ -96,6 +102,20 @@ export function MobileFleetSheets({
                         closeBeforePress: true,
                         onPress: () =>
                           onOpenUsage({ id: hostSheet.environmentId, name: hostSheet.name })
+                      }
+                    ]
+                  : []),
+                ...(onOpenReclaim
+                  ? [
+                      {
+                        label: t('fleet.action.freeUpSpace', 'Free up space…'),
+                        icon: HardDrive,
+                        ...(fleetHostLowDisk(hostSheet)
+                          ? { status: t('fleet.host.lowDisk', 'Low disk') }
+                          : {}),
+                        closeBeforePress: true,
+                        onPress: () =>
+                          onOpenReclaim({ id: hostSheet.environmentId, name: hostSheet.name })
                       }
                     ]
                   : []),
