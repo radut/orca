@@ -89,6 +89,7 @@ export function buildSidebarFeedRows(
   }
   return {
     visibleWorktrees: planned.visibleWorktrees,
+    filterHiddenIdentities: planned.filterHiddenIdentities,
     rows,
     sectionRows,
     activeRowKeys: collectActiveRowKeys(sectionRows, active)
