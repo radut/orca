@@ -8,7 +8,10 @@ import { withoutRenderedCodeNewline } from '@/lib/clipboard/clipboard-line-endin
 import { getCodeFenceLanguageLabel } from './code-fence-language-label'
 import { NativeChatCopyButton } from '../../messages/actions/NativeChatCopyButton'
 import { NativeChatMarkdownCodeBlockContext } from '../native-chat-markdown-code-block-context'
-import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
+import {
+  NativeChatDisclosureContext,
+  useNativeChatDisclosure
+} from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatHighlightedCode } from './NativeChatHighlightedCode'
 import { NativeChatHtmlPreview, NativeChatHtmlViewToggle } from './NativeChatHtmlPreview'
 import { isHtmlDocumentCodeBlock } from '../../../../../../shared/markdown/html-document-fences'
@@ -117,7 +120,10 @@ function NativeChatCodeFence({
     [canRun, code, language]
   )
   const fallbackKey = useId()
-  const runKey = `code-run:${blockKey ?? fallbackKey}`
+  // A fork keeps its source's message ids, so the transcript's own scope keeps the two runs apart.
+  const runScope = useContext(NativeChatDisclosureContext)?.runScope
+  const runKey =
+    blockKey && runScope ? `code-run:${runScope}:${blockKey}` : `code-run:${fallbackKey}`
   const runState = useNativeChatCodeBlockRun(runKey)
   const runTerminal = runState?.status === 'running' ? runState.terminal : undefined
   // A paired host's PTY streams through its mirror id; this app's own by the id it reported.
@@ -132,6 +138,9 @@ function NativeChatCodeFence({
     false
   )
   const running = runState?.status === 'running'
+  // Play runs what is shown, so a runnable block always wraps: none of it scrolls out of view.
+  const offersRun = Boolean(canRun && host && worktreeId && script)
+  const wrapsLines = wrapped || offersRun
   const actions = code ? (
     <>
       {canRun && host && worktreeId && script ? (
@@ -141,7 +150,9 @@ function NativeChatCodeFence({
         />
       ) : null}
       {updateHost && script ? <NativeChatCodeRunUpdateButton host={updateHost} /> : null}
-      <NativeChatCodeWrapButton wrapped={wrapped} onToggle={() => setWrapped(!wrapped)} />
+      {offersRun ? null : (
+        <NativeChatCodeWrapButton wrapped={wrapped} onToggle={() => setWrapped(!wrapped)} />
+      )}
       <NativeChatCopyButton
         platformLineEndings
         text={withoutRenderedCodeNewline(code)}
@@ -198,7 +209,7 @@ function NativeChatCodeFence({
         hidden={previewing}
         className={cn(
           'scrollbar-sleek m-0 max-w-full font-mono text-chat-code text-chat-code-foreground',
-          wrapped ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : 'overflow-x-auto',
+          wrapsLines ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : 'overflow-x-auto',
           // Margin, not padding: overflowing text scrolls under padding, so only a margin keeps it out from under the actions.
           htmlDocument
             ? 'px-3 pt-0.5 pb-3'
