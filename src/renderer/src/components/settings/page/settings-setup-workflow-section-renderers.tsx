@@ -12,6 +12,7 @@ import { ServerOrcaAccountPane } from '../accounts/orca/ServerOrcaAccountPane'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 import { SettingsSetupGuidePane } from '../setup-guide/SettingsSetupGuidePane'
 import { ShareSkillsSettingsPane } from '../skills/sharing/ShareSkillsSettingsPane'
+import { ClaudePluginsSettingsPane } from '../skills/claude-plugins/ClaudePluginsSettingsPane'
 import { SettingsSection } from '../section-layout/SettingsSection'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -263,6 +264,28 @@ export function renderShareSkillsSettingsSection(
     >
       {view.isSectionMounted('share-skills') ? (
         <ShareSkillsSettingsPane hostScope={context.model.settingsHostScope} />
+      ) : null}
+    </SettingsSection>
+  )
+}
+
+export function renderClaudePluginsSettingsSection(
+  context: SettingsRenderContext,
+  t: Translate = translate
+): React.JSX.Element {
+  const { navigation, view } = context
+  return (
+    <SettingsSection
+      id="claude-plugins"
+      title={t('settings.claudePlugins.title', 'Claude Code Plugins')}
+      description={t(
+        'settings.claudePlugins.description',
+        'Install, update and turn on Claude Code plugins and their marketplaces.'
+      )}
+      searchEntries={navigation.getSectionSearchEntries('claude-plugins')}
+    >
+      {view.isSectionMounted('claude-plugins') ? (
+        <ClaudePluginsSettingsPane hostScope={context.model.settingsHostScope} />
       ) : null}
     </SettingsSection>
   )
