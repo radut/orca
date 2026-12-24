@@ -3,6 +3,7 @@ import {
   diffCommentSendKey,
   isNoteInFlight
 } from '@/components/notes/delivery/notes-send-in-flight'
+import type { AiReviewNoteTag } from '../../../../../shared/ai-review/ai-review-types'
 import { createStore, host, note, OWNER, shown, WT } from './diff-comment-host.test-fixture'
 
 type ToastOptions = { action?: { label: string; onClick: () => void } }
@@ -138,4 +139,82 @@ describe('removing delivered review notes', () => {
     ])
     expect(host.notes.map((n) => n.body)).toEqual(['Edited mid-send'])
   })
+  it('shows the finding the host handed over from a note a reviewer joined after capture', async () => {
+    const tag: AiReviewNoteTag = {
+      runId: 'r',
+      reviewerId: 'x',
+      reviewerLabel: 'X',
+      severity: 'nit',
+      title: 't'
+    }
+    const captured = { ...note('a'), aiReview: tag }
+    const joinedTag: AiReviewNoteTag = {
+      ...tag,
+      also: [{ reviewerId: 'y', reviewerLabel: 'Y', severity: 'nit', title: 'u', body: 'Joined' }]
+    }
+    const store = createStore([{ ...captured, aiReview: joinedTag }, note('b')])
+
+    expect(await store.getState().clearDeliveredDiffComments(OWNER, [captured])).toBe(true)
+
+    expect(shown(store).map((n) => [n.id, n.body, n.aiReview?.reviewerId])).toEqual([
+      ['a:1', 'Joined', 'y'],
+      ['b', 'Sample note b', undefined]
+    ])
+    expect(shown(store)).toEqual(host.notes)
+  })
+
+  it('shows the host’s later note of a cleaned note’s chain', async () => {
+    const tag: AiReviewNoteTag = {
+      runId: 'r',
+      reviewerId: 'x',
+      reviewerLabel: 'X',
+      severity: 'nit',
+      title: 't'
+    }
+    const stale = { ...note('n'), aiReview: tag }
+    const handOver = { root: 'n', from: 'n:1', count: 2, reviewerIds: ['z'] }
+    const later = { ...note('n:2', 'Later'), aiReview: { ...tag, reviewerId: 'z', handOver } }
+    const store = createStore([stale])
+    host.notes = [later]
+
+    expect(await store.getState().clearDeliveredDiffComments(OWNER, [stale])).toBe(true)
+
+    expect(shown(store).map((n) => n.id)).toEqual(['n:2'])
+  })
+
+  it.each(['deleteDiffComment', 'deleteDiffCommentsByIds'] as const)(
+    'does not bring back a successor removed by %s while the cleanup waited',
+    async (remove) => {
+      const tag: AiReviewNoteTag = {
+        runId: 'r',
+        reviewerId: 'x',
+        reviewerLabel: 'X',
+        severity: 'nit',
+        title: 't'
+      }
+      const sent = { ...note('n'), aiReview: tag }
+      const handOver = { root: 'n', from: 'n', count: 1, reviewerIds: ['y'] }
+      const successor = {
+        ...note('n:1', 'Joined'),
+        aiReview: { ...tag, reviewerId: 'y', handOver }
+      }
+      const store = createStore([sent, successor])
+      const release = Promise.withResolvers<void>()
+      host.gate = async (updates) => {
+        if (updates.deliveredDiffCommentSnapshots) {
+          await release.promise
+        }
+      }
+      const clearing = store.getState().clearDeliveredDiffComments(OWNER, [sent])
+      const removing =
+        remove === 'deleteDiffComment'
+          ? store.getState().deleteDiffComment(OWNER, 'n:1')
+          : store.getState().deleteDiffCommentsByIds(OWNER, ['n:1'])
+      release.resolve()
+      await clearing
+      await removing
+      expect(shown(store)).toEqual([])
+      expect(host.notes).toEqual([])
+    }
+  )
 })
