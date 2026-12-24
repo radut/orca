@@ -24,6 +24,7 @@ import type { AutomationRunObservation, AutomationRunScope } from './use-automat
 import { toAutomationOwnerPrecondition } from '../../../src/shared/automations/ownership/automation-owner-precondition'
 import { automationRunStatusLabel, runMatchesOutcome } from './automation-run-presentation'
 import { automationRunPrecheckSkipText } from './automation-run-precheck-text'
+import { mobileRunSessionText } from './run-session-copy'
 
 // On an automation's page its name would repeat on every row, so the status leads there.
 const AutomationRunRow = memo(function AutomationRunRow(props: {
@@ -42,6 +43,7 @@ const AutomationRunRow = memo(function AutomationRunRow(props: {
       : run.trigger === 'event'
         ? sayAutomationRunEnglish(automationRunEventSourceKey(run))
         : t('automations.mobile.scheduled', 'Scheduled')
+  const session = mobileRunSessionText(run.session, props.now, t, intlLocale)
   const summary = props.ownPage ? trigger : `${status} · ${trigger}`
   const precheck = automationRunPrecheckSkipText(run, t)
   const label = t('automations.mobile.runSummary', '{{title}}, {{status}}, {{date}}', {
@@ -52,7 +54,7 @@ const AutomationRunRow = memo(function AutomationRunRow(props: {
   return (
     <ListRow
       title={props.ownPage ? status : run.title}
-      subtitle={summary}
+      subtitle={session ? `${summary} · ${session}` : summary}
       subtitleLines={1}
       detail={
         precheck ? (

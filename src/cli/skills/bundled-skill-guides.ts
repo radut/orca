@@ -1169,6 +1169,8 @@ const ORCA_CLI_MESSAGES_REFERENCE_MARKDOWN = [
   "",
   "A chat has no terminal handle, so only the first works on it. The second names a whole tab, the third one pane of a split tab.",
   "",
+  "`terminal close` does not close a chat either. `ORCA chat close --session <sessionId> --json`, with the session id `agent launch` printed, does what closing its tab by hand does: a running agent stops, and the chat stays in Session History. It never defaults to the chat it runs in.",
+  "",
   "## After you send",
   "",
   "- A warning that starts with `Queued.` means the mail is stored and waits; sending again makes a second message. A `check` command in it is for that agent's own terminal; if you run it, you take its mail.",
