@@ -91,6 +91,10 @@ export function createRepoUpdateSchema<T extends Readonly<Record<string, z.ZodTy
       forkSyncMode: z.enum(['ask', 'safe-auto', 'off']).optional(),
       agentWorkspaceTrust: z.enum(['pre-trust', 'agent-asks']).nullable().optional(),
       toolAllowlist: z.unknown().transform(normalizeRepoToolAllowlist).optional(),
+      agentSandbox: z
+        .object({ network: z.enum(['allow', 'local-only']) })
+        .nullable()
+        .optional(),
       externalWorktreeVisibility: z.enum(['hide', 'show']).nullable().optional(),
       externalWorktreeVisibilityPromptDismissedAt: z.number().finite().optional(),
       externalWorktreeInboxBaselinePaths: z.array(z.string()).optional(),

@@ -10,6 +10,7 @@ import { normalizeGhAccountBinding } from '../../../../shared/github/accounts/ac
 import { normalizeJiraProjectReference } from '../../../../shared/jira/jira-project-reference'
 import { sanitizeAgentWorkspaceTrustDecision } from '../../../../shared/agent-launch/permissions/agent-workspace-trust-decision'
 import { findRepoForHost, isSameRepoTarget, repoMatchesHostIdentity } from './repo-host-identity'
+import { mergeAgentSandbox } from './repo-update-agent-sandbox'
 import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-host-identity'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -198,6 +199,7 @@ export function createRepoUpdateActions(
                 browserProfileId,
                 claudeAccountId,
                 codexAccountId,
+                agentSandbox,
                 ...updatesWithoutClearSentinels
               } = sanitizedUpdates
               mergedRepo = { ...mergedRepo, ...updatesWithoutClearSentinels }
@@ -257,6 +259,7 @@ export function createRepoUpdateActions(
                 mergedRepo = { ...mergedRepo, browserProfileId }
               }
               mergedRepo = withAgentAccountPins(mergedRepo, { claudeAccountId, codexAccountId })
+              mergedRepo = mergeAgentSandbox(mergedRepo, agentSandbox)
               return s.githubSourceCollections?.adopt(mergedRepo) ?? mergedRepo
             })
             return {
