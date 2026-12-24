@@ -1,4 +1,5 @@
 import type { MobileDiffReviewMutation } from '../../../../shared/file-review/diff-comment-types'
+import type { WithAgentAccountPinUpdates } from '../../../../shared/agent-accounts/agent-account-pin'
 import { createRepoRowExecutionHostLookup } from '../../../../shared/execution-host/worktree-execution-host-resolution'
 import type { GitPushTarget, WorkspaceBotOwner, Worktree } from '../../../../shared/worktree/types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
@@ -30,7 +31,7 @@ import type { CrossStoreParentRef } from '../../../../shared/worktree/lineage-ty
 import { LINEAGE_PARENT_CHANGED } from '../../../../shared/worktree/lineage-parent-changed'
 import type { ResolvedWorktree } from '../catalog/runtime-worktree-path-identity'
 
-type Updates = Omit<Partial<WorktreeMeta>, 'pushTarget'> & {
+type Updates = WithAgentAccountPinUpdates<Omit<Partial<WorktreeMeta>, 'pushTarget'>> & {
   pushTarget?: GitPushTarget | null
   handedOverBotOwner?: WorkspaceBotOwner
   lineage?: {
@@ -94,9 +95,10 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
   }
   const clearPushTarget =
     Object.hasOwn(metaUpdates, 'pushTarget') && metaUpdates.pushTarget === null
-  const normalized: Partial<WorktreeMeta> = clearPushTarget
-    ? { ...metaUpdates, pushTarget: undefined }
-    : (metaUpdates as Partial<WorktreeMeta>)
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a null account pin must reach mergeWorktreeMetaForWrite, which clears it; omitUndefinedProperties would drop undefined.
+  const normalized = (
+    clearPushTarget ? { ...metaUpdates, pushTarget: undefined } : metaUpdates
+  ) as Partial<WorktreeMeta>
   const persisted: Partial<WorktreeMeta> = omitUndefinedProperties(
     normalized.displayName !== undefined
       ? {
