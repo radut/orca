@@ -102,6 +102,16 @@ export function registerMainProcessIpcHandlers(): void {
   })
   ipcMain.handle('ui:consumePendingSkillShare', () => state.deepLinks.consumeSkillShare())
   ipcMain.handle('ui:consumePendingBotLink', async () => {
+    // A port share rides the bot link's doorbell but needs no bots: a paired desktop opens it too.
+    const portShare = state.deepLinks.consumePortShare()
+    if (portShare) {
+      const { resolvePortShareEnvironment } = await import('../ports/port-share-link-open')
+      return {
+        kind: 'port-share',
+        port: portShare.port,
+        environmentId: await resolvePortShareEnvironment(portShare)
+      }
+    }
     const { areHostBotsEnabled } = await import('../bots/bot-team-policy')
     // Bots off: the link only brings Orca forward.
     if (!areHostBotsEnabled(state.store?.getSettings())) {
