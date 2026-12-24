@@ -6066,7 +6066,9 @@
         "dd94111c18": "Collapse all",
         "openFileOnGitHub": "Open file on GitHub",
         "review": "Review",
-        "reviewOnGitHub": "Review on GitHub"
+        "reviewOnGitHub": "Review on GitHub",
+        "addEvidence": "Add evidence",
+        "addEvidenceHint": "Add screenshots or videos to the Verification section"
       },
       "QuickOpen": {
         "1dbd3f59ff": "Move",
@@ -31761,6 +31763,8 @@
     "imageUploadFailed": "Could not attach image: {{message}}",
     "imageUploadError": "GitHub could not upload this image.",
     "waitForImageUploads": "Wait for images to finish uploading, then retry Create PR.",
+    "evidenceNoRepo": "Open this GitHub repository before adding evidence.",
+    "evidenceUploadFailed": "Could not attach {{name}}: {{message}}",
     "hiddenComment": {
       "abuse": "Comment by {{author}} marked as abuse",
       "duplicate": "Comment by {{author}} marked as duplicate",
