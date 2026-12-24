@@ -336,6 +336,7 @@ export function MobileNativeChatOverlayContent({
                         controller.nativeChatAcceptsImages,
                         images.attachImage
                       )}
+                      onAttachFiles={images.attachFiles}
                       attachments={images.attachments}
                       onRemoveAttachment={images.removeAttachment}
                       isAttaching={images.isAttaching}
