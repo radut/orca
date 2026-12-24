@@ -4,9 +4,11 @@ import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environm
 import { OrcaRuntimeWithWindowlessReadMarks } from '../../client/runtime-windowless-read-marks'
 import { getWorkerTerminalAutoReleaseScheduler } from '../../orchestration/terminal-authority/release/worker-terminal-auto-release-scheduler'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { AgentActivityOrchestrationResult } from '../../../../shared/rpc-contract/agent-activity/agent-activity-params'
 import { createAgentOrchestrationChangeNotice } from './agent-orchestration-change-notice'
 import { AgentOrchestrationSnapshotRevision } from './agent-orchestration-snapshot-revision'
+import { noteFlowSessionWorkersChanged, resumeFlowRunsOnce } from '../../../flows/flow-session-hook'
 import { retireStrandedWorkerMailMonitor } from '../../orchestration/workers/reports/unread-worker-mail-bounce'
 
 // Keyed by runtime, not a field: the database can open while the runtime is still constructing.
@@ -42,6 +44,13 @@ export abstract class OrcaRuntimeWithOrchestrationDatabaseBinding extends OrcaRu
   }
 
   protected bindWorkerTerminalAutoRelease(db: OrchestrationDb): void {
+    resumeFlowRunsOnce(this, async () => {
+      const { flowServices } = await import('../../../flows/flow-runtime')
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this abstract base is only ever instantiated as OrcaRuntimeService, its sole concrete subclass.
+      const runtime = this as unknown as OrcaRuntimeService
+      const { runner } = await flowServices(runtime)
+      await runner.resume()
+    })
     // A worker can settle with no agent phase change (a failed start, a release); bots re-read.
     db.workerStatusListener = (dispatchId, change) => {
       if (change === 'progress' && dispatchId !== null) {
@@ -69,6 +78,7 @@ export abstract class OrcaRuntimeWithOrchestrationDatabaseBinding extends OrcaRu
       }
     }
     db.sessionWorkersListener = (sessionId) => {
+      noteFlowSessionWorkersChanged(this, sessionId)
       this.notifier?.orchestrationSessionWorkersChanged?.(sessionId)
       this.emitClientEvent({ type: 'orchestrationSessionWorkersChanged', sessionId })
     }
