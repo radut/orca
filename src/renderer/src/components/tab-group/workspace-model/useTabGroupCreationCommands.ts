@@ -9,13 +9,17 @@ import {
   ensureSimulatorTab,
   getSimulatorTabForWorktree
 } from '@/lib/simulator/tabs/ensure-simulator-tab'
-import { buildDuplicatedBrowserTabOptions } from '@/lib/browser/workspace/duplicate-browser-tab-options'
+import {
+  buildDuplicatedBrowserTabOptions,
+  resolveDuplicatedRemoteBrowserProfileId
+} from '@/lib/browser/workspace/duplicate-browser-tab-options'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { browserWorkspaceHasRemoteOwner } from '@/runtime/browser/ownership/remote-browser-tab-ownership'
 import { getClientCreationActionPolicy } from '@/lib/workspace/creation/surface-policy/client-creation-action-policy'
 import { useTranslate } from '@/i18n/use-translate'
 import type { TabGroupWorktreeSnapshot } from './useTabGroupItemProjections'
 import { appStoreActions } from '@/store/actions'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 export function useTabGroupCreationCommands({
   groupId,
@@ -34,7 +38,7 @@ export function useTabGroupCreationCommands({
   return {
     newBrowserTab: () => {
       void openNewBrowserTabInActiveWorkspace(groupId).catch((error) => {
-        toast.error(error instanceof Error ? error.message : String(error))
+        toast.error(errorMessage(error))
       })
     },
     newSimulatorTab: worktreeState.mobileEmulatorEnabled
@@ -47,7 +51,7 @@ export function useTabGroupCreationCommands({
             placement: 'rightSplit',
             targetGroupId: groupId
           }).catch((error) => {
-            toast.error(error instanceof Error ? error.message : String(error))
+            toast.error(errorMessage(error))
           })
         }
       : undefined,
@@ -77,7 +81,7 @@ export function useTabGroupCreationCommands({
             worktreeId,
             environmentId: runtimeEnvironmentId,
             url: source.url,
-            profileId: source.sessionProfileId,
+            profileId: resolveDuplicatedRemoteBrowserProfileId(state, source),
             targetGroupId: groupId,
             clientAfterTabId: sourceUnifiedTabId
           })
@@ -98,7 +102,7 @@ export function useTabGroupCreationCommands({
           afterTabId: sourceUnifiedTabId
         })
       })().catch((error) => {
-        toast.error(error instanceof Error ? error.message : String(error))
+        toast.error(errorMessage(error))
       })
     },
     // Why: target the owning group explicitly; the "+" menu can fire from an unfocused panel without updating global group focus.

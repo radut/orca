@@ -3,10 +3,12 @@ import {
   GIT_WRITE_RPC_METHODS,
   GIT_WRITE_RPC_RESPONSE_TIMEOUT_MS
 } from '../../../../src/shared/git/commands/git-write-rpc-timeout'
+import { errorMessage } from '../../../../src/shared/errors/error-message'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import type { RpcSuccess } from '../../transport/rpc/rpc-wire-types'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { translate } from '../../i18n/mobile-i18n'
+import { hostCopyCodedText } from '../../session/native-chat/host-copy-text'
 import { gitStatusHostPayloadSchema, gitUpstreamStatusSchema } from './git-status-reply-schema'
 import { isMobileGitUnavailable } from '../changes/mobile-git-status'
 import type { MobileGitUpstreamStatus } from './git-status-reply-schema'
@@ -58,8 +60,11 @@ export function useMobileGitRequests({ client, connState, worktreeId }: Params) 
       const result = await sendGitRequest<GitCommitResult>('git.commit', { message })
       if (!result || result.success !== true) {
         throw new Error(
-          result?.error ||
-            translate('sourceControl.useMobileGitRequests.commitFailed', 'Commit failed')
+          hostCopyCodedText(
+            result?.errorCode,
+            result?.error ||
+              translate('sourceControl.useMobileGitRequests.commitFailed', 'Commit failed')
+          )
         )
       }
       return result
@@ -89,10 +94,10 @@ async function readUpstreamStatusForSync(
 ): Promise<MobileGitUpstreamStatus> {
   let reply: unknown
   try {
-    reply = await sendGitRequest('git.upstreamStatus')
+    reply = await sendGitRequest('git.upstreamStatus', { divergedProbeMode: 'fast' })
   } catch (err) {
     const code = err instanceof Error ? (err as GitRequestError).code : undefined
-    const message = err instanceof Error ? err.message : String(err)
+    const message = errorMessage(err)
     if (!isMobileGitUnavailable(code, message)) {
       throw err
     }

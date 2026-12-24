@@ -5,7 +5,6 @@ import { MARKDOWN_DOCUMENT_LISTING_ERROR_MESSAGE } from '../../../../../../share
 import { useAppStore } from '@/store/index'
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
-import '@/lib/workspace/ownership/connection-context'
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
 import { statRuntimePath } from '@/runtime/files/metadata/runtime-file-metadata-client'
 import { acquireEditorFileOperation } from '@/lib/editor/file-operations/editor-file-operation-owner'
@@ -149,7 +148,8 @@ export function useMarkdownDocuments(
         settledListingRef.current = { requestId, documents }
         setSnapshot({ key: scopeKey, documents })
       } catch (err) {
-        const capacityExceeded = readIpcErrorDetail(err) === MARKDOWN_DOCUMENT_LISTING_ERROR_MESSAGE
+        const errorDetail = readIpcErrorDetail(err)
+        const capacityExceeded = errorDetail === MARKDOWN_DOCUMENT_LISTING_ERROR_MESSAGE
         if (!capacityExceeded) {
           console.error('Failed to list markdown documents:', err)
         }
@@ -160,12 +160,11 @@ export function useMarkdownDocuments(
         // The index is optional when opening or saving a Markdown file.
         if (!capacityExceeded) {
           toast.error(
-            err instanceof Error
-              ? err.message
-              : translate(
-                  'auto.components.editor.useMarkdownDocuments.listFailed',
-                  'Failed to list Markdown documents.'
-                )
+            errorDetail ??
+              translate(
+                'auto.components.editor.useMarkdownDocuments.listFailed',
+                'Failed to list Markdown documents.'
+              )
           )
         }
         settledListingRef.current = null
