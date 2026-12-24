@@ -1,6 +1,13 @@
 // The phone's one way to say when a usage limit lifts, for agent rows, Home and chat.
 import type { UsageLimitStop } from '../../../src/shared/bots/bot-usage-limit-stop'
 import type { Translate } from '../i18n/mobile-i18n'
+import { uiDateTimeFormat } from '../i18n/ui-intl-locale'
+import {
+  CLOCK_TIME,
+  SHORT_MONTH_DAY,
+  SHORT_WEEKDAY_TIME,
+  type RegionalDateTimeFormat
+} from '../../../src/shared/i18n/regional-date-time-format'
 
 const WEEK_MS = 6 * 24 * 60 * 60_000
 
@@ -15,23 +22,19 @@ export function createMobileUsageLimitClock(
   intlLocale: string
 ): (at: number) => string {
   const today = new Date(now).toDateString()
-  let time: Intl.DateTimeFormat | undefined
-  let weekday: Intl.DateTimeFormat | undefined
-  let date: Intl.DateTimeFormat | undefined
+  let time: RegionalDateTimeFormat | undefined
+  let weekday: RegionalDateTimeFormat | undefined
+  let date: RegionalDateTimeFormat | undefined
   return (at) => {
     if (new Date(at).toDateString() === today) {
-      time ??= new Intl.DateTimeFormat(intlLocale, { hour: 'numeric', minute: '2-digit' })
+      time ??= uiDateTimeFormat(CLOCK_TIME, intlLocale)
       return time.format(at)
     }
     if (Math.abs(at - now) < WEEK_MS) {
-      weekday ??= new Intl.DateTimeFormat(intlLocale, {
-        weekday: 'short',
-        hour: 'numeric',
-        minute: '2-digit'
-      })
+      weekday ??= uiDateTimeFormat(SHORT_WEEKDAY_TIME, intlLocale)
       return weekday.format(at)
     }
-    date ??= new Intl.DateTimeFormat(intlLocale, { month: 'short', day: 'numeric' })
+    date ??= uiDateTimeFormat(SHORT_MONTH_DAY, intlLocale)
     return date.format(at)
   }
 }

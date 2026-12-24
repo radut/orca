@@ -23,7 +23,7 @@ import {
 } from '../../components/list/ListGroup'
 import { SwipeRowActions } from '../../components/list/SwipeRowActions'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
-import { intlLocaleFor } from '../../i18n/ui-intl-locale'
+import { intlLocaleFor, uiDateTimeFormat } from '../../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import { SettingsEmptyRow, SettingsSection } from '../../settings/settings-screen-frame'
 import { radii, spacing } from '../../theme/mobile-theme'
@@ -34,6 +34,7 @@ import { MobileBotTextButton } from '../MobileBotTextButton'
 import { botMemoryEdit, botMemoryForget, interpretBotMemoryEdit } from './bot-memory-operations'
 import { MobileBotMemoryHistory } from './MobileBotMemoryHistory'
 import type { BotMemoryTopic, BotMemoryTopics } from './use-bot-home-files'
+import { SHORT_MONTH_DAY } from '../../../../src/shared/i18n/regional-date-time-format'
 
 // A file name, never translated.
 const MEMORY_FILE = 'MEMORY.md'
@@ -63,9 +64,7 @@ function saveBotMemory(
 
 function shortDate(date: string, intlLocale: string): string {
   const [year, month, day] = date.split('-').map(Number)
-  return new Intl.DateTimeFormat(intlLocale, { month: 'short', day: 'numeric' }).format(
-    new Date(year, month - 1, day)
-  )
+  return uiDateTimeFormat(SHORT_MONTH_DAY, intlLocale).format(new Date(year, month - 1, day))
 }
 
 function factMeta(
