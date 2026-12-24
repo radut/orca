@@ -24,6 +24,7 @@ export function NativeChatHostSwitchSetting({
     | 'nativeChatBackgroundCompaction'
     | 'nativeChatClaudeArtifactTool'
     | 'nativeChatAgentAutoRestart'
+    | 'botAutoCloseFinishedChats'
   label: string
   description: string
   ariaLabel: string

@@ -5,7 +5,10 @@ import type { VoiceSettings } from '../../../shared/speech/speech-types'
 
 /** The settings the runtime reads through RuntimeStore.getSettings(). */
 export type RuntimeStoreSettings = Partial<
-  Pick<GlobalSettings, 'uiLanguage' | 'customAcpAgents' | 'defaultCustomAcpAgent'>
+  Pick<
+    GlobalSettings,
+    'uiLanguage' | 'customAcpAgents' | 'defaultCustomAcpAgent' | 'botAutoCloseFinishedChats'
+  >
 > & {
   agentCliUpdateMode?: GlobalSettings['agentCliUpdateMode']
   checkAgentCliUpdates?: boolean
