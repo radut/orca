@@ -32,11 +32,12 @@ import { sealSource } from './worker-move-seal-source'
 import { confirmMoveBasis } from './worker-move-basis'
 import { claimLease, federationLeases, releaseFailedMoveLease } from './worker-move-leases'
 import { ARCHIVE_HERE, relayTurnForMove, type RelayedTurn } from './session-archive-relay'
-import { noticeWorkerMoved } from './worker-move-notice'
+import { leftOnSource, noticeWorkerMoved } from './worker-move-notice'
 import { reattachAfterMove } from './worker-move-attachments'
 import { requireLostSource, requireDifferentTargetOrRecreatedPod } from './worker-move-lost-source'
 import { requireOwnMove, takeOverStuckReplacement } from './worker-move-stuck-resume'
 import {
+  moveTargetOs,
   requireMoveTarget,
   requireTargetProject,
   resolveMoveRepo
@@ -195,14 +196,11 @@ async function runMove(
         target,
         repo: params.repo
       })
-      await sealSource(
-        runtime,
-        source,
-        params.dispatch,
-        move.generation,
-        params.force === true,
-        basis
-      )
+      await sealSource(runtime, source, params.dispatch, move.generation, {
+        force: params.force === true,
+        basis,
+        targetOs: await moveTargetOs(runtime, target)
+      })
       setTaskMovePhase(db, source.taskId, move.generation, 'sealed')
       unsealed = false
     }
@@ -261,7 +259,8 @@ async function runMove(
       turn: relayed?.turn ?? null
     })
     reattachAfterMove(ctx, params, move, moved, kind)
-    return { moved: true, from: params.dispatch, dispatchId: moved, to: params.to, receipt }
+    const moveReceipt = { moved: true, from: params.dispatch, dispatchId: moved, to: params.to }
+    return { ...moveReceipt, receipt, ...leftOnSource(sourceName(runtime, source), relayed) }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     failTaskMove(db, source.taskId, move.generation, message, null)
