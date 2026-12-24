@@ -24,10 +24,16 @@ import type {
 } from './opencode-prompt-failure-result'
 import type {
   CodexGoneRunRolloutRead,
-  CodexStateThreadInfo
+  CodexStateThreadInfo,
+  ForeignSqliteReaderKind
 } from './foreign-sqlite-reader-protocol'
 import type { CodexStateDbBackfillRead } from './codex-state-db-backfill-result'
 import type { SiteCookieSourceRead } from './browser-site-cookie-source-result'
+import {
+  parseVibeKanbanSnapshotRead,
+  vibeKanbanSnapshotReadFailure,
+  type VibeKanbanSnapshotRead
+} from './vibe-kanban-snapshot-result'
 import type { CodexStateDbIndexedThreadsResult } from '../codex/history/index/codex-state-db'
 
 function defaultWorkerFactory(): Worker {
@@ -96,8 +102,21 @@ export function readCodexStateDbIndexedThreadsFromWorker(request: {
   return sharedClient.readCodexStateDbIndexedThreads(request)
 }
 
-// Its own lane, outside the shared reader client: no other read queues behind this write.
+// Lanes outside the shared reader client, each with its own worker: no other read queues behind them.
+function ownLane<T>(
+  kind: ForeignSqliteReaderKind,
+  parse: (value: unknown) => T | null,
+  failure: () => T
+): ForeignSqliteReaderLane<T> {
+  return new ForeignSqliteReaderLane(kind, parse, failure, {
+    workerFactory: defaultWorkerFactory,
+    log: (message) => console.warn(message),
+    timeoutMs: READ_TIMEOUT_MS[kind],
+    idleTeardownMs: DEFAULT_IDLE_TEARDOWN_MS
+  })
+}
 let codexThreadProviderAdopt: ForeignSqliteReaderLane<boolean> | null = null
+let vibeKanbanSnapshot: ForeignSqliteReaderLane<VibeKanbanSnapshotRead> | null = null
 
 /** Sets a moved Codex thread's provider to the home's own, in the worker: an open can wait on a
  *  WAL rebuild or a busy writer. */
@@ -106,21 +125,33 @@ export function adoptCodexThreadProviderInWorker(request: {
   sqliteHomeEnv: string | null
   threadId: string
 }): Promise<boolean> {
-  codexThreadProviderAdopt ??= new ForeignSqliteReaderLane(
+  codexThreadProviderAdopt ??= ownLane(
     'codexThreadProviderAdopt',
     (value: unknown) => (typeof value === 'boolean' ? value : null),
-    () => false,
-    {
-      workerFactory: defaultWorkerFactory,
-      log: (message) => console.warn(message),
-      timeoutMs: READ_TIMEOUT_MS.codexThreadProviderAdopt,
-      idleTeardownMs: DEFAULT_IDLE_TEARDOWN_MS
-    }
+    () => false
   )
   return codexThreadProviderAdopt.read(JSON.stringify(request), (id) => ({
     id,
     kind: 'codexThreadProviderAdopt',
     ...request
+  }))
+}
+
+/** `reposOnly` skips tasks and workspaces, for the sidebar's setup-script check. */
+export function readVibeKanbanSnapshotFromWorker(
+  dbPath: string,
+  reposOnly: boolean
+): Promise<VibeKanbanSnapshotRead> {
+  vibeKanbanSnapshot ??= ownLane(
+    'vibeKanbanSnapshot',
+    parseVibeKanbanSnapshotRead,
+    vibeKanbanSnapshotReadFailure
+  )
+  return vibeKanbanSnapshot.read(JSON.stringify([dbPath, reposOnly]), (id) => ({
+    id,
+    kind: 'vibeKanbanSnapshot',
+    dbPath,
+    reposOnly
   }))
 }
 
