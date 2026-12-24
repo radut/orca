@@ -281,7 +281,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                     />
                   ) : (
                     <NativeChatRowActionsProvider
-                      pane={activeProps}
+                      pane={{ ...activeProps, transport }}
                       chat={submits.rows}
                       {...{ forks, messages: controller.messages }}
                     >

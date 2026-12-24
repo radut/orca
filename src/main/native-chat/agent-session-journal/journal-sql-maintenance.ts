@@ -71,6 +71,7 @@ import type {
   JournalConnectorReplyFill,
   JournalConnectorReplyKey
 } from '../../../shared/agent-session/journal/journal-connector-reply'
+import { writeJournalCardState, type JournalCardStateWrite } from './card-state/journal-card-state'
 
 /** Operations the background pass runs a bounded page at a time. */
 export type JournalPagedMaintenanceKind =
@@ -128,6 +129,7 @@ export type JournalSqlMaintenance =
   | { kind: 'connector-replies-release'; claimMessageId: string }
   | { kind: 'connector-replies-retry-hold'; rows: JournalConnectorReplyRetryRows }
   | { kind: 'connector-replies-acknowledge'; acknowledgement: JournalConnectorAcknowledgement }
+  | { kind: 'card-state-write'; write: JournalCardStateWrite }
 
 export type JournalSqlProjectionState = JournalDomainImportState
 
@@ -266,6 +268,8 @@ export function applyJournalSqlMaintenance(
         kind: 'connector-reply-acknowledgements',
         keys: updateJournalConnectorAcknowledgement(db, operation.acknowledgement)
       }
+    case 'card-state-write':
+      return writeJournalCardState(db, operation.write)
     case 'import-page':
       return insertJournalDomainImportPage(db, operation.target, operation.page)
     case 'import-finish':
