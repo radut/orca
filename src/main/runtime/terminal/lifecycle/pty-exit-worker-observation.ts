@@ -1,3 +1,4 @@
+import type { AgentProcessIdentity } from '../../../../shared/agent-status/process/agent-process-presence'
 import { RuntimePtyExitSurfaceReads } from './pty-exit-surface-reads'
 import type { PtyIncarnationId } from '../../../../shared/terminal/pty/lifecycle/pty-incarnation'
 import {
@@ -11,10 +12,8 @@ import {
   observeTerminalWorkerExit,
   type TerminalWorkerExit
 } from '../../orchestration/workers/lifecycle/worker-exit-observation'
-import {
-  releaseEndedExternalWorkerTerminals,
-  type TerminalExitFacts
-} from '../../orchestration/workers/lifecycle/external-worker-terminal-exit'
+import { releaseEndedExternalWorkerTerminals } from '../../orchestration/workers/lifecycle/external-worker-terminal-exit'
+import type { TerminalExitFacts } from '../../orchestration/workers/lifecycle/external-worker-terminal-exit'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import type { WorkerGone } from '../../orchestration/workers/turn-stops/worker-presence-report'
 import { retireCoordinatorPaneRuns } from '../../orchestration/db/runs/retired-coordinator-runs'
@@ -209,7 +208,7 @@ export abstract class RuntimePtyExitWorkerObservation extends RuntimePtyExitSurf
 
   /** A pane's agent whose end the hook server proved (its process gone, its shell alone, or its
    *  own end hook) while its terminal stays open, so no PTY exit will tell its Dispatch. */
-  observeWorkerAgentExit(paneKey: string): void {
+  observeWorkerAgentExit(paneKey: string, _endedProcess?: AgentProcessIdentity): void {
     const handle = this.getTerminalHandleForPaneKey(paneKey)
     const ptyId = handle ? this.resolveLeafForHandle(handle)?.ptyId : undefined
     if (!ptyId) {
