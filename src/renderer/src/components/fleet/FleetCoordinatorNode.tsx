@@ -16,6 +16,7 @@ import { usePairedEnvironmentIds, type FleetCoordinatorRef } from './fleet-coord
 import { FleetWorkerGroups } from './FleetWorkerGroups'
 import { FleetWorkerRow } from './FleetWorkerRow'
 import { FleetRemoteHostRow } from './FleetRemoteHostRow'
+import { FleetHistorySection } from './FleetHistorySection'
 import { FleetHostWorkers } from './FleetHostWorkers'
 import { FleetHostAgentList, useHostAgentsLine } from './FleetHostAgents'
 import { useHostAgents } from './use-host-agents'
@@ -119,6 +120,7 @@ export function FleetCoordinatorNode({
           {self ? (
             <FleetHostWorkers host={self} actions={coordinator.actions} nowMs={nowMs} />
           ) : null}
+          <FleetHistorySection scope={{ kind: 'host', environmentId: 'local' }} />
           <FleetWorkerGroups
             tree={tree}
             renderEntry={(entry) => (
