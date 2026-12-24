@@ -75,6 +75,7 @@ describe('Claude chat resume on a desktop-managed WSL host', () => {
 describe('Claude structured launch account auth', () => {
   const router = (provenance: string) => ({
     systemDefaultHome: () => '/home/user/.claude',
+    userConfigDir: () => undefined,
     prepareLaunch: async () => ({
       configDir: '/homes/b',
       provenance,
@@ -91,5 +92,28 @@ describe('Claude structured launch account auth', () => {
     const systemEnv = { ...inherited }
     await prepareClaudeLaunchAccount(router('system'), systemEnv, '/saved')
     expect(systemEnv).toEqual(inherited)
+  })
+})
+
+describe('Claude launch pinned to an account System default holds', () => {
+  it('runs System default instead of the configured launch directory', async () => {
+    const router: Parameters<typeof prepareClaudeLaunchAccount>[0] = {
+      prepareLaunch: async () => ({
+        configDir: '/home/user/.claude',
+        envPatch: {},
+        provenance: 'system',
+        pinnedAccountId: 'pinned'
+      }),
+      userConfigDir: () => undefined,
+      systemDefaultHome: () => '/home/user/.claude'
+    }
+    const env: Record<string, string> = { CLAUDE_CONFIG_DIR: '/home/user/other-account' }
+
+    const recipe = await prepareClaudeLaunchAccount(router, env, '/saved', false, {
+      worktreeId: 'wt'
+    })
+
+    expect(recipe).toEqual({ route: 'system', home: '/home/user/.claude', configDir: null })
+    expect(env.CLAUDE_CONFIG_DIR).toBeUndefined()
   })
 })
