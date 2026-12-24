@@ -39,7 +39,7 @@ export function HostChatSettingsSection() {
       separatorInset={LIST_LEADING_INSET}
       footer={t(
         'settings.hostChatSettings.sectionFooter',
-        'Chats, workspaces and branch names are set on each computer and apply on every device.'
+        'Agent defaults, chats, workspaces and branch names are set on each computer and apply on every device.'
       )}
     >
       {hosts.map((host) => (
