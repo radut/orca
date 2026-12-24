@@ -83,13 +83,12 @@ import { peekBrowserHostRequestRegistry } from '../browser-host/leases/browser-h
 import { DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
 import { sharedHostOneLinkOn } from '../../bots/team-share/shared-host-one-link-switch'
 import { RELAY_LINK_LANES_CAPABILITY } from '../../../shared/remote-runtime/protocol/relay-link-lanes'
-import { darkSwitchRuntimeCapabilities } from '../construction/dark-switch-runtime-capabilities'
+import { fleetDashboardOn, switchedRuntimeCapabilities } from './runtime-status-fleet'
 import { supportsDurableTerminalPromptDelivery } from '../terminal/input/durable-terminal-prompt-delivery-support'
 import { RuntimeWorkspaceChangeEvents } from '../workspaces/catalog/runtime-workspace-change-events'
 import { BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY } from '../../../shared/bots/bot-item-version-capability'
-import { resolveAvailableWindowsTerminalShell } from '../../../shared/shell/launch/windows-terminal-shell'
-import { readCachedGitBashAvailability } from '../../pty/shell-startup/git-bash'
 import { buildRuntimeStatusDegradations } from './runtime-status-degradations'
+import { windowsTerminalShellStatus } from './runtime-status-windows-shell'
 
 export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEvents {
   private cachedCapabilitiesMask = -1
@@ -188,9 +187,11 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       // cliCapabilityMask holds bits 27 to 29. All 32 bits are used, so the next input needs its own key.
       (linkLanes ? 1 << 30 : 0) |
       (reconnectsWslHosts ? 1 << 31 : 0)
+    // The fleet inputs ride above the 32 bits (exact in a double), so the cache key sees them too.
+    const capabilitiesKey = capabilitiesMask + 2 ** 32 * (fleetDashboardOn(settings) ? 1 : 0)
 
     let capabilities = this.cachedCapabilities
-    if (capabilities === null || capabilitiesMask !== this.cachedCapabilitiesMask) {
+    if (capabilities === null || capabilitiesKey !== this.cachedCapabilitiesMask) {
       capabilities = RUNTIME_CAPABILITIES.filter(
         (capability) =>
           // The browser engine (an orcad's sidecar app may be older) holds the profiles these clear.
@@ -247,13 +248,13 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
         ...(hasRecipeVmWaker ? [HOST_RECIPE_VM_WAKE_CAPABILITY] : []),
         ...(reconnectsWslHosts ? [HOST_WSL_RECONNECT_CAPABILITY] : []),
         ...(desktopBrowserBridge ? [DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY] : []),
-        ...darkSwitchRuntimeCapabilities(),
+        ...switchedRuntimeCapabilities(settings),
         ...(linkLanes ? [RELAY_LINK_LANES_CAPABILITY] : []),
         // Dev/serve installs may lack or have a partial out/mobile-web; advertise only when manifest.json validates.
         ...(mobileWebBundle ? [MOBILE_WEB_BUNDLE_CAPABILITY] : [])
       )
       Object.freeze(capabilities)
-      this.cachedCapabilitiesMask = capabilitiesMask
+      this.cachedCapabilitiesMask = capabilitiesKey
       this.cachedCapabilities = capabilities
     }
 
@@ -275,11 +276,6 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       cause,
       this.canRecoverPersistentLocalPtysFn
     )
-    const gitBashAvailable =
-      process.platform === 'win32' ? readCachedGitBashAvailability() : undefined
-    const configuredShell = settings?.terminalWindowsShell ?? null
-    const terminalWindowsShell =
-      resolveAvailableWindowsTerminalShell(configuredShell, gitBashAvailable) ?? null
     const peerFingerprint = this.agentProjections.readPeerFingerprint()
     return {
       runtimeId: this.runtimeId,
@@ -299,8 +295,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       machineName: this.readMachineName(),
       ...(this.headlessServer ? { headlessServer: true as const } : {}),
       ...(peerFingerprint ? { peerFingerprint } : {}),
-      terminalWindowsShell,
-      ...(gitBashAvailable !== undefined ? { gitBashAvailable } : {}),
+      ...windowsTerminalShellStatus(settings?.terminalWindowsShell ?? null),
       floatingWorkspaceEnabled,
       protocolVersion: RUNTIME_PROTOCOL_VERSION,
       minCompatibleMobileVersion: MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION

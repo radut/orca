@@ -58,13 +58,19 @@ export function liveRailWorkerDetail(t: Translate, worker: LiveRailWorker): stri
   const failed = worker.state === 'failed' || worker.state === 'unexpected'
   const reason = failed ? worker.reason?.trim() : null
   const badge = workerDockActivityBadge(worker)
-  return (
-    reason ||
+  if (reason) {
+    return reason
+  }
+  const state =
     (worker.state === 'running' ? worker.progressNote?.trim() : null) ||
     (badge ? workerActivityBadgeLabel(badge, t) : null) ||
     workerStateWords(t, worker.state) ||
     t('chat.liveRail.working', 'Working')
-  )
+  // The host the scheduler placed it on, when one did.
+  const host = worker.placement?.host
+  return host
+    ? t('components.native-chat.workerDock.stateOnHost', '{{state}} · on {{host}}', { state, host })
+    : state
 }
 
 export function liveRailTaskName(t: Translate, task: LiveRailTask): string {
