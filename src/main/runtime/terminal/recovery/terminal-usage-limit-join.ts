@@ -187,6 +187,13 @@ export async function continueLimitedTerminal(
     isCurrent,
     canContinue
   })
+  // A pin set while the move waited stops it too, so its pane says why like one pinned before.
+  const pinnedDuringMove =
+    outcome.outcome === 'unmoved' &&
+    workspacePinnedOutcome(adapter, pane, limit, { turnEndedAt, now: deps.now() })
+  if (pinnedDuringMove) {
+    return pinnedDuringMove
+  }
   maybeRememberTerminalOnward(
     args.pendingOnwardByPane,
     paneKey,
