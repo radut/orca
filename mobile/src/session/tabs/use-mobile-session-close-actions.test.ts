@@ -16,9 +16,11 @@ import type { MobileSessionTab, SessionTabsResult } from './mobile-session-tabs'
 import {
   launchedSelection,
   pendingSelectionHandle,
+  withLaunchReply,
   type PendingSessionSelection
 } from './pending-session-selection'
 import { useMobileSessionCloseActions } from './use-mobile-session-close-actions'
+import { useMobileSessionTabSwitching } from './use-mobile-session-tab-switching'
 import { useMobileSessionTabApplication } from './use-mobile-session-tab-application'
 import { UNPUBLISHED_WORKTREE_PUBLICATION_EPOCH } from '../../../../src/shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { TerminalRecord } from '../../terminal/session/inventory/mobile-terminal-records'
@@ -524,4 +526,118 @@ it('preserves a newer desktop rename on older hosts without expectedName support
   } finally {
     session.cleanup()
   }
+})
+
+// Continue in chat closes the terminal before its chat exists; the close's neighbour must not win.
+it('opens the launched chat after its own close of the open tab', async () => {
+  const client = mountFixture<RpcClient>({
+    sendRequest: async (method: string) =>
+      method === 'session.tabs.close'
+        ? { id: '1', ok: true, result: { closed: true } }
+        : { id: '2', ok: true, result: {} },
+    getState: () => 'connected',
+    onStateChange: () => () => {},
+    getLastConnectedAt: () => 0
+  })
+  const pendingSelectionRef: { current: PendingSessionSelection | null } = { current: null }
+  const activeSessionTabIdRef: { current: string | null } = { current: null }
+  const sessionTabsRef: { current: MobileSessionTab[] } = { current: [] }
+  let model!: ReturnType<typeof useMobileSessionCloseActions> &
+    ReturnType<typeof useMobileSessionTabApplication>
+  function Harness() {
+    const switchSessionTabRef: { current: ((tab: MobileSessionTab) => void) | null } = {
+      current: null
+    }
+    const scope = mountFixture<
+      Parameters<typeof useMobileSessionTabApplication>[0] &
+        Parameters<typeof useMobileSessionCloseActions>[0] &
+        Parameters<typeof useMobileSessionTabSwitching>[0]
+    >({
+      hostId: 'host-1',
+      worktreeId: 'wt-1',
+      client,
+      clientRef: { current: null },
+      sessionTabs: [],
+      markdownDocs: new Map(),
+      fileDocs: new Map(),
+      setTerminals: () => {},
+      setSessionTabs: () => {},
+      setFileDocs: () => {},
+      setMarkdownDocs: () => {},
+      setTerminalsLoaded: () => {},
+      setActiveSessionTabId: () => {},
+      setActiveHandle: () => {},
+      setCreating: () => {},
+      setSplitTerminalHandles: () => {},
+      sessionTabsRef,
+      terminalsRef: { current: [] },
+      activeHandleRef: { current: null },
+      activeSessionTabIdRef,
+      pendingSelectionRef,
+      appliedSnapshotMarkerRef: { current: { epoch: null, version: 0 } },
+      appliedSessionTabsRevisionRef: { current: 0 },
+      closedTabTombstonesRef: { current: new Map() },
+      closingTerminalTabsRef: { current: new Set() },
+      terminalRowHandlesRef: { current: new Map() },
+      terminalUnsubsRef: { current: new Map() },
+      selectedSessionTabIdRef: { current: null },
+      tabSwitchSeqRef: { current: 0 },
+      markdownDocsRef: { current: new Map() },
+      terminalDiagnosticsRef: { current: { tabsApplied: () => {}, tabSwitch: () => {} } },
+      activeSessionTabTypeRef: { current: null },
+      pendingBrowserFocusPageIdRef: { current: null },
+      initialSessionAutoCreateRef: { current: { sawSessionTabs: false } },
+      lastKnownTerminalCountRef: { current: 0 },
+      creatingTerminalRef: { current: null },
+      terminalRefs: { current: new Map() },
+      forgetLastSessionTab: () => {},
+      subscribeToTerminal: () => true,
+      unsubscribeTerminal: () => {},
+      showToast: () => {},
+      switchSessionTabRef
+    })
+    const { switchSessionTab } = useMobileSessionTabSwitching(scope)
+    switchSessionTabRef.current = switchSessionTab
+    model = {
+      ...useMobileSessionTabApplication(scope),
+      ...useMobileSessionCloseActions({ ...scope, switchSessionTab })
+    }
+    return null
+  }
+  const gates = mountFixture<HostStatusGates>({ hostCapabilities: [] })
+  act(() => {
+    renderer = create(
+      createElement(
+        QueryClientProvider,
+        { client: createOrcaQueryClient() },
+        createElement(HostStatusGatesContext.Provider, { value: gates }, createElement(Harness))
+      )
+    )
+  })
+  const source = terminalTab('tab-1', 'pty-1', true)
+  act(() => {
+    model.applySessionTabs(snapshot(1, [source, terminalTab('tab-2', 'pty-2', false)]))
+  })
+  expect(activeSessionTabIdRef.current).toBe('tab-1')
+  pendingSelectionRef.current = launchedSelection('continue-1', {}, null)
+
+  await act(async () => {
+    expect(await model.handleCloseSessionTab(source)).toBe(true)
+  })
+  pendingSelectionRef.current = withLaunchReply(pendingSelectionRef.current, 'continue-1', {
+    sessionId: 'sess-1'
+  })
+  const chat: MobileSessionTab = {
+    type: 'agent-session',
+    id: 'agent-session:sess-1',
+    sessionId: 'sess-1',
+    agent: 'claude',
+    title: 'Claude',
+    isActive: false
+  }
+  act(() => {
+    model.applySessionTabs(snapshot(2, [terminalTab('tab-2', 'pty-2', true), chat]))
+  })
+
+  expect(activeSessionTabIdRef.current).toBe('agent-session:sess-1')
 })
