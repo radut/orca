@@ -1385,6 +1385,7 @@ import {
   FolderWorkspaceSelector,
   FolderWorkspaceUpdate
 } from './workspaces/folder-workspace-params'
+import { SpaceReclaimApplyParams, SpaceReclaimScanParams } from './workspaces/space-reclaim-params'
 import {
   WorkspacePortKillHostParams,
   WorkspacePortKillParams,
@@ -2914,6 +2915,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspaceSpace.cancel': WorkspaceSpaceScanParams,
   'workspaceSpace.getAnalysisPage': WorkspaceSpaceAnalysisPageParams,
   'workspaceSpace.getCachedAnalysis': null,
+  'workspaceSpace.reclaimApply': SpaceReclaimApplyParams,
+  'workspaceSpace.reclaimScan': SpaceReclaimScanParams,
   'worktree.activate': WorktreeActivate,
   'worktree.adoptProvisionedRoot': WorktreeAdoptProvisionedRoot,
   'worktree.archive': WorktreeArchive,
