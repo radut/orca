@@ -29,6 +29,7 @@ import { injectTerminalProjectEnv } from './terminal-project-env'
 import { keepClaudePluginUpdates } from './claude-plugin-update-env'
 import { withClaudeForkResumeFallback } from './claude-fork-resume-fallback'
 import type { PtySpawnIpcArgs } from '../ipc/spawn-types'
+import { programResumeSpawnOptions } from '../../../agent-hooks/server/program-status/program-resume-records'
 
 type TrustInput = Parameters<typeof applyAgentWorkspaceTrustToSpawn>[0]
 
@@ -198,6 +199,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
         : command
   }
   applyAgentSandboxToSpawn(input, launchAgent, shell, spawnOptions)
+  Object.assign(spawnOptions, await programResumeSpawnOptions(spawnOptions, input, shell))
   const trustWrite = applyAgentWorkspaceTrustToSpawn({
     launchAgent: args.launchAgent,
     worktreeId: args.worktreeId,
