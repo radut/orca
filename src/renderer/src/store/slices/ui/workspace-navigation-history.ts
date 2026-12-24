@@ -22,13 +22,8 @@ import { isLiveWorkspaceHistoryEntry } from './workspace-navigation-live-entry'
 export const MAX_WORKSPACE_HISTORY = 50
 
 // Why: entries may be page sentinels, not just worktree IDs; names keep the "worktree" prefix for call-site stability.
-export type WorktreeNavHistorySimpleViewEntry = 'tasks' | 'automations' | 'artifacts' | 'skills'
-const SIMPLE_VIEW_ENTRIES: readonly WorktreeNavHistorySimpleViewEntry[] = [
-  'tasks',
-  'automations',
-  'artifacts',
-  'skills'
-]
+const SIMPLE_VIEW_ENTRIES = ['tasks', 'automations', 'artifacts', 'skills', 'agents'] as const
+export type WorktreeNavHistorySimpleViewEntry = (typeof SIMPLE_VIEW_ENTRIES)[number]
 export type WorktreeNavHistoryTaskDetailEntry =
   | {
       kind: 'task-detail'
@@ -99,10 +94,7 @@ export function setWorktreeNavViewActivator(fn: ViewActivateFn | null): void {
 function isSimpleViewEntry(
   entry: WorktreeNavHistoryEntry
 ): entry is WorktreeNavHistorySimpleViewEntry {
-  return (
-    typeof entry === 'string' &&
-    SIMPLE_VIEW_ENTRIES.includes(entry as WorktreeNavHistorySimpleViewEntry)
-  )
+  return typeof entry === 'string' && SIMPLE_VIEW_ENTRIES.some((view) => view === entry)
 }
 
 // Why: view entries count as live unconditionally — findWorktreeById can't resolve page sentinels.
