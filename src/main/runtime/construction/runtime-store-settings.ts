@@ -1,5 +1,6 @@
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { NativeChatPromptSuggestionSettingsSlice } from '../../../shared/native-chat/settings/native-chat-appearance-settings'
+import type { RuntimeStoreFleetSettings } from './runtime-store-fleet-settings'
 import type { VoiceSettings } from '../../../shared/speech/speech-types'
 
 /** The settings the runtime reads through RuntimeStore.getSettings(). */
@@ -66,10 +67,6 @@ export type RuntimeStoreSettings = Partial<Pick<GlobalSettings, 'uiLanguage'>> &
   // Read by the launch-line carry rule to name the shell a local line is typed into.
   terminalDefaultShell?: GlobalSettings['terminalDefaultShell']
   floatingTerminalEnabled?: GlobalSettings['floatingTerminalEnabled']
-  // The Fleet page's switch: fleet RPCs, the fleet log and drains act only while it is on.
-  experimentalFleetDashboard?: GlobalSettings['experimentalFleetDashboard']
-  // The worker fleet's switch: leases, wake holds, moves, placement and logins act only while it is on.
-  experimentalWorkerFleet?: GlobalSettings['experimentalWorkerFleet']
   floatingTerminalCwd?: GlobalSettings['floatingTerminalCwd']
   floatingTerminalTrustedCwds?: GlobalSettings['floatingTerminalTrustedCwds']
   agentStatusHooksEnabled?: GlobalSettings['agentStatusHooksEnabled']
@@ -158,4 +155,5 @@ export type RuntimeStoreSettings = Partial<Pick<GlobalSettings, 'uiLanguage'>> &
   aiVaultSearch?: GlobalSettings['aiVaultSearch']
   sourceControlAi?: GlobalSettings['sourceControlAi']
   commitMessageAi?: GlobalSettings['commitMessageAi']
-} & NativeChatPromptSuggestionSettingsSlice
+} & NativeChatPromptSuggestionSettingsSlice &
+  RuntimeStoreFleetSettings
