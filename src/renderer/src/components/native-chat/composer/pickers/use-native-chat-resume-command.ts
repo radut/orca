@@ -25,13 +25,16 @@ import type { NativeChatStructuredComposerTransport } from '@/components/native-
 const FORK_DRAFT = /^\/fork(?:\s+([\s\S]*))?$/i
 const FORK_DRAFT_MATCH = /^\s*\/fork(?:\s|$)/i
 const MCP_DRAFT = /^\/mcp\s*$/i
+const EXPORT_DRAFT = /^\/export(?:\s+([\s\S]*))?$/i
+const EXPORT_DRAFT_MATCH = /^\s*\/export(?:\s|$)/i
 
-/** Orca’s /resume, /usage and /fork rows in this app’s words. */
+/** Orca’s /resume, /usage, /fork and /export rows in this app’s words. */
 export function withNativeChatResumeCommand(
   commands: readonly SlashCommandSuggestion[],
   accountUsage = false,
   fork = false,
-  t: Translate = translate
+  t: Translate = translate,
+  exportMarkdown = false
 ): SlashCommandSuggestion[] {
   return withNativeChatOrcaCommands(commands, {
     resume: t('components.native-chat.resumeCommand.description', 'Open Agent Session History'),
@@ -50,6 +53,15 @@ export function withNativeChatResumeCommand(
             'components.native-chat.fork.commandDescription',
             'Fork this chat from its latest response'
           )
+        }
+      : {}),
+    ...(exportMarkdown
+      ? {
+          export: t(
+            'components.native-chat.markdownExport.commandDescription',
+            'Export this chat as Markdown'
+          ),
+          exportArgumentHint: t('components.native-chat.markdownExport.argumentHint', '[file name]')
         }
       : {})
   })
@@ -80,7 +92,7 @@ export function useNativeChatResumeCommand(args: {
   structuredTransport:
     | Pick<
         NativeChatStructuredComposerTransport,
-        'worktreeId' | 'accountUsage' | 'fork' | 'mcpPanel'
+        'worktreeId' | 'accountUsage' | 'fork' | 'mcpPanel' | 'exportMarkdown'
       >
     | undefined
   agent: AgentType
@@ -107,6 +119,7 @@ export function useNativeChatResumeCommand(args: {
   const usage = structuredTransport?.accountUsage
   const fork = structuredTransport?.fork
   const mcp = structuredTransport?.mcpPanel
+  const exportMarkdown = structuredTransport?.exportMarkdown
   const openPanel = useCallback(
     (draft: string, panel: { open: () => void } | undefined): void => {
       const rest = draft.replace(/^\/\S+\s*/, '')
@@ -148,6 +161,22 @@ export function useNativeChatResumeCommand(args: {
       }
     },
     [fork, setActiveSuggestion, setCaret, setDraft, setNotice, textareaRef]
+  )
+
+  const runExport = useCallback(
+    (draft: string): void => {
+      const name = EXPORT_DRAFT.exec(draft.trim())?.[1]?.trim()
+      exportMarkdown?.run(name || undefined)
+      setDraft('')
+      setCaret(0)
+      setActiveSuggestion(0)
+      setNotice(null)
+      const input = textareaRef.current
+      if (input) {
+        writeNativeChatComposerText(input, '', 0)
+      }
+    },
+    [exportMarkdown, setActiveSuggestion, setCaret, setDraft, setNotice, textareaRef]
   )
 
   const open = useCallback(
@@ -211,9 +240,10 @@ export function useNativeChatResumeCommand(args: {
         (usage !== undefined && /^\/usage\s*$/i.test(draft)) ||
         // Before goal mode too, so `/mcp` never becomes an objective.
         (mcp !== undefined && MCP_DRAFT.test(draft)) ||
-        (fork !== undefined && FORK_DRAFT_MATCH.test(draft))) &&
+        (fork !== undefined && FORK_DRAFT_MATCH.test(draft)) ||
+        (exportMarkdown !== undefined && EXPORT_DRAFT_MATCH.test(draft))) &&
       !isPickedSkill(draft),
-    [fork, isPickedSkill, mcp, structured, usage]
+    [exportMarkdown, fork, isPickedSkill, mcp, structured, usage]
   )
   const consume = useCallback(
     (draft: string): boolean => {
@@ -226,12 +256,14 @@ export function useNativeChatResumeCommand(args: {
         openPanel(draft, mcp)
       } else if (fork && FORK_DRAFT.test(draft.trim())) {
         runFork(draft)
+      } else if (exportMarkdown && EXPORT_DRAFT.test(draft.trim())) {
+        runExport(draft)
       } else {
         open(parseNativeChatResumeDraft(draft) ?? '')
       }
       return true
     },
-    [fork, matchesDraft, mcp, open, openPanel, runFork, usage]
+    [exportMarkdown, fork, matchesDraft, mcp, open, openPanel, runExport, runFork, usage]
   )
 
   const interceptPick = useCallback(
@@ -244,7 +276,8 @@ export function useNativeChatResumeCommand(args: {
             item.name !== 'resume' &&
             !(item.name === 'usage' && usage) &&
             !(item.name === 'mcp' && mcp) &&
-            !(item.name === 'fork' && fork)
+            !(item.name === 'fork' && fork) &&
+            !(item.name === 'export' && exportMarkdown)
           ) {
             pick(item)
             return
@@ -254,10 +287,14 @@ export function useNativeChatResumeCommand(args: {
             openPanel(textareaRef.current?.value ?? '', item.name === 'usage' ? usage : mcp)
             return
           }
+          // The picked token may be partial (`/fo`) with text already typed past it.
+          const rest = (textareaRef.current?.value ?? '').replace(/^\/\S*/, '')
           if (item.name === 'fork') {
-            // The picked token may be partial (`/fo`) with text already typed past it.
-            const rest = (textareaRef.current?.value ?? '').replace(/^\/\S*/, '')
             runFork(`/fork${rest}`)
+            return
+          }
+          if (item.name === 'export') {
+            runExport(`/export${rest}`)
             return
           }
           // The caret can sit right after `/resume` with a search already typed past it.
@@ -266,7 +303,19 @@ export function useNativeChatResumeCommand(args: {
         }
         pick(item)
       },
-    [autocomplete, clearSkillOrigin, fork, mcp, open, openPanel, runFork, textareaRef, usage]
+    [
+      autocomplete,
+      clearSkillOrigin,
+      exportMarkdown,
+      fork,
+      mcp,
+      open,
+      openPanel,
+      runExport,
+      runFork,
+      textareaRef,
+      usage
+    ]
   )
 
   return { consume, interceptPick, matchesDraft }
