@@ -39,6 +39,7 @@ import { openRemoteRunLink } from '../../db/remote-owned/remote-run-links'
 import { attemptHereRetriedOnServer, withQuestionLeftHere } from './remote-owned-local-retry'
 import { serverSupports } from './remote-owned-capabilities'
 import { callRemoteOwnedServer } from './remote-owned-calls'
+import { withRemoteWorktreeDefault } from './remote-owned-start-defaults'
 import { resolveRemoteOwnedWorktreeLinkage } from '../cross-machine-child-parent'
 import { grantRemoteOwnedWorkerAccount } from '../../worker-accounts/worker-account-grant-send'
 import { reviewHandoutFor } from '../../worker-accounts/worker-review-grants'
@@ -109,10 +110,11 @@ function adoptedTaskId(key: string): string {
 /** Reserve the Task locally before launching on the server, then record the attempt on reply. */
 export async function startRemoteOwnedWorker(
   runtime: OrcaRuntimeService,
-  startParams: StartParams,
+  requested: StartParams,
   ctx: StartContext,
   callerRequestId: string | undefined
 ): Promise<unknown> {
+  const startParams = await withRemoteWorktreeDefault(runtime, requested, ctx.orchestrationCaller)
   if (startParams.terminal) {
     throw new OrchestrationError(
       'invalid_argument',
