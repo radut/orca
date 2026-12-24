@@ -28097,6 +28097,7 @@
       },
       "hostMove": {
         "moveToComputer": "Move to computer…",
+        "bringBack": "Bring back to {{name}}",
         "agentNotMovable": "Only a Claude or Codex agent with a conversation moves to another computer",
         "confirmTitle": "Move to {{name}}?",
         "confirmDescription": "“{{chat}}” and its workspace move to {{name}}.",

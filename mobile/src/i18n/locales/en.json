@@ -4555,6 +4555,7 @@
       "moved": "Chat moved to {{name}}",
       "failed": "The chat was not moved: {{reason}}",
       "moveToHost": "Move to host…",
+      "bringBack": "Bring back to {{name}}",
       "pickHost": "Move this chat to",
       "workspaceMoving": "Moving the workspace to {{name}}…",
       "workspaceMoved": "Workspace moved to {{name}}",
