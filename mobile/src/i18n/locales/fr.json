@@ -1089,6 +1089,7 @@
       "windowWeekly": "hebdomadaire",
       "windowWeeklyModel": "hebdomadaire du modèle",
       "switchAccount": "Changer de compte",
+      "switchAgent": "Changer d’agent",
       "accounts": "Comptes",
       "accountUnavailable": "Ce chat ne peut pas passer à un autre compte. Transférez-le plutôt à un autre agent.",
       "title": "Limite d’utilisation",

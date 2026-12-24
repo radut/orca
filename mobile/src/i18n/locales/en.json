@@ -5089,6 +5089,7 @@
       "reachedNamed": "{{agent}} hit its {{window}} limit.",
       "reached": "{{agent}} hit its usage limit.",
       "switchAccount": "Switch account",
+      "switchAgent": "Switch agent",
       "accounts": "Accounts",
       "accountUnavailable": "This chat cannot move to another account. Hand it off to another agent instead.",
       "title": "Usage limit",

@@ -18,7 +18,11 @@ import { journalRowReplyText } from '../../../src/shared/agent-session/view/mess
 import type { StructuredAgentSessionForkSource } from '../../../src/shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import type { NativeChatMessage } from '../../../src/shared/native-chat/native-chat-types'
 import { nativeChatMessageCopyText } from '../../../src/shared/native-chat/transcript/messages/native-chat-message-copy-text'
-import { MobileNativeChatForkedFromContext } from './native-chat/transcript/notices/mobile-native-chat-notice-context'
+import {
+  MobileNativeChatForkedFromContext,
+  MobileNativeChatSwitchAgentContext
+} from './native-chat/transcript/notices/mobile-native-chat-notice-context'
+import { useMobileChatSwitchAgent } from './use-mobile-chat-switch-agent'
 import { forkMobileStructuredChat, startMobileChatWithMessage } from './mobile-structured-chat-fork'
 import {
   applyQueuedMobileCreatedSessionDraft,
@@ -318,10 +322,14 @@ export function MobileNativeChatForkProvider({
         : undefined,
     [client, openNativeSession, worktreeId]
   )
+  const switchAgent = useMobileChatSwitchAgent(controller)
   return (
     <MobileNativeChatForkContext.Provider value={forkContext}>
       <MobileNativeChatForkedFromContext.Provider value={openSource}>
-        {children}
+        <MobileNativeChatSwitchAgentContext.Provider value={switchAgent.open}>
+          {children}
+          {switchAgent.drawer}
+        </MobileNativeChatSwitchAgentContext.Provider>
       </MobileNativeChatForkedFromContext.Provider>
       {forkSheet.sheet}
     </MobileNativeChatForkContext.Provider>
