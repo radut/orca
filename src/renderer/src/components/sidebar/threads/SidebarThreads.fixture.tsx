@@ -172,6 +172,7 @@ export const threadMenu = defineFixture({
         action="Move to Done"
         onToggle={() => {}}
         onSnooze={() => {}}
+        onHide={() => {}}
         onDelete={() => {}}
       >
         {sampleRow(first)}

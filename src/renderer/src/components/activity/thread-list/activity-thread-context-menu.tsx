@@ -1,5 +1,5 @@
 import React from 'react'
-import { AlarmClock, Bell, BellOff, Copy, ExternalLink, PanelRight, X } from 'lucide-react'
+import { AlarmClock, Bell, BellOff, Copy, ExternalLink, EyeOff, PanelRight, X } from 'lucide-react'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -192,7 +192,7 @@ function ActivityThreadSingleMenuItems({
           : t('auto.components.activity.ActivityThreadContextMenu.markUnread', 'Mark Unread')}
       </ContextMenuItem>
       <ContextMenuSeparator />
-      <SnoozeMenuItem threads={[thread]} />
+      <SetAsideMenuItems threads={[thread]} />
       {isClearableActivityThread(thread) ? (
         <ContextMenuItem onSelect={() => clearActivityThread(thread)}>
           <X className="size-3.5" />
@@ -244,7 +244,7 @@ function ActivityThreadBulkMenuItems({
         </ContextMenuItem>
       )}
       <ContextMenuSeparator />
-      <SnoozeMenuItem threads={targets} />
+      <SetAsideMenuItems threads={targets} />
       <ContextMenuItem
         disabled={clearable.length === 0}
         onSelect={() => clearCompletedActivity(clearable)}
@@ -262,14 +262,23 @@ function ActivityThreadBulkMenuItems({
   )
 }
 
-function SnoozeMenuItem({ threads }: { threads: readonly AgentPaneThread[] }): React.JSX.Element {
+function SetAsideMenuItems({
+  threads
+}: {
+  threads: readonly AgentPaneThread[]
+}): React.JSX.Element {
   const t = useTranslate()
+  const paneKeys = threads.map((thread) => thread.paneKey)
   return (
-    <ContextMenuItem
-      onSelect={() => appStoreActions.snoozeAgents(threads.map((thread) => thread.paneKey))}
-    >
-      <AlarmClock className="size-3.5" />
-      {t('auto.components.activity.ActivityThreadContextMenu.snooze', 'Snooze Until Next Reply')}
-    </ContextMenuItem>
+    <>
+      <ContextMenuItem onSelect={() => appStoreActions.snoozeAgents(paneKeys)}>
+        <AlarmClock className="size-3.5" />
+        {t('auto.components.activity.ActivityThreadContextMenu.snooze', 'Snooze Until Next Reply')}
+      </ContextMenuItem>
+      <ContextMenuItem onSelect={() => appStoreActions.hideAgents(paneKeys)}>
+        <EyeOff className="size-3.5" />
+        {t('auto.components.activity.ActivityThreadContextMenu.hide', 'Hide')}
+      </ContextMenuItem>
+    </>
   )
 }
