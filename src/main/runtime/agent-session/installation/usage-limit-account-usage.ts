@@ -23,8 +23,12 @@ import { linkedLoginAccountUsage } from './linked-login-usage-limit-accounts'
 import type { StructuredAgentSessionHostDeps } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
 import {
   earliestOtherCoolingDownAccountResetAt,
+  isSwitchProvider,
   type SwitchRateLimits
 } from './earliest-cooling-down-account'
+import * as demandEval from '../../../../shared/agent-accounts/next-account-in-order'
+import * as cdCodec from '../../../../shared/agent-accounts/account-cooldown-codec'
+import { hostSelectionId } from '../../../providers/accounts/host-account-mutation-queue'
 
 type AccountUsageReader = NonNullable<
   NonNullable<StructuredAgentSessionHostDeps['usageLimitAutoContinue']>['accountUsage']

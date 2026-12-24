@@ -15,7 +15,7 @@ export type SwitchRateLimits = Pick<
   RateLimitService,
   'cachedAccountUsage' | 'cachedAntigravityAccounts' | 'cachedUsageRevision'
 >
-const isSwitchProvider = (p: string): p is 'claude' | 'codex' | 'antigravity' =>
+export const isSwitchProvider = (p: string): p is 'claude' | 'codex' | 'antigravity' =>
   p === 'claude' || p === 'codex' || p === 'antigravity'
 
 /** When automatic switching is on and every other switchable account for `provider` is cooling down,

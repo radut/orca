@@ -79,7 +79,7 @@ describe('Claude chat resume on a desktop-managed WSL host', () => {
 describe('Claude structured launch account auth', () => {
   const router = (provenance: string) => ({
     systemDefaultHome: () => '/home/user/.claude',
-    userConfigDir: () => undefined,
+    userConfigDirAsSet: () => undefined,
     prepareLaunch: async () => ({
       configDir: '/homes/b',
       provenance,
