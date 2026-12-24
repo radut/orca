@@ -36,6 +36,9 @@ type StoppedAgent = {
   /** The conversation the pane's live row named when it stopped, if any. */
   sessionId: string | null
   commandSince: boolean
+  /** Whether it was its agent's only stopped job when the last command started: only then can that agent's name
+   *  in front be this job back, even once a sibling's hold ends. */
+  soleAtCommand: boolean
   stoppedAt: StopMoment
 }
 type PaneAgent = Omit<StoppedAgent, 'stoppedAt'>
@@ -94,8 +97,9 @@ export abstract class OrcaRuntimeWithAgentSuspension extends OrcaRuntimeWithWind
       stopped.commandSince = true
       // `fg` starts a command too: once the agent itself is in front its next finish is a real exit. Another
       // program (vim) leaves it stopped, and its finish is never read as the agent's. Fixed here, so a sibling's
-      // end during the reads cannot make this command clear a second hold.
-      if (!isOnlyUnnamedJobOfAgent(jobs, stopped)) {
+      // end during this command's reads cannot make it clear a second hold.
+      stopped.soleAtCommand = isOnlyJobOfAgent(jobs, stopped)
+      if (!stopped.soleAtCommand) {
         continue
       }
       void this.clearIfAgentInFront(ptyId, stopped).then((cleared) => {
@@ -132,23 +136,29 @@ export abstract class OrcaRuntimeWithAgentSuspension extends OrcaRuntimeWithWind
     }
   }
 
-  /** While its agent is stopped only the agent itself in front counts: a program run meanwhile is not it. Its own
-   *  process answers where known; else its name must be in front, which Windows and an interpreter (node) never
-   *  give, so those stay stopped until an exit. */
+  /** While a stop holds the terminal its holds answer, not one read: `fg` of one of two stopped jobs must not let
+   *  the watchdog take the pane as running, and that job's exit must not read as the pane's agent gone. Its own
+   *  process ends a hold where known; else its name in front, which Windows and an interpreter (node) never give,
+   *  so those stay stopped until an exit. */
   protected async readAgentForeground(
     ptyId: string,
     agent: TuiAgent,
     stopped: boolean
   ): Promise<LaunchedAgentForeground> {
-    if (!stopped) {
+    if (this.stoppedJobs(ptyId).length > 0) {
+      // A missed `fg` read is retried here, so a resumed agent's hold cannot outlast it.
+      await Promise.all(
+        this.stoppedJobs(ptyId)
+          .filter((job) => !job.process && job.soleAtCommand)
+          .map((job) => this.clearIfAgentInFront(ptyId, job))
+      )
+      if (await this.judgeStoppedProcess(ptyId)) {
+        return 'unknown'
+      }
       return this.readLaunchedAgentForeground(ptyId, agent)
     }
-    if (this.stoppedJobs(ptyId).every((job) => !job.process)) {
-      return readExactAgentForeground(this, this.ptyController, ptyId, agent)
-    }
-    // Running again or gone ends the stop; the usual read then judges the terminal.
-    return (await this.judgeStoppedProcess(ptyId))
-      ? 'unknown'
+    return stopped
+      ? readExactAgentForeground(this, this.ptyController, ptyId, agent)
       : this.readLaunchedAgentForeground(ptyId, agent)
   }
 
@@ -192,7 +202,7 @@ export abstract class OrcaRuntimeWithAgentSuspension extends OrcaRuntimeWithWind
     if (!jobs.includes(stopped)) {
       return true
     }
-    if (foreground !== 'agent' || !isOnlyUnnamedJobOfAgent(jobs, stopped)) {
+    if (foreground !== 'agent' || !stopped.soleAtCommand || !isOnlyJobOfAgent(jobs, stopped)) {
       return false
     }
     this.endStoppedJob(ptyId, stopped, 'resumed')
@@ -268,7 +278,13 @@ export abstract class OrcaRuntimeWithAgentSuspension extends OrcaRuntimeWithWind
       return null
     }
     const process = paneKey ? (this.readHookAgentProcess?.(paneKey) ?? null) : null
-    return { agent, process, sessionId: row?.providerSession?.id ?? null, commandSince: false }
+    return {
+      agent,
+      process,
+      sessionId: row?.providerSession?.id ?? null,
+      commandSince: false,
+      soleAtCommand: false
+    }
   }
 
   /** The conversation the pane's agent row names, live or kept for its resume. */
@@ -297,8 +313,8 @@ function isSameJob(earlier: StoppedAgent, later: StoppedAgent): boolean {
   )
 }
 
-/** A name in front proves which job came back only when no other unnamed job of that agent is stopped (`fg %1`
- *  may bring back any of them). Ambiguous holds stay until each one's own exit is proven. */
-function isOnlyUnnamedJobOfAgent(jobs: StoppedAgent[], stopped: StoppedAgent): boolean {
-  return jobs.every((job) => job === stopped || job.process || job.agent !== stopped.agent)
+/** A name in front proves which job came back only when no other job of that agent is stopped (`fg %1` may bring
+ *  back any of them, one with its own process too). Ambiguous holds stay until each one's own exit is proven. */
+function isOnlyJobOfAgent(jobs: StoppedAgent[], stopped: StoppedAgent): boolean {
+  return jobs.every((job) => job === stopped || job.agent !== stopped.agent)
 }
