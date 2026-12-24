@@ -6,6 +6,7 @@ import { GIT_COMMIT_MESSAGE_GENERATION_METHODS } from './git-commit-message-gene
 import { GIT_BRANCH_METHODS } from './git-branch-methods'
 import { GIT_DIFF_METHODS } from './git-diff-methods'
 import { GIT_REMOTE_URL_METHODS } from './git-remote-url-methods'
+import { GIT_BRING_CHANGES_IN_METHODS } from './git-bring-changes-in-methods'
 import {
   GitAbortOperation,
   GitBranchCompare,
@@ -33,6 +34,7 @@ import { defineGitUserActMethod } from './git-user-act-method'
 export const GIT_METHODS = [
   ...GIT_STATUS_METHODS,
   ...GIT_LOCAL_BASE_BRANCH_SYNC_METHODS,
+  ...GIT_BRING_CHANGES_IN_METHODS,
   defineMethod({
     name: 'git.checkIgnored',
     permission: 'workspace',
