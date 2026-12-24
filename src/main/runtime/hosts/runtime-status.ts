@@ -83,7 +83,7 @@ import { peekBrowserHostRequestRegistry } from '../browser-host/leases/browser-h
 import { DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
 import { sharedHostOneLinkOn } from '../../bots/team-share/shared-host-one-link-switch'
 import { RELAY_LINK_LANES_CAPABILITY } from '../../../shared/remote-runtime/protocol/relay-link-lanes'
-import { fleetDashboardOn, switchedRuntimeCapabilities } from './runtime-status-fleet'
+import { fleetCapabilitiesMask, switchedRuntimeCapabilities } from './runtime-status-fleet'
 import { supportsDurableTerminalPromptDelivery } from '../terminal/input/durable-terminal-prompt-delivery-support'
 import { RuntimeWorkspaceChangeEvents } from '../workspaces/catalog/runtime-workspace-change-events'
 import { BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY } from '../../../shared/bots/bot-item-version-capability'
@@ -188,7 +188,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       (linkLanes ? 1 << 30 : 0) |
       (reconnectsWslHosts ? 1 << 31 : 0)
     // The fleet inputs ride above the 32 bits (exact in a double), so the cache key sees them too.
-    const capabilitiesKey = capabilitiesMask + 2 ** 32 * (fleetDashboardOn(settings) ? 1 : 0)
+    const capabilitiesKey = capabilitiesMask + 2 ** 32 * fleetCapabilitiesMask(settings)
 
     let capabilities = this.cachedCapabilities
     if (capabilities === null || capabilitiesKey !== this.cachedCapabilitiesMask) {

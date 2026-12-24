@@ -6,6 +6,7 @@ import { prepareBackendDaemon } from './core-daemon-startup'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { startRpcWithWorkerJoin } from '../runtime/orchestration/worker-join/worker-join-rpc-start'
 import {
   describeOrcadBindExposure,
   resolveOrcadBindHost
@@ -269,13 +270,8 @@ export async function activateBackendRuntime(
   registerOrcadRuntimeShutdownSteps(runtime, profileStore, registerCleanup)
   returnFreePagesAtStop = () => maintainOrcadOrchestrationDbAtQuit(runtime)
   // Recovery establishes terminal/dispatch identities before fencing observations; replay startup statuses into the resume recorder too.
-  const hooks = bindSharedRuntimeAgentHooks(
-    runtime,
-    agentHookServer,
-    observedPaneIdentities,
-    observedStatusCapture
-  )
-  registerCleanup(hooks)
+  const observed = [observedPaneIdentities, observedStatusCapture] as const
+  registerCleanup(bindSharedRuntimeAgentHooks(runtime, agentHookServer, ...observed))
   await publishOrcadRuntimeGraph(runtime, { permanentHeadless: !host.desktopTerminal })
 
   const connector = await installOrcadConnectorHost(runtime, profileStore, registerCleanup)
@@ -287,7 +283,7 @@ export async function activateBackendRuntime(
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
   clearRuntimeMetadataAtStop(runtimeUserDataPath, runtime.getRuntimeId())
-  await timed('rpc', () => rpc.start())
+  await timed('rpc', () => startRpcWithWorkerJoin(rpc, runtimeUserDataPath))
   // Nothing below may reach a client until a candidate's supervisor has durably committed it.
   const collectHealth = await commitOrcadCandidateWithHealth(
     () =>
