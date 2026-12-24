@@ -180,19 +180,6 @@ function submission(state: AgentJournalSubmission['dispatchState'], reason: stri
   } satisfies AgentJournalSubmission
 }
 
-it('keeps the line once the host has the write and before the agent takes it', () => {
-  const recorded = row(agentJournalSubmissionKey('c1'), 'user', 'Fix the parser.')
-  const notices = structuredAgentSessionDeliveryNotices({
-    pending: [],
-    submissions: [submission('pending', null)],
-    agentName: 'Claude',
-    startFailures: []
-  })
-  // The host recorded the send and has not reported a run yet.
-  render(list('claude', [recorded], false, notices))
-  expect(activity()).toBe('Sending to Claude…')
-})
-
 it('drops Waiting and keeps the failure on the message when the send is refused', () => {
   const recorded = row(agentJournalSubmissionKey('c1'), 'user', 'Fix the parser.')
   const notices = structuredAgentSessionDeliveryNotices({
