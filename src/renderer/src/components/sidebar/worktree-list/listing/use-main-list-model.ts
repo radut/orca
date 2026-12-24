@@ -7,7 +7,6 @@ import {
   currentWindowKey
 } from '@/lib/workspace/ownership/window-ownership-client'
 import { useWindowOwnershipIndex } from '@/lib/workspace/ownership/window-ownership-index'
-import { useRelayedWslCopies } from '@/runtime/hosts/relayed-wsl-hosts/relayed-wsl-copies-in-use'
 import { useBotHiddenWorktreeIdentities } from '@/components/bots/use-bot-listed-worktree-identities'
 import { useDesktopSidebarFeed } from '@/components/sidebar/sidebar-feed/desktop-sidebar-feed'
 import {
@@ -56,6 +55,7 @@ import {
   windowFolderRecordOf,
   windowRecordOf
 } from './window-record-overlay'
+import { useSidebarFeedRowOverrides } from './use-forced-visible-sidebar-rows'
 
 // The window renders its own collapse, so planning never re-runs on a toggle.
 const PLANNED_UNCOLLAPSED: ReadonlySet<string> = new Set()
@@ -162,18 +162,14 @@ export function useMainSidebarListModel(args: SidebarListModelArgs): SidebarList
     filterRepoIds: filterState.filterRepoIds
   })
   const { importedWorktreesByRepo, newExternalWorktreesInboxByRepo } = externalWorktreeCards
-  const relayedWslCopies = useRelayedWslCopies()
   const needsWindowOwnership = !filterState.showSleepingWorkspaces || hidePoppedOutWorkspaces
   const windowOwnershipForPlan = needsWindowOwnership ? ownershipIndex : undefined
   const thisWindowKeyForPlan = needsWindowOwnership ? thisWindowKey : undefined
+  const rowOverrides = useSidebarFeedRowOverrides(args.agentSendTargetWorktreeId)
   const planned = useMemo(
     () =>
       planSidebarFeedRows(domains, index, catalog, view, rankedIds, {
-        forcedVisibleWorktreeIds: args.agentSendTargetWorktreeId
-          ? [args.agentSendTargetWorktreeId]
-          : undefined,
-        botListedWorktreeIdentities,
-        relayedWslCopies,
+        ...rowOverrides,
         importedWorktreesByRepo,
         newExternalWorktreesInboxByRepo,
         projectWindowScope: args.projectWindowScope,
@@ -187,9 +183,7 @@ export function useMainSidebarListModel(args: SidebarListModelArgs): SidebarList
       catalog,
       view,
       rankedIds,
-      args.agentSendTargetWorktreeId,
-      botListedWorktreeIdentities,
-      relayedWslCopies,
+      rowOverrides,
       importedWorktreesByRepo,
       newExternalWorktreesInboxByRepo,
       args.projectWindowScope,
@@ -275,6 +269,7 @@ export function useMainSidebarListModel(args: SidebarListModelArgs): SidebarList
 
   return {
     visibleWorktrees,
+    filterHiddenIdentities: planned.filterHiddenIdentities,
     visibleScope: {
       visibleReposForRows,
       visibleProjectGroupsForRows: planned.visibleProjectGroups,
