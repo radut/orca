@@ -5,6 +5,7 @@ import type {
 import type { PoolChartValues } from '../../../../shared/orchestration/worker-join/pool-manager-contract'
 import { poolChartOwnSettings } from './pool-chart-values'
 import { renderHelmSets, shellWord } from '../../../../shared/orchestration/helm/helm-command-words'
+import { pinnedChartRef } from '../../../../shared/orchestration/worker-join/worker-chart-pin'
 
 /**
  * The chart values the pool's settings name but its manager does not run with (by values.yaml
@@ -53,8 +54,7 @@ export function renderPoolUpgradeCommand(
     leafEntries(path, value).filter(([leaf]) => wanted.has(leaf))
   )
   return [
-    `helm upgrade ${shellWord(pool.name)} ${shellWord(chart.ref)}`,
-    `--version ${shellWord(chart.version)}`,
+    `helm upgrade ${shellWord(pool.name)} ${shellWord(pinnedChartRef(chart))}`,
     `--namespace ${shellWord(pool.namespace)} --reuse-values`,
     ...renderHelmSets(settings)
   ].join(' \\\n  ')
