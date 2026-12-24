@@ -1,4 +1,5 @@
 import type { WorkerDispatchRow } from '../orchestration-records'
+import { armWorkerTerminalAutoReleaseIfEnabled } from '../worker-terminal/worker-terminal-auto-release'
 import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationDb } from '../orchestration-db'
 import { transitionLifecycleWithDb } from '../lifecycle-transition'
@@ -6,10 +7,8 @@ import { recordFailedStartDispatchIdentity } from '../worker-terminal/failed-sta
 import { DISPATCH_CIRCUIT_BREAK_FAILURES } from '../dispatch-context/dispatch-circuit-breaker'
 import { runInImmediateTransaction } from '../worker-terminal/worker-terminal-still-owned-listing'
 import { isTransientSqliteContention } from '../../../../sqlite/sqlite-read-failure'
-import {
-  logWorkerLaunchObservationFailure,
-  mergeWorkerLaunchObservation
-} from '../../workers/launch/worker-launch-observation'
+import { logWorkerLaunchObservationFailure } from '../../workers/launch/worker-launch-observation'
+import { mergeWorkerLaunchObservation } from '../../workers/launch/worker-launch-observation'
 import { WORKER_DISPATCH_COLUMN_LIST } from '../row-column-lists'
 import { resumeTaskBlockedByUnknownStart } from '../dispatch-context/task-dispatch-reconciliation'
 
@@ -213,6 +212,8 @@ export function failWorkerStart(
     }
     this.closeQuestionsForDispatch(dispatchId)
     recordFailedStartDispatchIdentity(this, this.getWorkerDispatch(dispatchId) as WorkerDispatchRow)
+    // A start that failed after its terminal opened closes like a finished worker unless kept open.
+    armWorkerTerminalAutoReleaseIfEnabled(this, dispatchId)
     if (ownsTransaction) {
       this.db.exec('COMMIT')
     }
