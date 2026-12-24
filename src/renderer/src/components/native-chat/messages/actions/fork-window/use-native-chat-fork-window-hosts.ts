@@ -95,7 +95,8 @@ function hostFolderRows(
   },
   hostId: ExecutionHostId
 ): Worktree[] {
-  return [...new Set(catalog.folderWorkspaces.map((workspace) => workspace.id))].flatMap((id) => {
+  const { folderWorkspaces } = catalog
+  return [...new Set(folderWorkspaces.map((workspace) => workspace.id))].flatMap((id) => {
     const result = resolveQualifiedIndexedFolderWorkspace(catalog, id, hostId)
     return result.kind === 'selected'
       ? [getFolderWorkspaceWorktree(result.value.workspace, result.value)]
