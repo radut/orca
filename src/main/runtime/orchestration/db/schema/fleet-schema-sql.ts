@@ -7,6 +7,7 @@ import { HOST_REGISTRY_SCHEMA_SQL } from '../hosts/host-registry-store'
 import { HOST_PLACEMENT_SCHEMA_SQL } from '../hosts/host-placement-store'
 import { HOST_WORK_NEEDS_SCHEMA_SQL } from '../hosts/host-work-needs-store'
 import { WORK_USAGE_SCHEMA_SQL } from '../hosts/work-usage-store'
+import { WORK_WEIGHT_SCHEMA_SQL } from '../hosts/work-weight-store'
 import { WORKER_ATTACHMENT_SCHEMA_SQL } from '../worker-dispatch/worker-attachment-store'
 import { HOST_JOB_SCHEMA_SQL } from '../hosts/host-job-store'
 import { HOST_POOL_SCHEMA_SQL } from '../hosts/host-pool-store'
@@ -35,6 +36,7 @@ export const FLEET_SCHEMA_SQL: readonly string[] = [
   HOST_REPO_SCHEMA_SQL,
   HOST_WORK_NEEDS_SCHEMA_SQL,
   WORK_USAGE_SCHEMA_SQL,
+  WORK_WEIGHT_SCHEMA_SQL,
   WORKER_ATTACHMENT_SCHEMA_SQL,
   HOST_DRAIN_SCHEMA_SQL,
   FLEET_EVENT_SCHEMA_SQL,

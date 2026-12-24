@@ -13,6 +13,7 @@ import { armWorkUsageSampler } from './work-usage-sampler'
 import { recordWorkerAttachment } from '../db/worker-dispatch/worker-attachment-store'
 import type { PlacementExplanation } from '../../../../shared/orchestration/hosts/host-placement-explain'
 import { isWorkerFleetOn } from '../federation/worker-fleet-switch'
+import { adviseUnplacedStart, recordPlacedWeight } from './heavy-work-advisor'
 
 /** Not routed: run here, with these params when placement rewrote them, and drop the placement's
  *  hold on its host once that run settled; settled sees the run's answer (its Dispatch). */
@@ -40,6 +41,12 @@ export function linkStart(runtime: OrcaRuntimeService, placed: PlacedStart, resu
   const dispatchId = dispatchIdOf(result)
   if (placed.key && dispatchId) {
     linkWorkNeeds(runtime.getOrchestrationDb(), placed.key, { dispatchId })
+  }
+  const on = typeof placed.values.on === 'string' ? placed.values.on : undefined
+  if (placed.weighed && on && dispatchId) {
+    recordPlacedWeight(runtime.getOrchestrationDb(), placed.weighed, on, dispatchId)
+  }
+  if (dispatchId && (placed.key || placed.weighed)) {
     armWorkUsageSampler(runtime)
   }
   if (placed.attach && dispatchId) {
@@ -88,17 +95,19 @@ export async function routeStartByPlacement(
   ctx: RpcContext,
   on: string | undefined
 ): Promise<HostRouted> {
-  if (on === undefined) {
-    return { handled: false }
-  }
   const terminal = values.terminal
-  if (
-    // Off: `--on` names one paired server, as before placement (no selectors, room checks or --with).
-    !isWorkerFleetOn(runtime) ||
-    request.method !== 'orchestration.workerStart' ||
-    (typeof terminal === 'string' && terminal.startsWith(ORCA_SESSION_ADDRESS_PREFIX)) ||
-    values.origin !== undefined
-  ) {
+  const placeable =
+    isWorkerFleetOn(runtime) &&
+    request.method === 'orchestration.workerStart' &&
+    !(typeof terminal === 'string' && terminal.startsWith(ORCA_SESSION_ADDRESS_PREFIX)) &&
+    values.origin === undefined
+  if (on === undefined) {
+    return placeable && values.terminal === undefined && values.retryOf === undefined
+      ? unplacedStart(runtime, values)
+      : { handled: false }
+  }
+  // Off: `--on` names one paired server, as before placement (no selectors, room checks or --with).
+  if (!placeable) {
     // An attached start never routes by an empty --on: it runs here, where its start refuses it.
     return on === '' ? { handled: false } : serverRoute(runtime, request, access, values, ctx, on)
   }
@@ -124,6 +133,27 @@ export async function routeStartByPlacement(
   } catch (error) {
     placed.release()
     throw error
+  }
+}
+
+/** No --on: light work runs here; heavy work is refused here with where to start it, unless no
+ *  worker host exists, when it runs here and says so. */
+async function unplacedStart(
+  runtime: OrcaRuntimeService,
+  values: Record<string, unknown>
+): Promise<HostRouted> {
+  const { estimate, advice } = await adviseUnplacedStart(runtime, values)
+  if (estimate.weight === 'light') {
+    return { handled: false }
+  }
+  return {
+    handled: false,
+    settled: (result) =>
+      withPlacementNote(
+        { handled: true, result },
+        `Heavy work on the coordinator: ${advice.why}.`,
+        undefined
+      ).result
   }
 }
 
