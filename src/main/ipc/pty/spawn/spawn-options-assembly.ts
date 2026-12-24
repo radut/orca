@@ -31,6 +31,7 @@ import { withClaudeForkResumeFallback } from './claude-fork-resume-fallback'
 import { withClaudeOwnFolderResume } from './claude-own-folder-resume'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
 import type { PtySpawnIpcArgs } from '../ipc/spawn-types'
+import { programResumeSpawnOptions } from '../../../agent-hooks/server/program-status/program-resume-records'
 
 type TrustInput = Parameters<typeof applyAgentWorkspaceTrustToSpawn>[0]
 
@@ -216,6 +217,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
         : command
   }
   applyAgentSandboxToSpawn(input, launchAgent, shell, spawnOptions)
+  Object.assign(spawnOptions, await programResumeSpawnOptions(spawnOptions, input, shell))
   const trustWrite = applyAgentWorkspaceTrustToSpawn({
     launchAgent: args.launchAgent,
     worktreeId: args.worktreeId,
