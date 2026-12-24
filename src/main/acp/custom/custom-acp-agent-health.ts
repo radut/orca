@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { createAcpAgentConnection } from '../process/acp-agent-connection'
 import { ORCA_ACP_CLIENT_INFO } from '../launch/acp-client-info'
 import { resolveAcpLaunchCommandAsync } from '../launch/acp-launch-command'
-import { customAcpLaunchSpec } from './custom-acp-launch-spec'
+import type { AcpLaunchGate } from '../launch/acp-launch-gate'
+import { customAcpLaunchGate, customAcpLaunchSpec } from './custom-acp-launch-spec'
 import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
 import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
 import { AcpAuthRequiredError } from '../transport/acp-errors'
@@ -14,6 +15,7 @@ import type { AuthMethod } from '../generated/acp-protocol.generated'
 import {
   isValidCustomAcpEnvName,
   normalizeCustomAcpAgents,
+  type CustomAcpAgent,
   type CustomAcpAgentId
 } from '../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import type {
@@ -99,6 +101,24 @@ export async function checkCustomAcpAgent(
   if (!agent) {
     throw new Error('That agent is no longer defined on this host.')
   }
+  // A removal refuses a check, or stops it and waits for its process, before it deletes the build.
+  const gate = customAcpLaunchGate(agentId, agent.name)
+  const entered = gate.enter(undefined)
+  try {
+    return await checkEntered(agent, settings, gate, entered.signal, signIn)
+  } finally {
+    entered.leave()
+  }
+}
+
+async function checkEntered(
+  agent: CustomAcpAgent,
+  settings: LaunchEnvironmentSettings,
+  gate: AcpLaunchGate,
+  stopped: AbortSignal,
+  signIn: string | undefined
+): Promise<CustomAcpAgentHealth> {
+  const agentId = agent.id
   const health: CustomAcpAgentHealth = {
     agent: agentId,
     checkedAt: Date.now(),
@@ -107,26 +127,32 @@ export async function checkCustomAcpAgent(
     authMethods: [],
     auth: 'unknown'
   }
-  const env = overlayEnvironmentVariables(
-    await resolveHostStructuredAgentLaunchEnvironment(agentId, settings),
-    agent.env,
-    process.platform
-  )
+  const failed = (error: unknown): CustomAcpAgentHealth => {
+    health.error = errorText(error)
+    lastHealth.set(agentId, health)
+    return health
+  }
+  let env: Record<string, string>
   let launch: { command: string; prefixArgs: string[] }
   try {
+    env = overlayEnvironmentVariables(
+      await resolveHostStructuredAgentLaunchEnvironment(agentId, settings),
+      agent.env,
+      process.platform
+    )
     // Found the way a chat finds it: PATH, Windows shims and WSL paths included.
     launch = await resolveAcpLaunchCommandAsync(customAcpLaunchSpec(agent), env, {
       commandSettings: settings,
       dataDirectory: getProfileUserDataPath()
     })
   } catch (error) {
-    health.error = errorText(error)
-    lastHealth.set(agentId, health)
-    return health
+    return failed(error)
   }
-  const cwd = await mkdtemp(join(tmpdir(), 'orca-acp-check-'))
+  let cwd: string | undefined
   let connection: ReturnType<typeof createAcpAgentConnection>
   try {
+    cwd = await mkdtemp(join(tmpdir(), 'orca-acp-check-'))
+    stopped.throwIfAborted()
     // Spawn throws synchronously on values such as a NUL in an argument.
     connection = createAcpAgentConnection(
       {
@@ -138,14 +164,15 @@ export async function checkCustomAcpAgent(
       },
       { clientInfo: ORCA_ACP_CLIENT_INFO }
     )
+    gate.retain(connection)
   } catch (error) {
-    await removeTree(cwd).catch(() => undefined)
-    health.error = errorText(error)
-    lastHealth.set(agentId, health)
-    return health
+    if (cwd) {
+      await removeTree(cwd).catch(() => undefined)
+    }
+    return failed(error)
   }
   const answered = <T>(work: Promise<T>, ms: number): Promise<T> =>
-    waitForPromiseWithSignal(work, AbortSignal.timeout(ms))
+    waitForPromiseWithSignal(work, AbortSignal.any([stopped, AbortSignal.timeout(ms)]))
   try {
     await connection.spawned
     health.spawned = connection.pid !== undefined
