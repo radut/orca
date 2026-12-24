@@ -1,10 +1,9 @@
-import {
-  REMOTE_OWNED_ITEM_KINDS,
-  type RemoteOwnedWorkerMail,
-  type RemoteOwnedWorkerState
+import type {
+  RemoteOwnedWorkerMail,
+  RemoteOwnedWorkerState
 } from '../../../../../shared/orchestration/remote-owned-wire'
+import { parseRemoteOwnedItem, unreadable } from './remote-owned-item-parse'
 import { dropReaderlessRunQuestions } from '../questions/readerless-run-questions'
-import { OrchestrationError } from '../../orchestration-error'
 import type { MessageType, RunRow } from '../orchestration-records'
 import type { OrchestrationDb } from '../orchestration-db'
 import { presentImportedPeerItem } from '../../mailbox/formatting/imported-peer-item-presentation'
@@ -25,6 +24,11 @@ import { ANSWERED_HERE } from './remote-start-answer'
 import { adoptRemoteAttempt, currentRemoteAttempt } from './remote-placements'
 import { noteRemoteRunLinkPeerRun } from './remote-placement-hold'
 import { recordMessageSenderDispatch } from '../messages/message-sender-dispatch'
+import {
+  carriesTeammateMail,
+  holdTeammateMail,
+  teammateRelayMailbox
+} from '../../federation/remote-owned/teammate-mail-relay'
 import { workerReportSignInMessage } from '../../workers/launch/worker-agent-computer-words'
 import {
   closeRemoteRunLink,
@@ -42,8 +46,9 @@ export type PulledRemoteOwnedItem = {
   payload: string
 }
 
-/** Mail to wake its mailbox for once the import commits. */
-export type ImportedRemoteOwnedMail = { to: string; type: MessageType }
+/** Mail to wake its mailbox for once the import commits, or a worker's mail to a teammate on
+ *  another host, which Orca delivers there instead of waking the coordinator. */
+export type ImportedRemoteOwnedMail = { to: string; type: MessageType } | { teammateMail: true }
 
 /**
  * Imports one item of a link's queue, with everything it implies, in one transaction that also
@@ -112,56 +117,6 @@ export function importRemoteOwnedItem(
   return imported
 }
 
-type ParsedItem =
-  | { kind: 'worker_mail'; value: RemoteOwnedWorkerMail }
-  | { kind: 'worker_state'; value: RemoteOwnedWorkerState }
-
-function parseRemoteOwnedItem(item: PulledRemoteOwnedItem): ParsedItem {
-  let json: unknown
-  try {
-    json = JSON.parse(item.payload)
-  } catch {
-    throw unreadable(item, 'its payload is not JSON')
-  }
-  const parsed = parseKind(item.kind, json)
-  if (!parsed) {
-    throw unreadable(item, `its kind ${item.kind ?? '(none)'} is not one this Orca reads`)
-  }
-  if (!parsed.success) {
-    throw unreadable(item, `its payload does not match ${item.kind}: ${parsed.error}`)
-  }
-  if (parsed.item.value.id !== item.messageId) {
-    throw unreadable(item, `its payload names ${parsed.item.value.id}`)
-  }
-  return parsed.item
-}
-
-function parseKind(
-  kind: string | undefined,
-  json: unknown
-): { success: true; item: ParsedItem } | { success: false; error: string } | undefined {
-  if (kind === 'worker_mail') {
-    const result = REMOTE_OWNED_ITEM_KINDS.worker_mail.safeParse(json)
-    return result.success
-      ? { success: true, item: { kind, value: result.data } }
-      : { success: false, error: result.error.issues[0]?.message ?? 'invalid' }
-  }
-  if (kind === 'worker_state') {
-    const result = REMOTE_OWNED_ITEM_KINDS.worker_state.safeParse(json)
-    return result.success
-      ? { success: true, item: { kind, value: result.data } }
-      : { success: false, error: result.error.issues[0]?.message ?? 'invalid' }
-  }
-  return undefined
-}
-
-function unreadable(item: PulledRemoteOwnedItem, why: string): OrchestrationError {
-  return new OrchestrationError(
-    'invalid_argument',
-    `Queue item ${item.messageId} (sequence ${item.sequence}) from a paired server was not imported: ${why}.`
-  )
-}
-
 function advanceImportPosition(
   db: OrchestrationDb,
   link: RemoteRunLinkRow,
@@ -196,7 +151,8 @@ function importWorkerMail(
   if (db.getMessageById(mail.id)) {
     return undefined
   }
-  const to = `run:${link.run_id}`
+  const relayed = carriesTeammateMail(mail.message.payload)
+  const to = relayed ? teammateRelayMailbox(link.run_id) : `run:${link.run_id}`
   const presented = presentImportedPeerItem({
     kind: 'worker_mail',
     from: mail.message.from,
@@ -218,11 +174,16 @@ function importWorkerMail(
     threadId: mail.message.threadId ?? undefined,
     replyTo: mail.message.replyTo ?? undefined,
     payload: mail.message.payload ?? undefined,
-    runId: link.run_id
+    runId: link.run_id,
+    ...(relayed ? { deliveryContract: 'audit_only' as const } : {})
   })
   if (mail.dispatchId && mail.taskId) {
     // After the insert, so its peer-Run queue trigger never carries a server's Dispatch onward.
     recordMessageSenderDispatch(db, mail.id, mail.dispatchId)
+  }
+  if (relayed) {
+    holdTeammateMail(db, link, mail)
+    return { teammateMail: true }
   }
   if (mail.message.type === 'question') {
     // No one coordinates the Run here now, or its chat was deleted: its worker there is told at once.
