@@ -1041,6 +1041,7 @@
       "windowWeekly": "haftalık",
       "windowWeeklyModel": "haftalık model",
       "switchAccount": "Hesap değiştir",
+      "switchAgent": "Ajanı değiştir",
       "accounts": "Hesaplar",
       "accountUnavailable": "Bu sohbet başka bir hesaba taşınamaz. Bunun yerine sohbeti başka bir ajana devredin.",
       "title": "Kullanım sınırı",

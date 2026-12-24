@@ -1042,6 +1042,7 @@
       "windowWeekly": "每周",
       "windowWeeklyModel": "模型每周",
       "switchAccount": "切换账户",
+      "switchAgent": "切换智能体",
       "accounts": "账户",
       "accountUnavailable": "此聊天无法切换到其他账户。请将其移交给其他智能体",
       "title": "用量上限",
