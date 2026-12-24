@@ -198,8 +198,9 @@ export function useMobileSessionCloseActions(scope: MobileSessionContentCreateAc
       closingTerminalTabsRef.current.add(closingTerminal)
     }
     // Why: closing the open tab lands on its neighbour before the round trip, never on an empty pane.
+    // A launch awaiting its tab is the landing: a neighbour pick would supersede it (Continue in chat).
     const landing =
-      activeSessionTabIdRef.current === tab.id
+      activeSessionTabIdRef.current === tab.id && pendingSelectionRef.current?.kind !== 'launched'
         ? mobileSessionCloseLanding(sessionTabsRef.current, tab.id, closingTogether)
         : undefined
     if (landing) {
