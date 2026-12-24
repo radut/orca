@@ -44,6 +44,7 @@ import type { MobileNativeChatVisualSource } from './visual/mobile-native-chat-v
 import type { NativeChatContextUsageSummary } from '../../../../src/shared/native-chat/native-chat-context-usage-summary'
 import type { useMobileStructuredSessionCommands } from './composer/commands/use-mobile-structured-session-commands'
 import type { MobileNativeChatUsageLimit } from './status/use-mobile-native-chat-usage-limit'
+import type { MobileNativeChatAgentPresence } from './status/use-mobile-native-chat-agent-presence'
 
 export type MobileNativeChatController = {
   sessionViewReady: boolean
@@ -157,4 +158,6 @@ export type MobileNativeChatController = {
   /** Suggested next message for an empty, idle composer; null when unavailable. */
   nativeChatPromptSuggestion: string | null
   nativeChatPickedTargetSelection?: StructuredAgentSessionTargetSelection
+  /** Whether a terminal chat's agent still runs in its pane; absent where nothing reads it. */
+  nativeChatAgentPresence?: MobileNativeChatAgentPresence
 }
