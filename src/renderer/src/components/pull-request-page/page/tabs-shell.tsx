@@ -27,6 +27,7 @@ import {
 import { ChecksPanelLoadingAnnouncement } from '@/components/right-sidebar/checks-panel/presentation/checks-panel-loading-announcement'
 import { ConversationTab } from '../conversation/tab'
 import { ChecksTab } from '../checks/tab'
+import type { PRFixRequest } from '../checks/fix-launch'
 import { PRFilesCombinedDiffViewer } from '../files/combined-diff-viewer'
 import { PRFilesLoading } from '../files/files-loading'
 import { getBrokenChecks } from '../../../../../shared/source-control/checks/pr-checks-fix-prompt'
@@ -88,7 +89,7 @@ export function PullRequestPageTabs({
   ) => void
   /** Sits between the tab list and the scrolling content, so it stays put on every tab. */
   statusStrip: React.ReactNode
-  fixChecksRequested: boolean
+  fixChecksRequested: PRFixRequest
   onFixChecksRequestHandled: () => void
   onFixingChecksChange: (fixing: boolean) => void
 }): React.JSX.Element {
@@ -211,7 +212,7 @@ export function PullRequestPageTabs({
             checks={checks}
             loading={loading || !detailsLoaded}
             variant="page"
-            fixRequested={fixChecksRequested && tab === 'checks'}
+            fixRequested={tab === 'checks' ? fixChecksRequested : null}
             onFixRequestHandled={onFixChecksRequestHandled}
             onFixingChange={onFixingChecksChange}
             onChecksUpdated={(nextChecks) => {
