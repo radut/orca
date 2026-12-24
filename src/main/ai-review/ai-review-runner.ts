@@ -42,11 +42,13 @@ const writeQueues = new Map<string, Promise<void>>()
 function enqueueNoteWrite(worktreeId: string, write: () => Promise<void>): Promise<void> {
   const next = (writeQueues.get(worktreeId) ?? Promise.resolve()).then(write, write)
   writeQueues.set(worktreeId, next)
-  void next.finally(() => {
+  const release = (): void => {
     if (writeQueues.get(worktreeId) === next) {
       writeQueues.delete(worktreeId)
     }
-  })
+  }
+  // Both handlers, so a failed write's rejection stays with the caller and not an unhandled copy.
+  void next.then(release, release)
   return next
 }
 
@@ -66,7 +68,7 @@ async function writeReviewerFindings(
   label: string,
   findings: AiReviewFinding[],
   scope: AiReviewDiff['scope']
-): Promise<void> {
+): Promise<number> {
   const notes = findings.map((finding) =>
     findingToNote(finding, {
       worktreeId: ctx.target.worktreeId,
@@ -79,6 +81,7 @@ async function writeReviewerFindings(
       makeId: randomUUID
     })
   )
+  let saved = 0
   await enqueueNoteWrite(ctx.target.worktreeId, async () => {
     // A checkout made again at the same path is another workspace; this run reviewed the old one.
     // Without an id at the start there is nothing to compare: the first metadata write assigns one.
@@ -91,7 +94,39 @@ async function writeReviewerFindings(
     const base: DiffComment[] = ctx.host.readNotes(ctx.target.worktreeId) ?? []
     const next = applyReviewerFindings(base, reviewerId, notes, scope)
     await ctx.host.writeNotes(ctx.target.selector, next, base)
+    // A concurrent edit can drop a finding that joined another note; count what the list now holds.
+    saved = savedFindingCount(
+      ctx.host.readNotes(ctx.target.worktreeId) ?? [],
+      ctx,
+      reviewerId,
+      scope
+    )
   })
+  return saved
+}
+
+// Joined entries carry no run of their own: an open note of this kind lists this reviewer only from this write.
+function savedFindingCount(
+  notes: readonly DiffComment[],
+  ctx: AiReviewRunContext,
+  reviewerId: string,
+  scope: AiReviewDiff['scope']
+): number {
+  return notes.filter((note) => {
+    const tag = note.aiReview
+    if (!tag) {
+      return false
+    }
+    if (tag.reviewerId === reviewerId) {
+      return tag.runId === ctx.runId
+    }
+    return (
+      note.sentAt === undefined &&
+      note.updatedAt === undefined &&
+      (note.scope === 'branch') === (scope === 'branch') &&
+      (tag.also ?? []).some((entry) => entry.reviewerId === reviewerId)
+    )
+  }).length
 }
 
 async function runReviewer(
@@ -150,10 +185,16 @@ async function runReviewer(
   const findings = parsed.generalNote
     ? [...parsed.findings, generalNoteFinding(parsed.generalNote, diff)]
     : parsed.findings
+  let saved: number
   try {
-    await writeReviewerFindings(ctx, reviewerId, resolved.label, findings, diff.scope)
+    saved = await writeReviewerFindings(ctx, reviewerId, resolved.label, findings, diff.scope)
   } catch (error) {
     fail(`Findings could not be saved: ${error instanceof Error ? error.message : String(error)}`)
+    return
+  }
+  // Failed, so a same-diff retry runs this reviewer again instead of reusing a run that lost findings.
+  if (saved < findings.length) {
+    fail(`${findings.length - saved} of ${findings.length} findings could not be saved.`)
     return
   }
   updateAiReviewer(worktreeId, ctx.runId, reviewerId, {
