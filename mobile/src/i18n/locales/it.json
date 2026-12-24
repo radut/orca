@@ -85,9 +85,6 @@
       "chat": "Chat",
       "updateAvailable": "Aggiornamento disponibile"
     },
-    "nativeChatSettingsScreen": {
-      "openInChat": "Apri le sessioni degli agenti nella chat"
-    },
     "nativeChatText": {
       "heading": "Testo",
       "footer": "Pizzica per cambiare la dimensione del testo nella chat.",
@@ -6252,8 +6249,6 @@
       "copyPath": "Copia percorso",
       "pathCopied": "Percorso copiato",
       "copyFailed": "Impossibile copiare",
-      "tidyNightLine": "Ogni notte dopo le 3",
-      "tidyWeekLine": "Una volta a settimana, dopo le 3",
       "withAccess": "{{service}} {{people}} con accesso",
       "requests_one": "{{count}} richiesta",
       "requests_other": "{{count}} richieste",
@@ -6933,12 +6928,8 @@
       "nowFailed": "Impossibile avviare un riordino. Riprova.",
       "undoSuperseded": "La memoria è cambiata dopo questo riordino, quindi è rimasta com’è.",
       "undoFailed": "Impossibile annullare il riordino.",
-      "everyNight": "Ogni notte",
-      "everyWeek": "Una volta a settimana",
       "title": "Manutenzione della memoria",
-      "on": "Riordina la memoria di notte",
       "turnedOff": "Disattivato dopo 10 riordini di fila non riusciti.",
-      "every": "Ogni quanto",
       "lastTidied": "Ultimo riordino",
       "never": "Non ancora",
       "tidying": "Riordino…",
@@ -6964,7 +6955,6 @@
       "summaryTitle": "Ultimo riordino",
       "undoStale": "C’è stato un riordino più recente. Rivedilo prima di annullare.",
       "backToTidyUp": "Torna a Manutenzione memoria",
-      "footerShort": "Modifica solo i file di memoria. Usa il piano dell’agente.",
       "undoNoteShort": "Riporta MEMORY.md a com’era prima di questo riordino."
     },
     "search": {
@@ -9077,7 +9067,7 @@
         "bar": {
           "tooltip": {
             "claudeNoUsageFromHost": "Nessun utilizzo da {{server}}",
-            "remoteOwnerNotConfigured": "Non configurato su {{server}}",
+            "remoteOwnerNotConfigured": "Non configurato",
             "claudeUnknownOnHost": "L’utilizzo di Claude non è disponibile da {{server}}. L’accesso lì potrebbe mancare, oppure usa la fatturazione con chiave API.",
             "remoteOwnerSignInSavedHere": "L’accesso è salvato solo su questo computer.",
             "f8b8dbed85": "Utilizzo non disponibile",
