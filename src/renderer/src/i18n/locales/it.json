@@ -8507,9 +8507,6 @@
           "removeWithChildrenMixed_one": "Rimuove da Orca quest’area di lavoro e {{count}} area figlia. I worktree Git e i branch già uniti vengono eliminati dal disco. Le aree di lavoro basate su cartelle restano sul disco.",
           "removeWithChildrenMixed_other": "Rimuove da Orca quest’area di lavoro e {{count}} aree figlie. I worktree Git e i branch già uniti vengono eliminati dal disco. Le aree di lavoro basate su cartelle restano sul disco.",
           "removeWithChildrenMixed_many": "Rimuove da Orca quest’area di lavoro e {{count}} aree figlie. I worktree Git e i branch già uniti vengono eliminati dal disco. Le aree di lavoro basate su cartelle restano sul disco.",
-          "removeWithChildrenGit_one": "Elimina dal disco quest’area di lavoro e {{count}} area figlia. Vengono eliminati anche i branch già uniti.",
-          "removeWithChildrenGit_other": "Elimina dal disco quest’area di lavoro e {{count}} aree figlie. Vengono eliminati anche i branch già uniti.",
-          "removeWithChildrenGit_many": "Elimina dal disco quest’area di lavoro e {{count}} aree figlie. Vengono eliminati anche i branch già uniti.",
           "removeSingleFolderFromOrca": "La rimuove da Orca. La cartella sul disco viene conservata.",
           "deleteSingleWorktreeAndBranch": "Elimina dal disco quest’area di lavoro. Vengono eliminati anche i branch già uniti."
         },
@@ -22381,8 +22378,6 @@
       },
       "agentSurface": {
         "chat": {
-          "shortLabel": "Chat",
-          "shortDescription": "Messaggi e diff formattati",
           "label": "Interfaccia chat",
           "description": "Gli agenti rispondono in una chat, con messaggi e diff formattati.",
           "recommended": "Consigliata",
@@ -22390,7 +22385,6 @@
           "noneDetected": "Nessuno degli agenti rilevati funziona nell’interfaccia chat."
         },
         "terminal": {
-          "shortDescription": "La CLI di ciascun agente",
           "label": "Terminale",
           "description": "La CLI di ciascun agente, esattamente come viene distribuita. Funziona con ogni agente CLI."
         },
@@ -27403,7 +27397,6 @@
       "signIn": "Accedi",
       "moreSignInOptions": "Altre opzioni di accesso",
       "copySignInLink": "Copia invece il link di accesso",
-      "signInLinkCopied": "Link di accesso copiato. Aprilo in una finestra privata per accedere con un altro account.",
       "signInLinkCopyFailed": "Impossibile copiare il link.",
       "switchSessions": {
         "title": "Passato a {{account}}",
