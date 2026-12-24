@@ -41,13 +41,22 @@ async function pressAndLandOn(user: UserEvent, key: string, label: RegExp): Prom
 }
 
 it.each([
-  ['Bot options', <BotSidebarOptionsMenu key="menu" entries={[]} />, /^Hide sleeping workers/],
-  ['Workspace options', <SidebarWorkspaceOptionsMenu key="menu" />, /^Hide detached HEAD/]
-])('%s: arrow keys stop on the switches and Space flips one', async (trigger, menu, second) => {
+  [
+    'Bot options',
+    <BotSidebarOptionsMenu key="menu" entries={[]} />,
+    [/^Hide popped-out/, /^Hide sleeping workers/]
+  ],
+  [
+    'Workspace options',
+    <SidebarWorkspaceOptionsMenu key="menu" />,
+    [/^Hide popped-out/, /^Hide by status/, /^Hide detached HEAD/]
+  ]
+])('%s: arrow keys stop on the switches and Space flips one', async (trigger, menu, switches) => {
   const user = await openMenu(menu, trigger)
   screen.getByRole('menuitem', { name: 'Customize sidebar' }).focus()
-  await pressAndLandOn(user, '{ArrowUp}', /^Hide popped-out/)
-  await pressAndLandOn(user, '{ArrowUp}', second)
+  for (const label of switches) {
+    await pressAndLandOn(user, '{ArrowUp}', label)
+  }
   await user.keyboard(' ')
   expect(document.activeElement?.getAttribute('aria-checked')).toBe('true')
 })
@@ -61,7 +70,7 @@ it('board filter: Arrow Up leaves the project search only from its start', async
   await user.keyboard('{Shift>}{ArrowUp}{/Shift}')
   expect(document.activeElement).toBe(search)
 
-  await pressAndLandOn(user, '{ArrowUp}', /^Hide popped-out/)
+  await pressAndLandOn(user, '{ArrowUp}', /^Hide by status/)
   await user.keyboard('{ArrowDown}')
   expect(document.activeElement).toBe(search)
 })
