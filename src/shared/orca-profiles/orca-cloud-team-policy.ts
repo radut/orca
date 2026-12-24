@@ -3,6 +3,7 @@ import type { OrcaCloudCapabilities } from './orca-cloud-capabilities'
 import type { OrcaProfileAuthStatus } from './orca-profiles'
 
 import type { OrcaCloudTeamPolicy } from './orca-cloud-team-policy-schema'
+import type { OrcaManagedFeatureSwitch } from './orca-managed-policy'
 
 export type { RequiredPluginRule, OrcaCloudTeamPolicy } from './orca-cloud-team-policy-schema'
 
@@ -31,6 +32,19 @@ export const ORCA_CLOUD_TEAM_POLICY_FLAGS = {
 
 export type OrcaCloudTeamFeatureFlag =
   (typeof ORCA_CLOUD_TEAM_POLICY_FLAGS)[keyof typeof ORCA_CLOUD_TEAM_POLICY_FLAGS]
+
+/** The device managed-policy switch that turns off the same feature as a team flag. */
+export function managedSwitchForTeamFlag(
+  flag: OrcaCloudTeamFeatureFlag
+): OrcaManagedFeatureSwitch | null {
+  if (flag === ORCA_CLOUD_TEAM_POLICY_FLAGS.mobileRelay) {
+    return 'disableRelay'
+  }
+  if (flag === ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing) {
+    return 'disableArtifactPublishing'
+  }
+  return null
+}
 
 export function getGoverningTeamCapabilities(
   capabilities: OrcaCloudCapabilities | undefined
