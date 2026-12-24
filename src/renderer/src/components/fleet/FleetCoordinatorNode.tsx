@@ -116,7 +116,7 @@ export function FleetCoordinatorNode({
       </header>
       {open && tree ? (
         <div className="mt-3 space-y-3 border-t border-border pt-3">
-          <FleetHostAgentList state={agents} nowMs={nowMs} />
+          <FleetHostAgentList state={agents} nowMs={nowMs} expansionKey={`${ref.key}:local`} />
           {self ? (
             <FleetHostWorkers host={self} actions={coordinator.actions} nowMs={nowMs} />
           ) : null}
