@@ -166,8 +166,6 @@ export function AccountDirectory({
       </div>
       {location}
       <AccountSwitchingBehavior model={model} automaticSwitching={automaticSwitching} />
-      {codex.otherHostPrompt}
-      {claude.otherHostPrompt}
       {!model.isRemoteAccountScope && !codex.pending && <CodexLoginLinkNotice />}
       {!searchingSettings && (
         <div className="flex items-center gap-2">

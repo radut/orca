@@ -221,8 +221,12 @@ export class HostAccountSignInRun<TStatus extends FlowStatus = HostAccountSignIn
     if (status?.phase === 'signedIn') {
       return status
     }
-    if (this.cancelRequested || status?.phase === 'cancelled' || !status) {
+    if (this.cancelRequested || !status) {
       throw new Error(this.transport.cancelledText)
+    }
+    // Why not silent: a host that cancelled on its own (a newer sign-in took over) must say so.
+    if (status.phase === 'cancelled') {
+      throw new Error(this.transport.failureText({ ...status, errorCode: 'superseded' }))
     }
     throw new Error(this.transport.failureText(status))
   }

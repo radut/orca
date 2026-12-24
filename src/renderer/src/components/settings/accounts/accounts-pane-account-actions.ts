@@ -23,6 +23,7 @@ import type {
   CodexAccountActionRunner
 } from './accounts-pane-types'
 import type { LocalAccountRuntime } from '../../../lib/provider-accounts/account-runtime-label'
+import { showClaudeSignedInAgainToast } from './claude-signed-in-again-toast'
 import {
   getClaudeAccountErrorDescription,
   getCodexAccountErrorDescription,
@@ -262,6 +263,13 @@ export function createClaudeAccountActionRunner(
         })
       } else if (action === 'adding') {
         showUpdatedToast()
+      } else if (action.startsWith('reauth:')) {
+        showClaudeSignedInAgainToast(
+          next,
+          action.slice('reauth:'.length),
+          nextActiveAccountId,
+          accountRuntime
+        )
       }
     } catch (error) {
       if (isClaudeAccountCancellation(error)) {
