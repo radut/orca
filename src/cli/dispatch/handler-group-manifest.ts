@@ -1,5 +1,6 @@
 import type { CommandHandler } from './dispatch'
 import { AGENT_HANDLER_GROUPS } from '../agents/agent-handler-groups'
+import { TERMINAL_HANDLER_GROUPS } from '../terminals/terminal-handler-groups'
 import { AUTH_HANDLER_GROUP } from '../accounts/auth-handler-group'
 import { FLEET_HANDLER_GROUPS } from './orchestration-fleet-handler-group'
 import { BOT_HANDLER_GROUPS } from '../bots/bot-handler-groups'
@@ -109,23 +110,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('../files/file.js')).FILE_HANDLERS
   },
   REVIEW_HANDLER_GROUP,
-  {
-    name: 'terminal',
-    keys: [
-      'terminal list',
-      'terminal show',
-      'terminal read',
-      'terminal send',
-      'terminal wait',
-      'terminal rename',
-      'terminal set-pane-title',
-      'terminal create',
-      'terminal switch',
-      'terminal close',
-      'terminal split'
-    ],
-    load: async () => (await import('../terminals/terminal.js')).TERMINAL_HANDLERS
-  },
+  ...TERMINAL_HANDLER_GROUPS,
   ...BROWSER_HANDLER_GROUPS,
   {
     name: 'orchestration',
