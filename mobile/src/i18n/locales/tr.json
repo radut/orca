@@ -1667,6 +1667,7 @@
       "attachFailed": "Bu dosya eklenemedi",
       "uploadFailed": "{{name}} yüklenemedi",
       "overLimit": "{{fileName}}, {{max}} MB sınırını aşıyor",
+      "tooLargeToPick": "{{fileName}} seçilemeyecek kadar büyük",
       "thatFile": "Bu dosya"
     },
     "promptSend": {
