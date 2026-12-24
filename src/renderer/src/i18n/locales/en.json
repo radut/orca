@@ -21150,6 +21150,16 @@
         },
         "fileOwnership": {
           "remoteExternalFileUnavailable": "External local files are not available for remote workspaces."
+        },
+        "diff": {
+          "hunkRevert": {
+            "action": "Revert hunk",
+            "confirm": {
+              "title": "Revert hunk and save {{name}}?",
+              "description": "This file has unsaved edits. Reverting the hunk saves the file, including those edits.",
+              "action": "Revert and save"
+            }
+          }
         }
       },
       "diff": {

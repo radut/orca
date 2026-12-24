@@ -5886,6 +5886,36 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   outline-offset: 1px;
 }
 
+.orca-diff-hunk-revert-btn {
+  position: absolute;
+  right: 18px;
+  height: 18px;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 22%, var(--border));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--foreground) 5%, var(--editor-surface));
+  color: color-mix(in srgb, var(--foreground) 78%, var(--muted-foreground));
+  font-size: var(--text-2xs);
+  line-height: 1;
+  cursor: pointer;
+  z-index: 5;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.orca-diff-hunk-revert-btn:hover {
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 52%, var(--border));
+  background: color-mix(in srgb, var(--primary) 12%, var(--background));
+}
+
+.orca-diff-hunk-revert-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
 /* Use --ring and a solid left bar for gutter-drag/composer bands that remain legible over diff row tints. */
 .monaco-editor .orca-diff-comment-range-highlight {
   background: color-mix(in srgb, var(--ring) 38%, transparent);
