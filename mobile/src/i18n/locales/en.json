@@ -10882,7 +10882,8 @@
       "copyFailed": "Couldn’t copy the title",
       "markRead": "Mark as read",
       "markUnread": "Mark as unread",
-      "clear": "Clear from list"
+      "clear": "Clear from list",
+      "snooze": "Snooze until next reply"
     },
     "groupBy": {
       "status": "Status",
