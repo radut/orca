@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../../../shared/schema/lazy-zod-schema'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import type {
   FederationDispatchLease,
   FederationLeaseResolution,
@@ -82,6 +83,32 @@ export function claimLease(
     return true
   }
   return leases.resolve(dispatchId, resolution, movingOperationId ? { movingOperationId } : {})
+}
+
+// Seal refusals that leave the worker running for certain; a timeout may have sealed it after all.
+const SEAL_REFUSED = new Set(['worker_busy', 'remote_link_closed'])
+
+/**
+ * Gives back a lease a move took but never used: the seal was refused (the worker was in a turn,
+ * or its link was closed), so it still runs where it was and the lease goes back to live. Without
+ * this the next move, a new operation, finds the lease held and is refused. Other failures keep
+ * the claim for lease-resolve.
+ */
+export function releaseUnusedMoveLease(
+  leases: FederationLeases | null,
+  dispatchId: string,
+  operationId: string,
+  at: string,
+  error: unknown
+): boolean {
+  if (!(error instanceof OrchestrationError) || !SEAL_REFUSED.has(error.code)) {
+    return false
+  }
+  const lease = leases?.getDispatchLease(dispatchId)
+  if (!leases || !lease || movingOperationOf(lease) !== operationId) {
+    return false
+  }
+  return leases.resolve(dispatchId, { kind: 'resumed', at }, { movingOperationId: operationId })
 }
 
 const MovingResolution = lazyZodSchema(() =>
