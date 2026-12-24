@@ -97,6 +97,8 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
     this.sessions.get(id)?.skillReport?.pending(includeRecovery)
   refreshCommands = async (id: string) => this.sessions.get(id)?.skillReport?.refreshMenu()
 
+  reloadSkills = (id: string) => opt.reloadCodexSkills(this.sessions.get(id)?.skillReport)
+
   readonly atRestCommands: CodexStructuredSessionAdapterDeps['atRestCommands']
 
   renameProviderSession: NonNullable<SessionAdapter['renameProviderSession']> = (input) =>
@@ -288,8 +290,7 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
     recoverCodexRewindAtStart(this.sessions, input, this.deps.requestTimeoutMs)
 
   startupEnding = (id: string, generation: string) => this.acquisitions.endings.get(id, generation)
-  retireStartup = (id: string, generation: string) =>
-    this.acquisitions.endings.retire(id, generation)
+  retireStartup = (id: string, gen: string) => this.acquisitions.endings.retire(id, gen)
 
   compact: NonNullable<SessionAdapter['compact']> = (input) =>
     prompts.compactCodexStructuredSession(this.sessions, input, this.deps.requestTimeoutMs)

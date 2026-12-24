@@ -151,6 +151,21 @@ class ClaudeKeptAgentControlMethods implements ClaudeControlQuery {
       .response
   }
 
+  async reloadSkills(): Promise<{ skills: unknown[] }> {
+    const skills = responseField(await this.sendControl({ subtype: 'reload_skills' }), 'skills')
+    return { skills: Array.isArray(skills) ? skills : [] }
+  }
+
+  async reloadOutputStyles(): Promise<{ available_output_styles: string[] }> {
+    const answer = await this.sendControl({ subtype: 'reload_output_styles' })
+    const styles = responseField(answer, 'available_output_styles')
+    return {
+      available_output_styles: Array.isArray(styles)
+        ? styles.filter((style): style is string => typeof style === 'string')
+        : []
+    }
+  }
+
   async renameSession(title: string, sessionId: string): Promise<void> {
     await this.sendControl({
       subtype: 'rename_session',
