@@ -16,6 +16,8 @@ export type AgentListVerdictSources = {
   thread: (paneKey: string) => AgentPaneThread | undefined
   statuses: ReadonlyMap<string, AgentStatusEntry>
   acknowledgedAt: Readonly<Record<string, number>>
+  /** Snoozed or hidden panes, which no device lists. */
+  setAside?: (paneKey: string) => boolean
 }
 
 export type AgentListVerdictChanges = {
@@ -188,6 +190,9 @@ export function createAgentListVerdictTracker() {
     sources: AgentListVerdictSources
   ): AgentListVerdict | undefined {
     const thread = sources.thread(paneKey)
+    if (sources.setAside?.(paneKey)) {
+      return thread || sources.statuses.has(paneKey) ? { listed: false } : undefined
+    }
     if (thread) {
       const base = threadVerdict(thread)
       // Include history the renderer checks when a paired client acts on this turn.
