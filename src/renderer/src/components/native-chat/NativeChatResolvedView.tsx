@@ -339,7 +339,7 @@ export function NativeChatResolvedView({
                   sessionId,
                   transcriptPath,
                   terminalTabId,
-                  messages: session.messages
+                  messages: sessionAfterCommandBoundaries.messages
                 }}
                 find={surface.find}
                 paneKey={paneKey}
