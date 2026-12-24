@@ -3,6 +3,7 @@ import type {
   AgentChatPermissionChoice,
   AgentChatPermissionMode
 } from './agent-chat-permission-mode'
+import { isCustomAcpAgentId } from '../custom-acp/custom-acp-agent'
 /** The modes one agent's chats offer. */
 export type AgentChatPermissionModeSupport = {
   modes: readonly AgentChatPermissionMode[]
@@ -122,8 +123,12 @@ export function chatAsksNoApprovals(agent: string): boolean {
 }
 
 /** The modes a chat of `agent` can be saved in, whatever a team allows now. Use it only to record a
- *  choice, so the choice outlives a team's rule; launch and display read `agentChatPermissionModes`. */
+ *  choice, so the choice outlives a team's rule; launch and display read `agentChatPermissionModes`.
+ *  A custom ACP agent's chats offer the generic ACP modes: Orca answers its requests. */
 export function savableChatPermissionModes(agent: string): AgentChatPermissionModeSupport | null {
+  if (isCustomAcpAgentId(agent)) {
+    return ACP_CHAT_PERMISSION_MODES
+  }
   return isNativeChatAgent(agent) ? AGENT_CHAT_PERMISSION_MODES_BY_AGENT[agent] : null
 }
 
