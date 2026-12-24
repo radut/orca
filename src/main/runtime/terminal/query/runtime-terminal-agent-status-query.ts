@@ -38,6 +38,11 @@ export type RuntimeTerminalAgentStatusOptions = Pick<
   'retryForegroundWrappers'
 >
 
+export type RuntimeTerminalAgentStatusArgs = [
+  handle: string,
+  options?: RuntimeTerminalAgentStatusOptions
+]
+
 type Dependencies = {
   getController(): RuntimePtyController | null
   getLivePty(handle: string): { pty: RuntimePtyWorktreeRecord } | null
