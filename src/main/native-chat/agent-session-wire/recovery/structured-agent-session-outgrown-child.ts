@@ -84,7 +84,8 @@ export async function launchedUnderOtherAccount(
   current: (() => Promise<AgentSessionAccountHome | null>) | undefined,
   currentKey: (() => string | null) | undefined,
   authRetired?: () => boolean,
-  keepChild?: boolean
+  keepChild?: boolean,
+  linkedKey?: () => string | null
 ): Promise<boolean> {
   if (!child || child.phase === 'starting' || child.close) {
     return false
@@ -101,7 +102,7 @@ export async function launchedUnderOtherAccount(
       return true
     }
   }
-  const key = child.accountKey === undefined ? null : (currentKey?.() ?? null)
+  const key = linkedKey?.() ?? (child.accountKey === undefined ? null : (currentKey?.() ?? null))
   return key !== null && key !== child.accountKey
 }
 
@@ -144,6 +145,7 @@ export async function retireOutgrownStructuredAgentSessionChild(
     keepChild?: boolean
     launchAuthRetired?: () => boolean
     launchAuthSwitched?: () => boolean
+    linkedAccountKey?: () => string | null
     launchToolsChanged?: () => Promise<boolean>
     launchCliOutdated?: () => Promise<boolean>
     runLaunchFence?: number
@@ -186,7 +188,8 @@ export async function retireOutgrownStructuredAgentSessionChild(
         deps.launchAccountHome,
         deps.launchAccountKey,
         deps.launchAuthRetired,
-        deps.keepChild
+        deps.keepChild,
+        deps.linkedAccountKey
       ))
     ) {
       return 'current'
@@ -234,7 +237,8 @@ export async function retireOutgrownStructuredAgentSessionChild(
                     deps.launchAccountHome,
                     deps.launchAccountKey,
                     deps.launchAuthRetired,
-                    deps.keepChild
+                    deps.keepChild,
+                    deps.linkedAccountKey
                   ))
                 ? 'account'
                 : (await launchedWithOtherTools(session.child, deps.launchToolsChanged))
@@ -254,7 +258,9 @@ export async function retireOutgrownStructuredAgentSessionChild(
       session.child,
       deps.launchAccountHome,
       deps.launchAccountKey,
-      deps.launchAuthSwitched
+      deps.launchAuthSwitched,
+      undefined,
+      deps.linkedAccountKey
     ))
   const canDropNonAgentChildWork = switchedSpentAccount && isPersonSend(deps.next)
   const unchanged = unchangedStructuredAgentSessionChild(session, child)
