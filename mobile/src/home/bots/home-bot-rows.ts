@@ -1,11 +1,9 @@
 // Every paired computer's bots, and its relayed servers', as one list: Home's Bots tab and Feed's section.
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
 import type { BotGroup } from '../../../../src/shared/bots/bot-group'
-import type { BotComputerAnswer } from '../../bots/bot-link-host-reads'
 import type { PhoneBot } from '../../bots/host-bots-operations'
 import { hostBotsKey } from '../../bots/host-bots-read'
 import type { Translate } from '../../i18n/mobile-i18n'
-import { pairedNewBotComputers, type NewBotComputer } from '../../bots/new-bot-computers'
 import type { KeptComputerBots } from '../../bots/kept-computer-bots'
 import type { HomeBotFolderSource } from './home-bot-folders'
 import type { HomeBotOwnWork } from './home-bot-own-work-query'
@@ -26,6 +24,7 @@ import { agentsByHome, keptRows, placeKey, type HomeBotRow, type Place } from '.
 
 export type { HomeBotRow } from './home-bot-row-views'
 export { reuseUnchangedHomeBotRows } from './home-bot-row-stability'
+export { homeNewBotComputers } from './home-new-bot-computers'
 
 export type HomeBots = {
   rows: readonly HomeBotRow[]
@@ -284,17 +283,4 @@ export function homeBotRows(input: HomeBotRowsInput): HomeBots {
     activityByHost,
     nextTimeChangeAt
   }
-}
-
-/** A stale answer can still show rows, but never authorizes creation. */
-export function homeNewBotComputers(bots: HomeBots, t: Translate): NewBotComputer[] {
-  const asAnswered = bots.computers.map((computer): BotComputerAnswer & { readFailed?: true } =>
-    computer.mode === 'live'
-      ? computer
-      : {
-          ...computer,
-          answer: { kind: computer.mode === 'offline' ? 'unreachable' : 'unreadable' }
-        }
-  )
-  return pairedNewBotComputers(asAnswered, (computer) => bots.labels.get(computer.key) ?? '', t)
 }
