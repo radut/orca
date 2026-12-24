@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import { useManagedFeatureSwitch, useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { ArtifactPublishedLinkPanel } from './ArtifactPublishedLinkPanel'
 import { getPublishedArtifactLink } from './artifact-published-link-client'
@@ -74,7 +74,9 @@ export function ArtifactPublishButton({
   const openSettingsTarget = appStoreActions.openSettingsTarget
   const settings = useAppStoreKey('settings')
   const signedIn = authStatus?.state === 'connected'
-  const teamBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)
+  const managed = useManagedFeatureSwitch('disableArtifactPublishing')
+  const teamBlocked =
+    useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing) || managed
   const sharingEnabled = !teamBlocked && settings?.artifactSharingEnabled === true
   const accountKey =
     authStatus?.state === 'connected'
@@ -289,15 +291,20 @@ export function ArtifactPublishButton({
             <div className={cn('space-y-2', !signedIn && 'border-t border-border/60 pt-3')}>
               <div className="space-y-0.5">
                 <p className="text-xs font-medium">
-                  {teamBlocked
+                  {managed
                     ? t(
-                        'settings.artifacts.teamDisabled',
-                        'Artifact sharing is turned off by your team.'
+                        'settings.managedPolicy.artifactsDisabled',
+                        'Managed by your organization. Publishing artifacts is turned off on this device.'
                       )
-                    : t(
-                        'auto.components.artifacts.ArtifactPublishButton.publishingOffTitle',
-                        'Artifact sharing is off'
-                      )}
+                    : teamBlocked
+                      ? t(
+                          'settings.artifacts.teamDisabled',
+                          'Artifact sharing is turned off by your team.'
+                        )
+                      : t(
+                          'auto.components.artifacts.ArtifactPublishButton.publishingOffTitle',
+                          'Artifact sharing is off'
+                        )}
                 </p>
                 {!teamBlocked && (
                   <p className="text-[11px] leading-4 text-muted-foreground">
