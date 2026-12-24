@@ -375,7 +375,7 @@ const ORCA_CLI_MARKDOWN = [
   "| Open, test, click through or screenshot a web page | `browser` |",
   "| An error says several workspaces match or asks for a selector; folder workspaces; a parent or workspace on another server; changing a parent; adding or setting up a project; cleanup | `worktrees` |",
   "| Find an agent by tab name or work; rename one; message a finished worker; match replies; an unclear mail warning; an agent ID that stopped working; an old SSH terminal | `messages` |",
-  "| Find who works on a PR or issue; link one to a workspace; attach PR screenshots or videos; have an agent fix a PR's CI and conflicts | `links` |",
+  "| PR or issue owner; link to a workspace; PR media; CI autofix | `links` |",
   "| Search what agents said in past sessions | `search` |",
   "| Schedules, reminders, event automations, webhooks, places, waits, `watch-pr` | `automations` |",
   "| Install, load, approve or publish a plugin; plugin catalogs. To write one, use the `orca-plugin-authoring` skill | `plugins` |",
