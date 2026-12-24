@@ -1,14 +1,13 @@
-import { isHome } from '../../../src/shared/bots/bot-homes'
 import {
   arrangeBotSidebarEntries,
   DEFAULT_BOT_SIDEBAR_VIEW
 } from '../../../src/shared/bots/bot-sidebar-view'
+import { groupedBy } from '../../../src/shared/collections/grouped-by'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../src/shared/execution-host/execution-host'
 import { BOTS_GROUP_KEY } from '../../../src/shared/sidebar-list/sections/group-keys'
-import { parseWorkspaceKey } from '../../../src/shared/workspace/identity/workspace-scope'
 import { composeWorktreeHostIdentity } from '../../../src/shared/worktree/host-qualified-identity'
 import type {
   BotsListEndLine,
@@ -21,6 +20,7 @@ import { resolveWorktreeHostId } from '../worktree/row-presentation/worktree-hos
 import type { HostBotListing, ListedHostBots } from './host-bot-listing'
 import {
   drawSearchedHostBots,
+  hostGroupHomeIdentities,
   type BotHostNames,
   type DrawnBotEntry,
   type HostBotSectionInputs
@@ -74,15 +74,27 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
   const hostOf = (row: Worktree) => resolveWorktreeHostId(row, inputs.repoHostIdByRepoId)
   const listedIdentities = new Set<string>()
   const endLines: BotsListEndLine[] = []
+  let markedHomesByHost: Map<ExecutionHostId, Worktree[]> | undefined
   /** A host whose bots don't list keeps the homes it marks out of its folders, and says why in one
    *  line. A host too old to mark them can't be told apart from real folders. */
   const unlisted = (hostId: ExecutionHostId, text: string | null, always: boolean): void => {
     let hid = false
-    for (const row of inputs.rows) {
-      if (row.botHome === true && hostOf(row) === hostId) {
-        listedIdentities.add(composeWorktreeHostIdentity(hostId, row.worktreeId))
-        hid = true
+    const hide = (row: Worktree): void => {
+      listedIdentities.add(composeWorktreeHostIdentity(hostId, row.worktreeId))
+      hid = true
+    }
+    if (listings.length === 1 || botsOff) {
+      for (const row of inputs.rows) {
+        if (row.botHome === true && hostOf(row) === hostId) {
+          hide(row)
+        }
       }
+    } else {
+      markedHomesByHost ??= groupedBy(
+        inputs.rows.filter((row) => row.botHome === true),
+        hostOf
+      )
+      markedHomesByHost.get(hostId)?.forEach(hide)
     }
     if ((hid || always) && text !== null) {
       endLines.push({ key: `unlisted:${hostId}`, text })
@@ -91,10 +103,10 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
   const cantReach: OfflineBotHost[] = []
   const searching = inputs.search.trim().length > 0
   if (botsOff) {
-    groupHomes(
-      local,
-      inputs.rows.filter((row) => hostOf(row) === LOCAL_EXECUTION_HOST_ID)
-    ).forEach((identity) => listedIdentities.add(identity))
+    if (local.groups?.length) {
+      const rows = inputs.rows.filter((row) => hostOf(row) === LOCAL_EXECUTION_HOST_ID)
+      hostGroupHomeIdentities(local, rows).forEach((identity) => listedIdentities.add(identity))
+    }
     unlisted(
       LOCAL_EXECUTION_HOST_ID,
       t('bots.list.offEnd', 'Bots are off on {{host}}.', { host: local.hostLabel }),
@@ -113,6 +125,10 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
       listings.flatMap((listing) =>
         listing.kind === 'listed' ? [[listing.hostId, listing.workspaceLineage] as const] : []
       )
+    ),
+    listings.reduce(
+      (count, listing) => count + (listing.kind === 'listed' ? listing.bots.length : 0),
+      0
     )
   )
   const hosts: BotHostNames = new Map(
@@ -124,8 +140,7 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
       }
     ])
   )
-  const drawn: DrawnBotEntry[] = []
-  let total = 0
+  let rowsByHost: Map<ExecutionHostId, Worktree[]> | undefined
   const readyHosts: [ListedHostBots, Worktree[]][] = []
   for (const listing of listings) {
     const host = listing.hostLabel
@@ -154,23 +169,24 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
       unlisted(listing.hostId, unreachableBotHostLine(listing, host, cantReach, t), true)
       continue
     }
-    const hostRows = inputs.rows.filter((row) => hostOf(row) === listing.hostId)
+    if (listing.bots.length === 0 && !listing.groups?.length) {
+      continue
+    }
+    rowsByHost ??= groupedBy(inputs.rows, hostOf)
+    const hostRows = rowsByHost.get(listing.hostId) ?? []
     readyHosts.push([listing, hostRows])
-    groupHomes(listing, hostRows).forEach((identity) => listedIdentities.add(identity))
+    hostGroupHomeIdentities(listing, hostRows).forEach((identity) => listedIdentities.add(identity))
   }
   // The paired computer's Bot options order and filter every computer's bots: Manual keeps this
   // computer's, then each server's, in their saved orders. Show paused lifts its filter for a search.
   const saved = local?.kind === 'listed' ? local.view : DEFAULT_BOT_SIDEBAR_VIEW
   const view = searching && inputs.showPaused ? { ...saved, hidePausedBots: false } : saved
-  for (const drawnHost of drawSearchedHostBots(readyHosts, inputs, lineageOf, hosts, view)) {
-    drawn.push(...drawnHost.drawn)
-    drawnHost.listed.forEach((identity) => listedIdentities.add(identity))
-    total += drawnHost.total
-  }
+  const drawnHosts = drawSearchedHostBots(readyHosts, inputs, lineageOf, hosts, view)
+  const drawn: DrawnBotEntry[] = drawnHosts.flatMap((drawnHost) => drawnHost.drawn)
+  const total = drawnHosts.reduce((sum, drawnHost) => sum + drawnHost.total, 0)
+  drawnHosts.forEach((drawnHost) => drawnHost.listed.forEach((id) => listedIdentities.add(id)))
   const offlineLine = cantReachLine(cantReach, t)
-  if (offlineLine) {
-    endLines.push(offlineLine)
-  }
+  endLines.push(...(offlineLine ? [offlineLine] : []))
   if (discoveryFailed) {
     endLines.push({
       key: 'relay-discovery-failed',
@@ -298,21 +314,6 @@ function botsSection(
     ...(lines.length > 0 ? { endLines: lines } : {}),
     botPreview
   }
-}
-
-/** The host rows that are its groups' homes, which list as rooms, never as folders. */
-function groupHomes(listing: ListedHostBots, hostRows: readonly Worktree[]): string[] {
-  const homes = (listing.groups ?? []).map((group) => ({
-    folderWorkspaceId: group.folderWorkspaceId,
-    hostId: listing.hostId
-  }))
-  return hostRows.flatMap((row) => {
-    const scope = parseWorkspaceKey(row.worktreeId)
-    return scope?.type === 'folder' &&
-      isHome({ id: scope.folderWorkspaceId, executionHostId: listing.hostId }, homes)
-      ? [composeWorktreeHostIdentity(listing.hostId, row.worktreeId)]
-      : []
-  })
 }
 
 function pausedMatchesLine(count: number, t: Translate): string {

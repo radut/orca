@@ -7,6 +7,7 @@ import type {
   AgentSessionStatusSummary
 } from '../../../../shared/agent-session/agent-session-wire'
 import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
+import type { JournalWriterCommit } from '../../agent-session-journal/journal-writer-changes'
 import type { JournalObserverResult } from '../../agent-session-journal/journal-observer-read'
 import type { SqlAgentSessionJournal } from '../../agent-session-journal/journal-sql-store'
 import type {
@@ -24,6 +25,7 @@ import { agentSessionResurrectionReason } from '../../../../shared/agent-session
 import type { AgentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 
 export type StatusFeedSession = {
+  lastPlanWrite?: JournalWriterCommit['planWrite']
   journal: AgentSessionJournal | SqlAgentSessionJournal
   params: {
     location: AgentSessionConversationView['location']

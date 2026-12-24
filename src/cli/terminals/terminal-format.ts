@@ -28,6 +28,12 @@ import type {
 } from '../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { RuntimeTerminalCreate } from '../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { RuntimeTerminalSend } from '../../shared/terminal/runtime/runtime-terminal-send-contract'
+import {
+  formatTerminalReadLimitedWarning,
+  type TerminalReadInvocation
+} from './terminal-read-limited-warning'
+
+export type { TerminalReadInvocation } from './terminal-read-limited-warning'
 
 export type TerminalListWithHosts = WithAnnotatedHostScope<
   Omit<RuntimeTerminalListResult, 'terminals'> & {
@@ -142,13 +148,16 @@ function formatAgentWait(agentWait: RuntimeTerminalShow['agentWait']): string {
   return `${describeTerminalWaitBlockedReason(agentWait.reason)} (via ${agentWait.source})`
 }
 
-export function formatTerminalRead(result: { terminal: RuntimeTerminalRead }): string {
+export function formatTerminalRead(
+  result: { terminal: RuntimeTerminalRead },
+  invocation: TerminalReadInvocation = {}
+): string {
   const terminal = result.terminal
   const oldestCursor =
     typeof terminal.oldestCursor === 'string' ? [`oldest cursor: ${terminal.oldestCursor}`] : []
   const latestCursor =
     typeof terminal.latestCursor === 'string' ? [`latest cursor: ${terminal.latestCursor}`] : []
-  const limitedWarning = formatTerminalReadLimitedWarning(terminal)
+  const limitedWarning = formatTerminalReadLimitedWarning(terminal, invocation)
   const header = [
     `handle: ${terminal.handle}`,
     `status: ${terminal.status}`,
@@ -166,28 +175,6 @@ export function formatTerminalRead(result: { terminal: RuntimeTerminalRead }): s
       : [])
   ]
   return [...header, '', ...terminal.tail].join('\n')
-}
-
-function formatTerminalReadLimitedWarning(terminal: RuntimeTerminalRead): string | null {
-  if (!terminal.limited) {
-    return null
-  }
-  if (
-    typeof terminal.nextCursor === 'string' &&
-    typeof terminal.latestCursor === 'string' &&
-    terminal.nextCursor !== terminal.latestCursor
-  ) {
-    return `warning: output limited; continue with --cursor ${terminal.nextCursor}`
-  }
-  if (
-    typeof terminal.oldestCursor === 'string' &&
-    typeof terminal.latestCursor === 'string' &&
-    terminal.oldestCursor !== terminal.latestCursor
-  ) {
-    // A tail preview's next cursor is already latest, so oldestCursor is the retained history entry point.
-    return `warning: output limited; page retained output with --cursor ${terminal.oldestCursor} --limit <count>`
-  }
-  return 'warning: output limited'
 }
 
 export function formatTerminalSend(result: { send: RuntimeTerminalSend }): string {

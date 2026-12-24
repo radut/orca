@@ -108,13 +108,14 @@ export function useNativeChatComposerKeyDown({
         return
       }
       const enter = nativeChatEnterAction(event, sendShortcut, isMacPlatform())
-      const enterAddsLine = sendShortcut === 'mod-enter'
-      // Where Enter adds a line, its send chords send past an open list; plain Enter still picks.
-      const sendsPastPicker = enterAddsLine && (enter === 'send' || enter === 'alternate')
+      const enterAddsLine = sendShortcut !== 'enter'
+      // Where Enter adds a line, the send chords skip an open list and line edits; plain Enter still picks.
+      const isSendChord = enterAddsLine && (enter === 'send' || enter === 'alternate')
+      const skipsPicker = isSendChord || (enter === 'newline' && event.altKey)
       // Before the picker's arrows: the effort chords are modified arrows.
       if (
         sessionOptionKeys?.effort(event) ||
-        (!sendsPastPicker && mentionKey?.(event, activeSuggestion))
+        (!skipsPicker && mentionKey?.(event, activeSuggestion))
       ) {
         return
       }
@@ -133,7 +134,7 @@ export function useNativeChatComposerKeyDown({
         }
         // Shift keeps its own meaning: a newline for Enter, focus back for Tab.
         const picks =
-          (event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey && !sendsPastPicker
+          (event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey && !skipsPicker
         const item =
           autocomplete.mode === 'slash'
             ? (autocomplete.items[activeSuggestion] ?? autocomplete.items[0])
@@ -193,6 +194,7 @@ export function useNativeChatComposerKeyDown({
       if (
         autocomplete.mode === 'none' &&
         !recallingDown &&
+        !isSendChord &&
         applyMarkdownKey(event, inputRef?.current ?? null, enterAddsLine)
       ) {
         event.preventDefault()
@@ -292,7 +294,7 @@ function applyMarkdownKey(
   input: NativeChatComposerInput | null,
   enterAddsLine: boolean
 ) {
-  const { key, shiftKey } = event
+  const { key, shiftKey, altKey } = event
   if (
     (key !== 'Enter' && key !== 'Tab' && key !== 'ArrowDown' && key !== 'ArrowRight') ||
     !input?.applyTextEdit ||
@@ -300,10 +302,10 @@ function applyMarkdownKey(
   ) {
     return false
   }
-  if (event.altKey || event.metaKey || event.ctrlKey) {
+  if ((altKey && key !== 'Enter') || event.metaKey || event.ctrlKey) {
     return false
   }
-  const addsLine = shiftKey || (enterAddsLine && key === 'Enter')
+  const addsLine = shiftKey || (key === 'Enter' && (enterAddsLine || altKey))
   const edit = markdownKeyEdit(input.value, input.selectionStart, input.selectionEnd, key, addsLine)
   return edit !== null && input.applyTextEdit(edit)
 }

@@ -12,6 +12,7 @@ import { isLegacyRepoForExternalWorktreeVisibility } from '../../../shared/workt
 import { applyExternalWorktreeImport } from '../../../shared/worktree/visibility/external-worktree-inbox'
 import type { ExternalWorktreeImportBase } from '../../../shared/worktree/visibility/external-worktree-inbox'
 import { normalizeRepoSourceControlAiOverrides } from '../../../shared/source-control/ai/settings/source-control-ai-repo-settings'
+import { isGitHubAvatarOf } from '../../../shared/repository/appearance/repo-icon'
 import { normalizeRepoWorkspaceCleanupPolicy } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { normalizeWorktreeVisibilitySourcePreferences } from '../../../shared/worktree/visibility/visibility-sources'
 import type { GhAccountBinding } from '../../../shared/github/accounts/account-binding'
@@ -261,10 +262,7 @@ export class RepoUpdatePersistenceOperations {
       // Stamp legacy visibility safety once so later toggles retain it.
       repo.externalWorktreeVisibilityLegacy = externalWorktreeVisibilityLegacy
     }
-    if (
-      'sourceControlAi' in sanitizedUpdates &&
-      (sanitizedUpdates.sourceControlAi === undefined || sanitizedUpdates.sourceControlAi === null)
-    ) {
+    if ('sourceControlAi' in sanitizedUpdates && sanitizedUpdates.sourceControlAi == null) {
       delete repo.sourceControlAi
       delete sanitizedUpdates.sourceControlAi
     } else if ('sourceControlAi' in sanitizedUpdates) {
@@ -302,6 +300,10 @@ export class RepoUpdatePersistenceOperations {
       if (sanitizedUpdates.ghAccount) {
         invalidateGhAccountTokenCache(sanitizedUpdates.ghAccount)
       }
+    }
+    // The avatar's label also names the project, so it would keep an unlinked repo filed there.
+    if (sanitizedUpdates.upstream === null && isGitHubAvatarOf(repo.repoIcon, repo.upstream)) {
+      delete repo.repoIcon
     }
     Object.assign(repo, sanitizedUpdates)
     const preservesRoutingCatalog =

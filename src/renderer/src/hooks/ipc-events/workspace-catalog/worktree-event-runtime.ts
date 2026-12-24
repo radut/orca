@@ -58,6 +58,7 @@ type WorktreeEventActivationOptions = {
   executionHostId?: ExecutionHostId
   isCurrent?: () => boolean
   fromOwnerRouting?: boolean
+  keepFolds?: boolean
 }
 
 export type WorktreeEventRuntime = {
@@ -171,15 +172,13 @@ export function createWorktreeEventRuntime(
       renamed ||
       options.forceLocalOwner ||
       !isRemoteWorktreeLineageFresh(useAppStore.getState, lineageOwner.environmentId)
-        ? useAppStore
-            .getState()
-            .fetchWorktreeLineage(
-              options?.forceLocalOwner
-                ? { forceLocalOwner: true }
-                : options?.executionHostId
-                  ? { executionHostId: options.executionHostId }
-                  : undefined
-            )
+        ? state.fetchWorktreeLineage(
+            options?.forceLocalOwner
+              ? { forceLocalOwner: true }
+              : options?.executionHostId
+                ? { executionHostId: options.executionHostId }
+                : undefined
+          )
         : Promise.resolve()
     await Promise.all([
       lineage,
@@ -320,7 +319,8 @@ export function createWorktreeEventRuntime(
       // Do not echo runtime-stream activation back to its host or selection can loop.
       notifyHostRuntime: false,
       ...(options.executionHostId ? { executionHostId: options.executionHostId } : {}),
-      ...(options.fromOwnerRouting ? { fromOwnerRouting: true } : {})
+      ...(options.fromOwnerRouting ? { fromOwnerRouting: true } : {}),
+      ...(options.keepFolds ? { keepFolds: true } : {})
     })
   }
 

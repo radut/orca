@@ -85,6 +85,8 @@ export type NativeChatSideQuestionDelivery = 'sent' | 'failed' | 'unconfirmed'
 
 /** The chat a fork opened (or may have opened), and, for a side question, whether it went out. */
 export type NativeChatForkOutcome = {
+  /** The copy started, or may have; absent when it failed, so the Fork window keeps its choices. */
+  started?: true
   chat?: { sessionId: string; executionHostId: ExecutionHostId }
   question?: NativeChatSideQuestionDelivery
 }
@@ -138,7 +140,7 @@ export async function launchNativeChatFork(
       })
     )
   }
-  const settle = (failure: { error: unknown } | null): void => {
+  const settle = (failure: { error: unknown } | null, unconfirmedAtFailure?: boolean): void => {
     if (!failure) {
       if (request.name) {
         void nameForkedStructuredChat(chat.executionHostId, chat.sessionId, request.name)
@@ -152,7 +154,7 @@ export async function launchNativeChatFork(
       forgetNativeChatPendingFork(chat.sessionId)
       return
     }
-    const unconfirmed = launch.isVisibilityUnknown()
+    const unconfirmed = unconfirmedAtFailure ?? launch.isVisibilityUnknown()
     // Retry on the tab rechecks an unconfirmed fork under the same id, so it never makes a second one.
     const kept =
       tabId !== null &&
@@ -173,6 +175,8 @@ export async function launchNativeChatFork(
     () => null,
     (error: unknown) => ({ error })
   )
+  // Read at the failure: a reconnect during the question's wait can clear it for a copy that exists.
+  const unconfirmed = failure !== null && launch.isVisibilityUnknown()
   // A question sent after create can still be refused once the chat exists.
   const delivery = launch.promptDeliveryResult
     ? await sideQuestionDelivery(launch.promptDeliveryResult)
@@ -185,13 +189,12 @@ export async function launchNativeChatFork(
       void nameForkedStructuredChat(chat.executionHostId, chat.sessionId, request.name)
     }
     reportSideQuestion(request.agent, delivery)
-    return { chat: forkChat(launch), question: delivery }
+    return { started: true, chat: forkChat(launch), question: delivery }
   }
-  settle(failure)
+  settle(failure, unconfirmed)
   if (failure && !forkStopped(failure.error)) {
-    const unconfirmed = launch.isVisibilityUnknown()
     return {
-      ...(unconfirmed ? { chat: forkChat(launch) } : {}),
+      ...(unconfirmed ? { started: true, chat: forkChat(launch) } : {}),
       ...(delivery ? { question: delivery } : {})
     }
   }
@@ -200,7 +203,7 @@ export async function launchNativeChatFork(
     reportSideQuestion(request.agent, delivery)
   }
   return {
-    ...(failure ? {} : { chat: forkChat(launch) }),
+    ...(failure ? {} : { started: true, chat: forkChat(launch) }),
     ...(delivery ? { question: delivery } : {})
   }
 }

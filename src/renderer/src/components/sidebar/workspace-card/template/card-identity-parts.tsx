@@ -1,6 +1,4 @@
 import React from 'react'
-import { useWslHostDistro, WslHostMark } from '@/components/wsl-host-mark/WslHostMark'
-import { getWorktreeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import CacheTimer from '../activity/CacheTimer'
 import { TruncatedSidebarLabel } from '../../../ui/truncated-sidebar-label'
 import type { WorktreeCardController } from '../controller/use-worktree-card-controller'
@@ -32,7 +30,7 @@ import {
   WorktreeCardConflictBadge,
   WorktreeCardFolderPath
 } from '../metadata/worktree-card-meta-items'
-import { WorktreeHostContextBadge } from '../host/WorktreeHostContextBadge'
+import { CardHostBadge } from '../host/CardHostBadge'
 import { WorkerHostChip } from '@/components/host-run-location/WorkerHostChip'
 import { WorktreeTitleInlineRename } from '../identity/WorktreeTitleInlineRename'
 import {
@@ -76,7 +74,7 @@ function CardTitle({
   const isWindowMarker = Boolean(card.windowMarkerOwnerKey || card.windowMarkerLabel)
   // Bold and the unread dot are one signal: any unread the card speaks for, its own or a hidden one.
   const rolledUpUnread = useWorktreeCardRolledUpUnread()
-  const unread = !isWindowMarker && (card.showUnreadEmphasis || rolledUpUnread)
+  const unread = card.showUnreadEmphasis || rolledUpUnread
   const quietLine = worktreeLineMark(useWorktreeCardTitleStatus()) === null && card.compactLine
   return (
     <WorktreeTitleInlineRename
@@ -109,27 +107,6 @@ function CardLineAgent({ card }: { card: Card }): React.JSX.Element | null {
 function CardLineEnd({ card }: { card: Card }): React.JSX.Element | null {
   const status = useWorktreeCardTitleStatus()
   return status ? <WorktreeCardLineEnd card={card} status={status} /> : null
-}
-
-function CardHostBadge({
-  card,
-  label,
-  dropAtNarrow = false
-}: {
-  card: Card
-  label: string
-  dropAtNarrow?: boolean
-}): React.JSX.Element {
-  const wslDistro = useWslHostDistro(getWorktreeExecutionHostId(card.worktree, card.repo))
-  return (
-    <span
-      data-worktree-card-host-badge=""
-      data-drop-at-narrow={dropAtNarrow ? '' : undefined}
-      className={cn('inline-flex shrink-0', dropAtNarrow && '@max-[260px]/card-body:hidden')}
-    >
-      {wslDistro ? <WslHostMark distro={wslDistro} /> : <WorktreeHostContextBadge label={label} />}
-    </span>
-  )
 }
 
 function sidebarLabel(text: string, tooltip: unknown): React.ReactNode {
@@ -264,7 +241,11 @@ export const CARD_IDENTITY_PARTS = {
   )),
   LineAgent: part([], (_props, _children, card) => <CardLineAgent card={card} />),
   TitleStatus: part([], (_props, _children, card) =>
-    card.compactLine ? <CardLineEnd card={card} /> : <WorktreeCardTitleStatus />
+    card.compactLine ? (
+      <CardLineEnd card={card} />
+    ) : (
+      <WorktreeCardTitleStatus moved={Boolean(card.windowMarkerOwnerKey)} />
+    )
   ),
   TitlePrSlot: part(['hasHoverDetails', 'flushEnd'], (props, _children, card) => (
     <CardTitlePrSlot

@@ -3,13 +3,13 @@ import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { ensureDetectedAgentsForWorktree } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 import {
-  nameContinuation,
   notifyDeliveryFailed,
   notifyDeliveryUnconfirmed
 } from './launch-agent-session-continuation-notices'
 
 import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import { useAppStore } from '@/store/index'
+import { nameAgentSessionContinuation } from './agent-session-continuation-name'
 import {
   acquireAgentLaunchChoices,
   AgentLaunchChoiceCancelled
@@ -34,6 +34,8 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host
 import { botOfHomeWorkspace } from '../../../../../../shared/bots/bot-homes'
 import { readHostBots } from '@/lib/bot-catalog-snapshot'
 import { callBotRpc } from '@/lib/bot-hosts'
+import { readAgentLaunchPreferencesForWorktree } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
+import { isInheritedAgentLaunchPreferences } from '@/runtime/agent-launch-settings/host-agent-launch-preferences-resource'
 
 type LaunchAgentSessionContinuationArgs = {
   agent: TuiAgent
@@ -71,7 +73,10 @@ async function ensureAgentAvailable(
 ): Promise<boolean> {
   const state = useAppStore.getState()
   const label = getAgentLabel(agent)
-  if (!isTuiAgentEnabled(agent, state.settings?.disabledTuiAgents)) {
+  // The dialog's rule: a paired server's own disabled list, this computer's until it states one.
+  const host = readAgentLaunchPreferencesForWorktree(state, worktreeId)
+  const prefs = isInheritedAgentLaunchPreferences(host) ? state.settings : host
+  if (!isTuiAgentEnabled(agent, prefs?.disabledTuiAgents)) {
     toast.error(
       translate(
         'components.agentSessionContinuation.agentDisabled',
@@ -173,6 +178,10 @@ export async function launchAgentSessionContinuation({
         notifyDeliveryUnconfirmed(label, prompt)
         return
       }
+      // An unsent prompt waits in the composer the launch just revealed; nothing was sent.
+      if (keepPromptUnsent) {
+        return
+      }
       toast.success(
         keepPromptUnsent
           ? translate(
@@ -268,7 +277,7 @@ export async function launchAgentSessionContinuation({
       })
   }
   if (name) {
-    nameContinuation(result, name, executionHostId)
+    nameAgentSessionContinuation(result, name, worktreeId, executionHostId)
   }
 
   if (result.promptDeliveryResult) {

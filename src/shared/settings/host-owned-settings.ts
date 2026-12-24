@@ -10,12 +10,11 @@ import {
 import { HOST_CHAT_PREFERENCE_KEYS } from './host-chat-preferences'
 import { HOST_TERMINAL_PREFERENCE_KEYS } from './host-terminal-preferences'
 export * from './automatic-switch-walk-cuts'
-import {
-  ProviderAccountOrderSchema,
-  ProviderAccountOrderUpdateSchema
-} from './provider-account-order-schema'
+export { hostAcceptsSettingWrite } from './host-setting-write-compat'
+import * as accountOrder from './provider-account-order-schema'
 import { PausedAccountsSchema } from './paused-accounts'
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
+import * as promptSuggestionsHost from '../native-chat/prompt-suggestions/prompt-suggestion-predictor-schema'
 import { DEFAULT_RUN_SESSION_CLOSE } from '../automations/history/automation-run-session'
 import { SHARED_INSTRUCTIONS_HOST_SETTINGS } from '../agent-instructions/shared-instructions'
 import { NATIVE_CHAT_AGENT_RECOVERY_HOST_SETTINGS } from '../native-chat/settings/native-chat-agent-recovery-host-settings'
@@ -135,7 +134,7 @@ const HostOwnedSettingsSchema = z.object({
   refreshLocalBaseRefOnWorktreeCreate: z.boolean(),
   localBaseRefSuggestionDismissed: z.boolean(),
   codexShareHistoryAcrossAccounts: z.boolean(),
-  providerAccountOrder: ProviderAccountOrderSchema,
+  providerAccountOrder: accountOrder.ProviderAccountOrderSchema,
   automaticAccountSwitching: z.boolean(),
   pausedAccounts: PausedAccountsSchema,
   deleteChatHistoryWithWorkspace: z.boolean(),
@@ -151,6 +150,7 @@ const HostOwnedSettingsSchema = z.object({
   nativeChatIdleCompaction: z.boolean(),
   nativeChatBackgroundCompaction: z.boolean(),
   nativeChatClaudeArtifactTool: z.boolean(),
+  ...promptSuggestionsHost.PROMPT_SUGGESTIONS_HOST_SETTING_SCHEMA,
   nativeChatInheritShellEnvironment: z.boolean(),
   // Names are filtered when a chat starts (normalizeNativeChatShellEnvironmentVariables).
   nativeChatShellEnvironmentVariables: z.array(z.string()),
@@ -203,6 +203,7 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   nativeChatIdleCompaction: true,
   nativeChatBackgroundCompaction: false,
   nativeChatClaudeArtifactTool: false,
+  ...promptSuggestionsHost.PROMPT_SUGGESTIONS_HOST_SETTING_FALLBACKS,
   nativeChatInheritShellEnvironment: true,
   nativeChatShellEnvironmentVariables: [],
   ...SHARED_INSTRUCTIONS_HOST_SETTINGS.fallbacks,
@@ -251,46 +252,10 @@ export const PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS: readonly HostOwnedSettingKey
   'orchestrationCoordinatorApprovalsEnabled'
 ]
 
-// COMPAT(host-setting-writes): hosts older than `hostSettingWrites` accept exactly the keys they report from this set.
-const HOST_SETTINGS_WRITABLE_WHEN_REPORTED: ReadonlySet<string> = new Set<HostOwnedSettingKey>([
-  'branchPrefix',
-  'branchPrefixCustom',
-  'nestWorkspaces',
-  'refreshLocalBaseRefOnWorktreeCreate',
-  'localBaseRefSuggestionDismissed',
-  'codexShareHistoryAcrossAccounts',
-  'deleteChatHistoryWithWorkspace',
-  'deleteOrcaChatsWithWorkspace',
-  'deleteAgentTranscriptsWithWorkspace',
-  'nativeChatAutoContinueAfterUsageLimit',
-  'nativeChatIdleStopMinutes',
-  'nativeChatInheritShellEnvironment',
-  'nativeChatShellEnvironmentVariables',
-  'agentDefaultSurface',
-  'terminalThemeDark',
-  'terminalThemeLight',
-  'terminalUseSeparateLightTheme',
-  'antigravityGoogleSignIn',
-  'antigravityServerAutoUpdateEnabled',
-  'providerAccountOrder',
-  'nativeChatAutoName'
-])
-
 /** `host` for every setting declared above. Host settings still on their own transports (agent launch,
  *  notifications, workspace cleanup) are not declared yet, so only label a row whose setting you checked. */
 export function settingScope(key: keyof GlobalSettings): SettingScope {
   return key in HostOwnedSettingsSchema.shape ? 'host' : 'this-computer'
-}
-
-/** Whether the host that sent `settings` accepts a write to `key` (settings.update is strict). */
-export function hostAcceptsSettingWrite(
-  settings: Readonly<Record<string, unknown>>,
-  key: HostOwnedSettingKey
-): boolean {
-  const accepted = settings.hostSettingWrites
-  return Array.isArray(accepted)
-    ? accepted.includes(key)
-    : HOST_SETTINGS_WRITABLE_WHEN_REPORTED.has(key)
 }
 
 /** Optional fields for the strict settings.update schema. */
@@ -301,7 +266,9 @@ export const HOST_OWNED_SETTING_UPDATE_SHAPE = {
     z.union([z.boolean(), z.null().transform(() => false)]).optional()
   ),
   experimentalAccountSwitching: lazyZodSchema(() => z.literal(false).optional()),
-  providerAccountOrder: lazyZodSchema(() => ProviderAccountOrderUpdateSchema.optional()),
+  providerAccountOrder: lazyZodSchema(() =>
+    accountOrder.ProviderAccountOrderUpdateSchema.optional()
+  ),
   pausedAccounts: lazyZodSchema(() => PausedAccountsSchema.strict().optional())
 }
 

@@ -215,10 +215,10 @@ export type RuntimeTerminalRowMetadata = {
   trailingSpaces: number
 }
 
-export type RuntimeTerminalProjection = {
+export type RuntimeTerminalProjection = Pick<RuntimeTerminalRead, 'draft' | 'tailRows'> & {
   lines: string[]
-  draft?: string
-  tailRows?: RuntimeTerminalRowMetadata[]
+  /** The composer as painted, dim suggestions included, for internal held-prompt checks. */
+  composerDraft?: string
 }
 
 export type RuntimeTerminalRead = {

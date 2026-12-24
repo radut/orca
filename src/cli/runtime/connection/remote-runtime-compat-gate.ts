@@ -3,14 +3,6 @@ import {
   pairedRuntimeConnectionToken,
   type PairedRuntimeConnection
 } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import {
-  describeRuntimeCompatBlock,
-  evaluateRuntimeCompat
-} from '../../../shared/remote-runtime/protocol/protocol-compat'
-import {
-  MIN_COMPATIBLE_RUNTIME_SERVER_VERSION,
-  RUNTIME_PROTOCOL_VERSION
-} from '../../../shared/remote-runtime/protocol/protocol-version'
 import type {
   RuntimeRequestSelection,
   RuntimeOrchestrationEnvelope,
@@ -19,8 +11,14 @@ import type {
 import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { recordRuntimeEnvironmentUsage } from '../../../shared/remote-runtime/host-store/runtime-environment-usage-record'
 import { prepareRecipeVmEnvironmentCall } from '../pairing/recipe-vm-wake-gate'
+import { sendReconnectingWslHost } from '../pairing/wsl-host-reconnect-gate'
 import { resolveRemoteConnection } from '../pairing/runtime-remote-pairing'
-import { RuntimeClientError, RuntimeRpcFailureError } from './types'
+import { RuntimeRpcFailureError } from './types'
+import {
+  assertRuntimeCompatible,
+  isHostUnreachable,
+  relayedProbeRefusal
+} from './remote-runtime-compat-responses'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { assertMachineRelays, relayedRefusalForCli } from './relayed-wsl-route'
 import type { RelayedWslRoute } from './relayed-wsl-route-id'
@@ -48,7 +46,8 @@ export class RemoteRuntimeCompatGate {
     private readonly userDataPath: string,
     /** For a relayed WSL host, the paired machine it is reached through. */
     private readonly environmentSelector: string | null,
-    private readonly relayed: RelayedWslRoute | null = null
+    private readonly relayed: RelayedWslRoute | null = null,
+    private readonly mayAskWslReconnect = false
   ) {}
 
   private async resolveLiveConnection(
@@ -83,22 +82,43 @@ export class RemoteRuntimeCompatGate {
     signal?: AbortSignal
     envelope?: RuntimeOrchestrationEnvelope
     requestSelection?: RuntimeRequestSelection
-    /** `orca status` on a relayed WSL host: a probe that never wakes it. */
-    relayedStatusProbe?: boolean
+    /** `orca status` on a WSL host: a probe that never wakes or reconnects it. */
+    statusProbe?: boolean
   }): Promise<RuntimeRpcResponse<TResult>> {
     const connection = await this.resolveLiveConnection(args.method, args.connection)
     if (this.relayed) {
       return await this.sendRelayed(args, connection, this.relayed)
     }
-    const response = await this.sendDirect<TResult>(args, connection)
+    const response = await this.sendToSavedServer<TResult>(args, connection)
     if (response.ok) {
       this.recordUsage(
-        connection,
+        this.connectionAfterWake ?? connection,
         response._meta.runtimeId,
         args.method === 'status.get' ? response.result : undefined
       )
     }
     return response
+  }
+
+  private async sendToSavedServer<TResult>(
+    args: Parameters<RemoteRuntimeCompatGate['send']>[0],
+    connection: PairedRuntimeConnection
+  ): Promise<RuntimeRpcResponse<TResult>> {
+    const { userDataPath, environmentSelector } = this
+    if (!environmentSelector || !this.mayAskWslReconnect || args.statusProbe) {
+      return await this.sendDirect<TResult>(args, connection)
+    }
+    return await sendReconnectingWslHost(
+      { userDataPath, environmentSelector, timeoutMs: args.timeoutMs, signal: args.signal },
+      (timeoutMs, reloaded) => {
+        if (reloaded) {
+          this.connectionAfterWake = reloaded
+          // A reconnect may have replaced the server, so check its version again.
+          this.checked = false
+        }
+        return this.sendDirect<TResult>({ ...args, timeoutMs }, reloaded ?? connection)
+      }
+    )
   }
 
   private async sendDirect<TResult>(
@@ -171,7 +191,7 @@ export class RemoteRuntimeCompatGate {
     const read = () => this.readRelayedHostStatus<TResult>(args, connection, route, name)
     let status = await read()
     if (isHostUnreachable(status)) {
-      if (args.relayedStatusProbe) {
+      if (args.statusProbe) {
         return relayedProbeRefusal(status, name)
       }
       // The relay judges a link by the request that opens it: a status read is a probe it lets
@@ -207,7 +227,7 @@ export class RemoteRuntimeCompatGate {
     // `orca status`/`orca open` probe: tagged so the machine's relay never wakes the host for it.
     const response = await this.sendVetted<TResult>(args, connection, route, name, {
       method: 'status.get',
-      envelope: args.relayedStatusProbe ? { idlePassive: true } : undefined
+      envelope: args.statusProbe ? { idlePassive: true } : undefined
     })
     if (response.ok) {
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a status.get reply is the host's RuntimeStatus.
@@ -250,7 +270,12 @@ export class RemoteRuntimeCompatGate {
         machineRuntimeId = status._meta.runtimeId
         this.recordUsage(connection, machineRuntimeId, status.result)
       },
-      { ...call.envelope, executionHost: route.executionHost },
+      {
+        ...call.envelope,
+        executionHost: route.executionHost,
+        // Not a status read: it is refused first, so one command makes one reconnect attempt.
+        ...(call.method === 'status.get' ? {} : { personAsked: true as const })
+      },
       call.selection,
       args.signal
     )
@@ -301,35 +326,5 @@ export class RemoteRuntimeCompatGate {
   noteVerifiedStatus(status: RuntimeStatus): void {
     assertRuntimeCompatible(status)
     this.checked = true
-  }
-}
-
-/** Its machine can't reach the WSL host now: stopped, or stopped idle by its Orca. */
-function isHostUnreachable(response: RuntimeRpcResponse<unknown>): boolean {
-  return response.ok === false && response.error.code === 'remote_runtime_unavailable'
-}
-
-/** `orca status` reads without waking, so it says the host may only be idle. */
-function relayedProbeRefusal<TResult>(
-  response: RuntimeRpcResponse<TResult>,
-  machineName: string
-): RuntimeRpcResponse<TResult> {
-  if (response.ok) {
-    return response
-  }
-  const message = `${machineName} can’t reach this WSL host right now: it is idle or stopped. A command that names it wakes an idle host; start a stopped one in Orca on ${machineName}.`
-  return { ...response, error: { ...response.error, message } }
-}
-
-function assertRuntimeCompatible(status: RuntimeStatus): void {
-  const verdict = evaluateRuntimeCompat({
-    clientProtocolVersion: RUNTIME_PROTOCOL_VERSION,
-    minCompatibleServerProtocolVersion: MIN_COMPATIBLE_RUNTIME_SERVER_VERSION,
-    serverProtocolVersion: status.runtimeProtocolVersion ?? status.protocolVersion,
-    serverMinCompatibleClientProtocolVersion:
-      status.minCompatibleRuntimeClientVersion ?? status.minCompatibleMobileVersion
-  })
-  if (verdict.kind === 'blocked') {
-    throw new RuntimeClientError('incompatible_runtime', describeRuntimeCompatBlock(verdict))
   }
 }

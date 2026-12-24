@@ -6,7 +6,9 @@ import { observeJiraImageHostStatus } from '@/runtime/jira/runtime-jira-image-ca
 import { observeRuntimeHostStatusForPendingRemovals } from '@/store/repos/pending-runtime-repo-removal-replay'
 import type { RuntimeHostStatusSnapshot } from '../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import { registerWorktreeActivationIpcBridge } from './workspace-catalog/worktree-activation-ipc-bridge'
 import { startWindowOwnershipClientSync } from '@/lib/workspace/ownership/window-ownership-client'
+import { applyOwnershipSnapshot } from '@/runtime/window-ownership/arriving-folds'
 import { installWindowOwnershipSelectionSync } from '@/runtime/window-ownership/window-ownership-selection-sync'
 import { registerWindowOwnershipMovedToast } from '@/runtime/window-ownership/window-ownership-moved-toast'
 import { installMainWindowViewRoutingListener } from '@/runtime/window-ownership/open-app-view-in-main-window'
@@ -78,7 +80,6 @@ import { registerAgentPaneActivityIpcBridge } from '../../components/activity/pa
 import { registerTerminalUiRoutingIpcBridge } from './terminal/terminal-ui-routing-ipc-bridge'
 import { registerUpdaterStatusIpcBridge } from './native-app/updater-status-ipc-bridge'
 import { createWorktreeEventRuntime } from './workspace-catalog/worktree-event-runtime'
-import { registerActivateWorktreeIpcBridge } from './workspace-catalog/activate-worktree-ipc-bridge'
 import { registerWorkspaceShortcutIpcBridge } from '../app-commands/workspace-shortcut-ipc-bridge'
 import { registerZoomIpcBridge } from './native-app/zoom-ipc-bridge'
 import { registerWslAccountNoticeIpcBridge } from '../../runtime/hosts/wsl/wsl-account-notice-ipc-bridge'
@@ -208,7 +209,7 @@ export function installAppLifetimeIpcEvents(): () => void {
   registerWorkspaceShortcutIpcBridge(unsubs)
   registerOsMarkdownFileOpenBridge(unsubs)
   registerBotDeepLinkIpcBridge(unsubs)
-  startWindowOwnershipClientSync(unsubs)
+  startWindowOwnershipClientSync(unsubs, applyOwnershipSnapshot)
   installWindowOwnershipSelectionSync(unsubs)
   registerWindowOwnershipMovedToast(unsubs)
   installMainWindowViewRoutingListener(unsubs)
@@ -216,7 +217,7 @@ export function installAppLifetimeIpcEvents(): () => void {
   installSetWindowSelectionSync(unsubs)
   installWindowOwnershipCreatedElsewhereToast(unsubs)
   installWindowOwnershipAgentLaunchListener(unsubs)
-  registerActivateWorktreeIpcBridge(unsubs, worktreeRuntime)
+  registerWorktreeActivationIpcBridge(unsubs, worktreeRuntime)
 
   registerTerminalPresentationIpcBridge(unsubs)
   registerTerminalTabMountIpcBridge(unsubs)

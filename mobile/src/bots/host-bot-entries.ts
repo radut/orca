@@ -1,3 +1,4 @@
+import { isHome } from '../../../src/shared/bots/bot-homes'
 import { botPreviewFacts } from '../../../src/shared/bots/bot-collapsed-preview'
 import { hostBotActivity } from './host-bot-activity'
 import { accessRequestPerson } from '../../../src/shared/bots/bot-access-request'
@@ -47,8 +48,29 @@ import {
 
 export type { HostBotSectionInputs, DrawnBotEntry, BotHostNames }
 
-/** Every ready host's bots, with typo recovery only once no shown bot's workspace matched exactly on
- *  any host: a match under a bot the options hide shows nothing. */
+/** The host rows that are its groups' homes, which list as rooms, never as folders. */
+export function hostGroupHomeIdentities(
+  listing: ListedHostBots,
+  hostRows: readonly Worktree[]
+): string[] {
+  if (!listing.groups?.length) {
+    return []
+  }
+  const homes = listing.groups.map((group) => ({
+    folderWorkspaceId: group.folderWorkspaceId,
+    hostId: listing.hostId
+  }))
+  return hostRows.flatMap((row) => {
+    const scope = parseWorkspaceKey(row.worktreeId)
+    return scope?.type === 'folder' &&
+      isHome({ id: scope.folderWorkspaceId, executionHostId: listing.hostId }, homes)
+      ? [composeWorktreeHostIdentity(listing.hostId, row.worktreeId)]
+      : []
+  })
+}
+
+/** Every ready host's bots, with typo recovery only once no shown bot or group matched exactly on any
+ *  host by a row it lists: a match under a bot the options hide, or a folded worker, shows nothing. */
 export function drawSearchedHostBots(
   readyHosts: readonly (readonly [ListedHostBots, readonly Worktree[]])[],
   inputs: HostBotSectionInputs,
@@ -67,7 +89,7 @@ export function drawSearchedHostBots(
     !exactHosts.some((host) =>
       host.drawn.some(
         (drawn) =>
-          drawn.lineMatched &&
+          drawn.searchMatched &&
           isBotSidebarEntryShown(drawn.entry, view, () => drawn.activity.asleep)
       )
     )
@@ -91,8 +113,11 @@ export function drawHostBotEntries(
   const hostOf = (row: Worktree) => resolveWorktreeHostId(row, inputs.repoHostIdByRepoId)
   const identity = (row: Worktree) => composeWorktreeHostIdentity(hostOf(row), row.worktreeId)
   const folderHomes = hostRows.flatMap((row) => {
+    if (row.workspaceKind !== 'folder-workspace') {
+      return []
+    }
     const scope = parseWorkspaceKey(row.worktreeId)
-    return row.workspaceKind === 'folder-workspace' && scope?.type === 'folder'
+    return scope?.type === 'folder'
       ? [{ id: scope.folderWorkspaceId, executionHostId: hostId, row }]
       : []
   })
@@ -101,7 +126,7 @@ export function drawHostBotEntries(
     listedHostBotGroups(listing.groups, hostId),
     folderHomes
   )
-  const agentByPaneKey = hostAgentsByPaneKey(hostRows)
+  let agentByPaneKey: ReturnType<typeof hostAgentsByPaneKey> | undefined
   const query = inputs.search.trim().toLowerCase()
   // A server's bots aren't in the paired computer's roster.
   const purposes = query && hostId === LOCAL_EXECUTION_HOST_ID ? inputs.purposes : undefined
@@ -120,8 +145,9 @@ export function drawHostBotEntries(
     if (entry.kind === 'group') {
       const { group, hostId: groupHostId } = entry.group
       if (!query || matchBotSearchText(group.name, inputs.search)) {
-        drawn.push(
-          drawHostBotGroupEntry({
+        agentByPaneKey ??= hostAgentsByPaneKey(hostRows)
+        drawn.push({
+          ...drawHostBotGroupEntry({
             group,
             hostId: groupHostId,
             hostKey,
@@ -133,8 +159,9 @@ export function drawHostBotEntries(
             agentByPaneKey,
             homeRow: home.row,
             homeActivityAt: activityAt([home.row])
-          })
-        )
+          }),
+          ...(nameQuery ? { searchMatched: true } : {})
+        })
       }
       continue
     }
@@ -192,7 +219,7 @@ export function drawHostBotEntries(
         ? []
         : hostBotChatItems({
             tree,
-            branches: branches.map((branch) => ({ id: branch.id, lines: branch.lines.map(place) })),
+            branches: branches.map((branch) => ({ ...branch, lines: branch.lines.map(place) })),
             home: drawnHome,
             homeIdentity: identity(home.row),
             hostKey,
@@ -269,7 +296,9 @@ export function drawHostBotEntries(
     drawn.push({
       entry,
       items: [botRow, ...listedLines],
-      ...(nameQuery && listedLines.length > 0 ? { lineMatched: true } : {}),
+      ...(nameQuery && (nameMatches || purposeMatch || listedLines.length > 0)
+        ? { searchMatched: true }
+        : {}),
       // Every listed workspace counts, nested ones too: Hide bot workspaces lists them under this bot alone.
       live:
         !offline &&

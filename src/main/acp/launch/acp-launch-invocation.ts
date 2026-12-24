@@ -1,4 +1,5 @@
 // What a chat's or probe's launch runs, and what resolving it reads.
+import { isAgentFullAccessBlocked } from '../../../shared/agent-launch/permissions/agent-full-access-policy'
 import { isBypassPermissionsBlockedByPolicy } from '../../orca-profiles/managed-policy/managed-runtime-policy'
 import type {
   StructuredAgentCommand,
@@ -210,11 +211,19 @@ export async function resolveAcpLaunchUserOverrides(
   }
   const fullAccess =
     allowUserOverrides &&
+    !isAgentFullAccessBlocked() &&
     !isBypassPermissionsBlockedByPolicy() &&
     (basis.permissionMode === 'full-access' ||
       (basis.permissionMode === 'own' &&
         (await spec.ownPermissionGrantsFullAccess?.(env)) === true))
   return { userArgs, kept, fullAccess, allowUserOverrides }
+}
+
+/** The team's rule can arrive while a launch waits, after its arguments already grant full access. */
+export function assertAcpFullAccessAllowed(launch: { fullAccess: boolean }): void {
+  if (launch.fullAccess && isAgentFullAccessBlocked()) {
+    throw new Error('Your team turned off Full access. Send your message again to continue.')
+  }
 }
 
 /** The environment a launch's process gets; see `AcpLaunchSpec.sharedToolProcess`. */

@@ -29,6 +29,7 @@ import {
   openPathInDefaultApp
 } from '../../external-editors/default-app-location-open'
 import { registerForwardedUrlOpenHandler } from './forwarded-url-open-handler'
+import { safeMailtoUrl } from './safe-mailto-url'
 import { downloadUrlThroughElectron, httpUrl } from './shell-url-download'
 import { toSshExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
@@ -184,6 +185,11 @@ export function registerShellHandlers(
 
   ipc.handle('shell:openUrl', (_event, rawUrl: string) => {
     const url = httpUrl(rawUrl)
+    return url ? shell.openExternal(url) : undefined
+  })
+
+  ipc.handle('shell:openMailto', (_event, rawUrl: string) => {
+    const url = safeMailtoUrl(rawUrl)
     return url ? shell.openExternal(url) : undefined
   })
 

@@ -45,6 +45,7 @@ import type { CatalogOwner } from '../model-catalog/structured-agent-model-catal
 import type { StructuredAgentSessionRuntimeDeps } from './structured-agent-session-runtime-contract'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { observePRWatchCommittedRows } from '../lifecycle/pr-watch-runtime'
+import { createHostSidecarPromptSuggestions } from '../../../native-chat/prompt-suggestions/structured-prompt-suggestion-host-factory'
 
 export async function installOnJournal(
   deps: StructuredAgentSessionRuntimeDeps,
@@ -96,6 +97,7 @@ export async function installOnJournal(
   host = new StructuredAgentSessionHost({
     store,
     adapter,
+    sidecarPromptSuggestions: createHostSidecarPromptSuggestions(deps, store, adapter, () => host),
     nameProviderConversation: (record) => nameProvider(record, true),
     agents,
     recoveryCapsule: new AgentSessionRecoveryCapsule(deps.stateDirectory),
@@ -227,6 +229,7 @@ export async function installOnJournal(
     stopChatFileSweep?.()
     deps.turnContext?.dispose?.()
     deps.attentionDelivery?.clear()
+    host?.deps.sidecarPromptSuggestions?.dispose()
     return namingStopped
   }
   try {
@@ -293,11 +296,7 @@ export async function installOnJournal(
     adapter,
     journalDatabase,
     waitForRecovery: lifecycle.drain,
-    drainPendingWrites: createPendingWritesDrainer(
-      registrations.map(({ adapter }) => adapter),
-      store,
-      deps.logger
-    ),
+    drainPendingWrites: createPendingWritesDrainer(custom.allAdapters, store, deps.logger),
     stopBackgroundWork: stopOwnedWork
   }
 }

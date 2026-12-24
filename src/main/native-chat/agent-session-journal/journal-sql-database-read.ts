@@ -28,6 +28,7 @@ import {
   readJournalSqlRunningRootChats,
   readJournalSqlUsageLimitChats
 } from './journal-sql-usage-limit-lookup'
+import { readJournalSqlRunOnlyChats } from './journal-sql-run-only-chats'
 import { readJournalSqlScheduledSends } from './journal-sql-scheduled-sends'
 import { readJournalSqlBotPeer } from './journal-sql-bot-peer-reads'
 import { journalRowSizeExpression } from './journal-domain-import-discard'
@@ -242,6 +243,8 @@ function read(
         kind: 'running-root-chats',
         sessionIds: readJournalSqlRunningRootChats(db, operation.sessionIds)
       }
+    case 'run-only-chats':
+      return { kind: 'run-only-chats', chats: readJournalSqlRunOnlyChats(db, operation.sessionIds) }
     case 'turn-overlaps':
     case 'turns-ran-since':
     case 'bot-memory-sources-batch':

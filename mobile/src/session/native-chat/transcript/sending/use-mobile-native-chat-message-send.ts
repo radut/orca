@@ -14,6 +14,7 @@ import { healMobileNativeChatStaleInput } from '../../composer/delivery/mobile-n
 import { classifyMobileNativeChatSend } from '../../composer/delivery/mobile-native-chat-send-classification'
 import { readMobileNativeChatSkillOrigin } from '../../composer/drafts/mobile-native-chat-draft-store'
 import { nativeChatSendTextOwner } from './mobile-native-chat-send-text-owner'
+import { typeMobileNativeChatCodexCommand } from './mobile-native-chat-codex-command'
 import {
   beginMobileNativeChatInFlightSend,
   settleMobileNativeChatInFlightSend
@@ -122,7 +123,9 @@ export function useMobileNativeChatMessageSend(args: {
       }
       // A picked skill leading the draft is chat, as on desktop; read it before the clear forgets it.
       const owner = nativeChatSendTextOwner(intent, syncComposer ? restoreRejectedDraft : null)
-      const skillOrigin = owner.skillOrigin ?? readMobileNativeChatSkillOrigin(origin.draftKey)
+      const skillOrigin =
+        owner.skillOrigin ??
+        readMobileNativeChatSkillOrigin(origin.draftKey, origin.draftQuestion ?? null)
       // Clear optimistically before slow/lost acknowledgements; only definite rejection restores the draft.
       if (syncComposer) {
         clearDraftForSend(origin, draftText)
@@ -286,27 +289,12 @@ export function useMobileNativeChatMessageSend(args: {
           if (!client || !terminal || !enabled) {
             return 'rejected'
           }
-          const deadline = openMobileNativeChatSendBudget()
-          const mobileClient = deviceTokenRef.current
-            ? { id: deviceTokenRef.current, type: 'mobile' as const }
-            : undefined
-          if (
-            !(await healMobileNativeChatStaleInput({
-              client,
-              terminal,
-              deviceToken: deviceTokenRef.current,
-              deadline
-            }))
-          ) {
-            return 'rejected'
-          }
-          return await typeMobileNativeChatCommandWithOutcome({
+          return await typeMobileNativeChatCodexCommand(
             client,
             terminal,
-            command: text,
-            ...(mobileClient ? { mobileClient } : {}),
-            deadline
-          })
+            deviceTokenRef.current,
+            text
+          )
         }
         return await sendMessage(text, undefined, false, false)
       } finally {

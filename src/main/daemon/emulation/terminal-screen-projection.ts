@@ -1,34 +1,34 @@
 import {
   detectTerminalComposerDraft,
-  readTerminalComposerTypedDraft,
+  readTerminalComposerTypedText,
   type TerminalComposerDraft
 } from '../../../shared/terminal/input/terminal-composer-draft'
 import type { HeadlessEmulator } from './headless-emulator'
 import type { HeadlessTerminalRow } from './headless-terminal-rows'
-import type { RuntimeTerminalRowMetadata } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type {
+  RuntimeTerminalProjection,
+  RuntimeTerminalRowMetadata
+} from '../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { TerminalGridReadOptions } from '../../../shared/terminal/viewport/terminal-line-applied-columns'
+
+// Why: U+2800 (braille blank) paints nothing but is not whitespace, so statusLines use it for spacer
+// rows that a terminal would otherwise collapse; String.raw keeps the orcad bundle ASCII.
+const PAINTS_NOTHING_RE = new RegExp(String.raw`^[\s\u2800]*$`)
 
 type TerminalProjectionEmulator = Pick<
   HeadlessEmulator,
   'getBufferTailRows' | 'getVisibleRows' | 'getVisibleBufferRange' | 'getCursorLineContext'
 >
 
-function projectedComposer(
+function projectComposer(
   emulator: TerminalProjectionEmulator,
   options?: TerminalGridReadOptions
-): {
-  region: ReturnType<typeof detectTerminalComposerDraft>
-  typed: string | undefined
-  composerDraft: string | undefined
-} {
+): { region: TerminalComposerDraft | null; typed: string | undefined } {
   const context = emulator.getCursorLineContext(undefined, options)
   const region = detectTerminalComposerDraft(context)
-  const typed = readTerminalComposerTypedDraft(context)
-  return {
-    region: region ?? typed,
-    typed: typed?.text || undefined,
-    composerDraft: region?.text
-  }
+  // Null means the typed text could not be verified, so report it as painted; '' means none was typed.
+  const typed = region && (readTerminalComposerTypedText(context) ?? region.text)
+  return { region, typed: typed || undefined }
 }
 
 export function projectTerminalRows(
@@ -42,7 +42,7 @@ export function projectTerminalRows(
   let previous = -2
   rows.forEach((row, index) => {
     const text = row.text && row.text.trimEnd()
-    if (!text) {
+    if (!text || PAINTS_NOTHING_RE.test(text)) {
       return
     }
     projected.push({
@@ -69,7 +69,7 @@ export function projectTerminalTailLines(
   emulator: TerminalProjectionEmulator,
   limit: number
 ): { lines: string[]; tailRows: RuntimeTerminalRowMetadata[]; draft?: string } {
-  const { region, typed } = projectedComposer(emulator)
+  const { region, typed } = projectComposer(emulator)
   const range = region ? emulator.getVisibleBufferRange() : null
   const visibleCount =
     range && range.endExclusive === range.totalLength ? range.endExclusive - range.start : 0
@@ -91,17 +91,17 @@ export function projectTerminalVisibleLines(
   lines: string[]
   tailRows: RuntimeTerminalRowMetadata[]
   draft?: string
-  composerDraft: string | undefined
+  composerDraft?: string
 } {
   const visible = emulator.getVisibleRows(options)
-  const { region, typed, composerDraft } = projectedComposer(emulator, options)
+  const { region, typed } = projectComposer(emulator, options)
   if (region) {
     blankComposerRows(visible, region)
   }
   return {
     ...projectTerminalRows(visible),
     ...(typed ? { draft: typed } : {}),
-    composerDraft
+    ...(region ? { composerDraft: region.text } : {})
   }
 }
 
@@ -117,6 +117,13 @@ function blankComposerRows(
   for (let row = draft.promptRow + 1; row <= draft.endRow; row += 1) {
     rows[start + row] = { text: '', metadata: { wrapped: false, trailingSpaces: 0 } }
   }
+}
+
+/** The composer text a projection blanked. Older daemons send it as `draft`. */
+export function projectedComposerDraft(
+  screen: Pick<RuntimeTerminalProjection, 'draft' | 'composerDraft'>
+): string | undefined {
+  return screen.composerDraft ?? screen.draft
 }
 
 const PROJECTED_PROMPT_GLYPHS: ReadonlySet<string> = new Set(['❯', '›', '»'])

@@ -19,13 +19,16 @@ function startsOnWords(event: GestureResponderEvent): boolean {
 export function MobileNativeChatLongPressContent({
   onLongPress,
   style,
+  around,
   children
 }: {
   onLongPress?: () => void
   style: ComponentProps<typeof View>['style']
+  /** Draws beside the bubble, such as a failed post's red !. */
+  around?: (bubble: React.JSX.Element) => React.JSX.Element
   children: ReactNode
 }): React.JSX.Element {
-  return onLongPress ? (
+  const bubble = onLongPress ? (
     // Not one accessible element: screen readers keep reaching the text and controls inside, such as an
     // attached image's button.
     <Pressable
@@ -38,4 +41,5 @@ export function MobileNativeChatLongPressContent({
   ) : (
     <View style={style}>{children}</View>
   )
+  return around ? around(bubble) : bubble
 }

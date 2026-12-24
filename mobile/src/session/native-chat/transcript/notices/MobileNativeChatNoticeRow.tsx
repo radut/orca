@@ -220,7 +220,6 @@ export function MobileNativeChatNoticeRow({
       return (
         // No label on the row: it would replace the text and hide the source link from screen readers.
         <View style={mobileNativeChatDividerStyles.divider}>
-          <View style={mobileNativeChatDividerStyles.rule} />
           <Text style={[mobileNativeChatDividerStyles.dividerLabel, dividerType(fontScale)]}>
             {copy.forkedFrom}{' '}
             {openForkSource ? (
@@ -235,7 +234,6 @@ export function MobileNativeChatNoticeRow({
               sourceName
             )}
           </Text>
-          <View style={mobileNativeChatDividerStyles.rule} />
         </View>
       )
     }

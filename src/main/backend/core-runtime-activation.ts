@@ -32,6 +32,7 @@ import { createOrcadStartupTimingForHost } from '../orcad/diagnostics/orcad-star
 import { restoreOrcadTerminalAuthority } from '../orcad/host-runtime/orcad-restored-terminal-authority'
 import { installOrcadFeatureReadiness } from '../runtime/rpc/startup/orcad-readiness'
 import { registerRuntimeMetadataCleanup } from './runtime-metadata-cleanup'
+import { setGiteaApiBaseUrlResolver } from '../gitea/auth-config'
 import { isAgentStatusHooksEnabled } from '../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import {
   commitOrcadCandidateWithHealth,
@@ -132,6 +133,7 @@ export async function activateBackendRuntime(
     )
   )
   profileShutdown.store = profileStore
+  setGiteaApiBaseUrlResolver(() => profileStore.getSettings().giteaApiBaseUrl)
   await host.prepareFirstRunEducation?.(profileStore)
   installOrcadDaemonProviderRelayRoute(daemonStartup, profileStore)
   const { installOrcadUsageService } = await import('../orcad/host-runtime/orcad-usage-service')
@@ -268,13 +270,8 @@ export async function activateBackendRuntime(
   registerOrcadRuntimeShutdownSteps(runtime, profileStore, registerCleanup)
   returnFreePagesAtStop = () => maintainOrcadOrchestrationDbAtQuit(runtime)
   // Recovery establishes terminal/dispatch identities before fencing observations; replay startup statuses into the resume recorder too.
-  const hooks = bindSharedRuntimeAgentHooks(
-    runtime,
-    agentHookServer,
-    observedPaneIdentities,
-    observedStatusCapture
-  )
-  registerCleanup(hooks)
+  const observed = [observedPaneIdentities, observedStatusCapture] as const
+  registerCleanup(bindSharedRuntimeAgentHooks(runtime, agentHookServer, ...observed))
   await publishOrcadRuntimeGraph(runtime, { permanentHeadless: !host.desktopTerminal })
 
   const connector = await installOrcadConnectorHost(runtime, profileStore, registerCleanup)

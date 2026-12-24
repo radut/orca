@@ -9,31 +9,14 @@ import { loadOrchestrationDbClass } from '../../orchestration/db/orchestration-d
 import { LAZY_BROWSER_RPC_METHOD_GROUPS } from './lazy-browser-rpc-method-groups'
 import { LAZY_HOST_RPC_METHOD_GROUPS } from './lazy-host-rpc-method-groups'
 import { LAZY_INTEGRATION_RPC_METHOD_GROUPS } from './lazy-integration-rpc-method-groups'
+import { LAZY_PLUGIN_RPC_METHOD_GROUPS } from './lazy-plugin-rpc-method-groups'
 import { ORCHESTRATION_STREAMING_METHOD_NAMES } from './orchestration/orchestration-streaming-method-names'
 
 export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ...LAZY_INTEGRATION_RPC_METHOD_GROUPS,
   ...LAZY_HOST_RPC_METHOD_GROUPS,
   group(['ssh.'], async () => (await import('./ssh/ssh')).SSH_METHODS),
-  group([], async () => (await import('./plugins/plugin-list-rpc')).PLUGIN_LIST_METHODS, {
-    exactNames: ['plugins.list']
-  }),
-  group(['plugins.'], async () => {
-    const [a, b, c, d, e] = await Promise.all([
-      import('./plugins/plugins'),
-      import('./plugins/plugin-view'),
-      import('./plugins/plugin-dev-emit'),
-      import('./plugins/plugin-dev-request'),
-      import('./plugins/plugin-install-methods')
-    ])
-    return [
-      ...a.PLUGIN_METHODS,
-      ...b.PLUGIN_VIEW_METHODS,
-      ...c.PLUGIN_DEV_EMIT_METHODS,
-      ...d.PLUGIN_DEV_REQUEST_METHODS,
-      ...e.PLUGIN_INSTALL_METHODS
-    ]
-  }),
+  ...LAZY_PLUGIN_RPC_METHOD_GROUPS,
   group(['updater.'], async () => (await import('./updater/updater')).UPDATER_METHODS),
   group(['aiVault.'], async () => {
     const [{ AI_VAULT_METHODS }, { AI_VAULT_FORK_TRANSFER_METHODS }] = await Promise.all([
@@ -62,6 +45,11 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   group([], async () => (await import('./host-management/recipe-vm-wake')).RECIPE_VM_WAKE_METHODS, {
     exactNames: ['runtimeEnvironment.wakeRecipeVm']
   }),
+  group(
+    [],
+    async () => (await import('./host-management/wsl-host-reconnect')).WSL_HOST_RECONNECT_METHODS,
+    { exactNames: ['runtimeEnvironment.reconnectWslHost'] }
+  ),
   group(
     [],
     async () => (await import('./host-management/environment-doctor')).ENVIRONMENT_DOCTOR_METHODS,

@@ -1,10 +1,11 @@
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+import type { NativeChatPromptSuggestionSettingsSlice } from '../../../shared/native-chat/settings/native-chat-appearance-settings'
 import type { RuntimeStoreFleetSettings } from './runtime-store-fleet-settings'
 import type { VoiceSettings } from '../../../shared/speech/speech-types'
 
 /** The settings the runtime reads through RuntimeStore.getSettings(). */
 export type RuntimeStoreSettings = Partial<
-  Pick<GlobalSettings, 'customAcpAgents' | 'defaultCustomAcpAgent'>
+  Pick<GlobalSettings, 'uiLanguage' | 'customAcpAgents' | 'defaultCustomAcpAgent'>
 > & {
   agentCliUpdateMode?: GlobalSettings['agentCliUpdateMode']
   checkAgentCliUpdates?: boolean
@@ -149,7 +150,6 @@ export type RuntimeStoreSettings = Partial<
   nativeChatBackgroundCompaction?: GlobalSettings['nativeChatBackgroundCompaction']
   nativeChatClaudeArtifactTool?: GlobalSettings['nativeChatClaudeArtifactTool']
   nativeChatInlineVisuals?: GlobalSettings['nativeChatInlineVisuals']
-  nativeChatPromptSuggestions?: GlobalSettings['nativeChatPromptSuggestions']
   nativeChatAutoResurrect?: GlobalSettings['nativeChatAutoResurrect']
   experimentalSharedCodexServers?: GlobalSettings['experimentalSharedCodexServers']
   experimentalSharedCodexServersUserSet?: GlobalSettings['experimentalSharedCodexServersUserSet']
@@ -162,4 +162,5 @@ export type RuntimeStoreSettings = Partial<
   aiVaultSearch?: GlobalSettings['aiVaultSearch']
   sourceControlAi?: GlobalSettings['sourceControlAi']
   commitMessageAi?: GlobalSettings['commitMessageAi']
-} & RuntimeStoreFleetSettings
+} & NativeChatPromptSuggestionSettingsSlice &
+  RuntimeStoreFleetSettings

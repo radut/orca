@@ -15,7 +15,6 @@ import { withoutRelayedWslCopies } from '../../remote-runtime/relay/relayed-wsl-
 import { getFolderWorkspaceHostIdentity } from '../../folder-workspaces/folder-workspace-worktree'
 import { getWorktreeHostIdentity } from '../../worktree/host-qualified-identity'
 import { indexHiddenProjects, NO_HIDDEN_PROJECTS } from '../../project/catalog/hidden-projects'
-import { indexFeedWorktrees } from './sidebar-feed-worktree-index'
 import {
   buildFeedHostOptions,
   feedPairedDeviceIdsByEnvironment,
@@ -31,8 +30,9 @@ import { orderHostSectionOptions } from '../hosts/host-section-order'
 import type { HostSectionOption, HostSectionRow } from '../hosts/host-section-rows'
 import type { PinnedWorktreeDisplayPolicy, Row, WorktreeGroupBy } from '../row-types'
 import type { SidebarFeedWindowExtras } from '../sidebar-feed-extras'
+import { feedPendingCreations } from './feed-pending-creations'
+import { indexFeedWorktrees } from './feed-worktree-lookups'
 import type { SidebarFeedDomains } from './sidebar-feed-domains'
-import { feedPendingCreations } from './sidebar-feed-pending-creations'
 import { feedWorktreeRowFacts } from './sidebar-feed-worktree-facts'
 import { planSidebarRows } from '../sidebar-row-plan'
 import { getHiddenMainCheckouts } from '../selection/hidden-main-checkouts'
@@ -41,14 +41,17 @@ import {
   withoutBotListedWorktrees
 } from '../selection/visible-worktrees'
 import { prGroupOfReviewFact } from '../feed-facts/workspace-review-facts'
-import { resolveFeedFolderScope } from '../project-window-folder-scope'
+import { resolveFeedFolderScope, shouldSkipBotHiddenFilter } from '../project-window-folder-scope'
 import {
   filterRepoCandidateMapForProjectWindow,
   filterReposForProjectWindow,
   scopeWorktreesForProjectWindow,
   type ProjectWindowScope
 } from '../project-window-scope'
-import { createPoppedOutOwnershipFilter } from '../windows/popped-out-workspace-filter'
+import {
+  createPoppedOutOwnershipFilter,
+  withoutPoppedOutProjectGroups
+} from '../windows/popped-out-workspace-filter'
 
 /** The host's view settings a reader shows the list with; the host's own phone reads them off ui.get. */
 export type SidebarFeedView = {
@@ -125,6 +128,7 @@ export function planSidebarFeedRows(
   const pairedDeviceIdsByEnvironment = feedPairedDeviceIdsByEnvironment(domains)
   const projectWindowScope = extras.projectWindowScope
   const isTabScope = projectWindowScope?.kind === 'tab'
+  const skipBotHiddenFilter = shouldSkipBotHiddenFilter(projectWindowScope)
   // A scoped window shows one route's rows, so there is no direct copy to list instead.
   const relayedWslCopies = projectWindowScope ? undefined : extras.relayedWslCopies
   const hiddenProjects = isTabScope ? NO_HIDDEN_PROJECTS : indexHiddenProjects(repos, defaultHostId)
@@ -152,19 +156,19 @@ export function planSidebarFeedRows(
   const resolveWorktreeHostId = (worktree: Worktree): ExecutionHostId =>
     feedHostId(worktree) ?? defaultHostId
 
+  const projectWorktrees = skipBotHiddenFilter
+    ? scopedWorktrees
+    : withoutBotListedWorktrees(scopedWorktrees, extras.botListedWorktreeIdentities)
   const { worktrees: everyVisibleWorktree, filterHiddenIdentities } =
     selectVisibleSidebarWorktreesMarkingHidden({
-      rows: ownershipFilter.filterWorktrees(
-        isTabScope
-          ? scopedWorktrees
-          : withoutBotListedWorktrees(scopedWorktrees, extras.botListedWorktreeIdentities),
-        resolveWorktreeHostId
-      ),
+      rows: ownershipFilter.filterWorktrees(projectWorktrees, resolveWorktreeHostId),
       ancestorByIdentity: ownershipFilter.filterAncestors(
         scopedAncestorByIdentity,
         resolveWorktreeHostId
       ),
-      botListedWorktreeIdentities: isTabScope ? undefined : extras.botListedWorktreeIdentities,
+      botListedWorktreeIdentities: skipBotHiddenFilter
+        ? undefined
+        : extras.botListedWorktreeIdentities,
       rankOf: (worktree) => rankByIdentity.get(getWorktreeHostIdentity(worktree)),
       filters: effectiveFilters,
       facts: feedWorktreeRowFacts({
@@ -196,16 +200,24 @@ export function planSidebarFeedRows(
     view.visibleWorkspaceHostIds,
     view.workspaceHostScope
   )
+  const pendingCreations = feedPendingCreations(domains, index, projectWindowScope)
+  const scopedRepos = projectWindowScope
+    ? filterReposForProjectWindow(repos, projectWindowScope)
+    : filterReposForVisibleHosts(repos, visibleHostIdSet, defaultHostId)
   const visibleRepos = ownershipFilter.filterRepos(
-    projectWindowScope
-      ? filterReposForProjectWindow(repos, projectWindowScope)
-      : filterReposForVisibleHosts(repos, visibleHostIdSet, defaultHostId),
+    scopedRepos,
+    () => ({
+      worktrees: projectWorktrees,
+      worktreeHostIdOf: resolveWorktreeHostId,
+      creations: pendingCreations
+    }),
     defaultHostId
   )
   const folderScope = resolveFeedFolderScope({
     projectWindowScope,
     folderWorkspaces,
     projectGroups,
+    scopedRepos: visibleRepos,
     botListedWorktreeIdentities: extras.botListedWorktreeIdentities,
     visibleHostIdSet,
     defaultHostId,
@@ -215,12 +227,18 @@ export function planSidebarFeedRows(
     workspaceStatuses: view.workspaceStatuses,
     forcedVisibleIdentities: extras.forcedVisibleWorktreeIdentities
   })
+  const foldersHere = ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces)
   const visibleFolderWorkspaces = withoutRelayedWslCopies(
-    ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces),
+    foldersHere,
     getFolderWorkspaceHostIdentity,
     relayedWslCopies
   )
-  const pendingCreations = feedPendingCreations(domains, workspaces, projectWindowScope)
+  const visibleProjectGroups = withoutPoppedOutProjectGroups(
+    folderScope.visibleProjectGroups,
+    { repos: scopedRepos, folderWorkspaces: folderScope.visibleFolderWorkspaces },
+    // Relayed copies still count here: no window took them.
+    { repos: visibleRepos, folderWorkspaces: foldersHere }
+  )
   const hostOptions = buildFeedHostOptions(domains, repos, view)
   const placeholderRepoIds = projectWindowScope
     ? new Set<string>()
@@ -249,7 +267,7 @@ export function planSidebarFeedRows(
     lineageParentIdentities: index.lineageParentIdentities,
     worktreeMap,
     nestLineage: true,
-    projectGroups: folderScope.visibleProjectGroups,
+    projectGroups: visibleProjectGroups,
     placeholderRepoIds,
     importedWorktreesByRepo: filterRepoCandidateMapForProjectWindow(
       extras.importedWorktreesByRepo,
@@ -282,7 +300,7 @@ export function planSidebarFeedRows(
     worktreeMap,
     lineageById,
     placeholderRepoIds,
-    visibleProjectGroups: folderScope.visibleProjectGroups,
+    visibleProjectGroups,
     visibleFolderWorkspaces,
     orderedHostOptions: orderHostSectionOptions(
       hostOptions,

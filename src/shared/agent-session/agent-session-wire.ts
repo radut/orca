@@ -6,10 +6,7 @@ import type { AgentSessionContextUsage } from './conversation-context/agent-sess
 import type { AgentSessionFrameFields } from './view/live-read/agent-session-frame-fields'
 import type { AgentSessionUsageLimitContinue } from './lifecycle/stopping/agent-session-usage-limit-continue-wire'
 import type { AgentSessionCurrentWorkFields } from './requests/agent-session-current-work-wire'
-import type {
-  AgentSessionBackgroundTask,
-  AgentSessionBackgroundTaskState
-} from './background-tasks/agent-session-background-task-wire'
+import type * as BackgroundTaskWire from './background-tasks/agent-session-background-task-wire'
 import type { AgentSessionRewindReason } from './lifecycle/rewind/agent-session-rewind-reasons'
 import type { AgentSessionWireRefusal } from './failures/agent-session-wire-refusals'
 import type { AgentChildWorkView } from '../agent-status/child-work/agent-status-child-work-view'
@@ -35,13 +32,16 @@ import type { NativeChatSubagentEntry } from '../native-chat/native-chat-types'
 import type { AgentSessionStatusPermissionFields } from './options/permissions/agent-session-status-permission-fields'
 import type { StructuredAgentSessionStagedTargetSelection } from './lifecycle/provider-switch/agent-session-provider-switch'
 import type { StructuredAgentSessionProjectedStatus } from './view/structured-agent-session-projection'
+import type { AgentSessionAwaitedQuestion } from './view/structured-agent-session-async-questions'
+export type { AgentSessionAwaitedQuestion }
 
-import type {
+import type { AgentSessionTurnActivity } from './agent-session-turn-activity-wire'
+export type {
   AgentSessionTurnActivity,
   AgentSessionTurnRetryActivity,
-  AgentSessionTurnRetryKind
+  AgentSessionTurnRetryKind,
+  AgentSessionTurnRetryReason
 } from './agent-session-turn-activity-wire'
-export type { AgentSessionTurnActivity, AgentSessionTurnRetryActivity, AgentSessionTurnRetryKind }
 export type { AgentSessionNamingError }
 
 /** The agent's guess at the user's next prompt; never journaled, replaced when a turn opens. */
@@ -108,7 +108,7 @@ export type AgentSessionHistoryPage = {
   hasOlder: boolean
   hasNewer: boolean
   /** Present on hosts that expose provider-owned background task lifecycle. */
-  backgroundTasks?: AgentSessionBackgroundTaskState | null
+  backgroundTasks?: BackgroundTaskWire.AgentSessionBackgroundTaskState | null
   /** The host's queued drafts. Absent = no claim (older host); `[]`/null = empty.
    *  Live subscription state stays authoritative over a stale history answer. */
   queuedMessages?: AgentSessionQueuedMessage[] | null
@@ -156,7 +156,7 @@ export type AgentSessionSubscribeEvent =
       sessionId: string
       page: AgentSessionHistoryPage
       fence: number
-      backgroundTasks?: AgentSessionBackgroundTaskState | null
+      backgroundTasks?: BackgroundTaskWire.AgentSessionBackgroundTaskState | null
       /** Whole-list draft publication; omitted when unchanged since the last frame sent. */
       queuedMessages?: AgentSessionQueuedMessage[] | null
       /** Omitted when unchanged; null clears a previous provider catalog. */
@@ -170,7 +170,7 @@ export type AgentSessionSubscribeEvent =
       batch: AgentSessionJournalBatch
       /** Optional so mixed-version cursors retain the ownership fence. */
       fence?: number
-      backgroundTasks?: AgentSessionBackgroundTaskState | null
+      backgroundTasks?: BackgroundTaskWire.AgentSessionBackgroundTaskState | null
       /** Publish whole card lists only on the final catch-up page so cards do not vanish before their bubbles arrive. */
       queuedMessages?: AgentSessionQueuedMessage[] | null
       /** Omitted when unchanged; null clears a previous provider catalog. */
@@ -194,7 +194,7 @@ export type AgentSessionSubscribeEvent =
       reset: AgentJournalResetReason
       page: AgentSessionHistoryPage
       fence: number
-      backgroundTasks?: AgentSessionBackgroundTaskState | null
+      backgroundTasks?: BackgroundTaskWire.AgentSessionBackgroundTaskState | null
       /** Whole-list draft publication; a reset re-hydrates it with the page. */
       queuedMessages?: AgentSessionQueuedMessage[] | null
       /** Omitted when unchanged; null clears a previous provider catalog. */
@@ -204,9 +204,6 @@ export type AgentSessionSubscribeEvent =
   | { type: 'end' }
 
 // ─── Status feed ────────────────────────────────────────────────────────────
-
-/** An open async question: its row, which Skip names, and its text bounded like a status preview. */
-export type AgentSessionAwaitedQuestion = { itemId: string; text: string }
 
 /** An open approval: the tool it asks to run and its command's first line, bounded like a status preview. */
 export type AgentSessionAwaitedApproval = { tool: string; input?: string }
@@ -290,7 +287,7 @@ export type AgentSessionStatusSummary = {
    *  is 'attention'. Older hosts omit it, and their questions read as blocked. */
   attentionAsksOnlyQuestions?: true
   /** Optional live provider tasks let lists show children without journal subscriptions; derive from children when published. */
-  backgroundTasks?: AgentSessionBackgroundTask[]
+  backgroundTasks?: BackgroundTaskWire.AgentSessionBackgroundTask[]
   /** Running/monitoring child views (decodeAgentChildWorkViews); finished children use background tasks only. Omit usage and per-tick freshness here; the background-task channel carries those ticks. Older hosts omit this. */
   children?: AgentChildWorkView[]
   providerSession?: AgentProviderSessionMetadata
@@ -443,6 +440,8 @@ export type AgentSessionSlashCommand = {
   kindUnspecified?: true
   /** Provider-authored row text; absent when the report carried names only. */
   description?: string
+  /** Provider-authored label for display (a localized title), when it differs from the name. */
+  displayName?: string
   /** Provider-authored argument sketch, e.g. `<issue-url>`. */
   argumentHint?: string
   /** The provider's own built-in command, not a user command or skill of the same name. */

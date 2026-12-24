@@ -120,7 +120,7 @@ function regionHourCycle(region: string): OsDateTimeRegion['hourCycle'] {
 export type RegionalDateTimeFormat = Pick<
   Intl.DateTimeFormat,
   'format' | 'formatToParts' | 'resolvedOptions'
->
+> & { formatRange(start: Date, end: Date): string }
 
 const INVALID_DATE = 'Invalid Date'
 // The JavaScript Date range, in ms either side of the epoch.
@@ -134,6 +134,8 @@ function validTime(value: Parameters<Intl.DateTimeFormat['format']>[0]): boolean
 function forgiving(formatter: Intl.DateTimeFormat): RegionalDateTimeFormat {
   return {
     format: (value) => (validTime(value) ? formatter.format(value) : INVALID_DATE),
+    formatRange: (start, end) =>
+      validTime(start) && validTime(end) ? formatter.formatRange(start, end) : INVALID_DATE,
     formatToParts: (value) =>
       validTime(value)
         ? formatter.formatToParts(value)

@@ -9,6 +9,7 @@ import { getNativeChatAgentAutoRestartSearchEntry } from './native-chat-agent-au
 import { NATIVE_CHAT_USAGE_LIMIT_CONTINUE_SETTING_SECTION_ID } from './native-chat-usage-limit-continue-setting-target'
 import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-shortcut-label'
 import { getChatBehaviorCompactionEntries } from './chat-behavior-compaction-search'
+import { getNativeChatPromptSuggestionsSearchEntry } from './native-chat-prompt-suggestions-search-entry'
 import { getNativeChatLowMemoryHoldSearchEntry } from './native-chat-low-memory-hold-search-entry'
 
 export const getChatBehaviorTitle = (t: Translate = translate): string =>
@@ -97,8 +98,11 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     title: translate('components.settings.nativeChat.sendShortcutTitle', 'Send messages with'),
     description: translate(
       'components.settings.nativeChat.sendShortcutCopy',
-      'Choose {{shortcut}} to add new lines with Enter.',
-      { shortcut: getNativeChatSendShortcutLabel('mod-enter') }
+      'Choose {{shortcut}} or {{shiftShortcut}} to add new lines with Enter.',
+      {
+        shortcut: getNativeChatSendShortcutLabel('mod-enter'),
+        shiftShortcut: getNativeChatSendShortcutLabel('shift-enter')
+      }
     ),
     keywords: [
       ...translateSearchKeyword(
@@ -253,28 +257,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
       )
     ]
   },
-  promptSuggestions: {
-    targetSectionId: 'chat-prompt-suggestions',
-    title: translate('components.settings.nativeChat.promptSuggestionsTitle', 'Suggested prompts'),
-    description: translate(
-      'components.settings.nativeChat.promptSuggestionsCopy',
-      'Press Tab to accept. Each suggestion counts as an extra Claude or Codex request.'
-    ),
-    keywords: [
-      ...translateSearchKeyword(
-        'components.settings.nativeChat.promptSuggestionsSearchNext',
-        'next prompt'
-      ),
-      ...translateSearchKeyword(
-        'components.settings.nativeChat.promptSuggestionsSearchGhost',
-        'ghost text'
-      ),
-      // Russian wording for both the old «промпт» and the glossary «запрос» spellings; users search either.
-      'Предлагаемые промпты',
-      'следующий промпт',
-      'следующий запрос'
-    ]
-  },
+  promptSuggestions: getNativeChatPromptSuggestionsSearchEntry(),
   shellEnvironment: {
     targetSectionId: 'chat-shell-environment',
     title: translate(
