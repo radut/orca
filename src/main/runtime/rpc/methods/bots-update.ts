@@ -69,6 +69,9 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
       'Only the owner can change connector bindings through bots.update.'
     )
   }
+  if (u.runsOn !== undefined) {
+    ownerOnly(context, 'Only your owner chooses which computers your automations run on, in Orca.')
+  }
   const hasSetupMutation =
     u.setupEdit !== undefined || u.agent !== undefined || u.launch !== undefined
   const preparedSetup = hasSetupMutation

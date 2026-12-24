@@ -14,7 +14,10 @@ import { runtimeChatHost } from '../external-conversations/external-conversation
 import { OWNER_RPC_CALLER_SCOPE } from '../runtime/rpc/callers/rpc-caller-scope'
 
 /** The scheduler's bot side: runs that open in a bot's chat, and the alert when one cannot. */
-export function botAutomationServiceOptions(runtime: OrcaRuntimeService) {
+export function botAutomationServiceOptions(
+  runtime: OrcaRuntimeService,
+  placed: (launcher: AutomationBotLauncher) => AutomationBotLauncher = (launcher) => launcher
+) {
   let loadedDispatcher: AutomationBotLauncher | null = null
   let pendingDispatcher: Promise<AutomationBotLauncher> | null = null
   const loadBotDispatcher = (): Promise<AutomationBotLauncher> => {
@@ -77,7 +80,7 @@ export function botAutomationServiceOptions(runtime: OrcaRuntimeService) {
   const botPrecheckHomeOf: BotPrecheckHomeOf = (bot, target) =>
     recordedAutomationHome(runtime, bot, target)
   return {
-    botDispatcher,
+    botDispatcher: placed(botDispatcher),
     botPrecheckHomeOf,
     onRunRefused: runtimeBotRunRefusals(runtime),
     onRunNotLaunched: runtimeBotRunsNotLaunched(runtime)
