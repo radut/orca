@@ -9,6 +9,7 @@ export type AgentListRowHandlers = Readonly<{
   onLongPress: (row: AgentListRow) => void
   onSetRead: (rows: readonly AgentListRow[], read: boolean) => void
   onClear: (rows: readonly AgentListRow[]) => void
+  onShowHidden?: () => void
 }>
 
 export function clearSwipeAction(
