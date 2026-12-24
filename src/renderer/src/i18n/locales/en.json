@@ -25572,7 +25572,8 @@
           "taskPlaceholder": "What should the subagent do?",
           "confirm": "Start subagent",
           "menu": "Fork as Background Subagent…",
-          "addressFailed": "Couldn’t read this chat’s address, so the subagent couldn’t be told where to report back. Try again."
+          "addressFailed": "Couldn’t read this chat’s address, so the subagent couldn’t be told where to report back. Try again.",
+          "unavailable": "This chat can’t fork as a background subagent."
         },
         "fromMessage": "Fork from here",
         "fromMessageTooltip": "Fork from here: a new chat up to this message, with it as an unsent draft you can edit.",

@@ -119,6 +119,14 @@ function ForkWindow({
             </DialogTitle>
             <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
+          {state.subagentWithdrawn ? (
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'components.native-chat.fork.window.subagentWithdrawn',
+                'This chat can no longer fork as a background subagent. Choose Open it to fork it as a chat.'
+              )}
+            </p>
+          ) : null}
           {source.usageLimited && state.agent !== source.agent ? (
             <p className="text-xs text-muted-foreground">
               {t(
@@ -178,7 +186,7 @@ function ForkWindow({
             detectingAgents={state.detecting}
             onAgentChange={state.setAgent}
             runAs={state.runAs}
-            runAsShown={source.subagentOffered}
+            runAsShown={source.subagentOffered || state.subagentWithdrawn}
             subagentAllowed={state.subagentAllowed}
             onRunAsChange={state.setRunAs}
           />
