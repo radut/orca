@@ -13,6 +13,7 @@ export function getDefaultNativeChatSettings() {
     nativeChatClaudeArtifactTool: false,
     nativeChatPromptSuggestionsFallback: false,
     nativeChatPromptSuggestionPredictor: { mode: 'auto' as const },
+    nativeChatAgentAutoRestart: true,
     nativeChatInlineVisuals: true,
     nativeChatLinkPreviews: true,
     nativeChatOpenedPullRequests: true,
