@@ -7,18 +7,7 @@ import { browserLoadErrorsEqual } from '../../../../../src/shared/browser/naviga
 import { translate } from '../../../i18n/mobile-i18n'
 import type { MobileBrowserTab } from '../../../session/tabs/mobile-session-tabs'
 
-export type TerminalRecord = {
-  handle: string
-  title: string
-  terminalTheme?: RuntimeMobileTerminalTheme
-  isActive: boolean
-  /** From `terminal.list`; parked and proven-absent leaves report false. */
-  connected?: boolean
-  /** From `terminal.list`; a live PTY with no leaf, so it never appears as a tab. */
-  orphaned?: boolean
-  /** From `terminal.list`; the host's own pane identity, which tab snapshots never carry. */
-  agentIdentity?: string
-}
+export type { TerminalRecord } from './mobile-terminal-record'
 
 export type MobileTerminalSessionTab = Partial<
   Pick<
@@ -42,6 +31,7 @@ export type MobileTerminalSessionTab = Partial<
   appliedSessionOptions?: RuntimeMobileSessionTerminalTab['appliedSessionOptions']
   terminalTheme?: RuntimeMobileTerminalTheme
   unread?: true
+  viewMode?: 'terminal' | 'chat'
   isActive: boolean
 }
 
@@ -160,6 +150,7 @@ function mobileSessionTabEqual(
         a.aiVaultTitle?.title === b.aiVaultTitle?.title &&
         a.generatedTitle === b.generatedTitle &&
         a.unread === b.unread &&
+        a.viewMode === b.viewMode &&
         JSON.stringify([a.agentStatus, a.nativeChatIdentity, a.appliedSessionOptions]) ===
           JSON.stringify([b.agentStatus, b.nativeChatIdentity, b.appliedSessionOptions]) &&
         mobileTerminalThemesEqual(a.terminalTheme, b.terminalTheme)
