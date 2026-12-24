@@ -9,31 +9,14 @@ import { loadOrchestrationDbClass } from '../../orchestration/db/orchestration-d
 import { LAZY_BROWSER_RPC_METHOD_GROUPS } from './lazy-browser-rpc-method-groups'
 import { LAZY_HOST_RPC_METHOD_GROUPS } from './lazy-host-rpc-method-groups'
 import { LAZY_INTEGRATION_RPC_METHOD_GROUPS } from './lazy-integration-rpc-method-groups'
+import { LAZY_PLUGIN_RPC_METHOD_GROUPS } from './lazy-plugin-rpc-method-groups'
 import { ORCHESTRATION_STREAMING_METHOD_NAMES } from './orchestration/orchestration-streaming-method-names'
 
 export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ...LAZY_INTEGRATION_RPC_METHOD_GROUPS,
   ...LAZY_HOST_RPC_METHOD_GROUPS,
   group(['ssh.'], async () => (await import('./ssh/ssh')).SSH_METHODS),
-  group([], async () => (await import('./plugins/plugin-list-rpc')).PLUGIN_LIST_METHODS, {
-    exactNames: ['plugins.list']
-  }),
-  group(['plugins.'], async () => {
-    const [a, b, c, d, e] = await Promise.all([
-      import('./plugins/plugins'),
-      import('./plugins/plugin-view'),
-      import('./plugins/plugin-dev-emit'),
-      import('./plugins/plugin-dev-request'),
-      import('./plugins/plugin-install-methods')
-    ])
-    return [
-      ...a.PLUGIN_METHODS,
-      ...b.PLUGIN_VIEW_METHODS,
-      ...c.PLUGIN_DEV_EMIT_METHODS,
-      ...d.PLUGIN_DEV_REQUEST_METHODS,
-      ...e.PLUGIN_INSTALL_METHODS
-    ]
-  }),
+  ...LAZY_PLUGIN_RPC_METHOD_GROUPS,
   group(['updater.'], async () => (await import('./updater/updater')).UPDATER_METHODS),
   group(['aiVault.'], async () => {
     const [{ AI_VAULT_METHODS }, { AI_VAULT_FORK_TRANSFER_METHODS }] = await Promise.all([
@@ -121,13 +104,18 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   group(
     ['accounts.'],
     async () => {
-      const [{ ACCOUNT_METHODS }, { ANTIGRAVITY_ACCOUNT_METHODS }, { USAGE_CREDENTIAL_METHODS }] =
-        await Promise.all([
-          import('./accounts/accounts'),
-          import('./accounts/antigravity-accounts'),
-          import('./accounts/usage-credentials')
-        ])
-      return [...ACCOUNT_METHODS, ...ANTIGRAVITY_ACCOUNT_METHODS, ...USAGE_CREDENTIAL_METHODS]
+      const [accounts, slots, agy, usage] = await Promise.all([
+        import('./accounts/accounts'),
+        import('./accounts/agent-login-slot-methods'),
+        import('./accounts/antigravity-accounts'),
+        import('./accounts/usage-credentials')
+      ])
+      return [
+        ...accounts.ACCOUNT_METHODS,
+        ...slots.AGENT_LOGIN_SLOT_METHODS,
+        ...agy.ANTIGRAVITY_ACCOUNT_METHODS,
+        ...usage.USAGE_CREDENTIAL_METHODS
+      ]
     },
     { streamingNames: ACCOUNT_STREAMING_METHOD_NAMES }
   ),
