@@ -1,7 +1,6 @@
 import type { Store } from '../../persistence/loading-store/store'
 import type { NativeChatPromptSuggestionSettingsSlice } from '../../../shared/native-chat/settings/native-chat-appearance-settings'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import type { VoiceSettings } from '../../../shared/speech/speech-types'
 
 export type RuntimeStore = {
   getRepos: Store['getRepos']
@@ -157,6 +156,7 @@ export type RuntimeStore = {
     nativeChatAutoName?: GlobalSettings['nativeChatAutoName']
     antigravityChatNaming?: GlobalSettings['antigravityChatNaming']
     nativeChatResumeWorkOnRestart?: GlobalSettings['nativeChatResumeWorkOnRestart']
+    nativeChatAgentAutoRestart?: GlobalSettings['nativeChatAgentAutoRestart']
     notifications?: GlobalSettings['notifications']
     claudeManagedAccounts?: GlobalSettings['claudeManagedAccounts']
     claudeOAuthUsageEnabled?: GlobalSettings['claudeOAuthUsageEnabled']
@@ -261,7 +261,7 @@ export type RuntimeStore = {
     mobileEmulatorEnabled?: boolean
     mobileEmulatorDefaultDeviceUdid?: string | null
     machineName?: GlobalSettings['machineName']
-    voice?: VoiceSettings
+    voice?: GlobalSettings['voice']
     claudeAgentTeamsMode?: GlobalSettings['claudeAgentTeamsMode']
     claudeAccountSwitchRunningSessions?: GlobalSettings['claudeAccountSwitchRunningSessions']
     antigravityAccountSwitchRunningSessions?: GlobalSettings['antigravityAccountSwitchRunningSessions']

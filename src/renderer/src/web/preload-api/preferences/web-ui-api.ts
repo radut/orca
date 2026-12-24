@@ -10,8 +10,7 @@ import {
   readWebClipboardPasteContent,
   readWebClipboardText
 } from '../clipboard/web-clipboard-paste-content'
-import { normalizeFeatureInteractions } from '../../../../../shared/feature-education/interactions/feature-interactions'
-import type { FeatureInteractionId } from '../../../../../shared/feature-education/interactions/feature-interaction-catalog'
+import { recordWebFeatureInteraction } from './web-ui-feature-interaction'
 import { omitPairingLocalUiFields } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
 import type { PairedUiState } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
 import {
@@ -149,31 +148,7 @@ export function createWebUiApi(): WebUiApi {
       zoomLevel = nextZoomLevel
       return { marks: persisted, request: sendHostUpdatesWithAck(updates) }
     },
-    recordFeatureInteraction: async (id: FeatureInteractionId) => {
-      const current = readLocalWebUIState()
-      const featureInteractions = normalizeFeatureInteractions(current.featureInteractions)
-      const existing = featureInteractions[id]
-      const optimistic = mergeWebUIState(current, {
-        featureInteractions: {
-          ...featureInteractions,
-          [id]: {
-            firstInteractedAt: existing?.firstInteractedAt ?? Date.now(),
-            interactionCount: (existing?.interactionCount ?? 0) + 1
-          }
-        }
-      })
-      writeJson(UI_STORAGE_KEY, optimistic)
-      try {
-        const result = await callRuntimeResult<{ ui: PairedUiState }>(
-          'ui.recordFeatureInteraction',
-          id,
-          15_000
-        )
-        return persistHostState(result.ui)
-      } catch {
-        return optimistic
-      }
-    },
+    recordFeatureInteraction: (id) => recordWebFeatureInteraction(id, persistHostState),
     readClipboardText: readWebClipboardText,
     readClipboardPasteContent: readWebClipboardPasteContent,
     readSelectionClipboardText: () =>
@@ -282,6 +257,8 @@ export function createWebUiApi(): WebUiApi {
     replyAgentLaunchTabPublish: () => {},
     onRevealTerminalPane: () => noopUnsubscribe,
     replyTerminalPaneReveal: () => {},
+    onRequestPaneAgentRestart: () => noopUnsubscribe,
+    replyPaneAgentRestart: () => {},
     onApplyAgentPaneActivity: () => noopUnsubscribe,
     replyAgentPaneActivity: () => {},
     onSplitTerminal: () => noopUnsubscribe,

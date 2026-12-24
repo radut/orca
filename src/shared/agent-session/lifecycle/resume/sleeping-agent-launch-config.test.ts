@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest'
+import { resolveAgentLaunchCommand } from '../../../agent-launch/startup/tui-agent-launch-command'
+import { buildSleepingAgentLaunchConfig, withLaunchModelArgs } from './sleeping-agent-launch-config'
+
+function launchedWithModel(): ReturnType<typeof buildSleepingAgentLaunchConfig> {
+  const resolved = resolveAgentLaunchCommand({
+    agent: 'codex',
+    cmdOverrides: {},
+    platform: 'linux',
+    shell: 'posix',
+    sessionOptions: { model: 'gpt-5.4' }
+  })
+  if (!resolved.ok) {
+    throw new Error(resolved.error)
+  }
+  return buildSleepingAgentLaunchConfig({ ...resolved.resumeLaunch })
+}
+
+describe('a pane restart keeps the launch model', () => {
+  it('puts the model chosen at launch back into the recipe a chat resumes with', () => {
+    const recipe = launchedWithModel()
+    // Codex's plain resume still leaves the model out; Claude's keeps it upstream.
+    expect(recipe.agentCommand).not.toContain('gpt-5.4')
+    expect(withLaunchModelArgs(recipe)?.agentCommand).toContain("'-m' 'gpt-5.4'")
+  })
+
+  it('never names a model twice', () => {
+    const once = withLaunchModelArgs(launchedWithModel())
+    expect(withLaunchModelArgs(once)).toBe(once)
+  })
+})
