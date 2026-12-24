@@ -1,3 +1,5 @@
+import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+import { agentSessionFailureWords } from '../../../../shared/agent-session/failures/agent-session-failure-words'
 import { agentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type { AgentJournalItemBody } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
@@ -14,6 +16,19 @@ function claudeTerminalFailureIdentity(turnItemId: string): AgentJournalItemIden
 }
 
 const CLAUDE_VOICE = { agentName: 'Claude', provider: 'claude' } as const
+
+/** Only the result's typed `refusal` stop says the model declined; its text never does. */
+export function claudeRefusalRow(message: Record<string, unknown>): AgentJournalItemBody | null {
+  if (message.stop_reason !== 'refusal') {
+    return null
+  }
+  const failure = agentSessionFailureFact('providerSafetyStopped')
+  return {
+    kind: 'status',
+    tone: 'error',
+    ...agentSessionFailureWords(failure, { ...CLAUDE_VOICE, surface: 'row' })
+  }
+}
 
 export function writeClaudeTerminalFailure(
   sink: StructuredAgentSessionEventSink,

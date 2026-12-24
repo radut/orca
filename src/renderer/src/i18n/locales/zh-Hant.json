@@ -23677,7 +23677,8 @@
         "automaticSwitchOnwardMoved": "{{from}} 尚未登入。已切換至 {{to}}",
         "permissionNextMessage": "{{mode}} 將從你的下一則訊息開始套用。停止目前回覆即可立即套用。",
         "permissionOwnNextMessage": "{{agent}} 設定將從你的下一則訊息開始套用。停止目前回覆即可立即套用。",
-        "codexModelRerouted": "Codex 已切換模型：{{from}} → {{to}}。"
+        "codexModelRerouted": "Codex 已切換模型：{{from}} → {{to}}。",
+        "handOffToAnotherAgent": "交接給另一個代理程式…"
       },
       "composer": {
         "planMode": "計畫",

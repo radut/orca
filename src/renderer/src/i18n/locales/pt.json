@@ -24575,7 +24575,8 @@
         "automaticSwitchOnwardMoved": "{{from}} não está conectado. Alternado para {{to}}",
         "permissionNextMessage": "{{mode}} se aplica a partir da sua próxima mensagem. Interrompa esta resposta para aplicar agora.",
         "permissionOwnNextMessage": "As configurações de {{agent}} se aplicam a partir da sua próxima mensagem. Interrompa esta resposta para aplicá-las agora.",
-        "codexModelRerouted": "O Codex trocou de modelo: {{from}} → {{to}}."
+        "codexModelRerouted": "O Codex trocou de modelo: {{from}} → {{to}}.",
+        "handOffToAnotherAgent": "Passar para outro agente…"
       },
       "composer": {
         "planMode": "Planejar",

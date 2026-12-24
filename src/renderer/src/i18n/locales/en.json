@@ -24175,7 +24175,8 @@
         "changedAt": "Changed · {{when}}",
         "compactionTokens": "{{before}} → {{after}} tokens",
         "compactionTokensBefore": "from {{before}} tokens",
-        "compactionTokensAfter": "now {{after}} tokens"
+        "compactionTokensAfter": "now {{after}} tokens",
+        "handOffToAnotherAgent": "Hand off to another agent…"
       },
       "composer": {
         "send": "Send",

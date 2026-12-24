@@ -23588,7 +23588,8 @@
         "automaticSwitchOnwardMoved": "{{from}} oturumu açık değil. {{to}} hesabına geçildi",
         "permissionNextMessage": "{{mode}} sonraki mesajınızdan itibaren geçerli olur. Şimdi uygulamak için bu yanıtı durdurun.",
         "permissionOwnNextMessage": "{{agent}} ayarları sonraki mesajınızdan itibaren geçerli olur. Şimdi uygulamak için bu yanıtı durdurun.",
-        "codexModelRerouted": "Codex model değiştirdi: {{from}} → {{to}}."
+        "codexModelRerouted": "Codex model değiştirdi: {{from}} → {{to}}.",
+        "handOffToAnotherAgent": "Başka bir ajana devret…"
       },
       "composer": {
         "planMode": "Planla",
