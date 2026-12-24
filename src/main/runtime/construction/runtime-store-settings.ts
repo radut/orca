@@ -4,7 +4,9 @@ import type { RuntimeStoreFleetSettings } from './runtime-store-fleet-settings'
 import type { VoiceSettings } from '../../../shared/speech/speech-types'
 
 /** The settings the runtime reads through RuntimeStore.getSettings(). */
-export type RuntimeStoreSettings = Partial<Pick<GlobalSettings, 'uiLanguage'>> & {
+export type RuntimeStoreSettings = Partial<
+  Pick<GlobalSettings, 'uiLanguage' | 'customAcpAgents' | 'defaultCustomAcpAgent'>
+> & {
   agentCliUpdateMode?: GlobalSettings['agentCliUpdateMode']
   checkAgentCliUpdates?: boolean
   agentCliAutoUpdateDefault?: GlobalSettings['agentCliAutoUpdateDefault']

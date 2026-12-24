@@ -7,7 +7,7 @@ import {
 } from '../../../../../shared/rpc-contract/host-management/managed-runtime-install-params'
 import { ACP_LAUNCH_SPECS, acpLaunchSpecFor } from '../../../../acp/launch/acp-launch-registry'
 import type { AcpLaunchSpec, ManagedCopySettings } from '../../../../acp/launch/acp-launch-contract'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import { isBuiltinAcpAgent } from '../../../../acp/launch/acp-agent-id'
 import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { findHostProgram, resolveAcpLaunchCommand } from '../../../../acp/launch/acp-launch-command'
@@ -102,13 +102,14 @@ function noRuntimeError(agent: string): Error {
 
 function managedRuntimeUpdatePolicy(
   runtime: OrcaRuntimeService,
-  agent: TuiAgent,
+  agent: AcpLaunchSpec['agent'],
   spec?: AcpLaunchSpec
 ) {
   const allows = (
     settings: ManagedCopySettings & Partial<Pick<GlobalSettings, 'disabledTuiAgents'>>
   ): boolean =>
-    isTuiAgentEnabled(agent, settings.disabledTuiAgents) &&
+    // Only built-in agents can be turned off in Agents settings.
+    (!isBuiltinAcpAgent(agent) || isTuiAgentEnabled(agent, settings.disabledTuiAgents)) &&
     spec?.managedRuntimeUpdatesAllowed?.(settings) !== false
   return {
     updatesEnabled: () => allows(runtime.requireStore().getSettings()),
