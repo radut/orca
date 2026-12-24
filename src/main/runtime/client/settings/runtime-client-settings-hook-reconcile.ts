@@ -35,6 +35,7 @@ export type SettingsStore = Pick<
   | 'getSettings'
   | 'updateSettings'
   | 'updateSettingsAndFlush'
+  | 'flushPendingOrThrowAsync'
   | 'runDurableMutation'
   | 'isWritesFrozen'
 >

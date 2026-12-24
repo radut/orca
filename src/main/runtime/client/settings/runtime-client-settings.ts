@@ -17,6 +17,7 @@ import { getHostDisplayLabelOverrides } from '../../../../shared/execution-host/
 import { getSettingsFocusedExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { normalizeDefaultWorktreeHostId } from '../../../../shared/execution-host/default-worktree-host'
 import { getDefaultWorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
+import { HistoryCleanupSave } from './runtime-client-history-cleanup-save'
 import { projectChatPreferences } from '../../agent-session/launch/runtime-native-chat-preference-events'
 import type { TerminalQuickCommand } from '../../../../shared/terminal/quick-commands/terminal-quick-command-types'
 import { hermesLaunchNeedsPlugin } from '../../../hermes/hermes-arguments-profile'
@@ -55,6 +56,7 @@ import { assertWindowMaterial, projectPhonePreferences } from './client-terminal
 export class RuntimeClientSettingsController {
   private reconciliationGeneration = 0
   private reconciliationTail: Promise<void> = Promise.resolve()
+  private readonly historyCleanup = new HistoryCleanupSave()
 
   constructor(
     private readonly store: hookReconcile.SettingsStore | null,
@@ -142,7 +144,8 @@ export class RuntimeClientSettingsController {
         [
           ...getHostDisplayLabelOverrides({ hostSettingOverrides: settings.hostSettingOverrides })
         ].map(([hostId, displayLabel]) => [hostId, { displayLabel }])
-      ) as RuntimeHostDisplayLabelOverrides
+      ) as RuntimeHostDisplayLabelOverrides,
+      ...(this.historyCleanup.unsaved ? { historyCleanupUnsaved: true } : {})
     }
   }
 
@@ -181,7 +184,7 @@ export class RuntimeClientSettingsController {
         await saved.hookResult
       }
     } else {
-      this.store.updateSettings(patch, { notifyListeners: true })
+      this.historyCleanup.apply(this.store, updates, patch)
     }
     const settings = this.store.getSettings()
     trackAutomaticAccountSwitchingSettingUpdate(beforeSettings, settings, updates)
@@ -194,6 +197,7 @@ export class RuntimeClientSettingsController {
     if (reconcile) {
       await this.reconcileManagedAgentHooks({ hermesOnly: reconcile === 'hermes', heldProof })
     }
+    await this.historyCleanup.save(this.store, updates)
     return projectRuntimeClientSettingsUpdateReply(this.get(), updates)
   }
 
