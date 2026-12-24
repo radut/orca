@@ -7,7 +7,12 @@ import type {
 } from '../../../../shared/ai-review/ai-review-types'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { useAppStore } from '@/store'
-import { tryRuntimeTargetForWorktreeOwner } from '@/store/slices/worktrees/listing/worktree-owner-target'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
+import {
+  ACTIVE_OWNER_FIELDS,
+  OWNER_FIELDS
+} from '@/runtime/sync-runtime-graph/catalog-owner-equality'
+import { runtimeTargetForWorkspaceOwner } from '@/lib/workspace/ownership/resolve-owner'
 import { translate } from '@/i18n/i18n'
 import {
   aiReviewErrorMessage,
@@ -21,6 +26,7 @@ import {
 } from './ai-review-client'
 
 const RESUBSCRIBE_DELAY_MS = 5_000
+const TARGET_FIELDS = [...OWNER_FIELDS, ...ACTIVE_OWNER_FIELDS] as const
 
 // One toast per finished run, however many review controls follow it in this window.
 const announcedRuns = new Set<string>()
@@ -44,6 +50,33 @@ function announceFinished(run: AiReviewRunStatus): void {
   }
 }
 
+/** Starts a run and saves its reviewers as the defaults; resolves to an error message, or null. */
+async function startAndRememberReviewers(
+  target: RuntimeClientTarget,
+  worktreeId: string,
+  reviewerIds: string[],
+  range: AiReviewRange,
+  onStarted: (started: AiReviewRunStatus) => void
+): Promise<string | null> {
+  try {
+    const started = await startAiReviewRun(target, {
+      worktreeId,
+      range,
+      reviewers: reviewerIds,
+      promptTemplate: useAppStore.getState().settings?.aiReview?.promptTemplate
+    })
+    onStarted(started)
+    // Read settings again after the await so edits made meanwhile are kept.
+    const latest = useAppStore.getState().settings?.aiReview
+    void useAppStore.getState().updateSettings({
+      aiReview: { ...latest, defaultReviewers: reviewerIds }
+    })
+    return null
+  } catch (failure) {
+    return aiReviewErrorMessage(failure)
+  }
+}
+
 function targetKey(target: RuntimeClientTarget | null): string | null {
   return target ? (target.kind === 'local' ? 'local' : `env:${target.environmentId}`) : null
 }
@@ -62,8 +95,8 @@ export type AiReviewState = {
 }
 
 export function useAiReview(worktreeId: string | null): AiReviewState {
-  const key = useAppStore((s) =>
-    worktreeId ? targetKey(tryRuntimeTargetForWorktreeOwner(s, worktreeId)) : null
+  const key = useAppStoreFields(TARGET_FIELDS, (s) =>
+    worktreeId ? targetKey(runtimeTargetForWorkspaceOwner(s, { workspaceId: worktreeId })) : null
   )
   // The key is stable across renders; rebuild the target from it so effects do not refire.
   const target = useMemo<RuntimeClientTarget | null>(
@@ -162,21 +195,18 @@ export function useAiReview(worktreeId: string | null): AiReviewState {
       }
       setStarting(true)
       setError(null)
-      try {
-        const settings = useAppStore.getState().settings
-        const started = await startAiReviewRun(target, {
-          worktreeId,
-          range,
-          reviewers: reviewerIds,
-          promptTemplate: settings?.aiReview?.promptTemplate
-        })
-        seenRunning.current.add(started.runId)
-        setRun(started)
-        void useAppStore.getState().updateSettings({
-          aiReview: { ...settings?.aiReview, defaultReviewers: reviewerIds }
-        })
-      } catch (failure) {
-        setError(aiReviewErrorMessage(failure))
+      const failure = await startAndRememberReviewers(
+        target,
+        worktreeId,
+        reviewerIds,
+        range,
+        (started) => {
+          seenRunning.current.add(started.runId)
+          setRun(started)
+        }
+      )
+      if (failure !== null) {
+        setError(failure)
       }
       setStarting(false)
     },
