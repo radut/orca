@@ -374,7 +374,7 @@ const ORCA_CLI_MARKDOWN = [
   "| Open, test, click through or screenshot a web page | `browser` |",
   "| An error says several workspaces match or asks for a selector; folder workspaces; a parent or workspace on another server; changing a parent; adding or setting up a project; cleanup | `worktrees` |",
   "| Find an agent by tab name or work; rename one; message a finished worker; match replies; an unclear mail warning; an agent ID that stopped working; an old SSH terminal | `messages` |",
-  "| Find who works on a pull request or issue; link one to a workspace; attach screenshots or videos to a PR | `links` |",
+  "| Find who works on a pull request or issue; link one to a workspace; attach screenshots or videos to a PR; have an agent fix a PR's CI and conflicts | `links` |",
   "| Search what agents said in past sessions | `search` |",
   "| Schedules, reminders, event automations, webhooks, places, waits, `watch-pr` | `automations` |",
   "| Install, load, approve or publish a plugin; plugin catalogs. To write one, use the `orca-plugin-authoring` skill | `plugins` |",
@@ -1149,6 +1149,10 @@ const ORCA_CLI_LINKS_REFERENCE_MARKDOWN = [
   "```",
   "",
   "- Uploads PNG, JPEG, GIF, WebP, SVG, MP4, MOV or WebM files (10 MB each) to GitHub and appends them to the PR description's Verification block; an http(s) URL is linked instead of uploaded. A URL already in the block is not added again, but each run uploads its files again. Pass `--repo` when not inside the PR's workspace, and always with `--environment`. Pair with `ORCA screenshot` to prove a UI change.",
+  "",
+  "## PR autofix",
+  "",
+  "`ORCA pr autofix <number> [--rounds <n>] [--agent <id>] [--worktree <selector>] --json` starts one agent in the review's workspace (GitHub PR or GitLab MR) with the failing check logs and conflict state; it fixes, pushes, waits for CI and repeats until green or for at most `--rounds` rounds (default 3). The round limit lives in the agent's prompt; Orca does not stop it.",
   "",
 ].join('\n')
 
