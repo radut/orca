@@ -15,7 +15,7 @@ import type { AutomationUsageInput } from '../../shared/backend/backend-service-
 import type { UsageStoreHost } from '../usage/usage-store-host'
 import type { ClaudeUsagePersistedState } from './types'
 import type { UsageTodayTotals } from '../usage/provider-lifecycle/usage-provider-store-contract'
-import { formatLocalDay } from '../usage/reporting/range-query/usage-calendar-range'
+import { formatLocalDay, monthStartDay } from '../usage/reporting/range-query/usage-calendar-range'
 import { dailyRowsFrom } from '../usage/reporting/range-query/usage-scope-filters'
 import {
   scanClaudeUsageFilesViaWorker,
@@ -130,12 +130,14 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
       return null
     }
     const day = formatLocalDay(new Date())
-    const rows = dailyRowsFrom(this.state.dailyAggregates, day)
+    const monthRows = dailyRowsFrom(this.state.dailyAggregates, monthStartDay(day))
+    const rows = dailyRowsFrom(monthRows, day)
     let tokens = 0
     for (const row of rows) {
       tokens += totalClaudeTokens(row)
     }
-    return { day, tokens, ...priceClaudeDailyRows(rows) }
+    const monthCostUsd = priceClaudeDailyRows(monthRows).estimatedCostUsd
+    return { day, tokens, ...priceClaudeDailyRows(rows), monthCostUsd }
   }
 
   async getDaily(

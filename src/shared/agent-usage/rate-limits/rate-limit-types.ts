@@ -141,6 +141,10 @@ export type ProviderApiSpend = {
   tokens: number
   /** False when the agent's logs carry no prices at all (Muse). */
   pricesKnown: boolean
+  /** Local calendar month (YYYY-MM) of monthCostUsd; older hosts omit both. */
+  month?: string
+  /** This month's estimated spend so far; null when nothing was priced. */
+  monthCostUsd?: number | null
 }
 
 export type ProviderRateLimits = {
