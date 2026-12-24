@@ -35,7 +35,7 @@ export type CodeBlockScriptRunner = (
 const POLL_MS = 500
 // Counted from the last output, unless the run waits for input; then only the hard cap ends it.
 const QUIET_TIMEOUT_MS = 5 * 60_000
-const HARD_TIMEOUT_MS = 60 * 60_000
+export const CODE_BLOCK_RUN_HARD_TIMEOUT_MS = 60 * 60_000
 const QUIET_WAITING_MS = 5000
 const PROMPT_QUIET_MS = 1500
 // `? Pick one`, `Password:`, `Continue?`, `[y/N]`, `(yes/no)`: what interactive CLIs end on while they wait.
@@ -52,11 +52,13 @@ export function codeBlockRunWaiting(output: string, quietMs: number): boolean {
 }
 
 // Runs the block in its own shell, so an `exit` in it still lets the wrapper print the status.
-// The INT trap keeps the wrapper alive through Stop's Ctrl+C; the block itself gets the default handler back.
+// The INT trap keeps the wrapper alive through Stop's Ctrl+C and records it, so a Stop that lands
+// after the start mark but before the launch skips the block; the block gets the default handler back.
 // The screen and scrollback clear first and the start mark prints concealed, so the run's terminal
 // shows the block's output, not the typed wrapper.
+// Done, the wrapper holds the terminal until it closes, so nothing typed late reaches the parent shell.
 const WRAPPER =
-  'trap : INT; printf "\\033[3J\\033[H\\033[2J\\033[8m%s_start\\033[0m\\n" "$2"; s=$(printf "%b" "$1"); "$3" -c "$s"; printf "\\n%s_done_%s\\n" "$2" "$?"'
+  'i=; trap i=1 INT; printf "\\033[3J\\033[H\\033[2J\\033[8m%s_start\\033[0m\\n" "$2"; s=$(printf "%b" "$1"); r=130; [ -n "$i" ] || { "$3" -c "$s"; r=$?; }; printf "\\n%s_done_%s\\n" "$2" "$r"; [ -t 0 ] || exit 0; trap "" INT QUIT TSTP; while :; do sleep 3600; done'
 
 // oxlint-disable-next-line no-control-regex -- Why: raw output carries the wrapper's own screen escapes.
 const CSI = /\x1b\[[0-9;?]*[A-Za-z]/g
@@ -101,7 +103,9 @@ export function codeBlockRunOutput(
 }
 
 type CreatedRun = { terminal: { handle: string; ptyId?: string | null }; mark: string }
-type TerminalRead = { terminal: Pick<RuntimeTerminalRead, 'tail' | 'status'> }
+type TerminalRead = {
+  terminal: Pick<RuntimeTerminalRead, 'tail' | 'status' | 'truncated' | 'limited'>
+}
 
 export async function runCodeBlockScript(args: {
   call: CodeBlockRunCall
@@ -149,10 +153,22 @@ export async function runCodeBlockScript(args: {
     let changedAt = startedAt
     let waiting = false
     while (
-      Date.now() - startedAt < HARD_TIMEOUT_MS &&
+      Date.now() - startedAt < CODE_BLOCK_RUN_HARD_TIMEOUT_MS &&
       (waiting || Date.now() - changedAt < QUIET_TIMEOUT_MS)
     ) {
       await new Promise((resolve) => setTimeout(resolve, POLL_MS))
+      if (!started) {
+        // Every line the host still holds, so the shell's startup output can't stand in for the mark;
+        // only lines dropped unread (more than the host's whole buffer) count as the run's own.
+        const all = await call<TerminalRead>('terminal.read', {
+          terminal: handle,
+          cursor: 0,
+          limit: 2000
+        })
+        started =
+          all.terminal.truncated === true ||
+          all.terminal.tail.some((line) => line.replace(CSI, '').trimEnd() === `${mark}_start`)
+      }
       const read = await call<TerminalRead>('terminal.read', { terminal: handle, limit: 1000 })
       const result = codeBlockRunOutput(read.terminal.tail, mark, started)
       if (result.output !== output) {
@@ -169,7 +185,13 @@ export async function runCodeBlockScript(args: {
         return
       }
       waiting = codeBlockRunWaiting(output, Date.now() - changedAt)
-      onUpdate({ status: 'running', output, input, terminal: runTerminal, waiting })
+      // Until the start mark shows, the line may still be queued: Ctrl+C or a reply would hit the
+      // shell, and the block could run after Stop. So Stop, replies and Interact wait for it.
+      onUpdate(
+        started
+          ? { status: 'running', output, input, terminal: runTerminal, waiting }
+          : { status: 'running', output, waiting }
+      )
     }
     onUpdate({ status: 'failed', output, reason: 'timeout' })
   } catch (error) {

@@ -53,7 +53,8 @@ export function useNativeChatCodeBlockRunPlace(
   worktreeId: string | null | undefined
 ): NativeChatCodeBlockRunPlace {
   const host = target ?? LOCAL_TARGET
-  const shell = useNativeChatHostShell(host)
+  // Play types a POSIX-quoted `sh` line; PowerShell and cmd can't run it, while fish, bash and zsh can.
+  const shell = useNativeChatHostShell(host, worktreeId)
   const environmentId = host.kind === 'environment' ? host.environmentId : null
   const hostName = useAppStore((s) =>
     environmentId ? getRuntimeEnvironmentDisplayName(s, environmentId) : null
