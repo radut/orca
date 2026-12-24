@@ -39,6 +39,7 @@ import {
   withoutHiddenFilterRepoIds
 } from '../../../../src/shared/project/catalog/hidden-projects'
 import { filterWorktreesWithTagger, phoneHiddenRowChecks } from './workspace-row-filtering'
+import { hiddenMainCheckouts } from './hidden-main-checkouts'
 import { buildSectionRepoMap } from './section-repo-map'
 import { withoutUnlistedHostPlaceholders } from '../project-sections/projects-listed-elsewhere'
 import { prStatusLanes, workspaceStatusLanes } from './workspace-status-lanes'
@@ -203,7 +204,8 @@ export function buildMobileWorkspacePlan(
           projectIndex,
           placeholderRepoIds,
           repoOrder: projectCatalog.repoOrder,
-          projectOrderBy: projectCatalog.projectOrderBy
+          projectOrderBy: projectCatalog.projectOrderBy,
+          activityOnlyItems: hiddenMainCheckouts(worktrees, filtered, filters, repoHostIdByRepoId)
         })
         const projectSection = ([
           key,
