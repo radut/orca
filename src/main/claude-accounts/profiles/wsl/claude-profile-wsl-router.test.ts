@@ -276,7 +276,7 @@ it('starts no guest check while the defaults hold a key, and checks once it is r
   expect(checks).toBe(2)
 })
 
-it('refuses an account setup that starts while its removal deletes the folder', async () => {
+it('refuses account setup during and after its removal', async () => {
   const router = savedRouter()
   const rm = Promise.withResolvers<{ code: number; stdout: string }>()
   const events: string[] = []
@@ -298,5 +298,6 @@ it('refuses an account setup that starts while its removal deletes the folder', 
   await expect(router.prepareAccount('Ubuntu', SAVED_ACCOUNT.id)).rejects.toThrow()
   rm.resolve({ code: 0, stdout: '' })
   await expect(removal).resolves.toBe(true)
+  await expect(router.prepareAccount('Ubuntu', SAVED_ACCOUNT.id)).rejects.toThrow()
   expect(events).toEqual(['rm'])
 })
