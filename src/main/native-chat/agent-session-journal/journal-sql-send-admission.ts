@@ -194,7 +194,8 @@ export function applyJournalSqlSendAdmission(
   // Orca's own continue, sent for nobody, goes ahead of a group's posts.
   const post =
     (input.origin !== 'host' || input.source) && !orchestrationMailNotice(input.body.from)
-  queue ||= operation.owesWork === true || (!!post && journalRoomPostWaits(db, scope, facts))
+  queue ||= operation.owesWork === true || operation.holdReason !== undefined
+  queue ||= !!post && journalRoomPostWaits(db, scope, facts)
   if (failedTurn && queue) {
     return staleMail
       ? empty({
@@ -248,7 +249,8 @@ export function applyJournalSqlSendAdmission(
             ? { optionsAgent: eligibility.record.provider }
             : {}),
           targetSelection: input.targetSelection,
-          deliveryMode: operation.deliveryMode,
+          deliveryMode: operation.holdReason !== undefined ? 'queue' : operation.deliveryMode,
+          ...(operation.holdReason !== undefined ? { holdReason: operation.holdReason } : {}),
           steerIntoTurnItemId: operation.steerIntoTurnItemId,
           unattended: !operation.fromPerson,
           ...(input.origin === 'client' ? { requireAttachments: true as const } : {})

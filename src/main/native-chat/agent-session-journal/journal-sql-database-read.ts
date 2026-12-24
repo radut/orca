@@ -30,6 +30,7 @@ import {
 } from './journal-sql-usage-limit-lookup'
 import { readJournalSqlRunOnlyChats } from './journal-sql-run-only-chats'
 import { readJournalSqlAsyncQuestionChats } from './journal-sql-async-question-chats'
+import { readJournalSqlScheduledSends } from './journal-sql-scheduled-sends'
 import { readJournalSqlBotPeer } from './journal-sql-bot-peer-reads'
 import { journalRowSizeExpression } from './journal-domain-import-discard'
 import { JOURNAL_EPOCH_TABLES } from './journal-domain-maintenance'
@@ -236,6 +237,8 @@ function read(
         kind: 'usage-limit-chats',
         sessionIds: readJournalSqlUsageLimitChats(db, operation.sessionIds)
       }
+    case 'scheduled-sends':
+      return { kind: 'scheduled-sends', sends: readJournalSqlScheduledSends(db) }
     case 'running-root-chats':
       return {
         kind: 'running-root-chats',

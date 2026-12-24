@@ -38,6 +38,7 @@ import {
 import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import type { StructuredAgentSessionCaller } from '../host/structured-agent-session-host-types'
 import { callerReadsAgentRefusal } from './structured-agent-session-queued-send-pick'
+import { scheduledSendAdmissionFor } from './structured-agent-session-scheduled-send-admission'
 import {
   compactionAdmissionBlocked,
   type ConversationCommandAdmissionContext
@@ -61,6 +62,8 @@ export type StructuredSendAdmissionParams = {
   usageLimitContinuation?: { turnItemId: string; resetsAt: number; resetFromSwitch: true }
   expectedContinuationLaunch?: JournalContinuationLaunch
   expectedEpoch?: string
+  /** Hold the message as a card until then (epoch ms). */
+  sendAt?: number
   /** Asked inside the admission write, right before it commits; a throw refuses the send as itself. */
   admitting?: () => void
 } & Pick<StructuredAgentSessionCaller, 'readsAgent'>
@@ -108,6 +111,7 @@ export async function admitStructuredAgentSessionSend(
   queueOnly = false
 ): Promise<TurnOutcome<AgentSessionSendResult> | null> {
   const record = context.deps.store.getRecord?.(ctx.sessionId)
+  const scheduled = scheduledSendAdmissionFor(params, context.now())
   let { targetSelection, inheritedFromStaged } = resolveAdmittedTargetSelection(params, record)
   if (
     targetSelection &&
@@ -120,7 +124,7 @@ export async function admitStructuredAgentSessionSend(
     })
     targetSelection = undefined
   }
-  const deviceRefusal = callerReadsAgentRefusal(params, { targetSelection })
+  const deviceRefusal = scheduled?.refusal ?? callerReadsAgentRefusal(params, { targetSelection })
   if (deviceRefusal) {
     return { ok: false as const, refusal: deviceRefusal }
   }
@@ -235,6 +239,7 @@ export async function admitStructuredAgentSessionSend(
         ...(params.steerIntoTurnItemId ? { steerIntoTurnItemId: params.steerIntoTurnItemId } : {}),
         ...(switchOwesWork ? { owesWork: true as const } : {}),
         ...(queueOnly ? { queueOnly: true } : {}),
+        ...(scheduled?.holdReason ? { holdReason: scheduled.holdReason } : {}),
         ...(params.usageLimitContinuationOfTurnItemId !== undefined
           ? { continuationOfTurnItemId: params.usageLimitContinuationOfTurnItemId }
           : params.failedTurnContinuationOfTurnItemId !== undefined
