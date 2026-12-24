@@ -25,6 +25,11 @@ export const chatForkCopy = {
       'chat.fork.sheet.notNow',
       'This response can’t be forked right now. Wait for the chat to finish, then try again.'
     ),
+  olderAppNewWorktree: () =>
+    translate(
+      'chat.fork.sheet.olderAppNewWorktree',
+      'Update the Orca app to fork into a new worktree on this host from here.'
+    ),
   noRecap: () =>
     translate(
       'chat.fork.sheet.noRecap',
