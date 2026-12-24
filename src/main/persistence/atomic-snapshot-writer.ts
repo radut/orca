@@ -1,13 +1,12 @@
-import { chmodSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs'
-import { chmod, mkdir, rm, writeFile } from 'node:fs/promises'
+import { chmodSync, mkdirSync, unlinkSync } from 'node:fs'
+import { chmod, mkdir, open, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import {
-  renameFileWithWindowsRetry,
-  renameFileWithWindowsRetryAsync
-} from '../../shared/file-write/windows-retry-file-operations'
+import { renameFileWithWindowsRetryAsync } from '../../shared/file-write/windows-retry-file-operations'
 import {
   durableWriteTempPath,
-  removeStaleDurableWriteTempFiles
+  removeStaleDurableWriteTempFiles,
+  syncDirectory,
+  writeFileDurableSync
 } from '../filesystem/durable-file-write'
 
 const STALE_WRITE_TEMP_AGE_MS = 24 * 60 * 60 * 1000
@@ -74,18 +73,8 @@ export class AtomicSnapshotWriter {
       this.lastCommittedGeneration = Math.max(this.lastCommittedGeneration, generation)
       return
     }
-    writeFileSync(tmpFile, json, {
-      encoding: 'utf-8',
-      mode: this.options.fileMode
-    })
-    try {
-      renameFileWithWindowsRetry(tmpFile, file)
-    } catch (error) {
-      try {
-        unlinkSync(tmpFile)
-      } catch {}
-      throw error
-    }
+    // Quit/dispose-only path, once per writer, so the main-thread fsync cost is bounded.
+    writeFileDurableSync(tmpFile, file, json, this.options.fileMode)
     this.lastCommittedGeneration = Math.max(this.lastCommittedGeneration, generation)
     this.lastCommittedContent = json
   }
@@ -177,10 +166,15 @@ export class AtomicSnapshotWriter {
     }
     let renamed = false
     try {
-      await writeFile(tmpFile, json, {
-        encoding: 'utf-8',
-        mode: this.options.fileMode
-      })
+      await writeFile(tmpFile, json, { encoding: 'utf-8', mode: this.options.fileMode })
+      // Fsync before rename so power loss cannot publish an empty file.
+      const handle = await open(tmpFile, 'r+')
+      try {
+        await handle.sync()
+      } finally {
+        await handle.close()
+      }
+      // Set after the handle closes (Windows cannot unlink open files); a writeSync during fsync is fenced by generation.
       this.inFlightAsyncTmpFile = tmpFile
       try {
         // Rechecked before every Windows retry: a backoff can span a quit writeSync or close().
@@ -209,6 +203,9 @@ export class AtomicSnapshotWriter {
       if (!renamed) {
         await rm(tmpFile, { force: true }).catch(() => {})
       }
+    }
+    if (renamed) {
+      await syncDirectory(dirname(file))
     }
   }
 }

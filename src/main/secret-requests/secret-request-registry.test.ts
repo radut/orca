@@ -5,7 +5,7 @@ const target = { scope: 'project', projectId: 'acme-web', keptIn: 'acme-web' } a
 const noVerify = { matches: async () => false, seal: async () => {} }
 
 describe('SecretRequestRegistry', () => {
-  it('keeps one answer when the desktop and the phone provide at once', async () => {
+  it('keeps one answer from the desktop and the phone, and a cancel during delivery still delivers', async () => {
     let finish: (file: string) => void = () => {}
     const deliver = vi.fn(() => new Promise<string>((resolve) => (finish = resolve)))
     const registry = new SecretRequestRegistry(deliver, noVerify)
@@ -13,7 +13,8 @@ describe('SecretRequestRegistry', () => {
       name: 'NPM_TOKEN',
       why: 'Publish acme-web',
       target,
-      ttlMs: 60_000
+      ttlMs: 60_000,
+      requester: 'wt-1'
     })
     const waiting = registry.wait(requestId, claim, 60_000)
 
@@ -35,7 +36,8 @@ describe('SecretRequestRegistry', () => {
       name: 'DEPLOY_KEY',
       why: 'Deploy to ci-pool',
       target: { scope: 'once' },
-      ttlMs: 60_000
+      ttlMs: 60_000,
+      requester: 'wt-1'
     })
 
     await expect(registry.wait(requestId, 'not-the-claim', 1_000)).rejects.toThrow(
@@ -53,7 +55,8 @@ describe('SecretRequestRegistry', () => {
         name: 'BACKUP_PASSPHRASE',
         why: 'Check you know it',
         target: { scope: 'verify' },
-        ttlMs: 60_000
+        ttlMs: 60_000,
+        requester: 'wt-1'
       })
     const first = ask()
     await expect(
@@ -78,5 +81,30 @@ describe('SecretRequestRegistry', () => {
       tries: 3
     })
     expect(registry.list()).toEqual([])
+  })
+
+  it('counts a wrong answer the requester cancelled mid-check toward the limit', async () => {
+    let answer: (matched: boolean) => void = () => {}
+    const registry = new SecretRequestRegistry(async () => '/private/sr-file', {
+      matches: () => new Promise<boolean>((resolve) => (answer = resolve)),
+      seal: async () => {}
+    })
+    const ask = () =>
+      registry.create({
+        name: 'BACKUP_PASSPHRASE',
+        why: 'Check you know it',
+        target: { scope: 'verify' },
+        ttlMs: 60_000,
+        requester: 'wt-1'
+      })
+    for (let round = 0; round < 6; round += 1) {
+      const { requestId, claim } = ask()
+      const checking = registry.respond(requestId, { decision: 'provide', value: 'guess' })
+      registry.cancel(requestId, claim)
+      answer(false)
+      await checking
+    }
+
+    expect(ask).toThrow('secret_verify_rate_limited')
   })
 })

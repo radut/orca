@@ -1,5 +1,5 @@
 > [!NOTE]
-> **This is a fork of [stablyai/orca](https://github.com/stablyai/orca).** `main` here is the current fork build (1.4.321+radut.202612240322): upstream main plus every patch of this fork, including the worker fleet ([stablyai/orca#60519](https://github.com/stablyai/orca/pull/60519)).
+> **This is a fork of [stablyai/orca](https://github.com/stablyai/orca).** `main` here is the current fork build (1.4.321+radut.202612241327): upstream main plus every patch of this fork, including the worker fleet ([stablyai/orca#60519](https://github.com/stablyai/orca/pull/60519)).
 > **Download:** [latest release](https://github.com/radut/orca/releases/latest): macOS `.dmg` (Apple silicon) and Linux `.deb` (x64), each with its `.sha256`. Installed builds update themselves from [radut.github.io/orca](https://radut.github.io/orca/latest).
 > **How to set it up:** [Get started](https://pub.radut.dev/orca-get-started.html) (install, pair worker computers, start workers, phone). Fork builds are not official Orca releases.
 <h1 align="center">
@@ -163,11 +163,11 @@ Click any element in Orca's browser to copy its HTML, styles, and selector, then
 <tr>
 <td width="50%" valign="middle">
 
-### GitHub &amp; Linear, Native
+### GitHub, Linear &amp; Jira, Native
 
-See your GitHub and Linear tasks in one place, and start a workspace for each when you're ready to build.
+See your GitHub, Linear and Jira tasks in one place, and start a workspace for each when you're ready to build.
 
-[Docs →](https://orca.dev/docs/review/linear)
+[Linear docs →](https://orca.dev/docs/review/linear) · [Jira docs →](https://orca.dev/docs/review/jira)
 
 </td>
 <td width="50%">

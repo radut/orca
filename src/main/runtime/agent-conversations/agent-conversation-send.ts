@@ -178,7 +178,7 @@ export async function resolveRunningChat(
     // As the chat's own send refuses: a group member speaks through its room, for its audience.
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${orcaSessionId} belongs to a bot group. Use the group's conversation instead. ${nothingDone}`
+      `Agent ${orcaSessionId} belongs to a bot group. The CLI can't send to bot group conversations. Open the group's conversation in Orca to send a message instead. ${nothingDone}`
     )
   }
   return { orcaSessionId, sessionId: running.sessionId }

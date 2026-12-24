@@ -190,6 +190,14 @@ export function structuredCallerFor(ctx: RpcContext): StructuredAgentSessionCall
   }
 }
 
+/** A message picked for another agent switches the chat to it, so this client must use it too. */
+export function structuredSendCallerFor(ctx: RpcContext): StructuredAgentSessionCaller {
+  return {
+    ...structuredCallerFor(ctx),
+    readsAgent: (agent) => clientReadsStructuredSessionAgent(ctx, agent)
+  }
+}
+
 /** A custom agent switched off in this host's settings opens no new chat; one that exists, or a
  *  resume or fork of one, still continues. */
 export async function requireCustomAcpAgentOnForNewChat(

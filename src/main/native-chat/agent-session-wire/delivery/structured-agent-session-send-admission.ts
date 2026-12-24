@@ -36,8 +36,9 @@ import {
   resolveAdmittedTargetSelection
 } from '../operations/structured-agent-session-target-selection'
 import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
-import { scheduledSendAdmission } from './structured-agent-session-scheduled-send-admission'
-import { memoryHoldAdmission } from './structured-agent-session-memory-hold-admission'
+import type { StructuredAgentSessionCaller } from '../host/structured-agent-session-host-types'
+import { callerReadsAgentRefusal } from './structured-agent-session-queued-send-pick'
+import { sendHoldAdmission } from './structured-agent-session-memory-hold-admission'
 import {
   compactionAdmissionBlocked,
   type ConversationCommandAdmissionContext
@@ -65,7 +66,7 @@ export type StructuredSendAdmissionParams = {
   sendAt?: number
   /** Asked inside the admission write, right before it commits; a throw refuses the send as itself. */
   admitting?: () => void
-}
+} & Pick<StructuredAgentSessionCaller, 'readsAgent'>
 
 export type StructuredSendHostParams = Pick<
   StructuredSendAdmissionParams,
@@ -110,12 +111,7 @@ export async function admitStructuredAgentSessionSend(
   queueOnly = false
 ): Promise<TurnOutcome<AgentSessionSendResult> | null> {
   const record = context.deps.store.getRecord?.(ctx.sessionId)
-  const scheduled =
-    scheduledSendAdmission(params.sendAt, () => context.now(), params.body.command !== undefined) ??
-    memoryHoldAdmission(context, ctx.sessionId, params, queueOnly)
-  if (scheduled && 'refusal' in scheduled) {
-    return { ok: false as const, refusal: scheduled.refusal }
-  }
+  const scheduled = sendHoldAdmission(context, ctx.sessionId, params, queueOnly)
   let { targetSelection, inheritedFromStaged } = resolveAdmittedTargetSelection(params, record)
   if (
     targetSelection &&
@@ -127,6 +123,10 @@ export async function admitStructuredAgentSessionSend(
       agent: targetSelection.agent
     })
     targetSelection = undefined
+  }
+  const deviceRefusal = scheduled?.refusal ?? callerReadsAgentRefusal(params, { targetSelection })
+  if (deviceRefusal) {
+    return { ok: false as const, refusal: deviceRefusal }
   }
   // Refused now, with a reason the composer words, rather than as a card that can never send.
   // Staged targets inherited by non-composer wakes defer refusal to handover so failSwitch
@@ -239,7 +239,7 @@ export async function admitStructuredAgentSessionSend(
         ...(params.steerIntoTurnItemId ? { steerIntoTurnItemId: params.steerIntoTurnItemId } : {}),
         ...(switchOwesWork ? { owesWork: true as const } : {}),
         ...(queueOnly ? { queueOnly: true } : {}),
-        ...(scheduled ? { holdReason: scheduled.holdReason } : {}),
+        ...(scheduled?.holdReason ? { holdReason: scheduled.holdReason } : {}),
         ...(params.usageLimitContinuationOfTurnItemId !== undefined
           ? { continuationOfTurnItemId: params.usageLimitContinuationOfTurnItemId }
           : params.failedTurnContinuationOfTurnItemId !== undefined

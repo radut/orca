@@ -13,16 +13,14 @@ export function isPassphraseError(err: Error): boolean {
   return msg.includes('passphrase') || msg.includes('encrypted key') || msg.includes('bad decrypt')
 }
 
-// A forwarding denial can end with the same close line. Retry only the standalone probe failure.
+// Matches the whole message: a forwarding denial can end the same way but prints other lines first.
+// OpenSSH before 9.5 adds the kex line.
 const CLOSED_PROXY_PROBE =
-  'system ssh probe failed (exit 255). stderr: connection closed by unknown port 65535'
+  /^System SSH probe failed \(exit 255\)\. stderr: (?:kex_exchange_identification: Connection closed by remote host\r?\n)?Connection closed by UNKNOWN port 65535$/
 
-function isDeniedSystemSshForward(err: Error): boolean {
-  const message = err.message.toLowerCase()
-  return (
-    message.startsWith('system ssh probe failed (exit 255). stderr:') &&
-    message.includes('open failed: administratively prohibited')
-  )
+/** The ProxyCommand ended before the server answered, so no control master is at fault. */
+export function isClosedProxyProbeError(err: unknown): boolean {
+  return err instanceof Error && CLOSED_PROXY_PROBE.test(err.message)
 }
 
 function sshErrorLevel(err: Error): unknown {
@@ -51,9 +49,6 @@ export function isAgentFallbackError(err: Error): boolean {
 }
 
 export function isTransientError(err: Error): boolean {
-  if (isDeniedSystemSshForward(err)) {
-    return false
-  }
   if (sshErrorLevel(err) === 'client-timeout' || err.message === SSH2_STARTUP_TIMEOUT_MESSAGE) {
     return true
   }
@@ -70,7 +65,8 @@ export function isTransientError(err: Error): boolean {
   if (err.message.includes('ECONNRESET')) {
     return true
   }
-  return err.message.toLowerCase() === CLOSED_PROXY_PROBE
+  // After a prompt the server may have refused the login, and a retry would ask the user again.
+  return isClosedProxyProbeError(err) && !('promptedUser' in err)
 }
 
 const SYSTEM_SSH_FALLBACK_ERROR_CODES = new Set(['EHOSTUNREACH', 'ENETUNREACH'])
@@ -117,7 +113,7 @@ export function isTransientReconnectError(err: Error): boolean {
   if (isHostKeyVerificationError(err)) {
     return false
   }
-  if (isAuthError(err) || isPassphraseError(err) || isDeniedSystemSshForward(err)) {
+  if (isAuthError(err) || isPassphraseError(err)) {
     return false
   }
   const code = 'code' in err ? err.code : undefined

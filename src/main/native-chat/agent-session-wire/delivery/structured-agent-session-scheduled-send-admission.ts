@@ -38,3 +38,11 @@ export function scheduledSendAdmission(
   }
   return { holdReason: scheduledSendHoldReason(sendAt) }
 }
+
+/** The admission of a send's own sendAt; commands are refused a later time. */
+export function scheduledSendAdmissionFor(
+  params: { sendAt?: number; body: { command?: unknown } },
+  now: () => number
+): { holdReason?: string; refusal?: AgentSessionWireRefusal } | null {
+  return scheduledSendAdmission(params.sendAt, now, params.body.command !== undefined)
+}

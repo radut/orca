@@ -249,7 +249,7 @@ export function TaskPageGitHubRows({
                     <PRChecksCell
                       item={item}
                       onOpen={() => openGitHubDetailPage(item, 'checks')}
-                      onLoadChecks={() => ensurePRChecksLoaded(item)}
+                      onLoadChecks={ensurePRChecksLoaded}
                     />
                   </div>
 

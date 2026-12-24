@@ -36,6 +36,7 @@ import { withRetryWorkerLaunchDefaults } from './start/worker-retry-launch-defau
 import type { WorkerStartInput } from './start/worker-start-input'
 import { assertRemoteWorkerStartParams } from './start/remote-worker-start-params'
 import { snapshotCoordinatorChatPermission } from './start/worker-chat-permission'
+import { prepareCodeWorkTip } from './start/worker-code-work-tip'
 import { prepareWorkerQuestionLink } from './start/worker-question-link'
 import { withArchiveResume } from './start/worker-start-archive-resume'
 import { localWorkerStartReceipt } from './start/local-worker-start-receipt'
@@ -65,7 +66,7 @@ export const ORCHESTRATION_WORKER_START_METHODS = [
     requires: ['accounts'],
     ...notShared('workspace'),
     params: WorkerStartParams,
-    handler: async (params, ctx) => startWorker(params, ctx)
+    handler: async (params, ctx) => (await prepareCodeWorkTip(ctx))(await startWorker(params, ctx))
   })
 ]
 
@@ -252,8 +253,7 @@ export async function prepareWorkerStart(
   if (helperCreator && !followUp) {
     assertHelperStartScope(db, helperCreator, {
       task: existingTask,
-      params,
-      ...(followUp ? { followUp } : {})
+      params
     })
   }
   if (existingTask) {

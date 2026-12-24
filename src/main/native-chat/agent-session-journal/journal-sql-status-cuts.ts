@@ -5,12 +5,11 @@ import {
   readAgentJournalTurnOutcome
 } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import { commandTurnsByBody } from '../../../shared/agent-session/requests/structured-agent-session-command-entry'
-import { isStructuredAgentSessionNonRequestRow } from '../../../shared/agent-session/requests/structured-agent-session-latest-request'
 import {
   orcaStopCauseOfRow,
   type NativeChatOrcaStopCut
 } from '../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
-import { nonRequestUserSubmission } from './journal-sql-non-request-submission'
+import { isJournalSqlSkippedRequestRow } from './journal-request-boundary-row'
 import type { JournalSqlStatusContext } from './journal-sql-status-context'
 import type { AgentSessionUsageLimit } from '../../../shared/agent-session/failures/agent-session-usage-limit'
 import type { JournalStatusItem } from './journal-status-items'
@@ -68,8 +67,7 @@ export function latestRequestBoundary(
       [Symbol.iterator](),
     budget,
     ({ item }) =>
-      isStructuredAgentSessionNonRequestRow(item, commands) ||
-      nonRequestUserSubmission(state, item) ||
+      isJournalSqlSkippedRequestRow(state, item, commands) ||
       (!(item.body.kind === 'message' && item.body.role === 'user') &&
         !readAgentJournalTurn(item.body))
   )
@@ -240,8 +238,7 @@ export function readUsageLimitChain(
       budget,
       (candidate) =>
         openerKeys.has(candidate.item.itemId) ||
-        isStructuredAgentSessionNonRequestRow(candidate.item, commands) ||
-        nonRequestUserSubmission(state, candidate.item)
+        isJournalSqlSkippedRequestRow(state, candidate.item, commands)
     )
     if (prevScan.kind === 'bounded') {
       return { bounded: true, chain }

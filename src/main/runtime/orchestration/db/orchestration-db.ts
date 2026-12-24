@@ -52,8 +52,8 @@ class OrchestrationDbCore {
 
   // Cache Dispatch emptiness to skip per-terminal queries on 16ms graph ticks for users without orchestration.
   hasAnyDispatchContextsCache: boolean | undefined
-  // Armed auto-release pane keys, invalidated on any worker_terminal_resources write via TEMP triggers.
-  armedAutoReleasePaneKeys: Set<string> | null = null
+  // Invalidated on any worker_terminal_resources write via TEMP triggers.
+  armedAutoReleasePaneIdentities: Set<string> | null = null
   localMutationCallerFingerprint: string | undefined
   // Restart recovery reads durable re-armed rows; only the post-transaction notification queue is in memory.
   pendingMailHandBacks: MailHandBack[] = []
@@ -180,7 +180,7 @@ class OrchestrationDbCore {
           this.noteWorkerChanged(dispatchId)
         }
       },
-      () => void (this.armedAutoReleasePaneKeys = null),
+      () => void (this.armedAutoReleasePaneIdentities = null),
       remoteOwnedDockNotice(this as unknown as OrchestrationDb)
     )
     hardenOrchestrationDatabaseFiles(dbPath)
@@ -261,7 +261,7 @@ class OrchestrationDbCore {
     }
     this.closeListeners.clear()
     this.briefFetchedListeners.clear()
-    this.armedAutoReleasePaneKeys = null
+    this.armedAutoReleasePaneIdentities = null
     this.db.close()
   }
 }

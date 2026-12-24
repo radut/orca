@@ -48,6 +48,8 @@ export function walkProjectGroupTree<V extends GroupedProjectEntry>(
     /** Newest folder workspace activity per group; ranks the group under recent order. */
     folderActivityByGroupId?: ReadonlyMap<string, number>
     hideEmptyGroups?: boolean
+    /** Groups left out while empty because every project in them is hidden. */
+    hiddenGroupIds?: ReadonlySet<string>
     projectOrderBy: ProjectOrderBy
     repoOrder: ReadonlyMap<string, number> | undefined
   },
@@ -58,6 +60,7 @@ export function walkProjectGroupTree<V extends GroupedProjectEntry>(
     projectGroups,
     folderCountByGroupId,
     hideEmptyGroups,
+    hiddenGroupIds,
     projectOrderBy,
     repoOrder
   } = args
@@ -155,7 +158,12 @@ export function walkProjectGroupTree<V extends GroupedProjectEntry>(
   const walkProjectGroup = (projectGroup: ProjectGroup, depth: number): void => {
     const count = getProjectGroupSubtreeCount(projectGroup.id)
     // An empty review group is orchestration scaffolding; every host keeps one.
-    if (count === 0 && (hideEmptyGroups || isReviewProjectGroup(projectGroup))) {
+    if (
+      count === 0 &&
+      (hideEmptyGroups ||
+        hiddenGroupIds?.has(projectGroup.id) ||
+        isReviewProjectGroup(projectGroup))
+    ) {
       return
     }
     const repoEntries = sortRepoEntriesWithinGroup(groupByProjectGroupId.get(projectGroup.id) ?? [])
