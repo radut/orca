@@ -3,10 +3,13 @@ import { TUI_AGENT_DISPLAY_NAMES } from '../../../../src/shared/agent-launch/cat
 import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import type { NativeChatMessage } from '../../../../src/shared/native-chat/native-chat-types'
 import type { MobileNativeChatFork } from '../native-chat/history/mobile-native-chat-fork-contract'
-import type { MobileSessionController } from '../use-mobile-session-controller'
 import { chatForkCopy } from './chat-fork-copy'
 import type { ChatForkPreset } from './chat-fork-selection'
-import { chatForkRecapOf, chatForkSheetSource } from './chat-fork-sheet-source'
+import {
+  chatForkRecapOf,
+  chatForkSheetSource,
+  type ChatForkSheetController
+} from './chat-fork-sheet-source'
 import {
   chatForkShellParams,
   settleShellAnswer,
@@ -19,7 +22,7 @@ import { callBridgeChatFork } from '../../mobile-web-shell/bridge/native-capabil
  *  sheet serves (the app itself, or a shell without the verb). */
 export function useChatForkShellHandoff(input: {
   fork: MobileNativeChatFork
-  latestController: RefObject<MobileSessionController>
+  latestController: RefObject<ChatForkSheetController>
   executionHost: ExecutionHostId | undefined
   runHere: ChatForkRunHere
 }): ((message: NativeChatMessage, preset: ChatForkPreset) => void) | null {

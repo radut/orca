@@ -95,6 +95,7 @@ export type MobileSessionHeaderMoreMenuController = Pick<
   | 'bulkCloseActions'
   | 'closeWithBulkActions'
   | 'handleCreateTerminal'
+  | 'terminalFind'
 > &
   MobileTerminalChatContinuationScope
 

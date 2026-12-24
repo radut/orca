@@ -1,5 +1,5 @@
 import type { Translate } from '../i18n/mobile-i18n'
-import { mobilePermissionModeLabel } from '../bots/mobile-permission-mode-copy'
+import { mobilePermissionModeLabel } from '../bots/settings/mobile-permission-mode-copy'
 import { AGENT_CHAT_PERMISSION_MODES } from '../../../src/shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { HostChatPreferenceSwitchKey } from '../../../src/shared/settings/host-chat-preferences'
 import {

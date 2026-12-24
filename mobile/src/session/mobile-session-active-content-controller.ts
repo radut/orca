@@ -95,6 +95,8 @@ export type MobileSessionActiveContentController = Pick<
   | 'linkOpenMode'
   | 'routeBot'
   | 'handleCreateTerminal'
+  | 'terminalFind'
+  | 'terminalAgentWatched'
 > &
   MobileSessionContentKeyboardLiftController &
   OpenUrlInOrcaController &

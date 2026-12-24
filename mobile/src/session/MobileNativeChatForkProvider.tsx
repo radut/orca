@@ -166,6 +166,7 @@ export type MobileNativeChatForkProviderController = Pick<
   | 'hostCapabilities'
   | 'connState'
   | 'handleCreateTerminal'
+  | 'router'
 > &
   prepareMessageDraftController &
   MobileStructuredChatForkScope
