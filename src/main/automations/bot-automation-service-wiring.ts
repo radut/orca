@@ -7,6 +7,7 @@ import { runtimeBotAutomationSessions } from '../bots/bot-automation-sessions'
 import { recordedAutomationHome } from '../bots/bot-conversation-acts-for'
 import { bindLookAroundToAutomations } from '../bots/bot-look-around-runtime'
 import { bindGoogleTriggersToAutomations } from '../google/google-trigger-runtime'
+import { bindFleetTriggersToAutomations } from './fleet/fleet-trigger-runs'
 import { runtimeBotRunResults } from '../bots/bot-run-results'
 import { runtimeBotRunRefusals, runtimeBotRunsNotLaunched } from '../bots/bot-could-not-finish'
 import { runtimeBotWaits } from '../bots/bot-waits'
@@ -87,7 +88,7 @@ export function botAutomationServiceOptions(
   }
 }
 
-/** Bots' waits, Look around and Google triggers, on the runtime's scheduler. */
+/** Bots' waits, Look around, Google and fleet triggers, on the runtime's scheduler. */
 export function bindBotAutomations(
   service: AutomationService,
   store: Store,
@@ -98,4 +99,13 @@ export function bindBotAutomations(
     service.runInAutomationLane(automationId, operation)
   bindLookAroundToAutomations(service, runtime)
   bindGoogleTriggersToAutomations(service, store, runtime)
+  const unbindFleet = bindFleetTriggersToAutomations({
+    automations: () => store.listAutomations(),
+    runForEvent: (automationId, event) => runtime.runAutomationForEvent(automationId, event)
+  })
+  const stop = service.stop.bind(service)
+  service.stop = () => {
+    unbindFleet()
+    stop()
+  }
 }
