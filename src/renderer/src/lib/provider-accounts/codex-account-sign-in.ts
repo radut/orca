@@ -1,17 +1,28 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
+import { signInCodexAccountOnHost } from '@/runtime/provider-accounts/sign-in/runtime-host-account-sign-in-client'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { openHostAccountSignInSettings } from './host-account-sign-in-settings'
 import {
   getCodexAccountErrorDescription,
   isCodexAccountCancellation
 } from './provider-account-action-errors'
 
 /** Sign in again with the Accounts settings login for this account; toast failures and keep cancellation silent. */
-export async function signInToCodexAccount(accountId: string): Promise<boolean> {
+export async function signInToCodexAccount(
+  accountId: string,
+  owner: RuntimeClientTarget = { kind: 'local' }
+): Promise<boolean> {
   try {
-    await window.api.codexAccounts.reauthenticate({ accountId })
-    // Why: the account rows other surfaces read come from settings, which the sign-in rewrote.
-    await useAppStore.getState().fetchSettings()
+    if (owner.kind === 'environment') {
+      openHostAccountSignInSettings(owner, 'accounts-codex')
+      await signInCodexAccountOnHost(owner, accountId)
+    } else {
+      await window.api.codexAccounts.reauthenticate({ accountId })
+      // Why: the account rows other surfaces read come from settings, which the sign-in rewrote.
+      await useAppStore.getState().fetchSettings()
+    }
     toast.success(
       translate('auto.components.status.bar.StatusBar.codexSignInSuccess', 'Signed in to Codex')
     )

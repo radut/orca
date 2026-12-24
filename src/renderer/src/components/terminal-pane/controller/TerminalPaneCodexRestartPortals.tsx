@@ -3,6 +3,7 @@ import { focusTerminalTabSurface } from '../input/focus/focus-terminal-tab-surfa
 import CodexRestartChip from '../account-restart/CodexRestartChip'
 import { CodexSharedServerBanner } from '../provider-notices/codex-server-isolation/CodexSharedServerBanner'
 import { ClaudeOldTerminalBanner } from '../provider-notices/claude-account-shell/ClaudeOldTerminalBanner'
+import { ClaudePaneLoginBanner } from '../provider-notices/claude-account-shell/ClaudePaneLoginBanner'
 import { ClaudeDiffPanelNoticeBanner } from '../provider-notices/claude-diff-panel/ClaudeDiffPanelNoticeBanner'
 import { NewerDaemonHoldBanner } from '../session-restore/newer-daemon/NewerDaemonHoldBanner'
 import { WorkerAutoCloseBanner } from '../worker-lifetime/WorkerAutoCloseBanner'
@@ -72,6 +73,12 @@ export function TerminalPaneCodexRestartPortals({
             />
             <ClaudeOldTerminalBanner
               key={`claude-old-terminal-${pane.id}-${ptyId}`}
+              ptyId={ptyId}
+              tabId={tabId}
+              leafId={pane.leafId}
+            />
+            <ClaudePaneLoginBanner
+              key={`claude-pane-login-${pane.id}-${ptyId}`}
               ptyId={ptyId}
               tabId={tabId}
               leafId={pane.leafId}

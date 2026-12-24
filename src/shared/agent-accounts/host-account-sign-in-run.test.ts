@@ -75,4 +75,20 @@ describe('HostAccountSignInRun', () => {
     await settled
     expect(waits).toBeLessThanOrEqual(20)
   })
+
+  it('reports a flow the host cancelled on its own as a failure, not as the person cancelling', async () => {
+    const transport: HostAccountSignInTransport = {
+      start: async () => status(2, 'waiting'),
+      wait: async () => status(3, 'cancelled'),
+      submitCode: async () => status(3, 'verifying'),
+      cancel: async () => status(3, 'cancelled'),
+      isLostAnswer: () => false,
+      failureText: (s) => `failed:${s.errorCode}`,
+      cancelledText: 'cancelled'
+    }
+    const done = new HostAccountSignInRun('codex', undefined, transport, () => {}).run()
+    const settled = expect(done).rejects.toThrow('failed:superseded')
+    await vi.runAllTimersAsync()
+    await settled
+  })
 })

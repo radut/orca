@@ -38,9 +38,12 @@ afterEach(() => {
 
 it('a Claude sign-in that finishes while its chat is switched away shows signed in on return', async () => {
   const failure = { kind: 'signedOut' }
-  const first = renderHook(() => useManagedAccountSignIn('claude', 'account-1', failure, 1), {
-    wrapper: inTab
-  })
+  const first = renderHook(
+    () => useManagedAccountSignIn('claude', { kind: 'local' }, 'account-1', failure, 1),
+    {
+      wrapper: inTab
+    }
+  )
   act(() => first.result.current?.signIn())
   first.unmount()
   await act(async () => {
@@ -48,9 +51,12 @@ it('a Claude sign-in that finishes while its chat is switched away shows signed 
     await Promise.resolve()
     await Promise.resolve()
   })
-  const back = renderHook(() => useManagedAccountSignIn('claude', 'account-1', failure, 1), {
-    wrapper: inTab
-  })
+  const back = renderHook(
+    () => useManagedAccountSignIn('claude', { kind: 'local' }, 'account-1', failure, 1),
+    {
+      wrapper: inTab
+    }
+  )
   expect(back.result.current?.signedIn).toBe(true)
   expect(back.result.current?.signingIn).toBe(false)
 })
