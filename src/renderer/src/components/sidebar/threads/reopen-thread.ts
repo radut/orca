@@ -20,6 +20,7 @@ import {
   dropDeletedRemoteResumeCwd
 } from '@/lib/agent-session/resume/history/ai-vault-session-resume-preparation'
 import { resolveAiVaultSessionLaunchTargetOrNotify } from '../../right-sidebar/ai-vault/session-actions/ai-vault-session-launch-feedback'
+import { admitAiVaultResumeOfLiveSession } from '../../right-sidebar/ai-vault/session-actions/ai-vault-live-session-guard'
 import { findThreadSession } from './find-thread-session'
 import type { SavedThread } from './thread-history'
 
@@ -142,6 +143,9 @@ export async function reopenThread(
       return target ? targetState : null
     }
     if (!resolveTarget()) {
+      return
+    }
+    if (!(await admitAiVaultResumeOfLiveSession(session, worktreeId)) || superseded()) {
       return
     }
     const resume = await prepareAiVaultSessionForTerminalResume(session)
