@@ -180,6 +180,10 @@ export const uiTabAndBrowserCommandsApi = {
     const listener = (_event: Electron.IpcRendererEvent) => callback()
     return subscribeToIpc('ui:dictationKeyDown', listener)
   },
+  onVoiceControlToggle: (callback: () => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent) => callback()
+    return subscribeToIpc('ui:voiceControlToggle', listener)
+  },
   onActivateWorktree: (callback: (data: UiActivateWorktreePayload) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, data: UiActivateWorktreePayload) =>
       callback(data)
