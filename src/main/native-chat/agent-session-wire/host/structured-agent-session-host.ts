@@ -12,6 +12,7 @@ import { StructuredAgentSessionHostRuntimeState } from './structured-agent-sessi
 import { structuredAgentSessionEntryDelegates } from '../acquisition/structured-agent-session-entry-delegates'
 import { claimStructuredAgentSessionAgent as claimAgent } from '../startup/structured-agent-session-agent-start'
 import * as mutationWiring from './structured-agent-session-host-mutation-wiring'
+import { structuredAgentSessionMutationDelegates as mutationDelegates } from './structured-agent-session-host-mutation-wiring'
 import * as lifetime from '../termination/structured-agent-session-conversation-lifetime'
 import { createStructuredAgentSessionTabSurface as createTabs } from './structured-agent-session-host-tabs'
 import { flushStructuredAgentSessionHost } from '../termination/structured-agent-session-host-teardown'
@@ -267,15 +268,13 @@ export class StructuredAgentSessionHost {
   queuedMessageDelete = this.queued.queuedMessageDelete
   queuedMessageMove = this.queued.queuedMessageMove
   queuedMessagesResume = this.queued.queuedMessagesResume
+  queuedMessageSchedule = this.queued.queuedMessageSchedule
   queuedMessageUpdate = this.queued.queuedMessageUpdate
   queuedMessageEditHold = this.queued.queuedMessageEditHold
 
   waitForSendSettlement = this.clientDelivery.waitForSendSettlement
 
-  readonly mutations = mutationWiring.structuredAgentSessionMutationDelegates(
-    this.mutationContext,
-    this.attachContext
-  )
+  readonly mutations = mutationDelegates(this.mutationContext, this.attachContext)
   cancel = this.mutations.cancel
   respondToPrompt = this.mutations.respondToPrompt
   approveAutoReviewDenial = this.mutations.approveAutoReviewDenial

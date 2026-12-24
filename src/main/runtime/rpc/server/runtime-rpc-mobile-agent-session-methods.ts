@@ -21,6 +21,7 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   'agentSession.queuedMessageUpdate',
   'agentSession.queuedMessageEditHold',
   'agentSession.queuedMessagesResume',
+  'agentSession.queuedMessageSchedule',
   'agentSession.queuedMessagesSendAll',
   'agentSession.close',
   // Delete chat in an agent's Chats; phones gate on agent-session.delete.phone.v1.

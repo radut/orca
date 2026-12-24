@@ -3,10 +3,8 @@ import { assertUpdateAllowsSend } from '../termination/structured-agent-session-
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionSendResult } from '../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import {
-  USER_MESSAGE_SOURCE,
-  AGENT_MESSAGE_SOURCE
-} from '../../../../shared/agent-session/journal/agent-session-message-source'
+import { USER_MESSAGE_SOURCE } from '../../../../shared/agent-session/journal/agent-session-message-source'
+import { AGENT_MESSAGE_SOURCE } from '../../../../shared/agent-session/journal/agent-session-message-source'
 import { agentSessionSendBodyFingerprint } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { StructuredAgentSessionTargetSelection } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import {
@@ -31,13 +29,12 @@ import { codexSteerNeedsNewTurn } from '../options/structured-agent-session-mess
 import { queuedCardTurnOptions } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { filterSupportedSwitchOptions } from '../operations/structured-agent-session-provider-handoff'
 import { sessionProviderSwitchOwedWorkBlock } from '../operations/structured-agent-session-provider-switch-commit'
-import {
-  refuseUnsupportedTargetPick,
-  resolveAdmittedTargetSelection
-} from '../operations/structured-agent-session-target-selection'
+import { refuseUnsupportedTargetPick } from '../operations/structured-agent-session-target-selection'
+import { resolveAdmittedTargetSelection } from '../operations/structured-agent-session-target-selection'
 import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import type { StructuredAgentSessionCaller } from '../host/structured-agent-session-host-types'
 import { callerReadsAgentRefusal } from './structured-agent-session-queued-send-pick'
+import { scheduledSendAdmissionFor } from './structured-agent-session-scheduled-send-admission'
 import {
   compactionAdmissionBlocked,
   type ConversationCommandAdmissionContext
@@ -61,6 +58,8 @@ export type StructuredSendAdmissionParams = {
   usageLimitContinuation?: { turnItemId: string; resetsAt: number; resetFromSwitch: true }
   expectedContinuationLaunch?: JournalContinuationLaunch
   expectedEpoch?: string
+  /** Hold the message as a card until then (epoch ms). */
+  sendAt?: number
   /** Asked inside the admission write, right before it commits; a throw refuses the send as itself. */
   admitting?: () => void
 } & Pick<StructuredAgentSessionCaller, 'readsAgent'>
@@ -108,6 +107,7 @@ export async function admitStructuredAgentSessionSend(
   queueOnly = false
 ): Promise<TurnOutcome<AgentSessionSendResult> | null> {
   const record = context.deps.store.getRecord?.(ctx.sessionId)
+  const scheduled = scheduledSendAdmissionFor(params, context.now())
   const fromPerson = params.userSend === true || params.personsMessage === true
   const fromAgent = !fromPerson && params.body.from !== undefined
   let { targetSelection, inheritedFromStaged } = resolveAdmittedTargetSelection(
@@ -126,7 +126,7 @@ export async function admitStructuredAgentSessionSend(
     })
     targetSelection = undefined
   }
-  const deviceRefusal = callerReadsAgentRefusal(params, { targetSelection })
+  const deviceRefusal = scheduled?.refusal ?? callerReadsAgentRefusal(params, { targetSelection })
   if (deviceRefusal) {
     return { ok: false as const, refusal: deviceRefusal }
   }
@@ -240,6 +240,7 @@ export async function admitStructuredAgentSessionSend(
         ...(params.steerIntoTurnItemId ? { steerIntoTurnItemId: params.steerIntoTurnItemId } : {}),
         ...(switchOwesWork ? { owesWork: true as const } : {}),
         ...(queueOnly ? { queueOnly: true } : {}),
+        ...(scheduled?.holdReason ? { holdReason: scheduled.holdReason } : {}),
         ...(params.usageLimitContinuationOfTurnItemId !== undefined
           ? { continuationOfTurnItemId: params.usageLimitContinuationOfTurnItemId }
           : params.failedTurnContinuationOfTurnItemId !== undefined
