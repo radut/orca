@@ -342,6 +342,7 @@ function editorOver(model: monaco.editor.ITextModel) {
     getRawOptions: () => ({}),
     updateOptions: () => {},
     getContainerDomNode: () => container,
+    getDomNode: () => null,
     getAction: () => null
   }
 }
