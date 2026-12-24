@@ -56,6 +56,7 @@ export type RuntimeStoreSettings = Partial<Pick<GlobalSettings, 'uiLanguage'>> &
   newWorkspaceSetupOnly?: GlobalSettings['newWorkspaceSetupOnly']
   disabledTuiAgents?: GlobalSettings['disabledTuiAgents']
   agentCmdOverrides?: GlobalSettings['agentCmdOverrides']
+  aiReview?: GlobalSettings['aiReview']
   agentLaunchChoices?: GlobalSettings['agentLaunchChoices']
   agentDefaultArgs?: GlobalSettings['agentDefaultArgs']
   agentDefaultEnv?: GlobalSettings['agentDefaultEnv']
