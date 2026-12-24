@@ -283,6 +283,7 @@ export function useVisibleSidebarWorktrees(args: {
   return {
     visibleWorktrees,
     filterHiddenIdentities,
+    forcedVisibleIdentities: forcedVisible.forcedVisibleWorktreeIdentities,
     pairedDeviceIdsByEnvironment,
     botListedWorktreeIdentities,
     relayedWslCopies
