@@ -1,3 +1,4 @@
+import type { HostChatResurrectionSetting } from '../recovery/structured-agent-session-host-resurrection'
 import type { ReplayProgress } from '../startup/structured-agent-session-replay-progress'
 import type { ConfiguredPermissionModeReader } from '../operations/structured-agent-session-provider-handoff'
 import type { SupersededRunCheck } from '../recovery/superseded-scheduled-automation-sessions'
@@ -44,11 +45,7 @@ import type { JournalStopSettle } from '../../agent-session-journal/queued-messa
 import type { QueuedMessageOwed } from '../../agent-session-journal/queued-messages/queued-message-consume-error'
 import type { AgentMessageSource } from '../../../../shared/agent-session/journal/agent-session-message-source'
 import type * as Provider from '../providers/structured-agent-session-adapter'
-import type {
-  StructuredAgentSessionChildEndCause,
-  StructuredAgentSessionEvictedBy,
-  StructuredAgentSessionStopCause
-} from '../termination/structured-agent-session-stop-cause'
+import type * as StopCause from '../termination/structured-agent-session-stop-cause'
 import type { AgentSessionAttachParams } from '../acquisition/structured-agent-session-attach'
 import type { StructuredAgentSessionStatusSink } from '../observations/structured-agent-session-status-ownership'
 
@@ -93,8 +90,8 @@ export type StructuredAgentSessionProviderChildIdentity = {
 /** Bound to the exact child: once closing, input stays stopped and later operations join. */
 export type StructuredAgentSessionChildClose = {
   /** Retain the first Stop cause through all joined requests. */
-  readonly cause: StructuredAgentSessionStopCause
-  readonly evictedBy?: StructuredAgentSessionEvictedBy
+  readonly cause: StopCause.StructuredAgentSessionStopCause
+  readonly evictedBy?: StopCause.StructuredAgentSessionEvictedBy
   /** Quit leftovers recover as crash state on next open. */
   readonly quit?: true
   /** Caller confirmed the child was idle before stopping it (idle sweep/release or idle quit). */
@@ -142,7 +139,7 @@ export type StructuredAgentSessionStopVerdict = {
 export type StructuredAgentSessionEndedChild = StructuredAgentSessionProviderChildIdentity &
   StructuredAgentSessionStopVerdict & {
     /** host-stop fails pending startup; user-stop is intentional. */
-    cause: StructuredAgentSessionChildEndCause
+    cause: StopCause.StructuredAgentSessionChildEndCause
     /** Diagnostic only; never used for decisions. */
     reason: string | null
     /** Defaults to provider exit without details. */
@@ -225,6 +222,7 @@ export type StructuredAgentSessionHostDeps = {
   idleSweep?: StructuredAgentSessionIdleSweepHostDeps
   /** Read when a turn ends and again before compacting, so a settings change applies at once. */
   idleCompaction?: { enabled: () => boolean }
+  chatResurrection?: HostChatResurrectionSetting
   usageLimitAutoContinue?: usageLimitAccounts.UsageLimitAccountSwitching & {
     /** With a provider: whether that agent's chats continue on their own (a converted login does). */
     isEnabled: (provider?: AgentSessionRecord['provider']) => boolean

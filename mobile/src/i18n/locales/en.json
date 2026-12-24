@@ -6102,6 +6102,20 @@
       "notCarriedOver": "Not carried over",
       "carriedOver": "Carried over"
     },
+    "resurrection": {
+      "reasonExited": "{{agent}} stopped unexpectedly.",
+      "reasonStartStopped": "{{agent}} took too long to start, so Orca stopped it.",
+      "reasonStartFailed": "{{agent}} couldn't start.",
+      "resultOk": "{{agent}} is running again.",
+      "resultFailed": "{{agent}} still couldn't start.",
+      "lastTry": "Last try: {{time}}",
+      "trying": "Trying to bring it back now…",
+      "nextTry": "Next automatic try: {{time}}",
+      "noAutomaticTry": "No automatic try is scheduled.",
+      "resurrectNow": "Resurrect now",
+      "resurrectNowHint": "Starts the agent again on its host and resumes this chat.",
+      "theAgent": "The agent"
+    },
     "card": {
       "savedForLater": "{{what}} saved for later",
       "moreOptions": "More options",

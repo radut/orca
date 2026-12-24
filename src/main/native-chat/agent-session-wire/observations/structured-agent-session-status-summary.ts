@@ -42,6 +42,7 @@ export function structuredAgentSessionStatusSummary({
   runningPermissionMode,
   childWork,
   namingFailure,
+  resurrection,
   now
 }: {
   sessionId: string
@@ -64,6 +65,7 @@ export function structuredAgentSessionStatusSummary({
   replyItemEvents?: readonly string[]
   childWork: Pick<AgentSessionStatusSummary, 'children' | 'backgroundTasks'>
   namingFailure: StructuredChatNamingFailure | undefined
+  resurrection?: AgentSessionStatusSummary['resurrection']
   now: () => number
 }): AgentSessionStatusSummary {
   const { openAsyncQuestion, ...projected } = state.summary
@@ -94,6 +96,7 @@ export function structuredAgentSessionStatusSummary({
         }
       : {}),
     ...(session.restartResume ? { restartResume: { phase: session.restartResume.phase } } : {}),
+    ...(resurrection ? { resurrection } : {}),
     ...projected,
     ...(structuredAgentSessionAwaitsAnswer(openAsyncQuestion, skippedThrough)
       ? { awaitsAnswer: true as const, awaitsQuestion: openAsyncQuestion }

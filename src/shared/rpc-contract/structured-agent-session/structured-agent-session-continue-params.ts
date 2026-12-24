@@ -6,3 +6,6 @@ import { SessionId } from './structured-agent-session-identifiers'
 export const ContinueInterruptedParams = lazyZodSchema(() =>
   z.object({ sessionId: SessionId, turnItemId: z.string().min(1).max(1024) }).strict()
 )
+
+/** One try now to bring back a chat whose agent is down; joins a try already running. */
+export const ResurrectParams = lazyZodSchema(() => z.object({ sessionId: SessionId }).strict())

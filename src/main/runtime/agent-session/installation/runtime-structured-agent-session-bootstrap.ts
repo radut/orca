@@ -180,6 +180,15 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       idleCompaction: {
         enabled: () => context.requireStore().getSettings().nativeChatIdleCompaction !== false
       },
+      chatResurrection: {
+        enabled: () => context.requireStore().getSettings().nativeChatAutoResurrect !== false,
+        subscribe: (changed) =>
+          context.requireStore().onSettingsChanged?.((updates) => {
+            if ('nativeChatAutoResurrect' in updates) {
+              changed()
+            }
+          }) ?? (() => {})
+      },
       nativeChatVisuals: {
         isEnabled: () => context.requireStore().getSettings().nativeChatInlineVisuals !== false
       },

@@ -40,6 +40,7 @@ import type { MobileStructuredSends } from '../composer/delivery/use-mobile-stru
 import type { AgentSessionRewindSurface } from '../../../../../src/shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
 import type { MobileNativeChatRewindUnavailable } from '../transcript/message-actions/mobile-native-chat-rewind-context'
 import type { MobileNativeChatUsageLimit } from '../status/use-mobile-native-chat-usage-limit'
+import type { MobileNativeChatResurrection } from '../status/use-mobile-native-chat-resurrection'
 import type { MobileStructuredMcpPanel } from '../mcp/use-mobile-structured-mcp-panel'
 import type { MobileStructuredAccountUsage } from '../usage/use-mobile-structured-account-usage'
 import type { MobileStructuredSkillReload } from '../skills/use-mobile-structured-skill-reload'
@@ -126,6 +127,8 @@ export type StructuredMobileSession = Omit<
     visualSource: MobileNativeChatVisualSource | null
     imagePreviewsByMessageId: Record<string, string[]>
     usageLimit: MobileNativeChatUsageLimit | null
+    /** The chat's agent is down on its host; null while it runs or on older hosts. */
+    resurrection: MobileNativeChatResurrection | null
     /** Rows whose failure no later successful turn resolved. */
     unresolvedFailureRows: ReadonlySet<string>
     /** The agent's suggested next message for an empty, idle composer; null when unavailable. */
