@@ -10,14 +10,12 @@ import {
 import { HOST_CHAT_PREFERENCE_KEYS } from './host-chat-preferences'
 import { HOST_TERMINAL_PREFERENCE_KEYS } from './host-terminal-preferences'
 export * from './automatic-switch-walk-cuts'
-import {
-  ProviderAccountOrderSchema,
-  ProviderAccountOrderUpdateSchema
-} from './provider-account-order-schema'
+import * as accountOrder from './provider-account-order-schema'
 import { PausedAccountsSchema } from './paused-accounts'
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
 import * as promptSuggestionsHost from '../native-chat/prompt-suggestions/prompt-suggestion-predictor-schema'
 import { DEFAULT_RUN_SESSION_CLOSE } from '../automations/history/automation-run-session'
+import { SHARED_INSTRUCTIONS_HOST_SETTINGS } from '../agent-instructions/shared-instructions'
 import { NESTED_WORKER_MAX_DEPTH_DEFAULT } from '../orchestration/workers/nested-worker-depth'
 import {
   DEFAULT_TERMINAL_THEME_DARK,
@@ -134,7 +132,7 @@ const HostOwnedSettingsSchema = z.object({
   refreshLocalBaseRefOnWorktreeCreate: z.boolean(),
   localBaseRefSuggestionDismissed: z.boolean(),
   codexShareHistoryAcrossAccounts: z.boolean(),
-  providerAccountOrder: ProviderAccountOrderSchema,
+  providerAccountOrder: accountOrder.ProviderAccountOrderSchema,
   automaticAccountSwitching: z.boolean(),
   pausedAccounts: PausedAccountsSchema,
   deleteChatHistoryWithWorkspace: z.boolean(),
@@ -156,6 +154,7 @@ const HostOwnedSettingsSchema = z.object({
   nativeChatInheritShellEnvironment: z.boolean(),
   // Names are filtered when a chat starts (normalizeNativeChatShellEnvironmentVariables).
   nativeChatShellEnvironmentVariables: z.array(z.string()),
+  ...SHARED_INSTRUCTIONS_HOST_SETTINGS.shape,
   // Launches the host starts itself (CLI, orchestration workers); desktop launches send their own.
   agentDefaultSurface: z.enum(['chat', 'terminal']),
   terminalScopeHistoryByWorktree: z.boolean(),
@@ -208,6 +207,7 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   nativeChatAgentAutoRestart: true,
   nativeChatInheritShellEnvironment: true,
   nativeChatShellEnvironmentVariables: [],
+  ...SHARED_INSTRUCTIONS_HOST_SETTINGS.fallbacks,
   agentDefaultSurface: 'terminal',
   terminalScopeHistoryByWorktree: true,
   terminalThemeDark: DEFAULT_TERMINAL_THEME_DARK,
@@ -302,7 +302,9 @@ export const HOST_OWNED_SETTING_UPDATE_SHAPE = {
     z.union([z.boolean(), z.null().transform(() => false)]).optional()
   ),
   experimentalAccountSwitching: lazyZodSchema(() => z.literal(false).optional()),
-  providerAccountOrder: lazyZodSchema(() => ProviderAccountOrderUpdateSchema.optional()),
+  providerAccountOrder: lazyZodSchema(() =>
+    accountOrder.ProviderAccountOrderUpdateSchema.optional()
+  ),
   pausedAccounts: lazyZodSchema(() => PausedAccountsSchema.strict().optional())
 }
 
