@@ -9,7 +9,10 @@ import { NO_MOBILE_BROWSER_HOST_SUPPORT } from './mobile-browser-host-support'
 
 const saved = vi.hoisted(() => vi.fn())
 
-vi.mock('react-native', () => ({ View: 'View' }))
+vi.mock('react-native', () => ({
+  useWindowDimensions: () => ({ width: 390, height: 844, scale: 3, fontScale: 1 }),
+  View: 'View'
+}))
 vi.mock('../i18n/mobile-i18n', () => ({ translate: (_key: string, fallback: string) => fallback }))
 vi.mock('../storage/preferences', () => ({ loadBrowserDrawing: vi.fn() }))
 vi.mock('./pane-view/mobile-browser-pane-styles', () => ({
