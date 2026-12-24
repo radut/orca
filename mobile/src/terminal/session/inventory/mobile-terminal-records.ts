@@ -7,7 +7,8 @@ import { browserLoadErrorsEqual } from '../../../../../src/shared/browser/naviga
 import { translate } from '../../../i18n/mobile-i18n'
 import type { MobileBrowserTab } from '../../../session/tabs/mobile-session-tabs'
 
-export type { TerminalRecord } from './mobile-terminal-record'
+import type { TerminalRecord } from './mobile-terminal-record'
+export type { TerminalRecord }
 
 export type MobileTerminalSessionTab = Partial<
   Pick<
