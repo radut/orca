@@ -6,10 +6,10 @@ import {
   explicitChatOpens
 } from '@/lib/agent-session/launch/continuation/launch-agent-session-continuation'
 import { chatProviderAgents } from '@/runtime/native-chat/agent-catalogs/chat-provider-agents'
-import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
 import { isTuiAgentEnabled } from '../../../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import type { ExecutionHostId } from '../../../../../../../shared/execution-host/execution-host'
 
 export type NativeChatForkAgents = {
   /** The chat's own agent first, then the enabled agents the workspace's host can start. */
@@ -21,17 +21,20 @@ export type NativeChatForkAgents = {
   detecting: boolean
 }
 
-type Found = { worktreeId: string; cli: readonly TuiAgent[]; chat: readonly TuiAgent[] }
+type Found = { key: string; cli: readonly TuiAgent[]; chat: readonly TuiAgent[] }
 
-/** Agents a fork into `worktreeId` can start; only the chat's own agent until detection answers. */
+/** Agents a fork into `worktreeId` on `hostId` can start; only the chat's own agent until detection answers. */
 export function useNativeChatForkAgents(
+  hostId: ExecutionHostId,
   worktreeId: string | null,
   sourceAgent: TuiAgent
 ): NativeChatForkAgents {
+  // Ids repeat across hosts, so an answer belongs to its host and workspace together.
+  const key = worktreeId === null ? null : `${hostId}\0${worktreeId}`
   const disabled = useAppStoreKey('settings', (settings) => settings?.disabledTuiAgents)
   const [found, setFound] = useState<Found | null>(null)
   useEffect(() => {
-    if (!worktreeId) {
+    if (!worktreeId || !key) {
       return
     }
     const abort = new AbortController()
@@ -40,11 +43,12 @@ export function useNativeChatForkAgents(
         if (abort.signal.aborted) {
           return
         }
-        const state = useAppStore.getState()
-        const hostId = getResolvedExecutionHostIdForWorktree(state, worktreeId)
-        const chats = hostId ? chatProviderAgents(hostId, state.runtimeStatusByEnvironmentId) : []
+        const chats = chatProviderAgents(
+          hostId,
+          useAppStore.getState().runtimeStatusByEnvironmentId
+        )
         setFound({
-          worktreeId,
+          key,
           cli: choices.detected ?? [],
           // A fork's chat is picked outright, so the agents' default surface doesn't hide one.
           chat: chats.filter(
@@ -57,13 +61,13 @@ export function useNativeChatForkAgents(
       (error: unknown) => {
         if (!abort.signal.aborted) {
           console.warn('Agent detection for a chat fork failed', error)
-          setFound({ worktreeId, cli: [], chat: [] })
+          setFound({ key, cli: [], chat: [] })
         }
       }
     )
     return () => abort.abort()
-  }, [worktreeId])
-  const current = found && found.worktreeId === worktreeId ? found : null
+  }, [hostId, key, worktreeId])
+  const current = found && found.key === key ? found : null
   const others = getAgentCatalog()
     .map((agent) => agent.id)
     .filter(
