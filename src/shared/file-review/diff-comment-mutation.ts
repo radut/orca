@@ -97,7 +97,8 @@ function copyField<K extends keyof DiffComment>(
 function mergeNoteFields(
   before: DiffComment,
   current: DiffComment,
-  after: DiffComment
+  after: DiffComment,
+  sent: DiffComment
 ): DiffComment {
   const merged: DiffComment = { ...current }
   for (const key of new Set([...noteFields(before), ...noteFields(after)])) {
@@ -109,7 +110,7 @@ function mergeNoteFields(
   // a writer that left delivery alone keeps another device's mark on the same text.
   const isCurrentText = matchesDeliveredDiffComment(merged, current)
   const sentAt =
-    matchesDeliveredDiffComment(merged, after) && (before.sentAt !== after.sentAt || !isCurrentText)
+    matchesDeliveredDiffComment(merged, sent) && (before.sentAt !== after.sentAt || !isCurrentText)
       ? after.sentAt
       : isCurrentText
         ? current.sentAt
@@ -146,10 +147,16 @@ function withoutMovedContributions(notes: DiffComment[]): DiffComment[] {
 export function mergeDiffCommentMutation(
   base: readonly DiffComment[],
   current: readonly DiffComment[],
-  requested: readonly DiffComment[]
+  requested: readonly DiffComment[],
+  // The writer's own list, when the host restored tags on it: its sent marks describe these revisions.
+  captured: readonly DiffComment[] = requested
 ): DiffComment[] {
   const baseById = new Map(base.map((comment) => [comment.id, comment]))
   const requestedById = new Map(requested.map((comment) => [comment.id, comment]))
+  const capturedById =
+    captured === requested
+      ? requestedById
+      : new Map(captured.map((comment) => [comment.id, comment]))
   const currentIds = new Set(current.map((comment) => comment.id))
   const takenIds = new Set([...currentIds, ...requestedById.keys()])
   // A successor whose id another writer took meanwhile is not stored, so the note it replaces stays.
@@ -198,7 +205,12 @@ export function mergeDiffCommentMutation(
     }
     return beforeJson === JSON.stringify(comment)
       ? [after]
-      : withSentOwnFindingOnly(before, comment, mergeNoteFields(before, comment, after), takenIds)
+      : withSentOwnFindingOnly(
+          before,
+          comment,
+          mergeNoteFields(before, comment, after, capturedById.get(comment.id) ?? after),
+          takenIds
+        )
   })
   // New notes, and a person's edit of a note another writer removed meanwhile: what they typed stays.
   const added = requested.filter((comment) => {
@@ -244,7 +256,7 @@ export function applyDiffCommentWrite(
       : diffComments
   const merged = requested
     ? diffCommentsBase
-      ? mergeDiffCommentMutation(diffCommentsBase, current ?? [], requested)
+      ? mergeDiffCommentMutation(diffCommentsBase, current ?? [], requested, diffComments)
       : requested
     : undefined
   if (deliveredDiffCommentSnapshots) {
