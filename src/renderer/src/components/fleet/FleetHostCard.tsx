@@ -31,11 +31,14 @@ const STATE_DOT: Record<string, string> = {
 export function FleetHostCard({
   host,
   nowMs,
-  actions
+  actions,
+  selfLabel = null
 }: {
   host: FleetHost
   nowMs: number
   actions: FleetActions
+  /** The coordinator's name when it is a paired server, not this computer. */
+  selfLabel?: string | null
 }): React.JSX.Element {
   const t = useTranslate()
   const na = t('fleet.notAvailable', 'not available')
@@ -61,7 +64,9 @@ export function FleetHostCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h3 className="truncate text-sm font-semibold">
-              {isSelf ? t('fleet.coordinator.selfTitle', 'This coordinator') : host.name}
+              {isSelf
+                ? (selfLabel ?? t('fleet.coordinator.selfTitle', 'This coordinator'))
+                : host.name}
             </h3>
             <span className="text-xs text-muted-foreground">
               {fleetHostStateLabel(t, host)}
