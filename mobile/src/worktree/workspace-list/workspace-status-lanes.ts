@@ -1,9 +1,7 @@
 import { prGroupOfPsLinkedPR } from '../../../../src/shared/sidebar-list/feed-facts/workspace-review-facts'
 import type { WorkspaceStatusDefinition } from '../../../../src/shared/worktree/types'
-import {
-  getWorkspaceStatus,
-  getWorkspaceStatusGroupKey
-} from '../../../../src/shared/workspace/status/workspace-statuses'
+import { getWorkspaceStatusGroupKey } from '../../../../src/shared/workspace/status/workspace-statuses'
+import { getPlacedWorkspaceStatus } from '../../../../src/shared/workspace/status/workspace-status-placement'
 import {
   getPRLaneKey,
   PR_GROUP_ORDER,
@@ -29,13 +27,14 @@ function bucketRows(rows: readonly Worktree[], keyOf: (w: Worktree) => string) {
   return buckets
 }
 
-// Non-empty status lanes, in board column order.
+// Non-empty status lanes, in board column order; a nested row follows its shown root's lane.
 export function workspaceStatusLanes(
   rows: readonly Worktree[],
+  displayRootOf: (w: Worktree) => Worktree | undefined,
   statuses: readonly WorkspaceStatusDefinition[],
   t: Translate
 ): WorkspaceLane[] {
-  const byStatus = bucketRows(rows, (w) => getWorkspaceStatus(w, statuses))
+  const byStatus = bucketRows(rows, (w) => getPlacedWorkspaceStatus(w, displayRootOf(w), statuses))
   return statuses.flatMap((status) => {
     const items = byStatus.get(status.id)
     return items?.length
