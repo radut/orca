@@ -44,6 +44,7 @@ type PointerSubmitDependencies = {
   readTypedInputRevision?: (ptyId: string) => number
   verifyDeferredPointerInComposer?: (ptyId: string, pointer: string) => DeferredPointerComposerState
   armDeliveryRecheck?: (ptyId: string) => void
+  readLastTypedInputAt?: (ptyId: string) => number | null
   writePty: (ptyId: string, data: string) => WriteSettlement | Promise<WriteSettlement>
   settle: (
     ptyId: string,
@@ -152,6 +153,14 @@ export function submitOrchestrationMailboxPointer(
         }
         deferEnter(nextUnreadableResumes)
       }
+      // Typing first defers (typedSinceWrite); on resume, keys that never reached the pointer's line
+      // leave the screen holding exactly the staged pointer, and only then may Enter still go.
+      const typedSincePointer =
+        input.resumedFromDeferral === true &&
+        input.flight.pointerWriteStartedAt !== undefined &&
+        (deps.readLastTypedInputAt?.(input.ptyId) ?? -Infinity) >=
+          input.flight.pointerWriteStartedAt &&
+        deps.verifyDeferredPointerInComposer?.(input.ptyId, input.pointer) !== 'matched'
       if (!terminal || !sameMailbox) {
         clearAndRedrive = true
       } else if (foreground === 'shell') {
@@ -160,6 +169,10 @@ export function submitOrchestrationMailboxPointer(
         redriveClearedPointer = false
       } else if (foreground === 'unknown') {
         deferUnreadable()
+      } else if (typedSincePointer) {
+        // The person typed into the line holding the pointer: Enter would send their words with
+        // it. Release the mail; the redrive is held while their draft stands.
+        clearAndRedrive = true
       } else if (
         (terminal.lastAgentStatusObservedLive && terminal.lastAgentStatus === null) ||
         blockedBeforeEnter
