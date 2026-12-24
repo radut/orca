@@ -21,11 +21,11 @@ import type { HostBotListing, ListedHostBots } from './host-bot-listing'
 import {
   drawSearchedHostBots,
   hostGroupHomeIdentities,
-  type BotHostNames,
   type DrawnBotEntry,
   type HostBotSectionInputs
 } from './host-bot-entries'
 import { lazyHostBotLineage } from './work/host-bot-worker-lines'
+import { botHostNames } from './host-bot-entries-shared'
 import type { Translate } from '../i18n/mobile-i18n'
 import { capHostBotEntries, type HostBotsCap } from './host-bots-cap'
 import { cantReachLine, unreachableBotHostLine } from './offline-bot-hosts-line'
@@ -131,15 +131,7 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
       0
     )
   )
-  const hosts: BotHostNames = new Map(
-    listings.map((listing) => [
-      listing.hostId,
-      {
-        label: listing.hostLabel,
-        ...(listing.kind === 'listed' && listing.offline ? { offline: listing.offline } : {})
-      }
-    ])
-  )
+  const hosts = botHostNames(listings)
   let rowsByHost: Map<ExecutionHostId, Worktree[]> | undefined
   const readyHosts: [ListedHostBots, Worktree[]][] = []
   for (const listing of listings) {
