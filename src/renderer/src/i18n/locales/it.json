@@ -4111,7 +4111,6 @@
       "projectHostSetupOptions": {
         "locationNotSet": "Posizione del progetto non impostata",
         "hostLocalGitProject": "Nessun remote Git corrispondente per questo progetto",
-        "hostLocalFolderProject": "I progetti cartella non possono collegarsi ad altri host",
         "pendingNotSetUp": "Progetto registrato su questo host ma non configurato",
         "pendingSettingUp": "Setup del progetto in corso",
         "pendingError": "Il setup del progetto richiede attenzione",
@@ -6288,7 +6287,6 @@
             "capacityTitle": "Limite di console di Git Bash raggiunto",
             "capacityDetail": "Git Bash ha raggiunto il limite di 128 console. Chiudi i terminali Git Bash inutilizzati, poi riavvia questo terminale.",
             "failedTitle": "Terminale chiuso",
-            "failedDetail": "Il processo della shell è terminato con codice di uscita {{code}}. L’output è stato conservato.",
             "close": "Chiudi",
             "restart": "Riavvia"
           },
@@ -11463,11 +11461,6 @@
           "acc7bbdefd": "Premi di nuovo Esc per uscire dalle impostazioni",
           "43b68e10f0": "Hai impostazioni IA non salvate. Se esci, andranno perse.",
           "17bdee4ff1": "Scartare le impostazioni IA non salvate?",
-          "084d8fac5b": "Privacy e sicurezza",
-          "23931df7e8": "Host remoti",
-          "e1578cd4bc": "Flussi di lavoro",
-          "9abb9be3bc": "Configurazione",
-          "23c6874fdf": "Funzionalità IA",
           "65358016ea": "Scarta",
           "devDescription": "Strumenti solo per lo sviluppo per provare gli stati dell’interfaccia.",
           "linearTitle": "Linear",
@@ -15718,16 +15711,12 @@
           "sources": "Sorgenti del catalogo…"
         },
         "PluginManager": {
-          "verified": "verificato",
-          "unverified": "non verificato",
           "catalogLoading": "Catalogo",
           "catalogFailedTitle": "Impossibile caricare il catalogo dei plugin.",
           "catalogFailedBody": "I plugin installati continuano a funzionare.",
           "retry": "Riprova",
-          "sourceFailedTitle": "Impossibile caricare questo catalogo.",
           "sourceFailedBody": "I plugin installati continuano a funzionare.",
           "sources": "Sorgenti…",
-          "sourceStaleTitle": "Impossibile aggiornare questo catalogo.",
           "sourceStaleBody": "Mostro la copia del {{value0}}.",
           "shownOf": "{{value0}} su {{value1}}",
           "installed": "Installato",
@@ -21585,10 +21574,6 @@
           "clearSearch": "Cancella ricerca",
           "notInstalled": "Non installati"
         },
-        "PluginListGroup": {
-          "showAll": "Mostra altri {{value0}}",
-          "showAllTotal": "Mostra tutti i {{value0}} plugin"
-        },
         "PluginListRow": {
           "official": "Ufficiale"
         }
@@ -22069,11 +22054,7 @@
         },
         "PluginCatalogHighlights": {
           "justNow": "adesso",
-          "added": "Aggiunto {{value0}}",
-          "featured": "In evidenza",
-          "featuredDetail": "i più installati, uno per categoria",
-          "newlyAdded": "Aggiunti di recente",
-          "newlyAddedDetail": "in tutti i tuoi cataloghi"
+          "added": "Aggiunto {{value0}}"
         },
         "PluginsPage": {
           "close": "Chiudi plugin"
