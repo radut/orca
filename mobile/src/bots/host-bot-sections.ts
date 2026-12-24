@@ -19,7 +19,7 @@ import type {
 import { resolveWorktreeHostId } from '../worktree/row-presentation/worktree-host-context-labels'
 import type { HostBotListing, ListedHostBots } from './host-bot-listing'
 import {
-  drawHostBotEntries,
+  drawSearchedHostBots,
   hostGroupHomeIdentities,
   type BotHostNames,
   type DrawnBotEntry,
@@ -141,8 +141,7 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
     ])
   )
   let rowsByHost: Map<ExecutionHostId, Worktree[]> | undefined
-  const drawn: DrawnBotEntry[] = []
-  let total = 0
+  const readyHosts: [ListedHostBots, Worktree[]][] = []
   for (const listing of listings) {
     const host = listing.hostLabel
     if (listing.kind === 'update-needed') {
@@ -175,12 +174,13 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
     }
     rowsByHost ??= groupedBy(inputs.rows, hostOf)
     const hostRows = rowsByHost.get(listing.hostId) ?? []
-    const drawnHost = drawHostBotEntries(listing, hostRows, inputs, lineageOf, hosts)
-    drawn.push(...drawnHost.drawn)
-    drawnHost.listed.forEach((identity) => listedIdentities.add(identity))
-    total += drawnHost.total
+    readyHosts.push([listing, hostRows])
     hostGroupHomeIdentities(listing, hostRows).forEach((identity) => listedIdentities.add(identity))
   }
+  const drawnHosts = drawSearchedHostBots(readyHosts, inputs, lineageOf, hosts)
+  const drawn: DrawnBotEntry[] = drawnHosts.flatMap((drawnHost) => drawnHost.drawn)
+  const total = drawnHosts.reduce((sum, drawnHost) => sum + drawnHost.total, 0)
+  drawnHosts.forEach((drawnHost) => drawnHost.listed.forEach((id) => listedIdentities.add(id)))
   const offlineLine = cantReachLine(cantReach, t)
   endLines.push(...(offlineLine ? [offlineLine] : []))
   if (discoveryFailed) {
