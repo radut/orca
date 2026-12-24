@@ -207,6 +207,9 @@ export function createFolderWorkspaceMutationActions(
           set,
           get
         })
+        if (options?.rethrow) {
+          throw err
+        }
         return false
       } finally {
         folderWorkspaceUpdates.finish(updateIdentity, updateTicket)
