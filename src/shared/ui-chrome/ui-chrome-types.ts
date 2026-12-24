@@ -142,3 +142,4 @@ export type TopLevelView =
   | 'artifacts'
   | 'mobile'
   | 'fleet'
+  | 'agents'
