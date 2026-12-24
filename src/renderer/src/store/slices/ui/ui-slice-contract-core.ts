@@ -288,6 +288,7 @@ export type UISliceCore = {
     target?: RuntimeClientTarget
     intent?: FleetViewIntent
     label?: string
+    hostId?: string
   }) => void
   closeFleetPage: () => void
   openPluginsPage: () => void
