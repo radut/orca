@@ -27,6 +27,14 @@ export const BROWSER_CLIENT_FILE_CHANNEL_RUNTIME_CAPABILITY =
 // Older hosts' browser.tabSetProfile can't switch a client-hosted page, so desktops hide its Profile submenu without this.
 export const BROWSER_CLIENT_PROFILE_SWITCH_RUNTIME_CAPABILITY =
   'browser.clientHost.profileSwitch.v1' as const
+// Phones may ask for a still of a page a desktop draws (browser.screenshot); older hosts refuse it at the phone allow-list.
+export const BROWSER_CLIENT_PAGE_PHONE_SCREENSHOT_RUNTIME_CAPABILITY =
+  'browser.clientHost.phoneScreenshot.v1' as const
+// A phone reopens a desktop-drawn page in this host's own browser with the desktop's cookies for its site.
+export const BROWSER_CLIENT_PAGE_LOAD_ON_HOST_RUNTIME_CAPABILITY =
+  'browser.clientHost.loadOnHost.v2' as const
+// This build knows browser.tabCreate isolatedSession (a page's own in-memory jar); an older engine would use a shared profile.
+export const BROWSER_ISOLATED_SESSION_RUNTIME_CAPABILITY = 'browser.isolatedSession.v1' as const
 export const BROWSER_NETWORK_TUNNEL_RUNTIME_CAPABILITY = 'network.browserTunnel.v1' as const
 export const BROWSER_NETWORK_EXECUTION_HOSTS_RUNTIME_CAPABILITY =
   'network.browserTunnel.executionHosts.v1' as const
@@ -107,6 +115,9 @@ export const BROWSER_RUNTIME_CAPABILITIES = [
   BROWSER_CLIENT_AUTOMATION_RUNTIME_CAPABILITY,
   BROWSER_CLIENT_FILE_CHANNEL_RUNTIME_CAPABILITY,
   BROWSER_CLIENT_PROFILE_SWITCH_RUNTIME_CAPABILITY,
+  BROWSER_CLIENT_PAGE_PHONE_SCREENSHOT_RUNTIME_CAPABILITY,
+  BROWSER_CLIENT_PAGE_LOAD_ON_HOST_RUNTIME_CAPABILITY,
+  BROWSER_ISOLATED_SESSION_RUNTIME_CAPABILITY,
   BROWSER_NETWORK_TUNNEL_RUNTIME_CAPABILITY,
   BROWSER_NETWORK_EXECUTION_HOSTS_RUNTIME_CAPABILITY,
   MOBILE_BROWSER_TUNNEL_RUNTIME_CAPABILITY

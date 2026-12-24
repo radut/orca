@@ -21,3 +21,9 @@ export const browserCertificateProceedReplySchema = z.looseObject({
   ok: z.boolean(),
   reason: salvagedOptional('reason', z.string())
 })
+
+// A desktop-drawn page's still: base64 image bytes and their format.
+export const browserScreenshotReplySchema = z.looseObject({
+  data: z.string().min(1),
+  format: z.enum(['png', 'jpeg'])
+})

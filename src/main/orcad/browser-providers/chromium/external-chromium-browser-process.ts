@@ -30,6 +30,7 @@ import {
   type ExternalChromiumCommandBudgetOptions
 } from './external-chromium-command-budget'
 import { ExpectedPageUrlGuard } from '../../../browser/cdp/input/browser-expected-page-url'
+import { refuseIsolatedTab } from './external-chromium-isolated-tab'
 
 const AgentBrowserCurrentUrl = lazyZodSchema(() => z.object({ url: z.string() }))
 
@@ -105,7 +106,7 @@ export class ExternalChromiumBrowserProcess {
   ): Promise<unknown> {
     const params = (args[0] ?? {}) as Record<string, unknown>
     if (method === 'browserTabCreate') {
-      return this.tabs.createTab(host, params)
+      return this.tabs.createTab(host, refuseIsolatedTab(params))
     }
     if (method === 'browserTabList') {
       return this.tabs.listTabs(host, params)

@@ -77,9 +77,8 @@ export class AgentBrowserBridge extends AgentBrowserBridgeQueue {
     return this.navigation.forward(...args)
   }
 
-  stop(...args: Parameters<AgentBrowserNavigationCommands['stop']>) {
-    return this.navigation.stop(...args)
-  }
+  stop = (...args: Parameters<AgentBrowserNavigationCommands['stop']>) =>
+    this.navigation.stop(...args)
 
   reload(...args: Parameters<AgentBrowserNavigationCommands['reload']>) {
     return this.navigation.reload(...args)
@@ -256,6 +255,9 @@ export class AgentBrowserBridge extends AgentBrowserBridgeQueue {
   cookieSet(...args: Parameters<AgentBrowserStorageCommands['cookieSet']>) {
     return this.storage.cookieSet(...args)
   }
+
+  cookieImport = (...args: Parameters<AgentBrowserStorageCommands['cookieImport']>) =>
+    this.storage.cookieImport(...args)
 
   cookieDelete(...args: Parameters<AgentBrowserStorageCommands['cookieDelete']>) {
     return this.storage.cookieDelete(...args)

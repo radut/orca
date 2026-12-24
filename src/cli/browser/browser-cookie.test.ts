@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import type { BrowserCookieSetResult } from '../../shared/browser/runtime/runtime-browser-contracts'
+import type { BrowserCookieSetResult } from '../../shared/browser/runtime/runtime-browser-cookie-contracts'
 import type { HandlerContext } from '../dispatch/dispatch'
 import { BROWSER_COOKIE_HANDLERS } from './browser-cookie'
 
