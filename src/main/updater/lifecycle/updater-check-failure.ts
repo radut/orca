@@ -43,10 +43,10 @@ export abstract class UpdaterCheckFailure extends UpdaterReleaseFeed {
   private async pinPrivateOrDefaultReleaseFeed(
     variant: UpdateCheckVariant
   ): Promise<'ready' | 'not-available'> {
-    const attemptId = this.activeUpdateCheckAttemptId
+    const attemptId = this.checkAttempts.activeId
     const privateFeed = await pinPrivateUpdateFeed(
       this.getAutoUpdater(),
-      () => attemptId !== null && this.isActiveUpdateCheckAttempt(attemptId)
+      () => attemptId !== null && this.checkAttempts.isActive(attemptId)
     )
     return privateFeed ?? super.pinDefaultReleaseFeed(variant)
   }
