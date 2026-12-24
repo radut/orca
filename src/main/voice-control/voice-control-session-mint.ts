@@ -16,7 +16,7 @@ export type CoordinatorMintDeps = {
   getRoster: () => Promise<RuntimeWorktreePsSummary[]>
   getSettings: () => VoiceControlSettings
   cliCommand: string
-  readRecentTranscript: () => VoiceTranscriptEntry[]
+  readRecentTranscript: () => Promise<VoiceTranscriptEntry[]>
 }
 
 /**
@@ -30,13 +30,14 @@ export async function mintCoordinatorSession(
 ): Promise<{ clientSecret: MintedRealtimeClientSecret; roster: VoiceRosterEntry[] }> {
   const roster = projectVoiceRoster(await deps.getRoster())
   const settings = deps.getSettings()
+  const recentHistory = await deps.readRecentTranscript()
   const clientSecret = await mintRealtimeClientSecret(deps.http, apiKey, {
     instructions: buildCoordinatorInstructions({
       roster,
       coordinatorVoice: settings.coordinatorVoice,
       customInstructions: settings.customInstructions,
       cli: deps.cliCommand,
-      recentHistory: deps.readRecentTranscript()
+      recentHistory
     }),
     tools: COORDINATOR_TOOLS,
     voice: settings.coordinatorVoice,
