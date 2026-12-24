@@ -194,9 +194,10 @@ export async function startRemoteOwnedWorker(
   }
   let retryWarning = launch.warning
   let receipt: unknown
+  let accountNote: string | undefined
   try {
     // After the reservation, so a refused start puts no login; its key makes a retry put the same one.
-    const account = await grantRemoteOwnedWorkerAccount(
+    const { accountNote: note, ...account } = await grantRemoteOwnedWorkerAccount(
       runtime,
       server,
       link,
@@ -205,6 +206,7 @@ export async function startRemoteOwnedWorker(
       ctx.orchestrationCaller,
       reviewHandoutFor(runtime, server, forward.key, launch.params)
     )
+    accountNote = note
     const called = await callRemoteStartWithRetryLaunchFallback({
       inherited: params.inheritedLaunchPreferences,
       retryWorktree: params,
@@ -279,6 +281,7 @@ export async function startRemoteOwnedWorker(
           runId: run.id,
           runCreated: bindRun().created,
           keepOpenByDefault,
+          ...(accountNote ? { accountNote } : {}),
           ...(started.data?.run ? { serverRunId: started.data.run.id } : {})
         }
       : answer
