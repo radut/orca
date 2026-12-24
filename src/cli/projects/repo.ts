@@ -38,6 +38,23 @@ async function resolveBrowserProfileFlag(
   return value
 }
 
+/** `inherit` clears the repo's decision so the global Agent folder trust setting applies. */
+function getAgentWorkspaceTrustFlag(
+  flags: HandlerContext['flags']
+): 'pre-trust' | 'agent-asks' | null | undefined {
+  const value = getOptionalStringFlag(flags, 'agent-workspace-trust')
+  if (value === undefined || value === 'pre-trust' || value === 'agent-asks') {
+    return value
+  }
+  if (value === 'inherit') {
+    return null
+  }
+  throw new RuntimeClientError(
+    'invalid_argument',
+    '--agent-workspace-trust must be pre-trust, agent-asks, or inherit.'
+  )
+}
+
 async function setRepoHidden(
   { flags, client, json }: Pick<HandlerContext, 'flags' | 'client' | 'json'>,
   hidden: boolean
@@ -92,10 +109,16 @@ export const REPO_HANDLERS: Record<string, CommandHandler> = {
     const visibility = getOptionalStringFlag(flags, 'external-worktree-visibility')
     const browserProfile = getOptionalStringFlag(flags, 'browser-profile')
     const upstream = getOptionalStringFlagAllowingEmpty(flags, 'upstream')
-    if (visibility === undefined && browserProfile === undefined && upstream === undefined) {
+    const agentWorkspaceTrust = getAgentWorkspaceTrustFlag(flags)
+    if (
+      visibility === undefined &&
+      browserProfile === undefined &&
+      upstream === undefined &&
+      agentWorkspaceTrust === undefined
+    ) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Pass --upstream, --external-worktree-visibility, or --browser-profile.'
+        'Pass --upstream, --external-worktree-visibility, --browser-profile or --agent-workspace-trust.'
       )
     }
     if (
@@ -123,9 +146,17 @@ export const REPO_HANDLERS: Record<string, CommandHandler> = {
         ...(visibility === undefined
           ? {}
           : { externalWorktreeVisibility: visibility === 'inherit' ? null : visibility }),
-        ...(browserProfileId === undefined ? {} : { browserProfileId })
+        ...(browserProfileId === undefined ? {} : { browserProfileId }),
+        ...(agentWorkspaceTrust === undefined ? {} : { agentWorkspaceTrust })
       }
     })
+    // A host from before per-repo trust decisions drops the field and still answers with its row.
+    if (agentWorkspaceTrust && result.result.repo.agentWorkspaceTrust !== agentWorkspaceTrust) {
+      throw new RuntimeClientError(
+        'incompatible_runtime',
+        'This Orca host does not support per-repo agent folder trust. Update Orca on that host.'
+      )
+    }
     // A host from before per-repo browser profiles drops the field and still answers with its row.
     if (
       browserProfileId !== undefined &&
