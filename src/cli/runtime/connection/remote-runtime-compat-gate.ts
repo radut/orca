@@ -26,14 +26,12 @@ import { RELAYED_WSL_WAKE_READ_METHOD } from '../../../shared/remote-runtime/rel
 
 import type {
   sendWebSocketRequest,
-  sendWebSocketRequestWithStatusPreflight,
-  subscribeWebSocket
+  sendWebSocketRequestWithStatusPreflight
 } from './websocket-transport'
 
 type WebSocketTransport = {
   sendWebSocketRequest: typeof sendWebSocketRequest
   sendWebSocketRequestWithStatusPreflight: typeof sendWebSocketRequestWithStatusPreflight
-  subscribeWebSocket?: typeof subscribeWebSocket
 }
 
 export class RemoteRuntimeCompatGate {
@@ -307,10 +305,11 @@ export class RemoteRuntimeCompatGate {
     connection: PairedRuntimeConnection
     relay: { route: RelayedWslRoute; name: string; userDataPath: string } | null
   }> {
-    const connection = await this.resolveLiveConnection(args.method, args.connection)
+    let connection = await this.resolveLiveConnection(args.method, args.connection)
     if (this.relayed ? !this.relayedHostStatus : !this.checked) {
       const status = await this.send<RuntimeStatus>({
         ...args,
+        connection,
         method: 'status.get',
         params: undefined
       })
@@ -320,6 +319,8 @@ export class RemoteRuntimeCompatGate {
       if (!this.relayed) {
         this.noteVerifiedStatus(status.result)
       }
+      // The status check may reconnect a direct WSL host with fresh pairing credentials.
+      connection = await this.resolveLiveConnection(args.method, connection)
     }
     if (!this.relayed) {
       return { connection, relay: null }
