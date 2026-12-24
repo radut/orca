@@ -159,7 +159,7 @@ export function claudeStructuredLaunchPart(
     const bound = basis.targetAccount
       ? await prepareClaudeTarget(router, basis, sources, !!keptAccountHome, followDesktopSelection)
       : undefined
-    const probeLaunch = await claudeAccountProbe(
+    const { pinTarget, ...probeLaunch } = await claudeAccountProbe(
       sources,
       cwd,
       router,
@@ -194,14 +194,13 @@ export function claudeStructuredLaunchPart(
     const leafUuid = head && continuesChain ? claudeProviderHandleLeafUuid(head) : null
     // Each start appends a resume, so what began the conversation is the link before them.
     const origin = active.handleChain.findLast((link) => link.origin !== 'resumed')?.origin
-    const { hasTranscript } = deps
     const launchedHome = claudeLastLaunchedHome(record)
     const resumeCheck = {
       router,
       recordHome: accountHome.path,
       ...(launchedHome ? { launchedHome } : {}),
       cwd,
-      hasTranscript,
+      hasTranscript: deps.hasTranscript,
       followDesktopSelection
     }
     const resumes = (claudeConfigDir: string): Promise<boolean> =>
@@ -243,9 +242,13 @@ export function claudeStructuredLaunchPart(
     const baseEnv = bound ? claudeTargetEnv(invocationEnv, bound) : invocationEnv
     const accountRecipe =
       bound ??
-      (await prepareClaudeLaunchAccount(router, baseEnv, accountHome.path, followDesktopSelection, {
-        worktreeId: record.location.workspaceId
-      }))
+      (await prepareClaudeLaunchAccount(
+        router,
+        baseEnv,
+        accountHome.path,
+        followDesktopSelection,
+        pinTarget
+      ))
     const launchHome = accountRecipe.home
     // Read the config of the account directory the spawn pins, as session acquisition does.
     const launchEnv = { ...baseEnv, ...claudeConfigDirEnvPatch(launchHome, { env: baseEnv }) }
