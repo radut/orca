@@ -1745,6 +1745,7 @@ const ORCA_CLI_WORKTREES_REFERENCE_MARKDOWN = [
   "ORCA repo add --path <absolute path> --json",
   "ORCA repo add --path <absolute path> --kind folder --json",
   "ORCA repo hide --repo id:<repoId> --json",
+  "ORCA repo remove --repo id:<repoId> --json",
   "ORCA repo set --repo id:<repoId> --external-worktree-visibility show --json",
   "ORCA repo set --repo id:<repoId> --browser-profile <id> --json",
   "ORCA repo set --repo id:<repoId> --agent-workspace-trust pre-trust --json",
