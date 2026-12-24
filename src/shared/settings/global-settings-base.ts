@@ -171,6 +171,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   AiReviewGlobalSettings & {
     /** Space lists Orca's clean, pushed worktrees once idle this many days; absent means 7. */
     workspaceSpaceReclaimIdleDays?: number
+    /** On by default: resume a chat whose agent is down, on a bounded backoff. Host-owned. */
+    nativeChatAutoResurrect?: boolean
     /** On by default: compact a long idle Claude chat before its prompt cache expires. */
     nativeChatIdleCompaction?: boolean
     /** Off by default: prepare context summaries while an agent works where supported. */

@@ -19,6 +19,7 @@ export function NativeChatHostSwitchSetting({
   settingKey:
     | 'nativeChatAutoContinueAfterUsageLimit'
     | 'nativeChatIdleCompaction'
+    | 'nativeChatAutoResurrect'
     | 'nativeChatBackgroundCompaction'
     | 'nativeChatClaudeArtifactTool'
     | 'nativeChatAgentAutoRestart'

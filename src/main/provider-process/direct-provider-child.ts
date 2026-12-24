@@ -61,8 +61,8 @@ export class DirectProviderChild extends EventEmitter implements ProviderChild {
   ) {
     super()
     this.stop = new DirectProviderStop(spec, () => this.control, this.forceReap.bind(this))
-    const [control, gate, rawStatus, , destination] = raw.stdio?.slice(3) ?? []
-    const status = destination instanceof Writable ? rawStatus : null
+    const [control, gate, fd5, , destination] = raw.stdio?.slice(3) ?? []
+    const status = destination instanceof Writable && fd5 instanceof Readable ? fd5 : null
     this.control = control instanceof Duplex ? control : undefined
     this.gate = gate instanceof Writable ? gate : undefined
     this.input = pipeDirectProviderInput(
@@ -108,7 +108,7 @@ export class DirectProviderChild extends EventEmitter implements ProviderChild {
       }
       void this.settle()
     })
-    const start = () => this.start(status instanceof Readable ? readBootstrapStatus(status) : null)
+    const start = () => this.start(status && readBootstrapStatus(status, raw))
     this.ready = withProviderBootstrapDeadline(start, raw).catch(async (error: unknown) => {
       onError(error)
       throw await this.failure
