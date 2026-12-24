@@ -1175,6 +1175,7 @@ const ORCA_CLI_MESSAGES_REFERENCE_MARKDOWN = [
   "- A warning that starts with `Queued.` means the mail is stored and waits; sending again makes a second message. A `check` command in it is for that agent's own terminal; if you run it, you take its mail.",
   "- A terminal opened through Orca's older SSH relay can read mail only while it works on a task or coordinates a run.",
   "- `dispatch:<id>` is one task of a worker. After it has finished, a `status` (the default), `dispatch` or `handoff` can start the worker on a new task with your text as the job; a `question` does not. With `--delivery immediate`, or for a worker on a paired server, such a send is refused instead. If the worker is already on a newer task, ordinary mail goes into that one.",
+  "- A heartbeat (`ORCA chat heartbeat --chat <id> --every 10m --message \"continue\" --max 20`) sends its message each time the agent sits idle that long. If one is nudging you and your work is done, run `ORCA chat heartbeat --off` from inside your chat or terminal to stop it.",
   "",
   "## Read your mail",
   "",
