@@ -9,17 +9,12 @@ import { getLogicalRepoOrderRankById } from '../sections/project-section-order'
 import type { ProjectSectionModel } from '../sections/project-section-grouping'
 import type { Repo } from '../../repository/repo-types'
 import type { ProjectOrderBy } from '../../ui-chrome/ui-chrome-types'
-import { isWorkspaceOwnedBySomeoneElse } from '../../workspace-view/workspace-creator-visibility'
-import { worktreeFacts, type WorkspaceRowFilters } from '../../workspace-view/workspace-row-filters'
+import type { WorkspaceRowFilters } from '../../workspace-view/workspace-row-filters'
 import type { WorkspaceSortBy as SortBy } from '../../workspace-view/workspace-row-sort'
 import { withoutRelayedWslCopies } from '../../remote-runtime/relay/relayed-wsl-listed-copies'
 import { getFolderWorkspaceHostIdentity } from '../../folder-workspaces/folder-workspace-worktree'
 import { getWorktreeHostIdentity } from '../../worktree/host-qualified-identity'
-import {
-  hiddenProjectRowFacts,
-  indexHiddenProjects,
-  NO_HIDDEN_PROJECTS
-} from '../../project/catalog/hidden-projects'
+import { indexHiddenProjects, NO_HIDDEN_PROJECTS } from '../../project/catalog/hidden-projects'
 import {
   buildFeedHostOptions,
   feedPairedDeviceIdsByEnvironment,
@@ -38,12 +33,13 @@ import type { SidebarFeedWindowExtras } from '../sidebar-feed-extras'
 import { feedPendingCreations } from './feed-pending-creations'
 import { indexFeedWorktrees } from './feed-worktree-lookups'
 import type { SidebarFeedDomains } from './sidebar-feed-domains'
+import { feedWorktreeRowFacts } from './sidebar-feed-worktree-facts'
 import { planSidebarRows } from '../sidebar-row-plan'
+import { getHiddenMainCheckouts } from '../selection/hidden-main-checkouts'
 import {
   selectVisibleSidebarWorktreesMarkingHidden,
   withoutBotListedWorktrees
 } from '../selection/visible-worktrees'
-import { isIdleWorkspaceActivity } from '../feed-facts/workspace-activity-facts'
 import { prGroupOfReviewFact } from '../feed-facts/workspace-review-facts'
 import { resolveFeedFolderScope, shouldSkipBotHiddenFilter } from '../project-window-folder-scope'
 import {
@@ -172,28 +168,17 @@ export function planSidebarFeedRows(
         : extras.botListedWorktreeIdentities,
       rankOf: (worktree) => rankByIdentity.get(getWorktreeHostIdentity(worktree)),
       filters: effectiveFilters,
-      facts: {
-        isArchived: (worktree) => worktree.isArchived,
-        ...hiddenProjectRowFacts(hiddenProjects),
-        isFolderWorkspace: () => false,
-        repoId: (worktree) => worktree.repoId,
-        hostId: (worktree) => feedWorktreeHostId(index, worktree, defaultHostId),
-        isOtherClient: (worktree) =>
-          isWorkspaceOwnedBySomeoneElse(worktree, pairedDeviceIdsByEnvironment),
-        isDefaultBranch: (worktree) => factsOf(worktree)?.defaultBranch === true,
-        isAutomationCreated: (worktree) => factsOf(worktree)?.automationCreated === true,
-        isCliCreated: (worktree) => factsOf(worktree)?.cliCreated === true,
-        isDetachedHead: (worktree) => factsOf(worktree)?.detachedHead === true,
-        ...worktreeFacts(view.workspaceStatuses),
-        isSleeping: (worktree) => {
-          if (ownershipFilter.isWorktreeForeignOwned(worktree, resolveWorktreeHostId(worktree))) {
-            return false
-          }
-          const identity = getWorktreeHostIdentity(worktree)
-          const activity = domains.activity.get(identity)
-          return !retained.has(identity) && (!activity || isIdleWorkspaceActivity(activity))
-        }
-      },
+      facts: feedWorktreeRowFacts({
+        domains,
+        index,
+        defaultHostId,
+        hiddenProjects,
+        workspaceStatuses: view.workspaceStatuses,
+        factsOf,
+        ownershipFilter,
+        resolveWorktreeHostId,
+        retained
+      }),
       worktreeLineageById: lineageById,
       lineageParentIdentities: index.lineageParentIdentities,
       isFolderProjectAnchor: hiddenProjects.isFolderProjectAnchor,
@@ -293,7 +278,12 @@ export function planSidebarFeedRows(
     defaultHostId,
     pinnedDisplayPolicy: view.pinnedDisplayPolicy,
     filterRepoIds: effectiveFilters.filterRepoIds,
-    hiddenProjects
+    hiddenProjects,
+    // Same Recent ranking as the desktop list: a hidden main checkout's chats still count.
+    activityOnlyWorktrees: getHiddenMainCheckouts(
+      { repos: visibleRepos, worktreesByRepo, visibleWorktrees },
+      defaultHostId
+    )
   })
   return {
     visibleWorktrees,
