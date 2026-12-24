@@ -5286,7 +5286,8 @@
         "start": "Start",
         "started": "Subagent started in {{name}}",
         "menu": "Fork as Background Subagent",
-        "menuHint": "A copy of this chat works on a task and reports back"
+        "menuHint": "A copy of this chat works on a task and reports back",
+        "noCopy": "This chat can’t be copied exactly, so it can’t fork as a background subagent."
       },
       "sheet": {
         "hostOffline": "Not connected",
@@ -5330,6 +5331,7 @@
         "contextCurrent": "Current context (since the last compact or clear)",
         "contextHistory": "Full history up to here",
         "recapNoCopy": "An exact copy can’t reach this host or kind, so {{agent}} starts with a recap of this chat up to here, sent as its first message when you fork.",
+        "subagentDropped": "A background subagent needs an exact copy on this host, so this fork opens as a regular chat.",
         "forking": "Forking the {{agent}} chat…",
         "name": "Chat name",
         "nameDefault": "{{name}} (Fork)",
