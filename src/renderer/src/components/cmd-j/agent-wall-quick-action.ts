@@ -3,6 +3,8 @@ import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import type { CmdJQuickAction } from './quick-actions'
 
+export { getFlowsQuickActions } from './flows-quick-actions'
+
 export function getAgentWallQuickAction(): CmdJQuickAction {
   return {
     id: 'open-agent-wall',
