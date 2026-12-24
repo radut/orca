@@ -12,7 +12,7 @@ import { grantFile, workerAccountGrantLaunchEnv } from './worker-account-grant-s
 type ReviewRow = { review: string | null; peer: string | null }
 
 export type DispatchReviewPolicy = WorkerReviewPolicyValue & {
-  /** The env a review run as `agent` starts with: its review grant's relay token, never the
+  /** The env a review run as `agent` starts with: its review grant's gateway token, never the
    *  worker's. Refused when the coordinator gave no grant for that agent or it is gone. */
   launchEnv: (agent: WorkerAccountAgent) => Promise<Record<string, string>>
 }
