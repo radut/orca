@@ -15,7 +15,7 @@ import {
   launchAccountFencedError,
   launchPreparationFailure
 } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
-import { withLaunchModel } from '../launch/codex-structured-launch-resolution'
+import { withLaunchModel } from '../launch/codex-launch-model'
 import type { StructuredLaunchRequest } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
 import {
   DEFAULT_CODEX_REQUEST_TIMEOUT_MS,
