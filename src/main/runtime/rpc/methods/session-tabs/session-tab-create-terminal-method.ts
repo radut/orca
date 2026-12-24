@@ -34,7 +34,12 @@ export const SESSION_TAB_CREATE_TERMINAL_METHOD = defineLayoutWriteMethod({
           ))
     }
     return runtime.createMobileSessionTerminal(params.worktree, {
-      ...(params.sourceChatFork ? { sourceChatFork: params.sourceChatFork } : {}),
+      ...(params.sourceChatFork
+        ? {
+            sourceChatFork: params.sourceChatFork,
+            teammateCaller: context.callerScope?.kind === 'bot-share'
+          }
+        : {}),
       ...chatForkImportLaunchOption(params.sourceChatImport, context),
       terminalImageViewerSupported: terminalImageViewerSupported(context),
       afterTabId: params.afterTabId,
