@@ -95,8 +95,8 @@ export class ImageLibraryPermissionError extends Error {
 // Recent photos the Add context sheet chose, already resolved to images.
 export type MobileRecentPhotoPick = {
   readonly recentPhotos: AsyncIterable<PickedMobileImage>
-  // Frees whatever the reader never reached, including everything when the upload stops before reading.
-  readonly release: () => void
+  // Frees whatever the reader never reached or did not keep; kept holds the preview URIs the draft took.
+  readonly release: (kept: readonly string[]) => void
 }
 
 // What the composer's Add context sheet asks to attach.
@@ -111,7 +111,7 @@ export type RecentPhotoLibrary = {
   list: (limit: number) => Promise<RecentPhotos>
   thumbnailUri: (id: string) => string
   manage: () => Promise<void>
-  pick: (ids: readonly string[]) => AsyncIterable<PickedMobileImage>
+  pick: (ids: readonly string[]) => MobileRecentPhotoPick
 }
 
 export type AddContextOptions = {
