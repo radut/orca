@@ -1,8 +1,8 @@
-version: 1.4.321-radut.202612240322
+version: 1.4.321-radut.202612241327
 files:
-  - url: https://github.com/radut/orca/releases/download/v1.4.321-radut.202612240322/OrcaRaduT-1.4.321-radut.202612240322-arm64-mac.zip
-    sha512: gpJRBVmcgukwjRR5Fu5AlhJUt94kYNsnQDAgpB+tmK69ECMptxsBuTY77JsXVadn8CR7jiFl5adKt8smdTjBTQ==
-    size: 285555733
-path: https://github.com/radut/orca/releases/download/v1.4.321-radut.202612240322/OrcaRaduT-1.4.321-radut.202612240322-arm64-mac.zip
-sha512: gpJRBVmcgukwjRR5Fu5AlhJUt94kYNsnQDAgpB+tmK69ECMptxsBuTY77JsXVadn8CR7jiFl5adKt8smdTjBTQ==
-releaseDate: '2026-12-24T04:40:37.000Z'
+  - url: https://github.com/radut/orca/releases/download/v1.4.321-radut.202612241327/OrcaRaduT-1.4.321-radut.202612241327-arm64-mac.zip
+    sha512: zYR/ElMTUvMXF+IpQaytFGWaYh/aw+kkzID43W6Hh/N/iYhiQvL6McTOKl8SZJoBcPj9wEtuUIzNiHg23rMT9Q==
+    size: 285656495
+path: https://github.com/radut/orca/releases/download/v1.4.321-radut.202612241327/OrcaRaduT-1.4.321-radut.202612241327-arm64-mac.zip
+sha512: zYR/ElMTUvMXF+IpQaytFGWaYh/aw+kkzID43W6Hh/N/iYhiQvL6McTOKl8SZJoBcPj9wEtuUIzNiHg23rMT9Q==
+releaseDate: '2026-12-24T14:50:55.000Z'
