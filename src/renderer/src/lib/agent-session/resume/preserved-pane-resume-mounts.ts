@@ -2,10 +2,12 @@ import { requestBackgroundTerminalWorktreeMount } from '@/components/terminal/wo
 import { hasRegisteredRuntimeTerminalTab } from '@/runtime/hosted-terminals/mounted-surfaces/mounted-terminal-tab-registry'
 import { sleepingAgentRecordIndex } from '@/store/terminals/sleep/sleeping-agent-record-index'
 import { useAppStore } from '@/store/index'
-import { isWorkspaceSleepRecord } from '../../../../../shared/workspace/lifecycle/workspace-sleep'
-import { getProviderSessionClaimKey } from '../../../../../shared/agent-session/lifecycle/resume/sleeping-record-legacy-pane-key'
 import {
   activationTreatsNoteAsFinished,
+  isWorkspaceSleepRecord
+} from '../../../../../shared/workspace/lifecycle/workspace-sleep'
+import { getProviderSessionClaimKey } from '../../../../../shared/agent-session/lifecycle/resume/sleeping-record-legacy-pane-key'
+import {
   paneWillConnectOnActivation,
   recordPaneCanColdRestoreInPlace
 } from './sleeping-agent-pane-ownership'
