@@ -335,7 +335,7 @@ export function MobileNativeChatForkProvider({
     []
   )
   useMobileWorktreeForkRequest(
-    { hostId: controller.hostId, worktreeId },
+    { hostId: controller.hostId, worktreeId, tabId: tab?.id },
     openLatestForkSheet,
     showNothingToFork
   )

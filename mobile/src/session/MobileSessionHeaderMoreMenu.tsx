@@ -246,10 +246,17 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
     if (!tab) {
       return []
     }
+    // A terminal's transcript loads only in chat view, and only a Claude terminal's replies fork.
+    const forkTab =
+      tab.type === 'terminal' &&
+      (!controller.nativeChatController.isTabChatView(tab.id) ||
+        controller.nativeChatController.nativeChatAgent !== 'claude')
+        ? null
+        : tab
     // Forks copy the open chat, so only the open tab offers them.
     const forkRows = [
-      mobileWorktreeForkAction(controller, tab, t),
-      mobileWorktreeForkAction(controller, tab, t, undefined, 'subagent')
+      mobileWorktreeForkAction(controller, forkTab, t),
+      mobileWorktreeForkAction(controller, forkTab, t, undefined, 'subagent')
     ].filter((action): action is ActionSheetAction => !!action && tab.id === activeSessionTabId)
     // Open a copy in terminal for a chat, resume in new chat for a terminal: [] for any other tab.
     const continueIn: ActionSheetAction[] = [
