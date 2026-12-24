@@ -79,7 +79,6 @@ import {
   WorkerApprovalsUnsubscribeParams
 } from '../orchestration/orchestration-crew'
 import { PeerRunCancelParams } from '../orchestration/remote-owned-wire'
-import { RenewPhonePassParamsSchema } from '../phone-pass-contract'
 import {
   AccountGrantPutParams,
   AccountGrantRevokeParams,
@@ -104,6 +103,7 @@ import {
   WorkerJoinLinkRevokeParams,
   WorkerJoinLocalParams
 } from '../orchestration/worker-join/worker-join-params'
+import { RenewPhonePassParamsSchema } from '../phone-pass-contract'
 import {
   OrcadDeclareClientParamsSchema,
   OrcadPeerDesktopsParamsSchema
