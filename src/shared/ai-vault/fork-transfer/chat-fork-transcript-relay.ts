@@ -1,3 +1,4 @@
+import type { RpcMethodName } from '../../rpc-contract/rpc-params-catalog.generated'
 import {
   AiVaultAppendChatForkImportResultSchema,
   AiVaultBeginChatForkImportResultSchema,
@@ -16,7 +17,7 @@ import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 
 /** One RPC to a host; the relay parses every reply, trusting neither side. */
 export type ChatForkRelayCall = (
-  method: string,
+  method: RpcMethodName,
   params: Record<string, unknown>
 ) => Promise<unknown>
 

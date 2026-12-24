@@ -52,8 +52,8 @@ const RELAY_UNABORTABLE_METHODS = new Set([
 ])
 
 function relayCall(target: RuntimeClientTarget, signal?: AbortSignal) {
-  return (method: string, params: Record<string, unknown>): Promise<unknown> =>
-    callRuntimeRpc<unknown>(target, method as RpcMethodName, params, {
+  return (method: RpcMethodName, params: Record<string, unknown>): Promise<unknown> =>
+    callRuntimeRpc<unknown>(target, method, params, {
       timeoutMs: HOST_FORK_CALL_TIMEOUT_MS,
       ...(signal && !RELAY_UNABORTABLE_METHODS.has(method) ? { signal } : {})
     })

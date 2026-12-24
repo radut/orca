@@ -28,8 +28,10 @@ import {
 import { NativeChatMarkdownImageOwnerContext } from './media/images/native-chat-markdown-image-owner'
 import { useRecheckNativeChatFileLinksWhenTurnEnds } from './links/actions/use-native-chat-file-link-existence'
 import { useBotChatOwner } from '../bots/use-bot-chat-identity'
-import { NativeChatSlackMirrorContext } from './slack-mirror/native-chat-slack-mirror'
-import { useNativeChatSlackMirror } from './slack-mirror/native-chat-slack-mirror'
+import {
+  NativeChatSlackMirrorContext,
+  useNativeChatSlackMirror
+} from './slack-mirror/native-chat-slack-mirror'
 import { useStructuredNativeChatPaneCommands } from './pane/actions/use-structured-native-chat-pane-commands'
 import { useNativeChatSurface } from './use-native-chat-surface'
 import { NativeChatHostFindContext } from './viewport/find/native-chat-host-find'
@@ -63,8 +65,10 @@ import { useNativeChatHostOutageNotice } from '@/components/native-chat/host-acc
 import { useNativeChatHostSendGate } from '@/components/native-chat/host-access/use-native-chat-host-send-gate'
 import { pendingPromptsAllUnanswerableHere } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
 import { NativeChatHostSetupContext } from '@/components/native-chat/host-access/native-chat-host-setup'
-import { NativeChatWorkerChipHost } from './tools/tasks/dock/worker-chip-slot'
-import { NativeChatWorkerChipSlot } from './tools/tasks/dock/worker-chip-slot'
+import {
+  NativeChatWorkerChipHost,
+  NativeChatWorkerChipSlot
+} from './tools/tasks/dock/worker-chip-slot'
 import {
   NativeChatWorkerApprovalTimeline,
   nativeChatWorkerApprovalParty

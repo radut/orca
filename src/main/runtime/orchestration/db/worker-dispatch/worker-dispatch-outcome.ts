@@ -7,8 +7,7 @@ import { recordFailedStartDispatchIdentity } from '../worker-terminal/failed-sta
 import { DISPATCH_CIRCUIT_BREAK_FAILURES } from '../dispatch-context/dispatch-circuit-breaker'
 import { runInImmediateTransaction } from '../worker-terminal/worker-terminal-still-owned-listing'
 import { isTransientSqliteContention } from '../../../../sqlite/sqlite-read-failure'
-import { logWorkerLaunchObservationFailure } from '../../workers/launch/worker-launch-observation'
-import { mergeWorkerLaunchObservation } from '../../workers/launch/worker-launch-observation'
+import * as launchObservation from '../../workers/launch/worker-launch-observation'
 import { WORKER_DISPATCH_COLUMN_LIST } from '../row-column-lists'
 import { resumeTaskBlockedByUnknownStart } from '../dispatch-context/task-dispatch-reconciliation'
 
@@ -18,7 +17,7 @@ export function retainWorkerLaunchObservation(
   observation: unknown
 ): void {
   updateWorkerObservation(this, dispatchId, (json) =>
-    mergeWorkerLaunchObservation(json, observation)
+    launchObservation.mergeWorkerLaunchObservation(json, observation)
   )
 }
 
@@ -68,7 +67,7 @@ export function queueWorkerObservation(
       for (const latest of queue.values()) {
         latest.failed()
       }
-      logWorkerLaunchObservationFailure(error)
+      launchObservation.logWorkerLaunchObservationFailure(error)
     }
     pending.delete(db)
     unsubscribe()

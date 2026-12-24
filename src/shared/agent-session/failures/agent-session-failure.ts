@@ -1,7 +1,10 @@
-import { readAgentSwitchFailure, readAgentUpdate } from './agent-session-failure-details'
-import { readAttachmentProblem } from './agent-session-failure-details'
-import type { AgentSessionAgentSwitchFailure } from './agent-session-failure-details'
-import type { AgentSessionAttachmentProblem } from './agent-session-failure-details'
+import {
+  readAgentSwitchFailure,
+  readAgentUpdate,
+  readAttachmentProblem,
+  type AgentSessionAgentSwitchFailure,
+  type AgentSessionAttachmentProblem
+} from './agent-session-failure-details'
 import type { AgentSessionAccountKind } from './agent-session-availability'
 import {
   readAgentSessionArgumentProblem,
@@ -18,10 +21,7 @@ import {
 import { readFailedMcpServer } from './agent-session-mcp-server-failure'
 import { STATUS_ROW_ONLY_FAILURE_KINDS } from './agent-session-status-row-failure-kinds'
 import { structuralValuesEqualIgnoringUndefined } from '../../collections/structural-value-equality'
-import {
-  readAgentSessionRefusalReference,
-  type AgentSessionRefusalReference
-} from './agent-session-wire-refusals'
+import * as wireRefusals from './agent-session-wire-refusals'
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 import { isPlainRecord } from '../../validation/plain-record'
 // Write typed facts with legacy text/reason sentences that released clients print directly. Set provider detail only at composition; later strings cannot prove authorship.
@@ -187,7 +187,7 @@ export type AgentSessionFailureFact = {
   detail?: ProviderDiagnostic
   /** On `restartFailed` and `startFailed`: the refusal that kept the agent from starting. On
    *  `commandRefused`: the refusal that kept the command from running. */
-  refusal?: AgentSessionRefusalReference
+  refusal?: wireRefusals.AgentSessionRefusalReference
   /** On `attachmentInvalid`: which check the attachment failed. */
   attachment?: AgentSessionAttachmentProblem
   /** On `providerRetrying`: why the provider is retrying. */
@@ -314,7 +314,7 @@ export function readAgentSessionFailureFact(value: unknown): AgentSessionFailure
   if (!isPlainRecord(value) || !isAgentSessionFailureKind(value.kind)) {
     return undefined
   }
-  const refusal = readAgentSessionRefusalReference(value.refusal)
+  const refusal = wireRefusals.readAgentSessionRefusalReference(value.refusal)
   const attachment = readAttachmentProblem(value.attachment)
   const retry = readProviderRetry(value.retry)
   const argumentProblem = readAgentSessionArgumentProblem(value.argumentProblem)

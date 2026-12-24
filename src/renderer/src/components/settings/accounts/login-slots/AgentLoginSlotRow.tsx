@@ -8,7 +8,7 @@ import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { Label } from '../../../ui/label'
 import { Switch } from '../../../ui/switch'
-import { changeAgentLoginSlots } from './agent-login-slots-client'
+import { type AgentLoginSlotsMethod, changeAgentLoginSlots } from './agent-login-slots-client'
 import {
   agentLoginLabel,
   agentLoginReachText,
@@ -25,7 +25,10 @@ export function AgentLoginSlotRow({ slot, target }: Props): React.JSX.Element {
   const [newLabel, setNewLabel] = useState<string | null>(null)
   const unsupported = agentLoginUnsupportedText(slot, t)
 
-  async function run(method: string, params: Record<string, unknown> = {}): Promise<boolean> {
+  async function run(
+    method: AgentLoginSlotsMethod,
+    params: Record<string, unknown> = {}
+  ): Promise<boolean> {
     setBusy(true)
     const ok = await changeAgentLoginSlots(target, method, { agent: slot.agent, ...params }).then(
       () => true,

@@ -16,8 +16,7 @@ import type {
 import { useStructuredAgentSessionQueuedEdit } from './editing/use-structured-agent-session-queued-edit'
 import type { QueuedEditTransport } from './editing/native-chat-queued-edit-session'
 import type { StructuredAgentSessionPendingSend } from '../session/structured/delivery/structured-agent-session-pending-sends'
-import { headSendableQueuedMessageCard } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
-import { projectQueuedMessageCards } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
+import * as queuedCards from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
 import { useStructuredAgentSessionWaitingAgentMail } from './use-structured-agent-session-waiting-agent-mail'
 import {
   alreadySentQueuedMessageNotice,
@@ -91,7 +90,7 @@ export function useStructuredAgentSessionQueuedMessages(args: {
 
   const allCards = useMemo(
     () => [
-      ...projectQueuedMessageCards(queuedMessages, submissions, {
+      ...queuedCards.projectQueuedMessageCards(queuedMessages, submissions, {
         // A command or cross-agent card offers no send while the agent works.
         agentWorking: isWorking,
         chatAgent,
@@ -203,7 +202,7 @@ export function useStructuredAgentSessionQueuedMessages(args: {
   const steerOrder = reordered.held
   const mailLeads = steerOrder[0] !== undefined && mail.waitingIds.has(steerOrder[0].messageId)
   const head = enabled
-    ? headSendableQueuedMessageCard(steerOrder, isWorking, steerInterrupts)
+    ? queuedCards.headSendableQueuedMessageCard(steerOrder, isWorking, steerInterrupts)
     : null
   const steerHead = useCallback((): boolean => {
     if (!head || editingMessageId === head.messageId || readInFlight().has(head.messageId)) {

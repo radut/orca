@@ -3,8 +3,8 @@ import {
   resolveCodexBulkRuntimeLaneKey,
   selectCodexBulkRestartPeerCount
 } from '@/components/status-bar/accounts/codex-restart-status-summary'
-import { resolveAgentAccountRestartResumeStartup } from '@/lib/agent-session/accounts/agent-account-restart-startup'
 import {
+  resolveAgentAccountRestartResumeStartup,
   createAccountRestartStartupLookupCache,
   type AccountRestartStartupLookupCache
 } from '@/lib/agent-session/accounts/agent-account-restart-startup'

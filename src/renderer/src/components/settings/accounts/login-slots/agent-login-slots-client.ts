@@ -50,12 +50,19 @@ export async function refreshAgentLoginSlots(target: RuntimeClientTarget): Promi
 }
 
 /** Runs one change on the host and shows the state it answers with; throws the host's refusal. */
+/** An `accounts.*` login-slot method, named without its prefix. */
+export type AgentLoginSlotsMethod = RpcMethodName extends infer M
+  ? M extends `accounts.${infer S extends `loginSlots${string}`}`
+    ? S
+    : never
+  : never
+
 export async function changeAgentLoginSlots(
   target: RuntimeClientTarget,
-  method: string,
+  method: AgentLoginSlotsMethod,
   params: Record<string, unknown>
 ): Promise<void> {
-  const reply = await callRuntimeRpc<unknown>(target, `accounts.${method}` as RpcMethodName, params)
+  const reply = await callRuntimeRpc<unknown>(target, `accounts.${method}`, params)
   publish(target, { state: slotsState(reply), error: null })
 }
 

@@ -17,8 +17,7 @@ import {
   type AgentSessionQueuedMessageDeleteResult,
   type AgentSessionQueuedMessagesResumeResult
 } from '../../../../shared/agent-session/requests/agent-session-queued-message-wire'
-import { QueuedMessageNotConsumableError } from '../../agent-session-journal/queued-messages/queued-message-consume-error'
-import { QueuedMessageNotOwedError } from '../../agent-session-journal/queued-messages/queued-message-consume-error'
+import * as consumeError from '../../agent-session-journal/queued-messages/queued-message-consume-error'
 import { refusingNewerOrcaJournal } from '../../agent-session-journal/replay/journal-open-failure'
 import {
   journalRowReceiptResult,
@@ -179,11 +178,11 @@ export async function sendQueuedStructuredAgentMessage(
           () => assertUpdateAllowsSend(context, ctx.sessionId, prepared.switchesAgent)
         )
       } catch (error) {
-        if (error instanceof QueuedMessageNotConsumableError) {
+        if (error instanceof consumeError.QueuedMessageNotConsumableError) {
           return invalid('The queued message changed underneath this Send; try again.')
         }
         // Typed reasons, so desktop and phone say what happened: one notice, never this prose.
-        if (error instanceof QueuedMessageNotOwedError) {
+        if (error instanceof consumeError.QueuedMessageNotOwedError) {
           if (error.owed === 'unavailable') {
             return {
               ok: false,
