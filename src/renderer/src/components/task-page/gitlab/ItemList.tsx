@@ -12,6 +12,8 @@ import {
   GITLAB_ISSUE_SEARCH_UPDATE_REQUIRED_MESSAGE,
   GITLAB_MR_INVOLVEMENT_UPDATE_REQUIRED_MESSAGE
 } from '../../../../../shared/source-control/runtime/source-control-runtime-capabilities'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import { DATE_NUMERIC } from '../../../../../shared/i18n/regional-date-time-format'
 export function TaskPageGitLabItemList({
   model
 }: {
@@ -122,7 +124,9 @@ export function TaskPageGitLabItemList({
                 · {item.state}
               </span>
               <span className="text-xs text-muted-foreground">
-                {item.updatedAt ? new Date(item.updatedAt).toLocaleDateString(intlLocale) : ''}
+                {item.updatedAt
+                  ? uiDateTimeFormat(DATE_NUMERIC, intlLocale).format(new Date(item.updatedAt))
+                  : ''}
               </span>
               <div className="flex items-center justify-end gap-1">
                 <Tooltip>

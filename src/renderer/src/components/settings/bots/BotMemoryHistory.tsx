@@ -15,10 +15,16 @@ import {
   botMemoryHistorySummary,
   type BotMemoryHistoryKind
 } from '../../../../../shared/bots/bot-memory-history-copy'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import {
+  CLOCK_TIME,
+  SHORT_MONTH_DAY,
+  type RegionalDateTimeFormat
+} from '../../../../../shared/i18n/regional-date-time-format'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-function dayLabel(at: number, now: Date, dayFormat: Intl.DateTimeFormat): string {
+function dayLabel(at: number, now: Date, dayFormat: RegionalDateTimeFormat): string {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
   if (at >= today) {
     return translate('settings.bots.memoryHistory.today', 'Today')
@@ -51,10 +57,7 @@ function Row({
 }): React.JSX.Element {
   const intlLocale = useIntlLocale()
   const t = useTranslate()
-  const time = new Date(row.at).toLocaleTimeString(intlLocale, {
-    hour: 'numeric',
-    minute: '2-digit'
-  })
+  const time = uiDateTimeFormat(CLOCK_TIME, intlLocale).format(row.at)
   const subtitle = botMemoryHistoryAuthor(translate, row)
   return (
     <div
@@ -180,7 +183,7 @@ export function BotMemoryHistory({
     )
   }
 
-  const dayFormat = new Intl.DateTimeFormat(intlLocale, { month: 'short', day: 'numeric' })
+  const dayFormat = uiDateTimeFormat(SHORT_MONTH_DAY, intlLocale)
   const groups: { day: string; rows: BotMemoryHistoryView[] }[] = []
   for (const row of rows) {
     const day = dayLabel(row.at, now, dayFormat)

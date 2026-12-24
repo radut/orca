@@ -16,7 +16,8 @@ import { formatRelativeTime } from '../../task-page-source-context'
 import { Button } from '@/components/ui/button'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { avatarInitialFor } from '../../../../../../shared/text/avatar-initial'
-
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import { DATE_TIME_NUMERIC } from '../../../../../../shared/i18n/regional-date-time-format'
 export function TaskPageLinearIssueTable({
   model
 }: {
@@ -356,5 +357,5 @@ const LinearIssueRow = memo(function LinearIssueRow({
 })
 
 function IssueUpdatedTime({ at, locale }: { at: string; locale: string }): string {
-  return new Date(at).toLocaleString(locale)
+  return uiDateTimeFormat(DATE_TIME_NUMERIC, locale).format(new Date(at))
 }
