@@ -113,7 +113,8 @@ export abstract class RuntimeWorkspaceMetadata extends RuntimeWorktreeReviewBase
           noParent?: boolean
         }
       } & MobileDiffReviewMutation,
-    writer: RpcCallerScope | undefined
+    writer: RpcCallerScope | undefined,
+    options?: { beforeCommit?: () => void }
   ) {
     if (!this.store) {
       throw new Error('runtime_unavailable')
@@ -181,6 +182,7 @@ export abstract class RuntimeWorkspaceMetadata extends RuntimeWorktreeReviewBase
       selector: worktreeSelector,
       updates: nextUpdates,
       store: this.store,
+      ...(options?.beforeCommit ? { beforeCommit: options.beforeCommit } : {}),
       ports: {
         resolveWorktree: (selector) => this.resolveGitWorktreeSelector(selector),
         resolveParent: (selector, options) => this.worktreeLineage.resolveParent(selector, options),
