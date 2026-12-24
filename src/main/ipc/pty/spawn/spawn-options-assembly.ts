@@ -13,10 +13,11 @@ import { withCodexStartupImageCommand } from '../../../../shared/agent-launch/st
 import { prepareOpenCodePtyLaunch } from '../../../opencode/opencode-pty-launch'
 import { planCodexNoDaemonLaunch } from '../../../pty/shell-startup/codex-no-daemon-launch-command'
 import { applyAgentWorkspaceTrustToSpawn } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
+import { applyAgentSandboxToSpawn } from '../../../agent-launch/sandbox/agent-sandbox-launch'
 import type { PtySpawnOptions } from '../../../providers/pty/provider-contract'
 import { getWslContextFromWorktreeId } from '../../../providers/local-pty/local-pty-launch-context'
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
-import { getStartupTerminalIngressIntent } from '../host-env/terminal-startup-color-query-replies'
+import { spawnStartupDeliveryOptions } from './spawn-startup-delivery-options'
 import { promoteAgentTeamsShimPath } from '../host-env/path'
 import { resolveConfiguredTerminalShellArgs } from '../host-env/configured-terminal-shell-args'
 import { applyTerminalImageEnvironment } from './terminal-image-environment'
@@ -158,7 +159,6 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
   })
   const launchCommand = rootLaunch?.command ?? viewedCommand
   promoteAgentTeamsShimPath(env, input.requestedAgentTeamsPath)
-  const startupIngress = getStartupTerminalIngressIntent(args)
   const spawnOptions: PtySpawnOptions = {
     cols: args.cols,
     rows: args.rows,
@@ -176,7 +176,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
     ...(rootLaunch ? { startupNotice: rootLaunch.notice } : {}),
     ...(args.commandDelivery !== undefined ? { commandDelivery: args.commandDelivery } : {}),
     ...(args.worktreeId !== undefined ? { worktreeId: args.worktreeId } : {}),
-    ...(startupIngress ? { startupIngress } : {}),
+    ...spawnStartupDeliveryOptions(args),
     envToDelete: input.envToDelete
   }
   if (!connectionId && !input.isDaemonHostSpawn) {
@@ -197,9 +197,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
         ? withCodexStartupImageCommand(command, shell)
         : command
   }
-  if (args.startupCommandDelivery !== undefined) {
-    spawnOptions.startupCommandDelivery = args.startupCommandDelivery
-  }
+  applyAgentSandboxToSpawn(input, launchAgent, shell, spawnOptions)
   const trustWrite = applyAgentWorkspaceTrustToSpawn({
     launchAgent: args.launchAgent,
     worktreeId: args.worktreeId,

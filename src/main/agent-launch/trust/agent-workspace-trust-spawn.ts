@@ -26,7 +26,7 @@ type AgentWorkspaceTrustSetting =
   | undefined
 
 export type AgentWorkspaceTrustRepoLookup = {
-  getRepo?: (repoId: string) => Pick<Repo, 'agentWorkspaceTrust'> | undefined
+  getRepo?: (repoId: string) => Pick<Repo, 'agentWorkspaceTrust' | 'agentSandbox'> | undefined
 }
 
 /** Folder workspaces and floating terminals have no repo; a reviewer's clone takes the worker
