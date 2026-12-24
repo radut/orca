@@ -150,8 +150,9 @@ export function planSidebarFeedRows(
     forcedVisibleWorktreeIds: extras.forcedVisibleWorktreeIds,
     lineageParentIdentities: index.lineageParentIdentities
   })
+  const feedHostId = (worktree: Worktree) => feedWorktreeHostId(index, worktree, defaultHostId)
   const resolveWorktreeHostId = (worktree: Worktree): ExecutionHostId =>
-    feedWorktreeHostId(index, worktree, defaultHostId) ?? defaultHostId
+    feedHostId(worktree) ?? defaultHostId
 
   const projectWorktrees = skipBotHiddenFilter
     ? scopedWorktrees
@@ -219,7 +220,9 @@ export function planSidebarFeedRows(
     visibleHostIdSet,
     defaultHostId,
     hideWorkspacesFromOtherDevices: view.filters.hideWorkspacesFromOtherDevices,
-    pairedDeviceIdsByEnvironment
+    pairedDeviceIdsByEnvironment,
+    statusFilters: effectiveFilters,
+    workspaceStatuses: view.workspaceStatuses
   })
   const foldersHere = ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces)
   const visibleFolderWorkspaces = withoutRelayedWslCopies(
