@@ -26,6 +26,7 @@ import { RepositoryFormatterSection } from '../RepositoryFormatterSection'
 import { RepositoryWindowsRuntimeSection } from '../runtime/RepositoryWindowsRuntimeSection'
 import { RepositoryAgentTrustSection } from '../RepositoryAgentTrustSection'
 import { RepositoryToolAllowlistSection } from '../RepositoryToolAllowlistSection'
+import { RepositoryAgentSandboxSection } from '../RepositoryAgentSandboxSection'
 import { RepositoryBrowserProfileSection } from '../RepositoryBrowserProfileSection'
 import { RepositoryAgentAccountSection } from '../RepositoryAgentAccountSection'
 import { RepositoryMcpSection } from '../mcp/RepositoryMcpSection'
@@ -230,6 +231,12 @@ export function ProjectSettingsSubpageView(
             key={`tool-allowlist:${repo.id}`}
             repo={repo}
             updateRepo={updateSelectedRepo}
+            forceVisible
+          />
+          <RepositoryAgentSandboxSection
+            repo={repo}
+            updateRepo={updateSelectedRepo}
+            isLocalWindowsProject={props.isLocalWindowsProject}
             forceVisible
           />
           <RepositoryBrowserProfileSection
