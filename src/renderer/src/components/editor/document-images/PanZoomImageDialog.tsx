@@ -385,8 +385,10 @@ function PanZoomImageCanvas({
             {canCopy && imageSrc && content ? statusRegion : null}
             <ToolbarButton
               label={t('auto.components.editor.PanZoomImageDialog.download', 'Download')}
-              disabled={!imageSrc}
-              onClick={() => imageSrc && void downloadImage(imageSrc, title, content, background)}
+              disabled={!imageSrc || !content}
+              onClick={() =>
+                imageSrc && content && void downloadImage(imageSrc, title, content, background)
+              }
             >
               <Download />
             </ToolbarButton>

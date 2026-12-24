@@ -30,6 +30,7 @@ import {
 } from '../../external-editors/default-app-location-open'
 import { registerForwardedUrlOpenHandler } from './forwarded-url-open-handler'
 import { safeMailtoUrl } from './safe-mailto-url'
+import { downloadUrlThroughElectron, httpUrl } from './shell-url-download'
 import { toSshExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
   isEditorSshHostForOwner,
@@ -183,24 +184,18 @@ export function registerShellHandlers(
   registerForwardedUrlOpenHandler(ipc)
 
   ipc.handle('shell:openUrl', (_event, rawUrl: string) => {
-    let parsed: URL
-    try {
-      parsed = new URL(rawUrl)
-    } catch {
-      return
-    }
-
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-      return
-    }
-
-    return shell.openExternal(parsed.toString())
+    const url = httpUrl(rawUrl)
+    return url ? shell.openExternal(url) : undefined
   })
 
   ipc.handle('shell:openMailto', (_event, rawUrl: string) => {
     const url = safeMailtoUrl(rawUrl)
     return url ? shell.openExternal(url) : undefined
   })
+
+  ipc.handle('shell:downloadUrl', (event, rawUrl: string, suggestedName?: unknown) =>
+    downloadUrlThroughElectron(event.sender, rawUrl, suggestedName)
+  )
 
   ipc.handle(
     'shell:openFilePath',
