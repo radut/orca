@@ -334,7 +334,19 @@
       "openOnNamed": "{{device}}에서 표시 중",
       "openOn": "다른 컴퓨터에서 표시 중",
       "offlineNamed": "{{device}}이(가) 오프라인입니다",
-      "offline": "이 페이지를 표시하는 컴퓨터가 오프라인입니다"
+      "offline": "이 페이지를 표시하는 컴퓨터가 오프라인입니다",
+      "seeScreenshotNamed": "{{device}}의 스크린샷 보기",
+      "seeScreenshot": "스크린샷 보기",
+      "loadHere": "여기서 열기",
+      "loadHereNoteNamed": "{{device}}의 로그인 상태로 여기에서 열립니다. 나만 볼 수 있으며, 나가면 닫힙니다.",
+      "loadHereNote": "다른 컴퓨터의 로그인 상태로 여기에서 열립니다. 나만 볼 수 있으며, 나가면 닫힙니다.",
+      "screenshotFromNamed": "{{device}}, {{time}}",
+      "screenshotAt": "{{time}}에 캡처됨",
+      "screenshotCapturing": "캡처하는 중…",
+      "refreshScreenshot": "스크린샷 새로고침",
+      "screenshotFailed": "스크린샷을 가져올 수 없습니다",
+      "signInNotCopiedNamed": "{{device}}의 로그인 없이 열었습니다",
+      "signInNotCopied": "로그인 없이 열었습니다"
     },
     "addressField": {
       "urlPlaceholder": "URL"
