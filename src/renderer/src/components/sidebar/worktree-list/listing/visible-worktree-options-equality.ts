@@ -10,6 +10,7 @@ function sameOptionalStringList(
   )
 }
 
+/** Whether two option sets would list the same rows, compared by reference as the store hands them out. */
 export function haveSameVisibleOptions(
   a: VisibleWorktreeOptions,
   b: VisibleWorktreeOptions
@@ -34,6 +35,9 @@ export function haveSameVisibleOptions(
     a.hideCliCreatedWorkspaces === b.hideCliCreatedWorkspaces &&
     a.hideDetachedHeadWorkspaces === b.hideDetachedHeadWorkspaces &&
     a.hideWorkspacesFromOtherDevices === b.hideWorkspacesFromOtherDevices &&
+    a.hideWorkspacesByStatus === b.hideWorkspacesByStatus &&
+    a.hiddenWorkspaceStatusIds === b.hiddenWorkspaceStatusIds &&
+    a.statusColumns === b.statusColumns &&
     a.pairedDeviceIdsByEnvironment === b.pairedDeviceIdsByEnvironment &&
     a.alwaysShowDefaultBranchWorkspace === b.alwaysShowDefaultBranchWorkspace &&
     a.repoMap === b.repoMap &&
