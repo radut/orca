@@ -44,6 +44,7 @@ import { AddToChatSubmenu } from '../../native-chat/selection-quotes/AddToChatMe
 import type { TerminalPaneAgentIdCopy } from './terminal-pane-context-menu-types'
 import { CopyOrcaIdMenuItem } from '../../native-chat/pane/actions/NativeChatCopyOrcaSessionIdMenuItem'
 import { CliChatResumeMenuItem } from '../../tab-bar/session-actions/CliChatResumeMenuItem'
+import { ChatMoveToHostMenuItem } from '../../native-chat/pane/move/ChatMoveToHostMenuItem'
 
 type TerminalContextMenuProps = {
   open: boolean
@@ -96,6 +97,8 @@ type TerminalContextMenuProps = {
   onCopyAgentSessionId: () => void
   /** Copies `orca_session_id:<id>` from the pane's host; absent where the menu has no agent. */
   agentIdCopy?: TerminalPaneAgentIdCopy
+  /** The Claude or Codex conversation in this pane, which can move to another host. */
+  chatMove?: { paneKey: string; worktreeId: string }
   onRestoreTerminalFocus: () => void
 }
 
@@ -199,6 +202,7 @@ function TerminalContextMenuItems({
   onCopyPaneId,
   canCopyAgentSessionId,
   onCopyAgentSessionId,
+  chatMove,
   agentIdCopy
 }: TerminalContextMenuProps): React.JSX.Element {
   const t = useTranslate()
@@ -339,6 +343,12 @@ function TerminalContextMenuItems({
             <DropdownMenuShortcut>{shortcuts.copySessionId}</DropdownMenuShortcut>
           ) : null}
         </DropdownMenuItem>
+      ) : null}
+      {chatMove ? (
+        <ChatMoveToHostMenuItem
+          source={{ kind: 'terminal', paneKey: chatMove.paneKey, worktreeId: chatMove.worktreeId }}
+          worktreeId={chatMove.worktreeId}
+        />
       ) : null}
       {agentIdCopy ? (
         <CopyOrcaIdMenuItem
