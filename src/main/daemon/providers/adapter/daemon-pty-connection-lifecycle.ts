@@ -26,6 +26,13 @@ import type { TerminalOscColorQueryReplyColors } from '../../../../shared/termin
 export abstract class DaemonPtyConnectionLifecycle extends DaemonPtyEventSubscriptions {
   private colorQueryReplyColors: TerminalOscColorQueryReplyColors | null = null
 
+  /** Reopens respawn and disconnect fences after a failed-startup cleanup disconnects an idle adapter. */
+  rearmAfterDisconnectOnly(): void {
+    this.disconnectOnlyPromise = null
+    this.respawnAdoptionClosed &&=
+      this.idleRetirementState === 'retiring' || this.idleRetirementState === 'unverifiable'
+  }
+
   setColorQueryReplyColors(colors: TerminalOscColorQueryReplyColors): void {
     this.colorQueryReplyColors = colors
     this.syncColorQueryReplyColors()

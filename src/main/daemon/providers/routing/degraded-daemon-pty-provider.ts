@@ -27,6 +27,8 @@ export class DegradedDaemonPtyProvider extends RoutedPtyProvider implements IPty
   private legacy: DaemonPtyAdapter[]
   /** Runs terminals in this process, so they die with it. */
   readonly fallback: IPtyProvider
+  /** False while the current daemon failed startup and must stay out of inventory. */
+  private currentAvailable: boolean
   private sessionProviders = new Map<string, IPtyProvider>()
   private freshSpawns: DegradedDaemonFreshSpawnRouter
   private ownerRecovery: DegradedDaemonOwnerRecovery
@@ -38,6 +40,7 @@ export class DegradedDaemonPtyProvider extends RoutedPtyProvider implements IPty
     legacy: DaemonPtyAdapter[]
     onLegacyRetainedForChats?: (adapter: DaemonPtyAdapter) => void
     fallback: IPtyProvider
+    currentAvailable?: boolean
     probeCurrentDaemonSpawn?: () => Promise<boolean>
     historyPath?: string
   }) {
@@ -45,17 +48,23 @@ export class DegradedDaemonPtyProvider extends RoutedPtyProvider implements IPty
     this.current = opts.current
     this.legacy = opts.legacy.slice()
     this.fallback = opts.fallback
-    this.freshSpawns = new DegradedDaemonFreshSpawnRouter(opts, this.sessionProviders)
+    this.currentAvailable = opts.currentAvailable ?? true
+    const probe = opts.probeCurrentDaemonSpawn
+    this.freshSpawns = new DegradedDaemonFreshSpawnRouter(
+      { ...opts, probeCurrentDaemonSpawn: probe ? () => this.noteCurrentProbe(probe) : undefined },
+      this.sessionProviders
+    )
     this.ownerRecovery = new DegradedDaemonOwnerRecovery(
-      this.allProviders(),
-      this.allDaemonAdapters(),
+      () => this.allProviders(),
+      () => this.allDaemonAdapters(),
       this.sessionProviders,
       (spawnOpts) => this.freshSpawns.spawn(spawnOpts)
     )
 
     this.unsubscribers.push(
       this.ownerRecovery.subscribe(
-        this.allProviders(),
+        this.fallback,
+        this.subscriptionAdapters(),
         this.legacy,
         opts.onLegacyRetainedForChats,
         (payload) => this.listeners.emitData(payload),
@@ -133,13 +142,9 @@ export class DegradedDaemonPtyProvider extends RoutedPtyProvider implements IPty
       : Promise.reject(new Error('terminal_gone'))
   }
 
-  async serialize(ids: string[]): Promise<string> {
-    return this.fallback.serialize(ids)
-  }
+  serialize = async (ids: string[]): Promise<string> => this.fallback.serialize(ids)
 
-  async revive(state: string): Promise<void> {
-    await this.fallback.revive(state)
-  }
+  revive = async (state: string): Promise<void> => this.fallback.revive(state)
 
   async listProcesses(
     opts?: Parameters<IPtyProvider['listProcesses']>[0]
@@ -151,32 +156,30 @@ export class DegradedDaemonPtyProvider extends RoutedPtyProvider implements IPty
     return this.ownerRecovery.hasProvenWslPty(id, expectedIncarnationId)
   }
 
-  async getDefaultShell(): Promise<string> {
-    return this.fallback.getDefaultShell()
-  }
+  getDefaultShell = async (): Promise<string> => this.fallback.getDefaultShell()
 
-  async getProfiles(): Promise<{ name: string; path: string }[]> {
-    return this.fallback.getProfiles()
-  }
+  getProfiles = async (): Promise<{ name: string; path: string }[]> => this.fallback.getProfiles()
 
   onData = (callback: (payload: PtyDataEvent) => void): (() => void) =>
     this.listeners.onData(callback)
 
   onBackgroundStreamEvent(callback: (payload: PtyBackgroundStreamEvent) => void): () => void {
     return combineUnsubscribes(
-      this.allProviders().flatMap((provider) => provider.onBackgroundStreamEvent?.(callback) ?? [])
+      this.subscriptionProviders().flatMap(
+        (provider) => provider.onBackgroundStreamEvent?.(callback) ?? []
+      )
     )
   }
 
   // Forward daemon endpoint failures so every affected pane can recover (STA-2373).
   onWriteUnavailable(callback: (payload: { id: string }) => void): () => void {
     return combineUnsubscribes(
-      this.allDaemonAdapters().map((adapter) => adapter.onWriteUnavailable(callback))
+      this.subscriptionAdapters().map((adapter) => adapter.onWriteUnavailable(callback))
     )
   }
 
   onReplay(callback: (payload: { id: string; data: string }) => void): () => void {
-    const unsubscribes = this.allProviders().map((provider) => provider.onReplay(callback))
+    const unsubscribes = this.subscriptionProviders().map((provider) => provider.onReplay(callback))
     let active = true
     const trackedUnsubscribe = (): void => {
       if (!active) {
@@ -224,9 +227,7 @@ export class DegradedDaemonPtyProvider extends RoutedPtyProvider implements IPty
     }
   }
 
-  disposeProviderOnly(): void {
-    combineUnsubscribes(this.unsubscribers.splice(0))()
-  }
+  disposeProviderOnly = (): void => combineUnsubscribes(this.unsubscribers.splice(0))()
 
   async shutdownFallbackSessions(isCanceled: () => boolean = () => false): Promise<number> {
     return shutdownDegradedFallbackSessions(this.sessionProviders, this.fallback, isCanceled)
@@ -253,15 +254,11 @@ export class DegradedDaemonPtyProvider extends RoutedPtyProvider implements IPty
     await Promise.all(this.allDaemonAdapters().map((adapter) => adapter.disconnectOnly()))
   }
 
-  getCurrentAdapter(): DaemonPtyAdapter {
-    return this.current
-  }
+  getCurrentAdapter = (): DaemonPtyAdapter => this.current
 
   getLegacyAdapters = (): readonly DaemonPtyAdapter[] => this.legacy
 
-  getAllAdapters(): readonly DaemonPtyAdapter[] {
-    return this.allDaemonAdapters()
-  }
+  getAllAdapters = (): readonly DaemonPtyAdapter[] => this.allDaemonAdapters()
 
   protected providerFor(sessionId: string): IPtyProvider {
     const routed = this.sessionProviders.get(sessionId)
@@ -276,5 +273,24 @@ export class DegradedDaemonPtyProvider extends RoutedPtyProvider implements IPty
     return [this.fallback, ...this.allDaemonAdapters()]
   }
 
-  private allDaemonAdapters = (): DaemonPtyAdapter[] => [this.current, ...this.legacy]
+  private noteCurrentProbe(probe: () => Promise<boolean>): Promise<boolean> {
+    return probe().then((available) => {
+      if (available) {
+        this.currentAvailable = true
+      }
+      return available
+    })
+  }
+
+  // Why: a current daemon that failed startup must not mark legacy inventory incomplete.
+  private allDaemonAdapters = (): DaemonPtyAdapter[] =>
+    this.currentAvailable ? [this.current, ...this.legacy] : [...this.legacy]
+
+  // Why: subscriptions must cover the current daemon even while it is excluded from inventory.
+  private subscriptionAdapters = (): DaemonPtyAdapter[] => [this.current, ...this.legacy]
+
+  private subscriptionProviders = (): IPtyProvider[] => [
+    this.fallback,
+    ...this.subscriptionAdapters()
+  ]
 }
