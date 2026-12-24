@@ -1,3 +1,4 @@
+import type { StructuredAgentSessionDownObservation } from '../recovery/structured-agent-session-resurrection'
 import type { HostUsageLimitCut } from '../recovery/structured-agent-session-usage-limit-chain'
 import type { AccountSwitchHold } from '../recovery/structured-agent-session-switch-verdicts'
 import type { AgentSessionConversationView } from '../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
@@ -20,6 +21,8 @@ import type { StructuredAgentSessionChildWorkProducer } from './structured-agent
 import type { StructuredAgentSessionStatusObserverOptions } from './structured-agent-session-status-observation'
 import type { StructuredAgentSessionStatusSink } from './structured-agent-session-status-ownership'
 import { structuredSummaryConversationNaming } from './structured-agent-session-status-summary'
+import { agentSessionResurrectionReason } from '../../../../shared/agent-session/lifecycle/agent-session-resurrection'
+import type { AgentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 
 export type StatusFeedSession = {
   lastPlanWrite?: JournalWriterCommit['planWrite']
@@ -56,6 +59,11 @@ export type StructuredAgentSessionStatusFeedDeps = {
     id: string,
     cut: HostUsageLimitCut | null
   ) => AgentSessionStatusSummary['usageLimitContinue']
+  /** Tells the host whether this projection says the chat's agent is down; returns what its summary shows. */
+  resurrection?: (
+    sessionId: string,
+    observed: StructuredAgentSessionDownObservation
+  ) => AgentSessionStatusSummary['resurrection']
   /** True while automatic account switching holds a usage-limit end (pending or moved). */
   /** `quiet`: held like `pending`, with no switch to announce (moved already, or no other account). */
   switchHoldsEnd?: (id: string, cut: HostUsageLimitCut | null) => AccountSwitchHold
@@ -162,4 +170,28 @@ export function notifyStructuredStatusPublication(
       error
     })
   }
+}
+
+/** Tells the host's resurrection whether this chat's agent is down; only a settled chat can be. */
+export function statusResurrection(
+  deps: Pick<StructuredAgentSessionStatusFeedDeps, 'resurrection' | 'starting'>,
+  sessionId: string,
+  session: Pick<StatusFeedSession, 'child'>,
+  state: {
+    turnFailure?: AgentSessionFailureFact
+    summary: Pick<AgentSessionStatusSummary, 'status' | 'turnOutcome' | 'statusStartedAt'>
+  }
+): AgentSessionStatusSummary['resurrection'] {
+  if (!deps.resurrection) {
+    return undefined
+  }
+  const { summary } = state
+  const down =
+    summary.status === 'idle'
+      ? agentSessionResurrectionReason(state.turnFailure, summary.turnOutcome)
+      : null
+  return deps.resurrection(sessionId, {
+    down: down && { ...down, failedAt: summary.statusStartedAt },
+    alive: !!session.child || deps.starting?.(sessionId) === true
+  })
 }

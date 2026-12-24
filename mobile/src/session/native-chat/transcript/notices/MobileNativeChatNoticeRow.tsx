@@ -45,7 +45,7 @@ import { noticeLineText, quietNoticeText } from './native-chat-notice-line-text'
 import { nativeChatHostDetailText } from './native-chat-host-detail-text'
 import { nativeChatNoticeSignIn } from './native-chat-notice-sign-in'
 import { nativeChatReviewNoticeSummary } from './native-chat-review-notice-copy'
-import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
+import { useMobileTranslation, useMobileUiLocale } from '../../../../i18n/use-mobile-translation'
 import { mobileNativeChatBotCard } from '../bot-cards/mobile-native-chat-bot-cards'
 import { NATIVE_CHAT_STOPPED_BEFORE_START_PRESENTATION } from '../../../../../../src/shared/native-chat/transcript/pending-sends/native-chat-stopped-before-start'
 import { MONO_SIZE, scaledType } from '../messages/mobile-native-chat-message-styles'
@@ -60,6 +60,11 @@ import { MobileNativeChatNoticeDisclosure } from './MobileNativeChatNoticeDisclo
 import { MobileNativeChatSessionDivider } from './MobileNativeChatSessionDivider'
 import { mobileNativeChatSessionContinuation } from './mobile-native-chat-boundary-notice'
 import { MobileNativeChatContextHandoffRow } from './MobileNativeChatContextHandoffRow'
+import {
+  mobileNativeChatResurrectAction,
+  mobileNativeChatResurrectionNote
+} from '../../status/mobile-native-chat-resurrection-copy'
+import { intlLocaleFor } from '../../../../i18n/ui-intl-locale'
 import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
 
 function toneColor(colors: MobilePalette, tone: NativeChatNoticeTone): string {
@@ -86,6 +91,7 @@ export function MobileNativeChatNoticeRow({
   const toolStyles = useThemedStyles(toolStylesSheet)
   const mobileNativeChatDividerStyles = useThemedStyles(mobileNativeChatDividerStylesSheet)
   const t = useMobileTranslation()
+  const locale = intlLocaleFor(useMobileUiLocale())
   const [expanded, setExpanded] = useState(false)
   const detailId = useId()
   const copy = nativeChatNoticeCopy(t)
@@ -338,6 +344,9 @@ export function MobileNativeChatNoticeRow({
         continuation !== undefined &&
         notice.orcaStop?.turnItemId !== undefined &&
         notice.orcaStop.turnItemId === continuation.offeredTurnItemId
+      const down =
+        cardId !== undefined && names.resurrection?.rowId === cardId ? names.resurrection : null
+      const resurrect = down ? mobileNativeChatResurrectAction(t, down) : null
       const verify = muted
         ? null
         : antigravityVerificationAction(notice, look.tone, names.agentName, t)
@@ -357,7 +366,7 @@ export function MobileNativeChatNoticeRow({
               onPress: signIn.onPress,
               accessibilityHint: signIn.hint
             }
-          : (verify?.action ?? null)
+          : (resurrect ?? verify?.action ?? null)
       const details = detail || payload ? diagnosticString : null
       if (!look.tone && !action && !details && !signedIn) {
         return <MobileNativeChatQuietNotice {...quiet}>{shownText}</MobileNativeChatQuietNotice>
@@ -377,7 +386,13 @@ export function MobileNativeChatNoticeRow({
           muted={muted}
           text={shownText}
           action={action}
-          actionNote={verify && action === verify.action ? verify.site : null}
+          actionNote={
+            down
+              ? mobileNativeChatResurrectionNote(t, locale, down, names.agentName)
+              : verify && action === verify.action
+                ? verify.site
+                : null
+          }
           details={details}
           fontScale={fontScale}
           onLongPress={onLongPress}

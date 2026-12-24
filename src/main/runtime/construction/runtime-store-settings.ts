@@ -150,6 +150,7 @@ export type RuntimeStoreSettings = Partial<
   nativeChatBackgroundCompaction?: GlobalSettings['nativeChatBackgroundCompaction']
   nativeChatClaudeArtifactTool?: GlobalSettings['nativeChatClaudeArtifactTool']
   nativeChatInlineVisuals?: GlobalSettings['nativeChatInlineVisuals']
+  nativeChatAutoResurrect?: GlobalSettings['nativeChatAutoResurrect']
   experimentalSharedCodexServers?: GlobalSettings['experimentalSharedCodexServers']
   experimentalSharedCodexServersUserSet?: GlobalSettings['experimentalSharedCodexServersUserSet']
   experimentalSlackQuestionCards?: GlobalSettings['experimentalSlackQuestionCards']

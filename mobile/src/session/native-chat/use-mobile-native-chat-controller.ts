@@ -314,6 +314,7 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     nativeChatSteerInterrupts: activeChatStructured && structuredNativeChat.steering === 'queue',
     nativeChatForkSupport: activeChatStructured ? structuredNativeChat.forkSupport : undefined,
     nativeChatUsageLimit: activeChatStructured ? structuredNativeChat.usageLimit : null,
+    nativeChatResurrection: activeChatStructured ? structuredNativeChat.resurrection : null,
     nativeChatUnresolvedFailureRows: structuredNativeChat.unresolvedFailureRows
   }
 }

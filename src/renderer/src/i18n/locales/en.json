@@ -26651,6 +26651,18 @@
         },
         "undoFile": "Undo changes to this file",
         "undoTurn": "Undo this turn's changes"
+      },
+      "resurrection": {
+        "reasonExited": "{{agent}} stopped unexpectedly.",
+        "reasonStartStopped": "{{agent}} took too long to start, so Orca stopped it.",
+        "reasonStartFailed": "{{agent}} couldn't start.",
+        "lastTry": "Last try: {{time}}",
+        "trying": "Trying to bring it back now…",
+        "nextTry": "Next automatic try: {{time}}",
+        "noAutomaticTry": "No automatic try is scheduled.",
+        "resultOk": "{{agent}} is running again.",
+        "resultFailed": "{{agent}} still couldn't start.",
+        "resurrectNow": "Resurrect now"
       }
     },
     "tab": {
@@ -27137,7 +27149,13 @@
         "lowMemoryHoldSearchMemory": "memory",
         "lowMemoryHoldSearchRam": "RAM",
         "lowMemoryHoldOff": "Off",
-        "lowMemoryHoldRecommended": "{{limit}} (recommended)"
+        "lowMemoryHoldRecommended": "{{limit}} (recommended)",
+        "autoResurrectToggleLabel": "Toggle bringing back stopped chats",
+        "autoResurrectTitle": "Bring back stopped chats",
+        "autoResurrectCopy": "When a chat's agent couldn't start or stopped on its own, tries again after 10 seconds, 1 minute, 5 minutes, then every 30 minutes, and resumes the same chat.",
+        "autoResurrectSearchRetry": "retry",
+        "autoResurrectSearchResurrect": "resurrect",
+        "autoResurrectSearchCrash": "crash"
       },
       "voice": {
         "dictationLanguage": {
