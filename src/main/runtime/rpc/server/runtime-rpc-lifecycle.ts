@@ -83,7 +83,8 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
         endpoint: transportMeta.endpoint,
         kind: transportMeta.kind as 'unix' | 'named-pipe',
         keepaliveIntervalMs: this.keepaliveIntervalMs,
-        allowStreaming: isBrowserEngineSidecarLaunch()
+        allowStreaming: isBrowserEngineSidecarLaunch(),
+        allowJsonStreaming: true
       },
       (msg, reply, context) => this.dispatchUnixMessage(msg, reply, context)
     )
