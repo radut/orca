@@ -1,4 +1,5 @@
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
+import { useAppStore } from '@/store'
 import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { ExecutionHostId } from '../../../../../../../shared/execution-host/execution-host'
 import {
@@ -99,8 +100,29 @@ async function forkTargetWorktree(
   })
 }
 
-/** Runs the confirmed fork; false keeps the window open, because nothing was created. */
+// The window closes before its fork starts, so a reopened one must not start the same fork again.
+const running = new Set<string>()
+
+/** Runs the confirmed fork after its window closed; false when nothing was created or the same
+ *  fork is still running. */
 export async function runNativeChatForkWindow(
+  source: NativeChatForkWindowSource,
+  selection: NativeChatForkWindowSelection,
+  signal?: AbortSignal
+): Promise<boolean> {
+  const key = `${source.sessionId}\n${selection.throughItemId}`
+  if (running.has(key)) {
+    return false
+  }
+  running.add(key)
+  try {
+    return await runConfirmedFork(source, selection, signal)
+  } finally {
+    running.delete(key)
+  }
+}
+
+async function runConfirmedFork(
   source: NativeChatForkWindowSource,
   selection: NativeChatForkWindowSelection,
   signal?: AbortSignal
@@ -117,6 +139,7 @@ export async function runNativeChatForkWindow(
   if (route === 'recap' && recap === null) {
     return false
   }
+  const shownAtClick = useAppStore.getState().activeWorktreeId
   const worktreeId = await forkTargetWorktree(source, selection)
   if (worktreeId === null) {
     return false
@@ -141,6 +164,7 @@ export async function runNativeChatForkWindow(
           openAs: selection.openAs,
           worktreeId,
           name: selection.chatName,
+          reveal: useAppStore.getState().activeWorktreeId === shownAtClick,
           ...(selection.draft ? { draft: selection.draft } : {}),
           ...(signal ? { signal } : {})
         })

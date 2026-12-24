@@ -94,7 +94,8 @@ function relayFailureText(error: unknown): string | undefined {
 /** Opens the placed copy where it landed: as a chat resuming it, or in a terminal resuming it in Claude. */
 async function launchPlacedCopy(
   input: HostForkInput,
-  placed: AiVaultCommitChatForkImportResult
+  placed: AiVaultCommitChatForkImportResult,
+  shownAtClick: string | null
 ): Promise<void> {
   if (input.openAs === 'terminal') {
     await resumeClaudeCopyInNewTerminalTab({
@@ -108,10 +109,15 @@ async function launchPlacedCopy(
     })
     return
   }
-  activateAndRevealWorktree(input.targetWorktreeId, { sidebarRevealBehavior: 'auto' })
+  // A copy that took a while opens in the background once you've moved on; its toast says it's ready.
+  const stayed = useAppStore.getState().activeWorktreeId === shownAtClick
+  if (stayed) {
+    activateAndRevealWorktree(input.targetWorktreeId, { sidebarRevealBehavior: 'auto' })
+  }
   const launch = startStructuredAgentLaunch(input.targetWorktreeId, input.source.agent, {
     requestId: createNonSecureContextUuid(),
     executionHostId: input.targetHostId,
+    activate: stayed,
     resumeFrom: { providerSessionId: placed.sessionId },
     surfaceAddress: captureStructuredLaunchSurfaceAddress(input.targetWorktreeId),
     ...(input.draft ? { prompt: input.draft, promptDelivery: 'draft' as const } : {})
@@ -125,6 +131,7 @@ async function launchPlacedCopy(
 /** Copies the chat's exact history through the fork point to a workspace on any host (this one too,
  *  to open it as the other kind), through this client, then opens it there. False when nothing was placed, so the window stays to retry. */
 export async function runNativeChatHostFork(input: HostForkInput): Promise<boolean> {
+  const shownAtClick = useAppStore.getState().activeWorktreeId
   const targetTarget = ipcOrRuntimeTargetForHostId(input.targetHostId)
   const worktree = useAppStore
     .getState()
@@ -196,7 +203,7 @@ export async function runNativeChatHostFork(input: HostForkInput): Promise<boole
     return true
   }
   try {
-    await launchPlacedCopy(input, placed)
+    await launchPlacedCopy(input, placed, shownAtClick)
     toast.success(
       translate(
         'components.native-chat.fork.host.started',

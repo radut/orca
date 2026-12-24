@@ -16,7 +16,6 @@ export function NativeChatForkWindowWorktreeFields({
   slug,
   base,
   branch,
-  busy,
   onNameChange,
   onBaseChange
 }: {
@@ -26,7 +25,6 @@ export function NativeChatForkWindowWorktreeFields({
   base: NativeChatWorktreeForkBase
   /** The source's branch; null when the new worktree can only start from main. */
   branch: string | null
-  busy: boolean
   onNameChange: (name: string) => void
   onBaseChange: (base: NativeChatWorktreeForkBase) => void
 }): React.JSX.Element {
@@ -40,7 +38,6 @@ export function NativeChatForkWindowWorktreeFields({
         <Input
           id={`${id}-name`}
           value={name}
-          disabled={busy}
           onChange={(event) => onNameChange(event.target.value)}
         />
         {slug ? (
@@ -55,7 +52,6 @@ export function NativeChatForkWindowWorktreeFields({
       </div>
       <RadioGroup
         value={base}
-        disabled={busy}
         onValueChange={(value) => {
           if (isWorktreeForkBase(value)) {
             onBaseChange(value)

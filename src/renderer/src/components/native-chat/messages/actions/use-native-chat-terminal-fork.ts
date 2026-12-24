@@ -65,6 +65,7 @@ export function useNativeChatTerminalFork(input: {
     latest.current = input
   })
   const inFlight = useRef(false)
+  const busy = useCallback(() => inFlight.current, [])
   const [pendingItemId, setPendingItemId] = useState<string | null>(null)
   const request = useCallback(
     async (
@@ -102,7 +103,7 @@ export function useNativeChatTerminalFork(input: {
     []
   )
   const { openWorktreeFork, openWorktreeForkLatest, worktreeForkDialog } =
-    useNativeChatWorktreeForkDialog(inFlight, latestForkItemId)
+    useNativeChatWorktreeForkDialog(busy, latestForkItemId)
   const worktreeOffered = useNativeChatWorktreeForkOffered(input.worktreeId ?? '')
   // Only a Claude chat with a transcript waits to learn whether its host cuts; a recap needs no cut.
   const cutKnown = input.agent !== 'claude' || input.source === null || input.cutHost !== 'unknown'
