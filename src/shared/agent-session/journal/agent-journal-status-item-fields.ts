@@ -2,6 +2,7 @@ import type { AgentSessionForkedFromMark } from '../conversation-naming/agent-se
 import type { AgentSessionProviderContextBoundary } from '../conversation-context/agent-session-provider-context'
 import type { AgentSessionCompactionTokens } from '../conversation-context/agent-session-compaction'
 import type { AgentSessionHarnessSwitchRow } from '../lifecycle/provider-switch/agent-session-provider-switch'
+import type { AgentSessionContextHandoffRow } from '../lifecycle/provider-switch/agent-session-context-handoff'
 import type { AgentJournalTurnLifecycle } from './agent-journal-turn-lifecycle'
 import type {
   AgentJournalBoundedPayload,
@@ -34,6 +35,8 @@ export type AgentJournalStatusItemFields = {
   forkedFrom?: AgentSessionForkedFromMark
   /** On a harness-switched divider row: which harnesses the chat switched between. */
   harnessSwitch?: AgentSessionHarnessSwitchRow
+  /** On a context-handoff row: what the first turn after a switch carried. */
+  contextHandoff?: AgentSessionContextHandoffRow
   /** On a compaction divider: the context sizes the provider reported around it. */
   compaction?: AgentSessionCompactionTokens
   /** Set on a root `providerRetrying` row when the host also published live retry activity; clients hide it. */
