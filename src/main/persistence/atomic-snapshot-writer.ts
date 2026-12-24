@@ -1,13 +1,12 @@
 import { chmodSync, mkdirSync, unlinkSync } from 'node:fs'
-import { chmod, mkdir, rm } from 'node:fs/promises'
+import { chmod, mkdir, open, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { renameFileWithWindowsRetryAsync } from '../../shared/file-write/windows-retry-file-operations'
 import {
   durableWriteTempPath,
   removeStaleDurableWriteTempFiles,
   syncDirectory,
-  writeFileDurableSync,
-  writeTempFileDurable
+  writeFileDurableSync
 } from '../filesystem/durable-file-write'
 
 const STALE_WRITE_TEMP_AGE_MS = 24 * 60 * 60 * 1000
@@ -167,7 +166,14 @@ export class AtomicSnapshotWriter {
     }
     let renamed = false
     try {
-      await writeTempFileDurable(tmpFile, json, this.options.fileMode)
+      await writeFile(tmpFile, json, { encoding: 'utf-8', mode: this.options.fileMode })
+      // Fsync before rename so power loss cannot publish an empty file.
+      const handle = await open(tmpFile, 'r+')
+      try {
+        await handle.sync()
+      } finally {
+        await handle.close()
+      }
       // Set after the handle closes (Windows cannot unlink open files); a writeSync during fsync is fenced by generation.
       this.inFlightAsyncTmpFile = tmpFile
       try {
