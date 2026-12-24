@@ -1,11 +1,14 @@
 import type { CodexManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import { assertManagedAccountEmail } from '../../../shared/agent-accounts/managed-account-display-names'
+import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import type { CodexAuthIdentity } from '../credentials/codex-auth-identity'
 import { isMissingManagedCodexHome } from '../managed-homes/host-codex-managed-home-ownership'
 
 const CODEX_HOME_UNVERIFIED_MESSAGE =
   "Orca couldn't read this account's Codex folder to check who is signed in there. Nothing was removed; try again."
+// A retry reads the same login again, so this names the route that removes by ID alone.
+const CODEX_LOGIN_UNIDENTIFIED_MESSAGE =
+  "Orca can't tell from here which login this account's Codex folder holds. Nothing was removed; remove it in Settings on the computer."
 
 // Only sign-in files: the history the cleanup keeps may hold the only copy of conversations. A
 // home Orca could not confirm it owns may hold another login's, so it gets no delete instruction.
@@ -16,34 +19,57 @@ export const codexHomeLeftMessage = (home: string, removal: 'left' | 'refused'):
 
 /** The login the home holds now (a WSL row's saved email can be stale); the saved one only when the
  *  home or its auth.json is provably absent. A login without a readable email refuses. */
-export async function codexHomeEmailForRemoval(
+async function codexHomeLoginForRemoval(
   readIdentityFromHome: (home: string, accountId: string) => Promise<CodexAuthIdentity>,
   account: CodexManagedAccount
-): Promise<string> {
+): Promise<{ email: string; workspaceAccountId: string | null; onDisk: boolean }> {
   let identity: CodexAuthIdentity
   try {
     identity = await readIdentityFromHome(account.managedHomePath, account.id)
   } catch (error) {
     if (isDefinitiveAbsence(error) || isMissingManagedCodexHome(error)) {
-      return account.email
+      return { email: account.email, workspaceAccountId: null, onDisk: false }
     }
     console.warn('[codex-accounts] Could not read the managed home before removal:', error)
     throw new Error(CODEX_HOME_UNVERIFIED_MESSAGE)
   }
   if (identity.email === null) {
-    throw new Error(CODEX_HOME_UNVERIFIED_MESSAGE)
+    throw new Error(CODEX_LOGIN_UNIDENTIFIED_MESSAGE)
   }
-  return identity.email
+  return { email: identity.email, workspaceAccountId: identity.workspaceAccountId, onDisk: true }
 }
 
-/** Refuses a confirmed removal whose home now signs in another email; no expected email skips the check. */
-export async function assertCodexRemovalEmail(
+/** The confirmed login's email and, for a Codex row, its workspace ID. */
+export type CodexRemovalExpected = [email?: string, workspaceAccountId?: string | null]
+
+/** Same email, another workspace: removal would delete a login the user did not confirm. An
+ *  unknown workspace on either side can't rule that out. */
+function assertCodexRemovalWorkspace(
+  expected: string | null | undefined,
+  current: string | null
+): void {
+  if (!expected || !current) {
+    throw new Error(CODEX_LOGIN_UNIDENTIFIED_MESSAGE)
+  }
+  if (expected !== current) {
+    throw new Error(
+      'This account is now signed in to a different workspace. Nothing was removed; check it and try again.'
+    )
+  }
+}
+
+/** Refuses a confirmed removal whose home now signs in another email or workspace. */
+export async function assertCodexRemovalLogin(
   readIdentityFromHome: (home: string, accountId: string) => Promise<CodexAuthIdentity>,
   account: CodexManagedAccount,
-  expectedEmail: string | undefined
+  ...[email, workspaceAccountId]: CodexRemovalExpected
 ): Promise<void> {
-  if (expectedEmail !== undefined) {
-    const email = await codexHomeEmailForRemoval(readIdentityFromHome, account)
-    assertManagedAccountEmail(expectedEmail, () => email)
+  if (email !== undefined) {
+    const login = await codexHomeLoginForRemoval(readIdentityFromHome, account)
+    assertManagedAccountEmail(email, () => login.email)
+    // With no login on disk, removal deletes none.
+    if (login.onDisk) {
+      assertCodexRemovalWorkspace(workspaceAccountId, login.workspaceAccountId)
+    }
   }
 }
