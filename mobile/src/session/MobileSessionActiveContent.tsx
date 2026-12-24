@@ -74,7 +74,6 @@ export function MobileSessionActiveContent(props: {
     toast: toastContent,
     handleTerminalInteraction,
     handleTerminalTap,
-    browserScreencastSupported,
     openingLinkPageId: openingPage,
     showToast,
     nativeChatSendError,
@@ -222,11 +221,12 @@ export function MobileSessionActiveContent(props: {
         {/* Why: pane owns imperative frame refs; don't render a stale frame while the old stream effect cleans up. */}
         <MobileBrowserTabBody
           key={activeBrowserTab.browserPageId ?? activeBrowserTab.id}
+          hostId={hostId}
           // Starting the stream early can exhaust the guest registration timeout before create returns.
           client={openingPage && activeBrowserTab.browserPageId === openingPage ? null : client}
           worktreeId={worktreeId}
           tab={activeBrowserTab}
-          screencastSupported={browserScreencastSupported}
+          screencastSupported={controller.browserScreencastSupported}
           hostSupport={controller.browserHostSupport}
           keyboardLift={keyboardLift}
           bottomInset={controller.insets.bottom}
