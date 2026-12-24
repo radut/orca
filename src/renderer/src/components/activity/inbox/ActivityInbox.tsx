@@ -29,7 +29,7 @@ import { readBotItemsSeenVersion, subscribeBotItemsSeen } from '@/lib/bot-items-
 import { VirtualizedList } from '@/components/ui/virtualized-list'
 import { getFocusedAgentPaneKeyForWorktree } from '@/components/sidebar/workspace-card/activity/focused-agent-row-highlight'
 import type { ThreadReadFilter } from '../../../../../shared/agent-status/presentation/agents-view-thread-filters'
-import { useAllAgentPaneThreads } from '../threads/use-agent-pane-threads'
+import { useListedAgentPaneThreads } from '../threads/use-agent-pane-threads'
 import { useActivityThreadActionBindings } from '../thread-list/use-activity-thread-action-bindings'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -90,7 +90,7 @@ export default function ActivityInbox({
   setReadFilter: (filter: ThreadReadFilter) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const { storeData, allThreads } = useAllAgentPaneThreads({ inbox: true })
+  const { storeData, allThreads } = useListedAgentPaneThreads({ inbox: true })
   const allBots = useSyncExternalStore(subscribeToBotChanges, readBots)
   const botsEnabled = useAppStore(selectBotsEnabled)
   const bots = botsEnabled ? allBots : NO_BOTS
