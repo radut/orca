@@ -1,6 +1,7 @@
 import {
   createRegionalDateTimeFormat,
-  osDateTimeRegionKey
+  osDateTimeRegionKey,
+  type RegionalDateTimeFormat
 } from '../../../i18n/regional-date-time-format'
 
 const timeFormat: Intl.DateTimeFormatOptions = {
@@ -87,7 +88,7 @@ function createNativeChatMessageTimeFormatter(
       yesterday: (time: string) => string
     ): string {
       const sameDay = from.toDateString() === to.toDateString()
-      const range = (format: Intl.DateTimeFormat): string =>
+      const range = (format: RegionalDateTimeFormat): string =>
         to.getTime() - from.getTime() < 60_000 ? format.format(from) : format.formatRange(from, to)
       if (sameDay && from.toDateString() === now.toDateString()) {
         return today(range(time))

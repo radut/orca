@@ -5,6 +5,8 @@ import { isLiveObservation } from '../../workspaces/process-listing/runtime-hook
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { isChatAgentSuspension } from '../../../../shared/native-chat/agent-presence/chat-agent-watchdog-policy'
 import type { RuntimeTerminalAgentStatus } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type { RuntimeTerminalAgentStatusArgs as StatusArgs } from '../../terminal/query/runtime-terminal-agent-status-query'
+export type { StatusArgs }
 import {
   readExactAgentForeground,
   type LaunchedAgentForeground
@@ -242,8 +244,9 @@ export abstract class OrcaRuntimeWithAgentSuspension extends OrcaRuntimeWithWind
     return this.judgeStoppedProcess(ptyId)
   }
 
-  override async getTerminalAgentStatus(handle: string): Promise<RuntimeTerminalAgentStatus> {
-    const status = await super.getTerminalAgentStatus(handle)
+  override async getTerminalAgentStatus(...args: StatusArgs): Promise<RuntimeTerminalAgentStatus> {
+    const [handle] = args
+    const status = await super.getTerminalAgentStatus(...args)
     const ptyId = this.resolveLiveLeafForHandle(handle)?.ptyId
     return ptyId && (await this.judgeStoppedProcess(ptyId))
       ? { ...status, suspended: true }
