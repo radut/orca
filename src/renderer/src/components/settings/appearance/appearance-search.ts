@@ -68,7 +68,8 @@ export const getLanguageEntries = createLocalizedCatalog((): SettingsSearchEntry
         ['settings.appearance.language.portuguese', 'Português (Brasil)'],
         ['settings.appearance.language.russian', 'Русский'],
         ['settings.appearance.language.turkish', 'Türkçe'],
-        ['settings.appearance.language.german', 'Deutsch']
+        ['settings.appearance.language.german', 'Deutsch'],
+        ['settings.appearance.language.italian', 'Italiano']
       ]),
       // Index native language words in every locale so users can find their language from an unfamiliar UI.
       '语言',
@@ -80,6 +81,7 @@ export const getLanguageEntries = createLocalizedCatalog((): SettingsSearchEntry
       'Язык',
       'Dil',
       'Sprache',
+      'Lingua',
       ...searchKeywords([
         ['auto.components.settings.appearance.search.language.locale', 'locale'],
         ['auto.components.settings.appearance.search.language.i18n', 'i18n'],
