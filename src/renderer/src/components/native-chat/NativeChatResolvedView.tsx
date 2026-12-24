@@ -21,10 +21,7 @@ import { NativeChatInteractiveCard } from './prompts/NativeChatInteractiveCard'
 import type { NativeChatComposerHandle } from './composer/native-chat-composer-types'
 import { approvalHoldsComposer } from '../../../../shared/native-chat/input/native-chat-interactive-prompt'
 import { nativeChatAskRequiresTerminal } from '../../../../shared/native-chat/native-chat-agent-support'
-import {
-  useNativeChatTerminalPromptCard,
-  useScreenChoiceGuardedSend
-} from './prompts/use-native-chat-interactive-prompt-card'
+import * as terminalPromptCard from './prompts/use-native-chat-interactive-prompt-card'
 import { NativeChatPromptStrip } from './prompts/NativeChatPromptCollapse'
 import { NativeChatEmptyState } from './host-access/NativeChatEmptyState'
 import { useNativeChatInteractiveSend } from './session/terminal/send/use-native-chat-interactive-send'
@@ -191,7 +188,7 @@ export function NativeChatResolvedView({
     promptCard,
     presentation: promptCardPresentation,
     actionKey
-  } = useNativeChatTerminalPromptCard({
+  } = terminalPromptCard.useNativeChatTerminalPromptCard({
     paneKey,
     targetPtyId,
     runtimeEnvironmentId,
@@ -207,11 +204,15 @@ export function NativeChatResolvedView({
   })
   const { card: shownPromptCard, collapsedCard } = promptCardPresentation
   const mountedPromptCard = shownPromptCard ?? collapsedCard
-  const promptCardSend = useScreenChoiceGuardedSend(
+  const promptCardSend = terminalPromptCard.useScreenChoiceGuardedSend(
     interactiveSend,
     mountedPromptCard,
     readTerminalScreen
   )
+  // A transcript card only appears once its read settles, so an absent card is unknown until then.
+  const memoryKey = mountedPromptCard && promptCardPresentation.occurrenceKey
+  const settled = canSend && !agentPresence.exited && session.readPhase === 'ready'
+  const promptCardMemory = terminalPromptCard.useNativeChatPromptCardMemory(memoryKey, settled)
   const composerReady = shownPromptCard === null && targetPtyId !== null && canSend
   const pendingMessages = useMemo(
     () => pendingSendsAsMessages(pending, sessionAfterCommandBoundaries.messages, sendWorkingEpoch),
@@ -368,6 +369,7 @@ export function NativeChatResolvedView({
                 key={actionKey}
                 card={mountedPromptCard}
                 send={promptCardSend}
+                memory={promptCardMemory}
                 requiresTerminal={nativeChatAskRequiresTerminal(agent)}
                 onAnswerInTerminal={onSwitchToTerminal}
                 onDismiss={promptCardPresentation.dismiss}

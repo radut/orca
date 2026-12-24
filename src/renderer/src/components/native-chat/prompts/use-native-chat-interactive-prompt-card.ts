@@ -183,3 +183,5 @@ export function useNativeChatTerminalPromptCard(args: {
       : (presentation.occurrenceKey ?? 'prompt')
   return { promptCard, presentation, actionKey }
 }
+
+export { useNativeChatPromptCardMemory } from './use-native-chat-prompt-card-memory'
