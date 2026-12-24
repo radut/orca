@@ -28,6 +28,7 @@ import {
   type WorkspaceSettleReceipt
 } from './workspace-archive-seal'
 import { restoreWorkspaceHere, type WorkspaceRestoreReceipt } from './workspace-archive-restore'
+import { recordWorkspaceMoveOrigin } from './workspace-move-origins'
 
 const DESCRIBE_TIMEOUT_MS = 30_000
 const SEAL_TIMEOUT_MS = 300_000
@@ -208,6 +209,12 @@ async function runWorkspaceMove(
       here: () => restoreWorkspaceHere(runtime, restoreParams)
     })
     finishTaskMove(db, taskId, move.generation, restored.worktreeId)
+    await recordWorkspaceMoveOrigin({
+      from: source?.environmentId ?? null,
+      worktreeId: place.worktreeId,
+      to: target?.environmentId ?? null,
+      movedWorktreeId: restored.worktreeId
+    })
     const chats = await moveChatsInto(params, ctx, place, restored)
     const warnings = chats.failed.length > 0 ? [chatsLeftWarning(chats.failed.length)] : []
     if (place.stayingChats > 0) {

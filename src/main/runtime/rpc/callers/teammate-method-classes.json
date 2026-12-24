@@ -1521,6 +1521,7 @@
     "orchestration.chatArchiveSettle",
     "orchestration.workspaceMove",
     "orchestration.workspaceMoveDescribe",
+    "orchestration.workspaceMoveOrigin",
     "orchestration.workspaceMovePrecheck",
     "orchestration.workspaceArchiveSeal",
     "orchestration.workspaceArchiveRestore",
