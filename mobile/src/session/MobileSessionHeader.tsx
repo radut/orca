@@ -14,6 +14,7 @@ import {
 } from './MobileSessionHeaderMoreMenu'
 import { mobileSessionHeaderMenuScopeKey } from './mobile-header-menu-target'
 import { MobileSessionTitleBlock } from './MobileSessionTitleBlock'
+import { MobileHostRunChip } from '../fleet/MobileHostRunChip'
 import { MobileSessionTabMark } from './tabs/MobileSessionTabMark'
 import { MobileSessionTabsButton } from './tabs/MobileSessionTabsButton'
 import { isForkedChatTab } from './tabs/mobile-session-tab-rows'
@@ -171,6 +172,7 @@ export function MobileSessionHeader({
       forked={isForkedChatTab(active.tab)}
       leading={<MobileSessionTabMark row={active} size={16} />}
       subtitle={connectionIssue ? terminalSummary : place}
+      hostChip={connectionIssue || !hostId ? undefined : <MobileHostRunChip hostId={hostId} />}
       status={connectionIssue ? statusDot : null}
       accessibilityLabel={
         isForkedChatTab(active.tab) ? mobileForkAccessibleName(active.title, t) : active.title
