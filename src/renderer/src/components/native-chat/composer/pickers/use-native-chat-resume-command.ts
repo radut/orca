@@ -1,12 +1,7 @@
 import { useCallback, useContext, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { translate } from '@/i18n/i18n'
-import type { Translate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
-import type { SlashCommandSuggestion } from '../../../../../../shared/native-chat/input/commands/native-chat-slash-commands'
-import {
-  NATIVE_CHAT_RESUME_COMMAND,
-  withNativeChatOrcaCommands
-} from '../../../../../../shared/native-chat/input/commands/native-chat-orca-commands'
+import { NATIVE_CHAT_RESUME_COMMAND } from '../../../../../../shared/native-chat/input/commands/native-chat-orca-commands'
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import { isAiVaultAgent } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import { selectAiVaultPanelWorkspace } from '@/components/right-sidebar/ai-vault/scope/ai-vault-panel-workspace'
@@ -19,6 +14,7 @@ import {
   writeNativeChatComposerText,
   type NativeChatComposerInput
 } from '../editor/native-chat-composer-input'
+import { agentSessionSkillReloadPendingNotice } from '../../../../../../shared/agent-session/view/agent-session-skill-reload-notice'
 import { NativeChatSessionHistoryScopeContext } from '../../native-chat-session-history-scope'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
 
@@ -27,45 +23,7 @@ const FORK_DRAFT_MATCH = /^\s*\/fork(?:\s|$)/i
 const MCP_DRAFT = /^\/mcp\s*$/i
 const EXPORT_DRAFT = /^\/export(?:\s+([\s\S]*))?$/i
 const EXPORT_DRAFT_MATCH = /^\s*\/export(?:\s|$)/i
-
-/** Orca’s /resume, /usage, /fork and /export rows in this app’s words. */
-export function withNativeChatResumeCommand(
-  commands: readonly SlashCommandSuggestion[],
-  accountUsage = false,
-  fork = false,
-  t: Translate = translate,
-  exportMarkdown = false
-): SlashCommandSuggestion[] {
-  return withNativeChatOrcaCommands(commands, {
-    resume: t('components.native-chat.resumeCommand.description', 'Open Agent Session History'),
-    resumeArgumentHint: t('components.native-chat.resumeCommand.argumentHint', '[search]'),
-    ...(accountUsage
-      ? {
-          usage: t(
-            'components.native-chat.usage.description',
-            'Show account and usage for this chat'
-          )
-        }
-      : {}),
-    ...(fork
-      ? {
-          fork: t(
-            'components.native-chat.fork.commandDescription',
-            'Fork this chat from its latest response'
-          )
-        }
-      : {}),
-    ...(exportMarkdown
-      ? {
-          export: t(
-            'components.native-chat.markdownExport.commandDescription',
-            'Export this chat as Markdown'
-          ),
-          exportArgumentHint: t('components.native-chat.markdownExport.argumentHint', '[file name]')
-        }
-      : {})
-  })
-}
+const RELOAD_DRAFT = /^\/reload\s*$/i
 
 /** Parse optional /resume search text using host command syntax; null for other drafts. */
 export function parseNativeChatResumeDraft(draft: string): string | null {
@@ -84,6 +42,8 @@ export type NativeChatResumeCommand = {
   interceptPick: <TItem extends NativeChatPickerItem>(
     pick: (item: TItem) => void
   ) => (item: TItem) => void
+  /** `/reload`, where the host's agent re-reads skills in place. */
+  reload?: () => void
 }
 
 /** In a structured chat, `/resume [search]` opens its Session History and `/fork` forks it; neither
@@ -92,7 +52,7 @@ export function useNativeChatResumeCommand(args: {
   structuredTransport:
     | Pick<
         NativeChatStructuredComposerTransport,
-        'worktreeId' | 'accountUsage' | 'fork' | 'mcpPanel' | 'exportMarkdown'
+        'worktreeId' | 'accountUsage' | 'fork' | 'mcpPanel' | 'exportMarkdown' | 'reloadSkills'
       >
     | undefined
   agent: AgentType
@@ -120,6 +80,7 @@ export function useNativeChatResumeCommand(args: {
   const fork = structuredTransport?.fork
   const mcp = structuredTransport?.mcpPanel
   const exportMarkdown = structuredTransport?.exportMarkdown
+  const reloadSkills = structuredTransport?.reloadSkills
   const openPanel = useCallback(
     (draft: string, panel: { open: () => void } | undefined): void => {
       const rest = draft.replace(/^\/\S+\s*/, '')
@@ -178,6 +139,21 @@ export function useNativeChatResumeCommand(args: {
     },
     [exportMarkdown, setActiveSuggestion, setCaret, setDraft, setNotice, textareaRef]
   )
+
+  const runReload = useCallback((): void => {
+    if (!reloadSkills) {
+      return
+    }
+    setDraft('')
+    setCaret(0)
+    setActiveSuggestion(0)
+    const input = textareaRef.current
+    if (input) {
+      writeNativeChatComposerText(input, '', 0)
+    }
+    setNotice(agentSessionSkillReloadPendingNotice(translate))
+    void reloadSkills().then(setNotice)
+  }, [reloadSkills, setActiveSuggestion, setCaret, setDraft, setNotice, textareaRef])
 
   const open = useCallback(
     (search: string): void => {
@@ -240,10 +216,11 @@ export function useNativeChatResumeCommand(args: {
         (usage !== undefined && /^\/usage\s*$/i.test(draft)) ||
         // Before goal mode too, so `/mcp` never becomes an objective.
         (mcp !== undefined && MCP_DRAFT.test(draft)) ||
+        (reloadSkills !== undefined && RELOAD_DRAFT.test(draft)) ||
         (fork !== undefined && FORK_DRAFT_MATCH.test(draft)) ||
         (exportMarkdown !== undefined && EXPORT_DRAFT_MATCH.test(draft))) &&
       !isPickedSkill(draft),
-    [exportMarkdown, fork, isPickedSkill, mcp, structured, usage]
+    [exportMarkdown, fork, isPickedSkill, mcp, reloadSkills, structured, usage]
   )
   const consume = useCallback(
     (draft: string): boolean => {
@@ -254,6 +231,8 @@ export function useNativeChatResumeCommand(args: {
         openPanel(draft, usage)
       } else if (MCP_DRAFT.test(draft)) {
         openPanel(draft, mcp)
+      } else if (RELOAD_DRAFT.test(draft)) {
+        runReload()
       } else if (fork && FORK_DRAFT.test(draft.trim())) {
         runFork(draft)
       } else if (exportMarkdown && EXPORT_DRAFT.test(draft.trim())) {
@@ -263,7 +242,7 @@ export function useNativeChatResumeCommand(args: {
       }
       return true
     },
-    [exportMarkdown, fork, matchesDraft, mcp, open, openPanel, runExport, runFork, usage]
+    [exportMarkdown, fork, matchesDraft, mcp, open, openPanel, runExport, runFork, runReload, usage]
   )
 
   const interceptPick = useCallback(
@@ -276,6 +255,7 @@ export function useNativeChatResumeCommand(args: {
             item.name !== 'resume' &&
             !(item.name === 'usage' && usage) &&
             !(item.name === 'mcp' && mcp) &&
+            !(item.name === 'reload' && reloadSkills) &&
             !(item.name === 'fork' && fork) &&
             !(item.name === 'export' && exportMarkdown)
           ) {
@@ -285,6 +265,10 @@ export function useNativeChatResumeCommand(args: {
           clearSkillOrigin()
           if (item.name === 'usage' || item.name === 'mcp') {
             openPanel(textareaRef.current?.value ?? '', item.name === 'usage' ? usage : mcp)
+            return
+          }
+          if (item.name === 'reload') {
+            runReload()
             return
           }
           // The picked token may be partial (`/fo`) with text already typed past it.
@@ -311,12 +295,14 @@ export function useNativeChatResumeCommand(args: {
       mcp,
       open,
       openPanel,
+      reloadSkills,
       runExport,
       runFork,
+      runReload,
       textareaRef,
       usage
     ]
   )
 
-  return { consume, interceptPick, matchesDraft }
+  return { consume, interceptPick, matchesDraft, ...(reloadSkills ? { reload: runReload } : {}) }
 }

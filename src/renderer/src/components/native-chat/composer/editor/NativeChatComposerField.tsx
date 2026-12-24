@@ -69,6 +69,7 @@ export function NativeChatComposerField({
   pickerListboxId,
   onChoosePickerItem,
   onRetrySkills,
+  onReloadSkills,
   onChooseMentionFile,
   onHoverMentionOption,
   onRemoveImageAttachment,
@@ -241,6 +242,7 @@ export function NativeChatComposerField({
             listboxId={pickerListboxId}
             onChooseItem={onChoosePickerItem}
             onRetrySkills={onRetrySkills}
+            onReloadSkills={onReloadSkills}
             onChooseMention={onChooseMentionFile}
             onHoverMention={onHoverMentionOption}
           />
