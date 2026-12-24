@@ -36,7 +36,7 @@ export function isWorktreeActive(
 }
 
 // Older hosts omit the main-worktree flag; use the legacy branch heuristic.
-function guessDefaultBranchWorkspace(w: Worktree): boolean {
+export function guessDefaultBranchWorkspace(w: Worktree): boolean {
   if (w.isMainWorktree !== undefined) {
     return w.isMainWorktree && w.branch.trim() !== ''
   }
