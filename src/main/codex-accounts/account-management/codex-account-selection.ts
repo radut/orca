@@ -15,7 +15,7 @@ import { codexAuthIdentityContradictsAccount } from '../credentials/codex-auth-i
 import { hasStoredCodexSubscription } from '../credentials/managed-codex-auth-readiness'
 import type { CodexAccountServiceLifecycle } from './codex-account-service-types'
 import { toCodexManagedAccountSummary } from './codex-account-service-types'
-import type { CodexRemovalExpected } from './codex-removal-identity'
+import type { CodexRemovalExpected, CodexRemovalHome } from './codex-removal-identity'
 import { assertCodexRemovalLogin, codexHomeLeftMessage } from './codex-removal-identity'
 import type { ManagedHomeRemoval } from '../managed-homes/codex-managed-home-lifecycle'
 import {
@@ -50,11 +50,8 @@ type CodexAccountSelectionDependencies = {
     expectedAccountId: string,
     validate?: (auth: string) => boolean
   ) => ResolvedCodexIdentity
-  /** Ownership-checked read of any home, WSL included. */
-  readIdentityFromHome: (
-    managedHomePath: string,
-    expectedAccountId: string
-  ) => Promise<ResolvedCodexIdentity>
+  /** Ownership-checked reads of any home, WSL included, for a confirmed removal. */
+  removalHome: CodexRemovalHome
   /** False when the home could stay on disk with its sign-in. */
   removeManagedHome: (
     candidatePath: string,
@@ -99,31 +96,22 @@ export class CodexAccountSelection {
   /** Refuses a confirmed removal whose row vanished or now signs in another email or workspace. */
   async assertRemovalEmail(accountId: string, ...expected: CodexRemovalExpected) {
     const account = this.requireAccount(accountId)
-    await assertCodexRemovalLogin(this.dependencies.readIdentityFromHome, account, ...expected)
+    await assertCodexRemovalLogin(this.dependencies.removalHome, account, ...expected)
   }
 
   async remove(accountId: string, ...expected: CodexRemovalExpected) {
     await this.assertRemovalEmail(accountId, ...expected)
     const account = this.requireAccount(accountId)
     const settings = this.dependencies.store.getSettings()
-    const nextAccounts = settings.codexManagedAccounts.filter((entry) => entry.id !== accountId)
     const previousSelection = normalizeCodexRuntimeSelection(settings)
     const nextSelection = removeCodexAccountIdFromSelection(previousSelection, accountId)
     const nextActiveId =
       settings.activeCodexManagedAccountId === accountId ? null : nextSelection.host
-    const names = withManagedAccountDisplayName(
-      settings.managedAccountDisplayNames,
-      'codex',
-      accountId,
-      null
-    )
 
     this.dependencies.rateLimits.deleteAccountReadings?.('codex', accountId)
     this.saveSettings({
-      codexManagedAccounts: nextAccounts,
       activeCodexManagedAccountId: nextActiveId,
-      activeCodexManagedAccountIdsByRuntime: nextSelection,
-      ...(names ? { managedAccountDisplayNames: names } : {})
+      activeCodexManagedAccountIdsByRuntime: nextSelection
     })
     this.dependencies.runtimeHome.syncForCurrentSelection()
     // Why: refresh blanks active usage bars, so run it only if a lane's selection changed (#24942).
@@ -135,10 +123,22 @@ export class CodexAccountSelection {
       this.dependencies.lifecycle.onHostSystemDefaultSelected?.()
     }
 
+    // The row goes only after its home's cleanup ran, so an interrupted removal can be retried.
     const homeRemoval = await this.dependencies.removeManagedHome(
       account.managedHomePath,
       account.id
     )
+    const latest = this.dependencies.store.getSettings()
+    const names = withManagedAccountDisplayName(
+      latest.managedAccountDisplayNames,
+      'codex',
+      accountId,
+      null
+    )
+    this.saveSettings({
+      codexManagedAccounts: latest.codexManagedAccounts.filter((entry) => entry.id !== accountId),
+      ...(names ? { managedAccountDisplayNames: names } : {})
+    })
     this.dependencies.rateLimits.evictInactiveCodexCache(accountId)
     this.dependencies.rateLimits.deleteAccountReadings?.('codex', accountId)
     try {
