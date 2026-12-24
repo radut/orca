@@ -1,4 +1,3 @@
-import { RefreshCw } from 'lucide-react-native'
 import type { AgentSessionResurrection } from '../../../../../src/shared/agent-session/lifecycle/agent-session-resurrection'
 import type { Translate } from '../../../i18n/mobile-i18n'
 import { formatEventTime } from '../../../i18n/event-time-format'
@@ -71,7 +70,6 @@ export function mobileNativeChatResurrectAction(
   }
   return {
     label: t('chat.resurrection.resurrectNow', 'Resurrect now'),
-    icon: RefreshCw,
     onPress: view.resurrectNow,
     pending: view.pending || view.resurrection.trying === true,
     accessibilityHint: t(
