@@ -239,6 +239,8 @@ export type PersistedUIState = {
   manuallyUnreadTurnsByPaneKey?: Record<string, number>
   /** When each pane was snoozed; the host drops the stamp when the agent next finishes or asks for input. */
   snoozedAtByPaneKey?: Record<string, number>
+  /** When each pane was hidden from the lists; kept until Show hidden. */
+  hiddenAtByPaneKey?: Record<string, number>
   /** Each workspace teammate's own three Activity marks above, by Orca account; the owner's stay above. */
   teammateActivityMarks?: Record<
     string,
@@ -247,6 +249,7 @@ export type PersistedUIState = {
       activityClearedAtByPaneKey?: Record<string, number>
       manuallyUnreadTurnsByPaneKey?: Record<string, number>
       snoozedAtByPaneKey?: Record<string, number>
+      hiddenAtByPaneKey?: Record<string, number>
     }
   >
   /** User-hidden setup-guide sidebar entry; a reversible declutter pref (Help menu stays available), not completion. */

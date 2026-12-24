@@ -223,7 +223,8 @@ describe('worktree.ps rows with no desktop window', () => {
           ...kv('lead:1', marks.parentCleared)
         },
         manuallyUnreadTurnsByPaneKey: kv(PANE, marks.manual),
-        snoozedAtByPaneKey: {}
+        snoozedAtByPaneKey: {},
+        hiddenAtByPaneKey: {}
       }
     })
     return summary.agents?.find((r) => r.paneKey === PANE)?.activity

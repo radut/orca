@@ -5,10 +5,12 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
+import { ShowHiddenAgentsMenuItem } from '@/components/activity/thread-list/show-hidden-agents-menu-item'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { DEFAULT_THREAD_ROW_DISPLAY } from '../../../../../shared/settings/thread-row-display'
@@ -58,6 +60,8 @@ export function ThreadDisplayMenu() {
             {name}
           </DropdownMenuCheckboxItem>
         ))}
+        <DropdownMenuSeparator />
+        <ShowHiddenAgentsMenuItem />
       </DropdownMenuContent>
     </DropdownMenu>
   )

@@ -91,6 +91,12 @@ export function updatePersistedUI(
       Date.now()
     )
   }
+  if (durableUpdates.hiddenAtByPaneKey !== undefined) {
+    durableUpdates.hiddenAtByPaneKey = capActivityReadMarks(
+      durableUpdates.hiddenAtByPaneKey,
+      Date.now()
+    )
+  }
   const activeViewChanged = operations.setActiveView(activeView)
   if (Object.keys(durableUpdates).length === 0) {
     if (activeViewChanged) {

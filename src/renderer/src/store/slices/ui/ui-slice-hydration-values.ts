@@ -163,11 +163,13 @@ export function hydrateAgentReadState(
   | 'activityClearedAtByPaneKey'
   | 'manuallyUnreadTurnsByPaneKey'
   | 'snoozedAtByPaneKey'
+  | 'hiddenAtByPaneKey'
 > {
   return {
     acknowledgedAgentsByPaneKey: readPaneKeyTimestampRecord(ui.acknowledgedAgentsByPaneKey),
     activityClearedAtByPaneKey: readPaneKeyTimestampRecord(ui.activityClearedAtByPaneKey),
     manuallyUnreadTurnsByPaneKey: readPaneKeyTimestampRecord(ui.manuallyUnreadTurnsByPaneKey),
-    snoozedAtByPaneKey: readPaneKeyTimestampRecord(ui.snoozedAtByPaneKey)
+    snoozedAtByPaneKey: readPaneKeyTimestampRecord(ui.snoozedAtByPaneKey),
+    hiddenAtByPaneKey: readPaneKeyTimestampRecord(ui.hiddenAtByPaneKey)
   }
 }
