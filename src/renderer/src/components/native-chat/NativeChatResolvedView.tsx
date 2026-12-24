@@ -68,7 +68,7 @@ export function NativeChatResolvedView({
   terminalTabId,
   ownsTabWideLaunchDraft,
   onSwitchToTerminal,
-  readTerminalScreen,
+  terminalScreen,
   readTerminalDraft,
   contextMenuActions
 }: NativeChatResolvedViewProps): React.JSX.Element {
@@ -199,15 +199,15 @@ export function NativeChatResolvedView({
     transcriptSettled: session.readPhase === 'ready',
     // An answer typed after the agent exited would run in the shell.
     canSend: canSend && !agentPresence.exited,
-    // A hidden pane stops reading its screen; the poll resumes when it is shown.
-    ...(readTerminalScreen && isVisible ? { readTerminalScreen } : {})
+    // A hidden pane stops reading its screen.
+    terminalScreen: isVisible ? terminalScreen : undefined
   })
   const { card: shownPromptCard, collapsedCard } = promptCardPresentation
   const mountedPromptCard = shownPromptCard ?? collapsedCard
   const promptCardSend = terminalPromptCard.useScreenChoiceGuardedSend(
     interactiveSend,
     mountedPromptCard,
-    readTerminalScreen
+    terminalScreen
   )
   // A transcript card only appears once its read settles, so an absent card is unknown until then.
   const memoryKey = mountedPromptCard && promptCardPresentation.occurrenceKey
