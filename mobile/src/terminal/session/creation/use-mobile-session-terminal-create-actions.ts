@@ -20,6 +20,7 @@ import { useMobileTerminalCreateRouteOwner } from './use-mobile-terminal-create-
 import { launchMobileSessionQuickCommand } from '../../quick-commands/mobile-session-quick-command-launch'
 import type { TerminalQuickCommand } from '../../../../../src/shared/terminal/quick-commands/terminal-quick-command-types'
 import {
+  chatForkRequestSource,
   requestMobileSessionTerminalCreate,
   type MobileSessionTerminalCreateOptions
 } from './mobile-session-terminal-create-request'
@@ -100,9 +101,8 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionTermin
       return sourceOutcome('busy')
     }
     // Use a compact idempotency key so reconnect retries resolve the same terminal within schema length limits.
-    const clientMutationId = `mobile-create:${Date.now().toString(36)}-${Math.random()
-      .toString(36)
-      .slice(2, 10)}`
+    const nonce = Math.random().toString(36).slice(2, 10)
+    const clientMutationId = `mobile-create:${Date.now().toString(36)}-${nonce}`
     creatingTerminalRef.current = clientMutationId
 
     setCreating(true)
@@ -166,7 +166,7 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionTermin
         agent,
         options,
         shell: options?.shell,
-        ...(sourceFork ? { sourceChatFork: { sessionId: sourceFork.sessionId } } : {}),
+        ...(sourceFork ? { sourceChatFork: chatForkRequestSource(sourceFork) } : {}),
         viewMode:
           sourceFork || options?.terminalView ? undefined : await hostViewModeForNewAgentTab(agent)
       })

@@ -119,7 +119,9 @@ export function mobileChatForkTabPlacement(
 export async function forkMobileStructuredChat(
   scope: MobileStructuredChatForkScope,
   agent: TuiAgent,
-  forkFrom: StructuredAgentSessionForkSource
+  forkFrom: StructuredAgentSessionForkSource,
+  /** Another agent's fork: a fresh chat whose first message recaps this one. */
+  recap?: string
 ): Promise<void> {
   const agentName = TUI_AGENT_DISPLAY_NAMES[agent]
   const { client } = scope
@@ -134,13 +136,22 @@ export async function forkMobileStructuredChat(
   // Arm before requesting so later user tab picks supersede the fork.
   scope.pendingSelectionRef.current = launchedSelection(lock, {}, null)
   try {
-    const result = await forkMobileStructuredAgentSession(
-      client,
-      scope.worktreeId,
-      agent,
-      forkFrom,
-      tabPlacement
-    )
+    const result = recap
+      ? await createMobileStructuredAgentSession(
+          client,
+          scope.worktreeId,
+          agent,
+          undefined,
+          tabPlacement,
+          recap
+        )
+      : await forkMobileStructuredAgentSession(
+          client,
+          scope.worktreeId,
+          agent,
+          forkFrom,
+          tabPlacement
+        )
     if (result.kind === 'created') {
       scope.pendingSelectionRef.current = withLaunchReply(scope.pendingSelectionRef.current, lock, {
         sessionId: result.sessionId
@@ -149,7 +160,8 @@ export async function forkMobileStructuredChat(
     } else if (result.kind === 'unknown') {
       reportLaunchError(scope, mobileChatForkCopy.unconfirmed(agentName))
     } else {
-      reportLaunchError(scope, mobileChatForkCopy.failed(agentName, result.message))
+      const detail = result.kind === 'failed' ? result.message : mobileChatForkCopy.unsupported()
+      reportLaunchError(scope, mobileChatForkCopy.failed(agentName, detail))
     }
   } catch {
     reportLaunchError(scope, mobileChatForkCopy.unconfirmed(agentName))
@@ -291,5 +303,10 @@ const mobileChatForkCopy = {
     translate('chat.fork.failed', "{{agent}} couldn't fork this chat. {{detail}}", {
       agent,
       detail
-    })
+    }),
+  unsupported: () =>
+    translate(
+      'chat.fork.unsupported',
+      'This host runs an older Orca. Update Orca on the host, then try again.'
+    )
 }
