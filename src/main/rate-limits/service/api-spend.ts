@@ -43,7 +43,9 @@ const apiSpendSchema = lazyZodSchema(() =>
     costUsd: z.number().finite().nonnegative().nullable(),
     partlyUnpriced: z.boolean(),
     tokens: z.number().finite().nonnegative(),
-    pricesKnown: z.boolean()
+    pricesKnown: z.boolean(),
+    month: z.string().max(7).optional(),
+    monthCostUsd: z.number().finite().nonnegative().nullable().optional()
   })
 )
 
@@ -139,6 +141,8 @@ export function isSameApiSpend(
       a.costUsd === b.costUsd &&
       a.partlyUnpriced === b.partlyUnpriced &&
       a.tokens === b.tokens &&
-      a.pricesKnown === b.pricesKnown)
+      a.pricesKnown === b.pricesKnown &&
+      a.month === b.month &&
+      a.monthCostUsd === b.monthCostUsd)
   )
 }
