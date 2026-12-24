@@ -111,7 +111,6 @@ export abstract class OrcaRuntimeWithSleepResolvedWorktreeTerminals extends Orca
         pendingPtyIds.add(ptyId)
         terminalHandlesByPtyId[ptyId] = this.getTerminalHandlesForPtyId(ptyId)
       }
-      const liveTerminalHandles = handlesOf(livePtyIds)
       this.terminalSleepStateByHostWorktree.set(key, {
         worktreeId: listWorkspaceId,
         generation,
@@ -126,7 +125,7 @@ export abstract class OrcaRuntimeWithSleepResolvedWorktreeTerminals extends Orca
         generation,
         phase: 'started',
         ptyIds: [...livePtyIds].sort(),
-        terminalHandles: liveTerminalHandles
+        terminalHandles: handlesOf(livePtyIds)
       })
       if (committedPtyIds.size > 0) {
         this.emitClientEvent({
@@ -139,14 +138,13 @@ export abstract class OrcaRuntimeWithSleepResolvedWorktreeTerminals extends Orca
         })
       }
       if (livePtyIds.size === 0) {
-        const terminalHandles = handlesOf(committedPtyIds)
         this.terminalSleepStateByHostWorktree.set(key, {
           worktreeId: listWorkspaceId,
           generation,
           phase: 'sleeping',
           ...(workerRelease && !priorPartialState ? { workerRelease } : {}),
           ptyIds: [...committedPtyIds].sort(),
-          terminalHandles,
+          terminalHandles: handlesOf(committedPtyIds),
           terminalHandlesByPtyId
         })
         fullyCommitted = true
@@ -154,6 +152,10 @@ export abstract class OrcaRuntimeWithSleepResolvedWorktreeTerminals extends Orca
       }
       // Why before the stop: a PTY's exit clears its hook rows, and with them the session ids.
       const resumeCapture = await this.sleepResumeRecords.capture(listWorkspaceId, livePtyIds)
+      // Why again: a viewer can attach during the capture; the finally cancels the started sleep.
+      if (stillWanted && !stillWanted()) {
+        return sleptNothing(livePtyIds)
+      }
       const ptyController = this.ptyController
       if (!ptyController?.stopAndWait) {
         throw new Error('terminal_worktree_sleep_unavailable')
