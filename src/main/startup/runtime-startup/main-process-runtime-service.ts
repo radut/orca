@@ -1,3 +1,4 @@
+import { bindAgentLoginNotices } from '../../agent-logins/agent-login-slot-registry'
 import {
   desktopWorkspaceSleepPlatform,
   installDesktopWorkspaceVmWaker
@@ -206,6 +207,10 @@ export function initializeMainProcessRuntime(
     desktopHost: deps.desktopHost
   })
   runtime.startupWorkerAuthority.begin()
+  bindAgentLoginNotices(
+    (notice) => runtime.dispatchOwnerNotice(notice, store.getSettings().notifications),
+    (agent) => runtime.hasRunningAccountTerminal(agent)
+  )
   const pairedServerAskRemoval = () =>
     import('../../runtime/orchestration/federation/paired-server-asks/paired-server-ask-removal')
   // Best effort while the credential still exists: what is owed goes back and the server hears it.

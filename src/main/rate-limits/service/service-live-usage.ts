@@ -17,6 +17,7 @@ import {
   type ClaudeLiveUsageWindowKind
 } from '../providers/claude/claude-live-usage-session-reports'
 import { isSameUsageSlot } from '../../../shared/agent-usage/rate-limits/account-usage-observations'
+import { usesLinkedLogin } from '../../agent-logins/agent-login-selection-route'
 import {
   liveUsageHomeKey,
   type LiveUsageAccountResolver,
@@ -30,6 +31,10 @@ export abstract class RateLimitServiceLiveUsage extends RateLimitServiceFetchTar
   protected resolveLiveUsageAccount: LiveUsageAccountResolver = () => undefined
 
   ingestLiveClaudeRateLimits(event: ClaudeStatusLineRateLimits): void {
+    // The default directory survives a link switch, but a statusline post has no account ID.
+    if (this.claudeFetchTarget.runtime === 'host' && usesLinkedLogin('claude')) {
+      return
+    }
     this.acceptLiveClaudeRateLimits(event)
   }
 

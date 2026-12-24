@@ -12,11 +12,11 @@ import {
 } from './antigravity-target-usage-read'
 import { hostSystemDefaultUsageId } from '../../../shared/agent-accounts/host-system-default-usage'
 import { RuntimeTargetUsageReader } from './runtime-target-usage-reader'
-import { RateLimitServiceAccountRefresh } from './service-account-refresh'
+import { RateLimitServiceLinkedAccountRefresh } from './service-linked-account-refresh'
 
 const ANTIGRAVITY_TARGET_KEY_RESOLVE_TIMEOUT_MS = 10_000
 
-export abstract class RateLimitServiceTargetUsageRead extends RateLimitServiceAccountRefresh {
+export abstract class RateLimitServiceTargetUsageRead extends RateLimitServiceLinkedAccountRefresh {
   private readonly runtimeTargetUsage = new RuntimeTargetUsageReader({
     providerUsageAbortSignal: (provider) => this.providerUsageAbortSignal(provider),
     isProviderUsageEnabled: (provider) => this.isProviderUsageEnabled(provider),
@@ -26,6 +26,7 @@ export abstract class RateLimitServiceTargetUsageRead extends RateLimitServiceAc
     shouldAllowClaudePtyFallback: (preparation) => this.shouldAllowClaudePtyFallback(preparation),
     shouldAllowClaudeUsagePanelSupplement: () => this.shouldAllowClaudeUsagePanelSupplement(),
     resolveCodexHome: (target) => this.resolveCodexHome(target),
+    codexHomeFetchOptions: (home) => this.codexHomeFetchOptions(home),
     getMissingWslCodexHomeResult: (target) => this.getMissingWslCodexHomeResult(target)
   })
 
