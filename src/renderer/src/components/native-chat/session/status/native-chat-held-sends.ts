@@ -1,8 +1,17 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useSyncExternalStore
+} from 'react'
 import { subscribeToNativeChatComposerDraft } from '../../drafts/native-chat-composer-draft-store'
 import { nativeChatPastedTextAdmission } from '../../paste/native-chat-composer-pasted-text-references'
 
 const EMPTY: readonly string[] = []
+/** A refused send (a session option still being applied) is tried again this much later, not in a loop. */
+const REFUSED_RETRY_MS = 2_000
 const heldByPane = new Map<string, readonly string[]>()
 const listeners = new Set<() => void>()
 
@@ -69,11 +78,14 @@ export function useDeliverNativeChatHeldSends(
   send: (retry: { text: string }) => boolean
 ): void {
   const held = useNativeChatHeldSends(paneKey)
-  // A send the composer refused waits for the next block-and-return, so a refusal cannot spin.
+  // The latest sender, read when a send runs: a draft edit replaces it and must not restart the retry pause.
+  const sendNow = useEffectEvent(send)
+  // A send the composer refused is tried again after a pause, a paste settling or the next block-and-return, so a
+  // refusal cannot spin.
   const stalled = useRef(false)
+  const [retry, setRetry] = useState(0)
   // A paste still saving in the composer refuses every send; its end is a return too.
   const pasteWait = useRef<(() => void) | null>(null)
-  const [pastesSettled, setPastesSettled] = useState(0)
   const endPasteWait = useCallback(() => {
     pasteWait.current?.()
     pasteWait.current = null
@@ -83,28 +95,38 @@ export function useDeliverNativeChatHeldSends(
     if (blocked) {
       stalled.current = false
       endPasteWait()
-      return
+      return undefined
     }
-    if (held.length === 0 || stalled.current) {
-      return
+    if (held.length === 0) {
+      return undefined
     }
-    const texts = takeNativeChatHeldSends(paneKey)
-    const unsent = texts.filter((text) => !send({ text }))
-    if (unsent.length > 0) {
-      stalled.current = true
-      // A paste saving, or one that failed until the user removes or repairs it, refuses every send.
-      if (nativeChatPastedTextAdmission(paneKey) !== null) {
-        endPasteWait()
-        pasteWait.current = subscribeToNativeChatComposerDraft(paneKey, () => {
-          if (nativeChatPastedTextAdmission(paneKey) === null) {
-            endPasteWait()
-            stalled.current = false
-            setPastesSettled((count) => count + 1)
-          }
-        })
+    if (!stalled.current) {
+      const texts = takeNativeChatHeldSends(paneKey)
+      // In order: once one is refused, the rest wait behind it.
+      const refused = texts.findIndex((text) => !sendNow({ text }))
+      if (refused === -1) {
+        return undefined
       }
-      heldByPane.set(paneKey, unsent)
+      stalled.current = true
+      heldByPane.set(paneKey, [...texts.slice(refused), ...(heldByPane.get(paneKey) ?? EMPTY)])
       notify()
     }
-  }, [blocked, held, paneKey, send, pastesSettled, endPasteWait])
+    // A paste saving, or one that failed until the user removes or repairs it, refuses every send.
+    if (nativeChatPastedTextAdmission(paneKey) !== null) {
+      endPasteWait()
+      pasteWait.current = subscribeToNativeChatComposerDraft(paneKey, () => {
+        if (nativeChatPastedTextAdmission(paneKey) === null) {
+          endPasteWait()
+          stalled.current = false
+          setRetry((count) => count + 1)
+        }
+      })
+      return undefined
+    }
+    const timer = setTimeout(() => {
+      stalled.current = false
+      setRetry((count) => count + 1)
+    }, REFUSED_RETRY_MS)
+    return () => clearTimeout(timer)
+  }, [blocked, held, paneKey, retry, endPasteWait])
 }
