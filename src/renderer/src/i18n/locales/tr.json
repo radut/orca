@@ -25421,7 +25421,8 @@
         "onAgent": "{{name}} üzerinde"
       },
       "usageLimitActions": {
-        "handOff": "Ajana devret",
+        "switchAgent": "Ajanı değiştir…",
+        "switchAgentHint": "Bu sohbete başka bir ajanla devam et",
         "switchAccount": "Hesap değiştir",
         "addAccount": "Hesap ekle…",
         "accountUnavailable": "Bu sohbet başka bir hesaba taşınamaz. Bunun yerine sohbeti başka bir ajana devredin.",

@@ -1030,6 +1030,7 @@
       "windowWeekly": "每週",
       "windowWeeklyModel": "模型每週",
       "switchAccount": "切換帳戶",
+      "switchAgent": "切換代理程式",
       "accounts": "帳戶",
       "accountUnavailable": "此聊天無法移到其他帳戶。請改為交接給其他代理程式。",
       "title": "用量上限",

@@ -1033,6 +1033,7 @@
       "windowWeekly": "Wöchentliche Nutzung",
       "windowWeeklyModel": "Wöchentliche Modellnutzung",
       "switchAccount": "Konto wechseln",
+      "switchAgent": "Agent wechseln",
       "accounts": "Konten",
       "accountUnavailable": "Dieser Chat kann nicht zu einem anderen Konto wechseln. Stattdessen an einen anderen Agenten übergeben.",
       "title": "Nutzungslimit",
