@@ -26,7 +26,6 @@ import {
   type ImmediateDeliveryHold,
   type MailboxDeliveryHold
 } from '../../orchestration/mailbox/delivery-hold/mailbox-delivery-hold'
-import { claudeTerminalPromptChannel } from '../../claude-terminal-prompt-channel'
 import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { receiptMailboxOwnershipHold } from '../../orchestration/mailbox/delivery-hold/receipt-mailbox-ownership'
 
@@ -226,7 +225,7 @@ export abstract class OrcaRuntimeWithResolveExitWaiters extends RuntimeTerminalD
       }
     }
     const agent = this.getMailRecipientAgent(ptyId)
-    const hold = this.ptyDeliveryHold(ptyId, agent)
+    const hold = this.ptyDeliveryHold(ptyId, undefined, agent)
     if (hold) {
       return { kind: hold }
     }
@@ -241,18 +240,15 @@ export abstract class OrcaRuntimeWithResolveExitWaiters extends RuntimeTerminalD
     return rankTerminalDeliveryRefusal(this.tuiIdleEvidenceSource, pty, recognized, paneAgent)
   }
 
-  protected ptyDeliveryHold(
+  protected override ptyDeliveryHold(
     ptyId: string,
+    viaPromptChannel = this.viaChannel(ptyId),
     agent = this.getMailRecipientAgent(ptyId)
   ): PtyDeliveryHold {
-    const screenHold = this.readPtyDeliveryInputHold(ptyId, agent)
-    // Mail sent through the agent's own prompt channel is never typed, so no draft is at risk.
-    if (!screenHold && claudeTerminalPromptChannel(this.getOrchestrationMailboxTerminal(ptyId))) {
-      return null
-    }
     return evaluatePtyDeliveryHold({
       ptyId,
-      screenHold,
+      screenHold: this.readPtyDeliveryInputHold(ptyId, agent),
+      viaPromptChannel,
       facts: this.terminalRunFacts,
       state: this.readWholeScreenModel(ptyId),
       hydrationPending: this.headlessHydrationState.get(ptyId) === 'pending',

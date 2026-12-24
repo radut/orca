@@ -4,10 +4,10 @@ import {
   type DeferredReservedTypesByMailbox
 } from '../../orchestration/mailbox/terminal-pointer/mailbox-pointer-state'
 import { StatuslessAgentDiscoveryRetries } from './statusless-agent-mail-readiness'
-import type { PtyDeliveryHold } from './terminal-delivery-hold'
+import { deliveryRecheckDelayMs, type PtyDeliveryHold } from './terminal-delivery-hold'
+import { claudeTerminalPromptChannel } from '../../claude-terminal-prompt-channel'
 import { TUI_IDLE_QUIESCENCE_MS } from './terminal-idle-policy'
 
-const DIALOG_HOLD_RECHECK_MS = 2000
 type Reserved = DeferredReservedTypesByMailbox
 
 /** When mail a terminal refused is offered to it again. */
@@ -17,8 +17,12 @@ export abstract class RuntimeTerminalDeliveryRecheck extends OrcaRuntimeWithBind
   private readonly deliveryTextWatchesByPtyId = new Map<string, () => void>()
 
   protected abstract hasDeliverableMailForPty(ptyId: string, reserved?: Reserved): boolean
-  protected abstract ptyDeliveryHold(ptyId: string): PtyDeliveryHold
+  protected abstract ptyDeliveryHold(ptyId: string, viaPromptChannel?: boolean): PtyDeliveryHold
   protected abstract deliverPendingMessagesForPty(ptyId: string, reserved?: Reserved): void
+
+  /** Mail that goes through the agent's own prompt channel is never typed into the terminal. */
+  protected readonly viaChannel = (ptyId: string): boolean =>
+    claudeTerminalPromptChannel(this.getOrchestrationMailboxTerminal(ptyId)) !== null
 
   protected clearDeliveryRecheck(ptyId: string): void {
     const timer = this.deliveryRecheckTimersByPtyId.get(ptyId)
@@ -99,15 +103,11 @@ export abstract class RuntimeTerminalDeliveryRecheck extends OrcaRuntimeWithBind
     // As a tui-idle wait does: a reattached idle agent prints nothing, so ask for the paint that settles it.
     this.requestReattachedRepaint(ptyId)
     this.requestDeliveryProviderScreen(ptyId, () => this.deliverPendingMessagesForPty(ptyId))
-    // Schedule just beyond the quiet window and re-arm from fresher output if still streaming.
-    const outputAt = this.readOutputClockAt(ptyId)
-    const quietRemainingMs =
-      outputAt === null ? 0 : TUI_IDLE_QUIESCENCE_MS - (Date.now() - outputAt)
-    // A dialog or draft lifts only when the user acts, so poll it slowly rather than at 20 Hz.
-    const delay =
-      this.ptyDeliveryHold(ptyId) !== null || quietRemainingMs <= 0
-        ? DIALOG_HOLD_RECHECK_MS
-        : quietRemainingMs + 50
+    const delay = deliveryRecheckDelayMs(this.terminalRunFacts, ptyId, {
+      viaPromptChannel: this.viaChannel(ptyId),
+      outputAt: this.readOutputClockAt(ptyId),
+      held: () => this.ptyDeliveryHold(ptyId) !== null
+    })
     const timer = setTimeout(() => {
       this.deliveryRecheckTimersByPtyId.delete(ptyId)
       const deferredReserved = this.deliveryRecheckReservedByPtyId.get(ptyId)
