@@ -4,6 +4,15 @@ import type { CheckFailureSource } from './updater-state'
 import { getCheckFailureKey } from '../releases/prerelease-fallback'
 import { UpdaterReleaseFeed } from '../releases/updater-release-feed'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+import {
+  knownPrivateUpdateFeedUrl,
+  pinPrivateUpdateFeed,
+  readPrivateUpdateFeedUrl
+} from '../releases/updater-private-feed'
+import type { UpdateCheckVariant } from './updater-types'
+
+// Read early, so a build without its own feed starts its first check without waiting on the file.
+void readPrivateUpdateFeedUrl()
 
 function isRetryableReleaseFeedPreflightFailure(sourceError: unknown): boolean {
   return (
@@ -21,6 +30,27 @@ function isStableReleaseNotReadyFailure(sourceError: unknown): boolean {
 }
 
 export abstract class UpdaterCheckFailure extends UpdaterReleaseFeed {
+  // A build with its own feed (set when packaging) never looks at GitHub releases.
+  protected override pinDefaultReleaseFeed(
+    variant: UpdateCheckVariant = 'default'
+  ): Promise<'ready' | 'not-available'> {
+    if (knownPrivateUpdateFeedUrl() === null) {
+      return super.pinDefaultReleaseFeed(variant)
+    }
+    return this.pinPrivateOrDefaultReleaseFeed(variant)
+  }
+
+  private async pinPrivateOrDefaultReleaseFeed(
+    variant: UpdateCheckVariant
+  ): Promise<'ready' | 'not-available'> {
+    const attemptId = this.activeUpdateCheckAttemptId
+    const privateFeed = await pinPrivateUpdateFeed(
+      this.getAutoUpdater(),
+      () => attemptId !== null && this.isActiveUpdateCheckAttempt(attemptId)
+    )
+    return privateFeed ?? super.pinDefaultReleaseFeed(variant)
+  }
+
   protected async sendCheckFailureStatus(
     message: string,
     userInitiated?: boolean,
