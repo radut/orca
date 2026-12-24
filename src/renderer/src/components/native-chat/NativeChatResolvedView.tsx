@@ -20,10 +20,7 @@ import { useNativeChatCanSend } from './host-access/use-native-chat-can-send'
 import { NativeChatInteractiveCard } from './prompts/NativeChatInteractiveCard'
 import type { NativeChatComposerHandle } from './composer/native-chat-composer-types'
 import { nativeChatAskRequiresTerminal } from '../../../../shared/native-chat/native-chat-agent-support'
-import {
-  useNativeChatTerminalPromptCard,
-  useScreenChoiceGuardedSend
-} from './prompts/use-native-chat-interactive-prompt-card'
+import * as terminalPromptCard from './prompts/use-native-chat-interactive-prompt-card'
 import { NativeChatPromptStrip } from './prompts/NativeChatPromptCollapse'
 import { NativeChatEmptyState } from './host-access/NativeChatEmptyState'
 import { useNativeChatInteractiveSend } from './session/terminal/send/use-native-chat-interactive-send'
@@ -54,6 +51,7 @@ import { runNativeChatTerminalPaneShortcut } from './pane/routing/native-chat-pa
 import { NativeChatMarkdownImageOwnerContext } from './media/images/native-chat-markdown-image-owner'
 import { useRecheckNativeChatFileLinksWhenTurnEnds } from './links/actions/use-native-chat-file-link-existence'
 import { useNativeChatLocalCommandAnswer } from './session/options/terminal/use-native-chat-local-command-answer'
+import { useNativeChatPromptCardMemory } from './prompts/use-native-chat-prompt-card-memory'
 import { appStoreActions } from '@/store/actions'
 import { useNativeChatAgentPresenceStatus } from './session/status/use-native-chat-agent-presence'
 import { NativeChatHostSetupContext } from './host-access/native-chat-host-setup'
@@ -190,7 +188,7 @@ export function NativeChatResolvedView({
     promptCard,
     presentation: promptCardPresentation,
     actionKey
-  } = useNativeChatTerminalPromptCard({
+  } = terminalPromptCard.useNativeChatTerminalPromptCard({
     paneKey,
     targetPtyId,
     runtimeEnvironmentId,
@@ -206,10 +204,15 @@ export function NativeChatResolvedView({
   })
   const { card: shownPromptCard, collapsedCard } = promptCardPresentation
   const mountedPromptCard = shownPromptCard ?? collapsedCard
-  const promptCardSend = useScreenChoiceGuardedSend(
+  const promptCardSend = terminalPromptCard.useScreenChoiceGuardedSend(
     interactiveSend,
     mountedPromptCard,
     readTerminalScreen
+  )
+  // A transcript card only appears once its read settles, so an absent card is unknown until then.
+  const promptCardMemory = useNativeChatPromptCardMemory(
+    mountedPromptCard === null ? null : promptCardPresentation.occurrenceKey,
+    canSend && !agentPresence.exited && session.readPhase === 'ready'
   )
   const composerReady = shownPromptCard === null && targetPtyId !== null && canSend
   const pendingMessages = useMemo(
@@ -367,6 +370,7 @@ export function NativeChatResolvedView({
                 key={actionKey}
                 card={mountedPromptCard}
                 send={promptCardSend}
+                memory={promptCardMemory}
                 requiresTerminal={nativeChatAskRequiresTerminal(agent)}
                 onAnswerInTerminal={onSwitchToTerminal}
                 onDismiss={promptCardPresentation.dismiss}

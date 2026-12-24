@@ -3,13 +3,7 @@ import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
 import { useAppStore } from '@/store/index'
 import { buildAgentResumeStartupPlan } from '../../../../../shared/agent-launch/startup/tui-agent-resume-startup'
-import {
-  resolveRuntimeHostReportedPlatform,
-  resolveRuntimeHostTerminalWindowsShell,
-  resolveSshHostReportedPlatform,
-  resolveAgentResumeLaunchTarget
-} from '@/lib/agent-session/resume/agent-resume-launch-target'
-import type { AgentResumeLaunchTarget } from '@/lib/agent-session/resume/agent-resume-launch-target'
+import * as launchTargets from '@/lib/agent-session/resume/agent-resume-launch-target'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
 import {
@@ -33,6 +27,7 @@ import { resolveStartupShell } from '../../../../../shared/agent-launch/startup/
 import { withPowerShellCallOperator } from '../../../../../shared/agent-launch/startup/powershell-call-operator'
 import { recordedFreshAntigravityRestartStartup } from './antigravity-fresh-restart-startup'
 import { paneStillRunsAgent } from './pane-still-runs-agent'
+import { withoutResumePointers } from './agent-restart-launch-config'
 import type { AppState } from '@/store/types'
 import type { AccountRestartAgent } from '@/store/terminals/terminal-contracts'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
@@ -291,7 +286,7 @@ export function buildPaneAgentFreshStartup(
     startupCommandDelivery: 'shell-ready',
     launchAgent: agent,
     ...(env && Object.keys(env).length > 0 ? { env } : {}),
-    ...(launchConfig ? { launchConfig } : {})
+    ...(launchConfig ? { launchConfig: withoutResumePointers(launchConfig) } : {})
   }
 }
 
@@ -299,7 +294,7 @@ function resolveAccountRestartLaunchTarget(
   state: AppState,
   args: AccountRestartTarget,
   projectRuntime: ProjectExecutionRuntimeResolution | undefined
-): AgentResumeLaunchTarget {
+): launchTargets.AgentResumeLaunchTarget {
   const executionHostId = getExecutionHostIdForWorktree(state, args.worktreeId)
   const worktree = state.getKnownWorktreeById(args.worktreeId, executionHostId)
   const repo = worktree
@@ -309,21 +304,24 @@ function resolveAccountRestartLaunchTarget(
     : null
   // Why: a folder or nested-SSH workspace on a server runs on its SSH target, not the server.
   const connectionId = repo?.connectionId ?? getConnectionIdFromState(state, args.worktreeId)
-  return resolveAgentResumeLaunchTarget({
+  return launchTargets.resolveAgentResumeLaunchTarget({
     projectRuntime,
     connectionId,
     executionHostId,
     worktreePath: worktree?.path,
     terminalWindowsShell: state.settings?.terminalWindowsShell,
     tabShellOverride: args.shellOverride,
-    remotePlatform: resolveSshHostReportedPlatform(
+    remotePlatform: launchTargets.resolveSshHostReportedPlatform(
       state,
       executionHostId,
       runtimeEnvironmentIdUnlessTwin(state, args.worktreeId),
       connectionId
     ),
-    runtimeHostPlatform: resolveRuntimeHostReportedPlatform(readRuntimeStatuses(), executionHostId),
-    runtimeHostTerminalWindowsShell: resolveRuntimeHostTerminalWindowsShell(
+    runtimeHostPlatform: launchTargets.resolveRuntimeHostReportedPlatform(
+      readRuntimeStatuses(),
+      executionHostId
+    ),
+    runtimeHostTerminalWindowsShell: launchTargets.resolveRuntimeHostTerminalWindowsShell(
       readRuntimeStatuses(),
       executionHostId
     )
