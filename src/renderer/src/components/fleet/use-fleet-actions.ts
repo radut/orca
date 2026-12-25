@@ -16,6 +16,11 @@ import {
   queuedMoveAnswer,
   queuedMoveToast
 } from '../../../../shared/orchestration/fleet-dashboard/fleet-queued-move'
+import {
+  setFleetHostTrust,
+  type FleetTrustSetOutcome
+} from '../../../../shared/orchestration/fleet-dashboard/fleet-host-trust-set'
+import type { HostTrustTier } from '../../../../shared/orchestration/hosts/host-registry-contract'
 
 /** The dialog open now: each destructive or loosening action is confirmed in one. */
 export type FleetDialog =
@@ -40,6 +45,8 @@ export type FleetActions = {
   askDrain: (host: FleetHost) => void
   askBudget: (host: FleetHost) => void
   askTrust: (host: FleetHost) => void
+  /** Sets trust on this coordinator, the one whose fleet lists the host, then re-reads the snapshot. */
+  setTrust: (host: FleetHost, trust: HostTrustTier) => Promise<FleetTrustSetOutcome>
   askMove: (host: FleetHost, worker: FleetHostWorker) => void
   /** Moves now when the worker rests, else queues it for the turn's end (toasted); true when it went through. */
   move: (dispatchId: string, to: string) => Promise<boolean>
@@ -138,6 +145,13 @@ export function useFleetActions(target: RuntimeClientTarget, reload: () => void)
       askDrain: (host) => setDialog({ kind: 'drain', host }),
       askBudget: (host) => setDialog({ kind: 'budget', host }),
       askTrust: (host) => setDialog({ kind: 'trust', host }),
+      setTrust: async (host, trust) => {
+        try {
+          return await setFleetHostTrust(callRuntimeRpc, target, host.environmentId, trust)
+        } finally {
+          reload()
+        }
+      },
       askMove: (host, worker) => setDialog({ kind: 'move', host, worker }),
       move,
       cancelMove: (worker) =>
@@ -159,6 +173,6 @@ export function useFleetActions(target: RuntimeClientTarget, reload: () => void)
       askUseAsWorker: (host) => setDialog({ kind: 'useAsWorker', host }),
       askStopWorker: (host) => setDialog({ kind: 'stopWorker', host })
     }),
-    [dialog, move, run, target]
+    [dialog, move, reload, run, target]
   )
 }
