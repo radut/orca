@@ -25,8 +25,7 @@ import { WslHostSetAsideDialogHost } from '../components/wsl-host-set-aside/WslH
 import { SidebarModalHost } from '../components/sidebar/SidebarModalHost'
 import { WslMoveDialogHost } from '../components/wsl-move/WslMoveDialog'
 import { WslMoveTypingLockDialog } from '../components/wsl-move/WslMoveTypingLockDialog'
-import { AgentCliUpdateFailedDialogHost } from '../components/agent-cli-update/AgentCliUpdateFailedDialogHost'
-import { AgentHookNotices } from '../components/agent-hooks/AgentHookNotices'
+import { AppDialogHosts } from './root-surfaces/AppDialogHosts'
 import { OrcaYamlTrustDialogHost } from '../components/sidebar/workspace-creation/hook-trust/OrcaYamlTrustDialogHost'
 import { MacosUpdateRequirementHost } from '../components/macos-update-requirement/MacosUpdateRequirementHost'
 import { shouldRenderPetOverlay } from '../components/pet/pet-overlay-visibility'
@@ -194,8 +193,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
             <NodeDistMirrorDialog />
           </ModalBoundary>
         ) : null}
-        <AgentCliUpdateFailedDialogHost />
-        <AgentHookNotices />
+        <AppDialogHosts />
         {/* The viewer must outlive the virtualized chat row that opened it. */}
         {activeModal === 'diagram-viewer' ? (
           <ModalBoundary boundaryId="modal.diagram-viewer" resetKey>
