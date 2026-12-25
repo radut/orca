@@ -1,14 +1,11 @@
-import type {
-  McpServerStatus,
-  Query,
-  SDKControlInterruptResponse
-} from '@anthropic-ai/claude-agent-sdk'
+import type { McpServerStatus, Query } from '@anthropic-ai/claude-agent-sdk'
 import { createClaudeReloadControls } from './claude-agent-sdk-reload-requests'
 import { ClaudeControlRequestError, missingClaudeControl } from './claude-control-request-error'
 import {
   providerDiagnostic,
   withProviderDiagnostic
 } from '../../../shared/agent-session/failures/agent-session-failure'
+import { errorMessage } from '../../../shared/errors/error-message'
 import * as appControls from './claude-agent-sdk-mcp-app-controls'
 import type { ClaudeControlSurface } from './claude-agent-sdk-control-surface'
 
@@ -105,7 +102,7 @@ export function runClaudeControl<T>(
   const request = Promise.resolve()
     .then(run)
     .catch((error: unknown) => {
-      const message = error instanceof Error ? error.message : String(error)
+      const message = errorMessage(error)
       if (
         error instanceof ClaudeControlRequestError ||
         error instanceof ClaudeControlRequestTimeoutError ||
@@ -219,11 +216,7 @@ function createClaudeMcpControls(run: RunControl): ClaudeMcpControls {
   }
 }
 
-type InterruptingQuery = {
-  interrupt: (options?: {
-    cancelQueued?: boolean
-  }) => Promise<SDKControlInterruptResponse | undefined>
-}
+type InterruptingQuery = Pick<ClaudeControlSurface, 'interrupt'>
 
 export function createClaudeControlSurface(query: ClaudeControlQuery): ClaudeControlSurface {
   const run: RunControl = (subtype, invoke, timeoutMs = CLAUDE_DEFAULT_REQUEST_TIMEOUT_MS) => {

@@ -121,18 +121,6 @@ export function restoreAutomaticSwitchStatePatch(
   return patch
 }
 
-export async function persistRejectedSwitchAccounts(
-  rejected: readonly { id: string; signedOutAt: number }[] | undefined,
-  markSignedOut: ((accountId: string, signedOutAt: number) => Promise<void> | void) | undefined
-): Promise<void> {
-  if (!rejected?.length || !markSignedOut) {
-    return
-  }
-  for (const entry of rejected) {
-    await markSignedOut(entry.id, entry.signedOutAt)
-  }
-}
-
 export {
   automaticAccountSwitchOnwardMovedText,
   automaticAccountSwitchOnwardStoppedText,

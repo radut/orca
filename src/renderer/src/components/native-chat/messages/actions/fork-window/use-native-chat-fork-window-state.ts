@@ -11,7 +11,7 @@ import { slugifyForWorkspaceName } from '../../../../../../../shared/workspace/n
 import type { ExecutionHostId } from '../../../../../../../shared/execution-host/execution-host'
 import {
   nativeChatWorktreeForkPlan,
-  nativeChatWorktreeForkSourceBranch,
+  nativeChatWorktreeForkSource,
   type NativeChatWorktreeForkBase
 } from '../native-chat-worktree-fork'
 import {
@@ -39,6 +39,7 @@ import {
 } from './use-native-chat-fork-window-hosts'
 import { useNativeChatForkAgents } from './use-native-chat-fork-window-agents'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { answersAsTeammateDevice } from '@/runtime/hosts/teammate-views/teammate-view-environment'
 
 /** Every field of the Fork window: what was picked, else its default, kept valid as other picks change. */
 export function useNativeChatForkWindowState(
@@ -48,7 +49,9 @@ export function useNativeChatForkWindowState(
 ) {
   const sourceHostId = getRuntimeTargetHostId(source.target)
   const [start] = useState(() => nativeChatForkWindowStart(preset, source.newWorktreeOffered))
-  const [plan] = useState(() => nativeChatWorktreeForkPlan(source.worktreeId))
+  // Read once at open: a focus change before Fork must not move the new worktree or its branch.
+  const [forkSource] = useState(() => nativeChatWorktreeForkSource(source.worktreeId))
+  const [plan] = useState(() => (forkSource ? nativeChatWorktreeForkPlan(forkSource) : null))
   const [hostPick, setHostPick] = useState<ExecutionHostId>(sourceHostId)
   const [agentPick, setAgentPick] = useState<TuiAgent | null>(null)
   const [workspacePick, setWorkspacePick] = useState<NativeChatForkWorkspaceChoice>(start.workspace)
@@ -113,8 +116,11 @@ export function useNativeChatForkWindowState(
     cliAgents
   })
   const openAs = chatForkSurfaceChoice({ sourceSurface, picked: surfacePick, available: surfaces })
-  // Only Claude's history moves between hosts and kinds; the target must import it.
+  // Only Claude's history moves between hosts and kinds; the target must import it. A teammate's
+  // device is refused aiVault.exportChatFork, so its chats never relay.
+  const teammateSource = answersAsTeammateDevice(source.target)
   const relays =
+    !teammateSource &&
     source.agent === 'claude' &&
     source.sessionId !== '' &&
     exportState === 'supported' &&
@@ -145,12 +151,15 @@ export function useNativeChatForkWindowState(
     subagentOffered: source.subagentOffered,
     workspace
   })
-  const runAs: NativeChatForkRunAs = subagentAllowed ? runAsPick : 'open'
+  // The host withdrew the subagent offer while the window was open: it stays picked, and blocks Fork until changed.
+  const subagentWithdrawn = runAsPick === 'subagent' && !source.subagentOffered
+  const runAs: NativeChatForkRunAs = subagentAllowed || subagentWithdrawn ? runAsPick : 'open'
   const slug = slugifyForWorkspaceName(name)
   const ready =
     !host.disabled &&
     openAs !== null &&
     settled &&
+    !subagentWithdrawn &&
     // Only the exact copy into this workspace starts without the destination's detection.
     (!detecting || (workspace.kind === 'this' && route === 'same')) &&
     (workspace.kind !== 'existing' || existingId !== null) &&
@@ -172,7 +181,8 @@ export function useNativeChatForkWindowState(
     newWorktree: {
       name: slug,
       displayName: slug === plan?.name ? plan.displayName : name.trim(),
-      base
+      base,
+      source: forkSource
     },
     task: task.trim(),
     chatName: chatName.trim()
@@ -210,11 +220,14 @@ export function useNativeChatForkWindowState(
         ? null
         : source.agent !== 'claude' || source.sessionId === ''
           ? ('agent' as const)
-          : exportState !== 'supported'
-            ? ('source-host' as const)
-            : ('target-host' as const),
+          : teammateSource
+            ? ('teammate' as const)
+            : exportState !== 'supported'
+              ? ('source-host' as const)
+              : ('target-host' as const),
     runAs,
     subagentAllowed,
+    subagentWithdrawn,
     setRunAs: setRunAsPick,
     worktree: {
       name,
@@ -222,7 +235,7 @@ export function useNativeChatForkWindowState(
       slug,
       base,
       setBase,
-      branch: nativeChatWorktreeForkSourceBranch(source.worktreeId)
+      branch: forkSource?.branch ?? null
     },
     task,
     setTask,

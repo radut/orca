@@ -16,6 +16,7 @@ import {
 import { RemoteRuntimeServerHeartbeat } from './remote-runtime-server-heartbeat'
 import { assertPortNotShadowingListener } from './shadowed-port-probe'
 import { REMOTE_RUNTIME_MAX_INBOUND_FRAME_BYTES } from '../../../../../shared/remote-runtime/remote-runtime-memory-limits'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import {
   classifyNetworkSource,
   normalizeSourceAddress,
@@ -23,6 +24,7 @@ import {
 } from './source-admission/network-source-class'
 import { UnauthenticatedSourceCap } from './source-admission/ws-unauthenticated-source-cap'
 import type { WebSocketSourceGuard } from './source-admission/ws-network-source-guard'
+import type { WebSocketTransportOptions } from './ws-transport-options'
 import { closeWebSocketUpgradeRoutes, createRoutedWebSocketServer } from './ws-upgrade-routes'
 import { reserveBrowserTunnelOrcaListenerPort } from '../../../../browser/network/tunnels/browser-network-tunnel-destination-policy'
 
@@ -43,28 +45,7 @@ const PRE_AUTH_TIMEOUT_MS = 10_000
 // Background phones leave half-opens without FIN; 15s probes plus consecutive misses bound ~2h OS cleanup to ~60s (STA-3320).
 const HEARTBEAT_INTERVAL_MS = 15_000
 
-export type WebSocketTransportOptions = {
-  host: string
-  port: number
-  // Why: test-only override. Production uses HEARTBEAT_INTERVAL_MS.
-  heartbeatIntervalMs?: number
-  // Suspend tests advance wall time independently from timer callbacks.
-  heartbeatNow?: () => number
-  // Why: test-only override. Production uses PRE_AUTH_TIMEOUT_MS.
-  preAuthTimeoutMs?: number
-  // Serve browser assets from the pairing server to avoid another listener.
-  staticRoot?: string
-  // Source-address policy checked at TCP accept; absent admits every source.
-  sourceGuard?: WebSocketSourceGuard
-  // Retry persisted fallback first so previously paired endpoints remain reachable (STA-1511).
-  fallbackPort?: number
-  // Explicit serve pins precede stale fallbacks (#8535); defaults retain fallback-first for pairings.
-  preferPinnedPort?: boolean
-  // Strict serve pins must refuse occupied ports rather than move (#26603).
-  requirePinnedPort?: boolean
-  // Deterministic rungs precede port 0 to keep fallbacks stable across reboots.
-  fallbackLadder?: readonly number[]
-}
+export type { WebSocketTransportOptions }
 
 export class WebSocketTransport implements RpcTransport {
   private readonly host: string
@@ -216,7 +197,7 @@ export class WebSocketTransport implements RpcTransport {
           throw error
         }
         console.warn(
-          `[ws-transport] Failed to bind port ${port} (${error instanceof Error ? error.message : String(error)}), trying next candidate`
+          `[ws-transport] Failed to bind port ${port} (${errorMessage(error)}), trying next candidate`
         )
       }
     }

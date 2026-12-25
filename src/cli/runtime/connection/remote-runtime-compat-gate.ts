@@ -13,7 +13,7 @@ import { recordRuntimeEnvironmentUsage } from '../../../shared/remote-runtime/ho
 import { prepareRecipeVmEnvironmentCall } from '../pairing/recipe-vm-wake-gate'
 import { sendReconnectingWslHost } from '../pairing/wsl-host-reconnect-gate'
 import { resolveRemoteConnection } from '../pairing/runtime-remote-pairing'
-import { RuntimeRpcFailureError } from './types'
+import { RuntimeClientError, RuntimeRpcFailureError } from './types'
 import {
   assertRuntimeCompatible,
   isHostUnreachable,
@@ -26,14 +26,12 @@ import { RELAYED_WSL_WAKE_READ_METHOD } from '../../../shared/remote-runtime/rel
 
 import type {
   sendWebSocketRequest,
-  sendWebSocketRequestWithStatusPreflight,
-  subscribeWebSocket
+  sendWebSocketRequestWithStatusPreflight
 } from './websocket-transport'
 
 type WebSocketTransport = {
   sendWebSocketRequest: typeof sendWebSocketRequest
   sendWebSocketRequestWithStatusPreflight: typeof sendWebSocketRequestWithStatusPreflight
-  subscribeWebSocket?: typeof subscribeWebSocket
 }
 
 export class RemoteRuntimeCompatGate {
@@ -183,6 +181,12 @@ export class RemoteRuntimeCompatGate {
   ): Promise<RuntimeRpcResponse<TResult>> {
     const name = await (this.relayMachineName ??= this.readMachineName(route.pairedEnvironmentId))
     const selection = args.requestSelection
+    // The host's status and the call ride different sockets here, so neither vouches for the other.
+    if (selection?.separateSocketRefusal) {
+      throw new RuntimeClientError('invalid_argument', selection.separateSocketRefusal, {
+        requestSent: false
+      })
+    }
     const statusOnly = args.method === 'status.get' && !selection
     const call = { method: args.method, params: args.params, envelope: args.envelope }
     if (this.relayedHostStatus && !selection && !statusOnly) {
@@ -301,10 +305,11 @@ export class RemoteRuntimeCompatGate {
     connection: PairedRuntimeConnection
     relay: { route: RelayedWslRoute; name: string; userDataPath: string } | null
   }> {
-    const connection = await this.resolveLiveConnection(args.method, args.connection)
+    let connection = await this.resolveLiveConnection(args.method, args.connection)
     if (this.relayed ? !this.relayedHostStatus : !this.checked) {
       const status = await this.send<RuntimeStatus>({
         ...args,
+        connection,
         method: 'status.get',
         params: undefined
       })
@@ -314,6 +319,8 @@ export class RemoteRuntimeCompatGate {
       if (!this.relayed) {
         this.noteVerifiedStatus(status.result)
       }
+      // The status check may reconnect a direct WSL host with fresh pairing credentials.
+      connection = await this.resolveLiveConnection(args.method, connection)
     }
     if (!this.relayed) {
       return { connection, relay: null }

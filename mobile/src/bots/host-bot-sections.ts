@@ -21,11 +21,11 @@ import type { HostBotListing, ListedHostBots } from './host-bot-listing'
 import {
   drawSearchedHostBots,
   hostGroupHomeIdentities,
-  type BotHostNames,
   type DrawnBotEntry,
   type HostBotSectionInputs
 } from './host-bot-entries'
-import { lazyHostBotLineage } from './host-bot-worker-lines'
+import { lazyHostBotLineage } from './work/host-bot-worker-lines'
+import { botHostNames } from './host-bot-entries-shared'
 import type { Translate } from '../i18n/mobile-i18n'
 import { capHostBotEntries, type HostBotsCap } from './host-bots-cap'
 import { cantReachLine, unreachableBotHostLine } from './offline-bot-hosts-line'
@@ -131,15 +131,7 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
       0
     )
   )
-  const hosts: BotHostNames = new Map(
-    listings.map((listing) => [
-      listing.hostId,
-      {
-        label: listing.hostLabel,
-        ...(listing.kind === 'listed' && listing.offline ? { offline: listing.offline } : {})
-      }
-    ])
-  )
+  const hosts = botHostNames(listings)
   let rowsByHost: Map<ExecutionHostId, Worktree[]> | undefined
   const readyHosts: [ListedHostBots, Worktree[]][] = []
   for (const listing of listings) {
@@ -193,8 +185,10 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
       text: t('bots.list.discoveryFailed', 'Couldn’t check servers. Pull to retry.')
     })
   }
-  const suppressEmptyActions = total === 0 && loading
-  const newBotHostId = suppressEmptyActions ? null : defaultNewBotHostId(listings)
+  const newBotDefault = defaultNewBotHostId(listings)
+  // This computer always comes first, so only a server's turn waits for the reads still out.
+  const waitsForReads = total === 0 && loading && newBotDefault !== LOCAL_EXECUTION_HOST_ID
+  const newBotHostId = waitsForReads ? null : newBotDefault
   if (total === 0 && !newBotHostId && endLines.length === 0 && !showLoading) {
     return { sections: [], listedIdentities }
   }

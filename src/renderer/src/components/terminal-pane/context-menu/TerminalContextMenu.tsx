@@ -43,6 +43,7 @@ import { TerminalQuickCommandsSubmenu } from '../quick-commands/TerminalQuickCom
 import { AddToChatSubmenu } from '../../native-chat/selection-quotes/AddToChatMenu'
 import type { TerminalPaneAgentIdCopy } from './terminal-pane-context-menu-types'
 import { CopyOrcaIdMenuItem } from '../../native-chat/pane/actions/NativeChatCopyOrcaSessionIdMenuItem'
+import { CliChatResumeMenuItem } from '../../tab-bar/session-actions/CliChatResumeMenuItem'
 import { ChatMoveToHostMenuItem } from '../../native-chat/pane/move/ChatMoveToHostMenuItem'
 
 type TerminalContextMenuProps = {
@@ -285,13 +286,11 @@ function TerminalContextMenuItems({
           ) : null}
         </DropdownMenuItem>
       ) : canResumeInNewNativeChat ? (
-        <DropdownMenuItem onSelect={onResumeInNewNativeChat}>
-          <MessageSquare />
-          {t('components.tab.bar.SortableTabContextMenu.switchToChatView', 'Continue in chat')}
-          {resumeInNewNativeChatTakesShortcut && shortcuts.nativeChat ? (
-            <DropdownMenuShortcut>{shortcuts.nativeChat}</DropdownMenuShortcut>
-          ) : null}
-        </DropdownMenuItem>
+        <CliChatResumeMenuItem
+          Item={DropdownMenuItem}
+          shortcut={resumeInNewNativeChatTakesShortcut ? shortcuts.nativeChat : null}
+          onSelect={onResumeInNewNativeChat}
+        />
       ) : null}
       <DropdownMenuSeparator />
       <DropdownMenuItem className="whitespace-nowrap" onSelect={onSplitRight}>

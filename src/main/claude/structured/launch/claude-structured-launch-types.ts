@@ -12,6 +12,7 @@ export type ClaudeStructuredSdkOptions = Pick<
   | 'systemPrompt'
   | 'settingSources'
   | 'supportedDialogKinds'
+  | 'perTaskStopAffordance'
   | 'additionalDirectories'
   | 'plugins'
   | 'model'

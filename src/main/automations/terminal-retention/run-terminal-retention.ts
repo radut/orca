@@ -1,4 +1,5 @@
 import {
+  automationRunTurnEnded,
   isFinalAutomationRunStatus,
   type AutomationRun,
   type AutomationRunStatus
@@ -101,12 +102,12 @@ export function createRunTerminalRetention(deps: RunTerminalRetentionDeps): RunT
     if (!run.terminalPaneKey || deps.terminalClientUse(run) !== 'unused') {
       return false
     }
-    const completedIdle = run.status === 'completed' && !deps.runPaneHoldsLiveWork(run)
-    if (!completedIdle && !(await deps.shellAloneAtPrompt(run))) {
+    const endedIdle = automationRunTurnEnded(run) && !deps.runPaneHoldsLiveWork(run)
+    if (!endedIdle && !(await deps.shellAloneAtPrompt(run))) {
       return false
     }
-    // Closing a completed run's own workspace would lose its resumable session.
-    if (run.status === 'completed' && deps.runOwnsWorkspace(run)) {
+    // Closing a finished run's own workspace would lose its resumable session.
+    if (automationRunTurnEnded(run) && deps.runOwnsWorkspace(run)) {
       return deps.sleepRunWorkspace(run)
     }
     // An unconfirmed stop stays tracked so the next sweep stops it again.

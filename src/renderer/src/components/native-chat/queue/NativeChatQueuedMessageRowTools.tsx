@@ -1,5 +1,9 @@
+import { Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { NativeChatPendingIcon } from '@/components/native-chat/queue/NativeChatPendingIcon'
+import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 
 /** Hidden until the row is hovered, holds keyboard focus, or (touch only) was tapped; hidden tools never take a tap. */
 export const QUEUED_ROW_REVEAL =
@@ -30,6 +34,55 @@ export function queuedRowToolsStyle(toolCount: number): React.CSSProperties & {
     '--queued-tools-mask': queuedRowToolsMask(toolCount),
     '--queued-tools-width': `calc(max(24px, calc(var(--spacing) * 6)) * ${toolCount} + ${toolCount - 1}px)`
   }
+}
+
+/** Edit and Delete, floated over the end of a queued card's text; shown while acting, so a pressed tool never vanishes. */
+export function QueuedMessageRowTools({
+  busy,
+  deleting,
+  editDisabled,
+  leading,
+  onEdit,
+  onDelete
+}: {
+  busy: boolean
+  deleting: boolean
+  editDisabled: boolean
+  /** A tool before Edit, such as a held card's Reschedule. */
+  leading?: React.ReactNode
+  /** Absent when this card cannot be edited. */
+  onEdit: (() => void) | undefined
+  onDelete: () => void
+}): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div
+      className={cn(
+        'absolute inset-y-0 right-[calc(100%+1px)] flex items-center gap-px transition-opacity motion-reduce:transition-none',
+        !busy && QUEUED_ROW_REVEAL
+      )}
+    >
+      {leading}
+      {onEdit ? (
+        <QueuedMessageRowTool
+          label={t('components.native-chat.queuedMessages.editMessage', 'Edit message')}
+          disabled={busy || editDisabled}
+          onClick={onEdit}
+        >
+          <Pencil className="size-3.5" />
+        </QueuedMessageRowTool>
+      ) : null}
+      <QueuedMessageRowTool
+        label={t('components.native-chat.queuedMessages.delete', 'Delete')}
+        disabled={busy}
+        onClick={onDelete}
+      >
+        <NativeChatPendingIcon pending={deleting} className="size-3.5">
+          <Trash2 className="size-3.5" />
+        </NativeChatPendingIcon>
+      </QueuedMessageRowTool>
+    </div>
+  )
 }
 
 export function QueuedMessageRowTool({

@@ -43,6 +43,7 @@ import {
 } from './native-chat-harness-switcher-options'
 import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
 import { isAgentSessionProviderSwitchReleased } from '../../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
+import { useNativeChatShownChat } from '../../../pane/ownership/use-native-chat-shown-chat'
 import { hasNativeChatTurnOptionPick } from '../../../../../../../shared/native-chat/input/session-options/native-chat-turn-option-picks'
 
 export type NativeChatSessionOptionPickersProps = {
@@ -365,6 +366,7 @@ function NativeChatSessionOptionPickersInner({
   useUiLanguageRevision()
   const picks = useNativeChatSessionOptionPicks()
   const { pending } = picks
+  const shownChat = useNativeChatShownChat()
   // Consume requests even without a usable picker so composer remounts cannot reopen them.
   useEffect(() => pickerRequest?.consume(), [pickerRequest])
   const reportedModel = snapshot.find((descriptor) => descriptor.category === 'model')
@@ -379,6 +381,8 @@ function NativeChatSessionOptionPickersInner({
   return (
     <div className="flex min-w-0 items-center text-chat-foreground-faint">
       <SessionOptionPopover
+        // Another chat in this slot starts with its own closed picker.
+        key={shownChat}
         demandModelCatalog={surface.demandModelCatalog}
         checkCliUpdate={surface.checkCliUpdate}
         cliUpdate={surface.cliUpdate}

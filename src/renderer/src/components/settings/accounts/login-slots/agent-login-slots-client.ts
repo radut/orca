@@ -4,6 +4,7 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { AgentLoginSlotsState } from '../../../../../../shared/agent-logins/agent-login-slot-types'
+import type { RpcMethodName } from '../../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 
 type Entry = { state: AgentLoginSlotsState | null; error: string | null }
 
@@ -49,9 +50,16 @@ export async function refreshAgentLoginSlots(target: RuntimeClientTarget): Promi
 }
 
 /** Runs one change on the host and shows the state it answers with; throws the host's refusal. */
+/** An `accounts.*` login-slot method, named without its prefix. */
+export type AgentLoginSlotsMethod = RpcMethodName extends infer M
+  ? M extends `accounts.${infer S extends `loginSlots${string}`}`
+    ? S
+    : never
+  : never
+
 export async function changeAgentLoginSlots(
   target: RuntimeClientTarget,
-  method: string,
+  method: AgentLoginSlotsMethod,
   params: Record<string, unknown>
 ): Promise<void> {
   const reply = await callRuntimeRpc<unknown>(target, `accounts.${method}`, params)

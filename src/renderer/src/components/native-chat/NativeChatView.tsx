@@ -47,7 +47,7 @@ function NativeChatBridgeView({
   resolvedAgent,
   ownsTabWideLaunchDraft,
   onSwitchToTerminal,
-  readTerminalScreen,
+  terminalScreen,
   readTerminalDraft,
   contextMenuActions
 }: Exclude<NativeChatViewProps, { mode: 'structured' }>): React.JSX.Element {
@@ -81,7 +81,7 @@ function NativeChatBridgeView({
             terminalTabId={terminalTabId}
             ownsTabWideLaunchDraft={ownsTabWideLaunchDraft}
             onSwitchToTerminal={onSwitchToTerminal}
-            readTerminalScreen={readTerminalScreen}
+            terminalScreen={terminalScreen}
             readTerminalDraft={readTerminalDraft}
             contextMenuActions={contextMenuActions}
           />

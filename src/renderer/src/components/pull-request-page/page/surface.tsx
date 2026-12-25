@@ -241,6 +241,7 @@ function PullRequestPageItem({
   const stateActions = usePullRequestStateActions({
     item: statusItem,
     headSha: details?.headSha,
+    verdictReady: detailsLoaded && !!details?.headSha && !filesUnavailable,
     repoPath,
     repoId: effectiveRepoId,
     sourceContext,
@@ -269,6 +270,7 @@ function PullRequestPageItem({
         localState={localState}
         Icon={Icon}
         stateActions={stateActions}
+        viewerReview={details?.viewerReview}
         onOpenOrUsePR={handleOpenOrUsePR}
         onUseWorkItem={handleUseWorkItem}
       />
@@ -332,6 +334,8 @@ function PullRequestPageItem({
                   localState={localState}
                   checks={checks}
                   actions={stateActions}
+                  viewerReview={details?.viewerReview}
+                  approveReady={stateActions.verdictReady}
                   canFixChecks={Boolean(effectiveRepoId)}
                   fixChecksPending={fixChecksRequested !== null || fixingChecks}
                   onFixChecks={(request) => {

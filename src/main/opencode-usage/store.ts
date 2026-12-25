@@ -20,7 +20,7 @@ import { getDefaultState, normalizePersistedState } from './persisted-state-norm
 import type { UsageTodayTotals } from '../usage/provider-lifecycle/usage-provider-store-contract'
 import { formatLocalDay, monthStartDay } from '../usage/reporting/range-query/usage-calendar-range'
 import {
-  dailyRowsFrom,
+  dailyRowsBetween,
   filterUsageDaily,
   filterUsageSessions
 } from '../usage/reporting/range-query/usage-scope-filters'
@@ -106,9 +106,9 @@ export class OpenCodeUsageStore extends UsageProviderStoreLifecycle<
     let tokens = 0
     let estimatedCostUsd: number | null = null
     let monthCostUsd: number | null = null
-    for (const row of dailyRowsFrom(this.state.dailyAggregates, monthStartDay(day))) {
+    for (const row of dailyRowsBetween(this.state.dailyAggregates, monthStartDay(day), day)) {
       monthCostUsd = addCost(monthCostUsd, row.estimatedCostUsd)
-      if (row.day >= day) {
+      if (row.day === day) {
         tokens += row.totalTokens
         estimatedCostUsd = addCost(estimatedCostUsd, row.estimatedCostUsd)
       }

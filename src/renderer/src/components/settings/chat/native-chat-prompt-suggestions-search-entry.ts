@@ -1,5 +1,5 @@
 import { translate } from '@/i18n/i18n'
-import { translateSearchKeyword } from '../search/settings-search-keywords'
+import { searchKeywords } from '../search/settings-search-keywords'
 
 /** Settings search entry for Chat → Behavior's suggested prompts row. */
 export function getNativeChatPromptSuggestionsSearchEntry() {
@@ -11,18 +11,14 @@ export function getNativeChatPromptSuggestionsSearchEntry() {
       'Press Tab to accept. Each suggestion counts as an extra Claude or Codex request.'
     ),
     keywords: [
-      ...translateSearchKeyword(
-        'components.settings.nativeChat.promptSuggestionsSearchNext',
-        'next prompt'
-      ),
-      ...translateSearchKeyword(
-        'components.settings.nativeChat.promptSuggestionsSearchGhost',
-        'ghost text'
-      ),
-      ...translateSearchKeyword(
-        'components.settings.nativeChat.promptSuggestionsSearchAgents',
-        'ACP Antigravity OpenCode Grok'
-      ),
+      ...searchKeywords([
+        ['components.settings.nativeChat.promptSuggestionsSearchNext', 'next prompt'],
+        ['components.settings.nativeChat.promptSuggestionsSearchGhost', 'ghost text'],
+        [
+          'components.settings.nativeChat.promptSuggestionsSearchAgents',
+          'ACP Antigravity OpenCode Grok'
+        ]
+      ]),
       // Russian wording for both the old «промпт» and the glossary «запрос» spellings; users search either.
       'Предлагаемые промпты',
       'следующий промпт',

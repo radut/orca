@@ -127,6 +127,10 @@ export function relayControlChannelOpener(
 }
 
 function noteCredentialRenewed(store: RuntimeRelayCredentialStore): void {
+  if (store.noteRenewed) {
+    store.noteRenewed(Date.now())
+    return
+  }
   const entry = store.entry()
   if (entry?.resume) {
     store.save({ ...entry, resume: { ...entry.resume, renewedAt: Date.now() } })

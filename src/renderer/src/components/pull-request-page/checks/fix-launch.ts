@@ -25,6 +25,7 @@ import type {
   PRCheckDetail,
   PRCheckRunDetails
 } from '../../../../../shared/github/checks/check-types'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 /** What the status bar asked the Checks tab to start. */
 export type PRFixRequest = 'checks' | 'autofix' | null
@@ -167,7 +168,7 @@ export async function fixBrokenPullRequestChecks(args: {
       )
     }
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
+    const message = errorMessage(err)
     console.error('Failed to start fix checks agent', err)
     toast.error(
       translate(

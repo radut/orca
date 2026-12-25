@@ -11,6 +11,11 @@ import type {
   AgentJournalRenderItem,
   AgentJournalSubmission
 } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import {
+  salvaged,
+  storedMessageSender,
+  storedMessageSource
+} from './journal-storage-message-source'
 import type { StorageDeclaresAll, UndeclaredStorageKeys } from './journal-storage-strict'
 import {
   AgentJournalHarnessSwitchSchema,
@@ -19,7 +24,6 @@ import {
 import { storedRefusalReference } from './journal-storage-refusal-schema'
 import * as botSchema from '../journal-storage-bot-schema'
 import { storedContextHandoff } from './journal-storage-switch-schema'
-import { messageSource, salvaged, sender } from './journal-storage-message-source-schema'
 
 // What saved outcomes declare beyond the wire's open schemas, which read only the keys their
 // readers use: the shared definitions are reused and completed here. A persisted type gaining a key
@@ -146,7 +150,7 @@ const block = lazyZodSchema(() =>
 export const storedMessageBody = lazyZodSchema(() =>
   messageBody.extend({
     blocks: z.array(block),
-    from: messageSource.nullable().optional(),
+    from: storedMessageSource.nullable().optional(),
     typedBy: z
       .discriminatedUnion('by', [
         z.object({ by: z.literal('host') }),
@@ -199,11 +203,11 @@ export const storedItemBody = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
     storedMessageBody,
     agentStartBody.extend({
-      worker: sender.nullable().optional(),
+      worker: storedMessageSender.nullable().optional(),
       agent: text,
       followUp: z.object({ of: z.string(), reopened: z.boolean() }).optional()
     }),
-    agentHandoffBody.extend({ agent: sender.nullable().optional() }),
+    agentHandoffBody.extend({ agent: storedMessageSender.nullable().optional() }),
     toolCallBody,
     diffBody,
     approvalBody,

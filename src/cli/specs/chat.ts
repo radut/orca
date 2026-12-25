@@ -5,6 +5,7 @@ export const CHAT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['chat', 'attach'],
     summary: 'Attach an interactive terminal view to a live Orca Chat session',
+    rootHelp: { section: 'Chats' },
     usage: 'orca chat attach <session-id>',
     allowedFlags: [...GLOBAL_FLAGS, 'session'],
     positionalArgs: ['session'],
@@ -21,6 +22,7 @@ export const CHAT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['chat', 'rename'],
     summary: 'Rename a chat tab',
+    rootHelp: { section: 'Chats' },
     usage: 'orca chat rename [--session <id>] --name <text> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'session', 'name'],
     notes: [
@@ -35,6 +37,7 @@ export const CHAT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['chat', 'close'],
     summary: 'Close a chat tab',
+    rootHelp: { section: 'Chats', summary: 'Close a chat tab (history stays)' },
     usage: 'orca chat close --session <id> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'session'],
     notes: [
@@ -49,6 +52,7 @@ export const CHAT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['chat', 'heartbeat'],
     summary: 'Keep nudging an idle chat with a message',
+    rootHelp: { section: 'Chats' },
     usage:
       'orca chat heartbeat [--chat <id>] [--every <10m>] [--message <text>] [--max <n|off>] [--off] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'chat', 'every', 'message', 'max', 'off'],

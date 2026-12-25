@@ -1,5 +1,5 @@
 import { translate } from '@/i18n/i18n'
-import { translateSearchKeyword } from '../search/settings-search-keywords'
+import { searchKeywords } from '../search/settings-search-keywords'
 
 export const NATIVE_CHAT_AGENT_AUTO_RESTART_SETTING_SECTION_ID = 'native-chat-agent-auto-restart'
 
@@ -15,15 +15,9 @@ export function getNativeChatAgentAutoRestartSearchEntry() {
       'components.settings.nativeChat.agentAutoRestartCopy',
       "When a chat's agent is killed or crashes, Orca resumes it in the same session with the same settings, up to 3 times in 10 minutes. Never after /exit or Ctrl+C."
     ),
-    keywords: [
-      ...translateSearchKeyword(
-        'components.settings.nativeChat.agentAutoRestartSearchCrash',
-        'crash'
-      ),
-      ...translateSearchKeyword(
-        'components.settings.nativeChat.agentAutoRestartSearchMemory',
-        'out of memory'
-      )
-    ]
+    keywords: searchKeywords([
+      ['components.settings.nativeChat.agentAutoRestartSearchCrash', 'crash'],
+      ['components.settings.nativeChat.agentAutoRestartSearchMemory', 'out of memory']
+    ])
   }
 }

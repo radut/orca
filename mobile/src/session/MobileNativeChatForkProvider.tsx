@@ -23,7 +23,11 @@ import {
   MobileNativeChatSwitchAgentContext
 } from './native-chat/transcript/notices/mobile-native-chat-notice-context'
 import { useMobileChatSwitchAgent } from './use-mobile-chat-switch-agent'
-import { forkMobileStructuredChat, startMobileChatWithMessage } from './mobile-structured-chat-fork'
+import {
+  forkMobileStructuredChat,
+  startMobileChatWithMessage,
+  type MobileStructuredChatForkScope
+} from './mobile-structured-chat-fork'
 import {
   applyQueuedMobileCreatedSessionDraft,
   MOBILE_DATA_IMAGE_URL_RE,
@@ -55,8 +59,17 @@ import { resolveMobileNativeChatSessionId } from './native-chat/conversation/mob
 import { useMobileChatForkSheet } from './chat-fork/use-mobile-chat-fork-sheet'
 import type { MobileSessionController } from './use-mobile-session-controller'
 
+export type prepareMessageDraftController = Pick<
+  MobileSessionController,
+  | 'showToast'
+  | 'nativeChatController'
+  | 'activeSessionTab'
+  | 'client'
+  | 'getActiveWorktreeConnectionId'
+>
+
 async function prepareMessageDraft(
-  controller: MobileSessionController,
+  controller: prepareMessageDraftController,
   message: NativeChatMessage,
   phoneAttachments: boolean
 ): Promise<{ draft: MobileCreatedSessionMessageDraft; fallbackText: string } | null> {
@@ -141,12 +154,29 @@ async function prepareMessageDraft(
   }
 }
 
+export type MobileNativeChatForkProviderController = Pick<
+  MobileSessionController,
+  | 'client'
+  | 'nativeChatController'
+  | 'openNativeSession'
+  | 'worktreeId'
+  | 'activeSessionTab'
+  | 'hostId'
+  | 'showToast'
+  | 'hostCapabilities'
+  | 'connState'
+  | 'handleCreateTerminal'
+  | 'router'
+> &
+  prepareMessageDraftController &
+  MobileStructuredChatForkScope
+
 /** The chat's "Fork from this response" and the chat a "Forked from" divider opens. */
 export function MobileNativeChatForkProvider({
   controller,
   children
 }: {
-  controller: MobileSessionController
+  controller: MobileNativeChatForkProviderController
   children: React.ReactNode
 }): React.JSX.Element {
   const { client, nativeChatController: chat, openNativeSession, worktreeId } = controller
@@ -284,6 +314,17 @@ export function MobileNativeChatForkProvider({
   // The header's and tab sheet's fork items open the sheet at their own preset, never a weaker one.
   const openLatestForkSheet = useCallback(
     (mode: MobileWorktreeForkMode): boolean => {
+      // A subagent works on an exact copy; a recap-only chat says so rather than opening a plain fork.
+      if (mode === 'subagent' && !fork.copyOffered()) {
+        latestController.current.showToast(
+          translate(
+            'chat.fork.subagent.noCopy',
+            'This chat can’t be copied exactly, so it can’t fork as a background subagent.'
+          ),
+          3500
+        )
+        return true
+      }
       const honoured =
         fork.worktreeForkOffered() &&
         (mode !== 'subagent' ||
@@ -306,7 +347,7 @@ export function MobileNativeChatForkProvider({
     []
   )
   useMobileWorktreeForkRequest(
-    { hostId: controller.hostId, worktreeId },
+    { hostId: controller.hostId, worktreeId, tabId: controller.activeSessionTab?.id },
     openLatestForkSheet,
     showNothingToFork
   )

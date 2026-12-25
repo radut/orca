@@ -5,7 +5,6 @@ import { pressedStyle, radii, spacing, typography } from '../../../../theme/mobi
 import { COMPOSER_CONTROL_SIZE } from '../../../../components/composer-input/composer-input-styles'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
-import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 import { LIST_ROW_PADDING, ListRow } from '../../../../components/list/ListGroup'
 import {
@@ -30,6 +29,7 @@ import { MobileSwitch } from '../../../../components/controls/MobileSwitch'
 import { HostUpdateNotice } from '../../../../host-update-notice/HostUpdateNotice'
 import { LEGACY_HOST_PERMISSION_VALUE } from '../../../../../../src/shared/agent-session/options/permissions/structured-agent-session-permission-option'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../../src/shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
+import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 
 export function SessionOptionCaption({ children }: { children: string }): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
@@ -358,11 +358,6 @@ export function selectItemRow(
       onPress={() => onSetOption(item.value)}
     />
   )
-}
-
-export function DescriptorRows(props: DescriptorRowsProps): React.JSX.Element {
-  const t = useMobileTranslation()
-  return <>{descriptorRowElements(props, t)}</>
 }
 
 const stylesSheet = themedStyleSheet((colors) => ({

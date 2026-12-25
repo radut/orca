@@ -6,7 +6,11 @@ import { Badge } from '../../../ui/badge'
 import { Button } from '../../../ui/button'
 import { Label } from '../../../ui/label'
 import { Switch } from '../../../ui/switch'
-import { changeAgentLoginSlots, useAgentLoginSlots } from './agent-login-slots-client'
+import {
+  type AgentLoginSlotsMethod,
+  changeAgentLoginSlots,
+  useAgentLoginSlots
+} from './agent-login-slots-client'
 import {
   agentLoginLabel,
   agentLoginReachText,
@@ -30,7 +34,7 @@ export function AgentLoginCardControls({
   if (!slot || slot.unsupported) {
     return null
   }
-  const run = (method: string, params: Record<string, unknown> = {}): void => {
+  const run = (method: AgentLoginSlotsMethod, params: Record<string, unknown> = {}): void => {
     setBusy(true)
     void changeAgentLoginSlots(target, method, { agent, ...params })
       .catch((cause: unknown) =>

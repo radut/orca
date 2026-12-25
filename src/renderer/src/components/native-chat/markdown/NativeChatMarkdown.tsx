@@ -19,7 +19,6 @@ import { withoutPendingCodexAutomationCard } from '../../../../../shared/agent-s
 import { withoutPendingNativeChatVisualDirectiveTail } from '../../../../../shared/native-chat/visuals/native-chat-visual-directive'
 import { NativeChatMarkdownCodeBlockContext } from './native-chat-markdown-code-block-context'
 import { NATIVE_CHAT_TEXT_BLOCK_COMPONENTS } from './native-chat-markdown-text-blocks'
-import { remarkNativeChatInsightDividers } from './native-chat-markdown-insight-dividers'
 import { useNativeChatVisualMarkdownExtension } from '../media/visuals/native-chat-visual-markdown-extension'
 import {
   useNativeChatFileLinkExists,
@@ -53,6 +52,7 @@ import {
 import type { SlackPeople } from '../../../../../shared/connectors/slack-message-markup'
 import { NativeChatLinkPeekContext } from '../links/previews/native-chat-link-peek-context'
 import { useNativeChatLinkClick } from '../links/actions/native-chat-link-click-context'
+import { renderNativeChatFindDrawnSource } from '../viewport/find/NativeChatFindDrawnSource'
 import './native-chat-markdown.css'
 
 /** Existing words stay opaque when a reply first starts growing. */
@@ -124,7 +124,6 @@ function withFileDestinations(
     remarkPlugins: [
       ...(visualExtension?.remarkPlugins ?? []),
       remarkNativeChatFileDestinations,
-      remarkNativeChatInsightDividers,
       ...(mentions?.remarkPlugins ?? []),
       ...items.remarkPlugins
     ],
@@ -354,7 +353,7 @@ export function NativeChatMarkdown({
           fileLinkRootName={fileLinkRootName}
           fadeFrom={shown.fadeFrom}
           renderMermaid={!streaming}
-          keepMermaidSourceWhilePending
+          renderDrawnMermaidSource={renderNativeChatFindDrawnSource}
           unknownHtmlAsText
           singleTildeStrikethrough={false}
           data-word-fade={wordFadeArmed ? '' : undefined}

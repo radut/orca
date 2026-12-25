@@ -22,7 +22,19 @@ import type { MobileSessionController } from './use-mobile-session-controller'
 type Prepared = { prompt: string; title: string; worktreeId: string }
 
 /** Desktop's usage-limit Switch agent: hands this chat's context to an agent the person picks. */
-export function useMobileChatSwitchAgent(controller: MobileSessionController): {
+type SwitchAgentController = Pick<
+  MobileSessionController,
+  | 'client'
+  | 'connState'
+  | 'hostId'
+  | 'hostCapabilities'
+  | 'worktreeId'
+  | 'nativeChatController'
+  | 'showToast'
+  | 'activeSessionTab'
+>
+
+export function useMobileChatSwitchAgent(controller: SwitchAgentController): {
   open: (() => void) | undefined
   drawer: ReactNode
 } {

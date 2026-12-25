@@ -1,11 +1,11 @@
-import { readListedHostBots, subscribeHostBots } from '../bots/host-bot-store'
-import { botHomeWorktreeId, hostBotsKey } from '../bots/host-bots-read'
+import { readListedHostBots, subscribeHostBots } from '../bots/core/host-bot-store'
+import { botHomeWorktreeId, hostBotsKey } from '../bots/core/host-bots-read'
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
 import Constants from 'expo-constants'
 import type { MobileSessionItemLink } from './mobile-session-item-target'
 import { readRuntimeStatusProbe } from '../transport/connection/runtime-status-probe'
 import { noteExplicitTerminalOpen } from '../terminal/session/streaming/mobile-terminal-stream-subscribe'
-import { botItemsPageKey, useBotItemsPageInFront } from '../bots/bot-items-page-host'
+import { botItemsPageKey, useBotItemsPageInFront } from '../bots/items/bot-items-page-host'
 import { useMobileScreenDictation } from './use-mobile-screen-dictation'
 import { HOST_SESSION_ROUTE } from '../navigation/host-stack-navigation'
 import {
@@ -25,11 +25,49 @@ import { useMobileNativeChatTrackedAgent } from './native-chat/status/use-mobile
 import { resolveMobileNativeChatSessionId } from './native-chat/conversation/mobile-native-chat-eligibility'
 import { withMobileNativeChatAgentPresence } from './native-chat/status/mobile-native-chat-agent-exit-controller'
 import type { MobileSessionFeedbackCapabilitiesModel } from './use-mobile-session-feedback-capabilities'
+import type { MobileScreenDictationScope } from './mobile-screen-dictation-scope'
+
+// noteExplicitTerminalOpen also reads fields later hooks assign to this object; naming those here would make the types circular.
+type MobileSessionNativeChatDictationScope = Pick<
+  MobileSessionFeedbackCapabilitiesModel,
+  | 'hostId'
+  | 'worktreeId'
+  | 'client'
+  | 'pairedHostClient'
+  | 'connState'
+  | 'agentSessionHostSupport'
+  | 'activeHandle'
+  | 'activeSessionTabId'
+  | 'diffComments'
+  | 'diffCommentsRef'
+  | 'deviceTokenRef'
+  | 'activeHandleRef'
+  | 'activeSessionTab'
+  | 'showToast'
+  | 'resetLiveInputFocus'
+  | 'sessionTabs'
+  | 'sessionTabsRef'
+  | 'activeSessionTabIdRef'
+  | 'isFolderWorkspaceRoute'
+  | 'botItemsPageSlot'
+  | 'clientId'
+  | 'clientRef'
+  | 'viewportRef'
+  | 'terminalUnsubsRef'
+  | 'subscribingHandlesRef'
+  | 'leaseOnlyHandlesRef'
+  | 'subscribeSeqRef'
+  | 'explicitOpenHandlesRef'
+  | 'getTerminalPaneViewport'
+  | 'visibleTerminalHandlesRef'
+  | 'pendingSelectionRef'
+> &
+  MobileScreenDictationScope
 import { useHostAgentExitResumePrompt } from '../terminal/session/agent-exit/use-host-agent-exit-resume-prompt'
 import { useMobileTerminalLastAgent } from '../terminal/session/agent-exit/use-mobile-terminal-last-agent'
 
 export function useMobileSessionNativeChatDictation(
-  scope: MobileSessionFeedbackCapabilitiesModel,
+  scope: MobileSessionNativeChatDictationScope,
   sendLiveTerminalInput: (handle: string, bytes: string) => Promise<boolean>,
   itemLink?: MobileSessionItemLink
 ) {

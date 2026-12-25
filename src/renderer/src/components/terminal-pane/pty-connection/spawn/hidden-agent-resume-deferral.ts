@@ -9,6 +9,19 @@ import { startDeferredSessionReattach } from '../reattach/deferred-session-reatt
 import { pendingSpawnByPaneKey } from './pending-pane-spawn'
 import type { ColdRestoreAgentResumeStartup } from '../startup/fresh-spawn-types'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
+import type { HibernatedWakeTarget } from '../lifecycle/hibernated-pane-wake'
+
+export type HiddenAgentResumeDeferral = {
+  hiddenAgentResumeReleased: boolean
+  hiddenAgentResumeHeldTarget?: HibernatedWakeTarget | null
+  hiddenAgentResumeHold?: () => boolean
+  hiddenAgentResumeHoldKey?: string
+  /** This pane's own resume attempt's hold, and the record key it holds. */
+  agentResumeAttemptHold?: (() => boolean) | null
+  agentResumeAttemptHoldPaneKey?: string | null
+  /** A main-owned start was sent and main has not published its status yet. */
+  mainPaneStartRequestInFlight?: boolean
+}
 
 // Mirrors waitsForMainPaneStart: main's start-to-attach window has no renderer connect in flight.
 const mainPaneStartInFlight = (paneKey: string): boolean => {
@@ -82,7 +95,8 @@ export function deferHiddenAgentResume(
     holdPaneResumeAttempt(session, recordEntry.paneKey)
     return false
   }
-  const start: () => Promise<string | null> = wake ?? session.wakeHibernatedAgentPane
+  // Only the deferred connect omits `wake`, after it has installed this one.
+  const start: () => Promise<string | null> = wake ?? session.wakeHibernatedAgentPane!
   const target = {
     // Why the current id: the wake must drop if another flow binds a PTY first.
     ptyId: session.transport.getPtyId(),

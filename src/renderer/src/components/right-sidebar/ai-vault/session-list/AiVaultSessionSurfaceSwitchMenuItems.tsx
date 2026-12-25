@@ -1,50 +1,38 @@
 import { MessagesSquare, SquareTerminal } from 'lucide-react'
-import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
-import { ContextMenuItem, ContextMenuShortcut } from '@/components/ui/context-menu'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { ContextMenuItem } from '@/components/ui/context-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { ResumeInNewCliTooltipText } from '../session-actions/ai-vault-session-cli-fork-copy'
 
-/** History opens a new tab; active-tab controls switch surfaces. */
+/** History resumes a saved conversation; an open chat's controls copy it. */
 export function AiVaultSessionSurfaceSwitchMenuItems({
   action,
   menuKind,
   tooltipSide,
-  chatPending,
   onResumeInNewChat,
-  chatShortcut,
   onResumeInNewCli,
   cliPending = false
 }: {
-  action: 'resume' | 'switch'
+  action: 'resume' | 'copy'
   menuKind: 'dropdown' | 'context'
   tooltipSide: 'left' | 'right'
-  chatPending?: boolean
   onResumeInNewChat?: (event: Event) => void
-  chatShortcut?: string | null
   onResumeInNewCli?: (event: Event) => void
   cliPending?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const Item = menuKind === 'context' ? ContextMenuItem : DropdownMenuItem
-  const Shortcut = menuKind === 'context' ? ContextMenuShortcut : DropdownMenuShortcut
   return (
     <>
       {onResumeInNewChat ? (
-        <Item
-          onSelect={onResumeInNewChat}
-          disabled={chatPending}
-          aria-busy={chatPending || undefined}
-        >
+        <Item onSelect={onResumeInNewChat}>
           <MessagesSquare className="size-3.5" />
-          {action === 'resume'
-            ? t(
-                'auto.components.right.sidebar.AiVaultSessionRow.resumeInNewNativeChat',
-                'Resume in New Chat'
-              )
-            : t('components.tab.bar.SortableTabContextMenu.switchToChatView', 'Continue in chat')}
-          {chatShortcut ? <Shortcut>{chatShortcut}</Shortcut> : null}
+          {t(
+            'auto.components.right.sidebar.AiVaultSessionRow.resumeInNewNativeChat',
+            'Resume in New Chat'
+          )}
         </Item>
       ) : null}
       {onResumeInNewCli ? (
@@ -62,8 +50,8 @@ export function AiVaultSessionSurfaceSwitchMenuItems({
                     'Resume in New Terminal'
                   )
                 : t(
-                    'components.tab.bar.SortableTabContextMenu.switchToTerminalView',
-                    'Continue in terminal'
+                    'components.tab.bar.SortableTabContextMenu.openTerminalCopy',
+                    'Open a copy in terminal'
                   )}
             </Item>
           </TooltipTrigger>

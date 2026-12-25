@@ -20,6 +20,7 @@ import { resumeClaudeCopyInNewTerminalTab } from '../native-chat-terminal-fork-l
 import { nameForkedStructuredChat } from '@/runtime/native-chat/naming/structured-chat-fork-name'
 import type { NativeChatForkWindowSource } from './native-chat-fork-window-source'
 import type { ChatForkSurface } from '../../../../../../../shared/native-chat/chat-fork-path'
+import type { RpcMethodName } from '../../../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 
 // Export and commit run the SDK copy on the host, which may take up to two minutes there.
 const HOST_FORK_CALL_TIMEOUT_MS = 180_000
@@ -51,7 +52,7 @@ const RELAY_UNABORTABLE_METHODS = new Set([
 ])
 
 function relayCall(target: RuntimeClientTarget, signal?: AbortSignal) {
-  return (method: string, params: Record<string, unknown>): Promise<unknown> =>
+  return (method: RpcMethodName, params: Record<string, unknown>): Promise<unknown> =>
     callRuntimeRpc<unknown>(target, method, params, {
       timeoutMs: HOST_FORK_CALL_TIMEOUT_MS,
       ...(signal && !RELAY_UNABORTABLE_METHODS.has(method) ? { signal } : {})

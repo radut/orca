@@ -77,6 +77,11 @@ export function stageOrchestrationMailboxPointer<TWaiter extends OrchestrationMe
   ) {
     return
   }
+  // A plain check already reads the terminal's default Dispatch, and older CLIs refuse --dispatch.
+  const isDefaultDispatch =
+    args.mailboxHandle.startsWith('dispatch:') &&
+    args.deps.mailboxOwner.resolve(args.terminal, undefined, { routeDirectMail: false }) ===
+      args.mailboxHandle
   const flight = args.state.beginFlight(ptyId)
   flight.processIncarnation = expectedTarget.processIncarnation
   flight.mailboxHandle = args.mailboxHandle
@@ -142,7 +147,7 @@ export function stageOrchestrationMailboxPointer<TWaiter extends OrchestrationMe
   try {
     pointer = formatMessagePointer(
       args.messages.length,
-      args.mailboxHandle,
+      isDefaultDispatch ? undefined : args.mailboxHandle,
       args.deps.getCliCommand(expectedTarget.terminal.handle),
       args.heldDeliveryId,
       expectedTarget.terminal.handle
@@ -178,6 +183,7 @@ export function stageOrchestrationMailboxPointer<TWaiter extends OrchestrationMe
     }
     flight.pointerWriteStartedAt = Date.now()
     flight.typedInputRevisionAtWrite = args.deps.readTypedInputRevision?.(ptyId)
+    args.deps.noteTypedNotice?.(ptyId, pointer)
     const writeResult = args.deps.writePty(ptyId, pointer)
     if (isSettledWrite(writeResult)) {
       settlePointerWrite(writeResult)
@@ -223,6 +229,7 @@ function finishPointerWriteAndStageEnter<TWaiter extends OrchestrationMessageWai
           isLeafPtyProvenAbsent: args.deps.isLeafPtyProvenAbsent,
           isPtyAwaitingUserInput: args.deps.isPtyAwaitingUserInput,
           preparePtyScreenBeforeEnter: args.deps.preparePtyScreenBeforeEnter,
+          confirmForegroundBeforeEnter: args.deps.confirmForegroundBeforeEnter,
           isPtyBlockedBeforeEnter: args.deps.isPtyBlockedBeforeEnter,
           canResumeDeferredEnter: args.deps.canResumeDeferredEnter,
           readTypedInputRevision: args.deps.readTypedInputRevision,

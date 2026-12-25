@@ -7,10 +7,7 @@ import { recordFailedStartDispatchIdentity } from '../worker-terminal/failed-sta
 import { DISPATCH_CIRCUIT_BREAK_FAILURES } from '../dispatch-context/dispatch-circuit-breaker'
 import { runInImmediateTransaction } from '../worker-terminal/worker-terminal-still-owned-listing'
 import { isTransientSqliteContention } from '../../../../sqlite/sqlite-read-failure'
-import {
-  logWorkerLaunchObservationFailure,
-  mergeWorkerLaunchObservation
-} from '../../workers/launch/worker-launch-observation'
+import * as launchObservation from '../../workers/launch/worker-launch-observation'
 import { WORKER_DISPATCH_COLUMN_LIST } from '../row-column-lists'
 import { resumeTaskBlockedByUnknownStart } from '../dispatch-context/task-dispatch-reconciliation'
 
@@ -20,7 +17,7 @@ export function retainWorkerLaunchObservation(
   observation: unknown
 ): void {
   updateWorkerObservation(this, dispatchId, (json) =>
-    mergeWorkerLaunchObservation(json, observation)
+    launchObservation.mergeWorkerLaunchObservation(json, observation)
   )
 }
 
@@ -70,7 +67,7 @@ export function queueWorkerObservation(
       for (const latest of queue.values()) {
         latest.failed()
       }
-      logWorkerLaunchObservationFailure(error)
+      launchObservation.logWorkerLaunchObservationFailure(error)
     }
     pending.delete(db)
     unsubscribe()
@@ -158,7 +155,8 @@ export function failWorkerStart(
   this: OrchestrationDb,
   dispatchId: string,
   stage: string,
-  reason: string
+  reason: string,
+  options: { terminationReason?: string } = {}
 ): WorkerDispatchRow {
   const ownsTransaction = !this.db.isTransaction
   if (ownsTransaction) {
@@ -181,6 +179,7 @@ export function failWorkerStart(
       projection: {
         failure_count: failureCount,
         last_failure: reason,
+        termination_reason: options.terminationReason ?? dispatch.termination_reason,
         completed_at: now,
         capability_revoked_at: dispatch.capability_revoked_at ?? now
       }

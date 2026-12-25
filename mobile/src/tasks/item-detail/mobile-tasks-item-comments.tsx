@@ -94,17 +94,6 @@ export function commentDate(value: string | undefined): string {
   return Number.isFinite(time) ? regionalDateTimeFormat(DATE_NUMERIC).format(time) : ''
 }
 
-export function formatDurationSeconds(value: number | null | undefined): string {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    return ''
-  }
-  const seconds = Math.max(0, Math.floor(value))
-  if (seconds >= 60) {
-    return `${Math.floor(seconds / 60)}m ${seconds % 60}s`
-  }
-  return `${seconds}s`
-}
-
 export function commentSourceLabel(comment: DetailComment, t: Translate = translate): string {
   if (comment.path) {
     const line =

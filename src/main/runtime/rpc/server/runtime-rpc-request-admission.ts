@@ -8,15 +8,10 @@ import { RuntimeRpcBinaryRouting } from './runtime-rpc-binary-routing'
 import { classifyRuntimeLongPoll, type RuntimeLongPollClass } from './runtime-rpc-long-poll'
 import { OWNER_RPC_CALLER_SCOPE, type RpcCallerScope } from '../callers/rpc-caller-scope'
 import { LOCAL_CLI_RPC_CALLER } from '../callers/rpc-caller-identity'
+import { isLocalChatAppSource } from '../../../../shared/connectors/chat-app-registry'
+import { errorMessage } from '../../../../shared/errors/error-message'
+import { LOCAL_JSON_STREAM_METHODS } from './runtime-rpc-local-json-streams'
 import { isEndResult } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-protocol'
-
-// Local NDJSON subscriptions admitted on the primary runtime socket (`orca chat attach`, `orca terminal attach`, `orca tui`).
-const LOCAL_JSON_STREAM_METHODS = new Set([
-  'agentSession.subscribe',
-  'agentSession.subscribeStatus',
-  'runtime.clientEvents.subscribe',
-  'terminal.subscribe'
-])
 
 // Short calls that stop on disconnect without long-poll keepalives or admission slots.
 const DISCONNECT_FORWARDED_METHODS = new Set([
@@ -30,8 +25,23 @@ const DISCONNECT_FORWARDED_METHODS = new Set([
   'linear.commentDelete'
 ])
 
+function stopsOnDisconnect({ method, params }: RpcRequest): boolean {
+  if (method.startsWith('linear.') || DISCONNECT_FORWARDED_METHODS.has(method)) {
+    return true
+  }
+  // Only chats this host sends to itself: a cloud post keeps running, so its outcome is still recorded.
+  return (
+    method === 'connector.act' &&
+    typeof params === 'object' &&
+    params !== null &&
+    'source' in params &&
+    typeof params.source === 'string' &&
+    isLocalChatAppSource(params.source)
+  )
+}
+
 export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
-  // One-shot Unix requests use shared tokens from mode-0600 metadata (design §3.1).
+  // One-shot Unix requests use shared tokens from mode-0600 metadata.
   protected async handleMessage(
     rawMessage: string,
     context?: RpcMessageContext
@@ -50,7 +60,7 @@ export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
     }
     const { request, callerScope } = parsed
 
-    // Only long polls consume admission slots; short RPCs bypass (design §7).
+    // Only long polls consume admission slots; short RPCs bypass.
     const longPoll = classifyRuntimeLongPoll(request)
     const rejection = this.admitLongPoll(longPoll)
     if (rejection) {
@@ -63,12 +73,7 @@ export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
 
     try {
       return await this.dispatcher.dispatch(request, {
-        signal:
-          longPoll ||
-          request.method.startsWith('linear.') ||
-          DISCONNECT_FORWARDED_METHODS.has(request.method)
-            ? context?.signal
-            : undefined,
+        signal: longPoll || stopsOnDisconnect(request) ? context?.signal : undefined,
         connectionSignal: context?.signal,
         caller: LOCAL_CLI_RPC_CALLER,
         callerScope,
@@ -144,7 +149,7 @@ export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
     context?: RpcMessageContext
   ): void | Promise<void> {
     const fail = (error: unknown): void => {
-      const message = error instanceof Error ? error.message : String(error)
+      const message = errorMessage(error)
       let id = 'unknown'
       try {
         const parsed = JSON.parse(msg) as { id?: unknown }

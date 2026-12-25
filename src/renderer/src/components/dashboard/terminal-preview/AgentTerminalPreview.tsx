@@ -46,7 +46,7 @@ export function AgentTerminalPreview({
   onRequestClose,
   linkSource,
   onBrowserForeground,
-  autoFocus = true,
+  autoFocus = false,
   focusRequest = 0
 }: {
   ptyId: string
@@ -56,7 +56,7 @@ export function AgentTerminalPreview({
   onRequestClose?: () => void
   linkSource?: DashboardPreviewLinkSource
   onBrowserForeground?: () => void
-  /** Takes the keyboard on connect; an inline view waits for a click or `focusRequest` instead. */
+  /** Takes the keyboard on connect; by default the view waits for a click or `focusRequest` so Escape still closes it. */
   autoFocus?: boolean
   /** Each new value hands the keyboard to the terminal. */
   focusRequest?: number
@@ -311,7 +311,7 @@ export function AgentTerminalPreview({
     <div
       data-agent-terminal-preview
       className={cn(
-        'relative h-[calc(100vh-140px)] w-full overflow-hidden bg-background p-1.5',
+        'relative h-[calc(100vh-140px)] w-full overflow-hidden bg-background p-1.5 focus-within:ring-1 focus-within:ring-ring focus-within:ring-inset',
         className
       )}
       style={terminalTheme?.background ? { backgroundColor: terminalTheme.background } : undefined}

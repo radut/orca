@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { MobileBrowserPane } from './MobileBrowserPane'
 import { MobileBrowserSurface } from './MobileBrowserSurface'
 import { MobileBrowserClientHostState } from './pane-view/MobileBrowserClientHostState'
-import type { MobileCreateBrowser } from '../session/use-mobile-session-content-create-actions'
+import type { MobileCreateBrowser } from '../session/mobile-session-content-create-types'
 import { useRouteRelaysCapability } from '../worktree/execution-hosts/workspace-server-context'
 import { BROWSER_CLIENT_PAGE_PHONE_SCREENSHOT_RUNTIME_CAPABILITY } from '../../../src/shared/browser/runtime/browser-runtime-capabilities'
 

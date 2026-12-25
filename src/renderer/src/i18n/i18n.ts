@@ -30,6 +30,7 @@ import {
   type OsDateTimeRegion
 } from '../../../shared/i18n/regional-date-time-format'
 import { createOrcaI18n } from '../../../shared/i18n/orca-i18n-instance'
+import { createListenerSet } from '../../../shared/collections/listener-set'
 
 // Fetch catalogs as data: Chromium caches rejected module imports for the document's lifetime.
 const NON_DEFAULT_LOCALE_URLS: Record<Exclude<SupportedUiLocale, 'en'>, string> = {
@@ -99,22 +100,17 @@ let plainTranslationCacheScope = ''
 // translate() reads only the active language and its fallbacks, so bundles added for other
 // languages (catalog prefetch, plugin packs) must not re-render every useTranslate() consumer.
 let activeResourceVersion = 0
-const translationScopeListeners = new Set<() => void>()
-const notifyTranslationScope = (): void => {
-  for (const listener of translationScopeListeners) {
-    listener()
-  }
-}
+const translationScopeListeners = createListenerSet()
 const onBundleChange = (language: string): void => {
   if (language === i18n.language || i18n.languages?.includes(language)) {
     activeResourceVersion += 1
-    notifyTranslationScope()
+    translationScopeListeners.notify()
   }
 }
 i18n.store.on('added', onBundleChange)
 i18n.store.on('removed', onBundleChange)
 // The language is part of the scope itself, so re-selecting the same one changes nothing.
-i18n.on('languageChanged', notifyTranslationScope)
+i18n.on('languageChanged', translationScopeListeners.notify)
 
 /** Changes exactly when translated or formatted output can change: init, active language, its resources or the OS region. */
 export function getTranslationScope(): string {
@@ -126,16 +122,11 @@ export function setRendererOsDateTimeRegion(region: OsDateTimeRegion | null): vo
   const before = osDateTimeRegionKey()
   setOsDateTimeRegion(region)
   if (osDateTimeRegionKey() !== before && regionalFormatsBuilt()) {
-    notifyTranslationScope()
+    translationScopeListeners.notify()
   }
 }
 
-export function subscribeTranslationScope(listener: () => void): () => void {
-  translationScopeListeners.add(listener)
-  return () => {
-    translationScopeListeners.delete(listener)
-  }
-}
+export const subscribeTranslationScope = translationScopeListeners.subscribe
 
 export function translate(key: string, fallback: string, options?: TOptions): string {
   if (options !== undefined) {

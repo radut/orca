@@ -32,10 +32,7 @@ import {
   releaseRemotePlacement,
   reserveRemotePlacement
 } from '../../db/remote-owned/remote-placements'
-import {
-  markRemotePlacementNeverSent,
-  refuseTaskOfClosedPairing
-} from '../../db/remote-owned/remote-placement-hold'
+import * as placementHold from '../../db/remote-owned/remote-placement-hold'
 import { openRemoteRunLink } from '../../db/remote-owned/remote-run-links'
 import { attemptHereRetriedOnServer, withQuestionLeftHere } from './remote-owned-local-retry'
 import { serverSupports } from './remote-owned-capabilities'
@@ -155,7 +152,7 @@ export async function startRemoteOwnedWorker(
   recordStartRepo(db, taskId, server.environmentId, params, ctx.orchestrationCaller)
   const budgets = resolveFederatedWorkerStartBudgets(params.timeoutMs)
   // Before any link is written: a Task an earlier pairing with this server placed is not reused there.
-  refuseTaskOfClosedPairing(db, taskId, server)
+  placementHold.refuseTaskOfClosedPairing(db, taskId, server)
   const link = openRemoteRunLink(db, run.id, server, (handle, type) =>
     runtime.notifyMessageArrived(handle, type)
   )
@@ -171,6 +168,7 @@ export async function startRemoteOwnedWorker(
       : {
           spec: params.spec!,
           taskTitle: params.taskTitle,
+          displayName: params.taskDisplayName,
           deps: taskDeps,
           parentId: params.parent,
           createdByTerminalHandle: coordinator?.terminalHandle ?? undefined,
@@ -197,7 +195,11 @@ export async function startRemoteOwnedWorker(
     // A retry names the server's existing Task, whose ordinary retry checks refuse a spec.
     ...(params.retryOf && !attemptHere
       ? { retryOf: params.retryOf, task: task.id }
-      : { spec: task.spec, ...(task.task_title ? { taskTitle: task.task_title } : {}) }),
+      : {
+          spec: task.spec,
+          ...(task.task_title ? { taskTitle: task.task_title } : {}),
+          ...(task.display_name ? { taskDisplayName: task.display_name } : {})
+        }),
     adoptTaskId: task.id,
     ...remoteLinkage,
     ...lineage
@@ -321,6 +323,6 @@ function settleUnansweredStart(
   } else if (!outcomeUnknown) {
     releaseRemotePlacement(db, taskId, key, { createdByStart })
   } else if (nothingSent && failedBeforeSending(error)) {
-    markRemotePlacementNeverSent(db, taskId, key, sendAttempt)
+    placementHold.markRemotePlacementNeverSent(db, taskId, key, sendAttempt)
   }
 }

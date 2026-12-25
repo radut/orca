@@ -35,6 +35,7 @@ import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-a
 
 import { useNativeChatNamingFailure } from '../session-actions/use-native-chat-naming-failure'
 import { ForkMarkedName } from '../../native-chat/fork/ForkMarkedName'
+import { forkMarkedNameText } from '../../native-chat/fork/fork-marked-name-text'
 import { TabShortcutDigitBadge } from '../strip/TabShortcutDigitBadge'
 import { ChatHeartbeatBadge } from '../../native-chat/heartbeat/ChatHeartbeatBadge'
 import { ChatHeartbeatDialog } from '../../native-chat/heartbeat/ChatHeartbeatDialog'
@@ -52,6 +53,7 @@ import { sortableTabHoverAlert } from './sortable-tab-hover-alert'
 
 export default function SortableTab({
   tab,
+  titleIsUserNamed = false,
   signalTitle,
   agent: tabAgent,
   unifiedTabId,
@@ -120,7 +122,8 @@ export default function SortableTab({
 
   // Why: with a provider icon shown, strip the agent's own leading glyph so the tab doesn't show two icons for one agent.
   const displayTitle =
-    tab.customTitle ?? (tabAgent ? stripLeadingAgentTitleDecoration(tab.title) : tab.title)
+    tab.customTitle ??
+    (tabAgent && !titleIsUserNamed ? stripLeadingAgentTitleDecoration(tab.title) : tab.title)
 
   // Why: no transform/transition/opacity so tabs stay anchored during drag, only the insertion bar moves (see TabBar.tsx).
   const {
@@ -321,7 +324,7 @@ export default function SortableTab({
       )}
       {!isEditing && closable && (
         <SortableTabCloseButton
-          tabTitle={fork?.markedTitle ?? tabTitle}
+          tabTitle={fork ? forkMarkedNameText(t, displayTitle) : tabTitle}
           isActive={isActive}
           isPinned={isPinned}
           onClose={() => onClose(tab.id)}

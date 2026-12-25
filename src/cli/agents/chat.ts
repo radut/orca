@@ -7,8 +7,8 @@ import {
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { normalizeAgentReference } from '../tab-reference/copied-tab-reference'
-import { parseOrcaSessionAddress } from '../../shared/agent-session/identity/orca-session-address'
-import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { parseOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
+import { readInjectedAgentSessionId } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
   CHAT_HEARTBEAT_MAX_BEATS,
   formatChatHeartbeatInterval,
@@ -17,7 +17,7 @@ import {
   type ChatHeartbeatList,
   type ChatHeartbeatSetInput,
   type ChatHeartbeatSetResult
-} from '../../shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
+} from '#shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
 
 type ChatRenameResult = { name: string | null; applied: boolean }
 type ChatCloseResult = { ok: true }

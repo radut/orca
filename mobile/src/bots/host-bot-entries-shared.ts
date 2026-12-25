@@ -13,7 +13,7 @@ import {
 import type { MobileLineageStores } from '../worktree/agent-lineage/mobile-workspace-lineage'
 import type { HostBotListing } from './host-bot-listing'
 import type { BotChatFold } from '../../../src/shared/bots/bot-chat-tree'
-import type { HostBotChatTrees } from './bot-chat-tree-reads'
+import type { HostBotChatTrees } from './chat-tree/bot-chat-tree-reads'
 import { botStatusNeedsAttention } from '../../../src/shared/bots/bot-collapsed-preview'
 import { botPurposeSnippet, type BotSearchRange } from '../../../src/shared/bots/bot-sidebar-search'
 import {
@@ -69,6 +69,18 @@ export type DrawnBotEntry = {
 
 /** A host's name and down word by id, for worker lines on another computer than their bot's. */
 export type BotHostNames = ReadonlyMap<ExecutionHostId, { label: string; offline?: string }>
+
+export function botHostNames(listings: readonly HostBotListing[]): BotHostNames {
+  return new Map(
+    listings.map((listing) => [
+      listing.hostId,
+      {
+        label: listing.hostLabel,
+        ...(listing.kind === 'listed' && listing.offline ? { offline: listing.offline } : {})
+      }
+    ])
+  )
+}
 
 /** Work a capped list never hides: running, or a needs-you dot (asking, failed, unconfirmed). */
 export function isLiveStatus(status: WorktreeStatus): boolean {

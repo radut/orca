@@ -70,6 +70,8 @@ export const CLAUDE_STRUCTURED_BASE_OPTIONS: ClaudeStructuredSdkOptions = {
   systemPrompt: { type: 'preset', preset: 'claude_code' },
   settingSources: [...CLAUDE_DEFAULT_SETTING_SOURCES],
   supportedDialogKinds: [],
+  // Orca stops background tasks one by one, so Claude's turn interrupt spares them.
+  perTaskStopAffordance: true,
   extraArgs: { 'replay-user-messages': null }
 }
 
@@ -240,15 +242,8 @@ export function claudeStructuredLaunchPart(
       { runtimeOnPath: false }
     )
     const baseEnv = bound ? claudeTargetEnv(invocationEnv, bound) : invocationEnv
-    const accountRecipe =
-      bound ??
-      (await prepareClaudeLaunchAccount(
-        router,
-        baseEnv,
-        accountHome.path,
-        followDesktopSelection,
-        pinTarget
-      ))
+    const prepare = [router, baseEnv, accountHome.path, followDesktopSelection, pinTarget] as const
+    const accountRecipe = bound ?? (await prepareClaudeLaunchAccount(...prepare))
     const launchHome = accountRecipe.home
     // Read the config of the account directory the spawn pins, as session acquisition does.
     const launchEnv = { ...baseEnv, ...claudeConfigDirEnvPatch(launchHome, { env: baseEnv }) }

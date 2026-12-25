@@ -1,5 +1,5 @@
 import { structuralValuesEqualIgnoringUndefined } from '../../../../shared/collections/structural-value-equality'
-import { writeClaudeTerminalFailure } from './claude-terminal-failure'
+import { claudeRefusalRow, writeClaudeTerminalFailure } from './claude-terminal-failure'
 import { endClaudeStreams } from './claude-open-stream-endings'
 import { claudeResultEndedStepEarly, claudeResultOutcome } from '../turns/claude-result-outcome'
 import { writeClaudeStopReadings } from '../../claude-stop-readings'
@@ -154,7 +154,10 @@ export function journalClaudeResult(
   // A retry that got through before the interrupt landed is no failure.
   const authFailure = claudeResultOutcome(message) === 'success' ? null : authRetry
   const terminalFailure =
-    notice || usageLimit || (authFailure && !authFailure.shown ? authFailure.row : null)
+    notice ||
+    usageLimit ||
+    (authFailure && !authFailure.shown ? authFailure.row : null) ||
+    (settlesTurn && !command ? claudeRefusalRow(message) : null)
   if (command && commandResult?.row && !terminalFailure) {
     const identity =
       commandResult.end.outcome === 'success' && command.compacted

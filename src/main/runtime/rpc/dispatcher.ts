@@ -2,7 +2,6 @@ import { MOBILE_TASK_FILE_METHODS } from './server/runtime-rpc-mobile-task-file-
 import { afterRequestWrites } from '../../persistence/request-write-scope'
 import {
   isStreamingMethod,
-  type RpcAnyMethodDeclaration,
   type RpcEnvelopeMeta,
   type RpcMethod,
   type RpcRequest,
@@ -24,17 +23,12 @@ import { runWithActiveRpcCaller } from './callers/active-call'
 import { activeRpcDesktopBridgeRequester } from '../desktop-browser-bridge/desktop-browser-bridge-requester'
 import { admitRpcRequest } from './dispatch/rpc-request-admission-prologue'
 import { resolveOrcadFeatureRequirement, rpcMethodFeatureWait } from './startup/orcad-readiness'
-import { LazyRpcMethodLoader, type LazyRpcMethodGroup } from './lazy-rpc-method-group'
+import { LazyRpcMethodLoader } from './lazy-rpc-method-group'
+import { trackOrchestrationRequest } from '../orchestration/pending-orchestration-requests'
 import { traceTrackedRpcCall } from '../../observability/slow-rpc-trace'
+import type { DispatcherOptions } from './dispatch/dispatcher-options'
 
-export type DispatcherOptions = {
-  runtime: OrcaRuntimeService
-  methods: readonly RpcAnyMethodDeclaration[]
-  /** Optional lazy method groups loaded on first dispatch of a matching method name. */
-  lazyGroups?: readonly LazyRpcMethodGroup[]
-  /** Pins every call to this scope, for in-process bridges that relay a non-owner caller. */
-  callerScope?: RpcCallerScope
-}
+export type { DispatcherOptions }
 
 type AdmittedUnaryCall = {
   request: RpcRequest
@@ -99,7 +93,9 @@ export class RpcDispatcher {
         await featureWait
       }
       options?.beforeInvoke?.()
-      return successResponse(request.id, meta, await this.invokeUnary(admission, options))
+      const invocation = this.invokeUnary(admission, options)
+      const result = await trackOrchestrationRequest(request.method, invocation)
+      return successResponse(request.id, meta, result)
     } catch (error) {
       options?.onHandlerError?.(error)
       if (probeEmulator) {
@@ -153,7 +149,8 @@ export class RpcDispatcher {
 
     if (!isStreamingMethod(method)) {
       try {
-        const result = await this.invokeUnary({ method, request, params, caller }, options)
+        const invocation = this.invokeUnary({ method, request, params, caller }, options)
+        const result = await trackOrchestrationRequest(request.method, invocation)
         reply(successResponse(request.id, meta, result))
       } catch (error) {
         reply(mapDispatcherError(request, meta, error))

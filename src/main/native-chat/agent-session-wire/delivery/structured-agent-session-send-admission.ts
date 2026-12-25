@@ -31,10 +31,7 @@ import { codexSteerNeedsNewTurn } from '../options/structured-agent-session-mess
 import { queuedCardTurnOptions } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { filterSupportedSwitchOptions } from '../operations/structured-agent-session-provider-handoff'
 import { sessionProviderSwitchOwedWorkBlock } from '../operations/structured-agent-session-provider-switch-commit'
-import {
-  refuseUnsupportedTargetPick,
-  resolveAdmittedTargetSelection
-} from '../operations/structured-agent-session-target-selection'
+import * as targetSelectionPick from '../operations/structured-agent-session-target-selection'
 import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import type { StructuredAgentSessionCaller } from '../host/structured-agent-session-host-types'
 import { callerReadsAgentRefusal } from './structured-agent-session-queued-send-pick'
@@ -112,7 +109,13 @@ export async function admitStructuredAgentSessionSend(
 ): Promise<TurnOutcome<AgentSessionSendResult> | null> {
   const record = context.deps.store.getRecord?.(ctx.sessionId)
   const scheduled = sendHoldAdmission(context, ctx.sessionId, params, queueOnly)
-  let { targetSelection, inheritedFromStaged } = resolveAdmittedTargetSelection(params, record)
+  const fromPerson = params.userSend === true || params.personsMessage === true
+  const fromAgent = !fromPerson && params.body.from !== undefined
+  let { targetSelection, inheritedFromStaged } = targetSelectionPick.resolveAdmittedTargetSelection(
+    params,
+    record,
+    () => fromAgent && !!record && context.deps.hasOpenDispatch?.(record) === true
+  )
   if (
     targetSelection &&
     !(context.deps.isProviderSwitchReleased?.() ?? isAgentSessionProviderSwitchReleased())
@@ -137,7 +140,7 @@ export async function admitStructuredAgentSessionSend(
   )
   const pickRefusal =
     switchesAgent && !inheritedFromStaged && record && targetSelection
-      ? refuseUnsupportedTargetPick(context.deps, record, targetSelection.agent)
+      ? targetSelectionPick.refuseUnsupportedTargetPick(context.deps, record, targetSelection.agent)
       : null
   if (pickRefusal) {
     return { ok: false as const, refusal: pickRefusal }
@@ -169,7 +172,6 @@ export async function admitStructuredAgentSessionSend(
   if ('refusal' in captured) {
     return { ok: false as const, refusal: captured.refusal }
   }
-  const fromPerson = params.userSend === true || params.personsMessage === true
   const source = fromPerson
     ? USER_MESSAGE_SOURCE
     : params.body.from
@@ -234,7 +236,7 @@ export async function admitStructuredAgentSessionSend(
           ...(targetSelection ? { targetSelection } : {})
         },
         fromPerson,
-        fromAgent: !fromPerson && params.body.from !== undefined,
+        fromAgent,
         deliveryMode,
         ...(params.steerIntoTurnItemId ? { steerIntoTurnItemId: params.steerIntoTurnItemId } : {}),
         ...(switchOwesWork ? { owesWork: true as const } : {}),

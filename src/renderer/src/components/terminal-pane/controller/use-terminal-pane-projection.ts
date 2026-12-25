@@ -161,6 +161,3 @@ export function useTerminalPaneProjection(controller: TerminalPaneMobileControll
     handleContextMenuResumeInChat
   }
 }
-
-export type TerminalPaneProjectionController = TerminalPaneMobileController &
-  ReturnType<typeof useTerminalPaneProjection>

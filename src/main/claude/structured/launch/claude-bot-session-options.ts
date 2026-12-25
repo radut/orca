@@ -1,6 +1,6 @@
 import type { Options as ClaudeAgentSdkOptions } from '@anthropic-ai/claude-agent-sdk'
 import { withSharedInstructions } from '../../../../shared/agent-instructions/shared-instructions'
-import { claudeLaunchServers } from '../../../bots/bot-tools-claude'
+import { claudeServerConfigs } from '../../../bots/bot-tools-claude'
 import { botToolsOffInstruction } from '../../../bots/bot-launch-tools'
 import { NATIVE_CHAT_CARDS_POINTER } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import type { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
@@ -58,7 +58,7 @@ export async function claudeBotSessionOptions(
       : {}),
     ...(basis.readOnly ? claudeReadOnlyOptions(basis.readOnly) : {}),
     ...(tools.servers.length > 0 && !toolsOff
-      ? { mcpServers: claudeLaunchServers(tools), mcpServersDelivery }
+      ? { mcpServers: await claudeServerConfigs(tools.servers), mcpServersDelivery }
       : {})
   }
 }

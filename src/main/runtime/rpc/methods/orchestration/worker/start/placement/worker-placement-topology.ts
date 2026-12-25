@@ -34,6 +34,8 @@ export type WorkerEffect = {
   createdAt?: number
   /** JSON WorkerTerminalHostScope where a created worktree lives, so remote/SSH workspaces never match local ones. */
   hostScope?: string
+  /** Ref a created worktree's branch started from. */
+  baseRef?: string
   /** A created worktree's branch, so a coordinator carrying its pushes through the credential gateway can bind them to it. */
   branch?: string
   state?: string
@@ -94,7 +96,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
   accountEnv?: Record<string, string>
   /** An attached tester or reviewer: its agent CLI holds to the role. */
   attachedRole?: AttachedLaunchRole
-  taskId: string
+  title: string
   effects: WorkerEffect[]
   /** Whom the worker's tab is for (`workerTabPerson`): a teammate's joins their own workspace. */
   person: NewChatTabPerson
@@ -119,7 +121,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
     ...(args.launchPreferences ? { launchPreferences: args.launchPreferences } : {}),
     ...(args.accountEnv ? { accountEnv: { ...args.accountEnv } } : {}),
     ...(args.attachedRole ? { attachedRole: args.attachedRole } : {}),
-    title: `worker-${args.taskId}`,
+    title: args.title,
     // Worker creation is background work and must not pull the sidebar away.
     surfaceOwner: false
   })

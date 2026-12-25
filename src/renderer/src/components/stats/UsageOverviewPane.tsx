@@ -9,32 +9,16 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 import { StatCard } from './StatCard'
 import { getRecentUsageDays } from './usage-overview-daily-series'
 import { buildUsageOverview, formatUsageCost } from './usage-overview-model'
-import { formatTokens } from './usage-formatters'
+import { formatTokens, formatUpdatedAt } from './usage-formatters'
 import { DailyIntensityGrid, ProviderUsageRow, TokenMixBar } from './usage-overview-sections'
-import { getIntlLocale, translate } from '@/i18n/i18n'
-import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
-import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { DATE_TIME_NUMERIC } from '../../../../shared/i18n/regional-date-time-format'
 
 function formatPercent(value: number | null): string {
   if (value === null) {
     return 'n/a'
   }
   return `${Math.round(value * 100)}%`
-}
-
-function formatUpdatedAt(
-  timestamp: number | null,
-  t: Translate = translate,
-  intlLocale: string = getIntlLocale()
-): string {
-  if (!timestamp) {
-    return t('auto.components.stats.usageFormatters.notScannedYet', 'Not scanned yet')
-  }
-  return t('auto.components.stats.usageFormatters.updatedAt', 'Updated {{time}}', {
-    time: uiDateTimeFormat(DATE_TIME_NUMERIC, intlLocale).format(new Date(timestamp))
-  })
 }
 
 export function UsageOverviewPane(): React.JSX.Element {

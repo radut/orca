@@ -25,9 +25,23 @@ import { useMobileTerminalInventoryRecoveryBridge } from './inventory/use-mobile
 import type { MobileSessionTab, MobileSessionTabType } from '../../session/tabs/mobile-session-tabs'
 import type { TerminalGestureInputBucket, TerminalGestureInputQueue } from './mobile-terminal-model'
 import type { MobileSessionScreenStateModel } from '../../session/use-mobile-session-screen-state'
-import type { MobileCreateBrowser } from '../../session/use-mobile-session-content-create-actions'
+import type { MobileCreateBrowser } from '../../session/mobile-session-content-create-types'
 
-export function useMobileSessionTerminalRuntime(scope: MobileSessionScreenStateModel) {
+type MobileSessionTerminalRuntimeScope = Pick<
+  MobileSessionScreenStateModel,
+  | 'hostId'
+  | 'worktreeId'
+  | 'connState'
+  | 'client'
+  | 'clientId'
+  | 'sessionTabs'
+  | 'terminals'
+  | 'setLiveInputCapture'
+  | 'activeHandle'
+  | 'activeSessionTabId'
+>
+
+export function useMobileSessionTerminalRuntime(scope: MobileSessionTerminalRuntimeScope) {
   const {
     hostId,
     worktreeId,

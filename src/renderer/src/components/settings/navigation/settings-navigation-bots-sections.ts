@@ -2,7 +2,7 @@ import { BotFaceIcon } from '@/components/icons/BotFaceIcon'
 import { translate } from '@/i18n/i18n'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
 import { botAgentLabel } from '@/components/bots/bot-presentation'
-import { ACCOUNT_CONNECTORS } from '@/components/bots/bot-connectors'
+import { ACCOUNT_CONNECTORS } from '@/components/bots/connectors/bot-connectors'
 import {
   BOTS_SETTINGS_SECTION_ID,
   botSettingsSectionId
@@ -43,6 +43,17 @@ export function buildBotsPageSettingsSections({
           description: translate(
             'settings.bots.queueFollowUpsDescription',
             'Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected.'
+          ),
+          keywords: botsSearchKeywords()
+        },
+        {
+          title: translate(
+            'settings.bots.autoCloseFinishedChats',
+            'Automatically close finished side chats'
+          ),
+          description: translate(
+            'settings.bots.autoCloseFinishedChatsDescription',
+            'Close a side chat once all its items are Done or Canceled, or after 7 quiet days. Chats open in a tab stay open.'
           ),
           keywords: botsSearchKeywords()
         },

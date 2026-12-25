@@ -119,6 +119,14 @@ function ForkWindow({
             </DialogTitle>
             <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
+          {state.subagentWithdrawn ? (
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'components.native-chat.fork.window.subagentWithdrawn',
+                'This chat can no longer fork as a background subagent. Choose Open it to fork it as a chat.'
+              )}
+            </p>
+          ) : null}
           {source.usageLimited && state.agent !== source.agent ? (
             <p className="text-xs text-muted-foreground">
               {t(
@@ -135,16 +143,21 @@ function ForkWindow({
                     'components.native-chat.fork.window.recapNoCopy',
                     'Only a Claude chat’s exact history can be copied, so the fork gets a recap.'
                   )
-                : state.sameAgentRecap === 'source-host'
+                : state.sameAgentRecap === 'teammate'
                   ? t(
-                      'components.native-chat.fork.window.recapSourceHost',
-                      'This chat’s host can’t export an exact copy (update Orca there), so the fork gets a recap.'
+                      'components.native-chat.fork.window.recapTeammate',
+                      'A teammate’s chat can’t be copied exactly to another host, so the fork gets a recap.'
                     )
-                  : t(
-                      'components.native-chat.fork.window.recapTargetHost',
-                      '{{host}} can’t take an exact copy (update Orca there), so the fork gets a recap.',
-                      { host: state.host.label }
-                    )}
+                  : state.sameAgentRecap === 'source-host'
+                    ? t(
+                        'components.native-chat.fork.window.recapSourceHost',
+                        'This chat’s host can’t export an exact copy (update Orca there), so the fork gets a recap.'
+                      )
+                    : t(
+                        'components.native-chat.fork.window.recapTargetHost',
+                        '{{host}} can’t take an exact copy (update Orca there), so the fork gets a recap.',
+                        { host: state.host.label }
+                      )}
             </p>
           ) : null}
           <div className="flex flex-col gap-1.5">
@@ -173,7 +186,7 @@ function ForkWindow({
             detectingAgents={state.detecting}
             onAgentChange={state.setAgent}
             runAs={state.runAs}
-            runAsShown={source.subagentOffered}
+            runAsShown={source.subagentOffered || state.subagentWithdrawn}
             subagentAllowed={state.subagentAllowed}
             onRunAsChange={state.setRunAs}
           />

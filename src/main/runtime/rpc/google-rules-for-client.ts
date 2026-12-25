@@ -17,7 +17,7 @@ export function automationForClient<A extends Pick<Automation, 'on'>>(
   automation: A,
   context: Pick<RpcContext, 'clientCapabilities'>
 ): A {
-  const google = readsGoogleRules(context)
+  const google = reads(context, GOOGLE_TRIGGERS_RUNTIME_CAPABILITY)
   const fleet = reads(context, FLEET_TRIGGERS_RUNTIME_CAPABILITY)
   const hidden = (rule: { source: string }) =>
     (!google && isGoogleTrigger(rule)) || (!fleet && isFleetTrigger(rule))
@@ -25,8 +25,4 @@ export function automationForClient<A extends Pick<Automation, 'on'>>(
     return automation
   }
   return { ...automation, on: automation.on.filter((rule) => !hidden(rule)) }
-}
-
-export function readsGoogleRules(context: Pick<RpcContext, 'clientCapabilities'>): boolean {
-  return reads(context, GOOGLE_TRIGGERS_RUNTIME_CAPABILITY)
 }

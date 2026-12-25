@@ -11,7 +11,6 @@ import {
 } from '../../pty-transport/shutdown/pty-shutdown-exit-deferral'
 import { POST_REPLAY_MODE_RESET } from '../../../../../../shared/terminal/protocol/input-modes/terminal-mode-reset-profiles'
 import { isProvenProcessExit } from '../../../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
-import '@/lib/agent-session/resume/sleeping-agent-pane-ownership'
 import { noteArmsHibernatedPaneWake } from './hibernated-pane-wake'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import {
@@ -23,6 +22,12 @@ import { noteHiddenAgentResumePtyEnded } from '../spawn/hidden-agent-resume-defe
 import { expectExitedSolePaneClose, expectExitedSplitPaneClose } from './exited-split-pane-close'
 import { handlePaneWslDistroNotFoundExit } from './pane-wsl-distro-not-found'
 import { readTerminalEndedAgent } from '../../agent-exit/terminal-ended-agent'
+
+export type PanePtyExit = {
+  handledExitPtyId: string | null
+  onExit: (ptyId: string, exitCode?: number, opts?: { preserveRendererBinding?: boolean }) => void
+  focusSurvivingPtyPaneAfterKeptExit: () => void
+}
 
 export function initializePanePtyExit(session: ConnectPanePtySession): void {
   session.focusSurvivingPtyPaneAfterKeptExit = (): void => {
@@ -115,6 +120,8 @@ export function bindPanePtyExit(session: ConnectPanePtySession): void {
       session.predictiveEcho?.setForegroundProgram(null)
     }
     session.handledExitPtyId = ptyId
+    // A replacement can reuse this id, so the notice must go with the process, not the id.
+    session.deps.clearPaneProcessExit?.(session.pane.id, ptyId)
     noteHiddenAgentResumePtyEnded(session)
     const processExitState =
       session.processExitStateByPtyId.get(ptyId) ?? session.currentProcessExitState

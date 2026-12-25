@@ -1,5 +1,6 @@
 import React from 'react'
 import { cn } from '@/lib/class-names'
+import { unpricedCostLabel } from '@/components/stats/unpriced-cost-label'
 import { LIST_TABLE_SPAN_TRACKS_CLASS } from '@/lib/list-interaction/list-table-layout'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type {
@@ -7,8 +8,15 @@ import type {
   AutomationRunStatus
 } from '../../../../../shared/automations/history/automation-run'
 import type { Worktree } from '../../../../../shared/worktree/types'
+import {
+  getAutomationPrecheckSkipDetail,
+  type AutomationPrecheckSkipDetail
+} from '../../../../../shared/automations/launch/automation-precheck'
 import type { AutomationRunsDashboardRun } from './automation-runs-dashboard-model'
-import { formatAutomationDateTime } from '../automation-page-parts'
+import {
+  formatAutomationDateTime,
+  formatAutomationPrecheckSkipDetail
+} from '../automation-page-parts'
 import { formatAutomationCost, getAutomationUsageStatusLabel } from './automation-usage-model'
 import { AutomationRunStatusLabel } from './AutomationRunStatusDot'
 import { formatAutomationRunLabel } from './automation-run-identity-label'
@@ -75,7 +83,15 @@ export const AutomationRunTableCells = React.memo(function AutomationRunTableCel
           {automationName}
         </div>
       ) : null}
-      <AutomationRunResultCell status={run.status} session={run.session} />
+      <AutomationRunResultCell
+        status={run.status}
+        session={run.session}
+        precheckSkipDetail={
+          automationName === undefined
+            ? getAutomationPrecheckSkipDetail(run)
+            : run.precheckSkipDetail
+        }
+      />
       <AutomationRunWorkspaceCell
         workspaceId={run.workspaceId}
         workspaceDisplayName={run.workspaceDisplayName}
@@ -83,14 +99,21 @@ export const AutomationRunTableCells = React.memo(function AutomationRunTableCel
       />
       {automationName === undefined ? (
         <AutomationRunSpendCell
-          estimatedCostUsd={run.usage?.estimatedCostUsd}
+          estimatedCostUsd={run.usage?.estimatedCostUsd ?? null}
+          hasUnpricedModels={run.usage?.hasUnpricedModels}
           usageKnown={run.usage?.status === 'known'}
           title={getAutomationUsageStatusLabel(run.usage, t, intlLocale)}
         />
       ) : (
         <AutomationRunSpendCell
           estimatedCostUsd={run.estimatedCostUsd}
+          hasUnpricedModels={run.hasUnpricedModels}
           usageKnown={run.usageKnown}
+          title={
+            run.hasUnpricedModels
+              ? unpricedCostLabel(formatAutomationCost(run, t), run, t)
+              : undefined
+          }
         />
       )}
     </>
@@ -127,17 +150,34 @@ function AutomationRunIdentityCell(
 
 function AutomationRunResultCell({
   status,
+  precheckSkipDetail,
   session
 }: {
   status: AutomationRunStatus
+  precheckSkipDetail: AutomationPrecheckSkipDetail | null
   /** The run session's timer or why it closed, under the result. */
   session?: AutomationRunSessionState
 }): React.JSX.Element {
-  return (
+  const t = useTranslate()
+  const detail = precheckSkipDetail
+    ? formatAutomationPrecheckSkipDetail(precheckSkipDetail, t)
+    : null
+  const label = (
     <div className="flex min-w-0 flex-col items-start">
       {/* Bound the width so a long translation truncates instead of overflowing into Workspace. */}
       <AutomationRunStatusLabel status={status} className="max-w-full" />
       <RunSessionStatus session={session} className="mt-0.5 max-w-full" />
+    </div>
+  )
+  if (!detail) {
+    return label
+  }
+  return (
+    <div className="min-w-0">
+      {label}
+      <div className="mt-0.5 truncate text-xs text-muted-foreground" title={detail}>
+        {detail}
+      </div>
     </div>
   )
 }
@@ -164,10 +204,12 @@ function AutomationRunWorkspaceCell(
 
 const AutomationRunSpendCell = React.memo(function AutomationRunSpendCell({
   estimatedCostUsd,
+  hasUnpricedModels,
   usageKnown,
   title
 }: {
-  estimatedCostUsd: number | null | undefined
+  estimatedCostUsd: number | null
+  hasUnpricedModels?: boolean
   usageKnown: boolean
   title?: string
 }): React.JSX.Element {
@@ -180,7 +222,7 @@ const AutomationRunSpendCell = React.memo(function AutomationRunSpendCell({
       )}
       title={title}
     >
-      {formatAutomationCost(estimatedCostUsd, t)}
+      {formatAutomationCost({ estimatedCostUsd, hasUnpricedModels }, t)}
     </div>
   )
 })

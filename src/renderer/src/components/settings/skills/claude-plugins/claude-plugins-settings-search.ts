@@ -1,6 +1,6 @@
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
-import { translateSearchKeyword } from '../../search/settings-search-keywords'
+import { searchKeywords } from '../../search/settings-search-keywords'
 
 export const getClaudePluginsSettingsSearchEntries = createLocalizedCatalog(() => [
   {
@@ -9,11 +9,11 @@ export const getClaudePluginsSettingsSearchEntries = createLocalizedCatalog(() =
       'settings.claudePlugins.description',
       'Install, update and turn on Claude Code plugins and their marketplaces.'
     ),
-    keywords: [
-      ...translateSearchKeyword('settings.claudePlugins.keywordPlugins', 'plugins'),
-      ...translateSearchKeyword('settings.claudePlugins.keywordMarketplace', 'marketplace'),
-      ...translateSearchKeyword('settings.claudePlugins.keywordClaude', 'claude'),
-      ...translateSearchKeyword('settings.claudePlugins.keywordSkills', 'skills')
-    ]
+    keywords: searchKeywords([
+      ['settings.claudePlugins.keywordPlugins', 'plugins'],
+      ['settings.claudePlugins.keywordMarketplace', 'marketplace'],
+      ['settings.claudePlugins.keywordClaude', 'claude'],
+      ['settings.claudePlugins.keywordSkills', 'skills']
+    ])
   }
 ])

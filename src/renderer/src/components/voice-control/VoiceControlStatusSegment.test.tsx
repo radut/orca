@@ -113,7 +113,7 @@ describe('VoiceControlStatusSegment', () => {
   })
 
   it('keeps the label out of the segment in icon-only density', () => {
-    render(<VoiceControlStatusSegment iconOnly={true} />)
+    render(<VoiceControlStatusSegment iconOnly />)
     act(() => publishVoiceControlState({ sessionId: 's1', state: 'live' }))
 
     const segment = screen.getByTestId('voice-control-status-segment')

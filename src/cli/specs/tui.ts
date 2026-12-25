@@ -5,6 +5,10 @@ export const TUI_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['tui'],
     summary: 'Browse and drive Orca full-screen from a terminal or SSH session',
+    rootHelp: {
+      section: 'Startup',
+      summary: 'Browse and drive Orca full-screen from a terminal or SSH'
+    },
     usage: 'orca tui [--environment <name|id>] [--ascii]',
     allowedFlags: [...GLOBAL_FLAGS, 'ascii'],
     booleanFlags: ['ascii'],

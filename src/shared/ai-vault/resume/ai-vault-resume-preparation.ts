@@ -14,6 +14,8 @@ export type AiVaultPrepareSessionResumeArgs = Pick<
     /** A fork only reads the conversation, so a native chat that owns it does not refuse it.
      *  Older hosts drop the field and refuse as for a resume. */
     fork?: boolean
+    /** A copied command has no launch step to pick the account, so it asks for system-home rows too. */
+    followSelectedAccount?: boolean
     /** With fork, a terminal chat's copy stops at this transcript entry (Claude only). */
     forkThroughEntryId?: string
     /** With fork, the copy goes where Claude resumes it in this folder (another worktree). */

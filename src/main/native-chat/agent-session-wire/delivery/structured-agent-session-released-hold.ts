@@ -3,6 +3,7 @@ import type { AgentSessionMutationEnvelope } from '../../../../shared/agent-sess
 export type QueuedMessageSendParams = {
   envelope: AgentSessionMutationEnvelope
   messageId: string
+  expectedBodyFingerprint?: string
   /** Host release only: the hold it saw, checked again inside the send's own lane. */
   expectHoldReason?: string
 }

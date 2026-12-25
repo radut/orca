@@ -95,6 +95,7 @@ export async function createWorkerWorktree(args: {
   runtime: OrcaRuntimeService
   db: OrchestrationDb
   dispatchId: string
+  terminalTitle: string
   requestedWorktree: string
   target: WorkerWorktreeCreationTarget
   /** Recorded on the new workspace's lineage, so it reads as this worker's. */
@@ -166,6 +167,7 @@ export async function createWorkerWorktree(args: {
     ...(args.withAgentTerminal
       ? {
           startupAgent: args.agent,
+          startupTitle: args.terminalTitle,
           startupLaunchSource: 'orchestration',
           startupSuppressUpdatePrompt: true,
           ...(args.startupPrompt ? { startupPrompt: args.startupPrompt } : {}),
@@ -203,6 +205,7 @@ export async function createWorkerWorktree(args: {
     name: created.worktree.displayName,
     createdAt: created.worktree.createdAt ?? Date.now(),
     hostScope: repoWorktreeHostScope(repo),
+    baseRef: created.worktree.baseRef,
     ...(created.worktree.branch ? { branch: created.worktree.branch } : {})
   })
   db.recordWorkerStage({
@@ -260,9 +263,7 @@ export async function createWorkerWorktree(args: {
       leafId: terminal.leafId
     })
   }
-  const setupTerminal = effects.find(
-    (effect) => effect.kind === 'terminal' && effect.role === 'setup'
-  )
+  const setupTerminal = effects.find(({ kind, role }) => kind === 'terminal' && role === 'setup')
   effects.push({
     kind: 'setup',
     action: effectiveDecision,

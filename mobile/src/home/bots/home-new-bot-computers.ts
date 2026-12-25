@@ -1,6 +1,6 @@
-import type { BotComputerAnswer } from '../../bots/bot-link-host-reads'
+import type { BotComputerAnswer } from '../../bots/links/bot-link-host-reads'
 import type { Translate } from '../../i18n/mobile-i18n'
-import { pairedNewBotComputers, type NewBotComputer } from '../../bots/new-bot-computers'
+import { pairedNewBotComputers, type NewBotComputer } from '../../bots/create/new-bot-computers'
 import type { HomeBots } from './home-bot-rows'
 
 /** Runs on from Home: every computer Home knows. One without a live answer stays listed, "Checking…"

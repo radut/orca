@@ -3,9 +3,6 @@ import type {
   PRCheckRunDetails
 } from '../../../../../../shared/github/checks/check-types'
 import { getCheckConclusion } from '../../../../../../shared/source-control/checks/pr-check-status-label'
-import { getIntlLocale } from '@/i18n/i18n'
-import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { SHORT_MONTH_DAY_TIME } from '../../../../../../shared/i18n/regional-date-time-format'
 
 export type CheckDetailsLoadState = {
   requestId?: number
@@ -46,24 +43,6 @@ export function isFailedCheck(check: PRCheckDetail): boolean {
   return ['failure', 'cancelled', 'timed_out', 'action_required'].includes(
     getCheckConclusion(check)
   )
-}
-
-export function formatCheckTimestamp(
-  input: string | null | undefined,
-  intlLocale: string = getIntlLocale()
-): string | null {
-  if (!input) {
-    return null
-  }
-  const date = new Date(input)
-  if (Number.isNaN(date.getTime())) {
-    return null
-  }
-  return uiDateTimeFormat(SHORT_MONTH_DAY_TIME, intlLocale).format(date)
-}
-
-export function getFailedChecksForDetails(checks: PRCheckDetail[]): PRCheckDetail[] {
-  return checks.filter(isFailedCheck)
 }
 
 export type CheckDetailsStickySurface = 'sidebar' | 'card'

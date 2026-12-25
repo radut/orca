@@ -1,9 +1,11 @@
+import { accessSync, constants as fsConstants, statSync } from 'node:fs'
 import { constants } from 'node:os'
 import { spawnProcess } from '@orca/process-host'
 import { overlayEnvironmentVariables } from '../../shared/shell/launch/environment-overlay'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { prepareMcpCommandLaunch } from '../mcp/mcp-command-launch'
 import { createSecretOutputRedactor } from './secret-output-redaction'
+import { errorMessage } from '../../shared/errors/error-message'
 
 // A background process can keep the command's pipes open after it exits; trailing output gets this long.
 const OUTPUT_DRAIN_GRACE_MS = 250
@@ -13,13 +15,30 @@ export type PreparedLaunch = ReturnType<typeof prepareMcpCommandLaunch>
 /** Resolved before anyone types, so a mistyped command never costs the owner's answer. */
 export function prepareLaunch(name: string, command: string[], cwd: string): PreparedLaunch {
   const [program, ...args] = command
+  const refuse = (why: string): RuntimeClientError =>
+    new RuntimeClientError('invalid_argument', `Couldn't start ${program}: ${why}`)
+  let launch: PreparedLaunch
   try {
-    return prepareMcpCommandLaunch({ command: program, args, env: { [name]: '' } }, cwd)
+    // An agent's nested `orca` keeps its session's profile, as `orca mcp connect` does.
+    launch = prepareMcpCommandLaunch({ command: program, args, env: { [name]: '' } }, cwd, {
+      preserveUserDataPath: true
+    })
   } catch (error) {
-    throw new RuntimeClientError(
-      'invalid_argument',
-      `Couldn't start ${program}: ${error instanceof Error ? error.message : String(error)}`
-    )
+    throw refuse(errorMessage(error))
+  }
+  // A path is returned as written, so check it here too: PATH lookups already found a program.
+  if (!isLaunchableFile(launch.program)) {
+    throw refuse('no program there.')
+  }
+  return launch
+}
+
+function isLaunchableFile(path: string): boolean {
+  try {
+    accessSync(path, fsConstants.X_OK)
+    return statSync(path).isFile()
+  } catch {
+    return false
   }
 }
 
@@ -86,10 +105,12 @@ export async function runWithSecret(
     })
     return { closed, finish }
   })
-  // Ctrl+C already reaches the child through the terminal's process group.
+  // Ctrl+C already reaches the child through the terminal's process group; Orca waits for its exit.
+  const onSigint = (): void => {}
   const onSigterm = (): void => {
     child.kill('SIGTERM')
   }
+  process.on('SIGINT', onSigint)
   process.on('SIGTERM', onSigterm)
   try {
     const code = await new Promise<number>((resolve) => {
@@ -109,6 +130,7 @@ export async function runWithSecret(
     drains.forEach(({ finish }) => finish())
     return code
   } finally {
+    process.off('SIGINT', onSigint)
     process.off('SIGTERM', onSigterm)
   }
 }

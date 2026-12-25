@@ -1,6 +1,5 @@
 import { withSanitizedToolAllowlist } from '../../../../shared/agent-launch/permissions/agent-tool-allowlist'
-import type { StateCreator } from 'zustand'
-import type { AppState } from '../types'
+import type { AppState, AppStoreGet, AppStoreSet } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { withAgentAccountPins } from '../../../../shared/agent-accounts/agent-account-pin'
 import { hostDroppedRepoUpdate } from './repo-update-host-drops'
@@ -111,8 +110,8 @@ export function getRepoUpdateChains(get: () => AppState): Map<string, Promise<bo
 }
 
 export function createRepoUpdateActions(
-  set: Parameters<StateCreator<AppState>>[0],
-  get: Parameters<StateCreator<AppState>>[1]
+  set: AppStoreSet,
+  get: AppStoreGet
 ): Pick<RepoSlice, 'updateRepo'> {
   return {
     updateRepo: async (projectId, updates, options) => {

@@ -13,6 +13,7 @@ import type {
   OrchestrationMailboxPointerState
 } from './mailbox-pointer-state'
 import type { WriteSettlement } from '../../../../../shared/terminal/pty/lifecycle/pty-write-settlement'
+import type { LaunchedAgentForeground } from '../../../terminal/wait/launched-agent-foreground'
 import type { DeferredPointerComposerState } from '../../../terminal/input/agent-composer-draft-reader'
 
 const MAX_UNREADABLE_DEFERRED_RESUMES = 15
@@ -37,6 +38,7 @@ type PointerSubmitDependencies = {
   isLeafPtyProvenAbsent: (ptyId: string) => Promise<boolean>
   isPtyAwaitingUserInput: (ptyId: string) => boolean
   preparePtyScreenBeforeEnter?: (ptyId: string, options?: { deferred?: boolean }) => Promise<void>
+  confirmForegroundBeforeEnter?: (ptyId: string) => Promise<LaunchedAgentForeground>
   isPtyBlockedBeforeEnter?: (ptyId: string) => boolean
   canResumeDeferredEnter?: (ptyId: string) => boolean
   readTypedInputRevision?: (ptyId: string) => number
@@ -104,6 +106,11 @@ export function submitOrchestrationMailboxPointer(
           return
         }
       }
+      const foreground = (await deps.confirmForegroundBeforeEnter?.(input.ptyId)) ?? 'agent'
+      if (!deps.state.isCurrentFlight(input.ptyId, input.flight)) {
+        finalizeReservation = false
+        return
+      }
       const target = deps.resolveSubmitTarget(input.ptyId)
       const terminal =
         target?.terminal.handle === input.expectedTarget.terminal.handle &&
@@ -136,6 +143,16 @@ export function submitOrchestrationMailboxPointer(
         deferredUntilIdle = true
         deps.armDeliveryRecheck?.(input.ptyId)
       }
+      const deferUnreadable = (): void => {
+        const nextUnreadableResumes = (input.unreadableResumes ?? 0) + 1
+        if (nextUnreadableResumes >= MAX_UNREADABLE_DEFERRED_RESUMES) {
+          // Permanently wedged screen: release without Enter, stamp, or immediate busy-redrive.
+          clearAndRedrive = true
+          redriveClearedPointer = false
+          return
+        }
+        deferEnter(nextUnreadableResumes)
+      }
       // Typing first defers (typedSinceWrite); on resume, keys that never reached the pointer's line
       // leave the screen holding exactly the staged pointer, and only then may Enter still go.
       const typedSincePointer =
@@ -146,6 +163,12 @@ export function submitOrchestrationMailboxPointer(
         deps.verifyDeferredPointerInComposer?.(input.ptyId, input.pointer) !== 'matched'
       if (!terminal || !sameMailbox) {
         clearAndRedrive = true
+      } else if (foreground === 'shell') {
+        // The agent left after its notice was typed: a shell would run it, so it stays unsent.
+        clearAndRedrive = true
+        redriveClearedPointer = false
+      } else if (foreground === 'unknown') {
+        deferUnreadable()
       } else if (typedSincePointer) {
         // The person typed into the line holding the pointer: Enter would send their words with
         // it. Release the mail; the redrive is held while their draft stands.
@@ -163,14 +186,7 @@ export function submitOrchestrationMailboxPointer(
         if (input.resumedFromDeferral && deps.verifyDeferredPointerInComposer) {
           const composerState = deps.verifyDeferredPointerInComposer(input.ptyId, input.pointer)
           if (composerState === 'unreadable') {
-            const nextUnreadableResumes = (input.unreadableResumes ?? 0) + 1
-            if (nextUnreadableResumes >= MAX_UNREADABLE_DEFERRED_RESUMES) {
-              // Permanently wedged screen: release without Enter, stamp, or immediate busy-redrive.
-              clearAndRedrive = true
-              redriveClearedPointer = false
-              return
-            }
-            deferEnter(nextUnreadableResumes)
+            deferUnreadable()
             return
           }
           if (composerState === 'missing') {

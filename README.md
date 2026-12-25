@@ -1,5 +1,5 @@
 > [!NOTE]
-> **This is a fork of [stablyai/orca](https://github.com/stablyai/orca).** `main` here is the current fork build (1.4.321+radut.202612241327): upstream main plus every patch of this fork, including the worker fleet ([stablyai/orca#60519](https://github.com/stablyai/orca/pull/60519)).
+> **This is a fork of [stablyai/orca](https://github.com/stablyai/orca).** `main` here is the current fork build (1.4.322+radut.202612242307): upstream main plus every patch of this fork, including the worker fleet ([stablyai/orca#60519](https://github.com/stablyai/orca/pull/60519)).
 > **Download:** [latest release](https://github.com/radut/orca/releases/latest): macOS `.dmg` (Apple silicon) and Linux `.deb` (x64), each with its `.sha256`. Installed builds update themselves from [radut.github.io/orca](https://radut.github.io/orca/latest).
 > **How to set it up:** [Get started](https://pub.radut.dev/orca-get-started.html) (install, pair worker computers, start workers, phone). Fork builds are not official Orca releases.
 <h1 align="center">
@@ -19,7 +19,7 @@
   <sub><a href="docs/readme/README.zh-CN.md">中文</a> · <a href="docs/readme/README.ja.md">日本語</a> · <a href="docs/readme/README.ko.md">한국어</a> · <a href="docs/readme/README.es.md">Español</a> · <a href="docs/readme/README.fr.md">Français</a> · <a href="docs/readme/README.pt.md">Português</a> · <a href="docs/readme/README.tr.md">Türkçe</a> · <a href="docs/readme/README.ru.md">Русский</a> · <a href="docs/readme/README.uk.md">Українська</a></sub>
 </p>
 
-<h2 align="center">Bots inside your agent IDE.</h2>
+<h2 align="center">Bots inside of your ADE</h2>
 
 <p align="center">
   Open source. Bring your own everything: your Claude Code or Codex, your local or remote machines, your tools. Ask from Slack or your phone. When it needs you, it's one tab away.
@@ -324,7 +324,7 @@ Pair with your desktop app to monitor and steer your agents from your phone.
 
 ## Developing
 
-Want to contribute or run locally? See our [CONTRIBUTING.md](.github/CONTRIBUTING.md) guide.
+Want to contribute or run locally? See our [CONTRIBUTING.md](.github/CONTRIBUTING.md) guide, and [ARCHITECTURE.md](docs/ARCHITECTURE.md) for a map of the code.
 
 <a href="https://github.com/stablyai/orca/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=stablyai/orca&max=500&columns=30" alt="Orca contributors" />

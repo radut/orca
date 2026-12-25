@@ -108,12 +108,14 @@ describe('closeFinishedBotChat', () => {
       lookRuns: emptyRuns(),
       tidyRuns: emptyRuns(),
       bots: [bot],
-      folders: [{ id: HOME_FOLDER_ID, folderPath: '/tmp/bots/finish-bot' }]
+      folders: [{ id: HOME_FOLDER_ID, folderPath: '/tmp/bots/finish-bot' }],
+      settings: { botAutoCloseFinishedChats: true }
     }
     const runtime = asRuntime({
       ensureStructuredAgentSessionHost: async () => {},
       bots: { list: () => bg.bots, assertEnabled: () => {} },
       requireStore: () => ({
+        getSettings: () => bg.settings,
         getFolderWorkspaces: () => bg.folders,
         getBots: () => bg.bots,
         getBotsIncludingPending: () => bg.bots
@@ -692,6 +694,29 @@ describe('closeFinishedBotChat', () => {
     setStructuredAgentSessionHost(r.host)
     expect(await closeQuietBotChats(runtime, clock, undefined, 200, null)).toBe(1)
     expectTabPlace(BG_TASK_CHAT, 'closed')
+  })
+
+  it('closes no finished or quiet side chat on any automatic path while the setting is off', async () => {
+    let clock = HOST_TEST_NOW
+    const { rig: r, store, bot, runtime, bg } = await setup(TASK_CHAT, () => clock)
+    await background(r)
+    addDoneItem(store, bot.id, TASK_CHAT)
+    expect(await attachChat(r.host, NO_TASK_CHAT, 'thread-quiet-off')).toMatchObject({ ok: true })
+    await background(r, NO_TASK_CHAT)
+    clock += QUIET_BOT_CHAT_CLOSE_MS + 60_000
+    const sweepDaily = createDailyQuietBotChatSweep(runtime)
+
+    bg.settings.botAutoCloseFinishedChats = false
+    expect(await closeFinishedBotChat(runtime, bot.id, TASK_CHAT, 'task')).toBe(false)
+    expect(await closeFinishedBotChat(runtime, bot.id, NO_TASK_CHAT, 'quiet')).toBe(false)
+    expect(await closeFinishedBotChatsOnStart(runtime)).toBe(0)
+    expect(await closeQuietBotChats(runtime, clock)).toBe(0)
+    expect(await sweepDaily(clock)).toBe(0)
+    expectTabPlace(TASK_CHAT, 'background')
+    expectTabPlace(NO_TASK_CHAT, 'background')
+
+    bg.settings.botAutoCloseFinishedChats = true
+    expect(await closeFinishedBotChatsOnStart(runtime)).toBe(2)
   })
 
   it('rotates the daily quiet-chat sweep past a blocked chat', async () => {

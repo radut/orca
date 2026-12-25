@@ -23,7 +23,7 @@ function inMemoryFile(name: string, mime: string, bytes: Uint8Array): PickedMobi
     name,
     mime,
     byteLength: bytes.byteLength,
-    readBytes: async function* () {
+    async *readBytes() {
       yield bytes
     }
   }

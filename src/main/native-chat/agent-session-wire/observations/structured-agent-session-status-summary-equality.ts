@@ -26,6 +26,7 @@ export function structuredStatusSummariesEqual(
     a.commandOnly === b.commandOnly &&
     a.hostExecutionOwned === b.hostExecutionOwned &&
     a.hostExecutionPhase === b.hostExecutionPhase &&
+    a.startingMcpServers?.join('\n') === b.startingMcpServers?.join('\n') &&
     a.restartResume?.phase === b.restartResume?.phase &&
     agentSessionResurrectionsEqual(a.resurrection, b.resurrection) &&
     a.usageLimitSwitch?.turnItemId === b.usageLimitSwitch?.turnItemId &&

@@ -6,6 +6,7 @@ export const MCP_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['mcp', 'list'],
     summary: 'List the MCP servers configured in Orca on the selected host',
+    rootHelp: { section: 'MCP servers' },
     usage: 'orca mcp list [--json]',
     allowedFlags: [...CLI_GLOBAL_FLAGS],
     notes: [
@@ -16,6 +17,10 @@ export const MCP_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['mcp', 'serve'],
     summary: 'Run Orca as a stdio MCP server for outside agents and apps',
+    rootHelp: {
+      section: 'MCP servers',
+      summary: 'Run Orca as an MCP server for outside agents and apps'
+    },
     usage: 'orca mcp serve [--read-only] [--environment <host>]',
     allowedFlags: [...CLI_GLOBAL_FLAGS, 'read-only'],
     booleanFlags: ['read-only'],

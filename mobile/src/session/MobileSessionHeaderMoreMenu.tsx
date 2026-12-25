@@ -27,7 +27,10 @@ import {
   getMobileTerminalChatContinuationActions,
   resolveMobileTerminalChatContinuation
 } from './native-chat/history/mobile-terminal-chat-continuation-actions'
-import { continueMobileTerminalInChat } from './mobile-terminal-chat-continuation'
+import {
+  continueMobileTerminalInChat,
+  type MobileTerminalChatContinuationScope
+} from './mobile-terminal-chat-continuation'
 import { useWorkspaceOnPairedHost } from '../navigation/workspace-execution-host'
 import { isTerminalPhoneDisplayMode } from '../terminal/session/pane-layout/terminal-phone-display-mode'
 import { getMobileTerminalActionSheetActions } from '../terminal/session/tab-actions/mobile-terminal-action-sheet-actions'
@@ -48,10 +51,53 @@ import {
 } from './heartbeat/MobileChatHeartbeatSheet'
 
 type Props = {
-  controller: MobileSessionController
+  controller: MobileSessionHeaderMoreMenuController
   anchorRef: RefObject<HostInstance | null>
   align?: 'end' | 'center'
 }
+
+export type MobileSessionHeaderMoreMenuController = Pick<
+  MobileSessionController,
+  | 'hostId'
+  | 'worktreeId'
+  | 'isFolderWorkspaceRoute'
+  | 'isFloatingWorkspaceRoute'
+  | 'headerMoreActionsTarget'
+  | 'setHeaderMoreActionsTarget'
+  | 'showAgentSessionHistoryAction'
+  | 'openAgentSessionHistory'
+  | 'canSplitTerminals'
+  | 'terminalSplitActive'
+  | 'setShowTerminalLayout'
+  | 'activeSessionTab'
+  | 'activeSessionTabId'
+  | 'sessionTabs'
+  | 'connState'
+  | 'createTabBusy'
+  | 'handleOpenQuickCommands'
+  | 'client'
+  | 'hostCapabilities'
+  | 'activeHandle'
+  | 'nativeChatController'
+  | 'nativeChatTranscriptIsLocalReadable'
+  | 'toggleTabChatView'
+  | 'terminalModes'
+  | 'toggleDisplayMode'
+  | 'setRenameTarget'
+  | 'handleClearTerminal'
+  | 'markdownDocs'
+  | 'copyMarkdownText'
+  | 'discardMarkdownLocalContent'
+  | 'readFileTab'
+  | 'browserHostSupport'
+  | 'handleBrowserHardReload'
+  | 'routeBot'
+  | 'bulkCloseActions'
+  | 'closeWithBulkActions'
+  | 'handleCreateTerminal'
+  | 'terminalFind'
+> &
+  MobileTerminalChatContinuationScope
 
 /** The header's one menu, from ⋯ or the title: this tab's actions, the workspace's, then Close. */
 export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Props) {
@@ -201,12 +247,19 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
     if (!tab) {
       return []
     }
+    // A terminal's transcript loads only in chat view, and only a Claude terminal's replies fork.
+    const forkTab =
+      tab.type === 'terminal' &&
+      (!controller.nativeChatController.isTabChatView(tab.id) ||
+        controller.nativeChatController.nativeChatAgent !== 'claude')
+        ? null
+        : tab
     // Forks copy the open chat, so only the open tab offers them.
     const forkRows = [
-      mobileWorktreeForkAction(controller, tab, t),
-      mobileWorktreeForkAction(controller, tab, t, undefined, 'subagent')
+      mobileWorktreeForkAction(controller, forkTab, t),
+      mobileWorktreeForkAction(controller, forkTab, t, undefined, 'subagent')
     ].filter((action): action is ActionSheetAction => !!action && tab.id === activeSessionTabId)
-    // Continue in terminal for a chat, in chat for a terminal: [] for any other tab.
+    // Open a copy in terminal for a chat, resume in new chat for a terminal: [] for any other tab.
     const continueIn: ActionSheetAction[] = [
       ...forkRows,
       ...getMobileNativeChatCliForkActions({
@@ -309,7 +362,7 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
             onPress: () =>
               tab.type === 'markdown'
                 ? controller.discardMarkdownLocalContent(tab)
-                : void controller.readFileTab(tab)
+                : void controller.readFileTab(tab, true)
           }
         ]
       }

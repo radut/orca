@@ -10,6 +10,7 @@ import type {
   BringChangesInResult,
   BringChangesInUndoResult
 } from '../../../../../../shared/git/worktrees/bring-changes-in'
+import type { RpcMethodName } from '../../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 
 // Why long: the snapshot hashes the task's changed files, which can take a while in large checkouts.
 const TIMEOUT_MS = 120_000
@@ -19,7 +20,7 @@ const APPLY_TIMEOUT_MS = 600_000
 
 async function call<T>(
   worktreeId: string,
-  method: string,
+  method: RpcMethodName,
   params: object,
   timeoutMs = TIMEOUT_MS
 ): Promise<T> {

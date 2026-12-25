@@ -206,6 +206,16 @@ export const QueuedMessageActionParams = lazyZodSchema(() =>
     .strict()
 )
 
+/** Older clients and host-initiated sends only identify the card. */
+export const QueuedMessageSendParams = lazyZodSchema(() =>
+  QueuedMessageActionParams.extend({
+    expectedBodyFingerprint: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .optional()
+  })
+)
+
 /** Set when a held card sends; gate on agent-session.scheduled-send.v1. */
 export const QueuedMessageScheduleParams = lazyZodSchema(() =>
   z

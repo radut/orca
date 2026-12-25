@@ -41,6 +41,7 @@ export default function CloseTerminalDialog({
   workspaceName,
   agentName,
   pendingTabs = NO_PENDING_TABS,
+  targetInFront = true,
   onCancel,
   onConfirm
 }: {
@@ -50,6 +51,8 @@ export default function CloseTerminalDialog({
   workspaceName?: string
   agentName?: string
   pendingTabs?: readonly React.ReactElement[]
+  /** The closing tab is the one the user is looking at, so the title alone identifies it. */
+  targetInFront?: boolean
   /** Changing queued subject clears the previous tab’s opt-out without reopening the dialog. */
   subjectKey?: string
   onCancel: () => void
@@ -64,10 +67,11 @@ export default function CloseTerminalDialog({
     rearmReturnFocus()
     onCancel()
   }
-  // Single agent prompts are title-only; only queued tabs or a command's workspace need the list.
+  // The front agent's prompt is title-only; other single targets must be named.
   const showList =
     pendingTabs.length > 1 ||
-    (pendingTabs.length > 0 && copyKind === 'command' && Boolean(workspaceName))
+    (pendingTabs.length > 0 &&
+      (!targetInFront || (copyKind === 'command' && Boolean(workspaceName))))
   const confirmButtonRef = useRef<HTMLButtonElement>(null)
   const [dontAskAgain, setDontAskAgain] = useState(false)
   const [previousOpen, setPreviousOpen] = useState(open)

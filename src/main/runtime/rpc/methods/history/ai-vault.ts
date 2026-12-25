@@ -179,6 +179,7 @@ export const AI_VAULT_METHODS = [
         agent: params.agent,
         ...(params.sessionId ? { sessionId: params.sessionId } : {}),
         ...(params.fork ? { fork: true } : {}),
+        ...(params.followSelectedAccount ? { followSelectedAccount: true } : {}),
         ...(params.forkThroughEntryId ? { forkThroughEntryId: params.forkThroughEntryId } : {}),
         ...(params.destinationCwd ? { destinationCwd: params.destinationCwd } : {}),
         filePath: params.filePath,

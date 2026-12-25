@@ -42,12 +42,12 @@ export type BotChatCloseGuards = {
   lastActivityAt: (
     record: Pick<AgentSessionRecord, 'createdAt' | 'lastTurn' | 'reopenedAt'>
   ) => number
+  autoCloseEnabled: () => boolean
   isThreadLinked: (ids: readonly string[]) => boolean
   owesNothing: (fromIds: readonly OrcaSessionId[], matchIds: ReadonlySet<string>) => boolean
 }
 
-/** Reads an unloaded chat through the reader pool so it stays unloaded: loaded after a restart, it
- *  carries the replaced runtime's fence, and the close's admission never calls it idle. */
+/** Reads an unloaded chat through the reader pool: closing it needs no load. A loaded one's close reads its own. */
 export async function hasQueuedRecoverableSubmission(
   host: NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>,
   sessionId: OrcaSessionId
@@ -214,6 +214,7 @@ export function createDeletedBotOrphanSweeper(
       const matchIds = new Set<string>([...fromIds, chatId])
       const chatIds = [...matchIds]
       const eligible = (liveRecord: typeof record): boolean =>
+        guards.autoCloseEnabled() &&
         (host.deps.now?.() ?? Date.now()) - guards.lastActivityAt(liveRecord) >= quietMs &&
         isDeletedBotOrphanChat(
           runtime,

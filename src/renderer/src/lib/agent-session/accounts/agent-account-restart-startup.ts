@@ -5,11 +5,13 @@ import { useAppStore } from '@/store/index'
 import { buildAgentResumeStartupPlan } from '../../../../../shared/agent-launch/startup/tui-agent-resume-startup'
 import * as launchTargets from '@/lib/agent-session/resume/agent-resume-launch-target'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
-import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
+import {
+  clientRunsWorkspace,
+  runtimeEnvironmentIdUnlessTwin
+} from '@/lib/workspace/ownership/resolve-owner'
 import {
   createLocalRuntimeProjectLookup,
-  getLocalProjectExecutionRuntimeContext,
-  type LocalRuntimeProjectLookup
+  getLocalProjectExecutionRuntimeContext
 } from '@/runtime/hosts/preflight/local-preflight-context'
 import { getIndexedReposById } from '@/store/repos/repository-catalog-index'
 import { repoMatchesHostIdentity } from '@/store/repos/repo-host-identity'
@@ -32,6 +34,13 @@ import type { AppState } from '@/store/types'
 import type { AccountRestartAgent } from '@/store/terminals/terminal-contracts'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import type {
+  AccountRestartPane,
+  AccountRestartStartupLookupCache,
+  AccountRestartTarget,
+  AgentAccountRestartStartup,
+  PaneAgentRestartStartup
+} from './pane-agent-restart-startup'
 export {
   CODEX_WINDOWS_RESTART_KEPT_RUNNING,
   CODEX_WINDOWS_RESTART_UNAVAILABLE,
@@ -43,23 +52,11 @@ export {
   windowsCodexRestartRefusalText
 } from './windows-codex-restart-refusal'
 
-/** An in-place pane restart's startup: the pane's shell runs `command` once it is ready. */
-export type PaneAgentRestartStartup = {
-  command: string
-  startupCommandDelivery: 'shell-ready'
-  launchAgent: TuiAgent
-  env?: Record<string, string>
-  launchConfig?: SleepingAgentLaunchConfig
-  resumeProviderSession?: AgentProviderSessionMetadata
-}
-
-export type AgentAccountRestartStartup = PaneAgentRestartStartup & {
-  launchAgent: AccountRestartAgent
-}
-
-export type AccountRestartStartupLookupCache = {
-  projectLookup: LocalRuntimeProjectLookup
-  projectRuntimeByWorktreeId: Map<string, ProjectExecutionRuntimeResolution | undefined>
+export type {
+  AccountRestartPane,
+  AccountRestartStartupLookupCache,
+  AgentAccountRestartStartup,
+  PaneAgentRestartStartup
 }
 
 export function createAccountRestartStartupLookupCache(
@@ -93,19 +90,6 @@ function readCachedLocalProjectRuntime(
   lookupCache.projectRuntimeByWorktreeId.set(worktreeId, resolved)
   return resolved
 }
-
-export type AccountRestartPane = {
-  tabId: string
-  leafId: string
-  worktreeId: string
-  shellOverride?: string
-  /** Pre-located tab startupCwd (normalized as string | null) to skip per-candidate tabs.find scans. */
-  startupCwd?: string | null
-  /** Optional per-pass index cache for bulk freshness evaluation in O(N + R + P). */
-  lookupCache?: AccountRestartStartupLookupCache
-}
-
-type AccountRestartTarget = Pick<AccountRestartPane, 'worktreeId' | 'shellOverride'>
 
 /**
  * The resume startup for the pane's own session, or null when it has none to name.
@@ -172,7 +156,13 @@ export function buildPaneAgentResumeStartup(
     agent,
     providerSession,
     cmdOverrides: state.settings?.agentCmdOverrides ?? {},
-    ...resolveResumeLaunchRecipe(launchConfig, agent, providerSession),
+    ...resolveResumeLaunchRecipe(
+      launchConfig,
+      agent,
+      providerSession,
+      // Why null: this client's proxy and CA paths are wrong on a paired server.
+      clientRunsWorkspace(state, args.worktreeId) ? state.settings : null
+    ),
     platform: resumeTarget.platform,
     agentHostPlatform: resumeTarget.agentHostPlatform,
     shell: resumeTarget.shell,

@@ -25,6 +25,10 @@ export function SidebarWorktreeListEmptyState({
   const t = useTranslate()
   const discoveryCompleted = useAppStoreKey('startupWorktreeRefreshCompleted')
   const repos = useAppStoreKey('repos')
+  const hasListedWorkspaces = useAppStoreFields(
+    ['startupWorktreeRefreshCompleted', 'hasAppliedWorktreeListing', 'folderWorkspaces'],
+    selectHasListedWorkspaces
+  )
   const rename = useAppStoreKey('pendingRevealWorktree', (request) =>
     request?.beginRename ? request : null
   )
@@ -35,10 +39,6 @@ export function SidebarWorktreeListEmptyState({
         ? watchHeldRename(() => appStoreActions.clearPendingRevealWorktreeId(rename))
         : undefined,
     [rename]
-  )
-  const hasListedWorkspaces = useAppStoreFields(
-    ['startupWorktreeRefreshCompleted', 'hasAppliedWorktreeListing', 'folderWorkspaces'],
-    selectHasListedWorkspaces
   )
   const projectScope = projectWindowScope?.kind === 'project' ? projectWindowScope : null
   const scopedRepo = useMemo(
@@ -84,16 +84,18 @@ export function SidebarWorktreeListEmptyState({
               )}
             </span>
           )}
-          {hasFilters && hasListedWorkspaces ? (
-            <Button
-              variant="secondary"
-              size="xs"
-              onClick={onClearFilters}
-              className="gap-1.5 border border-border/80 text-[11px]"
-            >
-              <CircleX className="size-3.5" />
-              {t('auto.components.sidebar.WorktreeList.370c6a55dd', 'Clear Filters')}
-            </Button>
+          {hasFilters ? (
+            hasListedWorkspaces ? (
+              <Button
+                variant="secondary"
+                size="xs"
+                onClick={onClearFilters}
+                className="gap-1.5 border border-border/80 text-[11px]"
+              >
+                <CircleX className="size-3.5" />
+                {t('auto.components.sidebar.WorktreeList.370c6a55dd', 'Clear Filters')}
+              </Button>
+            ) : null
           ) : projectScope ? (
             <Button
               variant="secondary"

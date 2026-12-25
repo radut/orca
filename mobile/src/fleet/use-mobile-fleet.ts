@@ -7,6 +7,7 @@ import {
 import { parseFleetSnapshot } from '../../../src/shared/orchestration/fleet-dashboard/fleet-snapshot-schema'
 import { RpcRefusedError } from '../transport/rpc/rpc-refused-error'
 import { fleetRefresh, fleetSnapshotRead } from './fleet-operations'
+import { errorMessage } from '../../../src/shared/errors/error-message'
 
 /** The coordinator's owner turned the Fleet page off. */
 export const FLEET_FEATURE_OFF = FLEET_FEATURE_OFF_CODE
@@ -28,7 +29,7 @@ function messageOf(error: unknown): string {
   if (error instanceof RpcRefusedError && error.code === FLEET_FEATURE_OFF) {
     return FLEET_FEATURE_OFF
   }
-  return error instanceof Error ? error.message : String(error)
+  return errorMessage(error)
 }
 
 /** The Fleet screen's data from the paired coordinator: one snapshot, re-read when its stream moves. */
@@ -99,13 +100,16 @@ export function useMobileFleet(
     let retry: ReturnType<typeof setTimeout> | undefined
     void read()
     const stop = client.subscribe('orchestration.fleetSubscribe', {}, (raw) => {
-      if (typeof raw === 'object' && raw !== null && 'type' in raw) {
-        if (raw.type === 'end' || raw.type === 'error') {
-          if (retry === undefined) {
-            retry = setTimeout(() => setAttempt((n) => n + 1), RESUBSCRIBE_MS)
-          }
-          return
+      if (
+        typeof raw === 'object' &&
+        raw !== null &&
+        'type' in raw &&
+        (raw.type === 'end' || raw.type === 'error')
+      ) {
+        if (retry === undefined) {
+          retry = setTimeout(() => setAttempt((n) => n + 1), RESUBSCRIBE_MS)
         }
+        return
       }
       frameRef.current?.(raw)
       reload()

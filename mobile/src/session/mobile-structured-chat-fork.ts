@@ -36,7 +36,7 @@ import type { MobileSessionTerminalCreateOptions } from '../terminal/session/cre
 import type { ToastContent } from '../components/feedback/toast-content'
 import { chatForkCopy } from './chat-fork/chat-fork-copy'
 
-type ForkScope = Pick<
+export type MobileStructuredChatForkScope = Pick<
   MobileSessionAttachmentsModel,
   | 'hostId'
   | 'client'
@@ -59,7 +59,7 @@ type ForkScope = Pick<
 type PreparedDraft = { draft: MobileCreatedSessionMessageDraft; fallbackText: string }
 
 function reportLaunchError(
-  scope: Pick<ForkScope, 'showToast'>,
+  scope: Pick<MobileStructuredChatForkScope, 'showToast'>,
   message: string | ToastContent
 ): void {
   triggerError()
@@ -67,7 +67,7 @@ function reportLaunchError(
 }
 
 function finishLaunchedSurface(
-  scope: ForkScope,
+  scope: MobileStructuredChatForkScope,
   lock: string,
   target: { sessionId: string } | { handle: string },
   draft: MobileCreatedSessionMessageDraft | null,
@@ -105,7 +105,7 @@ function finishLaunchedSurface(
 /** Right after the source chat's tab, read before anything awaits so a later tab switch can't move it.
  *  The host finds the tab's group; a missing anchor falls back to its usual place. */
 export function mobileChatForkTabPlacement(
-  scope: Pick<ForkScope, 'hostCapabilities' | 'sessionTabsRef'>,
+  scope: Pick<MobileStructuredChatForkScope, 'hostCapabilities' | 'sessionTabsRef'>,
   sourceSessionId: string
 ): StructuredAgentSessionCreateParams['tabPlacement'] {
   if (!scope.hostCapabilities?.includes(AGENT_SESSION_CREATE_TAB_PLACEMENT_RUNTIME_CAPABILITY)) {
@@ -120,7 +120,7 @@ export function mobileChatForkTabPlacement(
 /** Creates the fork through the phone's ordinary chat create and selects it; the source is untouched.
  *  Resolves once the outcome is known, so the caller's action stays disabled until then. */
 export async function forkMobileStructuredChat(
-  scope: ForkScope,
+  scope: MobileStructuredChatForkScope,
   agent: TuiAgent,
   forkFrom: StructuredAgentSessionForkSource,
   /** Another agent's fork: a fresh chat whose first message recaps this one. */
@@ -167,11 +167,9 @@ export async function forkMobileStructuredChat(
     } else if (result.kind === 'unknown') {
       reportLaunchError(scope, chatForkCopy.unconfirmed(agentName))
     } else {
+      const detail = result.kind === 'failed' ? result.message : chatForkCopy.unsupported()
       reportLaunchError(scope, {
-        message: chatForkCopy.failed(
-          agentName,
-          result.kind === 'failed' ? result.message : chatForkCopy.unsupported()
-        ),
+        message: chatForkCopy.failed(agentName, detail),
         action: retry ? { label: chatForkCopy.retry(), onPress: retry } : null
       })
     }
@@ -188,7 +186,7 @@ export async function forkMobileStructuredChat(
 
 /** Opens a fresh chat of the same agent in this workspace with the message prefilled in its composer. */
 export async function startMobileChatWithMessage(
-  scope: ForkScope,
+  scope: MobileStructuredChatForkScope,
   agent: TuiAgent,
   prepareDraft: () => Promise<PreparedDraft | null>,
   onResolvedCopyText?: (text: string) => void

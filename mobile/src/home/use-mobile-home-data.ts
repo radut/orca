@@ -239,7 +239,7 @@ export function useMobileHomeData(options?: { readAllBotAsks?: boolean }) {
   const hostsConnecting = hosts.some(
     (host) => hostStates[host.id] !== 'connected' && !unreachableHosts.has(host.id)
   )
-  const { activeAgents, activePending } = useHomeActiveAgents(
+  const { activeAgents, activePending, activeKnown } = useHomeActiveAgents(
     agentList,
     autoConnectHostIds,
     hostAttempts,
@@ -284,6 +284,7 @@ export function useMobileHomeData(options?: { readAllBotAsks?: boolean }) {
     showHiddenAgents: agentActivity.showHidden,
     activeAgents,
     activePending,
+    activeKnown,
     bots,
     agentList,
     agentsNeedingYou,

@@ -39,8 +39,9 @@ import { releaseTerminalCreateLock } from './terminal-create-lock'
 import { hostViewModeForNewAgentTab } from '../../../storage/session-view-preferences'
 import { placeCreatedSessionTab } from '../../../../../src/shared/workspace-layout/tab-groups/session-tab-placement'
 import { SESSION_TABS_SPLIT_GROUP_PLACEMENT_RUNTIME_CAPABILITY } from '../../../../../src/shared/remote-runtime/protocol/session-tabs-runtime-capabilities'
+import type { MobileSessionTerminalCreateScope } from './mobile-session-terminal-create-scope'
 
-export function useMobileSessionTerminalCreateActions(scope: MobileSessionAttachmentsModel) {
+export function useMobileSessionTerminalCreateActions(scope: MobileSessionTerminalCreateScope) {
   const {
     worktreeId,
     client,
@@ -99,9 +100,8 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionAttach
       return sourceOutcome('busy')
     }
     // Use a compact idempotency key so reconnect retries resolve the same terminal within schema length limits.
-    const clientMutationId = `mobile-create:${Date.now().toString(36)}-${Math.random()
-      .toString(36)
-      .slice(2, 10)}`
+    const nonce = Math.random().toString(36).slice(2, 10)
+    const clientMutationId = `mobile-create:${Date.now().toString(36)}-${nonce}`
     creatingTerminalRef.current = clientMutationId
 
     setCreating(true)

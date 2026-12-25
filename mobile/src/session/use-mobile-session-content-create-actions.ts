@@ -18,23 +18,15 @@ import { isFileExistsErrorMessage } from '../files/mutation-ownership/file-exist
 import type { MobileSessionTab } from './tabs/mobile-session-tabs'
 import type { MobileSessionTerminalCreateActionsModel } from '../terminal/session/creation/use-mobile-session-terminal-create-actions'
 import { markLoadHerePage, unmarkLoadHerePage } from '../browser/load-here/mobile-load-here-pages'
+import type {
+  MobileBrowserLoadFrom,
+  MobileSessionContentCreateActionsScope
+} from './mobile-session-content-create-types'
 
 const PENDING_BROWSER_FOCUS_TIMEOUT_MS = 15_000
 
-/** Load here: reopen a desktop-drawn page on the host in a jar of its own, signed in with that desktop's cookies. */
-export type MobileBrowserLoadFrom = {
-  browserPageId: string
-  onCookies: (copied: number | null) => void
-}
-
-export type MobileCreateBrowser = (
-  rawUrl?: string,
-  profileId?: string,
-  loadFrom?: MobileBrowserLoadFrom
-) => Promise<boolean>
-
 export function useMobileSessionContentCreateActions(
-  scope: MobileSessionTerminalCreateActionsModel
+  scope: MobileSessionContentCreateActionsScope
 ) {
   const {
     worktreeId,

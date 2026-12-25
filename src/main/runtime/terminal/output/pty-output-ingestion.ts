@@ -1,9 +1,5 @@
 import type { ProcessedAgentStatusChunk } from '../../../../shared/agent-status/transport/agent-status-osc'
-import type {
-  RuntimePtyWorktreeRecord,
-  RuntimeLeafRecord,
-  RuntimePtyTitleTrackerEntry
-} from '../records/runtime-terminal-state-records'
+import type * as records from '../records/runtime-terminal-state-records'
 import type { RuntimeSyncedLeaf } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { OrcaRuntimeWithPreparePtyExecutionContext } from '../launch/terminal-execution-context'
 import { advertisedUrlWatcher } from '../../../ports/advertised-url-watcher'
@@ -11,13 +7,7 @@ import { appendNormalizedToTailBuffer } from './tail/terminal-tail-buffer'
 import { normalizeTerminalChunk } from './terminal-ansi-normalization'
 import { observeTerminalCommandPaint } from '../input/terminal-command-paint-record'
 import type { CommandPaintMarks } from '../input/terminal-command-paint'
-import {
-  appendCompletedTerminalTranscript,
-  detachSharedTailRings,
-  ensureOwnedTailRings,
-  prepareLeafTailMirrorMatches,
-  readTerminalTailPreview
-} from './tail/terminal-tail-state'
+import * as tailState from './tail/terminal-tail-state'
 import {
   computeTerminalTailWaitState,
   tailGainedNewerBlockedReason
@@ -51,15 +41,17 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePty
     forwardQueryReplies?: boolean,
     preScanned?: PreScannedHeadlessTerminalChunk
   ): void
-  protected abstract getOrCreatePtyWorktreeRecord(ptyId: string): RuntimePtyWorktreeRecord | null
+  protected abstract getOrCreatePtyWorktreeRecord(
+    ptyId: string
+  ): records.RuntimePtyWorktreeRecord | null
   protected abstract scheduleWaitBlockedCheck(ptyId: string, appendedText: string, at: number): void
-  protected abstract getLeavesForPty(ptyId: string): readonly RuntimeLeafRecord[]
+  protected abstract getLeavesForPty(ptyId: string): readonly records.RuntimeLeafRecord[]
   protected abstract recordPtyWorktree(
     ptyId: string,
     worktreeId: string,
     state?: Partial<
       Pick<
-        RuntimePtyWorktreeRecord,
+        records.RuntimePtyWorktreeRecord,
         | 'connected'
         | 'lastOutputAt'
         | 'tabId'
@@ -74,11 +66,13 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePty
         | 'agentSessionOwners'
       > & { preview: string }
     >
-  ): RuntimePtyWorktreeRecord
+  ): records.RuntimePtyWorktreeRecord
   protected abstract makeRuntimePaneKey(
     leaf: Pick<RuntimeSyncedLeaf, 'tabId' | 'leafId' | 'paneRuntimeId'>
   ): string
-  protected abstract getOrCreatePtyTitleTrackerEntry(ptyId: string): RuntimePtyTitleTrackerEntry
+  protected abstract getOrCreatePtyTitleTrackerEntry(
+    ptyId: string
+  ): records.RuntimePtyTitleTrackerEntry
   protected abstract emitTerminalAgentStatusEvents(
     ptyId: string,
     chunk: Pick<ProcessedAgentStatusChunk, 'payloads'> & Partial<ProcessedAgentStatusChunk>,
@@ -91,7 +85,7 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePty
   ): void
   protected abstract flushPendingTerminalSideEffectFacts(
     ptyId: string,
-    entry: RuntimePtyTitleTrackerEntry
+    entry: records.RuntimePtyTitleTrackerEntry
   ): void
 
   /** Scan on arrival for the settled tracker and the shared in-flight capture tracker. */
@@ -150,7 +144,7 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePty
     ])
     const ptyPendingAnsiBefore = pty?.tailPendingAnsi ?? null
     const leafMatchesPty =
-      pty && leaves.length > 0 ? prepareLeafTailMirrorMatches(pty, leaves) : null
+      pty && leaves.length > 0 ? tailState.prepareLeafTailMirrorMatches(pty, leaves) : null
     let ptyTailAfter: ReturnType<typeof appendNormalizedToTailBuffer> | null = null
     let ptyNormalized: ReturnType<typeof normalizeTerminalChunk> | null = null
     if (pty) {
@@ -159,6 +153,9 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePty
       pty.lastOutputAt = at
       const normalized = normalizeTerminalChunk(data, pty.tailPendingAnsi)
       ptyNormalized = normalized
+      if (normalized.text) {
+        pty.lastTextOutputAt = at
+      }
       pty.tailPendingAnsi = normalized.pendingAnsi
       this.noteCommandPaintMarks(ptyId, observeTerminalCommandPaint(pty, data, normalized.text, at))
       const nextTail = appendNormalizedToTailBuffer(
@@ -170,7 +167,7 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePty
         pty
       )
       ptyTailAfter = nextTail
-      const nextTranscript = appendCompletedTerminalTranscript(
+      const nextTranscript = tailState.appendCompletedTerminalTranscript(
         pty.tailTranscriptBuffer,
         pty.tailTranscriptChars,
         nextTail.newlyCompletedLines,
@@ -193,7 +190,7 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePty
       this.recordPtyWorktree(ptyId, leaf.worktreeId, {
         connected: true,
         lastOutputAt: pty?.lastOutputAt ?? at,
-        ...(pty ? {} : { preview: readTerminalTailPreview(leaf) }),
+        ...(pty ? {} : { preview: tailState.readTerminalTailPreview(leaf) }),
         tabId: leaf.tabId,
         paneKey: this.makeRuntimePaneKey(leaf),
         surfaceRecordedAtGraphSequence: this.graphSequence
@@ -221,9 +218,9 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePty
         leaf.tailWaitState = pty.tailWaitState
       } else {
         for (let other = leafIndex + 1; other < leaves.length; other += 1) {
-          detachSharedTailRings(leaf, leaves[other]!)
+          tailState.detachSharedTailRings(leaf, leaves[other]!)
         }
-        ensureOwnedTailRings(leaf)
+        tailState.ensureOwnedTailRings(leaf)
         // Why: the same carried escape prefix normalizes the same chunk identically.
         const normalized =
           ptyNormalized && ptyPendingAnsiBefore === leaf.tailPendingAnsi
@@ -232,7 +229,7 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePty
         leaf.tailPendingAnsi = normalized.pendingAnsi
         // Materialize prior preview before mutating leaf's rings in place so an erase-to-blank chunk
         // keeps base's exact wait-state fallback regardless of whether anyone read preview earlier.
-        const priorPreview = readTerminalTailPreview(leaf)
+        const priorPreview = tailState.readTerminalTailPreview(leaf)
         const previousWaitState =
           leaf.tailWaitState?.fromTail === true
             ? leaf.tailWaitState
@@ -245,7 +242,7 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePty
           normalized.hasVerticalControl,
           leaf
         )
-        const nextTranscript = appendCompletedTerminalTranscript(
+        const nextTranscript = tailState.appendCompletedTerminalTranscript(
           leaf.tailTranscriptBuffer,
           leaf.tailTranscriptChars,
           nextTail.newlyCompletedLines,
