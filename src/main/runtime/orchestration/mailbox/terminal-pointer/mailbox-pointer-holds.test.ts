@@ -114,7 +114,8 @@ async function setUp() {
   }
   const press = async (key: string) => {
     runtime.terminalRunFacts.recordInput(PTY_ID, 'driving', key)
-    await vi.advanceTimersByTimeAsync(5_000)
+    // Past the 5 s pause typed mail waits out after a keystroke.
+    await vi.advanceTimersByTimeAsync(6_000)
   }
   return {
     db,

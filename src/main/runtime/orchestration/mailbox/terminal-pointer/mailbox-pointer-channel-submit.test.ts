@@ -5,6 +5,7 @@ import {
   REFUSED_PROMPT_RETRY_MS,
   submitPointerThroughChannel
 } from './mailbox-pointer-channel-submit'
+import { OrchestrationMailboxPointerHolds } from './mailbox-pointer-holds'
 import { OrchestrationMailboxPointerState } from './mailbox-pointer-state'
 import { stageOrchestrationMailboxPointer } from './mailbox-pointer-stage'
 import type { PointerDeliveryDependencies } from './mailbox-pointer-delivery-contract'
@@ -97,6 +98,15 @@ it('types no pointer into a held terminal when the admitted channel is gone by s
   stageOrchestrationMailboxPointer({
     deps,
     state,
+    holds: new OrchestrationMailboxPointerHolds(
+      {
+        getDb: () => db,
+        getRunningTurnStart: () => null,
+        resolveSubmitTarget: () => ({ processIncarnation: 'inc-1' }),
+        onTerminalInput: () => () => {}
+      },
+      redrive
+    ),
     terminal,
     mailboxHandle: 'term-1',
     messages: [db.getMessageById(message.id)!],
