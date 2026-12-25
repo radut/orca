@@ -14,6 +14,7 @@ import type { AgentPromptChannel } from './mailbox-pointer-channel-submit'
 import type { WriteSettlement } from '../../../../../shared/terminal/pty/lifecycle/pty-write-settlement'
 import type { DeferredPointerComposerState } from '../../../terminal/input/agent-composer-draft-reader'
 import type { LaunchedAgentForeground } from '../../../terminal/wait/launched-agent-foreground'
+import type { TerminalRunFactsRegister } from '../../../terminal/lifecycle/terminal-run-facts'
 import type { DeferredReservedTypesByMailbox } from './mailbox-pointer-state'
 
 export type OrchestrationMailboxPointerMessage = {
@@ -53,6 +54,9 @@ export type OrchestrationPointerPty = {
   /** Whether typing into the PTY now is held (dialog, draft, typing): rechecked when the prompt
    *  channel the delivery hold relied on is gone by staging. */
   isPtyHeldForTypedPointer?: (ptyId: string) => boolean
+  /** When the agent's running turn began; null while it rests or nothing reports its turns. */
+  getRunningTurnStart: (ptyId: string) => number | null
+  onTerminalInput: TerminalRunFactsRegister['onInput']
   /** Enter's delay after `pointer` when the PTY's host is Windows; null keeps the default. */
   getWindowsPointerEnterDelayMs: (ptyId: string, pointer: string) => number | null
   /** Bounded catch-up of the PTY's screen model immediately before deciding whether Enter is safe. */

@@ -8,6 +8,7 @@ import {
   type OrchestrationMessageWaiter
 } from './mailbox-pointer-eligibility'
 import type { OrchestrationMailboxTerminal } from '../routing/mailbox-owner'
+import type { OrchestrationMailboxPointerHolds } from './mailbox-pointer-holds'
 import type {
   OrchestrationMailboxDeliveryFlight,
   OrchestrationMailboxPointerState
@@ -40,6 +41,7 @@ function pointerEnterDelayMs(hostDelayMs: number | null): number {
 type StagePointerArgs<TWaiter extends OrchestrationMessageWaiter> = {
   deps: PointerDeliveryDependencies<TWaiter>
   state: OrchestrationMailboxPointerState
+  holds: OrchestrationMailboxPointerHolds
   terminal: OrchestrationMailboxTerminal
   mailboxHandle: string
   messages: readonly OrchestrationMailboxPointerMessage[]
@@ -223,6 +225,8 @@ function finishPointerWriteAndStageEnter<TWaiter extends OrchestrationMessageWai
         {
           mailboxOwner: args.deps.mailboxOwner,
           state: args.state,
+          holds: args.holds,
+          getRunningTurnStart: args.deps.getRunningTurnStart,
           getDb: args.deps.getDb,
           resolveSubmitTarget: args.deps.resolveSubmitTarget,
           isLeafPtyProvenAbsent: args.deps.isLeafPtyProvenAbsent,
