@@ -280,7 +280,7 @@ export abstract class OrcaRuntimeWithResolveExitWaiters extends OrcaRuntimeWithB
 
   /** Mail that goes through the agent's own prompt channel is never typed into the terminal. */
   protected viaChannel(ptyId: string): boolean {
-    return claudeTerminalPromptChannel(this.getOrchestrationMailboxTerminal(ptyId)) !== null
+    return claudeTerminalPromptChannel(this.mailboxTerminals.forPty(ptyId)) !== null
   }
 
   protected getAdoptedPtyExplicitIdleStatus(pty: RuntimePtyWorktreeRecord): AgentStatus | null {
