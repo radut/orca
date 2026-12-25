@@ -252,7 +252,7 @@ export abstract class OrcaRuntimeWithWriteTerminalAgentPrompt extends OrcaRuntim
           ))
     const bytesWritten = activeWrite.pasteByteLength * pasteWrites + submits
     if (bytesWritten > 0) {
-      await options.afterWrite?.(ptyId, activeWrite.pastePayload)
+      await options.afterWrite?.(ptyId)
     }
     const effectTimeoutMs = resolveAgentPromptEffectTimeoutMs(this.getPtyAgent(ptyId))
     const { requestId } = options
