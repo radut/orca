@@ -17,6 +17,7 @@ import { getHostDisplayLabelOverrides } from '../../../../shared/execution-host/
 import { getSettingsFocusedExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { normalizeDefaultWorktreeHostId } from '../../../../shared/execution-host/default-worktree-host'
 import { getDefaultWorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
+import { HistoryCleanupSave } from './runtime-client-history-cleanup-save'
 import { projectChatPreferences } from '../../agent-session/launch/runtime-native-chat-preference-events'
 import { nativeChatLinksBareGitHubReferences } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import type { TerminalQuickCommand } from '../../../../shared/terminal/quick-commands/terminal-quick-command-types'
@@ -56,6 +57,7 @@ import { assertWindowMaterial, projectPhonePreferences } from './client-terminal
 export class RuntimeClientSettingsController {
   private reconciliationGeneration = 0
   private reconciliationTail: Promise<void> = Promise.resolve()
+  private readonly historyCleanup = new HistoryCleanupSave()
 
   constructor(
     private readonly store: hookReconcile.SettingsStore | null,
@@ -64,11 +66,16 @@ export class RuntimeClientSettingsController {
     private readonly isHeadless: () => boolean = () => false
   ) {}
 
-  get(): RuntimeClientSettings {
+  private readSettings() {
     if (!this.store?.getSettings) {
       throw new Error('runtime_unavailable')
     }
-    const settings = this.store.getSettings()
+    return this.store.getSettings()
+  }
+
+  get(): RuntimeClientSettings {
+    const settings = this.readSettings()
+    const voice = settings.voice
     // Older clients read permission from composed argument text, before a stored choice existed.
     const launchProfile = composeAgentLaunchProfile(settings, process.platform)
     return {
@@ -127,10 +134,7 @@ export class RuntimeClientSettingsController {
       workspaceCleanupPolicy: settings.workspaceCleanupPolicy ?? getDefaultWorkspaceCleanupRules(),
       machineName: settings.machineName ?? '',
       // A paired browser dictates through this host, which refuses unless these allow it.
-      voice: {
-        enabled: settings.voice?.enabled === true,
-        sttModel: settings.voice?.sttModel ?? ''
-      },
+      voice: { enabled: voice?.enabled === true, sttModel: voice?.sttModel ?? '' },
       nativeChatPermissionMode: publishedLegacyChatPermissionMode(settings),
       ...projectChatPreferences(settings),
       // Phones follow this desktop's choice; absence from older hosts means on.
@@ -145,7 +149,8 @@ export class RuntimeClientSettingsController {
         [
           ...getHostDisplayLabelOverrides({ hostSettingOverrides: settings.hostSettingOverrides })
         ].map(([hostId, displayLabel]) => [hostId, { displayLabel }])
-      ) as RuntimeHostDisplayLabelOverrides
+      ) as RuntimeHostDisplayLabelOverrides,
+      ...(this.historyCleanup.unsaved ? { historyCleanupUnsaved: true } : {})
     }
   }
 
@@ -185,7 +190,7 @@ export class RuntimeClientSettingsController {
         await saved.hookResult
       }
     } else {
-      this.store.updateSettings(patch, { notifyListeners: true })
+      this.historyCleanup.apply(this.store, updates, patch)
     }
     const settings = this.store.getSettings()
     hookReconcile.trackHookSetting(beforeSettings, settings, updates, hooks ? null : undefined)
@@ -199,21 +204,16 @@ export class RuntimeClientSettingsController {
     if (reconcile) {
       await this.reconcileManagedAgentHooks({ hermesOnly: reconcile === 'hermes', heldProof })
     }
+    await this.historyCleanup.save(this.store, updates)
     return projectRuntimeClientSettingsUpdateReply(this.get(), updates)
   }
 
   getTerminalQuickCommands(): TerminalQuickCommand[] {
-    if (!this.store?.getSettings) {
-      throw new Error('runtime_unavailable')
-    }
-    return this.store.getSettings().terminalQuickCommands ?? []
+    return this.readSettings().terminalQuickCommands ?? []
   }
 
   getAgentLaunch(): AgentLaunchSettings {
-    if (!this.store?.getSettings) {
-      throw new Error('runtime_unavailable')
-    }
-    return projectAgentLaunchSettings(this.store.getSettings(), process.platform)
+    return projectAgentLaunchSettings(this.readSettings(), process.platform)
   }
 
   async mutateAgentLaunch(mutation: AgentLaunchSettingsMutation): Promise<AgentLaunchSettings> {
