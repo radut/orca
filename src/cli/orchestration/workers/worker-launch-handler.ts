@@ -145,7 +145,7 @@ async function readWorkerAccountPin(
   if (clash) {
     throw new RuntimeClientError(
       'invalid_argument',
-      `--pin-account cannot combine with --${clash}. Set the account on that workspace with orca worktree set --agent <id> --account, or run this worker on one account with --account.`
+      `--pin-account cannot combine with --${clash}. Set the account on that workspace with orca worktree set --worktree <selector> --agent <id> --account <account>, or run this worker on one account with --account.`
     )
   }
   return readWorkspaceAccountPinFlag(ctx, getOptionalStringFlag(ctx.flags, 'agent'), 'pin-account')
