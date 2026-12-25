@@ -5,18 +5,9 @@ import { NativeChatQuestionCard } from './NativeChatQuestionCard'
 import { NativeChatTerminalQuestionCard } from './NativeChatTerminalQuestionCard'
 import { NativeChatApprovalCard } from './NativeChatApprovalCard'
 import type { NativeChatInteractiveSend } from '../session/terminal/send/use-native-chat-interactive-send'
+import { NativeChatPaneViewMemoryContext } from '../pane/ownership/native-chat-pane-view-memory'
 
-/** Dismiss only after acknowledged delivery; unmount cancels scheduled writes and ignores late results, but cannot recall issued writes. */
-export function NativeChatInteractiveCard({
-  card,
-  send,
-  onDismiss,
-  onCollapse,
-  requiresTerminal = false,
-  onAnswerInTerminal,
-  shouldFocus = false,
-  answerInputRef
-}: {
+type NativeChatInteractiveCardProps = {
   card: NonNullable<InteractivePromptCard>
   send: NativeChatInteractiveSend
   /** Hide this occurrence after its answer write was acknowledged. */
@@ -29,7 +20,32 @@ export function NativeChatInteractiveCard({
   shouldFocus?: boolean
   /** Paste target while the prompt card replaces the composer. */
   answerInputRef?: React.RefObject<HTMLTextAreaElement | null>
-}): React.JSX.Element {
+}
+
+/** `memory` keeps a card's picks and typed text for its forms while it is hidden (NativeChatPaneViewMemoryContext). */
+export function NativeChatInteractiveCard({
+  memory,
+  ...props
+}: NativeChatInteractiveCardProps & { memory?: Map<string, unknown> }): React.JSX.Element {
+  const body = <NativeChatInteractiveCardBody {...props} />
+  return memory ? (
+    <NativeChatPaneViewMemoryContext value={memory}>{body}</NativeChatPaneViewMemoryContext>
+  ) : (
+    body
+  )
+}
+
+/** Dismiss only after acknowledged delivery; unmount cancels scheduled writes and ignores late results, but cannot recall issued writes. */
+function NativeChatInteractiveCardBody({
+  card,
+  send,
+  onDismiss,
+  onCollapse,
+  requiresTerminal = false,
+  onAnswerInTerminal,
+  shouldFocus = false,
+  answerInputRef
+}: NativeChatInteractiveCardProps): React.JSX.Element {
   const { sendAnswer, sendRawVerified, cancelPending, cancelAsk } = send
   // Keep paced multi-step answers visible until delivery settles; block duplicate submissions meanwhile.
   const submittingRef = useRef(false)
@@ -63,9 +79,11 @@ export function NativeChatInteractiveCard({
         />
       )
     }
+    const askKey = nativeChatAskDismissKey(card.prompt) ?? undefined
     return (
       <NativeChatQuestionCard
-        key={nativeChatAskDismissKey(card.prompt)}
+        key={askKey}
+        memoryKey={askKey}
         prompt={card.prompt}
         isSubmitting={submitting}
         isCancelling={cancelling}
