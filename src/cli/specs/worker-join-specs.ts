@@ -73,7 +73,7 @@ export const WORKER_JOIN_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'chart', 'chart-version', 'clear'],
     booleanFlags: ['clear'],
     notes: [
-      'A pool’s "Copy install command" installs this chart at this version with one helm command. Unset, a release build uses the chart it published at its own version.',
+      'A pool’s "Copy install command" installs this chart at this version with one helm command. Unset, a release build uses the chart its delivery published (the ref and tag it was built with), not its own app version.',
       'Yours to run outside an agent session.'
     ],
     examples: [
