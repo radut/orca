@@ -174,11 +174,12 @@ export function NativeChatResolvedView({
     session,
     commandMarkers
   )
+  const shownMessages = sessionAfterCommandBoundaries.messages
   // Why: answer from the conversation the pane shows, so a `/clear` sent here reads as reset.
   const answerLocally = useNativeChatLocalCommandAnswer(agent, sessionAfterCommandBoundaries)
   const launchPromptDeliveryNotices = useNativeChatLaunchPromptDeliveryNotice(
     paneLaunchPrompt?.failed ? launchPromptMessage?.id : null,
-    sessionAfterCommandBoundaries.messages
+    shownMessages
   )
   // Why memoized: a fresh map each render would re-render every memoized transcript row.
   const deliveryNotices = useMemo(
@@ -199,7 +200,7 @@ export function NativeChatResolvedView({
     agent,
     sessionId,
     transcriptPath: transcriptPath ?? null,
-    messages: sessionAfterCommandBoundaries.messages,
+    messages: shownMessages,
     transcriptSettled: session.readPhase === 'ready',
     // An answer typed after the agent exited would run in the shell.
     canSend: canSend && !agentPresence.exited,
@@ -219,15 +220,12 @@ export function NativeChatResolvedView({
   const promptCardMemory = terminalPromptCard.useNativeChatPromptCardMemory(memoryKey, settled)
   const composerReady = shownPromptCard === null && targetPtyId !== null && canSend
   const pendingMessages = useMemo(
-    () => pendingSendsAsMessages(pending, sessionAfterCommandBoundaries.messages, sendWorkingEpoch),
-    [pending, sessionAfterCommandBoundaries.messages, sendWorkingEpoch]
+    () => pendingSendsAsMessages(pending, shownMessages, sendWorkingEpoch),
+    [pending, shownMessages, sendWorkingEpoch]
   )
   const messagesWithPending = useMemo(
-    () =>
-      pendingMessages.length === 0
-        ? sessionAfterCommandBoundaries.messages
-        : [...sessionAfterCommandBoundaries.messages, ...pendingMessages],
-    [sessionAfterCommandBoundaries.messages, pendingMessages]
+    () => (pendingMessages.length === 0 ? shownMessages : [...shownMessages, ...pendingMessages]),
+    [shownMessages, pendingMessages]
   )
   const streamingText = useMemo(() => {
     return deriveNativeChatStreamingText({
@@ -243,7 +241,7 @@ export function NativeChatResolvedView({
     return {
       ...sessionAfterCommandBoundaries,
       messages: [
-        ...sessionAfterCommandBoundaries.messages,
+        ...shownMessages,
         ...commandMarkersAsMessages(commandMarkers),
         ...(streamingText ? [nativeChatStreamingMessage(streamingText)] : []),
         ...pendingMessages
@@ -336,7 +334,7 @@ export function NativeChatResolvedView({
             <NativeChatEmptyState kind="empty" agent={agent} />
           ) : (
             <NativeChatForkableTranscripts
-              fork={{ agent, sessionId, transcriptPath, terminalTabId, messages: session.messages }}
+              fork={{ agent, sessionId, transcriptPath, terminalTabId, messages: shownMessages }}
               find={surface.find}
               paneKey={paneKey}
               ref={messageListRef}
