@@ -1,5 +1,5 @@
 import {
-  filterByNameSearch,
+  nameSearchMatches,
   type NameSearchQuery
 } from '../../../../src/shared/palette-match/name-search-match'
 import { isRepoHidden } from '../../../../src/shared/project/catalog/hidden-projects'
@@ -11,7 +11,8 @@ export function placeholderProjectRepos(
   representedRepoIds: ReadonlySet<string>,
   listedFilterIds: readonly string[],
   query: NameSearchQuery | null,
-  /** Project groups the search matched by name; their projects are admitted too. */
+  /** Project groups the search matched by name; their projects are admitted too. The query is
+   *  matched as given: the caller decides when to retry with typos. */
   matchedGroupIds: ReadonlySet<string> = new Set()
 ): SectionRepo[] {
   const candidates = repos.filter(
@@ -20,9 +21,10 @@ export function placeholderProjectRepos(
       !isRepoHidden(repo) &&
       (listedFilterIds.length === 0 || listedFilterIds.includes(repo.id))
   )
-  const named = new Set(filterByNameSearch(candidates, query, (repo) => [repo.displayName]))
   return candidates.filter(
     (repo) =>
-      named.has(repo) || (repo.projectGroupId != null && matchedGroupIds.has(repo.projectGroupId))
+      !query ||
+      nameSearchMatches(query, [repo.displayName]) ||
+      (repo.projectGroupId != null && matchedGroupIds.has(repo.projectGroupId))
   )
 }
