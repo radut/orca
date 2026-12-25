@@ -1467,7 +1467,8 @@ import {
   WorkspacePortKillParams,
   WorkspacePortProbePageParams,
   WorkspacePortScanHostParams,
-  WorkspacePortScanParams
+  WorkspacePortScanParams,
+  WorkspacePortShareParams
 } from './workspaces/workspace-ports-params'
 import { SetCollapsedParams } from './workspaces/workspace-view-collapse-params'
 import { WorktreeCreate, WorktreePrefetchCreateBase } from './workspaces/worktree-create-params'
@@ -3074,9 +3075,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspaceCleanup.scanStream': WorkspaceCleanupScanParams,
   'workspacePorts.kill': WorkspacePortKillParams,
   'workspacePorts.killHost': WorkspacePortKillHostParams,
+  'workspacePorts.listShares': null,
   'workspacePorts.probePage': WorkspacePortProbePageParams,
+  'workspacePorts.revokeShare': WorkspacePortShareParams,
   'workspacePorts.scan': WorkspacePortScanParams,
   'workspacePorts.scanHost': WorkspacePortScanHostParams,
+  'workspacePorts.share': WorkspacePortShareParams,
   'workspaceSpace.analyze': WorkspaceSpaceScanParams,
   'workspaceSpace.analyzeStream': WorkspaceSpaceScanParams,
   'workspaceSpace.cancel': WorkspaceSpaceScanParams,
