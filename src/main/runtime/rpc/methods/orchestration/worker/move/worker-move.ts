@@ -82,13 +82,8 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
     params: WorkerMoveTargetsParams,
     handler: async (_params, { runtime }) => {
       refuseWhenWorkerFleetOff(runtime, 'Moving a worker')
-      const servers = await runtime.listOrchestrationWorkerServers().catch(() => [])
-      return {
-        targets: [
-          { id: MOVE_TO_HERE, name: null },
-          ...servers.map((server) => ({ id: server.environmentId, name: server.name }))
-        ]
-      }
+      const { listWorkerMoveTargets } = await import('./worker-move-target-list')
+      return { targets: await listWorkerMoveTargets(runtime) }
     }
   })
 ]
