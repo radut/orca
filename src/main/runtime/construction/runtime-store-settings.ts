@@ -143,6 +143,7 @@ export type RuntimeStoreSettings = Partial<
   botFollowUps?: GlobalSettings['botFollowUps']
   nativeChatAutoContinueAfterUsageLimit?: GlobalSettings['nativeChatAutoContinueAfterUsageLimit']
   nativeChatIdleStopMinutes?: GlobalSettings['nativeChatIdleStopMinutes']
+  nativeChatLowMemoryHoldMib?: GlobalSettings['nativeChatLowMemoryHoldMib']
   nativeChatIdleCompaction?: GlobalSettings['nativeChatIdleCompaction']
   nativeChatBackgroundCompaction?: GlobalSettings['nativeChatBackgroundCompaction']
   nativeChatClaudeArtifactTool?: GlobalSettings['nativeChatClaudeArtifactTool']
