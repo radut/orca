@@ -2226,8 +2226,8 @@
       "useExample": "Usa questo esempio",
       "description": "Script eseguiti in questa cartella quando viene creata un’area di lavoro. Tutte le aree di lavoro condividono la cartella. Gli script locali sono salvati su questo computer; gli script di `orca.yaml` sono condivisi con il tuo team.",
       "invalidSetup": "Il file è presente, ma Orca non ha trovato uno script di setup valido.",
-      "supportedKeys": "Definisci solo le chiavi supportate: `scripts` e `setup`.",
-      "supportedArchiveKeys": "Definisci solo le chiavi supportate: `scripts`, `setup` e `archive`.",
+      "supportedKeys": "Le chiavi di primo livello supportate includono {{keys}}. Metti `setup` sotto `scripts`.",
+      "supportedArchiveKeys": "Le chiavi di primo livello supportate includono {{keys}}. Metti `setup` e `archive` sotto `scripts`.",
       "invalidArchive": "Il file è presente, ma Orca non ha trovato uno script di setup o di archiviazione valido."
     },
     "uninstall": {
@@ -11090,7 +11090,7 @@
           "175daba180": "Esempio",
           "623e0c9f31": "Impossibile analizzare `orca.yaml`",
           "07ba35bc68": "Controlla il rientro sotto `scripts:`. Le chiavi degli hook devono usare due spazi, le righe dei comandi quattro.",
-          "787ca433ef": "Definisci solo le chiavi supportate: `scripts`, `setup`, `archive` e `issueCommand`.",
+          "787ca433ef": "Le chiavi di primo livello supportate includono {{keys}}. Metti `setup` e `archive` sotto `scripts`.",
           "ecc73d9125": "Confronta il tuo file con il modello funzionante qui sotto e, se serve, riprendine la struttura.",
           "0cc712b823": "Il file di configurazione principale esiste nella radice del repo, ma Orca non è ancora riuscito ad analizzare le definizioni degli hook supportate.",
           "aba825233f": "Il file contiene chiavi di configurazione che questa versione di Orca non riconosce. Potrebbe essere necessario aggiornare Orca, oppure controlla che il file non contenga errori di battitura.",
@@ -23832,7 +23832,6 @@
         "showDetails": "Mostra dettagli",
         "copyError": "Copia errore",
         "settingsMenu": "Impostazioni di continuazione automatica…",
-        "handOff": "Passa a un agente",
         "more": "Altre azioni",
         "statusUnknown": "Ora di azzeramento sconosciuta.",
         "statusCanContinueAtAuto": "Puoi continuare alle {{time}}. Orca continuerà questa chat alle {{autoTime}}.",
@@ -30822,11 +30821,7 @@
       "lookNowPaused": "Attiva il bot per avviare una ricognizione.",
       "lookNowFailed": "Impossibile avviare la ricognizione. Riprova.",
       "startFailed": "Quel suggerimento non è più in elenco.",
-      "newSuggestions_one": "{{count}} nuovo suggerimento · fai clic per vederlo",
-      "newSuggestions_other": "{{count}} nuovi suggerimenti · fai clic per vederli",
-      "newSuggestions_many": "{{count}} nuovi suggerimenti · fai clic per vederli",
       "newCount": "{{count}} nuovi",
-      "newSuggestions": "{{count}} nuovi suggerimenti · fai clic per vederli",
       "lookingShort": "Ricognizione in corso"
     },
     "firstScreen": {
