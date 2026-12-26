@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { translate } from '@/i18n/i18n'
 import { FilenameFirstPath } from '@/components/file-actions/file-path-cursor-tooltip'
 import { FileTypeIcon, FolderIcon } from '@/components/icons/FileTypeIcon'
@@ -195,19 +196,59 @@ export function nativeChatMentionAnnouncement(
     : (statusText ?? '')
 }
 
+type MentionGroup = readonly NativeChatRoomMention[] | undefined
+type MentionGroupKind = 'agents' | 'chats' | 'terminals'
+
+/** The bots lead; after them each run of one kind (crew agents, files, the host's chats and
+ *  terminals) is its own group, in the order the values list them. */
 export function groupNativeChatMentionValues(
   files: readonly string[],
-  mentions: readonly NativeChatRoomMention[] | undefined,
-  agents: readonly NativeChatRoomMention[] | undefined
+  mentions: MentionGroup,
+  kinds: Record<MentionGroupKind, MentionGroup>
 ) {
-  const botValues = new Set(mentions?.map(nativeChatMentionValue))
-  const agentValues = new Set(agents?.map(nativeChatMentionValue))
-  const leading = (from: number, matches: (value: string) => boolean) => {
-    const end = files.findIndex((value, index) => index >= from && !matches(value))
-    return (end === -1 ? files.length : end) - from
+  const bot = new Set(mentions?.map(nativeChatMentionValue))
+  const kindOf = new Map<string, MentionGroupKind>()
+  for (const kind of ['agents', 'chats', 'terminals'] as const) {
+    for (const member of kinds[kind] ?? []) {
+      kindOf.set(nativeChatMentionValue(member), kind)
+    }
   }
-  const bots = leading(0, (value) => botValues.has(value))
-  const agentCount = leading(bots, (value) => agentValues.has(value))
-  const listed = bots + agentCount
-  return { bots, agentCount, listed }
+  const end = files.findIndex((value) => !bot.has(value))
+  const bots = end === -1 ? files.length : end
+  const groups: { kind: MentionGroupKind | 'files'; from: number; to: number }[] = []
+  for (let index = bots; index < files.length; index++) {
+    const kind = kindOf.get(files[index]) ?? 'files'
+    const last = groups.at(-1)
+    if (last?.kind === kind) {
+      last.to = index + 1
+    } else {
+      groups.push({ kind, from: index, to: index + 1 })
+    }
+  }
+  const fileCount = groups.reduce((sum, g) => sum + (g.kind === 'files' ? g.to - g.from : 0), 0)
+  return { bots, groups, fileCount }
+}
+
+/** The `@` row a value names among the room's bots and agents and the host's chats and terminals;
+ *  a host can list thousands, so each row looks itself up once. */
+export function useNativeChatMentionMemberLookup(
+  room: {
+    mentions: readonly NativeChatRoomMention[]
+    agents?: readonly NativeChatRoomMention[]
+    host?: { chats: readonly NativeChatRoomMention[]; terminals: readonly NativeChatRoomMention[] }
+  } | null
+): (value: string) => NativeChatRoomMention | undefined {
+  const { mentions, agents, host } = room ?? {}
+  return useMemo(() => {
+    const members = [mentions, agents, host?.chats, host?.terminals].flatMap((group) => group ?? [])
+    const byValue = new Map<string, NativeChatRoomMention>()
+    for (const member of members) {
+      const value = nativeChatMentionValue(member)
+      // The first listed keeps a value, as a find over the groups in order would.
+      if (!byValue.has(value)) {
+        byValue.set(value, member)
+      }
+    }
+    return (value: string) => byValue.get(value)
+  }, [mentions, agents, host])
 }
