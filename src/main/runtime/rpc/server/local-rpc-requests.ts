@@ -9,6 +9,13 @@ import type { RpcMessageContext } from '../transport'
 import type { ClientAdmission } from './client-admission'
 import type { LongPollAdmission } from './long-poll-admission'
 import { classifyRuntimeLongPoll } from './runtime-rpc-long-poll'
+import { isEndResult } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-protocol'
+
+// Local NDJSON subscriptions admitted on the primary runtime socket.
+const LOCAL_JSON_STREAM_METHODS = new Set([
+  'agentSession.subscribe',
+  'agentSession.subscribeStatus'
+])
 
 // Short calls that stop on disconnect without long-poll keepalives or admission slots.
 const DISCONNECT_FORWARDED_METHODS = new Set([
@@ -44,7 +51,7 @@ export class LocalRpcRequests {
       authToken: string
       admission: Pick<ClientAdmission, 'isFenced' | 'refusal' | 'trackRequest'>
       longPolls: Pick<LongPollAdmission, 'admit' | 'release'>
-      dispatcher: Pick<RpcDispatcher, 'dispatch' | 'dispatchStreaming'>
+      dispatcher: Pick<RpcDispatcher, 'dispatch' | 'dispatchStreaming' | 'dispatchStreamingObjects'>
       buildError: BuildRpcError
       ownerPairingAdmin: () => PairingAdminRpcContext
     }
@@ -97,47 +104,60 @@ export class LocalRpcRequests {
     }
   }
 
-  /** Streaming Unix-socket dispatch for local sidecar proxies (e.g. orcad browser.screencast). */
+  /** Streaming Unix-socket dispatch for browser.screencast and opted-in local subscriptions. */
   private async stream(
     rawMessage: string,
     reply: (response: string) => void,
     context?: RpcMessageContext
   ): Promise<void> {
+    const finishUnary = (response: RpcResponse): void => {
+      reply(JSON.stringify(response))
+      context?.endStream?.()
+    }
     if (this.host.admission.isFenced) {
-      reply(JSON.stringify(this.host.admission.refusal(rawMessage)))
+      finishUnary(this.host.admission.refusal(rawMessage))
       return
     }
     if (!rawMessage) {
-      reply(
-        JSON.stringify(
-          this.host.buildError(
-            'unknown',
-            'request_too_large',
-            'RPC request exceeds the maximum size'
-          )
-        )
+      finishUnary(
+        this.host.buildError('unknown', 'request_too_large', 'RPC request exceeds the maximum size')
       )
       return
     }
     const parsed = this.parseAndAuth(rawMessage)
     if ('error' in parsed) {
-      reply(JSON.stringify(parsed.error))
+      finishUnary(parsed.error)
       return
     }
     const { request, callerScope } = parsed
-    // Only browser.screencast streams over local Unix sockets; every other method gets one reply.
-    if (request.method !== 'browser.screencast') {
-      reply(JSON.stringify(await this.answer(rawMessage, context)))
-      return
-    }
-    await this.host.dispatcher.dispatchStreaming(request, reply, {
+    const dispatchOptions = {
       connectionId: context?.connectionId,
       sendBinary: context?.sendBinary,
       signal: context?.signal,
       connectionSignal: context?.signal,
       caller: LOCAL_CLI_RPC_CALLER,
       callerScope
-    })
+    }
+    if (request.method === 'browser.screencast' && context?.sendBinary) {
+      await this.host.dispatcher.dispatchStreaming(request, reply, dispatchOptions)
+      return
+    }
+    if (!LOCAL_JSON_STREAM_METHODS.has(request.method)) {
+      finishUnary(await this.answer(rawMessage, context))
+      return
+    }
+    const sendReply = (response: RpcResponse): void => {
+      reply(JSON.stringify(response))
+      if (!response.ok || !response.streaming || isEndResult(response.result)) {
+        context?.endStream?.()
+      }
+    }
+    try {
+      await this.host.dispatcher.dispatchStreamingObjects(request, sendReply, dispatchOptions)
+    } catch (error) {
+      context?.endStream?.()
+      throw error
+    }
   }
 
   readonly receive = (
@@ -155,8 +175,9 @@ export class LocalRpcRequests {
         }
       } catch {}
       reply(JSON.stringify(this.host.buildError(id, 'internal_error', message)))
+      context?.endStream?.()
     }
-    if (context?.sendBinary) {
+    if (context?.sendBinary || context?.streaming) {
       return this.host.admission.trackRequest(() => this.stream(msg, reply, context)).catch(fail)
     }
     void this.host.admission

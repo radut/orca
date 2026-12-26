@@ -38,7 +38,7 @@ export const AGENT_HANDLER_GROUPS: readonly HandlerGroup[] = [
   },
   {
     name: 'chat',
-    keys: ['chat rename', 'chat close', 'chat heartbeat'],
+    keys: ['chat attach', 'chat rename', 'chat close', 'chat heartbeat'],
     load: async () => (await import('./chat.js')).CHAT_HANDLERS
   }
 ]
