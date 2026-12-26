@@ -1,6 +1,7 @@
 // Shared shapes for the `orca mcp serve` tools.
 import type { CallToolResult, ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import * as z from 'zod'
+import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 import type { RuntimeClient } from '../runtime/client'
 
 export type OrcaMcpHost = { host: string; name: string }
@@ -18,6 +19,13 @@ export const WRITE: ToolAnnotations = {
   destructiveHint: true,
   openWorldHint: false
 }
+/** Adds something new and touches nothing that exists. */
+export const CREATE: ToolAnnotations = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: false,
+  openWorldHint: false
+}
 
 export const hostArg = z
   .string()
@@ -30,7 +38,17 @@ export const chatArg = z
   .string()
   .min(1)
   .describe('The chat’s id: `chat` from start_chat or `orcaSessionId` from list_chats.')
+export const workspaceArg = z.string().min(1).describe('A workspace `id` from list_workspaces.')
+export const terminalArg = z
+  .string()
+  .min(1)
+  .describe('A terminal agent’s `terminal` handle from list_chats (`term_…`).')
 
-export function json(value: unknown): CallToolResult {
-  return { content: [{ type: 'text', text: JSON.stringify(value, null, 2) }] }
+/** The reply as JSON text, for every client, and as structured content for clients that read it. */
+export function json(value: Record<string, unknown>): CallToolResult {
+  return { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value }
+}
+
+export function cut(text: string | null, max: number): string | null {
+  return text !== null && text.length > max ? `${sliceAtCodeUnitLimit(text, max)}…` : text
 }
