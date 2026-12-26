@@ -8,6 +8,7 @@ export const MOBILE_TERMINAL_RPC_METHODS = [
   'terminal.close',
   'terminal.closeAll',
   'terminal.closeTab',
+  'terminal.codeBlockRunStarted',
   'terminal.codeBlockRunSupport',
   'terminal.create',
   'terminal.createAgentSession',
