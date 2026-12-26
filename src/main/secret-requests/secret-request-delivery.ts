@@ -1,4 +1,5 @@
 // Never logs or returns the value.
+import { randomBytes } from 'node:crypto'
 import { readdir, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Project, ProjectUpdateArgs } from '../../shared/project/project-types'
@@ -15,8 +16,6 @@ export const SECRET_REQUEST_FILE_TTL_MS = 10 * 60_000
 export type SecretRequestKeepers = {
   listProjects: () => Project[]
   updateProject: (projectId: string, updates: ProjectUpdateArgs['updates']) => Project
-  /** Refuses when the bot no longer belongs to `projectId`. */
-  grantBotSecret: (botId: string, projectId: string, name: string) => Promise<void>
 }
 
 export function secretRequestFolder(): string {
@@ -24,7 +23,16 @@ export function secretRequestFolder(): string {
 }
 
 /** Declares the name on the project, so its terminals and agents get it from the vault. */
-function declareProjectSecret(keepers: SecretRequestKeepers, project: Project, name: string): void {
+function declareProjectSecret(
+  keepers: SecretRequestKeepers,
+  projectId: string,
+  name: string
+): void {
+  // Read and written in one tick: an overlapping approval's declaration is never replaced.
+  const project = keepers.listProjects().find((entry) => entry.id === projectId)
+  if (!project) {
+    throw new Error('Project not found on this host.')
+  }
   const declarations = project.config?.secretDeclarations ?? []
   if (!declarations.some((entry) => entry.name === name)) {
     keepers.updateProject(project.id, {
@@ -39,7 +47,7 @@ async function keep(
   name: string,
   value: string
 ): Promise<void> {
-  if (target.scope === 'once') {
+  if (target.scope !== 'project' && target.scope !== 'bot') {
     return
   }
   const project = keepers.listProjects().find((entry) => entry.id === target.projectId)
@@ -51,10 +59,23 @@ async function keep(
     { projectId: project.id, name, kind: 'host-vault', literalValue: value },
     project.config?.secretConnectors ?? {}
   )
-  declareProjectSecret(keepers, project, name)
-  if (target.scope === 'bot') {
-    await keepers.grantBotSecret(target.botId, project.id, name)
+  try {
+    declareProjectSecret(keepers, project.id, name)
+  } catch (error) {
+    // No rollback: deleting by name could drop a binding another write stored meanwhile.
+    const reason = error instanceof Error ? error.message : String(error)
+    throw new Error(
+      `${reason} The value is sealed on this host as ${name}, replacing any earlier value; it applies once ${name} is declared in the project.`,
+      { cause: error }
+    )
   }
+}
+
+// Fixed text: the error names the file, and nothing about the value belongs in a log.
+function removeStaged(path: string): Promise<void> {
+  return rm(path, { force: true }).catch(() => {
+    console.warn('[secret-requests] Could not remove a staged secret file; the next sweep retries.')
+  })
 }
 
 async function sweep(folder: string, now: number): Promise<void> {
@@ -64,7 +85,7 @@ async function sweep(folder: string, now: number): Promise<void> {
       const path = join(folder, name)
       const info = await stat(path).catch(() => null)
       if (info && now - info.mtimeMs > SECRET_REQUEST_FILE_TTL_MS) {
-        await rm(path, { force: true })
+        await removeStaged(path)
       }
     })
   )
@@ -72,11 +93,8 @@ async function sweep(folder: string, now: number): Promise<void> {
 
 /** Removes files an earlier run left, now and once the newest of them is past its time. */
 export function sweepSecretRequestFiles(folder: string = secretRequestFolder()): void {
-  void sweep(folder, Date.now()).catch(() => undefined)
-  const later = setTimeout(
-    () => void sweep(folder, Date.now()).catch(() => undefined),
-    SECRET_REQUEST_FILE_TTL_MS + 1_000
-  )
+  void sweep(folder, Date.now())
+  const later = setTimeout(() => void sweep(folder, Date.now()), SECRET_REQUEST_FILE_TTL_MS + 1_000)
   later.unref?.()
 }
 
@@ -93,20 +111,33 @@ export function createSecretRequestDelivery(
     rememberKnownSecret(card.name, value)
     const dir = folder()
     await sweep(dir, Date.now())
-    const file = join(dir, card.id)
+    // A name per attempt: an earlier attempt's pending removal can't delete a retry's file.
+    const file = join(dir, `${card.id}-${randomBytes(8).toString('hex')}`)
     // The file first: a host that can't make it private refuses before anything is kept.
     await stageCredentialFile(file, value, {
       createDirectory: true,
       requirePrivateWindowsFile: true
     })
+    // Timed from staging: however long keeping takes doesn't extend the file's life.
+    let removed = false
+    const forget = setTimeout(() => {
+      removed = true
+      void removeStaged(file)
+    }, SECRET_REQUEST_FILE_TTL_MS)
+    forget.unref?.()
     try {
       await keep(keepers, target, card.name, value)
     } catch (error) {
-      await rm(file, { force: true })
+      clearTimeout(forget)
+      await removeStaged(file)
       throw error
     }
-    const forget = setTimeout(() => void rm(file, { force: true }), SECRET_REQUEST_FILE_TTL_MS)
-    forget.unref?.()
+    if (removed) {
+      // Only a kept scope gets here: keeping is what can outlast the file.
+      throw new Error(
+        `The value is sealed on this host as ${card.name}, but its file expired before it was handed over; the project's terminals and agents get it from the vault.`
+      )
+    }
     return file
   }
 }

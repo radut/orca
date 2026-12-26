@@ -1,55 +1,72 @@
 import { StringDecoder } from 'node:string_decoder'
+import {
+  overlapSafeSecretMask,
+  secretPrefixTable
+} from '../../shared/observability/known-secret-redaction'
 
 export type SecretOutputRedactor = { write: (chunk: Buffer) => string; end: () => string }
 
-/** True when `value` could appear across or inside `mask` once the mask is placed in output. */
-function maskOverlapsValue(mask: string, value: string): boolean {
-  if (mask.includes(value) || value.includes(mask)) {
-    return true
-  }
-  for (let length = 1; length < Math.min(mask.length, value.length); length += 1) {
-    if (mask.endsWith(value.slice(0, length)) || mask.startsWith(value.slice(-length))) {
-      return true
-    }
-  }
-  return false
-}
-
-function secretOutputMask(name: string, value: string): string {
-  const labeled = `[redacted:${name}]`
-  if (!maskOverlapsValue(labeled, value)) {
-    return labeled
-  }
-  // A mask of a character the value lacks can never join the text around it to rebuild the value.
-  let code = '*'.charCodeAt(0)
-  while (value.includes(String.fromCharCode(code))) {
-    code += 1
-  }
-  return String.fromCharCode(code).repeat(3)
-}
-
 export function createSecretOutputRedactor(name: string, value: string): SecretOutputRedactor {
   const decoder = new StringDecoder('utf8')
-  const mask = secretOutputMask(name, value)
-  // A tail this long may hold the start of the value; it waits for the next chunk.
-  const hold = Math.max(0, value.length - 1)
-  let pending = ''
+  const mask = overlapSafeSecretMask(name, value)
+  const table = secretPrefixTable(value)
+  // Stream offsets: `held` is unreleased text from `heldStart`; [coverStart, coverEnd) is the
+  // masked stretch a later overlapping match, in this chunk or the next, can still extend.
+  let held = ''
+  let heldStart = 0
+  let seen = 0
+  let matched = 0
+  let coverStart = -1
+  let coverEnd = 0
+  const release = (through: number): string => {
+    const out = held.slice(0, through - heldStart)
+    held = held.slice(through - heldStart)
+    heldStart = through
+    return out
+  }
+  const closeCover = (): string => {
+    release(coverEnd)
+    coverStart = -1
+    return mask
+  }
   const flush = (text: string, final: boolean): string => {
-    const replaced = text.split(value).join(mask)
-    if (final || hold === 0) {
-      pending = ''
-      return replaced
+    const parts: string[] = []
+    held += text
+    for (let i = 0; value.length > 0 && i < text.length; i += 1) {
+      while (matched > 0 && text[i] !== value[matched]) {
+        matched = table[matched - 1]!
+      }
+      if (text[i] === value[matched]) {
+        matched += 1
+      }
+      if (matched === value.length) {
+        const end = seen + i + 1
+        const start = end - value.length
+        if (coverStart !== -1 && start >= coverEnd) {
+          parts.push(closeCover())
+        }
+        if (coverStart === -1) {
+          parts.push(release(start))
+          coverStart = start
+        }
+        coverEnd = end
+        matched = table[matched - 1]!
+      }
     }
-    // Hold back only a tail that could still begin the value.
-    let keep = Math.min(hold, replaced.length)
-    while (keep > 0 && !value.startsWith(replaced.slice(replaced.length - keep))) {
-      keep -= 1
+    seen += text.length
+    // The longest partial match starts earliest, so once it starts past the cover nothing extends it.
+    if (coverStart !== -1 && (final || seen - matched >= coverEnd)) {
+      parts.push(closeCover())
     }
-    pending = replaced.slice(replaced.length - keep)
-    return replaced.slice(0, replaced.length - keep)
+    if (coverStart !== -1) {
+      release(coverEnd)
+    } else {
+      parts.push(release(final ? seen : seen - matched))
+    }
+    return parts.join('')
   }
   return {
-    write: (chunk) => flush(pending + decoder.write(chunk), false),
-    end: () => flush(pending + decoder.end(), true)
+    write: (chunk) => flush(decoder.write(chunk), false),
+    end: () => flush(decoder.end(), true)
   }
 }
