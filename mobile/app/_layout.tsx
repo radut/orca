@@ -54,6 +54,8 @@ import { multiGetAsyncStorage } from '../src/storage/async-storage-batch'
 import { FEED_PREVIEW_LAYOUT_KEY, seedFeedPreviewLayout } from '../src/home/feed-preview-layout'
 import { HOME_BOT_PINS_KEY, seedHomeBotPins } from '../src/home/bots/home-bot-pins'
 import { HOME_TAB_ORDER_KEY, seedHomeTabOrder } from '../src/home/tabs/home-tab-order'
+import { readDeviceDateTimeRegion } from '../src/i18n/device-date-time-region'
+import { setOsDateTimeRegion } from '../../src/shared/i18n/regional-date-time-format'
 import { subscribeMobileUiLanguage } from '../src/i18n/mobile-i18n'
 import { startDeviceStore } from '../src/device-store/device-store'
 import { startJsStallWatch } from '../src/diagnostics/js-stall-watch'
@@ -91,6 +93,8 @@ seedHomeTabOrder(bootPreferences.then(([, , , tabOrder = null]) => tabOrder))
 // No default: a failed read isn't an empty list of pins.
 seedHomeBotPins(bootPreferences.then((values): string | null | undefined => values[5]))
 const storedLaunchPlace = bootPreferences.then(([, , , , place = null]) => place)
+// Before any screen formats a date; pages get it in their init.
+setOsDateTimeRegion(readDeviceDateTimeRegion())
 
 // Create orca-desktop channel at boot: background FCM can arrive before socket subscription, and Android drops unknown-channel pushes.
 void ensureDesktopNotificationChannel().catch(() => {})
