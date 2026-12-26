@@ -214,6 +214,15 @@ orca ports --all
 
 `ports` lists the listening ports Orca tied to a workspace, from the host the workspace runs on. It defaults to the workspace that contains the current directory. Each row has `port`, `pid`, `processName`, `connectHost`, `protocol`, how Orca matched it (`owner.confidence`: `cwd` or `command`), and `advertisedUrl` when the dev server printed one in an Orca terminal. `--all` lists every listener on that host. Native folder workspaces need `--all`, because Orca does not tie ports to them. If `unavailableReason` is set, the scan could not run on that host; SSH workspaces opened directly from the desktop report this for now, while a workspace on a managed Orca server is scanned on that server.
 
+## PR evidence
+
+```bash
+orca pr attach-media 128 ./before.png ./after.png
+orca pr attach-media https://github.com/acme/web/pull/128 ./smoke.webm https://ci.example/run/42 --json
+```
+
+`pr attach-media` uploads screenshots and videos (PNG, JPEG, GIF, WebP, SVG, MP4, MOV or WebM, up to 10 MB each) to GitHub and adds them to a Verification block at the end of the PR description, creating it on first use. An http(s) URL is linked instead of uploaded, for larger files or GitHub servers without attachment uploads. A URL already in the block is not added again. The repo comes from the current workspace unless you pass `--repo`; with `--environment`, `--repo` is required. The Edit description view of the PR page has the same action as **Add evidence**.
+
 ## References
 
 A workspace can link multiple reviews and issues, including sources outside its repository.
