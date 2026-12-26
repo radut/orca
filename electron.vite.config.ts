@@ -12,6 +12,11 @@ import { createMainChunkGrouping } from './config/build-plugins/main-chunk-group
 import { createMainEntryPostBanner } from './config/build-plugins/main-entry-post-banner'
 import { createDarkBuildMarkerPlugin } from './config/build-plugins/dark-build-marker'
 import {
+  ORCA_BUILD_IDENTITY_LITERAL,
+  ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
+  ORCA_POSTHOG_WRITE_KEY_LITERAL
+} from './config/build-plugins/official-build-literals'
+import {
   createSandboxedScriptBundlesPlugin,
   ONE_BYTE_UNMINIFIED_OUTPUT
 } from './config/build-plugins/sandboxed-script-bundles'
@@ -37,24 +42,6 @@ import {
 import { reactPluginOptions } from './config/build-plugins/react-compiler'
 import { BUNDLED_MAIN_DEPENDENCIES } from './config/build-plugins/bundled-main-dependencies'
 import { resolveBuildSourceCommit } from './config/scripts/build-identity/build-source-commit.mjs'
-
-// Official CI alone injects ORCA_BUILD_IDENTITY (stable|rc) and ORCA_POSTHOG_WRITE_KEY secrets; other builds substitute literal null.
-// Compile-time substitution gates telemetry at module load without runtime env fallback; declarations live in src/types/build-constants.d.ts.
-const orcaBuildIdentity = process.env.ORCA_BUILD_IDENTITY
-const ORCA_BUILD_IDENTITY_LITERAL =
-  orcaBuildIdentity === 'stable' || orcaBuildIdentity === 'rc'
-    ? JSON.stringify(orcaBuildIdentity)
-    : 'null'
-const orcaPostHogWriteKey = process.env.ORCA_POSTHOG_WRITE_KEY
-const ORCA_POSTHOG_WRITE_KEY_LITERAL =
-  typeof orcaPostHogWriteKey === 'string' && orcaPostHogWriteKey.length > 0
-    ? JSON.stringify(orcaPostHogWriteKey)
-    : 'null'
-const orcaDiagnosticsTokenUrl = process.env.ORCA_DIAGNOSTICS_TOKEN_URL
-const ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL =
-  typeof orcaDiagnosticsTokenUrl === 'string' && orcaDiagnosticsTokenUrl.length > 0
-    ? JSON.stringify(orcaDiagnosticsTokenUrl)
-    : 'null'
 
 const { darkBuildDefines }: { darkBuildDefines: () => Record<string, string> } = createRequire(
   import.meta.url
@@ -235,6 +222,8 @@ export const electronViteConfig: UserConfig = {
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
       // The worker image a release pipeline built with this version; empty in other builds.
       ORCA_DEFAULT_WORKER_IMAGE: JSON.stringify(process.env.ORCA_DEFAULT_WORKER_IMAGE ?? ''),
+      // The oci:// worker pool chart the release pipeline published at this version; empty otherwise.
+      ORCA_DEFAULT_WORKER_CHART: JSON.stringify(process.env.ORCA_DEFAULT_WORKER_CHART ?? ''),
       ...DARK_BUILD_DEFINES
     },
     resolve: {
