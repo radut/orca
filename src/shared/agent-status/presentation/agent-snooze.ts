@@ -1,10 +1,13 @@
 import type { ActivityMarks } from '../activity-marks/activity-mark-patch'
 
-type SnoozeMarks = Partial<Pick<ActivityMarks, 'snoozedAtByPaneKey'>>
+type SnoozeMarks = Partial<Pick<ActivityMarks, 'snoozedAtByPaneKey' | 'hiddenAtByPaneKey'>>
 
 /** Whether the user set this pane aside: it stays out of the lists and badges until it comes back. */
 export function isAgentPaneSetAside(marks: SnoozeMarks, paneKey: string): boolean {
-  return marks.snoozedAtByPaneKey?.[paneKey] !== undefined
+  return (
+    marks.snoozedAtByPaneKey?.[paneKey] !== undefined ||
+    marks.hiddenAtByPaneKey?.[paneKey] !== undefined
+  )
 }
 
 /** `items` less the set-aside panes; the same array when none is. */

@@ -150,7 +150,7 @@ export default function SidebarThreads({
     [allThreads, storeData, names, t, isBotWorkspace]
   )
   const history = useThreadHistory(live, storeData, isBotWorkspace, allThreads)
-  const { threads, doneThreads } = useWithoutSetAsideThreads(history, storeData.snoozedAtByPaneKey)
+  const { threads, doneThreads } = useWithoutSetAsideThreads(history, storeData)
   const reopen = useRef<AbortController | null>(null)
   const confirm = useConfirmationDialog()
   const { deleting, deleteThread } = useDeleteThread(history, reopen)
@@ -387,6 +387,7 @@ export default function SidebarThreads({
                 onSnooze={
                   canSnooze ? () => appStoreActions.snoozeAgents([thread.paneKey]) : undefined
                 }
+                onHide={canSnooze ? () => appStoreActions.hideAgents([thread.paneKey]) : undefined}
                 disabled={!!deleting}
                 onDelete={() => void deleteThread(thread)}
               >
