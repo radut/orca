@@ -4,6 +4,8 @@ import { useAppStore } from '@/store/index'
 import type { CmdJQuickAction } from './quick-actions'
 import { getNextNeedsYouQuickAction } from './next-needs-you-quick-action'
 
+export { getFlowsQuickActions } from './flows-quick-actions'
+
 export function getAgentWallQuickAction(): CmdJQuickAction {
   return {
     id: 'open-agent-wall',
