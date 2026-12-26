@@ -30,6 +30,8 @@ import {
 } from '../../../../shared/remote-runtime/pairing/remote-server-pairing-failure-copy'
 
 import { resolveBootstrapPairing } from './bootstrap-pairing-resolve'
+import { isManagedFeatureSwitchOn } from '../../../orca-profiles/managed-policy/managed-policy-state'
+import { MANAGED_FEATURE_REFUSALS } from '../../../../shared/orca-profiles/orca-managed-feature-refusals'
 
 type VerifyAndAddRuntimeEnvironmentArgs = {
   name: string
@@ -97,6 +99,13 @@ export async function verifyAndAddRuntimeEnvironmentFromPairingCode(
   userDataPath: string,
   input: VerifyAndAddRuntimeEnvironmentArgs
 ): Promise<VerifyAndAddRuntimeEnvironmentResult> {
+  if (isManagedFeatureSwitchOn('disableRemotePairing')) {
+    return {
+      ok: false,
+      kind: 'disabled-by-policy',
+      message: MANAGED_FEATURE_REFUSALS.disableRemotePairing
+    }
+  }
   const bootstrap = await resolveBootstrapPairing(input.pairingCode)
   if (bootstrap.state === 'waiting' || bootstrap.state === 'invalid') {
     return bootstrapPairingFailure(bootstrap)

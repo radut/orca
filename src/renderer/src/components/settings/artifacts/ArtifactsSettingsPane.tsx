@@ -8,7 +8,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useTranslate } from '@/i18n/use-translate'
 import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../orca-profiles/OrcaSignInProgress'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import { useManagedFeatureSwitch, useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import {
@@ -24,14 +24,18 @@ import { appStoreActions } from '@/store/actions'
 type HowToStep = { key: string; title: string; description: string }
 
 function readArtifactSharing(
-  settings: HostSettingsReply & { artifactSharingBlockedByTeam?: boolean }
-): { enabled: boolean; blockedByTeam?: boolean } | undefined {
+  settings: HostSettingsReply & {
+    artifactSharingBlockedByTeam?: boolean
+    artifactSharingManagedByOrganization?: boolean
+  }
+): { enabled: boolean; blockedByTeam?: boolean; managed?: boolean } | undefined {
   if (typeof settings.artifactSharingEnabled !== 'boolean') {
     return undefined
   }
   return {
     enabled: settings.artifactSharingEnabled,
-    blockedByTeam: settings.artifactSharingBlockedByTeam
+    blockedByTeam: settings.artifactSharingBlockedByTeam,
+    managed: settings.artifactSharingManagedByOrganization === true
   }
 }
 
@@ -50,6 +54,7 @@ export function ArtifactsSettingsPane({
   const signedIn = authStatus?.state === 'connected'
   const isWebClient = isWebClientLocation()
   const localTeamBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)
+  const localManaged = useManagedFeatureSwitch('disableArtifactPublishing')
   const environmentId = runtimeTargetEnvironmentId(hostScope.target)
   const hostLabel = useSettingsHostLabel(hostScope.target)
   const { setting, update } = useServerSettingValue({
@@ -61,8 +66,13 @@ export function ArtifactsSettingsPane({
     ? setting.state === 'ready'
       ? setting.value
       : undefined
-    : { enabled: settings.artifactSharingEnabled === true, blockedByTeam: localTeamBlocked }
-  const teamBlocked = sharing?.blockedByTeam === true
+    : {
+        enabled: settings.artifactSharingEnabled === true,
+        blockedByTeam: localTeamBlocked || localManaged,
+        managed: localManaged
+      }
+  const managed = sharing?.managed === true
+  const teamBlocked = managed || sharing?.blockedByTeam === true
   const sharingEnabled = !teamBlocked && sharing?.enabled === true
   const canChangeSharing = !isWebClient && hostScope.available && sharing?.blockedByTeam === false
   const showEnableInstructions = !sharingEnabled && (canChangeSharing || isWebClient)
@@ -70,6 +80,12 @@ export function ArtifactsSettingsPane({
   useOrcaProfileAuthStatusRefresh()
 
   function publishingDescription(): string {
+    if (managed) {
+      return t(
+        'settings.managedPolicy.artifactsDisabled',
+        'Managed by your organization. Publishing artifacts is turned off on this device.'
+      )
+    }
     if (teamBlocked) {
       return t('settings.artifacts.teamDisabled', 'Artifact sharing is turned off by your team.')
     }
