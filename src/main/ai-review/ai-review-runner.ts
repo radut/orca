@@ -82,7 +82,13 @@ async function writeReviewerFindings(
     })
   )
   let saved = 0
-  await enqueueNoteWrite(ctx.target.worktreeId, async () => {
+  // Checked before reading the list and again right before the store write, since resolving the
+  // write's target can await a scan during which the run is canceled or the checkout replaced.
+  const assertStillWritable = (): void => {
+    // A canceled run must not replace the reviewer's earlier findings; it reports as canceled.
+    if (ctx.isCanceled()) {
+      throw new Error('Review canceled.')
+    }
     // A checkout made again at the same path is another workspace; this run reviewed the old one.
     // Without an id at the start there is nothing to compare: the first metadata write assigns one.
     if (
@@ -91,9 +97,12 @@ async function writeReviewerFindings(
     ) {
       throw new Error('The workspace was replaced while the review ran.')
     }
+  }
+  await enqueueNoteWrite(ctx.target.worktreeId, async () => {
+    assertStillWritable()
     const base: DiffComment[] = ctx.host.readNotes(ctx.target.worktreeId) ?? []
     const next = applyReviewerFindings(base, reviewerId, notes, scope)
-    await ctx.host.writeNotes(ctx.target.selector, next, base)
+    await ctx.host.writeNotes(ctx.target.selector, next, base, assertStillWritable)
     // A concurrent edit can drop a finding that joined another note; count what the list now holds.
     saved = savedFindingCount(
       ctx.host.readNotes(ctx.target.worktreeId) ?? [],
@@ -189,7 +198,11 @@ async function runReviewer(
   try {
     saved = await writeReviewerFindings(ctx, reviewerId, resolved.label, findings, diff.scope)
   } catch (error) {
-    fail(`Findings could not be saved: ${error instanceof Error ? error.message : String(error)}`)
+    fail(
+      ctx.isCanceled()
+        ? 'Review canceled.'
+        : `Findings could not be saved: ${error instanceof Error ? error.message : String(error)}`
+    )
     return
   }
   // Failed, so a same-diff retry runs this reviewer again instead of reusing a run that lost findings.
