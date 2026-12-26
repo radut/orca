@@ -70,6 +70,7 @@ function clientCapabilitiesFor(method: string) {
   return method === 'agent.read' ||
     method === 'agent.send' ||
     method === 'agent.wait' ||
+    method === 'agent.stop' ||
     method === 'agentSession.close'
     ? AGENT_READ_CLIENT_CAPABILITIES
     : CLI_CLIENT_CAPABILITIES
