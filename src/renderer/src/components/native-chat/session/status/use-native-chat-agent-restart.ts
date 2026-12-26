@@ -8,6 +8,15 @@ import type { SleepingAgentLaunchConfig } from '../../../../../../shared/agent-s
 
 // Why: past this the agent never reported back; the notice keeps its buttons for another try.
 const AGENT_RESTART_SETTLE_MS = 60_000
+/** Each pane's newest restart attempt, outliving the chat's remounts: only it may launch or report back. */
+const newestAttemptByPane = new Map<string, number>()
+let lastAttempt = 0
+
+function startRestartAttempt(paneKey: string): () => boolean {
+  const attempt = ++lastAttempt
+  newestAttemptByPane.set(paneKey, attempt)
+  return () => newestAttemptByPane.get(paneKey) === attempt
+}
 
 /** A history prompt an open attempt queued: `lost` once its reply was lost, `detached` once its chat unmounted. */
 type HeldPrompt = { undo: () => void; lost?: true; detached?: true }
@@ -75,7 +84,6 @@ export function useNativeChatAgentRestart(args: {
     onRestored
   } = args
   const [phase, setPhase] = useState<NativeChatAgentRestartPhase>({ kind: 'idle' })
-  const operationRef = useRef(0)
   const exitedRef = useRef(exited)
   useLayoutEffect(() => {
     exitedRef.current = exited
@@ -113,7 +121,9 @@ export function useNativeChatAgentRestart(args: {
         retried && retried !== sessionId
           ? (phase.kind === 'failed' && phase.transcriptPath) || null
           : transcriptPath
-      const operation = ++operationRef.current
+      // A newer restart (or Start fresh while the history loads), even from a remounted chat, takes over; this one
+      // then commits nothing.
+      const current = startRestartAttempt(paneKey)
       // A new attempt replaces the last one's history prompt, so the agent that comes back gets one.
       dropHeldPrompt(paneKey)
       // A named resume waits for its own session, exited or not; a fresh start takes any new one.
@@ -122,8 +132,6 @@ export function useNativeChatAgentRestart(args: {
           ? { kind: 'restarting', mode, sessionId: target, transcriptPath: targetPath }
           : { kind: 'restarting', mode }
       )
-      // A newer restart (or Start fresh while the history loads) takes over; this one then commits nothing.
-      const current = (): boolean => operationRef.current === operation
       let undo: (() => void) | void = undefined
       void (prepare ? prepare().catch(() => null) : Promise.resolve(() => {}))
         .then((commit) => {
@@ -217,7 +225,7 @@ export function useNativeChatAgentRestart(args: {
   useLayoutEffect(
     () => () => {
       // A restart still preparing its history commits nothing: no prompt is queued and no restart is sent.
-      operationRef.current += 1
+      newestAttemptByPane.delete(paneKey)
       const held = heldPromptByPaneKey.get(paneKey)
       if (held?.lost && phaseRef.current.kind === 'restarting') {
         dropHeldPrompt(paneKey)
