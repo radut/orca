@@ -7,8 +7,13 @@ import { OWNER_RPC_CALLER_SCOPE } from '../runtime/rpc/callers/rpc-caller-scope'
 /** The review host backed by this process's runtime; RPC methods and in-process triggers share it. */
 export function runtimeAiReviewHost(runtime: OrcaRuntimeService): AiReviewHost {
   return {
-    resolveTarget: (selector) => runtime.resolveAiReviewTarget(selector),
+    resolveTarget: async (selector) => {
+      const target = await runtime.resolveAiReviewTarget(selector)
+      const instanceId = runtime.requireStore().getWorktreeMeta(target.worktreeId)?.instanceId
+      return instanceId ? { ...target, instanceId } : target
+    },
     readNotes: (worktreeId) => runtime.requireStore().getWorktreeMeta(worktreeId)?.diffComments,
+    readInstanceId: (worktreeId) => runtime.requireStore().getWorktreeMeta(worktreeId)?.instanceId,
     // Same shape worktree.set sends: the base lets the store merge edits made while the reviewer ran.
     writeNotes: (selector, next, base) =>
       runtime.updateManagedWorktreeMeta(
