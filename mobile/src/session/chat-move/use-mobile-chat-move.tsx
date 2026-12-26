@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import * as z from 'zod'
-import { ArrowRightLeft } from 'lucide-react-native'
+import { ArrowRightLeft, Undo2 } from 'lucide-react-native'
 import { ActionSheetModal, type ActionSheetAction } from '../../components/sheets/ActionSheetModal'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
@@ -67,6 +67,16 @@ const workspaceMoveWrite = bindDeferredRpcOperation(
   })
 )
 
+const workspaceOriginRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.workspace-move-origin',
+    method: 'orchestration.workspaceMoveOrigin',
+    acceptance: 'object-result-or-null',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('workspace-origin', z.object({ origin: z.string().nullable() }))
+  })
+)
+
 /** This host's own entry: the chat already runs here. */
 const HERE = 'here'
 const READ_OPTIONS = { timeoutMs: 5_000, budgetSpansConnect: true }
@@ -93,6 +103,7 @@ export function useMobileChatMove(args: {
   const { client, source, showToast, label, pickerMessage, onMoved } = args
   const [targets, setTargets] = useState<MoveTarget[] | null>(null)
   const [picking, setPicking] = useState<MobileChatMoveSource | null>(null)
+  const [origin, setOrigin] = useState<string | null>(null)
   // The picker outlives the menu that opened it, so its targets stay while it shows.
   const key = sourceKey(picking ?? source)
   useEffect(() => {
@@ -114,6 +125,26 @@ export function useMobileChatMove(args: {
       cancelled = true
     }
   }, [client, key])
+  const workspaceId = source?.kind === 'workspace' ? source.worktreeId : null
+  useEffect(() => {
+    setOrigin(null)
+    if (!client || !workspaceId) {
+      return
+    }
+    let cancelled = false
+    void workspaceOriginRead
+      .request(client, { worktree: workspaceId }, READ_OPTIONS)
+      .then((reply) => workspaceOriginRead.interpret(reply))
+      .then((answer) => {
+        if (!cancelled && answer) {
+          setOrigin(answer.origin)
+        }
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [client, workspaceId])
   const move = async (to: MoveTarget, chat: MobileChatMoveSource): Promise<void> => {
     if (!client) {
       return
@@ -154,9 +185,25 @@ export function useMobileChatMove(args: {
       showToast(failed(error instanceof Error ? error.message : String(error)))
     }
   }
+  const home = targets?.find((target) => target.id === origin) ?? null
+  const bringBack: ActionSheetAction[] =
+    source && home
+      ? [
+          {
+            id: 'bringBack',
+            label: t('session.chatMove.bringBack', 'Bring back to {{name}}', {
+              name: home.name ?? home.id
+            }),
+            icon: Undo2,
+            closeBeforePress: true,
+            onPress: () => void move(home, source)
+          }
+        ]
+      : []
   const actions: ActionSheetAction[] =
     source && targets && targets.length > 0
       ? [
+          ...bringBack,
           {
             id: 'moveToHost',
             label: label ?? t('session.chatMove.moveToHost', 'Move to host…'),
