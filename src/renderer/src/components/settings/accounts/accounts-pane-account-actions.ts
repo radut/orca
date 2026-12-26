@@ -25,8 +25,11 @@ import type {
   CodexAccountActionRunner
 } from './accounts-pane-types'
 import type { LocalAccountRuntime } from '../../../lib/provider-accounts/account-runtime-label'
+import {
+  showClaudeAccountUpdatedToast,
+  showClaudeSignedInAgainToast
+} from './claude-signed-in-again-toast'
 import * as errors from '@/lib/provider-accounts/provider-account-action-errors'
-import { getClaudeAccountLabel } from '@/lib/provider-accounts/claude-account-label'
 import { handleRunningClaudeSessionsAfterSwitch } from '@/lib/provider-accounts/claude-account-switch-sessions'
 import { createAccountRenameRunner, type AccountRenameContext } from './account-rename-runner'
 import { PartialAccountUpdateError, toRuntimeList } from './accounts-pane-partial-update'
@@ -256,26 +259,11 @@ export function createClaudeAccountActionRunner(
       context.recordFeatureInteraction('claude-account-switching')
       const nextActiveAccountId = getProviderAccountActiveIdForView(next, actionRuntime)
       const switched = previousActiveAccountId !== nextActiveAccountId
-      const showUpdatedToast = (): void => {
-        toast.info(
-          translate('auto.components.settings.AccountsPane.f921d32606', 'Claude account updated.'),
-          {
-            description: switched
-              ? translate(
-                  'accounts.claude.nextLaunch',
-                  '{{value0}} → {{value1}}. The next Claude terminal you start uses it. Running Claude terminals keep their account.',
-                  {
-                    value0: getClaudeAccountLabel(before, previousActiveAccountId),
-                    value1: getClaudeAccountLabel(next, nextActiveAccountId)
-                  }
-                )
-              : translate(
-                  'accounts.claude.added',
-                  'Account added. Select it to use it for the next Claude you start.'
-                )
-          }
-        )
-      }
+      const showUpdatedToast = (): void =>
+        showClaudeAccountUpdatedToast(switched ? { before, previousActiveAccountId } : null, {
+          next,
+          nextActiveAccountId
+        })
       // A server's report counts even when this view already showed the account it switched to.
       if (switched || runningSessions) {
         void handleRunningClaudeSessionsAfterSwitch({
@@ -291,6 +279,13 @@ export function createClaudeAccountActionRunner(
         })
       } else if (action === 'adding') {
         showUpdatedToast()
+      } else if (action.startsWith('reauth:')) {
+        showClaudeSignedInAgainToast(
+          next,
+          action.slice('reauth:'.length),
+          nextActiveAccountId,
+          accountRuntime
+        )
       }
     } catch (error) {
       if (errors.isClaudeAccountCancellation(error)) {
