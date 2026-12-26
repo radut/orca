@@ -1,3 +1,4 @@
+import { assertManagedAgentAllowed } from '../../../../orca-profiles/managed-policy/managed-runtime-policy'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
@@ -151,6 +152,7 @@ export class WorkerAgentLaunchers {
     if (!settings) {
       throw new Error('runtime_unavailable')
     }
+    assertManagedAgentAllowed(agent)
     if (!isTuiAgentEnabled(agent, settings.disabledTuiAgents)) {
       throw new OrchestrationError(
         'agent_unconfigured',

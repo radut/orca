@@ -1,5 +1,6 @@
 // mcpServers.*: the host's own MCP server list, for any of the user's clients. Every change tells
 // the other clients to re-read.
+import { assertMcpServersAllowedByPolicy } from '../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { join } from 'node:path'
 import type { McpServer } from '../../../../shared/mcp-servers/mcp-servers'
 import {
@@ -140,12 +141,14 @@ export const MCP_SERVER_METHODS = [
     handler: (params, context) =>
       onHost(
         context,
-        async () =>
-          changed(
+        async () => {
+          assertMcpServersAllowedByPolicy([params.config.name])
+          return changed(
             await updateMcpServer(params.id, params.version, params.config, {
               signal: context.signal
             })
-          ),
+          )
+        },
         'written'
       )
   }),
