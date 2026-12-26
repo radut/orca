@@ -18,6 +18,8 @@ import { endedPresenceOf } from './agent-exit-evidence'
 
 export type EndedProcessReconciliation = {
   endedPresence?: AgentProcessPresence
+  /** `endedPresence` was read from this host's own row, which may be gone already. */
+  endedLocally?: true
   /** The pane's shell is back: a process-less owner ended. 'proven' when the host's process
    *  table found the shell alone, not only a command mark standing. */
   confirmedExit?: boolean | 'proven'
@@ -64,6 +66,14 @@ export class EndedAgentReconciliation {
         this.parts.agents.preservesStoppingAgent(this.parts.aliases.resolve(key))
       )
     )
+    // Read before cleanup, which deletes a row that keeps no provider session.
+    const local = new Set(
+      keys.filter(
+        (key) =>
+          options?.endedLocally ||
+          this.parts.rows.get(this.parts.aliases.resolve(key))?.connectionId === null
+      )
+    )
     const result = this.settleEndedProcess(keys, options, clearPane)
     // Proof is a probe that found the process gone, the agent's own end hook, or the host finding
     // the shell alone. A mark standing where no host can prove it (SSH, WSL) may be a Ctrl-Z.
@@ -80,8 +90,10 @@ export class EndedAgentReconciliation {
         now.ended ||
         (ended?.process && isSameAgentProcess(now.process, ended.process))
       ) {
-        const local = this.parts.rows.get(resolved)?.connectionId === null
-        this.parts.terminals.lifecycle?.agentExited?.(resolved, local ? ended?.process : undefined)
+        this.parts.terminals.lifecycle?.agentExited?.(
+          resolved,
+          local.has(paneKey) ? ended?.process : undefined
+        )
       }
     }
     return result

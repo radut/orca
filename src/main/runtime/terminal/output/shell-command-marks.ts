@@ -2,6 +2,7 @@ import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { LaunchedAgentForeground } from '../wait/launched-agent-foreground'
 import type { CommandPaintMarks } from '../input/terminal-command-paint'
+import type { StopMoment } from '../../session-lifecycle/chat-agent-watchdog/agent-process-start-order'
 import { CommandFinishArbiter, commandMarkAgent } from './command-finish-arbiter'
 import { notifyWorktreeActivity } from '../../../workspaces/catalog/worktree-activity-signal'
 
@@ -11,7 +12,14 @@ export type ShellCommandMarksHost = {
   hostProvesAgent(ptyId: string): boolean
   readForeground(ptyId: string, agent: TuiAgent): Promise<LaunchedAgentForeground>
   /** The shell is back in front; `startedAt` is when the finished command began, if seen. */
-  onFinished(ptyId: string, exitCode: number | null, startedAt: number | undefined): void
+  /** When a finish mark arrived, read as it arrives since a held mark settles later. */
+  finishMarkMoment(exitCode: number | null): StopMoment
+  onFinished(
+    ptyId: string,
+    exitCode: number | null,
+    startedAt: number | undefined,
+    markedAt: StopMoment
+  ): void
   /** An OSC 133;C: a command began in front of the shell. */
   onStarted(ptyId: string): void
 }
@@ -34,7 +42,7 @@ export class ShellCommandMarks {
         this.host.getPty(ptyId)?.commandPaint?.settleHeldFinish(true)
       }
       if (lanes.authority) {
-        this.applyFinish(ptyId, lanes.authority.exitCode)
+        this.applyFinish(ptyId, lanes.authority.exitCode, lanes.authority.markedAt)
         // The command may have run git worktree add/remove; the repo's metadata backstop re-checks (throttled).
         notifyWorktreeActivity(this.host.getPty(ptyId)?.worktreeId)
       }
@@ -50,7 +58,8 @@ export class ShellCommandMarks {
 
   /** An OSC 133;D: in a pane with an agent it counts once the foreground read finds the shell. */
   noteFinished(ptyId: string, exitCode: number | null): void {
-    this.finishes.note(ptyId, { authority: { exitCode } })
+    const markedAt = this.host.finishMarkMoment(exitCode)
+    this.finishes.note(ptyId, { authority: { exitCode, markedAt } })
   }
 
   noteStarted(ptyId: string): void {
@@ -73,10 +82,10 @@ export class ShellCommandMarks {
     this.startedAt.delete(ptyId)
   }
 
-  private applyFinish(ptyId: string, exitCode: number | null): void {
+  private applyFinish(ptyId: string, exitCode: number | null, markedAt: StopMoment): void {
     // Before the probe the mark starts: its status tells a user's quit from a signal (#9827).
     const startedAt = this.startedAt.get(ptyId)
     this.startedAt.delete(ptyId)
-    this.host.onFinished(ptyId, exitCode, startedAt)
+    this.host.onFinished(ptyId, exitCode, startedAt, markedAt)
   }
 }
