@@ -4,7 +4,7 @@ import type { AgentJournalTurnScope } from '../../../../shared/agent-session/jou
 import type { AgentJournalItemBody } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { ProviderDiagnostic } from '../../../../shared/agent-session/failures/agent-session-failure'
 import type { AgentJournalTurnOutcome } from '../../../../shared/agent-status/lifecycle/agent-turn-outcome'
-import { writeClaudeTerminalFailure } from './claude-terminal-failure'
+import { claudeRefusalRow, writeClaudeTerminalFailure } from './claude-terminal-failure'
 import { endClaudeStreams } from './claude-open-stream-endings'
 import { claudeResultEndedStepEarly, claudeResultOutcome } from '../turns/claude-result-outcome'
 import { writeClaudeStopReadings, type ClaudeStopCheck } from '../../claude-stop-readings'
@@ -193,7 +193,10 @@ export function journalClaudeResult(
   // A retry that got through before the interrupt landed is no failure.
   const authFailure = claudeResultOutcome(message) === 'success' ? null : authRetry
   const terminalFailure =
-    notice || usageLimit || (authFailure && !authFailure.shown ? authFailure.row : null)
+    notice ||
+    usageLimit ||
+    (authFailure && !authFailure.shown ? authFailure.row : null) ||
+    (settlesTurn && !command ? claudeRefusalRow(message) : null)
 
   if (command && commandResult?.row) {
     const { end, row } = commandResult
