@@ -24,7 +24,10 @@ import {
   getOverallCheckCounts,
   getChecksSummaryLabel
 } from '@/components/github/pr-check-counts'
-import { getBrokenChecks } from '../../../../../shared/source-control/checks/pr-checks-fix-prompt'
+import {
+  getBrokenChecks,
+  hasGitHubCheckHandle
+} from '../../../../../shared/source-control/checks/pr-checks-fix-prompt'
 import { sortChecksBySeverity } from '../../../../../shared/source-control/checks/pr-check-severity-order'
 import { githubRepoIdentityKey } from '../../../../../shared/github/repositories/repository-identity-key'
 import {
@@ -39,8 +42,9 @@ import {
 } from '@/lib/work-items/github/github-source-runtime-context'
 import { refreshPullRequestChecks } from './refresh'
 import { rerunPullRequestChecks } from './rerun'
-import { requestPullRequestCheckDetails } from './details-request'
-import { fixBrokenPullRequestChecks } from './fix-launch'
+import { normalizeCheckRunDetailsLogTails } from '@/lib/source-control/checks/check-run-details-log-normalization'
+import { fetchPullRequestCheckDetails, requestPullRequestCheckDetails } from './details-request'
+import { autofixPullRequest, fixBrokenPullRequestChecks, type PRFixRequest } from './fix-launch'
 import { ChecksCompactHeader, buildChecksToolbar } from './toolbar'
 import { CheckRow } from './row'
 import { ChecksFixDialog } from './fix-dialog'
@@ -61,7 +65,7 @@ export function ChecksTab({
   checks,
   loading,
   variant = 'compact',
-  fixRequested = false,
+  fixRequested = null,
   onFixRequestHandled,
   onFixingChange,
   onChecksUpdated
@@ -74,8 +78,8 @@ export function ChecksTab({
   checks: GitHubWorkItemDetails['checks']
   loading: boolean
   variant?: 'compact' | 'page'
-  /** The status bar asked for Fix checks before this tab mounted. */
-  fixRequested?: boolean
+  /** The status bar asked for Fix checks or Autofix before this tab mounted. */
+  fixRequested?: PRFixRequest
   onFixRequestHandled?: () => void
   /** Mirrors the fix launch's in-flight state to the page's status bar. */
   onFixingChange?: (fixing: boolean) => void
@@ -258,13 +262,37 @@ export function ChecksTab({
       setFixChecksComposerPrompt
     })
   }
+  const startAutofix = (): void => {
+    void autofixPullRequest({
+      targetRepoId,
+      pending: fixingChecks,
+      item,
+      list,
+      loadDetails: async (check) =>
+        !canUseChecksRepoContext || !hasGitHubCheckHandle(check)
+          ? null
+          : normalizeCheckRunDetailsLogTails(
+              await fetchPullRequestCheckDetails(
+                { runtimeHost, sourceContext, repoId, repoPath, item, prRepo },
+                check
+              )
+            ),
+      setPending: (pending: boolean) => {
+        setFixingChecks(pending)
+        onFixingChange?.(pending)
+      },
+      setFixChecksComposerPrompt
+    })
+  }
   const consumeFixRequest = useEffectEvent((): void => {
     onFixRequestHandled?.()
-    if (canFixBrokenChecks) {
+    if (fixRequested === 'autofix') {
+      startAutofix()
+    } else if (canFixBrokenChecks) {
       startFixChecks()
     }
   })
-  const fixRequestReady = fixRequested && !loading
+  const fixRequestReady = fixRequested !== null && !loading
   useEffect(() => {
     if (fixRequestReady) {
       consumeFixRequest()
