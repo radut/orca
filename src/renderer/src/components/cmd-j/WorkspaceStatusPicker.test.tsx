@@ -21,7 +21,7 @@ const mocks = vi.hoisted(() => {
 vi.mock('@/store', () => ({
   useAppStore: Object.assign(
     (selector: (value: Record<string, unknown>) => unknown) => selector(mocks.state),
-    { getState: () => mocks.state }
+    { getState: () => mocks.state, subscribe: () => () => {} }
   )
 }))
 vi.mock('@/store/workspaces/selection/use-selected-worktree', () => ({
