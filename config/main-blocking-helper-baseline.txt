@@ -1294,6 +1294,9 @@
 1 src/main/runtime/orchestration/terminal-authority/runtime-legacy-worker-terminal-recovery-persistence.ts
 2 src/main/runtime/orchestration/terminal-authority/structured-sessions/structured-worker-custody.ts
 1 src/main/runtime/orchestration/terminal-authority/write-orchestration-pointer-pty.ts
+4 src/main/runtime/orchestration/worker-join/worker-join-wiring.ts # worker join: installation id read once when the worker side starts, tiny file
+1 src/main/runtime/orchestration/worker-join/worker-machine-key.ts # worker join: machine id read once per tunnel start
+1 src/main/runtime/orchestration/worker-join/worker-tunnel-client.ts # worker join: machine key once per tunnel connect
 1 src/main/runtime/orchestration/workers/approvals/chat-worker-approval-watch.ts
 2 src/main/runtime/orchestration/workers/approvals/terminal-approval-orphans.ts
 1 src/main/runtime/orchestration/workers/approvals/terminal-helper-approval-hold.ts
@@ -1426,6 +1429,7 @@
 4 src/main/runtime/rpc/methods/orchestration/runs/reset-methods.ts
 6 src/main/runtime/rpc/methods/orchestration/runs/runs.ts
 13 src/main/runtime/rpc/methods/orchestration/worker-dock-methods.ts
+1 src/main/runtime/rpc/methods/orchestration/worker-join-methods.ts # worker join: owner-run join writes a 0600 state file once
 1 src/main/runtime/rpc/methods/orchestration/worker/fleet/worker-list-projection.ts
 2 src/main/runtime/rpc/methods/orchestration/worker/follow-up/worker-follow-up-choice.ts
 4 src/main/runtime/rpc/methods/orchestration/worker/follow-up/worker-resume-session-capture.ts
@@ -1593,6 +1597,7 @@
 2 src/main/startup/profile-startup/single-instance-lock.ts
 10 src/main/startup/pty-startup/main-process-pty-startup.ts
 4 src/main/startup/quit/appimage-mount-exit.ts # moved from appimage-crashpad-handler-exit.ts (net -2 across quit/crashpad); Node exit hook requires sync /proc reads (#18200)
+1 src/main/startup/runtime-startup/fleet-integration-wiring.ts # worker join wiring at startup, fleet switch on only
 5 src/main/startup/runtime-startup/launch-serve-mode.ts # one-shot headless serve startup split out of main-process-runtime-launch.ts for lazy desktop boot (net -1)
 8 src/main/startup/runtime-startup/main-process-runtime-launch.ts
 3 src/main/startup/runtime-startup/main-process-runtime-service.ts
