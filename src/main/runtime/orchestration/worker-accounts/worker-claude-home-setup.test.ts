@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { prepareWorkerClaudeHome } from './worker-claude-home-setup'
+import { prepareWorkerClaudeHome, withToolResultReads } from './worker-claude-home-setup'
 
 const roots: string[] = []
 afterEach(() => {
@@ -50,7 +50,17 @@ it('starts a lent login past first-run screens and the autocompact notice, chang
   expect(fresh.modelSettings).toBeUndefined()
   expect(skipsAutocompactNotice(fresh)).toBe(true)
   const settings = JSON.parse(readFileSync(join(grant, 'settings.json'), 'utf8'))
-  expect(settings).toEqual({ skipDangerousModePermissionPrompt: true })
+  expect(settings).toEqual({
+    skipDangerousModePermissionPrompt: true,
+    permissions: {
+      allow: [
+        expect.stringMatching(
+          /^Read\(\/\/.*\/grant\/claude-home\/projects\/\*\*\/tool-results\/\*\*\)$/
+        ),
+        expect.stringMatching(/^Read\(\/\/.*\/user-claude\/projects\/\*\*\/tool-results\/\*\*\)$/)
+      ]
+    }
+  })
 
   // A home Claude already ran in keeps its own userID.
   writeFileSync(join(grant, '.claude.json'), JSON.stringify({ userID: 'abc123', numStartups: 4 }))
@@ -58,4 +68,22 @@ it('starts a lent login past first-run screens and the autocompact notice, chang
   const used = JSON.parse(readFileSync(join(grant, '.claude.json'), 'utf8'))
   expect(used).toMatchObject({ userID: 'abc123', numStartups: 4 })
   expect(skipsAutocompactNotice(used)).toBe(true)
+})
+
+it('lets a lent home read back only its tool-results folders, never the login beside them', () => {
+  const config = withToolResultReads(
+    { permissions: { allow: ['Bash(ls)'] } },
+    ['/srv/grants/peers/p1/claude-home', '/home/u/.claude'],
+    'linux'
+  )
+  expect(config.permissions).toEqual({
+    allow: [
+      'Bash(ls)',
+      'Read(//srv/grants/peers/p1/claude-home/projects/**/tool-results/**)',
+      'Read(//home/u/.claude/projects/**/tool-results/**)'
+    ]
+  })
+  expect(
+    withToolResultReads({}, ['C:\\Users\\u\\grant\\claude-home'], 'win32').permissions
+  ).toEqual({ allow: ['Read(//c/Users/u/grant/claude-home/projects/**/tool-results/**)'] })
 })
