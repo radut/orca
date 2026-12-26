@@ -10,10 +10,11 @@ import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { MobileLocalBrowserNetwork } from '../storage/preferences'
 import { useThemedStyles } from '../theme/themed-styles'
 import type { MobileBrowserViewMode } from './screencast/browser-screencast-request-parameters'
-import { displayBrowserUrl, normalizeBrowserUrl } from './pane-view/browser-url'
+import { displayBrowserUrl, isBlankBrowserUrl, normalizeBrowserUrl } from './pane-view/browser-url'
 import { mobileBrowserPaneStylesSheet } from './pane-view/mobile-browser-pane-styles'
 import { MobileBrowserBottomBar } from './pane-view/MobileBrowserBottomBar'
 import { useMobileBrowserPageMenu } from './pane-view/use-mobile-browser-page-menu'
+import { useNewBrowserTabAddressFocus } from './pane-view/new-browser-tab-address-focus'
 import {
   useMobileBrowserDrawingMenu,
   type MobileBrowserFullScreenToggle
@@ -25,6 +26,8 @@ type Props = {
   proxyKey: string
   storeId: string
   initialUrl: string
+  // A blank tab made from + focuses its address once, here or in the streamed pane.
+  browserPageId?: string | null
   // Desktop or mobile site layout, as in the streamed browser.
   viewMode: MobileBrowserViewMode
   onViewModeChange: (mode: MobileBrowserViewMode) => void
@@ -58,6 +61,7 @@ export function MobileLocalBrowserPane({
   proxyKey,
   storeId,
   initialUrl,
+  browserPageId,
   viewMode,
   onViewModeChange,
   fullScreen,
@@ -76,6 +80,7 @@ export function MobileLocalBrowserPane({
   const [navigation, setNavigation] = useState(IDLE_STATE)
   const [addressValue, setAddressValue] = useState(displayBrowserUrl(initialUrl))
   const [addressFocused, setAddressFocused] = useState(false)
+  const addressFocus = useNewBrowserTabAddressFocus(browserPageId)
 
   const navigateToAddress = (): void => {
     const next = normalizeBrowserUrl(addressValue)
@@ -110,7 +115,8 @@ export function MobileLocalBrowserPane({
             style={styles.viewport}
             proxyKey={proxyKey}
             storeId={storeId}
-            url={url}
+            // The view loads only web pages, so the host's blank data: address opens as about:blank.
+            url={isBlankBrowserUrl(url) ? 'about:blank' : url}
             direct={network === 'phone'}
             desktopSite={viewMode === 'web'}
             onNavigationState={(event) => {
@@ -145,8 +151,13 @@ export function MobileLocalBrowserPane({
         addressValue={addressValue}
         addressFocused={addressFocused}
         setAddressValue={setAddressValue}
-        setAddressFocused={setAddressFocused}
-        focusWhenReady={false}
+        setAddressFocused={(focused) => {
+          setAddressFocused(focused)
+          if (focused) {
+            addressFocus.done()
+          }
+        }}
+        focusWhenReady={addressFocus.pending}
         navigateToAddress={navigateToAddress}
         showStop={navigation.loading}
         stopPage={() => void viewRef.current?.stopLoading()}
