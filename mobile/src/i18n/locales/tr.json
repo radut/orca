@@ -857,7 +857,6 @@
       "modelLabel": "Model, {{value}}",
       "permissions": "İzinler",
       "permissionsLabel": "İzinler, {{value}}",
-      "settingsLocked": "Bu tur tamamlandığında model ayarlarının kilidi açılır.",
       "title": "Sohbet seçenekleri",
       "applying": "Uygulanıyor…",
       "onAttach": "Sohbet bağlandığında uygulanır",

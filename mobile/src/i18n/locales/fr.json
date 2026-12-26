@@ -893,7 +893,6 @@
       "searchModels": "Rechercher des modèles",
       "noModelsMatch": "Aucun modèle ne correspond à « {{query}} »",
       "permissionsLabel": "Autorisations, {{value}}",
-      "settingsLocked": "Les paramètres du modèle seront déverrouillés à la fin de ce tour.",
       "title": "Options du chat",
       "agent": "Agent",
       "agentLabel": "Agent, {{value}}"

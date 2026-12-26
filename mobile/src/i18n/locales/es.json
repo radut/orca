@@ -871,7 +871,6 @@
       "modelLabel": "Modelo, {{value}}",
       "permissions": "Permisos",
       "permissionsLabel": "Permisos, {{value}}",
-      "settingsLocked": "La configuración del modelo se desbloqueará cuando termine este turno.",
       "title": "Opciones del chat",
       "applying": "Aplicando…",
       "onAttach": "Se aplica cuando el chat se conecte",
