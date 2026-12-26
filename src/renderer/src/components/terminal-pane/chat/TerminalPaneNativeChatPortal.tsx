@@ -23,7 +23,12 @@ export function TerminalPaneNativeChatPortal({
 >): React.JSX.Element | null {
   const { isActive, isRendererVisible, tabId } = tabSurface
   const { expandedPaneId } = expansion
-  const { effectiveChatViewMode, readNativeChatTerminalDraft, switchNativeChatToTerminal } = chat
+  const {
+    effectiveChatViewMode,
+    readNativeChatTerminalDraft,
+    readNativeChatTerminalScreen,
+    switchNativeChatToTerminal
+  } = chat
   const { contextMenu } = paneMenu
   const { managedPanes } = activeView
   const {
@@ -81,6 +86,7 @@ export function TerminalPaneNativeChatPortal({
           resolvedAgent={chatPaneResolvedAgent}
           ownsTabWideLaunchDraft={chatPaneOwnsTabWideLaunchDraft}
           onSwitchToTerminal={switchNativeChatToTerminal}
+          readTerminalScreen={readNativeChatTerminalScreen}
           readTerminalDraft={readNativeChatTerminalDraft}
           contextMenuActions={contextMenuActions}
         />
