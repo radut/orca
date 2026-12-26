@@ -37,6 +37,7 @@ export const PHONE_CHAT_METHODS: ReadonlySet<string> = new Set([
   'agentSession.queuedMessageDelete',
   'agentSession.queuedMessageMove',
   'agentSession.queuedMessagesResume',
+  'agentSession.resurrect',
   // A chat's files.
   'agentSessionAttachment.read',
   'agentSessionAttachment.readTextChunk',

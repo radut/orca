@@ -15,6 +15,8 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   'agentSession.cancel',
   // Continue a turn Orca's own stop cut off; phones gate on agent-session.continue-interrupted.phone.v1.
   'agentSession.continueInterrupted',
+  // Resurrect now: a host that publishes a chat's resurrection answers it.
+  'agentSession.resurrect',
   'agentSession.queuedMessageSend',
   'agentSession.queuedMessageDelete',
   'agentSession.queuedMessageMove',
