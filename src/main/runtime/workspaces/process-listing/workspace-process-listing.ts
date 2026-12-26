@@ -298,6 +298,8 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeWorktreeAgentR
         onStructuredUserClosedProviderForMail: (closed) => chatWorkerEvents.closedByUser(closed),
         notifyCrewChanges: (change) => this.crewChanges.notify(change),
         onStructuredSessionStatusForMail: (summary) => structuredSessionMail.onStatus(summary),
+        onStructuredSessionStatusForUsageLimitHandOff: (summary) =>
+          this.observeUsageLimitHandOff(summary),
         workerAutoReleaseActivity: this.workerAutoReleaseActivity,
         firstWorkRenameRuntime: this,
         structuredAgentStatusSinkFn: this.structuredAgentStatusSinkFn,

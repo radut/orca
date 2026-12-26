@@ -214,6 +214,21 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ])
   },
   promptSuggestions: getNativeChatPromptSuggestionsSearchEntry(),
+  usageLimitHandOff: {
+    targetSectionId: 'chat-usage-limit-hand-off',
+    title: translate(
+      'components.settings.nativeChat.usageLimitHandOffTitle',
+      'When a chat hits its usage limit, hand off to'
+    ),
+    description: translate(
+      'components.settings.nativeChat.usageLimitHandOffCopy',
+      'When no saved account can continue a chat, Orca hands it once to the first agent here that is installed and has usage left. The original chat then waits without continuing at the reset.'
+    ),
+    keywords: searchKeywords([
+      ['components.settings.nativeChat.usageLimitHandOffSearchFailover', 'failover'],
+      ['components.settings.nativeChat.usageLimitHandOffSearchFallback', 'fallback agent']
+    ])
+  },
   shellEnvironment: {
     targetSectionId: 'chat-shell-environment',
     title: translate(
