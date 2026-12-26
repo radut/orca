@@ -23,6 +23,7 @@ import {
 import { isENOENT } from '../../filesystem/local-file-io/filesystem-path-containment'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { inspectSetupScriptImportCandidates } from '../../../shared/workspace-setup/setup-script-imports'
+import { readVibeKanbanSetupCandidate } from '../../vibe-kanban-import/vibe-kanban-setup-candidate'
 import { joinWorktreeRelativePath } from '../files/paths/runtime-relative-paths'
 import { blockedWslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { hashOrcaHookTrustContent } from '../../workspace-hooks/created-worktree-setup-trust'
@@ -171,7 +172,8 @@ export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = R
             }
             return false
           }
-        }
+        },
+        vibeKanbanCandidate: () => readVibeKanbanSetupCandidate(repo.path)
       }
     )
   }
