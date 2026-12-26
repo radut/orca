@@ -1,3 +1,4 @@
+import type { Socket } from 'node:net'
 import WebSocket from 'ws'
 import { abortSignalReason } from '../../concurrency/abort-signal-reason'
 import { closeRemoteRuntimeSocket } from '../remote-runtime-socket-close'
@@ -25,6 +26,7 @@ import type {
   RemoteRuntimeTransportSubscriptionCallbacks
 } from './remote-runtime-subscription-contract'
 import { errorMessage } from '../../errors/error-message'
+import { runBeforeSubscribe, sendSubscriptionHello } from './remote-runtime-subscription-dial-steps'
 
 type DialRemoteRuntimeSubscriptionParams<TResult> = {
   connection: PairedRuntimeConnection
@@ -52,6 +54,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
     let closing = false
     let terminalFailure = false
     let ws: WebSocket | null = null
+    let network: Socket | undefined
     let liveness: RemoteRuntimeSocketLivenessMonitor | null = null
     const outbound = new RemoteRuntimeSubscriptionOutbound({
       memoryBudget: options?.outboundMemoryBudget,
@@ -83,28 +86,24 @@ export function dialRemoteRuntimeSubscription<TResult>({
           succeed()
           return
         }
-        void Promise.resolve()
-          .then(() => options.beforeSubscribe!(requestChannel.send))
-          .then(
-            () => {
-              if (!settled && !closing && !terminalFailure && ws?.readyState === WebSocket.OPEN) {
-                ws.send(handshake.channel.sealText(serializedRequest))
-                succeed()
-              }
-            },
-            (error: unknown) => {
-              if (settled || closing || terminalFailure) {
-                return
-              }
-              terminalFailure = settled = true
-              clearTimeout(timeout)
-              requestChannel.rejectAll(
-                new RemoteRuntimeClientError('remote_runtime_unavailable', String(error))
-              )
-              closeSocketAfterCleanup()
-              reject(error)
+        runBeforeSubscribe(() => options.beforeSubscribe!(requestChannel.send), {
+          live: () => !settled && !closing && !terminalFailure,
+          send: () => {
+            if (ws?.readyState === WebSocket.OPEN) {
+              ws.send(handshake.channel.sealText(serializedRequest))
+              succeed()
             }
-          )
+          },
+          fail: (error) => {
+            terminalFailure = settled = true
+            clearTimeout(timeout)
+            requestChannel.rejectAll(
+              new RemoteRuntimeClientError('remote_runtime_unavailable', String(error))
+            )
+            closeSocketAfterCleanup()
+            reject(error)
+          }
+        })
       },
       resolvePendingRequest: (response) => requestChannel.resolveResponse(response),
       callbacks
@@ -184,7 +183,13 @@ export function dialRemoteRuntimeSubscription<TResult>({
       }
       settled = true
       clearTimeout(timeout)
-      resolve({ requestId, close, sendBinary, sendRequest: requestChannel.send })
+      resolve({
+        requestId,
+        close,
+        sendBinary,
+        bytesReceived: () => network?.bytesRead,
+        sendRequest: requestChannel.send
+      })
     }
 
     const fail = (error: RemoteRuntimeClientError): void => {
@@ -236,14 +241,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
     }
 
     function onOpen(): void {
-      let hello: string
-      try {
-        hello = handshake.helloText()
-      } catch (error) {
-        // A legacy hello to a host latched to v2 throws; uncaught here it would quit the app.
-        return fail(new RemoteRuntimeClientError('invalid_runtime_response', errorMessage(error)))
-      }
-      ws?.send(hello)
+      sendSubscriptionHello(ws, handshake, fail)
     }
 
     function onError(error: Error): void {
@@ -284,6 +282,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
       liveness?.noteActivity()
     }
 
+    ws.once('upgrade', (response) => (network = response.socket))
     ws.once('open', onOpen)
     ws.once('error', onError)
     ws.on('close', onClose)

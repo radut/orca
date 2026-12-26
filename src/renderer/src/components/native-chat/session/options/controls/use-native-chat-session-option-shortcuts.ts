@@ -15,7 +15,7 @@ import {
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import { nativeChatSessionChoiceLabel } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
-import { nativeChatPermissionModeLabel } from './native-chat-permission-mode-labels'
+import { nativeChatPermissionModeLabel } from '../../../../../lib/agent-session/options/native-chat-permission-mode-labels'
 import { composerPermissionChoices } from './NativeChatPermissionModePicker'
 import { nextChatModeStop, steppedEffortLevel } from './native-chat-session-option-steps'
 import { useNativeChatSessionOptionPicks } from './use-native-chat-session-option-picks'

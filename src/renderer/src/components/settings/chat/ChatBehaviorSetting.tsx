@@ -26,7 +26,7 @@ import {
 } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { ChatPromptSuggestionsSetting } from './ChatPromptSuggestionsSetting'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
-import type { SettingsHostScope } from '../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import { NativeChatHostSwitchSetting } from './NativeChatHostSwitchSetting'
 import { NativeChatUsageLimitSettings } from './NativeChatUsageLimitSettings'
 import { SettingsGroup } from '../section-layout/SettingsGroup'

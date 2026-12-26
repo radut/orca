@@ -10,7 +10,7 @@ import {
   NativeChatSideChatForkPointContext
 } from '@/components/native-chat/messages/actions/native-chat-fork-context'
 import { NativeChatRewindContext } from '@/components/native-chat/messages/actions/native-chat-rewind-context'
-import { useNativeChatTabOwnerWorktreeId } from '@/components/native-chat/pane/ownership/use-native-chat-tab-owner'
+import { useNativeChatTabOwnerWorktreeId } from '@/lib/agent-session/tab-identity/use-native-chat-tab-owner'
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import type { NativeChatRewindSurface } from '@/components/native-chat/messages/actions/use-native-chat-rewind-host'
 import type { NativeChatPaneForks } from '@/components/native-chat/messages/actions/use-native-chat-fork'
@@ -64,6 +64,7 @@ export function NativeChatRowActionsProvider({
   forks,
   messages,
   working,
+  hasOlder,
   usageLimited,
   handOff,
   children
@@ -83,6 +84,8 @@ export function NativeChatRowActionsProvider({
   messages: readonly NativeChatMessage[]
   /** The chat is working, so no finished turn's files may be undone yet. */
   working: boolean
+  /** The chat has older messages than `messages` holds. */
+  hasOlder: boolean
   /** Every Fork window, however it opens, suggests another agent at a usage limit. */
   usageLimited: boolean
   /** The pane's Hand off to agent, which a declined turn's notice offers. */
@@ -159,6 +162,7 @@ export function NativeChatRowActionsProvider({
                   destinationOffered:
                     forks.fork.support.kind !== 'none' && forks.fork.worktreeForkOffered === true,
                   messages: () => messages,
+                  earlierUnloaded: hasOlder,
                   cutThrough: (throughItemId) => throughItemId,
                   request: forks.fork.request
                 }}

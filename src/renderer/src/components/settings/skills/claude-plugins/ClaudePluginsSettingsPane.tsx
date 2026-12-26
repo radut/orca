@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { ClaudeAvailablePlugin } from '../../../../../../shared/claude-plugins/claude-plugin-manager-contract'
 import { getLocalExecutionHostLabel } from '../../../../../../shared/execution-host/execution-host'
 import { listAvailableClaudePlugins } from '@/runtime/skills/claude-plugins/claude-plugins-client'
-import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '../../../../runtime/hosts/selection/settings-host-scope'
 import { usePickedSettingsHostName } from '../../host-scope/setting-scope-label'
 import {
   ClaudeInstalledPluginsGroup,

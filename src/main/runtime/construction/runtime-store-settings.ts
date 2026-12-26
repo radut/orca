@@ -155,6 +155,7 @@ export type RuntimeStoreSettings = Partial<
   experimentalSharedCodexServers?: GlobalSettings['experimentalSharedCodexServers']
   experimentalSharedCodexServersUserSet?: GlobalSettings['experimentalSharedCodexServersUserSet']
   experimentalSlackQuestionCards?: GlobalSettings['experimentalSlackQuestionCards']
+  experimentalShallowCloneRepack?: GlobalSettings['experimentalShallowCloneRepack']
   nativeChatInheritShellEnvironment?: GlobalSettings['nativeChatInheritShellEnvironment']
   nativeChatShellEnvironmentVariables?: GlobalSettings['nativeChatShellEnvironmentVariables']
   sharedInstructionsEnabled?: GlobalSettings['sharedInstructionsEnabled']

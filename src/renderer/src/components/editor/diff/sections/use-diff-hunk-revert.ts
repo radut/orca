@@ -2,7 +2,7 @@ import { useCallback, useContext, useLayoutEffect, useRef } from 'react'
 import type { editor as monacoEditor } from 'monaco-editor'
 import { useTranslate } from '@/i18n/use-translate'
 import { basename } from '@/lib/path'
-import { ConfirmationDialogContext } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import { ConfirmationDialogContext } from '@/lib/confirmation/confirmation-dialog-context'
 import type { DiffSection } from './diff-section-types'
 import { installDiffHunkRevertOverlay } from './diff-hunk-revert-overlay'
 

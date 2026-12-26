@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { useAppStore } from '@/store/index'
 import type { SleepingAgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
-import { requestBackgroundTerminalWorktreeMount } from '@/components/terminal/workspace-mounting/background-terminal-worktree-mount'
+import { requestBackgroundTerminalWorktreeMount } from '@/store/terminals/mounting/background-terminal-worktree-mount'
 import {
   rememberMailWakeLaunchToken,
   requestSleepingAgentWakeOnMount,
@@ -46,7 +46,7 @@ it('background mail wake authorizes only its pane when a tab contains several sl
 it('revokes a delayed wake even when a whole deletion attempt passes before the pane mounts', () => {
   const slept = sleepingPane()
   useAppStore.setState({ sleepingAgentSessionsByPaneKey: { [slept.paneKey]: slept } })
-  requestSleepingAgentWakeOnMount('workspace', ['tab'], { paneKey: slept.paneKey })
+  requestSleepingAgentWakeOnMount('workspace', ['tab'], slept.paneKey)
   useAppStore.setState({
     deleteStateByWorktreeId: {
       workspace: { isDeleting: true, error: null, canForceDelete: false, forceDeleteReason: null }

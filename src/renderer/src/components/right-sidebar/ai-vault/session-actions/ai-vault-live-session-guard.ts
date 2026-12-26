@@ -11,7 +11,7 @@ import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts
 import { resolveOriginalPaneTarget } from './ai-vault-original-pane'
 import { revealAiVaultOriginalPane } from './ai-vault-original-pane-actions'
 import { describeAiVaultCliForkFailure, launchAiVaultCliFork } from './ai-vault-session-cli-fork'
-import { notifyAiVaultSessionPreparationFailure } from './ai-vault-session-launch-feedback'
+import { notifyAiVaultSessionPreparationFailure } from '../../../../lib/agent-session/resume/history/ai-vault-session-launch-feedback'
 
 /** Settles true when the resume may go ahead: no pane runs this conversation, or the user
  *  chose to resume it anyway. Going to that pane or forking a copy settles false. */

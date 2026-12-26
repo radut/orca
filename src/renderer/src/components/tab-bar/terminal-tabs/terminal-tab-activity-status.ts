@@ -5,13 +5,14 @@ import {
 } from '@/attention/agent-attention-contract'
 import { isAgentStatusFresh } from '#shared/agent-status/contracts/agent-status-freshness'
 import { resolveWorktreeStatus } from '@/lib/workspace/activity/worktree-status'
-import type { TitleDerivedPaneForeground } from '@/components/sidebar/workspace-card/activity/title-derived-pane-agent-identity'
+import type { TitleDerivedPaneForeground } from '@/lib/workspace/activity/title-derived-pane-agent-identity'
 
 import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentListStatus } from '../../../../../shared/agent-status/presentation/agent-list-status'
 import { agentVerdictDisplayMark } from '../../../../../shared/agent-status/lifecycle/agent-main-agent-verdict'
 import { resolveProgramStatusPresentation } from '../../../../../shared/program-status/presentation'
 import { terminalActivityPanes, type ActivityPane } from './terminal-tab-activity-panes'
+import { liveWorkerIndex, withLiveWorkers } from './terminal-tab-live-workers'
 import {
   type WorktreeStatus,
   applyAgentPaneActivityFlags,
@@ -40,6 +41,7 @@ export type TerminalTabActivityFlags = AgentPaneActivityFlags & {
 
 type FlagsCache = {
   index: ReturnType<typeof terminalActivityPanes>
+  workers: ReturnType<typeof liveWorkerIndex>
   epoch: number | undefined
   now: number
   results: Map<string, TerminalTabActivityFlags>
@@ -76,6 +78,7 @@ function resetFlagsCache(statuses: AcceptedAgentStatuses, epoch: number | undefi
   flagsCache = {
     now: Date.now(),
     index: terminalActivityPanes(statuses, flagsCache?.index),
+    workers: liveWorkerIndex(statuses, flagsCache?.workers),
     epoch,
     results: new Map()
   }
@@ -87,7 +90,7 @@ function resolvePaneFlags(cache: FlagsCache, tabId: string): TerminalTabActivity
   if (!panes) {
     return undefined
   }
-  const flags = readFlags(cache.index.statuses, panes, cache.now)
+  const flags = withLiveWorkers(readFlags(cache.index.statuses, panes, cache.now), cache, tabId)
   cache.results.set(tabId, flags)
   return flags
 }

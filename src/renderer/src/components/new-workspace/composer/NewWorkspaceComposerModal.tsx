@@ -47,7 +47,7 @@ import { useAgentsOfferedForLaunch } from '@/lib/agent-session/launch/inventory/
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
-import { getFolderWorkspacePrimaryActionLabel } from '@/components/sidebar/workspace-creation/folder/folder-workspace-source-selection'
+import { getFolderWorkspacePrimaryActionLabel } from '@/lib/workspace/creation/folder/folder-workspace-source-selection'
 import { useAgentMenuObservation } from '@/components/agent/launch-menu/use-new-tab-agent-menu-rows'
 import { useComposerAgentPreferences } from './use-composer-agent-preferences'
 import { appStoreActions } from '@/store/actions'
@@ -299,11 +299,13 @@ function QuickTabBody({
   const isFolderWorkspaceTarget =
     cardProps.projectOptions.find((option) => option.id === cardProps.selectedProjectId)?.kind ===
     'project-group'
-  const primaryActionLabel = isFolderWorkspaceTarget
-    ? getFolderWorkspacePrimaryActionLabel(t)
-    : cardProps.selectedRepoIsGit
-      ? t('auto.components.NewWorkspaceComposerModal.createWorktree', 'Create worktree')
-      : t('auto.components.NewWorkspaceComposerModal.createWorkspace', 'Create workspace')
+  const primaryActionLabel = cardProps.existingWorkspace
+    ? t('auto.components.NewWorkspaceComposerModal.startInWorkspace', 'Start in workspace')
+    : isFolderWorkspaceTarget
+      ? getFolderWorkspacePrimaryActionLabel(t)
+      : cardProps.selectedRepoIsGit
+        ? t('auto.components.NewWorkspaceComposerModal.createWorktree', 'Create worktree')
+        : t('auto.components.NewWorkspaceComposerModal.createWorkspace', 'Create workspace')
 
   // Let Radix own Escape for the topmost layer. This dialog auto-focuses input, so page-style blur-first handling swallowed its first Escape.
   const nestedDialogOpen =

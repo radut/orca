@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { JSONContent } from '@tiptap/react'
-import { promptLeafString, promptTextContent } from '../editor/native-chat-prompt-document-text'
+import {
+  promptLeafString,
+  promptTextContent
+} from '../../../../store/native-chat/drafts/native-chat-prompt-document-text'
 import { serializeNativeChatAgentReferences } from './native-chat-agent-reference-send'
 
 const SESSION = 'orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595'

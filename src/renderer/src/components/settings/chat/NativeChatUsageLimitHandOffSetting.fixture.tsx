@@ -2,7 +2,7 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
-import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
+import { LOCAL_SETTINGS_HOST_SCOPE } from '../../../runtime/hosts/selection/settings-host-scope'
 import { getChatBehaviorEntriesByKey } from './chat-behavior-search'
 import { NativeChatUsageLimitHandOffSetting } from './NativeChatUsageLimitHandOffSetting'
 

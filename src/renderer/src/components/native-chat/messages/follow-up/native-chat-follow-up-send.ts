@@ -2,7 +2,7 @@ import { createContext, useLayoutEffect, useMemo, useRef } from 'react'
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import { completeNativeChatStructuredUserAction } from '../../composer/submit/native-chat-structured-user-action'
 import type { NativeChatStructuredComposerTransport } from '../../composer/submit/native-chat-structured-composer-transport'
-import type { StructuredAgentSessionSendOutcome } from '../../session/structured/delivery/structured-agent-session-send-runtime'
+import type { StructuredAgentSessionSendOutcome } from '../../../../lib/agent-session/messaging/structured-delivery/structured-agent-session-send-runtime'
 
 /** Sends text from inside the transcript as the user's own visible message. Callers gate it on a real gesture. */
 export type NativeChatFollowUpSend = {

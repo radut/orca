@@ -77,3 +77,21 @@ export const percentOnly = defineFixture({
     frame.querySelector<HTMLButtonElement>('button[data-native-chat-context-usage]')?.click()
   }
 })
+
+// Past the default 80% alert threshold, short of the 90% red state.
+export const pastAlertThreshold = defineFixture({
+  width: 360,
+  render: () => (
+    <div className="flex h-24 items-end justify-end bg-background p-4">
+      <NativeChatContextUsageRing
+        usage={summarizeContextUsage({
+          usedTokens: 168_000,
+          windowTokens: 200_000,
+          percentage: 84,
+          estimated: true,
+          categories: []
+        })}
+      />
+    </div>
+  )
+})

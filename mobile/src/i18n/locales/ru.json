@@ -5079,7 +5079,8 @@
       "noteAdded": "Заметка добавлена",
       "notesCopied": "Заметки скопированы",
       "saveNoteFailed": "Не удалось сохранить заметку",
-      "saveNotesFailed": "Не удалось сохранить заметки по проверке"
+      "saveNotesFailed": "Не удалось сохранить заметки по проверке",
+      "sentNotesStillListed": "Заметки отправлены, но остались в списке."
     },
     "useDiffReviewCommentActions": {
       "saveFailed": "Не удалось сохранить проверку",
@@ -6493,6 +6494,7 @@
     "githubProjectList": {
       "browseProjects": "Просмотреть проекты",
       "chooseProject": "Выберите проект GitHub",
+      "currentIteration": "Текущее",
       "emptyField": "Пусто",
       "issueSubtitle": "Задача · {{repository}}{{number}}",
       "itemSubtitle": "Элемент проекта · {{repository}}{{number}}",

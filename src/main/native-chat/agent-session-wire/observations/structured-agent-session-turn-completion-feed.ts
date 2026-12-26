@@ -4,6 +4,7 @@
 import { chatAwaitsPerson, chatTurnRunning } from './chat-turn-running'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionTurnCompletion } from '../../../../shared/agent-session/view/agent-session-turn-completion-wire'
+import { turnCompletionContext } from './structured-agent-session-turn-completion-context'
 import type { AgentChildWorkLivenessCandidate } from '../../../../shared/agent-status/child-work/agent-status-child-work-liveness'
 import type { StructuredAgentSessionLatestRequest } from '../../../../shared/agent-session/requests/structured-agent-session-latest-request'
 import type { AgentSessionJournal } from '../../agent-session-journal/store/journal-store'
@@ -51,7 +52,7 @@ export type StructuredAgentSessionTurnCompletionFeedDeps = {
     sessionId: string,
     cut: HostUsageLimitCut | null | undefined
   ) => boolean | 'pending' | 'quiet' | 'moved'
-}
+} & Parameters<typeof turnCompletionContext>[0]
 
 type RequestMark = Pick<StructuredAgentSessionLatestRequest, 'kind' | 'id'>
 
@@ -332,7 +333,8 @@ export class StructuredAgentSessionTurnCompletionFeed {
           }
         : {}),
       ...(state.turnFailure ? { failure: state.turnFailure } : {}),
-      ...(state.quiet ? { quiet: true as const } : {})
+      ...(state.quiet ? { quiet: true as const } : {}),
+      ...turnCompletionContext(this.deps, sessionId, state.contextPercentage)
     }
   }
 }

@@ -26,6 +26,7 @@ import { WorkerAutoReleaseActivity } from '../../orchestration/terminal-authorit
 import type { TabPerson } from '../../../bots/team-share/teammate-rules'
 import { isWorkspaceNotificationMuted } from '../../push/notifications/workspace-notification-mute'
 import { loadWorktreePsHelpers, worktreePsView } from './worktree-ps-viewer'
+import { worktreePsChatStatus } from './worktree-ps-chat-status'
 import { structuredHostBotChatSweeps } from './structured-host-bot-chat-sweeps'
 
 export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeWorktreeAgentRowInputs {
@@ -80,7 +81,7 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeWorktreeAgentR
     const ptysById = this.ptysVisibleTo(viewer)
     const getSummary = worktreePsView(viewer, summaries, platformByRepoId)
     const session = this.store?.getWorkspaceSession?.()
-    const readStructuredSummary = getStructuredAgentSessionHost()?.readStatusSummary
+    const chatHost = getStructuredAgentSessionHost()
     const countedPtyIds = new Set<string>()
     const terminalTitleEvidenceByRow = ps.applyRuntimeWorktreePsTerminalActivity({
       freshPtyLiveness,
@@ -110,7 +111,7 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeWorktreeAgentR
         tabs: this.tabs,
         paneOf: (pty) => this.paneOfPty(pty),
         getTerminalHandlesForPty: (ptyId) => this.getExistingTerminalHandlesForPtyId(ptyId),
-        readChatStatus: readStructuredSummary,
+        readChatStatus: worktreePsChatStatus(chatHost),
         getSummary
       })
     for (const active of this.getSecondaryWindowActiveWorkspaces()) {
@@ -119,11 +120,13 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeWorktreeAgentR
         summary.isActive = true
       }
     }
+    const savedSleepPaneKeys = new Set<string>()
     const { rowSources, tabRanksOf } = await this.worktreeAgentRowInputs({
       mirroredWorktreeIdByTabId,
       connectedPtyEvidence,
-      hookSnapshots: this.paneAgentStatuses.list(undefined, savedAgentRecords),
-      readStructuredSummary
+      hookSnapshots: this.paneAgentStatuses.list(undefined, savedAgentRecords, savedSleepPaneKeys),
+      savedSleepPaneKeys,
+      readStructuredSummary: chatHost?.readStatusSummary
     })
     ps.attachRuntimeWorktreeAgentRows({
       summaries,
@@ -292,14 +295,12 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeWorktreeAgentR
         prepareSelectedCodexHomeForChat: () => this.selectedCodexHomeForChat.prepare(),
         codexSystemDefaultHomeSelected: () =>
           this.structuredAccountHomes.codexSystemDefaultSelected(),
-        onStructuredRequestFailureForErrorMail: (failure) =>
-          chatWorkerEvents.requestFailed(failure),
+        onStructuredRequestFailureForErrorMail: (f) => chatWorkerEvents.requestFailed(f),
         onStructuredIdleProviderDeathForMail: (death) => chatWorkerEvents.providerDiedIdle(death),
         onStructuredUserClosedProviderForMail: (closed) => chatWorkerEvents.closedByUser(closed),
         notifyCrewChanges: (change) => this.crewChanges.notify(change),
         onStructuredSessionStatusForMail: (summary) => structuredSessionMail.onStatus(summary),
-        onStructuredSessionStatusForUsageLimitHandOff: (summary) =>
-          this.observeUsageLimitHandOff(summary),
+        onStructuredSessionStatusForUsageLimitHandOff: (s) => this.observeUsageLimitHandOff(s),
         workerAutoReleaseActivity: this.workerAutoReleaseActivity,
         firstWorkRenameRuntime: this,
         structuredAgentStatusSinkFn: this.structuredAgentStatusSinkFn,

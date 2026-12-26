@@ -15,7 +15,7 @@ import {
   type OrcaUiChatCards,
   type OrcaUiSurfaceRender
 } from '../../../../../../shared/native-chat/cards/use-orca-ui-chat-cards'
-import { useNativeChatVisualOwner } from '../visuals/native-chat-visual-owner'
+import { useNativeChatVisualOwner } from '../../../../lib/agent-session/tab-identity/native-chat-visual-owner'
 import {
   peekCachedNativeChatVisual,
   readNativeChatVisual

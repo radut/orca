@@ -11,7 +11,7 @@ import {
 } from '@/runtime/rpc/targets/runtime-client-target'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../ui/select'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '../../../../runtime/hosts/selection/settings-host-scope'
 import { useRepoWorktreeFileContext } from '../../repository/use-repo-worktree-file-context'
 import { ClaudeSettingsEditor } from './ClaudeSettingsEditor'
 import type { ClaudeProjectFiles } from './claude-settings-scope-files'

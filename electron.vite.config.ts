@@ -34,6 +34,7 @@ import { createStartupDiagnosticsBanner } from './config/build-plugins/startup-d
 import { createVadModelAssetsPlugin } from './config/build-plugins/vad-model-assets'
 import { workerPoolReleaseDefines } from './config/build-plugins/worker-pool-release-defines'
 import { createProcessHostDevRebuildPlugin } from './config/build-plugins/process-host-dev-rebuild'
+import { createXtermDevRebuildPlugin } from './config/build-plugins/xterm-dev-rebuild'
 import { createViteCacheRetentionPlugin } from './config/build-plugins/vite-cache-retention'
 import { MAIN_BUILD_ENTRY_POINTS } from './config/build-plugins/main-build-entry-points'
 import { createPlainNodeEntryGuardPlugin } from './config/build-plugins/plain-node-entry-guard'
@@ -144,10 +145,6 @@ export const electronViteConfig: UserConfig = {
     resolve: {
       alias: {
         ...markdownParserAliases,
-        // Pin the browser-safe UMD entry so an unpatched package.json cannot bundle lib/addon-ligatures.mjs (which imports node:diagnostics_channel).
-        '@xterm/addon-ligatures': resolve(
-          'node_modules/@xterm/addon-ligatures/lib/addon-ligatures.js'
-        ),
         '@renderer': resolve('src/renderer/src'),
         '@': resolve('src/renderer/src')
       }
@@ -163,6 +160,7 @@ export const electronViteConfig: UserConfig = {
       createInlinedWasmAssetsPlugin({ keepInlined: ['pierre-highlights-emitter'] }),
       createPierreHighlightsCoreAliasPlugin(),
       createPierreDiffsShikiStubPlugin(),
+      createXtermDevRebuildPlugin(),
       createVadModelAssetsPlugin(),
       createViteCacheRetentionPlugin()
     ],
