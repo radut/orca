@@ -51,17 +51,16 @@ export function MobileSessionActiveContent(props: {
   const t = useMobileTranslation()
   const executionHost = useWorkspaceExecutionHost()
   const [paneFrame, setPaneFrame] = useState({ width: 0, height: 0 })
-  const paneDirection = terminalPaneDirection(
-    paneFrame,
-    controller.terminalPreferences.terminalSplitLayout,
-    useWindowDimensions().width
-  )
+  const { terminalTextScale, terminalFontStyle, terminalSplitLayout } =
+    controller.terminalPreferences
+  const windowWidth = useWindowDimensions().width
+  const paneDirection = terminalPaneDirection(paneFrame, terminalSplitLayout, windowWidth)
   const { hostId, worktreeId } = controller.route
   const { client } = controller.connection
   const { terminals } = controller.terminalState
-  const { terminalTextScale, terminalFontStyle } = controller.terminalPreferences
   const { commitPinchedTextScale } = controller.preferenceFocus
   const { activeHandle } = controller.tabState
+  const exitBanner = <MobileTerminalAgentExitBanner controller={controller} />
   const {
     terminalSplitActive,
     notifyTerminalPaneFrame,
@@ -273,6 +272,7 @@ export function MobileSessionActiveContent(props: {
               splitFrame={paneFrame}
               keyboardInset={keyboardLift}
               title={terminal.title}
+              overlay={terminal.handle === activeHandle ? exitBanner : null}
               onFrame={notifyTerminalPaneFrame}
               keyboardLift={
                 terminal.handle !== activeHandle &&
@@ -322,7 +322,6 @@ export function MobileSessionActiveContent(props: {
           )}
         </MountedTerminalPanes>
         {controller.terminalFind.open && <MobileTerminalFindBar find={controller.terminalFind} />}
-        <MobileTerminalAgentExitBanner controller={controller} />
         <MobileNativeChatDictationPreviewContext.Provider value={chatDictationPreview}>
           <MobileAgentMessageProvider
             key={JSON.stringify([hostId, executionHost, worktreeId])}

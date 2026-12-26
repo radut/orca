@@ -81,8 +81,12 @@ export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRunt
     hostProvesAgent: (ptyId) => this.launchedAgentHostProvesAgent(ptyId),
     readForeground: (ptyId, agent) => this.readCommandMarkForeground(ptyId, agent),
     onFinished: (ptyId, exitCode, startedAt) =>
-      this.applyShellCommandFinished(ptyId, exitCode, startedAt)
+      this.applyShellCommandFinished(ptyId, exitCode, startedAt),
+    onStarted: (ptyId) => this.noteCommandStarted(ptyId)
   })
+
+  /** Runs after each command-start mark; subclasses follow what starts in front of the shell. */
+  protected noteCommandStarted(_ptyId: string): void {}
 
   private applyShellCommandFinished(
     ptyId: string,
