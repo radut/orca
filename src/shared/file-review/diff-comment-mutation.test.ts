@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { mergeDiffCommentMutation } from './diff-comment-mutation'
+import { applyDiffCommentWrite, mergeDiffCommentMutation } from './diff-comment-mutation'
 import type { DiffComment } from './diff-comment-types'
+import type { AiReviewNoteTag } from '../ai-review/ai-review-types'
 
 const note = (extra: Partial<DiffComment> = {}): DiffComment => ({
   id: 'n',
@@ -48,5 +49,152 @@ describe('mergeDiffCommentMutation', () => {
     const edited = note({ body: 'my words', updatedAt: 5 })
     expect(mergeDiffCommentMutation([note()], [], [edited])).toEqual([edited])
     expect(mergeDiffCommentMutation([note()], [], [note({ scope: 'branch' })])).toEqual([])
+  })
+
+  it('keeps a note marked sent after a stale writer read it unsent', () => {
+    const sent = note({ sentAt: 4 })
+    expect(mergeDiffCommentMutation([note()], [sent], [])).toEqual([sent])
+  })
+
+  it('keeps each stored review tag for a writer who does not own the notes', () => {
+    const tag = {
+      runId: 'r',
+      reviewerId: 'x',
+      reviewerLabel: 'X',
+      severity: 'blocker',
+      title: 't'
+    } as const
+    const forged = { ...tag, runId: 'forged' }
+    const stored = [note({ aiReview: tag })]
+    const written = applyDiffCommentWrite(stored, {
+      diffComments: [note({ body: 'edited' }), note({ id: 'new', aiReview: forged })],
+      keepStoredReviewTags: true
+    })
+    expect(written).toEqual([note({ body: 'edited', aiReview: tag }), note({ id: 'new' })])
+  })
+
+  it('removes only the delivered finding from a note a reviewer joined after capture', () => {
+    const tag = {
+      runId: 'r',
+      reviewerId: 'x',
+      reviewerLabel: 'X',
+      severity: 'nit',
+      title: 't'
+    } as const
+    const captured = note({ aiReview: tag })
+    const joined = note({
+      aiReview: {
+        ...tag,
+        also: [{ reviewerId: 'y', reviewerLabel: 'Y', severity: 'nit', title: 'u', body: 'b' }]
+      }
+    })
+    const write = { deliveredDiffCommentSnapshots: [captured] }
+    const [left, ...rest] = applyDiffCommentWrite([joined], write)!
+    expect(rest).toEqual([])
+    expect([left.body, left.aiReview?.reviewerId, left.aiReview?.also]).toEqual([
+      'b',
+      'y',
+      undefined
+    ])
+    expect(applyDiffCommentWrite([captured], write)).toEqual([])
+    // Another run's revision of the finding was never sent, so it stays whole.
+    const rerun = { ...joined, aiReview: { ...joined.aiReview!, runId: 'r2' } }
+    expect(applyDiffCommentWrite([rerun], write)).toEqual([rerun])
+  })
+
+  it('keeps no finding twice when a changed source stays next to its successor', () => {
+    const joined = (reviewerId: string) => ({
+      reviewerId,
+      reviewerLabel: reviewerId,
+      severity: 'nit' as const,
+      title: reviewerId,
+      body: reviewerId,
+      runId: 'r',
+      lineNumber: 3
+    })
+    const tag: AiReviewNoteTag = {
+      runId: 'r',
+      reviewerId: 'x',
+      reviewerLabel: 'X',
+      severity: 'nit',
+      title: 't'
+    }
+    const base = [note({ aiReview: { ...tag, also: [joined('y'), joined('z')] } })]
+    const successor = note({
+      id: 'n:1',
+      body: 'y',
+      aiReview: {
+        ...tag,
+        reviewerId: 'y',
+        title: 'y',
+        also: [joined('z')],
+        handOver: { root: 'n', from: 'n', count: 1, reviewerIds: ['y'] }
+      }
+    })
+    // The host's copy changed meanwhile, so its source stays beside the phone's successor.
+    const changed = note({ aiReview: { ...base[0].aiReview!, title: 'rerun' } })
+    const merged = mergeDiffCommentMutation(base, [changed], [successor])
+    expect(merged.map((n) => [n.id, n.aiReview?.also?.map((e) => e.reviewerId)])).toEqual([
+      ['n', undefined],
+      ['n:1', ['z']]
+    ])
+  })
+
+  it('hands over the joined findings of a note an older phone removed with a tagless base', () => {
+    const tag: AiReviewNoteTag = {
+      runId: 'r',
+      reviewerId: 'x',
+      reviewerLabel: 'X',
+      severity: 'nit',
+      title: 't',
+      also: [{ reviewerId: 'y', reviewerLabel: 'Y', severity: 'nit', title: 'u', body: 'b' }]
+    }
+    const [left, ...rest] = mergeDiffCommentMutation([note()], [note({ aiReview: tag })], [])
+    expect([rest, left.id, left.body, left.aiReview?.reviewerId]).toEqual([[], 'n:1', 'b', 'y'])
+    expect(
+      mergeDiffCommentMutation([note()], [note({ aiReview: { ...tag, also: [] } })], [])
+    ).toEqual([])
+  })
+
+  it('keeps the host’s tag on a successor a teammate’s tagless removal hands over', () => {
+    const tag: AiReviewNoteTag = {
+      runId: 'r',
+      reviewerId: 'x',
+      reviewerLabel: 'X',
+      severity: 'nit',
+      title: 't',
+      also: [{ reviewerId: 'y', reviewerLabel: 'Y', severity: 'nit', title: 'u', body: 'b' }]
+    }
+    const forged = { ...tag, reviewerId: 'forged', also: undefined }
+    const written = applyDiffCommentWrite([note({ aiReview: tag })], {
+      diffComments: [note({ id: 'n:1', body: 'mine', aiReview: forged })],
+      diffCommentsBase: [note()],
+      keepStoredReviewTags: true
+    })!
+    expect(written.map((n) => [n.id, n.aiReview?.reviewerId])).toEqual([
+      ['n:2', 'y'],
+      ['n:1', undefined]
+    ])
+  })
+
+  it('marks sent only the own finding of a note an older phone marked by id', () => {
+    const tag: AiReviewNoteTag = {
+      runId: 'r',
+      reviewerId: 'x',
+      reviewerLabel: 'X',
+      severity: 'nit',
+      title: 't',
+      also: [{ reviewerId: 'y', reviewerLabel: 'Y', severity: 'blocker', title: 'u', body: 'b' }]
+    }
+    const merged = mergeDiffCommentMutation(
+      [note()],
+      [note({ aiReview: tag })],
+      [note({ sentAt: 5 })]
+    )
+    expect(merged.map((n) => [n.id, n.sentAt, n.aiReview?.reviewerId, n.aiReview?.also])).toEqual([
+      ['n', 5, 'x', undefined],
+      ['n:1', undefined, 'y', undefined]
+    ])
+    expect(merged[0].aiReview?.severity).toBe('nit')
   })
 })

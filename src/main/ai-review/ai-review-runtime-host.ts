@@ -15,13 +15,27 @@ export function runtimeAiReviewHost(runtime: OrcaRuntimeService): AiReviewHost {
     readNotes: (worktreeId) => runtime.requireStore().getWorktreeMeta(worktreeId)?.diffComments,
     readInstanceId: (worktreeId) => runtime.requireStore().getWorktreeMeta(worktreeId)?.instanceId,
     // Same shape worktree.set sends: the base lets the store merge edits made while the reviewer ran.
-    writeNotes: (selector, next, base, beforeCommit) =>
-      runtime.updateManagedWorktreeMeta(
-        selector,
-        { diffComments: next, ...(base !== undefined ? { diffCommentsBase: base } : {}) },
-        OWNER_RPC_CALLER_SCOPE,
-        { beforeCommit }
-      ),
+    writeNotes: async (selector, next, base, beforeCommit) => {
+      let stored = false
+      try {
+        await runtime.updateManagedWorktreeMeta(
+          selector,
+          { diffComments: next, ...(base !== undefined ? { diffCommentsBase: base } : {}) },
+          OWNER_RPC_CALLER_SCOPE,
+          {
+            beforeCommit,
+            afterCommit: () => {
+              stored = true
+            }
+          }
+        )
+      } catch (error) {
+        // Once the store took the notes, a failed re-read or notification is not a failed save.
+        if (!stored) {
+          throw error
+        }
+      }
+    },
     notify: (title, body) => {
       getRuntimeDesktopSurface().showNotification({ title, body })
     }

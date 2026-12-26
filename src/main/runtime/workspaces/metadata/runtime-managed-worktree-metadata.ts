@@ -53,6 +53,8 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
   ports: RuntimeManagedWorktreeMetadataPorts
   /** Runs right before the write, with no await between; a throw leaves the metadata unchanged. */
   beforeCommit?: () => void
+  /** Runs once the store accepted the write, before the re-read and notifications. */
+  afterCommit?: () => void
 }): Promise<Worktree> {
   const worktree = await args.ports.resolveWorktree(args.selector)
   const { lineage, handedOverBotOwner, onlyIfNameAutomatic, ...metaUpdates } = args.updates
@@ -182,6 +184,7 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
     : metadataUpdates
   args.beforeCommit?.()
   args.store.setWorktreeMeta(target, written)
+  args.afterCommit?.()
   // Push explicitly for CLI mutations outside renderer optimistic updates.
   args.ports.invalidateResolved()
   args.ports.notifyChanged(worktree.repoId)
