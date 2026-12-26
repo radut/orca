@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { mkdir, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { readUserClaudeConfigDir } from '../../../claude-accounts/profiles/claude-profile-paths'
 import {
   mergeClaudeProfileState,
@@ -16,10 +17,16 @@ export async function prepareWorkerClaudeHome(home: string): Promise<void> {
   try {
     const context = { homeDir: homedir(), env: process.env, platform: process.platform }
     const source = await claudeGlobalConfigFile(context, readUserClaudeConfigDir(process.env))
-    await seedClaudeState(
-      await claudeGlobalConfigFile(context, home),
-      selectUnattendedClaudeState(await readClaudeState(source))
+    const shared = selectUnattendedClaudeState(await readClaudeState(source))
+    const deviceId = randomBytes(32).toString('hex')
+    await seedConfigFile(await claudeGlobalConfigFile(context, home), (config) =>
+      withStartupNoticesAnswered(mergeClaudeProfileState(config, shared), deviceId)
     )
+    // Claude 2.1.x moves the legacy bypass acceptance here; seeding it skips that migration.
+    await seedConfigFile(join(home, 'settings.json'), (config) => ({
+      ...config,
+      skipDangerousModePermissionPrompt: true
+    }))
   } catch {
     console.warn(
       '[orchestration] could not seed a worker Claude home; Claude may show first-run screens'
@@ -27,13 +34,15 @@ export async function prepareWorkerClaudeHome(home: string): Promise<void> {
   }
 }
 
-async function seedClaudeState(target: string, shared: Record<string, unknown>): Promise<void> {
-  const deviceId = randomBytes(32).toString('hex')
+async function seedConfigFile(
+  target: string,
+  seed: (config: Record<string, unknown>) => Record<string, unknown>
+): Promise<void> {
   // Creates a missing config, but never replaces one Claude wrote meanwhile: that one gets the state merged in.
   await updateClaudeGlobalConfig(
     target,
     (current) => {
-      const config = withStartupNoticesAnswered(mergeClaudeProfileState(current, shared), deviceId)
+      const config = seed(current)
       return JSON.stringify(config) === JSON.stringify(current)
         ? { kind: 'unchanged' }
         : { kind: 'changed', config }
