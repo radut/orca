@@ -18,6 +18,7 @@ import {
   type NativeChatViewTab,
   useNativeChatViewState
 } from '../../pane/ownership/native-chat-view-memory'
+import { NativeChatRunPaneContext } from './native-chat-run-pane-context'
 
 export type NativeChatDisclosureStore = {
   deferToolRunMount?: boolean
@@ -81,9 +82,12 @@ export function useNativeChatDisclosures(
   )
   const [toolRunMeasurements] = useState(() => new Map<string, VirtualItem[]>())
   const viewId = useId()
+  const runPane = useContext(NativeChatRunPaneContext)
   const runScope = tab
     ? `${tab.tabId}:${tab.conversation ?? ''}:${memoryKey ?? ''}`
-    : `view:${viewId}:${memoryKey ?? ''}`
+    : runPane
+      ? `pane:${runPane}:${memoryKey ?? ''}`
+      : `view:${viewId}:${memoryKey ?? ''}`
   const write = useCallback(
     (key: string, next: boolean, group?: string) => {
       setOpen((current) => {
