@@ -146,7 +146,8 @@ class World {
     chatHandingOver: (mailbox) => this.handing.some((mail) => mail.mailbox === mailbox),
     terminal: () => null,
     terminalHandingOver: () => false,
-    botDeleted: () => false
+    botDeleted: () => false,
+    shellOpen: () => false
   }
 
   startReconciler(): void {
