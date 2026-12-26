@@ -130,7 +130,7 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
     menu.visible ? workerSubjectOf(menu.tab ?? undefined) : null
   )
   const muteActions = useMobileTabNotificationMuteActions(
-    controller.client,
+    controller.connection.client,
     connState,
     menu.visible ? menu.tab : null
   )
@@ -391,7 +391,7 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
       />
       {chatMove.sheet}
       <MobileChatHeartbeatSheet
-        client={controller.client}
+        client={controller.connection.client}
         target={heartbeatTarget}
         onClose={() => setHeartbeatTarget(null)}
       />
