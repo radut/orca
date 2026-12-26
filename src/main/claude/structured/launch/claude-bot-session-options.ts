@@ -1,4 +1,5 @@
 import type { Options as ClaudeAgentSdkOptions } from '@anthropic-ai/claude-agent-sdk'
+import { withSharedInstructions } from '../../../../shared/agent-instructions/shared-instructions'
 import { claudeServerConfigs } from '../../../bots/tools/bot-tools-claude'
 import { botToolsOffInstruction } from '../../../bots/tools/bot-launch-tools'
 import { NATIVE_CHAT_CARDS_POINTER } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
@@ -20,6 +21,7 @@ import type { ClaudeLaunchFlags } from './claude-structured-launch-flags'
 export async function claudeBotSessionOptions(
   basis: {
     instructions(linkedSkills?: string | null): Promise<string | null>
+    sharedInstructions?(): string | null
     readOnly?: ReadOnlySessionMode | null
   },
   linked: LinkedSkills,
@@ -32,7 +34,10 @@ export async function claudeBotSessionOptions(
     ClaudeReadOnlyOptions
 > {
   // Claude loads every linked project's skills, so the section lists none as unloaded.
-  const own = await basis.instructions(linkedSkillsSection(linked, []))
+  const own = withSharedInstructions(
+    await basis.instructions(linkedSkillsSection(linked, [])),
+    basis.sharedInstructions?.()
+  )
   // Managed settings that refuse --mcp-config would stop Claude starting; it starts without them.
   const toolsOff = tools.servers.length > 0 && refused.mcpConfig
   // Only a bot's own tools are announced off; the host list's go quietly (its settings page says why).

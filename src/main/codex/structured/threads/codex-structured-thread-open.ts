@@ -1,3 +1,4 @@
+import { withConfiguredDeveloperInstructions } from './codex-configured-developer-instructions'
 import { AgentSessionAcquisitionRefusal } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import {
   providerDiagnostic,
@@ -128,7 +129,15 @@ export async function openCodexThread(
     ...launch.permissionPolicy,
     ...(Object.keys(config).length > 0 ? { config } : {})
   }
-  const startThread = (): Promise<unknown> => {
+  const startThread = async (): Promise<unknown> => {
+    throwIfSignalAborted(signal)
+    const developerInstructions = launch.developerInstructions
+      ? await withConfiguredDeveloperInstructions(
+          connection,
+          launch.cwd,
+          launch.developerInstructions
+        )
+      : null
     throwIfSignalAborted(signal)
     return connection.request(
       'thread/start',
@@ -139,9 +148,7 @@ export async function openCodexThread(
         ...(launch.ephemeral ? { ephemeral: true } : {}),
         ...(launch.model ? { model: launch.model } : {}),
         // A resumed thread keeps the instructions it started with; Codex ignores new ones.
-        ...(launch.developerInstructions
-          ? { developerInstructions: launch.developerInstructions }
-          : {})
+        ...(developerInstructions ? { developerInstructions } : {})
       },
       { timeoutMs }
     )
