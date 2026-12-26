@@ -1,7 +1,8 @@
 import type {
   IPtyProvider,
   PtyProviderBufferSnapshot,
-  PtyProviderBufferSnapshotOptions
+  PtyProviderBufferSnapshotOptions,
+  PtySignalDelivery
 } from '../../../providers/pty/provider-contract'
 import type { PtyCellSize } from '../../../../shared/terminal/pty/pty-cell-size'
 import type { WriteSettlement } from '../../../../shared/terminal/pty/lifecycle/pty-write-settlement'
@@ -38,8 +39,8 @@ export abstract class RoutedPtyProvider implements Partial<IPtyProvider> {
     this.providerFor(id).setPtyBackgrounded?.(id, background)
   }
 
-  async sendSignal(id: string, signal: string): Promise<void> {
-    await this.providerFor(id).sendSignal(id, signal)
+  async sendSignal(id: string, signal: string): Promise<PtySignalDelivery> {
+    return await this.providerFor(id).sendSignal(id, signal)
   }
 
   async getCwd(id: string): Promise<string> {
