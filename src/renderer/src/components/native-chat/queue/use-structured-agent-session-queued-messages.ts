@@ -16,10 +16,8 @@ import type {
 import { useStructuredAgentSessionQueuedEdit } from './editing/use-structured-agent-session-queued-edit'
 import type { QueuedEditTransport } from './editing/native-chat-queued-edit-session'
 import type { StructuredAgentSessionPendingSend } from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
-import {
-  headSendableQueuedMessageCard,
-  projectQueuedMessageCards
-} from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
+import { headSendableQueuedMessageCard } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
+import { projectQueuedMessageCards } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
 import { useStructuredAgentSessionWaitingAgentMail } from './use-structured-agent-session-waiting-agent-mail'
 import {
   alreadySentQueuedMessageNotice,
@@ -36,6 +34,7 @@ import type {
 import { createQueueBatchCardSource } from '../../../../../shared/agent-session/view/structured-agent-session-queue-batch'
 import { clearAllTakes } from '#shared/native-chat/input/queued-messages/queued-message-edit'
 import { useStructuredAgentSessionQueueBatch } from './use-structured-agent-session-queue-actions'
+import { queuedMessageRescheduler } from '../send-later/native-chat-queued-reschedule'
 
 type QueueController = ReturnType<typeof useStructuredAgentSessionQueuedMessages>
 type OptionalQueueControls = 'reorder' | 'steerInterrupts' | 'mailSteerInterrupts' | 'sendAll'
@@ -313,6 +312,7 @@ export function useStructuredAgentSessionQueuedMessages(args: {
     pending,
     steer,
     remove,
+    ...(enabled ? { reschedule: queuedMessageRescheduler(admit) } : {}),
     edit: editing.begin,
     editCapable: editing.capable,
     editor: editing.editor,
