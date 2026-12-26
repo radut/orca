@@ -87,6 +87,16 @@ export class CodexRuntimeHomeService {
     return this.parts.pinned.getAccount(target)
   }
 
+  /** A host launch whose workspace or project pins System default, whatever the selection. */
+  pinsHostSystemDefault(target?: CodexAccountSelectionTarget): boolean {
+    return this.parts.pinned.pinsSystemDefault(target)
+  }
+
+  /** True when a pin saved on this host decides the launch's home, not a selection. */
+  hasHostAccountPin(target?: CodexAccountSelectionTarget): boolean {
+    return this.parts.pinned.hasPin(target)
+  }
+
   resolveSelectedHostAccountCodexHomePathForResume(): string | null {
     return this.parts.launchHomes.resolveResumeHome()
   }

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { workspaceSavedHostAccountId, type WorkspaceAccountPinStore } from './workspace-account-pin'
+import {
+  pinnedAccountIdForLaunch,
+  workspaceRunsOwnAccount,
+  workspaceSavedHostAccountId,
+  type WorkspaceAccountPinStore
+} from './workspace-account-pin'
 
 const settings = {
   claudeManagedAccounts: [
@@ -51,9 +56,44 @@ describe('workspaceSavedHostAccountId', () => {
     expect(workspaceSavedHostAccountId('claude', WORKTREE, store({}))).toBeNull()
   })
 
+  it('keeps a System default pin, which names no saved account', () => {
+    const pinned = store({ repo: { codexAccountId: 'system-default' } })
+    expect(workspaceSavedHostAccountId('codex', WORKTREE, pinned)).toBe('system-default')
+  })
+
   it('reads a folder workspace by its bare id or its folder key', () => {
     const folder = store({ folder: { codexAccountId: 'codex-ci-pool' } })
     expect(workspaceSavedHostAccountId('codex', 'notes', folder)).toBe('codex-ci-pool')
     expect(workspaceSavedHostAccountId('codex', 'folder:notes', folder)).toBe('codex-ci-pool')
+  })
+})
+
+describe('workspaceRunsOwnAccount', () => {
+  it('keeps panes pinned to a removed account out of automatic switching, but not WSL ones', () => {
+    const pane = { worktreeId: WORKTREE }
+    const removed = store({ meta: { claudeAccountId: 'claude-removed' } })
+    expect(workspaceRunsOwnAccount('claude', pane, removed)).toBe(true)
+    expect(workspaceRunsOwnAccount('claude', { ...pane, wslDistro: 'Ubuntu' }, removed)).toBe(false)
+    const wsl = store({ meta: { claudeAccountId: 'claude-wsl' } })
+    expect(workspaceRunsOwnAccount('claude', pane, wsl)).toBe(false)
+    expect(workspaceRunsOwnAccount('claude', pane, store({}))).toBe(false)
+  })
+})
+
+describe('pinnedAccountIdForLaunch', () => {
+  it('refuses a pin to a removed account instead of following the active one', () => {
+    const isSaved = (id: string): boolean => id === 'codex-ci-pool'
+    const launch = (codexAccountId: string): string | null =>
+      pinnedAccountIdForLaunch(
+        'codex',
+        { worktreeId: WORKTREE },
+        isSaved,
+        store({ repo: { codexAccountId } })
+      )
+    expect(launch('codex-ci-pool')).toBe('codex-ci-pool')
+    expect(launch('system-default')).toBe('system-default')
+    expect(() => launch('codex-removed')).toThrow(
+      expect.objectContaining({ reason: 'pinnedAccountUnavailable' })
+    )
   })
 })
