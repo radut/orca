@@ -11,6 +11,7 @@ import {
   useSecretRequests,
   type HostedSecretRequest
 } from './use-secret-requests'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 export function SecretRequestCard({
   request,
@@ -26,6 +27,11 @@ export function SecretRequestCard({
   const [failure, setFailure] = useState<string | null>(null)
   const headingId = `secret-request-${card.id}`
 
+  const edit = (next: string): void => {
+    setValue(next)
+    setFailure(null)
+  }
+
   const answer = (response: Parameters<typeof respondToSecretRequest>[1]): void => {
     setBusy(true)
     setFailure(null)
@@ -33,7 +39,7 @@ export function SecretRequestCard({
       () => setValue(''),
       (error: unknown) => {
         setBusy(false)
-        setFailure(error instanceof Error ? error.message : String(error))
+        setFailure(errorMessage(error))
       }
     )
   }
@@ -118,7 +124,32 @@ export function SecretRequestCard({
             placeholder={card.name}
             value={value}
             disabled={busy}
-            onChange={(event) => setValue(event.target.value)}
+            onChange={(event) => edit(event.target.value)}
+            // A password field turns line breaks into spaces, which silently breaks a key or certificate.
+            onPaste={(event) => {
+              const text = event.clipboardData.getData('text')
+              if (!/[\r\n]/.test(text)) {
+                return
+              }
+              event.preventDefault()
+              // A one-line token copied with its trailing line break is still one line.
+              const oneLine = text.replace(/[\r\n]+$/, '')
+              if (!/[\r\n]/.test(oneLine)) {
+                const { selectionStart, selectionEnd } = event.currentTarget
+                edit(
+                  value.slice(0, selectionStart ?? value.length) +
+                    oneLine +
+                    value.slice(selectionEnd ?? value.length)
+                )
+              } else {
+                setFailure(
+                  t(
+                    'secretRequests.card.multiline',
+                    "The pasted value has line breaks, which this field would drop, so it wasn't pasted. Give a key or certificate on one line, such as base64-encoded."
+                  )
+                )
+              }
+            }}
           />
           {failure ? (
             <p className="text-xs text-destructive">{failure}</p>
