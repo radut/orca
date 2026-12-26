@@ -20,6 +20,7 @@ export function NativeChatHostSwitchSetting({
     | 'nativeChatResumeWorkOnRestart'
     | 'nativeChatAutoContinueAfterUsageLimit'
     | 'nativeChatIdleCompaction'
+    | 'nativeChatAutoResurrect'
     | 'nativeChatBackgroundCompaction'
     | 'nativeChatClaudeArtifactTool'
     | 'nativeChatAgentAutoRestart'
