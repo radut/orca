@@ -145,6 +145,14 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
     byName,
     envByName
   )
+  // A pod an earlier step closed whose delete or clean did not happen (a failed sync, a step that
+  // threw) and that this plan keeps takes work again; a deleted pod is no longer observed.
+  const going = new Set([...plan.delete.map((d) => d.name), ...plan.free])
+  for (const pod of observed.pods) {
+    if (!going.has(pod.name)) {
+      reopenPodHost(envByName.get(pod.name) ?? '')
+    }
+  }
   const freed = await freePlannedPods(runtime, state.freeing, plan.free, envByName)
   const deleteVolumes = volumesToDelete({
     result: observed,

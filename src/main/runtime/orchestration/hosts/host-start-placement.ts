@@ -139,9 +139,8 @@ export async function placeBySelector(
         throw placementRefused(`${projectFull}.`, undefined, true)
       }
       // Waiting for the step may have aged the reports: ask again any host whose report is old.
-      // Pods of on-demand pools being deleted or wiped take nothing new.
-      const fresh = (await refreshedInStep(runtime, hosts)).filter(
-        (host) => !isPoolPodClosing(host.environmentId)
+      const fresh = (await refreshedInStep(runtime, hosts)).map((host) =>
+        isPoolPodClosing(host.environmentId) ? { ...host, closing: true } : host
       )
       const request = {
         selector,
