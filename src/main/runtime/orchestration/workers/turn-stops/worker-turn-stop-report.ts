@@ -1,4 +1,4 @@
-import { workerTurnStopFacts } from './worker-turn-stop-facts'
+import { workerTurnStopPayload } from './worker-turn-stop-facts'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { dispatchReportMailbox } from '../reports/dispatch-report-mailbox'
 import { hasOutboundCoordinatorReport } from '../../db/messages/dispatch-outbound-coordinator-report'
@@ -151,7 +151,8 @@ export function workerTurnStopDispatchId(target: WorkerTurnStopDispatch): string
 }
 
 /** Waiting on mail or a live background task, or a clean finish that already reported or rests on its
- *  own question, rejected report or helpers, is deliberate. A failed request a chat showed never is. */
+ *  own question, rejected report, helpers or running parent worker, is deliberate. A failed request a
+ *  chat showed never is. */
 export function isDeliberateRest(
   db: OrchestrationDb,
   target: WorkerTurnStopDispatch,
@@ -180,7 +181,8 @@ export function isDeliberateRest(
       (db.questions.awaitsAnswerToLatestQuestion(dispatchId) ||
         rejectedReportInTurn(db, dispatchId, stop.turnStartedAt) ||
         hasOutboundCoordinatorReport(db, target, stop) ||
-        (target.kind === 'local' && db.dispatchLookup.hasOpenHelperDispatch(dispatchId))))
+        (target.kind === 'local' && db.dispatchLookup.hasOpenHelperDispatch(dispatchId)) ||
+        db.dispatchLookup.hasRunningAttachedParent(dispatchId)))
   )
 }
 
@@ -196,13 +198,7 @@ export function sendWorkerReport(
 ): boolean {
   const dispatchId = workerTurnStopDispatchId(target)
   const subject = describeStopSubject(stop)
-  const payload = {
-    dispatchId,
-    handle: stop.from,
-    ...workerTurnStopFacts(db, dispatchId, stop),
-    ...(stop.closedBy ? { closedBy: stop.closedBy } : {}),
-    ...(stop.approval ? { approval: stop.approval } : {})
-  }
+  const payload = workerTurnStopPayload(db, dispatchId, stop)
   // A worker_done its Run home has not acknowledged yet is still a report.
   if (target.kind === 'remote' && db.relayReports.hasPendingFederatedWorkerReport(dispatchId)) {
     return false
