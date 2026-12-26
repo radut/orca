@@ -162,9 +162,12 @@ export class ClaudeRuntimeAuthService {
   async removeAccountFolder(
     accountId: string,
     target: ClaudeAccountSelectionTarget,
-    verifiedWslHome?: string
+    verifiedWslHome?: string | null
   ): Promise<ClaudeAccountFolderRemoval> {
     const wsl = this.wslRouteFor(target)
+    if (!wsl && verifiedWslHome === null) {
+      return 'unchecked'
+    }
     if (!wsl) {
       const keychainLeft = await this.router.removeAccount(accountId).catch((error: unknown) => {
         // The account stays: write its checked route over the refusal the failed removal left.
