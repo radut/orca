@@ -3001,6 +3001,16 @@
           "label": "Large chat history",
           "description": "Suggest deleting chats with their workspace when history takes up too much space."
         }
+      },
+      "contextWindowAlert": {
+        "label": "Context window nearly full",
+        "description": "Alert once when a chat’s context use reaches this share. Only for agents that report it.",
+        "off": "Off",
+        "search": {
+          "context": "context",
+          "tokens": "tokens",
+          "compact": "compact"
+        }
       }
     },
     "automaticUpdates": {
@@ -29125,7 +29135,12 @@
     "agentTaskComplete": {
       "fallbackBody": "{{agentLabel}} {{statusText}}."
     },
-    "agentFallback": "Agent"
+    "agentFallback": "Agent",
+    "contextWindow": {
+      "status": "context {{percent}}% full",
+      "compact": "Run /compact in the chat to free space.",
+      "newChat": "Wrap up or start a new chat soon."
+    }
   },
   "sessionSearch": {
     "panel": {
