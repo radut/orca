@@ -16,6 +16,7 @@ In a Claude or Antigravity structured chat, type `/usage` to see the account and
 - A warning chip when you cross 80% of a limit.
 - Provider credit balances when the provider reports one — Claude usage credits, OpenCode Zen balance, and Codex credits — alongside the usage limits. A provider that returns no balance reads as unavailable rather than zero.
 - Today's estimated spend for supported API-key logins, when usage tracking is enabled in **Settings → Stats & Usage**. Claude and Codex logins on WSL are excluded. If today's usage has no known price, the chip can show tokens instead.
+- Warnings at 70% and 85% of an optional [monthly spend cap](#monthly-spend-caps) for API-key logins.
 
 ## How it works
 
@@ -73,3 +74,7 @@ On the companion app, open the host **Accounts** screen for the same switcher/us
 ## Estimated cost (Stats)
 
 The Stats breakdown may show **estimated cost** for known model families, including Claude Opus 5.5, Fable 5.1, and Codex GPT-5.6 and GPT-6 Astra, Sol, and Luna. Orca uses a local price table, not a live bill from the provider. **• inferred pricing** marks an estimate where Orca inferred the model. A Codex cost marked **• excludes unpriced models** leaves those models out of the estimate; the Overview also flags a partial total. Prefer the provider console for authoritative spend.
+
+## Monthly spend caps
+
+Under **Settings → Stats & Usage → Monthly spend caps**, set an optional monthly cap in USD for Claude, Codex, or OpenCode. A cap applies to API-key logins whose status-bar chip shows estimated spend, using the same local price estimate. When this calendar month's estimate passes 70% and then 85% of the cap, Orca shows one warning for each threshold per month, and the chip's amount turns yellow, then red. Hover the chip to see the month's estimate against the cap. Changing a cap allows these warnings to fire again. Caps only warn; Orca never stops or slows agents. Empty a field to remove its cap. Caps are separate from bot budgets.
