@@ -20,6 +20,8 @@ import {
   queuedMessageReturnedNotice,
   type QueuedMessageCard
 } from '../../../../../../src/shared/agent-session/view/structured-agent-session-queued-cards'
+import { readScheduledSendHold } from '../../../../../../src/shared/agent-session/requests/agent-session-scheduled-send'
+import { mobileScheduledSendCaption } from './mobile-scheduled-send-caption'
 // The shared projection decides each card's hold; this layer words it for the phone.
 
 export type MobileQueuedMessageCard = QueuedMessageCard & {
@@ -49,6 +51,9 @@ function queuedMessageCardCaption(
         : mobileAgentSessionWriteNoticeText(notice, t, hostUpdate)
     }
     case 'paused':
+      if (readScheduledSendHold(card.pausedReason)) {
+        return mobileScheduledSendCaption(card.pausedReason, t)
+      }
       // Absent or unknown (newer host) marker: a plain pause, promising no release rule.
       if (card.pausedReason !== QUEUED_MESSAGE_PAUSED_SEND_FAILED) {
         return t('chat.queuedMessages.pausedState', 'Paused')
