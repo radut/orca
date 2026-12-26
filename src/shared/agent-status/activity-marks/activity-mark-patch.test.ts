@@ -8,7 +8,8 @@ import {
 const EMPTY: ActivityMarks = {
   acknowledgedAgentsByPaneKey: {},
   activityClearedAtByPaneKey: {},
-  manuallyUnreadTurnsByPaneKey: {}
+  manuallyUnreadTurnsByPaneKey: {},
+  snoozedAtByPaneKey: {}
 }
 const NOW = 1_000
 
@@ -42,7 +43,7 @@ describe('applyActivityMarkPatch', () => {
       NOW
     )
     expect(marks).toEqual({
-      acknowledgedAgentsByPaneKey: {},
+      ...EMPTY,
       activityClearedAtByPaneKey: { p: 200 },
       manuallyUnreadTurnsByPaneKey: { p: 450 }
     })
