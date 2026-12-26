@@ -8558,11 +8558,7 @@
           "55f75628c0": "Le cartelle dei progetti sul disco non vengono eliminate.",
           "removeContainedProjects_one": "Rimuovi {{count}} progetto contenuto",
           "removeContainedProjects_other": "Rimuovi {{count}} progetti contenuti",
-          "removeContainedProjects_many": "Rimuovi {{count}} progetti contenuti",
-          "deleteGroupDescription": "Elimina <name>{{name}}</name>.",
-          "moreProjects_one": "+{{count}} in più",
-          "moreProjects_other": "+{{count}} in più",
-          "moreProjects_many": "+{{count}} in più"
+          "removeContainedProjects_many": "Rimuovi {{count}} progetti contenuti"
         },
         "ProjectGroupNameDialog": {
           "d99a034073": "Annulla",
@@ -14947,7 +14943,7 @@
           "updateServerDefaults": "Aggiorna questo server per configurare le impostazioni predefinite di visibilità."
         },
         "EphemeralVmCleanupStopDialog": {
-          "title": "Interrompere la pulizia?",
+          "title": "Interrompere la pulizia di {{name}}?",
           "description": "La VM potrebbe restare in esecuzione e generare costi. Puoi riprovare la pulizia più tardi.",
           "cancel": "Continua la pulizia",
           "stopping": "Interruzione…",
@@ -17277,7 +17273,6 @@
                 "line": {
                   "total": {
                     "chip": {
-                      "daa8e8e59b": "{{value0}} righe aggiunte, {{value1}} righe eliminate",
                       "8a9b97b666": "Righe aggiunte: {{value0}}",
                       "52c366d88d": "Righe eliminate: {{value0}}",
                       "4c1f70ba92": "{{value0}} — codice di test: {{value1}} righe aggiunte, {{value2}} righe eliminate",
@@ -20502,7 +20497,6 @@
           "2faecab10b": "Esegui ora",
           "13118faadf": "Progetto sconosciuto",
           "73f630b49d": "Annulla",
-          "1e2e41392f": "Non chiedere più",
           "19a6e30eae": "Aggiorna automazioni",
           "77c2778945": "Automazioni",
           "e1bf9b1512": "L’area di lavoro non è disponibile.",
@@ -20525,8 +20519,6 @@
           "2430fecf53": "Scegli un luogo di esecuzione e inserisci un prompt prima di salvare.",
           "376631ef2b": "Riprendi",
           "b457436d6a": "Metti in pausa",
-          "8500baacb4": "origine esterna",
-          "36f71740a7": "Area di lavoro selezionata",
           "cd8397cc32": "Nuova area di lavoro a ogni esecuzione",
           "paused": "In pausa",
           "missingWorkspace": "Area di lavoro mancante",
@@ -20546,7 +20538,7 @@
           "ownerChanged": "Questa automazione ha cambiato host. Aggiorna e riprova.",
           "setupSkippedChanged": "Setup non eseguito: il branch di questa esecuzione ha comandi di setup in orca.yaml diversi da quelli approvati quando l’automazione è stata salvata. Salva di nuovo l’automazione per controllare i comandi attuali.",
           "deleteAutomationDescription": "Elimina <name/> e la sua cronologia delle esecuzioni. Le aree di lavoro create dalle esecuzioni precedenti non vengono eliminate.",
-          "deleteExternalAutomationDescription": "Elimina <name/> da <provider/> su <host/>.",
+          "deleteExternalAutomationDescription": "Da {{provider}} su {{host}} · {{schedule}}",
           "runUsageSummaryTokens_one": "{{cost}} stimati · {{tokens}} token",
           "runUsageSummaryTokens_other": "{{cost}} stimati · {{tokens}} token",
           "runUsageSummaryTokens_many": "{{cost}} stimati · {{tokens}} token"
