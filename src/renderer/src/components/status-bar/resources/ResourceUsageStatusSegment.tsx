@@ -86,11 +86,7 @@ export const ResourceUsageStatusSegment = React.memo(
           {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
           className="flex h-[min(40rem,var(--radix-popover-content-available-height))] w-[26rem] max-w-[calc(100vw-2rem)] flex-col"
           onOpenAutoFocus={(event) => event.preventDefault()}
-          onCloseAutoFocus={(event) => {
-            if (takeChatOpenedClose()) {
-              event.preventDefault()
-            }
-          }}
+          onCloseAutoFocus={(event) => takeChatOpenedClose() && event.preventDefault()}
           // Why: activating a tab focuses xterm's DOM node; Radix would read that as focus-outside and close. Outside-click and Escape still close.
           onFocusOutside={(event) => event.preventDefault()}
           onInteractOutside={(event) => {
