@@ -8,6 +8,12 @@ export function WorkspaceStatusFilterSwitches({ model, label }: WorkspaceOptionP
   const t = useMobileTranslation()
   const { filters, workspaceStatuses } = model.view
   const hidden = filters.hiddenWorkspaceStatusIds
+  const listed = new Set(workspaceStatuses.map((status) => status.id))
+  // A status hidden elsewhere (a paired host's column) keeps a switch, named by its id, so it can be shown again.
+  const switches = [
+    ...workspaceStatuses,
+    ...[...new Set(hidden)].filter((id) => !listed.has(id)).map((id) => ({ id, label: id }))
+  ]
   return (
     <>
       <SwitchRow
@@ -16,7 +22,7 @@ export function WorkspaceStatusFilterSwitches({ model, label }: WorkspaceOptionP
         onChange={(next) => model.settings.setFilter('hideWorkspacesByStatus', next)}
       />
       {filters.hideWorkspacesByStatus &&
-        workspaceStatuses.map((status) => {
+        switches.map((status) => {
           const statusLabel = translateWorkspaceStatusLabel(status, t)
           return (
             <SwitchRow
