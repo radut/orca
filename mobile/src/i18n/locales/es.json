@@ -1142,6 +1142,7 @@
       "windowWeekly": "semanal",
       "windowWeeklyModel": "semanal del modelo",
       "switchAccount": "Cambiar de cuenta",
+      "switchAgent": "Cambiar de agente",
       "accounts": "Cuentas",
       "accountUnavailable": "Este chat no se puede mover a otra cuenta. Transfiérelo a otro agente.",
       "metaReset": "Restablecido",
