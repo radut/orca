@@ -43,7 +43,20 @@ import { getWorktreeCreatePrefetchGitOptions } from '../../workspaces/execution-
 import { projectGroupHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
 
 /** The commands clients run in a workspace: files, Git, reviews and Linear. */
+import { resolveTuiAgentLaunchArgs } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
+import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
+
 export abstract class RuntimeWorkspaceCommands extends RuntimeHostServices {
+  /** The launch args a fresh terminal worker of this agent gets here, permission mode included. */
+  hostAgentLaunchArgs(agent: TuiAgent): string {
+    return resolveTuiAgentLaunchArgs(agent, this.requireStore().getSettings())
+  }
+
+  /** Where this host puts worktrees, for the free-disk figure placement reads; unset reads home. */
+  readWorktreeRoot(): string | undefined {
+    return this.store?.getSettings?.().workspaceDir || undefined
+  }
+
   protected abstract hydrateHeadlessMobileSessionTabsFromWorkspaceSession(
     worktreeId?: string,
     options?: { force?: boolean }
