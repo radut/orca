@@ -1,7 +1,6 @@
 import { orderMainWorktreeFirst } from '../../../../src/shared/sidebar-list/sections/section-order'
 import { withFolderWorkspacesLast } from './folder-workspace-lane-order'
-import { prepareNameSearchQuery } from '../../../../src/shared/palette-match/name-search-match'
-import { placeholderProjectRepos } from './placeholder-project-repos'
+import { searchWorkspaceList } from './workspace-list-typo-search'
 import {
   buildWorktreeOccurrencePlan,
   type WorktreeOccurrenceSection
@@ -116,18 +115,32 @@ export function buildMobileWorkspacePlan({
     lineageStores,
     listedFilterIds
   )
-  const listRows = (rowFilters: FilterState, rowSearch = '') =>
+  const listRows = (rowFilters: FilterState) =>
     filterWorktreesWithTagger(
       worktrees,
       rowFilters,
-      rowSearch,
+      null,
       repoHostIdByRepoId,
       hiddenProjects,
       childrenByParentIdentity,
       groupSearch.matchesRow,
       withDefaultWorkspaceStatuses(workspaceStatuses)
     )
-  const { rows: filtered, tagFilterHidden } = listRows(filters, search)
+  const {
+    found: { rows: filtered, tagFilterHidden },
+    placeholderRepos
+  } = searchWorkspaceList({
+    search,
+    worktrees,
+    filters,
+    repoHostIdByRepoId,
+    hiddenProjects,
+    childrenByParentIdentity,
+    workspaceStatuses: withDefaultWorkspaceStatuses(workspaceStatuses),
+    repos: projectCatalog.repos,
+    listedFilterIds,
+    groupSearch
+  })
   const hiddenRows = phoneHiddenRowChecks(repoHostIdByRepoId, hiddenProjects)
   // Same Recent ranking as the desktop: a hidden default-branch checkout's chats still count.
   const unfiltered = listRows({ ...filters, hideDefaultBranchWorkspace: false }).rows
@@ -174,15 +187,8 @@ export function buildMobileWorkspacePlan({
           childrenByParentIdentity,
           hiddenRows.isHidden
         )
-        const representedRepoIds = new Set(worktrees.map((w) => w.repoId))
         const placeholderRepoIds = withoutUnlistedHostPlaceholders(
-          placeholderProjectRepos(
-            projectCatalog.repos,
-            representedRepoIds,
-            listedFilterIds,
-            prepareNameSearchQuery(search),
-            groupSearch.matchedGroupIds
-          ),
+          placeholderRepos,
           folderLane.projectRows,
           (w) => folderLane.groupingRootOf(w).repoId,
           projectCatalog.unlistedHostIds,
