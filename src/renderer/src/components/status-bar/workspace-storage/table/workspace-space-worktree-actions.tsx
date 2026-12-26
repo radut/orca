@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Ellipsis, FolderSearch, Trash2 } from 'lucide-react'
+import { Ellipsis, FolderSearch, PackageMinus, Trash2 } from 'lucide-react'
 import type { WorkspaceSpaceWorktree } from '../../../../../../shared/workspace-disk-space/workspace-space-types'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger
 } from '../../../ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip'
+import { openReinstallableFoldersDialog } from '../reinstallable/reinstallable-folders-dialog'
 
 type WorkspaceSpaceWorktreeActionProps = {
   worktree: WorkspaceSpaceWorktree
@@ -43,6 +44,13 @@ export function WorkspaceSpaceWorktreeMenuItems({
       >
         <FolderSearch className="size-3.5" />
         {getRevealInFileManagerLabel(t)}
+      </Item>
+      <Item
+        disabled={worktree.isFolder}
+        onSelect={() => openReinstallableFoldersDialog([worktree])}
+      >
+        <PackageMinus className="size-3.5" />
+        {t('workspaceSpace.reinstallable.menu', 'Free reinstallable folders…')}
       </Item>
       <Item variant="destructive" disabled={!canDelete} onSelect={onDelete}>
         <Trash2 className="size-3.5" />

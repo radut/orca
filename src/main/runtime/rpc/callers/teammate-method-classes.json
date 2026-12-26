@@ -1430,6 +1430,8 @@
     "workspaceSpace.cancel",
     "workspaceSpace.getCachedAnalysis",
     "workspaceSpace.getAnalysisPage",
+    "workspaceSpace.listReinstallableFolders",
+    "workspaceSpace.freeReinstallableFolders",
     "worktree.persistSortOrder",
     "worktree.releaseBotHome",
     "worktree.resolveCallerParent",

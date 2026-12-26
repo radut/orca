@@ -16,6 +16,7 @@ import type { AgentSessionRpcResults } from './structured-agent-session/agent-se
 import type { TerminalRpcResults } from './terminal/terminal-rpc-results'
 import type { WorkspaceCleanupRpcResults } from './workspace-cleanup/workspace-cleanup-rpc-results'
 import type { WorktreeRpcResults } from './workspaces/worktree-rpc-results'
+import type { WorkspaceSpaceRpcResults } from './workspace-space/workspace-space-rpc-results'
 
 /**
  * What this version's host answers, checked against its handlers in rpc-result-type-parity.ts.
@@ -38,4 +39,5 @@ export type RpcResultByMethod = AccountRpcResults &
   SshRpcResults &
   TerminalRpcResults &
   WorkspaceCleanupRpcResults &
-  WorktreeRpcResults
+  WorktreeRpcResults &
+  WorkspaceSpaceRpcResults
