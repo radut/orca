@@ -1,4 +1,3 @@
-import { STAGED_FILE_SAVE_METHODS } from '../../../../shared/file-write/staged-file-save'
 import { MOBILE_AI_VAULT_RPC_METHODS } from './runtime-rpc-mobile-ai-vault-methods'
 import { MOBILE_AGENT_SESSION_RPC_METHODS } from './runtime-rpc-mobile-agent-session-methods'
 import { PAIRED_DESKTOP_METHODS } from './runtime-rpc-mobile-paired-desktop-methods'
@@ -11,38 +10,11 @@ import { MOBILE_ORCA_ACCOUNT_RPC_METHODS } from './runtime-rpc-mobile-orca-accou
 import { MOBILE_PROJECT_RPC_METHODS } from './runtime-rpc-mobile-project-methods'
 import { MOBILE_TERMINAL_RPC_METHODS } from './runtime-rpc-mobile-terminal-methods'
 import { DEFAULT_SCOPE_HOST_METHODS } from './runtime-rpc-mobile-tracker-methods'
+import { MOBILE_TASK_FILE_RPC_METHODS } from './runtime-rpc-mobile-task-file-methods'
 
 // Execution-host routes follow the configured target; paired-desktop routes stay with the relaying Mac;
 // default-scope-host routes follow the target, else the Mac's default host. This table also defines mobile allowlisting.
 export type MobileRpcMethodRoute = 'execution-host' | 'paired-desktop' | 'default-scope-host'
-
-const taskFileMethods = [
-  'files.createFile',
-  'files.list',
-  'files.open',
-  'files.pathsExist',
-  'files.read',
-  'files.readChunk',
-  'files.readDir',
-  'files.readDocPreview',
-  'files.readPreview',
-  'files.resolveTerminalPath',
-  'files.search',
-  'files.searchPaths',
-  // Upload into a workspace folder (files.upload.staged.v1) and oversized text saves (files.mobile-write-staged.v1).
-  'files.uploadBegin',
-  'files.uploadCommit',
-  ...Object.values(STAGED_FILE_SAVE_METHODS),
-  'files.stat',
-  'files.writeIfUnchanged',
-  // The Files browser's New Folder, Rename, Duplicate and Delete on the workspace's host; no-clobber, and
-  // owner-fenced like files.createFile. Gated on files.mobile-explorer-mutations.v1. Delete is permanent.
-  'files.copy',
-  'files.createDir',
-  'files.delete',
-  'files.rename'
-] as const
-export const MOBILE_TASK_FILE_METHODS: ReadonlySet<string> = new Set(taskFileMethods)
 
 export const EXECUTION_HOST_METHODS = [
   ...MOBILE_ORCA_ACCOUNT_RPC_METHODS,
@@ -95,7 +67,7 @@ export const EXECUTION_HOST_METHODS = [
   'clipboard.commitImageUpload',
   'clipboard.saveImageAsTempFile',
   'clipboard.startImageUpload',
-  ...taskFileMethods,
+  ...MOBILE_TASK_FILE_RPC_METHODS,
   'files.browseServerDir',
   'files.openDiff',
   'files.readChatImage',
