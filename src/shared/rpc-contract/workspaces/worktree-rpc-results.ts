@@ -55,6 +55,7 @@ export type WorktreeRpcResults = {
   'worktree.resolveCallerParent': CallerParent | { reason: string }
   'worktree.resolveMrBase': MrStartPoint | { error: string }
   'worktree.resolvePrBase': GitHubPrStartPoint | { error: string }
+  'worktree.restore': { warning?: string }
   'worktree.rm': RuntimeWorktreeRemoveResult
   'worktree.runApprovedSetup': RunApprovedWorktreeSetupResult
   'worktree.set': { worktree: WorktreeWithLineage; warnings?: WorkspaceStatusWarning[] }

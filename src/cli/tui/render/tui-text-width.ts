@@ -104,12 +104,6 @@ export function truncateToWidth(text: string, width: number, ellipsis = '…'): 
   }
   return room >= 0 ? out + ellipsis : out
 }
-
-export function padToWidth(text: string, width: number): string {
-  const cut = truncateToWidth(text, width)
-  return cut + ' '.repeat(Math.max(0, width - textWidth(cut)))
-}
-
 /** Wraps one paragraph to `width` cells, breaking at spaces when it can. */
 export function wrapToWidth(text: string, width: number): string[] {
   if (width <= 0) {

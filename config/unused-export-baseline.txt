@@ -72,6 +72,8 @@ connector-webhook-contract.ts WebhookCallStartConflict
 connector-webhook-contract.ts WebhookCallStartSettled
 connector-webhook-contract.ts WebhookNoticeCondition
 connector-webhook-contract.ts webhookRuleBytes
+coordinator-replica-status.ts setCoordinatorReplicaStatusProvider
+credential-gateway-push-events.ts onGatewayPush
 daemon-preflight-guard.ts allObservedMatchIncumbent
 declarative-renderer.ts OrcaPanelContext
 declarative-renderer.ts OrcaPanelModule
@@ -195,7 +197,6 @@ slack-place.ts slackPlaceOf
 store-identity-churn-probe.ts armStoreIdentityChurnProbe
 store-identity-churn-probe.ts disarmStoreIdentityChurnProbe
 store-identity-churn-probe.ts readStoreIdentityChurnReport
-structured-agent-launch-composition.test-support.ts createAcpStructuredLaunchResolver
 structured-agent-launch-composition.test-support.ts createCodexStructuredLaunchResolver
 structured-agent-launch-composition.test-support.ts createPiRpcLaunchResolver
 structured-agent-session-account-move-queue.ts checkMoveWork
@@ -235,6 +236,7 @@ terminal-worker-restart-resume.ts RESTART_RESUME_REOPEN_WAIT_MS
 testing-host.ts MockHostError
 testing-panel.ts StoredValue
 testing-plugin-data.ts MockPluginData
+turn-snapshot-hooks.ts onTurnSnapshot
 use-mcp-host-workspaces.ts useMcpHostWorkspacesLoading
 use-native-chat-media-viewer-focus.ts nominateNativeChatMediaViewerReplacement
 use-phone-bot-item-question-steps.ts useBotItemHeldAnswers
@@ -252,6 +254,10 @@ windows-cmd-shim-bodies.ts REAL_AGENT_BROWSER_CMD
 windows-cmd-shim-bodies.ts REAL_PNPM_CMD
 worker-model-wait-stalls.ts workerModelWaitStallCount
 worker-output-archive.ts WorkerOutputArchiveCaptureKind
+worker-review-grants.ts installWorkerReviewPolicySource
+worker-review-policy-change.ts setRemoteWorkerReviewPolicy
+worker-review-policy-host.ts dispatchReviewPolicy
+worker-review-policy-host.ts onWorkerReviewPolicyChange
 workspace-layout-disk-fields.ts UnwrittenLayoutSource
 workspace-layout-partition-merge.ts partialReloadDeltaLogSize
 workspace-terminal-host-authority.ts AuthorityInputKeysAreComplete
