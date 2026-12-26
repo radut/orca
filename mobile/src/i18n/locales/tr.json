@@ -79,7 +79,8 @@
       "failed": "Hesap değiştirilemedi",
       "header": "{{agent}} hesap değiştirme",
       "accountNumber": "Hesap {{n}}",
-      "convertHelp": "Sohbetler seçili hesaba geçer; terminaller aracı yeniden başladığında onu kullanır."
+      "convertHelp": "Sohbetler seçili hesaba geçer; terminaller aracı yeniden başladığında onu kullanır.",
+      "convertHelpClaude": "Sohbetler seçilen hesaba geçer ve çalışan terminaller bir sonraki isteklerinden itibaren onu kullanır. Claude Code'un gösterdiği hesap yeniden başlatıldığında güncellenir."
     }
   },
   "agentHistory": {
