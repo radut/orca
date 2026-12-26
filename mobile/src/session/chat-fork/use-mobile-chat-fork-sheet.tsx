@@ -58,7 +58,8 @@ export function useMobileChatForkSheet(input: {
     async (
       agent: TuiAgent,
       target: ChatForkRunTarget,
-      forkFrom: StructuredAgentSessionForkSource
+      forkFrom: StructuredAgentSessionForkSource,
+      retry?: () => void
     ): Promise<void> => {
       const current = latestController.current
       // The sheet's own paths beside this chat, and a new worktree's prompts, close it first; a fork
@@ -71,6 +72,8 @@ export function useMobileChatForkSheet(input: {
       setBusy(keepOpen)
       if (!keepOpen) {
         close()
+        // A long chat's copy takes a while; its reply's Fork button spins until it ends.
+        current.feedback.showToast(chatForkCopy.forking(TUI_AGENT_DISPLAY_NAMES[agent]), 3000)
       }
       try {
         await runChatFork(
@@ -92,7 +95,8 @@ export function useMobileChatForkSheet(input: {
             showToast: current.feedback.showToast
           },
           target,
-          forkFrom
+          forkFrom,
+          retry
         )
       } catch (error) {
         // runChatFork reports its own launch outcomes; a throw past it is a plain failure.
@@ -137,7 +141,7 @@ export function useMobileChatForkSheet(input: {
       const kind = target.path === 'recap' ? 'recap' : target.path === 'relay' ? 'relay' : 'copy'
       const started = fork.forkWith(
         message,
-        (_agent, forkFrom) => runHere(agent, target, forkFrom),
+        (_agent, forkFrom, retry) => runHere(agent, target, forkFrom, retry),
         kind
       )
       if (!started) {
