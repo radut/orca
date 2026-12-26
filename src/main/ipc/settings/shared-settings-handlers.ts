@@ -10,6 +10,7 @@ import {
   sharedCodexServersEnabled,
   withEffectiveSharedCodexServersSetting
 } from '../../codex/app-server/shared-servers/codex-shared-server-rollout'
+import { showManagedDisabledAgents } from '../../orca-profiles/managed-policy/managed-runtime-policy'
 import { keepMainRecordedPREntries } from '../../github/pull-requests/refresh/main-recorded-pr-entries'
 import type { Store } from '../../persistence/loading-store/store'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
@@ -24,10 +25,12 @@ export function settingsChangedPayload(
   updates: Partial<GlobalSettings>,
   settings: GlobalSettings
 ): Partial<GlobalSettings> {
-  return 'experimentalSharedCodexServers' in updates ||
+  const codexUpdates =
+    'experimentalSharedCodexServers' in updates ||
     'experimentalSharedCodexServersUserSet' in updates
-    ? { ...updates, experimentalSharedCodexServers: sharedCodexServersEnabled(settings) }
-    : updates
+      ? { ...updates, experimentalSharedCodexServers: sharedCodexServersEnabled(settings) }
+      : updates
+  return codexUpdates.disabledTuiAgents ? showManagedDisabledAgents(codexUpdates) : codexUpdates
 }
 
 /** Registers the settings and GitHub cache IPC that main and the backend answer identically. */
@@ -42,7 +45,7 @@ export function registerSharedSettingsHandlers(
     while (pendingRailSaves.size) {
       await Promise.allSettled(pendingRailSaves)
     }
-    return withEffectiveSharedCodexServersSetting(store.getSettings())
+    return showManagedDisabledAgents(withEffectiveSharedCodexServersSetting(store.getSettings()))
   }
 
   registrar.handle('settings:get', async () => {

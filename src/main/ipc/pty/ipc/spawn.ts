@@ -15,6 +15,7 @@ import { isActiveManagedAuthBlocked } from '../../../orca-profiles/cloud-auth/ac
 import { isDeferredDaemonInitPending } from '../../../daemon/providers/lifecycle/daemon-provider-state'
 import { isHostStoppingOrShuttingDown } from '../../../startup/quit/host-shutdown-state'
 import { LocalPtyHostShuttingDownError } from '../provider/local-startup-promises'
+import { assertCallerAgentLaunchAllowed } from '../../../agent-launch/managed-permission-launch-refusal'
 
 function hasSavedOwner(deps: PtySpawnIpcDeps, args: PtySpawnIpcArgs): boolean {
   const key = resolveEarlyPaneKey(args)
@@ -33,6 +34,7 @@ export function installPtySpawnIpcHandler(deps: PtySpawnIpcDeps): void {
     if (isActiveManagedAuthBlocked()) {
       throw new Error('Sign in is required by your organization before starting terminals.')
     }
+    assertCallerAgentLaunchAllowed(args, process.platform)
     const execute = async (): Promise<Awaited<ReturnType<typeof runPtyIpcSpawn>>> => {
       const mayAttach = (id: string) => mayAttachPty(deps, event, id, args)
       const sessionId = normalizePtySpawnSessionId(args.sessionId)
