@@ -83,8 +83,10 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
     params: WorkerMoveTargetsParams,
     handler: async (_params, { runtime }) => {
       refuseWhenWorkerFleetOff(runtime, 'Moving a worker')
-      const { listWorkerMoveTargets } = await import('./worker-move-target-list')
-      return { targets: await listWorkerMoveTargets(runtime) }
+      const { listWorkerMoveTargets, listWorkerStartPools } =
+        await import('./worker-move-target-list')
+      // Pools ride along for the dock's "New worker in pool": the same answer, one call.
+      return { targets: await listWorkerMoveTargets(runtime), pools: listWorkerStartPools(runtime) }
     }
   })
 ]

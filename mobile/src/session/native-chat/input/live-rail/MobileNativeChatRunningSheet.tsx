@@ -1,18 +1,21 @@
 import { createContext, use, useContext, useMemo, type ReactNode } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
 import { ListGroup, SectionHeader } from '../../../../components/list/ListGroup'
+import { ListRow } from '../../../../components/list/ListRow'
+import { Plus } from 'lucide-react-native'
 import { MobilePendingButton } from '../../../../components/controls/MobilePendingButton'
-import { MobileNativeChatStopCircle, STOP_CIRCLE_SIZE } from './MobileNativeChatStopCircle'
+import { MobileNativeChatStopCircle } from './MobileNativeChatStopCircle'
 import { MobileAgentIcon } from '../../../../components/icons/MobileAgentIcon'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
-import { feedback, radii, spacing } from '../../../../theme/mobile-theme'
+import { radii, spacing } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { mobileAgentChildRowText } from '../../../../worktree/agent-lineage/mobile-agent-child-row-text'
 import { MobileNativeChatChecklist } from '../tasks/MobileNativeChatTaskList'
 import { MobileNativeChatWorkflowRows } from './MobileNativeChatWorkflowRows'
+import { ROW_PAD, Row, SLOT, WorkerMoveButton } from './MobileNativeChatRunningSheetRow'
 import { ElapsedTime, SheetClock } from './mobile-native-chat-running-sheet-clock'
 import { BackgroundTaskKindIcon } from '../tasks/BackgroundTaskKindIcon'
 import { mobileBackgroundTaskSay } from '../tasks/mobile-background-task-copy'
@@ -27,15 +30,11 @@ import {
   liveRailOnlyFinished,
   liveRailPlanDone,
   liveRailWorkerFailed,
+  liveRailWorkerMovable,
   type LiveRailTask,
   type LiveRailWork,
   type LiveRailWorker
 } from './mobile-native-chat-live-rail-model'
-
-const SLOT = 20
-const ROW_PAD = spacing.lg
-const TIME_WIDTH = 48
-const BUTTON_WIDTH = STOP_CIRCLE_SIZE
 
 type SheetContent = {
   onClose: () => void
@@ -49,6 +48,8 @@ type SheetContent = {
   /** Whether the host takes a Stop for one task; a nested row's stored canStop isn't enough. */
   supportsTaskStop: boolean
   onOpenWorker: ((dispatchId: string, name: string) => void) | null
+  onMoveWorker: ((worker: LiveRailWorker) => void) | null
+  onNewWorker: (() => void) | null
 }
 
 type Props = {
@@ -100,7 +101,9 @@ function RunningSheetContent(): React.JSX.Element {
     onStopTask,
     offersStopAll,
     supportsTaskStop,
-    onOpenWorker
+    onOpenWorker,
+    onMoveWorker,
+    onNewWorker
   } = useRunningSheet()
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
@@ -121,7 +124,7 @@ function RunningSheetContent(): React.JSX.Element {
     )
   ]
   const workerRow = (worker: LiveRailWorker, settled: boolean) => (
-    <WorkerRow key={worker.id} worker={worker} settled={settled} onOpenWorker={onOpenWorker} />
+    <WorkerRow key={worker.id} {...{ worker, settled, onOpenWorker, onMoveWorker }} />
   )
   const plan = work.plan
   const onlyFinished = liveRailOnlyFinished(work)
@@ -213,6 +216,17 @@ function RunningSheetContent(): React.JSX.Element {
             </ListGroup>
           </>
         ) : null}
+        {onNewWorker ? (
+          <View style={styles.newWorker}>
+            <ListGroup>
+              <ListRow
+                title={t('components.native-chat.workerDock.newWorker', 'New worker')}
+                leading={<Plus size={16} color={colors.textPrimary} strokeWidth={2} />}
+                onPress={onNewWorker}
+              />
+            </ListGroup>
+          </View>
+        ) : null}
         {offersStopAll ? (
           <MobilePendingButton
             label={t('chat.liveRail.stopAll', 'Stop all')}
@@ -269,11 +283,13 @@ function TaskRow({
 function WorkerRow({
   worker,
   settled,
-  onOpenWorker
+  onOpenWorker,
+  onMoveWorker
 }: {
   worker: LiveRailWorker
   settled: boolean
   onOpenWorker: SheetContent['onOpenWorker']
+  onMoveWorker: SheetContent['onMoveWorker']
 }) {
   const t = useMobileTranslation()
   const { dispatchId, name } = worker
@@ -285,7 +301,11 @@ function WorkerRow({
       detailTone={worker.question ? 'amber' : settled ? 'red' : null}
       time={worker.startedAt && !settled ? <ElapsedTime startedAt={worker.startedAt} /> : null}
       onPress={onOpenWorker && !worker.question ? () => onOpenWorker(dispatchId, name) : undefined}
-      button={null}
+      button={
+        onMoveWorker && liveRailWorkerMovable(worker) ? (
+          <WorkerMoveButton worker={worker} onMove={onMoveWorker} />
+        ) : null
+      }
     />
   )
 }
@@ -305,96 +325,11 @@ function taskClock(
   return settledAt !== undefined ? liveRailClock(settledAt - firstObservedAt) : null
 }
 
-/** One line of the sheet: glyph, name over detail, time, then the button column every row keeps. */
-function Row({
-  glyph,
-  title,
-  detail,
-  detailTone = null,
-  time,
-  button,
-  indent = 0,
-  onPress
-}: {
-  glyph: ReactNode
-  title: string
-  detail: string | null
-  detailTone?: 'amber' | 'red' | null
-  time: ReactNode
-  button: ReactNode
-  indent?: number
-  onPress?: () => void
-}): React.JSX.Element {
-  const styles = useThemedStyles(stylesSheet)
-  const words = (
-    <View style={styles.words}>
-      <Text style={styles.title} numberOfLines={2}>
-        {title}
-      </Text>
-      {detail ? (
-        <Text
-          style={[
-            styles.detail,
-            detailTone === 'amber' && styles.amber,
-            detailTone === 'red' && styles.red
-          ]}
-          numberOfLines={1}
-        >
-          {detail}
-        </Text>
-      ) : null}
-    </View>
-  )
-  return (
-    <View style={[styles.row, indent > 0 && { paddingLeft: ROW_PAD + indent * spacing.lg }]}>
-      <View style={styles.slot}>{glyph}</View>
-      {onPress ? (
-        <Pressable
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.words, pressed && styles.pressed]}
-          onPress={onPress}
-        >
-          {words}
-        </Pressable>
-      ) : (
-        words
-      )}
-      <Text style={styles.time} importantForAccessibility="no" accessibilityElementsHidden>
-        {time ?? ''}
-      </Text>
-      <View style={styles.button}>{button}</View>
-    </View>
-  )
-}
-
 const stylesSheet = themedStyleSheet((colors) => ({
   scroll: { flexGrow: 0 },
   // The drawer already holds its content on the 16 pt edges.
   content: { paddingBottom: spacing.xl },
-  row: {
-    minHeight: 60,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingLeft: ROW_PAD,
-    paddingRight: spacing.md,
-    paddingVertical: spacing.sm
-  },
-  slot: { width: SLOT, alignItems: 'center' },
-  words: { flex: 1, minWidth: 0 },
-  pressed: { opacity: feedback.pressedOpacity },
-  title: { color: colors.textPrimary, fontSize: 16, lineHeight: 21, fontWeight: '500' },
-  detail: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
-  amber: { color: colors.statusAmberText },
-  red: { color: colors.statusRed },
-  time: {
-    width: TIME_WIDTH,
-    textAlign: 'right',
-    color: colors.textMuted,
-    fontSize: 14,
-    fontVariant: ['tabular-nums']
-  },
-  button: { width: BUTTON_WIDTH, alignItems: 'center' },
+  newWorker: { paddingTop: spacing.md },
   plan: { paddingHorizontal: ROW_PAD, paddingVertical: spacing.sm },
   note: {
     color: colors.textMuted,

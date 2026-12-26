@@ -3,6 +3,8 @@ import { nativeChatAppearanceStyle } from '../../../appearance/native-chat-appea
 import { NativeChatBackgroundTasksStatus } from '../NativeChatBackgroundTasksStatus'
 import { NativeChatWorkerDockFrame } from './NativeChatWorkerDockFrame'
 import type { WorkerDockRowView } from './WorkerDockRow'
+import { WorkerDockStartContext, type WorkerDockStart } from './worker-dock-move'
+import { WorkerDockNewWorkerDialog } from './WorkerDockNewWorker'
 import { useWorkerDockFailureFocusHandoff, WorkerDockFailureStrip } from './WorkerDockFailureStrip'
 import type { WorkerDockFailure } from './use-worker-dock-owner-actions'
 import { useState, type ReactNode } from 'react'
@@ -302,10 +304,27 @@ const placed = [
   worker(7, 'ORCA-24', 'Profile the build', 'running', 2, {
     progressNote: 'Timing the renderer bundle',
     progressUpdatedAt: minutes(1),
-    where: { kind: 'pool', name: 'pool-member-7' }
+    where: { kind: 'pool', name: 'pool-member-7', pool: 'k8s' }
   })
 ]
+const starter: WorkerDockStart = {
+  loadPools: async () => ['k8s'],
+  start: async () => {}
+}
 export const openPlaces360 = defineFixture({
   width: 360,
-  render: () => <div className="pt-[200px]">{dock(true, placed)}</div>
+  render: () => (
+    <WorkerDockStartContext.Provider value={starter}>
+      <div className="pt-[230px]">{dock(true, placed)}</div>
+    </WorkerDockStartContext.Provider>
+  )
+})
+export const newWorkerInPool = defineFixture({
+  width: 560,
+  render: () => (
+    <WorkerDockStartContext.Provider value={starter}>
+      <div className="h-[340px]" />
+      <WorkerDockNewWorkerDialog onClose={() => {}} />
+    </WorkerDockStartContext.Provider>
+  )
 })
