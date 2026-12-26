@@ -205,6 +205,8 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends RuntimePane
           worker?.assertCreate()
         }
         assertCreate()
+        // A chat stays a chat: the new terminal keeps the pane's view, as changed during the stop if its tab is left.
+        const viewMode = (this.paneTerminalTab(pty.worktreeId, tabId, leafId) ?? shownTab)?.viewMode
         const prompt = (manual ? !manual.busy : stopResult.keptOldAccount)
           ? undefined
           : session.followupPrompt
@@ -244,7 +246,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends RuntimePane
             launchRuntime: resume.launchRuntime,
             ...(resumed ? { resumeProviderSession: resumed.providerSession } : {}),
             spawnIntent: 'user-resume',
-            ...(shownTab?.viewMode ? { viewMode: shownTab.viewMode } : {}),
+            ...(viewMode ? { viewMode } : {}),
             presentation: 'background',
             identity: { tabId, leafId },
             ...(seedCapture.historySeed ? { historySeed: seedCapture.historySeed } : {}),
