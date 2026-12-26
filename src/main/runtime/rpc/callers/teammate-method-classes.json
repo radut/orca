@@ -926,6 +926,8 @@
     "claudePlugins.list",
     "claudePlugins.listAvailable",
     "claudePlugins.run",
+    "claudeSettings.editUser",
+    "claudeSettings.readUser",
     "clientWrite.answer",
     "computer.capabilities",
     "computer.click",
