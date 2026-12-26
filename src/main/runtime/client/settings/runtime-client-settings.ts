@@ -18,8 +18,6 @@ import { normalizeDefaultWorktreeHostId } from '../../../../shared/execution-hos
 import { getDefaultWorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { projectChatPreferences } from '../../agent-session/launch/runtime-native-chat-preference-events'
 import { nativeChatLinksBareGitHubReferences } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
-import { normalizeDesktopTerminalScrollbackRows } from '../../../../shared/terminal/replay/terminal-scrollback-policy'
-import { TERMINAL_DEFAULT_WORD_SEPARATOR } from '../../../../shared/terminal/input/terminal-word-separator'
 import type { TerminalQuickCommand } from '../../../../shared/terminal/quick-commands/terminal-quick-command-types'
 import { hermesLaunchNeedsPlugin } from '../../../hermes/hermes-arguments-profile'
 import { normalizePRAutoRefreshCadence } from '../../../../shared/source-control/hosted-review/review-refresh-policy'
@@ -46,6 +44,7 @@ import { normalizeNewTabMenuLayout } from '../../../../shared/new-tab-menu/new-t
 import { projectSourceControlLaunchRecipes } from './runtime-client-source-control-ai-projection'
 import * as hookReconcile from './runtime-client-settings-hook-reconcile'
 import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
+import { projectTerminalClientSettings } from './runtime-client-terminal-settings'
 import { trackAutomaticAccountSwitchingSettingUpdate } from '../../../telemetry/automatic-account-switch-limit-telemetry'
 
 export class RuntimeClientSettingsController {
@@ -83,15 +82,7 @@ export class RuntimeClientSettingsController {
       agentDefaultEnv: launchProfile.agentDefaultEnv,
       agentStatusHooksEnabled: settings.agentStatusHooksEnabled !== false,
       claudeSubagentNavigationEnabled: settings.claudeSubagentNavigationEnabled !== false,
-      // Mobile honors this Copy option; absence from older hosts means on (#19770).
-      terminalCopyTrimsGutter: settings.terminalCopyTrimsGutter !== false,
-      // Mobile honors Scroll to Bottom on Input; absence from older hosts means on.
-      terminalScrollOnUserInput: settings.terminalScrollOnUserInput !== false,
-      // Phones size their terminal scrollback and word selection the way this desktop's terminals do.
-      terminalScrollbackRows: normalizeDesktopTerminalScrollbackRows(
-        settings.terminalScrollbackRows
-      ),
-      terminalWordSeparator: settings.terminalWordSeparator ?? TERMINAL_DEFAULT_WORD_SEPARATOR,
+      ...projectTerminalClientSettings(settings),
       defaultTaskSource: settings.defaultTaskSource ?? 'github',
       defaultTaskViewPreset: settings.defaultTaskViewPreset ?? 'issues',
       visibleTaskProviders: settings.visibleTaskProviders ?? [...TASK_PROVIDERS],
