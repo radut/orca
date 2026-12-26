@@ -8,10 +8,8 @@ import type { BrowserNetworkExecutionHost } from '../../../../shared/browser/cli
 import type { BrowserSessionTabSelectionOptions } from '../../browser/tabs/browser-tab-create-publication'
 import type { BrowserOwnerWindowTarget } from '../../browser/commands/browser-command-contracts'
 import type { PtyLivenessVerdict } from '../../../../shared/terminal/pty/lifecycle/pty-liveness-verdict'
-import type {
-  RuntimeTerminalClose,
-  RuntimeTerminalRead
-} from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type { RuntimeTerminalClose } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type { RuntimeTerminalRead } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { ExactWorkerProviderSession } from '../../../../shared/orchestration/workers/orchestration-worker-output'
 import type { RuntimeProviderSnapshotReadOptions } from '../output/provider-snapshot-read-options'
 import { OrcaRuntimeWithFitOverrideListeners } from '../lifecycle/terminal-view-resources'
@@ -165,6 +163,8 @@ export abstract class OrcaRuntimeWithTerminalDrivers extends OrcaRuntimeWithFitO
 
   serveBrowserPageNavigated(page: ServeBrowserPageState): void {
     this.serveBrowserTabs.navigated(page)
+    // A phone drawing the tab itself gets no screencast; the tab list is how it learns the page's address.
+    this.notifyMobileSessionTabsChanged(page.worktreeId)
   }
 
   protected readonly edgeCommands = new RuntimeEdgeCommandController({
