@@ -68,8 +68,8 @@ export abstract class RuntimePaneRestarts extends OrcaRuntimeWithMobileSessionTa
     getStore: () => this.store,
     resolveLaunchScope: (...scope) => this.resolveTerminalWorkspaceLaunchScope(...scope),
     resolveResumeCommand: (...resume) => this.resolveMobileSessionResumeCommand(...resume),
-    resolveFreshCommand: (workspace, agent) =>
-      this.resolveMobileSessionTerminalCommand(workspace, { agent }),
+    resolveFreshCommand: (workspace, opts) =>
+      this.resolveMobileSessionTerminalCommand(workspace, opts),
     resolveLaunchRuntime: (workspace, agent) => this.resolveAgentLaunchRuntime(workspace, agent)
   })
 

@@ -28,7 +28,6 @@
 3 src/renderer/src/components/agent/AgentSettingsDialog.tsx:wildcard
 1 src/renderer/src/components/native-chat/messages/actions/native-chat-terminal-fork-launch.ts:wildcard
 1 src/renderer/src/components/native-chat/messages/actions/native-chat-worktree-fork.ts:wildcard
-1 src/renderer/src/hooks/ipc-events/terminal/pane-agent-restart-ipc-bridge.ts:wildcard
 1 src/renderer/src/lib/agent-session/launch/routing/agent-menu-launch-facts.ts:wildcard
 3 src/renderer/src/components/agent/launch-menu/agent-menu-shortcut-labels.ts:wildcard
 1 src/renderer/src/components/agent/launch-menu/custom-acp-agent-menu-items.tsx:wildcard
@@ -425,7 +424,6 @@
 1 src/renderer/src/components/terminal-pane/account-restart/CodexRestartChip.tsx:wildcard
 1 src/renderer/src/components/terminal-pane/account-restart/detached/codex-detached-pane-restart-scheduler.ts:wildcard
 1 src/renderer/src/components/terminal-pane/account-restart/use-ready-pane-account-restarts.ts:wildcard
-1 src/renderer/src/components/terminal-pane/agent-exit/use-terminal-agent-exit.ts:wildcard
 1 src/renderer/src/components/terminal-pane/chat/TerminalPaneNativeChatPortal.tsx:wildcard
 1 src/renderer/src/components/terminal-pane/chat/TerminalPaneResumeInChatButton.tsx:wildcard
 1 src/renderer/src/components/terminal-pane/chat/use-terminal-pane-chat-projection.ts:wildcard
