@@ -23,15 +23,11 @@ export type RestartedPaneRowsHost = {
 export class RestartedPaneRows {
   constructor(private readonly host: RestartedPaneRowsHost) {}
 
-  wasActive(worktreeId: string, tabId: string, leafId: string) {
-    return (
-      this.host.snapshots
-        .get(worktreeId)
-        ?.tabs.some(
-          (t) =>
-            t.type === 'terminal' && t.parentTabId === tabId && t.leafId === leafId && t.isActive
-        ) === true
-    )
+  terminalTab(worktreeId: string, tabId: string, leafId: string) {
+    const tab = this.host.snapshots
+      .get(worktreeId)
+      ?.tabs.find((t) => t.type === 'terminal' && t.parentTabId === tabId && t.leafId === leafId)
+    return tab?.type === 'terminal' ? tab : undefined
   }
 
   // Left as a slept pane is: its next view starts it afresh and resumes the conversation.

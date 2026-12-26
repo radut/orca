@@ -242,6 +242,7 @@ export type RuntimeClientSettingsUpdate = Pick<
   | 'machineName'
   | 'nativeChatPermissionMode'
   | 'botFollowUps'
+  | 'nativeChatAgentAutoRestart'
   | 'nativeChatQueueFollowUps'
   | 'nativeChatCiResultLines'
   | 'prAutoRefresh'
