@@ -52,8 +52,8 @@ export function contributionKeys(note: DiffComment): string[] {
 }
 
 /**
- * Removes from a note the findings a delivered snapshot showed: the same revision whose joined list
- * changed since capture, or a note handed over from it later in its chain. Others' findings stay.
+ * Removes from a note the findings a delivered snapshot showed: the joined ones of any snapshot of
+ * the same note, the own one only from the same revision or a note handed over later in its chain.
  */
 function withoutDeliveredContributions(
   note: DiffComment,
@@ -74,9 +74,12 @@ function withoutDeliveredContributions(
       tag.handOver !== undefined &&
       chainRoot(snapshot) === tag.handOver.root &&
       (sent?.handOver?.count ?? 0) < tag.handOver.count
-    if (sent && (sameRevision || laterInChain)) {
+    if (!sent || !(snapshot.id === note.id || laterInChain)) {
+      continue
+    }
+    sent.also?.forEach((entry) => delivered.add(contributionKey(entry, snapshot)))
+    if (sameRevision || laterInChain) {
       delivered.add(contributionKey(primaryContribution(snapshot, sent), snapshot))
-      sent.also?.forEach((entry) => delivered.add(contributionKey(entry, snapshot)))
       primarySent ||= sameRevision || note.updatedAt === undefined
     }
   }
@@ -113,7 +116,8 @@ function groupBy(
 
 /**
  * The delivery cleanup each client and the host apply alike, indexed once so whole lists stay linear:
- * `apply` gives the list once the snapshots leave it, `touches` whether a note would change.
+ * `apply` gives the list once the snapshots leave it, `touches` whether a note would change, `cleaned`
+ * what one note becomes.
  */
 export function createDeliveredCleanup(snapshots: readonly DiffCommentDeliverySnapshot[]) {
   const byId = groupBy(snapshots, (snapshot) => snapshot.id)
@@ -143,7 +147,8 @@ export function createDeliveredCleanup(snapshots: readonly DiffCommentDeliverySn
         return left ? [left] : []
       })
     },
-    touches: (note: DiffComment): boolean => cleaned(note, new Set()) !== note
+    touches: (note: DiffComment): boolean => cleaned(note, new Set()) !== note,
+    cleaned
   }
 }
 
