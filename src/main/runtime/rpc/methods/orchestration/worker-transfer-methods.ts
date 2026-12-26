@@ -224,7 +224,7 @@ export const ORCHESTRATION_WORKER_TRANSFER_METHODS = [
       // Every worker it names that runs here is of that Run: never a record about another Run's.
       const db = ctx.runtime.getOrchestrationDb()
       for (const named of [transfer.fromDispatchId, transfer.toDispatchId]) {
-        if (named && db.getDispatchContextById(named)) {
+        if (named && db.dispatches.getDispatchContextById(named)) {
           requirePeerRun(ctx, named)
         }
       }
