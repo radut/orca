@@ -48,11 +48,13 @@ export type MainLayoutCloseTarget = {
   stopEnded: boolean
   /** 'user' keeps the tab for reopen; a lifecycle close (its terminal ended) does not. */
   recordClose: RuntimeSessionTabCloseReason
+  /** Asked at the layout commit; false keeps the pane and its terminal ('kept'). */
+  stillWanted?: () => boolean
 }
 
 export type MainLayoutClose = {
   /** 'gone': a concurrent close already took the tab or pane, so this one changed nothing. */
-  outcome: 'closed' | 'gone'
+  outcome: 'closed' | 'gone' | 'kept'
   closesTab: boolean
   /** How the addressed terminal's stop ended; NO_STOP with no addressed terminal. */
   addressedStop: ExplicitCloseStop
@@ -118,6 +120,13 @@ export async function closeInMainLayout(
     }
     return refused === null
   }
+  const { stillWanted } = target
+  let kept = false
+  // After the guard: a refused close throws, a no-longer-wanted one keeps the pane.
+  const stillAdmits = (): boolean => {
+    kept = stillWanted ? !stillWanted() : false
+    return !kept
+  }
   const reply = await host.applyLayoutCommand(
     closesTab
       ? {
@@ -134,8 +143,11 @@ export async function closeInMainLayout(
           tabId: target.tabId,
           leafId: target.leafId
         },
-    guard ? { admit: () => admit(guard) } : undefined
+    guard || stillWanted ? { admit: () => (!guard || admit(guard)) && stillAdmits() } : undefined
   )
+  if (kept) {
+    return { outcome: 'kept', closesTab, addressedStop: NO_STOP }
+  }
   if (refused) {
     throw new Error(refused)
   }
