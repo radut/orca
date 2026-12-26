@@ -1960,18 +1960,7 @@
         "saving": "Salvataggio del risultato…",
         "failed": "Non riuscito",
         "unexpected": "Interrotto in modo imprevisto",
-        "stopping": "Interruzione…",
-        "workerCount_one": "{{count}} worker",
-        "workerCount_other": "{{count}} worker",
-        "workerCount_many": "{{count}} worker",
-        "taskCount_one": "{{count}} attività",
-        "taskCount_other": "{{count}} attività",
-        "taskCount_many": "{{count}} attività",
-        "failedCount": "{{count}} falliti",
-        "needsYouCount": "{{count}} da gestire",
-        "runningCount": "{{count}} in esecuzione",
-        "workersRegion": "Worker",
-        "stopOnComputer": "Ferma o rimuovi i worker sul computer su cui sono in esecuzione"
+        "stopping": "Interruzione…"
       },
       "slashCommandDescriptions": {
         "newChat": "Avvia una nuova chat",
@@ -3595,7 +3584,6 @@
     },
     "workerAutoClose": {
       "keepOpen": "Tieni aperto",
-      "running": "Si chiude 2 min dopo la fine",
       "finished": "Si chiude tra {{countdown}}"
     },
     "terminalMoreKeys": {
@@ -4260,14 +4248,7 @@
       "reached": "{{agent}} ha raggiunto il limite di utilizzo.",
       "switchAccount": "Cambia account",
       "accounts": "Account",
-      "accountUnavailable": "Questa chat non può passare a un altro account. Passalo a un altro agente.",
-      "autoContinueCancelFailed": "Impossibile annullare la ripresa automatica. Riprova.",
-      "autoContinueCancel": "Non continuare",
-      "statusResetAt": "Reimpostato alle {{time}}",
-      "statusResetsAt": "Si reimposta alle {{time}}",
-      "statusContinuesShortly": "Orca riprende a breve",
-      "statusContinuesThen": "Orca riprende in quel momento",
-      "statusWontContinue": "Orca non continua in automatico"
+      "accountUnavailable": "Questa chat non può passare a un altro account. Passalo a un altro agente."
     },
     "composerPlaceholder": {
       "waitingForTerminal": "In attesa del terminale…"
