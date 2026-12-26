@@ -3,13 +3,13 @@ import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { ensureDetectedAgentsForWorktree } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 import {
-  nameContinuation,
   notifyDeliveryFailed,
   notifyDeliveryUnconfirmed
 } from './launch-agent-session-continuation-notices'
 
 import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import { useAppStore } from '@/store/index'
+import { nameAgentSessionContinuation } from './agent-session-continuation-name'
 import {
   acquireAgentLaunchChoices,
   AgentLaunchChoiceCancelled
@@ -178,6 +178,10 @@ export async function launchAgentSessionContinuation({
         notifyDeliveryUnconfirmed(label, prompt)
         return
       }
+      // An unsent prompt waits in the composer the launch just revealed; nothing was sent.
+      if (keepPromptUnsent) {
+        return
+      }
       toast.success(
         keepPromptUnsent
           ? translate(
@@ -273,7 +277,7 @@ export async function launchAgentSessionContinuation({
       })
   }
   if (name) {
-    nameContinuation(result, name, executionHostId)
+    nameAgentSessionContinuation(result, name, worktreeId, executionHostId)
   }
 
   if (result.promptDeliveryResult) {
