@@ -21,7 +21,6 @@ import { normalizeDefaultWorktreeHostId } from '../../../../shared/execution-hos
 import { getDefaultWorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { HistoryCleanupSave } from './runtime-client-history-cleanup-save'
 import { projectChatPreferences } from '../../agent-session/launch/runtime-native-chat-preference-events'
-import { nativeChatLinksBareGitHubReferences } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import type { TerminalQuickCommand } from '../../../../shared/terminal/quick-commands/terminal-quick-command-types'
 import { hermesLaunchNeedsPlugin } from '../../../hermes/hermes-arguments-profile'
 import { normalizePRAutoRefreshCadence } from '../../../../shared/source-control/hosted-review/review-refresh-policy'
@@ -133,8 +132,6 @@ export class RuntimeClientSettingsController {
       voice: { enabled: voice?.enabled === true, sttModel: voice?.sttModel ?? '' },
       nativeChatPermissionMode: publishedLegacyChatPermissionMode(settings),
       ...projectChatPreferences(settings),
-      // Phones follow this desktop's choice; absence from older hosts means on.
-      nativeChatLinkBareGitHubReferences: nativeChatLinksBareGitHubReferences(settings),
       hostNotifications: projectHostNotificationSettings(settings.notifications),
       trackerAccountHost: getSettingsFocusedExecutionHostId(settings),
       // Why projected: a paired client's AI buttons start these actions' agents, and must honour
