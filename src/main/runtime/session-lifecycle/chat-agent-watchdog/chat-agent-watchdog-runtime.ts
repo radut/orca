@@ -9,8 +9,11 @@ import type { ChatAgentWatchdogState } from '../../../../shared/native-chat/agen
 import type { RuntimeTerminalAgentStatus } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { ChatAgentWatchdog } from './chat-agent-watchdog'
 import type { ShellCommandFinish } from '../../terminal/output/terminal-transient-facts'
-import type { ChatAgentRestartOutcome, ChatAgentWatchdogPane } from './chat-agent-watchdog-types'
-import type { ChatAgentWatchdogRecord } from './chat-agent-watchdog-types'
+import type {
+  ChatAgentRestartOutcome,
+  ChatAgentWatchdogPane,
+  ChatAgentWatchdogRecord
+} from './chat-agent-watchdog-types'
 import { readKernelOomKillSince } from './chat-agent-oom-probe'
 import { isLocalPtyCensusComplete } from '../../../memory/local-pty-census'
 import { ChatAgentHistoryKeeper } from './chat-agent-history-keeper'
@@ -22,8 +25,10 @@ import { requestChatAgentRestartInWindow } from './chat-agent-window-restart'
 import { cancelRestartOnSession } from './chat-agent-restart-cancels'
 import type { PaneAgentRestartResult } from '../../../../shared/native-chat/agent-presence/pane-agent-restart-contract'
 import { chatAgentClientRestartCheck } from './chat-agent-client-restart'
-import { loadChatAgentWatchdogRecords } from './chat-agent-watchdog-store'
-import { saveChatAgentWatchdogRecords } from './chat-agent-watchdog-store'
+import {
+  loadChatAgentWatchdogRecords,
+  saveChatAgentWatchdogRecords
+} from './chat-agent-watchdog-store'
 
 const HEARTBEAT_MS = 10_000
 
@@ -127,10 +132,7 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithAg
   }
 
   /** A chat send must not reach a shell: refused when this pane's agent is known gone, or just found gone. */
-  async chatSendRefusal(
-    handle: string,
-    chatInput: true | undefined
-  ): Promise<'agent-exited' | undefined> {
+  async chatSendRefusal(handle: string, chatInput: true | undefined) {
     if (chatInput !== true) {
       return undefined
     }
@@ -299,10 +301,7 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithAg
   ): Promise<PaneAgentRestartResult | null> {
     // A serve host has no window: the host restarts the pane itself.
     const windowId = this.graphAuthority.liveWindowId()
-    if (windowId === null) {
-      return null
-    }
-    return requestChatAgentRestartInWindow(windowId, pane, record)
+    return windowId === null ? null : requestChatAgentRestartInWindow(windowId, pane, record)
   }
 
   private async restartChatAgentPane(

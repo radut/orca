@@ -29,25 +29,11 @@ import { MobileSwitch } from '../../../../components/controls/MobileSwitch'
 import { HostUpdateNotice } from '../../../../host-update-notice/HostUpdateNotice'
 import { LEGACY_HOST_PERMISSION_VALUE } from '../../../../../../src/shared/agent-session/options/permissions/structured-agent-session-permission-option'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../../src/shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
-import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 
 export function SessionOptionCaption({ children }: { children: string }): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
   return <Text style={styles.caption}>{children}</Text>
 }
-
-export function SessionOptionLockCaption(): React.JSX.Element {
-  const t = useMobileTranslation()
-  return (
-    <SessionOptionCaption>
-      {t(
-        'chat.sessionOptionPickers.settingsLocked',
-        'Model settings unlock when this turn finishes.'
-      )}
-    </SessionOptionCaption>
-  )
-}
-
 /** One target for the chat's options: the model's name (or a value), with Full access's shield. */
 export function ModelPill({
   primary,
