@@ -40,7 +40,7 @@ import { watchBotSettingsChangeSources } from '../bots/settings/bot-settings-cha
 import type { BotChangeScope } from '../../shared/bots/core/bot-change-scope'
 import type { BotChatTreeIndex } from '../bots/chat-tree/bot-chat-tree-index'
 import { BotChatTreeWorkerCache } from '../bots/chat-tree/bot-chat-tree-worker-cache'
-import { pairedBotRosterCache } from '../bots/hosts/paired-bot-rosters'
+import { pairedBotRosterCacheKeepingCopies } from '../bots/host-bot-copies/host-bot-copy-read'
 import type { DispatchRowNotice } from './orchestration/db/worker-status-notice'
 import { runtimeBotItems } from '../bots/items/runtime-bot-items'
 import { botItemOfReport } from '../bots/items/bot-item-report-fact'
@@ -240,7 +240,7 @@ export abstract class OrcaRuntimeWithBots extends RuntimeWorkspaceCommands {
   }
 
   /** The paired servers' rosters as last read, for an `@` pick and a send that misses here. */
-  readonly pairedBotRosters = pairedBotRosterCache(this)
+  readonly pairedBotRosters = pairedBotRosterCacheKeepingCopies(this)
 
   /** What the work record reads: orchestration, worktrees and the conversation store. */
   private readonly botWorkRuntime: BotWorkRuntime = {
