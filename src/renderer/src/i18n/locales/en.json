@@ -28365,6 +28365,14 @@
         "moreFailures": "…and {{count}} more",
         "addedCount_other": "Added {{count}} files"
       }
+    },
+    "RepositoryDefaultAgentSection": {
+      "title": "Default agent",
+      "description": "New agent tabs, chats and workspaces in this project start with this agent. Picking another agent for one launch still wins.",
+      "keywordAgent": "agent",
+      "keywordDefault": "default agent",
+      "inherit": "Global default",
+      "saveFailed": "Couldn't save the default agent. The Orca on this project's host may need an update."
     }
   },
   "dashboardPopout": {
