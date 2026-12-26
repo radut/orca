@@ -174,6 +174,11 @@ export class RateLimitService {
     return this.parts.selectedAccounts.changeClaudeAccount(...args)
   }
 
+  /** A converted login's link moved: read the host's usage again as an account change. */
+  refreshAfterLinkedAccountChange(provider: 'claude' | 'codex'): void {
+    this.parts.selectedAccounts.changeLinkedAccount(provider)
+  }
+
   refreshClaudeForTarget(...args: Args<Parts['selectedAccounts'], 'refreshClaudeForTarget'>) {
     return this.parts.selectedAccounts.refreshClaudeForTarget(...args)
   }

@@ -81,6 +81,7 @@ export class CodexUsageCycle {
               : fetchCodexRateLimits({
                   codexHomePath,
                   readingAccount: codexHome.readingAccount,
+                  backendUsageOnly: codexHome.backendUsageOnly,
                   networkProxySettings: this.deps.networkProxySettings(),
                   signal: codexSignal
                 })
