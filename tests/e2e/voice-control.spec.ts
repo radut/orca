@@ -1,7 +1,10 @@
-import type { Page } from '@stablyai/playwright-test'
-import { getDefaultVoiceControlSettings, getDefaultVoiceSettings } from '../../src/shared/constants'
-import type { VoiceSettings } from '../../src/shared/speech-types'
-import { expect, test } from './helpers/orca-app'
+import { expect, type Page } from '@stablyai/playwright-test'
+import {
+  getDefaultVoiceControlSettings,
+  getDefaultVoiceSettings
+} from '../../src/shared/orca-profiles/constants'
+import type { VoiceSettings } from '../../src/shared/speech/speech-types'
+import { test } from './desktop/electron-fixtures/orca-app'
 
 // Live layer opt-in, same gating idiom as staging-skill-sharing.spec.ts.
 const RUN_LIVE = process.env.ORCA_E2E_VOICE_LIVE === '1'
@@ -93,6 +96,7 @@ test.describe('voice control (live OpenAI realtime)', () => {
   })
 
   test('reaches live and routes a spoken question through list_agents', async ({ orcaPage }) => {
+    // Why: the opt-in live run waits on real OpenAI realtime round-trips (connect, speech, tool call).
     test.setTimeout(5 * 60_000)
     if (!OPENAI_API_KEY) {
       throw new Error('ORCA_OPENAI_API_KEY is required for the live voice control journey.')

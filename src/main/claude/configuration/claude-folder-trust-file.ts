@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { chmod, lstat, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
-import { posix, resolve, win32 } from 'node:path'
+import { resolve } from 'node:path'
 import '../../filesystem/atomic-file-publication'
 import { renameFileWithWindowsRetryAsync } from '../../../shared/file-write/windows-retry-file-operations'
 import { runSerializedForClaudeConfig, underClaudeConfigLock } from './claude-global-config-lock'
@@ -10,6 +10,7 @@ import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-m
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
 import { isPlainRecord } from '../../../shared/validation/plain-record'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { toClaudeTrustKey, type ClaudeTrustPathStyle } from './claude-trust-key'
 
 export {
   claudeGlobalConfigCandidates,
@@ -17,19 +18,10 @@ export {
   shouldPreferLegacyClaudeConfig
 } from './claude-folder-trust-file-async'
 
-export type ClaudeTrustPathStyle = 'posix' | 'win32'
+export type { ClaudeTrustPathStyle }
+export { toClaudeTrustKey }
 
 type ClaudeFolderTrustOutcome = 'granted' | 'unchanged' | 'missing-config' | 'locked' | 'unreadable'
-
-function pathApi(style: ClaudeTrustPathStyle): typeof posix {
-  return style === 'win32' ? win32 : posix
-}
-
-/** Claude looks up NFC `path.normalize` output, with `/` separators on Windows. */
-export function toClaudeTrustKey(folderPath: string, style: ClaudeTrustPathStyle): string {
-  const normalized = pathApi(style).normalize(folderPath.normalize('NFC'))
-  return style === 'win32' ? normalized.replaceAll('\\', '/') : normalized
-}
 
 type ClaudeGlobalConfigChange =
   | { kind: 'unchanged' }

@@ -33,7 +33,7 @@ export function getUiIntlLocale(): string {
 /** Dates and times in the UI language with the phone's region and clock; pass module-constant options. */
 export function uiDateTimeFormat(
   options: Intl.DateTimeFormatOptions,
-  intlLocale: string = getUiIntlLocale()
+  intlLocale: string
 ): RegionalDateTimeFormat {
   return regionalDateTimeFormat(options, intlLocale)
 }

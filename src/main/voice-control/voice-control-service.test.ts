@@ -147,7 +147,7 @@ function createHarness(overrides: Partial<VoiceControlServiceDeps> = {}) {
     emitAgentActivity: () => {},
     cliCommand: 'orca',
     recordTranscript: () => {},
-    readRecentTranscript: () => [],
+    readRecentTranscript: async () => [],
     createBackend: backend.create,
     createSideband: sideband.create,
     ...overrides
@@ -298,7 +298,7 @@ describe('VoiceControlService', () => {
 
   it('bakes the recent transcript into the session instructions as the coordinator memory', async () => {
     const { service, mintBodies } = createHarness({
-      readRecentTranscript: () => [
+      readRecentTranscript: async () => [
         { ts: Date.UTC(2026, 9, 7, 15, 12), kind: 'user', text: 'clone workato/otto' },
         {
           ts: Date.UTC(2026, 9, 7, 15, 13),

@@ -3979,9 +3979,6 @@
       "ephemeralVmWorktreeCreation": {
         "sparseCheckoutUnsupported": "Le ricette con radice predisposta non supportano lo sparse checkout."
       },
-      "worktreeJumpNavigation": {
-        "filteredNotice": "Questo worktree è nascosto dai filtri della barra laterale. L’area di lavoro è stata aperta, ma non compare in Spaces."
-      },
       "file": {
         "preview": {
           "webClientUnavailable": "Le anteprime dei documenti non sono disponibili nel client web."
@@ -6889,16 +6886,13 @@
             "f85af9cda6": "Istantanee delle risorse e sessioni del terminale non disponibili.",
             "f8e0d794b4": "Il daemon non risponde",
             "59f178fe11": "{{value0}}, daemon non raggiungibile",
-            "21cacb16d1": "· remoto",
             "8a0472ab54": "Impossibile raggiungere {{value0}}: risorse sconosciute.",
-            "1ea066b73f": "Aggiorna {{value0}} per vederne le risorse.",
             "73a3fd68a9": "Comprimi repo",
             "b12e31dfcb": "Espandi repo",
             "d659d71d2d": "Riprendi area di lavoro {{value0}}",
             "bbcd9b7b85": "Comprimi area di lavoro",
             "c4a8968bdd": "Espandi area di lavoro",
             "b10695d6ce": "Termina sessione",
-            "288a4dd177": "Orca",
             "53dd5560ae": "Comprimi Orca",
             "e419d27083": "Espandi Orca",
             "41ae4fa725": "Terminazione…",
@@ -25822,23 +25816,19 @@
         "previewFailed": "Impossibile verificare a quali aree di lavoro corrisponde questa modifica.",
         "pinFailed": "Impossibile mantenere {{name}}.",
         "rules": {
-          "branchNote": "I branch uniti vengono eliminati insieme alla loro area di lavoro. I branch non uniti vengono mantenuti.",
           "recommended": "Consigliata",
           "inactiveDescription": "Nessuna attività da {{count}} giorni.",
           "advancedDescription": "Aree di lavoro delle automazioni e dei worker di orchestrazione",
           "inactiveFor": "Inattiva da",
           "days": "giorni",
           "then": "Poi",
-          "archiveDescription": "Archivia libera spazio su disco e mantiene l’area di lavoro nella barra laterale.",
           "deleteDescription": "Elimina rimuove l’area di lavoro e la sua cartella.",
-          "archive": "Archivia",
           "delete": "Elimina",
           "merged": "Elimina le aree di lavoro unite",
           "mergedDescription": "La pull request è unita e tutto il contenuto dell’area di lavoro vi è incluso.",
           "unchanged": "Elimina le aree di lavoro invariate",
           "unchangedDescription": "Nessun commit oltre il branch predefinito e nessuna modifica.",
           "inactiveCleanUp": "Pulisci le aree di lavoro inattive",
-          "inactive": "Elimina le aree di lavoro inattive",
           "automationRuns": "Elimina le aree di lavoro di automazione terminate",
           "automationRunsDescription": "Aree di lavoro create da un’esecuzione di automazione, a esecuzione terminata.",
           "orchestrationWorkers": "Elimina le aree di lavoro dei worker di orchestrazione rilasciate",
@@ -29030,7 +29020,6 @@
     },
     "resources": "Risorse",
     "ptys": "PTY",
-    "memory": "Memoria",
     "trackedMemoryOfCapacity": "{{tracked}} monitorati su {{capacity}} di RAM fisica",
     "countUnavailable": "numero di terminali non disponibile",
     "openToObserve": "Apri Risorse per osservare le sessioni del terminale.",
