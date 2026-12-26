@@ -19,9 +19,23 @@ export type AiVaultPrepareSessionResumeArgs = Pick<
     fork?: boolean
     /** A copied command has no launch step to pick the account, so it asks for system-home rows too. */
     followSelectedAccount?: boolean
+    /** With fork, a terminal chat's copy stops at this transcript entry (Claude only). */
+    forkThroughEntryId?: string
+    /** With fork, the copy goes where Claude resumes it in this folder (another worktree). */
+    destinationCwd?: string
   }
 
+/** A host that cuts a terminal chat's fork at an entry and places it for another worktree. */
+export const AI_VAULT_TERMINAL_FORK_CUT_CAPABILITY = 'ai-vault.terminal-fork-cut.v1' as const
+
 export const AI_VAULT_CHAT_FORK_SOURCE_CAPABILITY = 'ai-vault.chat-fork-source.v1' as const
+
+/** A host that cuts a Claude chat for another host to fetch (aiVault.exportChatFork and its reads). */
+export const AI_VAULT_CHAT_FORK_EXPORT_CAPABILITY = 'ai-vault.chat-fork-export.v1' as const
+
+/** A host that places a Claude chat sent from another host, and launches it through
+ *  session.tabs.createTerminal's sourceChatImport. */
+export const AI_VAULT_CHAT_FORK_IMPORT_CAPABILITY = 'ai-vault.chat-fork-import.v1' as const
 
 export type AiVaultChatForkSource = Pick<
   AiVaultSession,
