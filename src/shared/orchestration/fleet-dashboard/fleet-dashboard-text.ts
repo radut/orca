@@ -203,6 +203,11 @@ export function fleetEventText(t: FleetTranslate, event: FleetEvent): string {
         to: event.toName ?? here,
         what: event.reason ?? ''
       })
+    case 'space_reclaimed':
+      return t('fleet.event.spaceReclaimed', 'Space freed on {{name}}: {{reason}}', {
+        name,
+        reason
+      })
   }
 }
 
