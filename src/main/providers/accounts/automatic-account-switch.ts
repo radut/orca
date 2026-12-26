@@ -58,6 +58,8 @@ export { sameAutomaticSwitchSettings, type AccountSwitchSettings, type ManagedAc
 export type { AutomaticAccountSwitchCut }
 export type AutomaticAccountSwitchRequest = Omit<HostAutomaticAccountSwitchRequest, 'hostId'> & {
   provider: OrderedAccountProvider
+  /** Cuts whose source limit is recorded but which never move the selection (pinned workspaces). */
+  sourceOnlyCuts?: readonly AutomaticAccountSwitchCut[]
 }
 export type AccountSwitchStatePatch = Pick<
   AutomaticAccountSwitchSettings,
@@ -89,7 +91,7 @@ export const automaticSwitchCutIdentity = (
 ): string => `${id}:${usageLimitContinueIdentity(cut)}`
 
 export async function switchAccountAfterLimit(
-  { provider, cuts, isCurrent, commitAtCut, stop }: AutomaticAccountSwitchRequest,
+  { provider, cuts, isCurrent, commitAtCut, stop, sourceOnlyCuts }: AutomaticAccountSwitchRequest,
   deps: Deps
 ): Promise<AutomaticAccountSwitchResult | undefined> {
   let settings = deps.settings()
@@ -108,13 +110,16 @@ export async function switchAccountAfterLimit(
   let accounts = deps.lane.accounts(settings) ?? []
   const checkHome =
     provider === 'claude' ? (p: string) => timed(hasClaudeNonSubscriptionSettingsEnv(p)) : undefined
-  settings = await recordManagedSourceCooldowns(provider, cuts, after, now, accounts, isCurrent, {
+  // Record verified source cooldowns independently of current selection, backups, or switch outcome.
+  const seen = [...cuts, ...(sourceOnlyCuts ?? [])]
+  settings = await recordManagedSourceCooldowns(provider, seen, after, now, accounts, isCurrent, {
     ...deps,
     skipHome: checkHome && ((p) => checkHome(p).then((r) => !r.ok || r.value))
   })
   after = automaticAccountSwitchAfter(settings, provider)
-  if (after >= now || !deps.canPrepare()) {
-    return stop?.('person_or_newer_work')
+  // With only pinned workspaces' cuts, their limits are recorded and no selection moves.
+  if (cuts.length === 0 || after >= now || !deps.canPrepare()) {
+    return cuts.length === 0 ? undefined : stop?.('person_or_newer_work')
   }
   const id = deps.lane.hostId(settings)
   accounts = deps.lane.accounts(settings) ?? []
