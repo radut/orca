@@ -104,12 +104,15 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends RuntimePane
       if (seedCapture.busy) {
         return refuse(manual ? 'history_unavailable' : 'busy')
       }
-      if (!(await stillCurrentLater(stillCurrent))) {
-        return refuse(manual ? 'foreground_unverified' : 'busy')
-      }
-      // A conversation started outside Orca holds no claim; it may have appeared during that await.
-      if (await liveElsewhere()) {
-        return refuse(manual ? 'shared_session' : 'busy')
+      // Asked together, so neither answer waits out the other's await; a conversation
+      // started outside Orca holds no claim and may have appeared since the first check.
+      const holderAppeared = this.providerSessionHolders.watch(resumed, ownPaneKey)
+      const [wanted, elsewhere] = await Promise.all([
+        stillCurrentLater(stillCurrent),
+        liveElsewhere()
+      ])
+      if (!wanted || elsewhere) {
+        return refuse(manual ? (wanted ? 'shared_session' : 'foreground_unverified') : 'busy')
       }
       const checkBeforeStop = (): AgentPaneRestartRefusal | null => {
         if (isHostStoppingOrShuttingDown() || this.ptyController !== ptyController) {
@@ -134,7 +137,9 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends RuntimePane
         if (manual && !this.isRestoredPaneBoundTo(paneRef, ptyId)) {
           return 'saved_layout_differs'
         }
+        // A holder that appeared during the concurrent checks was not in their sample.
         return (
+          (holderAppeared() ? (manual ? 'shared_session' : 'busy') : null) ??
           this.paneRestartAdmission.refusalBeforeStop(current) ??
           manual?.beforeStop() ??
           (beforeStop(current) ? null : 'busy')
@@ -206,7 +211,9 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends RuntimePane
         }
         assertCreate()
         // A chat stays a chat: the new terminal keeps the pane's view, as changed during the stop if its tab is left.
-        const viewMode = (this.paneTerminalTab(pty.worktreeId, tabId, leafId) ?? shownTab)?.viewMode
+        const viewMode = (
+          this.restartedPaneRows.terminalTab(pty.worktreeId, tabId, leafId) ?? shownTab
+        )?.viewMode
         const prompt = (manual ? !manual.busy : stopResult.keptOldAccount)
           ? undefined
           : session.followupPrompt
