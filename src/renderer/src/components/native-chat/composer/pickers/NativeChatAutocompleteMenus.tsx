@@ -38,13 +38,16 @@ export const NativeChatPickerMenu = memo(function NativeChatPickerMenu({
   activeIndex,
   listboxId,
   onChoose,
-  onRetry
+  onRetry,
+  onReloadSkills
 }: {
   autocomplete: Extract<ComposerAutocomplete, { mode: 'slash' }>
   activeIndex: number
   listboxId: string
   onChoose: (item: NativeChatPickerItem) => void
   onRetry: () => void
+  /** The running agent re-reads skills from disk, as `/reload` does. */
+  onReloadSkills?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   useUiLanguageRevision()
@@ -97,7 +100,7 @@ export const NativeChatPickerMenu = memo(function NativeChatPickerMenu({
           />
         )
       })}
-      {showSkillsHeading ? <PickerGroupHeading kind="skills" /> : null}
+      {showSkillsHeading ? <PickerGroupHeading kind="skills" onReload={onReloadSkills} /> : null}
       {autocomplete.skillStatus === 'loading' ? (
         <PickerStatus busy>
           {t('components.native-chat.composer.loadingSkills', 'Loading skills...')}

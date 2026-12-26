@@ -20,6 +20,7 @@ import type { NativeChatPaneForks } from '@/components/native-chat/messages/acti
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentSessionThreadGoalChange } from '../../../../../../shared/agent-session/thread-goals/agent-session-thread-goal-wire'
 import { translate } from '@/i18n/i18n'
+import { nativeChatSkillReloadCommand } from './native-chat-skill-reload-command'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -141,11 +142,11 @@ export function useNativeChatStructuredComposerTransport(args: {
     hostAgent?.capabilities.mcpServers === true &&
     (props.target.kind === 'local' || remoteManagesMcp)
   const mcpTray = useNativeChatMcpTray(props.sessionId, props.isVisible)
+  // Only hosts that answer agentSession.reloadSkills list the capability.
+  const reloadTarget = hostAgent?.capabilities.reloadSkills === true ? props.target : null
   const { fork, sideChat } = forks
   // Turned off while one shows: the read restarts without asking, and this hides what it held.
-  const showsPromptSuggestions = useAppStoreKey('settings', (settings) =>
-    nativeChatShowsPromptSuggestions(settings)
-  )
+  const showsPromptSuggestions = useAppStoreKey('settings', nativeChatShowsPromptSuggestions)
   return useMemo((): NativeChatStructuredComposerTransport => {
     const threadGoal = controller.threadGoal
     const mcpPanel = managesMcp
@@ -173,6 +174,7 @@ export function useNativeChatStructuredComposerTransport(args: {
             }
           : undefined,
       mcpPanel,
+      reloadSkills: nativeChatSkillReloadCommand(reloadTarget, props.sessionId, controller),
       fork: nativeChatForkCommand({ fork, sideChat }, controller.isWorking, props.agent),
       ...(worktreeId && transportEnabled && canSaveNativeChatMarkdown()
         ? {
@@ -289,6 +291,7 @@ export function useNativeChatStructuredComposerTransport(args: {
     controller,
     managesMcp,
     mcpTray,
+    reloadTarget,
     fork,
     sideChat,
     worktreeId,
