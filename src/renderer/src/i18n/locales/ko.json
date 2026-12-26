@@ -23194,6 +23194,7 @@
         "permissionNextMessage": "{{mode}}은(는) 다음 메시지부터 적용됩니다. 지금 적용하려면 이 응답을 중지하세요.",
         "permissionOwnNextMessage": "{{agent}} 설정은 다음 메시지부터 적용됩니다. 지금 적용하려면 이 응답을 중지하세요.",
         "codexModelRerouted": "Codex가 모델을 전환했습니다: {{from}} → {{to}}.",
+        "handOffToAnotherAgent": "다른 에이전트에게 넘기기…",
         "dshSandboxKept": "이 채팅은 DeepSeek Harness 샌드박스가 켜진 상태로 저장되었으므로 명령과 파일 변경이 샌드박스에서 시작됩니다. 전체 액세스 모드에서는 Orca가 샌드박스 밖에서 실행하는 요청을 자동으로 승인합니다. 샌드박스 없이 작업하려면 새 채팅을 시작하세요."
       },
       "providerFrame": {

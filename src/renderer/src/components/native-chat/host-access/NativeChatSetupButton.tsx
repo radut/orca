@@ -6,6 +6,7 @@ import {
 } from './native-chat-host-setup'
 import { nativeChatSetupAction } from './native-chat-sign-in-notice'
 import { useTranslate } from '../../../i18n/use-translate'
+import { NativeChatDeclinedHandOffButton } from '../messages/notices/NativeChatDeclinedHandOffButton'
 
 export function NativeChatSetupButton({
   failureKind,
@@ -15,6 +16,9 @@ export function NativeChatSetupButton({
   /** The transcript row that reports the failure; a later successful turn resolved it. */
   rowId: string | undefined
 }): React.JSX.Element | null {
+  if (failureKind === 'providerSafetyStopped') {
+    return <NativeChatDeclinedHandOffButton />
+  }
   return isNativeChatSetupFailureKind(failureKind) ? (
     <EligibleNativeChatSetupButton failureKind={failureKind} rowId={rowId} />
   ) : null

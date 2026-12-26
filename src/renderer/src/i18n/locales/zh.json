@@ -23092,7 +23092,8 @@
         "harnessSwitched": "已从 {{from}} 切换到 {{to}}",
         "changedFromCli": "已从命令行更改 · {{when}}",
         "changedInChat": "已在此聊天中更改 · {{when}}",
-        "changedAt": "已更改 · {{when}}"
+        "changedAt": "已更改 · {{when}}",
+        "handOffToAnotherAgent": "交接给另一个智能体…"
       },
       "providerFrame": {
         "byteCount_other": "{{count}} 字节",
