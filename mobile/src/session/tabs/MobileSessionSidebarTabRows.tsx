@@ -12,6 +12,7 @@ import {
   type MobileSessionTabRow
 } from './mobile-session-tab-rows'
 import { MobileSessionTabMark } from './MobileSessionTabMark'
+import { SidebarRowResurrection } from './MobileSessionSidebarResurrection'
 import {
   SIDEBAR_MARK_SIZE,
   SidebarRow,
@@ -74,8 +75,9 @@ function TabRow(props: TabProps) {
         title={isForkedChatTab(row.tab) ? <MobileForkMarkedName name={row.title} /> : row.title}
         unread={row.unread}
       >
-        {/* Only a waiting agent gets a second line: what it asks. */}
+        {/* A waiting agent's second line is what it asks; a down chat's is why and its next try. */}
         {row.group === 'needs-you' ? <SidebarRowAsk row={row} /> : null}
+        <SidebarRowResurrection tab={row.tab} />
       </SidebarRowText>
     </SidebarRow>
   )
