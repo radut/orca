@@ -69,6 +69,7 @@ export function useTerminalPaneProjection({
   const {
     menuAgentSessionId,
     menuAgentIdAvailable,
+    menuChatMovePaneKey,
     chatPane,
     chatPanePtyId,
     chatPaneResolvedAgent,
@@ -113,7 +114,11 @@ export function useTerminalPaneProjection({
       activeAgentId
     },
     chatView: {
-      menuAgentIds: { sessionId: menuAgentSessionId, agentIdAvailable: menuAgentIdAvailable },
+      menuAgentIds: {
+        sessionId: menuAgentSessionId,
+        agentIdAvailable: menuAgentIdAvailable,
+        chatMovePaneKey: menuChatMovePaneKey
+      },
       chatPane,
       chatPanePtyId,
       chatPaneResolvedAgent,
