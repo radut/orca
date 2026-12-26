@@ -84,6 +84,8 @@ If the terminal agent still owns the conversation, Orca asks you to stop or exit
 
 Use **Hand off to agent** in the chat header or the tab's right-click menu to hand the work to another agent. When a Claude or Codex chat reaches a usage limit with a known reset time, **Continue chats automatically when a usage limit resets** is on by default under **Settings → Chat UI → Behavior**. Orca sends a continuation after the reset; choose **Don't continue** on the limit notice to cancel it for that chat. The setting belongs to the host running the agent, and closed chats or sleeping workspaces wait until reopened or awakened. Resets more than 24 hours old require manual continuation.
 
+To keep working on another agent instead, add agents in order under **When a chat hits its usage limit, hand off to** in **Settings → Chat UI → Behavior** (off by default). When a chat stops on a usage limit and no saved account can take it, the host running the chat hands it off once to the first listed agent that is installed and has usage left: it starts that agent in the same workspace with the usual hand-off note, leaves a card in the original chat that opens the new chat (on desktop and the phone), and turns off that chat's continuation at the reset. Orca does not switch back when the limit resets. Bot chats and orchestration workers are never handed off.
+
 ## Switch an existing terminal-backed chat
 
 Structured chat tabs have no in-place terminal view; use **Open a copy in terminal** above instead.
