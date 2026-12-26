@@ -82,7 +82,9 @@ function workerPlaceLabel(t: Translate, worker: LiveRailWorker): string | null {
     case 'local':
       return t('components.native-chat.workerDock.thisComputer', 'This computer')
     case 'pool':
-      return t('components.native-chat.workerDock.poolPod', 'Pool pod')
+      return where.pool
+        ? t('components.native-chat.workerDock.poolNamedPod', '{{pool}} pod', { pool: where.pool })
+        : t('components.native-chat.workerDock.poolPod', 'Pool pod')
     case 'host':
       return where.name ?? t('components.native-chat.workerDock.pairedHost', 'Paired host')
   }
