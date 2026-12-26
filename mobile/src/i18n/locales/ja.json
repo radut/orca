@@ -935,7 +935,6 @@
       "searchModels": "モデルを検索",
       "noModelsMatch": "「{{query}}」に一致するモデルはありません",
       "permissionsLabel": "権限、{{value}}",
-      "settingsLocked": "このターンが完了すると、モデル設定を変更できます。",
       "title": "チャットオプション",
       "agent": "Agent",
       "agentLabel": "Agent、{{value}}"
