@@ -46,7 +46,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
     startServices: (db) => {
       this.bindOrchestrationReaders(db)
       // Recover deadlines armed before a restart.
-      getWorkerTerminalAutoReleaseScheduler(this).rearm()
+      getWorkerTerminalAutoReleaseScheduler(this).rearm({ sweepKeptLimit: true })
       this.continueRestoredWorkerMail(db)
       // No terminal prompt's hold survives a restart; its card must not stay answerable.
       closeOrphanedTerminalApprovals(db)
@@ -89,7 +89,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
     repliesChanged: () => this.agentProjections.orchestrationReply.invalidate(),
     // Paired desktops re-read this host's worker lineage on it, whether a chat or a terminal created the Dispatch.
     lineageChanged: () => this.emitClientEvent({ type: 'agentOrchestrationChanged' }),
-    rearmAutoRelease: () => getWorkerTerminalAutoReleaseScheduler(this).rearm()
+    rearmAutoRelease: (options) => getWorkerTerminalAutoReleaseScheduler(this).rearm(options)
   })
 
   protected readonly chatWorkerModelWait = new ChatWorkerModelWait({
