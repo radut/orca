@@ -23,6 +23,13 @@ describe('orchestration.taskUpdate passive --note and self-dispatch invariants',
     harness.cleanup()
   })
 
+  // Why: a status send ensures the chat host for its bot check; the real one's import and install can outlast the timeout on a loaded runner.
+  function setup() {
+    const state = harness.setup()
+    vi.spyOn(state.runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
+    return state
+  }
+
   function startSupervisedWorker(
     state: ReturnType<typeof harness.setup>,
     handle = WORKER_HANDLE,
@@ -53,7 +60,7 @@ describe('orchestration.taskUpdate passive --note and self-dispatch invariants',
   }
 
   it('allows a coordinator to complete a task it dispatched to itself, refuses coordinator --note, and enforces worker ownership and bounds', async () => {
-    const state = harness.setup()
+    const state = setup()
     const { db, runtime, ctx } = state
     vi.spyOn(runtime, 'getTerminalPaneKey').mockImplementation((handle) => {
       if (handle === 'term_coord') {
