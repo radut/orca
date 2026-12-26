@@ -7,6 +7,7 @@ import {
 } from '../../../../../shared/agent-session/requests/agent-session-scheduled-send'
 import type { QueuedMessageCard } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
 import { QueuedMessageRowTool } from '../queue/NativeChatQueuedMessageRowTools'
+import { readMemoryHold } from '../../../../../shared/agent-session/requests/agent-session-memory-hold'
 import { formatNativeChatSendLaterTime } from './native-chat-send-later-time'
 
 /** The time a card is set to send at, which the host carries in its hold reason. */
@@ -16,11 +17,18 @@ export function queuedMessageCardSchedule(
   return readScheduledSendHold(card.pausedReason)
 }
 
-/** A card set for later reads when it sends, or that its time passed unsent. */
+/** A card set for later reads when it sends, or that its time passed unsent; one held for memory
+ *  says it waits for the host to free memory. */
 export function queuedMessageScheduleCaption(
   card: Pick<QueuedMessageCard, 'pausedReason' | 'hold'>,
   t: Translate = translate
 ): string | null {
+  if (card.hold === 'paused' && readMemoryHold(card.pausedReason)) {
+    return t(
+      'components.native-chat.memoryHold.waiting',
+      'Waiting for memory — Orca sends it once this computer has memory to spare'
+    )
+  }
   const hold = queuedMessageCardSchedule(card)
   if (!hold || (card.hold !== 'paused' && card.hold !== 'sending')) {
     return null
