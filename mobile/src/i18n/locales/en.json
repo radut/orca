@@ -3182,6 +3182,7 @@
     "localPane": {
       "streamFromHost": "Stream from the host instead",
       "loadFailed": "Page did not load: {{error}}",
+      "hostOnly": "This page opens only when streamed from the host",
       "throughHost": "Connect through the host",
       "phoneNetwork": "Connect on the phone's network",
       "fullScreen": "Full screen",
