@@ -192,7 +192,10 @@ export class RuntimeClientSettingsController {
     if (reconcile) {
       await this.reconcileManagedAgentHooks({ hermesOnly: reconcile === 'hermes', heldProof })
     }
-    await this.historyCleanup.save(this.store, updates)
+    const cleanupSave = this.historyCleanup.save(this.store, updates)
+    if (cleanupSave) {
+      await cleanupSave
+    }
     return projectRuntimeClientSettingsUpdateReply(this.get(), updates)
   }
 
