@@ -31,6 +31,8 @@ import { closeOrphanedTerminalApprovals } from '../workers/approvals/terminal-ap
 import { isHostShuttingDown } from '../../../startup/quit/host-shutdown-state'
 import { createRuntimeRestoredMailRedrive } from '../mailbox/notifications/restored-mail-redrive'
 import { ChatWorkerModelWait } from '../workers/turn-stops/chat-worker-model-wait'
+import { noteFlowSessionWorkersChanged, resumeFlowRunsOnce } from '../../../flows/flow-session-hook'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 
 export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWithStateFields {
   abstract readonly agentTransitions: Pick<AgentTransitionDetector, 'subscribe'>
@@ -50,6 +52,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
       this.continueRestoredWorkerMail(db)
       // No terminal prompt's hold survives a restart; its card must not stay answerable.
       closeOrphanedTerminalApprovals(db)
+      resumeFlowRunsOnce(this, () => this.resumeFlowRuns())
     },
     stopDelivery: () => {
       this.restoredMailRedrive.stop()
@@ -83,6 +86,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
     },
     federatedWorkersChanged: (dispatchIds) => this.botFederatedWorkersChanged(dispatchIds),
     sessionWorkersChanged: (sessionId) => {
+      noteFlowSessionWorkersChanged(this, sessionId)
       this.notifier?.orchestrationSessionWorkersChanged?.(sessionId)
       this.emitClientEvent({ type: 'orchestrationSessionWorkersChanged', sessionId })
     },
@@ -174,6 +178,14 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
         kinds: ['workers']
       })
     }
+  }
+
+  /** Saved flows carry on the runs left going; their runner loads only then. */
+  private async resumeFlowRuns(): Promise<void> {
+    const { flowServices } = await import('../../../flows/flow-runtime')
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this abstract base is only ever instantiated as OrcaRuntimeService, its sole concrete subclass.
+    const { runner } = await flowServices(this as unknown as OrcaRuntimeService)
+    await runner.resume()
   }
 
   private bindOrchestrationReaders(db: OrchestrationDb): void {
