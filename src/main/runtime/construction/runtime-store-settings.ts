@@ -4,7 +4,10 @@ import type { RuntimeStoreFleetSettings } from './runtime-store-fleet-settings'
 
 /** The settings the runtime reads through RuntimeStore.getSettings(). */
 export type RuntimeStoreSettings = Partial<
-  Pick<GlobalSettings, 'uiLanguage' | 'customAcpAgents' | 'defaultCustomAcpAgent'>
+  Pick<
+    GlobalSettings,
+    'uiLanguage' | 'customAcpAgents' | 'defaultCustomAcpAgent' | 'botAutoCloseFinishedChats'
+  >
 > & {
   agentCliUpdateMode?: GlobalSettings['agentCliUpdateMode']
   checkAgentCliUpdates?: boolean
