@@ -262,6 +262,7 @@ export function createWebUiApi(): WebUiApi {
     replyAgentPaneActivity: () => {},
     onSplitTerminal: () => noopUnsubscribe,
     onRenameTerminal: () => noopUnsubscribe,
+    onSetTabViewMode: () => noopUnsubscribe,
     onSetPaneTitle: () => noopUnsubscribe,
     onDismissWorkspaceOverlays: () => noopUnsubscribe,
     onFocusTerminal: () => noopUnsubscribe,
