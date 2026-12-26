@@ -2,6 +2,7 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { AgentSessionCommandDetailTuple } from '../../../../../../../shared/agent-session/background-tasks/agent-session-command-details'
 import {
   workerDockKindLabel,
+  workerDockPlaceLabel,
   workerDockSpokenTitle,
   workerDockStateLabel
 } from './worker-dock-labels'
@@ -199,11 +200,13 @@ export const WorkerDockRow = memo(function WorkerDockRow({
         why: row.placement.why
       })
     : ''
+  const place = row ? workerDockPlaceLabel(t, row.where) : ''
   const label = [
     mixed && row ? workerDockKindLabel(t, row.kind) : '',
     row ? workerDockSpokenTitle(row.kind, title) : title,
     row?.kind === 'worker' ? workerDockAgentLabel(row.agent, t) : '',
     workflowSummary ? workflowSummary.spoken : state,
+    place,
     progress,
     failure || (workflow && row?.reason),
     facts,
@@ -214,7 +217,8 @@ export const WorkerDockRow = memo(function WorkerDockRow({
     .join(' · ')
   // The label above always has the state, and says when the note was written.
   const lead = row ? workerDockLineLead(row, state, progressNote) : ''
-  const detail = [lead, failure || doing].filter(Boolean).join(' · ')
+  // Where it runs follows, so every row says which computer it is on.
+  const detail = [lead, failure || doing, place].filter(Boolean).join(' · ')
   const details: WorkerDockRowDetails | null =
     row && !expandedDetail && (detail || facts || (workflow && !treeOpen))
       ? {
@@ -227,7 +231,7 @@ export const WorkerDockRow = memo(function WorkerDockRow({
           doing,
           note: progress,
           failure: failure || (workflow && row.reason) || '',
-          facts,
+          facts: [facts, place].filter(Boolean).join(' · '),
           run: treeOpen ? undefined : workflow
         }
       : null
