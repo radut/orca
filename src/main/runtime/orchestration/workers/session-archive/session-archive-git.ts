@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { rm, stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { copyFile, rm, stat } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
 import { gitExecFileAsync } from '../../../../git/command-runner/git-exec-file'
 import { SESSION_ARCHIVE_BUNDLE_FILE } from './session-archive-manifest'
 
@@ -93,7 +93,13 @@ async function snapshotWorkingTree(
 ): Promise<{ snapshot: string | null; tree: string; excluded: string[] }> {
   const env = { ...process.env, GIT_INDEX_FILE: join(staging, '.snapshot-index') }
   try {
-    await git(cwd, ['read-tree', head], env)
+    const headTree = await git(cwd, ['rev-parse', `${head}^{tree}`])
+    // A copy of the worktree's index keeps what is staged and its file modes, which a
+    // filesystem without an executable bit (Windows) cannot tell again.
+    const staged = await stagedTree(cwd, env)
+    if (staged === null) {
+      await git(cwd, ['read-tree', head], env)
+    }
     const large = await largeUntrackedFiles(cwd)
     const secrets = await listUntracked(
       cwd,
@@ -103,19 +109,62 @@ async function snapshotWorkingTree(
     const skip = excluded.map((path) => `:(exclude,literal)${path}`)
     await git(cwd, ['add', '-A', '--', '.', ...skip], env)
     const tree = await git(cwd, ['write-tree'], env)
-    const headTree = await git(cwd, ['rev-parse', `${head}^{tree}`])
-    if (tree === headTree) {
+    const stagesWork = staged !== null && staged !== headTree
+    if (tree === headTree && !stagesWork) {
       return { snapshot: null, tree, excluded }
     }
-    const snapshot = await git(
-      cwd,
-      ['commit-tree', tree, '-p', head, '-m', 'Orca session snapshot'],
-      { ...env, ...SNAPSHOT_IDENTITY }
-    )
-    return { snapshot, tree, excluded }
+    const commit = (of: string, parents: string[]) =>
+      git(
+        cwd,
+        ['commit-tree', of, ...parents.flatMap((p) => ['-p', p]), '-m', 'Orca session snapshot'],
+        { ...env, ...SNAPSHOT_IDENTITY }
+      )
+    // As git stash: the second parent's tree is the index, absent when nothing was staged.
+    const index = stagesWork ? [await commit(staged, [head])] : []
+    return { snapshot: await commit(tree, [head, ...index]), tree, excluded }
   } finally {
     await rm(env.GIT_INDEX_FILE, { force: true })
   }
+}
+
+/** The staged tree, from a copy of the worktree's index; null without one or while it has conflicts. */
+async function stagedTree(cwd: string, env: NodeJS.ProcessEnv): Promise<string | null> {
+  const indexPath = await gitOrNull(cwd, ['rev-parse', '--git-path', 'index'])
+  if (!indexPath || !env.GIT_INDEX_FILE) {
+    return null
+  }
+  try {
+    await copyFile(resolve(cwd, indexPath), env.GIT_INDEX_FILE)
+    return await git(cwd, ['write-tree'], env)
+  } catch {
+    return null
+  }
+}
+
+// Git for Windows refuses these in a checkout (core.protectNTFS): reserved device names, their
+// characters, and a trailing dot or space.
+const WINDOWS_RESERVED_NAME =
+  /^(?:con|prn|aux|nul|conin\$|conout\$|com[1-9\u00B9\u00B2\u00B3]|lpt[1-9\u00B9\u00B2\u00B3]) *(?:[.:]|$)/i
+// oxlint-disable-next-line no-control-regex -- control characters are what Windows refuses.
+const WINDOWS_REFUSED_CHARACTER = /[\u0000-\u001f<>:"\\|?*]|[. ]$/
+
+function isWindowsUnusablePath(path: string): boolean {
+  return path
+    .split('/')
+    .some(
+      (segment) => WINDOWS_REFUSED_CHARACTER.test(segment) || WINDOWS_RESERVED_NAME.test(segment)
+    )
+}
+
+/** Paths of `commit` a Windows checkout would refuse. */
+export async function windowsUnusablePaths(cwd: string, commit: string): Promise<string[]> {
+  const { stdout } = await gitExecFileAsync(
+    ['ls-tree', '-r', '-z', '--name-only', '--full-tree', commit],
+    { cwd }
+  )
+  return String(stdout)
+    .split('\0')
+    .filter((path) => path !== '' && isWindowsUnusablePath(path))
 }
 
 async function listUntracked(cwd: string, pathspecs: string[] = []): Promise<string[]> {
@@ -211,9 +260,17 @@ export async function applySnapshot(cwd: string, repo: PackedRepo): Promise<void
     throw new Error('The restored worktree is not at the archived head.')
   }
   if (repo.snapshot) {
-    // Two-tree read-tree moves the working tree to the snapshot; the mixed reset keeps it as changes.
+    // Two-tree read-tree moves the working tree to the snapshot.
     await git(cwd, ['read-tree', '-u', '-m', '--end-of-options', repo.head, repo.snapshot])
-    await git(cwd, ['reset', '-q'])
+    const staged = await gitOrNull(cwd, [
+      'rev-parse',
+      '-q',
+      '--verify',
+      `${repo.snapshot}^2^{tree}`
+    ])
+    // Staged work goes back to the index; a snapshot without an index parent leaves it all unstaged.
+    await git(cwd, staged ? ['read-tree', staged] : ['reset', '-q'])
+    await gitOrNull(cwd, ['update-index', '-q', '--refresh'])
   }
 }
 
