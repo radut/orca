@@ -32,6 +32,7 @@ import { windowOwns } from '../session-tabs/person/person-workspace-target'
 
 import { activityMarkRegistryForStore } from './activity-marks/activity-mark-registry'
 import { publishEveryonesActivityMarkChanges } from './activity-marks/teammate-activity-marks'
+import { endStoreSnoozesOnReply } from './activity-marks/snooze-reveal'
 import { ClientHostedBrowserPageSaves } from '../browser/client-pages/client-hosted-browser-page-saves'
 import { RuntimeClientUi } from './runtime-client-ui'
 import type { ActivityMarks } from '../../../shared/agent-status/activity-marks/activity-mark-patch'
@@ -332,6 +333,7 @@ export abstract class RuntimeClientState extends OrcaRuntimeWithPtyController {
         this.agentList.noteMarksChanged(paneKeys ?? null)
       }
     })
+    endStoreSnoozesOnReply(this.store, this)
   }
 
   /** The host's activity marks while no window owns verdicts (not even withheld during reload); null otherwise. */
