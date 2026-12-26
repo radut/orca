@@ -33,10 +33,26 @@ import {
 } from './native-chat/composer/drafts/mobile-created-chat-draft'
 import { readMobileNativeChatItem } from './native-chat/transcript/projection/mobile-native-chat-item-read'
 import {
+  forkMobileStructuredChatIntoWorktree,
+  mobileSubagentForkAvailable,
+  type MobileWorktreeForkMode
+} from './mobile-structured-chat-worktree-fork'
+import { useMobileWorktreeForkRequest } from './native-chat/history/mobile-native-chat-worktree-fork-requests'
+import { useNewWorktreeRuntimeCapabilities } from '../new-workspace/creation/worktree-create-capability'
+import {
+  createdWorkspaceWarning,
+  hostNewWorktreeSessionRoute
+} from '../host-new-worktree-session-route'
+import {
+  useWorkspaceExecutionHost,
+  workspaceRouteHref
+} from '../navigation/workspace-execution-host'
+import {
   MobileNativeChatForkContext,
   useMobileNativeChatFork
 } from './native-chat/history/use-mobile-native-chat-fork'
 import { resolveMobileNativeChatSessionId } from './native-chat/conversation/mobile-native-chat-eligibility'
+import { useMobileChatForkSheet } from './chat-fork/use-mobile-chat-fork-sheet'
 
 export type prepareMessageDraftController = Pick<
   MobileSessionGroups,
@@ -183,9 +199,23 @@ export function MobileNativeChatForkProvider({
       latestController.current.feedback.showToast(mobileCreatedChatDraftBlockedMessage(), 3500)
     }
   }, [controller.route.hostId, worktreeId, draftTarget, tab?.id])
+  const terminal = controller.selection.activeSessionTab?.type === 'terminal'
   const createFork = useCallback(
-    (agent: TuiAgent, forkFrom: StructuredAgentSessionForkSource) =>
-      forkMobileStructuredChat(latestController.current, agent, forkFrom),
+    async (agent: TuiAgent, forkFrom: StructuredAgentSessionForkSource, recap?: string) => {
+      const current = latestController.current
+      // A terminal chat forks into a new terminal resuming a cut copy of its transcript.
+      if (current.selection.activeSessionTab?.type === 'terminal' && !recap) {
+        await current.terminalCreate.handleCreateTerminal(undefined, {
+          sourceChatFork: {
+            sessionId: forkFrom.sessionId,
+            agent,
+            throughEntryId: forkFrom.throughItemId
+          }
+        })
+        return
+      }
+      return forkMobileStructuredChat(current, agent, forkFrom, recap)
+    },
     []
   )
   const createNewChat = useCallback(
@@ -200,6 +230,45 @@ export function MobileNativeChatForkProvider({
     },
     [phoneAttachments, supportsPasteId]
   )
+  const executionHost = useWorkspaceExecutionHost()
+  const { getWorktreeCreateCutoverSupport } = useNewWorktreeRuntimeCapabilities(client, true)
+  const createWorktreeFork = useCallback(
+    (
+      agent: TuiAgent,
+      forkFrom: StructuredAgentSessionForkSource,
+      mode: MobileWorktreeForkMode,
+      recap?: string,
+      openIn?: Parameters<typeof forkMobileStructuredChatIntoWorktree>[0]['openIn']
+    ) => {
+      const current = latestController.current
+      return forkMobileStructuredChatIntoWorktree({
+        mode,
+        recap,
+        openIn,
+        terminal: current.selection.activeSessionTab?.type === 'terminal',
+        sourceLabel: current.selection.activeSessionTab?.title || undefined,
+        client: current.connection.client,
+        sourceWorktreeId: current.route.worktreeId,
+        agent,
+        forkFrom,
+        worktreeCreateIdempotency: getWorktreeCreateCutoverSupport(),
+        showToast: current.feedback.showToast,
+        openWorktree: (worktreeId, name, warning) =>
+          current.route.router.push(
+            workspaceRouteHref(
+              hostNewWorktreeSessionRoute(
+                current.route.hostId,
+                worktreeId,
+                name,
+                createdWorkspaceWarning(warning)
+              ),
+              executionHost
+            )
+          )
+      })
+    },
+    [executionHost, getWorktreeCreateCutoverSupport]
+  )
   const fork = useMobileNativeChatFork({
     client,
     hostCapabilities: controller.connection.hostCapabilities,
@@ -211,8 +280,48 @@ export function MobileNativeChatForkProvider({
     agentWorking: chat.nativeChatTurnActive,
     sessionForkSupport: chat.nativeChatForkSupport,
     createFork,
-    createNewChat
+    createNewChat,
+    terminal
   })
+  const forkSheet = useMobileChatForkSheet({
+    fork,
+    controller,
+    latestController,
+    createFork,
+    createWorktreeFork,
+    executionHost
+  })
+  const { open: openForkSheet } = forkSheet
+  const forkContext = useMemo(() => ({ ...fork, openSheet: openForkSheet }), [fork, openForkSheet])
+  // The header's and tab sheet's fork items open the sheet at their own preset, never a weaker one.
+  const openLatestForkSheet = useCallback(
+    (mode: MobileWorktreeForkMode): boolean => {
+      const honoured =
+        fork.worktreeForkOffered() &&
+        (mode !== 'subagent' ||
+          (latestController.current.selection.activeSessionTab?.type !== 'terminal' &&
+            mobileSubagentForkAvailable(fork.hostCapabilities())))
+      const message = honoured ? fork.latestForkable() : undefined
+      if (message) {
+        openForkSheet(message, mode)
+      }
+      return !!message
+    },
+    [fork, openForkSheet]
+  )
+  const showNothingToFork = useCallback(
+    () =>
+      latestController.current.feedback.showToast(
+        translate('chat.fork.worktree.nothing', 'There’s no response to fork yet.'),
+        3000
+      ),
+    []
+  )
+  useMobileWorktreeForkRequest(
+    { hostId: controller.route.hostId, worktreeId },
+    openLatestForkSheet,
+    showNothingToFork
+  )
   // A fork and its source share a workspace and host.
   const openSource = useMemo(
     () =>
@@ -226,10 +335,11 @@ export function MobileNativeChatForkProvider({
     [client, openNativeSession, worktreeId]
   )
   return (
-    <MobileNativeChatForkContext.Provider value={fork}>
+    <MobileNativeChatForkContext.Provider value={forkContext}>
       <MobileNativeChatForkedFromContext.Provider value={openSource}>
         {children}
       </MobileNativeChatForkedFromContext.Provider>
+      {forkSheet.sheet}
     </MobileNativeChatForkContext.Provider>
   )
 }
