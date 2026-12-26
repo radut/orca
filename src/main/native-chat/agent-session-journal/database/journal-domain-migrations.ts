@@ -10,6 +10,7 @@ import { ensureRewindCheckpointsTable } from '../../checkpoints/rewind-checkpoin
 import { ensureJournalQueueHoldColumns } from './journal-queue-hold-columns'
 import { ensureAgentSessionBackgroundTable } from '../../../runtime/agent-session/records/agent-session-background-meta'
 import { ensureAgentSessionPastConversationsTable } from '../../../runtime/agent-session/records/agent-session-past-conversation-rows'
+import { ensureJournalCardStateTable } from '../card-state/journal-card-state'
 
 export const JOURNAL_DOMAIN_SCHEMA_VERSION = 2
 
@@ -38,6 +39,7 @@ export function migrateJournalDomainSchema(db: Database.Database): void {
   ensureRewindCheckpointsTable(db)
   ensureAgentSessionBackgroundTable(db)
   ensureAgentSessionPastConversationsTable(db)
+  ensureJournalCardStateTable(db)
   ensureJournalRetirePending(db, (run) => runJournalTransaction(db, run))
 }
 
