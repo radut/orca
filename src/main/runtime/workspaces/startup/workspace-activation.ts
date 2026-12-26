@@ -53,6 +53,7 @@ export abstract class OrcaRuntimeWithActivateManagedWorktree extends OrcaRuntime
 
   protected readonly startupPlans = new WorktreeStartupPlans({
     getStore: () => this.store,
+    hostLaunchEnvFor: (agent) => this.accounts.hostLaunchEnvFor(agent),
     resolveLaunchRuntime: (...args) => this.resolveStartupAgentLaunchRuntime(...args)
   })
 
