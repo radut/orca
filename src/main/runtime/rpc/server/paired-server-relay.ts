@@ -11,6 +11,7 @@ import { MobileRelayHostCatalog } from '../../mobile-desktop-relay/mobile-relay-
 import { OnDemandServerWorktreeRows } from '../../mobile-desktop-relay/on-demand-server-worktree-rows'
 import { RelayedPhoneServers } from '../../mobile-desktop-relay/relayed-phone-servers'
 import { RelayedRuntimeClients } from '../../mobile-desktop-relay/relayed-runtime-clients'
+import { readRelayHostBotCounts } from '../../mobile-desktop-relay/mobile-relay-host-descriptions'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { allocateTerminalSubscriptionStreamId } from '../methods/terminal/terminal-subscription-stream-id'
 import type { HostPairingIdentity } from './pairing/host-pairing-identity'
@@ -25,6 +26,7 @@ type PairedServerRelayHost = {
     OrcaRuntimeService,
     | 'activeWorkspaceContext'
     | 'describeRecipeWorkspaceEnvironments'
+    | 'getExistingOrchestrationDbForReceipts'
     | 'getStatus'
     | 'getWorkspaceSessionForHost'
     | 'notifyRelayHostRowsChanged'
@@ -32,6 +34,7 @@ type PairedServerRelayHost = {
     | 'notifyWorktreesChangedForRemoteClients'
     | 'onClientEvent'
     | 'ownershipRows'
+    | 'pairedBotRosters'
     | 'pairedServerRows'
     | 'peekStore'
     | 'readMachineName'
@@ -126,7 +129,8 @@ export class PairedServerRelay {
           ...createRecipeVmRelayLookups(this.host.userDataPath, () =>
             this.host.runtime.peekStore()?.getRepos()
           ),
-          pendingVmCheckouts: () => pendingVmCheckouts.current()
+          pendingVmCheckouts: () => pendingVmCheckouts.current(),
+          hostBotCounts: () => readRelayHostBotCounts(this.host.runtime)
         })
       : null
     this.detachHostChanges?.()

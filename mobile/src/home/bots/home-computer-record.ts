@@ -31,7 +31,8 @@ export function homeComputerProblem(
     return 'update'
   }
   if (answer.kind === 'unreachable') {
-    return 'unreachable'
+    // A down server its desktop knows holds no bots says nothing (`holdsNoBots`).
+    return own || entry.knownBots !== 0 ? 'unreachable' : null
   }
   if (answer.kind !== 'bots') {
     return null
