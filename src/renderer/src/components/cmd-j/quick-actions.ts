@@ -27,7 +27,7 @@ import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getAppQuickActions } from './app-quick-actions'
 import { getNativeChatSplitQuickActions } from './native-chat-split-quick-actions'
 import { getEditorReloadQuickAction } from './editor-reload-quick-action'
-import { getNextNeedsYouQuickAction } from './next-needs-you-quick-action'
+import { getAgentQuickActions } from './agent-wall-quick-action'
 
 export type CmdJQuickActionRunResult =
   | { status: 'ok' }
@@ -212,7 +212,7 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
     isAvailable: workspaceActionAvailability,
     run: (ctx) => runWorkspaceAction(ctx, ctx.openNewTerminalTab)
   },
-  getNextNeedsYouQuickAction(),
+  ...getAgentQuickActions(),
   ...getNativeChatSplitQuickActions(),
   getEditorReloadQuickAction(),
   {
