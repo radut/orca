@@ -9,7 +9,7 @@ import type { HostSectionRow } from '../../../../src/shared/sidebar-list/hosts/h
 import type { GroupHeaderRow } from '../../../../src/shared/sidebar-list/row-types'
 import { PR_GROUP_LABELS } from '../../../../src/shared/workspace-view/workspace-pr-groups'
 import type { Worktree as HostWorktree } from '../../../../src/shared/worktree/types'
-import { composeWorktreeHostIdentity } from '../../../../src/shared/worktree/host-qualified-identity'
+import * as HostIdentity from '../../../../src/shared/worktree/host-qualified-identity'
 import { prepareNameSearchQuery } from '../../../../src/shared/palette-match/name-search-match'
 import type {
   Section,
@@ -48,7 +48,7 @@ export type HostFeedListSources = {
   search: string
   projectGroups?: readonly ProjectGroup[]
   repos?: readonly SectionRepo[]
-  /** Search matches the filters hide, listed by the plan as forced rows; tagged Hidden. */
+  /** The plan's forced rows the filters hid; tagged Hidden. */
   filterHiddenIdentities?: ReadonlySet<string>
 }
 
@@ -75,7 +75,7 @@ function indexLiveRows(
 ): (id: string, hostId: ExecutionHostId) => Worktree | undefined {
   const byIdentity = new Map<string, Worktree>()
   for (const row of rows) {
-    const identity = composeWorktreeHostIdentity(
+    const identity = HostIdentity.composeWorktreeHostIdentity(
       resolveWorktreeHostId(row, repoHostIdByRepoId),
       row.worktreeId
     )
@@ -84,7 +84,7 @@ function indexLiveRows(
     }
   }
   // The same id can live on two hosts; only the row's own host's copy draws it.
-  return (id, hostId) => byIdentity.get(composeWorktreeHostIdentity(hostId, id))
+  return (id, hostId) => byIdentity.get(HostIdentity.composeWorktreeHostIdentity(hostId, id))
 }
 
 const NO_LIVE_CONTENT = { liveTerminalCount: 0, hasAttachedPty: false, linkedPR: null }
@@ -146,6 +146,8 @@ export function buildHostFeedSections(sources: HostFeedListSources): Section[] {
     }
   }
   const push = (section: Section) => sections.push(section)
+  const hiddenTag = (identity: string) =>
+    sources.filterHiddenIdentities?.has(identity) ? { filterHidden: true as const } : {}
   const current = (): Section => {
     const last = sections.at(-1)
     if (last) {
@@ -213,11 +215,7 @@ export function buildHostFeedSections(sources: HostFeedListSources): Section[] {
             lineageChildCount: row.lineageChildCount,
             lineageCollapsed: row.lineageCollapsed === true,
             isLastLineageChild: row.isLastLineageChild,
-            ...(sources.filterHiddenIdentities?.has(
-              composeWorktreeHostIdentity(hostId, row.worktree.id)
-            )
-              ? { filterHidden: true as const }
-              : {}),
+            ...hiddenTag(HostIdentity.getWorktreeHostIdentity(row.worktree)),
             ...(row.lineageGroupKey ? { lineageGroupKey: row.lineageGroupKey } : {}),
             showProjectName: row.showProjectName === true,
             // The desktop's mixed-host rule names the host; a health word alone still shows.
@@ -257,6 +255,7 @@ export function buildHostFeedSections(sources: HostFeedListSources): Section[] {
             ...(row.projectGroup.createdFrom === 'folder-scan' ? { inFolderScanGroup: true } : {}),
             lineageChildCount: row.lineageChildCount ?? 0,
             lineageCollapsed: row.lineageCollapsed === true,
+            ...hiddenTag(HostIdentity.composeWorktreeHostIdentity(hostId, worktree.id)),
             ...(row.lineageGroupKey ? { lineageGroupKey: row.lineageGroupKey } : {})
           }
         })
