@@ -91,6 +91,7 @@ export type RepositoryApi = {
         | 'projectGroupId'
         | 'forkSyncMode'
         | 'agentWorkspaceTrust'
+        | 'toolAllowlist'
       >
     > & {
       projectGroupOrder?: number | null

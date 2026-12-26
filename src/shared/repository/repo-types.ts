@@ -1,3 +1,4 @@
+import type { RepoToolAllowlist } from '../agent-launch/permissions/agent-tool-allowlist'
 import type { DictationTerm } from '../speech/dictation/dictation-dictionary'
 import type { RepoIcon } from './appearance/repo-icon'
 import type { GhAccountBinding } from '../github/accounts/account-binding'
@@ -79,6 +80,8 @@ export type Repo = {
   forkSyncMode?: ForkSyncMode
   /** Whether Orca pre-trusts this repo's worktrees for agents. Absent means undecided: desktop launches ask once. */
   agentWorkspaceTrust?: AgentWorkspaceTrustDecision
+  /** Tools structured chats approve or refuse without a card; absent keeps every prompt. */
+  toolAllowlist?: RepoToolAllowlist
   /** Canonical identity for the repo remote Orca should use for provider-level grouping. */
   gitRemoteIdentity?: GitRemoteIdentity | null
   /** Controls whether worktrees Orca did not create appear in the sidebar. */

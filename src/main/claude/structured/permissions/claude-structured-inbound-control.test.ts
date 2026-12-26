@@ -8,12 +8,18 @@ import { claudeLaunchPermissions } from './claude-structured-inbound-control'
 function ask(
   readOnly: ReadOnlySessionMode | undefined,
   toolName: string,
-  input: Record<string, unknown>
+  input: Record<string, unknown>,
+  toolAllowlist?: AgentToolAllowlistRule
 ) {
   const emit = vi.fn()
   const { canUseTool } = claudeLaunchPermissions(
     { sessionId: 's1', prompts: new ClaudePromptRegistry(), emit },
-    { options: {}, providerSessionId: 'p1', ...(readOnly ? { readOnly } : {}) }
+    {
+      options: {},
+      providerSessionId: 'p1',
+      ...(readOnly ? { readOnly } : {}),
+      ...(toolAllowlist ? { toolAllowlist: () => toolAllowlist } : {})
+    }
   ).handlers
   if (!canUseTool) {
     throw new Error('Claude launches always answer permission requests')

@@ -1,3 +1,4 @@
+import { withSanitizedToolAllowlist } from '../../../../shared/agent-launch/permissions/agent-tool-allowlist'
 import type { AppState, AppStoreGet, AppStoreSet } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { withAgentAccountPins } from '../../../../shared/agent-accounts/agent-account-pin'
@@ -93,7 +94,7 @@ export function sanitizeRepoUpdate(updates: RepoUpdate): RepoUpdate {
       sanitized.worktreeVisibilitySourcePreferences = preferences
     }
   }
-  return sanitized
+  return withSanitizedToolAllowlist(sanitized)
 }
 
 export const updateRepoChainsByStore = new WeakMap<() => AppState, Map<string, Promise<boolean>>>()
