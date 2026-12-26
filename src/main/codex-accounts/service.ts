@@ -89,7 +89,7 @@ export class CodexAccountService {
     this.managedHomes = new CodexManagedHomeLifecycle(this.managedHomePaths)
     const assertHome = (path: string, accountId?: string) =>
       this.managedHomePaths.assert(path, accountId)
-    this.identity = new CodexAccountIdentity(assertHome)
+    this.identity = new CodexAccountIdentity(this.managedHomePaths)
     this.configMirror = new CodexConfigMirror(store, assertHome)
     this.resetCredits = new CodexResetCreditCoordinator({
       store,
@@ -114,7 +114,7 @@ export class CodexAccountService {
           this.managedHomePaths.assertHostOwnership(path, accountId),
           validate
         ),
-      readIdentityFromHome: this.identity.readFromHome.bind(this.identity),
+      removalHome: this.identity,
       removeManagedHome: this.managedHomes.safeRemove.bind(this.managedHomes),
       discardResetAttempts: (accountId) => this.resetCredits.discardForRemovedAccount(accountId)
     })
