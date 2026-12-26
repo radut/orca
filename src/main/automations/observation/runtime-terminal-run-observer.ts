@@ -21,6 +21,7 @@ import {
   type IdleRunVerdict
 } from './automation-run-agent-evidence'
 import { readProvenTerminalExit } from '../../runtime/terminal/wait/terminal-wait-results'
+import type { AutomationRunTerminalHost } from './automation-run-terminal-host'
 
 const TERMINAL_SNAPSHOT_LIMIT = 2_000
 
@@ -36,16 +37,7 @@ const HELD_DONE_SETTLE_MS = 30_000
 /** Bound re-arming per observation; startup reconciliation can attach again. */
 const OBSERVE_DEADLINE_MS = 6 * 60 * 60 * 1000
 
-export type AutomationRunTerminalHost = {
-  getTerminalHandleForPaneKey(paneKey: string): string | null
-  waitForTerminal(
-    handle: string,
-    options?: { condition?: 'tui-idle'; timeoutMs?: number; signal?: AbortSignal }
-  ): Promise<{ satisfied: boolean; blockedReason?: string }>
-  readTerminal(handle: string, opts?: { limit?: number }): Promise<{ tail: string[] }>
-  /** False only once no window graph can hold the run's terminal; a reloading graph still can. */
-  canOpenRunTerminals(): boolean
-}
+export type { AutomationRunTerminalHost }
 
 async function readTail(runtime: AutomationRunTerminalHost, handle: string): Promise<string[]> {
   try {
@@ -59,6 +51,13 @@ function snapshotOf(tail: readonly string[]): AutomationRunOutputSnapshot | null
   const snapshotBuffer = createAutomationOutputSnapshotBuffer()
   snapshotBuffer.append(tail.join('\n'))
   return snapshotBuffer.snapshot()
+}
+
+export async function readTerminalSnapshot(
+  runtime: AutomationRunTerminalHost,
+  handle: string
+): Promise<AutomationRunOutputSnapshot | null> {
+  return snapshotOf(await readTail(runtime, handle))
 }
 
 /** A finished run keeps what the agent answered; the screen is the fallback for agents without hooks. */
