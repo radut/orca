@@ -143,5 +143,6 @@ export function useAddAccount(
         onClick={add}
       />
     )
-  return { button, row, pending, otherHostPrompt: here ? null : hostPrompt }
+  // Why the section for any host sign-in: Sign in again starts one without an addition, and its link must show by the row.
+  return { button, row: hostPrompt ?? row, pending }
 }

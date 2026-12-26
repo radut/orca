@@ -1,17 +1,29 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
+import { signInClaudeAccountOnHost } from '@/runtime/provider-accounts/sign-in/runtime-host-account-sign-in-client'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   getClaudeAccountErrorDescription,
   isClaudeAccountCancellation
 } from './provider-account-action-errors'
+import { openHostAccountSignInSettings } from './host-account-sign-in-settings'
 
-/** Sign in again via hidden claude auth login in the account folder; toast failures and keep cancellation silent. */
-export async function signInToClaudeAccount(accountId: string): Promise<boolean> {
+/** Sign in again on the account's own host: hidden login here, or the host's login whose link and code show
+ *  in its AI Accounts section. Toast failures and keep cancellation silent. */
+export async function signInToClaudeAccount(
+  accountId: string,
+  owner: RuntimeClientTarget = { kind: 'local' }
+): Promise<boolean> {
   try {
-    await window.api.claudeAccounts.reauthenticate({ accountId })
-    // Why: the account rows other surfaces read come from settings, which the sign-in rewrote.
-    await useAppStore.getState().fetchSettings()
+    if (owner.kind === 'environment') {
+      openHostAccountSignInSettings(owner, 'accounts-claude')
+      await signInClaudeAccountOnHost(owner, accountId)
+    } else {
+      await window.api.claudeAccounts.reauthenticate({ accountId })
+      // Why: the account rows other surfaces read come from settings, which the sign-in rewrote.
+      await useAppStore.getState().fetchSettings()
+    }
     return true
   } catch (error) {
     if (!isClaudeAccountCancellation(error)) {
