@@ -1,10 +1,10 @@
-// Runs the agent-question decision on every edge that can change it: a take, mail leaving a
-// mailbox a taker was waiting on, a delivery pass or typed pointer ending, a Dispatch or worker
-// start changing, a passed-on request settling or waiting on its owner, a chat's status observed or
-// closed, a terminal agent's phase, and the database opening. No timers: each edge decides with
-// fresh facts, one decision per taker at a time.
+// Decides agent questions on every edge that can change them: takes, mail leaving a waited-on mailbox,
+// delivery passes, typed pointers, Dispatch or worker start changes, passed-on requests, chat status,
+// terminal agent phases and the database opening, with fresh facts, one decision per taker at a time.
+// The one timer: a taker with no agent (a script) holds its questions while it checks mail.
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { listenForQuestionEdges, type QuestionEdge } from '../../db/messages/question-edges'
+import { QuestionCheckLeases } from './question-check-lease'
 import {
   awaitingQuestions,
   awaitingTakers,
@@ -50,6 +50,7 @@ export class QuestionReconciler {
   /** What changed while each running decision read its facts (`party:`, `mailbox:`, `dispatch:`). */
   private readonly changing = new Set<Set<string>>()
   private readonly chains = new Map<string, Promise<void>>()
+  private readonly leases = new QuestionCheckLeases(this.awaiting, (t) => this.request(t))
 
   constructor(
     private readonly db: OrchestrationDb,
@@ -95,9 +96,7 @@ export class QuestionReconciler {
 
   /** A pane's phase changed: re-decides the terminal takers it showed other than `party`. */
   paneChanged(paneKey: string, party: string | null): void {
-    this.revisitTerminalTakers(
-      (taker, terminal) => taker !== party && terminal.paneKeys.includes(paneKey)
-    )
+    this.revisitTerminalTakers((taker, t) => taker !== party && t.paneKeys.includes(paneKey))
   }
 
   /** A PTY can disconnect without another agent phase. Re-read its original taker's facts. */
@@ -184,6 +183,8 @@ export class QuestionReconciler {
         this.terminalTakers.get(edge.taker)?.awaitingTurn.delete(edge.messageId)
         this.request(edge.taker)
         return
+      case 'checking':
+        return this.leases.checked(edge.taker, edge.open)
       case 'dispatch':
         this.changed(`dispatch:${edge.id}`)
         return this.requestAwaiting(() => takersLinkedTo(this.db, edge.id))
@@ -271,7 +272,7 @@ export class QuestionReconciler {
     let facts: QuestionPartyFacts
     try {
       write = await this.deps.notices(taker, questions)
-      facts = await readQuestionPartyFacts(this.db, this.deps.reads, parties)
+      facts = await readQuestionPartyFacts(this.db, this.deps.reads, parties, this.leases.reading)
     } finally {
       this.changing.delete(changes)
     }
