@@ -15,7 +15,16 @@ const MOBILE_FLEET_RPC_METHODS = [
   // Budgets and limits: a person may loosen them, the CLI and agents only tighten.
   'orchestration.hostSet',
   'orchestration.poolSet',
-  'orchestration.projectLimitSet'
+  'orchestration.projectLimitSet',
+  // Worker join: links and joined workers; pools without the chart download (no file on a phone).
+  'orchestration.workerJoinLinkCreate',
+  'orchestration.workerJoinLinkList',
+  'orchestration.workerJoinLinkRevoke',
+  'orchestration.joinedWorkerList',
+  'orchestration.joinedWorkerRemove',
+  'orchestration.joinablePoolCreate',
+  'orchestration.joinablePoolList',
+  'orchestration.joinablePoolDelete'
 ]
 
 /** Fleet and software-update routes both run on the computer the phone targets. */

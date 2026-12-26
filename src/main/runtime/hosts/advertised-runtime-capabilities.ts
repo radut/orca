@@ -78,7 +78,11 @@ import { peekBrowserHostRequestRegistry } from '../browser-host/leases/browser-h
 import { DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
 import { sharedHostOneLinkOn } from '../../bots/team-share/shared-host-one-link-switch'
 import { RELAY_LINK_LANES_CAPABILITY } from '../../../shared/remote-runtime/protocol/relay-link-lanes'
-import { fleetDashboardOn, switchedRuntimeCapabilities } from './runtime-status-fleet'
+import {
+  fleetCapabilitiesMask,
+  switchedRuntimeCapabilities,
+  type FleetSettings
+} from './runtime-status-fleet'
 import { supportsDurableTerminalPromptDelivery } from '../terminal/input/durable-terminal-prompt-delivery-support'
 import { BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY } from '../../../shared/bots/items/bot-item-version-capability'
 
@@ -93,7 +97,7 @@ export type AdvertisedCapabilityFacts = {
   /** Whether this host asks before touching agent CLIs. */
   consent: boolean
   /** The owner turned on the phone's Fleet screen (experimental). */
-  fleetDashboard: boolean
+  fleet: FleetSettings
 }
 
 /** The capability list this host advertises, rebuilt only when an input it depends on changes. */
@@ -105,7 +109,6 @@ export class AdvertisedRuntimeCapabilities {
   read(facts: AdvertisedCapabilityFacts): Capabilities {
     const { hasRenderer, hasOffscreen, hasUsageRateLimits, floatingWorkspaceEnabled, consent } =
       facts
-    const fleetSettings = { experimentalFleetDashboard: facts.fleetDashboard }
     const hasHeadlessCommands = runtimeBrowserCommandsFactoryIsHeadless()
     const canBrowse = hasRenderer || hasOffscreen
     const canHostClientPages = runtimeBrowserCommandsFactorySupportsClientHosting()
@@ -179,7 +182,7 @@ export class AdvertisedRuntimeCapabilities {
       (linkLanes ? 1 << 30 : 0) |
       (reconnectsWslHosts ? 1 << 31 : 0)
     // The fleet inputs ride above the 32 bits (exact in a double), so the cache key sees them too.
-    const capabilitiesKey = capabilitiesMask + 2 ** 32 * (fleetDashboardOn(fleetSettings) ? 1 : 0)
+    const capabilitiesKey = capabilitiesMask + 2 ** 32 * fleetCapabilitiesMask(facts.fleet)
 
     let capabilities = this.capabilities
     if (
@@ -244,7 +247,7 @@ export class AdvertisedRuntimeCapabilities {
         ...(hasRecipeVmWaker ? [HOST_RECIPE_VM_WAKE_CAPABILITY] : []),
         ...(reconnectsWslHosts ? [HOST_WSL_RECONNECT_CAPABILITY] : []),
         ...(desktopBrowserBridge ? [DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY] : []),
-        ...switchedRuntimeCapabilities(fleetSettings),
+        ...switchedRuntimeCapabilities(facts.fleet),
         ...(linkLanes ? [RELAY_LINK_LANES_CAPABILITY] : []),
         // Dev/serve installs may lack or have a partial out/mobile-web; advertise only when manifest.json validates.
         ...(mobileWebBundle ? [MOBILE_WEB_BUNDLE_CAPABILITY] : [])
