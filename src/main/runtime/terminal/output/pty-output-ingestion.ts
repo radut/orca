@@ -25,8 +25,10 @@ import { preScanPtyChunkOscTitles } from './pty-chunk-osc-title-prescan'
 import { recordPtyExplicitAgentStatus } from './pty-explicit-agent-status'
 import { WaitBlockedChecks } from '../wait/wait-blocked-checks'
 import { createTerminalAgentStatusProcessor } from '#shared/program-status/terminal-agent-status-processor'
+import { CodeBlockRuns } from './code-block-runs'
 
 export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithRegisterPty {
+  readonly codeBlockRuns = new CodeBlockRuns()
   protected abstract shouldAnswerQueriesForLiveChunk(ptyId: string): boolean
   abstract maybeHydrateHeadlessFromRenderer(ptyId: string): Promise<boolean> | null
   protected abstract getOrCreatePtyWorktreeRecord(ptyId: string): RuntimePtyWorktreeRecord | null
@@ -93,6 +95,7 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithRegisterPt
   ): number {
     const outputSequence = this.outputSequences.advance(ptyId, sequenceChars)
     this.scanProviderModeTrackers(ptyId, data)
+    this.codeBlockRuns.scan(ptyId, data)
     const osc7Metadata = this.terminalCwds.recordOutput(ptyId, data)
     const cwd = osc7Metadata.cwd
     const cwdChanged = osc7Metadata.cwdChanged
