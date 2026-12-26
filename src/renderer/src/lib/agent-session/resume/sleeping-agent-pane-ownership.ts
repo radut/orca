@@ -22,7 +22,7 @@ import { isTabOwnedByThisWindow } from '@/lib/workspace/ownership/window-ownersh
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { isPaneResumingInPlace, isPaneSpawnDeferred } from './pane-spawn-deferral-registry'
 import { isStructuredAgentSyntheticSleepingRecord } from './structured-agent-synthetic-sleeping-record'
-import { hasSleepingAgentWakeRequest } from './sleeping-agent-wake-requests'
+import { hasSleepingAgentWakeRequest } from './sleeping-agent-wake-marks'
 
 type AppStoreState = ReturnType<typeof useAppStore.getState>
 

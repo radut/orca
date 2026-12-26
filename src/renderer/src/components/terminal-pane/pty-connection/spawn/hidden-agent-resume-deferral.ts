@@ -1,5 +1,5 @@
-import { useAppStore } from '@/store'
 import { isRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
+import { useAppStore } from '@/store'
 import { takeSleepingAgentWakeRequest } from '@/lib/agent-session/resume/sleeping-agent-wake-requests'
 import {
   holdPaneResumeUntilShown,
@@ -19,10 +19,9 @@ export type HiddenAgentResumeDeferral = {
   hiddenAgentResumeHeldTarget?: HibernatedWakeTarget | null
   hiddenAgentResumeHold?: () => boolean
   hiddenAgentResumeHoldKey?: string
-  /** This pane's own resume attempt, held until a PTY binds or the attempt settles (#48337). */
   agentResumeAttemptHold?: (() => boolean) | null
   agentResumeAttemptHoldPaneKey?: string | null
-  /** Set from dispatching a main pane start until main publishes its status. */
+  /** Main's start pane request is dispatched and has not published a start status yet. */
   mainPaneStartRequestInFlight?: boolean
 }
 
@@ -35,7 +34,6 @@ export type DeferHiddenAgentResumeSession = PaneSessionBase &
     | 'wakeHibernatedAgentPane'
     | 'transportConnectInFlightSince'
     | 'pendingSpawnKey'
-    | 'cacheKey'
   >
 
 // Mirrors waitsForMainPaneStart: main's start-to-attach window has no renderer connect in flight.
@@ -87,6 +85,10 @@ export function deferHiddenAgentResume(
 ): boolean | 'requested' {
   const recordEntry = startup?.sleepingRecordEntry
   if (!recordEntry || session.disposed || session.hiddenAgentResumeReleased) {
+    if (recordEntry && session.disposed) {
+      // No restore will spend this request; drop it so it cannot read as ownership.
+      takeSleepingAgentWakeRequest(recordEntry.record, false, session.executionHostId)
+    }
     return false
   }
   const requested = takeSleepingAgentWakeRequest(recordEntry.record, false, session.executionHostId)
@@ -98,6 +100,7 @@ export function deferHiddenAgentResume(
     return requested === 'sweep' ? false : 'requested'
   }
   if (session.deps.isVisibleRef.current) {
+    // A visible pane resumes now; hold its attempt until a PTY binds so the sweep cannot fork meanwhile.
     holdPaneResumeAttempt(session, recordEntry.paneKey)
     return false
   }
