@@ -9,11 +9,8 @@ import type { ChatAgentWatchdogState } from '../../../../shared/native-chat/agen
 import type { RuntimeTerminalAgentStatus } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { ChatAgentWatchdog } from './chat-agent-watchdog'
 import type { ShellCommandFinish } from '../../terminal/output/terminal-transient-facts'
-import type {
-  ChatAgentRestartOutcome,
-  ChatAgentWatchdogPane,
-  ChatAgentWatchdogRecord
-} from './chat-agent-watchdog-types'
+import type { ChatAgentRestartOutcome, ChatAgentWatchdogPane } from './chat-agent-watchdog-types'
+import type { ChatAgentWatchdogRecord } from './chat-agent-watchdog-types'
 import { readKernelOomKillSince } from './chat-agent-oom-probe'
 import { isLocalPtyCensusComplete } from '../../../memory/local-pty-census'
 import { ChatAgentHistoryKeeper } from './chat-agent-history-keeper'
@@ -24,10 +21,9 @@ import { sessionFilesPresent } from './chat-agent-session-file-check'
 import { requestChatAgentRestartInWindow } from './chat-agent-window-restart'
 import { cancelRestartOnSession } from './chat-agent-restart-cancels'
 import type { PaneAgentRestartResult } from '../../../../shared/native-chat/agent-presence/pane-agent-restart-contract'
-import {
-  loadChatAgentWatchdogRecords,
-  saveChatAgentWatchdogRecords
-} from './chat-agent-watchdog-store'
+import { chatAgentClientRestartCheck } from './chat-agent-client-restart'
+import { loadChatAgentWatchdogRecords } from './chat-agent-watchdog-store'
+import { saveChatAgentWatchdogRecords } from './chat-agent-watchdog-store'
 
 const HEARTBEAT_MS = 10_000
 
@@ -110,6 +106,11 @@ export abstract class OrcaRuntimeWithChatAgentWatchdog extends OrcaRuntimeWithAg
   async chatAgentResumeRecord(handle: string): Promise<ChatAgentWatchdogRecord | null> {
     const paneKey = this.chatAgentPaneKeyForHandle(handle)
     return (paneKey && (await this.loadedChatAgentWatchdog())?.recordOf(paneKey)) || null
+  }
+
+  protected override hostPaneRestartRefusal(pty: RuntimePtyWorktreeRecord, id: string | null) {
+    const pane = this.chatAgentPaneForPty(pty.ptyId)
+    return this.loadedChatAgentWatchdog().then((w) => chatAgentClientRestartCheck(w, pane, id))
   }
 
   /** The watchdog once the last run's records are in: a read or cancel before them would miss a saved exit. */
