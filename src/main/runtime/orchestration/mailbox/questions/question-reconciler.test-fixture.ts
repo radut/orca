@@ -17,6 +17,7 @@ export function startRestingQuestionReconciler(
       terminal: () => null,
       terminalHandingOver: () => false,
       botDeleted: () => false,
+      shellOpen: () => false,
       ...reads
     },
     notices,

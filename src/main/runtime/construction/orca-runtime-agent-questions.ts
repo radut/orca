@@ -23,6 +23,9 @@ import { botIdsForAgentListPanes } from '../../bots/core/bot-change-notices'
 import { readAgentSessionRecordStore } from '../orchestration/addressing/session-lineage/structured-session-lineage'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
+import type { RuntimePtyWorktreeRecord } from '../terminal/records/runtime-terminal-state-records'
+
+type Runtime = OrcaRuntimeWithAgentTransitions
 
 export abstract class OrcaRuntimeWithAgentQuestions extends OrcaRuntimeWithAgentTransitions {
   abstract readonly workspaceRows: WorkspaceRowsProducer | null
@@ -154,7 +157,36 @@ export abstract class OrcaRuntimeWithAgentQuestions extends OrcaRuntimeWithAgent
         // Not `bots.list()`: it is also empty while no store is loaded.
         const bots = this.store?.getBots?.()
         return bots !== undefined && !bots.some((bot) => bot.id === botId)
+      },
+      shellOpen: (handle) => {
+        try {
+          const { pty } = this.getTerminalPtyForHandle(handle)
+          return pty.connected && isAgentlessPty(pty)
+        } catch {
+          return false
+        }
       }
     }
   }
+
+  override onPtyExit(...args: Parameters<Runtime['onPtyExit']>): ReturnType<Runtime['onPtyExit']> {
+    // Read first: the exit may drop the handle. A shell taker's questions are decided at its exit.
+    const handle = this.handleByPtyId.get(args[0])
+    const result = super.onPtyExit(...args)
+    if (handle) {
+      const decide = () => this.questionReconciler?.terminalChanged(`terminal:${handle}`, false)
+      void result.then(decide, decide)
+    }
+    return result
+  }
+}
+
+function isAgentlessPty(pty: RuntimePtyWorktreeRecord): boolean {
+  return (
+    pty.launchAgent === null &&
+    pty.launchCommandAgent === null &&
+    pty.foregroundAgent === null &&
+    pty.lastAgentStatus === null &&
+    pty.agentSessionOwners.length === 0
+  )
 }
