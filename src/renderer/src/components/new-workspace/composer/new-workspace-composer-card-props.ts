@@ -29,12 +29,32 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
 import type { EphemeralVmRecipeOption } from '../run-target/run-target-options'
+import type {
+  ExistingWorkspaceRef,
+  ExistingWorkspaceScope
+} from '@/lib/workspace/creation/existing-workspace/start-in-existing-workspace'
 
 export type RepoOption = React.ComponentProps<typeof RepoCombobox>['repos'][number]
 
 export const EMPTY_PROJECT_OPTIONS: NewWorkspaceProjectOption[] = []
 export const EMPTY_PROJECT_HOST_SETUP_OPTIONS: ProjectHostSetupOption[] = []
 export const EMPTY_EPHEMERAL_VM_RECIPES: EphemeralVmRecipeOption[] = []
+
+/** An existing workspace keeps its branch: the name field only picks a task, and no new-worktree option shows. */
+export const EXISTING_WORKSPACE_NAME_OVERRIDES = {
+  branchesEnabled: false,
+  canReuseSelectedBranch: false,
+  onBaseBranchChange: undefined,
+  forkPushWarning: null,
+  startsInExistingWorkspace: true
+} as const
+export const EXISTING_WORKSPACE_ADVANCED_OVERRIDES = {
+  branchesEnabled: false,
+  setupControlsEnabled: false,
+  sparseControlsEnabled: false,
+  smartNameSelection: null,
+  onParentWorktreeIdChange: undefined
+} as const
 
 export type ComposerSetupFailure = {
   exitCode?: number | null
@@ -101,6 +121,10 @@ export type NewWorkspaceComposerCardProps = {
   onBaseBranchChange?: (value: string | undefined) => void
   startFromResetHint?: string | null
   parentWorktreeId?: string | null
+  /** Null hides "Start in"; set when the target can offer the workspaces it already has. */
+  existingWorkspaceScope?: ExistingWorkspaceScope | null
+  existingWorkspace?: ExistingWorkspaceRef | null
+  onExistingWorkspaceChange?: (next: ExistingWorkspaceRef | null) => void
   onParentWorktreeIdChange?: (value: string | null) => void
   selectedRepoExecutionHostId?: ExecutionHostId | null
   selectedRepoProjectId?: string | null

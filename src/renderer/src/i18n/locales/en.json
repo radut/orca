@@ -5246,6 +5246,9 @@
       },
       "workspacePorts": {
         "targetUnavailable": "Workspace ports are unavailable for this execution host."
+      },
+      "startInExistingWorkspace": {
+        "missing": "That workspace is no longer available. Choose another one."
       }
     },
     "hooks": {
@@ -5951,11 +5954,13 @@
         "localOnly": "Local only",
         "editingPreset": "Editing preset",
         "unsavedChanges": "Unsaved changes",
-        "unsavedPresetCreateHint": "Unsaved preset changes. Save or cancel in Advanced to create."
+        "unsavedPresetCreateHint": "Unsaved preset changes. Save or cancel in Advanced to create.",
+        "taskSource": "Task"
       },
       "NewWorkspaceComposerModal": {
         "createWorktree": "Create worktree",
-        "createWorkspace": "Create workspace"
+        "createWorkspace": "Create workspace",
+        "startInWorkspace": "Start in workspace"
       },
       "PullRequestConfirmation": {
         "closeTitle": "Close PR #{{number}}?",
@@ -23485,7 +23490,8 @@
         }
       },
       "NewWorkspaceComposerFooter": {
-        "create": "Create"
+        "create": "Create",
+        "start": "Start"
       },
       "NativeChatResumeToast": {
         "resuming_one": "Resuming {{count}} agent…",
@@ -23546,6 +23552,12 @@
           "message": "{{name}} no longer accepts this computer. Re-pair to continue.",
           "repaired": "Re-paired with {{name}}."
         }
+      },
+      "ComposerExistingWorkspacePicker": {
+        "new": "New workspace",
+        "label": "Start in",
+        "busy": "An agent is already active here. The new chat opens beside it.",
+        "unavailable": "Workspace no longer available"
       }
     },
     "i18n": {

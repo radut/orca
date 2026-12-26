@@ -8,6 +8,7 @@ import type { SetupConfig } from '../../../../../shared/workspace-setup/hooks/or
 import type { SetupAgentStartupPolicy } from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
 import NewWorkspaceComposerCard from './NewWorkspaceComposerCard'
 import type { ComposerSetupFailure } from './new-workspace-composer-card-props'
+import type { ExistingWorkspaceRef } from '../../../lib/workspace/creation/existing-workspace/start-in-existing-workspace'
 import {
   formatWorkspaceCreateError,
   type WorkspaceCreateErrorDisplay
@@ -98,7 +99,9 @@ function ComposerDialogHarness({
   setupFailure = null,
   createError = null,
   projectError = null,
-  presets = PRESETS_32
+  presets = PRESETS_32,
+  initialExistingWorkspace = null,
+  startIn = false
 }: {
   repo?: Repo
   initialAdvancedOpen?: boolean
@@ -110,7 +113,10 @@ function ComposerDialogHarness({
   createError?: WorkspaceCreateErrorDisplay | null
   projectError?: string | null
   presets?: SparsePreset[]
+  initialExistingWorkspace?: ExistingWorkspaceRef | null
+  startIn?: boolean
 }): React.JSX.Element {
+  const [existingWorkspace, setExistingWorkspace] = useState(initialExistingWorkspace)
   const [name, setName] = useState('')
   const [advancedOpen, setAdvancedOpen] = useState(initialAdvancedOpen)
   const [branch, setBranch] = useState<string | undefined>(initialBranch)
@@ -136,6 +142,9 @@ function ComposerDialogHarness({
         onQuickAgentChange={() => {}}
         defaultTuiAgent={null}
         onSetDefaultAgent={() => {}}
+        existingWorkspaceScope={startIn ? { kind: 'repo', repoId: repo.id, hostId: 'local' } : null}
+        existingWorkspace={existingWorkspace}
+        onExistingWorkspaceChange={setExistingWorkspace}
         eligibleRepos={[repo]}
         selectedRepo={repo}
         repoId={repo.id}
@@ -289,4 +298,30 @@ export const nestUnderPicker32Items = defineFixture({
     trigger?.click()
     await new Promise((resolve) => setTimeout(resolve, 250))
   }
+})
+
+const START_IN_WORKTREES = makeWorktrees(REPO.id, 6)
+
+export const startInExistingWorkspacePicker = defineFixture({
+  width: 512,
+  store: { repos: [REPO], worktreesByRepo: { [REPO.id]: START_IN_WORKTREES } },
+  render: () => <ComposerDialogHarness startIn initialAdvancedOpen={false} />,
+  interact: async (frame) => {
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    const trigger = frame.querySelector<HTMLElement>('button[role="combobox"]')
+    trigger?.click()
+    await new Promise((resolve) => setTimeout(resolve, 250))
+  }
+})
+
+export const startInExistingWorkspaceChosen = defineFixture({
+  width: 512,
+  store: { repos: [REPO], worktreesByRepo: { [REPO.id]: START_IN_WORKTREES } },
+  render: () => (
+    <ComposerDialogHarness
+      startIn
+      initialExistingWorkspace={{ id: START_IN_WORKTREES[1].id, hostId: 'local' }}
+      initialNote="Fix the flaky login test"
+    />
+  )
 })

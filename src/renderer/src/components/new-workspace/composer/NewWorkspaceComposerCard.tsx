@@ -21,13 +21,13 @@ import type { SparsePresetDraftState } from '@/components/sparse/SparseCheckoutP
 import { NewWorkspaceComposerAdvancedSection } from './NewWorkspaceComposerAdvancedSection'
 import { NewWorkspaceComposerAgentSection } from './NewWorkspaceComposerAgentSection'
 import { NewWorkspaceComposerFooter } from './NewWorkspaceComposerFooter'
-import { NewWorkspaceComposerNameSection } from './NewWorkspaceComposerNameSection'
-import { ComposerMemberBaseBranchesSection } from '../branch-selection/ComposerMemberBaseBranchesSection'
+import { NewWorkspaceComposerStartFields } from './NewWorkspaceComposerStartFields'
 import { NewWorkspaceComposerProjectSection } from './NewWorkspaceComposerProjectSection'
 import {
   EMPTY_EPHEMERAL_VM_RECIPES,
   EMPTY_PROJECT_HOST_SETUP_OPTIONS,
   EMPTY_PROJECT_OPTIONS,
+  EXISTING_WORKSPACE_ADVANCED_OVERRIDES,
   type NewWorkspaceComposerCardProps
 } from './new-workspace-composer-card-props'
 import type { NeedsSetupProjectHostOption } from '../../../lib/workspace/creation/project-host-setup-options'
@@ -77,6 +77,8 @@ export default function NewWorkspaceComposerCard(
     onAddProjectEntryRequest,
     onNestedDialogOpenChange
   } = props
+  // Why: an existing workspace keeps its branch, so every new-worktree field is hidden.
+  const startsInExistingWorkspace = Boolean(props.existingWorkspace)
   const projectOptions = props.projectOptions ?? EMPTY_PROJECT_OPTIONS
   const projectHostSetupOptions = props.projectHostSetupOptions ?? EMPTY_PROJECT_HOST_SETUP_OPTIONS
   const ephemeralVmRecipes = props.ephemeralVmRecipes ?? EMPTY_EPHEMERAL_VM_RECIPES
@@ -307,18 +309,10 @@ export default function NewWorkspaceComposerCard(
           connectButtonLabel={connectButtonLabel}
           selectedProjectName={selectedProjectName}
         />
-        <NewWorkspaceComposerNameSection {...props} onNamePlainEnter={handleNamePlainEnter} />
-        <ComposerMemberBaseBranchesSection
-          key={JSON.stringify([
-            selectedProjectId ?? selectedRepoProjectId,
-            repoId,
-            selectedRepoExecutionHostId,
-            props.selectedEphemeralVmRecipeId
-          ])}
-          isVm={Boolean(props.selectedEphemeralVmRecipeId)}
-          projectId={selectedProjectId ?? selectedRepoProjectId}
-          repoId={repoId}
-          executionHostId={selectedRepoExecutionHostId}
+        <NewWorkspaceComposerStartFields
+          {...props}
+          disabled={sparseHasUnsavedChanges || props.creating}
+          onNamePlainEnter={handleNamePlainEnter}
         />
         <NewWorkspaceComposerAgentSection
           {...props}
@@ -338,6 +332,7 @@ export default function NewWorkspaceComposerCard(
           selectedRepoExecutionHostId={selectedRepoExecutionHostId}
           selectedRepoProjectId={selectedRepoProjectId}
           activeFolderWorkspaceId={activeFolderWorkspaceId}
+          {...(startsInExistingWorkspace ? EXISTING_WORKSPACE_ADVANCED_OVERRIDES : {})}
         />
       </div>
       <div className="shrink-0 space-y-1 pt-2.5">
