@@ -44,7 +44,7 @@ import {
   closeAdmittedEnvironmentStore,
   useInlineEnvironmentStoreForCli
 } from '../shared/remote-runtime/host-store/runtime-environment-store-execution'
-import { cliCommandArgv } from './cli-command-argv'
+import { parseCliCommand } from './cli-command-argv'
 
 const COMMAND_PATHS = COMMAND_SPECS.flatMap((spec) => specPaths(spec))
 
@@ -82,9 +82,8 @@ export async function runCliMain(
     await runClaudeTeams(argv.slice(1), cwd)
     return
   }
-  const parsed = normalizeCommandPositionals(
-    COMMAND_SPECS,
-    parseArgs(cliCommandArgv(argv), COMMAND_PATHS, COMMAND_SPECS)
+  const parsed = parseCliCommand(argv, (args) =>
+    normalizeCommandPositionals(COMMAND_SPECS, parseArgs(args, COMMAND_PATHS, COMMAND_SPECS))
   )
   const helpPath = resolveHelpPath(parsed)
   if (helpPath !== null) {
