@@ -7,6 +7,10 @@ import {
 import { applyScrubSafeAgentEnvAliases } from '../../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import { isTerminalLeafId, makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { isValidTerminalTabId } from '../../../../shared/workspace-layout/terminal-surfaces/terminal-tab-id'
+import {
+  PROGRAM_RESUME_TOKEN_ENV,
+  programResumeTokenForPane
+} from '../../../agent-hooks/server/program-status/program-resume-records'
 
 export type PtySpawnPane = {
   paneKey: string
@@ -51,10 +55,17 @@ export function stampPtySpawnPaneEnv(
     delete env.ORCA_TAB_ID
     delete env.ORCA_WORKTREE_ID
     delete env.ORCA_AGENT_LAUNCH_TOKEN
+    delete env[PROGRAM_RESUME_TOKEN_ENV]
     applyScrubSafeAgentEnvAliases(env)
     return
   }
   env.ORCA_PANE_KEY = pane.paneKey
+  const resumeToken = programResumeTokenForPane(pane.paneKey)
+  if (resumeToken) {
+    env[PROGRAM_RESUME_TOKEN_ENV] = resumeToken
+  } else {
+    delete env[PROGRAM_RESUME_TOKEN_ENV]
+  }
   if (pane.tabId !== undefined) {
     env.ORCA_TAB_ID = pane.tabId
   } else {
