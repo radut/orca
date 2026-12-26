@@ -11,7 +11,7 @@ import { slugifyForWorkspaceName } from '../../../../../../../shared/workspace/n
 import type { ExecutionHostId } from '../../../../../../../shared/execution-host/execution-host'
 import {
   nativeChatWorktreeForkPlan,
-  nativeChatWorktreeForkSourceBranch,
+  nativeChatWorktreeForkSource,
   type NativeChatWorktreeForkBase
 } from '../native-chat-worktree-fork'
 import {
@@ -48,7 +48,9 @@ export function useNativeChatForkWindowState(
 ) {
   const sourceHostId = getRuntimeTargetHostId(source.target)
   const [start] = useState(() => nativeChatForkWindowStart(preset, source.newWorktreeOffered))
-  const [plan] = useState(() => nativeChatWorktreeForkPlan(source.worktreeId))
+  // Read once at open: a focus change before Fork must not move the new worktree or its branch.
+  const [forkSource] = useState(() => nativeChatWorktreeForkSource(source.worktreeId))
+  const [plan] = useState(() => (forkSource ? nativeChatWorktreeForkPlan(forkSource) : null))
   const [hostPick, setHostPick] = useState<ExecutionHostId>(sourceHostId)
   const [agentPick, setAgentPick] = useState<TuiAgent | null>(null)
   const [workspacePick, setWorkspacePick] = useState<NativeChatForkWorkspaceChoice>(start.workspace)
@@ -172,7 +174,8 @@ export function useNativeChatForkWindowState(
     newWorktree: {
       name: slug,
       displayName: slug === plan?.name ? plan.displayName : name.trim(),
-      base
+      base,
+      source: forkSource
     },
     task: task.trim(),
     chatName: chatName.trim()
@@ -222,7 +225,7 @@ export function useNativeChatForkWindowState(
       slug,
       base,
       setBase,
-      branch: nativeChatWorktreeForkSourceBranch(source.worktreeId)
+      branch: forkSource?.branch ?? null
     },
     task,
     setTask,

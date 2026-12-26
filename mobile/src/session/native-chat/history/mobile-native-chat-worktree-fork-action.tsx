@@ -16,7 +16,7 @@ type Translate = (key: string, fallback: string) => string
 /** "Fork into New Worktree" for the open chat; null where it is not a chat or the host can't. */
 export function mobileWorktreeForkAction(
   controller: Pick<MobileSessionGroups, 'connection' | 'route'>,
-  tab: { type: string } | null | undefined,
+  tab: { id: string; type: string } | null | undefined,
   t: Translate,
   onDismiss?: () => void,
   mode: MobileWorktreeForkMode = 'worktree'
@@ -57,7 +57,7 @@ export function mobileWorktreeForkAction(
     onPress: () => {
       onDismiss?.()
       requestMobileWorktreeFork(
-        { hostId: controller.route.hostId, worktreeId: controller.route.worktreeId },
+        { hostId: controller.route.hostId, worktreeId: controller.route.worktreeId, tabId: tab.id },
         mode
       )
     }
