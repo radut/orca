@@ -19,7 +19,7 @@ const COMBINING_MARK = /\p{M}/u
 const OPTIONAL_MARKS =
   /(?=[\p{Diacritic}\p{Script=Inherited}\p{Script=Arabic}\p{Script=Hebrew}\u0901\u0902])\p{M}/gu
 // Unspaced scripts can start a match anywhere and break adjacent words, as in 代码Review.
-const UNSPACED = String.raw`[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}ーｰﾞﾟ]`
+const UNSPACED = String.raw`[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\u30FC\uFF70\uFF9E\uFF9F]`
 const STARTS_UNSPACED = new RegExp(`^${UNSPACED}`, 'u')
 const WORD = new RegExp(String.raw`(?:(?!${UNSPACED})[\p{L}\p{M}\p{N}])+`, 'gu')
 const ASCII_WORD = /[a-z0-9]+/g
