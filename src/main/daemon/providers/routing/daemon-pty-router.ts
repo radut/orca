@@ -195,9 +195,7 @@ export class DaemonPtyRouter extends RoutedPtyProvider implements IPtyProvider {
     return this.targetInspection.inspectProcess(id, options)
   }
 
-  async serialize(ids: string[]): Promise<string> {
-    return this.current.serialize(ids)
-  }
+  serialize = async (ids: string[]): Promise<string> => this.current.serialize(ids)
 
   async revive(state: string): Promise<void> {
     await this.current.revive(state)

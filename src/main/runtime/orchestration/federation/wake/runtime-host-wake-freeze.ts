@@ -109,9 +109,7 @@ export function runtimeHostGatewayPause(
         return response.ok
       },
       resolvePty: (handle) => runtime.resolveLeafForHandle(handle)?.ptyId ?? null,
-      signalPty: async (ptyId, signal) => {
-        await getProviderForPty(ptyId).sendSignal(ptyId, signal)
-      }
+      signalPty: (ptyId, signal) => getProviderForPty(ptyId).sendSignal(ptyId, signal)
     })
     gatewayPauses.set(runtime, pause)
     if (healthUrl) {
@@ -123,6 +121,14 @@ export function runtimeHostGatewayPause(
     }
   }
   return healthUrl ? pause : null
+}
+
+/** The fleet was turned off: the gateway check stops and its pauses end; the next start makes a new one. */
+export function stopRuntimeHostGatewayPause(runtime: WakeFreezeRuntime): void {
+  const pause = gatewayPauses.get(runtime)
+  gatewayPauses.delete(runtime)
+  pause?.stop()
+  pause?.drain()
 }
 
 /** Whether this host paused its remote-owned work for a lost gateway; no ids, so any client may see it. */
