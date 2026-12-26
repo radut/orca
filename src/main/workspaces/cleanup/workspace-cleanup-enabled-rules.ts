@@ -64,15 +64,12 @@ export function partitionDecidedWorkspaceCleanups(decided: readonly DecidedClean
   const keptIds: string[] = []
   const removals: (DecidedCleanupWorkspace & { reason: WorkspaceCleanupRuleReason })[] = []
   for (const { workspace, ref, evaluation } of decided) {
-    if (evaluation.action === 'delete') {
+    if (evaluation.action !== 'keep') {
       removals.push({ workspace, ref, evaluation, reason: evaluation.reason })
       continue
     }
     keptRows.push({ ...ref, ...keptRunOutcome(evaluation) })
-    // An archive verdict would remove the workspace; only a real keep may skip its next read.
-    if (evaluation.action === 'keep') {
-      keptIds.push(ref.worktreeId)
-    }
+    keptIds.push(ref.worktreeId)
   }
   return { keptRows, keptIds, removals }
 }
