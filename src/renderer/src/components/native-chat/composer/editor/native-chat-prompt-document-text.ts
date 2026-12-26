@@ -5,6 +5,8 @@ import {
   imageReferenceToken,
   splitImageReferences
 } from '../../../../../../shared/native-chat/attachments/native-chat-image-reference'
+import { splitHostSessionNotes } from '../../../../../../shared/orchestration/mailbox/orchestration-host-session-notes'
+import { withHostSessionReferenceNodes } from './native-chat-host-session-note-content'
 import { NATIVE_CHAT_PASTED_TEXT_TOKEN } from '../../paste/native-chat-pasted-text-reference'
 import {
   BOT_MENTION_NODE,
@@ -78,6 +80,12 @@ export function openingPromptContent(document: JSONContent | undefined, text: st
 }
 
 export function promptTextContent(text: string): JSONContent {
+  const { body, references } = splitHostSessionNotes(text)
+  const document = promptLineContent(body)
+  return references.length > 0 ? withHostSessionReferenceNodes(document, references) : document
+}
+
+function promptLineContent(text: string): JSONContent {
   return promptDocument(text, (line) =>
     splitImageReferences(line).flatMap((part) =>
       typeof part === 'string'
