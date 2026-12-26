@@ -45,11 +45,22 @@ import { projectGroupHookOwner } from '../../../shared/workspace-setup/hooks/wor
 /** The commands clients run in a workspace: files, Git, reviews and Linear. */
 import { resolveTuiAgentLaunchArgs } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
+import type { AiReviewTarget } from '../../ai-review/ai-review-host'
+import { localAiReviewTarget } from './runtime-ai-review-target'
 
 export abstract class RuntimeWorkspaceCommands extends RuntimeHostServices {
   /** The launch args a fresh terminal worker of this agent gets here, permission mode included. */
   hostAgentLaunchArgs(agent: TuiAgent): string {
     return resolveTuiAgentLaunchArgs(agent, this.requireStore().getSettings())
+  }
+
+  /** The worktree a Review with AI run uses, on this host; SSH hosts this process does not serve throw. */
+  async resolveAiReviewTarget(selector: string): Promise<AiReviewTarget> {
+    return localAiReviewTarget(
+      await this.resolveRuntimeGitTarget(selector),
+      this.requireStore().getSettings(),
+      this.accounts.getCommitMessageAgentEnvironment()
+    )
   }
 
   /** Where this host puts worktrees, for the free-disk figure placement reads; unset reads home. */
