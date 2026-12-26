@@ -55,6 +55,11 @@ export class DaemonPtyTeardown {
     return this.disconnectOnlyPromise !== null
   }
 
+  /** A failed-startup cleanup disconnected an idle adapter that may connect again. */
+  rearm(): void {
+    this.disconnectOnlyPromise = null
+  }
+
   dispose(disconnectClient = true): void {
     this.parts.stopWatchingRetirement()
     this.parts.stopWatchingConnection()
