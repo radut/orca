@@ -36,7 +36,7 @@ export type WorkerEffect = {
   hostScope?: string
   /** Ref a created worktree's branch started from. */
   baseRef?: string
-  /** A created worktree's branch, so a coordinator relaying its pushes can bind them to it. */
+  /** A created worktree's branch, so a coordinator carrying its pushes through the credential gateway can bind them to it. */
   branch?: string
   state?: string
   tabId?: string

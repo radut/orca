@@ -17,13 +17,13 @@ export abstract class RuntimeFleetHostOperations extends RuntimeOrchestrationDat
     return pickWorkerTarget(this, request)
   }
 
-  /** The model relay address a paired host should use, for the pairing it was given to. */
-  async relayUrlFor(environmentId: string, peerFingerprint: string): Promise<string | null> {
-    const [{ relayUrlFor }, server] = await Promise.all([
-      import('../hosts/relay/relay-host-address'),
+  /** The credential gateway address a paired host should use, for the pairing it was given to. */
+  async gatewayUrlFor(environmentId: string, peerFingerprint: string): Promise<string | null> {
+    const [{ gatewayUrlFor }, server] = await Promise.all([
+      import('../hosts/credential-gateway/gateway-host-address'),
       this.resolveOrchestrationWorkerServer(environmentId)
     ])
-    return relayUrlFor(
+    return gatewayUrlFor(
       this.getOrchestrationDb(),
       environmentId,
       peerFingerprint,
@@ -31,10 +31,11 @@ export abstract class RuntimeFleetHostOperations extends RuntimeOrchestrationDat
     )
   }
 
-  /** Issues or renews the host's relay client certificate (trust above none only). */
-  async ensureRelayClientCert(environmentId: string) {
-    const { ensureRelayClientCert } = await import('../hosts/relay/relay-client-issuer')
-    return ensureRelayClientCert(this, environmentId)
+  /** Issues or renews the host's credential gateway client certificate (trust above none only). */
+  async ensureGatewayClientCert(environmentId: string) {
+    const { ensureGatewayClientCert } =
+      await import('../hosts/credential-gateway/gateway-client-issuer')
+    return ensureGatewayClientCert(this, environmentId)
   }
 
   override stopOrchestrationFederationRelay(): void {
