@@ -1,3 +1,4 @@
+import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
 import { resolveOrcaManagedCodexHomePath } from '../../../codex/configuration/homes/codex-home-paths'
 import { hasCustomCodexHomeOverrideForLaunch } from '../../../codex/configuration/homes/codex-real-home-path'
 import { ManagedCodexHomeTemporarilyUnavailableError } from '../../managed-homes/host-codex-managed-home-ownership'
@@ -22,6 +23,9 @@ export class HostLaunchHomeLookup {
 
   /** Resolve the launch home without side effects for catalog reads; null means real ~/.codex. */
   resolveLaunchHome(launchEnv?: NodeJS.ProcessEnv): string | null {
+    if (usesLinkedLogin('codex')) {
+      return null
+    }
     const account = this.selection.getSelfContainedAccount()
     if (!account) {
       return this.resolveNonManagedHome(launchEnv)
@@ -41,6 +45,9 @@ export class HostLaunchHomeLookup {
   resolveLaunchHomeNonBlocking(
     launchEnv?: NodeJS.ProcessEnv
   ): string | null | Promise<string | null> {
+    if (usesLinkedLogin('codex')) {
+      return null
+    }
     if (!this.selection.getSelfContainedAccount()) {
       return this.resolveNonManagedHome(launchEnv)
     }
@@ -51,6 +58,9 @@ export class HostLaunchHomeLookup {
     launchEnv?: NodeJS.ProcessEnv,
     failOnDrift = false
   ): Promise<ResolvedHostLaunchHome> {
+    if (usesLinkedLogin('codex')) {
+      return Promise.resolve({ homePath: null, selfContained: null })
+    }
     return resolveHostLaunchHomeReadOnlyAsync({
       getSelfContainedAccount: () => this.selection.getSelfContainedAccount(),
       resolveSelfContainedHomeAsync: (a) => this.selection.resolveHomeAsync(a),
