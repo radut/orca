@@ -1,0 +1,50 @@
+import {
+  UiSetTabNotificationMuted,
+  UiSetWorkspaceNotificationMuted
+} from '../../../../../shared/rpc-contract/client-ui/client-ui-notification-mute-params'
+import { defineMethod } from '../../core'
+import { uiForCaller } from './client-ui-for-caller'
+
+/** Only a mute is kept; unmuting drops the key. */
+function withMuted(
+  current: Readonly<Record<string, boolean>> | undefined,
+  key: string,
+  muted: boolean
+): Record<string, boolean> {
+  const next = { ...current }
+  if (muted) {
+    next[key] = true
+  } else {
+    delete next[key]
+  }
+  return next
+}
+
+export const CLIENT_UI_NOTIFICATION_MUTE_METHODS = [
+  defineMethod({
+    name: 'ui.setWorkspaceNotificationMuted',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: UiSetWorkspaceNotificationMuted,
+    handler: ({ worktreeId, muted }, context) => {
+      const current = context.runtime.getUIState().notificationsMutedByWorktree
+      const notificationsMutedByWorktree = withMuted(current, worktreeId, muted)
+      return {
+        ui: uiForCaller(context.runtime.updateUIState({ notificationsMutedByWorktree }), context)
+      }
+    }
+  }),
+  defineMethod({
+    name: 'ui.setTabNotificationMuted',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: UiSetTabNotificationMuted,
+    handler: ({ tabId, muted }, context) => {
+      const current = context.runtime.getUIState().notificationsMutedByTabId
+      const notificationsMutedByTabId = withMuted(current, tabId, muted)
+      return {
+        ui: uiForCaller(context.runtime.updateUIState({ notificationsMutedByTabId }), context)
+      }
+    }
+  })
+]
