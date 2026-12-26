@@ -66,7 +66,8 @@ export function nativeChatUploadDeliveryNotice(args: {
   return undefined
 }
 
-/** Show sending until host rows arrive and host-worded rejections afterward; settled uncertain input remains ordinary transcript content. */
+/** Sending ends when the host records the message, not when the agent echoes it: the working line
+ *  covers the agent's wait. Rejections take the host's words; uncertain input reads as content. */
 export function structuredAgentSessionDeliveryNotices(args: {
   pending: readonly StructuredAgentSessionPendingSend[]
   submissions: readonly AgentJournalSubmission[]
@@ -79,7 +80,9 @@ export function structuredAgentSessionDeliveryNotices(args: {
   // A row under the id is the host's to describe, before the sender settles from it.
   const recorded = new Set(submissions.map((submission) => submission.clientMessageId))
   for (const entry of args.pending) {
-    if (entry.phase !== 'unconfirmed' && !recorded.has(entry.clientMessageId)) {
+    // A recorded cross-agent send keeps naming its target until its host row takes over.
+    const named = entry.phase === 'recorded' && entry.targetSelection?.agent
+    if ((entry.phase === 'sending' || named) && !recorded.has(entry.clientMessageId)) {
       const id = agentJournalSubmissionKey(entry.clientMessageId)
       const targetAgent = entry.targetSelection?.agent
       const uploadNotice = nativeChatUploadDeliveryNotice({
@@ -106,12 +109,10 @@ export function structuredAgentSessionDeliveryNotices(args: {
     : new Set<string>()
   for (const submission of submissions) {
     const id = agentJournalSubmissionKey(submission.clientMessageId)
-    if (submission.dispatchState === 'pending') {
-      const targetAgent = submission.targetSelection?.agent
-      notices.set(
-        id,
-        targetAgent ? { sending: true, targetAgent } : STRUCTURED_AGENT_SESSION_DELIVERY_SENDING
-      )
+    const targetAgent = submission.targetSelection?.agent
+    if (submission.dispatchState === 'pending' && targetAgent) {
+      // A recorded cross-agent send still names its target until the session switches.
+      notices.set(id, { sending: true, targetAgent })
     } else if (submission.dispatchState === 'rejected' && shown.has(id)) {
       // A failed start's words, unless its row carries them; other sentences quote their own.
       const fact = readWholeAgentSessionFailureFact(submission.rejection)
