@@ -62,7 +62,7 @@ function createAccountRemovalLock() {
       homesCache: { invalidateAccountHomes: () => void }
     ): Promise<void> {
       const previous = removals.get(accountId)
-      let restoreFailed = false
+      let removalFailed = false
       const run = (async () => {
         await previous?.catch(() => {})
         await pendingSetup?.catch(() => {})
@@ -74,11 +74,11 @@ function createAccountRemovalLock() {
             await removeClaudeAccountFolder(dataRoot, accountId)
             removed.add(accountId)
           } catch (error) {
+            removalFailed = true
             // The account stays; its panes refuse until the next refresh writes its checked route.
             try {
               await restore()
             } catch (restoreError) {
-              restoreFailed = true
               console.warn(
                 '[claude-profile] Could not restore a pinned account pointer:',
                 restoreError
@@ -98,7 +98,7 @@ function createAccountRemovalLock() {
           removals.delete(accountId)
         }
         // Only once unregistered: reconciliation skips an account whose removal is still running.
-        if (restoreFailed) {
+        if (removalFailed) {
           reconcileRetiredPointersAgain()
         }
       }
