@@ -10,7 +10,12 @@ import { readJournalSqlStatusIndicators } from './journal-sql-status-indicators'
 import { latestRequestBoundary, usageLimitCutForBoundary } from '../journal-sql-status-cuts'
 import { readJournalSqlSignedOutContinue } from '../continuation/journal-sql-signed-out-continue'
 import { readJournalSqlGoalRows } from '../history/journal-sql-item-reads'
+import { readContextUsage } from '../history/journal-sql-context-usage'
+import { selectStructuredAgentContextUsage } from '../../../../shared/agent-session/conversation-context/structured-agent-session-context-usage'
 import { agentSessionThreadGoalStartsTurns } from '../../../../shared/agent-session/thread-goals/agent-session-thread-goal'
+
+// Agents that report context use stamp nearly every turn; this many bare turns means one that reports none.
+const CONTEXT_USAGE_TURN_PROBE = 4
 
 /** Status, cuts and current work share one ready snapshot and one captured live authority. */
 export function readJournalSqlObserver(
@@ -34,6 +39,13 @@ export function readJournalSqlObserver(
     agentSessionThreadGoalStartsTurns(
       readJournalSqlGoalRows(context.scope.db, context.scope.prefix)[0]
     )
+  const contextPercentage =
+    state.latestRequest && state.summary.status !== 'working'
+      ? selectStructuredAgentContextUsage(
+          [],
+          readContextUsage(context.scope.db, context.scope.prefix, CONTEXT_USAGE_TURN_PROBE)
+        )?.percentage
+      : undefined
   const latest = latestRequestBoundary(context, 0)
   const usageLimitCut = usageLimitCutForBoundary(context, latest, 0)
   return {
@@ -41,7 +53,11 @@ export function readJournalSqlObserver(
     physicalCursor: { epoch: context.scope.epoch, sequence: context.sequence },
     lastActivityAt: context.lastActivityAt,
     authority,
-    state: goalContinues ? { ...state, goalContinues } : state,
+    state: {
+      ...state,
+      ...(goalContinues ? { goalContinues } : {}),
+      ...(contextPercentage !== undefined ? { contextPercentage } : {})
+    },
     indicators: readJournalSqlStatusIndicators(
       context,
       {

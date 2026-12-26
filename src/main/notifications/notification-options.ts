@@ -51,6 +51,10 @@ export function buildNotificationOptions(
     }
   }
 
+  if (args.source === 'context-window') {
+    return buildContextWindowNotificationOptions(args, translate)
+  }
+
   if (args.source === 'test') {
     return {
       title: translate('notifications.test.title', 'Orca notifications are on'),
@@ -91,6 +95,28 @@ function fillNotificationPlaceholders(
     const value = Object.hasOwn(values, name) ? values[name] : undefined
     return value !== undefined ? value : placeholder
   })
+}
+
+function buildContextWindowNotificationOptions(
+  args: NotificationDispatchRequest,
+  translate: NotificationTranslator
+): { title: string; body: string } {
+  const agentLabel = formatAgentTypeLabel(
+    normalizeNotificationText(args.agentType, NOTIFICATION_AGENT_LABEL_MAX_LENGTH),
+    translate('notifications.agentFallback', 'Agent')
+  )
+  const status = fillNotificationPlaceholders(
+    translate('notifications.contextWindow.status', 'context {{percent}}% full'),
+    { percent: String(Math.round(args.contextPercentage ?? 0)) }
+  )
+  const advice = args.contextCompact
+    ? translate('notifications.contextWindow.compact', 'Run /compact in the chat to free space.')
+    : translate('notifications.contextWindow.newChat', 'Wrap up or start a new chat soon.')
+  const chat = normalizeNotificationText(args.terminalTitle, NOTIFICATION_TITLE_CONTEXT_MAX_LENGTH)
+  return {
+    title: `${formatNotificationWorktreeContext(args, translate)} - ${agentLabel} ${status}`,
+    body: chat ? `${chat} · ${advice}` : advice
+  }
 }
 
 function buildAgentTaskCompleteNotificationOptions(

@@ -33,6 +33,7 @@ import {
 } from './structured-attention-dispatch'
 import type { StructuredTab } from '@/runtime/native-chat/tab-inventory/structured-agent-session-tabs'
 import { createAttentionTabsSelector } from './structured-attention-tabs'
+import { dispatchStructuredContextWindowAlert } from './structured-context-window-alert'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 import {
   readBotBackgroundSessionTabs,
@@ -209,6 +210,7 @@ function StructuredAgentSessionOwnedAttention({
           }
         } else if (edge.completion.sessionId === tab.entityId) {
           dispatchStructuredTurnCompletionAttention(tab, edge.completion, target)
+          dispatchStructuredContextWindowAlert(tab, edge.completion, target)
         }
       }),
     [feed, tab, target]

@@ -25,6 +25,22 @@ const getLocalNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEn
   createHiddenWorkspacesSearchEntry(),
   {
     title: translate(
+      'settings.notifications.contextWindowAlert.label',
+      'Context window nearly full'
+    ),
+    description: translate(
+      'settings.notifications.contextWindowAlert.description',
+      'Alert once when a chat’s context use reaches this share. Only for agents that report it.'
+    ),
+    keywords: searchKeywords([
+      ['auto.components.settings.notifications.search.ca8faa40d7', 'notifications'],
+      ['settings.notifications.contextWindowAlert.search.context', 'context'],
+      ['settings.notifications.contextWindowAlert.search.tokens', 'tokens'],
+      ['settings.notifications.contextWindowAlert.search.compact', 'compact']
+    ])
+  },
+  {
+    title: translate(
       'auto.components.settings.notifications.search.8eeee85a4f',
       'Mute while focused'
     ),
