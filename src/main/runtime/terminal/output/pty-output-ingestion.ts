@@ -1,9 +1,7 @@
 import type { ProcessedAgentStatusChunk } from '../../../../shared/agent-status/transport/agent-status-osc'
-import type {
-  RuntimePtyWorktreeRecord,
-  RuntimeLeafRecord,
-  RuntimePtyTitleTrackerEntry
-} from '../records/runtime-terminal-state-records'
+import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
+import type { RuntimeLeafRecord } from '../records/runtime-terminal-state-records'
+import type { RuntimePtyTitleTrackerEntry } from '../records/runtime-terminal-state-records'
 import type { RuntimeSyncedLeaf } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { OrcaRuntimeWithRegisterPty } from '../lifecycle/pty-registration'
 import { advertisedUrlWatcher } from '../../../ports/advertised-url-watcher'
@@ -26,6 +24,7 @@ import { recordPtyExplicitAgentStatus } from './pty-explicit-agent-status'
 import { WaitBlockedChecks } from '../wait/wait-blocked-checks'
 import { createTerminalAgentStatusProcessor } from '#shared/program-status/terminal-agent-status-processor'
 import { CodeBlockRuns } from './code-block-runs'
+import { ingestProgramResumeOutput } from '../../../agent-hooks/server/program-status/program-resume-records'
 
 export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithRegisterPty {
   readonly codeBlockRuns = new CodeBlockRuns()
@@ -127,6 +126,12 @@ export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithRegisterPt
 
     const pty = this.getOrCreatePtyWorktreeRecord(ptyId)
     const leaves = this.getLeavesForPty(ptyId)
+    // The report's MAC names its pane: try every key this PTY could have been spawned under.
+    ingestProgramResumeOutput(ptyId, data, pty?.connectionId ?? null, () => [
+      pty?.spawnPaneKey,
+      pty?.paneKey,
+      ...leaves.map((leaf) => this.makeRuntimePaneKey(leaf))
+    ])
     const ptyPendingAnsiBefore = pty?.tailPendingAnsi ?? null
     const leafMatchesPty =
       pty && leaves.length > 0 ? prepareLeafTailMirrorMatches(pty, leaves) : null
