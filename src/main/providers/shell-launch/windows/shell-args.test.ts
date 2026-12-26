@@ -5,6 +5,13 @@ vi.mock('../../local-pty/local-pty-shell-ready-wrapper-generation', () => ({
   ensureShellReadyWrappersAt: () => true
 }))
 
+vi.mock('../../local-pty/local-pty-shell-ready', () => ({
+  getBashWrapperLaunchArgs: () => [
+    '--rcfile',
+    'C:\\Users\\Test User\\AppData\\Roaming\\orca\\shell-wrappers\\abc\\shell-ready\\bash\\rcfile'
+  ]
+}))
+
 describe('resolveWindowsShellLaunchArgs', () => {
   it.each(['echo ONE\necho TWO', 'echo C:\\'])(
     'delivers cmd.exe startup command %j through stdin instead of /K',
