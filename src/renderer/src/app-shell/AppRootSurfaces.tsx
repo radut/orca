@@ -47,6 +47,7 @@ import { AiVaultSessionHistoryDialog } from '../components/right-sidebar/ai-vaul
 import { usePrefetchAvatarCapability } from '../components/bots/avatars/avatar-generation-capability-store'
 import { useLocalAgentCliUpdateCheck } from '../components/agent-cli-update/use-local-agent-cli-update-check'
 import * as surfaceSettings from './root-surfaces/app-root-surface-settings'
+import { VoiceControlSurface } from '../components/voice-control/VoiceControlSurface'
 import type { FloatingWorkspacePanelState } from '../components/floating-terminal/workspace/use-floating-workspace-panel'
 import type { OnboardingGate } from './startup/use-onboarding-and-feature-tips'
 import {
@@ -107,10 +108,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
   const petVisible = useAppStoreKey('petVisible')
   const shouldMountUpdateCard = useAppStoreKey('updateStatus', shouldMountUpdateCardForStatus)
   const activeContextualTourId = useAppStoreKey('activeContextualTourId')
-  const hasSshCredentialRequest = useAppStoreKey(
-    'sshCredentialQueue',
-    (sshCredentialQueue) => sshCredentialQueue.length > 0
-  )
+  const hasSshCredentialRequest = useAppStoreKey('sshCredentialQueue', (q) => q.length > 0)
   const remoteServerUpdateDialogOpen = useAppStoreKey('remoteServerUpdateDialogOpen')
 
   return (
@@ -384,6 +382,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
           </OverlayBoundary>
         </Suspense>
       )}
+      <VoiceControlSurface activeView={activeView} />
       <OverlayBoundary boundaryId="overlay.recent-tab-switcher" resetKey={activeView}>
         <RecentTabSwitcher />
       </OverlayBoundary>
