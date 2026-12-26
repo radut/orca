@@ -182,13 +182,17 @@ export class ClaudeAccountService {
     return this.serializeMutation(() => this.registration.cancel(signIn))
   }
 
-  removeAccount(accountId: string): Promise<ClaudeRateLimitAccountsState> {
-    this.supersedePendingLogin()
-    return this.mutateAccounts(() =>
-      this.trackSelection(() =>
-        this.registration.removeWithStagedCleanup(accountId, () => this.selection.remove(accountId))
+  removeAccount(accountId: string, expectedEmail?: string): Promise<ClaudeRateLimitAccountsState> {
+    // A refused removal must not cancel a pending re-auth, and a login started later is not ours to cancel.
+    const pendingCancel = this.signIn.pendingCancel()
+    return this.registration.assertRemovalEmail(accountId, expectedEmail).then(() => {
+      this.supersedePendingLogin(false, pendingCancel)
+      return this.mutateAccounts(() =>
+        this.trackSelection(() =>
+          this.registration.removeWithStagedCleanup(accountId, expectedEmail)
+        )
       )
-    )
+    })
   }
 
   // Outside the mutation queue: a pending sign-in can hold it for minutes, and this

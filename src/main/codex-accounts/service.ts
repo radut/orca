@@ -22,13 +22,13 @@ import {
   markManagedAccountSignedOut
 } from '../providers/accounts/host-account-mutation-queue'
 import { CodexAccountRegistration } from './account-management/codex-account-registration'
-import type {
-  CodexAccountAddTarget,
-  CodexAccountReauthenticateOptions,
-  CodexAccountServiceLifecycle,
-  CodexResetCreditConsumeResult
+import {
+  toCodexManagedAccountSummary,
+  type CodexAccountAddTarget,
+  type CodexAccountReauthenticateOptions,
+  type CodexAccountServiceLifecycle,
+  type CodexResetCreditConsumeResult
 } from './account-management/codex-account-service-types'
-import { toCodexManagedAccountSummary } from './account-management/codex-account-service-types'
 import { CODEX_LOGIN_CANCELLED_MESSAGE } from '../../shared/agent-accounts/codex/codex-auth-errors'
 import type { HostAccountSignInChannel } from '../../shared/agent-accounts/host-account-sign-in-types'
 import { createSignInTracker } from '../telemetry/account-sign-in-telemetry'
@@ -87,12 +87,10 @@ export class CodexAccountService {
     this.mutations = new HostAccountMutationQueue('codex', store)
     this.managedHomePaths = new CodexManagedHomePath()
     this.managedHomes = new CodexManagedHomeLifecycle(this.managedHomePaths)
-    this.identity = new CodexAccountIdentity((path, accountId) =>
+    const assertHome = (path: string, accountId?: string) =>
       this.managedHomePaths.assert(path, accountId)
-    )
-    this.configMirror = new CodexConfigMirror(store, (path, accountId) =>
-      this.managedHomePaths.assert(path, accountId)
-    )
+    this.identity = new CodexAccountIdentity(assertHome)
+    this.configMirror = new CodexConfigMirror(store, assertHome)
     this.resetCredits = new CodexResetCreditCoordinator({
       store,
       rateLimits,
@@ -116,6 +114,7 @@ export class CodexAccountService {
           this.managedHomePaths.assertHostOwnership(path, accountId),
           validate
         ),
+      readIdentityFromHome: this.identity.readFromHome.bind(this.identity),
       removeManagedHome: this.managedHomes.safeRemove.bind(this.managedHomes),
       discardResetAttempts: (accountId) => this.resetCredits.discardForRemovedAccount(accountId)
     })
@@ -215,9 +214,9 @@ export class CodexAccountService {
     return this.serializeMutation(() => this.signIn.watch('browser', { accountId }, run()))
   }
 
-  async removeAccount(accountId: string): Promise<CodexRateLimitAccountsState> {
+  async removeAccount(accountId: string, email?: string): Promise<CodexRateLimitAccountsState> {
     this.supersedePendingLogin()
-    return this.serializeMutation(() => this.selection.remove(accountId))
+    return this.serializeMutation(() => this.selection.remove(accountId, email))
   }
 
   // Outside the mutation queue: a pending sign-in can hold it for minutes, and this
