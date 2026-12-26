@@ -72,6 +72,7 @@ export async function withAcpSpawnWindow<T>(
 
 export class AcpLaunchGate {
   private operating = false
+  private changes = 0
   private readonly starts = new Map<AbortController, Promise<void>>()
   private readonly spawnWindows = new Map<string, SpawnWindowWaiter[]>()
   private readonly retained = new Set<ProviderAcquisitionConnection>()
@@ -85,6 +86,11 @@ export class AcpLaunchGate {
     private readonly serializesSpawns = true
   ) {
     this.refusal = `${label}'s setup is changing on this host. Try again after it finishes.`
+  }
+
+  /** Counts setup changes begun here, so a result can tell it predates one. */
+  get generation(): number {
+    return this.changes
   }
 
   /** Refuses starts during an operation and aborts existing starts when one begins. */
@@ -196,6 +202,7 @@ export class AcpLaunchGate {
       throw new Error(this.refusal)
     }
     this.operating = true
+    this.changes += 1
     try {
       const starts = [...this.starts]
       starts.forEach(([controller]) => controller.abort())
