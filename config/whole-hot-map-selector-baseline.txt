@@ -328,7 +328,6 @@
 1 src/renderer/src/components/sidebar/workspace-actions/parenting/use-eligible-folder-parents.ts:wildcard
 1 src/renderer/src/components/sidebar/workspace-actions/sleep/WorkspaceVmLifecycleMenuItems.tsx:wildcard
 1 src/renderer/src/components/sidebar/workspace-actions/sleep/workspace-sleep-follower.ts:wildcard
-1 src/renderer/src/components/sidebar/workspace-board/projection/use-workspace-kanban-board-projection.ts:wildcard
 2 src/renderer/src/components/sidebar/workspace-board/surface/WorkspaceKanbanDrawerContent.tsx:wildcard
 1 src/renderer/src/components/sidebar/workspace-board/surface/WorkspaceKanbanSheet.tsx:wildcard
 1 src/renderer/src/components/sidebar/workspace-board/surface/use-visible-workspace-kanban-worktree-ids.ts:ptyIdsByTabId
@@ -361,7 +360,6 @@
 1 src/renderer/src/components/sidebar/worktree-list/listing/use-sort-order.ts:wildcard
 4 src/renderer/src/components/sidebar/worktree-list/listing/use-visible-worktrees.ts:wildcard
 1 src/renderer/src/components/sidebar/worktree-list/listing/use-window-list-model.ts:wildcard
-1 src/renderer/src/components/sidebar/worktree-list/listing/use-worktree-shortcut-digit.ts:wildcard
 1 src/renderer/src/components/sidebar/worktree-list/rows/HostSectionHeaderMenuBody.tsx:wildcard
 1 src/renderer/src/components/sidebar/worktree-list/rows/ProjectWindowMarkerRow.tsx:wildcard
 4 src/renderer/src/components/sidebar/worktree-list/rows/RepoScanUnavailableIndicator.tsx:wildcard
@@ -398,7 +396,6 @@
 1 src/renderer/src/components/tab-bar/session-actions/cli-chat-resume-run.ts:wildcard
 1 src/renderer/src/components/tab-bar/session-actions/cli-chat-resume-source.ts:wildcard
 2 src/renderer/src/components/tab-bar/session-actions/native-chat-cli-fork-run.ts:wildcard
-1 src/renderer/src/components/tab-bar/strip/use-tab-shortcut-digit.ts:wildcard
 1 src/renderer/src/components/tab-group/TabGroupPanel.tsx:wildcard
 1 src/renderer/src/components/tab-group/landing/SplitPaneLanding.tsx:wildcard
 1 src/renderer/src/components/tab-group/landing/split-pane-landing-agents.tsx:wildcard
@@ -567,7 +564,6 @@
 1 src/renderer/src/runtime/workspace-layout/frames/workspace-layout-frame-sync.ts:wildcard
 1 src/renderer/src/runtime/workspace-layout/server/server-layout-frames.ts:wildcard
 1 src/renderer/src/runtime/workspace-layout/sleep-records/sleeping-records-to-layout-owner.ts:wildcard
-1 src/renderer/src/runtime/workspace-status/done-parent-reopen.ts:wildcard
 2 src/renderer/src/store/actions.ts:wildcard
 1 src/renderer/src/store/github/refresh/use-remote-host-pr-auto-refresh-cadence.ts:wildcard
 1 src/renderer/src/store/projects/use-project-host-setup-projection.ts:wildcard

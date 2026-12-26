@@ -6,6 +6,7 @@ import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/ident
 import type { TuiNode } from '../model/tui-tree'
 import { cleanRow } from '../render/tui-text-sanitize'
 import { chatPreviewLines, type PreviewLine } from './tui-preview-lines'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 export type TuiPreviewContent = {
   key: string
@@ -123,7 +124,7 @@ export class TuiPreviewSource {
         lines: this.current?.key === node.key ? this.current.lines : [],
         wrap: node.kind === 'chat',
         loading: false,
-        error: error instanceof Error ? error.message : String(error)
+        error: errorMessage(error)
       }
     } finally {
       this.loading = false

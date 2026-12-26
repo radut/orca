@@ -8,8 +8,10 @@ import type { BrowserNetworkExecutionHost } from '../../../../shared/browser/cli
 import type { BrowserSessionTabSelectionOptions } from '../../browser/tabs/browser-tab-create-publication'
 import type { BrowserOwnerWindowTarget } from '../../browser/commands/browser-command-contracts'
 import type { PtyLivenessVerdict } from '../../../../shared/terminal/pty/lifecycle/pty-liveness-verdict'
-import type { RuntimeTerminalClose } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import type { RuntimeTerminalRead } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type {
+  RuntimeTerminalClose,
+  RuntimeTerminalRead
+} from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { ExactWorkerProviderSession } from '../../../../shared/orchestration/workers/orchestration-worker-output'
 import type { RuntimeProviderSnapshotReadOptions } from '../output/provider-snapshot-read-options'
 import { OrcaRuntimeWithFitOverrideListeners } from '../lifecycle/terminal-view-resources'
@@ -35,10 +37,7 @@ import { afterQueuedStoreWrites } from '../../browser/headless/serve-browser-lay
 import { readBrowserTabBar } from '../../browser/tabs/browser-tab-listing'
 import { resolveRemoteCliBrowserScopeSelector } from '../../desktop-browser-bridge/remote-cli-browser-scope'
 import { peekDesktopBrowserBridgeRegistry } from '../../desktop-browser-bridge/desktop-browser-bridge-registry'
-import {
-  ownsBrowserTabBarWorkspace,
-  resolveBrowserHostWorkspaceSelector
-} from '../../browser/tabs/browser-host-workspaces'
+import * as browserHostWorkspaces from '../../browser/tabs/browser-host-workspaces'
 import { readSavedBrowserPageAnnotations } from '../../browser/tabs/browser-tab-annotations'
 import type { ServeBrowserPageState } from '../../browser/headless/serve-browser-tab-layout'
 import type { LayoutCommand } from '../../../../shared/workspace-layout/workspace-layout-command-types'
@@ -177,7 +176,7 @@ export abstract class OrcaRuntimeWithTerminalDrivers extends OrcaRuntimeWithFitO
       getAgentBrowserBridge: () => this.browserHostBindings.agentBridge,
       ensureAgentBrowserBridge: () => this.browserHostBindings.ensureAgentBridge(),
       resolveWorkspaceSelector: (selector) =>
-        resolveBrowserHostWorkspaceSelector(
+        browserHostWorkspaces.resolveBrowserHostWorkspaceSelector(
           selector,
           (s) => this.resolveWorkspaceSelector(s),
           this.mobileSessionTabsByWorktree
@@ -207,7 +206,7 @@ export abstract class OrcaRuntimeWithTerminalDrivers extends OrcaRuntimeWithFitO
         readSavedBrowserPageAnnotations(this.store, browserPageId),
       readBrowserTabBar: (worktreeId) =>
         readBrowserTabBar(this.mobileSessionTabsByWorktree, worktreeId, (id) =>
-          ownsBrowserTabBarWorkspace(this.store, id)
+          browserHostWorkspaces.ownsBrowserTabBarWorkspace(this.store, id)
         ),
       retireRuntimeOwnedBrowserSessionTab: (worktreeId, browserPageId) =>
         this.retireRuntimeOwnedBrowserSessionTab(worktreeId, browserPageId),

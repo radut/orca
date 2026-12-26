@@ -3,8 +3,10 @@ import { assertUpdateAllowsSend } from '../termination/structured-agent-session-
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionSendResult } from '../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import { USER_MESSAGE_SOURCE } from '../../../../shared/agent-session/journal/agent-session-message-source'
-import { AGENT_MESSAGE_SOURCE } from '../../../../shared/agent-session/journal/agent-session-message-source'
+import {
+  USER_MESSAGE_SOURCE,
+  AGENT_MESSAGE_SOURCE
+} from '../../../../shared/agent-session/journal/agent-session-message-source'
 import { agentSessionSendBodyFingerprint } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { StructuredAgentSessionTargetSelection } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import {
@@ -29,8 +31,7 @@ import { codexSteerDelivery } from '../options/structured-agent-session-message-
 import { queuedCardTurnOptions } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { filterSupportedSwitchOptions } from '../operations/structured-agent-session-provider-handoff'
 import { sessionProviderSwitchOwedWorkBlock } from '../operations/structured-agent-session-provider-switch-commit'
-import { refuseUnsupportedTargetPick } from '../operations/structured-agent-session-target-selection'
-import { resolveAdmittedTargetSelection } from '../operations/structured-agent-session-target-selection'
+import * as targetSelectionPick from '../operations/structured-agent-session-target-selection'
 import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import type { StructuredAgentSessionCaller } from '../host/structured-agent-session-host-types'
 import { callerReadsAgentRefusal } from './structured-agent-session-queued-send-pick'
@@ -110,7 +111,7 @@ export async function admitStructuredAgentSessionSend(
   const scheduled = sendHoldAdmission(context, ctx.sessionId, params, queueOnly)
   const fromPerson = params.userSend === true || params.personsMessage === true
   const fromAgent = !fromPerson && params.body.from !== undefined
-  let { targetSelection, inheritedFromStaged } = resolveAdmittedTargetSelection(
+  let { targetSelection, inheritedFromStaged } = targetSelectionPick.resolveAdmittedTargetSelection(
     params,
     record,
     () => fromAgent && !!record && context.deps.hasOpenDispatch?.(record) === true
@@ -139,7 +140,7 @@ export async function admitStructuredAgentSessionSend(
   )
   const pickRefusal =
     switchesAgent && !inheritedFromStaged && record && targetSelection
-      ? refuseUnsupportedTargetPick(context.deps, record, targetSelection.agent)
+      ? targetSelectionPick.refuseUnsupportedTargetPick(context.deps, record, targetSelection.agent)
       : null
   if (pickRefusal) {
     return { ok: false as const, refusal: pickRefusal }

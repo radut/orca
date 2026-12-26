@@ -6,8 +6,10 @@ import type { UISlice } from './ui-slice-contract'
 import { normalizeUsageMachine } from '../../../../../shared/agent-usage/display/usage-machine'
 import { workspaceHostScopeForVisibleHosts } from '../../../../../shared/workspace-view/workspace-host-visibility'
 import { createAgentsViewPreferenceActions } from './ui-slice-agents-view-preference-actions'
-import { DEFAULT_AGENT_ACTIVITY_DISPLAY_MODE } from '../../../../../shared/agent-status/presentation/agent-activity-display-mode'
-import { normalizeAgentActivityDisplayMode } from '../../../../../shared/agent-status/presentation/agent-activity-display-mode'
+import {
+  DEFAULT_AGENT_ACTIVITY_DISPLAY_MODE,
+  normalizeAgentActivityDisplayMode
+} from '../../../../../shared/agent-status/presentation/agent-activity-display-mode'
 import { DEFAULT_SHOW_SLEEPING_WORKSPACES } from '../../../../../shared/workspace-view/sleeping-workspace-visibility'
 import { DEFAULT_STATUS_BAR_ITEMS } from '../../../../../shared/status-bar/status-bar-defaults'
 import {
@@ -28,10 +30,7 @@ import {
   normalizeExecutionHostScope,
   normalizeVisibleExecutionHostIds
 } from '../../../../../shared/execution-host/execution-host'
-import {
-  ALL_AUTOMATION_HOSTS_FILTER,
-  toPersistedAutomationHostFilter
-} from '../../../../../shared/automations/ownership/automation-host-filter'
+import * as automationHostFilter from '../../../../../shared/automations/ownership/automation-host-filter'
 import {
   clampWorkspaceBoardColumnWidth,
   clampWorkspaceBoardOpacity,
@@ -96,10 +95,10 @@ export function createUiPreferenceActions(set: AppStoreSet, get: AppStoreGet): P
       set({ workspaceHostOrder })
       window.api.ui.set({ workspaceHostOrder }).catch(console.error)
     },
-    automationHostFilter: ALL_AUTOMATION_HOSTS_FILTER,
+    automationHostFilter: automationHostFilter.ALL_AUTOMATION_HOSTS_FILTER,
     setAutomationHostFilter: (filter) => {
       window.api.ui
-        .set({ automationHostFilter: toPersistedAutomationHostFilter(filter) })
+        .set({ automationHostFilter: automationHostFilter.toPersistedAutomationHostFilter(filter) })
         .catch(console.error)
       set({ automationHostFilter: filter })
     },

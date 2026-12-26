@@ -27,11 +27,12 @@ import { nameRefusingComputer } from '../../../rpc/methods/orchestration/worker/
 import { prepareWorkerStartCard } from '../../workers/launch/worker-start-card'
 import { workerLaunchAgent } from '../../workers/launch/worker-launch-observation'
 import type { OrchestrationWorkerServer } from '../environment-transport'
-import { recordRemoteStart } from '../../db/remote-owned/remote-placements'
-import { releaseRemotePlacement } from '../../db/remote-owned/remote-placements'
-import { reserveRemotePlacement } from '../../db/remote-owned/remote-placements'
-import { markRemotePlacementNeverSent } from '../../db/remote-owned/remote-placement-hold'
-import { refuseTaskOfClosedPairing } from '../../db/remote-owned/remote-placement-hold'
+import {
+  recordRemoteStart,
+  releaseRemotePlacement,
+  reserveRemotePlacement
+} from '../../db/remote-owned/remote-placements'
+import * as placementHold from '../../db/remote-owned/remote-placement-hold'
 import { openRemoteRunLink } from '../../db/remote-owned/remote-run-links'
 import { attemptHereRetriedOnServer, withQuestionLeftHere } from './remote-owned-local-retry'
 import { serverSupports } from './remote-owned-capabilities'
@@ -151,7 +152,7 @@ export async function startRemoteOwnedWorker(
   recordStartRepo(db, taskId, server.environmentId, params, ctx.orchestrationCaller)
   const budgets = resolveFederatedWorkerStartBudgets(params.timeoutMs)
   // Before any link is written: a Task an earlier pairing with this server placed is not reused there.
-  refuseTaskOfClosedPairing(db, taskId, server)
+  placementHold.refuseTaskOfClosedPairing(db, taskId, server)
   const link = openRemoteRunLink(db, run.id, server, (handle, type) =>
     runtime.notifyMessageArrived(handle, type)
   )
@@ -322,6 +323,6 @@ function settleUnansweredStart(
   } else if (!outcomeUnknown) {
     releaseRemotePlacement(db, taskId, key, { createdByStart })
   } else if (nothingSent && failedBeforeSending(error)) {
-    markRemotePlacementNeverSent(db, taskId, key, sendAttempt)
+    placementHold.markRemotePlacementNeverSent(db, taskId, key, sendAttempt)
   }
 }
