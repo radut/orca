@@ -11,6 +11,7 @@ import type {
   VibeKanbanImportWorkspace
 } from '../../shared/vibe-kanban-import/vibe-kanban-import-plan'
 import type { VibeKanbanImportResult } from '../../shared/vibe-kanban-import/vibe-kanban-import-result'
+import { errorMessage } from '../../shared/errors/error-message'
 
 type CardMeta = Pick<
   WorktreeMeta,
@@ -30,7 +31,7 @@ export type VibeKanbanImportHost = {
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  return errorMessage(error)
 }
 
 // Orca stores a default status with the first meta write, so "unset" only holds until then.

@@ -32,6 +32,7 @@ import { VoiceControlWorkLedger } from './voice-control-work-ledger'
 import { OnDemandWatchdogTimer } from './voice-control-watchdog'
 import type { RuntimeWorktreePsSummary } from '../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
+import { errorMessage } from '../../shared/errors/error-message'
 
 /**
  * The live-session backend: the coordinator's orchestration run, reply pump, voice
@@ -186,7 +187,7 @@ export class VoiceControlSessionBackendImpl implements VoiceControlSessionBacken
     // already sent the request").
     const outcome = await runVoiceControlTool(this.toolContext(), name, argumentsJson).catch(
       (error: unknown): VoiceToolResult => ({
-        output: `${name} failed: ${error instanceof Error ? error.message : String(error)}`
+        output: `${name} failed: ${errorMessage(error)}`
       })
     )
     const { output, target: resolvedTarget, silent, transcriptSummary } = outcome

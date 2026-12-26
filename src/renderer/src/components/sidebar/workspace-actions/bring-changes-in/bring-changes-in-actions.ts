@@ -6,10 +6,7 @@ import type {
   BringChangesInResult
 } from '../../../../../../shared/git/worktrees/bring-changes-in'
 import { applyBringChangesIn, undoBringChangesIn } from './bring-changes-in-client'
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 async function runUndo(worktreeId: string, undoId: string, main: string): Promise<void> {
   try {
