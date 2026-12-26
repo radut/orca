@@ -25,6 +25,8 @@ import { useRuntimePairingLinkExpiry } from './use-runtime-pairing-link-expiry'
 import { useRuntimePairingUrlCopy } from './use-runtime-pairing-url-copy'
 import { appStoreActions } from '@/store/actions'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
+import { useManagedFeatureSwitch } from '@/lib/orca-team-policy'
+import { ManagedByOrganizationRow } from '../../form-controls/ManagedByOrganizationRow'
 
 type RuntimePairingUrlGeneratorProps = {
   framed?: boolean
@@ -68,6 +70,7 @@ export function RuntimePairingUrlGenerator({
   const [isGeneratingPairing, setIsGeneratingPairing] = useState(false)
   const networkInterfaceLoadIdRef = useRef(0)
   const mountedRef = useMountedRef()
+  const pairingManaged = useManagedFeatureSwitch('disableRemotePairing')
   const { copiedTarget, copyGeneratedUrl, setContainerNode } = useRuntimePairingUrlCopy(mountedRef)
   const updateSettings = appStoreActions.updateSettings
   const chosenInterface = useAppStoreKey('settings', (settings) =>
@@ -354,7 +357,14 @@ export function RuntimePairingUrlGenerator({
           </p>
         </div>
       ) : null}
-      {showGeneratorForm ? (
+      {showGeneratorForm && pairingManaged ? (
+        <ManagedByOrganizationRow
+          description={t(
+            'settings.managedPolicy.accessGrantsDisabled',
+            'Creating new access links is turned off on this device. You can still remove existing access.'
+          )}
+        />
+      ) : showGeneratorForm ? (
         <RuntimePairingGeneratorForm
           intent={intent}
           loopbackAddress={RUNTIME_PAIRING_LOOPBACK_ADDRESS}

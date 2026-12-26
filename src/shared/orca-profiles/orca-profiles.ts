@@ -3,7 +3,7 @@ import { ORCA_BROWSER_PARTITION } from '../browser/browser-session-partition'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { HostCopyCode } from '../host-copy/host-copy'
 import type { OrcaCloudCapabilities } from './orca-cloud-capabilities'
-import type { OrcaManagedAuthGateState } from './orca-managed-policy'
+import type { OrcaManagedAuthGateState, OrcaManagedFeatureSwitches } from './orca-managed-policy'
 
 export const ORCA_PROFILE_INDEX_SCHEMA_VERSION = 1
 export const DEFAULT_LOCAL_ORCA_PROFILE_ID = 'local-default'
@@ -63,6 +63,8 @@ export type OrcaProfileAuthStatus = {
   organizations?: OrcaCloudOrgSummary[]
   capabilities?: OrcaCloudCapabilities
   managedGate?: OrcaManagedAuthGateState
+  /** Features this device's managed policy turns off, whatever the sign-in state. */
+  managedSwitches?: OrcaManagedFeatureSwitches
   credentialError?: string
   setupMessage?: string
 }

@@ -5,6 +5,7 @@ import {
   managesUpdates,
   ORCA_CLOUD_TEAM_POLICY_FLAGS,
   getGoverningTeamCapabilities,
+  managedSwitchForTeamFlag,
   type OrcaCloudTeamFeatureFlag
 } from '../../../shared/orca-profiles/orca-cloud-team-policy'
 import type { OrcaManagedAuthGateState } from '../../../shared/orca-profiles/orca-managed-policy'
@@ -12,7 +13,10 @@ import { evaluateManagedAuthGate } from '../../../shared/orca-profiles/orca-mana
 import type { OrcaProfileSummary } from '../../../shared/orca-profiles/orca-profiles'
 import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
 import { sessionBelongsToProfile } from '../cloud-session/profile-cloud-session-identity'
-import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
+import {
+  getManagedPolicyState,
+  isManagedFeatureSwitchOn
+} from '../managed-policy/managed-policy-state'
 
 type ActiveTeamProfile = {
   root: string
@@ -253,8 +257,10 @@ export function getActiveManagedOfflineGraceExpiryAt(now = Date.now()): number |
   return refreshedAt + gate.offlineGraceHours * 60 * 60 * 1000
 }
 
+/** Also true when this device's managed policy turns the feature off. */
 export function isTeamFeatureBlocked(flag: OrcaCloudTeamFeatureFlag): boolean {
-  if (isActiveManagedAuthBlocked()) {
+  const managedSwitch = managedSwitchForTeamFlag(flag)
+  if (isActiveManagedAuthBlocked() || (managedSwitch && isManagedFeatureSwitchOn(managedSwitch))) {
     return true
   }
   return getActiveTeamCapabilities()?.flags[flag] === false
