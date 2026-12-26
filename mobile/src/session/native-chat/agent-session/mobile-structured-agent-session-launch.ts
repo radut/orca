@@ -1,4 +1,8 @@
-import { translate } from '../../../i18n/mobile-i18n'
+import {
+  failedMessage,
+  probeUnansweredMessage,
+  unconfirmedMessage
+} from './mobile-structured-agent-session-launch-copy'
 import { agentSessionForkSourceFailureWords } from '../../../../../src/shared/agent-session/failures/agent-session-fork-source-failure-words'
 import { AGENT_SESSION_FORK_CREATE_TIMEOUT_MS } from '../../../../../src/shared/agent-session/lifecycle/operations/agent-session-fork-create-timeout'
 import { sayMobileAgentSessionFailure } from './agent-session-failure-copy'
@@ -49,6 +53,8 @@ export type MobileStructuredAgentLaunchResult =
       kind: 'unsupported'
       reason?: StructuredCreateSupport['reason']
       refusal?: AgentSessionRefusalReference
+      /** The probe got no answer: a lost connection, not a host that lacks support. */
+      unanswered?: true
     }
   | { kind: 'failed'; message: string; refusal?: AgentSessionRefusalReference }
   | { kind: 'unknown'; message: string }
@@ -70,18 +76,6 @@ function unknownCreateResult(agent: TuiAgent, error: unknown): MobileStructuredA
   const message = error instanceof Error ? error.message.trim() : ''
   return { kind: 'unknown', message: message || unconfirmedMessage(agent) }
 }
-
-const unconfirmedMessage = (agent: TuiAgent): string =>
-  translate(
-    'chat.agentSession.launchUnconfirmed',
-    'The {{agent}} chat result could not be confirmed.',
-    { agent: TUI_AGENT_DISPLAY_NAMES[agent] }
-  )
-
-const failedMessage = (agent: TuiAgent): string =>
-  translate('chat.agentSession.launchFailed', 'Could not open {{agent}} chat.', {
-    agent: TUI_AGENT_DISPLAY_NAMES[agent]
-  })
 
 // Only definitive refusal permits failure/fallback; uncertain creates may already own a session and must not create a sibling.
 function classifyCreateRefusal(
@@ -118,10 +112,10 @@ async function createSupportRefusal(
       })
     } catch (error) {
       const retryDelayMs = CREATE_SUPPORT_RETRY_DELAYS_MS[attempt]
-      if (
-        retryDelayMs === undefined ||
-        !hasRuntimeRpcErrorCode(error, SELECTOR_NOT_RESOLVABLE_CODE)
-      ) {
+      if (!hasRuntimeRpcErrorCode(error, SELECTOR_NOT_RESOLVABLE_CODE)) {
+        return { kind: 'unsupported', unanswered: true }
+      }
+      if (retryDelayMs === undefined) {
         return { kind: 'unsupported' }
       }
       await delay(retryDelayMs)
@@ -169,8 +163,13 @@ export async function createMobileStructuredAgentSession(
   resumeFrom?: StructuredAgentSessionResumeSource
 ): Promise<MobileStructuredAgentLaunchResult> {
   const worktree = `id:${worktreeId}`
+  const refusal = forkFrom ? null : await createSupportRefusal(client, worktree, agent)
+  // A fork's recap or placed copy needs a newer host; an unanswered probe must not say it is older.
+  if (refusal?.unanswered && (firstMessageText || resumeFrom)) {
+    return { kind: 'failed', message: probeUnansweredMessage() }
+  }
   return (
-    (forkFrom ? null : await createSupportRefusal(client, worktree, agent)) ??
+    refusal ??
     requestStructuredAgentSessionCreate(
       client,
       worktree,
