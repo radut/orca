@@ -151,12 +151,15 @@ export function useNativeChatForkWindowState(
     subagentOffered: source.subagentOffered,
     workspace
   })
-  const runAs: NativeChatForkRunAs = subagentAllowed ? runAsPick : 'open'
+  // The host withdrew the subagent offer while the window was open: it stays picked, and blocks Fork until changed.
+  const subagentWithdrawn = runAsPick === 'subagent' && !source.subagentOffered
+  const runAs: NativeChatForkRunAs = subagentAllowed || subagentWithdrawn ? runAsPick : 'open'
   const slug = slugifyForWorkspaceName(name)
   const ready =
     !host.disabled &&
     openAs !== null &&
     settled &&
+    !subagentWithdrawn &&
     // Only the exact copy into this workspace starts without the destination's detection.
     (!detecting || (workspace.kind === 'this' && route === 'same')) &&
     (workspace.kind !== 'existing' || existingId !== null) &&
@@ -224,6 +227,7 @@ export function useNativeChatForkWindowState(
               : ('target-host' as const),
     runAs,
     subagentAllowed,
+    subagentWithdrawn,
     setRunAs: setRunAsPick,
     worktree: {
       name,
