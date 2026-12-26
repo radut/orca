@@ -1,7 +1,6 @@
 import type {
   RuntimePtyWorktreeRecord,
-  RuntimeWorktreeTerminalSleepState,
-  ChatWorkerRelease
+  RuntimeWorktreeTerminalSleepState
 } from '../records/runtime-terminal-state-records'
 import type { RuntimePtyController } from '../lifecycle/runtime-pty-controller-contract'
 import type { WorktreeTerminalInventory } from './worktree-terminal-inventory'
@@ -13,7 +12,10 @@ import {
   type ResolvedWorktree,
   includeTargetResolvedWorktree
 } from '../../workspaces/catalog/runtime-worktree-path-identity'
-import type { WorktreeSleepScope } from './worktree-terminal-sleep-key'
+import type {
+  WorktreeSleepScope,
+  WorktreeTerminalSleepOptions
+} from './worktree-terminal-sleep-key'
 import type { RuntimeWorktreeTerminalSleepResult } from '#shared/terminal/runtime/runtime-terminal-contracts'
 import { withoutCwdGuesses } from './worktree-pty-collection'
 import { sleptNothing } from './worktree-terminal-sleep-result'
@@ -43,10 +45,7 @@ export class WorktreeTerminalSleep {
   async sleep(
     worktree: ResolvedWorktree,
     scope: WorktreeSleepScope,
-    {
-      soleLivePtyId,
-      workerRelease
-    }: { soleLivePtyId?: string; workerRelease?: ChatWorkerRelease } = {}
+    { soleLivePtyId, stillWanted, workerRelease }: WorktreeTerminalSleepOptions = {}
   ): Promise<RuntimeWorktreeTerminalSleepResult> {
     const sleepDeadline = Date.now() + WORKTREE_TERMINAL_SLEEP_TIMEOUT_MS
     const releaseMutation = await this.leases.acquire(worktree.id, 'exclusive', sleepDeadline)
@@ -130,7 +129,10 @@ export class WorktreeTerminalSleep {
       }
       const livePtyIds = liveHere(refreshedPtyLiveness)
       // Why under the lock: any other live terminal here is a user's, and no spawn can slip in now.
-      if (soleLivePtyId && [...livePtyIds].some((ptyId) => ptyId !== soleLivePtyId)) {
+      if (
+        (soleLivePtyId && [...livePtyIds].some((ptyId) => ptyId !== soleLivePtyId)) ||
+        (stillWanted && !stillWanted())
+      ) {
         return sleptNothing(livePtyIds)
       }
       // The release found no terminal here, so a live one was opened since. A throw keeps the workspace awake.
