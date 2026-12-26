@@ -1,3 +1,7 @@
+import type {
+  AgentAccountPinUpdates,
+  RepoAgentAccountField
+} from '#shared/agent-accounts/agent-account-pin'
 import type { WorktreeMeta } from '#shared/worktree/meta-types'
 import type { MobileDiffReviewMutation } from '#shared/file-review/diff-comment-types'
 import type { GitPushTarget, WorkspaceBotOwner } from '#shared/worktree/types'
@@ -44,18 +48,19 @@ export class ManagedWorktreeMetadataUpdates {
   /** A teammate's write leaves the owner's unread mark (rule 6). */
   async update(
     worktreeSelector: string,
-    requested: Omit<Partial<WorktreeMeta>, 'pushTarget'> & {
-      pushTarget?: GitPushTarget | null
-      /** Paired Hand to bot owner stamp; verified against this store's installationId. */
-      handedOverBotOwner?: WorkspaceBotOwner
-      lineage?: {
-        parentWorktree?: string
-        matchFolderWorkspaces?: boolean
-        crossStoreParent?: CrossStoreParentRef
-        crossStoreParentIsBotHome?: true
-        noParent?: boolean
-      }
-    } & MobileDiffReviewMutation,
+    requested: Omit<Partial<WorktreeMeta>, 'pushTarget' | RepoAgentAccountField> &
+      AgentAccountPinUpdates & {
+        pushTarget?: GitPushTarget | null
+        /** Paired Hand to bot owner stamp; verified against this store's installationId. */
+        handedOverBotOwner?: WorkspaceBotOwner
+        lineage?: {
+          parentWorktree?: string
+          matchFolderWorkspaces?: boolean
+          crossStoreParent?: CrossStoreParentRef
+          crossStoreParentIsBotHome?: true
+          noParent?: boolean
+        }
+      } & MobileDiffReviewMutation,
     writer: RpcCallerScope | undefined
   ) {
     if (!this.store) {

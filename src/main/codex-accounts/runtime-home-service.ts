@@ -68,14 +68,23 @@ export class CodexRuntimeHomeService {
   }
 
   /** Resolve the launch home without side effects for catalog reads; null means real ~/.codex. */
-  resolveHostCodexHomePathForLaunchReadOnly(launchEnv?: NodeJS.ProcessEnv): string | null {
-    return this.parts.launchHomes.resolveLaunchHome(launchEnv)
+  resolveHostCodexHomePathForLaunchReadOnly(
+    launchEnv?: NodeJS.ProcessEnv,
+    pinTarget?: CodexAccountSelectionTarget
+  ): string | null {
+    return this.parts.launchHomes.resolveLaunchHome(launchEnv, pinTarget)
   }
 
   resolveHostCodexHomePathForLaunchReadOnlyNonBlocking(
-    launchEnv?: NodeJS.ProcessEnv
+    launchEnv?: NodeJS.ProcessEnv,
+    pinTarget?: CodexAccountSelectionTarget
   ): string | null | Promise<string | null> {
-    return this.parts.launchHomes.resolveLaunchHomeNonBlocking(launchEnv)
+    return this.parts.launchHomes.resolveLaunchHomeNonBlocking(launchEnv, pinTarget)
+  }
+
+  /** The saved host account a launch's workspace or project pins, ahead of the selection. */
+  getPinnedHostAccount(target?: CodexAccountSelectionTarget): CodexManagedAccount | null {
+    return this.parts.pinned.getAccount(target)
   }
 
   resolveSelectedHostAccountCodexHomePathForResume(): string | null {

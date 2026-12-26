@@ -41,6 +41,12 @@ import {
 } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { appStoreActions } from '@/store/actions'
+import { WorktreeAccountField } from './WorktreeAccountField'
+import {
+  pickAgentAccountPins,
+  changedAgentAccountPins,
+  type AgentAccountPins
+} from '../../../../../../shared/agent-accounts/agent-account-pin'
 
 const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
   const t = useTranslate()
@@ -71,18 +77,17 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
     ownerRepoId,
     executionHostId
   })
+  const workspaceHostId = worktree
+    ? worktree.runtimeOwnerEnvironmentId
+      ? toRuntimeExecutionHostId(worktree.runtimeOwnerEnvironmentId)
+      : (executionHostId ?? getWorktreeExecutionHostId(worktree, undefined))
+    : undefined
   const repo = useAppStoreKeyWhen(
-    Boolean(worktree && !isFolderWorkspace),
+    Boolean(worktree && workspaceHostId && !isFolderWorkspace),
     'repos',
     (repos) =>
-      worktree && !isFolderWorkspace
-        ? (findIndexedRepoOwnerForHost(
-            repos,
-            worktree.repoId,
-            worktree.runtimeOwnerEnvironmentId
-              ? toRuntimeExecutionHostId(worktree.runtimeOwnerEnvironmentId)
-              : (executionHostId ?? getWorktreeExecutionHostId(worktree, undefined))
-          ) ?? undefined)
+      worktree && workspaceHostId && !isFolderWorkspace
+        ? (findIndexedRepoOwnerForHost(repos, worktree.repoId, workspaceHostId) ?? undefined)
         : undefined,
     undefined
   )
@@ -95,7 +100,8 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
       typeof modalData.currentComment === 'string'
         ? modalData.currentComment
         : (worktree?.comment ?? ''),
-    items: getWorkspaceAttachments(worktree ?? {})
+    items: getWorkspaceAttachments(worktree ?? {}),
+    accountPins: pickAgentAccountPins(worktree)
   }))
   const [displayNameInput, setDisplayNameInput] = useState(initial.displayName)
   const [pendingShortcodes] = useState(() => new PendingWorkspaceEmojiShortcodes())
@@ -103,6 +109,7 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
   const [displayNameEdited, setDisplayNameEdited] = useState(false)
   const [commentInput, setCommentInput] = useState(initial.comment)
   const [items, setItems] = useState<WorkspaceAttachment[]>(initial.items)
+  const [accountPins, setAccountPins] = useState<AgentAccountPins>(initial.accountPins)
   const [notesOpen, setNotesOpen] = useState(
     Boolean(initial.comment.trim()) || focusField === 'comment'
   )
@@ -138,7 +145,8 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
           ...buildWorkspaceAttachmentEdits({
             initial: initial.items,
             draft: items
-          })
+          }),
+          ...changedAgentAccountPins(initial.accountPins, accountPins)
         }
         const result =
           executionHostId || suppressHostedReviewRefresh
@@ -277,6 +285,15 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
                 : 'github-issue'
             }
             disabled={saving}
+          />
+          <WorktreeAccountField
+            host={
+              worktree && workspaceHostId ? { hostId: workspaceHostId, path: worktree.path } : null
+            }
+            projectPins={repo}
+            value={accountPins}
+            disabled={saving}
+            onChange={setAccountPins}
           />
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
