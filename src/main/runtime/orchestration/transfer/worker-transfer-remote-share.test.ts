@@ -37,7 +37,7 @@ vi.mock('../workers/attach/attached-start', async (original) => ({
   ...(await original<object>()),
   parentWorktreeId: (_db: unknown, dispatchId: string) => `wt-${dispatchId}`
 }))
-vi.mock('../federation/remote-owned/remote-owned-server-capability', () => ({
+vi.mock('../federation/remote-owned/remote-owned-capabilities', () => ({
   serverSupports: async () => true
 }))
 
