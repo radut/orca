@@ -554,6 +554,8 @@
       "copied": "Copiato",
       "copyLink": "Copia collegamento",
       "pasteStep": "Incolla il codice",
+      "clipboardEmpty": "Gli appunti sono vuoti.",
+      "clipboardUnavailable": "Impossibile leggere gli appunti.",
       "codePlaceholder": "Codice dalla pagina",
       "signingIn": "Accesso in corso…",
       "continue": "Continua",

@@ -3,7 +3,7 @@
 // The desktop's HostAccountSignInPrompt.
 import { useState } from 'react'
 import { Text, View } from 'react-native'
-import { ArrowUpRight, CircleAlert, Copy } from 'lucide-react-native'
+import { ArrowUpRight, CircleAlert, ClipboardPaste, Copy } from 'lucide-react-native'
 import {
   isHostAccountSignInPage,
   type HostAccountSignInProvider
@@ -19,7 +19,7 @@ import { SheetHeader } from '../../components/nav-bar/SheetHeader'
 import { SheetPrimaryButton } from '../../components/sheets/SheetPrimaryButton'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { hostRpcErrorText } from '../../transport/rpc/rpc-refusal-message'
-import { useClipboardWriter } from '../../platform/clipboard/clipboard'
+import { useClipboardReader, useClipboardWriter } from '../../platform/clipboard/clipboard'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { SettingsNote, SettingsSection } from '../../settings/settings-screen-frame'
 import { spacing, typography } from '../../theme/mobile-theme'
@@ -48,7 +48,11 @@ export function MobileHostAccountSignInSheet(props: {
   // Only the provider's own sign-in page is ever opened.
   const url = prompt && isHostAccountSignInPage(shown, prompt.url) ? prompt.url : null
   return (
-    <BottomDrawer visible={props.open} onClose={props.onCancel}>
+    <BottomDrawer
+      visible={props.open}
+      onClose={props.onCancel}
+      dragContentToDismiss={shown !== 'claude'}
+    >
       <SheetHeader
         title={
           shown === 'claude'
@@ -140,16 +144,38 @@ function PastedCodeSteps(props: {
   submitCode: (code: string) => Promise<void>
 }) {
   const t = useMobileTranslation()
+  const colors = useMobileColors()
+  const clipboard = useClipboardReader()
   const styles = useThemedStyles(stylesSheet)
   const groupFieldStyles = useThemedStyles(groupFieldStylesSheet)
   const [opened, setOpened] = useState(false)
   const [code, setCode] = useState('')
   const [sending, setSending] = useState(false)
+  const [pasting, setPasting] = useState(false)
   const [refusal, setRefusal] = useState<string | null>(null)
   const trimmed = code.trim()
   const busy = sending || props.verifying
+  const changeCode = (text: string) => {
+    setCode(text)
+    setRefusal(null)
+  }
+  const paste = async () => {
+    setPasting(true)
+    try {
+      const text = (await clipboard.readText()).trim()
+      if (text) {
+        changeCode(text.slice(0, CODE_MAX_LENGTH))
+      } else {
+        setRefusal(t('accounts.hostSignIn.clipboardEmpty', 'The clipboard is empty.'))
+      }
+    } catch {
+      setRefusal(t('accounts.hostSignIn.clipboardUnavailable', 'Could not read the clipboard.'))
+    } finally {
+      setPasting(false)
+    }
+  }
   const submit = () => {
-    if (!trimmed || busy) {
+    if (!trimmed || busy || pasting) {
       return
     }
     setSending(true)
@@ -168,16 +194,17 @@ function PastedCodeSteps(props: {
           key="paste"
           leading={<ListStepMark n={2} done={props.verifying} />}
           title={t('accounts.hostSignIn.pasteStep', 'Paste the code')}
+          accessory={<ClipboardPaste size={16} color={colors.textSecondary} />}
+          disabled={busy}
+          busy={pasting}
+          onPress={() => void paste()}
         />
       </SettingsSection>
       <SettingsSection>
         <TextField
           key="code"
           value={code}
-          onChangeText={(text) => {
-            setCode(text)
-            setRefusal(null)
-          }}
+          onChangeText={changeCode}
           placeholder={t('accounts.hostSignIn.codePlaceholder', 'Code from the page')}
           accessibilityLabel={t('accounts.hostSignIn.pasteStep', 'Paste the code')}
           monospace
@@ -199,7 +226,7 @@ function PastedCodeSteps(props: {
               : t('accounts.hostSignIn.continue', 'Continue')
           }
           busy={busy}
-          disabled={!trimmed}
+          disabled={!trimmed || pasting}
           onPress={submit}
         />
       </View>
