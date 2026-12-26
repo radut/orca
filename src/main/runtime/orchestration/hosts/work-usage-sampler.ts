@@ -1,27 +1,45 @@
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { parseMemorySnapshotWorktrees } from '../../../../shared/diagnostics/memory-snapshot-worktrees-parse'
 import { foldFinishedPeaks, notePeak, usageKind } from '../db/hosts/work-usage-store'
+import {
+  foldEndedWeightRuns,
+  hasOpenWeightRuns,
+  noteWeightSample
+} from '../db/hosts/work-weight-store'
 
 const SAMPLE_EVERY_MS = 60_000
 const SNAPSHOT_TIMEOUT_MS = 8_000
 const BYTES_PER_MIB = 1024 * 1024
 // A host's report is a claim: no single reading counts above this.
 const MAX_SAMPLE_MIB = 64 * 1024
+const MAX_SAMPLE_CPU = 256
 
 type SamplerRuntime = Pick<
   OrcaRuntimeService,
   'getOrchestrationDb' | 'callOrchestrationWorkerServer'
 >
 
-type RunningWork = { dispatchId: string; environmentId: string; worktreeId: string; kind: string }
+type RunningWork = {
+  dispatchId: string
+  environmentId: string
+  worktreeId: string
+  /** Its agent + profile kind; null when an explicit --ram sized it (not a sizing of its kind). */
+  kind: string | null
+  /** Its weight history run is open. */
+  weighed: boolean
+}
 
-// Remote Dispatches still running that this coordinator placed by profile (an explicit --ram is
-// not a sizing of its kind), with the workspace the server made for them.
-const RUNNING_SQL = `SELECT d.dispatch_id, d.environment_id, d.worktree_id, d.agent, n.profile
-  FROM remote_dispatches d JOIN host_work_needs n ON n.dispatch_id = d.dispatch_id
-  WHERE d.worktree_id IS NOT NULL AND n.profile != 'custom' AND d.task_settled_here = 0
+// Remote Dispatches still running that this coordinator placed by profile or weighs, with the
+// workspace the server made for them.
+const RUNNING_SQL = `SELECT d.dispatch_id, d.environment_id, d.worktree_id, d.agent,
+    MIN(n.profile) AS profile, MAX(w.dispatch_id IS NOT NULL) AS weighed
+  FROM remote_dispatches d LEFT JOIN host_work_needs n ON n.dispatch_id = d.dispatch_id
+    LEFT JOIN work_weight_runs w ON w.dispatch_id = d.dispatch_id
+  WHERE d.worktree_id IS NOT NULL AND d.task_settled_here = 0
+    AND (n.profile != 'custom' OR w.dispatch_id IS NOT NULL)
     AND (CASE WHEN d.worker_state IS NULL THEN d.status IN ('pending', 'dispatched')
-         ELSE d.worker_state NOT IN ('succeeded', 'failed', 'stopped', 'abandoned') END)`
+         ELSE d.worker_state NOT IN ('succeeded', 'failed', 'stopped', 'abandoned') END)
+  GROUP BY d.dispatch_id`
 
 function listRunningWork(runtime: SamplerRuntime): RunningWork[] {
   return runtime
@@ -31,14 +49,17 @@ function listRunningWork(runtime: SamplerRuntime): RunningWork[] {
     .flatMap((row) =>
       typeof row.dispatch_id === 'string' &&
       typeof row.environment_id === 'string' &&
-      typeof row.worktree_id === 'string' &&
-      typeof row.profile === 'string'
+      typeof row.worktree_id === 'string'
         ? [
             {
               dispatchId: row.dispatch_id,
               environmentId: row.environment_id,
               worktreeId: row.worktree_id,
-              kind: usageKind(typeof row.agent === 'string' ? row.agent : null, row.profile)
+              kind:
+                typeof row.profile === 'string' && row.profile !== 'custom'
+                  ? usageKind(typeof row.agent === 'string' ? row.agent : null, row.profile)
+                  : null,
+              weighed: row.weighed === 1
             }
           ]
         : []
@@ -60,18 +81,20 @@ export async function sampleWorkUsage(runtime: SamplerRuntime): Promise<void> {
           undefined,
           SNAPSHOT_TIMEOUT_MS
         )
-        const memory = new Map(
-          (parseMemorySnapshotWorktrees(reply) ?? []).map((w) => [w.worktreeId, w.memory])
+        const usage = new Map(
+          (parseMemorySnapshotWorktrees(reply) ?? []).map((w) => [w.worktreeId, w])
         )
         for (const work of works) {
-          const bytes = memory.get(work.worktreeId)
-          if (bytes !== undefined && bytes > 0) {
-            notePeak(
-              db,
-              work.dispatchId,
-              work.kind,
-              Math.min(MAX_SAMPLE_MIB, bytes / BYTES_PER_MIB)
-            )
+          const seen = usage.get(work.worktreeId)
+          if (!seen || seen.memory <= 0) {
+            continue
+          }
+          const ramMib = Math.min(MAX_SAMPLE_MIB, seen.memory / BYTES_PER_MIB)
+          if (work.kind) {
+            notePeak(db, work.dispatchId, work.kind, ramMib)
+          }
+          if (work.weighed) {
+            noteWeightSample(db, work.dispatchId, ramMib, Math.min(MAX_SAMPLE_CPU, seen.cpu / 100))
           }
         }
       } catch {
@@ -80,12 +103,14 @@ export async function sampleWorkUsage(runtime: SamplerRuntime): Promise<void> {
     })
   )
   foldFinishedPeaks(db, new Set(running.map((work) => work.dispatchId)))
+  foldEndedWeightRuns(db)
 }
 
 const timers = new WeakMap<object, ReturnType<typeof setTimeout>>()
 
 function hasOpenPeaks(runtime: SamplerRuntime): boolean {
-  return !!runtime.getOrchestrationDb().db.prepare('SELECT 1 FROM work_usage_peaks LIMIT 1').get()
+  const db = runtime.getOrchestrationDb()
+  return !!db.db.prepare('SELECT 1 FROM work_usage_peaks LIMIT 1').get() || hasOpenWeightRuns(db)
 }
 
 /** Samples once a minute while such work runs (or a finished run's peak is not yet folded); it
