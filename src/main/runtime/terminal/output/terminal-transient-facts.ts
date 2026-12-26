@@ -12,6 +12,10 @@ import type { TerminalTitleFactMeta } from '../../../../shared/terminal/output/t
 import { TrackedTerminalTitles } from './tracked-terminal-titles'
 import { TerminalSideEffects } from './terminal-side-effects'
 import { ShellCommandMarks } from './shell-command-marks'
+import type { StopMoment } from '../../session-lifecycle/chat-agent-watchdog/agent-process-start-order'
+
+/** `markedAt`: when the finish mark arrived in the PTY stream, before the arbiter's foreground read held it. */
+export type ShellCommandFinish = [ptyId: string, exitCode: number | null, markedAt: StopMoment]
 
 export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRuntimeWithOnPtyData {
   abstract getAgentStatusTerminalHandleForPaneKey(paneKey: string): string | undefined
@@ -80,8 +84,9 @@ export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRunt
     getPty: (ptyId) => this.ptysById.get(ptyId),
     hostProvesAgent: (ptyId) => this.launchedAgentHostProvesAgent(ptyId),
     readForeground: (ptyId, agent) => this.readCommandMarkForeground(ptyId, agent),
-    onFinished: (ptyId, exitCode, startedAt) =>
-      this.applyShellCommandFinished(ptyId, exitCode, startedAt),
+    finishMarkMoment: (exitCode) => this.finishMarkMoment(exitCode),
+    onFinished: (ptyId, exitCode, startedAt, markedAt) =>
+      this.applyShellCommandFinished(ptyId, exitCode, startedAt, markedAt),
     onStarted: (ptyId) => this.noteCommandStarted(ptyId)
   })
 
@@ -91,7 +96,8 @@ export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRunt
   private applyShellCommandFinished(
     ptyId: string,
     exitCode: number | null,
-    startedAt: number | undefined
+    startedAt: number | undefined,
+    markedAt: StopMoment
   ): void {
     if (isUserQuitExitStatus(exitCode)) {
       for (const paneKey of this.collectAgentStatusPaneKeysForPty(ptyId)) {
@@ -110,11 +116,16 @@ export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRunt
     this.releaseScreenIdle(ptyId, null)
     this.terminalSideEffects.record(ptyId, { kind: 'command-finished', exitCode })
     this.openCodeRunLifetime.onCommandFinished(ptyId, exitCode)
-    this.onShellCommandFinished(ptyId, exitCode)
+    this.onShellCommandFinished(ptyId, exitCode, markedAt)
   }
 
   /** A shell in this pane finished a command; a chat's watchdog reads it as its agent's exit. */
-  protected onShellCommandFinished(_ptyId: string, _exitCode: number | null): void {}
+  protected onShellCommandFinished(..._finish: ShellCommandFinish): void {}
+
+  /** When a finish mark arrived, for the runtimes that order process starts against it. */
+  protected finishMarkMoment(_exitCode: number | null): StopMoment {
+    return {}
+  }
 
   /** A transient fact the daemon detected while it held scan authority —
    *  emitted through the same fact channel as byte-scanned facts. Arrives
