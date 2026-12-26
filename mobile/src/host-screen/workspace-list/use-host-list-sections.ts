@@ -219,7 +219,6 @@ function useFeedHostListSections({
           : NO_SECTIONS,
     [
       built,
-      extras,
       preFeed,
       catalog.projectGroups,
       catalog.repos,
