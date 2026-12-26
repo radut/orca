@@ -1093,6 +1093,7 @@
       "windowWeekly": "uso semanal",
       "windowWeeklyModel": "uso semanal do modelo",
       "switchAccount": "Trocar conta",
+      "switchAgent": "Trocar de agente",
       "accounts": "Contas",
       "accountUnavailable": "Este chat não pode ser transferido para outra conta. Passe-o para outro agente.",
       "metaReset": "Limite redefinido",
