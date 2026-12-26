@@ -45,6 +45,7 @@ export type BotChatCloseGuards = {
   lastActivityAt: (
     record: Pick<AgentSessionRecord, 'createdAt' | 'lastTurn' | 'reopenedAt'>
   ) => number
+  autoCloseEnabled: () => boolean
   isThreadLinked: (ids: readonly string[]) => boolean
   owesNothing: (fromIds: readonly OrcaSessionId[], matchIds: ReadonlySet<string>) => boolean
 }
@@ -216,6 +217,7 @@ export function createDeletedBotOrphanSweeper(
       const matchIds = new Set<string>([...fromIds, chatId])
       const chatIds = [...matchIds]
       const eligible = (liveRecord: typeof record): boolean =>
+        guards.autoCloseEnabled() &&
         (host.deps.now?.() ?? Date.now()) - guards.lastActivityAt(liveRecord) >= quietMs &&
         isDeletedBotOrphanChat(
           runtime,

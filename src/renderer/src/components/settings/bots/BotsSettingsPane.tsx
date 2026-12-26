@@ -9,6 +9,7 @@ import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
+import { NativeChatHostSwitchSetting } from '../chat/NativeChatHostSwitchSetting'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { SettingsGroup, SettingsGroupHeader } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
@@ -84,6 +85,25 @@ export function BotsSettingsPane({
             onChange={() =>
               updateSettings({ botFollowUps: botQueueFollowUps(settings) ? 'steer' : 'queue' })
             }
+          />
+        ) : null}
+        {enabled ? (
+          <NativeChatHostSwitchSetting
+            settings={settings}
+            hostScope={cleanupHostScope}
+            settingKey="botAutoCloseFinishedChats"
+            label={t(
+              'settings.bots.autoCloseFinishedChats',
+              'Automatically close finished side chats'
+            )}
+            ariaLabel={t(
+              'settings.bots.autoCloseFinishedChats',
+              'Automatically close finished side chats'
+            )}
+            description={t(
+              'settings.bots.autoCloseFinishedChatsDescription',
+              'Close a side chat once all its items are Done or Canceled, or after 7 quiet days. Chats open in a tab stay open.'
+            )}
           />
         ) : null}
         {enabled && sharingOffered ? (

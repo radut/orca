@@ -169,3 +169,17 @@ export function mergeAutomaticAccountSwitchHandledCuts(
   }
   return entries.slice(-MAX_HANDLED_SWITCH_CUTS)
 }
+
+export function restoreAutomaticAccountSwitchProviderMap<Provider extends string, T>(
+  current: Partial<Record<Provider, T>> | undefined,
+  provider: Provider,
+  previous: T | undefined
+): Partial<Record<Provider, T>> | undefined {
+  const next: Partial<Record<Provider, T>> = { ...current }
+  if (previous === undefined) {
+    delete next[provider]
+  } else {
+    next[provider] = previous
+  }
+  return Object.keys(next).length > 0 ? next : undefined
+}

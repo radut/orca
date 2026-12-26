@@ -44,6 +44,17 @@ export const botChatLastActivityAt = (
   record: Pick<AgentSessionRecord, 'createdAt' | 'lastTurn' | 'reopenedAt'>
 ): number => Math.max(record.createdAt, record.lastTurn?.at ?? 0, record.reopenedAt ?? 0)
 
+/** Off stops every automatic close of a bot side chat; a person's or an agent's explicit close still works. */
+export function botChatAutoCloseEnabled(
+  runtime: Partial<Pick<OrcaRuntimeService, 'requireStore'>>
+): boolean {
+  try {
+    return runtime.requireStore?.().getSettings().botAutoCloseFinishedChats !== false
+  } catch {
+    return true
+  }
+}
+
 export const hostNow = (host: StructuredAgentSessionHost): number => host.deps.now?.() ?? Date.now()
 
 export const sideChatOwesNothingSync = (
@@ -182,7 +193,12 @@ export async function closeFinishedBotChat(
   teammateTabs?: ReadonlySet<string>
 ): Promise<boolean> {
   const host = getStructuredAgentSessionHost()
-  if (!host || host.deps.store.readOnly || !isOrcaSessionId(chatId)) {
+  if (
+    !host ||
+    host.deps.store.readOnly ||
+    !isOrcaSessionId(chatId) ||
+    !botChatAutoCloseEnabled(runtime)
+  ) {
     return false
   }
   const bot = runtime.bots.list().find((entry) => entry.id === botId)
@@ -258,6 +274,7 @@ export async function closeIdleFinishedChat(
       // A reopen during the reads above keeps a task chat.
       (taskClosedAt === null || !reopenedSince(live.record, taskClosedAt)) &&
       host.reads.subscriberCount(sessionId) === 0 &&
+      botChatAutoCloseEnabled(runtime) &&
       (why !== 'quiet' ||
         hostNow(host) - botChatLastActivityAt(live.record) >= QUIET_BOT_CHAT_CLOSE_MS) &&
       (!backgroundRun ||
