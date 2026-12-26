@@ -14,7 +14,8 @@ import {
 import { errorMessage } from '../../../shared/errors/error-message'
 import { hasAppEnvironment, setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { ElectronAppEnvironment } from '../../host/electron-app-environment'
-import { prepareEarlyMainUiLanguage, translateMain } from '../../i18n/main-i18n'
+import { translateMain } from '../../i18n/main-i18n'
+import { prepareEarlyDesktopUiLanguage } from '../../i18n/early-desktop-ui-language'
 import { acquireProfileStateMaintenance } from '../../persistence/profile-state/access/profile-state-access'
 import { rollbackProfileState } from '../../persistence/profile-state/recovery/profile-state-recovery-command'
 import { applyBackgroundActivationPolicy } from '../../window/activation/foreground-activation-policy'
@@ -79,7 +80,7 @@ function runDesktopRecovery(argv: readonly string[]): void {
   }
   void app
     .whenReady()
-    .then(prepareEarlyMainUiLanguage)
+    .then(prepareEarlyDesktopUiLanguage)
     .then(() =>
       dialog.showMessageBox({
         type: 'error',

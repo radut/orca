@@ -8,7 +8,6 @@ import {
   type SupportedUiLocale
 } from '../../shared/i18n/ui-locale'
 import { UI_LANGUAGE_SYSTEM, type UiLanguage } from '../../shared/i18n/ui-language'
-import { getOsDateTimeRegion } from './os-date-time-region'
 
 let languageGeneration = 0
 
@@ -67,8 +66,6 @@ export async function setMainUiLanguage(language: UiLanguage): Promise<string> {
 
 /** Startup failures can show dialogs before settings load; use the system language until then. */
 export async function prepareEarlyMainUiLanguage(): Promise<void> {
-  // Early dialogs format dates too: snapshot the OS region before they show.
-  getOsDateTimeRegion()
   if (languageGeneration > 0) {
     return
   }

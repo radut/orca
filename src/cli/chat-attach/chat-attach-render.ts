@@ -13,19 +13,8 @@ import {
   summarizeToolInput
 } from './chat-attach-ansi'
 export { formatStatusLine } from './chat-attach-status'
-export {
-  formatAttachHeader,
-  formatPromptActionBarLines,
-  formatPromptContextLines,
-  type PromptUiState
-} from './chat-attach-prompt-render'
-export {
-  capTailLinesToRows,
-  countVisualRows,
-  sanitizeTerminalText,
-  stripAnsi,
-  visibleLength
-} from './chat-attach-ansi'
+export { formatAttachHeader } from './chat-attach-prompt-render'
+export { capTailLinesToRows, countVisualRows, sanitizeTerminalText } from './chat-attach-ansi'
 
 export type FlushedJournalCursor = { sequence: number; sequenceIndex: number }
 
