@@ -1,6 +1,7 @@
 import type { ActivityMarkPatch } from '../../../shared/agent-status/activity-marks/activity-mark-patch'
 import type { SleepingMailUiApi } from './ui-sleeping-mail-api'
 import type { WslMoveTypingLockUiApi } from './ui-wsl-move-typing-lock-api'
+import type { VoiceUiApi } from './ui-voice-api'
 import type {
   RuntimeEditorTabReveal,
   RuntimeFileOpenPosition
@@ -97,6 +98,7 @@ export type UiCommandEventApi = {
   recordFeatureInteraction: (id: FeatureInteractionId) => Promise<PersistedUIState>
   onStateChanged: (callback: (ui: PersistedUIState) => void) => () => void
   onOpenSettings: (callback: () => void) => () => void
+  /** Consumes a one-shot tray/menu-bar "open settings" intent queued before mount. */
   consumePendingOpenSettings: () => Promise<boolean>
   openInMainWindow?: (request: OpenInMainWindowRequest) => Promise<{ ok: boolean }>
   onOpenMainView?: (callback: (request: OpenInMainWindowRequest) => void) => () => void
@@ -193,7 +195,6 @@ export type UiCommandEventApi = {
   onCtrlTabKeyUp: (callback: () => void) => () => void
   onToggleStatusBar: (callback: () => void) => () => void
   onMoveActiveTabToNewWindow: (callback: () => void) => () => void
-  onDictationKeyDown: (callback: () => void) => () => void
   onExportPdfRequested: (callback: () => void) => () => void
   onAppMenuPaste: (callback: () => void) => () => void
   onAppMenuSelectionAction: (callback: (action: AppMenuSelectionAction) => void) => () => void
@@ -314,4 +315,5 @@ export type UiCommandEventApi = {
   onTerminalZoom: (callback: (direction: 'in' | 'out' | 'reset') => void) => () => void
   onSystemResumed: (callback: () => void) => () => void
 } & SleepingMailUiApi &
-  WslMoveTypingLockUiApi
+  WslMoveTypingLockUiApi &
+  VoiceUiApi
