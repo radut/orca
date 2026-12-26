@@ -12,6 +12,8 @@ export type ShellCommandMarksHost = {
   readForeground(ptyId: string, agent: TuiAgent): Promise<LaunchedAgentForeground>
   /** The shell is back in front; `startedAt` is when the finished command began, if seen. */
   onFinished(ptyId: string, exitCode: number | null, startedAt: number | undefined): void
+  /** An OSC 133;C: a command began in front of the shell. */
+  onStarted(ptyId: string): void
 }
 
 /** Follows each PTY's OSC 133 command marks and settles which finishes are the shell's own. */
@@ -55,6 +57,7 @@ export class ShellCommandMarks {
     this.finishes.noteCommandStarted(ptyId, 'authority')
     // After the settle above: a mark it releases belongs to the command before this one.
     this.startedAt.set(ptyId, Date.now())
+    this.host.onStarted(ptyId)
   }
 
   notePaintMarks(ptyId: string, marks: CommandPaintMarks): void {
