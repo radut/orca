@@ -96,15 +96,24 @@ export function terminalPaneMenuAgentIdProps(
     onCopyAgentSessionId: () => Promise<void>
     agentIdCopy: TerminalPaneAgentIdCopy
   },
-  menuAgentIds: { sessionId: string | null; agentIdAvailable: boolean }
+  menuAgentIds: {
+    sessionId: string | null
+    agentIdAvailable: boolean
+    chatMovePaneKey?: string | null
+  },
+  worktreeId?: string
 ): {
   canCopyAgentSessionId: boolean
   onCopyAgentSessionId: () => void
   agentIdCopy?: TerminalPaneAgentIdCopy
+  chatMove?: { paneKey: string; worktreeId: string }
 } {
   return {
     canCopyAgentSessionId: menuAgentIds.sessionId !== null,
     onCopyAgentSessionId: () => void contextMenu.onCopyAgentSessionId(),
-    ...(menuAgentIds.agentIdAvailable ? { agentIdCopy: contextMenu.agentIdCopy } : {})
+    ...(menuAgentIds.agentIdAvailable ? { agentIdCopy: contextMenu.agentIdCopy } : {}),
+    ...(menuAgentIds.chatMovePaneKey && worktreeId
+      ? { chatMove: { paneKey: menuAgentIds.chatMovePaneKey, worktreeId } }
+      : {})
   }
 }
