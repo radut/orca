@@ -16,6 +16,7 @@ import { usePairedEnvironmentIds, type FleetCoordinatorRef } from './fleet-coord
 import { FleetCoordinatorDialogs } from './FleetCoordinatorDialogs'
 import { FleetWorkerGroups } from './FleetWorkerGroups'
 import { FleetWorkerRow } from './FleetWorkerRow'
+import { FleetRemoteHostRow } from './FleetRemoteHostRow'
 import { FleetHostWorkers } from './FleetHostWorkers'
 import { FleetHostAgentList, useHostAgentsLine } from './FleetHostAgents'
 import { useHostAgents } from './use-host-agents'
@@ -151,6 +152,13 @@ export function FleetCoordinatorNode({
                 entry={entry}
                 coordinator={coordinator}
                 pairedIds={pairedIds}
+              />
+            )}
+            renderRemote={(entry) => (
+              <FleetRemoteHostRow
+                key={entry.host.environmentId}
+                entry={entry}
+                actions={coordinator.actions}
               />
             )}
           />

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { OrchestrationDb } from '../orchestration-db'
 import { noteHostStateWritten } from './host-state-observers'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
+import { COMPUTER_USE_STATES } from '../../../../../shared/orchestration/hosts/host-fleet-role-contract'
 import {
   HOST_CLASSES,
   HOST_TRUST_TIERS,
@@ -68,6 +69,10 @@ const Facts = lazyZodSchema(() =>
         diskFreeMib: z.number().nullable(),
         pnpmStore: z.boolean()
       })
+      .nullable()
+      .optional(),
+    computerUse: z
+      .object({ state: z.enum(COMPUTER_USE_STATES), reason: z.string().nullable() })
       .nullable()
       .optional(),
     observedAt: z.string()
