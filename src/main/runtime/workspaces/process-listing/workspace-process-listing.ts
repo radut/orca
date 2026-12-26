@@ -295,12 +295,12 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeWorktreeAgentR
         prepareSelectedCodexHomeForChat: () => this.selectedCodexHomeForChat.prepare(),
         codexSystemDefaultHomeSelected: () =>
           this.structuredAccountHomes.codexSystemDefaultSelected(),
-        onStructuredRequestFailureForErrorMail: (failure) =>
-          chatWorkerEvents.requestFailed(failure),
+        onStructuredRequestFailureForErrorMail: (f) => chatWorkerEvents.requestFailed(f),
         onStructuredIdleProviderDeathForMail: (death) => chatWorkerEvents.providerDiedIdle(death),
         onStructuredUserClosedProviderForMail: (closed) => chatWorkerEvents.closedByUser(closed),
         notifyCrewChanges: (change) => this.crewChanges.notify(change),
         onStructuredSessionStatusForMail: (summary) => structuredSessionMail.onStatus(summary),
+        onStructuredSessionStatusForUsageLimitHandOff: (s) => this.observeUsageLimitHandOff(s),
         workerAutoReleaseActivity: this.workerAutoReleaseActivity,
         firstWorkRenameRuntime: this,
         structuredAgentStatusSinkFn: this.structuredAgentStatusSinkFn,

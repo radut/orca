@@ -96,6 +96,10 @@ export type RuntimeStructuredAgentSessionHostBootstrapContext = {
   onStructuredSessionStatusForMail: (
     summary: Parameters<NonNullable<StructuredHostDeps['onSessionStatusChanged']>>[0]
   ) => void
+  /** Opt-in: a chat waiting on a usage limit hands off to the next listed agent. */
+  onStructuredSessionStatusForUsageLimitHandOff: (
+    summary: Parameters<NonNullable<StructuredHostDeps['onSessionStatusChanged']>>[0]
+  ) => void
   workerAutoReleaseActivity: Pick<WorkerAutoReleaseActivity, 'observeChat' | 'observeChatRest'>
   firstWorkRenameRuntime: FirstWorkRenameRuntime
   structuredAgentStatusSinkFn: StructuredAgentSessionStatusSink | null
@@ -231,6 +235,7 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       onSessionStatusChanged: (summary, options) => {
         context.notifyCrewChanges(crewChatStatusChange(summary.sessionId))
         context.onStructuredSessionStatusForMail(summary)
+        context.onStructuredSessionStatusForUsageLimitHandOff(summary)
         context.workerAutoReleaseActivity.observeChat(summary)
         nameChat(summary, options)
         void maybeAutoRenameWorkspaceOnFirstStructuredTurn(

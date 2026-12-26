@@ -39,7 +39,10 @@ import {
 } from './usage-limit-account-usage'
 import { withSavedAccounts } from './linked-login-usage-limit-accounts'
 import type { StructuredAgentSessionRuntimeDeps } from './structured-agent-session-runtime-contract'
-import type { AutomaticAccountSwitchProvider } from '../../../../shared/settings/host-owned-settings'
+import {
+  resolveHostOwnedSetting,
+  type AutomaticAccountSwitchProvider
+} from '../../../../shared/settings/host-owned-settings'
 import { continuesAfterUsageLimit } from '../../../../shared/native-chat/settings/native-chat-usage-limit-auto-continue'
 import type { AccountSwitchSettings } from '../../../providers/accounts/automatic-account-switch'
 import { createSupersededRunCheck } from '../../../native-chat/agent-session-wire/recovery/superseded-scheduled-automation-sessions'
@@ -52,10 +55,14 @@ import {
 } from '../../../codex/configuration/homes/codex-pane-account-registry'
 import { createHostAutomaticSwitchAdapters } from './automatic-switch-host-adapters'
 import { isWslGuestProcessAsync } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
+import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
+import type { UsageLimitHandOff } from '../usage-limit-hand-off/usage-limit-hand-off'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 
 type TabGroupLayout = OrcaRuntimeWithPruneMobileSessionTabGroupLayout
 
 export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServices {
+  private usageLimitHandOff: Promise<UsageLimitHandOff> | undefined
   abstract readonly agentTransitions: Pick<AgentTransitionDetector, 'subscribe' | 'phaseOf'>
   private cachedAutomaticSwitch?: ReturnType<
     RuntimeStructuredAgentHost['buildAutomaticSwitchRuntime']
@@ -248,6 +255,26 @@ export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServi
       recovery,
       readCooldowns: (p: AutomaticSwitchProvider, now: number) => recovery.readCooldowns(p, now)
     }
+  }
+
+  /** Opt-in provider failover, loaded on the first chat status this host publishes. */
+  protected observeUsageLimitHandOff(summary: AgentSessionStatusSummary): void {
+    const settings = this.requireStore().getSettings()
+    const listed = resolveHostOwnedSetting(settings, 'nativeChatUsageLimitHandOffAgents')
+    if (!this.usageLimitHandOff && (!summary.usageLimitContinue || listed.length === 0)) {
+      return
+    }
+    this.usageLimitHandOff ??= import('../usage-limit-hand-off/usage-limit-hand-off').then(
+      ({ UsageLimitHandOff }) =>
+        new UsageLimitHandOff({
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: OrcaRuntimeService is the concrete subclass of this runtime.
+          runtime: this as unknown as OrcaRuntimeService,
+          settings: () => this.requireStore().getSettings(),
+          rateLimits: async () => (await this.accounts.usageRateLimits()?.getState()) ?? null,
+          orchestrationDb: () => this.getExistingOrchestrationDb()
+        })
+    )
+    void this.usageLimitHandOff.then((handOff) => handOff.observe(summary))
   }
 
   /** Read the setting live so turning it off stops every pending automatic continuation. */

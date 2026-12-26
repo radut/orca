@@ -185,6 +185,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     nativeChatBackgroundCompaction?: boolean
     /** Claude chats this host starts get Claude's Artifact tool, which adds context to every request. Absent means off. */
     nativeChatClaudeArtifactTool?: boolean
+    /** Agents, in order, a chat this host runs hands off to once it waits on a usage limit. Absent or empty means off. */
+    nativeChatUsageLimitHandOffAgents?: string[]
     /** Main-owned: which settings settings.json decides and which changes it still lacks. */
     settingsFileState?: SettingsFileState
     /** Main sidebar only. Projects and Bots default on, Threads defaults off. */
