@@ -1,3 +1,7 @@
+import type {
+  AgentSessionReloadPart,
+  AgentSessionSkillReloadResult
+} from '../../../../shared/agent-session/options/protocol/agent-session-skill-reload'
 import type { AgentSessionSlashCommand } from '../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
@@ -95,18 +99,30 @@ export class CodexSkillReport {
     } while (performance.now() < deadline)
   }
 
-  private async list(generation: number): Promise<void> {
+  /** `/reload`: re-reads skills from disk now. */
+  reload = async (): Promise<AgentSessionReloadPart> =>
+    !this.unsupported && (await this.list(this.generation, true))
+      ? {
+          status: 'reloaded',
+          count: this.commands?.filter((command) => command.kind === 'skill').length ?? 0
+        }
+      : { status: 'failed' }
+
+  private async list(
+    generation: number,
+    forceReload = generation > 0 || this.retryIncomplete
+  ): Promise<boolean> {
     try {
       const { commands, incomplete } = await requestCodexSkillReport(
         this.deps.connection,
         this.deps.cwd,
         {
-          forceReload: generation > 0 || this.retryIncomplete,
+          forceReload,
           ...(this.deps.timeoutMs !== undefined ? { timeoutMs: this.deps.timeoutMs } : {})
         }
       )
       if (!this.deps.isCurrent() || generation !== this.generation) {
-        return
+        return false
       }
       const wasPending = this.pending()
       this.retryIncomplete = incomplete
@@ -117,9 +133,10 @@ export class CodexSkillReport {
       } else if (wasPending) {
         this.deps.publish()
       }
+      return true
     } catch (error) {
       if (!this.deps.isCurrent() || generation !== this.generation) {
-        return
+        return false
       }
       const wasPending = this.pending()
       this.unsupported = isCodexSkillsListUnsupported(error)
@@ -128,7 +145,7 @@ export class CodexSkillReport {
         this.deps.publish()
       }
       if (this.unsupported) {
-        return
+        return false
       }
       // Keep the last successful list visible. Retry on the next explicit demand.
       try {
@@ -140,6 +157,14 @@ export class CodexSkillReport {
       } catch {
         // Reporting must never reject an unawaited refresh.
       }
+      return false
     }
   }
+}
+
+/** `/reload` in a Codex chat; without a running child the next start lists skills anyway. */
+export async function reloadCodexSkills(
+  report: CodexSkillReport | undefined
+): Promise<AgentSessionSkillReloadResult> {
+  return report ? { status: 'reloaded', skills: await report.reload() } : { status: 'not-running' }
 }
