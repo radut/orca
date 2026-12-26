@@ -14,7 +14,10 @@ import type {
   JoinablePoolBundle,
   JoinablePoolDetails,
   JoinablePoolInput,
+  JoinablePoolInstallCommand,
   JoinablePoolListResult,
+  JoinablePoolValues,
+  WorkerChart,
   WorkerImage
 } from '../../../../shared/orchestration/worker-join/worker-join-contract'
 import { WORKER_JOIN_ERROR_CODES } from '../../../../shared/orchestration/worker-join/worker-join-methods'
@@ -23,7 +26,16 @@ import { resolveCoordinatorJoinEndpoint } from './coordinator-join-endpoint'
 import { countActiveMembers } from './joined-worker-store'
 import { retirePoolMembers } from './joined-worker-removal'
 import { buildPoolBundle, resolvePoolChartDir } from './pool-chart-bundle'
-import { readWorkerImage, writeWorkerImage } from '../db/hosts/worker-image-store'
+import {
+  readWorkerChart,
+  readWorkerImage,
+  writeWorkerChart,
+  writeWorkerImage
+} from '../db/hosts/worker-image-store'
+import { renderPoolInstallCommand } from './pool-install-command'
+import { renderPoolChartValues } from './pool-chart-values'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { WORKER_IMAGE_DIGEST } from '../../../../shared/orchestration/worker-join/worker-join-params'
 import { ownAppVersion } from '../hosts/host-registry'
 
@@ -96,7 +108,11 @@ export async function listJoinablePoolDetails(
   }
 }
 
-export type WorkerImageStatus = { workerImage: WorkerImage | null; coordinatorVersion?: string }
+export type WorkerImageStatus = {
+  workerImage: WorkerImage | null
+  workerChart: WorkerChart | null
+  coordinatorVersion?: string
+}
 
 function builtInWorkerImage(): string | null {
   const image = typeof ORCA_DEFAULT_WORKER_IMAGE === 'string' ? ORCA_DEFAULT_WORKER_IMAGE : ''
@@ -113,7 +129,89 @@ export async function workerImageStatus(runtime: OrcaRuntimeService): Promise<Wo
     : built
       ? { image: built, version: coordinatorVersion ?? null, source: 'build' }
       : null
-  return { workerImage, ...(coordinatorVersion ? { coordinatorVersion } : {}) }
+  return {
+    workerImage,
+    workerChart: workerChartOf(runtime, coordinatorVersion),
+    ...(coordinatorVersion ? { coordinatorVersion } : {})
+  }
+}
+
+function workerChartOf(
+  runtime: OrcaRuntimeService,
+  coordinatorVersion: string | undefined
+): WorkerChart | null {
+  const set = readWorkerChart(runtime.getOrchestrationDb())
+  if (set) {
+    return { ...set, source: 'setting' }
+  }
+  const ref = typeof ORCA_DEFAULT_WORKER_CHART === 'string' ? ORCA_DEFAULT_WORKER_CHART : ''
+  // The release publishes the chart at its own version.
+  return ref.startsWith('oci://') && coordinatorVersion
+    ? { ref, version: coordinatorVersion, source: 'build' }
+    : null
+}
+
+export async function setWorkerChartAsOwner(
+  runtime: OrcaRuntimeService,
+  params: { ref: string; version: string } | { ref: null },
+  ctx: OwnerContext
+): Promise<WorkerImageStatus> {
+  refuseWhenWorkerFleetOff(runtime, 'Worker charts')
+  refuseNonOwner(ctx)
+  writeWorkerChart(
+    runtime.getOrchestrationDb(),
+    params.ref === null ? null : { ref: params.ref, version: params.version }
+  )
+  return workerImageStatus(runtime)
+}
+
+/** One helm command that installs the pool and its join Secret; mints a pool link, which only this
+ *  answer carries. Earlier links stay valid until the owner rotates them. */
+export async function joinablePoolInstallCommandAsOwner(
+  runtime: OrcaRuntimeService,
+  name: string,
+  ctx: OwnerContext
+): Promise<JoinablePoolInstallCommand> {
+  refuseWhenWorkerFleetOff(runtime, 'Joinable pools')
+  refuseNonOwner(ctx)
+  const pool = poolOrThrow(runtime, name)
+  const chart = workerChartOf(runtime, (await ownAppVersion(runtime)) ?? undefined)
+  if (!chart) {
+    throw new OrchestrationError(
+      'unsupported',
+      'This coordinator knows no worker chart: set one with `orca orchestration worker-chart-set --chart oci://<registry>/<path>/orca-worker-pool --chart-version <version>`. No effects were applied.',
+      NO_EFFECTS
+    )
+  }
+  const coordinator = await resolveCoordinatorJoinEndpoint(runtime)
+  const db = runtime.getOrchestrationDb()
+  const minted = mintJoinLink(db, { kind: 'pool', pool: pool.name, trust: pool.trust }, coordinator)
+  return { command: renderPoolInstallCommand(pool, coordinator, chart, minted.link) }
+}
+
+/** The pool's values.yaml for a Secret managed elsewhere (GitOps); nothing is minted. */
+export async function joinablePoolValuesAsOwner(
+  runtime: OrcaRuntimeService,
+  name: string,
+  ctx: OwnerContext
+): Promise<JoinablePoolValues> {
+  refuseWhenWorkerFleetOff(runtime, 'Joinable pools')
+  refuseNonOwner(ctx)
+  const pool = poolOrThrow(runtime, name)
+  const chartDir = await resolvePoolChartDir()
+  if (!chartDir) {
+    throw new OrchestrationError(
+      'unsupported',
+      'This Orca install has no worker pool chart. No effects were applied.',
+      NO_EFFECTS
+    )
+  }
+  const coordinator = await resolveCoordinatorJoinEndpoint(runtime)
+  const chartValues = await readFile(join(chartDir, 'values.yaml'), 'utf-8')
+  return {
+    fileName: `${pool.name}-values.yaml`,
+    yaml: renderPoolChartValues(chartValues, pool, coordinator)
+  }
 }
 
 /** The image pools without their own use; set by the owner (or the delivery that builds it). */
