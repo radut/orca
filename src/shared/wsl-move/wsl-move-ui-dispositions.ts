@@ -32,6 +32,7 @@ export const UI_STATE_DISPOSITIONS = {
   activityClearedAtByPaneKey: moveDisposition(38, { note: 'Pane keys are kept.' }),
   manuallyUnreadTurnsByPaneKey: moveDisposition(38, { note: 'Pane keys are kept.' }),
   snoozedAtByPaneKey: moveDisposition(38, { note: 'Pane keys are kept.' }),
+  hiddenAtByPaneKey: moveDisposition(38, { note: 'Pane keys are kept.' }),
   teammateActivityMarks: moveDisposition(38, { note: 'Pane keys are kept.' }),
   trustedOrcaHooks: notApplicableDisposition(
     40,

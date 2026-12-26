@@ -75,11 +75,16 @@ function createPersistedUIWriteController(): PersistedUIWriteController {
         activityClearedAtByPaneKey,
         manuallyUnreadTurnsByPaneKey,
         snoozedAtByPaneKey,
+        hiddenAtByPaneKey,
         ...hostAndOtherLocalChanges
       } = changed
-      // Snoozes reach the host per key through activity-mark-host-sync alone.
-      if (snoozedAtByPaneKey && baseline) {
-        baseline = { ...baseline, snoozedAtByPaneKey }
+      // Snoozes and hides reach the host per key through activity-mark-host-sync alone.
+      if ((snoozedAtByPaneKey || hiddenAtByPaneKey) && baseline) {
+        baseline = {
+          ...baseline,
+          ...(snoozedAtByPaneKey && { snoozedAtByPaneKey }),
+          ...(hiddenAtByPaneKey && { hiddenAtByPaneKey })
+        }
         useAppStore.setState({ persistedUIWriteBaseline: baseline })
       }
       // A host with its own mark store hears read marks from activity-mark-host-sync, per key and in its keys;

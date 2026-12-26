@@ -119,7 +119,13 @@ type AgentAttentionSource = Pick<
   | 'activityClearedAtByPaneKey'
 > &
   Partial<
-    Pick<AppState, 'ptyIdsByTabId' | 'runtimeAgentOrchestrationByPaneKey' | 'snoozedAtByPaneKey'>
+    Pick<
+      AppState,
+      | 'ptyIdsByTabId'
+      | 'runtimeAgentOrchestrationByPaneKey'
+      | 'snoozedAtByPaneKey'
+      | 'hiddenAtByPaneKey'
+    >
   >
 
 /**

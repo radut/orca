@@ -17,8 +17,9 @@ type ActivityUnreadCountSource = Pick<
 > & {
   /** Per-pane "Clear completed" cutoffs; hidden events must not count as unread. */
   activityClearedAtByPaneKey?: Record<string, number>
-  /** Snoozed panes are out of every list until they come back. */
+  /** Snoozed and hidden panes are out of every list until they come back. */
   snoozedAtByPaneKey?: Record<string, number>
+  hiddenAtByPaneKey?: Record<string, number>
   /** Shared-agent panes belonging to other people, excluded from the viewer's unread badge. */
   othersPaneKeys?: ReadonlySet<string>
 }
@@ -82,6 +83,7 @@ const createActivityUnreadCountSelector = () =>
       acknowledgedAgentsByPaneKey: AppState['acknowledgedAgentsByPaneKey'],
       activityClearedAtByPaneKey: AppState['activityClearedAtByPaneKey'],
       snoozedAtByPaneKey: AppState['snoozedAtByPaneKey'],
+      hiddenAtByPaneKey: AppState['hiddenAtByPaneKey'],
       // Closing a tab can drop a pane's row without a status write.
       _rowOwnersRevision: number,
       othersPaneKeys: ReadonlySet<string>
@@ -92,6 +94,7 @@ const createActivityUnreadCountSelector = () =>
         acknowledgedAgentsByPaneKey,
         activityClearedAtByPaneKey,
         snoozedAtByPaneKey,
+        hiddenAtByPaneKey,
         othersPaneKeys
       })
   )
@@ -106,6 +109,7 @@ export function useActivityUnreadCount(): number {
       state.acknowledgedAgentsByPaneKey,
       state.activityClearedAtByPaneKey,
       state.snoozedAtByPaneKey,
+      state.hiddenAtByPaneKey,
       state.agentStatusByPaneKey.projection.rowOwnersRevision(),
       othersPaneKeys
     )
