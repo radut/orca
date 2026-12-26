@@ -252,6 +252,10 @@ export class AgentBrowserBridge {
     return this.parts.groups.storage.cookieSet(...args)
   }
 
+  cookieImport(...args: Parameters<Groups['storage']['cookieImport']>) {
+    return this.parts.groups.storage.cookieImport(...args)
+  }
+
   cookieDelete(...args: Parameters<Groups['storage']['cookieDelete']>) {
     return this.parts.groups.storage.cookieDelete(...args)
   }
