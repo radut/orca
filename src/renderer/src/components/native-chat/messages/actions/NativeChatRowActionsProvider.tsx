@@ -17,7 +17,7 @@ import type { NativeChatPaneForks } from '@/components/native-chat/messages/acti
 import { useAppStore } from '@/store'
 import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { NativeChatForkWindowHost } from './fork-window/NativeChatForkWindow'
-import { nativeChatWorktreeForkSourceBranch } from './native-chat-worktree-fork'
+import { nativeChatWorktreeForkSource } from './native-chat-worktree-fork'
 import { useNativeChatWorktreeForkRequest } from './native-chat-worktree-fork-requests'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
 import {
@@ -152,7 +152,7 @@ export function NativeChatRowActionsProvider({
                     forks.fork.support.kind !== 'none' && forks.fork.subagentOffered !== false,
                   newWorktreeOffered:
                     forks.fork.worktreeForkOffered === true &&
-                    nativeChatWorktreeForkSourceBranch(worktreeId) !== null,
+                    nativeChatWorktreeForkSource(worktreeId) !== null,
                   destinationOffered:
                     forks.fork.support.kind !== 'none' && forks.fork.worktreeForkOffered === true,
                   messages: () => messages,
