@@ -18,6 +18,9 @@ import { listedModelDescribing } from '../../options/model-catalog/structured-ag
 import type { StructuredAgentSessionTargetSelection } from '../../requests/structured-agent-session-send-mutation'
 import { isRecord } from '../../../validation/record'
 
+// The chat-view types name the handoff row beside the switch row.
+export type { AgentSessionContextHandoffRow } from './agent-session-context-handoff'
+
 export const AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION = 'harness-switched' as const
 export const AGENT_SESSION_MODEL_SWITCHED_PRESENTATION = 'model-switched' as const
 
