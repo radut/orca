@@ -61,7 +61,8 @@ export class ManagedWorktreeMetadataUpdates {
           noParent?: boolean
         }
       } & MobileDiffReviewMutation,
-    writer: RpcCallerScope | undefined
+    writer: RpcCallerScope | undefined,
+    options?: { beforeCommit?: () => void }
   ) {
     if (!this.store) {
       throw new Error('runtime_unavailable')
@@ -126,7 +127,8 @@ export class ManagedWorktreeMetadataUpdates {
       selector: worktreeSelector,
       updates: nextUpdates,
       store: this.store,
-      ports: this.ports
+      ports: this.ports,
+      ...(options?.beforeCommit ? { beforeCommit: options.beforeCommit } : {})
     })
   }
 
