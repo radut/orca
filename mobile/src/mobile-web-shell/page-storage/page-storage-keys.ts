@@ -88,7 +88,9 @@ export const PAGE_STORAGE_EXACT_KEYS = [
   /** Task sources turned off in the Tasks filter. */
   'orca:hiddenTaskSources',
   /** Bot groups whose Items list was left on Everywhere. */
-  'orca:botGroupItemsEverywhere'
+  'orca:botGroupItemsEverywhere',
+  /** Resources opened from a workspace: that workspace, or every one on its host. */
+  'orca:fleetResourcesScope'
 ] as const
 
 /**
@@ -112,7 +114,8 @@ export const NEGOTIATED_PAGE_STORAGE_KEYS = [
   'orca:hiddenTaskSources',
   'orca:botGroupItemsEverywhere',
   CLOSED_BOT_GROUP_THREADS_PREFIX,
-  'orca:nativeChatQueueFollowUps'
+  'orca:nativeChatQueueFollowUps',
+  'orca:fleetResourcesScope'
 ] as const
 
 /** Whether a page that declared `storageKeys` (null: declared nothing) reads this key in `init`. */
