@@ -1,7 +1,7 @@
 import { hookRowWorkspace } from '../session-tabs/person/hook-row-workspace'
 import { watchHookRowsForCrews } from '../orchestration/crew/crew-changes'
 import type { PairedDeviceAccountLookup } from '../rpc/server/pairing/device-entry'
-import { worktreesUnderHomes } from '../../bots/work/bot-handed-workspaces'
+import { botOfWorkspace } from './bot-of-workspace'
 import { forgetPairedReads } from '../../bots/work/bot-paired-handed-agents'
 import type { SlackMirror } from '../../external-conversations/slack-mirror'
 import type { AdmittedMessage } from '../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
@@ -20,7 +20,6 @@ import type { ExternalConversationSeam } from '../../external-conversations/exte
 import { deferredExternalConversations } from './deferred-external-conversations'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
-import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import {
   OrcaRuntimeWithTerminalWorkerRestartResume,
   unrefTimer
@@ -41,7 +40,11 @@ import { WorktreeRowsChanges } from '../client/events/worktree-rows-change-event
 import { readTerminalAgentWorkspaceLabels } from '../push/notifications/terminal-agent-workspace-labels'
 import { isOwnerFiled } from '../terminal/records/pty-audience'
 import { TerminalAgentPhonePush } from '../push/notifications/terminal-agent-phone-push'
-import { TerminalUsageLimit } from '../terminal/recovery/terminal-usage-limit'
+import { ResumableTerminalUsageLimit } from '../terminal/recovery/terminal-usage-limit-resumable'
+import {
+  observeTerminalLimitResumes,
+  resumeTerminalAtReset
+} from '../terminal/recovery/terminal-limit-resume-plan'
 
 /** All hosts/builds own transition detection and windowless phone pushes. */
 export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTerminalWorkerRestartResume {
@@ -50,7 +53,7 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     subscribeToPtyExit: (ptyId, listener) => this.subscribeToPtyExit(ptyId, listener),
     now: Date.now
   })
-  readonly terminalUsageLimit = new TerminalUsageLimit({
+  readonly terminalUsageLimit = new ResumableTerminalUsageLimit({
     isSwitchingEnabled: () => this.store?.getSettings().automaticAccountSwitching === true,
     adapters: () => this.getAutomaticSwitchRuntime().adapters,
     paneMover: () => this.getAutomaticSwitchRuntime().paneMover,
@@ -58,8 +61,10 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     readHookRow: (paneKey) => this.agentTransitions.latestRow(paneKey),
     phaseOf: (paneKey) => this.agentTransitions.phaseOf(paneKey),
     readCooldowns: (provider, now) => this.getAutomaticSwitchRuntime().readCooldowns(provider, now),
-    now: Date.now
+    now: Date.now,
+    resumes: this.limitResume.deps
   })
+  protected resumeLimitedTerminal = resumeTerminalAtReset.bind(null, this.terminalUsageLimit)
   protected readonly terminalAgentPhonePush = new TerminalAgentPhonePush({
     // Pending desktop windows seed missed state without announcing it; do not duplicate their phone pushes.
     hasWindow: () =>
@@ -107,6 +112,7 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     readHookRow: (paneKey) => this.agentTransitions.latestRow(paneKey),
     awaitLimitSwitch: (key, at) => this.terminalUsageLimit.awaitLimitSwitch(key, at),
     classifyLimit: (row, now) => this.terminalUsageLimit.classifyLimit(row, now),
+    limitResumeAt: (paneKey, at) => this.terminalLimitResumes.resumeAtFor(paneKey, at),
     setTimer: unrefTimer,
     readScreen: (handle) => this.readTerminal(handle, { screen: true, limit: 15 }),
     takeOpenApproval: (paneKey, dispatchId) =>
@@ -139,24 +145,9 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
   /** A bot thread in this chat is no longer new: the owner opened the chat, or a run owns it. */
   readonly markBotThreadSeen = this.externalConversations.threadSeen
 
-  /** The bot whose home a worktree is, or whose home it sits under (its agents work for that bot). */
   private botOfWorkspace(worktreeId: string): string | null {
-    const homes = new Map<string, string>(
-      this.bots.list().map((bot) => [folderWorkspaceKey(bot.folderWorkspaceId), bot.id])
-    )
-    const home = homes.get(worktreeId)
-    if (home) {
-      return home
-    }
-    const handed = worktreesUnderHomes(this.store?.getAllWorkspaceLineage?.() ?? {}, [
-      ...homes.keys()
-    ])
-    for (const [homeKey, ids] of handed) {
-      if (ids.has(worktreeId)) {
-        return homes.get(homeKey) ?? null
-      }
-    }
-    return null
+    const readLineage = () => this.store?.getAllWorkspaceLineage?.() ?? {}
+    return botOfWorkspace(this.bots.list(), readLineage, worktreeId)
   }
 
   onChatMessageAdmitted(message: AdmittedMessage): void {
@@ -215,7 +206,10 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     this.servedOrcaProfileId = args[2]?.servedOrcaProfileId ?? null
     this.automation.botChat = (bot, id) => botChatTakingMail(this, bot, id)
     // Subscribe before phone push and worker turn-stops so in-flight switches register synchronously.
-    this.agentTransitions.subscribe((change) => this.terminalUsageLimit.observe(change))
+    this.agentTransitions.subscribe((change) => {
+      observeTerminalLimitResumes(this.terminalUsageLimit, change)
+      this.terminalUsageLimit.observe(change)
+    })
     this.agentTransitions.subscribeHostLists((change) =>
       this.terminalAgentPhonePush.observe(change)
     )
@@ -304,6 +298,8 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
       hookRowWorkspace(row, this.getPtyRecordForPaneKey(row.paneKey), () => this.bots.list())
     )
     const detachTransitions = this.agentTransitions.attach(store)
+    // After the rows are seeded, so a resume due while Orca was down finds its stopped turn.
+    void this.terminalLimitResumes.restore()
     const detachCrew = watchHookRowsForCrews(store, this.crewChanges, this.crewStatusFreshness)
     this.crewChanges.notify(new Set(['status', 'names']))
     // The owner's paired devices hear of the owner's rows alone.

@@ -9,6 +9,7 @@ import { noteRemoteAgentOrchestrationChanged } from '@/runtime/agent-orchestrati
 import { noteRemoteActivityMarksChanged } from '@/runtime/activity-marks/activity-mark-host-reads'
 import { wakeSessionMirrorsForAgentAttention } from '@/runtime/web-session-tabs-sync/subscriptions/session-mirror-attention-wake'
 import { relistOnRelayHostsChanged } from './relayed-wsl-host-client-events'
+import { invalidateTerminalLimitResumes } from '@/components/sidebar/workspace-card/activity/terminal-limit-resume-reads'
 
 /** Routes a server's events that renderer pages and catalogs follow: window events, change notes,
  *  and a paired machine's relay-host-list re-read; true when handled. */
@@ -47,6 +48,10 @@ export function emitRuntimeClientWindowEvent(
   }
   if (event.type === 'terminalAgentAttention') {
     wakeSessionMirrorsForAgentAttention(environmentId)
+    return true
+  }
+  if (event.type === 'terminalLimitResumesChanged') {
+    invalidateTerminalLimitResumes({ kind: 'environment', environmentId })
     return true
   }
   if (event.type === 'workspaceCleanupRunFinished') {
