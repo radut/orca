@@ -36,6 +36,10 @@ export function registerHeadlessPtyRuntime(
     }
   })
   lifecycle?.onInstalled?.(session)
-  const hydrated = store ? hydrateLocalPtyRegistryAtBoot(store) : Promise.resolve()
-  return hydrated.finally(() => runtime.kickChatAgentHeartbeat())
+  if (!store) {
+    return Promise.resolve()
+  }
+  return hydrateLocalPtyRegistryAtBoot(store).then(() => {
+    runtime.kickChatAgentHeartbeat()
+  })
 }
