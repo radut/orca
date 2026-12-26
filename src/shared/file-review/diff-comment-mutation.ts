@@ -81,6 +81,33 @@ export function filterRevisionsStillListed<T extends DiffCommentDeliverySnapshot
   return revisions.filter((revision) => listed.has(revision))
 }
 
+function noteFields(note: DiffComment): (keyof DiffComment)[] {
+  return Object.keys(note).filter((key): key is keyof DiffComment => key in note)
+}
+
+function copyField<K extends keyof DiffComment>(
+  target: DiffComment,
+  source: DiffComment,
+  key: K
+): void {
+  target[key] = source[key]
+}
+
+// Both sides changed the note: the writer's changed fields win, fields only another device changed stay.
+function mergeNoteFields(
+  before: DiffComment,
+  current: DiffComment,
+  after: DiffComment
+): DiffComment {
+  const merged: DiffComment = { ...current }
+  for (const key of new Set([...noteFields(before), ...noteFields(after)])) {
+    if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) {
+      copyField(merged, after, key)
+    }
+  }
+  return merged
+}
+
 // Why: a writer's list can predate another device's edits, so apply only what it changed since its base.
 export function mergeDiffCommentMutation(
   base: readonly DiffComment[],
@@ -98,7 +125,13 @@ export function mergeDiffCommentMutation(
     if (!after) {
       return []
     }
-    return [JSON.stringify(before) === JSON.stringify(after) ? comment : after]
+    const beforeJson = JSON.stringify(before)
+    if (beforeJson === JSON.stringify(after)) {
+      return [comment]
+    }
+    return [
+      beforeJson === JSON.stringify(comment) ? after : mergeNoteFields(before, comment, after)
+    ]
   })
   const currentIds = new Set(current.map((comment) => comment.id))
   const added = requested.filter(
