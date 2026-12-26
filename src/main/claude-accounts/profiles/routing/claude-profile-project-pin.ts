@@ -68,7 +68,7 @@ export type ClaudeProjectPinRouter = {
   savedAccount(accountId: string): ClaudeManagedAccount | undefined
   routedHome(availability: 'checked', pin: string): string | null
   /** Registered from the start of an account's removal, so no pane publishes a live pointer then. */
-  readonly removalLock: { wait(accountId: string): Promise<void> | undefined }
+  readonly removalLock: { wait(accountId: string): Promise<unknown> | undefined }
   /** False until the login shell's CLAUDE_CONFIG_DIR is known, which System default coverage needs. */
   readonly shellEnvResolved: boolean
 }
@@ -110,7 +110,7 @@ export async function resolvedLaunchPin(
 export function revalidatedPin(
   router: Pick<ClaudeProjectPinRouter, 'savedAccount' | 'routedHome'>,
   pin: string | null,
-  removals: { wait(accountId: string): Promise<void> | undefined }
+  removals: { wait(accountId: string): Promise<unknown> | undefined }
 ): string | null {
   if (
     pin &&
