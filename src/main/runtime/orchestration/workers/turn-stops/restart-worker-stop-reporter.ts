@@ -6,6 +6,7 @@ import { agentHookServer } from '../../../../agent-hooks/server/agent-hook-serve
 import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
 import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-orca-session-id'
 import type { RuntimeMessageWaiters } from '../../mailbox/runtime-message-waiters'
+import { boundRestartSweep } from './background-wait-custody'
 import {
   reportDismissedCutWorkers,
   reportWorkerStopsAcrossRestart
@@ -62,27 +63,27 @@ export class RestartWorkerStopReporter {
   private async report(
     launch: Promise<{ cutByLastRun: ReadonlySet<string>; automatic: boolean }>
   ): Promise<void> {
+    // The waits below are bounded: a recorded wait's notice does not wait on them past 10 minutes.
+    const bound = boundRestartSweep(this.host.getTurnStops(), this.host.getRestartResume())
     try {
       // Continued chats are working again, and replayed hooks have been probed once.
-      const { cutByLastRun, automatic } = await launch
+      const { cutByLastRun, automatic } = await bound(launch)
       const host = getStructuredAgentSessionHost()
+      const lastOutput = (sessionId: string) =>
+        host?.readStatusSummary(sessionId)?.lastAssistantMessage
       if (host && !this.dismissalWatched.has(host)) {
         this.dismissalWatched.add(host)
         host.restartResume.onDismissed((dismissed) => {
           const db = this.host.getDb()
           if (db) {
             reportDismissedCutWorkers(
-              {
-                db,
-                reportDeps: this.host.reportDeps,
-                lastOutput: (sessionId) => host.readStatusSummary(sessionId)?.lastAssistantMessage
-              },
+              { db, reportDeps: this.host.reportDeps, lastOutput },
               dismissed
             )
           }
         })
       }
-      await agentHookServer.whenRestoredOwnersChecked()
+      await bound(agentHookServer.whenRestoredOwnersChecked())
       const db = this.host.getDb()
       if (!db) {
         return
@@ -92,8 +93,7 @@ export class RestartWorkerStopReporter {
         reportDeps: this.host.reportDeps,
         reportRestingPane: (paneKey) => this.host.getTurnStops().reportRestingPane(paneKey),
         reportUnconfirmedStart: (dispatchId) => this.host.reportUnconfirmedStart(dispatchId),
-        armBackgroundWait: (dispatchId) =>
-          this.host.getTurnStops().backgroundWaits.arm(db, dispatchId),
+        backgroundWaitCustody: this.host.getTurnStops().backgroundWaits.custody,
         armUsageLimitStall: this.host.reportDeps.usageLimitStall?.arm,
         armUsageLimitStallsLater: this.host.reportDeps.usageLimitStall?.rescanLater,
         resuming: (dispatchId) => this.host.getRestartResume().isResumingThisStart(dispatchId),
@@ -104,7 +104,7 @@ export class RestartWorkerStopReporter {
               lineageRoot: (sessionId) =>
                 isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId,
               open: (sessionId) => host.revealSession(sessionId).catch(() => null),
-              lastOutput: (sessionId) => host.readStatusSummary(sessionId)?.lastAssistantMessage,
+              lastOutput,
               offeredCuts: () => host.restartResume.offeredCuts(),
               cutOf: (sessionId, offered) => host.restartResume.cutOf(sessionId, offered)
             }

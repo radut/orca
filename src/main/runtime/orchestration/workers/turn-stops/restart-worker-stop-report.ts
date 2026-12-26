@@ -4,6 +4,7 @@
 // Other chats are not opened.
 
 import type { OrchestrationDb } from '../../db/orchestration-db'
+import type { BackgroundWaitCustody } from './background-wait-custody'
 import type {
   StructuredAgentSessionRestartCut,
   StructuredAgentSessionRestartResume
@@ -29,8 +30,12 @@ export type RestartWorkerStopReportDeps = {
   reportRestingPane: (paneKey: string) => Promise<void>
   /** A start whose turn was never seen begin, or that the restart cut, reported once. */
   reportUnconfirmedStart: (dispatchId: string) => Promise<void>
-  /** Re-arms the notice of a recorded background wait from its turn end; others are left alone. */
+  /** Re-arms the notice of a recorded background wait from its turn end; others are left alone.
+   *  By default, the custody's own arm. */
   armBackgroundWait?: (dispatchId: string) => void
+  /** Holds every quiet-wait notice until the sweep has decided whose restart offer is known, and
+   *  arms again the waits a failed or stalled sweep left unarmed. */
+  backgroundWaitCustody?: BackgroundWaitCustody
   /** No timer outlives a restart: a held chat worker's stall deadline is armed again. */
   armUsageLimitStall?: (dispatchId: string) => void
   /** The open Dispatches could not be listed for that: they are listed and armed again later. */
@@ -175,6 +180,16 @@ export function reportDismissedCutWorkers(
 export async function reportWorkerStopsAcrossRestart(
   deps: RestartWorkerStopReportDeps
 ): Promise<void> {
+  deps.backgroundWaitCustody?.began((dispatchId) => deps.resuming?.(dispatchId) === true)
+  try {
+    await reportStopsAcrossRestart(deps)
+  } catch (error) {
+    deps.backgroundWaitCustody?.stopped()
+    throw error
+  }
+}
+
+async function reportStopsAcrossRestart(deps: RestartWorkerStopReportDeps): Promise<void> {
   const { db, chats } = deps
   // Visits run side by side, and each Dispatch's own wait only on its visit: one pane's screen read
   // must not hold back another worker's report.
@@ -260,18 +275,38 @@ export async function reportWorkerStopsAcrossRestart(
   for (const { dispatchId, paneKey } of readyRemoteWorkers(db)) {
     visit(dispatchId, () => deps.reportRestingPane(paneKey))
   }
+  const sessionOf = (dispatchId: string) =>
+    db.dispatches.getDispatchContextById(dispatchId)?.assignee_orca_session_id
+  const rests = listUndecidedWorkerRests(db).filter((dispatchId) => !deps.resuming?.(dispatchId))
+  // Marked before any wait is armed, so a sweep that stops partway never frees one a person decides.
+  // Only an offer read as waiting on a person silences a wait's notice; unread offers do not.
+  deps.backgroundWaitCustody?.mark(
+    db,
+    new Map(
+      rests.map((id) => {
+        const session = sessionOf(id)
+        return [id, Boolean(session && awaitingDecision?.has(session))] as const
+      })
+    )
+  )
   // No wait for mail outlives a restart, so none holds back a rest any more.
-  for (const dispatchId of listUndecidedWorkerRests(db)) {
-    if (deps.resuming?.(dispatchId)) {
-      continue
-    }
+  for (const dispatchId of rests) {
     const pending = readWorkerPresence(db, dispatchId)
     const pendingGone = pending?.presence === 'gone' && pending.report !== null
     if (pendingGone) {
       recordUndecidedGoneWorker(db, dispatchId)
     }
-    deps.armBackgroundWait?.(dispatchId)
-    const session = db.dispatches.getDispatchContextById(dispatchId)?.assignee_orca_session_id
+    try {
+      if (deps.armBackgroundWait) {
+        deps.armBackgroundWait(dispatchId)
+      } else {
+        deps.backgroundWaitCustody?.arm(db, dispatchId)
+      }
+    } catch (error) {
+      // One wait failing to arm stops no other; the custody arms it again (`BackgroundWaitCustody`).
+      console.warn('[orchestration] arming a background wait failed', dispatchId, error)
+    }
+    const session = sessionOf(dispatchId)
     if (!session || (awaitingDecision && !awaitingDecision.has(session))) {
       visit(dispatchId, () => {
         let sent = false
@@ -287,6 +322,7 @@ export async function reportWorkerStopsAcrossRestart(
       })
     }
   }
+  deps.backgroundWaitCustody?.settled()
   await Promise.all(visits.values())
 }
 
