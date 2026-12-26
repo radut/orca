@@ -13,3 +13,13 @@ export function keptLaunchFields(
   const ranOn = result.ranOn ?? current.ranOn
   return { ...(launchedAt !== undefined ? { launchedAt } : {}), ...(ranOn ? { ranOn } : {}) }
 }
+
+/** A result's session timer state replaces the saved one, but a closed session never reopens: a
+ *  timer write read before its close can't undo it. */
+export function keptSessionField(
+  current: Pick<AutomationRun, 'session'>,
+  result: Pick<AutomationDispatchResult, 'session'>
+): Pick<AutomationRun, 'session'> {
+  const reopens = current.session?.phase === 'closed' && result.session?.phase !== 'closed'
+  return result.session && !reopens ? { session: result.session } : {}
+}
