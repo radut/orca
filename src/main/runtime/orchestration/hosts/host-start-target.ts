@@ -12,6 +12,9 @@ import { rememberPairing } from './credential-gateway/gateway-git-mapping'
 import { listRegisteredHosts } from './host-registry'
 import { readLocalLogins } from './host-logins'
 import { hostSettings } from '../db/hosts/host-registry-store'
+import { getCredentialGateway } from '../../../credential-gateway/credential-gateway-runtime'
+import { hostMayUseCoordinatorAccounts } from '../worker-accounts/worker-account-trust'
+import { isWorkerFleetOn } from '../federation/worker-fleet-switch'
 
 function refused(message: string): OrchestrationError {
   return new OrchestrationError('placement_refused', `${message} No effects were applied.`, {
@@ -36,6 +39,19 @@ export function refuseUntrustedHost(
       `${server.name} is at trust none; raise its trust to restricted in the Fleet view before work runs there.`
     )
   }
+}
+
+/** The host takes this coordinator's accounts through its running gateway: a start there without
+ *  `--account` runs on the selected account instead of needing a login of the host's own. */
+export function hostLendsSelectedAccount(
+  runtime: OrcaRuntimeService,
+  server: Pick<OrchestrationWorkerServer, 'environmentId' | 'peerFingerprint'>
+): boolean {
+  return (
+    isWorkerFleetOn(runtime) &&
+    getCredentialGateway() !== null &&
+    hostMayUseCoordinatorAccounts(server.environmentId, server.peerFingerprint)
+  )
 }
 
 /**
@@ -80,8 +96,8 @@ export async function checkStartTarget(
     if (why) {
       throw refused(`${server.name} ${why}; remove that login there or start on another host.`)
     }
-    const noLogin =
-      host && missingOwnLoginRefusal(host, agent, options.viaCoordinatorAccount === true)
+    const lent = options.viaCoordinatorAccount === true || hostLendsSelectedAccount(runtime, server)
+    const noLogin = host && missingOwnLoginRefusal(host, agent, lent)
     if (noLogin) {
       throw refused(`${server.name} ${noLogin}.`)
     }
