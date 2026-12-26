@@ -14,11 +14,12 @@ import {
 } from './kit/MobileNativeChatNotificationRow'
 import { MobileAutomationMark } from './MobileAutomationMark'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
+import { regionalDateTimeFormat } from '../../../../../src/shared/i18n/regional-date-time-format'
 
 /** A time automation wording names ("Runs once at Tue 12:05 AM"): with its day when not today, as
  *  on the desktop, so a short timer across midnight doesn't read as today. */
 export function mobileAutomationWordingTime(at: number, now = Date.now()): string {
-  return new Intl.DateTimeFormat(undefined, botWaitTimeFormat(at, now)).format(at)
+  return regionalDateTimeFormat(botWaitTimeFormat(at, now)).format(at)
 }
 
 /** Every automation row in a phone chat: its trigger's mark, its name, what happened and when, on one
