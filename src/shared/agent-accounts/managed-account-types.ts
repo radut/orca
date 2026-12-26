@@ -76,6 +76,8 @@ export type CodexRateLimitAccountsState = {
   systemDefault?: CodexSystemDefaultIdentity
   /** Converted: System default is the link to `activeAccountId`, so it has no row of its own. */
   systemDefaultLinked?: true
+  /** Set by a removal that dropped the row but left sign-in files on disk. */
+  cleanupWarning?: string
 }
 
 export type CodexManagedAccountRuntimeSelection = {
@@ -160,6 +162,8 @@ export type ClaudeRateLimitAccountsState = {
   systemDefaultNeedsSignIn?: ClaudeSystemDefaultSignInIssue
   /** Converted: System default is the link to `activeAccountId`, so it has no row of its own. */
   systemDefaultLinked?: true
+  /** Set by a removal that dropped the row but left sign-in files on disk. */
+  cleanupWarning?: string
 }
 
 /** A Claude switch made over runtime RPC, e.g. from the phone. */
