@@ -3830,7 +3830,6 @@
       "modelFullAccessLabel": "Modello, {{value}}, accesso completo",
       "modelLabel": "Modello, {{value}}",
       "permissionsLabel": "Permessi, {{value}}",
-      "settingsLocked": "Le impostazioni del modello si sbloccano al termine di questo turno.",
       "dispatchUnconfirmed": "Inviato all’agente — non confermato",
       "permissions": "Permessi",
       "applying": "Applicazione…",

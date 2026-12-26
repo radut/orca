@@ -879,7 +879,6 @@
       "searchModels": "搜索模型",
       "noModelsMatch": "没有与“{{query}}”匹配的模型",
       "permissionsLabel": "权限，{{value}}",
-      "settingsLocked": "本轮结束后将解锁模型设置",
       "title": "聊天选项",
       "agent": "代理",
       "agentLabel": "代理，{{value}}"

@@ -4690,7 +4690,6 @@
       "modelFullAccessLabel": "Model, {{value}}, full access",
       "modelLabel": "Model, {{value}}",
       "permissionsLabel": "Permissions, {{value}}",
-      "settingsLocked": "Model settings unlock when this turn finishes.",
       "appliesAfterTurn": "Applies when this turn finishes",
       "heldPickFailed": "A setting picked during the turn wasn't applied.",
       "dispatchUnconfirmed": "Sent to the agent — not confirmed",
