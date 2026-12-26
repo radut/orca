@@ -7,7 +7,7 @@ import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-
 import { createRepoRowExecutionHostLookup } from '../../../../shared/execution-host/worktree-execution-host-resolution'
 import { resolveWorktreeHostRouting } from '../catalog/worktree-launch-host-repo'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { RuntimeStructuredChatServices } from '../../agent-session/installation/runtime-structured-chat-services'
+import { RuntimeWorktreeAgentRowInputs } from './runtime-worktree-agent-row-inputs'
 
 import type { RuntimeWorktreePsResult } from '../../../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { ResolvedWorktreeSnapshot } from '../catalog/runtime-resolved-worktree-cache'
@@ -29,7 +29,7 @@ import { loadWorktreePsHelpers, worktreePsView } from './worktree-ps-viewer'
 import { worktreePsChatStatus } from './worktree-ps-chat-status'
 import { structuredHostBotChatSweeps } from './structured-host-bot-chat-sweeps'
 
-export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeStructuredChatServices {
+export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeWorktreeAgentRowInputs {
   protected readonly workerAutoReleaseActivity = new WorkerAutoReleaseActivity(
     () => this._orchestrationDb
   )
@@ -121,13 +121,12 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeStructuredChat
       }
     }
     const savedSleepPaneKeys = new Set<string>()
-    const rowSources = ps.collectRuntimeWorktreeAgentSources({
+    const { rowSources, tabRanksOf } = await this.worktreeAgentRowInputs({
       mirroredWorktreeIdByTabId,
       connectedPtyEvidence,
       hookSnapshots: this.paneAgentStatuses.list(undefined, savedAgentRecords, savedSleepPaneKeys),
       savedSleepPaneKeys,
-      readStructuredSummary: chatHost?.readStatusSummary,
-      screenMayHoldDialog: (ptyId) => this.restoredAgentDialogs.mayStand(ptyId)
+      readStructuredSummary: chatHost?.readStatusSummary
     })
     ps.attachRuntimeWorktreeAgentRows({
       summaries,
@@ -138,7 +137,8 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeStructuredChat
       conversationName: this.orchestrationSenderNames.agentRowNamer(),
       agentList: this.agentList.read(),
       agentListFallbacks: this.agentList.readFallbacks(),
-      hostMarks: hostReadMarks ? this.readWindowlessMarks() : null
+      hostMarks: hostReadMarks ? this.readWindowlessMarks() : null,
+      tabRanksOf
     })
 
     // Apply per-host pagination so hosts sorting last cannot disappear behind a global cap (#18104).
