@@ -15,6 +15,7 @@ import {
 } from '../../../../src/shared/palette-match/name-search-match'
 import { summarizeActiveWorkspaceFilters } from '../../../../src/shared/workspace-view/workspace-row-filters'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
+import { useHomeProjectOrder } from './use-home-project-order'
 import { homeRepoKey, catalogRepos, useHomeRepoCatalogs } from './use-home-repo-catalogs'
 import { classifyLegacyHostName } from '../../host-catalog/host-name-identity'
 import type { HostProfile } from '../../host-catalog/host-profile'
@@ -79,6 +80,12 @@ export function useHomeWorkspaceSections(args: {
     [clients, worktreeInfo, shown]
   )
   const catalogs = useHomeRepoCatalogs(targets, active)
+  const repoOrder = useHomeProjectOrder({
+    targets,
+    catalogs,
+    active,
+    manual: view.groupBy === 'repo' && !groupByComputer && view.projectOrderBy !== 'recent'
+  })
   const titles = useMemo(
     () => new Map(hosts.map((host) => [host.id, homeComputerTitle(host)])),
     [hosts]
@@ -144,8 +151,11 @@ export function useHomeWorkspaceSections(args: {
     [allRepos]
   )
   const projectCatalog = useMemo(
-    () => buildProjectSectionCatalog(null, allRepos, [], null, view.projectOrderBy),
-    [allRepos, view.projectOrderBy]
+    () => ({
+      ...buildProjectSectionCatalog(null, allRepos, [], null, view.projectOrderBy),
+      repoOrder
+    }),
+    [allRepos, view.projectOrderBy, repoOrder]
   )
   const hiddenProjects = useMemo(
     () => indexHiddenProjects(projectCatalog.repos, LOCAL_EXECUTION_HOST_ID),

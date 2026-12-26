@@ -1,3 +1,4 @@
+import { errorMessage } from '#shared/errors/error-message'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../../../shared/schema/lazy-zod-schema'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
@@ -146,7 +147,7 @@ async function placementTargets(
     needs: 'resume'
   }).catch((error: unknown) => ({
     ok: false,
-    reason: error instanceof Error ? error.message : String(error)
+    reason: errorMessage(error)
   }))
   const parsed = PickedTargets.safeParse(answer)
   if (!parsed.success) {
@@ -252,9 +253,9 @@ export function moveCallerForTask(
   fallback: string
 ): string {
   const db = runtime.getOrchestrationDb()
-  const task = db.getTask(taskId)
+  const task = db.tasks.getTask(taskId)
   return (
-    (task ? db.getRun(task.run_id)?.coordinator_handle : null) ??
+    (task ? db.runs.getRun(task.run_id)?.coordinator_handle : null) ??
     task?.created_by_terminal_handle ??
     fallback
   )

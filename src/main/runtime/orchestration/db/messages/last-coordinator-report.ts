@@ -57,7 +57,7 @@ function lastRejectedReportAt(
   dispatchId: string,
   atOrBefore: number
 ): number | undefined {
-  const dispatch = db.getDispatchContextById(dispatchId)
+  const dispatch = db.dispatches.getDispatchContextById(dispatchId)
   if (!dispatch?.assignee_handle) {
     return undefined
   }

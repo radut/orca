@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
-import { useBotHiddenWorktreeIdentities } from '@/components/bots/use-bot-listed-worktree-identities'
+import { useBotHiddenWorktreeIdentities } from '@/components/bots/workspaces/use-bot-listed-worktree-identities'
 import { useRelayedWslCopies } from '@/runtime/hosts/relayed-wsl-hosts/relayed-wsl-copies-in-use'
 import type { AppState } from '@/store/types'
 import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'

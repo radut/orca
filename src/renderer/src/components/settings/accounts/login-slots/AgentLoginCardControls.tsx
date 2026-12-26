@@ -7,15 +7,16 @@ import { Button } from '../../../ui/button'
 import { Label } from '../../../ui/label'
 import { Switch } from '../../../ui/switch'
 import {
-  type AgentLoginSlotsMethod,
   changeAgentLoginSlots,
-  useAgentLoginSlots
+  useAgentLoginSlots,
+  type LoginSlotsMethod
 } from './agent-login-slots-client'
 import {
   agentLoginLabel,
   agentLoginReachText,
   agentLoginUsageSummary
 } from './agent-login-slot-words'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 /** Inside the Claude or Codex accounts card: Convert before, and after it the accounts kept only
  *  here (not saved ones), automatic switching and Convert back. The card's rows switch. */
@@ -34,12 +35,10 @@ export function AgentLoginCardControls({
   if (!slot || slot.unsupported) {
     return null
   }
-  const run = (method: AgentLoginSlotsMethod, params: Record<string, unknown> = {}): void => {
+  const run = (method: LoginSlotsMethod, params: Record<string, unknown> = {}): void => {
     setBusy(true)
     void changeAgentLoginSlots(target, method, { agent, ...params })
-      .catch((cause: unknown) =>
-        toast.error(cause instanceof Error ? cause.message : String(cause))
-      )
+      .catch((cause: unknown) => toast.error(errorMessage(cause)))
       .finally(() => setBusy(false))
   }
   if (!slot.adopted) {

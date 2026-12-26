@@ -19,7 +19,7 @@ import { DEFAULT_UNLOAD_MODEL_AFTER_MINUTES } from '../speech/models/voice-model
 import type { VoiceControlSettings } from '../voice-control-types'
 import { cloneDefaultWorkspaceStatuses } from '../workspace/status/workspace-statuses'
 import { DEFAULT_WORKTREE_CARD_PROPERTIES } from '../worktree/row-display/card-properties'
-import { DEFAULT_BOT_SIDEBAR_VIEW } from '../bots/bot-sidebar-view'
+import { DEFAULT_BOT_SIDEBAR_VIEW } from '../bots/sidebar/bot-sidebar-view'
 import {
   DEFAULT_ACTIVITY_INBOX_STATUS_FILTER,
   DEFAULT_AGENTS_GROUP_BY,

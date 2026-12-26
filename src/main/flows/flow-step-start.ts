@@ -34,7 +34,7 @@ export function findStepTask(
   const owned = new Set(
     Object.values(record.attempts).flatMap((attempts) => attempts.map((a) => a.taskId))
   )
-  const tasks = runtime.getOrchestrationDb().listTasks({ runId: record.runId })
+  const tasks = runtime.getOrchestrationDb().tasks.listTasks({ runId: record.runId })
   return (
     tasks.toReversed().find((task) => task.task_title === title && !owned.has(task.id))?.id ?? null
   )
@@ -47,7 +47,10 @@ export function stepStartCommitted(
   requestId: string
 ): boolean {
   const caller = flowCaller(flowSessionId(record.id), record.workspaceId)
-  return runtime.getOrchestrationDb().getMutationReceipt(caller.address, requestId) !== undefined
+  return (
+    runtime.getOrchestrationDb().mutationReceipts.getMutationReceipt(caller.address, requestId) !==
+    undefined
+  )
 }
 
 /** Starts one agent step as an ordinary worker in the flow's workspace, as worker-start does. */

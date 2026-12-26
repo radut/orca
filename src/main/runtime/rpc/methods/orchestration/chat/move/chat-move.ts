@@ -1,3 +1,4 @@
+import { errorMessage } from '#shared/errors/error-message'
 import type { z } from 'zod'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { RpcContext } from '../../../../core'
@@ -196,7 +197,7 @@ async function runChatMove(
     await settle(true).catch((error: unknown) => {
       console.warn('[chat-move] the source did not record the finished move', error)
     })
-    db.updateTaskStatus(
+    db.taskStatus.updateTaskStatus(
       taskId,
       'completed',
       `Moved to ${target?.name ?? MOVE_TO_HERE}: chat ${restored.sessionId} on branch ${restored.branch}.`
@@ -214,7 +215,7 @@ async function runChatMove(
     // A restore the target never answered may still have opened the chat there.
     const unknownOutcome = restoreSent && target !== null && restoreOutcomeUnknown(error)
     const failure = sealedThere ? withNextStep(error, params, target, unknownOutcome) : error
-    const message = failure instanceof Error ? failure.message : String(failure)
+    const message = errorMessage(failure)
     failTaskMove(db, taskId, move.generation, message, null)
     if (sealedThere && !unknownOutcome) {
       // The target answered, so the chat opened nowhere else: its host shows it again.
@@ -222,7 +223,7 @@ async function runChatMove(
         console.warn('[chat-move] the source did not take the failed move back', settleError)
       })
     }
-    db.updateTaskStatus(taskId, 'failed', message)
+    db.taskStatus.updateTaskStatus(taskId, 'failed', message)
     throw failure
   }
 }
@@ -258,7 +259,7 @@ function withNextStep(
   if (!next) {
     return error
   }
-  const message = `${error instanceof Error ? error.message : String(error)} ${next}`
+  const message = `${errorMessage(error)} ${next}`
   return error instanceof OrchestrationError
     ? new OrchestrationError(error.code, message, error.data)
     : new Error(message)
@@ -272,9 +273,9 @@ async function carrierTask(
 ): Promise<string> {
   const db = runtime.getOrchestrationDb()
   const runId = await chatMoveRunId(
-    (id) => db.getRun(id) !== undefined,
+    (id) => db.runs.getRun(id) !== undefined,
     () =>
-      db.createRun({
+      db.runs.createRun({
         objective: CHAT_MOVE_RUN_OBJECTIVE,
         coordinatorHandle: null,
         coordinatorPaneKey: null
@@ -282,7 +283,7 @@ async function carrierTask(
   )
   const what = params.source.kind === 'chat' ? 'chat' : 'terminal chat'
   const to = target?.name ?? 'this computer'
-  return db.createTask({
+  return db.tasks.createTask({
     runId,
     spec: `Move a ${what} to ${to}.`,
     taskTitle: `Move ${what} to ${to}`

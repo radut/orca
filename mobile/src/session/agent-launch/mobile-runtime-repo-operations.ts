@@ -7,6 +7,8 @@ export type MobileRuntimeRepoSummary = {
   path?: string | null
   connectionId?: string | null
   executionHostId?: string | null
+  /** The project's own default agent; older hosts omit it. */
+  defaultTuiAgent?: unknown
 }
 
 const repoListReader = rpcResultVariant('runtime-repo-list', runtimeRepoListSchema)

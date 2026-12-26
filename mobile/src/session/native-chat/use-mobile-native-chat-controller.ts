@@ -16,6 +16,7 @@ import { useMobileNativeChatActiveResolution } from './conversation/use-mobile-n
 import { useMobileNativeChatPromptController } from './input/prompts/use-mobile-native-chat-prompt-controller'
 import { nativeChatPendingSendPlacement } from '../../../../src/shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
 import { mobileNativeChatScopeKey } from './conversation/mobile-native-chat-scope-key'
+import { useMobileBareGitHubReferences } from './preferences/use-mobile-native-chat-bare-github-references'
 import { useMobileNativeChatCiResultLines } from './preferences/use-mobile-native-chat-ci-result-lines'
 import { useReopenDoneWorkspaceOnChatSend } from './composer/delivery/mobile-native-chat-send-reopens-done-workspace'
 
@@ -246,6 +247,7 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     appendComposerTextRef.current = appendComposerText
   }, [appendComposerText, recordNativeChatSessionOptionCommand])
 
+  const chatSend = activeChatStructured ? structuredSend : terminalSend
   return {
     reportQueuedEditError: onSendError,
     chatComposerScopeKey: mobileNativeChatScopeKey(hostId, worktreeId, activeSessionTabId),
@@ -276,6 +278,7 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
         ? structuredNativeChat.visualSource
         : null,
     nativeChatShowsCiResultLines: showsCiResultLines,
+    nativeChatLinksBareGitHubReferences: useMobileBareGitHubReferences(args, showNativeChat),
     nativeChatTurnActive: activeChatStructured
       ? structuredNativeChat.isWorking
       : terminalTurn.turnActive,
@@ -302,10 +305,8 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     nativeChatSkillReload: activeChatStructured ? structuredNativeChat.skillReload : null,
     nativeChatRewind: activeChatStructured ? structuredNativeChat.rewind : undefined,
     ...workspaceCatalog,
-    handleNativeChatSend: activeChatStructured ? structuredSend.send : terminalSend.send,
-    handleNativeChatSendWithOutcome: activeChatStructured
-      ? structuredSend.sendWithOutcome
-      : terminalSend.sendWithOutcome,
+    handleNativeChatSend: chatSend.send,
+    handleNativeChatSendWithOutcome: chatSend.sendWithOutcome,
     readSeededLaunchDraft,
     nativeChatSessionOptions,
     ...nativeChatLane.controllerFields,

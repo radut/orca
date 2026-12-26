@@ -1,5 +1,5 @@
 import { agentAnsweredSnooze } from '../../../../shared/agent-status/presentation/agent-snooze'
-import type { ActivityMarkRegistry } from './activity-mark-registry'
+import { activityMarkRegistryForStore, type ActivityMarkRegistry } from './activity-mark-registry'
 
 type PaneStatus = Parameters<typeof agentAnsweredSnooze>[0] & { paneKey: string }
 
@@ -21,4 +21,22 @@ export function endSnoozesOnReply(
       registry.apply({ snoozedAtByPaneKey: { [paneKey]: null } })
     }
   })
+}
+
+/** Ends snoozes on the store's own marks as its agents reply; null when the store keeps no marks. */
+export function endStoreSnoozesOnReply(
+  store: Parameters<typeof activityMarkRegistryForStore>[0],
+  statuses: {
+    subscribeAgentStatusRowChanges: (listener: (paneKey: string) => void) => () => void
+    readAgentStatusOfPanes: (paneKeys: readonly string[]) => readonly PaneStatus[]
+  }
+): (() => void) | null {
+  const registry = activityMarkRegistryForStore(store)
+  return registry
+    ? endSnoozesOnReply(
+        registry,
+        (listener) => statuses.subscribeAgentStatusRowChanges(listener),
+        (paneKeys) => statuses.readAgentStatusOfPanes(paneKeys)
+      )
+    : null
 }

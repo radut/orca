@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { refreshRuntimeEnvironmentCatalog } from '@/runtime/rpc/environment-revisions/runtime-environment-pairing-refresh'
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { openOrchestrationCrewAgent } from '@/lib/agent-session/open/open-agent-message-sender'
 import { useTranslate } from '@/i18n/use-translate'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -23,7 +24,6 @@ import {
 } from '../../../../shared/orchestration/fleet-dashboard/fleet-host-trust-set'
 import type { HostTrustTier } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import { rereadFleetHostRegistry } from './fleet-host-registry'
-import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 
 /** The dialog open now: each destructive or loosening action is confirmed in one. */
 export type FleetDialog =
@@ -99,7 +99,7 @@ export function useFleetActions(target: RuntimeClientTarget, reload: () => void)
   const [dialog, setDialog] = useState<FleetDialog | null>(null)
   const run = useCallback(
     async (method: RpcMethodName, params: unknown): Promise<boolean> =>
-      callRuntimeRpc<unknown>(target, method, params)
+      callRuntimeRpc(target, method, params)
         .then(() => true)
         .catch((error: unknown) => {
           toast.error(

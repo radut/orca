@@ -259,7 +259,7 @@ export async function removeClaudeProviderAccount(
   accountId: string
 ): Promise<ClaudeRateLimitAccountsState> {
   if (target.kind === 'environment') {
-    return callRuntimeRpc<ClaudeRateLimitAccountsState>(
+    return callRuntimeRpc(
       target,
       'accounts.removeClaude',
       { accountId },
@@ -274,7 +274,7 @@ export async function removeCodexProviderAccount(
   accountId: string
 ): Promise<CodexRateLimitAccountsState> {
   if (target.kind === 'environment') {
-    return callRuntimeRpc<CodexRateLimitAccountsState>(
+    return callRuntimeRpc(
       target,
       'accounts.removeCodex',
       { accountId },

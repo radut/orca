@@ -9,18 +9,23 @@ import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
 import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
 import { translate } from '@/i18n/i18n'
+import { errorMessage } from '../../../../shared/errors/error-message'
+import { isRecord } from '../../../../shared/validation/record'
 
 const CALL_TIMEOUT_MS = 30_000
 
 /** A host that predates Review with AI refuses review.* by name; say so instead of its raw error. */
 export function aiReviewErrorMessage(error: unknown): string {
-  if (error instanceof RuntimeRpcCallError && error.code === 'method_not_found') {
+  // A call throws RuntimeRpcCallError; a stream hands over its frame's plain `{ code, message }`.
+  const failure = !(error instanceof Error) && isRecord(error) ? error : null
+  const code = error instanceof RuntimeRpcCallError ? error.code : failure?.code
+  if (code === 'method_not_found') {
     return translate(
       'aiReview.errors.hostTooOld',
       'Update Orca on the host this workspace runs on to review with AI.'
     )
   }
-  return error instanceof Error ? error.message : String(error)
+  return typeof failure?.message === 'string' ? failure.message : errorMessage(error)
 }
 
 export async function listAiReviewers(

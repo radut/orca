@@ -22,8 +22,8 @@ export function useMobileFleetWorkerOpen(
   showToast: (message: string) => void
 ) {
   const openMobileSession = useOpenMobileSession()
-  const t = useMobileTranslation()
   const router = useRouteHandoff()
+  const t = useMobileTranslation()
   return useCallback(
     (host: Pick<FleetHost, 'environmentId'>, worker: FleetHostWorker) => {
       const executionHost =
@@ -41,11 +41,11 @@ export function useMobileFleetWorkerOpen(
         {
           client,
           loaded: [],
-          current: () => true,
-          showToast,
-          // A group member's Dispatch opens as its room, as from the bot pages.
+          // A worker in a group room opens that room, through the worker's server like its session.
           room: ({ groupId, threadId }) =>
             router.push(botGroupRouteHref(hostId, groupId, executionHost ?? undefined, threadId)),
+          current: () => true,
+          showToast,
           open: (found) => {
             if (!found.worktreeId) {
               return

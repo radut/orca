@@ -1,4 +1,5 @@
-import type { OrchestrationDb } from '../orchestration-db'
+import type Database from '../../../../sqlite/sync-database'
+import { hasColumn } from './schema-column-probes'
 import { SESSION_ARCHIVE_SCHEMA_SQL } from '../session-archive/session-archive-schema-sql'
 import { FEDERATION_LEASE_SCHEMA_SQL } from '../federation/federation-lease-store'
 import { WAKE_HOLD_SCHEMA_SQL } from '../federation/wake-hold-store'
@@ -47,14 +48,14 @@ export const FLEET_SCHEMA_SQL: readonly string[] = [
   HOST_BOT_COPY_SCHEMA_SQL
 ]
 
-export function createFleetTables(db: OrchestrationDb): void {
+export function createFleetTables(db: Database.Database): void {
   // Fork installs may still hold the relay-era names and pre-release columns.
   renameLegacyGatewayTables(db)
-  db.db.exec(FLEET_SCHEMA_SQL.join('\n'))
-  if (!db.hasColumn('host_gateway_certs', 'cert_fingerprint')) {
-    db.db.exec('ALTER TABLE host_gateway_certs ADD COLUMN cert_fingerprint TEXT')
+  db.exec(FLEET_SCHEMA_SQL.join('\n'))
+  if (!hasColumn(db, 'host_gateway_certs', 'cert_fingerprint')) {
+    db.exec('ALTER TABLE host_gateway_certs ADD COLUMN cert_fingerprint TEXT')
   }
-  if (!db.hasColumn('queued_worker_moves', 'started_at')) {
-    db.db.exec('ALTER TABLE queued_worker_moves ADD COLUMN started_at TEXT')
+  if (!hasColumn(db, 'queued_worker_moves', 'started_at')) {
+    db.exec('ALTER TABLE queued_worker_moves ADD COLUMN started_at TEXT')
   }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ContextType } from 'react'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { readBots, readBotsEnabled } from '@/lib/bot-catalog'
-import { findBotByWorkspace } from '@/components/bots/bot-workspace'
+import { findBotByWorkspace } from '@/components/bots/workspaces/bot-workspace'
 import {
   hostSessionTarget,
   hostSessionTargetKey,

@@ -27,7 +27,7 @@ import {
   readMissingContinuedExcerpts,
   withContinuedTranscriptHead
 } from '../../conversation-context/agent-session-continued-transcript'
-import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
+import type { AgentSessionJournal } from '../../agent-session-journal/store/journal-store'
 import {
   hasProviderHandoffBeenConsumed,
   providerDisplayName

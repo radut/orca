@@ -1,19 +1,22 @@
 import { createContext, use, useContext, useMemo, type ReactNode } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
 import { ListGroup, SectionHeader } from '../../../../components/list/ListGroup'
 import { ListRow } from '../../../../components/list/ListRow'
-import { ArrowRightLeft, Plus } from 'lucide-react-native'
+import { Plus } from 'lucide-react-native'
 import { MobilePendingButton } from '../../../../components/controls/MobilePendingButton'
-import { MobileNativeChatStopCircle, STOP_CIRCLE_SIZE } from './MobileNativeChatStopCircle'
+import { MobileNativeChatStopCircle } from './MobileNativeChatStopCircle'
 import { MobileAgentIcon } from '../../../../components/icons/MobileAgentIcon'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
-import { feedback, radii, spacing } from '../../../../theme/mobile-theme'
+import { radii, spacing } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { mobileAgentChildRowText } from '../../../../worktree/agent-lineage/mobile-agent-child-row-text'
 import { MobileNativeChatChecklist } from '../tasks/MobileNativeChatTaskList'
+import { MobileNativeChatWorkflowRows } from './MobileNativeChatWorkflowRows'
+import { ROW_PAD, Row, SLOT, WorkerMoveButton } from './MobileNativeChatRunningSheetRow'
+import { ElapsedTime, SheetClock } from './mobile-native-chat-running-sheet-clock'
 import { BackgroundTaskKindIcon } from '../tasks/BackgroundTaskKindIcon'
 import { mobileBackgroundTaskSay } from '../tasks/mobile-background-task-copy'
 import { backgroundTaskRowStopId } from '../../../../../../src/shared/agent-status/presentation/background-tasks/background-task-roster'
@@ -24,6 +27,7 @@ import {
   liveRailWorkerName
 } from './mobile-native-chat-live-rail-copy'
 import {
+  liveRailOnlyFinished,
   liveRailPlanDone,
   liveRailWorkerFailed,
   liveRailWorkerMovable,
@@ -31,11 +35,6 @@ import {
   type LiveRailWork,
   type LiveRailWorker
 } from './mobile-native-chat-live-rail-model'
-
-const SLOT = 20
-const ROW_PAD = spacing.lg
-const TIME_WIDTH = 48
-const BUTTON_WIDTH = STOP_CIRCLE_SIZE
 
 type SheetContent = {
   onClose: () => void
@@ -64,8 +63,6 @@ type Props = {
 
 // BottomDrawer owns the content lifetime, including the close animation.
 const SheetContext = createContext<SheetContent | null>(null)
-// Roster updates can replace every worker without changing either clock.
-const SheetClock = createContext({ now: 0, hostNow: 0 })
 
 function useRunningSheet(): SheetContent {
   const sheet = useContext(SheetContext)
@@ -75,7 +72,7 @@ function useRunningSheet(): SheetContent {
   return sheet
 }
 
-/** Everything still running, in one sheet: the plan, each background task and each worker, every
+/** Everything running or just finished, in one sheet: the plan, each background task and each worker, every
  *  one with its time. Tasks stop here; a worker opens, and stops from its own chat on the desktop. */
 export function MobileNativeChatRunningSheet(props: Props): React.JSX.Element {
   const { now, hostNow } = props
@@ -130,9 +127,17 @@ function RunningSheetContent(): React.JSX.Element {
     <WorkerRow key={worker.id} {...{ worker, settled, onOpenWorker, onMoveWorker }} />
   )
   const plan = work.plan
+  const onlyFinished = liveRailOnlyFinished(work)
   return (
     <>
-      <SheetHeader title={t('chat.liveRail.title', 'Running now')} onClose={onClose} />
+      <SheetHeader
+        title={
+          onlyFinished
+            ? t('chat.liveRail.endedTitle', 'Finished')
+            : t('chat.liveRail.title', 'Running now')
+        }
+        onClose={onClose}
+      />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {failed.length ? (
           <>
@@ -159,10 +164,30 @@ function RunningSheetContent(): React.JSX.Element {
             </ListGroup>
           </>
         ) : null}
-        {work.tasks.length || work.unlisted ? (
+        {work.workflows.length ? (
           <>
             <SectionHeader
               first={!failed.length && !plan?.tasks.length}
+              title={t('chat.liveRail.workflowsSection', 'Workflows')}
+            />
+            <ListGroup separatorInset={ROW_PAD + SLOT + spacing.md}>
+              {work.workflows.map((workflow) => (
+                <MobileNativeChatWorkflowRows
+                  key={workflow.id}
+                  workflow={workflow}
+                  stopping={Boolean(
+                    workflow.task?.stopId && stoppingTasks.has(workflow.task.stopId)
+                  )}
+                  onStop={onStopTask}
+                />
+              ))}
+            </ListGroup>
+          </>
+        ) : null}
+        {work.tasks.length || work.unlisted ? (
+          <>
+            <SectionHeader
+              first={!failed.length && !plan?.tasks.length && !work.workflows.length}
               title={t('chat.liveRail.tasksSection', 'In the background')}
             />
             {work.tasks.length ? (
@@ -178,6 +203,16 @@ function RunningSheetContent(): React.JSX.Element {
             <SectionHeader title={t('chat.liveRail.workersSection', 'Workers')} />
             <ListGroup separatorInset={ROW_PAD + SLOT + spacing.md}>
               {workers.map((worker) => workerRow(worker, false))}
+            </ListGroup>
+          </>
+        ) : null}
+        {work.finished.length ? (
+          <>
+            {onlyFinished && !work.workflows.length ? null : (
+              <SectionHeader title={t('chat.liveRail.endedTitle', 'Finished')} />
+            )}
+            <ListGroup separatorInset={ROW_PAD + SLOT + spacing.md}>
+              {work.finished.flatMap((task) => taskRow(task, 0))}
             </ListGroup>
           </>
         ) : null}
@@ -205,11 +240,6 @@ function RunningSheetContent(): React.JSX.Element {
       </ScrollView>
     </>
   )
-}
-
-function ElapsedTime({ startedAt, host = false }: { startedAt: number; host?: boolean }) {
-  const { now, hostNow } = useContext(SheetClock)
-  return liveRailClock((host ? hostNow : now) - startedAt)
 }
 
 function TaskRow({
@@ -262,8 +292,6 @@ function WorkerRow({
   onMoveWorker: SheetContent['onMoveWorker']
 }) {
   const t = useMobileTranslation()
-  const styles = useThemedStyles(stylesSheet)
-  const colors = useMobileColors()
   const { dispatchId, name } = worker
   return (
     <Row
@@ -275,19 +303,7 @@ function WorkerRow({
       onPress={onOpenWorker && !worker.question ? () => onOpenWorker(dispatchId, name) : undefined}
       button={
         onMoveWorker && liveRailWorkerMovable(worker) ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t(
-              'components.native-chat.workerDock.moveName',
-              'Move {{name}} to another computer',
-              { name: liveRailWorkerName(worker) }
-            )}
-            hitSlop={spacing.sm}
-            style={({ pressed }) => [styles.move, pressed && styles.pressed]}
-            onPress={() => onMoveWorker(worker)}
-          >
-            <ArrowRightLeft size={16} color={colors.textMuted} strokeWidth={2} />
-          </Pressable>
+          <WorkerMoveButton worker={worker} onMove={onMoveWorker} />
         ) : null
       }
     />
@@ -309,97 +325,10 @@ function taskClock(
   return settledAt !== undefined ? liveRailClock(settledAt - firstObservedAt) : null
 }
 
-/** One line of the sheet: glyph, name over detail, time, then the button column every row keeps. */
-function Row({
-  glyph,
-  title,
-  detail,
-  detailTone = null,
-  time,
-  button,
-  indent = 0,
-  onPress
-}: {
-  glyph: ReactNode
-  title: string
-  detail: string | null
-  detailTone?: 'amber' | 'red' | null
-  time: ReactNode
-  button: ReactNode
-  indent?: number
-  onPress?: () => void
-}): React.JSX.Element {
-  const styles = useThemedStyles(stylesSheet)
-  const words = (
-    <View style={styles.words}>
-      <Text style={styles.title} numberOfLines={2}>
-        {title}
-      </Text>
-      {detail ? (
-        <Text
-          style={[
-            styles.detail,
-            detailTone === 'amber' && styles.amber,
-            detailTone === 'red' && styles.red
-          ]}
-          numberOfLines={1}
-        >
-          {detail}
-        </Text>
-      ) : null}
-    </View>
-  )
-  return (
-    <View style={[styles.row, indent > 0 && { paddingLeft: ROW_PAD + indent * spacing.lg }]}>
-      <View style={styles.slot}>{glyph}</View>
-      {onPress ? (
-        <Pressable
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.words, pressed && styles.pressed]}
-          onPress={onPress}
-        >
-          {words}
-        </Pressable>
-      ) : (
-        words
-      )}
-      <Text style={styles.time} importantForAccessibility="no" accessibilityElementsHidden>
-        {time ?? ''}
-      </Text>
-      <View style={styles.button}>{button}</View>
-    </View>
-  )
-}
-
 const stylesSheet = themedStyleSheet((colors) => ({
   scroll: { flexGrow: 0 },
   // The drawer already holds its content on the 16 pt edges.
   content: { paddingBottom: spacing.xl },
-  row: {
-    minHeight: 60,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingLeft: ROW_PAD,
-    paddingRight: spacing.md,
-    paddingVertical: spacing.sm
-  },
-  slot: { width: SLOT, alignItems: 'center' },
-  words: { flex: 1, minWidth: 0 },
-  pressed: { opacity: feedback.pressedOpacity },
-  title: { color: colors.textPrimary, fontSize: 16, lineHeight: 21, fontWeight: '500' },
-  detail: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
-  amber: { color: colors.statusAmberText },
-  red: { color: colors.statusRed },
-  time: {
-    width: TIME_WIDTH,
-    textAlign: 'right',
-    color: colors.textMuted,
-    fontSize: 14,
-    fontVariant: ['tabular-nums']
-  },
-  button: { width: BUTTON_WIDTH, alignItems: 'center' },
-  move: { padding: spacing.xs },
   newWorker: { paddingTop: spacing.md },
   plan: { paddingHorizontal: ROW_PAD, paddingVertical: spacing.sm },
   note: {

@@ -5,8 +5,6 @@ import { isLiveObservation } from '../../workspaces/process-listing/runtime-hook
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { isChatAgentSuspension } from '../../../../shared/native-chat/agent-presence/chat-agent-watchdog-policy'
 import type { RuntimeTerminalAgentStatus } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import type { RuntimeTerminalAgentStatusArgs as StatusArgs } from '../../terminal/query/runtime-terminal-agent-status-query'
-export type { StatusArgs }
 import {
   readExactAgentForeground,
   type LaunchedAgentForeground
@@ -16,7 +14,7 @@ import {
   type AgentProcessIdentity
 } from '../../../../shared/agent-status/process/agent-process-presence'
 import { probeAgentProcessPresence } from '../../../../shared/agent-status/process/agent-process-presence-probe'
-import { readHostAgentProcess } from '../../../agent-hooks/server/windows-hook-agent-process'
+import { readHostAgentProcess } from '../../../agent-hooks/server/exits/windows-hook-agent-process'
 import {
   agentProcessStartedBefore,
   stopMomentNow,
@@ -148,12 +146,6 @@ export abstract class OrcaRuntimeWithAgentSuspension extends OrcaRuntimeWithWind
     stopped: boolean
   ): Promise<LaunchedAgentForeground> {
     if (this.stoppedJobs(ptyId).length > 0) {
-      // A missed `fg` read is retried here, so a resumed agent's hold cannot outlast it.
-      await Promise.all(
-        this.stoppedJobs(ptyId)
-          .filter((job) => !job.process && job.soleAtCommand)
-          .map((job) => this.clearIfAgentInFront(ptyId, job))
-      )
       if (await this.judgeStoppedProcess(ptyId)) {
         return 'unknown'
       }
@@ -165,8 +157,14 @@ export abstract class OrcaRuntimeWithAgentSuspension extends OrcaRuntimeWithWind
   }
 
   /** Whether a stopped agent still holds its session: stopped, running behind the shell, unreadable, or known
-   *  only by name. Back in front of its terminal or gone ends that job's stop. */
+   *  only by name. Back in front of its terminal or gone ends that job's stop. Every reader retries a missed `fg`
+   *  read, so a resumed agent's hold cannot outlast it. */
   private async judgeStoppedProcess(ptyId: string): Promise<boolean> {
+    await Promise.all(
+      this.stoppedJobs(ptyId)
+        .filter((job) => !job.process && job.soleAtCommand)
+        .map((job) => this.clearIfAgentInFront(ptyId, job))
+    )
     await Promise.all(
       this.stoppedJobs(ptyId).map(async (stopped) => {
         if (!stopped.process) {
@@ -244,10 +242,11 @@ export abstract class OrcaRuntimeWithAgentSuspension extends OrcaRuntimeWithWind
     return this.judgeStoppedProcess(ptyId)
   }
 
-  override async getTerminalAgentStatus(...args: StatusArgs): Promise<RuntimeTerminalAgentStatus> {
-    const [handle] = args
+  override async getTerminalAgentStatus(
+    ...args: Parameters<Runtime['getTerminalAgentStatus']>
+  ): Promise<RuntimeTerminalAgentStatus> {
     const status = await super.getTerminalAgentStatus(...args)
-    const ptyId = this.resolveLiveLeafForHandle(handle)?.ptyId
+    const ptyId = this.resolveLiveLeafForHandle(args[0])?.ptyId
     return ptyId && (await this.judgeStoppedProcess(ptyId))
       ? { ...status, suspended: true }
       : status

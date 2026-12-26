@@ -30,7 +30,7 @@ import {
   savableChatPermissionModes,
   savedChatPermissionMode
 } from '../../../../shared/agent-launch/permissions/agent-chat-permission-support'
-import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
+import type { AgentSessionJournal } from '../../agent-session-journal/store/journal-store'
 import type { StructuredAgentRegistry } from '../providers/structured-agent-registry'
 
 import { defaultAgentChatLabel } from '../../../../shared/agent-session/conversation-naming/agent-session-chat-label'

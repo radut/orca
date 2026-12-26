@@ -19,14 +19,15 @@ import type {
   RuntimeUploadFileStreamRequest
 } from '../../../shared/file-import/runtime-upload-staging-contract'
 import type { FileWatchApi } from '../../../shared/file-watch/file-watch-types'
-import type { LocalLogTailApi } from './local-log-tail-api'
+import type {
+  LocalLogTailChangedPayload,
+  LocalLogTailReadArgs,
+  LocalLogTailReadResult,
+  LocalLogTailWatchArgs
+} from '../../../shared/file-content/local-log-tail-types'
 import type { SshMutationExpectation } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { LocalFileAccess } from '../../../shared/file-access/local-file-access'
 import type { RemoteFilePreviewAddress } from '../../../shared/file-preview/remote-file-preview-address'
-import type {
-  PreviewRangeReadArgs,
-  PreviewRangeReadResult
-} from '../../../shared/file-preview/preview-range-read-contract'
 import type { FileBytesWritePrecondition } from '../../../shared/file-write/file-bytes-write'
 import type {
   FileWriteDiskPrecondition,
@@ -56,10 +57,8 @@ export type ExportApi = {
   htmlToPdf: (args: { html: string; title: string }) => Promise<PdfExportResult>
 }
 
-type FsWatchAndLogTailApi = FileWatchApi & LocalLogTailApi
-
 export type FilesystemApi = {
-  fs: FsWatchAndLogTailApi & {
+  fs: FileWatchApi & {
     getPathForFile?: (file: File) => string
     prepareDroppedPaths: (args: PrepareDroppedPathsRequest) => Promise<PreparedDroppedPaths>
     readFileChunk: (args: {
@@ -98,8 +97,8 @@ export type FilesystemApi = {
       mimeType?: string
       fileIdentity?: string
     }>
-    /** A PDF or image preview's bytes, for the renderer that minted its orca-media URL only. */
-    readPreviewRange: (args: PreviewRangeReadArgs) => Promise<PreviewRangeReadResult>
+    /** A PDF preview's bytes, for the renderer that minted its orca-media URL only. */
+    readPreviewRange: (args: { url: string; offset: number; length: number }) => Promise<Uint8Array>
     grantRuntimeFilePreview: (args: RemoteFilePreviewAddress) => Promise<{
       content: string
       isBinary: true
@@ -108,6 +107,10 @@ export type FilesystemApi = {
       isImage?: true
       size?: number
     } | null>
+    readLocalLogTail: (args: LocalLogTailReadArgs) => Promise<LocalLogTailReadResult>
+    startLocalLogTail: (args: LocalLogTailWatchArgs) => Promise<void>
+    stopLocalLogTail: (args: { subscriptionId: string }) => Promise<void>
+    onLocalLogTailChanged: (callback: (payload: LocalLogTailChangedPayload) => void) => () => void
     downloadFile: (args: {
       filePath: string
       connectionId: string

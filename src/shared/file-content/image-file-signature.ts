@@ -4,8 +4,6 @@ export type ImageFileSignature = {
 }
 
 export const IMAGE_SIGNATURE_BYTES = 12
-/** A file name that already ends in an image extension. */
-export const IMAGE_FILE_NAME_EXTENSION = /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico|tiff?)$/i
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 const JPEG_SIGNATURE = [0xff, 0xd8, 0xff]
@@ -123,13 +121,8 @@ export function detectBrowserImageMimeType(buffer: Uint8Array): string | null {
       ? `image/${extension}`
       : (detectImageFileSignature(buffer)?.mimeType ?? null)
   }
-  return startsWithSvgRoot(buffer) ? 'image/svg+xml' : null
-}
-
-/** Whether an `<svg>` root follows the prolog within the first `headBytes` bytes. */
-export function startsWithSvgRoot(buffer: Uint8Array, headBytes = 4096): boolean {
-  const head = new TextDecoder('utf-8', { fatal: false }).decode(buffer.subarray(0, headBytes))
+  const head = new TextDecoder('utf-8', { fatal: false }).decode(buffer.subarray(0, 4096))
   const root = SVG_PROLOG.exec(head)?.[0].length ?? 0
   // XML names are case-sensitive.
-  return /^<svg[ \t\r\n/>]/.test(head.slice(root, root + 5))
+  return /^<svg[ \t\r\n/>]/.test(head.slice(root, root + 5)) ? 'image/svg+xml' : null
 }

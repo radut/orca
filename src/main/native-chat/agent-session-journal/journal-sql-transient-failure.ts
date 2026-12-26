@@ -1,6 +1,6 @@
 import { readAgentSessionFailureFact } from '../../../shared/agent-session/failures/agent-session-failure'
-import type { JournalSqlStatusContext } from './journal-sql-status-context'
-import type { JournalStatusItem } from './journal-status-items'
+import type { JournalSqlStatusContext } from './status/journal-sql-status-context'
+import type { JournalStatusItem } from './status/journal-status-items'
 
 export const TRANSIENT_RETRY_DELAY_MS = 60_000
 const TRANSIENT_DETAIL = /overload|\b5\d\d\b|internal server error|bad gateway/i

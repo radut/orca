@@ -15,14 +15,15 @@ import { isNativeChatStagedUploadPath } from '../../drafts/native-chat-draft-att
 import * as Staged from '../../drafts/native-chat-staged-uploads'
 import type { NativeChatComposerNotice } from '../../composer/controls/native-chat-composer-notice'
 import type { NativeChatComposerImageAttachment } from '../chips/native-chat-image-attachment'
-import type { StructuredAgentSessionUploadFailureReason } from '../../session/structured/delivery/structured-agent-session-pending-sends'
+import type { StructuredAgentSessionUploadFailureReason } from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
 export { NativeChatComposerHostOfflineContext }
 type Failed = Extract<Staged.NativeChatStagedUploadState, { status: 'failed' }>
 export type IntakeRefusalInput =
-  | { kind: 'over-limit' | 'missing' | 'permission-denied'; name: string }
+  // `maxBytes`: the limit that refused it, when not the upload limit (an inline image's).
+  | { kind: 'over-limit' | 'missing' | 'permission-denied'; name: string; maxBytes?: number }
   | { kind: 'old-host'; environmentId: string }
 export type IntakeRefusal = IntakeRefusalInput & { id: number }
-const LIMIT = `${Math.max(1, Math.ceil(Att.AGENT_SESSION_ATTACHMENT_UPLOAD_MAX_BYTES / (1024 * 1024)))} MB`
+const megabytes = (bytes: number) => `${Math.max(1, Math.ceil(bytes / (1024 * 1024)))} MB`
 const EMPTY_REFUSALS: readonly IntakeRefusal[] = []
 const EMPTY_FAILED: { path: string; state: Failed }[] = []
 const refusalsByScope = new Map<string, readonly IntakeRefusal[]>()
@@ -155,7 +156,7 @@ function intakeRefusalNotice(
           '{{name}} is too large (max {{limit}})',
           {
             name: r.name,
-            limit: LIMIT
+            limit: megabytes(r.maxBytes ?? Att.AGENT_SESSION_ATTACHMENT_UPLOAD_MAX_BYTES)
           }
         )
       : r.kind === 'missing'

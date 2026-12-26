@@ -7,7 +7,7 @@ import type {
 } from '../host/structured-agent-session-host-types'
 import type { StructuredAgentSessionStartClaim } from '../startup/structured-agent-session-agent-start'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
-import type { SqlAgentSessionJournal } from '../../agent-session-journal/journal-sql-store'
+import type { SqlAgentSessionJournal } from '../../agent-session-journal/store/journal-sql-store'
 
 /** The delivery members a linked restart wraps; generic so the delivery's inferred type stays acyclic. */
 type LinkedRestartDelivery = {

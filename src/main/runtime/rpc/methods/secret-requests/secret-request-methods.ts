@@ -7,7 +7,7 @@ import {
 } from '../../core'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
 import { namedOrCallerBot } from '../bots-caller-bot'
-import { botOfSession } from '../../../../bots/bot-session-tabs'
+import { botOfSession } from '../../../../bots/chats/bot-session-tabs'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
 import {
@@ -22,6 +22,7 @@ import {
   type SecretRequestsFrame
 } from '../../../../../shared/secret-requests/secret-request-contract'
 import { isAllowedProjectSecretEnvName } from '../../../../credentials/project-secrets/project-runtime-secret-env'
+import { requireEncryptedSecretStore } from '../../../../credentials/project-secrets/project-secret-sealing'
 import {
   SECRET_REQUESTS_OPEN_PER_REQUESTER,
   SecretRequestRegistry,
@@ -30,6 +31,7 @@ import {
 import { createSecretRequestDelivery } from '../../../../secret-requests/secret-request-delivery'
 import { rememberKnownSecret } from '../../../../../shared/observability/known-secret-redaction'
 import { createSecretVerifyStore } from '../../../../secret-requests/secret-verify-store'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 const SECRET_REQUEST_TTL_MS = 30 * 60_000
 
@@ -107,7 +109,19 @@ function projectOf(
 }
 
 function targetOf(params: SecretRequestCreateParams, ctx: RpcContext): SecretRequestTarget {
-  if (params.scope === 'verify' || params.scope === 'set' || params.scope === 'once') {
+  if (params.scope === 'once') {
+    return { scope: 'once' }
+  }
+  // Every other scope seals on this host, so a missing keyring refuses before the card opens.
+  try {
+    requireEncryptedSecretStore()
+  } catch (error) {
+    const reason = errorMessage(error)
+    throw new InvalidArgumentError(
+      `${reason.replace(/\.$/, '')}. Use --scope once to hand it over without keeping it.`
+    )
+  }
+  if (params.scope === 'verify' || params.scope === 'set') {
     return { scope: params.scope }
   }
   if (!isAllowedProjectSecretEnvName(params.name)) {
@@ -154,7 +168,7 @@ function requesterOf(
 }
 
 function friendly(error: unknown): never {
-  const message = error instanceof Error ? error.message : String(error)
+  const message = errorMessage(error)
   if (message === 'secret_request_not_found') {
     throw new InvalidArgumentError('No such secret request on this host.')
   }

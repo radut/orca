@@ -14,6 +14,7 @@ import { emitMcpServersChangedWindowEvent } from '@/lib/mcp-servers-changed-wind
 import { emitProviderAccountOrderChanged } from '@/lib/provider-account-order-window-event'
 import { hostWindowEvent } from '@/lib/host-window-event'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { reloadHostStructuredAgents } from '../../native-chat/agent-catalogs/host-structured-agents-sync'
 import {
   beginSleptRemoteMirroredPtyDropBatch,
   flushSleptRemoteMirroredPtyDropBatch
@@ -146,6 +147,10 @@ function handleRuntimeClientEventResponse(
     ) {
       automaticAccountSwitchChanged.emit(toRuntimeExecutionHostId(environmentId))
     }
+    // An install from another client changes the agents this host's new chat menus list.
+    if (Array.isArray(message.keys) && message.keys.includes('customAcpAgents')) {
+      void reloadHostStructuredAgents({ kind: 'environment', environmentId })
+    }
     return
   }
   if (message.type === 'sshStateChanged') {
@@ -187,6 +192,7 @@ function isRuntimeClientEvent(
     message.type === 'activityMarksChanged' ||
     message.type === 'peerMailReturned' ||
     message.type === 'mcpServersChanged' ||
+    message.type === 'codexHistorySizeChanged' ||
     message.type === 'workspaceCleanupRunFinished' ||
     // A host's agent finished or needs input: a hidden window resumes that host's parked mirror.
     (message.type === 'terminalAgentAttention' && typeof message.worktreeId === 'string') ||

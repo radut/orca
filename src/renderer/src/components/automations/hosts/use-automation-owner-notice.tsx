@@ -18,7 +18,7 @@ export function useAutomationOwnerNotice({
             setOwnerAction(null)
             hostCatalog.recover(action, ownerAction.host)
             if (action === 'retry') {
-              void pageRefresh.refresh()
+              void pageRefresh.refresh({ refreshExternalScopeKeys: [] })
             }
           }}
           onDismiss={() => setOwnerAction(null)}

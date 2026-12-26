@@ -10,6 +10,7 @@ import { isFloatingWorkspacePanelFocused } from '@/components/floating-terminal/
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import type { EmulatorEvent } from './content-creation-ipc-bridge'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 export function applyEmulatorAutoAttach({
   worktreeId,
@@ -73,6 +74,6 @@ export function openNewBrowserTabInActiveGroup(): void {
     return
   }
   void store.openNewBrowserTabInActiveWorkspace(targetGroupId).catch((error) => {
-    toast.error(error instanceof Error ? error.message : String(error))
+    toast.error(errorMessage(error))
   })
 }

@@ -43,7 +43,7 @@ describe('the words a worker rest stores', () => {
     ['errored', 'stored'],
     ['needs-input', 'stored']
   ] as const)('keeps a %s report’s words as the worker wrote them, %s', (reason, path) => {
-    const dispatch = host.db.getDispatchContextById(host.dispatchId)
+    const dispatch = host.db.dispatches.getDispatchContextById(host.dispatchId)
     if (!dispatch) {
       throw new Error('the Dispatch must exist')
     }

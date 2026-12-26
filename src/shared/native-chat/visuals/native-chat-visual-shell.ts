@@ -2,6 +2,7 @@
 
 import { PANEL_DESIGN_TOKEN_ALLOWLIST } from '../../plugins/frames/plugin-panel-design-tokens'
 import { NATIVE_CHAT_VISUAL_CSP, nativeChatVisualIsolatedCsp } from './native-chat-visual-csp'
+import { NATIVE_CHAT_VISUAL_STORAGE_SCRIPT } from './native-chat-visual-storage'
 import { nativeChatVisualThemeCss, type NativeChatVisualTheme } from './native-chat-visual-theme'
 import {
   NATIVE_CHAT_VISUAL_SIZE_TYPE,
@@ -18,7 +19,7 @@ import {
   readNativeChatVisualPromptRequest,
   type NativeChatVisualPromptRequest
 } from './native-chat-visual-prompt'
-export { nativeChatVisualThemeCss, type NativeChatVisualTheme } from './native-chat-visual-theme'
+export type { NativeChatVisualTheme } from './native-chat-visual-theme'
 export {
   NATIVE_CHAT_VISUAL_SIZE_TYPE,
   NATIVE_CHAT_VISUAL_OPEN_LINK_TYPE,
@@ -32,7 +33,6 @@ export {
 export {
   NATIVE_CHAT_VISUAL_CDN_ORIGINS,
   NATIVE_CHAT_VISUAL_CSP,
-  NATIVE_CHAT_VISUAL_HOST_CSP,
   nativeChatVisualIsolatedCsp
 } from './native-chat-visual-csp'
 
@@ -45,7 +45,7 @@ export const NATIVE_CHAT_VISUAL_FRAME_NAME_PREFIX = 'orca-chat-visual:'
 /** Visuals' own wait for an answer: at 1 s, a busy visual in WebKit answered too late. */
 export const NATIVE_CHAT_VISUAL_PONG_TIMEOUT_MS = 5_000
 
-export const NATIVE_CHAT_VISUAL_MIN_HEIGHT = 80
+const NATIVE_CHAT_VISUAL_MIN_HEIGHT = 80
 const MAX_LINK_LENGTH = 2048
 
 /** Theme variables a visual may style against: the plugin panel set plus the chart series. */
@@ -83,8 +83,6 @@ function visualBaseCss(fitFrame: boolean): string {
     : '}'
   return `html{background:var(--background);color:var(--foreground);font-family:var(--font-sans);font-size:14px;line-height:1.5${scrollbars}body{margin:0}code,pre,kbd,samp{font-family:var(--font-mono)}${CONTROLS_CSS}`
 }
-
-const BASE_CSS = visualBaseCss(true)
 
 export const nativeChatVisualGuestTheme = (
   theme: NativeChatVisualTheme
@@ -125,13 +123,13 @@ ${INERT_BASE}
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style id="orca-visual-theme">${nativeChatVisualThemeCss(args.theme)}</style>
-<style>${BASE_CSS}</style>
-${scriptOpen}${nativeChatVisualFrameScript(args.channel, args.gestureKey)}</script>
+<style>${visualBaseCss(true)}</style>
+${scriptOpen}${NATIVE_CHAT_VISUAL_STORAGE_SCRIPT}${nativeChatVisualFrameScript(args.channel, args.gestureKey)}</script>
 </head>
 ${args.html}`
 }
 
-export type NativeChatVisualFrameMessage =
+type NativeChatVisualFrameMessage =
   | { kind: 'size'; height: number }
   | NativeChatVisualPromptRequest
   | { kind: 'open-link'; url: string; gesture: string | null }

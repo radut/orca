@@ -1,6 +1,7 @@
 import { MOBILE_AI_VAULT_RPC_METHODS } from './runtime-rpc-mobile-ai-vault-methods'
 import { MOBILE_AGENT_SESSION_RPC_METHODS } from './runtime-rpc-mobile-agent-session-methods'
 import { PAIRED_DESKTOP_METHODS } from './runtime-rpc-mobile-paired-desktop-methods'
+import { MOBILE_BROWSER_RPC_METHODS } from './runtime-rpc-mobile-browser-methods'
 import { MOBILE_BOT_RPC_METHODS } from './runtime-rpc-mobile-bot-methods'
 import { MOBILE_FLEET_UPDATE_AND_REVIEW_RPC_METHODS } from './runtime-rpc-mobile-fleet-methods'
 import { MOBILE_HOST_ASK_RPC_METHODS } from './runtime-rpc-mobile-host-ask-methods'
@@ -34,6 +35,7 @@ export const EXECUTION_HOST_METHODS = [
   'agent.send',
   'agent.show',
   'agent.stop',
+  'clientWrite.answer',
   'agent.wait',
   // Read state lives with the host whose worktree.ps reports it.
   'agentActivity.clear',
@@ -58,34 +60,7 @@ export const EXECUTION_HOST_METHODS = [
   'automation.delete',
   'automation.runNow',
   'automation.runs',
-  'browser.back',
-  // Gated on browser.certificate-trust.v1; older hosts refuse it here, which the phone treats as unavailable.
-  'browser.certificate.proceed',
-  'browser.dialogAccept',
-  'browser.dialogDismiss',
-  'browser.forward',
-  'browser.goto',
-  'browser.keyboardInsertText',
-  'browser.keypress',
-  'browser.mouseClick',
-  'browser.mouseDown',
-  'browser.mouseMove',
-  'browser.mouseUp',
-  'browser.mouseWheel',
-  // Answers a streamed page's permission, sign-in or open-app prompt on the host that asked; gated on browser.page-prompts.v1.
-  'browser.pagePromptAnswer',
-  // Read-only list so the phone can name a tab's profile and offer the host's profiles for a new tab.
-  'browser.profileList',
-  'browser.reload',
-  'browser.screencast',
-  // A still of a page a desktop draws; gated on browser.clientHost.phoneScreenshot.v1.
-  'browser.screenshot',
-  'browser.screencast.ack',
-  'browser.screencast.unsubscribe',
-  // Gated on browser.mobile-stop.v1; older hosts refuse it here.
-  'browser.stop',
-  'browser.tabCreate',
-  'browser.viewport',
+  ...MOBILE_BROWSER_RPC_METHODS,
   // Pasted images must land on the host whose terminal reads the path.
   'clipboard.abortImageUpload',
   'clipboard.appendImageUploadChunk',

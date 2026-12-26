@@ -1,5 +1,5 @@
 import { prepareWorktreeModelStartupInputs } from './runtime-worktree-model-startup'
-import { withAntigravityAgentViewOnStart } from '../../../antigravity/antigravity-cli-settings'
+import { withAntigravityAgentViewOnStart } from '../../../antigravity/orca-home/antigravity-cli-settings'
 import type { SessionOptionValue } from '../../../../shared/native-chat/input/native-chat-session-options'
 import { agentStartedTelemetry } from '../../../agent-launch/agent-started-telemetry'
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
@@ -8,6 +8,7 @@ import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent
 import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
 import { repoIsRemote } from '../../../../shared/agent-launch/startup/agent-launch-remote'
 import { getRepoSshConnectionId } from '../../../../shared/execution-host/execution-host'
+import { resolveDefaultTuiAgent } from '../../../../shared/agent-launch/choices/default-agent-settings'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import {
   isTuiAgentEnabled,
@@ -43,7 +44,7 @@ type AttributedWorktreeStartupLaunch = WorktreeStartupLaunch & {
 }
 
 type StartupEnvironment = {
-  repo: Pick<Repo, 'path' | 'connectionId' | 'executionHostId'>
+  repo: Pick<Repo, 'path' | 'connectionId' | 'executionHostId' | 'defaultTuiAgent'>
   settings: ReturnType<RuntimeStore['getSettings']>
   /** Resolve the execution host's quoting/spawn fact, or the repair error that refuses startup. */
   getLaunchRuntime: (agent: TuiAgent) => ReturnType<typeof resolveStartupAgentLaunchRuntime>
@@ -63,7 +64,7 @@ export async function resolveWorktreeStartupDraftAgent(
   environment: Pick<StartupEnvironment, 'repo' | 'settings'> & { requestedAgent?: TuiAgent }
 ): Promise<TuiAgent | null> {
   const { repo, settings } = environment
-  const preferredAgent = environment.requestedAgent ?? settings.defaultTuiAgent
+  const preferredAgent = resolveDefaultTuiAgent(environment.requestedAgent, repo, settings)
   // Blank explicitly requests a shell; linked drafts must not auto-pick an agent.
   if (preferredAgent === 'blank') {
     return null
@@ -216,7 +217,8 @@ export async function buildWorktreeStartupForAgent(
     ...(environment.extraAgentArgs ? { extraAgentArgs: environment.extraAgentArgs } : {}),
     ...(environment.suppressStartupUpdatePrompt ? { suppressStartupUpdatePrompt: true } : {}),
     sessionOptions:
-      environment.sessionOptions ?? environment.toSessionOptions(environment.launchPreferences)
+      environment.sessionOptions ?? environment.toSessionOptions(environment.launchPreferences),
+    listedEfforts: environment.launchPreferences?.listedEfforts
   })
   const prepared = await prepareWorktreeModelStartupInputs({
     inputs: await withAntigravityAgentViewOnStart(

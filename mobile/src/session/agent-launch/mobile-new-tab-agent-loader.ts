@@ -24,6 +24,7 @@ import {
 import {
   newTabSettingsRead,
   requestServerAgentPolicy,
+  withProjectDefaultAgent,
   withServerAgentPolicy
 } from './mobile-new-tab-settings-operations'
 import { type MobileRuntimeRepoSummary, newTabRepoListRead } from './mobile-runtime-repo-operations'
@@ -97,7 +98,10 @@ export async function loadMobileAgentLaunchContext(
   // Interpret after both settle so completion order cannot change which failure the sheet reports.
   const detected = interpretDetectedAgents(detectedAgents)
   return {
-    settings: withServerAgentPolicy(readSettings(), readServerPolicy()),
+    settings: withProjectDefaultAgent(
+      withServerAgentPolicy(readSettings(), readServerPolicy()),
+      detectedAgents.repo?.defaultTuiAgent
+    ),
     detectedAgents: detected,
     repo: detectedAgents.repo
   }
@@ -178,7 +182,7 @@ async function loadDetectedAgents(
   if (cachedMatch && probe.cachedRepos) {
     repos = probe.cachedRepos
   } else {
-    const repoResponse = await newTabRepoListRead.request(client)
+    const repoResponse = await newTabRepoListRead.request(client, { deferInlineIcons: true })
     repos = newTabRepoListRead.interpret(repoResponse)
   }
   const matchingRepos = repos.filter((candidate) => candidate.id === repoId)

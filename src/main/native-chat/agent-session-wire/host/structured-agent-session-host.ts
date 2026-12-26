@@ -54,10 +54,8 @@ export class StructuredAgentSessionHost {
     (sessionId) => this.restartResume.onAgentStarted(sessionId),
     (sessionId) => {
       this.background.publish(sessionId)
-      if (
-        this.conversationDelivery?.hasPendingOffAccount(sessionId) &&
-        !this.clientDelivery.childWorkOpen(sessionId)
-      ) {
+      const pending = this.conversationDelivery?.hasPendingOffAccount(sessionId)
+      if (pending && !this.clientDelivery.childWorkOpen(sessionId)) {
         this.conversationDelivery.retryOffAccount(sessionId)
       }
     },
@@ -347,6 +345,7 @@ export class StructuredAgentSessionHost {
   subscribeTurnCompletions = this.clientDelivery.subscribeTurnCompletions
   private readonly idleCompaction = usageLimit.startIdleCompaction(this.mutationContext, this)
   readStatusSummary = this.clientDelivery.readStatusSummary
+  willAskAgain = this.clientDelivery.turnCompletionFeed.reopened.willAsk
   readUsageLimitContinue = readUsageLimitState(this, this.clientDelivery.readUsageLimitCut)
   publishedWork = this.clientDelivery.readPublishedWork
 

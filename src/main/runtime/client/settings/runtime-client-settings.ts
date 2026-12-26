@@ -11,7 +11,6 @@ import {
   applyTerminalQuickCommandMutation,
   type TerminalQuickCommandMutation
 } from '../../../../shared/terminal/quick-commands/terminal-quick-commands'
-import { haveSameDisabledTuiAgents } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { normalizeSourceControlGroupOrder } from '../../../../shared/source-control/listing/source-control-group-order'
 import { applyNativeChatSessionOptionSettingsMutation } from '../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
 import type { NativeChatSessionOptionSettingsMutation } from '../../../../shared/native-chat/input/native-chat-session-options'
@@ -22,16 +21,14 @@ import { getDefaultWorkspaceCleanupRules } from '../../../../shared/workspace-cl
 import { HistoryCleanupSave } from './runtime-client-history-cleanup-save'
 import { projectChatPreferences } from '../../agent-session/launch/runtime-native-chat-preference-events'
 import type { TerminalQuickCommand } from '../../../../shared/terminal/quick-commands/terminal-quick-command-types'
-import { hermesLaunchNeedsPlugin } from '../../../hermes/hermes-arguments-profile'
 import { normalizePRAutoRefreshCadence } from '../../../../shared/source-control/hosted-review/review-refresh-policy'
 import {
-  agentLaunchSettingsMutationUpdates,
   projectAgentLaunchSettings,
   type AgentLaunchSettings,
   type AgentLaunchSettingsMutation
 } from '../../../../shared/agent-launch/choices/agent-launch-settings'
+import { commitAgentLaunchMutation } from './runtime-agent-launch-mutation'
 import { composeAgentLaunchProfile } from '../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
-import { agentLaunchSettingsRollbackUpdates } from '../../terminal/launch/agent-launch-settings-rollback'
 import {
   buildRuntimeClientSettingsPatch,
   projectHostNotificationSettings,
@@ -67,11 +64,16 @@ export class RuntimeClientSettingsController {
     private readonly isHeadless: () => boolean = () => false
   ) {}
 
-  get(): RuntimeClientSettings {
+  private readSettings() {
     if (!this.store?.getSettings) {
       throw new Error('runtime_unavailable')
     }
-    const settings = this.store.getSettings()
+    return this.store.getSettings()
+  }
+
+  get(): RuntimeClientSettings {
+    const settings = this.readSettings()
+    const voice = settings.voice
     // Older clients read permission from composed argument text, before a stored choice existed.
     const launchProfile = composeAgentLaunchProfile(settings, process.platform)
     return {
@@ -124,10 +126,7 @@ export class RuntimeClientSettingsController {
       workspaceCleanupPolicy: settings.workspaceCleanupPolicy ?? getDefaultWorkspaceCleanupRules(),
       machineName: settings.machineName ?? '',
       // A paired browser dictates through this host, which refuses unless these allow it.
-      voice: {
-        enabled: settings.voice?.enabled === true,
-        sttModel: settings.voice?.sttModel ?? ''
-      },
+      voice: { enabled: voice?.enabled === true, sttModel: voice?.sttModel ?? '' },
       nativeChatPermissionMode: publishedLegacyChatPermissionMode(settings),
       ...projectChatPreferences(settings),
       hostNotifications: projectHostNotificationSettings(settings.notifications),
@@ -173,6 +172,7 @@ export class RuntimeClientSettingsController {
     )
     if (hooks) {
       const saved = await hooks.saveAgentHookEdit(this.store, patch)
+      hookReconcile.trackHookSetting(saved.before, saved.result, updates)
       beforeSettings = saved.before
       if (!hookReconcile.isModeOnlyHookEdit(updates)) {
         await saved.hookResult
@@ -181,6 +181,7 @@ export class RuntimeClientSettingsController {
       this.historyCleanup.apply(this.store, updates, patch)
     }
     const settings = this.store.getSettings()
+    hookReconcile.trackHookSetting(beforeSettings, settings, updates, hooks ? null : undefined)
     trackAutomaticAccountSwitchingSettingUpdate(beforeSettings, settings, updates)
     await hookReconcile.reconcileAgentView(beforeSettings, settings, updates, this.store, heldProof)
     // Nesting or workspaceDir changes move the worktree roots the base-directory watcher follows.
@@ -191,58 +192,24 @@ export class RuntimeClientSettingsController {
     if (reconcile) {
       await this.reconcileManagedAgentHooks({ hermesOnly: reconcile === 'hermes', heldProof })
     }
-    await this.historyCleanup.save(this.store, updates)
+    const cleanupSave = this.historyCleanup.save(this.store, updates)
+    if (cleanupSave) {
+      await cleanupSave
+    }
     return projectRuntimeClientSettingsUpdateReply(this.get(), updates)
   }
 
   getTerminalQuickCommands(): TerminalQuickCommand[] {
-    if (!this.store?.getSettings) {
-      throw new Error('runtime_unavailable')
-    }
-    return this.store.getSettings().terminalQuickCommands ?? []
+    return this.readSettings().terminalQuickCommands ?? []
   }
 
   getAgentLaunch(): AgentLaunchSettings {
-    if (!this.store?.getSettings) {
-      throw new Error('runtime_unavailable')
-    }
-    return projectAgentLaunchSettings(this.store.getSettings(), process.platform)
+    return projectAgentLaunchSettings(this.readSettings(), process.platform)
   }
 
   async mutateAgentLaunch(mutation: AgentLaunchSettingsMutation): Promise<AgentLaunchSettings> {
-    const store = this.store
-    if (!store?.getSettings || !store.updateSettings || !store.runDurableMutation) {
-      throw new Error('runtime_unavailable')
-    }
-    const applySettings = store.updateSettings.bind(store)
     const heldProof = hookReconcile.pendingBirthProof()
-    const committed = await store.runDurableMutation(() => {
-      const before = store.getSettings()
-      const updates = agentLaunchSettingsMutationUpdates(before, mutation, process.platform)
-      applySettings(updates, { notifyListeners: true })
-      const applied = store.getSettings()
-      return {
-        value: {
-          settings: projectAgentLaunchSettings(applied, process.platform),
-          reconcileHooks:
-            updates.disabledTuiAgents !== undefined &&
-            !haveSameDisabledTuiAgents(before.disabledTuiAgents, applied.disabledTuiAgents),
-          reconcileHermesHooks: hermesLaunchNeedsPlugin(before, applied)
-        },
-        writtenHostIds: [],
-        rollback: () => {
-          const rollback = agentLaunchSettingsRollbackUpdates(
-            before,
-            applied,
-            store.getSettings(),
-            updates
-          )
-          if (Object.keys(rollback).length > 0) {
-            applySettings(rollback, { notifyListeners: true })
-          }
-        }
-      }
-    })
+    const committed = await commitAgentLaunchMutation(this.store, mutation)
     if (committed.reconcileHooks || committed.reconcileHermesHooks) {
       void this.reconcileManagedAgentHooks({
         hermesOnly: !committed.reconcileHooks,

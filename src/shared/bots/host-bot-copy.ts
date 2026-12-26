@@ -1,11 +1,11 @@
 // The coordinator's copy of a fleet host's bot: what it was and what its runs did, kept so the owner
 // can still read it, delete it or bring it back once that host is gone.
 import { isSettableBotAvatar } from '../bot-avatar'
-import { BotAvatarColorSchema } from './bot-avatar-color'
+import { BotAvatarColorSchema } from './avatars/bot-avatar-color'
 import type { BotAgent } from '../bot-types'
 import type { BotCreateParams } from '../rpc-contract/bots-params'
-import { BOT_PURPOSE_MAX_LENGTH } from './bot-proposal'
-import { BOT_NAME_MAX_LENGTH } from './bot-record-schemas'
+import { BOT_PURPOSE_MAX_LENGTH } from './create/bot-proposal'
+import { BOT_NAME_MAX_LENGTH } from './core/bot-record-schemas'
 
 /** Runs kept per bot, newest first. */
 export const HOST_BOT_COPY_RUNS_KEPT = 20

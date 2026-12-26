@@ -1,7 +1,7 @@
 import {
   readAgentSwitchFailure,
-  readAgentUpdate,
   readAttachmentProblem,
+  readModelFailureFields,
   type AgentSessionAgentSwitchFailure,
   type AgentSessionAttachmentProblem
 } from './agent-session-failure-details'
@@ -21,13 +21,16 @@ import {
 import { readFailedMcpServer } from './agent-session-mcp-server-failure'
 import { STATUS_ROW_ONLY_FAILURE_KINDS } from './agent-session-status-row-failure-kinds'
 import { structuralValuesEqualIgnoringUndefined } from '../../collections/structural-value-equality'
-import * as wireRefusals from './agent-session-wire-refusals'
+import {
+  readAgentSessionRefusalReference,
+  type AgentSessionRefusalReference
+} from './agent-session-wire-refusals'
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 import { isPlainRecord } from '../../validation/plain-record'
 // Write typed facts with legacy text/reason sentences that released clients print directly. Set provider detail only at composition; later strings cannot prove authorship.
 
 /** One per situation with its own honest next step; a new one needs copy before it compiles. */
-export const AGENT_SESSION_FAILURE_KINDS = [
+const AGENT_SESSION_FAILURE_KINDS = [
   /** Only an observed exit: the provider stopped while starting. */
   'providerStartFailed',
   'savedConversationMissing',
@@ -127,7 +130,7 @@ export const AGENT_SESSION_FAILURE_KINDS = [
 ] as const
 export type AgentSessionFailureKind = (typeof AGENT_SESSION_FAILURE_KINDS)[number]
 
-export function isAgentSessionFailureKind(value: unknown): value is AgentSessionFailureKind {
+function isAgentSessionFailureKind(value: unknown): value is AgentSessionFailureKind {
   return typeof value === 'string' && AGENT_SESSION_FAILURE_KINDS.some((kind) => kind === value)
 }
 
@@ -145,7 +148,7 @@ export function isSubmissionRejectionKind(key: unknown): key is SubmissionReject
 
 /** `person`: written by the provider for whoever reads the chat, shown inline. `log`: a stderr
  *  tail or exit status, shown only behind Details. */
-export type ProviderDiagnosticAudience = 'person' | 'log'
+type ProviderDiagnosticAudience = 'person' | 'log'
 
 export type ProviderDiagnostic = {
   text: string
@@ -155,12 +158,10 @@ export type ProviderDiagnostic = {
 /** Bound stderr dumps to the lease exit-reason cap so diagnostics always fit the record. */
 export const MAX_PROVIDER_DIAGNOSTIC_CHARS = 512
 
-export {
-  AGENT_SESSION_ATTACHMENT_PROBLEM_REASONS,
-  type AgentSessionAgentSwitchFailure,
-  type AgentSessionAgentSwitchFailureCause,
-  type AgentSessionAttachmentProblem,
-  type AgentSessionAttachmentProblemReason
+export type {
+  AgentSessionAgentSwitchFailureCause,
+  AgentSessionAttachmentProblem,
+  AgentSessionAttachmentProblemReason
 } from './agent-session-failure-details'
 
 /** What the provider said it is retrying, in its own fields. */
@@ -187,7 +188,7 @@ export type AgentSessionFailureFact = {
   detail?: ProviderDiagnostic
   /** On `restartFailed` and `startFailed`: the refusal that kept the agent from starting. On
    *  `commandRefused`: the refusal that kept the command from running. */
-  refusal?: wireRefusals.AgentSessionRefusalReference
+  refusal?: AgentSessionRefusalReference
   /** On `attachmentInvalid`: which check the attachment failed. */
   attachment?: AgentSessionAttachmentProblem
   /** On `providerRetrying`: why the provider is retrying. */
@@ -209,13 +210,15 @@ export type AgentSessionFailureFact = {
   /** On `modelUnavailable`: the first agent release that can use what was refused, when the
    *  running agent reported an older one. A fixed capability boundary, never the installed version. */
   agentUpdate?: string
+  /** On `modelUnavailable`: the agent said it has no such model. Absent, the model may still work. */
+  modelConfirmedGone?: true
   /** On `agentSwitchFailed`: the target agent and why the switch could not run. */
   agentSwitch?: AgentSessionAgentSwitchFailure
   /** On `providerRejected`: classified before truncation as Google's exact 403 prediction denial. */
   predictionPermissionDenied?: true
 }
 
-export type AgentSessionBackgroundStop = 'task' | 'all'
+type AgentSessionBackgroundStop = 'task' | 'all'
 
 /** Persisted kinds may be newer; place them only through readAgentSessionFailureFact or the rejection classifier. */
 export type UnreadAgentSessionFailureFact = { kind: string }
@@ -262,9 +265,7 @@ export function agentSessionFailureFact<TKind extends AgentSessionFailureKind>(
     ...(kind === 'startFailed' && extra.failedMcpServer
       ? { failedMcpServer: extra.failedMcpServer }
       : {}),
-    ...(kind === 'modelUnavailable' && readAgentUpdate(extra.agentUpdate)
-      ? { agentUpdate: extra.agentUpdate }
-      : {}),
+    ...(kind === 'modelUnavailable' ? readModelFailureFields(extra) : {}),
     ...(extra.agentSwitch ? { agentSwitch: extra.agentSwitch } : {}),
     ...(kind === 'providerRejected' && extra.predictionPermissionDenied === true
       ? { predictionPermissionDenied: true as const }
@@ -272,7 +273,7 @@ export function agentSessionFailureFact<TKind extends AgentSessionFailureKind>(
   }
 }
 
-export function isProviderDiagnostic(value: unknown): value is ProviderDiagnostic {
+function isProviderDiagnostic(value: unknown): value is ProviderDiagnostic {
   return (
     isPlainRecord(value) &&
     typeof value.text === 'string' &&
@@ -314,7 +315,7 @@ export function readAgentSessionFailureFact(value: unknown): AgentSessionFailure
   if (!isPlainRecord(value) || !isAgentSessionFailureKind(value.kind)) {
     return undefined
   }
-  const refusal = wireRefusals.readAgentSessionRefusalReference(value.refusal)
+  const refusal = readAgentSessionRefusalReference(value.refusal)
   const attachment = readAttachmentProblem(value.attachment)
   const retry = readProviderRetry(value.retry)
   const argumentProblem = readAgentSessionArgumentProblem(value.argumentProblem)
@@ -337,7 +338,7 @@ export function readAgentSessionFailureFact(value: unknown): AgentSessionFailure
       : {}),
     ...(requestTimeout ? { requestTimeout } : {}),
     failedMcpServer: readFailedMcpServer(value.failedMcpServer),
-    ...(readAgentUpdate(value.agentUpdate) ? { agentUpdate: value.agentUpdate } : {}),
+    ...readModelFailureFields(value),
     ...(agentSwitch ? { agentSwitch } : {}),
     ...(value.kind === 'providerRejected' && value.predictionPermissionDenied === true
       ? { predictionPermissionDenied: true as const }

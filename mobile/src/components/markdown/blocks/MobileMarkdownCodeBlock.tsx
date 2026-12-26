@@ -1,6 +1,7 @@
 import { Ellipsis, Play, TextWrap } from 'lucide-react-native'
 import { memo, useContext, useId, useMemo } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { NATIVE_CHAT_CODE_DATASET } from '../../../../../src/shared/native-chat/input/quotes/native-chat-quote-selection'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { highlightMobileCode } from '../../../files/session-documents/mobile-file-syntax'
 import {
@@ -34,6 +35,8 @@ import { showPageSafeAlert } from '../../../platform/alerts/page-safe-alert'
 
 // Play is the block's main action, so it gets a full 32 pt target beside the 24 pt wrap toggle.
 const RUN_BUTTON_SIZE = { width: 32, height: 32 }
+
+const CODE_PROPS = { dataSet: NATIVE_CHAT_CODE_DATASET }
 
 export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
   code,
@@ -90,6 +93,7 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
   const lines = (
     <MarkdownText
       selectable
+      {...CODE_PROPS}
       style={[metrics, styles.codeLines, wrapped && styles.codeLinesWrapped]}
     >
       {segments ? <MobileSyntaxSegments segments={segments} /> : code}

@@ -1,3 +1,4 @@
+import { errorMessage } from '#shared/errors/error-message'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 import {
@@ -69,7 +70,9 @@ function isOpenHere(runtime: QueuedMoveRuntime, source: MoveSource, move: Queued
   if (source.environmentId !== null) {
     return true
   }
-  const status = runtime.getOrchestrationDb().getDispatchContextById(move.dispatchId)?.status
+  const status = runtime
+    .getOrchestrationDb()
+    .dispatches.getDispatchContextById(move.dispatchId)?.status
   return status === 'pending' || status === 'dispatched'
 }
 
@@ -121,7 +124,7 @@ export async function tryQueuedMove(
       unstartQueuedMove(db, move.dispatchId, move.requestedAt)
       return 'waiting'
     }
-    return fail(runtime, move, from, error instanceof Error ? error.message : String(error))
+    return fail(runtime, move, from, errorMessage(error))
   }
   clearQueuedMove(db, move.dispatchId, move.requestedAt)
   transientTries.delete(askKey(move))

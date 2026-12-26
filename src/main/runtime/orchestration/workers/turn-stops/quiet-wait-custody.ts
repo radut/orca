@@ -1,7 +1,7 @@
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { listUndecidedWorkerRests } from '../../db/worker-presence/worker-presence-store'
 import { recordedBackgroundWait } from './chat-worker-background-fallback'
-import type { BackgroundWaitCustody } from './restart-worker-stop-report'
+import type { BackgroundWaitCustody } from './background-wait-custody'
 import { QUIET_WAIT_REPORT_COVERS_MS } from './worker-quiet-wait-notice'
 
 // Bounds the wait for the restart sweep, should it never report back.

@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { readSessionWorkers } from '../runtime/rpc/methods/orchestration/worker/session-workers-method'
-import { isInBotHome } from '../bots/bot-home-membership'
+import { isInBotHome } from '../bots/workspaces/bot-home-membership'
 import type { FlowDraftView, FlowRunRecord } from '../../shared/flows/flow-run-types'
 import { flowSessionId } from './flow-caller'
 import { buildFlowDraftPrompt, parseFlowDraft } from './flow-prompt'
 import { flowStepReport } from './flow-run-view'
 import { findStepTask, startFlowStepWorker } from './flow-step-start'
+import { errorMessage } from '../../shared/errors/error-message'
 
 const DRAFT_TITLE = 'Draft flow steps'
 /** Drafts are throwaway: kept in memory only, the newest few. */
@@ -31,7 +32,7 @@ export class FlowDrafts {
     }
     const id = `flowdraft_${randomUUID()}`
     const sessionId = flowSessionId(id)
-    const run = this.runtime.getOrchestrationDb().createRun({
+    const run = this.runtime.getOrchestrationDb().runs.createRun({
       objective: DRAFT_TITLE,
       coordinatorHandle: null,
       coordinatorPaneKey: null,
@@ -64,7 +65,7 @@ export class FlowDrafts {
       requestId: `flow-draft:${id}`
     }).catch((error: unknown) => {
       if (!findStepTask(this.runtime, record, DRAFT_TITLE)) {
-        draft.error = error instanceof Error ? error.message : String(error)
+        draft.error = errorMessage(error)
       }
     })
     return id
@@ -79,7 +80,7 @@ export class FlowDrafts {
       return { state: 'failed', error: draft.error }
     }
     const taskId = findStepTask(this.runtime, draft.record, DRAFT_TITLE)
-    const task = taskId ? this.runtime.getOrchestrationDb().getTask(taskId) : undefined
+    const task = taskId ? this.runtime.getOrchestrationDb().tasks.getTask(taskId) : undefined
     const workers = await readSessionWorkers(this.runtime, draft.record.sessionId, {
       lostTerminalsEnded: true
     })
@@ -91,7 +92,7 @@ export class FlowDrafts {
       } catch (error) {
         return {
           state: 'failed',
-          error: `The agent’s answer was not a usable list of steps: ${error instanceof Error ? error.message : String(error)}`
+          error: `The agent’s answer was not a usable list of steps: ${errorMessage(error)}`
         }
       }
     }

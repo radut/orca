@@ -174,6 +174,7 @@ function createClaudeAdapter(
     onChildWorkEvidence: (sessionId, evidence, producer) =>
       host()?.publishChildWorkEvidence(sessionId, evidence, producer),
     onDispatchSettledLate: followUps.onDispatchSettledLate,
+    onHeldSendsChanged: ({ sessionId }) => host()?.publishWorkChanged(sessionId),
     onUserRenamed: nameChatFromClaudeRename({
       naming: deps.conversationNaming,
       logger: deps.logger
@@ -292,10 +293,3 @@ export function customAcpRuntimeRegistration(agent: string) {
   const entry = customAcpRuntimeCatalogEntry(agent)
   return entry ? { ...entry.metadata, createAdapter: createAcpAdapter(entry.spec) } : null
 }
-
-/** The registration of `agent`; null for an agent this runtime does not drive. */
-export const structuredAgentRuntimeRegistration = (
-  agent: string
-): StructuredAgentRuntimeRegistration | null =>
-  STRUCTURED_AGENT_RUNTIME_REGISTRATIONS.find(({ definition }) => definition.agent === agent) ??
-  customAcpRuntimeRegistration(agent)

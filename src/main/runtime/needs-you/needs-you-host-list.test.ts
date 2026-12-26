@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { AGENT_STATUS_STALE_AFTER_MS } from '../../../shared/agent-status/contracts/agent-status-freshness'
 import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { ConnectorAccessRequest } from '../../../shared/connector-bot-access-contract'
-import type { BotItemRecord } from '../../bots/bot-items-schema'
+import type { BotItemRecord } from '../../bots/items/bot-items-schema'
 import { listNeedsYouOnHost, type NeedsYouHostSource } from './needs-you-host-list'
 
 const NOW = 1_700_000_000_000

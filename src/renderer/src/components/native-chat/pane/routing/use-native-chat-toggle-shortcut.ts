@@ -23,7 +23,7 @@ import { resolveKeyboardWorkspaceId } from '@/components/floating-terminal/works
 import {
   isNativeChatTabWideFallbackSafe,
   resolveNativeChatActiveLayoutLeafId
-} from './native-chat-leaf-routing'
+} from '@/lib/agent-session/tab-identity/native-chat-leaf-routing'
 import { resumeTerminalInNewChat } from '../../../tab-bar/session-actions/terminal-resume-in-new-chat'
 import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'

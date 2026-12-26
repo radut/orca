@@ -4,6 +4,7 @@ import { NativeChatComposer } from '../../composer/NativeChatComposer'
 import type { NativeChatComposerHandle } from '../../composer/native-chat-composer-types'
 import { NativeChatInstallSlot } from '../../host-access/NativeChatInstallSlot'
 import type { NativeChatStructuredViewProps } from '../../native-chat-view-types'
+import { useUsageLimitHoldsQueue } from '../../queue/use-usage-limit-holds-queue'
 import { NativeChatDockStandaloneJoinedCardSlot } from './native-chat-dock-joined-card'
 import {
   NativeChatSendLaterContext,
@@ -41,6 +42,7 @@ export function NativeChatStructuredDockFooter({
   notices: ComposerProps['notices']
   messages: NonNullable<ComposerProps['recallSource']>['messages']
 }): React.JSX.Element {
+  const limitHeld = useUsageLimitHoldsQueue()
   const sendsLater = useNativeChatSendsLater(pane.target, transport)
   return (
     <>
@@ -57,7 +59,7 @@ export function NativeChatStructuredDockFooter({
             agent={pane.agent}
             {...composerStopControls}
             unavailableHint={install.unavailableHint}
-            steerHead={steerHead}
+            steerHead={limitHeld ? undefined : steerHead}
             structuredTransport={transport}
             notices={notices}
             recallSource={{ messages, withoutImageMarkers: true }}

@@ -153,11 +153,11 @@ export function registerVoiceControlHandlers(store: Store, runtime: OrcaRuntimeS
       const pump = new VoiceControlReplyPump(
         {
           waitForMessage: (handle, options) => runtime.waitForMessage(handle, options),
-          getRunConsumerGeneration: (id) => db.getRun(id)?.consumer_generation ?? null,
-          getRunDelivery: (params) => db.getOrCreateRunDelivery(params),
+          getRunConsumerGeneration: (id) => db.runs.getRun(id)?.consumer_generation ?? null,
+          getRunDelivery: (params) => db.runDeliveries.getOrCreateRunDelivery(params),
           // Why: voice control is Orca itself reading the run mailbox it coordinates.
           acknowledgeRunDelivery: (params) =>
-            db.acknowledgeRunDelivery({ ...params, taker: { kind: 'orca' } }),
+            db.runDeliveries.acknowledgeRunDelivery({ ...params, taker: { kind: 'orca' } }),
           onMessages
         },
         runId

@@ -270,7 +270,7 @@ describe('background wake of a pane whose PTY the host still holds', () => {
     markSleepingAgentWakeRequest(record)
     expect(recordPaneIsOwnedByPreservedPane(record, useAppStore.getState())).toBe(true)
     // Consuming the mark on mount releases ownership again, so a later sweep is not misled.
-    expect(takeSleepingAgentWakeRequest(record)).toBe(true)
+    expect(takeSleepingAgentWakeRequest(record)).toBe('sweep')
     expect(recordPaneIsOwnedByPreservedPane(record, useAppStore.getState())).toBe(false)
   })
 

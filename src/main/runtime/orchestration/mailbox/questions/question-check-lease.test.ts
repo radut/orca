@@ -29,11 +29,12 @@ describe('a question a script coordinator takes by checking mail', () => {
         chatHandingOver: () => false,
         terminal: () => null,
         terminalHandingOver: () => false,
-        shellOpen: () => false
+        shellOpen: () => false,
+        botDeleted: () => false
       },
       notices: async () => (notice) => {
         told.push(notice.messageId)
-        db.recordBotRequestOutcome(notice.messageId, 'unanswered')
+        db.botRequestOutcomes.recordBotRequestOutcome(notice.messageId, 'unanswered')
         return 'told'
       },
       sessionParty: (sessionId) => `session:${sessionId}`,
@@ -62,7 +63,7 @@ describe('a question a script coordinator takes by checking mail', () => {
   }
 
   function takeQuestion(): string {
-    const admitted = db.admitBotRequest({
+    const admitted = db.botRequests.admitBotRequest({
       rootKey: 'a',
       fromBotId: 'ranger',
       toBotId: 'docs',
@@ -72,7 +73,7 @@ describe('a question a script coordinator takes by checking mail', () => {
       message: { from: 'orca_session_id:asker', to: HANDLE, subject: 'q', type: 'question' }
     })
     const id = admitted.kind === 'sent' ? admitted.message.id : ''
-    db.markAsRead([id], { kind: 'terminal', handle: HANDLE })
+    db.inbox.markAsRead([id], { kind: 'terminal', handle: HANDLE })
     return id
   }
 

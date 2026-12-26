@@ -49,26 +49,26 @@ describe('the custody of a quiet-wait notice', () => {
     [
       'an open helper',
       (h) => {
-        const helper = h.db.createDispatchContext({
-          taskId: h.db.createTask({ spec: 'helper', runId: h.runId }).id,
+        const helper = h.db.dispatches.createDispatchContext({
+          taskId: h.db.tasks.createTask({ spec: 'helper', runId: h.runId }).id,
           assigneeHandle: 'term_helper',
           creator: { kind: 'terminal', handle: HANDLE, paneKey: PANE },
           maxDepth: Number.MAX_SAFE_INTEGER
         }).id
-        return () => h.db.completeDispatch(helper)
+        return () => h.db.dispatchCompletion.completeDispatch(helper)
       }
     ],
     [
       'a question waiting on its answer',
       (h) => {
-        h.db.createQuestion({
+        h.db.questions.createQuestion({
           runId: h.runId,
           dispatchId: h.dispatchId,
           askerHandle: HANDLE,
           question: 'Keep the soak running?'
         })
         h.stampWrites()
-        return () => void h.db.closeQuestionsForDispatch(h.dispatchId)
+        return () => void h.db.questions.closeQuestionsForDispatch(h.dispatchId)
       }
     ],
     [
@@ -116,18 +116,18 @@ describe('the custody of a quiet-wait notice', () => {
     silentTurn()
     host.advanceTo(TURN_END + 5 * MINUTE)
     // The Dispatch closes and the same terminal takes a new one; the old wait's row still shows.
-    host.db.completeDispatch(host.dispatchId)
-    const next = host.db.createDispatchContext({
-      taskId: host.db.createTask({ spec: 'next task', runId: host.runId }).id,
+    host.db.dispatchCompletion.completeDispatch(host.dispatchId)
+    const next = host.db.dispatches.createDispatchContext({
+      taskId: host.db.tasks.createTask({ spec: 'next task', runId: host.runId }).id,
       assigneeHandle: HANDLE,
       assigneePaneKey: PANE,
       creator: { kind: 'system' },
       maxDepth: Number.MAX_SAFE_INTEGER
     }).id
-    expect(host.db.getActiveDispatchForTerminal(HANDLE, PANE)?.id).toBe(next)
+    expect(host.db.dispatchLookup.getActiveDispatchForTerminal(HANDLE, PANE)?.id).toBe(next)
     host.advanceTo(TURN_END + 120 * MINUTE)
     expect(host.quietNotices()).toEqual([])
-    expect(host.db.getMessageById(quietWaitNoticeId(next, TURN_END))).toBeUndefined()
+    expect(host.db.inbox.getMessageById(quietWaitNoticeId(next, TURN_END))).toBeUndefined()
   })
 
   it('leaves a notice whose timer fires after Orca closed its database to the next process', async () => {
@@ -183,7 +183,7 @@ describe('the custody of a quiet-wait notice', () => {
          ) VALUES ('ctx_remote', 'run_home', 'task_home', 'peer', 'epoch', ?, 'incarnation_1', 'ready', 1)`
       )
       .run(PANE)
-    host.db.completeDispatch(host.dispatchId)
+    host.db.dispatchCompletion.completeDispatch(host.dispatchId)
     silentTurn(held)
     host.advanceTo(GRACE_END)
     const relayed = host.db.db

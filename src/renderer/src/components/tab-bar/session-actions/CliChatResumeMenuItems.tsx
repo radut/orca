@@ -9,7 +9,7 @@ import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-
 import {
   isNativeChatTabWideFallbackSafe,
   resolveNativeChatActiveLayoutLeafId
-} from '../../native-chat/pane/routing/native-chat-leaf-routing'
+} from '@/lib/agent-session/tab-identity/native-chat-leaf-routing'
 import { runCliChatResume, useCliChatResumePending } from './cli-chat-resume-run'
 
 export function CliChatResumeMenuItems({

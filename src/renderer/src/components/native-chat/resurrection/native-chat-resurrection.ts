@@ -6,10 +6,7 @@ import { useAppViewExternalStore } from '@/store/retained-views/app-state-view'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
-import {
-  useStructuredChatTabNamingFailure,
-  useStructuredChatTabOwner
-} from '@/runtime/native-chat/naming/structured-conversation-name'
+import { useChatTabOwner } from '@/runtime/native-chat/naming/structured-conversation-name'
 import { useSessionFeed } from '../session/status/structured-agent-session-status-hooks'
 
 export type NativeChatResurrectionTarget = { sessionId: string; target: RuntimeClientTarget }
@@ -87,7 +84,7 @@ export type NativeChatTabResurrection = NativeChatResurrectionTarget & {
 export function useStructuredChatTabResurrection(
   tab: Pick<Tab, 'entityId' | 'worktreeId' | 'executionHostId'> | undefined
 ): NativeChatTabResurrection | null {
-  const owner = useStructuredChatTabOwner(tab)
+  const owner = useChatTabOwner(tab)
   const target = useMemo(() => structuredAgentSessionTargetForHost(owner), [owner])
   const feed = useMemo(
     () => (target ? getStructuredAgentSessionStatusFeed(target) : null),
@@ -108,17 +105,4 @@ export function useStructuredChatTabResurrection(
     () => (resurrection && target && sessionId ? { sessionId, target, resurrection } : null),
     [resurrection, target, sessionId]
   )
-}
-
-/** What a chat tab's hover card warns of: its name failing, and its agent being down. */
-export function useStructuredChatTabAlerts(
-  tab: Pick<Tab, 'entityId' | 'worktreeId' | 'executionHostId'> | undefined
-): {
-  namingFailure: ReturnType<typeof useStructuredChatTabNamingFailure>
-  resurrection: NativeChatTabResurrection | null
-} {
-  return {
-    namingFailure: useStructuredChatTabNamingFailure(tab),
-    resurrection: useStructuredChatTabResurrection(tab)
-  }
 }

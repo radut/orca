@@ -6,28 +6,27 @@ import { ClaudeOldTerminalBanner } from '../provider-notices/claude-account-shel
 import { ClaudePaneLoginBanner } from '../provider-notices/claude-account-shell/ClaudePaneLoginBanner'
 import { ClaudeDiffPanelNoticeBanner } from '../provider-notices/claude-diff-panel/ClaudeDiffPanelNoticeBanner'
 import { NewerDaemonHoldBanner } from '../session-restore/newer-daemon/NewerDaemonHoldBanner'
+import { ManualRecoveryBanner } from '../render-health/recovery/ManualRecoveryBanner'
 import { WorkerAutoCloseBanner } from '../worker-lifetime/WorkerAutoCloseBanner'
 import { TerminalAgentExitBanner } from '../agent-exit/TerminalAgentExitBanner'
 import { WslDistroStoppedHoldCard } from '../session-restore/wsl-distro/WslDistroStoppedHoldCard'
-import type { TerminalPaneController } from './use-terminal-pane-controller'
+import type { TerminalPaneGroups } from './terminal-pane-groups'
 
 export function TerminalPaneCodexRestartPortals({
-  controller
-}: {
-  controller: TerminalPaneController
-}): React.JSX.Element {
-  const {
-    activePane,
-    chatPane,
-    isActive,
-    isVisible,
-    managedPanes,
-    managerRef,
-    paneTransportsRef,
-    savedLayout,
-    tabId,
-    worktreeId
-  } = controller
+  tabSurface,
+  paneHost,
+  savedTab,
+  activeView,
+  chatView
+}: Pick<
+  TerminalPaneGroups,
+  'tabSurface' | 'paneHost' | 'savedTab' | 'activeView' | 'chatView'
+>): React.JSX.Element {
+  const { isActive, isVisible, tabId, worktreeId } = tabSurface
+  const { managerRef, paneTransportsRef } = paneHost
+  const { savedLayout } = savedTab
+  const { activePane, managedPanes } = activeView
+  const { chatPane } = chatView
   return (
     <>
       {managedPanes.map((pane) => {
@@ -39,6 +38,11 @@ export function TerminalPaneCodexRestartPortals({
           <>
             <NewerDaemonHoldBanner
               key={`newer-daemon-hold-${pane.id}-${ptyId}`}
+              tabId={tabId}
+              leafId={pane.leafId}
+            />
+            <ManualRecoveryBanner
+              key={`manual-recovery-${pane.id}`}
               tabId={tabId}
               leafId={pane.leafId}
             />

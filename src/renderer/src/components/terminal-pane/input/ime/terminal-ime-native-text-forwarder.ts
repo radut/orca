@@ -104,6 +104,8 @@ export function installTerminalImeNativeTextForwarder(args: {
   sendInput: (data: string) => void
   /** Read negotiated flags once per commit; keydown ownership stays protocol-blind. Omission means no negotiating pane. */
   getKittyKeyboardFlags?: () => number
+  /** Bytes the terminal sends, so a jamo xterm sent itself can still be erased when rebuilt (#9738). */
+  subscribeToTerminalData?: (listener: (data: string) => void) => IDisposable
 }): TerminalImeNativeTextForwarder {
   if (!args.terminalElement) {
     return {
@@ -116,9 +118,10 @@ export function installTerminalImeNativeTextForwarder(args: {
   let pendingCommit: PendingCommit | null = null
   // Rollover and repeat leave multiple keys held; each needs its own release record.
   const claimedKeyRecords = new Map<string, ClaimedKeyRecord>()
+  // Installed before the input listener below so it observes commits the forwarder then swallows or skips.
   const retainedHangulCommit = installTerminalImeRetainedHangulCommit({
+    ...args,
     terminalElement,
-    sendInput: args.sendInput,
     getKittyKeyboardFlags: () => args.getKittyKeyboardFlags?.() ?? 0
   })
   const compositionTransaction = installTerminalImeCompositionTransaction({
@@ -278,25 +281,18 @@ export function installTerminalImeNativeTextForwarder(args: {
       return
     }
     pendingCommit = null
-    // Some IMEs commit a claimed press as a replacement, not an insert; their payload rides
-    // dataTransfer instead of data (#6698). Dropping that event swallows the committed glyph.
-    const replacementText =
-      event.inputType === 'insertReplacementText'
-        ? (event.dataTransfer?.getData('text/plain') ?? '')
-        : null
-    if (event.inputType !== 'insertText' && replacementText === null) {
+    if (event.inputType !== 'insertText') {
       // Non-text takeover leaves only keyup suppression because this press delivered no text.
       settleCommit(commit, null)
       return
     }
-    const committedText = event.data ?? replacementText ?? ''
-    if (committedText) {
+    if (event.data) {
       // Read mutable flags once at commit so the release matches the press’s negotiation.
       const encoding = encodeImeCommitForKitty(commit.press, args.getKittyKeyboardFlags?.() ?? 0, {
-        committedText,
+        committedText: event.data,
         layoutCharacterForCode: getLayoutCharacterForCode
       })
-      args.sendInput(encoding.report ?? committedText)
+      args.sendInput(encoding.report ?? event.data)
       settleCommit(commit, encoding.release)
     } else {
       settleCommit(commit, null)
@@ -305,7 +301,7 @@ export function installTerminalImeNativeTextForwarder(args: {
     // Clear committed text: macOS reads preceding field contents for double-space period substitution (#11504).
     if (
       event.target instanceof HTMLTextAreaElement &&
-      !(committedText && retainedHangulCommit.retain(event.target, committedText))
+      !(event.data && retainedHangulCommit.retain(event.target, event.data))
     ) {
       event.target.value = ''
     }

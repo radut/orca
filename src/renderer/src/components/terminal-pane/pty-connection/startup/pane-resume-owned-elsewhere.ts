@@ -7,6 +7,7 @@ import type {
 import { agentProviderSessionsEqual } from '../../../../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
 import { findLiveProviderSessionPaneKey } from '@/lib/agent-session/resume/live-provider-session-pane'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
+import type { PaneSessionBase } from '../pane-session-field-groups'
 import type { PendingStartupCommand } from './fresh-spawn-types'
 import { paneResumeRecord } from './pane-resume-record'
 
@@ -46,7 +47,7 @@ function providerSessionQueuedInAnotherTab(
 
 /** A settled failure may already have recovered in another pane before this Retry. */
 export function skipPaneResumeOwnedElsewhere(
-  session: ConnectPanePtySession,
+  session: PaneSessionBase & Pick<ConnectPanePtySession, 'paneStartup'>,
   startupOverride: PendingStartupCommand | null | undefined
 ): boolean {
   const resume = paneResumeRecord(session, startupOverride)

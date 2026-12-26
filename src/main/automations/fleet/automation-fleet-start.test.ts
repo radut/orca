@@ -99,7 +99,7 @@ async function withFleet(test: (pair: Pair) => Promise<void>): Promise<void> {
           }
         }
         const caller = peerCoordinatorCaller(
-          server.db.admitPeerRun({
+          server.db.peerRuns.admitPeerRun({
             peerFingerprint: 'fp_home',
             peerRun: meta!.orchestrationPeerRun!
           })
@@ -169,7 +169,7 @@ it('starts an automation run on the fleet host placement chose, as the automatio
     expect(payload).toMatchObject({ spec: REQUEST.prompt, agent: 'codex', repo: 'orca' })
     expect(payload).not.toHaveProperty('accountGrant.token')
     // The host runs the Task under the ID this computer gave it, as a paired Run's worker.
-    expect(server.db.getTask(started.placement.taskId)).toMatchObject({
+    expect(server.db.tasks.getTask(started.placement.taskId)).toMatchObject({
       spec: REQUEST.prompt,
       status: 'dispatched'
     })

@@ -9,8 +9,8 @@ import {
   FileText,
   FolderPlus,
   Globe,
+  Columns2,
   Kanban,
-  PanelRightClose,
   Play,
   SquareTerminal,
   Trash2
@@ -24,10 +24,10 @@ import {
 } from './quick-action-context'
 import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
+import { getAppQuickActions } from './app-quick-actions'
 import { getNativeChatSplitQuickActions } from './native-chat-split-quick-actions'
 import { getEditorReloadQuickAction } from './editor-reload-quick-action'
-import { getNextNeedsYouQuickAction } from './next-needs-you-quick-action'
-import { getAgentWallQuickAction, getFlowsQuickActions } from './agent-wall-quick-action'
+import { getAgentQuickActions, getFlowsQuickActions } from './agent-wall-quick-action'
 
 export type CmdJQuickActionRunResult =
   | { status: 'ok' }
@@ -165,7 +165,7 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
       'auto.components.cmd.j.quick.actions.newBrowserTabSplitRightDescription',
       'Open a browser tab in a new split to the right.'
     ),
-    icon: PanelRightClose,
+    icon: Columns2,
     verbKeywords: [
       translate('auto.components.cmd.j.quick.actions.verbs.browserRight', 'browser right'),
       translate('auto.components.cmd.j.quick.actions.verbs.splitBrowser', 'split browser'),
@@ -212,8 +212,7 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
     isAvailable: workspaceActionAvailability,
     run: (ctx) => runWorkspaceAction(ctx, ctx.openNewTerminalTab)
   },
-  getNextNeedsYouQuickAction(),
-  getAgentWallQuickAction(),
+  ...getAgentQuickActions(),
   ...getFlowsQuickActions(),
   ...getNativeChatSplitQuickActions(),
   getEditorReloadQuickAction(),
@@ -308,5 +307,6 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
       ctx.openAddQuickCommand()
       return { status: 'ok' }
     }
-  }
+  },
+  ...getAppQuickActions()
 ])

@@ -51,6 +51,8 @@ export class WorkerBackgroundWaits {
   private readonly waitCommands = new Map<string, string[]>()
   private readonly fallbacks: ChatWorkerBackgroundFallbacks
   private readonly quiet: QuietWaitReports
+  /** The restart sweep's hold on quiet-wait notices (`BackgroundWaitCustody`). */
+  readonly custody: QuietWaitCustody
 
   constructor(private readonly deps: WorkerBackgroundWaitsDeps) {
     this.quiet = new QuietWaitReports(deps, {
@@ -58,6 +60,7 @@ export class WorkerBackgroundWaits {
       workersOf: (paneKey, row) => this.workersOf(paneKey, row),
       arm: (db, dispatchId) => this.arm(db, dispatchId)
     })
+    this.custody = this.quiet.custody
     this.fallbacks = new ChatWorkerBackgroundFallbacks({
       ...deps,
       workersOf: (paneKey, row) => this.workersOf(paneKey, row),
@@ -91,11 +94,6 @@ export class WorkerBackgroundWaits {
       this.fallbacks.cancel(change.paneKey)
       console.warn('[orchestration] observing a worker background wait failed', error)
     }
-  }
-
-  /** The restart sweep's hold on quiet-wait notices (`BackgroundWaitCustody`). */
-  get custody(): QuietWaitCustody {
-    return this.quiet.custody
   }
 
   /** Restores a recorded wait's tracking across a restart, or clears it once its pane moved on. */
@@ -314,8 +312,9 @@ export class WorkerBackgroundWaits {
     return this.workersOf(paneKey, row).filter(
       (worker) =>
         worker.target.kind !== 'local' ||
-        (worker.db.getWorkerDispatch(worker.target.dispatch.id)?.state !== 'starting' &&
-          !worker.db.isWorkerStopRequested(worker.target.dispatch.id))
+        (worker.db.workerDispatches.getWorkerDispatch(worker.target.dispatch.id)?.state !==
+          'starting' &&
+          !worker.db.workerStops.isWorkerStopRequested(worker.target.dispatch.id))
     )
   }
 

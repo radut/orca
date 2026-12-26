@@ -14,7 +14,6 @@
  * Every key here was read off a page route's own closure rather than taken from a list: a key a
  * screen reads and this file does not name is a preference that silently falls back to its default
  * inside the page and keeps working outside it, which is the failure the grant exists to end
- * (rulings-ota-c7.md ruling 7).
  */
 const CLOSED_BOT_GROUP_THREADS_PREFIX = 'orca:closedBotGroupThreads:'
 
@@ -44,7 +43,9 @@ export const TERMINAL_SETTINGS_STORAGE_KEYS = [
   'orca:terminalPredictiveEchoMode',
   'orca:terminalPredictiveEchoStyle',
   /** Per-page browser view mode choices from other pages, so mounted pages merge current choices. */
-  'orca:browserViewModes'
+  'orca:browserViewModes',
+  /** Groups left on Everywhere from other pages, so an open page adds to the current list. */
+  'orca:botGroupItemsEverywhere'
 ] as const
 
 export const PAGE_STORAGE_EXACT_KEYS = [
@@ -86,6 +87,8 @@ export const PAGE_STORAGE_EXACT_KEYS = [
   'orca:nativeChat:recentMentions',
   /** Task sources turned off in the Tasks filter. */
   'orca:hiddenTaskSources',
+  /** Bot groups whose Items list was left on Everywhere. */
+  'orca:botGroupItemsEverywhere',
   /** Resources opened from a workspace: that workspace, or every one on its host. */
   'orca:fleetResourcesScope'
 ] as const
@@ -109,6 +112,7 @@ export const NEGOTIATED_PAGE_STORAGE_KEYS = [
   'orca:browserViewModes',
   'orca:nativeChat:recentMentions',
   'orca:hiddenTaskSources',
+  'orca:botGroupItemsEverywhere',
   CLOSED_BOT_GROUP_THREADS_PREFIX,
   'orca:nativeChatQueueFollowUps',
   'orca:fleetResourcesScope'
@@ -250,7 +254,7 @@ export function isPageStorageKeyForRoute(
   )
 }
 
-// Refuse writes to oversized values omitted from init, including from old pages that ignore storageOversize; otherwise default data could overwrite the native journal (ruling 33.6).
+// Refuse writes to oversized values omitted from init, including from old pages that ignore storageOversize; otherwise default data could overwrite the native journal.
 export function pageMayWriteStorageKey(
   key: string,
   hostId: string,

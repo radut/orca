@@ -25,7 +25,7 @@ export function WorktreeAccountField({
   host: { hostId: ExecutionHostId; path: string } | null
   projectPins: AgentAccountPins | undefined
   value: AgentAccountPins
-  onChange: (agent: AgentAccountPinAgent, accountId: string | null) => void
+  onChange: (update: (current: AgentAccountPins) => AgentAccountPins) => void
   disabled?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
@@ -64,7 +64,9 @@ export function WorktreeAccountField({
         choices={choices}
         value={value[field]}
         disabled={disabled}
-        onChange={(accountId) => onChange(agent, accountId)}
+        onChange={(accountId) =>
+          onChange((current) => ({ ...current, [field]: accountId ?? undefined }))
+        }
       />
     )
   }

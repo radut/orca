@@ -10,10 +10,10 @@ import type {
   OrchestrationPointerSubmitCheck
 } from './mailbox-pointer-submit'
 import type { OrchestrationCliCommand } from '../../workers/launch/orchestration-cli-command'
-import type { AgentPromptChannel } from './mailbox-pointer-channel-submit'
 import type { WriteSettlement } from '../../../../../shared/terminal/pty/lifecycle/pty-write-settlement'
 import type { DeferredPointerComposerState } from '../../../terminal/input/agent-composer-draft-reader'
 import type { LaunchedAgentForeground } from '../../../terminal/wait/launched-agent-foreground'
+import type { TerminalRunFactsRegister } from '../../../terminal/lifecycle/terminal-run-facts'
 import type { DeferredReservedTypesByMailbox } from './mailbox-pointer-state'
 
 export type OrchestrationMailboxPointerMessage = {
@@ -38,8 +38,6 @@ export type PointerDeliveryDependencies<TWaiter extends OrchestrationMessageWait
     reservedByMailbox?: DeferredReservedTypesByMailbox
   ) => boolean | 'stopping'
   isPtyAwaitingUserInput: (ptyId: string) => boolean
-  /** When the person last typed text into the PTY; mouse reports and Orca's own writes don't count. */
-  readLastTypedInputAt?: (ptyId: string) => number | null
   getMessageWaiters: (mailboxHandle: string) => ReadonlySet<TWaiter> | undefined
   getCliCommand: (terminalHandle: string) => OrchestrationCliCommand
   resolveSubmitTarget: (ptyId: string) => OrchestrationMailboxPointerSubmitTarget | null
@@ -50,11 +48,9 @@ export type PointerDeliveryDependencies<TWaiter extends OrchestrationMessageWait
 /** How delivery writes a pointer into its PTY and times the Enter after it. */
 export type OrchestrationPointerPty = {
   writePty: (ptyId: string, data: string) => WriteSettlement | Promise<WriteSettlement>
-  /** The agent's own prompt channel; with one, mail is never typed into the terminal. */
-  resolvePromptChannel?: (terminal: OrchestrationMailboxTerminal) => AgentPromptChannel | null
-  /** Whether typing into the PTY now is held (dialog, draft, typing): rechecked when the prompt
-   *  channel the delivery hold relied on is gone by staging. */
-  isPtyHeldForTypedPointer?: (ptyId: string) => boolean
+  /** When the agent's running turn began; null while it rests or nothing reports its turns. */
+  getRunningTurnStart: (ptyId: string) => number | null
+  onTerminalInput: TerminalRunFactsRegister['onInput']
   /** Enter's delay after `pointer` when the PTY's host is Windows; null keeps the default. */
   getWindowsPointerEnterDelayMs: (ptyId: string, pointer: string) => number | null
   /** Bounded catch-up of the PTY's screen model immediately before deciding whether Enter is safe. */

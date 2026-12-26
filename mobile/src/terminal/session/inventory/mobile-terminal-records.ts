@@ -8,6 +8,7 @@ import { translate } from '../../../i18n/mobile-i18n'
 import type { MobileBrowserTab } from '../../../session/tabs/mobile-session-tabs'
 
 import type { TerminalRecord } from './mobile-terminal-record'
+
 export type { TerminalRecord }
 
 export type MobileTerminalSessionTab = Partial<

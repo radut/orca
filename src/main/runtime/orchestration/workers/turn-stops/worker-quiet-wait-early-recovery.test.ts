@@ -64,8 +64,8 @@ describe('the restart’s early recovery of a chat worker’s wait', () => {
     vi.setSystemTime(TURN_START)
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     host = new QuietWaitHost()
-    dispatchId = host.db.createDispatchContext({
-      taskId: host.db.createTask({ spec: 'soak the rig', runId: host.runId }).id,
+    dispatchId = host.db.dispatches.createDispatchContext({
+      taskId: host.db.tasks.createTask({ spec: 'soak the rig', runId: host.runId }).id,
       assigneeHandle: formatOrcaSessionAddress(SESSION),
       creator: { kind: 'system' },
       maxDepth: Number.MAX_SAFE_INTEGER

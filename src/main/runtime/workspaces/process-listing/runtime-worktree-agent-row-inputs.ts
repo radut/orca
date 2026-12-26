@@ -1,10 +1,10 @@
-import { RuntimeChatWorkerEvents } from '../../orchestration/workers/turn-stops/chat-worker-runtime-events'
+import { RuntimeStructuredChatServices } from '../../agent-session/installation/runtime-structured-chat-services'
 import type { RuntimeWorktreeAgentSource } from './runtime-worktree-agent-source'
 import type { RuntimeWorktreeAgentSourcesArgs } from './runtime-worktree-agent-sources'
 
 /** What `worktree.ps` adds to the hook-reported agent rows: agents only a terminal title names,
  *  and each workspace's tab order for sorting its rows. */
-export abstract class RuntimeWorktreeAgentRowInputs extends RuntimeChatWorkerEvents {
+export abstract class RuntimeWorktreeAgentRowInputs extends RuntimeStructuredChatServices {
   protected async worktreeAgentRowInputs(
     hookArgs: Omit<RuntimeWorktreeAgentSourcesArgs, 'screenMayHoldDialog'>
   ): Promise<{
@@ -24,14 +24,14 @@ export abstract class RuntimeWorktreeAgentRowInputs extends RuntimeChatWorkerEve
     ])
     const hookSources = collectRuntimeWorktreeAgentSources({
       ...hookArgs,
-      screenMayHoldDialog: (ptyId) => this.screenMayHoldAgentDialog(ptyId)
+      screenMayHoldDialog: (ptyId) => this.restoredAgentDialogs.mayStand(ptyId)
     })
     const rowSources = new Map(hookSources)
     for (const source of collectIdentifiedTerminalAgentSources({
       ptys: this.ptysById.values(),
       admitted: hookSources,
       paneKeyOf: (pty) => this.paneOfPty(pty).paneKey,
-      titleOf: (pty) => getLatestPtyTitle(this.getPtyDisplayRecord(pty)),
+      titleOf: (pty) => getLatestPtyTitle(this.terminalTitles.ptyDisplayRecord(pty)),
       handleOf: (ptyId) => this.getExistingTerminalHandlesForPtyId(ptyId)[0],
       now: Date.now()
     })) {

@@ -1,6 +1,6 @@
 import { prefixRpcMethodGroup as group, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
 
-export const LAZY_PLUGIN_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
+export const LAZY_PLUGIN_RPC_METHOD_GROUPS = [
   group([], async () => (await import('./plugins/plugin-list-rpc')).PLUGIN_LIST_METHODS, {
     exactNames: ['plugins.list']
   }),
@@ -20,4 +20,4 @@ export const LAZY_PLUGIN_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
       ...e.PLUGIN_INSTALL_METHODS
     ]
   })
-]
+] as const satisfies readonly LazyRpcMethodGroup[]

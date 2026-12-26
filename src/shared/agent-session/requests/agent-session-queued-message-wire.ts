@@ -3,7 +3,7 @@
 import type { UnreadAgentSessionFailureFact } from '../failures/agent-session-failure'
 import type { AgentJournalMessageItem } from '../journal/agent-session-journal-types'
 import type { StructuredAgentId } from '../lifecycle/provider-handles/agent-session-provider-handle'
-import type { BotItemOwner } from '../../bots/bot-item-owner'
+import type { BotItemOwner } from '../../bots/items/bot-item-owner'
 import {
   readScheduledSendHold,
   scheduledSendHoldReason,

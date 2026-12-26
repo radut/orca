@@ -105,7 +105,7 @@ export function fetchPullRequestCheckDetails(
 ): ReturnType<typeof window.api.gh.prCheckDetails> {
   return withGitHubCheckDetailsTimeout((signal) =>
     args.runtimeHost
-      ? callRuntimeRpc<Awaited<ReturnType<typeof window.api.gh.prCheckDetails>>>(
+      ? callRuntimeRpc(
           { kind: 'environment', environmentId: args.runtimeHost.environmentId },
           'github.prCheckDetails',
           {

@@ -2,10 +2,8 @@ import { TERMINAL_LIMIT_FOLLOWUP_TIMEOUT_MS } from './automatic-pane-move'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 import { SPLIT_PANE_START_TIMEOUT_MS } from '../../terminal/launch/terminal-split-wait-timeout'
 import { isHostStoppingOrShuttingDown } from '../../../startup/quit/host-shutdown-state'
-import type { PaneRestartWorker } from '../../terminal/lifecycle/pane-restart-worker'
+import { RuntimePaneRestarts } from './runtime-pane-restarts'
 import { paneRestartWorker } from './pane-restart-worker-pick'
-import type { AutomaticSwitchTerminalPane } from '../../../providers/accounts/automatic-switch-adapter'
-import { OrcaRuntimeWithPaneRestartPreflight } from './pane-restart-preflight'
 import { retainManualResume, paneStartRejected, trackSuccessor } from './manual-pane-recovery'
 import { retireReplacedPaneBinding } from '../../../ipc/pty/pane/pane-owner-replacement'
 import { stopAgentPaneWithOptionalCodexAccountPrep } from '../../../ipc/pty/host-env/codex-restart-runtime'
@@ -23,27 +21,26 @@ import type {
 
 export type { AgentPaneRestartRefusal, AgentPaneRestartResult }
 
-export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntimeWithPaneRestartPreflight {
-  abstract capturePaneRestartWorker(pane: AutomaticSwitchTerminalPane): PaneRestartWorker
+export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends RuntimePaneRestarts {
   /** Restarts a pane's agent conversation in a new terminal in the same tab and leaf; the spawn
    *  applies whatever account is selected now, and `claudeResumeFolder` moves only the Claude
    *  resume itself elsewhere. The replacement must prove the requested conversation for a manual move.
    *  `stillCurrent` confirms, last before the stop, that the pane still runs `session` and should
    *  move. A null `providerSession` starts the agent afresh. */
-  async restartAgentPaneInPlace(
+  override async restartAgentPaneInPlace(
     ptyId: string,
     session: PaneRestartSession,
     stillCurrent: () => boolean | Promise<boolean> = () => true,
     beforeStop: (current: RuntimePtyWorktreeRecord) => boolean = () => true
   ): Promise<AgentPaneRestartResult> {
     const manual = session.manualMove
-    const inspected = this.inspectPaneRestart(ptyId, !!manual)
+    const inspected = this.paneRestartAdmission.inspect(ptyId, !!manual)
     if (!inspected.ok) {
       return inspected
     }
     const { pty, paneRef, key, ptyController } = inspected
     const { tabId, leafId } = paneRef
-    this.agentPaneRestartsByPaneKey.add(key)
+    this.paneRestartAdmission.restarting.add(key)
     let finishReplacement: ((id?: string) => void) | undefined
     let replacement: string | undefined
     let stopped = false
@@ -64,7 +61,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       const ownPaneKey = makePaneKey(tabId, leafId)
       const capture = { pty, paneKey: ownPaneKey, agent: session.agent, session: providerSession }
       const worker = paneRestartWorker(session, () => this.capturePaneRestartWorker(capture))
-      const resume = await this.resolvePaneRestart(pty, session)
+      const resume = await this.paneRestartCommands.resolve(pty, session)
       if (!resume) {
         return { ok: false, reason: 'no_resume_command' }
       }
@@ -88,13 +85,13 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       }
       const liveElsewhere = (): Promise<boolean> =>
         resumed
-          ? this.isProviderSessionLiveInAnotherPane(resumed, ownPaneKey).catch(() => true)
+          ? this.providerSessionHolders.isLiveInAnotherPane(resumed, ownPaneKey).catch(() => true)
           : Promise.resolve(false)
       if (await liveElsewhere()) {
         return refuse(manual ? 'shared_session' : 'busy')
       }
       // A chat stays a chat: the new terminal keeps the pane's view.
-      const shownTab = this.paneTerminalTab(pty.worktreeId, tabId, leafId)
+      const shownTab = this.restartedPaneRows.terminalTab(pty.worktreeId, tabId, leafId)
       // Before stillCurrent (the last awaited check) and the stop, whose exit clears the hook rows:
       // a failed replacement still resumes from it.
       const resumeRecord = await this.sleepResumeRecords
@@ -109,7 +106,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       }
       // Asked together, so neither answer waits out the other's await; a conversation
       // started outside Orca holds no claim and may have appeared since the first check.
-      const holderAppeared = this.providerSessionHolderWatch(resumed, ownPaneKey)
+      const holderAppeared = this.providerSessionHolders.watch(resumed, ownPaneKey)
       const [wanted, elsewhere] = await Promise.all([
         stillCurrentLater(stillCurrent),
         liveElsewhere()
@@ -143,14 +140,15 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
         // A holder that appeared during the concurrent checks was not in their sample.
         return (
           (holderAppeared() ? (manual ? 'shared_session' : 'busy') : null) ??
-          this.restartRefusalBeforeStop(current) ??
+          this.paneRestartAdmission.refusalBeforeStop(current) ??
           manual?.beforeStop() ??
           (beforeStop(current) ? null : 'busy')
         )
       }
-      const failedStart = () => this.failedPaneStart(paneRef, ptyId, manual ? null : resumeRecord)
+      const failedStart = () =>
+        this.restartedPaneRows.leaveSlept(paneRef, ptyId, manual ? null : resumeRecord)
       const finishSave = manual
-        ? await this.saveMoveResume(resumeRecord!, pty, ownPaneKey).catch(() => null)
+        ? await this.paneMoveResumeRecords.save(resumeRecord!, pty, ownPaneKey).catch(() => null)
         : undefined
       if (finishSave === null) {
         return refuse('resume_save_failed')
@@ -213,7 +211,9 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
         }
         assertCreate()
         // A chat stays a chat: the new terminal keeps the pane's view, as changed during the stop if its tab is left.
-        const viewMode = (this.paneTerminalTab(pty.worktreeId, tabId, leafId) ?? shownTab)?.viewMode
+        const viewMode = (
+          this.restartedPaneRows.terminalTab(pty.worktreeId, tabId, leafId) ?? shownTab
+        )?.viewMode
         const prompt = (manual ? !manual.busy : stopResult.keptOldAccount)
           ? undefined
           : session.followupPrompt
@@ -314,7 +314,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       const reason = manual && !manual.stopBegan ? 'preflight_failed' : 'create_failed'
       return { ok: false, reason }
     } finally {
-      this.agentPaneRestartsByPaneKey.delete(key)
+      this.paneRestartAdmission.restarting.delete(key)
       finishReplacement?.(replacement ?? (!stopped && pty.connected ? ptyId : undefined))
     }
   }

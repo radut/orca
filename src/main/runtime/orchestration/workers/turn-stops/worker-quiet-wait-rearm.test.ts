@@ -64,8 +64,8 @@ describe('quiet-wait notices for waits a restart sweep left unarmed', () => {
     host = new QuietWaitHost()
     dispatches = SESSIONS.map(
       (session) =>
-        host.db.createDispatchContext({
-          taskId: host.db.createTask({ spec: 'soak the rig', runId: host.runId }).id,
+        host.db.dispatches.createDispatchContext({
+          taskId: host.db.tasks.createTask({ spec: 'soak the rig', runId: host.runId }).id,
           assigneeHandle: formatOrcaSessionAddress(session),
           creator: { kind: 'system' },
           maxDepth: Number.MAX_SAFE_INTEGER
@@ -159,8 +159,8 @@ describe('quiet-wait notices for waits a restart sweep left unarmed', () => {
   it('arms the waits after the first when the sweep throws once it is armed', async () => {
     const armed: string[] = []
     let throwNext = false
-    const read = host.db.getDispatchContextById.bind(host.db)
-    vi.spyOn(host.db, 'getDispatchContextById').mockImplementation((id) => {
+    const read = host.db.dispatches.getDispatchContextById.bind(host.db.dispatches)
+    vi.spyOn(host.db.dispatches, 'getDispatchContextById').mockImplementation((id) => {
       if (throwNext) {
         throwNext = false
         throw new Error('SQLITE_BUSY')

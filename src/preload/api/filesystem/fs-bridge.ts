@@ -30,12 +30,13 @@ import type {
   ResolveDroppedPathsResult
 } from '../../../shared/file-import/filesystem-import-result'
 import type { FileChangedPayload } from '../../../shared/file-watch/file-watch-types'
-import { localLogTailApi } from './local-log-tail-bridge'
-import type { PreloadApi } from '../../api-types'
 import type {
-  PreviewRangeReadArgs,
-  PreviewRangeReadResult
-} from '../../../shared/file-preview/preview-range-read-contract'
+  LocalLogTailChangedPayload,
+  LocalLogTailReadArgs,
+  LocalLogTailReadResult,
+  LocalLogTailWatchArgs
+} from '../../../shared/file-content/local-log-tail-types'
+import type { PreloadApi } from '../../api-types'
 
 export const fsApi = {
   getPathForFile: (file: File): string => webUtils.getPathForFile(file),
@@ -74,7 +75,7 @@ export const fsApi = {
     mimeType?: string
     fileIdentity?: string
   }> => ipcRenderer.invoke('fs:readFile', args),
-  readPreviewRange: (args: PreviewRangeReadArgs): Promise<PreviewRangeReadResult> =>
+  readPreviewRange: (args: { url: string; offset: number; length: number }): Promise<Uint8Array> =>
     ipcRenderer.invoke('fs:readPreviewRange', args),
   grantRuntimeFilePreview: (
     args: RemoteFilePreviewAddress
@@ -86,7 +87,21 @@ export const fsApi = {
     isImage?: true
     size?: number
   } | null> => ipcRenderer.invoke('fs:grantRuntimeFilePreview', args),
-  ...localLogTailApi,
+  readLocalLogTail: (args: LocalLogTailReadArgs): Promise<LocalLogTailReadResult> =>
+    ipcRenderer.invoke('fs:readLocalLogTail', args),
+  startLocalLogTail: (args: LocalLogTailWatchArgs): Promise<void> =>
+    ipcRenderer.invoke('fs:startLocalLogTail', args),
+  stopLocalLogTail: (args: { subscriptionId: string }): Promise<void> =>
+    ipcRenderer.invoke('fs:stopLocalLogTail', args),
+  onLocalLogTailChanged: (
+    callback: (payload: LocalLogTailChangedPayload) => void
+  ): (() => void) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      payload: LocalLogTailChangedPayload
+    ): void => callback(payload)
+    return subscribeToIpc('fs:localLogTailChanged', listener)
+  },
   downloadFile: (args: {
     filePath: string
     connectionId: string

@@ -8,13 +8,14 @@ import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { Label } from '../../../ui/label'
 import { Switch } from '../../../ui/switch'
-import { type AgentLoginSlotsMethod, changeAgentLoginSlots } from './agent-login-slots-client'
+import { changeAgentLoginSlots, type LoginSlotsMethod } from './agent-login-slots-client'
 import {
   agentLoginLabel,
   agentLoginReachText,
   agentLoginUnsupportedText,
   agentLoginUsageSummary
 } from './agent-login-slot-words'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 type Props = { slot: AgentLoginSlotView; target: RuntimeClientTarget }
 
@@ -26,14 +27,14 @@ export function AgentLoginSlotRow({ slot, target }: Props): React.JSX.Element {
   const unsupported = agentLoginUnsupportedText(slot, t)
 
   async function run(
-    method: AgentLoginSlotsMethod,
+    method: LoginSlotsMethod,
     params: Record<string, unknown> = {}
   ): Promise<boolean> {
     setBusy(true)
     const ok = await changeAgentLoginSlots(target, method, { agent: slot.agent, ...params }).then(
       () => true,
       (cause: unknown) => {
-        toast.error(cause instanceof Error ? cause.message : String(cause))
+        toast.error(errorMessage(cause))
         return false
       }
     )

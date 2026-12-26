@@ -4,8 +4,8 @@ import {
   selectCodexBulkRestartPeerCount
 } from '@/components/status-bar/accounts/codex-restart-status-summary'
 import {
-  resolveAgentAccountRestartResumeStartup,
   createAccountRestartStartupLookupCache,
+  resolveAgentAccountRestartResumeStartup,
   type AccountRestartStartupLookupCache
 } from '@/lib/agent-session/accounts/agent-account-restart-startup'
 import { isForeignMachineCodexPtyId } from '@/lib/agent-session/accounts/codex-pane-selection-lane'

@@ -9,6 +9,7 @@ import {
 } from './voice-control-agent-dispatch'
 import { isClientLocalVoiceEntry, type VoiceRosterEntry } from './voice-control-roster'
 import type { VoiceToolDispatchContext, VoiceToolResult } from './voice-control-tool-dispatch'
+import { errorMessage } from '../../shared/errors/error-message'
 
 /**
  * message_agent and start_agent — the two ways work reaches an agent. Split from the main
@@ -76,7 +77,7 @@ export async function messageAgent(
     )
   } catch (error) {
     return {
-      output: `Could not dispatch to ${entry.spokenName}: ${error instanceof Error ? error.message : String(error)}. If that names an earlier dispatch that never settled, it is leftover bookkeeping — the agent itself is likely idle. Offer to clear the stale dispatch (the worker-show → worker-abandon flow) and retry.`,
+      output: `Could not dispatch to ${entry.spokenName}: ${errorMessage(error)}. If that names an earlier dispatch that never settled, it is leftover bookkeeping — the agent itself is likely idle. Offer to clear the stale dispatch (the worker-show → worker-abandon flow) and retry.`,
       target: entry.spokenName
     }
   }

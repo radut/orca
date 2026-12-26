@@ -34,6 +34,8 @@ type WebSocketTransport = {
   sendWebSocketRequestWithStatusPreflight: typeof sendWebSocketRequestWithStatusPreflight
 }
 
+type SendArgs = Parameters<RemoteRuntimeCompatGate['send']>[0]
+
 export class RemoteRuntimeCompatGate {
   private checked = false
   private connectionAfterWake: PairedRuntimeConnection | null = null
@@ -77,6 +79,7 @@ export class RemoteRuntimeCompatGate {
     method: string
     params: unknown
     timeoutMs: number
+    responseTimeoutMs?: number
     signal?: AbortSignal
     envelope?: RuntimeOrchestrationEnvelope
     requestSelection?: RuntimeRequestSelection
@@ -130,7 +133,8 @@ export class RemoteRuntimeCompatGate {
         args.params,
         args.timeoutMs,
         args.envelope,
-        args.signal
+        args.signal,
+        args.responseTimeoutMs
       )
     }
     return args.transport.sendWebSocketRequestWithStatusPreflight<TResult>(
@@ -147,7 +151,8 @@ export class RemoteRuntimeCompatGate {
       },
       args.envelope,
       args.requestSelection,
-      args.signal
+      args.signal,
+      args.responseTimeoutMs
     )
   }
 
@@ -281,7 +286,9 @@ export class RemoteRuntimeCompatGate {
         ...(call.method === 'status.get' ? {} : { personAsked: true as const })
       },
       call.selection,
-      args.signal
+      args.signal,
+      // Status and wake reads reuse these args; only the call itself may wait longer.
+      call.method === args.method ? args.responseTimeoutMs : undefined
     )
     return relayedRefusalForCli(response, { name, runtimeId: machineRuntimeId })
   }
@@ -295,13 +302,9 @@ export class RemoteRuntimeCompatGate {
 
   /** Wakes or re-pairs as a send would and checks the host once, before a stream opens on it.
    *  A relayed host also names the machine it is reached through, for the stream's own check. */
-  async prepareSubscribe(args: {
-    transport: WebSocketTransport
-    connection: PairedRuntimeConnection
-    method: string
-    timeoutMs: number
-    signal?: AbortSignal
-  }): Promise<{
+  async prepareSubscribe(
+    args: Pick<SendArgs, 'transport' | 'connection' | 'method' | 'timeoutMs' | 'signal'>
+  ): Promise<{
     connection: PairedRuntimeConnection
     relay: { route: RelayedWslRoute; name: string; userDataPath: string } | null
   }> {

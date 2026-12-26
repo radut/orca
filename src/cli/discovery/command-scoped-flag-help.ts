@@ -1,7 +1,8 @@
 import { COMPUTER_WAIT_DEFAULT_TIMEOUT_MS } from '../../shared/computer/computer-wait-timeout'
 import { BROWSER_COMMAND_SCOPED_FLAG_HELP } from './browser-command-flag-help'
+import { LINEAR_COMMAND_SCOPED_FLAG_HELP } from './linear-command-flag-help'
+import { ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP } from './orchestration-command-flag-help'
 import { SECRET_REQUEST_FLAG_HELP } from './command-scoped-flag-help-secret'
-import { ORCHESTRATION_SCOPED_FLAG_HELP } from './command-scoped-flag-help-orchestration'
 
 // File focus differs from terminal create's shared --focus help.
 const FILE_OPEN_FOCUS_HELP =
@@ -116,6 +117,8 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     file: '--file <path|url>      A screenshot, video or URL to add; repeat for several'
   },
   'worktree create': {
+    'parent-worktree':
+      '--parent-worktree <selector> Parent selector such as identity:<identity>, active/current, id:<repo-id>::<path>, branch:<branch>, issue:<number>, path:<path>, folder:<id>, or worktree:<worktreeId>',
     account:
       '--account <id|email|label> Saved Claude or Codex account the new workspace uses (with --agent)',
     branch: '--branch <name>        Git branch name to use instead of the prefixed default',
@@ -219,7 +222,6 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     agent: '--agent <id>           Agent to start; default is your default agent',
     focus: '--focus                Switch to the new agent tab'
   },
-  ...ORCHESTRATION_SCOPED_FLAG_HELP,
   'worktree rm': {
     force:
       '--force                Remove anyway: discards uncommitted and untracked files and unpushed submodule work, deletes a folder Git no longer tracks, and continues even if Orca cannot prove that stopped terminals and agent sessions exited; does not force branch deletion',
@@ -253,6 +255,41 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   ports: {
     all: '--all                  List every listener on the workspace host, not just this workspace'
   },
+  'terminal close': {
+    tab: '--tab                  Close the whole tab and wait for durable persistence'
+  },
+  'terminal set-pane-title': {
+    title: '--title <text>         Custom title for one pane (pass "" to reset)'
+  },
+  'artifacts list': {
+    cursor: '--cursor <cursor>      Opaque cursor returned by a previous artifacts page'
+  },
+  'account add': {
+    agent:
+      '--agent <id>           Account provider: claude, codex, opencode, or devin (default claude)'
+  },
+  'agent models': {
+    agent:
+      '--agent <id>           Agent ID from orca agent installed (omit to list all installed agents)'
+  },
+  'chat attach': {
+    session: '--session <id>        Orca chat session id (from `orca agent list`)'
+  },
+  'chat close': {
+    session: '--session <id>        Chat session id to close'
+  },
+  'chat rename': {
+    session: '--session <id>        Chat session id (defaults to the chat this runs in)',
+    name: '--name <text>         New name for the chat'
+  },
+  'computer hotkey': {
+    key: '--key <key-combo>      Modifier chord with one key, e.g. CmdOrCtrl+A; a punctuation key is its unshifted character (CmdOrCtrl+, or CmdOrCtrl+Shift+/)'
+  },
+  'computer press-key': {
+    key: '--key <key>            Single key: Return, Escape, Tab, Space, Backspace, Delete, Insert, Home, End, PageUp, PageDown, Left, Right, Up, Down, or one letter, digit or unshifted punctuation character'
+  },
+  ...ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP,
+  ...LINEAR_COMMAND_SCOPED_FLAG_HELP,
   ...BROWSER_COMMAND_SCOPED_FLAG_HELP
 }
 

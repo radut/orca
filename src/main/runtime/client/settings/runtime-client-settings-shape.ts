@@ -45,6 +45,12 @@ import {
 } from '../../../../shared/settings/host-terminal-preferences'
 import type { WindowMaterial } from '../../../../shared/app-lifecycle/windows/window-material'
 
+/** Which Orca cloud services this host registered; hosts that predate them register none. */
+export type RuntimeSharingServicePresence = {
+  artifacts(): boolean
+  skills(): boolean
+}
+
 export type RuntimeClientSettings = Pick<
   GlobalSettings,
   | 'botsEnabled'
@@ -87,6 +93,7 @@ export type RuntimeClientSettings = Pick<
   | 'botFollowUps'
   | 'nativeChatQueueFollowUps'
   | 'nativeChatCiResultLines'
+  | 'nativeChatLinkBareGitHubReferences'
   | 'sourceControlGroupOrder'
   | 'sourceControlCompareAgainstUpstream'
   | 'prAutoRefresh'
@@ -187,7 +194,6 @@ export type RuntimeClientSettingsUpdate = Pick<
   | 'worktreeVisibilityDefaults'
   | 'machineName'
   | 'nativeChatPermissionMode'
-  | 'nativeChatResumeWorkOnRestart'
   | 'botFollowUps'
   | 'nativeChatAgentAutoRestart'
   | 'nativeChatQueueFollowUps'

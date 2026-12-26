@@ -7,6 +7,7 @@ import { startStructuredAgentLaunch } from '@/lib/agent-session/launch/structure
 import { captureStructuredLaunchSurfaceAddress } from '@/lib/agent-session/launch/structured-agent-session-launch-surface'
 import type { StructuredLaunchSurfaceAddress } from '@/lib/agent-session/launch/structured-agent-session-launch-record'
 import type { StructuredPromptDeliveryResult } from '@/lib/agent-session/launch/structured-agent-session-launch-callers'
+import { noticeNativeChatForkSourceRuns } from '@/components/native-chat/messages/actions/native-chat-fork-source-runs-notice'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { StructuredAgentSessionCreateAbandonedError } from '@/lib/agent-session/launch/structured-agent-session-launch-errors'
 import { StructuredAgentSessionLaunchCancelledError } from '@/lib/agent-session/launch/structured-agent-session-launch-recovery'
@@ -201,6 +202,9 @@ export async function launchNativeChatFork(
   // The fork may have said so too, but it stays in the background.
   if (delivery === 'failed') {
     reportSideQuestion(request.agent, delivery)
+  }
+  if (!failure && !request.side) {
+    void noticeNativeChatForkSourceRuns(request.target, request.forkFrom.sessionId)
   }
   return {
     ...(failure ? {} : { started: true, chat: forkChat(launch) }),

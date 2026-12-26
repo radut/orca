@@ -2,6 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { onceRunAllowsRetryRow } from '../../../shared/automation-once'
 import {
+  allowsStartRetry,
+  isRetryableStartFailure
+} from '../../../shared/automations/scheduling/automation-start-retry'
+import {
   AUTOMATION_RUN_CANCELLED_ERROR,
   isFinalAutomationRunStatus,
   runStartFailureFlags,
@@ -31,8 +35,6 @@ import {
 import { foldOccurrence } from './automation-run-occurrence-folding'
 import * as cm from './automation-context-migration'
 import * as runTracker from '../loading-store/automation-state/automation-runs-change-tracker'
-export { snapshotAutomationRunWorkspaceDisplayName } from './automation-run-workspace-name-snapshot'
-
 export type AutomationRunOperations = {
   state: PersistedState
   flush: (options?: { touchedAutomations?: boolean }) => void
@@ -55,9 +57,7 @@ function normalizedNewestFirst(runs: readonly AutomationRun[]): readonly Readonl
 
 export function listAutomationRuns(state: PersistedState, automationId?: string) {
   const runs = state.automationRuns ?? []
-  return normalizedNewestFirst(
-    automationId ? runs.filter((r) => r.automationId === automationId) : runs
-  )
+  return normalizedNewestFirst(runs.filter((r) => !automationId || r.automationId === automationId))
 }
 
 /** Each named automation's runs, newest first, from one pass over the run history. */
@@ -85,11 +85,8 @@ export function listAutomationRunsPage(
   // Paging uses only createdAt and id. Normalize only the rows the caller receives.
   const runs = state.automationRuns ?? []
   const selected = automationId ? runs.filter((r) => r.automationId === automationId) : runs.slice()
-  const page = paginateAutomationRuns(
-    selected.sort(compareAutomationRunsNewestFirst),
-    limit,
-    cursor
-  )
+  selected.sort(compareAutomationRunsNewestFirst)
+  const page = paginateAutomationRuns(selected, limit, cursor)
   return { ...page, runs: page.runs.map(normalizeRun) }
 }
 
@@ -108,6 +105,15 @@ export function createAutomationRun(
     sourceRunId: rerunOf.id,
     originalRunId: rerunOf.rerun?.originalRunId ?? rerunOf.id
   }
+  const retriesStart =
+    trigger === 'scheduled' &&
+    (operations.state.automationRuns ?? []).some(
+      (run) =>
+        run.automationId === automation.id &&
+        run.trigger === 'scheduled' &&
+        run.scheduledFor === scheduledFor &&
+        isRetryableStartFailure(run)
+    )
   const existing = (operations.state.automationRuns ?? []).find(
     (run) =>
       run.automationId === automation.id &&
@@ -115,7 +121,7 @@ export function createAutomationRun(
       (rerun
         ? run.rerun?.originalRunId === rerun.originalRunId &&
           !isFinalAutomationRunStatus(run.status)
-        : !(automation.once && onceRunAllowsRetryRow(run)) &&
+        : !(automation.once ? onceRunAllowsRetryRow(run) : retriesStart && allowsStartRetry(run)) &&
           (trigger === 'event'
             ? event !== undefined && runHasEvent(run, event.key)
             : run.scheduledFor === scheduledFor))

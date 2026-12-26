@@ -4,7 +4,7 @@ import { Bot } from 'lucide-react-native'
 import type { ActionSheetAction } from '../../../components/sheets/ActionSheetModal'
 import { MobileForkIcon } from '../../../components/icons/MobileForkIcon'
 import { getMobilePalette } from '../../../theme/mobile-theme'
-import type { MobileSessionController } from '../../use-mobile-session-controller'
+import type { MobileSessionGroups } from '../../mobile-session-groups'
 import { requestMobileWorktreeFork } from './mobile-native-chat-worktree-fork-requests'
 import {
   mobileSubagentForkAvailable,
@@ -15,10 +15,7 @@ type Translate = (key: string, fallback: string) => string
 
 /** "Fork into New Worktree" for the open chat; null where it is not a chat or the host can't. */
 export function mobileWorktreeForkAction(
-  controller: Pick<
-    MobileSessionController,
-    'hostCapabilities' | 'isFloatingWorkspaceRoute' | 'connState' | 'hostId' | 'worktreeId'
-  >,
+  controller: Pick<MobileSessionGroups, 'connection' | 'route'>,
   tab: { id: string; type: string } | null | undefined,
   t: Translate,
   onDismiss?: () => void,
@@ -30,10 +27,14 @@ export function mobileWorktreeForkAction(
     (tab.type !== 'agent-session' && !terminal) ||
     (terminal &&
       (mode === 'subagent' ||
-        !controller.hostCapabilities?.includes(AI_VAULT_TERMINAL_FORK_CUT_CAPABILITY))) ||
-    controller.isFloatingWorkspaceRoute ||
-    !controller.hostCapabilities?.includes(AGENT_SESSION_CREATE_FORK_WORKTREE_RUNTIME_CAPABILITY) ||
-    (mode === 'subagent' && !mobileSubagentForkAvailable(controller.hostCapabilities))
+        !controller.connection.hostCapabilities?.includes(
+          AI_VAULT_TERMINAL_FORK_CUT_CAPABILITY
+        ))) ||
+    controller.route.isFloatingWorkspaceRoute ||
+    !controller.connection.hostCapabilities?.includes(
+      AGENT_SESSION_CREATE_FORK_WORKTREE_RUNTIME_CAPABILITY
+    ) ||
+    (mode === 'subagent' && !mobileSubagentForkAvailable(controller.connection.hostCapabilities))
   ) {
     return null
   }
@@ -51,12 +52,12 @@ export function mobileWorktreeForkAction(
       : {
           renderIcon: () => <MobileForkIcon size={16} color={getMobilePalette().textSecondary} />
         }),
-    disabled: controller.connState !== 'connected',
+    disabled: controller.connection.connState !== 'connected',
     closeBeforePress: true,
     onPress: () => {
       onDismiss?.()
       requestMobileWorktreeFork(
-        { hostId: controller.hostId, worktreeId: controller.worktreeId, tabId: tab.id },
+        { hostId: controller.route.hostId, worktreeId: controller.route.worktreeId, tabId: tab.id },
         mode
       )
     }

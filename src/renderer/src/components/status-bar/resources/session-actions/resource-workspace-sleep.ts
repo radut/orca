@@ -6,7 +6,7 @@ import {
 } from '../../../../store/workspaces/catalog/workspace-record-fields'
 import { getIndexedAllWorktrees } from '../../../../store/slices/worktrees/listing/worktree-catalog-index'
 import { hasSleepableWorkspaceActivity } from '../../../sidebar/workspace-actions/context-menu/workspace-lineage-menu-actions'
-import { getDeleteStateForWorktreeHost } from '../../../sidebar/workspace-actions/deletion/worktree-delete-state-host-match'
+import { getDeleteStateForWorktreeHost } from '../../../../store/slices/worktrees/teardown/worktree-delete-state-host-match'
 import { folderWorkspaceToWorktree } from '../../../../../../shared/folder-workspaces/folder-workspace-worktree'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 

@@ -1,10 +1,11 @@
+import type { HookCheckResult } from '../../../../shared/rpc-contract/repo-rpc-results'
 import {
   getRepoDialableSshTargetId,
   getRepoExecutionHostId,
   parseExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import { checkRuntimeHooks, type HookCheckResult } from '@/runtime/repo-hooks/runtime-hooks-client'
+import { checkRuntimeHooks } from '@/runtime/repo-hooks/runtime-hooks-client'
 import { hasEffectiveSetupCommand } from '../../../../shared/workspace-setup/setup-script-import-hook-settings'
 import {
   INITIAL_SETUP_SCRIPT_PROBE_STATE,

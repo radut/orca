@@ -34,12 +34,7 @@ function subscribe(listener: () => void): () => void {
 
 function reload(target: RuntimeClientTarget): Promise<void> {
   const reads = hostReads(target)
-  reads.inFlight ??= callRuntimeRpc<{ resumes: TerminalLimitResume[] }>(
-    target,
-    'terminal.limitResumes',
-    {},
-    { background: true }
-  )
+  reads.inFlight ??= callRuntimeRpc(target, 'terminal.limitResumes', {}, { background: true })
     .then(
       (result) => {
         reads.resumes = result.resumes

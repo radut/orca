@@ -27,6 +27,7 @@ import {
 } from '../../../../../../shared/remote-runtime/relay/relayed-wsl-listed-copies'
 import type { WindowOwnershipLookup } from '../../../../../../shared/window-ownership/window-ownership-lookup'
 import type { SidebarLineageParentIdentities } from '../../../../../../shared/sidebar-list/lineage/worktree-lineage-projection'
+import type { BrowserActivityTab } from './visible-worktree-activity-inputs'
 import { buildDesktopWorkspaceRowFactReader } from './desktop-workspace-row-facts'
 import type { HostStatusColumnInputs } from '@/store/workspaces/status/host-workspace-status-columns'
 import { sidebarWorkspaceRowFilters } from '../controls/sidebar-filter-actions'
@@ -40,7 +41,7 @@ export type VisibleWorktreeOptions = {
   tabsByWorktree: Record<string, Pick<TerminalTab, 'id'>[]> | null
   ptyIdsByTabId?: Record<string, string[]> | null
   worktreeIdsWithLivePty?: ReadonlySet<string>
-  browserTabsByWorktree?: Record<string, { id: string }[]> | null
+  browserTabsByWorktree?: Record<string, BrowserActivityTab[]> | null
   worktreeIdsWithLiveAgent: ReadonlySet<string>
   worktreeIdsWithStructuredChat?: ReadonlySet<string>
   hideDefaultBranchWorkspace: boolean
@@ -191,12 +192,4 @@ export function computeVisibleWorktreesMarkingHidden(
     ),
     filterHiddenIdentities: visible.filterHiddenIdentities
   }
-}
-
-export function computeVisibleWorktreeIds(
-  worktreesByRepo: Record<string, Worktree[]>,
-  sortedKeys: readonly string[],
-  opts: VisibleWorktreeOptions
-): string[] {
-  return computeVisibleWorktrees(worktreesByRepo, sortedKeys, opts).map((worktree) => worktree.id)
 }

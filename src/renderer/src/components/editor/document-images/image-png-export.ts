@@ -7,29 +7,27 @@ import {
 } from '../../../../../shared/clipboard/clipboard-image'
 import type { PanZoomSize } from '../../../../../shared/document-preview/pan-zoom-view'
 import { MEDIA_PREVIEW_SCHEME } from '../../../../../shared/file-preview/media-preview-scheme'
-import { PREVIEW_RANGE_READ_MAX_BYTES } from '../../../../../shared/file-preview/preview-range-read-limit'
 import { svgMarkupDataUri } from '../../../../../shared/file-preview/svg-document'
 import { blobToBase64, convertImageBlobToPng } from '../../../lib/clipboard/images/image-blob-png'
 
 const PREFERRED_PIXEL_RATIO = 2
 // Chromium returns a blank canvas when a side exceeds this.
 const MAX_CANVAS_SIDE = 16384
+// Main's per-call bound for preview range reads.
+const PREVIEW_RANGE_READ_MAX_BYTES = 4 * 1024 * 1024
 
 export type ImagePngLayout = { width: number; height: number; pixelRatio: number }
-/** vector: 2x, fit to the budget; copy: a raster at full size or an error; save: a raster fit to the budget. */
-export type ImagePngRender = 'vector' | 'copy' | 'save'
 
 /** Vectors render at 2x for crisp text, scaled down to fit the clipboard pixel budget and Chromium's canvas limit. */
 export function imagePngLayout(
   size: PanZoomSize,
-  maxPixels = CLIPBOARD_IMAGE_MAX_PIXELS,
-  preferredPixelRatio = PREFERRED_PIXEL_RATIO
+  maxPixels = CLIPBOARD_IMAGE_MAX_PIXELS
 ): ImagePngLayout | null {
   if (!(size.width > 0 && size.height > 0)) {
     return null
   }
   const pixelRatio = Math.min(
-    preferredPixelRatio,
+    PREFERRED_PIXEL_RATIO,
     Math.sqrt(maxPixels / (size.width * size.height)),
     MAX_CANVAS_SIDE / Math.max(size.width, size.height)
   )
@@ -77,21 +75,12 @@ async function fetchImageBlob(src: string): Promise<Blob | null> {
 async function readOrcaMediaBlob(src: string): Promise<Blob> {
   const chunks: Uint8Array<ArrayBuffer>[] = []
   let total = 0
-  let version: string | undefined
   for (;;) {
     const length = Math.min(
       PREVIEW_RANGE_READ_MAX_BYTES,
       CLIPBOARD_IMAGE_MAX_SOURCE_BYTES + 1 - total
     )
-    const read = await window.api.fs.readPreviewRange({
-      url: src,
-      offset: total,
-      length,
-      version,
-      pin: true
-    })
-    version = read.version
-    const piece = read.bytes
+    const piece = await window.api.fs.readPreviewRange({ url: src, offset: total, length })
     if (piece.byteLength === 0) {
       break
     }
@@ -125,7 +114,7 @@ export async function imageClipboardPngDataUrl(
   if (blob && type.startsWith('image/') && type !== 'image/svg+xml') {
     return `data:image/png;base64,${await blobToBase64(await convertImageBlobToPng(blob))}`
   }
-  return renderImagePngDataUrl(src, size, background, type === 'image/svg+xml' ? 'vector' : 'copy')
+  return renderImagePngDataUrl(src, size, background, type === 'image/svg+xml')
 }
 
 // Chromium taints a canvas drawn from a blob-URL SVG with HTML (foreignObject) labels; a data URL does not.
@@ -142,14 +131,9 @@ export async function renderImagePngDataUrl(
   src: string,
   size: PanZoomSize,
   background: string | null,
-  render: ImagePngRender
+  vector: boolean
 ): Promise<string> {
-  const layout =
-    render === 'vector'
-      ? imagePngLayout(size)
-      : render === 'save'
-        ? imagePngLayout(size, CLIPBOARD_IMAGE_MAX_PIXELS, 1)
-        : rasterPngLayout(size)
+  const layout = vector ? imagePngLayout(size) : rasterPngLayout(size)
   if (!layout) {
     throw new Error('Image has no size')
   }

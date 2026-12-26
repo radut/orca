@@ -12,6 +12,7 @@ import { ChatPermissionSetting } from './ChatPermissionSetting'
 import { NativeChatShellEnvironmentSetting } from './NativeChatShellEnvironmentSetting'
 import { NativeChatIdleStopSetting } from './NativeChatIdleStopSetting'
 import { NativeChatAgentAutoRestartSetting } from './NativeChatAgentAutoRestartSetting'
+import { NativeChatResumeOnRestartSetting } from './NativeChatResumeOnRestartSetting'
 import { NativeChatAutoResurrectSetting } from './NativeChatAutoResurrectSetting'
 import { NativeChatSendShortcutSetting } from './NativeChatSendShortcutSetting'
 import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-shortcut-label'
@@ -27,6 +28,7 @@ import { ChatPromptSuggestionsSetting } from './ChatPromptSuggestionsSetting'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { NativeChatHostSwitchSetting } from './NativeChatHostSwitchSetting'
+import { NativeChatUsageLimitSettings } from './NativeChatUsageLimitSettings'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { getChatBehaviorEntriesByKey, getChatBehaviorTitle } from './chat-behavior-search'
 import { getChatPermissionSearchEntry } from './chat-permission-search'
@@ -59,9 +61,6 @@ export function ChatBehaviorSetting({
       hostScope.target,
       AGENT_SESSION_USAGE_LIMIT_AUTO_CONTINUE_RUNTIME_CAPABILITY
     ) === 'supported'
-  // Only force-on locally; older remote hosts may still treat switching and auto-continue separately.
-  const automaticSwitchingOn =
-    hostScope.target.kind === 'local' && settings.automaticAccountSwitching === true
   const entries = getChatBehaviorEntriesByKey()
   const rows = [
     ...(settings.nativeChatPermissionMode !== undefined
@@ -73,6 +72,7 @@ export function ChatBehaviorSetting({
     entries.idleStop,
     entries.lowMemoryHold,
     ...(hostContinuesUsageLimits ? [entries.autoContinueAfterUsageLimit] : []),
+    entries.usageLimitHandOff,
     entries.idleCompaction,
     entries.backgroundCompaction,
     entries.claudeArtifactTool,
@@ -81,6 +81,7 @@ export function ChatBehaviorSetting({
     entries.scrollToLatestOnSend,
     entries.markNewMessages,
     entries.linkPreviews,
+    entries.bareGitHubReferences,
     entries.composerSpellcheck,
     entries.composerMarkdown,
     entries.composerDetails,
@@ -91,12 +92,12 @@ export function ChatBehaviorSetting({
   if (!forceVisible && !matchesSettingsSearch(query, rows)) {
     return null
   }
-  const resumeOnRestartEnabled = settings.nativeChatResumeWorkOnRestart === true
   const sendShortcut = nativeChatSendShortcut(settings)
   const queueFollowUps = nativeChatQueueFollowUps(settings)
   const scrollToLatestOnSend = nativeChatScrollsToLatestOnSend(settings)
   const markNewMessages = nativeChatMarksNewMessages(settings)
   const linkPreviewsEnabled = settings.nativeChatLinkPreviews !== false
+  const linksBareGitHubReferences = settings.nativeChatLinkBareGitHubReferences !== false
   const composerSpellcheckEnabled = settings.nativeChatComposerSpellcheck !== false
   const composerMarkdownEnabled = settings.nativeChatComposerMarkdown !== false
   const composerDetailsShown = settings.nativeChatComposerDetails === true
@@ -108,30 +109,13 @@ export function ChatBehaviorSetting({
         updateSettings={updateSettings}
         forceVisible={forceVisible}
       />
-      <SearchableSetting
-        {...entries.resumeOnRestart}
-        id={entries.resumeOnRestart.targetSectionId}
-        forceVisible={forceVisible}
-        className="max-w-none"
-      >
-        <SettingsSwitchRow
-          label={entries.resumeOnRestart.title}
-          description={entries.resumeOnRestart.description}
-          checked={resumeOnRestartEnabled}
-          ariaLabel={t(
-            'auto.components.settings.ExperimentalPane.nativeChat.resumeToggleLabel',
-            'Toggle automatic resume after a restart'
-          )}
-          onChange={() =>
-            updateSettings({ nativeChatResumeWorkOnRestart: !resumeOnRestartEnabled })
-          }
-        />
-      </SearchableSetting>
+      <NativeChatResumeOnRestartSetting
+        {...{ settings, hostScope, forceVisible }}
+        entry={entries.resumeOnRestart}
+      />
       <NativeChatAgentAutoRestartSetting
+        {...{ settings, hostScope, forceVisible }}
         entry={entries.agentAutoRestart}
-        settings={settings}
-        hostScope={hostScope}
-        forceVisible={forceVisible}
       />
       <NativeChatAutoResurrectSetting
         {...{ settings, hostScope, forceVisible }}
@@ -152,40 +136,13 @@ export function ChatBehaviorSetting({
         />
       </SearchableSetting>
       <NativeChatLowMemoryHoldSetting {...{ settings, updateSettings, hostScope, forceVisible }} />
-      {hostContinuesUsageLimits ? (
-        <SearchableSetting
-          {...entries.autoContinueAfterUsageLimit}
-          id={entries.autoContinueAfterUsageLimit.targetSectionId}
-          forceVisible={forceVisible}
-          className="max-w-none"
-        >
-          {automaticSwitchingOn ? (
-            <SettingsSwitchRow
-              label={entries.autoContinueAfterUsageLimit.title}
-              description={t(
-                'components.settings.nativeChat.usageLimitContinueForcedBySwitching',
-                'Always on while Switch accounts automatically is on.'
-              )}
-              checked
-              disabled
-              ariaLabel={entries.autoContinueAfterUsageLimit.title}
-              onChange={() => {}}
-            />
-          ) : (
-            <NativeChatHostSwitchSetting
-              settings={settings}
-              hostScope={hostScope}
-              settingKey="nativeChatAutoContinueAfterUsageLimit"
-              label={entries.autoContinueAfterUsageLimit.title}
-              description={entries.autoContinueAfterUsageLimit.description}
-              ariaLabel={t(
-                'components.settings.nativeChat.usageLimitContinueToggleLabel',
-                'Toggle continuing chats when a usage limit resets'
-              )}
-            />
-          )}
-        </SearchableSetting>
-      ) : null}
+      <NativeChatUsageLimitSettings
+        settings={settings}
+        updateSettings={updateSettings}
+        hostScope={hostScope}
+        forceVisible={forceVisible}
+        hostContinuesUsageLimits={hostContinuesUsageLimits}
+      />
       <SearchableSetting
         {...entries.idleCompaction}
         id={entries.idleCompaction.targetSectionId}
@@ -317,6 +274,22 @@ export function ChatBehaviorSetting({
             'Toggle link previews'
           )}
           onChange={() => updateSettings({ nativeChatLinkPreviews: !linkPreviewsEnabled })}
+        />
+      </SearchableSetting>
+      <SearchableSetting
+        {...entries.bareGitHubReferences}
+        id={entries.bareGitHubReferences.targetSectionId}
+        forceVisible={forceVisible}
+        className="max-w-none"
+      >
+        <SettingsSwitchRow
+          label={entries.bareGitHubReferences.title}
+          description={entries.bareGitHubReferences.description}
+          checked={linksBareGitHubReferences}
+          ariaLabel={entries.bareGitHubReferences.title}
+          onChange={() =>
+            updateSettings({ nativeChatLinkBareGitHubReferences: !linksBareGitHubReferences })
+          }
         />
       </SearchableSetting>
       <SearchableSetting

@@ -1,4 +1,7 @@
-import { OrcaRuntimeWithAntigravityRunningPaneAccountMove } from './antigravity-running-pane-account-move'
+import {
+  OrcaRuntimeWithRestartAgentPaneInPlace,
+  type AgentPaneRestartRefusal
+} from './restart-agent-pane-in-place'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import {
   isResumableTuiAgent,
@@ -8,7 +11,6 @@ import {
 import { getAiVaultAgentProviderSession } from '../../../../shared/ai-vault/resume/ai-vault-resume-startup'
 import { isAiVaultAgent } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import { pickPaneAgentRestartSession } from '../../../../shared/native-chat/agent-presence/pane-agent-restart-session'
-import type { AgentPaneRestartRefusal } from './restart-agent-pane-in-place'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import {
   paneHoldsRestartTerminal,
@@ -22,30 +24,30 @@ export const HOST_RESTART_REFUSALS: Record<AgentPaneRestartRefusal, PaneAgentRes
   viewer_cannot_follow: 'pane_unavailable',
   saved_layout_differs: 'pane_unavailable',
   no_resume_command: 'no_launch_command',
-  wrong_successor: 'failed',
+  wrong_successor: 'pane_unavailable',
+  stale_pane: 'pane_unavailable',
+  worker_unavailable: 'pane_unavailable',
+  restart_unavailable: 'pane_unavailable',
   restart_in_progress: 'held_elsewhere',
   resume_in_progress: 'held_elsewhere',
   shared_session: 'held_elsewhere',
+  turn_started: 'held_elsewhere',
+  superseded: 'held_elsewhere',
+  resume_conflict: 'held_elsewhere',
+  busy: 'held_elsewhere',
   preflight_failed: 'failed',
   history_unavailable: 'failed',
   foreground_unverified: 'failed',
-  stale_pane: 'pane_unavailable',
-  worker_unavailable: 'pane_unavailable',
-  turn_started: 'failed',
   timeout: 'failed',
-  superseded: 'failed',
-  restart_unavailable: 'pane_unavailable',
   resume_save_failed: 'failed',
-  resume_conflict: 'held_elsewhere',
   account_preparation_failed: 'failed',
-  busy: 'held_elsewhere',
   stop_failed: 'failed',
   create_failed: 'failed'
 }
 
 /** A paired client's Resume or Start new session, run by the host itself when no window of its own
  *  holds the pane: a serve host has none, and a desktop restarts only panes it has mounted. */
-export abstract class OrcaRuntimeWithPaneAgentRestartForClient extends OrcaRuntimeWithAntigravityRunningPaneAccountMove {
+export abstract class OrcaRuntimeWithPaneAgentRestartForClient extends OrcaRuntimeWithRestartAgentPaneInPlace {
   async restartPaneAgentOnHost(
     handle: string,
     request: Omit<PaneAgentRestartRequest, 'paneKey'>
@@ -87,13 +89,29 @@ export abstract class OrcaRuntimeWithPaneAgentRestartForClient extends OrcaRunti
         : ownRecipe
           ? undefined
           : request.launchConfig
-    const result = await this.restartAgentPaneInPlace(pty.ptyId, {
-      agent,
-      providerSession,
-      keepLaunchModel: true,
-      ...(launchConfig ? { launchConfig } : {})
-    })
-    return result.ok ? { ok: true } : { ok: false, reason: HOST_RESTART_REFUSALS[result.reason] }
+    const refusal = await this.hostPaneRestartRefusal(pty, providerSession?.id ?? null)
+    const stop: { refused: PaneAgentRestartRefusal | null } = { refused: null }
+    const result = await this.restartAgentPaneInPlace(
+      pty.ptyId,
+      { agent, providerSession, keepLaunchModel: true, ...(launchConfig ? { launchConfig } : {}) },
+      undefined,
+      () => {
+        stop.refused = refusal()
+        return !stop.refused
+      }
+    )
+    if (result.ok) {
+      return { ok: true }
+    }
+    return { ok: false, reason: stop.refused ?? HOST_RESTART_REFUSALS[result.reason] }
+  }
+
+  /** Checked inside the stop's own guard, so an agent that returns or is suspended meanwhile is still refused. */
+  protected async hostPaneRestartRefusal(
+    _pty: RuntimePtyWorktreeRecord,
+    _sessionId: string | null
+  ): Promise<() => PaneAgentRestartRefusal | null> {
+    return () => null
   }
 
   /** A Ctrl+Z'd agent still holds its session until `fg`: a Resume would run it twice. */

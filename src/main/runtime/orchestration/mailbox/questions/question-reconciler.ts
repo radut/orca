@@ -1,8 +1,7 @@
-// Runs the agent-question decision on every edge that can change it: a take, mail leaving a
-// mailbox a taker was waiting on, a delivery pass or typed pointer ending, a Dispatch or worker
-// start changing, a chat's status observed or closed, a terminal agent's phase, and the database
-// opening. Each edge decides with fresh facts, one decision per taker at a time. The one timer: a
-// taker with no agent (a script) holds its questions while it checks mail, until its lease ends.
+// Decides agent questions on every edge that can change them: takes, mail leaving a waited-on mailbox,
+// delivery passes, typed pointers, Dispatch or worker start changes, passed-on requests, chat status,
+// terminal agent phases and the database opening, with fresh facts, one decision per taker at a time.
+// The one timer: a taker with no agent (a script) holds its questions while it checks mail.
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { listenForQuestionEdges, type QuestionEdge } from '../../db/messages/question-edges'
 import { QuestionCheckLeases } from './question-check-lease'
@@ -10,6 +9,7 @@ import {
   awaitingQuestions,
   awaitingTakers,
   linkedDispatches,
+  parentQuestionTakers,
   passedOnParties,
   reconcileQuestions,
   remoteAskTakers,
@@ -96,9 +96,7 @@ export class QuestionReconciler {
 
   /** A pane's phase changed: re-decides the terminal takers it showed other than `party`. */
   paneChanged(paneKey: string, party: string | null): void {
-    this.revisitTerminalTakers(
-      (taker, terminal) => taker !== party && terminal.paneKeys.includes(paneKey)
-    )
+    this.revisitTerminalTakers((taker, t) => taker !== party && t.paneKeys.includes(paneKey))
   }
 
   /** A PTY can disconnect without another agent phase. Re-read its original taker's facts. */
@@ -189,10 +187,9 @@ export class QuestionReconciler {
         return this.leases.checked(edge.taker, edge.open)
       case 'dispatch':
         this.changed(`dispatch:${edge.id}`)
-        if (this.awaiting.size > 0) {
-          takersLinkedTo(this.db, edge.id).forEach((taker) => this.request(taker))
-        }
-        return
+        return this.requestAwaiting(() => takersLinkedTo(this.db, edge.id))
+      case 'settled':
+        return this.requestAwaiting(() => parentQuestionTakers(this.db, edge.id))
       case 'mailbox':
         return this.mailboxChanged(edge.mailbox)
       case 'pane': {
@@ -200,14 +197,18 @@ export class QuestionReconciler {
         return party ? this.terminalChanged(party, false) : this.ptyChanged(edge.ptyId)
       }
       case 'reachable':
-        if (this.awaiting.size > 0) {
-          remoteAskTakers(this.db, edge.environmentId).forEach((taker) => this.request(taker))
-        }
-        return
+        return this.requestAwaiting(() => remoteAskTakers(this.db, edge.environmentId))
       case 'mail':
         if (this.watched.size > 0 || this.changing.size > 0) {
           this.mailboxesOf(edge.ids).forEach((mailbox) => this.mailboxChanged(mailbox))
         }
+    }
+  }
+
+  /** Looks up takers to decide again only while any question waits. */
+  private requestAwaiting(takers: () => string[]): void {
+    if (this.awaiting.size > 0) {
+      takers().forEach((taker) => this.request(taker))
     }
   }
 

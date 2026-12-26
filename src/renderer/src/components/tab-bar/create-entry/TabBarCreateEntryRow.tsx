@@ -1,7 +1,8 @@
 import { tabAgentLaunchOptionDisabled } from './tab-agent-launch-options'
-import { terminalPendingLabel } from '../../agent/launch-menu/new-tab-agent-menu-model'
+import { terminalPendingLabel } from '@/lib/agent-session/launch/new-tab/new-tab-agent-menu-model'
 import React, { useEffect, useRef, useState } from 'react'
 import {
+  Bot,
   FilePlus,
   FileText,
   GitCompare,
@@ -291,6 +292,8 @@ function getActionPresentation(
           fallback={FilePlus}
           className="size-3.5 shrink-0"
         />
+      ) : option.option.kind === 'new-custom-acp-agent' ? (
+        <Bot className="size-3.5 shrink-0" aria-hidden="true" />
       ) : option.option.kind === 'open-markdown' ? (
         <FileText className="size-3.5 shrink-0" aria-hidden="true" />
       ) : option.option.kind === 'new-simulator' || option.option.kind === 'go-to-simulator' ? (

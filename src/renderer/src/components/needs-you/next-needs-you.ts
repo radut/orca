@@ -11,7 +11,7 @@ import {
   type HostAccessRequest
 } from '@/lib/bot-access-requests'
 import { openBotItem } from '@/components/bots/items/bot-item-open'
-import { openBotHomePanelFromSidebar } from '@/components/bots/BotRow'
+import { openBotHomePanelFromSidebar } from '@/components/bots/sidebar/rows/BotRow'
 import { botItemsLastRead } from '@/components/bots/items/use-bot-items'
 import {
   isLiveAccessRequest,
@@ -25,8 +25,8 @@ import {
 import type { AgentPaneThread } from '@/components/activity/threads/activity-thread-types'
 import { createActivityThreadActions } from '@/components/activity/thread-list/activity-thread-actions'
 import type { Bot } from '../../../../shared/bot-types'
-import type { BotItem } from '../../../../shared/bots/bot-items'
-import type { BotItemsListRead } from '../../../../shared/bots/bot-item-schema'
+import type { BotItem } from '../../../../shared/bots/items/bot-items'
+import type { BotItemsListRead } from '../../../../shared/bots/items/bot-item-schema'
 import { nextNeedsYou } from '../../../../shared/needs-you/needs-you-queue'
 
 export type DesktopNeedsYouEntry =

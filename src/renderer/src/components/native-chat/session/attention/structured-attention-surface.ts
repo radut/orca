@@ -6,18 +6,22 @@ import type {
   AgentAttentionSurfaceAdmission,
   AgentAttentionSurfaceSubject
 } from '@/attention/agent-attention-contract'
-import { isTabOnScreen, isWorkspaceOnScreen } from '@/attention/agent-auto-ack-targets'
+import {
+  isActiveWorkspaceInView,
+  isTabOnScreen,
+  isWorkspaceOnScreen
+} from '@/attention/agent-auto-ack-targets'
 import { isWorkspaceNotificationMutedBySidebarFilters } from '@/attention/hidden-workspace-notification-mute'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { resolveNotificationTabOwner } from '@/attention/notification-subject-owner'
 import { executionHostIdForNotificationOwner } from '@/attention/bot-spawned-agent'
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { StructuredTab } from '../status/structured-agent-session-tabs'
+import type { StructuredTab } from '@/runtime/native-chat/tab-inventory/structured-agent-session-tabs'
 import {
   findTabByChatPaneKey,
   isStructuredTab
 } from '../../../../../../shared/agent-session/view/structured-agent-session-tab'
-import { readBotBackgroundSessionTabs } from '../../../bots/bot-background-sessions'
+import { readBotBackgroundSessionTabs } from '../../../bots/chats/bot-background-sessions'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 
 type StoreSnapshot = ReturnType<typeof useAppStore.getState>
@@ -112,7 +116,8 @@ export function createStructuredAttentionSurface(
     },
     // Why: in-app selection alone is not viewing — a backgrounded Orca, Settings or an away user still need unread.
     isWorkspaceViewed: (workspaceId) => isWorkspaceOnScreen(state, workspaceId),
-    isWorkspaceActive: (workspaceId) => state.activeWorktreeId === workspaceId,
+    // The on-screen scan still reads a selected chat under the Agents drawer, which would withdraw its alert.
+    isWorkspaceActive: (workspaceId) => isActiveWorkspaceInView(state, workspaceId),
     isWorkspaceMuted: ({ workspaceId, surfaceKey }) => {
       const tab =
         surfaceKey === undefined ? null : findSubjectTab(state, workspaceId, surfaceKey, standInTab)

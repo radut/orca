@@ -1,3 +1,4 @@
+import type { MobileSessionGroups } from '../mobile-session-groups'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Pressable,
@@ -23,7 +24,6 @@ import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion
 import { feedback, radii, spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
-import type { MobileSessionController } from '../use-mobile-session-controller'
 import type { MobileSessionTabSummary } from './mobile-session-tab-rows'
 import { MobileSessionOtherWorkspaces } from './MobileSessionOtherWorkspaces'
 import {
@@ -36,6 +36,7 @@ import {
   useTabSummaries,
   type MobileSessionTabSummaryChannel
 } from './use-mobile-session-tab-summaries'
+import { keepReturnedFile } from './pending-session-selection'
 import { SidebarFade } from './MobileSessionSidebarFade'
 import {
   useMobileSessionKeepRunningOnClose,
@@ -51,18 +52,16 @@ import type { MobileSessionSidebar as SidebarState } from './use-mobile-session-
 const PILL_HEIGHT = 48
 
 export type MobileSessionSidebarController = Pick<
-  MobileSessionController,
-  | 'hostId'
-  | 'worktreeId'
-  | 'worktreeName'
-  | 'client'
-  | 'activeSessionTabId'
-  | 'switchSessionTab'
-  | 'handleCloseSessionTab'
-  | 'handleOpenNewTab'
-  | 'createTabBusy'
-  | 'connState'
-  | 'statusDot'
+  MobileSessionGroups,
+  | 'route'
+  | 'connection'
+  | 'workspace'
+  | 'tabState'
+  | 'selection'
+  | 'tabSwitching'
+  | 'closeActions'
+  | 'presentation'
+  | 'panelRoutes'
 > &
   MobileSessionSidebarPlacesController
 
@@ -89,29 +88,34 @@ export function MobileSessionSidebar({
   const tabs = useTabSummaries(summaries)
   // The sidebar's one clock: the other workspaces' times read it.
   const now = useNow(60_000)
-  const {
-    hostId,
-    worktreeId,
-    worktreeName,
-    client,
-    activeSessionTabId,
-    switchSessionTab,
-    handleCloseSessionTab,
-    handleOpenNewTab,
-    createTabBusy,
-    connState,
-    statusDot
-  } = controller
+  const { hostId, worktreeId } = controller.route
+  const { worktreeName } = controller.workspace
+  const { client, connState } = controller.connection
+  const { activeSessionTabId } = controller.tabState
+  const { switchSessionTab } = controller.tabSwitching
+  const { handleCloseSessionTab } = controller.closeActions
+  const { handleOpenNewTab, createTabBusy } = controller.panelRoutes
+  const { statusDot } = controller.presentation
   const stopConfirm = useMobileSessionTabStopConfirm(
     handleCloseSessionTab,
     tabs,
     activeSessionTabId
   )
   const pick = (tab: MobileSessionTabSummary['tab']) => {
+    const pending = controller.selection.pendingSelectionRef.current
     if (tab.id !== activeSessionTabId) {
       // The one tab switch that buzzes: the user picked it. Landing tabs, splits and links stay quiet.
       triggerSelection()
       switchSessionTab(tab, { wakeWslDistro: true })
+    } else if (
+      (tab.type === 'terminal' || tab.type === 'agent-session') &&
+      pending?.kind === 'tab' &&
+      pending.tabId === tab.id &&
+      pending.fallbackTabId
+    ) {
+      switchSessionTab(tab, { wakeWslDistro: true })
+    } else {
+      keepReturnedFile(controller.selection.pendingSelectionRef, tab.id)
     }
     if (!sidebar.docked) {
       sidebar.close()

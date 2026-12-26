@@ -2,6 +2,7 @@ import { LayoutGrid } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import type { CmdJQuickAction } from './quick-actions'
+import { getNextNeedsYouQuickAction } from './next-needs-you-quick-action'
 
 export { getFlowsQuickActions } from './flows-quick-actions'
 
@@ -26,4 +27,9 @@ export function getAgentWallQuickAction(): CmdJQuickAction {
       return { status: 'ok' }
     }
   }
+}
+
+/** The palette's agent actions: step to the next one waiting, or see them all. */
+export function getAgentQuickActions(): CmdJQuickAction[] {
+  return [getNextNeedsYouQuickAction(), getAgentWallQuickAction()]
 }

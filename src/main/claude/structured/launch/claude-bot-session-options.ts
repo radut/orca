@@ -1,13 +1,13 @@
 import type { Options as ClaudeAgentSdkOptions } from '@anthropic-ai/claude-agent-sdk'
 import { withSharedInstructions } from '../../../../shared/agent-instructions/shared-instructions'
-import { claudeServerConfigs } from '../../../bots/bot-tools-claude'
-import { botToolsOffInstruction } from '../../../bots/bot-launch-tools'
+import { claudeServerConfigs } from '../../../bots/tools/bot-tools-claude'
+import { botToolsOffInstruction } from '../../../bots/tools/bot-launch-tools'
 import { NATIVE_CHAT_CARDS_POINTER } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import type { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
 import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import {
   linkedSkillsSection,
-  type LinkedSkillProject
+  type LinkedSkills
 } from '../../../native-chat/native-chat-skill-roots'
 import {
   type ClaudeReadOnlyOptions,
@@ -24,7 +24,7 @@ export async function claudeBotSessionOptions(
     sharedInstructions?(): string | null
     readOnly?: ReadOnlySessionMode | null
   },
-  linked: readonly LinkedSkillProject[],
+  linked: LinkedSkills,
   tools: SessionMcpTools,
   { refused, mcpServersDelivery }: Pick<ClaudeLaunchFlags, 'refused' | 'mcpServersDelivery'>,
   /** The cards skill is loaded: point at it, since a long skill listing can drop its description. */

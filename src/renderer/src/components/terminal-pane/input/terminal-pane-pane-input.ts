@@ -99,7 +99,9 @@ export function installTerminalPaneInputHandling(context: PaneInputContext): voi
           terminalElement: pane.terminal.element,
           isComposing: () => imeCompositionTracker.isActive(),
           sendInput: (data) => pane.terminal.input(data),
-          getKittyKeyboardFlags
+          getKittyKeyboardFlags,
+          // macOS only: Linux IBus commits every composed syllable as insertText, and none of it is rebuilt.
+          subscribeToTerminalData: isMac ? (listener) => pane.terminal.onData(listener) : undefined
         })
       : { claimKeyEvent: () => false, dispose: () => undefined }
   imeNativeTextForwarderDisposablesRef.current.set(pane.id, imeNativeTextForwarder)
@@ -115,9 +117,6 @@ export function installTerminalPaneInputHandling(context: PaneInputContext): voi
     )
     const imeKeyboardOptions = {
       compositionActive: imeCompositionTracker.isActive(),
-      // Why: CJK script in the preedit is the platform-neutral candidate-window signal.
-      // Vietnamese Telex/VNI preedit stays Latin, so the IME-owned-key swallow must not fire for it (#6494).
-      isCjkCompositionActive: imeCompositionTracker.hasCjkCompositionText(),
       candidateKeyGuardActive:
         imeCompositionTracker.isCandidateKeyGuardActive() || pendingCandidateReleaseGuardActive,
       pendingCandidateKeyReleaseActive: pendingCandidateReleaseGuardActive,
@@ -258,5 +257,3 @@ function isOpenHarmonyDesktopUserAgent(userAgent: string): boolean {
   // Scoped to ArkWeb PC UAs, the only HarmonyOS device type whose IME commit trace (#36015) was recorded.
   return /\(PC;[^)]*\bOpenHarmony\b/i.test(userAgent)
 }
-
-export type { PaneInputContext }

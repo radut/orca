@@ -24,7 +24,7 @@ import {
   resolvePaneLaunchAgentCandidate,
   type PaneLaunchAgentPaneSlice
 } from './pane-launch-agent-candidate'
-import type { ConnectPanePtySession } from '../connect-pane-pty-session'
+import type { PaneAgentIdentitySession } from './pane-agent-identity-session'
 import { clearStaleAgentTabTitleOnConfirmedShell } from './confirmed-shell-agent-title'
 import {
   agentUsesWindowsConptyCsiURouting,
@@ -32,7 +32,7 @@ import {
 } from './windows-conpty-routing-policy'
 import { createShellReturnStamp } from './shell-return-stamp'
 
-export function installPaneAgentIdentity(session: ConnectPanePtySession): void {
+export function installPaneAgentIdentity(session: PaneAgentIdentitySession): void {
   // Share expected-agent derivation between 133;D confirmation and visible resampling so their identity guards cannot drift.
   session.paneHasLiveHookAgentIcon = (state: ReturnType<typeof useAppStore.getState>): boolean => {
     const entry = state.agentStatusByPaneKey.get(session.cacheKey)
@@ -260,6 +260,7 @@ export function installPaneAgentIdentity(session: ConnectPanePtySession): void {
     visibleForegroundSampler.sample(forceRoutingConfirmation)
   }
   session.startAcceptedInferredCommand = (agent) => {
+    shellReturn.commandStarted(true)
     visibleForegroundSampler.noteCommandBinding()
     session.paneForegroundAgentTracker.onCommandStarted(agent)
   }
@@ -311,6 +312,7 @@ export function installPaneAgentIdentity(session: ConnectPanePtySession): void {
       session.visibleForegroundSamplePending = false
       session.visibleForegroundSampleSettled = false
       visibleForegroundSampler.noteCommandBinding()
+      shellReturn.commandStarted(session.commandInferredPaneAgent !== null)
       // Typed aliases may widen confirmation timing but cannot supply routing evidence.
       session.paneForegroundAgentTracker.onCommandStarted(session.commandInferredPaneAgent)
     },

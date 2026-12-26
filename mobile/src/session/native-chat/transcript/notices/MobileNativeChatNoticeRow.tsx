@@ -60,10 +60,7 @@ import { MobileNativeChatNoticeDisclosure } from './MobileNativeChatNoticeDisclo
 import { MobileNativeChatSessionDivider } from './MobileNativeChatSessionDivider'
 import { mobileNativeChatSessionContinuation } from './mobile-native-chat-boundary-notice'
 import { MobileNativeChatContextHandoffRow } from './MobileNativeChatContextHandoffRow'
-import {
-  mobileNativeChatResurrectAction,
-  mobileNativeChatResurrectionNote
-} from '../../status/mobile-native-chat-resurrection-copy'
+import { mobileNativeChatResurrectionCard } from '../../status/mobile-native-chat-resurrection-copy'
 import { intlLocaleFor } from '../../../../i18n/ui-intl-locale'
 import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
 
@@ -217,7 +214,7 @@ export function MobileNativeChatNoticeRow({
       return <MobileNativeChatAutomaticSwitchDivider look={look} fontScale={fontScale} />
     case 'forked-from': {
       const { sourceName, sourceSessionId } = look
-      return (
+      const divider = (
         // No label on the row: it would replace the text and hide the source link from screen readers.
         <View style={mobileNativeChatDividerStyles.divider}>
           <Text style={[mobileNativeChatDividerStyles.dividerLabel, dividerType(fontScale)]}>
@@ -235,6 +232,16 @@ export function MobileNativeChatNoticeRow({
             )}
           </Text>
         </View>
+      )
+      return look.sourceKeepsSchedules ? (
+        <View style={mobileNativeChatDividerStyles.boundary}>
+          {divider}
+          <Text style={[mobileNativeChatDividerStyles.sub, dividerType(fontScale)]}>
+            {copy.forkedFromSchedules}
+          </Text>
+        </View>
+      ) : (
+        divider
       )
     }
     case 'command-output':
@@ -344,9 +351,7 @@ export function MobileNativeChatNoticeRow({
         continuation !== undefined &&
         notice.orcaStop?.turnItemId !== undefined &&
         notice.orcaStop.turnItemId === continuation.offeredTurnItemId
-      const down =
-        cardId !== undefined && names.resurrection?.rowId === cardId ? names.resurrection : null
-      const resurrect = down ? mobileNativeChatResurrectAction(t, down) : null
+      const down = mobileNativeChatResurrectionCard(t, locale, names, cardId)
       const verify = muted
         ? null
         : antigravityVerificationAction(notice, look.tone, names.agentName, t)
@@ -366,7 +371,7 @@ export function MobileNativeChatNoticeRow({
               onPress: signIn.onPress,
               accessibilityHint: signIn.hint
             }
-          : (resurrect ?? verify?.action ?? null)
+          : (down?.action ?? verify?.action ?? null)
       const details = detail || payload ? diagnosticString : null
       if (!look.tone && !action && !details && !signedIn) {
         return <MobileNativeChatQuietNotice {...quiet}>{shownText}</MobileNativeChatQuietNotice>
@@ -386,13 +391,7 @@ export function MobileNativeChatNoticeRow({
           muted={muted}
           text={shownText}
           action={action}
-          actionNote={
-            down
-              ? mobileNativeChatResurrectionNote(t, locale, down, names.agentName)
-              : verify && action === verify.action
-                ? verify.site
-                : null
-          }
+          actionNote={down ? down.note : verify && action === verify.action ? verify.site : null}
           details={details}
           fontScale={fontScale}
           onLongPress={onLongPress}

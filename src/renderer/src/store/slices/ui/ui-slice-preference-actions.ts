@@ -266,6 +266,9 @@ export function createUiPreferenceActions(set: AppStoreSet, get: AppStoreGet): P
 
     agentDashboardDrawerOpen: false,
     setAgentDashboardDrawerOpen: (open) => set({ agentDashboardDrawerOpen: open }),
+    agentDashboardDialogWorktreeId: null,
+    setAgentDashboardDialogWorktreeId: (worktreeId) =>
+      set({ agentDashboardDialogWorktreeId: worktreeId }),
     statusBarVisible: true,
     setStatusBarVisible: (v) => {
       window.api.ui.set({ statusBarVisible: v }).catch(console.error)
@@ -319,11 +322,6 @@ function toggleMutedEntry(current: Record<string, boolean>, key: string): Record
   if (!key) {
     return current
   }
-  const next = { ...current }
-  if (current[key] !== true) {
-    next[key] = true
-  } else {
-    delete next[key]
-  }
-  return next
+  const { [key]: muted, ...rest } = current
+  return muted === true ? rest : { ...current, [key]: true }
 }

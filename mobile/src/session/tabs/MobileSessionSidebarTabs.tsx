@@ -1,3 +1,4 @@
+import type { MobileSessionGroups } from '../mobile-session-groups'
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Pressable, Text, View, type HostInstance } from 'react-native'
 import { MotionView } from '../../components/motion/css-transition'
@@ -28,7 +29,6 @@ import {
   type MobileSessionTabStop
 } from './MobileSessionTabStopConfirm'
 import { sidebarRowStylesSheet } from './MobileSessionSidebarRow'
-import type { MobileSessionController } from '../use-mobile-session-controller'
 
 type Entry = MobileSessionTabEntry<MobileSessionTabRow>
 
@@ -49,8 +49,8 @@ export const MobileSessionSidebarTabs = memo(function MobileSessionSidebarTabs({
   keepsRunningOnClose,
   onCurrentLayout
 }: {
-  activeSessionTabId: MobileSessionController['activeSessionTabId']
-  handleCloseSessionTab: MobileSessionController['handleCloseSessionTab']
+  activeSessionTabId: MobileSessionGroups['tabState']['activeSessionTabId']
+  handleCloseSessionTab: MobileSessionGroups['closeActions']['handleCloseSessionTab']
   tabs: readonly MobileSessionTabSummary[]
   drag: MobileSessionSidebarDrag
   /** Moves a desktop tab on the host; false when it refused, which puts the row back. */

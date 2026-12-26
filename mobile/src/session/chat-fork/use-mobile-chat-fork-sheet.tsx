@@ -7,6 +7,7 @@ import type { ExecutionHostId } from '../../../../src/shared/execution-host/exec
 import type { NativeChatMessage } from '../../../../src/shared/native-chat/native-chat-types'
 import { useRpcClientContext } from '../../transport/connection/client-context'
 import type { MobileNativeChatFork } from '../native-chat/history/mobile-native-chat-fork-contract'
+import { resolveMobileNativeChatSessionId } from '../native-chat/conversation/mobile-native-chat-eligibility'
 import { useOpenMobileSession } from '../use-open-mobile-session'
 import { chatForkCopy } from './chat-fork-copy'
 import { runChatFork, type ChatForkRunDeps, type ChatForkRunTarget } from './chat-fork-run'
@@ -14,7 +15,7 @@ import type { ChatForkPreset } from './chat-fork-selection'
 import {
   chatForkRecapOf,
   chatForkSheetSource,
-  type ChatForkSheetController
+  type ChatForkController
 } from './chat-fork-sheet-source'
 import { useChatForkShellHandoff } from './use-chat-fork-shell-handoff'
 import { MobileChatForkSheet } from './MobileChatForkSheet'
@@ -26,9 +27,9 @@ type SheetRequest = { message: NativeChatMessage; preset: ChatForkPreset; visibl
 /** The open chat's Fork sheet: which response it forks from, and the run its Fork button starts. */
 export function useMobileChatForkSheet(input: {
   fork: MobileNativeChatFork
-  controller: ChatForkSheetController
+  controller: ChatForkController
   /** Read at the press: the controller is rebuilt each render. */
-  latestController: RefObject<ChatForkSheetController>
+  latestController: RefObject<ChatForkController>
   createFork: ChatForkRunDeps['createFork']
   createWorktreeFork: ChatForkRunDeps['createWorktreeFork']
   executionHost: ExecutionHostId | undefined
@@ -70,6 +71,13 @@ export function useMobileChatForkSheet(input: {
       retry?: () => void
     ): Promise<void> => {
       const current = latestController.current
+      // The chat it was asked from may have left the screen while the sheet was up.
+      if (
+        resolveMobileNativeChatSessionId(current.selection.activeSessionTab) !== forkFrom.sessionId
+      ) {
+        current.feedback.showToast(chatForkCopy.notOnScreen(), 4000)
+        return
+      }
       busyRef.current = true
       // The sheet closes at once and the fork runs behind it; toasts say how it goes.
       const closed = new Promise<void>((resolve) => {
@@ -77,7 +85,7 @@ export function useMobileChatForkSheet(input: {
         setTimeout(resolve, SHEET_CLOSE_FALLBACK_MS)
       })
       close()
-      current.showToast(chatForkCopy.forking(TUI_AGENT_DISPLAY_NAMES[agent]), 3000)
+      current.feedback.showToast(chatForkCopy.forking(TUI_AGENT_DISPLAY_NAMES[agent]), 3000)
       // A new worktree asks its branch in an Alert, which iOS drops while the sheet's Modal closes.
       if (target.workspace.kind === 'new') {
         await closed
@@ -85,11 +93,11 @@ export function useMobileChatForkSheet(input: {
       try {
         await runChatFork(
           {
-            client: current.client,
-            hostId: current.hostId,
-            worktreeId: current.worktreeId,
+            client: current.connection.client,
+            hostId: current.route.hostId,
+            worktreeId: current.route.worktreeId,
             agent,
-            terminal: current.activeSessionTab?.type === 'terminal',
+            terminal: current.selection.activeSessionTab?.type === 'terminal',
             recap: chatForkRecapOf(current, agent)
           },
           {
@@ -101,18 +109,18 @@ export function useMobileChatForkSheet(input: {
               const now = latestController.current
               if (
                 mounted.current &&
-                now.worktreeId === current.worktreeId &&
-                now.activeSessionTab?.id === current.activeSessionTab?.id
+                now.route.worktreeId === current.route.worktreeId &&
+                now.selection.activeSessionTab?.id === current.selection.activeSessionTab?.id
               ) {
                 openMobileSession({ hostId, worktreeId, name })
               }
             },
             onProgress: (step) => {
               if (step) {
-                current.showToast(step, 3000)
+                current.feedback.showToast(step, 3000)
               }
             },
-            showToast: current.showToast
+            showToast: current.feedback.showToast
           },
           target,
           forkFrom,
@@ -121,7 +129,10 @@ export function useMobileChatForkSheet(input: {
       } catch (error) {
         // runChatFork reports its own launch outcomes; a throw past it is a plain failure.
         const detail = error instanceof Error ? error.message.trim() : ''
-        current.showToast(chatForkCopy.failed(TUI_AGENT_DISPLAY_NAMES[target.agent], detail), 4000)
+        current.feedback.showToast(
+          chatForkCopy.failed(TUI_AGENT_DISPLAY_NAMES[target.agent], detail),
+          4000
+        )
       } finally {
         busyRef.current = false
       }
@@ -147,7 +158,7 @@ export function useMobileChatForkSheet(input: {
     (target: ChatForkRunTarget) => {
       const current = latestController.current
       const message = request?.message
-      const agent = current.nativeChatController.nativeChatAgent
+      const agent = current.nativeChat.nativeChatController.nativeChatAgent
       if (!message || busyRef.current || !agent || !isTuiAgent(agent)) {
         return
       }
@@ -160,7 +171,7 @@ export function useMobileChatForkSheet(input: {
       )
       if (!started) {
         close()
-        current.showToast(chatForkCopy.notNow(), 3000)
+        current.feedback.showToast(chatForkCopy.notNow(), 3000)
       }
     },
     [close, fork, latestController, request, runHere]

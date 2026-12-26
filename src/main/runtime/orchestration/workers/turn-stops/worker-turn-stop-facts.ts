@@ -37,13 +37,14 @@ export type WorkerQuietWaitFacts = {
 export function workerTurnStopPayload(
   db: OrchestrationDb,
   dispatchId: string,
-  stop: Pick<WorkerTurnStop, 'from' | 'reason' | 'requestError' | 'approval'>
+  stop: Pick<WorkerTurnStop, 'from' | 'reason' | 'requestError' | 'approval' | 'closedBy'>
 ): Record<string, unknown> {
   return {
     dispatchId,
     handle: stop.from,
     ...(stop.requestError ? stop.requestError.facts : { stopReason: stop.reason }),
     ...usageLimitAccountFacts(db, dispatchId, stop.requestError?.kind),
+    ...(stop.closedBy ? { closedBy: stop.closedBy } : {}),
     ...(stop.approval ? { approval: stop.approval } : {})
   }
 }

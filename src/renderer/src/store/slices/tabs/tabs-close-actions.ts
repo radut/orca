@@ -34,6 +34,7 @@ import { omitRecordKeys } from '../worktrees/teardown/record-key-omission'
 import { closedTabAttentionAndMute, withoutTabMutes } from './closed-tab-notification-mutes'
 import { removeTabsAttention } from '../workspace-attention/subject-attention-transitions'
 import { settleAttentionRemovedBy } from '../workspace-attention/attention-removal-follow-up'
+import { isWslMovedFolderChat } from '../../repos/wsl-moved-folder-chats'
 import { closeContentTabThroughLayoutOwner } from './content-tab-close-through-layout-owner'
 import { isEditorTabContentType } from '../editor/tabs/editor-tab-content-type'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
@@ -119,8 +120,9 @@ export function createTabsCloseActions(
             tabId: tab.id,
             provisional,
             layoutOwner: state,
-            // Main's frames draw this machine's chats, so main opens it again.
+            // Main's frames draw this machine's chats, so main opens it again; not a moved folder's.
             ...(target.kind === 'local' &&
+            !isWslMovedFolderChat(state.wslMovedProjects, worktreeId, tab) &&
             tab.agentSessionAgent &&
             isTuiAgent(tab.agentSessionAgent)
               ? { reopen: reopenChatTab(worktreeId, tab.entityId, tab.agentSessionAgent) }
@@ -265,13 +267,7 @@ export function createTabsCloseActions(
                     get,
                     // The tab is gone by now, so its chat's pane address is named here.
                     () =>
-                      set((current) =>
-                        closedTabAttentionAndMute(
-                          current,
-                          tabId,
-                          closedChatPaneTabIds(current, tab)
-                        )
-                      ),
+                      set((s) => closedTabAttentionAndMute(s, tabId, closedChatPaneTabIds(s, tab))),
                     { before: state }
                   )
                 }

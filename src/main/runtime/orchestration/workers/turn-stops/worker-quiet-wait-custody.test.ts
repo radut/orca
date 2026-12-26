@@ -66,8 +66,8 @@ function session(): OrcaSessionId {
 
 /** The chat worker's open Dispatch, addressed by its Orca session. */
 function startChatDispatch(host: QuietWaitHost): string {
-  return host.db.createDispatchContext({
-    taskId: host.db.createTask({ spec: 'soak the rig', runId: host.runId }).id,
+  return host.db.dispatches.createDispatchContext({
+    taskId: host.db.tasks.createTask({ spec: 'soak the rig', runId: host.runId }).id,
     assigneeHandle: formatOrcaSessionAddress(session()),
     creator: { kind: 'system' },
     maxDepth: Number.MAX_SAFE_INTEGER
@@ -288,7 +288,7 @@ describe('a chat worker whose turn ends silently in a background wait', () => {
 
   it('sends after a restart the notice whose send failed before it', async () => {
     silentChatTurn('claude')
-    const insert = vi.spyOn(host.db, 'insertMessage').mockImplementationOnce(() => {
+    const insert = vi.spyOn(host.db.messages, 'insertMessage').mockImplementationOnce(() => {
       throw new Error('SQLITE_BUSY')
     })
     host.advanceTo(GRACE_END)

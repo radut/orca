@@ -21,7 +21,10 @@ import { TelemetryFirstLaunchSurface } from '../components/onboarding/telemetry/
 import { ZoomOverlay } from './chrome/ZoomOverlay'
 import { HistorySwipeIndicator } from './chrome/HistorySwipeIndicator'
 import { WindowDropHighlightOverlay } from './chrome/WindowDropHighlightOverlay'
+import { WslHostSetAsideDialogHost } from '../components/wsl-host-set-aside/WslHostSetAsideDialogHost'
+import { SidebarModalHost } from '../components/sidebar/SidebarModalHost'
 import { WslMoveDialogHost } from '../components/wsl-move/WslMoveDialog'
+import { WslMoveTypingLockDialog } from '../components/wsl-move/WslMoveTypingLockDialog'
 import { AppDialogHosts } from './root-surfaces/AppDialogHosts'
 import { OrcaYamlTrustDialogHost } from '../components/sidebar/workspace-creation/hook-trust/OrcaYamlTrustDialogHost'
 import { MacosUpdateRequirementHost } from '../components/macos-update-requirement/MacosUpdateRequirementHost'
@@ -46,7 +49,6 @@ import * as surfaceSettings from './root-surfaces/app-root-surface-settings'
 import { VoiceControlSurface } from '../components/voice-control/VoiceControlSurface'
 import type { FloatingWorkspacePanelState } from '../components/floating-terminal/workspace/use-floating-workspace-panel'
 import type { OnboardingGate } from './startup/use-onboarding-and-feature-tips'
-
 import {
   AddProjectFromFolderDialog,
   AddRepoDialog,
@@ -103,14 +105,9 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
   const persistedUIReady = useAppStoreKey('persistedUIReady')
   useWorkspaceDialogPreloads(persistedUIReady)
   const petVisible = useAppStoreKey('petVisible')
-  const shouldMountUpdateCard = useAppStoreKey('updateStatus', (updateStatus) =>
-    shouldMountUpdateCardForStatus(updateStatus)
-  )
+  const shouldMountUpdateCard = useAppStoreKey('updateStatus', shouldMountUpdateCardForStatus)
   const activeContextualTourId = useAppStoreKey('activeContextualTourId')
-  const hasSshCredentialRequest = useAppStoreKey(
-    'sshCredentialQueue',
-    (sshCredentialQueue) => sshCredentialQueue.length > 0
-  )
+  const hasSshCredentialRequest = useAppStoreKey('sshCredentialQueue', (q) => q.length > 0)
   const remoteServerUpdateDialogOpen = useAppStoreKey('remoteServerUpdateDialogOpen')
 
   return (
@@ -184,8 +181,12 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
             <NativeChatAccountUsageDialog />
           </ModalBoundary>
         ) : null}
+        <ModalBoundary boundaryId="modal.sidebar" resetKey={activeModal}>
+          <SidebarModalHost />
+        </ModalBoundary>
         {/* Own store, not activeModal: another modal must never evict a running move. */}
         <WslMoveDialogHost />
+        <WslHostSetAsideDialogHost />
         {/* Opened by toast, SSH host row and terminal pane. */}
         {activeModal === 'node-dist-mirror' ? (
           <ModalBoundary boundaryId="modal.node-dist-mirror" resetKey>
@@ -292,6 +293,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
         onboardingVisible={onboardingGate.shouldRender}
       />
       <PluginInstallTrustDialogHost />
+      <WslMoveTypingLockDialog />
       {/* Mount once per session; the internal gate selects pre-telemetry users. */}
       <OverlayBoundary boundaryId="overlay.telemetry-first-launch" resetKey={telemetryOptedIn}>
         <TelemetryFirstLaunchSurface />

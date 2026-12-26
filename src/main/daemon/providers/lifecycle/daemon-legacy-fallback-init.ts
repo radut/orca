@@ -1,5 +1,5 @@
 import { rebindLocalProviderListeners } from '../../../ipc/pty/provider/listener-lifecycle'
-import { getLocalPtyProvider } from '../../../ipc/pty/provider/registry'
+import { getLocalPtyProvider } from '../../../providers/pty/registry'
 import { releaseDaemonAdoptionLease } from '../../launch/daemon-endpoint-adoption'
 import {
   clearSeveredDaemon,
@@ -25,6 +25,7 @@ import { getDaemonHistoryDir } from '../../launch/daemon-launch-paths'
 import { checkDaemonHealth } from '../../health/daemon-health'
 import { createCurrentDaemonAdapter } from './daemon-current-adapter'
 import { DegradedDaemonPtyProvider } from '../routing/degraded-daemon-pty-provider'
+import type { DaemonSpawnProbeVerdict } from '../routing/degraded-daemon-fresh-spawn-routing'
 import {
   createSeveredDaemonController,
   hasSeveredDaemonBeenReplaced
@@ -35,11 +36,18 @@ export function probeCurrentDaemonCanSpawn(
   info: DaemonConnectionInfo,
   runtimeDir: string,
   quarantine: DaemonProcessHandle['quarantine']
-): () => Promise<boolean> {
-  return async () =>
-    (quarantine !== 'host-image-severed' ||
-      hasSeveredDaemonBeenReplaced(getDaemonPidPath(runtimeDir))) &&
-    (await checkDaemonHealth(info.socketPath, info.tokenPath)) === 'healthy'
+): () => Promise<DaemonSpawnProbeVerdict> {
+  return async () => {
+    const health = await checkDaemonHealth(info.socketPath, info.tokenPath)
+    if (health === 'unreachable') {
+      return health
+    }
+    return health === 'healthy' &&
+      (quarantine !== 'host-image-severed' ||
+        hasSeveredDaemonBeenReplaced(getDaemonPidPath(runtimeDir)))
+      ? 'healthy'
+      : 'cannot-spawn'
+  }
 }
 
 export type LegacyFallbackScope = {
@@ -94,7 +102,7 @@ export type TryInstallLegacyFallbackOnCurrentFailureInput = {
   newSpawner: DaemonSpawner
   newAdapter: DaemonPtyAdapter
   quarantine?: DaemonProcessHandle['quarantine']
-  probeCurrentDaemonSpawn: () => Promise<boolean>
+  probeCurrentDaemonSpawn: () => Promise<DaemonSpawnProbeVerdict>
 }
 
 /** Keeps live legacy daemon sessions when the current daemon cannot start or take its lease; false when canceled. */
@@ -125,11 +133,11 @@ export async function tryInstallLegacyFallbackOnCurrentFailure(
     fallback: getLocalPtyProvider(),
     currentAvailable: false,
     probeCurrentDaemonSpawn: async () => {
-      const canSpawn = await input.probeCurrentDaemonSpawn()
-      if (canSpawn) {
-        input.newAdapter.rearmAfterDisconnectOnly?.()
+      const verdict = await input.probeCurrentDaemonSpawn()
+      if (verdict === 'healthy') {
+        input.newAdapter.rearmAfterDisconnectOnly()
       }
-      return canSpawn
+      return verdict
     }
   })
   try {

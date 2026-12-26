@@ -8,6 +8,8 @@ import type { ProjectWindowScope } from './project-window-scope'
 
 /** What a reader adds over the inputs: the desktop window's transient reveals and cards, and either side's Bots listing. */
 export type SidebarFeedWindowExtras = {
+  /** From rankSidebarFeedDoneLane, held like the rank it is planned with. */
+  doneLaneOrder?: readonly string[]
   forcedVisibleWorktreeIds?: readonly string[]
   /** The active workspace's host identity: listed while active even when the filters hide it. */
   forcedVisibleWorktreeIdentities?: readonly string[]

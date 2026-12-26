@@ -6,7 +6,7 @@ import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { isWorkerFleetOn } from '../../runtime/orchestration/federation/worker-fleet-switch'
 import { subscribeFleetEvents } from '../../runtime/orchestration/fleet-dashboard/fleet-event-bus'
 import type { FleetEventKind } from '../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
-import { BOT_NAME_MAX_LENGTH, BotNameSchema } from '../../../shared/bots/bot-record-schemas'
+import { BOT_NAME_MAX_LENGTH, BotNameSchema } from '../../../shared/bots/core/bot-record-schemas'
 import {
   HOST_BOT_COPY_RUNS_KEPT,
   HOST_BOT_COPY_SPECIALTY_MAX,
@@ -21,7 +21,7 @@ import {
   type CachedPairedBotRoster,
   type PairedBotRosterCache,
   type PairedBotServers
-} from '../paired-bot-rosters'
+} from '../hosts/paired-bot-rosters'
 import { saveHostBotRead, type HostBotRead } from './host-bot-copy-store'
 
 const READ_TIMEOUT_MS = 8_000

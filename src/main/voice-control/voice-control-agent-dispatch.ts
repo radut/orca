@@ -9,6 +9,7 @@ import { sendAgentTurn } from '../runtime/orchestration/turn-delivery/send-agent
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import type { VoiceRosterEntry } from './voice-control-roster'
 import { VOICE_CONTROL_HANDLE } from './voice-control-participant'
+import { errorMessage } from '../../shared/errors/error-message'
 
 /**
  * Sends the user's spoken message into one terminal agent as a full dispatch: task row →
@@ -65,13 +66,13 @@ function prepareVoiceDispatch(
   }
 ): { preamble: string; dispatchId: string; title: string } {
   const title = args.message.slice(0, 80)
-  const task = db.createTask({
+  const task = db.tasks.createTask({
     spec: args.message,
     runId: args.runId,
     taskTitle: title,
     displayName: args.spokenName
   })
-  const dispatch = db.createDispatchContext({
+  const dispatch = db.dispatches.createDispatchContext({
     taskId: task.id,
     assigneeHandle: args.handle,
     ...(args.paneKey !== undefined ? { assigneePaneKey: args.paneKey } : {}),
@@ -195,7 +196,7 @@ export async function launchVoiceAgentInWorktree(
   } catch (error) {
     return {
       kind: 'unreachable',
-      reason: error instanceof Error ? error.message : String(error)
+      reason: errorMessage(error)
     }
   }
   return { kind: 'launched', handle }

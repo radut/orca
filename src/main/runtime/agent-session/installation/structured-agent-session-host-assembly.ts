@@ -45,6 +45,7 @@ import type { CatalogOwner } from '../model-catalog/structured-agent-model-catal
 import type { StructuredAgentSessionRuntimeDeps } from './structured-agent-session-runtime-contract'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { observePRWatchCommittedRows } from '../lifecycle/pr-watch-runtime'
+import { wslMovedChatCheckpointFolder } from '../../../persistence/moving-wsl-projects/desktop-state/wsl-moved-chat-record-lookup'
 import { createHostSidecarPromptSuggestions } from '../../../native-chat/prompt-suggestions/structured-prompt-suggestion-host-factory'
 
 export async function installOnJournal(
@@ -114,6 +115,7 @@ export async function installOnJournal(
     probeOwner: createStructuredAgentSessionOwnerProbe(deps.hostId),
     probeOwners: createStructuredAgentSessionOwnerProbes(deps.hostId),
     resolveWorkspacePath: deps.resolveWorkspacePath,
+    checkpointFolder: wslMovedChatCheckpointFolder,
     ...(deps.createWorkspacePathResolver
       ? { createWorkspacePathResolver: deps.createWorkspacePathResolver }
       : {}),
@@ -186,6 +188,7 @@ export async function installOnJournal(
     const delivery = deps.attentionDelivery
     installed.subscribeTurnCompletions({
       id: 'host-attention-delivery',
+      userNotifications: true,
       includePrompts: true,
       emit: (event) => {
         if (event.type === 'end') {
@@ -215,8 +218,7 @@ export async function installOnJournal(
   let stopAccountRecovery: (() => void) | undefined
   let stopTurnAttention: (() => void) | undefined
   let stopChatFileSweep: (() => void) | undefined
-  let stopCommands: (() => void) | undefined
-  let detachCatalog: (() => void) | undefined
+  let stopCommands: (() => void) | undefined, detachCatalog: (() => void) | undefined
   const stopOwnedWork = (): Promise<void> => {
     stopAccountRecovery?.()
     stopCodexProofPruning()
@@ -244,6 +246,7 @@ export async function installOnJournal(
       const onTurnAttention = turnAttention.onTurnAttention
       stopTurnAttention = installed.subscribeTurnCompletions({
         id: 'host-turn-attention',
+        routeWorkerPrompt: (event) => onTurnAttention(event, installed.readStatusSummary),
         includePrompts: true,
         emit: (event) => onTurnAttention(event, installed.readStatusSummary)
       })

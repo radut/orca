@@ -10,7 +10,7 @@ import {
   subscribeAgentLoginSwitches
 } from '../../../agent-logins/agent-login-slot-registry'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
-import { agyUsageLimitAccounts } from '../../../antigravity/agy-usage-limit-accounts'
+import { agyUsageLimitAccounts } from '../../../antigravity/accounts/agy-usage-limit-accounts'
 import { restartIdleAgyChats } from '../../rpc/methods/accounts/antigravity-chat-backend'
 import type { usageLimitAccountSources } from './usage-limit-account-usage'
 

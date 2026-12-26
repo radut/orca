@@ -4,6 +4,7 @@ import type { KeybindingOverrides } from '../../../../shared/keybindings/types'
 import type { MainKeyInput } from '../../../../shared/keybindings/main-key-input'
 import { useAppStore } from '@/store/index'
 import { getShortcutPlatform } from './shortcut-platform'
+import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 
 export type IndexShortcutAction = 'workspace.selectByIndex' | 'tab.selectByIndex'
 export type IndexShortcutHints = Readonly<Record<IndexShortcutAction, boolean>>
@@ -13,7 +14,10 @@ type HeldModifiers = Pick<KeyboardEvent, 'metaKey' | 'ctrlKey' | 'altKey' | 'shi
 // Why a delay: a quick Cmd+C or Ctrl+click must not flash numbers over the sidebar and the tabs.
 const SHOW_DELAY_MS = 400
 const MODIFIER_KEYS = new Set(['Meta', 'Control', 'Alt', 'Shift', 'OS'])
-const DIGIT_KEY = /^Digit[1-9]$/
+// A digit by its physical row position or its typed character (numpad), as the shared digit matcher accepts.
+function isDigitKey({ code, key }: { code: string; key: string }): boolean {
+  return /^Digit[1-9]$/.test(code) || /^[1-9]$/.test(key)
+}
 const HIDDEN: IndexShortcutHints = { 'workspace.selectByIndex': false, 'tab.selectByIndex': false }
 
 /** Which "select 1–9" shortcuts the held modifiers would fire with a digit, from the user's own bindings. */
@@ -33,9 +37,11 @@ export function heldIndexShortcutActions(
   }
   const fires = (action: IndexShortcutAction): boolean =>
     matchKeybindingDigitIndex(action, input, platform, keybindings) !== null
+  const workspace = fires('workspace.selectByIndex')
+  // A chord bound to both jumps workspaces, as main resolves it, so only that one is advertised.
   return {
-    'workspace.selectByIndex': fires('workspace.selectByIndex'),
-    'tab.selectByIndex': fires('tab.selectByIndex')
+    'workspace.selectByIndex': workspace,
+    'tab.selectByIndex': !workspace && fires('tab.selectByIndex')
   }
 }
 
@@ -98,7 +104,7 @@ function onModifiersChanged(event: KeyboardEvent): void {
 function onKeyDown(event: KeyboardEvent): void {
   if (MODIFIER_KEYS.has(event.key)) {
     onModifiersChanged(event)
-  } else if (!DIGIT_KEY.test(event.code)) {
+  } else if (!isDigitKey(event)) {
     // Why digits keep the hints: the user is stepping through numbers with the modifier still held.
     hide()
   }
@@ -134,7 +140,7 @@ function releaseUnheld(held: HeldModifiers): void {
 function onMainKeyInput(input: MainKeyInput): void {
   if (input.type === 'modifierUp') {
     releaseUnheld(input.held)
-  } else if (!DIGIT_KEY.test(input.code)) {
+  } else if (!isDigitKey(input)) {
     hide()
   }
 }
@@ -170,6 +176,10 @@ function detach(): void {
 }
 
 function subscribe(listener: () => void): () => void {
+  // The paired web client routes no digit jumps, so its hints would advertise keys that do nothing.
+  if (isPairedWebClientWindow()) {
+    return () => {}
+  }
   if (listeners.size === 0) {
     attach()
   }

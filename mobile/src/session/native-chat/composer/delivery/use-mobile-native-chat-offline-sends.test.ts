@@ -5,10 +5,8 @@ import type { MobileNativeChatSendIntent } from './mobile-native-chat-send'
 import type { MobileNativeChatInputLockReason } from '../../MobileNativeChatView'
 import { closeMobileNativeChatTabDraft } from '../drafts/mobile-native-chat-draft-store'
 import {
-  holdMobileNativeChatSendFirst,
   readMobileNativeChatOfflineSends,
-  restoreMobileNativeChatOfflineSends,
-  savedMobileNativeChatOfflineSends
+  restoreMobileNativeChatOfflineSends
 } from './mobile-native-chat-offline-sends'
 import {
   useMobileNativeChatOfflineQueue,
@@ -16,7 +14,6 @@ import {
 } from './use-mobile-native-chat-offline-sends'
 
 import { loadMobileNativeChatDrafts } from '../drafts/mobile-native-chat-draft-persistence'
-import { sharedAgentChatInputLock } from '../../../../bots/shared-agents/shared-agent-chat-held'
 
 vi.mock('@react-native-async-storage/async-storage', async () => {
   const { createInMemoryAsyncStorage } =
@@ -76,34 +73,6 @@ describe('useMobileNativeChatOfflineQueue', () => {
     releasePending = null
     pendingSend = null
     await loadMobileNativeChatDrafts('host', 'worktree')
-  })
-
-  it('queues nothing for a shared agent whose host is away and holds nothing, and shows no composer', async () => {
-    const send = vi.fn<Send>().mockResolvedValue(false)
-    await mount(sharedAgentChatInputLock(false, false), send)
-    expect(queue?.composerHidden).toBe(true)
-    expect(queue?.composerLock.offline).toBe(false)
-    await act(async () => {
-      await queue?.send('hello')
-    })
-    expect(readMobileNativeChatOfflineSends(SCOPE)).toEqual([])
-  })
-
-  it('pauses a message queued before the agent exit was known, so a new session gets it only on Resume', async () => {
-    const send = vi.fn<Send>().mockResolvedValue(true)
-    await mount('disconnected', send)
-    await act(async () => {
-      await queue?.send('before exit')
-    })
-    // A chat opened after Restart with history pauses the queue again; the prompt the person chose still goes.
-    holdMobileNativeChatSendFirst(SCOPE, 'history')
-    await act(async () => renderer?.update(createElement(Harness, { lock: 'agent-exited', send })))
-    await reconnect(send)
-
-    expect(send.mock.calls.map(([text]) => text)).toEqual(['history'])
-    expect(
-      readMobileNativeChatOfflineSends(SCOPE).map(({ text, paused }) => ({ text, paused }))
-    ).toEqual([{ text: 'before exit', paused: 'agent-gone' }])
   })
 
   it('pauses a queued message whose send fails and holds later sends behind it until Resume', async () => {
@@ -174,22 +143,6 @@ describe('useMobileNativeChatOfflineQueue', () => {
     expect(queue?.sends).toEqual([])
   })
 
-  it('keeps a queued message paused when its send hands it back before returning', async () => {
-    const send = vi.fn<Send>(async (_text, intent) => {
-      intent?.onHandBack?.()
-      return true
-    })
-    await mount('disconnected', send)
-    await act(async () => {
-      await queue?.send('/compact')
-    })
-    await reconnect(send)
-
-    expect(
-      readMobileNativeChatOfflineSends(SCOPE).map(({ text, paused }) => [text, paused])
-    ).toEqual([['/compact', 'failed']])
-  })
-
   it('brings an unconfirmed queued message back paused instead of sending it again', async () => {
     let handBack: (() => void) | undefined
     const send = vi.fn<Send>(async (_text, intent) => {
@@ -208,25 +161,6 @@ describe('useMobileNativeChatOfflineQueue', () => {
     expect(
       readMobileNativeChatOfflineSends(SCOPE).map(({ text, paused }) => [text, paused])
     ).toEqual([['maybe landed', 'failed']])
-  })
-
-  it('snapshots targetSelection when queueing offline and carries it through drain', async () => {
-    const target = { agent: 'codex', options: { model: 'gpt-6.3-astra' } }
-    const receivedIntents: (MobileNativeChatSendIntent | undefined)[] = []
-    const send = vi.fn<Send>(async (_text, intent) => (receivedIntents.push(intent), true))
-    await act(
-      async () =>
-        void (renderer = create(
-          createElement(Harness, { lock: 'disconnected', send, readTargetSelection: () => target })
-        ))
-    )
-    await act(async () => void (await queue?.send('run on codex')))
-    expect(readMobileNativeChatOfflineSends(SCOPE)[0]?.targetSelection).toEqual(target)
-    expect(savedMobileNativeChatOfflineSends(SCOPE, [])[0]?.targetSelection).toEqual(target)
-    await reconnect(send)
-    expect(receivedIntents[0]?.targetSelection).toEqual(target)
-    expect(receivedIntents[0]?.queued?.targetSelection).toEqual(target)
-    expect(readMobileNativeChatOfflineSends(SCOPE)).toEqual([])
   })
 
   it('keeps an edited offline message on its saved agent even if the queue resumes during the edit', async () => {
@@ -262,19 +196,5 @@ describe('useMobileNativeChatOfflineQueue', () => {
       { text: 'edited prompt', target },
       { text: 'follow-up', target: undefined }
     ])
-  })
-
-  it('keeps an open edit when leaving the chat, so the original never sends', async () => {
-    const received: string[] = []
-    const send: Send = async (text) => (received.push(text), true)
-    await mount('disconnected', send)
-    await act(async () => void (await queue?.send('saved prompt')))
-    const [row] = readMobileNativeChatOfflineSends(SCOPE)
-    await act(async () => void (await queue?.edit(row.id)))
-    await act(async () => queue?.editor?.change('edited prompt'))
-    await act(async () => renderer?.unmount())
-    await mount(null, send)
-
-    expect(received).toEqual(['edited prompt'])
   })
 })

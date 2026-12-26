@@ -1,5 +1,5 @@
 import type Database from '../../sqlite/sync-database'
-import type { JournalRetiredHead } from './journal-sql-database-read-types'
+import type { JournalRetiredHead } from './chat-reads/journal-sql-database-read-types'
 
 /** One page of chats waiting to retire, up to the highest key pending when the pass began. */
 export function readJournalRetiredHeads(

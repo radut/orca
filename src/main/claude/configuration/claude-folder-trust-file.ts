@@ -15,26 +15,20 @@ import { toClaudeTrustKey, type ClaudeTrustPathStyle } from './claude-trust-key'
 export {
   claudeGlobalConfigCandidates,
   resolveClaudeGlobalConfigFile,
-  shouldPreferLegacyClaudeConfig,
-  type ClaudeConfigFileStat
+  shouldPreferLegacyClaudeConfig
 } from './claude-folder-trust-file-async'
 
 export type { ClaudeTrustPathStyle }
 export { toClaudeTrustKey }
 
-export type ClaudeFolderTrustOutcome =
-  | 'granted'
-  | 'unchanged'
-  | 'missing-config'
-  | 'locked'
-  | 'unreadable'
+type ClaudeFolderTrustOutcome = 'granted' | 'unchanged' | 'missing-config' | 'locked' | 'unreadable'
 
-export type ClaudeGlobalConfigChange =
+type ClaudeGlobalConfigChange =
   | { kind: 'unchanged' }
   | { kind: 'refuse' }
   | { kind: 'changed'; config: Record<string, unknown> }
 
-export function applyClaudeFolderTrust(
+function applyClaudeFolderTrust(
   config: Record<string, unknown>,
   folderKeys: readonly string[]
 ): ClaudeGlobalConfigChange {
@@ -152,9 +146,7 @@ export async function grantClaudeFolderTrust(args: {
   return outcome === 'updated' ? 'granted' : outcome
 }
 
-export type ClaudeGlobalConfigUpdateOutcome =
-  | Exclude<ClaudeFolderTrustOutcome, 'granted'>
-  | 'updated'
+type ClaudeGlobalConfigUpdateOutcome = Exclude<ClaudeFolderTrustOutcome, 'granted'> | 'updated'
 
 /** Keep change pure: it runs before locking and again against the latest config under the lock. */
 export function updateClaudeGlobalConfig(

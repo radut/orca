@@ -6,7 +6,11 @@ import {
 import type { Store } from '../../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { AutomationService } from '../automation-service'
-import { createRunTerminalRetention, type RunTerminalRetention } from './run-terminal-retention'
+import {
+  createRunTerminalRetention,
+  type RunTerminalRetention,
+  type RunTerminalRetentionDeps
+} from './run-terminal-retention'
 import { runPaneKeepsRunPty, runTabWasFocused } from './run-terminal-workspace-session'
 import { keptRunOutcome, observeRunSession, recordRunSession } from './runtime-run-session-state'
 import { readTerminalSnapshot } from '../observation/runtime-terminal-run-observer'
@@ -54,6 +58,18 @@ export function createRuntimeRunTerminalRetention(
     findAutomation
   ) => automationRunChats(runtime, findAutomation, (id) => store.listAutomationRuns(id))
 ): RunTerminalRetention {
+  const terminalClientUse: RunTerminalRetentionDeps['terminalClientUse'] = (run) => {
+    if (runTabWasFocused(runtime, run)) {
+      return 'used'
+    }
+    return run.terminalPtyId ? runtime.readTerminalClientUse(run.terminalPtyId) : 'unknown'
+  }
+  const runPaneHoldsLiveWork = (run: AutomationRun): boolean =>
+    !!run.terminalPaneKey &&
+    runtime
+      .getAgentStatusRowsForPane(run.terminalPaneKey)
+      .some((row) => !row.providerSessionOnly && row.state !== 'done')
+
   const findAutomation = (automationId: string): Automation | undefined =>
     store.listAutomations().find((automation) => automation.id === automationId)
   const chats = chatsOf(findAutomation)
@@ -87,14 +103,29 @@ export function createRuntimeRunTerminalRetention(
       return false
     }
     try {
-      const sleep = await runtime.sleepTerminalsForWorktree(`id:${run.workspaceId}`, {
+      const worktree = `id:${run.workspaceId}`
+      const sleep = await runtime.sleepTerminalsForWorktree(worktree, {
         soleLivePtyId: ptyId,
         stillWanted
       })
-      // A retry may find no live PTYs if an earlier sleep stopped the process before failing.
+      // A retry may find no live PTYs if an earlier sleep stopped the process before failing;
+      // that is this sleep's close only while its guard still wants it.
+      if (sleep.livePtyIds.length === 0) {
+        return stillWanted?.() !== false
+      }
       return (
-        sleep.livePtyIds.length === 0 ||
-        (sleep.stoppedPtyIds.includes(ptyId) && !sleep.remainingLivePtyIds?.includes(ptyId))
+        (sleep.stoppedPtyIds.includes(ptyId) && !sleep.remainingLivePtyIds?.includes(ptyId)) ||
+        // Another live terminal keeps the workspace awake: only the run's own terminal sleeps.
+        (sleep.stoppedPtyIds.length === 0 &&
+          sleep.livePtyIds.includes(ptyId) &&
+          (await runtime.sleepTerminalBesideOthers(
+            worktree,
+            ptyId,
+            () =>
+              terminalClientUse(run) === 'unused' &&
+              !runPaneHoldsLiveWork(run) &&
+              (stillWanted?.() ?? true)
+          )))
       )
     } catch (error) {
       console.error('[automations] could not sleep a run workspace:', error)
@@ -185,20 +216,11 @@ export function createRuntimeRunTerminalRetention(
     },
     recordRunSession: (run, session, closed, keepPane) =>
       recordRunSession(service, run, session, closed, keepPane),
-    terminalClientUse: (run) => {
-      if (runTabWasFocused(runtime, run)) {
-        return 'used'
-      }
-      return run.terminalPtyId ? runtime.readTerminalClientUse(run.terminalPtyId) : 'unknown'
-    },
+    terminalClientUse,
     runTerminalAlive: (run) =>
       isChatRun(run) ? chats.open(run) : runOwnHandle(runtime, run) !== null,
     runPaneKept: (run) => !isChatRun(run) && runPaneKeepsRunPty(runtime, run),
-    runPaneHoldsLiveWork: (run) =>
-      !!run.terminalPaneKey &&
-      runtime
-        .getAgentStatusRowsForPane(run.terminalPaneKey)
-        .some((row) => !row.providerSessionOnly && row.state !== 'done'),
+    runPaneHoldsLiveWork,
     shellAloneAtPrompt: (run) =>
       run.terminalPtyId
         ? runtime.confirmTerminalShellAlone(run.terminalPtyId)

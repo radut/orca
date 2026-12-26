@@ -1,14 +1,15 @@
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 
-/** The tab snapshot with the pane's row no longer naming its stopped terminal, as the saved layout
- *  already does; null when nothing named it. */
-export function withoutStoppedPaneTerminal(
-  snapshot: RuntimeMobileSessionTabsSnapshot | undefined,
-  pane: { tabId: string; leafId: string; ptyId: string }
+/** The terminal service refuses to reattach a terminal it was told to kill, so the pane's row
+ *  stops naming it, as the saved layout already does. Null when no row names it. */
+export function withoutStoppedTerminal(
+  snapshot: RuntimeMobileSessionTabsSnapshot,
+  tabId: string,
+  leafId: string,
+  ptyId: string
 ): RuntimeMobileSessionTabsSnapshot | null {
-  const { tabId, leafId, ptyId } = pane
   let changed = false
-  const tabs = snapshot?.tabs.map((tab) => {
+  const tabs = snapshot.tabs.map((tab) => {
     if (tab.type !== 'terminal' || tab.parentTabId !== tabId) {
       return tab
     }
@@ -26,5 +27,5 @@ export function withoutStoppedPaneTerminal(
       ...(layout && inLayout ? { parentLayout: { ...layout, ptyIdsByLeafId } } : {})
     }
   })
-  return snapshot && tabs && changed ? { ...snapshot, tabs } : null
+  return changed ? { ...snapshot, tabs } : null
 }

@@ -8,7 +8,7 @@ import { activateWebRuntimeSessionTab } from '@/runtime/web-session-tabs-sync/ac
 import { isWebRuntimeSessionActive } from '@/runtime/web-session-tabs-sync/identity/web-runtime-session-environment'
 import { cancelPendingBotThreadOpen } from '@/lib/agent-session/open/bot-thread-open-lifecycle'
 import { cancelPendingChatOpen } from '@/lib/agent-session/open/chat-open-intent'
-import { readHomeBotLookup } from '@/components/bots/bot-home-tab-order'
+import { readHomeBotLookup } from '@/components/bots/home-chat/bot-home-tab-order'
 import { activateStructuredAgentSessionTab } from '@/lib/agent-session/structured-agent-session-tab-activation'
 import {
   withBotHomeFirstTabIds,
@@ -68,7 +68,7 @@ export function resolveTabNumberShortcutTarget(
   return tabById.get(orderedIds[index] ?? '') ?? null
 }
 
-/** The 1–9 digit whose tab shortcut reaches this tab (unified or entity id), if any. */
+/** The 1–9 digit whose tab shortcut reaches this unified tab, if any; split copies share an entity id. */
 export function tabNumberShortcutDigit(
   state: TabNumberShortcutState,
   tabId: string,
@@ -79,7 +79,7 @@ export function tabNumberShortcutDigit(
     if (!target) {
       return undefined
     }
-    if (target.id === tabId || target.entityId === tabId) {
+    if (target.id === tabId) {
       return String(index + 1)
     }
   }

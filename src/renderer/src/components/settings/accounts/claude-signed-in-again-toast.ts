@@ -39,3 +39,28 @@ export function showClaudeSignedInAgainToast(
     }
   )
 }
+
+/** After an add or a switch: `switched` names the account the next Claude launch leaves. */
+export function showClaudeAccountUpdatedToast(
+  switched: { before: ClaudeRateLimitAccountsState; previousActiveAccountId: string | null } | null,
+  after: { next: ClaudeRateLimitAccountsState; nextActiveAccountId: string | null }
+): void {
+  toast.info(
+    translate('auto.components.settings.AccountsPane.f921d32606', 'Claude account updated.'),
+    {
+      description: switched
+        ? translate(
+            'accounts.claude.nextLaunch',
+            '{{value0}} → {{value1}}. The next Claude terminal you start uses it. Running Claude terminals keep their account.',
+            {
+              value0: getClaudeAccountLabel(switched.before, switched.previousActiveAccountId),
+              value1: getClaudeAccountLabel(after.next, after.nextActiveAccountId)
+            }
+          )
+        : translate(
+            'accounts.claude.added',
+            'Account added. Select it to use it for the next Claude you start.'
+          )
+    }
+  )
+}

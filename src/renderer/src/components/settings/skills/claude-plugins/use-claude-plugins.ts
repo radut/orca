@@ -12,6 +12,7 @@ import {
   runClaudePluginAction,
   runtimeTargetSupportsClaudePlugins
 } from '@/runtime/skills/claude-plugins/claude-plugins-client'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 export type ClaudePluginsLoad =
   | { state: 'loading' }
@@ -31,7 +32,7 @@ export type ClaudePluginsController = {
 }
 
 function messageOf(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
+  return errorMessage(cause)
 }
 
 /** A finished change reaches skill lists once the host rescans its plugin folders. */

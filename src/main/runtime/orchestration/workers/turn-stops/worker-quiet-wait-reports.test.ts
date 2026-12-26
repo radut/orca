@@ -142,7 +142,7 @@ describe('a terminal worker whose turn ends in a background wait', () => {
 
   it('counts a worker_done Orca rejected as the worker’s last report', () => {
     silentTurn(() => {
-      host.db.insertMessage({
+      host.db.messages.insertMessage({
         from: HANDLE,
         to: 'term_elsewhere',
         subject: 'Done.',
@@ -164,7 +164,7 @@ describe('a terminal worker whose turn ends in a background wait', () => {
   it('does not count mail that never reached the coordinator', () => {
     silentTurn(() => {
       vi.setSystemTime(TURN_END)
-      host.db.insertMessage({
+      host.db.messages.insertMessage({
         from: `dispatch:${host.dispatchId}`,
         to: 'term_peer',
         subject: 'Soak running.',
@@ -193,7 +193,7 @@ describe('a terminal worker whose turn ends in a background wait', () => {
 
   it('notices a silent wait after an earlier turn replied in thread to the latest coordinator mail', () => {
     vi.setSystemTime(TURN_END - 40 * MINUTE)
-    const asked = host.db.insertMessage({
+    const asked = host.db.messages.insertMessage({
       from: 'term_coordinator',
       to: `dispatch:${host.dispatchId}`,
       subject: 'Which rig?',
@@ -203,7 +203,7 @@ describe('a terminal worker whose turn ends in a background wait', () => {
     })
     host.stampWrites()
     vi.setSystemTime(TURN_END - 38 * MINUTE)
-    host.db.insertMessage({
+    host.db.messages.insertMessage({
       from: `dispatch:${host.dispatchId}`,
       to: `run:${host.runId}`,
       subject: 'Rig 3.',
@@ -250,7 +250,7 @@ describe('a terminal worker whose turn ends in a background wait', () => {
     vi.setSystemTime(TURN_END + 5 * MINUTE)
     observeWorker(
       host.db,
-      { kind: 'local', dispatch: host.db.getDispatchContextById(host.dispatchId)! },
+      { kind: 'local', dispatch: host.db.dispatches.getDispatchContextById(host.dispatchId)! },
       {
         presence: 'gone',
         fence: 'exit:1',
@@ -264,7 +264,10 @@ describe('a terminal worker whose turn ends in a background wait', () => {
   })
 
   const closedDispatches: [string, (h: QuietWaitHost) => void][] = [
-    ['completed (its worker_done was accepted)', (h) => h.db.completeDispatch(h.dispatchId)],
+    [
+      'completed (its worker_done was accepted)',
+      (h) => h.db.dispatchCompletion.completeDispatch(h.dispatchId)
+    ],
     [
       'is still starting',
       (h) =>
@@ -325,7 +328,7 @@ describe('a terminal worker whose turn ends in a background wait', () => {
     expect(host.timers.filter((t) => !t.cancelled).map((t) => t.at)).toEqual([GRACE_END])
 
     // The first send rolls back; the retry a minute later stores exactly one notice.
-    const insert = vi.spyOn(host.db, 'insertMessage').mockImplementationOnce(() => {
+    const insert = vi.spyOn(host.db.messages, 'insertMessage').mockImplementationOnce(() => {
       throw new Error('SQLITE_BUSY')
     })
     host.advanceTo(GRACE_END)
@@ -399,7 +402,7 @@ describe('a terminal worker whose turn ends in a background wait', () => {
       )
       .run(PANE)
     // The pane runs the paired worker: no local Dispatch claims it.
-    host.db.completeDispatch(host.dispatchId)
+    host.db.dispatchCompletion.completeDispatch(host.dispatchId)
     silentTurn()
     host.advanceTo(GRACE_END)
     await host.restart({ [PANE]: heldRow(TURN_END) }, 'incarnation_1')

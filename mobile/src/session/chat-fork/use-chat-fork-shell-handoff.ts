@@ -8,7 +8,7 @@ import type { ChatForkPreset } from './chat-fork-selection'
 import {
   chatForkRecapOf,
   chatForkSheetSource,
-  type ChatForkSheetController
+  type ChatForkController
 } from './chat-fork-sheet-source'
 import {
   chatForkShellParams,
@@ -22,7 +22,7 @@ import { callBridgeChatFork } from '../../mobile-web-shell/bridge/native-capabil
  *  sheet serves (the app itself, or a shell without the verb). */
 export function useChatForkShellHandoff(input: {
   fork: MobileNativeChatFork
-  latestController: RefObject<ChatForkSheetController>
+  latestController: RefObject<ChatForkController>
   executionHost: ExecutionHostId | undefined
   runHere: ChatForkRunHere
 }): ((message: NativeChatMessage, preset: ChatForkPreset) => void) | null {
@@ -49,12 +49,12 @@ export function useChatForkShellHandoff(input: {
             await settleShellAnswer(answer, source, forkFrom, {
               copyOffered: fork.copyOffered,
               runHere,
-              showToast: current.showToast,
+              showToast: current.feedback.showToast,
               retry
             })
           } catch (error) {
             const detail = error instanceof Error ? error.message.trim() : ''
-            current.showToast(
+            current.feedback.showToast(
               chatForkCopy.failed(TUI_AGENT_DISPLAY_NAMES[source.agent], detail),
               4000
             )
@@ -63,7 +63,7 @@ export function useChatForkShellHandoff(input: {
         'recap'
       )
       if (!started) {
-        current.showToast(chatForkCopy.notNow(), 3000)
+        current.feedback.showToast(chatForkCopy.notNow(), 3000)
       }
     },
     [call, executionHost, fork, latestController, runHere]

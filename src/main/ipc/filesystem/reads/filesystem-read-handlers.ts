@@ -6,7 +6,6 @@ import {
   validatePathExistenceBatch,
   type PathExistenceResult
 } from '../../../../shared/file-access/path-existence-batch'
-import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { readdir, stat } from 'node:fs/promises'
 import { statWithoutArchiveLock } from '../../../filesystem/asar-transparent-fs'
@@ -31,10 +30,7 @@ import { buildReadDirErrorBreadcrumb, type ReadDirThrowSite } from './readdir-er
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 import { registerFilesystemChunkReadHandler } from './filesystem-chunk-read-handler'
 import { grantRemoteFilePreview, readLocalFilePreview } from '../../../media/media-preview-protocol'
-import {
-  readPreviewGrantRange,
-  type PreviewRangeRequest
-} from '../../../media/preview-grant-range-read'
+import { readPreviewGrantRange } from '../../../media/preview-grant-range-read'
 import { windowsFsPath } from '../../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { explainRefusedReadDir } from './refused-read-dir-error'
 import {
@@ -51,7 +47,7 @@ import {
 
 export function registerFilesystemReadHandlers(
   context: FilesystemHandlerContext,
-  ipc: IpcHandleRegistrar = ipcMain
+  ipc: IpcHandleRegistrar
 ): void {
   registerFilesystemChunkReadHandler(context, ipc)
   registerSymlinkReadHandlers(context, ipc)
@@ -155,8 +151,10 @@ export function registerFilesystemReadHandlers(
     }
   )
 
-  ipc.handle('fs:readPreviewRange', (event, args: PreviewRangeRequest) =>
-    readPreviewGrantRange(event.sender, args)
+  ipc.handle(
+    'fs:readPreviewRange',
+    (event, args: { url: string; offset: number; length: number }) =>
+      readPreviewGrantRange(event.sender, String(args?.url), args?.offset, args?.length)
   )
 
   ipc.handle('fs:grantRuntimeFilePreview', (event, args: unknown) => {
@@ -245,12 +243,12 @@ export function registerFilesystemReadHandlers(
   ipc.handle(
     'fs:saveConvertedImage',
     async (
-      _event,
+      event,
       args: { name: string; bytes: Uint8Array; destination: ConvertedImageDestination }
     ) => {
-      const { saveConvertedAgentImage } =
+      const { saveConvertedImageForSender } =
         await import('../../../native-chat/image-conversion/converted-agent-image-save')
-      return saveConvertedAgentImage(args)
+      return saveConvertedImageForSender(event.sender, args)
     }
   )
   ipc.handle('fs:discardConvertedImages', async (_event, paths: unknown) => {

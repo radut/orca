@@ -24,7 +24,7 @@ import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translat
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import type { RegionalDateTimeFormat } from '../../../../../shared/i18n/regional-date-time-format'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
-import { requestBrowserFocus } from '../host-guest/input/browser-focus'
+import { requestBrowserFocus } from '@/lib/browser/navigation/browser-focus'
 import type { BrowserPageDocLocation } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import { startOfLocalDay } from '../../../../../shared/automations/scheduling/automation-cron-occurrence'
 import { formatKeybinding } from '../../../../../shared/keybindings/formatting'

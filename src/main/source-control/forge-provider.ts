@@ -31,7 +31,7 @@ export type ForgeProviderRepositoryContext = HostedReviewExecutionOptions & {
   executionHostId: ExecutionHostId
 }
 
-export type ForgeReviewForBranchInput = ForgeProviderRepositoryContext & {
+type ForgeReviewForBranchInput = ForgeProviderRepositoryContext & {
   branch: string
   creationBaseBranch?: string
   linkedReviewNumber?: number | null
@@ -41,7 +41,7 @@ export type ForgeReviewForBranchInput = ForgeProviderRepositoryContext & {
   userRefresh?: boolean
 }
 
-export type ForgeReviewByNumberInput = ForgeProviderRepositoryContext & {
+type ForgeReviewByNumberInput = ForgeProviderRepositoryContext & {
   number: number
 }
 
@@ -304,7 +304,3 @@ export const FORGE_PROVIDERS = [
   azureDevOpsForgeProvider,
   giteaForgeProvider
 ] as const satisfies readonly ForgeProvider[]
-
-export function getForgeProviderById(id: ForgeProviderId): ForgeProvider {
-  return FORGE_PROVIDERS.find((provider) => provider.id === id) ?? gitHubForgeProvider
-}

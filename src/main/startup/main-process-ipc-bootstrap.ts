@@ -112,7 +112,7 @@ export function registerMainProcessIpcHandlers(): void {
         environmentId: await resolvePortShareEnvironment(portShare)
       }
     }
-    const { areHostBotsEnabled } = await import('../bots/bot-team-policy')
+    const { areHostBotsEnabled } = await import('../bots/access/bot-team-policy')
     // Bots off: the link only brings Orca forward.
     if (!areHostBotsEnabled(state.store?.getSettings())) {
       state.deepLinks.discardConnectorLinks()
@@ -139,7 +139,7 @@ export function registerMainProcessIpcHandlers(): void {
     if (!state.store) {
       return { kind: 'missing' }
     }
-    const { openBotDeepLink } = await import('../bots/bot-deep-link-open')
+    const { openBotDeepLink } = await import('../bots/links/bot-deep-link-open')
     return openBotDeepLink(state.store, link, async (sessionId) => {
       if (!state.core.runtime) {
         return []

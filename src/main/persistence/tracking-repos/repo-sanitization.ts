@@ -7,6 +7,7 @@ import {
   sanitizeAgentSandboxPolicy,
   type AgentSandboxPolicy
 } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
+import { normalizeProjectDefaultTuiAgent } from '../../../shared/agent-launch/choices/default-agent-settings'
 import type { RepoProjectHostSetupMethod } from '../../../shared/project/project-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { editorFormatterSchema } from '../../../shared/editor/formatting/editor-formatter'
@@ -54,17 +55,22 @@ export function sanitizeGitRemoteIdentity(value: unknown): GitRemoteIdentity | n
   if (!value || typeof value !== 'object') {
     return undefined
   }
-  const candidate = value as {
+  const candidate: {
     canonicalKey?: unknown
     remoteName?: unknown
     remoteUrl?: unknown
-  }
+    webOrigin?: unknown
+  } = value
   const canonicalKey =
     typeof candidate.canonicalKey === 'string' ? candidate.canonicalKey.trim() : ''
   const remoteName = typeof candidate.remoteName === 'string' ? candidate.remoteName.trim() : ''
   const remoteUrl = typeof candidate.remoteUrl === 'string' ? candidate.remoteUrl.trim() : ''
+  const webOrigin =
+    typeof candidate.webOrigin === 'string' && /^https?:\/\/[^/\\@?#\s]+$/.test(candidate.webOrigin)
+      ? candidate.webOrigin
+      : undefined
   return canonicalKey && remoteName && remoteUrl
-    ? { canonicalKey, remoteName, remoteUrl }
+    ? { canonicalKey, remoteName, remoteUrl, ...(webOrigin ? { webOrigin } : {}) }
     : undefined
 }
 
@@ -102,6 +108,7 @@ export function sanitizeRepoUpdatesForPersistence<
     browserProfileId?: string | null
     agentWorkspaceTrust?: Repo['agentWorkspaceTrust'] | null
     agentSandbox?: AgentSandboxPolicy | null
+    defaultTuiAgent?: Repo['defaultTuiAgent'] | null
   }
 >(updates: T): T {
   const sanitized = { ...updates }
@@ -206,6 +213,14 @@ export function sanitizeRepoUpdatesForPersistence<
   for (const field of REPO_AGENT_ACCOUNT_FIELDS) {
     if (field in sanitized && normalizeRepoAgentAccountId(sanitized[field]) === undefined) {
       delete sanitized[field]
+    }
+  }
+  if ('defaultTuiAgent' in sanitized && sanitized.defaultTuiAgent != null) {
+    const agent = normalizeProjectDefaultTuiAgent(sanitized.defaultTuiAgent)
+    if (agent === undefined) {
+      delete sanitized.defaultTuiAgent
+    } else {
+      sanitized.defaultTuiAgent = agent
     }
   }
   // Null explicitly clears ghAccount; only malformed shapes are discarded.

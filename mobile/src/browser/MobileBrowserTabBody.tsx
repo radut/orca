@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { MobileBrowserPane } from './MobileBrowserPane'
 import { MobileBrowserSurface } from './MobileBrowserSurface'
 import { MobileBrowserClientHostState } from './pane-view/MobileBrowserClientHostState'
-import type { MobileCreateBrowser } from '../session/mobile-session-content-create-types'
+import type { MobileCreateBrowserRef } from '../session/mobile-browser-create-types'
 import { useRouteRelaysCapability } from '../worktree/execution-hosts/workspace-server-context'
 import { BROWSER_CLIENT_PAGE_PHONE_SCREENSHOT_RUNTIME_CAPABILITY } from '../../../src/shared/browser/runtime/browser-runtime-capabilities'
 
@@ -10,7 +10,7 @@ type Props = ComponentProps<typeof MobileBrowserPane> & {
   // Given, the phone may draw the page itself through this host instead of streaming it.
   hostId?: string
   // Opens a server tab; a desktop-drawn page offers Load here through it.
-  createBrowserRef?: { readonly current: MobileCreateBrowser | null }
+  createBrowserRef?: { readonly current: MobileCreateBrowserRef | null }
 }
 
 /** The streamed page, or which desktop draws it when the host can't stream it to this phone. */
@@ -33,7 +33,8 @@ export function MobileBrowserTabBody({ hostId, createBrowserRef, ...props }: Pro
         canLoadHere={props.hostSupport.clientPageLoadHere}
         createBrowser={
           createBrowserRef
-            ? (...args) => createBrowserRef.current?.(...args) ?? Promise.resolve(false)
+            ? (url, profileId, loadFrom) =>
+                createBrowserRef.current?.(url, { profileId, loadFrom }) ?? Promise.resolve(false)
             : undefined
         }
         bottomInset={props.bottomInset}

@@ -1,7 +1,6 @@
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { NativeChatPromptSuggestionSettingsSlice } from '../../../shared/native-chat/settings/native-chat-appearance-settings'
 import type { RuntimeStoreFleetSettings } from './runtime-store-fleet-settings'
-import type { VoiceSettings } from '../../../shared/speech/speech-types'
 
 /** The settings the runtime reads through RuntimeStore.getSettings(). */
 export type RuntimeStoreSettings = Partial<
@@ -126,7 +125,7 @@ export type RuntimeStoreSettings = Partial<
   mobileEmulatorEnabled?: boolean
   mobileEmulatorDefaultDeviceUdid?: string | null
   machineName?: GlobalSettings['machineName']
-  voice?: VoiceSettings
+  voice?: GlobalSettings['voice']
   claudeAgentTeamsMode?: GlobalSettings['claudeAgentTeamsMode']
   claudeAccountSwitchRunningSessions?: GlobalSettings['claudeAccountSwitchRunningSessions']
   antigravityAccountSwitchRunningSessions?: GlobalSettings['antigravityAccountSwitchRunningSessions']
@@ -145,7 +144,6 @@ export type RuntimeStoreSettings = Partial<
   nativeChatPermissionMode?: GlobalSettings['nativeChatPermissionMode']
   nativeChatQueueFollowUps?: GlobalSettings['nativeChatQueueFollowUps']
   botFollowUps?: GlobalSettings['botFollowUps']
-  nativeChatCiResultLines?: GlobalSettings['nativeChatCiResultLines']
   nativeChatAutoContinueAfterUsageLimit?: GlobalSettings['nativeChatAutoContinueAfterUsageLimit']
   nativeChatIdleStopMinutes?: GlobalSettings['nativeChatIdleStopMinutes']
   nativeChatLowMemoryHoldMib?: GlobalSettings['nativeChatLowMemoryHoldMib']
@@ -166,4 +164,5 @@ export type RuntimeStoreSettings = Partial<
   sourceControlAi?: GlobalSettings['sourceControlAi']
   commitMessageAi?: GlobalSettings['commitMessageAi']
 } & NativeChatPromptSuggestionSettingsSlice &
+  Pick<GlobalSettings, 'nativeChatCiResultLines' | 'nativeChatLinkBareGitHubReferences'> &
   RuntimeStoreFleetSettings

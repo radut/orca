@@ -1,11 +1,14 @@
 import { app, dialog } from 'electron'
-import { prepareEarlyMainUiLanguage, translateMain } from '../i18n/main-i18n'
+import { hasAppEnvironment, setAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { ElectronAppEnvironment } from '../host/electron-app-environment'
+import { translateMain } from '../i18n/main-i18n'
+import { prepareEarlyDesktopUiLanguage } from '../i18n/early-desktop-ui-language'
 import { formatProfileStateStartupFailure } from '../persistence/profile-state/startup/profile-state-startup-failure'
 import { isBackgroundLaunch } from '../window/activation/foreground-activation-policy'
 import { mainProcessState as state } from './main-process-state'
 import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '../../shared/app-lifecycle/launch/single-instance-exit-code'
 import { errorMessage } from '../../shared/errors/error-message'
-import { setJournalRetirementDesktop } from '../native-chat/agent-session-journal/journal-legacy-retirement-desktop'
+import { setJournalRetirementDesktop } from '../native-chat/agent-session-journal/legacy-retirement/journal-legacy-retirement-desktop'
 import { acquireDesktopProfileInstanceLock } from './profile-startup/desktop-profile-instance-lock'
 
 /** False when orcad holds the profile; unlike a second desktop, nothing else would say why. */
@@ -52,9 +55,12 @@ export function handleMainProcessPreflightFailure(error: unknown, exitCode = 1):
   }
   if (process.platform === 'linux' && shouldShowDialog) {
     try {
+      if (!hasAppEnvironment()) {
+        setAppEnvironment(new ElectronAppEnvironment())
+      }
       void app
         .whenReady()
-        .then(prepareEarlyMainUiLanguage)
+        .then(prepareEarlyDesktopUiLanguage)
         .then(showDialogAndExit, () => app.exit(exitCode))
     } catch {
       app.exit(exitCode)

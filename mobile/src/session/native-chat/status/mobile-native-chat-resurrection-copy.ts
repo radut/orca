@@ -78,3 +78,18 @@ export function mobileNativeChatResurrectAction(
     )
   }
 }
+
+/** The Resurrect now button and its note, on the error row of a chat whose agent is down. */
+export function mobileNativeChatResurrectionCard(
+  t: Translate,
+  locale: string,
+  names: { resurrection?: MobileNativeChatResurrection | null; agentName?: string },
+  cardId: string | undefined
+): { action: MobileNativeChatCardAction | null; note: string } | null {
+  const view = names.resurrection
+  if (!view || cardId === undefined || view.rowId !== cardId) {
+    return null
+  }
+  const note = mobileNativeChatResurrectionNote(t, locale, view, names.agentName)
+  return { action: mobileNativeChatResurrectAction(t, view), note }
+}

@@ -36,7 +36,7 @@ export function isWorktreeActive(
 }
 
 // Older hosts omit the main-worktree flag; use the legacy branch heuristic.
-export function guessDefaultBranchWorkspace(w: Worktree): boolean {
+function guessDefaultBranchWorkspace(w: Worktree): boolean {
   if (w.isMainWorktree !== undefined) {
     return w.isMainWorktree && w.branch.trim() !== ''
   }
@@ -49,14 +49,20 @@ export function guessDefaultBranchWorkspace(w: Worktree): boolean {
 export function phoneHiddenRowChecks(
   repoHostIdByRepoId: ReadonlyMap<string, ExecutionHostId>,
   hiddenProjects: HiddenProjects
-): { isHidden: (w: Worktree) => boolean; isFolderProjectAnchor?: (w: Worktree) => boolean } {
+): {
+  isHidden: (w: Worktree) => boolean
+  isShownDefaultBranch: (w: Worktree) => boolean
+  isFolderProjectAnchor?: (w: Worktree) => boolean
+} {
   const rowRef = (w: Worktree): HiddenProjectRowRef => ({
     repoId: w.repoId,
     hostId: w.hostId ?? repoHostIdByRepoId.get(w.repoId)
   })
   const { isFolderProjectAnchor } = hiddenProjects
+  const isHidden = (w: Worktree) => hiddenProjects.isRowHidden(rowRef(w))
   return {
-    isHidden: (w) => hiddenProjects.isRowHidden(rowRef(w)),
+    isHidden,
+    isShownDefaultBranch: (w) => isDefaultBranchRow(w) && !isHidden(w),
     ...(isFolderProjectAnchor
       ? { isFolderProjectAnchor: (w: Worktree) => isFolderProjectAnchor(rowRef(w)) }
       : {})
@@ -94,6 +100,10 @@ function hiddenWorkspacePredicate(
   return (w) => isHidden(w) && !isListedByFolderParent(getWorktreeRowIdentity(w))
 }
 
+function isDefaultBranchRow(w: Worktree): boolean {
+  return w.defaultBranch ?? guessDefaultBranchWorkspace(w)
+}
+
 function phoneRowFacts(
   worktrees: readonly Worktree[],
   repoHostIdByRepoId: ReadonlyMap<string, ExecutionHostId>,
@@ -114,7 +124,7 @@ function phoneRowFacts(
     repoId: (w) => w.repoId,
     hostId: (w) => resolveWorktreeHostId(w, repoHostIdByRepoId),
     isOtherClient: (w) => w.desktopOtherClient === true,
-    isDefaultBranch: (w) => w.defaultBranch ?? guessDefaultBranchWorkspace(w),
+    isDefaultBranch: isDefaultBranchRow,
     isAutomationCreated: (w) => w.automationCreated === true,
     isCliCreated: (w) => w.cliCreated === true,
     isDetachedHead: (w) => w.detachedHead === true,
@@ -224,11 +234,6 @@ export function filterWorktreesForSearch(
     filterHiddenIdentities: new Set(hiddenMatches.map(getWorktreeRowIdentity))
   }
 }
-
-export function filterWorktrees(...args: Parameters<typeof filterWorktreesForSearch>): Worktree[] {
-  return filterWorktreesForSearch(...args).rows
-}
-
 /** Tags the listed rows the filters hide (see filterWorktreesForSearch). */
 export function withFilterHiddenTags<Item extends WorkspaceListItem>(
   items: Item[],

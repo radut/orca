@@ -4,6 +4,7 @@ import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-c
 import { AGENT_SESSION_MCP_RUNTIME_CAPABILITY } from '../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import { useMemo, type Dispatch, type SetStateAction } from 'react'
 import { dispatchStructuredAgentSessionComposerCommand } from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
+import { structuredAgentSessionComposerSnapshot } from '../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 import { localizeStructuredComposerOutcome } from '@/components/native-chat/composer/submit/structured-composer-command-error-text'
 import {
   structuredAgentAcceptsImages,
@@ -142,12 +143,10 @@ export function useNativeChatStructuredComposerTransport(args: {
     (props.target.kind === 'local' || remoteManagesMcp)
   const mcpTray = useNativeChatMcpTray(props.sessionId, props.isVisible)
   // Only hosts that answer agentSession.reloadSkills list the capability.
-  const reloadsSkills = hostAgent?.capabilities.reloadSkills === true
+  const reloadTarget = hostAgent?.capabilities.reloadSkills === true ? props.target : null
   const { fork, sideChat } = forks
   // Turned off while one shows: the read restarts without asking, and this hides what it held.
-  const showsPromptSuggestions = useAppStoreKey('settings', (settings) =>
-    nativeChatShowsPromptSuggestions(settings)
-  )
+  const showsPromptSuggestions = useAppStoreKey('settings', nativeChatShowsPromptSuggestions)
   return useMemo((): NativeChatStructuredComposerTransport => {
     const threadGoal = controller.threadGoal
     const mcpPanel = managesMcp
@@ -175,9 +174,7 @@ export function useNativeChatStructuredComposerTransport(args: {
             }
           : undefined,
       mcpPanel,
-      reloadSkills: reloadsSkills
-        ? nativeChatSkillReloadCommand(props.target, props.sessionId, controller.refreshCommands)
-        : undefined,
+      reloadSkills: nativeChatSkillReloadCommand(reloadTarget, props.sessionId, controller),
       fork: nativeChatForkCommand({ fork, sideChat }, controller.isWorking, props.agent),
       ...(worktreeId && transportEnabled && canSaveNativeChatMarkdown()
         ? {
@@ -226,7 +223,10 @@ export function useNativeChatStructuredComposerTransport(args: {
           text,
           {
             agent: props.agent,
-            snapshot: controller.optionSnapshot,
+            snapshot: structuredAgentSessionComposerSnapshot(
+              controller.optionSnapshot,
+              harnessSwitch?.pickedTargetSelection !== undefined
+            ),
             invokeAction: async (id) => {
               setOptionPickerRequest({ id, consume: () => setOptionPickerRequest(null) })
               return true
@@ -291,7 +291,7 @@ export function useNativeChatStructuredComposerTransport(args: {
     controller,
     managesMcp,
     mcpTray,
-    reloadsSkills,
+    reloadTarget,
     fork,
     sideChat,
     worktreeId,

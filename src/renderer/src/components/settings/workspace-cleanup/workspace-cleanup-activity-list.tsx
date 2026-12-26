@@ -297,7 +297,7 @@ function RemovedRow({
     }
     setRestore('running')
     try {
-      const result = await callRuntimeRpc<{ warning?: string }>(
+      const result = await callRuntimeRpc(
         owner,
         'worktree.restore',
         {

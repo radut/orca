@@ -23,7 +23,7 @@ import {
 } from '../../../../../shared/bots/host-bot-copy'
 import type { BotCreateParams } from '../../../../../shared/rpc-contract/bots-params'
 import { useRunsOnChoices } from '../../automations/authoring/use-runs-on-choices'
-import { botErrorMessage } from '../bot-presentation'
+import { botErrorMessage } from '../core/bot-presentation'
 import {
   HostBotHistoryList,
   hostBotCopyKey,
@@ -31,8 +31,6 @@ import {
   type HostBotMoveTarget
 } from './HostBotHistoryList'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-
-type HostCopiesReply = { hosts: HostBotCopyHost[] }
 
 /** The copies this coordinator keeps of gone hosts' bots; null until read. `reload` reads again. */
 export function useGoneHostBotCopies(enabled: boolean): {
@@ -48,12 +46,7 @@ export function useGoneHostBotCopies(enabled: boolean): {
       return
     }
     let live = true
-    callRuntimeRpc<HostCopiesReply>(
-      ownBotHost().target,
-      'bots.hostCopies.list',
-      {},
-      { background: true }
-    )
+    callRuntimeRpc(ownBotHost().target, 'bots.hostCopies.list', {}, { background: true })
       .then((reply) => {
         if (live) {
           setHosts(reply.hosts.filter((host) => host.gone))
@@ -211,7 +204,7 @@ export function HostBotHistoryDialog({
       return
     }
     setBusyBotKey(hostBotCopyKey(copy))
-    callRuntimeRpc<{ bot: { name: string } }>(ownBotHost().target, 'bots.hostCopies.revive', {
+    callRuntimeRpc(ownBotHost().target, 'bots.hostCopies.revive', {
       environmentId: copy.environmentId,
       botId: copy.botId,
       ...(target.to ? { to: target.to } : {})

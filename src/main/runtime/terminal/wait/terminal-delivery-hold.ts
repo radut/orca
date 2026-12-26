@@ -1,58 +1,32 @@
 import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
-import { agentComposerHoldsUnsentText } from '../input/agent-composer-unsent-text'
+import {
+  agentComposerHoldsTextAtCursor,
+  agentComposerHoldsUnsentText
+} from '../input/agent-composer-unsent-text'
 import type { TerminalRunFactsRegister } from '../lifecycle/terminal-run-facts'
 import type { RuntimeHeadlessTerminal } from '../records/runtime-terminal-state-records'
 import type { AntigravityDeliveryScreenHold } from './antigravity-mail-screen-guard'
 import { USER_INPUT_HOLD_CAP_MS } from './claude-open-dialog-hold'
-import { TUI_IDLE_QUIESCENCE_MS } from './terminal-idle-policy'
 
 // Hold briefly after a live keystroke so notices never flush mid-word before the echo renders.
 const ACTIVE_TYPING_HOLD_MS = 1500
 
-/** A person typing a few seconds ago may be mid-word in a composer the draft reader can't see (#14832). */
-const TYPING_PAUSE_HOLD_MS = 5000
-
-/** How much longer delivery waits for the person's typing pause; 0 when it may go now. Mail sent
- *  through the agent's own prompt channel is never typed, so it never waits. */
-export function typingPauseRemainingMs(
-  facts: TerminalRunFactsRegister,
-  ptyId: string,
-  viaPromptChannel: boolean
-): number {
-  const lastInputAt = facts.readLastDrivingInputAt(ptyId)
-  if (lastInputAt === null || viaPromptChannel) {
-    return 0
-  }
-  return Math.max(0, TYPING_PAUSE_HOLD_MS - (Date.now() - lastInputAt))
-}
-
-const DIALOG_HOLD_RECHECK_MS = 2000
-
-/** Schedules just beyond the quiet window, re-arming from fresher output while it streams. A typing
- *  pause ends on its own; a dialog or draft lifts only when the user acts, so it is polled slowly. */
-export function deliveryRecheckDelayMs(
-  facts: TerminalRunFactsRegister,
-  ptyId: string,
-  args: { viaPromptChannel: boolean; outputAt: number | null; held: () => boolean }
-): number {
-  const typingPauseMs = typingPauseRemainingMs(facts, ptyId, args.viaPromptChannel)
-  if (typingPauseMs > 0) {
-    return typingPauseMs + 50
-  }
-  const quietRemainingMs =
-    args.outputAt === null ? 0 : TUI_IDLE_QUIESCENCE_MS - (Date.now() - args.outputAt)
-  return args.held() || quietRemainingMs <= 0 ? DIALOG_HOLD_RECHECK_MS : quietRemainingMs + 50
-}
-
-export type PtyDeliveryHold = AntigravityDeliveryScreenHold | 'draft' | 'open-subagent'
+export type PtyDeliveryHold = AntigravityDeliveryScreenHold | 'draft' | 'open-subagent' | 'stopping'
 export type PtyInputHold = Exclude<PtyDeliveryHold, 'draft'>
+
+/** False once Orca wrote after the person: a draft showing then may be Orca's. */
+function wasLastTextTypedByUser(facts: TerminalRunFactsRegister, ptyId: string): boolean {
+  const typedAt = facts.readLastTypedInputAt(ptyId)
+  return typedAt !== null && typedAt === facts.readLastTextInputAt(ptyId)
+}
 
 export function isPtyActivelyTyping(facts: TerminalRunFactsRegister, ptyId: string): boolean {
   const lastTypedAt = facts.readLastTypedInputAt(ptyId)
   return lastTypedAt !== null && Date.now() - lastTypedAt < ACTIVE_TYPING_HOLD_MS
 }
 
-/** An unsent draft would be submitted with the injected text; the cap bounds an abandoned or misread one.
+/** An unsent draft would be submitted with the injected text. One the person typed holds while it
+ *  shows; the cap bounds one that may be misread or Orca's own.
  *  Typed text only: an agent's dim prompt suggestion is not the user's draft (#38015). */
 export function evaluatePtyDeliveryHold(args: {
   ptyId: string
@@ -63,8 +37,9 @@ export function evaluatePtyDeliveryHold(args: {
   hydrationPending: boolean
   agent: TerminalAgent | null
   providerHasDraft?: boolean
-  /** Mail goes through the agent's own prompt channel: nothing is typed, so no draft is at risk. */
-  viaPromptChannel?: boolean
+  /** Rules out a suggestion, which `providerHasDraft` can't. */
+  providerHoldsTypedText?: () => boolean
+  showsOwnMailNotice?: () => boolean
 }): PtyDeliveryHold {
   if (args.awaitingUserInput) {
     return 'prompt'
@@ -72,19 +47,12 @@ export function evaluatePtyDeliveryHold(args: {
   if (args.screenHold) {
     return args.screenHold
   }
-  if (args.viaPromptChannel) {
-    return null
-  }
   const { ptyId, facts, state } = args
-  if (typingPauseRemainingMs(facts, ptyId, false) > 0) {
-    return 'draft'
-  }
   if (isPtyActivelyTyping(facts, ptyId)) {
     return 'draft'
   }
-  const draft =
-    (!!state && agentComposerHoldsUnsentText(state.emulator.getCursorLineContext(), args.agent)) ||
-    args.providerHasDraft === true
+  const cursor = state?.emulator.getCursorLineContext() ?? null
+  const draft = agentComposerHoldsUnsentText(cursor, args.agent) || args.providerHasDraft === true
   const typedAt = facts.readLastDrivingInputAt(ptyId)
   const heldNoticeAt = facts.readHeldMailNoticeAt(ptyId)
   // A held mailbox notice is a draft Orca typed: no later notice is typed over it.
@@ -98,6 +66,16 @@ export function evaluatePtyDeliveryHold(args: {
   // screen still restoring cannot rule out yet.
   const restoring = !state && args.hydrationPending
   const unattributedSince = facts.noteUnattributedDraft(ptyId, unattributed && (draft || restoring))
+  if (
+    draft &&
+    wasLastTextTypedByUser(facts, ptyId) &&
+    (state
+      ? agentComposerHoldsTextAtCursor(cursor, args.agent)
+      : args.providerHoldsTypedText?.() === true) &&
+    !args.showsOwnMailNotice?.()
+  ) {
+    return 'draft'
+  }
   const holdSince = drivingInputAt ?? unattributedSince
   const holding =
     (draft || (unattributed && restoring)) &&

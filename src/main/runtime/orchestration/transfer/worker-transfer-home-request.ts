@@ -1,3 +1,4 @@
+import { errorMessage } from '#shared/errors/error-message'
 import { z } from 'zod'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RpcContext } from '../../rpc/core'
@@ -66,8 +67,8 @@ export function queueTransferHome(
   const db = runtime.getOrchestrationDb()
   const caller = callerDispatch(runtime, ctx, input.from)
   const source = input.dispatch ?? caller?.dispatchId
-  const dispatch = source ? db.getDispatchContextById(source) : undefined
-  const peerRun = dispatch ? db.getPeerRun(dispatch.run_id) : undefined
+  const dispatch = source ? db.dispatches.getDispatchContextById(source) : undefined
+  const peerRun = dispatch ? db.peerRuns.getPeerRun(dispatch.run_id) : undefined
   if (!source || !dispatch || peerRun?.state !== 'open') {
     return null
   }
@@ -88,7 +89,7 @@ export function queueTransferHome(
     (session ? `${ORCA_SESSION_ADDRESS_PREFIX}${session}` : undefined) ??
     dispatch.assignee_handle ??
     `dispatch:${source}`
-  const row = db.insertMessage({
+  const row = db.messages.insertMessage({
     from: sender,
     to: `run:${dispatch.run_id}`,
     type: 'status',
@@ -155,8 +156,8 @@ export function runTransferHomeRequest(
       await commands.sendWorkerFiles(runtime, files, none)
     }
   })().catch((error: unknown) => {
-    const why = error instanceof Error ? error.message : String(error)
-    db.insertMessage({
+    const why = errorMessage(error)
+    db.messages.insertMessage({
       from,
       to: `run:${runId}`,
       type: 'escalation',

@@ -27,7 +27,7 @@ import {
 } from './session/status/native-chat-view-state'
 import { NativeChatMarkdownImageOwnerContext } from './media/images/native-chat-markdown-image-owner'
 import { useRecheckNativeChatFileLinksWhenTurnEnds } from './links/actions/use-native-chat-file-link-existence'
-import { useBotChatOwner } from '../bots/use-bot-chat-identity'
+import { useBotChatOwner } from '../bots/chats/use-bot-chat-identity'
 import {
   NativeChatSlackMirrorContext,
   useNativeChatSlackMirror
@@ -54,7 +54,7 @@ import { NativeChatRewindDialogHost } from '@/components/native-chat/messages/ac
 import { NativeChatDockTranscript } from './pane/dock/NativeChatDock'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { useNativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/use-native-chat-structured-composer-transport'
-import { BotChatSwitchScopeContext, useBotChatHarnessSwitch } from '../bots/bot-chat-switch'
+import { BotChatSwitchScopeContext, useBotChatHarnessSwitch } from '../bots/chats/bot-chat-switch'
 import { NativeChatStructuredComposerTrayStack } from '@/components/native-chat/pane/actions/NativeChatStructuredComposerTabStrips'
 import { nativeChatPaneHeader } from '@/components/native-chat/pane/actions/NativeChatPaneHeader'
 import { NativeChatWorkerAutoCloseBanner } from '@/components/native-chat/worker-lifetime/NativeChatWorkerAutoCloseBanner'
@@ -84,6 +84,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const { hostExecution, paneKey, composerRef, questionAnswerInputRef, focusComposer, controller } =
     useNativeChatStructuredSessionController(props, provisionalLaunch)
   const activeAgent = hostExecution.agent ?? props.agent
+  const { stagedTargetSelection: staged } = hostExecution
   const activeProps = activeAgent === props.agent ? props : { ...props, agent: activeAgent }
   useRecheckNativeChatFileLinksWhenTurnEnds(controller.isWorking)
   const { optionPickerRequest, setOptionPickerRequest, transcriptResetCount } =
@@ -104,10 +105,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     hostOutage === null
   )
   const agentLabel = structuredAgentLabel(activeAgent)
-  const startingActivity = useNativeChatStartingActivity(
-    hostExecution.startingMcpServers,
-    agentLabel
-  )
+  const launching = useNativeChatStartingActivity(hostExecution.startingMcpServers, agentLabel)
   const hostSendGate = useNativeChatHostSendGate(props.target, activeAgent, hostOutage)
   const hostHeld = hostSendGate.sendBlockedReason !== null
   const submits = useSubmitReveal(controller, provisionalLaunch.retry, hostHeld, focusComposer)
@@ -170,7 +168,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     composerRef,
     questionAnswerInputRef,
     transcriptRef: submits.messageListRef,
-    fileLinkContext,
+    fileLinkContext: imageOwner?.wslMovedFileLinkContext ?? fileLinkContext,
     composerReady: composerShown && install.unavailableHint === undefined,
     surfaceReady: !composerShown || install.unavailableHint !== undefined,
     conversationShown: viewState.kind === 'ready',
@@ -204,7 +202,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     target: props.target,
     agent: activeAgent,
     sessionId: props.sessionId,
-    isWorking: controller.isWorking || hostHeld,
+    isWorking: controller.sendsWait || hostHeld,
     reportComposerError,
     focusComposer,
     transport
@@ -303,9 +301,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                       find={surface.find}
                                       // A rewind or a /clear replaces the conversation; switching chats reuses the list.
                                       key={transcriptResetCount}
-                                      paneKey={paneKey}
                                       ref={submits.messageListRef}
-                                      session={session}
                                       journalItems={controller.journalItems}
                                       journalSubmissions={controller.submissions}
                                       journalLatestTurn={controller.latestTurn}
@@ -314,16 +310,18 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                       railOutline={controller.railOutline}
                                       isVisible={props.isVisible}
                                       isWorking={controller.isWorking}
+                                      queueSendsNext={controller.queueSendsNext}
                                       expandSignal={false}
                                       workingStartedAt={controller.workingStartedAt}
                                       settledTurns={controller.settledTurns}
                                       awaitingInput={prompt === null ? null : 'shown'}
-                                      turnActivity={controller.turnActivity ?? startingActivity}
+                                      turnActivity={controller.turnActivity ?? launching}
                                       stopping={bot.stopControls.stopping}
                                       structuredAttachments
                                       runtimeContext={imageRuntimeContext}
-                                      deliveryNotices={deliveryNotices}
                                       {...{ turnBot, botHome: bot.kickoff, timedRows, transport }}
+                                      {...{ paneKey, session, deliveryNotices }}
+                                      workflowAgents={subagents.workflowAgents}
                                       workerChip={<NativeChatWorkerChipSlot />}
                                     />
                                   )}
@@ -379,6 +377,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   statedFailures: startFailures,
                   steerHeld: bot.stopControls.stopping || hostHeld,
                   hideSwitchBadge: hidePreWorkSwitchUi,
+                  retrySwitches: staged ? staged.agent !== activeAgent : undefined,
                   focusComposer,
                   editAttachTo: { terminalTabId: props.tabId, agent: activeAgent, transport }
                 }}

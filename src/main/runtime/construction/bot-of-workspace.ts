@@ -1,4 +1,4 @@
-import { worktreesUnderHomes } from '../../bots/bot-handed-workspaces'
+import { worktreesUnderHomes } from '../../bots/work/bot-handed-workspaces'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 
 /** The bot whose home a worktree is, or whose home it sits under (its agents work for that bot). */

@@ -5,7 +5,7 @@ import {
 } from '../../../../shared/native-chat/input/approvals/claude-permission-dialog-text'
 
 // Why a cap: Esc posts no hook, so with no screen to read a dismissed dialog's row can outlive it;
-// a draft can be abandoned.
+// a draft can be misread or Orca's own.
 export const USER_INPUT_HOLD_CAP_MS = 10 * 60_000
 // A dialog is painted at the bottom of the screen; older rows are scrollback.
 const DIALOG_REGION_LINES = 14

@@ -1,3 +1,4 @@
+import { errorMessage } from '#shared/errors/error-message'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { toast } from 'sonner'
@@ -24,7 +25,8 @@ import type {
 } from '../../../../../shared/orchestration/worker-join/worker-join-contract'
 import type { HostTrustTier } from '../../../../../shared/orchestration/hosts/host-registry-contract'
 import { workerJoinFailureText } from '../../../../../shared/orchestration/fleet-dashboard/worker-join-display'
-import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
+
+type WorkerJoinMethod = (typeof WORKER_JOIN_METHODS)[keyof typeof WORKER_JOIN_METHODS]
 
 export type WorkerJoinLinkRequest = {
   kind: JoinLinkKind
@@ -75,7 +77,7 @@ function failure(error: unknown): { code: string | null; message: string } {
   if (error instanceof RuntimeRpcCallError) {
     return { code: error.code, message: error.message }
   }
-  return { code: null, message: error instanceof Error ? error.message : String(error) }
+  return { code: null, message: errorMessage(error) }
 }
 
 /** Join links, joined workers and joinable pools of one coordinator; owner-only calls. */
@@ -99,11 +101,11 @@ export function useWorkerJoin(
     // Per read: a later target or revision makes this one's answers stale.
     let live = true
     const read = <T, R>(
-      method: RpcMethodName,
+      method: WorkerJoinMethod,
       pick: (result: R) => T[],
       set: (list: WorkerJoinList<T>) => void
     ): void => {
-      void callRuntimeRpc<R>(target, method, {}, { background: true }).then(
+      void callRuntimeRpc<R, WorkerJoinMethod>(target, method, {}, { background: true }).then(
         (result) => {
           if (live) {
             set({ items: pick(result), error: null })
@@ -158,8 +160,8 @@ export function useWorkerJoin(
   }, [enabled, hasOnDemand])
 
   const call = useCallback(
-    async <R>(method: RpcMethodName, params: unknown): Promise<{ value: R } | null> => {
-      const answer = await callRuntimeRpc<R>(target, method, params).then(
+    async <R>(method: WorkerJoinMethod, params: unknown): Promise<{ value: R } | null> => {
+      const answer = await callRuntimeRpc<R, WorkerJoinMethod>(target, method, params).then(
         (value) => ({ value }),
         (error: unknown) => {
           const { code, message } = failure(error)

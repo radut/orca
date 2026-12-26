@@ -202,6 +202,18 @@ export function getOptionalNumberFlag(
   return parsed
 }
 
+export function getOptionalNullableNumberFlag(
+  flags: Map<string, string | boolean>,
+  name: string
+): number | null | undefined {
+  const value = flags.get(name)
+  rejectValuelessFlag(value, name)
+  if (value === 'null' || value === 'none') {
+    return null
+  }
+  return getOptionalNumberFlag(flags, name)
+}
+
 export function getOptionalPositiveIntegerFlag(
   flags: Map<string, string | boolean>,
   name: string
@@ -267,16 +279,4 @@ export function getRequiredFiniteNumber(
     throw new RuntimeClientError('invalid_argument', `--${name} must be a valid number`)
   }
   return value
-}
-
-export function getOptionalNullableNumberFlag(
-  flags: Map<string, string | boolean>,
-  name: string
-): number | null | undefined {
-  const value = flags.get(name)
-  rejectValuelessFlag(value, name)
-  if (value === 'null' || value === 'none') {
-    return null
-  }
-  return getOptionalNumberFlag(flags, name)
 }

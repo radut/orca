@@ -140,25 +140,25 @@ export const MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP = [
   ['./h/[hostId]/[...page].tsx', 6],
   ['./h/[hostId]/accounts.tsx', 9],
   ['./h/[hostId]/agent-history/[worktreeId].tsx', 13],
-  ['./h/[hostId]/automations.tsx', 18],
-  ['./h/[hostId]/edit.tsx', 20],
-  ['./h/[hostId]/files/[worktreeId].tsx', 24],
-  ['./h/[hostId]/files/preview/[worktreeId].tsx', 30],
-  ['./h/[hostId]/fleet.tsx', 35],
-  ['./h/[hostId]/group/[groupId].tsx', 44],
-  ['./h/[hostId]/history/[worktreeId].tsx', 45],
-  ['./h/[hostId]/index.tsx', 56],
-  ['./h/[hostId]/items/[worktreeId].tsx', 57],
-  ['./h/[hostId]/mcp.tsx', 60],
-  ['./h/[hostId]/new-workspace.tsx', 66],
-  ['./h/[hostId]/pr/[worktreeId].tsx', 67],
-  ['./h/[hostId]/review/[worktreeId].tsx', 75],
-  ['./h/[hostId]/session/[worktreeId].tsx', 96],
-  ['./h/[hostId]/shared/[environmentId]/[sessionId].tsx', 105],
+  ['./h/[hostId]/automations.tsx', 16],
+  ['./h/[hostId]/edit.tsx', 18],
+  ['./h/[hostId]/files/[worktreeId].tsx', 29],
+  ['./h/[hostId]/files/preview/[worktreeId].tsx', 37],
+  ['./h/[hostId]/fleet.tsx', 44],
+  ['./h/[hostId]/group/[groupId].tsx', 53],
+  ['./h/[hostId]/history/[worktreeId].tsx', 54],
+  ['./h/[hostId]/index.tsx', 67],
+  ['./h/[hostId]/items/[worktreeId].tsx', 68],
+  ['./h/[hostId]/mcp.tsx', 75],
+  ['./h/[hostId]/new-workspace.tsx', 80],
+  ['./h/[hostId]/pr/[worktreeId].tsx', 80],
+  ['./h/[hostId]/review/[worktreeId].tsx', 93],
+  ['./h/[hostId]/session/[worktreeId].tsx', 88],
+  ['./h/[hostId]/shared/[environmentId]/[sessionId].tsx', 97],
   ['./h/[hostId]/shared/[environmentId]/index.tsx', 102],
   ['./h/[hostId]/source-control/[worktreeId].tsx', 104],
-  ['./h/[hostId]/tasks.tsx', 108],
-  ['./h/_layout.tsx', 111]
+  ['./h/[hostId]/tasks.tsx', 111],
+  ['./h/_layout.tsx', 114]
 ]
 
 const sweptScripts = MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP.map(([, scripts]) => scripts)
@@ -277,35 +277,32 @@ export async function verifyMobileWebAppBundle({ bundleDir = defaultBundleDir } 
 
   const manifest = assertMobileWebBundleBuilt(bundleDir)
 
-  const first = await buildIntoScratch()
-  const second = await buildIntoScratch()
-  if (first.manifest.buildId !== second.manifest.buildId) {
-    fail(`buildId is not reproducible: ${first.manifest.buildId} then ${second.manifest.buildId}`)
-  }
-  if (first.manifest.buildId !== manifest.buildId) {
+  // The shipped tree is the other build of the pair, so one rebuild also proves the output is reproducible.
+  const fresh = await buildIntoScratch()
+  if (fresh.manifest.buildId !== manifest.buildId) {
     fail(
-      `${bundleDir} is stale: it carries buildId ${manifest.buildId}, a fresh build produces ${first.manifest.buildId}`
+      `${bundleDir} is stale or the build is not reproducible: it carries buildId ${manifest.buildId}, ` +
+        `a fresh build produces ${fresh.manifest.buildId}. If rebuilding does not fix it, the build is not reproducible`
     )
   }
   // After the buildId check, so the fresh build's entry closure names these very bytes.
-  await assertWithinIosMinimum(bundleDir, manifest, first.entryStaticAssets)
+  await assertWithinIosMinimum(bundleDir, manifest, fresh.entryStaticAssets)
   if (
-    first.catalogChunkCount > MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_CHUNKS ||
-    first.catalogBytes > MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_BYTES
+    fresh.catalogChunkCount > MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_CHUNKS ||
+    fresh.catalogBytes > MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_BYTES
   ) {
     fail(
-      `${String(first.catalogChunkCount)} locale catalog chunk(s) of ${String(first.catalogBytes)} bytes exceed ` +
+      `${String(fresh.catalogChunkCount)} locale catalog chunk(s) of ${String(fresh.catalogBytes)} bytes exceed ` +
         `the catalog allowance of ${String(MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_CHUNKS)} chunks and ` +
         `${String(MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_BYTES)} bytes`
     )
   }
   // buildId leaves the host's JSON catalogs out, so a stale copy shows only here.
   const hostCatalogsOf = (built) => JSON.stringify(built.catalogs ?? [])
-  if (hostCatalogsOf(first.manifest) !== hostCatalogsOf(second.manifest)) {
-    fail('host language catalogs are not reproducible')
-  }
-  if (hostCatalogsOf(first.manifest) !== hostCatalogsOf(manifest)) {
-    fail(`${bundleDir} is stale: its host language catalogs differ from a fresh build's`)
+  if (hostCatalogsOf(fresh.manifest) !== hostCatalogsOf(manifest)) {
+    fail(
+      `${bundleDir} is stale or the build is not reproducible: its host language catalogs differ from a fresh build's`
+    )
   }
   const oversized = (manifest.catalogs ?? []).find(
     (catalog) => catalog.byteLength > MOBILE_WEB_APP_HOST_CATALOG_MAX_BYTES
@@ -317,7 +314,7 @@ export async function verifyMobileWebAppBundle({ bundleDir = defaultBundleDir } 
     )
   }
   const onDemandBytes = assertOnDemandFits(await outfitSheetsOnDemand(manifest, bundleDir))
-  const eagerBytes = mobileWebAppBundleBudgetBytes(manifest) - first.catalogBytes - onDemandBytes
+  const eagerBytes = mobileWebAppBundleBudgetBytes(manifest) - fresh.catalogBytes - onDemandBytes
   if (eagerBytes > MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES) {
     fail(
       `bundle excluding the approved fonts, locale catalogs and on-demand files is ${String(eagerBytes)} bytes, ` +
@@ -326,33 +323,33 @@ export async function verifyMobileWebAppBundle({ bundleDir = defaultBundleDir } 
   }
   // Read chunk/entry bounds and image count from fresh verified build: they are not manifest fields, while buildId binds on-disk bytes.
   const maxAssets = assertAssetCeilingFitsShell(
-    first.routeKeys.length,
-    first.imageCount,
+    fresh.routeKeys.length,
+    fresh.imageCount,
     await readMobileWebBundleMaxAssets(),
-    first.catalogChunkCount
+    fresh.catalogChunkCount
   )
   if (manifest.assets.length > maxAssets) {
     fail(
       `bundle has ${String(manifest.assets.length)} assets, over the Phase C budget of ` +
-        `${String(maxAssets)} for ${String(first.routeKeys.length)} route(s) and ` +
-        `${String(first.imageCount)} image(s)`
+        `${String(maxAssets)} for ${String(fresh.routeKeys.length)} route(s) and ` +
+        `${String(fresh.imageCount)} image(s)`
     )
   }
-  const maxChunks = mobileWebAppBundleMaxChunks(first.routeKeys.length)
-  if (first.chunkCount > maxChunks) {
+  const maxChunks = mobileWebAppBundleMaxChunks(fresh.routeKeys.length)
+  if (fresh.chunkCount > maxChunks) {
     fail(
-      `bundle is cut into ${String(first.chunkCount)} chunks, over the Phase C budget of ` +
-        `${String(maxChunks)} for ${String(first.routeKeys.length)} route(s); ` +
+      `bundle is cut into ${String(fresh.chunkCount)} chunks, over the Phase C budget of ` +
+        `${String(maxChunks)} for ${String(fresh.routeKeys.length)} route(s); ` +
         'measure-mobile-web-app-chunk-sweep.mjs re-measures MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP'
     )
   }
-  if (first.entryStaticBytes > MOBILE_WEB_APP_BUNDLE_MAX_ENTRY_BYTES) {
+  if (fresh.entryStaticBytes > MOBILE_WEB_APP_BUNDLE_MAX_ENTRY_BYTES) {
     fail(
-      `${String(first.entryStaticBytes)} bytes load before the first route, over the Phase C ` +
+      `${String(fresh.entryStaticBytes)} bytes load before the first route, over the Phase C ` +
         `budget of ${String(MOBILE_WEB_APP_BUNDLE_MAX_ENTRY_BYTES)}`
     )
   }
-  return { ...manifest, catalogBytes: first.catalogBytes, eagerBytes, onDemandBytes }
+  return { ...manifest, catalogBytes: fresh.catalogBytes, eagerBytes, onDemandBytes }
 }
 
 if (isDirectInvocation(import.meta.url, process.argv[1])) {

@@ -15,6 +15,5 @@ export const WATCHER_IGNORE_DIRS: string[] = [
   '.turbo',
   '.jj',
   '.pytest_cache',
-  '.codegraph',
-  '.worktrees'
+  '.codegraph'
 ]

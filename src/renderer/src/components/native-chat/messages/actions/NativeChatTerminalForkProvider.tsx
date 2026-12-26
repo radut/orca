@@ -9,6 +9,8 @@ import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-c
 import { AI_VAULT_TERMINAL_FORK_CUT_CAPABILITY } from '../../../../../../shared/ai-vault/resume/ai-vault-resume-preparation'
 import { NativeChatSubagentTranscripts } from '../../subagents/NativeChatSubagentTranscripts'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import { NativeChatHostSetupContext } from '../../host-access/native-chat-host-setup'
+import { useNativeChatTerminalChatSetup } from '../../host-access/native-chat-terminal-chat-setup'
 import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { stripLeadingAgentTitleDecoration } from '../../../../../../shared/agent-status/title/agent-title-decoration'
 import { useAppStore } from '@/store'
@@ -92,9 +94,13 @@ export function NativeChatForkableTranscripts({
 }: React.ComponentProps<typeof NativeChatSubagentTranscripts> & {
   fork: Omit<React.ComponentProps<typeof NativeChatTerminalForkProvider>, 'children'>
 }): React.JSX.Element {
+  // Code blocks in a terminal chat run in a terminal on the chat's own host.
+  const codeBlockSetup = useNativeChatTerminalChatSetup(transcripts.runtimeContext ?? null)
   return (
     <NativeChatTerminalForkProvider {...fork}>
-      <NativeChatSubagentTranscripts {...transcripts} />
+      <NativeChatHostSetupContext.Provider value={codeBlockSetup}>
+        <NativeChatSubagentTranscripts {...transcripts} />
+      </NativeChatHostSetupContext.Provider>
     </NativeChatTerminalForkProvider>
   )
 }

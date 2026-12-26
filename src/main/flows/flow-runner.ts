@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { readSessionWorkers } from '../runtime/rpc/methods/orchestration/worker/session-workers-method'
 import { stopWorkerAndHelpers } from '../runtime/rpc/methods/orchestration/worker/worker-stop'
-import { isInBotHome } from '../bots/bot-home-membership'
+import { isInBotHome } from '../bots/workspaces/bot-home-membership'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { FLOW_MAX_CONCURRENT_STEPS, type Flow } from '../../shared/flows/flow-definition'
 import type { FlowRunRecord, FlowRunView } from '../../shared/flows/flow-run-types'
@@ -16,6 +16,7 @@ import {
   startFlowStepWorker,
   stepStartCommitted
 } from './flow-step-start'
+import { errorMessage } from '../../shared/errors/error-message'
 
 const STOPPED_RESULT = 'Stopped by the person running the flow.'
 
@@ -38,7 +39,7 @@ export class FlowRunner {
     }
     const id = `flowrun_${randomUUID()}`
     const sessionId = flowSessionId(id)
-    const run = this.runtime.getOrchestrationDb().createRun({
+    const run = this.runtime.getOrchestrationDb().runs.createRun({
       objective: `Flow: ${flow.name}`,
       coordinatorHandle: null,
       coordinatorPaneKey: null,
@@ -72,7 +73,7 @@ export class FlowRunner {
   private async viewOf(record: FlowRunRecord): Promise<FlowRunView> {
     const db = this.runtime.getOrchestrationDb()
     const tasks = new Map(
-      db
+      db.tasks
         .listTasks({ runId: record.runId })
         .map((task) => [task.id, { status: task.status, result: task.result }])
     )
@@ -125,7 +126,7 @@ export class FlowRunner {
 
   private openWaitStep(record: FlowRunRecord, stepId: string, view: FlowRunView): void {
     const step = record.steps.find((entry) => entry.id === stepId)!
-    const task = this.runtime.getOrchestrationDb().createTask({
+    const task = this.runtime.getOrchestrationDb().tasks.createTask({
       runId: record.runId,
       spec: `Wait for the person running the flow to continue after: ${step.name}`,
       taskTitle: step.name,
@@ -151,7 +152,7 @@ export class FlowRunner {
     const db = this.runtime.getOrchestrationDb()
     const inputs = step.after.map((id) => {
       const input = view.steps.find((entry) => entry.step.id === id)!
-      const task = input.taskId ? db.getTask(input.taskId) : undefined
+      const task = input.taskId ? db.tasks.getTask(input.taskId) : undefined
       return {
         stepName: input.step.name,
         report: flowStepReport(task?.result ?? null) ?? '(no report)'
@@ -181,7 +182,7 @@ export class FlowRunner {
       taskId = findStepTask(this.runtime, record, step.name, receipt)
     } catch (caught) {
       taskId = findStepTask(this.runtime, record, step.name)
-      error = taskId ? undefined : caught instanceof Error ? caught.message : String(caught)
+      error = taskId ? undefined : errorMessage(caught)
     }
     const stored = this.store.updateRun(record.id, (run) => {
       const latest = run.attempts[stepId]?.at(-1)
@@ -222,7 +223,7 @@ export class FlowRunner {
       if (!record || !taskId || step?.kind !== 'wait' || record.stoppedAt !== null) {
         throw new Error('This step is not waiting for you.')
       }
-      this.runtime.getOrchestrationDb().updateTaskStatus(taskId, status, result)
+      this.runtime.getOrchestrationDb().taskStatus.updateTaskStatus(taskId, status, result)
     })
     return this.advance(runId)
   }
@@ -273,9 +274,9 @@ export class FlowRunner {
         if (step.dispatchId) {
           await stopWorkerAndHelpers(this.runtime, step.dispatchId, undefined).catch(warn)
         }
-        const task = step.taskId ? db.getTask(step.taskId) : undefined
+        const task = step.taskId ? db.tasks.getTask(step.taskId) : undefined
         if (task && task.status !== 'completed' && task.status !== 'failed') {
-          db.updateTaskStatus(task.id, 'failed', STOPPED_RESULT)
+          db.taskStatus.updateTaskStatus(task.id, 'failed', STOPPED_RESULT)
         }
       })
     )

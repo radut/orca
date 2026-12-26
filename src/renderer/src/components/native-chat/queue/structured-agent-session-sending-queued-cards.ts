@@ -17,7 +17,7 @@ import { agentSessionWriteFailureText } from '../messages/notices/agent-session-
 import {
   findStructuredAgentSessionPendingSend,
   type StructuredAgentSessionPendingSend
-} from '../session/structured/delivery/structured-agent-session-pending-sends'
+} from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
 import {
   pendingStructuredAgentSessionSendSettlement,
   stopStructuredAgentSessionPendingSend
@@ -82,7 +82,6 @@ export function pendingSendsOutsideQueuedCards<
 export function pendingQueueSendsOnTheirWay(
   pending: readonly StructuredAgentSessionPendingSend[],
   heldIds: readonly string[],
-  isWorking: boolean,
   submissions: readonly AgentJournalSubmission[]
 ): StructuredAgentSessionPendingSend[] {
   if (pending.length === 0) {
@@ -99,7 +98,7 @@ export function pendingQueueSendsOnTheirWay(
     (entry) =>
       entry.phase === 'sending' &&
       entry.uploadState === undefined &&
-      ((isWorking && entry.delivery === 'queue-if-active') || entry.sendAt !== undefined) &&
+      (entry.delivery === 'queue-if-active' || entry.sendAt !== undefined) &&
       !recorded.has(entry.clientMessageId)
   )
 }

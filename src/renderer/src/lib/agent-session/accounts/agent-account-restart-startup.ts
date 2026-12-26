@@ -42,14 +42,10 @@ import type {
   PaneAgentRestartStartup
 } from './pane-agent-restart-startup'
 export {
-  CODEX_WINDOWS_RESTART_KEPT_RUNNING,
   CODEX_WINDOWS_RESTART_UNAVAILABLE,
   isWindowsCodexRestartKeptRunning,
   notifyWindowsCodexRestartKeptOldAccount,
-  readWindowsCodexRestartRefusal,
-  settleKeptWindowsCodexRestartPty,
-  showWindowsCodexRestartRefusal,
-  windowsCodexRestartRefusalText
+  showWindowsCodexRestartRefusal
 } from './windows-codex-restart-refusal'
 
 export type {

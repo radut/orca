@@ -67,6 +67,8 @@ export const WorkerDockEntry = lazyZodSchema(() =>
     resultId: z.string().nullable(),
     stoppable: z.boolean(),
     ownerActionsAvailable: z.boolean().default(true),
+    /** Where a live worker reports its status, so a client can follow it there. Absent from older hosts. */
+    paneKey: z.string().optional(),
     /** The host placement chose for it and why (arch §8.9); absent when nothing placed it. */
     placement: z.object({ host: z.string(), why: z.string() }).optional(),
     /** Where it runs: a paired host or pool pod by its pairing name, or the chat's own computer;

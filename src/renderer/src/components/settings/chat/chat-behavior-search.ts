@@ -3,7 +3,6 @@ import { searchKeywords } from '../search/settings-search-keywords'
 import type { Translate } from '@/i18n/use-translate'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import type { SettingsSearchEntry } from '../search/settings-search'
-export { NATIVE_CHAT_AGENT_AUTO_RESTART_SETTING_SECTION_ID } from './native-chat-agent-auto-restart-search-entry'
 import { NATIVE_CHAT_RESUME_SETTING_SECTION_ID } from './native-chat-resume-setting-target'
 import { getNativeChatAgentAutoRestartSearchEntry } from './native-chat-agent-auto-restart-search-entry'
 import { NATIVE_CHAT_USAGE_LIMIT_CONTINUE_SETTING_SECTION_ID } from './native-chat-usage-limit-continue-setting-target'
@@ -144,6 +143,22 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
       ['components.settings.nativeChat.linkPreviewsSearchHover', 'hover card']
     ])
   },
+  bareGitHubReferences: {
+    targetSectionId: 'chat-bare-github-references',
+    title: translate(
+      'components.settings.nativeChat.bareGitHubReferencesTitle',
+      'Link #123 to GitHub in chat'
+    ),
+    description: translate(
+      'components.settings.nativeChat.bareGitHubReferencesCopy',
+      "Open the project's issues and pull requests. owner/repo#123 and full URLs always stay linked."
+    ),
+    keywords: searchKeywords([
+      ['components.settings.nativeChat.bareGitHubReferencesSearchNumber', 'issue number'],
+      ['components.settings.nativeChat.bareGitHubReferencesSearchAutolink', 'autolink'],
+      ['components.settings.nativeChat.bareGitHubReferencesSearchPreview', 'preview']
+    ])
+  },
   composerSpellcheck: {
     targetSectionId: 'chat-composer-spellcheck',
     title: translate(
@@ -198,6 +213,21 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ])
   },
   promptSuggestions: getNativeChatPromptSuggestionsSearchEntry(),
+  usageLimitHandOff: {
+    targetSectionId: 'chat-usage-limit-hand-off',
+    title: translate(
+      'components.settings.nativeChat.usageLimitHandOffTitle',
+      'When a chat hits its usage limit, hand off to'
+    ),
+    description: translate(
+      'components.settings.nativeChat.usageLimitHandOffCopy',
+      'When no saved account can continue a chat, Orca hands it once to the first agent here that is installed and has usage left. The original chat then waits without continuing at the reset.'
+    ),
+    keywords: searchKeywords([
+      ['components.settings.nativeChat.usageLimitHandOffSearchFailover', 'failover'],
+      ['components.settings.nativeChat.usageLimitHandOffSearchFallback', 'fallback agent']
+    ])
+  },
   shellEnvironment: {
     targetSectionId: 'chat-shell-environment',
     title: translate(

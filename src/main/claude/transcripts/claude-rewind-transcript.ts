@@ -16,6 +16,7 @@ type ConversationCopy = {
   resumeCursor: string
   filePath: string
   coverage: { unit: 'claude-entry'; ids: string[] }
+  sourceKeepsSchedules?: true
 }
 
 /** The native materializer is CPU/memory heavy even when reached through rewind. */
@@ -44,6 +45,7 @@ export async function materializeClaudeConversationTranscript(input: {
     throughEntryId: input.throughEntryId,
     checkpoint: input.checkpoint,
     title: input.title,
+    ...(input.rewind ? { rewind: true as const } : {}),
     ...(input.rewriteCwd ? { rewriteCwd: input.rewriteCwd } : {}),
     destinationDirectory,
     ...(input.existingRoot ? { existingRoot: input.existingRoot } : {}),

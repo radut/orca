@@ -1,3 +1,4 @@
+import { errorMessage } from '#shared/errors/error-message'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import {
   getHostJob,
@@ -34,7 +35,7 @@ export type JobStep = 'settled' | 'ongoing' | 'failed'
 export type JobLaunch = (runtime: OrcaRuntimeService, job: StoredHostJob) => Promise<JobStep>
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  return errorMessage(error)
 }
 
 function errorCode(error: unknown): string | null {
@@ -56,7 +57,7 @@ function mailJobEnd(runtime: OrcaRuntimeService, jobId: string): void {
   }
   const how =
     job.state === 'exited' ? `exited ${job.exitCode ?? '?'}` : `${job.state}: ${job.error ?? ''}`
-  runtime.getOrchestrationDb().insertMessage({
+  runtime.getOrchestrationDb().messages.insertMessage({
     from: JOB_MAIL_SENDER,
     to: job.notifyTo,
     type: 'status',

@@ -7,8 +7,8 @@ import '../../db/messages/mailbox-routing-page'
 import '../../db/dispatch-row-writer'
 import '../../db/attempt-outcome-projection'
 import { TerminalWorkerTurnStops } from './terminal-worker-turn-stops'
+import { boundRestartSweep } from './background-wait-custody'
 import {
-  boundRestartSweep,
   reportWorkerStopsAcrossRestart,
   type RestartWorkerStopReportDeps
 } from './restart-worker-stop-report'
@@ -76,14 +76,14 @@ export class QuietWaitHost {
   private readonly stampedPresence = new Map<string, string>()
 
   constructor() {
-    const run = this.db.createRun({
+    const run = this.db.runs.createRun({
       objective: 'quiet',
       coordinatorHandle: COORDINATOR,
       coordinatorPaneKey: `tab_c:${PANE.split(':')[1]}`
     })
     this.runId = run.id
-    const task = this.db.createTask({ spec: 'run the soak', runId: run.id })
-    this.dispatchId = this.db.createDispatchContext({
+    const task = this.db.tasks.createTask({ spec: 'run the soak', runId: run.id })
+    this.dispatchId = this.db.dispatches.createDispatchContext({
       taskId: task.id,
       assigneeHandle: HANDLE,
       assigneePaneKey: PANE,
@@ -283,7 +283,7 @@ export class QuietWaitHost {
     subject: string,
     dispatchId = this.dispatchId
   ): void {
-    this.db.insertMessage({
+    this.db.messages.insertMessage({
       from: `dispatch:${dispatchId}`,
       to: `run:${this.runId}`,
       subject,

@@ -23,12 +23,13 @@ import {
 import { FlowStepsEditor, newFlowStep } from './FlowStepsEditor'
 import { useFlowAgents } from './use-flow-agents'
 import { FlowDraftSection } from './FlowDraftSection'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 async function saveFlow(work: () => Promise<Flow>): Promise<{ flow: Flow } | { error: string }> {
   try {
     return { flow: await work() }
   } catch (caught) {
-    return { error: caught instanceof Error ? caught.message : String(caught) }
+    return { error: errorMessage(caught) }
   }
 }
 

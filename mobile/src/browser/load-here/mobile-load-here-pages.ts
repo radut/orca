@@ -12,6 +12,13 @@ export function unmarkLoadHerePage(worktreeId: string, browserPageId: string): v
   loadHerePageKeys.delete(pageKey(worktreeId, browserPageId))
 }
 
+/** Older hosts mint their own page id; a Load here mark follows it. */
+export function moveLoadHerePage(worktreeId: string, from: string, to: string): void {
+  if (loadHerePageKeys.delete(pageKey(worktreeId, from))) {
+    loadHerePageKeys.add(pageKey(worktreeId, to))
+  }
+}
+
 export function isLoadHerePage(worktreeId: string, browserPageId: string | null): boolean {
   return browserPageId !== null && loadHerePageKeys.has(pageKey(worktreeId, browserPageId))
 }

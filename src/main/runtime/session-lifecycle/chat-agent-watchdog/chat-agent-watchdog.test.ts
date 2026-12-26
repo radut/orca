@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ChatAgentWatchdog } from './chat-agent-watchdog'
+import { chatAgentClientRestartCheck } from './chat-agent-client-restart'
 import { REPLACED_TERMINAL_EXIT_MS } from './replaced-chat-terminal-shells'
 import type { ChatAgentWatchdogPane, ChatAgentWatchdogRecord } from './chat-agent-watchdog-types'
 
@@ -394,5 +395,85 @@ describe('ChatAgentWatchdog after an incomplete terminal census', () => {
     }
     expect(watchdog.recordOf('tab-1:leaf-1')).toBeNull()
     expect(saves).toEqual([[]])
+  })
+})
+
+describe('ChatAgentWatchdog client restarts', () => {
+  it('refuses a client restart once the agent is back, except a Resume of another session', async () => {
+    let foreground: 'agent' | 'shell' = 'shell'
+    const pane: ChatAgentWatchdogPane = {
+      paneKey: 'tab-1:leaf-1',
+      ptyId: 'pty-1',
+      agent: 'claude',
+      sessionId: 'session-2'
+    }
+    const watchdog = new ChatAgentWatchdog({
+      listChatPanes: () => [pane],
+      readForeground: async () => foreground,
+      readOomKill: async () => false,
+      restart: async () => ({ ok: true }),
+      autoRestartEnabled: () => false,
+      save: () => {},
+      publish: () => {},
+      now: () => 1_000_000,
+      schedule: () => () => {}
+    })
+    watchdog.restore([
+      [
+        pane.paneKey,
+        {
+          seenPtyId: 'pty-1',
+          state: { phase: 'exited', agent: 'claude', sessionId: 'session-1', attempts: [] }
+        }
+      ]
+    ])
+    expect((await chatAgentClientRestartCheck(watchdog, pane, null))()).toBeNull()
+
+    foreground = 'agent'
+    expect((await chatAgentClientRestartCheck(watchdog, pane, null))()).toBe('failed')
+    expect((await chatAgentClientRestartCheck(watchdog, pane, 'session-2'))()).toBe('failed')
+    expect((await chatAgentClientRestartCheck(watchdog, pane, 'session-1'))()).toBeNull()
+
+    foreground = 'shell'
+    watchdog.finishes.note('pty-1', 148, 1_000_000)
+    expect((await chatAgentClientRestartCheck(watchdog, pane, 'session-1'))()).toBe('suspended')
+  })
+})
+
+describe('ChatAgentWatchdog when a chat send arrives after a manual restart', () => {
+  it('lets the send reach an agent back in front, and refuses it once only the shell is left', async () => {
+    let foreground: 'agent' | 'shell' = 'agent'
+    const pane: ChatAgentWatchdogPane = {
+      paneKey: 'tab-1:leaf-1',
+      ptyId: 'pty-1',
+      agent: 'claude',
+      sessionId: null
+    }
+    const watchdog = new ChatAgentWatchdog({
+      listChatPanes: () => [pane],
+      readForeground: async () => foreground,
+      readOomKill: async () => false,
+      restart: async () => ({ ok: true }),
+      autoRestartEnabled: () => false,
+      save: () => {},
+      publish: () => {},
+      now: () => 1_000_000,
+      schedule: () => () => {}
+    })
+    watchdog.restore([
+      [
+        pane.paneKey,
+        {
+          seenPtyId: 'pty-1',
+          state: { phase: 'gave-up', agent: 'claude', sessionId: 'session-1', attempts: [] }
+        }
+      ]
+    ])
+
+    expect(await watchdog.confirmGone(pane)).toBe(false)
+    expect(watchdog.isAgentGone(pane.paneKey)).toBe(false)
+
+    foreground = 'shell'
+    expect(await watchdog.confirmGone(pane)).toBe(true)
   })
 })

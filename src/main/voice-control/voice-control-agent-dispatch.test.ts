@@ -27,13 +27,17 @@ function createDeps(overrides: Partial<VoiceAgentDispatchDeps> = {}) {
   const dbWrites: string[] = []
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: dispatch calls only these two methods and reads only .id off each row; the rest of the DB surface is fixture weight.
   const db = {
-    createTask: () => {
-      dbWrites.push('task')
-      return { id: 'task-1' }
+    tasks: {
+      createTask: () => {
+        dbWrites.push('task')
+        return { id: 'task-1' }
+      }
     },
-    createDispatchContext: () => {
-      dbWrites.push('ctx')
-      return { id: 'dispatch-1' }
+    dispatches: {
+      createDispatchContext: () => {
+        dbWrites.push('ctx')
+        return { id: 'dispatch-1' }
+      }
     }
   } as unknown as OrchestrationDb
   const deps: VoiceAgentDispatchDeps = {

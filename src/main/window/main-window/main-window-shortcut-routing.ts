@@ -64,6 +64,9 @@ export function installMainWindowShortcutRouting(args: {
       return false
     }
     event.preventDefault()
+    if (!isAutoRepeat) {
+      mainWindow.webContents.send('ui:windowShortcutConsumed')
+    }
     if (dispatch === 'consume') {
       return true
     }
@@ -251,7 +254,7 @@ export function installMainWindowShortcutRouting(args: {
   // Registered after the router so it sees what the router consumed; the page never gets those keydowns.
   mainWindow.webContents.on('before-input-event', (event, input) => {
     if (input.type === 'keyDown' && event.defaultPrevented && !MODIFIER_KEYS.has(input.key)) {
-      sendMainKeyInput({ type: 'consumedKeyDown', code: input.code })
+      sendMainKeyInput({ type: 'consumedKeyDown', code: input.code, key: input.key })
     }
   })
 

@@ -31,6 +31,7 @@ import {
   normalizeClaudeAccountSelectionTarget,
   type ClaudeAccountSelectionTarget
 } from '../selection/runtime-selection'
+import { signInError } from '../../telemetry/account-sign-in-telemetry'
 
 export const CLAUDE_SIGN_IN_NOT_FINISHED_MESSAGE =
   'Claude has not finished signing in to this account yet. Finish the sign-in in the terminal, then try again.'
@@ -184,17 +185,19 @@ export class ClaudeAccountRegistration {
         })
         invalidateClaudeLoginRenewalChecks()
         if (duplicate) {
-          throw new Error(
-            `You signed in as ${describeLogin(login)}, which another Claude account already uses. Sign in again as ${describeLogin(saved)}.`
+          throw signInError(
+            `You signed in as ${describeLogin(login)}, which another Claude account already uses. Sign in again as ${describeLogin(saved)}.`,
+            'refused'
           )
         }
-        throw new Error(
-          `You signed in as ${describeLogin(login)}, not ${describeLogin(saved)}. Sign in again as ${describeLogin(saved)}, or add it as a new account.`
+        throw signInError(
+          `You signed in as ${describeLogin(login)}, not ${describeLogin(saved)}. Sign in again as ${describeLogin(saved)}, or add it as a new account.`,
+          'refused'
         )
       }
     } else if (findDuplicate()) {
       await runtimeAuth.removeAccountFolder(signIn.accountId, target)
-      throw new Error('This Claude account is already added.')
+      throw signInError('This Claude account is already added.', 'refused')
     }
     if (staged) {
       const realStateFile = await claudeStateFileAsync(staged.real.readPath)
@@ -261,25 +264,28 @@ export class ClaudeAccountRegistration {
     accountId: string,
     expectedEmail: string | undefined
   ): Promise<ClaudeRateLimitAccountsState> {
+    let stagedLeft = false
+    let state: ClaudeRateLimitAccountsState
     try {
-      const state = await this.deps.selection.remove(accountId, expectedEmail)
-      const stagedLeft = await this.cleanupStagedReauth(accountId).then(
-        () => false,
-        (error: unknown) => {
-          console.warn('[claude-accounts] Could not delete staged re-auth folder:', error)
-          return true
-        }
-      )
-      // No later sign-in sweeps a removed account's folder, so the warning promises no cleanup.
-      return stagedLeft
-        ? { ...state, cleanupWarning: state.cleanupWarning ?? CLAUDE_STAGED_FOLDER_LEFT_MESSAGE }
-        : state
+      state = await this.deps.selection.remove(accountId, expectedEmail)
     } finally {
+      // The roster row is the commit point: a step that throws after it still leaves no staged login.
       if (!this.deps.selection.findAccount(accountId)) {
+        stagedLeft = await this.cleanupStagedReauth(accountId).then(
+          () => false,
+          (error: unknown) => {
+            console.warn('[claude-accounts] Could not delete staged re-auth folder:', error)
+            return true
+          }
+        )
         this.forgetStagedReauth(accountId)
         this.removedAccountIds.add(accountId)
       }
     }
+    // No later sign-in sweeps a removed account's folder, so the warning promises no cleanup.
+    return stagedLeft
+      ? { ...state, cleanupWarning: state.cleanupWarning ?? CLAUDE_STAGED_FOLDER_LEFT_MESSAGE }
+      : state
   }
 
   forgetStagedReauth(accountId: string): void {
@@ -302,7 +308,7 @@ export class ClaudeAccountRegistration {
 function signInTarget(request: ClaudeAccountSelectionTarget): ClaudeAccountSelectionTarget {
   const target = normalizeClaudeAccountSelectionTarget(request)
   if (target.runtime === 'wsl' && !target.wslDistro) {
-    throw new Error('Choose a WSL distro before signing in.')
+    throw signInError('Choose a WSL distro before signing in.', 'refused')
   }
   return target.runtime === 'wsl'
     ? { runtime: 'wsl', wslDistro: target.wslDistro }

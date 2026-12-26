@@ -15,9 +15,9 @@ import {
 } from '../../../../shared/agent-session/requests/agent-session-memory-hold'
 import type { QueuedMessageHoldReason } from '../../agent-session-journal/queued-messages/queued-message-table'
 import type { LowMemoryGate } from './structured-agent-session-low-memory-gate'
-import type { JournalScheduledSend } from '../../agent-session-journal/journal-sql-scheduled-sends'
+import type { JournalScheduledSend } from '../../agent-session-journal/chat-reads/journal-sql-scheduled-sends'
 import type { JournalSqlDatabase } from '../../agent-session-journal/database/journal-sql-database'
-import type { SqlAgentSessionJournal } from '../../agent-session-journal/journal-sql-store'
+import type { SqlAgentSessionJournal } from '../../agent-session-journal/store/journal-sql-store'
 import type { StructuredAgentSessionCaller } from '../host/structured-agent-session-host-types'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
 

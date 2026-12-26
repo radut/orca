@@ -17,11 +17,7 @@ import type { RuntimeBrowserClientPage } from './runtime-browser-page-registry'
 type LoadOnHostRuntime = Parameters<typeof getBrowserHostLeaseRegistry>[0] &
   Pick<
     OrcaRuntimeService,
-    | 'clientPageInWorkspace'
-    | 'browserTabCreate'
-    | 'browserCookieImport'
-    | 'browserGoto'
-    | 'getStatus'
+    'browserRpcRouting' | 'browserTabCreate' | 'browserCookieImport' | 'browserGoto' | 'getStatus'
   >
 
 type TabCreateCaller = NonNullable<Parameters<OrcaRuntimeService['browserTabCreate']>[1]>
@@ -50,7 +46,7 @@ export async function loadClientPageOnHost(
   }
   const { cookiesFromPage, ...create } = params
   const page = create.worktree
-    ? await runtime.clientPageInWorkspace(cookiesFromPage, create.worktree)
+    ? await runtime.browserRpcRouting.clientPageInWorkspace(cookiesFromPage, create.worktree)
     : null
   if (!page || !create.worktree || !create.url) {
     throw new BrowserError('browser_tab_not_found', 'This page is no longer open.')

@@ -3,6 +3,8 @@ import { realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import * as demandEval from '../../../../shared/agent-accounts/next-account-in-order'
+import * as cdCodec from '../../../../shared/agent-accounts/account-cooldown-codec'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { automaticAccountSwitchAfter } from '../../../../shared/settings/host-owned-settings'
 import {
@@ -17,6 +19,7 @@ import { nativeChatShellEnvironmentPolicy } from '../../../../shared/native-chat
 import { createStructuredAgentEnvironmentResolvers } from '../environment/structured-agent-shell-environment'
 import { CLAUDE_NON_SUBSCRIPTION_ENV } from '../../../claude/structured/lifecycle/claude-structured-acquisition-message'
 import type { AccountSwitchSettings } from '../../../providers/accounts/automatic-account-switch'
+import { hostSelectionId } from '../../../providers/accounts/host-account-mutation-queue'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
 import { linkedLoginAccountUsage } from './linked-login-usage-limit-accounts'
@@ -26,9 +29,6 @@ import {
   isSwitchProvider,
   type SwitchRateLimits
 } from './earliest-cooling-down-account'
-import * as demandEval from '../../../../shared/agent-accounts/next-account-in-order'
-import * as cdCodec from '../../../../shared/agent-accounts/account-cooldown-codec'
-import { hostSelectionId } from '../../../providers/accounts/host-account-mutation-queue'
 
 type AccountUsageReader = NonNullable<
   NonNullable<StructuredAgentSessionHostDeps['usageLimitAutoContinue']>['accountUsage']

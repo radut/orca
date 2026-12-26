@@ -1,4 +1,4 @@
-import { Check, Trash2 } from 'lucide-react'
+import { Check, PackageMinus, Trash2 } from 'lucide-react'
 import { Button } from '../../ui/button'
 import { Input } from '../../ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select'
@@ -6,6 +6,7 @@ import { formatBytes } from '../../../../../shared/text/format-bytes'
 import { useTranslate } from '@/i18n/use-translate'
 import type { WorkspaceSpaceSortKey } from './manager/workspace-space-presentation'
 import type { useWorkspaceSpaceManagerPanel } from './manager/use-workspace-space-manager-panel'
+import { openReinstallableFoldersDialog } from './reinstallable/reinstallable-folders-dialog'
 
 type WorkspaceSpaceManagerModel = ReturnType<typeof useWorkspaceSpaceManagerPanel>
 
@@ -20,6 +21,7 @@ export function WorkspaceSpaceManagerToolbar({
     'Filter workspaces'
   )
   const {
+    analysis,
     allVisibleSelected,
     deleteSelected,
     hasRows,
@@ -131,6 +133,7 @@ export function WorkspaceSpaceManagerToolbar({
             variant={onlyDeletable ? 'secondary' : 'outline'}
             size="sm"
             onClick={() => setOnlyDeletable((current) => !current)}
+            aria-pressed={onlyDeletable}
             className="w-24"
             aria-label={t(
               'auto.components.status.bar.WorkspaceSpaceManagerPanel.81aaf1de65',
@@ -140,6 +143,19 @@ export function WorkspaceSpaceManagerToolbar({
             {onlyDeletable
               ? t('auto.components.status.bar.WorkspaceSpaceManagerPanel.b2f82ed5ae', 'Deletable')
               : t('auto.components.status.bar.WorkspaceSpaceManagerPanel.ef890d31b9', 'All')}
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => openReinstallableFoldersDialog(analysis?.worktrees ?? [])}
+            aria-label={t(
+              'workspaceSpace.reinstallable.allLabel',
+              'Free reinstallable folders in all inactive workspaces'
+            )}
+          >
+            <PackageMinus className="size-3.5" />
+            {t('workspaceSpace.reinstallable.all', 'Free folders')}
           </Button>
 
           <Button

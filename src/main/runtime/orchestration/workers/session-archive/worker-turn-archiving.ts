@@ -8,7 +8,7 @@ import {
   getSessionArchiveDispatch,
   recordSessionArchiveDispatch
 } from '../../db/session-archive/session-archive-records'
-import { parseRecordedWorkerLaunchOptions } from '../../../rpc/methods/orchestration/worker/start/launch/worker-launch-preferences'
+import { parseRecordedWorkerLaunchOptions } from '../../../rpc/methods/orchestration/worker/start/launch/recorded-worker-launch-options'
 import { archiveWorkerTurn, type WorkerTurnArchiveResult } from './session-archive-writer'
 import { SESSION_ARCHIVE_DIR_ENV } from './session-archive-store'
 import { hasTurnSnapshotListeners } from './turn-snapshot-hooks'
@@ -43,9 +43,9 @@ export function archivesTurnsHere(db: OrchestrationDb, dispatchId: string): bool
   if (getSessionArchiveDispatch(db, dispatchId) !== undefined) {
     return true
   }
-  const taskId = db.getDispatchContextById(dispatchId)?.task_id
-  const runId = taskId ? db.getTask(taskId)?.run_id : undefined
-  return runId !== undefined && db.getPeerRun(runId) !== undefined
+  const taskId = db.dispatches.getDispatchContextById(dispatchId)?.task_id
+  const runId = taskId ? db.tasks.getTask(taskId)?.run_id : undefined
+  return runId !== undefined && db.peerRuns.getPeerRun(runId) !== undefined
 }
 
 /** A worker of this host rests at a turn fence: archive the turn. Errors are recorded, never thrown. */
@@ -65,9 +65,11 @@ export async function archiveTurnAtFence(
     }
     return null
   }
-  const dispatch = db.getDispatchContextById(dispatchId)
-  const worker = db.getWorkerDispatch(dispatchId)
-  const session = readWorkerResumeSession(db.getWorkerTerminalResourceByOwner(dispatchId))
+  const dispatch = db.dispatches.getDispatchContextById(dispatchId)
+  const worker = db.workerDispatches.getWorkerDispatch(dispatchId)
+  const session = readWorkerResumeSession(
+    db.workerTerminals.getWorkerTerminalResourceByOwner(dispatchId)
+  )
   if (!dispatch || !worker?.worktree_id || !session) {
     return null
   }
@@ -118,8 +120,8 @@ async function snapshotOnly(
   dispatchId: string,
   stillAtFence: () => boolean
 ): Promise<void> {
-  const dispatch = db.getDispatchContextById(dispatchId)
-  const worker = db.getWorkerDispatch(dispatchId)
+  const dispatch = db.dispatches.getDispatchContextById(dispatchId)
+  const worker = db.workerDispatches.getWorkerDispatch(dispatchId)
   const worktreePath = worker?.worktree_id
     ? splitWorktreeIdForFilesystem(worker.worktree_id)?.worktreePath
     : undefined

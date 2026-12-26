@@ -1,10 +1,11 @@
+import type { RpcMethodName } from '../../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 // One host's agent login links, shared by every view of them so a change shows everywhere at once.
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { AgentLoginSlotsState } from '../../../../../../shared/agent-logins/agent-login-slot-types'
-import type { RpcMethodName } from '../../../../../../shared/rpc-contract/rpc-params-catalog.generated'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 type Entry = { state: AgentLoginSlotsState | null; error: string | null }
 
@@ -34,7 +35,7 @@ function slotsState(reply: unknown): AgentLoginSlotsState | null {
 }
 
 function errorText(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
+  return errorMessage(cause)
 }
 
 export async function refreshAgentLoginSlots(target: RuntimeClientTarget): Promise<void> {
@@ -49,17 +50,13 @@ export async function refreshAgentLoginSlots(target: RuntimeClientTarget): Promi
   }
 }
 
-/** Runs one change on the host and shows the state it answers with; throws the host's refusal. */
-/** An `accounts.*` login-slot method, named without its prefix. */
-export type AgentLoginSlotsMethod = RpcMethodName extends infer M
-  ? M extends `accounts.${infer S extends `loginSlots${string}`}`
-    ? S
-    : never
-  : never
+type Unprefixed<T> = T extends `accounts.${infer M}` ? M : never
+export type LoginSlotsMethod = Unprefixed<Extract<RpcMethodName, `accounts.loginSlots${string}`>>
 
+/** Runs one change on the host and shows the state it answers with; throws the host's refusal. */
 export async function changeAgentLoginSlots(
   target: RuntimeClientTarget,
-  method: AgentLoginSlotsMethod,
+  method: LoginSlotsMethod,
   params: Record<string, unknown>
 ): Promise<void> {
   const reply = await callRuntimeRpc<unknown>(target, `accounts.${method}`, params)

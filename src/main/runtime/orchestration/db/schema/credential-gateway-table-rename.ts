@@ -1,4 +1,5 @@
-import type { OrchestrationDb } from '../orchestration-db'
+import type Database from '../../../../sqlite/sync-database'
+import { hasColumn } from './schema-column-probes'
 
 /** Tables and columns of the credential gateway under their names before the rename, kept one
  *  release: renamed in place on open, before the tables are created under their new names. */
@@ -15,22 +16,22 @@ const COLUMNS = [
   ['host_gateway_certs', 'relay_url', 'gateway_url']
 ] as const
 
-function hasTable(db: OrchestrationDb, name: string): boolean {
+function hasTable(db: Database.Database, name: string): boolean {
   return (
-    db.db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name) !==
+    db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name) !==
     undefined
   )
 }
 
-export function renameLegacyGatewayTables(db: OrchestrationDb): void {
+export function renameLegacyGatewayTables(db: Database.Database): void {
   for (const [legacy, name] of TABLES) {
     if (hasTable(db, legacy) && !hasTable(db, name)) {
-      db.db.exec(`ALTER TABLE ${legacy} RENAME TO ${name}`)
+      db.exec(`ALTER TABLE ${legacy} RENAME TO ${name}`)
     }
   }
   for (const [table, legacy, name] of COLUMNS) {
-    if (hasTable(db, table) && db.hasColumn(table, legacy) && !db.hasColumn(table, name)) {
-      db.db.exec(`ALTER TABLE ${table} RENAME COLUMN ${legacy} TO ${name}`)
+    if (hasTable(db, table) && hasColumn(db, table, legacy) && !hasColumn(db, table, name)) {
+      db.exec(`ALTER TABLE ${table} RENAME COLUMN ${legacy} TO ${name}`)
     }
   }
 }

@@ -1,8 +1,5 @@
-import { MailboxPointerClaimHolds } from './mailbox-pointer-claim-holds'
-
 export type OrchestrationMailboxDeliveryFlight = {
   enterTimer: ReturnType<typeof setTimeout> | null
-  /** The mail this flight's reservation claims; a later flight's stage takes what it restages. */
   stagedMessageIds: string[]
   submitEnter: ((options?: { deferred?: boolean }) => void) | null
   deferredUntilIdle: boolean
@@ -13,8 +10,6 @@ export type OrchestrationMailboxDeliveryFlight = {
   mailboxHandle?: string
   /** Typed driving input revision sampled right before this flight wrote its pointer. */
   typedInputRevisionAtWrite?: number
-  /** When the pointer write began: typing after it lands in the same composer line. */
-  pointerWriteStartedAt?: number
 }
 
 /** A mailbox waiting behind a terminal's in-flight pointer, with the types its waiters reserve. */
@@ -73,7 +68,6 @@ export class OrchestrationMailboxPointerState {
   private readonly watermarkByMailbox = new Map<string, MailboxWatermark>()
   private readonly watermarkMailboxesByPtyId = new Map<string, Set<string>>()
   private readonly parkedTypesByMailbox = new Map<string, ReadonlySet<string> | null>()
-  readonly claims = new MailboxPointerClaimHolds()
 
   hasFlight(ptyId: string): boolean {
     return this.flightsByPtyId.has(ptyId)
@@ -224,18 +218,21 @@ export class OrchestrationMailboxPointerState {
 
   releaseSupersededWatermark(
     mailboxHandle: string,
+    messages: readonly { id: string }[],
     newestSequence: number,
     ptyId: string
   ): boolean {
     const owner = this.watermarkByMailbox.get(mailboxHandle)
-    if (newestSequence > (owner?.sequence ?? -1)) {
+    if (!owner || newestSequence > owner.sequence) {
       return true
     }
-    return Boolean(
-      owner &&
-      !owner.active &&
-      owner.ptyId !== ptyId &&
-      this.clearWatermark(mailboxHandle, owner.sequence, owner.ptyId)
+    if (owner.active) {
+      return false
+    }
+    // Urgent mail goes ahead of older mail, so a page the owner's pointer never carried can be older.
+    return (
+      !messages.some(({ id }) => owner.flight.stagedMessageIds.includes(id)) ||
+      (owner.ptyId !== ptyId && this.clearWatermark(mailboxHandle, owner.sequence, owner.ptyId))
     )
   }
 
@@ -251,7 +248,8 @@ export class OrchestrationMailboxPointerState {
     }
     this.watermarkByMailbox.set(mailbox, { ptyId, sequence, active: true, flight })
     const mailboxes = this.watermarkMailboxesByPtyId.get(ptyId) ?? new Set<string>()
-    this.watermarkMailboxesByPtyId.set(ptyId, mailboxes.add(mailbox))
+    mailboxes.add(mailbox)
+    this.watermarkMailboxesByPtyId.set(ptyId, mailboxes)
   }
 
   clearWatermark(

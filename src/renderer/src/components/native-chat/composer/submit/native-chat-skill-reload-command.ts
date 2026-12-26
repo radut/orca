@@ -10,12 +10,15 @@ import {
   agentSessionSkillReloadNotice
 } from '../../../../../../shared/agent-session/view/agent-session-skill-reload-notice'
 
-/** `/reload`: asks the host's agent to re-read skills in place; resolves to the notice to show. */
+/** `/reload` where `target` answers it: has the agent re-read skills in place; resolves to the notice. */
 export function nativeChatSkillReloadCommand(
-  target: RuntimeClientTarget,
+  target: RuntimeClientTarget | null,
   sessionId: string,
-  refreshCommands: (() => void) | undefined
-): () => Promise<string> {
+  { refreshCommands }: { refreshCommands?: () => void }
+): (() => Promise<string>) | undefined {
+  if (!target) {
+    return undefined
+  }
   return () =>
     callStructuredAgentSession<AgentSessionSkillReloadResult>(
       target,

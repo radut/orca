@@ -3,7 +3,7 @@ import type { AgentJournalSubmission } from '../../../../../../../shared/agent-s
 import { agentJournalSubmissionKey } from '../../../../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import { structuredAgentSessionSendBody } from '../../../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { structuredAgentSessionDeliveryNotices } from './structured-agent-session-delivery-notices'
-import type { StructuredAgentSessionPendingSend } from './structured-agent-session-pending-sends'
+import type { StructuredAgentSessionPendingSend } from '../../../../../lib/agent-session/messaging/structured-agent-session-pending-sends'
 
 function pendingSend(
   clientMessageId: string,

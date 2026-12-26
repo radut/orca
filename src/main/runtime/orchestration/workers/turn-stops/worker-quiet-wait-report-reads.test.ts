@@ -98,8 +98,8 @@ describe('a quiet-wait notice whose last-report read fails or is not needed', ()
 
   it('checks the holds before it reads the worker’s mail', () => {
     waitAfter(false)
-    const helper = host.db.createDispatchContext({
-      taskId: host.db.createTask({ spec: 'helper', runId: host.runId }).id,
+    const helper = host.db.dispatches.createDispatchContext({
+      taskId: host.db.tasks.createTask({ spec: 'helper', runId: host.runId }).id,
       assigneeHandle: 'term_helper',
       creator: { kind: 'terminal', handle: HANDLE, paneKey: PANE },
       maxDepth: Number.MAX_SAFE_INTEGER
@@ -107,7 +107,7 @@ describe('a quiet-wait notice whose last-report read fails or is not needed', ()
     runTo(TURN_END + 60 * MINUTE)
     expect(host.quietNotices()).toEqual([])
     expect(reads.calls).toBe(0)
-    host.db.completeDispatch(helper)
+    host.db.dispatchCompletion.completeDispatch(helper)
     runTo(TURN_END + 66 * MINUTE)
     expect(host.quietNotices()).toHaveLength(1)
     expect(reads.calls).toBe(1)
@@ -144,7 +144,7 @@ describe('a quiet-wait notice whose last-report read fails or is not needed', ()
     host.handleUnresolved = true
     runTo(GRACE_END)
     expect(liveTimers()).toHaveLength(1)
-    host.db.completeDispatch(host.dispatchId)
+    host.db.dispatchCompletion.completeDispatch(host.dispatchId)
     runTo(GRACE_END + 5 * MINUTE)
     expect(liveTimers()).toEqual([])
     runTo(TURN_END + 120 * MINUTE)

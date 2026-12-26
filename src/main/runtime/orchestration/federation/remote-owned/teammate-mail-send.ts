@@ -63,8 +63,8 @@ export function queueTeammateMailHome(
   const db = runtime.getOrchestrationDb()
   const target = to.slice(DISPATCH_PREFIX.length)
   if (
-    db.getDispatchContextById(target) ||
-    db.getFederatedDispatch(target) ||
+    db.dispatches.getDispatchContextById(target) ||
+    db.federatedDispatches.getFederatedDispatch(target) ||
     getRemoteDispatch(db, target)
   ) {
     return undefined
@@ -73,7 +73,7 @@ export function queueTeammateMailHome(
     runtime,
     ctx,
     send.from,
-    ({ runId }) => db.getPeerRun(runId)?.state === 'open'
+    ({ runId }) => db.peerRuns.getPeerRun(runId)?.state === 'open'
   )
   if (!sender) {
     return undefined
@@ -93,7 +93,7 @@ export function queueTeammateMailHome(
     )
   }
   const mail = TeammateMail.parse({ ...send.mail, to })
-  const row = db.insertMessage({
+  const row = db.messages.insertMessage({
     from: sender.identity.address,
     to: `run:${sender.runId}`,
     type: 'status',
@@ -209,18 +209,18 @@ export async function deliverTeammateMailHere(
   const addressed = mail.to.slice(DISPATCH_PREFIX.length)
   // On the coordinator a finished worker's mail continues on its next Dispatch of the same task, as
   // a send's does; a host starts follow-ups only for its Run's coordinator.
-  const plan = db.getPeerRun(runId) ? undefined : planWorkerFollowUp(db, addressed)
+  const plan = db.peerRuns.getPeerRun(runId) ? undefined : planWorkerFollowUp(db, addressed)
   const deliverable =
     plan?.kind === 'start'
       ? { to: mail.to, runId: undefined }
-      : // The teammate sends from another host, so no local Dispatch is its sender.
+      : // The sender is the teammate's dispatch address; it has no pane or session on this host.
         resolveDeliverableLocalDispatch(runtime, db, plan?.dispatchId ?? addressed, {
           address: from,
           terminalHandle: null,
           paneKey: null,
           orcaSessionId: null
         })
-  const row = db.insertMessage({
+  const row = db.messages.insertMessage({
     id,
     from,
     to: deliverable.to,

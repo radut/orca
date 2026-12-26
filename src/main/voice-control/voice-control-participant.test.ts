@@ -8,16 +8,20 @@ describe('openVoiceControlRun', () => {
     const forgotten: { handle: string; keepRunId: string }[] = []
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the participant calls only createRun and forgetRunCoordinatorHandlesExcept; the rest of the DB surface is fixture weight.
     const db = {
-      createRun(params: {
-        objective: string
-        coordinatorHandle: string | null
-        coordinatorPaneKey: string | null
-      }) {
-        calls.push(params)
-        return { id: 'run-42' }
+      runs: {
+        createRun(params: {
+          objective: string
+          coordinatorHandle: string | null
+          coordinatorPaneKey: string | null
+        }) {
+          calls.push(params)
+          return { id: 'run-42' }
+        }
       },
-      forgetRunCoordinatorHandlesExcept(handle: string, keepRunId: string) {
-        forgotten.push({ handle, keepRunId })
+      runCoordinatorMail: {
+        forgetRunCoordinatorHandlesExcept(handle: string, keepRunId: string) {
+          forgotten.push({ handle, keepRunId })
+        }
       }
     } as unknown as OrchestrationDb
     const opened = openVoiceControlRun(db)

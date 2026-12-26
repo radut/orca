@@ -50,7 +50,7 @@ import {
   PI_BOT_TOOLS_EXTENSION_FILE,
   PI_BOT_TOOLS_EXTENSION_SOURCE,
   piBotToolsConfig
-} from '../../../bots/bot-tools-pi'
+} from '../../../bots/tools/bot-tools-pi'
 import { writePiExtensionFile } from './pi-extension-file'
 import {
   inheritWindowsDiscoveryPath,
@@ -216,7 +216,7 @@ export function piRpcLaunchPart(
       ...(await basis.ownSkills()),
       ...(linkedRoot ? [linkedRoot.skillsRoot] : [])
     ]
-    const skillsSection = linkedSkillsSection(linked.projects, linkedRoot ? [] : linked.projects)
+    const skillsSection = linkedSkillsSection(linked, linkedRoot ? [] : linked.projects)
     const shared = basis.sharedInstructions?.() ?? null
     const instructions = withSharedInstructions(await basis.instructions(skillsSection), shared)
     const instructionsFile = instructions

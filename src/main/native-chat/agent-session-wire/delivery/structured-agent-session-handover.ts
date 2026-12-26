@@ -32,6 +32,7 @@ import {
   withStoppedHistory
 } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-stopped-history'
 import { errorMessage } from '../../../../shared/errors/error-message'
+import { noteChatSwitchHandover } from '../../../telemetry/native-chat-switch-outcome'
 import {
   loadProviderHandoffForSend,
   recordDeliveredProviderHandoff,
@@ -104,6 +105,7 @@ export async function beginSubmissionHandover(
       : null
     providerHandoffPending = loaded?.pending === true
     providerHandoff = loaded?.handoff ?? null
+    noteChatSwitchHandover(ctx.sessionId, submission, providerHandoffPending && !providerHandoff)
   }
   let ownsChild = stillCurrent
   let closing: UnsentSendHold['cause'] | undefined

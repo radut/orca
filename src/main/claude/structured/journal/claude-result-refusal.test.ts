@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
   errorRows,
   openStopJournal
-} from '../../../native-chat/agent-session-journal/journal-stop-writer.test-fixture'
+} from '../../../native-chat/agent-session-journal/stops/journal-stop-writer.test-fixture'
 import { createClaudeJournalTranslator } from './claude-structured-journal-translation'
 
 // Only Claude's typed refusal stop journals the declined notice; the reply's words never do.

@@ -84,7 +84,7 @@ export function sendQuietWaitNotice(
   const id = quietWaitNoticeId(dispatchId, notice.since)
   const already =
     target.kind === 'local'
-      ? db.getMessageById(id) !== undefined
+      ? db.inbox.getMessageById(id) !== undefined
       : hasRelayedWorkerReport(db, dispatchId, id)
   if (already) {
     return 'sent'
@@ -92,9 +92,9 @@ export function sendQuietWaitNotice(
   // The holds first: they are cheap, and the report read may walk the Run's mail.
   if (
     deps.isWaitingForMail(`dispatch:${dispatchId}`) ||
-    db.awaitsAnswerToLatestQuestion(dispatchId) ||
+    db.questions.awaitsAnswerToLatestQuestion(dispatchId) ||
     // A paired worker's helpers are Dispatches here too, created by its Dispatch.
-    db.hasOpenHelperDispatch(dispatchId)
+    db.dispatchLookup.hasOpenHelperDispatch(dispatchId)
   ) {
     return 'held'
   }
@@ -165,22 +165,22 @@ function admittedTarget(
   db: OrchestrationDb,
   dispatchId: string
 ): WorkerTurnStopDispatch | 'held' | 'none' {
-  const dispatch = db.getDispatchContextById(dispatchId)
+  const dispatch = db.dispatches.getDispatchContextById(dispatchId)
   if (dispatch) {
     if (
       (dispatch.status !== 'pending' && dispatch.status !== 'dispatched') ||
-      db.isWorkerStopRequested(dispatchId)
+      db.workerStops.isWorkerStopRequested(dispatchId)
     ) {
       return 'none'
     }
-    const worker = db.getWorkerDispatch(dispatchId)
+    const worker = db.workerDispatches.getWorkerDispatch(dispatchId)
     // Offered for a restart: the person who resumes it or not decides, as for an offered chat.
     if (worker?.stage === WORKER_RESTART_OFFERED_STAGE) {
       return 'none'
     }
     return worker?.state === 'starting' ? 'held' : { kind: 'local', dispatch }
   }
-  const attachment = db.getRemoteDispatchAttachment(dispatchId)
+  const attachment = db.remoteAttachments.getRemoteDispatchAttachment(dispatchId)
   if (attachment?.state === 'starting') {
     return 'held'
   }

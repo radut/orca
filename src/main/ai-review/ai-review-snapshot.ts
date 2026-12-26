@@ -1,10 +1,11 @@
-import { lstat, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { isProcessAlive } from '../daemon/endpoint/identity/daemon-process-inspection'
 import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
 import type { GitRuntimeOptions } from '../git/command-runner/git-runtime-options'
 import { AiReviewDiffError } from './ai-review-diff'
+import { errorMessage } from '../../shared/errors/error-message'
 
 export type AiReviewSnapshotCheckout = { dir: string; dispose: () => Promise<void> }
 
@@ -57,12 +58,12 @@ export async function checkoutAiReviewSnapshot(
     const run = (args: string[]): Promise<unknown> =>
       gitExecFileAsync(args, { cwd: repoCwd, env, admissionTier: 'interactive' })
     await run(['read-tree', treeOid])
+    // An empty tree checks out nothing, and checkout-index then creates no folder to run the reviewer in.
+    await mkdir(dir)
     await run(['checkout-index', '--all', '--force', `--prefix=${dir}${path.sep}`])
     return { dir, dispose }
   } catch (error) {
     await dispose()
-    throw new AiReviewDiffError(
-      `Could not check out snapshot ${treeOid}: ${error instanceof Error ? error.message : String(error)}`
-    )
+    throw new AiReviewDiffError(`Could not check out snapshot ${treeOid}: ${errorMessage(error)}`)
   }
 }

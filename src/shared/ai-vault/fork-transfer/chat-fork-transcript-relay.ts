@@ -1,4 +1,3 @@
-import type { RpcMethodName } from '../../rpc-contract/rpc-params-catalog.generated'
 import {
   AiVaultAppendChatForkImportResultSchema,
   AiVaultBeginChatForkImportResultSchema,
@@ -13,11 +12,24 @@ import {
   CHAT_FORK_TRANSFER_CHUNK_BYTES,
   chatForkTransferErrorCode
 } from './chat-fork-transfer-limits'
+import type { RpcMethodName } from '../../rpc-contract/rpc-params-catalog.generated'
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 
 /** One RPC to a host; the relay parses every reply, trusting neither side. */
+/** The transfer RPCs a relay makes, so each host's call can answer every one of them. */
+export type ChatForkRelayMethod = Extract<
+  RpcMethodName,
+  | 'aiVault.exportChatFork'
+  | 'aiVault.readChatForkExport'
+  | 'aiVault.releaseChatForkExport'
+  | 'aiVault.beginChatForkImport'
+  | 'aiVault.appendChatForkImport'
+  | 'aiVault.commitChatForkImport'
+  | 'aiVault.cancelChatForkImport'
+>
+
 export type ChatForkRelayCall = (
-  method: RpcMethodName,
+  method: ChatForkRelayMethod,
   params: Record<string, unknown>
 ) => Promise<unknown>
 
@@ -110,13 +122,19 @@ export async function relayChatForkTranscript(
     committed = true
     return { exported, importId, placed }
   } finally {
-    const pendingImport = committed ? null : importId
-    await Promise.allSettled([
-      settle(() => sourceCall('aiVault.releaseChatForkExport', { exportId: exported.exportId })),
-      ...(pendingImport
-        ? [settle(() => targetCall('aiVault.cancelChatForkImport', { importId: pendingImport }))]
-        : [])
-    ])
+    const released = settle(() =>
+      sourceCall('aiVault.releaseChatForkExport', { exportId: exported.exportId })
+    ).catch(() => undefined)
+    // A placed copy launches now; only an unplaced one waits, so its cancel reaches the target.
+    if (!committed) {
+      const pendingImport = importId
+      await Promise.allSettled([
+        released,
+        ...(pendingImport
+          ? [settle(() => targetCall('aiVault.cancelChatForkImport', { importId: pendingImport }))]
+          : [])
+      ])
+    }
   }
 }
 

@@ -17,29 +17,23 @@ import {
   promptedAgentLaunchResult
 } from './agent-launch/mobile-prompted-agent-launch'
 import type { MobileNewTabAgentOption } from './agent-launch/mobile-new-tab-agent-options'
-import type { MobileSessionController } from './use-mobile-session-controller'
+import type { MobileSessionGroups } from './mobile-session-groups'
 
 type Prepared = { prompt: string; title: string; worktreeId: string }
 
-/** Desktop's usage-limit Switch agent: hands this chat's context to an agent the person picks. */
 type SwitchAgentController = Pick<
-  MobileSessionController,
-  | 'client'
-  | 'connState'
-  | 'hostId'
-  | 'hostCapabilities'
-  | 'worktreeId'
-  | 'nativeChatController'
-  | 'showToast'
-  | 'activeSessionTab'
+  MobileSessionGroups,
+  'route' | 'connection' | 'selection' | 'feedback' | 'nativeChat'
 >
 
+/** Desktop's usage-limit Switch agent: hands this chat's context to an agent the person picks. */
 export function useMobileChatSwitchAgent(controller: SwitchAgentController): {
   open: (() => void) | undefined
   drawer: ReactNode
 } {
   const t = useMobileTranslation()
-  const { client, connState, hostId, hostCapabilities, worktreeId } = controller
+  const { client, connState, hostCapabilities } = controller.connection
+  const { hostId, worktreeId } = controller.route
   const hostUpdateLine = useHostUpdateToast(hostId).message
   const openLaunchedAgent = useOpenLaunchedAgent()
   const [prepared, setPrepared] = useState<Prepared | null>(null)
@@ -51,9 +45,9 @@ export function useMobileChatSwitchAgent(controller: SwitchAgentController): {
   })
   const toast = useCallback((message: string) => {
     triggerError()
-    latest.current.showToast(message, 3000)
+    latest.current.feedback.showToast(message, 3000)
   }, [])
-  const agent = controller.nativeChatController.nativeChatAgent
+  const agent = controller.nativeChat.nativeChatController.nativeChatAgent
   const supported =
     client !== null &&
     Boolean(worktreeId) &&
@@ -62,10 +56,10 @@ export function useMobileChatSwitchAgent(controller: SwitchAgentController): {
 
   const open = useCallback(() => {
     const c = latest.current
-    const chat = c.nativeChatController
-    const tab = c.activeSessionTab
+    const chat = c.nativeChat.nativeChatController
+    const tab = c.selection.activeSessionTab
     const sourceAgent = chat.nativeChatAgent
-    if (!sourceAgent || !isTuiAgent(sourceAgent) || !c.worktreeId) {
+    if (!sourceAgent || !isTuiAgent(sourceAgent) || !c.route.worktreeId) {
       return
     }
     const title = tab?.type === 'agent-session' ? tab.title : ''
@@ -87,7 +81,7 @@ export function useMobileChatSwitchAgent(controller: SwitchAgentController): {
       )
       return
     }
-    setPrepared({ prompt, title, worktreeId: c.worktreeId })
+    setPrepared({ prompt, title, worktreeId: c.route.worktreeId })
     setVisible(true)
   }, [t, toast])
 
@@ -95,14 +89,15 @@ export function useMobileChatSwitchAgent(controller: SwitchAgentController): {
     async (option: MobileNewTabAgentOption, picked: Prepared): Promise<void> => {
       setPrepared(null)
       const c = latest.current
-      if (!c.client) {
+      const { client: hostClient, hostCapabilities: capabilities } = c.connection
+      if (!hostClient) {
         toast(t('agentHistory.panel.waitingForHost', 'Waiting for host...'))
         return
       }
       triggerSelection()
       const launched = await launchAgentInExistingWorkspace({
-        client: c.client,
-        hostCapabilities: c.hostCapabilities,
+        client: hostClient,
+        hostCapabilities: capabilities,
         worktreeId: picked.worktreeId,
         agent: option.agent,
         surface: option.chatOnly ? 'chat' : undefined,
@@ -113,7 +108,7 @@ export function useMobileChatSwitchAgent(controller: SwitchAgentController): {
       const result = promptedAgentLaunchResult(launched, picked.prompt)
       if (result.kind === 'sent' || result.kind === 'prompt-not-sent') {
         // The new agent carries the work on, so this chat no longer continues at the reset.
-        const limit = latest.current.nativeChatController.nativeChatUsageLimit
+        const limit = latest.current.nativeChat.nativeChatController.nativeChatUsageLimit
         if (limit?.autoContinue === 'scheduled') {
           void limit.setAutoContinue?.(false)
         }
@@ -121,10 +116,10 @@ export function useMobileChatSwitchAgent(controller: SwitchAgentController): {
       switch (result.kind) {
         case 'sent':
           if (result.warning) {
-            latest.current.showToast(result.warning, 3500)
+            latest.current.feedback.showToast(result.warning, 3500)
           }
           if (!openLaunchedAgent(result.opens)) {
-            latest.current.showToast(agentStartedMessage(null), 3000)
+            latest.current.feedback.showToast(agentStartedMessage(null), 3000)
           }
           return
         case 'prompt-not-sent':

@@ -1,10 +1,7 @@
 import type { WithholdableHostOwnedSettingKey } from '../../../../shared/settings/host-owned-settings'
+import type { RuntimeSharingServicePresence } from './runtime-client-settings-shape'
 
-/** Which Orca cloud services this host registered; hosts that predate them register none. */
-export type RuntimeSharingServicePresence = {
-  artifacts(): boolean
-  skills(): boolean
-}
+export type { RuntimeSharingServicePresence }
 
 /** Sharing switches withheld without their service: clients treat absence as "ask the host", which
  *  names the real cause. */
