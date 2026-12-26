@@ -52,8 +52,6 @@ export function MobileChatForkSheet(props: {
   visible: boolean
   preset: ChatForkPreset
   source: MobileChatForkSheetSource
-  busy: boolean
-  progress: string | null
   onConfirm: (target: ChatForkRunTarget) => void
   onClose: () => void
   onAfterClose: () => void
@@ -102,7 +100,7 @@ export function MobileChatForkSheet(props: {
       ...(next.workspace && next.workspace.kind !== 'new' ? { runAs: 'open' as const } : {})
     }))
   const confirm = (): void => {
-    if (!agent || !workspace || !selection.ready || props.busy) {
+    if (!agent || !workspace || !selection.ready) {
       return
     }
     if (!selection.openAs) {
@@ -153,8 +151,6 @@ export function MobileChatForkSheet(props: {
     <BottomDrawerModalHost>
       <BottomDrawer
         visible={props.visible && view === null}
-        // A copy to another workspace can't be stopped; the sheet shows its progress until it ends.
-        dismissible={!props.busy}
         onClose={props.onClose}
         onAfterClose={() => {
           if (!props.visible) {
@@ -167,8 +163,7 @@ export function MobileChatForkSheet(props: {
             title={t('chat.fork.sheet.title', 'Fork chat')}
             leading={{
               label: t('common.cancel', 'Cancel'),
-              onPress: props.onClose,
-              disabled: props.busy
+              onPress: props.onClose
             }}
           />
         </View>
@@ -179,7 +174,6 @@ export function MobileChatForkSheet(props: {
               value={name}
               onChangeText={setName}
               placeholder={defaultName}
-              editable={!props.busy}
               maxLength={AGENT_SESSION_CONVERSATION_NAME_MAX_LENGTH}
               autoCapitalize="sentences"
               returnKeyType="done"
@@ -192,7 +186,7 @@ export function MobileChatForkSheet(props: {
             title={host?.label ?? selection.hostId}
             subtitle={host ? chatForkHostNote(host, t) : undefined}
             navigates
-            disabled={props.busy || hosts.length < 2}
+            disabled={hosts.length < 2}
             onPress={() => setView('host')}
           />
         </ListGroup>
@@ -201,7 +195,7 @@ export function MobileChatForkSheet(props: {
           <ListRow
             title={chatForkWorkspaceLabel(workspace, t)}
             navigates
-            disabled={props.busy || selection.runAs === 'subagent'}
+            disabled={selection.runAs === 'subagent'}
             onPress={() => setView('workspace')}
           />
         </ListGroup>
@@ -217,7 +211,6 @@ export function MobileChatForkSheet(props: {
             }
             leading={agent ? <MobileAgentIcon agentId={agent} size={20} /> : undefined}
             navigates
-            disabled={props.busy}
             onPress={() => setView('agent')}
           />
         </ListGroup>
@@ -227,7 +220,7 @@ export function MobileChatForkSheet(props: {
             title={chatForkOpenAsLabel(selection.openAs, t)}
             subtitle={chatForkOpenAsNote(selection, t)}
             navigates
-            disabled={props.busy || selection.openAs === null}
+            disabled={selection.openAs === null}
             onPress={() => setView('openAs')}
           />
         </ListGroup>
@@ -238,7 +231,6 @@ export function MobileChatForkSheet(props: {
               <ListRow
                 title={chatForkRecapScopeLabel(selection.recapScope, t)}
                 navigates
-                disabled={props.busy}
                 onPress={() => setView('context')}
               />
             </ListGroup>
@@ -254,17 +246,14 @@ export function MobileChatForkSheet(props: {
               <ListRow
                 title={chatForkRunAsLabel(selection.runAs, t)}
                 navigates
-                disabled={props.busy}
                 onPress={() => setView('runAs')}
               />
             </ListGroup>
           </>
         ) : null}
-        {props.progress ? <Text style={styles.notice}>{props.progress}</Text> : null}
         <View style={styles.footer}>
           <SheetPrimaryButton
             label={t('chat.fork.sheet.fork', 'Fork')}
-            busy={props.busy}
             disabled={!selection.ready}
             onPress={confirm}
           />
