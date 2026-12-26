@@ -21,10 +21,54 @@ import {
   snapshotKey,
   cachedSnapshot,
   effectiveAgentLaunchPreferences,
-  isInheritedAgentLaunchPreferences
+  isInheritedAgentLaunchPreferences,
+  withProjectDefaultTuiAgent
 } from './host-agent-launch-preferences-resource'
+import { normalizeProjectDefaultTuiAgent } from '../../../../shared/agent-launch/choices/default-agent-settings'
+import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
+import type { Repo } from '../../../../shared/repository/repo-types'
+import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import {
+  findIndexedRepoOwner,
+  findIndexedRepoOwnerForHost
+} from '@/lib/workspace/ownership/repo-owner-index'
 
 const cancelled = (): DOMException => new DOMException('Agent preferences cancelled', 'AbortError')
+
+/** The workspace's project row on its own host; a folder group or floating terminal has none. */
+function projectRepoForWorkspace(
+  state: Pick<AppState, 'repos'>,
+  workspace: ProspectiveWorkspace,
+  executionHostId: string
+): Repo | null {
+  const repoId =
+    workspace.repoId ??
+    (workspace.worktreeId ? getRepoIdFromWorktreeId(workspace.worktreeId) : undefined)
+  if (!repoId || workspace.kind === 'floating') {
+    return null
+  }
+  const host = parseExecutionHostId(executionHostId)
+  const onHost = host && findIndexedRepoOwnerForHost(state.repos, repoId, host.id)
+  if (onHost) {
+    return onHost
+  }
+  // Why: only an unambiguous id may stand in when the owner host's row isn't known yet.
+  return findIndexedRepoOwner(state.repos, repoId)
+    ? (state.repos.find((repo) => repo.id === repoId) ?? null)
+    : null
+}
+
+/** The project's saved default agent, read through the same owner the launch routes to. */
+export function readProjectDefaultTuiAgent(
+  state: AppState,
+  workspace: ProspectiveWorkspace,
+  repos: AppState['repos'] = state.repos
+): TuiAgent | 'blank' | undefined {
+  const { executionHostId } = resolveAgentLaunchOwner(state, workspace)
+  return normalizeProjectDefaultTuiAgent(
+    projectRepoForWorkspace({ repos }, workspace, executionHostId)?.defaultTuiAgent
+  )
+}
 
 function preferencesForWorkspace(state: AppState, workspace: ProspectiveWorkspace) {
   const desktop: AgentLaunchPreferences = {
@@ -64,7 +108,10 @@ export function readAgentLaunchPreferencesForWorkspace(
   workspace: ProspectiveWorkspace
 ): AgentLaunchPreferences {
   const { desktop, owner, snapshot } = cachedPreferencesForWorkspace(state, workspace)
-  return effectiveAgentLaunchPreferences(owner, desktop, snapshot)
+  return withProjectDefaultTuiAgent(
+    effectiveAgentLaunchPreferences(owner, desktop, snapshot),
+    readProjectDefaultTuiAgent(state, workspace)
+  )
 }
 
 /** Null until the workspace's runtime host has answered, so callers wait instead of auto-picking. */
@@ -75,7 +122,10 @@ export function readAnsweredAgentLaunchPreferencesForWorkspace(
   const { desktop, owner, snapshot } = cachedPreferencesForWorkspace(state, workspace)
   return owner && snapshot === null
     ? null
-    : effectiveAgentLaunchPreferences(owner, desktop, snapshot)
+    : withProjectDefaultTuiAgent(
+        effectiveAgentLaunchPreferences(owner, desktop, snapshot),
+        readProjectDefaultTuiAgent(state, workspace)
+      )
 }
 
 export function readAgentLaunchPreferencesForWorktree(
@@ -97,8 +147,9 @@ export async function ensureAgentLaunchPreferences(
     throw cancelled()
   }
   const { desktop, owner } = preferencesForWorkspace(state, workspace)
+  const projectDefault = readProjectDefaultTuiAgent(state, workspace)
   if (!owner) {
-    return desktop
+    return withProjectDefaultTuiAgent(desktop, projectDefault)
   }
   const entry = resource(owner)
   const { promise, resolve, reject } = Promise.withResolvers<Snapshot>()
@@ -117,7 +168,10 @@ export async function ensureAgentLaunchPreferences(
     if (signal?.aborted || !current(entry)) {
       throw cancelled()
     }
-    return effectiveAgentLaunchPreferences(owner, desktop, snapshot)
+    return withProjectDefaultTuiAgent(
+      effectiveAgentLaunchPreferences(owner, desktop, snapshot),
+      projectDefault
+    )
   } finally {
     signal?.removeEventListener('abort', listener)
     release()
@@ -157,7 +211,9 @@ export function useHostAgentMenuSettings(
   } | null,
   desktopSettings: GlobalSettings | null,
   active: boolean,
-  open: boolean
+  open: boolean,
+  /** The project's own default agent, which wins over the host's global one. */
+  projectDefault?: TuiAgent | 'blank'
 ) {
   const host = parseExecutionHostId(owner?.executionHostId)
   const environmentId = host?.kind === 'runtime' ? host.environmentId : undefined
@@ -207,15 +263,22 @@ export function useHostAgentMenuSettings(
     () => effectiveSnapshot(undefined),
     () => effectiveSnapshot(undefined)
   )
+  const localSettings = useMemo(
+    () =>
+      desktopSettings && projectDefault && desktopSettings.defaultTuiAgent !== projectDefault
+        ? { ...desktopSettings, defaultTuiAgent: projectDefault }
+        : desktopSettings,
+    [desktopSettings, projectDefault]
+  )
   if (!environmentId) {
-    return { settings: desktopSettings, pending: false, inherited: false }
+    return { settings: localSettings, pending: false, inherited: false }
   }
   return {
     pending,
     inherited,
     settings: {
       ...desktopSettings,
-      defaultTuiAgent,
+      defaultTuiAgent: projectDefault ?? defaultTuiAgent,
       disabledTuiAgents,
       agentLaunchChoices,
       agentDefaultArgs,

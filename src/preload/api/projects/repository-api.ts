@@ -107,6 +107,7 @@ export type RepositoryApi = {
       workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
       browserProfileId?: string | null
       agentSandbox?: AgentSandboxPolicy | null
+      defaultTuiAgent?: Repo['defaultTuiAgent'] | null
       importedExternalWorktreePathsBase?: string[]
       forgottenWorktreePathsRestore?: string[]
     }

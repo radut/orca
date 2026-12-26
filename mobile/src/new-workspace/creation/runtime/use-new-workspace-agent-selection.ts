@@ -1,5 +1,6 @@
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { useState } from 'react'
+import { withProjectDefaultAgent } from '../../../session/agent-launch/mobile-new-tab-settings-operations'
 import { isMobileTuiAgentEnabled } from '../../../agents/mobile-tui-agents'
 import {
   NEW_WORKTREE_BLANK_AGENT,
@@ -22,6 +23,8 @@ export type WorkspaceAgentPicker = {
 export function useNewWorkspaceAgentSelection(args: {
   visible: boolean
   runtimeSettings: NewWorktreeRuntimeSettings | null
+  /** The picked project's own default agent, which wins over the host's global one. */
+  projectDefaultAgent?: unknown
   detection: WorkspaceAgentDetection
 }): {
   selectedAgent: NewWorktreeAgentOption
@@ -34,6 +37,7 @@ export function useNewWorkspaceAgentSelection(args: {
   formNotice?: string
 } {
   const t = useMobileTranslation()
+  const runtimeSettings = withProjectDefaultAgent(args.runtimeSettings, args.projectDefaultAgent)
   const { ids, failed, unconfirmed, retry } = args.detection
   const [selectedAgentState, setSelectedAgent] =
     useState<NewWorktreeAgentOption>(NEW_WORKTREE_BLANK_AGENT)
@@ -42,7 +46,7 @@ export function useNewWorkspaceAgentSelection(args: {
     visible: args.visible,
     selectedAgent: selectedAgentState,
     agentOverridden: agentOverriddenState,
-    runtimeSettings: args.runtimeSettings,
+    runtimeSettings,
     // An explicit pick outlives a pending check; only the automatic pick waits for the answer.
     detectedAgentIds: ids ?? (agentOverriddenState ? null : UNVERIFIED_AGENTS)
   })
@@ -57,7 +61,7 @@ export function useNewWorkspaceAgentSelection(args: {
     (agent: NewWorktreeAgentOption) =>
       agent.id !== '__blank__' &&
       ids?.has(agent.id) === true &&
-      isMobileTuiAgentEnabled(agent.id, args.runtimeSettings?.disabledTuiAgents)
+      isMobileTuiAgentEnabled(agent.id, runtimeSettings?.disabledTuiAgents)
   )
   const blankAgent = {
     ...NEW_WORKTREE_BLANK_AGENT,
@@ -70,7 +74,7 @@ export function useNewWorkspaceAgentSelection(args: {
   const canCreateWithAgent =
     ids !== null ||
     pickedAgentUsable ||
-    (!resolution.agentOverridden && args.runtimeSettings?.defaultTuiAgent === 'blank')
+    (!resolution.agentOverridden && runtimeSettings?.defaultTuiAgent === 'blank')
   const notice = failed
     ? t('components.newWorktreeModal.agentDetectionFailed', 'Couldn’t check installed agents')
     : ids === null

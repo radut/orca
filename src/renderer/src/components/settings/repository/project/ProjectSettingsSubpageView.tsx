@@ -29,6 +29,7 @@ import { RepositoryToolAllowlistSection } from '../RepositoryToolAllowlistSectio
 import { RepositoryAgentSandboxSection } from '../RepositoryAgentSandboxSection'
 import { RepositoryBrowserProfileSection } from '../RepositoryBrowserProfileSection'
 import { RepositoryAgentAccountSection } from '../RepositoryAgentAccountSection'
+import { RepositoryDefaultAgentSection } from '../RepositoryDefaultAgentSection'
 import { RepositoryMcpSection } from '../mcp/RepositoryMcpSection'
 import { RepositoryForkSyncSection } from '../source-control/RepositoryForkSyncSection'
 import { RepositoryGitHubAccountSection } from '../source-control/RepositoryGitHubAccountSection'
@@ -225,6 +226,7 @@ export function ProjectSettingsSubpageView(
     case 'agents':
       content = (
         <SettingsGroup title={t('settings.project.hub.agents', 'Agent trust & browser')}>
+          <RepositoryDefaultAgentSection repo={repo} updateRepo={updateSelectedRepo} forceVisible />
           <RepositoryAgentTrustSection repo={repo} updateRepo={updateSelectedRepo} forceVisible />
           <RepositoryAgentAccountSection repo={repo} updateRepo={updateSelectedRepo} forceVisible />
           <RepositoryToolAllowlistSection
