@@ -1,7 +1,7 @@
 import type { ParsedTaskQuery } from '../../../../../../shared/work-items/task-query'
 import type { GitHubTaskKind } from '../../../../../../shared/work-items/task-github-search'
 import type { TaskViewPresetId } from '../../../../../../shared/ui-chrome/ui-chrome-types'
-import { isOnlyMeAuthor } from './task-page-pr-chips'
+import { deriveGitHubPRWhoChip, hasPRInboxClause, isOnlyMeAuthor } from './task-page-pr-chips'
 export function deriveGitHubTaskPreset(
   kind: GitHubTaskKind,
   query: ParsedTaskQuery
@@ -10,6 +10,9 @@ export function deriveGitHubTaskPreset(
     return null
   }
   if (kind === 'prs') {
+    if (hasPRInboxClause(query)) {
+      return deriveGitHubPRWhoChip(query) === 'inbox' ? 'inbox' : null
+    }
     if (isOnlyMeAuthor(query)) {
       return 'my-prs'
     }
