@@ -54,6 +54,7 @@ export class CodexUsageAccount {
     skip: boolean
     homePath: string | null
     readingAccount?: UsageReadingAccount
+    backendUsageOnly?: boolean
   }> {
     const resolution = await this.homePathResolver?.(target)
     if (!resolution) {
@@ -64,7 +65,8 @@ export class CodexUsageAccount {
       : {
           skip: false,
           homePath: resolution.codexHomePath,
-          readingAccount: resolution.readingAccount
+          readingAccount: resolution.readingAccount,
+          backendUsageOnly: resolution.backendUsageOnly
         }
   }
 

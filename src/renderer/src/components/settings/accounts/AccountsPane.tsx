@@ -36,6 +36,7 @@ import { createAccountsPaneRunners, createRetryTarget } from './accounts-pane-ac
 import { renderAccountsLocationSection } from './scope/accounts-pane-location-section'
 import { isSystemDefaultActive } from './scope/system-default-lanes'
 import { renderClaudeAccountsSection } from './claude/accounts-pane-claude-section'
+import { AgentLoginSlotsSection } from './login-slots/AgentLoginSlotsSection'
 import { renderCodexAccountsSection } from './codex/accounts-pane-codex-section'
 import { renderGeminiAccountsSection } from './providers/accounts-pane-gemini-section'
 import { renderOpenCodeAccountsSection } from './providers/accounts-pane-opencode-section'
@@ -308,10 +309,8 @@ export function AccountsPane({
   const managedDataShown = !searchQuery || /opencode|devin|account/i.test(searchQuery)
   const matches = (entries: ReturnType<typeof getAccountsLocationSearchEntries>): boolean =>
     matchesSettingsSearch(searchQuery, entries)
-  const localSection = (
-    entries: ReturnType<typeof getAccountsLocationSearchEntries>,
-    node: React.JSX.Element
-  ): React.JSX.Element | null => (readsOwnerLocalAccounts && matches(entries) ? node : null)
+  const localSection = (entries: Parameters<typeof matches>[0], node: React.JSX.Element) =>
+    readsOwnerLocalAccounts && matches(entries) ? node : null
   const location =
     wslSupportedPlatform &&
     !isRemoteAccountScope &&
@@ -322,6 +321,7 @@ export function AccountsPane({
   const providerSections = [
     codexSectionShown ? renderCodexAccountsSection(model, t, intlLocale) : null,
     claudeSectionShown ? renderClaudeAccountsSection(model, t, intlLocale) : null,
+    <AgentLoginSlotsSection key="logins" target={accountOwner} query={searchQuery} />,
     matches(getAccountsAntigravitySearchEntries()) ? (
       <SettingsSearchScope
         key={`antigravity:${accountOwnerKey}:${accountRuntime.runtime}:${accountRuntime.wslDistro ?? ''}`}

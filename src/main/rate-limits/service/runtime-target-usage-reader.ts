@@ -51,6 +51,7 @@ type TargetUsageHost = {
     skip: boolean
     homePath: string | null
     readingAccount?: UsageReadingAccount
+    backendUsageOnly?: boolean
   }>
 }
 
@@ -290,6 +291,7 @@ export class RuntimeTargetUsageReader {
     const reading = await fetchCodexRateLimits({
       codexHomePath: home.homePath,
       readingAccount: home.readingAccount,
+      backendUsageOnly: home.backendUsageOnly,
       networkProxySettings: this.host.networkProxySettings(),
       signal: combinedSignal
     })
