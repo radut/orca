@@ -11,10 +11,11 @@ import type { LongPollAdmission } from './long-poll-admission'
 import { classifyRuntimeLongPoll } from './runtime-rpc-long-poll'
 import { isEndResult } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-protocol'
 
-// Local NDJSON subscriptions admitted on the primary runtime socket.
+// Local NDJSON subscriptions admitted on the primary runtime socket (`orca chat attach`, `orca terminal attach`).
 const LOCAL_JSON_STREAM_METHODS = new Set([
   'agentSession.subscribe',
-  'agentSession.subscribeStatus'
+  'agentSession.subscribeStatus',
+  'terminal.subscribe'
 ])
 
 // Short calls that stop on disconnect without long-poll keepalives or admission slots.
