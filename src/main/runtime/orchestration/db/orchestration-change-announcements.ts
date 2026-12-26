@@ -16,7 +16,7 @@ export type OrchestrationChangeAudience = {
   sessionWorkersChanged(sessionId: string): void
   repliesChanged(): void
   lineageChanged(): void
-  rearmAutoRelease(): void
+  rearmAutoRelease(options?: { sweepKeptLimit?: boolean }): void
 }
 
 /** Tells the database's readers what a write changed: worker status, lineage, a session's workers, deadlines. */
@@ -47,9 +47,9 @@ export class OrchestrationChangeAnnouncements {
       audience.repliesChanged()
       this.noteLineageChanged()
     }
-    db.workerTerminalAutoReleaseListener = () => {
+    db.workerTerminalAutoReleaseListener = (options) => {
       if (audience.getDb() === db) {
-        audience.rearmAutoRelease()
+        audience.rearmAutoRelease(options)
       }
     }
     db.sessionWorkersListener = (sessionId) => audience.sessionWorkersChanged(sessionId)
@@ -80,7 +80,7 @@ export class OrchestrationChangeAnnouncements {
     // Turning the setting off drops the timer; turning it on finds the deadlines still due.
     store.onSettingsChanged((updates) => {
       if ('orchestrationWorkerAutoReleaseEnabled' in updates && this.audience.getDb()) {
-        this.audience.rearmAutoRelease()
+        this.audience.rearmAutoRelease({ sweepKeptLimit: true })
       }
     })
   }
