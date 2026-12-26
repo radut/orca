@@ -1397,7 +1397,8 @@
     "aiVault.beginChatForkImport",
     "aiVault.appendChatForkImport",
     "aiVault.commitChatForkImport",
-    "aiVault.cancelChatForkImport"
+    "aiVault.cancelChatForkImport",
+    "projectHostSetup.findExistingCheckouts"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
