@@ -7,8 +7,8 @@ import { agentCliConsentOwner } from '../host-runtime-capabilities'
 import { buildRuntimeStatusDegradations } from '../hosts/runtime-status-degradations'
 import { WORKTREE_CREATE_MIN_RETENTION_MS } from '../workspaces/creation/worktree-create-idempotency'
 import { MACHINE_NAME_PUBLISH_WAIT_MS } from '../hosts/platform-probe/runtime-machine-name'
-import { resolveAvailableWindowsTerminalShell } from '#shared/shell/launch/windows-terminal-shell'
-import { readCachedGitBashAvailability } from '../../pty/shell-startup/git-bash'
+import { windowsTerminalShellStatus } from '../hosts/runtime-status-windows-shell'
+import { fleetDashboardOn } from '../hosts/runtime-status-fleet'
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION,
@@ -171,7 +171,8 @@ export abstract class RuntimeClientState extends OrcaRuntimeWithPtyController {
       hasOffscreen,
       hasUsageRateLimits: this.getUsageRateLimits() !== null,
       floatingWorkspaceEnabled,
-      consent: agentCliConsentOwner(this) !== undefined
+      consent: agentCliConsentOwner(this) !== undefined,
+      fleetDashboard: fleetDashboardOn(settings)
     })
     const cause = hostBrowserUnavailableCause(this, hasRenderer || hasOffscreen)
     const degradations = buildRuntimeStatusDegradations(
@@ -179,11 +180,6 @@ export abstract class RuntimeClientState extends OrcaRuntimeWithPtyController {
       cause,
       this.canRecoverPersistentLocalPtysFn
     )
-    const gitBashAvailable =
-      process.platform === 'win32' ? readCachedGitBashAvailability() : undefined
-    const configuredShell = settings?.terminalWindowsShell ?? null
-    const terminalWindowsShell =
-      resolveAvailableWindowsTerminalShell(configuredShell, gitBashAvailable) ?? null
     const peerFingerprint = this.agentProjections.readPeerFingerprint()
     return {
       runtimeId: this.runtimeId,
@@ -203,8 +199,7 @@ export abstract class RuntimeClientState extends OrcaRuntimeWithPtyController {
       machineName: this.readMachineName(),
       ...(this.headlessServer ? { headlessServer: true as const } : {}),
       ...(peerFingerprint ? { peerFingerprint } : {}),
-      terminalWindowsShell,
-      ...(gitBashAvailable !== undefined ? { gitBashAvailable } : {}),
+      ...windowsTerminalShellStatus(settings?.terminalWindowsShell ?? null),
       floatingWorkspaceEnabled,
       protocolVersion: RUNTIME_PROTOCOL_VERSION,
       minCompatibleMobileVersion: MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION

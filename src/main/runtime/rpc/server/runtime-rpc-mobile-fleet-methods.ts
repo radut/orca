@@ -1,0 +1,25 @@
+import { MOBILE_HOST_UPDATE_RPC_METHODS } from './runtime-rpc-mobile-host-update-methods'
+
+/** The Fleet screen's methods, run on the coordinator the phone is paired with; spread into the
+ *  execution-host routes. Its actions check for a person (the app or the paired phone) themselves. */
+const MOBILE_FLEET_RPC_METHODS = [
+  'orchestration.fleetSnapshot',
+  'orchestration.fleetEvents',
+  'orchestration.fleetSubscribe',
+  'orchestration.fleetRefresh',
+  'orchestration.fleetHostDrain',
+  'orchestration.fleetHostUndrain',
+  'orchestration.fleetHostAway',
+  'orchestration.fleetWorkerMove',
+  'orchestration.fleetPoolSuspendIdle',
+  // Budgets and limits: a person may loosen them, the CLI and agents only tighten.
+  'orchestration.hostSet',
+  'orchestration.poolSet',
+  'orchestration.projectLimitSet'
+]
+
+/** Fleet and software-update routes both run on the computer the phone targets. */
+export const MOBILE_FLEET_AND_HOST_UPDATE_RPC_METHODS = [
+  ...MOBILE_FLEET_RPC_METHODS,
+  ...MOBILE_HOST_UPDATE_RPC_METHODS
+]

@@ -29,10 +29,10 @@ import type { LayoutApplyReply } from '../../../../shared/workspace-layout/works
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { RuntimeOrchestrationDatabaseAccess } from '../db/runtime-orchestration-database-access'
+import { RuntimeFleetHostOperations } from '../federation/runtime-fleet-host-operations'
 
 /** What a start does with what the last run left: its terminals, workers and chats. */
-export abstract class RuntimeRestartRecovery extends RuntimeOrchestrationDatabaseAccess {
+export abstract class RuntimeRestartRecovery extends RuntimeFleetHostOperations {
   abstract prepareStructuredAgentSessionStartupRestoration(): Promise<void>
   abstract projectVisibleStructuredAgentSessionTabs(sessionIds: Iterable<string>): void
   abstract readTerminalAgentPromptAftermath(

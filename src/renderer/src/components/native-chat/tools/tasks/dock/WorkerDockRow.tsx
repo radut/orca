@@ -192,6 +192,13 @@ export const WorkerDockRow = memo(function WorkerDockRow({
     !workflow && !expandedDetail && (row?.state === 'failed' || row?.state === 'unexpected')
       ? (row.reason?.replace(/\s+/g, ' ').trim() ?? '')
       : ''
+  // Why the scheduler chose its host, for a worker a selector or spread placed.
+  const placed = row?.placement
+    ? t('components.native-chat.workerDock.placedOn', 'Placed on {{host}}: {{why}}', {
+        host: row.placement.host,
+        why: row.placement.why
+      })
+    : ''
   const label = [
     mixed && row ? workerDockKindLabel(t, row.kind) : '',
     row ? workerDockSpokenTitle(row.kind, title) : title,
@@ -200,7 +207,8 @@ export const WorkerDockRow = memo(function WorkerDockRow({
     progress,
     failure || (workflow && row?.reason),
     facts,
-    remote
+    remote,
+    placed
   ]
     .filter(Boolean)
     .join(' · ')
@@ -227,6 +235,7 @@ export const WorkerDockRow = memo(function WorkerDockRow({
     <div
       data-worker-dock-row={rowId}
       data-worker-dock-state={row?.state ?? 'loading'}
+      title={placed || undefined}
       data-worker-dock-expanded={expandedDetail ? 'true' : undefined}
       className={cn(
         '@container/dock-row min-w-0 rounded-md text-foreground',
