@@ -7,6 +7,7 @@ import type { ExecutionHostId } from '../../../../src/shared/execution-host/exec
 import type { NativeChatMessage } from '../../../../src/shared/native-chat/native-chat-types'
 import { useRpcClientContext } from '../../transport/connection/client-context'
 import type { MobileNativeChatFork } from '../native-chat/history/mobile-native-chat-fork-contract'
+import { resolveMobileNativeChatSessionId } from '../native-chat/conversation/mobile-native-chat-eligibility'
 import { useOpenMobileSession } from '../use-open-mobile-session'
 import { chatForkCopy } from './chat-fork-copy'
 import { runChatFork, type ChatForkRunDeps, type ChatForkRunTarget } from './chat-fork-run'
@@ -70,6 +71,13 @@ export function useMobileChatForkSheet(input: {
       retry?: () => void
     ): Promise<void> => {
       const current = latestController.current
+      // The chat it was asked from may have left the screen while the sheet was up.
+      if (
+        resolveMobileNativeChatSessionId(current.selection.activeSessionTab) !== forkFrom.sessionId
+      ) {
+        current.feedback.showToast(chatForkCopy.notOnScreen(), 4000)
+        return
+      }
       busyRef.current = true
       // The sheet closes at once and the fork runs behind it; toasts say how it goes.
       const closed = new Promise<void>((resolve) => {
