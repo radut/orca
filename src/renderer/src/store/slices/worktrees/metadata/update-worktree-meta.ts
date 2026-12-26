@@ -31,6 +31,7 @@ import { persistWorktreeMeta } from './worktree-meta-persist'
 import { buildWorktreeMetaStateUpdate } from './worktree-meta-state-update'
 import { withPendingSidebarRowWrites } from '@/store/workspaces/sidebar-feed/sidebar-pending-layer'
 import { isRuntimeSelectorNotFoundError } from '../listing/runtime-worktree-rpc-errors'
+import { unwrapIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { runtimeTargetForWorktreeOwner } from '../listing/worktree-owner-target'
 import { runtimeTargetForWorkspaceOwner } from '@/lib/workspace/ownership/resolve-owner'
 import { hasUniqueIndexedRepositoryHost } from '@/lib/workspace/ownership/repository-owner-index'
@@ -39,6 +40,12 @@ import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/
 import { errorMessage } from '../../../../../../shared/errors/error-message'
 import type { WorktreeSlice } from '../worktree-slice-contract'
 import type { AppState, AppStoreGet, AppStoreSet } from '../../../types'
+
+/** Main's refusal text without Electron's invoke wrapper, so the dialog can show it. */
+function saveErrorText(err: unknown): string {
+  const message = errorMessage(err)
+  return unwrapIpcErrorMessage(message) || message
+}
 
 export function createUpdateWorktreeMeta(
   set: AppStoreSet,
@@ -76,7 +83,7 @@ export function createUpdateWorktreeMeta(
         const updated = await get().updateFolderWorkspace(
           workspaceScope.folderWorkspaceId,
           folderUpdates,
-          { executionHostId }
+          { executionHostId, rethrow: true }
         )
         return updated
           ? { ok: true }
@@ -89,7 +96,7 @@ export function createUpdateWorktreeMeta(
             }
       } catch (err) {
         console.error('Failed to update folder workspace meta:', err)
-        return { ok: false, error: errorMessage(err) }
+        return { ok: false, error: saveErrorText(err) }
       }
     }
     let normalizedUpdates = normalizeWorkspaceAttachmentUpdate(existingWorktree, mutationUpdates)
@@ -265,7 +272,7 @@ export function createUpdateWorktreeMeta(
       console.error('Failed to update worktree meta:', err)
       void get().fetchWorktrees(getRepoIdFromWorktreeId(worktreeId))
       // Refetch reverted the optimistic write; report failure so callers do not close on an undone save.
-      return { ok: false, error: errorMessage(err) }
+      return { ok: false, error: saveErrorText(err) }
     }
     return { ok: true }
   }
