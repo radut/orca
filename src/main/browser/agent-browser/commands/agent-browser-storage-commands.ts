@@ -1,9 +1,10 @@
 import type {
   BrowserCookieGetResult,
   BrowserCookieSetResult,
+  BrowserCookieCopyResult,
   BrowserCookieDeleteResult,
   BrowserCookie
-} from '../../../../shared/browser/runtime/runtime-browser-contracts'
+} from '../../../../shared/browser/runtime/runtime-browser-cookie-contracts'
 import { agentBrowserCookieSetArguments } from '../protocol/agent-browser-cookie-set-arguments'
 import { sendGuestCdpCommand } from '../../cdp/debugger/guest-cdp-command'
 import { assertClipboardTextWriteWithinLimitWithYield } from '../../../../shared/clipboard/clipboard-text'
@@ -40,6 +41,28 @@ export class AgentBrowserStorageCommands {
       const args = agentBrowserCookieSetArguments(cookie)
       return await this.executor.execAgentBrowser<BrowserCookieSetResult>(sessionName, args)
     })
+  }
+
+  /** Writes another browser's cookies into a Load here page's own in-memory session, keeping partition keys. */
+  async cookieImport(
+    url: string,
+    cookies: readonly unknown[],
+    worktreeId?: string,
+    browserPageId?: string
+  ): Promise<BrowserCookieCopyResult> {
+    return this.executor.enqueueTargetedCommand(
+      worktreeId,
+      browserPageId,
+      async (_sessionName, target) => {
+        const { writeOriginCookieHandoff } =
+          await import('../../cookies/handoff/browser-origin-cookie-handoff')
+        return writeOriginCookieHandoff(
+          this.executor.requireTargetWebContents(target).session,
+          url,
+          cookies
+        )
+      }
+    )
   }
 
   async cookieDelete(

@@ -43,6 +43,7 @@ export const TEAMMATE_BROWSER_METHODS = {
     'browser.console',
     'browser.cookie.delete',
     'browser.cookie.get',
+    'browser.cookie.import',
     'browser.cookie.set',
     'browser.dblclick',
     'browser.dialogAccept',

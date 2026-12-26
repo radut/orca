@@ -3,6 +3,7 @@ import type {
   BrowserClientHostLeaseAuthority
 } from '../../../../shared/browser/client-hosting/browser-client-host-protocol'
 import {
+  BROWSER_CLIENT_COOKIE_HANDOFF_METHOD,
   BrowserClientAutomationResult as CommandResultSchema,
   type BrowserClientAutomationResult as BrowserClientHostCommandResult
 } from '../../../../shared/browser/client-hosting/browser-client-automation-protocol'
@@ -304,7 +305,11 @@ export class BrowserClientHostCommandDispatcher {
   private removeActiveRecord(page: PageState, record: CommandRecord): void {
     if (removeActiveCommandRecord(page, record)) {
       this.activeCommands -= 1
-      this.resultCache.record(page, record, !this.closed)
+      // A handed-over sign-in is never kept for replay.
+      const handoff =
+        record.event.command.type === 'automation' &&
+        record.event.command.method === BROWSER_CLIENT_COOKIE_HANDOFF_METHOD
+      this.resultCache.record(page, record, !this.closed && !handoff)
     }
   }
 }

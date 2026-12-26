@@ -22,7 +22,8 @@ export function useOpenUrlInOrca(controller: OpenUrlInOrcaController): OpenUrlIn
       controller.hostFeatures.browserHostSupport.floatingWorkspace) &&
     controller.hostFeatures.browserScreencastSupported === true
   return useMemo<OpenUrlInOrca | undefined>(
-    () => (canOpen ? (...args) => void handleCreateBrowserRef.current?.(...args) : undefined),
+    () =>
+      canOpen ? (url, onBusy) => void handleCreateBrowserRef.current?.(url, { onBusy }) : undefined,
     [canOpen, handleCreateBrowserRef]
   )
 }

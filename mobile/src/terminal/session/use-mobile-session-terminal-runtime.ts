@@ -25,6 +25,7 @@ import { MobileTerminalDiagnostics } from './mobile-terminal-diagnostics'
 import { useMobileTerminalInventoryRecoveryBridge } from './inventory/use-mobile-terminal-inventory-recovery'
 import type { MobileSessionTab, MobileSessionTabType } from '../../session/tabs/mobile-session-tabs'
 import type { TerminalGestureInputBucket, TerminalGestureInputQueue } from './mobile-terminal-model'
+import type { MobileCreateBrowserRef } from '../../session/mobile-browser-create-types'
 
 export function useMobileSessionTerminalRuntime(
   scope: Pick<
@@ -100,9 +101,7 @@ export function useMobileSessionTerminalRuntime(
   const pendingBrowserFocusPageIdRef = useRef<string | null>(null)
   const switchSessionTabRef = useRef<((tab: MobileSessionTab) => void) | null>(null)
   const pendingTerminalActivationAttemptRef = useRef<string | null>(null)
-  const handleCreateBrowserRef = useRef<
-    ((rawUrl?: string, onBusy?: (ready: Promise<boolean>) => void) => Promise<boolean>) | null
-  >(null)
+  const handleCreateBrowserRef = useRef<MobileCreateBrowserRef | null>(null)
   const terminalInventoryRecoveryScope = JSON.stringify([hostId, worktreeId])
   const { registerTerminalInventoryRecoveryAction, signalTerminalInventoryRecovery } =
     useMobileTerminalInventoryRecoveryBridge(terminalInventoryRecoveryScope)

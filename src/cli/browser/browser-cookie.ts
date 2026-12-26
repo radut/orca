@@ -2,7 +2,7 @@ import type {
   BrowserCookieDeleteResult,
   BrowserCookieGetResult,
   BrowserCookieSetResult
-} from '../../shared/browser/runtime/runtime-browser-contracts'
+} from '../../shared/browser/runtime/runtime-browser-cookie-contracts'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
 import {

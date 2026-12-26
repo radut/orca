@@ -24,7 +24,11 @@ export const BrowserTabCreateParams = lazyZodSchema(() =>
     splitFromTabId: OptionalString,
     // Layout owner: the server tab the page joins, else the one a new tab follows. Older hosts drop both.
     browserTabId: OptionalString,
-    afterTabId: OptionalString
+    afterTabId: OptionalString,
+    // A phone's Load here: the desktop-drawn page whose cookies for the URL's origin the new page takes.
+    cookiesFromPage: OptionalString,
+    // The page's own in-memory jar, wiped when it closes; how an orcad asks its browser engine for Load here.
+    isolatedSession: z.literal(true).optional()
   })
 )
 

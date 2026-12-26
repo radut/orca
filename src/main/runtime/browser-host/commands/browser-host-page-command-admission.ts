@@ -6,6 +6,8 @@ import {
 import type { BrowserClientHostCommandEvent } from '../../../../shared/browser/client-hosting/browser-client-host-protocol'
 import {
   BROWSER_CLIENT_AUTOMATION_HOST_CAPABILITY,
+  BROWSER_CLIENT_COOKIE_HANDOFF_HOST_CAPABILITY,
+  BROWSER_CLIENT_COOKIE_HANDOFF_METHOD,
   BROWSER_CLIENT_EXPECT_URL_HOST_CAPABILITY,
   BROWSER_CLIENT_MOUSE_CLICK_EXPECT_URL_HOST_CAPABILITY
 } from '../../../../shared/browser/client-hosting/browser-client-automation-protocol'
@@ -63,6 +65,14 @@ export function assertBrowserHostPageCommandAdmission(
   if (
     command.type === 'automation' &&
     !lease.hostCapabilities.includes(BROWSER_CLIENT_AUTOMATION_HOST_CAPABILITY)
+  ) {
+    throw new Error('browser_host_capability_unavailable')
+  }
+  if (
+    command.type === 'automation' &&
+    command.method === BROWSER_CLIENT_COOKIE_HANDOFF_METHOD &&
+    (command.agent !== false ||
+      !lease.hostCapabilities.includes(BROWSER_CLIENT_COOKIE_HANDOFF_HOST_CAPABILITY))
   ) {
     throw new Error('browser_host_capability_unavailable')
   }
