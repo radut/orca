@@ -90,6 +90,9 @@ export function planProjectGroupTree<S extends object>(args: {
   entries: readonly ProjectEntry[]
   catalog: Pick<ProjectSectionCatalog, 'projectGroups' | 'projectOrderBy' | 'repoOrder' | 'repos'>
   folderRowsByGroupId: ReadonlyMap<string, Worktree[]>
+  /** Unlisted rows; one whose project has no section ranks its registration's group. */
+  activityOnlyItems: readonly Worktree[]
+  repoMap: ReadonlyMap<string, SectionRepo>
   /** Whether search or the project filter has narrowed the list. */
   narrowed: boolean
   projectSection: (entry: ProjectEntry) => S
@@ -112,6 +115,25 @@ export function planProjectGroupTree<S extends object>(args: {
   const atDepth = (depth: number) => (depth > 0 ? { projectGroupDepth: depth } : {})
   const placements = new Map<string, GroupTreePlacement>()
   const groupPath: string[] = []
+  const activityByGroupId = new Map<string, number>()
+  const folderRows = [...args.folderRowsByGroupId].flatMap(([groupId, rows]) =>
+    rows
+      .filter((row) => row.workspaceKind === 'folder-workspace')
+      .map((row) => [groupId, row] as const)
+  )
+  // A listed project's section already ranks the group it shows in, which can differ from the row's own.
+  const rankedBySection = new Set(args.entries.flatMap(([, entry]) => entry.activityItems ?? []))
+  const sectionlessRows = args.activityOnlyItems
+    .filter((row) => !rankedBySection.has(row))
+    .map((row) => [args.repoMap.get(row.repoId)?.projectGroupId, row] as const)
+  for (const [groupId, row] of [...folderRows, ...sectionlessRows]) {
+    if (groupId) {
+      activityByGroupId.set(
+        groupId,
+        Math.max(activityByGroupId.get(groupId) ?? 0, row.lastActivityAt ?? 0)
+      )
+    }
+  }
   walkProjectGroupTree(
     {
       entries: args.entries,
@@ -124,6 +146,8 @@ export function planProjectGroupTree<S extends object>(args: {
       ),
       hideEmptyGroups: args.narrowed,
       hiddenGroupIds: fullyHiddenProjectGroupIds(args.catalog.projectGroups, args.catalog.repos),
+      // Same Recent ranking as the desktop: a group's own sessions count as its activity.
+      folderActivityByGroupId: activityByGroupId,
       projectOrderBy: args.catalog.projectOrderBy,
       repoOrder: args.catalog.repoOrder
     },
