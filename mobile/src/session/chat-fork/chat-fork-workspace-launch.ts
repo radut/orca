@@ -8,6 +8,8 @@ import { sessionTabCreateTerminal } from '../tabs/mobile-session-tab-write-opera
 import { chatForkRelayCallFor } from './chat-fork-transfer-operations'
 import type { ChatForkSurface } from '../../../../src/shared/native-chat/chat-fork-path'
 import { launchAgentInExistingWorkspace } from '../agent-launch/mobile-existing-agent-launch'
+import { nameMobileForkedChat } from './chat-fork-name'
+import { sessionTerminalRename } from '../../terminal/session/mobile-session-terminal-operations'
 
 /** What opens in an existing workspace: a copy cut on this host, a copy placed by a relay, or a recap
  *  sent as the first message of a chat or of a CLI in a terminal. */
@@ -34,13 +36,15 @@ export async function launchChatForkInWorkspace(
   agent: TuiAgent,
   launch: ChatForkWorkspaceLaunch,
   /** The host's advertised capabilities; a terminal recap launches through agent.launch. */
-  hostCapabilities?: readonly string[]
+  hostCapabilities?: readonly string[],
+  /** The fork's name: a chat's own name, or the session name a Claude terminal takes. */
+  name?: string
 ): Promise<ChatForkLaunchOutcome> {
   if (launch.kind === 'imported-terminal' || (launch.kind === 'copy' && launch.terminal)) {
-    return createForkTerminal(client, worktreeId, launch)
+    return createForkTerminal(client, worktreeId, launch, name)
   }
   if (launch.kind === 'recap' && launch.surface === 'terminal') {
-    return launchRecapTerminal(client, worktreeId, agent, launch.recap, hostCapabilities)
+    return launchRecapTerminal(client, worktreeId, agent, launch.recap, hostCapabilities, name)
   }
   const result = await createMobileStructuredAgentSession(
     client,
@@ -51,6 +55,7 @@ export async function launchChatForkInWorkspace(
     launch.kind === 'recap' ? launch.recap : undefined,
     launch.kind === 'imported-chat' ? { providerSessionId: launch.providerSessionId } : undefined
   ).catch(() => ({ kind: 'unknown' as const }))
+  nameMobileForkedChat(client, result, name)
   return result.kind === 'created'
     ? { kind: 'opened' }
     : result.kind === 'unknown'
@@ -63,7 +68,8 @@ async function launchRecapTerminal(
   worktreeId: string,
   agent: TuiAgent,
   recap: string,
-  hostCapabilities: readonly string[] | undefined
+  hostCapabilities: readonly string[] | undefined,
+  name: string | undefined
 ): Promise<ChatForkLaunchOutcome> {
   const launched = await launchAgentInExistingWorkspace({
     client,
@@ -77,6 +83,12 @@ async function launchRecapTerminal(
   })
   switch (launched.kind) {
     case 'launched':
+      if (name && launched.result.outcome.kind === 'terminal') {
+        // agent.launch takes no title, so the chosen name follows as a tab rename; the fork is open either way.
+        void sessionTerminalRename
+          .request(client, { terminal: launched.result.outcome.handle, title: name })
+          .catch(() => {})
+      }
       return launched.promptDelivered === false ? { kind: 'unconfirmed' } : { kind: 'opened' }
     case 'unknown':
       return { kind: 'unconfirmed' }
@@ -91,7 +103,8 @@ async function launchRecapTerminal(
 async function createForkTerminal(
   client: RpcClient,
   worktreeId: string,
-  launch: Extract<ChatForkWorkspaceLaunch, { kind: 'copy' | 'imported-terminal' }>
+  launch: Extract<ChatForkWorkspaceLaunch, { kind: 'copy' | 'imported-terminal' }>,
+  name: string | undefined
 ): Promise<ChatForkLaunchOutcome> {
   let response
   try {
@@ -108,6 +121,7 @@ async function createForkTerminal(
               }
             }
           : { sourceChatImport: { importId: launch.importId } }),
+        ...(name ? { forkName: name } : {}),
         activate: false,
         select: true,
         navigation: 'caller' as const
@@ -137,6 +151,8 @@ export async function relayChatForkToHost(input: {
   sourceWorktreeId: string
   forkFrom: StructuredAgentSessionForkSource
   targetWorktreeId: string
+  /** The copy's name on the target; absent, the source chat's own title. */
+  name?: string
   signal?: AbortSignal
   onProgress: (doneBytes: number, totalBytes: number) => void
 }): Promise<{ launch: ChatForkWorkspaceLaunch; worktreeId: string }> {
@@ -154,6 +170,7 @@ export async function relayChatForkToHost(input: {
     targetWorktree: `id:${input.targetWorktreeId}`,
     sourceCall: chatForkRelayCallFor(input.sourceClient, input.signal),
     targetCall: chatForkRelayCallFor(input.targetClient, input.signal),
+    ...(input.name ? { title: input.name } : {}),
     signal: input.signal,
     onProgress: input.onProgress
   })

@@ -161,7 +161,8 @@ export class MobileChatForkCreation {
           buildMobileTerminalChatFork({
             prepared,
             settings,
-            runtime: launchRuntime
+            runtime: launchRuntime,
+            ...(opts.forkName ? { displayName: opts.forkName } : {})
           }),
           opts.terminalImageViewerSupported
         )

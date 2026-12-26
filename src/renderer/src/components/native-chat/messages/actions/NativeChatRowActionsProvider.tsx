@@ -17,7 +17,6 @@ import type { NativeChatPaneForks } from '@/components/native-chat/messages/acti
 import { useAppStore } from '@/store'
 import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { NativeChatForkWindowHost } from './fork-window/NativeChatForkWindow'
-import { useNativeChatOrcaStopView } from '../notices/native-chat-orca-stop-context'
 import { nativeChatWorktreeForkSourceBranch } from './native-chat-worktree-fork'
 import { useNativeChatWorktreeForkRequest } from './native-chat-worktree-fork-requests'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
@@ -60,6 +59,7 @@ export function NativeChatRowActionsProvider({
   forks,
   messages,
   working,
+  usageLimited,
   children
 }: {
   /** With the composer's transport: card clicks and other transcript sends go through it. */
@@ -77,12 +77,12 @@ export function NativeChatRowActionsProvider({
   messages: readonly NativeChatMessage[]
   /** The chat is working, so no finished turn's files may be undone yet. */
   working: boolean
+  /** Every Fork window, however it opens, suggests another agent at a usage limit. */
+  usageLimited: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   const worktreeId = useNativeChatTabOwnerWorktreeId(pane.tabId)
   const { agent, target } = pane
-  // Every Fork window, however it opens, suggests another agent at a usage limit.
-  const usageLimited = useNativeChatOrcaStopView().usageLimitTurnItemId !== null
   useNativeChatWorktreeForkRequest(pane.tabId, forks.fork?.openWorktreeForkLatest)
   const followUp = useNativeChatFollowUpSend(pane.transport, agent)
   const turnUndo = useNativeChatTurnUndoSurface(target, pane.sessionId, agent, working)

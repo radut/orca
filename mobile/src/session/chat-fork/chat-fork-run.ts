@@ -5,7 +5,10 @@ import { chatForkTransferErrorCode } from '../../../../src/shared/ai-vault/fork-
 import { triggerError } from '../../platform/haptics/haptics'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { ToastContent } from '../../components/feedback/toast-content'
-import type { MobileWorktreeForkMode } from '../mobile-structured-chat-worktree-fork'
+import type {
+  MobileWorktreeForkBase,
+  MobileWorktreeForkMode
+} from '../mobile-structured-chat-worktree-fork'
 import { chatForkCopy } from './chat-fork-copy'
 import type { ChatForkRecapScope } from '../../../../src/shared/agent-session/conversation-context/chat-fork-recap'
 import type {
@@ -36,6 +39,7 @@ export type ChatForkRunDeps = {
     agent: TuiAgent,
     forkFrom: StructuredAgentSessionForkSource,
     recap?: string,
+    name?: string,
     retry?: () => void
   ) => Promise<void>
   createWorktreeFork: (
@@ -43,7 +47,9 @@ export type ChatForkRunDeps = {
     forkFrom: StructuredAgentSessionForkSource,
     mode: MobileWorktreeForkMode,
     recap?: string,
-    openIn?: (client: RpcClient, worktreeId: string) => Promise<ChatForkLaunchOutcome>
+    openIn?: (client: RpcClient, worktreeId: string) => Promise<ChatForkLaunchOutcome>,
+    name?: string,
+    base?: MobileWorktreeForkBase
   ) => Promise<void>
   /** Holds a connection to a host for the whole transfer and launch. */
   acquireHost: (hostId: string) => { client: RpcClient | null; release: () => void }
@@ -62,6 +68,10 @@ export type ChatForkRunTarget = {
   path: ChatForkPath
   openAs: ChatForkSurface
   recapScope: ChatForkRecapScope
+  /** The fork's name; absent, it keeps the name its host gives it. */
+  name?: string
+  /** A new worktree's branch start, when it was already asked. */
+  base?: MobileWorktreeForkBase
 }
 
 /** `retryable`: nothing was opened, so the failure offers the run's Retry. */
@@ -95,6 +105,7 @@ async function openForkIn(
         sourceWorktreeId: source.worktreeId,
         forkFrom,
         targetWorktreeId: worktreeId,
+        ...(target.name ? { name: target.name } : {}),
         onProgress: (done, total) =>
           deps.onProgress(
             chatForkCopy.copying(target.hostLabel, total > 0 ? Math.floor((done / total) * 100) : 0)
@@ -118,7 +129,8 @@ async function openForkIn(
     placedIn,
     target.agent,
     launch,
-    target.hostCapabilities
+    target.hostCapabilities,
+    target.name
   ).catch((): ChatForkLaunchOutcome => ({ kind: 'unconfirmed' }))
 }
 
@@ -155,16 +167,31 @@ export async function runChatFork(
   if (workspace.kind === 'new') {
     const mode = target.runAs === 'subagent' ? 'subagent' : 'worktree'
     if (ownPath) {
-      return deps.createWorktreeFork(target.agent, forkFrom, mode, recap)
-    }
-    return deps.createWorktreeFork(target.agent, forkFrom, mode, recap, (client, worktreeId) =>
-      openForkIn(source, deps, target, forkFrom, client, worktreeId, recap, report).then(
-        (outcome) => outcome ?? { kind: 'reported' }
+      return deps.createWorktreeFork(
+        target.agent,
+        forkFrom,
+        mode,
+        recap,
+        undefined,
+        target.name,
+        target.base
       )
+    }
+    return deps.createWorktreeFork(
+      target.agent,
+      forkFrom,
+      mode,
+      recap,
+      (client, worktreeId) =>
+        openForkIn(source, deps, target, forkFrom, client, worktreeId, recap, report).then(
+          (outcome) => outcome ?? { kind: 'reported' }
+        ),
+      target.name,
+      target.base
     )
   }
   if (workspace.kind === 'this' && ownPath) {
-    return deps.createFork(target.agent, forkFrom, recap, retry)
+    return deps.createFork(target.agent, forkFrom, recap, target.name, retry)
   }
   const sameHost = target.hostId === source.hostId
   const held = sameHost
