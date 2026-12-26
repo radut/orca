@@ -293,6 +293,23 @@ describe('Orca signing in to a bot’s app', () => {
     expect(revoked()).toEqual([])
   })
 
+  it('registers again after the app rejects a stored registration, keeping it on other errors', async () => {
+    await signIn()
+    await signOutBotTool(key)
+    app.tokenAnswer = async () => [400, { error: 'invalid_grant' }]
+    await expect(signIn()).rejects.toMatchObject({ code: 'refused' })
+    expect(stored()?.record.client).toMatchObject({ client_id: 'orca-client' })
+
+    app.deletedClients.add('orca-client')
+    app.clientId = 'orca-client-2'
+    await expect(signIn()).rejects.toMatchObject({ code: 'refused' })
+    await signIn()
+
+    expect(app.hitsTo('/register')).toHaveLength(2)
+    expect(stored()?.record.client).toMatchObject({ client_id: 'orca-client-2' })
+    expect(botToolSignInState(key)).toEqual({ state: 'signed-in', limited: false })
+  })
+
   it('refuses to start a sign-in on a computer with no keyring, before asking its app anything', async () => {
     setSecretStore({
       isEncryptionAvailable: () => false,

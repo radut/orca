@@ -32,11 +32,12 @@ import {
   type BotToolOAuthKey
 } from './bot-tool-oauth'
 import { revokeTokens } from './bot-tool-oauth-revoke'
+import { forgetClientIfRejected } from './bot-tool-oauth-rejected-client'
 import {
   authorizableScope,
   declaresNoScope,
   registrationCovers,
-  scopeTokens,
+  requestedScope,
   withRegisteredScope
 } from './bot-tool-oauth-scope'
 
@@ -81,15 +82,6 @@ function clientMetadata(redirectUri: string, metadata: AuthorizationServerMetada
     response_types: ['code'],
     ...(method ? { token_endpoint_auth_method: method } : {})
   } satisfies OAuthClientMetadata
-}
-
-/** The scope to ask for, with `offline_access` added only where the server offers it. */
-function requestedScope(server: BotToolAuthServer): string | undefined {
-  const scope = server.scope?.trim()
-  if (!scope || !server.metadata.scopes_supported?.includes('offline_access')) {
-    return scope || undefined
-  }
-  return scopeTokens(scope).includes('offline_access') ? scope : `${scope} offline_access`
 }
 
 /**
@@ -267,7 +259,8 @@ function makeAttempt(
           resource: server.resource,
           fetchFn: fetchFor(entry.url, deadline)
         })
-      } catch {
+      } catch (error) {
+        await forgetClientIfRejected(key, started.client, error)
         throw new BotToolSignInError(controller.signal.aborted ? 'cancelled' : 'refused')
       }
       const record: BotToolOAuthRecord = {
@@ -327,6 +320,7 @@ function makeAttempt(
       if (query.has('error')) {
         spent = true
         controller.abort()
+        await forgetClientIfRejected(key, started.client, query.get('error'))
         throw new BotToolSignInError(query.get('error') === 'access_denied' ? 'denied' : 'refused')
       }
       await attempt.complete({ code: query.get('code') ?? '', iss: query.get('iss') })
