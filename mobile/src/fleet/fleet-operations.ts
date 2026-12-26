@@ -218,3 +218,26 @@ export const fleetHistoryRead = bindDeferredRpcOperation(
     read: rpcResultVariant('fleet-history', z.unknown())
   })
 )
+
+// The bot and automation editors' "Runs on" choices; fleetOn false hides the row.
+export const runsOnChoicesRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.runs-on-choices',
+    method: 'orchestration.runsOnChoices',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant(
+      'runs-on-choices',
+      z.object({
+        fleetOn: z.boolean(),
+        choices: z.array(
+          z.object({
+            kind: z.enum(['here', 'host', 'servers', 'pool', 'any']),
+            on: z.string().nullable(),
+            name: z.string().optional()
+          })
+        )
+      })
+    )
+  })
+)
