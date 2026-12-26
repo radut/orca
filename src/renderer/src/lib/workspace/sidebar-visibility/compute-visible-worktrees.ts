@@ -29,6 +29,7 @@ import type { SidebarLineageParentIdentities } from '../../../../../shared/sideb
 import type { BrowserActivityTab } from './visible-worktree-activity-inputs'
 import { buildDesktopWorkspaceRowFactReader } from './desktop-workspace-row-facts'
 import { sidebarWorkspaceRowFilters } from './sidebar-filter-actions'
+import type { HostStatusColumnInputs } from '@/store/workspaces/status/host-workspace-status-columns'
 import { getLineageAncestorIndex, getSortedWorktreeRankIndex } from './visible-worktree-indexes'
 
 // Separate store binding avoids attention-slice import cycles; shared builders retain the filter rules.
@@ -47,6 +48,10 @@ export type VisibleWorktreeOptions = {
   hideCliCreatedWorkspaces: boolean
   hideDetachedHeadWorkspaces: boolean
   hideWorkspacesFromOtherDevices: boolean
+  hideWorkspacesByStatus: boolean
+  hiddenWorkspaceStatusIds: readonly string[]
+  /** The local and paired hosts' board columns each row's status resolves against. */
+  statusColumns: HostStatusColumnInputs
   pairedDeviceIdsByEnvironment: ReadonlyMap<string, string>
   alwaysShowDefaultBranchWorkspace?: boolean
   repoMap: Map<string, Repo>
