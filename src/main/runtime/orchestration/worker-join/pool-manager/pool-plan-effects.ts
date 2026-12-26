@@ -1,5 +1,6 @@
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type {
+  PoolDemand,
   PoolPlan,
   PoolPodMember
 } from '../../../../../shared/orchestration/worker-join/pool-pod-plan'
@@ -34,13 +35,39 @@ export function podStates(
   })
 }
 
-/** Volumes of the pool no pod uses and no member will come back to (its host was removed). */
-export function orphanVolumes(
-  result: PoolManagerSyncResult,
-  members: Map<string, PoolPodMember>
-): string[] {
+/** Kept volumes no pod mounts. */
+export function freeVolumes(result: PoolManagerSyncResult): string[] {
   const used = new Set(result.pods.flatMap((p) => (p.volume ? [p.volume] : [])))
-  return (result.volumes ?? []).filter((v) => !used.has(v) && !members.has(v))
+  return (result.volumes ?? []).filter((v) => !used.has(v))
+}
+
+/**
+ * Volumes to delete now: those no member will come back to (its host was removed); with
+ * onRetire: delete, every volume whose pod goes or is gone; with reuse, free volumes beyond the
+ * pool's max pods (none of which a waiting start or this plan's new pods take).
+ */
+export function volumesToDelete(input: {
+  result: PoolManagerSyncResult
+  members: Map<string, PoolPodMember>
+  plan: PoolPlan
+  demands: readonly PoolDemand[]
+  maxPods: number
+}): string[] {
+  const { result, members, plan, demands, maxPods } = input
+  const free = freeVolumes(result)
+  const wanted = new Set([
+    ...demands.flatMap((d) => (d.volume ? [d.volume] : [])),
+    ...plan.create.flatMap((c) => (c.volume && c.volume !== 'new' ? [c.volume] : []))
+  ])
+  const orphans = free.filter((v) => !members.has(v) && !wanted.has(v))
+  if (result.chart.volumeRetire === 'delete') {
+    const going = new Set(plan.delete.map((d) => d.name))
+    const leaving = result.pods.flatMap((p) => (p.volume && going.has(p.name) ? [p.volume] : []))
+    return [...new Set([...free.filter((v) => !wanted.has(v)), ...leaving])]
+  }
+  const spare = free.filter((v) => !wanted.has(v) && !orphans.includes(v))
+  const kept = (result.volumes ?? []).length - orphans.length
+  return [...orphans, ...spare.slice(0, Math.max(0, kept - maxPods))]
 }
 
 /** A deleted pod on temporary disk never comes back: its member is retired (once the pod is gone). */
