@@ -13,7 +13,7 @@ import type { RuntimeGitHubWorktreeBaseArgs } from '../integrations/github/runti
 import type { RuntimeGitLabWorktreeBaseArgs } from '../integrations/gitlab/runtime-gitlab-worktree-base'
 import { RuntimeProvisionedWorkspaceAdoption } from './creation/runtime-provisioned-workspace-adoption'
 import type { RuntimeProvisionedRootRequest } from './creation/runtime-provisioned-root-adoption'
-import { persistRuntimeManagedWorktreeSortOrder } from './metadata/runtime-managed-worktree-metadata'
+import { persistRuntimeManagedWorktreeSortOrder } from './metadata/runtime-managed-worktree-sort-order'
 import { RuntimeWorktreeReviewBase } from './metadata/runtime-worktree-review-base'
 import { WORKSPACE_RECORD_DOMAINS } from '../../persistence/profile-save-domains'
 import { countUnreadWorkspaces } from './metadata/unread-workspace-count'
