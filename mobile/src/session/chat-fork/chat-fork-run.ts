@@ -226,7 +226,13 @@ export async function runChatFork(
     if (outcome.kind === 'unconfirmed') {
       report(chatForkCopy.unconfirmed(agentName))
     } else if (outcome.kind === 'failed') {
-      report(chatForkCopy.failed(agentName, outcome.message || chatForkCopy.unsupported()), true)
+      const detail = outcome.message || chatForkCopy.unsupported()
+      // A relayed transcript is already placed there; forking again would copy it a second time.
+      if (target.path === 'relay') {
+        report(chatForkCopy.copiedNotOpened(agentName, target.hostLabel, detail))
+      } else {
+        report(chatForkCopy.failed(agentName, detail), true)
+      }
     }
   } finally {
     held.release()
