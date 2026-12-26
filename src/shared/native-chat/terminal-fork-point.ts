@@ -1,9 +1,17 @@
 import { isRootAgentJournalItem } from '../agent-session/journal/agent-session-journal-producer'
 import type { NativeChatMessage } from './native-chat-types'
+import { isNativeChatProviderTurnStart } from './transcript/turns/native-chat-provider-turn-start'
 
-type Row = Pick<NativeChatMessage, 'id' | 'role' | 'source'>
+type Row = Pick<NativeChatMessage, 'id' | 'role' | 'source' | 'blocks'>
 
-/** The last transcript entry of the turn holding `id`, before the next prompt: a fork copies the
+/** Your prompt, or a turn the provider opened itself (Claude after a background task's hand-back). */
+export function opensTerminalForkTurn(
+  message: Pick<NativeChatMessage, 'role' | 'blocks'>
+): boolean {
+  return message.role === 'user' || isNativeChatProviderTurnStart(message)
+}
+
+/** The last transcript entry of the turn holding `id`, before the next turn opens: a fork copies the
  *  whole turn, tool calls and results after its last text included. */
 export function terminalForkTurnEnd(messages: readonly Row[], id: string): string | undefined {
   const start = messages.findIndex((message) => message.id === id)
@@ -12,7 +20,7 @@ export function terminalForkTurnEnd(messages: readonly Row[], id: string): strin
   }
   let end = id
   for (const message of messages.slice(start + 1)) {
-    if (message.role === 'user') {
+    if (opensTerminalForkTurn(message)) {
       break
     }
     if (message.source === 'transcript') {
@@ -43,9 +51,9 @@ function holdsWords(message: NativeChatMessage): boolean {
   )
 }
 
-/** The replies a terminal chat forks from: each turn's last row with words. Tool, status and hook
- *  rows after it stay in its turn; a queued send ends nothing while the agent works, and the
- *  latest turn ends only once the agent is idle. */
+/** The replies a terminal chat forks from: each turn's last row with words, before your next prompt
+ *  or a turn the provider opened. Tool, status and hook rows after it stay in its turn; a queued
+ *  send ends nothing while the agent works, and the latest turn ends only once the agent is idle. */
 export function terminalForkReplyIds(
   messages: readonly NativeChatMessage[],
   agentWorking: boolean
@@ -53,8 +61,12 @@ export function terminalForkReplyIds(
   const ids = new Set<string>()
   let reply: string | undefined
   for (const message of messages) {
-    if (message.role === 'user') {
-      if (agentWorking && (message.queued || message.pendingSend === 'queued')) {
+    if (opensTerminalForkTurn(message)) {
+      if (
+        message.role === 'user' &&
+        agentWorking &&
+        (message.queued || message.pendingSend === 'queued')
+      ) {
         continue
       }
       if (reply) {

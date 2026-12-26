@@ -18,6 +18,7 @@ import { createWorktreeWithNameRetry } from '../new-workspace/creation/worktree-
 import type { WorktreeCreateIdempotencyProbe } from '../new-workspace/creation/worktree-create-idempotency-policy'
 import { createMobileStructuredAgentSession } from './native-chat/agent-session/mobile-structured-agent-session-launch'
 import { sessionTabCreateTerminal } from './tabs/mobile-session-tab-write-operations'
+import { readMobileProjectKind } from './agent-launch/mobile-project-kind-read'
 import { randomV4Uuid } from '../platform/random-v4-uuid'
 import type { ChatForkLaunchOutcome } from './chat-fork/chat-fork-workspace-launch'
 
@@ -157,6 +158,13 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
     })
     .catch(() => undefined)
   const branch = source?.branch?.trim() || null
+  const repoId = getRepoIdFromWorktreeId(input.sourceWorktreeId)
+  // A folder project's "worktree" would be the same folder, so two agents would share it.
+  const kind = await readMobileProjectKind(client, repoId)
+  if (kind !== 'git') {
+    report(kind === 'folder' ? mobileWorktreeForkCopy.notGit() : mobileWorktreeForkCopy.unread())
+    return
+  }
   const base = await askMobileWorktreeForkBase(branch)
   if (!base) {
     return
@@ -169,7 +177,6 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
   }
   const sourceName = source?.displayName?.trim() || branch || 'chat'
   const baseName = slugifyForWorkspaceName(`${sourceName}-fork`) || 'session-fork'
-  const repoId = getRepoIdFromWorktreeId(input.sourceWorktreeId)
   const created = await createWorktreeWithNameRetry({
     client,
     baseName,
@@ -278,6 +285,16 @@ const mobileWorktreeForkCopy = {
   offline: () =>
     translate('chat.fork.worktree.offline', 'Connect to the host, then fork the chat again.'),
   createFailed: () => translate('chat.fork.worktree.createFailed', 'Couldn’t create the worktree.'),
+  unread: () =>
+    translate(
+      'chat.fork.worktree.unread',
+      'Couldn’t read this project from the host. Try the fork again.'
+    ),
+  notGit: () =>
+    translate(
+      'chat.fork.worktree.notGit',
+      'Only a git project can fork into a new worktree; this one is a folder.'
+    ),
   unconfirmed: (agent: string) =>
     translate(
       'chat.fork.unconfirmed',
