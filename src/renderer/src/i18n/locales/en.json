@@ -2759,7 +2759,9 @@
       "askAgentSwitchDescription": "Switching agents in Home Chat also changes the bot’s default agent.",
       "queueFollowUps": "Queue follow-ups while a bot works",
       "queueFollowUpsDescription": "Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected.",
-      "permissionDefaultTooltipTeamDisabled": "{{configured}} is turned off by your team, so it starts in {{mode}}."
+      "permissionDefaultTooltipTeamDisabled": "{{configured}} is turned off by your team, so it starts in {{mode}}.",
+      "autoCloseFinishedChats": "Automatically close finished side chats",
+      "autoCloseFinishedChatsDescription": "Close a side chat once all its items are Done or Canceled, or after 7 quiet days. Chats open in a tab stay open."
     },
     "windowMaterial": {
       "description": "What shows behind translucent terminals. Requires restart.",
