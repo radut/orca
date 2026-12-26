@@ -24,6 +24,7 @@ import {
   storePagedWorkspaceSpaceAnalysis
 } from './workspace-space-paged-store'
 import { runSharedHostWorkspaceSpaceScan } from './workspace-space-shared-scan'
+import { REINSTALLABLE_FOLDER_METHODS } from './reinstallable-folder-methods'
 
 const PROGRESS_EMIT_INTERVAL_MS = 100
 
@@ -271,5 +272,6 @@ export const WORKSPACE_SPACE_METHODS = [
   WORKSPACE_SPACE_ANALYZE_STREAM_METHOD,
   WORKSPACE_SPACE_CANCEL_METHOD,
   WORKSPACE_SPACE_CACHED_ANALYSIS_METHOD,
-  WORKSPACE_SPACE_ANALYSIS_PAGE_METHOD
+  WORKSPACE_SPACE_ANALYSIS_PAGE_METHOD,
+  ...REINSTALLABLE_FOLDER_METHODS
 ] as const

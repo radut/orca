@@ -134,14 +134,16 @@ export async function readWorktreeAtRiskLocalFiles(args: {
   return summarizeAtRiskPaths(atRiskPaths, listing.complete && !unverified)
 }
 
-async function listIgnoredPaths(
+/** Ignored, wholly untracked paths; wholly ignored directories end in `/`. */
+export async function listIgnoredPaths(
   worktreePath: string,
   options: GitRuntimeOptions = {},
-  timeoutMs: number
+  timeoutMs: number,
+  includeRegenerable = false
 ): Promise<{ paths: string[]; complete: boolean }> {
   const paths: string[] = []
   const addPath = (relativePath: string): boolean => {
-    if (relativePath.length > 0 && !isRegenerablePath(relativePath)) {
+    if (relativePath.length > 0 && (includeRegenerable || !isRegenerablePath(relativePath))) {
       paths.push(relativePath)
     }
     return paths.length >= MAX_LISTED_PATHS

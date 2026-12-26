@@ -4672,6 +4672,16 @@
       "linkedAndScannedCount_one": "{{size}} in linked worktrees · {{count}} workspace",
       "linkedAndScannedCount_other": "{{size}} in linked worktrees · {{count}} workspaces"
     },
+    "reinstallable": {
+      "checking_one": "Checking {{count}} workspace…",
+      "checking_other": "Checking {{count}} workspaces…",
+      "confirm_one": "Delete {{count}} folder · {{size}}",
+      "confirm_other": "Delete {{count}} folders · {{size}}",
+      "failed_one": "{{count}} folder was kept.",
+      "failed_other": "{{count}} folders were kept.",
+      "nothingIn_one": "Nothing to free in {{count}} workspace.",
+      "nothingIn_other": "Nothing to free in {{count}} workspaces."
+    },
     "reclaim": {
       "idleDays_one": "Idle {{count}} day",
       "idleDays_other": "Idle {{count}} days",
