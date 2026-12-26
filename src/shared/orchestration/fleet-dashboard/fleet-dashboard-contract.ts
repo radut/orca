@@ -31,6 +31,7 @@ export const FLEET_EVENT_KINDS = [
   'host_drain_ended',
   'worker_moved',
   'worker_resumed',
+  'worker_move_failed',
   'pool_member_created',
   'pool_member_suspended',
   'pool_member_resumed',
@@ -60,6 +61,18 @@ export type FleetEvent = {
 
 export type FleetEventInput = Omit<FleetEvent, 'id' | 'at'>
 
+/** A move asked for while the worker was in a turn: it runs at the turn's end. */
+export type FleetQueuedMove = {
+  /** The target as asked (`here`, a server's name or id). */
+  to: string
+  toName: string
+  requestedAt: string
+  /** Set once the turn ended and the move runs: it can no longer be cancelled or replaced. */
+  startedAt?: string | null
+  /** What may make it fail at the turn's end, found when it was queued. */
+  warning: string | null
+}
+
 /** A worker as a host row lists it. */
 export type FleetHostWorker = {
   dispatchId: string
@@ -68,6 +81,7 @@ export type FleetHostWorker = {
   agent: string | null
   status: string | null
   startedAt: string | null
+  queuedMove?: FleetQueuedMove | null
 }
 
 /** A command job as a host row lists it (no worktree path). */
