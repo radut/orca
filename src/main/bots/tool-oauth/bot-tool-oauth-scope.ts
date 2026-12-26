@@ -4,6 +4,7 @@ import type {
   AuthorizationServerMetadata,
   OAuthClientInformationMixed
 } from '@modelcontextprotocol/sdk/shared/auth.js'
+import type { BotToolAuthServer } from './bot-tool-oauth-discovery'
 
 export const scopeTokens = (scope: string): string[] => scope.split(/\s+/).filter(Boolean)
 
@@ -56,4 +57,13 @@ export function authorizableScope(
       .filter((token) => have.has(token))
       .join(' ') || undefined
   )
+}
+
+/** The scope to ask for, with `offline_access` added only where the server offers it. */
+export function requestedScope(server: BotToolAuthServer): string | undefined {
+  const scope = server.scope?.trim()
+  if (!scope || !server.metadata.scopes_supported?.includes('offline_access')) {
+    return scope || undefined
+  }
+  return scopeTokens(scope).includes('offline_access') ? scope : `${scope} offline_access`
 }
