@@ -54,7 +54,8 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
   const doneLaneOrder = useOrderHeldWhileEngaged(sortOrder.doneLaneOrder, sortBy)
   const {
     visibleWorktrees: rawVisibleWorktrees,
-    filterHiddenIdentities,
+    filterHiddenIdentities: filterHiddenWorktreeIdentities,
+    forcedVisibleIdentities,
     pairedDeviceIdsByEnvironment,
     botListedWorktreeIdentities,
     relayedWslCopies
@@ -115,7 +116,8 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
     folderWorkspaces: scopedFolderWorkspaces,
     pairedDeviceIdsByEnvironment,
     botListedWorktreeIdentities: skipBotHiddenFilter ? undefined : botListedWorktreeIdentities,
-    relayedWslCopies
+    relayedWslCopies,
+    forcedVisibleIdentities
   })
   const { visibleReposForRows, visibleFolderWorkspacesForRows } = visibleScope
   const hiddenMainCheckouts = useHiddenMainCheckouts({
@@ -142,6 +144,14 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
       heldRecency.worktrees.slice(visibleWorktrees.length)
     ],
     [heldRecency.worktrees, visibleWorktrees.length]
+  )
+  const { filterHiddenFolderIdentities } = visibleScope
+  const filterHiddenIdentities = useMemo(
+    () =>
+      filterHiddenFolderIdentities.size === 0
+        ? filterHiddenWorktreeIdentities
+        : new Set([...filterHiddenWorktreeIdentities, ...filterHiddenFolderIdentities]),
+    [filterHiddenWorktreeIdentities, filterHiddenFolderIdentities]
   )
   const isSingleWorkspaceScope =
     projectWindowScope?.kind === 'workspace' || projectWindowScope?.kind === 'tab'
