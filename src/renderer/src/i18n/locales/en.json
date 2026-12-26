@@ -25617,7 +25617,8 @@
           "recapTeammate": "A teammate’s chat can’t be copied exactly to another host, so the fork gets a recap.",
           "recapTargetHost": "{{host}} can’t take an exact copy (update Orca there), so the fork gets a recap.",
           "chatNameLabel": "Chat name",
-          "chatNameDefault": "{{name}} (Fork)"
+          "chatNameDefault": "{{name}} (Fork)",
+          "subagentWithdrawn": "This chat can no longer fork as a background subagent. Choose Open it to fork it as a chat."
         },
         "host": {
           "copying": "Copying chat to {{host}}… {{percent}}%",
@@ -25646,7 +25647,8 @@
         "pendingTitle": "Fork of {{chat}}",
         "forkingFrom": "Forking from {{chat}}",
         "copiedMessages": "Messages this fork copies",
-        "stepStarting": "Copying the chat and starting {{agent}}…"
+        "stepStarting": "Copying the chat and starting {{agent}}…",
+        "alreadyForking": "This chat is already forking. Try again once it finishes."
       },
       "importPlan": {
         "comes": "Comes over",

@@ -2181,7 +2181,6 @@
       "neutral_one": "{{count}} neutra",
       "neutral_other": "{{count}} neutre",
       "neutral_many": "{{count}} neutre",
-      "unavailable": "Verifiche non disponibili",
       "stateOpen": "Aperta",
       "stateMerged": "Unita",
       "stateDraft": "Bozza",
@@ -3731,11 +3730,6 @@
       "unavailable": "Le chat di {{agent}} non sono disponibili su questo computer.",
       "uncheckable": "Orca: impossibile verificare cosa è in esecuzione in questo terminale. Riprova.",
       "unconfirmed": "Orca: impossibile confermare l’apertura della chat. Controlla le schede prima di riprovare."
-    },
-    "textSizeSheet": {
-      "chatTitle": "Testo della chat",
-      "size": "Dimensione",
-      "moreChat": "Altre impostazioni del testo"
     },
     "terminalToolbar": {
       "directionPad": "Croce direzionale",
