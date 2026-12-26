@@ -9,6 +9,7 @@ import {
   botMentionTokens
 } from '../../../../shared/bots/turns/bot-mention-context'
 import { BOT_ADDRESS_PREFIX } from '../../../../shared/bot-roster'
+import { splitHostSessionNotes } from '../../../../shared/orchestration/mailbox/orchestration-host-session-notes'
 import {
   showSlackCodeEscapes,
   SLACK_MENTION_HREF,
@@ -21,11 +22,16 @@ export const NativeChatMentionNamesContext = createContext<readonly string[] | n
 
 const NO_NAMES: readonly string[] = []
 
-/** The names to chip, or none at all; text holding a picked bot's token chips it with no names. */
+/** The names to chip, or none at all; text holding a picked bot's token chips it with no names,
+ *  and a sent message chips the chats and terminals its notes name. */
 export function withBoundBotMentions(
   names: readonly string[] | null,
   content: string
 ): readonly string[] | null {
+  const referenced = splitHostSessionNotes(content).references.map(({ label }) => label)
+  if (referenced.length > 0) {
+    return [...(names ?? []), ...referenced]
+  }
   if (names?.length) {
     return names
   }
