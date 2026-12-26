@@ -18,6 +18,7 @@ import {
   renameManagedAccount,
   saveProviderAccountOrder
 } from './account-manage-operations'
+import { errorMessage } from '../../../../src/shared/errors/error-message'
 
 type AccountManageRowProps = {
   onLongPress?: () => void
@@ -93,7 +94,7 @@ export function useAccountManageSheet(input: {
       }
     } catch (e) {
       triggerError()
-      input.onNotice({ title: failedTitle, message: e instanceof Error ? e.message : String(e) })
+      input.onNotice({ title: failedTitle, message: errorMessage(e) })
       // A failure can follow a saved change, so show what the host now has.
       await input.onChanged().catch(() => {})
     } finally {

@@ -5,6 +5,7 @@ import type { RuntimeStreamSubscription } from '../../runtime/connection/runtime
 import { RuntimeClientError } from '../../runtime/connection/types'
 import type { TuiConnection } from '../model/tui-state'
 import { readTuiSnapshot, type TuiSnapshot } from './tui-snapshot'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 // Events after which a row, a terminal or a project may read differently.
 const REFRESH_EVENTS = new Set([
@@ -259,7 +260,7 @@ export class TuiLiveFeed {
 }
 
 function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  return errorMessage(error)
 }
 
 function streamUnsupported(error: unknown): boolean {

@@ -26,8 +26,10 @@ import { useTabStripSlotProps } from '../strip/use-tab-strip-slot-props'
 import { useTabStripActivation } from '../strip/tab-strip-activation'
 import { useTabContextMenuOpening } from '../strip/tab-context-menu-opening'
 import { TabLeadingIcon, type TabLeadingIconSpec } from '../strip/TabLeadingIcon'
-import { isTerminalTabActivityLive } from './terminal-tab-activity-status'
-import { terminalTabHasUnreadActivity } from './terminal-tab-activity-status'
+import {
+  isTerminalTabActivityLive,
+  terminalTabHasUnreadActivity
+} from './terminal-tab-activity-status'
 import { useTerminalTabActivity } from './use-terminal-tab-activity'
 import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
 

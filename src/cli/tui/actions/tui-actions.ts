@@ -16,6 +16,7 @@ import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-confi
 import { runCliCommand } from './tui-outside-screen'
 import { openTuiItem } from './tui-open-item'
 import { stopChatTurn, stopTerminalAgent } from './tui-stop-turn'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 export type TuiActionHost = {
   client: () => RuntimeClient
@@ -45,7 +46,7 @@ function projectOf(tree: TuiTree, node: TuiNode) {
 }
 
 function failed(host: TuiActionHost, error: unknown): void {
-  host.notify(error instanceof Error ? error.message : String(error), 'error')
+  host.notify(errorMessage(error), 'error')
 }
 
 export function canCreateWorkspace(tree: TuiTree, node: TuiNode | null): boolean {
