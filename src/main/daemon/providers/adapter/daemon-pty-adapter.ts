@@ -271,6 +271,11 @@ export class DaemonPtyAdapter implements IPtyProvider {
   releaseIdleRetirementFence = (): void => this.parts.retirement.releaseIdleRetirementFence()
   dispose = (disconnectClient = true): void => this.parts.teardown.dispose(disconnectClient)
   disconnectOnly = (): Promise<void> => this.parts.teardown.disconnectOnly()
+  /** Reopens respawn and disconnect fences after a failed-startup cleanup disconnects an idle adapter. */
+  rearmAfterDisconnectOnly(): void {
+    this.parts.teardown.rearm()
+    this.parts.closure.adoptionClosed &&= this.parts.retirement.keepsAdoptionClosed
+  }
 
   /** Detach PTY listeners and timers while keeping the authenticated client alive for chat relays. */
   detachForRetainedRelays = (): DaemonClient => (this.dispose(false), this.client)
