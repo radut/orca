@@ -69,13 +69,15 @@ export const TERMINAL_RESTART_AGENT_METHODS = [
       const saved = record?.state.agent === params.agent ? record : null
       const sessionId =
         params.sessionId ?? (params.mode === 'resume' ? saved?.state.sessionId : null) ?? null
+      const sameSession = saved?.state.sessionId === sessionId ? saved : null
       // A fresh start keeps the agent's recipe too; a resume only that session's.
       const request = {
         mode: params.mode,
         agent: params.agent,
         sessionId,
-        transcriptPath: params.transcriptPath,
-        ...(saved?.launchConfig && (params.mode === 'fresh' || saved.state.sessionId === sessionId)
+        // Some agents resume only from their session file, which a phone does not know.
+        transcriptPath: params.transcriptPath ?? sameSession?.state.transcriptPath ?? null,
+        ...(saved?.launchConfig && (params.mode === 'fresh' || sameSession)
           ? { launchConfig: saved.launchConfig }
           : {}),
         ...(expectedTerminal ? { expectedTerminal } : {})
