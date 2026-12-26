@@ -7712,10 +7712,6 @@
     },
     "agentSwitch": {
       "title": "Passare {{name}} a {{agent}}?",
-      "description": "La chat principale di {{name}} riparte da zero su {{agent}}. La conversazione attuale resta nella cronologia.",
-      "kept": "Conservati: anima, memoria, automazioni, connettori",
-      "notKept": "Non conservata: la conversazione attuale",
-      "threads": "I thread Slack già in corso restano su {{agent}} fino alla fine",
       "action": "Passa a {{agent}}"
     },
     "tools": {
@@ -9235,7 +9231,6 @@
   },
   "agents": {
     "list": {
-      "idleCount": "{{count}} inattivi",
       "offlineTitle": "{{desktop}} è offline",
       "offlineMessage": "Riconnettilo per aprire questo agente.",
       "actions": "Azioni per {{title}}",
