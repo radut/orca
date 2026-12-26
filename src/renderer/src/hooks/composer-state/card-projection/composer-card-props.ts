@@ -10,6 +10,7 @@ import { worktreeOwnerHostIds } from '@/lib/workspace/ownership/workspace-catalo
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { useAppStore } from '@/store/index'
 import { composerPickerRepos } from '../workspace-target/composer-picker-repos'
+import { resolveExistingWorkspaceTarget } from '../workspace-target/existing-workspace-target'
 
 export function buildComposerCardProps(groups: ComposerGroups) {
   const { eligibleRepos, closeModal, onCreated } = groups.composerTargetStore
@@ -96,6 +97,8 @@ export function buildComposerCardProps(groups: ComposerGroups) {
   } = groups.issueSourceActions
   const { folderCreateDisabled, handleOpenJiraSettings } = groups.composerNavigationActions
 
+  const existingWorkspaceTarget = resolveExistingWorkspaceTarget(groups)
+  const startsInExistingWorkspace = existingWorkspaceTarget.existingWorkspace !== null
   const attachmentTarget = resolveComposerAttachmentTarget(groups)
   const targetHostId = attachmentTarget.hostId
   const existingBranchWorkspace =
@@ -114,10 +117,14 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     sourceIntentBlocksCreate,
     selectedRepoRequiresConnection,
     selectedTargetNeedsVisibleHost,
-    sparseError
+    // Why: checkout options only apply to a new worktree.
+    sparseError: startsInExistingWorkspace ? null : sparseError
   })
   const createDisabled = isProjectGroupTarget ? folderCreateDisabled : repoCreateDisabled
   const cardProps: ComposerCardSourceProps & ComposerCardActionProps = {
+    existingWorkspaceScope: existingWorkspaceTarget.scope,
+    existingWorkspace: existingWorkspaceTarget.existingWorkspace,
+    onExistingWorkspaceChange: existingWorkspaceTarget.setExistingWorkspace,
     eligibleRepos: isProjectGroupTarget
       ? folderSourceRepos
       : composerPickerRepos(eligibleRepos, repoId),

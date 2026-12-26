@@ -1,5 +1,9 @@
 import type { ComposerGroups } from '../composer-groups'
 import type { ComposerAgentRows } from './composer-agent-rows-target'
+import type {
+  ExistingWorkspaceRef,
+  ExistingWorkspaceScope
+} from '@/lib/workspace/creation/existing-workspace/start-in-existing-workspace'
 
 export type ComposerCardSourceProps = Pick<ComposerGroups['composerTargetStore'], 'eligibleRepos'> &
   Pick<ComposerGroups['initialTargetState'], 'projectError'> &
@@ -59,6 +63,9 @@ export type ComposerCardSourceProps = Pick<ComposerGroups['composerTargetStore']
   Pick<ComposerGroups['issueSourceActions'], 'smartNameSelection'>
 
 export type ComposerCardActionProps = {
+  existingWorkspaceScope?: ExistingWorkspaceScope | null
+  existingWorkspace?: ExistingWorkspaceRef | null
+  onExistingWorkspaceChange?: (next: ExistingWorkspaceRef | null) => void
   agentRows?: ComposerAgentRows | null
   selectedRepo?: ComposerGroups['runtimeTargetSelection']['selectedRepo'] | null
   onRepoChange: ComposerGroups['targetChangeActions']['handleRepoChange']
