@@ -3,11 +3,14 @@ import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fall
 import { SPLIT_PANE_START_TIMEOUT_MS } from '../../terminal/launch/terminal-split-wait-timeout'
 import { isHostStoppingOrShuttingDown } from '../../../startup/quit/host-shutdown-state'
 import { RuntimePaneRestarts } from './runtime-pane-restarts'
+import { paneRestartWorker } from './pane-restart-worker-pick'
 import { retainManualResume, paneStartRejected, trackSuccessor } from './manual-pane-recovery'
 import { retireReplacedPaneBinding } from '../../../ipc/pty/pane/pane-owner-replacement'
 import { stopAgentPaneWithOptionalCodexAccountPrep } from '../../../ipc/pty/host-env/codex-restart-runtime'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { AgentSessionResumeClaim } from './agent-session-resume-claims'
+import { structuredResumeAllowed } from './restart-structured-ownership'
+import { stillCurrentLater, stillCurrentNow } from './restart-still-current'
 import { personWorkspacePartition } from '../../../../shared/workspace-session/teammate-homes-session-partition'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type {
@@ -56,20 +59,15 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends RuntimePane
       // Resolved before the stop, so nothing after it can leave the pane without its agent.
       const { providerSession } = session
       const ownPaneKey = makePaneKey(tabId, leafId)
-      const worker = session.alreadyAtRest
-        ? (session.worker ??
-          this.capturePaneRestartWorker({
-            pty,
-            paneKey: ownPaneKey,
-            agent: session.agent,
-            session: providerSession
-          }))
-        : manual
-          ? session.worker
-          : undefined
+      const capture = { pty, paneKey: ownPaneKey, agent: session.agent, session: providerSession }
+      const worker = paneRestartWorker(session, () => this.capturePaneRestartWorker(capture))
       const resume = await this.paneRestartCommands.resolve(pty, session)
       if (!resume) {
         return { ok: false, reason: 'no_resume_command' }
+      }
+      // A chat's own resume names its conversation directly, past the terminal input checks.
+      if (session.keepLaunchModel && !(await structuredResumeAllowed(resume.command, this))) {
+        return { ok: false, reason: 'busy' }
       }
       const resumed = providerSession ? { agent: session.agent, providerSession } : null
       // Held from before the live-pane check, so no other resume can start this conversation
@@ -106,11 +104,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends RuntimePane
       if (seedCapture.busy) {
         return refuse(manual ? 'history_unavailable' : 'busy')
       }
-      if (
-        !(await Promise.resolve()
-          .then(stillCurrent)
-          .catch(() => false))
-      ) {
+      if (!(await stillCurrentLater(stillCurrent))) {
         return refuse(manual ? 'foreground_unverified' : 'busy')
       }
       // A conversation started outside Orca holds no claim; it may have appeared during that await.
@@ -129,6 +123,10 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends RuntimePane
           this.paneOfPty(current).paneKey !== ownPaneKey
         ) {
           return 'not_local'
+        }
+        // A synchronous stillCurrent is asked again at the stop itself: a cancel may land during the awaits since.
+        if (stillCurrentNow(stillCurrent) === false) {
+          return manual ? 'foreground_unverified' : 'busy'
         }
         if (manual && session.agent === 'codex' && !ptyController.prepareCodexAccountRestart) {
           return 'restart_unavailable'
