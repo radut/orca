@@ -173,7 +173,8 @@ export abstract class OrcaRuntimeWithMobileTerminals extends OrcaRuntimeWithTerm
       hydrateTabList: (worktreeId) =>
         this.hydrateHeadlessMobileSessionTabsFromWorkspaceSession(worktreeId),
       getSnapshot: (worktreeId) => this.mobileSessionTabsByWorktree.get(worktreeId),
-      getAvailableWindowId: () => this.graphAuthority.liveWindowId()
+      getAvailableWindowId: () => this.graphAuthority.liveWindowId(),
+      renameTerminal: (handle, title) => this.renameTerminal(handle, title)
     },
     {
       commands: this.mobileTerminalCommands,
