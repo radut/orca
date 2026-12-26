@@ -7,6 +7,7 @@ import {
   READ_ONLY_LINE,
   TITLE_LABEL
 } from './agent-session-continuation-source-title'
+import { markdownCodeFenceFor } from '../../markdown/markdown-code-fence'
 import type { LaunchSource } from '../../telemetry/schemas/telemetry-property-schemas'
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 
@@ -35,12 +36,6 @@ export type AgentSessionContinuationRequest = {
   avoidSourceAgent?: boolean
   /** Live session being handed off, so a bot Home Chat can adopt the continuation as its new Home. */
   replacedSessionId?: string
-}
-
-function markdownFenceFor(value: string): string {
-  const matches = value.match(/`+/g)
-  const longest = matches?.reduce((length, fence) => Math.max(length, fence.length), 0) ?? 0
-  return '`'.repeat(Math.max(3, longest + 1))
 }
 
 export function hasFullAgentSessionContext(source: AgentSessionContinuationSource): boolean {
@@ -136,11 +131,11 @@ function buildContextSection(args: {
   capturedTranscript: string | null
 }): string[] {
   if (args.transcriptPath) {
-    const fence = markdownFenceFor(args.transcriptPath)
+    const fence = markdownCodeFenceFor(args.transcriptPath)
     const pathBlock = [`${fence}text`, args.transcriptPath, fence]
     if (args.sourceKind === 'chat') {
       const transcript = args.capturedTranscript ?? ''
-      const textFence = markdownFenceFor(transcript)
+      const textFence = markdownCodeFenceFor(transcript)
       return [
         'Recent saved chat context (earlier messages may be omitted below):',
         `${textFence}text`,
@@ -175,7 +170,7 @@ function buildContextSection(args: {
   }
 
   const transcript = args.capturedTranscript ?? ''
-  const fence = markdownFenceFor(transcript)
+  const fence = markdownCodeFenceFor(transcript)
   return [
     args.sourceKind === 'chat'
       ? 'A saved session transcript was unavailable, so use these recent chat messages:'
