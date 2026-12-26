@@ -261,7 +261,11 @@ export function WorktreeContextMenuPopup({
                     connectionId={repo?.connectionId ?? null}
                     disabled={isDeleting}
                   />
-                  <WorktreeChatForkMenuItems worktreeId={worktree.id} disabled={isDeleting} />
+                  <WorktreeChatForkMenuItems
+                    worktreeId={worktree.id}
+                    executionHostId={worktree.hostId}
+                    disabled={isDeleting}
+                  />
                   <WorktreeMoveToHostMenuItem
                     worktreeId={worktree.id}
                     folderWorkspaceId={folderWorkspaceId}
