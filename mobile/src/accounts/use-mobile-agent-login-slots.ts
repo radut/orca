@@ -8,6 +8,7 @@ import type {
 import { formatUsageLimitResetClock } from '../../../src/shared/agent-session/failures/agent-session-usage-limit'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
+import { errorMessage } from '../../../src/shared/errors/error-message'
 
 type Translate = ReturnType<typeof useMobileTranslation>
 
@@ -88,7 +89,7 @@ export function useMobileAgentLoginSlots(
           failed(res.error.message)
         }
       })
-      .catch((cause: unknown) => failed(cause instanceof Error ? cause.message : String(cause)))
+      .catch((cause: unknown) => failed(errorMessage(cause)))
       .finally(() => setBusy(false))
   }
   return { state: client ? state : null, busy, run }
