@@ -111,11 +111,16 @@ export abstract class OrcaRuntimeWithStopExplicitlyClosedTabPtys extends OrcaRun
     }
   }
 
-  async closeTerminal(handle: string): Promise<RuntimeTerminalClose> {
+  /** `stillWanted`: asked at a main-owned pane's layout commit; false keeps the pane running. */
+  async closeTerminal(
+    handle: string,
+    options: { stillWanted?: () => boolean } = {}
+  ): Promise<RuntimeTerminalClose> {
     const mainClose = await closeMainOwnedPaneByHandle(
       this.mainHandleCloseHost(handle),
       handle,
-      false
+      false,
+      options.stillWanted
     )
     if (mainClose) {
       this.claudeAgentTeams.removeTeamForLeaderHandle(handle)
