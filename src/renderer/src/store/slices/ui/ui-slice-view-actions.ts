@@ -179,6 +179,16 @@ export function createUiViewActions(set: AppStoreSet, get: AppStoreGet): Partial
       set((state) => ({
         activeView: state.previousViewBeforeMobile
       })),
+    openFleetPage: () =>
+      set((state) => ({
+        activeView: 'fleet',
+        previousViewBeforeFleet:
+          state.activeView === 'fleet' ? state.previousViewBeforeFleet : state.activeView
+      })),
+    closeFleetPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeFleet
+      })),
     openPluginsPage: () => {
       if (!isMainWindow()) {
         routeAppViewToMainWindow({ view: 'plugins' })

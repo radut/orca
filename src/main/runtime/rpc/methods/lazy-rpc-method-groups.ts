@@ -12,6 +12,7 @@ import {
   LAZY_INTEGRATION_RPC_METHOD_GROUPS
 } from './lazy-integration-rpc-method-groups'
 import { LAZY_REPOSITORY_RPC_METHOD_GROUPS } from './lazy-repository-rpc-method-groups'
+import { ORCHESTRATION_STREAMING_METHOD_NAMES } from './orchestration/orchestration-streaming-method-names'
 
 const SERVICE_GROUPS = [
   group(['ssh.'], async () => (await import('./ssh/ssh')).SSH_METHODS),
@@ -46,6 +47,10 @@ const SERVICE_GROUPS = [
     ])
     return [...AI_VAULT_METHODS, ...AI_VAULT_FORK_TRANSFER_METHODS]
   }),
+  group(
+    ['relayClient.'],
+    async () => (await import('./relay-client/relay-client-methods')).RELAY_CLIENT_METHODS
+  ),
   group(['preflight.'], async () => (await import('./preflight/preflight')).PREFLIGHT_METHODS),
   group(
     ['workspacePorts.'],
@@ -115,12 +120,7 @@ const SERVICE_GROUPS = [
       ])
       return ORCHESTRATION_METHODS
     },
-    {
-      streamingNames: [
-        'orchestration.workerApprovalsSubscribe',
-        'orchestration.workerDockSubscribe'
-      ]
-    }
+    { streamingNames: ORCHESTRATION_STREAMING_METHOD_NAMES }
   )
 ] as const satisfies readonly LazyRpcMethodGroup[]
 

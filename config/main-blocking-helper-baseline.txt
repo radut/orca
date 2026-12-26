@@ -1429,6 +1429,7 @@
 1 src/main/runtime/rpc/methods/orchestration/worker/fleet/worker-list-projection.ts
 2 src/main/runtime/rpc/methods/orchestration/worker/follow-up/worker-follow-up-choice.ts
 4 src/main/runtime/rpc/methods/orchestration/worker/follow-up/worker-resume-session-capture.ts
+2 src/main/runtime/rpc/methods/orchestration/worker/move/worker-move-plan.ts # once per worker move: the Task's move claim and its Run's server link, the same orchestration.db writes a remote start makes
 1 src/main/runtime/rpc/methods/orchestration/worker/release/chat-worker-release-sleep.ts
 1 src/main/runtime/rpc/methods/orchestration/worker/release/retried-worker-terminal-release.ts
 2 src/main/runtime/rpc/methods/orchestration/worker/release/structured-worker-release-stop.ts

@@ -1,3 +1,4 @@
+import { workerTurnStopFacts } from './worker-turn-stop-facts'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { dispatchReportMailbox } from '../reports/dispatch-report-mailbox'
 import { hasOutboundCoordinatorReport } from '../../db/messages/dispatch-outbound-coordinator-report'
@@ -198,7 +199,7 @@ export function sendWorkerReport(
   const payload = {
     dispatchId,
     handle: stop.from,
-    ...(stop.requestError ? stop.requestError.facts : { stopReason: stop.reason }),
+    ...workerTurnStopFacts(db, dispatchId, stop),
     ...(stop.closedBy ? { closedBy: stop.closedBy } : {}),
     ...(stop.approval ? { approval: stop.approval } : {})
   }

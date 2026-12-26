@@ -19,6 +19,7 @@ import { PetExperimentalSetting } from './PetExperimentalSetting'
 import { SharedCodexServersExperimentalSetting } from './SharedCodexServersExperimentalSetting'
 import { SlackQuestionCardsExperimentalSetting } from './SlackQuestionCardsExperimentalSetting'
 import { MacTerminalHostIdentitySetting } from './MacTerminalHostIdentitySetting'
+import { FleetExperimentalSetting } from '../../fleet/FleetExperimentalSetting'
 import { ActivityCenterExperimentalSetting } from '../../activity/settings/ActivityCenterExperimentalSetting'
 import {
   LOCAL_SETTINGS_HOST_SCOPE,
@@ -125,6 +126,7 @@ export function ExperimentalPane({
             hostAvailable={hostScope.available}
           />
         ) : null}
+        <FleetExperimentalSetting settings={settings} updateSettings={updateSettings} />
       </SettingsGroup>
 
       {hiddenExperimentalUnlocked ? <HiddenExperimentalGroup /> : null}
