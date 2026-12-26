@@ -5,6 +5,7 @@ import type {
   BrowserNetworkExecutionRouteResolver
 } from '../../../../browser/network/execution-routes/browser-network-execution-route-contract'
 import { resolveBrowserNetworkExecutionRoute } from '../../../../browser/network/execution-routes/browser-network-execution-route-dispatch'
+import { guardRemoteBrowserNetworkConnect } from '../../../../browser/network/execution-routes/browser-network-execution-route'
 import type { BrowserNetworkTunnelOutboundMemoryBudgetRegistry } from '../../../../browser/network/tunnels/browser-network-tunnel-outbound-memory-budget'
 import { BrowserNetworkTunnelSession } from '../../../../browser/network/tunnels/browser-network-tunnel-session'
 import { randomUUID } from 'node:crypto'
@@ -60,15 +61,14 @@ export function createMobileBrowserTunnelMethods(
         ) {
           throw new Error('authenticated_phone_browser_tunnel_required')
         }
-        const resolution = await runtime.resolveBrowserExecutionHostKeyForWorkspace(
-          params.workspaceId
-        )
+        const resolution = await runtime.browserRpcRouting.executionHostKeyOf(params.workspaceId)
         if (resolution.status !== 'resolved') {
           throw new Error('browser_tunnel_execution_host_unavailable')
         }
         if (signal?.aborted) {
           return
         }
+        const executionHost = parseBrowserNetworkExecutionHostKey(resolution.executionHostKey)
         const outboundMemory = memoryBudgets.acquire(`mobile:${pairedDeviceId}`)
         if (!outboundMemory) {
           throw new Error('browser_tunnel_memory_admission_failed')
@@ -76,7 +76,7 @@ export function createMobileBrowserTunnelMethods(
         let route: BrowserNetworkExecutionRoute
         try {
           route = await resolveExecutionRoute({
-            executionHost: parseBrowserNetworkExecutionHostKey(resolution.executionHostKey),
+            executionHost,
             runtimeId: runtime.getRuntimeId(),
             runtimeRevision: runtime.getStartedAt(),
             ...(signal ? { signal } : {})
@@ -93,13 +93,17 @@ export function createMobileBrowserTunnelMethods(
         const closed = new Promise<void>((resolve) => {
           resolveClosed = resolve
         })
+        const connectRoute =
+          executionHost.kind === 'native'
+            ? route.connect
+            : guardRemoteBrowserNetworkConnect(route.connect)
         const session = new BrowserNetworkTunnelSession({
           tunnelGeneration,
           connect: (target) => {
             if (isFetchBadPort(target.port)) {
               throw new Error('browser_tunnel_port_blocked')
             }
-            return route.connect(target)
+            return connectRoute(target)
           },
           sendBinary: (bytes) => sendBinary(bytes) !== false,
           claimAggregateRetainedBytes: outboundMemory.claimApplicationBytes,
