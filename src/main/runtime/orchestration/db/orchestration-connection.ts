@@ -82,7 +82,7 @@ export abstract class OrchestrationConnection {
     `)
   }
 
-  protected installNotices(): void {
+  protected installNotices(onRemoteDispatchCreator: (sessionId: string) => void): void {
     installWorkerStatusNotice(
       this.db,
       (dispatchId, change, workerSessionId) => {
@@ -104,7 +104,8 @@ export abstract class OrchestrationConnection {
       },
       () => {
         this.armedAutoReleasePaneIdentities = null
-      }
+      },
+      onRemoteDispatchCreator
     )
   }
 
