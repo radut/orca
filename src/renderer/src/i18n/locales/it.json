@@ -30149,15 +30149,11 @@
     "workspaces": {
       "showMore": "Mostra altre {{count}}",
       "showFewer": "Mostra meno",
-      "moreAgents_one": "{{count}} altro agente",
-      "moreAgents_other": "Altri {{count}} agenti",
-      "moreAgents_many": "Altri {{count}} agenti",
       "hideBotWorkspaces": "Nascondi aree di lavoro dei bot",
       "hideBotWorkspacesAria": "Elenca le aree di lavoro di un bot, create o prese in carico, solo sotto il bot e non nel loro progetto",
       "madeBy": "Creata da {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Sposta nel progetto",
-      "moreAgents": "Altri {{count}} agenti",
       "heading": "Aree di lavoro · {{total}}"
     },
     "connectorSetup": {
