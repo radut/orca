@@ -49,6 +49,7 @@ const MOBILE_FLEET_RPC_METHODS = [
   'orchestration.workerMoveTargets',
   'orchestration.chatMove',
   'orchestration.workspaceMove',
+  'orchestration.workspaceMoveOrigin',
   // A chat's Workers sheet: move a worker, or start one (here or in a pool) as the chat.
   'orchestration.workerMove',
   'orchestration.chatWorkerStart'

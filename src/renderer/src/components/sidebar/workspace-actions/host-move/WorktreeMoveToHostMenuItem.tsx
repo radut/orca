@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRightLeft } from 'lucide-react'
+import { ArrowRightLeft, Undo2 } from 'lucide-react'
 import {
   DropdownMenuItem,
   DropdownMenuSub,
@@ -23,6 +23,7 @@ import {
   chatMoveTargetRefusal,
   loadChatMoveTargets
 } from '../../../native-chat/pane/move/chat-move-actions'
+import { loadWorkspaceMoveOrigin } from './workspace-move-actions'
 import {
   agentRowMovableChat,
   workspaceMovableChats,
@@ -79,20 +80,27 @@ export function WorktreeMoveToHostMenuItem({
   )
   const rows = useWorktreeAgentRows(worktreeId, fleetOn)
   const [targets, setTargets] = useState<WorkerDockMoveTarget[] | null>(null)
+  const [origin, setOrigin] = useState<string | null>(null)
+  const moveId = folderWorkspaceId ? `folder:${folderWorkspaceId}` : worktreeId
+  const forWorkspace = agentPaneKey === null
   useEffect(() => {
     if (!fleetOn) {
       return
     }
     let live = true
-    void loadChatMoveTargets(from).then((loaded) => {
+    void Promise.all([
+      loadChatMoveTargets(from),
+      forWorkspace ? loadWorkspaceMoveOrigin(moveId, from) : null
+    ]).then(([loaded, loadedOrigin]) => {
       if (live) {
         setTargets(loaded)
+        setOrigin(loadedOrigin)
       }
     })
     return () => {
       live = false
     }
-  }, [fleetOn, from])
+  }, [fleetOn, from, forWorkspace, moveId])
   if (!fleetOn || !targets || targets.length === 0) {
     return null
   }
@@ -101,31 +109,56 @@ export function WorktreeMoveToHostMenuItem({
   const chat = agentPaneKey ? agentRowMovableChat(chats, agentPaneKey) : null
   const label = t('components.sidebar.hostMove.moveToComputer', 'Move to computer…')
   const reason = blockedReason({ t, isFolder, agentPaneKey, chat, chatCount: chats.length })
-  const moveId = folderWorkspaceId ? `folder:${folderWorkspaceId}` : worktreeId
+  const home = targets.find((target) => target.id === origin) ?? null
+  const homeName = home ? chatMoveTargetName(home, t) : null
+  const homeReason = home ? (reason ?? chatMoveTargetRefusal(home, t)) : null
   return (
-    <MenuItemBlockedReason
-      reason={reason}
-      label={label}
-      side="right"
-      render={(props) => (
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger {...props} disabled={disabled || props.disabled}>
-            <ArrowRightLeft className="size-3.5" />
-            {label}
-          </DropdownMenuSubTrigger>
-          {!props.disabled ? (
-            <DropdownMenuSubContent>
-              <HostRows
-                targets={targets}
-                onPick={(target) =>
-                  onPick({ worktreeId: moveId, chat, chats, isFolder, from, target })
-                }
-              />
-            </DropdownMenuSubContent>
-          ) : null}
-        </DropdownMenuSub>
-      )}
-    />
+    <>
+      {home && homeName ? (
+        <MenuItemBlockedReason
+          reason={homeReason}
+          label={homeName}
+          side="right"
+          render={(props) => (
+            <DropdownMenuItem
+              {...props}
+              disabled={disabled || props.disabled}
+              onSelect={() =>
+                onPick({ worktreeId: moveId, chat, chats, isFolder, from, target: home })
+              }
+            >
+              <Undo2 className="size-3.5" />
+              {t('components.sidebar.hostMove.bringBack', 'Bring back to {{name}}', {
+                name: homeName
+              })}
+            </DropdownMenuItem>
+          )}
+        />
+      ) : null}
+      <MenuItemBlockedReason
+        reason={reason}
+        label={label}
+        side="right"
+        render={(props) => (
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger {...props} disabled={disabled || props.disabled}>
+              <ArrowRightLeft className="size-3.5" />
+              {label}
+            </DropdownMenuSubTrigger>
+            {!props.disabled ? (
+              <DropdownMenuSubContent>
+                <HostRows
+                  targets={targets}
+                  onPick={(target) =>
+                    onPick({ worktreeId: moveId, chat, chats, isFolder, from, target })
+                  }
+                />
+              </DropdownMenuSubContent>
+            ) : null}
+          </DropdownMenuSub>
+        )}
+      />
+    </>
   )
 }
 
