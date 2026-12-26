@@ -87,6 +87,19 @@ const HOST_CHAT_SETTING_KEYS: readonly Exclude<HostChatSettingKey, HostChatPrefe
   ...HOST_WORKSPACE_SETTING_KEYS
 ]
 
+const HOST_CHAT_PREFERENCE_KEYS: readonly HostChatPreferenceKey[] = [
+  ...HOST_CHAT_PREFERENCE_SWITCH_KEYS,
+  'nativeChatAppearance',
+  'nativeChatPermissionMode'
+]
+
+export function isHostChatSettingKey(key: string): key is HostChatSettingKey {
+  return (
+    HOST_CHAT_SETTING_KEYS.some((k) => k === key) ||
+    HOST_CHAT_PREFERENCE_KEYS.some((k) => k === key)
+  )
+}
+
 export type HostChatSettings = Partial<
   Pick<HostOwnedSettings, Exclude<HostChatSettingKey, HostChatPreferenceKey>>
 > &
