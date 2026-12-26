@@ -1,4 +1,5 @@
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import { wireWorkerJoin } from '../../runtime/orchestration/worker-join/worker-join-wiring'
 import { hostAccountIdentities } from '../../runtime/agent-session/environment/host-account-identities'
 import { installLocalAccountIdentities } from '../../runtime/orchestration/hosts/host-logins'
 import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
@@ -118,6 +119,8 @@ export function wireFleetPieces(runtime: OrcaRuntimeService): void {
   // runner goes through the relay once that is set.
   installRelayClientMaterial(() => relayClientMaterial())
   void applyRelayGitToHostProcess().catch(() => false)
+  // Machines that joined with a link dial in; this one may itself be such a worker.
+  wireWorkerJoin(runtime)
 }
 
 /** Loads the move path only when a drain was left running. */

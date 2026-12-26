@@ -8,7 +8,6 @@ import { buildRuntimeStatusDegradations } from '../hosts/runtime-status-degradat
 import { WORKTREE_CREATE_MIN_RETENTION_MS } from '../workspaces/creation/worktree-create-idempotency'
 import { MACHINE_NAME_PUBLISH_WAIT_MS } from '../hosts/platform-probe/runtime-machine-name'
 import { windowsTerminalShellStatus } from '../hosts/runtime-status-windows-shell'
-import { fleetDashboardOn } from '../hosts/runtime-status-fleet'
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION,
@@ -172,7 +171,10 @@ export abstract class RuntimeClientState extends OrcaRuntimeWithPtyController {
       hasUsageRateLimits: this.getUsageRateLimits() !== null,
       floatingWorkspaceEnabled,
       consent: agentCliConsentOwner(this) !== undefined,
-      fleetDashboard: fleetDashboardOn(settings)
+      fleet: {
+        experimentalFleetDashboard: settings?.experimentalFleetDashboard,
+        experimentalWorkerFleet: settings?.experimentalWorkerFleet
+      }
     })
     const cause = hostBrowserUnavailableCause(this, hasRenderer || hasOffscreen)
     const degradations = buildRuntimeStatusDegradations(

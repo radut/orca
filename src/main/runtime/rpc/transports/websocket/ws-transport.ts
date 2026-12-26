@@ -1,7 +1,7 @@
 // WebSocket transport letting mobile clients reach the Orca runtime over LAN (ws://); auth is per-device tokens, and E2EE runs above this layer.
 import { createServer as createHttpServer, type Server as HttpServer } from 'node:http'
 import type { Socket } from 'node:net'
-import { WebSocketServer, type WebSocket } from 'ws'
+import type { WebSocketServer, WebSocket } from 'ws'
 import type { RpcTransport } from '../../transport'
 import { answerWithoutWebClient, createStaticWebClientHandler } from './static-web-client-handler'
 import { withProbeEndpoints } from './probe-endpoints'
@@ -24,6 +24,8 @@ import {
 } from './source-admission/network-source-class'
 import { UnauthenticatedSourceCap } from './source-admission/ws-unauthenticated-source-cap'
 import type { WebSocketSourceGuard } from './source-admission/ws-network-source-guard'
+import type { WebSocketTransportOptions } from './ws-transport-options'
+import { closeWebSocketUpgradeRoutes, createRoutedWebSocketServer } from './ws-upgrade-routes'
 import { reserveBrowserTunnelOrcaListenerPort } from '../../../../browser/network/tunnels/browser-network-tunnel-destination-policy'
 
 export const WEBSOCKET_TRANSPORT_MAX_MESSAGE_BYTES = REMOTE_RUNTIME_MAX_INBOUND_FRAME_BYTES
@@ -43,28 +45,7 @@ const PRE_AUTH_TIMEOUT_MS = 10_000
 // Background phones leave half-opens without FIN; 15s probes plus consecutive misses bound ~2h OS cleanup to ~60s (STA-3320).
 const HEARTBEAT_INTERVAL_MS = 15_000
 
-export type WebSocketTransportOptions = {
-  host: string
-  port: number
-  // Why: test-only override. Production uses HEARTBEAT_INTERVAL_MS.
-  heartbeatIntervalMs?: number
-  // Suspend tests advance wall time independently from timer callbacks.
-  heartbeatNow?: () => number
-  // Why: test-only override. Production uses PRE_AUTH_TIMEOUT_MS.
-  preAuthTimeoutMs?: number
-  // Serve browser assets from the pairing server to avoid another listener.
-  staticRoot?: string
-  // Source-address policy checked at TCP accept; absent admits every source.
-  sourceGuard?: WebSocketSourceGuard
-  // Retry persisted fallback first so previously paired endpoints remain reachable (STA-1511).
-  fallbackPort?: number
-  // Explicit serve pins precede stale fallbacks (#8535); defaults retain fallback-first for pairings.
-  preferPinnedPort?: boolean
-  // Strict serve pins must refuse occupied ports rather than move (#26603).
-  requirePinnedPort?: boolean
-  // Deterministic rungs precede port 0 to keep fallbacks stable across reboots.
-  fallbackLadder?: readonly number[]
-}
+export type { WebSocketTransportOptions }
 
 export class WebSocketTransport implements RpcTransport {
   private readonly host: string
@@ -257,8 +238,7 @@ export class WebSocketTransport implements RpcTransport {
       socket.setNoDelay(true)
     })
 
-    const wss = new WebSocketServer({
-      server: httpServer,
+    const wss = createRoutedWebSocketServer(httpServer, this.sourceCap, {
       maxPayload: WEBSOCKET_TRANSPORT_MAX_MESSAGE_BYTES
     })
 
@@ -298,6 +278,7 @@ export class WebSocketTransport implements RpcTransport {
     const releaseTunnelReservation = this.releaseTunnelReservation
     this.releaseTunnelReservation = () => {}
     try {
+      closeWebSocketUpgradeRoutes(httpServer)
       await stopNodeWebSocketTransport({
         wss,
         httpServer,
