@@ -75,12 +75,16 @@ export function isWorktreePinned(w: Worktree, localPins: Set<string>): boolean {
   return w.isPinned || localPins.has(w.worktreeId)
 }
 
+/** One search pass over the list, exact or with typo recovery. */
+export type MobileWorkspaceSearchPass = { text: string; typos: boolean }
+
 type MobileWorkspacePlanOptions = {
   t: Translate
   worktrees: Worktree[]
   sortMode: WorkspaceSortBy
   filters: FilterState
-  search: string
+  /** A pass is searched as given: its caller decides on typo recovery. */
+  search: string | MobileWorkspaceSearchPass
   groupMode: WorkspaceGroupBy
   pinnedIds: Set<string>
   projectCatalog?: ProjectSectionCatalog
@@ -105,7 +109,8 @@ export function buildMobileWorkspacePlan({
   lineageStores
 }: MobileWorkspacePlanOptions) {
   const groupLabels = workspaceGroupLabels(t)
-  const query = search.trim().toLowerCase()
+  const searchText = typeof search === 'string' ? search : search.text
+  const query = searchText.trim().toLowerCase()
   const scopeGroups = groupMode === 'repo' ? projectCatalog.projectGroups : []
   const groupSearch = buildProjectGroupSearchScope(scopeGroups, projectCatalog.repos, query)
   const hiddenProjects = indexHiddenProjects(projectCatalog.repos, LOCAL_EXECUTION_HOST_ID)
@@ -129,7 +134,7 @@ export function buildMobileWorkspacePlan({
   const repoMap = buildSectionRepoMap(projectCatalog.repos, worktrees, t)
   const projectIndex = buildProjectGroupingIndex(projectCatalog.grouping ?? undefined)
   const searched = searchWorkspaceList({
-    search,
+    search: searchText,
     worktrees,
     filters,
     repoHostIdByRepoId,
@@ -269,6 +274,9 @@ export function buildMobileWorkspacePlan({
         })
       }
     }
+  }
+  if (typeof search !== 'string') {
+    return planWith(search.typos ? (searched.withTypos() ?? searched.exact) : searched.exact)
   }
   const exactPlan = planWith(searched.exact)
   // Typo recovery only once the exact search lists nothing: rows, groups and empty projects as drawn.
