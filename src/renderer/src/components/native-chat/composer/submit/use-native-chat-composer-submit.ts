@@ -80,12 +80,11 @@ export function useNativeChatComposerSubmit(args: {
 } {
   const { caret, disabled, draft, draftScopeKey, imageAttachments, sendPty, sendStructured } = args
   const held = args.held === true
-  const heldReason = args.heldReason
   const agentGone = args.agentGone === true
   // Messages kept while the agent was gone go once it is back.
   heldSends.useDeliverNativeChatHeldSends(draftScopeKey, agentGone || disabled, sendPty)
-  const { agent, orcaCommands, setCaret, setDraft, structuredTransport, submitEmpty, textareaRef } =
-    args
+  const { agent, orcaCommands, setCaret, setDraft, heldReason } = args
+  const { structuredTransport, submitEmpty, textareaRef } = args
   const reportedMentionHold = useRef(false)
   useEffect(() => {
     if (!held && reportedMentionHold.current) {
@@ -257,9 +256,10 @@ export function useNativeChatComposerSubmit(args: {
           setGoal(intent)
         }
       } else if (!structuredTransport && agentGone) {
-        heldSends.holdNativeChatComposerDraft(draftScopeKey, draft)
-        setDraft('')
-        setCaret(0)
+        if (heldSends.holdNativeChatComposerDraft(draftScopeKey, draft)) {
+          setDraft('')
+          setCaret(0)
+        }
       } else if (!structuredTransport) {
         sendPty()
       } else if (!disabled && draft.trim() === '' && imageAttachments.length === 0) {
