@@ -1,5 +1,6 @@
 import { RailPageNav } from '@/components/rail-page/RailPageToolbar'
 import { useTranslate } from '@/i18n/use-translate'
+import { AutomationsFlowsSurface } from './AutomationsFlowsSurface'
 import type { AutomationsPageController } from './use-automations-page-controller'
 
 /** The title and tab bands sit flush: spacing, not rules, separates them from the list below. */
@@ -31,7 +32,7 @@ export function useAutomationsListChrome(controller: AutomationsPageController) 
       ? // Every listed automation, before search and filters (waits are never listed).
         list.searchCounts.hostRowCount
       : null
-  const tabs = (current: 'automations' | 'runs'): React.ReactNode => (
+  const tabs = (current: 'automations' | 'runs' | 'flows'): React.ReactNode => (
     <RailPageNav
       label={label}
       items={[
@@ -50,9 +51,23 @@ export function useAutomationsListChrome(controller: AutomationsPageController) 
             hostCatalog.selectHost({ kind: 'all' })
             navigation.showRuns()
           }
+        },
+        {
+          key: 'flows',
+          label: t('flows.tab', 'Flows'),
+          current: current === 'flows',
+          onSelect: navigation.showFlows
         }
       ]}
     />
   )
-  return { label, count, tabs }
+  const flowsPage = (head: React.ReactNode, notice: React.ReactNode): React.ReactNode => (
+    <AutomationsFlowsSurface
+      head={head}
+      tabs={tabs('flows')}
+      toolbarClassName={AUTOMATIONS_FLUSH_BAND_CLASS}
+      notice={notice}
+    />
+  )
+  return { label, count, tabs, flowsPage }
 }
