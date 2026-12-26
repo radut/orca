@@ -1,30 +1,30 @@
 import type { DiffComment } from './diff-comment-types'
+import {
+  matchesDeliveredDiffComment,
+  sameNoteText,
+  stableJson,
+  type DiffCommentDeliverySnapshot
+} from './diff-comment-delivery-match'
+import { withAlso, withoutPrimaryFinding } from '../ai-review/ai-review-note-merge'
+import {
+  applyDeliveredSnapshots,
+  contributionKey,
+  contributionKeys,
+  withSentOwnFindingOnly
+} from './diff-comment-delivered-hand-over'
 
-export type DiffCommentDeliverySnapshot = Pick<
-  DiffComment,
-  'body' | 'filePath' | 'id' | 'lineNumber' | 'selectedText' | 'source' | 'startLine' | 'updatedAt'
->
+export {
+  matchesDeliveredDiffComment,
+  sameNoteText,
+  type DiffCommentDeliverySnapshot
+} from './diff-comment-delivery-match'
 
 /** Mutation-only snapshot; never persisted with workspace metadata. */
 export type DiffCommentBaseMutation = {
   diffCommentsBase?: DiffComment[]
   deliveredDiffCommentSnapshots?: readonly DiffCommentDeliverySnapshot[]
-}
-
-export function matchesDeliveredDiffComment(
-  comment: DiffCommentDeliverySnapshot,
-  snapshot: DiffCommentDeliverySnapshot
-): boolean {
-  return (
-    comment.id === snapshot.id &&
-    comment.body === snapshot.body &&
-    comment.filePath === snapshot.filePath &&
-    comment.lineNumber === snapshot.lineNumber &&
-    comment.startLine === snapshot.startLine &&
-    comment.selectedText === snapshot.selectedText &&
-    comment.source === snapshot.source &&
-    comment.updatedAt === snapshot.updatedAt
-  )
+  /** Set for writers who do not own the host's notes: each note keeps the review tag it has here. */
+  keepStoredReviewTags?: true
 }
 
 function indexRevisionsById(
@@ -117,6 +117,31 @@ function mergeNoteFields(
   return { ...merged, sentAt }
 }
 
+// A kept old note no longer carries a reviewer that a tagged newer note of its chain was handed over to.
+function withoutMovedContributions(notes: DiffComment[]): DiffComment[] {
+  return notes.map((note) => {
+    const tag = note.aiReview
+    if (!tag?.also?.length) {
+      return note
+    }
+    const root = tag.handOver?.root ?? note.id
+    const count = tag.handOver?.count ?? 0
+    const moved = new Set<string>()
+    const movedFindings = new Set<string>()
+    for (const other of notes) {
+      const handOver = other.aiReview?.handOver
+      if (handOver?.root === root && handOver.count > count) {
+        handOver.reviewerIds.forEach((id) => moved.add(id))
+        contributionKeys(other).forEach((key) => movedFindings.add(key))
+      }
+    }
+    const also = tag.also.filter(
+      (entry) => !moved.has(entry.reviewerId) && !movedFindings.has(contributionKey(entry, note))
+    )
+    return also.length === tag.also.length ? note : { ...note, aiReview: withAlso(tag, also) }
+  })
+}
+
 // Why: a writer's list can predate another device's edits, so apply only what it changed since its base.
 export function mergeDiffCommentMutation(
   base: readonly DiffComment[],
@@ -125,6 +150,17 @@ export function mergeDiffCommentMutation(
 ): DiffComment[] {
   const baseById = new Map(base.map((comment) => [comment.id, comment]))
   const requestedById = new Map(requested.map((comment) => [comment.id, comment]))
+  const currentIds = new Set(current.map((comment) => comment.id))
+  const takenIds = new Set([...currentIds, ...requestedById.keys()])
+  // A successor whose id another writer took meanwhile is not stored, so the note it replaces stays.
+  const keptSources = new Set(
+    requested.flatMap((comment) => {
+      const from = comment.aiReview?.handOver?.from
+      return from && currentIds.has(comment.id) && !baseById.has(comment.id) ? [from] : []
+    })
+  )
+  // Sources sent meanwhile: their sent record stays whole, so no successor takes part of it over.
+  const sentSources = new Set<string>()
   const retained = current.flatMap((comment) => {
     const before = baseById.get(comment.id)
     if (!before) {
@@ -135,33 +171,60 @@ export function mergeDiffCommentMutation(
     // unless the writer is itself a person's edit.
     const editedSinceBase = comment.updatedAt !== before.updatedAt
     if (!after) {
-      return editedSinceBase ? [comment] : []
+      if (comment.sentAt !== before.sentAt) {
+        // A note sent meanwhile was delivered, so a writer that read it unsent does not remove it.
+        sentSources.add(comment.id)
+        return [comment]
+      }
+      // A reviewer that joined meanwhile added a finding this writer never saw.
+      if (
+        editedSinceBase ||
+        keptSources.has(comment.id) ||
+        (before.aiReview !== undefined &&
+          stableJson(comment.aiReview) !== stableJson(before.aiReview))
+      ) {
+        return [comment]
+      }
+      // A base without tags (an older phone) showed only the note's own finding: joined ones are handed over.
+      const left = before.aiReview === undefined ? withoutPrimaryFinding(comment, takenIds) : null
+      return left ? [left] : []
     }
-    if (
-      editedSinceBase &&
-      after.updatedAt === before.updatedAt &&
-      !matchesDeliveredDiffComment(after, before)
-    ) {
+    if (editedSinceBase && after.updatedAt === before.updatedAt && !sameNoteText(after, before)) {
       return [comment]
     }
     const beforeJson = JSON.stringify(before)
     if (beforeJson === JSON.stringify(after)) {
       return [comment]
     }
-    return [
-      beforeJson === JSON.stringify(comment) ? after : mergeNoteFields(before, comment, after)
-    ]
+    return beforeJson === JSON.stringify(comment)
+      ? [after]
+      : withSentOwnFindingOnly(before, comment, mergeNoteFields(before, comment, after), takenIds)
   })
-  const currentIds = new Set(current.map((comment) => comment.id))
   // New notes, and a person's edit of a note another writer removed meanwhile: what they typed stays.
   const added = requested.filter((comment) => {
-    if (currentIds.has(comment.id)) {
+    const from = comment.aiReview?.handOver?.from
+    if (currentIds.has(comment.id) || (from !== undefined && sentSources.has(from))) {
       return false
     }
     const before = baseById.get(comment.id)
     return !before || comment.updatedAt !== before.updatedAt
   })
-  return [...retained, ...added]
+  return withoutMovedContributions([...retained, ...added])
+}
+
+function withStoredReviewTags(
+  notes: readonly DiffComment[],
+  stored: readonly DiffComment[]
+): DiffComment[] {
+  const tags = new Map(stored.map((note) => [note.id, note.aiReview]))
+  return notes.map((note) => {
+    const tag = tags.get(note.id)
+    if (note.aiReview === tag) {
+      return note
+    }
+    const { aiReview: _claimed, ...rest } = note
+    return tag ? { ...rest, aiReview: tag } : rest
+  })
 }
 
 /** The list a write leaves; with a base, only the writer's edit applies, so a stale writer keeps others' notes. */
@@ -170,20 +233,22 @@ export function applyDiffCommentWrite(
   {
     diffComments,
     diffCommentsBase,
-    deliveredDiffCommentSnapshots
+    deliveredDiffCommentSnapshots,
+    keepStoredReviewTags
   }: { diffComments?: DiffComment[] } & DiffCommentBaseMutation
 ): DiffComment[] | undefined {
-  const merged = diffComments
-    ? diffCommentsBase
-      ? mergeDiffCommentMutation(diffCommentsBase, current ?? [], diffComments)
+  // Before the merge, so a successor the merge hands over keeps the tag the host put on it.
+  const requested =
+    diffComments && keepStoredReviewTags
+      ? withStoredReviewTags(diffComments, current ?? [])
       : diffComments
+  const merged = requested
+    ? diffCommentsBase
+      ? mergeDiffCommentMutation(diffCommentsBase, current ?? [], requested)
+      : requested
     : undefined
   if (deliveredDiffCommentSnapshots) {
-    const expected = new Map(deliveredDiffCommentSnapshots.map((note) => [note.id, note]))
-    return (merged ?? current)?.filter((note) => {
-      const snapshot = expected.get(note.id)
-      return !snapshot || !matchesDeliveredDiffComment(note, snapshot)
-    })
+    return applyDeliveredSnapshots(merged ?? current ?? [], deliveredDiffCommentSnapshots)
   }
   return merged
 }

@@ -61,7 +61,15 @@ export type AiReviewAlsoFlagged = {
   severity: AiReviewSeverity
   title: string
   body: string
+  /** Its own run, origin and lines, restored when it becomes the note's primary finding. */
+  runId?: string
+  origin?: string
+  startLine?: number
+  lineNumber?: number
 }
+
+/** Which kind of diff a finding describes; a re-run replaces only findings of its own kind. */
+export type AiReviewNoteKind = 'uncommitted' | 'branch' | 'snapshot'
 
 /** Persisted on a DiffComment that came from a review pass. */
 export type AiReviewNoteTag = {
@@ -72,8 +80,19 @@ export type AiReviewNoteTag = {
   title: string
   /** The run's origin label, so a caller can find its own findings later. */
   origin?: string
+  /** Set for a snapshot review, whose notes stay apart from live-tree findings. */
+  kind?: 'snapshot'
+  /** The primary reviewer's own severity when `severity` was raised by another reviewer's finding. */
+  ownSeverity?: AiReviewSeverity
   also?: AiReviewAlsoFlagged[]
+  /** Set once the note was handed over: every note in this chain is newer than `root`'s. */
+  handOver?: AiReviewHandOver
 }
+
+export const AI_REVIEW_HAND_OVER_REVIEWER_LIMIT = 64
+
+/** The chain's first note id, the note it was handed from, a hand-over count, and each reviewer that took it over. */
+export type AiReviewHandOver = { root: string; from: string; count: number; reviewerIds: string[] }
 
 export type AiReviewFinding = {
   filePath: string
