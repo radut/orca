@@ -36,6 +36,7 @@ import {
 import {
   normalizeGroupBy,
   normalizeProjectOrderBy,
+  normalizeNotificationsMutedByTabId,
   normalizeNotificationsMutedByWorktree,
   normalizeRightSidebarExplorerView,
   normalizeRightSidebarTab,
@@ -261,6 +262,10 @@ export function updatePersistedUI(
       sanitizedUpdates.notificationsMutedByWorktree !== undefined
         ? normalizeNotificationsMutedByWorktree(sanitizedUpdates.notificationsMutedByWorktree)
         : previousUI.notificationsMutedByWorktree,
+    notificationsMutedByTabId:
+      sanitizedUpdates.notificationsMutedByTabId !== undefined
+        ? normalizeNotificationsMutedByTabId(sanitizedUpdates.notificationsMutedByTabId)
+        : previousUI.notificationsMutedByTabId,
     // Union dismissals so stale clients cannot revive one-time tips.
     featureTipsSeenIds:
       sanitizedUpdates.featureTipsSeenIds !== undefined
