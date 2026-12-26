@@ -6,6 +6,7 @@ import { MOBILE_AI_REVIEW_RPC_METHODS } from './runtime-rpc-mobile-ai-review-met
 const MOBILE_FLEET_RPC_METHODS = [
   'orchestration.fleetSnapshot',
   'orchestration.fleetEvents',
+  'orchestration.fleetHistory',
   'orchestration.fleetSubscribe',
   'orchestration.fleetRefresh',
   'orchestration.fleetHostMemory',

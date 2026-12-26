@@ -32,6 +32,7 @@ import {
 } from './pool-plan-effects'
 import { settleMembers } from './pool-member-pruning'
 import { forgetPodTokens, notePodTokens } from './pool-pod-tokens'
+import { notePoolPodChanges, poolPodChanges } from './pool-pod-changes'
 
 export type { ControllerRuntime }
 
@@ -170,6 +171,9 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
         deleteVolumes
       })
     : observed
+  if (changes) {
+    notePoolPodChanges(poolPodChanges(pool.name, observed.pods, result.pods, plan, envByName))
+  }
   for (const name of plan.free) {
     reopenPodHost(envByName.get(name) ?? '')
   }
