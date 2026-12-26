@@ -15,6 +15,15 @@ import type { PortForwardDialogState } from './ssh-port-forward-dialog'
 import { browserUrlForPortForwardEntry } from '@/lib/workspace-ports/workspace-port-urls'
 import { portForwardOwnerKey, type PortForwardOwner } from './port-forward-owner'
 import { openForwardedUrlInSystemBrowser } from '@/lib/workspace-ports/forwarded-url-system-browser-open'
+import {
+  createPortShareLink,
+  revokePortShareLink,
+  usePortShares
+} from '@/lib/workspace-ports/port-share-actions'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+
+// An SSH forward listens on this computer, so this computer's own host shares its local port.
+const LOCAL_SHARE_TARGET: RuntimeClientTarget = { kind: 'local' }
 
 const NO_FORWARDS: readonly PortForwardEntry[] = []
 const NO_UNRESTORED: readonly UnrestoredPortForward[] = []
@@ -48,6 +57,10 @@ export function SshForwardedPortsSection({
   )
   const count = forwards.length + unrestored.length
   const [collapsed, setCollapsed] = useState(false)
+  const sharesSsh = owner.kind === 'ssh'
+  const shares = usePortShares(
+    sharesSsh && !collapsed && forwards.length > 0 ? LOCAL_SHARE_TARGET : null
+  )
 
   return (
     <div className="px-3 pt-2" data-ssh-forwarded-ports="">
@@ -100,6 +113,14 @@ export function SshForwardedPortsSection({
                     owner.kind === 'ssh' ? 'ssh' : 'paired'
                   )
                 }
+                {...(sharesSsh
+                  ? {
+                      share: shares.find((share) => share.port === entry.localPort),
+                      onShare: () => void createPortShareLink(LOCAL_SHARE_TARGET, entry.localPort),
+                      onRevokeShare: () =>
+                        void revokePortShareLink(LOCAL_SHARE_TARGET, entry.localPort)
+                    }
+                  : {})}
               />
             ))}
             {unrestored.map((forward) => (
