@@ -3,7 +3,6 @@ import { getStructuredChatWorktreeIds } from '@/components/sidebar/worktree-list
 import { filterWorkspaceRows } from '../../../../../shared/workspace-view/workspace-row-filters'
 import { buildDesktopWorkspaceRowFactReader } from '@/components/sidebar/worktree-list/listing/desktop-workspace-row-facts'
 import { sortWorktreesSmart } from '../../../../../shared/sidebar-list/sorting/smart-sort'
-import { buildWorktreeChecksReviewIndex } from '@/components/cmd-j/worktree-checks-review-index'
 import { getLiveAgentStatusByWorktreeId } from '@/lib/workspace/activity/worktree-activity-state'
 import { orderEmptyQueryWorktrees } from '@/lib/workspace/search/palette/order-empty-query-worktrees'
 import {
@@ -29,6 +28,7 @@ import {
   createPaletteWorktreeArrayReuse
 } from './worktree-jump-palette-worktree-maps'
 import type { WorktreeJumpPaletteWorktreesInput } from './worktree-jump-palette-worktrees-input'
+import { useWorktreeJumpPaletteChecksReview } from './use-worktree-jump-palette-checks-review'
 
 export function useWorktreeJumpPaletteWorktrees({
   paletteSearchQuery,
@@ -43,6 +43,8 @@ export function useWorktreeJumpPaletteWorktrees({
   hideAutomationGeneratedWorkspaces,
   hideCliCreatedWorkspaces,
   hideDetachedHeadWorkspaces,
+  workspaceStatusFilter,
+  statusColumns,
   hideWorkspacesFromOtherDevices,
   showSleepingWorkspaces,
   alwaysShowDefaultBranchWorkspace,
@@ -110,6 +112,7 @@ export function useWorktreeJumpPaletteWorktrees({
         hideCliCreatedWorkspaces,
         hideDetachedHeadWorkspaces,
         hideWorkspacesFromOtherDevices,
+        ...workspaceStatusFilter,
         filterRepoIds: [],
         visibleHostIds: null
       },
@@ -122,7 +125,8 @@ export function useWorktreeJumpPaletteWorktrees({
         ptyIdsByTabId,
         browserTabsByWorktree,
         worktreeIdsWithLiveAgent,
-        worktreeIdsWithStructuredChat
+        worktreeIdsWithStructuredChat,
+        statusColumns
       })
     )
     return filterPredicate ? visible.filter(filterPredicate.matchesWorktree) : visible
@@ -136,6 +140,8 @@ export function useWorktreeJumpPaletteWorktrees({
     hideDefaultBranchWorkspace,
     hideDetachedHeadWorkspaces,
     hideWorkspacesFromOtherDevices,
+    workspaceStatusFilter,
+    statusColumns,
     pairedDeviceIdsByEnvironment,
     ptyIdsByTabId,
     repoMap,
@@ -226,17 +232,13 @@ export function useWorktreeJumpPaletteWorktrees({
     () => buildWorktreeJumpPaletteWorktreeMaps(browserSortedWorktrees),
     [browserSortedWorktrees]
   )
-  const checksReviewByWorktree = useMemo(
-    () =>
-      buildWorktreeChecksReviewIndex({
-        worktrees: workspaces,
-        repoByHostIdentity,
-        prCache,
-        hostedReviewCache,
-        settings
-      }),
-    [workspaces, hostedReviewCache, prCache, repoByHostIdentity, settings]
-  )
+  const checksReviewByWorktree = useWorktreeJumpPaletteChecksReview({
+    worktrees: workspaces,
+    repoByHostIdentity,
+    prCache,
+    hostedReviewCache,
+    settings
+  })
   const worktreeDocuments = useMemo(
     () =>
       buildWorktreeJumpPaletteDocumentIndex({
