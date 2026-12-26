@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import { useManagedFeatureSwitch, useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { ArtifactPublishedLinkPanel } from './ArtifactPublishedLinkPanel'
 import { ArtifactSharingOffNotice } from './ArtifactSharingOffNotice'
@@ -67,7 +67,9 @@ export function ArtifactPublishButton({
   const openSettingsTarget = appStoreActions.openSettingsTarget
   const settings = useAppStoreKey('settings')
   const signedIn = authStatus?.state === 'connected'
-  const teamBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)
+  const managed = useManagedFeatureSwitch('disableArtifactPublishing')
+  const teamBlocked =
+    useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing) || managed
   const sharingEnabled = !teamBlocked && settings?.artifactSharingEnabled === true
   const accountKey =
     authStatus?.state === 'connected'
@@ -202,6 +204,7 @@ export function ArtifactPublishButton({
           {!sharingEnabled ? (
             <ArtifactSharingOffNotice
               teamBlocked={teamBlocked}
+              managed={managed}
               signedIn={signedIn}
               onOpenSettings={openArtifactsSettings}
             />
