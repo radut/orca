@@ -13,7 +13,7 @@ export class ResumableTerminalUsageLimit extends TerminalUsageLimit {
   protected override async handle(
     ...args: Parameters<TerminalUsageLimit['handle']>
   ): Promise<TerminalLimitSwitchOutcome> {
-    const [row, adapter, limit, , , entry] = args
+    const [row, adapter, limit, pending, , entry] = args
     const terminal = adapter.terminal
     const pane = terminal?.paneForKey
       ? terminal.paneForKey(row.paneKey)
@@ -23,7 +23,9 @@ export class ResumableTerminalUsageLimit extends TerminalUsageLimit {
       !entry.superseded &&
       this.deps.readHookRow(row.paneKey)?.stateStartedAt === entry.stateStartedAt
     const spent = samePane ? { turnEndedAt: entry.turnEndedAt, now: this.deps.now() } : undefined
-    const pinned = pane && workspacePinnedOutcome(adapter, pane, limit, spent)
+    // A sign-out arrives with a synthetic empty limit, so a pinned pane records no cooldown for it.
+    const pinnedLimit = pending && !pending.cause ? null : limit
+    const pinned = pane && workspacePinnedOutcome(adapter, pane, pinnedLimit, spent)
     return pinned || super.handle(...args)
   }
 
