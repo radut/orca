@@ -1,10 +1,10 @@
 import { Network } from 'lucide-react'
+import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from '../sidebar/chrome/sidebar-nav-controls'
 import { useDefaultFleetRequest } from './fleet-coordinators'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { appStoreActions } from '@/store/actions'
 
 /** The Fleet page's sidebar row; mounted only while the experiment is on. */
 export default function FleetSidebarEntry(): React.JSX.Element {
