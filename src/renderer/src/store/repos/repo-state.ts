@@ -87,6 +87,7 @@ export type RepoUpdate = Partial<
   workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
   browserProfileId?: string | null
   agentSandbox?: Repo['agentSandbox'] | null
+  defaultTuiAgent?: Repo['defaultTuiAgent'] | null
   /** The import list the write started from, so main applies only its change. */
   importedExternalWorktreePathsBase?: string[]
   /** Forgotten paths a rolled-back import released, forgotten again if it un-imports them. */

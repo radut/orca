@@ -13,6 +13,7 @@ import type { OrcadRetainedMarker } from '../remote-runtime/orcad-lifecycle/orca
 import type { EditorFormatter } from '../editor/formatting/editor-formatter'
 import type { AgentWorkspaceTrustDecision } from '../agent-launch/permissions/agent-workspace-trust-decision'
 import type { AgentSandboxPolicy } from '../agent-launch/sandbox/agent-sandbox-policy'
+import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import type { RepoWorkspaceCleanupPolicy } from '../workspace-cleanup/workspace-cleanup-policy'
 
 export type RepoKind = 'git' | 'folder'
@@ -129,6 +130,8 @@ export type Repo = {
   dictationTerms?: DictationTerm[]
   /** Browser profile new tabs in this repo use, on the repo's own host. Absent follows the Browser setting. */
   browserProfileId?: string
+  /** Agent this project's new agent tabs, chats and workspaces start with. Absent follows the host's global default. */
+  defaultTuiAgent?: TuiAgent | 'blank'
 }
 
 /** Shared IPC shape for repos:getBaseRefDefault across main/preload/renderer; remoteCount avoids a second hint lookup. */

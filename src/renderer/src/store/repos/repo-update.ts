@@ -199,6 +199,7 @@ export function createRepoUpdateActions(
                 claudeAccountId,
                 codexAccountId,
                 agentSandbox,
+                defaultTuiAgent,
                 ...updatesWithoutClearSentinels
               } = sanitizedUpdates
               mergedRepo = { ...mergedRepo, ...updatesWithoutClearSentinels }
@@ -259,6 +260,9 @@ export function createRepoUpdateActions(
               }
               mergedRepo = withAgentAccountPins(mergedRepo, { claudeAccountId, codexAccountId })
               mergedRepo = mergeAgentSandbox(mergedRepo, agentSandbox)
+              if (defaultTuiAgent !== undefined) {
+                mergedRepo = { ...mergedRepo, defaultTuiAgent: defaultTuiAgent ?? undefined }
+              }
               return s.githubSourceCollections?.adopt(mergedRepo) ?? mergedRepo
             })
             return {
