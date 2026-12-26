@@ -22,6 +22,11 @@ export class DaemonPtyIdleRetirement {
   private idleRetirementAdmissionClosed = false
   private idleRetirementState: 'open' | 'checking' | 'retiring' | 'unverifiable' = 'open'
   private retiredInstance: string | undefined
+  /** Retiring or unverifiable: no session may be admitted even after a rearm. */
+  get keepsAdoptionClosed(): boolean {
+    return this.idleRetirementState === 'retiring' || this.idleRetirementState === 'unverifiable'
+  }
+
   private releaseRetiredFenceOnSuccessor = false
   private idleRetirement: {
     expectedInstance: string | undefined
