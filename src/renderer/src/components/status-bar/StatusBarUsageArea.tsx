@@ -28,6 +28,7 @@ import {
   type UsageRowLayout
 } from './composition/status-bar-usage-collapse'
 import { useUsageRowWidths } from './composition/use-usage-row-widths'
+import { useMonthlySpendCapWarnings } from './usage/use-monthly-spend-cap-warnings'
 import { UsageUnitLabel, usageChipShowsPercentage } from './usage/usage-unit-label'
 import { sortUsageRosterProviders } from './usage/usage-headline-sections'
 import { useResetExpiryClock } from './usage/useResetCountdownClock'
@@ -77,6 +78,7 @@ export function StatusBarUsageArea({
     () => sortUsageRosterProviders(readings.map((p) => usageAfterReset(p, now))),
     [readings, now]
   )
+  useMonthlySpendCapWarnings(rosterProviders)
   const levelMode = (level: number) =>
     USAGE_ROW_LEVELS[level]?.tightestOnly ? 'compact' : statusBarUsageMode
   const chipFacts: UsageChipFacts[] = rosterProviders.map((p) => ({

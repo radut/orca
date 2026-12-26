@@ -62,4 +62,6 @@ export type UsageTodayTotals = {
   tokens: number
   estimatedCostUsd: number | null
   hasUnpricedModels: boolean
+  /** This calendar month's estimated cost through today. */
+  monthCostUsd: number | null
 }
