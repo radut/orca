@@ -11,7 +11,8 @@ export function useNativeChatTerminalChatSetup(
   const target = runtimeContext?.target
   const { worktreeId, updateHost } = useNativeChatCodeBlockRunPlace(
     target,
-    runtimeContext?.worktreeId
+    runtimeContext?.worktreeId,
+    runtimeContext?.worktreePath
   )
   return useMemo(
     () =>
