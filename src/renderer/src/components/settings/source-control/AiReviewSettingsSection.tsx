@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Plus, Trash } from 'lucide-react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type { AiReviewCustomReviewer } from '../../../../../shared/ai-review/ai-review-types'
@@ -26,6 +26,20 @@ type Props = {
 
 type AiReviewSettingsValue = NonNullable<GlobalSettings['aiReview']>
 
+// Module scope, so a remounted section still waits for the saves an earlier mount queued.
+let saveQueue: Promise<unknown> = Promise.resolve()
+// A save another settings write overtakes is persisted but never published to the store, so the
+// next save starts from what the host acknowledged, unless the store has moved on since.
+let acknowledged: {
+  value: AiReviewSettingsValue
+  stored: AiReviewSettingsValue | undefined
+} | null = null
+
+function latestAiReviewSettings(): AiReviewSettingsValue {
+  const stored = useAppStore.getState().settings?.aiReview
+  return acknowledged && stored === acknowledged.stored ? acknowledged.value : (stored ?? {})
+}
+
 function reviewerId(label: string, taken: readonly AiReviewCustomReviewer[]): string {
   const base =
     label
@@ -47,16 +61,25 @@ function AiReviewSettings({ settings }: Props): React.JSX.Element {
   const custom = saved.customReviewers ?? []
   // Saves run one at a time, each built from the settings the previous one left, so quick edits
   // never undo each other.
-  const queue = useRef<Promise<unknown>>(Promise.resolve())
   const write = (
     change: (latest: AiReviewSettingsValue) => Partial<AiReviewSettingsValue>
   ): void => {
-    queue.current = queue.current
+    saveQueue = saveQueue
       .then(() => {
-        const latest = useAppStore.getState().settings?.aiReview ?? {}
-        return appStoreActions.updateSettings({ aiReview: { ...latest, ...change(latest) } })
+        const latest = latestAiReviewSettings()
+        return appStoreActions.updateSettingsOrThrow(
+          { aiReview: { ...latest, ...change(latest) } },
+          (saved) => {
+            acknowledged = {
+              value: saved.aiReview ?? {},
+              stored: useAppStore.getState().settings?.aiReview
+            }
+          }
+        )
       })
-      .catch(() => {})
+      .catch((error: unknown) => {
+        console.error('Failed to update settings:', error)
+      })
   }
 
   return (
