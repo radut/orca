@@ -18,6 +18,7 @@ export async function callStructuredAgentSession<TResult>(
     abortableLocal?: boolean
     expectedEnvironmentRuntimeId?: string
     expectedEnvironmentPairingRevision?: number
+    timeoutMs?: number
   } = {}
 ): Promise<TResult> {
   if (
