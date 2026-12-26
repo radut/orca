@@ -29,6 +29,8 @@ const MOBILE_FLEET_RPC_METHODS = [
   'orchestration.hostSet',
   'orchestration.poolSet',
   'orchestration.projectLimitSet',
+  // A host that is gone: the person removes it (refused while live or, without force, busy).
+  'orchestration.hostRemove',
   // Worker join: links and joined workers; pools without the chart download (no file on a phone).
   'orchestration.workerJoinLinkCreate',
   'orchestration.workerJoinLinkList',
