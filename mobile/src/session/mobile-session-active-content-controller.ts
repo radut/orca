@@ -10,6 +10,7 @@ import type { MobileNativeChatForkProviderController } from './MobileNativeChatF
 export type MobileSessionActiveContentController = Pick<
   MobileSessionGroups,
   | 'route'
+  | 'terminalFind'
   | 'connection'
   | 'workspace'
   | 'screenLayout'
