@@ -110,8 +110,6 @@
       "tuiDescription": "Control the agent in the terminal."
     },
     "nativeChatSettingsScreen": {
-      "defaultViewFooter": "Switch one session from its long-press menu.",
-      "openInChat": "Open agent sessions in chat",
       "queueFollowUps": "Queue follow-ups",
       "queueFollowUpsFooter": "Messages you send from this phone while the agent works wait as cards until the turn ends. Off, they go into the running turn. Applies to chats on every computer."
     },
