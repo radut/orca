@@ -3,8 +3,8 @@ import type { WorktreeTerminalSleep } from './worktree-terminal-sleep'
 import type { ResolvedWorktree } from '../../workspaces/catalog/runtime-worktree-path-identity'
 import type { HostScopedWorktreeKey } from '#shared/worktree/host-qualified-identity'
 import type { RuntimeWorktreeTerminalSleepResult } from '#shared/terminal/runtime/runtime-terminal-contracts'
-import type { ChatWorkerRelease, PtyList } from '../records/runtime-terminal-state-records'
-import { resolveSleepScope } from './worktree-terminal-sleep-key'
+import type { PtyList } from '../records/runtime-terminal-state-records'
+import { resolveSleepScope, type WorktreeTerminalSleepOptions } from './worktree-terminal-sleep-key'
 
 export type SharedWorktreeSleepsHost = {
   getRepos(): readonly LaunchHostRepo[]
@@ -23,11 +23,10 @@ export class SharedWorktreeSleeps {
     private readonly terminalSleep: WorktreeTerminalSleep
   ) {}
 
-  /** With `soleLivePtyId`, stops nothing unless that PTY is the worktree's only live terminal.
-   *  `list`: whose terminals (the host list's by default). */
+  /** `list`: whose terminals (the host list's by default). */
   async sleep(
     worktreeSelector: string,
-    options: { soleLivePtyId?: string; workerRelease?: ChatWorkerRelease; list?: PtyList } = {}
+    options: WorktreeTerminalSleepOptions & { list?: PtyList } = {}
   ): Promise<RuntimeWorktreeTerminalSleepResult> {
     const worktree = await this.host.resolveWorkspaceSelector(worktreeSelector)
     const scope = resolveSleepScope(this.host.getRepos(), worktree, options.list)
