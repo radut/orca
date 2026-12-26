@@ -16,15 +16,18 @@ import {
 } from './use-usage-limit-holds-queue'
 import type { AgentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
 import { refocusAfterQueueAction } from './native-chat-queue-refocus'
+import { NativeChatSendLaterDialog } from '../send-later/NativeChatSendLaterDialog'
 import {
   headSendableQueuedMessageCard,
-  queuedMessageCardNeedsAttention
+  queuedMessageCardNeedsAttention,
+  type QueuedMessageCard
 } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
 import { clearAllTakes } from '#shared/native-chat/input/queued-messages/queued-message-edit'
 import type { QueuedEditAttachTarget } from './editing/NativeChatQueuedMessageComposer'
 import { invalidateNativeChatDockFit } from '../pane/dock/native-chat-dock-fit'
 import { useNativeChatDockFitToken } from '../pane/dock/use-native-chat-dock-fit'
 import { NATIVE_CHAT_QUEUE_FULL_ROWS, useNativeChatQueueRoom } from './use-native-chat-queue-room'
+import { queuedMessageCardSchedule } from '../send-later/NativeChatQueuedSchedule'
 
 /** Keep host-held drafts outside the transcript until consumed; keep the live region mounted for the first card. */
 export function NativeChatQueuedMessageList({
@@ -92,6 +95,7 @@ export function NativeChatQueuedMessageList({
     }
   }
   const editing = controller.editor !== undefined
+  const [rescheduling, setRescheduling] = useState<QueuedMessageCard | null>(null)
   // An editor opened elsewhere (Edit on a waiting agent message in the transcript) must be seen;
   // once open, the person may still fold the list.
   const [editSeen, setEditSeen] = useState(editing)
@@ -297,6 +301,7 @@ export function NativeChatQueuedMessageList({
                       pending={controller.pending(card.messageId)}
                       onSteer={() => refocusAfter(controller.steer(card.messageId))}
                       onDelete={() => refocusAfter(controller.remove(card.messageId))}
+                      onReschedule={controller.reschedule ? () => setRescheduling(card) : undefined}
                       onEdit={
                         controller.editCapable
                           ? () => void controller.edit(card.messageId)
@@ -359,6 +364,17 @@ export function NativeChatQueuedMessageList({
             </Collapse>
           ) : null}
         </div>
+      ) : null}
+      {controller.reschedule ? (
+        <NativeChatSendLaterDialog
+          open={rescheduling !== null}
+          initialAt={(rescheduling && queuedMessageCardSchedule(rescheduling)?.at) ?? 0}
+          confirmLabel={t('components.native-chat.sendLater.changeTime', 'Change time')}
+          onConfirm={(at) =>
+            rescheduling ? controller.reschedule!(rescheduling.messageId, at) : null
+          }
+          onClose={() => setRescheduling(null)}
+        />
       ) : null}
     </div>
   )

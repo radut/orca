@@ -3,10 +3,7 @@ import {
   publishScheduledUsageLimits,
   subscribeUsageLimitSettings
 } from './structured-agent-session-usage-limit-schedule'
-import type {
-  AccountSwitchVerdict,
-  UsageLimitSweepDeps
-} from './structured-agent-session-host-background'
+import type { UsageLimitSweepDeps } from './structured-agent-session-host-background'
 import {
   usageLimitContinueIdentity as identity,
   type HostUsageLimitCut
@@ -73,12 +70,10 @@ export class StructuredAgentSessionUsageLimitContinue {
     this.startedAt = deps.now()
     this.reset = new NativeChatResetContinueTracker(deps.now, deps.host)
     this.holds = new UsageLimitAccountHolds(deps.agentHasOpenWork, deps.accountSwitch?.isMoved)
-    const switchReset = (id: string, cut: HostUsageLimitCut) =>
-      this.holds.withSwitchReset(id, timedQuota(deps, id, cut))
     this.cold = new UsageLimitColdCuts({
       ...deps,
       logger: deps.host.logger,
-      switchReset,
+      switchReset: (id, cut) => this.holds.withSwitchReset(id, timedQuota(deps, id, cut)),
       isOpen: (id) => !this.disposed && isUsageLimitChatOpen(deps.host.store, id)
     })
     this.limitedProviders = new UsageLimitProviderTracker(
@@ -136,11 +131,21 @@ export class StructuredAgentSessionUsageLimitContinue {
 
   tick = (): Promise<void> => this.schedule.tick()
 
+  /** A send now would meet the chat's usage limit, so Orca's own send waits like a queued one. */
+  blocksSend = async (id: string): Promise<boolean> => {
+    const read = await this.cold.read(id)
+    return isUsageLimitCutStillBlocked(id, this.activeCut(id, read), this.holds, this.deps.now())
+  }
+
   start(): void {
     this.shown = new Set(openUsageLimitChats(this.deps.host.store))
     this.shown.forEach((id) => this.deps.unopenedRoots?.mark(id))
     this.deps.unopenedRoots?.tick()
-    this.timer = setInterval(() => void this.tick(), 10_000)
+    // Scheduled sends tick with the sweep.
+    this.timer = setInterval(() => {
+      void this.tick()
+      this.deps.onTick?.()
+    }, 10_000)
     this.timer.unref?.()
     this.stopAccounts = this.deps.host.usageLimitAutoContinue?.subscribeAccounts?.(this.tick)
     this.stopSettings = subscribeUsageLimitSettings({
@@ -274,7 +279,7 @@ export class StructuredAgentSessionUsageLimitContinue {
   switchHoldsEnd = (id: string, cut: HostUsageLimitCut | null | undefined) =>
     this.deps.accountSwitch?.holdsEnd(id, this.activeCut(id, cut ?? null)) ?? false
 
-  awaitLimitSwitch = (id: string, turnItemId: string): Promise<AccountSwitchVerdict | null> =>
+  awaitLimitSwitch = (id: string, turnItemId: string) =>
     this.deps.accountSwitch?.awaitSwitch(id, turnItemId) ?? Promise.resolve(null)
 
   disposition = (id: string, turnItemId: string): Promise<UsageLimitCutDisposition> =>

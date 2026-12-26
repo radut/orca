@@ -1,3 +1,4 @@
+import type { NativeChatComposerSendIntent } from './composer/submit/native-chat-composer-send-intent'
 import type { NativeChatComposerInput } from './composer/editor/native-chat-composer-input'
 import type { useImeEnterGestureOwnership } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import type { ComposerAutocomplete } from '../../../../shared/native-chat/input/composer/native-chat-composer-autocomplete'
@@ -82,7 +83,7 @@ export type NativeChatComposerFieldProps = {
   onDictationToggle: () => void
   onDictationHoldStart: () => void
   onDictationHoldEnd: () => void
-  onSend: () => void
+  onSend: (intent?: NativeChatComposerSendIntent) => void
   /** Held Cmd/Ctrl: Send shows, and a click runs, what Cmd/Ctrl+Enter would do. */
   steerPreview?: NativeChatSteerChordPreview | null
   steerInterrupts?: boolean
