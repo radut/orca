@@ -85,6 +85,7 @@ export function useTerminalPaneProjection({
     contextMenuIsChatView,
     handleContextMenuToggleNativeChat,
     contextMenuCanResumeInChat,
+    contextMenuResumeInChatTakesShortcut,
     handleContextMenuResumeInChat
   } = useTerminalPaneChatProjection({
     tabSurface,
@@ -117,7 +118,8 @@ export function useTerminalPaneProjection({
       menuAgentIds: {
         sessionId: menuAgentSessionId,
         agentIdAvailable: menuAgentIdAvailable,
-        chatMovePaneKey: menuChatMovePaneKey
+        chatMovePaneKey: menuChatMovePaneKey,
+        resumeTakesShortcut: contextMenuResumeInChatTakesShortcut
       },
       chatPane,
       chatPanePtyId,

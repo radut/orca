@@ -78,6 +78,7 @@ type TerminalContextMenuProps = {
   onToggleNativeChat: () => void
   /** Agents that cannot toggle in place may still continue their conversation in a new chat. */
   canResumeInNewNativeChat: boolean
+  resumeInNewNativeChatTakesShortcut: boolean
   onResumeInNewNativeChat: () => void
   onCopyAgentSessionContext: () => void
   quickCommandHosts: TerminalQuickCommandMenuHost[]
@@ -182,6 +183,7 @@ function TerminalContextMenuItems({
   isNativeChatView,
   onToggleNativeChat,
   canResumeInNewNativeChat,
+  resumeInNewNativeChatTakesShortcut,
   onResumeInNewNativeChat,
   onCopyAgentSessionContext,
   quickCommandHosts,
@@ -274,7 +276,11 @@ function TerminalContextMenuItems({
           ) : null}
         </DropdownMenuItem>
       ) : canResumeInNewNativeChat ? (
-        <CliChatResumeMenuItem Item={DropdownMenuItem} onSelect={onResumeInNewNativeChat} />
+        <CliChatResumeMenuItem
+          Item={DropdownMenuItem}
+          shortcut={resumeInNewNativeChatTakesShortcut ? shortcuts.nativeChat : null}
+          onSelect={onResumeInNewNativeChat}
+        />
       ) : null}
       <DropdownMenuSeparator />
       <DropdownMenuItem className="whitespace-nowrap" onSelect={onSplitRight}>
