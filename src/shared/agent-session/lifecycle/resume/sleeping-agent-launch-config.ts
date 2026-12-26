@@ -1,5 +1,3 @@
-import { parseShellArgs } from '../../../shell-args'
-
 export type SleepingAgentLaunchConfig = {
   agentCommand?: string
   agentArgs: string
@@ -7,6 +5,10 @@ export type SleepingAgentLaunchConfig = {
   ompResumeFilePath?: string
   /** The launch's chosen model flags, which a plain resume leaves out; a pane's own restart puts them back. */
   launchModelArgs?: string
+  /** `agentCommand` as the launch would resume with `launchModelArgs` placed among the agent's own arguments. */
+  launchModelCommand?: string
+  /** `agentArgs` with the same model in the same place, so the two still match after a restart swaps them in. */
+  launchModelAgentArgs?: string
   /** Claude only: the session its fork opened from; a fork nothing was sent in writes no transcript to resume (#72389). */
   forkParentSessionId?: string
 }
@@ -17,6 +19,8 @@ export function buildSleepingAgentLaunchConfig(args: {
   agentEnv?: Record<string, string> | null
   ompResumeFilePath?: string | null
   launchModelArgs?: string | null
+  launchModelCommand?: string | null
+  launchModelAgentArgs?: string | null
   forkParentSessionId?: string | null
 }): SleepingAgentLaunchConfig {
   return {
@@ -26,87 +30,67 @@ export function buildSleepingAgentLaunchConfig(args: {
     agentEnv: args.agentEnv ? { ...args.agentEnv } : {},
     ...(args.ompResumeFilePath?.trim() ? { ompResumeFilePath: args.ompResumeFilePath.trim() } : {}),
     ...(args.launchModelArgs?.trim() ? { launchModelArgs: args.launchModelArgs.trim() } : {}),
+    ...(args.launchModelCommand?.trim() ? { launchModelCommand: args.launchModelCommand } : {}),
+    ...(args.launchModelAgentArgs?.trim()
+      ? { launchModelAgentArgs: args.launchModelAgentArgs }
+      : {}),
     ...(args.forkParentSessionId?.trim()
       ? { forkParentSessionId: args.forkParentSessionId.trim() }
       : {})
   }
 }
 
-/** An actual `-m`/`--model` option word; a quoted value that merely contains one (an env override) is not. */
-function namesModel(command: string): boolean {
-  return parseShellArgs(command).some(
-    (word) => word === '-m' || word === '--model' || word.startsWith('--model=')
-  )
-}
-
-/** The recipe a pane's own restart resumes with: the launch's model is put back unless the recorded command
- *  already names one. Plain resumes (sleep, account moves) keep their recipe as recorded. */
+/** The recipe a pane's own restart resumes with: the resume command the launch recorded with its model already
+ *  placed. A record without one, or whose command changed since, resumes without the model, as a plain resume
+ *  does. Plain resumes (sleep, account moves) keep their recipe as recorded. */
 export function withLaunchModelArgs(
   config: SleepingAgentLaunchConfig | undefined
 ): SleepingAgentLaunchConfig | undefined {
   const model = config?.launchModelArgs
-  if (!config || !model || namesModel(config.agentCommand ?? config.agentArgs)) {
+  const placed = config?.launchModelCommand
+  const placedArgs = config?.launchModelAgentArgs
+  // Command and args are swapped together or not at all: a resume reads the launch's permission flag from one
+  // and takes it out of the other.
+  if (
+    !config?.agentCommand ||
+    !model ||
+    !placed ||
+    !placedArgs ||
+    !insertsOnce(config.agentCommand, placed, model) ||
+    !insertsOnce(config.agentArgs.trim(), placedArgs, model)
+  ) {
     return config
   }
-  return {
-    ...config,
-    ...(config.agentCommand ? { agentCommand: beforeTerminator(config.agentCommand, model) } : {}),
-    agentArgs: config.agentArgs ? beforeTerminator(config.agentArgs, model) : model
+  return { ...config, agentCommand: placed, agentArgs: placedArgs }
+}
+
+/** `placed` is `command` with the model's words added in one place, and nothing else changed. */
+function insertsOnce(command: string, placed: string, model: string): boolean {
+  if (!command) {
+    return placed === model
   }
-}
-
-/** Options go before a recorded `--`, after which an agent reads every word as a positional. */
-function beforeTerminator(command: string, option: string): string {
-  const at = terminatorIndex(command)
-  return at === -1
-    ? `${command} ${option}`
-    : `${command.slice(0, at)}${option} ${command.slice(at)}`
-}
-
-/** Where the first bare or quoted `--` word of a shell-quoted command starts; -1 when there is none. */
-function terminatorIndex(command: string): number {
-  let start = -1
-  let word = ''
-  let quote: '"' | "'" | null = null
-  for (let i = 0; i <= command.length; i++) {
-    const ch = command[i]
-    if (ch === '\\' && !quote && i + 1 < command.length) {
-      // A POSIX escape outside quotes, as in `'it'\''s'`: the next character is literal and opens no quote.
-      start = start === -1 ? i : start
-      word += ch + command[++i]
-      continue
-    }
-    if (quote) {
-      if (ch === quote) {
-        quote = null
-      } else if (ch !== undefined) {
-        word += ch
-      }
-      continue
-    }
-    if (ch === undefined || ch === ' ') {
-      if (start !== -1 && word === '--') {
-        return start
-      }
-      start = -1
-      word = ''
-      continue
-    }
-    start = start === -1 ? i : start
-    if (ch === '"' || ch === "'") {
-      quote = ch
-    } else {
-      word += ch
-    }
+  if (placed.length !== command.length + model.length + 1 || !placed.includes(model)) {
+    return false
   }
-  return -1
+  let prefix = 0
+  while (prefix < command.length && command[prefix] === placed[prefix]) {
+    prefix++
+  }
+  let suffix = 0
+  while (suffix < command.length - prefix && command.at(-1 - suffix) === placed.at(-1 - suffix)) {
+    suffix++
+  }
+  return prefix + suffix === command.length
 }
 
-/** A pane restart's recipe: the caller's (when the pane's own was retired by the agent's exit), else the pane's. */
+/** A pane restart's recipe: the caller's (when the pane's own was retired by the agent's exit), else the pane's,
+ *  unless another agent launched the pane: its command and env would start this one. */
 export function paneRestartLaunchConfig(
-  session: { launchConfig?: SleepingAgentLaunchConfig; keepLaunchModel?: boolean },
-  paneConfig: SleepingAgentLaunchConfig | null
+  session: { agent: string; launchConfig?: SleepingAgentLaunchConfig; keepLaunchModel?: boolean },
+  pane: { launchConfig: SleepingAgentLaunchConfig | null; launchAgent: string | null }
 ): SleepingAgentLaunchConfig | undefined {
+  const paneConfig =
+    pane.launchAgent && pane.launchAgent !== session.agent ? null : pane.launchConfig
   const config = session.launchConfig ?? paneConfig ?? undefined
   return session.keepLaunchModel ? withLaunchModelArgs(config) : config
 }

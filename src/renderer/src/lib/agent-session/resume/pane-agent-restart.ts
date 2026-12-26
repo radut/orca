@@ -2,6 +2,10 @@ import { withLaunchModelArgs } from '../../../../../shared/agent-session/lifecyc
 import { useAppStore } from '@/store/index'
 import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import {
+  RuntimeConnectionChangedBeforeSendError,
+  RuntimeRpcCallError
+} from '@/runtime/rpc/calls/runtime-rpc-result'
 import type { AppState } from '@/store/types'
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import {
@@ -21,10 +25,12 @@ import {
   buildPaneAgentResumeStartup,
   type PaneAgentRestartStartup
 } from '../accounts/agent-account-restart-startup'
-import type {
-  PaneAgentRestartRefusal,
-  PaneAgentRestartRequest,
-  PaneAgentRestartResult
+import {
+  paneHoldsRestartTerminal,
+  type PaneAgentRestartRefusal,
+  type PaneAgentRestartRequest,
+  type PaneAgentRestartResult,
+  type PaneAgentRestartTarget
 } from '../../../../../shared/native-chat/agent-presence/pane-agent-restart-contract'
 
 type PaneAgentRestartSource = {
@@ -42,6 +48,8 @@ type PaneAgentRestartExecutor = {
   /** Restarts one of a tab's panes in place; false when that pane is not mounted here. */
   run: (leafId: string, startup: PaneAgentRestartStartup) => boolean
   hostTerminal: (leafId: string) => PaneHostTerminal | null
+  /** The pane as it is now, for refusing a restart meant for a terminal it no longer runs. */
+  terminal: (leafId: string) => PaneAgentRestartTarget
 }
 
 const executors = new Map<string, PaneAgentRestartExecutor>()
@@ -137,16 +145,9 @@ function resolveRestartSource(
   const entry = state.agentStatusByPaneKey.get(request.paneKey)
   const sleeping = state.sleepingAgentSessionsByPaneKey[request.paneKey]
   const remembered = lastRunningByPaneKey.get(request.paneKey)
-  // A named resume belongs to the requested agent, even if the pane has since started another.
-  // A fresh start with no live row runs what the caller showed exited, not an older agent the pane remembers.
-  const agent =
-    request.mode === 'resume' && request.sessionId
-      ? request.agent
-      : (entry?.agentType ??
-        (request.mode === 'fresh' && isTuiAgent(request.agent) ? request.agent : undefined) ??
-        sleeping?.agent ??
-        remembered?.agent ??
-        request.agent)
+  // Every restart runs the requested agent, as the host's own restart does: another agent the pane ran, or runs
+  // now, never stands in, and its sessions are not candidates below.
+  const agent = request.agent
   if (!isTuiAgent(agent)) {
     return null
   }
@@ -227,6 +228,10 @@ export async function restartPaneAgent(
   if (!pane || !executor || !tabEntry?.tab) {
     return refuse('pane_unavailable')
   }
+  // The pane moved on from the terminal the request was meant for: restarting would stop the newer one.
+  if (!paneHoldsRestartTerminal(request.expectedTerminal, executor.terminal(pane.leafId))) {
+    return refuse('failed')
+  }
   // Phones see no exit code, so a suspended agent's resume is refused here, where the pane is known.
   if (
     request.mode === 'resume' &&
@@ -302,7 +307,14 @@ async function restartPaneAgentOnHost(
       { timeoutMs: HOST_RESTART_TIMEOUT_MS }
     )
     return restart
-  } catch {
-    return { ok: false, reason: 'failed' }
+  } catch (error) {
+    // A reply, or a request never sent, is a failure; a lost or late reply may still have restarted the agent.
+    if (
+      error instanceof RuntimeRpcCallError ||
+      error instanceof RuntimeConnectionChangedBeforeSendError
+    ) {
+      return { ok: false, reason: 'failed' }
+    }
+    throw error
   }
 }
