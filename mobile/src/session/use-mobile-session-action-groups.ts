@@ -13,6 +13,7 @@ import { useMobileSessionPresentation } from './use-mobile-session-presentation'
 import { useMobileSessionPanelRouteActions } from './use-mobile-session-panel-route-actions'
 import { useMobileSessionBot } from './use-mobile-session-bot'
 import { useMobileTerminalFind } from '../terminal/session/find/use-mobile-terminal-find'
+import { useMobileLoadHereTabClose } from '../browser/load-here/use-mobile-load-here-tab-close'
 
 /** What the user can do on the session screen, over its state and tabs. */
 export function useMobileSessionActionGroups(
@@ -90,6 +91,12 @@ export function useMobileSessionActionGroups(
     tabApplication,
     tabReconciliation,
     tabSwitching
+  })
+  useMobileLoadHereTabClose({
+    worktreeId: route.worktreeId,
+    client: connection.client,
+    activeSessionTab: selection.activeSessionTab,
+    handleCloseSessionTab: closeActions.handleCloseSessionTab
   })
   const bulkClose = useMobileSessionBulkClose({
     route,

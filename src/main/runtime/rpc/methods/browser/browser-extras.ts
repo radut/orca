@@ -9,6 +9,7 @@ import {
   ClipboardWrite,
   CookieDelete,
   CookieGet,
+  CookieImport,
   CookieSet,
   DialogAccept,
   Geolocation,
@@ -50,6 +51,14 @@ export const BROWSER_EXTRA_METHODS = [
     share: 'not-shared',
     params: CookieSet,
     handler: async (params, { runtime }) => runtime.browserCookieSet(params)
+  }),
+  // Load here's write into a server page; an orcad's browser sidecar takes it by this name.
+  defineMethod({
+    name: 'browser.cookie.import',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: CookieImport,
+    handler: async (params, { runtime }) => runtime.browserCookieImport(params)
   }),
   defineMethod({
     name: 'browser.cookie.delete',

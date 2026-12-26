@@ -1,12 +1,10 @@
 import type { WebContents } from 'electron'
 import type { BrowserManager } from '../../guest-lifecycle/manager/browser-manager'
 import type { BrowserPopupPage } from '../../guest-lifecycle/popups/browser-popup-ownership'
-import { browserSessionRegistry } from '../../sessions/profiles/browser-session-registry'
 import { pageUnavailableError } from '../helper-process/agent-browser-command-errors'
-import {
-  toBrowserAuthNoticeProfile,
-  type BrowserAuthNoticeProfile
-} from '../observation/browser-auth-notice'
+import type { BrowserAuthNoticeProfile } from '../observation/browser-auth-notice'
+import { resolveBrowserAuthNoticeProfile } from '../observation/browser-auth-notice-profile'
+import { handoffPageAllows } from '../../cookies/handoff/browser-handoff-page-access'
 import { ORCA_TAB_SESSION_PREFIX } from '../session-lifecycle/agent-browser-session-name'
 import type { ResolvedBrowserCommandTarget } from './agent-browser-command-target'
 
@@ -67,7 +65,8 @@ export class RegisteredBrowserPages {
     const tabs = this.browserManager.getWebContentsIdByTabId()
     const webContentsId = tabs.get(browserPageId)
     if (webContentsId !== undefined) {
-      return !worktreeId || this.browserManager.getWorktreeIdForTab(browserPageId) === worktreeId
+      return handoffPageAllows(browserPageId) &&
+        (!worktreeId || this.browserManager.getWorktreeIdForTab(browserPageId) === worktreeId)
         ? webContentsId
         : undefined
     }
@@ -76,6 +75,7 @@ export class RegisteredBrowserPages {
       .find((page) => page.browserPageId === browserPageId)
     return popup &&
       tabs.has(popup.openerBrowserPageId) &&
+      handoffPageAllows(popup.openerBrowserPageId) &&
       (!worktreeId ||
         this.browserManager.getWorktreeIdForTab(popup.openerBrowserPageId) === worktreeId)
       ? popup.webContentsId
@@ -85,7 +85,10 @@ export class RegisteredBrowserPages {
   registeredTabsWithoutPopups(worktreeId?: string): Map<string, number> {
     const tabs = new Map<string, number>()
     for (const [tabId, wcId] of this.browserManager.getWebContentsIdByTabId()) {
-      if (!worktreeId || this.browserManager.getWorktreeIdForTab(tabId) === worktreeId) {
+      if (
+        handoffPageAllows(tabId) &&
+        (!worktreeId || this.browserManager.getWorktreeIdForTab(tabId) === worktreeId)
+      ) {
         tabs.set(tabId, wcId)
       }
     }
@@ -114,10 +117,8 @@ export class RegisteredBrowserPages {
   }
 
   resolveAuthNoticeProfile(browserPageId: string): BrowserAuthNoticeProfile {
-    const rawProfileId = this.browserManager.getSessionProfileIdForTab(browserPageId)
-    const profile =
-      browserSessionRegistry.getProfile(rawProfileId ?? 'default') ??
-      browserSessionRegistry.getDefaultProfile()
-    return toBrowserAuthNoticeProfile(profile)
+    return resolveBrowserAuthNoticeProfile(
+      this.browserManager.getSessionProfileIdForTab(browserPageId)
+    )
   }
 }
