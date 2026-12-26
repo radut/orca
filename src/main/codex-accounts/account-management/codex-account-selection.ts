@@ -52,7 +52,8 @@ type CodexAccountSelectionDependencies = {
     expectedAccountId: string,
     validate?: (auth: string) => boolean
   ) => ResolvedCodexIdentity
-  readIdentityFromHome: removal.ReadCodexHomeIdentity
+  /** Ownership-checked reads of any home, WSL included, for a confirmed removal. */
+  removalHome: removal.CodexRemovalHome
   removeManagedHome: removal.RemoveCodexHome
   discardResetAttempts: (accountId: string) => Promise<void>
 }
@@ -98,24 +99,14 @@ export class CodexAccountSelection {
     await this.assertRemovalEmail(accountId, ...expected)
     const account = this.requireAccount(accountId)
     const settings = this.dependencies.store.getSettings()
-    const nextAccounts = settings.codexManagedAccounts.filter((entry) => entry.id !== accountId)
     const previousSelection = normalizeCodexRuntimeSelection(settings)
     const nextSelection = removeCodexAccountIdFromSelection(previousSelection, accountId)
-    const nextActiveId =
-      settings.activeCodexManagedAccountId === accountId ? null : nextSelection.host
-    const names = withManagedAccountDisplayName(
-      settings.managedAccountDisplayNames,
-      'codex',
-      accountId,
-      null
-    )
 
     this.dependencies.rateLimits.deleteAccountReadings?.('codex', accountId)
     this.saveSettings({
-      codexManagedAccounts: nextAccounts,
-      activeCodexManagedAccountId: nextActiveId,
-      activeCodexManagedAccountIdsByRuntime: nextSelection,
-      ...(names ? { managedAccountDisplayNames: names } : {})
+      activeCodexManagedAccountId:
+        settings.activeCodexManagedAccountId === accountId ? null : nextSelection.host,
+      activeCodexManagedAccountIdsByRuntime: nextSelection
     })
     this.dependencies.runtimeHome.syncForCurrentSelection()
     // Why: refresh blanks active usage bars, so run it only if a lane's selection changed (#24942).
@@ -127,7 +118,19 @@ export class CodexAccountSelection {
       this.dependencies.lifecycle.onHostSystemDefaultSelected?.()
     }
 
+    // The row goes only after its home's cleanup ran, so an interrupted removal can be retried.
     const homeRemoval = await removal.removeCodexHome(this.dependencies, account)
+    const latest = this.dependencies.store.getSettings()
+    const names = withManagedAccountDisplayName(
+      latest.managedAccountDisplayNames,
+      'codex',
+      accountId,
+      null
+    )
+    this.saveSettings({
+      codexManagedAccounts: latest.codexManagedAccounts.filter((entry) => entry.id !== accountId),
+      ...(names ? { managedAccountDisplayNames: names } : {})
+    })
     this.dependencies.rateLimits.evictInactiveCodexCache(accountId)
     this.dependencies.rateLimits.deleteAccountReadings?.('codex', accountId)
     try {

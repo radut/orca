@@ -7,6 +7,11 @@ import type { ManagedHomeRemoval } from '../managed-homes/codex-managed-home-lif
 
 /** Ownership-checked read of any home, WSL included. */
 export type ReadCodexHomeIdentity = (home: string, accountId: string) => Promise<CodexAuthIdentity>
+/** How removal reads a row's home: its login, and whether it provably holds none. */
+export type CodexRemovalHome = {
+  readFromHome: ReadCodexHomeIdentity
+  hasNoLogin: (home: string, accountId: string) => Promise<boolean>
+}
 /** Anything but 'removed' when the home could stay on disk with its sign-in. */
 export type RemoveCodexHome = (home: string, accountId: string) => Promise<ManagedHomeRemoval>
 
@@ -26,14 +31,20 @@ export const codexHomeLeftMessage = (home: string, removal: 'left' | 'refused'):
 /** The login the home holds now (a WSL row's saved email can be stale); the saved one only when the
  *  home or its auth.json is provably absent. A login without a readable email refuses. */
 async function codexHomeLoginForRemoval(
-  readIdentityFromHome: ReadCodexHomeIdentity,
+  home: CodexRemovalHome,
   account: CodexManagedAccount
 ): Promise<{ email: string; workspaceAccountId: string | null; onDisk: boolean }> {
   let identity: CodexAuthIdentity
   try {
-    identity = await readIdentityFromHome(account.managedHomePath, account.id)
+    identity = await home.readFromHome(account.managedHomePath, account.id)
   } catch (error) {
-    if (isDefinitiveAbsence(error) || isMissingManagedCodexHome(error)) {
+    if (
+      isDefinitiveAbsence(error) ||
+      isMissingManagedCodexHome(error) ||
+      // Cleanup removes the ownership marker last, so a finished one whose row outlived it fails
+      // the ownership read; with no auth.json there is no login to confirm.
+      (await home.hasNoLogin(account.managedHomePath, account.id))
+    ) {
       return { email: account.email, workspaceAccountId: null, onDisk: false }
     }
     console.warn('[codex-accounts] Could not read the managed home before removal:', error)
@@ -66,12 +77,12 @@ function assertCodexRemovalWorkspace(
 
 /** Refuses a confirmed removal whose home now signs in another email or workspace. */
 export async function assertCodexRemovalLogin(
-  deps: { readIdentityFromHome: ReadCodexHomeIdentity },
+  deps: { removalHome: CodexRemovalHome },
   account: CodexManagedAccount,
   ...[email, workspaceAccountId]: CodexRemovalExpected
 ): Promise<void> {
   if (email !== undefined) {
-    const login = await codexHomeLoginForRemoval(deps.readIdentityFromHome, account)
+    const login = await codexHomeLoginForRemoval(deps.removalHome, account)
     assertManagedAccountEmail(email, () => login.email)
     // With no login on disk, removal deletes none.
     if (login.onDisk) {
