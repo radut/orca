@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } f
 import type { AgentSessionRewindSurface } from '../../../../../../src/shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { triggerMediumImpact } from '../../../../platform/haptics/haptics'
+import { useStopReadAloudWithChat } from '../../../../platform/read-aloud/read-aloud-turn'
 import { MobileImageViewer } from '../../../../files/media/presentation/MobileImageViewer'
 import { MobileImageViewerActions } from '../../visual/MobileImageViewerActions'
 import {
@@ -54,6 +55,7 @@ export function MobileNativeChatRowOverlaysHost({
   children?: React.ReactNode
 }): React.JSX.Element {
   const t = useMobileTranslation()
+  useStopReadAloudWithChat(conversation.surfaceId)
   const hostUpdateLine = useHostUpdateToast().message
   const unavailableLine =
     rewindUnavailable?.kind === 'host-update'
