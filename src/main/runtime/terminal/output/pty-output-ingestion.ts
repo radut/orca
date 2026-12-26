@@ -1,7 +1,9 @@
 import type { ProcessedAgentStatusChunk } from '../../../../shared/agent-status/transport/agent-status-osc'
-import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
-import type { RuntimeLeafRecord } from '../records/runtime-terminal-state-records'
-import type { RuntimePtyTitleTrackerEntry } from '../records/runtime-terminal-state-records'
+import type {
+  RuntimePtyWorktreeRecord,
+  RuntimeLeafRecord,
+  RuntimePtyTitleTrackerEntry
+} from '../records/runtime-terminal-state-records'
 import type { RuntimeSyncedLeaf } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { OrcaRuntimeWithRegisterPty } from '../lifecycle/pty-registration'
 import { advertisedUrlWatcher } from '../../../ports/advertised-url-watcher'

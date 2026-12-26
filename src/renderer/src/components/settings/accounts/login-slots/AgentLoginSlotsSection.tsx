@@ -8,6 +8,7 @@ import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { changeAgentLoginSlots, useAgentLoginSlots } from './agent-login-slots-client'
 import { AgentLoginSlotRow } from './AgentLoginSlotRow'
 import { AgentLoginManualList } from './AgentLoginManualList'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 const CARD_AGENTS: ReadonlySet<string> = new Set(['claude', 'codex'])
 
@@ -56,9 +57,7 @@ export function AgentLoginSlotsSection({
                 loginPath: draft.loginPath.trim()
               })
                 .then(() => setDraft(null))
-                .catch((cause: unknown) =>
-                  toast.error(cause instanceof Error ? cause.message : String(cause))
-                )
+                .catch((cause: unknown) => toast.error(errorMessage(cause)))
             }}
           >
             <Input

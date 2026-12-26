@@ -241,7 +241,7 @@ export function NativeChatResolvedView({
     return {
       ...sessionAfterCommandBoundaries,
       messages: [
-        ...shownMessages,
+        ...sessionAfterCommandBoundaries.messages,
         ...commandMarkersAsMessages(commandMarkers),
         ...(streamingText ? [nativeChatStreamingMessage(streamingText)] : []),
         ...pendingMessages

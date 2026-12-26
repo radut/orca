@@ -7,6 +7,7 @@ import { flowSessionId } from './flow-caller'
 import { buildFlowDraftPrompt, parseFlowDraft } from './flow-prompt'
 import { flowStepReport } from './flow-run-view'
 import { findStepTask, startFlowStepWorker } from './flow-step-start'
+import { errorMessage } from '../../shared/errors/error-message'
 
 const DRAFT_TITLE = 'Draft flow steps'
 /** Drafts are throwaway: kept in memory only, the newest few. */
@@ -64,7 +65,7 @@ export class FlowDrafts {
       requestId: `flow-draft:${id}`
     }).catch((error: unknown) => {
       if (!findStepTask(this.runtime, record, DRAFT_TITLE)) {
-        draft.error = error instanceof Error ? error.message : String(error)
+        draft.error = errorMessage(error)
       }
     })
     return id
@@ -91,7 +92,7 @@ export class FlowDrafts {
       } catch (error) {
         return {
           state: 'failed',
-          error: `The agent’s answer was not a usable list of steps: ${error instanceof Error ? error.message : String(error)}`
+          error: `The agent’s answer was not a usable list of steps: ${errorMessage(error)}`
         }
       }
     }

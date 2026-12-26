@@ -237,7 +237,7 @@ export async function autofixPullRequest(args: {
       translate(
         'auto.components.PullRequestPage.autofixFailed',
         'Failed to start an AI agent for CI and conflicts: {{value0}}',
-        { value0: err instanceof Error ? err.message : String(err) }
+        { value0: errorMessage(err) }
       )
     )
   } finally {
