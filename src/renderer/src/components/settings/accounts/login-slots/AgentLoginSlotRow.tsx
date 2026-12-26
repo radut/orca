@@ -15,6 +15,7 @@ import {
   agentLoginUnsupportedText,
   agentLoginUsageSummary
 } from './agent-login-slot-words'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 type Props = { slot: AgentLoginSlotView; target: RuntimeClientTarget }
 
@@ -33,7 +34,7 @@ export function AgentLoginSlotRow({ slot, target }: Props): React.JSX.Element {
     const ok = await changeAgentLoginSlots(target, method, { agent: slot.agent, ...params }).then(
       () => true,
       (cause: unknown) => {
-        toast.error(cause instanceof Error ? cause.message : String(cause))
+        toast.error(errorMessage(cause))
         return false
       }
     )

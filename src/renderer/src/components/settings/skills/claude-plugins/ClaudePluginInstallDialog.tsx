@@ -12,6 +12,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ClaudeAvailablePlugin } from '../../../../../../shared/claude-plugins/claude-plugin-manager-contract'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 // Marketplaces list thousands of plugins; the search narrows them.
 const SHOWN_LIMIT = 100
@@ -68,7 +69,7 @@ export function ClaudePluginInstallDialog({
           current &&
           setLoad({
             state: 'error',
-            message: cause instanceof Error ? cause.message : String(cause)
+            message: errorMessage(cause)
           })
       )
     return () => {

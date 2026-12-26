@@ -5,6 +5,7 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { AgentLoginSlotsState } from '../../../../../../shared/agent-logins/agent-login-slot-types'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 type Entry = { state: AgentLoginSlotsState | null; error: string | null }
 
@@ -34,7 +35,7 @@ function slotsState(reply: unknown): AgentLoginSlotsState | null {
 }
 
 function errorText(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
+  return errorMessage(cause)
 }
 
 export async function refreshAgentLoginSlots(target: RuntimeClientTarget): Promise<void> {

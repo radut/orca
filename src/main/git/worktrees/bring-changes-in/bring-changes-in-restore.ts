@@ -1,6 +1,7 @@
 import { lstat, readdir, readlink, rm, rmdir } from 'node:fs/promises'
 import path from 'node:path'
 import { findPathsInTheWay, firstLine, pathOccupied, type GitRun } from './bring-changes-in-git'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 /** What one `read-tree -m -u` may write in the main checkout, captured before it runs. */
 export type CheckoutWriteScope = {
@@ -169,6 +170,6 @@ export async function moveCheckoutFiles(
     return { ok: true }
   } catch (error) {
     const restored = await restoreCheckoutFromIndex(git, mainPath, to, scope)
-    return { ok: false, message: error instanceof Error ? error.message : String(error), restored }
+    return { ok: false, message: errorMessage(error), restored }
   }
 }
