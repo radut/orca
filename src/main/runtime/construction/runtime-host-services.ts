@@ -316,6 +316,7 @@ export abstract class RuntimeHostServices extends OrcaRuntimeWithTerminalDrivers
   readonly repositories = new RuntimeRepositoryCommands({
     getStore: () => this.store,
     resolveRepo: (selector) => this.resolveRepoSelector(selector),
+    selectRepos: (selector) => this.workspaceSelectors.selectRepos(selector),
     invalidateResolvedWorktrees: () => this.invalidateResolvedWorktreeCache(),
     invalidateWorktreeScan: (repoId) => this.invalidateWorktreeScanCacheForRepo(repoId),
     notifyReposChanged: () => this.notifyReposChanged(),
