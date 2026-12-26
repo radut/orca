@@ -2,7 +2,10 @@
 // custom ACP agent in this host's settings, so its chats run where it is installed.
 
 import { join } from 'node:path'
-import type { ManagedRuntimeInstallState } from '../../../shared/agent-launch/installation/managed-runtime-install'
+import type {
+  ManagedRuntimeInstallState,
+  ManagedRuntimeOperation
+} from '../../../shared/agent-launch/installation/managed-runtime-install'
 import {
   CUSTOM_ACP_AGENT_LIMITS,
   normalizeCustomAcpAgents,
@@ -69,10 +72,14 @@ function saveAgents(store: SettingsStore, agents: CustomAcpAgent[]): void {
   }
   const { defaultCustomAcpAgent } = store.getSettings()
   const keepsDefault = agents.some(({ id }) => id === defaultCustomAcpAgent)
-  store.updateSettings({
-    customAcpAgents: agents,
-    ...(defaultCustomAcpAgent && !keepsDefault ? { defaultCustomAcpAgent: null } : {})
-  })
+  // Listeners register the saved agents for Chat; without them a change waits for a restart.
+  store.updateSettings(
+    {
+      customAcpAgents: agents,
+      ...(defaultCustomAcpAgent && !keepsDefault ? { defaultCustomAcpAgent: null } : {})
+    },
+    { notifyListeners: true }
+  )
 }
 
 /** Writes the installed release into the agent's settings row, keeping the person's own choices. */
@@ -259,11 +266,11 @@ export async function installAcpRegistryAgent(
   return catalogAgent(listing, saved, await installation.status(false))
 }
 
-/** Stops the agent's chats, removes Orca's copy, then its settings row. */
+/** Stops the agent's chats, removes Orca's copy, then its settings row; returns the removal to follow. */
 export async function removeAcpRegistryAgent(
   registryId: string,
   store: SettingsStore
-): Promise<void> {
+): Promise<ManagedRuntimeOperation> {
   const { installation } = installFor(registryId, store)
-  installation.remove()
+  return installation.remove()
 }
