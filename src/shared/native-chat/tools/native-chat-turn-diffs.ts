@@ -33,6 +33,10 @@ export type NativeChatTurnDiffFile = {
   truncated: boolean
   /** The turn's last edit removed the file, so there is nothing left to open. */
   deleted: boolean
+  /** Where the turn renamed the file from, as its first rename spelled it. */
+  oldPath?: string
+  /** The agent's tool reported creating the file, as the turn first touched it. */
+  created?: true
   target: NativeChatDiffTarget
   edits: NativeChatTurnDiffEdit[]
 }
@@ -111,6 +115,7 @@ export function nativeChatTurnDiffs(
             removed: 0,
             truncated: false,
             deleted: false,
+            ...(file.changeKind === 'added' ? { created: true as const } : {}),
             target,
             edits: []
           }
@@ -122,6 +127,9 @@ export function nativeChatTurnDiffs(
           entry.edits.sort((left, right) => left.order - right.order)
         }
         entry.path = file.path
+        if (file.oldPath && oldKey !== key) {
+          entry.oldPath ??= file.oldPath
+        }
         entry.added += file.added
         entry.removed += file.removed
         entry.truncated ||= file.truncated
