@@ -61,6 +61,9 @@ export abstract class OrcaRuntimeWithPaneAgentRestartForClient extends OrcaRunti
     }
     let providerSession: AgentProviderSessionMetadata | null = null
     if (request.mode === 'resume') {
+      if (this.isPaneAgentSuspended(pty.ptyId)) {
+        return { ok: false, reason: 'suspended' }
+      }
       providerSession = isResumableTuiAgent(agent)
         ? this.paneAgentRestartSession(pty, agent, request)
         : null
@@ -69,8 +72,7 @@ export abstract class OrcaRuntimeWithPaneAgentRestartForClient extends OrcaRunti
       }
     }
     // A fresh terminal (after an Orca restart) holds no recipe: the saved one keeps the model and flags.
-    const launchConfig =
-      request.mode === 'resume' && !pty.launchConfig ? request.launchConfig : undefined
+    const launchConfig = pty.launchConfig ? undefined : request.launchConfig
     const result = await this.restartAgentPaneInPlace(pty.ptyId, {
       agent,
       providerSession,
@@ -78,6 +80,11 @@ export abstract class OrcaRuntimeWithPaneAgentRestartForClient extends OrcaRunti
       ...(launchConfig ? { launchConfig } : {})
     })
     return result.ok ? { ok: true } : { ok: false, reason: HOST_RESTART_REFUSALS[result.reason] }
+  }
+
+  /** A Ctrl+Z'd agent still holds its session until `fg`: a Resume would run it twice. */
+  protected isPaneAgentSuspended(_ptyId: string): boolean {
+    return false
   }
 
   /** The named conversation, keeping the transcript path the pane's own rows recorded for it. */
