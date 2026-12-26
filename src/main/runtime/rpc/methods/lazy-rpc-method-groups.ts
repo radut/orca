@@ -12,29 +12,12 @@ import {
   LAZY_INTEGRATION_RPC_METHOD_GROUPS
 } from './lazy-integration-rpc-method-groups'
 import { LAZY_REPOSITORY_RPC_METHOD_GROUPS } from './lazy-repository-rpc-method-groups'
+import { LAZY_PLUGIN_RPC_METHOD_GROUPS } from './lazy-plugin-rpc-method-groups'
 import { ORCHESTRATION_STREAMING_METHOD_NAMES } from './orchestration/orchestration-streaming-method-names'
 
 const SERVICE_GROUPS = [
   group(['ssh.'], async () => (await import('./ssh/ssh')).SSH_METHODS),
-  group([], async () => (await import('./plugins/plugin-list-rpc')).PLUGIN_LIST_METHODS, {
-    exactNames: ['plugins.list']
-  }),
-  group(['plugins.'], async () => {
-    const [a, b, c, d, e] = await Promise.all([
-      import('./plugins/plugins'),
-      import('./plugins/plugin-view'),
-      import('./plugins/plugin-dev-emit'),
-      import('./plugins/plugin-dev-request'),
-      import('./plugins/plugin-install-methods')
-    ])
-    return [
-      ...a.PLUGIN_METHODS,
-      ...b.PLUGIN_VIEW_METHODS,
-      ...c.PLUGIN_DEV_EMIT_METHODS,
-      ...d.PLUGIN_DEV_REQUEST_METHODS,
-      ...e.PLUGIN_INSTALL_METHODS
-    ]
-  }),
+  ...LAZY_PLUGIN_RPC_METHOD_GROUPS,
   group(
     ['clientWrite.'],
     async () => (await import('./client-writes/client-write-methods')).CLIENT_WRITE_METHODS
