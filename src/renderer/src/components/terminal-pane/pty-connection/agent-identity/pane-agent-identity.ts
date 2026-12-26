@@ -260,6 +260,7 @@ export function installPaneAgentIdentity(session: PaneAgentIdentitySession): voi
     visibleForegroundSampler.sample(forceRoutingConfirmation)
   }
   session.startAcceptedInferredCommand = (agent) => {
+    shellReturn.commandStarted(true)
     visibleForegroundSampler.noteCommandBinding()
     session.paneForegroundAgentTracker.onCommandStarted(agent)
   }
@@ -311,6 +312,7 @@ export function installPaneAgentIdentity(session: PaneAgentIdentitySession): voi
       session.visibleForegroundSamplePending = false
       session.visibleForegroundSampleSettled = false
       visibleForegroundSampler.noteCommandBinding()
+      shellReturn.commandStarted(session.commandInferredPaneAgent !== null)
       // Typed aliases may widen confirmation timing but cannot supply routing evidence.
       session.paneForegroundAgentTracker.onCommandStarted(session.commandInferredPaneAgent)
     },
