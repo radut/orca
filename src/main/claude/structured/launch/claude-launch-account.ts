@@ -1,3 +1,4 @@
+import type { AccountPinTarget } from '../../../../shared/agent-accounts/agent-account-pin'
 import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { isAbsolute } from 'node:path'
 import {
@@ -47,23 +48,26 @@ export async function followsDesktopClaudeSelection(
   )
 }
 
-/** The account a launch runs under is the current selection; the receipt records what it used. */
+/** The account a launch runs under is its workspace's or project's pin, else the current
+ *  selection; the receipt records what it used. */
 export async function prepareClaudeLaunchAccount(
   router: Pick<ClaudeProfileRouter, 'prepareLaunch' | 'systemDefaultHome'> | undefined,
   env: Record<string, string>,
   recordHome: string,
-  followDesktopSelection = false
+  followDesktopSelection = false,
+  pinTarget?: AccountPinTarget
 ): Promise<ClaudeAccountRecipe> {
   if (!router) {
     const home = followDesktopSelection ? defaultClaudeConfigDir(env) : recordHome
     return { route: 'system', home, configDir: env.CLAUDE_CONFIG_DIR ?? null }
   }
-  const preparation = await router.prepareLaunch()
+  const preparation = await router.prepareLaunch(pinTarget)
   const home =
     preparation.provenance === 'system'
       ? await resolveStructuredClaudeAccountHomePath({
           launchEnv: env,
           wslDistro: null,
+          ...(pinTarget?.worktreeId ? { worktreeId: pinTarget.worktreeId } : {}),
           getClaudeConfigDirectory: () => router.systemDefaultHome()
         })
       : preparation.configDir
@@ -79,9 +83,16 @@ export async function withClaudeLaunchAccountPin(
   router: ClaudeProfileRouter | undefined,
   env: Record<string, string>,
   recordHome: string,
-  followDesktopSelection = false
+  followDesktopSelection = false,
+  worktreeId?: string
 ): Promise<Record<string, string>> {
-  const home = await claudeLaunchAccountHome(router, env, recordHome, followDesktopSelection)
+  const home = await claudeLaunchAccountHome(
+    router,
+    env,
+    recordHome,
+    followDesktopSelection,
+    worktreeId
+  )
   return { ...env, ...claudeConfigDirEnvPatch(home, { env }) }
 }
 
@@ -90,13 +101,15 @@ export async function claudeLaunchAccountHome(
   router: Pick<ClaudeProfileRouter, 'systemDefaultHome'> | undefined,
   env: Record<string, string>,
   recordHome: string,
-  followDesktopSelection: boolean
+  followDesktopSelection: boolean,
+  worktreeId?: string
 ): Promise<string> {
   if (router) {
     return resolveStructuredClaudeAccountHomePath({
       launchEnv: env,
       wslDistro: null,
       purpose: 'identity',
+      ...(worktreeId ? { worktreeId } : {}),
       getClaudeConfigDirectory: () => router.systemDefaultHome()
     })
   }
@@ -236,7 +249,8 @@ export async function claudeAccountProbe(
   router: ClaudeProfileRouter | undefined,
   recordHome: string,
   followDesktopSelection: boolean,
-  bound: ClaudeAccountRecipe | undefined
+  bound: ClaudeAccountRecipe | undefined,
+  worktreeId?: string
 ) {
   const env = await claudeProbeEnvAsync(sources)
   return {
@@ -245,6 +259,12 @@ export async function claudeAccountProbe(
     cwd,
     env: bound
       ? claudeTargetEnv(env, bound)
-      : await withClaudeLaunchAccountPin(router, env, recordHome, followDesktopSelection)
+      : await withClaudeLaunchAccountPin(
+          router,
+          env,
+          recordHome,
+          followDesktopSelection,
+          worktreeId
+        )
   }
 }

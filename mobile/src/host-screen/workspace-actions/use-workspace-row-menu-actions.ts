@@ -12,6 +12,7 @@ import {
   Smartphone
 } from 'lucide-react-native'
 import { MobileBotFaceIcon } from '../../components/icons/MobileBotFaceIcon'
+import { workspaceAccountMenuActions } from './workspace-account-menu-action'
 import { DELEGATED_PHONE_SERVER_OFFER_RUNTIME_CAPABILITY } from '../../../../src/shared/remote-runtime/pairing/delegated-phone-server-offer-contract'
 import { useServerOwnPairingRequest } from './server-own-pairing'
 import { BRIDGE_MAX_ROUTE_HREF_CHARS } from '../../mobile-web-shell/bridge/protocol/bridge-caps'
@@ -40,6 +41,7 @@ export function useWorkspaceRowMenuActions(args: {
   onRename: (row: Worktree) => void
   onMoveToStatus: (row: Worktree) => void
   onRemoveProject: (row: Worktree) => void
+  onChooseAccount: (row: Worktree) => void
   /** Absent while this computer's Bots are off or unread. */
   onHandToBot: ((row: Worktree) => void) | null
   /** Both hand-offs are offered: the one Hand off row asks which. */
@@ -52,6 +54,7 @@ export function useWorkspaceRowMenuActions(args: {
     onRename,
     onMoveToStatus,
     onRemoveProject,
+    onChooseAccount,
     onHandToBot,
     onChooseHandOff
   } = args
@@ -195,6 +198,12 @@ export function useWorkspaceRowMenuActions(args: {
       onPress: () => onRename(row)
     },
     ...serverOwnPairing,
+    ...workspaceAccountMenuActions({
+      onServer: Boolean(server.server),
+      hostCapabilities,
+      t,
+      onPress: () => onChooseAccount(row)
+    }),
     // A server row's columns are that server's own, which the desktop does not relay to the phone yet.
     ...(status === null
       ? []

@@ -27,6 +27,7 @@ import type { HostAccountSelection } from './host-account-selection'
 import type { HostLaunchHomeLookup } from './host-launch-home-lookup'
 import type { HostSelectionSync } from './host-selection-sync'
 import type { ManagedHomeLaunch } from './managed-home-launch'
+import type { PinnedHostHome } from './pinned-host-home'
 import {
   assertStableHostLaunchHome,
   prepareHostAccountHistoryForLaunch,
@@ -47,6 +48,7 @@ export class LaunchHomePreparation {
       selection: HostAccountSelection
       selectionSync: Pick<HostSelectionSync, 'sync'>
       launchHomes: Pick<HostLaunchHomeLookup, 'resolveLaunchHomeAsync'>
+      pinned: Pick<PinnedHostHome, 'getAccount' | 'resolveHome' | 'prepareForLaunch'>
       managedHomes: Pick<ManagedHomeLaunch, 'prepare'>
       mirrorUpkeep: Pick<
         SharedMirrorUpkeep,
@@ -86,8 +88,13 @@ export class LaunchHomePreparation {
     if (options?.assertHome) {
       await assertStableHostLaunchHome({
         assertHome: options.assertHome,
-        resolveReadOnly: () => this.deps.launchHomes.resolveLaunchHomeAsync(launchEnv, true)
+        resolveReadOnly: () => this.deps.launchHomes.resolveLaunchHomeAsync(launchEnv, true, target)
       })
+    }
+    const pinned = this.deps.pinned.getAccount(target)
+    if (pinned) {
+      await history.prepare(this.deps.pinned.resolveHome(pinned), { forLaunch: true })
+      return this.prepare(target, launchEnv, options)
     }
     if (target?.runtime !== 'wsl') {
       if (usesLinkedLogin('codex')) {
@@ -138,7 +145,7 @@ export class LaunchHomePreparation {
       options?.assertHome
         ? assertStableHostLaunchHome({
             assertHome: options.assertHome,
-            resolveReadOnly: () => launchHomes.resolveLaunchHomeAsync(launchEnv, true)
+            resolveReadOnly: () => launchHomes.resolveLaunchHomeAsync(launchEnv, true, target)
           })
         : Promise.resolve(null)
     const sharedBefore = isCodexHistorySharedAcrossAccounts(store.getSettings())
@@ -159,6 +166,11 @@ export class LaunchHomePreparation {
       void syncWslConfigAndGlobalInstructionsForLaunch(wslTarget, homePath)
       void wslHistory.prepare(wslTarget, homePath)
       return homePath
+    }
+    // A pinned launch runs its own account's home, even while a converted login is linked in place.
+    const pinned = this.deps.pinned.getAccount(target)
+    if (pinned) {
+      return this.deps.pinned.prepareForLaunch(pinned, options, initialStableHome)
     }
     if (usesLinkedLogin('codex')) {
       return null
