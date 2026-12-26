@@ -29,7 +29,7 @@ import { botGroupReplyDraft } from '../../../src/shared/bots/groups/bot-group-me
 import { useMobileBotGroupComposer } from './use-mobile-bot-group-composer'
 import { MobileBotGroupDeleteConfirm } from './MobileBotGroupDeleteConfirm'
 import { botGroupMenuActions } from './bot-group-menu-actions'
-import { useMobileBotQueueFollowUps } from '../session/native-chat/preferences/use-mobile-native-chat-queue-follow-ups'
+import { useMobileBotQueueFollowUps } from '../session/native-chat/preferences/use-mobile-bot-queue-follow-ups'
 import { groupStop } from './bot-group-operations'
 import { MobileBotGroupRoomBar } from './MobileBotGroupRoomBar'
 import { useMobileBotGroupThreads, useStartBotGroupThread } from './use-closed-bot-group-threads'
