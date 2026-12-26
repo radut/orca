@@ -262,7 +262,6 @@
 3 src/main/codex-accounts/runtime-home/routing/launch-home-preparation.ts # Codex launch prep from #43365 already merged; unblocks main, async follow-up owed
 2 src/main/codex-accounts/runtime-home/routing/managed-home-launch.ts
 5 src/main/codex-accounts/runtime-home/routing/read-only-probe-homes.ts
-2 src/main/codex-accounts/runtime-home/routing/runtime-home-service-pinned-home.ts # +2: a pinned Codex launch reuses the existing sync managed-home preparation the selected account runs
 7 src/main/codex-accounts/runtime-home/routing/system-default-session-migration.ts
 1 src/main/codex-accounts/runtime-home/shared-codex-home-layout.ts
 1 src/main/codex-accounts/runtime-home/wsl/legacy-wsl-auth-drains.ts
@@ -1193,9 +1192,8 @@
 5 src/main/runtime/orchestration/db/worker-dispatch/worker-dispatch-settlement.ts
 2 src/main/runtime/orchestration/db/worker-dispatch/worker-dispatch-stage.ts
 9 src/main/runtime/orchestration/db/worker-dispatch/worker-dispatch-start.ts
-21 src/main/runtime/orchestration/db/worker-dispatch/worker-dispatch-stop.ts
+20 src/main/runtime/orchestration/db/worker-dispatch/worker-dispatch-stop.ts
 4 src/main/runtime/orchestration/db/worker-dispatch/worker-restart-resume.ts
-1 src/main/runtime/orchestration/db/worker-dispatch/worker-stop-unknown.ts # moved from worker-dispatch-stop.ts
 2 src/main/runtime/orchestration/db/worker-dispatch/worker-terminal-claim.ts
 4 src/main/runtime/orchestration/db/worker-dispatch/worker-terminal-recovery.ts
 4 src/main/runtime/orchestration/db/worker-presence/worker-presence-store.ts
