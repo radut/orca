@@ -10,7 +10,7 @@ import type { RuntimeLinearCommandSurface } from './integrations/linear/runtime-
 import { installRuntimeLinearCommandSurface } from './integrations/linear/runtime-linear-command-surface'
 import { publishNativeChatPreferenceChanges } from './agent-session/launch/runtime-native-chat-preference-events'
 import { watchManualAccountSwitches } from './agent-session/installation/manual-switch-limited-agents'
-import { publishSettingsChanges } from './client/settings/runtime-settings-change-events'
+import { watchRuntimeSettings } from './client/settings/runtime-settings-change-events'
 import { publishWorkspaceViewChanges } from './client/settings/runtime-workspace-view-change-events'
 import { syncPRAutoRefreshCadence } from '../github/pull-requests/refresh/pr-auto-refresh-cadence-sync'
 import { OrcaRuntimeWithChatHeartbeats } from './session-lifecycle/chat-heartbeat/chat-heartbeat-runtime'
@@ -197,7 +197,7 @@ class OrcaRuntimeService extends OrcaRuntimeWithChatHeartbeats {
     publishWorkspaceViewChanges(this.store, (event) => this.emitClientEvent(event))
     withBotHosts((bots) => bots.publishBotViewChanges(this.store, this))
     publishNativeChatPreferenceChanges(this.store, (event) => this.emitClientEvent(event))
-    publishSettingsChanges(this.store, (event) => this.emitClientEvent(event))
+    watchRuntimeSettings(this.store, (event) => this.emitClientEvent(event))
     watchManualAccountSwitches(this, this.store)
     this.wireActivityMarkChanges()
     announceAgentCliUpdatesFinished((event) => this.emitClientEvent(event))

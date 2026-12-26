@@ -367,5 +367,5 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
     return registration
   }
 
-  private adapters = (): Adapter[] => this.agents.registrations().map((r) => r.adapter)
+  private adapters = (): Adapter[] => [...this.agents.adapters()]
 }
