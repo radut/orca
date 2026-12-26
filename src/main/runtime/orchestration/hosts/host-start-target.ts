@@ -10,11 +10,31 @@ import { readHostLeaseStates } from './host-lease-states'
 import { rememberPairing } from './relay/relay-git-mapping'
 import { listRegisteredHosts } from './host-registry'
 import { readLocalLogins } from './host-logins'
+import { hostSettings } from '../db/hosts/host-registry-store'
 
 function refused(message: string): OrchestrationError {
   return new OrchestrationError('placement_refused', `${message} No effects were applied.`, {
     effectsApplied: false
   })
+}
+
+/**
+ * A worker named to a host (`worker-start --on <host>`, `worker-move --to <host>`) needs its trust
+ * above none: a new or re-paired host starts at none until a person raises it. This Orca (`local`)
+ * is owner. Selector placement, helpers attached to a worker and host jobs are not gated here.
+ */
+export function refuseUntrustedHost(
+  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
+  server: Pick<OrchestrationWorkerServer, 'environmentId' | 'name' | 'peerFingerprint'>
+): void {
+  if (
+    hostSettings(runtime.getOrchestrationDb(), server.environmentId, server.peerFingerprint)
+      .trust === 'none'
+  ) {
+    throw refused(
+      `${server.name} is at trust none; raise its trust to restricted in the Fleet view before work runs there.`
+    )
+  }
 }
 
 /**
@@ -25,7 +45,7 @@ function refused(message: string): OrchestrationError {
 export async function checkStartTarget(
   runtime: OrcaRuntimeService,
   selector: string,
-  options: { pin?: HostPlacementPin; agent?: string | null }
+  options: { pin?: HostPlacementPin; agent?: string | null; refuseUntrusted?: boolean }
 ): Promise<OrchestrationWorkerServer> {
   const server = await runtime.resolveOrchestrationWorkerServer(selector)
   rememberPairing(server.environmentId, server.peerFingerprint)
@@ -38,6 +58,9 @@ export async function checkStartTarget(
     throw refused(
       `${server.name} has left the fleet; bring it back with server-back before starting work there.`
     )
+  }
+  if (options.refuseUntrusted) {
+    refuseUntrustedHost(runtime, server)
   }
   const agent = options.agent
   if (agent && LOGIN_REPORTING_AGENTS.includes(agent)) {
