@@ -62,12 +62,19 @@ export class ManagedWorktreeMetadataUpdates {
         }
       } & MobileDiffReviewMutation,
     writer: RpcCallerScope | undefined,
-    options?: { beforeCommit?: () => void }
+    options?: { beforeCommit?: () => void; afterCommit?: () => void }
   ) {
     if (!this.store) {
       throw new Error('runtime_unavailable')
     }
-    const updates = ownsHostReadMarks(writer) ? requested : { ...requested, isUnread: undefined }
+    // A teammate cannot mark notes as the host's AI findings or strip that mark from them.
+    const updates = ownsHostReadMarks(writer)
+      ? requested
+      : {
+          ...requested,
+          isUnread: undefined,
+          ...(requested.diffComments ? { keepStoredReviewTags: true as const } : {})
+        }
     // A folder workspace takes its workspace link and its read state; other fields stay git-only as before.
     const { lineage, handedOverBotOwner, ...rest } = updates
     const { isUnread, ...gitOnly } = rest
@@ -128,7 +135,8 @@ export class ManagedWorktreeMetadataUpdates {
       updates: nextUpdates,
       store: this.store,
       ports: this.ports,
-      ...(options?.beforeCommit ? { beforeCommit: options.beforeCommit } : {})
+      ...(options?.beforeCommit ? { beforeCommit: options.beforeCommit } : {}),
+      ...(options?.afterCommit ? { afterCommit: options.afterCommit } : {})
     })
   }
 
