@@ -79,9 +79,10 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
   }
   const clearPushTarget =
     Object.hasOwn(metaUpdates, 'pushTarget') && metaUpdates.pushTarget === null
-  const normalized: Partial<WorktreeMeta> = clearPushTarget
-    ? { ...metaUpdates, pushTarget: undefined }
-    : (metaUpdates as Partial<WorktreeMeta>)
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a null account pin must reach mergeWorktreeMetaForWrite, which clears it; omitUndefinedProperties would drop undefined.
+  const normalized = (
+    clearPushTarget ? { ...metaUpdates, pushTarget: undefined } : metaUpdates
+  ) as Partial<WorktreeMeta>
   const persisted: Partial<WorktreeMeta> = omitUndefinedProperties(
     normalized.displayName !== undefined
       ? {
