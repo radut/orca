@@ -57,6 +57,18 @@ export async function drainHost(
   if (params.dryRun) {
     return { environmentId, started: false, plan: view, jobs: openJobs(runtime, environmentId) }
   }
+  const started = await beginHostDrain(runtime, environmentId, plan)
+  return { environmentId, started, plan: view, jobs: openJobs(runtime, environmentId) }
+}
+
+/** Starts the drain the caller already decided on (the owner's Drain, or a host leaving the
+ *  fleet); true when it was not draining yet. */
+export async function beginHostDrain(
+  runtime: OrcaRuntimeService,
+  environmentId: string,
+  planned?: readonly { dispatchId: string }[]
+): Promise<boolean> {
+  const plan = planned ?? (await planDrain(runtime, environmentId))
   const db = runtime.getOrchestrationDb()
   const started = startHostDrain(db, environmentId)
   for (const item of plan) {
@@ -73,7 +85,7 @@ export async function drainHost(
   }
   noteFleetChanged()
   void runDrain(runtime, environmentId)
-  return { environmentId, started, plan: view, jobs: openJobs(runtime, environmentId) }
+  return started
 }
 
 /** Ends a drain: the host takes new work again; moves already done stay done. */

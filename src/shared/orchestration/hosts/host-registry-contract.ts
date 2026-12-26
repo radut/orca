@@ -1,4 +1,5 @@
 import type { HostResources, HostRoom } from './host-resources-contract'
+import type { HostComputerUse, HostFleetRole, HostWorkerVia } from './host-fleet-role-contract'
 
 /** The coordinator's one record of the hosts it can place work on: the paired servers, plus itself. */
 
@@ -32,6 +33,8 @@ export type HostFacts = {
   agents: string[] | null
   /** Capacity it reported; null from an older host (absent in facts stored before it existed). */
   resources?: HostResources | null
+  /** Computer use it offers its coordinator; null or absent from a host that does not say. */
+  computerUse?: HostComputerUse | null
   observedAt: string
 }
 
@@ -61,6 +64,10 @@ export type RegisteredHost = HostSettings & {
   probeError?: string | null
   /** The owner is draining it: no new work is placed there until it is undrained. */
   draining?: boolean
+  /** With the worker fleet on: whether placement may use it (absent: a worker, as before). */
+  fleetRole?: HostFleetRole
+  /** Why it is a worker; null for a remote host. */
+  workerVia?: HostWorkerVia | null
 }
 
 export type HostListResult = { hosts: RegisteredHost[] }

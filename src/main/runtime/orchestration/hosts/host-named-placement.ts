@@ -7,6 +7,10 @@ import {
   type WorkWeight
 } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import { roomRefusal } from '../../../../shared/orchestration/hosts/host-placement'
+import {
+  capabilityRefusal,
+  fleetRoleRefusal
+} from '../../../../shared/orchestration/hosts/host-fleet-role-contract'
 import type { PlacementExplanation } from '../../../../shared/orchestration/hosts/host-placement-explain'
 import { fitSummary } from '../../../../shared/orchestration/hosts/host-resource-fit'
 import type { WorkNeeds } from '../../../../shared/orchestration/hosts/host-resources-contract'
@@ -42,6 +46,7 @@ export function paramsFor(values: Values, environmentId: string): Values {
     profile: _profile,
     ramMib: _ramMib,
     diskMib: _diskMib,
+    needs: _needs,
     prefer: _prefer,
     ...rest
   } = values
@@ -85,6 +90,12 @@ export async function placeOnNamedHost(
       // The owner's drain stops work named straight to the host too; waiting would not help.
       if (host?.draining) {
         throw placementRefused(`${target.name} is draining.`)
+      }
+      const notHere = host
+        ? (fleetRoleRefusal(host) ?? capabilityRefusal(host, target.needs.capabilities))
+        : null
+      if (notHere) {
+        throw placementRefused(`${target.name} ${notHere}.`)
       }
       const why = host
         ? roomRefusal(host, {
