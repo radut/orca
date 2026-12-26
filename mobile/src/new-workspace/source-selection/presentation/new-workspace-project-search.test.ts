@@ -54,7 +54,7 @@ describe('quickPickNewWorkspaceTargets', () => {
   const options = buildNewWorkspaceProjectOptions(repos)
   const pick = (query: string, hostId: string | null = null) =>
     quickPickNewWorkspaceTargets(options, repos, query, hostLabelFor, hostId, 5).map(
-      (row) => `${row.label}@${row.hostLabel}`
+      (row) => `${row.label}@${row.detail}`
     )
 
   it('offers one row per project and host so a pick sets both', () => {
