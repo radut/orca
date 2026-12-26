@@ -12,6 +12,7 @@ import type { JiraProjectReference } from '../jira/jira-project-reference'
 import type { OrcadRetainedMarker } from '../remote-runtime/orcad-lifecycle/orcad-retained-marker'
 import type { EditorFormatter } from '../editor/formatting/editor-formatter'
 import type { AgentWorkspaceTrustDecision } from '../agent-launch/permissions/agent-workspace-trust-decision'
+import type { AgentSandboxPolicy } from '../agent-launch/sandbox/agent-sandbox-policy'
 import type { RepoWorkspaceCleanupPolicy } from '../workspace-cleanup/workspace-cleanup-policy'
 
 export type RepoKind = 'git' | 'folder'
@@ -82,6 +83,8 @@ export type Repo = {
   agentWorkspaceTrust?: AgentWorkspaceTrustDecision
   /** Tools structured chats approve or refuse without a card; absent keeps every prompt. */
   toolAllowlist?: RepoToolAllowlist
+  /** Runs this repo's agent launches inside an OS sandbox; absent means off. */
+  agentSandbox?: AgentSandboxPolicy
   /** Canonical identity for the repo remote Orca should use for provider-level grouping. */
   gitRemoteIdentity?: GitRemoteIdentity | null
   /** Controls whether worktrees Orca did not create appear in the sidebar. */
