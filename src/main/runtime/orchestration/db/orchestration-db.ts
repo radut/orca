@@ -109,6 +109,7 @@ import { FederationRelayReportStore } from '../legacy-remote/federation-relay-re
 import { FederationRelayAckStore } from './federation/federation-relay-ack'
 import { FederationRelayImportStore } from '../legacy-remote-home/federation-relay-import'
 import { OrchestrationResetStore } from './reset/orchestration-reset'
+import { remoteOwnedDockNotice } from '../dock/worker-dock-remote-owned'
 
 export class OrchestrationDb extends OrchestrationConnection {
   readonly runs = new RunStore(this)
@@ -257,7 +258,7 @@ export class OrchestrationDb extends OrchestrationConnection {
     createCoordinatorMailRoutingTrigger(this.db)
     rememberCurrentRunCoordinatorHandles(this.db)
     installOrchestrationCacheRevisions(this.db)
-    this.installNotices()
+    this.installNotices(remoteOwnedDockNotice(this))
     hardenOrchestrationDatabaseFiles(dbPath)
     this.watchIdleness()
   }
