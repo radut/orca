@@ -108,9 +108,12 @@ export function createRuntimeRunTerminalRetention(
         soleLivePtyId: ptyId,
         stillWanted
       })
-      // A retry may find no live PTYs if an earlier sleep stopped the process before failing.
+      // A retry may find no live PTYs if an earlier sleep stopped the process before failing;
+      // that is this sleep's close only while its guard still wants it.
+      if (sleep.livePtyIds.length === 0) {
+        return stillWanted?.() !== false
+      }
       return (
-        sleep.livePtyIds.length === 0 ||
         (sleep.stoppedPtyIds.includes(ptyId) && !sleep.remainingLivePtyIds?.includes(ptyId)) ||
         // Another live terminal keeps the workspace awake: only the run's own terminal sleeps.
         (sleep.stoppedPtyIds.length === 0 &&
