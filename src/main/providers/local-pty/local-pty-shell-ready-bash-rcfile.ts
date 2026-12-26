@@ -17,6 +17,8 @@ import { POSIX_WSL_SHELL_EXIT_FUNCTION } from '../../../shared/shell/wsl/wsl-she
 
 export function getBashShellReadyRcfileContent(): string {
   return `# Orca bash shell-ready wrapper
+# Git Bash inherits OEM codepage; select UTF-8 before profiles or TUIs write bytes.
+[[ -n "\${MSYSTEM:-}" && -z "\${WSL_DISTRO_NAME:-}" ]] && chcp.com 65001 >/dev/null 2>&1
 ${BASH_FEATURE_CHANNEL_BLOCK}
 ${SHELL_STARTUP_IDENTITY_MARKER_BLOCK}
 # Consume feature selection before startup files can inherit it into children.
