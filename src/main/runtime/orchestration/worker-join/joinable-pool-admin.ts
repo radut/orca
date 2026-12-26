@@ -33,7 +33,7 @@ import {
   writeWorkerChart,
   writeWorkerImage
 } from '../db/hosts/worker-image-store'
-import { renderPoolInstallCommand } from './pool-install-command'
+import { MASKED_POOL_LINK, renderPoolInstallCommand } from './pool-install-command'
 import { renderPoolChartValues } from './pool-chart-values'
 import { poolChartDrift } from './pool-upgrade-command'
 import { forgetPoolController, poolManagerStatus } from './pool-manager/on-demand-pool-controller'
@@ -45,6 +45,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { WORKER_IMAGE_DIGEST } from '../../../../shared/orchestration/worker-join/worker-join-params'
 import { ownAppVersion } from '../hosts/host-registry'
+import { pinWorkerChart } from '../../../../shared/orchestration/worker-join/worker-chart-pin'
 
 export type OwnerContext = Pick<RpcContext, 'orchestrationCaller' | 'clientKind'>
 
@@ -162,24 +163,21 @@ export async function workerImageStatus(runtime: OrcaRuntimeService): Promise<Wo
       : null
   return {
     workerImage,
-    workerChart: workerChartOf(runtime, coordinatorVersion),
+    workerChart: workerChartOf(runtime),
     ...(coordinatorVersion ? { coordinatorVersion } : {})
   }
 }
 
-export function workerChartOf(
-  runtime: OrcaRuntimeService,
-  coordinatorVersion: string | undefined
-): WorkerChart | null {
+export function workerChartOf(runtime: OrcaRuntimeService): WorkerChart | null {
   const set = readWorkerChart(runtime.getOrchestrationDb())
   if (set) {
-    return { ...set, source: 'setting' }
+    const pinned = pinWorkerChart(set.ref, set.version)
+    return pinned ? { ...pinned, source: 'setting' } : null
   }
   const ref = typeof ORCA_DEFAULT_WORKER_CHART === 'string' ? ORCA_DEFAULT_WORKER_CHART : ''
-  // The release publishes the chart at its own version.
-  return ref.startsWith('oci://') && coordinatorVersion
-    ? { ref, version: coordinatorVersion, source: 'build' }
-    : null
+  // The build pins the chart its delivery published (ref:tag); the app version may be newer.
+  const pinned = ref.startsWith('oci://') ? pinWorkerChart(ref, null) : null
+  return pinned ? { ...pinned, source: 'build' } : null
 }
 
 export async function setWorkerChartAsOwner(
@@ -197,16 +195,18 @@ export async function setWorkerChartAsOwner(
 }
 
 /** One helm command that installs the pool and its join Secret; mints a pool link, which only this
- *  answer carries. Earlier links stay valid until the owner rotates them. */
+ *  answer carries. Earlier links stay valid until the owner rotates them. A preview mints nothing
+ *  and masks the links, so the command can be shown. */
 export async function joinablePoolInstallCommandAsOwner(
   runtime: OrcaRuntimeService,
   name: string,
-  ctx: OwnerContext
+  ctx: OwnerContext,
+  preview = false
 ): Promise<JoinablePoolInstallCommand> {
   refuseWhenWorkerFleetOff(runtime, 'Joinable pools')
   refuseNonOwner(ctx)
   const pool = poolOrThrow(runtime, name)
-  const chart = workerChartOf(runtime, (await ownAppVersion(runtime)) ?? undefined)
+  const chart = workerChartOf(runtime)
   if (!chart) {
     throw new OrchestrationError(
       'unsupported',
@@ -215,10 +215,14 @@ export async function joinablePoolInstallCommandAsOwner(
     )
   }
   const coordinator = await resolveCoordinatorJoinEndpoint(runtime)
-  const db = runtime.getOrchestrationDb()
-  const minted = mintPoolLinks(db, pool, coordinator)
+  const links = preview
+    ? {
+        link: MASKED_POOL_LINK,
+        managerLink: poolMode(pool) === 'on-demand' ? MASKED_POOL_LINK : null
+      }
+    : mintPoolLinks(runtime.getOrchestrationDb(), pool, coordinator)
   return {
-    command: renderPoolInstallCommand(pool, coordinator, chart, minted.link, minted.managerLink)
+    command: renderPoolInstallCommand(pool, coordinator, chart, links.link, links.managerLink)
   }
 }
 

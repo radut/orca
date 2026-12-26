@@ -16,6 +16,7 @@ export type WorkerJoinSheet =
   | { kind: 'remove'; worker: JoinedWorker }
   | { kind: 'pool'; details: JoinablePoolDetails }
   | { kind: 'deletePool'; pool: string }
+  | { kind: 'installCommand'; pool: string }
   | { kind: 'createPool' }
   | { kind: 'editPool'; pool: JoinablePool }
 
