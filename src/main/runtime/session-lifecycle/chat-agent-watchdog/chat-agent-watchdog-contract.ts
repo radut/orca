@@ -7,6 +7,7 @@ import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-te
 import type { RuntimeWindow } from '../../window-ownership/runtime-window-contract'
 import type { PaneRestarts } from '../pane-restarts-contract'
 import type { ChatAgentWatchdogState } from '../../../../shared/native-chat/agent-presence/chat-agent-watchdog-policy'
+import type { AgentProcessIdentity } from '../../../../shared/agent-status/process/agent-process-presence'
 import type { RuntimeTerminalAgentStatus } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { ChatAgentWatchdogRecord } from './chat-agent-watchdog-types'
 
@@ -37,7 +38,7 @@ export type ChatAgentWatch = {
   /** A command began in front of the shell: a stopped agent may be back (`fg`). */
   noteShellCommandStarted(ptyId: string): void
   /** The hook server proved the pane's agent gone, which ends a stop it held. */
-  noteWorkerAgentExit(paneKey: string): void
+  noteWorkerAgentExit(paneKey: string, endedProcess?: AgentProcessIdentity): void
   notePtyExit(ptyId: string): void
 }
 

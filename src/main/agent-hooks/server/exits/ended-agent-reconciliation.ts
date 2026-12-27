@@ -82,7 +82,8 @@ export class EndedAgentReconciliation {
         now.ended ||
         (ended?.process && isSameAgentProcess(now.process, ended.process))
       ) {
-        this.parts.terminals.lifecycle?.agentExited?.(resolved)
+        const local = this.parts.rows.get(resolved)?.connectionId === null
+        this.parts.terminals.lifecycle?.agentExited?.(resolved, local ? ended?.process : undefined)
       }
     }
     return result

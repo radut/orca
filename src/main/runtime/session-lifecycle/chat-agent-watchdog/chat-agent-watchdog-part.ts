@@ -1,5 +1,6 @@
 import { HOST_RESTART_REFUSALS } from '../projection/pane-agent-restart-for-client'
 import { AgentSuspensions } from './agent-suspensions'
+import type { AgentProcessIdentity } from '../../../../shared/agent-status/process/agent-process-presence'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { isResumableTuiAgent } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
@@ -161,8 +162,8 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
     this.suspensions.noteCommandStarted(ptyId)
   }
 
-  noteWorkerAgentExit(paneKey: string): void {
-    this.suspensions.noteWorkerAgentExit(paneKey)
+  noteWorkerAgentExit(paneKey: string, endedProcess?: AgentProcessIdentity): void {
+    this.suspensions.noteWorkerAgentExit(paneKey, endedProcess)
   }
 
   notePtyExit(ptyId: string): void {
