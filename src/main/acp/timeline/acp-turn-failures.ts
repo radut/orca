@@ -172,7 +172,27 @@ export class AcpTurnFailures {
   }
 
   ended(turn: string, ending: AcpTurnEnding): ProviderTimelineEvent[] {
+    if (ending.stopReason === 'refusal') {
+      return this.rows.has(turn) ? [] : this.refusal(turn)
+    }
     return acpStopReasonFailed(ending.stopReason) ? this.row(turn, ending) : []
+  }
+
+  /** Only the agent's typed `refusal` stop says the model declined; its text never does. */
+  private refusal(turn: string): ProviderTimelineEvent[] {
+    const failure = agentSessionFailureFact('providerSafetyStopped')
+    return [
+      {
+        type: 'item.update',
+        item: `turn-failure:${turn}`,
+        body: {
+          kind: 'status',
+          tone: 'error',
+          ...agentSessionFailureWords(failure, { agentName: this.agentName, surface: 'row' })
+        },
+        join: { thread: this.sessionId, turn }
+      }
+    ]
   }
 
   row(turn: string, report: AcpTurnFailureReport): ProviderTimelineEvent[] {
