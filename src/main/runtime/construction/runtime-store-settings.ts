@@ -1,6 +1,7 @@
 import type { ClientReadableSettings } from '../client/settings/client-readable-settings'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { HostOwnedSettings } from '../../../shared/settings/host-owned-settings'
+import type { RuntimeStoreFleetSettings } from './runtime-store-fleet-settings'
 
 /** The settings the runtime reads through RuntimeStore.getSettings(). */
 export type RuntimeStoreSettings = Partial<Pick<GlobalSettings, 'uiLanguage'>> & {
@@ -34,10 +35,6 @@ export type RuntimeStoreSettings = Partial<Pick<GlobalSettings, 'uiLanguage'>> &
   localWindowsRuntimeDefault?: GlobalSettings['localWindowsRuntimeDefault']
   // WSL-host-only explanations and routing need the setting on (the default).
   experimentalWslHosts?: GlobalSettings['experimentalWslHosts']
-  // The Fleet page's switch: fleet RPCs, the fleet log and drains act only while it is on.
-  experimentalFleetDashboard?: GlobalSettings['experimentalFleetDashboard']
-  // The worker fleet's switch: leases, wake holds, moves, placement and logins act only while it is on.
-  experimentalWorkerFleet?: GlobalSettings['experimentalWorkerFleet']
   refreshLocalBaseRefOnWorktreeCreate: boolean
   branchPrefix: GlobalSettings['branchPrefix']
   branchPrefixCustom: string
@@ -98,4 +95,5 @@ export type RuntimeStoreSettings = Partial<Pick<GlobalSettings, 'uiLanguage'>> &
   commitMessageAi?: GlobalSettings['commitMessageAi']
 } & Partial<HostOwnedSettings> &
   Partial<ClientReadableSettings> &
-  Pick<GlobalSettings, 'nativeChatCiResultLines' | 'nativeChatPromptSuggestions'>
+  Pick<GlobalSettings, 'nativeChatCiResultLines' | 'nativeChatPromptSuggestions'> &
+  RuntimeStoreFleetSettings
