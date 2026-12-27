@@ -2973,12 +2973,15 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'workspacePorts.listShares': { phone: 'refused', teammate: 'refused' },
   'workspacePorts.probePage': { phone: 'refused', teammate: 'refused', viewWindow: 'own-fact' },
+  'workspacePorts.revokeShare': { phone: 'refused', teammate: 'refused' },
   'workspacePorts.scan': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'workspacePorts.scanHost': {
     phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'workspacePorts.share': { phone: 'refused', teammate: 'refused' },
   'workspaceSpace.analyze': { phone: 'refused', teammate: 'refused' },
   'workspaceSpace.analyzeStream': { phone: 'refused', teammate: 'refused' },
   'workspaceSpace.cancel': { phone: 'refused', teammate: 'refused' },
