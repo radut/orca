@@ -7,10 +7,28 @@ import { AtomicSnapshotWriter } from './atomic-snapshot-writer'
 
 // windows-retry-file-operations imports the named rename binding, so it must be mocked at the module.
 const renameMock = vi.hoisted(() => ({ fn: vi.fn<typeof NodeFsPromises.rename>() }))
+const fsEvents = vi.hoisted(() => {
+  const events: { log: string[]; onSync: (() => void) | null } = { log: [], onSync: null }
+  return events
+})
 vi.mock('node:fs/promises', async (importOriginal) => {
   const actual = await importOriginal<typeof NodeFsPromises>()
-  renameMock.fn.mockImplementation(actual.rename)
-  return { ...actual, rename: renameMock.fn }
+  renameMock.fn.mockImplementation(async (source, destination) => {
+    fsEvents.log.push(`rename ${String(source)}`)
+    return actual.rename(source, destination)
+  })
+  // Record fsyncs so tests can check durability ordering against rename.
+  const open: typeof actual.open = async (path, ...rest) => {
+    const handle = await actual.open(path, ...rest)
+    const sync = handle.sync.bind(handle)
+    handle.sync = async () => {
+      await sync()
+      fsEvents.log.push(`sync ${String(path)}`)
+      fsEvents.onSync?.()
+    }
+    return handle
+  }
+  return { ...actual, rename: renameMock.fn, open }
 })
 
 const eperm = (): Error =>
@@ -45,6 +63,8 @@ describe('AtomicSnapshotWriter', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     renameMock.fn.mockClear()
+    fsEvents.log.length = 0
+    fsEvents.onSync = null
     rmSync(dir, { recursive: true, force: true })
   })
 
