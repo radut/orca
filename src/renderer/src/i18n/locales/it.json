@@ -1582,12 +1582,7 @@
         "modifierOnly": "Premi un tasto, non solo un modificatore.",
         "invalidBindingValue": "Usa una stringa, un array di stringhe, null o false.",
         "stringArrayRequired": "Usa un array di stringhe.",
-        "fileNotObject": "Il file delle scorciatoie deve contenere un oggetto JSON.",
-        "digitIndex": "Scegli un tasto numerico da 1 a 9 con un modificatore, come Cmd+1 o Ctrl+1.",
-        "exampleChord": "Usa una scorciatoia come Ctrl+Shift+P o Cmd+K.",
-        "modOrPlatform": "Usa Mod oppure un modificatore specifico della piattaforma, non entrambi.",
-        "needModifier": "Includi almeno un tasto modificatore.",
-        "needNonModifier": "Premi un tasto, non solo un modificatore."
+        "fileNotObject": "Il file delle scorciatoie deve contenere un oggetto JSON."
       },
       "diagnostics": {
         "sectionNotObject": "{{section}} deve essere un oggetto.",
@@ -1598,18 +1593,6 @@
         "conflictingOverrides": "Le scorciatoie personalizzate in conflitto sono state ignorate: {{actions}}.",
         "readFailed": "Impossibile leggere il file delle scorciatoie: {{reason}}"
       },
-      "actions": {
-        "tab": {
-          "newAgentNamed": "Nuova scheda {{agent}}",
-          "newAgent": "Nuova scheda agente (agente predefinito)"
-        }
-      },
-      "filters": {
-        "all": "Tutte",
-        "modified": "Modificate",
-        "conflicts": "Conflitti"
-      },
-      "conflict": "{{binding}} è in conflitto con {{titles}}.",
       "dashboardOff": "La dashboard è disattivata",
       "groups": {
         "agents": "Agenti",
@@ -1925,14 +1908,12 @@
         "notInstalled": "Orca non installato"
       },
       "noGitHubBots": "Ancora nessun bot su GitHub",
-      "connectorPeopleCount": "{{count}} con accesso",
       "whoCanAsk": "Chi può chiedere a {{bot}}",
       "addConnector": "Aggiungi un connettore",
       "connectorRequests": "{{count}} richieste",
       "connectorRequests_one": "{{count}} richiesta",
       "connectorRequests_other": "{{count}} richieste",
       "connectorRequests_many": "{{count}} richieste",
-      "connectorOnlyYou": "Solo tu",
       "memorySource": "Da {{source}}",
       "lookAround": {
         "firstLook": "Prima ricognizione: {{time}}",
@@ -3531,20 +3512,6 @@
           "jcode_label": "Jcode",
           "reasonix_label": "Reasonix",
           "minimax_code_label": "MiniMax Code"
-        },
-        "skill": {
-          "cli": {
-            "prerequisite": {
-              "79371593b0": "La CLI di Orca non è ancora visibile nel PATH",
-              "e99d7dc36f": "La registrazione della CLI di Orca richiede attenzione",
-              "2db0bd7515": "La registrazione della CLI di Orca non è disponibile",
-              "8d6eedf97e": "Impossibile registrare la CLI di Orca nel PATH.",
-              "0f116999f1": "Riavvia la shell o aggiungi la cartella della CLI di Orca al PATH prima della configurazione.",
-              "15cbedc3e3": "Installa la CLI di Orca prima di configurare le skill degli agenti.",
-              "windowsPathUnknown": "Impossibile controllare il PATH utente di Windows",
-              "refreshCliRegistration": "Aggiorna lo stato di registrazione della CLI e riprova."
-            }
-          }
         }
       },
       "remotePairingCopy": {
@@ -3631,9 +3598,7 @@
             "label": {
               "eb052ab0f6": "Finder",
               "f2aa906c95": "Esplora file",
-              "8247848395": "Gestore file",
-              "85cc2c844c": "Apri in {{name}}",
-              "57b632c0bd": "Apri in "
+              "8247848395": "Gestore file"
             }
           }
         }
@@ -5121,7 +5086,6 @@
         "activityMidReply": "Stava rispondendo",
         "activitySubagentOne": "Subagente in esecuzione: {{value0}}",
         "activityMonitorOne": "Monitoraggio: {{value0}}",
-        "workspaceSelectedCount": "{{value0}} di {{value1}}",
         "collapseNode": "Comprimi {{value0}}",
         "expandNode": "Espandi {{value0}}",
         "activitySubagentCount_other": "{{count}} subagenti in esecuzione",
@@ -9488,7 +9452,6 @@
           "runtimeHostProject": "Progetto su {{hostName}}"
         },
         "newExternalWorktreesInboxActions": {
-          "a11c2f6d89": "Impossibile mantenere nascosti i worktree esterni. Riprova.",
           "b7e4d1a062": "Impossibile importare i worktree esterni. Riprova.",
           "c94f0b3a15": "Impossibile nascondere in modo permanente i worktree esterni. Riprova."
         },
@@ -9853,9 +9816,6 @@
           "inProgress": "In corso",
           "inReview": "In revisione",
           "done": "Completato"
-        },
-        "workspaceKanbanStatusLane": {
-          "newWorkspaceInStatus": "Nuova area di lavoro in {{status}}"
         },
         "AddProjectMenu": {
           "changeProjectHost": "Host del progetto: {{host}}",
@@ -11270,11 +11230,6 @@
           "d2e00809e4": "Cambia",
           "05e0fc3ebf": "Passa a",
           "b2290ed203": "Orca porterà in primo piano questo host e caricherà i suoi progetti. I terminali e le schede del browser già aperti sugli altri host restano attivi.",
-          "9a91c4a0eb": "Compatibile",
-          "86ed75bec8": "Aggiorna server",
-          "62ac182a27": "Aggiorna client",
-          "c8791efc45": "Stato non disponibile",
-          "5120beaac6": "Verifica…",
           "b07070ed3c": "Nessun server connesso",
           "99ac81fb43": "Passato a {{value0}}.",
           "b5b5114cb0": "{{value0}} rimosso.",
@@ -13869,10 +13824,7 @@
           "modeTitle": "Mantieni il computer attivo",
           "modeDescriptionWindows": "Scegli Attivo, Agente o Disattivato. In modalità Agente il computer resta attivo mentre gli agenti lavorano; la chiusura del coperchio segue le impostazioni di alimentazione del dispositivo.",
           "modeDescriptionMac": "Scegli Attivo, Agente o Disattivato. La modalità Agente impedisce lo stop per inattività mentre gli agenti lavorano, così le esecuzioni lunghe finiscono con il coperchio aperto. Chiudendo il coperchio questo Mac va comunque in stop.",
-          "modeDescriptionDefault": "Scegli Attivo, Agente o Disattivato. In modalità Agente il computer resta attivo mentre gli agenti lavorano. Orca chiede anche al dispositivo di restare attivo a coperchio chiuso, secondo i suoi criteri di alimentazione.",
-          "lidNoteWindows": "La chiusura del coperchio segue le impostazioni di alimentazione del dispositivo.",
-          "lidNoteMac": "Impedisce lo stop per inattività a coperchio aperto; chiudendo il coperchio questo Mac va comunque in stop.",
-          "lidNoteDefault": "Orca chiede anche al dispositivo di restare attivo a coperchio chiuso, secondo i suoi criteri di alimentazione."
+          "modeDescriptionDefault": "Scegli Attivo, Agente o Disattivato. In modalità Agente il computer resta attivo mentre gli agenti lavorano. Orca chiede anche al dispositivo di restare attivo a coperchio chiuso, secondo i suoi criteri di alimentazione."
         },
         "agent-status-hooks-copy": {
           "7707c15abb": "Hook di stato degli agenti",
@@ -16472,7 +16424,6 @@
             "286dbda4d6": "Riprova",
             "476b77745b": "Cambia ref di base",
             "ed34038d0d": "Aggiorna confronto tra branch",
-            "493f963029": "Cambia ref di base",
             "a9bf7c171a": "Commit non riuscito",
             "011f9713fc": "Commit bloccato",
             "cc199ccc5f": "Altre azioni di commit e sul remote",
@@ -16662,10 +16613,6 @@
             "noteCount_one": "{{count}} nota",
             "noteCount_other": "{{count}} note",
             "noteCount_many": "{{count}} note",
-            "comparingAgainstRef": "Confronto con {{ref}}",
-            "commitsAheadShort_one": "{{count}} avanti",
-            "commitsAheadShort_other": "{{count}} avanti",
-            "commitsAheadShort_many": "{{count}} avanti",
             "unresolvedConflictOfKind": "Conflitto non risolto ({{kind}})",
             "unresolvedConflict": "Conflitto non risolto",
             "locallyResolvedConflictOfKind": "Conflitto risolto localmente ({{kind}})",
@@ -17353,13 +17300,6 @@
                       "7a04c6f8b3": "Generato"
                     }
                   }
-                }
-              },
-              "compare": {
-                "summary": {
-                  "commitsAhead_one": "{{count}} commit avanti rispetto a {{ref}}",
-                  "commitsAhead_other": "{{count}} commit avanti rispetto a {{ref}}",
-                  "commitsAhead_many": "{{count}} commit avanti rispetto a {{ref}}"
                 }
               },
               "conflict": {
@@ -20585,7 +20525,7 @@
           "b11170a008": "Impossibile salvare l’automazione.",
           "2a20596d6b": "Automazione salvata.",
           "244727e655": "Automazione aggiornata.",
-          "moved": "Automazione spostata su {host}.",
+          "moved": "Automazione spostata su {{host}}.",
           "moveOriginalKept": "Creata su {host}, ma impossibile eliminare l’originale. Rimuovila dal vecchio host.",
           "moveOriginalUnverified": "Creata su {host}, ma impossibile verificare l’eliminazione dell’originale. Controlla il vecchio host prima di riprovare.",
           "32534e7c9c": "Scegli un’area di lavoro disponibile prima di salvare.",
@@ -20855,8 +20795,8 @@
           "orphan": "Le automazioni senza host non possono ospitarne di nuove. Scegli un host su cui creare questa automazione.",
           "unavailable": "Quell’host non può ancora ospitare una nuova automazione. Scegli un altro host su cui crearla.",
           "projectUnavailable": "Scegli un progetto disponibile su questo host prima di salvare.",
-          "stale": "{host} è cambiato mentre questo modulo era aperto. Sceglilo di nuovo prima di salvare.",
-          "projectStale": "{host} è cambiato mentre questo modulo era aperto. Scegli di nuovo il progetto prima di salvare.",
+          "stale": "{{host}} è cambiato mentre questo modulo era aperto. Sceglilo di nuovo prima di salvare.",
+          "projectStale": "{{host}} è cambiato mentre questo modulo era aperto. Scegli di nuovo il progetto prima di salvare.",
           "projectMismatch": "Quel progetto non si trova su {host}. Scegli un progetto su quell’host o un altro host.",
           "noProjects": "Nessun progetto configurato su {host}. Aggiungine uno lì o scegli un altro host.",
           "updateRequired": "Aggiorna il server Orca su {hosts} per salvarci le automazioni.",
