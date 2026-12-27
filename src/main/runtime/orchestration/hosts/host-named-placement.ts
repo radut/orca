@@ -1,5 +1,6 @@
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RecordedAttachment } from '../db/worker-dispatch/worker-attachment-store'
+import type { WeighedStart } from './heavy-work-advisor'
 import { recordWorkNeeds } from '../db/hosts/host-work-needs-store'
 import {
   COORDINATOR_HOST_ID,
@@ -39,6 +40,8 @@ export type PlacedStart = {
   key?: string
   /** An attached start (--with): what to record once its Dispatch exists. */
   attach?: Omit<RecordedAttachment, 'dispatchId'>
+  /** Its weight history run, opened once its Dispatch exists on a fleet host. */
+  weighed?: WeighedStart
 }
 
 /** The start's params for a host: placement inputs gone, `on` gone for this coordinator, else the server's ID. */

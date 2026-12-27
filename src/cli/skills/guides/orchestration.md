@@ -91,6 +91,15 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   project, or when your workspace has no project: load
   the `placement-and-remote` reference ("Which machine"). Otherwise your
   current workspace's project runs where you are, with no host check.
+- Heavy work (a full `check:changed`, a whole-repo typecheck, builds, test
+  suites, mobile or native toolchains, large merges) never runs on your own
+  machine while the fleet has a worker host. Classify each Task light or
+  heavy before you start it. With a fleet, a heavy start without `--on` is
+  refused with a recommended `--on`: start it there. When the refusal says
+  `placement_needs_decision`, or the only fit is your own machine, ask the
+  user which host, or whether to wait; `--on local` only when they say so.
+  One full check per host at a time. Load `references/placement-and-remote.md`
+  ("Heavy work").
 - Add `--model` only if the user named one. If it is not one of your agent's models, run `ORCA agent models` to find the installed agent that has it, and use that agent.
 - If `worker-start` fails with a `failedStage`, do not rerun it; open the
   `recovery-and-cleanup` reference. Without a `failedStage` (such as
