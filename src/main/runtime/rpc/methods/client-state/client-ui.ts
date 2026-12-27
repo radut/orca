@@ -122,7 +122,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.mutateAgentLaunch',
     permission: 'settings-write',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: 'refused' },
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: AgentLaunchSettingsMutation,
     handler: async (params, { runtime }) => ({
       settings: await runtime.clientSettings.mutateAgentLaunch(params)
