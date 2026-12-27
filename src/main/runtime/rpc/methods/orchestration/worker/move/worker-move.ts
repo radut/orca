@@ -41,10 +41,11 @@ import { withMoveTargetRoom } from './worker-move-target-room'
 import { requireMoveCallerCoordinates } from './worker-move-caller'
 import { noteWorkerPlacedByMove, noteWorkerSuperseded } from './worker-superseded-hooks'
 import { refuseWhenWorkerFleetOff } from '../../../../../orchestration/federation/worker-fleet-switch'
+import { moveCallerContext, ownerMoveCaller } from './worker-move-coordinator'
 
 const SEAL_TIMEOUT_MS = 180_000
 
-type MoveParams = z.infer<typeof WorkerMoveParams>
+type MoveParams = z.infer<typeof WorkerMoveParams> & { from: string }
 export type WorkerMoveCaller = Pick<
   RpcContext,
   'runtime' | 'orchestrationMutation' | 'orchestrationCompatibilityEvidence' | 'orchestrationCaller'
@@ -60,7 +61,8 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
     share: 'not-shared',
     callers: { phone: 'refused', teammate: 'refused' },
     params: WorkerMoveParams,
-    handler: async (params, ctx) => {
+    handler: async (declared, ctx) => {
+      const params = { ...declared, from: declared.from ?? ownerMoveCaller(ctx, declared.dispatch) }
       if (params.lost) {
         await requireLostSource(ctx, params.dispatch)
         return moveWorker(params, ctx, 'resuming')
@@ -70,7 +72,11 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
         await import('../../../../../orchestration/fleet-dashboard/queued-moves/queued-move-queue')
       return moveOrQueue(ctx.runtime, params, {
         run: () => moveWorker(params, ctx, 'moving'),
-        authorize: () => requireMoveCallerCoordinates(ctx, params.dispatch, params.from),
+        // A person, checked by ownerMoveCaller.
+        authorize: () =>
+          declared.from === undefined
+            ? undefined
+            : requireMoveCallerCoordinates(ctx, params.dispatch, declared.from),
         startRunner: () => startQueuedMoveRunner(ctx.runtime)
       })
     }
@@ -109,6 +115,7 @@ export async function moveWorker(
     kind === 'resuming' ? 'Resuming a lost worker' : 'Moving a worker'
   )
   const source = describeSource(runtime, params.dispatch)
+  const acting = await moveCallerContext(ctx, params.from)
   const target =
     params.to === MOVE_TO_HERE ? null : await runtime.resolveOrchestrationWorkerServer(params.to)
   const targetKey = target?.environmentId ?? MOVE_TO_HERE
@@ -124,7 +131,7 @@ export async function moveWorker(
     const move = takeMove(runtime, source, params.dispatch, kind, targetKey)
     movesInFlight.add(source.taskId)
     try {
-      return await runMove(ctx, params, kind, { source, target, move })
+      return await runMove(acting, params, kind, { source, target, move })
     } finally {
       movesInFlight.delete(source.taskId)
     }
