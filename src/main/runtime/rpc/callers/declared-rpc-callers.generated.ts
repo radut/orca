@@ -2548,10 +2548,6 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'projectHostSetup.update': { phone: 'refused', teammate: 'refused' },
   'reference.find': { phone: 'refused', teammate: 'refused' },
   'reference.list': { phone: 'refused', teammate: 'refused' },
-  'relayClient.certPut': { phone: 'refused', teammate: 'refused' },
-  'relayClient.csr': { phone: 'refused', teammate: 'refused' },
-  'relayClient.reset': { phone: 'refused', teammate: 'refused' },
-  'relayClient.toolConfig': { phone: 'refused', teammate: 'refused' },
   'repo.add': { phone: 'execution-host', teammate: 'refused' },
   'repo.addRemote': { phone: 'refused', teammate: 'refused' },
   'repo.baseRefDefault': {

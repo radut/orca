@@ -1,3 +1,4 @@
+import type { FederationLeasesHost } from '../federation-leases-host'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import {
   listEnvironments,
@@ -9,6 +10,7 @@ import {
   runAfterRuntimeEnvironmentRemoval
 } from '../../environments/catalog/runtime-environment-removal-hooks'
 import type { OrchestrationDb } from '../db/orchestration-db'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import { readServerLease } from '../db/federation/federation-lease-store'
 import { endHostDrain } from '../db/hosts/host-drain-store'
 import { clearFleetRole } from '../db/hosts/host-fleet-role-store'
@@ -27,10 +29,7 @@ import { coordinatorWorkerTunnels } from '../worker-join/coordinator-worker-tunn
 import { forgetParkedPod } from '../worker-join/pool-manager/parked-pool-pods'
 import { forgetHostLease } from './host-liveness-hooks'
 
-export type RetireRuntime = {
-  getOrchestrationDb(): OrchestrationDb
-  getFederationLeases?: () => unknown
-}
+export type RetireRuntime = Pick<OrcaRuntimeService, 'getOrchestrationDb'> & FederationLeasesHost
 
 export type FleetHostRetirement = {
   reason: HostRemovedReason

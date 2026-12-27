@@ -1,3 +1,4 @@
+import type { FederationLeasesHost } from '../../federation-leases-host'
 import { createHash } from 'node:crypto'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { OrchestrationError } from '../../orchestration-error'
@@ -23,6 +24,7 @@ export type RemoteOwnedRuntime = Pick<
   | 'getRuntimeId'
   | 'notifyMessageArrived'
 > &
+  FederationLeasesHost &
   Partial<Pick<OrcaRuntimeService, 'coordinatorApprovalsEnabled'>>
 
 /**
