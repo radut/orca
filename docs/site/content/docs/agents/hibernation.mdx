@@ -51,6 +51,19 @@ Resume also reuses the launch command, arguments, and private environment captur
 
 If the agent CLI can't resume the session for any reason (the transcript was deleted, the provider rotated the session ID), the terminal opens to a fresh prompt and the previous transcript stays available under the agent's session history.
 
+## Programs that declare their own resume command
+
+Orca also honours the [Program Resume Protocol (OSC 7577)](https://superlogical.com/rex/docs/build/program-resume). Each terminal pane gets a private `OSC7577_TOKEN` in its environment. A program that supports the protocol (for example pi, Hermes, omp, Crush, or a few lines of Neovim config) uses it to sign the command that resumes it. Orca saves the latest signed command for that pane.
+
+When the pane comes back on a fresh shell after a restart, reboot, or worktree wake, Orca prints the command and then runs it in the folder the program reported. This is the same way Orca already resumes the agents listed above.
+
+- **Agents win.** An agent Orca resumes itself takes the pane, and the saved command is skipped.
+- **Untrusted text can't plant a command.** Output from `cat`, logs, or a remote session that doesn't hold the pane's token is ignored. So is a signed report older than about a minute. Reports over 2048 bytes or 64 arguments are ignored too.
+- **The record clears** when the program sends an empty or `clear=1` report, or when the shell shows its next prompt.
+- **Same host only.** An SSH pane resumes on the same SSH host, and the token is handed to the remote shell Orca starts there. A command saved on one host never runs on another.
+- **How it runs.** Arguments are quoted for the pane's shell. On POSIX shells the command runs through `command`, so aliases and shell functions can't shadow the program. If the saved folder no longer exists, the command doesn't run.
+- **Root.** When Orca runs as root, it sets no token and resumes nothing.
+
 ## Limitations
 
 Only the listed resumable agents hibernate. Cursor CLI, Hermes, Copilot, Trae, and other non-resumable terminals are left running.
