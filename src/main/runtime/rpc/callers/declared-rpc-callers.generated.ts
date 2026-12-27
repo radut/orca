@@ -2628,6 +2628,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'terminal.codeBlockRunSupport': { phone: 'execution-host', teammate: 'refused' },
   'terminal.create': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none', homeTabs: 'ownWorkspace' }
@@ -2685,6 +2686,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'terminal.restartAgent': { phone: 'execution-host', teammate: 'refused' },
   'terminal.restoreFit': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'terminal.reveal': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'always' } },
+  'terminal.runCodeBlock': { phone: 'execution-host', teammate: 'refused' },
   'terminal.send': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
   'terminal.setAutoRestoreFit': { phone: 'paired-desktop', teammate: 'refused' },
   'terminal.setDisplayMode': {
