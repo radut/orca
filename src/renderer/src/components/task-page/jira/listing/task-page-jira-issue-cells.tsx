@@ -13,7 +13,7 @@ import {
 } from './jira-list-columns'
 import { getJiraPriorityTone } from './task-page-jira-status-tone'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { DATE_TIME_NUMERIC } from '../../../../../../shared/i18n/regional-date-time-format'
+import { DATE_TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 const MUTED_CELL = 'block truncate text-[12px] text-muted-foreground'
 

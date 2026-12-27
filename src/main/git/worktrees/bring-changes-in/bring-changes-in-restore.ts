@@ -1,7 +1,7 @@
 import { lstat, readdir, readlink, rm, rmdir } from 'node:fs/promises'
 import path from 'node:path'
 import { findPathsInTheWay, firstLine, pathOccupied, type GitRun } from './bring-changes-in-git'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** What one `read-tree -m -u` may write in the main checkout, captured before it runs. */
 export type CheckoutWriteScope = {

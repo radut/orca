@@ -10,10 +10,10 @@ import {
   ORCA_UI_FILE_MAX_LENGTH,
   orcaUiIssue,
   type OrcaUiIssue
-} from '../../../../../../shared/native-chat/cards/orca-ui-block'
-import { orcaUiBlockView } from '../../../../../../shared/native-chat/cards/orca-ui-chat-surfaces'
-import type { OrcaUiSurface } from '../../../../../../shared/native-chat/cards/orca-ui-surface'
-import { orcaUiRootScope } from '../../../../../../shared/native-chat/cards/orca-ui-resolve'
+} from '#shared/native-chat/cards/orca-ui-block'
+import { orcaUiBlockView } from '#shared/native-chat/cards/orca-ui-chat-surfaces'
+import type { OrcaUiSurface } from '#shared/native-chat/cards/orca-ui-surface'
+import { orcaUiRootScope } from '#shared/native-chat/cards/orca-ui-resolve'
 import { NativeChatFollowUpSendContext } from '../../messages/follow-up/native-chat-follow-up-send'
 import { useNativeChatLinkClick } from '../../links/actions/native-chat-link-click-context'
 import {

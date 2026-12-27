@@ -29,7 +29,7 @@ import {
   type NativeChatTurnDiffFile
 } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import { visibleWithOverflow } from '../../../../../../shared/list-overflow'
-import { AGENT_SESSION_TURN_UNDO_MAX_FILES } from '../../../../../../shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
+import { AGENT_SESSION_TURN_UNDO_MAX_FILES } from '#shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
 import { NativeChatTurnUndoContext } from './turn-undo/native-chat-turn-undo-context'
 import { NativeChatTurnUndoButton } from './turn-undo/NativeChatTurnUndoButton'
 import {

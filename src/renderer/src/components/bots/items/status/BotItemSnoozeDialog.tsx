@@ -32,7 +32,7 @@ import {
 } from '../../../../../../shared/bots/items/bot-item-snooze'
 import { formatBotItemSnoozeTime } from './bot-item-snooze-time'
 import { useBotItemOffline } from '../bot-item-offline-context'
-import { CLOCK_TIME } from '../../../../../../shared/i18n/regional-date-time-format'
+import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'
 
 const rowClass =
   'flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50'

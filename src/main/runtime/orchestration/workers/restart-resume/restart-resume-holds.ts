@@ -1,7 +1,7 @@
 // The workers a restart resume holds: each reopens or binds once, and ends bound or given up.
 
 import { paneIdentityKey } from '../../../../../shared/workspace-layout/stable-pane-id'
-import type { WorkerAccountGrantRefValue } from '../../../../../shared/orchestration/worker-accounts/worker-account-grant'
+import type { WorkerAccountGrantRefValue } from '#shared/orchestration/worker-accounts/worker-account-grant'
 import { continueResumedWorker } from './resumed-worker-continue'
 import type { TerminalWorkerRestartResumeDeps } from './restart-resume-deps'
 import {

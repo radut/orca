@@ -1,11 +1,11 @@
 import type React from 'react'
 import { useId } from 'react'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
   DEFAULT_NATIVE_CHAT_LOW_MEMORY_HOLD_MIB,
   NATIVE_CHAT_LOW_MEMORY_HOLD_CHOICES,
   NATIVE_CHAT_LOW_MEMORY_HOLD_OFF
-} from '../../../../../shared/native-chat/settings/native-chat-low-memory-hold'
+} from '#shared/native-chat/settings/native-chat-low-memory-hold'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { uiNumberFormat } from '@/i18n/ui-intl-formatters'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select'

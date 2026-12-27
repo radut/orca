@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import '../../appearance/native-chat-appearance.css'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { NativeChatFollowUpSendContext } from '../../messages/follow-up/native-chat-follow-up-send'
 import { NativeChatCardBlock } from './NativeChatCardBlock'
 import { NativeChatCardsContext, useOrcaUiChatCards } from './native-chat-cards-context'

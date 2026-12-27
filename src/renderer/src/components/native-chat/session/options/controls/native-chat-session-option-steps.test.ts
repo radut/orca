@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { SessionOptionDescriptor } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
-import type { AgentChatPermissionMode } from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+import type { SessionOptionDescriptor } from '#shared/native-chat/input/native-chat-session-options'
+import type { AgentChatPermissionMode } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import { nextChatModeStop, steppedEffortLevel } from './native-chat-session-option-steps'
 
 function select(

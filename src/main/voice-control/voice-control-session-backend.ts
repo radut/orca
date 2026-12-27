@@ -5,7 +5,7 @@ import type {
   VoiceScreenSnapshot,
   VoiceUiAction,
   VoiceUiActionResult
-} from '../../shared/voice-control-types'
+} from '#shared/voice-control-types'
 import type { VoiceAgentDispatchDeps, VoiceAgentLaunchDeps } from './voice-control-agent-dispatch'
 import { startVoiceAgentInWorktree } from './voice-control-agent-tool-dispatch'
 import type { RealtimeResponseGate } from './realtime-response-gate'
@@ -30,9 +30,9 @@ import {
 import type { VoiceTranscriptEntry } from './voice-control-transcript-log'
 import { VoiceControlWorkLedger } from './voice-control-work-ledger'
 import { OnDemandWatchdogTimer } from './voice-control-watchdog'
-import type { RuntimeWorktreePsSummary } from '../../shared/worktree/catalog/runtime-worktree-contracts'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
-import { errorMessage } from '../../shared/errors/error-message'
+import type { RuntimeWorktreePsSummary } from '#shared/worktree/catalog/runtime-worktree-contracts'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { errorMessage } from '#shared/errors/error-message'
 
 /**
  * The live-session backend: the coordinator's orchestration run, reply pump, voice

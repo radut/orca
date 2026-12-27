@@ -1,5 +1,5 @@
 import type { JSONContent } from '@tiptap/react'
-import type { HostSessionNoteReference } from '../../../../../../shared/orchestration/mailbox/orchestration-host-session-notes'
+import type { HostSessionNoteReference } from '#shared/orchestration/mailbox/orchestration-host-session-notes'
 
 const AGENT_REFERENCE_NODE = 'nativeChatAgentReference'
 

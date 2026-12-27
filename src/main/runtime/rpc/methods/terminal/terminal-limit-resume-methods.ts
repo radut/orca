@@ -2,7 +2,7 @@ import { defineMethod } from '../../core'
 import {
   TerminalLimitResumePaneParams,
   TerminalLimitResumesParams
-} from '../../../../../shared/terminal/limit-resume/terminal-limit-resume'
+} from '#shared/terminal/limit-resume/terminal-limit-resume'
 
 /** Usage-limited terminal agents this host resumes at reset, and a person's cancel or resume now. */
 export const TERMINAL_LIMIT_RESUME_METHODS = [

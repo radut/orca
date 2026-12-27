@@ -1,4 +1,4 @@
-import type { AgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
+import type { AgentSandboxPolicy } from '#shared/agent-launch/sandbox/agent-sandbox-policy'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { isRepoHidden } from '../../../shared/project/catalog/hidden-projects'
 import type { Repo } from '../../../shared/repository/repo-types'

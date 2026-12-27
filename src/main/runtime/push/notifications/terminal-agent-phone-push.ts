@@ -32,7 +32,7 @@ import type {
   NotificationDispatchRequest,
   NotificationSettings
 } from '../../../../shared/notifications/notification-settings-types'
-import { isPaneKeyTabNotificationMuted } from '../../../../shared/notifications/tab-notification-mute'
+import { isPaneKeyTabNotificationMuted } from '#shared/notifications/tab-notification-mute'
 import { buildNotificationOptions } from '../../../notifications/notification-options'
 import type { MobileNotificationDispatchEvent } from './runtime-mobile-notification-controller'
 import { TerminalAgentTurnNews } from './terminal-agent-turn-news'

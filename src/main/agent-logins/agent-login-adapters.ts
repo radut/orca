@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import type {
   AgentLoginSwitchReach,
   AgentLoginUnsupportedReason
-} from '../../shared/agent-logins/agent-login-slot-types'
+} from '#shared/agent-logins/agent-login-slot-types'
 import {
   readUserClaudeConfigDir,
   resolveClaudeDefaultHome

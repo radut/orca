@@ -21,7 +21,7 @@ import type {
 } from '../../../providers/accounts/automatic-switch-adapter'
 import { isHostAccountCoolingDown } from '../../../../shared/agent-accounts/next-account-in-order'
 import type { AutomaticSwitchLimitReachedDeduper } from '../../../telemetry/automatic-account-switch-limit-telemetry'
-import type { TerminalLimitResume } from '../../../../shared/terminal/limit-resume/terminal-limit-resume'
+import type { TerminalLimitResume } from '#shared/terminal/limit-resume/terminal-limit-resume'
 import type { TerminalLimitResumeDeps } from './terminal-limit-resume-plan'
 import type { AutomaticPaneMover } from '../../session-lifecycle/projection/automatic-pane-move'
 

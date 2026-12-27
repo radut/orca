@@ -2,7 +2,7 @@
 import type {
   AgentLoginSlotView,
   AgentLoginSlotsState
-} from '../../shared/agent-logins/agent-login-slot-types'
+} from '#shared/agent-logins/agent-login-slot-types'
 import type { AgentLoginAdapter } from './agent-login-adapters'
 import { AGENT_LOGIN_MANUAL_AGENTS } from './agent-login-manual-agents'
 import { earliestAgentLoginReset } from './agent-login-catalog'

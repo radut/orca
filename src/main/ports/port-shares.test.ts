@@ -7,7 +7,7 @@ import {
   setPortShareHostKey,
   sharePort
 } from './port-shares'
-import { parsePortShareLink } from '../../shared/workspace/ports/port-share-link'
+import { parsePortShareLink } from '#shared/workspace/ports/port-share-link'
 
 class FakeSocket extends EventEmitter {
   destroyed = false

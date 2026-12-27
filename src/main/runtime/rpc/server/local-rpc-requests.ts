@@ -10,7 +10,7 @@ import type { ClientAdmission } from './client-admission'
 import type { LongPollAdmission } from './long-poll-admission'
 import { classifyRuntimeLongPoll } from './runtime-rpc-long-poll'
 import { LOCAL_JSON_STREAM_METHODS } from './runtime-rpc-local-json-streams'
-import { isEndResult } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-protocol'
+import { isEndResult } from '#shared/remote-runtime/control/remote-runtime-shared-control-protocol'
 
 // Short calls that stop on disconnect without long-poll keepalives or admission slots.
 const DISCONNECT_FORWARDED_METHODS = new Set([

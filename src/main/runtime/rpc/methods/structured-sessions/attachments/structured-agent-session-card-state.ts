@@ -1,10 +1,10 @@
-import { SHARE_BY_SESSION } from '../../../../../../shared/bots/sharing/bot-share-rpc-methods'
+import { SHARE_BY_SESSION } from '#shared/bots/sharing/bot-share-rpc-methods'
 import {
   ReadCardStatesParams,
   WriteCardStateParams,
   type AgentSessionReadCardStatesResult,
   type AgentSessionWriteCardStateResult
-} from '../../../../../../shared/rpc-contract/structured-agent-session/agent-session-card-state-params'
+} from '#shared/rpc-contract/structured-agent-session/agent-session-card-state-params'
 import { defineMethod } from '../../../core'
 import { requireInstalledStructuredHost } from '../creation/structured-agent-session-gate'
 

@@ -13,7 +13,7 @@ import {
   GITLAB_MR_INVOLVEMENT_UPDATE_REQUIRED_MESSAGE
 } from '../../../../../shared/source-control/runtime/source-control-runtime-capabilities'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { DATE_NUMERIC } from '../../../../../shared/i18n/regional-date-time-format'
+import { DATE_NUMERIC } from '#shared/i18n/regional-date-time-format'
 export function TaskPageGitLabItemList({
   groups
 }: {

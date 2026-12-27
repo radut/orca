@@ -37,8 +37,8 @@ import type { RuntimeHost, RuntimeHostDeps } from './runtime-host-contract'
 import { readRuntimeStatus } from './runtime-status-read'
 import type { RuntimeKey } from './runtime-key'
 import type { RuntimeStore } from './runtime-store-contract'
-import { resolveTuiAgentLaunchArgs } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
-import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
+import { resolveTuiAgentLaunchArgs } from '#shared/agent-launch/choices/tui-agent-launch-defaults'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 
 export class RuntimeHostPart implements RuntimeHost {
   readonly runtimeId = randomUUID()

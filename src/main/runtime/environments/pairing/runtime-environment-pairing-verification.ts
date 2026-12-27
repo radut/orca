@@ -31,7 +31,7 @@ import {
 
 import { resolveBootstrapPairing } from './bootstrap-pairing-resolve'
 import { isManagedFeatureSwitchOn } from '../../../orca-profiles/managed-policy/managed-policy-state'
-import { MANAGED_FEATURE_REFUSALS } from '../../../../shared/orca-profiles/orca-managed-feature-refusals'
+import { MANAGED_FEATURE_REFUSALS } from '#shared/orca-profiles/orca-managed-feature-refusals'
 
 type VerifyAndAddRuntimeEnvironmentArgs = {
   name: string

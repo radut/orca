@@ -1,7 +1,7 @@
 import { dirname } from 'node:path'
 import { liveLoginDigest } from './agent-login-live-file'
 import type { AgentLoginSlotService } from './agent-login-slot-service'
-import type { UsageReadingAccount } from '../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { UsageReadingAccount } from '#shared/agent-usage/rate-limits/rate-limit-types'
 
 type LinkedUsageSource =
   | { kind: 'ready'; home: string; account: UsageReadingAccount }

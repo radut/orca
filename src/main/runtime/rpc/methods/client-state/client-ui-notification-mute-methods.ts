@@ -1,7 +1,7 @@
 import {
   UiSetTabNotificationMuted,
   UiSetWorkspaceNotificationMuted
-} from '../../../../../shared/rpc-contract/client-ui/client-ui-notification-mute-params'
+} from '#shared/rpc-contract/client-ui/client-ui-notification-mute-params'
 import { defineMethod } from '../../core'
 import { uiForCaller } from './client-ui-for-caller'
 

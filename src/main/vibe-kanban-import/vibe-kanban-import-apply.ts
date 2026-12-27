@@ -1,17 +1,17 @@
-import type { Repo } from '../../shared/repository/repo-types'
-import type { WorktreeMeta } from '../../shared/worktree/meta-types'
-import type { OrcaHooks, RepoHookSettings } from '../../shared/workspace-setup/orca-yaml-hook-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { WorktreeMeta } from '#shared/worktree/meta-types'
+import type { OrcaHooks, RepoHookSettings } from '#shared/workspace-setup/orca-yaml-hook-types'
 import {
   buildImportedHookSettings,
   hasEffectiveSetupCommand
-} from '../../shared/workspace-setup/setup-script-import-hook-settings'
-import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
+} from '#shared/workspace-setup/setup-script-import-hook-settings'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import type {
   VibeKanbanImportPreview,
   VibeKanbanImportWorkspace
-} from '../../shared/vibe-kanban-import/vibe-kanban-import-plan'
-import type { VibeKanbanImportResult } from '../../shared/vibe-kanban-import/vibe-kanban-import-result'
-import { errorMessage } from '../../shared/errors/error-message'
+} from '#shared/vibe-kanban-import/vibe-kanban-import-plan'
+import type { VibeKanbanImportResult } from '#shared/vibe-kanban-import/vibe-kanban-import-result'
+import { errorMessage } from '#shared/errors/error-message'
 
 type CardMeta = Pick<
   WorktreeMeta,

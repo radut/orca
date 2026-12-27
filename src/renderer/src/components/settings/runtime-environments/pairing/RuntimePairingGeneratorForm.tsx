@@ -9,7 +9,7 @@ import type { RuntimePairingIntent, RuntimePairingInterface } from './runtime-pa
 import type { RuntimePairingLinkExpiry } from './use-runtime-pairing-link-expiry'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { CLOCK_TIME } from '../../../../../../shared/i18n/regional-date-time-format'
+import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'
 
 type RuntimePairingGeneratorFormProps = {
   intent: RuntimePairingIntent

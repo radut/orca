@@ -7,14 +7,14 @@ import { useHostAccountsSnapshot } from '@/runtime/provider-accounts/observation
 import { getClaudeAccountLabel } from '@/lib/provider-accounts/claude-account-label'
 import { useProviderAccountList } from '@/components/status-bar/accounts/use-provider-account-list'
 import { paneClaudeAccountOwner } from '../../host-state/terminal-pane-claude-target'
-import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
-import { normalizeAgentProviderSession } from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
+import { normalizeAgentProviderSession } from '#shared/agent-session/lifecycle/agent-session-resume'
 import {
   claudePaneLogin,
   resolveClaudePaneFolder,
   type ClaudePaneLogin
-} from '../../../../../../shared/agent-accounts/claude/claude-pane-account-folder'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/agent-accounts/claude/claude-pane-account-folder'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 const LOCAL: RuntimeClientTarget = { kind: 'local' }
 const EMPTY = emptyClaudeAccountsState()

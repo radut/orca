@@ -4,7 +4,7 @@ import type {
   BrowserCookieCopyResult,
   BrowserCookieDeleteResult,
   BrowserCookie
-} from '../../../../shared/browser/runtime/runtime-browser-cookie-contracts'
+} from '#shared/browser/runtime/runtime-browser-cookie-contracts'
 import { agentBrowserCookieSetArguments } from '../protocol/agent-browser-cookie-set-arguments'
 import { sendGuestCdpCommand } from '../../cdp/debugger/guest-cdp-command'
 import { assertClipboardTextWriteWithinLimitWithYield } from '../../../../shared/clipboard/clipboard-text'

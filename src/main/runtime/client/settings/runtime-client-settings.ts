@@ -41,7 +41,7 @@ import { projectSourceControlLaunchRecipes } from './runtime-client-source-contr
 import * as hookReconcile from './runtime-client-settings-hook-reconcile'
 import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
 import { trackAutomaticAccountSwitchingSettingUpdate } from '../../../telemetry/automatic-account-switch-limit-telemetry'
-import { projectHostChatPreferences } from '../../../../shared/settings/host-chat-preferences'
+import { projectHostChatPreferences } from '#shared/settings/host-chat-preferences'
 import {
   withheldSharingSettings,
   type RuntimeSharingServicePresence

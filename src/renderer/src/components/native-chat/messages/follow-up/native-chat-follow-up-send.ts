@@ -1,5 +1,5 @@
 import { createContext, useLayoutEffect, useMemo, useRef } from 'react'
-import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import { completeNativeChatStructuredUserAction } from '../../composer/submit/native-chat-structured-user-action'
 import type { NativeChatStructuredComposerTransport } from '../../composer/submit/native-chat-structured-composer-transport'
 import type { StructuredAgentSessionSendOutcome } from '../../../../lib/agent-session/messaging/structured-delivery/structured-agent-session-send-runtime'

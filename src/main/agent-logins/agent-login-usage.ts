@@ -3,8 +3,8 @@ import type {
   ProviderRateLimits,
   RateLimitState,
   RateLimitWindow
-} from '../../shared/agent-usage/rate-limits/rate-limit-types'
-import type { AgentLoginUsageWindow } from '../../shared/agent-logins/agent-login-slot-types'
+} from '#shared/agent-usage/rate-limits/rate-limit-types'
+import type { AgentLoginUsageWindow } from '#shared/agent-logins/agent-login-slot-types'
 
 export type AgentLoginReading = {
   windows: AgentLoginUsageWindow[]

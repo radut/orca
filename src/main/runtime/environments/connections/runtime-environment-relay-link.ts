@@ -31,7 +31,7 @@ import { isRuntimeEnvironmentManuallyDisconnected } from '../connectivity/runtim
 import { sharedHostOneLinkOn } from '../../../bots/team-share/shared-host-one-link-switch'
 import { pairedRuntimeConnectionIdentity } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { isManagedFeatureSwitchOn } from '../../../orca-profiles/managed-policy/managed-policy-state'
-import { MANAGED_FEATURE_REFUSALS } from '../../../../shared/orca-profiles/orca-managed-feature-refusals'
+import { MANAGED_FEATURE_REFUSALS } from '#shared/orca-profiles/orca-managed-feature-refusals'
 
 // Test-only Relay pairings keep their resume credential for this app run; a restart pairs again.
 const entries = new Map<string, SharedHostLinkEntry>()

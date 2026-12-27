@@ -1,5 +1,5 @@
-import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
-import { resolveHostOwnedSetting } from '../../../../shared/settings/host-owned-settings'
+import type { AgentSessionStatusSummary } from '#shared/agent-session/agent-session-wire'
+import { resolveHostOwnedSetting } from '#shared/settings/host-owned-settings'
 import type { RuntimeHost } from '../../construction/runtime-host-contract'
 import type { RuntimeOrchestration } from '../../orchestration/runtime-orchestration-contract'
 import type { UsageLimitHandOff } from './usage-limit-hand-off'

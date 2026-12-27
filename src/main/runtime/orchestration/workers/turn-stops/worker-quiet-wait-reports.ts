@@ -1,5 +1,5 @@
-import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import { agentBackgroundWait } from '../../../../../shared/agent-status/lifecycle/agent-background-wait'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
+import { agentBackgroundWait } from '#shared/agent-status/lifecycle/agent-background-wait'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { ChatWorkerRunLiveness } from './chat-worker-error-escalation'
 import { heldTurnFinished } from './chat-worker-background-wake'

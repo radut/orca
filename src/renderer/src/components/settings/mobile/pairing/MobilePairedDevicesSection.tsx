@@ -6,7 +6,7 @@ import type { PairedMobileDevice } from '../../../mobile/paired-mobile-devices'
 import { LegacyEncryptionNotice } from '../../legacy-encryption-notice'
 import { SettingsGroupScrollRows } from '../../section-layout/SettingsGroup'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { DATE_NUMERIC } from '../../../../../../shared/i18n/regional-date-time-format'
+import { DATE_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 type MobilePairedDevicesSectionProps = {
   devices: readonly PairedMobileDevice[]

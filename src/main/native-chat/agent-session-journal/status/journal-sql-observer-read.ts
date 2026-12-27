@@ -11,7 +11,7 @@ import { latestRequestBoundary, usageLimitCutForBoundary } from '../journal-sql-
 import { readJournalSqlSignedOutContinue } from '../continuation/journal-sql-signed-out-continue'
 import { readJournalSqlGoalRows } from '../history/journal-sql-item-reads'
 import { readContextUsage } from '../history/journal-sql-context-usage'
-import { selectStructuredAgentContextUsage } from '../../../../shared/agent-session/conversation-context/structured-agent-session-context-usage'
+import { selectStructuredAgentContextUsage } from '#shared/agent-session/conversation-context/structured-agent-session-context-usage'
 import { agentSessionThreadGoalStartsTurns } from '../../../../shared/agent-session/thread-goals/agent-session-thread-goal'
 
 // Agents that report context use stamp nearly every turn; this many bare turns means one that reports none.

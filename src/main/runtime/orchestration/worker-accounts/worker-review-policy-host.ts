@@ -1,5 +1,5 @@
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
-import type { WorkerAccountAgent } from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
+import type { WorkerAccountAgent } from '#shared/orchestration/worker-accounts/worker-account-grant'
 import {
   WorkerReviewPolicy,
   type WorkerReviewPolicyValue

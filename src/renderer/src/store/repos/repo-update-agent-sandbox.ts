@@ -1,4 +1,4 @@
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 
 /** A host from before agent sandboxes drops the field; showing it on would overstate protection. */
 export function agentSandboxUpdateDropped(

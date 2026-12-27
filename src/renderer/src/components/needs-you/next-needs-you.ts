@@ -24,10 +24,10 @@ import {
 } from '@/components/activity/threads/activity-thread-projection'
 import type { AgentPaneThread } from '@/components/activity/threads/activity-thread-types'
 import { createActivityThreadActions } from '@/components/activity/thread-list/activity-thread-actions'
-import type { Bot } from '../../../../shared/bot-types'
-import type { BotItem } from '../../../../shared/bots/items/bot-items'
-import type { BotItemsListRead } from '../../../../shared/bots/items/bot-item-schema'
-import { nextNeedsYou } from '../../../../shared/needs-you/needs-you-queue'
+import type { Bot } from '#shared/bot-types'
+import type { BotItem } from '#shared/bots/items/bot-items'
+import type { BotItemsListRead } from '#shared/bots/items/bot-item-schema'
+import { nextNeedsYou } from '#shared/needs-you/needs-you-queue'
 
 export type DesktopNeedsYouEntry =
   | { kind: 'agent'; key: string; since: number; thread: AgentPaneThread }

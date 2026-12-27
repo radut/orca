@@ -1,4 +1,4 @@
-import type { OpenAiRealtimeVoice, VoiceTranscriptEntry } from '../../shared/voice-control-types'
+import type { OpenAiRealtimeVoice, VoiceTranscriptEntry } from '#shared/voice-control-types'
 import { formatVoiceRosterForInstructions, type VoiceRosterEntry } from './voice-control-roster'
 
 /**

@@ -10,7 +10,7 @@ import { partyReadsMail } from '../../addressing/role-mailbox-reader'
 import { authenticatedTeammateSender } from './teammate-sender-identity'
 import { admitRelayedTeammate } from './relayed-teammate-admission'
 import type { SendRecipientWarning } from '../../../rpc/methods/orchestration/messaging/send-recipient-warning'
-import { replySubject } from '../../../../../shared/orchestration/mailbox/reply-subject'
+import { replySubject } from '#shared/orchestration/mailbox/reply-subject'
 import type { SendParams } from '../../../rpc/methods/orchestration/messaging/send-params'
 
 /** The payload key of a worker's mail to a teammate on another host, which a server queues home. */

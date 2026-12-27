@@ -6,7 +6,7 @@ import {
 import { getRemoteRunLink } from '../../runtime/orchestration/db/remote-owned/remote-run-links'
 import { stopRemoteWorker } from '../../runtime/orchestration/federation/remote-owned/remote-owned-stop'
 import { stillLost } from '../../runtime/rpc/methods/orchestration/worker/move/resume-candidates'
-import type { ResolvedRunSessionClose } from '../../../shared/automations/history/automation-run-session'
+import type { ResolvedRunSessionClose } from '#shared/automations/history/automation-run-session'
 
 /** How a fleet run ended, as its owner's run history records it. */
 export type FleetRunOutcome =

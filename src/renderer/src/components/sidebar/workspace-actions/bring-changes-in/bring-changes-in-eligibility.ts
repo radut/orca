@@ -1,8 +1,8 @@
 import { basename } from '@/lib/path'
-import { isWslUncPath } from '../../../../../../shared/file-access/wsl-paths'
-import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import { isWslUncPath } from '#shared/file-access/wsl-paths'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
 
 /** The main checkout a task workspace can bring its changes into, or null where the action is hidden. */
 export function bringChangesInMainCheckout(

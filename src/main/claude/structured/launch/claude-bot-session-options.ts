@@ -1,5 +1,5 @@
 import type { Options as ClaudeAgentSdkOptions } from '@anthropic-ai/claude-agent-sdk'
-import { withSharedInstructions } from '../../../../shared/agent-instructions/shared-instructions'
+import { withSharedInstructions } from '#shared/agent-instructions/shared-instructions'
 import { claudeServerConfigs } from '../../../bots/tools/bot-tools-claude'
 import { botToolsOffInstruction } from '../../../bots/tools/bot-launch-tools'
 import { NATIVE_CHAT_CARDS_POINTER } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'

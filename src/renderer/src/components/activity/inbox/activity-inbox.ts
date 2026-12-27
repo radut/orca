@@ -1,6 +1,6 @@
 // Activity as an inbox (app rail on): it lists what is addressed to you, requests only you can move and
 // outcomes, read or not, until you clear them; never work that is merely running. Live progress stays on workspace cards.
-import { isAgentPaneSetAside } from '../../../../../shared/agent-status/presentation/agent-snooze'
+import { isAgentPaneSetAside } from '#shared/agent-status/presentation/agent-snooze'
 import type { AppState } from '@/store/types'
 import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import type { Bot } from '../../../../../shared/bot-types'

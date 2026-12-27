@@ -2,7 +2,7 @@ import type {
   ClaudePermissionList,
   ClaudeSettingsEditError,
   ClaudeSettingsScope
-} from '../../../../../../shared/claude-settings/claude-settings-document'
+} from '#shared/claude-settings/claude-settings-document'
 import type { Translate } from '@/i18n/use-translate'
 
 export function claudeSettingsScopeLabel(scope: ClaudeSettingsScope, t: Translate): string {

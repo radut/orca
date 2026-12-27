@@ -6,7 +6,7 @@ import {
   regionalDateTimeFormat,
   CLOCK_TIME,
   SHORT_MONTH_DAY_TIME
-} from '../../shared/i18n/regional-date-time-format'
+} from '#shared/i18n/regional-date-time-format'
 
 const MAX_SERVER_MESSAGE_LENGTH = 300
 

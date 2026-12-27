@@ -1,6 +1,6 @@
 import { appendFile, mkdir, readFile, rename, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import type { VoiceTranscriptEntry } from '../../shared/voice-control-types'
+import type { VoiceTranscriptEntry } from '#shared/voice-control-types'
 
 /**
  * The voice session's durable transcript: what the user said, what the coordinator said

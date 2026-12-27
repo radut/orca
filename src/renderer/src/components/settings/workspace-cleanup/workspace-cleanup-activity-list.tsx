@@ -4,8 +4,8 @@ import { Collapse } from '@/components/ui/collapse'
 import { toast } from 'sonner'
 import { Button } from '../../ui/button'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { errorMessage } from '../../../../../shared/errors/error-message'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { errorMessage } from '#shared/errors/error-message'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
@@ -27,7 +27,7 @@ import {
   WorkspaceCleanupWorkspaceLine,
   workspaceCleanupRowKey
 } from './workspace-cleanup-workspace-line'
-import { SHORT_MONTH_DAY_TIME } from '../../../../../shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY_TIME } from '#shared/i18n/regional-date-time-format'
 
 // A run can list up to 200 rows per group; past five they scroll at about five and a half rows.
 const CAPPED_GROUP =

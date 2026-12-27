@@ -8,7 +8,7 @@ import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent
 import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
 import { repoIsRemote } from '../../../../shared/agent-launch/startup/agent-launch-remote'
 import { getRepoSshConnectionId } from '../../../../shared/execution-host/execution-host'
-import { resolveDefaultTuiAgent } from '../../../../shared/agent-launch/choices/default-agent-settings'
+import { resolveDefaultTuiAgent } from '#shared/agent-launch/choices/default-agent-settings'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import {
   isTuiAgentEnabled,
