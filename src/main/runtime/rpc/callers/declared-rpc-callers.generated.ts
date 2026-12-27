@@ -2219,6 +2219,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.fleetEvents': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.fleetHostAway': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.fleetHostDrain': { phone: 'execution-host', teammate: 'refused' },
+  'orchestration.fleetHostMemory': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.fleetHostStopWorker': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.fleetHostUndrain': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.fleetHostUseAsWorker': { phone: 'execution-host', teammate: 'refused' },
