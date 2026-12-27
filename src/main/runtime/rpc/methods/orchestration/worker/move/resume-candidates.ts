@@ -1,6 +1,6 @@
 import { errorMessage } from '#shared/errors/error-message'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
 import { getTaskMoveGeneration } from '../../../../../orchestration/db/session-archive/session-archive-records'
@@ -38,7 +38,9 @@ export type ResumeHost = LeaseHost &
     OrcaRuntimeService,
     'listOrchestrationWorkerServers' | 'callOrchestrationWorkerServer' | 'showRepo'
   > & {
-    pickWorkerTarget?: (request: WorkerTargetRequest) => Promise<unknown>
+    parts?: {
+      orchestration?: { pickWorkerTarget?: (request: WorkerTargetRequest) => Promise<unknown> }
+    }
   }
 
 const PickedTargets = lazyZodSchema(() =>
@@ -72,10 +74,11 @@ export async function resumeCandidates(
   const exclude = canResumeOnSource(runtime, event.dispatchId, event.environmentId)
     ? []
     : [event.environmentId]
-  // Called as the runtime's method: placement's chooser reads its hosts through `this`.
-  const pick = runtime.pickWorkerTarget
+  const orchestration = runtime.parts?.orchestration
+  // Called as the part's method: placement's chooser reads its hosts through `this`.
+  const pick = orchestration?.pickWorkerTarget
     ? (request: WorkerTargetRequest): Promise<unknown> =>
-        Promise.resolve().then(() => runtime.pickWorkerTarget?.(request))
+        Promise.resolve().then(() => orchestration.pickWorkerTarget?.(request))
     : null
   const placed = pick ? await placementTargets(runtime, pick, event, exclude) : []
   const servers = await runtime.listOrchestrationWorkerServers().catch(() => [])

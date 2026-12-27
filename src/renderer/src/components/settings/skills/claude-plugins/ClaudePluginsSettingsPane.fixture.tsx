@@ -2,7 +2,7 @@ import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import type {
   ClaudeAvailablePlugin,
   ClaudePluginInventory
-} from '../../../../../../shared/claude-plugins/claude-plugin-manager-contract'
+} from '#shared/claude-plugins/claude-plugin-manager-contract'
 import { ClaudePluginsSettingsContent } from './ClaudePluginsSettingsPane'
 import type { ClaudePluginsController } from './use-claude-plugins'
 

@@ -1,4 +1,4 @@
-import type { BootstrapPairingProbe } from '../../../shared/remote-runtime/pairing/bootstrap-pairing-probe'
+import type { BootstrapPairingProbe } from '#shared/remote-runtime/pairing/bootstrap-pairing-probe'
 import type { RelayedWslHostMachine } from '../../../shared/remote-runtime/relay/relayed-wsl-host-view'
 import type {
   RendererStatusPublication,
@@ -221,17 +221,9 @@ export type RuntimeApi = {
     wslHosts?: WslHostsPreloadApi
   }
   wsl: {
-    isAvailable: () => Promise<boolean>
-    listDistros: () => Promise<string[]>
     /** wsl.exe refused this distro; true when the registry confirms it gone and main forgot it. */
     confirmUnregisteredDistro: (distro: string) => Promise<boolean>
     /** The `\\wsl.localhost\<distro>` spelling of a path on a drive mapped to a distro share; else null. */
     resolveMappedDrivePath: (path: string) => Promise<string | null>
-  }
-  pwsh: {
-    isAvailable: () => Promise<boolean>
-  }
-  gitBash: {
-    isAvailable: () => Promise<boolean>
   }
 }

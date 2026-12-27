@@ -1,5 +1,5 @@
-import type { AgentStopResult } from '../../../shared/agent-conversations/agent-conversation-contracts'
-import { structuredAgentSessionPayloadFingerprint } from '../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+import type { AgentStopResult } from '#shared/agent-conversations/agent-conversation-contracts'
+import { structuredAgentSessionPayloadFingerprint } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import type { RpcContext } from '../rpc/core'
 import {
   requireInstalledStructuredHost,
@@ -19,7 +19,7 @@ export async function stopAgentConversation(
     'Nothing was stopped.'
   )
   const host = await requireInstalledStructuredHost(ctx, sessionId)
-  const result = await host.cancel(structuredCallerFor(ctx), {
+  const result = await host.mutations.cancel(structuredCallerFor(ctx), {
     envelope: {
       sessionId,
       clientOperationId: mintAgentSessionOperationId(Date.now()),

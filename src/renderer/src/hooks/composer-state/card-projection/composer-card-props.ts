@@ -1,6 +1,5 @@
 import { composerSetupCardProps } from './composer-setup-card-props'
-import { resolveComposerAttachmentTarget } from '../attachments/composer-attachment-target'
-import { getAttachmentLabel } from '@/lib/workspace/creation/new-workspace'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { getQuickComposerCreateDisabled } from '@/lib/workspace/creation/new-workspace-create-gates'
 import type { ComposerGroups } from '../composer-groups'
 import { resolveComposerAgentRows } from './composer-agent-rows-target'
@@ -14,7 +13,7 @@ import { resolveExistingWorkspaceTarget } from '../workspace-target/existing-wor
 
 export function buildComposerCardProps(groups: ComposerGroups) {
   const { eligibleRepos, closeModal, onCreated } = groups.composerTargetStore
-  const { projectError } = groups.initialTargetState
+  const { projectError, selectedProjectGroup } = groups.initialTargetState
   const {
     ephemeralVmRecipeError,
     ephemeralVmRecipes,
@@ -36,6 +35,7 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     selectedRepo,
     selectedRepoConnectInProgress,
     selectedRepoConnectionId,
+    selectedRepoExecutionHostId,
     selectedRepoIsGit,
     selectedRepoProjectId,
     selectedRepoRequiresConnection,
@@ -44,12 +44,10 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     setSelectedEphemeralVmRecipeId
   } = groups.runtimeTargetSelection
   const {
-    attachmentPaths,
     linkedWorkItem,
     name,
     note,
     selectedRepoGitHubSourceContext,
-    setAttachmentPaths,
     setNote,
     smartNameJiraSourceContext
   } = groups.sourceContextState
@@ -81,7 +79,6 @@ export function buildComposerCardProps(groups: ComposerGroups) {
   const { sparseError, workspaceSeedName, sparsePresets, groupSetup } = groups.derivedComposerState
   const { onConnectSelectedProjectGroup, onConnectSelectedRepo } = groups.hostRuntimeEffects
   const { handleBranchNameOverrideChange, handleNameValueChange } = groups.sourceIdentityActions
-  const { handleAddAttachment } = groups.attachmentDropState
   const { handleFolderSourceRepoChange, handleProjectHostSetupChange, handleRepoChange } =
     groups.targetChangeActions
   const { handleProjectChange } = groups.projectTargetActions
@@ -99,8 +96,9 @@ export function buildComposerCardProps(groups: ComposerGroups) {
 
   const existingWorkspaceTarget = resolveExistingWorkspaceTarget(groups)
   const startsInExistingWorkspace = existingWorkspaceTarget.existingWorkspace !== null
-  const attachmentTarget = resolveComposerAttachmentTarget(groups)
-  const targetHostId = attachmentTarget.hostId
+  const targetHostId = selectedProjectGroup
+    ? getRepoExecutionHostId(selectedProjectGroup)
+    : selectedRepoExecutionHostId
   const existingBranchWorkspace =
     reuseSelectedBranch && reuseEligibleBranch && targetHostId
       ? selectWorktreesByRepo(useAppStore.getState())[repoId]?.find(
@@ -156,7 +154,7 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     onBranchNameOverrideChange: isProjectGroupTarget ? () => {} : handleBranchNameOverrideChange,
     parentWorktreeId: isProjectGroupTarget ? null : parentWorktreeId,
     onParentWorktreeIdChange: isProjectGroupTarget ? () => {} : setParentWorktreeId,
-    selectedRepoExecutionHostId: attachmentTarget.hostId,
+    selectedRepoExecutionHostId: targetHostId,
     selectedRepoProjectId: isProjectGroupTarget ? null : selectedRepoProjectId,
     onSmartGitHubItemSelect: handleSmartGitHubItemSelect,
     onSmartGitLabItemSelect: handleSmartGitLabItemSelect,
@@ -182,7 +180,7 @@ export function buildComposerCardProps(groups: ComposerGroups) {
         ? () => {
             if (
               activateAndRevealWorktree(existingBranchWorkspace.id, {
-                executionHostId: attachmentTarget.hostId ?? undefined,
+                executionHostId: targetHostId ?? undefined,
                 navigationIntent: 'user-open'
               }) !== false
             ) {
@@ -195,13 +193,6 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     showCreateMultiple: !isProjectGroupTarget,
     createMultiple,
     onCreateMultipleChange: setCreateMultiple,
-    attachmentPaths,
-    getAttachmentLabel,
-    // Quick create has no attachment display or launch-prompt destination.
-    onNativeFileDrop: undefined,
-    onAddAttachment: () => void handleAddAttachment(),
-    onRemoveAttachment: (pathValue) =>
-      setAttachmentPaths((current) => current.filter((currentPath) => currentPath !== pathValue)),
     linkedWorkItem,
     detectedAgentIds: isProjectGroupTarget ? folderDetectedAgentIds : detectedAgentIds,
     agentRows: resolveComposerAgentRows(groups),
@@ -214,7 +205,6 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     creating,
     baseBranch: isProjectGroupTarget ? undefined : baseBranch,
     onBaseBranchChange: isProjectGroupTarget ? () => {} : handleBaseBranchChange,
-    selectedRepoPath: attachmentTarget.path,
     selectedRepoConnectionId: isProjectGroupTarget
       ? folderTargetConnectionId
       : selectedRepoConnectionId,

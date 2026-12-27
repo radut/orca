@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { toast } from 'sonner'
-import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { ProviderRateLimits } from '#shared/agent-usage/rate-limits/rate-limit-types'
 import {
   isMonthlySpendCapProvider,
   monthlySpendCapFor,
   monthlySpendCapThreshold,
   monthlySpendCapWarningKey,
   shouldWarnMonthlySpendCap
-} from '../../../../../shared/agent-usage/display/monthly-spend-cap'
-import { formatApiSpendUsd } from '../../../../../shared/agent-usage/display/api-spend-format'
+} from '#shared/agent-usage/display/monthly-spend-cap'
+import { formatApiSpendUsd } from '#shared/agent-usage/display/api-spend-format'
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'

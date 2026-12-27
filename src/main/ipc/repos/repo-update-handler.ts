@@ -1,6 +1,6 @@
-import { normalizeAgentAccountPinUpdates } from '../../../shared/agent-accounts/agent-account-pin'
-import type { AgentAccountPinUpdates } from '../../../shared/agent-accounts/agent-account-pin'
-import type { AgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
+import { normalizeAgentAccountPinUpdates } from '#shared/agent-accounts/agent-account-pin'
+import type { AgentAccountPinUpdates } from '#shared/agent-accounts/agent-account-pin'
+import type { AgentSandboxPolicy } from '#shared/agent-launch/sandbox/agent-sandbox-policy'
 import type { BrowserWindow } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type { Store } from '../../persistence/loading-store/store'
@@ -28,7 +28,7 @@ import {
 import { prepareLocalWorktreeRootForRepo } from '../../workspaces/creation/worktree-root-preparation'
 import { commitProvenRepoKindChange } from '../../workspaces/catalog/folder-repo-git-conversion'
 import { normalizeDictationTerms } from '../../../shared/speech/dictation/dictation-dictionary'
-import { invalidateAuthorizedRootsCache } from '../worktrees/removal/registered-worktree-roots-cache'
+import { invalidateAuthorizedRootsCache } from '../../workspaces/authorized-roots/registered-worktree-roots-cache'
 import { assertRepoAccountPinUpdates } from '../../providers/accounts/workspace-account-pin'
 import { notifyReposChanged } from './repos-changed-notification'
 import {

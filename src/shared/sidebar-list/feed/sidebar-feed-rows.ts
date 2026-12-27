@@ -24,11 +24,7 @@ import {
   type SidebarFeedView
 } from './plan-sidebar-feed-rows'
 
-export {
-  planSidebarFeedRows,
-  type SidebarFeedPlan,
-  type SidebarFeedView
-} from './plan-sidebar-feed-rows'
+export { planSidebarFeedRows, type SidebarFeedView } from './plan-sidebar-feed-rows'
 
 export type SidebarFeedRows = {
   visibleWorktrees: Worktree[]
@@ -77,7 +73,8 @@ export function renderSidebarFeedRows(
     collapsedHostKeys: collapsed,
     forceCollapseHosts,
     preferProjectGrouping: true,
-    getProjectGroupHostIds: planned.plan.getProjectGroupHostIds
+    getProjectGroupHostIds: planned.plan.getProjectGroupHostIds,
+    getProjectIconRepo: planned.plan.getProjectIconRepo
   })
   const sectionRows = planned.hostScoped
     ? scopeHostSectionCollapse({

@@ -1,3 +1,4 @@
+import { managedSwitchHistory } from '../../../providers/accounts/account-refusals'
 import { hostSelectionId } from '../../../providers/accounts/host-account-mutation-queue'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { switchTargetHold } from './switch-target-hold'
@@ -45,7 +46,7 @@ import {
   type CodexAutomaticTerminalRuntime
 } from '../../session-lifecycle/projection/codex-automatic-terminal-adapter'
 import { runAdvanceBlockedCodexSelectionForResume } from '../../../codex/history/resume/codex-resume-account-eligibility'
-import { withLinkedLoginSwitching } from '../../../agent-logins/agent-login-slot-registry'
+import { withLinkedLoginSwitching } from '../../agent-logins/agent-login-slot-registry'
 import { withWorkspacePins } from '../../../providers/accounts/workspace-pinned-switch-cuts'
 
 export type HostAutomaticSwitchAdapterDeps = {
@@ -75,7 +76,7 @@ export type HostAutomaticSwitchAdapterDeps = {
     getSettings: () => AccountSwitchSettings
     onSettingsChanged?: RuntimeStore['onSettingsChanged']
     updateSettings?: (patch: AccountSwitchStatePatch) => void
-    flushPendingOrThrowAsync?: (opts: {
+    flushPendingOrThrowAsync: (opts: {
       drainToStableGeneration: boolean
       trackedOnly: boolean
     }) => Promise<void>
@@ -139,7 +140,7 @@ export function createHostAutomaticSwitchAdapters(
         terminal.hostAccount
       ),
       label,
-      after: () => automaticAccountSwitchAfter(deps.settings(), provider),
+      ...managedSwitchHistory(provider, deps.settings, deps.usageRateLimits),
       idle: () => deps.hostAccountSelection(provider)?.accountMutationIdle() ?? true,
       stateKey: (now) => deps.stateKey(provider, now),
       hasOtherAccount: () => otherSavedAccount(deps.settings()),
@@ -154,6 +155,7 @@ export function createHostAutomaticSwitchAdapters(
                   inFlightSwitch = flight
                 },
                 settings: deps.settings,
+                saveState: (patch) => deps.requireStore().updateSettings?.(patch),
                 usageRateLimits: deps.usageRateLimits,
                 structuredAgentLaunchEnv: (s) => deps.structuredAgentLaunchEnv('codex', s),
                 selection: () => deps.hostAccountSelection('codex')
@@ -244,7 +246,6 @@ export function createHostAutomaticSwitchAdapters(
       const store = deps.requireStore()
       if (
         !(await (deps.isAgyHostReady ? deps.isAgyHostReady() : deps.isAgyHost())) ||
-        !store.flushPendingOrThrowAsync ||
         !store.updateSettings
       ) {
         return input.stop?.('could-not-check')
@@ -263,7 +264,7 @@ export function createHostAutomaticSwitchAdapters(
           store.updateSettings?.(patch)
         },
         flushState: () =>
-          store.flushPendingOrThrowAsync!({
+          store.flushPendingOrThrowAsync({
             drainToStableGeneration: false,
             trackedOnly: true
           }),

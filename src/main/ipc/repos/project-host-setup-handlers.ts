@@ -26,7 +26,7 @@ import {
 import { prepareLocalWorktreeRootForRepo } from '../../workspaces/creation/worktree-root-preparation'
 import { updateProjectHostSetupWithProvenKind } from '../../workspaces/catalog/folder-repo-git-conversion'
 import { runWorktreeChangeInvalidators } from '../../workspaces/catalog/worktree-change-invalidators'
-import { invalidateAuthorizedRootsCache } from '../worktrees/removal/registered-worktree-roots-cache'
+import { invalidateAuthorizedRootsCache } from '../../workspaces/authorized-roots/registered-worktree-roots-cache'
 import { emitRepoAdded } from './repo-added-telemetry'
 import { notifyReposChanged } from './repos-changed-notification'
 import {
@@ -38,9 +38,9 @@ import {
 } from './repo-ipc-arg-schemas'
 import { addLocalRepoFromPath } from './local-repo-registration'
 import { restoreOrphanedChats } from '../../runtime/repositories/orphaned-chat-restore'
-import { ProjectHostSetupFindExistingCheckouts } from '../../../shared/rpc-contract/projects/project-runtime-params'
-import { findExistingCheckouts } from '../../git/repositories/discovery/existing-checkout-discovery'
-import type { ExistingCheckoutSuggestion } from '../../../shared/project/host-setup/existing-checkout-suggestions'
+import { ProjectHostSetupFindExistingCheckouts } from '#shared/rpc-contract/projects/project-runtime-params'
+import { findExistingCheckouts } from '../../workspaces/catalog/existing-checkout-discovery'
+import type { ExistingCheckoutSuggestion } from '#shared/project/host-setup/existing-checkout-suggestions'
 import { sshHostWithoutServerMessage } from '../../../shared/project/host-setup/project-host-setup-target'
 import { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
 import {
@@ -163,7 +163,8 @@ export function registerProjectHostSetupHandlers(
       const result =
         parsedHost.kind === 'local'
           ? await addLocalRepoFromPath(store, args.path, args.kind, args.displayName, {
-              preserveExistingKind: true
+              preserveExistingKind: true,
+              keepFolderKind: true
             })
           : parsedHost.kind === 'ssh'
             ? {

@@ -1,5 +1,5 @@
 import type { PtySpawnOptions } from '../../../providers/pty/provider-contract'
-import { getStartupTerminalIngressIntent } from '../host-env/terminal-startup-color-query-replies'
+import { getStartupTerminalIngressIntent } from '../../../pty/host-env/terminal-startup-color-query-replies'
 
 /** How a spawn delivers its startup command and seeds its startup terminal replies. */
 export function spawnStartupDeliveryOptions(

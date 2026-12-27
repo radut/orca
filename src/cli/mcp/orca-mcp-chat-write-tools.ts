@@ -12,9 +12,9 @@ import {
   readCliAgentLaunch
 } from '../agents/agent-launch-request'
 import { normalizeAgentReference } from '../tab-reference/copied-tab-reference'
-import { isNativeChatAgent } from '../../shared/agent-launch/permissions/agent-chat-permission-support'
-import type { AgentSendResult } from '../../shared/agent-conversations/agent-conversation-contracts'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/orca-session-address-prefix'
+import { isNativeChatAgent } from '#shared/agent-launch/permissions/agent-chat-permission-support'
+import type { AgentSendResult } from '#shared/agent-conversations/agent-conversation-contracts'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import { guarded, mcpErrorText } from './orca-mcp-errors'
 import { sendToTerminalAgent } from './orca-mcp-terminal-tools'
 import {
@@ -35,7 +35,7 @@ async function sendToChat(client: RuntimeClient, chat: string, text: string, now
       ...(now ? { now: true } : {})
     })
     .catch((error: unknown) => {
-      throw agentSendError(error, client)
+      throw agentSendError(error, client, false)
     })
   if (result.status === 'refused') {
     throw new RuntimeClientError(result.code, `${result.message} Nothing was sent.`)

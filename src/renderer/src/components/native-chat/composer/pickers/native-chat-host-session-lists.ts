@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { getRuntimeTargetForWorktreeOwner } from '@/lib/files/access/file-owner-runtime-target'
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
@@ -8,8 +8,8 @@ import { chatWorkspaceByTabId as findTerminalTabWorktreeId } from '../../../../l
 import type {
   AgentConversationRow,
   AgentListResult
-} from '../../../../../../shared/agent-conversations/agent-conversation-contracts'
-import type { RuntimeTerminalSummaryWithoutPreview } from '../../../../../../shared/terminal/runtime/runtime-terminal-contracts'
+} from '#shared/agent-conversations/agent-conversation-contracts'
+import type { RuntimeTerminalSummaryWithoutPreview } from '#shared/terminal/runtime/runtime-terminal-contracts'
 
 /** Where a composer's chat lives: its terminal tab, or its structured chat's workspace. */
 export type HostSessionScope = { terminalTabId: string; structuredWorktreeId?: string }

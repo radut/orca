@@ -4,7 +4,7 @@ import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
 import { AgentStateDot, type AgentDotState } from '@/components/agent/status/AgentStateDot'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 
 export type AgentWallTileState = 'attention' | 'working' | 'done' | 'idle' | 'failed'
 

@@ -50,7 +50,7 @@ import { shouldFiltersHideAllRows } from './sidebar-empty-state-gate'
 import { visibleSidebarFolders } from './use-host-visible-scope'
 import { folderWorkspacesForRows } from './rank-folder-workspaces'
 import { getEmptyProjectPlaceholderRepoIds } from '../../../../../../shared/sidebar-list/catalog/empty-project-placeholder-repos'
-import { getHiddenMainCheckouts } from '../../../../../../shared/sidebar-list/selection/hidden-main-checkouts'
+import { getHiddenMainCheckouts } from '#shared/sidebar-list/selection/hidden-main-checkouts'
 import { readHiddenVmCheckouts } from '@/runtime/ephemeral-vm/vm-create-hidden-checkouts'
 import { selectWorkspaceBoardStatuses } from '@/store/workspaces/status/host-workspace-status-columns'
 import {
@@ -158,6 +158,7 @@ export function computeRenderedSidebarRows(
   // The mounted list's notice inputs: their rows decide which host sections exist.
   const noticeInputs = {
     repos: visibleRepos,
+    allRepos: state.repos,
     detectedWorktreesByRepo: selectDetectedWorktreesByRepo(state),
     filterRepoIds: getExternalWorktreeNoticeFilterRepoIds(effectiveFilterRepoIds, effectiveRepos),
     settings: state.settings,
@@ -258,17 +259,20 @@ export function computeRenderedSidebarRows(
     pinnedDisplayPolicy,
     filterRepoIds: effectiveFilterRepoIds,
     hiddenProjects,
-    activityOnlyWorktrees: rankingRows(
-      getHiddenMainCheckouts({
-        repos: visibleRepos,
-        worktreesByRepo,
-        visibleWorktrees,
-        repoOf,
-        defaultHostId,
-        hiddenDevices,
-        botListed: visibility?.botListedWorktreeIdentities
-      })
-    ),
+    activityOnlyWorktrees:
+      groupBy === 'repo' && state.projectOrderBy === 'recent'
+        ? rankingRows(
+            getHiddenMainCheckouts({
+              repos: visibleRepos,
+              worktreesByRepo,
+              visibleWorktrees,
+              repoOf,
+              defaultHostId,
+              hiddenDevices,
+              botListed: visibility?.botListedWorktreeIdentities
+            })
+          )
+        : undefined,
     hostScoped
   })
 

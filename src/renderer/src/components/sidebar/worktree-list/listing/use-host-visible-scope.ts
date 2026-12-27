@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { selectVisibleSidebarFolderWorkspaces } from '../../../../../../shared/sidebar-list/hosts/visible-folder-workspaces'
+import { selectVisibleSidebarFolderWorkspaces } from '#shared/sidebar-list/hosts/visible-folder-workspaces'
 import type { WorkspaceStatusDefinition, Worktree } from '../../../../../../shared/worktree/types'
 import {
   selectPendingWorktreeCreationKeys,
@@ -30,7 +30,7 @@ import {
   withoutPoppedOutRepos
 } from '../../../../../../shared/sidebar-list/windows/popped-out-workspace-filter'
 import { withoutBotListedFolderWorkspaces } from '../../../../../../shared/sidebar-list/selection/visible-worktrees'
-import { keepForcedFolderWorkspaces } from '../../../../../../shared/sidebar-list/project-window-folder-scope'
+import { keepForcedFolderWorkspaces } from '#shared/sidebar-list/project-window-folder-scope'
 import {
   filterProjectGroupsForVisibleHosts,
   filterReposForVisibleHosts,

@@ -66,10 +66,11 @@ type ListProps = WorktreeListProps & {
 
 const ignoreViewportPending = (): void => {}
 
-const handleOpenRepoSettings = (projectId: string, sectionId?: string): void => {
+const handleOpenRepoSettings = (repo: Repo, sectionId?: string): void => {
   appStoreActions.openSettingsTarget({
     pane: 'repo',
-    repoId: projectId,
+    repoId: repo.id,
+    hostId: getRepoExecutionHostId(repo),
     ...(sectionId ? { sectionId } : {})
   })
   appStoreActions.openSettingsPage()
@@ -289,12 +290,11 @@ const WorktreeList = React.memo(function WorktreeList({
         <SidebarWorktreeListDialogs
           dialogs={projectGroupDialogs}
           repos={repos}
-          settings={settings}
-          suppressExternalWorktreeInboxRepoId={
-            externalWorktreeCards.suppressExternalWorktreeInboxRepoId
+          suppressExternalWorktreeInboxRepoKey={
+            externalWorktreeCards.suppressExternalWorktreeInboxRepoKey
           }
-          setSuppressExternalWorktreeInboxRepoId={
-            externalWorktreeCards.setSuppressExternalWorktreeInboxRepoId
+          setSuppressExternalWorktreeInboxRepoKey={
+            externalWorktreeCards.setSuppressExternalWorktreeInboxRepoKey
           }
           newExternalWorktreeInboxActionState={
             externalWorktreeCards.newExternalWorktreeInboxActionState

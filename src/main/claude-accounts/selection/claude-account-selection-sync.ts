@@ -1,9 +1,9 @@
 import { readClaudeOAuthCredentials } from '../../rate-limits/providers/claude/claude-oauth-credentials'
-import { resolveLoginShellEnvironment } from '../../startup/shell-environment/login-shell-environment'
+import { resolveLoginShellEnvironment } from '../../shell-environment/login-shell-environment'
 import type { ClaudeAccountRuntime, ClaudeAccountSettings } from './claude-account-selection'
 import type { ClaudeAccountSelectionTarget } from './runtime-selection'
 import type { ClaudeAccountFolderRemoval } from '../runtime-auth/runtime-auth-types'
-import { withManagedAccountDisplayName } from '../../../shared/agent-accounts/managed-account-display-names'
+import { withManagedAccountDisplayName } from '#shared/agent-accounts/managed-account-display-names'
 
 type ClaudeSelectionPointer = Pick<
   ClaudeAccountSettings,

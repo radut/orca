@@ -1,4 +1,4 @@
-import type { Automation } from '../../../shared/automations/automation-definition'
+import type { Automation } from '#shared/automations/automation-definition'
 import {
   isFinalAutomationRunStatus,
   type AutomationRun
@@ -59,7 +59,7 @@ export function createRuntimeRunTerminalRetention(
   ) => automationRunChats(runtime, findAutomation, (id) => store.listAutomationRuns(id))
 ): RunTerminalRetention {
   const terminalClientUse: RunTerminalRetentionDeps['terminalClientUse'] = (run) => {
-    if (runTabWasFocused(runtime, run)) {
+    if (runTabWasFocused(runtime.parts.sessions, run)) {
       return 'used'
     }
     return run.terminalPtyId ? runtime.readTerminalClientUse(run.terminalPtyId) : 'unknown'
@@ -104,7 +104,7 @@ export function createRuntimeRunTerminalRetention(
     }
     try {
       const worktree = `id:${run.workspaceId}`
-      const sleep = await runtime.sleepTerminalsForWorktree(worktree, {
+      const sleep = await runtime.parts.stops.sleepTerminalsForWorktree(worktree, {
         soleLivePtyId: ptyId,
         stillWanted
       })
@@ -118,7 +118,7 @@ export function createRuntimeRunTerminalRetention(
         // Another live terminal keeps the workspace awake: only the run's own terminal sleeps.
         (sleep.stoppedPtyIds.length === 0 &&
           sleep.livePtyIds.includes(ptyId) &&
-          (await runtime.sleepTerminalBesideOthers(
+          (await runtime.parts.stops.sleepTerminalBesideOthers(
             worktree,
             ptyId,
             () =>
@@ -219,7 +219,7 @@ export function createRuntimeRunTerminalRetention(
     terminalClientUse,
     runTerminalAlive: (run) =>
       isChatRun(run) ? chats.open(run) : runOwnHandle(runtime, run) !== null,
-    runPaneKept: (run) => !isChatRun(run) && runPaneKeepsRunPty(runtime, run),
+    runPaneKept: (run) => !isChatRun(run) && runPaneKeepsRunPty(runtime.parts.sessions, run),
     runPaneHoldsLiveWork,
     shellAloneAtPrompt: (run) =>
       run.terminalPtyId

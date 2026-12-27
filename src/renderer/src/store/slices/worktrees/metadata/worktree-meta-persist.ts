@@ -1,8 +1,8 @@
 import {
   encodeAgentAccountPinClearsForRpc,
   hasAgentAccountPinUpdate
-} from '../../../../../../shared/agent-accounts/agent-account-pin'
-import { PROJECT_AGENT_ACCOUNT_PIN_RUNTIME_CAPABILITY } from '../../../../../../shared/remote-runtime/protocol/account-runtime-capabilities'
+} from '#shared/agent-accounts/agent-account-pin'
+import { PROJECT_AGENT_ACCOUNT_PIN_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/account-runtime-capabilities'
 import { assertWorkspaceAttachmentWriteCapability } from '../../../../runtime/workspace-links/runtime-workspace-attachment-capabilities'
 import type { WorkspaceAttachmentMutation } from '../../../../../../shared/workspace-attachments/workspace-attachment-mutation'
 import { getLegacyWorkspaceReviewSelectionUpdates } from '../../../../../../shared/workspace-attachments/workspace-attachment-legacy'
@@ -23,7 +23,7 @@ import { translate } from '@/i18n/i18n'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { WorktreeMeta } from '../../../../../../shared/worktree/meta-types'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import { encodePushTargetClearForRuntimeRpc } from './hosted-review-link-update-encoding'
+import { encodeMetaClearsForRuntimeRpc } from './hosted-review-link-update-encoding'
 import { sharedBotHostFor } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { trackWorkspaceUnreadWrite } from '../../workspace-attention/saved-workspace-unread'
 import { isLocalSharedUnreadUpdate } from '../../workspace-attention/shared-workspace-unread'
@@ -233,7 +233,7 @@ async function persistWorktreeMetaUntracked(
     'worktree.set',
     {
       worktree: identityKey ? `identity:${identityKey}` : toRuntimeWorktreeSelector(worktreeId),
-      ...encodeAgentAccountPinClearsForRpc(encodePushTargetClearForRuntimeRpc(compatibleUpdates))
+      ...encodeAgentAccountPinClearsForRpc(encodeMetaClearsForRuntimeRpc(compatibleUpdates))
     },
     { timeoutMs: 15_000 }
   )

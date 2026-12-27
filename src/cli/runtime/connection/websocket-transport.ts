@@ -4,7 +4,10 @@ import type {
   RuntimeOrchestrationEnvelope,
   RuntimeRpcResponse
 } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
+import {
+  RemoteRuntimeClientError,
+  stripRequestSentData
+} from '../../../shared/remote-runtime/remote-runtime-client-error'
 import { AGENT_LAUNCH_RUNTIME_CAPABILITY } from '../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import {
   AGENT_SESSION_COHERENT_MODEL_CATALOG_CAPABILITY,
@@ -12,7 +15,7 @@ import {
   PI_STRUCTURED_DIALOGS_RUNTIME_CAPABILITY,
   STRUCTURED_AGENT_SESSION_REGISTERED_AGENTS_RUNTIME_CAPABILITY
 } from '../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
-import { STRUCTURED_AGENT_SESSION_RENDERER_CLIENT_CAPABILITIES } from '../../../shared/agent-session/capabilities/structured-agent-session-renderer-client-capabilities'
+import { STRUCTURED_AGENT_SESSION_RENDERER_CLIENT_CAPABILITIES } from '#shared/agent-session/capabilities/structured-agent-session-renderer-client-capabilities'
 import {
   AGENT_SESSION_ACCEPTED_SEND_RUNTIME_CAPABILITY,
   CLAUDE_STRUCTURED_AGENT_SESSION_RUNTIME_CAPABILITY,
@@ -30,19 +33,25 @@ import {
 } from '../../../shared/bot-runtime-capabilities'
 import { sendRemoteRuntimeRequestOnSocket } from '../../../shared/remote-runtime/requests/remote-runtime-request-socket'
 import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { RuntimeClientError, RuntimeNeverConnectedError, RuntimeRpcFailureError } from './types'
-import { isEndResult } from '../../../shared/remote-runtime/control/remote-runtime-shared-control-protocol'
+import {
+  RuntimeClientError,
+  RuntimeConnectionLostError,
+  RuntimeNeverConnectedError,
+  RuntimeRpcFailureError
+} from './types'
+import { isRequestUnsentData } from './client-error-recovery'
+import { isEndResult } from '#shared/remote-runtime/control/remote-runtime-shared-control-protocol'
 import {
   RUNTIME_RPC_READ_STAGED_REPLY_METHOD,
   RUNTIME_RPC_STAGED_REPLY_CLIENT_CAPABILITY,
   type RuntimeRpcStagedReplyPart
 } from '../../../shared/remote-runtime/rpc/runtime-rpc-staged-reply'
 import { readRuntimeRpcStagedReply } from '../../../shared/remote-runtime/requests/runtime-rpc-staged-reply-read'
-import { subscribeRemoteRuntimeTransport } from '../../../shared/remote-runtime/requests/remote-runtime-subscription-transport'
+import { subscribeRemoteRuntimeTransport } from '#shared/remote-runtime/requests/remote-runtime-subscription-transport'
 import type {
   RemoteRuntimeTransportSubscription,
   RemoteRuntimeTransportSubscriptionCallbacks
-} from '../../../shared/remote-runtime/requests/remote-runtime-subscription-contract'
+} from '#shared/remote-runtime/requests/remote-runtime-subscription-contract'
 
 // Paired CLI callers are not exempt from the host's agent.launch or chat rename gates like the local socket is.
 export const CLI_CLIENT_CAPABILITIES = [
@@ -282,9 +291,25 @@ export async function sendWebSocketRequestWithStatusPreflight<TResult>(
 }
 
 function cliError(error: unknown): unknown {
-  return error instanceof RemoteRuntimeClientError
-    ? new RuntimeClientError(error.code, error.message, error.data)
-    : error
+  if (!(error instanceof RemoteRuntimeClientError)) {
+    return error
+  }
+  // Only a drop after the requested frame left can leave the host still working on it.
+  const lost =
+    error.code === 'remote_runtime_unavailable' &&
+    error.pairingStage === 'runtime' &&
+    !isRequestUnsentData(error.data)
+  const CliError = lost ? RuntimeConnectionLostError : RuntimeClientError
+  return new CliError(error.code, error.message, error.data)
+}
+
+function stagedReplyError(error: unknown): unknown {
+  if (!(error instanceof RemoteRuntimeClientError)) {
+    return error
+  }
+  const CliError =
+    error.code === 'remote_runtime_unavailable' ? RuntimeConnectionLostError : RuntimeClientError
+  return new CliError(error.code, error.message, stripRequestSentData(error.data))
 }
 
 // Only the request's own dial: a staged reply is read on later sockets, after the request ran.
@@ -302,16 +327,21 @@ async function readStagedReply<TResult>(
   timeoutMs: number,
   signal?: AbortSignal
 ): Promise<RuntimeRpcResponse<TResult>> {
-  return await readRuntimeRpcStagedReply(response, (params) =>
-    sendRemoteRuntimeRequestOnSocket<RuntimeRpcStagedReplyPart>(
-      connection,
-      RUNTIME_RPC_READ_STAGED_REPLY_METHOD,
-      params,
-      timeoutMs,
-      undefined,
-      undefined,
-      signal,
-      CLI_CLIENT_CAPABILITIES
+  try {
+    return await readRuntimeRpcStagedReply(response, (params) =>
+      sendRemoteRuntimeRequestOnSocket<RuntimeRpcStagedReplyPart>(
+        connection,
+        RUNTIME_RPC_READ_STAGED_REPLY_METHOD,
+        params,
+        timeoutMs,
+        undefined,
+        undefined,
+        signal,
+        CLI_CLIENT_CAPABILITIES
+      )
     )
-  )
+  } catch (error) {
+    // The primary request already ran to stage this reply; a part-fetch failure never proves it unsent.
+    throw stagedReplyError(error)
+  }
 }

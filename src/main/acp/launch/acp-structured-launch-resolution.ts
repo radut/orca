@@ -24,8 +24,7 @@ import { agentSessionProviderHandleChainHead } from '../../../shared/agent-sessi
 import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { StructuredAgentLaunchPartResolver } from '../../runtime/agent-session/launch/structured-agent-launch-composition'
 import type * as contract from './acp-launch-contract'
-import { acpLaunchSpecForAccount } from './acp-launch-command'
-import { resolveAcpChatLaunchCommand } from './acp-chat-launch-command'
+import { acpLaunchSpecForAccount, resolveAcpLaunchCommand } from './acp-launch-command'
 import { inheritWindowsDiscoveryPath } from '../../pty/environment/windows-app-path'
 import { keptRunningProviderRelayPid } from '../../provider-relay/app-provider-relays'
 import { homeBeforeFirstTurn } from './acp-launch-home-before-first-turn'
@@ -113,7 +112,7 @@ async function readAcpLaunchInvocation(
   let invocation: StructuredAgentCommand & { version?: string; kept?: contract.AcpKeptLaunch }
   try {
     invocation = {
-      ...(await resolveAcpChatLaunchCommand(spec, resolved.env, { ...deps, commandSettings })),
+      ...(await resolveAcpLaunchCommand(spec, resolved.env, { ...deps, commandSettings })),
       ...(kept ? { kept: 'running' } : {})
     }
   } catch (error) {
@@ -122,7 +121,10 @@ async function readAcpLaunchInvocation(
     }
     invocation = { command: spec.command, prefixArgs: [], kept: 'only' }
   }
-  const defaultEnv = commandSettings?.agentDefaultEnv?.[spec.agent]
+  assertStructuredAgentResolutionCurrent(deps.operation)
+  const defaultEnv = isBuiltinAcpAgent(spec.agent)
+    ? commandSettings?.agentDefaultEnv?.[spec.agent]
+    : undefined
   const baseInvocation = {
     ...invocation,
     ...resolved,

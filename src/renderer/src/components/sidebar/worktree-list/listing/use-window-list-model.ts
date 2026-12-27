@@ -11,6 +11,7 @@ import {
   shouldSkipBotHiddenFilter
 } from '../../../../../../shared/sidebar-list/project-window-scope'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
+import type { Repo } from '#shared/repository/repo-types'
 import type { SidebarListModel, SidebarListModelArgs } from './sidebar-list-model'
 import { useSidebarExternalWorktreeCards } from './use-external-worktree-cards'
 import { useSidebarHostVisibleScope } from './use-host-visible-scope'
@@ -26,6 +27,8 @@ import {
   indexWorktreesByIdentity,
   overlayWindowSectionRows
 } from './window-record-overlay'
+
+const NO_REPOS: readonly Repo[] = []
 
 export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarListModel {
   const {
@@ -120,8 +123,9 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
     forcedVisibleIdentities
   })
   const { visibleReposForRows, visibleFolderWorkspacesForRows } = visibleScope
+  const ranksByActivity = args.groupBy === 'repo' && args.projectOrderBy === 'recent'
   const hiddenMainCheckouts = useHiddenMainCheckouts({
-    repos: visibleReposForRows,
+    repos: ranksByActivity ? visibleReposForRows : NO_REPOS,
     visibleWorktrees,
     repoOf,
     defaultHostId,
@@ -134,7 +138,7 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
     visibleWorktrees,
     hiddenMainCheckouts,
     visibleFolderWorkspacesForRows,
-    args.projectOrderBy
+    ranksByActivity
   )
   // One snapshot for every ranking row, so a checkout keeps its stamp when a filter shows or hides it.
   const heldRecency = useProjectRecencyHeldWhileEngaged(recencyRows, args.projectOrderBy)

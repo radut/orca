@@ -1,8 +1,8 @@
 import {
   omitPairingLocalUiFields,
   type PairedUiState
-} from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
-import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
+} from '#shared/remote-runtime/pairing/pairing-local-ui-fields'
+import type { PersistedUIState } from '#shared/orca-profiles/persisted-ui-state-types'
 import type { RpcContext } from '../../core'
 import { isHostOwnPhone } from '../../callers/host-own-phone'
 

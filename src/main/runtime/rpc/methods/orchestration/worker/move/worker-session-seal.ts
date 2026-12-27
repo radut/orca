@@ -11,8 +11,8 @@ import { archiveTurnAtFence } from '../../../../../orchestration/workers/session
 import {
   SessionArchiveSealParams,
   SessionArchiveSupersedeParams
-} from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-move-params'
-import { isHelperStopDone } from '../../../../../../../shared/orchestration/workers/orchestration-worker-stop-receipt'
+} from '#shared/rpc-contract/orchestration/orchestration-worker-move-params'
+import { isHelperStopDone } from '#shared/orchestration/workers/orchestration-worker-stop-receipt'
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
 import { readRestartHold } from '../../../../../orchestration/db/federation/restart-hold-store'
 import { stopWorkerAndHelpers } from '../worker-stop'
@@ -33,6 +33,7 @@ export const ORCHESTRATION_SESSION_SEAL_METHODS = [
     access: { kind: 'writes', targets: { dispatch: 'dispatch' } },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: SessionArchiveSealParams,
     handler: (params, { runtime }) =>
       sealWorkerForMove(runtime, params.dispatch, params.generation, {
@@ -46,6 +47,7 @@ export const ORCHESTRATION_SESSION_SEAL_METHODS = [
     access: { kind: 'writes', targets: { dispatch: 'dispatch' } },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: SessionArchiveSupersedeParams,
     handler: (params, { runtime }) =>
       supersedeMovedWorker(runtime, params.dispatch, params.generation)

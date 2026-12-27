@@ -1,13 +1,13 @@
 import { dirname, join } from 'node:path'
-import type { Repo } from '../../../shared/repository/repo-types'
-import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
+import type { Repo } from '#shared/repository/repo-types'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import {
   quoteStartupArg,
   type AgentStartupShell
-} from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
-import { splitWorktreeIdForFilesystem } from '../../../shared/worktree/id'
-import { sanitizeAgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
+} from '#shared/agent-launch/startup/tui-agent-startup-shell'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import { splitWorktreeIdForFilesystem } from '#shared/worktree/id'
+import { sanitizeAgentSandboxPolicy } from '#shared/agent-launch/sandbox/agent-sandbox-policy'
 import { installedManagedAgentCommand } from '../../managed-agent-cli/managed-agent-cli-registry'
 import type { PtySpawnOptions } from '../../providers/pty/provider-contract'
 

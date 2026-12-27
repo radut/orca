@@ -1,11 +1,9 @@
 // What a paired client reads and may write of this host's settings.
 
+import type * as z from 'zod'
 import { isBotsEnabled } from '../../../../shared/bots-switch'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import type {
-  HostOwnedSettings,
-  ReportedHostOwnedSettings
-} from '../../../../shared/settings/host-owned-settings'
+import type { ReportedHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
 import type { VoiceSettings } from '../../../../shared/speech/speech-types'
 import {
   normalizeGlobalWindowsRuntimeDefault,
@@ -15,8 +13,7 @@ import { hostNativeChatDefaults } from '../../../../shared/native-chat/settings/
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
   mergeWorkspaceCleanupRulesInput,
-  type WorkspaceCleanupRules,
-  type WorkspaceCleanupRulesInput
+  type WorkspaceCleanupRules
 } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { legacyLaunchTextUpdates } from '../../../../shared/agent-launch/choices/agent-launch-permission-updates'
 import { getDefaultNotificationSettings } from '../../../../shared/notifications/notification-settings-defaults'
@@ -29,21 +26,20 @@ import type { NativeChatDefaultSettings } from '../../../../shared/agent-launch/
 import {
   applyHostChatNamingUpdate,
   projectHostChatNamingSettings,
-  type HostChatNamingSettings,
-  type HostChatNamingUpdate
+  type HostChatNamingSettings
 } from '../../../../shared/settings/host-chat-naming-settings'
+import type { SettingsUpdate } from '../../../../shared/rpc-contract/client-ui/client-settings-params'
+import type { ClientReadableSettings } from './client-readable-settings'
 import {
   mergeNativeChatAppearanceUpdate,
-  type HostChatPreferences,
-  type HostChatPreferenceUpdate
-} from '../../../../shared/settings/host-chat-preferences'
+  type HostChatPreferences
+} from '#shared/settings/host-chat-preferences'
 import {
   hostTerminalPreferencePatch,
   type HostTerminalPreferenceKey,
-  type HostTerminalPreferenceUpdate,
   type HostTerminalPreferenceValue
-} from '../../../../shared/settings/host-terminal-preferences'
-import type { WindowMaterial } from '../../../../shared/app-lifecycle/windows/window-material'
+} from '#shared/settings/host-terminal-preferences'
+import type { WindowMaterial } from '#shared/app-lifecycle/windows/window-material'
 
 /** Which Orca cloud services this host registered; hosts that predate them register none. */
 export type RuntimeSharingServicePresence = {
@@ -61,31 +57,6 @@ export type RuntimeClientSettings = Pick<
   | 'agentCmdOverrides'
   | 'agentDefaultArgs'
   | 'agentDefaultEnv'
-  | 'agentStatusHooksEnabled'
-  | 'claudeSubagentNavigationEnabled'
-  | 'terminalCopyTrimsGutter'
-  | 'terminalScrollOnUserInput'
-  | 'terminalScrollbackRows'
-  | 'terminalWordSeparator'
-  | 'terminalAgentExitResumePrompt'
-  | 'defaultTaskSource'
-  | 'defaultTaskViewPreset'
-  | 'visibleTaskProviders'
-  | 'defaultRepoSelection'
-  | 'defaultLinearTeamSelection'
-  | 'githubProjects'
-  | 'experimentalNewWorktreeCardStyle'
-  | 'experimentalWorktreeCardV2'
-  | 'skillsPageAvailable'
-  | 'worktreeCardStyleInSettings'
-  | 'worktreeCardDetailsRow'
-  | 'compactWorktreeCards'
-  | 'showPinnedWorktreesInGroups'
-  | 'minimaxGroupId'
-  | 'minimaxUsageModels'
-  | 'minimaxEndpoint'
-  | 'zcodePlanSite'
-  | 'prBotAuthorOverrides'
   | 'worktreeVisibilityDefaults'
   | 'machineName'
   | 'nativeChatPermissionMode'
@@ -93,13 +64,6 @@ export type RuntimeClientSettings = Pick<
   | 'botFollowUps'
   | 'nativeChatQueueFollowUps'
   | 'nativeChatCiResultLines'
-  | 'nativeChatLinkBareGitHubReferences'
-  | 'sourceControlGroupOrder'
-  | 'sourceControlCompareAgainstUpstream'
-  | 'prAutoRefresh'
-  | 'diffShowWhitespace'
-  | 'newTabMenuLayout'
-  | 'floatingTerminalNewTabMenuLayout'
 > & {
   /** Present on hosts that accept paired edits to their artifact publishing setting. */
   artifactSharingBlockedByTeam?: boolean
@@ -127,6 +91,7 @@ export type RuntimeClientSettings = Pick<
   /** Set from when a history cleanup change applies here until it is saved, as a restart could revert it. */
   historyCleanupUnsaved?: true
 } & ReportedHostOwnedSettings &
+  ClientReadableSettings &
   HostChatPreferences &
   Partial<Record<HostTerminalPreferenceKey, HostTerminalPreferenceValue>>
 
@@ -165,49 +130,8 @@ export type RuntimeHostDisplayLabelOverrides = Partial<
   Record<ExecutionHostId, { displayLabel: string }>
 >
 
-export type RuntimeClientSettingsUpdate = Pick<
-  Partial<GlobalSettings>,
-  | 'agentStatusHooksEnabled'
-  | 'claudeSubagentNavigationEnabled'
-  | 'botsEnabled'
-  | 'experimentalWorkerFleet'
-  | 'experimentalFleetDashboard'
-  | 'defaultTuiAgent'
-  | 'disabledTuiAgents'
-  | 'agentDefaultArgs'
-  | 'agentDefaultEnv'
-  | 'defaultTaskSource'
-  | 'defaultTaskViewPreset'
-  | 'visibleTaskProviders'
-  | 'defaultRepoSelection'
-  | 'defaultLinearTeamSelection'
-  | 'githubProjects'
-  | 'experimentalNewWorktreeCardStyle'
-  | 'experimentalWorktreeCardV2'
-  | 'worktreeCardDetailsRow'
-  | 'compactWorktreeCards'
-  | 'minimaxGroupId'
-  | 'minimaxUsageModels'
-  | 'minimaxEndpoint'
-  | 'zcodePlanSite'
-  | 'prBotAuthorOverrides'
-  | 'worktreeVisibilityDefaults'
-  | 'machineName'
-  | 'nativeChatPermissionMode'
-  | 'botFollowUps'
-  | 'nativeChatAgentAutoRestart'
-  | 'nativeChatQueueFollowUps'
-  | 'nativeChatCiResultLines'
-  | 'prAutoRefresh'
-  | 'newTabMenuLayout'
-  | 'floatingTerminalNewTabMenuLayout'
-> & {
-  workspaceCleanupPolicy?: WorkspaceCleanupRulesInput
-  hostNotifications?: Partial<HostNotificationSettings>
-  chatNaming?: HostChatNamingUpdate
-} & Partial<HostOwnedSettings> &
-  HostChatPreferenceUpdate &
-  HostTerminalPreferenceUpdate
+/** What `settings.update` accepts: its schema is the list. */
+export type RuntimeClientSettingsUpdate = z.output<typeof SettingsUpdate>
 
 export function projectHostNotificationSettings(
   settings: NotificationSettings = getDefaultNotificationSettings()

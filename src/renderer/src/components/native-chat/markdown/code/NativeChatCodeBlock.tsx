@@ -25,15 +25,15 @@ import {
 import {
   codeBlockTerminalScript,
   unlabeledCodeBlockShellScript
-} from '../../../../../../shared/code-block-terminal-script'
+} from '#shared/code-block-terminal-script'
 import { NativeChatCodeBlockRunOutput } from './NativeChatCodeBlockRunOutput'
 import {
   NativeChatCodeRunAsShellMenu,
   NativeChatCodeRunButton,
   NativeChatCodeRunUpdateButton
 } from './NativeChatCodeBlockRunActions'
-import { toRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
-import { isOrcaUiFenceLanguage } from '../../../../../../shared/native-chat/cards/orca-ui-fence'
+import { toRemoteRuntimePtyId } from '#shared/remote-runtime/remote-runtime-pty-id'
+import { isOrcaUiFenceLanguage } from '#shared/native-chat/cards/orca-ui-fence'
 import { NativeChatCardBlock } from '../../media/cards/NativeChatCardBlock'
 
 /** A ```orca-ui fence draws as a native card; every other fence as code. */

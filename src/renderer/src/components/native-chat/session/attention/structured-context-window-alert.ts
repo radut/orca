@@ -2,11 +2,11 @@ import {
   notificationExecutionHostForOwner,
   notificationSourceForOwner,
   notificationWorkspaceExecutionHostForOwner
-} from '../../../../../../shared/notifications/notification-source'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { AgentSessionTurnCompletion } from '../../../../../../shared/agent-session/view/agent-session-turn-completion-wire'
-import { ContextWindowAlertArming } from '../../../../../../shared/notifications/context-window-alert'
-import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
+} from '#shared/notifications/notification-source'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { AgentSessionTurnCompletion } from '#shared/agent-session/view/agent-session-turn-completion-wire'
+import { ContextWindowAlertArming } from '#shared/notifications/context-window-alert'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import { resolveNotificationTabOwner } from '@/attention/notification-subject-owner'
 import {
   deliverAgentAttentionNotification,

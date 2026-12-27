@@ -1,6 +1,6 @@
 // Activity as an inbox (app rail on): it lists what is addressed to you, requests only you can move and
 // outcomes, read or not, until you clear them; never work that is merely running. Live progress stays on workspace cards.
-import { isAgentPaneSetAside } from '../../../../../shared/agent-status/presentation/agent-snooze'
+import { isAgentPaneSetAside } from '#shared/agent-status/presentation/agent-snooze'
 import type { AppState } from '@/store/types'
 import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -233,6 +233,18 @@ export function isBotDroppedByLiveHost(hostId: string, botId: string, emptyDrops
   }
   const bots = readHostBots(host)
   return (emptyDrops || bots.length > 0) && !bots.some((bot) => bot.id === botId)
+}
+
+/** Whether none of the bot's items need you; false while its host is offline or unlisted, or the bot is paused. */
+export function isBotDoneNeedingYou({ hostId, id }: Pick<Bot, 'hostId' | 'id'>): boolean {
+  const bot = readHostBots(hostId).find((candidate) => candidate.id === id)
+  return (
+    bot !== undefined &&
+    !bot.paused &&
+    readBotHostState(hostId) === 'live' &&
+    readBotHostListed(hostId) &&
+    readBotItemsNeedingOwner(bot) === 0
+  )
 }
 
 /**

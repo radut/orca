@@ -173,6 +173,7 @@ export function buildAiVaultLocalResumeStartup(
         ...(dshHome ? { DSH_HOME: dshHome } : {})
       },
       resumeInLaunchCwd: true,
+      keepForkArg: true,
       displayName: args.displayName,
       ...(session.agent === 'omp' && resumeFilePath ? { ompResumeFilePath: resumeFilePath } : {})
     })

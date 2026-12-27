@@ -8,13 +8,15 @@ import { translate } from '@/i18n/i18n'
 import {
   isCustomAcpAgentId,
   type CustomAcpAgentId
-} from '../../../../shared/agent-launch/custom-acp/custom-acp-agent'
+} from '#shared/agent-launch/custom-acp/custom-acp-agent'
 
 export type AgentCatalogEntry = {
   id: TuiAgent
   label: string
-  /** Default CLI binary name used for PATH detection. */
+  /** Default command shown in Settings; an override equal to it is not saved. */
   cmd: string
+  /** Text agent pickers match instead of `cmd`, so its flags never match a typed query. */
+  searchCmd?: string
   searchAliases?: readonly string[]
   /** Direct or bundled image URL for agents whose project identity is not represented by a favicon service. */
   iconUrl?: string

@@ -1,7 +1,7 @@
 import {
   UiSetTabNotificationMuted,
   UiSetWorkspaceNotificationMuted
-} from '../../../../../shared/rpc-contract/client-ui/client-ui-notification-mute-params'
+} from '#shared/rpc-contract/client-ui/client-ui-notification-mute-params'
 import { defineMethod } from '../../core'
 import { uiForCaller } from './client-ui-for-caller'
 
@@ -25,6 +25,7 @@ export const CLIENT_UI_NOTIFICATION_MUTE_METHODS = [
     name: 'ui.setWorkspaceNotificationMuted',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: UiSetWorkspaceNotificationMuted,
     handler: ({ worktreeId, muted }, context) => {
       const current = context.runtime.getUIState().notificationsMutedByWorktree
@@ -38,6 +39,7 @@ export const CLIENT_UI_NOTIFICATION_MUTE_METHODS = [
     name: 'ui.setTabNotificationMuted',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: UiSetTabNotificationMuted,
     handler: ({ tabId, muted }, context) => {
       const current = context.runtime.getUIState().notificationsMutedByTabId

@@ -15,6 +15,7 @@ export const WORKSPACE_PORT_METHODS = [
     name: 'workspacePorts.scan',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: WorkspacePortScanParams,
     handler: async (params, { runtime }) =>
       runtime.workspacePorts.scan(params.repoId, params.background)
@@ -23,6 +24,7 @@ export const WORKSPACE_PORT_METHODS = [
     name: 'workspacePorts.kill',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: WorkspacePortKillParams,
     handler: async (params, { runtime }) =>
       runtime.workspacePorts.kill({
@@ -35,6 +37,7 @@ export const WORKSPACE_PORT_METHODS = [
     name: 'workspacePorts.probePage',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused', viewWindow: 'own-fact' },
     params: WorkspacePortProbePageParams,
     handler: async (params) => probeWorkspacePortPage(params)
   }),
@@ -42,6 +45,7 @@ export const WORKSPACE_PORT_METHODS = [
     name: 'workspacePorts.scanHost',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: WorkspacePortScanHostParams,
     handler: async (params, { runtime }) => runtime.workspacePorts.scanOnHost(params.worktree)
   }),
@@ -49,6 +53,7 @@ export const WORKSPACE_PORT_METHODS = [
     name: 'workspacePorts.killHost',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: WorkspacePortKillHostParams,
     handler: async (params, { runtime }) =>
       runtime.workspacePorts.killOnHost({
@@ -63,6 +68,7 @@ export const WORKSPACE_PORT_METHODS = [
     name: 'workspacePorts.share',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WorkspacePortShareParams,
     handler: async (params) => sharePort(params.port)
   }),
@@ -70,6 +76,7 @@ export const WORKSPACE_PORT_METHODS = [
     name: 'workspacePorts.listShares',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: async () => listPortShares()
   }),
@@ -77,6 +84,7 @@ export const WORKSPACE_PORT_METHODS = [
     name: 'workspacePorts.revokeShare',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WorkspacePortShareParams,
     handler: async (params) => ({ revoked: revokePortShare(params.port) })
   })

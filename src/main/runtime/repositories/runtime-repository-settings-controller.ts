@@ -1,4 +1,4 @@
-import type { AgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
+import type { AgentSandboxPolicy } from '#shared/agent-launch/sandbox/agent-sandbox-policy'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { isRepoHidden } from '../../../shared/project/catalog/hidden-projects'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -10,7 +10,7 @@ import {
   type RepoSelectorHiddenPreference
 } from '../workspaces/catalog/repo-selector-match'
 import type { GhAccountBinding } from '../../../shared/github/accounts/account-binding'
-import { invalidateAuthorizedRootsCache } from '../../ipc/worktrees/removal/registered-worktree-roots-cache'
+import { invalidateAuthorizedRootsCache } from '../../workspaces/authorized-roots/registered-worktree-roots-cache'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
 import { assertWslMoveRepoWritable } from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { teardownStops } from '../workspaces/removal/owned-session-teardown-policy'
@@ -149,6 +149,9 @@ export class RuntimeRepositorySettingsController {
     if ('worktreeBasePath' in updates && updates.worktreeBasePath === undefined) {
       sanitizedUpdates.worktreeBasePath = undefined
     }
+    if ('worktreeBaseRef' in updates && updates.worktreeBaseRef === undefined) {
+      sanitizedUpdates.worktreeBaseRef = undefined
+    }
     if (
       'externalWorktreeDiscoverySuppressedAt' in updates &&
       updates.externalWorktreeDiscoverySuppressedAt === null
@@ -168,7 +171,7 @@ export class RuntimeRepositorySettingsController {
     const write = (proven: Pick<Repo, 'folderUpgradeGitRootPath'>): Repo | null => {
       assertWslMoveRepoWritable(store, repo)
       // Why read here: the caller's copy of the row may predate a script another device just saved.
-      const saved = store.getRepoForHost?.(repo.id, getRepoExecutionHostId(repo)) ?? repo
+      const saved = store.getRepoForHost(repo.id, getRepoExecutionHostId(repo)) ?? repo
       // Judged at the write, after every await, so an account removed meanwhile is not saved.
       assertRepoAccountPinUpdates(getRepoExecutionHostId(repo), updates, saved)
       const hookSettings =
@@ -214,7 +217,7 @@ export class RuntimeRepositorySettingsController {
     confirmation?: { isCurrent: () => boolean; retireWorkspaces: () => Promise<void> }
   ): Promise<{ removed: true }> {
     const store = this.deps.getStore()
-    if (!store?.removeProjectForHost) {
+    if (!store) {
       throw new Error('runtime_unavailable')
     }
     // Removal is irreversible, so a selector matching several repos never picks one.
@@ -264,7 +267,7 @@ export class RuntimeRepositorySettingsController {
 
   reorder(orderedIds: string[]): { status: 'applied' | 'rejected' } {
     const store = this.deps.getStore()
-    if (!store?.reorderRepos) {
+    if (!store) {
       throw new Error('runtime_unavailable')
     }
     if (!store.reorderRepos(orderedIds)) {

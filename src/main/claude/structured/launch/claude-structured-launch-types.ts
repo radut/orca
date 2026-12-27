@@ -1,4 +1,4 @@
-import type { AgentToolAllowlistRule } from '../../../../shared/agent-launch/permissions/agent-tool-allowlist'
+import type { AgentToolAllowlistRule } from '#shared/agent-launch/permissions/agent-tool-allowlist'
 import type { Options as ClaudeAgentSdkOptions } from '@anthropic-ai/claude-agent-sdk'
 import type { ClaudeAccountRecipe } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-acquired-account'
 import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'

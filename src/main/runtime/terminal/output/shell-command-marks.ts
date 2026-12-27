@@ -1,6 +1,6 @@
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
-import type { LaunchedAgentForeground } from '../wait/launched-agent-foreground'
+import type { LaunchedAgentForeground } from '../wait/launched-agent-foreground-verdict'
 import type { CommandPaintMarks } from '../input/terminal-command-paint'
 import type { StopMoment } from '../../session-lifecycle/chat-agent-watchdog/agent-process-start-order'
 import { CommandFinishArbiter, commandMarkAgent } from './command-finish-arbiter'
@@ -11,6 +11,8 @@ export type ShellCommandMarksHost = {
   /** False on a host that can never find the agent in front. */
   hostProvesAgent(ptyId: string): boolean
   readForeground(ptyId: string, agent: TuiAgent): Promise<LaunchedAgentForeground>
+  /** A finish mark arrived; whose it is may take a foreground read to settle. */
+  onFinishMark(ptyId: string): void
   /** The shell is back in front; `startedAt` is when the finished command began, if seen. */
   /** When a finish mark arrived, read as it arrives since a held mark settles later. */
   finishMarkMoment(exitCode: number | null): StopMoment
@@ -58,6 +60,7 @@ export class ShellCommandMarks {
 
   /** An OSC 133;D: in a pane with an agent it counts once the foreground read finds the shell. */
   noteFinished(ptyId: string, exitCode: number | null): void {
+    this.host.onFinishMark(ptyId)
     const markedAt = this.host.finishMarkMoment(exitCode)
     this.finishes.note(ptyId, { authority: { exitCode, markedAt } })
   }

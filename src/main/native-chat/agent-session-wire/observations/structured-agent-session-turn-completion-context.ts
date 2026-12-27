@@ -1,4 +1,4 @@
-import type { AgentSessionTurnCompletion } from '../../../../shared/agent-session/view/agent-session-turn-completion-wire'
+import type { AgentSessionTurnCompletion } from '#shared/agent-session/view/agent-session-turn-completion-wire'
 
 export type TurnCompletionContextDeps = {
   /** The chat's agent offers /compact. */

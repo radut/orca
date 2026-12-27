@@ -32,44 +32,53 @@ export const STRUCTURED_AGENT_SESSION_PROMPT_RESPONSE_METHODS = [
     name: 'agentSession.respondToApproval',
     permission: 'workspace',
     share: SHARE_BY_ENVELOPE_SESSION,
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: RespondParams,
     handler: async (params, ctx) => {
       requirePersonInteractionCaller(ctx, 'answer agent session prompts')
-      return requireSessionHost(ctx, params.envelope.sessionId).respondToPrompt(callerFor(ctx), {
-        ...params,
-        kind: 'approval'
-      })
+      return requireSessionHost(ctx, params.envelope.sessionId).mutations.respondToPrompt(
+        callerFor(ctx),
+        {
+          ...params,
+          kind: 'approval'
+        }
+      )
     }
   }),
   defineMethod({
     name: 'agentSession.respondToQuestion',
     permission: 'workspace',
     share: SHARE_BY_ENVELOPE_SESSION,
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: RespondToQuestionParams,
     handler: async (params, ctx) => {
       requirePersonInteractionCaller(ctx, 'answer agent session prompts')
-      return requireSessionHost(ctx, params.envelope.sessionId).respondToPrompt(callerFor(ctx), {
-        ...params,
-        kind: 'question'
-      })
+      return requireSessionHost(ctx, params.envelope.sessionId).mutations.respondToPrompt(
+        callerFor(ctx),
+        {
+          ...params,
+          kind: 'question'
+        }
+      )
     }
   }),
   defineMethod({
     name: 'agentSession.setOption',
     permission: 'workspace',
     share: SHARE_BY_ENVELOPE_SESSION,
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: SetOptionParams,
     handler: async (params, ctx) => {
       if (params.key === AGENT_CHAT_PERMISSION_MODE_OPTION_ID) {
         requirePersonInteractionCaller(ctx, 'change agent session permission mode')
         if (params.value === 'full-access' && isBypassPermissionsBlockedByPolicy()) {
-          const agent = requireSessionHost(ctx, params.envelope.sessionId).sessionAgent(
+          const agent = requireSessionHost(ctx, params.envelope.sessionId).reads.sessionAgent(
             params.envelope.sessionId
           )
           throw new ManagedPolicyRefusalError(managedBypassRefusal(agent ?? 'this agent'))
         }
       }
-      return requireSessionHost(ctx, params.envelope.sessionId).setOption(
+      return requireSessionHost(ctx, params.envelope.sessionId).mutations.setOption(
         { ...callerFor(ctx), readsOptionsWithoutModel: clientReadsOptionsWithoutModel(ctx) },
         params
       )
@@ -79,6 +88,7 @@ export const STRUCTURED_AGENT_SESSION_PROMPT_RESPONSE_METHODS = [
     name: 'agentSession.setTargetSelection',
     permission: 'workspace',
     share: SHARE_BY_ENVELOPE_SESSION,
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: SetTargetSelectionParams,
     handler: async (params, ctx) => {
       const host = requireSessionHost(ctx, params.envelope.sessionId)

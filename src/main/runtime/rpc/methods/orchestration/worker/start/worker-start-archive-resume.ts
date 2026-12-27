@@ -1,6 +1,6 @@
-import { getAppEnvironment } from '../../../../../../../shared/app-lifecycle/app-environment'
-import { getConnectionExecutionHostId } from '../../../../../../../shared/execution-host/execution-host'
-import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { getConnectionExecutionHostId } from '#shared/execution-host/execution-host'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import {
@@ -11,8 +11,8 @@ import {
   portableLaunchArgs,
   resumeLaunchArgs
 } from '../../../../../orchestration/workers/session-archive/session-archive-launch-args'
-import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent'
-import { buildSleepingAgentLaunchConfig } from '../../../../../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { buildSleepingAgentLaunchConfig } from '#shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
 import { recordSessionArchiveDispatch } from '../../../../../orchestration/db/session-archive/session-archive-records'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import { restoreSessionArchive } from '../../../../../orchestration/workers/session-archive/session-archive-restore'
@@ -24,6 +24,7 @@ import type {
 } from '../../../../../orchestration/workers/session-archive/session-archive-manifest'
 import { reopenWorkerTerminal, type ReopenedWorker } from '../follow-up/worker-follow-up-placement'
 import type { WorkerStartInput } from './worker-start-input'
+import type { MobileTerminals } from '../../../../../terminal/launch/mobile-terminals-contract'
 
 /** A start continuing an archived worker: its conversation, and what its Task carries in each case. */
 export type ArchivedWorkerResume = {
@@ -51,10 +52,7 @@ export function withRestoredBranch(receipt: unknown, branch: string | undefined)
  * worktree is created before the Dispatch, as `--worktree id:` names an existing one.
  */
 export async function withArchiveResume<T extends WorkerStartInput>(
-  runtime: Pick<
-    OrcaRuntimeService,
-    'createManagedWorktree' | 'showRepo' | 'removeManagedWorktree' | 'hostAgentLaunchArgs'
-  >,
+  runtime: Pick<OrcaRuntimeService, 'showRepo' | 'parts' | 'removeManagedWorktree'>,
   params: T
 ): Promise<T> {
   const from = params.resumeFrom
@@ -83,7 +81,7 @@ export async function withArchiveResume<T extends WorkerStartInput>(
   })
   const { manifest } = restored
   const session = resumedSessionOf(manifest, restored, (agent) =>
-    runtime.hostAgentLaunchArgs(agent)
+    runtime.parts.host.hostAgentLaunchArgs(agent)
   )
   return {
     ...params,
@@ -163,7 +161,7 @@ export function carryArchivedResumeSession(
 
 /** Brings the archived conversation back in the restored worktree; null lets a fresh agent start. */
 export async function reopenArchivedWorker(
-  runtime: Pick<OrcaRuntimeService, 'resumeAgentSessionInWorkspace'>,
+  runtime: { parts: { mobileTerminals: Pick<MobileTerminals, 'resumeAgentSessionInWorkspace'> } },
   db: OrchestrationDb,
   args: {
     params: WorkerStartInput
@@ -186,7 +184,7 @@ export async function reopenArchivedWorker(
     resume.repoSelector
   )
   return reopenWorkerTerminal(
-    runtime,
+    runtime.parts.mobileTerminals,
     args.worktreeId,
     resume.session,
     args.dispatchId,

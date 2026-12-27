@@ -10,7 +10,7 @@ import {
   readNativeChatVisualFrameMessage,
   readNativeChatVisualPong
 } from '../../../../../../shared/native-chat/visuals/native-chat-visual-shell'
-import { createNativeChatVisualActionGate } from '../../../../../../shared/native-chat/visuals/native-chat-visual-prompt'
+import { createNativeChatVisualActionGate } from '#shared/native-chat/visuals/native-chat-visual-prompt'
 import type { NativeChatVisualDocument } from './native-chat-visual-read-client'
 import { createNativeChatVisualHeightGovernor } from '../../../../../../shared/native-chat/visuals/native-chat-visual-height-governor'
 import type { ReaderGesture } from '../../viewport/scroll/native-chat-autoscroll'

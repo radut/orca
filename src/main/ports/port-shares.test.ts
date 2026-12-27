@@ -1,13 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EventEmitter } from 'node:events'
-import {
-  holdSharedPortConnection,
-  listPortShares,
-  revokePortShare,
-  setPortShareHostKey,
-  sharePort
-} from './port-shares'
-import { parsePortShareLink } from '../../shared/workspace/ports/port-share-link'
+import { holdSharedPortConnection, listPortShares, revokePortShare, sharePort } from './port-shares'
+import { setPortShareHostKey } from '../runtime/environments/catalog/port-share-host-key'
+import { parsePortShareLink } from '#shared/workspace/ports/port-share-link'
 
 class FakeSocket extends EventEmitter {
   destroyed = false

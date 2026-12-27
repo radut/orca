@@ -3,15 +3,14 @@
 // window needs to be open. A turn that answered such a note, or a connector's message, is never checked.
 
 import { randomUUID } from 'node:crypto'
-import { isRootAgentJournalItem } from '../../../shared/agent-session/journal/agent-session-journal-producer'
-import type { AgentJournalRenderItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { createStructuredAgentSessionOperationId } from '../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
-import { structuredAgentSessionMessageSendMutation } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
-import { readAgentJournalTurn } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
+import { isRootAgentJournalItem } from '#shared/agent-session/journal/agent-session-journal-producer'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { createStructuredAgentSessionOperationId } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+import { structuredAgentSessionMessageSendMutation } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
+import { readAgentJournalTurn } from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { StructuredAgentSessionHost } from '../agent-session-wire/host/structured-agent-session-host'
-import { endedChatTurnRow } from '../../external-conversations/external-conversation-turn-opener'
-import { orcaUiBlocksOf } from '../../../shared/native-chat/cards/orca-ui-fence'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
+import { orcaUiBlocksOf } from '#shared/native-chat/cards/orca-ui-fence'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { nativeChatScratchFolderFor } from '../conversation-files/native-chat-scratch-folder'
 import { readNativeChatVisualFile } from '../conversation-files/native-chat-visual-file-read'
 import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
@@ -20,6 +19,18 @@ type RepairHost = Pick<
   StructuredAgentSessionHost,
   'subscribeTurnCompletions' | 'journalReads' | 'publishedWork' | 'currentWork' | 'send' | 'deps'
 >
+
+/** The ended turn's own row (external-conversations' endedChatTurnRow, kept here so chat cards do not import it). */
+function endedChatTurnRow(
+  items: readonly AgentJournalRenderItem[],
+  turnId: string
+): AgentJournalRenderItem | undefined {
+  return items.findLast(
+    (item) =>
+      isRootAgentJournalItem(item) &&
+      (readAgentJournalTurn(item.body)?.turnId === turnId || item.itemId === turnId)
+  )
+}
 
 function messageText(item: AgentJournalRenderItem, role: 'user' | 'assistant'): string | null {
   const { body } = item
@@ -152,7 +163,7 @@ export function installNativeChatCardRepair(host: RepairHost): () => void {
         }
         // Card validation loads only once a turn has a card, never at host start.
         const { isOrcaUiRepairNote, orcaUiRepairNote, orcaUiTurnIssues } =
-          await import('../../../shared/native-chat/cards/orca-ui-repair-note')
+          await import('#shared/native-chat/cards/orca-ui-repair-note')
         if (openerIsExcluded(turn.opener, isOrcaUiRepairNote)) {
           return
         }

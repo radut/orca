@@ -1,6 +1,4 @@
 // The host owner's standing instructions that Orca adds to every new agent session on that host.
-import * as z from 'zod'
-import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 
 export const SHARED_INSTRUCTIONS_MAX_LENGTH = 8_000
@@ -9,20 +7,6 @@ export type SharedInstructionsSettings = {
   sharedInstructionsEnabled?: boolean
   sharedInstructions?: string
   sharedInstructionsForBots?: boolean
-}
-
-/** Host-owned (host-owned-settings.ts): the host that starts a session hands them to its agent. */
-export const SHARED_INSTRUCTIONS_HOST_SETTINGS = {
-  shape: {
-    sharedInstructionsEnabled: lazyZodSchema(() => z.boolean()),
-    sharedInstructions: lazyZodSchema(() => z.string().max(SHARED_INSTRUCTIONS_MAX_LENGTH)),
-    sharedInstructionsForBots: lazyZodSchema(() => z.boolean())
-  },
-  fallbacks: {
-    sharedInstructionsEnabled: true,
-    sharedInstructions: '',
-    sharedInstructionsForBots: true
-  }
 }
 
 /** Terminal agents whose launch takes a file for its system prompt; others never get the text. */

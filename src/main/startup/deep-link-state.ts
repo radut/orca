@@ -18,7 +18,7 @@ import {
   formatPortShareLink,
   parsePortShareLink,
   type PortShareLink
-} from '../../shared/workspace/ports/port-share-link'
+} from '#shared/workspace/ports/port-share-link'
 
 export type DeepLink =
   | { kind: 'skill-share'; shareId: string }

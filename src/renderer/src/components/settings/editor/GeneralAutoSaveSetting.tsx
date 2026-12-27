@@ -1,3 +1,4 @@
+import { settingsSwitch } from '../search/settings-search-switch'
 import { searchKeywords } from '../search/settings-search-keywords'
 import { GENERAL_SETTING_ANCHORS } from '../general/general-setting-anchors'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
@@ -7,6 +8,7 @@ import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 
 export function getAutoSaveSearchEntry() {
   return {
+    switchSetting: settingsSwitch('editorAutoSave', false),
     title: translate('settings.general.autoSave.title', 'Auto save'),
     description: translate(
       'settings.general.autoSave.description',

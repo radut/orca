@@ -1,12 +1,13 @@
 // The host ports this host's owner shared as links: off until one is made, each live for
 // PORT_SHARE_DURATION_MS or until revoked. A teammate's forward reaches a port only while it is shared,
 // and its connections close when the share ends.
-import { runtimeHostKeyFingerprint } from '../ipc/runtime-environments/catalog/runtime-environment-host-key'
+import { runtimeHostKeyFingerprint } from '../runtime/environments/catalog/runtime-environment-host-key'
+import { portShareHostKey } from '../runtime/environments/catalog/port-share-host-key'
 import {
   formatPortShareLink,
   PORT_SHARE_DURATION_MS,
   type PortShare
-} from '../../shared/workspace/ports/port-share-link'
+} from '#shared/workspace/ports/port-share-link'
 
 type ClosableSocket = { destroy(): unknown; on(event: 'close', listener: () => void): unknown }
 
@@ -17,15 +18,8 @@ type LiveShare = {
 }
 
 const shares = new Map<number, LiveShare>()
-let readHostKey: () => string | null = () => null
-
-/** The RPC server owns the pairing key that names this host in a link. */
-export function setPortShareHostKey(read: () => string | null): void {
-  readHostKey = read
-}
-
 function linkFor(port: number): string {
-  const key = readHostKey()
+  const key = portShareHostKey()
   if (!key) {
     throw new Error('Port sharing needs this host to be ready for pairing.')
   }
@@ -60,7 +54,7 @@ export function revokePortShare(port: number): boolean {
 }
 
 export function listPortShares(now = Date.now()): PortShare[] {
-  const key = readHostKey()
+  const key = portShareHostKey()
   if (!key) {
     return []
   }

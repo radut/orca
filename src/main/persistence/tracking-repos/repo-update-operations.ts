@@ -1,5 +1,5 @@
-import { takeAgentAccountPinClears } from '../../../shared/agent-accounts/agent-account-pin'
-import type { AgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
+import { takeAgentAccountPinClears } from '#shared/agent-accounts/agent-account-pin'
+import type { AgentSandboxPolicy } from '#shared/agent-launch/sandbox/agent-sandbox-policy'
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
@@ -109,6 +109,7 @@ export class RepoUpdatePersistenceOperations {
         | 'worktreeBasePath'
         | 'kind'
         | 'folderUpgradeGitRootPath'
+        | 'keepFolderKind'
         | 'executionHostId'
         | 'symlinkPaths'
         | 'dictationTerms'
@@ -162,6 +163,9 @@ export class RepoUpdatePersistenceOperations {
     const previousExecutionHostId = getRepoExecutionHostId(repo)
     const previousKind = repo.kind
     const sanitizedUpdates = sanitizeRepoUpdatesForPersistence(updates)
+    if (!isFolderRepo(repo) || sanitizedUpdates.kind === 'git') {
+      delete repo.keepFolderKind
+    }
     applyExternalWorktreeImport(repo, sanitizedUpdates)
     if (
       'executionHostId' in updates &&
@@ -240,6 +244,10 @@ export class RepoUpdatePersistenceOperations {
     if ('worktreeBasePath' in sanitizedUpdates && sanitizedUpdates.worktreeBasePath === undefined) {
       delete repo.worktreeBasePath
       delete sanitizedUpdates.worktreeBasePath
+    }
+    if ('worktreeBaseRef' in sanitizedUpdates && sanitizedUpdates.worktreeBaseRef === undefined) {
+      delete repo.worktreeBaseRef
+      delete sanitizedUpdates.worktreeBaseRef
     }
     if (
       'externalWorktreeVisibility' in sanitizedUpdates &&

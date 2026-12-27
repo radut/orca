@@ -1,4 +1,4 @@
-import { pickAgentAccountPins } from '../../../../shared/agent-accounts/agent-account-pin'
+import { pickAgentAccountPins } from '#shared/agent-accounts/agent-account-pin'
 import { formatTerminalStartFailure } from '../../../../shared/terminal/pty/lifecycle/terminal-start-failure'
 import { readableWslDistroHoldText } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
 import { RuntimeLineageError } from '../lineage/runtime-lineage-error'
@@ -26,7 +26,7 @@ import type {
   WorktreeStartupFollowup
 } from '../startup/runtime-worktree-agent-startup'
 import { hostWorktreeTargetForRepo } from '../../../persistence/host-qualified-worktree-meta'
-import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { assertNoSshAccountPin } from '../../../providers/accounts/workspace-account-pin'
 import type { RuntimeLocalWorktreeTerminalPorts } from '../startup/runtime-local-worktree-terminal-startup'
 import {
@@ -108,6 +108,7 @@ export async function createRuntimeFolderWorktree(args: {
         request.refreshLocalBaseRefOnWorktreeCreate ?? settings.refreshLocalBaseRefOnWorktreeCreate
     },
     requestedName: request.branchNameOverride || resolvedFolderDisplayName || request.name,
+    branchNameOverride: request.branchNameOverride,
     baseBranch: request.baseBranch,
     memberBaseBranches: request.memberBaseBranches,
     selectedGitMemberIds: request.selectedGitMemberIds,

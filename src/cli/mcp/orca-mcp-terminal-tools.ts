@@ -9,13 +9,13 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import type {
   AgentConversationRow,
   AgentListResult
-} from '../../shared/agent-conversations/agent-conversation-contracts'
+} from '#shared/agent-conversations/agent-conversation-contracts'
 import type {
   RuntimeTerminalListResultWithoutPreview,
   RuntimeTerminalRead,
   RuntimeTerminalShow,
   RuntimeTerminalWait
-} from '../../shared/terminal/runtime/runtime-terminal-contracts'
+} from '#shared/terminal/runtime/runtime-terminal-contracts'
 import { guarded } from './orca-mcp-errors'
 import { hostArg, json, READ, terminalArg, type OrcaMcpHosts } from './orca-mcp-tool-args'
 

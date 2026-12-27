@@ -22,7 +22,7 @@ import {
   type ProvenOrphanCheckoutGuard
 } from '../../../workspaces/removal/worktree-removal-gitdir-identity'
 import { clearFailedWorktreeRemovalRecord } from '../../../workspaces/removal/worktree-removal-table'
-import { cleanupUnusedWorktreePushTargetRemote } from '../../../ipc/worktrees/worktree-remote'
+import { cleanupUnusedWorktreePushTargetRemote } from '../../../git/remotes/worktree-push-target-reconciliation'
 import {
   assertWorktreeDoesNotContainRegisteredWorktree,
   canCleanupUnregisteredOrcaWorktreeDirectory,
@@ -48,6 +48,7 @@ export async function removeRuntimeUnregisteredWorktree(args: {
   removedPushTarget: GitPushTarget | undefined
   force: boolean
   allowUnverifiedPtyStop: boolean
+  discardSubmoduleWork: boolean
   requireMissingCheckout?: boolean
   /** One resolved host for the whole removal. */
   route: WorktreeRemovalRoute
@@ -123,7 +124,7 @@ export async function removeRuntimeUnregisteredWorktree(args: {
           taskFolderRoot: removedMeta.taskFolderRoot,
           members: removedMeta.taskFolderMembers,
           anchorCheckoutPath: target.path,
-          discardSubmoduleWork: args.allowUnverifiedPtyStop,
+          discardSubmoduleWork: args.discardSubmoduleWork,
           force: args.force,
           deleteBranch: removedMeta.preserveBranchOnDelete !== true,
           isRetry: true,

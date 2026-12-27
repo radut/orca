@@ -1,8 +1,8 @@
 // What the fleet already tells this coordinator (leases, placement waits, settled Dispatches, finished
 // Runs), as the sightings fleet automation rules are matched against.
-import type { FederationLeaseEvent } from '../../../shared/orchestration/federation/federation-lease-contract'
-import type { FleetTriggerFact } from '../../../shared/automation-fleet-triggers'
-import { COORDINATOR_HOST_ID } from '../../../shared/orchestration/hosts/host-registry-contract'
+import type { FederationLeaseEvent } from '#shared/orchestration/federation/federation-lease-contract'
+import type { FleetTriggerFact } from '#shared/automation-fleet-triggers'
+import { COORDINATOR_HOST_ID } from '#shared/orchestration/hosts/host-registry-contract'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { getStoredHost } from '../../runtime/orchestration/db/hosts/host-registry-store'
 import {
@@ -27,7 +27,13 @@ const MAX_TEXT = 1_000
 
 type SightingRuntime = {
   getOrchestrationDb(): OrchestrationDb
-  getFederationLeases(): { subscribe(listener: (event: FederationLeaseEvent) => void): () => void }
+  parts: {
+    orchestration: {
+      getFederationLeases(): {
+        subscribe(listener: (event: FederationLeaseEvent) => void): () => void
+      }
+    }
+  }
 }
 
 function poolOf(db: OrchestrationDb, environmentId: string): string | null {
@@ -247,7 +253,7 @@ export function installFleetTriggerSightings(runtime: SightingRuntime): () => vo
     }
   }
   const stops = [
-    runtime
+    runtime.parts.orchestration
       .getFederationLeases()
       .subscribe((event) => leaseSightings(db, event, offline, Date.now()).forEach(note)),
     onPlacementWait((wait) => note(poolFullSighting(wait, poolsSeen, Date.now()))),

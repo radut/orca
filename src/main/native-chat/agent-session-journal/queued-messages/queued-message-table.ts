@@ -1,8 +1,8 @@
 import type { UnreadAgentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import type { AgentJournalCursor } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { MemoryHoldReason } from '../../../../shared/agent-session/requests/agent-session-memory-hold'
-import type { ScheduledSendHoldReason } from '../../../../shared/agent-session/requests/agent-session-scheduled-send'
+import type { MemoryHoldReason } from '#shared/agent-session/requests/agent-session-memory-hold'
+import type { ScheduledSendHoldReason } from '#shared/agent-session/requests/agent-session-scheduled-send'
 import type { QUEUED_MESSAGE_PAUSED_SEND_FAILED } from '../../../../shared/agent-session/requests/agent-session-queued-message-wire'
 import type { AgentSessionExecutionOptions } from '../../../../shared/agent-session/options/protocol/agent-session-execution-options'
 import type { StructuredAgentSessionTargetSelection } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
@@ -42,6 +42,12 @@ export function queuedByPersonInOrca(card: QueuedMessageAuthor): boolean {
   return journalDomainAdmittedPersonal(card) && card.body?.origin === undefined
 }
 
+/** New work with no agent of its own, as a room's post or mention is: it runs on the saved agent. */
+export function queuedForSavedAgent(card: Pick<QueuedMessageRow, 'body' | 'recovers'>): boolean {
+  const { from, command, origin } = card.body
+  return !from && !command && origin !== 'restart-continuation' && card.recovers === undefined
+}
+
 export type QueuedMessageRow = {
   messageId: string
   position: number
@@ -66,6 +72,8 @@ export type QueuedMessageRow = {
   steerIntoTurnItemId?: string
   /** The sender chose no settings: only while joining a running turn does it take that turn's. */
   steerWithRunningTurnOptions?: true
+  /** Nobody chose this message's model: it runs on the chat's at delivery, not the one in `options`. */
+  followsChatModel?: true
   deliveryMode?: 'queue' | 'steer'
   /** Absent only on rows admitted before the single-list format. */
   unattended?: boolean

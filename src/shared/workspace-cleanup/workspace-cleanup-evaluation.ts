@@ -40,6 +40,7 @@ export type WorkspaceCleanupKeepCause =
   | 'unpushed-commits'
   | 'ignored-files'
   | 'git-unknown'
+  | 'wsl-stopped'
   | 'archive-unavailable'
   | 'archive-script'
   | 'removing'
@@ -180,7 +181,7 @@ function protectionCause(
       continue
     }
     if (input.blockers.includes(blocker)) {
-      return cause
+      return blocker === 'wsl-stopped' && input.git.stoppedWslDistro ? 'wsl-stopped' : cause
     }
   }
   // Removal needs fresh proof that nothing is uncommitted; absent evidence is never clean.

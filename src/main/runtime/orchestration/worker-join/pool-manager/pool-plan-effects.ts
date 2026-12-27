@@ -1,23 +1,22 @@
+import type { FederationLeasesHost } from '../../federation-leases-host'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type {
   PoolDemand,
   PoolPlan,
   PoolPodMember
-} from '../../../../../shared/orchestration/worker-join/pool-pod-plan'
+} from '#shared/orchestration/worker-join/pool-pod-plan'
 import type {
   PoolManagerPod,
   PoolManagerSyncResult
-} from '../../../../../shared/orchestration/worker-join/pool-manager-contract'
-import { podSlots } from '../../../../../shared/orchestration/worker-join/pool-on-demand-settings'
+} from '#shared/orchestration/worker-join/pool-manager-contract'
+import { podSlots } from '#shared/orchestration/worker-join/pool-on-demand-settings'
 import { closePodHosts } from './pool-pod-closing'
 
 export type ControllerRuntime = Pick<
   OrcaRuntimeService,
-  | 'getOrchestrationDb'
-  | 'callOrchestrationWorkerServer'
-  | 'resolveOrchestrationWorkerServer'
-  | 'getFederationLeases'
->
+  'getOrchestrationDb' | 'callOrchestrationWorkerServer' | 'resolveOrchestrationWorkerServer'
+> &
+  FederationLeasesHost
 
 export function podStates(
   result: PoolManagerSyncResult,

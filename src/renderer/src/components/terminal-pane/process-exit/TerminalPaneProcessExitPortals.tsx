@@ -8,7 +8,7 @@ import type { PaneProcessExit } from './pane-process-exit'
 import type {
   PaneAgentRestartMode,
   PaneAgentRestartResult
-} from '../../../../../shared/native-chat/agent-presence/pane-agent-restart-contract'
+} from '#shared/native-chat/agent-presence/pane-agent-restart-contract'
 
 const TerminalAgentEndedOverlay = lazy(() =>
   import('../agent-exit/TerminalAgentEndedOverlay').then((module) => ({

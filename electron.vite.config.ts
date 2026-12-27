@@ -69,7 +69,9 @@ export const electronViteConfig: UserConfig = {
       // Hidden maps omit sourceMappingURL because packaging strips them; release CI uploads maps for crash decoding.
       sourcemap: 'hidden',
       // Local builds and PR fixtures skip hidden maps unless opted in; official releases always retain them.
-      ...(ORCA_BUILD_IDENTITY_LITERAL === 'null' && process.env.ORCA_MAIN_SOURCEMAPS !== '1'
+      ...(process.env.ORCA_BUILD_IDENTITY !== 'stable' &&
+      process.env.ORCA_BUILD_IDENTITY !== 'rc' &&
+      process.env.ORCA_MAIN_SOURCEMAPS !== '1'
         ? { sourcemap: false }
         : {}),
       // Forked daemon-entry.js must be unpacked; its Node resolver cannot reach app.asar, and startup-critical JS must survive partial Windows resource copies.

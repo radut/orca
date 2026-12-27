@@ -1,16 +1,16 @@
-import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
-import { getSelectedClaudeAccountIdForTarget } from '../../selection/runtime-selection'
+import { usesLinkedLogin } from '../../../agent-login-route/agent-login-selection-route'
+import { findSelectedClaudeAccount } from '../../selection/runtime-selection'
 import type { ClaudeProfileRouter } from './claude-profile-router'
 
 export { usesLinkedLogin }
 
 /** The host's selected Claude account; none while a converted login links it in place. */
 export function selectedHostClaudeAccountId(
-  settings: Parameters<typeof getSelectedClaudeAccountIdForTarget>[0]
+  settings: Parameters<typeof findSelectedClaudeAccount>[0]
 ): string | null {
   return usesLinkedLogin('claude')
     ? null
-    : getSelectedClaudeAccountIdForTarget(settings, { runtime: 'host' })
+    : (findSelectedClaudeAccount(settings, { runtime: 'host' })?.id ?? null)
 }
 
 /** The home host launches read: a converted login is linked into System default's folder, but a

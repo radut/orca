@@ -1,9 +1,9 @@
 import type {
   WorkerReviewChoice,
   WorkerReviewPolicyValue
-} from '../../../../shared/orchestration/worker-accounts/worker-review-policy'
-import { deleteStoredGatewayLaunches } from '../../../credential-gateway/credential-gateway-launch-store'
-import { getCredentialGateway } from '../../../credential-gateway/credential-gateway-runtime'
+} from '#shared/orchestration/worker-accounts/worker-review-policy'
+import { deleteStoredGatewayLaunches } from '../hosts/credential-gateway/credential-gateway-launch-store'
+import { getCredentialGateway } from '../hosts/credential-gateway/credential-gateway-runtime'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { getRemoteDispatch } from '../db/remote-owned/remote-dispatch-records'
 import { getRemotePlacement } from '../db/remote-owned/remote-placement-hold'

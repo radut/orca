@@ -2,13 +2,14 @@ import { release } from 'node:os'
 import {
   projectHostTerminalPreferences,
   type HostTerminalPreferenceSource
-} from '../../../../shared/settings/host-terminal-preferences'
-import { projectHostChatPreferences } from '../../../../shared/settings/host-chat-preferences'
+} from '#shared/settings/host-terminal-preferences'
+import { projectHostChatPreferences } from '#shared/settings/host-chat-preferences'
 import {
   selectableWindowMaterials,
   windowMaterialPreference,
   type WindowMaterial
-} from '../../../../shared/app-lifecycle/windows/window-material'
+} from '#shared/app-lifecycle/windows/window-material'
+import { withoutClientReadableSettings } from './client-readable-settings'
 
 function drawableWindowMaterials(): readonly WindowMaterial[] {
   return selectableWindowMaterials({ platform: process.platform, osRelease: release() })
@@ -27,7 +28,10 @@ export function projectTerminalPreferences(settings: HostTerminalPreferenceSourc
 export function projectPhonePreferences(
   settings: Parameters<typeof projectHostChatPreferences>[0] & HostTerminalPreferenceSource
 ) {
-  return { ...projectHostChatPreferences(settings), ...projectTerminalPreferences(settings) }
+  return withoutClientReadableSettings({
+    ...projectHostChatPreferences(settings),
+    ...projectTerminalPreferences(settings)
+  })
 }
 
 export function assertWindowMaterial(material: WindowMaterial | undefined): void {

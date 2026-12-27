@@ -63,7 +63,7 @@ export const WorktreeSet = lazyZodSchema(() =>
     sparseDirectories: z.array(z.string()).optional(),
     sparseBaseRef: OptionalString,
     sparsePresetId: OptionalString,
-    baseRef: OptionalString,
+    baseRef: OptionalString.nullable().optional(),
     workspaceStatus: OptionalString,
     // Why: null returns the workspace to its project's account; older hosts strip both.
     claudeAccountId: z.unknown().transform(normalizeRepoAgentAccountId).optional(),
@@ -96,7 +96,9 @@ export const WorktreeSet = lazyZodSchema(() =>
     noParent: OptionalBoolean,
     /** With a parent change: apply it only while the current parent is this workspace key (`folder:<id>`,
      *  `worktree:<id>`); refuses with lineage_parent_changed otherwise, so a newer move stands. */
-    ifParentWorkspace: OptionalString
+    ifParentWorkspace: OptionalString,
+    /** With a parent change: a bot home also becomes the owner; older hosts strip it. */
+    takeBotOwnership: z.literal(true).optional()
   }).superRefine((params, ctx) => {
     assertLinkedWorkItemSourceContextMatch(params, ctx)
     const reviewKey = params.mobileDiffReviewFileKey
@@ -132,6 +134,8 @@ export const WorktreeRemove = lazyZodSchema(() =>
     force: OptionalBoolean,
     // Desktop force also means ordinary confirmed delete; PTY-stop waivers need their own field (#11960).
     allowUnverifiedPtyStop: OptionalBoolean,
+    // Explicit Force Delete only; the saved always-force preference keeps submodule commits. Older hosts strip it.
+    discardSubmoduleWork: OptionalBoolean,
     runHooks: OptionalBoolean,
     // Waive failed-hook refusal explicitly and record it; independent of force and whether hooks run (#19334).
     allowFailedArchiveHook: OptionalBoolean,

@@ -31,13 +31,19 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
     name: 'agentSession.restartResumable',
     permission: 'workspace',
     share: 'not-shared',
+    // History's interrupted-chats banner and its Resume all; phones gate on agent-session.restart-resume.phone.v1.
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: RestartResumableParams,
     handler: async (_params, ctx) => {
       await ensureStructuredHostInstalled(ctx)
       const host = requireStructuredHost(ctx)
-      const audience = structuredAgentsReadBy(ctx, host.knownAgentIds())
+      const audience = structuredAgentsReadBy(ctx, host.reads.knownAgentIds())
       return {
-        sessions: await listRestartOffers(ctx.runtime, host, audience),
+        sessions: await listRestartOffers(
+          ctx.runtime.parts.recovery.terminalWorkerRestartOffers,
+          host,
+          audience
+        ),
         // Acted-on offers whose agent did not carry on. Optional on the wire; older clients ignore it.
         failed: await host.restartResume.listFailures(audience)
       }
@@ -48,20 +54,30 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
     name: 'agentSession.restartResumableDismiss',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: RestartResumableParams,
     handler: async (params, ctx) => {
       await ensureStructuredHostInstalled(ctx)
       const host = requireStructuredHost(ctx)
       // Offers this client was never shown stay for a client that can show them.
-      const audience = structuredAgentsReadBy(ctx, host.knownAgentIds())
-      const dismissed = await dismissRestartOffers(ctx.runtime, host, params.sessionIds, audience)
+      const audience = structuredAgentsReadBy(ctx, host.reads.knownAgentIds())
+      const dismissed = await dismissRestartOffers(
+        ctx.runtime.parts.recovery.terminalWorkerRestartOffers,
+        host,
+        params.sessionIds,
+        audience
+      )
       if (params.sessionIds === undefined) {
         // Dismissal already removed everything this client sees; another read adds only a post-success failure point.
         return { dismissed, sessions: [], failed: [] }
       }
       return {
         dismissed,
-        sessions: await listRestartOffers(ctx.runtime, host, audience),
+        sessions: await listRestartOffers(
+          ctx.runtime.parts.recovery.terminalWorkerRestartOffers,
+          host,
+          audience
+        ),
         failed: await host.restartResume.listFailures(audience)
       }
     }
@@ -71,16 +87,18 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
     name: 'agentSession.restartContinue',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: RestartResumeParams,
     handler: async (params, ctx) => {
       await ensureStructuredHostInstalled(ctx)
       const host = requireStructuredHost(ctx)
       return continueRestartOffers(
-        ctx.runtime,
+        ctx.runtime.parts.recovery.terminalWorkerRestartOffers,
         host,
         params.sessionIds,
         structuredCallerFor(ctx).callerKey,
-        structuredAgentsReadBy(ctx, host.knownAgentIds())
+        structuredAgentsReadBy(ctx, host.reads.knownAgentIds()),
+        (sessionIds) => ctx.runtime.projectVisibleStructuredAgentSessionTabs(sessionIds)
       )
     }
   }),
@@ -89,6 +107,8 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
     name: 'agentSession.restartLaunchSettled',
     permission: 'workspace',
     share: 'not-shared',
+    // A paired window waits on the host's own launch continuation before offering the rest.
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: RestartLaunchSettledParams,
     handler: async (params, ctx) => {
       const launch = ctx.runtime.structuredAgentSessionLaunchContinuation
@@ -103,7 +123,7 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
         await ensureStructuredHostInstalled(ctx)
         const host = requireStructuredHost(ctx)
         return {
-          sessions: restartRowsFor(taken, structuredAgentsReadBy(ctx, host.knownAgentIds()))
+          sessions: restartRowsFor(taken, structuredAgentsReadBy(ctx, host.reads.knownAgentIds()))
         }
       }
       const { continued, answer } = await launch.done
@@ -119,12 +139,16 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
       // Shaped as restartContinue's answer, so a window closes its run of these chats the same way.
       await ensureStructuredHostInstalled(ctx)
       const host = requireStructuredHost(ctx)
-      const audience = structuredAgentsReadBy(ctx, host.knownAgentIds())
+      const audience = structuredAgentsReadBy(ctx, host.reads.knownAgentIds())
       return {
         continuedSessionIds: [...continued],
         continued: answer.continued,
         ...(answer.skipped ? { skipped: answer.skipped } : {}),
-        sessions: await listRestartOffers(ctx.runtime, host, audience),
+        sessions: await listRestartOffers(
+          ctx.runtime.parts.recovery.terminalWorkerRestartOffers,
+          host,
+          audience
+        ),
         failed: await host.restartResume.listFailures(audience)
       }
     }
@@ -134,6 +158,8 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
     name: 'agentSession.continueInterrupted',
     permission: 'workspace',
     share: 'not-shared',
+    // Continue a turn Orca's own stop cut off; phones gate on agent-session.continue-interrupted.phone.v1.
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ContinueInterruptedParams,
     handler: async (params, ctx) => {
       await ensureStructuredHostInstalled(ctx)
@@ -146,6 +172,7 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
     name: 'agentSession.resurrect',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ResurrectParams,
     handler: async (params, ctx) => {
       await ensureStructuredHostInstalled(ctx)
@@ -159,6 +186,7 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
     name: 'agentSession.restartResume',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: RestartResumeParams,
     handler: async (_params, ctx) => {
       await ensureStructuredHostInstalled(ctx)

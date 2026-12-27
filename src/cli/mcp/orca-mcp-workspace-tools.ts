@@ -9,7 +9,7 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import type {
   RuntimeWorktreePsResult,
   RuntimeWorktreeRecord
-} from '../../shared/worktree/catalog/runtime-worktree-contracts'
+} from '#shared/worktree/catalog/runtime-worktree-contracts'
 import { guarded, mcpErrorText } from './orca-mcp-errors'
 import { CREATE, hostArg, json, READ, workspaceArg, type OrcaMcpHosts } from './orca-mcp-tool-args'
 

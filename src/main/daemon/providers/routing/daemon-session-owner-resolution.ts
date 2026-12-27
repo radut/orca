@@ -13,7 +13,6 @@ import { TerminalSessionOwnerUnverifiedError } from '../../protocol/daemon-error
 import { spawnDaemonAttachOnly } from './daemon-session-owner-attach'
 import { resolveDaemonSessionOwnerForAttach } from './daemon-session-owner-attach-lookup'
 import { probeDaemonSessionOwner } from './daemon-session-owner-liveness'
-import { hasProvenWslPtyRoute } from './daemon-session-owner-wsl-proof'
 import { awaitDaemonWorkWithinCallerDeadline } from '../../launch/daemon-request-deadline'
 
 export type DaemonSessionOwnerResolution<T extends IPtyProvider> =
@@ -42,11 +41,9 @@ export class DaemonSessionOwnerResolver<T extends IPtyProvider> {
     this.providers = [...providers]
   }
 
-  admitProvider(provider: T): void {
-    if (!this.providers.includes(provider)) {
-      this.providers.push(provider)
-      this.invalidateInventory()
-    }
+  addProvider(provider: T): void {
+    this.providers.push(provider)
+    this.invalidateInventory()
   }
 
   // Proven-gone providers contribute no rows, so removing them leaves in-flight inventories valid.
@@ -103,16 +100,12 @@ export class DaemonSessionOwnerResolver<T extends IPtyProvider> {
     })
   }
 
-  async resolve(
-    sessionId: string,
-    expectedIncarnationId?: string,
-    authoritative = false
-  ): Promise<DaemonSessionOwnerResolution<T>> {
+  async resolve(sessionId: string): Promise<DaemonSessionOwnerResolution<T>> {
     const inventory = await this.inventory()
     if (inventory.epoch !== this.epoch) {
       return { kind: 'unknown' }
     }
-    return this.resolveInventory(inventory, sessionId, expectedIncarnationId, authoritative)
+    return this.resolveInventory(inventory, sessionId, undefined, false)
   }
 
   resolveForAttach(opts: PtySpawnOptions & { sessionId: string }) {
@@ -219,7 +212,16 @@ export class DaemonSessionOwnerResolver<T extends IPtyProvider> {
     this.routeIncarnations.has(sessionId) ? this.routes.get(sessionId) : undefined
 
   hasProvenWslPty(sessionId: string, expectedIncarnationId?: string): boolean {
-    return hasProvenWslPtyRoute(this, sessionId, expectedIncarnationId)
+    const incarnation = this.getRouteIncarnation(sessionId)
+    return (
+      (expectedIncarnationId === undefined ||
+        incarnation === undefined ||
+        expectedIncarnationId === incarnation) &&
+      this.getVerifiedRoute(sessionId)?.hasProvenWslPty?.(
+        sessionId,
+        expectedIncarnationId ?? incarnation
+      ) === true
+    )
   }
 
   private setRoute(sessionId: string, provider: T, incarnationId?: string): void {

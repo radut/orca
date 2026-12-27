@@ -35,15 +35,15 @@ import {
   indexHiddenProjects,
   withoutHiddenFilterRepoIds
 } from '../../../../src/shared/project/catalog/hidden-projects'
-import { filterWorktreesWithTagger, phoneHiddenRowChecks } from './workspace-row-filtering'
+import { filterWorktrees, phoneHiddenRowChecks } from './workspace-row-filtering'
 import { buildSectionRepoMap } from './section-repo-map'
 import {
   NO_PROJECT_SECTION_CATALOG,
   type ProjectSectionCatalog
 } from '../project-sections/project-section-catalog'
 import { withoutUnlistedHostPlaceholders } from '../project-sections/projects-listed-elsewhere'
-import { prStatusLanes, workspaceStatusLanes } from './workspace-status-lanes'
 import { workspaceGroupLabels } from './workspace-status-label'
+import { prStatusLanes, workspaceStatusLanes } from './workspace-status-lanes'
 import { keepHiddenRowsBelowFolders } from '../../../../src/shared/sidebar-list/folders/folder-workspace-occurrences'
 import {
   placeInProjectGroupTree,
@@ -121,7 +121,7 @@ export function buildMobileWorkspacePlan({
     listedFilterIds
   )
   const listRows = (rowFilters: FilterState) =>
-    filterWorktreesWithTagger(
+    filterWorktrees(
       worktrees,
       rowFilters,
       null,
@@ -147,12 +147,23 @@ export function buildMobileWorkspacePlan({
   })
   const hiddenRows = phoneHiddenRowChecks(repoHostIdByRepoId, hiddenProjects)
   // Same Recent ranking as the desktop: a hidden default-branch checkout's chats still count.
-  const unfiltered = listRows({ ...filters, hideDefaultBranchWorkspace: false }).rows
-  const activityOnlyItems = unfiltered.filter(hiddenRows.isShownDefaultBranch)
+  const recentActivityCounts =
+    groupMode === 'repo' &&
+    projectCatalog.projectOrderBy === 'recent' &&
+    filters.hideDefaultBranchWorkspace
+  let shownDefaultBranches: Worktree[] | null = null
   const planWith = ({
     found: { rows: filtered, tagFilterHidden },
     placeholderRepos
   }: typeof searched.exact) => {
+    let activityOnlyItems: Worktree[] = []
+    if (recentActivityCounts) {
+      const listed = new Set(filtered)
+      shownDefaultBranches ??= listRows({ ...filters, hideDefaultBranchWorkspace: false }).filter(
+        hiddenRows.isShownDefaultBranch
+      )
+      activityOnlyItems = shownDefaultBranches.filter((w) => !listed.has(w))
+    }
     const sorted = sortWorktrees(filtered, sortMode, Date.now(), hostSortsByStamps(worktrees))
     const visibleRows = hiddenProjects.any
       ? keepHiddenRowsBelowFolders({

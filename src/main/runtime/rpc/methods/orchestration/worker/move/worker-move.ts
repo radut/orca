@@ -1,12 +1,12 @@
 import { errorMessage } from '#shared/errors/error-message'
 import type { z } from 'zod'
-import { readRpcControlField } from '../../../../../../../shared/backend/backend-port-rpc-limits'
+import { readRpcControlField } from '#shared/backend/backend-port-rpc-limits'
 import type { RpcContext } from '../../../../core'
-import { WorkerStartParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
+import { WorkerStartParams } from '#shared/rpc-contract/orchestration/orchestration-worker-start-params'
 import {
   WorkerMoveParams,
   WorkerMoveTargetsParams
-} from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-move-params'
+} from '#shared/rpc-contract/orchestration/orchestration-worker-move-params'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import type { OrchestrationWorkerServer } from '../../../../../orchestration/federation/environment-transport'
 import { settleRemoteAttemptHere } from '../../../../../orchestration/db/remote-owned/remote-placements'
@@ -66,6 +66,7 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
     access: { kind: 'localOnly', caller: 'from', targets: { dispatch: 'dispatch' } },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: WorkerMoveParams,
     handler: async (declared, ctx) => {
       const params = { ...declared, from: declared.from ?? ownerMoveCaller(ctx, declared.dispatch) }
@@ -93,6 +94,7 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: WorkerMoveTargetsParams,
     handler: async (params, { runtime }) => {
       const { listWorkerMoveTargets, listWorkerStartPools, listOwnStartTarget } =

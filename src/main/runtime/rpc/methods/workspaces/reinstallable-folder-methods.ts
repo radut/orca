@@ -30,7 +30,9 @@ async function resolveIdleWorkspace(
   runtime: RpcContext['runtime'],
   worktreeId: string
 ): Promise<ResolvedWorkspace> {
-  const ps = await runtime.getWorktreePs(undefined, true, false, worktreeId).catch(() => null)
+  const ps = await runtime.parts.overview
+    .getWorktreePs(undefined, true, false, worktreeId)
+    .catch(() => null)
   if (!ps) {
     return { ok: false, reason: 'activity-unknown' }
   }
@@ -69,6 +71,7 @@ export const REINSTALLABLE_FOLDERS_LIST_METHOD = defineMethod({
   name: 'workspaceSpace.listReinstallableFolders',
   permission: 'workspace',
   share: 'not-shared',
+  callers: { phone: 'refused', teammate: 'refused' },
   params: ReinstallableFoldersListParams,
   handler: async (params, { runtime, signal }): Promise<ReinstallableFoldersListResult> => {
     const workspace = await resolveIdleWorkspace(runtime, params.worktreeId)
@@ -89,6 +92,7 @@ export const REINSTALLABLE_FOLDERS_FREE_METHOD = defineMethod({
   name: 'workspaceSpace.freeReinstallableFolders',
   permission: 'workspace',
   share: 'not-shared',
+  callers: { phone: 'refused', teammate: 'refused' },
   params: ReinstallableFoldersFreeParams,
   handler: async (params, { runtime, signal }): Promise<ReinstallableFoldersFreeResult> => {
     const workspace = await resolveIdleWorkspace(runtime, params.worktreeId)

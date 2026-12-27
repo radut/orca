@@ -1,4 +1,4 @@
-import type { AgentAccountPinUpdates } from '../../../shared/agent-accounts/agent-account-pin'
+import type { AgentAccountPinUpdates } from '#shared/agent-accounts/agent-account-pin'
 import { readWorkspaceAccountPinFlag } from '../../accounts/workspace-account-pin-flag'
 import type { CommandHandler } from '../../dispatch/dispatch'
 import { printResult } from '../../output/command-result-output'
@@ -25,7 +25,7 @@ import { refuseAgentServerRoute } from '../identity/agent-server-route'
 import { readWorkerStartWakeNote } from './worker-start-wake-note'
 import { buildWorkerStartParams } from './worker-start-params'
 import { runWorkerSpread } from './worker-spread-handler'
-import { formatPlacementExplanation } from '../../../shared/orchestration/hosts/host-placement-explain'
+import { formatPlacementExplanation } from '#shared/orchestration/hosts/host-placement-explain'
 
 export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler> = {
   'orchestration worker-start': async (ctx) => {

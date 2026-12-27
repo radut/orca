@@ -1,4 +1,4 @@
-import { WakeAnswerParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-federation-lease-params'
+import { WakeAnswerParams } from '#shared/rpc-contract/orchestration/orchestration-federation-lease-params'
 import { runtimeHostWakeFreeze } from '../../../../orchestration/federation/wake/runtime-host-wake-freeze'
 import { answerRestartHold } from '../../../../orchestration/federation/wake/restart-holds'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
@@ -12,6 +12,7 @@ export const ORCHESTRATION_WAKE_ANSWER_METHODS = [
     access: { kind: 'writes', targets: { dispatch: 'dispatch' } },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WakeAnswerParams,
     handler: async (params, { runtime, orchestrationCaller }) => {
       // Only the home whose Run owns it may release it; the access rule already scopes a peer to its Run.

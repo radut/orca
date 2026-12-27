@@ -7,7 +7,7 @@ import type { NotificationSettings } from '../../../shared/notifications/notific
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
 import { getDefaultNotificationSettings } from '../../../shared/notifications/notification-settings-defaults'
 import { normalizeVisibleExecutionHostIds } from '../../../shared/execution-host/execution-host'
-import { normalizeContextWindowAlertPercent } from '../../../shared/notifications/context-window-alert'
+import { normalizeContextWindowAlertPercent } from '#shared/notifications/context-window-alert'
 import {
   getDefaultOnboardingState,
   ONBOARDING_FINAL_STEP,

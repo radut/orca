@@ -5,9 +5,9 @@ import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import {
   WorkspaceArchiveRestoreParams,
   WorkspaceMovePrecheckParams
-} from '../../../../../../../shared/rpc-contract/orchestration/orchestration-workspace-move-params'
-import { getAppEnvironment } from '../../../../../../../shared/app-lifecycle/app-environment'
-import type { ProjectGroup } from '../../../../../../../shared/project/groups/project-group-types'
+} from '#shared/rpc-contract/orchestration/orchestration-workspace-move-params'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import { restoreWorkspaceArchive } from '../../../../../orchestration/workers/session-archive/session-archive-restore'
 import { restoreFolderArchive } from '../../../../../orchestration/workers/session-archive/workspace-folder-archive'
@@ -45,6 +45,7 @@ export const ORCHESTRATION_WORKSPACE_TARGET_METHODS = [
     access: { kind: 'reads', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WorkspaceMovePrecheckParams,
     handler: (params, ctx) => {
       requirePeerMayMoveChat(peerOwnerOf(ctx))
@@ -56,6 +57,7 @@ export const ORCHESTRATION_WORKSPACE_TARGET_METHODS = [
     access: { kind: 'writes', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WorkspaceArchiveRestoreParams,
     handler: async (params, ctx) => {
       await requirePeerMayRestore(peerOwnerOf(ctx), params)

@@ -25,11 +25,11 @@ import {
   type useResourcePtyActions
 } from './use-resource-pty-actions'
 import { useResourcePtyEndableGroups } from './use-resource-pty-endable-groups'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Worktree } from '#shared/worktree/types'
 import { countEndAllRunningWork, useResourcePtyWorkspaceCheck } from './resource-pty-running-work'
+import { subscribeToNothing } from '#shared/collections/subscribe-to-nothing'
 
 const EMPTY_PTY_ROWS: ReturnType<typeof buildResourcePtyRows> = []
-const subscribeInactive = (): (() => void) => () => {}
 const ptyRowKey = (row: ResourcePtyRow): string => row.identity
 
 export type ResourcePtyEndAllConfirmation = {
@@ -148,7 +148,7 @@ export function ResourcePtyPanel({
     return selectable
   }, [items, unverifiable])
   const canSelectKey = useSyncExternalStore(
-    active ? status.subscribeSelection : subscribeInactive,
+    active ? status.subscribeSelection : subscribeToNothing,
     status.getSelectionCheck
   )
   const findRow = useCallback((key: string) => findPtyRow(rows, key), [rows])

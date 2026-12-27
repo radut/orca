@@ -96,7 +96,12 @@ export function Row({
       ) : (
         words
       )}
-      <Text style={styles.time} importantForAccessibility="no" accessibilityElementsHidden>
+      <Text
+        style={styles.time}
+        numberOfLines={1}
+        importantForAccessibility="no"
+        accessibilityElementsHidden
+      >
         {time ?? ''}
       </Text>
       <View style={styles.button}>{button}</View>
@@ -120,8 +125,10 @@ const stylesSheet = themedStyleSheet((colors) => ({
   detail: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
   amber: { color: colors.statusAmberText },
   red: { color: colors.statusRed },
+  // A floor, not a width: a clock past an hour, or larger text, takes what it needs on one line.
   time: {
-    width: TIME_WIDTH,
+    minWidth: TIME_WIDTH,
+    flexShrink: 0,
     textAlign: 'right',
     color: colors.textMuted,
     fontSize: 14,

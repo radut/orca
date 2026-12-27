@@ -1,11 +1,11 @@
-import type { RpcMethodName } from '../../../../../../shared/rpc-contract/rpc-params-catalog.generated'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 // One host's agent login links, shared by every view of them so a change shows everywhere at once.
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { AgentLoginSlotsState } from '../../../../../../shared/agent-logins/agent-login-slot-types'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { AgentLoginSlotsState } from '#shared/agent-logins/agent-login-slot-types'
+import { errorMessage } from '#shared/errors/error-message'
 
 type Entry = { state: AgentLoginSlotsState | null; error: string | null }
 

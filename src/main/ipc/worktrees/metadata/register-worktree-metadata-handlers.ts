@@ -12,7 +12,7 @@ import {
 } from '../../../../shared/workspace/identity/workspace-scope'
 import { broadcastToFullWindowsOrFallback } from '../../../host/full-window-broadcast-port'
 import type { WorktreeUnreadChange } from '../../../../shared/worktree/metadata/worktree-unread-change'
-import { notifyWorktreesChanged } from '../worktree-change-notifications'
+import { notifyWorktreesChanged } from '../../../workspaces/catalog/worktree-change-notifications'
 import { parseWorktreeId } from '../../../workspaces/paths/worktree-logic'
 import {
   writeWorktreeSortOrder,
@@ -32,7 +32,7 @@ import {
 } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { OWNER_RPC_CALLER_SCOPE } from '../../../runtime/rpc/callers/rpc-caller-scope'
 import { assertRepoAccountPinUpdates } from '../../../providers/accounts/workspace-account-pin'
-import { hasAgentAccountPinUpdate } from '../../../../shared/agent-accounts/agent-account-pin'
+import { hasAgentAccountPinUpdate } from '#shared/agent-accounts/agent-account-pin'
 
 export function registerWorktreeMetadataHandlers(
   context: WorktreeIpcContext,

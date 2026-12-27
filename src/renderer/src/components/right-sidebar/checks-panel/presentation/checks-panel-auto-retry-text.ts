@@ -1,6 +1,6 @@
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import type { Translate } from '@/i18n/use-translate'
-import { TIME_NUMERIC } from '../../../../../../shared/i18n/regional-date-time-format'
+import { TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 /** The pending automatic retry, in the region's clock; null once it is due. */
 export function checksPanelAutoRetryText(

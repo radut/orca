@@ -4189,7 +4189,6 @@
     "hooks": {
       "useComposerState": {
         "b2ead86962": "Impossibile determinare la base della PR.",
-        "3db83fc58a": "Nessun percorso del progetto disponibile su questo host per gli allegati.",
         "ba6cb77082": "Impossibile connettersi al progetto.",
         "chooseOrAddProjectBeforeWorkspace": "Scegli o aggiungi un progetto prima di creare un’area di lavoro.",
         "folderWorkspaceCreateFailedTitle": "Creazione dell’area di lavoro della cartella non riuscita",
@@ -4198,10 +4197,6 @@
         "githubLinkUnresolvedForProject": "Impossibile caricare {{repository}}#{{number}}. Verifica che esista, che tu possa accedervi e che appartenga al repository origin o upstream del progetto selezionato.",
         "githubItemUnresolved": "Impossibile risolvere l’elemento GitHub prima di creare l’area di lavoro.",
         "5f3d2c8a1b": "Impossibile determinare la base della MR.",
-        "dropPartiallyAttached_one": "Impossibile allegare {{failureCount}} elemento su {{count}}.",
-        "dropPartiallyAttached_other": "Impossibile allegare {{failureCount}} elementi su {{count}}.",
-        "dropPartiallyAttached_many": "Impossibile allegare {{failureCount}} elementi su {{count}}.",
-        "dropPartiallyAttached": "Impossibile allegare {{failureCount}} elementi su {{count}}.",
         "folderSetupSupportCheckFailed": "Impossibile verificare se questo host esegue gli script di setup delle cartelle. Riprova."
       },
       "useGlobalFileDrop": {
@@ -11147,7 +11142,6 @@
           "hostSetupCheckingCapability": "Verifica delle funzionalità dell’host",
           "cloneFromUrl": "Clona da URL",
           "existingFolder": "Cartella esistente",
-          "projectRuntimeDescription": "Scegli se questo progetto gira su Windows o su WSL.",
           "nestedHostLabel": "{{value0}} tramite {{value1}}",
           "externalWorktrees": "Worktree esterni",
           "externalWorktreesDescription": "Scegli per questo progetto se mostrare i worktree creati fuori da Orca.",
@@ -12108,7 +12102,6 @@
             "8a17fd6026": "stabile",
             "a79d266f71": "sessione",
             "afbf35be68": "sessione stabile",
-            "agentRuntimeDescription": "Scegli se rilevare e avviare gli agenti su Windows o in WSL per impostazione predefinita.",
             "runtime": "runtime",
             "agentLocation": "posizione degli agenti",
             "installedAgentsWsl": "agenti installati in wsl",
@@ -13312,7 +13305,6 @@
             "883aad2801": "Dettagli di visualizzazione del progetto per la barra laterale e le schede.",
             "keepForkUpToDate": "Mantieni il fork aggiornato",
             "keepForkUpToDateDescription": "Aggiorna in sicurezza questo fork dall’upstream con fast-forward.",
-            "projectRuntimeDescription": "Scegli se questo progetto gira su Windows o su WSL.",
             "githubAccountDescription": "Associa un accesso gh del portachiavi alle chiamate API GitHub di questo progetto.",
             "githubAccountKeyword": "account github",
             "ghAccount": "account gh",
@@ -23150,7 +23142,6 @@
         "prompt": "Prompt",
         "result": "Risultato",
         "close": "Chiudi",
-        "needsYou": "Ti aspetta",
         "agentNeedsYou": "{{name}} ti aspetta",
         "mainNeedsYou": "L’agente principale ti aspetta",
         "show": "Mostra",
@@ -28142,7 +28133,6 @@
       "moveToHost": "Sposta sull’host",
       "removeHost": "Rimuovi host…",
       "distroGone": "{{distro}} non è più installata, quindi i progetti spostati sul suo host non si possono aprire. Rimuovi l’host per toglierli da Orca, oppure installa di nuovo {{distro}} per spostarli sul suo nuovo host.",
-      "distroReplaced": "{{distro}} è stata sostituita o ripristinata da quando i tuoi progetti sono stati spostati lì. Spostali sul suo host, oppure rimuovi l’host da Orca. Nella distribuzione non viene eliminato nulla.",
       "distroReplacedConnectFailed": "Impossibile connettersi all’host {{distro}}: {{error}}",
       "distroReplacedUnreachable": "Impossibile raggiungere {{distro}}. Avviala, poi scegli di nuovo Sposta sull’host.",
       "notFoundOne": "Impossibile trovare 1 progetto nella nuova distribuzione {{distro}}: {{names}}",
@@ -28208,7 +28198,7 @@
       "copyCommand": "Copia {{command}}",
       "move": "Sposta sull’host {{distro}}…",
       "remove": "Rimuovi da Orca…",
-      "refusal": "I progetti in {{distro}} aperti da Windows sono offline. Spostali sull’host {{distro}}, oppure rimuovili da Orca."
+      "refusal": "I progetti in {{distro}} aperti da Windows sono offline. Spostali sull’host {{distro}}, oppure rimuovili da Orca. Se {{distro}} usa WSL 1, convertilo prima: {{command}}"
     }
   },
   "onboarding": {
@@ -28690,7 +28680,6 @@
     "global": {
       "title": "Esegui su Windows i nuovi progetti su unità Windows",
       "why": "I nuovi progetti che aggiungi su un’unità Windows (come C:\\) vengono eseguiti in WSL per impostazione predefinita. Orca sta terminando il supporto a questa modalità, quindi Usa Windows fa eseguire su Windows i nuovi progetti su unità Windows, dove gli agenti potrebbero chiederti di accedere di nuovo.",
-      "unaffected": "I progetti esistenti mantengono il runtime che usano ora. I progetti dentro WSL (\\\\wsl.localhost) non sono interessati.",
       "useWindows": "Usa Windows",
       "dontAskAgain": "Non chiedere più",
       "movedWorkspace": "Gli agenti nell’area di lavoro di {{name}} in {{from}} si avvieranno con la configurazione di {{to}}; i suoi terminali continuano ad avviarsi in {{from}}.",
@@ -29031,7 +29020,7 @@
       "agentInterrupted": "L’agente è stato interrotto prima di completare questa esecuzione.",
       "watchTimedOut": "Orca ha smesso di monitorare questa esecuzione dopo 6 h senza un segnale di completamento.",
       "wslDistroStopped": "La distribuzione WSL {{distro}} è arrestata, quindi questa esecuzione pianificata non l’ha avviata. Avvia la distribuzione o usa Esegui ora; le esecuzioni successive procedono mentre è attiva.",
-      "wslBridgeOffline": "I progetti in {{distro}} aperti da Windows sono offline. Spostali sull’host {{distro}}, oppure rimuovili da Orca.",
+      "wslBridgeOffline": "I progetti in {{distro}} aperti da Windows sono offline. Spostali sull’host {{distro}}, oppure rimuovili da Orca. Se {{distro}} usa WSL 1, convertilo prima: {{command}}",
       "projectSetupState": {
         "notSetUp": "Il progetto non è configurato sull’host di automazione selezionato.",
         "settingUp": "Il progetto è ancora in fase di configurazione sull’host di automazione selezionato.",

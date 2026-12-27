@@ -1,8 +1,14 @@
 import type { OrchestrationDb } from '../../db/orchestration-db'
+import type { ChatWorkerRunLiveness } from './chat-worker-error-escalation'
 
 export type BackgroundWaitCustody = {
-  /** Arms a recorded wait across a restart, once per process. */
-  arm: (db: OrchestrationDb, dispatchId: string) => void
+  /** Arms a recorded wait across a restart, once per process. Returns the report of a wait whose
+   *  agent may be gone, for the Dispatch's own visit. */
+  arm: (
+    db: OrchestrationDb,
+    dispatchId: string,
+    liveness?: ChatWorkerRunLiveness
+  ) => (() => Promise<void>) | undefined
   /** The sweep began: one that never reports back is bounded from here. `resuming` names the
    *  Dispatches it leaves to the restart resume, which no fallback arms either. */
   began: (resuming: (dispatchId: string) => boolean) => void

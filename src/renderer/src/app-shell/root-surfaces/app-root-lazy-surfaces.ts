@@ -1,4 +1,5 @@
-import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
+import { recordReloadBreadcrumb } from '@/app-shell/startup/lazy-chunk-recovery-guards'
+import { lazyWithLocalRetry, lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { withTerminalWebglPrime } from '@/lib/pane-manager/terminal-rendering/terminal-webgl-chunk-prime'
 
 export const QuickOpen = lazy(() => import('../../components/file-actions/quick-open/QuickOpen'))
@@ -17,8 +18,33 @@ export const FeatureTipsModal = lazy(() => import('../../components/feature-tips
 export const WorkspaceStatusPicker = lazy(
   () => import('../../components/cmd-j/WorkspaceStatusPicker')
 )
-export const AddRepoDialog = lazy(
-  () => import('../../components/sidebar/project-admission/dialog/AddRepoDialog')
+const loadAddRepoDialog = () =>
+  import('../../components/sidebar/project-admission/dialog/AddRepoDialog')
+
+// A partial script can parse but fail during evaluation. The browser remembers that failure by URL.
+const addRepoRetry = import.meta.glob<Awaited<ReturnType<typeof loadAddRepoDialog>>>(
+  '../../components/sidebar/project-admission/dialog/AddRepoDialog.tsx',
+  { query: '?retry' }
+)
+export const AddRepoDialog = lazyWithLocalRetry(
+  async () => {
+    try {
+      return await loadAddRepoDialog()
+    } catch (error) {
+      const [retry] = Object.values(addRepoRetry)
+      if (error instanceof ReferenceError && retry) {
+        try {
+          const module = await retry()
+          recordReloadBreadcrumb('lazy_chunk_alternate_loaded', 'modal.add-repo', 'ReferenceError')
+          return module
+        } catch {
+          // Preserve the original failure even when the second file is missing.
+        }
+      }
+      throw error
+    }
+  },
+  { reloadKey: 'modal.add-repo' }
 )
 export const NonGitFolderDialog = lazy(
   () => import('../../components/sidebar/project-admission/dialog/NonGitFolderDialog')

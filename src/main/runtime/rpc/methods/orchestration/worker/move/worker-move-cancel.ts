@@ -1,4 +1,4 @@
-import { WorkerMoveCancelParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-move-params'
+import { WorkerMoveCancelParams } from '#shared/rpc-contract/orchestration/orchestration-worker-move-params'
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
 import { requireMoveCallerCoordinates } from './worker-move-caller'
 import { refuseWhenWorkerFleetOff } from '../../../../../orchestration/federation/worker-fleet-switch'
@@ -10,6 +10,7 @@ export const ORCHESTRATION_WORKER_MOVE_CANCEL_METHODS = [
     access: { kind: 'localOnly', caller: 'from', targets: { dispatch: 'dispatch' } },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WorkerMoveCancelParams,
     handler: async (params, ctx) => {
       const { runtime } = ctx

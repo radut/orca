@@ -45,6 +45,7 @@ export const TERMINAL_SEND_METHODS = [
     name: 'terminal.send',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: TerminalSend,
     handler: withTerminalInputSequence(
       async (
@@ -85,7 +86,7 @@ export const TERMINAL_SEND_METHODS = [
         }
         // A slept agent resumes in place first, so every check below reads its woken process.
         if (params.inputKind !== 'query-reply' && (params.text || params.enter)) {
-          await runtime.wakeSleptAgentHandle(params.terminal, { signal })
+          await runtime.parts.resume.wakeSleptAgentHandle(params.terminal, { signal })
         }
         // Reject stale handles before evaluating driver/lock state on the wrong PTY (#7718).
         const leaf = runtime.resolveLiveLeafForHandle(params.terminal)
@@ -99,7 +100,10 @@ export const TERMINAL_SEND_METHODS = [
         }
         // A chat pane's shell is refused when this host knows or just read that its agent left; the client holds the
         // message. An inconclusive read with no recorded exit still sends.
-        const chatRefusal = await runtime.chatSendRefusal(params.terminal, params.chatInput)
+        const chatRefusal = await runtime.parts.chatAgentWatchdog.chatSendRefusal(
+          params.terminal,
+          params.chatInput
+        )
         if (
           (leaf?.ptyId && isTerminalInputPaused(runtime, leaf.ptyId, inputSource)) ||
           chatRefusal
@@ -161,7 +165,9 @@ export const TERMINAL_SEND_METHODS = [
           }
         }
         const assertStartupDialogCurrent = guards.startupDialogGuard(runtime, params)
-        const assertCodeBlockRunGoing = runtime.codeBlockRuns.writeGuard(leaf?.ptyId ?? undefined)
+        const assertCodeBlockRunGoing = runtime.parts.output.codeBlockRuns.writeGuard(
+          leaf?.ptyId ?? undefined
+        )
         const mobileFloorClientId = resolveMobileFloorClientId(driver, canonicalClient)
         const mobileFloorClaim: MobileInputFloorClaimHolder = { current: null }
         const assertChatAgentPresent = guards.chatAgentPresenceGuard(runtime, params)

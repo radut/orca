@@ -251,6 +251,7 @@ export function applyJournalSqlSendAdmission(
           ...(operation.holdReason !== undefined ? { holdReason: operation.holdReason } : {}),
           steerIntoTurnItemId: operation.steerIntoTurnItemId,
           steerWithRunningTurnOptions: operation.steerWithRunningTurnOptions,
+          followsChatModel: operation.followsChatModel,
           unattended: !operation.fromPerson,
           ...(input.origin === 'client' ? { requireAttachments: true as const } : {})
         }

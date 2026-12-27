@@ -1,9 +1,9 @@
 import { defineMethod, type RpcContext } from '../../../core'
-import { WorktreeSelector } from '../../../../../../shared/rpc-contract/source-control/git-core-params'
+import { WorktreeSelector } from '#shared/rpc-contract/source-control/git-core-params'
 import {
   GitBringChangesInApply,
   GitBringChangesInUndo
-} from '../../../../../../shared/rpc-contract/source-control/git-bring-changes-in-params'
+} from '#shared/rpc-contract/source-control/git-bring-changes-in-params'
 
 // Why the caller: Undo answers only the client that brought the changes in.
 function callerId(context: RpcContext): string {
@@ -20,6 +20,7 @@ export const GIT_BRING_CHANGES_IN_METHODS = [
     name: 'git.bringChangesInPreview',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: WorktreeSelector,
     handler: async (params, context) => {
       callerId(context)
@@ -33,6 +34,7 @@ export const GIT_BRING_CHANGES_IN_METHODS = [
     name: 'git.bringChangesInApply',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GitBringChangesInApply,
     handler: async (params, context) =>
       context.runtime.bringChangesInRuntimeGit({
@@ -45,6 +47,7 @@ export const GIT_BRING_CHANGES_IN_METHODS = [
     name: 'git.bringChangesInUndo',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GitBringChangesInUndo,
     handler: async (params, context) =>
       context.runtime.bringChangesInRuntimeGit({

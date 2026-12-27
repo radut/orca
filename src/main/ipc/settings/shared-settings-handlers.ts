@@ -14,22 +14,33 @@ import { showManagedDisabledAgents } from '../../orca-profiles/managed-policy/ma
 import { keepMainRecordedPREntries } from '../../github/pull-requests/refresh/main-recorded-pr-entries'
 import type { Store } from '../../persistence/loading-store/store'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import { readSettingsWithRuntimeEnvironmentPreference } from '../runtime-environments/catalog/runtime-environment-preference'
+import { readSettingsWithRuntimeEnvironmentPreference } from '../../runtime/environments/catalog/runtime-environment-preference'
 
 type SettledSettingsReader = {
   pendingRailSaves: Set<Promise<GlobalSettings>>
   readSettledSettings: () => Promise<GlobalSettings>
 }
 
+function withoutClaudeUsers<T extends Partial<GlobalSettings>>(settings: T): T {
+  const accounts = settings.claudeManagedAccounts?.map((row) => ({ ...row, claudeUser: undefined }))
+  return accounts ? { ...settings, claudeManagedAccounts: accounts } : settings
+}
+
+/** The settings a window may read. */
+export function windowSettings(settings: GlobalSettings): GlobalSettings {
+  return withoutClaudeUsers(withEffectiveSharedCodexServersSetting(settings))
+}
+
 export function settingsChangedPayload(
   updates: Partial<GlobalSettings>,
   settings: GlobalSettings
 ): Partial<GlobalSettings> {
+  const shown = withoutClaudeUsers(updates)
   const codexUpdates =
     'experimentalSharedCodexServers' in updates ||
     'experimentalSharedCodexServersUserSet' in updates
-      ? { ...updates, experimentalSharedCodexServers: sharedCodexServersEnabled(settings) }
-      : updates
+      ? { ...shown, experimentalSharedCodexServers: sharedCodexServersEnabled(settings) }
+      : shown
   return codexUpdates.disabledTuiAgents ? showManagedDisabledAgents(codexUpdates) : codexUpdates
 }
 
@@ -45,7 +56,7 @@ export function registerSharedSettingsHandlers(
     while (pendingRailSaves.size) {
       await Promise.allSettled(pendingRailSaves)
     }
-    return showManagedDisabledAgents(withEffectiveSharedCodexServersSetting(store.getSettings()))
+    return showManagedDisabledAgents(windowSettings(store.getSettings()))
   }
 
   registrar.handle('settings:get', async () => {

@@ -11,16 +11,20 @@ import {
 import type {
   FederationLeaseEvent,
   FederationServerLease
-} from '../../../../shared/orchestration/federation/federation-lease-contract'
-import type { FleetEventInput } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+} from '#shared/orchestration/federation/federation-lease-contract'
+import type { FleetEventInput } from '#shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { onPoolPodChange, type PoolPodChange } from '../worker-join/pool-manager/pool-pod-changes'
 import { noteFleetChanged, recordFleetEvent } from './fleet-event-bus'
 import { isFleetDashboardOn } from './fleet-dashboard-switch'
 
 type RecorderRuntime = Parameters<typeof isFleetDashboardOn>[0] & {
   getOrchestrationDb(): OrchestrationDb
-  getFederationLeases(): {
-    subscribe(listener: (event: FederationLeaseEvent) => void): () => void
+  parts: {
+    orchestration: {
+      getFederationLeases(): {
+        subscribe(listener: (event: FederationLeaseEvent) => void): () => void
+      }
+    }
   }
 }
 
@@ -140,7 +144,7 @@ export function installFleetEventRecorder(runtime: RecorderRuntime): () => void 
     }
   }
   const stops = [
-    runtime.getFederationLeases().subscribe((event) => {
+    runtime.parts.orchestration.getFederationLeases().subscribe((event) => {
       record(leaseEventToFleet(event))
       noteFleetChanged()
     }),

@@ -1,7 +1,7 @@
 import { createContext, useMemo } from 'react'
-import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { AGENT_SESSION_TURN_UNDO_AGENTS } from '../../../../../../../shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
-import { AGENT_SESSION_TURN_UNDO_RUNTIME_CAPABILITY } from '../../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { AGENT_SESSION_TURN_UNDO_AGENTS } from '#shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
+import { AGENT_SESSION_TURN_UNDO_RUNTIME_CAPABILITY } from '#shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import { useStructuredAgentSessionHostCapability } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 
 export type NativeChatTurnUndoSurface = {

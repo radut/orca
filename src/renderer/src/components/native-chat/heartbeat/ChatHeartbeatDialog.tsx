@@ -18,7 +18,7 @@ import {
   useChatHeartbeat,
   type ChatHeartbeatChat
 } from '@/runtime/native-chat/chat-heartbeat/chat-heartbeat-registry'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   CHAT_HEARTBEAT_DEFAULT_EVERY_MS,
   CHAT_HEARTBEAT_DEFAULT_MESSAGE,
@@ -27,8 +27,8 @@ import {
   parseChatHeartbeatInterval,
   type ChatHeartbeat,
   type ChatHeartbeatSetInput
-} from '../../../../../shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+} from '#shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
+import { errorMessage } from '#shared/errors/error-message'
 
 // Module level: React Compiler can't lower try/catch inside a component.
 async function applyHeartbeat(

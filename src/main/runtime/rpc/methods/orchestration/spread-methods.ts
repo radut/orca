@@ -1,4 +1,4 @@
-import { SpreadPlanParams } from '../../../../../shared/rpc-contract/orchestration/orchestration-spread-params'
+import { SpreadPlanParams } from '#shared/rpc-contract/orchestration/orchestration-spread-params'
 import { defineOrchestrationMethod } from './access/orchestration-method-access'
 
 export const ORCHESTRATION_SPREAD_METHODS = [
@@ -8,6 +8,7 @@ export const ORCHESTRATION_SPREAD_METHODS = [
     access: { kind: 'reads', targets: {}, collection: true },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: SpreadPlanParams,
     handler: async (params, { runtime }) => {
       const { buildSpreadPlan } = await import('../../../orchestration/hosts/spread-plan-sweep')

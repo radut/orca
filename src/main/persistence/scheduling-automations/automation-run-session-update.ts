@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
-import type { AutomationRun } from '../../../shared/automations/history/automation-run'
-import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
+import type { AutomationRun } from '#shared/automations/history/automation-run'
+import type { PersistedState } from '#shared/orca-profiles/persisted-state-types'
 import { touchAutomation } from './automation-run-occurrence-folding'
 
 function withoutRetention(run: AutomationRun): AutomationRun {

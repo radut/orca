@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { hostResourceLevels } from '../../../../../../shared/orchestration/fleet-dashboard/fleet-host-resource-history-contract'
+import { hostResourceLevels } from '#shared/orchestration/fleet-dashboard/fleet-host-resource-history-contract'
 import { HostResourceBars } from '../../../fleet/FleetHostMetricBars'
 import { HostScopeSelect } from '../../../settings/host-scope/HostScopeSelect'
 import { useWindowHostChoice } from '../../host-picker/use-window-host-choice'

@@ -1,5 +1,5 @@
 import type { AppState } from '@/store/types'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Worktree } from '#shared/worktree/types'
 import { runSleepWorktrees } from './sleep-worktree-flow'
 import { collectTwinHostsAlsoSlept } from './sleep-twin-confirmation'
 

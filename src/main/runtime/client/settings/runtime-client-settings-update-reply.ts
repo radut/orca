@@ -1,3 +1,7 @@
+import {
+  withoutSettingsLeftOutOfUpdateReply,
+  type SettingLeftOutOfUpdateReply
+} from './client-readable-settings'
 import type {
   RuntimeClientSettings,
   RuntimeClientSettingsUpdate
@@ -15,17 +19,14 @@ const HOST_TERMINAL_THEME_SETTING_KEYS: readonly HostTerminalThemeSettingKey[] =
 ]
 
 /** Paired web tabs merge generic settings.update replies into local settings. Only echo bots, themes, and chat naming when edited.
- *  Scroll to Bottom on Input, the agent exit offer, pinned placement and bare #123 linking are read-only for paired clients, so update replies never carry them and web tabs keep their own. */
+ *  Settings marked `leftOutOfUpdateReply` are read-only for paired clients, so web tabs keep their own. */
 export type RuntimeClientSettingsUpdateReply = Omit<
   RuntimeClientSettings,
   | HostTerminalThemeSettingKey
   | 'botsEnabled'
   | 'antigravityChatNaming'
   | 'chatNaming'
-  | 'terminalScrollOnUserInput'
-  | 'terminalAgentExitResumePrompt'
-  | 'showPinnedWorktreesInGroups'
-  | 'nativeChatLinkBareGitHubReferences'
+  | SettingLeftOutOfUpdateReply
   | 'localWindowsRuntimeDefault'
 > &
   Partial<
@@ -52,10 +53,6 @@ export function projectRuntimeClientSettingsUpdateReply(
   updates: RuntimeClientSettingsUpdate
 ): RuntimeClientSettingsUpdateReply {
   const {
-    terminalScrollOnUserInput: _terminalScrollOnUserInput,
-    terminalAgentExitResumePrompt: _terminalAgentExitResumePrompt,
-    showPinnedWorktreesInGroups: _showPinnedWorktreesInGroups,
-    nativeChatLinkBareGitHubReferences: _nativeChatLinkBareGitHubReferences,
     localWindowsRuntimeDefault: _localWindowsRuntimeDefault,
     botsEnabled,
     antigravityChatNaming,
@@ -64,7 +61,7 @@ export function projectRuntimeClientSettingsUpdateReply(
     terminalThemeLight,
     terminalUseSeparateLightTheme,
     ...rest
-  } = reply
+  } = withoutSettingsLeftOutOfUpdateReply(reply)
   return {
     ...rest,
     ...(updates.botsEnabled !== undefined ? { botsEnabled } : {}),

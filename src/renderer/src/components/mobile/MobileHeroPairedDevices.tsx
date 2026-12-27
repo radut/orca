@@ -2,7 +2,7 @@ import { Smartphone, Trash2 } from 'lucide-react'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { PairedMobileDevice } from './paired-mobile-devices'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { DATE_NUMERIC } from '../../../../shared/i18n/regional-date-time-format'
+import { DATE_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 type HeroPairedProps = {
   devices: readonly PairedMobileDevice[]

@@ -1,4 +1,5 @@
 import type { OrchestrationDb } from '../../db/orchestration-db'
+import type { ChatWorkerRunLiveness } from './chat-worker-error-escalation'
 import { listUndecidedWorkerRests } from '../../db/worker-presence/worker-presence-store'
 import { recordedBackgroundWait } from './chat-worker-background-fallback'
 import type { BackgroundWaitCustody } from './background-wait-custody'
@@ -45,7 +46,11 @@ export class QuietWaitCustody implements BackgroundWaitCustody {
       getDb: () => OrchestrationDb | null
       setTimer: Timer
       /** Arms a recorded wait's notice from its stored rest (`WorkerBackgroundWaits.arm`). */
-      armWait: (db: OrchestrationDb, dispatchId: string) => void
+      armWait: (
+        db: OrchestrationDb,
+        dispatchId: string,
+        liveness?: ChatWorkerRunLiveness
+      ) => (() => Promise<void>) | undefined
       /** Arms only its coordinator's notice, no wake of its worker (`WorkerBackgroundWaits.armNotice`). */
       armNotice: (db: OrchestrationDb, dispatchId: string) => void
       /** The restart left this chat's cut to a person: no notice speaks for its wait. */
@@ -77,12 +82,17 @@ export class QuietWaitCustody implements BackgroundWaitCustody {
   }
 
   /** Arms a recorded wait across a restart, once per process. */
-  readonly arm = (db: OrchestrationDb, dispatchId: string): void => {
+  readonly arm = (
+    db: OrchestrationDb,
+    dispatchId: string,
+    liveness?: ChatWorkerRunLiveness
+  ): (() => Promise<void>) | undefined => {
     if (this.armed.has(dispatchId)) {
-      return
+      return undefined
     }
-    this.deps.armWait(db, dispatchId)
+    const reportLostWait = this.deps.armWait(db, dispatchId, liveness)
     this.armed.add(dispatchId)
+    return reportLostWait
   }
 
   readonly mark = (db: OrchestrationDb, personDecides: ReadonlyMap<string, boolean>): void => {

@@ -74,7 +74,7 @@ export function requireStructuredSessionHost(
     assertBotGroupSessionAccess(ctx.runtime, sessionId)
   }
   const host = requireStructuredHost(ctx)
-  requireStructuredAgentAudience(ctx, host.sessionAgent(sessionId) ?? '')
+  requireStructuredAgentAudience(ctx, host.reads.sessionAgent(sessionId) ?? '')
   return host
 }
 
@@ -90,7 +90,7 @@ export function installedStructuredSessionHost(
   if (!host) {
     return null
   }
-  requireStructuredAgentAudience(ctx, host.sessionAgent(sessionId) ?? '')
+  requireStructuredAgentAudience(ctx, host.reads.sessionAgent(sessionId) ?? '')
   return host
 }
 
@@ -210,7 +210,7 @@ export async function requireCustomAcpAgentOnForNewChat(
     return
   }
   await ensureStructuredHostInstalled(ctx, agent)
-  if (getStructuredAgentSessionHost()?.sessionAgent(sessionId)) {
+  if (getStructuredAgentSessionHost()?.reads.sessionAgent(sessionId)) {
     return
   }
   throw agentSessionRefusalError(

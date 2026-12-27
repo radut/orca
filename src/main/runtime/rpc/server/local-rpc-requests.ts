@@ -10,7 +10,7 @@ import type { ClientAdmission } from './client-admission'
 import type { LongPollAdmission } from './long-poll-admission'
 import { classifyRuntimeLongPoll } from './runtime-rpc-long-poll'
 import { LOCAL_JSON_STREAM_METHODS } from './runtime-rpc-local-json-streams'
-import { isEndResult } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-protocol'
+import { isEndResult } from '#shared/remote-runtime/control/remote-runtime-shared-control-protocol'
 
 // Short calls that stop on disconnect without long-poll keepalives or admission slots.
 const DISCONNECT_FORWARDED_METHODS = new Set([
@@ -72,9 +72,8 @@ export class LocalRpcRequests {
     }
     const { request, callerScope } = parsed
 
-    // Only long polls consume admission slots; short RPCs bypass.
     const longPoll = classifyRuntimeLongPoll(request)
-    const rejection = this.host.longPolls.admit(longPoll)
+    const rejection = this.host.longPolls.admit(longPoll, context?.connectionId)
     if (rejection) {
       return this.host.buildError(request.id, 'runtime_busy', rejection)
     }
@@ -95,7 +94,7 @@ export class LocalRpcRequests {
             : undefined
       })
     } finally {
-      this.host.longPolls.release(longPoll)
+      this.host.longPolls.release(longPoll, context?.connectionId)
     }
   }
 

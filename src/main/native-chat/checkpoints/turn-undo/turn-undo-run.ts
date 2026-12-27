@@ -1,7 +1,7 @@
 import type {
   AgentSessionTurnUndoParams,
   AgentSessionTurnUndoResult
-} from '../../../../shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
+} from '#shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
 import type { StructuredAgentSessionLogger } from '../../agent-session-wire/host/structured-agent-session-logger'
 import {
   checkpointWslDistro,
@@ -17,6 +17,7 @@ import {
 } from '../rewind-checkpoint-budget'
 import { executeRewindCheckpointCapture } from '../rewind-checkpoint-capture-transaction'
 import type { RewindCheckpointRow, RewindCheckpointStorage } from '../rewind-checkpoint-storage'
+import { RewindCheckpointIndexWarmer } from '../rewind-checkpoint-index-warmup'
 import { applyTurnUndo, classifyTurnUndo, turnUndoVerdict } from './turn-undo-classify'
 import {
   TURN_UNDO_PROVIDERS,
@@ -57,10 +58,15 @@ async function captureUndoCheckpoint(
 ): Promise<string | null> {
   const checkpointRef = turnCheckpointRef(scope, itemId)
   const startedAt = Date.now()
+  const timeouts = new CheckpointTimeoutTracker()
+  // Undo's own captures warm no index: a background pass would outlive the undo it served.
+  const indexWarmer = new RewindCheckpointIndexWarmer(timeouts, deps.logger)
+  indexWarmer.dispose()
   await executeRewindCheckpointCapture({
     storage: deps.storage,
     logger: deps.logger,
-    timeouts: new CheckpointTimeoutTracker(),
+    timeouts,
+    indexWarmer,
     sessionId: scope,
     cwd: base.cwd,
     wslDistro: base.wslDistro,

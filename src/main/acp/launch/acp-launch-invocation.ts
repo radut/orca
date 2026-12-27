@@ -1,4 +1,5 @@
 // What a chat's or probe's launch runs, and what resolving it reads.
+import { isBuiltinAcpAgent, type AcpAgentId } from './acp-agent-id'
 import { isAgentFullAccessBlocked } from '../../../shared/agent-launch/permissions/agent-full-access-policy'
 import { isBypassPermissionsBlockedByPolicy } from '../../orca-profiles/managed-policy/managed-runtime-policy'
 import type {
@@ -142,11 +143,13 @@ export type AcpLaunchInvocation = StructuredAgentCommand & {
   antigravityChatAuth?: AntigravityChatAuthConfig
 }
 
-export function acpLaunchSettingsKey(agent: string, settings?: AcpLaunchSettings): string {
-  const cmd = settings?.agentCmdOverrides?.[agent]?.trim() ?? ''
-  const env = Object.entries(settings?.agentDefaultEnv?.[agent] ?? {}).sort(([a], [b]) =>
-    a.localeCompare(b)
-  )
+export function acpLaunchSettingsKey(agent: AcpAgentId, settings?: AcpLaunchSettings): string {
+  // A custom ACP agent keeps its command and env in its own record, not in these settings.
+  const builtin = isBuiltinAcpAgent(agent) ? agent : null
+  const cmd = (builtin ? settings?.agentCmdOverrides?.[builtin]?.trim() : undefined) ?? ''
+  const env = Object.entries(
+    (builtin ? settings?.agentDefaultEnv?.[builtin] : undefined) ?? {}
+  ).sort(([a], [b]) => a.localeCompare(b))
   return JSON.stringify([cmd, env])
 }
 

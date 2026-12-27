@@ -1,6 +1,6 @@
 // A card's bar, line or pie chart in Orca's chart colors. Screen readers get the numbers as a table.
 
-import { orcaUiChartView } from '../../../../../../shared/native-chat/cards/orca-ui-chart-geometry'
+import { orcaUiChartView } from '#shared/native-chat/cards/orca-ui-chart-geometry'
 import type { NativeChatCardNodeProps } from './native-chat-cards-context'
 
 const color = (series: number): string => `var(--chart-${(series % 5) + 1})`

@@ -6,8 +6,8 @@ import {
   getPresentStringFlag
 } from '../../arguments/flags'
 import { RuntimeClientError } from '../../runtime/connection/types'
-import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY } from '../../../shared/orchestration/orchestration-runtime-capabilities'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
+import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY } from '#shared/orchestration/orchestration-runtime-capabilities'
 import { getOptionalPositiveIntegerValueFlag } from '../numeric-flags'
 import { isDevCliInvocation } from '../recovery/runtime-compatibility'
 import { resolveCoordinatorTerminalHandle } from '../identity/terminal-identity'
@@ -91,7 +91,7 @@ export async function buildWorkerStartParams(
     account: getOptionalStringFlag(flags, 'account'),
     timeoutMs: getOptionalPositiveIntegerValueFlag(flags, 'timeout-ms'),
     run: getPresentNonBlankStringFlag(flags, 'run'),
-    from: await resolveCoordinatorTerminalHandle(flags, cwd, client),
+    from: await resolveCoordinatorTerminalHandle(flags, client),
     devMode: isDevCliInvocation()
   }
 }

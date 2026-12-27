@@ -1,10 +1,10 @@
-import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import type { z } from 'zod'
 import {
   WorkerAccountGrantRef,
   type WorkerAccountGrantRefValue,
   type WorkerAccountSwitchParams
-} from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
+} from '#shared/orchestration/worker-accounts/worker-account-grant'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { OrchestrationError } from '../orchestration-error'
 import type {
@@ -16,10 +16,14 @@ import { putWorkerAccountGrant, readStoredGrant } from './worker-account-grant-s
 type SwitchRuntime = {
   getOrchestrationDb: () => OrchestrationDb
   closeTerminal: (handle: string) => Promise<unknown>
-  resumeWorkerOnSwitchedAccount: (
-    dispatchId: string,
-    change: WorkerAccountSwitchChange
-  ) => Promise<WorkerAccountSwitchOutcome>
+  parts: {
+    recovery: {
+      resumeWorkerOnSwitchedAccount: (
+        dispatchId: string,
+        change: WorkerAccountSwitchChange
+      ) => Promise<WorkerAccountSwitchOutcome>
+    }
+  }
 }
 
 export type WorkerAccountSwitchState = WorkerAccountSwitchOutcome | 'stale'
@@ -93,7 +97,7 @@ async function switchOnce(
   await putWorkerAccountGrant(userData, grant, peerRun.peer_fingerprint)
   const switchTo = { grantId: grant.grantId, agent: grant.agent, accountId: grant.accountId }
   const oldHandle = dispatch.assignee_handle
-  const state = await runtime.resumeWorkerOnSwitchedAccount(params.dispatchId, {
+  const state = await runtime.parts.recovery.resumeWorkerOnSwitchedAccount(params.dispatchId, {
     oldHandle,
     switchTo,
     mutationId: `${params.dispatchId}:account-switch:${grant.grantId}`,

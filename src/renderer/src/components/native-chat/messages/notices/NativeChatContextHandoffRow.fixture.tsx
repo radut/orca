@@ -1,6 +1,6 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import { AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION } from '../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
-import { AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION } from '../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-context-handoff'
+import { AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION } from '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import { AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION } from '#shared/agent-session/lifecycle/provider-switch/agent-session-context-handoff'
 import { NativeChatUserBubble } from '../rows/NativeChatUserBubble'
 import { NativeChatNoticeRow } from './NativeChatNoticeRow'
 

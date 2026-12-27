@@ -8,10 +8,10 @@ import {
   WorkspaceArchiveSealParams,
   WorkspaceArchiveSettleParams,
   WorkspaceMoveDescribeParams
-} from '../../../../../../../shared/rpc-contract/orchestration/orchestration-workspace-move-params'
-import { getAppEnvironment } from '../../../../../../../shared/app-lifecycle/app-environment'
-import { folderIdOfSelector } from '../../../../../../../shared/workspace/identity/workspace-scope'
-import { splitWorktreeIdForFilesystem } from '../../../../../../../shared/worktree/id'
+} from '#shared/rpc-contract/orchestration/orchestration-workspace-move-params'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { folderIdOfSelector } from '#shared/workspace/identity/workspace-scope'
+import { splitWorktreeIdForFilesystem } from '#shared/worktree/id'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import {
   fenceSessionArchiveDispatch,
@@ -54,6 +54,7 @@ export const ORCHESTRATION_WORKSPACE_SOURCE_METHODS = [
     access: { kind: 'reads', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WorkspaceMoveDescribeParams,
     handler: (params, ctx) => {
       requirePeerMayMoveChat(peerOwnerOf(ctx))
@@ -65,6 +66,7 @@ export const ORCHESTRATION_WORKSPACE_SOURCE_METHODS = [
     access: { kind: 'writes', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WorkspaceArchiveSealParams,
     handler: async (params, ctx) => {
       const owner = requirePeerMayMoveChat(peerOwnerOf(ctx))
@@ -77,6 +79,7 @@ export const ORCHESTRATION_WORKSPACE_SOURCE_METHODS = [
     access: { kind: 'writes', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WorkspaceArchiveSettleParams,
     handler: async (params, ctx) => {
       const owner = requirePeerMayMoveChat(peerOwnerOf(ctx))

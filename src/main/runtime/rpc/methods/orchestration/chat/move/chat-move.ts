@@ -2,7 +2,7 @@ import { errorMessage } from '#shared/errors/error-message'
 import type { z } from 'zod'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { RpcContext } from '../../../../core'
-import { ChatMoveParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-chat-move-params'
+import { ChatMoveParams } from '#shared/rpc-contract/orchestration/orchestration-chat-move-params'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import { generateId } from '../../../../../orchestration/db/generated-id'
 import {
@@ -55,6 +55,7 @@ export const ORCHESTRATION_CHAT_MOVE_METHODS = [
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: ChatMoveParams,
     handler: (params, ctx) => {
       // A chat is the person's own conversation: only they move it, never an agent or a paired Orca.

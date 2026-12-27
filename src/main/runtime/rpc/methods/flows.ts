@@ -7,15 +7,16 @@ import {
   FlowRunStartParams,
   FlowRunStepParams,
   FlowSaveParams
-} from '../../../../shared/rpc-contract/flows/flow-params'
-import type { FlowSummary } from '../../../../shared/flows/flow-run-types'
-import { flowServices } from '../../../flows/flow-runtime'
+} from '#shared/rpc-contract/flows/flow-params'
+import type { FlowSummary } from '#shared/flows/flow-run-types'
+import { flowServices } from '../../flows/flow-runtime'
 
 export const FLOW_METHODS = [
   defineMethod({
     name: 'flows.list',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: async (_params, { runtime }) => {
       const { runner } = await flowServices(runtime)
@@ -42,6 +43,7 @@ export const FLOW_METHODS = [
     name: 'flows.get',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: FlowIdParams,
     handler: async (params, { runtime }) => {
       const { runner } = await flowServices(runtime)
@@ -59,6 +61,7 @@ export const FLOW_METHODS = [
     name: 'flows.save',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: FlowSaveParams,
     handler: async (params, { runtime }) => ({
       flow: (await flowServices(runtime)).runner.store.saveFlow(params.id, params.flow)
@@ -68,6 +71,7 @@ export const FLOW_METHODS = [
     name: 'flows.delete',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: FlowIdParams,
     handler: async (params, { runtime }) => {
       await (await flowServices(runtime)).runner.deleteFlow(params.id)
@@ -79,6 +83,7 @@ export const FLOW_METHODS = [
     requires: ['accounts'],
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: FlowRunStartParams,
     handler: async (params, { runtime }) => {
       const { runner } = await flowServices(runtime)
@@ -93,6 +98,7 @@ export const FLOW_METHODS = [
     name: 'flows.runShow',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: FlowRunIdParams,
     // Showing a run also starts what it allows, in case a change went unnoticed.
     handler: async (params, { runtime }) => ({
@@ -103,6 +109,7 @@ export const FLOW_METHODS = [
     name: 'flows.runStop',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: FlowRunIdParams,
     handler: async (params, { runtime }) => ({
       run: await (await flowServices(runtime)).runner.stop(params.runId)
@@ -113,6 +120,7 @@ export const FLOW_METHODS = [
     requires: ['accounts'],
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: FlowRunStepParams,
     handler: async (params, { runtime }) => ({
       run: await (await flowServices(runtime)).runner.retry(params.runId, params.stepId)
@@ -122,6 +130,7 @@ export const FLOW_METHODS = [
     name: 'flows.stepContinue',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: FlowRunStepParams,
     handler: async (params, { runtime }) => ({
       run: await (await flowServices(runtime)).runner.continueStep(params.runId, params.stepId)
@@ -132,6 +141,7 @@ export const FLOW_METHODS = [
     requires: ['accounts'],
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: FlowDraftStartParams,
     handler: async (params, { runtime }) => ({
       draftId: (await flowServices(runtime)).drafts.start(params)
@@ -141,6 +151,7 @@ export const FLOW_METHODS = [
     name: 'flows.draftShow',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: FlowDraftIdParams,
     handler: async (params, { runtime }) => ({
       draft: await (await flowServices(runtime)).drafts.view(params.draftId)

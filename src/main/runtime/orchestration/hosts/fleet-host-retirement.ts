@@ -1,13 +1,14 @@
-import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
+import type { FederationLeasesHost } from '../federation-leases-host'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import {
   listEnvironments,
   removeEnvironment
-} from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import type { HostRemovedReason } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+} from '#shared/remote-runtime/host-store/runtime-environment-store'
+import type { HostRemovedReason } from '#shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import {
   notifyRuntimeEnvironmentRemoved,
   runAfterRuntimeEnvironmentRemoval
-} from '../../../ipc/runtime-environments/catalog/runtime-environment-removal-hooks'
+} from '../../environments/catalog/runtime-environment-removal-hooks'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { readServerLease } from '../db/federation/federation-lease-store'
@@ -28,7 +29,7 @@ import { coordinatorWorkerTunnels } from '../worker-join/coordinator-worker-tunn
 import { forgetParkedPod } from '../worker-join/pool-manager/parked-pool-pods'
 import { forgetHostLease } from './host-liveness-hooks'
 
-export type RetireRuntime = Pick<OrcaRuntimeService, 'getOrchestrationDb' | 'getFederationLeases'>
+export type RetireRuntime = Pick<OrcaRuntimeService, 'getOrchestrationDb'> & FederationLeasesHost
 
 export type FleetHostRetirement = {
   reason: HostRemovedReason
@@ -175,7 +176,7 @@ function revokeJoinIdentity(
 async function revokeGatewayAccess(runtime: RetireRuntime, environmentId: string): Promise<void> {
   try {
     const { revokeGatewayLaunchesOfEnvironment } =
-      await import('../../../credential-gateway/credential-gateway-runtime')
+      await import('./credential-gateway/credential-gateway-runtime')
     revokeGatewayLaunchesOfEnvironment(runtime, environmentId)
   } catch (error) {
     console.warn(

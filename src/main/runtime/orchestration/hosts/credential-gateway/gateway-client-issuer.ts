@@ -1,3 +1,4 @@
+import type { FederationLeasesHost } from '../../federation-leases-host'
 import { runProcess } from '@orca/process-host'
 import { X509Certificate } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -15,11 +16,9 @@ import { credentialGatewayEnv } from '../../../../credential-gateway/credential-
 
 type IssuerRuntime = Pick<
   OrcaRuntimeService,
-  | 'getOrchestrationDb'
-  | 'resolveOrchestrationWorkerServer'
-  | 'callOrchestrationWorkerServer'
-  | 'getFederationLeases'
->
+  'getOrchestrationDb' | 'resolveOrchestrationWorkerServer' | 'callOrchestrationWorkerServer'
+> &
+  FederationLeasesHost
 
 export type GatewayCertOutcome =
   | { ok: true; notAfter: string; renewed: boolean }

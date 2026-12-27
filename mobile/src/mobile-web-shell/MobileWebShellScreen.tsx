@@ -23,6 +23,7 @@ import { useMobileWebShellBridge } from './page-document/use-mobile-web-shell-br
 import type { MobileWebShellRuntime } from './session/mobile-web-shell-runtime'
 import { useKeyboardOcclusion } from '../platform/keyboard/keyboard-occlusion'
 import { useNativeHostFileVerbs } from '../platform/host-file-handoff/use-native-host-file-verbs'
+import { useSupportedVideoSave } from '../platform/file-sharing/native-file-share'
 import { useNativeImageActions } from '../platform/image-actions/native-image-actions'
 import { useNativeLocalBrowser } from '../platform/native-local-browser'
 import { processDeviceStore } from '../device-store/device-store'
@@ -258,8 +259,7 @@ export function MobileWebShellScreen({
     colorScheme,
     uiLocale,
     pageRoutes,
-    pageRouteGrants,
-    routeGrants,
+    ...useSupportedVideoSave({ routeGrants, pageRouteGrants }),
     ownsHostArea,
     session: state,
     sessionEstablished: pageReady,

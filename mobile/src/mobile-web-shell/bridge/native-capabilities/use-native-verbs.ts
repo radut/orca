@@ -40,15 +40,15 @@ import {
   type BridgeBrowserViewShowParams
 } from './bridge-browser-verbs'
 import { imageResultSchema, type BridgeImageRunParams } from './bridge-image-verbs'
-import { BRIDGE_READ_ALOUD_VERB, readAloudResultSchema } from './bridge-read-aloud-verb'
+import { videoSaveResultSchema } from './bridge-video-save-verb'
+import { readAloudResultSchema } from './bridge-read-aloud-verb'
+import { BRIDGE_CHAT_ACT_VERB } from './bridge-chat-act-verb'
 import {
-  BRIDGE_CHAT_FORK_VERB,
   chatForkResultSchema,
   type BridgeChatForkParams,
   type BridgeChatForkResult
 } from './bridge-chat-fork-verb'
 import {
-  BRIDGE_ADD_CONTEXT_VERB,
   addContextResultSchema,
   type BridgeAddContextOptions,
   type BridgeAddContextResult
@@ -96,6 +96,9 @@ export type NativeVerbs = {
   canShareFiles: boolean
   shareFile: (params: BridgeFileShareParams) => Promise<void>
   cancelFileShare: () => Promise<void>
+  canSaveVideos: boolean
+  saveVideo: (params: BridgeFileShareParams) => Promise<void>
+  cancelVideoSave: () => Promise<void>
   canActOnImages: boolean
   stageImage: (offset: number, base64: string) => Promise<void>
   runImageAction: (params: BridgeImageRunParams) => Promise<void>
@@ -267,6 +270,13 @@ export function useNativeVerbs(): NativeVerbs {
       cancelFileShare: async () => {
         await call('native.file.share', { action: 'cancel' }, fileShareResultSchema)
       },
+      canSaveVideos: has('native.video.save'),
+      saveVideo: async (params) => {
+        await call('native.video.save', { action: 'open', ...params }, videoSaveResultSchema)
+      },
+      cancelVideoSave: async () => {
+        await call('native.video.save', { action: 'cancel' }, videoSaveResultSchema)
+      },
       canActOnImages: has('native.image.act'),
       stageImage: async (offset, base64) => {
         await call('native.image.act', { action: 'stage', offset, base64 }, imageResultSchema)
@@ -300,20 +310,22 @@ export function useNativeVerbs(): NativeVerbs {
       speechCancel: async () => {
         await call(BRIDGE_SPEECH_VERB, { action: 'cancel' }, speechCancelResultSchema)
       },
-      canReadAloud: has(BRIDGE_READ_ALOUD_VERB),
+      canReadAloud: has(BRIDGE_CHAT_ACT_VERB),
       readAloud: async (text) => {
-        await call(BRIDGE_READ_ALOUD_VERB, { action: 'speak', text }, readAloudResultSchema)
+        await call(BRIDGE_CHAT_ACT_VERB, { action: 'speak', text }, readAloudResultSchema)
       },
       stopReadAloud: async () => {
-        await call(BRIDGE_READ_ALOUD_VERB, { action: 'stop' }, readAloudResultSchema)
+        await call(BRIDGE_CHAT_ACT_VERB, { action: 'stop' }, readAloudResultSchema)
       },
       canAnnounce: has('native.a11y.announce'),
       announce: async (message) =>
         (await call('native.a11y.announce', { message }, a11yAnnounceResultSchema)).announced,
-      canForkChat: has(BRIDGE_CHAT_FORK_VERB),
-      forkChat: (params) => call(BRIDGE_CHAT_FORK_VERB, params, chatForkResultSchema),
-      canOpenAddContext: has(BRIDGE_ADD_CONTEXT_VERB),
-      openAddContext: (options) => call(BRIDGE_ADD_CONTEXT_VERB, options, addContextResultSchema)
+      canForkChat: has(BRIDGE_CHAT_ACT_VERB),
+      forkChat: (params) =>
+        call(BRIDGE_CHAT_ACT_VERB, { action: 'fork', ...params }, chatForkResultSchema),
+      canOpenAddContext: has(BRIDGE_CHAT_ACT_VERB),
+      openAddContext: (options) =>
+        call(BRIDGE_CHAT_ACT_VERB, { action: 'addContext', ...options }, addContextResultSchema)
     }
   }, [client])
 }

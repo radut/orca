@@ -4,7 +4,7 @@ import { getIntlLocale, translate } from '@/i18n/i18n'
 import type { AutomationConnectorEventTrigger } from '../../../../../shared/automation-event-triggers'
 import type { AutomationGoogleTrigger } from '../../../../../shared/automation-google-triggers'
 import { isConnectorWorkspaceRef, isRefOf } from '../../../../../shared/connector-place-names'
-import type { AutomationFleetTrigger } from '../../../../../shared/automation-fleet-triggers'
+import type { AutomationFleetTrigger } from '#shared/automation-fleet-triggers'
 
 type Rule = Pick<
   AutomationConnectorEventTrigger,

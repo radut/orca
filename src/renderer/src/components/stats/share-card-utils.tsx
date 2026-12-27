@@ -11,7 +11,7 @@ import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translat
 import { GitHubIcon } from '@/components/icons/GitHubIcon'
 import { formatTokens } from './usage-formatters'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { SHORT_MONTH_DAY } from '../../../../shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 
 export type ClaudeShareData = {
   provider: 'claude'
@@ -38,11 +38,17 @@ const SHARE_END_DAY: Intl.DateTimeFormatOptions = {
   year: 'numeric'
 }
 
-export function formatDateRange(range: string, intlLocale: string = getIntlLocale()): string {
+export function formatDateRange(
+  range: string,
+  intlLocale: string = getIntlLocale(),
+  t: Translate = translate
+): string {
   const now = new Date()
   const end = uiDateTimeFormat(SHARE_END_DAY, intlLocale).format(now)
   if (range === 'all') {
-    return `Through ${end}`
+    return t('auto.components.stats.share.card.utils.throughDate', 'Through {{date}}', {
+      date: end
+    })
   }
   const days = Number.parseInt(range)
   if (Number.isNaN(days)) {
@@ -53,11 +59,20 @@ export function formatDateRange(range: string, intlLocale: string = getIntlLocal
   return `${startStr} – ${end}`
 }
 
+// Same labels as the usage panes' range picker, so the card reads like the pane it came from.
 export const RANGE_LABELS: Record<string, string> = {
-  '7d': 'Last 7 days',
-  '30d': 'Last 30 days',
-  '90d': 'Last 90 days',
-  all: 'All time'
+  get '7d'() {
+    return translate('auto.components.stats.ClaudeUsagePane.rangeLast7Days', 'Last 7 days')
+  },
+  get '30d'() {
+    return translate('auto.components.stats.ClaudeUsagePane.rangeLast30Days', 'Last 30 days')
+  },
+  get '90d'() {
+    return translate('auto.components.stats.ClaudeUsagePane.rangeLast90Days', 'Last 90 days')
+  },
+  get all() {
+    return translate('auto.components.stats.ClaudeUsagePane.rangeAllTime', 'All time')
+  }
 }
 
 export function getTotalTokens(

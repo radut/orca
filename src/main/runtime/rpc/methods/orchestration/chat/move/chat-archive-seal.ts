@@ -1,8 +1,8 @@
 import type { z } from 'zod'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
-import { ChatArchiveSealParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-chat-move-params'
-import { getAppEnvironment } from '../../../../../../../shared/app-lifecycle/app-environment'
-import { getConnectionExecutionHostId } from '../../../../../../../shared/execution-host/execution-host'
+import { ChatArchiveSealParams } from '#shared/rpc-contract/orchestration/orchestration-chat-move-params'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { getConnectionExecutionHostId } from '#shared/execution-host/execution-host'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import {
   fenceSessionArchiveDispatch,
@@ -14,7 +14,7 @@ import { agentHistoryRoots } from '../../../../../orchestration/workers/session-
 import { defaultBaseRef } from '../../../../../orchestration/workers/session-archive/session-archive-git'
 import { markImportedTurn } from '../../../../../orchestration/workers/session-archive/session-archive-owner'
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
-import { getRepoIdFromWorktreeId } from '../../../../../../../shared/worktree/id'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import { describeChatSource, type DescribedChat } from './chat-move-source'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { settleChatMoveHere } from './chat-archive-settle'
@@ -42,6 +42,7 @@ export const ORCHESTRATION_CHAT_SEAL_METHODS = [
     access: { kind: 'writes', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ChatArchiveSealParams,
     handler: async (params, ctx) => {
       const owner = requirePeerMayMoveChat(peerOwnerOf(ctx))

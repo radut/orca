@@ -6,7 +6,7 @@ import {
 import { windowlessAgentListVerdict } from './runtime-windowless-agent-verdict'
 
 import { runtimeWorktreeAgentRowForked } from './runtime-worktree-agent-row-fork'
-import { orderByTabStrip } from '../../../../shared/workspace-layout/tab-groups/tab-strip-rank'
+import { orderByTabStrip } from '#shared/workspace-layout/tab-groups/tab-strip-rank'
 import type {
   RuntimeWorktreeAgentRow,
   RuntimeWorktreePsSummary
@@ -37,8 +37,8 @@ import {
   agentVerdictDisplayMark,
   workerHidesTurnFault,
   type AgentRowWorkerFacts
-} from '../../../../shared/agent-status/lifecycle/agent-main-agent-verdict'
-import type { AgentMainAgentStatus } from '../../../../shared/agent-status/lifecycle/main-agent-status'
+} from '#shared/agent-status/lifecycle/agent-main-agent-verdict'
+import type { AgentMainAgentStatus } from '#shared/agent-status/lifecycle/main-agent-status'
 
 type OrchestrationDisplay = AgentRowWorkerFacts & {
   taskTitle?: string | null

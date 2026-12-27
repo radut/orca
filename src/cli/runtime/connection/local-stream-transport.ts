@@ -3,22 +3,19 @@ import { randomUUID } from 'node:crypto'
 import {
   findTransport,
   type RuntimeMetadata
-} from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
+} from '#shared/remote-runtime/bootstrap/runtime-bootstrap'
 import type {
   ExpectedRuntimeSource,
   RuntimeRpcResponse
-} from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+} from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import {
   isKeepaliveFrame,
   RuntimeRpcEnvelopeSchema
-} from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import { isEndResult } from '../../../shared/remote-runtime/control/remote-runtime-shared-control-protocol'
-import { MAX_LOCAL_RUNTIME_RPC_MESSAGE_BYTES } from '../../../shared/remote-runtime/rpc/local-runtime-rpc-limits'
-import { MAX_TIMER_DELAY_MS, isSafeTimerDelayMs } from '../../../shared/concurrency/timer-delay'
-import {
-  abortSignalReason,
-  throwIfSignalAborted
-} from '../../../shared/concurrency/abort-signal-reason'
+} from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { isEndResult } from '#shared/remote-runtime/control/remote-runtime-shared-control-protocol'
+import { MAX_LOCAL_RUNTIME_RPC_MESSAGE_BYTES } from '#shared/remote-runtime/rpc/local-runtime-rpc-limits'
+import { MAX_TIMER_DELAY_MS, isSafeTimerDelayMs } from '#shared/concurrency/timer-delay'
+import { abortSignalReason, throwIfSignalAborted } from '#shared/concurrency/abort-signal-reason'
 import { daemonSocketDirIsTrusted } from '../../../main/daemon/endpoint/publication/daemon-socket-endpoint-path'
 import { runtimeAccessDeniedError } from './runtime-access-denied'
 import { RuntimeClientError, RuntimeRpcFailureError } from './types'

@@ -39,6 +39,9 @@ export abstract class RoutedPtyProvider implements Partial<IPtyProvider> {
     this.providerFor(id).setPtyBackgrounded?.(id, background)
   }
 
+  setLaunchNote: NonNullable<IPtyProvider['setLaunchNote']> = (id, change) =>
+    this.providerFor(id).setLaunchNote?.(id, change)
+
   async sendSignal(id: string, signal: string): Promise<PtySignalDelivery> {
     return await this.providerFor(id).sendSignal(id, signal)
   }
@@ -109,5 +112,9 @@ export abstract class RoutedPtyProvider implements Partial<IPtyProvider> {
 
   async confirmShellForeground(id: string): Promise<boolean> {
     return (await this.providerFor(id).confirmShellForeground?.(id)) ?? false
+  }
+
+  async confirmMouseTrackingStale(id: string): Promise<boolean> {
+    return (await this.providerFor(id).confirmMouseTrackingStale?.(id)) ?? false
   }
 }

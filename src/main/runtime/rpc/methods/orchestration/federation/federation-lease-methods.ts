@@ -1,12 +1,12 @@
 import { errorMessage } from '#shared/errors/error-message'
 import { randomUUID } from 'node:crypto'
-import type { FederationLeaseResolution } from '../../../../../../shared/orchestration/federation/federation-lease-contract'
+import type { FederationLeaseResolution } from '#shared/orchestration/federation/federation-lease-contract'
 import {
   DispatchLeaseResolveParams,
   ServerLeaseConfirmLostParams,
   ServerLeaseListParams,
   ServerLeaseSetAwayParams
-} from '../../../../../../shared/rpc-contract/orchestration/orchestration-federation-lease-params'
+} from '#shared/rpc-contract/orchestration/orchestration-federation-lease-params'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
@@ -20,10 +20,11 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
     name: 'orchestration.serverLeaseList',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ServerLeaseListParams,
     access: { kind: 'localOnly', targets: {} },
     handler: async (_params, { runtime }) => {
-      const leases = runtime.getFederationLeases().list()
+      const leases = runtime.parts.orchestration.getFederationLeases().list()
       const paired = await runtime.listOrchestrationWorkerServers().catch(() => [])
       const byId = new Map(leases.servers.map((lease) => [lease.environmentId, lease]))
       const rows = [
@@ -72,12 +73,15 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
     name: 'orchestration.serverLeaseConfirmLost',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ServerLeaseConfirmLostParams,
     access: { kind: 'localOnly', targets: {} },
     handler: async (params, { runtime }) => {
       refuseWhenWorkerFleetOff(runtime, 'Marking a host lost')
       const environmentId = await resolveEnvironmentId(runtime, params.server)
-      const lease = runtime.getFederationLeases().confirmServerLost(environmentId)
+      const lease = runtime.parts.orchestration
+        .getFederationLeases()
+        .confirmServerLost(environmentId)
       if (!lease) {
         throw new OrchestrationError(
           'lease_not_found',
@@ -92,13 +96,16 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
     name: 'orchestration.serverLeaseSetAway',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ServerLeaseSetAwayParams,
     access: { kind: 'localOnly', targets: {} },
     handler: async (params, { runtime }) => {
       refuseWhenWorkerFleetOff(runtime, 'Marking a host away')
       const environmentId = await resolveEnvironmentId(runtime, params.server)
       return {
-        lease: runtime.getFederationLeases().setAwayExpected(environmentId, params.expected)
+        lease: runtime.parts.orchestration
+          .getFederationLeases()
+          .setAwayExpected(environmentId, params.expected)
       }
     }
   }),
@@ -107,13 +114,16 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
     name: 'orchestration.serverLeaseLeave',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ServerLeaseConfirmLostParams,
     access: { kind: 'localOnly', targets: {} },
     handler: async (params, { runtime }) => {
       refuseWhenWorkerFleetOff(runtime, 'Removing a host from the fleet')
       const environmentId = await resolveEnvironmentId(runtime, params.server)
       try {
-        return { lease: runtime.getFederationLeases().markServerLeft(environmentId) }
+        return {
+          lease: runtime.parts.orchestration.getFederationLeases().markServerLeft(environmentId)
+        }
       } catch (error) {
         throw new OrchestrationError('server_has_work', errorMessage(error))
       }
@@ -123,6 +133,7 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
     name: 'orchestration.dispatchLeaseResolve',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: DispatchLeaseResolveParams,
     access: { kind: 'localOnly', targets: {} },
     handler: (params, { runtime }) => {
@@ -139,7 +150,7 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
       } else {
         resolution = { kind: params.resolution, at }
       }
-      const leases = runtime.getFederationLeases()
+      const leases = runtime.parts.orchestration.getFederationLeases()
       const resolved = leases.resolve(
         params.dispatch,
         resolution,

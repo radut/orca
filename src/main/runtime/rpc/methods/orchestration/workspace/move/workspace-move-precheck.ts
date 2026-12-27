@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
-import type { WorkspaceMoveParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-workspace-move-params'
+import type { WorkspaceMoveParams } from '#shared/rpc-contract/orchestration/orchestration-workspace-move-params'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import type { OrchestrationWorkerServer } from '../../../../../orchestration/federation/environment-transport'
 import { readServerLease } from '../../../../../orchestration/db/federation/federation-lease-store'
@@ -73,12 +73,9 @@ async function roomRefusal(
   place: WorkspaceMoveDescription,
   target: OrchestrationWorkerServer | null
 ): Promise<string | null> {
-  if (!runtime.pickWorkerTarget) {
-    return null
-  }
   const targetKey = target?.environmentId ?? null
   for (const agent of new Set(place.agents.length > 0 ? place.agents : [undefined])) {
-    const pick = await runtime
+    const pick = await runtime.parts.orchestration
       .pickWorkerTarget({ needs: 'start', weight: 'light', ...(agent ? { agent } : {}) })
       .catch(() => null)
     if (pick && !pick.ok) {

@@ -36,7 +36,7 @@ import { hostSystemDefaultUsageId } from '../../../shared/agent-accounts/host-sy
 import {
   routeAdoptedSelection,
   usesLinkedLogin
-} from '../../agent-logins/agent-login-selection-route'
+} from '../../agent-login-route/agent-login-selection-route'
 
 type CodexAccountRegistrationDependencies = {
   store: Store
@@ -118,10 +118,8 @@ export class CodexAccountRegistration {
     const managedHomePath =
       await this.dependencies.managedHomePaths.ensureForReauthentication(account)
     const accountTarget = getCodexSelectionTargetForAccount(account)
-    const selectedAccountId = getSelectedCodexAccountIdForTarget(
-      this.dependencies.store.getSettings(),
-      accountTarget
-    )
+    const initialSettings = this.dependencies.store.getSettings()
+    const selectedAccountId = getSelectedCodexAccountIdForTarget(initialSettings, accountTarget)
     // Capture activation intent before login; background polling can clear selection while OAuth is open.
     const activateAfterLogin =
       options?.activateIfSelectionWasEmpty === true && selectedAccountId === null
@@ -140,10 +138,17 @@ export class CodexAccountRegistration {
     const updatedAccounts = settings.codexManagedAccounts.map((entry) =>
       entry.id === accountId ? { ...entry, ...loginFields, updatedAt: now } : entry
     )
+    const currentSelection = normalizeCodexRuntimeSelection(settings)
     const activeSelection = setSelectedCodexAccountIdForTarget(
-      normalizeCodexRuntimeSelection(settings),
+      !activateAfterLogin && !currentSelection.hostPick
+        ? {
+            ...currentSelection,
+            hostPick: normalizeCodexRuntimeSelection(initialSettings).hostPick
+          }
+        : currentSelection,
       activateAfterLogin ? accountId : selectedAccountId,
-      accountTarget
+      accountTarget,
+      activateAfterLogin ? 'person' : undefined
     )
 
     // Restore this runtime's selection while retaining current validation of other runtimes.
@@ -246,7 +251,8 @@ export class CodexAccountRegistration {
     const nextSelection = setSelectedCodexAccountIdForTarget(
       selection,
       linked ? null : account.id,
-      targetSelection
+      targetSelection,
+      'person'
     )
     this.dependencies.selection.saveSettings({
       codexManagedAccounts: [...settings.codexManagedAccounts, account],

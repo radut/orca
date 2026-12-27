@@ -1,11 +1,11 @@
 // Which other saved account resets first while every other one is spent, for an automatic switch.
-import { switchDestinationBlock } from '../../../../shared/agent-accounts/switch-destination'
-import * as demandEval from '../../../../shared/agent-accounts/next-account-in-order'
-import * as cdCodec from '../../../../shared/agent-accounts/account-cooldown-codec'
-import { getObservedAccountUsage } from '../../../../shared/agent-usage/rate-limits/account-usage-observations'
-import { usageSignedOutAt } from '../../../../shared/agent-usage/rate-limits/usage-sign-out'
-import { readPausedAccountIds } from '../../../../shared/settings/paused-accounts'
-import { effectiveProviderCooldowns } from '../../../../shared/settings/account-fallback-cooldowns'
+import { switchDestinationBlock } from '#shared/agent-accounts/switch-destination'
+import * as demandEval from '#shared/agent-accounts/next-account-in-order'
+import * as cdCodec from '#shared/agent-accounts/account-cooldown-codec'
+import { getObservedAccountUsage } from '#shared/agent-usage/rate-limits/account-usage-observations'
+import { usageSignedOutAt } from '#shared/agent-usage/rate-limits/usage-sign-out'
+import { readPausedAccountIds } from '#shared/settings/paused-accounts'
+import { effectiveProviderCooldowns } from '#shared/settings/account-fallback-cooldowns'
 import type { AccountSwitchSettings } from '../../../providers/accounts/automatic-account-switch'
 import { hostSelectionId } from '../../../providers/accounts/host-account-mutation-queue'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
@@ -31,7 +31,10 @@ export function earliestOtherCoolingDownAccount(
   p: string,
   s: Partial<AccountSwitchSettings>,
   now: number,
-  rl?: Pick<SwitchRateLimits, 'cachedAccountUsage' | 'cachedAntigravityAccounts'> | null,
+  rl?:
+    | (Pick<SwitchRateLimits, 'cachedAccountUsage' | 'cachedAntigravityAccounts'> &
+        Partial<Pick<SwitchRateLimits, 'cachedUsageRevision'>>)
+    | null,
   model?: string,
   freshness?: { staleAt: number },
   sourceId?: string | null
@@ -41,8 +44,16 @@ export function earliestOtherCoolingDownAccount(
   }
   const paused = readPausedAccountIds(s, p)
   const demand = demandEval.deriveAccountQuotaDemand({ provider: p, model })
+  const rev = rl?.cachedUsageRevision?.()
   const obs = p === 'antigravity' ? undefined : rl?.cachedAccountUsage(p, true)
-  const cd = cdCodec.indexProviderCooldowns(p, effectiveProviderCooldowns(s, p, obs, now))
+  const eff = effectiveProviderCooldowns(
+    s,
+    p,
+    rl,
+    now,
+    rl ? { service: rl, revision: rev, observations: obs } : undefined
+  )
+  const cd = cdCodec.indexProviderCooldowns(p, eff)
   type RLArg = Parameters<typeof demandEval.evaluatePayerDemand>[1]
   const check = (id: string, r: RLArg, auth?: { lastAuthenticatedAt: number }) => {
     const payers = [cdCodec.hostCooldownPayer(p, id)]

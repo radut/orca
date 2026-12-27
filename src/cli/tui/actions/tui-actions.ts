@@ -3,20 +3,20 @@
 import type { RuntimeClient } from '../../runtime/client'
 import type { TuiDialog } from '../model/tui-state'
 import type { TuiNode, TuiTree } from '../model/tui-tree'
-import type { AgentSendResult } from '../../../shared/agent-conversations/agent-conversation-contracts'
-import type { RuntimeTerminalCreate } from '../../../shared/terminal/runtime/runtime-terminal-create-contract'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/identity/orca-session-address-prefix'
+import type { AgentSendResult } from '#shared/agent-conversations/agent-conversation-contracts'
+import type { RuntimeTerminalCreate } from '#shared/terminal/runtime/runtime-terminal-create-contract'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import { listEnabledAgents } from '../../agents/installed-agents'
 import {
   callAgentLaunch,
   getAgentLaunchCapabilities,
   readCliAgentLaunch
 } from '../../agents/agent-launch-request'
-import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { runCliCommand } from './tui-outside-screen'
 import { openTuiItem } from './tui-open-item'
 import { stopChatTurn, stopTerminalAgent } from './tui-stop-turn'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type TuiActionHost = {
   client: () => RuntimeClient

@@ -1,4 +1,4 @@
-import { usesLinkedLogin } from '../../agent-logins/agent-login-selection-route'
+import { usesLinkedLogin } from '../../agent-login-route/agent-login-selection-route'
 import { isSameUsageSlot } from '../../../shared/agent-usage/rate-limits/account-usage-observations'
 import type { ClaudeStatusLineRateLimits } from '../../../shared/agent-usage/rate-limits/claude-statusline-rate-limits'
 import type {

@@ -3,7 +3,7 @@ import { defineMethod, type RpcContext } from '../../core'
 import {
   SpaceReclaimApplyParams,
   SpaceReclaimScanParams
-} from '../../../../../shared/rpc-contract/workspaces/space-reclaim-params'
+} from '#shared/rpc-contract/workspaces/space-reclaim-params'
 import { scanSpaceReclaim } from '../../../../workspaces/space-reclaim/space-reclaim-scan'
 import {
   applySpaceReclaimCandidate,
@@ -12,8 +12,8 @@ import {
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import { recordFleetEvent } from '../../../orchestration/fleet-dashboard/fleet-event-bus'
-import { COORDINATOR_HOST_ID } from '../../../../../shared/orchestration/hosts/host-registry-contract'
-import { formatBytes } from '../../../../../shared/text/format-bytes'
+import { COORDINATOR_HOST_ID } from '#shared/orchestration/hosts/host-registry-contract'
+import { formatBytes } from '#shared/text/format-bytes'
 
 function callerLabel(ctx: Pick<RpcContext, 'caller' | 'clientKind'>): string {
   if (ctx.caller?.kind === 'desktop') {
@@ -61,6 +61,7 @@ export const SPACE_RECLAIM_METHODS = [
     name: 'workspaceSpace.reclaimScan',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: SpaceReclaimScanParams,
     handler: async (params, { runtime, signal }) =>
       scanSpaceReclaim(runtime.requireStore(), { idleDays: params.idleDays, signal })
@@ -69,6 +70,7 @@ export const SPACE_RECLAIM_METHODS = [
     name: 'workspaceSpace.reclaimApply',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: SpaceReclaimApplyParams,
     handler: async (params, ctx) => {
       // Deleting is a person's call, like raising a host's trust: never an agent, the CLI or another Orca's worker.

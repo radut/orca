@@ -124,20 +124,22 @@ export async function openCodexThread(
 ): Promise<CodexOpenedThread> {
   const resumeThreadId = launch.resumeThreadId
   const config = { ...launch.threadConfig, ...shellEnvironmentSetConfig(launch.commandEnv) }
+  throwIfSignalAborted(signal)
+  const developerInstructions = launch.developerInstructions
+    ? await withConfiguredDeveloperInstructions(
+        connection,
+        launch.cwd,
+        launch.developerInstructions
+      )
+    : null
   const threadSettings = {
     cwd: launch.cwd,
     ...launch.permissionPolicy,
-    ...(Object.keys(config).length > 0 ? { config } : {})
+    ...(Object.keys(config).length > 0 ? { config } : {}),
+    // On resume too: Codex doesn't save these, and a compaction rebuilds the context without them.
+    ...(developerInstructions ? { developerInstructions } : {})
   }
-  const startThread = async (): Promise<unknown> => {
-    throwIfSignalAborted(signal)
-    const developerInstructions = launch.developerInstructions
-      ? await withConfiguredDeveloperInstructions(
-          connection,
-          launch.cwd,
-          launch.developerInstructions
-        )
-      : null
+  const startThread = (): Promise<unknown> => {
     throwIfSignalAborted(signal)
     return connection.request(
       'thread/start',
@@ -146,9 +148,7 @@ export async function openCodexThread(
         // Codex shows a server's form in Full Access only on a user thread.
         threadSource: 'user',
         ...(launch.ephemeral ? { ephemeral: true } : {}),
-        ...(launch.model ? { model: launch.model } : {}),
-        // A resumed thread keeps the instructions it started with; Codex ignores new ones.
-        ...(developerInstructions ? { developerInstructions } : {})
+        ...(launch.model ? { model: launch.model } : {})
       },
       { timeoutMs }
     )

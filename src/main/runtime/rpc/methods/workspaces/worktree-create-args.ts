@@ -1,4 +1,4 @@
-import { pickAgentAccountPins } from '../../../../../shared/agent-accounts/agent-account-pin'
+import { pickAgentAccountPins } from '#shared/agent-accounts/agent-account-pin'
 import { assertHostAccountPinUpdates } from '../../../../providers/accounts/workspace-account-pin'
 import { pickApprovedSetupHashes } from '../../../../../shared/worktree/creation/approved-setup-hashes'
 import { terminalImageViewerSupported } from '../../../terminal/launch/terminal-image-viewer-env'
@@ -6,16 +6,17 @@ import { callerLaunchSource } from '../../../../agent-launch/agent-started-telem
 import type { z } from 'zod'
 import { resolveRuntimeNavigationTarget } from '../../../../../shared/remote-runtime/session-graph/runtime-navigation'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { RuntimeManagedWorktreeCreateArgs } from '../../../workspaces/creation/runtime-managed-worktree-create-types'
 import {
   hostQualifiedRepoSelector,
   type RuntimeRepoSelector
 } from '../../../workspaces/catalog/runtime-repo-selector'
+import { resolveWorkspaceStatusInput } from '#shared/workspace/status/workspace-status-warning'
 import type { WorktreeCreate } from '../../../../../shared/rpc-contract/workspaces/worktree-create-params'
 
 type WorktreeCreateParams = z.infer<typeof WorktreeCreate>
-type ManagedWorktreeCreateArgs = Parameters<OrcaRuntimeService['createManagedWorktree']>[0]
 type CreateProvenance = Pick<
-  ManagedWorktreeCreateArgs,
+  RuntimeManagedWorktreeCreateArgs,
   'automationProvenance' | 'cliProvenance' | 'creatorProvenance'
 >
 
@@ -32,8 +33,9 @@ export function buildManagedWorktreeCreateArgs(
   origin?: Parameters<typeof terminalImageViewerSupported>[0] & {
     windowKey?: string
     callerScope?: { kind: string }
+    runtime?: Pick<OrcaRuntimeService, 'getUIState'>
   }
-): ManagedWorktreeCreateArgs {
+): RuntimeManagedWorktreeCreateArgs {
   // Refused before anything is created, as worktree.set refuses the same pin.
   assertHostAccountPinUpdates(params, {})
   const viewerSupported = origin && terminalImageViewerSupported(origin)
@@ -74,7 +76,10 @@ export function buildManagedWorktreeCreateArgs(
     displayName: params.displayName,
     displayNameKind: params.displayNameKind,
     telemetrySource: params.telemetrySource,
-    workspaceStatus: params.workspaceStatus,
+    workspaceStatus: resolveWorkspaceStatusInput(
+      params.workspaceStatus,
+      () => origin?.runtime?.getUIState().workspaceStatuses
+    ),
     ...pickAgentAccountPins(params),
     manualOrder: params.manualOrder,
     ...(params.nestWorkspaces !== undefined ? { nestWorkspaces: params.nestWorkspaces } : {}),
@@ -108,6 +113,7 @@ export function buildManagedWorktreeCreateArgs(
     ...pickApprovedSetupHashes(params),
     ...(params.setupOnly !== undefined ? { setupOnly: params.setupOnly } : {}),
     createdWithAgent: params.createdWithAgent ?? params.startupAgent,
+    ...(params.agentStartedLater ? { agentStartedLater: params.agentStartedLater } : {}),
     ...provenance,
     ...(params.botOwner && origin?.pairedDeviceId && origin.callerScope?.kind !== 'bot-share'
       ? { botOwner: { ...params.botOwner, how: 'created' as const } }

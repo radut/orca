@@ -172,6 +172,8 @@ export class DaemonPtyAdapter implements IPtyProvider {
     this.parts.inspection.confirmForegroundProcess(id)
   confirmShellForeground = (id: string): Promise<boolean> =>
     this.parts.inspection.confirmShellForeground(id)
+  confirmMouseTrackingStale = (id: string): Promise<boolean> =>
+    this.parts.inspection.confirmMouseTrackingStale(id)
 
   // Which terminals there are
   hasPty = (id: string): boolean => this.parts.sessions.active.has(id)
@@ -226,6 +228,7 @@ export class DaemonPtyAdapter implements IPtyProvider {
   // The daemon itself
   setColorQueryReplyColors = (colors: TerminalOscColorQueryReplyColors): void =>
     this.parts.connection.setColorQueryReplyColors(colors)
+  syncDeviceThemes = (deviceId?: string): void => this.parts.connection.syncDeviceThemes(deviceId)
   terminalLimit = (update?: TerminalLimitUpdate) => this.parts.queries.terminalLimit(update)
   getAsyncIoHealth = () => this.parts.queries.getAsyncIoHealth()
   getFullDiskAccessStatus = () => this.parts.queries.getFullDiskAccessStatus()
@@ -276,11 +279,6 @@ export class DaemonPtyAdapter implements IPtyProvider {
   releaseIdleRetirementFence = (): void => this.parts.retirement.releaseIdleRetirementFence()
   dispose = (disconnectClient = true): void => this.parts.teardown.dispose(disconnectClient)
   disconnectOnly = (): Promise<void> => this.parts.teardown.disconnectOnly()
-  /** Reopens respawn and disconnect fences after a failed-startup cleanup disconnects an idle adapter. */
-  rearmAfterDisconnectOnly(): void {
-    this.parts.teardown.rearm()
-    this.parts.closure.adoptionClosed &&= this.parts.retirement.keepsAdoptionClosed
-  }
 
   /** Detach PTY listeners and timers while keeping the authenticated client alive for chat relays. */
   detachForRetainedRelays = (): DaemonClient => (this.dispose(false), this.client)

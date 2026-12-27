@@ -2,9 +2,8 @@ import { Bookmark, LoaderCircle, Pencil, Trash2 } from 'lucide-react'
 import type { SparsePreset } from '../../../../../../shared/worktree/create-types'
 import { cn } from '@/lib/class-names'
 import { Button } from '../../../ui/button'
-import { formatSparsePresetUpdatedAt } from './sparse-preset-date'
-import { SparsePresetDirectoryPreview } from './sparse-preset-directory-preview'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 
 type SparsePresetSettingsRowProps = {
   preset: SparsePreset
@@ -113,6 +112,54 @@ export function SparsePresetSettingsRow({
           </Button>
         </div>
       </div>
+    </div>
+  )
+}
+
+const PRESET_DAY: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' }
+
+function formatSparsePresetUpdatedAt(timestamp: number, intlLocale: string): string | null {
+  if (!Number.isFinite(timestamp)) {
+    return null
+  }
+
+  const date = new Date(timestamp)
+  if (Number.isNaN(date.getTime())) {
+    return null
+  }
+
+  return uiDateTimeFormat(PRESET_DAY, intlLocale).format(date)
+}
+
+function SparsePresetDirectoryPreview({
+  directories
+}: {
+  directories: string[]
+}): React.JSX.Element {
+  const t = useTranslate()
+  const visibleDirectories = directories.slice(0, 6)
+  const hiddenCount = directories.length - visibleDirectories.length
+
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {visibleDirectories.map((directory) => (
+        <span
+          key={directory}
+          className="min-w-0 max-w-full truncate rounded-md border border-border/50 bg-muted/35 px-2 py-1 font-mono text-[11px] text-foreground/80"
+          title={directory}
+        >
+          {directory}
+        </span>
+      ))}
+      {hiddenCount > 0 ? (
+        <span className="rounded-md border border-border/50 bg-muted/35 px-2 py-1 text-[11px] text-muted-foreground">
+          {t(
+            'auto.components.settings.SparsePresetSettingsSection.8b64731aaf',
+            '+{{value0}} more',
+            { value0: hiddenCount }
+          )}
+        </span>
+      ) : null}
     </div>
   )
 }

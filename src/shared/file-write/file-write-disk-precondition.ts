@@ -28,9 +28,11 @@ export function hostEnforcesPrecondition(
 /** Refuse the write unless disk still holds the content this signature was taken over. */
 export type FileWriteDiskPrecondition = {
   expectedSignature: string
+  /** The baseline came from an editor, which decodes BOM-marked UTF-16 and detected Latin-1 and saves them back in it; others hash the bytes as UTF-8. */
+  decodeUtf16Bom?: boolean
   /** A missing file is written (recreated) instead of refused. */
   allowMissing?: boolean
-  /** Refuse a file that isn't valid UTF-8 rather than convert it unasked. */
+  /** Refuse a file that isn't valid UTF-8 rather than convert it unasked (unless an editor's save can keep its encoding). */
   requireLosslessUtf8?: boolean
   /** Permission bits (at most 0o777) for a file this write creates; an existing file keeps its own. */
   createMode?: number

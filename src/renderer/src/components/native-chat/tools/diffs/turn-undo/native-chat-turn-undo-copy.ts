@@ -4,7 +4,7 @@ import type {
   AgentSessionTurnUndoMode,
   AgentSessionTurnUndoSkipReason,
   AgentSessionTurnUndoUnavailableReason
-} from '../../../../../../../shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
+} from '#shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
 
 const K = 'components.native-chat.turnUndo'
 

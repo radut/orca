@@ -14,8 +14,8 @@ import {
 } from '@/lib/agent-session/launch/structured-agent-session-launch-state-store'
 import type { StructuredLaunchSurfaceAddress } from '@/lib/agent-session/launch/structured-agent-session-launch-record'
 import { resolveWebSessionVisibleTabId } from '@/runtime/web-session-tabs-sync/navigation/web-session-focus-intent'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import {
   forgetNativeChatPendingFork,
   readNativeChatPendingFork,

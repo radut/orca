@@ -6,8 +6,8 @@ import {
   AiVaultExportChatForkParams,
   AiVaultReadChatForkExportParams,
   AiVaultReleaseChatForkExportParams
-} from '../../../../../shared/rpc-contract/ai-vault/ai-vault-fork-transfer-params'
-import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
+} from '#shared/rpc-contract/ai-vault/ai-vault-fork-transfer-params'
+import { isWslUncPath } from '#shared/file-access/wsl-paths'
 import { claudeDestinationBucket } from '../../../../claude/transcripts/claude-conversation-copy'
 import { exportChatFork } from '../../../../ai-vault/fork-transfer/chat-fork-export'
 import { placeChatForkImport } from '../../../../ai-vault/fork-transfer/chat-fork-import-placement'
@@ -24,6 +24,7 @@ export const AI_VAULT_FORK_TRANSFER_METHODS = [
     name: 'aiVault.exportChatFork',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: AiVaultExportChatForkParams,
     handler: (params, context) =>
       exportChatFork({
@@ -37,6 +38,7 @@ export const AI_VAULT_FORK_TRANSFER_METHODS = [
     name: 'aiVault.readChatForkExport',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: AiVaultReadChatForkExportParams,
     handler: (params, context) =>
       chatForkTransferStore().readExport(
@@ -50,6 +52,7 @@ export const AI_VAULT_FORK_TRANSFER_METHODS = [
     name: 'aiVault.releaseChatForkExport',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: AiVaultReleaseChatForkExportParams,
     handler: (params, context) => ({
       released: chatForkTransferStore().releaseExport(
@@ -62,6 +65,7 @@ export const AI_VAULT_FORK_TRANSFER_METHODS = [
     name: 'aiVault.beginChatForkImport',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: AiVaultBeginChatForkImportParams,
     handler: async (params, context) => {
       // The host resolves its own workspace path; the client never sends one.
@@ -89,6 +93,7 @@ export const AI_VAULT_FORK_TRANSFER_METHODS = [
     name: 'aiVault.appendChatForkImport',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: AiVaultAppendChatForkImportParams,
     handler: (params, context) =>
       chatForkTransferStore().appendImport(
@@ -102,6 +107,7 @@ export const AI_VAULT_FORK_TRANSFER_METHODS = [
     name: 'aiVault.commitChatForkImport',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: AiVaultChatForkImportIdParams,
     handler: (params, context) =>
       chatForkTransferStore().commitImport(
@@ -123,6 +129,7 @@ export const AI_VAULT_FORK_TRANSFER_METHODS = [
     name: 'aiVault.cancelChatForkImport',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: AiVaultChatForkImportIdParams,
     handler: (params, context) => ({
       cancelled: chatForkTransferStore().cancelImport(

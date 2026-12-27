@@ -1,0 +1,158 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdtempSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { setImmediate } from 'node:timers/promises'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type * as Preflight from '../../../git/worktrees/removal/worktree-removal-preflight'
+import type * as GitdirIdentity from '../worktree-removal-gitdir-identity'
+import { removeTree } from '../../../../shared/file-write/windows-transient-lock-removal'
+import { listWorktreesStrict } from '../../../git/worktrees/catalog/worktree-listing'
+import { prepareRegisteredLocalWorktreeRemoval } from '../registered-local-worktree-preflight'
+import { removeRegisteredLocalWorktree } from './remove-registered-local-worktree'
+import type { WorktreeRemovalContext } from './worktree-removal-request'
+
+const race = vi.hoisted(
+  (): { submoduleCheck?: Promise<unknown>; replaceCheckout?: () => void } => ({})
+)
+
+vi.mock('../../../git/worktrees/removal/worktree-removal-preflight', async (importOriginal) => {
+  const actual = await importOriginal<typeof Preflight>()
+  return {
+    ...actual,
+    assertWorktreeCleanForRemoval: (
+      ...args: Parameters<typeof actual.assertWorktreeCleanForRemoval>
+    ) => {
+      const check = actual.assertWorktreeCleanForRemoval(...args)
+      race.submoduleCheck = check.catch(() => {})
+      return check
+    }
+  }
+})
+
+vi.mock('../worktree-removal-gitdir-identity', async (importOriginal) => {
+  const actual = await importOriginal<typeof GitdirIdentity>()
+  return {
+    ...actual,
+    captureAcceptedCheckoutGuard: async (
+      ...args: Parameters<typeof actual.captureAcceptedCheckoutGuard>
+    ) => {
+      // Replace the checkout after any check already under way has read the old one.
+      await setImmediate()
+      await race.submoduleCheck
+      race.replaceCheckout?.()
+      return actual.captureAcceptedCheckoutGuard(...args)
+    }
+  }
+})
+
+function git(cwd: string, ...args: string[]): void {
+  execFileSync(
+    'git',
+    [
+      '-c',
+      'protocol.file.allow=always',
+      '-c',
+      'commit.gpgSign=false',
+      '-c',
+      'user.name=t',
+      '-c',
+      'user.email=t@example.invalid',
+      ...args
+    ],
+    { cwd, stdio: 'pipe' }
+  )
+}
+
+let scratch: string
+
+beforeEach(() => {
+  scratch = realpathSync(mkdtempSync(join(tmpdir(), 'orca-replaced-checkout-')))
+})
+
+afterEach(async () => {
+  race.submoduleCheck = undefined
+  race.replaceCheckout = undefined
+  await removeTree(scratch)
+})
+
+it.skipIf(process.platform === 'win32')(
+  'refuses a forced removal when the checkout is replaced by one with unpushed submodule commits',
+  async () => {
+    const [origin, repo, path] = ['origin', 'repo', 'feature'].map((name) => join(scratch, name))
+    for (const name of ['origin', 'repo']) {
+      git(scratch, 'init', '-q', '-b', 'main', name)
+      git(join(scratch, name), 'commit', '-q', '--allow-empty', '-m', 'seed')
+    }
+    git(repo, 'submodule', 'add', '-q', origin, 'sub')
+    git(repo, 'commit', '-qm', 'add submodule')
+    git(repo, 'worktree', 'add', '-q', '-b', 'feature', path)
+    const prelistedWorktrees = await listWorktreesStrict(repo)
+    const registered = prelistedWorktrees.find((row) => row.path === path)!
+
+    race.replaceCheckout = () => {
+      race.replaceCheckout = undefined
+      renameSync(path, join(scratch, 'old'))
+      git(repo, 'worktree', 'prune')
+      git(repo, 'worktree', 'add', '-q', path, 'feature')
+      git(path, 'submodule', 'update', '-q', '--init')
+      writeFileSync(join(path, 'sub', 'work.txt'), 'work')
+      git(join(path, 'sub'), 'add', '.')
+      git(join(path, 'sub'), 'commit', '-qm', 'unpushed')
+    }
+
+    await expect(
+      prepareRegisteredLocalWorktreeRemoval({
+        repo: { id: 'repo', path: repo, displayName: 'repo', badgeColor: '', addedAt: 0 },
+        registeredWorktree: registered,
+        force: true,
+        localOptions: {},
+        hasLocalOptions: false,
+        linkedPaths: [],
+        // A concurrent listing could run between the replacement's prune and add.
+        prelistedWorktrees
+      })
+    ).rejects.toThrow(/submodule/i)
+  }
+)
+
+it.skipIf(process.platform === 'win32')(
+  'keeps unpushed submodule commits when only the always-force preference waives the delete',
+  async () => {
+    const [origin, repo, path] = ['origin', 'repo', 'feature'].map((name) => join(scratch, name))
+    for (const name of ['origin', 'repo']) {
+      git(scratch, 'init', '-q', '-b', 'main', name)
+      git(join(scratch, name), 'commit', '-q', '--allow-empty', '-m', 'seed')
+    }
+    git(repo, 'submodule', 'add', '-q', origin, 'sub')
+    git(repo, 'commit', '-qm', 'add submodule')
+    git(repo, 'worktree', 'add', '-q', '-b', 'feature', path)
+    git(path, 'submodule', 'update', '-q', '--init')
+    writeFileSync(join(path, 'sub', 'work.txt'), 'work')
+    git(join(path, 'sub'), 'add', '.')
+    git(join(path, 'sub'), 'commit', '-qm', 'unpushed')
+    git(path, 'commit', '-qam', 'bump submodule')
+    const registered = (await listWorktreesStrict(repo)).find((row) => row.path === path)!
+
+    // The saved preference sends force and the PTY waiver, never discardSubmoduleWork.
+    await expect(
+      removeRegisteredLocalWorktree(
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the submodule refusal precedes every context read except the null-tolerant store.
+        { store: null } as unknown as WorktreeRemovalContext,
+        { worktreeId: 'repo::feature', force: true, allowUnverifiedPtyStop: true },
+        { id: 'repo', path: repo, displayName: 'repo', badgeColor: '', addedAt: 0 },
+        'repo',
+        registered,
+        'local',
+        undefined,
+        {},
+        false,
+        false,
+        undefined,
+        undefined,
+        []
+      )
+    ).rejects.toThrow(/submodule/i)
+    expect(existsSync(join(path, 'sub', 'work.txt'))).toBe(true)
+  }
+)

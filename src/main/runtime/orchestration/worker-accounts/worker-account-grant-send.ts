@@ -5,7 +5,7 @@ import {
   type AccountGrantPutParamsValue,
   type WorkerAccountAgent,
   type WorkerAccountGrantRefValue
-} from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
+} from '#shared/orchestration/worker-accounts/worker-account-grant'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { OrchestrationError } from '../orchestration-error'
 import { workerAccountCandidates } from './worker-account-candidates'
@@ -16,14 +16,14 @@ import { hostMayUseCoordinatorAccounts, hostMaySwitchGatewayAccounts } from './w
 import {
   getCredentialGateway,
   gatewayHostAddress
-} from '../../../credential-gateway/credential-gateway-runtime'
-import { gatewayGitCheckoutFor } from '../../../credential-gateway/credential-gateway-host-git'
+} from '../hosts/credential-gateway/credential-gateway-runtime'
+import { gatewayGitCheckoutFor } from '../hosts/credential-gateway/credential-gateway-host-git'
 import { gitScopeFromCheckout } from '../../../credential-gateway/credential-gateway-git-scope'
 import type { CredentialGatewayGitScope } from '../../../credential-gateway/credential-gateway-launch-tokens'
-import type { WorkerReviewPolicyValue } from '../../../../shared/orchestration/worker-accounts/worker-review-policy'
+import type { WorkerReviewPolicyValue } from '#shared/orchestration/worker-accounts/worker-review-policy'
 import type { OrchestrationEntryCaller } from '../addressing/orchestration-caller-identity'
 import { resolveDispatchCallerWorktreeId } from '../../rpc/methods/orchestration/orchestration-caller-workspace'
-import { ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
+import { ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY } from '#shared/orchestration/orchestration-runtime-capabilities'
 import type { OrchestrationWorkerServer } from '../federation/environment-transport'
 import type { RemoteRunLinkRow } from '../db/remote-owned/remote-run-links'
 import { callRemoteOwnedServer } from '../federation/remote-owned/remote-owned-calls'

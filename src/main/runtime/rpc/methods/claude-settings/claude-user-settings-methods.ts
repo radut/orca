@@ -1,5 +1,5 @@
 import { defineMethod } from '../../core'
-import { ClaudeUserSettingsEditParams } from '../../../../../shared/rpc-contract/claude-settings/claude-user-settings-params'
+import { ClaudeUserSettingsEditParams } from '#shared/rpc-contract/claude-settings/claude-user-settings-params'
 import {
   editClaudeUserSettings,
   readClaudeUserSettings
@@ -17,6 +17,7 @@ export const CLAUDE_USER_SETTINGS_METHODS = [
     name: 'claudeSettings.readUser',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: async (_params, { clientKind }) => {
       refuseMobile(clientKind)
@@ -27,6 +28,7 @@ export const CLAUDE_USER_SETTINGS_METHODS = [
     name: 'claudeSettings.editUser',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ClaudeUserSettingsEditParams,
     handler: async (params, { clientKind }) => {
       refuseMobile(clientKind)

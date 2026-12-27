@@ -122,8 +122,8 @@ function usageLimitCutForTurn(
   if (!limit && !transient) {
     return { bounded: false, cut: null }
   }
-  const chainResult = readUsageLimitChain(state, latest.item.itemId, latest.position, budget)
-  if (chainResult.bounded) {
+  const chainResult = readUsageLimitChain(state, latest.item.itemId, latest.position, { budget })
+  if (!chainResult) {
     return { bounded: true, cut: null }
   }
   // An automatic continue the provider failed for a moment gets one retry: a retry's own turn is
@@ -139,7 +139,7 @@ function usageLimitCutForTurn(
     bounded: false,
     cut: {
       turnItemId: latest.item.itemId,
-      chain: chainResult.chain,
+      ...chainResult,
       ...(fence === undefined ? {} : { fence }),
       ...(launchAccount ? { launchAccount } : {}),
       ...(limit ?? (retryAt === undefined ? {} : { resetsAt: retryAt })),
@@ -185,13 +185,22 @@ export function readUsageLimitChain(
   state: JournalSqlStatusContext,
   turnItemId: string,
   initialPosition: JournalStatusItem['position'],
-  budget?: JournalCutRowBudget,
+  { budget }: { budget?: JournalCutRowBudget } = {},
   acceptPredecessor?: (
     current: string,
     previous: JournalStatusItem,
     limit: AgentSessionUsageLimit
   ) => boolean
-): { bounded: boolean; chain: number } {
+): Pick<HostUsageLimitCut, 'chain' | 'refused'> | null {
+  const refused: NonNullable<HostUsageLimitCut['refused']> = []
+  const note = (item: JournalStatusItem['item'], limit: AgentSessionUsageLimit) => {
+    const launch = state.itemLaunchAccount(item.itemId)
+    const id = launch?.route === 'system' ? null : launch?.accountId
+    const end = readAgentJournalTurn(item.body)?.completedAt ?? item.recoveredAt
+    if (id !== undefined && end) {
+      refused.push({ ...limit, id, turnEndedAt: end })
+    }
+  }
   let current = state.displayed(turnItemId)
   let currentPosition = initialPosition
   let chain = 0
@@ -241,14 +250,14 @@ export function readUsageLimitChain(
         isJournalSqlSkippedRequestRow(state, candidate.item, commands)
     )
     if (prevScan.kind === 'bounded') {
-      return { bounded: true, chain }
+      return null
     }
     if (prevScan.kind !== 'found' || !readAgentJournalTurn(prevScan.candidate.item.body)) {
       break
     }
     const previous = prevScan.candidate
     if (!consumeJournalCutRow(budget)) {
-      return { bounded: true, chain }
+      return null
     }
     const limit = readJournalSqlTurnUsageLimitBetween(
       state,
@@ -274,12 +283,15 @@ export function readUsageLimitChain(
     if (acceptPredecessor && !acceptPredecessor(current.itemId, previous, limit)) {
       break
     }
+    if (!acceptPredecessor) {
+      note(previous.item, limit)
+    }
     chain++
     current = previous.item
     currentPosition = previous.position
     inputBound = ordinal
   }
-  return { bounded: false, chain }
+  return { chain, ...(refused.length && { refused }) }
 }
 
 export function readJournalSqlOrcaStopCut(

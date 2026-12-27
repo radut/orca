@@ -2,10 +2,10 @@ import { basename } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { z } from 'zod'
 import type { RpcContext } from '../../../../core'
-import { ChatArchiveRestoreParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-chat-move-params'
-import { CreateParams } from '../../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
-import { structuredAgentSessionCreateParams } from '../../../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
-import { getAppEnvironment } from '../../../../../../../shared/app-lifecycle/app-environment'
+import { ChatArchiveRestoreParams } from '#shared/rpc-contract/orchestration/orchestration-chat-move-params'
+import { CreateParams } from '#shared/rpc-contract/structured-agent-session/structured-agent-session-params'
+import { structuredAgentSessionCreateParams } from '#shared/agent-session/lifecycle/operations/structured-agent-session-create'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import { restoreSessionArchive } from '../../../../../orchestration/workers/session-archive/session-archive-restore'
 import { agentHistoryRoots } from '../../../../../orchestration/workers/session-archive/worker-turn-archiving'
@@ -35,6 +35,7 @@ export const ORCHESTRATION_CHAT_RESTORE_METHODS = [
     access: { kind: 'writes', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ChatArchiveRestoreParams,
     handler: async (params, ctx) => {
       await requirePeerMayRestore(peerOwnerOf(ctx), params)
@@ -89,7 +90,7 @@ export async function restoreChatHere(
   }
   if (params.name) {
     await getStructuredAgentSessionHost()
-      ?.setUserConversationName(sessionId, params.name, 'rename')
+      ?.mutations.setUserConversationName(sessionId, params.name, 'rename')
       .catch(() => undefined)
   }
   return { sessionId, worktreeId: restored.worktreeId, branch: restored.branch, agent }

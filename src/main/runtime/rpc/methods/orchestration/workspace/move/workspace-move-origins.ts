@@ -1,8 +1,8 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { dirname, join } from 'node:path'
-import { getAppEnvironment } from '../../../../../../../shared/app-lifecycle/app-environment'
-import { WorkspaceMoveOriginParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-workspace-move-params'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { WorkspaceMoveOriginParams } from '#shared/rpc-contract/orchestration/orchestration-workspace-move-params'
 import { refuseWhenWorkerFleetOff } from '../../../../../orchestration/federation/worker-fleet-switch'
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
 import { MOVE_TO_HERE } from '../../worker/move/worker-move-plan'
@@ -82,6 +82,7 @@ export const ORCHESTRATION_WORKSPACE_ORIGIN_METHODS = [
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: WorkspaceMoveOriginParams,
     handler: async (params, { runtime }) => {
       refuseWhenWorkerFleetOff(runtime, 'Moving a workspace')

@@ -86,7 +86,9 @@ export class CodexAccountService {
   ) {
     this.mutations = new HostAccountMutationQueue('codex', store)
     this.managedHomePaths = new CodexManagedHomePath()
-    this.managedHomes = new CodexManagedHomeLifecycle(this.managedHomePaths)
+    this.managedHomes = new CodexManagedHomeLifecycle(this.managedHomePaths, (home) =>
+      runtimeHome.whenRunningAccountHistoryPassEnds(home)
+    )
     const assertHome = (path: string, accountId?: string) =>
       this.managedHomePaths.assert(path, accountId)
     this.identity = new CodexAccountIdentity(this.managedHomePaths)

@@ -1,11 +1,11 @@
-import { isCustomAcpAgentId } from '../../../shared/agent-launch/custom-acp/custom-acp-agent'
+import { isCustomAcpAgentId } from '#shared/agent-launch/custom-acp/custom-acp-agent'
 import { stat } from 'node:fs/promises'
 import { posix, win32 } from 'node:path'
 import {
   expandLeadingHome,
   type resolveCliCommand
-} from '../../../shared/shell/command-resolution/node-cli-command-resolution'
-import { resolveExecutableCommandAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
+} from '#shared/shell/command-resolution/node-cli-command-resolution'
+import { resolveExecutableCommandAsync } from '#shared/shell/command-resolution/node-cli-command-async-resolution'
 import { AgentSessionPreSpawnError } from '../agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { resolveGuestNativeProgramAsync } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 
@@ -35,10 +35,11 @@ export function resolveStockProgram(
 export async function resolveStockProgramAsync(
   agent: string,
   command: string,
-  options: Parameters<typeof resolveGuestNativeProgramAsync>[1]
+  options: Parameters<typeof resolveGuestNativeProgramAsync>[1],
+  resolve?: Parameters<typeof resolveGuestNativeProgramAsync>[3]
 ): Promise<string | null> {
-  if (!namesOneFile(agent, command)) {
-    return resolveGuestNativeProgramAsync(command, options)
+  if (resolve || !namesOneFile(agent, command)) {
+    return resolveGuestNativeProgramAsync(command, options, undefined, resolve)
   }
   const found = await resolveExecutableCommandAsync(command, options)
   if (found) {

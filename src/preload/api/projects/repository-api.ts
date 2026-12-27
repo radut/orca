@@ -1,10 +1,10 @@
 import type { GitPushLease, GitPushTarget } from '../../../shared/worktree/types'
-import type { AgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
+import type { AgentSandboxPolicy } from '#shared/agent-launch/sandbox/agent-sandbox-policy'
 import type { GroupHookCheckResult } from '../../../shared/project/groups/project-group-hooks'
 import type {
   ExistingCheckoutSuggestion,
   FindExistingCheckoutsArgs
-} from '../../../shared/project/host-setup/existing-checkout-suggestions'
+} from '#shared/project/host-setup/existing-checkout-suggestions'
 import type { RepoCreateFailure } from '../../../shared/repository/creation/repo-create-failure-copy'
 import type {
   CloneTargetArgs,

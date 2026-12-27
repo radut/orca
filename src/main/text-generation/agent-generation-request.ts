@@ -23,10 +23,14 @@ import { codexUnavailableModelRetryPlan } from './failures/codex-unavailable-mod
 import { withClaudeAccountOverrideReason } from './failures/claude-account-override-failure'
 import { mergeCommandEnvironment } from '../../shared/shell/launch/command-environment'
 import { runLocalPlanForAgent } from './execution/source-control-local-generation'
-import { SOURCE_CONTROL_GENERATION_TIMEOUT_MS } from './execution/source-control-generation-limits'
-import { managedGenerationBinary } from './execution/managed-generation-binary'
-import { runCancelableLocalGeneration } from './execution/source-control-generation-lanes'
+import { sourceControlGenerationTimeoutMs } from './execution/source-control-generation-limits'
+import { resolveGenerationBinary } from './execution/managed-generation-binary'
+import {
+  CANCELED_GENERATION_RESULT,
+  runCancelableLocalGeneration
+} from './execution/source-control-generation-lanes'
 import { runOpenCodeTextTask } from '../opencode/text-tasks/opencode-text-task'
+import { selectsExternalOpenCodeServer } from '../opencode/text-tasks/opencode-text-task-input'
 import { cleanAgentAnswer, emptyResultFailure } from './failures/source-control-agent-failure'
 import { runRemoteSourceControlPlan } from './execution/source-control-remote-generation'
 import type {
@@ -73,39 +77,58 @@ export async function runGenerationRequest(input: {
   // Chats already run Orca's copy of an agent the user hasn't installed; its text tasks must too.
   // The lookup awaits before the agent registers its cancel token, so the lane token covers it.
   const local = input.target.kind === 'local' ? input.target : null
-  const lookupTarget = local && !params.agentCommandOverride?.trim() ? local : null
-  const lookupStartedAt = Date.now()
+  const openCodeArgs = planned.plan.openCodeTask?.runArgs
+  const lookupTarget = openCodeArgs && selectsExternalOpenCodeServer(openCodeArgs) ? null : local
   // A caller's own limit (a code review) replaces the source-control budget for lookup and agent alike.
-  const budgetMs = input.timeoutMs || SOURCE_CONTROL_GENERATION_TIMEOUT_MS
-  const managedBinary = lookupTarget
+  const timeoutMs =
+    input.timeoutMs || sourceControlGenerationTimeoutMs(input.operation, params.agentId)
+  const lookupStartedAt = Date.now()
+  const resolvedBinary = lookupTarget
     ? await runCancelableLocalGeneration(
         input.operation,
         lookupTarget.cwd,
         (_isCanceled, signal) =>
-          managedGenerationBinary(params.agentId, planned.plan, lookupTarget, true, signal),
+          resolveGenerationBinary({
+            agentId: params.agentId,
+            agentCommandOverride: params.agentCommandOverride,
+            plan: planned.plan,
+            target: lookupTarget,
+            useCwdForNative: true,
+            signal
+          }),
         lookupTarget.laneId,
-        budgetMs
+        timeoutMs
       )
     : null
-  if (managedBinary !== null && typeof managedBinary !== 'string') {
-    return managedBinary
+  if (resolvedBinary !== null && typeof resolvedBinary !== 'string') {
+    return resolvedBinary
   }
   // The lookup and the agent share one budget, so a timeout names all of it, never the remainder.
   const timedOut = {
     success: false as const,
-    ...textGenerationFailure('timedOut', { seconds: budgetMs / 1000 })
+    ...textGenerationFailure('timedOut', { seconds: timeoutMs / 1000 })
   }
   const lookupElapsedMs = lookupTarget ? Math.max(0, Date.now() - lookupStartedAt) : 0
-  if (lookupElapsedMs >= budgetMs) {
+  if (lookupElapsedMs >= timeoutMs) {
     return timedOut
   }
+  if (lookupTarget && resolvedBinary === null) {
+    return input.shouldExecute?.() === false
+      ? CANCELED_GENERATION_RESULT
+      : {
+          success: false,
+          ...textGenerationFailure('agentBinaryNotFound', {
+            binary: planned.plan.binary,
+            label: planned.plan.label
+          })
+        }
+  }
   // Each attempt, retries included, gets only what is left of the request's budget.
-  const tracksBudget = lookupElapsedMs > 0 || Boolean(input.timeoutMs)
-  const remainingTimeoutMs = (): number | undefined =>
-    tracksBudget ? budgetMs - (Date.now() - lookupStartedAt) : undefined
+  const budgetStartedAt = Date.now() - lookupElapsedMs
+  const remainingTimeoutMs = (): number => timeoutMs - (Date.now() - budgetStartedAt)
   const localPlan = (result: Extract<typeof planned, { ok: true }>) =>
     input.target.kind === 'local'
-      ? { ...result.plan, args: result.localArgs, binary: managedBinary ?? result.plan.binary }
+      ? { ...result.plan, args: result.localArgs, binary: resolvedBinary ?? result.plan.binary }
       : result.plan
   const plainPlan = (plan: CommitMessagePlan<GenerationArgument>): CommitMessagePlan => ({
     ...plan,
@@ -114,13 +137,14 @@ export async function runGenerationRequest(input: {
   const plan = localPlan(planned)
   const launch = (
     plan: CommitMessagePlan<GenerationArgument>,
-    attemptTimeoutMs: number | undefined
+    attemptTimeoutMs: number
   ): Promise<InternalTextGenerationResult> =>
     input.target.kind === 'remote'
       ? runRemoteSourceControlPlan({
           plan: plainPlan(plan),
           target: input.target,
-          operation: input.operation
+          operation: input.operation,
+          timeoutMs
         })
       : plan.openCodeTask
         ? runOpenCodeTextTask({
@@ -129,7 +153,7 @@ export async function runGenerationRequest(input: {
             operation: input.operation,
             spawnAgent: input.spawnAgent,
             shouldExecute: input.shouldExecute,
-            ...(attemptTimeoutMs !== undefined ? { timeoutMs: attemptTimeoutMs } : {}),
+            timeoutMs: attemptTimeoutMs,
             legacyVariantFlag:
               input.params.agentId === 'opencode' && input.operation !== 'jira-issue-summary'
           })
@@ -140,15 +164,12 @@ export async function runGenerationRequest(input: {
             operation: input.operation,
             spawnAgent: input.spawnAgent,
             shouldExecute: input.shouldExecute,
-            ...(attemptTimeoutMs !== undefined ? { timeoutMs: attemptTimeoutMs } : {})
+            timeoutMs: attemptTimeoutMs
           })
   const execute = (
     plan: CommitMessagePlan<GenerationArgument>
   ): Promise<InternalTextGenerationResult> => {
     const remaining = remainingTimeoutMs()
-    if (remaining === undefined) {
-      return launch(plan, undefined)
-    }
     if (remaining <= 0) {
       return Promise.resolve(timedOut)
     }

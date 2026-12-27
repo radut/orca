@@ -8662,7 +8662,6 @@
         "unsupported": "L’host di automazione selezionato non supporta questo progetto."
       },
       "wslDistroStopped": "La distro WSL {{distro}} è ferma, quindi questa esecuzione pianificata non l’ha avviata. Avvia la distro oppure usa Esegui ora; le esecuzioni successive partono finché è in esecuzione.",
-      "wslBridgeOffline": "I progetti in {{distro}} aperti da Windows sono offline. Spostali sull’host {{distro}} o rimuovili da Orca.",
       "botsOff": "I bot sono disattivati in Impostazioni, quindi Orca ha saltato questa esecuzione.",
       "botsOffByTeam": "I bot sono disattivati dal tuo team, quindi Orca ha saltato questa esecuzione.",
       "botMissing": "Il bot con cui viene eseguita questa automazione non esiste più.",

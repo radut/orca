@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import type { AgentPaneChange } from '../../../../agent-hooks/observations/agent-transition-detector'
 import { OrchestrationDb } from '../../db/orchestration-db'
 import '../../db/contract-constants'

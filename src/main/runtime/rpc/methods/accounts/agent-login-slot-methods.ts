@@ -7,11 +7,11 @@ import {
   AgentLoginCustomAgentParams,
   AgentLoginSlotParams,
   AgentLoginSwitchParams
-} from '../../../../../shared/rpc-contract/accounts/agent-login-slot-params'
-import type { AgentLoginSlotsState } from '../../../../../shared/agent-logins/agent-login-slot-types'
-import { getAgentLoginSlots } from '../../../../agent-logins/agent-login-slot-registry'
-import type { AgentLoginSlotService } from '../../../../agent-logins/agent-login-slot-service'
-import { agentLoginSlotsView } from '../../../../agent-logins/agent-login-slot-view'
+} from '#shared/rpc-contract/accounts/agent-login-slot-params'
+import type { AgentLoginSlotsState } from '#shared/agent-logins/agent-login-slot-types'
+import { getAgentLoginSlots } from '../../../agent-logins/agent-login-slot-registry'
+import type { AgentLoginSlotService } from '../../../agent-logins/agent-login-slot-service'
+import { agentLoginSlotsView } from '../../../agent-logins/agent-login-slot-view'
 import {
   addAgentLogin,
   addCustomAgentLogin,
@@ -20,7 +20,7 @@ import {
   removeCustomAgentLogin,
   revertAgentLogins,
   setAgentLoginAutoSwitch
-} from '../../../../agent-logins/agent-login-slot-edits'
+} from '../../../agent-logins/agent-login-slot-edits'
 
 // Each host converts and switches its own agents' login files; a paired client asks that host.
 function slots(): AgentLoginSlotService {
@@ -44,6 +44,7 @@ const AGENT_LOGIN_SLOT_METHOD_DEFINITIONS = [
     name: 'accounts.loginSlots',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: null,
     handler: async () => agentLoginSlotsView(slots())
   }),
@@ -51,6 +52,7 @@ const AGENT_LOGIN_SLOT_METHOD_DEFINITIONS = [
     name: 'accounts.loginSlotsConvert',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: AgentLoginSlotParams,
     handler: async ({ agent }) => afterChange((service) => convertAgentLogins(service, agent))
   }),
@@ -58,6 +60,7 @@ const AGENT_LOGIN_SLOT_METHOD_DEFINITIONS = [
     name: 'accounts.loginSlotsRevert',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: AgentLoginSlotParams,
     handler: async ({ agent }) => afterChange((service) => revertAgentLogins(service, agent))
   }),
@@ -65,6 +68,7 @@ const AGENT_LOGIN_SLOT_METHOD_DEFINITIONS = [
     name: 'accounts.loginSlotsSwitch',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: AgentLoginSwitchParams,
     handler: async ({ agent, loginId, forUsageLimit }) =>
       afterChange((service) =>
@@ -75,6 +79,7 @@ const AGENT_LOGIN_SLOT_METHOD_DEFINITIONS = [
     name: 'accounts.loginSlotsAutoSwitch',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: AgentLoginAutoSwitchParams,
     handler: async ({ agent, enabled }) =>
       afterChange((service) => setAgentLoginAutoSwitch(service, agent, enabled))
@@ -83,6 +88,7 @@ const AGENT_LOGIN_SLOT_METHOD_DEFINITIONS = [
     name: 'accounts.loginSlotsAdd',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: AgentLoginAddParams,
     handler: async ({ agent, label }) =>
       afterChange((service) => addAgentLogin(service, agent, label))
@@ -91,6 +97,7 @@ const AGENT_LOGIN_SLOT_METHOD_DEFINITIONS = [
     name: 'accounts.loginSlotsRemove',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: AgentLoginSwitchParams,
     handler: async ({ agent, loginId }) =>
       afterChange((service) => removeAgentLogin(service, agent, loginId))
@@ -99,6 +106,7 @@ const AGENT_LOGIN_SLOT_METHOD_DEFINITIONS = [
     name: 'accounts.loginSlotsAddAgent',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: AgentLoginCustomAgentParams,
     handler: async ({ name, loginPath }) =>
       afterChange((service) => addCustomAgentLogin(service, name, loginPath))
@@ -107,6 +115,7 @@ const AGENT_LOGIN_SLOT_METHOD_DEFINITIONS = [
     name: 'accounts.loginSlotsRemoveAgent',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: AgentLoginSlotParams,
     handler: async ({ agent }) => afterChange((service) => removeCustomAgentLogin(service, agent))
   }),

@@ -1,7 +1,7 @@
 import {
   FleetComputerUseOfferParams,
   FleetHostRoleParams
-} from '../../../../../shared/rpc-contract/orchestration/orchestration-fleet-dashboard-params'
+} from '#shared/rpc-contract/orchestration/orchestration-fleet-dashboard-params'
 import { defineOrchestrationMethod } from './access/orchestration-method-access'
 
 /** Remote host vs fleet worker on the coordinator, and a worker host's computer-use offer. */
@@ -11,6 +11,7 @@ export const ORCHESTRATION_FLEET_HOST_ROLE_METHODS = [
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: FleetHostRoleParams,
     handler: async (params, ctx) => {
       const { makeHostFleetWorker } =
@@ -23,6 +24,7 @@ export const ORCHESTRATION_FLEET_HOST_ROLE_METHODS = [
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: FleetHostRoleParams,
     handler: async (params, ctx) => {
       const { stopHostAsWorker } =
@@ -35,6 +37,7 @@ export const ORCHESTRATION_FLEET_HOST_ROLE_METHODS = [
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: FleetComputerUseOfferParams,
     handler: async (params, ctx) => {
       const { setComputerUseOffer } =

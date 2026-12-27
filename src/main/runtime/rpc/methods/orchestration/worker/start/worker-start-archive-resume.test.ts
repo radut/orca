@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
-import { getConnectionExecutionHostId } from '../../../../../../../shared/execution-host/execution-host'
+import { getConnectionExecutionHostId } from '#shared/execution-host/execution-host'
 import type { WorkerStartInput } from './worker-start-input'
 import { reopenArchivedWorker, resumedSessionOf } from './worker-start-archive-resume'
 
@@ -39,12 +39,13 @@ describe('a resumed worker launches under the receiving host policy', () => {
 describe('a worker moved between hosts', () => {
   it('resumes its conversation under the login the start lent it, as a fresh launch would', async () => {
     const requests: unknown[] = []
-    const runtime = {
+    const mobileTerminals = {
       resumeAgentSessionInWorkspace: async (_worktreeId: string, request: unknown) => {
         requests.push(request)
         return { ok: true as const, handle: 'term_1', paneKey: 'tab:leaf', ptyId: 'pty_1' }
       }
     }
+    const runtime = { parts: { mobileTerminals } }
     const accountEnv = { CODEX_HOME: '/grants/g1/codex', ORCA_CREDENTIAL_GATEWAY_TOKEN: 'tok' }
     const params: WorkerStartInput = {
       from: 'term_coordinator',

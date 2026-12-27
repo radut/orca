@@ -1,4 +1,4 @@
-import { pickAgentAccountPins } from '../../../../shared/agent-accounts/agent-account-pin'
+import { pickAgentAccountPins } from '#shared/agent-accounts/agent-account-pin'
 import type { LocalGitExecOptions } from '../../../git/refs/resolution/repo-default-base-ref'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { GitWorktreeInfo, GitPushTarget, Worktree } from '../../../../shared/worktree/types'
@@ -108,7 +108,7 @@ export async function materializeRuntimeLocalWorktree<T>(args: {
           pushTarget: configuredPushTarget,
           sparseDirectories,
           sparsePresetId: attributedSparsePresetId(
-            () => store.parts?.sparsePresets?.getSparsePresets?.(repo.id) ?? [],
+            () => store.parts.sparsePresets.getSparsePresets(repo.id),
             repo.id,
             request.sparseCheckout?.presetId,
             sparseDirectories

@@ -2,11 +2,12 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { signInClaudeAccountOnHost } from '@/runtime/provider-accounts/sign-in/runtime-host-account-sign-in-client'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   getClaudeAccountErrorDescription,
   isClaudeAccountCancellation
 } from './provider-account-action-errors'
+import { beginSignInAttempt } from './sign-in-retry-toast'
 import { openHostAccountSignInSettings } from './host-account-sign-in-settings'
 
 /** Sign in again on the account's own host: hidden login here, or the host's login whose link and code show
@@ -15,6 +16,7 @@ export async function signInToClaudeAccount(
   accountId: string,
   owner: RuntimeClientTarget = { kind: 'local' }
 ): Promise<boolean> {
+  beginSignInAttempt('claude')
   try {
     if (owner.kind === 'environment') {
       openHostAccountSignInSettings(owner, 'accounts-claude')

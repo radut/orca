@@ -2,7 +2,7 @@ import {
   getRepoExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { hasWorktreeAtRiskLocalFiles } from '../../../../shared/worktree/removal/at-risk-local-files'
+import { hasWorktreeAtRiskLocalFiles } from '#shared/worktree/removal/at-risk-local-files'
 import { readWorktreeAtRiskLocalFiles } from '../../../git/worktrees/removal/worktree-at-risk-local-files'
 import { loadEffectiveWorkspaceHooks } from '../../../workspace-hooks/load-effective-workspace-hooks'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
@@ -132,9 +132,7 @@ export async function markWorktreeCheckoutArchived(
 }
 
 async function flushArchiveChange(store: RuntimeStore): Promise<void> {
-  await (store.flushPendingOrThrowAsync
-    ? store.flushPendingOrThrowAsync({ drainToStableGeneration: false })
-    : store.flushOrThrow?.())
+  await store.flushPendingOrThrowAsync({ drainToStableGeneration: false })
 }
 
 /** Archive marks the row before Git deletes; a plain delete drops a leftover mark so its row is purged. */

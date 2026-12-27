@@ -43,6 +43,10 @@ export type StructuredAgentSessionRewindCheckpoints = {
     upstream?: StructuredAgentSessionHostDeps['observeCommittedRows']
   ) => NonNullable<StructuredAgentSessionHostDeps['observeCommittedRows']>
   deleteSessionCheckpoints: (sessionId: string) => Promise<void>
+  /** Resolves once no background Git of these chats is left in their folder. */
+  stopIndexPasses: (sessionIds: readonly string[]) => Promise<void>
+  /** A background pass outlives the app unless it is stopped on quit. */
+  dispose: () => void
   turnUndo: ReturnType<typeof createTurnUndoHost>['turnUndo']
   turnUndoCompletionSubscriber: ReturnType<typeof createTurnUndoHost>['turnCompletionSubscriber']
 }
@@ -288,6 +292,8 @@ export function createStructuredAgentSessionRewindCheckpoints(
         getService().deleteSessionCheckpoints(sessionId),
         turnUndo.deleteSessionCheckpoints(sessionId)
       ])
-    }
+    },
+    stopIndexPasses: async (sessionIds) => service?.stopIndexPasses(sessionIds),
+    dispose: () => service?.dispose()
   }
 }

@@ -8,8 +8,8 @@ import {
   COORDINATOR_HOST_ID,
   type HostFacts,
   type HostLogin
-} from '../../../../shared/orchestration/hosts/host-registry-contract'
-import type { PlacementCandidate } from '../../../../shared/orchestration/hosts/host-placement'
+} from '#shared/orchestration/hosts/host-registry-contract'
+import type { PlacementCandidate } from '#shared/orchestration/hosts/host-placement'
 import { readHostLeaseStates, type LeaseSourceRuntime } from './host-lease-states'
 import { hostFactsAreFresh, probeHostFacts, type HostFactsRuntime } from './host-facts'
 import { readHostLogins } from './host-logins'
@@ -27,7 +27,10 @@ export type HostRegistryRuntime = HostFactsRuntime & {
   listOrchestrationWorkerServers(): Promise<readonly { environmentId: string; name: string }[]>
   resolveOrchestrationWorkerServer(selector: string): Promise<OrchestrationWorkerServer>
   /** Where this coordinator puts worktrees, for its own free-disk figure. */
-  readWorktreeRoot?(): string | undefined
+  parts?: {
+    host?: { readWorktreeRoot?(): string | undefined }
+    orchestration?: { getFederationLeases?: () => unknown }
+  }
   /** Names this runtime to its updater, which knows the running version. */
   getRuntimeId?(): string
 } & FleetSwitchHost &
@@ -70,7 +73,7 @@ async function coordinatorFacts(runtime: HostRegistryRuntime): Promise<HostFacts
     machineName: null,
     installationId: null,
     agents: null,
-    resources: await readHostResources(runtime.readWorktreeRoot?.()).catch(() => null),
+    resources: await readHostResources(runtime.parts?.host?.readWorktreeRoot?.()).catch(() => null),
     computerUse: await readOwnComputerUse(() => runtime.requireStore?.().getSettings()),
     observedAt: new Date().toISOString()
   }

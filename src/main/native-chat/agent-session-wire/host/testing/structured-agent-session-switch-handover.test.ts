@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
-import { AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-context-handoff'
+import { AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION } from '#shared/agent-session/lifecycle/provider-switch/agent-session-context-handoff'
 import { AgentSessionAcquisitionRefusal } from '../../providers/structured-agent-session-adapter-errors'
 import {
   createQueuedMessageTestRig,
@@ -166,7 +166,7 @@ describe('send-bound in-chat switching at handover', () => {
       messageIds: page.page.queuedMessages.map((entry) => entry.messageId)
     }
     const clientMessageId = hostTestOperationId()
-    const sentAll = await current.host.queuedMessagesSendAll(QUEUED_RIG_CALLER, {
+    const sentAll = await current.host.queued.queuedMessagesSendAll(QUEUED_RIG_CALLER, {
       envelope: {
         ...current.envelope({ batch }, 'agentSession.queuedMessagesSendAll', clientMessageId),
         expectedRuntimeFence: current.store.getConversation(SESSION)!.currentFence
@@ -338,7 +338,7 @@ async function sendAllWithRun0Failing(current: QueuedMessageTestRig): Promise<vo
   }
   current.failNextStart(new AgentSessionAcquisitionRefusal('Claude offline', 'notSignedIn'))
   const clientMessageId = hostTestOperationId()
-  const sentAll = await current.host.queuedMessagesSendAll(QUEUED_RIG_CALLER, {
+  const sentAll = await current.host.queued.queuedMessagesSendAll(QUEUED_RIG_CALLER, {
     envelope: {
       ...current.envelope({ batch }, 'agentSession.queuedMessagesSendAll', clientMessageId),
       expectedRuntimeFence: current.store.getConversation(SESSION)!.currentFence

@@ -2,11 +2,11 @@ import { createHash } from 'node:crypto'
 import type {
   AccountGrantPutParamsValue,
   WorkerAccountAgent
-} from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
+} from '#shared/orchestration/worker-accounts/worker-account-grant'
 import type {
   WorkerReviewChoice,
   WorkerReviewPolicyValue
-} from '../../../../shared/orchestration/worker-accounts/worker-review-policy'
+} from '#shared/orchestration/worker-accounts/worker-review-policy'
 import type { CredentialGatewayGitScope } from '../../../credential-gateway/credential-gateway-launch-tokens'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import {

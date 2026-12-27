@@ -71,6 +71,7 @@ export class OrchestrationResetStore extends OrchestrationStore {
     DELETE FROM tasks;
     DELETE FROM messages;
     DELETE FROM message_dispatch_provenance;
+    DELETE FROM redirected_mail_takes;
     DELETE FROM run_coordinator_handles;
     DELETE FROM runs;
     DELETE FROM removed_orchestration_work;
@@ -108,6 +109,7 @@ export class OrchestrationResetStore extends OrchestrationStore {
     DELETE FROM structured_pointer_operations;
     DELETE FROM worker_dispatches;
     DELETE FROM worker_presence;
+    DELETE FROM redirected_mail_takes;
     DELETE FROM federation_dispatch_leases;
     DELETE FROM dispatch_contexts;
     DELETE FROM tasks;
@@ -128,6 +130,7 @@ export class OrchestrationResetStore extends OrchestrationStore {
     DELETE FROM deliveries;
     DELETE FROM messages;
     DELETE FROM message_dispatch_provenance;
+    DELETE FROM redirected_mail_takes;
     DELETE FROM structured_pointer_operations;
     DELETE FROM worker_dock_delegations;
   `)

@@ -1,26 +1,26 @@
 // The budgeted conversation excerpt the first turn after a harness switch carries, and its marker row.
-import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
+import { AGENT_JOURNAL_THREAD_SCOPE } from '#shared/agent-session/journal/agent-session-journal-types'
+import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import {
   AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION,
   AGENT_SESSION_MODEL_SWITCHED_PRESENTATION
-} from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+} from '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import {
   AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION,
   MAX_CONTEXT_HANDOFF_ROW_CHARS,
   contextHandoffItemId,
   type AgentSessionContextHandoffRow
-} from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-context-handoff'
-import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import { projectStructuredAgentSessionMessages } from '../../../../shared/agent-session/view/structured-agent-session-message-projection'
-import { buildAgentSessionHandoffExcerpt } from '../../../../shared/native-chat/transcript/agent-session-handoff-context'
+} from '#shared/agent-session/lifecycle/provider-switch/agent-session-context-handoff'
+import type { StructuredAgentId } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import { projectStructuredAgentSessionMessages } from '#shared/agent-session/view/structured-agent-session-message-projection'
+import { buildAgentSessionHandoffExcerpt } from '#shared/native-chat/transcript/agent-session-handoff-context'
 import {
   HANDOFF_CHARS_PER_TOKEN,
   handoffContextBudgetChars
-} from '../../../../shared/agent-session/requests/agent-session-context-budget'
-import { sliceAtCodeUnitLimit } from '../../../../shared/text/surrogate-safe-text-slice'
-import { formatAgentSessionHandoffState } from '../../../../shared/native-chat/transcript/agent-session-handoff-state'
+} from '#shared/agent-session/requests/agent-session-context-budget'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
+import { formatAgentSessionHandoffState } from '#shared/native-chat/transcript/agent-session-handoff-state'
 import { writeContinuationContext } from '../recovery/structured-agent-session-continuation-context'
 import { projectSavedChatContextItems } from '../../conversation-context/agent-session-saved-prompt-text'
 import {
@@ -116,7 +116,8 @@ export async function buildStructuredAgentSessionProviderHandoffText(
     excludeSubmission: currentClientMessageId,
     maxReplyBytes: HANDOFF_CONTEXT_MAX_REPLY_BYTES,
     excludeStatus: true,
-    maxScanRows: HANDOFF_CONTEXT_MAX_SCAN_ROWS
+    maxScanRows: HANDOFF_CONTEXT_MAX_SCAN_ROWS,
+    fillEarlierMessages: true
   })
   if (context.items.length === 0) {
     return null

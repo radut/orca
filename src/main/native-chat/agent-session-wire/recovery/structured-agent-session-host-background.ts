@@ -61,11 +61,10 @@ export type UsageLimitDeliveryHooks = {
 
 export function start(
   context: StructuredAgentSessionMutationContext,
-  host: Parameters<typeof usageLimitContinueHostCalls>[0] &
-    Pick<ScheduledSendReleaseDeps, 'queuedMessageSend'> & {
-      reconcileRestartLeases?: () => Promise<void>
-      wakeQueuedMessages: (id: string) => void
-    },
+  host: Parameters<typeof usageLimitContinueHostCalls>[0] & {
+    reconcileRestartLeases?: () => Promise<void>
+    queued: { refresh: (id: string) => void } & Pick<ScheduledSendReleaseDeps, 'queuedMessageSend'>
+  },
   {
     conversationDelivery,
     clientDelivery: delivery,
@@ -112,7 +111,7 @@ export function start(
     serialize: context.serialize,
     openConversation: context.openConversation,
     memory: hostLowMemoryGate(context),
-    queuedMessageSend: host.queuedMessageSend
+    queuedMessageSend: host.queued.queuedMessageSend
   })
   const unopenedRoots = createUnopenedRootRecovery({
     openDeps: context.deps,
@@ -156,7 +155,7 @@ export function start(
         await work.currentWork()
       )
     },
-    ...usageLimitContinueHostCalls(host, context.now),
+    ...usageLimitContinueHostCalls(host, context.now, context.deps),
     publish: delivery.publishStatus,
     accountSwitch: createAccountSwitchController(
       context,

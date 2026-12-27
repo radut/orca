@@ -1,7 +1,8 @@
+import type { AgentUsageLimitsPart } from '../../runtime/agent-session/agent-usage-limits-part'
 import { launchAccountFencedError } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import type { StructuredCodexLaunchHomeInput } from '../../runtime/agent-session/environment/structured-agent-account-home'
 import type { Store } from '../../persistence/loading-store/store'
-import { bindAgentLoginNotices } from '../../agent-logins/agent-login-slot-registry'
+import { bindAgentLoginNotices } from '../../runtime/agent-logins/agent-login-slot-registry'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type {
   GetSelectedCodexHomePath,
@@ -15,6 +16,7 @@ import type {
 import type { ClaudeStatusLineRateLimits } from '../../../shared/agent-usage/rate-limits/claude-statusline-rate-limits'
 import { resolveTuiAgentLaunchEnv } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { createProviderAccountServices } from '../../providers/accounts/provider-account-services'
+import type { CodexRuntimeAuthSync } from '../../providers/accounts/agent-auth-restart-preservation'
 import { createCodexRuntimeHomeLaunchPreparation } from '../../codex/configuration/homes/codex-runtime-home-launch-preparation'
 import { createCodexSessionResumeLaunchPreparation } from '../../codex/history/resume/codex-session-resume-launch-preparation'
 import { prepareCodexAiVaultSessionResume } from '../../codex/history/resume/codex-ai-vault-session-resume'
@@ -26,6 +28,7 @@ import type { BackendServiceCleanup } from '../../backend/service-composition'
 type StructuredLaunchInput = StructuredCodexLaunchHomeInput
 
 type OrcadAccountServices = {
+  codexRuntimeHome: CodexRuntimeAuthSync
   prepareCodexHome: ReturnType<typeof createCodexRuntimeHomeLaunchPreparation>
   /** A terminal's Codex home: a pin saved on this host, else the client's, else the host's. */
   prepareCodexTerminalHome: GetSelectedCodexHomePath
@@ -81,18 +84,19 @@ export async function createOrcadAccountServices(args: {
   })
   const prepareClaudeAuth: PrepareClaudeAuth = (target) =>
     services.claudeRuntimeAuth.prepareForClaudeLaunch(target)
-  let attachedRuntime: Pick<OrcaRuntimeService, 'getAutomaticSwitchRuntime'> | null = null
+  let usageLimits: Pick<AgentUsageLimitsPart, 'getAutomaticSwitchRuntime'> | null = null
   const resumeLaunch = createCodexSessionResumeLaunchPreparation({
     getRuntimeHome: () => codexRuntimeHome,
     getSettings: () => store.getSettings(),
     getRateLimits: () => services.rateLimits,
     advanceBlockedSelection: async (input) =>
-      (await attachedRuntime
+      (await usageLimits
         ?.getAutomaticSwitchRuntime()
         .adapters.get('codex')
         ?.advanceBlockedSelectionForResume?.(input)) ?? false
   })
   return {
+    codexRuntimeHome,
     prepareCodexHome,
     prepareCodexTerminalHome: async (target, launchEnv, context) =>
       (codexRuntimeHome.hasHostAccountPin(target)
@@ -163,7 +167,7 @@ export async function createOrcadAccountServices(args: {
     },
     listCodexSessionHomes: () => codexRuntimeHome.getHostCodexHomePathsForSessionDiscovery(),
     attachToRuntime: (runtime) => {
-      attachedRuntime = runtime
+      usageLimits = runtime.parts.usageLimits
       runtime.setAccountServices({
         claudeAccounts: services.claudeAccounts,
         codexAccounts: services.codexAccounts,
@@ -176,10 +180,10 @@ export async function createOrcadAccountServices(args: {
       })
       bindAgentLoginNotices(
         (notice) => runtime.dispatchOwnerNotice(notice, store.getSettings().notifications),
-        (agent) => runtime.hasRunningAccountTerminal(agent)
+        (agent) => runtime.parts.records.hasRunningAccountTerminal(agent)
       )
       // The fleet's host, pool and worker-account pieces bind once the runtime has its accounts.
-      void import('../../startup/runtime-startup/fleet-integration-wiring')
+      void import('../../fleet/fleet-integration-wiring')
         .then((m) => m.wireFleetPieces(runtime, args.registerCleanup))
         .catch((error: unknown) => console.warn('[fleet] wiring failed', error))
     }

@@ -9,6 +9,10 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
+import {
+  typedPathForHost,
+  typedPathForHostOrRefuse
+} from '@/runtime/hosts/wsl/typed-wsl-host-path-refusal'
 import { useTranslate } from '@/i18n/use-translate'
 import { CreateProjectParentBrowser } from '@/components/sidebar/project-admission/create/CreateProjectLocationField'
 import {
@@ -113,7 +117,7 @@ function SetProjectLocationDialogBody({
   const [cloneUrl, setCloneUrl] = useState(defaultCloneUrl)
   const [cloneDestination, setCloneDestination] = useState('')
   const { cloneFolder, cloneArgs, setCloneFolderName, checkCloneFolderTaken } =
-    useCloneFolderOverride(cloneUrl, cloneDestination)
+    useCloneFolderOverride(cloneUrl, typedPathForHost(cloneDestination.trim(), option.hostId))
   const [isSubmitting, setIsSubmitting] = useState(false)
   const existingCheckouts = useExistingCheckoutSuggestions({
     hostId: option.hostId,
@@ -184,6 +188,9 @@ function SetProjectLocationDialogBody({
 
   const handleCloneSubmit = async (): Promise<void> => {
     if (!cloneUrl.trim() || !cloneDestination.trim()) {
+      return
+    }
+    if (typedPathForHostOrRefuse(cloneArgs.destination, option.hostId) === null) {
       return
     }
     setIsSubmitting(true)
@@ -285,7 +292,13 @@ function SetProjectLocationDialogBody({
           onPathChange={setSetupPath}
           onKindChange={option.folderLink ? undefined : setSetupKind}
           onBrowse={() => openHostBrowser('existing')}
-          onSubmit={() => void submitExistingFolder(setupPath.trim(), setupKind)}
+          onSubmit={() => {
+            // Only a typed path needs the host's form; suggested checkouts come from the host itself.
+            const path = typedPathForHostOrRefuse(setupPath.trim(), option.hostId)
+            if (path !== null) {
+              void submitExistingFolder(path, setupKind)
+            }
+          }}
         />
       ) : null}
       {view === 'clone' ? (

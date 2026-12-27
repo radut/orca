@@ -39,6 +39,7 @@ export const ORCHESTRATION_WORKER_LIST_METHOD = defineOrchestrationMethod({
   access: { kind: 'reads', server: 'on', targets: { run: 'run' }, collection: true },
   permission: 'workspace',
   share: 'not-shared',
+  callers: { phone: 'refused', teammate: 'refused' },
   params: WorkerListParams,
   handler: async (params, { runtime }) => {
     const page = await listLocalWorkerPage(runtime, params)
@@ -49,7 +50,10 @@ export const ORCHESTRATION_WORKER_LIST_METHOD = defineOrchestrationMethod({
       ? (params.limit ?? ORCHESTRATION_FLEET_PAGE_MAX)
       : ORCHESTRATION_WORKER_LIST_SNAPSHOT_MAX_ROWS - page.workers.length
     const rows = await withRemoteWorkerRows(runtime, params, page, remoteRows)
-    return withWorkerRunLocations(runtime, withDispatchLeases(runtime.getFederationLeases(), rows))
+    return withWorkerRunLocations(
+      runtime,
+      withDispatchLeases(runtime.parts.orchestration.getFederationLeases(), rows)
+    )
   }
 })
 

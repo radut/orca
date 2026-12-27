@@ -2,7 +2,7 @@
 // that, on the chat's host. The conversation stays as it is.
 
 import { defineMethod } from '../../../core'
-import { TurnUndoParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-turn-undo-params'
+import { TurnUndoParams } from '#shared/rpc-contract/structured-agent-session/structured-agent-session-turn-undo-params'
 import {
   ensureStructuredHostInstalled,
   requireStructuredCapability,
@@ -14,6 +14,7 @@ export const STRUCTURED_AGENT_SESSION_TURN_UNDO_METHODS = [
     name: 'agentSession.turnUndo',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: TurnUndoParams,
     handler: async (params, ctx) => {
       requireStructuredCapability(ctx)

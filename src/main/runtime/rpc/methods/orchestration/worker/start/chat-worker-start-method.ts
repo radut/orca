@@ -1,15 +1,15 @@
 import type { z } from 'zod'
 import type { RpcContext } from '../../../../core'
-import { ChatWorkerStartParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-move-params'
-import { WorkerStartParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
-import { parseOrcaSessionAddress } from '../../../../../../../shared/agent-session/identity/orca-session-address'
+import { ChatWorkerStartParams } from '#shared/rpc-contract/orchestration/orchestration-worker-move-params'
+import { WorkerStartParams } from '#shared/rpc-contract/orchestration/orchestration-worker-start-params'
+import { parseOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import { defineOrchestrationMethod } from '../../access/orchestration-method-access'
 import { isPersonCaller } from '../../access/worker-approval-access'
 import { refuseWhenWorkerFleetOff } from '../../../../../orchestration/federation/worker-fleet-switch'
 import { moveCallerContext } from '../move/worker-move-coordinator'
 import { startWorker } from '../worker-start-method'
-import { COORDINATOR_HOST_ID } from '../../../../../../../shared/orchestration/hosts/host-registry-contract'
+import { COORDINATOR_HOST_ID } from '#shared/orchestration/hosts/host-registry-contract'
 import { MOVE_TO_HERE } from '../move/worker-move-plan'
 
 export const ORCHESTRATION_CHAT_WORKER_START_METHODS = [
@@ -19,6 +19,7 @@ export const ORCHESTRATION_CHAT_WORKER_START_METHODS = [
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: ChatWorkerStartParams,
     handler: async (params, ctx) => startChatWorker(params, ctx)
   })

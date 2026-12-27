@@ -5,14 +5,17 @@ import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import {
   isCustomAcpAgentId,
   type CustomAcpAgentId
-} from '../../../shared/agent-launch/custom-acp/custom-acp-agent'
+} from '#shared/agent-launch/custom-acp/custom-acp-agent'
 import {
   expandHomeArgs,
   isSpawnableCommand,
   resolveExecutableCommand,
   type resolveCliCommand
 } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
-import { resolveExecutableCommandAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
+import {
+  type resolveCliCommandAsync,
+  resolveExecutableCommandAsync
+} from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import { bareCommandAbsentFromSpawnPath } from './bare-command-spawn-path'
 import { isCodexAppFallback } from '../../../shared/shell/command-resolution/codex-app-launcher'
 import { allowedAgentCommandPlan } from '../../../shared/agent-launch/startup/allowed-agent-command-plan'
@@ -210,12 +213,12 @@ export async function resolveStructuredAgentCommandAsync(
   agent: TuiAgent | CustomAcpAgentId,
   settings: CommandSettings,
   options: CommandOptions = {},
-  stock: { command?: string } = {}
+  stock: { command?: string; resolve?: typeof resolveCliCommandAsync } = {}
 ): Promise<StructuredAgentCommand> {
   // A custom agent has no Command setting: its own command is the whole definition.
   if (isCustomAcpAgentId(agent) || !hasExplicitTuiLaunchCommand(settings, agent)) {
     const command = stock.command ?? agent
-    const resolved = await resolveStockProgramAsync(agent, command, options)
+    const resolved = await resolveStockProgramAsync(agent, command, options, stock.resolve)
     return finalizeStockCommand(agent, command, resolved, options)
   }
   return finalizeOverride(

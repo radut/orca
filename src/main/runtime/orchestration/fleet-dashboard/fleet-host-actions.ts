@@ -8,7 +8,7 @@ import {
   MOVE_TO_HERE
 } from '../../rpc/methods/orchestration/worker/move/worker-move-plan'
 import { moveCallerForTask } from '../../rpc/methods/orchestration/worker/move/resume-candidates'
-import { COORDINATOR_HOST_ID } from '../../../../shared/orchestration/hosts/host-registry-contract'
+import { COORDINATOR_HOST_ID } from '#shared/orchestration/hosts/host-registry-contract'
 import { OrchestrationError } from '../orchestration-error'
 import { readServerLease } from '../db/federation/federation-lease-store'
 import { drainingHostIds } from '../db/hosts/host-drain-store'
@@ -38,7 +38,9 @@ export async function setFleetHostAway(
       { effectsApplied: false }
     )
   }
-  const lease = runtime.getFederationLeases().setAwayExpected(environmentId, params.expected)
+  const lease = runtime.parts.orchestration
+    .getFederationLeases()
+    .setAwayExpected(environmentId, params.expected)
   noteFleetChanged()
   return { environmentId, awayExpected: lease.awayExpected }
 }

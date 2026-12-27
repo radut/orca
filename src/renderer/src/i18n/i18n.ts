@@ -28,7 +28,7 @@ import {
   regionalFormatsBuilt,
   setOsDateTimeRegion,
   type OsDateTimeRegion
-} from '../../../shared/i18n/regional-date-time-format'
+} from '#shared/i18n/regional-date-time-format'
 import { createOrcaI18n } from '../../../shared/i18n/orca-i18n-instance'
 import { createListenerSet } from '../../../shared/collections/listener-set'
 

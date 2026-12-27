@@ -1,6 +1,7 @@
-import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import { agentBackgroundWait } from '../../../../../shared/agent-status/lifecycle/agent-background-wait'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
+import { agentBackgroundWait } from '#shared/agent-status/lifecycle/agent-background-wait'
 import type { OrchestrationDb } from '../../db/orchestration-db'
+import type { ChatWorkerRunLiveness } from './chat-worker-error-escalation'
 import { heldTurnFinished } from './chat-worker-background-wake'
 import {
   recordedBackgroundWait,
@@ -60,7 +61,11 @@ export type QuietWaitPanes = {
   /** The Dispatches the pane's worker runs now, as its row and terminal resolve. */
   workersOf: (paneKey: string, row: AgentStatusIpcPayload | null) => readonly WaitingWorker[]
   /** Arms a recorded wait's notice from its stored rest, as a restart does. */
-  arm: (db: OrchestrationDb, dispatchId: string) => void
+  arm: (
+    db: OrchestrationDb,
+    dispatchId: string,
+    liveness?: ChatWorkerRunLiveness
+  ) => (() => Promise<void>) | undefined
 }
 
 /** A wait is noticed once, first free to go when `quietWaitDue` says: 15 to 30 minutes after its
@@ -88,7 +93,7 @@ export class QuietWaitReports {
     this.custody = new QuietWaitCustody({
       getDb: () => this.deps.getDb(),
       setTimer: (run, delayMs) => this.deps.setTimer(run, delayMs),
-      armWait: (db, dispatchId) => this.panes.arm(db, dispatchId),
+      armWait: (db, dispatchId, liveness) => this.panes.arm(db, dispatchId, liveness),
       armNotice: (db, dispatchId) => this.armNotice(db, dispatchId),
       leaveToPerson: (dispatchId, since) => this.leaveToPerson(dispatchId, since),
       release: (free) => {

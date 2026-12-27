@@ -16,11 +16,7 @@ import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
 import { copyPathText } from '@/lib/clipboard/copy-path-text'
 import { getWorktreeRowLocalPathOpenOwner } from '@/lib/workspace/ownership/worktree-row-open-in-owner'
 import { useAppStore } from '@/store/index'
-import {
-  clearActivityThread,
-  clearCompletedActivity,
-  isClearableActivityThread
-} from './activity-clear-completed'
+import { isClearableActivityThread } from './activity-clear-completed'
 import { activityThreadRowCopy } from '../threads/activity-thread-presentation'
 import { appStoreActions } from '@/store/actions'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
@@ -86,6 +82,8 @@ export function ActivityThreadContextMenu({
   onMarkUnread,
   onMarkManyRead,
   onMarkManyUnread,
+  onClear,
+  onClearMany,
   children
 }: {
   thread: AgentPaneThread
@@ -99,6 +97,8 @@ export function ActivityThreadContextMenu({
   onMarkUnread: (thread: AgentPaneThread) => void
   onMarkManyRead: (threads: readonly AgentPaneThread[]) => void
   onMarkManyUnread: (threads: readonly AgentPaneThread[]) => void
+  onClear: (thread: AgentPaneThread) => void
+  onClearMany: (threads: readonly AgentPaneThread[]) => void
   /** Receives whether the menu is open, so the row can keep its preview out of the way. */
   children: (menuOpen: boolean) => React.ReactElement
 }): React.JSX.Element {
@@ -138,6 +138,7 @@ export function ActivityThreadContextMenu({
             canMarkUnread={canMarkUnread}
             onMarkManyRead={onMarkManyRead}
             onMarkManyUnread={onMarkManyUnread}
+            onClearMany={onClearMany}
           />
         ) : (
           <ActivityThreadSingleMenuItems
@@ -148,6 +149,7 @@ export function ActivityThreadContextMenu({
             onJump={onJump}
             onMarkRead={onMarkRead}
             onMarkUnread={onMarkUnread}
+            onClear={onClear}
           />
         )}
       </ContextMenuContent>
@@ -162,7 +164,8 @@ function ActivityThreadSingleMenuItems({
   onOpen,
   onJump,
   onMarkRead,
-  onMarkUnread
+  onMarkUnread,
+  onClear
 }: {
   thread: AgentPaneThread
   canJump: boolean
@@ -171,6 +174,7 @@ function ActivityThreadSingleMenuItems({
   onJump: (thread: AgentPaneThread) => void
   onMarkRead: (thread: AgentPaneThread) => void
   onMarkUnread: (thread: AgentPaneThread) => void
+  onClear: (thread: AgentPaneThread) => void
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -205,7 +209,7 @@ function ActivityThreadSingleMenuItems({
       <ContextMenuSeparator />
       <SetAsideMenuItems threads={[thread]} />
       {isClearableActivityThread(thread) ? (
-        <ContextMenuItem onSelect={() => clearActivityThread(thread)}>
+        <ContextMenuItem onSelect={() => onClear(thread)}>
           <X className="size-3.5" />
           {t('auto.components.activity.ActivityThreadContextMenu.clear', 'Clear from List')}
         </ContextMenuItem>
@@ -219,12 +223,14 @@ function ActivityThreadBulkMenuItems({
   targets,
   canMarkUnread,
   onMarkManyRead,
-  onMarkManyUnread
+  onMarkManyUnread,
+  onClearMany
 }: {
   targets: readonly AgentPaneThread[]
   canMarkUnread: (thread: AgentPaneThread) => boolean
   onMarkManyRead: (threads: readonly AgentPaneThread[]) => void
   onMarkManyUnread: (threads: readonly AgentPaneThread[]) => void
+  onClearMany: (threads: readonly AgentPaneThread[]) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const unread = targets.filter((target) => target.unread)
@@ -256,10 +262,7 @@ function ActivityThreadBulkMenuItems({
       )}
       <ContextMenuSeparator />
       <SetAsideMenuItems threads={targets} />
-      <ContextMenuItem
-        disabled={clearable.length === 0}
-        onSelect={() => clearCompletedActivity(clearable)}
-      >
+      <ContextMenuItem disabled={clearable.length === 0} onSelect={() => onClearMany(clearable)}>
         <X className="size-3.5" />
         {clearable.length > 0
           ? t(

@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import type { RpcContext } from '../../../../core'
-import { WorkspaceMoveParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-workspace-move-params'
+import { WorkspaceMoveParams } from '#shared/rpc-contract/orchestration/orchestration-workspace-move-params'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import { generateId } from '../../../../../orchestration/db/generated-id'
 import {
@@ -63,6 +63,7 @@ export const ORCHESTRATION_WORKSPACE_MOVE_METHODS = [
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: WorkspaceMoveParams,
     handler: (params, ctx) => {
       // A person moves a workspace: from the app, the phone, or the orca CLI on this computer; a

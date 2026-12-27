@@ -42,6 +42,8 @@ export type RemoveManagedWorktreeOptions = {
   runHooks?: boolean
   /** Waives proof that every PTY stopped (#11960). Set by explicit Force Delete only. */
   allowUnverifiedPtyStop?: boolean
+  /** Discards unpushed submodule commits; explicit Force Delete only, never the saved always-force preference. */
+  discardSubmoduleWork?: boolean
   /** Waives a FAILED archive hook (#19334). Never implied by `force`, never by `runHooks`. */
   allowFailedArchiveHook?: boolean
   hostId?: string
@@ -84,6 +86,7 @@ export function getRuntimeWorktreeRemovalOptionsKey(
     | 'force'
     | 'runHooks'
     | 'allowUnverifiedPtyStop'
+    | 'discardSubmoduleWork'
     | 'allowFailedArchiveHook'
     | 'deleteBranch'
     | 'archive'
@@ -105,6 +108,8 @@ export function getRuntimeWorktreeRemovalOptionsKey(
         ? 'delete-branch'
         : 'keep-branch'
   const missingKey = options.requireMissingCheckout ? ':require-missing' : ''
+  // A removal that keeps submodule commits must not join one that discards them.
+  const submoduleKey = options.discardSubmoduleWork ? ':discard-submodules' : ''
   const mergedKey = options.verifiedMergedBranch
     ? `:merged=${options.verifiedMergedBranch.branchName}@${options.verifiedMergedBranch.headOid}`
     : ''
@@ -112,7 +117,7 @@ export function getRuntimeWorktreeRemovalOptionsKey(
   const vetoKey = options.beforePtyStop ? ':idle-veto' : ''
   // A removal that answers its caller early must not share a reply that never does, nor the reverse.
   const callerKey = options.beforeCallerStop ? ':reply-before-caller-stop' : ''
-  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}${missingKey}${mergedKey}${vetoKey}${callerKey}`
+  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}${missingKey}${submoduleKey}${mergedKey}${vetoKey}${callerKey}`
   // An archive keeps the metadata a plain delete purges; they must never share one reply.
   return options.archive ? `archive:${removalKey}` : removalKey
 }

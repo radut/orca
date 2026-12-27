@@ -1,5 +1,5 @@
 import type { OrchestrationDb } from '../orchestration-db'
-import type { WeightRun } from '../../../../../shared/orchestration/hosts/heavy-work-placement'
+import type { WeightRun } from '#shared/orchestration/hosts/heavy-work-placement'
 
 /** What fleet runs of a kind of work cost: a running Dispatch's peaks so far, and per
  *  `<repo>|<kind>` (and `any|<kind>`) the duration and peaks of its last few finished runs. */

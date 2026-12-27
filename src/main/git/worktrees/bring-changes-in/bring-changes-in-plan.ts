@@ -4,7 +4,7 @@ import {
   BRING_CHANGES_IN_BLOCKER_PATH_LIMIT,
   type BringChangesInBlocker,
   type BringChangesInPreview
-} from '../../../../shared/git/worktrees/bring-changes-in'
+} from '#shared/git/worktrees/bring-changes-in'
 import {
   PREVIEW_IDENTITY_ENV,
   firstLine,

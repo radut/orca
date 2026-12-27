@@ -9,7 +9,7 @@ import { hasErrorCode } from '../../../../../shared/errors/errno-code'
 import {
   parseMemorySnapshotUnattributedCount,
   parseMemorySnapshotWorktrees
-} from '../../../../../shared/diagnostics/memory-snapshot-worktrees-parse'
+} from '#shared/diagnostics/memory-snapshot-worktrees-parse'
 
 export type RuntimeHostResourceResult =
   | { status: 'sampled'; snapshot: MemorySnapshot }

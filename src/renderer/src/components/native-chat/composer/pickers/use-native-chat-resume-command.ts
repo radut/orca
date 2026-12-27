@@ -15,7 +15,7 @@ import {
   writeNativeChatComposerText,
   type NativeChatComposerInput
 } from '../editor/native-chat-composer-input'
-import { agentSessionSkillReloadPendingNotice } from '../../../../../../shared/agent-session/view/agent-session-skill-reload-notice'
+import { agentSessionSkillReloadPendingNotice } from '#shared/agent-session/view/agent-session-skill-reload-notice'
 import { NativeChatSessionHistoryScopeContext } from '../../native-chat-session-history-scope'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
 

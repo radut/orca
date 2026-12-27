@@ -6,10 +6,10 @@ import {
   type RpcContext
 } from '../../core'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
-import { namedOrCallerBot } from '../bots-caller-bot'
+import { namedOrCallerBot } from '../bots/access/caller-bot'
 import { botOfSession } from '../../../../bots/chats/bot-session-tabs'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import {
   SECRET_REQUEST_WAIT_DEFAULT_MS,
   SECRET_VERIFY_TRIES,
@@ -20,7 +20,7 @@ import {
   SecretRequestWaitParams,
   type SecretRequestCreateResult,
   type SecretRequestsFrame
-} from '../../../../../shared/secret-requests/secret-request-contract'
+} from '#shared/secret-requests/secret-request-contract'
 import { isAllowedProjectSecretEnvName } from '../../../../credentials/project-secrets/project-runtime-secret-env'
 import { requireEncryptedSecretStore } from '../../../../credentials/project-secrets/project-secret-sealing'
 import {
@@ -29,9 +29,9 @@ import {
   type SecretRequestTarget
 } from '../../../../secret-requests/secret-request-registry'
 import { createSecretRequestDelivery } from '../../../../secret-requests/secret-request-delivery'
-import { rememberKnownSecret } from '../../../../../shared/observability/known-secret-redaction'
+import { rememberKnownSecret } from '#shared/observability/known-secret-redaction'
 import { createSecretVerifyStore } from '../../../../secret-requests/secret-verify-store'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 const SECRET_REQUEST_TTL_MS = 30 * 60_000
 
@@ -153,7 +153,7 @@ function requesterOf(
   const bot =
     sessionId && ctx.runtime.bots.enabled() ? botOfSession(ctx.runtime.bots, sessionId) : null
   const place = params.worktreeId
-    ? ctx.runtime.getWorkspaceLabel(params.worktreeId, LOCAL_EXECUTION_HOST_ID)
+    ? ctx.runtime.parts.sessions.getWorkspaceLabel(params.worktreeId, LOCAL_EXECUTION_HOST_ID)
     : null
   const askedFrom =
     bot?.name ?? (place ? [place.repo, place.workspace].filter(Boolean).join(' / ') : undefined)
@@ -199,6 +199,7 @@ export const SECRET_REQUEST_METHODS = [
     name: 'secretRequests.create',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: SecretRequestCreateParams,
     handler: async (params, ctx): Promise<SecretRequestCreateResult> => {
       const target = targetOf(params, ctx)
@@ -222,6 +223,7 @@ export const SECRET_REQUEST_METHODS = [
     name: 'secretRequests.wait',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: SecretRequestWaitParams,
     handler: (params, ctx) =>
       registryFor(ctx.runtime)
@@ -237,6 +239,7 @@ export const SECRET_REQUEST_METHODS = [
     name: 'secretRequests.cancel',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: SecretRequestCancelParams,
     handler: (params, ctx) => {
       try {
@@ -251,6 +254,7 @@ export const SECRET_REQUEST_METHODS = [
     name: 'secretRequests.respond',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: SecretRequestRespondParams,
     handler: async (params, ctx) => {
       requirePerson(ctx)
@@ -277,6 +281,7 @@ export const SECRET_REQUEST_METHODS = [
     name: 'secretRequests.subscribe',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: SecretRequestsSubscribeParams,
     handler: async (_params, ctx, emit) => {
       requirePerson(ctx)

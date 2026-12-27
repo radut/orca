@@ -12,7 +12,7 @@ import type {
   BrowserCookieGetResult,
   BrowserCookieSetResult,
   BrowserCookieCopyResult
-} from '../../../../shared/browser/runtime/runtime-browser-cookie-contracts'
+} from '#shared/browser/runtime/runtime-browser-cookie-contracts'
 import type { BrowserCommandTargetParams } from '../commands/browser-command-contracts'
 import type { RuntimeBrowserCommandTargets } from '../commands/browser-command-targets'
 

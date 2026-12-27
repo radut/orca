@@ -50,6 +50,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.getAgentLaunch',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused', viewWindow: 'own-fact' },
     params: null,
     // Agents the host's policy blocks read as disabled, so every client's pickers leave them out.
     handler: (_params, { runtime }) => ({
@@ -60,6 +61,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.mutateAgentLaunch',
     permission: 'settings-write',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: AgentLaunchSettingsMutation,
     handler: async (params, { runtime }) => ({
       settings: showManagedDisabledAgents(await runtime.clientSettings.mutateAgentLaunch(params))
@@ -69,6 +71,8 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.get',
     permission: 'workspace',
     share: 'not-shared',
+    // User preferences live on the Mac; the phone's settings screens mirror the desktop's.
+    callers: { phone: 'paired-desktop', teammate: 'refused', viewWindow: 'own-fact' },
     params: null,
     handler: (_params, context) => ({
       settings: projectSettingsForCaller(context.runtime.getClientSettings(), context),
@@ -79,6 +83,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.update',
     permission: 'settings-write',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: SettingsUpdate,
     handler: async (params, context) => {
       const { runtime, clientKind, caller, plugin } = context
@@ -128,6 +133,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.getTerminalQuickCommands',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused', viewWindow: 'own-fact' },
     params: null,
     // Keep command bodies (up to ~240 KB) out of unrelated settings reads over paired/relay links.
     handler: (_params, ctx) => ({
@@ -141,6 +147,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.updateTerminalQuickCommands',
     permission: 'settings-write',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: TerminalQuickCommandsUpdate,
     handler: (params, ctx) => {
       assertTerminalQuickCommandMutationReadableForClient(
@@ -160,6 +167,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.updatePRBotAuthorOverride',
     permission: 'settings-write',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: PRBotAuthorOverrideUpdate,
     handler: (params, context) => ({
       settings: projectSettingsForCaller(
@@ -172,6 +180,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.mutateNativeChatSessionOptions',
     permission: 'settings-write',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: NativeChatSessionOptionsMutation,
     handler: async (params, { runtime }) => {
       const mutation = withoutSendCheckedEffortPicks(params)
@@ -188,6 +197,7 @@ export const CLIENT_UI_METHODS = [
     name: 'ui.get',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused', viewWindow: 'own-fact' },
     params: null,
     handler: (_params, context) => ({ ui: uiForCaller(context.runtime.getUIState(), context) })
   }),
@@ -195,6 +205,7 @@ export const CLIENT_UI_METHODS = [
     name: 'ui.set',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: UiUpdate,
     // Keep pairing-local keys in the strict schema for older clients, then strip them here instead of rejecting their whole payload.
     handler: async (params, context) => {
@@ -224,6 +235,7 @@ export const CLIENT_UI_METHODS = [
     name: 'ui.mutateOrcaHookTrust',
     permission: 'settings-write',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: UiMutateOrcaHookTrust,
     handler: async (params, context) => {
       if (context.plugin || !isPersonCaller(context)) {
@@ -238,6 +250,7 @@ export const CLIENT_UI_METHODS = [
     name: 'ui.recordFeatureInteraction',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: FeatureInteractionIdParam,
     handler: (params, context) => ({
       ui: uiForCaller(context.runtime.recordFeatureInteraction(params), context)

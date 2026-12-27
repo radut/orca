@@ -1,7 +1,7 @@
 import type {
   AgentSessionReloadPart,
   AgentSessionSkillReloadResult
-} from '../../../../shared/agent-session/options/protocol/agent-session-skill-reload'
+} from '#shared/agent-session/options/protocol/agent-session-skill-reload'
 import type { AgentSessionSlashCommand } from '../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'

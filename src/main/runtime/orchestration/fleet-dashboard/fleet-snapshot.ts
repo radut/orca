@@ -9,7 +9,7 @@ import { withHostFits } from '../hosts/host-fit-inputs'
 import { waitingStarts } from '../hosts/host-placement-wait'
 import { listRegisteredHosts } from '../hosts/host-registry'
 import { listProjectLimitStatus } from '../hosts/project-limit-admin'
-import { hostFullReason, hostRoom } from '../../../../shared/orchestration/hosts/host-resource-fit'
+import { hostFullReason, hostRoom } from '#shared/orchestration/hosts/host-resource-fit'
 import { startNeeds } from '../hosts/host-start-needs'
 import { observedRamMib } from '../db/hosts/work-usage-store'
 import type {
@@ -17,16 +17,16 @@ import type {
   FleetHostJob,
   FleetPool,
   FleetSnapshot
-} from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
-import type { FederationServerLease } from '../../../../shared/orchestration/federation/federation-lease-contract'
+} from '#shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import type { FederationServerLease } from '#shared/orchestration/federation/federation-lease-contract'
 import { coordinatorReplicaStatus } from './coordinator-replica-status'
 import { noteFleetChanged } from './fleet-event-bus'
 import { listFleetHostWorkers } from './fleet-host-workers'
-import { COORDINATOR_HOST_ID } from '../../../../shared/orchestration/hosts/host-registry-contract'
+import { COORDINATOR_HOST_ID } from '#shared/orchestration/hosts/host-registry-contract'
 import { cachedPoolHeadroom } from './fleet-pool-headroom'
 import { fleetJobView } from './fleet-job-view'
 import { withFleetWorkerAccounts } from './fleet-worker-accounts'
-import { getCredentialGateway } from '../../../credential-gateway/credential-gateway-runtime'
+import { getCredentialGateway } from '../hosts/credential-gateway/credential-gateway-runtime'
 import { rememberWorkerAccountsSnapshot } from '../worker-accounts/worker-account-room'
 
 export const FLEET_SNAPSHOT_EVENTS = 50
@@ -59,7 +59,7 @@ async function readHosts(runtime: OrcaRuntimeService): Promise<FleetHost[]> {
   const db = runtime.getOrchestrationDb()
   const listed = await listRegisteredHosts(runtime, { refresh: 'never' })
   const leases = new Map(
-    runtime
+    runtime.parts.orchestration
       .getFederationLeases()
       .list()
       .servers.map((lease) => [lease.environmentId, lease])

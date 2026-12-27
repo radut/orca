@@ -6,12 +6,10 @@ import {
   assertArtifactSharingSwitchEditable
 } from '../../../artifacts/artifact-sharing-host-policy'
 import { applyPRBotAuthorOverride } from '../../../../shared/source-control/review-comments/pr-bot-author-overrides'
-import { TASK_PROVIDERS } from '../../../../shared/work-items/task-providers'
 import {
   applyTerminalQuickCommandMutation,
   type TerminalQuickCommandMutation
 } from '../../../../shared/terminal/quick-commands/terminal-quick-commands'
-import { normalizeSourceControlGroupOrder } from '../../../../shared/source-control/listing/source-control-group-order'
 import { applyNativeChatSessionOptionSettingsMutation } from '../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
 import type { NativeChatSessionOptionSettingsMutation } from '../../../../shared/native-chat/input/native-chat-session-options'
 import { getHostDisplayLabelOverrides } from '../../../../shared/execution-host/host-setting-overrides'
@@ -21,7 +19,6 @@ import { getDefaultWorkspaceCleanupRules } from '../../../../shared/workspace-cl
 import { HistoryCleanupSave } from './runtime-client-history-cleanup-save'
 import { projectChatPreferences } from '../../agent-session/launch/runtime-native-chat-preference-events'
 import type { TerminalQuickCommand } from '../../../../shared/terminal/quick-commands/terminal-quick-command-types'
-import { normalizePRAutoRefreshCadence } from '../../../../shared/source-control/hosted-review/review-refresh-policy'
 import {
   projectAgentLaunchSettings,
   type AgentLaunchSettings,
@@ -38,14 +35,13 @@ import {
   type RuntimeClientSettingsUpdate,
   type RuntimeHostDisplayLabelOverrides
 } from './runtime-client-settings-shape'
+import { projectClientReadableSettings } from './client-readable-settings'
 import { projectRuntimeClientSettingsUpdateReply } from './runtime-client-settings-update-reply'
-import { normalizeNewTabMenuLayout } from '../../../../shared/new-tab-menu/new-tab-menu-layout'
 import { projectSourceControlLaunchRecipes } from './runtime-client-source-control-ai-projection'
 import * as hookReconcile from './runtime-client-settings-hook-reconcile'
 import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
-import { projectTerminalClientSettings } from './runtime-client-terminal-settings'
 import { trackAutomaticAccountSwitchingSettingUpdate } from '../../../telemetry/automatic-account-switch-limit-telemetry'
-import { projectHostChatPreferences } from '../../../../shared/settings/host-chat-preferences'
+import { projectHostChatPreferences } from '#shared/settings/host-chat-preferences'
 import {
   withheldSharingSettings,
   type RuntimeSharingServicePresence
@@ -76,6 +72,9 @@ export class RuntimeClientSettingsController {
     const voice = settings.voice
     // Older clients read permission from composed argument text, before a stored choice existed.
     const launchProfile = composeAgentLaunchProfile(settings, process.platform)
+    // Pulled out only to keep its place later in the reply.
+    const { nativeChatLinkBareGitHubReferences, ...clientReadableSettings } =
+      projectClientReadableSettings(settings)
     return {
       ...projectHostOwnedSettings(settings, withheldSharingSettings(this.sharingServices)),
       ...projectHostChatPreferences(settings),
@@ -87,40 +86,7 @@ export class RuntimeClientSettingsController {
       agentCmdOverrides: settings.agentCmdOverrides ?? {},
       agentDefaultArgs: launchProfile.agentDefaultArgs,
       agentDefaultEnv: launchProfile.agentDefaultEnv,
-      agentStatusHooksEnabled: settings.agentStatusHooksEnabled !== false,
-      claudeSubagentNavigationEnabled: settings.claudeSubagentNavigationEnabled !== false,
-      ...projectTerminalClientSettings(settings),
-      defaultTaskSource: settings.defaultTaskSource ?? 'github',
-      defaultTaskViewPreset: settings.defaultTaskViewPreset ?? 'issues',
-      visibleTaskProviders: settings.visibleTaskProviders ?? [...TASK_PROVIDERS],
-      defaultRepoSelection: settings.defaultRepoSelection ?? null,
-      // Persisted settings can violate the paired client's string-array contract.
-      defaultLinearTeamSelection: Array.isArray(settings.defaultLinearTeamSelection)
-        ? settings.defaultLinearTeamSelection.filter((id): id is string => typeof id === 'string')
-        : null,
-      githubProjects: settings.githubProjects,
-      experimentalNewWorktreeCardStyle: settings.experimentalNewWorktreeCardStyle === true,
-      experimentalWorktreeCardV2: settings.experimentalWorktreeCardV2 === true,
-      skillsPageAvailable: settings.skillsPageAvailable === true,
-      worktreeCardStyleInSettings: settings.worktreeCardStyleInSettings === true,
-      worktreeCardDetailsRow: settings.worktreeCardDetailsRow !== false,
-      compactWorktreeCards: settings.compactWorktreeCards === true,
-      showPinnedWorktreesInGroups: settings.showPinnedWorktreesInGroups === true,
-      minimaxGroupId: settings.minimaxGroupId ?? '',
-      minimaxUsageModels: settings.minimaxUsageModels ?? 'general',
-      minimaxEndpoint: settings.minimaxEndpoint ?? 'overseas',
-      zcodePlanSite: settings.zcodePlanSite ?? 'zai',
-      prBotAuthorOverrides: settings.prBotAuthorOverrides ?? [],
-      // Paired clients order their Source Control lists the way this desktop does.
-      sourceControlGroupOrder: normalizeSourceControlGroupOrder(settings.sourceControlGroupOrder),
-      sourceControlCompareAgainstUpstream: settings.sourceControlCompareAgainstUpstream === true,
-      prAutoRefresh: normalizePRAutoRefreshCadence(settings.prAutoRefresh),
-      diffShowWhitespace: settings.diffShowWhitespace === true,
-      // Paired clients render the same + menu customization they can edit.
-      newTabMenuLayout: normalizeNewTabMenuLayout(settings.newTabMenuLayout),
-      floatingTerminalNewTabMenuLayout: normalizeNewTabMenuLayout(
-        settings.floatingTerminalNewTabMenuLayout
-      ),
+      ...clientReadableSettings,
       ...(this.sharingServices?.artifacts() === false ? {} : artifactSharingHostBlock()),
       worktreeVisibilityDefaults: settings.worktreeVisibilityDefaults ?? { external: 'hide' },
       workspaceCleanupPolicy: settings.workspaceCleanupPolicy ?? getDefaultWorkspaceCleanupRules(),
@@ -129,6 +95,7 @@ export class RuntimeClientSettingsController {
       voice: { enabled: voice?.enabled === true, sttModel: voice?.sttModel ?? '' },
       nativeChatPermissionMode: publishedLegacyChatPermissionMode(settings),
       ...projectChatPreferences(settings),
+      nativeChatLinkBareGitHubReferences,
       hostNotifications: projectHostNotificationSettings(settings.notifications),
       trackerAccountHost: getSettingsFocusedExecutionHostId(settings),
       // Why projected: a paired client's AI buttons start these actions' agents, and must honour
