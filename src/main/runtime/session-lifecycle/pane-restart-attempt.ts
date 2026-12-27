@@ -8,6 +8,7 @@ import type { RuntimePtyWorktreeRecord } from '../terminal/records/runtime-termi
 import type { PaneRestartsDeps } from './pane-restarts-contract'
 import type { AgentSessionResumeClaim } from './projection/agent-session-resume-claims'
 import { trackSuccessor } from './projection/manual-pane-recovery'
+import { stillCurrentNow } from './projection/restart-still-current'
 import type { PaneRestartAdmission } from './projection/pane-restart-admission'
 import type { PaneRestartCommands } from './projection/pane-restart-commands'
 import type {
@@ -49,7 +50,8 @@ export class PaneRestartAttempt {
     private readonly admission: PaneRestartAdmission,
     private readonly pane: Extract<ReturnType<PaneRestartAdmission['inspect']>, { ok: true }>,
     private readonly session: PaneRestartSession,
-    private readonly beforeStop: (current: RuntimePtyWorktreeRecord) => boolean
+    private readonly beforeStop: (current: RuntimePtyWorktreeRecord) => boolean,
+    private readonly stillCurrent: () => boolean | Promise<boolean>
   ) {
     this.paneKey = makePaneKey(pane.paneRef.tabId, pane.paneRef.leafId)
   }
@@ -164,6 +166,10 @@ export class PaneRestartAttempt {
       records.paneOfPty(current).paneKey !== this.paneKey
     ) {
       return 'not_local'
+    }
+    // A synchronous stillCurrent is asked again at the stop itself: a cancel may land during the awaits since.
+    if (stillCurrentNow(this.stillCurrent) === false) {
+      return manualMove ? 'foreground_unverified' : 'busy'
     }
     if (manualMove && agent === 'codex' && !ptyController.prepareCodexAccountRestart) {
       return 'restart_unavailable'

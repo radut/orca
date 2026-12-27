@@ -5,6 +5,7 @@ import type { RuntimeHost } from '../construction/runtime-host-contract'
 import type { RuntimeOrchestration } from '../orchestration/runtime-orchestration-contract'
 import type { WorkerRecovery } from '../orchestration/workers/worker-recovery-contract'
 import type { Late } from '../parts/late'
+import type { StructuredChatHost } from '../session-tabs/chat/structured-chat-host-contract'
 import type { SessionTabLists } from '../session-tabs/publication/session-tab-lists-contract'
 import type { TerminalInput } from '../terminal/input/terminal-input-contract'
 import type { MobileTerminals } from '../terminal/launch/mobile-terminals-contract'
@@ -74,6 +75,7 @@ export type PaneRestartsDeps = {
   launches: TerminalLaunches
   resume: AgentResume
   mobileTerminals: MobileTerminals
+  chatHost: Pick<StructuredChatHost, 'ensureStructuredAgentSessionHost'>
 
   chatAgentWatchdog: Late<ChatAgentWatch, 'isPaneAgentSuspended'>
   recovery: Late<
