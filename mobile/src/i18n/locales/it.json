@@ -1409,14 +1409,9 @@
       "dismissNotice": "Ignora avviso"
     },
     "jiraConnectPrompt": {
-      "connectOnDesktop": "Connettiti a Jira sul computer",
       "credentialUnreadable": "Jira è salvato ma illeggibile: {{credentialError}}",
       "connectHint": "Aggiungi il sito Jira in Orca sul computer, in Impostazioni → Integrazioni, poi controlla di nuovo.",
-      "checkAgain": "Controlla di nuovo",
-      "connectTitle": "Connettiti al tuo account Jira",
-      "connectMessage": "Sfoglia le issue Jira assegnate e inizia a lavorarci direttamente da Attività.",
-      "connect": "Connettiti a Jira",
-      "needsNewerOrca": "Jira richiede una versione più recente."
+      "checkAgain": "Controlla di nuovo"
     },
     "dictationSetupSheet": {
       "loadFailed": "Impossibile caricare",
@@ -3777,10 +3772,6 @@
     }
   },
   "chat": {
-    "botContext": {
-      "memory": "Memoria modificata fuori da questa chat",
-      "soul": "Anima aggiornata applicata"
-    },
     "tidyUp": {
       "tidiedMemory": "Memoria riordinata",
       "changes_one": "{{count}} modifica",
@@ -5560,14 +5551,7 @@
       "allStates": "Tutte"
     },
     "taskViewOptions": {
-      "noGitHubTasks": "Nessuna attività GitHub",
-      "noGitLabTasks": "Nessuna attività GitLab",
-      "noLinearTasks": "Nessuna attività Linear",
-      "noJiraTasks": "Nessuna attività Jira",
-      "assignedSubtitle": "Issue non risolte assegnate a te",
-      "reportedSubtitle": "Issue non risolte che hai segnalato",
-      "allSubtitle": "Issue non risolte nei siti selezionati",
-      "doneSubtitle": "Le tue issue risolte di recente"
+      "noLinearTasks": "Nessuna attività Linear"
     },
     "tasksCreateDrawers": {
       "repository": "Repository",
@@ -5708,24 +5692,13 @@
     },
     "listSurface": {
       "jiraStatusFailed": "Impossibile leggere lo stato Jira",
-      "connectLinearTitle": "Connettiti al tuo account Linear",
-      "connectLinearMessage": "Sfoglia le issue Linear assegnate a te e inizia a lavorarci direttamente da Attività.",
-      "connectLinearButton": "Connettiti a Linear",
       "needsNewerOrca": "Attività richiede una versione più recente."
     },
     "options": {
-      "githubDescription": "Issue e pull request",
-      "gitlabDescription": "Issue e merge request",
-      "linearDescription": "Issue assegnate e del team",
-      "jiraDescription": "Issue assegnate e segnalate",
       "openState": "Aperto",
-      "gitlabOpenDescription": "Issue e merge request aperte",
       "mergedState": "Unita",
-      "gitlabMergedDescription": "Merge request unite",
       "closedState": "Chiuso",
-      "gitlabClosedDescription": "Issue e merge request chiuse",
       "all": "Tutti",
-      "gitlabAllDescription": "Qualsiasi stato GitLab",
       "linearAllDescription": "Issue aperte nelle aree di lavoro connesse",
       "myIssues": "Le mie issue",
       "linearAssignedDescription": "Issue assegnate a te",
@@ -5733,10 +5706,6 @@
       "linearCreatedDescription": "Issue create da te",
       "completedState": "Completato",
       "linearCompletedDescription": "Issue completate di recente",
-      "list": "Lista",
-      "listDescription": "Righe di issue compatte",
-      "board": "Bacheca",
-      "boardDescription": "Colonne raggruppate",
       "noGrouping": "Nessun raggruppamento",
       "status": "Stato",
       "assignee": "Assegnatario",
@@ -5746,26 +5715,7 @@
       "identifier": "Identificatore",
       "labels": "Etichette",
       "issues": "Issue",
-      "githubIssuesDescription": "Issue GitHub",
-      "githubPullRequestsDescription": "Pull request GitHub",
-      "projects": "Progetti",
-      "githubProjectsDescription": "Viste GitHub Projects",
-      "githubOpenIssuesDescription": "Issue GitHub aperte",
-      "assignedToMe": "Assegnati a me",
-      "githubAssignedIssuesDescription": "Issue aperte assegnate a te",
-      "openPullRequestsDescription": "Pull request aperte",
-      "mine": "Miei",
-      "myPullRequestsDescription": "Pull request create da te",
-      "needsReview": "Da controllare",
-      "reviewRequestsDescription": "Richieste di revisione assegnate a te",
-      "projectMergeRequests": "MR del progetto",
-      "projectMergeRequestsDescription": "Merge request e issue per repository",
-      "myTodos": "I miei todo",
-      "myTodosDescription": "Todo GitLab in sospeso",
-      "updatedSortDescription": "Prima l’attività più recente",
-      "repository": "Repository",
-      "repositorySortDescription": "Per repository, poi per attività più recente",
-      "pullRequestsKind": "Pull request"
+      "repository": "Repository"
     },
     "projectComments": {
       "comments_one": "{{count}} commento",
@@ -5864,10 +5814,7 @@
       "issues": "Issue"
     },
     "screenChrome": {
-      "title": "Attività",
-      "newGitHubIssue": "Nuova issue GitHub",
-      "newLinearIssue": "Nuova issue Linear",
-      "more": "Più"
+      "title": "Attività"
     },
     "workspaceCreateDrawer": {
       "repository": "Repository",
@@ -5945,7 +5892,6 @@
       "selectTarget": "Seleziona destinazione",
       "allSites": "Tutti i siti",
       "allRepos": "Tutti i repo",
-      "updatedSort": "Aggiornato",
       "viewOrder": "Ordine della vista",
       "selectedFields": "{{selected}}/{{total}} campi",
       "fields": "Campi",
@@ -5959,19 +5905,14 @@
       "unsupportedLayout": "Layout non supportato su mobile"
     },
     "providerViewProjection": {
-      "default": "Predefinito",
-      "openState": "Aperto",
       "allSites": "Tutti i siti",
-      "all": "Tutti",
       "allWorkspaces": "Tutte le aree di lavoro",
       "workspace": "Area di lavoro",
       "allTeams": "Tutti i team",
       "teams_one": "{{count}} team",
       "teams_other": "{{count}} team",
       "teams_many": "{{count}} team",
-      "projects": "Progetti",
       "pullRequests": "PR",
-      "issues": "Issue",
       "chooseProject": "Scegli progetto"
     },
     "workspaceCreateProjection": {
@@ -6014,7 +5955,6 @@
       "view": "Vista",
       "showOnRows": "Mostra sulle righe",
       "workspace": "Area di lavoro",
-      "layout": "Layout",
       "groupBy": "Raggruppa per",
       "orderBy": "Ordina per",
       "title": "Filtro e visualizzazione",
@@ -6027,8 +5967,7 @@
       "site": "Sito",
       "backToFilter": "Torna al filtro",
       "which": "Quale",
-      "show": "Mostra",
-      "whichAfterSearch": "Quale (cancella la ricerca per cambiare)"
+      "show": "Mostra"
     },
     "itemComments": {
       "noComments": "Ancora nessun commento",
@@ -6063,8 +6002,7 @@
       "openPullRequests": "Pull request aperte",
       "yourPullRequests": "Le tue pull request",
       "needsYourReview": "Richiedono la tua revisione",
-      "openIssues": "Issue aperte",
-      "todos": "Da fare"
+      "openIssues": "Issue aperte"
     },
     "itemDetailPage": {
       "checkPassed": "Superato",
