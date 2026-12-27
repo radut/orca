@@ -14,6 +14,7 @@ import {
 } from '../worker-start-selector-refusal'
 import type { WorkerStartInput } from '../worker-start-input'
 import { readAntigravityListedEfforts } from '../../../../../../agent-session/model-catalog/antigravity-listed-efforts'
+import { assertHostAccountPinUpdates } from '../../../../../../../providers/accounts/workspace-account-pin'
 import { assertWorkerAccountPinForAgent } from '../placement/worker-workspace-account-pin'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import { mergeLaunchEnv } from '../../../../../../orchestration/workers/attach/git-config-env'
@@ -87,6 +88,10 @@ export async function resolveLocalWorkerStartLaunch(args: {
     listedEfforts: await readAntigravityListedEfforts(runtime, launchParams, resolveTarget)
   })
   assertWorkerAccountPinForAgent(args.params, prepared.agent)
+  // A new worktree holds no pin yet, so it is judged as worktree creation is, before anything exists.
+  if (createsWorktree) {
+    assertHostAccountPinUpdates(args.params, {})
+  }
   const warning = probeDropWarning ?? prepared.launch.warning
   // Before the Dispatch exists, so a refused account leaves no effects.
   const accountEnv = await resolveWorkerAccountLaunchEnv(
