@@ -125,9 +125,8 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
 
   /** What a Resume of this chat's agent names when the caller knows no session: the saved one and its recipe. */
   async chatAgentResumeRecord(handle: string): Promise<ChatAgentWatchdogRecord | null> {
-    const watchdog = await this.loadedChatAgentWatchdog()
     const paneKey = this.chatAgentPaneKeyForHandle(handle)
-    return (paneKey ? watchdog?.recordOf(paneKey) : null) ?? null
+    return (paneKey && (await this.loadedChatAgentWatchdog())?.recordOf(paneKey)) || null
   }
 
   /** The watchdog once the last run's records are in: a read or cancel before them would miss a saved exit. */
@@ -180,10 +179,9 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
   /** The user chose an action on the exit notice: no automatic resume may race it. With `sessionId`, only
    *  while the chat is still on that conversation. */
   async cancelChatAgentAutoRestart(handle: string, sessionId?: string): Promise<void> {
-    const watchdog = await this.loadedChatAgentWatchdog()
     const paneKey = this.chatAgentPaneKeyForHandle(handle)
-    if (paneKey && watchdog) {
-      cancelRestartOnSession(watchdog, paneKey, sessionId)
+    if (paneKey) {
+      await this.cancelChatAgentAutoRestartForPaneKey(paneKey, sessionId)
     }
   }
 
@@ -229,8 +227,11 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
     })
     this.chatAgentWatchdogInstance = watchdog
     this.chatAgentWatchdogLoaded = loadChatAgentWatchdogRecords(userDataPath).then((saved) => {
-      watchdog.restore(saved)
-      history.markRecordsRestored()
+      // An unreadable file leaves which chats are closed unknown: nothing is restored or treated as closed.
+      if (saved) {
+        watchdog.restore(saved)
+        history.markRecordsRestored()
+      }
       this.kickChatAgentHeartbeat()
     })
     return watchdog
