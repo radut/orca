@@ -348,7 +348,8 @@ export function useHostWorkspaceSettingsSections({
         allowEmpty
         onSubmit={(value) => {
           setCustomPrefixOpen(false)
-          const invalid = getBranchPrefixIssue(value) !== null
+          // The phone does not know the host's platform, so the strictest rule applies.
+          const invalid = getBranchPrefixIssue(value, null) !== null
           setInvalidPrefix(invalid)
           if (invalid || (customPrefixOpen === 'choose' && !normalizeBranchPrefix(value))) {
             return
