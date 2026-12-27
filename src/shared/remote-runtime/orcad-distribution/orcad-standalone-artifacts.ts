@@ -70,6 +70,12 @@ const STANDALONE_COMMON_FILES: readonly string[] = [
   'resources/plugins/types/orca-services.d.ts',
   'resources/plugins/types/orca-testing.d.ts',
   'resources/plugins/types/orca-worker.d.ts',
+  'native-chat-visuals/skills/orca-chat-visuals/references/chart.md',
+  'native-chat-visuals/skills/orca-chat-visuals/references/choices.md',
+  'native-chat-visuals/skills/orca-chat-visuals/references/diagram.md',
+  'native-chat-visuals/skills/orca-chat-visuals/references/interactive.md',
+  'native-chat-visuals/skills/orca-chat-visuals/references/mockup.md',
+  'native-chat-visuals/skills/orca-chat-cards/SKILL.md',
   'out/mobile-web/manifest.json'
 ]
 

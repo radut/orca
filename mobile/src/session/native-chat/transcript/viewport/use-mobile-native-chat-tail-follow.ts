@@ -3,6 +3,7 @@ import { Platform, type LayoutChangeEvent } from 'react-native'
 import { forgetMobileNativeChatPlace } from './use-mobile-native-chat-place-keeper'
 import { useMobileNativeChatPinnedTurn } from './use-mobile-native-chat-pinned-turn'
 import { useMobileNativeChatSendWithPin } from './use-mobile-native-chat-send-with-pin'
+import { useMobileNativeChatFollowUpReveal } from '../follow-up/mobile-native-chat-follow-up-send'
 import {
   createMobileNativeChatTailViewport,
   type MobileNativeChatTailViewport
@@ -209,6 +210,7 @@ export function useMobileNativeChatTailFollow(args: {
     forgetMobileNativeChatPlace(scopeKeyRef.current)
     followTail(true)
   }, [followTail])
+  useMobileNativeChatFollowUpReveal(jumpToTail)
 
   const { sendWithPin, notePinned, chatChanged } = useMobileNativeChatSendWithPin({
     listRef,
