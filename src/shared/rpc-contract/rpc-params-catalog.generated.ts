@@ -925,6 +925,7 @@ import {
   FleetRefreshParams,
   FleetSnapshotParams,
   FleetSubscribeParams,
+  FleetWorkerContinueOnParams,
   FleetWorkerMoveCancelParams,
   FleetWorkerMoveParams
 } from './orchestration/orchestration-fleet-dashboard-params'
@@ -2597,6 +2598,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.fleetRefresh': FleetRefreshParams,
   'orchestration.fleetSnapshot': FleetSnapshotParams,
   'orchestration.fleetSubscribe': FleetSubscribeParams,
+  'orchestration.fleetWorkerContinueOn': FleetWorkerContinueOnParams,
   'orchestration.fleetWorkerMove': FleetWorkerMoveParams,
   'orchestration.fleetWorkerMoveCancel': FleetWorkerMoveCancelParams,
   'orchestration.gateCreate': GateCreateParams,

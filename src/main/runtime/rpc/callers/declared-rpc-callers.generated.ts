@@ -2254,6 +2254,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.fleetRefresh': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.fleetSnapshot': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.fleetSubscribe': { phone: 'execution-host', teammate: 'refused' },
+  'orchestration.fleetWorkerContinueOn': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.fleetWorkerMove': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.fleetWorkerMoveCancel': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.gateCreate': { phone: 'refused', teammate: 'refused' },
