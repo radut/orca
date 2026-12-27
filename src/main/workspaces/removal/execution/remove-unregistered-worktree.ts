@@ -126,7 +126,7 @@ export async function removeUnregisteredWorktree(
     }
     // Persisted metadata proves an already-missing path was Orca-owned; cleanup needs no force.
     await cleanupStoredWorktreeCompanions(context.store, args.worktreeId, worktreePath, {
-      discardSubmoduleWork: args.allowUnverifiedPtyStop,
+      discardSubmoduleWork: args.discardSubmoduleWork,
       force: args.force,
       deleteBranch: removedMeta?.preserveBranchOnDelete !== true,
       hostId: removalHostId,

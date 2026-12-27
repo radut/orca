@@ -163,7 +163,8 @@ const FORMATTED_DIRTY_WORKTREE_REMOVAL_PATTERN =
 export function classifyWorktreeForceDeleteReason(
   message: string,
   force = false,
-  allowUnverifiedPtyStop = false
+  allowUnverifiedPtyStop = false,
+  discardSubmoduleWork = false
 ): WorktreeForceDeleteReason | null {
   const error = worktreeRemovalDiagnostic(message)
   if (isLockedWorktreeRemovalError(error)) {
@@ -175,7 +176,8 @@ export function classifyWorktreeForceDeleteReason(
     return allowUnverifiedPtyStop ? null : 'unstopped-pty'
   }
   if (isSubmoduleWorktreeRemovalRefusal(error)) {
-    return force && allowUnverifiedPtyStop ? null : 'submodules'
+    // The saved always-force preference waives PTY proof but never submodule commits.
+    return force && discardSubmoduleWork ? null : 'submodules'
   }
   if (force) {
     return null
@@ -206,7 +208,7 @@ export type WorktreeRemovalFailureVerdict = {
 
 export function classifyWorktreeRemovalFailure(
   message: string,
-  attempt: { force: boolean; allowUnverifiedPtyStop: boolean },
+  attempt: { force: boolean; allowUnverifiedPtyStop: boolean; discardSubmoduleWork?: boolean },
   sessionRefusal: StructuredSessionTeardownRefusal | null
 ): WorktreeRemovalFailureVerdict {
   const error = worktreeRemovalDiagnostic(message)
@@ -229,7 +231,8 @@ export function classifyWorktreeRemovalFailure(
     forceDeleteReason: classifyWorktreeForceDeleteReason(
       error,
       attempt.force,
-      attempt.allowUnverifiedPtyStop
+      attempt.allowUnverifiedPtyStop,
+      attempt.discardSubmoduleWork === true
     ),
     canWaiveArchiveHook: false,
     locked: isLockedWorktreeRemovalError(error)

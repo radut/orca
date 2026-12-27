@@ -36,6 +36,7 @@ export function runDialogForceDelete(args: {
   // Explicit Force Delete may waive PTY-stop proof, unlike ordinary confirmed deletion.
   const deletePromise = removeWorktree(toWorktreeRemovalTarget(forceTarget), true, {
     allowUnverifiedPtyStop: true,
+    discardSubmoduleWork: true,
     confirmedDiscards: args.confirmedDiscards
   })
   leaveActiveWorktreeBeingDeleted([forceTarget])

@@ -74,7 +74,7 @@ export async function removeRegisteredLocalWorktree(
     registeredWorktree,
     verifyCompanions,
     force,
-    discardSubmoduleWork: args.allowUnverifiedPtyStop === true,
+    discardSubmoduleWork: args.discardSubmoduleWork === true,
     localOptions: localWorktreeGitOptions,
     hasLocalOptions: hasLocalWorktreeGitOptions,
     checkoutGuard,

@@ -54,7 +54,7 @@ export async function removeWorktreeWithoutCheckout({
     canonicalWorktreePath,
     args.force,
     removalHostId,
-    args.allowUnverifiedPtyStop
+    args.discardSubmoduleWork
   )
   const removalGate = await runtime.acquireFileWatcherRemoval(canonicalWorktreePath)
   let removalCompleted = false
@@ -67,7 +67,7 @@ export async function removeWorktreeWithoutCheckout({
     if (!args.requireMissingCheckout) {
       await verifyStaleRemoval(repo, canonicalWorktreePath, localWorktreeGitOptions, {
         force: args.force ?? false,
-        discardSubmoduleWork: args.allowUnverifiedPtyStop
+        discardSubmoduleWork: args.discardSubmoduleWork
       })
       await stopSessions()
     }
@@ -78,7 +78,7 @@ export async function removeWorktreeWithoutCheckout({
       registeredWorktree,
       deleteBranch,
       force: args.force === true,
-      discardSubmoduleWork: args.allowUnverifiedPtyStop === true,
+      discardSubmoduleWork: args.discardSubmoduleWork === true,
       requireMissingCheckout: args.requireMissingCheckout === true
     })
     if (removalResult.replacementCheckoutAtPath) {
@@ -108,7 +108,7 @@ export async function removeWorktreeWithoutCheckout({
   runtime.clearOptimisticReconcileToken(args.worktreeId)
   clearFailedWorktreeRemovalRecord(args.worktreeId)
   await cleanupStoredWorktreeCompanions(store, args.worktreeId, canonicalWorktreePath, {
-    discardSubmoduleWork: args.allowUnverifiedPtyStop,
+    discardSubmoduleWork: args.discardSubmoduleWork,
     force: args.force,
     deleteBranch,
     hostId: removalHostId
