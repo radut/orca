@@ -6,6 +6,7 @@ import {
 import { dispatchDictationControl } from '@/components/dictation/dictation-control-events'
 import type { AppShortcutState } from '@/app-shell/app-commands/app-command-handlers'
 import { getKeybindingContext } from '@/lib/app-commands/app-command-input'
+import { dispatchVoiceControlAction } from '@/components/voice-control/voice-control-events'
 import { useAppStore } from '@/store/index'
 import type { ActivePluginCommand } from '@/store/plugins/catalog/plugin-contribution-catalog'
 import { shortcutPlatform } from '@/app-shell/chrome/app-window-chrome'
@@ -57,7 +58,8 @@ type RoutedWindowShortcutAction = Exclude<WindowShortcutAction, { type: 'forceRe
 
 const WINDOW_SHORTCUT_ACTION_IDS: readonly KeybindingActionId[] = [
   ...KEYBINDING_DEFINITIONS.filter(isKeybindingInterceptedByMainProcess).map(({ id }) => id),
-  'voice.dictation'
+  'voice.dictation',
+  'voice.control'
 ]
 const NO_PLUGIN_COMMANDS: readonly ActivePluginCommand[] = []
 
@@ -101,6 +103,8 @@ function runWindowShortcutAction(
       return navigateWorktreeHistoryFromShortcut(action.direction)
     case 'dictationKeyDown':
       return dispatchDictationControl('toggle')
+    case 'voiceControlToggle':
+      return dispatchVoiceControlAction('toggle')
   }
 }
 
