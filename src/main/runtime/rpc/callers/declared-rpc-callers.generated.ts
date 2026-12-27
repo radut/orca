@@ -2898,6 +2898,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'workspaceSpace.cancel': { phone: 'refused', teammate: 'refused' },
   'workspaceSpace.getAnalysisPage': { phone: 'refused', teammate: 'refused' },
   'workspaceSpace.getCachedAnalysis': { phone: 'refused', teammate: 'refused' },
+  'workspaceSpace.reclaimApply': { phone: 'refused', teammate: 'refused' },
+  'workspaceSpace.reclaimScan': { phone: 'refused', teammate: 'refused' },
   'worktree.activate': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'callerNavigation' }

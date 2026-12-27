@@ -41,7 +41,8 @@ export const FLEET_EVENT_KINDS = [
   'start_queued',
   'start_blocked',
   'commits_shared',
-  'files_sent'
+  'files_sent',
+  'space_reclaimed'
 ] as const
 export type FleetEventKind = (typeof FLEET_EVENT_KINDS)[number]
 
