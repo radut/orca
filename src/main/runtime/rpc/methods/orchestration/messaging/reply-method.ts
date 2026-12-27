@@ -52,6 +52,7 @@ import {
 import { supersededReplyWarning } from './superseded-reply-warning'
 import { withDeliveryHoldWarning } from './send-delivery-hold'
 import { continueUnreadWorkerMail } from './settled-worker-follow-through'
+import { queueTeammateReplyHome } from '../../../../orchestration/federation/remote-owned/teammate-mail-send'
 
 export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
   name: 'orchestration.reply',
@@ -185,6 +186,12 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
         `${params.id} did not come from another server, so its reply stays on this Orca. Drop --on. No reply was sent.`,
         { effectsApplied: false }
       )
+    }
+    // Mail from a teammate on another host: the reply goes back through the Run's coordinator.
+    const teammateReply = queueTeammateReplyHome(runtime, { orchestrationCaller }, params, original)
+    if (teammateReply) {
+      db.inbox.markAsRead([original.id], { kind: 'reply' })
+      return recordReceiptBeforeNudge(recordMutationReceipt, teammateReply, () => {})
     }
     if (db.runs.getRun(original.run_id)?.home_database === 'remote') {
       return await replyToRemoteRunHome({ runtime, db, original, params, signal })
