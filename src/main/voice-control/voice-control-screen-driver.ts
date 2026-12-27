@@ -2,9 +2,10 @@ import type { VoiceUiActionResult } from '../../shared/voice-control-types'
 import { buildSnapshot, type RefEntry } from '../browser/cdp/snapshots/snapshot-engine'
 import type { CdpCommandSender } from '../browser/cdp/debugger/cdp-command-sender'
 import { traceVoiceScreenDriver } from './voice-control-tracing'
+import { errorMessage } from '../../shared/errors/error-message'
 
 function errorDetail(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  return errorMessage(error)
 }
 
 /**
@@ -42,7 +43,7 @@ const XTERM_SELECTOR = '.xterm'
 function namingStepFailures(sender: CdpCommandSender): CdpCommandSender {
   return (method, params) =>
     sender(method, params).catch((error: unknown) => {
-      throw new Error(`${method}: ${error instanceof Error ? error.message : String(error)}`)
+      throw new Error(`${method}: ${errorMessage(error)}`)
     })
 }
 

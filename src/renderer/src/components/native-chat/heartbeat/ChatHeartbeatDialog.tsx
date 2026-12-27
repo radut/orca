@@ -28,6 +28,7 @@ import {
   type ChatHeartbeat,
   type ChatHeartbeatSetInput
 } from '../../../../../shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 // Module level: React Compiler can't lower try/catch inside a component.
 async function applyHeartbeat(
@@ -38,7 +39,7 @@ async function applyHeartbeat(
     await setChatHeartbeat(target, input)
     return null
   } catch (error) {
-    return error instanceof Error ? error.message : String(error)
+    return errorMessage(error)
   }
 }
 
