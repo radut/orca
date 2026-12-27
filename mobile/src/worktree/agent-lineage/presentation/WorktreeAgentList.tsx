@@ -16,7 +16,7 @@ import {
 } from '../agent-child-disclosure'
 import { agentDotState } from '../agent-row-display'
 import type { AgentListStatus as AgentDotState } from '../../../../../src/shared/agent-status/presentation/agent-list-status'
-import { WorktreeAgentChildToggle, WorktreeAgentIdleGroupRow } from './WorktreeAgentChildDisclosure'
+import { WorktreeAgentIdleGroupRow } from './WorktreeAgentChildDisclosure'
 import { WorktreeAgentRow } from './WorktreeAgentRow'
 import { WorktreeAgentSummary } from './WorktreeAgentSummary'
 import { useSharedNow } from '../../../hooks/use-now'
@@ -128,18 +128,18 @@ export function WorktreeAgentList({
           isReadOnly={isReadOnly}
           onPress={onAgentPress}
           onLongPress={onAgentLongPress}
-          trailing={
-            children.length > 0 ? (
-              <WorktreeAgentChildToggle
-                count={children.length}
-                expanded={childrenExpanded}
-                signalState={
-                  hiddenDescendants ? collapsedChildrenSignalState(hiddenDescendants) : undefined
+          childToggle={
+            children.length > 0
+              ? {
+                  count: children.length,
+                  expanded: childrenExpanded,
+                  signalState: hiddenDescendants
+                    ? collapsedChildrenSignalState(hiddenDescendants)
+                    : undefined,
+                  unread: hiddenDescendants ? hidesUnread(hiddenDescendants) : false,
+                  onToggle: () => toggle(parentDisclosureKey(parentKey))
                 }
-                unread={hiddenDescendants ? hidesUnread(hiddenDescendants) : false}
-                onToggle={() => toggle(parentDisclosureKey(parentKey))}
-              />
-            ) : undefined
+              : undefined
           }
         />
         {childrenExpanded ? (
