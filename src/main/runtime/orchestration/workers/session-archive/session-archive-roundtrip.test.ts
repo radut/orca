@@ -95,6 +95,11 @@ describe('session archive', () => {
     expect(existsSync(join(target, 'gone.txt'))).toBe(false)
     expect(existsSync(join(target, '.env'))).toBe(false)
     expect(latest!.manifest.repo.excluded).toContain('.env')
+    // Moved on again from the restored branch: one counter, never feature-resumed-1-resumed-1.
+    const movedAgain = { ...latest!.manifest.repo, branch }
+    expect(await prepareRestoreBranch(target, latest!.dir, movedAgain, 'x')).toBe(
+      'feature-resumed-2'
+    )
   })
 
   it('never reads a turn whose files no longer match their checksums', async () => {
