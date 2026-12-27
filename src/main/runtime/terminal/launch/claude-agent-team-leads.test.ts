@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { OrcaRuntimeService } from '../../orca-runtime'
 import type * as ShimEnv from './claude-agent-teams-shim-env'
+import { LAUNCH_ACCOUNT_GRANT_ENV } from '../../../../shared/agent-accounts/launch-account-pin'
 
 vi.mock('./claude-agent-teams-shim-env', async (importOriginal) => ({
   ...(await importOriginal<typeof ShimEnv>()),
@@ -9,7 +10,13 @@ vi.mock('./claude-agent-teams-shim-env', async (importOriginal) => ({
 }))
 
 describe('Claude Agent Teams leader auth', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
   it('tells the CLI to drop the inherited OAuth token for a saved account', async () => {
+    // The lead's env starts from process.env, so a grant the test runner inherited would skip the account.
+    vi.stubEnv(LAUNCH_ACCOUNT_GRANT_ENV, undefined)
     const runtime = new OrcaRuntimeService(null, undefined, {
       prepareClaudeAuth: async () => ({
         configDir: '/homes/b',
