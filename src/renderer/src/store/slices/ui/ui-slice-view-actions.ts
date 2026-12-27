@@ -186,6 +186,7 @@ export function createUiViewActions(set: AppStoreSet, get: AppStoreGet): Partial
           target: request?.target ?? { kind: 'local' },
           intent: request?.intent ?? null,
           label: request?.label ?? null,
+          hostId: request?.hostId ?? null,
           seq: state.fleetView.seq + 1
         },
         previousViewBeforeFleet:
