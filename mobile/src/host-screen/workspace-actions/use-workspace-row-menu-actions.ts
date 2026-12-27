@@ -198,11 +198,11 @@ export function useWorkspaceRowMenuActions(args: {
       onPress: () => onRename(row)
     },
     ...serverOwnPairing,
-    ...workspaceAccountMenuActions({
+    ...workspaceAccountMenuActions(row, {
       onServer: Boolean(server.server),
       hostCapabilities,
       t,
-      onPress: () => onChooseAccount(row)
+      onChooseAccount
     }),
     // A server row's columns are that server's own, which the desktop does not relay to the phone yet.
     ...(status === null
