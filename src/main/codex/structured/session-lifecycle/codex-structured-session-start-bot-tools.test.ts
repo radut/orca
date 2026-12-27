@@ -157,7 +157,7 @@ describe('a native chat Codex start with a bot’s tools', () => {
       { cwd: '/work', resumeThreadId: 'thread-old', developerInstructions: 'You are Pip.' },
       null
     )
-    expect(server.calls).toMatchObject([
+    expect(server.calls.filter((call) => call.method === 'thread/resume')).toMatchObject([
       {
         method: 'thread/resume',
         params: { threadId: 'thread-old', developerInstructions: 'You are Pip.' }

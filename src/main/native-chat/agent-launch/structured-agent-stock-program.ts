@@ -38,7 +38,7 @@ export async function resolveStockProgramAsync(
   options: Parameters<typeof resolveGuestNativeProgramAsync>[1],
   resolve?: Parameters<typeof resolveGuestNativeProgramAsync>[3]
 ): Promise<string | null> {
-  if (!namesOneFile(agent, command)) {
+  if (resolve || !namesOneFile(agent, command)) {
     return resolveGuestNativeProgramAsync(command, options, undefined, resolve)
   }
   const found = await resolveExecutableCommandAsync(command, options)
