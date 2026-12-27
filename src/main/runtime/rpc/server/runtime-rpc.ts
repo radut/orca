@@ -85,7 +85,9 @@ export class OrcaRuntimeRpcServer implements BotShareDevices {
   readClientActivity(): RuntimeRpcClientActivity {
     return {
       // Passive watchers (keep-awake on a WSL host) must not hold the server and its distro up.
-      openConnections: this.parts.sockets.current?.idleBlockingConnectionCount ?? 0,
+      openConnections:
+        (this.parts.sockets.current?.idleBlockingConnectionCount ?? 0) +
+        this.parts.transports.localJsonStreamCount(),
       ...this.parts.admission.readRequestActivity()
     }
   }
