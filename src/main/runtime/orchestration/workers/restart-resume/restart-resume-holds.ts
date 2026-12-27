@@ -15,7 +15,7 @@ export const RESTART_RESUME_REOPEN_WAIT_MS = 90_000
 /** Conversations reopened at once; a restart that took many workers starts them a few at a time. */
 const RESTART_RESUME_REOPEN_CONCURRENCY = 3
 
-export type { HomeAnswer, TerminalWorkerRestartResumeDeps } from './restart-resume-deps'
+export type { TerminalWorkerRestartResumeDeps } from './restart-resume-deps'
 
 export type PaneRestartOwner = {
   exited: boolean

@@ -24,8 +24,6 @@ import { agentsByHome, keptRows, placeKey, type HomeBotRow, type Place } from '.
 
 export type { HomeBotRow } from './home-bot-row-views'
 export { reuseUnchangedHomeBotRows } from './home-bot-row-stability'
-export { homeNewBotComputers } from './home-new-bot-computers'
-
 export type HomeBots = {
   rows: readonly HomeBotRow[]
   folderSource: HomeBotFolderSource

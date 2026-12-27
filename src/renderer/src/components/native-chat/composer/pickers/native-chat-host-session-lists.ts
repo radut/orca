@@ -9,10 +9,7 @@ import type {
   AgentConversationRow,
   AgentListResult
 } from '../../../../../../shared/agent-conversations/agent-conversation-contracts'
-import type {
-  RuntimeTerminalListResult,
-  RuntimeTerminalSummary
-} from '../../../../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type { RuntimeTerminalSummaryWithoutPreview } from '../../../../../../shared/terminal/runtime/runtime-terminal-contracts'
 
 /** Where a composer's chat lives: its terminal tab, or its structured chat's workspace. */
 export type HostSessionScope = { terminalTabId: string; structuredWorktreeId?: string }
@@ -29,7 +26,7 @@ const REUSE_MS = 15_000
 /** Null where a list could not be read (an older or unreachable host). */
 export type HostSessionListRead = {
   agents: readonly AgentConversationRow[] | null
-  terminals: readonly RuntimeTerminalSummary[] | null
+  terminals: readonly RuntimeTerminalSummaryWithoutPreview[] | null
 }
 
 /** The host a composer's chat runs on, or null where its agent could not read a picked chat or
@@ -69,7 +66,7 @@ export function readHostSessionLists(
   }
   const read = Promise.allSettled([
     callRuntimeRpc<AgentListResult>(target, 'agent.list', {}, { timeoutMs: LIST_TIMEOUT_MS }),
-    callRuntimeRpc<RuntimeTerminalListResult>(
+    callRuntimeRpc(
       target,
       'terminal.list',
       { limit: TERMINAL_LIST_LIMIT, includeVisualLayouts: false, includePreview: false },

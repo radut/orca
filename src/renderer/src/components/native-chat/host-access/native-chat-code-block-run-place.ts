@@ -24,7 +24,7 @@ function askHost(
   if (recent && Date.now() - recent.at < ASK_REUSE_MS) {
     return recent.answer
   }
-  const answer = callRuntimeRpc<{ supported?: unknown }>(
+  const answer = callRuntimeRpc(
     { kind: 'environment', environmentId },
     'terminal.codeBlockRunSupport',
     { worktree: `id:${worktreeId}` },
