@@ -157,6 +157,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
   const agentSelection = useNewWorkspaceAgentSelection({
     visible,
     runtimeSettings: runtime.runtimeSettings,
+    projectDefaultAgent: group ? undefined : selectedRepo?.defaultTuiAgent,
     detection: executionTarget.agentDetection
   })
   const existingWorktreePaths = useMemo(

@@ -77,6 +77,7 @@ type RepositoryUpdates = Partial<
   /** `null` clears the repo's decision so the global default applies. */
   agentWorkspaceTrust?: Repo['agentWorkspaceTrust'] | null
   agentSandbox?: AgentSandboxPolicy | null
+  defaultTuiAgent?: Repo['defaultTuiAgent'] | null
   /** Changes this one hook setting, keeping the rest of the saved row's. */
   setupAgentStartupPolicy?: SetupAgentStartupPolicy
   importedExternalWorktreePathsBase?: string[]

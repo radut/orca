@@ -1,5 +1,6 @@
 import { normalizeRepoAgentAccountId } from '../../agent-accounts/agent-account-pin'
 import { normalizeRepoToolAllowlist } from '../../agent-launch/permissions/agent-tool-allowlist'
+import { normalizeProjectDefaultTuiAgent } from '../../agent-launch/choices/default-agent-settings'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { normalizeRepoSourceControlAiOverrides } from '../../source-control/ai/settings/source-control-ai-repo-settings'
@@ -114,6 +115,11 @@ export function createRepoUpdateSchema<T extends Readonly<Record<string, z.ZodTy
       hiddenAt: z.number().finite().nullable().optional(),
       projectGroupId: OptionalString.nullable().optional(),
       browserProfileId: OptionalString.nullable().optional(),
+      // Null clears it; a name this build doesn't know omits the key instead of clearing.
+      defaultTuiAgent: z
+        .unknown()
+        .optional()
+        .transform((value) => (value === null ? null : normalizeProjectDefaultTuiAgent(value))),
       projectGroupOrder: OptionalFiniteNumber.nullable().optional(),
       sourceControlAi: RepoSourceControlAiOverrides,
       workspaceCleanupPolicy: RepoWorkspaceCleanupPolicyParam.optional()
