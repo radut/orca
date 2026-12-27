@@ -141,6 +141,8 @@ export function startPaneThroughMainThenAttach(
     return Promise.resolve(null)
   }
   return new Promise((resolve) => {
+    // Until main publishes a start status nothing else is pending, and holds must not read idle.
+    session.mainPaneStartRequestInFlight = true
     let resolved = false
     let timedOut = false
     let attached = false
@@ -148,16 +150,15 @@ export function startPaneThroughMainThenAttach(
     let timeout: ReturnType<typeof setTimeout> | null = null
     let stopStartWatch: (() => void) | null = null
     const clearTimer = (): void => {
-      if (timeout !== null) {
-        clearTimeout(timeout)
-        timeout = null
-      }
+      clearTimeout(timeout ?? undefined)
+      timeout = null
     }
     const finish = (value: string | null | Promise<string | null>): void => {
       if (resolved) {
         return
       }
       resolved = true
+      session.mainPaneStartRequestInFlight = false
       clearTimer()
       stopStartWatch?.()
       stopStartWatch = null
