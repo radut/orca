@@ -69,14 +69,18 @@ export class TerminalHandleClose {
     }
   ) {}
 
-  async closeTerminal(handle: string): Promise<RuntimeTerminalClose> {
+  async closeTerminal(
+    handle: string,
+    options: { stillWanted?: () => boolean } = {}
+  ): Promise<RuntimeTerminalClose> {
     const { window, orchestration, records, tabs } = this.deps
     const { stops, tabCloses } = this
     const { panes, headless } = this.closes
     const mainClose = await closeMainOwnedPaneByHandle(
       mainHandleCloseHost(this.deps, stops, handle),
       handle,
-      false
+      false,
+      options.stillWanted
     )
     if (mainClose) {
       orchestration.claudeAgentTeams.removeTeamForLeaderHandle(handle)
