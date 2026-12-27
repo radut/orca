@@ -6,6 +6,7 @@ import {
   FleetHostMemoryParams,
   FleetHostReclaimApplyParams,
   FleetHostReclaimScanParams,
+  FleetHostResourceHistoryParams,
   FleetHostUndrainParams,
   FleetPoolSuspendIdleParams,
   FleetRefreshParams,
@@ -127,6 +128,23 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
       const { readFleetHostMemory } =
         await import('../../../orchestration/fleet-dashboard/fleet-host-memory')
       return readFleetHostMemory(runtime, params)
+    }
+  }),
+  // From the coordinator's own samples (no host is asked).
+  defineOrchestrationMethod({
+    name: 'orchestration.fleetHostResourceHistory',
+    access: { kind: 'reads', targets: {} },
+    permission: 'workspace',
+    share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
+    params: FleetHostResourceHistoryParams,
+    handler: async (params, { runtime }) => {
+      await requireFleetOn(runtime)
+      const [{ fleetHostId }, { readFleetHostResourceHistory }] = await Promise.all([
+        import('../../../orchestration/fleet-dashboard/fleet-owner-gate'),
+        import('../../../orchestration/fleet-dashboard/fleet-host-resource-history')
+      ])
+      return readFleetHostResourceHistory(await fleetHostId(runtime, params.host))
     }
   }),
   // Free up space on one host: scanned there when a person opens it, applied one candidate at a time.
