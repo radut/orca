@@ -9,20 +9,20 @@ describe('mergeLaunchEnv', () => {
       GIT_CONFIG_VALUE_0: '/guard/hooks',
       TMPDIR: '/guard/tmp'
     }
-    const relay = {
+    const gateway = {
       GIT_CONFIG_COUNT: '2',
-      GIT_CONFIG_KEY_0: 'url.https://relay/.insteadOf',
+      GIT_CONFIG_KEY_0: 'url.https://gateway/.insteadOf',
       GIT_CONFIG_VALUE_0: 'https://forge/',
       GIT_CONFIG_KEY_1: 'http.extraHeader',
       GIT_CONFIG_VALUE_1: 'Authorization: x',
-      TMPDIR: '/relay/tmp'
+      TMPDIR: '/gateway/tmp'
     }
-    expect(mergeLaunchEnv(guard, relay)).toEqual({
-      TMPDIR: '/relay/tmp',
+    expect(mergeLaunchEnv(guard, gateway)).toEqual({
+      TMPDIR: '/gateway/tmp',
       GIT_CONFIG_COUNT: '3',
       GIT_CONFIG_KEY_0: 'core.hooksPath',
       GIT_CONFIG_VALUE_0: '/guard/hooks',
-      GIT_CONFIG_KEY_1: 'url.https://relay/.insteadOf',
+      GIT_CONFIG_KEY_1: 'url.https://gateway/.insteadOf',
       GIT_CONFIG_VALUE_1: 'https://forge/',
       GIT_CONFIG_KEY_2: 'http.extraHeader',
       GIT_CONFIG_VALUE_2: 'Authorization: x'
