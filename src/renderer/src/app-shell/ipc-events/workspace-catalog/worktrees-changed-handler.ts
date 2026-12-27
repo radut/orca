@@ -184,16 +184,7 @@ async function refetchRepoWorktrees(
   options: WorktreeChangeOwner | undefined
 ): Promise<void> {
   const executionHostId = options?.executionHostId
-  await useAppStore
-    .getState()
-    .fetchWorktrees(
-      repoId,
-      options?.forceLocalOwner
-        ? { forceLocalOwner: true, forceFresh: true }
-        : executionHostId
-          ? { executionHostId, suppressRemoteLineageRefresh: true, forceFresh: true }
-          : { forceFresh: true }
-    )
+  const state = useAppStore.getState()
   const owner = parseExecutionHostId(executionHostId)
   const lineageStaysFresh =
     options?.sortOrderOnly === true &&
@@ -201,17 +192,28 @@ async function refetchRepoWorktrees(
     !renamed &&
     !options.forceLocalOwner &&
     isRemoteWorktreeLineageFresh(useAppStore.getState, owner.environmentId)
-  if (!lineageStaysFresh) {
-    await useAppStore
-      .getState()
-      .fetchWorktreeLineage(
+  // Both start now: the fresh listing must not wait (a later caller would join the pre-change
+  // one), and lineage arrives with it so a new child nests under its parent from its first render.
+  const lineage = lineageStaysFresh
+    ? Promise.resolve()
+    : state.fetchWorktreeLineage(
         options?.forceLocalOwner
           ? { forceLocalOwner: true }
           : executionHostId
             ? { executionHostId }
             : undefined
       )
-  }
+  await Promise.all([
+    lineage,
+    state.fetchWorktrees(
+      repoId,
+      options?.forceLocalOwner
+        ? { forceLocalOwner: true, forceFresh: true }
+        : executionHostId
+          ? { executionHostId, suppressRemoteLineageRefresh: true, forceFresh: true }
+          : { forceFresh: true }
+    )
+  ])
 }
 
 function pruneExpiredRenames(now: number): void {
