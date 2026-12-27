@@ -2,6 +2,8 @@ import { useCallback, useRef, useSyncExternalStore } from 'react'
 import { formatNativeChatDuration } from '#shared/native-chat/transcript/turns/native-chat-turn-status'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import { DATE_TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 import { getSharedNowClock, useNowSnapshot } from '@/lib/window-activity/use-now'
 import type { WorkerDockRowView } from './WorkerDockRow'
 
@@ -91,7 +93,10 @@ export function WorkerDockRowTime({
     visible && at !== null && !elapsed
   )
   return at === null ? null : (
-    <span className="tabular-nums" title={new Date(at).toLocaleString(locale)}>
+    <span
+      className="tabular-nums"
+      title={uiDateTimeFormat(DATE_TIME_NUMERIC, locale).format(new Date(at))}
+    >
       {elapsed ? <DockElapsed startedAt={at} visible={visible} /> : ago}
     </span>
   )
