@@ -202,6 +202,7 @@ export function ResourceUsagePopoverPanel({
               handleKillSession,
               appCollapsed,
               setAppCollapsed,
+              rowMenuActions: controller.rowMenuActions,
               daemonUnreachable,
               hostRecovery:
                 serverEnvironmentId && serverProblem ? (
@@ -232,6 +233,7 @@ export function ResourceUsagePopoverPanel({
               activityStamps={controller.ptyActivityStamps}
               onNavigate={navigateToTab}
               onConfirmEndAll={onConfirmEndAll}
+              onSleepWorkspaces={controller.rowMenuActions.sleepWorkspaces}
             />
           </LocalOnlyGate>
         </TabsContent>

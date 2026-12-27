@@ -10,6 +10,7 @@ import type {
   UnifiedSessionRow
 } from '../workspace-attribution/resource-usage-merge-types'
 import type { SortOption } from './resource-usage-resource-tree'
+import type { ResourceRowMenuActions } from '../session-actions/use-resource-row-menu-actions'
 import { ResourceTree, TeammateSection } from './resource-usage-resource-tree'
 import {
   AppSection,
@@ -44,6 +45,7 @@ export function renderResourceUsagePopoverBody(
     handleKillSession,
     appCollapsed,
     setAppCollapsed,
+    rowMenuActions,
     daemonUnreachable,
     hostRecovery = null
   }: {
@@ -68,6 +70,7 @@ export function renderResourceUsagePopoverBody(
     handleKillSession: (session: UnifiedSessionRow) => void
     appCollapsed: boolean
     setAppCollapsed: Dispatch<SetStateAction<boolean>>
+    rowMenuActions: ResourceRowMenuActions
     daemonUnreachable: boolean
     hostRecovery?: React.ReactNode
   },
@@ -132,6 +135,8 @@ export function renderResourceUsagePopoverBody(
             navigateToTab={navigateToTab}
             onDelete={deleteWorktree}
             onKillSession={handleKillSession}
+            onKillAll={rowMenuActions.handleKillAllSessions}
+            onSleep={rowMenuActions.sleepWorkspaces}
             onOpenChat={openChat}
           />
         )}
@@ -143,6 +148,7 @@ export function renderResourceUsagePopoverBody(
             collapsedWorktrees={collapsedWorktrees}
             toggleWorktree={toggleWorktree}
             onKillSession={handleKillSession}
+            onKillAll={rowMenuActions.handleKillAllSessions}
             onOpenChat={openChat}
           />
         )}
