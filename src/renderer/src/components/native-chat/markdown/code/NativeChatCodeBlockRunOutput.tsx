@@ -2,7 +2,10 @@ import React from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import type { CodeBlockRunState } from '../../../../../../shared/code-block-terminal-run'
+import {
+  CODE_BLOCK_RUN_TOO_LONG,
+  type CodeBlockRunState
+} from '../../../../../../shared/code-block-terminal-run'
 import { NativeChatOutputLinks } from '../../links/NativeChatOutputLinks'
 import { NativeChatCodeBlockRunInput } from './NativeChatCodeBlockRunInput'
 import { AgentTerminalPreview } from '../../../dashboard/terminal-preview/AgentTerminalPreview'
@@ -47,6 +50,12 @@ export function NativeChatCodeBlockRunOutput({
   const live = state.status === 'running' && ptyId !== null
   const keysStayInside = useTerminalKeysStayInside()
   const waiting = state.status === 'running' && state.waiting === true
+  const input = state.status === 'running' ? state.input : undefined
+  // Once shown, the reply row stays mounted past the run's end, so an unsent line or refusal stays.
+  const [replyShown, setReplyShown] = React.useState(false)
+  if (input && !replyShown) {
+    setReplyShown(true)
+  }
   // The terminal opens at a prompt or on Interact and stays until the run ends; plain runs keep the text.
   if (live && waiting && !opened) {
     setOpened(true)
@@ -74,7 +83,12 @@ export function NativeChatCodeBlockRunOutput({
           ? t('components.native-chat.runTimedOut', 'Stopped after running too long')
           : state.reason === 'closed'
             ? t('components.native-chat.runClosed', 'The terminal closed before it finished')
-            : (state.message ?? t('components.native-chat.runFailed', 'Could not run it'))
+            : state.message === CODE_BLOCK_RUN_TOO_LONG
+              ? t(
+                  'components.native-chat.runTooLong',
+                  'This block is too long to run here; copy it into a terminal'
+                )
+              : (state.message ?? t('components.native-chat.runFailed', 'Could not run it'))
   const failed = state.status === 'failed' || (state.status === 'done' && state.exitCode !== 0)
   const toggleLabel = hidden
     ? t('components.native-chat.runShowOutput', 'Show output')
@@ -128,9 +142,9 @@ export function NativeChatCodeBlockRunOutput({
         </span>
       </div>
       {/* Hidden, not unmounted, while folded: a reply being typed survives the fold. */}
-      {state.status === 'running' && state.input ? (
+      {replyShown ? (
         <div className={cn(hidden && 'hidden')}>
-          <NativeChatCodeBlockRunInput input={state.input} onInteract={live ? interact : null} />
+          <NativeChatCodeBlockRunInput input={input ?? null} onInteract={live ? interact : null} />
         </div>
       ) : null}
     </div>

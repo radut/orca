@@ -2819,6 +2819,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'terminal.codeBlockRunStarted': { phone: 'execution-host', teammate: 'refused' },
   'terminal.codeBlockRunSupport': { phone: 'execution-host', teammate: 'refused' },
   'terminal.create': {
     phone: 'execution-host',

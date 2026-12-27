@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process'
 import { describe, expect, it, vi } from 'vitest'
+import { TYPED_STARTUP_LINE_PROMPT_BUDGET_BYTES } from './shell/launch/startup-command-submission'
 import {
+  CODE_BLOCK_RUN_SCRIPT_ENV,
   codeBlockRunCommand,
   codeBlockRunOutput,
   runCodeBlockScript,
@@ -48,7 +50,8 @@ describe('runCodeBlockScript', () => {
       const mark = `__orca_run_${'a'.repeat(32)}`
       const replies: Record<string, unknown> = {
         'terminal.runCodeBlock': { terminal: { handle: 'term-1' }, mark },
-        // Still running and quiet: neither mark is in the window, and the host dropped lines unread.
+        // The host saw the start mark in the stream; the read window holds neither mark.
+        'terminal.codeBlockRunStarted': { started: true },
         'terminal.read': {
           terminal: {
             tail: ['line 999', 'line 1000'],
@@ -82,6 +85,7 @@ describe('runCodeBlockScript', () => {
 })
 
 describe('runCodeBlockScript before the block starts', () => {
+  // Startup output overflowed the host's buffer: a truncated read is no proof the wrapper started.
   it('offers no Stop, reply or terminal until the start mark shows, past long startup output', async () => {
     vi.useFakeTimers()
     try {
@@ -92,7 +96,9 @@ describe('runCodeBlockScript before the block starts', () => {
           JSON.stringify(
             method === 'terminal.runCodeBlock'
               ? { terminal: { handle: 'term-1', ptyId: 'pty-1' }, mark }
-              : { terminal: { tail, status: 'running', truncated: false, limited: true } }
+              : method === 'terminal.codeBlockRunStarted'
+                ? { started: false }
+                : { terminal: { tail, status: 'running', truncated: true, limited: true } }
           )
         )
       const states: CodeBlockRunState[] = []
@@ -117,13 +123,29 @@ describe('runCodeBlockScript before the block starts', () => {
   })
 })
 
+// The run's shell gets the block as the host passes it, in the environment.
+function runInSh(command: string, script: string): string[] {
+  const env = { ...process.env, [CODE_BLOCK_RUN_SCRIPT_ENV]: script }
+  return execFileSync('sh', ['-c', command], { encoding: 'utf8', env }).split('\n')
+}
+
 describe.skipIf(process.platform === 'win32')('codeBlockRunCommand', () => {
+  it('types a line inside the canonical-mode budget however long the block is', () => {
+    const script = Array.from({ length: 200 }, (_, i) => `echo line ${i}`).join('\n')
+    const command = codeBlockRunCommand({ script, shell: 'sh' }, MARK)
+    expect(new TextEncoder().encode(command).byteLength).toBeLessThanOrEqual(
+      TYPED_STARTUP_LINE_PROMPT_BUDGET_BYTES
+    )
+    const { output, exitCode } = codeBlockRunOutput(runInSh(command, script), MARK)
+    expect(exitCode).toBe(0)
+    expect(output.split('\n').at(-1)).toBe('line 199')
+  })
+
   it('runs the block as written and reports its exit, even when it calls exit', () => {
     const script = "printf '%s\\n' \"a\\\\b c'd\"\nprintf 'x\\ty\\n' | od -c | head -1\nexit 3"
     const command = codeBlockRunCommand({ script, shell: 'sh' }, MARK)
     expect(command).not.toMatch(/[\t\n]/)
-    const lines = execFileSync('sh', ['-c', `${command}; true`], { encoding: 'utf8' }).split('\n')
-    const { output, exitCode } = codeBlockRunOutput(lines, MARK)
+    const { output, exitCode } = codeBlockRunOutput(runInSh(`${command}; true`, script), MARK)
     expect(exitCode).toBe(3)
     expect(output.split('\n')[0]).toBe("a\\b c'd")
     expect(output).toContain('x  \\t   y')
@@ -133,7 +155,6 @@ describe.skipIf(process.platform === 'win32')('codeBlockRunCommand', () => {
     const script = "printf '%s\\n' 'a\tb'\ncat <<'EOF'\n\tindented\nEOF"
     const command = codeBlockRunCommand({ script, shell: 'sh' }, MARK)
     expect(command).not.toMatch(/[\t\n]/)
-    const lines = execFileSync('sh', ['-c', command], { encoding: 'utf8' }).split('\n')
-    expect(codeBlockRunOutput(lines, MARK).output).toBe('a\tb\n\tindented')
+    expect(codeBlockRunOutput(runInSh(command, script), MARK).output).toBe('a\tb\n\tindented')
   })
 })
