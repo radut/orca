@@ -1,14 +1,12 @@
 import type { AppState } from '@/store/types'
-import { getAgentStatusEpochNow } from '@/lib/agent-status/evidence/agent-status-epoch-clock'
-import { getTabIdToWorktreeId } from '@/lib/workspace/tabs/tab-worktree-index'
+import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
-import { isFreshNonDoneAgentStatus } from '../../../../../shared/agent-status/contracts/agent-status-freshness'
-import { resolveAgentStatusWorktreeId } from '../../../../../shared/agent-status/identity/agent-status-worktree-attribution'
+import { parseAgentStatusPaneIdentity } from '../../../../../shared/agent-status/identity/agent-status-worktree-attribution'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
 function hostOfWorktree(state: AppState, worktreeId: string | null): ExecutionHostId {
@@ -31,18 +29,31 @@ export function usageHostTarget(hostId: ExecutionHostId | null): RuntimeClientTa
     : { kind: 'local' }
 }
 
-/** Agents working now in this client's workspaces on that host. */
-export function countLiveAgentsOnHost(state: AppState, hostId: ExecutionHostId): number {
-  const now = getAgentStatusEpochNow(state.agentStatusEpoch)
-  const worktreeIdByTabId = getTabIdToWorktreeId(state.tabsByWorktree)
-  let count = 0
+/** Agents in this client's open tabs on that host whose tab opened since local midnight. */
+export function countAgentsStartedTodayOnHost(
+  state: AppState,
+  hostId: ExecutionHostId,
+  nowMs = Date.now()
+): number {
+  const midnight = new Date(nowMs)
+  midnight.setHours(0, 0, 0, 0)
+  const since = midnight.getTime()
+  const agentTabIds = new Set<string>()
   for (const entry of state.agentStatusByPaneKey.values()) {
-    if (!isFreshNonDoneAgentStatus(entry, now)) {
+    const tabId = parseAgentStatusPaneIdentity(entry.paneKey)?.tabId
+    if (tabId) {
+      agentTabIds.add(tabId)
+    }
+  }
+  let count = 0
+  for (const [worktreeId, tabs] of ownWorkspaceEntries(state.tabsByWorktree)) {
+    if (hostOfWorktree(state, worktreeId) !== hostId) {
       continue
     }
-    const worktreeId = resolveAgentStatusWorktreeId(entry, worktreeIdByTabId)
-    if (worktreeId && hostOfWorktree(state, worktreeId) === hostId) {
-      count++
+    for (const tab of tabs) {
+      if (tab.createdAt >= since && agentTabIds.has(tab.id)) {
+        count++
+      }
     }
   }
   return count
