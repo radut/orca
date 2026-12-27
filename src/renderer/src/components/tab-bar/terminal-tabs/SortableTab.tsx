@@ -347,7 +347,7 @@ export default function SortableTab({
             }
           }}
         >
-          <TabShortcutDigitBadge tabId={tab.id} />
+          <TabShortcutDigitBadge tabId={dragData.unifiedTabId} />
           {isEditing || menuOpen ? (
             tabRoot
           ) : (
