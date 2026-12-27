@@ -13,12 +13,17 @@ export class ResumableTerminalUsageLimit extends TerminalUsageLimit {
   protected override async handle(
     ...args: Parameters<TerminalUsageLimit['handle']>
   ): Promise<TerminalLimitSwitchOutcome> {
-    const [row, adapter, limit] = args
+    const [row, adapter, limit, , , entry] = args
     const terminal = adapter.terminal
     const pane = terminal?.paneForKey
       ? terminal.paneForKey(row.paneKey)
       : (await terminal?.panes().catch(() => []))?.find((c) => c.paneKey === row.paneKey)
-    const pinned = pane && workspacePinnedOutcome(adapter, pane.pty, limit)
+    // A pane restarted since the limit is not the one that reached it, so its account isn't spent.
+    const samePane =
+      !entry.superseded &&
+      this.deps.readHookRow(row.paneKey)?.stateStartedAt === entry.stateStartedAt
+    const spent = samePane ? { turnEndedAt: entry.turnEndedAt, now: this.deps.now() } : undefined
+    const pinned = pane && workspacePinnedOutcome(adapter, pane, limit, spent)
     return pinned || super.handle(...args)
   }
 
