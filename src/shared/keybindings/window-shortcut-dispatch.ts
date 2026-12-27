@@ -11,7 +11,10 @@ export type WindowShortcutDispatchContext = {
   isAutoRepeat: boolean
   floatingTerminalInputFocused: boolean
   floatingPanelFocused: boolean
-  voice: Pick<VoiceSettings, 'enabled' | 'dictationMode' | 'dictationHoldToRecord'> | undefined
+  voice:
+    | (Pick<VoiceSettings, 'enabled' | 'dictationMode' | 'dictationHoldToRecord'> &
+        Partial<Pick<VoiceSettings, 'control'>>)
+    | undefined
 }
 
 /** Shared by every window router so a resolved chord behaves the same wherever it was caught. */
@@ -52,6 +55,16 @@ export function resolveWindowShortcutDispatch(
       return 'pass'
     }
     return isAutoRepeat ? 'consume' : 'dispatch'
+  }
+
+  // The control toggle is renderer-owned (its bus decides start vs stop); main only gates the flag.
+  if (action.type === 'voiceControlToggle') {
+    if (context.voice?.control?.enabled !== true) {
+      return 'pass'
+    }
+    if (isAutoRepeat) {
+      return 'consume'
+    }
   }
 
   if (
