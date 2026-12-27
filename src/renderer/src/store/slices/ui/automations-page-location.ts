@@ -8,6 +8,7 @@ export type AutomationRunPageOrigin = 'runs' | 'automation' | 'automationRuns'
 export type AutomationsPageLocation =
   | { page: 'list' }
   | { page: 'runs' }
+  | { page: 'flows' }
   | { page: 'detail'; automationId: string; hostId?: ExecutionHostId }
   | { page: 'automationRuns'; automationId: string; hostId?: ExecutionHostId }
   | {
@@ -36,6 +37,7 @@ export function automationsPageLocationKey(location: AutomationsPageLocation): s
   switch (location.page) {
     case 'list':
     case 'runs':
+    case 'flows':
       return location.page
     case 'detail':
     case 'automationRuns':

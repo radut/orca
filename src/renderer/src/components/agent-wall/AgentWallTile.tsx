@@ -6,7 +6,7 @@ import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'
 
-export type AgentWallTileState = 'attention' | 'working' | 'done' | 'idle'
+export type AgentWallTileState = 'attention' | 'working' | 'done' | 'idle' | 'failed'
 
 /** Plain props only, so any surface (the wall, a flow's steps) can draw an agent summary. */
 export type AgentWallTileProps = {
@@ -17,6 +17,8 @@ export type AgentWallTileProps = {
   /** Workspace and project, already joined. */
   context?: string
   state: AgentWallTileState
+  /** Overrides the state's own label, e.g. a flow step's "Skipped". */
+  stateLabel?: string
   /** Precise glyph state; defaults to one derived from `state`. */
   dotState?: AgentDotState
   /** Bold title and a filled dot for a change the user has not looked at. */
@@ -40,7 +42,8 @@ const DEFAULT_DOT: Record<AgentWallTileState, AgentDotState> = {
   attention: 'waiting',
   working: 'working',
   done: 'done',
-  idle: 'idle'
+  idle: 'idle',
+  failed: 'failed'
 }
 
 export function useAgentWallStateLabel(): (state: AgentWallTileState) => string {
@@ -55,6 +58,8 @@ export function useAgentWallStateLabel(): (state: AgentWallTileState) => string 
         return t('agentWall.state.done', 'Finished')
       case 'idle':
         return t('agentWall.state.idle', 'Idle')
+      case 'failed':
+        return t('agentWall.state.failed', 'Failed')
     }
   }
 }
@@ -65,6 +70,7 @@ export const AgentWallTile = memo(function AgentWallTile({
   title,
   context,
   state,
+  stateLabel: stateLabelOverride,
   dotState,
   unread,
   ask,
@@ -77,7 +83,8 @@ export const AgentWallTile = memo(function AgentWallTile({
   className
 }: AgentWallTileProps): React.JSX.Element {
   const t = useTranslate()
-  const stateLabel = useAgentWallStateLabel()(state)
+  const defaultStateLabel = useAgentWallStateLabel()(state)
+  const stateLabel = stateLabelOverride ?? defaultStateLabel
   return (
     <button
       type="button"
@@ -93,7 +100,9 @@ export const AgentWallTile = memo(function AgentWallTile({
           ? 'border-agent-question/40 bg-agent-question/[0.06] hover:border-agent-question/60 hover:bg-agent-question/10'
           : state === 'done'
             ? 'border-emerald-500/40 bg-emerald-500/[0.06] hover:border-emerald-500/60 hover:bg-emerald-500/10'
-            : 'border-border/60 bg-card hover:border-border hover:bg-accent/40',
+            : state === 'failed'
+              ? 'border-destructive/40 bg-destructive/[0.06] hover:border-destructive/60 hover:bg-destructive/10'
+              : 'border-border/60 bg-card hover:border-border hover:bg-accent/40',
         className
       )}
     >
