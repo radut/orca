@@ -9,9 +9,7 @@ import { nativeChatBotCard } from '../../native-chat-bot-cards'
 import { nativeChatSwitchNoticeText } from './native-chat-switch-notice-text'
 import { NativeChatPermissionNextMessageRow } from './NativeChatPermissionNextMessageRow'
 import { AlertCircle, AlertTriangle, Globe, Info, Notebook } from 'lucide-react'
-import { NativeChatForkedFromRow } from './NativeChatForkedFromRow'
-import { NativeChatHarnessSwitchedRow } from './NativeChatHarnessSwitchedRow'
-import { NativeChatAutomaticSwitchRow } from '../reasoning/NativeChatSwitchingAccountsLine'
+import { nativeChatSessionChangeNoticeRow } from './native-chat-session-change-notice-row'
 import { NativeChatAutoReviewDenialRow } from './NativeChatAutoReviewDenialRow'
 import { NativeChatPullRequestEventLine } from './NativeChatPullRequestEventLine'
 import { NativeChatEventRow } from '../events/NativeChatEventRow'
@@ -126,14 +124,9 @@ export function NativeChatNoticeRow({
     )
   }
   const look = nativeChatNoticeLook(block, messageId)
-  if (look.kind === 'forked-from') {
-    return <NativeChatForkedFromRow look={look} />
-  }
-  if (look.kind === 'harness-switched') {
-    return <NativeChatHarnessSwitchedRow look={look} />
-  }
-  if (look.kind === 'automatic-switch') {
-    return <NativeChatAutomaticSwitchRow look={look} />
+  const sessionChangeRow = nativeChatSessionChangeNoticeRow(look)
+  if (sessionChangeRow) {
+    return sessionChangeRow
   }
   if (look.kind === 'divider') {
     return (
