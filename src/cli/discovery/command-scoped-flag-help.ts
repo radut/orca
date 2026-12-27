@@ -212,6 +212,10 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     'allow-failed-archive-hook':
       '--allow-failed-archive-hook Remove anyway after the archive hook failed (requires --run-hooks)'
   },
+  'worktree move': {
+    force:
+      '--force                Move chats that are in a turn: the turn is cut and the agent resumes there'
+  },
   'worktree set': {
     unread: '--unread               Mark the workspace unread in the sidebar',
     read: '--read                 Mark the workspace read, clearing the unread dot'

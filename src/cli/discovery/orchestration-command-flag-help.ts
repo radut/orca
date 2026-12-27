@@ -37,6 +37,10 @@ export const ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP: Record<string, Record<strin
     removed: '--removed              List the Tasks, Dispatches and workers removed from this Run',
     cursor: '--cursor <cursor>      Cursor printed by the previous page of removed work'
   },
+  'orchestration host-remove': {
+    force:
+      '--force                Remove with its workers; refused from the CLI (use the Orca app or a paired phone)'
+  },
   'orchestration worker-move': {
     force:
       '--force                Move now: cut the turn in progress instead of waiting for it to end'
