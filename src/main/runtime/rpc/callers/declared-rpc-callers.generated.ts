@@ -1287,6 +1287,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'ownOrShownHostPage' }
   },
+  'chatHeartbeat.list': { phone: 'execution-host', teammate: 'refused' },
+  'chatHeartbeat.set': { phone: 'execution-host', teammate: 'refused' },
   'clientWrite.answer': { phone: 'execution-host', teammate: 'refused' },
   'clipboard.abortImageUpload': {
     phone: 'execution-host',
