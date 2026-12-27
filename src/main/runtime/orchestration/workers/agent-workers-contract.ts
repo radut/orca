@@ -99,7 +99,7 @@ export type AgentWorkersDeps = {
   >
   usageLimits: Late<AgentUsageLimits, 'terminalUsageLimit' | 'terminalLimitResumes'>
   ingestion: Late<PtyOutputIngestion, 'applyTrackedPtyTitle' | 'clearAgentTitleAtShell'>
-  chatAgentWatchdog: Late<ChatAgentWatch, 'noteWorkerAgentExit'>
+  chatAgentWatchdog: Late<ChatAgentWatch, 'beforeWorkerAgentExit'>
 }
 
 /** What the runtime service offers its callers from here. */

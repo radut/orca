@@ -169,8 +169,10 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
     this.suspensions.noteCommandStarted(ptyId)
   }
 
-  noteWorkerAgentExit(paneKey: string, endedProcess?: AgentProcessIdentity): void {
-    this.suspensions.noteWorkerAgentExit(paneKey, endedProcess)
+  beforeWorkerAgentExit(paneKey: string): (endedProcess?: AgentProcessIdentity) => void {
+    const endedSession = this.suspensions.paneConversation(paneKey)
+    return (endedProcess) =>
+      this.suspensions.noteWorkerAgentExit(paneKey, endedProcess, endedSession)
   }
 
   notePtyExit(ptyId: string): void {
