@@ -19,6 +19,7 @@ export const REVIEW_COMMAND_SPECS: CommandSpec[] = [
       'worktree',
       'no-wait'
     ],
+    booleanFlags: ['supersede', 'skip-if-same-diff', 'no-wait'],
     notes: [
       'Reviewers run headless on the host that owns the workspace: claude (Claude Code), codex (Codex), coderabbit (CodeRabbit CLI), or custom:<id> from Settings. `orca review reviewers` lists what is installed there.',
       'Without --reviewer, every installed one of claude and codex runs.',
@@ -40,6 +41,7 @@ export const REVIEW_COMMAND_SPECS: CommandSpec[] = [
     usage:
       'orca review findings [--run <run-id>] [--reviewer <id>] [--origin <label>] [--include-sent] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'run', 'reviewer', 'origin', 'include-sent', 'worktree'],
+    booleanFlags: ['include-sent'],
     notes: [
       'Each finding is a diff note with a stable id, file, line range, body and its aiReview tag (reviewer, severity, title, run, origin).',
       'Findings already sent to an agent are left out unless --include-sent.'
@@ -52,6 +54,7 @@ export const REVIEW_COMMAND_SPECS: CommandSpec[] = [
     usage:
       'orca review auto [--enable | --disable] [--reviewer claude,codex] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'enable', 'disable', 'reviewer', 'worktree'],
+    booleanFlags: ['enable', 'disable'],
     notes: [
       'The opt-in is stored on the host that owns the workspace; the automatic trigger reads it. Without --enable or --disable it prints the current setting.'
     ],
