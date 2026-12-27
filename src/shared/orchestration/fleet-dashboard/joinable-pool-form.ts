@@ -1,6 +1,13 @@
 import type { HostTrustTier } from '../hosts/host-registry-contract'
-import type { JoinablePoolInput } from '../worker-join/worker-join-contract'
+import type { JoinablePool, JoinablePoolInput } from '../worker-join/worker-join-contract'
 import { JoinablePoolInputSchema } from '../worker-join/worker-join-params'
+import {
+  DEFAULT_ON_DEMAND_SETTINGS,
+  RECOMMENDED_POD_SIZE,
+  onDemandSettings,
+  poolMode,
+  type JoinablePoolMode
+} from '../worker-join/pool-on-demand-settings'
 
 /** Pod sizes the dialog offers; any field stays editable after picking one. */
 export const POD_SIZE_PRESETS = {
@@ -14,6 +21,8 @@ export const POD_SIZE_KEYS: readonly PodSizePreset[] = ['small', 'medium', 'larg
 /** The Create joinable pool form as typed: text fields stay text until submit. */
 export type JoinablePoolForm = {
   name: string
+  /** on-demand (new pools): a pod per worker; fixed: a StatefulSet of maxMembers pods. */
+  mode: JoinablePoolMode
   /** Pods the chart runs; each joins as one worker host (one seat). */
   maxMembers: string
   cpu: string
@@ -28,14 +37,37 @@ export type JoinablePoolForm = {
   persistentStorage: boolean
   storageClass: string
   storageGib: string
+  /** Pod disk (GiB); on-demand pods ask for it as ephemeral storage. */
+  diskGib: string
+  /** on-demand: warm pods kept ready, and pods at once. */
+  minIdle: string
+  maxPods: string
+  /** on-demand: the largest pod one start may ask for; empty: no cap. */
+  maxCpu: string
+  maxMemoryGib: string
+  maxDiskGib: string
+  /** on-demand: caps on all pods together; empty: none. */
+  totalCpu: string
+  totalMemoryGib: string
+  idleTimeoutMinutes: string
 }
 
 /** The recommended values every field starts with; image is the coordinator's worker image. */
 export function joinablePoolFormDefaults(workerImage: string | null): JoinablePoolForm {
   return {
     name: '',
+    mode: 'on-demand',
     maxMembers: '3',
     ...POD_SIZE_PRESETS.medium,
+    diskGib: String(RECOMMENDED_POD_SIZE.ephemeralMib / 1024),
+    minIdle: String(DEFAULT_ON_DEMAND_SETTINGS.minIdle),
+    maxPods: String(DEFAULT_ON_DEMAND_SETTINGS.maxPods),
+    maxCpu: '',
+    maxMemoryGib: '',
+    maxDiskGib: '',
+    totalCpu: '',
+    totalMemoryGib: '',
+    idleTimeoutMinutes: String(DEFAULT_ON_DEMAND_SETTINGS.idleTimeoutMinutes),
     image: workerImage ?? '',
     namespace: '',
     labels: '',
@@ -80,6 +112,76 @@ export function workerImageVersionMismatch(
 
 const MIB_PER_GIB = 1024
 
+const gib = (mib: number): string => String(Math.round((mib / MIB_PER_GIB) * 100) / 100)
+
+/** An existing pool as the edit form shows it. */
+export function joinablePoolFormOf(pool: JoinablePool): JoinablePoolForm {
+  const onDemand = onDemandSettings(pool)
+  return {
+    name: pool.name,
+    mode: poolMode(pool),
+    maxMembers: String(pool.maxMembers),
+    cpu: String(pool.size.cpu),
+    memoryGib: gib(pool.size.memoryMib),
+    image: pool.image,
+    namespace: pool.namespace,
+    labels: Object.entries(pool.labels)
+      .map(([k, v]) => `${k}=${v}`)
+      .join(', '),
+    trust: pool.trust,
+    agentsPerPod: pool.memberMaxWorkers === null ? '' : String(pool.memberMaxWorkers),
+    persistentStorage: pool.persistentStorage ?? true,
+    storageClass: pool.storageClass ?? '',
+    storageGib: String(pool.storageGib),
+    diskGib: pool.size.ephemeralMib ? gib(pool.size.ephemeralMib) : '',
+    minIdle: String(onDemand.minIdle),
+    maxPods: String(onDemand.maxPods),
+    maxCpu: onDemand.maxSize ? String(onDemand.maxSize.cpu) : '',
+    maxMemoryGib: onDemand.maxSize ? gib(onDemand.maxSize.memoryMib) : '',
+    maxDiskGib: onDemand.maxSize?.ephemeralMib ? gib(onDemand.maxSize.ephemeralMib) : '',
+    totalCpu: onDemand.totalCpu === null ? '' : String(onDemand.totalCpu),
+    totalMemoryGib: onDemand.totalMemoryMib === null ? '' : gib(onDemand.totalMemoryMib),
+    idleTimeoutMinutes: String(onDemand.idleTimeoutMinutes)
+  }
+}
+
+/** What saving an edit does: live settings apply now, chart values need `helm upgrade`. */
+export function joinablePoolEditImpact(
+  before: JoinablePool,
+  after: JoinablePoolInput
+): { live: boolean; helm: boolean } {
+  const chartKeys = [
+    'image',
+    'persistentStorage',
+    'storageClass',
+    'storageGib',
+    'managerCpu',
+    'managerMemoryMib',
+    'networkPolicy'
+  ] as const
+  const helm =
+    chartKeys.some((k) => JSON.stringify(before[k] ?? null) !== JSON.stringify(after[k] ?? null)) ||
+    (poolMode(before) === 'fixed' &&
+      (before.maxMembers !== after.maxMembers ||
+        JSON.stringify(before.size) !== JSON.stringify(after.size)))
+  const liveKeys = [
+    'onDemand',
+    'size',
+    'labels',
+    'trust',
+    'accepts',
+    'memberMaxWorkers',
+    'maxMembers'
+  ] as const
+  const live = liveKeys.some(
+    (k) => JSON.stringify(before[k] ?? null) !== JSON.stringify(after[k] ?? null)
+  )
+  return { live, helm }
+}
+
+const optionalNumber = (text: string): number | null => (text.trim() === '' ? null : Number(text))
+const mibOf = (gibText: string): number => Math.round(Number(gibText) * MIB_PER_GIB)
+
 /** "a=b, c=d" -> { a: 'b', c: 'd' }; null when an entry has no `=`. */
 function readLabels(text: string): Record<string, string> | null {
   const entries = text
@@ -107,16 +209,40 @@ export function readJoinablePoolForm(
   }
   const agents = form.agentsPerPod.trim()
   const name = form.name.trim()
+  const onDemand = form.mode === 'on-demand'
+  const maxCpu = optionalNumber(form.maxCpu)
+  const maxMemory = optionalNumber(form.maxMemoryGib)
+  const totalMemory = optionalNumber(form.totalMemoryGib)
   const parsed = JoinablePoolInputSchema.safeParse({
     name,
-    maxMembers: Number(form.maxMembers),
+    mode: form.mode,
+    maxMembers: onDemand ? Math.min(64, Number(form.maxPods)) : Number(form.maxMembers),
+    ...(onDemand
+      ? {
+          onDemand: {
+            minIdle: Number(form.minIdle),
+            maxPods: Number(form.maxPods),
+            maxSize:
+              maxCpu === null && maxMemory === null
+                ? null
+                : {
+                    cpu: maxCpu ?? 64,
+                    memoryMib: maxMemory === null ? 262_144 : Math.round(maxMemory * MIB_PER_GIB),
+                    ephemeralMib: form.maxDiskGib.trim() ? mibOf(form.maxDiskGib) : 0
+                  },
+            totalCpu: optionalNumber(form.totalCpu),
+            totalMemoryMib: totalMemory === null ? null : Math.round(totalMemory * MIB_PER_GIB),
+            idleTimeoutMinutes: Number(form.idleTimeoutMinutes)
+          }
+        }
+      : {}),
     memberMaxWorkers: agents === '' || agents.toLowerCase() === 'auto' ? null : Number(agents),
     labels,
     trust: form.trust,
     size: {
       cpu: Number(form.cpu),
       memoryMib: Math.round(Number(form.memoryGib) * MIB_PER_GIB),
-      ephemeralMib: 0
+      ephemeralMib: form.diskGib.trim() ? mibOf(form.diskGib) : 0
     },
     image: form.image.trim(),
     namespace: form.namespace.trim() || name,
@@ -125,7 +251,9 @@ export function readJoinablePoolForm(
     storageGib: form.persistentStorage ? Number(form.storageGib) : 20
   })
   if (!parsed.success) {
-    return { ok: false, field: String(parsed.error.issues[0]?.path[0] ?? 'pool') }
+    const path = parsed.error.issues[0]?.path ?? []
+    // Nested on-demand settings name their own field (minIdle, maxPods, ...).
+    return { ok: false, field: String((path[0] === 'onDemand' ? path[1] : path[0]) ?? 'pool') }
   }
   return { ok: true, pool: parsed.data }
 }
