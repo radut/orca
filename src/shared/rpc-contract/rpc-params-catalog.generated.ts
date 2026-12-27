@@ -1044,6 +1044,7 @@ import {
   WorkspaceArchiveSealParams,
   WorkspaceArchiveSettleParams,
   WorkspaceMoveDescribeParams,
+  WorkspaceMoveOriginParams,
   WorkspaceMoveParams,
   WorkspaceMovePrecheckParams
 } from './orchestration/orchestration-workspace-move-params'
@@ -2755,6 +2756,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workspaceArchiveSettle': WorkspaceArchiveSettleParams,
   'orchestration.workspaceMove': WorkspaceMoveParams,
   'orchestration.workspaceMoveDescribe': WorkspaceMoveDescribeParams,
+  'orchestration.workspaceMoveOrigin': WorkspaceMoveOriginParams,
   'orchestration.workspaceMovePrecheck': WorkspaceMovePrecheckParams,
   'pairedServerAsks.decide': PairedServerAskDecideParams,
   'pairedServerAsks.list': PairedServerAskListParams,
