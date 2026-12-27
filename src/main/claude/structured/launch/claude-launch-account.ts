@@ -12,7 +12,10 @@ import {
   claudeProfileSetupFailed
 } from '../../../claude-accounts/profiles/routing/claude-profile-launch-errors'
 import { isClaudeFolderLoginForAccount } from '../../../claude-accounts/selection/observed-claude-managed-login'
-import { launchAccountFencedError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
+import {
+  AgentSessionPreSpawnError,
+  launchAccountFencedError
+} from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { validAccountId } from '../../../runtime/agent-session/records/agent-session-account-move'
 import type { TargetAccount } from '../../../runtime/agent-session/launch/structured-agent-account-route'
 import type { StructuredAgentLaunchBasis } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
@@ -42,7 +45,6 @@ export {
   withClaudeLaunchAccountPin,
   type ClaudeLaunchPinTarget
 } from './claude-launch-account-pin'
-import { AgentSessionPreSpawnError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 
 /** A WSL host has no local router; its desktop sends the profile pointer for every account choice. */
 export async function followsDesktopClaudeSelection(
