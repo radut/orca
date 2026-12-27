@@ -13,6 +13,7 @@ import type {
 } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import {
   fleetAge,
+  fleetHostLastSeenAt,
   fleetEventText,
   fleetHostStateLabel,
   fleetHostStateReason
@@ -59,7 +60,7 @@ export function MobileFleetHosts({
                 valueColor={fleetStateColor(colors, host)}
                 subtitle={[
                   t('fleet.host.lastSeen', 'last seen {{age}}', {
-                    age: fleetAge(t, host.lease?.lastSeenAt ?? host.facts?.observedAt, nowMs)
+                    age: fleetAge(t, fleetHostLastSeenAt(host), nowMs)
                   }),
                   t('fleet.host.version', 'Orca {{version}}', {
                     version: host.facts?.appVersion ?? na
