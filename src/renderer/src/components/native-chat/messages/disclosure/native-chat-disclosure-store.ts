@@ -19,6 +19,7 @@ import {
   useNativeChatViewState
 } from '../../pane/ownership/native-chat-view-memory'
 import { subscribeToNothing } from '#shared/collections/subscribe-to-nothing'
+import { NativeChatRunPaneContext } from './native-chat-run-pane-context'
 
 export type NativeChatDisclosureStore = {
   deferToolRunMount?: boolean
@@ -85,9 +86,12 @@ export function useNativeChatDisclosures(
   const [toolRunMeasurements] = useState(() => new Map<string, VirtualItem[]>())
   const [reasoningScroll] = useState(() => new Map<string, NativeChatReasoningScroll>())
   const viewId = useId()
+  const runPane = useContext(NativeChatRunPaneContext)
   const runScope = tab
     ? `${tab.tabId}:${tab.conversation ?? ''}:${memoryKey ?? ''}`
-    : `view:${viewId}:${memoryKey ?? ''}`
+    : runPane
+      ? `pane:${runPane}:${memoryKey ?? ''}`
+      : `view:${viewId}:${memoryKey ?? ''}`
   const write = useCallback(
     (key: string, next: boolean, group?: string) => {
       // A block the reader reopens starts afresh; only a live box and its finished row share a position.
