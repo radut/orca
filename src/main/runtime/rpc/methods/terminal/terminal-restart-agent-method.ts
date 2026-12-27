@@ -9,7 +9,7 @@ import type {
   PaneAgentRestartResult,
   PaneAgentRestartTerminal
 } from '#shared/native-chat/agent-presence/pane-agent-restart-contract'
-import type { ChatAgentWatchdogState } from '../../../../../shared/native-chat/agent-presence/chat-agent-watchdog-policy'
+import type { ChatAgentWatchdogState } from '#shared/native-chat/agent-presence/chat-agent-watchdog-policy'
 
 const PANE_AGENT_RESTART_TIMEOUT_MS = 15_000
 
