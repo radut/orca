@@ -12,10 +12,8 @@ import {
 } from '../environment/structured-agent-shell-environment'
 import { createHostAccountRecovery } from '../installation/account-recovery-turn-feed'
 import { createHostAutomaticSwitchAdapters } from '../installation/automatic-switch-host-adapters'
-import {
-  usageLimitAccountSources,
-  withSavedAccounts
-} from '../installation/usage-limit-account-usage'
+import { usageLimitAccountSources } from '../installation/usage-limit-account-usage'
+import { withSavedAccounts } from '../installation/linked-login-usage-limit-accounts'
 import type { AccountPaneMoves } from './account-pane-moves'
 import { automaticSwitchTerminals } from './automatic-switch-terminals'
 

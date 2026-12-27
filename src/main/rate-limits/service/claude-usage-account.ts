@@ -2,6 +2,7 @@ import type {
   ProviderRateLimits,
   UsageReadingAccount
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { usesLinkedLogin } from '../../agent-logins/agent-login-selection-route'
 import { readUserClaudeConfigDir } from '../../claude-accounts/profiles/claude-profile-paths'
 import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
@@ -137,6 +138,10 @@ export class ClaudeUsageAccount {
   }
 
   usageWithoutOAuth(): ProviderRateLimits {
+    // A linked host login reads usage from its login file, never a live status line.
+    if (this.target.runtime === 'host' && usesLinkedLogin('claude')) {
+      return claudeOAuthUsageDisabledResult()
+    }
     const live = this.liveUsage ? withoutResetWindows(this.liveUsage, Date.now()) : null
     return live?.session || live?.weekly ? live : claudeOAuthUsageDisabledResult()
   }

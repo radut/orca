@@ -90,6 +90,23 @@ export class SelectedAccountRefresh {
     return this.finishAccountChange('codex', outgoingAccountId, same, options?.skipFetch)
   }
 
+  /** A converted login's link moved: read the host's usage again as an account change. */
+  changeLinkedAccount(provider: 'claude' | 'codex'): void {
+    const account = provider === 'claude' ? this.deps.claude : this.deps.codex
+    if (account.target.runtime !== 'host') {
+      return
+    }
+    const reading = this.deps.readings.current[provider]?.usageMetadata?.readingAccount
+    const outgoing = reading?.runtime === 'host' ? reading.accountId : undefined
+    const refresh =
+      provider === 'claude'
+        ? this.changeClaudeAccount(outgoing, this.deps.claude.target)
+        : this.changeCodexAccount(outgoing, this.deps.codex.target)
+    void refresh.catch((error: unknown) =>
+      console.warn('[rate-limits] Could not read usage after a linked account change:', error)
+    )
+  }
+
   async refreshCodexForTarget(
     target?: CodexAccountSelectionTarget,
     explicit = false

@@ -117,6 +117,8 @@ export type TerminalRecords = {
   captureTerminalPaneReader(): PtyPaneOf
   /** Whether a running process holds this pane now: such a pane is attached to, never launched into. */
   hasLiveTerminalForPaneKey(paneKey: string, context?: TerminalIdentityReadContext): boolean
+  /** Whether a live local terminal on this machine runs `agent`, teammates' included. */
+  hasRunningAccountTerminal(agent: 'claude' | 'codex'): boolean
   getLivePtyIdForPaneKey(paneKey: string, context?: TerminalIdentityReadContext): string | null
   /** Arm Command Code from the spawn command; chunks arriving earlier fall back to banner detection. */
   noteTerminalSpawnCommand(ptyId: string, command: string | null | undefined): void

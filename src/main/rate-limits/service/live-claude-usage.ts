@@ -1,3 +1,4 @@
+import { usesLinkedLogin } from '../../agent-logins/agent-login-selection-route'
 import { isSameUsageSlot } from '../../../shared/agent-usage/rate-limits/account-usage-observations'
 import type { ClaudeStatusLineRateLimits } from '../../../shared/agent-usage/rate-limits/claude-statusline-rate-limits'
 import type {
@@ -165,6 +166,10 @@ export class LiveClaudeUsage {
 
   ingest(event: ClaudeStatusLineRateLimits, slot?: LiveUsageAccount): void {
     const { claude, inactiveClaude, readings } = this.deps
+    // The default directory survives a link switch, but an unbound statusline post has no account ID.
+    if (!slot && claude.target.runtime === 'host' && usesLinkedLogin('claude')) {
+      return
+    }
     const login = this.reportedLogin(event, slot)
     if (!login) {
       return
