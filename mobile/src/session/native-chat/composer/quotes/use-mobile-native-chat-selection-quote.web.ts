@@ -1,25 +1,85 @@
 import { useSyncExternalStore } from 'react'
 import { readNativeChatQuotableSelection } from '../../../../../../src/shared/native-chat/input/quotes/native-chat-quote-selection'
 
+// Showing or hiding the tab resizes the transcript, which would move the text under a finger still
+// choosing words; so that waits until no pointer is held and the selection has been still a moment.
+// A shown tab only swaps its one-line text, and clearing the selection hides it at once.
+const SETTLE_MS = 300
+// iOS can hand a touch to its own selection gesture without telling the page it ended.
+const POINTER_STALE_MS = 1000
+
 // Read only when the selection changes, not per render: the text depends on layout, and the tab's
 // own mount can squeeze the transcript to zero height, which blanks it and unmounts the tab again.
 let quote: string | null = null
-let subscriberCount = 0
+let pending: string | null = null
+const pointers = new Set<number>()
+let lastPointerAt = 0
+let timer: ReturnType<typeof setTimeout> | undefined
+const listeners = new Set<() => void>()
+
+function publish(): void {
+  clearTimeout(timer)
+  timer = undefined
+  if (quote !== pending) {
+    quote = pending
+    listeners.forEach((listener) => listener())
+  }
+}
+
+function settle(): void {
+  clearTimeout(timer)
+  const held = pointers.size > 0 && Date.now() - lastPointerAt < POINTER_STALE_MS
+  timer = setTimeout(held ? settle : publish, SETTLE_MS)
+}
+
+function onSelectionChange(): void {
+  pending = readQuote()
+  const cleared = document.getSelection()?.isCollapsed !== false
+  if (cleared || (pending === null) === (quote === null)) {
+    publish()
+  } else {
+    settle()
+  }
+}
+
+function onPointer(event: PointerEvent): void {
+  if (event.type === 'pointerdown') {
+    pointers.add(event.pointerId)
+  } else if (event.type !== 'pointermove') {
+    pointers.delete(event.pointerId)
+  } else if (!pointers.has(event.pointerId)) {
+    return
+  }
+  lastPointerAt = Date.now()
+  if (pending !== quote) {
+    settle()
+  }
+}
+
+const POINTER_EVENTS = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const
 
 function subscribe(onChange: () => void): () => void {
-  const update = () => {
-    quote = readQuote()
-    onChange()
+  listeners.add(onChange)
+  if (listeners.size === 1) {
+    pending = readQuote()
+    publish()
+    document.addEventListener('selectionchange', onSelectionChange)
+    for (const type of POINTER_EVENTS) {
+      document.addEventListener(type, onPointer, { capture: true, passive: true })
+    }
   }
-  subscriberCount += 1
-  update()
-  document.addEventListener('selectionchange', update)
   return () => {
-    document.removeEventListener('selectionchange', update)
-    subscriberCount -= 1
+    listeners.delete(onChange)
     // Unwatched selection changes never reach the cache, so a later mount must not render it.
-    if (subscriberCount === 0) {
-      quote = null
+    if (listeners.size === 0) {
+      document.removeEventListener('selectionchange', onSelectionChange)
+      for (const type of POINTER_EVENTS) {
+        document.removeEventListener(type, onPointer, { capture: true })
+      }
+      clearTimeout(timer)
+      timer = undefined
+      quote = pending = null
+      pointers.clear()
     }
   }
 }
