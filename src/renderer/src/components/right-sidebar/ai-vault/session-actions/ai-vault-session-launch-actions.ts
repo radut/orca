@@ -30,6 +30,7 @@ import { createNonSecureContextUuid } from '../../../../../../shared/identifiers
 import { describeAiVaultResumeFailure } from '@/lib/agent-session/resume/history/ai-vault-resume-refusal'
 import { resumeAiVaultSessionInNewChat } from '@/lib/agent-session/resume/history/ai-vault-session-resume-in-chat-launch'
 import { resolveAiVaultTargetWorkspacePath } from '@/lib/agent-session/resume/history/ai-vault-session-launch-target'
+import { admitAiVaultResumeOfLiveSession } from './ai-vault-live-session-guard'
 import type {
   AiVaultResumeCommandSession,
   AiVaultResumeStartup
@@ -153,13 +154,17 @@ export function useAiVaultSessionLaunchActions({
         return
       }
       pending?.add(key)
-      void prepareStartup(targetId.worktreeId)
-        .then((startup) =>
-          launchAiVaultSessionAndReveal(
+      void admitAiVaultResumeOfLiveSession(session, targetId.worktreeId)
+        .then(async (admitted) => {
+          if (!admitted) {
+            return
+          }
+          const startup = await prepareStartup(targetId.worktreeId)
+          await launchAiVaultSessionAndReveal(
             { agent: session.agent, worktreeId: targetId.worktreeId, ...startup },
             describeFailure
           )
-        )
+        })
         .catch((error: unknown) =>
           notifyAiVaultSessionPreparationFailure(error, session.agent, describeFailure)
         )
