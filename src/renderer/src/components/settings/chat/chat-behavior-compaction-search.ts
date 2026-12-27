@@ -3,6 +3,22 @@ import { searchKeywords } from '../search/settings-search-keywords'
 
 export function getChatBehaviorCompactionEntries() {
   return {
+    autoResurrect: {
+      targetSectionId: 'chat-auto-resurrect',
+      title: translate(
+        'components.settings.nativeChat.autoResurrectTitle',
+        'Bring back stopped chats'
+      ),
+      description: translate(
+        'components.settings.nativeChat.autoResurrectCopy',
+        "When a chat's agent couldn't start or stopped on its own, tries again after 10 seconds, 1 minute, 5 minutes, then every 30 minutes, and resumes the same chat."
+      ),
+      keywords: searchKeywords([
+        ['components.settings.nativeChat.autoResurrectSearchRetry', 'retry'],
+        ['components.settings.nativeChat.autoResurrectSearchResurrect', 'resurrect'],
+        ['components.settings.nativeChat.autoResurrectSearchCrash', 'crash']
+      ])
+    },
     idleCompaction: {
       targetSectionId: 'chat-idle-compaction',
       title: translate(

@@ -42,7 +42,7 @@ import { NativeChatDividerRow } from '../../NativeChatDividerRow'
 import { NativeChatCompactionNotice } from './NativeChatCompactionNotice'
 import { NativeChatHostStatusLine } from './NativeChatHostStatusLine'
 import * as Details from '../diagnostics/NativeChatProviderDetails'
-import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
+import { NativeChatFailureRowActions } from '../../resurrection/NativeChatResurrection'
 import {
   isNativeChatFailureRowResolved,
   isNativeChatSetupFailureKind,
@@ -359,7 +359,7 @@ export function NativeChatNoticeRow({
           <NativeChatInterruptedContinueButton onContinue={orcaStopView.continueNow} />
         ) : null}
       </div>
-      <NativeChatSetupButton failureKind={block.failure?.kind} rowId={messageId} />
+      <NativeChatFailureRowActions failureKind={block.failure?.kind} rowId={messageId} />
       {resolved ? null : <NativeChatNoticeAuthRecovery block={block} agentName={agentName} />}
       {details}
     </div>
