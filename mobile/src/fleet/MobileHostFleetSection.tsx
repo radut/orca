@@ -5,11 +5,11 @@ import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { useHostClient } from '../transport/connection/host-client-hooks'
 import { useOptionalRouteCapability } from '../worktree/execution-hosts/use-route-capability'
-import type { FleetHost } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { fleetHostStateLabel } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import { WORKER_JOIN_CAPABILITY } from '../../../src/shared/orchestration/worker-join/worker-join-contract'
 import { useMobileFleet } from './use-mobile-fleet'
+import { fleetStateColor } from './fleet-state-color'
 
 const PREVIEW_ROWS = 3
 
@@ -71,7 +71,7 @@ function FleetSection({ hostId, navigate }: { hostId: string; navigate: (path: s
             key={host.environmentId}
             title={host.name}
             value={fleetHostStateLabel(t, host)}
-            valueColor={stateColor(colors, host)}
+            valueColor={fleetStateColor(colors, host)}
             onPress={() => navigate(fleetPath)}
           />
         ))}
@@ -83,17 +83,4 @@ function FleetSection({ hostId, navigate }: { hostId: string; navigate: (path: s
       </ListGroup>
     </>
   )
-}
-
-function stateColor(colors: ReturnType<typeof useMobileColors>, host: FleetHost): string {
-  switch (host.leaseState) {
-    case 'live':
-      return colors.statusGreen
-    case 'suspect':
-      return colors.statusAmber
-    case 'lost':
-      return colors.statusRed
-    default:
-      return colors.textSecondary
-  }
 }
