@@ -73,9 +73,9 @@ export type AgentListInput = Readonly<{
   pendingActivity?: Readonly<Record<string, { change: AgentActivityChange; through: number }>>
 }>
 
-/** A read, clear or snooze the phone asked its desktop for. */
+/** A read, clear, snooze or hide the phone asked its desktop for. */
 export type AgentActivityChange = Readonly<
-  { unread: boolean } | { cleared: true } | { setAside: 'snooze' }
+  { unread: boolean } | { cleared: true } | { setAside: 'snooze' | 'hide' }
 >
 
 function keyPart(value: string): string {

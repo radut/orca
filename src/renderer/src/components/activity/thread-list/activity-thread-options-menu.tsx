@@ -1,3 +1,4 @@
+import { ShowHiddenAgentsMenuItem } from './show-hidden-agents-menu-item'
 import React from 'react'
 import { CheckCheck, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -210,9 +211,10 @@ export function ActivityThreadOptionsMenu({
             {t('auto.components.activity.ActivityPrototypePage.showSearch', 'Show search')}
           </DropdownMenuCheckboxItem>
         ) : null}
+        <DropdownMenuSeparator />
+        <ShowHiddenAgentsMenuItem />
         {onMarkAllThreadsRead || onClearCompleted ? (
           <>
-            <DropdownMenuSeparator />
             {onMarkAllThreadsRead ? (
               <DropdownMenuItem onSelect={onMarkAllThreadsRead} disabled={!hasUnreadThreads}>
                 <CheckCheck className="size-3.5 text-muted-foreground" />
