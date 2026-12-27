@@ -3,6 +3,7 @@ import type { RuntimeTerminalWait } from '../../../../shared/terminal/runtime/ru
 import {
   canDismissStartupNotice,
   dismissStartupNotices,
+  waitForOutputOrDelay,
   type AntigravityAnnouncementDismissRuntime
 } from './antigravity-announcement-dismiss'
 
@@ -17,6 +18,7 @@ const ESC_TO_CLOSE = /esc to close/i
 const RULE = /^\s*\u2500{8,}\s*$/
 // The composer's prompt sits at column 0 between two rules; menus indent their `\u276f` options.
 const COMPOSER_PROMPT = /^[\u276f>](?:[\s\u00a0].*)?$/
+const NOT_DRAWN_RECHECK_MS = 500
 
 /** A one-time notice (e.g. "Autocompact now defaults to 400k tokens") whose only footer offers
  *  "Esc to close", which closes it unchanged; never a screen that asks to confirm or cancel. */
@@ -52,39 +54,66 @@ export async function waitPastClaudeStartupNotices(
   wait: (remainingMs: number) => Promise<RuntimeTerminalWait>
 ): Promise<RuntimeTerminalWait> {
   const deadline = Date.now() + timeoutMs
-  const result = await wait(timeoutMs)
+  let result = await wait(timeoutMs)
   if (!CLAUDE_AGENTS.has(agent) || !canDismissStartupNotice(runtime)) {
     return result
   }
-  const ready = await dismissStartupNotices({
-    runtime,
-    handle,
-    ptyId: ptyIdOrNull(runtime, handle),
-    initialResult: result,
-    deadline,
-    signal,
-    waitAgain: wait,
-    agent,
-    shows: hasClaudeStartupNotice,
-    // Each re-wait is checked against the screen again; only a notice-free screen ends the loop.
-    settled: () => false
-  })
-  if (!ready.satisfied) {
-    return ready
+  const ptyId = ptyIdOrNull(runtime, handle)
+  for (;;) {
+    const ready = await dismissStartupNotices({
+      runtime,
+      handle,
+      ptyId,
+      initialResult: result,
+      deadline,
+      signal,
+      waitAgain: wait,
+      agent,
+      shows: hasClaudeStartupNotice,
+      // Each re-wait is checked against the screen again; only a notice-free screen ends the loop.
+      settled: () => false
+    })
+    if (!ready.satisfied) {
+      return ready
+    }
+    const screen = await Promise.resolve()
+      .then(() => runtime.readTerminal(handle, { screen: true }))
+      .catch(() => null)
+    // Only a rendered screen shows what is up now; a stream tail still holds closed dialogs' rows.
+    if (!screen || screen.source !== 'screen' || showsClaudeComposer(screen.tail)) {
+      return ready
+    }
+    const drawn = hasClaudeDrawn(screen.tail)
+    // Why wait: a slow host (a cold pool pod) still shows only the launch line after idle settles.
+    if (drawn || !(await waitForClaudeToDraw(runtime, ptyId, deadline, signal))) {
+      throw new Error(
+        drawn
+          ? `Claude shows a screen that is not its prompt, so Orca did not type the brief. Answer or close it in the terminal, then start the worker again. The screen ends with:\n${excerpt(screen.tail)}`
+          : `Claude did not draw its prompt in time, so Orca did not type the brief. The screen ends with:\n${excerpt(screen.tail)}`
+      )
+    }
+    result = await wait(deadline - Date.now())
   }
-  const screen = await Promise.resolve()
-    .then(() => runtime.readTerminal(handle, { screen: true }))
-    .catch(() => null)
-  if (!screen) {
-    return ready
+}
+
+/** Any Claude screen draws a rule or a key footer; the launch line and a blank pane have neither. */
+function hasClaudeDrawn(screenLines: readonly string[]): boolean {
+  return screenLines.some((line) => RULE.test(line) || CHOICE_FOOTER.test(line))
+}
+
+async function waitForClaudeToDraw(
+  runtime: AntigravityAnnouncementDismissRuntime,
+  ptyId: string | null,
+  deadline: number,
+  signal: AbortSignal | undefined
+): Promise<boolean> {
+  const remainingMs = deadline - Date.now()
+  if (signal?.aborted || remainingMs <= 0) {
+    return false
   }
-  // Only a rendered screen shows what is up now; a stream tail still holds closed dialogs' rows.
-  if (screen.source === 'screen' && !showsClaudeComposer(screen.tail)) {
-    throw new Error(
-      `Claude shows a screen that is not its prompt, so Orca did not type the brief. Answer or close it in the terminal, then start the worker again. The screen ends with:\n${excerpt(screen.tail)}`
-    )
-  }
-  return ready
+  await waitForOutputOrDelay(runtime, ptyId, Math.min(NOT_DRAWN_RECHECK_MS, remainingMs), signal)
+    .done
+  return !signal?.aborted && deadline - Date.now() > 0
 }
 
 function excerpt(lines: readonly string[]): string {

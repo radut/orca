@@ -1,5 +1,9 @@
-import { expect, it } from 'vitest'
-import { hasClaudeStartupNotice, showsClaudeComposer } from './claude-startup-notice'
+import { expect, it, vi } from 'vitest'
+import {
+  hasClaudeStartupNotice,
+  showsClaudeComposer,
+  waitPastClaudeStartupNotices
+} from './claude-startup-notice'
 
 const RULE = '\u2500'.repeat(40)
 // Claude Code 2.1.335 on a worker host, the brief typed under the notice.
@@ -35,4 +39,42 @@ it('types only at the Claude prompt, and closes only notices that offer nothing 
       hasClaudeStartupNotice(['Switch to bypass permissions?', '\u276f Yes', '  No', footer])
     ).toBe(false)
   }
+})
+
+it('keeps waiting while the pane shows only the launch line, then starts at the prompt', async () => {
+  // Claude draws its prompt only after the first readiness wait has already settled.
+  let waits = 0
+  const runtime = {
+    readTerminal: vi.fn(async () => ({
+      handle: 'term-claude',
+      status: 'running' as const,
+      nextCursor: '0',
+      source: 'screen' as const,
+      tail: waits > 1 ? PROMPT : ['$ claude --model opus'],
+      truncated: false
+    })),
+    sendTerminal: vi.fn(async () => ({ handle: 'term-claude', accepted: true, bytesWritten: 0 }))
+  }
+  const wait = vi.fn(async () => {
+    waits += 1
+    return {
+      handle: 'term-claude',
+      condition: 'tui-idle' as const,
+      satisfied: true,
+      status: 'running' as const,
+      exitCode: null
+    }
+  })
+
+  const ready = await waitPastClaudeStartupNotices(
+    runtime,
+    'term-claude',
+    'claude',
+    10_000,
+    undefined,
+    wait
+  )
+
+  expect(ready.satisfied).toBe(true)
+  expect(runtime.sendTerminal).not.toHaveBeenCalled()
 })
