@@ -20,6 +20,7 @@ import {
 } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import { FleetMeter } from './FleetMeter'
 import { FleetHostWorkers } from './FleetHostWorkers'
+import { FleetHistorySection } from './FleetHistorySection'
 import type { FleetActions } from './use-fleet-actions'
 import { FleetComputerUseBadge } from './FleetComputerUseBadge'
 import { FleetLowDiskBadge } from './FleetLowDiskBadge'
@@ -182,6 +183,7 @@ export function FleetHostCard({
       </div>
       {children}
       <FleetHostWorkers host={host} actions={actions} nowMs={nowMs} />
+      <FleetHistorySection scope={{ kind: 'host', environmentId: host.environmentId }} />
     </section>
   )
 }
