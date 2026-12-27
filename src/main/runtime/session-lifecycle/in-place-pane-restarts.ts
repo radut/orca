@@ -148,11 +148,15 @@ export class InPlacePaneRestarts {
         }
         attempt.assertMayCreate()
         const followup = attempt.followup(stop.keptOldAccount)
+        // A chat stays a chat: the new terminal keeps the pane's view, as changed during the stop if its tab is left.
+        const viewMode = (
+          this.paneRows.terminalTab(pty.worktreeId, paneRef.tabId, paneRef.leafId) ?? shownTab
+        )?.viewMode
         const created = await mobileTerminals.createRuntimeOwnedMobileSessionTerminal(
           pty.worktreeId,
           shownTab?.isActive === true,
           undefined,
-          attempt.createOptions(command, history.historySeed, followup, shownTab?.viewMode)
+          attempt.createOptions(command, history.historySeed, followup, viewMode)
         )
         const { status, ptyId: newPtyId } = created.tab
         if (newPtyId && attempt.isRunning(newPtyId) && status === 'ready') {
