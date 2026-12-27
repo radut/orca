@@ -57,6 +57,8 @@ export async function runGenerationRequest(input: {
   operation: TextGenerationOperation
   spawnAgent: SpawnSourceControlAgent
   shouldExecute?: () => boolean
+  /** How long a local agent may run; the source-control default when absent. */
+  timeoutMs?: number
 }): Promise<InternalTextGenerationResult> {
   const params = {
     ...input.params,
@@ -77,7 +79,9 @@ export async function runGenerationRequest(input: {
   const local = input.target.kind === 'local' ? input.target : null
   const openCodeArgs = planned.plan.openCodeTask?.runArgs
   const lookupTarget = openCodeArgs && selectsExternalOpenCodeServer(openCodeArgs) ? null : local
-  const timeoutMs = sourceControlGenerationTimeoutMs(input.operation, params.agentId)
+  // A caller's own limit (a code review) replaces the source-control budget for lookup and agent alike.
+  const timeoutMs =
+    input.timeoutMs || sourceControlGenerationTimeoutMs(input.operation, params.agentId)
   const lookupStartedAt = Date.now()
   const resolvedBinary = lookupTarget
     ? await runCancelableLocalGeneration(
@@ -249,7 +253,8 @@ export async function runGenerationRequest(input: {
     !isCustomAgentId(input.params.agentId) ||
     input.operation === 'pull-request-fields' ||
     input.operation === 'jira-issue-summary' ||
-    input.operation === 'bot-suggestions'
+    input.operation === 'bot-suggestions' ||
+    input.operation === 'code-review'
   ) {
     return result
   }

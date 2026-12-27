@@ -42,6 +42,8 @@ import type { RuntimeWorkspaceFileTargets } from '../workspaces/workspace-file-s
 import { LazyRuntimeAiVaultCommands } from './lazy-runtime-host-controllers'
 import { agentCliAutoUpdate } from './runtime-agent-cli-auto-update'
 import type { RuntimeCommands, RuntimeCommandsDeps } from './runtime-commands-contract'
+import type { AiReviewTarget } from '../../ai-review/ai-review-host'
+import { localAiReviewTarget } from './runtime-ai-review-target'
 
 export class RuntimeCommandsPart implements RuntimeCommands {
   readonly runtimeFileTargets: RuntimeWorkspaceFileTargets
@@ -135,6 +137,14 @@ export class RuntimeCommandsPart implements RuntimeCommands {
     worktreeSelector: string
   ): ReturnType<RuntimeWorkspaceFileTargets['resolveFileTarget']> {
     return this.runtimeFileTargets.resolveFileTarget(worktreeSelector)
+  }
+
+  async resolveAiReviewTarget(selector: string): Promise<AiReviewTarget> {
+    return localAiReviewTarget(
+      await this.resolveRuntimeGitTarget(selector),
+      this.deps.host.requireStore().getSettings(),
+      this.deps.host.accounts.getCommitMessageAgentEnvironment()
+    )
   }
 
   listHostPRCacheWorktrees(
