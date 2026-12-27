@@ -28,6 +28,11 @@ import {
   type NativeChatPaneShortcut
 } from './pane/routing/native-chat-pane-shortcut'
 import type { NativeChatFileLinkContext } from './links/actions/native-chat-file-link-context'
+import { keybindingMatchesAction } from '../../../../shared/keybindings/matching'
+import {
+  canSaveNativeChatMarkdown,
+  exportNativeChatMarkdown
+} from './pane/actions/native-chat-markdown-export'
 
 export type NativeChatSurfaceTranscript = Pick<NativeChatMessageListHandle, 'revealFindMatch'> &
   Partial<
@@ -140,6 +145,32 @@ export function useNativeChatSurface({
     },
     [keybindings, onSplit]
   )
+  const chatPane = screenMenu.chatPane
+  const onExportKey = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (
+        !chatPane ||
+        !canSaveNativeChatMarkdown() ||
+        !keybindingMatchesAction(
+          'chat.exportMarkdown',
+          event.nativeEvent,
+          getShortcutPlatform(),
+          keybindings
+        )
+      ) {
+        return
+      }
+      event.preventDefault()
+      event.stopPropagation()
+      if (!event.repeat) {
+        void exportNativeChatMarkdown(
+          { worktreeId: chatPane.worktreeId, sessionId: chatPane.sessionId },
+          'save'
+        )
+      }
+    },
+    [chatPane, keybindings]
+  )
   const rootProps = {
     onPointerDownCapture: (event: ReactPointerEvent<HTMLDivElement>) => {
       contextMenu.onPointerDownCapture(event)
@@ -149,6 +180,7 @@ export function useNativeChatSurface({
     onKeyDownCapture: (event: ReactKeyboardEvent<HTMLDivElement>) => {
       find.onKeyDownCapture(event)
       onSplitKey(event)
+      onExportKey(event)
       rootInput.onKeyDownCapture(event)
     },
     onKeyDown,
