@@ -41,6 +41,8 @@ function failureTitle(kind: RemotePairingFailureKind, t: Translate = translate):
         'auto.components.settings.RuntimeHostAccessForm.differentServer',
         'This link is for a different server'
       )
+    case 'disabled-by-policy':
+      return t('settings.managedPolicy.pairingLinksTitle', 'Pairing links are turned off')
     case 'host-unreachable':
       return t('auto.components.settings.RuntimeHostAccessForm.unavailable', 'Host unavailable')
   }

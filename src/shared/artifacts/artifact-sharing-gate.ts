@@ -1,5 +1,6 @@
 // Public artifact URLs require a user-granted capability; main/CLI/Settings share this gate.
 import type { GlobalSettings } from '../settings/global-settings-types'
+import { MANAGED_FEATURE_REFUSALS } from '../orca-profiles/orca-managed-feature-refusals'
 
 export const ARTIFACT_SHARING_DISABLED_CODE = 'artifact_sharing_disabled'
 
@@ -38,6 +39,15 @@ export class ArtifactSharingBlockedByTeamError extends Error {
   constructor() {
     super(ARTIFACT_SHARING_TEAM_BLOCKED_MESSAGE)
     this.name = 'ArtifactSharingBlockedByTeamError'
+  }
+}
+
+export class ArtifactSharingBlockedByManagedPolicyError extends Error {
+  readonly code = ARTIFACT_SHARING_DISABLED_CODE
+
+  constructor() {
+    super(MANAGED_FEATURE_REFUSALS.disableArtifactPublishing)
+    this.name = 'ArtifactSharingBlockedByManagedPolicyError'
   }
 }
 

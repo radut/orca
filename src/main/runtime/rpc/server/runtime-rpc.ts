@@ -32,6 +32,7 @@ import type {
   OrcaRuntimeRpcServerOptions
 } from './runtime-rpc-pairing-types'
 import { createRuntimeRpcParts, type RuntimeRpcParts } from './runtime-rpc-parts'
+import { managedPairingRefusal } from './pairing/managed-pairing-refusal'
 
 export type RuntimeRpcClientActivity = {
   openConnections: number
@@ -189,8 +190,12 @@ export class OrcaRuntimeRpcServer implements BotShareDevices {
     return this.parts.directOffers.create(args)
   }
 
-  createMobilePairingOffer(args: MobilePairingOfferArgs): Promise<MobilePairingOffer> {
-    return this.parts.mobileOffers.create(args)
+  /** Refused by this device's managed policy before anything opens LAN exposure or mints a Relay code. */
+  async createMobilePairingOffer(args: MobilePairingOfferArgs): Promise<MobilePairingOffer> {
+    return (
+      managedPairingRefusal(args.connectionMode !== 'local-only') ??
+      this.parts.mobileOffers.create(args)
+    )
   }
 
   createAccountPhoneOffer(
