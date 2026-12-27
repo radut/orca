@@ -2391,6 +2391,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.workerTransferDiscard': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerTransferHaves': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerTransferList': { phone: 'refused', teammate: 'refused' },
+  'orchestration.workerTransferNote': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerTransferPack': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerTransferRead': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerTransferReceive': { phone: 'refused', teammate: 'refused' },
