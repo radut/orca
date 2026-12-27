@@ -1,5 +1,4 @@
 import { markChatMovedAway } from './chat-moved-away'
-import { HOST_STATE_PERSON } from '../../../../../../bots/team-share/teammate-rules'
 import { mobileChatTabId } from '../../../../../session-tabs/chat/agent-session-tab-identity'
 import type { z } from 'zod'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
@@ -109,7 +108,7 @@ async function describeNativeChat(
       // The chat continues elsewhere: its tab here goes, on every client, so no one types into it.
       await runtime
         .closeMobileSessionTab(`id:${worktreeId}`, mobileChatTabId(sessionId), {
-          person: HOST_STATE_PERSON,
+          person: runtime.chatTabPerson(sessionId),
           reason: 'user'
         })
         .then((closed) => closed.refused && closed.refusalReason)
