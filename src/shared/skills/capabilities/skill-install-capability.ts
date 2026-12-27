@@ -1,3 +1,4 @@
+import { CLAUDE_PLUGIN_MANAGER_CAPABILITY } from '../../claude-plugins/claude-plugin-manager-contract'
 export const SKILL_INSTALL_CAPABILITY = 'skills.install.v1' as const
 export const SKILL_INSTALL_RESULT_V2_CAPABILITY = 'skills.install-result.v2' as const
 export const SKILL_INSTALL_CANCEL_CAPABILITY = 'skills.install-cancel.v1' as const
@@ -48,5 +49,6 @@ export const SKILL_RUNTIME_CAPABILITIES = [
   BUNDLED_ORCA_SKILL_RENAMES_CAPABILITY,
   BUNDLED_ORCA_SKILL_AUTO_UPDATE_CAPABILITY,
   SKILL_DISCOVER_WORKSPACE_CAPABILITY,
-  SKILL_DISCOVER_COMPACT_CAPABILITY
+  SKILL_DISCOVER_COMPACT_CAPABILITY,
+  CLAUDE_PLUGIN_MANAGER_CAPABILITY
 ] as const
