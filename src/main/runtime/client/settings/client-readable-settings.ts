@@ -110,3 +110,13 @@ export function withoutSettingsLeftOutOfUpdateReply<T extends object>(
     )
   ) as Omit<T, SettingLeftOutOfUpdateReply>
 }
+
+/** Drops what this list already reports, so another projection cannot answer for it first. */
+export function withoutClientReadableSettings<T extends object>(
+  values: T
+): Omit<T, keyof ClientReadableSettings> {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the declared keys are dropped.
+  return Object.fromEntries(
+    Object.entries(values).filter(([key]) => !isClientReadableSettingKey(key))
+  ) as Omit<T, keyof ClientReadableSettings>
+}
