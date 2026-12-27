@@ -4,7 +4,6 @@ import { isTuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-a
 import { AGENT_SESSION_CONVERSATION_NAME_MAX_LENGTH } from '../../../../../src/shared/agent-session/conversation-naming/agent-session-conversation-name'
 
 // The page reaches only its own desktop; the shell holds every paired host, so it shows the Fork sheet.
-export const BRIDGE_CHAT_FORK_VERB = 'native.chat.fork'
 
 const ID_MAX_CHARS = 512
 const LABEL_MAX_CHARS = 1024
@@ -126,8 +125,3 @@ export async function callBridgeChatFork(
       : answer
   }
 }
-
-// The verb's row in the shell's verb table.
-export const BRIDGE_CHAT_FORK_NATIVE_VERB = {
-  [BRIDGE_CHAT_FORK_VERB]: { params: chatForkParamsSchema, result: chatForkResultSchema }
-} as const
