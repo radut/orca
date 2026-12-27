@@ -78,6 +78,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'accounts.zcodePlanSaveApiKey': { phone: 'refused', teammate: 'refused' },
   'acpRegistry.install': { phone: 'refused', teammate: 'refused' },
   'acpRegistry.list': { phone: 'refused', teammate: 'refused' },
+  'acpRegistry.operation': { phone: 'refused', teammate: 'refused' },
   'acpRegistry.remove': { phone: 'refused', teammate: 'refused' },
   'agent.launch': {
     phone: 'execution-host',
