@@ -1609,6 +1609,15 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
   'git.branchDiff': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+  'git.bringChangesInApply': {
+    phone: 'refused',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
+  'git.bringChangesInPreview': {
+    phone: 'refused',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
+  'git.bringChangesInUndo': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.bulkDiscard': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.bulkStage': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.bulkUnstage': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
