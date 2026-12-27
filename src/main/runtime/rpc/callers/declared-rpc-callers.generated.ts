@@ -2162,6 +2162,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'own', hostWindow: 'none' }
   },
+  'needsYou.list': { phone: 'refused', teammate: 'refused' },
   'network.browserTunnel': { phone: 'refused', teammate: { class: 'own', hostWindow: 'none' } },
   'network.mobileBrowserTunnel': { phone: 'execution-host', teammate: 'refused' },
   'network.mobileBrowserTunnel.unsubscribe': { phone: 'paired-desktop', teammate: 'refused' },
