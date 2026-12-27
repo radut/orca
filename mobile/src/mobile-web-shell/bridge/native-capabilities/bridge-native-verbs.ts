@@ -8,7 +8,6 @@ import {
   audioStopParamsSchema,
   audioStopResultSchema
 } from './bridge-audio-verbs'
-import { BRIDGE_APP_NATIVE_VERBS, BRIDGE_APP_VERB_NAMES } from './bridge-app-surface-verbs'
 import {
   mediaPickParamsSchema,
   mediaPickResultSchema,
@@ -27,6 +26,7 @@ import {
   videoSaveParamsSchema,
   videoSaveResultSchema
 } from './bridge-video-save-verb'
+import { BRIDGE_SHELL_UI_NATIVE_VERBS, BRIDGE_SHELL_UI_VERB_NAMES } from './bridge-shell-ui-verbs'
 import { BRIDGE_SPEECH_VERB, speechParamsSchema, speechResultSchema } from './bridge-speech-verbs'
 import { BRIDGE_STORE_VERB, storeParamsSchema, storeResultSchema } from './bridge-store-verb'
 import {
@@ -52,6 +52,7 @@ import { BRIDGE_MAX_EXTERNAL_LINK_CHARS } from '../protocol/bridge-caps'
 export const BRIDGE_NATIVE_METHOD_PREFIX = 'native.'
 
 export const BRIDGE_NATIVE_VERB_NAMES = [
+  ...BRIDGE_SHELL_UI_VERB_NAMES,
   'native.clipboard.write',
   'native.clipboard.read',
   'native.media.pick',
@@ -68,7 +69,6 @@ export const BRIDGE_NATIVE_VERB_NAMES = [
   'native.file.share',
   'native.video.save',
   'native.image.act',
-  ...BRIDGE_APP_VERB_NAMES,
   BRIDGE_SPEECH_VERB,
   BRIDGE_STORE_VERB,
   'native.a11y.announce',
@@ -228,6 +228,7 @@ export const BRIDGE_NATIVE_VERBS: Readonly<Record<BridgeNativeVerb, BridgeNative
     params: mediaSkippedParamsSchema,
     result: mediaSkippedResultSchema
   },
+  ...BRIDGE_SHELL_UI_NATIVE_VERBS,
   'native.audio.start': {
     params: audioStartParamsSchema,
     result: audioStartResultSchema
@@ -276,7 +277,6 @@ export const BRIDGE_NATIVE_VERBS: Readonly<Record<BridgeNativeVerb, BridgeNative
     params: storeParamsSchema,
     result: storeResultSchema
   },
-  ...BRIDGE_APP_NATIVE_VERBS,
   'native.a11y.announce': {
     params: a11yAnnounceParamsSchema,
     result: a11yAnnounceResultSchema
