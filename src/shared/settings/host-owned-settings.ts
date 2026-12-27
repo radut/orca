@@ -10,12 +10,12 @@ import {
 import { HOST_CHAT_PREFERENCE_KEYS } from './host-chat-preferences'
 import { HOST_TERMINAL_PREFERENCE_KEYS } from './host-terminal-preferences'
 export * from './automatic-switch-walk-cuts'
+export { hostAcceptsSettingWrite } from './host-setting-write-compat'
 import {
   ProviderAccountOrderSchema,
   ProviderAccountOrderUpdateSchema
 } from './provider-account-order-schema'
 import { PausedAccountsSchema } from './paused-accounts'
-import { HOST_SETTINGS_WRITABLE_WHEN_REPORTED } from './host-setting-write-compatibility'
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
 import { PromptSuggestionPredictorSchema } from '../native-chat/prompt-suggestions/prompt-suggestion-predictor-schema'
 import { DEFAULT_RUN_SESSION_CLOSE } from '../automations/history/automation-run-session'
@@ -164,6 +164,7 @@ const HOST_OWNED_SETTINGS = {
     () => z.number().min(0),
     DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES
   ),
+  nativeChatLowMemoryHoldMib: hostSetting(() => z.number().int().min(0), 0),
   // The host that runs an automation closes its run sessions on these; 0 means never.
   automationRunIdleCloseMinutes: hostSetting(
     () => z.number().int().min(0).max(43_200),
@@ -270,17 +271,6 @@ export const PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS: readonly HostOwnedSettingKey
  *  notifications, workspace cleanup) are not declared yet, so only label a row whose setting you checked. */
 export function settingScope(key: keyof GlobalSettings): SettingScope {
   return key in HostOwnedSettingsSchema.shape ? 'host' : 'this-computer'
-}
-
-/** Whether the host that sent `settings` accepts a write to `key` (settings.update is strict). */
-export function hostAcceptsSettingWrite(
-  settings: Readonly<Record<string, unknown>>,
-  key: HostOwnedSettingKey
-): boolean {
-  const accepted = settings.hostSettingWrites
-  return Array.isArray(accepted)
-    ? accepted.includes(key)
-    : HOST_SETTINGS_WRITABLE_WHEN_REPORTED.has(key)
 }
 
 /** Optional fields for the strict settings.update schema. */
