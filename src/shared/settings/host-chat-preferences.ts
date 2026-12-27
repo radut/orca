@@ -104,10 +104,6 @@ export const HOST_CHAT_PREFERENCE_UPDATE_SHAPE = {
   nativeChatAppearance: NativeChatAppearanceUpdate.optional()
 }
 
-export type HostChatPreferenceUpdate = Partial<Record<HostChatPreferenceSwitchKey, boolean>> & {
-  nativeChatAppearance?: Partial<NativeChatAppearanceSettings>
-}
-
 /** Merges a partial appearance change over the saved one, normalized as the desktop saves it. */
 export function mergeNativeChatAppearanceUpdate(
   saved: NativeChatAppearanceSettings | undefined,
