@@ -3,6 +3,11 @@ import { basename, dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
+import {
+  REVIEW_CLONES_DIR,
+  REVIEW_PROJECT_GROUP_NAME,
+  isReviewProjectGroup
+} from '../../../../../shared/project/groups/review-project-group'
 import { gitExecFileAsync } from '../../../../git/command-runner/git-exec-file'
 import { captureWorktree } from '../session-archive/session-archive-git'
 
@@ -18,25 +23,17 @@ export type ReviewerSnapshot = {
   ref: string
 }
 
-const REVIEWS_GROUP = 'Reviews'
-const REVIEWS_DIR = '.orca-reviews'
-
 /** Next to the worker's worktree, so the clone lands on the same volume (a pod's workspace
  *  volume, not its small home). */
 function reviewsRoot(sourcePath: string): string {
-  return join(dirname(sourcePath), REVIEWS_DIR)
+  return join(dirname(sourcePath), REVIEW_CLONES_DIR)
 }
 
 // Review clones live in several folders (next to each worktree or repo, or the transfer folder); all share one group.
 function isReviewsGroup(group: ProjectGroup, root: string): boolean {
-  if (group.name !== REVIEWS_GROUP || group.parentGroupId || !group.parentPath) {
-    return false
-  }
-  const dir = basename(group.parentPath)
   return (
-    group.parentPath === root ||
-    dir === REVIEWS_DIR ||
-    (dir === 'reviews' && basename(dirname(group.parentPath)) === 'worker-transfers')
+    isReviewProjectGroup(group) ||
+    (group.name === REVIEW_PROJECT_GROUP_NAME && !group.parentGroupId && group.parentPath === root)
   )
 }
 
@@ -56,7 +53,7 @@ export async function reviewsGroupId(runtime: OrcaRuntimeService, root: string):
   return (
     kept ??
     (await runtime.createProjectGroup({
-      name: REVIEWS_GROUP,
+      name: REVIEW_PROJECT_GROUP_NAME,
       parentPath: root,
       createdFrom: 'manual'
     }))
