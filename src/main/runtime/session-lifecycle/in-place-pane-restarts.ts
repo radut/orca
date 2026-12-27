@@ -105,12 +105,17 @@ export class InPlacePaneRestarts {
       if (history.busy) {
         return attempt.refuse(manual ? 'history_unavailable' : 'busy')
       }
-      if (!(await stillCurrentLater(stillCurrent))) {
-        return attempt.refuse(manual ? 'foreground_unverified' : 'busy')
-      }
-      // A conversation started outside Orca holds no claim; it may have appeared during that await.
-      if (await attempt.isLiveElsewhere()) {
-        return attempt.refuse(manual ? 'shared_session' : 'busy')
+      // Asked together, so neither answer waits out the other's await; a conversation
+      // started outside Orca holds no claim and may have appeared since the first check.
+      attempt.watchHolders()
+      const [wanted, elsewhere] = await Promise.all([
+        stillCurrentLater(stillCurrent),
+        attempt.isLiveElsewhere()
+      ])
+      if (!wanted || elsewhere) {
+        return attempt.refuse(
+          manual ? (wanted ? 'shared_session' : 'foreground_unverified') : 'busy'
+        )
       }
       const finishSave =
         manual && resumeRecord

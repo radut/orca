@@ -41,6 +41,7 @@ export class PaneRestartAttempt {
   private incarnation: string | null | undefined
   private claim: AgentSessionResumeClaim | null = null
   private finishReplacement: ((id?: string) => void) | undefined
+  private holderAppeared: (() => boolean) | undefined
 
   constructor(
     private readonly deps: Pick<
@@ -103,6 +104,14 @@ export class PaneRestartAttempt {
   refuse(reason: AgentPaneRestartRefusal): AgentPaneRestartResult {
     this.settleFailure(false)
     return { ok: false, reason }
+  }
+
+  /** Samples this conversation's holders now; a pane that holds it later is refused before the stop. */
+  watchHolders(): void {
+    const { resumed } = this
+    this.holderAppeared = resumed
+      ? this.deps.resume.providerSessionHolders.watch(resumed, this.paneKey)
+      : undefined
   }
 
   isLiveElsewhere(): Promise<boolean> {
@@ -176,6 +185,10 @@ export class PaneRestartAttempt {
     }
     if (manualMove && !restoredPanes.isRestoredPaneBoundTo(paneRef, pty.ptyId)) {
       return 'saved_layout_differs'
+    }
+    // A holder that appeared during the concurrent checks was not in their sample.
+    if (this.holderAppeared?.()) {
+      return manualMove ? 'shared_session' : 'busy'
     }
     return (
       this.admission.refusalBeforeStop(current) ??
