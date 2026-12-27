@@ -80,3 +80,12 @@ export function chatAgentExitedRecord(
   const exit = { at, exitCode, cause, oom: false }
   return { ...record, state: { ...record.state, phase: 'exited', exit } }
 }
+
+/** The exit with the kernel's out-of-memory verdict added once its log was read. */
+export function chatAgentExitWithOom(
+  record: ChatAgentWatchdogRecord,
+  oom: boolean
+): ChatAgentWatchdogRecord {
+  const exit = record.state.exit
+  return oom && exit ? { ...record, state: { ...record.state, exit: { ...exit, oom } } } : record
+}

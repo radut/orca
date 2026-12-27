@@ -103,6 +103,15 @@ export class ChatAgentHistoryKeeper {
     this.recordsRestored = true
   }
 
+  /** Saves the watchdog's records only once they were restored: an unread file keeps its records, which this run's
+   *  partial map must not replace. */
+  persist(open: Iterable<string>, save: () => void): void {
+    if (this.recordsRestored) {
+      save()
+    }
+    this.retain(open)
+  }
+
   /** Drops the history of chats that are closed (no watchdog record) or saved too long ago. */
   retain(open: Iterable<string>): void {
     if (!this.recordsRestored) {
