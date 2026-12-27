@@ -200,6 +200,8 @@ export function createNotificationDeliveryService(
         !alreadyRead &&
         deps.dispatchMobileNotification &&
         request.source !== 'test' &&
+        // Desktop only: phones get no settings for this alert.
+        request.source !== 'context-window' &&
         reserveNotificationCooldown(
           recentMobileNotifications,
           JSON.stringify([
