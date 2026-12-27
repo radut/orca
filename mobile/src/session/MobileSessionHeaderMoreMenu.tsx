@@ -9,6 +9,7 @@ import {
   Pencil,
   RefreshCw,
   RotateCw,
+  Search,
   SquareChevronRight
 } from 'lucide-react-native'
 import { MobileAgentSessionHistoryIcon } from '../agent-history/MobileAgentSessionHistoryIcon'
@@ -50,6 +51,7 @@ type Props = {
 export type MobileSessionHeaderMoreMenuController = Pick<
   MobileSessionGroups,
   | 'route'
+  | 'terminalFind'
   | 'connection'
   | 'tabState'
   | 'terminalState'
@@ -89,6 +91,7 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
   const { activeSessionTab } = controller.selection
   const { activeSessionTabId, sessionTabs } = controller.tabState
   const { connState } = controller.connection
+  const { terminalFind } = controller
   const scopeKey = mobileSessionHeaderMenuScopeKey(hostId, worktreeId)
   const menu = resolveMobileSessionHeaderMenu({
     target: headerMoreActionsTarget,
@@ -138,6 +141,17 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
       : null
   // Files, Source control and Checks live in the tabs sidebar.
   const workspace: ActionSheetAction[] = [
+    ...(terminalFind.available
+      ? [
+          {
+            id: 'findInTerminal',
+            label: t('session.header.findInTerminal', 'Find in terminal'),
+            icon: Search,
+            closeBeforePress: true,
+            onPress: terminalFind.openFind
+          }
+        ]
+      : []),
     ...(showAgentSessionHistoryAction
       ? [
           {
