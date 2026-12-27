@@ -505,7 +505,6 @@
     "sshEgress": {
       "routedTooltip": "Navigazione tramite {{value0}}",
       "localTooltip": "Navigazione da questo dispositivo, non da {{value0}}",
-      "routedDetail": "Il traffico di rete e il DNS passano per l’host SSH dell’area di lavoro.",
       "localDetail": "Le pagine si caricano da questo computer e dalla rete a cui è collegato.",
       "settingsLink": "Impostazioni di instradamento"
     },
@@ -1199,7 +1198,6 @@
         "rowDescription": "Dove vengono visualizzate le pagine. Il traffico passa sempre per il server remoto. Vale solo per le nuove pagine."
       },
       "sshWorkspaceRouting": {
-        "disabledHosts": "Host che navigano invece da questo dispositivo:",
         "optionHost": "Host SSH",
         "optionHostTooltip": "Il traffico e il DNS passano per l’host SSH dell’area di lavoro.",
         "optionDevice": "Questo dispositivo",
@@ -3885,18 +3883,11 @@
             "toast": {
               "undecryptableAppBound": "Impossibile decifrare {{value0}} cookie di questo browser perché usano la crittografia legata all’app. Puoi importare i cookie da un file con “Da file…”.",
               "undecryptableAppBoundMixed": "Impossibile decifrare {{value0}} cookie di questo browser perché usano la crittografia legata all’app; altri {{value1}} non sono stati decifrati per un altro motivo. Puoi importare i cookie da un file con “Da file…”.",
-              "undecryptableKeyring": "Impossibile decifrare {{value0}} cookie perché il portachiavi di sistema non era disponibile. Sblocca il portachiavi di accesso (o installa un provider Secret Service come gnome-keyring) e ripeti l’importazione.",
-              "undecryptableKeyringMixed": "Impossibile decifrare {{value0}} cookie perché il portachiavi di sistema non era disponibile; altri {{value1}} non sono stati decifrati per un altro motivo. Sblocca il portachiavi di accesso (o installa un provider Secret Service come gnome-keyring) e ripeti l’importazione.",
               "secretToolMissing": "Impossibile leggere {{count}} cookie cifrati di {{browser}} perché secret-tool non è installato. Installa libsecret-tools (o l’equivalente della tua distribuzione) e ripeti l’importazione.",
               "cookieKeyLocked": "Impossibile leggere {{count}} cookie cifrati di {{browser}} perché l’accesso al portachiavi di sistema è bloccato o negato. Sblocca il portachiavi di accesso, consenti l’accesso se richiesto e ripeti l’importazione.",
               "cookieKeyUnavailable": "Impossibile leggere {{count}} cookie cifrati di {{browser}}: impossibile leggere la chiave di crittografia dei cookie. Riprova l’importazione, importa i cookie con “Da file…” o accedi direttamente in Orca.",
-              "otherUndecryptableCookies": "Altri {{count}} cookie non sono stati decifrati per un altro motivo.",
-              "undecryptableUnknown": "{{value0}} cookie non sono stati decifrati e sono stati saltati. Chiudi completamente il browser di origine e riprova l’importazione.",
               "unrecognizedWarning": "L’importazione dei cookie è terminata con un avviso che questa versione di Orca non riconosce. Aggiorna Orca per vedere i dettagli, poi controlla questo profilo prima di fare affidamento sui suoi cookie.",
-              "undecryptableUnrecognizedReason": "{{value0}} cookie non sono stati decifrati e sono stati saltati per un motivo che questa versione di Orca non riconosce. Aggiorna Orca per vedere i dettagli, poi riprova l’importazione.",
-              "cookiesSkipped": "Cookie saltati: {{value0}}.",
               "partitionSkippedCounts": "Cookie con partizioni di sito illeggibili: {{value0}}. Cookie correlati saltati: {{value1}}. Controlla questi siti nel profilo prima di accedere di nuovo.",
-              "partitionSkipped": "{{value0}} cookie non sono stati importati: impossibile leggere la loro partizione di sito. Accedi di nuovo a quei siti in Orca.",
               "locationClientHosted": "Letti da questo dispositivo e salvati qui per l’area di lavoro {{value0}}.",
               "locationRemoteHost": "Letti dai browser su {{value0}} e salvati lì.",
               "googleCookiesSkippedLocal": "I cookie di Google non sono stati importati. Apri un browser in Orca con questo profilo, poi accedi a Google.",
@@ -8742,7 +8733,6 @@
           "0eb643f07f": "Invia feedback",
           "60b721e857": "Impossibile inviare il feedback. Riprova.",
           "7a46c228b8": "Grazie per il feedback.",
-          "a2fd890d9e": "Scrivi un feedback prima di inviarlo.",
           "f2e42e1307": "Invia",
           "69969ba364": "Invio…",
           "imageReadFailed": "Impossibile leggere le immagini allegate. Prova ad allegarle di nuovo.",
@@ -9537,7 +9527,6 @@
           "sshPortInvalid": "La porta deve essere compresa tra 1 e 65535.",
           "sshSaved": "Host SSH aggiunto.",
           "sshSaveFailed": "Impossibile aggiungere l’host SSH.",
-          "serverFieldsRequired": "Il nome del server e il codice di associazione sono obbligatori.",
           "serverSaved": "Server remoto aggiunto.",
           "serverAlreadyPaired": "Questo server è già associato come {{value0}}; la connessione è stata aggiornata.",
           "serverSaveFailed": "Impossibile aggiungere il server remoto.",
@@ -10023,7 +10012,6 @@
           "93c47b333a": "Accesso richiesto",
           "f2a265f8c7": "Predefinito di sistema",
           "94d351af4a": "Account",
-          "340d6f7a85": "Ogni account mantiene in Orca il proprio contesto di accesso locale. L’autenticazione degli account resta su questo dispositivo.",
           "ef91cfa06b": "Codex",
           "3fe7862418": "Nessun account Claude gestito per {{value0}}. Orca userà l’accesso Claude predefinito di sistema di quell’ambiente finché non ne aggiungi uno qui.",
           "fcc4093fc1": "Usa il tuo accesso Codex attuale su {{value0}}.",
@@ -10043,7 +10031,6 @@
           "e4a28e8894": "Codex segnala che l’accesso su {{value0}} va rinnovato. Accedi di nuovo prima di avviare nuove sessioni Codex.",
           "75ca9b718e": "Codex segnala che l’account attivo deve accedere di nuovo. Ripeti l’autenticazione prima di avviare nuove sessioni Codex.",
           "e05d0ff737": "Usa il tuo accesso Claude attuale su {{value0}}.",
-          "2f24f244a4": "Il cookie MiniMax è obbligatorio.",
           "8e6f0cb1d8": "Il cookie MiniMax non è stato salvato.",
           "8d61637a77": "Cookie MiniMax salvato.",
           "b43e761fe5": "Aggiornamento del cookie MiniMax non riuscito.",
@@ -10091,7 +10078,6 @@
           "codexLoginLinkCopy": "Copia link",
           "codexLoginLinkOpen": "Apri",
           "codexLoginLinkCopyFailed": "Impossibile copiare il link.",
-          "d6f1b9b6a2": "La chiave API di MiniMax è obbligatoria.",
           "7c5d8a4e1b": "La chiave API di MiniMax non è stata salvata.",
           "4d2c7b9e83": "Chiave API di MiniMax salvata.",
           "f8a4b9d210": "Endpoint MiniMax",
@@ -16062,8 +16048,7 @@
           "approve": "Approva e aggiorna",
           "uncompared": "Impossibile confrontare questa versione con quella che hai approvato. Controlla a cosa può accedere prima di aggiornare.",
           "newInVersion": "Novità in questa versione:",
-          "titleMany": "Controlla {{value0}} aggiornamenti",
-          "history": "Vedi le modifiche su GitHub"
+          "titleMany": "Controlla {{value0}} aggiornamenti"
         },
         "PluginNotOfficialWarning": {
           "unknownPublisher": "il suo editore",
@@ -20671,7 +20656,6 @@
           "moveOriginalUnverified": "Creata su {host}, ma impossibile verificare l’eliminazione dell’originale. Controlla il vecchio host prima di riprovare.",
           "32534e7c9c": "Scegli un’area di lavoro disponibile prima di salvare.",
           "2360ffc956": "Scegli un agente attivo prima di salvare.",
-          "6e91dab317": "Inserisci una pianificazione avanzata valida prima di salvare.",
           "64bdb2304f": "Scegli una pianificazione supportata prima di salvare.",
           "2430fecf53": "Scegli un luogo di esecuzione e inserisci un prompt prima di salvare.",
           "376631ef2b": "Riprendi",
@@ -23588,7 +23572,6 @@
         "fromSender": "Da",
         "pausedSendFailedWaiting": "Impossibile inviare — premi Invia per riprovare quando l’agente ha finito.",
         "save": "Salva",
-        "editingMessage": "Modifica del messaggio",
         "editChanged": "Questo messaggio è cambiato mentre lo modificavi. La tua modifica è nella casella della chat.",
         "editChangedPrompt": "Questo messaggio è cambiato mentre lo modificavi. La tua modifica sarà nella casella della chat dopo che avrai risposto all’agente.",
         "editChangedNotSaved": "Questo messaggio è cambiato mentre lo modificavi. La tua modifica non è stata salvata.",
@@ -26754,8 +26737,6 @@
       "recover": "Passa al branch {{branch}}",
       "copy": "Copia nome del branch",
       "create": "Crea il branch {{name}} da {{branch}}",
-      "open": "Apri area di lavoro",
-      "occupied": "Già in checkout in {{path}}",
       "remote": "remote",
       "statusFailed": "Orca non è riuscito a leggere le modifiche di questo checkout. Aggiorna il controllo del codice sorgente prima di cambiare branch.",
       "statusUnknown": "Leggi le modifiche di questo checkout prima di cambiare branch.",
@@ -26925,8 +26906,6 @@
       "roots_one": "Impossibile controllare {{count}} cartella di sessioni.",
       "roots_other": "Impossibile controllare {{count}} cartelle di sessioni.",
       "roots_many": "Impossibile controllare {{count}} cartelle di sessioni.",
-      "searchable": "{{sessions}} sessioni · {{messages}} messaggi ricercabili",
-      "searchableSessions": "{{sessions}} sessioni ricercabili",
       "catchingUp": "{{indexed}} di {{total}} sessioni · {{messages}} messaggi ricercabili",
       "catchingUpSessions": "{{indexed}} di {{total}} sessioni ricercabili"
     },
@@ -28645,12 +28624,7 @@
     },
     "install": {
       "title": "Aggiungere {{name}}?",
-      "profileDescription": "Funziona nelle schede che usano il profilo {{profile}}.",
-      "description": "Funziona nelle schede del browser di Orca.",
-      "noAccess": "Non chiede di leggere o modificare dati sui siti web.",
-      "canHeading": "Può:",
-      "cancel": "Annulla",
-      "confirm": "Aggiungi estensione"
+      "cancel": "Annulla"
     },
     "uninstall": {
       "title": "Rimuovi {{name}}?",
@@ -30679,7 +30653,6 @@
       "confirmGoogle": "Usare il tuo account Google",
       "confirmGitHub": "Commentare e fare push su GitHub per tuo conto",
       "confirmLinear": "Aggiornare le issue di Linear per tuo conto",
-      "confirmRoleWarning": "Chi ha uno di questi ruoli, {{roles}}, in {{server}} — anche se aggiunto in seguito — può fare richieste a {{name}} e usare i suoi strumenti. Le approvazioni spettano ancora a te.",
       "whoCanAsk": "Chi può chiedere a {{name}}",
       "summaryOnlyYou": "Solo tu puoi chiedere a {{name}}.",
       "summaryOne": "Tu e {{person}} potete chiedere a {{name}}.",
@@ -33594,13 +33567,9 @@
         "denied": "Accesso annullato in {{service}}. Inquadra di nuovo il codice o configura l’app a mano."
       },
       "whoCanAsk": {
-        "searchIn": "Cerca persone in {{org}}",
         "peopleIn": "Persone in {{org}}",
-        "noMatch": "Nessuna persona corrisponde a “{{query}}”",
-        "noMatchDetail": "Qui compaiono le persone che {{name}} ha già incontrato in {{org}}.",
         "outsiders": "Orca comunica alle altre persone in {{org}} che solo il proprietario o chi ha ricevuto un invito può fare richieste.",
-        "notYet": "Riconnetti {{service}} per aggiungere persone da {{org}}.",
-        "loadFailed": "Impossibile caricare le persone da {{service}}. Riprova."
+        "notYet": "Riconnetti {{service}} per aggiungere persone da {{org}}."
       },
       "connection": {
         "diagnosticsCopied": "Dati diagnostici copiati negli appunti",
