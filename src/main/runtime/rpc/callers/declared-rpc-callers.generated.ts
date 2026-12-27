@@ -76,6 +76,9 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'accounts.zcodePlanClearApiKey': { phone: 'refused', teammate: 'refused' },
   'accounts.zcodePlanCredentialsStatus': { phone: 'refused', teammate: 'refused' },
   'accounts.zcodePlanSaveApiKey': { phone: 'refused', teammate: 'refused' },
+  'acpRegistry.install': { phone: 'refused', teammate: 'refused' },
+  'acpRegistry.list': { phone: 'refused', teammate: 'refused' },
+  'acpRegistry.remove': { phone: 'refused', teammate: 'refused' },
   'agent.launch': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none', homeTabs: 'ownWorkspace' }
@@ -1339,6 +1342,9 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'credentialGateway.csr': { phone: 'refused', teammate: 'refused' },
   'credentialGateway.reset': { phone: 'refused', teammate: 'refused' },
   'credentialGateway.toolConfig': { phone: 'refused', teammate: 'refused' },
+  'customAcpAgent.check': { phone: 'refused', teammate: 'refused' },
+  'customAcpAgent.health': { phone: 'refused', teammate: 'refused' },
+  'customAcpAgent.signIn': { phone: 'refused', teammate: 'refused' },
   'desktop.openMobilePairing': { phone: 'refused', teammate: 'refused' },
   'desktop.openWindowInBackground': { phone: 'refused', teammate: 'refused' },
   'desktopBrowserBridge.attach': { phone: 'refused', teammate: 'refused' },

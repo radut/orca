@@ -11,7 +11,7 @@ import { registerWorktreeChangeInvalidator } from '../../workspaces/catalog/work
 import { watchManualAccountSwitches } from '../agent-session/installation/manual-switch-limited-agents'
 import { publishNativeChatPreferenceChanges } from '../agent-session/launch/runtime-native-chat-preference-events'
 import { followAgentChanges } from '../agent-session/status/follow-agent-changes'
-import { publishSettingsChanges } from '../client/settings/runtime-settings-change-events'
+import { watchRuntimeSettings } from '../client/settings/runtime-settings-change-events'
 import { publishWorkspaceViewChanges } from '../client/settings/runtime-workspace-view-change-events'
 import * as BotHosts from '../construction/lazy-bot-runtime-hosts'
 import { installRuntimeTerminalViewAttributes } from '../construction/runtime-terminal-view-attributes'
@@ -90,7 +90,7 @@ function publishHostChanges({ host, catalog, events, commands, bots }: RuntimePa
   publishWorkspaceViewChanges(store, emit)
   withBotHosts((hosts) => hosts.publishBotViewChanges(store, service))
   publishNativeChatPreferenceChanges(store, emit)
-  publishSettingsChanges(store, emit)
+  watchRuntimeSettings(store, emit)
   watchManualAccountSwitches(service, store)
   events.wireActivityMarkChanges()
   announceAgentCliUpdatesFinished(emit)
