@@ -1,3 +1,4 @@
+import { errorMessage } from '#shared/errors/error-message'
 import { randomUUID } from 'node:crypto'
 import type { FederationLeaseResolution } from '../../../../../../shared/orchestration/federation/federation-lease-contract'
 import {
@@ -124,10 +125,7 @@ export const ORCHESTRATION_FEDERATION_LEASE_METHODS = [
           lease: runtime.parts.orchestration.getFederationLeases().markServerLeft(environmentId)
         }
       } catch (error) {
-        throw new OrchestrationError(
-          'server_has_work',
-          error instanceof Error ? error.message : String(error)
-        )
+        throw new OrchestrationError('server_has_work', errorMessage(error))
       }
     }
   }),
