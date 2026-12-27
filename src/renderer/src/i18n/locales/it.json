@@ -14670,7 +14670,6 @@
           "settingsUpdateFailed": "Impossibile salvare le impostazioni del plugin.",
           "install": "Installa plugin",
           "title": "Plugin",
-          "alpha": "Alpha",
           "description": "Temi, lingue, comandi e altro.",
           "logsFailed": "Impossibile caricare i log del plugin.",
           "rollbackFailed": "Impossibile ripristinare questo plugin.",
@@ -16044,9 +16043,6 @@
           "inUse": "In uso",
           "useName": "Usa {{value0}}",
           "use": "Usa"
-        },
-        "PluginsAlphaNotice": {
-          "body": "L’interfaccia dei plugin può cambiare. Aspettati delle sfumature."
         },
         "PluginStatus": {
           "needsReview": "Da controllare",
