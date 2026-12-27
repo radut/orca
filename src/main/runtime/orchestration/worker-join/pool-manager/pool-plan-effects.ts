@@ -14,7 +14,7 @@ import { closePodHosts } from './pool-pod-closing'
 export type ControllerRuntime = Pick<
   OrcaRuntimeService,
   'getOrchestrationDb' | 'callOrchestrationWorkerServer' | 'resolveOrchestrationWorkerServer'
->
+> & { getFederationLeases?: () => unknown }
 
 export function podStates(
   result: PoolManagerSyncResult,
@@ -79,7 +79,7 @@ export function volumesToDelete(input: {
   return [...orphans, ...spare.slice(0, Math.max(0, kept - maxPods))]
 }
 
-/** A deleted pod on temporary disk never comes back: its member is retired (once the pod is gone). */
+/** A deleted pod on temporary disk never comes back: its host is retired once the pod is gone. */
 export async function retireDeletedPods(
   runtime: ControllerRuntime,
   plan: PoolPlan,
@@ -93,9 +93,9 @@ export async function retireDeletedPods(
   if (gone.length === 0) {
     return
   }
-  const { retireJoinedHost } = await import('../joined-worker-removal')
+  const { retireGoneMember } = await import('../../hosts/orphaned-joined-hosts')
   for (const environmentId of gone) {
-    await retireJoinedHost(runtime, environmentId).catch(() => undefined)
+    await retireGoneMember(runtime, environmentId, 'pod-deleted').catch(() => undefined)
   }
 }
 
