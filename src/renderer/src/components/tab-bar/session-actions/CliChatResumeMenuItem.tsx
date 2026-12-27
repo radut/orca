@@ -1,6 +1,7 @@
 import { MessagesSquare } from 'lucide-react'
-import type { ContextMenuItem } from '@/components/ui/context-menu'
+import { ContextMenuItem, ContextMenuShortcut } from '@/components/ui/context-menu'
 import type { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { CliChatResumeTooltipText } from './cli-chat-resume-tooltip'
@@ -9,13 +10,16 @@ import { CliChatResumeTooltipText } from './cli-chat-resume-tooltip'
 export function CliChatResumeMenuItem({
   Item,
   pending,
+  shortcut,
   onSelect
 }: {
   Item: typeof ContextMenuItem | typeof DropdownMenuItem
   pending?: boolean
+  shortcut?: string | null
   onSelect: (event: Event) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const Shortcut = Item === ContextMenuItem ? ContextMenuShortcut : DropdownMenuShortcut
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -25,6 +29,7 @@ export function CliChatResumeMenuItem({
             'auto.components.right.sidebar.AiVaultSessionRow.resumeInNewNativeChat',
             'Resume in New Chat'
           )}
+          {shortcut ? <Shortcut>{shortcut}</Shortcut> : null}
         </Item>
       </TooltipTrigger>
       <TooltipContent side="right" sideOffset={8}>
