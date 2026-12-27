@@ -5,7 +5,8 @@ import {
   DialogContent,
   DialogFooter,
   DialogHeader,
-  DialogTitle
+  DialogTitle,
+  focusDialogConfirmButton
 } from '@/components/ui/dialog'
 import { DialogCancel } from '@/components/ui/dialog-parts'
 import { Button } from '@/components/ui/button'
@@ -70,6 +71,7 @@ export default function CloseTerminalDialog({
     pendingTabs.length > 1 ||
     (pendingTabs.length > 0 &&
       (!targetInFront || (copyKind === 'command' && Boolean(workspaceName))))
+  const confirmButtonRef = useRef<HTMLButtonElement>(null)
   const [dontAskAgain, setDontAskAgain] = useState(false)
   const [previousOpen, setPreviousOpen] = useState(open)
   const [previousSubjectKey, setPreviousSubjectKey] = useState(subjectKey)
@@ -109,11 +111,13 @@ export default function CloseTerminalDialog({
     >
       <DialogContent
         size="confirm"
-        initialFocus="cancel"
         scrollable
         aria-describedby={undefined}
         className={showList ? 'grid-rows-[auto_minmax(2rem,1fr)_auto]' : undefined}
-        onOpenAutoFocus={captureReturnFocus}
+        onOpenAutoFocus={(event) => {
+          captureReturnFocus()
+          focusDialogConfirmButton(event, confirmButtonRef.current)
+        }}
       >
         <CloseTerminalDialogBody
           subjectKey={subjectKey}
@@ -123,6 +127,7 @@ export default function CloseTerminalDialog({
           pendingTabs={pendingTabs}
           showList={showList}
           checkboxId={checkboxId}
+          confirmButtonRef={confirmButtonRef}
           dontAskAgain={dontAskAgain}
           setDontAskAgain={setDontAskAgain}
           onCancel={cancel}
@@ -145,6 +150,7 @@ function CloseTerminalDialogBody({
   pendingTabs = NO_PENDING_TABS,
   showList,
   checkboxId,
+  confirmButtonRef,
   dontAskAgain,
   setDontAskAgain,
   onCancel,
@@ -157,6 +163,7 @@ function CloseTerminalDialogBody({
   pendingTabs?: readonly React.ReactElement[]
   showList: boolean
   checkboxId: string
+  confirmButtonRef: React.RefObject<HTMLButtonElement | null>
   dontAskAgain: boolean
   setDontAskAgain: (value: boolean) => void
   onCancel: () => void
@@ -266,9 +273,11 @@ function CloseTerminalDialogBody({
           {t('auto.components.terminal.pane.CloseTerminalDialog.1d1a7a9c1f', 'Cancel')}
         </DialogCancel>
         <Button
+          ref={confirmButtonRef}
           type="button"
           variant="destructive"
           size="sm"
+          autoFocus
           onClick={() => onConfirm(dontAskAgain)}
         >
           {stableLabel(
