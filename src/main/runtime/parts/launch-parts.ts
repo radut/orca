@@ -32,6 +32,7 @@ export function createLaunchParts(
     mail,
     layout,
     tabs,
+    queries,
     tabEdits,
     chatHost,
     chats
@@ -111,6 +112,7 @@ export function createLaunchParts(
     ptyHost,
     sessions,
     tabs,
+    queries,
     tabEdits,
     chats,
     restoredPanes,
