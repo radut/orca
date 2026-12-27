@@ -193,6 +193,7 @@ export class AgentWorkersPart implements AgentWorkers {
 
   observeWorkerAgentExit(paneKey: string): void {
     this.controls.agentExits.observe(paneKey)
+    this.deps.chatAgentWatchdog().noteWorkerAgentExit(paneKey)
   }
 
   onPtyStopSettled(ptyId: string, stopped: boolean): void {

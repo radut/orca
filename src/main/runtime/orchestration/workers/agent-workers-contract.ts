@@ -3,6 +3,7 @@ import type { AgentUsageLimits } from '../../agent-session/agent-usage-limits-co
 import type { PaneAgents } from '../../agent-session/status/pane-agents-contract'
 import type { RuntimeHost } from '../../construction/runtime-host-contract'
 import type { Late } from '../../parts/late'
+import type { ChatAgentWatch } from '../../session-lifecycle/chat-agent-watchdog/chat-agent-watchdog-contract'
 import type { SessionTabLists } from '../../session-tabs/publication/session-tab-lists-contract'
 import type { TerminalInput } from '../../terminal/input/terminal-input-contract'
 import type { PtyHost } from '../../terminal/lifecycle/pty-host-contract'
@@ -96,6 +97,7 @@ export type AgentWorkersDeps = {
   >
   usageLimits: Late<AgentUsageLimits, 'terminalUsageLimit' | 'terminalLimitResumes'>
   ingestion: Late<PtyOutputIngestion, 'applyTrackedPtyTitle' | 'clearAgentTitleAtShell'>
+  chatAgentWatchdog: Late<ChatAgentWatch, 'noteWorkerAgentExit'>
 }
 
 /** What the runtime service offers its callers from here. */

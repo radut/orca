@@ -47,6 +47,18 @@ export class CommandMarkProofs {
     }
   ) {}
 
+  /** The pane's local agent process its hooks reported, else the one a mark left stopped. */
+  readonly readPaneAgentProcess = (paneKey: string): AgentProcessIdentity | null => {
+    const resolved = this.parts.aliases.resolve(paneKey)
+    const row = this.parts.rows.get(resolved)
+    const live = row?.connectionId === null && !row.agentPresence?.ended
+    return (
+      (live ? row.agentPresence?.process : undefined) ??
+      this.aliveAfterMark.get(resolved)?.process ??
+      null
+    )
+  }
+
   /** The pane's launch ended, or a prompt's mark landed with no launch held (`launchRetired`). */
   retireProcessAuthority(
     paneKey: string,
