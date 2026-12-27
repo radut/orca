@@ -75,14 +75,14 @@ const SEND_OUTCOME_UNKNOWN_CODES = new Set(['runtime_unavailable', 'operation_un
 const HOST_UNREACHED_CODES = new Set(['runtime_timeout', 'remote_runtime_unavailable'])
 
 // The host answers just after its own deadline; the client waits that much longer.
-const AGENT_WAIT_CLIENT_GRACE_MS = 10_000
+export const AGENT_WAIT_CLIENT_GRACE_MS = 10_000
 
 function hostName(client: RuntimeClient): string {
   return client.environmentSelector ?? 'this computer'
 }
 
 /** A host that predates the verb, named so the user knows which Orca to update. */
-function agentMethodMissing(
+export function agentMethodMissing(
   error: unknown,
   client: RuntimeClient,
   verb: 'send' | 'wait',
@@ -98,7 +98,7 @@ function agentMethodMissing(
     : error
 }
 
-function agentSendError(error: unknown, client: RuntimeClient, isReplay: boolean): unknown {
+export function agentSendError(error: unknown, client: RuntimeClient, isReplay: boolean): unknown {
   const missing = agentMethodMissing(error, client, 'send', ' Nothing was sent.')
   if (missing !== error || !(error instanceof RuntimeClientError)) {
     return missing

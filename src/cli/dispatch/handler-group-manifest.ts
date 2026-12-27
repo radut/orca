@@ -12,6 +12,7 @@ import { SERVE_PAIRING_HANDLER_GROUPS } from '../server/serve-pairing-handler-gr
 import { PLUGIN_HANDLER_GROUPS } from '../plugins/plugin-handler-groups'
 import { HOST_HANDLER_GROUPS } from '../hosts/host-handler-groups'
 import { WORKTREE_HANDLER_GROUPS } from '../workspaces/worktree-handler-groups'
+import { MCP_HANDLER_GROUPS } from '../mcp/mcp-handler-groups'
 
 export type HandlerGroup = {
   name: string
@@ -219,21 +220,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     ],
     load: async () => (await import('../computer/computer.js')).COMPUTER_HANDLERS
   },
-  {
-    name: 'mcp-list',
-    keys: ['mcp list'],
-    load: async () => (await import('../mcp/mcp-list.js')).MCP_LIST_HANDLERS
-  },
-  {
-    name: 'mcp',
-    keys: ['mcp connect'],
-    load: async () => (await import('../mcp/mcp-connect.js')).MCP_HANDLERS
-  },
-  {
-    name: 'mcp-exec',
-    keys: ['mcp exec', 'mcp env'],
-    load: async () => (await import('../mcp/mcp-exec.js')).MCP_EXEC_HANDLERS
-  },
+  ...MCP_HANDLER_GROUPS,
   ...AGENT_HANDLER_GROUPS,
   ...BOT_HANDLER_GROUPS,
   {
