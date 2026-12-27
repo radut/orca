@@ -91,6 +91,12 @@ export const twoTabs = defineFixture({
   )
 })
 
+export const mutedTab = defineFixture({
+  width: 1280,
+  store: { notificationsMutedByTabId: { 'tab-1': true } },
+  render: () => <TabWidthFixture count={3} />
+})
+
 export const single = defineFixture({
   width: 1280,
   render: () => <TabWidthFixture count={1} titles={['Terminal 1']} />

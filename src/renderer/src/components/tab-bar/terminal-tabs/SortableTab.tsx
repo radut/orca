@@ -15,6 +15,7 @@ import { getDropIndicatorClasses, getTabRootStateClasses } from '../strip/drop-i
 import { preventMiddleButtonDefault } from '../strip/middle-button-default-guard'
 import { useSortableTabRename } from './use-sortable-tab-rename'
 import { useTabRenameReturnFocus } from './use-tab-rename-return-focus'
+import { TabNotificationsMutedBadge } from './TabNotificationsMutedBadge'
 import { SortableTabCloseButton } from './SortableTabCloseButton'
 import { TabHostChip } from '../../host-run-location/TabHostChips'
 import { useSortableTabContextMenu } from './use-sortable-tab-context-menu'
@@ -25,10 +26,8 @@ import { useTabStripSlotProps } from '../strip/use-tab-strip-slot-props'
 import { useTabStripActivation } from '../strip/tab-strip-activation'
 import { useTabContextMenuOpening } from '../strip/tab-context-menu-opening'
 import { TabLeadingIcon, type TabLeadingIconSpec } from '../strip/TabLeadingIcon'
-import {
-  isTerminalTabActivityLive,
-  terminalTabHasUnreadActivity
-} from './terminal-tab-activity-status'
+import { isTerminalTabActivityLive } from './terminal-tab-activity-status'
+import { terminalTabHasUnreadActivity } from './terminal-tab-activity-status'
 import { useTerminalTabActivity } from './use-terminal-tab-activity'
 import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
 
@@ -83,6 +82,7 @@ export default function SortableTab({
   namingFailure,
   closable = true,
   canPin = true,
+  canMuteNotifications = true,
   isBotHome = false,
   canContinueInTerminal = true,
   identityIcon,
@@ -261,6 +261,7 @@ export default function SortableTab({
         />
       )}
       <TabLeadingIcon spec={leadingIcon} isActive={isActive} />
+      {canMuteNotifications && !isEditing && <TabNotificationsMutedBadge tabId={tab.id} />}
       {isEditing ? (
         <TabRenameInput
           ref={setRenameInputElement}
@@ -395,6 +396,7 @@ export default function SortableTab({
             isPinned={isPinned}
             closable={closable}
             canPin={canPin}
+            canMuteNotifications={canMuteNotifications}
             canContinueInTerminal={canContinueInTerminal}
             onActivate={onActivate}
             onClose={onClose}

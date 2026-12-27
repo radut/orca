@@ -2933,6 +2933,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'ui.set': { phone: 'paired-desktop', teammate: 'refused' },
   'ui.setCollapsed': { phone: 'paired-desktop', teammate: 'refused' },
   'ui.setJiraQuickFilters': { phone: 'execution-host', teammate: 'refused' },
+  'ui.setTabNotificationMuted': { phone: 'paired-desktop', teammate: 'refused' },
   'ui.setWorkspaceNotificationMuted': { phone: 'paired-desktop', teammate: 'refused' },
   'updater.check': { phone: 'execution-host', teammate: 'refused' },
   'updater.download': { phone: 'execution-host', teammate: 'refused' },
