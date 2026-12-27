@@ -1,4 +1,5 @@
 import type { RuntimeMobileSessionTabsResult } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { hostAnswersViewModePick } from './accepted-view-mode-picks'
 import type {
   TerminalLayoutSnapshot,
   TerminalTab
@@ -147,20 +148,25 @@ function resolveTabTitle(
   return retainedTitle || hostTitle || 'Terminal'
 }
 
-/** Color, pin and view mode echo back through host snapshots, so the client's own record wins and the host's applies only without a prior tab. */
+/** Color and pin echo back through host snapshots, so the client's own record wins and the host's applies only without a prior tab.
+ *  A view switch made on another client moves the host's value; an unchanged one is this client's echo window, so its own pick stays. */
 function resolveEchoedPresentation(
   surfaces: readonly RuntimeMobileSessionTerminalClientTab[],
-  existing: TerminalTab | undefined
-): Pick<TerminalTab, 'color' | 'isPinned' | 'viewMode'> {
-  const viewMode = existing
-    ? existing.viewMode
-    : surfaces.find((surface) => surface.viewMode)?.viewMode
+  existing: TerminalTab | undefined,
+  answered: boolean
+): Pick<TerminalTab, 'color' | 'isPinned' | 'viewMode' | 'hostViewMode'> {
+  const hostViewMode = surfaces.find((surface) => surface.viewMode)?.viewMode
+  const viewMode =
+    existing && hostViewMode === existing.hostViewMode && !answered
+      ? existing.viewMode
+      : (hostViewMode ?? existing?.viewMode)
   return {
     color:
       (existing ? existing.color : surfaces.find((surface) => surface.color != null)?.color) ??
       null,
     isPinned: existing ? existing.isPinned === true : surfaces.some((surface) => surface.isPinned),
-    ...(viewMode ? { viewMode } : {})
+    ...(viewMode ? { viewMode } : {}),
+    ...(hostViewMode ? { hostViewMode } : {})
   }
 }
 
@@ -278,7 +284,11 @@ export function buildMirroredTerminalTabs(
           activeSurface.customTitle !== undefined
             ? activeSurface.customTitle
             : (existing?.customTitle ?? null),
-        ...resolveEchoedPresentation(surfaces, existing),
+        ...resolveEchoedPresentation(
+          surfaces,
+          existing,
+          hostAnswersViewModePick(localTabId, snapshot)
+        ),
         sortOrder: sortOffset + index,
         createdAt: existing?.createdAt ?? now + index,
         // Why: launchAgent is host-owned lifecycle metadata; once the host omits it, don't resurrect stale startup intent.
