@@ -28,7 +28,12 @@ export type RunChatSessions = {
   viewedNow: (run: RunChat) => boolean
   /** False once its tab is closed. */
   open: (run: RunChat) => boolean
-  close: (run: RunChat, reason: AutomationRunSessionClosedReason) => Promise<boolean>
+  /** `observed`: what the close was decided on; a chat that changed since keeps running. */
+  close: (
+    run: RunChat,
+    reason: AutomationRunSessionClosedReason,
+    observed: ObservedRunSession
+  ) => Promise<boolean>
   /** Why a chat that closed without the sweep closed, if a run's timer asked for it. */
   closedReason: (run: RunChat) => AutomationRunSessionClosedReason | undefined
 }
@@ -59,17 +64,18 @@ function liveSession(sessionId: string): string {
 }
 
 // Messages this process saw the chat take before the sweep first looked: at most the run's own
-// prompt, so a message a person sent before that look still counts as theirs. Kept in memory: the
-// sweep saves `interactive` on its next tick (each minute), so only a restart inside that minute
-// can miss a message.
+// prompt, and only when this process sent it (admitted sends are counted in memory), so a message a
+// person sent before that look still counts as theirs. The sweep saves `interactive` on its next
+// tick (each minute), so only a restart inside that minute can miss a message.
 // An entry goes once the chat closes, by the sweep or by hand.
 const runOwnSends = new Map<string, number>()
+const processStartedAt = Date.now() - process.uptime() * 1000
 
-function typedSinceFirstSight(sessionId: string): boolean {
+function typedSinceFirstSight(run: RunChat, sessionId: string): boolean {
   const count = getStructuredAgentSessionHost()?.deps.store.admittedSendCount(sessionId) ?? 0
   let own = runOwnSends.get(sessionId)
   if (own === undefined) {
-    own = Math.min(count, 1)
+    own = (run.startedAt ?? run.createdAt) >= processStartedAt ? Math.min(count, 1) : 0
     runOwnSends.set(sessionId, own)
   }
   return count > own
@@ -79,14 +85,16 @@ function typedSinceFirstSight(sessionId: string): boolean {
 export function observeRunChat(run: RunChat): ObservedRunSession {
   const live = liveSession(run.chatSessionId)
   const work = getStructuredAgentSessionHost()?.publishedWork(live)
+  // Without a published state a saved idle or waiting timer stands, as for a terminal run.
+  const saved = run.session?.phase === 'idle' || run.session?.phase === 'waiting'
   const phase = work?.working
     ? 'working'
     : work?.actionablePrompts.length
       ? 'waiting'
-      : work || isFinalAutomationRunStatus(run.status)
+      : work || (!saved && isFinalAutomationRunStatus(run.status))
         ? 'idle'
         : null
-  return { phase, since: null, typedByUser: typedSinceFirstSight(live) }
+  return { phase, since: null, typedByUser: typedSinceFirstSight(run, live) }
 }
 
 export function runChatViewedNow(run: RunChat): boolean {
@@ -118,18 +126,22 @@ export function automationRunChats(
     observe: observeRunChat,
     viewedNow: runChatViewedNow,
     open: runChatOpen,
-    close: async (run) => {
+    close: async (run, _reason, observed) => {
       const host = getStructuredAgentSessionHost()
       if (!host) {
         return false
       }
       const live = liveSession(run.chatSessionId)
-      // A tab replaced meanwhile is not this run's to close: its session stays tracked. A message
-      // or a viewer that arrived while the tab was hidden keeps the agent running.
+      // A tab replaced meanwhile is not this run's to close: its session stays tracked. A message,
+      // a viewer or new work before the tab goes keeps both; after it went, the agent runs on.
       let kept = false
       const committed = await closeChatTab(runtime, live, () => host, {
         onlyIfClosed: true,
-        keepAgent: () => (kept = typedSinceFirstSight(live) || runChatViewedNow(run))
+        keepAgent: () => {
+          const current = observeRunChat(run)
+          kept = current.typedByUser || current.phase !== observed.phase || runChatViewedNow(run)
+          return kept
+        }
       })
       if (committed && !kept) {
         runOwnSends.delete(live)
