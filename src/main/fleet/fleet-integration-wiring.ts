@@ -60,7 +60,7 @@ export function wireFleetPieces(
   registerCleanup: (cleanup: () => void | Promise<void>) => void
 ): void {
   // A coordinator's review policy switches a worker workspace's automatic review on or off.
-  void import('../ai-review/ai-review-worker-auto-review')
+  void import('../runtime/orchestration/worker-accounts/ai-review-worker-auto-review')
     .then(({ installAiReviewWorkerAutoReview }) => installAiReviewWorkerAutoReview(runtime))
     .catch(() => console.warn('[ai-review] worker auto-review could not be wired'))
   installWorkerAccountTrust((environmentId, peerFingerprint) =>

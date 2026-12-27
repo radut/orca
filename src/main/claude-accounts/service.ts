@@ -28,7 +28,7 @@ import {
 import type { NetworkProxySettings } from '../../shared/network/network-proxy'
 import type { ClaudeSelectionOutcome } from './selection/claude-account-selection-sync'
 import { createSignInTracker } from '../telemetry/account-sign-in-telemetry'
-import { routeAdoptedSelection } from '../agent-logins/agent-login-selection-route'
+import { routeAdoptedSelection } from '../agent-login-route/agent-login-selection-route'
 
 // Sign-in only reads the proxy, so selection and registration never see network fields.
 type ClaudeAccountServiceStore = Omit<ClaudeAccountStore, 'getSettings'> & {
