@@ -200,7 +200,8 @@ export class TerminalWorkerTurnStops {
       reason === 'errored'
         ? terminalRequestError(stop.row, {
             adapterLimit: this.deps.classifyLimit?.(stop.row, at),
-            reasonText: switchOutcome?.outcome === 'unmoved' ? switchOutcome.reasonText : undefined
+            reasonText: switchOutcome?.outcome === 'unmoved' ? switchOutcome.reasonText : undefined,
+            continuesAt: this.deps.limitResumeAt?.(stop.paneKey, stop.row.stateStartedAt)
           })
         : null
     if (

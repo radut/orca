@@ -7,12 +7,30 @@ import { isOwnerFiled } from '../../terminal/records/pty-audience'
 
 type StatusReaders = Pick<
   RuntimeParts,
-  'orchestration' | 'records' | 'events' | 'agents' | 'bots' | 'tabs' | 'sidebar' | 'input'
+  | 'orchestration'
+  | 'records'
+  | 'events'
+  | 'agents'
+  | 'bots'
+  | 'tabs'
+  | 'sidebar'
+  | 'input'
+  | 'usageLimits'
 >
 
 /** Feeds the hook status rows to every part that reads them; returns the detach. */
 export function attachAgentStatusStore(
-  { orchestration, records, events, agents, bots, tabs, sidebar, input }: StatusReaders,
+  {
+    orchestration,
+    records,
+    events,
+    agents,
+    bots,
+    tabs,
+    sidebar,
+    input,
+    usageLimits
+  }: StatusReaders,
   store: AgentStatusStoreView
 ): () => void {
   const { crewChanges, crewStatusFreshness } = orchestration
@@ -25,6 +43,8 @@ export function attachAgentStatusStore(
     hookRowWorkspace(row, records.getPtyRecordForPaneKey(row.paneKey), () => bots.bots.list())
   )
   const detachTransitions = agents.agentTransitions.attach(store)
+  // After the rows are seeded, so a resume due while Orca was down finds its stopped turn.
+  void usageLimits.terminalLimitResumes.restore()
   const detachCrew = watchHookRowsForCrews(store, crewChanges, crewStatusFreshness)
   crewChanges.notify(new Set(['status', 'names']))
   // The owner's paired devices hear of the owner's rows alone.

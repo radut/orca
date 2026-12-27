@@ -15,7 +15,12 @@ import type {
   AntigravityUnheldTerminalsMove
 } from '../session-lifecycle/projection/antigravity-running-pane-move-types'
 import type { McpStaleTerminals } from '../session-lifecycle/projection/mcp-stale-terminal-restart'
-import { TerminalUsageLimit } from '../terminal/recovery/terminal-usage-limit'
+import { ResumableTerminalUsageLimit } from '../terminal/recovery/terminal-usage-limit-resumable'
+import type { TerminalLimitResumes } from '../terminal/recovery/terminal-limit-resumes'
+import { createTerminalLimitResumeRuntime } from '../terminal/recovery/terminal-limit-resume-runtime'
+import { resumeTerminalAtReset } from '../terminal/recovery/terminal-limit-resume-plan'
+import { sendRestartContinuePrompt } from '../orchestration/workers/restart-resume/restart-continue-prompt'
+import { startUnrefTimeout } from '#shared/timers/unref-timeout'
 import type { AgentUsageLimits, AgentUsageLimitsDeps } from './agent-usage-limits-contract'
 import { usageLimitAutoContinueSwitchDeps } from './installation/usage-limit-account-usage'
 import { createAccountPaneMoves, type AccountPaneMoves } from './usage-limits/account-pane-moves'
@@ -24,7 +29,8 @@ import { createAutomaticSwitch, type AutomaticSwitch } from './usage-limits/auto
 export class AgentUsageLimitsPart implements AgentUsageLimits {
   readonly antigravityPaneMoves: AgentUsageLimits['antigravityPaneMoves']
   readonly mcpStaleTerminals: McpStaleTerminals
-  readonly terminalUsageLimit: TerminalUsageLimit
+  readonly terminalUsageLimit: ResumableTerminalUsageLimit
+  readonly terminalLimitResumes: TerminalLimitResumes
 
   private readonly paneMoves: AccountPaneMoves
   /** Built on first use: it reads the store, which some runtimes never have. */
@@ -35,7 +41,22 @@ export class AgentUsageLimitsPart implements AgentUsageLimits {
     this.paneMoves = createAccountPaneMoves(deps)
     this.antigravityPaneMoves = this.paneMoves.antigravity
     this.mcpStaleTerminals = this.paneMoves.mcpStale
-    this.terminalUsageLimit = new TerminalUsageLimit({
+    const { records, events } = deps
+    const limitResume = createTerminalLimitResumeRuntime({
+      settings: () => host.store?.getSettings(),
+      rateLimits: () => host.accounts.usageRateLimits(),
+      handleForPane: (paneKey) => records.getTerminalHandleForPaneKey(paneKey),
+      sendPrompt: async (handle, prompt, requestId) =>
+        (await sendRestartContinuePrompt(host.service, handle, prompt, requestId)) === true,
+      setTimer: startUnrefTimeout,
+      worktreeOfPane: (paneKey) => records.getPtyRecordForPaneKey(paneKey)?.worktreeId,
+      changed: () => events.emitClientEvent({ type: 'terminalLimitResumesChanged' }),
+      notify: (notice, settings) =>
+        events.mobileNotifications.dispatchOwnerNotice(notice, settings),
+      fire: (entry) => resumeTerminalAtReset(this.terminalUsageLimit, entry)
+    })
+    this.terminalLimitResumes = limitResume.schedule
+    this.terminalUsageLimit = new ResumableTerminalUsageLimit({
       runFacts: deps.records.terminalRunFacts,
       isSwitchingEnabled: () => host.store?.getSettings().automaticAccountSwitching === true,
       adapters: () => this.getAutomaticSwitchRuntime().adapters,
@@ -45,7 +66,8 @@ export class AgentUsageLimitsPart implements AgentUsageLimits {
       phaseOf: (paneKey) => agents.agentTransitions.phaseOf(paneKey),
       readCooldowns: (provider, now) =>
         this.getAutomaticSwitchRuntime().readCooldowns(provider, now),
-      now: Date.now
+      now: Date.now,
+      resumes: limitResume.deps
     })
   }
 

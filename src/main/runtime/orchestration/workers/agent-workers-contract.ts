@@ -94,7 +94,7 @@ export type AgentWorkersDeps = {
     | 'reconcileLegacyWorkerTerminals'
     | 'terminalWorkerRestartResume'
   >
-  usageLimits: Late<AgentUsageLimits, 'terminalUsageLimit'>
+  usageLimits: Late<AgentUsageLimits, 'terminalUsageLimit' | 'terminalLimitResumes'>
   ingestion: Late<PtyOutputIngestion, 'applyTrackedPtyTitle' | 'clearAgentTitleAtShell'>
 }
 

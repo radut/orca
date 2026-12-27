@@ -183,6 +183,7 @@ function createTurnStops(
     readHookRow: (paneKey) => agents.agentTransitions.latestRow(paneKey),
     awaitLimitSwitch: (key, at) => usageLimits().terminalUsageLimit.awaitLimitSwitch(key, at),
     classifyLimit: (row, now) => usageLimits().terminalUsageLimit.classifyLimit(row, now),
+    limitResumeAt: (paneKey, at) => usageLimits().terminalLimitResumes.resumeAtFor(paneKey, at),
     setTimer: startUnrefTimeout,
     readScreen: (handle) => queries.readTerminal(handle, { screen: true, limit: 15 }),
     takeOpenApproval: (paneKey, dispatchId) => approvals.takeOpenApproval(paneKey, dispatchId),
