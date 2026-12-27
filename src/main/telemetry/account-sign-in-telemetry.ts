@@ -70,8 +70,10 @@ export function createSignInTracker(
   return {
     setCancel: (fn: (() => boolean) | null) => void (cancelFn = fn),
     cancel,
-    supersede: (replaced = false): void => {
-      if (cancel()) {
+    pendingCancel: (): (() => boolean) | null => cancelFn,
+    /** `only` cancels just the login that was pending when the caller captured it. */
+    supersede: (replaced = false, only?: (() => boolean) | null): void => {
+      if (only === undefined ? cancel() : (only?.() ?? false)) {
         void (replaced && active?.())
         console.info(
           `[${provider}-accounts] Cancelled a pending ${label} login superseded by a new request.`

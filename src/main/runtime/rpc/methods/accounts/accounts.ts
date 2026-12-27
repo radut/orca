@@ -32,6 +32,8 @@ import {
 import { HostAccountLaunchEnvParams } from '../../../../../shared/agent-launch/startup/host-account-launch-env'
 import { withTimeout } from '../../../../../shared/concurrency/promise-timeout-fallback'
 
+import { removalExpectedEmail } from './account-removal-expected-email'
+
 // Why 10s: well under the CLI's 60s request timeout even when several Codex homes probe slowly.
 const STALE_USAGE_WAIT_MS = 10_000
 const EXPLICIT_CLAUDE_RPC_BUDGET_MS = 25_000
@@ -236,14 +238,16 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     ...notShared('accounts-admin'),
     callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: RemoveAccountParams,
-    handler: async (params, { runtime }) => runtime.removeClaudeAccount(params.accountId)
+    handler: async (params, context) =>
+      context.runtime.removeClaudeAccount(params.accountId, removalExpectedEmail(params, context))
   }),
   defineMethod({
     name: 'accounts.removeCodex',
     ...notShared('accounts-admin'),
     callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: RemoveAccountParams,
-    handler: async (params, { runtime }) => runtime.removeCodexAccount(params.accountId)
+    handler: async (params, context) =>
+      context.runtime.removeCodexAccount(params.accountId, removalExpectedEmail(params, context))
   }),
   ...ACCOUNT_RENAME_METHODS,
   defineMethod({
