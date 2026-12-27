@@ -25,6 +25,10 @@ import {
 } from '../worker-join/pool-manager/on-demand-pool-placement'
 
 type Values = Record<string, unknown>
+type PlacementContext = Pick<
+  RpcContext,
+  'orchestrationCaller' | 'orchestrationCompatibilityEvidence'
+>
 
 function parseOn(on: string): HostSelector {
   try {
@@ -40,7 +44,7 @@ function parseOn(on: string): HostSelector {
 }
 
 /** The caller's workspace a new-child start grows from (its project's other workers rank first). */
-function newChildWorkspace(values: Values, ctx: RpcContext): string | null {
+function newChildWorkspace(values: Values, ctx: PlacementContext): string | null {
   const caller = ctx.orchestrationCaller
   return values.worktree === 'new-child' && caller && caller.kind !== 'peer'
     ? caller.workspaceId
@@ -57,7 +61,7 @@ function newChildWorkspace(values: Values, ctx: RpcContext): string | null {
 export async function placeWorkerStart(
   runtime: OrcaRuntimeService,
   values: Values,
-  ctx: RpcContext,
+  ctx: PlacementContext,
   requestId: string | undefined
 ): Promise<PlacedStart> {
   if (typeof values.with === 'string' && values.with) {
