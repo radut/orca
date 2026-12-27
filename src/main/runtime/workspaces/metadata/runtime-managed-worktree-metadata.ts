@@ -1,3 +1,4 @@
+import { omitUndefinedValues } from '../../../../shared/rpc-contract/client-ui/ui-update-value-tolerance-params'
 import { createRepoRowExecutionHostLookup } from '../../../../shared/execution-host/worktree-execution-host-resolution'
 import type { WorkspaceBotOwner, Worktree } from '../../../../shared/worktree/types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
@@ -51,6 +52,8 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
   updates: RequestedWorktreeMetadata
   store: RuntimeStore
   ports: RuntimeManagedWorktreeMetadataPorts
+  /** Runs right before the write, with no await between; a throw leaves the metadata unchanged. */
+  beforeCommit?: () => void
 }): Promise<Worktree> {
   const worktree = await args.ports.resolveWorktree(args.selector)
   const { lineage, handedOverBotOwner, onlyIfNameAutomatic, ...metaUpdates } = args.updates
@@ -82,13 +85,13 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
   const clearPushTarget =
     Object.hasOwn(metaUpdates, 'pushTarget') && metaUpdates.pushTarget === null
   const clearBaseRef = metaUpdates.baseRef === null
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a null account pin must reach mergeWorktreeMetaForWrite, which clears it; omitUndefinedProperties would drop undefined.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a null account pin must reach mergeWorktreeMetaForWrite, which clears it; omitUndefinedValues would drop undefined.
   const normalized = {
     ...metaUpdates,
     pushTarget: metaUpdates.pushTarget ?? undefined,
     baseRef: metaUpdates.baseRef ?? undefined
   } as Partial<WorktreeMeta>
-  const persisted: Partial<WorktreeMeta> = omitUndefinedProperties(
+  const persisted: Partial<WorktreeMeta> = omitUndefinedValues(
     normalized.displayName !== undefined
       ? {
           ...normalized,
@@ -190,6 +193,7 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
   const written = onlyIfNameAutomatic
     ? withoutNameOnceChosen(args.store, target, worktree.branch, metadataUpdates)
     : metadataUpdates
+  args.beforeCommit?.()
   args.store.setWorktreeMeta(target, written)
   // Push explicitly for CLI mutations outside renderer optimistic updates.
   args.ports.invalidateResolved()
@@ -287,12 +291,6 @@ function recordWorktreeParent(
     capture: { source: 'manual-action', confidence: 'explicit' },
     createdAt: Date.now()
   })
-}
-
-function omitUndefinedProperties<T extends Record<string, unknown>>(value: T): Partial<T> {
-  return Object.fromEntries(
-    Object.entries(value).filter(([, entry]) => entry !== undefined)
-  ) as Partial<T>
 }
 
 /** `folder:<id>` or `id:folder:<id>` names a multi-repo folder workspace parent. */
