@@ -2345,6 +2345,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'orchestration.workerImageGet': { phone: 'refused', teammate: 'refused' },
+  'orchestration.workerImageSet': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerJoinLinkCreate': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.workerJoinLinkList': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.workerJoinLinkRevoke': { phone: 'execution-host', teammate: 'refused' },

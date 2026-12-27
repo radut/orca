@@ -7,6 +7,7 @@ import { RuntimeClientError } from '../../runtime/connection/types'
 import { WORKER_JOIN_METHODS } from '../../../shared/orchestration/worker-join/worker-join-methods'
 import type {
   JoinedWorkerListResult,
+  WorkerImage,
   WorkerJoinLinkListResult
 } from '../../../shared/orchestration/worker-join/worker-join-contract'
 
@@ -58,6 +59,22 @@ function formatWorkers({ workers }: JoinedWorkerListResult): string {
     .join('\n')
 }
 
+type WorkerImageStatus = { workerImage: WorkerImage | null; coordinatorVersion?: string }
+
+function formatWorkerImage({ workerImage, coordinatorVersion }: WorkerImageStatus): string {
+  if (!workerImage) {
+    return 'No worker image: set one with `orca orchestration worker-image-set --image <repository@sha256:digest>`.'
+  }
+  const from =
+    workerImage.source === 'setting' ? 'set on this coordinator' : 'built with this release'
+  const version = workerImage.version ? `, Orca ${workerImage.version}` : ''
+  const differs =
+    workerImage.version && coordinatorVersion && workerImage.version !== coordinatorVersion
+      ? ` (this coordinator runs ${coordinatorVersion})`
+      : ''
+  return `${workerImage.image} (${from}${version})${differs}`
+}
+
 export const WORKER_JOIN_HANDLERS: Record<string, CommandHandler> = {
   join: async ({ flags, client, json }) => {
     const link = await readLink(
@@ -94,5 +111,24 @@ export const WORKER_JOIN_HANDLERS: Record<string, CommandHandler> = {
   'orchestration joined-workers': async ({ client, json }) => {
     const result = await client.call<JoinedWorkerListResult>(WORKER_JOIN_METHODS.workerList, {})
     printResult(result, json, formatWorkers)
+  },
+  'orchestration worker-image': async ({ client, json }) => {
+    const result = await client.call<WorkerImageStatus>(WORKER_JOIN_METHODS.workerImageGet, {})
+    printResult(result, json, formatWorkerImage)
+  },
+  'orchestration worker-image-set': async ({ flags, client, json }) => {
+    const clear = flags.has('clear')
+    const image = getOptionalStringFlag(flags, 'image')
+    if (clear === (image !== undefined)) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Give --image <repository@sha256:digest> or --clear.'
+      )
+    }
+    const result = await client.call<WorkerImageStatus>(WORKER_JOIN_METHODS.workerImageSet, {
+      image: clear ? null : image,
+      version: getOptionalStringFlag(flags, 'orca-version') ?? null
+    })
+    printResult(result, json, formatWorkerImage)
   }
 }
