@@ -17,10 +17,12 @@ import { sessionWorktreeRecordRead } from '../worktree/catalog/session-worktree-
 import { createWorktreeWithNameRetry } from '../new-workspace/creation/worktree-create-retry'
 import type { WorktreeCreateIdempotencyProbe } from '../new-workspace/creation/worktree-create-idempotency-policy'
 import { createMobileStructuredAgentSession } from './native-chat/agent-session/mobile-structured-agent-session-launch'
-import { sessionTabCreateTerminal } from './tabs/mobile-session-tab-write-operations'
 import { readMobileProjectKind } from './agent-launch/mobile-project-kind-read'
-import { randomV4Uuid } from '../platform/random-v4-uuid'
-import type { ChatForkLaunchOutcome } from './chat-fork/chat-fork-workspace-launch'
+import {
+  launchChatForkInWorkspace,
+  type ChatForkLaunchOutcome
+} from './chat-fork/chat-fork-workspace-launch'
+import { nameMobileForkedChat } from './chat-fork/chat-fork-name'
 
 /** A worktree you drive, or a background subagent that reports back to the chat it came from. */
 export type MobileWorktreeForkMode = 'worktree' | 'subagent'
@@ -116,6 +118,24 @@ export function askMobileWorktreeForkBase(
   })
 }
 
+/** The source worktree's record, for its names and branch; undefined when it can't be read. */
+export function readMobileWorktreeForkSource(
+  client: RpcClient,
+  sourceWorktreeId: string
+): Promise<{ branch?: string | null; displayName?: string | null } | undefined> {
+  return sessionWorktreeRecordRead
+    .request(
+      client,
+      { worktree: `id:${sourceWorktreeId}` },
+      { timeoutMs: SOURCE_RECORD_READ_TIMEOUT_MS }
+    )
+    .then((response) => {
+      const record = sessionWorktreeRecordRead.interpret(response)
+      return record.accepted ? record.value : undefined
+    })
+    .catch(() => undefined)
+}
+
 /** Creates a sibling worktree, opens the copied chat there and goes to it; the source is untouched. */
 export async function forkMobileStructuredChatIntoWorktree(input: {
   client: RpcClient | null
@@ -129,6 +149,10 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
   sourceLabel?: string
   /** Another agent's fork: the new chat starts from this recap instead of a copy. */
   recap?: string
+  /** Where the branch starts, when the app already asked (the served page can't show the prompt). */
+  base?: MobileWorktreeForkBase
+  /** The forked chat's name (not the worktree's). */
+  chatName?: string
   /** Opens the fork in the created worktree instead: a relayed copy, or a recap in a terminal. */
   openIn?: (client: RpcClient, worktreeId: string) => Promise<ChatForkLaunchOutcome>
   worktreeCreateIdempotency: WorktreeCreateIdempotencyProbe
@@ -146,17 +170,7 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
     return
   }
   // Only names and the branch come from it; an unread record leaves the main-branch fork.
-  const source = await sessionWorktreeRecordRead
-    .request(
-      client,
-      { worktree: `id:${input.sourceWorktreeId}` },
-      { timeoutMs: SOURCE_RECORD_READ_TIMEOUT_MS }
-    )
-    .then((response) => {
-      const record = sessionWorktreeRecordRead.interpret(response)
-      return record.accepted ? record.value : undefined
-    })
-    .catch(() => undefined)
+  const source = await readMobileWorktreeForkSource(client, input.sourceWorktreeId)
   const branch = source?.branch?.trim() || null
   const repoId = getRepoIdFromWorktreeId(input.sourceWorktreeId)
   // A folder project's "worktree" would be the same folder, so two agents would share it.
@@ -165,8 +179,13 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
     report(kind === 'folder' ? mobileWorktreeForkCopy.notGit() : mobileWorktreeForkCopy.unread())
     return
   }
-  const base = await askMobileWorktreeForkBase(branch)
+  const base = input.base ?? (await askMobileWorktreeForkBase(branch))
   if (!base) {
+    return
+  }
+  // An unread record must not turn an explicit "this branch" into the default base.
+  if (base === 'current' && !branch) {
+    report(mobileWorktreeForkCopy.createFailed())
     return
   }
   const subagent =
@@ -200,10 +219,24 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
     report(created.error)
     return
   }
-  if (input.openIn) {
-    const outcome = await input
-      .openIn(client, created.worktreeId)
-      .catch((): ChatForkLaunchOutcome => ({ kind: 'unconfirmed' }))
+  // A terminal copy goes through the same launcher, so a host refusal reads as a failure.
+  const openIn =
+    input.openIn ??
+    (input.terminal && !input.recap
+      ? (target: RpcClient, worktreeId: string) =>
+          launchChatForkInWorkspace(
+            target,
+            worktreeId,
+            input.agent,
+            { kind: 'copy', terminal: true, forkFrom: input.forkFrom },
+            undefined,
+            input.chatName
+          )
+      : undefined)
+  if (openIn) {
+    const outcome = await openIn(client, created.worktreeId).catch((): ChatForkLaunchOutcome => ({
+      kind: 'unconfirmed'
+    }))
     input.openWorktree(created.worktreeId, created.name, created.warning)
     if (outcome.kind === 'unconfirmed') {
       report(mobileWorktreeForkCopy.unconfirmed(agentName))
@@ -214,34 +247,6 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
           outcome.message || mobileWorktreeForkCopy.unsupported()
         )
       )
-    }
-    return
-  }
-  if (input.terminal && !input.recap) {
-    const opened = await sessionTabCreateTerminal
-      .request(
-        client,
-        {
-          worktree: `id:${created.worktreeId}`,
-          clientMutationId: randomV4Uuid(),
-          sourceChatFork: {
-            sessionId: input.forkFrom.sessionId,
-            throughEntryId: input.forkFrom.throughItemId
-          },
-          activate: false,
-          select: true,
-          navigation: 'caller' as const
-        },
-        { timeoutMs: 120_000 }
-      )
-      .then(
-        (response) => sessionTabCreateTerminal.interpret(response),
-        () => null
-      )
-      .catch(() => null)
-    input.openWorktree(created.worktreeId, created.name, created.warning)
-    if (!opened) {
-      report(mobileWorktreeForkCopy.unconfirmed(agentName))
     }
     return
   }
@@ -256,6 +261,7 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
         ? subagentFirstMessage(task, input.forkFrom.sessionId, input.sourceLabel ?? input.agent)
         : undefined)
   ).catch(() => ({ kind: 'unknown' as const }))
+  nameMobileForkedChat(client, result, input.chatName)
   // A subagent works in the background; you stay in this chat.
   if (task) {
     if (result.kind === 'created') {

@@ -57,7 +57,9 @@ export type NativeChatForkRowAction = {
     throughItemId: string,
     side?: NativeChatSideChatRequest,
     destination?: NativeChatForkDestination,
-    draft?: string
+    draft?: string,
+    /** The fork's name; absent, it keeps the name its host gives it. */
+    name?: string
   ) => Promise<NativeChatForkOutcome | undefined>
   /** Opens the Fork window with a menu item's starting choices. */
   openWorktreeFork?: (
@@ -70,7 +72,8 @@ export type NativeChatForkRowAction = {
   /** False where a fork cannot be handed a task to start in the background (terminal chats). */
   subagentOffered?: boolean
   /** The response a fork from one of your messages copies through: the last one before it. */
-  forkPointBefore?: (messageItemId: string) => string | undefined
+  /** Null when an earlier response exists that the agent can't fork from. */
+  forkPointBefore?: (messageItemId: string) => string | null | undefined
 }
 
 /** Another worktree the fork opens in, instead of beside its source. */
@@ -156,7 +159,8 @@ export function useNativeChatFork(input: {
       throughItemId: string,
       side?: NativeChatSideChatRequest,
       destination?: NativeChatForkDestination,
-      draft?: string
+      draft?: string,
+      name?: string
     ): Promise<NativeChatForkOutcome | undefined> {
       const { agent, sessionId, tabId, target, worktreeId } = latest.current
       if (inFlight.current || readPending() !== null || !worktreeId || !isTuiAgent(agent)) {
@@ -189,8 +193,11 @@ export function useNativeChatFork(input: {
           : nativeChatForkSurfaceAddress(worktreeId, tabId),
         ...(side ? { side } : {}),
         ...(draft ? { draft } : {}),
+        ...(name ? { name } : {}),
         // A side question stays in its source chat, which retries it.
-        ...(side ? {} : { retry: () => void run(throughItemId, undefined, destination, draft) })
+        ...(side
+          ? {}
+          : { retry: () => void run(throughItemId, undefined, destination, draft, name) })
       })
         .then((launched) => (outcome = launched))
         .finally(() => {
@@ -229,7 +236,7 @@ export function useNativeChatFork(input: {
   }, [forkableItemIds])
   const latestForkItemId = useCallback(() => nativeChatForkPoint(latest.current), [])
   const forkPointBefore = useCallback(
-    (messageItemId: string): string | undefined =>
+    (messageItemId: string): string | null | undefined =>
       nativeChatUserForkPoint(latest.current, messageItemId),
     []
   )
