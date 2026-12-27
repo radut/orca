@@ -1,3 +1,4 @@
+import type { AgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { isRepoHidden } from '../../../shared/project/catalog/hidden-projects'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -75,6 +76,7 @@ type RepositoryUpdates = Partial<
   browserProfileId?: string | null
   /** `null` clears the repo's decision so the global default applies. */
   agentWorkspaceTrust?: Repo['agentWorkspaceTrust'] | null
+  agentSandbox?: AgentSandboxPolicy | null
   /** Changes this one hook setting, keeping the rest of the saved row's. */
   setupAgentStartupPolicy?: SetupAgentStartupPolicy
   importedExternalWorktreePathsBase?: string[]
