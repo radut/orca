@@ -5,11 +5,8 @@ import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesyste
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { readEnvironmentVariable } from '../../../shared/shell/launch/environment-overlay'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
-import {
-  toClaudeTrustKey,
-  type ClaudeTrustConfigTarget,
-  type ClaudeTrustPathStyle
-} from './claude-folder-trust-file'
+import type { ClaudeTrustConfigTarget } from './claude-folder-trust-file'
+import { toClaudeTrustKey, type ClaudeTrustPathStyle } from './claude-trust-key'
 
 type ClaudeConfigEnv = {
   CLAUDE_CONFIG_DIR?: string

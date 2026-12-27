@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { MousePointerClick, SendHorizontal, X } from 'lucide-react'
 import type { VoiceTranscriptEntry } from '../../../../shared/voice-control-types'
 import {
@@ -21,15 +21,13 @@ function transcriptEntryKey(entry: VoiceTranscriptEntry): string {
 }
 
 function TranscriptEntryRow({ entry }: { entry: VoiceTranscriptEntry }) {
+  const t = useTranslate()
   switch (entry.kind) {
     case 'user':
       return (
         <div data-testid="transcript-entry-user" className="text-popover-foreground">
           <span className="font-medium text-muted-foreground">
-            {translate(
-              'auto.components.voice.control.VoiceControlTranscriptPanel.510ef08415',
-              'You:'
-            )}
+            {t('auto.components.voice.control.VoiceControlTranscriptPanel.510ef08415', 'You:')}
           </span>{' '}
           {entry.text}
         </div>
@@ -83,6 +81,7 @@ function TranscriptEntryRow({ entry }: { entry: VoiceTranscriptEntry }) {
  * live. Backfills from the durable log on open so a restart loses nothing the user saw.
  */
 export function VoiceControlTranscriptPanel() {
+  const t = useTranslate()
   const state = useVoiceControlState()
   const sessionId = useVoiceControlSessionId()
   const open = useVoiceControlTranscriptPanelOpen()
@@ -130,7 +129,7 @@ export function VoiceControlTranscriptPanel() {
     <div
       data-testid="voice-control-transcript-panel"
       role="log"
-      aria-label={translate(
+      aria-label={t(
         'auto.components.voice.control.VoiceControlTranscriptPanel.8aeb00a62d',
         'Voice transcript'
       )}
@@ -138,7 +137,7 @@ export function VoiceControlTranscriptPanel() {
     >
       <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
         <span className="font-medium">
-          {translate(
+          {t(
             'auto.components.voice.control.VoiceControlTranscriptPanel.8aeb00a62d',
             'Voice transcript'
           )}
@@ -147,7 +146,7 @@ export function VoiceControlTranscriptPanel() {
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label={translate(
+          aria-label={t(
             'auto.components.voice.control.VoiceControlTranscriptPanel.6ccf1cddd4',
             'Close transcript'
           )}
@@ -162,7 +161,7 @@ export function VoiceControlTranscriptPanel() {
       >
         {entries.length === 0 ? (
           <div className="py-2 text-center text-muted-foreground">
-            {translate(
+            {t(
               'auto.components.voice.control.VoiceControlTranscriptPanel.e992981744',
               'No transcript yet — say something.'
             )}
@@ -184,11 +183,11 @@ export function VoiceControlTranscriptPanel() {
           <Input
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            placeholder={translate(
+            placeholder={t(
               'auto.components.voice.control.VoiceControlTranscriptPanel.ab8ecc45ba',
               'Type or paste a message…'
             )}
-            aria-label={translate(
+            aria-label={t(
               'auto.components.voice.control.VoiceControlTranscriptPanel.ab8ecc45ba',
               'Type or paste a message…'
             )}
@@ -199,7 +198,7 @@ export function VoiceControlTranscriptPanel() {
             variant="ghost"
             size="icon-xs"
             disabled={!draft.trim()}
-            aria-label={translate(
+            aria-label={t(
               'auto.components.voice.control.VoiceControlTranscriptPanel.a9a6d9904a',
               'Send message'
             )}
