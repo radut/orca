@@ -65,7 +65,7 @@ export function MobileNativeChatMessageActionsSheet({
   // Whether Fork is listed is read once, so rows never move under the finger; its enabled state stays live.
   const [forkListed] = useState(() => {
     const offer = fork?.offerFor(message)
-    return offer === 'available' || offer === 'disabled'
+    return offer === 'available' || offer === 'disabled' || offer === 'forking'
   })
   const forkOffer = useSyncExternalStore(
     fork?.subscribe ?? subscribeToNothing,
@@ -206,6 +206,9 @@ export function MobileNativeChatMessageActionsSheet({
                           label: t('chat.message.forkFromResponse', 'Fork from this response'),
                           icon: GitFork,
                           disabled: forkOffer !== 'available',
+                          ...(forkOffer === 'forking'
+                            ? { hint: t('chat.message.forking', 'Forking this chat…') }
+                            : {}),
                           // The fork sheet asks where and with which agent; it opens once this sheet is gone.
                           closeBeforePress: true,
                           onPress: () => fork.openSheet(message)
