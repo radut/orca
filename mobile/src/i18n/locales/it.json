@@ -1910,7 +1910,6 @@
         "via": "{{name}} via {{bot}}"
       },
       "slackMirror": {
-        "retry": "Riprova",
         "switch": "Pubblica questa chat in Slack",
         "delete": "Elimina da Slack"
       },
@@ -6971,8 +6970,6 @@
     "items": {
       "chat": {
         "opensInItems": "Si apre in Elementi",
-        "moreItems": "+{{count}} in più",
-        "commentOn": "Su",
         "marked": "Ha segnato {{items}} come fatto",
         "canceled": "Ha annullato {{items}}",
         "added": "Ha aggiunto {{items}}",
@@ -6991,12 +6988,10 @@
         "youMoved": "Hai spostato {{items}} in {{status}}",
         "youChanged": "Hai modificato {{items}}",
         "changes": "{{from}} → {{to}} · {{count}} modifiche",
-        "chipLabel": "{{title}}, {{status}}",
         "addedAndMoved": "Ha aggiunto e spostato {{items}} in {{status}}",
         "addedAndAsked": "Ha aggiunto {{items}} e ti ha chiesto di questo",
         "addedAndDone": "Ha aggiunto e segnato {{items}} come fatto",
         "addedAndCanceled": "Ha aggiunto e annullato {{items}}",
-        "openChat": "Apri {{chat}}",
         "byChat": {
           "moved": "{{chat}} ha spostato {{items}} in {{status}}",
           "askedYou": "{{chat}} ti ha chiesto di {{items}}",
@@ -7551,8 +7546,6 @@
       "startAgent": "Avvia {{agent}}",
       "stepReply": "Primo messaggio",
       "retryFailed": "Impossibile riprovare. Riprova tra un momento.",
-      "subtitle": "Il tuo nuovo bot · esegue il tuo {{agent}}",
-      "setup": "Configurazione",
       "failed": "Impossibile completare la configurazione",
       "tryAgain": "Riprova",
       "reading": "Scopro la tua configurazione…",
