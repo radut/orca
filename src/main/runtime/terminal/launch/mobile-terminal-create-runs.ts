@@ -90,12 +90,15 @@ export class MobileTerminalCreateRuns {
         graphEpoch
       })
       // Not every agent's CLI takes a name, so the chosen one titles its tab too.
-      if (opts.forkName && typeof created.tab.terminal === 'string') {
-        await this.host
-          .renameTerminal(created.tab.terminal, opts.forkName)
-          .catch((error: unknown) =>
-            console.warn('[mobile-chat-fork] naming the fork tab failed:', error)
-          )
+      const title = opts.forkName?.trim()
+      if (title && typeof created.tab.terminal === 'string') {
+        try {
+          await this.host.renameTerminal(created.tab.terminal, title)
+          // The phone titles the new terminal from this reply, captured before the rename.
+          return { ...created, tab: { ...created.tab, title, customTitle: title } }
+        } catch (error) {
+          console.warn('[mobile-chat-fork] naming the fork tab failed:', error)
+        }
       }
       return created
     }
