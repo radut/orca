@@ -54,8 +54,10 @@ export function searchWorkspaceList(args: {
     placeholderRepos: placeholdersFor(query)
   })
   const exactQuery = prepareNameSearchQuery(args.search)
+  // A query typo recovery can't widen (too short, already typo-tolerant) keeps the exact result.
+  const typoQuery = exactQuery && withNameSearchTypos(exactQuery)
   return {
     exact: searchWith(exactQuery),
-    withTypos: () => (exactQuery ? searchWith(withNameSearchTypos(exactQuery)) : null)
+    withTypos: () => (typoQuery ? searchWith(typoQuery) : null)
   }
 }
