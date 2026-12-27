@@ -1,3 +1,4 @@
+import type { QuestionReconciler } from '../../orchestration/mailbox/questions/question-reconciler'
 import type { HostMoves } from '../../hosts/host-moves-contract'
 import type { SidebarInputs } from '../../sidebar-inputs/sidebar-inputs-contract'
 import type { TerminalRecords } from '../records/terminal-records-contract'
@@ -13,6 +14,7 @@ export type PtyExitsDeps = {
   hostMoves: HostMoves
   sidebar: SidebarInputs
   ending: PtyEnding
+  bots: { readonly questionReconciler: QuestionReconciler | null }
 }
 
 /** What the runtime service offers its callers from here. */
