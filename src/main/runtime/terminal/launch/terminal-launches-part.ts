@@ -60,8 +60,8 @@ export class TerminalLaunchesPart implements TerminalLaunches {
       getStore: () => host.store,
       resolveLaunchScope: (...scope) => catalog.resolveTerminalWorkspaceLaunchScope(...scope),
       resolveResumeCommand: (...resume) => this.resolveMobileSessionResumeCommand(...resume),
-      resolveFreshCommand: (workspace, agent) =>
-        this.resolveMobileSessionTerminalCommand(workspace, { agent }),
+      resolveFreshCommand: (workspace, opts) =>
+        this.resolveMobileSessionTerminalCommand(workspace, opts),
       resolveLaunchRuntime: (workspace, agent) => this.resolveAgentLaunchRuntime(workspace, agent)
     })
     this.registeredLaunches = new RegisteredLaunches(

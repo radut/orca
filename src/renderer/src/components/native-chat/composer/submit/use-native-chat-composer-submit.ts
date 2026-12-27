@@ -257,7 +257,7 @@ export function useNativeChatComposerSubmit(args: {
           setGoal(intent)
         }
       } else if (!structuredTransport && agentGone) {
-        heldSends.holdNativeChatSend(draftScopeKey, draft)
+        heldSends.holdNativeChatComposerDraft(draftScopeKey, draft)
         setDraft('')
         setCaret(0)
       } else if (!structuredTransport) {
