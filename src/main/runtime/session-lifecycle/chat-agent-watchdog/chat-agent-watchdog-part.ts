@@ -27,6 +27,7 @@ import { requestChatAgentRestartInWindow } from './chat-agent-window-restart'
 import { cancelRestartOnSession } from './chat-agent-restart-cancels'
 import type { PaneAgentRestartResult } from '../../../../shared/native-chat/agent-presence/pane-agent-restart-contract'
 import type { ChatAgentWatch, ChatAgentWatchdogDeps } from './chat-agent-watchdog-contract'
+import { chatAgentClientRestartCheck } from './chat-agent-client-restart'
 import {
   loadChatAgentWatchdogRecords,
   saveChatAgentWatchdogRecords
@@ -128,6 +129,11 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
   async chatAgentResumeRecord(handle: string): Promise<ChatAgentWatchdogRecord | null> {
     const paneKey = this.chatAgentPaneKeyForHandle(handle)
     return (paneKey && (await this.loadedChatAgentWatchdog())?.recordOf(paneKey)) || null
+  }
+
+  hostPaneRestartRefusal(pty: RuntimePtyWorktreeRecord, id: string | null) {
+    const pane = this.chatAgentPaneForPty(pty.ptyId)
+    return this.loadedChatAgentWatchdog().then((w) => chatAgentClientRestartCheck(w, pane, id))
   }
 
   /** The watchdog once the last run's records are in: a read or cancel before them would miss a saved exit. */
