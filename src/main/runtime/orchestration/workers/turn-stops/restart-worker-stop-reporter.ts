@@ -13,6 +13,7 @@ import { workerRestartChats } from './interrupted-chat-worker'
 import { createChatOrcaSessionIdResolver } from '../../addressing/session-lineage/canonical-orca-session-id'
 import { clearedInto } from '../../addressing/session-lineage/structured-session-lineage'
 import type { RuntimeMessageWaiters } from '../../mailbox/runtime-message-waiters'
+import { boundRestartSweep } from './background-wait-custody'
 import {
   reportDismissedCutWorkers,
   reportWorkerStopsAcrossRestart
@@ -73,27 +74,27 @@ export class RestartWorkerStopReporter {
   }
 
   private async report(launch: Promise<StructuredAgentSessionLaunchContinuation>): Promise<void> {
+    // The waits below are bounded: a recorded wait's notice does not wait on them past 10 minutes.
+    const bound = boundRestartSweep(this.host.getTurnStops(), this.host.getRestartResume())
     try {
       // Continued chats are working again, and replayed hooks have been probed once.
-      const { cutByLastRun, automatic, goneCut } = await launch
+      const { cutByLastRun, automatic, goneCut } = await bound(launch)
       const host = getStructuredAgentSessionHost()
+      const lastOutput = (sessionId: string) =>
+        host?.readStatusSummary(sessionId)?.lastAssistantMessage
       if (host && !this.dismissalWatched.has(host)) {
         this.dismissalWatched.add(host)
         host.restartResume.onDismissed((dismissed) => {
           const db = this.host.getDb()
           if (db) {
             reportDismissedCutWorkers(
-              {
-                db,
-                reportDeps: this.host.reportDeps,
-                lastOutput: (sessionId) => host.readStatusSummary(sessionId)?.lastAssistantMessage
-              },
+              { db, reportDeps: this.host.reportDeps, lastOutput },
               dismissed
             )
           }
         })
       }
-      await agentHookServer.whenRestoredOwnersChecked()
+      await bound(agentHookServer.whenRestoredOwnersChecked())
       const db = this.host.getDb()
       if (!db) {
         return
@@ -108,8 +109,9 @@ export class RestartWorkerStopReporter {
         reportDeps: this.host.reportDeps,
         reportRestingPane: (paneKey) => this.host.getTurnStops().reportRestingPane(paneKey),
         reportUnconfirmedStart: (dispatchId) => this.host.reportUnconfirmedStart(dispatchId),
+        backgroundWaitCustody: this.host.getTurnStops().backgroundWaits.custody,
         armBackgroundWait: (dispatchId) =>
-          this.host.getTurnStops().backgroundWaits.arm(
+          this.host.getTurnStops().backgroundWaits.custody.arm(
             db,
             dispatchId,
             host
