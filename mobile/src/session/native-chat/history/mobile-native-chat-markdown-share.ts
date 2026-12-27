@@ -2,7 +2,7 @@ import { Share } from 'react-native'
 import { Share as ShareIcon } from 'lucide-react-native'
 import type { ActionSheetAction } from '../../../components/sheets/ActionSheetModal'
 import type { Translate } from '../../../i18n/mobile-i18n'
-import type { MobileSessionController } from '../../use-mobile-session-controller'
+import type { MobileSessionGroups } from '../../mobile-session-groups'
 import { callAgentSession } from '../agent-session/mobile-structured-agent-session-rpc'
 import type { AgentSessionHistoryResult } from '../../../../../src/shared/agent-session/agent-session-wire'
 import { formatAgentTypeLabel } from '../../../../../src/shared/agent-status/presentation/agent-type-label'
@@ -30,11 +30,12 @@ function markdownCopy(t: Translate): NativeChatMarkdownCopy {
 
 /** The chat's whole history from the computer, handed to the share sheet as Markdown text. */
 export function getMobileNativeChatMarkdownShareActions(args: {
-  controller: Pick<MobileSessionController, 'client' | 'showToast'>
+  controller: Pick<MobileSessionGroups, 'connection' | 'feedback'>
   tab: { sessionId: string; agent: string; title: string }
   t: Translate
 }): ActionSheetAction[] {
-  const { client, showToast } = args.controller
+  const { client } = args.controller.connection
+  const { showToast } = args.controller.feedback
   const { tab, t } = args
   if (!client) {
     return []
