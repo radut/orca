@@ -44,6 +44,13 @@ import {
   type OrchestrationCliTarget
 } from './workers/launch/orchestration-cli-command'
 import { disposeStrandedWorkerMailMonitor } from './workers/reports/unread-worker-mail-bounce'
+import type { FederationLeaseMonitor } from './federation/lease/federation-lease-monitor'
+import {
+  runtimeFederationLeases,
+  stopRuntimeFederationLeases
+} from './federation/lease/runtime-federation-leases'
+import type { WorkerTargetPick, WorkerTargetRequest } from './hosts/host-target-pick'
+import type { RelayCertOutcome } from './hosts/relay/relay-client-issuer'
 
 export class RuntimeOrchestrationPart implements RuntimeOrchestration {
   readonly crewChanges = new CrewChanges()
@@ -194,6 +201,38 @@ export class RuntimeOrchestrationPart implements RuntimeOrchestration {
   stopOrchestrationFederationRelay(): void {
     this.orchestrationFederation.stopRelay()
     this.deps.mail().stopOrchestrationPeerMailRelay()
+    // Liveness leases stop with the relay, also on a coordinator whose peer-mail relay never started.
+    stopRuntimeFederationLeases(this.deps.host.service)
+  }
+
+  getFederationLeases(): FederationLeaseMonitor {
+    return runtimeFederationLeases(
+      this.deps.host.service,
+      () => this.deps.host.inputs.orchestrationEnvironmentTransport
+    )
+  }
+
+  async pickWorkerTarget(request: WorkerTargetRequest): Promise<WorkerTargetPick> {
+    const { pickWorkerTarget } = await import('./hosts/host-target-pick')
+    return pickWorkerTarget(this.deps.host.service, request)
+  }
+
+  async relayUrlFor(environmentId: string, peerFingerprint: string): Promise<string | null> {
+    const [{ relayUrlFor }, server] = await Promise.all([
+      import('./hosts/relay/relay-host-address'),
+      this.resolveOrchestrationWorkerServer(environmentId)
+    ])
+    return relayUrlFor(
+      this.getOrchestrationDb(),
+      environmentId,
+      peerFingerprint,
+      server.peerFingerprint
+    )
+  }
+
+  async ensureRelayClientCert(environmentId: string): Promise<RelayCertOutcome> {
+    const { ensureRelayClientCert } = await import('./hosts/relay/relay-client-issuer')
+    return ensureRelayClientCert(this.deps.host.service, environmentId)
   }
 
   verifyOrchestrationCompatibilityCaller(

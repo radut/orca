@@ -4,6 +4,7 @@ import {
   installDesktopWorkspaceVmWaker
 } from '../../runtime/construction/desktop-workspace-services'
 import { forgetServersExcept } from '../../runtime/workspace-layout/remote-server-removed-servers'
+import { wireFleetPieces } from './fleet-integration-wiring'
 import {
   setAfterRuntimeEnvironmentRemoval,
   setForgetRemovedRuntimeEnvironments,
@@ -37,6 +38,8 @@ import { createOrchestrationEnvironmentTransport } from '../../runtime/environme
 import { createRemoteServerLayoutTransport } from '../../runtime/environments/workspace-layout/remote-server-layout-transport'
 import { trackRuntimeEnvironmentVerifiedTransitions } from '../../runtime/environments/status/runtime-environment-verified-transitions'
 import { onRuntimeEnvironmentStatusPublished } from '../../runtime/environments/status/runtime-environment-status-owner'
+import { lazyHostPoolRecipes } from '../../runtime/environments/pools/lazy-host-pool-recipes'
+import { installHostPoolRecipes } from '../../runtime/orchestration/hosts/pools/host-pool-recipe-port'
 import { installOrcadMigrationSettledServerDrafts } from '../../persistence/migrating-orcad-catalog/retained-source/orcad-migration-source-retention'
 import { readStayingHandOver } from '../../persistence/moving-wsl-projects/desktop-state/wsl-move-staying-hand-over'
 import { readKeptWslMoveUnsavedEdits } from '../../persistence/moving-wsl-projects/desktop-state/wsl-move-unsaved-edits'
@@ -76,6 +79,14 @@ export function initializeMainProcessRuntime(
   const { store, stats, userDataPath } = deps
   // Desktop and headless serve alike: whichever runs the profile's cleanup reports through here.
   installLegacyJournalRetirementReporting()
+  // Worker pools run their environment recipes and pair servers through this host's catalog.
+  installHostPoolRecipes(
+    lazyHostPoolRecipes(async (environmentId) => {
+      const { invalidateRuntimeEnvironmentTransport } =
+        await import('../../runtime/environments/saved-runtime-environments')
+      await invalidateRuntimeEnvironmentTransport(environmentId)
+    })
+  )
   // Process-scope subscription covers desktop, headless serve and fleet status.
   const { runtime, observedPaneIdentities } = createSharedOrcaRuntime({
     store,
@@ -230,9 +241,13 @@ export function initializeMainProcessRuntime(
   const pairedServerAskRemoval = () =>
     import('../../runtime/orchestration/federation/paired-server-asks/paired-server-ask-removal')
   // Best effort while the credential still exists: what is owed goes back and the server hears it.
-  setBeforeRuntimeEnvironmentRemoval(async (environmentId) =>
-    (await pairedServerAskRemoval()).settlePairedServerAsksOnRemoval(runtime, environmentId)
-  )
+  setBeforeRuntimeEnvironmentRemoval(async (environmentId) => {
+    // An unjoined host's relay tokens die with it.
+    const { revokeRelayLaunchesOfEnvironment } =
+      await import('../../model-relay/model-relay-runtime')
+    revokeRelayLaunchesOfEnvironment(runtime, environmentId)
+    return (await pairedServerAskRemoval()).settlePairedServerAsksOnRemoval(runtime, environmentId)
+  })
   setForgetRemovedRuntimeEnvironments((isKept) =>
     forgetServersExcept(runtime.remoteServerLayouts, isKept)
   )
@@ -240,6 +255,12 @@ export function initializeMainProcessRuntime(
     runtime.remoteServerLayouts.forgetEnvironment(environmentId, { removeLastSeen: true })
     ;(await pairedServerAskRemoval()).settleRemovedPairedServerAsks(runtime, environmentId)
   })
+  wireFleetPieces(runtime)
+  // Off unless ORCA_MODEL_RELAY_LISTEN names where workers' model traffic comes in.
+  void import('../../model-relay/model-relay-runtime')
+    .then(({ startModelRelayFromEnvironment }) => startModelRelayFromEnvironment(runtime))
+    .then((stop) => stop && deps.registerCleanup(() => void stop()))
+    .catch(() => console.warn('[model-relay] could not start'))
   return runtime
 }
 

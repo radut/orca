@@ -3,8 +3,8 @@ import {
   RUNTIME_PROTOCOL_VERSION
 } from '#shared/remote-runtime/protocol/protocol-version'
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
-import { resolveAvailableWindowsTerminalShell } from '#shared/shell/launch/windows-terminal-shell'
-import { readCachedGitBashAvailability } from '../../pty/shell-startup/git-bash'
+import { windowsTerminalShellStatus } from '../hosts/runtime-status-windows-shell'
+import { fleetDashboardOn } from '../hosts/runtime-status-fleet'
 import { agentCliConsentOwner } from '../host-runtime-capabilities'
 import {
   hostBrowserUnavailableCause,
@@ -31,20 +31,14 @@ export function readRuntimeStatus(host: StatusHost, deps: RuntimeHostDeps): Runt
     hasOffscreen,
     hasUsageRateLimits: host.accounts.usageRateLimits() !== null,
     floatingWorkspaceEnabled,
-    consent: agentCliConsentOwner(service) !== undefined
+    consent: agentCliConsentOwner(service) !== undefined,
+    fleetDashboard: fleetDashboardOn(settings)
   })
   const degradations = buildRuntimeStatusDegradations(
     service,
     hostBrowserUnavailableCause(service, hasRenderer || hasOffscreen),
     inputs.canRecoverPersistentLocalPtys
   )
-  const gitBashAvailable =
-    process.platform === 'win32' ? readCachedGitBashAvailability() : undefined
-  const terminalWindowsShell =
-    resolveAvailableWindowsTerminalShell(
-      settings?.terminalWindowsShell ?? null,
-      gitBashAvailable
-    ) ?? null
   const peerFingerprint = deps.agents().agentProjections.readPeerFingerprint()
   return {
     runtimeId: host.runtimeId,
@@ -64,8 +58,7 @@ export function readRuntimeStatus(host: StatusHost, deps: RuntimeHostDeps): Runt
     machineName: host.readMachineName(),
     ...(window.headlessServer ? { headlessServer: true as const } : {}),
     ...(peerFingerprint ? { peerFingerprint } : {}),
-    terminalWindowsShell,
-    ...(gitBashAvailable !== undefined ? { gitBashAvailable } : {}),
+    ...windowsTerminalShellStatus(settings?.terminalWindowsShell ?? null),
     floatingWorkspaceEnabled,
     protocolVersion: RUNTIME_PROTOCOL_VERSION,
     minCompatibleMobileVersion: MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION

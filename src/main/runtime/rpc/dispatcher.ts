@@ -2,7 +2,6 @@ import { MOBILE_TASK_FILE_METHODS } from './server/runtime-rpc-mobile-method-rou
 import { afterRequestWrites } from '../../persistence/request-write-scope'
 import {
   isStreamingMethod,
-  type RpcAnyMethodDeclaration,
   type RpcEnvelopeMeta,
   type RpcMethod,
   type RpcRequest,
@@ -24,18 +23,12 @@ import { runWithActiveRpcCaller } from './callers/active-call'
 import { activeRpcDesktopBridgeRequester } from '../desktop-browser-bridge/desktop-browser-bridge-requester'
 import { admitRpcRequest } from './dispatch/rpc-request-admission-prologue'
 import { resolveOrcadFeatureRequirement, rpcMethodFeatureWait } from './startup/orcad-readiness'
-import { LazyRpcMethodLoader, type LazyRpcMethodGroup } from './lazy-rpc-method-group'
+import { LazyRpcMethodLoader } from './lazy-rpc-method-group'
 import { trackOrchestrationRequest } from '../orchestration/pending-orchestration-requests'
 import { traceTrackedRpcCall } from '../../observability/slow-rpc-trace'
+import type { DispatcherOptions } from './dispatch/dispatcher-options'
 
-export type DispatcherOptions = {
-  runtime: OrcaRuntimeService
-  methods: readonly RpcAnyMethodDeclaration[]
-  /** Optional lazy method groups loaded on first dispatch of a matching method name. */
-  lazyGroups?: readonly LazyRpcMethodGroup[]
-  /** Pins every call to this scope, for in-process bridges that relay a non-owner caller. */
-  callerScope?: RpcCallerScope
-}
+export type { DispatcherOptions }
 
 type AdmittedUnaryCall = {
   request: RpcRequest
@@ -251,12 +244,12 @@ export class RpcDispatcher {
     if (compatibility.handled) {
       return compatibility.result
     }
-    const effectiveParams = compatibility.params ?? params
+    const compatibleParams = compatibility.params ?? params
     // Before this Orca's receipts: the server that owns the worker keeps the receipt, under the caller's scoped key.
     const remote = await this.orchestrationRouting.routeRemoteOwned(
       method,
       request,
-      effectiveParams,
+      compatibleParams,
       context
     )
     if (remote.handled) {
@@ -264,49 +257,55 @@ export class RpcDispatcher {
       recordRuntimeFeatureInteraction(runtime, request.method, result, undefined, request.params)
       return result
     }
-    const result = await this.orchestrationRouting.runWithMutationReceipt(
-      request,
-      effectiveParams,
-      context,
-      legacyCoordinator,
-      (callerFingerprint, mutation) => {
-        const legacyCoordinatorRunId = legacyCoordinator?.revalidate()
-        // With main owning the layout, no reply goes out before the writes its call queued commit.
-        // A layout-write method's reply already waits, and names the frame after its writes.
-        const answer = (call: () => unknown): unknown =>
-          method.answersLayoutWrite !== true ? afterRequestWrites(async () => call()) : call()
-        return runWithActiveRpcCaller(
-          context.caller,
-          () =>
-            answer(() =>
-              method.handler(effectiveParams, {
-                ...context,
-                authenticatedCallerFingerprint:
-                  mutation?.identity.callerFingerprint ?? callerFingerprint,
-                recordMutationReceipt: mutation?.recordReceipt,
-                markWorkerDoneMutationEffectFree: mutation?.markWorkerDoneEffectFree,
-                markMutationEffectPossible: mutation?.markEffectPossible,
-                checkpointMutationReceipt: mutation?.checkpointReceipt,
-                pendingMutationCheckpoint: mutation?.pendingCheckpoint,
-                orchestrationMutation: mutation?.identity,
-                replayedMutationReceipt: mutation?.replayedReceipt,
-                legacyCoordinatorRunId,
-                legacyCoordinatorAuthority: legacyCoordinator?.authority,
-                revalidateLegacyCoordinator: legacyCoordinator?.revalidate,
-                orchestrationCompatibilityCallerAuthority:
-                  compatibility.orchestrationCompatibilityCallerAuthority,
-                orchestrationCompatibilityEvidence: request.orchestrationCompatibilityEvidence
-              })
-            ),
-          request.orchestrationCompatibilityEvidence?.agentSessionId,
-          context.deviceSelf?.clientInstanceId(),
-          context.clientKind === 'mobile' &&
-            context.clientCapabilities?.includes('mobile.task-folders.v1') === true &&
-            MOBILE_TASK_FILE_METHODS.has(request.method),
-          activeRpcDesktopBridgeRequester(context, request.orchestrationCompatibilityEvidence)
-        )
-      }
-    )
+    // A start placed by selector runs here with the host placement chose.
+    const effectiveParams = remote.params ?? compatibleParams
+    const result = await this.orchestrationRouting
+      .runWithMutationReceipt(
+        request,
+        effectiveParams,
+        context,
+        legacyCoordinator,
+        (callerFingerprint, mutation) => {
+          const legacyCoordinatorRunId = legacyCoordinator?.revalidate()
+          // With main owning the layout, no reply goes out before the writes its call queued commit.
+          // A layout-write method's reply already waits, and names the frame after its writes.
+          const answer = (call: () => unknown): unknown =>
+            method.answersLayoutWrite !== true ? afterRequestWrites(async () => call()) : call()
+          return runWithActiveRpcCaller(
+            context.caller,
+            () =>
+              answer(() =>
+                method.handler(effectiveParams, {
+                  ...context,
+                  authenticatedCallerFingerprint:
+                    mutation?.identity.callerFingerprint ?? callerFingerprint,
+                  recordMutationReceipt: mutation?.recordReceipt,
+                  markWorkerDoneMutationEffectFree: mutation?.markWorkerDoneEffectFree,
+                  markMutationEffectPossible: mutation?.markEffectPossible,
+                  checkpointMutationReceipt: mutation?.checkpointReceipt,
+                  pendingMutationCheckpoint: mutation?.pendingCheckpoint,
+                  orchestrationMutation: mutation?.identity,
+                  replayedMutationReceipt: mutation?.replayedReceipt,
+                  legacyCoordinatorRunId,
+                  legacyCoordinatorAuthority: legacyCoordinator?.authority,
+                  revalidateLegacyCoordinator: legacyCoordinator?.revalidate,
+                  orchestrationCompatibilityCallerAuthority:
+                    compatibility.orchestrationCompatibilityCallerAuthority,
+                  orchestrationCompatibilityEvidence: request.orchestrationCompatibilityEvidence
+                })
+              ),
+            request.orchestrationCompatibilityEvidence?.agentSessionId,
+            context.deviceSelf?.clientInstanceId(),
+            context.clientKind === 'mobile' &&
+              context.clientCapabilities?.includes('mobile.task-folders.v1') === true &&
+              MOBILE_TASK_FILE_METHODS.has(request.method),
+            activeRpcDesktopBridgeRequester(context, request.orchestrationCompatibilityEvidence)
+          )
+        }
+      )
+      // A placed start links its recorded needs to the Dispatch and returns with its reasons.
+      .then((answer) => (remote.settled ? remote.settled(answer) : answer))
+      .finally(() => remote.release?.())
     if (request.method.startsWith('orchestration.')) {
       queueMicrotask(() => {
         void runtime.refreshAgentSenderAssociations?.().catch((error) => {

@@ -35,6 +35,9 @@ import type { retireOrchestrationAuthorityAbsentFromInventory } from './terminal
 import type { OrchestrationCallerVerifier } from './terminal-authority/verify-orchestration-compatibility-caller'
 import type { AgentWorkers } from './workers/agent-workers-contract'
 import type { OrchestrationCliTarget } from './workers/launch/orchestration-cli-command'
+import type { FederationLeaseMonitor } from './federation/lease/federation-lease-monitor'
+import type { WorkerTargetPick, WorkerTargetRequest } from './hosts/host-target-pick'
+import type { RelayCertOutcome } from './hosts/relay/relay-client-issuer'
 
 /** The orchestration database, its federation, and the authority of restored terminals. */
 export type RuntimeOrchestration = {
@@ -72,6 +75,14 @@ export type RuntimeOrchestration = {
   withOrchestrationDb(write: (db: OrchestrationDb) => void): void
   getNestedWorkerMaxDepth(): number
   resolveOrchestrationWorkerServer(selector: string): Promise<OrchestrationWorkerServer>
+  /** Leases on the paired servers that run this Orca's work: list, subscribe to lost/restarted, resolve. */
+  getFederationLeases(): FederationLeaseMonitor
+  /** Where a worker may be (re)started, best first, by the host registry's placement filters. */
+  pickWorkerTarget(request: WorkerTargetRequest): Promise<WorkerTargetPick>
+  /** The model relay address a paired host should use, for the pairing it was given to. */
+  relayUrlFor(environmentId: string, peerFingerprint: string): Promise<string | null>
+  /** Issues or renews the host's relay client certificate (trust above none only). */
+  ensureRelayClientCert(environmentId: string): Promise<RelayCertOutcome>
   /** Every server paired to this host; none in a runtime that can't dial servers. */
   listOrchestrationWorkerServers(): Promise<
     readonly {
