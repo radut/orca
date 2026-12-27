@@ -1,8 +1,8 @@
 import type { MobileWorktreeForkMode } from '../../mobile-structured-chat-worktree-fork'
 import { useEffect, useSyncExternalStore } from 'react'
 
-/** The chat screen a request is for; a screen kept mounted under another must not take it. The
- *  tab it was asked for keeps a tab switch during the menu's close from forking another chat. */
+/** The chat a request is for; a screen kept mounted under another, or a tab switch while the menu
+ *  closes, must not take it. */
 export type MobileWorktreeForkRequestTarget = {
   hostId: string
   worktreeId: string
@@ -51,10 +51,7 @@ export function useMobileWorktreeForkRequest(
       return
     }
     pending = null
-    if (request.tabId !== tabId) {
-      return
-    }
-    if (!forkLatest(request.mode)) {
+    if (request.tabId === tabId && !forkLatest(request.mode)) {
       onNothing()
     }
   }, [current, forkLatest, hostId, onNothing, tabId, worktreeId])
