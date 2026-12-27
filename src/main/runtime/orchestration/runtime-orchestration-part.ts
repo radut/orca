@@ -311,7 +311,7 @@ export class RuntimeOrchestrationPart implements RuntimeOrchestration {
   private startDatabaseServices(db: OrchestrationDb): void {
     this.deps.crew().bindOrchestrationReaders(db)
     // Recover deadlines armed before a restart.
-    getWorkerTerminalAutoReleaseScheduler(this.deps.host.service).rearm()
+    getWorkerTerminalAutoReleaseScheduler(this.deps.host.service).rearm({ sweepKeptLimit: true })
     this.deps.crew().continueRestoredWorkerMail(db)
     // No terminal prompt's hold survives a restart; its card must not stay answerable.
     closeOrphanedTerminalApprovals(db)
