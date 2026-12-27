@@ -38,7 +38,7 @@ import { useMobileStructuredQueuedMessageControls } from '../input/queued-messag
 import { useMobileStructuredBackgroundTasks } from '../input/tasks/use-mobile-structured-background-tasks'
 import { useMobileStructuredSends } from '../composer/delivery/use-mobile-structured-sends'
 import { useMobileStructuredSendRecorded } from '../composer/delivery/mobile-structured-send-recorded-read'
-import { useMobileNativeChatQueueFollowUps as useQueueFollowUps } from '../preferences/use-mobile-native-chat-queue-follow-ups'
+import { useMobileChatQueueFollowUps as useQueueFollowUps } from '../preferences/use-mobile-bot-queue-follow-ups'
 import { useMobileStructuredStopOffer } from '../composer/delivery/use-mobile-structured-stop-offer'
 import { useMobileStructuredTurnIndicator } from '../transcript/ingestion/use-mobile-structured-turn-indicator'
 import { useMobileStructuredContextUsage } from '../composer/commands/use-mobile-structured-context-usage'
@@ -59,7 +59,7 @@ export function useMobileStructuredAgentSession(
   const { sourceIdentity = '', onSendError, hostSupport, onCommandsChanged } = args
   const queueCapable = hostSupport?.queuedMessages === true
   const online = enabled && connected
-  const queueFollowUps = useQueueFollowUps(client, online, sessionId, paired, enabled, args.botChat)
+  const queueFollowUps = useQueueFollowUps(args.botChat, sessionId, paired ?? client, enabled)
   const sessionKey = structuredChatTranscriptIdentity(sourceIdentity, sessionId)
   const statusFeedEnabled = online && hostSupport?.statusFeed === true
   const { effectiveAgent, stagedTargetSelection, hostStopping } =
