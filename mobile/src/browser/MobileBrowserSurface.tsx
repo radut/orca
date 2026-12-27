@@ -23,6 +23,7 @@ import {
   canRenderBrowserLocally,
   useMobileBrowserLocalTunnel
 } from './use-mobile-browser-local-tunnel'
+import { errorMessage } from '../../../src/shared/errors/error-message'
 
 type Props = ComponentProps<typeof MobileBrowserPane> & { hostId: string }
 
@@ -31,7 +32,7 @@ const FIRST_ADDRESS_WAIT_MS = 10_000
 
 function failureMessage(error: unknown): string {
   return translate('browser.surface.localFailed', 'Streaming from the host: {{reason}}', {
-    reason: error instanceof Error ? error.message : String(error)
+    reason: errorMessage(error)
   })
 }
 
