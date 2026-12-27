@@ -40,6 +40,9 @@ export type HostAgentSettingKey =
   | 'codexShareHistoryAcrossAccounts'
   | 'nativeChatInheritShellEnvironment'
   | 'nativeChatShellEnvironmentVariables'
+  | 'sharedInstructionsEnabled'
+  | 'sharedInstructions'
+  | 'sharedInstructionsForBots'
 
 /** The computer's own chat window and chat preferences, as its desktop Settings > Chat shows them. */
 export type HostChatPreferenceKey =
@@ -84,6 +87,9 @@ const HOST_CHAT_SETTING_KEYS: readonly Exclude<HostChatSettingKey, HostChatPrefe
   'codexShareHistoryAcrossAccounts',
   'nativeChatInheritShellEnvironment',
   'nativeChatShellEnvironmentVariables',
+  'sharedInstructionsEnabled',
+  'sharedInstructions',
+  'sharedInstructionsForBots',
   ...HOST_WORKSPACE_SETTING_KEYS
 ]
 

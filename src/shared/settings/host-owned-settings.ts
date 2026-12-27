@@ -19,6 +19,7 @@ import { HOST_SETTINGS_WRITABLE_WHEN_REPORTED } from './host-setting-write-compa
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
 import { PromptSuggestionPredictorSchema } from '../native-chat/prompt-suggestions/prompt-suggestion-predictor-schema'
 import { DEFAULT_RUN_SESSION_CLOSE } from '../automations/history/automation-run-session'
+import { SHARED_INSTRUCTIONS_MAX_LENGTH } from '../agent-instructions/shared-instructions'
 import { NESTED_WORKER_MAX_DEPTH_DEFAULT } from '../orchestration/workers/nested-worker-depth'
 import {
   DEFAULT_TERMINAL_THEME_DARK,
@@ -184,6 +185,9 @@ const HOST_OWNED_SETTINGS = {
   nativeChatInheritShellEnvironment: hostSwitch(true),
   // Names are filtered when a chat starts (normalizeNativeChatShellEnvironmentVariables).
   nativeChatShellEnvironmentVariables: hostSetting(() => z.array(z.string()), []),
+  sharedInstructionsEnabled: hostSwitch(true),
+  sharedInstructions: hostSetting(() => z.string().max(SHARED_INSTRUCTIONS_MAX_LENGTH), ''),
+  sharedInstructionsForBots: hostSwitch(true),
   // Launches the host starts itself (CLI, orchestration workers); desktop launches send their own.
   agentDefaultSurface: hostSetting(() => z.enum(['chat', 'terminal']), 'terminal'),
   terminalScopeHistoryByWorktree: hostSwitch(true),
