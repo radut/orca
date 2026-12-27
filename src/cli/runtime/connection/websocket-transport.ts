@@ -134,6 +134,18 @@ export async function subscribeWebSocket<TResult>(
 ): Promise<RemoteRuntimeTransportSubscription> {
   let handle: RemoteRuntimeTransportSubscription | null = null
   let terminated = false
+  const signal = options?.signal
+  const closeOnAbort = (): void => {
+    if (terminated) {
+      return
+    }
+    terminated = true
+    handle?.close()
+    callbacks.onClose()
+  }
+  const detachAbort = (): void => {
+    signal?.removeEventListener('abort', closeOnAbort)
+  }
   const wrapped: RemoteRuntimeTransportSubscriptionCallbacks<TResult> = {
     onResponse: (response) => {
       if (terminated) {
@@ -141,14 +153,16 @@ export async function subscribeWebSocket<TResult>(
       }
       if (response.ok === false) {
         terminated = true
+        detachAbort()
         handle?.close()
         callbacks.onError(new RuntimeRpcFailureError(response))
         return
       }
       callbacks.onResponse(response)
       // The host ends the stream with an `end` result; close as the local socket stream does.
-      if (isEndResult(response.result)) {
+      if (!terminated && isEndResult(response.result)) {
         terminated = true
+        detachAbort()
         handle?.close()
         callbacks.onClose()
       }
@@ -158,12 +172,15 @@ export async function subscribeWebSocket<TResult>(
         return
       }
       terminated = true
+      detachAbort()
       callbacks.onError(new RuntimeClientError(error.code, error.message, error.data))
     },
     onClose: () => {
       if (terminated) {
         return
       }
+      terminated = true
+      detachAbort()
       callbacks.onClose()
     }
   }
@@ -175,7 +192,7 @@ export async function subscribeWebSocket<TResult>(
       timeoutMs,
       wrapped,
       {
-        signal: options?.signal,
+        signal,
         envelope: options?.envelope,
         beforeSubscribe: options?.beforeSubscribe,
         clientCapabilities: method.startsWith('agentSession.')
@@ -187,8 +204,20 @@ export async function subscribeWebSocket<TResult>(
     )
     if (terminated) {
       handle.close()
+    } else if (signal?.aborted) {
+      closeOnAbort()
+    } else {
+      signal?.addEventListener('abort', closeOnAbort, { once: true })
     }
-    return handle
+    const rawClose = handle.close
+    return {
+      ...handle,
+      close: () => {
+        terminated = true
+        detachAbort()
+        rawClose()
+      }
+    }
   } catch (error) {
     if (error instanceof RemoteRuntimeClientError) {
       throw new RuntimeClientError(error.code, error.message, error.data)
