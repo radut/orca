@@ -205,7 +205,8 @@ export function planSidebarFeedRows(
     hideWorkspacesFromOtherDevices: view.filters.hideWorkspacesFromOtherDevices,
     pairedDeviceIdsByEnvironment,
     statusFilters: effectiveFilters,
-    workspaceStatuses: view.workspaceStatuses
+    workspaceStatuses: view.workspaceStatuses,
+    forcedVisibleIdentities: extras.forcedVisibleWorktreeIdentities
   })
   const foldersHere = ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces)
   const visibleFolderWorkspaces = orderFolderWorkspaces(
@@ -289,7 +290,9 @@ export function planSidebarFeedRows(
   })
   return {
     visibleWorktrees,
-    filterHiddenIdentities,
+    filterHiddenIdentities: folderScope.filterHiddenIdentities.size
+      ? new Set([...filterHiddenIdentities, ...folderScope.filterHiddenIdentities])
+      : filterHiddenIdentities,
     plan,
     worktreeMap,
     lineageById,
