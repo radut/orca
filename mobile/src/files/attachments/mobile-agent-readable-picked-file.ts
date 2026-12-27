@@ -1,4 +1,8 @@
-import { detectImageFileExtension } from '../../../../src/shared/file-content/image-file-signature'
+import {
+  detectImageFileExtension,
+  detectImageFileSignature,
+  IMAGE_SIGNATURE_BYTES
+} from '../../../../src/shared/file-content/image-file-signature'
 import { tiffFirstPage } from '../../../../src/shared/file-content/agent-image-container-structure'
 import { isAgentConvertibleImagePath } from '../../../../src/shared/native-chat/input/composer/agent-inline-image-types'
 import { decodeBase64Bytes, encodeBase64Bytes } from '../../transport/encryption/base64-byte-codec'
@@ -45,9 +49,18 @@ export async function agentReadablePickedFile(file: PickedMobileFile): Promise<P
     }
   }
   try {
-    const base64 = await fitMobileAgentImageBase64(encodeBase64Bytes(bytes), file.mime)
-    const jpeg = decodeBase64Bytes(base64)
-    return inMemoryFile(`${file.name.replace(/\.[^.]+$/, '')}.jpg`, 'image/jpeg', jpeg)
+    const fitted = decodeBase64Bytes(
+      await fitMobileAgentImageBase64(encodeBase64Bytes(bytes), file.mime)
+    )
+    // A fitting image comes back as its own bytes, so they name the result, not the conversion.
+    const format = detectImageFileSignature(fitted.subarray(0, IMAGE_SIGNATURE_BYTES))
+    return format
+      ? inMemoryFile(
+          `${file.name.replace(/\.[^.]+$/, '')}.${format.extension}`,
+          format.mimeType,
+          fitted
+        )
+      : asPicked
   } catch {
     return asPicked
   }
