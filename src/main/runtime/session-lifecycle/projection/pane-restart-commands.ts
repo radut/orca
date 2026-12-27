@@ -6,6 +6,7 @@ import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-te
 import type { WorkspaceLookups } from '../../workspaces/catalog/workspace-lookups-contract'
 import { resolveRecordedFreshAntigravityRestartCommand } from './antigravity-fresh-restart-command'
 import type { PaneRestartSession } from './restart-agent-pane-types'
+import { withLaunchModelArgs } from '../../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
 
 type LaunchScope = Awaited<ReturnType<WorkspaceLookups['resolveTerminalWorkspaceLaunchScope']>>
 
@@ -51,11 +52,12 @@ export class PaneRestartCommands {
         if (exact && workspace.connectionId) {
           return null
         }
+        const recipe = session.launchConfig ?? pty.launchConfig ?? undefined
         return providerSession
           ? this.host.resolveResumeCommand(workspace, {
               ...session,
               providerSession,
-              launchConfig: pty.launchConfig ?? undefined
+              launchConfig: session.keepLaunchModel ? withLaunchModelArgs(recipe) : recipe
             })
           : ((store &&
               resolveRecordedFreshAntigravityRestartCommand(

@@ -54,6 +54,7 @@ export function createRuntimeParts(
     workspaces: () => work.workspaces,
     sidebar: () => work.sidebar,
     workspaceCreation: () => work.workspaceCreation,
+    chatAgentWatchdog: () => work.chatAgentWatchdog,
     ingestion: () => sequences.ingestion,
     pruning: () => sequences.pruning,
     registry: () => sequences.registry,

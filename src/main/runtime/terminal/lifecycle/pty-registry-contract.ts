@@ -1,3 +1,4 @@
+import type { ChatAgentWatch } from '../../session-lifecycle/chat-agent-watchdog/chat-agent-watchdog-contract'
 import type { PaneAgents } from '../../agent-session/status/pane-agents-contract'
 import type { RuntimeHost } from '../../construction/runtime-host-contract'
 import type { RuntimeOrchestration } from '../../orchestration/runtime-orchestration-contract'
@@ -94,6 +95,7 @@ export type PtyRegistryDeps = {
   mobileTerminals: MobileTerminals
   recovery: WorkerRecovery
   sidebar: SidebarInputs
+  chatAgentWatchdog: ChatAgentWatch
   pruning: PtyPruning
 }
 

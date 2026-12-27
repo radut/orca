@@ -206,7 +206,8 @@ export class PaneRestartAttempt {
   createOptions(
     command: ResumeCommand,
     historySeed: ReplacementCreateOptions['historySeed'],
-    followup: Followup | undefined
+    followup: Followup | undefined,
+    viewMode?: ReplacementCreateOptions['viewMode']
   ): ReplacementCreateOptions {
     const { tabId, leafId } = this.pane.paneRef
     const { resumed, successor } = this
@@ -226,6 +227,7 @@ export class PaneRestartAttempt {
       launchRuntime: command.launchRuntime,
       ...(resumed ? { resumeProviderSession: resumed.providerSession } : {}),
       spawnIntent: 'user-resume',
+      ...(viewMode ? { viewMode } : {}),
       presentation: 'background',
       identity: { tabId, leafId },
       ...(historySeed ? { historySeed } : {}),
