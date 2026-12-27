@@ -98,6 +98,8 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
     this.sessions.get(id)?.skillReport?.pending(includeRecovery)
   refreshCommands = async (id: string) => this.sessions.get(id)?.skillReport?.refreshMenu()
 
+  reloadSkills = (id: string) => opt.reloadCodexSkills(this.sessions.get(id)?.skillReport)
+
   readonly atRestCommands: CodexStructuredSessionAdapterDeps['atRestCommands']
 
   renameProviderSession: NonNullable<SessionAdapter['renameProviderSession']> = (input) =>

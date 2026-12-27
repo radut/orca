@@ -288,6 +288,10 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'agentSession.reloadSkills': {
+    phone: 'execution-host',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
   'agentSession.rename': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
