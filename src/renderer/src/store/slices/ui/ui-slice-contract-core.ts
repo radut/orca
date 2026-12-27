@@ -151,6 +151,7 @@ export type UiViewHistory =
   | 'artifacts'
   | 'mobile'
   | 'fleet'
+  | 'agents'
 
 export type DiffNotesSendMenuOpenRequest = {
   worktreeId: string
@@ -201,6 +202,7 @@ export type UISliceCore = {
   previousViewBeforePlugins: Exclude<UiViewHistory, 'plugins'>
   previousViewBeforeArtifacts: Exclude<UiViewHistory, 'artifacts'>
   previousViewBeforeFleet: Exclude<UiViewHistory, 'fleet'>
+  previousViewBeforeAgentWall: Exclude<UiViewHistory, 'agents'>
   /** Whose fleet the Fleet page shows: this coordinator or a paired server's. */
   fleetView: FleetViewRequest
   setActiveView: (view: UISliceCore['activeView']) => void
@@ -289,6 +291,8 @@ export type UISliceCore = {
     hostId?: string
   }) => void
   closeFleetPage: () => void
+  openAgentWallPage: () => void
+  closeAgentWallPage: () => void
   openPluginsPage: () => void
   closePluginsPage: () => void
   setNewWorkspaceDraft: (draft: NonNullable<UISliceCore['newWorkspaceDraft']>) => void
