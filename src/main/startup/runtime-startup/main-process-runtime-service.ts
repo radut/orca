@@ -4,7 +4,7 @@ import {
   installDesktopWorkspaceVmWaker
 } from '../../runtime/construction/desktop-workspace-services'
 import { forgetServersExcept } from '../../runtime/workspace-layout/remote-server-removed-servers'
-import { wireFleetPieces } from './fleet-integration-wiring'
+import { wireFleetPieces } from '../../fleet/fleet-integration-wiring'
 import {
   setAfterRuntimeEnvironmentRemoval,
   setForgetRemovedRuntimeEnvironments,
@@ -246,7 +246,7 @@ export function initializeMainProcessRuntime(
     // An unjoined host's gateway tokens die with it; with none ever issued there is nothing to load.
     if (mayHoldGatewayCredentials(runtime.getOrchestrationDb(), environmentId)) {
       const { revokeGatewayLaunchesOfEnvironment } =
-        await import('../../credential-gateway/credential-gateway-runtime')
+        await import('../../runtime/orchestration/hosts/credential-gateway/credential-gateway-runtime')
       revokeGatewayLaunchesOfEnvironment(runtime, environmentId)
     }
     return (await pairedServerAskRemoval()).settlePairedServerAsksOnRemoval(runtime, environmentId)

@@ -5,11 +5,11 @@ import {
   isRuntimeHostContactRevoked,
   lastVerifiedRuntimeStatus,
   type RuntimeEnvironmentStatus
-} from '../../../../shared/remote-runtime/host-status/runtime-host-status'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
-import { WORKER_JOIN_CAPABILITY } from '../../../../shared/orchestration/worker-join/worker-join-contract'
-import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
+} from '#shared/remote-runtime/host-status/runtime-host-status'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '#shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import { WORKER_JOIN_CAPABILITY } from '#shared/orchestration/worker-join/worker-join-contract'
+import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import { selectActiveUsageHostId } from '../status-bar/host-usage/host-usage-active-host'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 

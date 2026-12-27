@@ -20,9 +20,6 @@
 5 src/main/browser-passwords/browser-password-chromium-import.ts
 1 src/main/browser/cookies/chromium/prepare-import.ts
 5 src/main/browser/cookies/sources/browser-cookie-firefox-import.ts
-10 src/main/credential-gateway/credential-gateway-launch-store.ts # stack: counted since #82326
-3 src/main/credential-gateway/credential-gateway-usage-daily.ts # stack: counted since #82326
-6 src/main/credential-gateway/credential-gateway-usage-store.ts # stack: counted since #82326
 44 src/main/github/pr-watch/pr-check-event-tables.ts
 14 src/main/github/pr-watch/pr-pending-actions.ts
 16 src/main/github/pr-watch/pr-watch-tables.ts
@@ -325,6 +322,9 @@
 2 src/main/runtime/orchestration/federation/remote-owned/teammate-mail-relay.ts # stack: counted since #82326
 2 src/main/runtime/orchestration/fleet-dashboard/fleet-host-workers.ts # stack: counted since #82326
 2 src/main/runtime/orchestration/fleet-dashboard/queued-moves/queued-move-precheck.ts # stack: counted since #82326
+10 src/main/runtime/orchestration/hosts/credential-gateway/credential-gateway-launch-store.ts
+3 src/main/runtime/orchestration/hosts/credential-gateway/credential-gateway-usage-daily.ts
+6 src/main/runtime/orchestration/hosts/credential-gateway/credential-gateway-usage-store.ts
 2 src/main/runtime/orchestration/hosts/fleet-host-fencing.ts # stack: counted since #82326
 4 src/main/runtime/orchestration/hosts/project-worker-limit.ts # stack: counted since #82326
 4 src/main/runtime/orchestration/hosts/work-usage-sampler.ts # stack: counted since #82326
