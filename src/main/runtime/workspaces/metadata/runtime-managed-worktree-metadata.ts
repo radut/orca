@@ -1,4 +1,4 @@
-import { omitUndefinedValues } from '../../../../shared/rpc-contract/client-ui/ui-update-value-tolerance-params'
+import { omitUndefinedValues } from '#shared/rpc-contract/client-ui/ui-update-value-tolerance-params'
 import type { WorkspaceBotOwner, Worktree } from '../../../../shared/worktree/types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import {
