@@ -2243,7 +2243,9 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.joinablePoolBundle': { phone: 'refused', teammate: 'refused' },
   'orchestration.joinablePoolCreate': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.joinablePoolDelete': { phone: 'execution-host', teammate: 'refused' },
+  'orchestration.joinablePoolInstallCommand': { phone: 'refused', teammate: 'refused' },
   'orchestration.joinablePoolList': { phone: 'execution-host', teammate: 'refused' },
+  'orchestration.joinablePoolValues': { phone: 'refused', teammate: 'refused' },
   'orchestration.joinedWorkerList': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.joinedWorkerRemove': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.partyLocation': {
@@ -2321,6 +2323,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'orchestration.workerChartSet': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerChatTouch': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
