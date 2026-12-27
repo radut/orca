@@ -8,6 +8,7 @@ import { registerDetectedWorktreeScanInvalidation } from '../../workspaces/catal
 import { configureHostReadableTranscriptPathSources } from '../../native-chat/transcript-discovery/host-readable-transcript-path'
 import { onWorktreeCatalogHeadsPatched } from '../../workspaces/catalog/repo-worktree-catalog-owner'
 import { registerWorktreeChangeInvalidator } from '../../workspaces/catalog/worktree-change-invalidators'
+import { endStoreSnoozesOnReply } from '../client/activity-marks/snooze-reveal'
 import { watchManualAccountSwitches } from '../agent-session/installation/manual-switch-limited-agents'
 import { publishNativeChatPreferenceChanges } from '../agent-session/launch/runtime-native-chat-preference-events'
 import { followAgentChanges } from '../agent-session/status/follow-agent-changes'
@@ -57,6 +58,10 @@ function connectHost({
   commands.files.stagedSaves.sweepOrphans()
   tabs.wireSessionTabLists(store?.parts.mobileTabSelections?.getMobileClientTabSelections?.())
   subscribeAgentStatusRowChanges((paneKey) => agents.onAgentStatusRowChanged(paneKey))
+  endStoreSnoozesOnReply(store, {
+    subscribeAgentStatusRowChanges,
+    readAgentStatusOfPanes: (paneKeys) => agents.readAgentStatusOfPanes(paneKeys)
+  })
   // Headless serve skips registerCoreHandlers but still needs managed-Codex/WSL/folder AiVault sources.
   configureRuntimeAiVaultSessionSources(store, getAdditionalAiVaultCodexHomePaths ?? undefined)
   if (getAdditionalAiVaultCodexHomePaths) {

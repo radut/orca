@@ -1,4 +1,5 @@
 import { BOTS_GROUP_KEY } from '../../../../../shared/sidebar-list/sections/group-keys'
+import { useWithoutSetAsideThreads } from './use-without-set-aside-threads'
 import { projectGroupIdFromRepoId } from '../../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { THREAD_HOME_GROUP_PREFIX } from '../../../../../shared/folder-workspaces/thread-home'
 import { useStructuredChatTabNames } from '@/runtime/native-chat/naming/structured-chat-name-observation'
@@ -149,7 +150,7 @@ export default function SidebarThreads({
     [allThreads, storeData, names, t, isBotWorkspace]
   )
   const history = useThreadHistory(live, storeData, isBotWorkspace, allThreads)
-  const { threads, doneThreads } = history
+  const { threads, doneThreads } = useWithoutSetAsideThreads(history, storeData.snoozedAtByPaneKey)
   const reopen = useRef<AbortController | null>(null)
   const confirm = useConfirmationDialog()
   const { deleting, deleteThread } = useDeleteThread(history, reopen)
@@ -357,6 +358,7 @@ export default function SidebarThreads({
                 canToggle={
                   editable && !record?.pendingClose && thread.paneKey !== `launch-${thread.tab.id}`
                 }
+                canSnooze={!thread.saved && thread.paneKey !== `launch-${thread.tab.id}`}
                 deleteDisabled={!!deleting}
                 open={open}
                 setDone={setDone}
