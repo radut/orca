@@ -18,7 +18,8 @@ export const MONACO_UI_LOCALE_PACKS: Record<string, () => Promise<unknown>> = {
   pt: () => import('monaco-editor/esm/nls.messages.pt-br.js'),
   ru: () => import('monaco-editor/esm/nls.messages.ru.js'),
   tr: () => import('monaco-editor/esm/nls.messages.tr.js'),
-  de: () => import('monaco-editor/esm/nls.messages.de.js')
+  de: () => import('monaco-editor/esm/nls.messages.de.js'),
+  it: () => import('monaco-editor/esm/nls.messages.it.js')
 }
 
 // A local pack arrives in milliseconds; this leaves room for a web client fetching the largest pack from its server.
