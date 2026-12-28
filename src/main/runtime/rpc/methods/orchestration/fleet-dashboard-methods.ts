@@ -2,6 +2,7 @@ import {
   FleetEventsParams,
   FleetHostAwayParams,
   FleetHostDrainParams,
+  FleetHostMemoryParams,
   FleetHostUndrainParams,
   FleetPoolSuspendIdleParams,
   FleetRefreshParams,
@@ -92,6 +93,21 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
       const { refreshFleetFacts } =
         await import('../../../orchestration/fleet-dashboard/fleet-refresh')
       return refreshFleetFacts(runtime)
+    }
+  }),
+  // Asks one host when a person opens its usage; nothing polls it in the background.
+  defineOrchestrationMethod({
+    name: 'orchestration.fleetHostMemory',
+    access: { kind: 'reads', targets: {} },
+    permission: 'workspace',
+    share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
+    params: FleetHostMemoryParams,
+    handler: async (params, { runtime }) => {
+      await requireFleetOn(runtime)
+      const { readFleetHostMemory } =
+        await import('../../../orchestration/fleet-dashboard/fleet-host-memory')
+      return readFleetHostMemory(runtime, params)
     }
   }),
   defineOrchestrationMethod({
