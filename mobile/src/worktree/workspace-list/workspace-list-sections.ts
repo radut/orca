@@ -254,6 +254,7 @@ export function buildMobileWorkspacePlan({
           groupMode === 'workspace-status'
             ? workspaceStatusLanes(
                 canonicalGroupWorktrees,
+                (w) => displayRootByIdentity.get(getWorktreeRowIdentity(w)),
                 withDefaultWorkspaceStatuses(workspaceStatuses),
                 t
               )
