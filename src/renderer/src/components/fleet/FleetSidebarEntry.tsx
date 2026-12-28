@@ -2,21 +2,21 @@ import { Network } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from '../sidebar/chrome/sidebar-nav-controls'
-import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { useDefaultFleetRequest } from './fleet-coordinators'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 
 /** The Fleet page's sidebar row; mounted only while the experiment is on. */
 export default function FleetSidebarEntry(): React.JSX.Element {
   const t = useTranslate()
   const openFleetPage = appStoreActions.openFleetPage
-  const active = useAppStoreFields(
-    ['activeView', 'fleetView'],
-    (s) => s.activeView === 'fleet' && s.fleetView.target.kind === 'local'
-  )
+  const defaultRequest = useDefaultFleetRequest()
+  // The page picks its host itself, so the row is current whichever host it shows.
+  const active = useAppStoreKey('activeView', (activeView) => activeView === 'fleet')
   return (
     <button
       type="button"
-      onClick={() => openFleetPage()}
+      onClick={() => openFleetPage(defaultRequest)}
       aria-current={active ? 'page' : undefined}
       className={cn(
         'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
