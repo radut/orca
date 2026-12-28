@@ -50,6 +50,7 @@ import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { MobileNativeChatAnswerProse } from '../message-content/MobileNativeChatAnswerProse'
 import { Prose, userProseText } from '../message-content/MobileNativeChatProse'
 import { mobileNativeChatViewedImages } from './mobile-native-chat-viewed-images'
+import { nativeChatMessageWithPromptOrigin } from '../../../../../../src/shared/agent-session/prompt-origin/orca-prompt-origin'
 import * as Marks from './MobileNativeChatUserMessageMarks'
 import { useThemedStyles } from '../../../../theme/themed-styles'
 import { slackMirrorPostMarked } from '../../slack-mirror/MobileSlackMirrorPost'
@@ -100,10 +101,11 @@ function MobileNativeChatMessageImpl({
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const {
-    shown: message,
+    shown: fullMessage,
     showFull,
     recovery
   } = useMobileNativeChatFullMessage(rowMessage, fontScale)
+  const message = nativeChatMessageWithPromptOrigin(fullMessage)
   const agentFrom = message.role === 'user' || message.agentStart ? message.from : undefined
   const foldedFromStore = useMobileFoldedIntoBotRequest(
     foldedIntoRequestProp === undefined ? agentFrom : undefined

@@ -37,6 +37,7 @@ import {
   resolveAgentPermission,
   type AgentPermissionChoice
 } from '../../../shared/agent-launch/permissions/tui-agent-permission-choice'
+import { automationPromptWithOrigin } from './automation-prompt-origin'
 
 export type AutomationChatAgentLaunch = AutomationLaunch & {
   terminalHandle: string | null
@@ -138,7 +139,7 @@ async function launchChat(
             }
           : {}),
         presentation: 'background',
-        prompt: { text: automation.prompt, delivery: 'submit' },
+        prompt: { text: automationPromptWithOrigin(automation), delivery: 'submit' },
         target:
           automation.workspaceMode === 'existing'
             ? { kind: 'existing', worktree: `id:${automation.workspaceId}` }

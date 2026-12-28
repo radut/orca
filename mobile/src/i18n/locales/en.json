@@ -2677,6 +2677,10 @@
         "all": "All",
         "count_one": "{{count}} run",
         "count_other": "{{count}} runs"
+      },
+      "promptOrigin": {
+        "automation": "From automation {{name}}",
+        "anAutomation": "From an automation"
       }
     },
     "hostOfflineBanner": {
