@@ -203,7 +203,7 @@ export const REPO_METHODS = [
   defineMethod({
     name: 'repo.rm',
     ...notShared('workspace'),
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: RepoSelector,
     handler: async (params, { runtime }) => runtime.removeProject(params.repo)
   }),
