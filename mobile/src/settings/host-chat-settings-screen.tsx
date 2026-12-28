@@ -32,6 +32,8 @@ import { useHostChatQueueFollowUps } from './host-chat-queue-follow-ups'
 import { useHostWorkspaceSettingsSections } from './host-workspace-settings-sections'
 import { useHostAgentBehaviorEditor } from './host-agent-behavior-editor'
 import { useHostAgentLaunchEditor } from './host-agent-launch-editor'
+import { hostChatPreferenceGroups } from './host-chat-preference-groups'
+import { useHostSettingSections } from './host-setting-rows'
 import {
   automationRowCopy,
   runSessionCloseLabel,
@@ -180,6 +182,14 @@ export default function HostChatSettingsScreen({
     hostName: host?.name,
     t
   })
+  const preferences = useHostSettingSections({
+    groups: hostChatPreferenceGroups({
+      settings,
+      write: (key, value) => void write(key, value),
+      t
+    }),
+    hostName: host?.name
+  })
   const title = t('settings.hostChatSettings.title', 'Settings on {{name}}', { name: hostName })
   const idleStop = settings?.nativeChatIdleStopMinutes
   const switches = HOST_CHAT_SWITCH_KEYS.filter((key) => settings?.[key] !== undefined)
@@ -191,6 +201,7 @@ export default function HostChatSettingsScreen({
     idleStop === undefined &&
     queueFollowUps.value === null &&
     !workspace.hasRows &&
+    !preferences.hasRows &&
     !behavior.shown &&
     launch.loaded &&
     !launch.available &&
@@ -206,6 +217,7 @@ export default function HostChatSettingsScreen({
           {launch.overlays}
           {behavior.overlays}
           {workspace.overlays}
+          {preferences.overlays}
           <PickerModal<string>
             visible={idlePickerOpen && idleStop !== undefined}
             title={t('settings.hostChatSettings.idleStopTitle', 'Stop idle agents after')}
@@ -342,6 +354,7 @@ export default function HostChatSettingsScreen({
           ) : null}
           {launch.sections}
           {behavior.sections}
+          {preferences.sections}
           {workspace.sections}
           {failed ? (
             <SettingsNote error>
