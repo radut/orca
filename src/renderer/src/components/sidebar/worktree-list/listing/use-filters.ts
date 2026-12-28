@@ -40,7 +40,7 @@ import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-rec
 import { readBotHiddenWorktreeIdentities } from '@/components/bots/workspaces/use-bot-listed-worktree-identities'
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '#shared/sidebar-list/feed/sidebar-inputs-switch'
 
 // Mirrors WorktreeList's model choice: desktop windows list main's feed (plan-sidebar-feed-rows.ts).
 const SIDEBAR_LISTS_MAIN_FEED = ORCA_SIDEBAR_INPUTS_IS_MAIN && !isPairedWebClientWindow()
