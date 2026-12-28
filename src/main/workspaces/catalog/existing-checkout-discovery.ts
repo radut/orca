@@ -1,8 +1,8 @@
 import { lstat, realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { deriveGitRemoteIdentity } from '../../../../shared/git/remotes/git-remote-identity'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { deriveGitRemoteIdentity } from '#shared/git/remotes/git-remote-identity'
 import {
   EXISTING_CHECKOUT_SUGGESTION_LIMIT,
   existingCheckoutFolderNames,
@@ -10,21 +10,21 @@ import {
   type ExistingCheckoutCandidate,
   type ExistingCheckoutSuggestion,
   type FindExistingCheckoutsArgs
-} from '../../../../shared/project/host-setup/existing-checkout-suggestions'
-import type { NestedRepoCandidate } from '../../../../shared/project/groups/project-group-types'
+} from '#shared/project/host-setup/existing-checkout-suggestions'
+import type { NestedRepoCandidate } from '#shared/project/groups/project-group-types'
 import {
   hasGitMarker,
   isRealLocalDirectory,
   readLocalDirectory,
   scanNestedReposWithFilesystem
-} from '../../../project-groups/nested-repo-discovery'
+} from '../../project-groups/nested-repo-discovery'
 import {
   findWslHostWindowsDrivePath,
   isSpelledOnWindowsDriveMount,
   readWslHostWindowsDriveMounts
-} from '../../../runtime/terminal/launch/wsl-host-windows-drive-guard'
-import type { WindowsDriveMount } from '../../../wsl/filesystem/wsl-guest-drive-mountinfo'
-import { runGitProbeOnHost } from '../../../workspaces/catalog/repo-git-remote-identity'
+} from '../../runtime/terminal/launch/wsl-host-windows-drive-guard'
+import type { WindowsDriveMount } from '../../wsl/filesystem/wsl-guest-drive-mountinfo'
+import { runGitProbeOnHost } from './repo-git-remote-identity'
 
 const HOME_CHECKOUT_ROOTS = ['git', 'orca', 'src', 'code', 'projects', 'repos', 'dev', 'work']
 // Reaches root/<group>/<owner>/<repo>/<checkout>; checkouts are never descended into, so depth stays cheap.
