@@ -9,13 +9,13 @@ import type { ExecutionHostId } from '../../../../src/shared/execution-host/exec
 import { mobileSubagentForkAvailable } from '../mobile-structured-chat-worktree-fork'
 import type { MobileNativeChatFork } from '../native-chat/history/mobile-native-chat-fork-contract'
 import type { MobileSessionGroups } from '../mobile-session-groups'
+import type { MobileChatForkSheetSource } from './MobileChatForkSheet'
 
 /** The session groups a chat fork reads. */
 export type ChatForkController = Pick<
   MobileSessionGroups,
   'route' | 'connection' | 'selection' | 'feedback' | 'nativeChat'
 >
-import type { MobileChatForkSheetSource } from './MobileChatForkSheet'
 
 /** What the open chat can fork as; null when its agent can't fork. */
 export function chatForkSheetSource(
@@ -44,7 +44,10 @@ export function chatForkSheetSource(
       capabilities?.includes(AI_VAULT_CHAT_FORK_EXPORT_CAPABILITY) === true,
     canCopy: fork.copyOffered(),
     canNewWorktree: fork.worktreeForkOffered(),
-    canSubagent: !terminal && mobileSubagentForkAvailable(capabilities)
+    canSubagent: !terminal && mobileSubagentForkAvailable(capabilities),
+    ...(controller.selection.activeSessionTab?.title
+      ? { label: controller.selection.activeSessionTab.title }
+      : {})
   }
 }
 
