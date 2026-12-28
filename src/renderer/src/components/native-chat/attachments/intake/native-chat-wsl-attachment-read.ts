@@ -64,3 +64,11 @@ export async function isWslDocument(
   }
   return detectImageFileSignature(signature) === null
 }
+
+export function readRefusalKind(error: unknown): 'timed-out' | 'missing' | 'permission-denied' {
+  if (error instanceof AttachmentReadTimeout) {
+    return 'timed-out'
+  }
+  const message = error instanceof Error ? error.message : String(error ?? '')
+  return /\bENOENT\b|no such file/i.test(message) ? 'missing' : 'permission-denied'
+}
