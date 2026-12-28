@@ -4,6 +4,7 @@ import {
   workNeeds,
   type WorkNeeds
 } from '../../../../shared/orchestration/hosts/host-resources-contract'
+import { parseHostCapabilities } from '../../../../shared/orchestration/hosts/host-fleet-role-contract'
 
 function positiveInt(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined
@@ -11,7 +12,7 @@ function positiveInt(value: unknown): number | undefined {
 
 /**
  * A start's weight and needs from its params: --weight (heavy unless light), --profile (agent when
- * neither is given, else by weight), and --ram / --disk overrides. The params schema already checked their ranges.
+ * neither is given, else by weight), --ram / --disk overrides and --needs capabilities. The params schema already checked their ranges.
  */
 export function startNeeds(values: Record<string, unknown>): {
   weight: WorkWeight
@@ -28,7 +29,8 @@ export function startNeeds(values: Record<string, unknown>): {
       weight,
       profile,
       ramMib: positiveInt(values.ramMib),
-      diskMib: positiveInt(values.diskMib)
+      diskMib: positiveInt(values.diskMib),
+      capabilities: parseHostCapabilities(values.needs)
     })
   }
 }
