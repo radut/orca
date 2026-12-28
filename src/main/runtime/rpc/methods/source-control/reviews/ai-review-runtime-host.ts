@@ -1,8 +1,8 @@
-import type { AiReviewSettings } from '../../shared/ai-review/ai-review-types'
-import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import type { AiReviewHost } from './ai-review-host'
-import { OWNER_RPC_CALLER_SCOPE } from '../runtime/rpc/callers/rpc-caller-scope'
+import type { AiReviewSettings } from '#shared/ai-review/ai-review-types'
+import { getRuntimeDesktopSurface } from '../../../../construction/runtime-desktop-surface'
+import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { AiReviewHost } from '../../../../../ai-review/ai-review-host'
+import { OWNER_RPC_CALLER_SCOPE } from '../../../callers/rpc-caller-scope'
 
 /** The review host backed by this process's runtime; RPC methods and in-process triggers share it. */
 export function runtimeAiReviewHost(runtime: OrcaRuntimeService): AiReviewHost {
@@ -38,7 +38,9 @@ export function runtimeAiReviewHost(runtime: OrcaRuntimeService): AiReviewHost {
     },
     notify: (title, body) => {
       getRuntimeDesktopSurface().showNotification({ title, body })
-    }
+    },
+    translate: (key, fallback, values) =>
+      getRuntimeDesktopSurface().translateNotification?.(key, fallback, values)
   }
 }
 
