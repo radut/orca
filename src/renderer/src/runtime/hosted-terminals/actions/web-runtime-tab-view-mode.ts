@@ -35,9 +35,7 @@ export function setWebRuntimeTabViewMode(args: {
         return
       }
       latestPickByTab.delete(tabId)
-      const row = Object.values(useAppStore.getState().tabsByWorktree)
-        .flat()
-        .find((tab) => tab.id === tabId)
+      const row = useAppStore.getState().tabsByWorktree[worktreeId]?.find((tab) => tab.id === tabId)
       // A host snapshot already moved the tab.
       if (!row || row.viewMode !== viewMode) {
         return

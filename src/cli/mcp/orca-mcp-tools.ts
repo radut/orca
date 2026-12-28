@@ -1,3 +1,4 @@
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 // The tools `orca mcp serve` offers outside agents: each is one `orca` verb's runtime call.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import * as z from 'zod'
@@ -12,10 +13,6 @@ import {
   type AgentWaitResult
 } from '#shared/agent-conversations/agent-conversation-contracts'
 import { AGENT_STATUS_STATES } from '#shared/agent-status/contracts/agent-status-types'
-import type {
-  RuntimeRepoList,
-  RuntimeWorktreeListResult
-} from '#shared/worktree/catalog/runtime-worktree-contracts'
 import { guarded } from './orca-mcp-errors'
 import {
   chatArg,
@@ -74,7 +71,9 @@ export function registerOrcaMcpTools(
     },
     guarded(async ({ host }, { signal }) => {
       const client = await hosts.client(host)
-      const { result } = await client.call<RuntimeRepoList>('repo.list', {}, { signal })
+      const { result } = await client.call<
+        Extract<RpcResultByMethod['repo.list'], { repos: unknown }>
+      >('repo.list', {}, { signal })
       return json({
         projects: result.repos.map((repo) => ({
           id: repo.id,
@@ -101,7 +100,7 @@ export function registerOrcaMcpTools(
     },
     guarded(async ({ host, project, limit }, { signal }) => {
       const client = await hosts.client(host)
-      const { result } = await client.call<RuntimeWorktreeListResult>(
+      const { result } = await client.call(
         'worktree.list',
         {
           ...(project ? { repo: `id:${project}` } : {}),
