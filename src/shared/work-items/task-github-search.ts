@@ -8,7 +8,7 @@ export function isPRFocusedTaskView(preset: TaskViewPresetId | null, query: stri
   if (parsed.scope === 'issue') {
     return false
   }
-  if (preset === 'prs' || preset === 'my-prs' || preset === 'review') {
+  if (preset === 'prs' || preset === 'my-prs' || preset === 'review' || preset === 'inbox') {
     return true
   }
   return (
