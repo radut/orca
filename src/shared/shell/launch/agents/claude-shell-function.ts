@@ -165,16 +165,11 @@ function Global:claude {
         }
         $pointer = $env:ORCA_CLAUDE_PROFILE_POINTER
         $own = ("$env:ORCA_CLAUDE_USER_CONFIG_DIR" -replace '/', '\\').TrimEnd('\\')
-        $account = ''
-        $override = !$pointer -or (
+        # Reads only without an override; a pin's missing pointer throws. Terse: the bootstrap fills -EncodedCommand.
+        if (!$pointer -or (
             $env:CLAUDE_CONFIG_DIR -and $env:CLAUDE_CONFIG_DIR -ne $env:ORCA_CLAUDE_INJECTED_CONFIG_DIR -and
-            (!$own -or ("$env:CLAUDE_CONFIG_DIR" -replace '/', '\\').TrimEnd('\\') -ne $own))
-        # A pin's missing pointer throws below rather than run System default.
-        if (!$override -and ((Split-Path -Leaf $pointer) -like 'pinned-*' -or [IO.File]::Exists($pointer))) {
-            $account = [IO.File]::ReadAllText($pointer).TrimEnd()
-        }
-        if ($override) {
-        } elseif (!$account) {
+            (!$own -or ("$env:CLAUDE_CONFIG_DIR" -replace '/', '\\').TrimEnd('\\') -ne $own))) {
+        } elseif (!($account = if ([IO.File]::Exists($pointer) -or $pointer -match 'pinned-[^\\\\/]*$') {[IO.File]::ReadAllText($pointer).TrimEnd()})) {
             Remove-Item Env:ORCA_CLAUDE_INJECTED_CONFIG_DIR -ea 0
             if ($env:CLAUDE_CONFIG_DIR -and $env:ORCA_CLAUDE_USER_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR = $env:ORCA_CLAUDE_USER_CONFIG_DIR }
             else { Remove-Item Env:CLAUDE_CONFIG_DIR -ea 0 }
