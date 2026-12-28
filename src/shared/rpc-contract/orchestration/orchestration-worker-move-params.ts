@@ -23,7 +23,12 @@ export const SessionArchiveSealParams = lazyZodSchema(() =>
     dispatch: z.string().min(1),
     generation: z.number().int().nonnegative(),
     /** Seal a worker in a turn: the turn is cut, and the agent resumes from where it stopped. */
-    force: z.boolean().optional()
+    force: z.boolean().optional(),
+    /** Commits the target confirmed it holds; the bundle leaves them out. Absent: cut at the base. */
+    basis: z
+      .array(z.string().regex(/^[0-9a-f]{40}([0-9a-f]{24})?$/))
+      .max(16)
+      .optional()
   })
 )
 
