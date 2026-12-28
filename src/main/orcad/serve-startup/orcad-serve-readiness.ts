@@ -8,7 +8,10 @@ import type { OrcadOptions } from './orcad-start-contract'
 export async function buildOrcadServeReadiness(input: {
   options: OrcadOptions
   runtime: { getRuntimeId: () => string; getStatus: () => RuntimeStatus }
-  rpc: Pick<OrcaRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>
+  rpc: Pick<
+    OrcaRuntimeRpcServer,
+    'getWebSocketEndpoint' | 'createPairingOffer' | 'getDeviceRegistry' | 'getE2EEPublicKey'
+  >
   collectHealth: () => Promise<OrcadHealth>
 }): Promise<ServeReadiness> {
   return {
