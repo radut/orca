@@ -12,7 +12,7 @@ const copy = {
   description: () =>
     translate(
       'settings.repository.agentSandbox.description',
-      'Agents Orca starts here can write only inside the workspace, temp and cache folders, and their own settings folders. Uses sandbox-exec on macOS and bubblewrap (bwrap) on Linux; agents do not start if it is missing.'
+      'Agents Orca starts here can write only inside the workspace, temp and cache folders, and their own settings folders. Git hooks and config, also in nested repos, and project files other tools run (.mcp.json, .envrc, mise.toml, .vscode/tasks.json, Claude, Cursor and Gemini project settings) stay read-only; on Linux only those that already exist, and a symlink to one can still be replaced. Uses sandbox-exec on macOS and bubblewrap (bwrap) on Linux; agents do not start if it is missing.'
     ),
   network: () => translate('settings.repository.agentSandbox.network', 'Network'),
   allow: () => translate('settings.repository.agentSandbox.allow', 'Allow'),
