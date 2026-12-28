@@ -69,7 +69,9 @@ describe('a paired server’s worker whose turn ends in a background wait', () =
     monitorFederatedSetup({
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: setup monitoring reads only these two methods.
       runtime: {
-        waitForSetupTerminalCompletion: async () => ({ exitCode: 1 }),
+        parts: {
+          workspaceCreation: { waitForSetupTerminalCompletion: async () => ({ exitCode: 1 }) }
+        },
         notifyMessageArrived: () => {}
       } as unknown as OrcaRuntimeService,
       db: host.db,
