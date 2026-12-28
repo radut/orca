@@ -96,13 +96,23 @@ export class PaneAgentRestartForClient {
         : ownRecipe
           ? undefined
           : request.launchConfig
-    const result = await this.restartInPlace(pty.ptyId, {
-      agent,
-      providerSession,
-      keepLaunchModel: true,
-      ...(launchConfig ? { launchConfig } : {})
-    })
-    return result.ok ? { ok: true } : { ok: false, reason: HOST_RESTART_REFUSALS[result.reason] }
+    const refusal = await this.deps
+      .chatAgentWatchdog()
+      .hostPaneRestartRefusal(pty, providerSession?.id ?? null)
+    const stop: { refused: PaneAgentRestartRefusal | null } = { refused: null }
+    const result = await this.restartInPlace(
+      pty.ptyId,
+      { agent, providerSession, keepLaunchModel: true, ...(launchConfig ? { launchConfig } : {}) },
+      undefined,
+      () => {
+        stop.refused = refusal()
+        return !stop.refused
+      }
+    )
+    if (result.ok) {
+      return { ok: true }
+    }
+    return { ok: false, reason: stop.refused ?? HOST_RESTART_REFUSALS[result.reason] }
   }
 
   /** A Ctrl+Z'd agent still holds its session until `fg`: a Resume would run it twice. */

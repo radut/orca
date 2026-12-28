@@ -10,6 +10,7 @@ import type { ChatAgentWatchdogState } from '../../../../shared/native-chat/agen
 import type { AgentProcessIdentity } from '../../../../shared/agent-status/process/agent-process-presence'
 import type { RuntimeTerminalAgentStatus } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { ChatAgentWatchdogRecord } from './chat-agent-watchdog-types'
+import type { PaneAgentRestartRefusal } from '../../../../shared/native-chat/agent-presence/pane-agent-restart-contract'
 import type { StopMoment } from './agent-process-start-order'
 
 /** Watches every chat pane's agent on the host, so a killed agent is noticed and resumed with nothing attached. */
@@ -36,6 +37,11 @@ export type ChatAgentWatch = {
   cancelChatAgentAutoRestartForPaneKey(paneKey: string, sessionId?: string): Promise<void>
   /** A Ctrl+Z'd agent still holds its session until `fg`: a Resume would run it twice. */
   isPaneAgentSuspended(ptyId: string): Promise<boolean>
+  /** Checked inside a client restart's stop guard, so an agent that returns or is suspended meanwhile is still refused. */
+  hostPaneRestartRefusal(
+    pty: RuntimePtyWorktreeRecord,
+    sessionId: string | null
+  ): Promise<() => PaneAgentRestartRefusal | null>
   /** A finish mark is about to retire the launch that names the pane's agent. */
   noteShellCommandFinishing(ptyId: string): void
   /** A command began in front of the shell: a stopped agent may be back (`fg`). */

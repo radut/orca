@@ -76,7 +76,7 @@ export type PaneRestartsDeps = {
   mobileTerminals: MobileTerminals
   chatHost: Pick<StructuredChatHost, 'ensureStructuredAgentSessionHost'>
 
-  chatAgentWatchdog: Late<ChatAgentWatch, 'isPaneAgentSuspended'>
+  chatAgentWatchdog: Late<ChatAgentWatch, 'isPaneAgentSuspended' | 'hostPaneRestartRefusal'>
   recovery: Late<
     WorkerRecovery,
     'capturePaneRestartWorker' | 'holdWorkerAcrossRestart' | 'terminalWorkerRestartResume'
