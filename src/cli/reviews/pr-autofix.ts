@@ -18,10 +18,11 @@ import {
 } from '../agents/agent-launch-request'
 import { readInstalledAgents } from '../agents/installed-agents'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
-import type {
-  RuntimeWorktreeListResult,
-  RuntimeWorktreeRecord
-} from '#shared/worktree/catalog/runtime-worktree-contracts'
+import type { RuntimeWorktreeRecord } from '#shared/worktree/catalog/runtime-worktree-contracts'
+import type { ShownWorktree } from '#shared/rpc-contract/workspaces/worktree-rpc-results'
+
+/** A worktree.show or worktree.list row. */
+type ReviewWorktree = ShownWorktree | RuntimeWorktreeRecord
 import type {
   HostedReviewInfo,
   HostedReviewProvider
@@ -68,10 +69,7 @@ function parseRounds(flags: Map<string, string | boolean>): number | undefined {
   return rounds
 }
 
-function linkedReviewNumber(
-  worktree: RuntimeWorktreeRecord,
-  provider: AutofixProvider
-): number | null {
+function linkedReviewNumber(worktree: ReviewWorktree, provider: AutofixProvider): number | null {
   return (provider === 'gitlab' ? worktree.linkedGitLabMR : worktree.linkedPR) ?? null
 }
 
@@ -84,16 +82,14 @@ async function resolveReviewWorktree(
   readProvider: (repoId: string) => Promise<HostedReviewProvider>
 ): Promise<{
   selector: string
-  worktree: RuntimeWorktreeRecord
+  worktree: ReviewWorktree
   provider: HostedReviewProvider
 }> {
   const explicit = flags.has('worktree')
   const selector = explicit
     ? await getRequiredWorktreeSelector(flags, 'worktree', cwd, client)
     : await resolveCurrentWorktreeSelector(cwd, client)
-  const shown = (
-    await client.call<{ worktree: RuntimeWorktreeRecord }>('worktree.show', { worktree: selector })
-  ).result.worktree
+  const shown = (await client.call('worktree.show', { worktree: selector })).result.worktree
   const provider = await readProvider(shown.repoId)
   if (
     explicit ||
@@ -102,7 +98,7 @@ async function resolveReviewWorktree(
   ) {
     return { selector, worktree: shown, provider }
   }
-  const listed = await client.call<RuntimeWorktreeListResult>('worktree.list', {
+  const listed = await client.call('worktree.list', {
     repo: `id:${shown.repoId}`,
     limit: 10_000
   })
@@ -123,7 +119,7 @@ async function readGitHubChecks(
     ? { owner: review.githubRepository.owner, repo: review.githubRepository.repo }
     : null
   const checks = (
-    await client.call<PRCheckDetail[]>('github.prChecks', {
+    await client.call('github.prChecks', {
       repo,
       prNumber: review.number,
       headSha: review.headSha,
@@ -134,7 +130,7 @@ async function readGitHubChecks(
   const details = await collectFixChecksPromptDetails(checks, async (check) =>
     hasGitHubCheckHandle(check)
       ? (
-          await client.call<PRCheckRunDetails | null>('github.prCheckDetails', {
+          await client.call('github.prCheckDetails', {
             repo,
             checkRunId: check.checkRunId,
             workflowRunId: check.workflowRunId,
@@ -187,7 +183,7 @@ async function readGitLabChecks(
 async function resolveAgent(
   client: RuntimeClient,
   flags: Map<string, string | boolean>,
-  worktree: RuntimeWorktreeRecord
+  worktree: ReviewWorktree
 ): Promise<TuiAgent> {
   const named = getOptionalStringFlag(flags, 'agent')
   if (named !== undefined) {

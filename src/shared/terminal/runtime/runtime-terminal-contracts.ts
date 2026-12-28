@@ -1,6 +1,7 @@
 import type * as AgentSessionResume from '../../agent-session/lifecycle/agent-session-resume'
 import type { StartupCommandDelivery } from '../../agent-launch/startup/codex-startup-delivery'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
+import type { HostRunLocation } from '../../execution-host/host-run-location'
 import type { PtyIncarnationId } from '../pty/lifecycle/pty-incarnation'
 import type { PtyLivenessVerdict } from '../pty/lifecycle/pty-liveness-verdict'
 import type { RuntimeListingHostScope } from '../../execution-host/runtime-listing-host-scope'
@@ -36,6 +37,8 @@ export type RuntimeTerminalSummary = {
   exitCause?: TerminalExitCause
   /** Absent when the host predates the field or could not name the execution host. */
   executionHostId?: ExecutionHostId
+  /** Where the terminal runs; terminal list and show add it, older hosts leave it out. */
+  host?: HostRunLocation
   /** Read verdict for host liveness: legacy connected can stay true while unreachable. Absent on older hosts. */
   verdict?: PtyLivenessVerdict['status']
   /** Only when the caller asked for it; absent on older hosts. */

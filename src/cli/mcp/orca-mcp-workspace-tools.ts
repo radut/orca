@@ -49,7 +49,7 @@ export function registerOrcaMcpWorkspaceStatusTool(server: McpServer, hosts: Orc
       const client = await hosts.client(host)
       const selector = `id:${workspace}`
       const [shown, ps] = await Promise.all([
-        client.call<{ worktree: RuntimeWorktreeRecord }>(
+        client.call(
           'worktree.show',
           { worktree: selector, matchFolderWorkspaces: true },
           { signal }
