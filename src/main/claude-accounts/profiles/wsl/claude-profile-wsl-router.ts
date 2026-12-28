@@ -245,13 +245,23 @@ export class ClaudeWslProfileRouter {
     return profile.home
   }
 
-  /** Wait for setup so it cannot recreate the folder; guest rm preserves linked history. */
-  async removeAccount(distro: string, accountId: string): Promise<void> {
+  /** Wait for setup so it cannot recreate the folder; guest rm preserves linked history.
+   *  A defined verifiedHome deletes only that profile home: `unchecked` when the home moved off it.
+   *  `left` when deleting failed, so removal goes on; throws when the Claude login remains. */
+  async removeAccount(
+    distro: string,
+    accountId: string,
+    verifiedHome?: string
+  ): Promise<'removed' | 'unchecked' | 'left'> {
     try {
       await this.setups.get(accountId)?.catch(() => {})
       await this.checks.remove(accountId)
       const { home } = await this.resolve(distro, 'remove')
-      const folder = posix.dirname(wslClaudeProfile(home, distro, accountId).profile.home)
+      const profileHome = wslClaudeProfile(home, distro, accountId).profile.home
+      if (verifiedHome !== undefined && verifiedHome !== profileHome) {
+        return 'unchecked'
+      }
+      const folder = posix.dirname(profileHome)
       const saved = findClaudeAccount(this.args.getSettings(), accountId)
       const result = await runGuest(distro, {
         script: saved ? REMOVE_SAVED_PROFILE : 'rm -rf -- "$1"',
@@ -259,11 +269,11 @@ export class ClaudeWslProfileRouter {
         loginPath: 'none'
       })
       if (!saved || result !== LOGIN_REMAINS) {
-        return
+        return 'removed'
       }
     } catch (error) {
       console.warn(`[claude-profile] Could not remove the account folder in WSL ${distro}:`, error)
-      return
+      return 'left'
     }
     throw new Error('The Claude login remains in the WSL account folder.')
   }

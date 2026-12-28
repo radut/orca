@@ -20,6 +20,7 @@ import {
 } from '../credentials/managed-codex-auth-readiness'
 import type { CodexAccountServiceLifecycle } from './codex-account-service-types'
 import { toCodexManagedAccountSummary } from './codex-account-service-types'
+import * as removal from './codex-removal-identity'
 import {
   normalizeManagedAccountDisplayName,
   withManagedAccountDisplayName
@@ -52,7 +53,8 @@ type CodexAccountSelectionDependencies = {
     expectedAccountId: string,
     validate?: (auth: string) => boolean
   ) => ResolvedCodexIdentity
-  removeManagedHome: (candidatePath: string, expectedAccountId: string) => Promise<void>
+  readIdentityFromHome: removal.ReadCodexHomeIdentity
+  removeManagedHome: removal.RemoveCodexHome
   discardResetAttempts: (accountId: string) => Promise<void>
 }
 
@@ -90,8 +92,9 @@ export class CodexAccountSelection {
     return account
   }
 
-  async remove(accountId: string): Promise<CodexRateLimitAccountsState> {
+  async remove(accountId: string, expectedEmail?: string): Promise<CodexRateLimitAccountsState> {
     const account = this.requireAccount(accountId)
+    await removal.assertCodexRemovalEmail(this.dependencies, account, expectedEmail)
     const settings = this.dependencies.store.getSettings()
     const nextAccounts = settings.codexManagedAccounts.filter((entry) => entry.id !== accountId)
     const previousSelection = normalizeCodexRuntimeSelection(settings)
@@ -122,7 +125,7 @@ export class CodexAccountSelection {
       this.dependencies.lifecycle.onHostSystemDefaultSelected?.()
     }
 
-    await this.dependencies.removeManagedHome(account.managedHomePath, account.id)
+    const homeRemoval = await removal.removeCodexHome(this.dependencies, account)
     this.dependencies.rateLimits.evictInactiveCodexCache(accountId)
     this.dependencies.rateLimits.deleteAccountReadings?.('codex', accountId)
     try {
@@ -140,7 +143,7 @@ export class CodexAccountSelection {
         accountTarget
       )
     }
-    return this.snapshot()
+    return removal.withCodexHomeLeftWarning(await this.snapshot(), account, homeRemoval)
   }
 
   /** Names only; the account's record, home and selection stay untouched. */
