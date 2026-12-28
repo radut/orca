@@ -1,3 +1,4 @@
+import { assertManagedAgentAllowed } from '../../../orca-profiles/managed-policy/managed-runtime-policy'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
@@ -161,6 +162,7 @@ export class RuntimeAgentSessionCreation {
         )
         .digest('base64url')
       const settings = this.host.getStore()!.getSettings()
+      assertManagedAgentAllowed(request.agent)
       if (!isTuiAgentEnabled(request.agent, settings.disabledTuiAgents)) {
         throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
       }
