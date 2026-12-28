@@ -267,33 +267,38 @@ async function listAllAgentModels(ctx: HandlerContext): Promise<void> {
   printResult({ ...(workspace ?? installed), result: entries }, json, formatAllAgentModels)
 }
 
+/** One agent's provider models on the host, or in the workspace `--worktree` names. */
+export async function readAgentModelCatalog(ctx: HandlerContext, agent: TuiAgent) {
+  if (!getAgentSessionOptionLaunchCatalog(agent)?.supportsWorkerLaunchPreferences) {
+    throw new RuntimeClientError(
+      'capability_unsupported',
+      `Agent ${agent} does not support --model at launch.`
+    )
+  }
+  if (!isNativeChatAgent(agent)) {
+    throw new RuntimeClientError(
+      'capability_unsupported',
+      `The host model catalog does not support discovery for ${agent}.`
+    )
+  }
+  const { method, params, runtimeId } = await modelCatalogRequest(ctx, agent)
+  const response = await readModelCatalogResponse(ctx.client, method, params, runtimeId)
+  return { ...response, result: listedCatalog(agent, response.result) }
+}
+
 export const AGENT_MODEL_HANDLERS: Record<string, CommandHandler> = {
   'agent models': async (ctx) => {
-    const { flags, client, json } = ctx
+    const { flags, json } = ctx
     try {
       if (!flags.has('agent')) {
         await listAllAgentModels(ctx)
         return
       }
-      const agent = parseCliAgent(getRequiredStringFlag(flags, 'agent'))
-      if (!getAgentSessionOptionLaunchCatalog(agent)?.supportsWorkerLaunchPreferences) {
-        throw new RuntimeClientError(
-          'capability_unsupported',
-          `Agent ${agent} does not support --model at launch.`
-        )
-      }
-      if (!isNativeChatAgent(agent)) {
-        throw new RuntimeClientError(
-          'capability_unsupported',
-          `The host model catalog does not support discovery for ${agent}.`
-        )
-      }
-      const { method, params, runtimeId } = await modelCatalogRequest(ctx, agent)
-      const response = await readModelCatalogResponse(client, method, params, runtimeId)
-      const result = listedCatalog(agent, response.result)
-      printResult({ ...response, result }, json, ({ models }) =>
-        models.map(formatModelRow).join('\n')
+      const response = await readAgentModelCatalog(
+        ctx,
+        parseCliAgent(getRequiredStringFlag(flags, 'agent'))
       )
+      printResult(response, json, ({ models }) => models.map(formatModelRow).join('\n'))
     } catch (error) {
       if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
         throw new RuntimeClientError(
