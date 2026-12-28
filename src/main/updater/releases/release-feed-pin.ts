@@ -11,6 +11,14 @@ import { holdForDaemonProtocol } from './updater-daemon-protocol-hold'
 import { resolveHostPinnedRemoteTarget } from './updater-pinned-remote-target'
 import { managesUpdates } from './updater-release-policy'
 import { getReleaseDownloadUrl } from './updater-release-readiness'
+import {
+  knownPrivateUpdateFeedUrl,
+  pinPrivateUpdateFeed,
+  readPrivateUpdateFeedUrl
+} from './updater-private-feed'
+
+// Read early, so a build without its own feed starts its first check without waiting on the file.
+void readPrivateUpdateFeedUrl()
 
 /** Picks the release a check looks at and pins the feed to its tag. */
 export class ReleaseFeedPin {
@@ -33,6 +41,16 @@ export class ReleaseFeedPin {
   async pinDefault(variant: UpdateCheckVariant = 'default'): Promise<'ready' | 'not-available'> {
     const { settings, feed, check, teamRules } = this.updater
     const attemptId = check.attempts.activeId
+    // A build with its own feed (set when packaging) never looks at GitHub releases.
+    if (knownPrivateUpdateFeedUrl() !== null) {
+      const privateFeed = await pinPrivateUpdateFeed(
+        feed.autoUpdater(),
+        () => attemptId !== null && check.attempts.isActive(attemptId)
+      )
+      if (privateFeed) {
+        return privateFeed
+      }
+    }
     // Pin the concrete tag because latest/download can move between check and download; stable checks exclude prereleases.
     const currentVersion = app.getVersion()
     const team = settings.teamPolicy()
