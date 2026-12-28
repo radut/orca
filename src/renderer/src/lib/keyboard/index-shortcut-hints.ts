@@ -4,7 +4,10 @@ import type { KeybindingOverrides } from '#shared/keybindings/types'
 import type { MainKeyInput } from '#shared/keybindings/main-key-input'
 import { useAppStore } from '@/store/index'
 import { getShortcutPlatform } from './shortcut-platform'
-import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
+
+// Same check as app-shell/chrome's isPairedWebClientWindow; lib/keyboard must not import app-shell.
+const isPairedWebClient = (): boolean =>
+  (globalThis as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__ === true
 
 export type IndexShortcutAction = 'workspace.selectByIndex' | 'tab.selectByIndex'
 export type IndexShortcutHints = Readonly<Record<IndexShortcutAction, boolean>>
@@ -177,7 +180,7 @@ function detach(): void {
 
 function subscribe(listener: () => void): () => void {
   // The paired web client routes no digit jumps, so its hints would advertise keys that do nothing.
-  if (isPairedWebClientWindow()) {
+  if (isPairedWebClient()) {
     return () => {}
   }
   if (listeners.size === 0) {

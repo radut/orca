@@ -8,7 +8,10 @@ import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { Label } from '../../../ui/label'
 import { Switch } from '../../../ui/switch'
-import { changeAgentLoginSlots, type LoginSlotsMethod } from './agent-login-slots-client'
+import {
+  changeAgentLoginSlots,
+  type LoginSlotsMethod
+} from '../../../../runtime/provider-accounts/login-slots/agent-login-slots-client'
 import {
   agentLoginLabel,
   agentLoginReachText,

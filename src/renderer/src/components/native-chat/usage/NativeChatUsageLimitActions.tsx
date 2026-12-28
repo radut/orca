@@ -17,7 +17,7 @@ import type { AgentSessionContinuationRequest } from '../../../../../shared/agen
 import { ClaudeSwitcherMenu } from '@/components/status-bar/accounts/ClaudeSwitcherMenu'
 import { AntigravityChatSwitcherMenu } from '@/components/status-bar/accounts/AntigravityChatSwitcherMenu'
 import { ProviderAccountChatButton } from '@/components/status-bar/accounts/ProviderAccountChatButton'
-import { useAgentLoginSlots } from '@/components/settings/accounts/login-slots/agent-login-slots-client'
+import { useAgentLoginSlots } from '@/runtime/provider-accounts/login-slots/agent-login-slots-client'
 import { AgentLoginUsageLimitPicker } from '@/components/settings/accounts/login-slots/AgentLoginUsageLimitPicker'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'

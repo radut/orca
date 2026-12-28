@@ -60,7 +60,7 @@ export function shouldShowAgentDashboardButton(
 }
 
 const FleetSidebarEntry = lazyWithRetry(() => import('./FleetSidebarEntry'))
-const AgentWallSidebarEntry = lazyWithRetry(() => import('../../agent-wall/AgentWallSidebarEntry'))
+const AgentWallSidebarEntry = lazyWithRetry(() => import('./AgentWallSidebarEntry'))
 const AgentDashboardSidebarEntry = lazyWithRetry(
   () => import('../../dashboard/sidebar/AgentDashboardSidebarEntry')
 )

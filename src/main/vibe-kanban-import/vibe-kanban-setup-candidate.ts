@@ -1,6 +1,6 @@
 import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import type { SetupScriptImportCandidate } from '#shared/workspace-setup/setup-script-imports'
-import { buildVibeKanbanSetupCandidate } from '#shared/workspace-setup/setup-script-import-vibe-kanban'
+import { buildVibeKanbanSetupCandidate } from '#shared/vibe-kanban-import/setup-script-import-vibe-kanban'
 import { readVibeKanbanSnapshotFromWorker } from '../foreign-sqlite-readers/foreign-sqlite-reader-spawn'
 import { defaultVibeKanbanDatabasePath } from './vibe-kanban-database-location'
 

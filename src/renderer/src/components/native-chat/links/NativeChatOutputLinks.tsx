@@ -1,5 +1,5 @@
 import React from 'react'
-import { outputWebLinkSegments } from '#shared/text/output-web-link-segments'
+import { outputWebLinkSegments } from '#shared/terminal/links/output-web-link-segments'
 import { useNativeChatLinkClick } from './actions/native-chat-link-click-context'
 
 /** Command output inside a <pre>: web links open like the chat's other links, the rest stays plain text.

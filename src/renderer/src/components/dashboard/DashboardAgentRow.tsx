@@ -1,6 +1,6 @@
 import { agentShownMessage } from '#shared/agent-status/presentation/agent-shown-message'
 import React, { useState, useCallback } from 'react'
-import { AgentRowChatHeartbeatBadge } from '../native-chat/heartbeat/ChatHeartbeatBadge'
+import { AgentRowChatHeartbeatBadge } from '../chat-heartbeat/ChatHeartbeatBadge'
 import { chatPaneKeySessionId } from '#shared/agent-session/view/chat-pane-address'
 import { cn } from '@/lib/class-names'
 import {
