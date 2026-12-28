@@ -44,20 +44,20 @@ it('ranks a project by its hidden default-branch checkout under Recent, as the d
       'recent'
     )
   )
-  const sections = buildSections(
-    (_key, fallback) => fallback,
-    [
+  const sections = buildSections({
+    t: (_key, fallback) => fallback,
+    worktrees: [
       row('orca-main', 'orca', 3000, true),
       row('orca-feature', 'orca', 10),
       row('alpha-feature', 'alpha', 2000),
       row('home-feature', 'home', 1000)
     ],
-    'recent',
-    { ...NO_WORKSPACE_ROW_FILTERS, hideDefaultBranchWorkspace: true },
-    '',
-    'repo',
-    new Set(),
-    buildProjectSectionCatalog(served, [], [], null, null)
-  )
+    sortMode: 'recent',
+    filters: { ...NO_WORKSPACE_ROW_FILTERS, hideDefaultBranchWorkspace: true },
+    search: '',
+    groupMode: 'repo',
+    pinnedIds: new Set(),
+    projectCatalog: buildProjectSectionCatalog(served, [], [], null, null)
+  })
   expect(sections.map((section) => section.repo?.id)).toEqual(['orca', 'alpha', 'home'])
 })
