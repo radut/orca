@@ -177,6 +177,7 @@ const HOST_OWNED_SETTINGS = {
   nativeChatIdleCompaction: hostSwitch(true),
   nativeChatBackgroundCompaction: hostSwitch(false),
   nativeChatClaudeArtifactTool: hostSwitch(false),
+  nativeChatUsageLimitHandOffAgents: hostSetting(() => z.array(z.string()), []),
   nativeChatPromptSuggestionsFallback: hostSwitch(false),
   nativeChatPromptSuggestionPredictor: hostSetting(() => PromptSuggestionPredictorSchema, {
     mode: 'auto'
