@@ -2567,6 +2567,14 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
   'repo.update': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+  'review.autoReview.get': { phone: 'execution-host', teammate: 'refused' },
+  'review.autoReview.set': { phone: 'execution-host', teammate: 'refused' },
+  'review.cancel': { phone: 'execution-host', teammate: 'refused' },
+  'review.findings': { phone: 'execution-host', teammate: 'refused' },
+  'review.reviewers': { phone: 'execution-host', teammate: 'refused' },
+  'review.run': { phone: 'execution-host', teammate: 'refused' },
+  'review.status': { phone: 'execution-host', teammate: 'refused' },
+  'review.subscribe': { phone: 'execution-host', teammate: 'refused' },
   'runtime.automaticWork.resume': { phone: 'refused', teammate: 'refused' },
   'runtime.automaticWork.status': { phone: 'refused', teammate: 'refused' },
   'runtime.clientCapabilities.update': {
