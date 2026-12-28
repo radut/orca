@@ -1,0 +1,45 @@
+import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
+import type { OrchestrationWorkerServer } from '../../../../../orchestration/federation/environment-transport'
+import { archivedRepoSelector } from './session-archive-relay'
+import { sourceHost, type MoveSource } from './worker-move-plan'
+
+const PROJECT_PROBE_MS = 15_000
+
+/**
+ * Before a move stops its worker: the project the worker would start in exists on the target. A
+ * move that failed there after the seal would leave the worker stopped and its Task hard to move.
+ */
+export async function requireTargetProject(
+  runtime: OrcaRuntimeService,
+  params: { dispatch: string; to: string; repo?: string },
+  source: MoveSource,
+  target: OrchestrationWorkerServer | null
+): Promise<void> {
+  const ref = { taskId: source.taskId, dispatchId: params.dispatch }
+  const selector =
+    params.repo ?? (await archivedRepoSelector(runtime, ref, sourceHost(runtime, source)))
+  if (!selector) {
+    return
+  }
+  const found = await (
+    target
+      ? runtime.callOrchestrationWorkerServer(
+          target.environmentId,
+          'repo.show',
+          { repo: selector },
+          PROJECT_PROBE_MS
+        )
+      : runtime.showRepo(selector)
+  ).then(
+    () => true,
+    () => false
+  )
+  if (!found) {
+    throw new OrchestrationError(
+      'repo_not_found',
+      `${params.to} has no project ${selector}; pass --repo with the project's selector there. No effects were applied.`,
+      { effectsApplied: false }
+    )
+  }
+}

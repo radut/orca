@@ -15,6 +15,10 @@ import type { PaneRestartOwner } from './restart-resume/restart-resume-holds'
 import type { TerminalWorkerRestartOffers } from './restart-resume/terminal-worker-restart-offers'
 import type { WorkerRecovery, WorkerRecoveryDeps } from './worker-recovery-contract'
 import { createWorkerRecoveryControls } from './worker-recovery-controls'
+import type {
+  WorkerAccountSwitchChange,
+  WorkerAccountSwitchOutcome
+} from './restart-resume/restart-resume-handoffs'
 
 export class WorkerRecoveryPart implements WorkerRecovery {
   readonly lostWorkerReport: WorkerRecovery['lostWorkerReport']
@@ -93,6 +97,15 @@ export class WorkerRecoveryPart implements WorkerRecovery {
   }
 
   // Panes restarted in place
+
+  resumeWorkerOnSwitchedAccount(
+    dispatchId: string,
+    change: WorkerAccountSwitchChange
+  ): Promise<WorkerAccountSwitchOutcome> {
+    return this.terminalWorkerRestartResume.resumeOnSwitchedAccount(dispatchId, change, () =>
+      this.deps.workers.failLostRestartWorker(dispatchId)
+    )
+  }
 
   paneRestartDispatchId(paneKey: string): string | null | undefined {
     return this.controls.paneHolds.dispatchIdOf(paneKey)
