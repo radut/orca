@@ -22,6 +22,23 @@ export const FleetSubscribeParams = lazyZodSchema(() =>
 /** host: a host name or id, or `local` for this coordinator. */
 export const FleetHostMemoryParams = lazyZodSchema(() => z.object({ host: host() }).strict())
 
+/** Space's reclaim list on one fleet host; `local` is this coordinator. */
+export const FleetHostReclaimScanParams = lazyZodSchema(() =>
+  z.object({ host: host(), idleDays: z.number().int().min(1).max(365).optional() }).strict()
+)
+
+/** A candidate from the host's scan the person saw (scanId); worktreeId names an Orca worktree to remove there. */
+export const FleetHostReclaimApplyParams = lazyZodSchema(() =>
+  z
+    .object({
+      host: host(),
+      scanId: z.string().min(1).max(128),
+      candidateId: z.string().min(1).max(4096),
+      worktreeId: z.string().min(1).max(4096).optional()
+    })
+    .strict()
+)
+
 export const FleetRefreshParams = lazyZodSchema(() => z.object({}).strict())
 
 export const FleetHostDrainParams = lazyZodSchema(() =>

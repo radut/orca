@@ -45,6 +45,11 @@ import { useHostProfile } from '../host-catalog/use-host-profile'
 import { useNow } from '../hooks/use-now'
 import { MobileFleetHostUsage } from './MobileFleetHostUsage'
 import { useMobileFleetHostMemory, type FleetUsageHost } from './use-mobile-fleet-host-memory'
+import { FLEET_HOST_RECLAIM_RUNTIME_CAPABILITY } from '../../../src/shared/orchestration/fleet-dashboard/fleet-host-reclaim-contract'
+import { formatBytes } from '../../../src/shared/text/format-bytes'
+import type { SpaceReclaimCandidate } from '../../../src/shared/workspace-disk-space/space-reclaim-types'
+import { useMobileFleetReclaim, type FleetReclaimHost } from './use-mobile-fleet-reclaim'
+import { MobileFleetReclaim } from './MobileFleetReclaim'
 
 type FleetTab = 'hosts' | 'pools' | 'events'
 
@@ -122,9 +127,13 @@ export function MobileFleetScreen() {
   const [usageHost, setUsageHost] = useState<FleetUsageHost | null>(null)
   const usage = useMobileFleetHostMemory(usageHost ? client : null, usageHost?.id ?? null)
   const openUsage = capable && usageCapable ? setUsageHost : null
+  const reclaimCapable = useRouteCapability(FLEET_HOST_RECLAIM_RUNTIME_CAPABILITY)
+  const [reclaimHost, setReclaimHost] = useState<FleetReclaimHost | null>(null)
+  const reclaim = useMobileFleetReclaim(reclaimHost ? client : null, reclaimHost?.id ?? null)
+  const openReclaim = capable && reclaimCapable ? setReclaimHost : null
   const factsTick = useNow(
     FLEET_FACTS_REFRESH_MS,
-    capable && snapshot !== null && tab === 'hosts' && usageHost === null
+    capable && snapshot !== null && tab === 'hosts' && usageHost === null && reclaimHost === null
   )
   const refreshFacts = fleet.refresh
   const firstTick = useRef(factsTick)
@@ -135,6 +144,43 @@ export function MobileFleetScreen() {
     }
   }, [factsTick, refreshFacts])
   const nowMs = snapshot ? Date.parse(snapshot.at) : 0
+  if (reclaimHost !== null) {
+    const applyReclaim = async (candidate: SpaceReclaimCandidate) => {
+      const result = await reclaim.apply(candidate)
+      showToast(
+        result.ok
+          ? result.freedBytes === null
+            ? t('workspaceSpace.reclaim.removed', 'Removed on {{host}}', { host: reclaimHost.name })
+            : t('workspaceSpace.reclaim.freed', 'Freed {{size}} on {{host}}', {
+                size: formatBytes(result.freedBytes),
+                host: reclaimHost.name
+              })
+          : `${t('workspaceSpace.reclaim.notRemoved', 'Not removed')}: ${result.message}`
+      )
+      void fleet.refresh()
+    }
+    return (
+      <>
+        <McpPageFrame
+          title={t('workspaceSpace.reclaim.title', 'Free up space on {{host}}', {
+            host: reclaimHost.name
+          })}
+          onBack={() => setReclaimHost(null)}
+          fill={reclaim.state.kind !== 'scanned'}
+          refreshing={reclaim.refreshing}
+          onRefresh={() => void reclaim.refresh()}
+        >
+          <MobileFleetReclaim
+            state={reclaim.state}
+            hostName={reclaimHost.name}
+            busyIds={reclaim.busyIds}
+            onApply={(candidate) => void applyReclaim(candidate)}
+          />
+        </McpPageFrame>
+        <TransientToast message={message} bottomInset={insets.bottom} />
+      </>
+    )
+  }
   if (usageHost !== null) {
     return (
       <>
@@ -232,6 +278,7 @@ export function MobileFleetScreen() {
                 onOpenCoordinator={openCoordinator}
                 agents={agents}
                 onOpenUsage={openUsage}
+                onOpenReclaim={openReclaim}
               />
             ) : tab === 'pools' ? (
               <>
@@ -269,6 +316,7 @@ export function MobileFleetScreen() {
         hosts={snapshot?.hosts.items ?? []}
         onOpenWorker={openWorker}
         onOpenUsage={openUsage}
+        onOpenReclaim={openReclaim}
       />
       <MobileFleetRoleSheets actions={actions} />
       <MobileFleetTrustSheets actions={actions} />
