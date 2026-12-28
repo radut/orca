@@ -40,3 +40,20 @@ export async function adoptedSourceFolder(
   }
   return relative === '' && agent !== 'pi' ? workspaceCwd : null
 }
+
+/** Where the newest of a conversation's recorded folders that belongs to the workspace resumes;
+ *  null when none does. Agents that move between folders record the older ones too. */
+export async function adoptedIdentityFolder(
+  workspaceCwd: string,
+  identity: { cwd: string | null; earlierCwds?: string[] },
+  signal?: AbortSignal,
+  agent?: AgentType
+): Promise<string | null> {
+  for (const cwd of [identity.cwd, ...(identity.earlierCwds ?? [])]) {
+    const folder = cwd ? await adoptedSourceFolder(workspaceCwd, cwd, signal, agent) : null
+    if (folder !== null) {
+      return folder
+    }
+  }
+  return null
+}
