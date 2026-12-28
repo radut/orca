@@ -139,7 +139,7 @@ const TASK_TITLE_LIMIT = 80
 /**
  * run_command and the installed-agent scan operate on THIS machine. A remote entry's
  * path means nothing here — running locally would answer for the wrong repository
- * (docs/reference/ssh-execution-boundary.md: never silently substitute the client).
+ * (SSH execution boundary: never silently substitute the client for the remote host).
  */
 export function isClientLocalVoiceEntry(entry: VoiceRosterEntry): boolean {
   return entry.hostId == null || entry.hostId === LOCAL_EXECUTION_HOST_ID

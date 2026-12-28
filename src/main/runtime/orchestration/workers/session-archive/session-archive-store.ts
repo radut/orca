@@ -14,6 +14,7 @@ import {
   writeFile
 } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
+import { hasErrorCode } from '../../../../../shared/errors/errno-code'
 import {
   SESSION_ARCHIVE_MANIFEST_FILE,
   SessionArchiveManifest,
@@ -63,7 +64,7 @@ export async function openSessionArchiveRoot(userDataPath: string): Promise<Sess
   await writeFile(draft, `${randomUUID()}\n`, { mode: 0o600 })
   try {
     await link(draft, idPath).catch((error: unknown) => {
-      if (!isErrno(error, 'EEXIST')) {
+      if (!hasErrorCode(error, 'EEXIST')) {
         throw error
       }
     })
@@ -168,10 +169,6 @@ async function removeStaleStaging(dispatchDir: string): Promise<void> {
       await rm(path, { recursive: true, force: true })
     }
   }
-}
-
-function isErrno(error: unknown, code: string): boolean {
-  return error instanceof Error && 'code' in error && error.code === code
 }
 
 async function pruneTurns(dispatchDir: string): Promise<void> {
