@@ -333,6 +333,21 @@ export async function recreateArchivedCheckout(
       )
     }
   }
+  const finishRestore = async () => {
+    const result = await materializeWorktreeContentPaths(repo, path, gitOptions, untimed)
+    if (expectedHead) {
+      const { stdout } = await gitExecFileAsync(
+        ['rev-parse', '--verify', 'HEAD'],
+        gitExecOptions(path, gitOptions)
+      )
+      if (stdout.trim() !== expectedHead) {
+        throw new Error(
+          'The restored checkout differs from the recorded commit. The archive was kept.'
+        )
+      }
+    }
+    return result
+  }
   const hostId = getRepoExecutionHostId(repo)
   const meta = readWorktreeMetaForHost(store, worktreeId, hostId)
   const archive = meta?.archivedCheckout
@@ -410,7 +425,7 @@ export async function recreateArchivedCheckout(
     if (guard) {
       await verify(guard.root, guard.gitdir, true)
     }
-    return materializeWorktreeContentPaths(repo, path, gitOptions, untimed)
+    return finishRestore()
   }
   const holder = registered.find((worktree) => normalizeLocalBranchRef(worktree.branch) === branch)
   if (holder) {
@@ -475,7 +490,7 @@ export async function recreateArchivedCheckout(
     await add()
   }
   runWorktreeChangeInvalidators(repo.id)
-  return materializeWorktreeContentPaths(repo, path, gitOptions, untimed)
+  return finishRestore()
 }
 
 const untimed = { time: <T>(_phase: string, operation: () => Promise<T>) => operation() }
