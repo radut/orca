@@ -1081,7 +1081,6 @@
       "recentProjectOrderDescription": "Attività più recente dell’area di lavoro",
       "detailed": "Dettagliato",
       "compact": "Compatto",
-      "fullList": "Elenco completo",
       "githubTicket": "Issue GitHub",
       "linearIssue": "Issue Linear",
       "jiraIssue": "Issue Jira",
@@ -1101,9 +1100,7 @@
       "allHosts": "Tutti gli host",
       "allProjects": "Tutti i progetti",
       "searchProjectsPlaceholder": "Cerca progetti…",
-      "searchProjects": "Cerca progetti",
-      "hover": "Al passaggio",
-      "agentActivityLayout": "Layout attività degli agenti"
+      "searchProjects": "Cerca progetti"
     },
     "workspaceOptionsSheet": {
       "projects": "Progetti",
@@ -4341,7 +4338,6 @@
       "draftNotAdded": "Orca non ha aggiunto il messaggio perché il campo di testo della nuova chat contiene già del testo."
     },
     "hostOutage": {
-      "offlineAsOf": "{{host}} è offline · aggiornato alle {{time}}",
       "reconnecting": "{{hostName}} si sta riconnettendo…",
       "stopped": "{{hostName}} è fermo. Avvialo sul computer.",
       "server": "Il server",

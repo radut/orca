@@ -76,7 +76,7 @@ export function useMobileChatSwitchAgent(controller: SwitchAgentController): {
       toast(
         t(
           'agentHistory.handoff.noContext',
-          'No session context is available to continue in a new session.'
+          'No thread context is available to continue in a new thread.'
         )
       )
       return
