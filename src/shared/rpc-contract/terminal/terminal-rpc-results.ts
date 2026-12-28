@@ -23,6 +23,7 @@ import type { RuntimeTerminalReveal } from '../../workspace-layout/terminal-surf
 import type { WindowTabCreateReply } from './window-tab-start-params'
 import type { ChatAgentWatchdogState } from '../../native-chat/agent-presence/chat-agent-watchdog-policy'
 import type { PaneAgentRestartResult } from '../../native-chat/agent-presence/pane-agent-restart-contract'
+import type { TerminalLimitResume } from '../../terminal/limit-resume/terminal-limit-resume'
 
 export type ExactTerminalStopResult = {
   stoppedPtyIds?: string[]
@@ -38,12 +39,14 @@ export type TerminalRpcResults = {
   'terminal.close': { close: RuntimeTerminalClose }
   'terminal.closeAll': RuntimeWorktreeTerminalCloseResult
   'terminal.closeTab': { close: RuntimeTerminalClose }
+  'terminal.codeBlockRunSupport': { supported: boolean }
   'terminal.create': WindowTabCreateReply & { frameSeq?: number }
   'terminal.createAgentSession': RuntimeCreateAgentSessionResult
   'terminal.focus': { focus: RuntimeTerminalFocus }
   'terminal.inferCodexQuestionSkip': { applied: boolean }
   'terminal.inspectProcess': { process: TerminalProcessInspection }
   'terminal.isRunningAgent': { isRunningAgent: boolean }
+  'terminal.limitResumes': { resumes: TerminalLimitResume[] }
   'terminal.list': RuntimeTerminalListResult | RuntimeTerminalListResultWithoutPreview
   'terminal.read': { terminal: RuntimeTerminalRead }
   'terminal.readKittyFile': TerminalKittyFileResult

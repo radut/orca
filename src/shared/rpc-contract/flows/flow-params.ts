@@ -27,6 +27,3 @@ export const FlowDraftStartParams = lazyZodSchema(() =>
   })
 )
 export const FlowDraftIdParams = lazyZodSchema(() => z.object({ draftId: Id }))
-
-/** Methods a host must answer for the desktop to offer flows there. */
-export const FLOWS_LIST_METHOD = 'flows.list'
