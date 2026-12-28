@@ -1349,6 +1349,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'claudePlugins.list': { phone: 'refused', teammate: 'refused' },
   'claudePlugins.listAvailable': { phone: 'refused', teammate: 'refused' },
   'claudePlugins.run': { phone: 'refused', teammate: 'refused' },
+  'claudeSettings.editUser': { phone: 'refused', teammate: 'refused' },
+  'claudeSettings.readUser': { phone: 'refused', teammate: 'refused' },
   'clientWrite.answer': { phone: 'execution-host', teammate: 'refused' },
   'clipboard.abortImageUpload': {
     phone: 'execution-host',
