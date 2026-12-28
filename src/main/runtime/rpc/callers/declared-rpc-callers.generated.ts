@@ -2279,6 +2279,12 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.jobList': { phone: 'refused', teammate: 'refused' },
   'orchestration.jobShow': { phone: 'refused', teammate: 'refused' },
   'orchestration.jobStart': { phone: 'refused', teammate: 'refused' },
+  'orchestration.joinablePoolBundle': { phone: 'refused', teammate: 'refused' },
+  'orchestration.joinablePoolCreate': { phone: 'execution-host', teammate: 'refused' },
+  'orchestration.joinablePoolDelete': { phone: 'execution-host', teammate: 'refused' },
+  'orchestration.joinablePoolList': { phone: 'execution-host', teammate: 'refused' },
+  'orchestration.joinedWorkerList': { phone: 'execution-host', teammate: 'refused' },
+  'orchestration.joinedWorkerRemove': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.partyLocation': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
@@ -2378,10 +2384,15 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'orchestration.workerJoinLinkCreate': { phone: 'execution-host', teammate: 'refused' },
+  'orchestration.workerJoinLinkList': { phone: 'execution-host', teammate: 'refused' },
+  'orchestration.workerJoinLinkRevoke': { phone: 'execution-host', teammate: 'refused' },
+  'orchestration.workerJoinLocal': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerKeepOpen': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'orchestration.workerLeaveLocal': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerList': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerMove': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerMoveTargets': { phone: 'refused', teammate: 'refused' },

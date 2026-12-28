@@ -43,9 +43,12 @@ export type RuntimeRpcClientActivity = {
 export class OrcaRuntimeRpcServer implements BotShareDevices {
   protected readonly parts: RuntimeRpcParts
   private startEnded = false
+  // What `orca serve --pairing-address` advertised; null on the desktop and when not given.
+  private readonly servePairingAddress: string | null
 
   constructor(options: OrcaRuntimeRpcServerOptions) {
     const { runtime, userDataPath } = options
+    this.servePairingAddress = options.serveNetworkSources?.pairingAddress ?? null
     this.parts = createRuntimeRpcParts(options)
     runtime.configureNotificationDismissalStore(userDataPath)
     runtime.setHasPairedRemoteClients?.(this.parts.identity.hasPairedRemoteClients)
@@ -111,6 +114,10 @@ export class OrcaRuntimeRpcServer implements BotShareDevices {
   }
 
   getWebSocketEndpoint = (): string | null => this.parts.transports.webSocketEndpoint()
+
+  getServePairingAddress(): string | null {
+    return this.servePairingAddress
+  }
 
   ensureNetworkExposure(): Promise<void> {
     return this.parts.listener.ensureNetworkExposure()
