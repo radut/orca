@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { session } from 'electron'
-import type { BrowserSessionProfile } from '../../../../shared/browser/workspaces/browser-workspace-types'
+import type { BrowserSessionProfile } from '#shared/browser/workspaces/browser-workspace-types'
 import { installBrowserSessionPartitionPolicies } from '../partition-policies/browser-session-partition-policies'
 import { browserSessionRegistry } from './browser-session-registry'
 import {

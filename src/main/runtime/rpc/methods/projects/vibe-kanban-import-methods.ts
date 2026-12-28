@@ -2,17 +2,17 @@
 import { isAbsolute } from 'node:path'
 import { defineMethod, notShared } from '../../core'
 import type { RpcContext } from '../../core'
-import { VibeKanbanImportSource } from '../../../../../shared/rpc-contract/projects/vibe-kanban-import-params'
-import { isRepoOnCatalogHost } from '../../../../../shared/execution-host/execution-host'
+import { VibeKanbanImportSource } from '#shared/rpc-contract/projects/vibe-kanban-import-params'
+import { isRepoOnCatalogHost } from '#shared/execution-host/execution-host'
 import {
   buildVibeKanbanImportPreview,
   VIBE_KANBAN_IMPORT_LIST_LIMIT,
   type VibeKanbanImportPreview,
   type VibeKanbanImportPreviewReply
-} from '../../../../../shared/vibe-kanban-import/vibe-kanban-import-plan'
+} from '#shared/vibe-kanban-import/vibe-kanban-import-plan'
 import { defaultVibeKanbanDatabasePath } from '../../../../vibe-kanban-import/vibe-kanban-database-location'
 import { readVibeKanbanSnapshotFromWorker } from '../../../../foreign-sqlite-readers/foreign-sqlite-reader-spawn'
-import { cloneDefaultWorkspaceStatuses } from '../../../../../shared/workspace/status/workspace-statuses'
+import { cloneDefaultWorkspaceStatuses } from '#shared/workspace/status/workspace-statuses'
 import { applyVibeKanbanImport } from '../../../../vibe-kanban-import/vibe-kanban-import-apply'
 
 type PreviewRead =

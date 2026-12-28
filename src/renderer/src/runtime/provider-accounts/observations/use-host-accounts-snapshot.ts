@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type { ProviderAccountsSnapshot } from './runtime-provider-accounts-client'
 import { readOwnerAccounts, subscribeOwnerAccounts } from './owner-accounts-stream'
 

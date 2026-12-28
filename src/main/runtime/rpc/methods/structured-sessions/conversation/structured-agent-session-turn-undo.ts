@@ -2,7 +2,7 @@
 // that, on the chat's host. The conversation stays as it is.
 
 import { defineMethod } from '../../../core'
-import { TurnUndoParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-turn-undo-params'
+import { TurnUndoParams } from '#shared/rpc-contract/structured-agent-session/structured-agent-session-turn-undo-params'
 import {
   ensureStructuredHostInstalled,
   requireStructuredCapability,

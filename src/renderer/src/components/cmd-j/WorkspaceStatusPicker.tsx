@@ -18,7 +18,7 @@ import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import { selectWorkspaceStatusesForHost } from '@/store/workspaces/status/host-workspace-status-columns'
 import { useActiveWorktree } from '@/store/workspaces/selection/use-selected-worktree'
-import { getWorkspaceStatus } from '../../../../shared/workspace/status/workspace-statuses'
+import { getWorkspaceStatus } from '#shared/workspace/status/workspace-statuses'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 const CLOSE_LINGER_MS = 300

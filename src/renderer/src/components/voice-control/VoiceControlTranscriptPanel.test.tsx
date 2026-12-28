@@ -4,7 +4,7 @@ import '@testing-library/jest-dom/vitest'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import type { VoiceTranscriptEntry } from '../../../../shared/voice-control-types'
+import type { VoiceTranscriptEntry } from '#shared/voice-control-types'
 import { VoiceControlTranscriptPanel } from './VoiceControlTranscriptPanel'
 import {
   publishVoiceControlState,

@@ -26,7 +26,7 @@ import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { TIME_NUMERIC } from '../../../../../shared/i18n/regional-date-time-format'
+import { TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 const getConflictKindLabels = createLocalizedCatalog<Record<GitConflictKind, string>>(() => ({
   both_modified: translate('editorConflicts.kind.bothModified', 'Both modified'),

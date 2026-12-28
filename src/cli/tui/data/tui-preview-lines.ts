@@ -2,7 +2,7 @@
 import type {
   AgentReadEntry,
   AgentReadResult
-} from '../../../shared/agent-conversations/agent-conversation-contracts'
+} from '#shared/agent-conversations/agent-conversation-contracts'
 import type { TuiNode, TuiTree } from '../model/tui-tree'
 import { STATUS_LABEL, type TuiStatus } from '../render/tui-theme'
 import { cleanBranch, cleanLine, cleanLines } from '../render/tui-text-sanitize'

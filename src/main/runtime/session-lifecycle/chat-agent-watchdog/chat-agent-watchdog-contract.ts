@@ -6,11 +6,11 @@ import type { TerminalRecords } from '../../terminal/records/terminal-records-co
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type { RuntimeWindow } from '../../window-ownership/runtime-window-contract'
 import type { PaneRestarts } from '../pane-restarts-contract'
-import type { ChatAgentWatchdogState } from '../../../../shared/native-chat/agent-presence/chat-agent-watchdog-policy'
-import type { AgentProcessIdentity } from '../../../../shared/agent-status/process/agent-process-presence'
-import type { RuntimeTerminalAgentStatus } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type { ChatAgentWatchdogState } from '#shared/native-chat/agent-presence/chat-agent-watchdog-policy'
+import type { AgentProcessIdentity } from '#shared/agent-status/process/agent-process-presence'
+import type { RuntimeTerminalAgentStatus } from '#shared/terminal/runtime/runtime-terminal-contracts'
 import type { ChatAgentWatchdogRecord } from './chat-agent-watchdog-types'
-import type { PaneAgentRestartRefusal } from '../../../../shared/native-chat/agent-presence/pane-agent-restart-contract'
+import type { PaneAgentRestartRefusal } from '#shared/native-chat/agent-presence/pane-agent-restart-contract'
 import type { StopMoment } from './agent-process-start-order'
 
 /** Watches every chat pane's agent on the host, so a killed agent is noticed and resumed with nothing attached. */

@@ -16,7 +16,7 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useCheckDetailsReadingPosition } from '../reading/use-check-details-reading-position'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { SHORT_MONTH_DAY_TIME } from '../../../../../../shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY_TIME } from '#shared/i18n/regional-date-time-format'
 
 function formatCheckTimestamp(
   value: string | null | undefined,

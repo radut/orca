@@ -1,8 +1,8 @@
 import { ArrowRightLeft } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
-import { formatContextTokenCount } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
-import type { NativeChatNoticeLook } from '../../../../../../shared/native-chat/transcript/notices/native-chat-notice'
+import { formatContextTokenCount } from '#shared/native-chat/native-chat-context-usage-summary'
+import type { NativeChatNoticeLook } from '#shared/native-chat/transcript/notices/native-chat-notice'
 import { NativeChatDetailsDisclosure } from '../diagnostics/NativeChatProviderDetails'
 
 type ContextHandoffLook = Extract<NativeChatNoticeLook, { kind: 'context-handoff' }>

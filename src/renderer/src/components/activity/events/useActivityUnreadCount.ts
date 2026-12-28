@@ -10,7 +10,7 @@ import { freshActivityLiveAgentState, isHistoricalActivityState } from './activi
 import { createOrphanedActivityRowCheck } from './activity-orphaned-chat'
 import { readWebChatMark } from '@/store/slices/agent-status/structured-sessions/chat-read-mark-aliases'
 import { useAllBotOthersWorkPaneKeys } from '@/lib/bot-own-work'
-import { isAgentPaneSetAside } from '../../../../../shared/agent-status/presentation/agent-snooze'
+import { isAgentPaneSetAside } from '#shared/agent-status/presentation/agent-snooze'
 
 type ActivityUnreadCountSource = Pick<
   AppState,

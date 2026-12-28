@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
-import type { AgentJournalCursor } from '../../../../../../shared/agent-session/journal/agent-session-journal-identity'
-import type { AgentSessionLatestTurn } from '../../../../../../shared/agent-session/agent-session-wire'
+import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
+import type { AgentSessionLatestTurn } from '#shared/agent-session/agent-session-wire'
 import type {
   AgentJournalSubmission,
   AgentJournalRenderItem
-} from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionOptionsResult } from '../../../../../../shared/agent-session/options/protocol/agent-session-options-result'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import type { AgentSessionOptionsResult } from '#shared/agent-session/options/protocol/agent-session-options-result'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import { useNativeChatFork, type NativeChatPaneForks } from './use-native-chat-fork'
 import { useNativeChatSideChat } from './use-native-chat-side-chat'

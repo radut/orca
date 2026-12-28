@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { z } from 'zod'
-import { TerminalLimitResume } from '../../../../shared/terminal/limit-resume/terminal-limit-resume'
+import { TerminalLimitResume } from '#shared/terminal/limit-resume/terminal-limit-resume'
 import { writePluginFileAtomically } from '../../../plugins/installation/plugin-atomic-file-write'
 
 /** What a due resume did: settled, or try again at `retryAt` on a (possibly other) account. */

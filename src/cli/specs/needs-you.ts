@@ -1,5 +1,5 @@
 import type { CommandSpec } from '../discovery/command-spec'
-import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
+import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '#shared/cli/cli-argument-boundary'
 
 const SCOPE_NOTE =
   'Asks this machine and every paired Orca server (SSH hosts and fleet workers show up through the host running them); --environment asks one server only. A server that does not answer in 10s is listed under "Not checked".'

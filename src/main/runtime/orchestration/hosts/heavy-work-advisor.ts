@@ -17,18 +17,18 @@ import {
   type AdviceHost,
   type PlacementAdvice,
   type WeightEstimate
-} from '../../../../shared/orchestration/hosts/heavy-work-placement'
-import { placeOnHosts } from '../../../../shared/orchestration/hosts/host-placement'
-import { ramLeftMib } from '../../../../shared/orchestration/hosts/host-resource-fit'
-import { workNeeds } from '../../../../shared/orchestration/hosts/host-resources-contract'
-import { COORDINATOR_HOST_ID } from '../../../../shared/orchestration/hosts/host-registry-contract'
+} from '#shared/orchestration/hosts/heavy-work-placement'
+import { placeOnHosts } from '#shared/orchestration/hosts/host-placement'
+import { ramLeftMib } from '#shared/orchestration/hosts/host-resource-fit'
+import { workNeeds } from '#shared/orchestration/hosts/host-resources-contract'
+import { COORDINATOR_HOST_ID } from '#shared/orchestration/hosts/host-registry-contract'
 import {
   effectiveMaxSize,
   onDemandSettings,
   poolMode,
   POD_OVERHEAD_MIB,
   POOL_MANAGER_LABEL
-} from '../../../../shared/orchestration/worker-join/pool-on-demand-settings'
+} from '#shared/orchestration/worker-join/pool-on-demand-settings'
 import { HOST_RESOURCES_MAX_AGE_MS } from './host-facts'
 import { listRegisteredHosts } from './host-registry'
 import { withHostFits, withInFlight } from './host-fit-inputs'

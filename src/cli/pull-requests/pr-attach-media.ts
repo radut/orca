@@ -1,19 +1,19 @@
 import { readFile, stat } from 'node:fs/promises'
 import { basename } from 'node:path'
-import type { GitHubWorkItemDetails } from '../../shared/github/work-items/work-item-types'
-import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtime-worktree-contracts'
+import type { GitHubWorkItemDetails } from '#shared/github/work-items/work-item-types'
+import type { RuntimeWorktreeRecord } from '#shared/worktree/catalog/runtime-worktree-contracts'
 import {
   assertGitHubImage,
   GITHUB_IMAGE_MAX_BYTES
-} from '../../shared/github/attachments/image-attachment'
+} from '#shared/github/attachments/image-attachment'
 import {
   githubMediaContentType,
   upsertVerificationBlock,
   verificationMediaKind,
   verificationMediaUrl,
   type VerificationMedia
-} from '../../shared/github/attachments/pr-verification-block'
-import { CLIPBOARD_IMAGE_UPLOAD_CHUNK_BASE64_CHARS } from '../../shared/rpc-contract/clipboard/clipboard-params'
+} from '#shared/github/attachments/pr-verification-block'
+import { CLIPBOARD_IMAGE_UPLOAD_CHUNK_BASE64_CHARS } from '#shared/rpc-contract/clipboard/clipboard-params'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import {
   getOptionalStringFlag,

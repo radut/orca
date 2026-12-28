@@ -26,7 +26,7 @@ import { sendAgentTurn } from '../orchestration/turn-delivery/send-agent-turn'
 import { OrchestrationError } from '../orchestration/orchestration-error'
 import { resolveAgentConversation } from './agent-conversation-address'
 import { AgentConversationRefusal } from './agent-conversation-refusal'
-import type { OrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address'
+import type { OrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
 
 type SendRequest = { id: string; text: string; now?: boolean }
 

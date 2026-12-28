@@ -1,6 +1,6 @@
-import type { ClaudeRateLimitAccountsState } from '../../../../shared/agent-accounts/managed-account-types'
-import type { CodexResetCreditExpectedScope } from '../../../../shared/agent-accounts/codex/codex-reset-credit-scope'
-import type { CodexRateLimitResetOutcome } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { ClaudeRateLimitAccountsState } from '#shared/agent-accounts/managed-account-types'
+import type { CodexResetCreditExpectedScope } from '#shared/agent-accounts/codex/codex-reset-credit-scope'
+import type { CodexRateLimitResetOutcome } from '#shared/agent-usage/rate-limits/rate-limit-types'
 import type {
   CodexResetCreditConsumeResult,
   CodexResetCreditRejectedBeforeProviderReason

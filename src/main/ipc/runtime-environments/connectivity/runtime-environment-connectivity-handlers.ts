@@ -1,5 +1,5 @@
 import { resolveBootstrapPairing } from '../../../runtime/environments/pairing/bootstrap-pairing-resolve'
-import type { BootstrapPairingProbe } from '../../../../shared/remote-runtime/pairing/bootstrap-pairing-probe'
+import type { BootstrapPairingProbe } from '#shared/remote-runtime/pairing/bootstrap-pairing-probe'
 import {
   connectRelayedWslHost,
   relayedWslHostCall

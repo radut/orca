@@ -1,10 +1,6 @@
 import type { AgentWallTileState } from '@/components/agent-wall/AgentWallTile'
 import type { AgentDotState } from '@/components/agent/status/AgentStateDot'
-import type {
-  FlowRunState,
-  FlowRunStepView,
-  FlowStepState
-} from '../../../../shared/flows/flow-run-types'
+import type { FlowRunState, FlowRunStepView, FlowStepState } from '#shared/flows/flow-run-types'
 
 /** How a step's state draws on the shared agent tile. */
 export const FLOW_STEP_TILE: Record<

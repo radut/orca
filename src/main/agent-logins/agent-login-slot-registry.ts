@@ -1,8 +1,8 @@
 // The process's login switching service, wired to Orca's accounts, usage readings and chats.
 import { watch, type FSWatcher } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { CLAUDE_INJECTED_CONFIG_DIR_ENV } from '../../shared/agent-accounts/claude/claude-profile-routing'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { CLAUDE_INJECTED_CONFIG_DIR_ENV } from '#shared/agent-accounts/claude/claude-profile-routing'
 import type { Store } from '../persistence/loading-store/store'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
 import type { ClaudeRuntimeAuthService } from '../claude-accounts/runtime-auth-service'

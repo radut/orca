@@ -9,7 +9,7 @@ import {
   botMentionTokens
 } from '../../../../shared/bots/turns/bot-mention-context'
 import { BOT_ADDRESS_PREFIX } from '../../../../shared/bot-roster'
-import { splitHostSessionNotes } from '../../../../shared/orchestration/mailbox/orchestration-host-session-notes'
+import { splitHostSessionNotes } from '#shared/orchestration/mailbox/orchestration-host-session-notes'
 import {
   showSlackBold,
   showSlackCodeEscapes,

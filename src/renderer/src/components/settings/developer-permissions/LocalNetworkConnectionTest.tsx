@@ -17,7 +17,7 @@ import {
   type LocalNetworkConnectionSuccess
 } from './local-network-connection-history'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { DATE_TIME_NUMERIC } from '../../../../../shared/i18n/regional-date-time-format'
+import { DATE_TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 function failureMessage(
   failure: LocalNetworkConnectionTestFailure | undefined,

@@ -6,7 +6,7 @@ import {
   gitOptionsForWorktree,
   type GitRuntimeOptions
 } from '../../command-runner/git-runtime-options'
-import type { BringChangesInBlocker } from '../../../../shared/git/worktrees/bring-changes-in'
+import type { BringChangesInBlocker } from '#shared/git/worktrees/bring-changes-in'
 
 // Why a fixed identity: preview commits are never referenced, so they must not need the user's Git config.
 export const PREVIEW_IDENTITY_ENV = {

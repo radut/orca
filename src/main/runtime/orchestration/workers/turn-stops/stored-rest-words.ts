@@ -1,4 +1,4 @@
-import { sliceTailAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-text-slice'
+import { sliceTailAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { awaitsAPerson, redactFailure } from './worker-turn-stop-wording'
 
 // Kept with an undecided rest; the report shows only the end of it.

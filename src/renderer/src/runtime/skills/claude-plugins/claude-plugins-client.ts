@@ -4,8 +4,8 @@ import {
   type ClaudePluginAction,
   type ClaudePluginActionResult,
   type ClaudePluginInventory
-} from '../../../../../shared/claude-plugins/claude-plugin-manager-contract'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/claude-plugins/claude-plugin-manager-contract'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { runtimeEnvironmentSupportsCapability } from '../../rpc/compatibility/runtime-capability-proof'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 

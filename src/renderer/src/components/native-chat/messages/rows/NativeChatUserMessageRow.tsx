@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { parseOrcaUiActionMessage } from '../../../../../../shared/native-chat/cards/orca-ui-action-message'
+import { parseOrcaUiActionMessage } from '#shared/native-chat/cards/orca-ui-action-message'
 import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
 import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSignInRow'
 import { NativeChatUserBubble } from './NativeChatUserBubble'

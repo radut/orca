@@ -1,10 +1,10 @@
 // F2: this computer or a paired Orca host, from the same store `orca environment list` reads.
 import { RuntimeClient } from '../../runtime/client'
 import { getDefaultUserDataPath } from '../../runtime/profile/metadata'
-import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { cleanLine } from '../render/tui-text-sanitize'
 import type { TuiApp } from '../tui-app'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 const LOCAL = 'local'
 export const LOCAL_HOST_LABEL = 'this computer'

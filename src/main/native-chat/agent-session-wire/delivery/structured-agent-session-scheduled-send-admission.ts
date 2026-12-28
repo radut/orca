@@ -1,11 +1,11 @@
 import {
   refuseUnclassified,
   type AgentSessionWireRefusal
-} from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
+} from '#shared/agent-session/failures/agent-session-wire-refusals'
 import {
   scheduledSendHoldReason,
   scheduledSendTimeRefusal
-} from '../../../../shared/agent-session/requests/agent-session-scheduled-send'
+} from '#shared/agent-session/requests/agent-session-scheduled-send'
 
 /** The hold a send set for later is admitted under, or why its time cannot be used. */
 export function scheduledSendAdmission(

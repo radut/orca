@@ -1,5 +1,5 @@
 import { translate } from '@/i18n/i18n'
-import type { AgentSessionQueuedMessageScheduleResult } from '../../../../../shared/agent-session/requests/agent-session-queued-message-wire'
+import type { AgentSessionQueuedMessageScheduleResult } from '#shared/agent-session/requests/agent-session-queued-message-wire'
 import type {
   AdmitStructuredAgentSessionAction,
   StructuredAgentSessionAction

@@ -12,7 +12,7 @@ import {
 } from '../presentation/plugin-capability-presentation'
 import type { PluginLogsState } from '../state/use-plugin-logs'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { TIME_NUMERIC } from '../../../../../shared/i18n/regional-date-time-format'
+import { TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 export function DetailSection({
   title,

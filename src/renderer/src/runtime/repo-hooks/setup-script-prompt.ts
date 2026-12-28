@@ -3,7 +3,7 @@ import { resolveHookCommandSourcePolicy } from '../../../../shared/workspace-set
 import type { SetupScriptImportCandidate } from '../../../../shared/workspace-setup/setup-script-imports'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { isRuntimeScopeForbiddenError } from '@/runtime/rpc/calls/runtime-rpc-result'
-import { hasEffectiveSetupCommand } from '../../../../shared/workspace-setup/setup-script-import-hook-settings'
+import { hasEffectiveSetupCommand } from '#shared/workspace-setup/setup-script-import-hook-settings'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 

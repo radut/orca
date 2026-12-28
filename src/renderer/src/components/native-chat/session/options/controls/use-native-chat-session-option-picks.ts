@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import type {
   SessionOptionsSurface,
   SessionOptionValue
-} from '../../../../../../../shared/native-chat/input/native-chat-session-options'
+} from '#shared/native-chat/input/native-chat-session-options'
 import { useNativeChatViewGuard } from '../../../pane/ownership/native-chat-view-memory'
 import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
 

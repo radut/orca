@@ -5,7 +5,7 @@ import type { RuntimeStreamSubscription } from '../../runtime/connection/runtime
 import { RuntimeClientError } from '../../runtime/connection/types'
 import type { TuiConnection } from '../model/tui-state'
 import { readTuiSnapshot, type TuiSnapshot } from './tui-snapshot'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 // Events after which a row, a terminal or a project may read differently.
 const REFRESH_EVENTS = new Set([

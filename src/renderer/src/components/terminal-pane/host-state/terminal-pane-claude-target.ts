@@ -7,7 +7,7 @@ import { resolveTerminalStartupCwd } from '../../../../../shared/shell/launch/te
 import { resolvePaneProjectRuntime } from '../pty-connection/host-ownership/pane-project-runtime'
 import { resolveTerminalPaneOwnerContext } from './terminal-pane-owner-context'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 export type PaneClaudeTarget = { runtime: 'host' } | { runtime: 'wsl'; wslDistro: string }
 

@@ -33,13 +33,13 @@ import type { ClientReadableSettings } from './client-readable-settings'
 import {
   mergeNativeChatAppearanceUpdate,
   type HostChatPreferences
-} from '../../../../shared/settings/host-chat-preferences'
+} from '#shared/settings/host-chat-preferences'
 import {
   hostTerminalPreferencePatch,
   type HostTerminalPreferenceKey,
   type HostTerminalPreferenceValue
-} from '../../../../shared/settings/host-terminal-preferences'
-import type { WindowMaterial } from '../../../../shared/app-lifecycle/windows/window-material'
+} from '#shared/settings/host-terminal-preferences'
+import type { WindowMaterial } from '#shared/app-lifecycle/windows/window-material'
 
 /** Which Orca cloud services this host registered; hosts that predate them register none. */
 export type RuntimeSharingServicePresence = {

@@ -17,31 +17,31 @@ import {
   readCliAgentLaunch
 } from '../agents/agent-launch-request'
 import { readInstalledAgents } from '../agents/installed-agents'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type {
   RuntimeWorktreeListResult,
   RuntimeWorktreeRecord
-} from '../../shared/worktree/catalog/runtime-worktree-contracts'
+} from '#shared/worktree/catalog/runtime-worktree-contracts'
 import type {
   HostedReviewInfo,
   HostedReviewProvider
-} from '../../shared/source-control/hosted-review/hosted-review-contracts'
-import type { PRCheckDetail, PRCheckRunDetails } from '../../shared/github/checks/check-types'
-import type { GitLabWorkItemDetails } from '../../shared/gitlab/gitlab-types'
-import { gitLabPipelineJobsToPRChecks } from '../../shared/source-control/checks/gitlab/gitlab-pipeline-checks'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
+import type { PRCheckDetail, PRCheckRunDetails } from '#shared/github/checks/check-types'
+import type { GitLabWorkItemDetails } from '#shared/gitlab/gitlab-types'
+import { gitLabPipelineJobsToPRChecks } from '#shared/source-control/checks/gitlab/gitlab-pipeline-checks'
 import {
   gitLabJobCanHaveTrace,
   gitLabJobTraceToCheckRunDetails
-} from '../../shared/source-control/checks/gitlab/gitlab-job-trace-check-details'
+} from '#shared/source-control/checks/gitlab/gitlab-job-trace-check-details'
 import {
   collectFixChecksPromptDetails,
   hasGitHubCheckHandle
-} from '../../shared/source-control/checks/pr-checks-fix-prompt'
+} from '#shared/source-control/checks/pr-checks-fix-prompt'
 import {
   buildPrAutofixPrompt,
   normalizePrAutofixRounds,
   PR_AUTOFIX_MAX_ROUNDS
-} from '../../shared/source-control/checks/pr-autofix-prompt'
+} from '#shared/source-control/checks/pr-autofix-prompt'
 
 type AutofixProvider = 'github' | 'gitlab'
 

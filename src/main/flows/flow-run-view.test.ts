@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { FlowRunRecord } from '../../shared/flows/flow-run-types'
+import type { FlowRunRecord } from '#shared/flows/flow-run-types'
 import { buildFlowRunView, runnableFlowSteps } from './flow-run-view'
 import { buildFlowStepPrompt } from './flow-prompt'
 
