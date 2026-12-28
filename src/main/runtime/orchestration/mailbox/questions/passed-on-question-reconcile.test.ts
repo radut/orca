@@ -108,7 +108,8 @@ class Harness {
       chatHandingOver: () => false,
       terminal: () => null,
       terminalHandingOver: () => false,
-      botDeleted: (botId) => this.deletedBots.has(botId)
+      botDeleted: (botId) => this.deletedBots.has(botId),
+      shellOpen: () => false
     }
     this.reconciler = new QuestionReconciler(this.db, {
       reads,
