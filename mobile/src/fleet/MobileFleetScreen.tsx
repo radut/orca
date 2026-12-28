@@ -18,14 +18,24 @@ import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../src/shared/orchestr
 import { fleetCoordinatorLabel } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import { FLEET_FEATURE_OFF, useMobileFleet } from './use-mobile-fleet'
 import { useMobileFleetActions } from './use-mobile-fleet-actions'
-import { MobileFleetEvents, MobileFleetHosts, MobileFleetPools } from './MobileFleetLists'
+import { MobileFleetEvents, MobileFleetPools } from './MobileFleetLists'
 import { MobileFleetSheets } from './MobileFleetSheets'
 import { useMobileFleetWorkerOpen } from './use-mobile-fleet-worker-open'
 import { WORKER_JOIN_CAPABILITY } from '../../../src/shared/orchestration/worker-join/worker-join-contract'
 import { useMobileWorkerJoin } from './use-mobile-worker-join'
 import { useWorkerJoinSheets } from './worker-join-sheet-state'
 import { MobileWorkerJoinSheets } from './MobileWorkerJoinSheets'
-import { MobileJoinablePools, MobileJoinedWorkers } from './MobileWorkerJoinLists'
+import { MobileJoinablePools } from './MobileWorkerJoinLists'
+import { MobileFleetWorkerTree } from './MobileFleetWorkerTree'
+import { MobileFleetPoolsHeader } from './MobileFleetPoolsHeader'
+import { MobileFleetWorkerDetails } from './MobileFleetWorkerDetails'
+import {
+  FleetCapabilityProbe,
+  useFleetCoordinatorChoices,
+  type FleetCoordinatorChoice
+} from './use-fleet-coordinator-choices'
+import { useMobileHostAgents } from './use-mobile-host-agents'
+import { useHostProfile } from '../host-catalog/use-host-profile'
 
 type FleetTab = 'hosts' | 'pools' | 'events'
 
@@ -38,9 +48,14 @@ export function MobileFleetScreen() {
   const locale = useMobileUiLocale()
   const router = useRouteHandoff()
   const insets = useSafeAreaInsets()
-  const { hostId = '', join: joinIntent } = useLocalSearchParams<{
+  const {
+    hostId = '',
+    join: joinIntent,
+    tab: tabParam
+  } = useLocalSearchParams<{
     hostId: string
     join?: string
+    tab?: string
   }>()
   const { client, state } = useHostClient(hostId)
   const { statusPending } = useHostProtocolGates()
@@ -49,8 +64,16 @@ export function MobileFleetScreen() {
   const { message, showToast } = useTransientToast()
   const actions = useMobileFleetActions(client, fleet.reload, showToast)
   const openWorker = useMobileFleetWorkerOpen(hostId, client, showToast)
-  const [tab, setTab] = useState<FleetTab>('hosts')
+  const [tab, setTab] = useState<FleetTab>(tabParam && isFleetTab(tabParam) ? tabParam : 'hosts')
+  const profile = useHostProfile(hostId)
+  const hostName =
+    profile?.personalName ?? profile?.name ?? t('fleet.coordinator.selfTitle', 'This coordinator')
+  const coordinatorChoices = useFleetCoordinatorChoices(hostId)
+  const others = coordinatorChoices.choices
+  const openCoordinator = (choice: FleetCoordinatorChoice) =>
+    router.replace(`/h/${encodeURIComponent(choice.hostId)}/fleet?tab=${tab}`)
   const snapshot = fleet.snapshot
+  const agents = useMobileHostAgents(capable ? client : null, snapshot?.at ?? null)
   const joinable = useRouteCapability(WORKER_JOIN_CAPABILITY)
   const join = useMobileWorkerJoin(
     capable && joinable ? client : null,
@@ -63,6 +86,7 @@ export function MobileFleetScreen() {
   // The host screen's "+" lands here with ?join=link; it asks once.
   useEffect(() => {
     if (joinable && joinIntent === 'link') {
+      setTab('pools')
       openSheet({ kind: 'linkTtl' })
     }
   }, [joinIntent, joinable, openSheet])
@@ -142,19 +166,38 @@ export function MobileFleetScreen() {
               onSelect={(value) => setTab(isFleetTab(value) ? value : 'hosts')}
             />
             {tab === 'hosts' ? (
-              <>
-                {joinable ? (
-                  <MobileJoinedWorkers join={join} sheets={sheets} nowMs={nowMs} />
-                ) : null}
-                <MobileFleetHosts hosts={snapshot.hosts.items} nowMs={nowMs} actions={actions} />
-              </>
+              <MobileFleetWorkerTree
+                snapshot={snapshot}
+                hostName={hostName}
+                joined={joinable ? join.workers : null}
+                actions={actions}
+                sheets={joinable ? sheets : null}
+                others={others}
+                onOpenCoordinator={openCoordinator}
+                agents={agents}
+              />
             ) : tab === 'pools' ? (
               <>
+                <MobileFleetPoolsHeader
+                  hostName={hostName}
+                  others={others}
+                  onOpenCoordinator={openCoordinator}
+                  join={joinable ? join : null}
+                  sheets={joinable ? sheets : null}
+                  nowMs={nowMs}
+                />
                 {joinable ? <MobileJoinablePools join={join} sheets={sheets} /> : null}
                 <MobileFleetPools
                   pools={snapshot.pools.items}
                   projects={snapshot.projects.items}
                   nowMs={nowMs}
+                  actions={actions}
+                  first={false}
+                />
+                <MobileFleetWorkerDetails
+                  snapshot={snapshot}
+                  hostName={hostName}
+                  joined={joinable ? join.workers : null}
                   actions={actions}
                 />
               </>
@@ -179,6 +222,13 @@ export function MobileFleetScreen() {
           showToast={showToast}
         />
       ) : null}
+      {coordinatorChoices.all.map((choice) => (
+        <FleetCapabilityProbe
+          key={choice.hostId}
+          hostId={choice.hostId}
+          report={coordinatorChoices.report}
+        />
+      ))}
       <TransientToast message={message} bottomInset={insets.bottom} />
     </>
   )
