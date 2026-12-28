@@ -64,8 +64,10 @@ export class ChatAgentHistoryKeeper {
           return undefined
         }
         this.reading.delete(paneKey)
-        this.saved.add(key)
-        return this.store.put(paneKey, { sessionId: source.sessionId, text, savedAt: Date.now() })
+        // A failed save stays unsaved, so the stop's next verdict retries it.
+        return this.store
+          .put(paneKey, { sessionId: source.sessionId, text, savedAt: Date.now() })
+          .then((written) => void (written && this.saved.add(key)))
       }
     )
   }
@@ -119,9 +121,9 @@ export class ChatAgentHistoryKeeper {
     }
     const openKeys = new Set(open)
     // A read still in flight for a closed chat must not save its excerpt back.
-    for (const paneKey of this.latestStop.keys()) {
+    for (const paneKey of this.reading.keys()) {
       if (!openKeys.has(paneKey)) {
-        this.latestStop.delete(paneKey)
+        this.reading.delete(paneKey)
       }
     }
     void this.store.retain(openKeys, Date.now() - HISTORY_MAX_AGE_MS)
