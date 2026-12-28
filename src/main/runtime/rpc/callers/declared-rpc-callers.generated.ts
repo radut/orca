@@ -273,6 +273,10 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'agentSession.readCardStates': {
+    phone: 'execution-host',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
   'agentSession.readVisual': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
@@ -379,6 +383,10 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   },
   'agentSession.workflowAgentTranscript': {
     phone: 'refused',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
+  'agentSession.writeCardState': {
+    phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
   'agentSessionAttachment.read': {
