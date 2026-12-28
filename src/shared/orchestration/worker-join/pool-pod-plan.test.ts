@@ -29,12 +29,14 @@ const idle: PoolPodMember = {
   connected: true,
   disconnectedSinceMs: null,
   busy: false,
+  agents: 0,
   keptOpenSinceMs: null
 }
 const busy: PoolPodMember = {
   connected: true,
   disconnectedSinceMs: null,
   busy: true,
+  agents: 1,
   keptOpenSinceMs: null
 }
 
@@ -47,11 +49,57 @@ function input(over: Partial<PoolPlanInput>): PoolPlanInput {
     members: new Map(),
     demands: [],
     nowMs: NOW,
+    agentsPerPod: 1,
     ...over
   }
 }
 
 describe('planPoolPods', () => {
+  it('fills free agent slots before making a pod, then makes one for the overflow', () => {
+    const settings = { ...DEFAULT_ON_DEMAND_SETTINGS, minIdle: 0, maxPods: 5 }
+    const demand = (key: string, ago: number) => ({
+      key,
+      size: DEF,
+      sinceMs: NOW - ago,
+      volume: null
+    })
+    const fresh = planPoolPods(
+      input({
+        settings,
+        agentsPerPod: 3,
+        demands: [demand('s1', 4), demand('s2', 3), demand('s3', 2), demand('s4', 1)]
+      })
+    )
+    expect(fresh.create.map((c) => c.demand)).toEqual(['s1', 's4'])
+    // Next step: s1's pod is starting and holds s2 and s3; s4 has its own.
+    const next = planPoolPods(
+      input({
+        settings,
+        agentsPerPod: 3,
+        pods: [
+          pod('p1', { phase: 'starting', demand: 's1' }),
+          pod('p2', { phase: 'starting', demand: 's4' })
+        ],
+        demands: [demand('s1', 4), demand('s2', 3), demand('s3', 2), demand('s4', 1)]
+      })
+    )
+    expect(next.create).toEqual([])
+    // A busy pod with a free slot takes a start; a full one does not.
+    const busyPods = planPoolPods(
+      input({
+        settings,
+        agentsPerPod: 3,
+        pods: [pod('full'), pod('half')],
+        members: new Map([
+          ['full', { ...busy, agents: 3 }],
+          ['half', { ...busy, agents: 2 }]
+        ]),
+        demands: [demand('s5', 2), demand('s6', 1)]
+      })
+    )
+    expect(busyPods.create.map((c) => c.demand)).toEqual(['s6'])
+    expect(busyPods.delete).toEqual([])
+  })
   it('keeps min idle warm pods and creates them up to max pods', () => {
     const plan = planPoolPods(input({ settings: { ...DEFAULT_ON_DEMAND_SETTINGS, minIdle: 2 } }))
     expect(plan.create).toEqual([

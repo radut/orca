@@ -8,6 +8,7 @@ import type {
   PoolManagerPod,
   PoolManagerSyncResult
 } from '../../../../../shared/orchestration/worker-join/pool-manager-contract'
+import { podSlots } from '../../../../../shared/orchestration/worker-join/pool-on-demand-settings'
 import { closePodHosts } from './pool-pod-closing'
 
 export type ControllerRuntime = Pick<
@@ -17,7 +18,8 @@ export type ControllerRuntime = Pick<
 
 export function podStates(
   result: PoolManagerSyncResult,
-  members: Map<string, PoolPodMember>
+  members: Map<string, PoolPodMember>,
+  agentsPerPod: number | null
 ): PoolManagerPod[] {
   return result.pods.map((pod) => {
     const member = members.get(pod.name)
@@ -31,7 +33,14 @@ export function podStates(
             : pod.problem?.kind === 'no-room'
               ? 'waiting-room'
               : 'starting'
-    return { name: pod.name, state, size: pod.size, problem: pod.problem?.message ?? null }
+    return {
+      name: pod.name,
+      state,
+      size: pod.size,
+      problem: pod.problem?.message ?? null,
+      agents: member?.agents ?? 0,
+      slots: podSlots(pod.size, agentsPerPod)
+    }
   })
 }
 
