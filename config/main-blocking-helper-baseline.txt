@@ -1026,13 +1026,12 @@
 1 src/main/runtime/agent-session/records/agent-session-record-store-slot.ts
 8 src/main/runtime/agent-session/records/agent-session-runtime-end-record.ts
 2 src/main/runtime/agent-session/records/agent-session-store-transactions.ts
-2 src/main/runtime/agent-session/runtime-bots-part.ts
+3 src/main/runtime/agent-session/runtime-bots-part.ts # stack: +1 moved from orca-runtime-bots.ts (the stack's bot host copies, parts port)
 1 src/main/runtime/agent-session/status/follow-agent-changes.ts
 1 src/main/runtime/browser/commands/browser-profiles.ts
 1 src/main/runtime/client/settings/runtime-client-settings-hook-reconcile.ts # existing isWslHostOrcadProcess check moved here from runtime-client-settings.ts
 1 src/main/runtime/client/settings/runtime-client-settings.ts
 3 src/main/runtime/construction/desktop-workspace-services.ts
-3 src/main/runtime/construction/orca-runtime-terminal-worker-restart-resume.ts # +2 stack: counted since #82326
 1 src/main/runtime/construction/runtime-agent-projections.ts
 2 src/main/runtime/environments/catalog/runtime-environment-preference.ts
 1 src/main/runtime/environments/catalog/runtime-environment-removed-transports.ts # one statSync in watchRuntimeEnvironmentRegistry when headless serve installs its registry watch at startup
@@ -1052,7 +1051,6 @@
 2 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
 4 src/main/runtime/mobile-cloud-relay/region-selection/relay-region-preference.ts
 1 src/main/runtime/mobile-desktop-relay/mobile-relay-host-descriptions.ts # stack: counted since #82326
-3 src/main/runtime/orca-runtime-bots.ts # +1 stack: counted since #82326
 1 src/main/runtime/orchestration/addressing/orchestration-fleet-agent-status-snapshot.ts
 4 src/main/runtime/orchestration/addressing/orchestration-party-location.ts
 1 src/main/runtime/orchestration/coordinator/coordinator.ts
@@ -1269,7 +1267,6 @@
 12 src/main/runtime/orchestration/federation/remote-owned/teammate-mail-relay.ts # stack: counted since #82326
 4 src/main/runtime/orchestration/federation/remote-owned/teammate-mail-send.ts # stack: counted since #82326
 2 src/main/runtime/orchestration/federation/remote-owned/teammate-sender-identity.ts # stack: counted since #82326
-1 src/main/runtime/orchestration/federation/runtime-fleet-host-operations.ts # stack: counted since #82326
 9 src/main/runtime/orchestration/federation/wake/host-gateway-pause.ts # stack: counted since #82326
 15 src/main/runtime/orchestration/federation/wake/host-wake-freeze.ts # stack: counted since #82326
 8 src/main/runtime/orchestration/federation/wake/restart-holds.ts # stack: counted since #82326
@@ -1381,7 +1378,7 @@
 2 src/main/runtime/orchestration/mailbox/terminal-pointer/mailbox-pointer-eligibility.ts
 1 src/main/runtime/orchestration/mailbox/terminal-pointer/pointer-terminal-access.ts
 1 src/main/runtime/orchestration/restored-worker-mail-startup.ts
-1 src/main/runtime/orchestration/runtime-orchestration-part.ts
+2 src/main/runtime/orchestration/runtime-orchestration-part.ts # stack: +1 moved from runtime-fleet-host-operations.ts (gateway client cert, parts port)
 2 src/main/runtime/orchestration/structured-mail-owner-narrowing.ts
 3 src/main/runtime/orchestration/terminal-authority/release/in-process-worker-exit-evidence.ts
 3 src/main/runtime/orchestration/terminal-authority/release/stopped-worker-terminal-release.ts
@@ -1429,7 +1426,7 @@
 1 src/main/runtime/orchestration/workers/approvals/chat-worker-approval-watch.ts
 2 src/main/runtime/orchestration/workers/approvals/terminal-approval-orphans.ts
 1 src/main/runtime/orchestration/workers/approvals/terminal-helper-approval-hold.ts
-7 src/main/runtime/orchestration/workers/attach/attached-lifecycle.ts # stack: counted since #82326
+9 src/main/runtime/orchestration/workers/attach/attached-lifecycle.ts # stack: counted since #82326; +2 moved from floating-session-liveness.ts (parts port)
 4 src/main/runtime/orchestration/workers/attach/attached-rest-report.ts # stack: counted since #82326
 5 src/main/runtime/orchestration/workers/attach/attached-start.ts # stack: counted since #82326
 3 src/main/runtime/orchestration/workers/identity/worker-identity.ts
@@ -1443,6 +1440,7 @@
 4 src/main/runtime/orchestration/workers/lifecycle/worker-exit-settlement.ts
 2 src/main/runtime/orchestration/workers/reports/report-follow-up-action.ts
 7 src/main/runtime/orchestration/workers/reports/unread-worker-mail-bounce.ts
+1 src/main/runtime/orchestration/workers/restart-resume/reopened-worker-terminals.ts # stack: moved from orca-runtime-terminal-worker-restart-resume.ts (parts port)
 3 src/main/runtime/orchestration/workers/restart-resume/restart-home-answer.ts # stack: counted since #82326
 2 src/main/runtime/orchestration/workers/restart-resume/restart-resume-handoffs.ts # stack: counted since #82326
 1 src/main/runtime/orchestration/workers/restart-resume/restart-resume-holds.ts
@@ -1480,7 +1478,7 @@
 1 src/main/runtime/orchestration/workers/turn-stops/worker-turn-stop-facts.ts # stack: counted since #82326
 4 src/main/runtime/orchestration/workers/turn-stops/worker-turn-stop-report.ts # one savepoint per real worker presence change, around orchestration DB writes that were already synchronous, so the report and its record commit together; +1 stack: counted since #82326
 4 src/main/runtime/orchestration/workers/turn-stops/worker-working-observation.ts
-1 src/main/runtime/orchestration/workers/worker-recovery-controls.ts
+2 src/main/runtime/orchestration/workers/worker-recovery-controls.ts # stack: +1 moved from orca-runtime-terminal-worker-restart-resume.ts (parts port)
 1 src/main/runtime/parts/runtime-subscriptions.ts
 2 src/main/runtime/push/push-unregister-outbox.ts
 2 src/main/runtime/repositories/runtime-nested-repo-import.ts
@@ -1491,7 +1489,6 @@
 2 src/main/runtime/rpc/dispatcher.ts
 2 src/main/runtime/rpc/methods/accounts/accounts.ts
 3 src/main/runtime/rpc/methods/accounts/usage-credentials.ts
-5 src/main/runtime/rpc/methods/bots-host-copies.ts # stack: counted since #82326
 2 src/main/runtime/rpc/methods/bots-update.ts
 3 src/main/runtime/rpc/methods/bots.ts
 1 src/main/runtime/rpc/methods/bots/access/write-turn.ts
@@ -1502,6 +1499,7 @@
 1 src/main/runtime/rpc/methods/bots/requests/request-outcome.ts
 1 src/main/runtime/rpc/methods/bots/roster/bots-list.ts
 1 src/main/runtime/rpc/methods/bots/roster/delete-cleanup.ts
+5 src/main/runtime/rpc/methods/bots/roster/host-copies.ts # stack: moved from rpc/methods/bots-host-copies.ts with its 5
 1 src/main/runtime/rpc/methods/bots/roster/list-facts.ts
 5 src/main/runtime/rpc/methods/bots/tools/bots-tools.ts # +1 botOwnTool now reads the credential store in its own file; it always did, through botToolSignInState
 1 src/main/runtime/rpc/methods/bots/tools/owned-sign-in.ts
@@ -1698,7 +1696,6 @@
 6 src/main/runtime/terminal/launch/wsl-host-agent-terminal-launch.ts
 1 src/main/runtime/terminal/launch/wsl-host-windows-drive-guard.ts
 1 src/main/runtime/terminal/lifecycle/coordinator-pane-retirement.ts
-2 src/main/runtime/terminal/lifecycle/floating-session-liveness.ts # +1 stack: counted since #82326
 1 src/main/runtime/terminal/lifecycle/pane-restart-worker.ts
 1 src/main/runtime/terminal/lifecycle/terminal-worker-model-wait.ts
 1 src/main/runtime/terminal/output/tail/terminal-history-last-output.ts
