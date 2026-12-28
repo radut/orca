@@ -1,4 +1,6 @@
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
+import { refuseCodexReviewerWithoutSandbox } from '../../../../../../orchestration/workers/attach/codex-reviewer-sandbox'
+import { attachedRoleOf } from '../placement/worker-placement-guards'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
@@ -38,6 +40,7 @@ export async function preflightWorkerLaunchMode(
       launch: {
         preferences: AgentLaunchPreferences | undefined
         receipt: OrchestrationWorkerLaunchReceipt
+        accountEnv?: Record<string, string>
       }
       warning?: string
     }
@@ -55,6 +58,17 @@ export async function preflightWorkerLaunchMode(
     }),
     args.chat
   )
+  const worktreeId = args.resolvedWorktree?.id
+  await refuseCodexReviewerWithoutSandbox({
+    agent: args.agent,
+    role: attachedRoleOf(args.params).attachedRole,
+    launchHost: async () =>
+      worktreeId
+        ? args.runtime.parts.catalog.resolveAgentDetectionHost(worktreeId).catch(() => null)
+        : null,
+    cmdOverride: () => args.runtime.requireStore().getSettings().agentCmdOverrides?.codex,
+    env: args.resolvedLaunch.launch.accountEnv
+  })
   const settled = settleWorkerLaunchPreferencesForMode(
     args.agent,
     args.reopensTerminal ? 'terminal' : mode.mode,
