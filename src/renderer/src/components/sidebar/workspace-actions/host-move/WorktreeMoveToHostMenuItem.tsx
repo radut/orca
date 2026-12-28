@@ -32,28 +32,33 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 const NO_TABS: readonly Tab[] = []
 
-/** A confirmed pick: the chat, the computer it runs on (null: this one) and where it goes. */
+/** A confirmed pick: one chat, or the whole workspace; the computer it is on (null: this one) and where it goes. */
 export type WorktreeHostMoveRequest = {
   worktreeId: string
-  chat: WorkspaceMovableChat
+  /** The agent row's chat; null moves the whole workspace with all its chats and terminals. */
+  chat: WorkspaceMovableChat | null
+  /** The workspace's chats, for what the confirmation says moves. */
+  chats: readonly WorkspaceMovableChat[]
+  isFolder: boolean
   from: string | null
   target: WorkerDockMoveTarget
 }
 
 /**
  * "Move to computer…" on a workspace or one of its agent rows: the paired computers that can take
- * its chat, each with its trust and free RAM like Fleet's "Move to…". Hidden while the worker fleet
- * is off or no other computer is paired; a pick asks for confirmation before anything moves.
+ * the workspace (or the row's chat), each with its trust and free RAM like Fleet's "Move to…".
+ * Hidden while the worker fleet is off or no other computer is paired; a pick asks for
+ * confirmation before anything moves.
  */
 export function WorktreeMoveToHostMenuItem({
   worktreeId,
-  isFolder,
+  folderWorkspaceId,
   agentPaneKey,
   disabled,
   onPick
 }: {
   worktreeId: string
-  isFolder: boolean
+  folderWorkspaceId: string | null
   /** The agent row the menu opened from; null for the workspace itself. */
   agentPaneKey: string | null
   disabled: boolean
@@ -91,10 +96,12 @@ export function WorktreeMoveToHostMenuItem({
   if (!fleetOn || !targets || targets.length === 0) {
     return null
   }
+  const isFolder = folderWorkspaceId !== null
   const chats = workspaceMovableChats(worktreeId, rows, tabs)
-  const chat = agentPaneKey ? agentRowMovableChat(chats, agentPaneKey) : (chats[0] ?? null)
+  const chat = agentPaneKey ? agentRowMovableChat(chats, agentPaneKey) : null
   const label = t('components.sidebar.hostMove.moveToComputer', 'Move to computer…')
   const reason = blockedReason({ t, isFolder, agentPaneKey, chat, chatCount: chats.length })
+  const moveId = folderWorkspaceId ? `folder:${folderWorkspaceId}` : worktreeId
   return (
     <MenuItemBlockedReason
       reason={reason}
@@ -106,11 +113,13 @@ export function WorktreeMoveToHostMenuItem({
             <ArrowRightLeft className="size-3.5" />
             {label}
           </DropdownMenuSubTrigger>
-          {chat && !props.disabled ? (
+          {!props.disabled ? (
             <DropdownMenuSubContent>
               <HostRows
                 targets={targets}
-                onPick={(target) => onPick({ worktreeId, chat, from, target })}
+                onPick={(target) =>
+                  onPick({ worktreeId: moveId, chat, chats, isFolder, from, target })
+                }
               />
             </DropdownMenuSubContent>
           ) : null}
@@ -128,12 +137,6 @@ function blockedReason(args: {
   chatCount: number
 }): string | null {
   const { t, isFolder, agentPaneKey, chat, chatCount } = args
-  if (isFolder) {
-    return t(
-      'components.sidebar.hostMove.folder',
-      'A folder workspace has no branch to carry; only git workspaces move'
-    )
-  }
   if (agentPaneKey) {
     return chat
       ? null
@@ -142,17 +145,10 @@ function blockedReason(args: {
           'Only a Claude or Codex agent with a conversation moves to another computer'
         )
   }
-  if (chatCount === 0) {
-    return t(
-      'components.sidebar.hostMove.noChat',
-      'No Claude or Codex chat here: a workspace moves with its chat'
-    )
-  }
-  return chatCount > 1
+  return isFolder && chatCount > 0
     ? t(
-        'components.sidebar.hostMove.manyChats',
-        '{{count}} chats here: right-click the agent to move',
-        { count: chatCount }
+        'components.sidebar.hostMove.folderChats',
+        "Chats move only with git workspaces: close this folder's chats first"
       )
     : null
 }
