@@ -25,17 +25,14 @@ export function queuedRowToolsMask(toolCount: number): string {
   return `linear-gradient(to left, transparent ${toolCount * 25}px, #000 ${toolCount * 25 + 16}px)`
 }
 
-/** The variables a card's text reads to fade under its revealed tools, or to stop short of them when expanded. */
-export function queuedRowToolsStyle(toolCount: 1 | 2): React.CSSProperties & {
+/** The text's mask and the expanded row's padding for this many revealed tools. */
+export function queuedRowToolsStyle(toolCount: number): React.CSSProperties & {
   '--queued-tools-mask': string
   '--queued-tools-width': string
 } {
   return {
     '--queued-tools-mask': queuedRowToolsMask(toolCount),
-    '--queued-tools-width':
-      toolCount === 1
-        ? 'max(24px, calc(var(--spacing) * 6))'
-        : 'calc(max(24px, calc(var(--spacing) * 6)) + max(24px, calc(var(--spacing) * 6)) + 1px)'
+    '--queued-tools-width': `calc(max(24px, calc(var(--spacing) * 6)) * ${toolCount} + ${toolCount - 1}px)`
   }
 }
 
@@ -44,12 +41,15 @@ export function QueuedMessageRowTools({
   busy,
   deleting,
   editDisabled,
+  leading,
   onEdit,
   onDelete
 }: {
   busy: boolean
   deleting: boolean
   editDisabled: boolean
+  /** A tool before Edit, such as a held card's Reschedule. */
+  leading?: React.ReactNode
   /** Absent when this card cannot be edited. */
   onEdit: (() => void) | undefined
   onDelete: () => void
@@ -62,6 +62,7 @@ export function QueuedMessageRowTools({
         !busy && QUEUED_ROW_REVEAL
       )}
     >
+      {leading}
       {onEdit ? (
         <QueuedMessageRowTool
           label={t('components.native-chat.queuedMessages.editMessage', 'Edit message')}
