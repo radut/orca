@@ -4089,7 +4089,6 @@
       "durationMinutes": "{{minutes}} min {{seconds}} s",
       "durationHours": "{{hours}} h {{minutes}} min {{seconds}} s",
       "result": "Risultato",
-      "exitCode": "uscita {{exitCode}}",
       "running": "In esecuzione",
       "ran": "Eseguito",
       "reading": "Lettura",
