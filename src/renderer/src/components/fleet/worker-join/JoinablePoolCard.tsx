@@ -32,36 +32,50 @@ export function JoinablePoolCard({
     [t('fleet.join.pool.namespace', 'Namespace'), pool.namespace],
     [t('fleet.join.pool.image', 'Image'), pool.image],
     [
-      t('fleet.join.card.size', 'Per member'),
-      t(
-        'fleet.join.card.sizeText',
-        '{{cpu}} CPU · {{ram}} RAM · {{scratch}} scratch · {{n}} workers',
-        {
-          cpu: pool.size.cpu,
-          ram: formatMib(pool.size.memoryMib),
-          scratch: formatMib(pool.size.ephemeralMib),
-          n: pool.memberMaxWorkers
-        }
-      )
+      t('fleet.join.card.podSize', 'Per pod'),
+      t('fleet.join.card.podSizeText', '{{cpu}} CPU · {{ram}} RAM · agents: {{agents}}', {
+        cpu: pool.size.cpu,
+        ram: formatMib(pool.size.memoryMib),
+        agents:
+          pool.memberMaxWorkers === null
+            ? t('fleet.join.card.agentsAuto', 'auto')
+            : String(pool.memberMaxWorkers)
+      })
     ],
     [
-      t('fleet.join.card.storage', 'Volume'),
-      `${pool.storageGib} GiB${pool.storageClass ? ` · ${pool.storageClass}` : ''}`
+      t('fleet.join.card.disk', 'Disk'),
+      pool.persistentStorage === false
+        ? t('fleet.join.card.diskTemporary', 'temporary (a restarted pod starts empty)')
+        : `${pool.storageGib} GiB${pool.storageClass ? ` · ${pool.storageClass}` : ''}`
     ]
   ]
+  const current = join.image?.workerImage
+  const switchToCurrentImage =
+    current && current.image !== pool.image
+      ? async (): Promise<void> => {
+          const { createdAt: _createdAt, ...input } = pool
+          if (await join.createPool({ ...input, image: current.image })) {
+            toast.success(
+              t(
+                'fleet.join.card.imageUpdated',
+                'Image updated. Download the chart again and run helm upgrade to roll it out.'
+              )
+            )
+          }
+        }
+      : null
   const download = async (): Promise<void> => {
     setSaving(true)
     try {
       const bundle = await join.readBundle(pool.name)
-      if (!bundle) {
-        return
-      }
-      const saved = await window.api.fs.saveDownloadedFile({
-        suggestedName: bundle.fileName,
-        content: bundle.base64,
-        encoding: 'base64'
-      })
-      if (!saved.canceled) {
+      const saved = bundle
+        ? await window.api.fs.saveDownloadedFile({
+            suggestedName: bundle.fileName,
+            content: bundle.base64,
+            encoding: 'base64'
+          })
+        : null
+      if (saved && !saved.canceled) {
         toast.success(
           t('fleet.join.card.saved', 'Saved. Apply the Secret, then helm install (see README.md).')
         )
@@ -72,9 +86,8 @@ export function JoinablePoolCard({
           reason: error instanceof Error ? error.message : String(error)
         })
       )
-    } finally {
-      setSaving(false)
     }
+    setSaving(false)
   }
   return (
     <section className="rounded-lg border border-border p-3" data-fleet-joinable-pool={pool.name}>
@@ -135,6 +148,11 @@ export function JoinablePoolCard({
           <Copy className="size-3.5" />
           {t('fleet.join.card.copy', 'Copy details')}
         </Button>
+        {switchToCurrentImage ? (
+          <Button size="sm" variant="outline" onClick={() => void switchToCurrentImage()}>
+            {t('fleet.join.card.useCurrentImage', 'Use current worker image')}
+          </Button>
+        ) : null}
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
         {t(

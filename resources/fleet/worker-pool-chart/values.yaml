@@ -41,7 +41,10 @@ resources:
   limits:
     memory: 2Gi
 
+# enabled: a volume per pod for workspaces and agent state, kept across restarts. false: temporary disk
+# (emptyDir); a restarted pod starts empty and its work moves to another host.
 persistence:
+  enabled: true
   storageClass: ""
   size: 40Gi
 
