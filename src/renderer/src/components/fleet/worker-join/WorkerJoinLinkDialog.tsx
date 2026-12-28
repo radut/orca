@@ -8,10 +8,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  HOST_TRUST_TIERS,
-  type HostTrustTier
-} from '../../../../../shared/orchestration/hosts/host-registry-contract'
+import type { HostTrustTier } from '../../../../../shared/orchestration/hosts/host-registry-contract'
 import type { WorkerJoinLinkCreateResult } from '../../../../../shared/orchestration/worker-join/worker-join-contract'
 import {
   JOIN_LINK_TTL_CHOICES_SECONDS,
@@ -20,6 +17,7 @@ import {
 import { FleetDialogFrame } from '../FleetDialogFrame'
 import { WorkerJoinLinkResult } from './WorkerJoinLinkResult'
 import { trustTierLabel } from './worker-join-labels'
+import { FLEET_TRUST_CHOICES } from '../../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import type { WorkerJoin } from './use-worker-join'
 
 /** Mints a single-use link for one machine; the result shows it once (masked, copy). */
@@ -77,13 +75,13 @@ export function WorkerJoinLinkDialog({
           />
         </label>
         <div className="grid gap-1 text-sm">
-          <span>{t('fleet.join.dialog.trust', 'Starts at trust')}</span>
+          <span>{t('fleet.join.dialog.signIn', 'How agents sign in')}</span>
           <Select value={trust} onValueChange={(value) => setTrust(readTrust(value))}>
-            <SelectTrigger aria-label={t('fleet.join.dialog.trust', 'Starts at trust')}>
+            <SelectTrigger aria-label={t('fleet.join.dialog.signIn', 'How agents sign in')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {HOST_TRUST_TIERS.map((tier) => (
+              {FLEET_TRUST_CHOICES.map((tier) => (
                 <SelectItem key={tier} value={tier}>
                   {trustTierLabel(t, tier)}
                 </SelectItem>
@@ -112,5 +110,5 @@ export function WorkerJoinLinkDialog({
 }
 
 function readTrust(value: string): HostTrustTier {
-  return HOST_TRUST_TIERS.find((tier) => tier === value) ?? 'restricted'
+  return FLEET_TRUST_CHOICES.find((tier) => tier === value) ?? 'restricted'
 }

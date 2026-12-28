@@ -76,6 +76,28 @@ export function agentRefusal(
   return shared === null ? null : `shares its ${agent} login with ${shared}`
 }
 
+/** A host below owner is lent no login, so its agent needs one signed in there; null when it has
+ *  one, when the start runs on a coordinator account, or when the host could not say. */
+export function missingOwnLoginRefusal(
+  host: HostWithLogins,
+  agent: string,
+  viaCoordinatorAccount: boolean
+): string | null {
+  if (
+    viaCoordinatorAccount ||
+    host.trust === 'owner' ||
+    host.environmentId === COORDINATOR_HOST_ID ||
+    host.hostClass === 'ephemeral' ||
+    !LOGIN_REPORTING_AGENTS.includes(agent) ||
+    host.logins === null ||
+    host.logins.some((login) => login.agent === agent)
+  ) {
+    return null
+  }
+  const name = agent === 'codex' ? 'Codex' : 'Claude'
+  return `has no ${name} login: sign in there or set its trust to Owner`
+}
+
 /** For a host named directly: only a login it is known to share refuses it. */
 export function namedHostLoginRefusal(
   host: HostWithLogins,
