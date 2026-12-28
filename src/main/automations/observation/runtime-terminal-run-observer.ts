@@ -41,7 +41,8 @@ export type { AutomationRunTerminalHost }
 
 async function readTail(runtime: AutomationRunTerminalHost, handle: string): Promise<string[]> {
   try {
-    return (await runtime.readTerminal(handle, { limit: TERMINAL_SNAPSHOT_LIMIT })).tail
+    return (await runtime.parts.queries.readTerminal(handle, { limit: TERMINAL_SNAPSHOT_LIMIT }))
+      .tail
   } catch {
     return []
   }
@@ -58,7 +59,9 @@ export async function readTerminalSnapshot(
   runtime: AutomationRunTerminalHost,
   handle: string
 ): Promise<AutomationRunOutputSnapshot | null> {
-  return snapshotOf((await runtime.readTerminal(handle, { limit: TERMINAL_SNAPSHOT_LIMIT })).tail)
+  return snapshotOf(
+    (await runtime.parts.queries.readTerminal(handle, { limit: TERMINAL_SNAPSHOT_LIMIT })).tail
+  )
 }
 
 /** A finished run keeps what the agent answered; the screen is the fallback for agents without hooks. */
@@ -145,7 +148,7 @@ async function isTuiIdleSatisfiedNow(
   signal: AbortSignal
 ): Promise<boolean> {
   try {
-    const wait = await runtime.waitForTerminal(handle, {
+    const wait = await runtime.parts.input.waitForTerminal(handle, {
       condition: 'tui-idle',
       timeoutMs: AGENT_START_PROBE_TIMEOUT_MS,
       signal
@@ -278,7 +281,7 @@ async function observeTerminalRun(
   const deadlineAt = startedAt + OBSERVE_DEADLINE_MS
   while (Date.now() < deadlineAt) {
     try {
-      const wait = await runtime.waitForTerminal(handle, {
+      const wait = await runtime.parts.input.waitForTerminal(handle, {
         condition: 'tui-idle',
         signal,
         ...(judged ? { timeoutMs: HELD_DONE_SETTLE_MS } : {})

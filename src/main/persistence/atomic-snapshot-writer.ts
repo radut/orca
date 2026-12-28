@@ -1,7 +1,7 @@
 import { chmodSync, mkdirSync, unlinkSync } from 'node:fs'
 import { chmod, mkdir, open, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { renameFileWithWindowsRetryAsync } from '../../shared/file-write/windows-retry-file-operations'
+import { renameFileWithWindowsRetryAsync } from '#shared/file-write/windows-retry-file-operations'
 import {
   durableWriteTempPath,
   removeStaleDurableWriteTempFiles,

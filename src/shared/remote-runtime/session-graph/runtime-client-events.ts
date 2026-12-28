@@ -78,7 +78,7 @@ export type RuntimeClientEvent =
       reason?: 'definition' | 'run' | 'usage'
     }
   // Why: browser profiles live on the host; old clients drop the unknown type and refetch on their old triggers.
-  | { type: 'browserProfilesChanged' }
+  | { type: 'browserProfilesChanged'; defaultProfileSet?: true }
   /** A usage-limited terminal's scheduled resume changed; readers re-read terminal.limitResumes. */
   | { type: 'terminalLimitResumesChanged' }
   /** A bot, its automations or its Activity's work changed; readers re-read. Old clients drop it, and

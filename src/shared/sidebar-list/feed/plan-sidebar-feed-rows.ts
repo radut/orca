@@ -8,6 +8,7 @@ import type { ProjectGroup } from '../../project/groups/project-group-types'
 import { getLogicalRepoOrderRankById } from '../sections/project-section-order'
 import type { SidebarFeedCatalog } from '../catalog/sidebar-feed-catalog'
 import type { ProjectOrderBy } from '../../ui-chrome/ui-chrome-types'
+import { sweepsSleepingMainWorktrees } from '../../workspace-view/workspace-row-filters'
 import type { WorkspaceRowFilters } from '../../workspace-view/workspace-row-filters'
 import type { WorkspaceSortBy as SortBy } from '../../workspace-view/workspace-row-sort'
 import { withoutRelayedWslCopies } from '../../remote-runtime/relay/relayed-wsl-listed-copies'
@@ -228,6 +229,7 @@ export function planSidebarFeedRows(
         worktreesByRepo,
         visibleWorktrees,
         filterRepoIds: view.filters.filterRepoIds,
+        sweepsSleepingMainWorktrees: sweepsSleepingMainWorktrees(view.filters),
         hiddenProjects
       })
   const hostScoped = projectWindowScope

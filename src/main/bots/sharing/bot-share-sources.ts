@@ -2,7 +2,11 @@
 // and the ones that never go out.
 import { readdir, readFile, realpath } from 'node:fs/promises'
 import { basename, relative, sep } from 'node:path'
-import { isConnectorTrigger } from '../../../shared/automation-event-triggers'
+import {
+  hasAutomationSchedule,
+  isConnectorTrigger,
+  isLocalChatTrigger
+} from '../../../shared/automation-event-triggers'
 import { isGoogleTrigger } from '../../../shared/automation-google-triggers'
 import { isFleetTrigger } from '#shared/automation-fleet-triggers'
 import type { Automation } from '../../../shared/automations/automation-definition'
@@ -17,6 +21,7 @@ import type { BotToolServer } from '../../../shared/bot-tools'
 import { botLinearWorkspaces, botSlackApps, type Bot } from '../../../shared/bot-types'
 import {
   BOT_PACKAGE_PURPOSE_MAX,
+  BOT_PACKAGE_SCHEDULES_MAX,
   botPackageResults,
   packagedMascotLook,
   type BotPackageConnector,
@@ -100,12 +105,16 @@ function readAutomations(
   automations: readonly Automation[],
   leftOut: BotShareable['leftOut']
 ): Pick<BotShareable, 'schedules' | 'eventSuggestions'> {
-  const own = automations.filter(({ bot: owner, once }) => owner?.botId === bot.id && !once)
+  // One made for a teammate is theirs, not the sharer's to pass on. Those with no event come first, so
+  // the limit drops the schedules whose event still goes out.
+  const own = automations
+    .filter(({ bot: target, once }) => target?.botId === bot.id && !target.home && !once)
+    .sort((left, right) => Number(!!left.on?.length) - Number(!!right.on?.length))
   const schedules: BotShareable['schedules'] = []
   const eventSuggestions: BotShareable['eventSuggestions'] = []
   for (const automation of own) {
     const results = botPackageResults(automation.bot?.resultsTo ?? 'chat')
-    if (!automation.on?.length) {
+    if (hasAutomationSchedule(automation)) {
       schedules.push({
         automationId: automation.id,
         id: `s${schedules.length + 1}`,
@@ -115,10 +124,16 @@ function readAutomations(
         ...(automation.timezoneExplicit ? { timezone: automation.timezone } : {}),
         results: results === 'thread' ? 'chat' : results
       })
-      continue
+    }
+    const on = automation.on ?? []
+    if (on.length > 0 && on.every(isLocalChatTrigger)) {
+      leftOut.push({ kind: 'automation', name: automation.name, why: 'event' })
     }
     // A fleet event names the owner's own hosts and pools, which a receiver doesn't have.
-    for (const trigger of automation.on.filter((on) => !isFleetTrigger(on))) {
+    for (const trigger of on.filter((rule) => !isFleetTrigger(rule))) {
+      if (isLocalChatTrigger(trigger)) {
+        continue
+      }
       if (!isConnectorTrigger(trigger) && !isGoogleTrigger(trigger)) {
         leftOut.push({ kind: 'automation', name: automation.name, why: 'webhook' })
         continue
@@ -135,6 +150,9 @@ function readAutomations(
         results
       })
     }
+  }
+  for (const { name } of schedules.splice(BOT_PACKAGE_SCHEDULES_MAX)) {
+    leftOut.push({ kind: 'automation', name, why: 'schedule-limit' })
   }
   return { schedules, eventSuggestions }
 }

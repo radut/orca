@@ -1,8 +1,8 @@
 import { botShareScopedView } from '../../../../../bots/team-share/bot-share-scoped-view'
 import { botToolsEpoch, forgetBotToolsEpoch } from '../../../../../bots/tools/bot-tools-revision'
 import { join } from 'node:path'
-import type { BotOwnTool, BotToolServer } from '../../../../../../shared/bot-tools'
-import type { Bot, BotAgent } from '../../../../../../shared/bot-types'
+import type { BotOwnTool, BotToolServer } from '#shared/bot-tools'
+import type { Bot, BotAgent } from '#shared/bot-types'
 import {
   BotToolAdd,
   BotToolUpdate,
@@ -10,7 +10,7 @@ import {
   BotToolTarget,
   BotToolsList,
   BotToolProblems
-} from '../../../../../../shared/rpc-contract/bots-tools-params'
+} from '#shared/rpc-contract/bots-tools-params'
 import { botHomeFolder } from '../../../../../bots/workspaces/bot-home'
 import { resolveBotMcpWorkspaceKey } from '../../../../../bots/workspaces/bot-project-session-context'
 import { forgetBotToolCredentialsAsync } from '../../../../../bots/tools/bot-tool-credentials-async'
@@ -44,7 +44,7 @@ import {
   cancelHostListHealthChecks,
   joinHostListHealthCheck
 } from '../../../../../mcp-servers/mcp-host-list-health-checks'
-import { parseBotToolPaste } from '../../../../../../shared/bot-tool-paste'
+import { parseBotToolPaste } from '#shared/bot-tool-paste'
 import { readBotToolDetails, resolveBotToolInput } from '../../../../../bots/tools/bot-tool-details'
 import { lazyAgentAccountLaunchContext } from '../../../../agent-session/launch/structured-agent-account-launch-env'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'

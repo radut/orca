@@ -6,6 +6,7 @@ import type { RuntimeStoreSettings } from './runtime-store-settings'
 type StorePart<Name extends keyof StoreParts> = Pick<StoreParts[Name], keyof StoreParts[Name]>
 
 export type RuntimeStoreParts = {
+  preferences?: Pick<StoreParts['preferences'], 'getBrowserDefaultUrl'>
   sessionSnapshots: StorePart<'sessionSnapshots'>
   ptyBindings?: Partial<StorePart<'ptyBindings'>>
   remoteLayoutSnapshots?: Partial<StorePart<'remoteLayoutSnapshots'>>
@@ -15,7 +16,7 @@ export type RuntimeStoreParts = {
   orcadStayedTabs?: Partial<StorePart<'orcadStayedTabs'>>
   layoutCommands?: Partial<StorePart<'layoutCommands'>>
   sparsePresets: StorePart<'sparsePresets'>
-  bots?: Partial<StorePart<'bots'>>
+  bots: StorePart<'bots'>
   metadata: StorePart<'metadata'>
   projects: StorePart<'projects'>
   mobileTabSelections?: Partial<StorePart<'mobileTabSelections'>>
@@ -121,11 +122,11 @@ export type RuntimeStore = {
   updateAutomation: Store['updateAutomation']
   updateAutomations: Store['updateAutomations']
   deleteAutomation: Store['deleteAutomation']
-  getBots?: Store['getBots']
-  getBotsIncludingPending?: Store['getBotsIncludingPending']
-  saveBot?: Store['saveBot']
-  removeBot?: Store['removeBot']
-  saveBotOfferDraft?: Store['saveBotOfferDraft']
+  getBots: Store['getBots']
+  getBotsIncludingPending: Store['getBotsIncludingPending']
+  saveBot: Store['saveBot']
+  removeBot: Store['removeBot']
+  saveBotOfferDraft: Store['saveBotOfferDraft']
   getSettings(): RuntimeStoreSettings
   updateSettings?: (
     updates: Partial<GlobalSettings>,

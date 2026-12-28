@@ -1,5 +1,7 @@
 import { ORCHESTRATION_READINESS_TIMEOUT_MS } from '#shared/orchestration/orchestration-timing-budgets'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { SessionTabClosingPart } from '../../../session-lifecycle/close/session-tab-closing-part'
+import type { TerminalInputPart } from '../../../terminal/input/terminal-input-part'
 import type { MobileTerminals } from '../../../terminal/launch/mobile-terminals-contract'
 import type { LaunchedAgentReadinessRuntime } from '../../../terminal/wait/launched-agent-composer-readiness'
 import { startUnrefTimeout } from '#shared/timers/unref-timeout'
@@ -14,13 +16,14 @@ type ReopenedWorkerRuntime = Pick<
   | 'getTerminalProcessIncarnation'
   | 'getTerminalHandleForPaneKey'
   | 'getAgentStatusRowsForPane'
-  | 'waitForTerminal'
-  | 'sendTerminalAgentPrompt'
   | 'getExistingOrchestrationDb'
-  | 'closeTerminal'
-  | 'sendTerminal'
 > &
-  Pick<LaunchedAgentReadinessRuntime, 'parts'>
+  Pick<LaunchedAgentReadinessRuntime, 'parts'> & {
+    parts: {
+      input: Pick<TerminalInputPart, 'sendTerminal' | 'sendTerminalAgentPrompt'>
+      tabClose: Pick<SessionTabClosingPart, 'closeTerminal'>
+    }
+  }
 
 type TerminalSteps =
   | 'getDb'
@@ -46,7 +49,11 @@ async function stopWorkerAgent(runtime: ReopenedWorkerRuntime, handle: string): 
     return false
   }
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    await runtime.sendTerminal(handle, { interrupt: true }, { inputKind: 'orchestration' })
+    await runtime.parts.input.sendTerminal(
+      handle,
+      { interrupt: true },
+      { inputKind: 'orchestration' }
+    )
   }
   const deadline = Date.now() + AGENT_STOP_WAIT_MS
   while (paneLiveSessions(runtime, paneKey).length > 0) {
@@ -65,7 +72,7 @@ export function reopenedWorkerTerminals(
 ): Pick<TerminalWorkerRestartResumeDeps, TerminalSteps> {
   return {
     getDb: () => runtime.getExistingOrchestrationDb(),
-    closeTerminal: (handle) => runtime.closeTerminal(handle),
+    closeTerminal: (handle) => runtime.parts.tabClose.closeTerminal(handle),
     setTimer: startUnrefTimeout,
     reopen: async (worktreeId, session, mutationId, dispatchId, switchTo) => {
       const { reopenWorkerTerminal } =
@@ -107,6 +114,6 @@ export function reopenedWorkerTerminals(
       )
     },
     sendPrompt: (handle, prompt, requestId) =>
-      sendRestartContinuePrompt(runtime, handle, prompt, requestId)
+      sendRestartContinuePrompt(runtime.parts.input, handle, prompt, requestId)
   }
 }

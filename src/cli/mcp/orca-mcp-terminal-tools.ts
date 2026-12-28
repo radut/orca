@@ -10,12 +10,6 @@ import type {
   AgentConversationRow,
   AgentListResult
 } from '#shared/agent-conversations/agent-conversation-contracts'
-import type {
-  RuntimeTerminalListResultWithoutPreview,
-  RuntimeTerminalRead,
-  RuntimeTerminalShow,
-  RuntimeTerminalWait
-} from '#shared/terminal/runtime/runtime-terminal-contracts'
 import { guarded } from './orca-mcp-errors'
 import { hostArg, json, READ, terminalArg, type OrcaMcpHosts } from './orca-mcp-tool-args'
 
@@ -30,7 +24,7 @@ export async function terminalHandlesByPane(
   if (!rows.some((row) => row.kind === 'terminal')) {
     return new Map()
   }
-  const { result } = await client.call<RuntimeTerminalListResultWithoutPreview>('terminal.list', {
+  const { result } = await client.call('terminal.list', {
     limit: TERMINAL_LIST_LIMIT,
     includePreview: false,
     includeVisualLayouts: false
@@ -40,11 +34,7 @@ export async function terminalHandlesByPane(
 
 /** The terminal agent a handle names; refuses a terminal no agent runs in. */
 async function requireTerminalAgent(client: RuntimeClient, terminal: string, signal?: AbortSignal) {
-  const shown = await client.call<{ terminal: RuntimeTerminalShow }>(
-    'terminal.show',
-    { terminal },
-    { signal }
-  )
+  const shown = await client.call('terminal.show', { terminal }, { signal })
   const { tabId, leafId, handle } = shown.result.terminal
   const { result } = await callAgentMethod<AgentListResult>(client, 'agent.list', {
     worktreeId: shown.result.terminal.worktreeId
@@ -69,7 +59,8 @@ export async function sendToTerminalAgent(client: RuntimeClient, terminal: strin
     enter: true,
     interrupt: false
   })
-  const { send, warnings } = result
+  const { send } = result
+  const warnings = 'warnings' in result ? result.warnings : undefined
   if (!send.accepted) {
     throw new RuntimeClientError(
       'terminal_send_refused',
@@ -91,7 +82,7 @@ export async function waitForTerminalAgent(
   signal: AbortSignal
 ) {
   const { handle } = await requireTerminalAgent(client, terminal, signal)
-  const { result } = await client.call<{ wait: RuntimeTerminalWait }>(
+  const { result } = await client.call(
     'terminal.wait',
     { terminal: handle, for: 'tui-idle', timeoutMs },
     { timeoutMs: timeoutMs + 5000, signal }
@@ -135,7 +126,7 @@ export function registerOrcaMcpTerminalReadTool(server: McpServer, hosts: OrcaMc
       const client = await hosts.client(host)
       const { handle } = await requireTerminalAgent(client, terminal, signal)
       const asScreen = screen !== false && cursor === undefined
-      const { result } = await client.call<{ terminal: RuntimeTerminalRead }>(
+      const { result } = await client.call(
         'terminal.read',
         {
           terminal: handle,

@@ -26,6 +26,6 @@ export function workspacePinnedOutcome(
     const resetAt = cutCooldownResetAt({ resetsAt: limit.resetsAt, turnEndedAt }, now)
     noteFreshOffHostLimit(adapter, account, limit, turnEndedAt, resetAt, now)
   }
-  const reasonText = automaticAccountSwitchReasonText('workspace-pinned', adapter.label)
+  const reasonText = automaticAccountSwitchReasonText('workspace-pinned', adapter)
   return limit === null ? { outcome: 'unmoved' } : { outcome: 'unmoved', reasonText }
 }

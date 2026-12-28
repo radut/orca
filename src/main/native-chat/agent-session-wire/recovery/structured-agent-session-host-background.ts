@@ -1,3 +1,4 @@
+import type { wakeStructuredMailQueue } from '../../../runtime/orchestration/mailbox/structured-pointer/restored-mail-admission'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import type { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
 import type { StructuredAgentSessionHost } from '../host/structured-agent-session-host'
@@ -61,10 +62,14 @@ export type UsageLimitDeliveryHooks = {
 
 export function start(
   context: StructuredAgentSessionMutationContext,
-  host: Parameters<typeof usageLimitContinueHostCalls>[0] & {
-    reconcileRestartLeases?: () => Promise<void>
-    queued: { refresh: (id: string) => void } & Pick<ScheduledSendReleaseDeps, 'queuedMessageSend'>
-  },
+  host: Parameters<typeof usageLimitContinueHostCalls>[0] &
+    NonNullable<Parameters<typeof wakeStructuredMailQueue>[0]> & {
+      reconcileRestartLeases?: () => Promise<void>
+      queued: { refresh: (id: string) => void } & Pick<
+        ScheduledSendReleaseDeps,
+        'queuedMessageSend'
+      >
+    },
   {
     conversationDelivery,
     clientDelivery: delivery,

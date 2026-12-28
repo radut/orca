@@ -9,6 +9,7 @@ import {
   cancelsCut,
   isUsageLimitChatOpen
 } from './structured-agent-session-usage-limit-disposition'
+import { modelFallbackBlocked } from '../../../providers/accounts/automatic-switch-onward'
 import { sameAccountHome } from './structured-agent-session-usage-limit-relaunch'
 import type {
   AutomaticAccountSwitchCut,
@@ -101,6 +102,7 @@ export function createAccountSwitchController(
       return (
         record !== undefined &&
         active() &&
+        !modelFallbackBlocked(cut, auto, context.now) &&
         !verdicts.cancelling(id, cut) &&
         (acquireCommit?.provider !== record.provider || !acquireCommit.signal?.aborted) &&
         live !== null &&
@@ -274,13 +276,13 @@ export function createAccountSwitchController(
             (!!moved || attributionCurrent(cut.id))
           const wroteReasons =
             result && 'reasons' in result && active()
-              ? await notes.writeResult(result, adapter.label, canNote)
+              ? await notes.writeResult(result, adapter, canNote)
               : true
           if (moved) {
             skipped.delete(provider)
             record(candidates, report, moved)
             if (active()) {
-              await notes.writeResult(moved, adapter.label, canNote)
+              await notes.writeResult(moved, adapter, canNote)
             }
           } else {
             if (wroteReasons && adapter.idle() && (failed || adapter.after() === currentAfter)) {

@@ -18,6 +18,7 @@ export type AccountsSnapshot = {
   loginSlotRevision?: number
   opencode?: ManagedDataAccountsState
   devin?: ManagedDataAccountsState
+  muse?: ManagedDataAccountsState
   claude: ClaudeRateLimitAccountsState
   codex: CodexRateLimitAccountsState
   rateLimits: RateLimitState

@@ -47,7 +47,8 @@ export class AgentUsageLimitsPart implements AgentUsageLimits {
       rateLimits: () => host.accounts.usageRateLimits(),
       handleForPane: (paneKey) => records.getTerminalHandleForPaneKey(paneKey),
       sendPrompt: async (handle, prompt, requestId) =>
-        (await sendRestartContinuePrompt(host.service, handle, prompt, requestId)) === true,
+        (await sendRestartContinuePrompt(host.service.parts.input, handle, prompt, requestId)) ===
+        true,
       setTimer: startUnrefTimeout,
       worktreeOfPane: (paneKey) => records.getPtyRecordForPaneKey(paneKey)?.worktreeId,
       changed: () => events.emitClientEvent({ type: 'terminalLimitResumesChanged' }),
@@ -74,10 +75,13 @@ export class AgentUsageLimitsPart implements AgentUsageLimits {
   // Switching at a limit
 
   getAutomaticSwitchRuntime(): AutomaticSwitch {
-    return (this.cachedAutomaticSwitch ??= createAutomaticSwitch(this.deps, this.paneMoves))
+    return (this.cachedAutomaticSwitch ??= createAutomaticSwitch(this.deps, this.paneMoves, () =>
+      this.terminalUsageLimit.clearPendingOnward()
+    ))
   }
 
   noteAutomaticSwitchPtyExited(ptyId: string): void {
+    this.terminalUsageLimit.notePtyExited(ptyId)
     this.cachedAutomaticSwitch?.paneMover.notePtyExited(ptyId)
   }
 

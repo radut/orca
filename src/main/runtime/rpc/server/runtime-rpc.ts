@@ -43,6 +43,7 @@ export type RuntimeRpcClientActivity = {
 /** The runtime's RPC server: its public face, over the parts that listen, admit, pair and dispatch. */
 export class OrcaRuntimeRpcServer implements BotShareDevices {
   protected readonly parts: RuntimeRpcParts
+  private startEnded = false
   // What `orca serve --pairing-address` advertised; null on the desktop and when not given.
   private readonly servePairingAddress: string | null
 
@@ -58,7 +59,14 @@ export class OrcaRuntimeRpcServer implements BotShareDevices {
   }
 
   start(): Promise<void> {
-    return this.parts.lifecycle.start()
+    return this.parts.lifecycle.start().finally(() => {
+      this.startEnded = true
+    })
+  }
+
+  /** Whether a missing device list is final for now: it could not be loaded, or never will be. */
+  pairedDevicesSettled(): boolean {
+    return this.startEnded || this.getDeviceRegistry() !== null
   }
 
   stop(): Promise<void> {

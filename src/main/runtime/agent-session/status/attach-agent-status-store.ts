@@ -2,7 +2,7 @@ import { watchHookRowsForCrews } from '../../orchestration/crew/crew-changes'
 import type { RuntimeParts } from '../../parts/runtime-part-list'
 import { hookRowWorkspace } from '../../session-tabs/person/hook-row-workspace'
 import type { AgentStatusStoreView } from '../../sidebar-inputs/workspace-facts/workspace-activity-facts-producer'
-import { subscribeHookStatusTitles } from '../../terminal/layout/hook-status-title-subscription'
+import { toAgentStatusIpcPayload } from '../../../agent-hooks/server/rows/status-ipc-payload'
 import { isOwnerFiled } from '../../terminal/records/pty-audience'
 
 type StatusReaders = Pick<
@@ -20,19 +20,10 @@ type StatusReaders = Pick<
 
 /** Feeds the hook status rows to every part that reads them; returns the detach. */
 export function attachAgentStatusStore(
-  {
-    orchestration,
-    records,
-    events,
-    agents,
-    bots,
-    tabs,
-    sidebar,
-    input,
-    usageLimits
-  }: StatusReaders,
+  parts: StatusReaders,
   store: AgentStatusStoreView
 ): () => void {
+  const { orchestration, records, events, agents, bots, tabs, sidebar, input, usageLimits } = parts
   const { crewChanges, crewStatusFreshness } = orchestration
   // The sidebar subscribes first, so the statuses present at attach reach it as seeds.
   const detachSidebar = sidebar.sidebarFacts?.attachAgentStatusStore(store)
@@ -55,7 +46,13 @@ export function attachAgentStatusStore(
   })
   const subscribe = store.subscribeEnrichedStatus?.bind(store)
   const detachHookStatus = subscribe && [
-    subscribeHookStatusTitles({ subscribeEnrichedStatus: subscribe }, tabs.agentTabTitles),
+    subscribe((event) => {
+      const row = toAgentStatusIpcPayload(event)
+      tabs.agentTabTitles.noteStatus(row)
+      if (parts.usageLimits.terminalUsageLimit.hasPendingClaude) {
+        parts.usageLimits.terminalUsageLimit.observeClaudeStop(event.hookEventName, row)
+      }
+    }),
     subscribe((row) => input.settleHookTurnStart(row))
   ]
   return () => {

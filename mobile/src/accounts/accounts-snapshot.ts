@@ -158,9 +158,10 @@ const providerAccountsSchema = <T extends z.ZodType>(summary: T) =>
 export const AccountsSnapshotSchema = z
   .object({
     loginSlotRevision: z.number().optional(),
-    // Older hosts omit managed OpenCode and Devin profiles.
+    // Older hosts omit managed OpenCode, Devin, and Muse profiles.
     opencode: ManagedDataAccountsStateSchema.optional(),
     devin: ManagedDataAccountsStateSchema.optional(),
+    muse: ManagedDataAccountsStateSchema.optional(),
     claude: providerAccountsSchema(ClaudeAccountSummarySchema),
     codex: providerAccountsSchema(CodexAccountSummarySchema),
     rateLimits: z

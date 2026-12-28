@@ -79,6 +79,16 @@ export const nativeChatBareGitHubReferencesRead = connectionHostSettingsRead(
   rawBareGitHubReferencesRead
 )
 
+const rawTurnDiffsRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'settings.native-chat-turn-diffs-or-skip',
+    method: 'settings.get',
+    acceptance: 'success-result-or-skip',
+    barrier: 'after-caller-barrier',
+    read: reportedBooleanSettingReader('nativeChatTurnDiffSummary', 'turn-diffs')
+  })
+)
+export const nativeChatTurnDiffsRead = connectionHostSettingsRead(rawTurnDiffsRead)
 // Replies with the host's settings after the write; the change event then updates every open chat.
 export const nativeChatQueueFollowUpsWrite = bindDeferredRpcOperation(
   defineRpcOperation({

@@ -125,7 +125,7 @@ export async function dispatchVoiceMessageToAgent(
   try {
     await sendAgentTurn({
       kind: 'terminal',
-      runtime: deps.runtime,
+      input: deps.runtime,
       handle,
       turn: { purpose: 'dispatch-preamble', body: preamble, operationId: dispatchId }
     })

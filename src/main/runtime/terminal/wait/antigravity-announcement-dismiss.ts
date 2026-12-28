@@ -1,6 +1,9 @@
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { RuntimeTerminalWait } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { TerminalInputPart } from '../input/terminal-input-part'
+import type { TerminalOutputPart } from '../output/terminal-output-part'
+import type { TerminalQueriesPart } from '../query/terminal-queries-part'
 import { hasAntigravityAnnouncementBanner } from './antigravity-readiness-screen'
 import type { LaunchedAgentForeground } from './launched-agent-foreground-verdict'
 
@@ -9,34 +12,27 @@ export const ANNOUNCEMENT_DISMISS_KEY = '\x1b'
 const POST_ESC_OUTPUT_WAIT_MS = 750
 const POST_ESC_REPAINT_SETTLE_MS = 150
 
-export type AntigravityAnnouncementDismissRuntime = Pick<
-  OrcaRuntimeService,
-  'readTerminal' | 'sendTerminal'
-> &
-  Partial<Pick<OrcaRuntimeService, 'subscribeToTerminalData' | 'getTerminalPtyIdForHandle'>> & {
-    readLaunchedAgentForeground?: (
-      ptyId: string,
-      agent: TuiAgent
-    ) => Promise<LaunchedAgentForeground>
+export type LaunchTuiIdleRuntime = Partial<
+  Pick<OrcaRuntimeService, 'getTerminalPtyIdForHandle'>
+> & {
+  parts: {
+    input: Pick<TerminalInputPart, 'waitForTerminal' | 'sendTerminal'>
+    output: Pick<TerminalOutputPart, 'subscribeToTerminalData'>
+    queries: Pick<TerminalQueriesPart, 'readTerminal'>
   }
-
-export function canDismissStartupNotice(
-  runtime: Partial<AntigravityAnnouncementDismissRuntime>
-): runtime is AntigravityAnnouncementDismissRuntime {
-  return typeof runtime.readTerminal === 'function' && typeof runtime.sendTerminal === 'function'
+  readLaunchedAgentForeground?: (ptyId: string, agent: TuiAgent) => Promise<LaunchedAgentForeground>
 }
 
 /** Wait for fresh worker TUI readiness; if Antigravity stops on a dismissible startup announcement card, dismiss it with Esc and re-verify readiness. */
 export async function waitForLaunchTuiIdle(
-  runtime: Pick<OrcaRuntimeService, 'waitForTerminal'> &
-    Partial<AntigravityAnnouncementDismissRuntime>,
+  runtime: LaunchTuiIdleRuntime,
   handle: string,
   agent: TuiAgent,
   timeoutMs: number,
   signal?: AbortSignal
 ): Promise<RuntimeTerminalWait> {
   const wait = (ms: number): Promise<RuntimeTerminalWait> =>
-    runtime.waitForTerminal(handle, {
+    runtime.parts.input.waitForTerminal(handle, {
       condition: 'tui-idle',
       timeoutMs: ms,
       launchReadiness: true,
@@ -47,8 +43,7 @@ export async function waitForLaunchTuiIdle(
   if (
     agent !== 'antigravity' ||
     result.satisfied ||
-    result.blockedReason !== 'agent-startup-menu-prompt' ||
-    !canDismissStartupNotice(runtime)
+    result.blockedReason !== 'agent-startup-menu-prompt'
   ) {
     return result
   }
@@ -64,7 +59,7 @@ export async function waitForLaunchTuiIdle(
 }
 
 type StartupNoticeDismissArgs = {
-  runtime: AntigravityAnnouncementDismissRuntime
+  runtime: LaunchTuiIdleRuntime
   handle: string
   ptyId: string | null
   initialResult: RuntimeTerminalWait
@@ -101,7 +96,7 @@ export async function dismissStartupNotices(
       return result
     }
     const screen = await Promise.resolve()
-      .then(() => runtime.readTerminal(handle, { screen: true }))
+      .then(() => runtime.parts.queries.readTerminal(handle, { screen: true }))
       .catch(() => null)
     if (!screen || screen.draft || !args.shows(screen.tail)) {
       return result
@@ -114,8 +109,8 @@ export async function dismissStartupNotices(
       return result
     }
     const waitBudget = Math.min(POST_ESC_OUTPUT_WAIT_MS, Math.max(1, deadline - Date.now()))
-    const repaint = waitForOutputOrDelay(runtime, ptyId, waitBudget, signal)
-    const sent = await runtime
+    const repaint = waitForOutputOrDelay(runtime.parts.output, ptyId, waitBudget, signal)
+    const sent = await runtime.parts.input
       .sendTerminal(
         handle,
         { text: ANNOUNCEMENT_DISMISS_KEY },
@@ -140,7 +135,7 @@ export async function dismissStartupNotices(
 }
 
 export function waitForOutputOrDelay(
-  runtime: Partial<Pick<OrcaRuntimeService, 'subscribeToTerminalData'>>,
+  output: Pick<TerminalOutputPart, 'subscribeToTerminalData'>,
   ptyId: string | null,
   maxWaitMs: number,
   signal?: AbortSignal
@@ -170,8 +165,8 @@ export function waitForOutputOrDelay(
     cancel = finish
     const hardTimer = setTimeout(finish, maxWaitMs)
     signal?.addEventListener('abort', finish, { once: true })
-    if (ptyId && runtime.subscribeToTerminalData) {
-      unsubscribe = runtime.subscribeToTerminalData(ptyId, () => {
+    if (ptyId) {
+      unsubscribe = output.subscribeToTerminalData(ptyId, () => {
         if (settleTimer) {
           clearTimeout(settleTimer)
         }

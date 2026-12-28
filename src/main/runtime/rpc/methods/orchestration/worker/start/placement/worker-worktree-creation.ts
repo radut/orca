@@ -25,6 +25,7 @@ import type { CrossStoreParentRef } from '../../../../../../../../shared/worktre
 import type { WorkspaceBotOwner } from '../../../../../../../../shared/worktree/types'
 import { bindWorkerTerminal } from '../../../../../../orchestration/db/worker-terminal/worker-bound-terminals'
 import { repoWorktreeHostScope } from '../../../../../../orchestration/terminal-authority/release/terminal-less-worker-release'
+import { isWorkspaceSelectorNotFound } from '../../../../../../workspaces/catalog/workspace-selector-candidates'
 import { resolveWorkerWorktreeName } from './worker-worktree-name'
 
 export type { WorkerWorktreeCreationTarget }
@@ -75,7 +76,7 @@ export async function resolveWorkerWorktreeCreationTarget(args: {
   const callerWorktree = await args.runtime
     .showManagedWorktree(`id:${args.callerWorktreeId}`)
     .catch((error: unknown) => {
-      if (error instanceof Error && error.message === 'selector_not_found') {
+      if (isWorkspaceSelectorNotFound(error)) {
         throw new OrchestrationError(
           'invalid_argument',
           `The dispatching terminal's workspace could not be resolved to a git worktree Orca manages, which --worktree ${requestedWorktree} needs; run from one, or pass --worktree new-top-level --repo <selector>.`
@@ -131,7 +132,7 @@ export async function createWorkerWorktree(args: {
   const setupLaunch = resolveUnattendedSetupLaunch(
     repo,
     params.setup,
-    readUnattendedSetupTrustContext(runtime)
+    readUnattendedSetupTrustContext(runtime.parts.commands, runtime)
   )
   const action = requestedWorktree === 'new-child' ? 'created_child' : 'created_top_level'
   const creating = { dispatchId, stage: 'worktree_creating' }
@@ -243,7 +244,7 @@ export async function createWorkerWorktree(args: {
   if (args.withAgentTerminal && !terminalHandle) {
     throw new Error(created.warning ?? 'Agent-first worktree creation returned no terminal.')
   }
-  const listed = await runtime.listTerminals(`id:${created.worktree.id}`, undefined, {
+  const listed = await runtime.parts.queries.listTerminals(`id:${created.worktree.id}`, undefined, {
     includeVisualLayouts: false
   })
   const setupTerminalHandle = created.setupReceipt?.terminalHandle

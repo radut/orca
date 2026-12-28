@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useRef, type Ref } from 'react'
+import { Suspense, useCallback, useRef, useState, type Ref } from 'react'
 import { CornerDownLeft } from 'lucide-react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { Button } from '@/components/ui/button'
@@ -119,6 +119,8 @@ export function AgentLaunchCard({
   const launchBlocked =
     useAppStoreEntry('projectAccountPinSaves', projectAccountSaveKey(entry)) === 'saving'
   const composer = useRef<NativeChatComposerHandle>(null)
+  const [uploading, setUploading] = useState(false)
+  const locked = disabled || uploading
   const focusPending = useRef(true)
   // A launch asked for while the lazy composer is still loading; it submits on mount.
   const pendingLaunch = useRef(false)
@@ -147,10 +149,10 @@ export function AgentLaunchCard({
   const blocked = (next: AgentPickerSurface) =>
     launchBlocked || (next === 'terminal' && Boolean(terminalBlocked))
   const launch = (next: AgentPickerSurface): void => {
-    if (disabled || blocked(next)) {
+    if (locked || blocked(next)) {
       return
     }
-    // The composer resolves pastes and pending files, then hands the text to onLaunch.
+    // The composer resolves pastes and pending files, then sends the captured launch its text.
     surface.current = next
     if (composer.current?.submit) {
       composer.current.submit()
@@ -194,28 +196,32 @@ export function AgentLaunchCard({
           <AgentLaunchPromptComposer
             entry={entry}
             composerRef={attachComposer}
-            disabled={disabled}
-            onLaunch={(prompt) => {
+            disabled={locked}
+            onUploadingChange={setUploading}
+            captureLaunch={() => {
               const current = getDraft()
-              return current && !blocked(surface.current)
-                ? onUse({
-                    ...acceptAgentPickerArguments(entry, current),
-                    surface: surface.current,
-                    ...(prompt ? { prompt } : {})
-                  })
-                : false
+              const chosen = surface.current
+              return (prompt) =>
+                current && !blocked(chosen)
+                  ? onUse({
+                      ...acceptAgentPickerArguments(entry, current),
+                      surface: chosen,
+                      ...(prompt ? { prompt } : {})
+                    })
+                  : false
             }}
           />
         </Suspense>
       </div>
       <div className="flex flex-wrap items-center gap-1 px-2 pb-2">
         <AgentLaunchModelButton
-          {...{ entry, draft, getDraft, disabled, onDraftChange }}
+          {...{ entry, draft, getDraft, onDraftChange }}
+          disabled={locked}
           onClosed={() => composer.current?.focus()}
         />
         <AgentLaunchSurfaceButtons
           {...{ entry, terminalBlocked }}
-          disabled={disabled || launchBlocked}
+          disabled={locked || launchBlocked}
           onLaunch={launch}
         />
       </div>

@@ -1,6 +1,7 @@
 import { isConsentDesktop } from './agent-cli-consent-desktop'
 import { SHARE_SCOPED } from '../../../../../shared/bots/sharing/bot-share-rpc-methods'
 import { defineMethod, type RpcContext } from '../../core'
+import { agentCliAutoUpdate } from '../../../construction/runtime-agent-cli-auto-update'
 import { hostIncarnationField } from '../../../hosts/runtime-status-fleet'
 import { readHostResources } from '../../../hosts/host-resources'
 import {
@@ -24,7 +25,7 @@ import { isWorkerFleetOn } from '../../../orchestration/federation/worker-fleet-
 import { readOwnComputerUse } from '../../../hosts/host-computer-use'
 
 export function receiptStatus(context: RpcContext) {
-  const token = isConsentDesktop(context) && context.runtime.agentCliAutoUpdate().loaded?.token()
+  const token = isConsentDesktop(context) && agentCliAutoUpdate(context.runtime).loaded?.token()
   return token ? { agentCliReceiptToken: token } : {}
 }
 

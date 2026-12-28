@@ -52,6 +52,8 @@ export type MobileNativeChatListHandle = {
   expectSentRow?: () => void
   /** That send failed, so no row is coming. */
   forgetSentRow?: () => void
+  /** The pinned send was answered: its row may leave the chat, as when it goes to the queue. */
+  sentRowAnswered?: () => void
 }
 
 export type MobileNativeChatTailFollow = {
@@ -63,6 +65,7 @@ export type MobileNativeChatTailFollow = {
     onPlaceRestored: (scope: string) => void
     pinnedTurn: () => boolean
     onSendPinned: () => void
+    onSentRowGone: (fromEnd: number) => void
   }
   showJumpToTail: boolean
   pinToTail: (event?: LayoutChangeEvent) => void
@@ -227,6 +230,15 @@ export function useMobileNativeChatTailFollow(args: {
     setFollowing(false)
   }, [clearUserScrollSettle, notePinned, pinned, setFollowing])
 
+  // Nothing is pinned any more, so a reader left at the end follows it again.
+  const onSentRowGone = useCallback(
+    (fromEnd: number) => {
+      onEndDistance(fromEnd, false)
+      pinned.release()
+    },
+    [onEndDistance, pinned]
+  )
+
   // Before Orca scrolls to a row the reader asked for, so new rows cannot pull it away.
   const releaseFollow = useCallback(() => {
     clearUserScrollSettle()
@@ -327,7 +339,8 @@ export function useMobileNativeChatTailFollow(args: {
       onEndDistance,
       onPlaceRestored,
       pinnedTurn: pinned.active,
-      onSendPinned
+      onSendPinned,
+      onSentRowGone
     },
     showJumpToTail,
     pinToTail,

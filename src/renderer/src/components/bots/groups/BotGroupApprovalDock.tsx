@@ -4,7 +4,7 @@ import { NativeChatApprovalCard } from '../../native-chat/prompts/NativeChatAppr
 import { NativeChatQuestionCard } from '../../native-chat/prompts/NativeChatQuestionCard'
 import { NativeChatStructuredQuestionCard } from '../../native-chat/prompts/NativeChatStructuredQuestionCard'
 import { chatApprovalFromJournal } from '../../../../../shared/native-chat/input/native-chat-interactive-prompt'
-import { sayNativeChatApprovalTranslated } from '../../native-chat/prompts/native-chat-interactive-prompt'
+import { sayNativeChatApprovalTranslated } from '@/i18n/native-chat-approval-localized-copy'
 import { agentSessionPromptQuestions } from '../../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import { formatAskAnswer } from '../../../../../shared/native-chat/input/questions/native-chat-ask-answer'
 import type { StructuredPromptItem } from '../../../../../shared/agent-session/view/structured-agent-session-message-projection'
@@ -54,11 +54,15 @@ export function BotGroupApprovalDock({
   const { members } = group
   const memberName = (botId: string): string | undefined =>
     bots.find((bot) => bot.id === botId)?.name
-  const waiting = members.filter((member) => {
-    const session = sessions.get(member.sessionId)
-    return Boolean(session?.prompts.length || session?.asyncQuestion)
-  })
   const answers = useBotGroupHeldAnswers(sessions, messages)
+  const waiting = members.filter(({ sessionId }) => {
+    const session = sessions.get(sessionId)
+    if (!session?.asyncQuestion) {
+      return Boolean(session?.prompts.length)
+    }
+    const { promptKey } = asyncQuestionCardKeys(session.asyncQuestion)
+    return session.prompts.length > 0 || !answers.recorded(sessionId, promptKey)
+  })
   const [selected, setSelected] = useState<string | null>(null)
   // A Needs you Open of one of this room's members replaces a member picked here.
   const linked = useBotLinkItemTarget((state) =>

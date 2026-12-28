@@ -20,9 +20,9 @@ type PreviewRead =
   | Exclude<VibeKanbanImportPreviewReply, { status: 'ok' }>
 
 function boardStatuses(context: RpcContext): { id: string; label: string }[] {
-  return (context.runtime.getUIState().workspaceStatuses ?? cloneDefaultWorkspaceStatuses()).map(
-    ({ id, label }) => ({ id, label })
-  )
+  return (
+    context.runtime.parts.commands.getUIState().workspaceStatuses ?? cloneDefaultWorkspaceStatuses()
+  ).map(({ id, label }) => ({ id, label }))
 }
 
 async function readPreview(

@@ -9,16 +9,16 @@ import { BrowserError } from '../../../browser/browser-error'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RpcContext } from '../../rpc/core'
 import { isAgentRpcCaller } from '../../rpc/callers/rpc-caller-identity'
-import { getBrowserHostLeaseRegistry } from '../../browser-host/leases/browser-host-lease-registry-instance'
 import { registerHandoffPage } from '../../../browser/cookies/handoff/browser-handoff-page-access'
 import { BROWSER_CLIENT_PAGE_LOAD_ON_HOST_RUNTIME_CAPABILITY } from '#shared/browser/runtime/browser-runtime-capabilities'
 import type { RuntimeBrowserClientPage } from './runtime-browser-page-registry'
 
-type LoadOnHostRuntime = Parameters<typeof getBrowserHostLeaseRegistry>[0] &
-  Pick<
-    OrcaRuntimeService,
-    'browserRpcRouting' | 'browserTabCreate' | 'browserCookieImport' | 'browserGoto' | 'getStatus'
-  >
+type LoadOnHostRuntime = {
+  parts: { browser: Pick<OrcaRuntimeService['parts']['browser'], 'hostLeases'> }
+} & Pick<
+  OrcaRuntimeService,
+  'browserRpcRouting' | 'browserTabCreate' | 'browserCookieImport' | 'browserGoto' | 'getStatus'
+>
 
 type TabCreateCaller = NonNullable<Parameters<OrcaRuntimeService['browserTabCreate']>[1]>
 
@@ -87,7 +87,7 @@ async function readClientPageOriginCookies(
   page: RuntimeBrowserClientPage,
   url: string
 ): Promise<unknown[] | null> {
-  const leases = getBrowserHostLeaseRegistry(runtime)
+  const leases = runtime.parts.browser.hostLeases
   try {
     const issued = leases.issueClientPageCommand(
       {

@@ -16,9 +16,9 @@ export function followAgentChanges(parts: RuntimeParts): void {
   const { inputs, service } = host
 
   // Subscribe before phone push and worker turn-stops so in-flight switches register synchronously.
-  agentTransitions.subscribe((change) => {
+  agentTransitions.subscribe((change, row) => {
     observeTerminalLimitResumes(parts.usageLimits.terminalUsageLimit, change)
-    parts.usageLimits.terminalUsageLimit.observe(change)
+    parts.usageLimits.terminalUsageLimit.observe(change, row)
   })
   agentTransitions.subscribeHostLists((change) =>
     phoneAlerts.terminalAgentPhonePush.observe(change)
@@ -35,7 +35,7 @@ export function followAgentChanges(parts: RuntimeParts): void {
   offerMailAtKimiTurnEnd(parts)
 
   const saveMovedWorkerSessions = watchMovedWorkerResumeSessions(
-    service,
+    workers,
     () => orchestration.openedDb
   )
   const saveWorkerSessions: typeof saveMovedWorkerSessions = (panes) => {

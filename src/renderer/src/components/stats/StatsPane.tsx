@@ -8,7 +8,6 @@ import { GrokUsagePane } from './GrokUsagePane'
 import { OpenCodeUsagePane } from './OpenCodeUsagePane'
 import { MuseUsagePane } from './MuseUsagePane'
 import { UsageOverviewPane } from './UsageOverviewPane'
-import { MonthlySpendCapsSection } from './MonthlySpendCapsSection'
 import {
   StatsHostCaption,
   StatsHostScope,
@@ -125,7 +124,14 @@ function UsageAnalyticsOptionIcon({ tab }: { tab: UsageTab }): React.JSX.Element
 const LOCAL_STATS_HOST: StatsHost = { target: { kind: 'local' }, name: null }
 
 /** Stats & Usage for the host picked in Settings; this computer when none is. */
-export function StatsPane({ host = LOCAL_STATS_HOST }: { host?: StatsHost }): React.JSX.Element {
+export function StatsPane({
+  host = LOCAL_STATS_HOST,
+  footer
+}: {
+  host?: StatsHost
+  /** Shown under the usage tabs; settings passes the monthly spend caps. */
+  footer?: React.ReactNode
+}): React.JSX.Element {
   return (
     <StatsHostScope host={host}>
       {(usageSupport, view) => (
@@ -134,6 +140,7 @@ export function StatsPane({ host = LOCAL_STATS_HOST }: { host?: StatsHost }): Re
           hostName={host.name}
           usageSupport={usageSupport}
           view={view}
+          footer={footer}
         />
       )}
     </StatsHostScope>
@@ -143,9 +150,11 @@ export function StatsPane({ host = LOCAL_STATS_HOST }: { host?: StatsHost }): Re
 function StatsPaneContent({
   hostName,
   usageSupport,
-  view
+  view,
+  footer
 }: {
   hostName: string | null
+  footer?: React.ReactNode
   usageSupport: StatsHostUsageSupport
   /** The store's view of this host; a new one (contact returned) reads it again. */
   view: number
@@ -280,7 +289,7 @@ function StatsPaneContent({
         </div>
       </div>
 
-      <MonthlySpendCapsSection />
+      {footer}
     </div>
   )
 }

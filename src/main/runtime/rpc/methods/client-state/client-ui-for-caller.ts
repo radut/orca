@@ -12,8 +12,7 @@ export function uiForCaller(
 ): PairedUiState & Pick<PersistedUIState, 'hideWorkspacesFromOtherDevices'> {
   const committedState: PersistedUIState = {
     ...state,
-    trustedOrcaHooks:
-      context.runtime.getCommittedTrustedOrcaHooks?.() ?? state.trustedOrcaHooks ?? {}
+    trustedOrcaHooks: context.runtime.parts.commands.getCommittedTrustedOrcaHooks()
   }
   const ui = omitPairingLocalUiFields(committedState)
   // Presence tells the phone this host shares the filter; older hosts omit it, preserving the phone's local value.

@@ -3,21 +3,26 @@ import type { TerminalViewportClient } from './terminal-stream-types'
 
 /** A reply the PTY must not get: one the agent's reply policy suppresses, a phone's without reply authority, or a desktop view's while the host pane or a phone answers (#9156). */
 export function isDroppedTerminalQueryReply(
-  runtime: Pick<
-    OrcaRuntimeService,
-    | 'getDriver'
-    | 'isHostPaneTerminalQueryOwner'
-    | 'isMobileTerminalQueryReplyAuthority'
-    | 'shouldForwardTerminalQueryReply'
-  >,
+  runtime: {
+    parts: {
+      views: Pick<
+        OrcaRuntimeService['parts']['views'],
+        | 'getDriver'
+        | 'isHostPaneTerminalQueryOwner'
+        | 'isMobileTerminalQueryReplyAuthority'
+        | 'shouldForwardTerminalQueryReply'
+      >
+    }
+  },
   ptyId: string,
   clientId: string,
   { client, text }: { client?: TerminalViewportClient; text?: string }
 ): boolean {
   const lacksAuthority =
     client?.type === 'mobile'
-      ? !runtime.isMobileTerminalQueryReplyAuthority(ptyId, clientId)
-      : runtime.isHostPaneTerminalQueryOwner(ptyId) || runtime.getDriver(ptyId).kind === 'mobile'
+      ? !runtime.parts.views.isMobileTerminalQueryReplyAuthority(ptyId, clientId)
+      : runtime.parts.views.isHostPaneTerminalQueryOwner(ptyId) ||
+        runtime.parts.views.getDriver(ptyId).kind === 'mobile'
   // Every remote reply obeys the per-agent policy the host's own panes apply.
-  return lacksAuthority || !runtime.shouldForwardTerminalQueryReply(ptyId, text ?? '')
+  return lacksAuthority || !runtime.parts.views.shouldForwardTerminalQueryReply(ptyId, text ?? '')
 }

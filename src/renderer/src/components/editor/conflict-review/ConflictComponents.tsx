@@ -1,4 +1,5 @@
 import React from 'react'
+import type { IPosition } from 'monaco-editor'
 import {
   ChevronDown,
   ChevronUp,
@@ -12,6 +13,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
+import { EditableMonacoContext } from '../monaco/editable-monaco-context'
 import type { ConflictReviewEntry } from '../../../../../shared/editor/views/editor-tab-view-types'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import type {
@@ -95,10 +97,13 @@ export function ConflictBanner({
   conflictNavigation?: {
     currentIndex: number | null
     total: number
-    onJump: (direction: ConflictNavigationDirection) => void
+    onJump: (direction: ConflictNavigationDirection, cursor?: IPosition | null) => void
   }
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const editor = React.useContext(EditableMonacoContext)?.editor
+  const jump = (direction: ConflictNavigationDirection): void =>
+    conflictNavigation?.onJump(direction, editor?.getPosition())
   const conflict = file.conflict
   if (!conflict) {
     return null
@@ -145,7 +150,7 @@ export function ConflictBanner({
                     'auto.components.editor.ConflictComponents.41d9af2e7a',
                     'Previous conflict'
                   )}
-                  onClick={() => conflictNavigation.onJump('previous')}
+                  onClick={() => jump('previous')}
                 >
                   <ChevronUp className="size-3.5" />
                 </Button>
@@ -164,7 +169,7 @@ export function ConflictBanner({
                     'auto.components.editor.ConflictComponents.9c2901ef8a',
                     'Next conflict'
                   )}
-                  onClick={() => conflictNavigation.onJump('next')}
+                  onClick={() => jump('next')}
                 >
                   <ChevronDown className="size-3.5" />
                 </Button>

@@ -34,7 +34,6 @@ import {
 } from './status-bar-usage-policy-sync'
 import { installAgentLoginSlots } from '../../runtime/agent-logins/agent-login-slot-registry'
 import { resolveLinkedClaudeUsage, resolveLinkedCodexUsage } from './linked-account-usage'
-import { linkedLoginSelection } from '../../agent-login-route/agent-login-selection-route'
 import { providerLiveUsageAccounts } from './provider-live-usage-accounts'
 import { readMiniMaxUsageConfig } from '../../minimax/minimax-usage-config'
 import { installWorkspaceAccountPinStore } from './workspace-account-pin'
@@ -246,16 +245,6 @@ export async function createProviderAccountServices(
       (target?.runtime === 'wsl' ? null : await resolveLinkedClaudeUsage()) ??
       claudeRuntimeAuth.prepareForRateLimitFetch(target)
   )
-  rateLimits.setSelectedHostClaudeAccountIdResolver(() => {
-    const settings = store.getSettings()
-    // A converted Claude is charged on the account its login file now holds.
-    return (
-      linkedLoginSelection('claude')?.accountId ??
-      settings.activeClaudeManagedAccountIdsByRuntime?.host ??
-      settings.activeClaudeManagedAccountId ??
-      null
-    )
-  })
   // Live statusLine usage avoids OAuth endpoint polling and its 429s.
   options.setClaudeStatusLineListener((event) => {
     rateLimits.ingestLiveClaudeRateLimits(event)

@@ -1,11 +1,11 @@
-// This host's "Needs you" list: the same waiting agents, Needs you items and access requests its phone badge counts.
+// This host's "Needs you" list: the waiting agents, Needs you items and access requests a person can answer.
 import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import type { ConnectorAccessRequest } from '#shared/connector-bot-access-contract'
 import type { NeedsYouHostEntry } from '#shared/needs-you/needs-you-queue'
 import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import type { BotItemRecord } from '../../bots/items/bot-items-schema'
 import type { BotItemListQuery } from '../../bots/items/bot-items-reads'
-import { latestOwnHostAgentRow, WaitingPanesTracker } from '../push/waiting-panes-tracker'
+import { latestOwnHostAgentRow, WaitingPanesTracker } from './waiting-panes-tracker'
 import { isHostListAgentPane } from '../terminal/records/pty-audience'
 import { botItemPaneKey } from '#shared/bots/chats/bot-notification-pane-keys'
 

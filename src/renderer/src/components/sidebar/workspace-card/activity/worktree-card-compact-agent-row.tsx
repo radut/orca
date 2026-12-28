@@ -28,7 +28,7 @@ import type { ProgramStatusPresentation } from '../../../../../../shared/program
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAgentRowMenuTrigger } from '../../workspace-actions/context-menu/agent-row-menu-target'
-import { useWorkerRowRunsOn } from '@/components/host-run-location/WorkerHostChip'
+import { useWorkerRowRunsOn } from '@/components/sidebar/workspace-card/activity/WorkerHostChip'
 import { TerminalLimitResumeBadge } from './TerminalLimitResumeBadge'
 
 function getCompactAgentPrimary(
@@ -196,13 +196,21 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const needsTime = agent.state === 'unverifiable' || agent.childRow?.detail?.kind === 'no-update'
   const clock = useNow(30_000, fixedNow === undefined && needsTime)
   const now = fixedNow ?? clock
-  const secondary = getCompactAgentSecondary(agent, now, hideIcon, stableMessage, presentation, t)
-  const { leadingText, trailingText } = getCompactAgentLineOrder(agent, primary, secondary, t)
+  const order = agent.childRow
+    ? null
+    : getCompactAgentLineOrder(
+        agent,
+        primary,
+        getCompactAgentSecondary(agent, now, hideIcon, stableMessage, presentation, t),
+        t
+      )
   const shownText = (text: string): string =>
     forkNamed && text === primary ? forkMarkedNameText(t, text) : text
   const shownNode = (text: string): React.ReactNode =>
     forkNamed && text === primary ? <ForkMarkedName name={text} /> : text
-  const rowTitle = `${shownText(leadingText)}${trailingText ? ` - ${shownText(trailingText)}` : ''}`
+  const rowTitle = order
+    ? `${shownText(order.leadingText)}${order.trailingText ? ` - ${shownText(order.trailingText)}` : ''}`
+    : undefined
   const model = agent.entry.model?.trim() ?? ''
   const runsOn = useWorkerRowRunsOn(agent)
   // The model is secondary to the name: always in the hover, inline only when the card asks for it.
@@ -247,16 +255,16 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
         {model}
       </span>
     ) : null
-  const line = (
+  const line = order && (
     <span
       className={cn('min-w-0 flex-1 truncate', modelChip && AGENT_ROW_TITLE_BESIDE_MODEL_CHIP)}
       title={sendTargetDisabledReason ? undefined : hoverTitle}
     >
-      <span className={leadClassName}>{shownNode(leadingText)}</span>
-      {trailingText && (
+      <span className={leadClassName}>{shownNode(order.leadingText)}</span>
+      {order.trailingText && (
         <span className={highlighted ? 'text-foreground/80' : 'text-muted-foreground'}>
           {' '}
-          - {shownNode(trailingText)}
+          - {shownNode(order.trailingText)}
         </span>
       )}
     </span>

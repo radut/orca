@@ -107,9 +107,9 @@ async function describeNativeChat(
     stop: async (dispatchId) => {
       await markChatMovedAway({ sessionId, providerSessionId: handle.nativeId, dispatchId })
       // The chat continues elsewhere: its tab here goes, on every client, so no one types into it.
-      await runtime
+      await runtime.parts.tabClose
         .closeMobileSessionTab(`id:${worktreeId}`, mobileChatTabId(sessionId), {
-          person: runtime.chatTabPerson(sessionId),
+          person: runtime.parts.chats.chatTabPerson(sessionId),
           reason: 'user'
         })
         .then((closed) => closed.refused && closed.refusalReason)
@@ -163,8 +163,8 @@ async function describeTerminalChat(
     name: null,
     options: null,
     stop: async () => {
-      const pane = runtime.resolveTerminalPane(paneKey, worktreeId)
-      await runtime.closeTerminal(pane.handle)
+      const pane = runtime.parts.queries.resolveTerminalPane(paneKey, worktreeId)
+      await runtime.parts.tabClose.closeTerminal(pane.handle)
     }
   }
 }

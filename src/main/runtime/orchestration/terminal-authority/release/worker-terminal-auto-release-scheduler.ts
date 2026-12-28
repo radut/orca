@@ -76,7 +76,9 @@ export class WorkerTerminalAutoReleaseScheduler {
         .getOrchestrationDb()
         .terminalAutoRelease.claimDueWorkerTerminalAutoReleases(
           Date.now(),
-          (resource) => this.runtime.isWorkerAgentInTurn(resource) || this.isHeldForStart(resource)
+          (resource) =>
+            this.runtime.parts.workers.isWorkerAgentInTurn(resource) ||
+            this.isHeldForStart(resource)
         )
       if (claimed > 0) {
         await reconcileRequestedWorkerTerminalReleases(this.runtime)
@@ -127,7 +129,7 @@ export class WorkerTerminalAutoReleaseScheduler {
         }
         const hold = this.startHolds.get(dispatchId)
         this.startHolds.delete(dispatchId)
-        if (hold?.deferred && !this.runtime.isWorkerAgentInTurn(hold.deferred)) {
+        if (hold?.deferred && !this.runtime.parts.workers.isWorkerAgentInTurn(hold.deferred)) {
           db.terminalAutoRelease.restartWorkerTerminalAutoRelease(hold.paneKey)
         }
       } catch (error) {
@@ -163,7 +165,7 @@ export class WorkerTerminalAutoReleaseScheduler {
       const claimed = this.runtime
         .getExistingOrchestrationDb()
         ?.terminalAutoRelease.claimWorkerTerminalsOverKeptLimit((resource) =>
-          this.runtime.isWorkerAgentInTurn(resource)
+          this.runtime.parts.workers.isWorkerAgentInTurn(resource)
         )
       if (claimed) {
         await reconcileRequestedWorkerTerminalReleases(this.runtime)

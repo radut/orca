@@ -44,16 +44,25 @@ it('types only at the Claude prompt, and closes only notices that offer nothing 
 it('keeps waiting while the pane shows only the launch line, then starts at the prompt', async () => {
   // Claude draws its prompt only after the first readiness wait has already settled.
   let waits = 0
+  const readTerminal = vi.fn(async () => ({
+    handle: 'term-claude',
+    status: 'running' as const,
+    nextCursor: '0',
+    source: 'screen' as const,
+    tail: waits > 1 ? PROMPT : ['$ claude --model opus'],
+    truncated: false
+  }))
+  const sendTerminal = vi.fn(async () => ({
+    handle: 'term-claude',
+    accepted: true,
+    bytesWritten: 0
+  }))
   const runtime = {
-    readTerminal: vi.fn(async () => ({
-      handle: 'term-claude',
-      status: 'running' as const,
-      nextCursor: '0',
-      source: 'screen' as const,
-      tail: waits > 1 ? PROMPT : ['$ claude --model opus'],
-      truncated: false
-    })),
-    sendTerminal: vi.fn(async () => ({ handle: 'term-claude', accepted: true, bytesWritten: 0 }))
+    parts: {
+      input: { sendTerminal, waitForTerminal: vi.fn() },
+      output: { subscribeToTerminalData: vi.fn(() => () => {}) },
+      queries: { readTerminal }
+    }
   }
   const wait = vi.fn(async () => {
     waits += 1
@@ -76,5 +85,5 @@ it('keeps waiting while the pane shows only the launch line, then starts at the 
   )
 
   expect(ready.satisfied).toBe(true)
-  expect(runtime.sendTerminal).not.toHaveBeenCalled()
+  expect(sendTerminal).not.toHaveBeenCalled()
 })

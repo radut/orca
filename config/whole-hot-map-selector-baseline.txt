@@ -24,7 +24,6 @@
 1 src/renderer/src/components/agent-cli-update/use-agent-cli-update-groups.ts:wildcard
 1 src/renderer/src/components/agent-cli-update/use-local-agent-cli-update-check.ts:wildcard
 1 src/renderer/src/components/agent/AgentInstallOffers.tsx:wildcard
-1 src/renderer/src/components/agent/AgentLaunchPromptComposer.tsx:wildcard
 3 src/renderer/src/components/agent/AgentSettingsDialog.tsx:wildcard
 1 src/renderer/src/components/native-chat/messages/actions/native-chat-terminal-fork-launch.ts:wildcard
 1 src/renderer/src/components/native-chat/messages/actions/native-chat-worktree-fork.ts:wildcard
@@ -155,7 +154,7 @@
 1 src/renderer/src/components/github-project/cells/ProjectCellIssueType.tsx:wildcard
 1 src/renderer/src/components/github/PRAssigneesPanel.tsx:wildcard
 1 src/renderer/src/components/github/github-duplicate-issue-candidates.ts:wildcard
-2 src/renderer/src/components/host-run-location/WorkerHostChip.tsx:wildcard
+2 src/renderer/src/components/sidebar/workspace-card/activity/WorkerHostChip.tsx:wildcard
 1 src/renderer/src/components/host-run-location/tab-group-hosts.ts:wildcard
 1 src/renderer/src/components/host-run-location/use-host-run-location.ts:wildcard
 1 src/renderer/src/components/integrations/source-control/source-control-preflight-card-status.ts:wildcard
@@ -426,8 +425,8 @@
 1 src/renderer/src/components/terminal-pane/pty-connection/attach/main-pane-attach-miss.ts:wildcard
 1 src/renderer/src/components/terminal-pane/pty-connection/emulation/native-windows-pane-policy.ts:wildcard
 1 src/renderer/src/components/terminal-pane/pty-connection/geometry/pane-windows-pty-model.ts:wildcard
-1 src/renderer/src/components/terminal-pane/pty-connection/notifications/agent-task-complete-notify.ts:wildcard
 1 src/renderer/src/components/terminal-pane/pty-connection/notifications/agent-task-complete-settings.ts:wildcard
+1 src/renderer/src/components/terminal-pane/pty-connection/notifications/terminal-bell-completion-arbitration.ts:wildcard
 1 src/renderer/src/components/terminal-pane/pty-connection/output/hidden-graphics-delivery.ts:wildcard
 1 src/renderer/src/components/terminal-pane/pty-connection/predictive-echo/remote-echo-settings-sync.ts:wildcard
 1 src/renderer/src/components/terminal-pane/pty-connection/spawn/main-pane-start-wait.ts:wildcard

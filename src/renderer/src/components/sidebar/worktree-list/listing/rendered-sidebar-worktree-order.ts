@@ -73,6 +73,7 @@ import {
   withoutRelayedWslCopies,
   type RelayedWslCopies
 } from '../../../../../../shared/remote-runtime/relay/relayed-wsl-listed-copies'
+import { sweepsSleepingMainWorktrees } from '#shared/workspace-view/workspace-row-filters'
 import type { WindowOwnershipLookup } from '../../../../../../shared/window-ownership/window-ownership-lookup'
 
 export function computeRenderedSidebarRows(
@@ -172,6 +173,10 @@ export function computeRenderedSidebarRows(
         worktreesByRepo,
         visibleWorktrees,
         filterRepoIds: effectiveFilterRepoIds,
+        sweepsSleepingMainWorktrees: sweepsSleepingMainWorktrees({
+          hideSleepingWorkspaces: !state.showSleepingWorkspaces,
+          alwaysShowDefaultBranchWorkspace: state.alwaysShowDefaultBranchWorkspace
+        }),
         hiddenProjects,
         pendingVmRepoIds: readHiddenVmCheckouts().repoIds
       })

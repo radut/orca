@@ -98,7 +98,7 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
         params.sessionIds,
         structuredCallerFor(ctx).callerKey,
         structuredAgentsReadBy(ctx, host.reads.knownAgentIds()),
-        (sessionIds) => ctx.runtime.projectVisibleStructuredAgentSessionTabs(sessionIds)
+        (sessionIds) => ctx.runtime.parts.chats.projectVisibleStructuredAgentSessionTabs(sessionIds)
       )
     }
   }),
@@ -111,7 +111,7 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: RestartLaunchSettledParams,
     handler: async (params, ctx) => {
-      const launch = ctx.runtime.structuredAgentSessionLaunchContinuation
+      const launch = ctx.runtime.parts.chats.structuredAgentSessionLaunchContinuation
       const caller = structuredCallerFor(ctx).callerKey
       if (params.until === 'taken') {
         const taken = await (ctx.caller?.kind === 'paired-device'

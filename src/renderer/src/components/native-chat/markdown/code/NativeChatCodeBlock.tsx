@@ -183,8 +183,8 @@ function NativeChatCodeFence({
       {language ? (
         <div
           className={cn(
-            'flex items-center justify-between px-3',
-            htmlDocument ? 'h-8.5 gap-2' : 'h-7.5'
+            'flex items-center justify-between gap-2 px-3',
+            htmlDocument ? 'h-8.5' : 'h-7.5'
           )}
         >
           {htmlDocument ? (
@@ -198,9 +198,9 @@ function NativeChatCodeFence({
               data-code-language={language}
               // Chrome, not the message's words: Find counts what the message says.
               data-native-chat-find-skip
-              className="min-w-0 font-sans text-xs text-chat-foreground-faint"
+              className="min-w-0 truncate font-sans text-xs text-chat-foreground-faint"
             >
-              <span className="truncate">{getCodeFenceLanguageLabel(language)}</span>
+              {getCodeFenceLanguageLabel(language)}
             </span>
           )}
           {code ? <div className="flex shrink-0 items-center gap-0.5">{actions}</div> : null}
@@ -212,7 +212,7 @@ function NativeChatCodeFence({
         data-native-chat-code-content
         hidden={sourceHidden}
         className={cn(
-          'scrollbar-sleek m-0 max-w-full font-mono text-chat-code text-chat-code-foreground',
+          'scrollbar-sleek m-0 max-w-full font-mono text-chat-code leading-[1.625] text-chat-code-foreground',
           wrapsLines ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : 'overflow-x-auto',
           // Margin, not padding: overflowing text scrolls under padding, so only a margin keeps it out from under the actions.
           htmlDocument
@@ -221,7 +221,7 @@ function NativeChatCodeFence({
                 foundUnderPreview ? 'border-t border-chat-code-border pt-3' : 'pt-0.5'
               )
             : language
-              ? 'px-3.5 pt-0.5 pb-3'
+              ? 'px-3 pt-0.5 pb-3'
               : cn('p-3 pr-1.5', shellGuess ? 'mr-24' : 'mr-17')
         )}
       >

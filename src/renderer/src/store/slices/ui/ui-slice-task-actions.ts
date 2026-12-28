@@ -19,7 +19,7 @@ import { getTaskPageRepoSourceContext } from '@/lib/work-items/task-repo-source-
 import { getGitHubLandingQuery } from '../../../../../shared/work-items/task-github-search'
 import { resolveVisibleTaskProvider } from '../../../../../shared/work-items/task-providers'
 import type { AppStoreGet, AppStoreSet } from '../../types'
-import { LOCAL_FLEET_VIEW } from '#shared/orchestration/fleet-dashboard/fleet-view-request'
+import { LOCAL_FLEET_VIEW } from './fleet-view-request'
 
 const LINEAR_TASK_PREFETCH_LIMIT = 36
 
@@ -88,10 +88,9 @@ export function createUiTaskActions(set: AppStoreSet, get: AppStoreGet): Partial
       set({ consumedGitHubOpenAct: act })
       return true
     },
-    newWorkspaceDraft: null,
     openTaskPage: (requested = {}, options = {}) => {
       if (!isMainWindow()) {
-        routeAppViewToMainWindow({ view: 'tasks' })
+        routeAppViewToMainWindow({ view: 'tasks', taskTarget: requested })
         return
       }
       // Every open of a GitHub item is the user's act, even of the item already shown.

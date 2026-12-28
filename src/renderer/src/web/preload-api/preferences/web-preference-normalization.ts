@@ -31,7 +31,7 @@ import { normalizeOsc52ClipboardDefaultOn } from '../../../../../shared/terminal
 import { normalizeTerminalCursorStyleDefault } from '../../../../../shared/terminal/appearance/terminal-cursor-style-settings'
 import { normalizeDisabledTuiAgents } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { normalizeUiLanguage } from '../../../../../shared/i18n/ui-language'
-import { migratePortugueseUiLanguageOnLoad } from '../../../../../shared/i18n/portuguese-ui-language-migration'
+import { migratePortugueseUiLanguageOnLoad } from '#shared/settings/portuguese-ui-language-migration'
 import { normalizeNewTabMenuLayout } from '../../../../../shared/new-tab-menu/new-tab-menu-layout'
 
 /** A browser-saved settings blob with each load-time migration applied. */
@@ -84,6 +84,9 @@ export function stripBrowserLocalRuntimeSettings(
     'terminalThemeDark',
     'terminalThemeLight',
     'terminalUseSeparateLightTheme',
+    'terminalScrollbackRows',
+    'terminalWordSeparator',
+    'terminalCopyTrimsGutter',
     'defaultWorktreeHostId',
     'terminalRemotePredictiveEcho',
     'terminalRemotePredictiveEchoStyle',

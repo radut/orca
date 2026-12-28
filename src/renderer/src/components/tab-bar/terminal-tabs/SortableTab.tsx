@@ -37,7 +37,7 @@ import { useNativeChatNamingFailure } from '../session-actions/use-native-chat-n
 import { ForkMarkedName } from '../../native-chat/fork/ForkMarkedName'
 import { forkMarkedNameText } from '../../native-chat/fork/fork-marked-name-text'
 import { TabShortcutDigitBadge } from '../strip/TabShortcutDigitBadge'
-import { ChatHeartbeatBadge } from '../../native-chat/heartbeat/ChatHeartbeatBadge'
+import { ChatHeartbeatBadge } from '../../chat-heartbeat/ChatHeartbeatBadge'
 import { ChatHeartbeatDialog } from '../../native-chat/heartbeat/ChatHeartbeatDialog'
 import {
   useChatHeartbeat,
@@ -353,9 +353,8 @@ export default function SortableTab({
           ) : (
             <TabHoverCard
               title={displayTitle}
-              showWhenUnclipped={identityDetail !== undefined}
               programNameIsProse={identityDetail !== undefined}
-              {...(fork && { description: fork.describeSource, showWhenUnclipped: true })}
+              description={fork?.describeSource}
               programName={
                 identityDetail ??
                 (tabAgent

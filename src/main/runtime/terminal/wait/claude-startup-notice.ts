@@ -1,10 +1,9 @@
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { RuntimeTerminalWait } from '#shared/terminal/runtime/runtime-terminal-contracts'
 import {
-  canDismissStartupNotice,
   dismissStartupNotices,
   waitForOutputOrDelay,
-  type AntigravityAnnouncementDismissRuntime
+  type LaunchTuiIdleRuntime
 } from './antigravity-announcement-dismiss'
 
 const CLAUDE_AGENTS: ReadonlySet<TuiAgent> = new Set(['claude', 'claude-agent-teams'])
@@ -46,7 +45,7 @@ export function showsClaudeComposer(screenLines: readonly string[]): boolean {
 /** A Claude worker's readiness, past any one-time notice, and only on a screen that shows Claude's
  *  prompt: a brief typed into any other screen would answer it, as Enter picking a menu option. */
 export async function waitPastClaudeStartupNotices(
-  runtime: Partial<AntigravityAnnouncementDismissRuntime>,
+  runtime: LaunchTuiIdleRuntime,
   handle: string,
   agent: TuiAgent,
   timeoutMs: number,
@@ -55,7 +54,7 @@ export async function waitPastClaudeStartupNotices(
 ): Promise<RuntimeTerminalWait> {
   const deadline = Date.now() + timeoutMs
   let result = await wait(timeoutMs)
-  if (!CLAUDE_AGENTS.has(agent) || !canDismissStartupNotice(runtime)) {
+  if (!CLAUDE_AGENTS.has(agent)) {
     return result
   }
   const ptyId = ptyIdOrNull(runtime, handle)
@@ -77,7 +76,7 @@ export async function waitPastClaudeStartupNotices(
       return ready
     }
     const screen = await Promise.resolve()
-      .then(() => runtime.readTerminal(handle, { screen: true }))
+      .then(() => runtime.parts.queries.readTerminal(handle, { screen: true }))
       .catch(() => null)
     // Only a rendered screen shows what is up now; a stream tail still holds closed dialogs' rows.
     if (!screen || screen.source !== 'screen' || showsClaudeComposer(screen.tail)) {
@@ -102,7 +101,7 @@ function hasClaudeDrawn(screenLines: readonly string[]): boolean {
 }
 
 async function waitForClaudeToDraw(
-  runtime: AntigravityAnnouncementDismissRuntime,
+  runtime: LaunchTuiIdleRuntime,
   ptyId: string | null,
   deadline: number,
   signal: AbortSignal | undefined
@@ -111,8 +110,12 @@ async function waitForClaudeToDraw(
   if (signal?.aborted || remainingMs <= 0) {
     return false
   }
-  await waitForOutputOrDelay(runtime, ptyId, Math.min(NOT_DRAWN_RECHECK_MS, remainingMs), signal)
-    .done
+  await waitForOutputOrDelay(
+    runtime.parts.output,
+    ptyId,
+    Math.min(NOT_DRAWN_RECHECK_MS, remainingMs),
+    signal
+  ).done
   return !signal?.aborted && deadline - Date.now() > 0
 }
 
@@ -124,7 +127,7 @@ function excerpt(lines: readonly string[]): string {
 }
 
 /** Only narrows the shell check and repaint wait; a pane whose PTY can't be named is still read. */
-function ptyIdOrNull(runtime: Partial<AntigravityAnnouncementDismissRuntime>, handle: string) {
+function ptyIdOrNull(runtime: LaunchTuiIdleRuntime, handle: string) {
   try {
     return runtime.getTerminalPtyIdForHandle?.(handle) ?? null
   } catch {

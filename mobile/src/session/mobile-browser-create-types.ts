@@ -7,7 +7,8 @@ export type MobileBrowserLoadFrom = {
 export type MobileCreateBrowser = (
   rawUrl?: string,
   profileId?: string,
-  loadFrom?: MobileBrowserLoadFrom
+  loadFrom?: MobileBrowserLoadFrom,
+  tappedLink?: boolean
 ) => Promise<boolean>
 
 /** The session's create-browser entry; `onBusy` hears when another page is still being created. */
@@ -17,5 +18,7 @@ export type MobileCreateBrowserRef = (
     onBusy?: (ready: Promise<boolean>) => void
     profileId?: string
     loadFrom?: MobileBrowserLoadFrom
+    /** A tapped link: its tab saves a way back to where it was tapped. */
+    tappedLink?: boolean
   }
 ) => Promise<boolean>

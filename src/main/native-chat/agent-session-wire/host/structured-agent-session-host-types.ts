@@ -90,6 +90,7 @@ type StructuredAgentSessionChildClose = {
   /** Retain the first Stop cause through all joined requests. */
   readonly cause: StopCause.StructuredAgentSessionStopCause
   readonly evictedBy?: StopCause.StructuredAgentSessionEvictedBy
+  onEvicted?: () => void
   /** Quit leftovers recover as crash state on next open. */
   readonly quit?: true
   /** Caller confirmed the child was idle before stopping it (idle sweep/release or idle quit). */

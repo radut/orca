@@ -37,11 +37,13 @@ export function mobileMarkdownFenceOf(
   key: number,
   {
     growing,
+    textScale,
     renderImage,
     renderVisual
   }: {
     growing: boolean
-    renderImage?: Parameters<typeof renderMobileMarkdownCarouselCode>[3]
+    textScale: number
+    renderImage?: Parameters<typeof renderMobileMarkdownCarouselCode>[4]
     /** Set only for an agent's reply in a chat: the one place a card block draws as a card. */
     renderVisual?: unknown
   },
@@ -63,6 +65,6 @@ export function mobileMarkdownFenceOf(
     )
   }
   return !growing && closed
-    ? renderMobileMarkdownCarouselCode(node.lang, node.value, key, renderImage)
+    ? renderMobileMarkdownCarouselCode(node.lang, node.value, key, textScale, renderImage)
     : null
 }

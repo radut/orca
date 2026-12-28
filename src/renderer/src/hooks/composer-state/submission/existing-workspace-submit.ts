@@ -86,8 +86,7 @@ export function useExistingWorkspaceSubmit(
     | 'multipleCreateReset'
   >
 ) {
-  const { clearNewWorkspaceDraft, isSubmissionCancelled, onCreated, persistDraft } =
-    groups.composerTargetStore
+  const { isSubmissionCancelled, onCreated } = groups.composerTargetStore
   const {
     folderTargetRequiresConnection,
     isProjectGroupTarget,
@@ -124,9 +123,6 @@ export function useExistingWorkspaceSubmit(
         disabledTuiAgents,
         note,
         onStarted: () => {
-          if (persistDraft) {
-            clearNewWorkspaceDraft()
-          }
           if (createMultiple) {
             resetForNextCreate()
           } else {
@@ -138,7 +134,6 @@ export function useExistingWorkspaceSubmit(
       setCreating(false)
     },
     [
-      clearNewWorkspaceDraft,
       createMultiple,
       disabledTuiAgents,
       folderTargetRequiresConnection,
@@ -147,7 +142,6 @@ export function useExistingWorkspaceSubmit(
       linkedWorkItem,
       note,
       onCreated,
-      persistDraft,
       resetForNextCreate,
       resolvePendingSmartGitHubSubmit,
       selectedRepoRequiresConnection,

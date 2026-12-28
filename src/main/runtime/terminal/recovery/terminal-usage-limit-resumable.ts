@@ -1,5 +1,6 @@
 import type { AgentPaneChange } from '../../../agent-hooks/observations/agent-transition-detector'
 import type { TerminalOutcomeEntry } from './terminal-outcome-tracking'
+import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { trackTerminalOutcome } from './terminal-outcome-tracking'
 import { scheduleUnmovedStopResume } from './terminal-limit-resume-plan'
 import { workspacePinnedOutcome } from './terminal-usage-limit-pinned'
@@ -29,8 +30,13 @@ export class ResumableTerminalUsageLimit extends TerminalUsageLimit {
     return pinned || super.handle(...args)
   }
 
-  override observe(change: AgentPaneChange, retry?: TerminalOutcomeEntry): void {
-    super.observe(change, retry)
+  override observe(
+    change: AgentPaneChange,
+    snapshot?: AgentStatusIpcPayload | null,
+    retry?: TerminalOutcomeEntry,
+    matched?: Parameters<TerminalUsageLimit['observe']>[3]
+  ): void {
+    super.observe(change, snapshot, retry, matched)
     const row = this.deps.resumes ? this.deps.readHookRow(change.paneKey) : null
     const pending = row ? this.awaitLimitSwitch(change.paneKey, row.stateStartedAt) : null
     void pending?.then((outcome) => scheduleUnmovedStopResume(this, change.paneKey, outcome))

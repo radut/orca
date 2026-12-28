@@ -16,7 +16,7 @@ export const CLIENT_JIRA_FILTER_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: null,
     handler: (_params, { runtime }) =>
-      normalizeJiraQuickFilterState(runtime.getUIState().jiraQuickFilterState)
+      normalizeJiraQuickFilterState(runtime.parts.commands.getUIState().jiraQuickFilterState)
   }),
   defineMethod({
     name: 'ui.setJiraQuickFilters',
@@ -26,7 +26,7 @@ export const CLIENT_JIRA_FILTER_METHODS = [
     params: JiraQuickFilterStateParam,
     handler: (params, { runtime }) => {
       const state = normalizeJiraQuickFilterState(params)
-      runtime.updateUIState({ jiraQuickFilterState: state })
+      runtime.parts.commands.updateUIState({ jiraQuickFilterState: state })
       return state
     }
   }),
@@ -37,7 +37,7 @@ export const CLIENT_JIRA_FILTER_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: null,
     handler: (_params, { runtime }) =>
-      normalizeJiraSavedFilterState(runtime.getUIState().jiraSavedFilterState)
+      normalizeJiraSavedFilterState(runtime.parts.commands.getUIState().jiraSavedFilterState)
   }),
   defineMethod({
     name: 'ui.mutateJiraSavedFilters',
@@ -46,8 +46,11 @@ export const CLIENT_JIRA_FILTER_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: JiraSavedFilterMutationParam,
     handler: (params, { runtime }) => {
-      const state = mutateJiraSavedFilterState(runtime.getUIState().jiraSavedFilterState, params)
-      runtime.updateUIState({ jiraSavedFilterState: state })
+      const state = mutateJiraSavedFilterState(
+        runtime.parts.commands.getUIState().jiraSavedFilterState,
+        params
+      )
+      runtime.parts.commands.updateUIState({ jiraSavedFilterState: state })
       return state
     }
   })

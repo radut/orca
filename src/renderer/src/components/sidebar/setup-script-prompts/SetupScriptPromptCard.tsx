@@ -13,7 +13,7 @@ import {
 import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
 import { buildImportedHookSettings } from '#shared/workspace-setup/setup-script-import-hook-settings'
 import type { SetupScriptImportCandidate } from '../../../../../shared/workspace-setup/setup-script-imports'
-import { buildSetupScriptPromptActionTelemetry } from '../../../../../shared/workspace-setup/setup-script-telemetry'
+import { buildSetupScriptPromptActionTelemetry } from '#shared/telemetry/setup-script-telemetry'
 import { showSavedInProjectSettingsToast } from './SetupScriptPromptToast'
 import { openSetupScriptSettings } from './open-setup-script-settings'
 import { trackSetupScriptPromptExposure } from './setup-script-prompt-exposure-telemetry'

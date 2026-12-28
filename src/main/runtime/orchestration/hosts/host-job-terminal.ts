@@ -106,13 +106,13 @@ async function tailOrPreview(
 function localCalls(runtime: OrcaRuntimeService): JobTerminalCalls {
   return {
     create: async ({ worktree, command, title, jobId }) => {
-      const created = await runtime.dedupeTerminalCreate(
+      const created = await runtime.parts.launches.dedupeTerminalCreate(
         LOCAL_JOB_CLIENT,
         worktree,
         jobId,
         true,
         (selector, preAllocatedHandle) =>
-          runtime.createTerminal(selector, {
+          runtime.parts.launches.createTerminal(selector, {
             title,
             env: JOB_SHELL_ENV,
             ...(preAllocatedHandle ? { preAllocatedHandle } : {})
@@ -121,7 +121,7 @@ function localCalls(runtime: OrcaRuntimeService): JobTerminalCalls {
       madeByThisCall(created, 'this host')
       const { handle } = created
       sentLine(
-        await runtime.sendTerminal(
+        await runtime.parts.input.sendTerminal(
           handle,
           { text: command, enter: true },
           { inputKind: 'orchestration' }
@@ -130,11 +130,11 @@ function localCalls(runtime: OrcaRuntimeService): JobTerminalCalls {
       return handle
     },
     waitExit: async (handle, timeoutMs) =>
-      exitOf(await runtime.waitForTerminal(handle, { condition: 'exit', timeoutMs })),
+      exitOf(await runtime.parts.input.waitForTerminal(handle, { condition: 'exit', timeoutMs })),
     tail: (handle, lines) =>
       tailOrPreview(
-        async () => tailOf(await runtime.readTerminal(handle, { limit: lines })),
-        () => runtime.showTerminal(handle),
+        async () => tailOf(await runtime.parts.queries.readTerminal(handle, { limit: lines })),
+        () => runtime.parts.queries.showTerminal(handle),
         lines
       ),
     incarnation: async () => readHostIncarnation()

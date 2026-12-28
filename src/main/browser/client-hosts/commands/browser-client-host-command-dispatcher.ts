@@ -1,12 +1,12 @@
 import type {
   BrowserClientHostCommandEvent,
   BrowserClientHostLeaseAuthority
-} from '../../../../shared/browser/client-hosting/browser-client-host-protocol'
+} from '#shared/browser/client-hosting/browser-client-host-protocol'
 import {
   BROWSER_CLIENT_COOKIE_HANDOFF_METHOD,
   BrowserClientAutomationResult as CommandResultSchema,
   type BrowserClientAutomationResult as BrowserClientHostCommandResult
-} from '../../../../shared/browser/client-hosting/browser-client-automation-protocol'
+} from '#shared/browser/client-hosting/browser-client-automation-protocol'
 import {
   assertBrowserClientHostCommandAuthority,
   snapshotBrowserClientHostLeaseAuthority

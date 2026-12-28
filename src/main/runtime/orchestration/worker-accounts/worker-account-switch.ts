@@ -15,8 +15,8 @@ import { putWorkerAccountGrant, readStoredGrant } from './worker-account-grant-s
 
 type SwitchRuntime = {
   getOrchestrationDb: () => OrchestrationDb
-  closeTerminal: (handle: string) => Promise<unknown>
   parts: {
+    tabClose: { closeTerminal: (handle: string) => Promise<unknown> }
     recovery: {
       resumeWorkerOnSwitchedAccount: (
         dispatchId: string,
@@ -112,7 +112,7 @@ async function switchOnce(
       .run(JSON.stringify(switchTo), params.dispatchId)
     // Its agent ended before the resume; the shell left behind belongs to nobody now.
     if (oldHandle) {
-      await runtime.closeTerminal(oldHandle).catch(() => undefined)
+      await runtime.parts.tabClose.closeTerminal(oldHandle).catch(() => undefined)
     }
   }
   return { state }

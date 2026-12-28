@@ -3,6 +3,7 @@
 import { paneIdentityKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import type { WorkerAccountGrantRefValue } from '#shared/orchestration/worker-accounts/worker-account-grant'
 import { continueResumedWorker } from './resumed-worker-continue'
+import { noteQuestionEdge } from '../../db/messages/question-edges'
 import type { TerminalWorkerRestartResumeDeps } from './restart-resume-deps'
 import {
   isWorkerRestartResumeOpen,
@@ -275,16 +276,14 @@ export abstract class RestartResumeHolds {
       this.resumed.add(dispatchId)
     }
     worker.settled?.(true)
-    if (worker.skipContinue) {
-      if (worker.claim.presence !== 'working') {
-        this.deps.decideHeldRest(dispatchId)
-      }
-      return true
-    }
     // A worker at rest or at a prompt was waiting already; only a cut turn is asked to go on.
     if (worker.claim.presence !== 'working') {
       // The restart's own pass skipped it while resuming: a report a wait held back goes out now.
       this.deps.decideHeldRest(dispatchId)
+      noteQuestionEdge({ kind: 'dispatch', id: dispatchId })
+      return true
+    }
+    if (worker.skipContinue) {
       return true
     }
     await continueResumedWorker(this.deps, {

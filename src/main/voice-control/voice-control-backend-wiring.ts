@@ -56,7 +56,7 @@ export function createVoiceControlBackendFactory(args: {
         db,
         runtime: {
           sendTerminalAgentPrompt: (handle, prompt, options) =>
-            runtime.sendTerminalAgentPrompt(handle, prompt, options),
+            runtime.parts.input.sendTerminalAgentPrompt(handle, prompt, options),
           getNestedWorkerMaxDepth: () => runtime.getNestedWorkerMaxDepth(),
           isTerminalRunningAgent: (handle) => runtime.isTerminalRunningAgent(handle),
           getTerminalOrchestrationCliCommand: (handle) =>
@@ -70,7 +70,7 @@ export function createVoiceControlBackendFactory(args: {
         getOrchestrationCliCommand: (handle) =>
           runtime.getTerminalOrchestrationCliTarget(handle).cliCommand,
         launchAgentTerminal: (opts) =>
-          runtime.launchAgentTerminal(`id:${opts.worktreeId}`, {
+          runtime.parts.launches.launchAgentTerminal(`id:${opts.worktreeId}`, {
             agent: opts.agent,
             prompt: opts.prompt,
             title: opts.title,

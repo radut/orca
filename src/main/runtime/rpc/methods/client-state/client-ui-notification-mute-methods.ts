@@ -28,10 +28,13 @@ export const CLIENT_UI_NOTIFICATION_MUTE_METHODS = [
     callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: UiSetWorkspaceNotificationMuted,
     handler: ({ worktreeId, muted }, context) => {
-      const current = context.runtime.getUIState().notificationsMutedByWorktree
+      const current = context.runtime.parts.commands.getUIState().notificationsMutedByWorktree
       const notificationsMutedByWorktree = withMuted(current, worktreeId, muted)
       return {
-        ui: uiForCaller(context.runtime.updateUIState({ notificationsMutedByWorktree }), context)
+        ui: uiForCaller(
+          context.runtime.parts.commands.updateUIState({ notificationsMutedByWorktree }),
+          context
+        )
       }
     }
   }),
@@ -42,10 +45,13 @@ export const CLIENT_UI_NOTIFICATION_MUTE_METHODS = [
     callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: UiSetTabNotificationMuted,
     handler: ({ tabId, muted }, context) => {
-      const current = context.runtime.getUIState().notificationsMutedByTabId
+      const current = context.runtime.parts.commands.getUIState().notificationsMutedByTabId
       const notificationsMutedByTabId = withMuted(current, tabId, muted)
       return {
-        ui: uiForCaller(context.runtime.updateUIState({ notificationsMutedByTabId }), context)
+        ui: uiForCaller(
+          context.runtime.parts.commands.updateUIState({ notificationsMutedByTabId }),
+          context
+        )
       }
     }
   })

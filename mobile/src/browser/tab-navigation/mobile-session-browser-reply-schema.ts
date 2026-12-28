@@ -4,6 +4,7 @@ import { salvagedOptional, salvagingArray } from '../../../../src/shared/validat
 // Require the reply object; browserPageId is only a guarded optional focus hint.
 export const browserTabCreatedSchema = z.looseObject({
   browserPageId: salvagedOptional('browserPageId', z.string()),
+  homePageUsed: salvagedOptional('homePageUsed', z.boolean()),
   // Load here: how many of the desktop's cookies the page took; null when none could be copied.
   cookiesCopied: salvagedOptional('cookiesCopied', z.number().nullable())
 })

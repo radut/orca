@@ -1,4 +1,5 @@
-import { notShared } from '../../core'
+import { notShared, type RpcContext } from '../../core'
+import { isHostOwnPhone } from '../../callers/host-own-phone'
 import { isAgentRpcCaller } from '../../callers/rpc-caller-identity'
 import { isBrowserEngineSidecarLaunch } from '../../callers/browser-engine-sidecar-launch'
 import { BrowserError } from '../../../../browser/browser-error'
@@ -12,6 +13,22 @@ import {
   BrowserTabCreateParams
 } from '../../../../../shared/rpc-contract/browser/browser-tab-create-params'
 
+function directPhoneHomePage(context: RpcContext): string | undefined {
+  const { caller, callerScope, pairedDeviceId } = context
+  if (
+    callerScope?.kind !== 'mobile' ||
+    callerScope.delegated ||
+    !isHostOwnPhone(context) ||
+    caller?.kind !== 'paired-device' ||
+    caller.agent ||
+    caller.deviceId !== pairedDeviceId ||
+    context.runtime.servesWithoutWindow()
+  ) {
+    return undefined
+  }
+  return context.runtime.parts.commands.clientUi.readBrowserHomePage()
+}
+
 export const BROWSER_TAB_LIFECYCLE_METHODS = [
   defineLayoutWriteMethod({
     name: 'browser.tabCreate',
@@ -21,7 +38,7 @@ export const BROWSER_TAB_LIFECYCLE_METHODS = [
       teammate: { class: 'scoped', hostWindow: 'clientPlacement' }
     },
     params: BrowserTabCreateParams,
-    handler: async (params, context) => {
+    handler: async ({ useHomePage, ...params }, context) => {
       const { runtime, caller, pairedDeviceId, clientKind, signal, callerScope } = context
       const tabCaller = {
         ...(pairedDeviceId ? { pairedDeviceId } : {}),
@@ -35,9 +52,18 @@ export const BROWSER_TAB_LIFECYCLE_METHODS = [
       if (params.isolatedSession && !isBrowserEngineSidecarLaunch()) {
         throw new BrowserError('forbidden', 'Only Load here opens a page in its own jar.')
       }
-      return cookiesFromPage
-        ? loadClientPageOnHost(runtime, { ...params, cookiesFromPage }, tabCaller, context)
-        : runtime.browserTabCreate(params, tabCaller)
+      if (cookiesFromPage) {
+        return loadClientPageOnHost(runtime, { ...params, cookiesFromPage }, tabCaller, context)
+      }
+      const homePage =
+        useHomePage && params.url === 'about:blank' && !params.placement
+          ? directPhoneHomePage(context)
+          : undefined
+      const tab = await runtime.browserTabCreate(
+        homePage ? { ...params, url: homePage } : params,
+        tabCaller
+      )
+      return homePage ? { ...tab, homePageUsed: true } : tab
     }
   }),
   defineLayoutWriteMethod({

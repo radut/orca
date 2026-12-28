@@ -215,7 +215,7 @@ export class ChatHeartbeatsPart implements ChatHeartbeats {
   ): Promise<'sent' | 'refused' | 'withheld'> {
     if (place.kind === 'terminal') {
       const sent = await sendRestartContinuePrompt(
-        this.deps.host.service,
+        this.deps.host.service.parts.input,
         place.handle,
         message,
         randomUUID()

@@ -19,7 +19,9 @@ export function shortBranch(branch: string | null | undefined): string | null {
   return branch ? branch.replace(/^refs\/heads\//, '') : null
 }
 
-function workspaceView(worktree: RuntimeWorktreeRecord) {
+function workspaceView(
+  worktree: Pick<RuntimeWorktreeRecord, 'id' | 'displayName' | 'repoId' | 'path' | 'branch'>
+) {
   return {
     id: worktree.id,
     name: worktree.displayName,
@@ -47,7 +49,7 @@ export function registerOrcaMcpWorkspaceStatusTool(server: McpServer, hosts: Orc
       const client = await hosts.client(host)
       const selector = `id:${workspace}`
       const [shown, ps] = await Promise.all([
-        client.call<{ worktree: RuntimeWorktreeRecord }>(
+        client.call(
           'worktree.show',
           { worktree: selector, matchFolderWorkspaces: true },
           { signal }
@@ -147,7 +149,7 @@ export function registerOrcaMcpCreateWorkspaceTool(server: McpServer, hosts: Orc
       return json({
         workspace: workspaceView(result.worktree),
         ...(result.warning ? { warning: result.warning } : {}),
-        ...(result.warnings.length ? { warnings: result.warnings.map((w) => w.message) } : {})
+        ...(result.warnings?.length ? { warnings: result.warnings.map((w) => w.message) } : {})
       })
     })
   )

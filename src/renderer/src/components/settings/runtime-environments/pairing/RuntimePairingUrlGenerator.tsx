@@ -55,6 +55,7 @@ export function RuntimePairingUrlGenerator({
   const [generatedAddress, setGeneratedAddress] = useState<string | null>(
     runtimePairingLinkCache.generatedAddress
   )
+  const [generatedReach, setGeneratedReach] = useState(runtimePairingLinkCache.generatedReach)
   const [runtimePairingUrl, setRuntimePairingUrl] = useState<string | null>(
     runtimePairingLinkCache.runtimePairingUrl
   )
@@ -148,12 +149,14 @@ export function RuntimePairingUrlGenerator({
       setWebClientUrl(null)
       setRuntimePairingDeviceId(null)
       setGeneratedAddress(null)
+      setGeneratedReach(null)
       setExpiresAt(null)
     }
   }
 
   const generateRuntimePairingUrl = async (): Promise<void> => {
     const address = selectedAddress.trim()
+    const reach = runtimePairingReachForIntent(intent)
     runtimePairingLinkCache.selectedAddress = address
     setSelectedAddress(address)
     if (intent === 'custom') {
@@ -165,7 +168,7 @@ export function RuntimePairingUrlGenerator({
         address,
         rotate: true,
         // Send declared reach with the address; loopback alone cannot distinguish local-only intent from a tunnel frontend.
-        reach: runtimePairingReachForIntent(intent)
+        reach
       })
       if (!result.available) {
         clearGeneratedUrls()
@@ -183,6 +186,7 @@ export function RuntimePairingUrlGenerator({
       }
       cacheGeneratedRuntimePairingLink({
         address,
+        reach,
         pairingUrl: result.pairingUrl,
         webClientUrl: result.webClientUrl,
         deviceId: result.deviceId,
@@ -193,6 +197,7 @@ export function RuntimePairingUrlGenerator({
         setWebClientUrl(result.webClientUrl)
         setRuntimePairingDeviceId(result.deviceId)
         setGeneratedAddress(address)
+        setGeneratedReach(reach)
         setExpiresAt(result.expiresAt ?? null)
       }
       await loadRuntimeAccessGrants()
@@ -377,6 +382,7 @@ export function RuntimePairingUrlGenerator({
           runtimePairingUrl={runtimePairingUrl}
           copiedTarget={copiedTarget}
           generatedAddress={generatedAddress}
+          generatedReach={generatedReach}
           grantRemoved={grantStatus === 'removed'}
           linkExpiry={linkExpiry}
           onIntentChange={updateIntent}

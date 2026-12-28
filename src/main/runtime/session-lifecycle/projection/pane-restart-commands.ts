@@ -1,4 +1,6 @@
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
+import type { SleepingAgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-resume'
+import { recordLaunchConfigForStatus } from '#shared/agent-session/lifecycle/resume/agent-resume-record-from-status'
 import { localAgentHostPlatform } from '#shared/agent-launch/startup/agent-launch-runtime'
 import { physicalWorkspaceOf } from '#shared/workspace/identity/person-workspace-key'
 import type { TerminalLaunches } from '../../terminal/launch/terminal-launches-contract'
@@ -12,6 +14,7 @@ type LaunchScope = Awaited<ReturnType<WorkspaceLookups['resolveTerminalWorkspace
 
 export type PaneRestartCommandsHost = {
   getStore(): RuntimeStore | null
+  getSavedRecord(pty: RuntimePtyWorktreeRecord): SleepingAgentSessionRecord | undefined
   resolveLaunchScope(
     ...scope: Parameters<WorkspaceLookups['resolveTerminalWorkspaceLaunchScope']>
   ): Promise<LaunchScope>
@@ -55,11 +58,22 @@ export class PaneRestartCommands {
         if (exact && workspace.connectionId) {
           return null
         }
+        // The pane may hold a later launch than the one that ran this conversation.
+        const paneConfig =
+          (pty.launchConfig &&
+            pty.launchEvidence?.kind === 'held' &&
+            recordLaunchConfigForStatus(this.host.getSavedRecord(pty), {
+              agentType: session.agent,
+              providerSession: providerSession ?? undefined
+            })) ||
+          pty.launchConfig ||
+          null
+        const paneLaunch = { launchConfig: paneConfig, launchAgent: pty.launchAgent }
         return providerSession
           ? this.host.resolveResumeCommand(workspace, {
               ...session,
               providerSession,
-              launchConfig: paneRestartLaunchConfig(session, pty)
+              launchConfig: paneRestartLaunchConfig(session, paneLaunch)
             })
           : ((store &&
               resolveRecordedFreshAntigravityRestartCommand(
@@ -72,7 +86,7 @@ export class PaneRestartCommands {
                 agent: session.agent,
                 // A chat's own Start new keeps its recorded command, arguments and env, as the window's does.
                 ...(session.keepLaunchModel
-                  ? { recordedLaunch: paneRestartLaunchConfig(session, pty) }
+                  ? { recordedLaunch: paneRestartLaunchConfig(session, paneLaunch) }
                   : {})
               }))
       })

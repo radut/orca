@@ -28,10 +28,12 @@ import { wireStructuredAgentSessionQueuedMessages as wireQueuedMessages } from '
 import * as sessionLogger from './structured-agent-session-logger'
 import { createStructuredAgentSessionWorkspaceSleeper } from '../termination/structured-agent-session-workspace-sleep'
 import { assessUpdateChats } from '../termination/structured-agent-session-update'
+import { rewindCheckpointsAsMovedChat } from '../../checkpoints/rewind-checkpoint-moved-chat'
 import { startingSessionIds as startingIds } from './structured-agent-session-starting-ids'
 import { createStructuredAgentSessionRewindCheckpoints as createCheckpoints } from '../../checkpoints/rewind-checkpoint-host'
 
 import { moveAccount, type AccountMove } from './structured-agent-session-manual-account-move'
+import { firstStartFellBackToAsk } from '../startup/structured-agent-session-refused-auto-fallback'
 
 /** Callers use `reads`, `tabs`, `queued` and `mutations` directly; only private collaborators are forwarded. */
 export class StructuredAgentSessionHost {
@@ -75,7 +77,10 @@ export class StructuredAgentSessionHost {
   private readonly conversationDelivery: conversation.StructuredAgentSessionConversationDelivery
   readonly eventRecovery: EventRecovery
   private readonly background: Background
-  private readonly checkpoints = createCheckpoints(() => this.collaborators())
+  private readonly checkpoints = rewindCheckpointsAsMovedChat(
+    createCheckpoints(() => this.collaborators()),
+    (sessionId) => this.deps.store.getRecord(sessionId)
+  )
   readonly restartResume: ReturnType<typeof resume.createStructuredAgentSessionRestartResume>
 
   readonly usageLimitContinue: ReturnType<typeof usageLimit.start>
@@ -161,6 +166,8 @@ export class StructuredAgentSessionHost {
   private now = (): number => this.deps.now?.() ?? Date.now()
 
   hasSession = (sessionId: string): boolean => this.sessions.has(sessionId)
+  firstStartFellBackToAsk = (sessionId: string): boolean =>
+    firstStartFellBackToAsk(this.sessions.get(sessionId) ?? null)
   loadedSessionIds = this.sessions.loadedSessionIds
   startingSessionIds = (): string[] => startingIds(this.runtimeState)
   chatSessionCount = (): number => this.runtimeState.startFlights.countWith(this.loadedSessionIds())

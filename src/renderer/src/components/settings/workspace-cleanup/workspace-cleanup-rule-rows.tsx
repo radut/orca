@@ -275,6 +275,7 @@ function InactiveRuleOptions({
         suffix={t('components.settings.workspaceCleanup.rules.days', 'days')}
         disabled={disabled}
         onChange={(afterDays) => setInactive({ afterDays })}
+        saveOnWindowClose={false}
       />
       <SettingsRow
         label={t('components.settings.workspaceCleanup.rules.then', 'Then')}

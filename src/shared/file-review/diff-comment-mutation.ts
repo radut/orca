@@ -5,7 +5,7 @@ import {
   stableJson,
   type DiffCommentDeliverySnapshot
 } from './diff-comment-delivery-match'
-import { withAlso, withoutPrimaryFinding } from '../ai-review/ai-review-note-merge'
+import { withAlso, withoutPrimaryFinding } from './ai-review-note-merge'
 import {
   applyDeliveredSnapshots,
   contributionKey,

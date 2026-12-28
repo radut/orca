@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import type { RuntimeClientEvent } from '../../../../shared/remote-runtime/session-graph/runtime-client-events'
+import type { RuntimeClientEvent } from '#shared/remote-runtime/session-graph/runtime-client-events'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { installCustomAcpAgentSettings } from '../../../acp/custom/custom-acp-agent-registry'
 

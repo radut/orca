@@ -21,6 +21,8 @@ export type WorkerStartInput = z.infer<typeof WorkerStartParams> & {
   inheritedLaunchPreferences?: boolean
   /** Set internally when `worktree` was defaulted from `--retry-of`, never supplied by callers. */
   inheritedWorktree?: boolean
+  /** Set internally when `forQuestion` is the caller's only open question, never supplied by callers. */
+  questionInferred?: boolean
   /** Set internally once `resumeFrom` restored the archive into this start's worktree. */
   archivedResume?: ArchivedWorkerResume
   /** Set internally for an attached tester or reviewer: its role's git guard and own directories. */

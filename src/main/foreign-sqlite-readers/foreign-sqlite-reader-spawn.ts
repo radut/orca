@@ -29,6 +29,7 @@ import type {
 } from './foreign-sqlite-reader-protocol'
 import type { CodexStateDbBackfillRead } from './codex-state-db-backfill-result'
 import type { SiteCookieSourceRead } from './browser-site-cookie-source-result'
+import type { HermesSubagentsQuery, HermesSubagentsReadResult } from './hermes-subagents-result'
 import {
   parseVibeKanbanSnapshotRead,
   vibeKanbanSnapshotReadFailure,
@@ -177,4 +178,10 @@ export function readOpenCodeBinderSessions(
   cursor: OpenCodeSessionCursor
 ): Promise<BinderSessionRow[]> {
   return sharedClient.readOpenCodeBinderSessions(dbPath, cursor)
+}
+
+export function readHermesSubagentsFromWorker(
+  query: HermesSubagentsQuery
+): Promise<HermesSubagentsReadResult> {
+  return sharedClient.readHermesSubagents(query)
 }

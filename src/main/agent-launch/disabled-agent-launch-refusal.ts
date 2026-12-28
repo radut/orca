@@ -1,5 +1,5 @@
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
-import { isTuiAgentEnabled } from '../../shared/agent-launch/catalog/tui-agent-selection'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { isTuiAgentEnabled } from '#shared/agent-launch/catalog/tui-agent-selection'
 import { OrchestrationError } from '../runtime/orchestration/orchestration-error'
 import { assertManagedAgentAllowed } from '../orca-profiles/managed-policy/managed-runtime-policy'
 

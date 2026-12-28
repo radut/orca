@@ -35,14 +35,6 @@ export type InFlightTerminalSwitch = {
 
 type SwitchArgs = Parameters<typeof runTerminalSwitch>[0]
 
-function waiterExclusions(
-  standing: NonNullable<SwitchArgs['adapter']['standing']>,
-  refused: SwitchArgs['limit']['refused'],
-  startedAt: number
-) {
-  return refused?.length ? standing(refused, startedAt) : new Set<string | null>()
-}
-
 const isKnownHost = (agy: boolean, host: string | null) =>
   !agy || (!!host && host !== UNNAMED_LOGIN && !host.startsWith('auth:'))
 
@@ -119,12 +111,11 @@ async function joinOrRunTerminalSwitch(
         ) {
           continue
         }
-        const other = value.reasons[0]?.cut.cut.refused
+        const { excluded } = inFlight
         const standing = adapter.standing
-        if (other && standing) {
-          const excluded = (inFlight.excluded ??= standing(other, inFlight.startedAt))
-          const mine = waiterExclusions(standing, limit.refused, inFlight.startedAt)
-          if (!excluded.isSubsetOf(mine)) {
+        if (excluded?.size && standing) {
+          const mine = limit.refused?.length && standing(limit.refused, inFlight.startedAt)
+          if (!mine || !excluded.isSubsetOf(mine)) {
             // Waiting for another message's exclusions doesn't consume our retry.
             attempt--
             continue
@@ -165,6 +156,7 @@ async function joinOrRunTerminalSwitch(
             onwardAccount: host!
           }
         : { ...legacy, onward: undefined, onwardAccount: undefined }
+    const excluded = limit.refused?.length ? adapter.standing?.(limit.refused, now) : undefined
     const promise = runTerminalSwitch({
       ...args,
       ...switchInput,
@@ -172,7 +164,8 @@ async function joinOrRunTerminalSwitch(
       // A workspace pinned while the switch prepares must not move the selection under its pane.
       isCurrent: () => active && isCurrent() && !workspaceRunsOwnAccount(provider, pane.pty)
     })
-    shared?.set(provider, { startedAt: now, account: host, group: limit.group, spentHost, promise })
+    const { group } = limit
+    shared?.set(provider, { startedAt: now, account: host, group, spentHost, promise, excluded })
     const release = () => {
       if (shared?.get(provider)?.promise === promise) {
         shared.delete(provider)
@@ -274,7 +267,7 @@ export async function continueLimitedTerminal(
     return pinnedMeanwhile
   }
   const denied = prediction || onward?.cause === 'quota'
-  const reason = terminalSwitchReasonOutcome(switched.value, adapter.label, denied)
+  const reason = terminalSwitchReasonOutcome(switched.value, adapter, denied)
   const freshLimit = recordOffHost()
   if (
     reason &&
@@ -286,10 +279,13 @@ export async function continueLimitedTerminal(
   if (agy && !ackFollow()) {
     return UNMOVED
   }
+  const moved = switched.value && !('reasons' in switched.value) ? switched.value : undefined
+  const hop = moved?.hop ?? 0
   const outcome = await moveLimitedTerminalPane({
     ...args,
     mover: deps.paneMover(),
     originalCut,
+    hop,
     originalId
   })
   // A pin set while the move waited stops it too, so its pane says why like one pinned before.
@@ -299,6 +295,15 @@ export async function continueLimitedTerminal(
   if (pinnedDuringMove) {
     return pinnedDuringMove
   }
-  trackTerminalSwitchContinued(adapter.provider, switched.value, outcome, deps.now() - turnEndedAt)
-  return outcome
+  if (moved || outcome.outcome === 'moved') {
+    trackTerminalSwitchContinued(
+      adapter.provider,
+      hop,
+      outcome.outcome === 'moved' && outcome.continued,
+      outcome.reason,
+      deps.now() - turnEndedAt
+    )
+  }
+  const { reason: _telemetry, ...result } = outcome
+  return result
 }

@@ -43,7 +43,10 @@ async function closeRunPane(
   finished = true,
   stillWanted?: () => boolean
 ): Promise<boolean | 'pending'> {
-  const close = await runtime.closeTerminal(handle, stillWanted ? { stillWanted } : {})
+  const close = await runtime.parts.tabClose.closeTerminal(
+    handle,
+    stillWanted ? { stillWanted } : {}
+  )
   if (close.ptyStopVerdict === undefined) {
     return true
   }
@@ -62,7 +65,9 @@ export function createRuntimeRunTerminalRetention(
     if (runTabWasFocused(runtime.parts.sessions, run)) {
       return 'used'
     }
-    return run.terminalPtyId ? runtime.readTerminalClientUse(run.terminalPtyId) : 'unknown'
+    return run.terminalPtyId
+      ? runtime.parts.views.readTerminalClientUse(run.terminalPtyId)
+      : 'unknown'
   }
   const runPaneHoldsLiveWork = (run: AutomationRun): boolean =>
     !!run.terminalPaneKey &&
@@ -161,7 +166,9 @@ export function createRuntimeRunTerminalRetention(
     viewedNow: (run) =>
       isChatRun(run)
         ? chats.viewedNow(run)
-        : Boolean(run.terminalPtyId && runtime.hasRawTerminalViewSubscriber(run.terminalPtyId)),
+        : Boolean(
+            run.terminalPtyId && runtime.parts.views.hasRawTerminalViewSubscriber(run.terminalPtyId)
+          ),
     closeRunTab: async (run, reason, observed) => {
       if (isChatRun(run)) {
         return (await chats.close(run, reason, observed)) && 'closed'
@@ -190,7 +197,9 @@ export function createRuntimeRunTerminalRetention(
           !current.typedByUser &&
           current.phase === observed.phase &&
           current.since === observed.since &&
-          !(run.terminalPtyId && runtime.hasRawTerminalViewSubscriber(run.terminalPtyId))
+          !(
+            run.terminalPtyId && runtime.parts.views.hasRawTerminalViewSubscriber(run.terminalPtyId)
+          )
         )
       }
       if (!unchanged()) {

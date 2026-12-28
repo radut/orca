@@ -44,7 +44,6 @@ export type ComposerCardSourceProps = Pick<ComposerGroups['composerTargetStore']
     | 'setupChoiceRevealRequest'
     | 'creating'
     | 'setupDecision'
-    | 'setupAgentStartupPolicy'
     | 'createError'
     | 'sparseSelectedPresetId'
   > &
@@ -101,7 +100,8 @@ export type ComposerCardActionProps = {
   setupControlsEnabled?: boolean
   defaultSetupDecision?: 'run' | 'skip' | null
   onSetupDecisionChange: ComposerGroups['asyncComposerState']['setSetupDecision']
-  onSetupAgentStartupPolicyChange: ComposerGroups['providerRuntimeSync']['handleSetupAgentStartupPolicyChange']
+  setupAgentStartupPolicy: ComposerGroups['setupAgentStartupPolicy']['policy']
+  onSetupAgentStartupPolicyChange: ComposerGroups['setupAgentStartupPolicy']['changePolicy']
   canUseSparseCheckout: boolean
   onSparseSelectPreset: ComposerGroups['branchStartPointActions']['handleSparseSelectPreset']
   sparseControlsEnabled?: boolean

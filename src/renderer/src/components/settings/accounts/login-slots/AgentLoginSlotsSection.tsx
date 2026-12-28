@@ -5,7 +5,10 @@ import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/ru
 import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { changeAgentLoginSlots, useAgentLoginSlots } from './agent-login-slots-client'
+import {
+  changeAgentLoginSlots,
+  useAgentLoginSlots
+} from '../../../../runtime/provider-accounts/login-slots/agent-login-slots-client'
 import { AgentLoginSlotRow } from './AgentLoginSlotRow'
 import { AgentLoginManualList } from './AgentLoginManualList'
 import { errorMessage } from '#shared/errors/error-message'
