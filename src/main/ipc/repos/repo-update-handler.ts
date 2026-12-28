@@ -1,5 +1,6 @@
 import { normalizeAgentAccountPinUpdates } from '../../../shared/agent-accounts/agent-account-pin'
 import type { AgentAccountPinUpdates } from '../../../shared/agent-accounts/agent-account-pin'
+import type { AgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
 import type { BrowserWindow } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type { Store } from '../../persistence/loading-store/store'
@@ -84,6 +85,7 @@ export function registerRepoUpdateHandler(
           hiddenAt?: Repo['hiddenAt'] | null
           ghAccount?: GhAccountBinding | null
           browserProfileId?: string | null
+          agentSandbox?: AgentSandboxPolicy | null
           importedExternalWorktreePathsBase?: string[]
           forgottenWorktreePathsRestore?: string[]
         } & AgentAccountPinUpdates
