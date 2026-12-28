@@ -23,7 +23,7 @@ export function attachAgentStatusStore(
   parts: StatusReaders,
   store: AgentStatusStoreView
 ): () => void {
-  const { orchestration, records, events, agents, bots, tabs, sidebar, input } = parts
+  const { orchestration, records, events, agents, bots, tabs, sidebar, input, usageLimits } = parts
   const { crewChanges, crewStatusFreshness } = orchestration
   // The sidebar subscribes first, so the statuses present at attach reach it as seeds.
   const detachSidebar = sidebar.sidebarFacts?.attachAgentStatusStore(store)
@@ -34,6 +34,8 @@ export function attachAgentStatusStore(
     hookRowWorkspace(row, records.getPtyRecordForPaneKey(row.paneKey), () => bots.bots.list())
   )
   const detachTransitions = agents.agentTransitions.attach(store)
+  // After the rows are seeded, so a resume due while Orca was down finds its stopped turn.
+  void usageLimits.terminalLimitResumes.restore()
   const detachCrew = watchHookRowsForCrews(store, crewChanges, crewStatusFreshness)
   crewChanges.notify(new Set(['status', 'names']))
   // The owner's paired devices hear of the owner's rows alone.

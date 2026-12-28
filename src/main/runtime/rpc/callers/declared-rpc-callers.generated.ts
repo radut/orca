@@ -2800,6 +2800,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'terminal.cancelLimitResume': { phone: 'refused', teammate: 'refused' },
   'terminal.chatAgentState': { phone: 'execution-host', teammate: 'refused' },
   'terminal.clearBuffer': {
     phone: 'execution-host',
@@ -2845,6 +2846,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'terminal.limitResumes': { phone: 'refused', teammate: 'refused' },
   'terminal.list': { phone: 'execution-host', teammate: { class: 'filtered', hostWindow: 'none' } },
   'terminal.multiplex': { phone: 'execution-host', teammate: { class: 'own', hostWindow: 'none' } },
   'terminal.openInputSession': {
@@ -2871,6 +2873,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'terminal.resolvePane': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'terminal.restartAgent': { phone: 'execution-host', teammate: 'refused' },
   'terminal.restoreFit': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+  'terminal.resumeLimitNow': { phone: 'refused', teammate: 'refused' },
   'terminal.reveal': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'always' } },
   'terminal.runCodeBlock': { phone: 'execution-host', teammate: 'refused' },
   'terminal.send': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },

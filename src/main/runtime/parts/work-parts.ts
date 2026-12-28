@@ -132,6 +132,7 @@ export function createWorkParts(
     window,
     host,
     orchestration,
+    events,
     records,
     ptyHost,
     sessions,
