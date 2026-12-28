@@ -16,7 +16,7 @@ import type { BotSessionHooks } from '../../bots/turns/bot-turn-ended'
 import type { BotChatTreeIndex } from '../../bots/chat-tree/bot-chat-tree-index'
 import { BotChatTreeWorkerCache } from '../../bots/chat-tree/bot-chat-tree-worker-cache'
 import { UnsettledBotSessions } from '../../bots/chats/bot-unsettled-sessions'
-import { pairedBotRosterCache } from '../../bots/hosts/paired-bot-rosters'
+import { pairedBotRosterCacheKeepingCopies } from '../../bots/host-bot-copies/host-bot-copy-read'
 import {
   BotLookAroundStore,
   lookAroundFileIo,
@@ -104,7 +104,7 @@ export class RuntimeBotsPart implements RuntimeBots, BotMessagingHosts {
   private readonly questions: AgentQuestionChecks
 
   constructor(private readonly deps: RuntimeBotsDeps) {
-    const { host, orchestration, catalog, commands } = deps
+    const { host, catalog, commands } = deps
     const botSessions = () => this.botSessionHooks
     this.servedOrcaProfileId = host.inputs.servedOrcaProfileId
     this.bots = createBotRecords(deps, {
@@ -132,7 +132,8 @@ export class RuntimeBotsPart implements RuntimeBots, BotMessagingHosts {
         this.notifyBotsChanged({ kinds: ['lookAround', 'chats'] })
       }
     )
-    this.pairedBotRosters = pairedBotRosterCache(orchestration)
+    // The whole service: each roster a server answers also refreshes this coordinator's copy of its bots.
+    this.pairedBotRosters = pairedBotRosterCacheKeepingCopies(host.service)
     this.work = new BotWorkStores(deps, this.bots, botSessions, this.notifyBotsChanged)
     this.botWork = this.work.botWork
     this.botItems = this.work.botItems

@@ -28,6 +28,9 @@ export const FLEET_EVENT_KINDS = [
   'host_restarted',
   'host_lost',
   'host_left',
+  /** Retired for good (the owner removed it, or its pool deleted or replaced its pod): details
+   *  keep its name and pool so the history still names it. */
+  'host_removed',
   'host_drain_started',
   'host_drain_ended',
   'worker_moved',
@@ -64,7 +67,18 @@ export type FleetEvent = {
   /** Why: an away/lost reason, the limit that blocked a start, a pool member's size class; for a
    *  transfer, what moved (commits or files and their size). */
   reason?: string | null
+  /** host_removed: workers fenced on it (stopped in history) when it was removed with them. */
+  fencedWorkers?: number
 }
+
+/** Why a host was retired (host_removed's reason). */
+export const HOST_REMOVED_REASONS = [
+  'owner',
+  'pod-deleted',
+  'pod-replaced',
+  'pool-removed'
+] as const
+export type HostRemovedReason = (typeof HOST_REMOVED_REASONS)[number]
 
 export type FleetEventInput = Omit<FleetEvent, 'id' | 'at'>
 
