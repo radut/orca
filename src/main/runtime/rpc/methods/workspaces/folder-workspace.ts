@@ -5,6 +5,7 @@ import { defineMethod, type RpcContext } from '../../core'
 import { rememberClientWrite } from '../client-writes/client-write-answers'
 import { resolveRpcWorkspaceCreatorProvenance } from '../../callers/workspace-creator-context'
 import { terminalImageViewerSupported } from '../../../terminal/launch/terminal-image-viewer-env'
+import { assertHostAccountPinUpdates } from '../../../../providers/accounts/workspace-account-pin'
 import { assertNotBotGroupHomeFolderWorkspace } from '../../../../bots/groups/bot-group-runtime'
 import {
   removeAnsweringCallerFirst,
@@ -80,6 +81,7 @@ export const FOLDER_WORKSPACE_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: FolderWorkspaceUpdate,
     handler: async (params, context) => {
+      assertHostAccountPinUpdates(params.updates)
       const { folderPath, isArchived, workspaceStatus } = params.updates
       if (folderPath !== undefined || isArchived !== undefined) {
         assertMobileCanChangeFolder(context, params.folderWorkspaceId)

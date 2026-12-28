@@ -187,10 +187,12 @@ export class AutomaticPaneMover {
         terminal.accountRevision?.() === revision && terminal.hostAccount() === target
       const sameLaunch = (current: RuntimePtyWorktreeRecord) =>
         current.incarnationId === incarnationId && current.launchToken === launchToken
+      // The workspace may be pinned while the move waits, so its stop rechecks the pin.
       const canMoveNow = () =>
         enabled() &&
         terminal.resumes &&
         sameAccount() &&
+        !workspaceRunsOwnAccount(provider, pane.pty) &&
         options?.isCurrent?.() !== false &&
         (deadline === undefined || now() < deadline) &&
         isAgentPaneIdlePhase(this.deps.phaseOf(pane.paneKey))
