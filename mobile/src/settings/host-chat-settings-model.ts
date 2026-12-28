@@ -20,10 +20,18 @@ export type HostWorkspaceSettingKey =
   | 'deleteAgentTranscriptsWithWorkspace'
   | 'deleteChatHistoryWithWorkspace'
 
+/** Agent launch and behavior defaults the same computer applies when it starts an agent. */
+export type HostAgentSettingKey =
+  | 'agentDefaultSurface'
+  | 'codexShareHistoryAcrossAccounts'
+  | 'nativeChatInheritShellEnvironment'
+  | 'nativeChatShellEnvironmentVariables'
+
 export type HostChatSettingKey =
   | HostChatSwitchKey
   | 'nativeChatIdleStopMinutes'
   | HostWorkspaceSettingKey
+  | HostAgentSettingKey
 
 export const HOST_CHAT_SWITCH_KEYS: readonly HostChatSwitchKey[] = [
   'nativeChatAutoName',
@@ -41,9 +49,30 @@ const HOST_WORKSPACE_SETTING_KEYS: readonly HostWorkspaceSettingKey[] = [
   'deleteChatHistoryWithWorkspace'
 ]
 
+const HOST_CHAT_SETTING_KEYS: readonly HostChatSettingKey[] = [
+  ...HOST_CHAT_SWITCH_KEYS,
+  'nativeChatIdleStopMinutes',
+  'agentDefaultSurface',
+  'codexShareHistoryAcrossAccounts',
+  'nativeChatInheritShellEnvironment',
+  'nativeChatShellEnvironmentVariables',
+  ...HOST_WORKSPACE_SETTING_KEYS
+]
+
 export type HostChatSettings = Partial<Pick<HostOwnedSettings, HostChatSettingKey>>
 
-/** The chat settings this host both reports and accepts; an older host leaves the rest out, so their rows hide. */
+function copyAccepted<K extends HostChatSettingKey>(
+  record: Readonly<Record<string, unknown>>,
+  key: K,
+  result: HostChatSettings
+): void {
+  const value = hostAcceptsSettingWrite(record, key) ? readHostOwnedSetting(record, key) : undefined
+  if (value !== undefined) {
+    result[key] = value
+  }
+}
+
+/** The settings this host both reports and accepts; an older host leaves the rest out, so their rows hide. */
 export function hostChatSettings(settings: unknown): HostChatSettings {
   if (settings === null || typeof settings !== 'object') {
     return {}
@@ -51,25 +80,10 @@ export function hostChatSettings(settings: unknown): HostChatSettings {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a non-null object; every field is parsed by its schema below.
   const record = settings as Readonly<Record<string, unknown>>
   const result: HostChatSettings = {}
-  for (const key of [
-    ...HOST_CHAT_SWITCH_KEYS,
-    'nativeChatIdleStopMinutes' as const,
-    ...HOST_WORKSPACE_SETTING_KEYS
-  ]) {
-    copyAcceptedSetting(record, key, result)
+  for (const key of HOST_CHAT_SETTING_KEYS) {
+    copyAccepted(record, key, result)
   }
   return result
-}
-
-function copyAcceptedSetting<K extends HostChatSettingKey>(
-  record: Readonly<Record<string, unknown>>,
-  key: K,
-  into: HostChatSettings
-): void {
-  const value = hostAcceptsSettingWrite(record, key) ? readHostOwnedSetting(record, key) : undefined
-  if (value !== undefined) {
-    into[key] = value
-  }
 }
 
 /** The settings member of a settings.get / settings.update reply, or undefined. */
