@@ -4102,7 +4102,9 @@
     "taskSearchFailed": "Some task sources could not be searched",
     "taskSearchRetry": "Retry",
     "noMatches": "No matches",
-    "loadingResults": "Loading search results"
+    "loadingResults": "Loading search results",
+    "settingSwitchOn": "On",
+    "settingSwitchOff": "Off"
   },
   "auto": {
     "App": {
