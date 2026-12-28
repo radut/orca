@@ -45,6 +45,7 @@ import {
   useWorktreeContextMenuDeleteShortcut
 } from './use-worktree-context-menu-delete-shortcut'
 import { AgentRowAwareMenuContent } from './AgentRowMenuItems'
+import { BringChangesInMenuItem } from '../bring-changes-in/BringChangesInMenuItem'
 import type { AgentRowMenuTarget } from './agent-row-menu-target'
 
 export function WorktreeContextMenuPopup({
@@ -241,6 +242,9 @@ export function WorktreeContextMenuPopup({
               )}
               {!isMultiContext && (
                 <WorktreeHandToBotMenuItem worktree={worktree} disabled={isDeleting} />
+              )}
+              {!isMultiContext && (
+                <BringChangesInMenuItem worktree={worktree} disabled={isDeleting} />
               )}
               {!isMultiContext && (
                 <>
