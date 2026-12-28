@@ -2,7 +2,7 @@ import type { PaneAgents } from '../../agent-session/status/pane-agents-contract
 import type { SessionTabLists } from '../../session-tabs/publication/session-tab-lists-contract'
 import type { TerminalRecords } from '../../terminal/records/terminal-records-contract'
 import type { RuntimeWorktreeAgentSource } from './runtime-worktree-agent-source'
-import type { collectRuntimeWorktreeAgentSources } from './runtime-worktree-agent-sources'
+import type { RuntimeWorktreeAgentSourcesArgs } from './runtime-worktree-agent-sources'
 
 type RowInputDeps = {
   records: Pick<
@@ -17,7 +17,7 @@ type RowInputDeps = {
  *  and each workspace's tab order for sorting its rows. */
 export async function worktreeAgentRowInputs(
   { records, agents, tabs }: RowInputDeps,
-  hookArgs: Omit<Parameters<typeof collectRuntimeWorktreeAgentSources>[0], 'screenMayHoldDialog'>
+  hookArgs: Omit<RuntimeWorktreeAgentSourcesArgs, 'screenMayHoldDialog'>
 ): Promise<{
   rowSources: Map<string, RuntimeWorktreeAgentSource>
   tabRanksOf: (worktreeId: string) => ReadonlyMap<string, number>
