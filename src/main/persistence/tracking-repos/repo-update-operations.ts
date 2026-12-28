@@ -1,4 +1,4 @@
-import { takeAgentAccountPinClears } from '../../../shared/agent-accounts/agent-account-pin'
+import { takeAgentAccountPinClears } from '#shared/agent-accounts/agent-account-pin'
 import type { AgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
 import type { Repo } from '../../../shared/repository/repo-types'

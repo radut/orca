@@ -1,5 +1,5 @@
-import type { Repo } from '../../../../shared/repository/repo-types'
-import { agentAccountPinsDropped } from '../../../../shared/agent-accounts/agent-account-pin'
+import type { Repo } from '#shared/repository/repo-types'
+import { agentAccountPinsDropped } from '#shared/agent-accounts/agent-account-pin'
 import type { RepoUpdate } from './repo-state'
 import { repoUpdateFieldDropped } from './repo-update-dropped-fields'
 

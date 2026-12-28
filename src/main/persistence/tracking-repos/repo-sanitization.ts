@@ -1,7 +1,7 @@
 import {
   normalizeRepoAgentAccountId,
   REPO_AGENT_ACCOUNT_FIELDS
-} from '../../../shared/agent-accounts/agent-account-pin'
+} from '#shared/agent-accounts/agent-account-pin'
 import { normalizeRepoToolAllowlist } from '../../../shared/agent-launch/permissions/agent-tool-allowlist'
 import {
   sanitizeAgentSandboxPolicy,
