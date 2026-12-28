@@ -4,6 +4,7 @@ import { cn } from '@/lib/class-names'
 import { Collapse } from '@/components/ui/collapse'
 import type { WorkspacePort } from '../../../../../shared/workspace/ports/workspace-ports'
 import { LocalPortRow } from './local-port-row'
+import type { PortShare } from '../../../../../shared/workspace/ports/port-share-link'
 
 export function LocalPortSection({
   id,
@@ -16,7 +17,10 @@ export function LocalPortSection({
   onShowDetails,
   onOpenInBrowser,
   onForwardPort,
-  isPortForwarded
+  isPortForwarded,
+  shares,
+  onSharePort,
+  onRevokePortShare
 }: {
   id: string
   title: string
@@ -30,6 +34,9 @@ export function LocalPortSection({
   /** Absent when this client has no SSH forward route to the port's host. */
   onForwardPort?: (port: WorkspacePort) => void
   isPortForwarded?: (port: WorkspacePort) => boolean
+  shares?: readonly PortShare[]
+  onSharePort?: (port: WorkspacePort) => void
+  onRevokePortShare?: (port: WorkspacePort) => void
 }): React.JSX.Element | null {
   if (ports.length === 0 && !emptyText) {
     return null
@@ -66,6 +73,9 @@ export function LocalPortSection({
                   onShowDetails={onShowDetails}
                   onOpenInBrowser={onOpenInBrowser}
                   onForward={isPortForwarded?.(port) ? undefined : onForwardPort}
+                  share={shares?.find((share) => share.port === port.port)}
+                  onShare={onSharePort}
+                  onRevokeShare={onRevokePortShare}
                 />
               ))
             : emptyText && <div className="py-1 text-xs text-muted-foreground">{emptyText}</div>}
