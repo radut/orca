@@ -1,6 +1,7 @@
 import type { NativeChatTaskList } from '../../../../../../src/shared/native-chat/input/task-lists/native-chat-task-list'
 import { useUsageLimitTimePassed } from '../../status/use-mobile-native-chat-usage-limit'
 import type { MobileNativeChatController } from '../../mobile-native-chat-controller-contract'
+import type { MobileWorkerDockOwner } from '../../input/tasks/use-mobile-worker-dock-actions'
 import {
   useMobileNativeChatComposerTray,
   type MobileNativeChatComposerTray
@@ -9,7 +10,8 @@ import {
 /** The tray above a chat's composer, from what its controller holds. */
 export function useMobileNativeChatControllerTray(
   controller: MobileNativeChatController,
-  taskList: NativeChatTaskList | null
+  taskList: NativeChatTaskList | null,
+  workerDockOwner: MobileWorkerDockOwner | null = null
 ): MobileNativeChatComposerTray {
   const queued = controller.nativeChatQueued
   const limitedUntil = queued.cards[0]?.limitHeld
@@ -39,6 +41,7 @@ export function useMobileNativeChatControllerTray(
     taskList,
     backgroundTasks: controller.nativeChatBackgroundTasks,
     workerDock: controller.nativeChatWorkerDock,
-    workerApprovals: controller.nativeChatWorkerApprovals.open
+    workerApprovals: controller.nativeChatWorkerApprovals.open,
+    workerDockOwner
   })
 }

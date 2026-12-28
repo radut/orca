@@ -35,7 +35,12 @@ export const WorkerDockState = lazyZodSchema(() =>
   ])
 )
 export const WorkerDockPlace = lazyZodSchema(() =>
-  z.object({ kind: z.enum(['local', 'host', 'pool']), name: z.string().optional() })
+  z.object({
+    kind: z.enum(['local', 'host', 'pool']),
+    name: z.string().optional(),
+    /** The pool a pod belongs to, for "<pool> pod". */
+    pool: z.string().optional()
+  })
 )
 export type WorkerDockPlace = z.infer<typeof WorkerDockPlace>
 export const WorkerDockEntry = lazyZodSchema(() =>
@@ -66,8 +71,8 @@ export const WorkerDockEntry = lazyZodSchema(() =>
     paneKey: z.string().optional(),
     /** The host placement chose for it and why (arch §8.9); absent when nothing placed it. */
     placement: z.object({ host: z.string(), why: z.string() }).optional(),
-    /** Where it runs: a paired host or pool pod by its pairing name, or the chat's own computer
-     *  (sent only while the worker fleet is on); absent from older hosts. */
+    /** Where it runs: a paired host or pool pod by its pairing name, or the chat's own computer;
+     *  absent from older hosts. */
     where: WorkerDockPlace.optional().catch(undefined)
   })
 )
