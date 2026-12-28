@@ -49,11 +49,11 @@ export async function prepareClaudeProfileForLaunch(
 
 /** Serialize account removal against in-flight setup and concurrent removals for the same account. */
 function createAccountRemovalLock() {
-  const removals = new Map<string, Promise<void>>()
+  const removals = new Map<string, Promise<string[]>>()
   // Finished removals: their retired pointers must never be restored, even before settings drop them.
   const removed = new Set<string>()
   return {
-    wait: (accountId: string): Promise<void> | undefined => removals.get(accountId),
+    wait: (accountId: string): Promise<unknown> | undefined => removals.get(accountId),
     removed: (accountId: string): boolean => removed.has(accountId),
     async remove(
       dataRoot: string,
@@ -61,7 +61,7 @@ function createAccountRemovalLock() {
       keepHistory: boolean,
       pendingSetup: Promise<unknown> | undefined,
       homesCache: { invalidateAccountHomes: () => void }
-    ): Promise<void> {
+    ): Promise<string[]> {
       const previous = removals.get(accountId)
       let removalFailed = false
       const run = (async () => {
@@ -72,8 +72,9 @@ function createAccountRemovalLock() {
           // pane publishes a live pointer while this removal is registered, so once is enough.
           const restore = await retireClaudeProjectPointer(dataRoot, accountId)
           try {
-            await removeClaudeAccountFolder(dataRoot, accountId, keepHistory)
+            const keychainLeft = await removeClaudeAccountFolder(dataRoot, accountId, keepHistory)
             removed.add(accountId)
+            return keychainLeft
           } catch (error) {
             removalFailed = true
             // The account stays; its panes refuse until the next refresh writes its checked route.
@@ -93,7 +94,7 @@ function createAccountRemovalLock() {
       })()
       removals.set(accountId, run)
       try {
-        await run
+        return await run
       } finally {
         if (removals.get(accountId) === run) {
           removals.delete(accountId)
@@ -126,7 +127,7 @@ export class ClaudeProfileSetup {
     private readonly homesCache: { invalidateAccountHomes: () => void }
   ) {}
 
-  removeAccount(accountId: string, check?: Promise<unknown>): Promise<void> {
+  removeAccount(accountId: string, check?: Promise<unknown>): Promise<string[]> {
     this.deferredHooks.delete(accountId)
     const pending = this.setups.get(accountId) ?? this.releases.get(accountId)
     return this.removalLock.remove(
