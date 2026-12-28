@@ -8,8 +8,8 @@ import { getNativeChatSendShortcutKeys } from '@/lib/keyboard/native-chat-send-s
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { isScreenSubmitShortcut } from '@/lib/keyboard/screen-submit-shortcut'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
+import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import { acceptAgentPickerArguments } from '../../../../shared/agent-launch/picker/agent-launch-picker-edits'
 import {
   agentPickerButtonOrder,
@@ -25,7 +25,7 @@ import {
 import { AgentLaunchModelButton } from './AgentLaunchModelButton'
 import { agentSurfaceName } from './AgentLaunchPickerTriggerLabel'
 import { terminalPendingLabel } from '@/lib/agent-session/launch/new-tab/new-tab-agent-menu-model'
-import { ProjectAccountRow } from './ProjectAccountRow'
+import { ProjectAccountRow, projectAccountSaveKey } from './ProjectAccountRow'
 
 const loadPromptComposer = () => import('./AgentLaunchPromptComposer')
 const AgentLaunchPromptComposer = lazy(() =>
@@ -116,8 +116,8 @@ export function AgentLaunchCard({
   const enterAction = (event: React.KeyboardEvent) =>
     nativeChatEnterAction(event, sendShortcut, getShortcutPlatform() === 'darwin')
   // Launches hold, while the prompt stays editable, until a project account pick saves.
-  const accountSave = useState(false)
-  const launchBlocked = accountSave[0]
+  const launchBlocked =
+    useAppStoreEntry('projectAccountPinSaves', projectAccountSaveKey(entry)) === 'saving'
   const composer = useRef<NativeChatComposerHandle>(null)
   const [uploading, setUploading] = useState(false)
   const locked = disabled || uploading
@@ -184,7 +184,7 @@ export function AgentLaunchCard({
       // The menu around the card would take Tab, arrows and letters as its own.
       onKeyDown={(event) => event.stopPropagation()}
     >
-      <ProjectAccountRow {...{ entry, disabled }} save={accountSave} />
+      <ProjectAccountRow {...{ entry, disabled }} />
       <div
         onKeyDownCapture={(event) => {
           if (enterAction(event) === 'send') {
