@@ -45,7 +45,7 @@ import {
 import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
 import { isAgentSessionProviderSwitchReleased } from '../../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import { useNativeChatShownChat } from '../../../pane/ownership/use-native-chat-shown-chat'
-import { hasNativeChatTurnOptionPick } from '../../../../../../../shared/native-chat/input/session-options/native-chat-turn-option-picks'
+import { hasNativeChatTurnOptionPick } from '#shared/native-chat/input/session-options/native-chat-turn-option-picks'
 
 export type NativeChatSessionOptionPickersProps = {
   surface: SessionOptionsSurface | null
