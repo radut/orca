@@ -1,4 +1,4 @@
-import { readAgentSessionFailureFact } from '../../../shared/agent-session/failures/agent-session-failure'
+import { readAgentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
 import type { JournalSqlStatusContext } from './status/journal-sql-status-context'
 import type { JournalStatusItem } from './status/journal-status-items'
 

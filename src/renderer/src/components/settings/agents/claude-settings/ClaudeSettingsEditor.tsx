@@ -3,7 +3,7 @@ import {
   CLAUDE_SETTINGS_SCOPES,
   type ClaudeSettingsEdit,
   type ClaudeSettingsScope
-} from '../../../../../../shared/claude-settings/claude-settings-document'
+} from '#shared/claude-settings/claude-settings-document'
 import { useTranslate } from '@/i18n/use-translate'
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { SettingsSubsectionHeader } from '../../form-controls/SettingsFormControls'

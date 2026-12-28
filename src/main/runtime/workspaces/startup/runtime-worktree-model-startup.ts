@@ -6,10 +6,10 @@ import {
   OPENCODE_MODEL_VERSION_REFUSAL,
   OPENCODE_MODEL_VERSION_UNREADABLE_REFUSAL
 } from '../../../../shared/agent-launch/choices/agent-launch-model-preferences'
-import type { SharedInstructionsSettings } from '../../../../shared/agent-instructions/shared-instructions'
+import type { SharedInstructionsSettings } from '#shared/agent-instructions/shared-instructions'
 import { withHostSharedInstructions } from '../../../agent-instructions/shared-instructions-terminal'
-import type { AgentLaunchRuntime } from '../../../../shared/agent-launch/startup/agent-launch-runtime'
-import { isWslShellName } from '../../../../shared/shell/launch/local-windows-terminal-runtime'
+import type { AgentLaunchRuntime } from '#shared/agent-launch/startup/agent-launch-runtime'
+import { isWslShellName } from '#shared/shell/launch/local-windows-terminal-runtime'
 import { prepareOpenCodeModelStartupInputs } from '../../../opencode/model-launch/opencode-model-startup-plan'
 import { resolveWslHostAgentLaunchInputsAsync } from '../../terminal/launch/wsl-host-agent-terminal-launch'
 

@@ -14,7 +14,7 @@ import { ResourcePtyDetails } from './ResourcePtyDetails'
 import { ResourcePtyProcessIcon } from './ResourcePtyProcessIcon'
 import { ptyTerminationReason } from './use-resource-pty-actions'
 import type { ResourcePtyActionStatus } from './resource-pty-action-status'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Worktree } from '#shared/worktree/types'
 import { ResourceRowContextMenu } from '../popover/resource-row-context-menu'
 import {
   resourceKillTerminalAction,

@@ -3,7 +3,7 @@ import { Gauge } from 'lucide-react'
 import { Label } from '../../ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select'
 import { useTranslate } from '@/i18n/use-translate'
-import { CONTEXT_WINDOW_ALERT_PERCENT_OPTIONS } from '../../../../../shared/notifications/context-window-alert'
+import { CONTEXT_WINDOW_ALERT_PERCENT_OPTIONS } from '#shared/notifications/context-window-alert'
 
 const OFF_VALUE = 'off'
 

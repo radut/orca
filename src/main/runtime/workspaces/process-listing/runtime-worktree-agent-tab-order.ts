@@ -1,5 +1,5 @@
-import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { rankTabsByStrip } from '../../../../shared/workspace-layout/tab-groups/tab-strip-rank'
+import type { RuntimeMobileSessionTabsSnapshot } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
+import { rankTabsByStrip } from '#shared/workspace-layout/tab-groups/tab-strip-rank'
 
 /** A workspace's tab ranks from its published session snapshot, so phone rows follow the tab strip. */
 export function rankSnapshotTabs(

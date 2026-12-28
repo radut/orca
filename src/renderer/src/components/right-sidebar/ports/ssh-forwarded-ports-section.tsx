@@ -20,7 +20,7 @@ import {
   revokePortShareLink,
   usePortShares
 } from '@/lib/workspace-ports/port-share-actions'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 // An SSH forward listens on this computer, so this computer's own host shares its local port.
 const LOCAL_SHARE_TARGET: RuntimeClientTarget = { kind: 'local' }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { VoiceScreenSnapshot } from '../../shared/voice-control-types'
+import type { VoiceScreenSnapshot } from '#shared/voice-control-types'
 import { formatVoiceScreenSnapshot } from './voice-control-screen-description'
 
 function snapshot(overrides: Partial<VoiceScreenSnapshot> = {}): VoiceScreenSnapshot {

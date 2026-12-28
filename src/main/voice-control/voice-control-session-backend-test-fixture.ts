@@ -3,8 +3,8 @@ import {
   MessageWake,
   type MessageWaitResult
 } from '../runtime/orchestration/mailbox/runtime-message-waiters'
-import type { AgentStatusState } from '../../shared/agent-status/contracts/agent-status-types'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
+import type { AgentStatusState } from '#shared/agent-status/contracts/agent-status-types'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type {
   VoiceControlAgentActivityEvent,
   VoiceControlSettings,
@@ -12,7 +12,7 @@ import type {
   VoiceScreenSnapshot,
   VoiceUiAction,
   VoiceUiActionResult
-} from '../../shared/voice-control-types'
+} from '#shared/voice-control-types'
 import { RealtimeResponseGate } from './realtime-response-gate'
 import type { VoiceControlSessionBackendDeps } from './voice-control-session-backend'
 import type { VoiceCommandResult } from './voice-control-command-runner'

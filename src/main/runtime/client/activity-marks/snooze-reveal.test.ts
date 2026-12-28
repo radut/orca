@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { PersistedUIState } from '../../../../shared/orca-profiles/persisted-ui-state-types'
+import type { PersistedUIState } from '#shared/orca-profiles/persisted-ui-state-types'
 import { ActivityMarkRegistry } from './activity-mark-registry'
 import { endSnoozesOnReply } from './snooze-reveal'
 

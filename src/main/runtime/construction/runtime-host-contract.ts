@@ -21,7 +21,7 @@ import type { WorkspaceLayouts } from '../workspace-layout/workspace-layouts-con
 import type { RuntimeCommands } from './runtime-commands-contract'
 import type { RuntimeKey } from './runtime-key'
 import type { RuntimeStore } from './runtime-store-contract'
-import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 
 /** The store, the inputs, and what identifies this runtime. */
 export type RuntimeHost = {

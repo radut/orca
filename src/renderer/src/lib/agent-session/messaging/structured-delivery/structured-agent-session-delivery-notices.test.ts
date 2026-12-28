@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { AgentJournalSubmission } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
-import { agentJournalSubmissionKey } from '../../../../../../shared/agent-session/journal/agent-session-journal-item-key'
-import { structuredAgentSessionSendBody } from '../../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
+import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
+import { structuredAgentSessionSendBody } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import { structuredAgentSessionDeliveryNotices } from '../../../../components/native-chat/session/structured/delivery/structured-agent-session-delivery-notices'
 import type { StructuredAgentSessionPendingSend } from '../structured-agent-session-pending-sends'
 

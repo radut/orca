@@ -11,7 +11,7 @@ import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { getMainHttpClient } from '../network/http-client'
 import { hasOpenAiSpeechApiKey, readOpenAiSpeechApiKey } from '../speech/openai-api-key-store'
-import { getDefaultVoiceControlSettings } from '../../shared/orca-profiles/constants'
+import { getDefaultVoiceControlSettings } from '#shared/orca-profiles/constants'
 import { localOrchestrationCliCommand } from '../runtime/orchestration/workers/launch/orchestration-cli-command'
 import type {
   VoiceControlAgentActivityEvent,
@@ -19,7 +19,7 @@ import type {
   VoiceControlStartResult,
   VoiceControlToolActivityEvent,
   VoiceScreenSnapshot
-} from '../../shared/voice-control-types'
+} from '#shared/voice-control-types'
 import { VoiceControlService } from '../voice-control/voice-control-service'
 import { createVoiceControlBackendFactory } from '../voice-control/voice-control-backend-wiring'
 import { VoiceControlReplyPump } from '../voice-control/voice-control-reply-pump'

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { nativeChatRowCopyText } from './native-chat-message-copy-text'
 import { useAppStore } from '@/store'
 

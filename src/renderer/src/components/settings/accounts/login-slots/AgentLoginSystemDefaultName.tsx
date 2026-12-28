@@ -1,5 +1,5 @@
 import { useTranslate } from '@/i18n/use-translate'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { useAgentLoginSlots } from './agent-login-slots-client'
 import { agentLoginLabel } from './agent-login-slot-words'
 

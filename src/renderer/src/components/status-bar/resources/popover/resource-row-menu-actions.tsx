@@ -1,7 +1,7 @@
 import { Moon, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Worktree } from '#shared/worktree/types'
 import type { UnifiedSessionRow } from '../workspace-attribution/resource-usage-merge-types'
 import { resolveResourceWorkspaceSleep } from '../session-actions/resource-workspace-sleep'
 import type { ResourceRowMenuAction } from './resource-row-context-menu'

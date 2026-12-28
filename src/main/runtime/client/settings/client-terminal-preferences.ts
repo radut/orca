@@ -2,13 +2,13 @@ import { release } from 'node:os'
 import {
   projectHostTerminalPreferences,
   type HostTerminalPreferenceSource
-} from '../../../../shared/settings/host-terminal-preferences'
-import { projectHostChatPreferences } from '../../../../shared/settings/host-chat-preferences'
+} from '#shared/settings/host-terminal-preferences'
+import { projectHostChatPreferences } from '#shared/settings/host-chat-preferences'
 import {
   selectableWindowMaterials,
   windowMaterialPreference,
   type WindowMaterial
-} from '../../../../shared/app-lifecycle/windows/window-material'
+} from '#shared/app-lifecycle/windows/window-material'
 import { withoutClientReadableSettings } from './client-readable-settings'
 
 function drawableWindowMaterials(): readonly WindowMaterial[] {

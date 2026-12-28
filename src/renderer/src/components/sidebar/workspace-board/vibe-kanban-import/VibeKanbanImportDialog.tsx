@@ -22,14 +22,14 @@ import {
 import {
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
-import type { VibeKanbanImportPreviewReply } from '../../../../../../shared/vibe-kanban-import/vibe-kanban-import-plan'
-import type { VibeKanbanImportResult } from '../../../../../../shared/vibe-kanban-import/vibe-kanban-import-result'
+} from '#shared/execution-host/execution-host'
+import type { VibeKanbanImportPreviewReply } from '#shared/vibe-kanban-import/vibe-kanban-import-plan'
+import type { VibeKanbanImportResult } from '#shared/vibe-kanban-import/vibe-kanban-import-result'
 import { translateWorkspaceBoardStatusLabel } from '../../workspace-status/presentation/workspace-board-status-label'
 import { VibeKanbanImportPreviewView } from './VibeKanbanImportPreviewView'
 import { VibeKanbanImportResultView } from './VibeKanbanImportResultView'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 type Phase =
   | { kind: 'loading' }

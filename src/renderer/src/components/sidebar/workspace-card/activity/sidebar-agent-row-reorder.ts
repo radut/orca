@@ -1,5 +1,5 @@
-import type { Tab, TabGroup } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
-import { moveTabInOrder } from '../../../../../../shared/workspace-layout/tab-groups/tab-strip-rank'
+import type { Tab, TabGroup } from '#shared/workspace-layout/tab-groups/tab-types'
+import { moveTabInOrder } from '#shared/workspace-layout/tab-groups/tab-strip-rank'
 
 export type SidebarTabReorder = {
   kind: 'reorder'

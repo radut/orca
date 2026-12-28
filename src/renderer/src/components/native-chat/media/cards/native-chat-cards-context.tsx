@@ -4,17 +4,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { structuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-support'
-import { AGENT_SESSION_CARDS_RUNTIME_CAPABILITY } from '../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { OrcaUiComponent } from '../../../../../../shared/native-chat/cards/orca-ui-catalog'
-import type { OrcaUiScope } from '../../../../../../shared/native-chat/cards/orca-ui-resolve'
+import { AGENT_SESSION_CARDS_RUNTIME_CAPABILITY } from '#shared/agent-session/capabilities/agent-session-runtime-capabilities'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { OrcaUiComponent } from '#shared/native-chat/cards/orca-ui-catalog'
+import type { OrcaUiScope } from '#shared/native-chat/cards/orca-ui-resolve'
 import {
   createOrcaUiChatCardHooks,
   type OrcaUiCardHost,
   type OrcaUiChatCards,
   type OrcaUiSurfaceRender
-} from '../../../../../../shared/native-chat/cards/use-orca-ui-chat-cards'
+} from '#shared/native-chat/cards/use-orca-ui-chat-cards'
 import { useNativeChatVisualOwner } from '../../../../lib/agent-session/tab-identity/native-chat-visual-owner'
 import {
   peekCachedNativeChatVisual,

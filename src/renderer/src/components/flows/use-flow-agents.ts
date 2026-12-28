@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getAgentCatalog, type AgentCatalogEntry } from '@/lib/agent-catalog/agent-catalog'
-import { listedAgentIds } from '../../../../shared/agent-launch/picker/agent-launch-picker-listing'
+import { listedAgentIds } from '#shared/agent-launch/picker/agent-launch-picker-listing'
 
 /** The agents a step may use: the catalog minus the ones turned off in Settings. */
 export function useFlowAgents(): { agents: AgentCatalogEntry[]; defaultAgent: string } {

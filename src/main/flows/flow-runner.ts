@@ -3,9 +3,9 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { readSessionWorkers } from '../runtime/rpc/methods/orchestration/worker/session-workers-method'
 import { stopWorkerAndHelpers } from '../runtime/rpc/methods/orchestration/worker/worker-stop'
 import { isInBotHome } from '../bots/workspaces/bot-home-membership'
-import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
-import { FLOW_MAX_CONCURRENT_STEPS, type Flow } from '../../shared/flows/flow-definition'
-import type { FlowRunRecord, FlowRunView } from '../../shared/flows/flow-run-types'
+import { runKeyedSerializedOperation } from '#shared/concurrency/keyed-serialized-operations'
+import { FLOW_MAX_CONCURRENT_STEPS, type Flow } from '#shared/flows/flow-definition'
+import type { FlowRunRecord, FlowRunView } from '#shared/flows/flow-run-types'
 import type { FlowStore } from './flow-store'
 import { buildFlowRunView, flowStepReport, runnableFlowSteps } from './flow-run-view'
 import { buildFlowStepPrompt } from './flow-prompt'
@@ -16,7 +16,7 @@ import {
   startFlowStepWorker,
   stepStartCommitted
 } from './flow-step-start'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 const STOPPED_RESULT = 'Stopped by the person running the flow.'
 

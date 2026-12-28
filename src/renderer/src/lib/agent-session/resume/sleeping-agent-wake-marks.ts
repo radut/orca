@@ -1,4 +1,4 @@
-import type { SleepingAgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
+import type { SleepingAgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-resume'
 
 // Keyed by record so a replaced record drops its ask; first request wins and expires so a pane that
 // never mounts cannot block the sweep from resuming its record forever.

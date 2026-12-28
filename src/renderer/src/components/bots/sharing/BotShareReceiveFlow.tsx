@@ -25,7 +25,7 @@ import { reviewBotShare } from './bot-share-rpc'
 import { BotShareReviewDialog } from './BotShareReviewDialog'
 import { NewBotDialog } from '../create/NewBotDialog'
 import type { NewBotShareSource } from './new-bot-from-share'
-import { SHORT_MONTH_DAY } from '../../../../../shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 
 type Step =
   | { kind: 'paste' }

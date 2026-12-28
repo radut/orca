@@ -1,6 +1,6 @@
-import { getManagedAccountDisplayName } from '../../../../shared/agent-accounts/managed-account-display-names'
-import type { AntigravityAccountUsage } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import { getManagedAccountDisplayName } from '#shared/agent-accounts/managed-account-display-names'
+import type { AntigravityAccountUsage } from '#shared/agent-usage/rate-limits/rate-limit-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 
 /** The name a usage-limit resume shows for its account; undefined for the provider's own login. */
 export function terminalLimitResumeAccountLabel(

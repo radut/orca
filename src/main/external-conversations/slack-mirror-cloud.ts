@@ -1,5 +1,5 @@
 // The Slack mirror's calls to Orca Cloud, and what of a person's message they carry.
-import { parseOrcaUiActionMessage } from '../../shared/native-chat/cards/orca-ui-action-message'
+import { parseOrcaUiActionMessage } from '#shared/native-chat/cards/orca-ui-action-message'
 import { readFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 import * as z from 'zod'

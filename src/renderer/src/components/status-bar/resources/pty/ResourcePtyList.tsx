@@ -5,7 +5,7 @@ import { ResourcePtyGroupRow } from './ResourcePtyGroupRow'
 import { ResourcePtyRow } from './ResourcePtyRow'
 import type { ResourcePtyActionStatus } from './resource-pty-action-status'
 import type { useResourcePtyEndableGroups } from './use-resource-pty-endable-groups'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Worktree } from '#shared/worktree/types'
 
 export type ResourcePtyListItem =
   | { kind: 'group'; key: string; group: ResourcePtyGroup; open: boolean }

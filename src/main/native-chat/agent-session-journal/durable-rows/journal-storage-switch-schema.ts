@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 
 /** The stored row of what the first turn after an in-chat harness switch carried. */
 export const storedContextHandoff = lazyZodSchema(() =>

@@ -10,10 +10,7 @@ import type {
   RateLimitWindow
 } from '#shared/agent-usage/rate-limits/rate-limit-types'
 import { parseUsageNumber } from '../usage-number'
-import {
-  regionalDateTimeFormat,
-  SHORT_MONTH_DAY
-} from '../../../../shared/i18n/regional-date-time-format'
+import { regionalDateTimeFormat, SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 
 const MONTHLY_WINDOW_MINUTES = 43_200
 

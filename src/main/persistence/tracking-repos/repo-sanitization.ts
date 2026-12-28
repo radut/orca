@@ -2,12 +2,12 @@ import {
   normalizeRepoAgentAccountId,
   REPO_AGENT_ACCOUNT_FIELDS
 } from '#shared/agent-accounts/agent-account-pin'
-import { normalizeRepoToolAllowlist } from '../../../shared/agent-launch/permissions/agent-tool-allowlist'
+import { normalizeRepoToolAllowlist } from '#shared/agent-launch/permissions/agent-tool-allowlist'
 import {
   sanitizeAgentSandboxPolicy,
   type AgentSandboxPolicy
-} from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
-import { normalizeProjectDefaultTuiAgent } from '../../../shared/agent-launch/choices/default-agent-settings'
+} from '#shared/agent-launch/sandbox/agent-sandbox-policy'
+import { normalizeProjectDefaultTuiAgent } from '#shared/agent-launch/choices/default-agent-settings'
 import type { RepoProjectHostSetupMethod } from '../../../shared/project/project-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { editorFormatterSchema } from '../../../shared/editor/formatting/editor-formatter'

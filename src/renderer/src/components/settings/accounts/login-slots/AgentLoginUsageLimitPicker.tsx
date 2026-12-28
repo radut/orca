@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { KeyRound, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { AgentLoginSlotView } from '../../../../../../shared/agent-logins/agent-login-slot-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { AgentLoginSlotView } from '#shared/agent-logins/agent-login-slot-types'
 import { Button } from '../../../ui/button'
 import {
   DropdownMenu,
@@ -14,7 +14,7 @@ import {
 } from '../../../ui/dropdown-menu'
 import { changeAgentLoginSlots } from './agent-login-slots-client'
 import { agentLoginLabel, agentLoginUsageSummary } from './agent-login-slot-words'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** A usage-limited chat of a converted agent with automatic switching off: pick the login to use,
  *  then the chat continues on it. */

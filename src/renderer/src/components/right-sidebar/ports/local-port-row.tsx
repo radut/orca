@@ -15,7 +15,7 @@ import {
 import type { WorkspacePort } from '../../../../../shared/workspace/ports/workspace-ports'
 import { useTranslate } from '@/i18n/use-translate'
 import { copyPortText } from './copy-port-text'
-import type { PortShare } from '../../../../../shared/workspace/ports/port-share-link'
+import type { PortShare } from '#shared/workspace/ports/port-share-link'
 import { PortShareMenuItem, PortShareStatus } from './port-share-controls'
 
 const LOCAL_PORT_MENU_CONTENT_CLASS =

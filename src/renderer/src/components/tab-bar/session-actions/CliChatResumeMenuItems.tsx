@@ -5,7 +5,7 @@ import { ContextMenuItem, ContextMenuSeparator } from '@/components/ui/context-m
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import { CliChatResumeMenuItem } from './CliChatResumeMenuItem'
 import { resolveCliChatResumeSource } from './cli-chat-resume-source'
-import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import {
   isNativeChatTabWideFallbackSafe,
   resolveNativeChatActiveLayoutLeafId

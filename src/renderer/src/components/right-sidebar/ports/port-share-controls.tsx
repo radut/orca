@@ -5,7 +5,7 @@ import { ContextMenuItem } from '@/components/ui/context-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatPortShareExpiry } from '@/lib/workspace-ports/port-share-actions'
-import type { PortShare } from '../../../../../shared/workspace/ports/port-share-link'
+import type { PortShare } from '#shared/workspace/ports/port-share-link'
 
 /** A shared port's line: until when its link works, and Stop Sharing. */
 export function PortShareStatus({

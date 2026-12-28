@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
 import { MousePointerClick, SendHorizontal, X } from 'lucide-react'
-import type { VoiceTranscriptEntry } from '../../../../shared/voice-control-types'
+import type { VoiceTranscriptEntry } from '#shared/voice-control-types'
 import {
   hydrateVoiceControlTranscript,
   setVoiceControlTranscriptPanelOpen,

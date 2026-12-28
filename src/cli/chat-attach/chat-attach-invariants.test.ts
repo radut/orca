@@ -3,9 +3,9 @@ import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connectio
 import type {
   AgentJournalRenderItem,
   AgentJournalSubmission
-} from '../../shared/agent-session/journal/agent-session-journal-types'
-import { agentJournalSubmissionKey } from '../../shared/agent-session/journal/agent-session-journal-item-key'
-import type { StructuredPromptItem } from '../../shared/agent-session/view/structured-agent-session-message-projection'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
+import type { StructuredPromptItem } from '#shared/agent-session/view/structured-agent-session-message-projection'
 import {
   createChatAttachInputParser,
   dropLastCodePoint,

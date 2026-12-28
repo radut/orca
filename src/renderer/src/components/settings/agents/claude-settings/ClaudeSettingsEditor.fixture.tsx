@@ -1,5 +1,5 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import { readClaudeSettingsView } from '../../../../../../shared/claude-settings/claude-settings-document'
+import { readClaudeSettingsView } from '#shared/claude-settings/claude-settings-document'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { ClaudeSettingsEditor, ClaudeSettingsOtherKeys } from './ClaudeSettingsEditor'
 import type { ClaudeSettingsScopeStates } from './use-claude-settings-scopes'

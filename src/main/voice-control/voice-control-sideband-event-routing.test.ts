@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { VoiceControlToolActivityEvent } from '../../shared/voice-control-types'
+import type { VoiceControlToolActivityEvent } from '#shared/voice-control-types'
 import { RealtimeResponseGate } from './realtime-response-gate'
 import type { VoiceControlSessionBackend } from './voice-control-session-backend'
 import { routeVoiceControlSidebandEvent } from './voice-control-sideband-event-routing'

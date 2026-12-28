@@ -56,7 +56,7 @@ import { Button } from '@/components/ui/button'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { TaskPageGitHubUpdatedLabel } from './task-page-github-updated-label'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { DATE_TIME_NUMERIC } from '../../../../../../shared/i18n/regional-date-time-format'
+import { DATE_TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 type GitHubRowGroups = Pick<
   TaskPageGroups,

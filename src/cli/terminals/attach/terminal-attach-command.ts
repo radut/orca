@@ -1,4 +1,4 @@
-import type { RuntimeTerminalRead } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type { RuntimeTerminalRead } from '#shared/terminal/runtime/runtime-terminal-contracts'
 import type { CommandHandler } from '../../dispatch/dispatch'
 import type { RuntimeClient } from '../../runtime/client'
 import { RuntimeClientError } from '../../runtime/connection/types'

@@ -11,7 +11,7 @@ import {
   isWindowlessAgentCleared,
   isWindowlessAgentUnread
 } from '#shared/agent-status/presentation/agent-turn-unread'
-import { isAgentPaneSetAside } from '../../../../shared/agent-status/presentation/agent-snooze'
+import { isAgentPaneSetAside } from '#shared/agent-status/presentation/agent-snooze'
 import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
 import type { RuntimeWorktreeAgentRow } from '#shared/worktree/catalog/runtime-worktree-contracts'
 import type { RuntimeWorktreeAgentSource } from './runtime-worktree-agent-source'

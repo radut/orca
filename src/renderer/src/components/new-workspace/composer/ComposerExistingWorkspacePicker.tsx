@@ -24,11 +24,11 @@ import type {
   ExistingWorkspaceRef,
   ExistingWorkspaceScope
 } from '@/lib/workspace/creation/existing-workspace/start-in-existing-workspace'
-import { isWorktreeRetiredByRemoval } from '../../../../../shared/worktree/removal/removal-visibility'
-import { compareWorktreeDisplayName } from '../../../../../shared/worktree/display-name-order'
-import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
-import { getFolderWorkspaceHostId } from '../../../../../shared/folder-workspaces/folder-workspace-host-id'
-import type { WorktreeStatus } from '../../../../../shared/worktree/row-display/worktree-status-rollup'
+import { isWorktreeRetiredByRemoval } from '#shared/worktree/removal/removal-visibility'
+import { compareWorktreeDisplayName } from '#shared/worktree/display-name-order'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import { getFolderWorkspaceHostId } from '#shared/folder-workspaces/folder-workspace-host-id'
+import type { WorktreeStatus } from '#shared/worktree/row-display/worktree-status-rollup'
 import {
   PICKER_ROW_SUBTITLE_CLASS,
   PICKER_ROW_TITLE_CLASS

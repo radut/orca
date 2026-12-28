@@ -1,5 +1,5 @@
-import type { RepoToolAllowlist } from '../../../../../shared/agent-launch/permissions/agent-tool-allowlist'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { RepoToolAllowlist } from '#shared/agent-launch/permissions/agent-tool-allowlist'
+import type { Repo } from '#shared/repository/repo-types'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { RepositoryToolAllowlistSection } from './RepositoryToolAllowlistSection'
 

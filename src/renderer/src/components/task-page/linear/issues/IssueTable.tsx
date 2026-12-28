@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { avatarInitialFor } from '../../../../../../shared/text/avatar-initial'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { DATE_TIME_NUMERIC } from '../../../../../../shared/i18n/regional-date-time-format'
+import { DATE_TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 export function TaskPageLinearIssueTable({
   groups
 }: {

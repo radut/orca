@@ -7,7 +7,7 @@ import type {
   BringChangesInRequest,
   BringChangesInResult,
   BringChangesInUndoResult
-} from '../../../../shared/git/worktrees/bring-changes-in'
+} from '#shared/git/worktrees/bring-changes-in'
 import {
   PREVIEW_IDENTITY_ENV,
   createGitRun,
@@ -23,7 +23,7 @@ import {
   readCheckoutStatus,
   type CheckoutWriteScope
 } from './bring-changes-in-restore'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 type Change = { paths: string[]; createdPaths: string[]; removedPaths: string[] }
 

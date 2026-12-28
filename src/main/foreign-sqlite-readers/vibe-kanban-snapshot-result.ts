@@ -1,9 +1,9 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import {
   VIBE_KANBAN_TASK_STATUSES,
   type VibeKanbanSnapshot
-} from '../../shared/vibe-kanban-import/vibe-kanban-snapshot'
+} from '#shared/vibe-kanban-import/vibe-kanban-snapshot'
 
 export type VibeKanbanSnapshotFailure = 'not_found' | 'unsupported_schema' | 'unreadable'
 

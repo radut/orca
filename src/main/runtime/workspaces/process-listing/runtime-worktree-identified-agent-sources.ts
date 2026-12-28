@@ -1,6 +1,6 @@
-import { AGENT_STATUS_STALE_AFTER_MS } from '../../../../shared/agent-status/contracts/agent-status-freshness'
-import { resolvePublishedPaneAgentIdentity } from '../../../../shared/agent-status/identity/published-pane-agent-identity'
-import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
+import { AGENT_STATUS_STALE_AFTER_MS } from '#shared/agent-status/contracts/agent-status-freshness'
+import { resolvePublishedPaneAgentIdentity } from '#shared/agent-status/identity/published-pane-agent-identity'
+import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type { RuntimeWorktreeAgentSource } from './runtime-worktree-agent-source'
 
