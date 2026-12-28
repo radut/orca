@@ -1,5 +1,6 @@
 import { deriveAccountQuotaDemand } from '../../../../shared/agent-accounts/next-account-in-order'
 import type { PaneRestartWorker } from '../lifecycle/pane-restart-worker'
+import { workspaceRunsOwnAccount } from '../../../providers/accounts/workspace-account-pin'
 import { awaitWithinDeadline } from '../../../../shared/concurrency/promise-timeout-fallback'
 import { cutCooldownResetAt } from '../../../../shared/settings/host-owned-settings'
 import { UNNAMED_LOGIN } from '../../../antigravity/login/agy-login-key'
@@ -159,7 +160,8 @@ async function joinOrRunTerminalSwitch(
       ...args,
       ...switchInput,
       hostLaunchHome: deps.hostLaunchHome,
-      isCurrent: () => active && isCurrent()
+      // A workspace pinned while the switch prepares must not move the selection under its pane.
+      isCurrent: () => active && isCurrent() && !workspaceRunsOwnAccount(provider, pane.pty)
     })
     const { group } = limit
     shared?.set(provider, { startedAt: now, account: host, group, spentHost, promise, excluded })
