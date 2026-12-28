@@ -381,7 +381,8 @@ describe('a worker waiting on its own background task', () => {
       )
       setStructuredAgentSessionHost(rig.host)
       try {
-        const restarted = recordUnseededWait()
+        recordUnseededWait()
+        let restarts = 0
         const launch = new StructuredAgentSessionLaunchContinuationOnce()
         const goneCut = Promise.withResolvers<ReadonlySet<string>>()
         vi.spyOn(launch, 'done', 'get').mockResolvedValue({
@@ -390,8 +391,10 @@ describe('a worker waiting on its own background task', () => {
           automatic: false,
           goneCut: goneCut.promise
         })
-        const restart = () =>
-          new RestartWorkerStopReporter({
+        // Each restart is a new process, whose waits arm the recorded rest once.
+        const restart = () => {
+          const backgroundWaits = startOrca(`incarnation_restart_${++restarts}`)
+          return new RestartWorkerStopReporter({
             runtimeId: 'test-runtime',
             launch,
             getDb: () => db,
@@ -402,12 +405,13 @@ describe('a worker waiting on its own background task', () => {
               isResumingThisStart: () => state === 'resuming'
             }),
             getTurnStops: () => ({
-              backgroundWaits: restarted,
+              backgroundWaits,
               reportRestingPane: async () => {}
             }),
             reportUnconfirmedStart: async () => {},
             notifyOffersChanged: () => {}
           }).reportOnce()
+        }
         const successor = '33333333-3333-4333-8333-333333333333'
         vi.spyOn(rig.store, 'latestClearedFrom').mockImplementation((id) =>
           id === successor ? SESSION : null

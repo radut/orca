@@ -120,6 +120,7 @@ export class WorkerBackgroundWaits {
     }
     const row = recorded.paneKey ? this.deps.readHookRow(recorded.paneKey) : null
     if (!rowsShowWait(row ? [row] : [], recorded)) {
+      let closed = false
       if (recorded.chat && recorded.paneKey && chatStillRestsSince(row, recorded.since)) {
         if (recorded.fallbackPending) {
           this.quiet.drop(recorded.paneKey, dispatchId)
@@ -136,9 +137,11 @@ export class WorkerBackgroundWaits {
           this.quiet.restoreUnshown(db, dispatchId, recorded, row)
           return () => this.reportLostWait(db, dispatchId, recorded, liveness)
         }
+        // A closed Dispatch's wait speaks to no one.
+        closed = true
       }
       // The rest stays as the owner of a notice armed for it, until that notice is decided.
-      if (!this.quiet.restoreUnshown(db, dispatchId, recorded, row)) {
+      if (closed || !this.quiet.restoreUnshown(db, dispatchId, recorded, row)) {
         settleWorkerRestUnreported(db, dispatchId)
       }
       return undefined
