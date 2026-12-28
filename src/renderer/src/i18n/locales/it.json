@@ -24014,9 +24014,7 @@
         "copyFailed": "Impossibile copiare",
         "copyIdentity": "Copia {{value0}}",
         "detachedCommit": "Commit {{head}} (non un branch)",
-        "mainCheckout": "Checkout principale",
-        "turnWorking": "Attendi che finisca il turno di questa chat.",
-        "worktree": "Worktree"
+        "turnWorking": "Attendi che finisca il turno di questa chat."
       },
       "creationChatNotOpened": "Il worktree è pronto, ma è stato impossibile aprire la chat. Riprova per aprirla con il tuo messaggio.",
       "fork": {
@@ -24101,11 +24099,11 @@
       },
       "usage": {
         "description": "Mostra l’utilizzo dell’account Codex di questa chat",
-        "loading": "Caricamento utilizzo di Codex…",
-        "failed": "Impossibile caricare l’utilizzo di Codex. Riprova.",
+        "loading": "Caricamento dell’utilizzo di {{provider}}…",
+        "failed": "Impossibile caricare l’utilizzo di {{provider}}.",
         "codexVersion": "Questa versione di Codex non segnala l’utilizzo. Aggiorna Codex.",
         "apiKeyAuth": "L’utilizzo di Codex non è disponibile con una chiave API. Accedi a Codex con un account ChatGPT per vedere l’utilizzo.",
-        "title": "Utilizzo di Codex",
+        "title": "Utilizzo di {{provider}}",
         "account": "Account usato da questa chat",
         "retry": "Riprova",
         "resetFailed": "Impossibile reimpostare i limiti di Codex. Riprova.",
@@ -27331,7 +27329,6 @@
       "switched": "Passato a {{account}}",
       "switchedDescription": "Le nuove chat lo usano da subito. Le chat con un turno in corso cambiano al prossimo messaggio.",
       "switchFailedToast": "Aggiornamento dell’account Antigravity non riuscito.",
-      "authMethod": "Accedi con",
       "personal": "Account Google",
       "enterprise": "Gemini Enterprise",
       "gcpProject": "Progetto Google Cloud",
@@ -27386,8 +27383,6 @@
       "description": "Le chat e agy nel terminale condividono gli account Google di agy. Le chat possono invece accedere con una chiave API di Gemini o con gcloud.",
       "descriptionWindows": "Le chat e agy nel terminale condividono gli account Google di agy. Il cambio vale per le credenziali predefinite di agy sull’host. Le chat possono invece accedere con una chiave API di Gemini o con gcloud.",
       "signInGoogle": "Accedi con Google",
-      "addAccount": "Aggiungi account",
-      "addAccountInApp": "Accedi a un altro account Google. Restano salvati entrambi qui, per passare dall’uno all’altro.",
       "chatCancelSignIn": "Annulla accesso",
       "chatCopied": "Copiato",
       "chatCopySignInLink": "Copia il link di accesso",

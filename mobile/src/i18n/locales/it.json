@@ -1945,11 +1945,11 @@
       "usage": {
         "description": "Mostra l’utilizzo dell’account Codex di questa chat",
         "sharedAccount": "Account condiviso attuale",
-        "failed": "Impossibile caricare l’utilizzo di Codex. Riprova.",
+        "failed": "Impossibile caricare l’utilizzo di {{provider}}.",
         "codexVersion": "Questa versione di Codex non indica l’utilizzo. Aggiorna Codex.",
         "apiKeyAuth": "L’utilizzo di Codex non è disponibile con una chiave API. Accedi a Codex con un account ChatGPT per vedere l’utilizzo.",
-        "title": "Utilizzo di Codex",
-        "loading": "Caricamento dell’utilizzo di Codex…",
+        "title": "Utilizzo di {{provider}}",
+        "loading": "Caricamento dell’utilizzo di {{provider}}…",
         "account": "Account usato da questa chat",
         "retry": "Riprova"
       },
