@@ -25,7 +25,8 @@ export type RuntimeTerminalWriteOptions = {
   arrivedAt?: number
   beforeWrite?: (ptyId: string, data?: string) => void | Promise<void>
   reserveWrite?: (ptyId: string) => void
-  afterWrite?: (ptyId: string) => void | Promise<void>
+  /** `data` is what the provider just took, so a caller can count the bytes that went out. */
+  afterWrite?: (ptyId: string, data: string) => void | Promise<void>
   suffixFailureError?: string
   requireWriteSettlement?: true
   /** Hold an Enter until a fresh launch's composer is up, refusing the send if it never comes (#34580). */
@@ -64,9 +65,9 @@ export class RuntimeTerminalWriter {
     const guardedOptions = options.requireWriteSettlement
       ? {
           ...options,
-          afterWrite: async (id: string): Promise<void> => {
+          afterWrite: async (id: string, data: string): Promise<void> => {
             acknowledgedPrefix = true
-            await options.afterWrite?.(id)
+            await options.afterWrite?.(id, data)
           }
         }
       : options
@@ -139,6 +140,10 @@ export class RuntimeTerminalWriter {
       try {
         await options.beforeWrite?.(ptyId, suffix)
       } catch (error) {
+        // The text already went out, so a caller that treats this as a refusal would type it twice.
+        if (text) {
+          return writeUnverifiable('partial_write', true)
+        }
         if (options.suffixFailureError) {
           throw new Error(options.suffixFailureError)
         }
@@ -152,7 +157,7 @@ export class RuntimeTerminalWriter {
       if (settlement && settlement.outcome !== 'accepted') {
         return settlement
       }
-      await options.afterWrite?.(ptyId)
+      await options.afterWrite?.(ptyId, suffix)
       return settlement
     }
     if (text) {
@@ -164,7 +169,7 @@ export class RuntimeTerminalWriter {
     if (settlement && settlement.outcome !== 'accepted') {
       return settlement
     }
-    await options.afterWrite?.(ptyId)
+    await options.afterWrite?.(ptyId, payload)
     return settlement
   }
 
@@ -182,7 +187,7 @@ export class RuntimeTerminalWriter {
       if (settlement && settlement.outcome !== 'accepted') {
         return settlement
       }
-      await options.afterWrite?.(ptyId)
+      await options.afterWrite?.(ptyId, chunk.value)
       chunk = chunks.next()
       if (!chunk.done) {
         await yieldBetweenTerminalInputChunks()

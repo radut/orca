@@ -23,11 +23,14 @@ import type {
 } from './runtime-terminal-stream-consumers'
 import type { TerminalAgentStatusPublisher } from './terminal-derived-agent-facts'
 import type { TerminalSideEffects } from './terminal-side-effects'
+import type { CodeBlockRuns } from './code-block-runs'
 
 /** Output positions, stream scanners and what is published from output. */
 export type TerminalOutput = {
   readonly terminalStreamConsumers: RuntimeTerminalStreamConsumers
   readonly recentPtyOutputs: RecentPtyOutputs
+  /** Code-block runs this host launched, read from the stream as it arrives. */
+  readonly codeBlockRuns: CodeBlockRuns
   readonly outputSequences: PtyOutputSequences
   readonly titleTrackers: ReadonlyMap<string, RuntimePtyTitleTrackerEntry>
   readonly escapeTails: PtyEscapeTails

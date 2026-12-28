@@ -158,11 +158,9 @@ export const TERMINAL_SEND_METHODS = [
           try {
             await assertSendPreconditions?.(leaf?.ptyId ?? undefined)
           } catch (error) {
-            if (isTerminalSendGuardNotWritable(error)) {
-              return refusedSend(params.terminal)
-            }
-            const refusedReason = getTerminalSendGuardRefusedReason(error)
-            if (!refusedReason) {
+            const notWritable = isTerminalSendGuardNotWritable(error)
+            const refusedReason = notWritable ? undefined : getTerminalSendGuardRefusedReason(error)
+            if (!notWritable && !refusedReason) {
               throw error
             }
             return refusedSend(params.terminal, refusedReason)
@@ -178,11 +176,15 @@ export const TERMINAL_SEND_METHODS = [
                 }
               }
             : undefined
+        const assertCodeBlockRunGoing = runtime.parts.output.codeBlockRuns.writeGuard(
+          leaf?.ptyId ?? undefined
+        )
         const mobileFloorClientId = resolveMobileFloorClientId(driver, canonicalClient)
         const mobileFloorClaim: MobileInputFloorClaimHolder = { current: null }
         const beforeWrite =
           assertSequenceBinding ||
           assertSendPreconditions ||
+          assertCodeBlockRunGoing ||
           assertStartupDialogCurrent ||
           (orchestrationMutation && params.agentPrompt === true)
             ? async (ptyId?: string): Promise<void> => {
@@ -190,6 +192,7 @@ export const TERMINAL_SEND_METHODS = [
                 await assertSendPreconditions?.(ptyId)
                 assertSequenceBinding?.(ptyId)
                 assertStartupDialogCurrent?.(ptyId)
+                assertCodeBlockRunGoing?.(ptyId)
                 if (orchestrationMutation && params.agentPrompt === true) {
                   markMutationEffectPossible?.()
                 }
