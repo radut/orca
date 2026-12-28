@@ -79,6 +79,7 @@ export function runtimeInputs(
     prepareCodexCatalogProbeHome: given.prepareCodexCatalogProbeHome ?? null,
     prepareCodexStructuredLaunch: given.prepareCodexStructuredLaunch ?? null,
     readHookCliWriterObservation: given.readHookCliWriterObservation ?? null,
+    readHookAgentProcess: given.readHookAgentProcess ?? null,
     readObservedAgentStatusPaneIdentity:
       given.readObservedAgentStatusPaneIdentity ?? (() => ({ kind: 'unobserved' })),
     reconcileAgentStatusForEndedProcess: given.reconcileAgentStatusForEndedProcess ?? null,

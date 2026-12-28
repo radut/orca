@@ -100,7 +100,8 @@ export function createSequenceParts(
     restoredPanes,
     stops,
     workers,
-    pruning
+    pruning,
+    chatAgentWatchdog
   })
   const registry = new PtyRegistryPart({
     mainSurfaces,
