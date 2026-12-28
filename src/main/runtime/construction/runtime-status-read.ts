@@ -4,7 +4,6 @@ import {
 } from '#shared/remote-runtime/protocol/protocol-version'
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import { windowsTerminalShellStatus } from '../hosts/runtime-status-windows-shell'
-import { fleetDashboardOn } from '../hosts/runtime-status-fleet'
 import { agentCliConsentOwner } from '../host-runtime-capabilities'
 import {
   hostBrowserUnavailableCause,
@@ -33,7 +32,10 @@ export function readRuntimeStatus(host: StatusHost, deps: RuntimeHostDeps): Runt
     hasUsageRateLimits: host.accounts.usageRateLimits() !== null,
     floatingWorkspaceEnabled,
     consent: agentCliConsentOwner(service) !== undefined,
-    fleetDashboard: fleetDashboardOn(settings)
+    fleet: {
+      experimentalFleetDashboard: settings?.experimentalFleetDashboard,
+      experimentalWorkerFleet: settings?.experimentalWorkerFleet
+    }
   })
   const degradations = buildRuntimeStatusDegradations(
     service,

@@ -21,6 +21,11 @@ import { useMobileFleetActions } from './use-mobile-fleet-actions'
 import { MobileFleetEvents, MobileFleetHosts, MobileFleetPools } from './MobileFleetLists'
 import { MobileFleetSheets } from './MobileFleetSheets'
 import { useMobileFleetWorkerOpen } from './use-mobile-fleet-worker-open'
+import { WORKER_JOIN_CAPABILITY } from '../../../src/shared/orchestration/worker-join/worker-join-contract'
+import { useMobileWorkerJoin } from './use-mobile-worker-join'
+import { useWorkerJoinSheets } from './worker-join-sheet-state'
+import { MobileWorkerJoinSheets } from './MobileWorkerJoinSheets'
+import { MobileJoinablePools, MobileJoinedWorkers } from './MobileWorkerJoinLists'
 
 type FleetTab = 'hosts' | 'pools' | 'events'
 
@@ -33,7 +38,10 @@ export function MobileFleetScreen() {
   const locale = useMobileUiLocale()
   const router = useRouteHandoff()
   const insets = useSafeAreaInsets()
-  const { hostId = '' } = useLocalSearchParams<{ hostId: string }>()
+  const { hostId = '', join: joinIntent } = useLocalSearchParams<{
+    hostId: string
+    join?: string
+  }>()
   const { client, state } = useHostClient(hostId)
   const { statusPending } = useHostProtocolGates()
   const capable = useRouteCapability(FLEET_DASHBOARD_RUNTIME_CAPABILITY)
@@ -43,6 +51,21 @@ export function MobileFleetScreen() {
   const openWorker = useMobileFleetWorkerOpen(hostId, client, showToast)
   const [tab, setTab] = useState<FleetTab>('hosts')
   const snapshot = fleet.snapshot
+  const joinable = useRouteCapability(WORKER_JOIN_CAPABILITY)
+  const join = useMobileWorkerJoin(
+    capable && joinable ? client : null,
+    snapshot?.at ?? null,
+    t,
+    showToast
+  )
+  const sheets = useWorkerJoinSheets()
+  const openSheet = sheets.open
+  // The host screen's "+" lands here with ?join=link; it asks once.
+  useEffect(() => {
+    if (joinable && joinIntent === 'link') {
+      openSheet({ kind: 'linkTtl' })
+    }
+  }, [joinIntent, joinable, openSheet])
   // Turned off on the coordinator while open: leave, as the menu no longer offers it.
   const off = fleet.error === FLEET_FEATURE_OFF
   useEffect(() => {
@@ -119,14 +142,22 @@ export function MobileFleetScreen() {
               onSelect={(value) => setTab(isFleetTab(value) ? value : 'hosts')}
             />
             {tab === 'hosts' ? (
-              <MobileFleetHosts hosts={snapshot.hosts.items} nowMs={nowMs} actions={actions} />
+              <>
+                {joinable ? (
+                  <MobileJoinedWorkers join={join} sheets={sheets} nowMs={nowMs} />
+                ) : null}
+                <MobileFleetHosts hosts={snapshot.hosts.items} nowMs={nowMs} actions={actions} />
+              </>
             ) : tab === 'pools' ? (
-              <MobileFleetPools
-                pools={snapshot.pools.items}
-                projects={snapshot.projects.items}
-                nowMs={nowMs}
-                actions={actions}
-              />
+              <>
+                {joinable ? <MobileJoinablePools join={join} sheets={sheets} /> : null}
+                <MobileFleetPools
+                  pools={snapshot.pools.items}
+                  projects={snapshot.projects.items}
+                  nowMs={nowMs}
+                  actions={actions}
+                />
+              </>
             ) : (
               <MobileFleetEvents events={snapshot.events.items} locale={locale} />
             )}
@@ -138,6 +169,16 @@ export function MobileFleetScreen() {
         hosts={snapshot?.hosts.items ?? []}
         onOpenWorker={openWorker}
       />
+      {joinable ? (
+        <MobileWorkerJoinSheets
+          join={join}
+          sheets={sheets}
+          hosts={snapshot?.hosts.items ?? []}
+          fleetActions={actions}
+          nowMs={nowMs}
+          showToast={showToast}
+        />
+      ) : null}
       <TransientToast message={message} bottomInset={insets.bottom} />
     </>
   )

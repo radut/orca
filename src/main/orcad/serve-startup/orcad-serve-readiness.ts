@@ -13,7 +13,8 @@ export async function buildOrcadServeReadiness(input: {
 }): Promise<ServeReadiness> {
   return {
     runtimeId: input.runtime.getRuntimeId(),
-    ...(await buildServePairingReadiness(input.options, input.rpc)),
+    // orcad never joins a coordinator itself; only a join file in its environment makes it a worker.
+    ...(await buildServePairingReadiness(input.options, input.rpc, null)),
     // WSL CLI reconciliation runs only in desktop launch, so no repair is pending here.
     managedWslCliReconciliation: 'settled',
     // Deployers inspect readiness health to reject hosts whose terminal daemon is unavailable.
