@@ -1,3 +1,4 @@
+import { useStructuredChatTabResurrection } from '@/components/native-chat/resurrection/native-chat-resurrection'
 import { memo } from 'react'
 import { shallow } from '@/store/shallow'
 import type { GitFileStatus } from '../../../../../shared/git/status/git-status-types'
@@ -129,6 +130,7 @@ function TabBarItemRow({
     ownHome ? t('bots.tabs.homeTitle', 'Home') : undefined,
     legacyOwner
   )
+  const resurrection = useStructuredChatTabResurrection(chatTabItem)
   const chatLabel = preWork?.label ?? liveTabLabel
   const room = useBotGroupTabInfo(item.type === 'room' ? item.data.entityId : null, liveTabLabel, t)
   const effectiveItem: TabBarItem =
@@ -273,6 +275,7 @@ function TabBarItemRow({
         nativeChat={nativeChat}
         // A tab the user named does not show the generated name, so neither does its failure.
         namingFailure={customLabel || chatNaming.userNamed ? null : namingFailure}
+        resurrection={resurrection}
         fork={fork}
         closable={!isBotChat}
         canPin={!ruledSideChat}

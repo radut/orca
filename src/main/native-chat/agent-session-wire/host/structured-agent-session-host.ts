@@ -21,6 +21,7 @@ import { StructuredAgentSessionBackgroundTaskChannel as Background } from '../pu
 import { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
 import { createStructuredAgentSessionPublicationWiring } from './structured-agent-session-publication-wiring'
 import * as resume from '../recovery/structured-agent-session-restart-resume-host'
+import * as revive from '../recovery/structured-agent-session-host-resurrection'
 import { structuredAgentSessionHostRestartResumeSurfaces } from '../recovery/structured-agent-session-restart-resume-wiring'
 import * as conversation from '../delivery/structured-agent-session-host-delivery'
 import { wireStructuredAgentSessionQueuedMessages as wireQueuedMessages } from '../delivery/structured-agent-session-queued-wiring'
@@ -28,6 +29,7 @@ import * as sessionLogger from './structured-agent-session-logger'
 import { createStructuredAgentSessionWorkspaceSleeper } from '../termination/structured-agent-session-workspace-sleep'
 import { assessUpdateChats } from '../termination/structured-agent-session-update'
 import { rewindCheckpointsAsMovedChat } from '../../checkpoints/rewind-checkpoint-moved-chat'
+import { startingSessionIds as startingIds } from './structured-agent-session-starting-ids'
 import { createStructuredAgentSessionRewindCheckpoints as createCheckpoints } from '../../checkpoints/rewind-checkpoint-host'
 
 import { moveAccount, type AccountMove } from './structured-agent-session-manual-account-move'
@@ -84,6 +86,7 @@ export class StructuredAgentSessionHost {
   readonly restartResume: ReturnType<typeof resume.createStructuredAgentSessionRestartResume>
 
   readonly usageLimitContinue: ReturnType<typeof usageLimit.start>
+  readonly resurrection: revive.HostResurrection | undefined
 
   constructor(readonly deps: HostTypes.StructuredAgentSessionHostDeps) {
     // Collaborators share a logger wrapper that cannot fail the operation it reports.
@@ -159,6 +162,7 @@ export class StructuredAgentSessionHost {
     this.usageLimitContinue = usageLimit.start(this.mutationContext(), this, this.collaborators())
     this.runtimeState.startLeaseRenewal()
     this.lifetime.idleSweep.start()
+    this.resurrection = revive.start(this.collaborators(), this.attachContext, this.queued.refresh)
   }
 
   private now = (): number => this.deps.now?.() ?? Date.now()
@@ -167,10 +171,7 @@ export class StructuredAgentSessionHost {
   firstStartFellBackToAsk = (sessionId: string): boolean =>
     firstStartFellBackToAsk(this.sessions.get(sessionId) ?? null)
   loadedSessionIds = this.sessions.loadedSessionIds
-  startingSessionIds = (): string[] => {
-    const { startFlights: starts, acquireAborts: aborts } = this.runtimeState
-    return [...new Set([...starts.startingSessionIds(), ...aborts.activeSessionIds()])]
-  }
+  startingSessionIds = (): string[] => startingIds(this.runtimeState)
   chatSessionCount = (): number => this.runtimeState.startFlights.countWith(this.loadedSessionIds())
   assessUpdateChats = (stillFenced?: () => boolean, allowRestartResume?: boolean) =>
     assessUpdateChats(this.collaborators(), stillFenced, allowRestartResume)
@@ -225,7 +226,9 @@ export class StructuredAgentSessionHost {
   stopDelivery = () => {
     this.clientDelivery.stopDelivery()
     ;[this.conversationDelivery, this.queued.drain, this.background].forEach((d) => d.dispose())
-    ;[this.usageLimitContinue, this.idleCompaction, this.checkpoints].forEach((d) => d.dispose())
+    ;[this.usageLimitContinue, this.idleCompaction, this.checkpoints, this.resurrection].forEach(
+      (d) => d?.dispose()
+    )
   }
 
   async flushAllStreamedEvents(options?: { trigger?: 'quit' | 'update' }): Promise<void> {

@@ -257,6 +257,7 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     appendComposerTextRef.current = appendComposerText
   }, [appendComposerText, recordNativeChatSessionOptionCommand])
 
+  const chatSend = activeChatStructured ? structuredSend : terminalSend
   return {
     reportQueuedEditError: onSendError,
     chatComposerScopeKey: scopeKey,
@@ -316,10 +317,8 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     nativeChatSkillReload: activeChatStructured ? structuredNativeChat.skillReload : null,
     nativeChatRewind: activeChatStructured ? structuredNativeChat.rewind : undefined,
     ...workspaceCatalog,
-    handleNativeChatSend: activeChatStructured ? structuredSend.send : terminalSend.send,
-    handleNativeChatSendWithOutcome: activeChatStructured
-      ? structuredSend.sendWithOutcome
-      : terminalSend.sendWithOutcome,
+    handleNativeChatSend: chatSend.send,
+    handleNativeChatSendWithOutcome: chatSend.sendWithOutcome,
     readSeededLaunchDraft,
     nativeChatSessionOptions,
     ...nativeChatLane.controllerFields,
@@ -328,6 +327,7 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     nativeChatSteerInterrupts: activeChatStructured && structuredNativeChat.steering === 'queue',
     nativeChatForkSupport: activeChatStructured ? structuredNativeChat.forkSupport : undefined,
     nativeChatUsageLimit: activeChatStructured ? structuredNativeChat.usageLimit : null,
+    nativeChatResurrection: activeChatStructured ? structuredNativeChat.resurrection : null,
     nativeChatUnresolvedFailureRows: structuredNativeChat.unresolvedFailureRows
   }
 }
