@@ -2,6 +2,7 @@ import type { ExecutionHostId } from '../../../../src/shared/execution-host/exec
 import {
   nameSearchMatches,
   prepareNameSearchQuery,
+  WORKSPACE_NAME_SEARCH_PAIRS,
   withNameSearchTypos,
   type NameSearchQuery
 } from '../../../../src/shared/palette-match/name-search-match'
@@ -145,7 +146,7 @@ export type SearchFilteredWorktrees = {
 const NO_FILTER_HIDDEN: ReadonlySet<string> = new Set()
 
 function matchesSearch(w: Worktree, q: NameSearchQuery): boolean {
-  return nameSearchMatches(q, [w.displayName, w.branch, w.repo])
+  return nameSearchMatches(q, [w.displayName, w.branch, w.repo], WORKSPACE_NAME_SEARCH_PAIRS)
 }
 
 /** Text matches, plus a project-group match and the rows nested under one, among the listed rows. */
