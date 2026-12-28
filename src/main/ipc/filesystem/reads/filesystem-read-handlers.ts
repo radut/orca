@@ -126,7 +126,7 @@ export function registerFilesystemReadHandlers(
         wakeWslDistro?: boolean
         /** A viewer that reads images and PDFs by URL; other readers keep their base64. */
         rangePreview?: boolean
-        /** Only the text editor sets this: decode BOM-marked UTF-16, which it refuses to save lossily. */
+        /** Only the text editor sets this: decode BOM-marked UTF-16 and detected Latin-1, which saves keep. */
         decodeUtf16Bom?: boolean
         notebookLimit?: boolean
       }
