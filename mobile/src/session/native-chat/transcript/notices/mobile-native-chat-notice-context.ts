@@ -49,3 +49,6 @@ export const MobileNativeChatNoticeContext = createContext<MobileNativeChatNotic
 export const MobileNativeChatForkedFromContext = createContext<
   ((sourceSessionId: string) => void) | undefined
 >(undefined)
+
+/** Hands this chat to another agent the person picks; absent where the host can't start one. */
+export const MobileNativeChatSwitchAgentContext = createContext<(() => void) | undefined>(undefined)
