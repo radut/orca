@@ -234,14 +234,14 @@ const ACCOUNT_METHOD_DEFINITIONS = [
   defineMethod({
     name: 'accounts.removeClaude',
     ...notShared('accounts-admin'),
-    callers: { phone: 'refused', teammate: 'refused' },
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: RemoveAccountParams,
     handler: async (params, { runtime }) => runtime.removeClaudeAccount(params.accountId)
   }),
   defineMethod({
     name: 'accounts.removeCodex',
     ...notShared('accounts-admin'),
-    callers: { phone: 'refused', teammate: 'refused' },
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: RemoveAccountParams,
     handler: async (params, { runtime }) => runtime.removeCodexAccount(params.accountId)
   }),
