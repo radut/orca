@@ -121,6 +121,13 @@ export function readWorkerImageStatus(value: unknown): {
   }
 }
 
+const InstallCommand = z.object({ command: z.string() }).passthrough()
+
+export function readInstallCommand(value: unknown): string | null {
+  const parsed = InstallCommand.safeParse(value)
+  return parsed.success ? parsed.data.command : null
+}
+
 export function readJoinLinkCreated(value: unknown): WorkerJoinLinkCreateResult | null {
   const parsed = LinkCreate.safeParse(value)
   return parsed.success ? parsed.data : null
